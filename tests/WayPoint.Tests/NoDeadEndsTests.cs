@@ -185,7 +185,7 @@ public sealed class NoDeadEndsTests
     [InlineData("paused", "Waiting for the sim to be unpaused. Then wayPoint connects vPilot.")]
     [InlineData("sim", "Waiting for MSFS. Then wayPoint connects vPilot. Nothing to press.")]
     [InlineData("airport", "Waiting for the aircraft to stand at its departure airport. Then wayPoint connects vPilot.")]
-    [InlineData("filing", "Waiting for VATSIM to show your filing again. Then wayPoint connects vPilot.")]
+    [InlineData("filing", "VATSIM doesn't show a filing that matches your plan. wayPoint connects vPilot once it does.")]
     [InlineData("screen", "wayPoint waits for an open, unlocked screen before it connects.")]
     public void A_cut_countdown_says_on_what_it_waits_and_starts_again(string what, string said)
     {
@@ -202,6 +202,8 @@ public sealed class NoDeadEndsTests
         Looks(Ready, 5, VPilotAnswer.Taken);
         Looks(cut, 5, VPilotAnswer.Taken);
         Assert.Equal((true, said, "wayPoint connects vPilot"), (_vpilot.Waits, _vpilot.Words.Connect, _vpilot.Words.ConnectTitle));
+        // Only what ends without the pilot counts as wayPoint at work.
+        Assert.Equal(what == "sim", _vpilot.Words.ConnectWorks);
         Assert.Single(Looks(Ready, 12, VPilotAnswer.Taken));
         Assert.False(_vpilot.Waits);
     }
@@ -244,7 +246,7 @@ public sealed class NoDeadEndsTests
         };
         for (var i = 1; i < 4; i++) handling.Step(facts with { Look = global::WayPoint.Tests.Looks.Empty, LogAtLook = facts.Log }, TimeSpan.FromSeconds(i));
         Assert.Equal(new PegasusOwnWords("wayPoint refreshes Pegasus", said,
-            what == "unseen" ? "wayPoint waits for an open, unlocked screen before it presses." : null), handling.Words.Refresh);
+            what == "unseen" ? "wayPoint waits for an open, unlocked screen before it presses." : null) { Works = what is "simGone" or "ready" }, handling.Words.Refresh);
         // A look that only asks whether it is due keeps what the last one saw.
         handling.Wants(facts with { Running = null, ScreenSeen = false }, TimeSpan.FromSeconds(60));
         Assert.Equal(said, handling.Words.Refresh!.Line);
@@ -264,11 +266,25 @@ public sealed class NoDeadEndsTests
             "noData" => Prepare with { SimRunning = null },
             "airport" => Prepare with { AtOrigin = null },
             _ => Prepare,
-        }) with { RefreshAsk = false };
+        });
         handling.Wants(facts, TimeSpan.FromSeconds(1));
         handling.Step(facts with { Look = null }, TimeSpan.FromSeconds(2));
         Assert.Equal(said, handling.Words.Start!.Line);
-        Assert.Null(handling.Words.Refresh);
+        Assert.Equal(said.EndsWith("Nothing to press."), handling.Words.Start.Works);
+        // The refresh is the pilot's: nothing of wayPoint's shows the booking any more.
+        handling.Wants(facts with { RefreshAsk = false }, TimeSpan.FromSeconds(3));
+        Assert.Null(handling.Words.Start);
+    }
+
+    [Fact]
+    public void A_step_held_for_the_screen_names_the_pause_once_the_screen_is_open()
+    {
+        var handling = new PegasusHandling("f", Names, _ => false);
+        handling.Step(Prepare with { Look = global::WayPoint.Tests.Looks.Empty, ScreenSeen = false }, TimeSpan.FromSeconds(1));
+        Assert.NotNull(handling.Words.Refresh!.Note);
+        handling.Step(Prepare with { Look = global::WayPoint.Tests.Looks.Empty, SimGone = true }, TimeSpan.FromSeconds(2));
+        Assert.Equal((null, "Waiting for MSFS to run. Then wayPoint presses refresh in Pegasus. Nothing to press."),
+            (handling.Words.Refresh!.Note, handling.Words.Refresh.Line));
     }
 
     [Fact]

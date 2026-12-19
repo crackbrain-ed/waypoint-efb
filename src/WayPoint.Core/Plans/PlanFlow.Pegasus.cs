@@ -64,6 +64,10 @@ public sealed partial class PlanFlow
         return new(events);
     }
 
+    /// <summary>wayPoint is at this Pegasus ask, and nothing of it is the pilot's to do.</summary>
+    private bool PegasusWorks(AskId id) => Handling is { On: true } words && IsOpen(id)
+        && (id == AskId.RefreshPegasus ? words.Refresh : id == AskId.StartPegasus ? words.Start : null) is { Works: true };
+
     /// <summary>Only what is no longer true leaves the lines.</summary>
     private static (string Title, string Line, string? Note) Handled(PegasusWords words, AskId id, bool open, string title, string line)
     {

@@ -172,6 +172,8 @@ public sealed partial class FlightSession
     private string? _unsentReport;
     /// <summary>The callsign vPilot stays connected as, although "Fly on from here" said it disconnects. Gone once vPilot is off.</summary>
     private string? _stillConnected;
+    /// <summary>The callsign of a flight ended while vPilot was connecting for it.</summary>
+    private string? _connectsYet;
     private (string FlightId, string Callsign)? _flownOff;
 
     /// <summary>What the flight on screen has to tell the pilot. Gone with it.</summary>
@@ -367,7 +369,7 @@ public sealed partial class FlightSession
         DropFiling();
         ForgetTold();
         (_typed, _kept, _fromSim, _unsentReport) = ((_flight!.Id, from, to), null, null, null);
-        (_stillConnected, _flownOff) = (null, null);
+        (_stillConnected, _connectsYet, _flownOff) = (null, null, null);
         (_plan, _network, _rowsUnread, _readBackTriedAt, _readBackLogged) = (null, null, false, null, false);
         if (Tools.Online(scenario))
         {
@@ -508,8 +510,9 @@ public sealed partial class FlightSession
         }
         var callsign = Plan?.Picked?.Callsign?.ToUpperInvariant();
         LetGo();
-        // wayPoint disconnects nothing here, so Fly says that vPilot is still connected.
+        // wayPoint disconnects nothing here, so Fly says that vPilot is still connected, also when it connects only now.
         if (VPilotHandling.Ours(_link, callsign)) _stillConnected = callsign;
+        else if (_vpilot is { MayStillConnect: true } asked && asked.FlightId == id) _connectsYet = callsign;
         _generation++;
         (_holdAfterEnd, _loadedSinceEnd, _preparedBefore) = (true, false, false);
         return CommandResult.Ok;

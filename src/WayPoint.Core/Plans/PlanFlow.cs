@@ -649,7 +649,7 @@ public sealed partial class PlanFlow
             {
                 CanDone = ask.Kind == "done" || AskIds.Pegasus(id), Amber = amber, Note = note,
                 Window = !ask.Open ? null : id == AskId.MakePlan ? _airline ? BookingWindowState : MakingWindowState
-                    : id == AskId.SubmitFiling ? FilingWindowState : null,
+                    : id == AskId.SubmitFiling ? FilingWindowState : PegasusWorks(id) ? "working" : null,
                 Open = !ask.Open ? null : id == AskId.MakePlan ? _airline ? BookingOpenWords : MakingOpenWords
                     : id == AskId.SubmitFiling ? FilingOpenWords : null,
                 MayBeBooked = id == AskId.MakePlan && _airline && ask.Open && MayBeBooked,

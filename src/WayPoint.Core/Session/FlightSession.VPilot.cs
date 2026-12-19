@@ -76,11 +76,13 @@ public sealed partial class FlightSession
         _link = link;
         // vPilot closed ends the connection too.
         if (_stillConnected is { } still && (link is VPilotState.None || Ended(link, still))) _stillConnected = null;
+        if (_connectsYet is { } late && VPilotHandling.Ours(link, late)) (_stillConnected, _connectsYet) = (late, null);
         FollowAtc(link, now);
         if (AwayTurn(link, now) is { } asked) return (_flight!.Id, asked);
         if (Connecting() is not { } handling || Plan is not { } plan || _flight is not { } flight)
         {
-            if (_vpilot is { Counting: not null } dropped)
+            // The switch went off: an ask raised for the countdown, or for what cut it, goes.
+            if (_vpilot is { } dropped)
             {
                 dropped.Drop();
                 if (dropped.FlightId == Plan?.FlightId) Plan.WithdrawVPilot(!dropped.ConnectUsed, !dropped.DisconnectUsed);

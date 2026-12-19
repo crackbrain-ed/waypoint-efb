@@ -88,6 +88,9 @@ public sealed class VPilotHandling(string flightId, bool connectUsed, bool disco
     /// <summary>Only another pilot's use of the callsign keeps the countdown from starting.</summary>
     public bool Held => _facts is { Use: CallsignUse.Taken } f && !Anyway && _counting is null && Ready(f with { Use = CallsignUse.Free }, true);
 
+    /// <summary>A connect is out, or may be: vPilot may still say that it connected.</summary>
+    public bool MayStillConnect => _connect.End is End.Sent or End.NoAnswer or End.NoEvent;
+
     private bool Refused => _connect.End is End.SimNotReady or End.Failed;
 
     /// <summary>wayPoint asks vPilot once more, now or after its wait.</summary>
@@ -112,11 +115,16 @@ public sealed class VPilotHandling(string flightId, bool connectUsed, bool disco
     /// <summary>The countdown was cut, and wayPoint connects once what cut it is over.</summary>
     public bool Waits => _cut && _counting is null && MayAsk && _facts is { } f && MayConnect(f) && WaitLine(f) is not null;
 
+    /// <summary>What ends without the pilot says so.</summary>
+    private static bool EndsByItself(VPilotFacts f) => WaitLine(f)?.EndsWith(NothingToPress, StringComparison.Ordinal) != false;
+
+    private const string NothingToPress = " Nothing to press.";
+
     private static string? WaitLine(VPilotFacts f) =>
         f.SimPaused ? "Waiting for the sim to be unpaused. Then wayPoint connects vPilot."
         : !f.SimRunning ? "Waiting for MSFS. Then wayPoint connects vPilot. Nothing to press."
         : !f.AtOrigin || !f.OnGround ? "Waiting for the aircraft to stand at its departure airport. Then wayPoint connects vPilot."
-        : !f.FilingAgrees ? "Waiting for VATSIM to show your filing again. Then wayPoint connects vPilot."
+        : !f.FilingAgrees ? "VATSIM doesn't show a filing that matches your plan. wayPoint connects vPilot once it does."
         : !f.ScreenSeen ? "wayPoint waits for an open, unlocked screen before it connects." : null;
 
     /// <summary>False when nothing is held back, and no countdown began meanwhile.</summary>
@@ -233,7 +241,8 @@ public sealed class VPilotHandling(string flightId, bool connectUsed, bool disco
     public VPilotWords Words => _facts is { On: true } f ? new(ConnectLine(f), DisconnectLine(f))
         {
             ConnectTitle = _counting is null && (Waits || (Refused && AsksAgain && MayConnect(f))) ? "wayPoint connects vPilot" : null,
-            ConnectWorks = _counting is { Connect: true } || _connect.End is End.Sent or End.Connected || Waits || (Refused && AsksAgain && MayConnect(f)),
+            ConnectWorks = _counting is { Connect: true } || _connect.End is End.Sent or End.Connected || (Waits && EndsByItself(f))
+                || (Refused && AsksAgain && MayConnect(f) && (RetryIn > 0 || EndsByItself(f))),
         } : new(null, null);
 
     public const string NoEventLine = "vPilot did not say it connected: look in vPilot.";

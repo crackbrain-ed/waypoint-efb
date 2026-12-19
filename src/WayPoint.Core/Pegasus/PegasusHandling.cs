@@ -39,7 +39,11 @@ public sealed record PegasusWords(bool On, AskId? Ask, string? Title, string? No
 }
 
 /// <param name="Note">Why the press is held, beside the line.</param>
-public sealed record PegasusOwnWords(string Title, string Line, string? Note = null);
+public sealed record PegasusOwnWords(string Title, string Line, string? Note = null)
+{
+    /// <summary>It ends without the pilot: there is nothing to press.</summary>
+    public bool Works { get; init; }
+}
 
 /// <summary>Only while counting down.</summary>
 /// <param name="Step">continue, refresh, next, start, complete or submit.</param>
@@ -189,18 +193,21 @@ public sealed class PegasusHandling(string flightId, PegasusNames names, Func<Pe
     {
         if (_facts is not { Unmoved: true, Booked: true, Log.Tracked: 0 } f || !Asked(step, f) || !names.Proven(ControlOf(step))
             || Of(step).State is State.Done or State.Stopped || Of(before).State == State.Stopped) return null;
+        // Without the refresh nothing shows the booking, and Start has nothing to press: the pilot goes on there.
+        if (step == PegasusStep.Start && !BookingShows && (!f.RefreshAsk || Of(PegasusStep.Refresh).State == State.Stopped
+            || Of(PegasusStep.Continue).State == State.Stopped)) return null;
         var refresh = step == PegasusStep.Refresh;
         var title = refresh ? "wayPoint refreshes Pegasus" : "wayPoint starts the flight in Pegasus";
         if (NoteOf(Of(step).State == State.Waiting ? before : step) is { } at)
             return Of(step).State == State.Held || Of(before).State == State.Held
                 ? new(title, refresh ? "wayPoint presses refresh in Pegasus for you." : "wayPoint starts the flight in Pegasus for you.", at)
-                : new(title, at + " Nothing to press.");
+                : new(title, at + " Nothing to press.") { Works = true };
         var (wait, byItself) = Waits(step, f);
         return new(title, wait is not null
             ? $"{wait} Then wayPoint {(refresh ? "presses refresh" : "starts the flight")} in Pegasus.{(byItself ? " Nothing to press." : "")}"
             : refresh ? "wayPoint presses refresh in Pegasus for you. Nothing to press."
             : BookingShows ? "wayPoint starts the flight in Pegasus for you. Nothing to press."
-            : "wayPoint starts the flight in Pegasus once your booking shows there. Nothing to press.");
+            : "wayPoint starts the flight in Pegasus once your booking shows there. Nothing to press.") { Works = byItself };
     }
 
     /// <summary>What a press is waiting for, told from the facts of now, and whether that ends without the pilot.</summary>
@@ -504,7 +511,8 @@ public sealed class PegasusHandling(string flightId, PegasusNames names, Func<Pe
     {
         var s = Of(step);
         s.Since = null;
-        if (s.State == State.Counting) s.State = State.Waiting;
+        // Held too: what it waits for now is another thing than the screen.
+        if (s.State is State.Counting or State.Held) s.State = State.Waiting;
     }
 
     private void Again(IEnumerable<PegasusStep> steps)
