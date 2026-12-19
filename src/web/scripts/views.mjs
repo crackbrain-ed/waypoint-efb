@@ -125,6 +125,7 @@ const flyAs = (featured, offer = {}) => (s) => ({
     ...offer,
   },
 });
+const out = { state: 'newer', version: '1.0.7', build: 1, newBuild: false, inApp: true, prompt: true, failed: false, checkedAt: '2026-01-10T09:41:00Z', couldNotCheck: false };
 /** What the press on "Check SimBrief for a plan" found. */
 const found = {
   planLook: { state: 'found', message: null },
@@ -266,6 +267,11 @@ export const views = [
     await sleep(500);
   })],
   ...['Appearance', 'Window', 'Notifications', 'Phone and tablet'].map((t) => [`settings-${t.split(' ')[0].toLowerCase()}`, then(place('Settings'), tab(t))]),
+  // A newer wayPoint: the line on Fly and About, for a higher version and for a newer build of the same one.
+  ...[['version', out], ['build', { ...out, version: '1.0.6', build: 3, newBuild: true, inApp: false }]].flatMap(([name, update]) => [
+    [`fly-update-${name}`, fed('start-recent.json', '.wp-app__banner', both(flyAs('simbriefVatsim'), (s) => ({ ...s, update })), directory)],
+    [`settings-update-${name}`, then(fed('start-recent.json', 'main h1', (s) => ({ ...s, update })), place('Settings'), tab('About'))],
+  ]),
   ['settings-pin', then(place('Settings'), tab('Phone and tablet'), tab('Set'))],
   // Fly before a flight, and Dispatch with its asks and the apps starting, need states the fake core never reaches: the page is
   // fed a recorded snapshot (tests/fixtures/snapshots) in place of every snapshot.
@@ -319,6 +325,15 @@ export const views = [
   ['run-held', fed('starting-held-filing.json', '.fx-pass--run', (s) => ({ ...s, lists: undefined }), directory)],
   ['run-skipped', fed('starting-held-skipped.json', '.fx-pass--run')],
   ['run-waits-sim', fed('starting-waits-sim.json', '.fx-pass--run')],
+  // Every mark and word an app's row can have, GSX and Any2GSX included.
+  ['run-every-state', fed('starting-one-failed.json', '.fx-apps', (s) => ({ ...s, lists: undefined,
+    flight: { ...s.flight, asks: [], starting: { ...s.flight.starting, live: true, sim: 'waiting', next: 'REX Atmos Core', up: 2, of: 9, tools: [
+      { id: 'volanta', name: 'Volanta', state: 'wasRunning', why: null }, { id: 'activeSky', state: 'running', why: null },
+      { id: 'little-navmap', name: 'Little Navmap', state: 'didntStart', why: 'needsAdmin' }, { id: 'x-old', name: 'An example app with a long name', state: 'didntStart', why: 'notSeen' },
+      { id: 'x-tell', name: 'Example app', state: 'cantTell', why: null }, { id: 'x-left', name: 'Closed example', state: 'left', why: 'gone' },
+      { id: 'msfs2024', state: 'starting', why: null }, { id: 'rex-atmos-core', name: 'REX Atmos Core', state: 'waiting', why: null, afterSim: true },
+      { id: 'vpilot', state: 'waiting', why: null, afterSim: true },
+    ] } } }))],
   ['run-not-ready', fed('starting-sim-not-ready.json', '.fx-pass--run')],
   // Mid-Dispatch: the booking is still to be made, and every app waits for it.
   ['dispatch-book-online', fed('starting-held-booking.json', '.fx-pass--run', booking(), directory)],

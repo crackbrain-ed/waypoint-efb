@@ -213,6 +213,9 @@
 
   /* Round 17: a logbook row on a phone: the date and the score, the route under them, then block time and landing. */
   @media (max-width: 600px) {
+    /* The line about a newer wayPoint: its buttons go under the words. */
+    .wp-banner:has(.wp-button--primary) { flex-wrap: wrap; padding-block: var(--space-2); }
+    .wp-banner:has(.wp-button--primary) .wp-banner__text { flex-basis: 70%; }
     .wp-logbook__row, .wp-logbook__row[data-state='imported'] {
       grid-template-columns: minmax(0, 1fr) auto !important;
       grid-template-areas: "date score" "route route" "ac ac" "time landing";

@@ -48,7 +48,7 @@ public sealed partial class FlightSession
             SimGone: state == SimState.Off || _closing is not null,
             Unmoved: flight is { Status: FlightStatus.Open, Active: false },
             OnStand: flight.Status == FlightStatus.Completed && flight.Id != _doneId,
-            At(plan.Picked?.Origin), At(plan.Picked?.Destination), sample?.OnGround,
+            At(plan.Picked?.Origin), At(plan.Picked?.Destination), sample is null ? null : FlightPresence.Grounded(sample),
             sample?.GroundSpeedKt is { } speed ? speed < 1 : null, engines, sample?.ParkingBrakeSet,
             plan.Log, screenSeen, look, logAtLook)
         {

@@ -858,6 +858,14 @@ public sealed class PegasusHandlingHostTests
     }
 
     [Fact]
+    public async Task A_booking_listed_already_is_opened_by_one_refresh()
+    {
+        await using var run = await HandledRun.Start("listed");
+        await run.Fly(() => run.Window.Prepared.Contains(PegasusControl.Start));
+        Assert.Equal([PegasusControl.Refresh, PegasusControl.Next, PegasusControl.Start], run.Window.Prepared);
+    }
+
+    [Fact]
     public async Task No_flight_view_stops_refresh_after_20_s()
     {
         await using var run = await HandledRun.Start("no-flight-view");

@@ -8,6 +8,8 @@ public enum OutsideSite
 {
     SimBrief, SimBriefPage, VatsimStatus, VatsimFeed, VatsimAtis, VatsimMember, VatsimEvents, VatsimPage, VamsysPage, VamsysBooking,
     Flightradar24, AdsbLol,
+    /// <summary>Which wayPoint is the latest; GitHub sends each read on to the file itself.</summary>
+    WayPoint, WayPointFile,
 }
 
 /// <param name="Gap">The shortest time between two calls.</param>
@@ -33,6 +35,8 @@ public static class OutsideLimits
         OutsideSite.VamsysBooking => new("vAMSYS", TimeSpan.FromMinutes(2), 6, 12),
         // Their credits and daily limit are counted in RealWorldBudget; this keeps the calls apart.
         OutsideSite.Flightradar24 => new("Flightradar24", TimeSpan.FromSeconds(1), 600, 4000),
+        OutsideSite.WayPoint => new("GitHub", TimeSpan.FromMinutes(1), 6, 24),
+        OutsideSite.WayPointFile => new("GitHub", TimeSpan.FromSeconds(1), 24, 96),
         _ => new("adsb.lol", TimeSpan.FromSeconds(1), 500, RealWorldBudget.AdsbLolPerDay),
     };
 
@@ -46,6 +50,8 @@ public static class OutsideLimits
         Network.FilingAddress.Host => OutsideSite.VatsimEvents,
         "fr24api.flightradar24.com" => OutsideSite.Flightradar24,
         "api.adsb.lol" => OutsideSite.AdsbLol,
+        _ when address == Updates.LatestFile.Address => OutsideSite.WayPoint,
+        _ when Updates.LatestFile.Allowed(address) => OutsideSite.WayPointFile,
         _ => null,
     };
 }
@@ -178,8 +184,8 @@ public sealed class OutsideCalls(string? file, TimeProvider clock, Action<string
         $"wayPoint has asked {OutsideLimits.Of(site).Name} as often as it may for now. Try again at {until.AddSeconds(59).UtcDateTime:HH:mm}Z.";
 
     /// <summary>The only way to a client: every request goes through the gate. Requests to this PC itself are not counted.</summary>
-    public HttpClient Client(bool redirects = false) =>
-        new(new OutsideHandler(this, clock, new HttpClientHandler { AllowAutoRedirect = redirects }));
+    public HttpClient Client(bool redirects = false, bool cookies = true) =>
+        new(new OutsideHandler(this, clock, new HttpClientHandler { AllowAutoRedirect = redirects, UseCookies = cookies }));
 }
 
 /// <summary>A call the gate did not let out.</summary>

@@ -21,7 +21,9 @@ internal static class Program
         // Velopack first: an install, update or uninstall hook is handled here and the process ends. The shortcuts carry
         // the same app id (vpk pack --aumid), so Windows heads the notifications with "wayPoint" and the diamond. On
         // uninstall wayPoint's notification key goes; the data folder and the vPilot plugin stay.
+        // A fetched update goes in only by the pilot's press, never by itself at a start; it is offered again.
         Velopack.VelopackApp.Build()
+            .SetAutoApplyOnStartup(false)
             .SetAppUserModelId(WindowsToasts.AppId)
             .OnBeforeUninstallFastCallback(_ => WindowsToasts.Unregister(_ => { }))
             .Run();
@@ -136,7 +138,8 @@ internal static class Program
             var phone = new PhoneAccess(phoneListener, setup, pin, services.Network, services.Firewall, () => options.Port,
                 Environment.ProcessPath ?? "", log.Write);
             // After the worker, whose constructor publishes the first snapshot.
-            var updater = new WayPoint.Core.Updates.Updater(new VelopackUpdates(log.Write), () => hub.Latest.Flight is not null, TimeProvider.System, log.Write);
+            var updater = new WayPoint.Core.Updates.Updater(new VelopackUpdates(log.Write), services.Latest, VelopackUpdates.ThisBuild(),
+                () => hub.Latest.Flight is not null, TimeProvider.System, log.Write);
             hub.Update = updater.View;
             updater.Changed += view => hub.Update = view;
             IResetCopyPlace copyPlace = options.Sim == SimSourceKind.Real && !UnseenWindows.On

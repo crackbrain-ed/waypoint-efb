@@ -42,6 +42,41 @@ internal static class Support
     {
         OnGround = false, AltitudeFt = altitude, PressureAltitudeFt = altitude, HeightAboveGroundFt = agl, Longitude = -25 + t * 0.001,
     };
+
+    public const int MsfsLoadSeconds = 38;
+
+    /// <summary>
+    /// What MSFS sends from its link until the aircraft stands at <paramref name="stand"/>, as recorded on 19 December 2026:
+    /// engines off and speed 0 throughout, and twice "not on ground" for seconds.
+    /// </summary>
+    /// <param name="running">The sim's first word on whether it runs; null is none.</param>
+    public static IEnumerable<SimSignal> MsfsLoads(DateTimeOffset from, SimSample stand, bool? running = true, bool menuFirst = false)
+    {
+        DateTimeOffset On(int second) => from.AddSeconds(second);
+        SimSampled Seen(int second, SimSample where, bool onGround, double altitude, double height) => new(On(second), where with
+        {
+            OnGround = onGround, AltitudeFt = altitude, PressureAltitudeFt = altitude, HeightAboveGroundFt = height,
+            GroundSpeedKt = 0, EnginesRunning = [false, false, null, null],
+        });
+        var nowhere = stand with { Latitude = -0.0000002, Longitude = 90.0003 };
+
+        yield return new SimConnected(from, "MSFS 2024");
+        yield return new SimFlightLoaded(from, menuFirst, Initial: true);
+        if (running is { } runs) yield return new SimRunning(from, runs);
+        yield return new SimPaused(from, 8);
+        yield return Seen(0, nowhere, true, 27.5, 10.4);
+        yield return new SimPaused(On(2), 0);
+        for (var t = 2; t <= 6; t++) yield return Seen(t, nowhere, false, 227.8, 210.7);
+        yield return new SimPaused(On(7), 8);
+        yield return Seen(7, nowhere, false, 227.8, 210.7);
+        yield return new SimFlightLoaded(On(19), false, Initial: false);
+        yield return new SimPaused(On(20), 0);
+        // A sim that said it doesn't run says so once it does.
+        if (running == false) yield return new SimRunning(On(20), true);
+        yield return Seen(21, stand, true, 223.67, 10.4);
+        for (var t = 25; t <= 36; t++) yield return Seen(t, stand, false, 223.61, 10.4);
+        yield return Seen(37, stand, true, 223.67, 10.4);
+    }
 }
 
 internal sealed class TempFolder : IDisposable
@@ -113,8 +148,23 @@ internal sealed class Rig : IDisposable
         return this;
     }
 
+    /// <summary>A sim that already holds a flight. A test of Dispatch uses <see cref="Loads"/>.</summary>
     public Rig Connect() => Send(at => new SimConnected(at, "MSFS 2024"))
         .Send(at => new SimFlightLoaded(at, false, true)).Send(at => new SimRunning(at, true));
+
+    /// <summary>MSFS starts and loads its flight, with a tick each second.</summary>
+    /// <param name="each">What else is done each second, after the tick.</param>
+    public Rig Loads(SimSample? stand = null, bool? running = true, bool menuFirst = false, Action? each = null)
+    {
+        var signals = Support.MsfsLoads(Support.At(T), stand ?? Support.Ground(), running, menuFirst).ToLookup(s => s.At);
+        for (var i = 0; i < Support.MsfsLoadSeconds; i++, T++)
+        {
+            foreach (var signal in signals[Support.At(T)]) Session.Handle(signal);
+            Session.Tick(Support.At(T));
+            each?.Invoke();
+        }
+        return this;
+    }
 
     public Rig Close() => Send(at => new SimClosed(at));
     public Rig Load(bool mainMenu = false) => Send(at => new SimFlightLoaded(at, mainMenu, false));

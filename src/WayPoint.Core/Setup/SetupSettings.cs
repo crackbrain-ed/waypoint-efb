@@ -62,7 +62,8 @@ public sealed record SetupSettings(
 
     /// <summary>
     /// Settings from before everything was on from the start are switched on once. The choices about single apps are the
-    /// pilot's own and stay. Settings from before the one start order get theirs once. 1.0.2 wrote "Book for me" as off
+    /// pilot's own and stay. Settings from before the one start order (below 2) get theirs once: a second move would read
+    /// the first one's result as the pilot's own choice. 1.0.2 wrote "Book for me" as off
     /// whatever the pilot had, under the same number as 1.0.1: it is switched on once for both. Closing the apps after MSFS
     /// is on since 1.0.6, switched on once for everyone; nothing else of 1.0.3 to 1.0.5 changes.
     /// </summary>
@@ -76,6 +77,6 @@ public sealed record SetupSettings(
         };
         on = on with { CloseTools = true };
         if (Defaults != 1) on = on with { BookForMe = true };
-        return WayPoint.Core.Starting.StartOrder.Migrate(on) with { Defaults = DefaultsNow };
+        return (Defaults < 2 ? WayPoint.Core.Starting.StartOrder.Migrate(on) : on) with { Defaults = DefaultsNow };
     }
 }

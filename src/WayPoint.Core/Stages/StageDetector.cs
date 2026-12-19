@@ -105,12 +105,13 @@ public sealed class StageDetector
         _s.LastAt = at;
         _s.Restarted = false;
 
-        var frozen = sample.OnGround == false && sample.Latitude is not null && sample.AltitudeFt is not null
+        var ground = Session.FlightPresence.Grounded(sample);
+        var frozen = ground == false && sample.Latitude is not null && sample.AltitudeFt is not null
             && sample.Latitude == _s.Latitude && sample.Longitude == _s.Longitude && sample.AltitudeFt == _s.FrozenAltitude;
         if (paused || (frozen && _s.GapFrom is null)) return changes;
 
         var gap = _s.GapFrom is { } from;
-        if (gap) AcrossGap(at, sample, changes);
+        if (gap) AcrossGap(at, sample, ground, changes);
         var first = gap || !_s.Continuous;
         _s.Time += dt;
 
@@ -120,13 +121,13 @@ public sealed class StageDetector
         if (engines == true) (_s.EnginesWereOn, _s.EnginesOffSince) = (true, null);
         else if (engines == false && _s.EnginesWereOn) (_s.EnginesWereOn, _s.EnginesOffSince) = (false, first ? null : at);
 
-        TrackGround(at, sample, dt, first, changes);
+        TrackGround(at, ground, dt, first, changes);
         var altitude = TrackAltitude(at, sample, first);
 
-        if (sample.OnGround == true && _s.Grounded == true) GroundRules(at, sample, engines, dt, first, changes);
-        else if (sample.OnGround == false && _s.Grounded == false) AirRules(at, sample, altitude, dt, first, changes);
+        if (ground == true && _s.Grounded == true) GroundRules(at, sample, engines, dt, first, changes);
+        else if (ground == false && _s.Grounded == false) AirRules(at, sample, altitude, dt, first, changes);
 
-        if (_s.Stage is null) UseHint(sample, changes);
+        if (_s.Stage is null) UseHint(ground, changes);
 
         _s.Continuous = true;
         (_s.Latitude, _s.Longitude, _s.FrozenAltitude) = (sample.Latitude ?? _s.Latitude, sample.Longitude ?? _s.Longitude, sample.AltitudeFt);
@@ -144,7 +145,7 @@ public sealed class StageDetector
         changes.Add(new(stage, at, basis));
     }
 
-    private void AcrossGap(DateTimeOffset at, SimSample sample, List<StageChange> changes)
+    private void AcrossGap(DateTimeOffset at, SimSample sample, bool? grounded, List<StageChange> changes)
     {
         var length = (at - _s.GapFrom!.Value).TotalSeconds;
         _s.Confirmations.Clear();
@@ -153,7 +154,7 @@ public sealed class StageDetector
         _s.EnginesOffSince = null;
 
         // Until the sim says whether it is on the ground there is nothing to compare: the gap stays open.
-        if (length <= _rules.LongGapSeconds && sample.OnGround is null && _s.Grounded is not null) return;
+        if (length <= _rules.LongGapSeconds && grounded is null && _s.Grounded is not null) return;
 
         var (fromLat, fromLon) = (_s.GapLatitude ?? _s.Latitude, _s.GapLongitude ?? _s.Longitude);
         (_s.GapFrom, _s.GapLatitude, _s.GapLongitude) = (null, null, null);
@@ -165,7 +166,7 @@ public sealed class StageDetector
             Enter(null, null, StageBasis.Inferred, changes);
             return;
         }
-        if (sample.OnGround is not { } ground || _s.Grounded is not { } was) return;
+        if (grounded is not { } ground || _s.Grounded is not { } was) return;
 
         if (!was && ground) Enter(FlightStage.TaxiIn, null, StageBasis.Inferred, changes);
         else if (was && !ground) { _s.AirborneSeen = true; Enter(FlightStage.Climb, null, StageBasis.Inferred, changes); }
@@ -192,9 +193,9 @@ public sealed class StageDetector
         return c.Held >= seconds;
     }
 
-    private void TrackGround(DateTimeOffset at, SimSample sample, double dt, bool first, List<StageChange> changes)
+    private void TrackGround(DateTimeOffset at, bool? grounded, double dt, bool first, List<StageChange> changes)
     {
-        if (sample.OnGround is not { } ground) return;
+        if (grounded is not { } ground) return;
         if (!ground) _s.AirborneSeen |= _s.Grounded == false;
         if (_s.Grounded is null)
         {
@@ -335,13 +336,13 @@ public sealed class StageDetector
         }
     }
 
-    private void UseHint(SimSample sample, List<StageChange> changes)
+    private void UseHint(bool? grounded, List<StageChange> changes)
     {
         foreach (var source in _hints)
         {
             if (source.Current is not { } hint) continue;
             var onGround = hint.Stage is FlightStage.Prepare or FlightStage.TaxiOut or FlightStage.TaxiIn or FlightStage.OnStand;
-            if (sample.OnGround is { } sim && sim != onGround) continue;
+            if (grounded is { } sim && sim != onGround) continue;
             Enter(hint.Stage, hint.At, StageBasis.Hint, changes);
             return;
         }

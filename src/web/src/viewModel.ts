@@ -207,7 +207,7 @@ export interface BannerText {
   id?: 'closing' | 'pegasus' | 'vpilot' | 'app';
   /** Words that tick: shown after the title and not read out. */
   count?: string;
-  action?: { label: string; run: () => void };
+  action?: { label: string; run: () => void; primary?: true };
   second?: { label: string; run: () => void };
 }
 

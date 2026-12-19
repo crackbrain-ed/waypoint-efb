@@ -85,7 +85,8 @@ public static class FlowLines
                         new("switch", s.HandlePegasus), Place: place));
                     break;
                 default:
-                    App(own[entry.Id], "wayPoint starts it", place);
+                    App(own[entry.Id], !entry.AfterSim && StartOrder.SuggestedAfter(entry.Id)
+                        ? "Needs MSFS running. Move it below MSFS." : "wayPoint starts it", place);
                     break;
             }
         }

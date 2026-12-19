@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using System.Text.RegularExpressions;
 using System.Xml.Linq;
 using WayPoint.App;
@@ -8,100 +9,225 @@ using WayPoint.Core.Updates;
 
 namespace WayPoint.Tests;
 
-/// <summary>Updates through a fake source: nothing reaches GitHub, nothing is installed.</summary>
+/// <summary>Updates through fakes: nothing reaches GitHub, nothing is installed.</summary>
 public sealed class UpdaterTests
 {
     private sealed class FakeSource : IUpdateSource
     {
         public bool Installed { get; init; } = true;
-        public string? Newer;
+        public string? Newer = "1.0.7";
         public bool FailFind;
+        public TaskCompletionSource? Held;
         public int Finds, Downloads, Applied;
         public Task<string?> FindAsync(CancellationToken ct)
         {
             Interlocked.Increment(ref Finds);
             return FailFind ? Task.FromException<string?>(new HttpRequestException("offline")) : Task.FromResult(Newer);
         }
-        public Task DownloadAsync(CancellationToken ct) { Downloads++; return Task.CompletedTask; }
+        public Task DownloadAsync(CancellationToken ct) { Downloads++; return Held?.Task.WaitAsync(ct) ?? Task.CompletedTask; }
         public void Apply() => Applied++;
     }
 
-    private static Updater Make(FakeSource source, Func<bool>? flight = null, TimeProvider? time = null, List<string>? log = null) =>
-        new(source, flight ?? (() => false), time ?? TimeProvider.System, line => log?.Add(line));
+    private sealed class FakeLatest : ILatestSource
+    {
+        public ProgramBuild? Published;
+        public int Reads;
+        public Task<ProgramBuild?> ReadAsync(CancellationToken ct) { Interlocked.Increment(ref Reads); return Task.FromResult(Published); }
+    }
+
+    private static readonly ProgramBuild Own = Build("1.0.6", 2);
+    private static ProgramBuild Build(string version, int build) => new(Version.Parse(version), build);
+
+    /// <summary>An updater on its own clock, which is two minutes later at each look.</summary>
+    private sealed class Rig : IAsyncDisposable
+    {
+        public readonly ManualClock Clock = new();
+        public readonly FakeSource Source;
+        public readonly FakeLatest Latest = new();
+        public readonly List<string> Log = [];
+        public readonly Updater Updater;
+        public bool Flight;
+        public int Exits;
+
+        public Rig(bool installed = true)
+        {
+            Source = new() { Installed = installed };
+            Updater = new(Source, Latest, Own, () => Flight, Clock, Log.Add);
+        }
+
+        public async Task<UpdateView> Look(ProgramBuild? published, bool asked = false)
+        {
+            Clock.Advance(TimeSpan.FromMinutes(2));
+            Latest.Published = published;
+            await Updater.LookAsync(asked, CancellationToken.None);
+            return Updater.View;
+        }
+
+        public Updater.Result Install() => Updater.Install(() => Interlocked.Increment(ref Exits));
+        public ValueTask DisposeAsync() => Updater.DisposeAsync();
+    }
 
     [Fact]
-    public async Task A_newer_version_is_fetched_and_said_ready()
+    public async Task A_newer_version_is_prompted_and_nothing_is_fetched_before_the_press()
     {
-        var source = new FakeSource { Newer = "1.0.2" };
-        await using var updater = Make(source);
+        await using var rig = new Rig();
         UpdateView? told = null;
-        updater.Changed += v => told = v;
-        Assert.True(await updater.LookAsync(CancellationToken.None));
-        Assert.Equal(1, source.Downloads);
-        Assert.Equal(new UpdateView(true, "1.0.2"), updater.View);
-        Assert.Equal(updater.View, told);
-        // The same version again is not fetched twice.
-        await updater.LookAsync(CancellationToken.None);
-        Assert.Equal(1, source.Downloads);
+        rig.Updater.Changed += v => told = v;
+        var view = await rig.Look(Build("1.0.7", 1));
+        Assert.Equal(new UpdateView(UpdateState.Newer, "1.0.7", 1, InApp: true, Prompt: true, CheckedAt: rig.Clock.GetUtcNow()), view);
+        Assert.Equal(view, told);
+        Assert.Equal((0, 0, 0), (rig.Source.Finds, rig.Source.Downloads, rig.Source.Applied));
+
+        Assert.Equal(Updater.Result.Started, rig.Install());
+        await Until(() => rig.Exits == 1);
+        Assert.Equal((1, 1, 1), (rig.Source.Finds, rig.Source.Downloads, rig.Source.Applied));
+        Assert.Equal(UpdateState.Installing, rig.Updater.View.State);
+        Assert.Equal(Updater.Result.NothingReady, rig.Install());
     }
 
     [Fact]
-    public async Task Nothing_newer_leaves_nothing_ready()
+    public async Task The_same_version_built_again_goes_by_the_download_page_and_never_by_the_updater()
     {
-        var source = new FakeSource();
-        await using var updater = Make(source);
-        Assert.True(await updater.LookAsync(CancellationToken.None));
-        Assert.Equal(0, source.Downloads);
-        Assert.Null(updater.View.Ready);
+        await using var rig = new Rig();
+        var view = await rig.Look(Build("1.0.6", 3));
+        Assert.Equal((UpdateState.Newer, "1.0.6", 3, true, false, true), (view.State, view.Version, view.Build, view.NewBuild, view.InApp, view.Prompt));
+        Assert.Equal(Updater.Result.NothingReady, rig.Install());
+        Assert.Equal((0, 0), (rig.Source.Finds, rig.Exits));
+        // A zip or a dev build is told too, and gets a newer version from the same page.
+        await using var zip = new Rig(installed: false);
+        view = await zip.Look(Build("1.0.7", 1));
+        Assert.Equal((UpdateState.Newer, false, false), (view.State, view.NewBuild, view.InApp));
     }
 
     [Fact]
-    public async Task No_look_during_a_flight()
+    public async Task The_same_build_is_the_latest_and_an_older_one_out_there_asks_nothing()
     {
-        var source = new FakeSource { Newer = "1.0.2" };
-        await using var updater = Make(source, () => true);
-        Assert.False(await updater.LookAsync(CancellationToken.None));
-        Assert.Equal(0, source.Finds);
+        await using var rig = new Rig();
+        Assert.Equal(new UpdateView(UpdateState.Latest, CheckedAt: rig.Clock.GetUtcNow().AddMinutes(2)), await rig.Look(Own));
+        Assert.Equal((UpdateState.Ahead, false), ((await rig.Look(Build("1.0.6", 1))).State, rig.Updater.View.Prompt));
+        Assert.Equal(UpdateState.Ahead, (await rig.Look(Build("1.0.5", 9))).State);
     }
 
     [Fact]
-    public async Task A_failed_look_is_logged_and_waits_for_the_next()
+    public async Task No_answer_is_silent_by_itself_told_after_Check_now_and_never_the_latest()
     {
-        var log = new List<string>();
-        var source = new FakeSource { FailFind = true };
-        await using var updater = Make(source, log: log);
-        Assert.True(await updater.LookAsync(CancellationToken.None));
-        Assert.Null(updater.View.Ready);
-        Assert.Contains(log, l => l.Contains("HttpRequestException"));
+        await using var rig = new Rig();
+        Assert.Equal(new UpdateView(UpdateState.None), await rig.Look(null));
+        Assert.Equal(new UpdateView(UpdateState.None, CouldNotCheck: true), await rig.Look(null, asked: true));
+        Assert.Equal((UpdateState.Latest, false), ((await rig.Look(Own)).State, rig.Updater.View.CouldNotCheck));
+        var read = rig.Updater.View.CheckedAt;
+        Assert.Equal(new UpdateView(UpdateState.None, CheckedAt: read), await rig.Look(null));
+        // A newer one that was read is still out.
+        await rig.Look(Build("1.0.7", 1));
+        var view = await rig.Look(null, asked: true);
+        Assert.Equal((UpdateState.Newer, true, true), (view.State, view.Prompt, view.CouldNotCheck));
+        // Nothing to read from, as on the fake sim.
+        await using var none = new Updater(rig.Source, null, Own, () => false, rig.Clock, _ => { });
+        await none.LookAsync(true, CancellationToken.None);
+        Assert.True(none.View.CouldNotCheck);
     }
 
     [Fact]
-    public async Task Restart_is_refused_during_a_flight_and_when_nothing_is_ready()
+    public async Task Check_now_again_within_a_minute_keeps_the_answer_without_a_second_read()
     {
-        var flight = false;
-        var source = new FakeSource { Newer = "1.0.2" };
-        await using var updater = Make(source, () => flight);
-        var exits = 0;
-        Assert.Equal(Updater.Result.NothingReady, updater.Restart(() => exits++));
-        await updater.LookAsync(CancellationToken.None);
-        flight = true;
-        Assert.Equal(Updater.Result.FlightOpen, updater.Restart(() => exits++));
-        Assert.Equal((0, 0), (source.Applied, exits));
-        flight = false;
-        Assert.Equal(Updater.Result.Restarting, updater.Restart(() => exits++));
-        Assert.Equal((1, 1), (source.Applied, exits));
+        await using var rig = new Rig();
+        await rig.Look(Own, asked: true);
+        await rig.Updater.LookAsync(true, CancellationToken.None);
+        Assert.Equal((1, UpdateState.Latest), (rig.Latest.Reads, rig.Updater.View.State));
     }
 
     [Fact]
-    public async Task A_zip_or_dev_build_never_looks()
+    public async Task By_itself_it_looks_never_in_a_flight_and_Check_now_may()
     {
-        var log = new List<string>();
-        var source = new FakeSource { Installed = false, Newer = "1.0.2" };
-        await using var updater = Make(source, log: log);
-        updater.Start();
-        Assert.Equal(new UpdateView(false, null), updater.View);
-        Assert.Contains(log, l => l.Contains("come with the installer"));
-        Assert.Equal(0, source.Finds);
+        await using var rig = new Rig { Flight = true };
+        rig.Latest.Published = Build("1.0.7", 1);
+        Assert.False(await rig.Updater.LookAsync(false, CancellationToken.None));
+        Assert.Equal(0, rig.Latest.Reads);
+        Assert.Equal(UpdateState.Newer, (await rig.Look(Build("1.0.7", 1), asked: true)).State);
+        Assert.Equal(Updater.Result.FlightOpen, rig.Install());
+        Assert.Equal((0, 0), (rig.Source.Finds, rig.Exits));
+    }
+
+    [Fact]
+    public async Task Later_closes_the_prompt_until_a_newer_one_or_the_next_start()
+    {
+        await using var rig = new Rig();
+        await rig.Look(Build("1.0.6", 3));
+        rig.Updater.Later();
+        Assert.Equal((UpdateState.Newer, false), (rig.Updater.View.State, rig.Updater.View.Prompt));
+        Assert.False((await rig.Look(Build("1.0.6", 3))).Prompt);
+        Assert.True((await rig.Look(Build("1.0.6", 4))).Prompt);
+        rig.Updater.Later();
+        Assert.True((await rig.Look(Build("1.0.7", 1))).Prompt);
+        await using var next = new Rig();
+        Assert.True((await next.Look(Build("1.0.6", 3))).Prompt);
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task An_update_that_can_not_be_fetched_leaves_the_download_page(bool offline)
+    {
+        await using var rig = new Rig();
+        await rig.Look(Build("1.0.7", 1));
+        rig.Source.FailFind = offline;
+        rig.Source.Newer = null;
+        rig.Install();
+        await Until(() => rig.Updater.View.State != UpdateState.Installing);
+        var view = rig.Updater.View;
+        Assert.Equal((UpdateState.Newer, false, true, true), (view.State, view.InApp, view.Failed, view.Prompt));
+        Assert.Equal((0, 0, 0), (rig.Source.Downloads, rig.Source.Applied, rig.Exits));
+    }
+
+    [Fact]
+    public async Task While_it_is_fetched_nothing_is_looked_at_and_a_flight_opened_meanwhile_holds_it()
+    {
+        await using var rig = new Rig();
+        await rig.Look(Build("1.0.7", 1));
+        rig.Source.Held = new();
+        rig.Install();
+        await Until(() => rig.Source.Downloads == 1);
+        Assert.Equal((UpdateState.Installing, 1), ((await rig.Look(Build("1.0.8", 1), asked: true)).State, rig.Latest.Reads));
+        rig.Flight = true;
+        rig.Source.Held.SetResult();
+        await Until(() => rig.Updater.View.State == UpdateState.Ready);
+        Assert.Equal((0, 0), (rig.Source.Applied, rig.Exits));
+        Assert.Equal(Updater.Result.FlightOpen, rig.Install());
+        rig.Flight = false;
+        // It waits to be put in: no look, and the press fetches nothing again.
+        Assert.Equal((UpdateState.Ready, 1), ((await rig.Look(Build("1.0.8", 1))).State, rig.Latest.Reads));
+        Assert.Equal(Updater.Result.Started, rig.Install());
+        await Until(() => rig.Exits == 1);
+        Assert.Equal((1, 1), (rig.Source.Downloads, rig.Source.Applied));
+    }
+
+    /// <summary>wayPoint was closed with a fetched update waiting: the next start puts nothing in and offers it again.</summary>
+    [Fact]
+    public async Task A_fetched_update_goes_in_at_no_start_by_itself_and_is_offered_again()
+    {
+        var root = new DirectoryInfo(AppContext.BaseDirectory);
+        while (!File.Exists(Path.Combine(root!.FullName, "WayPoint.slnx"))) root = root.Parent;
+        // Velopack puts a waiting package in at a start unless it is told not to.
+        Assert.Contains(".SetAutoApplyOnStartup(false)", File.ReadAllText(Path.Combine(root.FullName, "src", "WayPoint.App", "Program.cs")));
+
+        await using var next = new Rig();
+        var view = await next.Look(Build("1.0.7", 1));
+        Assert.Equal((UpdateState.Newer, true, true, 0), (view.State, view.Prompt, view.InApp, next.Source.Applied));
+        Assert.Equal(Updater.Result.Started, next.Install());
+        await Until(() => next.Exits == 1);
+        Assert.Equal(1, next.Source.Applied);
+    }
+
+    [Fact]
+    public async Task Closing_wayPoint_while_it_is_fetched_puts_nothing_in()
+    {
+        var rig = new Rig();
+        await rig.Look(Build("1.0.7", 1));
+        rig.Source.Held = new();
+        rig.Install();
+        await Until(() => rig.Source.Downloads == 1);
+        await rig.DisposeAsync();
+        Assert.Equal((0, 0), (rig.Source.Applied, rig.Exits));
     }
 
     [Fact]
@@ -109,20 +235,22 @@ public sealed class UpdaterTests
     {
         var clock = new ManualClock();
         var flight = true;
-        var source = new FakeSource();
-        await using var updater = Make(source, () => flight, clock);
+        var latest = new FakeLatest();
+        await using var updater = new Updater(new FakeSource(), latest, Own, () => flight, clock, _ => { });
         updater.Start();
         await Until(() => clock.Delays.Count == 1);
         Assert.Equal(Updater.First, clock.Delays[0]);
         clock.Advance(Updater.First);
         // In a flight: no look, tried again a minute later.
         await Until(() => clock.Delays.Count == 2);
-        Assert.Equal((0, Updater.AfterFlight), (source.Finds, clock.Delays[1]));
+        Assert.Equal((0, Updater.AfterFlight), (latest.Reads, clock.Delays[1]));
         flight = false;
         clock.Advance(Updater.AfterFlight);
         await Until(() => clock.Delays.Count == 3);
-        Assert.Equal((1, Updater.Every), (source.Finds, clock.Delays[2]));
+        Assert.Equal((1, Updater.Every), (latest.Reads, clock.Delays[2]));
     }
+
+    private static readonly UpdateView Out = new(UpdateState.Newer, "1.0.7", 1, InApp: true, Prompt: true);
 
     [Fact]
     public void The_hub_carries_the_update_on_every_snapshot()
@@ -131,39 +259,59 @@ public sealed class UpdaterTests
         var first = Empty();
         hub.Publish(first);
         Assert.Null(hub.Latest.Update);
-        hub.Update = new UpdateView(true, "1.0.2");
-        Assert.Equal("1.0.2", hub.Latest.Update?.Ready);
+        hub.Update = Out;
+        Assert.Equal(Out, hub.Latest.Update);
         hub.Publish(first);
-        Assert.Equal("1.0.2", hub.Latest.Update?.Ready);
+        Assert.Equal(Out, hub.Latest.Update);
     }
 
     [Fact]
-    public void A_ready_update_is_told_once_with_its_switch_on_and_never_in_a_flight()
+    public void A_newer_one_is_told_once_with_its_switch_on_and_never_in_a_flight()
     {
-        var ready = Empty() with { Update = new UpdateView(true, "1.0.2") };
+        var ready = Empty() with { Update = Out };
         var toast = Assert.Single(ToastRules.Wanted(ready));
-        Assert.Equal((ToastKind.Update, "wayPoint 1.0.2 is ready"), (toast.Kind, toast.Title));
+        Assert.Equal((ToastKind.Update, "wayPoint 1.0.7 is out"), (toast.Kind, toast.Title));
+        Assert.Equal("wayPoint 1.0.6 build 3 is out", Assert.Single(ToastRules.Wanted(Empty() with { Update = new(UpdateState.Newer, "1.0.6", 3, NewBuild: true, Prompt: true) })).Title);
+        Assert.Empty(ToastRules.Wanted(Empty() with { Update = Out with { Prompt = false } }));
+        Assert.Empty(ToastRules.Wanted(Empty() with { Update = new(UpdateState.Latest) }));
 
         var rules = new ToastRules();
         Assert.Empty(rules.Look(Empty(), new(), false));
         Assert.Single(rules.Look(ready, new(), false));
         Assert.Empty(rules.Look(ready, new(), false));
         // A flight opened: the notification goes and is not told again.
-        var flying = Read("vatsim-connect.json") with { Update = new UpdateView(true, "1.0.2") };
+        var flying = Read("vatsim-connect.json") with { Update = Out };
         Assert.DoesNotContain(ToastRules.Wanted(flying), t => t.Kind == ToastKind.Update);
         var off = new ToastRules();
         off.Look(Empty(), new(), false);
         Assert.Empty(off.Look(ready, new NotificationSettings(Updates: false), false));
     }
 
+    [Theory]
+    [InlineData("1.0.6.2", 2)]
+    [InlineData("1.0.6", 0)]
+    [InlineData("what", 0)]
+    [InlineData(null, 0)]
+    public void The_own_build_is_the_fourth_part_of_the_file_version_or_0(string? file, int build) =>
+        Assert.Equal(Build("1.0.6", build), ProgramBuild.Own(new Version(1, 0, 6, 0), file));
+
     [Fact]
     public void The_page_version_is_the_program_version()
     {
         var root = new DirectoryInfo(AppContext.BaseDirectory);
         while (!File.Exists(Path.Combine(root!.FullName, "WayPoint.slnx"))) root = root.Parent;
-        var props = XDocument.Load(Path.Combine(root.FullName, "Directory.Build.props")).Descendants("Version").Single().Value;
-        var page = Regex.Match(File.ReadAllText(Path.Combine(root.FullName, "src", "web", "src", "version.ts")), "VERSION = '([^']+)'").Groups[1].Value;
-        Assert.Equal(props, page);
+        var one = XDocument.Load(Path.Combine(root.FullName, "Directory.Build.props"));
+        var (props, build) = (one.Descendants("Version").Single().Value, one.Descendants("WayPointBuild").Single().Value);
+        var page = File.ReadAllText(Path.Combine(root.FullName, "src", "web", "src", "version.ts"));
+        Assert.Equal(props, Regex.Match(page, "VERSION = '([^']+)'").Groups[1].Value);
+        Assert.Equal(build, Regex.Match(page, "BUILD = ([0-9]+);").Groups[1].Value);
+        Assert.InRange(int.Parse(build), 1, 9999);
+        // The program file tells two builds of one version apart; the other parts keep the plain version.
+        static string? FileVersion(string name) => FileVersionInfo.GetVersionInfo(Path.Combine(AppContext.BaseDirectory, name)).FileVersion;
+        Assert.Equal($"{props}.{build}", FileVersion("WayPoint.App.exe"));
+        Assert.Equal($"{props}.{build}", FileVersion("WayPoint.App.dll"));
+        Assert.Equal($"{props}.0", FileVersion("WayPoint.Core.dll"));
+        Assert.Equal(Build(props, int.Parse(build)), VelopackUpdates.ThisBuild());
         Assert.Equal(props, typeof(SnapshotHub).Assembly.GetName().Version!.ToString(3));
     }
 

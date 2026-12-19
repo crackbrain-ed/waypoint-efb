@@ -32,7 +32,7 @@ public sealed partial class FlightSession
     {
         _closing = view;
         // In the same work item, so two countdowns never stand side by side.
-        if (view is not null) _handling?.StopCountdown();
+        if (view is not null) _handling?.StopCountdown(Unflown(_flight));
     }
 
     /// <summary>The answer as it stood when the sim link closed, kept until the sim is back.</summary>

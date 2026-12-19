@@ -81,6 +81,20 @@ public sealed class DispatchGateTests
             await Host.Until(s => s.GetProperty("sim").GetProperty("state").GetString() != "off");
         }
 
+        /// <summary>MSFS lets wayPoint in and loads its flight.</summary>
+        public async Task Loads()
+        {
+            var sink = await Source.Sink;
+            foreach (var signal in MsfsLoads(Source.Hand.GetUtcNow(), Ground()).ToList())
+            {
+                Source.Hand.Advance(signal.At - Source.Hand.GetUtcNow());
+                sink.TryWrite(signal);
+                if (signal is SimSampled)
+                    await Host.Until(s => s.GetProperty("sim").GetProperty("lastSampleAt") is { ValueKind: JsonValueKind.String } at
+                        && at.GetDateTimeOffset() >= signal.At);
+            }
+        }
+
         public List<ToolId> Asked { get { lock (Starter.Asked) return [.. Starter.Asked]; } }
 
         /// <summary>Every program and app that was started, the tools first.</summary>
@@ -220,6 +234,20 @@ public sealed class DispatchGateTests
         await using var e = await Evening.Ready();
         await e.Dispatch("justFly");
         await Ran(e, "activeSky msfs2024 before after");
+    }
+
+    [Fact]
+    public async Task The_flight_stands_and_the_apps_start_through_the_way_MSFS_loads()
+    {
+        await using var e = await Evening.Ready();
+        await e.Dispatch("justFly");
+        await e.Turns(4);
+        await e.Loads();
+        await e.Turns();
+        Assert.Equal("activeSky msfs2024 before after", e.Started);
+        var flight = (await e.Host.State()).GetProperty("flight");
+        Assert.Equal((e.Id, "open", false), (flight.GetProperty("id").GetString(), flight.GetProperty("status").GetString(),
+            flight.GetProperty("active").GetBoolean()));
     }
 
     [Theory]

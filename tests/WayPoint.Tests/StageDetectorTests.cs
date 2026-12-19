@@ -70,6 +70,41 @@ public class StageDetectorTests
         Assert.Equal((S.TaxiIn, null), (change.Stage, change.At));
     }
 
+    /// <summary>As MSFS reports an aircraft it is still placing on its stand.</summary>
+    private static SimSample Placed(int t, bool engines = false) => Ground(0, engines) with { OnGround = false, AltitudeFt = 500 + t * 0.1 };
+
+    [Fact]
+    public void Not_on_ground_while_standing_with_engines_off_is_not_flying()
+    {
+        var f = new Flyer().Parked(2).Run(12, t => Placed(t));
+        Assert.Null(f.Stage);
+        Assert.False(f.Detector.Save().AirborneSeen);
+        f.Parked();
+        Assert.Equal(S.Prepare, f.Stage);
+
+        f = new Flyer().Run(5, t => Placed(t));
+        Assert.Null(f.Detector.Save().Grounded);
+        Assert.False(f.Detector.Save().AirborneSeen);
+    }
+
+    [Fact]
+    public void A_hover_is_flying()
+    {
+        var f = new Flyer().Parked().Run(5, t => Placed(t, engines: true));
+        Assert.Equal(S.Climb, f.Stage);
+        Assert.True(f.Detector.Save().AirborneSeen);
+    }
+
+    [Fact]
+    public void A_flight_resumed_in_cruise_at_speed_0_is_flying()
+    {
+        var f = new Flyer().Parked();
+        f.T += 60;
+        f.Run(1, t => Air(30000, t) with { GroundSpeedKt = 0 });
+        Assert.Equal(S.Climb, f.Stage);
+        Assert.True(f.Detector.Save().AirborneSeen);
+    }
+
     [Fact]
     public void Ground_flicker_is_ignored()
     {

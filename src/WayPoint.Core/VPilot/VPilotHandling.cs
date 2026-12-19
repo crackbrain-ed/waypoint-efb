@@ -210,6 +210,8 @@ public sealed class VPilotHandling(string flightId, bool connectUsed, bool disco
             VPilotState.Connected c when !Ours(c, f.Callsign) && f.Callsign is not null =>
                 $"vPilot is connected as {c.Callsign}, not {f.Callsign}: look in vPilot.",
             _ when _connect.Used => "wayPoint has already asked once: connect in vPilot.",
+            VPilotState.Disconnected when !f.BeforeOffBlocks =>
+                "wayPoint can't tell that the aircraft is still on its stand, so it does not connect for you. Connect in vPilot.",
             _ => null,
         };
     }

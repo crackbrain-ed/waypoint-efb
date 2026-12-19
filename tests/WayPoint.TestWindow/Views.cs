@@ -71,6 +71,11 @@ internal static class Views
                     stack.Push(inner);
                     break;
                 case ["button", var name]: stack.Peek().Children.Add(Press(name)); break;
+                case ["list", var card]:
+                    var row = new StackPanel();
+                    foreach (var text in card.Split('|')) row.Children.Add(new TextBlock { Text = text });
+                    stack.Peek().Children.Add(new ItemsControl { Items = { row } });
+                    break;
                 case ["text", var words]: stack.Peek().Children.Add(new TextBlock { Text = words }); break;
                 default: stack.Peek().Children.Add(new TextBox { Width = 150 }); break;
             }

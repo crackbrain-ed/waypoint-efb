@@ -264,6 +264,37 @@ public sealed class WindowsPegasusWindowTests : IDisposable
         Assert.Equal(expected, WindowsPegasusWindow.FieldsMatch(texts, flight, line));
     }
 
+    [Theory]
+    [InlineData("card", BookingMatch.Same)]
+    [InlineData("other", BookingMatch.Differs)]
+    [InlineData("two", BookingMatch.Unknown)]
+    [InlineData("route", BookingMatch.Unknown)]
+    [InlineData("nothing", BookingMatch.Unknown)]
+    public void CardMatch_knows_only_a_single_card_with_each_value_once(string what, BookingMatch expected)
+    {
+        string[] card = ["XEXA", "Example Airport", "EXA001", "XA1", "", "XEXB", "Another Airport"];
+        string[] texts = what switch
+        {
+            "other" => [.. card.Select(t => t == "EXA001" ? "EXA002" : t)], "two" => [.. card, .. card.Select(t => t == "EXA001" ? "EXA002" : t)],
+            "route" => [.. card.Select(t => t == "XEXB" ? "XEXC" : t)], "nothing" => [], _ => card,
+        };
+        Assert.Equal(expected, WindowsPegasusWindow.CardMatch(texts, Flight));
+        Assert.Equal(BookingMatch.Unknown, WindowsPegasusWindow.CardMatch(texts, Flight with { To = null }));
+        // There and back to one airport: its code stands twice.
+        Assert.NotEqual(BookingMatch.Same, WindowsPegasusWindow.CardMatch([.. texts.Select(t => t == "XEXB" ? "XEXA" : t)], Flight with { To = "XEXA" }));
+    }
+
+    [Fact]
+    public async Task A_listed_booking_is_compared_and_the_refresh_beside_it_still_found()
+    {
+        string[] page = [.. HeaderButtons, "view:ExampleSelectView", "button:~Refresh", "text:No Example",
+            "list:XEXA|Example Airport|EXA001|XA1|XEXB|Another Airport", "end"];
+        await StartIn("views", page);
+        var look = await RealViews().LookAsync(Exe, Flight, default);
+        Assert.Equal((BookingMatch.Same, ControlState.Enabled, PegasusView.Select, false), (look.Listed, look.Control(PegasusControl.Refresh), look.View, look.NoBookings));
+        Assert.Equal(BookingMatch.Differs, (await RealViews().LookAsync(Exe, Flight with { Callsign = "EXA002" }, default)).Listed);
+    }
+
     [Fact]
     public async Task It_reads_the_states_and_presses_exactly_the_one_asked_for()
     {

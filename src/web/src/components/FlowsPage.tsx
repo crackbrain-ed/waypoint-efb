@@ -135,7 +135,7 @@ export function FlowsPage({ snapshot, lost, draft, change, checkSessions, signIn
     <PopupsContext.Provider value={popups}>
       <div className="wp-app" ref={app}>
         <NavRail snapshot={snapshot} page="flows" />
-        <StartHeader now={snapshot.now} place="flows" update={snapshot.update} />
+        <StartHeader now={snapshot.now} place="flows" update={snapshot.flight ? undefined : snapshot.update} />
         {open ? (
           <NextBar icon="plane" title={ask?.title ?? 'A flight is open'} line="It is shown on Fly.">
             <button type="button" className="wp-button wp-button--primary wp-button--lg" onClick={() => go(null)}>Open Fly</button>

@@ -681,8 +681,19 @@ export interface MadePlan {
   departs: string | null; blockMinutes: number | null;
 }
 
-/** Settings › About and the header: installed by Setup.exe, and the version waiting for a restart. */
-export interface UpdateView { installed: boolean; ready: string | null }
+/** What wayPoint knows of a newer one. `ahead`: this one is newer than the published; `ready`: fetched, and a flight came between. */
+export interface UpdateView {
+  state: 'none' | 'latest' | 'ahead' | 'newer' | 'installing' | 'ready';
+  version: string | null; build: number | null;
+  /** The same version as this one, built again. */
+  newBuild: boolean;
+  /** wayPoint can put it in by itself; else the pilot gets Setup.exe. */
+  inApp: boolean;
+  /** Not closed with Later. */
+  prompt: boolean;
+  failed: boolean;
+  checkedAt: string | null; couldNotCheck: boolean;
+}
 
 export interface Snapshot {
   now: string;
@@ -690,7 +701,7 @@ export interface Snapshot {
   unsentReport?: string;
   /** After "Fly on from here" could not disconnect vPilot: the callsign it is still connected as. */
   stillConnected?: string;
-  /** Whether wayPoint came with the installer, and a newer version ready for a restart; absent where no updater runs. */
+  /** Whether a newer wayPoint is out; absent where no updater runs. */
   update?: UpdateView;
   source: 'real' | 'replay';
   sim: { state: 'off' | 'running' | 'paused' | 'noData'; name: string | null; since: string; lastSampleAt: string | null; flightLoaded: boolean; mainMenu: boolean; lastName: string | null;

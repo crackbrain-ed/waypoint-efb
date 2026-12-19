@@ -54,7 +54,7 @@ export function InsightsShell({ snapshot, lost, sub, onSub, told, subtitle, head
     <PopupsContext.Provider value={popups}>
       <div className="wp-app" ref={app}>
         <NavRail snapshot={snapshot} page="logbook" />
-        <StartHeader now={snapshot.now} place="logbook" update={snapshot.update} />
+        <StartHeader now={snapshot.now} place="logbook" update={snapshot.flight ? undefined : snapshot.update} />
         <Banner banners={lines} />
         <main className="wp-app__main">
           <div className="wp-app__content wp-page">

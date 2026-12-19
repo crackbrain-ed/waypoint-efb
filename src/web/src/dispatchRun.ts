@@ -2,7 +2,7 @@
 import type { AskItem, AskQueueView } from './asks.ts';
 import { chainProgress, shortTime, type ChainId, type ChainStep } from './flyModel.ts';
 import type { PlanAsk, Snapshot, Starting } from './state.ts';
-import { doneWords, heldWords, missingWords, runHalted, runShort } from './startRun.ts';
+import { alreadyWords, doneWords, heldWords, missingWords, runHalted, runShort } from './startRun.ts';
 import { isAirline } from './viewModel.ts';
 
 export type Tone = 'needs' | 'differs' | 'failed' | 'done';
@@ -42,8 +42,8 @@ function startWord(run: Starting | null | undefined): string | null {
   if (run.held) return run.heldFor ? `Waiting for ${heldWords[run.heldFor]}` : null;
   if (run.sim === 'notReady') return 'MSFS not ready';
   if (run.sim === 'closed') return 'MSFS closed';
-  if (run.live) return `${run.up} of ${run.of} running`;
-  return missingWords(run) ?? doneWords(run);
+  if (!run.live && missingWords(run)) return missingWords(run);
+  return [run.live ? `${run.up} of ${run.of} running` : doneWords(run), alreadyWords(run)].filter(Boolean).join(', ');
 }
 
 /**

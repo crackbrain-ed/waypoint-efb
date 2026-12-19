@@ -92,6 +92,17 @@ public sealed class PegasusHandlingRestartTests : IDisposable
 
     private string? Note() => _session.Snapshot(At(30 + _turns)).Flight!.Asks.Single(a => a.Id == "refreshPegasus").Note;
 
+    [Fact]
+    public void An_engine_that_ran_is_told_on_the_open_ask()
+    {
+        Booked();
+        Assert.Null(Note());
+        _session.Handle(new SimSampled(At(18), Ground(0, engines: true)));
+        Assert.False(_session.PegasusWants(At(18), TimeSpan.FromSeconds(1)));
+        var asks = _session.Snapshot(At(18)).Flight!.Asks;
+        Assert.Equal("An engine has run or the aircraft has moved, so wayPoint presses nothing in Pegasus.", Assert.Single(asks, a => a.Note is not null).Note);
+    }
+
     [Theory]
     [InlineData("again")]
     [InlineData("loadedAgain")]

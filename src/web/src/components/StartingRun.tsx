@@ -1,5 +1,5 @@
 import type { Snapshot, StartingTool } from '../state.ts';
-import { runHalted, runSays, startName, waitWords } from '../startRun.ts';
+import { ranBefore, runHalted, runSays, startName, waitWords } from '../startRun.ts';
 import { toolOf } from '../tools.ts';
 import { simComing } from '../viewModel.ts';
 import { flowStates, toolWords } from './Header.tsx';
@@ -8,15 +8,15 @@ import { ToolTile } from './ToolTile.tsx';
 
 const looks: Record<StartingTool['state'] | 'loading' | 'notReady', { status: string; icon: string; words: string }> = {
   waiting: { status: 'waiting', icon: 'hourglass', words: 'Waiting' },
-  starting: { status: 'starting', icon: 'loader', words: 'Starting...' },
+  starting: { status: 'starting', icon: 'loader', words: 'Starting' },
   running: { status: 'ok', icon: 'ok', words: 'Running' },
-  wasRunning: { status: 'ok', icon: 'ok', words: 'Was already running' },
-  withSim: { status: 'waiting', icon: 'hourglass', words: 'With the sim' },
+  wasRunning: { status: 'ok', icon: 'ok', words: 'Already running' },
+  withSim: { status: 'waiting', icon: 'hourglass', words: 'Starts with the sim' },
   didntStart: { status: 'failed', icon: 'failed', words: "Didn't start" },
   cantTell: { status: 'waiting', icon: 'unknown', words: "Can't tell" },
   loading: { status: 'starting', icon: 'loader', words: 'Loading, not ready yet' },
   notReady: { status: 'waiting', icon: 'hourglass', words: 'Not ready' },
-  left: { status: 'waiting', icon: 'stopped', words: 'Not running' },
+  left: { status: 'waiting', icon: 'stopped', words: 'Closed' },
 };
 
 /** These two start with the sim, by their own doing. */
@@ -30,15 +30,27 @@ function simTile(snapshot: Snapshot, state: StartingTool['state']): keyof typeof
   return coming === 'notReady' || coming === 'loading' ? coming : state;
 }
 
-export const tileLook = (snapshot: Snapshot, t: StartingTool) => looks[t.id === 'msfs2024' ? simTile(snapshot, t.state) : t.state];
+function tileLook(snapshot: Snapshot, t: StartingTool) {
+  const state = t.id === 'msfs2024' ? simTile(snapshot, t.state) : t.state;
+  return t.state === 'left' && !ranBefore(t) ? { ...looks.left, words: 'Not started' } : looks[state];
+}
+
+/** How far MSFS itself is, for its row on the ticket; null while its own state says it. */
+export function simRow(snapshot: Snapshot): 'loading' | 'notReady' | 'closed' | null {
+  const run = snapshot.flight!.starting!;
+  if (run.sim === 'closed') return 'closed';
+  const look = simTile(snapshot, run.tools.find((t) => t.id === 'msfs2024')?.state ?? 'waiting');
+  return look === 'loading' || look === 'notReady' ? look : null;
+}
 
 /** GSX and Any2GSX, which start with the sim: one line for both. Null when the flow has neither. */
 export function besideSays(snapshot: Snapshot): { ids: string[]; names: string; icon: string; words: string } | null {
   const beside = flowStates(snapshot).filter((t) => withSim.includes(t.id));
   if (beside.length === 0) return null;
   const state = beside.every((t) => t.state === 'running') ? { icon: 'ok', words: 'Running' }
-    : beside.every((t) => t.state === 'withSim' || t.state === 'running') ? { icon: 'hourglass', words: 'With the sim' }
-      : { icon: 'unknown', words: toolWords[beside.find((t) => t.state !== 'running' && t.state !== 'withSim')!.state] };
+    : beside.every((t) => t.state === 'withSim' || t.state === 'running') ? { icon: 'hourglass', words: 'Starts with the sim' }
+      : beside.some((t) => t.state === 'notRunning') ? { icon: 'stopped', words: 'Not running' }
+        : { icon: 'unknown', words: toolWords[beside.find((t) => t.state !== 'running' && t.state !== 'withSim')!.state] };
   return { ids: beside.map((t) => t.id), names: beside.map((t) => toolOf(t.id).name).join(', '), ...state };
 }
 

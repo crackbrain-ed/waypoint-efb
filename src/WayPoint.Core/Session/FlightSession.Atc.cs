@@ -52,7 +52,7 @@ public sealed partial class FlightSession
         _atc = ahead.View;
         // Away has its own alerts: a station is not told twice.
         if (OffVatsimAway) _atcWatch = null;
-        else (_atcWatch ??= new(Alerts)).Look(ahead, times.OffBlocks is not null || sample?.OnGround == false, network.FeedAt!.Value, now);
+        else (_atcWatch ??= new(Alerts)).Look(ahead, times.OffBlocks is not null || (sample is not null && FlightPresence.InAir(sample)), network.FeedAt!.Value, now);
     }
 
     /// <summary>On a time away, and not connected again: the plan may still be looked for after that.</summary>

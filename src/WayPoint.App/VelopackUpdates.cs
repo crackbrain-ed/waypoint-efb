@@ -1,3 +1,4 @@
+using System.Reflection;
 using Velopack;
 using GithubSource = Velopack.Sources.GithubSource;
 using WayPoint.Core.Updates;
@@ -8,6 +9,13 @@ namespace WayPoint.App;
 internal sealed class VelopackUpdates : IUpdateSource
 {
     public const string Releases = "https://github.com/crackbrain-ed/waypoint-efb";
+
+    /// <summary>This program's version and build, from its own file.</summary>
+    public static ProgramBuild ThisBuild()
+    {
+        var program = typeof(VelopackUpdates).Assembly;
+        return ProgramBuild.Own(program.GetName().Version, program.GetCustomAttribute<AssemblyFileVersionAttribute>()?.Version);
+    }
 
     private readonly UpdateManager? _manager;
     private UpdateInfo? _found;

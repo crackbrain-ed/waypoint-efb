@@ -202,6 +202,21 @@ public sealed class VPilotHandlingTests
     }
 
     [Fact]
+    public void A_connect_held_back_because_the_aircraft_may_have_left_its_stand_says_so()
+    {
+        const string line = "wayPoint can't tell that the aircraft is still on its stand, so it does not connect for you. Connect in vPilot.";
+        Look(Ready());
+        Assert.NotEqual(line, _handling.Words.Connect);
+        Look(Ready() with { BeforeOffBlocks = false });
+        Assert.Equal(line, _handling.Words.Connect);
+        Look(Ready() with { BeforeOffBlocks = false, Link = On });
+        Assert.Null(_handling.Words.Connect);
+        var used = new VPilotHandling("f", true, false);
+        used.Step(Ready() with { BeforeOffBlocks = false }, _at);
+        Assert.NotEqual(line, used.Words.Connect);
+    }
+
+    [Fact]
     public void Disconnect_is_one_command_once_parked_with_the_engines_off()
     {
         Assert.Equal(new VPilotCommand(false), Count(Parked()));

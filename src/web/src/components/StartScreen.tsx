@@ -15,6 +15,7 @@ import { usePageBanners } from '../useClosing.ts';
 import { useFly, type Fly } from '../useFly.ts';
 import { PopupsContext, usePopups } from '../usePopups.ts';
 import { DEFAULT_PROFILE } from '../useProfiles.ts';
+import { useUpdatePrompt } from '../useUpdatePrompt.ts';
 import { kindIcons, kindNames, scenarioFor, type BannerText, type FlightKind } from '../viewModel.ts';
 import { AirportField } from './AirportField.tsx';
 import { AirportName, type Choice } from './AirportSuggest.tsx';
@@ -497,6 +498,7 @@ export function StartScreen({ snapshot, lost, start, signIn, checkSessions, chec
     served, lists, profiles,
   } = fly;
   const { view } = useSetup(calls);
+  const newer = useUpdatePrompt(snapshot);
   const app = useRef<HTMLDivElement>(null);
   const { popups } = usePopups(app, false, false, { pinned: false, hide: () => {} });
   const compact = useNarrow();
@@ -507,7 +509,7 @@ export function StartScreen({ snapshot, lost, start, signIn, checkSessions, chec
     ...(stillConnected ? [`${stillConnected} is still connected: disconnect in vPilot.`] : []),
     ...(unsentReport == null ? [] : [`The report${unsentReport && ` for ${unsentReport}`} was not seen as sent. Check Pegasus before you book.`]),
   ].map((title) => ({ tone: 'needs-you', icon: 'needs-you', title, body: '' }));
-  const banners = usePageBanners(told, snapshot, lost);
+  const banners = [...usePageBanners(told, snapshot, lost), ...newer];
 
   // What is typed narrows the list, and the page keeps its height meanwhile: where the pass is under the list, it stays in place.
   const picks = useRef<HTMLDivElement>(null);
@@ -600,7 +602,7 @@ export function StartScreen({ snapshot, lost, start, signIn, checkSessions, chec
     <PopupsContext.Provider value={popups}>
       <div className="wp-app" ref={app}>
         <NavRail snapshot={snapshot} page="start" />
-        <StartHeader now={snapshot.now} place="fly" line={airline && !fly.listed ? bookLine : flyLines[kind]} update={snapshot.update} />
+        <StartHeader now={snapshot.now} place="fly" line={airline && !fly.listed ? bookLine : flyLines[kind]} update={newer.length ? undefined : snapshot.update} />
         <Banner banners={banners} />
         <main className="wp-app__main">
           <div className="wp-app__content wp-start fx-content">

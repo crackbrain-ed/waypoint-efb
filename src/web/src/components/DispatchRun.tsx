@@ -5,7 +5,7 @@ import { runRows, together, withoutPress, type RunRow } from '../dispatchRun.ts'
 import { passLines } from '../events.ts';
 import { CANT_TELL, shortTime } from '../flyModel.ts';
 import type { FlightValue, Snapshot } from '../state.ts';
-import { gateDone, runHalted, runSays, startName } from '../startRun.ts';
+import { gateDone, rowSays, runHalted, runSays, startName } from '../startRun.ts';
 import { twinLine } from '../twin.ts';
 import { useEvents } from '../useEvents.ts';
 import { usePopup } from '../usePopups.ts';
@@ -17,7 +17,7 @@ import { departureAt, Unknown } from './DispatchPass.tsx';
 import { Icon } from './Icon.tsx';
 import { usePlanAsk } from './PlanAskBar.tsx';
 import { usePhone } from './ScenarioCards.tsx';
-import { besideSays, tileLook } from './StartingRun.tsx';
+import { besideSays, simRow } from './StartingRun.tsx';
 import { Apt, PassEvents } from './StartScreen.tsx';
 import { ToolTile } from './ToolTile.tsx';
 
@@ -320,30 +320,33 @@ function StartBody({ looked, item, ...props }: RunProps & { item: AskItem | null
   );
 }
 
-/** The apps in their order. One that only waits says nothing. */
+const AppMark = ({ icon }: { icon: string }) => <span className="fx-apps__mark">{icon === 'ok' ? <Tick /> : <Icon name={icon} />}</span>;
+
+/** The apps in their order: a mark, the name, and the state in words. */
 function Apps({ snapshot }: { snapshot: Snapshot }) {
   const run = snapshot.flight!.starting!;
   const beside = besideSays(snapshot);
-  const left = run.sim === 'notReady' || run.sim === 'closed';
+  const sim = simRow(snapshot);
   return (
     <ol className="fx-apps">
       {run.tools.map((t, i) => {
-        const look = tileLook(snapshot, t);
-        const words = t.state !== 'waiting' ? look.words : t.afterSim && left ? 'Not started' : null;
+        const says = rowSays(run, i, sim);
         return (
           <li key={t.id}>
             {t.afterSim && !run.tools[i - 1]?.afterSim && <p className="fx-apps__cap">After MSFS is ready</p>}
-            <div className="fx-apps__row" data-status={look.status}>
+            <div className="fx-apps__row" data-status={says.status}>
+              <AppMark icon={says.icon} />
               <ToolTile id={t.id} {...(t.name ? { group: 'own', tint: 'slate' } : {})} size="sm" />
               <span>{startName(t)}</span>
-              {words && <span className="fx-apps__state">{look.status === 'ok' ? <Tick /> : look.status === 'failed' ? <Icon name="failed" /> : null}{words}</span>}
+              <span className="fx-apps__state">{says.words}</span>
             </div>
           </li>
         );
       })}
       {beside && (
         <li>
-          <div className="fx-apps__row" data-status="waiting">
+          <div className="fx-apps__row" data-status={beside.icon === 'ok' ? 'ok' : 'waiting'}>
+            <AppMark icon={beside.icon} />
             <span className="wp-icon-tiles">{beside.ids.map((id) => <ToolTile key={id} id={id} size="sm" />)}</span>
             <span>{beside.names}</span><span className="fx-apps__state">{beside.words}</span>
           </div>

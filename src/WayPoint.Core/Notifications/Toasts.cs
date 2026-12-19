@@ -127,10 +127,11 @@ public sealed class ToastRules
     /// <summary>What the snapshot calls for now, each with its own tag.</summary>
     public static IEnumerable<Toast> Wanted(Snapshot snapshot)
     {
-        // Told once per version, and never while a flight is open: the restart waits for the flight anyway.
-        if (snapshot.Update?.Ready is { } version && snapshot.Flight is null)
-            yield return new($"update-{version}", ToastKind.Update, Clip($"wayPoint {version} is ready", TitleLength),
-                "Restart wayPoint to update. Your flights and settings stay.", [new("Open wayPoint", ToastPress.OpenAction)]);
+        // Told once per version and build, and never while a flight is open: the update waits for the flight anyway.
+        if (snapshot is { Update: { State: Updates.UpdateState.Newer, Prompt: true } update, Flight: null })
+            yield return new($"update-{update.Version}-{update.Build}", ToastKind.Update,
+                Clip($"wayPoint {update.Version}{(update.NewBuild ? $" build {update.Build}" : "")} is out", TitleLength),
+                "Open wayPoint to update. Your flights and settings stay.", [new("Open wayPoint", ToastPress.OpenAction)]);
         if (snapshot.Flight is not { } flight) yield break;
         var callsign = flight.Values?.Callsign?.Value is { Length: > 0 } c ? c : flight.Plan?.Callsign;
         foreach (var ask in flight.Asks)

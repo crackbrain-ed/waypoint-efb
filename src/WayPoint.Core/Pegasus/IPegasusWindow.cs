@@ -46,6 +46,8 @@ public sealed record PegasusLook(WindowReach Reach)
     /// <summary>Whether the user-info line, and the booking's fields, are this flight's.</summary>
     public BookingMatch UserLine { get; init; }
     public BookingMatch BookingFields { get; init; }
+    /// <summary>Whether the one booking that the select page lists is this flight's.</summary>
+    public BookingMatch Listed { get; init; }
 
     /// <summary>Opaque: the process start and the window.</summary>
     public string? Window { get; init; }

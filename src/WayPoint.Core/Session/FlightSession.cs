@@ -636,8 +636,8 @@ public sealed partial class FlightSession
     /// <summary>The sim closed, or the flight in it is no longer the one being recorded.</summary>
     private void Replaced(InterruptionCause cause, DateTimeOffset at)
     {
-        // A countdown cut by an interruption is over.
-        _handling?.StopCountdown();
+        // A countdown cut by an interruption is over. MSFS loading its flight interrupts nothing.
+        _handling?.StopCountdown(Unflown(_flight));
         _enginesRead = 0;
         _seenParked = false;
         _preparedBefore = false;
@@ -746,7 +746,7 @@ public sealed partial class FlightSession
         }
 
         if (previous is null || at - previous > _rules.NoDataAfter) (_seenParked, _preparedBefore) = (false, false);
-        if (FlightPresence.Moves(sample) || sample.OnGround == false) _preparedBefore = false;
+        if (FlightPresence.Moves(sample)) _preparedBefore = false;
         // Seen standing with engines off before: only then can the next flight start at Prepare.
         var wasParked = _seenParked;
         (_lastSampleAt, _sample) = (at, sample);
@@ -754,7 +754,7 @@ public sealed partial class FlightSession
         for (var i = 0; i < sample.EnginesRunning.Length; i++)
             if (sample.EnginesRunning[i] is not null) _enginesRead |= 1 << i;
         if (FlightPresence.ParkedEnginesOff(sample, _enginesRead)) _seenParked = true;
-        else if (sample.OnGround == false || FlightPresence.Moves(sample) || FlightPresence.EngineRuns(sample)) _seenParked = false;
+        else if (FlightPresence.Moves(sample) || FlightPresence.EngineRuns(sample)) _seenParked = false;
         _verticalSpeeds.RemoveAll(v => at - v.At >= TimeSpan.FromSeconds(5) || v.At > at);
         if (sample.VerticalSpeedFpm is { } fpm) _verticalSpeeds.Add((at, fpm));
         else _verticalSpeeds.Clear();
@@ -773,7 +773,7 @@ public sealed partial class FlightSession
             if (_flight.Id != _doneId)
             {
                 if (FlightPresence.ParkedEnginesOff(sample, _enginesRead)) Network?.Parked(true, at);
-                else if (FlightPresence.EngineRuns(sample) || FlightPresence.Moves(sample) || sample.OnGround == false) Network?.Parked(false, at);
+                else if (FlightPresence.EngineRuns(sample) || FlightPresence.Moves(sample)) Network?.Parked(false, at);
             }
             // On stand stays until an engine starts, the aircraft moves or another flight is loaded.
             if (!usable) return;

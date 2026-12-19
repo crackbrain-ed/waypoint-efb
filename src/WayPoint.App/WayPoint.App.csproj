@@ -13,6 +13,8 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
     <ApplicationIcon>wayPoint.ico</ApplicationIcon>
+    <!-- Version and build: two builds of one version are told apart by the program file. -->
+    <FileVersion>$(Version).$(WayPointBuild)</FileVersion>
   </PropertyGroup>
 
   <ItemGroup>

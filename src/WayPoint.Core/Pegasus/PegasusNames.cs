@@ -19,6 +19,8 @@ public sealed record PegasusNames(IReadOnlyList<PegasusName> Controls, string Ca
     public string PilotView { get; init; } = "FlightPilotView";
     public string BookingView { get; init; } = "FlightBookingView";
     public string SelectView { get; init; } = "BookingSelectView";
+    /// <summary>The list of bookings in <see cref="SelectView"/>.</summary>
+    public string CardList { get; init; } = "ItemsControl";
 
     public static PegasusNames Shipped { get; } = new(
         [

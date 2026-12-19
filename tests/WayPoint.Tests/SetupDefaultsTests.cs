@@ -1,4 +1,5 @@
 using WayPoint.App;
+using WayPoint.Core.Apps;
 using WayPoint.Core.Plans;
 using WayPoint.Core.Setup;
 
@@ -101,6 +102,19 @@ public sealed class SetupDefaultsTests : IDisposable
         Assert.Equal(SetupResult.Ok, await service.ClosingAsync(false, service.View().Version));
         Assert.False(Service().Settings.CloseTools);
         Assert.Equal(["gsx"], Service().Settings.KeepOpen);
+    }
+
+    /// <summary>The move to one start order is made once: read again, an app it had settled would look moved by the pilot.</summary>
+    [Fact]
+    public void Settings_that_have_the_start_order_already_keep_it()
+    {
+        PilotApp rex = new("rex-atmos-core", "REX Atmos Core", @"C:\ExampleApps\REX\REX.exe", "h", true, AppMoment.OnStart, false);
+        var set = SetupSettings.Empty with { Stored = true, Apps = [rex], Defaults = 2 };
+        var now = set.WithDefaults();
+        Assert.Null(now.StartOrder);
+        Assert.True(WayPoint.Core.Starting.StartOrder.After(now, rex.Id));
+        string[] own = ["activeSky", "rex-atmos-core", "msfs2024", "vpilot", "pegasus"];
+        Assert.Equal(own, (set with { StartOrder = own }).WithDefaults().StartOrder);
     }
 
     [Theory]

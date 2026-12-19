@@ -1,4 +1,4 @@
-import type { ProfilesView, AirlineLists, AppMoment, AskId, Coaching, Debrief, GoalChoice, HistoryState, Insights, Interruption, MuteTopic, SessionSite, SetupView, Snapshot, Wallpaper, WallpaperTint } from './state.ts';
+import type { ProfilesView, AirlineLists, AppMoment, AskId, Coaching, Debrief, GoalChoice, HistoryState, Insights, Interruption, MuteTopic, SessionSite, SetupView, Snapshot, UpdateView, Wallpaper, WallpaperTint } from './state.ts';
 import type { ScenarioId } from './viewModel.ts';
 import type { EventsView } from './events.ts';
 
@@ -304,5 +304,6 @@ export const resetCalls: ResetCalls = {
   reset: (kind, word, copy) => post('/api/reset', { kind, word, copy }),
 };
 
-/** Settings › About › Restart: wayPoint closes, the updater puts the new version in and starts it. Refused during a flight. */
-export const postRestartToUpdate = () => post<{ restarting: true }>('/api/update/restart');
+/** Check now, Later, and Update and restart: the last fetches the new version, closes wayPoint and starts it again. Refused during a flight. */
+export type UpdatePress = 'check' | 'later' | 'install';
+export const postUpdate = (what: UpdatePress) => post<UpdateView>(`/api/update/${what}`);

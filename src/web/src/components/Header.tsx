@@ -10,7 +10,7 @@ import { ToolTile } from './ToolTile.tsx';
 import { LockButton } from './LockButton.tsx';
 import { places, type PlaceId } from '../tips.ts';
 import type { UpdateView } from '../state.ts';
-import { updateLine } from './AboutCard.tsx';
+import { updateLine } from '../update.ts';
 
 const networkStates = {
   online: { status: 'online', icon: 'globe', words: 'On VATSIM' },
@@ -34,7 +34,7 @@ export function StartHeader({ now, place, line: own, update, timeZone = Intl.Dat
   now: string; place: PlaceId; timeZone?: string;
   /** The place's line as it is now; its usual one when left out. */
   line?: string;
-  /** A version ready for a restart adds a quiet line to the place line. */
+  /** A newer version adds a quiet line to the place line. Left out during a flight. */
   update?: UpdateView;
 }) {
   const { name, line } = places[place];

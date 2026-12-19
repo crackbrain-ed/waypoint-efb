@@ -128,4 +128,16 @@ public sealed class FlowLinesTests
         Assert.Equal(["", "", "", "before", "before", "sim", "", "", "after", "after", "after", "", ""], lines.Select(l => l.Place ?? ""));
         Assert.Equal("weather", lines.Single(l => l.Id == "rex-atmos").Group);
     }
+
+    [Fact]
+    public void An_app_that_needs_MSFS_and_stands_before_it_says_so()
+    {
+        PilotApp App(string id) => new(id, id, @"C:\x.exe", "h", true, AppMoment.OnStart, false);
+        var facts = AppsFacts.None with { Apps = [App("rex-atmos-core"), App("x-own")] };
+        string Does(string id, params string[] order) =>
+            Lines(Tools.JustFly, On with { StartOrder = order.Length == 0 ? null : order }, apps: facts).Single(l => l.Id == id).Does;
+        Assert.Equal("Needs MSFS running. Move it below MSFS.", Does("rex-atmos-core", "activeSky", "rex-atmos-core", "x-own", "msfs2024"));
+        Assert.Equal("wayPoint starts it", Does("x-own", "activeSky", "rex-atmos-core", "x-own", "msfs2024"));
+        Assert.Equal("wayPoint starts it", Does("rex-atmos-core"));
+    }
 }

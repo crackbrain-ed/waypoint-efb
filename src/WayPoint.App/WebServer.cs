@@ -264,14 +264,20 @@ public static class WebServer
         }), OnThePc);
     }
 
-    /// <summary>Restart to update: only on the PC, never during a flight.</summary>
-    private static void UpdateRoutes(WebApplication app, WayPoint.Core.Updates.Updater updater, Action exit) =>
-        PcOnlyRoute(app.MapPost("/api/update/restart", () => updater.Restart(exit) switch
+    /// <summary>Check now, Later, and Update and restart: only on the PC; the last never during a flight. Each answers with what the updater says.</summary>
+    private static void UpdateRoutes(WebApplication app, WayPoint.Core.Updates.Updater updater, Action exit)
+    {
+        const string OnThePc = "wayPoint is updated on the PC.";
+        IResult Now(int status = 200) => Results.Json(updater.View, Snapshot.Json, statusCode: status);
+        PcOnlyRoute(app.MapPost("/api/update/check", async (CancellationToken ct) => { await updater.LookAsync(true, ct); return Now(); }), OnThePc);
+        PcOnlyRoute(app.MapPost("/api/update/later", () => { updater.Later(); return Now(); }), OnThePc);
+        PcOnlyRoute(app.MapPost("/api/update/install", () => updater.Install(exit) switch
         {
-            WayPoint.Core.Updates.Updater.Result.Restarting => Results.Json(new { restarting = true }, Snapshot.Json, statusCode: 202),
+            WayPoint.Core.Updates.Updater.Result.Started => Now(202),
             WayPoint.Core.Updates.Updater.Result.FlightOpen => Failure(409, "flight-open", WayPoint.Core.Updates.Updater.FlightOpenReason),
             _ => Failure(409, "nothing-ready", WayPoint.Core.Updates.Updater.NothingReadyReason),
-        }), "wayPoint is updated on the PC.");
+        }), OnThePc);
+    }
 
     private sealed record ReadBody(string? Reason);
     private sealed record UsePlanBody(string? RequestId);

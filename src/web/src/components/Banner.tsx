@@ -11,7 +11,7 @@ export function Line({ banner, className }: { banner: BannerText; className: str
       </p>
       {banner.action && (
         <span className="wp-banner__action">
-          <button type="button" className="wp-button wp-button--sm" onClick={banner.action.run}>{banner.action.label}</button>
+          <button type="button" className={banner.action.primary ? 'wp-button wp-button--primary wp-button--sm' : 'wp-button wp-button--sm'} onClick={banner.action.run}>{banner.action.label}</button>
           {banner.second && (
             <button type="button" className="wp-button wp-button--ghost wp-button--sm" onClick={banner.second.run}>{banner.second.label}</button>
           )}

@@ -16,7 +16,9 @@ $app = Join-Path $root 'src\WayPoint.App'
 # The one version: Directory.Build.props.
 $version = ([xml](Get-Content (Join-Path $root 'Directory.Build.props'))).Project.PropertyGroup.Version | Where-Object { $_ } | Select-Object -First 1
 if (-not $version) { throw 'No <Version> in Directory.Build.props.' }
-Write-Host "wayPoint $version"
+$build = ([xml](Get-Content (Join-Path $root 'Directory.Build.props'))).Project.PropertyGroup.WayPointBuild | Where-Object { $_ } | Select-Object -First 1
+if (-not $build) { throw 'No <WayPointBuild> in Directory.Build.props.' }
+Write-Host "wayPoint $version build $build"
 
 # What the parts wayPoint ships with ask for goes with every copy: without it nothing is packed.
 $notices = Join-Path $root 'THIRD-PARTY-NOTICES.md'
@@ -93,5 +95,9 @@ foreach ($name in 'wayPointEFB-win-Setup.exe', 'wayPointEFB-win-Portable.zip') {
     if (-not (Test-Path $file)) { throw "vpk did not write $name." }
     "$((Get-FileHash $file -Algorithm SHA256).Hash.ToLowerInvariant())  $name" | Set-Content -Encoding ascii "$file.sha256"
 }
+
+# What every wayPoint reads to know the latest one. Upload it to the release together with Setup.exe, or after it.
+# Plain ASCII: wayPoint refuses a file it doesn't understand, and a byte order mark is one.
+"{`"version`":`"$version`",`"build`":$build}" | Set-Content -Encoding ascii -NoNewline (Join-Path $out 'latest.json')
 
 Get-ChildItem $out -File | Sort-Object Name | Format-Table Name, @{ n = 'MB'; e = { '{0:N1}' -f ($_.Length / 1MB) } } -AutoSize

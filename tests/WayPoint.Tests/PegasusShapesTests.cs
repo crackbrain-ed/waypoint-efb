@@ -11,7 +11,8 @@ internal static class Looks
         bool noFlight = false, bool noBookings = false, int cancels = 0, int unnamed = 7, int fields = 0,
         bool? empty = null, bool question = false, int other = 0, string window = "w1",
         ControlState next = ControlState.Missing, ControlState cont = ControlState.Missing, PegasusView view = PegasusView.None,
-        bool loggedOut = false, int steps = 0, BookingMatch line = BookingMatch.Unknown, BookingMatch booking = BookingMatch.Unknown) =>
+        bool loggedOut = false, int steps = 0, BookingMatch line = BookingMatch.Unknown, BookingMatch booking = BookingMatch.Unknown,
+        BookingMatch listed = BookingMatch.Unknown) =>
         new PegasusLook(WindowReach.Open)
         {
             Controls = new Dictionary<PegasusControl, ControlState>
@@ -22,10 +23,12 @@ internal static class Looks
             },
             NoFlight = noFlight, NoBookings = noBookings, Cancels = cancels, UnnamedButtons = unnamed, TextFields = fields,
             FieldEmpty = empty, Question = question, OtherButtons = other, Window = window,
-            View = view, NotLoggedIn = loggedOut, StepButtons = steps, UserLine = line, BookingFields = booking,
+            View = view, NotLoggedIn = loggedOut, StepButtons = steps, UserLine = line, BookingFields = booking, Listed = listed,
         }.Marked();
 
     public static PegasusLook Empty => Look(refresh: ControlState.Enabled, noFlight: true, noBookings: true, view: PegasusView.Select);
+    public static PegasusLook Card(BookingMatch listed = BookingMatch.Same, ControlState refresh = ControlState.Enabled) =>
+        Look(refresh: refresh, noFlight: true, view: PegasusView.Select, listed: listed);
     public static PegasusLook Notice => Look(cont: ControlState.Enabled, view: PegasusView.Notice, loggedOut: true);
     public static PegasusLook Pilot(BookingMatch line = BookingMatch.Same) =>
         Look(next: ControlState.Enabled, view: PegasusView.Pilot, cancels: 1, steps: 4, line: line);
@@ -94,6 +97,8 @@ public sealed class PegasusShapesTests
     {
         Assert.True(PegasusShapes.NoticePage(Looks.Notice));
         Assert.True(PegasusShapes.SelectEmptyPage(Looks.Empty));
+        Assert.True(PegasusShapes.SelectListedPage(Looks.Card()));
+        Assert.True(PegasusShapes.SelectListedPage(Looks.Card(refresh: ControlState.Disabled)));
         Assert.True(PegasusShapes.PilotPage(Looks.Pilot()));
         Assert.True(PegasusShapes.StartPage(Looks.Start()));
         Assert.True(PegasusShapes.StartPage(Looks.Start(start: ControlState.Disabled)));
@@ -112,6 +117,12 @@ public sealed class PegasusShapesTests
             Looks.Empty with { Controls = new Dictionary<PegasusControl, ControlState>() }, Looks.Empty with { NoBookings = false },
             Looks.Empty with { Question = true },
         }) Assert.False(PegasusShapes.SelectEmptyPage(off));
+        foreach (var off in new[]
+        {
+            Looks.Card(BookingMatch.Unknown), Looks.Card(BookingMatch.Differs), Looks.Card(refresh: ControlState.Several),
+            Looks.Card() with { NoFlight = false }, Looks.Card() with { NoBookings = true }, Looks.Card() with { OtherButtons = 1 },
+            Looks.Card() with { Question = true }, Looks.Card() with { View = PegasusView.Other }, Looks.Empty,
+        }) Assert.False(PegasusShapes.SelectListedPage(off));
         foreach (var off in new[]
         {
             Looks.Pilot() with { Cancels = 2 }, Looks.Pilot() with { OtherButtons = 1 }, Looks.Pilot() with { View = PegasusView.Booking },
@@ -133,6 +144,7 @@ public sealed class PegasusShapesTests
             Looks.Start().Shape, Looks.Start(fields: BookingMatch.Unknown).Shape, Looks.Notice.Shape,
             (Looks.Pilot() with { StepButtons = 3 }).Marked().Shape, (Looks.Pilot() with { View = PegasusView.Other }).Marked().Shape,
             (Looks.Notice with { NotLoggedIn = false }).Marked().Shape,
+            Looks.Card().Shape, Looks.Card(BookingMatch.Differs).Shape,
         };
         Assert.Equal(marks.Length, marks.Distinct().Count());
     }

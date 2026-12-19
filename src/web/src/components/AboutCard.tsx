@@ -1,9 +1,11 @@
 import { useState } from 'react';
-import { postRestartToUpdate } from '../answer.ts';
+import { postUpdate, type UpdatePress } from '../answer.ts';
 import type { UpdateView } from '../state.ts';
+import { DOWNLOAD, updateWords } from '../update.ts';
+import { formatTime } from '../viewModel.ts';
 import { Icon } from './Icon.tsx';
 import { wordsOf } from './PinFields.tsx';
-import { REPO, VERSION } from '../version.ts';
+import { BUILD, REPO, VERSION } from '../version.ts';
 
 const links: [string, string][] = [
   ['Source code on GitHub', REPO],
@@ -13,58 +15,64 @@ const links: [string, string][] = [
   ['The wayPoint page', 'https://crackbrain-ed.github.io/waypoint-efb/'],
 ];
 
-/** What the header's place line adds while an update waits; null when none does. */
-export const updateLine = (update: UpdateView | undefined) => (update?.ready ? `Version ${update.ready} is ready` : null);
-
-/** The update line: a version ready with its Restart, or, outside the installer, where updates come from. */
-function UpdateRow({ update, restart }: { update: UpdateView | undefined; restart: () => Promise<unknown> }) {
-  const [busy, setBusy] = useState(false);
+/** The update line: whether a newer wayPoint is out, how to get it, and Check now. */
+function UpdateRow({ update, flying, onDevice, press }: { update: UpdateView; flying: boolean; onDevice: boolean; press: (what: UpdatePress) => Promise<unknown> }) {
+  const [busy, setBusy] = useState<UpdatePress | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [restarting, setRestarting] = useState(false);
-  if (!update) return null;
-  if (!update.installed) {
-    return (
-      <p className="wp-about__update">
-        Updates come with the installer. <a href={`${REPO}/releases`} target="_blank" rel="noreferrer"><Icon name="external" />Get it from the releases</a>
-      </p>
-    );
-  }
-  if (!update.ready) return null;
-  const go = async () => {
-    setBusy(true);
+  const go = async (what: UpdatePress) => {
+    setBusy(what);
     setError(null);
     try {
-      await restart();
-      setRestarting(true);
+      await press(what);
     } catch (e) {
       setError(wordsOf(e));
     } finally {
-      setBusy(false);
+      setBusy(null);
     }
   };
+  const { state } = update;
+  const { title, body } = updateWords(update);
+  const says = state === 'newer' ? `${title}. ${flying ? 'It can wait until after the flight.' : body}`
+    : state === 'installing' ? `Getting wayPoint ${update.version}. It closes and starts again by itself.`
+      : state === 'ready' ? `Version ${update.version} is ready. ${flying ? 'It can wait until after the flight.' : 'Restart to update.'}`
+        : update.couldNotCheck ? null : state === 'latest' ? 'This is the latest version.' : state === 'ahead' ? 'This build is newer than the published one.' : null;
+  const install = (words: string) => onDevice ? <p>wayPoint is updated on the PC.</p> : (
+    <button type="button" className="wp-button wp-button--primary wp-button--sm" disabled={!!busy} onClick={() => void go('install')}><Icon name="refresh" />{words}</button>
+  );
   return (
     <div className="wp-about__update" role="status">
-      <p>Version <span className="fx-mono">{update.ready}</span> is ready · Restart to update</p>
-      <button type="button" className="wp-button wp-button--primary wp-button--sm" disabled={busy || restarting} onClick={() => void go()}>
-        <Icon name="refresh" />{restarting ? 'Restarting…' : 'Restart'}
-      </button>
+      {says && <p>{says}</p>}
+      {!flying && state === 'newer' && (update.inApp ? install('Update and restart')
+        : <a href={DOWNLOAD} target="_blank" rel="noreferrer"><Icon name="external" />Open the download page</a>)}
+      {!flying && state === 'ready' && install('Restart')}
+      {update.couldNotCheck && <p>Couldn't check. Try again later.</p>}
+      {state !== 'installing' && state !== 'ready' && (
+        <>
+          {update.checkedAt && <p className="wp-about__version">Last checked <span className="fx-mono">{formatTime(update.checkedAt)}</span></p>}
+          {!onDevice && (
+            <button type="button" className="wp-button wp-button--sm" disabled={!!busy} onClick={() => void go('check')}>{busy === 'check' ? 'Checking…' : 'Check now'}</button>
+          )}
+        </>
+      )}
       {error && <p className="wp-field__error">{error}</p>}
     </div>
   );
 }
 
 /** Settings › About: what wayPoint is, its version and updates, where its code lives and whose data it uses. */
-export function AboutCard({ update, restart = postRestartToUpdate }: { update?: UpdateView; restart?: () => Promise<unknown> }) {
+export function AboutCard({ update, flying = false, onDevice = false, press = postUpdate }: {
+  update?: UpdateView; flying?: boolean; onDevice?: boolean; press?: (what: UpdatePress) => Promise<unknown>;
+}) {
   return (
     <section className="wp-card wp-about" aria-label="About wayPoint">
       <div className="wp-about__head">
         <svg className="wp-mark wp-about__mark" aria-hidden="true"><use href="#wp-mark" /></svg>
         <div>
           <p className="wp-about__name">wayPoint EFB</p>
-          <p className="wp-about__version">Version <span className="fx-mono">{VERSION}</span> · MIT licence</p>
+          <p className="wp-about__version">Version <span className="fx-mono">{VERSION}</span> · build {BUILD} · MIT licence</p>
         </div>
       </div>
-      <UpdateRow update={update} restart={restart} />
+      {update && <UpdateRow update={update} flying={flying} onDevice={onDevice} press={press} />}
       <ul className="wp-about__links">
         {links.map(([words, url]) => (
           <li key={url}><a href={url} target="_blank" rel="noreferrer"><Icon name="external" />{words}</a></li>

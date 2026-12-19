@@ -1,9 +1,9 @@
 namespace WayPoint.Core.Updates;
 
-/// <summary>Where a newer wayPoint comes from. The app's own reads GitHub releases through Velopack; tests use a fake.</summary>
+/// <summary>Puts in a newer wayPoint. The app's own reads GitHub releases through Velopack; tests use a fake. Called only after the pilot's press.</summary>
 public interface IUpdateSource
 {
-    /// <summary>Installed by the installer. A zip or a dev build is not, and is never updated.</summary>
+    /// <summary>Installed by the installer. A zip or a dev build is not, and is never updated from within.</summary>
     bool Installed { get; }
 
     /// <summary>The newer version there is, or null when this one is the newest.</summary>
@@ -16,40 +16,63 @@ public interface IUpdateSource
     void Apply();
 }
 
-/// <summary>What Settings › About and the header say. <paramref name="Ready"/> is the version waiting for a restart.</summary>
-public sealed record UpdateView(bool Installed, string? Ready);
+public enum UpdateState
+{
+    /// <summary>Nothing is known: not looked yet, or the last look was not answered.</summary>
+    None,
+    Latest,
+    /// <summary>This one is newer than the published one.</summary>
+    Ahead,
+    Newer,
+    Installing,
+    /// <summary>Fetched, but a flight was opened meanwhile: put in at the pilot's next press.</summary>
+    Ready,
+}
+
+/// <summary>What the prompt, Settings › About and the header say.</summary>
+/// <param name="Version">The newer one's version, and its build.</param>
+/// <param name="NewBuild">The same version as this one, built again.</param>
+/// <param name="InApp">wayPoint can put it in by itself; else the pilot gets Setup.exe from the download page.</param>
+/// <param name="Prompt">Not closed with Later. During a flight nobody shows it.</param>
+/// <param name="Failed">The press did not work: the update could not be fetched.</param>
+/// <param name="CheckedAt">When the published version was last read.</param>
+/// <param name="CouldNotCheck">The pilot pressed Check now and there was no answer.</param>
+public sealed record UpdateView(UpdateState State, string? Version = null, int? Build = null, bool NewBuild = false, bool InApp = false,
+    bool Prompt = false, bool Failed = false, DateTimeOffset? CheckedAt = null, bool CouldNotCheck = false);
 
 /// <summary>
-/// Looks for a newer wayPoint 60 s after the start and then every 6 h, never during a flight, and fetches it in the
-/// background. It is put in only when the pilot restarts, and a restart is refused during a flight.
+/// Reads which wayPoint is the latest 60 s after the start, then every 6 h and when the pilot asks; by itself never
+/// during a flight. Nothing is fetched or put in without a press, and that press is refused during a flight.
 /// </summary>
-public sealed class Updater(IUpdateSource source, Func<bool> flightOpen, TimeProvider time, Action<string> log) : IAsyncDisposable
+/// <param name="latest">Null: nothing is read, as on the fake sim.</param>
+public sealed class Updater(IUpdateSource source, ILatestSource? latest, ProgramBuild own, Func<bool> flightOpen, TimeProvider time, Action<string> log) : IAsyncDisposable
 {
     public static readonly TimeSpan First = TimeSpan.FromSeconds(60);
     public static readonly TimeSpan Every = TimeSpan.FromHours(6);
     /// <summary>A look put off by a flight is tried again this much later.</summary>
     public static readonly TimeSpan AfterFlight = TimeSpan.FromMinutes(1);
+    /// <summary>An answer this young serves again: the limiter lets no second read through.</summary>
+    private static readonly TimeSpan Fresh = TimeSpan.FromMinutes(1);
     public const string FlightOpenReason = "wayPoint updates after the flight. Finish or cancel the flight first.";
     public const string NothingReadyReason = "No update is ready.";
 
-    public enum Result { Restarting, FlightOpen, NothingReady }
+    public enum Result { Started, FlightOpen, NothingReady }
 
     private readonly CancellationTokenSource _stop = new();
-    private Task _loop = Task.CompletedTask;
-    private UpdateView _view = new(source.Installed, null);
+    private readonly SemaphoreSlim _one = new(1, 1);
+    private readonly object _gate = new();
+    private Task _loop = Task.CompletedTask, _install = Task.CompletedTask;
+    private UpdateView _view = new(UpdateState.None);
+    private ProgramBuild? _found, _closed;
 
-    /// <summary>Raised when the view changes: an update became ready.</summary>
+    /// <summary>Raised when the view changes.</summary>
     public event Action<UpdateView>? Changed;
 
-    public UpdateView View => Volatile.Read(ref _view);
+    public UpdateView View { get { lock (_gate) return _view; } }
 
     public void Start()
     {
-        if (!source.Installed)
-        {
-            log("Updates: not installed by the installer; updates come with the installer.");
-            return;
-        }
+        if (latest is null) return;
         _loop = Task.Run(async () =>
         {
             try
@@ -58,53 +81,128 @@ public sealed class Updater(IUpdateSource source, Func<bool> flightOpen, TimePro
                 while (true)
                 {
                     await Task.Delay(wait, time, _stop.Token);
-                    wait = await LookAsync(_stop.Token) ? Every : AfterFlight;
+                    wait = await LookAsync(false, _stop.Token) ? Every : AfterFlight;
                 }
             }
             catch (OperationCanceledException) { }
         });
     }
 
-    /// <summary>One look: false when a flight put it off. A failed look waits for the next one.</summary>
-    public async Task<bool> LookAsync(CancellationToken ct)
+    /// <summary>One look: false when a flight put it off. One that fails by itself is silent and waits for the next.</summary>
+    /// <param name="asked">The pilot pressed Check now.</param>
+    public async Task<bool> LookAsync(bool asked, CancellationToken ct)
     {
-        if (flightOpen()) return false;
+        if (!asked && flightOpen()) return false;
+        await _one.WaitAsync(ct);
         try
         {
-            if (await source.FindAsync(ct) is not { } version) return true;
-            if (View.Ready == version) return true;
-            log($"Updates: version {version} found; fetching it.");
-            await source.DownloadAsync(ct);
-            Set(new(true, version));
-            log($"Updates: version {version} is ready; it is put in at the next restart.");
+            var before = View;
+            if (Busy(before)) return true;
+            if (before.State != UpdateState.None && time.GetUtcNow() - before.CheckedAt is { } age && age >= TimeSpan.Zero && age < Fresh) return true;
+            ProgramBuild? found = null;
+            try { found = latest is null ? null : await latest.ReadAsync(ct); }
+            catch (Exception e) when (e is not OperationCanceledException || !ct.IsCancellationRequested) { log($"Updates: the look failed ({e.GetType().Name})."); }
+            Change(v => Busy(v) ? v : found is null ? Unanswered(v, asked) : Judge(found));
         }
-        catch (OperationCanceledException) when (ct.IsCancellationRequested) { throw; }
-        catch (Exception e) { log($"Updates: the look failed ({e.GetType().Name}); tried again later."); }
+        finally { _one.Release(); }
         return true;
     }
 
-    /// <summary>Restart to update: refused during a flight and when nothing is ready.</summary>
-    /// <param name="exit">Closes wayPoint the normal way, after the updater was started.</param>
-    public Result Restart(Action exit)
+    private static bool Busy(UpdateView v) => v.State is UpdateState.Installing or UpdateState.Ready;
+
+    /// <summary>"The latest" stands only as long as the last look was answered; a newer one that was read is still out.</summary>
+    private static UpdateView Unanswered(UpdateView v, bool asked) =>
+        v with { State = v.State == UpdateState.Newer ? v.State : UpdateState.None, CouldNotCheck = asked };
+
+    // Called under _gate.
+    private UpdateView Judge(ProgramBuild found)
     {
-        if (flightOpen()) return Result.FlightOpen;
-        if (View.Ready is null) return Result.NothingReady;
-        log($"Updates: restarting to put in version {View.Ready}.");
-        source.Apply();
-        exit();
-        return Result.Restarting;
+        var now = time.GetUtcNow();
+        var order = found.CompareTo(own);
+        if (order <= 0) return new(order == 0 ? UpdateState.Latest : UpdateState.Ahead, CheckedAt: now);
+        _found = found;
+        var same = found.Number == own.Number;
+        return new(UpdateState.Newer, found.Number.ToString(3), found.Build, same, source.Installed && !same, found.CompareTo(_closed) > 0, CheckedAt: now);
     }
 
-    private void Set(UpdateView view)
+    /// <summary>Closes the prompt until the next start, or until a still newer one is out.</summary>
+    public void Later() => Change(v =>
     {
-        Volatile.Write(ref _view, view);
-        Changed?.Invoke(view);
+        if (v.State != UpdateState.Newer) return v;
+        _closed = _found;
+        return v with { Prompt = false };
+    });
+
+    /// <summary>Update and restart: fetches the newer version, puts it in and starts wayPoint again. The view says how it goes.</summary>
+    /// <param name="exit">Closes wayPoint the normal way, after the updater was started.</param>
+    public Result Install(Action exit)
+    {
+        if (flightOpen()) return Result.FlightOpen;
+        lock (_gate)
+        {
+            var ready = _view.State == UpdateState.Ready;
+            if (!ready && _view is not { State: UpdateState.Newer, InApp: true }) return Result.NothingReady;
+            Change(v => v with { State = UpdateState.Installing, CouldNotCheck = false });
+            _install = Task.Run(() => InstallAsync(ready, exit));
+        }
+        return Result.Started;
+    }
+
+    private async Task InstallAsync(bool ready, Action exit)
+    {
+        var ct = _stop.Token;
+        try
+        {
+            if (!ready)
+            {
+                if (await source.FindAsync(ct) is not { } version)
+                {
+                    log("Updates: the newer version was not found to fetch.");
+                    Change(Fail);
+                    return;
+                }
+                log($"Updates: fetching version {version}.");
+                await source.DownloadAsync(ct);
+                Change(v => v with { Version = version });
+            }
+            ct.ThrowIfCancellationRequested();
+            if (flightOpen())
+            {
+                log("Updates: fetched; a flight is open, so it waits.");
+                Change(v => v with { State = UpdateState.Ready });
+                return;
+            }
+            log("Updates: restarting to put it in.");
+            source.Apply();
+        }
+        catch (OperationCanceledException) when (ct.IsCancellationRequested) { return; }
+        catch (Exception e)
+        {
+            log($"Updates: the update failed ({e.GetType().Name}).");
+            Change(Fail);
+            return;
+        }
+        exit();
+    }
+
+    private static UpdateView Fail(UpdateView v) => v with { State = UpdateState.Newer, InApp = false, Failed = true, Prompt = true };
+
+    private void Change(Func<UpdateView, UpdateView> to)
+    {
+        lock (_gate)
+        {
+            var view = to(_view);
+            if (view == _view) return;
+            _view = view;
+            Changed?.Invoke(view);
+        }
     }
 
     public async ValueTask DisposeAsync()
     {
         await _stop.CancelAsync();
         await _loop;
+        await _install;
         _stop.Dispose();
     }
 }

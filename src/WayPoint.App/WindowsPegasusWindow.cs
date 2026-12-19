@@ -199,6 +199,18 @@ public sealed class WindowsPegasusWindow : IPegasusWindow
         return all.Any(t => Is(t, flight.Callsign)) && from >= 0 && to is not null ? BookingMatch.Same : BookingMatch.Unknown;
     }
 
+    /// <summary>The texts of one booking's card at most: two cards have more.</summary>
+    private const int CardTexts = 8;
+
+    /// <summary>The bookings listed, against the flight. Only a single card can be told: each value must stand there once.</summary>
+    internal static BookingMatch CardMatch(IReadOnlyList<string> texts, PegasusFlight? flight)
+    {
+        if (flight is not { Complete: true } || Is(flight.From!, flight.To) || texts.Count is 0 or > CardTexts) return BookingMatch.Unknown;
+        int Times(string? value) => texts.Count(t => Is(t, value));
+        if (Times(flight.Callsign) == 0) return BookingMatch.Differs;
+        return Times(flight.Callsign) == 1 && Times(flight.From) == 1 && Times(flight.To) == 1 ? BookingMatch.Same : BookingMatch.Unknown;
+    }
+
     /// <summary>Only whether the field is empty; the text goes no further.</summary>
     private static bool? Empty(AutomationElement field) => field.TryGetCurrentPattern(ValuePattern.Pattern, out var value)
         ? ((ValuePattern)value).Current.Value.Length == 0 : null;
@@ -249,7 +261,7 @@ public sealed class WindowsPegasusWindow : IPegasusWindow
     }
 
     [Flags]
-    private enum Within { None = 0, Select = 1, User = 2, Flight = 4, Pilot = 8, Booking = 16, Header = 32 }
+    private enum Within { None = 0, Select = 1, User = 2, Flight = 4, Pilot = 8, Booking = 16, Header = 32, List = 64 }
 
     /// <summary>What the checked window holds, without its title and menu bars.</summary>
     private (PegasusLook, IReadOnlyList<(PegasusControl, AutomationElement)>, AutomationElement?) Elements(nint window, PegasusFlight? flight)
@@ -260,7 +272,7 @@ public sealed class WindowsPegasusWindow : IPegasusWindow
         var views = new Dictionary<PegasusControl, int>();
         var (other, unnamed, steps, cancels, fields, noFlight, noBookings, question, loggedOut, sawContinue) = (0, 0, 0, 0, 0, false, false, false, false, false);
         Within seen = Within.None;
-        List<string> userTexts = [], bookingTexts = [];
+        List<string> userTexts = [], bookingTexts = [], cardTexts = [];
         bool? empty = null;
         AutomationElement? field = null;
         var walker = TreeWalker.ControlViewWalker;
@@ -318,6 +330,7 @@ public sealed class WindowsPegasusWindow : IPegasusWindow
                 if (name == _names.NotLoggedIn) loggedOut = true;
                 if (within.HasFlag(Within.User)) userTexts.Add(name);
                 if (within.HasFlag(Within.Booking)) bookingTexts.Add(name);
+                if (within.HasFlag(Within.List)) cardTexts.Add(name);
                 if (name == _names.NoFlight || name.StartsWith(_names.NoBookings, StringComparison.Ordinal))
                 {
                     if (!_calls.Offscreen(name, now.IsOffscreen))
@@ -332,6 +345,7 @@ public sealed class WindowsPegasusWindow : IPegasusWindow
             var inside = within;
             var inBox = box;
             if (cls == _names.SelectView) inside |= Within.Select;
+            if (cls == _names.CardList && kind == ControlType.List && within.HasFlag(Within.Select)) inside |= Within.List;
             if (cls == _names.UserInfo) inside |= Within.User;
             if (cls == _names.FlightView) inside |= Within.Flight;
             if (cls == _names.PilotView) inside |= Within.Pilot;
@@ -367,6 +381,7 @@ public sealed class WindowsPegasusWindow : IPegasusWindow
             UnnamedButtons = unnamed, Cancels = cancels, TextFields = fields, FieldEmpty = fields == 1 ? empty : null,
             View = view, NotLoggedIn = loggedOut, StepButtons = steps, UserLine = line,
             BookingFields = seen.HasFlag(Within.Booking) ? FieldsMatch(bookingTexts, flight, line) : BookingMatch.Unknown,
+            Listed = view == PegasusView.Select ? CardMatch(cardTexts, flight) : BookingMatch.Unknown,
         }, known, fields == 1 ? field : null);
     }
 }

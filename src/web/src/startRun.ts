@@ -69,13 +69,64 @@ export function runSays(run: Starting, scenario: string | null | undefined): Run
   return null;
 }
 
-/** The state of one program in words; null where its own state says it all. */
+/** Why a program didn't start, short enough for its row. */
+const whyNot: Record<string, string> = {
+  needsAdmin: 'it asks for administrator rights', noFile: "wayPoint can't find its file", refused: "Windows didn't start it",
+  notSeen: 'it was not seen running', notRecorded: "wayPoint can't save the flight", changed: 'its file has changed',
+  interrupted: 'the flight was interrupted', stopped: 'wayPoint was closed',
+};
+
+/** It ran and is gone; one with any other reason was never started. */
+export const ranBefore = (t: StartingTool) => !t.why || t.why === 'gone';
+
+export interface RowSays { icon: string; status: 'ok' | 'starting' | 'waiting' | 'failed' | 'unknown' | 'stopped'; words: string }
+
+/** A program's row on the ticket: the mark on its left and the word on its right. `sim` is how far MSFS itself is. */
+export function rowSays(run: Starting, at: number, sim: 'loading' | 'notReady' | 'closed' | null = null): RowSays {
+  const t = run.tools[at];
+  if (t.id === 'msfs2024' && sim === 'closed') return { icon: 'stopped', status: 'stopped', words: 'Closed' };
+  if (t.id === 'msfs2024' && sim) return { icon: 'loader', status: 'starting', words: 'Loading, not ready yet' };
+  switch (t.state) {
+    case 'running': return { icon: 'ok', status: 'ok', words: 'Running' };
+    case 'wasRunning': return { icon: 'ok', status: 'ok', words: 'Already running' };
+    case 'starting': return { icon: 'loader', status: 'starting', words: 'Starting' };
+    case 'withSim': return { icon: 'hourglass', status: 'waiting', words: 'Starts with the sim' };
+    case 'didntStart': return { icon: 'failed', status: 'failed', words: ["Didn't start", whyNot[t.why ?? '']].filter(Boolean).join(': ') };
+    case 'cantTell': return { icon: 'unknown', status: 'unknown', words: "Can't tell" };
+    case 'left': return { icon: 'stopped', status: 'stopped', words: ranBefore(t) ? 'Closed' : 'Not started' };
+    case 'waiting': return waits(run, at);
+  }
+}
+
+function waits(run: Starting, at: number): RowSays {
+  const t = run.tools[at];
+  const says = (words: string): RowSays => ({ icon: 'hourglass', status: 'waiting', words });
+  if (run.held) return says('Waiting');
+  // MSFS closed or not ready in its time, or it didn't start at all and the run is over.
+  if (t.afterSim && (run.sim === 'notReady' || run.sim === 'closed' || !run.live)) return { icon: 'stopped', status: 'stopped', words: 'Not started' };
+  if (waitsForSim(run, t)) return says('Waiting for MSFS');
+  const before = run.tools[at - 1];
+  return says(before ? `Waiting for ${startName(before)}` : 'Waiting');
+}
+
+/** It starts once MSFS is ready, and MSFS is not. */
+function waitsForSim(run: Starting, t: StartingTool): boolean {
+  const sim = run.tools.find((x) => x.id === 'msfs2024')?.state;
+  return !!t.afterSim && (run.sim === 'waiting' || sim === 'waiting' || sim === 'starting');
+}
+
+/** "1 already was": how many of those that run did so before; null for none. */
+export function alreadyWords(run: Starting): string | null {
+  const n = run.tools.filter((t) => t.state === 'wasRunning').length;
+  return n === 0 ? null : `${n} already ${n === 1 ? 'was' : 'were'}`;
+}
+
+/** What a waiting program waits for, on its tile. */
 export function waitWords(run: Starting, at: number): string {
   const t = run.tools[at];
   if (run.held) return 'Waiting';
-  const sim = run.tools.find((x) => x.id === 'msfs2024');
   if (t.afterSim && (run.sim === 'notReady' || run.sim === 'closed')) return 'Not started';
-  if (t.afterSim && (run.sim === 'waiting' || sim?.state === 'waiting' || sim?.state === 'starting')) return 'After MSFS is ready';
+  if (waitsForSim(run, t)) return 'After MSFS is ready';
   if (t.id === 'msfs2024' && run.tools[at - 1]?.id === 'activeSky') return 'After Active Sky';
   return 'Waiting';
 }

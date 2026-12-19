@@ -83,6 +83,8 @@ public sealed class PegasusHandling(string flightId, PegasusNames names, Func<Pe
     private const string CantTellBooking = "wayPoint can't tell that Pegasus loaded this flight's booking, so it pressed nothing more.";
     private const string NoSim = "Pegasus hasn't found the sim, so wayPoint didn't press Start Flight.";
     private const string NoticeAgain = "Pegasus shows its notice again, and wayPoint presses Continue only once.";
+    private const string StaysListed = "Your booking is listed in Pegasus but did not open. Click it there and wayPoint goes on.";
+    private const string Moved = "An engine has run or the aircraft has moved, so wayPoint presses nothing in Pegasus.";
     private const string LookFirst = "Look in Pegasus before you press anything there.";
 
     private static readonly PegasusStep[] Prepares = [PegasusStep.Continue, PegasusStep.Refresh, PegasusStep.Next, PegasusStep.Start];
@@ -160,6 +162,7 @@ public sealed class PegasusHandling(string flightId, PegasusNames names, Func<Pe
             var (ask, note) = _facts switch
             {
                 { OnStand: true } => (AskId.CompletePegasus, complete),
+                { Unmoved: false, Log.Tracked: 0 } p when p.StartAsk || p.RefreshAsk => (p.StartAsk ? AskId.StartPegasus : AskId.RefreshPegasus, Moved),
                 { Unmoved: false } => (AskId.StartPegasus, start),
                 { RefreshAsk: true } when refresh is not null => (AskId.RefreshPegasus, refresh),
                 _ => (AskId.StartPegasus, start),
@@ -187,6 +190,8 @@ public sealed class PegasusHandling(string flightId, PegasusNames names, Func<Pe
     /// <summary>Whether a look is due. False ends the turn with no process, log or window call.</summary>
     public bool Wants(PegasusFacts facts, TimeSpan at)
     {
+        // The words follow the facts also when no look is due.
+        _facts = facts with { Look = _facts?.Look };
         var busy = _steps.Any(s => s.State is State.Counting or State.Pressed);
         if (!busy && !LeftToDo(facts)) return false;
         var every = busy || facts.OnStand ? PegasusRules.LiveEvery : PegasusRules.QuietEvery;
@@ -270,7 +275,9 @@ public sealed class PegasusHandling(string flightId, PegasusNames names, Func<Pe
         else if (refresh.State == State.Pressed && look0?.UserLine != BookingMatch.Differs
             && at - refresh.PressedAt >= PegasusRules.FlightViewWait)
             Stop(PegasusStep.Refresh, look0 is not null && PegasusShapes.FlightShown(look0)
-                ? CantTellBooking : "wayPoint pressed refresh, but Pegasus opened no booking.");
+                ? CantTellBooking
+                : look0 is not null && PegasusShapes.SelectListedPage(look0) ? StaysListed
+                : "wayPoint pressed refresh, but Pegasus opened no booking.");
 
         var next = Of(PegasusStep.Next);
         if (next.State is State.Waiting or State.Held or State.Counting or State.Pressed)
@@ -390,7 +397,7 @@ public sealed class PegasusHandling(string flightId, PegasusNames names, Func<Pe
             if (Open(PegasusStep.Continue)) target = PegasusStep.Continue;
             else if (cont.State is State.Done or State.Stopped) StopMain(cont.Made ? NoticeAgain : cont.Why ?? Left);
         }
-        else if (PegasusShapes.SelectEmptyPage(seen))
+        else if (PegasusShapes.SelectEmptyPage(seen) || PegasusShapes.SelectListedPage(seen))
         {
             if (Open(PegasusStep.Refresh)) target = PegasusStep.Refresh;
         }
@@ -422,14 +429,14 @@ public sealed class PegasusHandling(string flightId, PegasusNames names, Func<Pe
         // A sim that is not there, or Pegasus not running, is waited for: it may be started yet.
         if (facts.SimGone || facts.Running == false || facts.Look is not { } look || look.Reach == WindowReach.NotRunning)
         {
-            WaitBy(open, CantTellSim);
+            Again(open);
             return null;
         }
         if (facts.Running is null || look.Reach == WindowReach.TrayOnly)
         {
             _gateSince ??= _runningSince ?? at;
             if (at - _gateSince >= PegasusRules.WindowWait) StopAll(open, Unreached(facts.Running is null ? WindowReach.CantRead : look.Reach));
-            else WaitBy(open, CantTellSim);
+            else Again(open);
             return null;
         }
         _gateSince = null;
@@ -446,11 +453,17 @@ public sealed class PegasusHandling(string flightId, PegasusNames names, Func<Pe
         return look;
     }
 
-    /// <summary>A step that waits is not paused while it counts down: it stops.</summary>
-    private void WaitBy(IEnumerable<PegasusStep> steps, string why)
+    /// <summary>What a countdown needs can't be told just now, on an aircraft that has not moved: it starts again in full.</summary>
+    private void Again(PegasusStep step)
     {
-        foreach (var step in steps.ToList())
-            if (Of(step).State == State.Counting) Stop(step, why);
+        var s = Of(step);
+        s.Since = null;
+        if (s.State == State.Counting) s.State = State.Waiting;
+    }
+
+    private void Again(IEnumerable<PegasusStep> steps)
+    {
+        foreach (var step in steps) Again(step);
     }
 
     /// <summary>One step's own guards, then its countdown.</summary>
@@ -458,10 +471,6 @@ public sealed class PegasusHandling(string flightId, PegasusNames names, Func<Pe
     {
         var s = Of(step);
         var control = look.Control(ControlOf(step));
-        void Hold(string why)
-        {
-            if (s.State == State.Counting) Stop(step, why);
-        }
         if (s.State == State.Counting && look.Window != _window)
         {
             Stop(step, NotAsKnown);
@@ -487,18 +496,21 @@ public sealed class PegasusHandling(string flightId, PegasusNames names, Func<Pe
                     Stop(step, NotTold);
                     return null;
                 }
-                // The sim's conditions are waited for until the flight moves.
+                // The sim's conditions are waited for until the flight moves. Read not to hold, they end a countdown.
                 if (!ReadyToStart(facts))
                 {
-                    Hold(CantTellSim);
+                    if (s.State == State.Counting && (facts.OnGround == false || facts.StoodStill == false || facts.AtOrigin == false)) Stop(step, CantTellSim);
+                    else Again(step);
                     return null;
                 }
                 if (control == ControlState.Disabled)
                 {
+                    if (s.State == State.Counting) Again(step);
                     s.Since ??= at;
-                    if (s.State == State.Counting || at - s.Since >= PegasusRules.TrackingWait) Stop(step, NoSim);
+                    if (at - s.Since >= PegasusRules.TrackingWait) Stop(step, NoSim);
                     return null;
                 }
+                s.Since = null;
                 break;
         }
         return Count(step, look, facts, at);
@@ -680,7 +692,8 @@ public sealed class PegasusHandling(string flightId, PegasusNames names, Func<Pe
         foreach (var step in Enum.GetValues<PegasusStep>())
         {
             var s = Of(step);
-            if (s.Round != round || !(s.State == State.Counting || Awaiting(step))) continue;
+            // Open: the countdown may have been cut in the same moment, and would start again.
+            if (round == 0 || s.Round != round || !(s.Open || Awaiting(step))) continue;
             // A Submit that is out keeps its hold until the answer says it was not made.
             TakeBack(step, Left, s.Out ? Back.ByPilot : Back.No);
             return true;
@@ -697,9 +710,17 @@ public sealed class PegasusHandling(string flightId, PegasusNames names, Func<Pe
         if (step == PegasusStep.Submit) _holds = false;
     }
 
-    /// <summary>An interrupted flight or the sim gone: the countdown is over, made or not. Other steps go on.</summary>
-    public void StopCountdown()
+    /// <summary>
+    /// An interrupted flight or the sim gone: the countdown is over, made or not. Other steps go on. For a flight that has
+    /// not moved a countdown starts again in full instead, and a press that is out is judged by <see cref="StillFits"/>.
+    /// </summary>
+    public void StopCountdown(bool unflown = false)
     {
+        if (unflown)
+        {
+            Again(Prepares);
+            return;
+        }
         foreach (var step in Enum.GetValues<PegasusStep>())
             if (Of(step).State == State.Counting) Stop(step, CantTellSim);
             else if (Awaiting(step)) TakeBack(step, CantTellSim, Back.ByGuard);

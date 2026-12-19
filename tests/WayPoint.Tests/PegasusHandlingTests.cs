@@ -218,6 +218,44 @@ public sealed class PegasusHandlingTests
     }
 
     [Fact]
+    public void A_booking_listed_already_gets_one_refresh_and_the_chain_goes_on()
+    {
+        var run = new Run(Prepare);
+        run.Turn(Card());
+        Assert.Equal(("refresh", 10), (run.Handling.View!.Step, run.Handling.View.SecondsLeft));
+        Assert.True(run.Until(PegasusStep.Refresh, Card()));
+        Assert.True(run.Until(PegasusStep.Next, Pilot()));
+        Assert.True(run.Until(PegasusStep.Start, Booking));
+        Assert.Equal([PegasusStep.Refresh, PegasusStep.Next, PegasusStep.Start], run.Presses);
+    }
+
+    [Fact]
+    public void A_listed_booking_that_stays_shut_is_the_pilots_to_click_and_the_chain_goes_on()
+    {
+        var run = new Run(Prepare);
+        Assert.True(run.Until(PegasusStep.Refresh, Card()));
+        run.Turns(Card(), 25);
+        Assert.Equal((AskId.RefreshPegasus, "Your booking is listed in Pegasus but did not open. Click it there and wayPoint goes on."),
+            (run.Handling.Words.Ask, run.Note));
+        run.Turns(Card(), 30);
+        Assert.Single(run.Presses);
+        Assert.True(run.Until(PegasusStep.Next, Pilot()));
+        Assert.True(run.Until(PegasusStep.Start, Booking));
+        Assert.Equal([PegasusStep.Refresh, PegasusStep.Next, PegasusStep.Start], run.Presses);
+    }
+
+    [Theory]
+    [InlineData(BookingMatch.Unknown)]
+    [InlineData(BookingMatch.Differs)]
+    public void A_listed_booking_that_is_not_known_as_this_flights_is_left_alone(BookingMatch listed)
+    {
+        var run = new Run(Prepare);
+        run.Turns(Card(listed), 20);
+        Assert.Empty(run.Presses);
+        Assert.Equal("wayPoint can't tell that your booking shows in Pegasus, so it pressed nothing.", run.Note);
+    }
+
+    [Fact]
     public void A_flight_view_without_this_flights_line_stops_refresh_with_cant_tell_at_20_s()
     {
         var run = new Run(Prepare with { StartAsk = false });
@@ -718,6 +756,56 @@ public sealed class PegasusHandlingTests
     }
 
     [Theory]
+    [InlineData("groundUnknown", true)]
+    [InlineData("simPaused", true)]
+    [InlineData("simUnknown", true)]
+    [InlineData("originUnknown", true)]
+    [InlineData("disabled", true)]
+    [InlineData("moving", false)]
+    [InlineData("airborne", false)]
+    [InlineData("elsewhere", false)]
+    [InlineData("moved", false)]
+    public void A_start_countdown_cut_by_what_cant_be_told_counts_again_in_full_and_by_movement_it_is_over(string what, bool again)
+    {
+        var run = new Run(Prepare);
+        run.ToTheBookingPage();
+        run.Turns(Booking, 8);
+        Assert.Equal("start", run.Handling.View?.Step);
+        run.Facts = what switch
+        {
+            "groundUnknown" => Prepare with { OnGround = null },
+            "simPaused" => Prepare with { SimRunning = false },
+            "simUnknown" => Prepare with { SimRunning = null },
+            "originUnknown" => Prepare with { AtOrigin = null },
+            "disabled" => Prepare,
+            "moving" => Prepare with { StoodStill = false },
+            "airborne" => Prepare with { OnGround = false },
+            "elsewhere" => Prepare with { AtOrigin = false },
+            _ => Prepare with { Unmoved = false },
+        };
+        run.Turn(what == "disabled" ? Start(start: ControlState.Disabled) : Booking);
+        Assert.Null(run.Handling.View);
+        run.Facts = Prepare;
+        run.Turns(Booking, 9);
+        Assert.DoesNotContain(PegasusStep.Start, run.Presses);
+        Assert.Equal(again, run.Until(PegasusStep.Start, Booking));
+    }
+
+    [Fact]
+    public void A_Stop_pressed_as_the_countdown_is_cut_still_counts()
+    {
+        var run = new Run(Prepare);
+        run.ToTheBookingPage();
+        run.Turns(Booking, 8);
+        var round = run.Handling.View!.Round;
+        run.Handling.StopCountdown(unflown: true);
+        Assert.Null(run.Handling.View);
+        Assert.True(run.Handling.Leave(round));
+        run.Turns(Booking, 30);
+        Assert.DoesNotContain(PegasusStep.Start, run.Presses);
+    }
+
+    [Theory]
     [InlineData("disabled", 70)]
     [InlineData("missing", 1)]
     [InlineData("two", 1)]
@@ -1072,6 +1160,34 @@ public sealed class PegasusHandlingTests
         run.Turns(Empty, 5);
         run.Turns(Booking, 5);
         Assert.Empty(run.Presses);
+    }
+
+    private const string Moved = "An engine has run or the aircraft has moved, so wayPoint presses nothing in Pegasus.";
+
+    [Fact]
+    public void Once_the_aircraft_moved_the_open_ask_says_why_nothing_is_pressed_until_tracking_is_seen()
+    {
+        var run = new Run(Prepare);
+        run.Turns(Empty, 3);
+        void Asks(PegasusFacts facts) => Assert.False(run.Handling.Wants(facts, TimeSpan.FromSeconds(run.Now += 10)));
+        var moved = Prepare with { Unmoved = false };
+        run.Turns(Empty, 1);
+        run.Facts = moved;
+        run.Turns(Empty, 1);
+        Assert.Equal((AskId.StartPegasus, Moved), (run.Handling.Words.Ask, run.Note));
+        // No look is due any more, and the words follow the facts all the same.
+        Asks(moved with { StartAsk = false });
+        Assert.Equal((AskId.RefreshPegasus, Moved), (run.Handling.Words.Ask, run.Note));
+        Asks(moved with { RefreshAsk = false, StartAsk = false });
+        Assert.Null(run.Note);
+        Asks(moved with { Log = Log with { Tracked = 1 } });
+        Assert.Null(run.Note);
+        Assert.Empty(run.Presses);
+
+        // Nothing was looked at before it moved.
+        var late = new Run(moved);
+        Assert.False(late.Handling.Wants(moved, TimeSpan.FromSeconds(1)));
+        Assert.Equal((AskId.StartPegasus, Moved), (late.Handling.Words.Ask, late.Note));
     }
 
     [Theory]

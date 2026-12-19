@@ -469,6 +469,7 @@ public sealed class WiringTests : IDisposable
     [InlineData("other-booking")]
     [InlineData("no-sim")]
     [InlineData("no-flight-view")]
+    [InlineData("listed")]
     public void The_new_pegasus_scripts_are_known_names_with_their_files(string name)
     {
         AppOptions.Parse(["--sim", "fake", "--fixture", ExamplePath, "--pegasus", name]);

@@ -36,6 +36,11 @@ public static class PegasusShapes
     public static bool SelectEmptyPage(PegasusLook look) => Known(look) && look is { View: PegasusView.Select, NoFlight: true, NoBookings: true }
         && Enabled(look.Control(PegasusControl.Refresh));
 
+    /// <summary>The one booking listed is this flight's, and it is not open yet.</summary>
+    public static bool SelectListedPage(PegasusLook look) => Known(look)
+        && look is { View: PegasusView.Select, NoFlight: true, NoBookings: false, Listed: BookingMatch.Same }
+        && Enabled(look.Control(PegasusControl.Refresh));
+
     public static bool PilotPage(PegasusLook look) => Known(look) && look is { View: PegasusView.Pilot, Cancels: 1, StepButtons: <= 4 }
         && Enabled(look.Control(PegasusControl.Next)) && look.Control(PegasusControl.Start) == ControlState.Missing;
 
@@ -53,7 +58,7 @@ public static class PegasusShapes
         {
             look.Reach, string.Join(',', Enum.GetValues<PegasusControl>().Select(look.Control)), look.NoFlight, look.NoBookings,
             look.Question, look.OtherButtons, look.UnnamedButtons, look.Cancels, look.TextFields, look.FieldEmpty,
-            look.View, look.NotLoggedIn, look.StepButtons, look.UserLine, look.BookingFields,
+            look.View, look.NotLoggedIn, look.StepButtons, look.UserLine, look.BookingFields, look.Listed,
         });
         return look with { Shape = Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(text))) };
     }

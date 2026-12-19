@@ -4,7 +4,7 @@ import { after, test } from 'node:test';
 import { askQueue } from './asks.ts';
 import { runRows, together, withoutPress } from './dispatchRun.ts';
 import { CANT_TELL, chainProgress } from './flyModel.ts';
-import { doneWords, missingWords } from './startRun.ts';
+import { doneWords, missingWords, rowSays, type RowSays } from './startRun.ts';
 import type { PlanAsk, Snapshot, Starting, StartingTool } from './state.ts';
 import { act, close, render, type Page } from './testing/dom.ts';
 import { load, startingNames, type Name } from './testing/snapshots.ts';
@@ -30,7 +30,13 @@ const rows = (page: Page) => page.all('.fx-step').map((li) => {
 const openRow = (page: Page) => page.all('.fx-step[aria-current]').map((li) => li.getAttribute('data-row'));
 const filled = (page: Page) => page.all('.wp-button--primary').map((b) => b.textContent);
 const say = (page: Page) => page.text('.fx-step__say');
-const apps = (page: Page) => page.all('.fx-apps__row').map((r) => `${r.querySelector('.fx-apps__state')?.textContent ?? ''}|${r.children[1].textContent}`);
+const apps = (page: Page) => page.all('.fx-apps__row').map((r) => `${r.querySelector('.fx-apps__state')?.textContent ?? ''}|${r.children[2].textContent}`);
+const marks = (page: Page) => page.all('.fx-apps__row').map((r) => {
+  assert.equal(r.firstElementChild!.className, 'fx-apps__mark');
+  assert.equal(r.lastElementChild!.className, 'fx-apps__state');
+  assert.equal(r.querySelectorAll('.fx-apps__state svg').length, 0);
+  return r.firstElementChild!.querySelector('.wp-tick') ? 'ok' : r.firstElementChild!.querySelector('use')!.getAttribute('href')!.slice(3);
+});
 
 test('the ticket is the page: no ask bar, no cards, no second line in the header, and one filled button at most', () => {
   for (const name of ['starting-held-booking', 'starting-held-filing', 'starting-held-skipped', 'starting-waits-sim', 'starting-sim-not-ready', 'starting-sim-closed',
@@ -163,26 +169,82 @@ test('a step that was skipped holds the apps until one press says to start them 
   page.unmount();
 });
 
-test('the apps are inside Start, in order; one that only waits says nothing', async () => {
+test('the apps are inside Start, in order, each with its mark and what it waits for', async () => {
   let page = render(load('starting-waits-sim'));
   assert.equal(say(page), 'Waiting for MSFS, then REX Atmos Core.');
-  assert.deepEqual(apps(page).slice(0, 5), ['Running|Active Sky', 'Running|Volanta', 'Loading, not ready yet|MSFS 2024', '|REX Atmos Core', '|BeyondATC']);
+  assert.deepEqual(apps(page).slice(0, 5), ['Running|Active Sky', 'Running|Volanta', 'Loading, not ready yet|MSFS 2024', 'Waiting for MSFS|REX Atmos Core', 'Waiting for MSFS|BeyondATC']);
+  assert.deepEqual(marks(page).slice(0, 5), ['ok', 'ok', 'loader', 'hourglass', 'hourglass']);
   assert.deepEqual(page.all('.fx-apps__cap').map((c) => c.textContent), ['After MSFS is ready']);
   page.unmount();
   for (const [name, line, word, sim] of [
-    ['starting-sim-not-ready', 'Still to start: REX Atmos Core and BeyondATC. MSFS was not ready after 15 minutes.', 'MSFS not ready', 'Not ready'],
-    ['starting-sim-closed', 'Still to start: MSFS 2024, REX Atmos Core and BeyondATC. MSFS closed.', 'MSFS closed', 'Not running'],
+    ['starting-sim-not-ready', 'Still to start: REX Atmos Core and BeyondATC. MSFS was not ready after 15 minutes.', 'MSFS not ready', 'Loading, not ready yet'],
+    ['starting-sim-closed', 'Still to start: MSFS 2024, REX Atmos Core and BeyondATC. MSFS closed.', 'MSFS closed', 'Closed'],
   ] as const) {
     page = render(load(name));
     assert.equal(say(page), line);
     assert.equal(page.text('.fx-step[data-tone="failed"] .fx-step__word'), word);
     assert.deepEqual(apps(page).slice(2, 4), [`${sim}|MSFS 2024`, 'Not started|REX Atmos Core']);
+    assert.deepEqual(marks(page).slice(2, 4), [name === 'starting-sim-closed' ? 'stopped' : 'loader', 'stopped']);
     assert.deepEqual(filled(page), ['Start the rest']);
     page.click(page.button('Start the rest'));
     await tick();
     assert.deepEqual(page.planned, [{ type: 'startRest' }]);
     page.unmount();
   }
+});
+
+test('every state of an app has one mark on the left and one word on the right', () => {
+  const s = load('starting-waits-sim');
+  const run = s.flight!.starting!;
+  const row = (t: Partial<StartingTool>, more: Partial<typeof run> = {}) => rowSays({ ...run, sim: null, live: true,
+    tools: [{ id: 'activeSky', state: 'running', why: null }, { id: 'msfs2024', state: 'running', why: null }, { id: 'vpilot', state: 'waiting', why: null, ...t }], ...more }, 2);
+  const said = (r: RowSays) => [r.icon, r.words];
+  assert.deepEqual(said(row({ state: 'running' })), ['ok', 'Running']);
+  assert.deepEqual(said(row({ state: 'wasRunning' })), ['ok', 'Already running']);
+  assert.deepEqual(said(row({ state: 'starting' })), ['loader', 'Starting']);
+  assert.deepEqual(said(row({ state: 'withSim' })), ['hourglass', 'Starts with the sim']);
+  assert.deepEqual(said(row({ state: 'cantTell' })), ['unknown', "Can't tell"]);
+  assert.deepEqual(said(row({ state: 'left', why: 'gone' })), ['stopped', 'Closed']);
+  assert.deepEqual(said(row({ state: 'left', why: 'off' })), ['stopped', 'Not started']);
+  assert.deepEqual(said(row({ state: 'didntStart', why: 'noFile' })), ['failed', "Didn't start: wayPoint can't find its file"]);
+  assert.deepEqual(said(row({ state: 'didntStart' })), ['failed', "Didn't start"]);
+  assert.deepEqual(said(row({ afterSim: true }, { sim: 'waiting' })), ['hourglass', 'Waiting for MSFS']);
+  assert.deepEqual(said(row({})), ['hourglass', 'Waiting for MSFS 2024']);
+  assert.deepEqual(said(row({}, { held: true })), ['hourglass', 'Waiting']);
+  for (const over of [{ sim: 'closed' }, { sim: 'notReady' }, { live: false }] as const)
+    assert.deepEqual(said(row({ afterSim: true }, over)), ['stopped', 'Not started']);
+  const first = { ...run, sim: null, tools: [{ id: 'activeSky', state: 'waiting' as const, why: null }] };
+  assert.deepEqual(said(rowSays(first, 0)), ['hourglass', 'Waiting']);
+});
+
+test('GSX and Any2GSX have their mark too', () => {
+  const s = load('starting-one-failed');
+  s.flight!.asks = [];
+  const beside = (state: 'withSim' | 'running' | 'notRunning' | 'cantTell') => {
+    s.tools = s.tools.map((t) => (t.id === 'gsx' || t.id === 'any2gsx' ? { ...t, state } : t));
+    const page = render(s);
+    const said = [marks(page).at(-1), apps(page).at(-1)];
+    page.unmount();
+    return said;
+  };
+  assert.deepEqual(beside('withSim'), ['hourglass', 'Starts with the sim|GSX, Any2GSX']);
+  assert.deepEqual(beside('running'), ['ok', 'Running|GSX, Any2GSX']);
+  assert.deepEqual(beside('notRunning'), ['stopped', 'Not running|GSX, Any2GSX']);
+  assert.deepEqual(beside('cantTell'), ['unknown', "Can't tell|GSX, Any2GSX"]);
+});
+
+test('the Start step says how many ran before', () => {
+  const s = load('starting-waits-sim');
+  const run = s.flight!.starting!;
+  const word = (before: number, live = true) => {
+    Object.assign(run, { up: 4, of: 5, live, sim: null, missing: [], closed: 0, leftOut: 0, ...(live ? {} : { up: 5 }) });
+    run.tools = run.tools.map((t, i) => ({ ...t, state: i < before ? 'wasRunning' : 'running' }));
+    return runRows(s, askQueue(s, null), null).rows.find((r) => r.key === 'start')!.word;
+  };
+  assert.equal(word(0), '4 of 5 running');
+  assert.equal(word(1), '4 of 5 running, 1 already was');
+  assert.equal(word(2), '4 of 5 running, 2 already were');
+  assert.equal(word(1, false), '5 running, 1 already was');
 });
 
 const startRow = (page: Page) => rows(page).find((r) => r.startsWith('Start '));
@@ -265,7 +327,7 @@ test('while the others still start, one that failed is told of, with nothing to 
   const page = render(s);
   assert.match(startRow(page)!, /^Start \/ working \/ \d of 4 running/);
   assert.equal(say(page), "vPilot didn't start.");
-  assert.ok(apps(page).includes("Didn't start|vPilot"));
+  assert.ok(apps(page).some((a) => /^Didn't start(: .+)?\|vPilot$/.test(a)), String(apps(page)));
   assert.deepEqual(filled(page), []);
   page.unmount();
 });

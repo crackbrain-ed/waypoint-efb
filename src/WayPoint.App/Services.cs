@@ -43,6 +43,9 @@ public sealed record Services(
     /// <summary>The count and the limits of every call outside; null on the fake source, which makes none.</summary>
     public OutsideCalls? Outside { get; init; }
 
+    /// <summary>Which wayPoint is the latest; nothing is read on the fake source.</summary>
+    public WayPoint.Core.Updates.ILatestSource? Latest { get; init; }
+
     /// <summary>The free ADS-B source; the same rule.</summary>
     public required IAdsbLolSource AdsbLol { get; init; }
 
@@ -228,6 +231,7 @@ public sealed record Services(
             AirlineEvents = new(gated, TimeProvider.System, site => site, log),
             NetworkEvents = network,
             Outside = calls,
+            Latest = new WayPoint.Core.Updates.LatestFile(WayPoint.Core.Updates.LatestFile.Client(calls), version, log),
             KeepAwake = new WindowsKeepAwake(),
         };
     }

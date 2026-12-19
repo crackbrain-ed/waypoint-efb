@@ -8,11 +8,11 @@ One Windows program with a window of its own and a tray icon. It reads the sim (
 2. Run it. Setup.exe is not signed, so Windows SmartScreen may say "Windows protected your PC": press **More info**, then **Run anyway**.
 3. It installs for you alone, with no administrator rights, to `%LocalAppData%\wayPointEFB`, adds wayPoint to the Start menu and the desktop, and starts it. The first run walks you through the setup.
 
-**Updates.** wayPoint looks for a newer release 60 s after it starts and then every 6 h, never during a flight, and fetches it in the background. Then **Settings › About** says "Version x is ready · Restart to update", the header says it quietly, and one Windows notification says it (switch it off in **Settings › Notifications › Updates**). **Restart** puts the new version in and starts wayPoint again; it is refused during a flight. Nothing is installed without the Restart.
+**Updates.** wayPoint looks whether a newer version or build is out 60 s after it starts and then every 6 h, never by itself during a flight, and when you press **Check now** in **Settings › About**. It reads one small file of the newest release on GitHub and sends nothing about you. If there is a newer one, a line on Fly says so, and one Windows notification (switch it off in **Settings › Notifications › Updates**). **Update and restart** fetches the new version, puts it in and starts wayPoint again; it is refused during a flight. A newer build of the version you have comes from the download page: run `Setup.exe`, and if it says wayPoint is already installed, choose Repair. Nothing is fetched or installed without your press. The first 1.0.6 does not look for newer builds: get build 2 from the download page once.
 
 **Uninstall.** Windows **Settings › Apps › Installed apps › wayPoint EFB › Uninstall**. It removes the program, its shortcuts and wayPoint's notification registration. **Your data stays**: the logbook, settings and logs in `%LocalAppData%\wayPoint`, and wayPoint's plugin in vPilot's folder. To remove them too, use **Settings › Reset › Erase everything** for the data and the vPilot line in **Flows** for the plugin before uninstalling, or delete them by hand.
 
-**Without installing.** `wayPointEFB-win-Portable.zip` on the same release: unzip it anywhere and run `WayPoint.App.exe` in it. A zip copy (and a build of your own) never updates itself: **Settings › About** says "Updates come with the installer". Releases are made with `tools/release/pack.ps1` (see `tools/release/README.md`).
+**Without installing.** `wayPointEFB-win-Portable.zip` on the same release: unzip it anywhere and run `WayPoint.App.exe` in it. A zip copy (and a build of your own) never updates itself: it says when a newer one is out and opens the download page. Releases are made with `tools/release/pack.ps1` (see `tools/release/README.md`).
 
 ## Getting started: what you need
 
@@ -648,6 +648,7 @@ Speed 1 only, as countdowns run in real time: about 47 minutes to the stand. Fol
 | `other-booking` | the refresh opens another flight's booking: both asks say so and nothing more is pressed |
 | `no-sim` | the Start Flight button stays disabled: after 60 s "Pegasus hasn't found the sim" |
 | `no-flight-view` | Refresh opens no flight view: "opened no booking" after 20 s |
+| `listed` | this flight's booking is listed already: Refresh is pressed once and the booking opens |
 | `tray` | no window: nothing is pressed |
 | `question` | a question stands in the window: nothing is pressed |
 

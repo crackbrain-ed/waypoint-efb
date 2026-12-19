@@ -53,9 +53,9 @@ test('each program says where it is, with its own word, look and icon', () => {
     return [words, status, icon];
   });
   assert.deepEqual(seen, [
-    ['Waiting', 'waiting', '#i-hourglass'], ['Starting...', 'starting', '#i-loader'], ['Running', 'ok', '#i-ok'],
-    ['Was already running', 'ok', '#i-ok'], ["Didn't start", 'failed', '#i-failed'], ["Can't tell", 'waiting', '#i-unknown'],
-    ['Not running', 'waiting', '#i-stopped'],
+    ['Waiting', 'waiting', '#i-hourglass'], ['Starting', 'starting', '#i-loader'], ['Running', 'ok', '#i-ok'],
+    ['Already running', 'ok', '#i-ok'], ["Didn't start", 'failed', '#i-failed'], ["Can't tell", 'waiting', '#i-unknown'],
+    ['Closed', 'waiting', '#i-stopped'],
   ]);
 });
 
@@ -77,7 +77,7 @@ test('MSFS has its tick once it lets wayPoint in: until then the tile and the ra
   };
   assert.deepEqual(at(load('starting-waits-sim')), ['Loading, not ready yet', false, 'Loading']);
   assert.deepEqual(at(load('starting-sim-not-ready')), ['Not ready', false, 'Not ready']);
-  assert.deepEqual(at(load('starting-sim-closed')), ['Not running', false, 'Off']);
+  assert.deepEqual(at(load('starting-sim-closed')), ['Closed', false, 'Off']);
   assert.deepEqual(at(load('starting-tools')), ['Running', true, 'Waiting for a flight']);
   // Without a flight the rail says it too.
   const none = load('start-recent');
@@ -89,7 +89,7 @@ test('MSFS has its tick once it lets wayPoint in: until then the tile and the ra
 
 test('GSX and Any2GSX are one tile of the flow, never started, and the sim waits for Active Sky', () => {
   const planned = render(away(load('starting-tools')));
-  assert.deepEqual(step(planned, 4), ['GSX, Any2GSX', 'With the sim', 'with-sim', '#i-hourglass']);
+  assert.deepEqual(step(planned, 4), ['GSX, Any2GSX', 'Starts with the sim', 'with-sim', '#i-hourglass']);
   planned.unmount();
   const up = away(load('starting-tools'));
   up.tools = up.tools.map((t) => (t.id === 'gsx' || t.id === 'any2gsx' ? { ...t, state: 'running' } : t));
@@ -97,7 +97,7 @@ test('GSX and Any2GSX are one tile of the flow, never started, and the sim waits
   assert.deepEqual(step(running, 4).slice(1), ['Running', 'with-sim', '#i-ok']);
   running.unmount();
   const justFly = render(away(load('starting-just-fly')));
-  assert.deepEqual(justFly.all('.wp-run__step').map((li) => li.textContent), ['Active SkyStarting...', 'MSFS 2024After Active Sky']);
+  assert.deepEqual(justFly.all('.wp-run__step').map((li) => li.textContent), ['Active SkyStarting', 'MSFS 2024After Active Sky']);
   assert.equal(justFly.all('.wp-run__note').length, 0);
   justFly.unmount();
 });

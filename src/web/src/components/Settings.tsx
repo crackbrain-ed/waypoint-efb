@@ -154,7 +154,7 @@ export function Settings({ snapshot, lost, wallpaperThumb, ...calls }: SetupCall
     <PopupsContext.Provider value={popups}>
     <div className="wp-app" ref={app}>
       <NavRail snapshot={snapshot} page="settings" />
-      <StartHeader now={snapshot.now} place="settings" update={snapshot.update} />
+      <StartHeader now={snapshot.now} place="settings" update={snapshot.flight ? undefined : snapshot.update} />
       <Banner banners={lines} />
       <main className="wp-app__main">
         <div className="wp-app__content wp-connections">
@@ -245,7 +245,7 @@ export function Settings({ snapshot, lost, wallpaperThumb, ...calls }: SetupCall
           {tab === 'look' && setup.view && <WallpaperCard view={setup.view} snapshot={snapshot} busy={setup.busy} post={setup.post} thumb={wallpaperThumb} />}
           {tab === 'notifications' && setup.view && <NotificationsCard view={setup.view} busy={setup.busy} post={setup.post} />}
           {tab === 'general' && <ResetCard calls={calls.reset} />}
-          {tab === 'about' && <AboutCard update={snapshot.update} />}
+          {tab === 'about' && <AboutCard update={snapshot.update} flying={!!snapshot.flight} onDevice={onDevice} />}
           {tab === 'window' && setup.view && <WindowCard view={setup.view} busy={setup.busy} post={(...what) => void setup.post(...what)} />}
           </div>
           </div>

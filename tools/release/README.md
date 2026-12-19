@@ -9,7 +9,7 @@
 
 ## Each release
 
-1. Set the version in `Directory.Build.props` (`<Version>`), and the same number in `src/web/src/version.ts`. A test fails while the two differ.
+1. Set the version and the build in `Directory.Build.props` (`<Version>`, `<WayPointBuild>`), and the same two in `src/web/src/version.ts`. A test fails while they differ. A new version starts at build 1; the same version released again gets the next build, and both packages of that version, `out\wayPointEFB-<version>-full.nupkg` and `out\wayPointEFB-<version>-delta.nupkg`, are deleted before it is packed again.
 2. Refresh the sector outlines: download the newest tagged releases of the two projects named in `tools/sectors/build-sectors.mjs`, run it, and put the same two tags in `src/web/src/atcAhead.ts` and `THIRD-PARTY-NOTICES.md`.
 3. Run, on Windows, from the repository:
 
@@ -29,22 +29,31 @@
    | `wayPointEFB-<version>-delta.nupkg` | The update from the version before; only when that version's package is in `out` |
    | `releases.win.json`, `RELEASES` | The feeds installed copies read to find updates |
    | `*.sha256` | Checksums of Setup.exe and the zip |
+   | `latest.json` | `{"version":"1.0.6","build":2}`: what every wayPoint reads to know the latest one |
    | `publish\` | The folder that was packed; not uploaded |
 
    Keep `out` between releases: Velopack makes the delta package from the earlier full package it finds there.
+
+5. Check the version and the build of what was packed; it must say `1.0.6.2` for build 2 of 1.0.6:
+
+   ```
+   (Get-Item tools\release\out\publish\WayPoint.App.exe).VersionInfo.FileVersion
+   ```
 
 ## Publishing on GitHub
 
 Installed copies look for updates in the GitHub releases of `crackbrain-ed/waypoint-efb`. **Every Velopack file must be attached to the release**, not only Setup.exe: the `.nupkg` files, `releases.win.json` and `RELEASES` are what the updater reads. Either:
 
-- `vpk upload github --outputDir tools\release\out --repoUrl https://github.com/crackbrain-ed/waypoint-efb --token <token> --publish --releaseName "wayPoint EFB <version>" --tag v<version>`, with a token that may write releases (never commit it); then attach the `.sha256` files by hand; or
-- create the release by hand (tag `v<version>`) and attach every file in `out` except the `publish` folder.
+- `vpk upload github --outputDir tools\release\out --repoUrl https://github.com/crackbrain-ed/waypoint-efb --token <token> --publish --releaseName "wayPoint EFB <version>" --tag v<version>`, with a token that may write releases (never commit it); then attach the `.sha256` files and, last, `latest.json` by hand; or
+- create the release by hand (tag `v<version>`) and attach every file in `out` except the `publish` folder, `latest.json` together with Setup.exe or after it.
+
+`latest.json` belongs to the release and to nothing else: wayPoint reads `releases/latest/download/latest.json`. From the moment it is there, running copies say that this version and build is out, so Setup.exe must be there too.
 
 The release must be published (not a draft, not a pre-release): installed copies only see published, full releases.
 
 ## How updates reach a pilot
 
-wayPoint installed by Setup.exe looks for a newer release 60 s after it starts and then every 6 h, never during a flight, and fetches it in the background. Settings › About then says "Version x is ready · Restart to update", the header says it quietly, and one Windows notification says it (switch: Settings › Notifications › Updates). Restart puts the new version in; it is refused during a flight. Run from the zip or a build, wayPoint never updates itself and About says "Updates come with the installer".
+wayPoint reads `latest.json` 60 s after it starts, then every 6 h, never by itself during a flight, and on Check now in Settings › About. A higher version: a line on Fly and one Windows notification (switch: Settings › Notifications › Updates) say it, and "Update and restart" fetches it through Velopack, puts it in and starts wayPoint again; it is refused during a flight. The updater knows no builds, so a newer build of the same version, and any newer one for a copy from the zip, goes by "Open the download page" and Setup.exe. Nothing is fetched without a press. The first 1.0.6 and everything before it do not read the file: 1.0.5 and older get the higher version through Velopack as before, the first 1.0.6 needs the new Setup.exe by hand.
 
 ## Uninstall
 

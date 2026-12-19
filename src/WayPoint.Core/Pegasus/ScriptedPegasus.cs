@@ -10,7 +10,7 @@ namespace WayPoint.Core.Pegasus;
 public sealed class PegasusScript(string path, Func<TimeSpan> elapsed, PegasusNames names, TimeProvider? clock = null)
     : IPegasusLog, IPegasusReport, IPegasusWindow
 {
-    public static IReadOnlyList<string> Names { get; } = ["example", "handled", "send-fails", "tray", "question", "other-booking", "no-sim", "no-flight-view"];
+    public static IReadOnlyList<string> Names { get; } = ["example", "handled", "send-fails", "tray", "question", "other-booking", "no-sim", "no-flight-view", "listed"];
 
     private sealed record Entry(double At, string? Line, string? Window, string? On, double After);
 
@@ -123,6 +123,10 @@ public sealed class PegasusScript(string path, Func<TimeSpan> elapsed, PegasusNa
             case "noFlight" or "selectStays":
                 Button(PegasusControl.Refresh, ControlState.Enabled);
                 look = look with { View = PegasusView.Select, NoFlight = true, NoBookings = true };
+                break;
+            case "listed":
+                Button(PegasusControl.Refresh, ControlState.Enabled);
+                look = look with { View = PegasusView.Select, NoFlight = true, Listed = Match(BookingMatch.Same) };
                 break;
             case "pilot" or "pilotOther":
                 Button(PegasusControl.Next, ControlState.Enabled);
