@@ -2,7 +2,7 @@
 import type { AskItem, AskQueueView } from './asks.ts';
 import { chainProgress, shortTime, type ChainId, type ChainStep } from './flyModel.ts';
 import type { PlanAsk, Snapshot, Starting } from './state.ts';
-import { runHalted, startName } from './startRun.ts';
+import { doneWords, heldWords, missingWords, runHalted, runShort } from './startRun.ts';
 import { isAirline } from './viewModel.ts';
 
 export type Tone = 'needs' | 'differs' | 'failed' | 'done';
@@ -28,7 +28,7 @@ export function stepOfAsk(item: AskItem, scenario: string | null | undefined): C
     case 'makePlan': return isAirline(scenario) && item.ask?.window !== 'booked' ? 'book' : 'plan';
     case 'submitFiling': return 'file';
     case 'connect': return 'connect';
-    case 'sim': case 'startActiveSky': case 'startMsfs': case 'startVpilot': case 'startPegasusApp': return 'start';
+    case 'sim': case 'startRest': case 'startActiveSky': case 'startMsfs': case 'startVpilot': case 'startPegasusApp': return 'start';
     default: return null;
   }
 }
@@ -37,18 +37,13 @@ export function stepOfAsk(item: AskItem, scenario: string | null | undefined): C
 export const askWorks = (ask: PlanAsk): boolean =>
   ask.window === 'working' || (ask.window === 'booked' && !ask.reads) || (ask.id === 'connect' && !!ask.said);
 
-/** The apps of the run that did not start. */
-export const failedApps = (run: Starting | null | undefined): string[] => (run?.tools ?? []).filter((t) => t.state === 'didntStart').map(startName);
-
-const up = (run: Starting) => run.tools.filter((t) => t.state === 'running' || t.state === 'wasRunning').length;
-
-function startWord(s: ChainStep, run: Starting | null | undefined): string | null {
-  if (!run || run.held) return null;
+function startWord(run: Starting | null | undefined): string | null {
+  if (!run) return null;
+  if (run.held) return run.heldFor ? `Waiting for ${heldWords[run.heldFor]}` : null;
   if (run.sim === 'notReady') return 'MSFS not ready';
   if (run.sim === 'closed') return 'MSFS closed';
-  const failed = failedApps(run).length;
-  if (failed) return `${failed} didn't start`;
-  return s.state === 'done' ? `${up(run)} running` : `${up(run)} of ${run.tools.length} running`;
+  if (run.live) return `${run.up} of ${run.of} running`;
+  return missingWords(run) ?? doneWords(run);
 }
 
 /**
@@ -76,10 +71,10 @@ export function runRows(snapshot: Snapshot, queue: AskQueueView, front: string |
     const open = s.id === openKey;
     const base = { key: s.id, title: s.name, mark: i + 1, item, open };
     if (s.id === 'start') {
-      const failed = run?.sim === 'notReady' || run?.sim === 'closed' || failedApps(run).length > 0;
+      const failed = run?.sim === 'notReady' || run?.sim === 'closed' || !!run && !run.live && run.tools.some((t) => t.state === 'didntStart' && run.missing.includes(t.id));
       const state = failed || runHalted(run) || item ? 'needs' : s.state;
       const tone = failed ? 'failed' : state === 'needs' ? 'needs' : null;
-      return { ...base, state, tone, word: !failed && state === 'needs' ? 'Needs you' : startWord(s, run) };
+      return { ...base, state, tone, word: !failed && state === 'needs' && !runShort(run) ? 'Needs you' : startWord(run) };
     }
     const ask = item?.ask;
     if (ask?.window === 'limited') return { ...base, state: 'limited', tone: null, word: !open && ask.until ? `Until ${shortTime(ask.until)}Z` : null };

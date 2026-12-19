@@ -517,7 +517,7 @@ public sealed partial class FlightSession
             _detector = StageDetector.Restore(flight.State.Detector, _stageRules);
             RebuildFigures();
             RestorePlan(flight);
-            RestoreStarts(flight, saved);
+            RestoreStarts(flight, saved, carryOn: true);
             if (flight.State.Booking is not null || used) (_restored, _overduePending) = (flight.Id, true);
             if (!_rowsUnread && DropSkipped(heldActive)) return;
             // Holding it anew deletes its rows: only once they have been read, and not when another flight's are
@@ -533,7 +533,8 @@ public sealed partial class FlightSession
         _recorder.Flush(saved, stamp: false);
         RebuildFigures();
         RestorePlan(flight);
-        RestoreStarts(flight, saved);
+        // A run still held must not be let go after Resume: the flight was under way without it.
+        RestoreStarts(flight, saved, carryOn: false);
         _recorder.Flush(saved, stamp: false);
     }
 
@@ -945,6 +946,7 @@ public sealed partial class FlightSession
             // It takes rows of a flight that moved: from here it must not be renewed as an unused one.
             restored.Active = true;
             MarkInterrupted(restored, restored.LastSavedAt ?? restored.StartedAt);
+            StopStarts(now);
             _restored = null;
         }
         if (held is { Flight.Active: true } && _flight is null)

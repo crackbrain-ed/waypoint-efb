@@ -25,6 +25,7 @@ export const onStandAsks: AskId[] = ['completePegasus', 'disconnect'];
 
 // Typed on every id: an ask the page does not place fails the type check.
 const askTools: Record<AskId, { plain: string; airline: string }> = {
+  startRest: { plain: 'starting', airline: 'starting' },
   startActiveSky: { plain: 'activeSky', airline: 'activeSky' },
   startMsfs: { plain: 'msfs2024', airline: 'msfs2024' },
   startVpilot: { plain: 'vpilot', airline: 'vpilot' },
@@ -44,7 +45,7 @@ const askTools: Record<AskId, { plain: string; airline: string }> = {
 export const toolOfAsk = (id: AskId, scenario: string | null | undefined): string =>
   askTools[id][isAirline(scenario) ? 'airline' : 'plain'];
 
-const startAskIds: AskId[] = ['startActiveSky', 'startMsfs', 'startVpilot', 'startPegasusApp'];
+const startAskIds: AskId[] = ['startRest', 'startActiveSky', 'startMsfs', 'startVpilot', 'startPegasusApp'];
 export const isStartAsk = (id: AskId): boolean => startAskIds.includes(id);
 
 /**
@@ -98,7 +99,9 @@ export function askQueue(s: Snapshot, sim: { title: string } | null, front: stri
     ? [{ id: 'sim', ask: null, tool: 'msfs2024', title: sim.title, icon: 'sim', tint: 'slate', state: 'later', when: 'Later in Prepare', byWayPoint: false }] : [];
   const items = [...core, ...own];
   const onStandId = (id: string) => (onStandAsks as string[]).includes(id);
-  const open = items.filter((i) => i.state === 'later' && (prepare ? !onStandId(i.id) : onStand && onStandId(i.id)));
+  // "Start the rest" speaks for the single programs: one of them is in the queue only while the pilot has chosen it.
+  const behind = (i: AskItem) => !!i.ask?.inRest && i.id !== front;
+  const open = items.filter((i) => i.state === 'later' && !behind(i) && (prepare ? !onStandId(i.id) : onStand && onStandId(i.id)));
   // In a critical phase the core raises nothing: the open asks wait behind the quiet line.
   // A countdown is never counted out of sight: it takes the bar even over an ask brought forward, or the quiet line.
   const current = open.find((i) => i.ask?.countdown)
@@ -108,7 +111,7 @@ export function askQueue(s: Snapshot, sim: { title: string } | null, front: stri
     current.when = 'Now, in the bar';
   }
   // On stand the queue lists only what can still be done there: open Prepare asks would be buttons that do nothing.
-  const shown = onStand ? items.filter((i) => i.state === 'closed' || onStandId(i.id)) : items;
+  const shown = onStand ? items.filter((i) => i.state === 'closed' || onStandId(i.id)) : items.filter((i) => !behind(i));
   return { current, later: open.filter((i) => i !== current), closed: items.filter((i) => i.state === 'closed'), items: shown };
 }
 

@@ -28,6 +28,9 @@ public sealed partial class FlightSession
 
     public bool SimLinked => _connected;
 
+    /// <summary>The pilot's settings and what is on this PC are read: before that nothing is judged, as all would look switched off or missing.</summary>
+    private bool StartsKnown => _foundRead && !ReferenceEquals(Settings, SetupSettings.Unread);
+
     /// <summary>Why a program may not be started, by the settings of now; null when it may.</summary>
     private string? Refusal(string id)
     {
@@ -82,14 +85,24 @@ public sealed partial class FlightSession
     /// </summary>
     public void ReleaseStarts(DateTimeOffset now, TimeSpan elapsed)
     {
-        if (_flight is not { Status: FlightStatus.Open, Start: { } start } || Run is not { Held: true } run) return;
-        if (StartGate().For is null) LetGo(run, now, elapsed);
+        if (_flight is not { Status: FlightStatus.Open, Start: { } start } || Run is not { Held: true } run || !StartsKnown || _rowsUnread) return;
+        // Nobody waits for a flight of yesterday: only the pilot's word starts its programs.
+        if (Old(_flight, now) is { } old)
+        {
+            StopStarts(now, old);
+            _recorder.Flush(now);
+        }
+        else if (StartGate().For is null) LetGo(run, now, elapsed);
         else if (run.Relist(StartEntries(start), now))
         {
             SaveStarts();
             _recorder.Flush(now);
         }
     }
+
+    /// <summary>Why nothing of the flight may start by itself any more: late by its off-block time, old by its Dispatch. Null while it may.</summary>
+    private static string? Old(StoredFlight flight, DateTimeOffset now) =>
+        now - (flight.State.Pick?.DepartureTime ?? flight.Start?.At ?? now) <= Overdue ? null : flight.State.Pick?.DepartureTime is null ? "old" : "late";
 
     private void LetGo(ToolStarting run, DateTimeOffset now, TimeSpan elapsed)
     {
@@ -102,20 +115,29 @@ public sealed partial class FlightSession
     /// <summary>"Start the apps anyway": the pilot left out a step the run waits for, and says so again here.</summary>
     public CommandResult StartAnyway(string id, DateTimeOffset now, TimeSpan elapsed)
     {
-        if (_flight is not { Status: FlightStatus.Open } flight || flight.Id != id || Run is not { Held: true } run || !StartGate().Skipped)
+        if (_flight is not { Status: FlightStatus.Open } flight || flight.Id != id || Run is not { Held: true } run || !StartsKnown || !StartGate().Skipped)
             return CommandResult.NothingHeld;
+        run.PressedAt = now;
         LetGo(run, now, elapsed);
         return CommandResult.Ok;
     }
 
-    /// <summary>"Try again": MSFS was not ready in time, or closed, and is waited for anew.</summary>
-    public CommandResult WaitForSimAgain(string id, DateTimeOffset now, TimeSpan elapsed)
+    /// <summary>
+    /// "Start the rest": what is missing of a run that stopped halfway, stands still for MSFS, or did not start is started.
+    /// It changes nothing when it can't be saved, or while wayPoint is still at it.
+    /// </summary>
+    public CommandResult StartRest(string id, DateTimeOffset now, TimeSpan elapsed)
     {
-        if (_flight is not { Status: FlightStatus.Open } flight || flight.Id != id || Run is not { } run || !run.Retry(elapsed))
+        if (_flight is not { Status: FlightStatus.Open, Start: { } start } flight || flight.Id != id || Run is not { } run || !StartsKnown)
             return CommandResult.NothingHeld;
+        if (run is { Held: false, Live: true }) return CommandResult.Ok;
+        if (run.Rest(StartEntries(start), Refusal, elapsed, now) is not { } next) return CommandResult.NothingHeld;
+        _starting = next;
         SaveStarts();
-        _recorder.Flush(now);
-        return CommandResult.Ok;
+        if (_recorder.Store is not ReopeningStore { IsOpen: false } && _recorder.Flush(now)) return CommandResult.Ok;
+        _starting = run;
+        SaveStarts();
+        return CommandResult.StoreUnavailable;
     }
 
     private void SaveStarts()
@@ -127,17 +149,17 @@ public sealed partial class FlightSession
         _recorder.Touch();
     }
 
-    private void RestoreStarts(StoredFlight flight, DateTimeOffset now)
+    private void RestoreStarts(StoredFlight flight, DateTimeOffset now, bool carryOn)
     {
         _runSeen.Clear();
-        _starting = flight.State.Starts is { } stored ? ToolStarting.Restore(flight.Id, stored, now) : null;
+        _starting = flight.State.Starts is { } stored ? ToolStarting.Restore(flight.Id, stored, now, carryOn) : null;
         SaveStarts();
     }
 
-    /// <summary>The flight is interrupted or completed: nothing more is started for it.</summary>
-    private void StopStarts(DateTimeOffset now)
+    /// <summary>The flight is interrupted or completed, or long past: nothing more is started for it by itself.</summary>
+    private void StopStarts(DateTimeOffset now, string why = "interrupted")
     {
-        Run?.Stop(now);
+        Run?.Stop(now, why);
         SaveStarts();
     }
 
@@ -145,14 +167,29 @@ public sealed partial class FlightSession
     public IReadOnlyList<ToolId> StartLook(TimeSpan elapsed) =>
         _flight is { Status: FlightStatus.Open } && Run is { } run ? run.Look(elapsed) : [];
 
+    /// <summary>The pilot's apps to look for by their path now.</summary>
+    public IReadOnlyList<string> StartLookApps(TimeSpan elapsed) => StartsFor is null || !StartsKnown ? [] : Run!.LookApps(elapsed);
+
+    /// <summary>The files of these apps, of the ones looked for, are there: one that was not found may be tried again.</summary>
+    public void AppFilesThere(IReadOnlySet<string> apps) => Run?.FilesThere(apps);
+
+    /// <summary>MSFS may be closed again after the run is through, on a flight that has not moved: then it is missing.</summary>
+    private void SimPolled(bool? running, DateTimeOffset now)
+    {
+        if (_flight is not { Status: FlightStatus.Open, Active: false } || SimLinked || Run?.SimPolled(running, now) != true) return;
+        SaveStarts();
+        _recorder.Flush(now);
+    }
+
     /// <summary>
     /// Takes one look and gives at most one program to start. The attempt is in the file before it is given; when it
     /// can't be saved, nothing is started.
     /// </summary>
     /// <param name="at">When the look was read, on the run's clock.</param>
     /// <param name="busyApps">Apps of the pilot's still on their way out.</param>
+    /// <param name="apps">The look at <see cref="StartLookApps"/>.</param>
     public (string FlightId, StartEntry Entry)? StartStep(IReadOnlyDictionary<ToolId, bool?> running, IReadOnlySet<ToolId> busy,
-        TimeSpan at, TimeSpan elapsed, DateTimeOffset now, IReadOnlySet<string>? busyApps = null)
+        TimeSpan at, TimeSpan elapsed, DateTimeOffset now, IReadOnlySet<string>? busyApps = null, IReadOnlyDictionary<string, bool?>? apps = null)
     {
         if (_flight is not { Status: FlightStatus.Open } flight || Run is not { } run) return null;
         foreach (var (tool, value) in running)
@@ -161,7 +198,9 @@ public sealed partial class FlightSession
             _runSeen[tool] = (value, at);
             if (tool == ToolId.Msfs2024) SimProgram(value);
         }
-        var start = run.Step(running, Refusal, busy.Select(Tools.Id).Concat(busyApps ?? new HashSet<string>()).ToHashSet(), SimLinked, elapsed, now);
+        // wayPoint was left open: an MSFS opened a day later is not for this flight.
+        if (run.Pending && !(now - run.PressedAt <= Overdue) && Old(flight, now) is { } old) StopStarts(now, old);
+        var start = run.Step(running, Refusal, busy.Select(Tools.Id).Concat(busyApps ?? new HashSet<string>()).ToHashSet(), SimLinked, elapsed, now, apps);
         SaveStarts();
         var saved = _recorder.Store is not ReopeningStore { IsOpen: false } && _recorder.Flush(now);
         if (start is not { } give) return null;
@@ -175,6 +214,8 @@ public sealed partial class FlightSession
     {
         if (flightId != _flight?.Id || _flight.Status != FlightStatus.Open || Run is not { } run) return;
         run.Answered(tool, result, now);
+        // Not found at its start: it may be tried again once the next look at this PC finds it.
+        if (result == StartResult.NoFile) _found = new Dictionary<ToolId, bool>(_found) { [tool] = false };
         // The second look is the newest one there is: the row and the sim ask follow it.
         if (result is StartResult.AlreadyRunning or StartResult.CantTell)
             _runSeen[tool] = (result == StartResult.AlreadyRunning ? true : null, at);
@@ -199,15 +240,35 @@ public sealed partial class FlightSession
         return true;
     }
 
+    /// <summary>The pilot said no to an app's changed file.</summary>
+    public void StartAppLeft(string flightId, string app, DateTimeOffset now)
+    {
+        if (flightId != _flight?.Id || Run is not { } run) return;
+        run.LeaveApp(app, now);
+        SaveStarts();
+        _recorder.Flush(now);
+    }
+
     /// <summary>The flight whose programs are started, or null: not a cancelled, interrupted or finished one.</summary>
     public string? StartsFor => _flight is { Status: FlightStatus.Open } flight && Run is not null ? flight.Id : null;
 
     /// <summary>Whether an attempt is still wanted: once it is not, the program must not be started any more.</summary>
     public bool StillStarting(string flightId, string id) => StartsFor == flightId && Run!.Wants(id);
 
+    /// <summary>The answer to the one ask for all that is missing.</summary>
+    private CommandResult AnswerRest(string id, bool done, DateTimeOffset now)
+    {
+        if (_flight is not { Status: FlightStatus.Open } flight || flight.Id != id || Run is not { } run || !StartsKnown) return CommandResult.NoAsk;
+        var result = run.CloseRest(done ? "done" : "skipped", Refusal, now);
+        if (result != CommandResult.Ok) return result;
+        SaveStarts();
+        _recorder.Flush(now);
+        return result;
+    }
+
     private CommandResult AnswerStart(string id, ToolId tool, bool done, DateTimeOffset now)
     {
-        if (_flight?.Id != id || Run is not { } run || run.Asks().All(a => a.Tool != tool)) return CommandResult.NoAsk;
+        if (_flight?.Id != id || Run is not { } run || run.Asks(StartsKnown ? Refusal : null).All(a => a.Tool != tool)) return CommandResult.NoAsk;
         if (_flight.Status != FlightStatus.Open) return CommandResult.AskClosed;
         var result = done ? run.Done(tool, now) : run.Skip(tool, now);
         if (result != CommandResult.Ok) return result;
@@ -225,8 +286,18 @@ public sealed partial class FlightSession
     {
         if (flight.Status != FlightStatus.Open || Run is not { } run) return view;
         var asks = view.Asks.ToList();
-        List<AskView> starts = run.Asks().Select(a => new AskView(AskWord(a.Tool),
+        Func<string, string?>? refusal = StartsKnown ? Refusal : null;
+        var said = run.View(refusal);
+        // While wayPoint is at it nothing is asked: what failed is asked for with the rest, at the end.
+        List<AskView> starts = run.Asks(refusal).Where(a => a.Closed is not null || !run.Live).Select(a => new AskView(AskWord(a.Tool),
             a.Closed ?? "waiting", "seen", a.Title, a.Line, a.RaisedAt, a.ClosedAt, a.Fact) { CanDone = true }).ToList();
+        if (refusal is not null && run.RestAsk(refusal) is { } rest)
+        {
+            // One ask for all of it; the single ones stand behind it.
+            var ids = said.Missing.Select(Tools.Parse).OfType<ToolId>().Select(AskWord).ToHashSet();
+            starts = [new(Word(AskId.StartRest), "waiting", "seen", rest.Title, rest.Line, rest.RaisedAt, null, null) { CanDone = true },
+                .. starts.Select(a => a.State == "waiting" && ids.Contains(a.Id) ? a with { InRest = true } : a)];
+        }
         // The plan's amber ask and the ones on stand keep the bar.
         var first = starts.FindIndex(a => a.State == "waiting");
         var held = asks.FindIndex(a => a.State == "current");
@@ -239,11 +310,13 @@ public sealed partial class FlightSession
         return view with
         {
             Asks = [.. starts, .. asks],
-            Starting = run.View(Known(ToolId.Msfs2024)) with { HeldFor = gate.For, Skipped = gate.Skipped },
+            Starting = said with { HeldFor = gate.For, Skipped = gate.Skipped },
         };
     }
 
-    private static string AskWord(ToolId tool) => JsonNamingPolicy.CamelCase.ConvertName(AskIds.Start(tool).ToString());
+    private static string AskWord(ToolId tool) => Word(AskIds.Start(tool));
+
+    private static string Word(AskId id) => JsonNamingPolicy.CamelCase.ConvertName(id.ToString());
 
     /// <summary>What a tool's row says: the run's word while it is the better one, else the newest look.</summary>
     private string ToolWord(ToolId tool)

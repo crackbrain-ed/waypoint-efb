@@ -285,7 +285,13 @@
           "why": null
         }
       ],
-      "held": false
+      "held": false,
+      "up": 0,
+      "of": 4,
+      "missing": [],
+      "canRest": false,
+      "closed": 0,
+      "leftOut": 0
     },
     "checks": [
       {

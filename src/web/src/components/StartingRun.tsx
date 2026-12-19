@@ -1,5 +1,5 @@
 import type { Snapshot, StartingTool } from '../state.ts';
-import { runSays, startName, waitWords } from '../startRun.ts';
+import { runHalted, runSays, startName, waitWords } from '../startRun.ts';
 import { toolOf } from '../tools.ts';
 import { simComing } from '../viewModel.ts';
 import { flowStates, toolWords } from './Header.tsx';
@@ -43,7 +43,7 @@ export function besideSays(snapshot: Snapshot): { ids: string[]; names: string; 
 }
 
 /** The programs being started, in their order. It is on the page while something is still to come, or the run stands still. */
-export function StartingRun({ snapshot, disabled, press }: { snapshot: Snapshot; disabled: boolean; press: (type: 'startAnyway' | 'startRetry') => void }) {
+export function StartingRun({ snapshot, disabled, press }: { snapshot: Snapshot; disabled: boolean; press: (type: 'startAnyway') => void }) {
   const run = snapshot.flight!.starting!;
   const beside = besideSays(snapshot);
   const says = runSays(run, snapshot.flight!.start?.scenario);
@@ -54,8 +54,8 @@ export function StartingRun({ snapshot, disabled, press }: { snapshot: Snapshot;
         {beside && <p className="wp-run__note">In flow order. wayPoint never starts GSX or Any2GSX.</p>}
       </div>
       {says && (
-        <div className="wp-run__say" data-halted={says.press ? '' : undefined}>
-          <p role="status"><Icon name={says.press ? 'needs-you' : says.title ? 'lock' : 'hourglass'} />{says.title ? <span><b>{says.title}</b>{says.line}</span> : says.line}</p>
+        <div className="wp-run__say" data-halted={runHalted(run) ? '' : undefined}>
+          <p role="status"><Icon name={runHalted(run) ? 'needs-you' : says.title ? 'lock' : 'hourglass'} />{says.title ? <span><b>{says.title}</b>{says.line}</span> : says.line}</p>
           {says.press && (
             <button type="button" className="wp-button wp-button--sm" disabled={disabled} onClick={() => press(says.press!.type)}>{says.press.words}</button>
           )}

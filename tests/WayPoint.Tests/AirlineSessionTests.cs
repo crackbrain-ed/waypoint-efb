@@ -377,7 +377,6 @@ public sealed class AirlineSessionTests : IDisposable
     [Fact]
     public void An_amber_Pegasus_ask_keeps_the_bar_before_the_asks_to_start_programs()
     {
-        _setup = _setup with { StartTools = false };
         _session.ToolsFound(Tools.Programs.ToDictionary(t => t, _ => true));
         string? id = null;
         foreach (var signal in Example().Signals())
@@ -395,12 +394,16 @@ public sealed class AirlineSessionTests : IDisposable
             Assert.Equal(CommandResult.Ok, _session.SkipAsk(id, AskId.LoadAtOrigin, sampled.At));
         }
         _session.PegasusArrived(id!, new PegasusRead(true, []), At(300));
-        var look = _session.StartLook(TimeSpan.FromSeconds(300));
-        _session.StartStep(look.ToDictionary(t => t, _ => (bool?)false), new HashSet<ToolId>(), TimeSpan.FromSeconds(300), TimeSpan.FromSeconds(300), At(300));
+        // Nothing can be told, so nothing is started, and the run ends with all of it missing.
+        for (var t = 300; t < 600; t += 35)
+        {
+            var at = TimeSpan.FromSeconds(t);
+            _session.StartStep(_session.StartLook(at).ToDictionary(x => x, _ => (bool?)null), new HashSet<ToolId>(), at, at, At(300));
+        }
         var asks = Flight(300).Asks;
         Assert.Equal("startPegasus", Assert.Single(asks, a => a.State == "current").Id);
         Assert.True(asks.Single(a => a.Id == "startPegasus").Amber);
-        Assert.Equal("waiting", asks.Single(a => a.Id == "startActiveSky").State);
+        Assert.Equal("waiting", asks.Single(a => a.Id == "startRest").State);
     }
 
     /// <summary>

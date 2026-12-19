@@ -55,7 +55,8 @@ export const pegasusNames = [
   'pegasus-unproven', 'pegasus-complete-countdown', 'pegasus-submit-countdown', 'pegasus-send', 'pegasus-cant-tell',
 ] as const;
 /** The programs starting after Start, one of them not coming, and the run over with its ask. */
-export const startingNames = ['starting-tools', 'starting-one-failed', 'starting-ask', 'starting-just-fly'] as const;
+export const startingNames = ['starting-tools', 'starting-one-failed', 'starting-ask', 'starting-just-fly',
+  'starting-held-after-restart', 'starting-stopped-halfway', 'starting-gone', 'starting-sim-admin', 'starting-one-refused', 'starting-failed-sim-closed'] as const;
 /** A changed app asked about: on a flight and on Start. Placed without a frame, so no frame is compared with these. */
 export const appNames = ['app-changed', 'app-changed-start'] as const;
 export const setupNames = [

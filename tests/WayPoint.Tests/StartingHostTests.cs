@@ -242,6 +242,57 @@ public sealed class StartingHostTests
     }
 
     [Fact]
+    public async Task A_late_answer_of_a_given_up_attempt_does_not_answer_for_the_one_of_Start_the_rest()
+    {
+        var first = new TaskCompletionSource();
+        var s = new Starting { Starter = { Held = first } };
+        await using var host = await Ready(s, "activeSky");
+        await host.Ok("/api/flights", JustFly);
+        await Turn(host, s);
+        await WaitUntil(() => { lock (s.Starter.Asked) return s.Starter.Asked.Count == 1; });
+        await Turn(host, s, 31);
+        // The program's own poll may have taken this look.
+        await host.Until(state => state.GetProperty("flight").GetProperty("starting").GetProperty("missing").GetArrayLength() == 1);
+        var second = new TaskCompletionSource();
+        s.Starter.Held = second;
+        await host.Ok($"/api/flights/{await Id(host)}/starting/rest");
+        await Turn(host, s);
+        await WaitUntil(() => { lock (s.Starter.Asked) return s.Starter.Asked.Count == 2; });
+        s.Starter.Answer = _ => StartResult.NeedsAdmin;
+        first.SetResult();
+        await WaitUntil(() => host.Log.ToList().Contains("Starting activeSky: NeedsAdmin."));
+        s.Starter.Answer = _ => StartResult.Started;
+        second.SetResult();
+        await host.StartsAnswered();
+        Assert.StartsWith("activeSky:starting", await States(host));
+    }
+
+    [Fact]
+    public async Task What_could_be_let_go_while_wayPoint_closes_stays_held_for_the_next_start()
+    {
+        var hangs = new TaskCompletionSource();
+        var s = new Starting { Starter = { Held = hangs } };
+        using var folder = new TempFolder();
+        await using (var host = await Host.Start(new QuietSource(), starting: s.Parts, folder: folder))
+        {
+            await host.Setup("tools", new { ticked = new[] { "msfs2024", "activeSky" } });
+            await host.Ok("/api/flights", JustFly);
+            await Turn(host, s);
+            await WaitUntil(() => { lock (s.Starter.Asked) return s.Starter.Asked.Count == 1; });
+            await host.Cancel(await Id(host));
+            // The call that hangs keeps wayPoint waiting, with its last save still to come.
+            var stopped = host.StopWorker();
+            Assert.False(stopped.IsCompleted);
+            await host.Ok("/api/flights", JustFly);
+            Assert.True((await Flight(host)).GetProperty("starting").GetProperty("held").GetBoolean());
+            hangs.SetResult();
+            await stopped;
+        }
+        using var store = WayPoint.Core.Recording.FlightStore.Open(folder.Db);
+        Assert.True(store.LoadUnfinished()!.State.Starts!.Held);
+    }
+
+    [Fact]
     public async Task A_program_closing_when_the_look_was_taken_is_not_taken_for_already_running()
     {
         var s = new Starting();
@@ -278,7 +329,7 @@ public sealed class StartingHostTests
     }
 
     [Fact]
-    public async Task With_the_switch_off_every_program_gets_its_ask_and_none_is_started()
+    public async Task With_the_switch_off_nothing_is_started_or_asked_for_and_the_page_asks_for_the_sim()
     {
         var s = new Starting();
         await using var host = await Ready(s);
@@ -288,7 +339,9 @@ public sealed class StartingHostTests
         var flight = await Flight(host);
         Assert.Empty(s.Starter.Asked);
         Assert.False(flight.GetProperty("starting").GetProperty("live").GetBoolean());
-        Assert.Equal(("current", "waiting"), (flight.Ask("startActiveSky"), flight.Ask("startMsfs")));
+        Assert.Equal(("none", "none", "none"), (flight.Ask("startRest"), flight.Ask("startActiveSky"), flight.Ask("startMsfs")));
+        Assert.Equal((0, 2, false), (flight.GetProperty("starting").GetProperty("of").GetInt32(), flight.GetProperty("starting").GetProperty("leftOut").GetInt32(),
+            flight.GetProperty("starting").GetProperty("coversSim").GetBoolean()));
     }
 
     [Fact]
@@ -306,17 +359,20 @@ public sealed class StartingHostTests
     }
 
     [Fact]
-    public async Task One_unticked_program_gets_its_ask_only()
+    public async Task One_unticked_program_is_left_out_and_the_rest_is_done()
     {
         var s = new Starting();
         await using var host = await Ready(s);
         await host.Setup("starting/tool", new { id = "activeSky", start = false });
         await host.Ok("/api/flights", JustFly);
         await Turn(host, s);
-        await Turn(host, s, 31);
+        s.Watch.Set(ToolId.Msfs2024, true);
+        await Turn(host, s);
         var flight = await Flight(host);
         Assert.Equal([ToolId.Msfs2024], s.Starter.Asked);
-        Assert.Equal(("current", "none"), (flight.Ask("startActiveSky"), flight.Ask("startMsfs")));
+        Assert.Equal(("none", "none"), (flight.Ask("startActiveSky"), flight.Ask("startRest")));
+        var starting = flight.GetProperty("starting");
+        Assert.Equal((1, 1, 1), (starting.GetProperty("up").GetInt32(), starting.GetProperty("of").GetInt32(), starting.GetProperty("leftOut").GetInt32()));
     }
 
     [Fact]
@@ -324,9 +380,10 @@ public sealed class StartingHostTests
     {
         var s = new Starting();
         await using var host = await Ready(s);
-        await host.Setup("starting", new { on = false });
+        s.Starter.Answer = _ => StartResult.Refused;
         await host.Ok("/api/flights", JustFly);
-        await Turn(host, s);
+        for (var i = 0; i < 3; i++) await Turn(host, s, 31);
+        Assert.Equal("current", (await Flight(host)).Ask("startRest"));
         var id = await Id(host);
         Assert.Equal("skipped", (await host.Ok($"/api/flights/{id}/asks/startActiveSky/skip")).GetProperty("flight").Ask("startActiveSky"));
         Assert.Equal("done", (await host.Ok($"/api/flights/{id}/asks/startMsfs/done")).GetProperty("flight").Ask("startMsfs"));

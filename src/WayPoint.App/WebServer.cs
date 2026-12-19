@@ -203,7 +203,9 @@ public static class WebServer
         app.MapPost("/api/flights/{id}/asks/{ask}/done", async (string id, string ask) =>
             AskNamed(ask) is { } named ? Answer(await worker.DoneAskAsync(id, named)) : Refusal(CommandResult.NoAsk));
         app.MapPost("/api/flights/{id}/starting/anyway", async (string id) => Answer(await worker.StartAnywayAsync(id)));
-        app.MapPost("/api/flights/{id}/starting/retry", async (string id) => Answer(await worker.WaitForSimAgainAsync(id)));
+        // The same press, as a page from before 1.0.5 sends it.
+        app.MapPost("/api/flights/{id}/starting/retry", async (string id) => Answer(await worker.StartRestAsync(id)));
+        app.MapPost("/api/flights/{id}/starting/rest", async (string id) => Answer(await worker.StartRestAsync(id)));
         app.MapPost("/api/closing/keep", async (HttpRequest request) =>
             (await Body<KeepBody>(request))?.Round is { } round
                 ? Answer(await worker.KeepToolsOpenAsync(round)) : Refusal(CommandResult.ClosingOver));

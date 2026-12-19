@@ -228,7 +228,7 @@ export type SessionState = 'checking' | 'signedIn' | 'signedOut' | 'cantTell';
 
 export type SessionSite = 'simbrief' | 'vamsys' | 'vatsim';
 
-export type AskId = 'startActiveSky' | 'startMsfs' | 'startVpilot' | 'startPegasusApp' | 'jumpseat' | 'makePlan' | 'submitFiling' | 'refreshPegasus' | 'loadAtOrigin' | 'startPegasus' | 'connect' | 'completePegasus' | 'disconnect';
+export type AskId = 'startRest' | 'startActiveSky' | 'startMsfs' | 'startVpilot' | 'startPegasusApp' | 'jumpseat' | 'makePlan' | 'submitFiling' | 'refreshPegasus' | 'loadAtOrigin' | 'startPegasus' | 'connect' | 'completePegasus' | 'disconnect';
 
 export interface PlanAsk {
   id: AskId;
@@ -269,6 +269,8 @@ export interface PlanAsk {
   canRetry?: boolean;
   /** What became of wayPoint's own press in Pegasus. Left out when there is nothing to say. */
   note?: string;
+  /** "Start the rest" covers this start ask, which stands behind it. Left out when false. */
+  inRest?: boolean;
 }
 
 export interface DifferenceSide { name: string; value: string | null }
@@ -562,6 +564,16 @@ export interface Starting {
   sim?: 'waiting' | 'notReady' | 'closed' | null;
   /** The first program that waits for MSFS. */
   next?: string | null;
+  /** How many of the programs that should run were seen running, and how many should: not those switched off or closed by the pilot. */
+  up: number;
+  of: number;
+  /** The ids that should run, don't, and that wayPoint is not at. */
+  missing: string[];
+  /** "Start the rest" can be pressed. */
+  canRest: boolean;
+  /** How many the pilot closed the ask of, and how many are switched off in Flows. */
+  closed: number;
+  leftOut: number;
 }
 
 /** One passed-on value: a value with where it came from, or why there is none. */

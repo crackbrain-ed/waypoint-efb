@@ -37,16 +37,17 @@ public sealed partial class SessionWorker
     /// <summary>After each work item: once the flight may start, its programs are let go.</summary>
     private void ReleaseHeld(FlightSession session, DateTimeOffset now)
     {
-        if (_plans?.Starting is not null) session.ReleaseStarts(now, StartingElapsed());
+        // Closing: what is let go now would have no step behind it. The next start of wayPoint carries on.
+        if (_plans?.Starting is not null && !_stop.IsCancellationRequested) session.ReleaseStarts(now, StartingElapsed());
     }
 
     /// <summary>"Start the apps anyway", after a step the pilot left out.</summary>
     public Task<(CommandResult Result, Snapshot Snapshot)> StartAnywayAsync(string id) =>
         Command((s, now) => _plans?.Starting is null ? CommandResult.NothingHeld : s.StartAnyway(id, now, StartingElapsed()));
 
-    /// <summary>"Try again", after MSFS was not ready in time or closed.</summary>
-    public Task<(CommandResult Result, Snapshot Snapshot)> WaitForSimAgainAsync(string id) =>
-        Command((s, now) => _plans?.Starting is null ? CommandResult.NothingHeld : s.WaitForSimAgain(id, now, StartingElapsed()));
+    /// <summary>"Start the rest", after a run that stopped halfway or stands still, or a program that did not start.</summary>
+    public Task<(CommandResult Result, Snapshot Snapshot)> StartRestAsync(string id) =>
+        Command((s, now) => _plans?.Starting is null ? CommandResult.NothingHeld : s.StartRest(id, now, StartingElapsed()));
 
     private async Task PollToStart()
     {
@@ -68,15 +69,17 @@ public sealed partial class SessionWorker
             try
             {
                 // A program on its way out when the look is taken may be gone, and answered for, when it is applied.
-                var (look, leaving) = await Command((s, _) => (s.StartLook(StartingElapsed()), _busy.ToHashSet()));
-                if (look.Count == 0) return;
+                var (look, ran, leaving) = await Command((s, _) => (s.StartLook(StartingElapsed()), s.StartLookApps(StartingElapsed()), _busy.ToHashSet()));
+                if (look.Count == 0 && ran.Count == 0) return;
                 var at = StartingElapsed();
-                var running = await Task.Run(() => parts.Watch.Running(look), _stop.Token);
+                var (running, (apps, there)) = await Task.Run(() => (parts.Watch.Running(look), AppsRunning(ran)), _stop.Token);
                 var attempt = await Command((s, now) =>
                 {
                     plans.Setup.Reload();
                     leaving.UnionWith(_busy);
-                    if (s.StartStep(running, leaving, at, StartingElapsed(), now, _busyApps) is not { } give) return default;
+                    s.AppFilesThere(there);
+                    foreach (var (id, runs) in apps) if (runs == true && !_busyApps.Contains(id)) _appStarts.Seen(id);
+                    if (s.StartStep(running, leaving, at, StartingElapsed(), now, _busyApps, apps) is not { } give) return default;
                     return (give.FlightId, give.Entry, Token: (CancellationToken?)Wanted(give.FlightId, give.Entry.Id));
                 });
                 if (attempt is (var flight, { Tool: { } tool }, { } token)) _starts.Add(Task.Run(() => Attempt(parts, flight, tool, token)));
@@ -88,6 +91,16 @@ public sealed partial class SessionWorker
         catch (Exception e) { _log?.Invoke($"Starting the tools failed: {e.GetType().Name}"); }
     }
 
+    /// <summary>The pilot's apps by their path, null for one that can't be told; and those whose file is there.</summary>
+    private (Dictionary<string, bool?> Running, HashSet<string> There) AppsRunning(IReadOnlyList<string> ids)
+    {
+        if (ids.Count == 0) return ([], []);
+        var paths = _plans?.Apps?.Stored.Where(a => ids.Contains(a.Id)).ToDictionary(a => a.Id, a => a.Path) ?? [];
+        var seen = paths.Count == 0 ? new Dictionary<string, bool?>() : _plans!.Apps!.Parts.Watch.Running(paths.Values.Distinct().ToList());
+        return (ids.ToDictionary(id => id, id => paths.TryGetValue(id, out var path) ? seen.GetValueOrDefault(path) : null),
+            paths.Where(p => _plans!.Apps!.Parts.Sources.Exists(p.Value)).Select(p => p.Key).ToHashSet());
+    }
+
     /// <summary>On the channel, with the attempt: a cancel that follows ends it.</summary>
     private CancellationToken Wanted(string flight, string id)
     {
@@ -95,6 +108,9 @@ public sealed partial class SessionWorker
         _attempts.Add((flight, id, cancel));
         return cancel.Token;
     }
+
+    /// <summary>On the channel: an attempt given up may still answer, and must not answer for a newer one of the same program.</summary>
+    private bool Stands(CancellationToken attempt) => _attempts.Any(a => a.Cancel.Token == attempt);
 
     /// <summary>The attempts made so far.</summary>
     public Task StartsAnswered() => Task.WhenAll(_starts);
@@ -122,7 +138,10 @@ public sealed partial class SessionWorker
             _log?.Invoke($"Starting {Tools.Id(tool)} failed: {e.GetType().Name}");
             result = StartResult.Refused;
         }
-        _work.Writer.TryWrite((s, now) => s.StartAnswered(flight, tool, result, StartingElapsed(), now));
+        _work.Writer.TryWrite((s, now) =>
+        {
+            if (Stands(ct)) s.StartAnswered(flight, tool, result, StartingElapsed(), now);
+        });
     }
 
     /// <summary>After each work item: an attempt no longer wanted must not start anything.</summary>

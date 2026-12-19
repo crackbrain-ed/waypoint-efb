@@ -27,6 +27,7 @@ public sealed partial class FlightSession
     private bool _readBackLogged;
     private IReadOnlyDictionary<ToolId, bool?> _running = new Dictionary<ToolId, bool?>();
     private IReadOnlyDictionary<ToolId, bool> _found = new Dictionary<ToolId, bool>();
+    private bool _foundRead;
 
     /// <summary>The plan flow of the flight held; another flight never sees it.</summary>
     private PlanFlow? Plan
@@ -276,10 +277,10 @@ public sealed partial class FlightSession
     }
 
     // The start asks are the run's, not the plan's: they work on a free flight too.
-    public CommandResult SkipAsk(string id, AskId ask, DateTimeOffset now) => AskIds.Starts(ask) is { } tool
+    public CommandResult SkipAsk(string id, AskId ask, DateTimeOffset now) => ask == AskId.StartRest ? AnswerRest(id, done: false, now) : AskIds.Starts(ask) is { } tool
         ? AnswerStart(id, tool, done: false, now) : Answer(id, ask, plan => plan.Skip(ask, now), now);
 
-    public CommandResult DoneAsk(string id, AskId ask, DateTimeOffset now) => AskIds.Starts(ask) is { } tool
+    public CommandResult DoneAsk(string id, AskId ask, DateTimeOffset now) => ask == AskId.StartRest ? AnswerRest(id, done: true, now) : AskIds.Starts(ask) is { } tool
         ? AnswerStart(id, tool, done: true, now) : Answer(id, ask, plan => plan.Done(ask, now), now);
 
     private CommandResult Answer(string id, AskId ask, Func<PlanFlow, (CommandResult, PlanEffects)> answer, DateTimeOffset now)
@@ -309,13 +310,15 @@ public sealed partial class FlightSession
     }
 
     /// <param name="at">When the look was read, on the run's clock, so an older one can't undo a newer.</param>
-    public void ToolsSeen(IReadOnlyDictionary<ToolId, bool?> running, TimeSpan at = default)
+    /// <param name="now">Given by the poll itself, which may find MSFS closed again.</param>
+    public void ToolsSeen(IReadOnlyDictionary<ToolId, bool?> running, TimeSpan at = default, DateTimeOffset? now = null)
     {
         (_running, _runningAt) = (running, at);
         SimProgram(running.GetValueOrDefault(ToolId.Msfs2024));
+        if (now is { } moment) SimPolled(running.GetValueOrDefault(ToolId.Msfs2024), moment);
     }
 
-    public void ToolsFound(IReadOnlyDictionary<ToolId, bool> found) => _found = found;
+    public void ToolsFound(IReadOnlyDictionary<ToolId, bool> found) => (_found, _foundRead) = (found, true);
 
     private SetupBrief SetupBriefOf()
     {

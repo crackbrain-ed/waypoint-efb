@@ -59,13 +59,15 @@ export function planPresses(snapshot: Snapshot, busy: boolean, post: (what: Plan
 
 export interface PlanAskInput {
   item: AskItem; snapshot: Snapshot; busy: boolean; lost: boolean; post: (what: PlanPost) => void; onCopy: (text: string) => void;
+  /** Brings another ask of the flight forward. */
+  onBring: (id: string) => void;
 }
 
 /** The core's current ask in the bar. */
 export const PlanAskBar = (input: PlanAskInput) => <AskBar {...usePlanAsk(input)} />;
 
 /** What the core's current ask says, with the presses that go with it: for the bar, and for the open step of the ticket. */
-export function usePlanAsk({ item, snapshot, busy, lost, post, onCopy }: PlanAskInput): AskProps {
+export function usePlanAsk({ item, snapshot, busy, lost, post, onCopy, onBring }: PlanAskInput): AskProps {
   const { stop } = useContext(ClosingContext);
   const [opened, setOpened] = useState(false);
   const ask = item.ask!;
@@ -83,6 +85,24 @@ export function usePlanAsk({ item, snapshot, busy, lost, post, onCopy }: PlanAsk
   const open = (words: string): AskAction => ({ words: ask.open ?? words, primary: next === 'open', icon: 'external', disabled: busy, go: () => post({ type: 'open' }) });
   const read = (words: string): AskAction => ({ words, primary: next === 'read', disabled: busy || planRead?.state === 'checking', go: () => post({ type: 'read' }) });
   const shared = { tool: item.tool, id: 'ask-title', title: item.title, icon: item.icon, tint: item.tint, seen: ask.kind === 'seen' };
+
+  const run = snapshot.flight!.starting;
+  const startRest: AskAction = { words: 'Start the rest', disabled: busy, go: () => post({ type: 'startRest' }) };
+  if (ask.id === 'startRest') {
+    // One of them alone is started in Windows, and wayPoint sees it: these bring its own ask forward.
+    const single = (snapshot.flight!.asks ?? []).filter((a) => a.inRest);
+    const many = (run?.missing.length ?? 0) > 1;
+    const running: AskAction = { ...done, words: many ? 'They run already' : 'It runs already', primary: !run?.canRest };
+    return {
+      ...shared,
+      line: ask.line,
+      ways: [
+        ...(many ? single.map((a): AskAction => ({ words: `${a.title} myself`, icon: 'hand', disabled: busy, go: () => onBring(a.id) })) : []),
+        ...(run?.canRest ? [running] : []), skip,
+      ],
+      actions: [run?.canRest ? { ...startRest, primary: true } : running],
+    };
+  }
 
   // Another press on its way never holds Stop back.
   if (ask.countdown) {
@@ -220,6 +240,6 @@ export function usePlanAsk({ item, snapshot, busy, lost, post, onCopy }: PlanAsk
     remind: ask.note,
     close: ask.note ? undefined : ask.kind === 'seen' ? 'wayPoint will see it' : ask.id === 'jumpseat' ? 'Press Done, or it closes when your booking is seen' : "wayPoint can't see it: press Done",
     closeIcon: ask.kind === 'seen' ? 'eye' : 'hand',
-    actions: canDone ? [skip, done] : [skip],
+    actions: [skip, ...(ask.inRest && run?.canRest ? [startRest] : []), ...(canDone ? [done] : [])],
   };
 }

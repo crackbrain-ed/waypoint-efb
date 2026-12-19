@@ -363,7 +363,7 @@ public sealed class DispatchGateTests
     [Theory]
     [InlineData("justFly")]
     [InlineData("simbriefOffline")]
-    public async Task After_a_restart_nothing_of_the_flight_starts_by_itself(string scenario)
+    public async Task After_a_restart_a_flight_of_which_nothing_was_started_goes_on_by_itself(string scenario)
     {
         using var folder = new TempFolder();
         await using (var first = await Evening.Ready(folder)) await first.Dispatch(scenario);
@@ -375,10 +375,140 @@ public sealed class DispatchGateTests
             await e.Host.Ok($"/api/flights/{e.Id}/plan/read", new { reason = "made" });
             await e.Host.Until(s => s.GetProperty("flight").Ask("makePlan") == "seen");
         }
+        // MSFS runs already: it is not started again.
         e.SimRuns(ToolId.Msfs2024, true);
         await e.Linked();
-        await e.Turns(6, 60);
+        await e.Turns(6);
+        Assert.Equal("activeSky before after", e.Started);
+    }
+
+    [Fact]
+    public async Task Held_for_the_filing_over_a_restart_all_start_in_order_once_it_is_seen()
+    {
+        using var folder = new TempFolder();
+        await using (var first = await Evening.Ready(folder))
+        {
+            await To(first, "vamsysVatsim", "filing");
+            await Held(first, "filing");
+        }
+        await using var e = await Evening.Ready(folder, setUp: false);
+        e.Id = (await e.Host.State()).GetProperty("flight").GetProperty("id").GetString()!;
+        // The clock of a new wayPoint starts over; the filing is made after the flight all the same.
+        e.Source.Hand.Advance(TimeSpan.FromMinutes(10));
+        await Held(e, "filing");
+        await e.Filed();
+        await Ran(e, "activeSky msfs2024 vpilot pegasus before after");
+        await e.Turns(10, 60);
+        Assert.Equal("activeSky msfs2024 vpilot pegasus before after", e.Started);
+        Assert.DoesNotContain((await e.Host.State()).GetProperty("flight").GetProperty("asks").EnumerateArray(),
+            a => a.GetProperty("id").GetString() is "startRest" or "startMsfs" or "startActiveSky" or "startVpilot" or "startPegasusApp");
+    }
+
+    [Fact]
+    public async Task After_a_restart_while_starting_one_press_starts_the_rest_once()
+    {
+        using var folder = new TempFolder();
+        await using (var first = await Evening.Ready(folder))
+        {
+            await first.Dispatch("justFly");
+            await first.Turns(6);
+            Assert.Equal("activeSky msfs2024 before", first.Started);
+        }
+        await using var e = await Evening.Ready(folder, setUp: false);
+        e.Id = (await e.Host.State()).GetProperty("flight").GetProperty("id").GetString()!;
+        await e.Turns(6);
         Assert.Equal("", e.Started);
+        // The app ran before: it was looked for by its path, and is gone as the tools are.
+        Assert.Equal(["activeSky", "volanta", "msfs2024", "little-navmap"],
+            (await e.Starting()).GetProperty("missing").EnumerateArray().Select(t => t.GetString()));
+        Assert.Equal("current", (await e.Host.State()).GetProperty("flight").Ask("startRest"));
+        await Task.WhenAll(e.Host.Ok($"/api/flights/{e.Id}/starting/rest"), e.Host.Ok($"/api/flights/{e.Id}/starting/rest"));
+        await e.Turns(6);
+        await e.Linked();
+        await e.Turns(6);
+        Assert.Equal("activeSky msfs2024 before after", e.Started);
+        Assert.Equal(2, e.Asked.Count);
+        var starting = await e.Starting();
+        Assert.Equal((4, 4), (starting.GetProperty("up").GetInt32(), starting.GetProperty("of").GetInt32()));
+        Assert.Equal("none", (await e.Host.State()).GetProperty("flight").Ask("startRest"));
+    }
+
+    [Fact]
+    public async Task An_app_that_cant_be_told_is_not_started_and_not_taken_for_running()
+    {
+        await using var e = await Evening.Ready();
+        e.Pc.Pc.CantTell = true;
+        await e.Dispatch("justFly");
+        await e.Turns(4);
+        Assert.Equal("cantTell", await AppState(e));
+        Assert.DoesNotContain("before", e.Started);
+        // Opened by the pilot and seen: the notice about it goes as well.
+        e.Pc.Pc.CantTell = false;
+        e.Pc.Pc.Run(Evening.Before);
+        Assert.Contains((await e.Host.State()).GetProperty("appNotices").EnumerateArray(), n => n.GetProperty("id").GetString() == "volanta");
+        await e.Turns(2, 5);
+        Assert.Equal("running", await AppState(e));
+        Assert.False((await e.Host.State()).TryGetProperty("appNotices", out var left)
+            && left.ValueKind == JsonValueKind.Array && left.EnumerateArray().Any(n => n.GetProperty("id").GetString() == "volanta"));
+        Assert.DoesNotContain("before", e.Started);
+    }
+
+    private static async Task<string> AppState(Evening e) =>
+        (await e.Starting()).GetProperty("tools").EnumerateArray().Single(t => t.GetProperty("id").GetString() == "volanta").GetProperty("state").GetString()!;
+
+    [Fact]
+    public async Task An_app_not_found_is_started_by_the_press_once_its_file_is_there()
+    {
+        await using var e = await Evening.Ready();
+        e.Pc.Pc.Remove(Evening.Before);
+        await e.Linked();
+        await e.Dispatch("justFly");
+        await e.Turns(10);
+        Assert.False((await e.Starting()).GetProperty("canRest").GetBoolean());
+        e.Pc.Pc.Put(Evening.Before, "Volanta");
+        await e.Turns(2, 5);
+        Assert.True((await e.Starting()).GetProperty("canRest").GetBoolean());
+        await e.Host.Ok($"/api/flights/{e.Id}/starting/rest");
+        await e.Turns(4);
+        Assert.Contains("before", e.Started);
+    }
+
+    [Fact]
+    public async Task A_changed_app_switched_off_and_on_again_may_be_tried_again()
+    {
+        await using var e = await Evening.Ready();
+        e.Pc.Pc.Put(Evening.Before, "updated");
+        await e.Linked();
+        await e.Dispatch("justFly");
+        await e.Turns(10);
+        Assert.Equal("none", (await e.Host.State()).GetProperty("flight").Ask("startRest"));
+        await e.Host.Setup("apps/app", new { id = "volanta", on = false, moment = "beforeSim" });
+        await e.Turns(1);
+        await e.Host.Setup("apps/app", new { id = "volanta", on = true, moment = "beforeSim" });
+        await e.Turns(1);
+        Assert.True((await e.Starting()).GetProperty("canRest").GetBoolean());
+        await e.Host.Ok($"/api/flights/{e.Id}/starting/rest");
+        await e.Turns(4);
+        Assert.Single((await e.Host.State()).GetProperty("appNotices").EnumerateArray());
+        Assert.DoesNotContain("before", e.Started);
+    }
+
+    [Fact]
+    public async Task No_to_a_changed_app_leaves_it_out_and_after_a_restart_it_is_asked_again()
+    {
+        using var folder = new TempFolder();
+        await using var e = await Evening.Ready(folder);
+        e.Pc.Pc.Put(Evening.Before, "updated");
+        await e.Dispatch("justFly");
+        await e.Turns(4);
+        await e.Linked();
+        await e.Turns(6);
+        // Its own question stands: the rest has nothing to start.
+        Assert.Equal(("volanta", false), (Assert.Single((await e.Starting()).GetProperty("missing").EnumerateArray()).GetString()!, (await e.Starting()).GetProperty("canRest").GetBoolean()));
+        var notice = Assert.Single((await e.Host.State()).GetProperty("appNotices").EnumerateArray()).GetProperty("key").GetString();
+        await e.Host.Ok($"/api/apps/notices/{notice}", new { start = false });
+        Assert.Empty((await e.Starting()).GetProperty("missing").EnumerateArray());
+        Assert.DoesNotContain("before", e.Started);
     }
 
     // The order, and the wait for MSFS.
@@ -404,7 +534,7 @@ public sealed class DispatchGateTests
         .Select(l => $"{l.GetProperty("id").GetString()}:{l.GetProperty("place").GetString()}").ToList();
 
     [Fact]
-    public async Task MSFS_not_ready_in_time_says_so_and_Try_again_waits_anew()
+    public async Task MSFS_not_ready_in_time_says_so_and_Start_the_rest_waits_anew()
     {
         await using var e = await Evening.Ready();
         await e.Dispatch("justFly");
@@ -450,7 +580,7 @@ public sealed class DispatchGateTests
     }
 
     [Fact]
-    public async Task MSFS_closed_while_waiting_says_so_and_Try_again_starts_it()
+    public async Task MSFS_closed_while_waiting_says_so_and_Start_the_rest_starts_it()
     {
         await using var e = await Evening.Ready();
         await e.Dispatch("justFly");

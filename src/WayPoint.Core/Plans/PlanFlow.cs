@@ -10,7 +10,7 @@ using WayPoint.Core.Sim;
 namespace WayPoint.Core.Plans;
 
 /// <summary>Asks are stored by name, so the order here is free to change.</summary>
-public enum AskId { StartActiveSky, StartMsfs, StartVpilot, StartPegasusApp, Jumpseat, MakePlan, SubmitFiling, RefreshPegasus, LoadAtOrigin, StartPegasus, Connect, CompletePegasus, Disconnect }
+public enum AskId { StartRest, StartActiveSky, StartMsfs, StartVpilot, StartPegasusApp, Jumpseat, MakePlan, SubmitFiling, RefreshPegasus, LoadAtOrigin, StartPegasus, Connect, CompletePegasus, Disconnect }
 
 /// <summary>The asks that live on a completed flight until Done.</summary>
 public static class AskIds

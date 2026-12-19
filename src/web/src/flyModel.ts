@@ -4,7 +4,7 @@ import type { AirlineIdentity, FleetRow, FlightRow, FlownRoute, MadePlan, Offere
 import { clock } from './startFields.ts';
 import { isAirline, isOnline, hasPlan, shortDate, simComing, type ScenarioId } from './viewModel.ts';
 import { fold } from './airlineRows.ts';
-import { runHalted, runShown } from './startRun.ts';
+import { doneWords, heldWords, missingWords, runHalted, runShort, runShown } from './startRun.ts';
 
 export const CANT_TELL = 'can’t tell';
 
@@ -263,12 +263,15 @@ export function chainProgress(snapshot: Snapshot, startTools: string): ChainStep
       case 'start': {
         if (!run) return snapshot.sim.state === 'running' || snapshot.sim.state === 'paused' ? { ...s, state: 'done', tool: 'Sim running' } : s;
         if (runHalted(run)) return { ...s, state: 'needs', tool: run.held ? 'Waits for your word' : run.sim === 'closed' ? 'MSFS closed' : 'MSFS not ready' };
-        if (run.held) return { ...s, tool: run.heldFor === 'booking' ? 'After the booking' : run.heldFor === 'filing' ? 'After the filing' : 'After the plan' };
+        if (run.held) return { ...s, tool: run.heldFor ? `Waiting for ${heldWords[run.heldFor]}` : 'Waiting' };
+        // Done only when every program that should run was seen running, or the pilot closed its ask.
+        const missing = missingWords(run);
+        if (run.missing.length && !run.live) return { ...s, state: 'needs', tool: missing! };
         if (run.sim === 'waiting') return { ...s, state: 'working', tool: `Waiting for MSFS, then ${run.next ?? 'the next app'}` };
-        if (run.tools.some((t) => t.state === 'didntStart')) return { ...s, state: 'needs', tool: 'One didn’t start' };
         if (run.live) return { ...s, state: 'working', tool: 'Starting…' };
         if (simComing(snapshot) === 'loading') return { ...s, state: 'working', tool: 'MSFS is loading' };
-        return { ...s, state: 'done', tool: 'Started' };
+        if (missing) return { ...s, tool: missing };
+        return { ...s, state: 'done', tool: doneWords(run) };
       }
       case 'connect':
         if (closed(connect)) return { ...s, state: 'done', tool: 'Connected' };
@@ -281,8 +284,8 @@ export function chainProgress(snapshot: Snapshot, startTools: string): ChainStep
   });
 }
 
-/** Dispatch is at work, or stands still: Fly's own page goes on, with the start order where the flight was picked. */
-export const dispatching = (snapshot: Snapshot | null): boolean => passShown(snapshot) && runShown(snapshot!.flight!.starting);
+/** Dispatch is at work, stands still, or has a program missing: Fly's own page goes on, with the start order where the flight was picked. */
+export const dispatching = (snapshot: Snapshot | null): boolean => passShown(snapshot) && (runShown(snapshot!.flight!.starting) || runShort(snapshot!.flight!.starting));
 
 /** The pass stays on the flight page until Dispatch's chain is through or the aircraft leaves the stand. */
 export function passShown(snapshot: Snapshot | null): boolean {

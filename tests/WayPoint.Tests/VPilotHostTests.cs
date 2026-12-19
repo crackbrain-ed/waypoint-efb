@@ -426,17 +426,24 @@ public sealed class VPilotHostTests
     [Fact]
     public async Task The_countdown_is_current_over_an_open_ask_to_start_a_program()
     {
-        var starting = new StartingParts(new SteppedWatch(), new NotingStarter(), new ManualClock());
-        await using var run = await Run.Start(starting: starting);
+        // Nothing can be told, so nothing is started, and the run ends with all of it missing.
+        var (watch, clock) = (new SteppedWatch(), new ManualClock());
+        foreach (var tool in WayPoint.Core.Setup.Tools.Programs) watch.Set(tool, null);
+        await using var run = await Run.Start(starting: new(watch, new NotingStarter(), clock));
+        await run.Host.Setup("tools", new { ticked = new[] { "activeSky", "msfs2024", "vpilot" } });
+        await run.Host.Setup("starting", new { on = true });
         await run.Filed();
-        await run.Host.PollStarting();
-        await run.Host.StartsAnswered();
+        for (var i = 0; i < 5; i++)
+        {
+            clock.Advance(TimeSpan.FromSeconds(35));
+            await run.Host.PollStarting();
+        }
         // The snapshot the page gets can be one turn behind the answer.
-        await Until(async () => await run.Ask("startActiveSky") is { ValueKind: JsonValueKind.Object } ask && Text(ask, "state") == "current");
+        await Until(async () => await run.Ask("startRest") is { ValueKind: JsonValueKind.Object } ask && Text(ask, "state") == "current");
         await run.Turns(1);
         await run.Counting("connect");
         Assert.Equal("current", Text(await run.Ask("connect"), "state"));
-        Assert.Equal("waiting", Text(await run.Ask("startActiveSky"), "state"));
+        Assert.Equal("waiting", Text(await run.Ask("startRest"), "state"));
     }
 
     [Fact]

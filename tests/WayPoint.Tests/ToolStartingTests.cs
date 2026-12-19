@@ -25,7 +25,7 @@ public class ToolStartingTests
         /// <summary>SimConnect takes wayPoint as soon as MSFS runs.</summary>
         public bool Linked { get; set; } = true;
         public List<(ToolId Tool, int At)> Started { get; } = [];
-        public ToolStarting Run { get; }
+        public ToolStarting Run { get; set; }
         public int At { get; private set; }
 
         public World(params ToolId[] unticked)
@@ -34,7 +34,7 @@ public class ToolStartingTests
             Run = new ToolStarting("flight", All, By(Refusal), TimeSpan.Zero, Support.T0);
         }
 
-        private string? Refusal(ToolId tool) => Refused.GetValueOrDefault(tool);
+        public string? Refusal(ToolId tool) => Refused.GetValueOrDefault(tool);
 
         public ToolId? Turn(int after = 1)
         {
@@ -44,6 +44,25 @@ public class ToolStartingTests
             return start;
         }
 
+        /// <summary>wayPoint closed and opened; the programs are as they were.</summary>
+        public World Restart(bool carryOn = true)
+        {
+            At++;
+            Run = ToolStarting.Restore("flight", Run.Save(), Support.T0.AddSeconds(At), carryOn);
+            Busy.Clear();
+            return this;
+        }
+
+        public bool Rest(IReadOnlyList<StartEntry>? now = null)
+        {
+            if (Run.Rest(now ?? All, By(Refusal), TimeSpan.FromSeconds(At), Support.T0.AddSeconds(At)) is not { } next) return false;
+            Run = next;
+            return true;
+        }
+
+        /// <summary>The view by the settings of now: running of how many, what is missing, and whether it can be started.</summary>
+        public string Count => Run.View(By(Refusal)) is var v ? $"{v.Up}/{v.Of} [{string.Join(" ", v.Missing)}] {(v.CanRest ? "rest" : "-")}" : "";
+
         public World Until(int second)
         {
             while (At < second) Turn();
@@ -51,7 +70,7 @@ public class ToolStartingTests
         }
 
         public string State(ToolId tool) => Run.StateOf(tool)!;
-        public string? Why(ToolId tool) => Run.View(null).Tools.Single(t => t.Id == Tools.Id(tool)).Why;
+        public string? Why(ToolId tool) => Run.View().Tools.Single(t => t.Id == Tools.Id(tool)).Why;
         public StartAsk? Ask(ToolId tool) => Run.Asks().SingleOrDefault(a => a.Tool == tool);
         public string Order => string.Join(" ", Started.Select(s => Tools.Id(s.Tool)));
     }
@@ -85,15 +104,220 @@ public class ToolStartingTests
     }
 
     [Fact]
-    public void A_run_held_over_a_restart_stays_held_and_starts_nothing_once_released()
+    public void A_run_held_over_a_restart_takes_the_settings_of_now_and_starts_all_in_order_once_released()
     {
-        var run = new ToolStarting("flight", All, _ => null, TimeSpan.Zero, Support.T0, held: true);
-        var restored = ToolStarting.Restore("flight", run.Save(), Support.T0.AddSeconds(60));
-        Assert.True(restored.Held);
-        restored.Release(_ => null, TimeSpan.Zero, Support.T0.AddSeconds(61));
-        Assert.False(restored.Live);
-        var down = Tools.Startable.ToDictionary(t => t, _ => (bool?)false);
-        Assert.Null(restored.Step(down, _ => null, NoneBusy, true, TimeSpan.FromSeconds(200), Support.T0.AddSeconds(200)));
+        var w = new World { Run = new ToolStarting("flight", All.Take(2).ToList(), _ => null, TimeSpan.Zero, T0, held: true) };
+        w.Restart();
+        Assert.True(w.Run.Held);
+        Assert.Null(w.Turn());
+        Assert.True(w.Run.Relist(All, T0));
+        w.Run.Release(_ => null, TimeSpan.FromSeconds(w.At), T0);
+        Cooperative(w, 30);
+        Assert.Equal("activeSky msfs2024 vpilot pegasus", w.Order);
+        Assert.Empty(w.Run.Asks());
+    }
+
+    [Fact]
+    public void A_run_let_go_with_no_attempt_written_is_held_again_after_a_restart()
+    {
+        // One switched off and one not found were judged already: nothing was started all the same.
+        var w = new World(Pilot);
+        w.Refused[Pega] = "noFile";
+        w.Run = new("flight", All, By(w.Refusal), TimeSpan.Zero, T0);
+        w.Restart();
+        Assert.True(w.Run.Held);
+        Assert.All(w.Run.Save().Tools, t => Assert.Equal("waiting", t.State));
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void An_interrupted_flights_run_is_stopped_at_the_restart(bool held)
+    {
+        var w = new World { Run = new ToolStarting("flight", All, _ => null, TimeSpan.Zero, T0, held) };
+        w.Restart(carryOn: false);
+        Assert.Equal((false, false), (w.Run.Held, w.Run.Live));
+        w.Run.Release(_ => null, TimeSpan.Zero, T0);
+        w.Until(400);
+        Assert.Empty(w.Started);
+    }
+
+    [Fact]
+    public void Stopped_while_starting_one_press_starts_the_rest_in_order()
+    {
+        var w = new World();
+        w.Turn();
+        w.Running[Sky] = true;
+        Assert.Equal(Msfs, w.Turn());
+        w.Restart();
+        // What ran is looked for before it counts, and until then nothing is said to be missing.
+        Assert.Equal("0/4 [] -", w.Count);
+        w.Until(60);
+        Assert.Equal("activeSky msfs2024", w.Order);
+        Assert.Equal("1/4 [msfs2024 vpilot pegasus] rest", w.Count);
+        Assert.Equal("Still to start: MSFS 2024, vPilot and Pegasus. wayPoint closed before it was done.", w.Run.RestAsk(_ => null)!.Value.Line);
+        Assert.True(w.Rest());
+        Assert.False(w.Rest());
+        Assert.Null(w.Run.RestAsk(_ => null));
+        Cooperative(w, 80);
+        Assert.Equal("activeSky msfs2024 msfs2024 vpilot pegasus", w.Order);
+        Assert.Equal(("4/4 [] -", false), (w.Count, w.Rest()));
+    }
+
+    [Fact]
+    public void What_ran_before_the_PC_restarted_is_missing_after_one_look()
+    {
+        var w = Cooperative(new World(), 20);
+        foreach (var tool in Tools.Startable) w.Running[tool] = false;
+        w.Running[Pega] = null;
+        w.Restart();
+        Assert.Equal(Tools.Startable, w.Run.Look(TimeSpan.FromSeconds(w.At)));
+        w.Turn();
+        Assert.Equal("0/4 [activeSky msfs2024 vpilot pegasus] rest", w.Count);
+        Assert.Equal(("left", "gone", "cantTell"), (w.State(Sky), w.Why(Sky)!, w.State(Pega)));
+        // The word "gone" is read back as it is, and nothing of it starts by itself.
+        w.Restart().Until(100);
+        Assert.Equal("activeSky msfs2024 vpilot pegasus", w.Order);
+        Assert.True(w.Rest());
+        Cooperative(w, 200);
+        // It still can't be told whether Pegasus runs: looked at again, and never started on a guess.
+        Assert.Equal("activeSky msfs2024 vpilot pegasus activeSky msfs2024 vpilot", w.Order);
+        Assert.Equal("3/4 [pegasus] rest", w.Count);
+    }
+
+    [Fact]
+    public void The_pilots_apps_are_looked_for_by_their_path_after_a_restart()
+    {
+        var entries = new StartEntry[] { new("one", "One", null, false), new("two", "Two", null, false), new("three", "Three", null, false) };
+        var run = new ToolStarting("flight", entries, _ => null, TimeSpan.Zero, T0);
+        var none = new Dictionary<ToolId, bool?>();
+        foreach (var e in entries)
+        {
+            run.Step(none, _ => null, NoneBusy, true, TimeSpan.FromSeconds(1), T0);
+            // Found running by its path, the second can be told to be gone.
+            run.Answered(e.Id, e.Id == "two" ? WayPoint.Core.Apps.AppStartResult.AlreadyRunning : WayPoint.Core.Apps.AppStartResult.Started, T0);
+        }
+        var back = ToolStarting.Restore("flight", run.Save(), T0);
+        Assert.Equal(["one", "two", "three"], back.LookApps(TimeSpan.Zero));
+        back.Step(none, _ => null, NoneBusy, true, TimeSpan.FromSeconds(1), T0, new Dictionary<string, bool?> { ["one"] = true, ["two"] = false, ["three"] = null });
+        // What is missing is looked for again, at a slower pace, and one opened by hand counts.
+        Assert.Empty(back.LookApps(TimeSpan.FromSeconds(3)));
+        Assert.Equal(["two", "three"], back.LookApps(TimeSpan.FromSeconds(5)));
+        Assert.Equal(["running", "left", "cantTell"], back.View().Tools.Select(t => t.State));
+        Assert.Equal((1, 3), (back.View().Up, back.View().Of));
+        var rest = back.Rest(entries, _ => null, TimeSpan.FromSeconds(2), T0)!;
+        Assert.Equal("two", rest.Step(none, _ => null, NoneBusy, true, TimeSpan.FromSeconds(3), T0)!.Id);
+    }
+
+    [Fact]
+    public void Start_the_rest_leaves_what_runs_what_the_pilot_closed_and_what_is_switched_off()
+    {
+        var w = new World();
+        w.Run = new("flight", All, By(w.Refusal), TimeSpan.Zero, T0);
+        w.Turn();
+        w.Restart().Turn();
+        Assert.Equal(CommandResult.Ok, w.Run.Skip(Sky, T0));
+        w.Refused[Pilot] = "unticked";
+        Assert.Equal("0/2 [msfs2024 pegasus] rest", w.Count);
+        Assert.DoesNotContain(w.Run.Asks(By(w.Refusal)), a => a.Tool == Pilot);
+        w.Running[Msfs] = true;
+        Assert.True(w.Rest());
+        Cooperative(w, 100);
+        Assert.Equal("activeSky pegasus", w.Order);
+        Assert.Equal(("wasRunning", "2/2 [] -"), (w.State(Msfs), w.Count));
+        Assert.Equal((1, 1), (w.Run.View(By(w.Refusal)).Closed, w.Run.View(By(w.Refusal)).LeftOut));
+    }
+
+    [Theory]
+    [InlineData(StartResult.Refused, true)]
+    [InlineData(StartResult.CantTell, true)]
+    [InlineData(StartResult.NeedsAdmin, false)]
+    public void A_failed_program_is_tried_again_only_where_that_may_help(StartResult result, bool again)
+    {
+        var w = new World();
+        w.Turn();
+        w.Run.Answered(Sky, result, T0);
+        // Not while the run is at work.
+        Assert.False(w.Rest());
+        Cooperative(w, 60);
+        Assert.Equal($"3/4 [activeSky] {(again ? "rest" : "-")}", w.Count);
+        var (_, line, can, _) = w.Run.RestAsk(_ => null)!.Value;
+        Assert.Equal(again, can);
+        if (!again) Assert.Equal("It asks for administrator rights, which wayPoint never gives. Start it yourself.", line);
+        Assert.Equal(again, w.Rest());
+        Cooperative(w, 100);
+        Assert.Equal(again ? 2 : 1, w.Started.Count(s => s.Tool == Sky));
+    }
+
+    [Fact]
+    public void One_that_needs_administrator_rights_keeps_its_words_beside_the_rest()
+    {
+        var w = new World();
+        w.Turn();
+        w.Run.Answered(Sky, StartResult.NeedsAdmin, T0);
+        Cooperative(w, 50);
+        w.Restart();
+        w.Running[Pega] = false;
+        w.Turn();
+        Assert.Equal("Still to start: Pegasus. It ran before and is not running now. Active Sky: It asks for administrator rights, which wayPoint never gives.",
+            w.Run.RestAsk(_ => null)!.Value.Line);
+        Assert.True(w.Rest());
+        Cooperative(w, 60);
+        Assert.Equal("activeSky msfs2024 vpilot pegasus pegasus", w.Order);
+    }
+
+    [Fact]
+    public void Not_found_holds_the_press_back_until_it_is_found()
+    {
+        var w = new World(Pilot);
+        w.Refused[Pilot] = "noFile";
+        w.Run = new("flight", All, By(w.Refusal), TimeSpan.Zero, T0);
+        Cooperative(w, 100);
+        Assert.Equal("3/4 [vpilot] -", w.Count);
+        w.Refused.Clear();
+        Assert.Equal("Still to start: vPilot.", w.Run.RestAsk(_ => null)!.Value.Line);
+        Assert.True(w.Rest());
+        Cooperative(w, 110);
+        Assert.EndsWith("vpilot", w.Order);
+    }
+
+    [Theory]
+    [InlineData("done")]
+    [InlineData("skipped")]
+    public void One_answer_closes_all_that_is_missing(string how)
+    {
+        var w = new World { Linked = false };
+        Cooperative(w, 5);
+        w.Running[Msfs] = false;
+        w.Until(10);
+        Assert.Equal("1/4 [msfs2024 vpilot pegasus] rest", w.Count);
+        Assert.Equal(CommandResult.Ok, w.Run.CloseRest(how, _ => null, T0));
+        Assert.Equal(CommandResult.NoAsk, w.Run.CloseRest(how, _ => null, T0));
+        Assert.Equal(("1/1 [] -", null, 3), (w.Count, w.Run.View().Sim, w.Run.View().Closed));
+        w.Until(300);
+        Assert.Equal("activeSky msfs2024", w.Order);
+        Assert.Null(w.Run.RestAsk(_ => null));
+    }
+
+    [Fact]
+    public void MSFS_closed_after_the_run_is_missing_after_two_polls()
+    {
+        var w = Cooperative(new World(), 20);
+        Assert.False(w.Run.SimPolled(false, T0));
+        Assert.Equal("4/4 [] -", w.Count);
+        Assert.True(w.Run.SimPolled(false, T0));
+        Assert.Equal("3/4 [msfs2024] rest", w.Count);
+    }
+
+    [Fact]
+    public void Start_the_rest_takes_the_flow_of_now()
+    {
+        var w = new World { Run = new("flight", All.Take(3).ToList(), _ => null, TimeSpan.Zero, T0) };
+        w.Turn();
+        w.Restart().Turn();
+        Assert.True(w.Rest([All[0], All[1], All[3]]));
+        Cooperative(w, 20);
+        Assert.Equal("activeSky activeSky msfs2024 pegasus", w.Order);
     }
 
     [Fact]
@@ -132,16 +356,16 @@ public class ToolStartingTests
         // The process runs, but SimConnect does not take wayPoint yet.
         w.Until(700);
         Assert.Equal("activeSky msfs2024", w.Order);
-        Assert.Equal(("waiting", "vPilot"), (w.Run.View(true).Sim!, w.Run.View(true).Next!));
+        Assert.Equal(("waiting", "vPilot"), (w.Run.View().Sim!, w.Run.View().Next!));
         w.Linked = true;
         Cooperative(w, 705);
         Assert.Equal("activeSky msfs2024 vpilot pegasus", w.Order);
-        Assert.Null(w.Run.View(true).Sim);
+        Assert.Null(w.Run.View().Sim);
         Assert.False(w.Run.Live);
     }
 
     [Fact]
-    public void MSFS_not_ready_in_15_minutes_stops_the_rest_and_Try_again_waits_without_starting_it_again()
+    public void MSFS_not_ready_in_15_minutes_stops_the_rest_and_Start_the_rest_waits_without_starting_it_again()
     {
         var w = new World { Linked = false };
         w.Turn();
@@ -149,22 +373,22 @@ public class ToolStartingTests
         w.Turn();
         w.Running[Msfs] = true;
         w.Until(2 + 899);
-        Assert.Equal("waiting", w.Run.View(true).Sim);
+        Assert.Equal("waiting", w.Run.View().Sim);
         w.Until(2 + 900);
-        Assert.Equal(("notReady", "vPilot"), (w.Run.View(true).Sim!, w.Run.View(true).Next!));
+        Assert.Equal(("notReady", "vPilot"), (w.Run.View().Sim!, w.Run.View().Next!));
         Assert.False(w.Run.Live);
         // Ready after all, but its time is over: only the pilot's word goes on.
         w.Linked = true;
         w.Until(1000);
         Assert.Equal("activeSky msfs2024", w.Order);
-        Assert.True(w.Run.Retry(TimeSpan.FromSeconds(1000)));
-        Assert.False(w.Run.Retry(TimeSpan.FromSeconds(1000)));
+        Assert.True(w.Rest());
+        Assert.False(w.Rest());
         Cooperative(w, 1006);
         Assert.Equal("activeSky msfs2024 vpilot pegasus", w.Order);
     }
 
     [Fact]
-    public void MSFS_closed_while_waiting_stops_the_rest_and_Try_again_starts_it_again()
+    public void MSFS_closed_while_waiting_stops_the_rest_and_Start_the_rest_starts_it_again()
     {
         var w = new World { Linked = false };
         w.Turn();
@@ -175,12 +399,12 @@ public class ToolStartingTests
         w.Running[Msfs] = false;
         // One look that misses it is not enough.
         w.Until(61);
-        Assert.Equal("waiting", w.Run.View(false).Sim);
+        Assert.Equal("waiting", w.Run.View().Sim);
         w.Until(62);
-        Assert.Equal("closed", w.Run.View(false).Sim);
+        Assert.Equal("closed", w.Run.View().Sim);
         w.Until(1200);
         Assert.Equal("activeSky msfs2024", w.Order);
-        Assert.True(w.Run.Retry(TimeSpan.FromSeconds(1200)));
+        Assert.True(w.Rest());
         Assert.Equal(Msfs, w.Turn());
         w.Running[Msfs] = true;
         w.Linked = true;
@@ -197,7 +421,7 @@ public class ToolStartingTests
         (w.Running[Msfs], w.Linked) = (false, false);
         w.Until(400);
         Assert.Equal("vpilot", w.Order);
-        Assert.Equal(("closed", "Pegasus"), (w.Run.View(false).Sim!, w.Run.View(false).Next!));
+        Assert.Equal(("closed", "Pegasus"), (w.Run.View().Sim!, w.Run.View().Next!));
     }
 
     [Fact]
@@ -205,7 +429,7 @@ public class ToolStartingTests
     {
         var w = new World(Msfs);
         w.Until(4000);
-        Assert.Equal(("activeSky", "waiting"), (w.Order, w.Run.View(false).Sim!));
+        Assert.Equal(("activeSky", "waiting"), (w.Order, w.Run.View().Sim!));
         w.Running[Msfs] = true;
         Cooperative(w, 4010);
         Assert.Equal("activeSky vpilot pegasus", w.Order);
@@ -229,25 +453,23 @@ public class ToolStartingTests
         run.Answered("two", WayPoint.Core.Apps.AppStartResult.Missing, T0);
         Assert.Equal("three", Turn(6));
         run.Answered("three", WayPoint.Core.Apps.AppStartResult.Started, T0);
-        Assert.Equal("wasRunning running didntStart running", string.Join(" ", run.View(true).Tools.Select(t => t.State)));
+        Assert.Equal("wasRunning running didntStart running", string.Join(" ", run.View().Tools.Select(t => t.State)));
         // What became of an app is told by a notice, never by an ask.
         Assert.Empty(run.Asks());
         Assert.False(run.Live);
     }
 
     [Fact]
-    public void Apps_read_back_from_the_file_are_never_started()
+    public void Apps_read_back_from_a_run_at_work_are_not_started_by_themselves()
     {
         var entries = new StartEntry[] { new("one", "One", null, false), new("two", "Two", null, false) };
-        foreach (var held in new[] { true, false })
-        {
-            var run = new ToolStarting("flight", entries, _ => null, TimeSpan.Zero, T0, held);
-            var restored = ToolStarting.Restore("flight", run.Save(), T0);
-            restored.Release(_ => null, TimeSpan.Zero, T0);
-            Assert.Equal(["One", "Two"], restored.View(null).Tools.Select(t => t.Name));
-            Assert.All(restored.View(null).Tools, t => Assert.Equal(("left", "stopped"), (t.State, t.Why)));
-            Assert.Null(restored.Step(new Dictionary<ToolId, bool?>(), _ => null, NoneBusy, true, TimeSpan.FromHours(1), T0));
-        }
+        var run = new ToolStarting("flight", entries, _ => null, TimeSpan.Zero, T0);
+        Assert.Equal("one", run.Step(new Dictionary<ToolId, bool?>(), _ => null, NoneBusy, true, TimeSpan.Zero, T0)!.Id);
+        var restored = ToolStarting.Restore("flight", run.Save(), T0);
+        restored.Release(_ => null, TimeSpan.Zero, T0);
+        Assert.Equal(["One", "Two"], restored.View().Tools.Select(t => t.Name));
+        Assert.Equal([("didntStart", "stopped"), ("left", "stopped")], restored.View().Tools.Select(t => (t.State, t.Why!)));
+        Assert.Null(restored.Step(new Dictionary<ToolId, bool?>(), _ => null, NoneBusy, true, TimeSpan.FromHours(1), T0));
     }
 
     [Theory]
@@ -275,12 +497,340 @@ public class ToolStartingTests
     }
 
     [Fact]
-    public void An_unticked_program_is_never_started_and_holds_the_next_no_longer_than_its_wait()
+    public void A_program_switched_off_is_not_started_not_asked_for_and_holds_nothing_up()
     {
-        var w = Cooperative(new World(Sky), 29);
-        Assert.Equal(("left", "unticked", ""), (w.State(Sky), w.Why(Sky)!, w.Order));
+        var w = Cooperative(new World(Sky), 10);
+        Assert.Equal(("left", "unticked", "msfs2024 vpilot pegasus"), (w.State(Sky), w.Why(Sky)!, w.Order));
+        Assert.Empty(w.Run.Asks(By(w.Refusal)));
+        Assert.Null(w.Run.RestAsk(By(w.Refusal)));
+        Assert.Equal(("3/3 [] -", 1), (w.Count, w.Run.View(By(w.Refusal)).LeftOut));
+        // Switched on since: now it is missing.
+        w.Refused.Clear();
+        Assert.Equal("3/4 [activeSky] rest", w.Count);
+        Assert.Equal("Still to start: Active Sky.", w.Run.RestAsk(_ => null)!.Value.Line);
+    }
+
+    [Fact]
+    public void With_MSFS_switched_off_the_run_leaves_the_sim_to_the_page()
+    {
+        var w = new World(Msfs);
+        w.Turn();
+        Assert.False(w.Run.View(By(w.Refusal)).CoversSim);
+        w.Running[Msfs] = true;
+        w.Turn();
+        Assert.True(w.Run.View(By(w.Refusal)).CoversSim);
+    }
+
+    [Fact]
+    public void What_closed_with_MSFS_no_longer_counts()
+    {
+        var w = Cooperative(new World(), 20);
+        for (var i = 0; i < 2; i++) w.Run.SimPolled(false, T0);
+        w.Running[Msfs] = false;
+        Assert.Equal(Tools.Startable, w.Run.Look(TimeSpan.FromSeconds(w.At)));
+        w.Turn();
+        Assert.Equal("3/4 [msfs2024] rest", w.Count);
+        // "Close my tools" has closed them since.
+        w.Running[Pilot] = w.Running[Pega] = false;
+        w.Turn();
+        Assert.Equal("1/4 [msfs2024 vpilot pegasus] rest", w.Count);
+        Assert.True(w.Rest());
+        Cooperative(w, 60);
+        Assert.Equal(("activeSky msfs2024 vpilot pegasus msfs2024 vpilot pegasus", "4/4 [] -"), (w.Order, w.Count));
+    }
+
+    [Fact]
+    public void Start_the_rest_looks_again_for_what_ran_and_starts_what_is_gone()
+    {
+        var w = Failed(Pega, StartResult.Refused);
+        // MSFS crashed and vPilot closed, and nothing has noticed yet.
+        w.Running[Msfs] = w.Running[Pilot] = false;
+        Assert.Equal("3/4 [pegasus] rest", w.Count);
+        Assert.True(w.Rest());
+        Assert.Equal("0/4 [] -", w.Count);
+        Cooperative(w, 100);
+        // The others wait for MSFS, so it is started too; vPilot was not named in the ask, and is now.
+        Assert.Equal(("activeSky msfs2024 vpilot pegasus msfs2024 pegasus", "3/4 [vpilot] rest"), (w.Order, w.Count));
+        Assert.Equal("Still to start: vPilot. It ran before and is not running now.", w.Run.RestAsk(_ => null)!.Value.Line);
+        Assert.True(w.Rest());
+        Cooperative(w, 120);
+        Assert.EndsWith("pegasus vpilot", w.Order);
+    }
+
+    [Fact]
+    public void A_launcher_that_ended_is_not_told_to_be_gone()
+    {
+        StartEntry[] entries = [One, Two, All[1]];
+        var run = new ToolStarting("flight", entries, _ => null, TimeSpan.Zero, T0);
+        var sim = new Dictionary<ToolId, bool?> { [Msfs] = true };
+        string? Turn(int at, params (string Id, bool? Runs)[] seen) =>
+            run.Step(sim, _ => null, NoneBusy, true, TimeSpan.FromSeconds(at), T0, seen.ToDictionary(s => s.Id, s => s.Runs))?.Id;
+        foreach (var app in new[] { "one", "two" })
+        {
+            Assert.Equal(app, Turn(1));
+            run.Answered(app, WayPoint.Core.Apps.AppStartResult.Started, T0);
+        }
+        // One is never seen under its path, Two is; it is looked for a few times only.
+        Turn(2, ("one", false), ("two", true));
+        var looks = 1;
+        for (var at = 10; at < 100; at += 5)
+            if (run.LookApps(TimeSpan.FromSeconds(at)) is { Count: > 0 } watched)
+            {
+                Assert.Equal(["one"], watched);
+                Turn(at, ("one", false));
+                looks++;
+            }
+        Assert.Equal(StartingRules.PathLooks, looks);
+        Assert.Equal(3, run.View().Up);
+        // MSFS is gone, and both are closed as far as their path tells.
+        sim[Msfs] = false;
+        for (var i = 0; i < 2; i++) run.SimPolled(false, T0);
+        Assert.Equal(["two"], run.LookApps(TimeSpan.FromSeconds(200)));
+        Turn(200, ("one", false), ("two", false));
+        Assert.Equal(["two", "msfs2024"], run.View().Missing);
+        // The press starts no second launcher.
+        run = run.Rest(entries, _ => null, TimeSpan.FromSeconds(201), T0)!;
+        Assert.Equal("two", Turn(202, ("one", false)));
+        Assert.Equal("running", run.StateOf("one"));
+    }
+
+    [Fact]
+    public void After_a_restart_only_an_app_seen_by_its_path_is_told_to_be_gone()
+    {
+        var run = Apps(WayPoint.Core.Apps.AppStartResult.Started, WayPoint.Core.Apps.AppStartResult.Started);
+        AppTurn(run, 1, ("one", false), ("two", true));
+        run = ToolStarting.Restore("flight", run.Save(), T0);
+        AppTurn(run, 1, ("one", false), ("two", false));
+        Assert.Equal([("cantTell", null), ("left", "gone")], run.View().Tools.Select(t => (t.State, t.Why)));
+    }
+
+    /// <summary>MSFS asks for administrator rights; vPilot and Pegasus wait for it.</summary>
+    private static World SimIsThePilots()
+    {
+        var w = new World { Linked = false };
+        while (w.At < 10)
+            if (w.Turn() is { } tool)
+            {
+                if (tool == Msfs) w.Run.Answered(Msfs, StartResult.NeedsAdmin, T0);
+                else w.Running[tool] = true;
+            }
+        Assert.Equal("1/4 [msfs2024] -", w.Count);
+        return w;
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void It_runs_already_is_said_of_MSFS_alone_and_what_follows_still_starts(bool single)
+    {
+        var w = SimIsThePilots();
+        Assert.Equal(CommandResult.Ok, single ? w.Run.Done(Msfs, T0) : w.Run.CloseRest("done", _ => null, T0));
+        Assert.Equal((true, "waiting", "1/3 [] -"), (w.Run.Live, w.Run.View().Sim!, w.Count));
+        w.Until(60);
+        (w.Running[Msfs], w.Linked) = (true, true);
+        Cooperative(w, 70);
+        Assert.Equal(("activeSky msfs2024 vpilot pegasus", "4/4 [] -"), (w.Order, w.Count));
+        // Not there after all: its time ends, with the press.
+        w = SimIsThePilots();
+        w.Run.Done(Msfs, T0);
+        w.Until(1000);
+        Assert.Equal((false, "notReady"), (w.Run.Live, w.Run.View().Sim!));
+        Assert.True(w.Run.RestAsk(_ => null)!.Value.CanStart);
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void Not_this_time_for_MSFS_leaves_out_what_follows_it(bool single)
+    {
+        var w = SimIsThePilots();
+        Assert.Equal(CommandResult.Ok, single ? w.Run.Skip(Msfs, T0) : w.Run.CloseRest("skipped", _ => null, T0));
+        Assert.Equal((false, null, "1/1 [] -", 3), (w.Run.Live, w.Run.View().Sim, w.Count, w.Run.View().Closed));
+        Assert.Null(w.Run.RestAsk(_ => null));
+        (w.Running[Msfs], w.Linked) = (true, true);
+        w.Until(100);
+        Assert.Equal("activeSky msfs2024", w.Order);
+    }
+
+    [Fact]
+    public void MSFS_not_seen_in_its_time_is_asked_for_at_once_and_never_started_twice()
+    {
+        var w = new World { Linked = false };
+        w.Running[Sky] = true;
+        w.Until(190);
+        Assert.Equal((false, "1/4 [msfs2024 vpilot pegasus] rest"), (w.Run.Live, w.Count));
+        Assert.Equal("Still to start: MSFS 2024, vPilot and Pegasus. MSFS 2024: wayPoint started it, but didn't see it running within 180 s.",
+            w.Run.RestAsk(_ => null)!.Value.Line);
+        // It came up just before the press: looked for first.
+        w.Running[Msfs] = true;
+        Assert.True(w.Rest());
+        w.Until(200);
+        Assert.Equal("msfs2024", w.Order);
+        // Or with no press at all.
+        w = new World { Linked = false };
+        w.Running[Sky] = true;
+        w.Until(190);
+        (w.Running[Msfs], w.Linked) = (true, true);
+        Cooperative(w, 210);
+        Assert.Equal(("msfs2024 vpilot pegasus", "4/4 [] -"), (w.Order, w.Count));
+    }
+
+    /// <summary>A run through, but for one that failed.</summary>
+    private static World Failed(ToolId failed, StartResult how)
+    {
+        var w = new World();
+        while (w.At < 40)
+            if (w.Turn() is { } tool)
+            {
+                if (tool == failed) w.Run.Answered(tool, how, T0);
+                else w.Running[tool] = true;
+            }
+        return w;
+    }
+
+    [Fact]
+    public void Start_the_rest_without_an_MSFS_to_start_does_not_wait_for_ever()
+    {
+        // The pilot closed the ask for MSFS, and wants vPilot all the same.
+        var w = new World { Linked = false };
+        w.Until(400);
+        w.Restart().Turn();
+        Assert.Equal(CommandResult.Ok, w.Run.Done(Msfs, T0));
+        Assert.True(w.Rest());
+        w.Until(w.At + 890);
+        Assert.True(w.Run.Live);
+        w.Until(w.At + 60);
+        Assert.Equal((false, "notReady"), (w.Run.Live, w.Run.View().Sim));
+        Assert.True(w.Run.RestAsk(_ => null)!.Value.CanStart);
+        Assert.DoesNotContain(w.Started, s => s.Tool is Pilot or Pega);
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void An_MSFS_only_the_pilot_can_start_is_asked_for_at_once_and_the_run_goes_on_once_it_is_there(bool missing)
+    {
+        var w = new World { Linked = false };
+        if (missing)
+        {
+            w.Refused[Msfs] = "noFile";
+            w.Run = new("flight", All, By(w.Refusal), TimeSpan.Zero, T0);
+        }
+        while (w.At < 60)
+            if (w.Turn() is { } tool)
+            {
+                if (tool == Msfs) w.Run.Answered(Msfs, StartResult.NeedsAdmin, T0);
+                else w.Running[tool] = true;
+            }
+        // The run stopped in the middle, and the press comes after the restart.
+        void Asked()
+        {
+            Assert.False(w.Run.Live);
+            var (title, line, can, _) = w.Run.RestAsk(By(w.Refusal))!.Value;
+            Assert.Equal(("Start MSFS 2024", false), (title, can));
+            Assert.Equal((missing ? "wayPoint can't tell where it is installed." : "It asks for administrator rights, which wayPoint never gives.")
+                + " Start it yourself. vPilot and Pegasus start by themselves once MSFS is ready.", line);
+        }
+        Asked();
+        w.Restart().Turn();
+        Assert.True(w.Rest());
+        w.Until(w.At + 5);
+        Asked();
+        w.Running[Msfs] = true;
+        w.Turn();
+        Assert.Equal((true, "waiting"), (w.Run.Live, w.Run.View().Sim));
+        w.Linked = true;
+        Cooperative(w, w.At + 20);
+        Assert.Equal("4/4 [] -", w.Count);
+        Assert.Single(w.Started, s => s.Tool == Pilot);
+        Assert.Equal(missing ? 0 : 1, w.Started.Count(s => s.Tool == Msfs));
+    }
+
+    [Fact]
+    public void MSFS_opened_again_by_hand_lifts_the_halt_and_the_run_goes_on()
+    {
+        var w = new World { Linked = false };
+        Cooperative(w, 10);
+        w.Running[Msfs] = false;
+        w.Until(20);
+        Assert.Equal("closed", w.Run.View().Sim);
+        w.Running[Msfs] = true;
+        w.Turn();
+        Assert.Equal(("waiting", true), (w.Run.View().Sim, w.Run.Live));
+        Assert.Null(w.Run.RestAsk(_ => null));
+        w.Linked = true;
         Cooperative(w, 40);
-        Assert.Equal("msfs2024 vpilot pegasus", w.Order);
+        Assert.Equal(("activeSky msfs2024 vpilot pegasus", "4/4 [] -"), (w.Order, w.Count));
+    }
+
+    private static readonly StartEntry One = new("one", "One", null, false), Two = new("two", "Two", null, false);
+
+    /// <summary>A run of apps alone, each attempted once with this answer.</summary>
+    private static ToolStarting Apps(params WayPoint.Core.Apps.AppStartResult[] answers)
+    {
+        StartEntry[] entries = [One, Two];
+        var run = new ToolStarting("flight", entries.Take(answers.Length).ToList(), _ => null, TimeSpan.Zero, T0);
+        foreach (var (entry, answer) in entries.Zip(answers))
+        {
+            AppTurn(run, 0);
+            run.Answered(entry.Id, answer, T0);
+        }
+        return run;
+    }
+
+    private static string? AppTurn(ToolStarting run, int at, params (string Id, bool? Runs)[] seen) =>
+        run.Step(new Dictionary<ToolId, bool?>(), _ => null, NoneBusy, true, TimeSpan.FromSeconds(at), T0, seen.ToDictionary(s => s.Id, s => s.Runs))?.Id;
+
+    [Fact]
+    public void A_failed_app_started_by_hand_is_seen()
+    {
+        var run = Apps(WayPoint.Core.Apps.AppStartResult.Refused);
+        Assert.Equal(["one"], run.View().Missing);
+        Assert.Equal(["one"], run.LookApps(TimeSpan.FromSeconds(1)));
+        AppTurn(run, 1, ("one", false));
+        Assert.Equal(["one"], run.View().Missing);
+        AppTurn(run, 6, ("one", true));
+        Assert.Equal((1, 0), (run.View().Up, run.View().Missing.Count));
+        Assert.Empty(run.LookApps(TimeSpan.FromSeconds(20)));
+    }
+
+    [Fact]
+    public void An_app_whose_attempt_had_no_answer_before_the_close_is_looked_for()
+    {
+        var run = new ToolStarting("flight", [One], _ => null, TimeSpan.Zero, T0);
+        Assert.Equal("one", AppTurn(run, 1));
+        run = ToolStarting.Restore("flight", run.Save(), T0);
+        // Not said to be missing before it was looked for.
+        Assert.Empty(run.View().Missing);
+        Assert.Equal(["one"], run.LookApps(TimeSpan.Zero));
+        AppTurn(run, 1, ("one", true));
+        Assert.Equal((1, 1), (run.View().Up, run.View().Of));
+    }
+
+    [Fact]
+    public void A_changed_app_has_its_notice_alone_and_is_tried_again_once_the_notice_is_gone()
+    {
+        var run = Apps(WayPoint.Core.Apps.AppStartResult.Changed);
+        Assert.Null(run.RestAsk(_ => null));
+        Assert.Equal(("one", false), (Assert.Single(run.View().Missing), run.View().CanRest));
+        Assert.Equal(CommandResult.NoAsk, run.CloseRest("done", _ => null, T0));
+        run.NoticesAre(new HashSet<string> { "one" });
+        Assert.False(run.View().CanRest);
+        run.NoticesAre(new HashSet<string>());
+        Assert.Equal("one", AppTurn(run.Rest([One], _ => null, TimeSpan.FromSeconds(2), T0)!, 3));
+        // Beside another one it is told of, and the press leaves it alone.
+        var both = Apps(WayPoint.Core.Apps.AppStartResult.Changed, WayPoint.Core.Apps.AppStartResult.Refused);
+        Assert.Equal("Still to start: Two. Windows didn't start it. One changed. Answer its notice.", both.RestAsk(_ => null)!.Value.Line);
+    }
+
+    [Fact]
+    public void An_app_that_was_not_found_can_be_started_once_its_file_is_there()
+    {
+        var run = Apps(WayPoint.Core.Apps.AppStartResult.Missing);
+        Assert.Equal(("Start One", false), (run.RestAsk(_ => null)!.Value.Title, run.View().CanRest));
+        run.FilesThere(new HashSet<string> { "one" });
+        Assert.Equal("Still to start: One.", run.RestAsk(_ => null)!.Value.Line);
+        Assert.Equal("one", AppTurn(run.Rest([One], _ => null, TimeSpan.FromSeconds(2), T0)!, 3));
     }
 
     [Theory]
@@ -288,8 +838,9 @@ public class ToolStartingTests
     [InlineData(true)]
     public void Skip_or_Done_releases_the_next(bool done)
     {
-        var w = new World(Sky);
+        var w = new World();
         w.Turn();
+        w.Run.Answered(Sky, StartResult.Refused, T0);
         Assert.Equal(CommandResult.Ok, done ? w.Run.Done(Sky, T0) : w.Run.Skip(Sky, T0));
         Assert.Equal(Msfs, w.Turn());
         Assert.Equal(done ? "done" : "skipped", w.Ask(Sky)!.Closed);
@@ -352,15 +903,16 @@ public class ToolStartingTests
     }
 
     [Fact]
-    public void With_everything_off_all_asks_come_together_and_the_run_is_never_live()
+    public void With_everything_off_nothing_is_asked_and_the_run_is_never_live()
     {
         var w = new World(Sky, Msfs, Pilot, Pega);
         Assert.False(w.Run.Live);
-        // Not before the programs have been looked for, so none flashes up for one that runs.
-        Assert.Empty(w.Run.Asks());
         Assert.Equal(Tools.Startable, w.Run.Look(TimeSpan.Zero));
         w.Turn();
-        Assert.Equal(4, w.Run.Asks().Count);
+        Assert.Empty(w.Run.Asks(By(w.Refusal)));
+        Assert.Equal("0/0 [] -", w.Count);
+        // Nor while the settings are not read yet.
+        Assert.Empty(w.Run.Asks());
     }
 
     [Fact]
@@ -401,7 +953,7 @@ public class ToolStartingTests
         w.Run.Stop(T0);
         w.Until(400);
         Assert.Equal("activeSky", w.Order);
-        Assert.Contains("interrupted first", w.Ask(Msfs)!.Line);
+        Assert.Contains("wayPoint closed before it started this.", w.Ask(Msfs)!.Line);
     }
 
     [Fact]
@@ -409,26 +961,25 @@ public class ToolStartingTests
     {
         var restored = ToolStarting.Restore("flight",
             new([new("activeSky", "levitating", null, null, T0, null, null, null), new("gsx", "waiting", null, null, T0, null, null, null)]), T0);
-        var tool = Assert.Single(restored.View(null).Tools);
+        var tool = Assert.Single(restored.View().Tools);
         Assert.Equal(("activeSky", "left", "stopped"), (tool.Id, tool.State, tool.Why));
     }
 
-    [Theory]
-    [InlineData(null, true)]
-    [InlineData(true, true)]
-    [InlineData(false, false)]
-    public void The_run_speaks_for_the_sim_until_one_it_saw_run_is_known_to_be_gone(bool? now, bool covers)
+    [Fact]
+    public void The_run_speaks_for_the_sim_also_once_it_is_gone()
     {
         var w = Cooperative(new World(), 10);
-        Assert.Equal(covers, w.Run.View(now).CoversSim);
+        Assert.True(w.Run.View().CoversSim);
+        for (var i = 0; i < 2; i++) w.Run.SimPolled(false, T0);
+        Assert.True(w.Run.View().CoversSim);
     }
 
     [Fact]
     public void Waiting_starting_and_asked_about_all_cover_the_sim()
     {
         var w = new World();
-        Assert.True(w.Run.View(false).CoversSim);
+        Assert.True(w.Run.View().CoversSim);
         w.Until(400);
-        Assert.True(w.Run.View(false).CoversSim);
+        Assert.True(w.Run.View().CoversSim);
     }
 }

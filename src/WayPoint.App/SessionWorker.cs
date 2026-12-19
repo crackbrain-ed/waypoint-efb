@@ -324,7 +324,7 @@ public sealed partial class SessionWorker : IAsyncDisposable, ISessionCommands
                 var ticked = Tools.Programs.Where(t => setup.Tools.GetValueOrDefault(Tools.Id(t))).ToList();
                 var at = plans.Starting is null ? default : StartingElapsed();
                 var running = ticked.Count > 0 ? plans.Watch.Running(ticked) : new Dictionary<ToolId, bool?>();
-                await Command((s, _) => { s.ToolsSeen(running, at); return true; });
+                await Command((s, now) => { s.ToolsSeen(running, at, now); return true; });
                 // Before the early return for Any2GSX: an airline flight follows Pegasus's log whatever else is read.
                 if (plans.Pegasus is { } pegasus && await Command((s, _) => s.PegasusWatch()) is { } watch)
                     await ReadPegasusLogAsync(pegasus, watch);

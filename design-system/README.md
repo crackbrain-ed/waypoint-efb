@@ -364,6 +364,12 @@ Drawn in `proposals/dispatch-view/dispatch-view.html` (the owner's choice, 19 De
 - **Sizes**: one height in every state on the desktop, a quarter larger from 1600 by 1000, upright under 1100, finished steps in one row on a phone. Steps move with `--duration-scene`; with reduced motion nothing moves.
 - The ask bar stays on the flight page after Dispatch, and on Flows, Logbook and Settings.
 
+## Added in 1.0.5: Start the rest
+
+- **One ask for all that is missing** (`startRest`), in the Start step of the ticket, in the ask bar after Prepare, in the queue and in Ahead. Its filled button is "Start the rest". "Other ways" has "Start {vPilot} myself" per program, "They run already" and "Not this time", the last one last. Where wayPoint can start none of it, the filled button is "They run already".
+- **The Start step** has its tick only when nothing is missing. Its word is the count or the one program by name, never "Started".
+- The list of apps on the flight page (`.wp-run`) has no button of its own for a run that stands still.
+
 ## Added after round 16
 
 Settings in a column (app commit a114e74). Gallery: Tabs, "Side tabs" and "Settings layout"; screens: `16-settings.html` frames 1, 2, 6, 3 and 4.

@@ -136,6 +136,17 @@ public sealed class StageSnapshotTests
             return this;
         }
 
+        /// <summary>A restart as the program makes it: what is on this PC is known, and the programs given run.</summary>
+        public Drive Back(params ToolId[] up)
+        {
+            Restart();
+            _up.Clear();
+            _up.UnionWith(up);
+            Session.ToolsFound(Tools.Programs.ToDictionary(t => t, _ => true));
+            Session.ToolsSeen(Tools.Programs.ToDictionary(t => t, t => (bool?)_up.Contains(t)));
+            return LetGo().Look();
+        }
+
         public Drive Resume()
         {
             Assert.Equal(CommandResult.Ok, Session.Resume(Snapshot.Flight!.Id, _now));
@@ -563,6 +574,21 @@ public sealed class StageSnapshotTests
         "starting-waits-sim" => WaitsForSim(),
         "starting-sim-not-ready" => WaitsForSim().After(900),
         "starting-sim-closed" => WaitsForSim().Gone(ToolId.Msfs2024),
+        // Closed for an update while the filing was still to be seen.
+        "starting-held-after-restart" => new Drive(() => AirlineSetup).StartTheTools(Plans.Start(Tools.VamsysVatsim), held: true).Read("vamsys.json").LetGo().Back(),
+        // Closed while MSFS was on its way; the PC was restarted too.
+        "starting-stopped-halfway" => new Drive(() => AirlineSetup).StartTheTools(Plans.Start(Tools.VamsysVatsim))
+            .Read("vamsys.json").Look().Look(ToolId.ActiveSky).Back(),
+        // All of it ran, the PC was restarted, and Active Sky is back.
+        "starting-gone" => Starting().Look(ToolId.VPilot).Look(ToolId.Pegasus).Back(ToolId.ActiveSky),
+        // MSFS is the pilot's to start, and the others follow it.
+        "starting-sim-admin" => new Drive(() => AirlineSetup).StartTheTools(Plans.Start(Tools.VamsysVatsim))
+            .Read("vamsys.json").Look().Look(ToolId.ActiveSky).Answer(ToolId.Msfs2024, StartResult.NeedsAdmin).Look(),
+        "starting-one-refused" => Starting().Answer(ToolId.VPilot, StartResult.Refused).Look(ToolId.Pegasus),
+        // Active Sky never came, and then MSFS closed under what waits for it.
+        "starting-failed-sim-closed" => new Drive(() => AirlineSetup with { Apps = [AnApp("rex-atmos-core", "REX Atmos Core")] })
+            .StartTheTools(new("justFly", "XEXA", "XEXB")).Look().Answer(ToolId.ActiveSky, StartResult.Refused)
+            .After(30).Look(ToolId.Msfs2024).Gone(ToolId.Msfs2024),
         "starting-just-fly" => new Drive(() => AirlineSetup).StartTheTools(new("justFly", "XEXA", "XEXB")).Look(),
         "plan-make" => Offline(),
         "plan-make-values" => Offline().Play(10),
@@ -660,6 +686,12 @@ public sealed class StageSnapshotTests
     [InlineData("starting-waits-sim", null, FlightStatus.Open)]
     [InlineData("starting-sim-not-ready", null, FlightStatus.Open)]
     [InlineData("starting-sim-closed", null, FlightStatus.Open)]
+    [InlineData("starting-held-after-restart", null, FlightStatus.Open)]
+    [InlineData("starting-stopped-halfway", null, FlightStatus.Open)]
+    [InlineData("starting-gone", null, FlightStatus.Open)]
+    [InlineData("starting-sim-admin", null, FlightStatus.Open)]
+    [InlineData("starting-one-refused", null, FlightStatus.Open)]
+    [InlineData("starting-failed-sim-closed", null, FlightStatus.Open)]
     [InlineData("plan-make", null, FlightStatus.Open)]
     [InlineData("plan-make-values", FlightStage.Prepare, FlightStatus.Open)]
     [InlineData("plan-make-cant-tell", FlightStage.Prepare, FlightStatus.Open)]

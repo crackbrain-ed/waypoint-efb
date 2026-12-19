@@ -22,7 +22,10 @@ const groups: Record<string, string> = {
 };
 export const groupIcon = (group: string): string => groups[group] ?? 'app';
 
+/** The run of starting itself: what "Start the rest" is at. */
+const starting: Tool = { id: 'starting', name: 'wayPoint', icon: 'flows', tint: 'slate', benefit: '', flows: '' };
+
 export const toolOf = (id: string): Tool =>
-  tools.find((t) => t.id === id) ?? { id, name: id, icon: 'unknown', tint: 'slate', benefit: '', flows: '' };
+  tools.find((t) => t.id === id) ?? (id === starting.id ? starting : null) ?? { id, name: id, icon: 'unknown', tint: 'slate', benefit: '', flows: '' };
 
 export const toolNames = (ids: string[]) => ids.map((id) => toolOf(id).name).join(', ');

@@ -98,7 +98,20 @@
     "plan": null,
     "planRead": null,
     "place": null,
-    "asks": [],
+    "asks": [
+      {
+        "id": "startRest",
+        "state": "current",
+        "kind": "seen",
+        "title": "Start the rest",
+        "line": "Still to start: REX Atmos Core and BeyondATC. MSFS was not ready after 15 minutes.",
+        "raisedAt": "2026-01-10T10:00:00\u002B00:00",
+        "closedAt": null,
+        "fact": null,
+        "canDone": true,
+        "amber": false
+      }
+    ],
     "starting": {
       "live": false,
       "coversSim": true,
@@ -143,7 +156,16 @@
       "heldFor": null,
       "skipped": false,
       "sim": "notReady",
-      "next": "REX Atmos Core"
+      "next": "REX Atmos Core",
+      "up": 3,
+      "of": 5,
+      "missing": [
+        "rex-atmos-core",
+        "beyondatc"
+      ],
+      "canRest": true,
+      "closed": 0,
+      "leftOut": 0
     },
     "checks": [],
     "loading": null,

@@ -238,7 +238,7 @@ export function FlightScreen({ snapshot, lost, answer, cancel, onDebrief, plan }
   const askBar = !queue?.current || interruption ? null
     : queue.current.ask
       ? <PlanAskBar item={queue.current} snapshot={snapshot!} busy={pressing || lost} lost={lost} post={(what) => void post(what)}
-        onCopy={(text) => void copyText(text)} />
+        onCopy={(text) => void copyText(text)} onBring={setFront} />
       : <SimAsk title={queue.current.title} onDismiss={() => dismiss(asked!.flightId)} />;
   // A refused cancel is told in its dialog; on the page once the dialog has gone. One refusal at most, so the other
   // banner slot stays for what wayPoint has to say.

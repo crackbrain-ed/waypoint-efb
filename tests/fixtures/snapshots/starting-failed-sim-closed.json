@@ -1,0 +1,343 @@
+{
+  "now": "2026-01-10T10:00:00\u002B00:00",
+  "source": "replay",
+  "sim": {
+    "state": "off",
+    "name": null,
+    "since": "2026-01-10T10:00:00\u002B00:00",
+    "lastSampleAt": null,
+    "flightLoaded": false,
+    "mainMenu": false,
+    "lastName": null
+  },
+  "stage": {
+    "id": null,
+    "since": null,
+    "reason": "simOff"
+  },
+  "flight": {
+    "id": "example",
+    "status": "open",
+    "startedAt": "2026-01-10T10:00:00\u002B00:00",
+    "endedAt": null,
+    "stages": [],
+    "interruption": null,
+    "figures": {
+      "readable": true,
+      "offBlocksAt": null,
+      "takeOffAt": null,
+      "landedAt": null,
+      "onBlocksAt": null,
+      "distanceNm": null,
+      "trackDeg": null,
+      "approachLowestFt": null,
+      "touchdown": null,
+      "fuelUsedKg": null
+    },
+    "profile": {
+      "points": [],
+      "gaps": []
+    },
+    "active": false,
+    "start": {
+      "scenario": "justFly",
+      "from": "XEXA",
+      "to": "XEXB",
+      "at": "2026-01-10T10:00:00\u002B00:00"
+    },
+    "closed": false,
+    "staticId": null,
+    "values": {
+      "departure": {
+        "value": "XEXA",
+        "source": "pilot",
+        "reason": null
+      },
+      "destination": {
+        "value": "XEXB",
+        "source": "pilot",
+        "reason": null
+      },
+      "aircraftType": {
+        "value": null,
+        "source": null,
+        "reason": "notRead"
+      },
+      "registration": {
+        "value": null,
+        "source": null,
+        "reason": "notRead"
+      },
+      "airline": {
+        "value": null,
+        "source": null,
+        "reason": "notRead"
+      },
+      "flightNumber": {
+        "value": null,
+        "source": null,
+        "reason": "notRead"
+      },
+      "callsign": {
+        "value": null,
+        "source": null,
+        "reason": "notRead"
+      },
+      "departureTime": {
+        "value": null,
+        "source": null,
+        "reason": "noSource"
+      },
+      "network": {
+        "value": null,
+        "source": null,
+        "reason": "notChosen"
+      }
+    },
+    "plan": null,
+    "planRead": null,
+    "place": null,
+    "asks": [
+      {
+        "id": "startRest",
+        "state": "current",
+        "kind": "seen",
+        "title": "Start the rest",
+        "line": "Still to start: Active Sky, MSFS 2024 and REX Atmos Core. MSFS closed.",
+        "raisedAt": "2026-01-10T10:00:00\u002B00:00",
+        "closedAt": null,
+        "fact": null,
+        "canDone": true,
+        "amber": false
+      },
+      {
+        "id": "startActiveSky",
+        "state": "waiting",
+        "kind": "seen",
+        "title": "Start Active Sky",
+        "line": "Windows didn\u0027t start it. Start it yourself.",
+        "raisedAt": "2026-01-10T10:00:00\u002B00:00",
+        "closedAt": null,
+        "fact": null,
+        "canDone": true,
+        "amber": false,
+        "inRest": true
+      },
+      {
+        "id": "startMsfs",
+        "state": "waiting",
+        "kind": "seen",
+        "title": "Start MSFS 2024",
+        "line": "It ran before and is not running now. Start it yourself.",
+        "raisedAt": "2026-01-10T10:00:00\u002B00:00",
+        "closedAt": null,
+        "fact": null,
+        "canDone": true,
+        "amber": false,
+        "inRest": true
+      }
+    ],
+    "starting": {
+      "live": false,
+      "coversSim": true,
+      "tools": [
+        {
+          "id": "activeSky",
+          "state": "didntStart",
+          "why": "refused",
+          "name": null,
+          "afterSim": false
+        },
+        {
+          "id": "msfs2024",
+          "state": "left",
+          "why": "gone",
+          "name": null,
+          "afterSim": false
+        },
+        {
+          "id": "rex-atmos-core",
+          "state": "waiting",
+          "why": null,
+          "name": "REX Atmos Core",
+          "afterSim": true
+        }
+      ],
+      "held": false,
+      "heldFor": null,
+      "skipped": false,
+      "sim": "closed",
+      "next": "REX Atmos Core",
+      "up": 0,
+      "of": 3,
+      "missing": [
+        "activeSky",
+        "msfs2024",
+        "rex-atmos-core"
+      ],
+      "canRest": true,
+      "closed": 0,
+      "leftOut": 0
+    },
+    "checks": [],
+    "loading": null,
+    "network": null,
+    "flow": [
+      "activeSky",
+      "msfs2024"
+    ],
+    "canCancel": true
+  },
+  "values": {
+    "aircraft": {
+      "value": null,
+      "state": "unavailable",
+      "at": null,
+      "reason": "simOff"
+    },
+    "pressureAltitude": {
+      "value": null,
+      "state": "unavailable",
+      "at": null,
+      "reason": "simOff"
+    },
+    "altitude": {
+      "value": null,
+      "state": "unavailable",
+      "at": null,
+      "reason": "simOff"
+    },
+    "heightAboveGround": {
+      "value": null,
+      "state": "unavailable",
+      "at": null,
+      "reason": "simOff"
+    },
+    "indicatedSpeed": {
+      "value": null,
+      "state": "unavailable",
+      "at": null,
+      "reason": "simOff"
+    },
+    "groundSpeed": {
+      "value": null,
+      "state": "unavailable",
+      "at": null,
+      "reason": "simOff"
+    },
+    "verticalSpeed": {
+      "value": null,
+      "state": "unavailable",
+      "at": null,
+      "reason": "simOff"
+    },
+    "heading": {
+      "value": null,
+      "state": "unavailable",
+      "at": null,
+      "reason": "simOff"
+    },
+    "windFrom": {
+      "value": null,
+      "state": "unavailable",
+      "at": null,
+      "reason": "simOff"
+    },
+    "windSpeed": {
+      "value": null,
+      "state": "unavailable",
+      "at": null,
+      "reason": "simOff"
+    },
+    "fuel": {
+      "value": null,
+      "state": "unavailable",
+      "at": null,
+      "reason": "simOff"
+    },
+    "enginesRunning": {
+      "value": null,
+      "state": "unavailable",
+      "at": null,
+      "reason": "simOff"
+    }
+  },
+  "recorder": {
+    "state": "waiting",
+    "lastSavedAt": "2026-01-10T10:00:00\u002B00:00",
+    "problem": null
+  },
+  "recent": [],
+  "setup": {
+    "stored": true,
+    "scenarios": [],
+    "featured": "justFly",
+    "featuredAt": null,
+    "simbrief": "saved",
+    "tools": [
+      {
+        "id": "msfs2024",
+        "found": true,
+        "ticked": true
+      },
+      {
+        "id": "gsx",
+        "found": true,
+        "ticked": true
+      },
+      {
+        "id": "any2gsx",
+        "found": true,
+        "ticked": true
+      },
+      {
+        "id": "activeSky",
+        "found": true,
+        "ticked": true
+      },
+      {
+        "id": "vpilot",
+        "found": true,
+        "ticked": true
+      },
+      {
+        "id": "pegasus",
+        "found": true,
+        "ticked": true
+      }
+    ],
+    "vatsim": "saved",
+    "airline": "saved",
+    "startTools": true
+  },
+  "tools": [
+    {
+      "id": "msfs2024",
+      "state": "notRunning"
+    },
+    {
+      "id": "gsx",
+      "state": "withSim"
+    },
+    {
+      "id": "any2gsx",
+      "state": "withSim"
+    },
+    {
+      "id": "activeSky",
+      "state": "didntStart"
+    },
+    {
+      "id": "vpilot",
+      "state": "notRunning"
+    },
+    {
+      "id": "pegasus",
+      "state": "notRunning"
+    },
+    {
+      "id": "simbrief",
+      "state": "noPlan"
+    }
+  ]
+}

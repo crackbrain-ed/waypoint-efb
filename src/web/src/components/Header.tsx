@@ -169,7 +169,7 @@ function ToolState({ snapshot, quiet }: { snapshot: Snapshot; quiet?: boolean })
       <>
         {tool && (
           <span className="wp-tool-strip__tiles">
-            <ToolTile id={toolOfAsk(asking.id, flight.start?.scenario)} size="xs">
+            <ToolTile id={tool.id} icon={tool.icon} size="xs">
               <span className="wp-tile-badge" data-status="needs-you"><Icon name="hand" /></span>
             </ToolTile>
             <span className="wp-visually-hidden">{tool.name} is asking. </span>
@@ -223,9 +223,8 @@ export function startHeadline(s: Snapshot): string | null {
   if (run.sim === 'notReady') return 'MSFS not ready';
   if (run.sim === 'closed') return 'MSFS closed';
   if (run.live && !run.held) return 'Starting';
-  // One the pilot has started since is not counted: its row says so.
-  const failed = run.tools.filter((t) => t.state === 'didntStart' && !s.tools.some((row) => row.id === t.id && isUp(row.state))).length;
-  return failed ? `${failed} didn't start` : null;
+  if (run.missing.length === 0) return null;
+  return run.tools.every((t) => !run.missing.includes(t.id) || t.state === 'didntStart') ? `${run.missing.length} didn't start` : `${run.up} of ${run.of} running`;
 }
 
 /** The ticked tools of this flight's flow, in flow order. */

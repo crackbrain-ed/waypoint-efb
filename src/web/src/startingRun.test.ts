@@ -3,12 +3,14 @@ import { after, test } from 'node:test';
 import { askQueue, dueAsk } from './asks.ts';
 import { flightScreen, simAsk } from './flightScreen.ts';
 import type { ClosingView, Snapshot, StartingTool } from './state.ts';
-import { act, close, render, type Page } from './testing/dom.ts';
+import { act, close, render, source, type Page } from './testing/dom.ts';
 import type { NotDesigned } from './testing/notDesigned.ts';
 import { compare } from './testing/skeleton.ts';
 import { openApps } from './testing/flows.ts';
 import { load, loadSetup } from './testing/snapshots.ts';
 import { cantTellReason } from './viewModel.ts';
+
+const { startHeadline } = await source('/src/components/Header.tsx');
 
 after(close);
 
@@ -142,12 +144,12 @@ test('the tools sheet and the header say what the run says, also without a plan'
 test('a start ask holds the bar, and the plan behind it keeps its sections', () => {
   const snapshot = load('starting-ask');
   const asks = snapshot.flight!.asks!;
-  assert.equal(askQueue(snapshot, null).current!.id, 'startVpilot');
-  assert.equal(dueAsk(asks), asks.find((a) => a.state === 'waiting')!.id);
+  assert.equal(askQueue(snapshot, null).current!.id, 'startRest');
+  assert.equal(dueAsk(asks), asks.find((a) => a.state === 'waiting' && !a.inRest)!.id);
   for (const due of ['submitFiling', 'loadAtOrigin'] as const) {
     const at = load('starting-ask');
     at.sim = { ...at.sim, state: 'off' };
-    at.flight!.asks = at.flight!.asks!.filter((a) => a.id === 'startVpilot' || a.id === due).map((a) => (a.id === due ? { ...a, state: 'waiting' } : a));
+    at.flight!.asks = at.flight!.asks!.filter((a) => a.id === 'startRest' || a.id === due).map((a) => (a.id === due ? { ...a, state: 'waiting' } : a));
     assert.equal(flightScreen(at, false).section?.kind, 'plan', due);
   }
   const screen = flightScreen(snapshot, false);
@@ -283,15 +285,12 @@ test('MSFS that runs with no link yet is never said to be off', () => {
 });
 
 test('a program the pilot started afterwards is no longer counted as not started', () => {
-  const snapshot = load('starting-one-failed');
-  const run = snapshot.flight!.starting!;
-  run.live = false;
-  run.tools = run.tools.map((t) => (t.id === 'vpilot' ? { ...t, state: 'didntStart' } : { ...t, state: 'running' }));
-  snapshot.tools = snapshot.tools.map((t) => (t.id === 'vpilot' ? { ...t, state: 'didntStart' } : t));
+  const snapshot = load('starting-ask');
   const meta = () => { const page = render(snapshot); const text = page.text('.wp-tool-rack__meta'); page.unmount(); return text; };
   assert.equal(meta(), "1 didn't start");
-  snapshot.tools = snapshot.tools.map((t) => (t.id === 'vpilot' ? { ...t, state: 'running' } : t));
+  Object.assign(snapshot.flight!.starting!, { up: 4, missing: [] });
   assert.doesNotMatch(meta(), /didn't start/);
+  assert.equal(startHeadline(load('starting-gone')), '1 of 4 running');
 });
 
 test('a starting tool breathes with an arc, a running one has a tick, a failed one has no arc', () => {

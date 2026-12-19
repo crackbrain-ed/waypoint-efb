@@ -1,17 +1,17 @@
 import { useRef, useState, type ReactNode } from 'react';
 import { listCalls, type PlanPost } from '../answer.ts';
 import type { AskItem, AskQueueView } from '../asks.ts';
-import { failedApps, runRows, together, withoutPress, type RunRow } from '../dispatchRun.ts';
+import { runRows, together, withoutPress, type RunRow } from '../dispatchRun.ts';
 import { passLines } from '../events.ts';
 import { CANT_TELL, shortTime } from '../flyModel.ts';
 import type { FlightValue, Snapshot } from '../state.ts';
-import { gateDone, runSays, startName } from '../startRun.ts';
+import { gateDone, runHalted, runSays, startName } from '../startRun.ts';
 import { twinLine } from '../twin.ts';
 import { useEvents } from '../useEvents.ts';
 import { usePopup } from '../usePopups.ts';
 import { useRunMotion } from '../useRunMotion.ts';
 import { isAirline, isOnline, kindIcons, kindNames, switchesOf } from '../viewModel.ts';
-import type { AskAction, AskProps } from './AskBar.tsx';
+import { Ways, type AskAction, type AskProps } from './AskBar.tsx';
 import { departureAt, Unknown } from './DispatchPass.tsx';
 import { Icon } from './Icon.tsx';
 import { usePlanAsk } from './PlanAskBar.tsx';
@@ -175,7 +175,8 @@ const workingWords: Record<string, string> = {
 function Step({ row, before, unfolded, onUnfold, ...props }: RunProps & { row: RunRow; before?: RunRow; unfolded: boolean; onUnfold: () => void }) {
   const isStart = row.key === 'start';
   // A step that waits for the pilot behind another one comes back with a press; Start can be looked into at any time.
-  const back = !row.open && row.state === 'needs';
+  // A changed app has its notice and no ask here: then Start is only looked into.
+  const back = !row.open && row.state === 'needs' && (!isStart || !!row.item || runHalted(props.snapshot.flight!.starting));
   const folds = isStart && !row.open && !back;
   const open = row.open || (folds && unfolded);
   const press = folds ? onUnfold : back ? () => props.onFront(row.item?.id ?? null) : null;
@@ -207,9 +208,9 @@ function Step({ row, before, unfolded, onUnfold, ...props }: RunProps & { row: R
 const Say = ({ children }: { children: ReactNode }) => (children ? <p className="fx-step__say" role="status">{children}</p> : null);
 
 /** An ask in its step: the bar's own line and presses, the filled one first. */
-function AskBody({ item, snapshot, busy, lost, post, onCopy }: RunProps & { item: AskItem }) {
+function AskBody({ item, snapshot, busy, lost, post, onCopy, onFront }: RunProps & { item: AskItem }) {
   const ask = item.ask!;
-  const says = usePlanAsk({ item, snapshot, busy, lost, post, onCopy });
+  const says = usePlanAsk({ item, snapshot, busy, lost, post, onCopy, onBring: onFront });
   if (ask.countdown) {
     return (
       <>
@@ -234,8 +235,8 @@ function AskBody({ item, snapshot, busy, lost, post, onCopy }: RunProps & { item
   const line = withoutPress(String(says.line), says.actions.find((a) => a.primary)?.words);
   return (
     <>
-      {/* The title is told only where it says more than the step's name does. */}
-      <Say>{[ask.stalled ? `${item.title}.` : null, says.when, line].filter(Boolean).join(' ')}</Say>
+      {/* The title is told only where it says more than the step's name does: it names the one of the programs. */}
+      <Say>{[ask.stalled || ask.inRest ? `${item.title}.` : null, says.when, line].filter(Boolean).join(' ')}</Say>
       {says.remind && <p className="fx-step__note">{says.remind}</p>}
       {says.copies && <CopyList facts={says.copies.map(([name, value]) => [name, value, value])} onCopy={onCopy} />}
       <Presses says={says} />
@@ -249,33 +250,18 @@ const Filled = ({ action: a }: { action: AskAction }) => (
 
 /** The one filled button, and everything else behind "Other ways"; a single other press stands by itself. */
 function Presses({ says }: { says: AskProps }) {
-  const popups = usePopup();
   const [values, setValues] = useState(false);
   const primary = says.actions.find((a) => a.primary);
   // The bar's first is the one that goes on without the step: here it is the last.
   const others = says.actions.filter((a) => a !== primary).reverse();
   const copy: AskAction[] = says.facts ? [{ words: values ? 'Hide the values' : 'Show the values to copy', icon: 'copy', go: () => setValues(!values) }] : [];
-  const items = [...others.slice(0, -1), ...copy, ...others.slice(-1)];
-  const open = popups.open === 'ask-ways';
+  const items = [...(says.ways ?? []), ...others.slice(0, -1), ...copy, ...others.slice(-1)];
   if (!primary && items.length === 0) return null;
   return (
     <>
       <div className="fx-step__do">
         {primary && <Filled action={primary} />}
-        {items.length === 1 && <button type="button" className="wp-button wp-button--ghost wp-button--lg" disabled={items[0].disabled} onClick={items[0].go}>{items[0].words}</button>}
-        {items.length > 1 && (
-          <div className="fx-ways">
-            <button type="button" className="wp-button wp-button--ghost wp-button--lg" aria-haspopup="menu" aria-expanded={open} aria-controls="ask-ways"
-              onClick={() => popups.toggle('ask-ways')}>Other ways<Icon name="chevron-down" /></button>
-            <div className="wp-menu" role="menu" id="ask-ways" hidden={!open}>
-              {items.map((a) => (
-                <button type="button" className="wp-menu__item" role="menuitem" key={a.words} disabled={a.disabled} onClick={() => { popups.close(); a.go(); }}>
-                  <Icon name={a.icon ?? (a === items.at(-1) ? 'skipped' : 'check')} />{a.words}
-                </button>
-              ))}
-            </div>
-          </div>
-        )}
+        <Ways items={items} className="fx-ways" />
       </div>
       {values && says.facts && <CopyList facts={says.facts.map(([name, shown, copied = shown]) => [name, shown, copied])} onCopy={says.onCopy!} />}
     </>
@@ -305,10 +291,16 @@ function StartBody({ looked, item, ...props }: RunProps & { item: AskItem | null
   const { snapshot, busy, post } = props;
   const { starting: run, start } = snapshot.flight!;
   const says = run ? runSays(run, start?.scenario) : null;
-  const failed = failedApps(run);
+  const notUp = (run?.tools ?? []).filter((t) => t.state === 'didntStart' && run!.missing.includes(t.id));
+  const failed = notUp.filter((t) => t.why !== 'changed').map(startName);
+  // Nothing is asked while the rest still starts; a changed file has its own notice.
+  const told = [failed.length ? `${failed.join(' and ')} didn't start.` : null,
+    ...notUp.filter((t) => t.why === 'changed').map((t) => `${startName(t)} changed. Answer its notice.`)].filter(Boolean).join(' ');
+  // "Start the rest" says by itself what is missing, and so does the ask of one of them.
+  const rest = !looked && (item?.id === 'startRest' || item?.ask?.inRest);
   // Looked into while another step is live: what will be, and no press.
-  const line = looked && run?.held ? `Your apps start in this order once the flight is ${gateDone(start?.scenario)}.`
-    : says?.line ?? (failed.length ? `${failed.join(' and ')} didn't start. Start ${failed.length > 1 ? 'them' : 'it'} yourself.` : null);
+  const line = rest ? null : looked && run?.held ? `Your apps start in this order once the flight is ${gateDone(start?.scenario)}.`
+    : [run?.held ? null : told, says?.line].filter(Boolean).join(' ') || null;
   const press = looked ? null : says?.press;
   return (
     <>

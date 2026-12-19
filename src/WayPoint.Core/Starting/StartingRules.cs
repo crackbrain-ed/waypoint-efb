@@ -19,4 +19,7 @@ public static class StartingRules
 
     /// <summary>And while only asks are open.</summary>
     public static readonly TimeSpan OpenAskEvery = TimeSpan.FromSeconds(5);
+
+    /// <summary>The looks, 5 s apart, in which a started app is expected under its own path. A launcher never is.</summary>
+    public const int PathLooks = 6;
 }

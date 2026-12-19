@@ -139,7 +139,13 @@
       "heldFor": "plan",
       "skipped": true,
       "sim": null,
-      "next": null
+      "next": null,
+      "up": 0,
+      "of": 2,
+      "missing": [],
+      "canRest": false,
+      "closed": 0,
+      "leftOut": 0
     },
     "checks": [
       {

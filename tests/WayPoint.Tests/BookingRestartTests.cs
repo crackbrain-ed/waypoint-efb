@@ -922,6 +922,31 @@ public sealed class BookingRestartTests : IDisposable
         Assert.NotNull(stored.Starts);
     }
 
+    [Fact]
+    public void A_held_run_of_a_file_opened_late_is_not_let_go_after_Resume()
+    {
+        var id = Start();
+        _session.BeginStarts(At(0), TimeSpan.Zero, held: true);
+        RecordRows(id);
+        Assert.True(Press(id, 5));
+        _session.Shutdown(At(6));
+        Assert.True(_store.Load(id)!.State.Starts!.Held);
+        _store.Dispose();
+        var locked = true;
+        using var late = new ReopeningStore(() => locked ? throw new StoreException("store-unavailable", "locked") : FlightStore.Open(_folder.Db));
+        _session = New(late);
+        Connect(100);
+        Run(101, 5, _ => Ground(engines: true));
+        locked = false;
+        _session.Tick(At(120));
+        Assert.Equal((id, FlightStatus.Interrupted), (Flight()!.Id, Flight()!.Status));
+        Assert.False(late.Load(id)!.State.Starts!.Held);
+        Assert.Equal(CommandResult.Ok, _session.Resume(id, At(121)));
+        _session.ReleaseStarts(At(122), TimeSpan.FromSeconds(122));
+        Assert.Equal((false, false), (Flight()!.Starting!.Held, Flight()!.Starting!.Live));
+        Assert.Null(Step(123));
+    }
+
     [Theory]
     [InlineData("working")]
     [InlineData("pressed")]

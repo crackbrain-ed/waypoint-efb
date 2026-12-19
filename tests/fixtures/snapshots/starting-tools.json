@@ -284,7 +284,13 @@
       "heldFor": null,
       "skipped": false,
       "sim": null,
-      "next": null
+      "next": null,
+      "up": 2,
+      "of": 4,
+      "missing": [],
+      "canRest": false,
+      "closed": 0,
+      "leftOut": 0
     },
     "checks": [
       {

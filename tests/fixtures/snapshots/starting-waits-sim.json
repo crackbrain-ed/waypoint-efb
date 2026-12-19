@@ -143,7 +143,13 @@
       "heldFor": null,
       "skipped": false,
       "sim": "waiting",
-      "next": "REX Atmos Core"
+      "next": "REX Atmos Core",
+      "up": 3,
+      "of": 5,
+      "missing": [],
+      "canRest": false,
+      "closed": 0,
+      "leftOut": 0
     },
     "checks": [],
     "loading": null,

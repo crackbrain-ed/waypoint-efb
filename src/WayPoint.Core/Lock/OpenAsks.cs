@@ -13,7 +13,7 @@ public static class OpenAsks
     public static int Count(Snapshot s)
     {
         if (s.Flight is not { } f) return 0;
-        var open = f.Asks.Where(a => a.State is "current" or "waiting");
+        var open = f.Asks.Where(a => a.State is "current" or "waiting" && !a.InRest);
         if (f.Status == FlightStatus.Open)
             return open.Count(a => !AskIds.OnStand(a.Id)) + (f.Start is not null && !f.Active && s.Sim.State == SimState.Off && f.Starting?.CoversSim != true ? 1 : 0);
         return f.Status == FlightStatus.Completed && !f.Closed ? open.Count(a => AskIds.OnStand(a.Id)) : 0;

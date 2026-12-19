@@ -69,6 +69,9 @@ public sealed record AskView(
     /// <summary>wayPoint is about to connect or disconnect vPilot: the ask has one button, Stop.</summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public AskCountdown? Countdown { get; init; }
+    /// <summary>"Start the rest" covers this start ask, which stands behind it. Left out when false.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public bool InRest { get; init; }
 }
 
 public sealed record OfferedPlan(string RequestId, string From, string To, DateTimeOffset MadeAt);

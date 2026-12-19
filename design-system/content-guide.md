@@ -587,8 +587,10 @@ Source: product-spec 4.1 rows 3 to 15, 5.1, 5.2, 6.1, 6.2, 6.4. Every ask string
 | prepare.run.held | The run, before everything is confirmed | Line | Starts after {the booking, the plan and the filing}. Waiting for {the plan}. | Names only the steps this scenario has |
 | prepare.run.skipped | The run, a step was skipped | Line, button | You skipped {the plan}. Your apps have not started. · Start the apps anyway | Skipping is not a confirmation |
 | prepare.run.sim | The run, MSFS started | Line | Waiting for MSFS, then {REX Atmos Core}. | The chain's Start says the same |
-| prepare.run.notReady | The run, 15 min without MSFS | Line, button | MSFS was not ready after 15 minutes. {REX Atmos Core} has not started. · Try again | |
-| prepare.run.closed | The run, MSFS closed while apps wait | Line, button | MSFS closed. {REX Atmos Core} has not started. · Try again | Never mixed up with not ready |
+| prepare.run.notReady | The run, 15 min without MSFS | Line | MSFS was not ready after 15 minutes. {REX Atmos Core} has not started. | The button is in the ask: ask.startRest |
+| prepare.run.closed | The run, MSFS closed while apps wait | Line | MSFS closed. {REX Atmos Core} has not started. | Never mixed up with not ready |
+| ask.startRest | Programs are missing and nothing is starting | Ask | Start the rest · Still to start: {MSFS 2024, vPilot and Pegasus}. {wayPoint closed before it was done.} · Start the rest | Other ways: Start {vPilot} myself · They run already · Not this time |
+| ask.startRest.none | wayPoint can start none of it | Ask | Start {vPilot} · It asks for administrator rights, which wayPoint never gives. Start it yourself. · It runs already | No Start the rest. For MSFS it adds: {vPilot and Pegasus} start by themselves once MSFS is ready. |
 | cancel.starting | Cancel this flight? | Limit line | Starting stops: no app that still waits is started. What already runs is left alone. | |
 | briefing.title | Before connecting | Briefing card | Briefing before you connect · Runway in use {27} · ATIS {C} · Online at {LBSF} · Squawk: Shows once a controller assigns it | |
 | briefing.noatis | No ATIS online | Briefing card | Planned runway {27} · No ATIS online at {LBSF}. The runway in use can't be told. · Nobody is online at {LBSF}. | Never a runway guessed from the wind |
@@ -857,13 +859,14 @@ The sentences and button words are the asks' own (§23, §26). Only these are th
 
 | Where | Words |
 |---|---|
-| A step's word | Needs you · Differs · Skipped · Until {10:20}Z · {3} of {5} running · {1} didn't start · MSFS not ready · MSFS closed |
+| A step's word | Needs you · Differs · Skipped · Until {10:20}Z · {3} of {5} running · Waiting for the {filing} · {MSFS 2024} is not running · {vPilot} didn't start · Can't tell if {vPilot} runs · Checking what runs · {3} running, {2} closed by you · MSFS not ready · MSFS closed |
 | A step at work with no ask | wayPoint is filing your plan on VATSIM. Nothing to press. |
 | At the limit | wayPoint files by itself at {10:20}Z. It has asked myVATSIM as often as it may for now. |
 | The other presses | Other ways: Show the values to copy · File it myself · Skip filing |
 | A countdown | Stop the countdown (the flight's own Stop stands at the foot) |
 | Start, before its time | Your apps start in this order once the flight is {booked, planned and filed}. |
-| One app failed | {vPilot} didn't start. Start it yourself. |
+| One app failed, while others start | {vPilot} didn't start. |
+| An app's file changed | {Volanta} changed. Answer its notice. |
 | Where the values are from | From your plan, read {09:52}Z. · Read the plan again |
 | Beside Stop | Ends the flight here. Your booking stays on vAMSYS. |
 | All through | Dispatched · Every step is done. |

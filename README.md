@@ -13,7 +13,7 @@ Feature page: https://crackbrain-ed.github.io/waypoint-efb/
 - **Your press first.** wayPoint books, plans and files only after you press Dispatch, and presses each site's button at most once per Dispatch. It compares the form with your flight first, and stops if something differs. It never cancels or changes a booking. Choosing vAMSYS on Fly also reads your airport and your airline's flights.
 - **Or do it yourself.** **Book for me in vAMSYS** and **Generate the plan for me** are on at first; switch either off in Flows and you press the button.
 - **Limits.** wayPoint limits how often it asks each online service, and leaves one alone for a while after it refuses.
-- **Starts and closes your tools** in your order, what needs the sim only after MSFS is ready: MSFS 2024, Active Sky, vPilot, Pegasus and your own apps. It never starts GSX or Any2GSX.
+- **Starts and closes your tools** in your order, what needs the sim only after MSFS is ready: MSFS 2024, Active Sky, vPilot, Pegasus and your own apps. It never starts GSX or Any2GSX. If wayPoint restarts while they still wait, it carries on by itself; if it stopped halfway, **Start the rest** starts what is missing.
 - **Follows the flight** from the sim: stage, checks against the plan, weather at both ends, times off and on blocks.
 - **Logbook and Insights.** Every flight is recorded on your PC, with landing scores, trends and one thing to try next time. Your VATSIM history can be imported.
 - **Phone and tablet.** The same page on your home network, behind a PIN.

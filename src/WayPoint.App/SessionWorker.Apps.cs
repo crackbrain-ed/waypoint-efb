@@ -50,18 +50,18 @@ public sealed partial class SessionWorker
     /// <summary>The attempts made so far.</summary>
     public Task AppsAnswered() => Task.WhenAll(_appAttempts);
 
-    private void AppAnswered(string? flight, string id, AppStartResult result, string? hash = null, AppRun? run = null) =>
+    private void AppAnswered(string? flight, CancellationToken attempt, string id, AppStartResult result, string? hash = null, AppRun? run = null) =>
         _work.Writer.TryWrite((s, now) =>
         {
             // One that was started all the same is remembered, so it can be closed after the flight.
             _appStarts.Answered(id, result, hash, run, flight);
-            if (flight is not null) s.AppStartAnswered(flight, id, result, now);
+            if (flight is not null && Stands(attempt)) s.AppStartAnswered(flight, id, result, now);
         });
 
-    private void AppDropped(string? flight, string id) => _work.Writer.TryWrite((s, now) =>
+    private void AppDropped(string? flight, CancellationToken attempt, string id) => _work.Writer.TryWrite((s, now) =>
     {
         _appStarts.Dropped(id);
-        if (flight is not null) s.AppStartAnswered(flight, id, null, now);
+        if (flight is not null && Stands(attempt)) s.AppStartAnswered(flight, id, null, now);
     });
 
     /// <summary>One attempt, with the app as the settings have it now.</summary>
@@ -72,17 +72,17 @@ public sealed partial class SessionWorker
     {
         if (_plans!.Apps is not { } apps)
         {
-            AppDropped(flight, id);
+            AppDropped(flight, ct, id);
             return;
         }
-        void AppAnswered(string app, AppStartResult result, string? hash = null, AppRun? run = null) => this.AppAnswered(flight, app, result, hash, run);
+        void AppAnswered(string app, AppStartResult result, string? hash = null, AppRun? run = null) => this.AppAnswered(flight, ct, app, result, hash, run);
         var parts = apps.Parts;
         try
         {
             if (apps.Stored.FirstOrDefault(a => a.Id == id) is not { On: true } app || Tools.Parse(app.Id) is not null
                 || apps.Rules().Covers(app.Path))
             {
-                AppDropped(flight, id);
+                AppDropped(flight, ct, id);
                 return;
             }
             SimStarts simList;
@@ -100,9 +100,10 @@ public sealed partial class SessionWorker
                 return;
             }
             var path = app.Path;
-            if (parts.Watch.Running([path]).GetValueOrDefault(path) != false)
+            // What can't be told is neither started nor taken for running.
+            if (parts.Watch.Running([path]).GetValueOrDefault(path) is var runs && runs != false)
             {
-                AppAnswered(id, AppStartResult.AlreadyRunning);
+                AppAnswered(id, runs is null ? AppStartResult.CantTell : AppStartResult.AlreadyRunning);
                 return;
             }
             if (!parts.Sources.Exists(path))
@@ -115,9 +116,9 @@ public sealed partial class SessionWorker
                     return;
                 }
                 path = moved.Path;
-                if (parts.Watch.Running([path]).GetValueOrDefault(path) != false)
+                if (parts.Watch.Running([path]).GetValueOrDefault(path) is var there && there != false)
                 {
-                    AppAnswered(id, AppStartResult.AlreadyRunning);
+                    AppAnswered(id, there is null ? AppStartResult.CantTell : AppStartResult.AlreadyRunning);
                     return;
                 }
             }
@@ -147,7 +148,7 @@ public sealed partial class SessionWorker
             _log?.Invoke($"Starting {id}: {started.Result}.");
             AppAnswered(id, started.Result, run: started.Run);
         }
-        catch (OperationCanceledException) { AppDropped(flight, id); }
+        catch (OperationCanceledException) { AppDropped(flight, ct, id); }
         catch (Exception e)
         {
             _log?.Invoke($"Starting {id} failed: {e.GetType().Name}");
@@ -163,7 +164,11 @@ public sealed partial class SessionWorker
         {
             var said = _appStarts.Answer(key, start);
             if (said.Over) return CommandResult.NoticeOver;
-            if (said.Start is not { } hash) return CommandResult.Ok;
+            if (said.Start is not { } hash)
+            {
+                if (said.Flight is { } of) s.StartAppLeft(of, said.Id!, now);
+                return CommandResult.Ok;
+            }
             if (said.Flight is { } flight && !s.StartAppAgain(flight, said.Id!, StartingElapsed(), now))
             {
                 _appStarts.Dropped(said.Id!);

@@ -9,7 +9,7 @@ public sealed record AppNotice(string Key, string Id, string Kind, string? Why, 
 
 /// <param name="Over">The key is no longer a question.</param>
 /// <param name="Start">Set when the pilot answered Start: the file they approve.</param>
-/// <param name="Flight">The flight the start is for.</param>
+/// <param name="Flight">The flight a changed file's start is for.</param>
 public sealed record AppAnswer(bool Over, string? Id = null, string? Start = null, string? Flight = null);
 
 /// <summary>
@@ -91,6 +91,9 @@ public sealed class AppStarts
         _notices.Remove(id);
     }
 
+    /// <summary>It runs: nothing is left to ask about its start.</summary>
+    public void Seen(string id) => _notices.Remove(id);
+
     private void Raise(string id, string kind, string? why, string? hash, string? flight) =>
         _notices[id] = new($"n{++_keys}", id, kind, why, hash, flight);
 
@@ -105,6 +108,6 @@ public sealed class AppStarts
             return new(false, notice.Id, notice.Hash, notice.Flight);
         }
         _notices.Remove(notice.Id);
-        return new(false, notice.Id);
+        return new(false, notice.Id, Flight: notice.Kind == "changed" ? notice.Flight : null);
     }
 }

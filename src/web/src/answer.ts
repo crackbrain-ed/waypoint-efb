@@ -204,7 +204,8 @@ export type PlanPost =
   | { type: 'pegasusOpen' }
   // A run held by a step that was skipped; and one that gave MSFS up, or saw it close.
   | { type: 'startAnyway' }
-  | { type: 'startRetry' };
+  // Everything of the run that is missing, in the flow's order.
+  | { type: 'startRest' };
 
 /** Everything the pilot presses on a flight with a plan. */
 export function postPlan(flightId: string, what: PlanPost): Promise<Snapshot> {
@@ -216,7 +217,7 @@ export function postPlan(flightId: string, what: PlanPost): Promise<Snapshot> {
   if (what.type === 'filingRead') return post<Snapshot>(`${flight}/filing/read`);
   if (what.type === 'pegasusOpen') return post<Snapshot>(`${flight}/pegasus/open`);
   if (what.type === 'startAnyway') return post<Snapshot>(`${flight}/starting/anyway`);
-  if (what.type === 'startRetry') return post<Snapshot>(`${flight}/starting/retry`);
+  if (what.type === 'startRest') return post<Snapshot>(`${flight}/starting/rest`);
   if (what.type === 'track') return post<Snapshot>(`${flight}/network/track`);
   if (what.type === 'read') return post<Snapshot>(`${flight}/plan/read`, { reason: 'made' });
   if (what.type === 'usePlan') return post<Snapshot>(`${flight}/plan/use`, { requestId: what.requestId });

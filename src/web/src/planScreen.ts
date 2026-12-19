@@ -309,7 +309,7 @@ function prepareAhead(s: Snapshot, fresh: Freshness): AheadItem[] {
   if (now) items.push({ icon: 'passengers', name: 'Loading', note: 'In GSX: answer its prompts in the sim' });
   const airline = isAirline(start?.scenario);
   // The programs still to be started by hand are the bar's: what stands behind them is only later.
-  const starts = asks.filter((a) => isStartAsk(a.id) && (a.state === 'current' || a.state === 'waiting'));
+  const starts = asks.filter((a) => isStartAsk(a.id) && !a.inRest && (a.state === 'current' || a.state === 'waiting'));
   const inBar = starts.length ? 'Later in Prepare' : 'The ask in the bar';
   // The jumpseat and Pegasus rows never hold "Push back" up: the pilot may start Pegasus late, or skip the jumpseat.
   const aside: AheadItem[] = [];

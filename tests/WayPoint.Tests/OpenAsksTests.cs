@@ -32,6 +32,18 @@ public class OpenAsksTests
     }
 
     [Theory]
+    [InlineData("starting-stopped-halfway")]
+    [InlineData("starting-sim-closed")]
+    [InlineData("starting-ask")]
+    public void Start_the_rest_counts_once_whatever_is_missing(string name)
+    {
+        var snapshot = Load(name);
+        Assert.Equal(1 + snapshot.Flight!.Asks.Count(a => a.State is "current" or "waiting" && a.Id != "startRest" && !a.InRest && !a.Id.StartsWith("onStand")),
+            OpenAsks.Count(snapshot));
+        Assert.Contains(snapshot.Flight.Asks, a => a.InRest);
+    }
+
+    [Theory]
     [InlineData(true, 0)]
     [InlineData(false, 1)]
     public void The_sim_is_not_counted_twice_while_the_run_speaks_for_it(bool covers, int count)

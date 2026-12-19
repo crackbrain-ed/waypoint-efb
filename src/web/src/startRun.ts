@@ -11,7 +11,7 @@ export function startNames(run: Starting | null | undefined): string {
   return names.length > 3 ? `${names.slice(0, 2).join(', ')} and ${names.length - 2} more` : names.join(', ');
 }
 
-const heldWords: Record<NonNullable<Starting['heldFor']>, string> = { booking: 'the booking', plan: 'the plan', filing: 'the filing' };
+export const heldWords: Record<NonNullable<Starting['heldFor']>, string> = { booking: 'the booking', plan: 'the plan', filing: 'the filing' };
 
 /** What has to be seen before anything starts: "the booking, the plan and the filing". */
 export function gateWords(scenario: string | null | undefined): string {
@@ -32,7 +32,24 @@ export function gateDone(scenario: string | null | undefined): string {
   return all.length > 1 ? `${all.slice(0, -1).join(', ')} and ${all.at(-1)}` : all[0];
 }
 
-export interface RunSays { title?: string; line: string; press: { words: string; type: 'startAnyway' | 'startRetry' } | null }
+/** The run is through, or was cut off, and not all that should run was seen running. */
+export const runShort = (run: Starting | null | undefined): run is Starting => !!run && !run.held && !run.live && run.up < run.of;
+
+/** What is missing, in words: the one program by its name, or how many run. Null when nothing is. */
+export function missingWords(run: Starting): string | null {
+  // Read back after a restart: what ran is looked for first.
+  if (run.missing.length === 0) return runShort(run) ? 'Checking what runs' : null;
+  if (run.missing.length > 1 || run.live) return `${run.up} of ${run.of} running`;
+  const t = run.tools.find((x) => x.id === run.missing[0])!;
+  if (t.why === 'changed') return `${startName(t)} changed`;
+  return t.state === 'cantTell' ? `Can't tell if ${startName(t)} runs` : t.state === 'didntStart' ? `${startName(t)} didn't start` : `${startName(t)} is not running`;
+}
+
+/** The run with nothing missing: "3 running, 2 closed by you". */
+export const doneWords = (run: Starting): string =>
+  [run.up > 0 || !(run.closed || run.leftOut) ? `${run.up} running` : null, run.closed ? `${run.closed} closed by you` : null, run.leftOut ? `${run.leftOut} left out` : null].filter(Boolean).join(', ');
+
+export interface RunSays { title?: string; line: string; press: { words: string; type: 'startAnyway' } | null }
 
 /** The one line over the programs, with the one press that helps; null while the programs speak for themselves. */
 export function runSays(run: Starting, scenario: string | null | undefined): RunSays | null {
@@ -46,9 +63,9 @@ export function runSays(run: Starting, scenario: string | null | undefined): Run
   }
   const next = run.next ?? 'the next app';
   if (run.sim === 'waiting') return { line: `Waiting for MSFS, then ${next}.`, press: null };
-  const retry = { words: 'Try again', type: 'startRetry' as const };
-  if (run.sim === 'notReady') return { line: `MSFS was not ready after 15 minutes. ${next} has not started.`, press: retry };
-  if (run.sim === 'closed') return { line: `MSFS closed. ${next} has not started.`, press: retry };
+  // The press is "Start the rest", and it is in its ask.
+  if (run.sim === 'notReady') return { line: `MSFS was not ready after 15 minutes. ${next} has not started.`, press: null };
+  if (run.sim === 'closed') return { line: `MSFS closed. ${next} has not started.`, press: null };
   return null;
 }
 

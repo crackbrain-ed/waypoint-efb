@@ -165,7 +165,13 @@
       "heldFor": "booking",
       "skipped": false,
       "sim": null,
-      "next": null
+      "next": null,
+      "up": 0,
+      "of": 4,
+      "missing": [],
+      "canRest": false,
+      "closed": 0,
+      "leftOut": 0
     },
     "checks": [
       {

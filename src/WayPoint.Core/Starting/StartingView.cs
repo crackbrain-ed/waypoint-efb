@@ -20,6 +20,23 @@ public sealed record StartingView(bool Live, bool CoversSim, IReadOnlyList<Start
 
     /// <summary>The name of the first program that waits for MSFS, with <see cref="Sim"/>.</summary>
     public string? Next { get; init; }
+
+    /// <summary>
+    /// How many of the programs that should run were seen running, and how many should. Switched off in Flows and closed by
+    /// the pilot are not among them.
+    /// </summary>
+    public int Up { get; init; }
+    public int Of { get; init; }
+
+    /// <summary>The ids that should run, don't, and that wayPoint is not at.</summary>
+    public IReadOnlyList<string> Missing { get; init; } = [];
+
+    /// <summary>"Start the rest" can be pressed.</summary>
+    public bool CanRest { get; init; }
+
+    /// <summary>How many the pilot closed the ask of, and how many are switched off in Flows.</summary>
+    public int Closed { get; init; }
+    public int LeftOut { get; init; }
 }
 
 /// <param name="State">waiting, starting, running, wasRunning, withSim, didntStart, cantTell or left.</param>

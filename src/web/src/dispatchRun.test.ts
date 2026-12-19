@@ -3,10 +3,11 @@ import assert from 'node:assert/strict';
 import { after, test } from 'node:test';
 import { askQueue } from './asks.ts';
 import { runRows, together, withoutPress } from './dispatchRun.ts';
-import { CANT_TELL } from './flyModel.ts';
-import type { PlanAsk, Snapshot } from './state.ts';
+import { CANT_TELL, chainProgress } from './flyModel.ts';
+import { doneWords, missingWords } from './startRun.ts';
+import type { PlanAsk, Snapshot, Starting, StartingTool } from './state.ts';
 import { act, close, render, type Page } from './testing/dom.ts';
-import { load } from './testing/snapshots.ts';
+import { load, startingNames, type Name } from './testing/snapshots.ts';
 
 after(close);
 
@@ -33,12 +34,14 @@ const apps = (page: Page) => page.all('.fx-apps__row').map((r) => `${r.querySele
 
 test('the ticket is the page: no ask bar, no cards, no second line in the header, and one filled button at most', () => {
   for (const name of ['starting-held-booking', 'starting-held-filing', 'starting-held-skipped', 'starting-waits-sim', 'starting-sim-not-ready', 'starting-sim-closed',
-    'starting-tools', 'starting-one-failed', 'starting-just-fly', 'dispatch-booking-ask'] as const) {
+    'starting-tools', 'starting-one-failed', 'starting-just-fly', 'starting-held-after-restart', 'starting-stopped-halfway', 'starting-gone', 'starting-one-refused',
+    'starting-failed-sim-closed', 'starting-ask', 'starting-sim-admin', 'dispatch-booking-ask'] as const) {
     const page = render(load(name));
     assert.equal(page.all('.fx-pass--run').length, 1, name);
     assert.equal(page.all('.wp-app__bar, .wp-ask, .fx-how, .wp-run, .wp-place__line').length, 0, name);
     assert.ok(filled(page).length <= 1, `${name}: ${filled(page)}`);
     assert.equal(openRow(page).length, 1, name);
+    assert.ok(page.all('.fx-step__do button').every((b) => b.classList.contains('wp-button--lg') || b.closest('.wp-menu')), name);
     page.unmount();
   }
 });
@@ -152,19 +155,161 @@ test('the apps are inside Start, in order; one that only waits says nothing', as
   assert.deepEqual(page.all('.fx-apps__cap').map((c) => c.textContent), ['After MSFS is ready']);
   page.unmount();
   for (const [name, line, word, sim] of [
-    ['starting-sim-not-ready', 'MSFS was not ready after 15 minutes. REX Atmos Core has not started.', 'MSFS not ready', 'Not ready'],
-    ['starting-sim-closed', 'MSFS closed. REX Atmos Core has not started.', 'MSFS closed', 'Not running'],
+    ['starting-sim-not-ready', 'Still to start: REX Atmos Core and BeyondATC. MSFS was not ready after 15 minutes.', 'MSFS not ready', 'Not ready'],
+    ['starting-sim-closed', 'Still to start: MSFS 2024, REX Atmos Core and BeyondATC. MSFS closed.', 'MSFS closed', 'Not running'],
   ] as const) {
     page = render(load(name));
     assert.equal(say(page), line);
     assert.equal(page.text('.fx-step[data-tone="failed"] .fx-step__word'), word);
     assert.deepEqual(apps(page).slice(2, 4), [`${sim}|MSFS 2024`, 'Not started|REX Atmos Core']);
-    assert.deepEqual(filled(page), ['Try again']);
-    page.click(page.button('Try again'));
+    assert.deepEqual(filled(page), ['Start the rest']);
+    page.click(page.button('Start the rest'));
     await tick();
-    assert.deepEqual(page.planned, [{ type: 'startRetry' }]);
+    assert.deepEqual(page.planned, [{ type: 'startRest' }]);
     page.unmount();
   }
+});
+
+const startRow = (page: Page) => rows(page).find((r) => r.startsWith('Start '));
+
+test('the Start step is done only when nothing is missing, and says what is', () => {
+  const at = (name: Name, change: Partial<Starting> = {}) => {
+    const s = load(name);
+    Object.assign(s.flight!.starting!, change);
+    const page = render(s);
+    const row = [startRow(page)!.split(' / ').slice(1).join(': '), page.all('.fx-step[data-row="all"]').length];
+    page.unmount();
+    return row;
+  };
+  assert.deepEqual(at('starting-held-after-restart'), ['waiting: Waiting for the filing', 0]);
+  assert.deepEqual(at('starting-tools'), ['working: 2 of 4 running', 0]);
+  assert.deepEqual(at('starting-stopped-halfway'), ['needs: 0 of 4 running', 0]);
+  assert.deepEqual(at('starting-gone'), ['needs: 1 of 4 running', 0]);
+  assert.deepEqual(at('starting-one-refused'), ["needs: vPilot didn't start", 0]);
+  assert.deepEqual(at('starting-ask'), ["needs: vPilot didn't start", 0]);
+  assert.deepEqual(at('starting-sim-closed'), ['needs: MSFS closed', 0]);
+  const run = load('starting-one-refused').flight!.starting!;
+  const says = (change: Partial<Starting>) => missingWords({ ...run, ...change });
+  const one = (id: string, state: StartingTool['state']) => says({ missing: [id], tools: [{ id, state, why: null }] });
+  assert.deepEqual([one('msfs2024', 'left'), one('vpilot', 'cantTell')], ['MSFS 2024 is not running', "Can't tell if vPilot runs"]);
+  // Read back after a restart, and not looked for yet.
+  assert.equal(says({ missing: [], up: 0 }), 'Checking what runs');
+  assert.equal(says({ missing: [], up: 4 }), null);
+  assert.deepEqual([doneWords({ ...run, up: 3, closed: 2 }), doneWords({ ...run, up: 4, leftOut: 1 }), doneWords({ ...run, up: 0, closed: 1 })],
+    ['3 running, 2 closed by you', '4 running, 1 left out', '1 closed by you']);
+});
+
+test('no run with something missing has a tick or says it is done', () => {
+  for (const name of startingNames) {
+    const s = load(name);
+    const start = chainProgress(s, '').find((c) => c.id === 'start')!;
+    const { up, of, live, held } = s.flight!.starting!;
+    if (up < of || live || held) assert.notEqual(start.state, 'done', name);
+    assert.doesNotMatch(start.tool, /^Started$/, name);
+  }
+  const s = load('starting-one-refused');
+  Object.assign(s.flight!.starting!, { up: 4, missing: [], canRest: false });
+  s.flight!.asks = s.flight!.asks!.filter((a) => a.id !== 'startRest' && !a.inRest);
+  assert.deepEqual(chainProgress(s, '').filter((c) => c.id === 'start').map((c) => [c.state, c.tool]), [['done', '4 running']]);
+});
+
+test('Start the rest is the one filled button; one alone, all that run already and Not this time are behind Other ways', async () => {
+  const page = render(load('starting-stopped-halfway'));
+  assert.deepEqual(filled(page), ['Start the rest']);
+  assert.equal(say(page), 'Still to start: Active Sky, MSFS 2024, vPilot and Pegasus. wayPoint closed before it was done.');
+  page.click(page.button('Other ways'));
+  assert.deepEqual(page.all('#ask-ways button').map((b) => b.textContent),
+    ['Start Active Sky myself', 'Start MSFS 2024 myself', 'Start vPilot myself', 'Start Pegasus myself', 'They run already', 'Not this time']);
+  page.click(page.button('Start vPilot myself'));
+  assert.equal(say(page), 'Start vPilot. wayPoint closed before it started this. Start it yourself.');
+  assert.deepEqual(filled(page), ['Done']);
+  page.click(page.button('Done'));
+  await tick();
+  page.click(page.button('Other ways'));
+  page.click(page.button('Start the rest'));
+  await tick();
+  assert.deepEqual(page.planned, [{ type: 'done', ask: 'startVpilot' }, { type: 'startRest' }]);
+  page.unmount();
+});
+
+test('an MSFS only the pilot can start is spoken of alone, and the others are said to follow', () => {
+  const page = render(load('starting-sim-admin'));
+  assert.equal(startRow(page), "Start / needs / MSFS 2024 didn't start");
+  assert.equal(say(page), 'It asks for administrator rights, which wayPoint never gives. Start it yourself. vPilot and Pegasus start by themselves once MSFS is ready.');
+  assert.deepEqual(filled(page), ['It runs already']);
+  assert.doesNotMatch(page.text('.fx-pass--run'), /They run already|Other ways|Start the rest/);
+  assert.ok(page.button('Not this time'));
+  page.unmount();
+});
+
+test('while the others still start, one that failed is told of, with nothing to press', () => {
+  const s = load('starting-one-failed');
+  assert.ok(s.flight!.starting!.live);
+  assert.deepEqual(s.flight!.asks!.filter((a) => a.id.startsWith('start') && a.state !== 'seen').map((a) => a.id), []);
+  s.flight!.asks = [];
+  const page = render(s);
+  assert.match(startRow(page)!, /^Start \/ working \/ \d of 4 running/);
+  assert.equal(say(page), "vPilot didn't start.");
+  assert.ok(apps(page).includes("Didn't start|vPilot"));
+  assert.deepEqual(filled(page), []);
+  page.unmount();
+});
+
+test('a changed app has its notice, and the step sends the pilot there', () => {
+  const s = load('starting-one-refused');
+  const run = s.flight!.starting!;
+  Object.assign(run, { missing: ['volanta'], canRest: false });
+  run.tools = [...run.tools.map((t) => ({ ...t, state: 'running' as const })), { id: 'volanta', name: 'Volanta', state: 'didntStart', why: 'changed', afterSim: false }];
+  s.flight!.asks = s.flight!.asks!.filter((a) => a.id !== 'startRest' && !a.inRest);
+  let page = render(s);
+  assert.equal(startRow(page), 'Start / needs / Volanta changed');
+  // Another step is open: Start can still be looked into.
+  page.click('.fx-step[data-row="start"] button');
+  assert.match(page.text('.fx-step[data-row="start"] .fx-step__say'), /^Volanta changed\. Answer its notice\.$/);
+  page.unmount();
+  s.flight!.asks = [];
+  page = render(s);
+  assert.equal(say(page), 'Volanta changed. Answer its notice.');
+  assert.doesNotMatch(page.text('.fx-pass--run'), /It runs already|Start the rest/);
+  page.unmount();
+});
+
+test('where wayPoint can start none of it, there is no Start the rest', async () => {
+  const page = render(load('starting-ask'));
+  assert.deepEqual(filled(page), ['It runs already']);
+  assert.match(say(page), /^It asks for administrator rights, which wayPoint never gives\. Start it yourself\.$/);
+  assert.doesNotMatch(page.text('.fx-pass--run'), /Start the rest/);
+  page.click(page.button('It runs already'));
+  await tick();
+  page.click(page.button('Not this time'));
+  await tick();
+  assert.deepEqual(page.planned, [{ type: 'done', ask: 'startRest' }, { type: 'skip', ask: 'startRest' }]);
+  page.unmount();
+});
+
+test('off the ticket the same ask holds the bar, with the same one filled button and one count', async () => {
+  for (const name of ['starting-stopped-halfway', 'starting-gone', 'starting-one-refused', 'starting-failed-sim-closed', 'starting-sim-closed', 'starting-sim-not-ready', 'starting-ask'] as const) {
+    const s = load(name);
+    s.stage = { ...s.stage, id: 'taxiOut' };
+    const page = render(s);
+    assert.deepEqual(filled(page), [name === 'starting-ask' ? 'It runs already' : 'Start the rest'], name);
+    assert.ok(page.all('.wp-ask__actions button:not([role="menuitem"])').every((b) => b.classList.contains('wp-button--lg')), name);
+    assert.doesNotMatch(page.text(), /Try again/, name);
+    const queue = askQueue(s, null);
+    assert.equal(queue.current!.id, 'startRest', name);
+    assert.ok([...queue.later, ...queue.items.filter((i) => i.state !== 'closed')].every((i) => !i.ask?.inRest), name);
+    page.unmount();
+  }
+  const s = load('starting-gone');
+  s.stage = { ...s.stage, id: 'taxiOut' };
+  const page = render(s);
+  page.click(page.button('Other ways'));
+  page.click(page.button('Start vPilot myself'));
+  assert.deepEqual(page.all('.wp-ask__actions > button').map((b) => b.textContent), ['Not this time', 'Start the rest', 'Done']);
+  page.click(page.button('Start the rest'));
+  await tick();
+  assert.deepEqual(page.planned, [{ type: 'startRest' }]);
+  page.unmount();
 });
 
 test('the start order can be looked into before its time, and has no press there', () => {

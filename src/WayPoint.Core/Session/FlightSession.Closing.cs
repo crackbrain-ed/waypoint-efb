@@ -21,7 +21,11 @@ public sealed partial class FlightSession
     public void AirlineAirportSeen(Booking.AirlineAirport? airport) => _airlineAirport = airport;
 
     /// <summary>The open notices of the pilot's apps. They are no part of a flight.</summary>
-    public void AppsSeen(IReadOnlyList<AppNoticeView> notices) => _appNotices = notices.Count > 0 ? notices : null;
+    public void AppsSeen(IReadOnlyList<AppNoticeView> notices)
+    {
+        _appNotices = notices.Count > 0 ? notices : null;
+        Run?.NoticesAre(notices.Where(n => n.Kind == "changed").Select(n => n.Id).ToHashSet());
+    }
 
     /// <summary>What the pages are told about closing the tools. It is no part of the flight.</summary>
     public void ClosingSeen(Closing.ClosingView? view)

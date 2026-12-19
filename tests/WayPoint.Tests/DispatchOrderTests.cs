@@ -210,7 +210,7 @@ public sealed class DispatchOrderTests
     }
 
     [Fact]
-    public async Task A_held_run_after_a_restart_asks()
+    public async Task A_held_run_goes_on_after_a_restart_once_the_pilot_says_so()
     {
         var run = new Run();
         using var folder = new TempFolder();
@@ -227,8 +227,8 @@ public sealed class DispatchOrderTests
         await host.Ok($"/api/flights/{id}/asks/makePlan/skip");
         await host.Ok($"/api/flights/{id}/starting/anyway");
         await Turns(host, run);
-        Assert.Empty(run.Starter.Asked);
-        Assert.NotEqual("none", (await Flight(host)).Ask("startMsfs"));
+        Assert.Equal([ToolId.ActiveSky, ToolId.Msfs2024], run.Starter.Asked);
+        Assert.Equal("none", (await Flight(host)).Ask("startMsfs"));
     }
 
     private static (FixedApps Pc, AppsParts Parts) Pc()
