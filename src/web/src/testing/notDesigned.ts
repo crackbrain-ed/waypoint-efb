@@ -209,6 +209,10 @@ export const notDesigned: NotDesigned[] = [
   // Before off blocks the bar ends in "More" for "Cancel this flight", which is placed without a frame.
   { frames: ['04 f36', '04 f17', '04 f10 vatsim', '04 f29 vatsim', ...['f35', 'f8', 'f9', 'f17', 'f18', 'f23', 'f29'].map((f) => `04 ${f} plan`)], selector: '.wp-action-bar__actions', kind: 'added', reason: 'Cancel this flight is offered until the aircraft leaves the blocks; the frames draw no menu there.' },
 
+  // From off blocks on "More" also ends the flight, which is placed without a frame.
+  { frames: ['05 f1', '05 f7', '05 f1 plan', '05 f7 plan', '05 f1 vatsim'], selector: '.wp-action-bar__actions', kind: 'added', reason: 'End this flight is offered while a flight is open and can no longer be cancelled; the taxi frames draw no menu.' },
+  { frames: ['06 f1', '06 f15', '06 f16', ...['05 f2', '05 f3', '05 f5'].map((f) => `${f} plan`), ...['05 f3', '05 f5'].map((f) => `${f} vatsim`)], selector: '.wp-menu__item--danger', kind: 'added', reason: 'End this flight is offered while a flight is open and can no longer be cancelled; the frames draw the menu without it.' },
+
   // The scores, the notes, the approach and the first flight.
   { frames: ['11 f2 landing', '11 f8 landing', '11 f6'], selector: '.wp-score__part:nth-of-type(n+4) .wp-score__max, .wp-score__part:nth-of-type(n+4) .wp-score__fill', kind: 'omitted', reason: 'Aiming zone and centreline are left out without runway data: no points and no filled bar.' },
   { frames: ['11 f2 landing', '11 f8 landing', '11 f6'], selector: '.wp-score__part:nth-of-type(n+4) .wp-score__points > .wp-icon', kind: 'added', reason: 'A left out part carries the icon of what cannot be told.' },
@@ -283,6 +287,7 @@ export const needsFrame: { what: string; reason: string }[] = [
   { what: 'The first-run PIN step', reason: 'Placed without a frame, owner to confirm.' },
   { what: 'The lock button in the headers', reason: 'Placed without a frame, owner to confirm.' },
   { what: 'The More menu with Cancel this flight in the bar of Prepare', reason: 'Placed without a frame (menu pattern 06 f16), owner to confirm.' },
+  { what: 'The End this flight item and its dialog', reason: 'Placed without a frame (menu pattern 06 f16, dialog pattern 06 f5), owner to confirm.' },
   { what: 'The Cancel this flight? dialog and its danger button', reason: 'Placed without a frame (pattern 06 f5), owner to confirm.' },
   { what: 'The search field, the no-match line and the fixed last entry of the aircraft list', reason: 'Placed without a frame, owner to confirm.' },
   { what: 'The livery and airline in each aircraft entry', reason: 'Placed without a frame, owner to confirm.' },

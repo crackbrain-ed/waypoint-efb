@@ -77,6 +77,9 @@ public sealed record AskView(
     /// <summary>On the connect ask, only while another pilot is online with the callsign: whether "Connect anyway" may be pressed.</summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public bool? Anyway { get; init; }
+    /// <summary>The line is wayPoint's own about vPilot, shown in place of the page's. Left out when false.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public bool Said { get; init; }
     /// <summary>"Start the rest" covers this start ask, which stands behind it. Left out when false.</summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
     public bool InRest { get; init; }

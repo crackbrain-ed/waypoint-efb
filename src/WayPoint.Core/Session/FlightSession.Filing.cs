@@ -52,8 +52,8 @@ public sealed partial class FlightSession
 
     /// <summary>Why this flight can no longer be filed by wayPoint; null while it can.</summary>
     private static FilingStep? Unfit(StoredFlight flight, PlanFlow plan) =>
-        flight.State.MovedUnseen || flight.Stages.Any(s => s.Stage is not (null or Stages.FlightStage.Prepare))
-        || flight.State.Filing?.PlanId != plan.Picked?.RequestId ? new(FilingAt.NoLongerFits)
+        flight.State.MovedUnseen || flight.Stages.Any(s => s.Stage is not (null or Stages.FlightStage.Prepare)) ? new(FilingAt.Moved)
+        : flight.State.Filing?.PlanId != plan.Picked?.RequestId ? new(FilingAt.NoLongerFits)
         // A booked flight's plan that is not the booking's says what differs: the plan's value, then the booking's.
         : plan.BookingDifference is { } d ? new(FilingAt.ChecksDiffer, d.Field, d.Planned, d.Booked)
         : !plan.FilingChecksPass ? new(FilingAt.ChecksDiffer) : null;
@@ -113,6 +113,7 @@ public sealed partial class FlightSession
         if (AwayFiling(id) is { } away) return MayFileAgain(away, planId, now);
         if (FilingAsk(id) is not var (flight, plan)) return false;
         if (flight.State.Filing is not { PressedAt: null } record) return false;
+        if (Unfit(flight, plan) is { At: FilingAt.Moved }) return Held(FilingAt.Moved);
         if (record.PlanId != planId || _filingByHand == id || Unfit(flight, plan) is not null
             || plan.Picked is not { } picked || Network is not { } network) return Held(FilingAt.NoLongerFits);
         if (!network.Fresh(now)) return Held(FilingAt.Unread);

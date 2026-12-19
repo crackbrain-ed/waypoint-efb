@@ -13,7 +13,7 @@ public enum FilingAt
     OtherFiling, ChecksDiffer, NoText, TextDiffers, Unread, StillConnected,
     // Stopped.
     Differs, Missing, PageError, NoButton, ButtonOff, PageChanged,
-    NoAnswer, NoLongerFits, NotRecorded, Closed, NoRuntime, CantTell,
+    NoAnswer, NoLongerFits, Moved, NotRecorded, Closed, NoRuntime, CantTell,
     // wayPoint's own limit: Shown says when it may again.
     Limited,
 }

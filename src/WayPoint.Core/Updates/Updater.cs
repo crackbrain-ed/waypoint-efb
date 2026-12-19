@@ -53,7 +53,7 @@ public sealed class Updater(IUpdateSource source, ILatestSource? latest, Program
     public static readonly TimeSpan AfterFlight = TimeSpan.FromMinutes(1);
     /// <summary>An answer this young serves again: the limiter lets no second read through.</summary>
     private static readonly TimeSpan Fresh = TimeSpan.FromMinutes(1);
-    public const string FlightOpenReason = "wayPoint updates after the flight. Finish or cancel the flight first.";
+    public const string FlightOpenReason = "wayPoint updates after the flight. Finish it, or end it on Fly, under More.";
     public const string NothingReadyReason = "No update is ready.";
 
     public enum Result { Started, FlightOpen, NothingReady }

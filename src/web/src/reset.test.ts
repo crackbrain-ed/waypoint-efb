@@ -13,7 +13,7 @@ const outline = (kind: 'settings' | 'everything') => ({
   untouched: ['The vPilot plugin: remove it from the vPilot line in Flows if you want it gone', 'Bookings, plans and filings on vAMSYS, SimBrief and VATSIM: nothing is cancelled'],
 });
 const view = (allowed = true): ResetView => ({
-  allowed, reason: allowed ? null : 'Reset is off during a flight. Finish or cancel the flight first.',
+  allowed, reason: allowed ? null : 'Reset is off during a flight. Finish it, or end it on Fly, under More.',
   settings: outline('settings'), everything: outline('everything'), eraseWord: 'erase',
 });
 

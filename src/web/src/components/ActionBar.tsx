@@ -27,14 +27,15 @@ export function NextBar({ icon, title, line, children }: { icon: string; title: 
 }
 
 /** The quiet actions of the bar. Null handlers leave their item out. */
-function More({ onRecord, onCancel, onLeave }: {
+function More({ onRecord, onCancel, onEnd, onLeave }: {
   onRecord: ((from: HTMLElement) => void) | null; onCancel: (() => void) | null;
+  onEnd: (() => void) | null;
   /** Set while the pilot may step away from VATSIM. */
   onLeave?: (() => void) | null;
 }) {
   const popups = usePopup();
   const open = popups.open === 'more';
-  if (!onRecord && !onCancel) return null;
+  if (!onRecord && !onCancel && !onEnd) return null;
   return (
     <div className="wp-action-bar__actions">
       {onLeave && <button type="button" className="wp-button wp-button--ghost" onClick={onLeave}>Step away</button>}
@@ -55,22 +56,29 @@ function More({ onRecord, onCancel, onLeave }: {
               <Icon name="x" />Cancel this flight
             </button>
           )}
+          {onEnd && (
+            <button type="button" className="wp-menu__item wp-menu__item--danger" role="menuitem" onClick={onEnd}>
+              <Icon name="stopped" />End this flight
+            </button>
+          )}
         </div>
       </div>
     </div>
   );
 }
 
-export function ActionBar({ screen, asks, waiting, interruptedAt, onRecord, onCancel, onLeave, said }: {
+export function ActionBar({ screen, asks, waiting, interruptedAt, onRecord, onCancel, onEnd = null, onLeave, said }: {
   screen: Screen; asks: { bar: ReactNode; queue: ReactNode }; waiting: Waiting | null; interruptedAt: string | null; onRecord: (from: HTMLElement) => void;
   /** Set while the flight can be cancelled. */
   onCancel: (() => void) | null;
+  /** Set while it is open and can't be cancelled. */
+  onEnd?: (() => void) | null;
   onLeave?: (() => void) | null;
   /** A quiet line in place of the stage's own. */
   said?: { icon: string; text: string } | null;
 }) {
   if (asks.bar) {
-    return <BarFrame>{asks.bar}{asks.queue}<More onRecord={null} onCancel={onCancel} /></BarFrame>;
+    return <BarFrame>{asks.bar}{asks.queue}<More onRecord={null} onCancel={onCancel} onEnd={onEnd} /></BarFrame>;
   }
   if (waiting) {
     return (
@@ -107,7 +115,7 @@ export function ActionBar({ screen, asks, waiting, interruptedAt, onRecord, onCa
         <span className="wp-action-bar__icon"><Icon name={interruptedAt ? 'gap' : bar.icon} /></span>
         <span className="wp-action-bar__text">{text}</span>
       </p>
-      {!interruptedAt && <More onRecord={screen.more ? onRecord : null} onCancel={onCancel} onLeave={onLeave} />}
+      {!interruptedAt && <More onRecord={screen.more ? onRecord : null} onCancel={onCancel} onEnd={onEnd} onLeave={onLeave} />}
       {asks.queue}
     </BarFrame>
   );

@@ -35,7 +35,7 @@ export function stepOfAsk(item: AskItem, scenario: string | null | undefined): C
 
 /** wayPoint is at it, and there is nothing to press. */
 export const askWorks = (ask: PlanAsk): boolean =>
-  ask.window === 'working' || (ask.window === 'booked' && !ask.reads) || (ask.id === 'connect' && !!ask.said);
+  ask.window === 'working' || (ask.window === 'booked' && !ask.reads) || (ask.id === 'connect' && !!ask.countdown);
 
 function startWord(run: Starting | null | undefined): string | null {
   if (!run) return null;

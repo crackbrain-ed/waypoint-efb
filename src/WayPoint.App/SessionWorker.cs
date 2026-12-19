@@ -612,6 +612,9 @@ public sealed partial class SessionWorker : IAsyncDisposable, ISessionCommands
 
     public Task<(CommandResult Result, Snapshot Snapshot)> CancelAsync(string id) => Command((s, now) => s.Cancel(id, now));
 
+    /// <summary>"End this flight", while it is open: kept as incomplete.</summary>
+    public Task<(CommandResult Result, Snapshot Snapshot)> EndAsync(string id) => Command((s, now) => s.End(id, now));
+
     public Task<(CommandResult Result, DebriefView? Debrief)> DebriefAsync(string id) => Command((s, now) => s.Debrief(id, now));
 
     public Task<(CommandResult Result, Snapshot Snapshot)> OpenPlanPageAsync(string id) => Command((s, _) =>
