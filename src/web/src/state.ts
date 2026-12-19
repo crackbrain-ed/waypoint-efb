@@ -251,7 +251,7 @@ export interface PlanAsk {
   said?: boolean;
   /** Off blocks and Pegasus is still to be started. */
   amber: boolean;
-  /** The booking ask while wayPoint books in its own window. Left out when the switch is off. */
+  /** The booking ask while wayPoint books in its own window; `working` on the connect ask while wayPoint is at it. Left out when the switch is off. */
   window?: 'working' | 'waiting' | 'stopped' | 'booked' | 'limited';
   /** One value is not the same on the page as in the flight: both sides, with the words around them. */
   differs?: { said: string; then: string; here: DifferenceSide; there: DifferenceSide };
@@ -269,7 +269,7 @@ export interface PlanAsk {
   reads?: boolean;
   /** The plan may be filed already: the ask does not offer to file it again. Left out when false. */
   mayBeFiled?: boolean;
-  /** A booking that failed may be tried again: wayPoint looks first, then books. On the filing ask: its window works again later. */
+  /** A booking that failed may be tried again: wayPoint looks first, then books. On the filing ask: its window works again later. On the connect ask: vPilot refused, and wayPoint asks it once more. */
   canRetry?: boolean;
   /** What became of wayPoint's own press in Pegasus. Left out when there is nothing to say. */
   note?: string;

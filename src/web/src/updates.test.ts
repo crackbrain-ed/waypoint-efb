@@ -58,7 +58,7 @@ test('A phone has nothing to press for the update', () => {
 
 test('The presses on About post once each, and a refusal is shown', async () => {
   const posted: string[] = [];
-  const reason = 'wayPoint updates after the flight. Finish or cancel the flight first.';
+  const reason = 'wayPoint updates after the flight. Finish it, or end it on Fly, under More.';
   const { host, done } = about(newer, { press: async (what: string) => { posted.push(what); if (what === 'install') throw new Error(reason); } });
   const [install, check] = host.querySelectorAll('button');
   await act(async () => { check.click(); });

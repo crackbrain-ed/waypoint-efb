@@ -205,7 +205,11 @@ export type PlanPost =
   | { type: 'track' }
   // Another pilot is online with the callsign: the countdown to connecting starts all the same.
   | { type: 'connectAnyway' }
+  // vPilot refused to connect: the countdown starts once more.
+  | { type: 'connectAgain' }
   | { type: 'clearMessages' }
+  // "End this flight", wherever it is: it is kept as incomplete.
+  | { type: 'endNow' }
   // "Step away" and each press in its bar.
   | { type: 'away'; press: 'leave' | 'now' | 'stay' | 'back' | 'connect' | 'file' | 'keep' | 'cancel' | 'end' }
   // Brings Pegasus's window forward, or starts it; nothing is written into it.
@@ -226,7 +230,9 @@ export function postPlan(flightId: string, what: PlanPost): Promise<Snapshot> {
   if (what.type === 'pegasusOpen') return post<Snapshot>(`${flight}/pegasus/open`);
   if (what.type === 'startAnyway') return post<Snapshot>(`${flight}/starting/anyway`);
   if (what.type === 'startRest') return post<Snapshot>(`${flight}/starting/rest`);
+  if (what.type === 'connectAgain') return post<Snapshot>(`${flight}/vpilot/again`);
   if (what.type === 'connectAnyway') return post<Snapshot>(`${flight}/vpilot/anyway`);
+  if (what.type === 'endNow') return post<Snapshot>(`${flight}/end-now`);
   if (what.type === 'clearMessages') return post<Snapshot>(`${flight}/messages/clear`);
   if (what.type === 'away') return post<Snapshot>(`${flight}/away/${what.press}`);
   if (what.type === 'track') return post<Snapshot>(`${flight}/network/track`);

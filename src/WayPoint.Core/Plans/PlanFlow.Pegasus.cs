@@ -69,6 +69,9 @@ public sealed partial class PlanFlow
     {
         line = line.Replace(" wayPoint can't press this for you: Pegasus has no way in.", "", StringComparison.Ordinal)
             .Replace(" wayPoint never files it for you.", "", StringComparison.Ordinal);
+        // Off blocks the start is the pilot's: by then wayPoint's own words are gone.
+        if (open && (id == AskId.RefreshPegasus ? words.Refresh : id == AskId.StartPegasus ? words.Start : null) is { } own)
+            return (own.Title, own.Line, own.Note);
         if (!open || words.Ask != id) return (title, line, null);
         return words.Title is { } send ? (send, "The summary is open in Pegasus: press Submit there.", words.Note)
             : (title, words.Line ?? line, words.Note);

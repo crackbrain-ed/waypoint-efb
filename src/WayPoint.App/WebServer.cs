@@ -159,6 +159,7 @@ public static class WebServer
         app.MapPost("/api/flights/{id}/next", async (string id, HttpRequest request) =>
             Answer(await worker.FlyOnAsync(id, (await Body<NextBody>(request))?.Disconnect == true)));
         app.MapPost("/api/flights/{id}/cancel", async (string id) => Answer(await worker.CancelAsync(id)));
+        app.MapPost("/api/flights/{id}/end-now", async (string id) => Answer(await worker.EndAsync(id)));
         app.MapGet("/api/flights/{id}/debrief", async (string id) =>
         {
             var (result, debrief) = await worker.DebriefAsync(id);
@@ -219,6 +220,7 @@ public static class WebServer
             (await Body<KeepBody>(request))?.Round is { } round
                 ? Answer(await worker.StopVPilotAsync(id, round)) : Refusal(CommandResult.VPilotOver));
         app.MapPost("/api/flights/{id}/vpilot/anyway", async (string id) => Answer(await worker.ConnectAnywayAsync(id)));
+        app.MapPost("/api/flights/{id}/vpilot/again", async (string id) => Answer(await worker.ConnectAgainAsync(id)));
         app.MapPost("/api/flights/{id}/away/{press}", async (string id, string press) =>
             press.All(char.IsAsciiLetterLower) && Enum.TryParse<AwayPress>(press, true, out var named)
                 ? Answer(await worker.AwayAsync(id, named)) : Refusal(CommandResult.AwayOver));
@@ -737,7 +739,7 @@ public static class WebServer
         CommandResult.BadCallsign => Failure(400, "bad-callsign", "Type the callsign as 2 to 7 letters and digits, or leave it empty."),
         CommandResult.BadDeparture => Failure(400, "bad-departure", "Type the departure time as hours and minutes, like 10:40."),
         CommandResult.UnknownScenario => Failure(400, "unknown-scenario", "wayPoint can't fly that scenario yet."),
-        CommandResult.FlightOpen => Failure(409, "flight-open", "A flight is already open."),
+        CommandResult.FlightOpen => Failure(409, "flight-open", "A flight is still open. Finish it, or end it on Fly, under More."),
         CommandResult.BookingBusy => Failure(409, "booking-busy", "wayPoint is still booking. Nothing was changed."),
         CommandResult.NoFlight => Failure(404, "no-flight", "wayPoint has no such flight."),
         CommandResult.ToolNotFound => Failure(409, "tool-not-found", "wayPoint can't find Pegasus on this PC."),
@@ -752,6 +754,7 @@ public static class WebServer
         CommandResult.NotOnlineFlight => Failure(409, "not-online-flight", "The filing is checked before the flight moves, or only for a flight on VATSIM."),
         CommandResult.NotCancellable => Failure(409, "not-cancellable",
             "This flight can't be cancelled: it has left the blocks, or wayPoint can't tell that it hasn't."),
+        CommandResult.NotOpen => Failure(409, "not-open", "This flight is no longer open. Nothing was changed."),
         CommandResult.BadGoal => Failure(400, "bad-goal", "Pick one or two goals from the list. Nothing was changed."),
         CommandResult.GoalsNotYet => Failure(409, "goals-not-yet", "Goals start after 20 flights."),
         CommandResult.CoachingChanged => Failure(409, "coaching-changed",

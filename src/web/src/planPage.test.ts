@@ -337,8 +337,10 @@ test('More holds Cancel this flight beside an ask and without one, and only whil
   const page = render(quiet);
   assert.equal(page.all('.wp-ask').length, 0);
   assert.ok(page.button('More'));
+  // Once it can't be cancelled it can be ended.
   page.update(withCancel('plan-make', false));
-  assert.throws(() => page.button('More'));
+  page.click(page.button('More'));
+  assert.deepEqual(page.all('#more [role="menuitem"]').map((i) => i.textContent), ['End this flight']);
   page.unmount();
 });
 

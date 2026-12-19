@@ -152,7 +152,7 @@ public sealed partial class PlanFlow
             BookingAt.NoRuntime => "wayPoint's own browser can't run on this PC, so your airline's site is in your browser. Press Create Booking there, then come back and press I've booked it.",
             BookingAt.Limited => $"{step.Shown} Press {BookingAgainWords} then, or book in your browser and press I've booked it.",
             BookingAt.NotRecorded => $"wayPoint can't save right now, so it did not press. {again}",
-            BookingAt.Moved => $"The flight has moved, so wayPoint does not book it. Press {BookingLookWords} to see it there.",
+            BookingAt.Moved => $"An engine ran or the aircraft moved, so wayPoint does not book it. Press {BookingLookWords} to see it there.",
             BookingAt.NotPressed => $"The page changed, so wayPoint did not press. {again}",
             BookingAt.CantTell => $"Can't tell if the booking was made. Press {BookingLookWords} to see.",
             _ => line,

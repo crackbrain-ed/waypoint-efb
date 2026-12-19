@@ -381,16 +381,21 @@ public sealed class VPilotHostTests
     }
 
     [Fact]
-    public async Task A_refusal_leaves_the_ask_with_a_line_and_is_not_tried_again()
+    public async Task A_sim_that_is_not_ready_is_asked_again_and_the_page_is_told()
     {
         await using var run = await Run.Start();
         run.VPilot.Answer = VPilotAnswer.SimNotReady;
         await run.Filed();
         await run.Turns(6);
         await Until(async () => Text(await run.Ask("connect"), "line").Contains("isn't ready"));
-        await run.Turns(20);
         Assert.Single(run.VPilot.Sent);
-        Assert.Equal("current", Text(await run.Ask("connect"), "state"));
+        var ask = await run.Ask("connect");
+        Assert.Equal(("current", "wayPoint connects vPilot", true), (Text(ask, "state"), Text(ask, "title"), ask.GetProperty("said").GetBoolean()));
+        run.VPilot.Answer = VPilotAnswer.Taken;
+        for (var i = 0; i < 60 && run.VPilot.Sent.Count < 2; i++) await run.Turns(1);
+        Assert.Equal(2, run.VPilot.Sent.Count);
+        await run.Turns(60);
+        Assert.Equal(2, run.VPilot.Sent.Count);
     }
 
     [Fact]

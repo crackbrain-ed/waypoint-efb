@@ -1162,7 +1162,7 @@ public sealed class PegasusHandlingTests
         Assert.Empty(run.Presses);
     }
 
-    private const string Moved = "An engine has run or the aircraft has moved, so wayPoint presses nothing in Pegasus.";
+    private const string Moved = "An engine ran or the aircraft moved, so wayPoint presses nothing more in Pegasus.";
 
     [Fact]
     public void Once_the_aircraft_moved_the_open_ask_says_why_nothing_is_pressed_until_tracking_is_seen()
@@ -1174,10 +1174,10 @@ public sealed class PegasusHandlingTests
         run.Turns(Empty, 1);
         run.Facts = moved;
         run.Turns(Empty, 1);
-        Assert.Equal((AskId.StartPegasus, Moved), (run.Handling.Words.Ask, run.Note));
+        Assert.Equal((AskId.StartPegasus, Moved + " Start the flight there yourself."), (run.Handling.Words.Ask, run.Note));
         // No look is due any more, and the words follow the facts all the same.
         Asks(moved with { StartAsk = false });
-        Assert.Equal((AskId.RefreshPegasus, Moved), (run.Handling.Words.Ask, run.Note));
+        Assert.Equal((AskId.RefreshPegasus, Moved + " Press refresh there yourself."), (run.Handling.Words.Ask, run.Note));
         Asks(moved with { RefreshAsk = false, StartAsk = false });
         Assert.Null(run.Note);
         Asks(moved with { Log = Log with { Tracked = 1 } });
@@ -1187,7 +1187,7 @@ public sealed class PegasusHandlingTests
         // Nothing was looked at before it moved.
         var late = new Run(moved);
         Assert.False(late.Handling.Wants(moved, TimeSpan.FromSeconds(1)));
-        Assert.Equal((AskId.StartPegasus, Moved), (late.Handling.Words.Ask, late.Note));
+        Assert.Equal((AskId.StartPegasus, Moved + " Start the flight there yourself."), (late.Handling.Words.Ask, late.Note));
     }
 
     [Theory]

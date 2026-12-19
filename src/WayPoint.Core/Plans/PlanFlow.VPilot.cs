@@ -5,7 +5,8 @@ namespace WayPoint.Core.Plans;
 
 /// <summary>What "Connect vPilot for me" shows on the connect and disconnect asks.</summary>
 /// <param name="Held">"Connect anyway" would start the countdown.</param>
-public sealed record VPilotShown(VPilotCountdown? Counting, VPilotWords Words, bool HoldsDisconnect, bool Held = false);
+/// <param name="Again">"Try again" would ask vPilot once more.</param>
+public sealed record VPilotShown(VPilotCountdown? Counting, VPilotWords Words, bool HoldsDisconnect, bool Held = false, bool Again = false);
 
 public sealed partial class PlanFlow
 {
@@ -55,7 +56,11 @@ public sealed partial class PlanFlow
         if (VPilot is not { } shown || id is not (AskId.Connect or AskId.Disconnect)) return view;
         var connect = id == AskId.Connect;
         if (view.ClosedAt is not null) return view;
-        if ((connect ? shown.Words.Connect : shown.Words.Disconnect) is { } line) view = view with { Line = line };
+        if ((connect ? shown.Words.Connect : shown.Words.Disconnect) is { } line) view = view with { Line = line, Said = true };
+        if (connect) view = view with
+        {
+            Title = shown.Words.ConnectTitle ?? view.Title, CanRetry = shown.Again, Window = shown.Words.ConnectWorks ? "working" : null,
+        };
         if (shown.Counting is not { } c || c.Connect != connect) return view;
         return view with
         {

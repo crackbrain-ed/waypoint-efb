@@ -100,7 +100,7 @@ public sealed class PegasusHandlingRestartTests : IDisposable
         _session.Handle(new SimSampled(At(18), Ground(0, engines: true)));
         Assert.False(_session.PegasusWants(At(18), TimeSpan.FromSeconds(1)));
         var asks = _session.Snapshot(At(18)).Flight!.Asks;
-        Assert.Equal("An engine has run or the aircraft has moved, so wayPoint presses nothing in Pegasus.", Assert.Single(asks, a => a.Note is not null).Note);
+        Assert.Equal("An engine ran or the aircraft moved, so wayPoint presses nothing more in Pegasus. Start the flight there yourself.", Assert.Single(asks, a => a.Note is not null).Note);
     }
 
     [Theory]

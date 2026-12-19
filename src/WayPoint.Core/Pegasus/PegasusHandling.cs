@@ -32,7 +32,14 @@ public sealed record PegasusWords(bool On, AskId? Ask, string? Title, string? No
 
     /// <summary>Instead of the ask's own line, which would tell the pilot to press what may be pressed.</summary>
     public string? Line { get; init; }
+
+    /// <summary>What the Refresh and Start asks say while wayPoint is to press there itself; null leaves the pilot's words.</summary>
+    public PegasusOwnWords? Refresh { get; init; }
+    public PegasusOwnWords? Start { get; init; }
 }
+
+/// <param name="Note">Why the press is held, beside the line.</param>
+public sealed record PegasusOwnWords(string Title, string Line, string? Note = null);
 
 /// <summary>Only while counting down.</summary>
 /// <param name="Step">continue, refresh, next, start, complete or submit.</param>
@@ -84,7 +91,9 @@ public sealed class PegasusHandling(string flightId, PegasusNames names, Func<Pe
     private const string NoSim = "Pegasus hasn't found the sim, so wayPoint didn't press Start Flight.";
     private const string NoticeAgain = "Pegasus shows its notice again, and wayPoint presses Continue only once.";
     private const string StaysListed = "Your booking is listed in Pegasus but did not open. Click it there and wayPoint goes on.";
-    private const string Moved = "An engine has run or the aircraft has moved, so wayPoint presses nothing in Pegasus.";
+    private const string Moved = "An engine ran or the aircraft moved, so wayPoint presses nothing more in Pegasus.";
+    private const string RefreshYourself = " Press refresh there yourself.";
+    private const string StartYourself = " Start the flight there yourself.";
     private const string LookFirst = "Look in Pegasus before you press anything there.";
 
     private static readonly PegasusStep[] Prepares = [PegasusStep.Continue, PegasusStep.Refresh, PegasusStep.Next, PegasusStep.Start];
@@ -162,14 +171,51 @@ public sealed class PegasusHandling(string flightId, PegasusNames names, Func<Pe
             var (ask, note) = _facts switch
             {
                 { OnStand: true } => (AskId.CompletePegasus, complete),
-                { Unmoved: false, Log.Tracked: 0 } p when p.StartAsk || p.RefreshAsk => (p.StartAsk ? AskId.StartPegasus : AskId.RefreshPegasus, Moved),
+                { Unmoved: false, Log.Tracked: 0 } p when p.StartAsk || p.RefreshAsk => p.StartAsk
+                    ? (AskId.StartPegasus, Moved + StartYourself) : (AskId.RefreshPegasus, Moved + RefreshYourself),
                 { Unmoved: false } => (AskId.StartPegasus, start),
                 { RefreshAsk: true } when refresh is not null => (AskId.RefreshPegasus, refresh),
                 _ => (AskId.StartPegasus, start),
             };
             var line = unproven && !send ? LookFirst : null;
-            return new(true, note is null && title is null && line is null ? null : ask, title, note, _holds) { Line = line };
+            return new(true, note is null && title is null && line is null ? null : ask, title, note, _holds)
+                { Line = line, Refresh = OwnWords(PegasusStep.Refresh, PegasusStep.Continue), Start = OwnWords(PegasusStep.Start, PegasusStep.Next) };
         }
+    }
+
+    /// <summary>The words of an ask whose press wayPoint is to make, is making or waits for; null once that is the pilot's.</summary>
+    /// <param name="before">The press that may have to come first.</param>
+    private PegasusOwnWords? OwnWords(PegasusStep step, PegasusStep before)
+    {
+        if (_facts is not { Unmoved: true, Booked: true, Log.Tracked: 0 } f || !Asked(step, f) || !names.Proven(ControlOf(step))
+            || Of(step).State is State.Done or State.Stopped || Of(before).State == State.Stopped) return null;
+        var refresh = step == PegasusStep.Refresh;
+        var title = refresh ? "wayPoint refreshes Pegasus" : "wayPoint starts the flight in Pegasus";
+        if (NoteOf(Of(step).State == State.Waiting ? before : step) is { } at)
+            return Of(step).State == State.Held || Of(before).State == State.Held
+                ? new(title, refresh ? "wayPoint presses refresh in Pegasus for you." : "wayPoint starts the flight in Pegasus for you.", at)
+                : new(title, at + " Nothing to press.");
+        var (wait, byItself) = Waits(step, f);
+        return new(title, wait is not null
+            ? $"{wait} Then wayPoint {(refresh ? "presses refresh" : "starts the flight")} in Pegasus.{(byItself ? " Nothing to press." : "")}"
+            : refresh ? "wayPoint presses refresh in Pegasus for you. Nothing to press."
+            : BookingShows ? "wayPoint starts the flight in Pegasus for you. Nothing to press."
+            : "wayPoint starts the flight in Pegasus once your booking shows there. Nothing to press.");
+    }
+
+    /// <summary>What a press is waiting for, told from the facts of now, and whether that ends without the pilot.</summary>
+    private static (string? Line, bool ByItself) Waits(PegasusStep step, PegasusFacts f)
+    {
+        if (f.SimGone) return ("Waiting for MSFS to run.", true);
+        // Nothing has been looked at yet.
+        if (f is { Running: null, Look: null }) return (null, true);
+        if (f.Running == false || f.Look?.Reach == WindowReach.NotRunning) return ("Waiting for Pegasus to run.", false);
+        if (f.Running is null || f.Look?.Reach == WindowReach.TrayOnly) return ("Waiting for Pegasus's window to open.", true);
+        if (step != PegasusStep.Start) return (null, true);
+        if (f.SimRunning == false) return ("Waiting for the sim to be unpaused.", false);
+        if (f.SimRunning is null) return ("Waiting for data from MSFS.", true);
+        if (!ReadyToStart(f)) return ("Waiting for the aircraft to stand at its departure airport.", false);
+        return f.Look?.Control(PegasusControl.Start) == ControlState.Disabled ? ("Waiting for Pegasus to find the sim.", true) : (null, true);
     }
 
     private string? NoteOf(PegasusStep step) => Of(step) switch
@@ -191,7 +237,7 @@ public sealed class PegasusHandling(string flightId, PegasusNames names, Func<Pe
     public bool Wants(PegasusFacts facts, TimeSpan at)
     {
         // The words follow the facts also when no look is due.
-        _facts = facts with { Look = _facts?.Look };
+        _facts = facts with { Look = _facts?.Look, Running = _facts?.Running, ScreenSeen = _facts?.ScreenSeen ?? false };
         var busy = _steps.Any(s => s.State is State.Counting or State.Pressed);
         if (!busy && !LeftToDo(facts)) return false;
         var every = busy || facts.OnStand ? PegasusRules.LiveEvery : PegasusRules.QuietEvery;
