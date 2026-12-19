@@ -1,0 +1,86 @@
+import type { ReactNode } from 'react';
+import { Icon } from './Icon.tsx';
+import { ToolTile } from './ToolTile.tsx';
+
+export interface AskAction { words: string; go: () => void;
+  /** The thing to do now: filled. One of an ask's buttons at most; all of them are the same size. */
+  primary?: boolean; icon?: string; disabled?: boolean }
+
+/** A value's name, what is shown, and what is copied when that is not what is shown. */
+export type Fact = [name: string, shown: string, copied?: string];
+
+export interface AskProps {
+  /** The tool the ask is at, for its picture. */
+  tool: string;
+  /** Words that tick, after the title and not read out. */
+  count?: string;
+  id?: string; seen?: boolean; title: string; icon: string; tint: string; once?: string; line: ReactNode; values?: [string, string][];
+  /** Values the pilot types into another page: each is pressed to copy. */
+  facts?: Fact[];
+  remind?: string;
+  /** Escalated: amber, with the mismatch icon in the title. */
+  tone?: 'warning';
+  /** The moment that raised the ask, in front of its line. */
+  when?: string;
+  /** Values the pilot pastes elsewhere; one that isn't known has no press. */
+  copies?: [string, string | null][]; onCopy?: (text: string) => void;
+  close?: string; closeIcon?: string; actions: AskAction[];
+  /** A countdown before wayPoint acts by itself: its ring stands before the buttons. */
+  ring?: ReactNode;
+}
+
+/** One ask in the bar: what only the pilot can do, how wayPoint will know, and the presses that go with it. */
+export function AskBar({ tool, id, seen = true, title, count, icon, tint, once, line, values, facts, remind, tone, when, copies, onCopy, close, closeIcon = 'eye', actions, ring }: AskProps) {
+  return (
+    <section className="wp-ask" data-close={seen ? 'seen' : 'done'} data-tone={tone} aria-labelledby={id}>
+      <ToolTile id={tool} icon={icon} tint={tint} className="wp-ask__tile">
+        <span className="wp-tile-badge" data-status="needs-you"><Icon name="hand" /></span>
+      </ToolTile>
+      <div className="wp-ask__body">
+        <h2 className="wp-ask__title" id={id}>{tone === 'warning' && <Icon name="mismatch" />}{title}{count && <span aria-hidden="true">{count}</span>}</h2>
+        <p className="wp-ask__line">
+          <span>{when && <><span className="wp-ask__when">{when}</span> </>}{once && <><b className="wp-ask__once">{once}</b> </>}{line}</span>
+          {values && (
+            <span className="wp-ask__values" role="group" aria-label="wayPoint will fill in">
+              {values.map(([name, value]) => <span className="wp-ask__fact" key={name}><span>{name}</span><b>{value}</b></span>)}
+            </span>
+          )}
+          {facts && (
+            <span className="wp-ask__values" role="group" aria-label="Values to copy">
+              {facts.map(([name, value, copied = value]) => (
+                <button type="button" className="wp-ask__fact" key={name} aria-label={`Copy ${name} ${copied}`} onClick={() => onCopy?.(copied)}>
+                  <span>{name}</span><b>{value}</b>
+                </button>
+              ))}
+            </span>
+          )}
+          {copies && (
+            <span className="wp-ask__values">
+              {copies.map(([name, value]) => (value === null
+                ? <span className="wp-ask__fact" key={name}><span>{name}</span><b>can't tell</b></span>
+                : (
+                  <button type="button" className="wp-ask__value" data-copy={value} aria-label={`Copy ${name.toLowerCase()} ${value}`} key={name}
+                    onClick={() => onCopy?.(value)}>
+                    <span className="wp-ask__value-label">{name}</span>
+                    <span className="wp-ask__value-text">{value}</span>
+                    <Icon name="copy" />
+                  </button>
+                )))}
+            </span>
+          )}
+          {close && <span className="wp-ask__close"><Icon name={closeIcon} />{close}</span>}
+          {remind && <span className="wp-ask__remind"><Icon name="info" />{remind}</span>}
+        </p>
+      </div>
+      <div className="wp-ask__actions">
+        {ring}
+        {actions.map((action) => (
+          <button type="button" key={action.words} disabled={action.disabled} onClick={action.go}
+            className={action.primary ? 'wp-button wp-button--primary wp-button--lg' : 'wp-button wp-button--lg'}>
+            {action.icon && <Icon name={action.icon} />}{action.words}
+          </button>
+        ))}
+      </div>
+    </section>
+  );
+}

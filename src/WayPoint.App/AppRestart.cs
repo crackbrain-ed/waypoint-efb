@@ -1,0 +1,24 @@
+using System.ComponentModel;
+using System.Diagnostics;
+
+namespace WayPoint.App;
+
+/// <summary>After a reset is asked: a new wayPoint with the same start, then this one closes the normal way.</summary>
+internal static class AppRestart
+{
+    public static void Restart(string[] args, Action<Action> post, Action<string> log)
+    {
+        try
+        {
+            var start = new ProcessStartInfo(Environment.ProcessPath!) { UseShellExecute = false };
+            foreach (var arg in args.Where(a => !a.Equals("--reset", StringComparison.OrdinalIgnoreCase))) start.ArgumentList.Add(arg);
+            Process.Start(start);
+        }
+        catch (Exception e) when (e is Win32Exception or InvalidOperationException)
+        {
+            // The reset is still done at the next start the pilot makes.
+            log($"Reset: wayPoint could not start itself again ({e.GetType().Name}); it is done at the next start.");
+        }
+        post(TrayIcon.End);
+    }
+}

@@ -1,0 +1,143 @@
+using System.Net;
+using System.Net.Http.Json;
+using System.Text.Json;
+
+namespace WayPoint.Tests;
+
+/// <summary>The program, the real hidden window and the invented pages: what is read of the airline's lists.</summary>
+public sealed class AirlineListsWholeWayTests
+{
+    /// <summary>The browser holds its profile folder for a moment after its window is closed.</summary>
+    private sealed class BrowserFolder : IDisposable
+    {
+        public TempFolder Folder { get; } = new();
+
+        public void Dispose()
+        {
+            for (var i = 0; i < 40; i++)
+            {
+                try { Folder.Dispose(); return; }
+                catch (Exception e) when (e is IOException or UnauthorizedAccessException) { Thread.Sleep(250); }
+            }
+        }
+    }
+
+    private static async Task<JsonElement> View(Host host) => (await host.Http.GetFromJsonAsync<JsonElement>("/api/airline/lists"));
+
+    private static async Task<JsonElement> Until(Host host, Func<JsonElement, bool> done, int seconds = 100)
+    {
+        var until = DateTime.UtcNow.AddSeconds(seconds);
+        while (true)
+        {
+            var view = await View(host);
+            if (done(view)) return view;
+            Assert.True(DateTime.UtcNow < until, $"{view}\n{string.Join('\n', host.Log)}\n{string.Join(',', host.FakeBooking.Presses)}");
+            await Task.Delay(100);
+        }
+    }
+
+    private static string At(JsonElement view) => view.GetProperty("at").GetString()!;
+
+    private static async Task<JsonElement> ReadAll(Host host, string at = "ready", int seconds = 100)
+    {
+        await host.SetUp();
+        await host.Setup("airline", new { value = "airline.example" });
+        await host.Post("/api/airline/read", new { again = false });
+        return await Until(host, v => At(v) == at, seconds);
+    }
+
+    private static Task<(HttpStatusCode Status, JsonElement Body)> Aircraft(Host host, JsonElement view)
+    {
+        var first = view.GetProperty("flights")[0];
+        return host.Post("/api/airline/aircraft", new
+        {
+            to = first.GetProperty("to").GetString(), callsign = first.GetProperty("callsign").GetString(),
+            departs = first.GetProperty("departs").GetString(), version = view.GetProperty("version").GetString(),
+        });
+    }
+
+    private static bool FleetReady(JsonElement view) =>
+        view.TryGetProperty("fleet", out var f) && f.ValueKind == JsonValueKind.Object && At(f) == "ready";
+
+    private static List<string?> Callsigns(JsonElement view) =>
+        view.GetProperty("flights").EnumerateArray().Select(f => f.GetProperty("callsign").GetString()).ToList();
+
+    [RuntimeFact]
+    public async Task Every_page_is_read_and_then_one_flights_aircraft()
+    {
+        using var ui = new UiThread();
+        using var folder = new BrowserFolder();
+        await using var host = await Host.Start(new PumpedSource(), folder: folder.Folder, post: ui.Post, bookPage: "two-pages", booksForMe: true);
+        var view = await ReadAll(host);
+        Assert.Equal(["XAMPLE101", "XAMPLE102", "XAMPLE103"], Callsigns(view));
+        Assert.Equal("XEXA", view.GetProperty("from").GetString());
+        Assert.Equal(["Next"], host.FakeBooking.Presses.Where(p => p == "Next"));
+
+        var (status, _) = await Aircraft(host, view);
+        Assert.Equal(HttpStatusCode.Accepted, status);
+        view = await Until(host, FleetReady);
+        var fleet = view.GetProperty("fleet");
+        Assert.Equal(["X-EXMP", "X-OTHR"], fleet.GetProperty("aircraft").EnumerateArray().Select(a => a.GetProperty("registration").GetString()));
+        // The form has no figures before an aircraft is chosen, and reading chooses none.
+        Assert.False(fleet.TryGetProperty("figures", out var figures) && figures.ValueKind != JsonValueKind.Null);
+        // Reading books nothing.
+        Assert.Equal(0, host.FakeBooking.Created);
+        // The whole of what reading presses: the next page, the row's Dispatch and the aircraft field. Preview and
+        // Jumpseat stand beside them on this page.
+        Assert.Equal(["Next", "Dispatch", "Search aircraft or registration…"], host.FakeBooking.Presses);
+        // What was read is in no log.
+        Assert.DoesNotContain(host.Log, l => l.Contains("XAMPLE") || l.Contains("X-EXMP") || l.Contains("XEXA"));
+    }
+
+    [RuntimeFact]
+    public async Task A_page_of_another_shape_is_unreadable_and_nothing_is_pressed()
+    {
+        using var ui = new UiThread();
+        using var folder = new BrowserFolder();
+        await using var host = await Host.Start(new PumpedSource(), folder: folder.Folder, post: ui.Post, bookPage: "changed", booksForMe: true);
+        var view = await ReadAll(host, "unreadable");
+        Assert.Empty(view.GetProperty("flights").EnumerateArray());
+        Assert.Empty(host.FakeBooking.Presses);
+    }
+
+    [RuntimeFact]
+    public async Task A_very_long_list_and_fleet_are_cut_at_what_is_kept()
+    {
+        using var ui = new UiThread();
+        using var folder = new BrowserFolder();
+        await using var host = await Host.Start(new PumpedSource(), folder: folder.Folder, post: ui.Post, bookPage: "very-long", booksForMe: true);
+        var view = await ReadAll(host, seconds: 300);
+        Assert.Equal((1000, true), (view.GetProperty("flights").GetArrayLength(), view.GetProperty("cut").GetBoolean()));
+        await Aircraft(host, view);
+        view = await Until(host, FleetReady);
+        Assert.Equal(300, view.GetProperty("fleet").GetProperty("aircraft").GetArrayLength());
+    }
+
+    [RuntimeFact]
+    public async Task A_flight_without_a_time_is_kept_apart_from_the_same_callsign_with_one()
+    {
+        using var ui = new UiThread();
+        using var folder = new BrowserFolder();
+        await using var host = await Host.Start(new PumpedSource(), folder: folder.Folder, post: ui.Post, bookPage: "no-times", booksForMe: true);
+        var view = await ReadAll(host);
+        Assert.Equal(["XAMPLE101", "XAMPLE101", "XAMPLE102"], Callsigns(view));
+        Assert.Equal("XEXA", view.GetProperty("from").GetString());
+        Assert.Equal([false, true, false], view.GetProperty("flights").EnumerateArray()
+            .Select(f => f.TryGetProperty("departs", out var d) && d.ValueKind == JsonValueKind.String));
+        // The first row: its own aircraft are read, though another row has its callsign.
+        await Aircraft(host, view);
+        view = await Until(host, FleetReady);
+        Assert.Equal(2, view.GetProperty("fleet").GetProperty("aircraft").GetArrayLength());
+    }
+
+    [RuntimeFact]
+    public async Task A_list_without_From_and_zone_says_neither()
+    {
+        using var ui = new UiThread();
+        using var folder = new BrowserFolder();
+        await using var host = await Host.Start(new PumpedSource(), folder: folder.Folder, post: ui.Post, bookPage: "no-from", booksForMe: true);
+        var view = await ReadAll(host);
+        Assert.Equal(["XAMPLE101", "XAMPLE102"], Callsigns(view));
+        Assert.All(view.GetProperty("flights").EnumerateArray(), f => Assert.False(f.TryGetProperty("from", out var v) && v.ValueKind != JsonValueKind.Null));
+    }
+}

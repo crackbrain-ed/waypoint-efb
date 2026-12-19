@@ -1,0 +1,95 @@
+using System.Runtime.InteropServices;
+using WayPoint.Core.Notifications;
+using WayPoint.Core.Session;
+using WayPoint.Core.Setup;
+
+namespace WayPoint.App;
+
+/// <summary>What a press on a notification asks of the window: the flight at its ask, or a debrief.</summary>
+public sealed record WindowOpen(string Open, string? Id = null);
+
+/// <summary>
+/// Watches the snapshots for the three Windows notifications and sends them while the wayPoint window is not in front;
+/// a press on one comes back here. Stop is the bar's own Stop, sent to the session.
+/// </summary>
+public sealed class ToastService(SnapshotHub hub, Func<NotificationSettings> settings, Func<bool> inFront, Action<string> log,
+    Func<string, int, Task> stop, Action<WindowOpen> open) : IAsyncDisposable
+{
+    private readonly ToastRules _rules = new();
+    private readonly CancellationTokenSource _stop = new();
+    private Task _loop = Task.CompletedTask;
+
+    /// <summary>Where the notifications go; set before Start.</summary>
+    public IToastSender Sender { get; set; } = new NoToasts();
+
+    public void Start()
+    {
+        var channel = hub.Subscribe();
+        _loop = Task.Run(async () =>
+        {
+            try
+            {
+                await foreach (var snapshot in channel.Reader.ReadAllAsync(_stop.Token)) Look(snapshot);
+            }
+            catch (OperationCanceledException) { }
+            finally { hub.Unsubscribe(channel); }
+        });
+    }
+
+    /// <summary>One snapshot: what it calls for is shown, what no longer holds is taken away.</summary>
+    public void Look(Snapshot snapshot)
+    {
+        try
+        {
+            foreach (var change in _rules.Look(snapshot, settings(), inFront()))
+            {
+                if (change is ToastChange.Show show) Sender.Show(show.Toast);
+                else if (change is ToastChange.Hide hide) Sender.Hide(hide.Tag);
+            }
+        }
+        catch (Exception e) { log($"Notifications: {e.GetType().Name}."); }
+    }
+
+    /// <summary>A press on a notification, with the arguments wayPoint wrote.</summary>
+    public void Pressed(string arguments)
+    {
+        switch (ToastPress.Parse(arguments))
+        {
+            case ToastPress.Stop s:
+                _ = stop(s.FlightId, s.Round).ContinueWith(t => log($"Stop on the notification failed: {t.Exception!.GetBaseException().GetType().Name}."),
+                    TaskContinuationOptions.OnlyOnFaulted);
+                break;
+            case ToastPress.Debrief d: open(new("debrief", d.FlightId)); break;
+            case ToastPress.Open: open(new("flight")); break;
+            default: log("A notification press wayPoint did not write was ignored."); break;
+        }
+    }
+
+    public async ValueTask DisposeAsync()
+    {
+        await _stop.CancelAsync();
+        await _loop;
+        _stop.Dispose();
+    }
+
+    private sealed class NoToasts : IToastSender
+    {
+        public void Show(Toast toast) { }
+        public void Hide(string tag) { }
+    }
+}
+
+/// <summary>Whether the window in front belongs to wayPoint: its own window, a page window, or a dialog of it.</summary>
+internal static class Foreground
+{
+    public static bool IsOurs()
+    {
+        var window = GetForegroundWindow();
+        if (window == IntPtr.Zero) return false;
+        _ = GetWindowThreadProcessId(window, out var process);
+        return process == (uint)Environment.ProcessId;
+    }
+
+    [DllImport("user32.dll")] private static extern IntPtr GetForegroundWindow();
+    [DllImport("user32.dll")] private static extern uint GetWindowThreadProcessId(IntPtr window, out uint process);
+}

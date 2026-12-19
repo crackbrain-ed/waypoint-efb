@@ -1,0 +1,60 @@
+{
+  "general": {
+    "update_timestamp": "2026-01-10T10:00:00Z"
+  },
+  "pilots": [
+    {
+      "cid": 9000009,
+      "callsign": "XOTHER9",
+      "transponder": "2000",
+      "flight_plan": {
+        "departure": "XEXA",
+        "arrival": "XEXB",
+        "alternate": "XEXC",
+        "altitude": "25000",
+        "aircraft_short": "XTWN",
+        "route": "XAAAB XAAAC XAAAD XAAAE",
+        "assigned_transponder": "0000"
+      },
+      "last_updated": "2026-01-10T09:50:00Z"
+    },
+    {
+      "cid": 9000001,
+      "callsign": "XAMPLE1",
+      "transponder": "4021",
+      "last_updated": "2026-01-10T10:01:40Z",
+      "flight_plan": {
+        "departure": "XEXA",
+        "arrival": "XEXB",
+        "alternate": "XEXC",
+        "altitude": "25000",
+        "aircraft_short": "XTWN",
+        "route": "XAAAB XAAAC XAAAD XAAAE",
+        "assigned_transponder": "4021"
+      }
+    }
+  ],
+  "controllers": [
+    {
+      "cid": 9000002,
+      "callsign": "XEXA_TWR",
+      "frequency": "120.500"
+    },
+    {
+      "cid": 9000003,
+      "callsign": "XEXA_APP",
+      "frequency": "121.300"
+    },
+    {
+      "cid": 9000004,
+      "callsign": "XEXB_TWR",
+      "frequency": "122.100"
+    },
+    {
+      "cid": 9000005,
+      "callsign": "XEXB_APP",
+      "frequency": "124.200"
+    }
+  ],
+  "prefiles": []
+}

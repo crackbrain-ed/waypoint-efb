@@ -1,0 +1,274 @@
+{
+  "now": "2026-01-10T10:01:00\u002B00:00",
+  "source": "replay",
+  "sim": {
+    "state": "running",
+    "name": "Example sim",
+    "since": "2026-01-10T10:00:05\u002B00:00",
+    "lastSampleAt": "2026-01-10T10:01:00\u002B00:00",
+    "flightLoaded": true,
+    "mainMenu": false,
+    "lastName": "Example sim"
+  },
+  "stage": {
+    "id": "prepare",
+    "since": null,
+    "reason": null
+  },
+  "flight": {
+    "id": "example",
+    "status": "open",
+    "startedAt": "2026-01-10T10:00:05\u002B00:00",
+    "endedAt": null,
+    "stages": [
+      {
+        "id": "prepare",
+        "at": null,
+        "repeat": false
+      }
+    ],
+    "interruption": null,
+    "figures": {
+      "readable": true,
+      "offBlocksAt": null,
+      "takeOffAt": null,
+      "landedAt": null,
+      "onBlocksAt": null,
+      "distanceNm": 0,
+      "trackDeg": null,
+      "approachLowestFt": null,
+      "touchdown": null,
+      "fuelUsedKg": null
+    },
+    "profile": {
+      "points": [
+        {
+          "at": "2026-01-10T10:00:05\u002B00:00",
+          "heightFt": 0,
+          "altitudeFt": 500,
+          "pressureAltitudeFt": 500,
+          "onGround": true
+        },
+        {
+          "at": "2026-01-10T10:00:20\u002B00:00",
+          "heightFt": 0,
+          "altitudeFt": 500,
+          "pressureAltitudeFt": 500,
+          "onGround": true
+        },
+        {
+          "at": "2026-01-10T10:00:35\u002B00:00",
+          "heightFt": 0,
+          "altitudeFt": 500,
+          "pressureAltitudeFt": 500,
+          "onGround": true
+        },
+        {
+          "at": "2026-01-10T10:00:50\u002B00:00",
+          "heightFt": 0,
+          "altitudeFt": 500,
+          "pressureAltitudeFt": 500,
+          "onGround": true
+        },
+        {
+          "at": "2026-01-10T10:01:00\u002B00:00",
+          "heightFt": 0,
+          "altitudeFt": 500,
+          "pressureAltitudeFt": 500,
+          "onGround": true
+        }
+      ],
+      "gaps": []
+    },
+    "active": false,
+    "start": {
+      "scenario": "justFly",
+      "from": "XEXA",
+      "to": "XEXB",
+      "at": "2026-01-10T10:00:00\u002B00:00"
+    },
+    "closed": false,
+    "staticId": null,
+    "values": {
+      "departure": {
+        "value": "XEXA",
+        "source": "pilot",
+        "reason": null
+      },
+      "destination": {
+        "value": "XEXB",
+        "source": "pilot",
+        "reason": null
+      },
+      "aircraftType": {
+        "value": "XTWN",
+        "source": "sim",
+        "reason": null
+      },
+      "registration": {
+        "value": "X-EXMP",
+        "source": "sim",
+        "reason": null
+      },
+      "airline": {
+        "value": "XMP",
+        "source": "sim",
+        "reason": null
+      },
+      "flightNumber": {
+        "value": "123",
+        "source": "sim",
+        "reason": null
+      },
+      "callsign": {
+        "value": "XMP123",
+        "source": "sim",
+        "reason": null
+      },
+      "departureTime": {
+        "value": null,
+        "source": null,
+        "reason": "noSource"
+      },
+      "network": {
+        "value": null,
+        "source": null,
+        "reason": "notChosen"
+      }
+    },
+    "plan": null,
+    "planRead": null,
+    "place": null,
+    "asks": [],
+    "checks": [],
+    "loading": null,
+    "network": null,
+    "flow": [],
+    "canCancel": true
+  },
+  "values": {
+    "aircraft": {
+      "value": "Example Twinjet",
+      "state": "ok",
+      "at": "2026-01-10T10:01:00\u002B00:00",
+      "reason": null
+    },
+    "pressureAltitude": {
+      "value": 500,
+      "state": "ok",
+      "at": "2026-01-10T10:01:00\u002B00:00",
+      "reason": null
+    },
+    "altitude": {
+      "value": 500,
+      "state": "ok",
+      "at": "2026-01-10T10:01:00\u002B00:00",
+      "reason": null
+    },
+    "heightAboveGround": {
+      "value": 0,
+      "state": "ok",
+      "at": "2026-01-10T10:01:00\u002B00:00",
+      "reason": null
+    },
+    "indicatedSpeed": {
+      "value": 0,
+      "state": "ok",
+      "at": "2026-01-10T10:01:00\u002B00:00",
+      "reason": null
+    },
+    "groundSpeed": {
+      "value": 0,
+      "state": "ok",
+      "at": "2026-01-10T10:01:00\u002B00:00",
+      "reason": null
+    },
+    "verticalSpeed": {
+      "value": 0,
+      "state": "ok",
+      "at": "2026-01-10T10:01:00\u002B00:00",
+      "reason": null
+    },
+    "heading": {
+      "value": 90,
+      "state": "ok",
+      "at": "2026-01-10T10:01:00\u002B00:00",
+      "reason": null
+    },
+    "windFrom": {
+      "value": 250.91666666666666,
+      "state": "ok",
+      "at": "2026-01-10T10:01:00\u002B00:00",
+      "reason": null
+    },
+    "windSpeed": {
+      "value": 9.2375,
+      "state": "ok",
+      "at": "2026-01-10T10:01:00\u002B00:00",
+      "reason": null
+    },
+    "fuel": {
+      "value": 6496.206896551724,
+      "state": "ok",
+      "at": "2026-01-10T10:01:00\u002B00:00",
+      "reason": null
+    },
+    "enginesRunning": {
+      "value": false,
+      "state": "ok",
+      "at": "2026-01-10T10:01:00\u002B00:00",
+      "reason": null
+    }
+  },
+  "recorder": {
+    "state": "recording",
+    "lastSavedAt": "2026-01-10T10:00:58\u002B00:00",
+    "problem": null
+  },
+  "recent": [],
+  "setup": {
+    "stored": true,
+    "scenarios": [],
+    "featured": "justFly",
+    "featuredAt": null,
+    "simbrief": "none",
+    "tools": [
+      {
+        "id": "msfs2024",
+        "found": false,
+        "ticked": false
+      },
+      {
+        "id": "gsx",
+        "found": false,
+        "ticked": false
+      },
+      {
+        "id": "any2gsx",
+        "found": false,
+        "ticked": false
+      },
+      {
+        "id": "activeSky",
+        "found": false,
+        "ticked": false
+      },
+      {
+        "id": "vpilot",
+        "found": false,
+        "ticked": false
+      },
+      {
+        "id": "pegasus",
+        "found": false,
+        "ticked": false
+      }
+    ],
+    "vatsim": "none",
+    "airline": "none",
+    "fileForMe": true,
+    "connectForMe": true,
+    "startTools": true
+  },
+  "tools": []
+}

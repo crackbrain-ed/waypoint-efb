@@ -1,0 +1,141 @@
+using WayPoint.Core.Insights;
+using WayPoint.Core.Recording;
+
+namespace WayPoint.Core.Session;
+
+/// <summary>
+/// The logbook behind the Insights pages: completed flights of this source only, read a few at a time so that the
+/// sim's samples are not held back, and kept in memory. A done flight's rows never change.
+/// </summary>
+public sealed partial class FlightSession
+{
+    private readonly Dictionary<string, LogbookFlight> _book = [];
+    private readonly HashSet<string> _unreadableFlights = [];
+
+    /// <summary>The held flight until Done: its rows can still change, so it is never kept.</summary>
+    private string? OpenToChange => _flight is { Status: FlightStatus.Completed } f && f.Id != _doneId ? f.Id : null;
+
+    /// <summary>Reads up to <paramref name="max"/> flights the book does not have yet. More: there are others.</summary>
+    public (CommandResult Result, bool More) FillBook(int max)
+    {
+        try
+        {
+            var ids = _recorder.Store.LoadCompleted(_source).Select(f => f.Id).ToList();
+            var held = ids.ToHashSet();
+            foreach (var gone in _book.Keys.Where(k => !held.Contains(k)).ToList()) _book.Remove(gone);
+            var missing = ids.Where(id => !_book.ContainsKey(id) && !_unreadableFlights.Contains(id) && id != OpenToChange).ToList();
+            foreach (var id in missing.Take(max))
+                if (ReadForBook(id) is { } flight) _book[id] = flight;
+            return (CommandResult.Ok, missing.Count > max);
+        }
+        catch (StoreException)
+        {
+            return (CommandResult.StoreUnavailable, false);
+        }
+    }
+
+    /// <summary>Null, and remembered, for a flight whose own rows can't be read.</summary>
+    private LogbookFlight? ReadForBook(string id)
+    {
+        try
+        {
+            var store = _recorder.Store;
+            if (store.Load(id) is not { } flight) return null;
+            var plan = PlanOf(store.LoadPlan(id));
+            return LogbookFlight.From(flight, plan, store.LoadEnds(id), MetricsOf(flight), store.LoadEvents(id), store.LoadNetwork(id));
+        }
+        catch (StoreException e) when (e.Code == "store-unreadable")
+        {
+            _log?.Invoke($"A flight can't be read for the logbook: {e.Message}");
+            _unreadableFlights.Add(id);
+            return null;
+        }
+    }
+
+    public (CommandResult Result, InsightsView? View) Insights(DateTimeOffset now, TimeZoneInfo zone)
+    {
+        try
+        {
+            var draft = ScoreDraft.Current;
+            var (rows, completed) = Book(zone, draft);
+            var coaching = FocusGoals.View(rows, completed, _recorder.Store.LoadCoaching(), now, zone, draft);
+            return (CommandResult.Ok, LogbookQueries.View(rows, completed, completed - rows.Count, coaching, now, zone, draft,
+                _recorder.Store.LoadImported(_source)));
+        }
+        catch (StoreException)
+        {
+            return (CommandResult.StoreUnavailable, null);
+        }
+    }
+
+    /// <summary>Every flight of this source that can be read, and how many completed ones there are.</summary>
+    private (IReadOnlyList<BookRow> Rows, int Completed) Book(TimeZoneInfo zone, ScoreDraft draft)
+    {
+        IReadOnlyList<EarlierFlight> completed;
+        // A file that isn't open can also say "unreadable": no list means no logbook.
+        try { completed = _recorder.Store.LoadCompleted(_source); }
+        catch (StoreException e) { throw new StoreException("store-unavailable", e.Message, e); }
+        Dictionary<string, LogbookFlight> read = [];
+        foreach (var f in completed)
+        {
+            if (_unreadableFlights.Contains(f.Id)) continue;
+            if (_book.TryGetValue(f.Id, out var held) && f.Id != OpenToChange) read[f.Id] = held;
+            else if (ReadForBook(f.Id) is { } flight) read[f.Id] = flight;
+        }
+        ReadLogbook();
+        return (BookRow.Of(completed, read, _airports, zone, draft), completed.Count);
+    }
+
+    /// <summary>Replaces the goals. An empty list goes back to wayPoint's pick. A refusal changes nothing.</summary>
+    /// <param name="version">The goals as the page showed them.</param>
+    public (CommandResult Result, CoachingView? View) SaveGoals(
+        IReadOnlyList<GoalChoice> goals, string? version, DateTimeOffset now, TimeZoneInfo zone)
+    {
+        if (!FocusGoals.IsValid(goals)) return (CommandResult.BadGoal, null);
+        return Coaching(now, zone, (store, completed) =>
+        {
+            if (completed < InsightsRules.GoalFlights) return CommandResult.GoalsNotYet;
+            if (FocusGoals.Version(store.LoadCoaching()) != version) return CommandResult.CoachingChanged;
+            store.SaveCoaching("goal", goals.Select(g => new CoachingRow("goal", g.Id!, now, null,
+                g.Id == FocusGoals.Rate ? g.From : null, g.Id == FocusGoals.Rate ? g.To : null)).ToList());
+            return CommandResult.Ok;
+        });
+    }
+
+    /// <summary>No note of this topic for 30 days, or for good. Muting again replaces the end.</summary>
+    public (CommandResult Result, CoachingView? View) Mute(string? topic, bool forGood, DateTimeOffset now, TimeZoneInfo zone) =>
+        Muting(topic, new CoachingRow("mute", topic ?? "", now, forGood ? null : now.AddDays(InsightsRules.MuteDays), null, null), now, zone);
+
+    public (CommandResult Result, CoachingView? View) Unmute(string? topic, DateTimeOffset now, TimeZoneInfo zone) =>
+        Muting(topic, null, now, zone);
+
+    private (CommandResult, CoachingView?) Muting(string? topic, CoachingRow? mute, DateTimeOffset now, TimeZoneInfo zone)
+    {
+        if (topic is null || !FocusGoals.Topics.Contains(topic)) return (CommandResult.BadTopic, null);
+        return Coaching(now, zone, (store, _) =>
+        {
+            var mutes = store.LoadCoaching().Where(r => r.Kind == "mute" && r.Topic != topic).ToList();
+            if (mute is not null) mutes.Add(mute);
+            store.SaveCoaching("mute", mutes);
+            return CommandResult.Ok;
+        });
+    }
+
+    private (CommandResult, CoachingView?) Coaching(DateTimeOffset now, TimeZoneInfo zone, Func<IFlightStore, int, CommandResult> change)
+    {
+        try
+        {
+            var store = _recorder.Store;
+            var draft = ScoreDraft.Current;
+            var (rows, completed) = Book(zone, draft);
+            var result = change(store, completed);
+            return result == CommandResult.Ok
+                ? (result, FocusGoals.View(rows, completed, store.LoadCoaching(), now, zone, draft))
+                : (result, null);
+        }
+        catch (StoreException)
+        {
+            return (CommandResult.StoreUnavailable, null);
+        }
+    }
+}

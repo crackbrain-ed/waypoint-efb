@@ -1,0 +1,232 @@
+{
+  "now": "2026-01-10T10:00:00\u002B00:00",
+  "source": "replay",
+  "sim": {
+    "state": "off",
+    "name": null,
+    "since": "2026-01-10T10:00:00\u002B00:00",
+    "lastSampleAt": null,
+    "flightLoaded": false,
+    "mainMenu": false,
+    "lastName": null
+  },
+  "stage": {
+    "id": null,
+    "since": null,
+    "reason": "simOff"
+  },
+  "flight": {
+    "id": "example",
+    "status": "open",
+    "startedAt": "2026-01-10T10:00:00\u002B00:00",
+    "endedAt": null,
+    "stages": [],
+    "interruption": null,
+    "figures": {
+      "readable": true,
+      "offBlocksAt": null,
+      "takeOffAt": null,
+      "landedAt": null,
+      "onBlocksAt": null,
+      "distanceNm": null,
+      "trackDeg": null,
+      "approachLowestFt": null,
+      "touchdown": null,
+      "fuelUsedKg": null
+    },
+    "profile": {
+      "points": [],
+      "gaps": []
+    },
+    "active": false,
+    "start": {
+      "scenario": "justFly",
+      "from": "XEXA",
+      "to": "XEXB",
+      "at": "2026-01-10T10:00:00\u002B00:00"
+    },
+    "closed": false,
+    "staticId": null,
+    "values": {
+      "departure": {
+        "value": "XEXA",
+        "source": "pilot",
+        "reason": null
+      },
+      "destination": {
+        "value": "XEXB",
+        "source": "pilot",
+        "reason": null
+      },
+      "aircraftType": {
+        "value": null,
+        "source": null,
+        "reason": "notRead"
+      },
+      "registration": {
+        "value": null,
+        "source": null,
+        "reason": "notRead"
+      },
+      "airline": {
+        "value": null,
+        "source": null,
+        "reason": "notRead"
+      },
+      "flightNumber": {
+        "value": null,
+        "source": null,
+        "reason": "notRead"
+      },
+      "callsign": {
+        "value": null,
+        "source": null,
+        "reason": "notRead"
+      },
+      "departureTime": {
+        "value": null,
+        "source": null,
+        "reason": "noSource"
+      },
+      "network": {
+        "value": null,
+        "source": null,
+        "reason": "notChosen"
+      }
+    },
+    "plan": null,
+    "planRead": null,
+    "place": null,
+    "asks": [],
+    "checks": [],
+    "loading": null,
+    "network": null,
+    "flow": [],
+    "canCancel": true
+  },
+  "values": {
+    "aircraft": {
+      "value": null,
+      "state": "unavailable",
+      "at": null,
+      "reason": "simOff"
+    },
+    "pressureAltitude": {
+      "value": null,
+      "state": "unavailable",
+      "at": null,
+      "reason": "simOff"
+    },
+    "altitude": {
+      "value": null,
+      "state": "unavailable",
+      "at": null,
+      "reason": "simOff"
+    },
+    "heightAboveGround": {
+      "value": null,
+      "state": "unavailable",
+      "at": null,
+      "reason": "simOff"
+    },
+    "indicatedSpeed": {
+      "value": null,
+      "state": "unavailable",
+      "at": null,
+      "reason": "simOff"
+    },
+    "groundSpeed": {
+      "value": null,
+      "state": "unavailable",
+      "at": null,
+      "reason": "simOff"
+    },
+    "verticalSpeed": {
+      "value": null,
+      "state": "unavailable",
+      "at": null,
+      "reason": "simOff"
+    },
+    "heading": {
+      "value": null,
+      "state": "unavailable",
+      "at": null,
+      "reason": "simOff"
+    },
+    "windFrom": {
+      "value": null,
+      "state": "unavailable",
+      "at": null,
+      "reason": "simOff"
+    },
+    "windSpeed": {
+      "value": null,
+      "state": "unavailable",
+      "at": null,
+      "reason": "simOff"
+    },
+    "fuel": {
+      "value": null,
+      "state": "unavailable",
+      "at": null,
+      "reason": "simOff"
+    },
+    "enginesRunning": {
+      "value": null,
+      "state": "unavailable",
+      "at": null,
+      "reason": "simOff"
+    }
+  },
+  "recorder": {
+    "state": "waiting",
+    "lastSavedAt": "2026-01-10T10:00:00\u002B00:00",
+    "problem": null
+  },
+  "recent": [],
+  "setup": {
+    "stored": true,
+    "scenarios": [],
+    "featured": "justFly",
+    "featuredAt": null,
+    "simbrief": "none",
+    "tools": [
+      {
+        "id": "msfs2024",
+        "found": false,
+        "ticked": false
+      },
+      {
+        "id": "gsx",
+        "found": false,
+        "ticked": false
+      },
+      {
+        "id": "any2gsx",
+        "found": false,
+        "ticked": false
+      },
+      {
+        "id": "activeSky",
+        "found": false,
+        "ticked": false
+      },
+      {
+        "id": "vpilot",
+        "found": false,
+        "ticked": false
+      },
+      {
+        "id": "pegasus",
+        "found": false,
+        "ticked": false
+      }
+    ],
+    "vatsim": "none",
+    "airline": "none",
+    "fileForMe": true,
+    "connectForMe": true,
+    "startTools": true
+  },
+  "tools": []
+}

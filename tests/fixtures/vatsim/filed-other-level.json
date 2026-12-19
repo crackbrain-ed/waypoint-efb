@@ -1,0 +1,13 @@
+[
+  {
+    "id": 1,
+    "callsign": "XAMPLE1",
+    "dep": "XEXA",
+    "arr": "XEXB",
+    "alt": "XEXC",
+    "altitude": "24000",
+    "aircraft": "XTWN/M",
+    "route": "XAAAB XAAAC XAAAD XAAAE",
+    "filed": "2026-01-10T10:00:40Z"
+  }
+]

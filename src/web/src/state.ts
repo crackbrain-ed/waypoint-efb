@@ -1,0 +1,810 @@
+import type { ScenarioId } from './viewModel.ts';
+export type StageId = 'prepare' | 'taxiOut' | 'climb' | 'cruise' | 'descent' | 'approach' | 'taxiIn' | 'onStand';
+
+export interface Value {
+  value: number | string | boolean | null;
+  state: 'ok' | 'stale' | 'unavailable';
+  at: string | null;
+  reason: string | null;
+}
+
+export interface Interruption {
+  cause: 'simClosed' | 'flightReplaced' | 'coreRestart';
+  at: string;
+  recordingSince: string | null;
+  stageBefore: StageId | null;
+  resumeWaiting: boolean;
+  onEnd: 'nothing' | 'dropped' | 'newFlight';
+  keptSince: string | null;
+  keptFlights: number;
+  droppedSince: string | null;
+  lastSeen: LastSeen | null;
+  resumeWaits: boolean;
+  resumeSplits: boolean;
+  /** This and the next two are from before the interruption only: what End keeps. */
+  offBlocksAt: string | null;
+  landedAt: string | null;
+  firstStage: StageId | null;
+}
+
+export interface LastSeen {
+  at: string;
+  latitude: number | null;
+  longitude: number | null;
+  altitudeFt: number | null;
+  pressureAltitudeFt: number | null;
+  headingMagneticDeg: number | null;
+  groundSpeedKt: number | null;
+}
+
+export interface Touchdown {
+  at: string;
+  /** Positive. Null with pitch and bank when the sim's values weren't seen to change. */
+  rateFpm: number | null;
+  pitchDeg: number | null;
+  bankDeg: number | null;
+  fuelKg: number | null;
+  windFromDeg: number | null;
+  windSpeedKt: number | null;
+  /** The highest G reading at the contact. Null on flights recorded without it. */
+  peakG: number | null;
+}
+
+/** Worked out by the core from the recorded samples; null means can't tell. */
+export interface Figures {
+  readable: boolean;
+  offBlocksAt: string | null;
+  takeOffAt: string | null;
+  landedAt: string | null;
+  onBlocksAt: string | null;
+  distanceNm: number | null;
+  trackDeg: number | null;
+  approachLowestFt: number | null;
+  touchdown: Touchdown | null;
+  fuelUsedKg: number | null;
+}
+
+export interface ProfilePoint {
+  at: string;
+  heightFt: number | null;
+  altitudeFt: number | null;
+  pressureAltitudeFt: number | null;
+  onGround: boolean | null;
+}
+
+export interface Profile {
+  points: ProfilePoint[];
+  gaps: { from: string; to: string }[];
+}
+
+/** What was typed when Start was pressed. */
+export interface Start { scenario: string; from: string; to: string | null; at: string }
+
+export interface RecentFlight {
+  id: string;
+  status: 'completed' | 'incomplete';
+  from: string | null;
+  to: string | null;
+  aircraft: string | null;
+  startedAt: string;
+  onBlocksAt: string | null;
+  endedAt: string | null;
+  lastStage: StageId | null;
+  /** Left out for a flight that began by itself. */
+  scenario?: string;
+}
+
+export interface Debrief {
+  /** The real flight of the booked route and how this one differed. */
+  real?: RealDebrief;
+  id: string;
+  aircraft: string | null;
+  source: string;
+  startedAt: string;
+  endedAt: string | null;
+  start: Start | null;
+  figures: Figures;
+  topOfClimbAt: string | null;
+  topOfDescentAt: string | null;
+  profile: Profile;
+  plan?: DebriefPlan | null;
+  /** The highest level flown for a while, in feet of pressure altitude. */
+  flownLevelFt?: number | null;
+  /** The draft the scores below were worked out with. */
+  method: string;
+  metrics: Record<string, Metric>;
+  landing: Score | null;
+  flight: Score | null;
+  gates: Gate[];
+  notes: Note[];
+  band?: { from: number; to: number } | null;
+  limits?: Limits | null;
+  /** `number`: which flight on this type this one is. */
+  type?: { name: string | null; number: number } | null;
+  /** Only on the first flight ever. */
+  first?: { landedAt: string | null; registration: string | null; connected: boolean } | null;
+  approach?: Approach | null;
+}
+
+/** Why something can't be told: `Insights/Reasons.cs`. */
+export type Reason =
+  | 'noRunwayData' | 'noTouchdown' | 'touchdownUnseen' | 'notRecorded' | 'neverMoved' | 'noGlideSlope' | 'needleAtStop' | 'gap' | 'simRate'
+  | 'slew' | 'beganBelow' | 'windowShort' | 'noPlan' | 'noPlanTimes' | 'noPlanWind' | 'noWind' | 'noTakeOff' | 'noTops' | 'online'
+  | 'noSchedule' | 'noTimes' | 'goAroundTime' | 'fuelUnproven' | 'unreadable';
+export type PartId = 'stable' | 'rate' | 'attitude' | 'aiming' | 'centreline' | 'plan' | 'airTime' | 'onTime' | 'fuel';
+export type CheckId = 'speed' | 'sink' | 'sinkSteady' | 'flaps' | 'gear' | 'path';
+/** What a counted part could not look at. */
+export type MissingId =
+  | 'flaps' | 'gear' | 'path' | 'gate1000' | 'gate500' | 'g' | 'pitch' | 'bank' | 'climb' | 'descent' | 'levels' | 'offBlocks' | 'onBlocks';
+export type NoteTopic = 'goAround' | 'stableBoth' | 'inBand' | 'slowEarlier' | 'descentLate';
+
+export interface Metric { value: number | null; unit: string | null; confidence: string; reason: Reason | null }
+export interface Part { id: PartId; max: number; points: number | null; reason: Reason | null; missing: MissingId[] }
+export interface Score {
+  id: 'landing' | 'flight';
+  state: 'scored' | 'partsOnly' | 'none';
+  number: number | null;
+  counted: number;
+  of: number;
+  parts: Part[];
+}
+export interface Gate { feet: number; stable: boolean | null; reason: Reason | null; checks: { id: CheckId; ok: boolean | null; reason: Reason | null }[] }
+export interface Note {
+  kind: 'good' | 'try';
+  topic: NoteTopic;
+  values: Record<string, number>;
+  history: 'firstFlight' | 'tonightOnly' | 'lastFive' | 'streak' | 'allRecent' | null;
+  count: number | null;
+  ofLast: number | null;
+}
+export interface Limits { pitchMinDeg: number; pitchMaxDeg: number; bankMaxDeg: number; gMax: number; levelFt: number; needleShare: number; speedChangeKt: number }
+/** A point with no values marks a gap in the recording. */
+export interface ApproachPoint {
+  distanceNm: number;
+  heightFt: number | null;
+  speedKt: number | null;
+  sinkFpm: number | null;
+  flaps: number | null;
+  gearDown: boolean | null;
+}
+export interface Approach {
+  points: ApproachPoint[];
+  touchdownRateFpm: number | null;
+  reason: Reason | null;
+  /** Why no point has a flap position or a gear reading. */
+  flapsReason?: Reason | null;
+  gearReason?: Reason | null;
+}
+
+export interface PlanTimes {
+  offBlocks: string | null;
+  takeOff: string | null;
+  topOfClimb: string | null;
+  topOfDescent: string | null;
+  landing: string | null;
+  onBlocks: string | null;
+}
+
+export interface PlanFix {
+  ident: string;
+  lat: number | null;
+  lon: number | null;
+  altitudeFt: number | null;
+  minutesFromTakeOff: number | null;
+}
+
+export interface Plan {
+  requestId: string;
+  madeAt: string;
+  pickedAt: string;
+  from: string;
+  to: string;
+  originPlaced: boolean;
+  alternate: string | null;
+  callsign: string | null;
+  aircraftIcao: string | null;
+  registration: string | null;
+  initialAltitudeFt: number | null;
+  blockFuelKg: number | null;
+  takeoffFuelKg: number | null;
+  landingFuelKg: number | null;
+  paxCount: number | null;
+  /** The plan was made in pounds. */
+  converted: boolean;
+  times: PlanTimes;
+  fixes: PlanFix[];
+}
+
+export interface PlanRead {
+  state: 'idle' | 'checking' | 'failed';
+  message: string | null;
+  at: string | null;
+  /** What is known about the plan the aircraft gets. Left out while there is nothing to say. */
+  status?: { state: 'current' | 'otherFlight' | 'any2GsxOther' | 'cantTell'; line: string };
+  latest: { requestId: string; madeAt: string; from: string; to: string; verdict: 'tonights' | 'differs' | 'notTonights' | 'notAirline' | 'cancelled' } | null;
+}
+
+export type SessionState = 'checking' | 'signedIn' | 'signedOut' | 'cantTell';
+
+export type SessionSite = 'simbrief' | 'vamsys' | 'vatsim';
+
+export type AskId = 'startActiveSky' | 'startMsfs' | 'startVpilot' | 'startPegasusApp' | 'jumpseat' | 'makePlan' | 'submitFiling' | 'refreshPegasus' | 'loadAtOrigin' | 'startPegasus' | 'connect' | 'completePegasus' | 'disconnect';
+
+export interface PlanAsk {
+  id: AskId;
+  state: 'waiting' | 'current' | 'seen' | 'done' | 'skipped';
+  kind: 'seen' | 'done';
+  title: string;
+  line: string;
+  raisedAt: string;
+  closedAt: string | null;
+  fact: string | null;
+  /** Done may be pressed: every ask of kind done, and every Pegasus ask. */
+  canDone: boolean;
+  /** wayPoint is about to connect or disconnect vPilot: the ask has one button, Stop. */
+  countdown?: { round: number; secondsLeft: number };
+  /** The line is wayPoint's own about vPilot, shown in place of the usual one. */
+  said?: boolean;
+  /** Off blocks and Pegasus is still to be started. */
+  amber: boolean;
+  /** The booking ask while wayPoint books in its own window. Left out when the switch is off. */
+  window?: 'working' | 'waiting' | 'stopped' | 'booked' | 'limited';
+  /** One value is not the same on the page as in the flight: both sides, with the words around them. */
+  differs?: { said: string; then: string; here: DifferenceSide; there: DifferenceSide };
+  /** On the filing ask: wayPoint files by itself from then on. */
+  until?: string;
+  /** The pilot's press was answered without the new plan: it may be pressed again. Left out when false. */
+  stalled?: boolean;
+  /** An older plan the last press found: taken only with "Use this plan". */
+  offers?: { requestId: string; from: string; to: string; madeAt: string };
+  /** The one filled button, named by what it does in wayPoint's window. Left out when the thing to do now is not there. */
+  open?: string;
+  /** A booking is there or may be on its way: the ask does not say to press. Left out when false. */
+  mayBeBooked?: boolean;
+  /** Booked, and the plan did not come by itself: the press that reads it is the one to make now. Left out when false. */
+  reads?: boolean;
+  /** The plan may be filed already: the ask does not offer to file it again. Left out when false. */
+  mayBeFiled?: boolean;
+  /** A booking that failed may be tried again: wayPoint looks first, then books. On the filing ask: its window works again later. */
+  canRetry?: boolean;
+  /** What became of wayPoint's own press in Pegasus. Left out when there is nothing to say. */
+  note?: string;
+}
+
+export interface DifferenceSide { name: string; value: string | null }
+
+export interface Check {
+  id: 'tonights' | 'filing' | 'atOrigin' | 'aircraft' | 'callsign';
+  state: 'waiting' | 'matches' | 'differs' | 'cantTell';
+  note: string;
+  distanceNm: number | null;
+}
+
+export interface LoadItem { state: 'absent' | 'notYet' | 'unavailable' | 'running' | 'done' | 'cantTell'; words: string }
+
+export interface Loading {
+  boarding: LoadItem;
+  refuel: LoadItem;
+  boarded: number | null;
+  paxPlanned: number | null;
+  fuelPlanKg: number | null;
+  any2Gsx: { answering: boolean; phase: string | null } | null;
+}
+
+export interface UpcomingFix { ident: string; distanceNm: number; minutes: number | null; altitudeFt: number | null }
+
+export interface RoutePlace {
+  next: { ident: string; distanceNm: number; minutes: number | null } | null;
+  lastIdent: string | null;
+  toGoNm: number;
+  toGoMinutes: number | null;
+  landingAbout: string | null;
+  todNm: number | null;
+  todMinutes: number | null;
+  todAbout: string | null;
+  tocNm: number | null;
+  tocMinutes: number | null;
+  tocAbout: string | null;
+  plannedLevelFt: number | null;
+  planFuelHereKg: number | null;
+  upcoming: UpcomingFix[];
+}
+
+export interface DebriefPlan {
+  times: PlanTimes;
+  durations: { taxiOutMin: number | null; airMin: number | null; taxiInMin: number | null; blockMin: number | null };
+  initialAltitudeFt: number | null;
+  callsign: string | null;
+  fuel: { blockKg: number | null; burnKg: number | null; landingKg: number | null };
+  fixes: PlanFix[];
+}
+
+/** What SimBrief can be given as the type of an aircraft (GET /api/simbrief/profiles). */
+export interface ProfileChoice { id: string; name: string }
+export interface ProfilesView {
+  /** cantRead: SimBrief's list is not there, and only its default is sure. */
+  state: 'ready' | 'cantRead';
+  listed: ProfileChoice[];
+  /** The pilot's own saved airframes of this type. */
+  saved: ProfileChoice[];
+  /** What was sent last for this aircraft, 'default' among it. */
+  remembered: string | null;
+}
+
+export interface SetupTool { id: string; found: boolean; ticked: boolean }
+
+export interface SetupBrief {
+  stored: boolean;
+  scenarios: string[];
+  featured: string | null;
+  featuredAt: string | null;
+  simbrief: 'saved' | 'skipped' | 'none';
+  vatsim: 'saved' | 'skipped' | 'none';
+  airline: 'saved' | 'skipped' | 'none';
+  tools: SetupTool[];
+  /** wayPoint makes the SimBrief plan in its own window. Left out when off. */
+  makePlan?: boolean;
+  /** The pilot chose SimBrief's page in their own browser. Left out when off. */
+  simBriefInBrowser?: boolean;
+  /** wayPoint books in its own window. Left out when off. */
+  bookForMe?: boolean;
+  /** wayPoint files the plan in its own window. Left out when off. */
+  fileForMe?: boolean;
+  /** wayPoint connects and disconnects vPilot. Left out when off. */
+  connectForMe?: boolean;
+  /** wayPoint presses in Pegasus. Left out when off. */
+  handlePegasus?: boolean;
+  /** wayPoint starts the pilot's apps after Dispatch. Left out when off. */
+  startTools?: boolean;
+}
+
+/** Only the first run and Connections are sent this: it carries the identifier. */
+export type WallpaperTint = 'theme' | 'blue' | 'green' | 'amber' | 'violet';
+
+/** The picture to draw now; `own` is one of the pilot's own, fetched with the token. */
+export interface Wallpaper { id: string; own: boolean; strength: number; tint: WallpaperTint; showAircraft: boolean }
+
+/** One line of a flow, in the order wayPoint works (WayPoint.Core/Setup/FlowLines.cs). */
+export interface FlowLine {
+  id: string;
+  name: string;
+  does: string;
+  byWayPoint: boolean;
+  state: 'found' | 'missing' | 'account' | 'notSetUp';
+  control: { kind: 'switch' | 'swap' | 'account'; on: boolean; enabled: boolean } | null;
+  group: string | null;
+  /** Its side of MSFS in the start order; `sim` is MSFS itself, null a line that is not in the order. */
+  place?: 'before' | 'sim' | 'after' | null;
+}
+
+/** The airline's lists as last read (WayPoint.Core/Booking/AirlineLists.cs). */
+export type ListsAt = 'none' | 'reading' | 'ready' | 'signedOut' | 'chooseAirline' | 'robotCheck' | 'unreadable' | 'noAnswer' | 'noWindow' | 'limited';
+export interface FlightRow {
+  to: string; from: string | null; callsign: string | null; operator: string | null; types: string[];
+  departs: string | null; arrives: string | null; duration: string | null; days: string | null;
+  today: boolean | null; scheduledAt: string | null;
+}
+export interface FleetRow { registration: string; typeName: string | null; bookedByAnother: boolean }
+export interface FleetView {
+  flight: { to: string; callsign: string | null; departs: string | null };
+  at: ListsAt; readAt: string | null; from: string | null; aircraft: FleetRow[];
+  figures: { passengers: string | null; level: string | null; alternate: string | null } | null;
+}
+/** The airline the pilot flies for, as vAMSYS showed it; `name` null is "can't tell". */
+export interface AirlineIdentity { name: string | null; from: 'select' | 'operator' | null; choices: number | null }
+export interface AirlineLists {
+  airline?: AirlineIdentity;
+  /** With `limited`: what to say, with the time vAMSYS may be read again. */
+  limit?: string | null;
+  version: string; at: ListsAt; readAt: string | null; from: string | null; cut: boolean; flights: FlightRow[]; fleet: FleetView | null;
+}
+
+export interface Airframe { id: string; name: string; registration: string | null; aircraftType: string | null }
+
+/** The real flight of the booked route (WayPoint.Core/Session/RealViews.cs). Dates are "yyyy-MM-dd". */
+export interface Twin {
+  source: 'fr24' | 'adsblol';
+  outcome: 'found' | 'route' | 'none' | 'cantTell';
+  why?: string | null;
+  number?: string | null;
+  type?: string | null;
+  day?: string | null;
+  plannedDay?: string | null;
+  offAt?: string | null;
+  seenLive: boolean;
+  attribution?: string | null;
+}
+
+export interface RealSummary {
+  takeOffAt: string | null; landedAt: string | null; runwayOff: string | null; runwayOn: string | null; distanceNm: number | null; airMinutes: number | null;
+}
+
+export interface DistancePoint { alongNm: number; altitudeFt: number | null }
+
+/** The debrief's part on the real flight. `profile` is present only while the raw track is kept. */
+export interface RealDebrief {
+  source: 'fr24' | 'adsblol';
+  outcome: 'found' | 'route' | 'none';
+  number?: string | null;
+  type?: string | null;
+  day?: string | null;
+  summary?: RealSummary | null;
+  compare: { state: 'available' | 'done' | 'noTrack' | 'cantTell'; credits: number };
+  lines: { topic: string; words: string }[];
+  profile?: { flown: DistancePoint[]; plan: DistancePoint[]; real: DistancePoint[] } | null;
+  attribution?: string | null;
+}
+
+/** The Flightradar24 account (WayPoint.App/RealWorldService.cs). The token is never here, only its last four. */
+export interface RealAccount {
+  hasKey: boolean; last4: string | null; ceiling: number; monthUsed: number | null; left: number | null;
+  fr24Last30Days: number | null; usageReadAt: string | null; source: 'fr24' | 'adsblol';
+}
+
+export interface SetupView extends SetupBrief {
+  /** The Flightradar24 account; absent where nothing reports it. */
+  realWorld?: RealAccount;
+  /** The lines of each scenario's flow. */
+  flows?: Record<string, FlowLine[]>;
+  /** The programs start in the order wayPoint suggests. */
+  suggestedOrder?: boolean;
+  /** "Wallpaper": the choice as saved, and the pilot's own pictures, oldest first. */
+  wallpaper: { picture: string | null; strength: number; tint: WallpaperTint; plainInFlight: boolean; showAircraft: boolean; own: string[]; panelOpacity: number; showTips: boolean; reduceMotion: boolean };
+  notifications: { needsYou: boolean; countdown: boolean; flightDone: boolean; /** Absent from a core before 1.0.1: on. */ updates?: boolean };
+  /** Which settings these are: every setup post sends it back. */
+  version: string;
+  /** False while no tools have been saved: the found ones are then shown ticked. */
+  toolsChosen: boolean;
+  detected: { id: string; found: boolean; via: string | null }[];
+  finishedLater: boolean;
+  identifier: string | null;
+  vatsimId: string | null;
+  /** "Connect vPilot for me", and where wayPoint's plugin stands. */
+  vPilot: { on: boolean; state: 'ready' | 'nextStart' | 'waits' | 'leftOut' | 'notFound' | 'foreign' | 'failed' };
+  /** The saved airline site's address. */
+  airlineSite: string | null;
+  proof: { from: string; to: string; madeAt: string } | null;
+  proofProblem: string | null;
+  /** "Close my apps when MSFS closes": a tick for each found and ticked tool. */
+  closing: { on: boolean; tools: { id: string; close: boolean }[] };
+  /** "Start my apps and MSFS": a tick for each found and ticked program wayPoint can start. */
+  starting: { on: boolean; tools: { id: string; start: boolean }[] };
+  /** "wayPoint handles Pegasus". `asks`: the buttons it doesn't know yet, so it asks the pilot for those. */
+  pegasus: { on: boolean; submit: boolean; asks: ('refresh' | 'start' | 'continue' | 'next')[] };
+  /** "Keep wayPoint on top": wayPoint's own window stays over other programs. */
+  window: { onTop: boolean };
+  /** "Your apps". */
+  apps?: AppsView;
+}
+
+export type AppMoment = 'withWayPoint' | 'onStart' | 'beforeSim' | 'simRuns';
+
+/** One app of "Your apps"; `tool` marks one of the five wayPoint starts and closes by its own rules. */
+export interface AppRow {
+  id: string; name: string; tool: boolean; on: boolean; moment: AppMoment; close: boolean;
+  state: 'missing' | 'startedBySim' | 'running' | 'notRunning' | 'cantTell';
+}
+
+/** `canChange` is false away from the PC. */
+export interface AppsView {
+  scanned: boolean; canChange: boolean; simListReadable: boolean;
+  groups: { id: string; title: string; apps: AppRow[] }[];
+}
+
+/** A changed file to ask about, or a start that failed. */
+export interface AppNotice {
+  key: string; id: string; name: string; kind: 'changed' | 'failed';
+  why?: 'needsAdmin' | 'missing' | 'refused' | 'cantTell' | null;
+}
+
+export interface Atis {
+  state: 'online' | 'none' | 'cantTell';
+  letter: string | null;
+  landing: string[];
+  departure: string[];
+  readAt: string | null;
+}
+
+export interface AirportNetwork {
+  icao: string;
+  atis: Atis;
+  /** Null when it can't be told. */
+  online: { name: string; frequency: string }[] | null;
+  plannedRunway: string | null;
+  sameAsPlan: boolean | null;
+}
+
+/** What VATSIM's public data says about this flight. The pilot's ID is never in it. */
+export interface Network {
+  state: 'online' | 'notConnected' | 'unknown';
+  why: string | null;
+  readAt: string | null;
+  callsign: string | null;
+  filing: {
+    state: 'none' | 'seen' | 'skipped';
+    canOpen: boolean;
+    reading: boolean;
+    filedAt: string | null;
+    seenAt: string | null;
+    callsign: string | null;
+    differences: { field: string; filed: string; planned: string }[];
+    same: boolean;
+    /** The values to file by hand, while wayPoint's own filing has stopped. */
+    copy?: { name: string; value: string }[];
+  };
+  connect: { callsign: string | null; type: string | null };
+  squawk: { assigned: string | null; sent: string | null } | null;
+  departure: AirportNetwork;
+  arrival: AirportNetwork | null;
+  briefing: boolean;
+  /** VATSIM says the pilot is online now: their flight can be opened on VATSIM Radar. */
+  canTrack?: boolean;
+}
+
+export interface ToolState { id: string; state: 'running' | 'notRunning' | 'cantTell' | 'planRead' | 'noPlan' | 'starting' | 'waiting' | 'wasRunning' | 'didntStart' | 'withSim' }
+
+/** One program of the run of starting. */
+export interface StartingTool {
+  id: string; state: 'waiting' | 'starting' | 'running' | 'wasRunning' | 'withSim' | 'didntStart' | 'cantTell' | 'left'; why: string | null;
+  /** An app's own name; null or left out for a tool the page names itself. */
+  name?: string | null;
+  /** It starts once MSFS is ready. */
+  afterSim?: boolean;
+}
+/** `live`: something is still to be started or waited for. `coversSim`: the run speaks for the sim. */
+export interface Starting {
+  live: boolean; coversSim: boolean; tools: StartingTool[];
+  /** Nothing is started until the flight's booking, plan and filing are seen; `heldFor` is the one it waits for now. */
+  held?: boolean; heldFor?: 'booking' | 'plan' | 'filing' | null;
+  /** The pilot left that step out: only their word starts the run. */
+  skipped?: boolean;
+  /** MSFS, for the programs that start after it: waited for, not ready in its time, or closed. */
+  sim?: 'waiting' | 'notReady' | 'closed' | null;
+  /** The first program that waits for MSFS. */
+  next?: string | null;
+}
+
+/** One passed-on value: a value with where it came from, or why there is none. */
+export interface FlightValue { value: string | null; source: 'pilot' | 'sim' | 'booking' | 'plan' | null; reason: string | null }
+
+export interface FlightValues {
+  departure: FlightValue; destination: FlightValue; aircraftType: FlightValue; registration: FlightValue; airline: FlightValue;
+  flightNumber: FlightValue; callsign: FlightValue; departureTime: FlightValue; network: FlightValue;
+}
+
+/** One aircraft Start offers. typeFrom is found (the sim or a file said it), remembered (the pilot picked it once) or null. */
+export interface OfferedAircraft {
+  registration: string; aircraftType: string | null; typeFrom: 'found' | 'remembered' | null; source: 'sim' | 'livery' | 'last';
+  livery?: string | null; airline?: string | null;
+  /** The ICAO code of the livery's own airline; left out where it can't be told. */
+  airlineCode?: string;
+  /** The airlines it was flown for before, from the logbook's callsigns. */
+  flownFor?: string[];
+}
+
+/** What was typed for a cancelled flight. The aircraft fields are null after a free flight. */
+export interface KeptStart {
+  scenario: ScenarioId; from: string; to: string | null; registration: string | null; aircraftType: string | null;
+  callsign: string | null;
+  /** HH:mm, UTC. */
+  departureTime: string | null;
+  /** The row of the airline's list. */
+  row?: { to: string; callsign: string | null; departs: string | null } | null;
+  /** The SimBrief plan already made that was used. */
+  planId?: string | null;
+  airframe?: string | null;
+}
+
+/** What the Start screen offers; absent while a flight is open. */
+export interface StartOffer {
+  kept?: KeptStart | null;
+  /** The registration of the last flight. */
+  lastFlown?: string | null;
+  /** The pilot's saved SimBrief airframes; left out where none was read. */
+  airframes?: Airframe[];
+  /** The airport wayPoint would fill in as From; null when it knows none. */
+  from?: { icao: string; source: 'sim' | 'lastFlight' } | null;
+  scan: 'looking' | 'read' | 'notFound' | 'cantTell';
+  aircraft: OfferedAircraft[];
+  /** The SimBrief types wayPoint can list. */
+  types: string[];
+  /** Types the pilot picked once, by registration. */
+  rememberedTypes: Record<string, string>;
+  callsign: string | null;
+  /** UTC. */
+  departureTime: string;
+  /** Routes flown before, from the logbook; the From wayPoint suggests first. */
+  flown?: FlownRoute[];
+  /** The pilot's latest SimBrief plan, already made; null when none was read. */
+  plan?: MadePlan | null;
+  /** What became of the press that looks for that plan; left out before one. */
+  planLook?: { state: 'checking' | 'found' | 'failed'; message: string | null };
+}
+
+/** `last` is "yyyy-MM-dd". */
+export interface FlownRoute { from: string; to: string; times: number; last: string; blockMinutes: number | null }
+
+export interface MadePlan {
+  /** SimBrief's id of it: what Start names to use this very plan. */
+  id: string;
+  from: string; to: string; madeAt: string; callsign: string | null; aircraftIcao: string | null; registration: string | null;
+  departs: string | null; blockMinutes: number | null;
+}
+
+/** Settings › About and the header: installed by Setup.exe, and the version waiting for a restart. */
+export interface UpdateView { installed: boolean; ready: string | null }
+
+export interface Snapshot {
+  now: string;
+  /** Whether wayPoint came with the installer, and a newer version ready for a restart; absent where no updater runs. */
+  update?: UpdateView;
+  source: 'real' | 'replay';
+  sim: { state: 'off' | 'running' | 'paused' | 'noData'; name: string | null; since: string; lastSampleAt: string | null; flightLoaded: boolean; mainMenu: boolean; lastName: string | null;
+    /** MSFS's program runs and has not let wayPoint in yet. Left out when false. */
+    loading?: boolean };
+  stage: { id: StageId | null; since: string | null; reason: 'simOff' | 'noFlight' | 'notRecording' | 'ambiguous' | null };
+  flight: null | {
+    id: string;
+    status: 'open' | 'interrupted' | 'completed' | 'incomplete';
+    startedAt: string;
+    endedAt: string | null;
+    stages: { id: StageId; at: string | null; repeat: boolean }[];
+    interruption: Interruption | null;
+    figures: Figures;
+    profile: Profile;
+    active: boolean;
+    /** The pilot may cancel it: it has not left the blocks. */
+    canCancel?: boolean;
+    /** A critical phase of an active flight: the core raises nothing. */
+    quiet?: boolean;
+    start: Start | null;
+    /** Done was pressed. */
+    closed: boolean;
+    staticId?: string | null;
+    /** What Open SimBrief passes on, slot by slot. */
+    values?: FlightValues;
+    plan?: Plan | null;
+    planRead?: PlanRead | null;
+    place?: RoutePlace | { cantTell: string } | null;
+    asks?: PlanAsk[];
+    checks?: Check[];
+    loading?: Loading | null;
+    /** The tools of this flight's flow, in flow order. */
+    flow?: string[];
+    /** Only on an open flight whose programs wayPoint starts. */
+    starting?: Starting;
+    /** Only on a flight of an online scenario. */
+    network?: Network | null;
+    /** The real flight of the booked route; absent until one was looked for. */
+    /** The SimBrief profile chosen on Fly; left out with SimBrief's default. */
+    simBriefProfile?: string;
+    twin?: Twin;
+  };
+  values: Record<string, Value>;
+  recorder: { state: 'idle' | 'recording' | 'waiting' | 'failed'; lastSavedAt: string | null; problem: string | null };
+  /** At most three; null when the file can't be read. */
+  recent: RecentFlight[] | null;
+  setup: SetupBrief;
+  /** The ticked tools only. */
+  tools: ToolState[];
+  /** Left out while none is chosen, and while plain in flight applies. */
+  wallpaper?: Wallpaper;
+  /** Panel solidity, Show tips and Reduce movement; left out while all are at their defaults. */
+  look?: { panelOpacity: number; showTips: boolean; reduceMotion: boolean };
+  offer?: StartOffer;
+  /** Says when the airline's lists changed: the page fetches them then. */
+  lists?: { version: string; at: string | null; airline?: AirlineIdentity };
+  /** Where the airline has the pilot, and when its page said so. Missing while it was never read. */
+  airlineAirport?: { icao: string; at: string };
+  /** What is said about closing the tools after MSFS closed. */
+  closing?: ClosingView;
+  /** Set while wayPoint counts down to a press in Pegasus. */
+  pegasus?: PegasusCountdown;
+  /** Whether the pilot is signed in, per site; a site nothing is known of is left out. */
+  sessions?: Partial<Record<SessionSite, SessionState>>;
+  /** What is said or asked about the pilot's apps, oldest first. */
+  appNotices?: AppNotice[];
+}
+
+export interface PegasusCountdown { flightId: string; step: 'continue' | 'refresh' | 'next' | 'start' | 'complete' | 'submit'; round: number; secondsLeft: number }
+
+export type LeftOpen = 'notReported' | 'reportUnproven' | 'pegasusCantTell' | 'stillOpen' | 'noWindow' | 'asking' | 'otherPlace' | 'noPath'
+  | 'cantRead' | 'refused' | 'cantTell';
+
+export interface ClosingView {
+  state: 'countdown' | 'held' | 'closing' | 'left' | 'flightCantTell';
+  /** Which exit of the sim: "Keep them open" sends it back. */
+  round: number;
+  secondsLeft: number | null;
+  /** `name` is set for an app of the pilot's: the page has no table of those. */
+  tools: { id: string; name?: string; state: 'closing' | 'waiting' | 'leftOpen'; why: LeftOpen | null }[];
+}
+
+// The Insights view (WayPoint.Core/Insights/InsightsView.cs). Dates are "yyyy-MM-dd", the PC's local ones.
+export interface Band { from: number; to: number }
+export interface Figure { value: number | null; counted: number; of: number }
+export interface StableShare { stable: number; judged: number; cantTell: number }
+export interface ScoreSummary { state: 'scored' | 'partsOnly' | 'none'; number: number | null }
+export interface LeadFlight { date: string; from: string | null; to: string | null; rate: number | null; stable1000: boolean | null }
+export interface WeekView { flights: number; ratesJudged: number; inBand: number; approachesJudged: number; stable: number; latest: LeadFlight | null }
+export interface ScorePoint { id: string; date: string; landing: number | null; flight: number | null; median: number | null }
+export interface TrendPoint { id: string; date: string; rate: number; inBand: boolean; median: number | null; latest: boolean; best: boolean }
+export interface TrendView { points: TrendPoint[]; of: number }
+export interface LandingSquare { date: string; high: boolean | null; low: boolean | null; latest: boolean }
+export interface InsightMilestone {
+  kind: 'firstFlight' | 'firstLanding' | 'firstType' | 'bandStreak' | 'stableStreak' | 'flights' | 'hours' | 'bestScore';
+  date: string; code: string | null; from: string | null; to: string | null; value: number | null; count: number | null; type: string | null;
+}
+export interface TypeCard {
+  key: string; name: string | null; flights: number; firstFlown: string; lastFlown: string; blockMinutes: Figure; rate: Figure;
+  stable: StableShare; fuelReason: Reason; rates: { rate: number; inBand: boolean }[];
+  airframes: { registration: string | null; flights: number; blockMinutes: Figure; rate: Figure; lastFlown: string }[];
+  trend: TrendView;
+}
+export interface AirportStats {
+  code: string; visits: number; flights: number; firstVisit: string | null; rate: Figure; stable: StableShare;
+  taxiIn: Figure; taxiOut: Figure; log: { date: string; in: number | null; out: number | null }[];
+  /** Imported sessions whose filing names it: no visit and no figure comes from them. */
+  imported: number;
+}
+export interface RouteStats { a: string; b: string; flights: number; blockMinutes: Figure; againstPlan: Figure; weight: number; local: boolean }
+export interface MapPlace { code: string; lat: number; lon: number; flights: number }
+export interface Piece { kind: 'waypoint' | 'pilot' | 'tool' | 'unknown'; from: number; to: number }
+export interface Evening { id: string; date: string; start: string; pushback: string; minutes: number; pieces: Piece[]; newPlanAt: number[] }
+export interface CaughtItem { date: string; what: string; note: string | null; stillSo: boolean }
+export interface LogRow {
+  id: string; date: string; from: string | null; to: string | null; toReason: 'noAirport' | 'endedElsewhere' | null;
+  aircraft: string | null; registration: string | null; callsign: string | null; blockMinutes: number | null; rate: number | null;
+  landing: ScoreSummary; flight: ScoreSummary; stable1000: boolean | null; stable500: boolean | null;
+}
+export type GoalId = 'stable' | 'rate' | 'descent' | 'pushback';
+export interface GoalChoice { id: GoalId; from: number | null; to: number | null }
+export interface GoalView extends GoalChoice { chosen: boolean; last: boolean[]; met: number; unjudged: number; try: Note | null }
+export type MuteTopic = 'slowEarlier' | 'descentLate';
+export interface Coaching {
+  version: string; open: boolean; goals: GoalView[]; choices: GoalId[]; bands: Band[];
+  muted: { topic: MuteTopic; until: string | null }[];
+}
+export interface Insights {
+  method: string; scoreMethod: string; now: string; today: string; flights: number; unreadable: number; through: string | null;
+  band: Band;
+  home: { week: WeekView; scores: ScorePoint[] };
+  you: {
+    since: string | null; online: number; scenarioUnknown: number; blockMinutes: Figure; latelySince: string; latelyMinutes: number;
+    rate: { last10: Figure; first10: number | null; rangeFrom: number | null; rangeTo: number | null };
+    stable: StableShare; airports: number; trend: TrendView; squares: LandingSquare[];
+    calendar: { from: string; to: string; days: { date: string; flights: number; imported: number }[] };
+    hours: { firstHour: number; lastHour: number; cells: { weekday: number; hour: number; flights: number; imported: number }[]; noStart: number };
+    milestones: InsightMilestone[]; next: { hours: number; toGo: number } | null;
+    byAircraft: { months: string[]; series: { name: string | null; other: boolean; minutes: number[] }[] };
+  };
+  types: TypeCard[];
+  airports: { airports: AirportStats[]; routes: RouteStats[]; places: MapPlace[]; home: string | null };
+  evenings: {
+    last: Evening | null; bars: { date: string; minutes: number; median: number | null; latest: boolean }[]; median: Figure;
+    caught: { catches: number; days: number; items: CaughtItem[] };
+  };
+  logbook: LogRow[];
+  coaching: Coaching;
+  /** Null without an import. */
+  imported: ImportedView | null;
+}
+export interface ImportedRow { date: string; from: string | null; to: string | null; onlineMinutes: number }
+/** The VATSIM sessions brought in; `sessions` leaves out those wayPoint also recorded, which `alsoRecorded` counts. */
+export interface ImportedView {
+  method: string; source: string; broughtInAt: string; sessions: number; alsoRecorded: number; withRoute: number; noRoute: number;
+  onlineMinutes: number; since: string | null; airports: number; online: { online: number; of: number }; rows: ImportedRow[];
+}
+
+// The history the pilot reads from VATSIM (WayPoint.App/HistoryService.cs).
+export interface HistoryPreview {
+  stamp: string; readAt: string; sessions: number; new: number; onlineMinutes: number; first: string | null; last: string | null;
+  withRoute: number; gainRoute: number; pilotHours: number | null; filingsTold: boolean; controllers: number; unfinished: number;
+  unreadable: number; rows: number; total: number | null; incomplete: string | null;
+}
+export interface HistoryState {
+  hasId: boolean; state: 'idle' | 'reading' | 'preview' | 'failed'; read: number | null; total: number | null; problem: string | null;
+  preview: HistoryPreview | null; kept: { sessions: number; onlineMinutes: number; at: string } | null;
+  /** Only in the answer to a bring-in. */
+  added: number | null;
+}

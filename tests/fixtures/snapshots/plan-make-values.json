@@ -1,0 +1,338 @@
+{
+  "now": "2026-01-10T10:00:10\u002B00:00",
+  "source": "replay",
+  "sim": {
+    "state": "running",
+    "name": "Example sim",
+    "since": "2026-01-10T10:00:05\u002B00:00",
+    "lastSampleAt": "2026-01-10T10:00:10\u002B00:00",
+    "flightLoaded": true,
+    "mainMenu": false,
+    "lastName": "Example sim"
+  },
+  "stage": {
+    "id": "prepare",
+    "since": null,
+    "reason": null
+  },
+  "flight": {
+    "id": "example",
+    "status": "open",
+    "startedAt": "2026-01-10T10:00:05\u002B00:00",
+    "endedAt": null,
+    "stages": [
+      {
+        "id": "prepare",
+        "at": null,
+        "repeat": false
+      }
+    ],
+    "interruption": null,
+    "figures": {
+      "readable": true,
+      "offBlocksAt": null,
+      "takeOffAt": null,
+      "landedAt": null,
+      "onBlocksAt": null,
+      "distanceNm": 0,
+      "trackDeg": null,
+      "approachLowestFt": null,
+      "touchdown": null,
+      "fuelUsedKg": null
+    },
+    "profile": {
+      "points": [
+        {
+          "at": "2026-01-10T10:00:05\u002B00:00",
+          "heightFt": 0,
+          "altitudeFt": 500,
+          "pressureAltitudeFt": 500,
+          "onGround": true
+        },
+        {
+          "at": "2026-01-10T10:00:10\u002B00:00",
+          "heightFt": 0,
+          "altitudeFt": 500,
+          "pressureAltitudeFt": 500,
+          "onGround": true
+        }
+      ],
+      "gaps": []
+    },
+    "active": false,
+    "start": {
+      "scenario": "simbriefOffline",
+      "from": "XEXA",
+      "to": "XEXB",
+      "at": "2026-01-10T10:00:00\u002B00:00"
+    },
+    "closed": false,
+    "staticId": "wp-example",
+    "values": {
+      "departure": {
+        "value": "XEXA",
+        "source": "pilot",
+        "reason": null
+      },
+      "destination": {
+        "value": "XEXB",
+        "source": "pilot",
+        "reason": null
+      },
+      "aircraftType": {
+        "value": "XTWN",
+        "source": "pilot",
+        "reason": null
+      },
+      "registration": {
+        "value": "X-EXMP",
+        "source": "pilot",
+        "reason": null
+      },
+      "airline": {
+        "value": "XMP",
+        "source": "pilot",
+        "reason": null
+      },
+      "flightNumber": {
+        "value": "123",
+        "source": "pilot",
+        "reason": null
+      },
+      "callsign": {
+        "value": "XMP123",
+        "source": "pilot",
+        "reason": null
+      },
+      "departureTime": {
+        "value": "2026-01-10T11:00:00Z",
+        "source": "pilot",
+        "reason": null
+      },
+      "network": {
+        "value": "offline",
+        "source": "pilot",
+        "reason": null
+      }
+    },
+    "plan": null,
+    "planRead": {
+      "state": "idle",
+      "message": null,
+      "at": null,
+      "latest": null
+    },
+    "place": null,
+    "asks": [
+      {
+        "id": "makePlan",
+        "state": "current",
+        "kind": "seen",
+        "title": "Generate the plan",
+        "line": "Press Fill in SimBrief: wayPoint fills in its form with this flight.",
+        "raisedAt": "2026-01-10T10:00:00\u002B00:00",
+        "closedAt": null,
+        "fact": null,
+        "canDone": false,
+        "amber": false,
+        "open": "Fill in SimBrief"
+      },
+      {
+        "id": "loadAtOrigin",
+        "state": "waiting",
+        "kind": "seen",
+        "title": "Load the aircraft at XEXA",
+        "line": "In the World Map pick XEXA, a gate and the aircraft, then Fly.",
+        "raisedAt": "2026-01-10T10:00:00\u002B00:00",
+        "closedAt": null,
+        "fact": null,
+        "canDone": false,
+        "amber": false
+      }
+    ],
+    "checks": [
+      {
+        "id": "tonights",
+        "state": "waiting",
+        "note": "no plan yet",
+        "distanceNm": null
+      },
+      {
+        "id": "atOrigin",
+        "state": "waiting",
+        "note": "no plan yet",
+        "distanceNm": null
+      }
+    ],
+    "loading": {
+      "boarding": {
+        "state": "notYet",
+        "words": "Not yet"
+      },
+      "refuel": {
+        "state": "notYet",
+        "words": "Not yet"
+      },
+      "boarded": null,
+      "paxPlanned": null,
+      "fuelPlanKg": null,
+      "any2Gsx": {
+        "answering": false,
+        "phase": null
+      }
+    },
+    "network": null,
+    "flow": [
+      "simbrief",
+      "activeSky",
+      "msfs2024",
+      "gsx",
+      "any2gsx"
+    ],
+    "canCancel": true
+  },
+  "values": {
+    "aircraft": {
+      "value": "Example Twinjet",
+      "state": "ok",
+      "at": "2026-01-10T10:00:10\u002B00:00",
+      "reason": null
+    },
+    "pressureAltitude": {
+      "value": 500,
+      "state": "ok",
+      "at": "2026-01-10T10:00:10\u002B00:00",
+      "reason": null
+    },
+    "altitude": {
+      "value": 500,
+      "state": "ok",
+      "at": "2026-01-10T10:00:10\u002B00:00",
+      "reason": null
+    },
+    "heightAboveGround": {
+      "value": 0,
+      "state": "ok",
+      "at": "2026-01-10T10:00:10\u002B00:00",
+      "reason": null
+    },
+    "indicatedSpeed": {
+      "value": 0,
+      "state": "ok",
+      "at": "2026-01-10T10:00:10\u002B00:00",
+      "reason": null
+    },
+    "groundSpeed": {
+      "value": 0,
+      "state": "ok",
+      "at": "2026-01-10T10:00:10\u002B00:00",
+      "reason": null
+    },
+    "verticalSpeed": {
+      "value": 0,
+      "state": "ok",
+      "at": "2026-01-10T10:00:10\u002B00:00",
+      "reason": null
+    },
+    "heading": {
+      "value": 90,
+      "state": "ok",
+      "at": "2026-01-10T10:00:10\u002B00:00",
+      "reason": null
+    },
+    "windFrom": {
+      "value": 250.08333333333334,
+      "state": "ok",
+      "at": "2026-01-10T10:00:10\u002B00:00",
+      "reason": null
+    },
+    "windSpeed": {
+      "value": 8.1125,
+      "state": "ok",
+      "at": "2026-01-10T10:00:10\u002B00:00",
+      "reason": null
+    },
+    "fuel": {
+      "value": 6499.6551724137935,
+      "state": "ok",
+      "at": "2026-01-10T10:00:10\u002B00:00",
+      "reason": null
+    },
+    "enginesRunning": {
+      "value": false,
+      "state": "ok",
+      "at": "2026-01-10T10:00:10\u002B00:00",
+      "reason": null
+    }
+  },
+  "recorder": {
+    "state": "recording",
+    "lastSavedAt": "2026-01-10T10:00:08\u002B00:00",
+    "problem": null
+  },
+  "recent": [],
+  "setup": {
+    "stored": true,
+    "scenarios": [],
+    "featured": "justFly",
+    "featuredAt": null,
+    "simbrief": "saved",
+    "tools": [
+      {
+        "id": "msfs2024",
+        "found": true,
+        "ticked": true
+      },
+      {
+        "id": "gsx",
+        "found": true,
+        "ticked": true
+      },
+      {
+        "id": "any2gsx",
+        "found": true,
+        "ticked": true
+      },
+      {
+        "id": "activeSky",
+        "found": true,
+        "ticked": true
+      },
+      {
+        "id": "vpilot",
+        "found": true,
+        "ticked": false
+      },
+      {
+        "id": "pegasus",
+        "found": true,
+        "ticked": false
+      }
+    ],
+    "vatsim": "none",
+    "airline": "none",
+    "startTools": true
+  },
+  "tools": [
+    {
+      "id": "msfs2024",
+      "state": "running"
+    },
+    {
+      "id": "gsx",
+      "state": "running"
+    },
+    {
+      "id": "any2gsx",
+      "state": "running"
+    },
+    {
+      "id": "activeSky",
+      "state": "running"
+    },
+    {
+      "id": "simbrief",
+      "state": "noPlan"
+    }
+  ]
+}

@@ -1,0 +1,282 @@
+import assert from 'node:assert/strict';
+import { after, test } from 'node:test';
+import { CoreError } from './answer.ts';
+import type { AppNotice, SetupView, Snapshot } from './state.ts';
+import { act, close, render, type Options, type Page } from './testing/dom.ts';
+import { openApps } from './testing/flows.ts';
+import { load, loadSetup } from './testing/snapshots.ts';
+
+after(close);
+const tick = () => act(async () => {});
+const changed: AppNotice = { key: 'n1', id: 'volanta', name: 'Volanta', kind: 'changed' };
+const words = (page: Page) => page.text('.wp-app__banner');
+const titles = (page: Page) => page.all('.wp-app__banner .wp-banner__title').map((t) => t.textContent!);
+const card = 'section[aria-label="Your apps"]';
+
+async function apps(view: SetupView = loadSetup('apps'), options: Options = {}): Promise<Page> {
+  const page = render(load('start-empty'), { setup: view, ...options });
+  await openApps(page);
+  return page;
+}
+const row = (page: Page, name: string) => {
+  const found = page.all(`${card} .wp-list-row`).find((r) => r.querySelector('.wp-list-row__title')?.textContent === name);
+  assert.ok(found, `no row ${name}`);
+  return found;
+};
+const state = (page: Page, name: string) => row(page, name).querySelector('.wp-list-row__meta')!.textContent!;
+
+test('the groups the core sends are shown, each app with its state', async () => {
+  const page = await apps();
+  const view = loadSetup('apps');
+  assert.deepEqual(page.all(`${card} h3`).map((h) => h.textContent), view.apps!.groups.map((g) => g.title));
+  assert.equal(state(page, 'Little Navmap'), 'Started by the sim');
+  assert.equal(state(page, 'Volanta'), 'Not running');
+  assert.equal(state(page, 'Discord'), 'Running');
+  page.unmount();
+});
+
+test('the other states have words, and an unreadable sim list is said', async () => {
+  const view = loadSetup('apps');
+  const [discord, volanta] = ['discord', 'volanta'].map((id) => view.apps!.groups.flatMap((g) => g.apps).find((a) => a.id === id)!);
+  discord.state = 'cantTell';
+  volanta.state = 'missing';
+  view.apps!.simListReadable = false;
+  const page = await apps(view);
+  assert.equal(state(page, 'Discord'), "Can't tell if it runs");
+  assert.equal(state(page, 'Volanta'), "wayPoint can't find its file");
+  assert.match(page.text(card), /wayPoint can't tell which apps the sim starts itself\./);
+  page.unmount();
+});
+
+test('each control posts its own change', async () => {
+  const page = await apps();
+  page.click(page.find(`${card} [role="switch"][aria-label="Discord"]`));
+  await tick();
+  page.click(page.find(`${card} [role="switch"][aria-label="Volanta"]`));
+  await tick();
+  page.click(page.find('#moment-volanta'));
+  page.click(page.all('#moment-volanta-pop [role="option"]').find((o) => o.textContent === 'After MSFS is ready')!);
+  await tick();
+  page.click(page.find('[aria-label="Close Volanta after the flight"]'));
+  await tick();
+  assert.deepEqual(page.setupPosts, [
+    ['apps/app', { id: 'discord', on: true }],
+    ['apps/app', { id: 'volanta', on: false }],
+    ['apps/app', { id: 'volanta', moment: 'simRuns' }],
+    ['apps/app', { id: 'volanta', close: false }],
+  ]);
+  // An app that is off has no choice of when.
+  assert.equal(page.all('#moment-discord').length, 0);
+  page.unmount();
+});
+
+test("the tools' rows tick what wayPoint's own rules allow, and have no switch and no moment", async () => {
+  const view = loadSetup('apps');
+  const page = await apps(view);
+  for (const name of ['GSX', 'Any2GSX', 'Active Sky FS', 'vPilot']) assert.equal(row(page, name).querySelectorAll('[role="switch"], .wp-select').length, 0, name);
+  for (const name of ['GSX', 'Any2GSX']) assert.equal(row(page, name).querySelectorAll(`[aria-label="Start ${name}"]`).length, 0, name);
+  const start = view.starting.tools.find((t) => t.id === 'activeSky')!;
+  page.click(row(page, 'Active Sky FS').querySelector('[aria-label="Start Active Sky FS"]')!);
+  await tick();
+  const close_ = view.closing.tools.find((t) => t.id === 'any2gsx')!;
+  page.click(row(page, 'Any2GSX').querySelector('[aria-label="Close Any2GSX"]')!);
+  await tick();
+  assert.deepEqual(page.setupPosts, [['starting/tool', { id: 'activeSky', start: !start.start }], ['closing/tool', { id: 'any2gsx', close: !close_.close }]]);
+  page.unmount();
+});
+
+test("a tool's ticks show only while their main switch is on", async () => {
+  const view = loadSetup('apps');
+  view.closing.on = false;
+  const page = await apps(view);
+  assert.equal(page.all(`${card} [aria-label="Close GSX"]`).length, 0);
+  assert.equal(page.all(`${card} [aria-label="Start Active Sky FS"]`).length, 1);
+  page.unmount();
+  const off = await apps({ ...view, starting: { ...view.starting, on: false } });
+  assert.equal(off.all(`${card} [aria-label="Start Active Sky FS"]`).length, 0);
+  assert.equal(row(off, 'Active Sky FS').querySelectorAll('.wp-conn__edit').length, 0);
+  off.unmount();
+});
+
+test('away from the PC the rows are read only', async () => {
+  const view = loadSetup('apps');
+  view.apps!.canChange = false;
+  view.apps!.scanned = false;
+  const page = await apps(view);
+  assert.match(page.text(card), /Changes are made on the PC\./);
+  assert.equal(page.all(`${card} button`).length, 0);
+  assert.equal(state(page, 'Volanta'), 'On · Not running');
+  assert.deepEqual(page.setupPosts, []);
+  page.unmount();
+});
+
+test('the first look is asked for once, and again with Scan again', async () => {
+  const view = loadSetup('apps');
+  const unscanned = { ...view, apps: { ...view.apps!, scanned: false, groups: [] } };
+  const page = await apps(unscanned, { postSetup: async () => view });
+  await tick();
+  assert.deepEqual(page.setupPosts, [['apps/scan']]);
+  assert.ok(row(page, 'Volanta'));
+  page.click(page.button('Scan again'));
+  await tick();
+  assert.deepEqual(page.setupPosts, [['apps/scan'], ['apps/scan']]);
+  page.unmount();
+});
+
+test('an app is added from the installed list, the running list or the file window', async () => {
+  const asked: string[] = [];
+  const page = await apps(loadSetup('apps'), {
+    appChoices: async (from) => {
+      asked.push(from);
+      return { apps: [{ id: `x-${from}`, name: `Example ${from}` }] };
+    },
+    browseApp: async () => ({ app: { id: 'x-picked', name: 'Example picked' } }),
+    postSetup: async () => loadSetup('apps'),
+  });
+  const add = async () => {
+    page.click(page.button('Add your own'));
+    await tick();
+    assert.equal(page.text('[role="dialog"] h2'), 'Add your own');
+  };
+  const tab = async (name: string) => {
+    page.click(page.all('[role="tab"]').find((t) => t.textContent === name)!);
+    await tick();
+  };
+  await add();
+  page.click(page.all('[role="dialog"] button').find((b) => b.textContent === 'Example installed')!);
+  await tick();
+  // Back on the apps sheet it was opened from.
+  assert.deepEqual(page.all('[role="dialog"]').map((d) => d.getAttribute('aria-labelledby')), ['apps-title']);
+  await add();
+  await tab('Running now');
+  page.click(page.all('[role="dialog"] button').find((b) => b.textContent === 'Example running')!);
+  await tick();
+  await add();
+  await tab('Browse');
+  page.click(page.button('Open the file window'));
+  await tick();
+  assert.deepEqual(asked, ['installed', 'installed', 'running', 'installed']);
+  assert.deepEqual(page.setupPosts, ['x-installed', 'x-running', 'x-picked'].map((id) => ['apps/app', { id, on: true }]));
+  page.unmount();
+});
+
+test("the file window's refusal is told in the dialog, and a refused change on the page", async () => {
+  const page = await apps(loadSetup('apps'), {
+    appChoices: async () => ({ apps: [] }),
+    browseApp: async () => { throw new CoreError("wayPoint can't open the file window.", 503, 'no-dialog'); },
+    postSetup: async () => { throw new CoreError("wayPoint can't read that file.", 409, 'file-unreadable'); },
+  });
+  page.click(page.button('Add your own'));
+  await tick();
+  assert.match(page.text('[role="dialog"]'), /Nothing found here\./);
+  page.click(page.all('[role="tab"]').find((t) => t.textContent === 'Browse')!);
+  page.click(page.button('Open the file window'));
+  await tick();
+  assert.match(page.text('[role="dialog"]'), /can't open the file window/);
+  page.click(page.button('Cancel'));
+  page.click(page.find(`${card} [role="switch"][aria-label="Discord"]`));
+  await tick();
+  assert.match(words(page), /can't read that file/);
+  page.unmount();
+});
+
+async function lastStep(): Promise<Page> {
+  const done = { ...loadSetup('done'), apps: loadSetup('apps').apps };
+  const page = render({ ...load('start-empty'), setup: { ...load('start-empty').setup, stored: false } }, { setup: done });
+  await tick();
+  page.click(page.button('Set up'));
+  for (let i = 0; i < 4 && page.all(card).length === 0; i++) {
+    page.click(page.find('.wp-wizard__actions button'));
+    await tick();
+  }
+  return page;
+}
+
+test("the first run's last step has the card too", async () => {
+  const page = await lastStep();
+  assert.equal(page.all(card).length, 1);
+  page.unmount();
+});
+
+test('in the first run "Starts" opens and picks a moment, and "Add your own" holds the page behind it', async () => {
+  const page = await lastStep();
+  const before = page.setupPosts.length;
+  page.click(page.find('#moment-volanta'));
+  page.click(page.all('#moment-volanta-pop [role="option"]').find((o) => o.textContent === 'After MSFS is ready')!);
+  await tick();
+  assert.deepEqual(page.setupPosts.slice(before), [['apps/app', { id: 'volanta', moment: 'simRuns' }]]);
+  page.click(page.button('Add your own'));
+  await tick();
+  assert.ok(page.find('.wp-wizard__body').hasAttribute('inert'));
+  assert.ok(!page.find('[role="dialog"]').hasAttribute('inert'));
+  page.click(page.button('Cancel'));
+  await tick();
+  assert.ok(!page.find('.wp-wizard__body').hasAttribute('inert'));
+  page.unmount();
+});
+
+for (const name of ['app-changed', 'app-changed-start'] as const) {
+  test(`${name}: the changed app is asked about with both buttons`, async () => {
+    const page = render(load(name));
+    assert.match(words(page), /Volanta has changed since you added it.*An update does that too\. Start it\?/);
+    page.click(page.button('Start'));
+    await tick();
+    page.click(page.button("Don't start"));
+    await tick();
+    assert.deepEqual(page.appAnswers, [['n1', true], ['n1', false]]);
+    page.unmount();
+  });
+}
+
+test('the notice keeps one of the two places beside other lines, a countdown and the closing line', () => {
+  const start = load('app-changed-start');
+  const two: Snapshot = { ...start, recorder: { ...start.recorder, state: 'failed', problem: 'The file could not be written.' } };
+  const closing = load('closing-countdown').closing!;
+  const lost = render(two, { lost: true });
+  assert.ok(!words(lost).includes('Volanta'));
+  lost.unmount();
+  for (const [snapshot, first] of [
+    [two, null],
+    [{ ...two, closing }, 'MSFS closed. Closing your apps'],
+    [{ ...two, closing: { ...closing, state: 'closing' as const } }, null],
+  ] as const) {
+    const page = render(snapshot);
+    assert.equal(titles(page).length, 2);
+    assert.ok(titles(page).some((t) => t.startsWith('Volanta has changed')), titles(page).join());
+    if (first) assert.ok(titles(page)[0].startsWith(first));
+    page.unmount();
+  }
+});
+
+test('a failed start is told with its reason and one button', async () => {
+  const start = load('start-empty');
+  const reasons = {
+    needsAdmin: /administrator/, missing: /can't find its file/, refused: /Windows didn't start it/, cantTell: /couldn't check it safely/,
+  } as const;
+  for (const [why, said] of Object.entries(reasons)) {
+    const page = render({ ...start, appNotices: [{ ...changed, kind: 'failed', why: why as keyof typeof reasons }] });
+    assert.match(words(page), /Volanta didn't start/);
+    assert.match(words(page), said);
+    page.click(page.button('OK'));
+    await tick();
+    assert.deepEqual(page.appAnswers, [['n1', false]]);
+    page.unmount();
+  }
+});
+
+test('one notice at a time, a second press waits, and refusal words go with their notice', async () => {
+  const start = load('start-empty');
+  const two = { ...start, appNotices: [changed, { ...changed, key: 'n2', name: 'Discord' }] };
+  let refuse!: (e: Error) => void;
+  const page = render(two, { answerApp: () => new Promise<void>((_, no) => { refuse = no; }) });
+  assert.ok(!words(page).includes('Discord'));
+  page.click(page.button('Start'));
+  page.click(page.button('Start'));
+  assert.equal(page.appAnswers.length, 1);
+  await act(async () => refuse(new CoreError('That question is over. Nothing was started.', 409, 'notice-over')));
+  assert.match(words(page), /Volanta has changed.*That question is over/);
+  page.update({ ...start, appNotices: [two.appNotices[1]] });
+  assert.ok(!words(page).includes('That question is over'));
+  assert.match(words(page), /Discord has changed/);
+  page.unmount();
+});

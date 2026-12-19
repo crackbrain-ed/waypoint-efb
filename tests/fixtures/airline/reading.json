@@ -1,0 +1,14 @@
+{
+  "version": "example-version",
+  "at": "reading",
+  "readAt": null,
+  "from": null,
+  "cut": false,
+  "flights": [],
+  "fleet": null,
+  "airline": {
+    "name": null,
+    "from": null,
+    "choices": null
+  }
+}

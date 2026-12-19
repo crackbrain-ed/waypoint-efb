@@ -1,0 +1,14 @@
+{
+  "data": [
+    {
+      "endpoint": "flight-summary/light",
+      "request_count": 4,
+      "credits": 20
+    },
+    {
+      "endpoint": "flight-summary/full",
+      "request_count": 1,
+      "credits": 3
+    }
+  ]
+}

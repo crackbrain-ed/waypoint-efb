@@ -1,0 +1,30 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Invented event</title>
+<main>
+<h1>{name}</h1>
+<p>{description}</p>
+<button type="button">Register</button>
+<section>
+<h2>Details</h2>
+<dl>
+<dt>Type</dt><dd>{type}</dd>
+<dt>Points</dt><dd>{points}</dd>
+<dd>Depart and Land during Event Time</dd>
+<dt>Start</dt><dd>{start}</dd>
+<dt>End</dt><dd>{end}</dd>
+</dl>
+<h3>Airports</h3>
+<p>Arrive or Depart from this airport</p>
+<ul>{airports}</ul>
+<h3>Connected Airports</h3>
+<p>Airports with routes to or from Focus Airport</p>
+<ul>{connected}</ul>
+<p><a href="/phoenix/flight-center/routes">Book Flight From {first}</a> <a href="/phoenix/flight-center/routes">Book Flight To {first}</a></p>
+<h3>Restrictions</h3>
+<dl><dt>Networks</dt><dd>{networks}</dd></dl>
+<h3>Logbook</h3>
+<p>No flights yet</p>
+</section>
+</main>
+{script}

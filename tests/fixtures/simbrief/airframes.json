@@ -1,0 +1,233 @@
+{
+ "XTWN": {
+  "aircraft_id": "XTWN",
+  "aircraft_icao": "XTWN",
+  "aircraft_name": "Example XTWN",
+  "airframes": [
+   {
+    "airframe_internal_id": "XTWN",
+    "airframe_base_type": "XTWN",
+    "airframe_icao": "XTWN",
+    "airframe_name": "Example XTWN",
+    "airframe_comments": "Default"
+   },
+   {
+    "airframe_internal_id": "10_1001",
+    "airframe_base_type": "XTWN",
+    "airframe_icao": "XTWN",
+    "airframe_name": "Example XTWN",
+    "airframe_comments": "Example Works Twin (MSFS) - Passenger"
+   },
+   {
+    "airframe_internal_id": "10_1002",
+    "airframe_base_type": "XTWN",
+    "airframe_icao": "XTWN",
+    "airframe_name": "Example XTWN",
+    "airframe_comments": "Example Works Twin (MSFS) - Freighter, with a long name that says which engines, which weights and which version it was made for"
+   },
+   {
+    "airframe_internal_id": "11_1003",
+    "airframe_base_type": "XTWN",
+    "airframe_icao": "XTWN",
+    "airframe_name": "Example XTWN",
+    "airframe_comments": "Sample Studio Twin (X-Plane)"
+   },
+   {
+    "airframe_internal_id": "11_1004",
+    "airframe_base_type": "XTWN",
+    "airframe_icao": "XTWN",
+    "airframe_name": "Example XTWN",
+    "airframe_comments": "Sample Studio Twin (P3D)"
+   },
+   {
+    "airframe_internal_id": "11_1005",
+    "airframe_base_type": "XTWN",
+    "airframe_icao": "XTWN",
+    "airframe_name": "Example XTWN",
+    "airframe_comments": "Old Hangar Twin FSX"
+   },
+   {
+    "airframe_internal_id": "12_1006",
+    "airframe_base_type": "XTWN",
+    "airframe_icao": "XTWN",
+    "airframe_name": "Example XTWN",
+    "airframe_comments": "Example Twin, high gross weight"
+   }
+  ]
+ },
+ "XJTL": {
+  "aircraft_id": "XJTL",
+  "aircraft_icao": "XJTL",
+  "aircraft_name": "Example XJTL",
+  "airframes": [
+   {
+    "airframe_internal_id": "XJTL",
+    "airframe_base_type": "XJTL",
+    "airframe_icao": "XJTL",
+    "airframe_name": "Example XJTL",
+    "airframe_comments": "Default"
+   },
+   {
+    "airframe_internal_id": "20_2000",
+    "airframe_base_type": "XJTL",
+    "airframe_icao": "XJTL",
+    "airframe_name": "Example XJTL",
+    "airframe_comments": "Example Works Jet (MSFS) - Standard, no extra tank"
+   },
+   {
+    "airframe_internal_id": "20_2001",
+    "airframe_base_type": "XJTL",
+    "airframe_icao": "XJTL",
+    "airframe_name": "Example XJTL",
+    "airframe_comments": "Example Works Jet (MSFS) - Standard, one extra tank"
+   },
+   {
+    "airframe_internal_id": "20_2002",
+    "airframe_base_type": "XJTL",
+    "airframe_icao": "XJTL",
+    "airframe_name": "Example XJTL",
+    "airframe_comments": "Example Works Jet (MSFS) - Standard, two extra tanks"
+   },
+   {
+    "airframe_internal_id": "20_2003",
+    "airframe_base_type": "XJTL",
+    "airframe_icao": "XJTL",
+    "airframe_name": "Example XJTL",
+    "airframe_comments": "Example Works Jet (MSFS) - Long Range, no extra tank"
+   },
+   {
+    "airframe_internal_id": "20_2004",
+    "airframe_base_type": "XJTL",
+    "airframe_icao": "XJTL",
+    "airframe_name": "Example XJTL",
+    "airframe_comments": "Example Works Jet (MSFS) - Long Range, one extra tank"
+   },
+   {
+    "airframe_internal_id": "20_2005",
+    "airframe_base_type": "XJTL",
+    "airframe_icao": "XJTL",
+    "airframe_name": "Example XJTL",
+    "airframe_comments": "Example Works Jet (MSFS) - Long Range, two extra tanks"
+   },
+   {
+    "airframe_internal_id": "20_2006",
+    "airframe_base_type": "XJTL",
+    "airframe_icao": "XJTL",
+    "airframe_name": "Example XJTL",
+    "airframe_comments": "Example Works Jet (MSFS) - Extra Range, no extra tank"
+   },
+   {
+    "airframe_internal_id": "20_2007",
+    "airframe_base_type": "XJTL",
+    "airframe_icao": "XJTL",
+    "airframe_name": "Example XJTL",
+    "airframe_comments": "Example Works Jet (MSFS) - Extra Range, one extra tank"
+   },
+   {
+    "airframe_internal_id": "20_2008",
+    "airframe_base_type": "XJTL",
+    "airframe_icao": "XJTL",
+    "airframe_name": "Example XJTL",
+    "airframe_comments": "Example Works Jet (MSFS) - Extra Range, two extra tanks"
+   },
+   {
+    "airframe_internal_id": "20_2009",
+    "airframe_base_type": "XJTL",
+    "airframe_icao": "XJTL",
+    "airframe_name": "Example XJTL",
+    "airframe_comments": "Sample Studio Jet (MSFS) - Standard, no extra tank"
+   },
+   {
+    "airframe_internal_id": "20_2010",
+    "airframe_base_type": "XJTL",
+    "airframe_icao": "XJTL",
+    "airframe_name": "Example XJTL",
+    "airframe_comments": "Sample Studio Jet (MSFS) - Standard, one extra tank"
+   },
+   {
+    "airframe_internal_id": "20_2011",
+    "airframe_base_type": "XJTL",
+    "airframe_icao": "XJTL",
+    "airframe_name": "Example XJTL",
+    "airframe_comments": "Sample Studio Jet (MSFS) - Standard, two extra tanks"
+   },
+   {
+    "airframe_internal_id": "20_2012",
+    "airframe_base_type": "XJTL",
+    "airframe_icao": "XJTL",
+    "airframe_name": "Example XJTL",
+    "airframe_comments": "Sample Studio Jet (MSFS) - Long Range, no extra tank"
+   },
+   {
+    "airframe_internal_id": "20_2013",
+    "airframe_base_type": "XJTL",
+    "airframe_icao": "XJTL",
+    "airframe_name": "Example XJTL",
+    "airframe_comments": "Sample Studio Jet (MSFS) - Long Range, one extra tank"
+   },
+   {
+    "airframe_internal_id": "20_2014",
+    "airframe_base_type": "XJTL",
+    "airframe_icao": "XJTL",
+    "airframe_name": "Example XJTL",
+    "airframe_comments": "Sample Studio Jet (MSFS) - Long Range, two extra tanks"
+   },
+   {
+    "airframe_internal_id": "20_2015",
+    "airframe_base_type": "XJTL",
+    "airframe_icao": "XJTL",
+    "airframe_name": "Example XJTL",
+    "airframe_comments": "Sample Studio Jet (MSFS) - Extra Range, no extra tank"
+   },
+   {
+    "airframe_internal_id": "20_2016",
+    "airframe_base_type": "XJTL",
+    "airframe_icao": "XJTL",
+    "airframe_name": "Example XJTL",
+    "airframe_comments": "Sample Studio Jet (MSFS) - Extra Range, one extra tank"
+   },
+   {
+    "airframe_internal_id": "20_2017",
+    "airframe_base_type": "XJTL",
+    "airframe_icao": "XJTL",
+    "airframe_name": "Example XJTL",
+    "airframe_comments": "Sample Studio Jet (MSFS) - Extra Range, two extra tanks"
+   }
+  ]
+ },
+ "XJTF": {
+  "aircraft_id": "XJTF",
+  "aircraft_icao": "XJTF",
+  "aircraft_name": "Example XJTF",
+  "airframes": [
+   {
+    "airframe_internal_id": "XJTF",
+    "airframe_base_type": "XJTF",
+    "airframe_icao": "XJTF",
+    "airframe_name": "Example XJTF",
+    "airframe_comments": "Default"
+   },
+   {
+    "airframe_internal_id": "30_3001",
+    "airframe_base_type": "XJTF",
+    "airframe_icao": "XJTL",
+    "airframe_name": "Example XJTL",
+    "airframe_comments": "Example Works Jet Freighter (MSFS)"
+   }
+  ]
+ },
+ "XONE": {
+  "aircraft_id": "XONE",
+  "aircraft_icao": "XONE",
+  "aircraft_name": "Example XONE",
+  "airframes": [
+   {
+    "airframe_internal_id": "XONE",
+    "airframe_base_type": "XONE",
+    "airframe_icao": "XONE",
+    "airframe_name": "Example XONE",
+    "airframe_comments": "Default"
+   }
+  ]
+ }
+}

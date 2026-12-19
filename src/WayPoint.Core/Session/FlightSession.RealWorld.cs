@@ -1,0 +1,173 @@
+using System.Text.Json;
+using WayPoint.Core.Plans;
+using WayPoint.Core.RealWorld;
+using WayPoint.Core.Recording;
+
+namespace WayPoint.Core.Session;
+
+/// <summary>The session's side of the real-world twin: when to ask, what was answered, and what the views say of it.</summary>
+public sealed partial class FlightSession
+{
+    private sealed record TwinKept(string FlightId, TwinRecord Record, DateTimeOffset? OffAt, string? Attribution);
+
+    private static readonly TimeSpan TwinRetryAfter = TimeSpan.FromMinutes(10);
+
+    private TwinKept? _twin;
+    /// <summary>The flight whose twin was read from the store, so a snapshot never reads it again.</summary>
+    private string? _twinLoadedFor;
+    private (string FlightId, string Route, DateOnly Day)? _twinAsking;
+    /// <summary>A lookup that failed for a reason that may pass is asked again once this time has come.</summary>
+    private DateTimeOffset? _twinRetryAt;
+    private string? _fullNudged;
+
+    private static bool Passes(string? why) => why is "rateLimited" or "unreachable" or "settingsUnread" or "storeUnavailable";
+
+    /// <summary>What the store holds of the flight's twin, read once; a closed store is tried again next time.</summary>
+    private void EnsureTwin(string id)
+    {
+        if (_twinLoadedFor == id) return;
+        try
+        {
+            var record = _recorder.Store.LoadTwin(id);
+            var row = record is null ? null : _recorder.Store.LoadReal(id, record.Source == "fr24" ? "light" : "adsblol-route");
+            _twin = record is null ? null : new(id, record, OffOf(row), row?.Attribution);
+            _twinRetryAt = record is { Outcome: "cantTell" } && Passes(record.Why) ? DateTimeOffset.MinValue : null;
+            _twinLoadedFor = id;
+        }
+        catch (StoreException) { }
+    }
+
+    private static DateTimeOffset? OffOf(RealRow? row)
+    {
+        if (row is not { Kind: "light" }) return null;
+        try { return JsonSerializer.Deserialize<RealFlightSummary>(row.Body)?.TakeOff; }
+        catch (JsonException) { return null; }
+    }
+
+    /// <summary>
+    /// A lookup, once the booking is made (tonight's plan picked) and none was made for this route and day, here or in an
+    /// earlier run. Records that it asked.
+    /// </summary>
+    public TwinTicket? TakeWantedTwin(DateTimeOffset now)
+    {
+        if (_flight is not { Status: FlightStatus.Open } flight || Plan is not { } plan || plan.StateOf(AskId.MakePlan) != "seen"
+            || plan.Picked is not { } picked || (picked.Times.EstOut ?? picked.Times.SchedOut) is not { } off
+            || string.IsNullOrWhiteSpace(picked.Origin.Icao) || string.IsNullOrWhiteSpace(picked.Destination.Icao))
+            return null;
+        EnsureTwin(flight.Id);
+        if (_twinLoadedFor != flight.Id) return null;
+        var route = picked.Origin.Icao + "-" + picked.Destination.Icao;
+        var day = DateOnly.FromDateTime(off.UtcDateTime);
+        if (_twinAsking == (flight.Id, route, day)) return null;
+        var retry = false;
+        if (_twin is { } held && held.FlightId == flight.Id && held.Record.Route == route && held.Record.PlannedDay == day)
+        {
+            if (_twinRetryAt is not { } at || now < at || held.Record.Outcome != "cantTell" || !Passes(held.Record.Why)
+                || (held.Record.RetryUsed && held.Record.Why is "rateLimited" or "unreachable"))
+                return null;
+            retry = true;
+        }
+        _twinAsking = (flight.Id, route, day);
+        _twinRetryAt = null;
+        var spent = retry && _twin!.Record.Why is "rateLimited" or "unreachable";
+        return new(flight.Id, _generation, new TwinAsk(flight.Id, picked.Origin.Icao, picked.Destination.Icao, off, picked.Callsign,
+            picked.Origin.Lat, picked.Origin.Lon, spent));
+    }
+
+    /// <summary>The answer of a lookup. One for another flight is dropped; one for an earlier state is read back from the store.</summary>
+    public void TwinArrived(TwinTicket ticket, TwinFound found, DateTimeOffset now)
+    {
+        _twinAsking = null;
+        if (ticket.FlightId != _flight?.Id) return;
+        if (ticket.Generation != _generation || _flight.Status != FlightStatus.Open)
+        {
+            _log?.Invoke("A real-flight answer for an earlier state of the flight was dropped.");
+            // The finder already stored it: the next look reads it instead of asking again.
+            _twinLoadedFor = null;
+            return;
+        }
+        _twin = new(ticket.FlightId, found.Record, found.OffAt, found.Attribution);
+        _twinLoadedFor = ticket.FlightId;
+        _twinRetryAt = found.Record.Outcome == "cantTell" && Passes(found.Record.Why) && !(found.Record.RetryUsed && found.Record.Why is "rateLimited" or "unreachable")
+            ? now + TwinRetryAfter : null;
+    }
+
+    /// <summary>The flight's id once, when it is on stand with a Flightradar24 twin whose full summary may be due.</summary>
+    public string? TakeWantedFull()
+    {
+        if (_flight is not { Status: FlightStatus.Completed } flight || _fullNudged == flight.Id) return null;
+        EnsureTwin(flight.Id);
+        if (_twinLoadedFor != flight.Id) return null;
+        if (_twin is not { Record: { Source: "fr24", Outcome: "found", FullFetched: false } } || _twin.FlightId != flight.Id) return null;
+        _fullNudged = flight.Id;
+        return flight.Id;
+    }
+
+    /// <summary>A key or a ceiling changed: a lookup that failed for want of one is asked again.</summary>
+    public void TwinAgain()
+    {
+        if (_twin is { Record: { Outcome: "cantTell", Why: "ceiling" or "badKey" or "noKey" or "noCredits" or "settingsUnread" } })
+            (_twin, _twinRetryAt) = (null, null);
+    }
+
+    /// <summary>Work on the store for side services; a closed store is an answer, never an exception on the channel.</summary>
+    public RealRead<T> UseStore<T>(Func<IFlightStore, T> work, DateTimeOffset now)
+    {
+        try { return new RealRead<T>.Got(work(_recorder.Store), now); }
+        catch (StoreException) { return new RealRead<T>.NoAnswer(RealReason.StoreUnavailable); }
+    }
+
+    private TwinView? TwinOf(string flightId)
+    {
+        EnsureTwin(flightId);
+        if (_twin is not { } t || t.FlightId != flightId) return null;
+        var r = t.Record;
+        return new(r.Source, r.Outcome, r.Why, r.Number, r.Type, r.Day, r.PlannedDay, t.OffAt, r.Source == "adsblol" && r.Day is not null, t.Attribution);
+    }
+
+    /// <summary>The flown facts a comparison is made against, from the stored rows.</summary>
+    public (CommandResult Result, FlownFacts? Facts) CompareFacts(string id)
+    {
+        try
+        {
+            var store = _recorder.Store;
+            if (store.Load(id) is not { } flight) return (CommandResult.NoFlight, null);
+            if (flight.Status != FlightStatus.Completed) return (CommandResult.NotCompleted, null);
+            var debrief = FlightDebrief.From(flight, store.LoadTrack(id));
+            var f = debrief.Figures;
+            var plan = PlanOf(store.LoadPlan(id));
+            static double? Minutes(DateTimeOffset? a, DateTimeOffset? b) => a is { } x && b is { } y && y > x ? (y - x).TotalMinutes : null;
+            return (CommandResult.Ok, new FlownFacts(Minutes(f.TakeOffAt, f.LandedAt), f.DistanceNm, Minutes(f.TakeOffAt, debrief.TopOfClimbAt),
+                Minutes(debrief.TopOfDescentAt, f.LandedAt), plan?.OriginRunway, plan?.DestinationRunway));
+        }
+        catch (StoreException) { return (CommandResult.StoreUnavailable, null); }
+    }
+
+    /// <summary>The debrief's part on the real flight, from the twin record and the raw rows while they are kept.</summary>
+    private RealDebriefView? RealOf(string id, IReadOnlyList<TrackRow> rows, PlanSummary? plan)
+    {
+        var store = _recorder.Store;
+        if (store.LoadTwin(id) is not { } twin || (twin.Outcome == "none" && twin.Comparison is null) || twin.Outcome == "cantTell") return null;
+        var fr24 = twin.Source == "fr24";
+        var attribution = fr24 ? null : store.LoadReal(id, "adsblol-route")?.Attribution;
+        RealFlightSummary? full = Read<RealFlightSummary>(store.LoadReal(id, "full"));
+        RealTrackPoint[]? track = Read<RealTrackPoint[]>(store.LoadReal(id, fr24 ? "track" : "adsblol-trace"));
+        RealSummaryView? summary = full is null ? null : new(full.TakeOff, full.Landed, full.RunwayTakeOff, full.RunwayLanded,
+            full.DistanceKm is { } km ? km / 1.852 : null,
+            full.FlightTimeSeconds is { } s ? s / 60 : full is { TakeOff: { } a, Landed: { } b } ? (b - a).TotalMinutes : null);
+        var offer = twin.Comparison is not null ? new CompareOffer("done", 0)
+            : fr24 ? new CompareOffer(twin.Outcome == "found" ? "available" : "noTrack", 40)
+            : new CompareOffer(store.LoadReal(id, "adsblol-live") is not null ? "available" : "cantTell", 0);
+        var profile = track is { Length: > 1 }
+            ? new RealProfileView(DistanceProfile.Flown(rows), plan is null ? [] : DistanceProfile.Plan(plan), DistanceProfile.Real(track))
+            : null;
+        return new(twin.Source, twin.Outcome, twin.Number, twin.Type, twin.Day, summary, offer, twin.Comparison?.Lines ?? [], profile, attribution);
+    }
+
+    private static T? Read<T>(RealRow? row) where T : class
+    {
+        if (row is null) return null;
+        try { return JsonSerializer.Deserialize<T>(row.Body); }
+        catch (JsonException) { return null; }
+    }
+}

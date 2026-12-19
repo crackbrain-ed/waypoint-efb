@@ -1,0 +1,225 @@
+import { useContext, useState } from 'react';
+import type { PlanPost } from '../answer.ts';
+import type { AskItem } from '../asks.ts';
+import { clock } from '../startFields.ts';
+import type { FlightValues, Snapshot } from '../state.ts';
+import { ClosingContext } from '../useClosing.ts';
+import { formatTime, isAirline, isOnline, shortDate } from '../viewModel.ts';
+import { AskBar, type AskAction, type AskProps, type Fact } from './AskBar.tsx';
+import { CountdownRing } from './Countdown.tsx';
+
+/** The values the ask lists, in the frame's order; only those with a value. Undefined when none has one. */
+function facts(values?: FlightValues, profile?: string): [string, string][] | undefined {
+  if (!values) return undefined;
+  const off = values.departureTime.value;
+  const list: [string, string | null][] = [
+    ['From', values.departure.value], ['To', values.destination.value], ['Type', values.aircraftType.value], ['Profile', profile ?? null],
+    ['Reg', values.registration.value], ['Callsign', values.callsign.value], ['Off blocks', off && `${shortDate(off)} ${formatTime(off)}`],
+  ];
+  const known = list.filter((f): f is [string, string] => !!f[1]);
+  return known.length > 0 ? known : undefined;
+}
+
+/**
+ * The values the airline's booking needs, in the booking page's own order; the departure is copied as the time
+ * alone. With wayPoint's own window on, also what is left to set and press there, so a stopped booking can be
+ * finished by hand. No press is named while the booking may exist.
+ */
+function bookingFacts(values?: FlightValues, network?: string, mayBeBooked?: boolean): Fact[] | undefined {
+  if (!values) return undefined;
+  const off = values.departureTime.value;
+  const list: [string, string | null, string?][] = [
+    ['From', values.departure.value], ['To', values.destination.value], ['Reg', values.registration.value], ['Type', values.aircraftType.value],
+    ['Departure', off && `${shortDate(off)} ${formatTime(off)}`, off ? clock(off) : undefined],
+  ];
+  if (network) list.push(['Network', network]);
+  if (network && !mayBeBooked) list.push(['Then press', 'Create Booking']);
+  const known = list.filter((f): f is Fact => !!f[1]);
+  return known.length > 0 ? known : undefined;
+}
+
+export const bookedWords = "I've booked it", generatedWords = "I've generated it";
+/** The pilot files: on the airline's site, whose Send to VATSIM files the plan, or on myVATSIM filled in. */
+const myselfWords = 'File it myself';
+
+/** The filled button stands last, at the same place in every ask. */
+const filledLast = (actions: AskAction[]) => [...actions.filter((a) => !a.primary), ...actions.filter((a) => a.primary)];
+
+/** The presses that bring the plan in, and "Use this plan" for an older one it found. Filled unless the core names something to do first. */
+export function planPresses(snapshot: Snapshot, busy: boolean, post: (what: PlanPost) => void): AskAction[] {
+  const { planRead, asks = [], start, active } = snapshot.flight!;
+  const ask = asks.find((a) => a.id === 'makePlan' && (a.state === 'current' || a.state === 'waiting'));
+  if (!ask || ask.window || active) return [];
+  const checking = planRead?.state === 'checking';
+  return [
+    ...(ask.offers ? [{ words: 'Use this plan', disabled: busy || checking, go: () => post({ type: 'usePlan', requestId: ask.offers!.requestId }) }] : []),
+    { words: checking ? 'Reading your plan' : isAirline(start?.scenario) ? bookedWords : generatedWords, primary: !checking && !ask.open, disabled: busy || checking, go: () => post({ type: 'read' }) },
+  ];
+}
+
+export interface PlanAskInput {
+  item: AskItem; snapshot: Snapshot; busy: boolean; lost: boolean; post: (what: PlanPost) => void; onCopy: (text: string) => void;
+}
+
+/** The core's current ask in the bar. */
+export const PlanAskBar = (input: PlanAskInput) => <AskBar {...usePlanAsk(input)} />;
+
+/** What the core's current ask says, with the presses that go with it: for the bar, and for the open step of the ticket. */
+export function usePlanAsk({ item, snapshot, busy, lost, post, onCopy }: PlanAskInput): AskProps {
+  const { stop } = useContext(ClosingContext);
+  const [opened, setOpened] = useState(false);
+  const ask = item.ask!;
+  const { planRead, network, active, values, flow = [], start } = snapshot.flight!;
+  const airline = isAirline(start?.scenario);
+  const reads: AskAction[] = planPresses(snapshot, busy, post);
+  // Skipping goes on without the filing, the booking or the plan; a flight that is booked only misses its plan.
+  const skips = ask.id === 'submitFiling' ? 'Skip filing' : ask.id !== 'makePlan' ? 'Not this time' : airline && ask.window !== 'booked' ? 'Skip booking' : 'Skip the plan';
+  const skip: AskAction = { words: skips, disabled: busy, go: () => post({ type: 'skip', ask: ask.id }) };
+  const done: AskAction = { words: 'Done', primary: true, disabled: busy, go: () => post({ type: 'done', ask: ask.id }) };
+  // While wayPoint works nothing is to be pressed: the ask can only be skipped.
+  const works = ask.window === 'working' || (ask.window === 'booked' && !ask.reads);
+  // One filled button, the thing to do now: what the core names, else another try, else the press that reads the plan.
+  const next = works ? null : ask.open ? 'open' : ask.canRetry ? 'retry' : 'read';
+  const open = (words: string): AskAction => ({ words: ask.open ?? words, primary: next === 'open', icon: 'external', disabled: busy, go: () => post({ type: 'open' }) });
+  const read = (words: string): AskAction => ({ words, primary: next === 'read', disabled: busy || planRead?.state === 'checking', go: () => post({ type: 'read' }) });
+  const shared = { tool: item.tool, id: 'ask-title', title: item.title, icon: item.icon, tint: item.tint, seen: ask.kind === 'seen' };
+
+  // Another press on its way never holds Stop back.
+  if (ask.countdown) {
+    const { round } = ask.countdown;
+    return {
+      ...shared,
+      count: ` in ${ask.countdown.secondsLeft} s`,
+      line: ask.line,
+      ring: <CountdownRing key={`${snapshot.flight!.id} ${round}`} label={`${item.title} in`} secondsLeft={ask.countdown.secondsLeft} />,
+      actions: [{ words: 'Stop', primary: true, disabled: lost, go: () => stop(snapshot.flight!.id, round) }],
+    };
+  }
+  if (ask.id === 'submitFiling' && ask.window) {
+    const copy = network?.filing.copy?.map((v): Fact => [v.name, v.value]);
+    // The way round, where wayPoint needs the pilot: the airline's site in the browser. Not once the plan may be filed: it would be filed twice.
+    const site: AskAction = { words: myselfWords, icon: 'external', disabled: busy, go: () => post({ type: 'filingOpen', site: true }) };
+    // At wayPoint's own limit nothing has to be done: it files by itself after that.
+    if (ask.window === 'limited') {
+      return { ...shared, line: ask.line, facts: copy, onCopy, close: 'wayPoint will see it', actions: network?.filing.canOpen ? [skip, site] : [skip] };
+    }
+    return {
+      ...shared,
+      line: ask.line,
+      facts: copy,
+      onCopy,
+      close: 'wayPoint will see it',
+      actions: works ? [skip] : [
+        skip,
+        ...(airline && network?.filing.canOpen && !ask.mayBeFiled && ask.open !== myselfWords ? [site] : []),
+        // Where wayPoint does not go on by itself after its limit, its window opens again only after the time in the line.
+        ...(ask.canRetry ? [{ words: 'Look at the form', icon: 'external', disabled: busy, go: () => post({ type: 'filingOpen' }) }] : []),
+        ask.open === myselfWords ? { ...site, primary: true }
+          : { words: ask.open ?? 'Look at myVATSIM', primary: true, icon: 'external', disabled: busy, go: () => post({ type: 'filingOpen' }) },
+      ],
+    };
+  }
+  if (ask.id === 'makePlan' && !ask.window && !active) {
+    const opens = airline ? 'Open vAMSYS' : 'Open SimBrief';
+    return {
+      ...shared,
+      line: ask.line,
+      close: 'Nothing is read until you press',
+      closeIcon: 'hand',
+      values: airline ? undefined : facts(values, snapshot.flight!.simBriefProfile),
+      remind: airline && flow.includes('pegasus') ? 'Pegasus flies your oldest open booking first.' : undefined,
+      actions: [skip, ...(ask.open ? [...reads, open(opens)] : [open(opens), ...reads])],
+    };
+  }
+  if (ask.id === 'makePlan' && airline) {
+    return {
+      ...shared,
+      line: ask.line,
+      close: ask.window ? 'wayPoint sees the booking' : undefined,
+      // Copied only where the pilot books: by their own choice, or to finish a booking that stopped.
+      facts: ask.window === 'working' || ask.window === 'booked' ? undefined
+          : bookingFacts(values, ask.window && (isOnline(start!.scenario) ? 'VATSIM' : 'Offline'), ask.mayBeBooked),
+      onCopy,
+      remind: flow.includes('pegasus') ? 'Pegasus flies your oldest open booking first.' : undefined,
+      actions: works ? [skip] : filledLast([
+        skip,
+        read(bookedWords),
+        ...(ask.canRetry ? [{ words: 'Try again', primary: next === 'retry', disabled: busy, go: () => post({ type: 'retry' }) }] : []),
+        open('Open vAMSYS'),
+      ]),
+    };
+  }
+  if (ask.id === 'makePlan') {
+    return {
+      ...shared,
+      line: ask.line,
+      values: facts(values, snapshot.flight!.simBriefProfile),
+      actions: works ? [skip] : filledLast([
+        skip,
+        ...(ask.window === 'stopped' ? [{ words: 'Use my browser instead', disabled: busy, go: () => post({ type: 'browser' }) }] : []),
+        read(generatedWords),
+        open('Open SimBrief again'),
+      ]),
+    };
+  }
+  if (ask.id === 'submitFiling' && airline) {
+    const canOpen = !!network?.filing.canOpen;
+    return {
+      ...shared,
+      line: canOpen ? ask.line : "Press Send to VATSIM on your booking at your airline's site.",
+      close: 'wayPoint will see it, about 2 min after Submit',
+      actions: canOpen
+        ? [skip, { words: myselfWords, primary: true, icon: 'external', disabled: busy, go: () => post({ type: 'filingOpen' }) }]
+        : [skip],
+    };
+  }
+  if (ask.id === 'submitFiling') {
+    const canOpen = !!network?.filing.canOpen;
+    return {
+      ...shared,
+      line: canOpen ? ask.line : 'Submit the filing at myVATSIM.',
+      close: 'wayPoint will see it, about 2 min after Submit',
+      actions: canOpen
+        ? [skip, { words: myselfWords, primary: true, icon: 'external', disabled: busy, go: () => post({ type: 'filingOpen' }) }]
+        : [skip],
+    };
+  }
+  if (ask.id === 'connect') {
+    const { callsign = null, type = null } = network?.connect ?? {};
+    const line = ask.said ? ask.line : callsign && type ? 'Paste both in vPilot, then press Connect.'
+      : callsign ? 'Paste the callsign in vPilot, then press Connect.'
+        : type ? 'Paste the type in vPilot with your callsign, then press Connect.' : 'Press Connect in vPilot.';
+    return {
+      ...shared,
+      line,
+      copies: [['Callsign', callsign], ['Type', type]],
+      onCopy,
+      close: 'wayPoint will see it',
+      actions: [skip],
+    };
+  }
+  if (ask.id === 'startPegasus' && ask.amber) {
+    // Once Pegasus has been opened, Done is the thing to do.
+    const pegasus: AskAction = { words: 'Open Pegasus', primary: !opened, icon: 'external', disabled: busy, go: () => { setOpened(true); post({ type: 'pegasusOpen' }); } };
+    return {
+      ...shared,
+      tone: 'warning',
+      when: 'Parking brake released.',
+      line: ask.line,
+      remind: ask.note,
+      closeIcon: ask.kind === 'seen' ? 'eye' : 'eye-off',
+      // A note says what wayPoint saw, which "can't see" and "will see" would contradict.
+      close: ask.note ? undefined : ask.kind === 'seen' ? 'wayPoint will see it' : "wayPoint can't see this",
+      actions: opened ? [skip, pegasus, { ...done, icon: 'check' }] : [skip, pegasus],
+    };
+  }
+  const canDone = ask.canDone || ask.kind === 'done';
+  return {
+    ...shared,
+    line: ask.line,
+    remind: ask.note,
+    close: ask.note ? undefined : ask.kind === 'seen' ? 'wayPoint will see it' : ask.id === 'jumpseat' ? 'Press Done, or it closes when your booking is seen' : "wayPoint can't see it: press Done",
+    closeIcon: ask.kind === 'seen' ? 'eye' : 'hand',
+    actions: canDone ? [skip, done] : [skip],
+  };
+}

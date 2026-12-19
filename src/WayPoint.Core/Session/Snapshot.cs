@@ -1,0 +1,295 @@
+using System.Text.Json;
+using System.Text.Json.Serialization;
+using WayPoint.Core.Insights;
+using WayPoint.Core.Pages;
+using WayPoint.Core.Plans;
+using WayPoint.Core.Recording;
+using WayPoint.Core.Stages;
+
+namespace WayPoint.Core.Session;
+
+public enum SimState { Off, Running, Paused, NoData }
+public enum ValueState { Ok, Stale, Unavailable }
+public enum EndEffect { Nothing, Dropped, NewFlight }
+
+/// <summary>
+/// The question as the pilot read it: which interruption, and what each answer does. An answer that no longer
+/// matches is refused.
+/// </summary>
+public sealed record ShownQuestion(
+    DateTimeOffset At, EndEffect OnEnd, DateTimeOffset? RecordingSince, DateTimeOffset? KeptSince, int KeptFlights,
+    DateTimeOffset? DroppedSince, bool ResumeWaits, bool ResumeSplits);
+
+public sealed record Snapshot(
+    DateTimeOffset Now, Sim.SimSourceKind Source, SimView Sim, StageView Stage, FlightView? Flight,
+    IReadOnlyDictionary<string, ValueView> Values, RecorderView Recorder, IReadOnlyList<RecentFlightView>? Recent)
+{
+    public static JsonSerializerOptions Json { get; } = new(JsonSerializerDefaults.Web)
+    {
+        Converters = { new JsonStringEnumConverter(JsonNamingPolicy.CamelCase) },
+    };
+
+    public SetupBrief Setup { get; init; } = SetupBrief.None;
+
+    /// <summary>The airline's lists, by version only; null without an airline. The long list never goes over the socket.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public ListsStamp? Lists { get; init; }
+
+    /// <summary>Where the airline has the pilot and when its page said so; null while it was never read.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public Booking.AirlineAirport? AirlineAirport { get; init; }
+
+    /// <summary>The ticked tools only.</summary>
+    public IReadOnlyList<ToolStateView> Tools { get; init; } = [];
+
+    /// <summary>What Start offers; null while a flight is open, as then Start is refused.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public Aircraft.StartOffer? Offer { get; init; }
+
+    /// <summary>What is said about closing the tools after the sim has gone; null while there is nothing to say.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public Closing.ClosingView? Closing { get; init; }
+
+    /// <summary>Questions and failed starts of the pilot's apps, with or without a flight; null while there are none.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public IReadOnlyList<AppNoticeView>? AppNotices { get; init; }
+
+    /// <summary>The picture to draw now; null when none is chosen, and while "plain background in flight" applies.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public WallpaperView? Wallpaper { get; init; }
+
+    /// <summary>Panel solidity, Show tips and Reduce movement; null while all three are at their defaults.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public LookView? Look { get; init; }
+
+    /// <summary>wayPoint's countdown before it presses in Pegasus; null while there is none.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public Pegasus.PegasusCountdownView? Pegasus { get; init; }
+
+    /// <summary>Whether the pilot is signed in to the sites; null while nothing is known.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public SessionsView? Sessions { get; init; }
+
+    /// <summary>Whether wayPoint came with the installer, and a newer version ready for a restart; null where no updater runs.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public Updates.UpdateView? Update { get; init; }
+}
+
+public sealed record SetupTool(string Id, bool Found, bool Ticked);
+
+/// <param name="Kind">changed: the file is not the one added; failed: the start did not happen.</param>
+public sealed record AppNoticeView(string Key, string Id, string Name, string Kind)
+{
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? Why { get; init; }
+}
+
+/// <summary>What the pages need of the setup. It carries no identifier.</summary>
+/// <param name="Featured">The scenario the Start page leads with.</param>
+/// <param name="Simbrief">saved, skipped or none.</param>
+public record SetupBrief(
+    bool Stored, IReadOnlyList<string> Scenarios, string? Featured, DateTimeOffset? FeaturedAt, string Simbrief,
+    IReadOnlyList<SetupTool> Tools)
+{
+    public static SetupBrief None { get; } = new(false, [], null, null, "none", []);
+
+    /// <summary>saved, skipped or none.</summary>
+    public string Vatsim { get; init; } = "none";
+
+    /// <summary>saved, skipped or none. The address itself is never in a snapshot.</summary>
+    public string Airline { get; init; } = "none";
+
+    /// <summary>wayPoint makes the SimBrief plan in its own window. Left out when off.</summary>
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
+    public bool MakePlan { get; init; }
+
+    /// <summary>SimBrief opens in the pilot's browser, not in wayPoint's window. Left out when off.</summary>
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
+    public bool SimBriefInBrowser { get; init; }
+
+    /// <summary>wayPoint books on vAMSYS in its own window. Left out when off.</summary>
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
+    public bool BookForMe { get; init; }
+
+    /// <summary>wayPoint files the plan on VATSIM in its own window. Left out when off.</summary>
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
+    public bool FileForMe { get; init; }
+
+    /// <summary>wayPoint connects and disconnects vPilot through its plugin. Left out when off.</summary>
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
+    public bool ConnectForMe { get; init; }
+
+    /// <summary>wayPoint presses in Pegasus. Left out when off.</summary>
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
+    public bool HandlePegasus { get; init; }
+
+    /// <summary>wayPoint starts the pilot's apps after Dispatch. Left out when off.</summary>
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
+    public bool StartTools { get; init; }
+}
+
+/// <param name="State">running, notRunning, cantTell, or while wayPoint starts the tools starting, waiting,
+/// wasRunning, didntStart or withSim; for SimBrief planRead, noPlan or cantTell.</param>
+public sealed record ToolStateView(string Id, string State);
+
+public sealed record SimView(SimState State, string? Name, DateTimeOffset Since, DateTimeOffset? LastSampleAt, bool FlightLoaded, bool MainMenu, string? LastName)
+{
+    /// <summary>MSFS's program runs and has not let wayPoint in yet. False once it did, until that program is gone. Left out when false.</summary>
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
+    public bool Loading { get; init; }
+}
+
+/// <param name="Reason">Set when Id is null: simOff, noFlight, notRecording or ambiguous.</param>
+public sealed record StageView(FlightStage? Id, DateTimeOffset? Since, string? Reason);
+
+public sealed record FlightView(
+    string Id, FlightStatus Status, DateTimeOffset StartedAt, DateTimeOffset? EndedAt,
+    IReadOnlyList<StageEntry> Stages, InterruptionView? Interruption, FiguresView Figures, ProfileView Profile,
+    bool Active, StartView? Start, bool Closed)
+{
+    public string? StaticId { get; init; }
+    /// <summary>What Open SimBrief passes on, slot by slot.</summary>
+    public FlightValues Values { get; init; } = null!;
+    public PlanView? Plan { get; init; }
+    public PlanReadView? PlanRead { get; init; }
+    /// <summary>A RoutePlace, a CantTellPlace, or null without a plan.</summary>
+    public object? Place { get; init; }
+    public IReadOnlyList<AskView> Asks { get; init; } = [];
+    /// <summary>The programs wayPoint starts for the flight; null without a run.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public Starting.StartingView? Starting { get; init; }
+    public IReadOnlyList<CheckView> Checks { get; init; } = [];
+    public LoadingView? Loading { get; init; }
+    /// <summary>Null for a flight that is not flown on the network.</summary>
+    public Network.NetworkView? Network { get; init; }
+    /// <summary>The tools of this flight's flow, in flow order.</summary>
+    public IReadOnlyList<string> Flow { get; init; } = [];
+    /// <summary>The pilot may cancel the flight: it has not left the blocks.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public bool CanCancel { get; init; }
+    /// <summary>A critical phase of an active flight: no ask is raised or shown, and no ask toast appears.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public bool Quiet { get; init; }
+    /// <summary>The SimBrief profile chosen on Fly, by SimBrief's name for it; null is its default for the type.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? SimBriefProfile { get; init; }
+    /// <summary>The real flight of the booked route; null until one was looked for.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public TwinView? Twin { get; init; }
+}
+
+/// <summary>What was typed when Start was pressed.</summary>
+public sealed record StartView(string Scenario, string From, string? To, DateTimeOffset At);
+
+/// <summary>A finished flight. <paramref name="From"/> is null for one that began by itself.</summary>
+public sealed record RecentFlightView(
+    string Id, FlightStatus Status, string? From, string? To, string? Aircraft, DateTimeOffset StartedAt,
+    DateTimeOffset? OnBlocksAt, DateTimeOffset? EndedAt, FlightStage? LastStage)
+{
+    /// <summary>Null for a flight that began by itself.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? Scenario { get; init; }
+}
+
+/// <summary>A completed flight, worked out from its stored rows alone.</summary>
+/// <param name="TopOfClimbAt">This and the next are null when they can't be told.</param>
+public sealed record DebriefView(
+    string Id, string? Aircraft, string Source, DateTimeOffset StartedAt, DateTimeOffset? EndedAt, StartView? Start,
+    FiguresView Figures, DateTimeOffset? TopOfClimbAt, DateTimeOffset? TopOfDescentAt, ProfileView Profile)
+{
+    public DebriefPlan? Plan { get; init; }
+    /// <summary>The highest level flown for a while, in feet of pressure altitude.</summary>
+    public double? FlownLevelFt { get; init; }
+
+    /// <summary>The draft the scores below were worked out with.</summary>
+    public string Method { get; init; } = "";
+    public IReadOnlyDictionary<string, MetricView> Metrics { get; init; } = new Dictionary<string, MetricView>();
+    public ScoreView? Landing { get; init; }
+    public ScoreView? Flight { get; init; }
+    public IReadOnlyList<GateView> Gates { get; init; } = [];
+    public IReadOnlyList<NoteView> Notes { get; init; } = [];
+    public LimitsView? Limits { get; init; }
+    public BandView? Band { get; init; }
+    public TypeView? Type { get; init; }
+    /// <summary>Only for the first completed flight of all.</summary>
+    public FirstFlightView? First { get; init; }
+    public ApproachView? Approach { get; init; }
+    /// <summary>The real flight of the booked route and how this one differed; null when none was looked for or found.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public RealDebriefView? Real { get; init; }
+}
+
+public sealed record MetricView(double? Value, string? Unit, Confidence Confidence, string? Reason);
+/// <summary>The draft's limits the page names beside a value outside them.</summary>
+public sealed record LimitsView(double PitchMinDeg, double PitchMaxDeg, double BankMaxDeg, double GMax, double LevelFt, double NeedleShare, double SpeedChangeKt);
+/// <summary>The healthy band of the touchdown rate, ft/min.</summary>
+public sealed record BandView(double From, double To);
+/// <param name="Number">Which flight on this type this one is.</param>
+public sealed record TypeView(string? Name, int Number);
+/// <param name="LandedAt">The plan's destination, only when the aircraft stopped there.</param>
+public sealed record FirstFlightView(string? LandedAt, string? Registration, bool Connected);
+public sealed record ApproachView(IReadOnlyList<ApproachPoint> Points, double? TouchdownRateFpm, string? Reason)
+{
+    /// <summary>Why no point has a flap position or a gear reading, or null. The whole flight's track decides it.</summary>
+    public string? FlapsReason { get; init; }
+    public string? GearReason { get; init; }
+}
+/// <summary>A point with no values marks a gap in the recording.</summary>
+/// <param name="DistanceNm">Flown from here to the touchdown point.</param>
+public sealed record ApproachPoint(double DistanceNm, double? HeightFt, double? SpeedKt, double? SinkFpm, int? Flaps, bool? GearDown);
+
+public sealed record PlanDurations(int? TaxiOutMin, int? AirMin, int? TaxiInMin, int? BlockMin);
+public sealed record DebriefFuel(double? BlockKg, double? BurnKg, double? LandingKg);
+
+public sealed record DebriefPlan(
+    PlannedTimes Times, PlanDurations Durations, double? InitialAltitudeFt, string? Callsign, DebriefFuel Fuel,
+    IReadOnlyList<PlanFixView> Fixes);
+
+public sealed record StageEntry(FlightStage Id, DateTimeOffset? At, bool Repeat);
+
+/// <param name="ResumeWaits">Resume would wait for the sim and a flight; else it takes effect at once.</param>
+/// <param name="ResumeSplits">The flight had landed: what was recorded after it stays as flights of their own.</param>
+/// <param name="OffBlocksAt">This and the next two are from before the interruption only: what End keeps.</param>
+public sealed record InterruptionView(
+    InterruptionCause Cause, DateTimeOffset At, DateTimeOffset? RecordingSince, FlightStage? StageBefore,
+    bool ResumeWaiting, EndEffect OnEnd, DateTimeOffset? KeptSince, int KeptFlights, DateTimeOffset? DroppedSince,
+    LastSeenView? LastSeen, bool ResumeWaits, bool ResumeSplits, DateTimeOffset? OffBlocksAt, DateTimeOffset? LandedAt,
+    FlightStage? FirstStage);
+
+/// <summary>Worked out from the recorded samples; null means can't tell.</summary>
+/// <param name="Readable">False when the recorded track can't be read.</param>
+public sealed record FiguresView(
+    bool Readable, DateTimeOffset? OffBlocksAt, DateTimeOffset? TakeOffAt, DateTimeOffset? LandedAt, DateTimeOffset? OnBlocksAt,
+    double? DistanceNm, double? TrackDeg, double? ApproachLowestFt, TouchdownView? Touchdown, double? FuelUsedKg);
+
+/// <param name="RateFpm">The sim's touchdown velocity, positive. Null with pitch and bank when the values weren't seen to change.</param>
+public sealed record TouchdownView(
+    DateTimeOffset At, double? RateFpm, double? PitchDeg, double? BankDeg, double? FuelKg, double? WindFromDeg, double? WindSpeedKt)
+{
+    /// <summary>The highest G from the contact to 2 s after it; null for a flight recorded without it.</summary>
+    public double? PeakG { get; init; }
+}
+
+public sealed record ProfileView(IReadOnlyList<ProfilePoint> Points, IReadOnlyList<ProfileGap> Gaps);
+/// <param name="HeightFt">Above the departure field, for drawing only: what is said comes from the other fields.</param>
+public sealed record ProfilePoint(DateTimeOffset At, double? HeightFt, double? AltitudeFt, double? PressureAltitudeFt, bool? OnGround);
+public sealed record ProfileGap(DateTimeOffset From, DateTimeOffset To);
+
+public sealed record LastSeenView(
+    DateTimeOffset At, double? Latitude, double? Longitude, double? AltitudeFt, double? PressureAltitudeFt,
+    double? HeadingMagneticDeg, double? GroundSpeedKt);
+
+public sealed record ValueView(object? Value, ValueState State, DateTimeOffset? At, string? Reason);
+
+/// <param name="Problem">Why the flight file is not open: store-unavailable, store-newer or store-unreadable.</param>
+public sealed record RecorderView(RecorderState State, DateTimeOffset? LastSavedAt, string? Problem);
+
+/// <param name="Own">One of the pilot's own pictures, not a shipped one.</param>
+public sealed record LookView(int PanelOpacity, bool ShowTips, bool ReduceMotion);
+public sealed record WallpaperView(string Id, bool Own, int Strength, string Tint, bool ShowAircraft);
+
+public sealed record ListsStamp(string Version, Booking.Lists.ListsAt At)
+{
+    /// <summary>The airline's name as read, so the account sheet can say it without fetching the lists.</summary>
+    public Booking.AirlineIdentity Airline { get; init; } = Booking.AirlineIdentity.Unknown;
+}

@@ -1,0 +1,234 @@
+import { dispatching, passShown } from '../flyModel.ts';
+import type { Snapshot, ToolState as Tool } from '../state.ts';
+import { askQueue, toolOfAsk } from '../asks.ts';
+import { toolOf } from '../tools.ts';
+import { twinLine } from '../twin.ts';
+import { formatTime, hasPlan, headerDate, isOnline, localTime, scenarioName, staleFor, waitingForFlight, simComing, simNotLinkedYet } from '../viewModel.ts';
+import { Icon } from './Icon.tsx';
+import { ToolTile } from './ToolTile.tsx';
+import { LockButton } from './LockButton.tsx';
+import { places, type PlaceId } from '../tips.ts';
+import type { UpdateView } from '../state.ts';
+import { updateLine } from './AboutCard.tsx';
+
+const networkStates = {
+  online: { status: 'online', icon: 'globe', words: 'On VATSIM' },
+  notConnected: { status: 'not-connected', icon: 'plug', words: 'Not on VATSIM' },
+  offline: { status: 'offline', icon: 'globe', words: 'Offline flight' },
+  unknown: { status: 'unknown', icon: 'unknown', words: "VATSIM · can't tell" },
+};
+
+/** The network as a state, never a bare network name. */
+export function NetworkBadge({ network }: { network: keyof typeof networkStates }) {
+  const { status, icon, words } = networkStates[network];
+  return <span className="wp-badge wp-flight-header__network" data-status={status}><Icon name={icon} />{words}</span>;
+}
+
+/**
+ * The four places: the place's name and its one line (README rule 16), then both clocks with today's date under them.
+ * Local is the zone of the browser showing the page.
+ */
+export function StartHeader({ now, place, line: own, update, timeZone = Intl.DateTimeFormat().resolvedOptions().timeZone }: {
+  now: string; place: PlaceId; timeZone?: string;
+  /** The place's line as it is now; its usual one when left out. */
+  line?: string;
+  /** A version ready for a restart adds a quiet line to the place line. */
+  update?: UpdateView;
+}) {
+  const { name, line } = places[place];
+  const ready = updateLine(update);
+  // "Mon 14 Dec": the short form of the header's date.
+  const date = headerDate(now, timeZone).replace(/^(\w{3})\w*/, '$1');
+  return (
+    <header className="wp-app__header wp-flight-header">
+      <p className="wp-place"><span className="wp-place__name">{name}</span><span className="wp-place__line">{own ?? line}{ready && <> · <span className="wp-place__update">{ready}</span></>}</span></p>
+      <div className="wp-flight-header__end">
+        <LockButton />
+        <div className="wp-clock">
+          <time className="wp-clock__utc" dateTime={now}>{formatTime(now)}</time>
+          <span className="wp-clock__local">{localTime(now, timeZone)} · <span className="wp-clock__date">{date}</span></span>
+        </div>
+      </div>
+    </header>
+  );
+}
+
+export function Header({ snapshot, toolsOpen, onTools, onTrack }: {
+  snapshot: Snapshot | null; toolsOpen: boolean; onTools: (from: HTMLElement) => void;
+  /** Left out while the flight can't be opened on VATSIM Radar. */
+  onTrack?: () => void;
+}) {
+  if (!snapshot) return <header className="wp-app__header wp-flight-header" />;
+  const { flight, recorder, source } = snapshot;
+  const aircraft = snapshot.values.aircraft?.value;
+  const byItself = recorder.state === 'recording' || (recorder.state === 'waiting' && !!flight && !flight.interruption);
+  const meta = [
+    source === 'replay' ? 'Example flight' : null,
+    flight?.start ? scenarioName(flight.start.scenario) : byItself ? 'Recording by itself' : null,
+    typeof aircraft === 'string' ? aircraft : null,
+  ].filter(Boolean).join(' · ');
+  // While Dispatch runs the ticket is the page: it says what is going on, and what asks.
+  if (dispatching(snapshot)) {
+    return (
+      <header className="wp-app__header wp-flight-header">
+        <p className="wp-place"><span className="wp-place__name">Fly</span></p>
+        <HeaderEnd snapshot={snapshot} toolsOpen={toolsOpen} onTools={onTools} quiet />
+      </header>
+    );
+  }
+  const twin = passShown(snapshot) ? null : twinLine(flight?.twin);
+  const identity = (
+    <div className="wp-flight-header__id">
+      {flight?.plan?.callsign && <span className="wp-flight-header__callsign">{flight.plan.callsign}</span>}
+      {meta && <span className="wp-flight-header__meta">{meta}</span>}
+      <NetworkBadge network={flight?.network?.state ?? (isOnline(flight?.start?.scenario) ? 'unknown' : 'offline')} />
+      {onTrack && (
+        <button type="button" className="wp-button wp-button--ghost wp-button--sm" onClick={onTrack}>
+          <Icon name="external" />Track on VATSIM Radar
+        </button>
+      )}
+    </div>
+  );
+  return (
+    <header className="wp-app__header wp-flight-header">
+      {twin ? (
+        <div className="wp-flight-header__stack">
+          {identity}
+          <p className="wp-flight-header__twin">
+            {twin.words}
+            {twin.attribution && <small className="wp-flight-header__source">{twin.attribution}</small>}
+          </p>
+        </div>
+      ) : identity}
+      <HeaderEnd snapshot={snapshot} toolsOpen={toolsOpen} onTools={onTools} />
+    </header>
+  );
+}
+
+/** The end of a flight's header: the apps, the lock and the clock. */
+function HeaderEnd({ snapshot, toolsOpen, onTools, quiet }: { quiet?: boolean; snapshot: Snapshot; toolsOpen: boolean; onTools: (from: HTMLElement) => void }) {
+  return (
+    <div className="wp-flight-header__end">
+      <button type="button" className="wp-tool-strip" aria-haspopup="dialog" aria-expanded={toolsOpen} onClick={(e) => onTools(e.currentTarget)}>
+        <span className="wp-visually-hidden">Apps: </span>
+        <ToolState snapshot={snapshot} quiet={quiet} />
+      </button>
+      <LockButton />
+      <div className="wp-clock">
+        <time className="wp-clock__utc" dateTime={snapshot.now}>{formatTime(snapshot.now)}</time>
+      </div>
+    </div>
+  );
+}
+
+/** Quiet while all is well; a sim that needs attention steps forward with its name and one line. */
+function ToolState({ snapshot, quiet }: { snapshot: Snapshot; quiet?: boolean }) {
+  const { sim, flight, recorder, now } = snapshot;
+  const name = sim.name ?? 'MSFS';
+  const word = <span className="wp-tool-strip__word">Apps</span>;
+  const forward = (status: string, icon: string, state: string) => (
+    <>
+      <span className="wp-tool-strip__forward" data-status={status}>
+        <ToolTile id="msfs2024" icon="sim" tint="slate" size="sm">
+          <span className="wp-tile-badge" data-status={status}><Icon name={icon} /></span>
+        </ToolTile>
+        <span className="wp-tool-strip__text">
+          <span className="wp-tool-strip__name">{name}</span>
+          <span className="wp-tool-strip__state"><Icon name={icon} />{state}</span>
+        </span>
+      </span>
+      {word}
+    </>
+  );
+  const interruption = flight?.interruption;
+  if (interruption?.resumeWaiting) {
+    return (
+      <>
+        <span className="wp-tool-strip__tiles">
+          <span className="wp-icon-tile wp-icon-tile--xs" data-tint="azure">
+            <Icon name="plane" /><span className="wp-tile-badge" data-status="needs-you"><Icon name="hand" /></span>
+          </span>
+          <span className="wp-visually-hidden">Your aircraft is needed. </span>
+        </span>
+        <span className="wp-tool-strip__dot" data-state={sim.state === 'off' ? 'partial' : undefined} />
+        {word}
+        <span className="wp-visually-hidden">: {sim.state !== 'off' ? 'all running' : `${name} isn't ${simNotLinkedYet(snapshot) ? 'connected yet' : 'running'}`}</span>
+      </>
+    );
+  }
+  if (sim.state === 'off' && !simNotLinkedYet(snapshot) && interruption?.cause === 'simClosed') return forward('idle', 'stopped', `Stopped ${formatTime(interruption.at)}`);
+  const since = staleFor((Date.parse(now) - Date.parse(sim.since)) / 1000);
+  // A flight with a flow of tools: the asking one steps out, and the dot speaks for all of them.
+  const asking = quiet ? null : askQueue(snapshot, null).current?.ask;
+  if (flight && hasPlan(flight.start?.scenario) && sim.state !== 'noData' && sim.state !== 'paused' && recorder.state !== 'failed') {
+    const states = flowStates(snapshot);
+    const tool = asking && toolOf(toolOfAsk(asking.id, flight.start?.scenario));
+    const missing = states.filter((t) => !isUp(t.state)).map((t) => `${toolOf(t.id).name}: ${toolWords[t.state]}`);
+    const said = inLine(startHeadline(snapshot)) ?? (missing.length ? missing.join(', ') : null);
+    return (
+      <>
+        {tool && (
+          <span className="wp-tool-strip__tiles">
+            <ToolTile id={toolOfAsk(asking.id, flight.start?.scenario)} size="xs">
+              <span className="wp-tile-badge" data-status="needs-you"><Icon name="hand" /></span>
+            </ToolTile>
+            <span className="wp-visually-hidden">{tool.name} is asking. </span>
+          </span>
+        )}
+        <span className="wp-tool-strip__dot" data-state={said ? 'partial' : undefined} />
+        {word}
+        <span className="wp-visually-hidden">: {said ?? 'all running'}</span>
+      </>
+    );
+  }
+  if (sim.state === 'noData' && !waitingForFlight(snapshot)) return forward('stale', 'stale', `No data, ${since}`);
+  if (sim.state === 'paused') return forward('paused', 'paused', `Paused, ${since}`);
+  const problem = recorder.state === 'failed' ? "the flight isn't being saved"
+    : startHeadline(snapshot) ? inLine(startHeadline(snapshot))
+    : sim.state === 'off' ? `MSFS isn't ${simNotLinkedYet(snapshot) ? 'connected yet' : 'running'}`
+    : sim.mainMenu ? 'MSFS is at the main menu'
+    : waitingForFlight(snapshot) ? 'waiting for a flight' : null;
+  return (
+    <>
+      <span className="wp-tool-strip__dot" data-state={problem ? 'partial' : undefined} />
+      {word}
+      <span className="wp-visually-hidden">: {problem ?? 'all running'}</span>
+    </>
+  );
+}
+
+export const toolWords = {
+  running: 'Running', notRunning: 'Not running', cantTell: "Can't tell", planRead: 'Plan read', noPlan: 'No plan yet',
+  starting: 'Starting...', waiting: 'Waiting', wasRunning: 'Was already running', didntStart: "Didn't start", withSim: 'With the sim',
+  loading: 'Loading, not ready yet', notReady: 'Not ready',
+};
+
+/** The tools as the page shows them: MSFS's program running is not MSFS running while it still loads. */
+export const toolRows = (s: Snapshot): (Omit<Tool, 'state'> & { state: keyof typeof toolWords })[] =>
+  s.tools.map((t) => {
+    const coming = t.id === 'msfs2024' && isUp(t.state) ? simComing(s) : null;
+    return coming === 'loading' || coming === 'notReady' ? { ...t, state: coming } : t;
+  });
+
+export const isUp = (state: keyof typeof toolWords): boolean => state === 'running' || state === 'planRead' || state === 'wasRunning';
+
+/** A headline after a colon: its first letter small, unless it starts a name in capitals. */
+const inLine = (text: string | null) => text?.replace(/^[A-Z](?![A-Z])/, (c) => c.toLowerCase()) ?? null;
+
+/** What the run of starting has to say at the head of the tools; null when it has nothing to. */
+export function startHeadline(s: Snapshot): string | null {
+  const run = s.flight?.starting;
+  if (!run) return null;
+  if (run.sim === 'waiting') return 'Waiting for MSFS';
+  if (run.sim === 'notReady') return 'MSFS not ready';
+  if (run.sim === 'closed') return 'MSFS closed';
+  if (run.live && !run.held) return 'Starting';
+  // One the pilot has started since is not counted: its row says so.
+  const failed = run.tools.filter((t) => t.state === 'didntStart' && !s.tools.some((row) => row.id === t.id && isUp(row.state))).length;
+  return failed ? `${failed} didn't start` : null;
+}
+
+/** The ticked tools of this flight's flow, in flow order. */
+export function flowStates(s: Snapshot) {
+  return (s.flight?.flow ?? []).flatMap((id) => toolRows(s).filter((t) => t.id === id));
+}

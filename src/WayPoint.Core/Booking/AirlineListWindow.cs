@@ -1,0 +1,396 @@
+using WayPoint.Core.Pages;
+
+namespace WayPoint.Core.Booking.Lists;
+
+/// <summary>
+/// Reads the airline's flights, and one flight's aircraft, in one hidden window of wayPoint's own. While the pilot has to
+/// sign in, choose the airline or pass a robot check it stays open and goes on by itself. Everything read is kept in
+/// memory only, and nothing but step names is logged.
+/// </summary>
+/// <param name="site">Turns the airline's address into the one the window opens: the invented pages on the fake source.</param>
+/// <param name="today">The flight's own day, which a replay has apart from the PC's clock.</param>
+public sealed class AirlineListWindow(IPageWindowHost host, TimeProvider clock, Func<BookingSite, BookingSite> site, Action<string>? log = null,
+    Func<DateTimeOffset>? today = null, Action<SessionState>? session = null)
+{
+    public static readonly TimeSpan Every = TimeSpan.FromMilliseconds(500);
+    /// <summary>A reading younger than this is not made again unasked.</summary>
+    public static readonly TimeSpan Kept = TimeSpan.FromMinutes(10);
+
+    private sealed class Running(AirlineListSteps steps, BookingSite to, RowKey? flight)
+    {
+        public readonly AirlineListSteps Steps = steps;
+        public readonly BookingSite To = to;
+        public readonly RowKey? Flight = flight;
+        public readonly CancellationTokenSource Stop = new();
+        public readonly SemaphoreSlim One = new(1, 1);
+        public IPageWindow? Window;
+        public bool Shown;
+        public ListsAt Told = ListsAt.Reading;
+        public SessionState? Session;
+    }
+
+    private readonly object _gate = new();
+    private Running? _running;
+    private int _version;
+    private readonly string _process = Guid.NewGuid().ToString("N")[..8];
+
+    private ListsAt _at;
+    // Its age is counted by the PC's clock; the time shown is the flight's day, as the page's own clock is.
+    private DateTimeOffset? _readAt, _readShown;
+    private string? _from;
+    private bool _cut;
+    private IReadOnlyList<FlightRow> _flights = [];
+    private FleetView? _fleet;
+    /// <summary>Each flight's aircraft as read, with when by the PC's clock: kept for the evening.</summary>
+    private readonly Dictionary<RowKey, (FleetView Fleet, DateTimeOffset At)> _fleets = [];
+    private string? _limit;
+    private AirlineIdentity _airline = AirlineIdentity.Unknown;
+
+    /// <summary>Told when what <see cref="View"/> says has changed.</summary>
+    public Action Changed { get; set; } = () => { };
+
+    public bool Busy
+    {
+        get { lock (_gate) return _running is not null; }
+    }
+
+    public AirlineListsView View
+    {
+        get
+        {
+            lock (_gate) return new($"{_process}-{_version}", _at, _readShown, _from, _cut, _flights, _fleet) { Airline = _airline, Limit = _at == ListsAt.Limited || _fleet?.At == ListsAt.Limited ? _limit : null };
+        }
+    }
+
+    private void Bump() => _version++;
+
+    /// <summary>Reads the flights. Without <paramref name="again"/> a held reading serves, as does one under way.</summary>
+    /// <param name="opening">Told before a window is opened, and not when what is held serves.</param>
+    public void Read(BookingSite airline, bool again, Action? opening = null)
+    {
+        lock (_gate)
+        {
+            // One under way serves, unless it stopped on a page it can't read: then it starts again.
+            if (_running is { Flight: null, Told: not ListsAt.Unreadable }) return;
+            if (!again && _readAt is { } at && clock.GetUtcNow() - at < Kept) return;
+        }
+        opening?.Invoke();
+        Open(airline, null, null);
+    }
+
+    public void ReadAircraft(BookingSite airline, RowKey flight, Action? opening = null)
+    {
+        string? from;
+        var served = false;
+        lock (_gate)
+        {
+            if (_running is { Told: not ListsAt.Unreadable } same && same.Flight == flight) return;
+            // Read this evening already: served as it was, and no window opens.
+            if (_fleets.TryGetValue(flight, out var held) && clock.GetUtcNow() - held.At < Kept)
+            {
+                if (_running is { Flight: not null } other)
+                {
+                    CutShort(other);
+                    _running = null;
+                }
+                _fleet = held.Fleet;
+                Bump();
+                served = true;
+            }
+            from = _flights.FirstOrDefault(f => Key(f) == flight)?.From;
+        }
+        if (served)
+        {
+            Changed();
+            return;
+        }
+        opening?.Invoke();
+        Open(airline, flight, from);
+    }
+
+    /// <summary>
+    /// Shows the window on the airline choice page, for the pilot to choose (or change) the airline. Once chosen, the
+    /// flights are read again in the same window, which goes away again.
+    /// </summary>
+    public void Choose(BookingSite airline, Action? opening = null)
+    {
+        opening?.Invoke();
+        Open(airline, null, null, choose: true);
+    }
+
+    private static RowKey Key(FlightRow row) => new(row.To, row.Callsign, row.Departs);
+
+    /// <summary>The row the key names, if the list still has it.</summary>
+    public FlightRow? Find(RowKey key)
+    {
+        lock (_gate) return _flights.FirstOrDefault(f => Key(f) == key);
+    }
+
+    private void Open(BookingSite airline, RowKey? flight, string? from, bool choose = false)
+    {
+        var to = site(airline);
+        Running running;
+        if (host.Until(to.Start) is { } limited)
+        {
+            lock (_gate)
+            {
+                _limit = limited.Words;
+                if (flight is null) _at = ListsAt.Limited;
+                else _fleet = new(flight, ListsAt.Limited, null, null, [], null);
+                Bump();
+            }
+            Changed();
+            return;
+        }
+        lock (_gate)
+        {
+            if (_running is { } old) CutShort(old);
+            running = _running = new(new AirlineListSteps(new BookingLimits(), flight, from), to, flight);
+            if (flight is null) _at = ListsAt.Reading;
+            else _fleet = new(flight, ListsAt.Reading, null, null, [], null);
+            Bump();
+        }
+        Changed();
+        // Outside the gate: it may report the end at once.
+        var window = host.Open(new(choose ? PageTitles.ChooseAirline : PageTitles.SignInVamsys, choose ? BookingAddress.Choice(to.Start) : to.Start, to.Rules, BookingPageScript.Source, () =>
+        {
+            lock (_gate) running.Shown = false;
+        }), end => Ended(running, end));
+        lock (_gate)
+        {
+            if (_running != running)
+            {
+                window.Close();
+                return;
+            }
+            running.Window = window;
+            // The pilot asked to choose the airline: the window is for them.
+            if (choose)
+            {
+                running.Shown = true;
+                window.Front();
+            }
+        }
+        _ = Watch(running);
+    }
+
+    /// <summary>Brings the window of a reading to the front.</summary>
+    public bool Show()
+    {
+        lock (_gate)
+        {
+            if (_running is not { } running) return false;
+            running.Shown = true;
+            running.Window?.Front();
+            return true;
+        }
+    }
+
+    public void Stop()
+    {
+        var changed = false;
+        lock (_gate)
+        {
+            if (_running is { } running)
+            {
+                CutShort(running);
+                _running = null;
+                changed = true;
+            }
+        }
+        if (changed) Changed();
+    }
+
+    /// <summary>Another airline: nothing read before is its.</summary>
+    public void Forget()
+    {
+        lock (_gate)
+        {
+            End(_running);
+            _running = null;
+            (_at, _readAt, _readShown, _from, _cut, _flights, _fleet) = (ListsAt.None, null, null, null, false, [], null);
+            _fleets.Clear();
+            _airline = AirlineIdentity.Unknown;
+            Bump();
+        }
+        Changed();
+    }
+
+    // Callers hold _gate.
+    private static void End(Running? running)
+    {
+        if (running is null) return;
+        running.Stop.Cancel();
+        running.Window?.Close();
+    }
+
+    // Callers hold _gate. What was read before stays; a reading cut short says nothing of its own.
+    private void CutShort(Running running)
+    {
+        Settle(running, running.Flight is null && _readAt is not null ? ListsAt.Ready : ListsAt.None);
+        End(running);
+    }
+
+    // Callers hold _gate.
+    private void Settle(Running running, ListsAt at)
+    {
+        if (running.Flight is null) _at = at;
+        else if (_fleet is { } fleet) _fleet = fleet with { At = at };
+        Bump();
+    }
+
+    private void Ended(Running running, PageEnd end)
+    {
+        lock (_gate)
+        {
+            if (_running != running) return;
+            _running = null;
+            running.Stop.Cancel();
+            Settle(running, end == PageEnd.NotAvailable ? ListsAt.NoWindow : ListsAt.NoAnswer);
+        }
+        if (end == PageEnd.Crashed) running.Window?.Close();
+        log?.Invoke("airline lists: window closed");
+        Changed();
+    }
+
+    private async Task Watch(Running running)
+    {
+        var stop = running.Stop.Token;
+        try
+        {
+            while (!stop.IsCancellationRequested)
+            {
+                await Task.Delay(Every, clock, stop);
+                await LookAsync();
+            }
+        }
+        catch (OperationCanceledException) { }
+    }
+
+    private bool Current(Running running)
+    {
+        lock (_gate) return _running == running;
+    }
+
+    /// <summary>One look at the page, and what follows from it.</summary>
+    public async Task LookAsync()
+    {
+        Running? running;
+        lock (_gate) running = _running;
+        if (running?.Window is not { } window) return;
+        await running.One.WaitAsync();
+        try
+        {
+            if (!Current(running)) return;
+            // The form is asked for its aircraft; every other page for the list.
+            var first = await window.AskAsync(BookingPageScript.LookList, acts: false);
+            if (first?.Address is { } shown && running.Flight is not null && BookingAddress.Kind(shown) == BookingPageKind.Dispatch)
+                first = await window.AskAsync(BookingPageScript.LookFleet, acts: false);
+            if (!Current(running)) return;
+            var look = first?.Json is { } json ? BookingPageScript.ParseList(json) : first is { Check: true } ? ListLook.Checking(first.Address) : null;
+            if (look is not null && (look.Chosen is not null || look.Choices is not null)) Identify(look.Chosen, look.Choices, null);
+            if (look is not null && first?.Address is { } address && SessionOf(look, address) is { } state && state != running.Session)
+            {
+                running.Session = state;
+                session?.Invoke(state);
+            }
+            var next = running.Steps.Look(look, first?.Address, first?.Document ?? 0, clock.GetUtcNow());
+            switch (next)
+            {
+                case ListNext.Act act:
+                    await window.AskAsync(act.Command, acts: true, act.Document);
+                    break;
+                case ListNext.Reopen:
+                    window.Go(running.To.Start);
+                    break;
+                case ListNext.Done:
+                    Finish(running);
+                    return;
+            }
+            Tell(running);
+        }
+        catch (OperationCanceledException) { }
+        catch (Exception e) { log?.Invoke($"airline lists: a look failed ({e.GetType().Name})"); }
+        finally { running.One.Release(); }
+    }
+
+    private static SessionState? SessionOf(ListLook look, Uri address) =>
+        !look.Ready || look.Path != address.AbsolutePath ? null
+        : look.SignIn ? SessionState.SignedOut
+        : look.ListRead && BookingAddress.Kind(address) == BookingPageKind.Routes ? SessionState.SignedIn : null;
+
+    /// <summary>What a look said of the airline. Told only when it changed.</summary>
+    private void Identify(string? chosen, int? choices, IReadOnlyList<FlightRow>? rows)
+    {
+        lock (_gate)
+        {
+            var judged = AirlineIdentity.Judge(_airline, chosen, choices, rows);
+            if (judged == _airline) return;
+            _airline = judged;
+            Bump();
+        }
+        Changed();
+    }
+
+    private void Finish(Running running)
+    {
+        var now = clock.GetUtcNow();
+        var day = today?.Invoke() ?? now;
+        lock (_gate)
+        {
+            if (_running != running) return;
+            var steps = running.Steps;
+            if (running.Flight is { } flight)
+            {
+                _fleet = new(flight, ListsAt.Ready, day, steps.From, steps.Aircraft.Select(ListText.Aircraft).OfType<FleetRow>().ToList(), steps.Figures);
+                _fleets[flight] = (_fleet, now);
+            }
+            else
+            {
+                _flights = steps.Rows.Select(r => ListText.Flight(r, day)).ToList();
+                _airline = AirlineIdentity.Judge(_airline, null, null, _flights);
+                var froms = _flights.Select(f => f.From).Distinct().ToList();
+                (_at, _readAt, _readShown, _from, _cut, _fleet) = (ListsAt.Ready, now, day, froms is [var only] && only is not null ? only : froms.Count == 0 ? steps.From : null, steps.Cut,
+                    // The aircraft read from the old list are gone; the flight chosen then is offered them again.
+                    _fleet is { } old ? new FleetView(old.Flight, ListsAt.None, null, null, [], null) : null);
+            }
+            _running = null;
+            End(running);
+            Bump();
+        }
+        log?.Invoke($"airline lists: {(running.Flight is null ? "flights" : "aircraft")} read");
+        Changed();
+    }
+
+    /// <summary>A change of where the reading stands. A failure other than the pilot's part closes the window.</summary>
+    private void Tell(Running running)
+    {
+        var at = running.Steps.At;
+        lock (_gate)
+        {
+            if (_running != running || at == running.Told) return;
+            // Put away again once reading goes on.
+            if (at == ListsAt.Reading && running.Shown)
+            {
+                running.Shown = false;
+                running.Window?.Hide();
+            }
+            running.Told = at;
+            // A failed "Read again" keeps the old list, with its time; the reason is what is said.
+            Settle(running, at);
+            // A page wayPoint can't read is shown as it is, with the reason said on Fly: the pilot sees what wayPoint saw.
+            if (at == ListsAt.Unreadable && running.Window is { } shown)
+            {
+                running.Shown = true;
+                shown.Front();
+            }
+            else if (at is ListsAt.Unreadable or ListsAt.NoAnswer)
+            {
+                _running = null;
+                End(running);
+            }
+        }
+        log?.Invoke($"airline lists: {at}");
+        Changed();
+    }
+}

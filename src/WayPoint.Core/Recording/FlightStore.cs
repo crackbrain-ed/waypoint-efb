@@ -1,0 +1,885 @@
+using System.Globalization;
+using System.Text.Json;
+using Microsoft.Data.Sqlite;
+using WayPoint.Core.Insights;
+using WayPoint.Core.Network;
+using WayPoint.Core.Sim;
+using WayPoint.Core.Stages;
+
+namespace WayPoint.Core.Recording;
+
+public sealed class StoreException(string code, string message, Exception? inner = null) : Exception(message, inner)
+{
+    public string Code { get; } = code;
+}
+
+public interface IFlightStore : IDisposable
+{
+    StoredFlight? LoadUnfinished();
+    /// <summary>Every saved sample of a flight, in seq order.</summary>
+    IReadOnlyList<TrackRow> LoadTrack(string id);
+    /// <summary>One flight with its stages, or null.</summary>
+    StoredFlight? Load(string id);
+    /// <summary>Completed and incomplete flights, the latest ended first.</summary>
+    IReadOnlyList<RecentFlight> LoadRecent(int count);
+    /// <summary>Finished flights of one source with their stages, in the order of <see cref="LoadRecent"/>.</summary>
+    IReadOnlyList<StoredFlight> LoadNewest(string source, int count, bool completedOnly = false);
+    /// <summary>
+    /// Origin, destination and alternate of the newest plans of finished flights of one source, the plan made last first.
+    /// With ids, of those flights only.
+    /// </summary>
+    IReadOnlyList<AirportSeen> LoadAirports(string source, IReadOnlyList<string>? flightIds = null);
+    void Save(FlightBatch batch);
+    void RequestResume(string id, DateTimeOffset at);
+    void Resume(ResumeBatch batch);
+    void EndAsIncomplete(string id, IReadOnlyList<SplitFlight> kept);
+    void Discard(string id);
+    /// <summary>Discards a cancelled flight and remembers its plans, in one transaction.</summary>
+    void Cancel(string id, CancelledFlight cancelled);
+    /// <summary>The newest 50.</summary>
+    IReadOnlyList<CancelledFlight> LoadCancelled();
+    void SavePlan(string flightId, PlanRecord plan);
+    PlanRecord? LoadPlan(string flightId);
+    NetworkRows LoadNetwork(string flightId);
+    /// <summary>Every saved event of a flight, in seq order.</summary>
+    IReadOnlyList<EventRow> LoadEvents(string id);
+    IReadOnlyList<Metric> LoadMetrics(string flightId);
+    /// <summary>Replaces all of the flight's metrics, in one transaction.</summary>
+    void SaveMetrics(string flightId, IReadOnlyList<Metric> metrics);
+    /// <summary>
+    /// Completed flights of the same source that started before this one (rowid orders equal starts), newest first.
+    /// </summary>
+    IReadOnlyList<EarlierFlight> LoadEarlier(string flightId);
+    /// <summary>
+    /// Every completed flight of a source, oldest first (rowid orders equal starts), with its type by the rule of
+    /// <see cref="LoadEarlier"/>. Incomplete ones are not among them, and cancelled ones are not in the file.
+    /// </summary>
+    IReadOnlyList<EarlierFlight> LoadCompleted(string source);
+    /// <summary>The first and last recorded position of the flight's own segment.</summary>
+    TrackEnds LoadEnds(string id);
+    /// <summary>Goals and mutes, in the order they were written.</summary>
+    IReadOnlyList<CoachingRow> LoadCoaching();
+    /// <summary>Replaces every row of the kind, in one transaction.</summary>
+    void SaveCoaching(string kind, IReadOnlyList<CoachingRow> rows);
+    /// <summary>The sessions brought in from elsewhere, oldest first. They are no flights.</summary>
+    IReadOnlyList<ImportedSession> LoadImported(string origin);
+    /// <summary>
+    /// All or nothing; returns how many were new. One already there keeps its row, and only gains a route where it had none.
+    /// </summary>
+    int SaveImported(string origin, IReadOnlyList<HistorySession> sessions, DateTimeOffset at);
+    /// <summary>Returns how many went.</summary>
+    int RemoveImported(string origin);
+    /// <summary>Replaces the flight's row of the kind; it is purged 30 days after <paramref name="receivedAt"/>.</summary>
+    void SaveReal(string flightId, string provider, string kind, string body, string? attribution, DateTimeOffset receivedAt);
+    RealRow? LoadReal(string flightId, string kind);
+    /// <summary>Deletes the rows whose time has come; returns how many.</summary>
+    int PurgeReal(DateTimeOffset now);
+    void SaveTwin(string flightId, TwinRecord twin);
+    TwinRecord? LoadTwin(string flightId);
+    /// <summary>Completed flights with a found fr24 twin looked up since the time, whose full summary is still due.</summary>
+    IReadOnlyList<string> TwinsAwaitingFull(DateTimeOffset since);
+    void SaveCall(string provider, string call, int credits, DateTimeOffset at);
+    int CreditsBetween(string provider, DateTimeOffset from, DateTimeOffset to);
+    int CallsBetween(string provider, DateTimeOffset from, DateTimeOffset to);
+    DateTimeOffset? HeldUntil(string provider);
+    void Hold(string provider, DateTimeOffset until);
+    void Unhold(string provider);
+}
+
+/// <summary>Every flight in one SQLite file. Times are UTC milliseconds.</summary>
+public sealed class FlightStore : IFlightStore
+{
+    private const int Version = 9;
+
+    private static readonly string Schema = """
+        CREATE TABLE flights (
+            id TEXT PRIMARY KEY, status TEXT NOT NULL, source TEXT NOT NULL, aircraft_title TEXT,
+            started_at INTEGER NOT NULL, ended_at INTEGER, last_saved_at INTEGER, active INTEGER NOT NULL,
+            interrupted_at INTEGER, interruption_cause TEXT, resume_requested_at INTEGER, detector_state TEXT NOT NULL,
+            scenario TEXT, from_icao TEXT, to_icao TEXT, start_pressed_at INTEGER);
+        CREATE TABLE track_samples (
+            flight_id TEXT NOT NULL REFERENCES flights(id), seq INTEGER NOT NULL, at INTEGER NOT NULL,
+            paused INTEGER NOT NULL, segment INTEGER NOT NULL,
+            latitude REAL, longitude REAL, altitude_ft REAL, pressure_altitude_ft REAL, height_above_ground_ft REAL,
+            indicated_speed_kt REAL, ground_speed_kt REAL, vertical_speed_fpm REAL, heading_magnetic_deg REAL,
+            wind_from_deg REAL, wind_speed_kt REAL, fuel_kg REAL,
+            on_ground INTEGER, engines_running_mask INTEGER NOT NULL, engines_known_mask INTEGER NOT NULL,
+            touchdown_velocity_fps REAL, touchdown_pitch_deg REAL, touchdown_bank_deg REAL,
+            peak_g REAL, flaps_index INTEGER, gear_down INTEGER, sim_rate REAL, slew INTEGER, nav_cdi REAL, nav_gsi REAL,
+            nav_has_gs INTEGER,
+            PRIMARY KEY (flight_id, seq));
+        CREATE TABLE stage_changes (
+            flight_id TEXT NOT NULL REFERENCES flights(id), seq INTEGER NOT NULL, stage TEXT, at INTEGER,
+            basis TEXT NOT NULL, noticed_at INTEGER NOT NULL, segment INTEGER NOT NULL,
+            PRIMARY KEY (flight_id, seq));
+        CREATE TABLE events (
+            flight_id TEXT NOT NULL REFERENCES flights(id), seq INTEGER NOT NULL, at INTEGER NOT NULL,
+            kind TEXT NOT NULL, detail TEXT, segment INTEGER NOT NULL,
+            PRIMARY KEY (flight_id, seq));
+        """ + "\n" + PlansTable + "\n" + NetworkTables + "\n" + CancelledTable + "\n" + MetricsTable + "\n" + CoachingTable + "\n" + ImportedTable + "\n" + RealWorldTables + "\nPRAGMA user_version = 9;";
+
+    private const string NetworkTables = """
+        CREATE TABLE external_records (
+            flight_id TEXT NOT NULL REFERENCES flights(id), seq INTEGER NOT NULL, kind TEXT NOT NULL, at INTEGER NOT NULL,
+            source TEXT NOT NULL, fetched_at INTEGER NOT NULL, imported INTEGER NOT NULL, detail TEXT NOT NULL,
+            PRIMARY KEY (flight_id, seq));
+        CREATE TABLE checks (
+            flight_id TEXT NOT NULL REFERENCES flights(id), id TEXT NOT NULL, state TEXT NOT NULL, note TEXT NOT NULL,
+            compared TEXT, answer TEXT, at INTEGER NOT NULL,
+            PRIMARY KEY (flight_id, id));
+        CREATE TABLE asks (
+            flight_id TEXT NOT NULL REFERENCES flights(id), id TEXT NOT NULL, kind TEXT NOT NULL, raised_at INTEGER NOT NULL,
+            closed_at INTEGER, closed_how TEXT, fact TEXT,
+            PRIMARY KEY (flight_id, id));
+        """;
+
+    private const string MetricsTable = """
+        CREATE TABLE metrics (
+            flight_id TEXT NOT NULL REFERENCES flights(id), key TEXT NOT NULL, value REAL, unit TEXT,
+            method TEXT NOT NULL, sources TEXT NOT NULL, confidence TEXT NOT NULL,
+            comparable INTEGER NOT NULL, reason TEXT,
+            PRIMARY KEY (flight_id, key));
+        """;
+
+    private const string CoachingTable = """
+        CREATE TABLE coaching (
+            kind TEXT NOT NULL, topic TEXT NOT NULL, at INTEGER NOT NULL, until INTEGER, band_from REAL, band_to REAL,
+            PRIMARY KEY (kind, topic));
+        """;
+
+    private const string ImportedTable = """
+        CREATE TABLE imported_sessions (
+            origin TEXT NOT NULL, key TEXT NOT NULL, source TEXT NOT NULL, imported_at INTEGER NOT NULL,
+            callsign TEXT, started_at INTEGER NOT NULL, ended_at INTEGER NOT NULL, from_icao TEXT, to_icao TEXT,
+            PRIMARY KEY (origin, key));
+        """;
+
+    private const string RealWorldTables = """
+        CREATE TABLE real_world (
+            id INTEGER PRIMARY KEY, flight_id TEXT NOT NULL, provider TEXT NOT NULL, kind TEXT NOT NULL, attribution TEXT,
+            received_at INTEGER NOT NULL, purge_after INTEGER NOT NULL, body TEXT NOT NULL,
+            UNIQUE (flight_id, kind));
+        CREATE INDEX real_world_purge ON real_world(purge_after);
+        CREATE TABLE real_twins (flight_id TEXT PRIMARY KEY, body TEXT NOT NULL);
+        CREATE TABLE real_world_calls (provider TEXT NOT NULL, at INTEGER NOT NULL, call TEXT NOT NULL, credits INTEGER NOT NULL);
+        CREATE TABLE real_world_holds (provider TEXT PRIMARY KEY, until INTEGER NOT NULL);
+        """;
+
+    private const string CancelledTable = """
+        CREATE TABLE cancelled_flights (
+            cancelled_at INTEGER NOT NULL, static_id TEXT NOT NULL, airline INTEGER NOT NULL, request_ids TEXT NOT NULL);
+        """;
+
+    private const string PlansTable = """
+        CREATE TABLE plans (
+            flight_id TEXT PRIMARY KEY REFERENCES flights(id), request_id TEXT NOT NULL, static_id TEXT,
+            made_at INTEGER NOT NULL, picked_at INTEGER NOT NULL, raw_json TEXT NOT NULL);
+        """;
+
+    /// <summary>From version 1. New columns go last, so a migrated file has the columns of a fresh one, in order.</summary>
+    private const string FromVersion1 = """
+        ALTER TABLE flights ADD COLUMN scenario TEXT;
+        ALTER TABLE flights ADD COLUMN from_icao TEXT;
+        ALTER TABLE flights ADD COLUMN to_icao TEXT;
+        ALTER TABLE flights ADD COLUMN start_pressed_at INTEGER;
+        ALTER TABLE track_samples ADD COLUMN touchdown_velocity_fps REAL;
+        ALTER TABLE track_samples ADD COLUMN touchdown_pitch_deg REAL;
+        ALTER TABLE track_samples ADD COLUMN touchdown_bank_deg REAL;
+        PRAGMA user_version = 2;
+        """;
+
+    private const string FromVersion5 = """
+        ALTER TABLE track_samples ADD COLUMN peak_g REAL;
+        ALTER TABLE track_samples ADD COLUMN flaps_index INTEGER;
+        ALTER TABLE track_samples ADD COLUMN gear_down INTEGER;
+        ALTER TABLE track_samples ADD COLUMN sim_rate REAL;
+        ALTER TABLE track_samples ADD COLUMN slew INTEGER;
+        ALTER TABLE track_samples ADD COLUMN nav_cdi REAL;
+        ALTER TABLE track_samples ADD COLUMN nav_gsi REAL;
+        ALTER TABLE track_samples ADD COLUMN nav_has_gs INTEGER;
+        """;
+
+    /// <summary>One step per version, from 1 up.</summary>
+    private static readonly string[] Migrations = [FromVersion1, PlansTable + "\nPRAGMA user_version = 3;", NetworkTables + "\nPRAGMA user_version = 4;", CancelledTable + "\nPRAGMA user_version = 5;", FromVersion5 + "\n" + MetricsTable + "\nPRAGMA user_version = 6;", CoachingTable + "\nPRAGMA user_version = 7;", ImportedTable + "\nPRAGMA user_version = 8;", RealWorldTables + "\nPRAGMA user_version = 9;"];
+
+    // plans and the network's three tables are not among these: they have no segment, and stay with their flight.
+    private static readonly string[] ChildTables = ["track_samples", "stage_changes", "events"];
+
+    private readonly SqliteConnection _db;
+
+    private FlightStore(SqliteConnection db) => _db = db;
+
+    /// <summary>Creates or opens the file. A file that can't be used is left as it is.</summary>
+    public static FlightStore Open(string path)
+    {
+        SqliteConnection? db = null;
+        try
+        {
+            Directory.CreateDirectory(Path.GetDirectoryName(Path.GetFullPath(path))!);
+            db = new SqliteConnection(new SqliteConnectionStringBuilder { DataSource = path, Pooling = false, DefaultTimeout = 2 }.ToString());
+            db.Open();
+            var store = new FlightStore(db);
+            var version = Convert.ToInt32(store.Scalar("PRAGMA user_version"), CultureInfo.InvariantCulture);
+            if (version > Version) throw new StoreException("store-newer", "The flight file was written by a newer wayPoint.");
+            if (version == 0 && Convert.ToInt64(store.Scalar("SELECT count(*) FROM sqlite_master"), CultureInfo.InvariantCulture) != 0)
+                throw new StoreException("store-unreadable", "The file is not a wayPoint flight file.");
+            store.Run("PRAGMA journal_mode=DELETE; PRAGMA synchronous=FULL; PRAGMA foreign_keys=ON;");
+            if (version < Version)
+                store.InTransaction(tx =>
+                {
+                    if (version == 0) store.Run(Schema, tx);
+                    else foreach (var step in Migrations.Skip(version - 1)) store.Run(step, tx);
+                });
+            return store;
+        }
+        catch (StoreException) { db?.Dispose(); throw; }
+        catch (SqliteException e)
+        {
+            db?.Dispose();
+            // 11 = corrupt, 26 = not a database.
+            throw new StoreException(e.SqliteErrorCode is 11 or 26 ? "store-unreadable" : "store-unavailable", e.Message, e);
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+        {
+            db?.Dispose();
+            throw new StoreException("store-unavailable", e.Message, e);
+        }
+    }
+
+    public StoredFlight? LoadUnfinished() => Flights(() =>
+        ReadFlights("WHERE status IN ('open','interrupted') ORDER BY started_at DESC LIMIT 1").SingleOrDefault());
+
+    public StoredFlight? Load(string id) => Flights(() => ReadFlights("WHERE id = $id", ("$id", id)).SingleOrDefault());
+
+    private const string Finished = "status IN ('completed','incomplete')";
+    private const string Newest = "ORDER BY ended_at DESC, started_at DESC, rowid DESC LIMIT $count";
+    /// <summary>How many of the newest plans give airports.</summary>
+    private const int AirportPlans = 50;
+
+    public IReadOnlyList<StoredFlight> LoadNewest(string source, int count, bool completedOnly = false) => Flights<IReadOnlyList<StoredFlight>>(() =>
+        ReadFlights($"WHERE source = $source AND {(completedOnly ? "status = 'completed'" : Finished)} {Newest}", ("$source", source), ("$count", count)));
+
+    public IReadOnlyList<AirportSeen> LoadAirports(string source, IReadOnlyList<string>? flightIds = null) => Flights<IReadOnlyList<AirportSeen>>(() =>
+    {
+        List<AirportSeen> seen = [];
+        if (flightIds is { Count: 0 }) return seen;
+        var only = flightIds is null ? "" : $" AND id IN ({string.Join(",", flightIds.Select((_, i) => "$id" + i))})";
+        var parameters = new List<(string, object?)> { ("$source", source), ("$count", AirportPlans) };
+        parameters.AddRange((flightIds ?? []).Select((id, i) => ("$id" + i, (object?)id)));
+
+        // The document is large: SQLite cuts the nodes out. CASE, as a plain AND promises no order and one broken
+        // plan would lose them all.
+        using var command = Command($"""
+            SELECT CASE WHEN json_valid(p.raw_json) THEN json_extract(p.raw_json, '$.origin') END,
+                   CASE WHEN json_valid(p.raw_json) THEN json_extract(p.raw_json, '$.destination') END,
+                   CASE WHEN json_valid(p.raw_json) THEN json_extract(p.raw_json, '$.alternate') END,
+                   p.made_at
+            FROM flights JOIN plans p ON p.flight_id = flights.id
+            WHERE source = $source AND {Finished}{only}
+            ORDER BY p.made_at DESC, p.picked_at DESC, p.rowid DESC LIMIT $count
+            """, null, [.. parameters]);
+        using var row = command.ExecuteReader();
+        while (row.Read())
+        {
+            var made = DateTimeOffset.FromUnixTimeMilliseconds((long)row[3]);
+            for (var i = 0; i < 3; i++)
+                if (Plans.PlanDocument.ReadAirport(row[i] as string) is { Lat: { } lat, Lon: { } lon } airport
+                    && Aircraft.KnownAirports.IsCode(airport.Icao))
+                    seen.Add(new(airport.Icao, lat, lon, made, airport.Name));
+        }
+        return seen;
+    });
+
+    public IReadOnlyList<RecentFlight> LoadRecent(int count) => Flights(() =>
+        ReadFlights($"WHERE {Finished} {Newest}", ("$count", count))
+            .Select(f => new RecentFlight(f.Id, f.Status, f.Start, f.AircraftTitle, f.StartedAt,
+                FlightFigures.Times(f.Stages).OnBlocks, f.EndedAt, f.Stages.LastOrDefault(s => s.Stage is not null)?.Stage))
+            .ToList());
+
+    // A value the schema allows but wayPoint never writes: the row is damaged.
+    private static T Flights<T>(Func<T> read) => Guard(() =>
+    {
+        try { return read(); }
+        catch (Exception e) when (e is ArgumentException or InvalidCastException or InvalidOperationException or OverflowException or JsonException)
+        {
+            throw new StoreException("store-unreadable", e.Message, e);
+        }
+    });
+
+    public IReadOnlyList<TrackRow> LoadTrack(string id) => Guard(() =>
+    {
+        try { return ReadTrack(id); }
+        catch (Exception e) when (e is ArgumentException or InvalidCastException or InvalidOperationException or OverflowException)
+        {
+            throw new StoreException("store-unreadable", e.Message, e);
+        }
+    });
+
+    private List<TrackRow> ReadTrack(string id)
+    {
+        List<TrackRow> rows = [];
+        using var command = Command("SELECT * FROM track_samples WHERE flight_id = $id ORDER BY seq", null, ("$id", id));
+        using var row = command.ExecuteReader();
+        while (row.Read())
+        {
+            double? Number(string c) => row[c] is DBNull ? null : (double)row[c];
+            bool? Flag(string c) => row[c] is DBNull ? null : (long)row[c] != 0;
+            var (running, known) = ((long)row["engines_running_mask"], (long)row["engines_known_mask"]);
+            var sample = new SimSample
+            {
+                Latitude = Number("latitude"), Longitude = Number("longitude"), AltitudeFt = Number("altitude_ft"),
+                PressureAltitudeFt = Number("pressure_altitude_ft"), HeightAboveGroundFt = Number("height_above_ground_ft"),
+                IndicatedSpeedKt = Number("indicated_speed_kt"), GroundSpeedKt = Number("ground_speed_kt"),
+                VerticalSpeedFpm = Number("vertical_speed_fpm"), HeadingMagneticDeg = Number("heading_magnetic_deg"),
+                WindFromDeg = Number("wind_from_deg"), WindSpeedKt = Number("wind_speed_kt"), FuelKg = Number("fuel_kg"),
+                OnGround = row["on_ground"] is DBNull ? null : (long)row["on_ground"] != 0,
+                TouchdownVelocityFps = Number("touchdown_velocity_fps"), TouchdownPitchDeg = Number("touchdown_pitch_deg"),
+                TouchdownBankDeg = Number("touchdown_bank_deg"),
+                PeakG = Number("peak_g"), FlapsIndex = row["flaps_index"] is DBNull ? null : (int)(long)row["flaps_index"],
+                GearDown = Flag("gear_down"), SimRate = Number("sim_rate"), Slew = Flag("slew"),
+                LocaliserNeedle = Number("nav_cdi"), GlideSlopeNeedle = Number("nav_gsi"), HasGlideSlope = Flag("nav_has_gs"),
+                EnginesRunning = Enumerable.Range(0, 4)
+                    .Select(i => (known & (1 << i)) == 0 ? (bool?)null : (running & (1 << i)) != 0).ToArray(),
+            };
+            rows.Add(new((long)row["seq"], DateTimeOffset.FromUnixTimeMilliseconds((long)row["at"]),
+                (long)row["paused"] != 0, (int)(long)row["segment"], sample));
+        }
+        return rows;
+    }
+
+    private List<StoredFlight> ReadFlights(string where, params (string, object?)[] parameters)
+    {
+        List<StoredFlight> flights = [];
+        using (var command = Command("SELECT * FROM flights " + where, null, parameters))
+        using (var row = command.ExecuteReader())
+        {
+            while (row.Read())
+            {
+                DateTimeOffset? Time(string c) => row[c] is long ms ? DateTimeOffset.FromUnixTimeMilliseconds(ms) : null;
+                flights.Add(new StoredFlight
+                {
+                    Id = (string)row["id"],
+                    Status = Enum.Parse<FlightStatus>((string)row["status"], true),
+                    Source = (string)row["source"],
+                    AircraftTitle = row["aircraft_title"] as string,
+                    StartedAt = Time("started_at")!.Value,
+                    EndedAt = Time("ended_at"),
+                    LastSavedAt = Time("last_saved_at"),
+                    Active = (long)row["active"] != 0,
+                    InterruptedAt = Time("interrupted_at"),
+                    InterruptionCause = row["interruption_cause"] is string c ? Enum.Parse<InterruptionCause>(c, true) : null,
+                    ResumeRequestedAt = Time("resume_requested_at"),
+                    State = JsonSerializer.Deserialize<SavedState>((string)row["detector_state"])!,
+                    Start = row["start_pressed_at"] is DBNull ? null : new(
+                        (string)row["scenario"], (string)row["from_icao"], row["to_icao"] as string, Time("start_pressed_at")!.Value),
+                });
+            }
+        }
+        foreach (var flight in flights) ReadRows(flight);
+        return flights;
+    }
+
+    private void ReadRows(StoredFlight flight)
+    {
+        using (var command = Command("SELECT * FROM stage_changes WHERE flight_id = $id ORDER BY seq", null, ("$id", flight.Id)))
+        using (var row = command.ExecuteReader())
+        {
+            while (row.Read())
+            {
+                flight.Stages.Add(new StageRow(
+                    (long)row["seq"],
+                    row["stage"] is string s ? Enum.Parse<FlightStage>(s, true) : null,
+                    row["at"] is long at ? DateTimeOffset.FromUnixTimeMilliseconds(at) : null,
+                    Enum.Parse<StageBasis>((string)row["basis"], true),
+                    DateTimeOffset.FromUnixTimeMilliseconds((long)row["noticed_at"]),
+                    (int)(long)row["segment"]));
+            }
+        }
+        long Next(string table) => Convert.ToInt64(
+            Scalar($"SELECT coalesce(max(seq) + 1, 0) FROM {table} WHERE flight_id = $id", ("$id", flight.Id)), CultureInfo.InvariantCulture);
+        flight.NextSampleSeq = Next("track_samples");
+        flight.NextStageSeq = Next("stage_changes");
+        flight.NextEventSeq = Next("events");
+    }
+
+    public void Save(FlightBatch batch) => Guard(() => InTransaction(tx =>
+    {
+        var id = batch.Flight.Id;
+        if (batch.Replace) DeleteRows(id, tx);
+        Upsert(batch.Flight, tx);
+        foreach (var r in batch.Samples)
+        {
+            var s = r.Sample;
+            int running = 0, known = 0;
+            for (var i = 0; i < s.EnginesRunning.Length; i++)
+            {
+                if (s.EnginesRunning[i] is not { } on) continue;
+                known |= 1 << i;
+                if (on) running |= 1 << i;
+            }
+            Insert(tx, "track_samples", id, r.Seq, Ms(r.At), r.Paused, r.Segment, s.Latitude, s.Longitude, s.AltitudeFt,
+                s.PressureAltitudeFt, s.HeightAboveGroundFt, s.IndicatedSpeedKt, s.GroundSpeedKt, s.VerticalSpeedFpm,
+                s.HeadingMagneticDeg, s.WindFromDeg, s.WindSpeedKt, s.FuelKg, s.OnGround, running, known,
+                s.TouchdownVelocityFps, s.TouchdownPitchDeg, s.TouchdownBankDeg, s.PeakG, s.FlapsIndex, s.GearDown, s.SimRate,
+                s.Slew, s.LocaliserNeedle, s.GlideSlopeNeedle, s.HasGlideSlope);
+        }
+        foreach (var r in batch.Stages)
+            Insert(tx, "stage_changes", id, r.Seq, Text(r.Stage), Ms(r.At), Text(r.Basis), Ms(r.NoticedAt), r.Segment);
+        foreach (var r in batch.Events)
+            Insert(tx, "events", id, r.Seq, Ms(r.At), Text(r.Kind), r.Detail, r.Segment);
+        if (batch.Plan is { } plan) WritePlan(id, plan, tx);
+        if (batch.Network is { } network) WriteNetwork(id, network, tx);
+    }));
+
+    private void WriteNetwork(string id, NetworkRows rows, SqliteTransaction tx)
+    {
+        // A pilot seen again is connected: the disconnect written before no longer holds.
+        if (rows.External.Any(r => r.Kind == "vatsimConnected") && rows.External.All(r => r.Kind != "vatsimDisconnected"))
+            Run("DELETE FROM external_records WHERE flight_id=$id AND kind='vatsimDisconnected'", tx, ("$id", id));
+        // The rows mirror memory: what is no longer held is deleted, not left to come back on a restart.
+        foreach (var kind in ExternalKinds.Where(k => rows.External.All(r => r.Kind != k)))
+            Run("DELETE FROM external_records WHERE flight_id=$id AND kind=$kind", tx, ("$id", id), ("$kind", kind));
+        var held = rows.Asks.Select(a => a.Id).ToHashSet();
+        foreach (var ask in ReadIds(id, tx).Where(a => !held.Contains(a)))
+            Run("DELETE FROM asks WHERE flight_id=$id AND id=$ask", tx, ("$id", id), ("$ask", ask));
+        // One row a kind: the kind is the key.
+        foreach (var r in rows.External)
+            Run("""
+                INSERT INTO external_records VALUES ($id,$seq,$kind,$at,$source,$fetched,$imported,$detail)
+                ON CONFLICT(flight_id, seq) DO UPDATE SET at=$at, source=$source, fetched_at=$fetched, imported=$imported, detail=$detail
+                """, tx, ("$id", id), ("$seq", Array.IndexOf(ExternalKinds, r.Kind)), ("$kind", r.Kind), ("$at", Ms(r.At)),
+                ("$source", r.Source), ("$fetched", Ms(r.FetchedAt)), ("$imported", r.Imported), ("$detail", r.Detail));
+        foreach (var r in rows.Checks)
+            Run("""
+                INSERT INTO checks VALUES ($id,$check,$state,$note,$compared,$answer,$at)
+                ON CONFLICT(flight_id, id) DO UPDATE SET state=$state, note=$note, compared=$compared, answer=$answer, at=$at
+                """, tx, ("$id", id), ("$check", r.Id), ("$state", r.State), ("$note", r.Note), ("$compared", r.Compared),
+                ("$answer", r.Answer), ("$at", Ms(r.At)));
+        foreach (var r in rows.Asks)
+            Run("""
+                INSERT INTO asks VALUES ($id,$ask,$kind,$raised,$closed,$how,$fact)
+                ON CONFLICT(flight_id, id) DO UPDATE SET kind=$kind, closed_at=$closed, closed_how=$how, fact=$fact
+                """, tx, ("$id", id), ("$ask", r.Id), ("$kind", r.Kind), ("$raised", Ms(r.RaisedAt)), ("$closed", Ms(r.ClosedAt)),
+                ("$how", r.ClosedHow), ("$fact", r.Fact));
+    }
+
+    private List<string> ReadIds(string id, SqliteTransaction tx)
+    {
+        List<string> ids = [];
+        using var command = Command("SELECT id FROM asks WHERE flight_id=$id", tx, ("$id", id));
+        using var row = command.ExecuteReader();
+        while (row.Read()) ids.Add((string)row["id"]);
+        return ids;
+    }
+
+    private static readonly string[] ExternalKinds = ["vatsimFiling", "vatsimConnected", "vatsimDisconnected"];
+
+    public NetworkRows LoadNetwork(string flightId) => Flights(() =>
+    {
+        static DateTimeOffset Time(object ms) => DateTimeOffset.FromUnixTimeMilliseconds((long)ms);
+        List<T> Read<T>(string sql, Func<SqliteDataReader, T> read)
+        {
+            List<T> rows = [];
+            using var command = Command(sql, null, ("$id", flightId));
+            using var row = command.ExecuteReader();
+            while (row.Read()) rows.Add(read(row));
+            return rows;
+        }
+        return new NetworkRows(
+            Read("SELECT * FROM external_records WHERE flight_id = $id ORDER BY seq", row => new ExternalRecord(
+                (string)row["kind"], Time(row["at"]), (string)row["source"], Time(row["fetched_at"]), (long)row["imported"] != 0,
+                (string)row["detail"])),
+            Read("SELECT * FROM checks WHERE flight_id = $id ORDER BY rowid", row => new CheckRow(
+                (string)row["id"], (string)row["state"], (string)row["note"], row["compared"] as string, row["answer"] as string,
+                Time(row["at"]))),
+            Read("SELECT * FROM asks WHERE flight_id = $id ORDER BY rowid", row => new AskRow(
+                (string)row["id"], (string)row["kind"], Time(row["raised_at"]), row["closed_at"] is long closed ? Time(closed) : null,
+                row["closed_how"] as string, row["fact"] as string)));
+    });
+
+    public void SavePlan(string flightId, PlanRecord plan) => Guard(() => InTransaction(tx => WritePlan(flightId, plan, tx)));
+
+    private void WritePlan(string id, PlanRecord p, SqliteTransaction tx) => Run("""
+        INSERT INTO plans VALUES ($id,$request,$static,$made,$picked,$raw)
+        ON CONFLICT(flight_id) DO UPDATE SET request_id=$request, static_id=$static, made_at=$made, picked_at=$picked, raw_json=$raw
+        """, tx, ("$id", id), ("$request", p.RequestId), ("$static", p.StaticId), ("$made", Ms(p.MadeAt)),
+        ("$picked", Ms(p.PickedAt)), ("$raw", p.RawJson));
+
+    public PlanRecord? LoadPlan(string flightId) => Flights<PlanRecord?>(() =>
+    {
+        using var command = Command("SELECT * FROM plans WHERE flight_id = $id", null, ("$id", flightId));
+        using var row = command.ExecuteReader();
+        return row.Read()
+            ? new((string)row["request_id"], row["static_id"] as string, DateTimeOffset.FromUnixTimeMilliseconds((long)row["made_at"]),
+                DateTimeOffset.FromUnixTimeMilliseconds((long)row["picked_at"]), (string)row["raw_json"])
+            : null;
+    });
+
+    public IReadOnlyList<EventRow> LoadEvents(string id) => Flights<IReadOnlyList<EventRow>>(() =>
+    {
+        List<EventRow> rows = [];
+        using var command = Command("SELECT * FROM events WHERE flight_id = $id ORDER BY seq", null, ("$id", id));
+        using var row = command.ExecuteReader();
+        while (row.Read())
+            rows.Add(new((long)row["seq"], DateTimeOffset.FromUnixTimeMilliseconds((long)row["at"]),
+                Enum.Parse<EventKind>((string)row["kind"], true), row["detail"] as string, (int)(long)row["segment"]));
+        return rows;
+    });
+
+    public IReadOnlyList<Metric> LoadMetrics(string flightId) => Flights<IReadOnlyList<Metric>>(() =>
+    {
+        List<Metric> metrics = [];
+        using var command = Command("SELECT * FROM metrics WHERE flight_id = $id ORDER BY rowid", null, ("$id", flightId));
+        using var row = command.ExecuteReader();
+        while (row.Read())
+            metrics.Add(new((string)row["key"], row["value"] is DBNull ? null : (double)row["value"], row["unit"] as string,
+                Enum.Parse<Confidence>((string)row["confidence"], true), row["reason"] as string, (string)row["method"], (string)row["sources"]));
+        return metrics;
+    });
+
+    public void SaveMetrics(string flightId, IReadOnlyList<Metric> metrics) => Guard(() => InTransaction(tx =>
+    {
+        Run("DELETE FROM metrics WHERE flight_id = $id", tx, ("$id", flightId));
+        foreach (var m in metrics)
+            Insert(tx, "metrics", flightId, m.Key, m.Value, m.Unit, m.Method, m.Sources, Text(m.Confidence),
+                m.Confidence != Confidence.CantTell, m.Reason);
+    }));
+
+    public IReadOnlyList<EarlierFlight> LoadEarlier(string flightId) => Flights<IReadOnlyList<EarlierFlight>>(() =>
+    {
+        return Typed("""
+            JOIN flights this ON this.id = $id
+            LEFT JOIN plans p ON p.flight_id = f.id
+            WHERE f.status = 'completed' AND f.source = this.source
+              AND (f.started_at < this.started_at OR (f.started_at = this.started_at AND f.rowid < this.rowid))
+            ORDER BY f.started_at DESC, f.rowid DESC
+            """, ("$id", flightId));
+    });
+
+    public IReadOnlyList<EarlierFlight> LoadCompleted(string source) => Flights(() => Typed("""
+        LEFT JOIN plans p ON p.flight_id = f.id
+        WHERE f.status = 'completed' AND f.source = $source
+        ORDER BY f.started_at, f.rowid
+        """, ("$source", source)));
+
+    /// <summary>Flights with what names their aircraft type. <paramref name="rest"/> follows "FROM flights f".</summary>
+    private IReadOnlyList<EarlierFlight> Typed(string rest, params (string, object?)[] parameters)
+    {
+        List<EarlierFlight> flights = [];
+        // CASE, as a plain AND promises no order and one broken document would lose the list.
+        using var command = Command("""
+            SELECT f.id, f.aircraft_title,
+                   CASE WHEN json_valid(f.detector_state) THEN json_extract(f.detector_state, '$.Values.AircraftType.Value') END,
+                   CASE WHEN json_valid(f.detector_state) THEN json_extract(f.detector_state, '$.Pick.AircraftType') END,
+                   CASE WHEN json_valid(p.raw_json) THEN json_extract(p.raw_json, '$.aircraft.icaocode') END
+            FROM flights f
+
+            """ + rest, null, parameters);
+        using var row = command.ExecuteReader();
+        while (row.Read())
+        {
+            var type = new[] { row[2], row[3], row[4] }.OfType<string>().FirstOrDefault(t => t.Length > 0);
+            flights.Add(new((string)row[0], row[1] as string, type));
+        }
+        return flights;
+    }
+
+    public TrackEnds LoadEnds(string id) => Flights(() =>
+    {
+        TrackPlace? End(string order)
+        {
+            using var command = Command($"""
+                SELECT latitude, longitude, at FROM track_samples
+                WHERE flight_id = $id AND segment = 0 AND latitude IS NOT NULL AND longitude IS NOT NULL
+                ORDER BY seq {order} LIMIT 1
+                """, null, ("$id", id));
+            using var row = command.ExecuteReader();
+            return row.Read() ? new((double)row[0], (double)row[1], DateTimeOffset.FromUnixTimeMilliseconds((long)row[2])) : null;
+        }
+        return new TrackEnds(End("ASC"), End("DESC"));
+    });
+
+    public IReadOnlyList<CoachingRow> LoadCoaching() => Flights<IReadOnlyList<CoachingRow>>(() =>
+    {
+        List<CoachingRow> rows = [];
+        using var command = Command("SELECT * FROM coaching ORDER BY rowid", null);
+        using var row = command.ExecuteReader();
+        while (row.Read())
+            rows.Add(new((string)row["kind"], (string)row["topic"], DateTimeOffset.FromUnixTimeMilliseconds((long)row["at"]),
+                row["until"] is long until ? DateTimeOffset.FromUnixTimeMilliseconds(until) : null,
+                row["band_from"] as double?, row["band_to"] as double?));
+        return rows;
+    });
+
+    public void SaveCoaching(string kind, IReadOnlyList<CoachingRow> rows) => Guard(() => InTransaction(tx =>
+    {
+        Run("DELETE FROM coaching WHERE kind = $kind", tx, ("$kind", kind));
+        foreach (var r in rows)
+            Insert(tx, "coaching", kind, r.Topic, Ms(r.At), Ms(r.Until), r.BandFrom, r.BandTo);
+    }));
+
+    public IReadOnlyList<ImportedSession> LoadImported(string origin) => Flights<IReadOnlyList<ImportedSession>>(() =>
+    {
+        static DateTimeOffset Time(object value) => DateTimeOffset.FromUnixTimeMilliseconds((long)value);
+        List<ImportedSession> rows = [];
+        using var command = Command("SELECT * FROM imported_sessions WHERE origin = $origin ORDER BY started_at, rowid", null,
+            ("$origin", origin));
+        using var row = command.ExecuteReader();
+        while (row.Read())
+            rows.Add(new(new((string)row["key"], row["callsign"] as string, Time(row["started_at"]), Time(row["ended_at"]),
+                row["from_icao"] as string, row["to_icao"] as string), (string)row["source"], Time(row["imported_at"])));
+        return rows;
+    });
+
+    public int SaveImported(string origin, IReadOnlyList<HistorySession> sessions, DateTimeOffset at) => Guard(() =>
+    {
+        var added = 0;
+        InTransaction(tx =>
+        {
+            foreach (var s in sessions)
+            {
+                // Not OR IGNORE, which would also pass over a row that breaks a rule of the table.
+                using var insert = Command("""
+                    INSERT INTO imported_sessions VALUES ($origin,$key,'VATSIM',$at,$callsign,$start,$end,$from,$to)
+                    ON CONFLICT(origin, key) DO NOTHING
+                    """, tx, ("$origin", origin), ("$key", s.Key), ("$at", Ms(at)), ("$callsign", s.Callsign),
+                    ("$start", Ms(s.Start)), ("$end", Ms(s.End)), ("$from", s.From), ("$to", s.To));
+                if (insert.ExecuteNonQuery() > 0) added++;
+                else Run("""
+                    UPDATE imported_sessions SET from_icao = $from, to_icao = $to
+                    WHERE origin = $origin AND key = $key AND from_icao IS NULL AND to_icao IS NULL
+                    """, tx, ("$origin", origin), ("$key", s.Key), ("$from", s.From), ("$to", s.To));
+            }
+        });
+        return added;
+    });
+
+    public int RemoveImported(string origin) => Guard(() =>
+    {
+        using var command = Command("DELETE FROM imported_sessions WHERE origin = $origin", null, ("$origin", origin));
+        return command.ExecuteNonQuery();
+    });
+
+    public void RequestResume(string id, DateTimeOffset at) => Guard(() =>
+        Run("UPDATE flights SET resume_requested_at = $at WHERE id = $id", null, ("$at", Ms(at)), ("$id", id)));
+
+    /// <summary>The flight's new columns, its confirmed rows, the later flights and the events, all or nothing.</summary>
+    public void Resume(ResumeBatch batch) => Guard(() => InTransaction(tx =>
+    {
+        var id = batch.Flight.Id;
+        MoveOut(id, batch.Later, tx);
+        // What is left above the last segment was never used.
+        if (batch.LastSegment is { } last)
+            foreach (var table in ChildTables) Run($"DELETE FROM {table} WHERE flight_id = $id AND segment > $last", tx, ("$id", id), ("$last", last));
+        foreach (var seq in batch.DroppedStages) Run("DELETE FROM stage_changes WHERE flight_id = $id AND seq = $seq", tx, ("$id", id), ("$seq", seq));
+        Upsert(batch.Flight, tx);
+        foreach (var table in ChildTables) Run($"UPDATE {table} SET segment = 0 WHERE flight_id = $id", tx, ("$id", id));
+        foreach (var r in batch.Events) Insert(tx, "events", id, r.Seq, Ms(r.At), Text(r.Kind), r.Detail, r.Segment);
+    }));
+
+    public void EndAsIncomplete(string id, IReadOnlyList<SplitFlight> kept) => Guard(() => InTransaction(tx =>
+    {
+        Run("UPDATE flights SET status = 'incomplete', ended_at = interrupted_at, resume_requested_at = NULL WHERE id = $id", tx, ("$id", id));
+        MoveOut(id, kept, tx);
+        foreach (var table in ChildTables) Run($"DELETE FROM {table} WHERE flight_id = $id AND segment > 0", tx, ("$id", id));
+    }));
+
+    /// <summary>Makes each segment a flight of its own.</summary>
+    private void MoveOut(string id, IReadOnlyList<SplitFlight> flights, SqliteTransaction tx)
+    {
+        foreach (var split in flights)
+        {
+            Upsert(split.Flight, tx);
+            foreach (var table in ChildTables)
+                Run($"UPDATE {table} SET flight_id = $new, segment = 0 WHERE flight_id = $id AND segment = $segment",
+                    tx, ("$new", split.Flight.Id), ("$id", id), ("$segment", split.Segment));
+        }
+    }
+
+    public void Discard(string id) => Guard(() => InTransaction(tx => Delete(id, tx)));
+
+    public void Cancel(string id, CancelledFlight cancelled) => Guard(() => InTransaction(tx =>
+    {
+        var requests = cancelled.RequestIds.ToList();
+        // The last plan written, read before it goes with the flight.
+        using (var command = Command("SELECT request_id FROM plans WHERE flight_id = $id", tx, ("$id", id)))
+        using (var row = command.ExecuteReader())
+            while (row.Read()) requests.Add((string)row["request_id"]);
+        Delete(id, tx);
+        Insert(tx, "cancelled_flights", Ms(cancelled.At), cancelled.StaticId, cancelled.Airline,
+            JsonSerializer.Serialize(requests.Distinct().ToList()));
+    }));
+
+    public IReadOnlyList<CancelledFlight> LoadCancelled() => Flights<IReadOnlyList<CancelledFlight>>(() =>
+    {
+        List<CancelledFlight> rows = [];
+        using var command = Command("SELECT * FROM cancelled_flights ORDER BY cancelled_at DESC, rowid DESC LIMIT 50", null);
+        using var row = command.ExecuteReader();
+        while (row.Read())
+            rows.Add(new(DateTimeOffset.FromUnixTimeMilliseconds((long)row["cancelled_at"]), (string)row["static_id"],
+                (long)row["airline"] != 0, JsonSerializer.Deserialize<List<string>>((string)row["request_ids"]) ?? []));
+        return rows;
+    });
+
+    private void Delete(string id, SqliteTransaction tx)
+    {
+        DeleteRows(id, tx);
+        // Not in DeleteRows: a Replace save runs that, and the real-world rows must outlive it.
+        Run("DELETE FROM real_world WHERE flight_id = $id", tx, ("$id", id));
+        Run("DELETE FROM real_twins WHERE flight_id = $id", tx, ("$id", id));
+        Run("DELETE FROM flights WHERE id = $id", tx, ("$id", id));
+    }
+
+    private void DeleteRows(string id, SqliteTransaction tx)
+    {
+        foreach (var table in ChildTables.Concat(["plans", "external_records", "checks", "asks", "metrics"]))
+            Run($"DELETE FROM {table} WHERE flight_id = $id", tx, ("$id", id));
+    }
+
+    private static readonly TimeSpan RealKept = TimeSpan.FromDays(30);
+    private static readonly TimeSpan CallsKept = TimeSpan.FromDays(400);
+
+    public void SaveReal(string flightId, string provider, string kind, string body, string? attribution, DateTimeOffset receivedAt) => Guard(() =>
+        Run("""
+            INSERT INTO real_world (flight_id, provider, kind, attribution, received_at, purge_after, body)
+            VALUES ($f,$p,$k,$a,$r,$u,$b)
+            ON CONFLICT(flight_id, kind) DO UPDATE SET provider=$p, attribution=$a, received_at=$r, purge_after=$u, body=$b
+            """, null, ("$f", flightId), ("$p", provider), ("$k", kind), ("$a", attribution), ("$r", Ms(receivedAt)),
+            ("$u", Ms(receivedAt + RealKept)), ("$b", body)));
+
+    public RealRow? LoadReal(string flightId, string kind) => Flights(() =>
+    {
+        using var command = Command("SELECT * FROM real_world WHERE flight_id = $f AND kind = $k", null, ("$f", flightId), ("$k", kind));
+        using var row = command.ExecuteReader();
+        return row.Read()
+            ? new RealRow((string)row["provider"], (string)row["kind"], (string)row["body"], row["attribution"] as string,
+                DateTimeOffset.FromUnixTimeMilliseconds((long)row["received_at"]))
+            : null;
+    });
+
+    public int PurgeReal(DateTimeOffset now) => Guard(() =>
+    {
+        using var command = Command("DELETE FROM real_world WHERE purge_after <= $now", null, ("$now", Ms(now)));
+        return command.ExecuteNonQuery();
+    });
+
+    public void SaveTwin(string flightId, TwinRecord twin) => Guard(() =>
+        Run("INSERT INTO real_twins VALUES ($f,$b) ON CONFLICT(flight_id) DO UPDATE SET body=$b", null,
+            ("$f", flightId), ("$b", JsonSerializer.Serialize(twin))));
+
+    public TwinRecord? LoadTwin(string flightId) => Flights(() =>
+        Scalar("SELECT body FROM real_twins WHERE flight_id = $f", ("$f", flightId)) is string body
+            ? JsonSerializer.Deserialize<TwinRecord>(body) : null);
+
+    public IReadOnlyList<string> TwinsAwaitingFull(DateTimeOffset since) => Flights<IReadOnlyList<string>>(() =>
+    {
+        List<string> ids = [];
+        using var command = Command("""
+            SELECT t.flight_id, t.body FROM real_twins t JOIN flights f ON f.id = t.flight_id
+            WHERE f.status = 'completed' AND json_valid(t.body)
+              AND json_extract(t.body, '$.Source') = 'fr24' AND json_extract(t.body, '$.Outcome') = 'found'
+              AND json_extract(t.body, '$.FullFetched') = 0 AND json_extract(t.body, '$.FullTries') < 2
+            ORDER BY f.rowid
+            """, null);
+        using var row = command.ExecuteReader();
+        while (row.Read())
+        {
+            TwinRecord? twin;
+            try { twin = JsonSerializer.Deserialize<TwinRecord>((string)row[1]); }
+            catch (JsonException) { continue; }
+            if (twin is not null && twin.LookedAt >= since) ids.Add((string)row[0]);
+        }
+        return ids;
+    });
+
+    public void SaveCall(string provider, string call, int credits, DateTimeOffset at) => Guard(() => InTransaction(tx =>
+    {
+        Run("INSERT INTO real_world_calls VALUES ($p,$at,$c,$n)", tx, ("$p", provider), ("$at", Ms(at)), ("$c", call), ("$n", credits));
+        Run("DELETE FROM real_world_calls WHERE at < $old", tx, ("$old", Ms(at - CallsKept)));
+    }));
+
+    public int CreditsBetween(string provider, DateTimeOffset from, DateTimeOffset to) => Flights(() =>
+        Convert.ToInt32(Scalar("SELECT coalesce(sum(credits),0) FROM real_world_calls WHERE provider = $p AND at >= $a AND at < $b",
+            ("$p", provider), ("$a", Ms(from)), ("$b", Ms(to))), CultureInfo.InvariantCulture));
+
+    public int CallsBetween(string provider, DateTimeOffset from, DateTimeOffset to) => Flights(() =>
+        Convert.ToInt32(Scalar("SELECT count(*) FROM real_world_calls WHERE provider = $p AND at >= $a AND at < $b",
+            ("$p", provider), ("$a", Ms(from)), ("$b", Ms(to))), CultureInfo.InvariantCulture));
+
+    public DateTimeOffset? HeldUntil(string provider) => Flights(() =>
+        Scalar("SELECT until FROM real_world_holds WHERE provider = $p", ("$p", provider)) is long ms
+            ? DateTimeOffset.FromUnixTimeMilliseconds(ms) : (DateTimeOffset?)null);
+
+    public void Hold(string provider, DateTimeOffset until) => Guard(() =>
+        Run("INSERT INTO real_world_holds VALUES ($p,$u) ON CONFLICT(provider) DO UPDATE SET until=$u", null,
+            ("$p", provider), ("$u", Ms(until))));
+
+    public void Unhold(string provider) => Guard(() => Run("DELETE FROM real_world_holds WHERE provider = $p", null, ("$p", provider)));
+
+    public void Dispose() => _db.Dispose();
+
+    private void Upsert(StoredFlight f, SqliteTransaction tx) => Run("""
+        INSERT INTO flights VALUES ($id,$status,$source,$aircraft,$started,$ended,$saved,$active,$interrupted,$cause,$resume,$state,$scenario,$from,$to,$pressed)
+        ON CONFLICT(id) DO UPDATE SET status=$status, aircraft_title=$aircraft, started_at=$started, ended_at=$ended,
+            last_saved_at=$saved, active=$active, interrupted_at=$interrupted, interruption_cause=$cause,
+            resume_requested_at=$resume, detector_state=$state, scenario=$scenario, from_icao=$from, to_icao=$to,
+            start_pressed_at=$pressed
+        """, tx,
+        ("$id", f.Id), ("$status", Text(f.Status)), ("$source", f.Source), ("$aircraft", f.AircraftTitle),
+        ("$started", Ms(f.StartedAt)), ("$ended", Ms(f.EndedAt)), ("$saved", Ms(f.LastSavedAt)), ("$active", f.Active),
+        ("$interrupted", Ms(f.InterruptedAt)), ("$cause", Text(f.InterruptionCause)), ("$resume", Ms(f.ResumeRequestedAt)),
+        ("$state", JsonSerializer.Serialize(f.State)),
+        ("$scenario", f.Start?.Scenario), ("$from", f.Start?.From), ("$to", f.Start?.To), ("$pressed", Ms(f.Start?.At)));
+
+    private static long? Ms(DateTimeOffset? time) => time?.ToUnixTimeMilliseconds();
+
+    private static string? Text<T>(T? value) where T : struct, Enum =>
+        value is { } v ? JsonNamingPolicy.CamelCase.ConvertName(v.ToString()) : null;
+
+    private static string Text<T>(T value) where T : struct, Enum => JsonNamingPolicy.CamelCase.ConvertName(value.ToString());
+
+    private void Insert(SqliteTransaction tx, string table, params object?[] values)
+    {
+        var names = values.Select((_, i) => "$p" + i).ToArray();
+        Run($"INSERT INTO {table} VALUES ({string.Join(",", names)})", tx, names.Zip(values).ToArray());
+    }
+
+    private SqliteCommand Command(string sql, SqliteTransaction? tx, params (string Name, object? Value)[] parameters)
+    {
+        var command = _db.CreateCommand();
+        command.CommandText = sql;
+        command.Transaction = tx;
+        foreach (var (name, value) in parameters) command.Parameters.AddWithValue(name, value ?? DBNull.Value);
+        return command;
+    }
+
+    private void Run(string sql, SqliteTransaction? tx = null, params (string, object?)[] parameters)
+    {
+        using var command = Command(sql, tx, parameters);
+        command.ExecuteNonQuery();
+    }
+
+    private object? Scalar(string sql, params (string, object?)[] parameters)
+    {
+        using var command = Command(sql, null, parameters);
+        return command.ExecuteScalar();
+    }
+
+    private void InTransaction(Action<SqliteTransaction> work)
+    {
+        using var tx = _db.BeginTransaction();
+        work(tx);
+        tx.Commit();
+    }
+
+    private static void Guard(Action work) => Guard(() => { work(); return true; });
+
+    private static T Guard<T>(Func<T> work)
+    {
+        try { return work(); }
+        catch (Exception e) when (e is SqliteException or IOException or JsonException)
+        {
+            throw new StoreException("store-unavailable", e.Message, e);
+        }
+    }
+}

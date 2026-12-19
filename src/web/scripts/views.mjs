@@ -1,0 +1,308 @@
+// Every place of the page and how to get there, with the program that shows it: shared by the responsive check and the
+// check for stacked panels.
+import { spawn } from 'node:child_process';
+import { existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync, readFileSync } from 'node:fs';
+import { createServer } from 'node:net';
+import { tmpdir } from 'node:os';
+import { dirname, join, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { sleep } from './edge.mjs';
+
+const root = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..', '..');
+
+let dressed = (s) => s;
+
+const freePort = () => new Promise((ok) => {
+  const s = createServer();
+  s.listen(0, '127.0.0.1', () => { const { port } = s.address(); s.close(() => ok(port)); });
+});
+
+/**
+ * Starts the built program on the example flight. `settings` is added to the pilot's, `logbook` is full, or empty without one.
+ * `dress` changes every recorded snapshot the page is fed, so it shows what the settings ask for.
+ */
+export async function startProgram({ exe: named, settings = {}, logbook = 'full', dress = (s) => s } = {}) {
+  dressed = dress;
+  const exe = named ?? join(root, 'src', 'WayPoint.App', 'bin', 'x64', 'Debug', 'net10.0-windows', 'win-x64', 'WayPoint.App.exe');
+  if (!existsSync(exe)) throw new Error(`${exe} is not there: run dotnet.exe build first`);
+  const data = mkdtempSync(join(tmpdir(), 'wp-responsive-'));
+  // First run done, with example identities only: the places are what is checked, not the wizard.
+  mkdirSync(join(data, 'replay'), { recursive: true });
+  writeFileSync(join(data, 'replay', 'settings.json'), JSON.stringify({
+    stored: true, scenarios: ['vamsysVatsim', 'vamsysOffline', 'simbriefVatsim', 'simbriefOffline', 'justFly'], tools: {},
+    simBrief: { kind: 'username', value: 'examplepilot' }, vatsim: { value: '1000001' }, airline: { address: 'https://va.example.com' },
+    defaults: 1, ...settings,
+  }));
+  const port = await freePort();
+  const child = spawn(exe, ['--sim', 'fake', '--fixture', join(root, 'tests', 'fixtures', 'example-flight.jsonl'), '--speed', '20',
+    '--port', String(port), '--data', data, ...(logbook ? ['--logbook', logbook] : [])],
+  { stdio: 'ignore', env: { ...process.env, WAYPOINT_TEST_UNSEEN_WINDOWS: '1' } });
+  const url = `http://127.0.0.1:${port}/`;
+  for (let i = 0; i < 150; i++) {
+    try { if ((await fetch(url)).ok) break; } catch { /* not up yet */ }
+    await sleep(200);
+  }
+  return {
+    url,
+    stop: async () => {
+      child.kill();
+      await sleep(800);
+      try { rmSync(data, { recursive: true, force: true }); } catch { /* the program may hold a file for a moment */ }
+    },
+  };
+}
+
+// In the page: press the control with this text (or aria-label), within the selector.
+const press = (text, within = 'body') => `(() => {
+  const want = ${JSON.stringify(text)};
+  const el = [...document.querySelectorAll(${JSON.stringify(within)} + ' :is(button, a, [role="tab"], [role="button"])')]
+    .find((e) => !e.disabled && (e.textContent.trim() === want || e.getAttribute('aria-label') === want));
+  if (!el) return false;
+  el.click();
+  return true;
+})()`;
+
+const place = (name) => async (page) => {
+  if (!await page.evaluate(press(name, '.wp-nav-rail'))) throw new Error(`no place ${name}`);
+  await page.until(`document.querySelector('main h1')?.textContent.trim() === ${JSON.stringify(name)}`, name);
+};
+const then = (...steps) => async (page) => { for (const s of steps) await s(page); };
+const tab = (name) => async (page) => {
+  await page.until(press(name), `a tab ${name}`, 10000);
+  await sleep(400);
+};
+const sheet = (label) => async (page) => {
+  await page.until(press(label), `a control ${label}`, 10000);
+  await page.until(`!!document.querySelector('dialog[open], [role="dialog"]')`, `sheet for ${label}`);
+  await sleep(300);
+};
+
+const fixture = (path) => JSON.parse(readFileSync(new URL(`../../../tests/fixtures/${path}`, import.meta.url), 'utf8'));
+
+// Feeds the page a recorded snapshot in place of every snapshot from the core, and waits for the selector. `change` sets
+// what the recorded one lacks; `answers` are read in place of what the core says at those addresses.
+const fed = (file, selector, change = (s) => s, answers = {}) => async (page) => {
+  const recorded = JSON.stringify(dressed(change(fixture(`snapshots/${file}`))));
+  const feed = `(() => {
+    const recorded = ${JSON.stringify(recorded)};
+    // Fly looks at the sign-ins when it opens, and is answered with a snapshot.
+    const answers = { '/api/sessions/check': JSON.parse(recorded), ...${JSON.stringify(answers)} };
+    const real = window.fetch;
+    window.fetch = (url, ...rest) => {
+      const at = Object.keys(answers).find((a) => String(url).startsWith(a));
+      return at ? Promise.resolve(new Response(JSON.stringify(answers[at]), { headers: { 'Content-Type': 'application/json' } })) : real(url, ...rest);
+    };
+    const Real = window.WebSocket;
+    window.WebSocket = class extends Real {
+      set onmessage(handler) {
+        super.onmessage = (event) => {
+          const message = JSON.parse(event.data);
+          handler(message.stage ? { data: recorded } : event);
+        };
+      }
+    };
+  })();`;
+  const { identifier } = await page.send('Page.addScriptToEvaluateOnNewDocument', { source: feed });
+  try {
+    await page.go(page.url);
+    await page.until(`!!document.querySelector(${JSON.stringify(selector)})`, file, 30000);
+    await sleep(500);
+  } finally { await page.send('Page.removeScriptToEvaluateOnNewDocument', { identifier }); }
+};
+
+// Fly in each scenario, with the directory's names for the example airports.
+const cities = { XEXA: 'Exampleton', XEXB: 'Sampleville', XEXC: 'Testford', XEXD: 'Demo Bay', XEXE: 'Mockham' };
+const directory = { '/api/airports/names': Object.fromEntries(Object.entries(cities).map(([icao, city]) => [icao, { icao, iata: null, name: null, city, country: null }])) };
+const flyAs = (featured, offer = {}) => (s) => ({
+  ...s,
+  setup: { ...s.setup, featured, simbrief: 'saved', vatsim: 'saved', airline: 'saved', makePlan: true },
+  sessions: { vatsim: 'signedIn' },
+  offer: {
+    ...s.offer, scan: 'read', lastFlown: 'X-EXMP', from: { icao: 'XEXA', source: 'sim' },
+    aircraft: [{ registration: 'X-EXMP', aircraftType: 'A320', typeFrom: 'found', source: 'livery', livery: null, airline: null }],
+    flown: [{ from: 'XEXA', to: 'XEXC', times: 4, last: '2025-12-12', blockMinutes: 85 }, { from: 'XEXA', to: 'XEXE', times: 1, last: '2025-12-02', blockMinutes: null }],
+    plan: null,
+    ...offer,
+  },
+});
+/** What the press on "Check SimBrief for a plan" found. */
+const found = {
+  planLook: { state: 'found', message: null },
+  plan: {
+    id: '900000007', from: 'XEXA', to: 'XEXD', madeAt: '2026-01-10T09:52:00Z', callsign: 'XMP77', aircraftIcao: 'A320', registration: 'X-EXMP',
+    departs: '2026-01-10T10:30:00Z', blockMinutes: 95,
+  },
+};
+/** "Book for me in vAMSYS" is on: the airline's lists are read and shown. */
+const listed = (s) => ({ ...s, lists: { version: '1', at: null }, setup: { ...s.setup, bookForMe: true } });
+/** SimBrief's profiles for two invented types, as the core sends them. */
+const profiles = (type) => ({ ...directory, '/api/simbrief/profiles': type === 'XTWN'
+  ? { state: 'ready', remembered: null, saved: [{ id: '9_9', name: 'My twin, heavier seats' }],
+    listed: ['Example Works Twin (MSFS) - Passenger', 'Example Works Twin (MSFS) - Freighter, with a long name that says which engines and which weights', 'Hangar Nine Twin (MSFS) - Passenger',
+      'Sample Studio Twin (MSFS 2024) - Passenger', 'Sample Studio Twin (MSFS 2024) - Executive', 'Open Twin Project'].map((name, i) => ({ id: `10_${i}`, name })) }
+  : { state: 'ready', remembered: '20_1', saved: [], listed: [{ id: '20_0', name: 'Little Prop Co. (MSFS) - Utility' }, { id: '20_1', name: 'Little Prop Co. (MSFS) - Commuter' }] } });
+const ofType = (aircraftType, registration, airline = null) => ({
+  lastFlown: registration, kept: undefined,
+  aircraft: [{ registration, aircraftType, typeFrom: 'found', source: 'livery', livery: null, airlineCode: airline }, { registration: 'X-OTHR', aircraftType: 'XONE', typeFrom: 'found', source: 'livery', livery: null, airlineCode: null }],
+});
+const openProfiles = async (page) => {
+  await page.until(`!!document.querySelector('[aria-controls="fly-profile-list"]')`, 'the profile');
+  await page.evaluate(`document.querySelector('[aria-controls="fly-profile-list"]').click()`);
+  await page.until(`!!document.querySelector('#fly-profile-list')`, 'the profiles');
+  await sleep(300);
+};
+/** After Dispatch, the flight still to be booked in vAMSYS: neither airport is known. */
+const booking = (ask = {}, read = {}) => (s) => {
+  const none = { value: null, source: null, reason: 'notRead' };
+  const f = s.flight;
+  return { ...s, flight: {
+    ...f, start: { ...f.start, from: '', to: null }, values: Object.fromEntries(Object.entries(f.values).map(([k, v]) => [k, k === 'network' ? v : none])),
+    planRead: { ...f.planRead, ...read },
+    asks: f.asks.map((a) => (a.id === 'makePlan' ? { ...a, ...ask } : { ...a, title: a.title.replace('XEXA', 'your departure airport') })),
+  } };
+};
+const making = (ask = {}, read = {}) => (s) => ({ ...s, flight: {
+  ...s.flight, starting: { ...fixture('snapshots/starting-held-booking.json').flight.starting, heldFor: 'plan' }, planRead: { ...s.flight.planRead, ...read }, asks: s.flight.asks.map((a) => (a.id === 'makePlan' ? { ...a, ...ask } : a)),
+} });
+const notThere = (press) => ({
+  title: "The new plan isn't there yet", line: `SimBrief's latest was made 08:12Z, before you pressed Dispatch. Press ${press} again in a moment.`, stalled: true,
+  offers: { requestId: '900000004', from: 'XEXB', to: 'XEXC', madeAt: '2026-01-10T08:12:00Z' },
+});
+const reading = [{ title: 'Reading your plan', line: 'wayPoint asks SimBrief once.' }, { state: 'checking' }];
+/** The ask with this id in one of wayPoint's window states, with the words the core sends for it. */
+const asking = (id, ask, filing) => (s) => ({ ...s, flight: {
+  ...s.flight, network: filing ? { ...s.flight.network, filing: { ...s.flight.network.filing, ...filing } } : s.flight.network,
+  asks: s.flight.asks.map((a) => (a.id === id ? { ...a, ...ask } : a)),
+} });
+const filed = { copy: [['callsign', 'XMP12'], ['aircraft type', 'XTWN'], ['departure', 'XEXA'], ['off block', '1030'], ['level', 'F350'], ['route', 'EXMPL UT12 SMPLE UM34 DEMOS'], ['destination', 'XEXB']]
+  .map(([name, value]) => ({ name, value })) };
+const airlineSays = { ...directory, '/api/airline/': fixture('airline/ready.json') };
+const keptRoute = (scenario, more = {}) => ({
+  scenario, from: 'XEXA', to: 'XEXB', registration: 'X-EXMP', aircraftType: 'A320', callsign: 'XMP12', departureTime: null, row: null, planId: null, airframe: null, ...more,
+});
+/** The airline's lists as read, with what is changed in them. */
+const airlineWith = (change) => ({ ...directory, '/api/airline/': { ...fixture('airline/ready.json'), ...change } });
+/** The sim linked, with a flight loaded and the aircraft standing at this airport. */
+const simAt = (icao) => (s) => ({
+  ...s, sim: { ...s.sim, state: 'running', flightLoaded: true, mainMenu: false }, offer: { ...s.offer, from: { icao, source: 'sim' } },
+});
+const both = (...changes) => (s) => changes.reduce((now, change) => change(now), s);
+const without = (what) => (s) => ({ ...s, setup: { ...s.setup, [what]: 'none' } });
+const pressRow = async (page) => {
+  await page.until(`!!document.querySelector('.fx-list [role="radio"]')`, "the airline's flights");
+  await page.evaluate(`document.querySelector('.fx-list [role="radio"]').click()`);
+  await page.until(`!!document.querySelector('.fx-facts .fx-chip:not(:disabled)')`, 'the aircraft');
+  await page.evaluate(`document.querySelector('.fx-facts .fx-chip').click()`);
+  await page.until(`!!document.querySelector('.fx-ac')`, "the flight's aircraft");
+  await page.evaluate(`document.querySelector('.fx-ac:not([aria-disabled])').click()`);
+  await sleep(300);
+};
+/** Types into To on the pass, and waits for what comes of it. */
+const typeTo = (text, selector) => async (page) => {
+  await page.until(`!!document.querySelector('.fx-list [role="radio"]')`, 'something to pick');
+  await page.evaluate(`document.querySelector('#fly-to').focus()`);
+  await page.send('Input.insertText', { text });
+  await page.until(`!!document.querySelector(${JSON.stringify(selector)})`, selector);
+  await sleep(300);
+};
+export const views = [
+  ['flight', async () => {}],
+  ['flight-tools', async (page) => {
+    await page.evaluate(`document.querySelector('.wp-tool-strip')?.click()`);
+    await page.until(`!!document.querySelector('dialog[open], [role="dialog"]')`, 'the tools');
+  }],
+  ['flows', place('Flows')],
+  ...['vAMSYS account', 'SimBrief account', 'VATSIM account', 'vPilot connect', 'Flightradar24 account']
+    .map((a) => [`flows-${a.split(' ')[0].toLowerCase()}`, then(place('Flows'), sheet(a))]),
+  ['flows-apps', then(place('Flows'), sheet('Add an app'))],
+  ['flight-record', sheet('Flight record')],
+  ...['Flights', 'Insights', 'You', 'Aircraft', 'Airports and routes', 'Your evenings']
+    .map((t) => [`logbook-${t.split(' ')[0].toLowerCase()}`, then(place('Logbook'), tab(t))]),
+  ['debrief', then(place('Logbook'), async (page) => {
+    // The second row, not a loading one: the first is the example flight that is still flying.
+    await page.until(`document.querySelectorAll('.wp-logbook__row:not([data-skeleton] *)').length > 1`, 'the logbook rows');
+    await page.evaluate(`document.querySelectorAll('.wp-logbook__row:not([data-skeleton] *)')[1].click()`);
+    await page.until(`document.querySelector('main h1')?.textContent.trim() === 'Debrief'`, 'debrief');
+    await sleep(500);
+  })],
+  ...['Appearance', 'Window', 'Phone and tablet'].map((t) => [`settings-${t.split(' ')[0].toLowerCase()}`, then(place('Settings'), tab(t))]),
+  ['settings-pin', then(place('Settings'), tab('Phone and tablet'), tab('Set'))],
+  // Fly before a flight, and Dispatch with its asks and the apps starting, need states the fake core never reaches: the page is
+  // fed a recorded snapshot (tests/fixtures/snapshots) in place of every snapshot.
+  ['fly', fed('start-recent.json', '#fly-from')],
+  ['fly-vamsys-online', fed('start-recent.json', '.fx-book', flyAs('vamsysVatsim'), { ...directory, '/api/setup': fixture('setup/vamsys-connections.json') })],
+  ['fly-vamsys-offline', fed('start-recent.json', '.fx-book', flyAs('vamsysOffline'), { ...directory, '/api/setup': fixture('setup/vamsys-connections.json') })],
+  // With "Book for me in vAMSYS" on: the flights, and where the airline has the pilot.
+  ['fly-airline-agree', then(fed('start-recent.json', '#fly-to', both(flyAs('vamsysVatsim'), simAt('XEXA'), listed), airlineSays), pressRow)],
+  ['fly-airline-differs', then(fed('start-recent.json', '#fly-to', both(flyAs('vamsysVatsim'), simAt('XEXC'), listed), airlineSays), pressRow)],
+  ['fly-airline-old', fed('start-recent.json', '#fly-to', both(flyAs('vamsysVatsim'), listed), airlineWith({ readAt: '2026-01-08T09:58:00Z' }))],
+  ['fly-airline-unread', fed('start-recent.json', '#fly-to', both(flyAs('vamsysVatsim'), listed), { ...directory, '/api/airline/': fixture('airline/reading.json') })],
+  // An airport typed on the pass: the list under the field, and a code nobody knows.
+  ['fly-airline-typing', then(fed('start-recent.json', '#fly-to', both(flyAs('vamsysVatsim'), listed), airlineSays), typeTo('samp', '.wp-airport-suggest'))],
+  ['fly-typing', then(fed('start-recent.json', '#fly-to', flyAs('simbriefVatsim'), { ...directory, '/api/airports?': Object.values(directory['/api/airports/names']) }), typeTo('ex', '.wp-airport-suggest'))],
+  ['fly-typing-unknown', then(fed('start-recent.json', '#fly-to', flyAs('simbriefVatsim'), { ...directory, '/api/airports?': [] }), typeTo('zzzz', '.wp-airport-field[data-invalid]'))],
+  ['fly-not-connected', fed('start-recent.json', '.fx-connect', both(flyAs('vamsysVatsim'), without('airline')), directory)],
+  ['fly-own-from', fed('start-recent.json', '#fly-to', flyAs('simbriefVatsim', { kept: keptRoute('simbriefVatsim', { from: 'XEXC' }) }), directory)],
+  ['fly-unknown-from', fed('start-recent.json', '#fly-to', flyAs('simbriefVatsim', { from: null }), directory)],
+  ['fly-simbrief-online', fed('start-recent.json', '#fly-to', flyAs('simbriefVatsim'), directory)],
+  ['fly-simbrief-offline', fed('start-recent.json', '#fly-to', flyAs('simbriefOffline'), directory)],
+  // The SimBrief profile of two types, one with many and one with few.
+  ['fly-profile-many', then(fed('start-recent.json', '#fly-to', flyAs('simbriefOffline', ofType('XTWN', 'X-EXMP')), profiles('XTWN')), openProfiles)],
+  ['fly-profile-few', then(fed('start-recent.json', '#fly-to', flyAs('simbriefOffline', ofType('XPRP', 'X-PROP')), profiles('XPRP')), openProfiles)],
+  // The livery of another airline than the callsign's.
+  ['fly-aircraft-mismatch', fed('start-recent.json', '#fly-to', flyAs('simbriefVatsim', { ...ofType('XTWN', 'X-EXMP', 'YMP'), kept: keptRoute('simbriefVatsim', { aircraftType: 'XTWN' }) }), profiles('XTWN'))],
+  // The plan is looked for on a press only: while it is read, none found, found, and used.
+  ['fly-simbrief-checking', fed('start-recent.json', '#fly-to', flyAs('simbriefVatsim', { planLook: { state: 'checking', message: null } }), directory)],
+  ['fly-simbrief-no-answer', fed('start-recent.json', '#fly-to', flyAs('simbriefVatsim', { planLook: { state: 'failed', message: 'No answer from SimBrief.' } }), directory)],
+  ['fly-simbrief-found', fed('start-recent.json', '#fly-to', flyAs('simbriefVatsim', found), directory)],
+  ['fly-simbrief-plan', then(fed('start-recent.json', '#fly-to', flyAs('simbriefVatsim', found), directory), tab('Use this plan'))],
+  ['fly-free', fed('start-recent.json', '#fly-to', flyAs('justFly'), directory)],
+  // What was typed for a flight that was cancelled, back in its scenario.
+  ['fly-cancelled', fed('start-recent.json', '#fly-to', flyAs('justFly', { kept: keptRoute('simbriefVatsim') }), directory)],
+  ['start-order', then(fed('start-recent.json', '#fly-from', flyAs('simbriefVatsim'), { ...directory, '/api/setup': fixture('setup/apps.json') }), place('Flows'),
+    async (page) => { await page.until(`!!document.querySelector('.wp-flow-cap')`, 'the start order'); })],
+  // The run held until the filing, held by a skipped step, and waiting for MSFS.
+  ['run-held', fed('starting-held-filing.json', '.fx-pass--run', (s) => ({ ...s, lists: undefined }), directory)],
+  ['run-skipped', fed('starting-held-skipped.json', '.fx-pass--run')],
+  ['run-waits-sim', fed('starting-waits-sim.json', '.fx-pass--run')],
+  ['run-not-ready', fed('starting-sim-not-ready.json', '.fx-pass--run')],
+  // Mid-Dispatch: the booking is still to be made, and every app waits for it.
+  ['dispatch-book-online', fed('starting-held-booking.json', '.fx-pass--run', booking(), directory)],
+  ['dispatch-book-offline', fed('vamsys-book-offline.json', '.fx-pass--flight', booking(), directory)],
+  ['dispatch-book-reading', fed('starting-held-booking.json', '.fx-pass--run', booking(...reading), directory)],
+  ['dispatch-book-not-there', fed('starting-held-booking.json', '.fx-pass--run', booking(notThere("I've booked it")), directory)],
+  ['dispatch-simbrief', fed('vatsim-make-plan.json', '.fx-pass--run', making(), directory)],
+  ['dispatch-simbrief-window', fed('vatsim-make-plan.json', '.fx-pass--run', making({
+    title: 'Making your plan', line: "wayPoint fills in SimBrief's form, checks it and presses Generate Flight once. Nothing to press.", window: 'working',
+  }), directory)],
+  ['dispatch-simbrief-reading', fed('vatsim-make-plan.json', '.fx-pass--run', making(...reading), directory)],
+  ['dispatch-simbrief-not-there', fed('vatsim-make-plan.json', '.fx-pass--run', making(notThere("I've generated it")), directory)],
+  ['dispatch-differs', fed('starting-held-filing.json', '.fx-compare', asking('submitFiling', { window: 'stopped', open: 'Look at the form',
+    line: 'wayPoint did not file: the form shows level F330, not F350. Press Look at the form to check it and file it there.',
+    differs: { said: 'wayPoint did not file: the level differs.', then: 'Check it on the form and file it there.', here: { name: 'Your plan', value: 'F350' }, there: { name: 'The form', value: 'F330' } } }, filed), directory)],
+  ['dispatch-limited', fed('starting-held-filing.json', '.fx-pass--run', asking('submitFiling', { window: 'limited', until: '2026-01-10T10:20:00Z',
+    line: 'wayPoint files by itself at 10:20Z. It has asked myVATSIM as often as it may for now.' }), directory)],
+  ['dispatch-sign-in', then(fed('starting-held-filing.json', '.fx-pass--run', asking('submitFiling', { window: 'waiting', open: 'Sign in to VATSIM',
+    line: 'You are not signed in to VATSIM. Press Sign in to VATSIM: wayPoint goes on by itself after that.' }, filed), directory), tab('Other ways'))],
+  // The ask bar in every state of wayPoint's own window: one filled button at most, and every button the same size.
+  ['ask-filing-robot', fed('vamsys-submit.json', '.wp-ask', asking('submitFiling', { window: 'waiting', open: 'Do the security check',
+    line: "VATSIM asks for a security check. Press Do the security check: wayPoint goes on by itself after that." }))],
+  ['ask-filing-sign-in', fed('vatsim-submit.json', '.wp-ask', asking('submitFiling', { window: 'waiting', open: 'Sign in to VATSIM',
+    line: 'You are not signed in to VATSIM. Press Sign in to VATSIM: wayPoint goes on by itself after that.' }))],
+  ['ask-filing-works', fed('vamsys-submit.json', '.wp-ask', asking('submitFiling', { window: 'working', line: 'wayPoint is filing your plan on VATSIM. Nothing to press.' }))],
+  ['ask-filing-stopped', fed('vamsys-submit.json', '.wp-ask', asking('submitFiling', { window: 'stopped', open: 'Look at the form',
+    line: 'wayPoint did not file: the form shows level F330, not F350. Press Look at the form to check it and file it there.' }, filed))],
+  ['ask-filing-limited', fed('vamsys-submit.json', '.wp-ask', asking('submitFiling', { window: 'stopped', open: 'File it myself', canRetry: true,
+    line: 'wayPoint did not file. wayPoint has asked myVATSIM as often as it may for now. Try again at 10:54Z. Press File it myself to file it now, or Look at the form after that time.' }))],
+  ['ask-filing-by-hand', fed('vamsys-submit.json', '.wp-ask')],
+  ['ask-booking-stopped', fed('vamsys-window-stopped.json', '.wp-ask', asking('makePlan', { window: 'stopped', open: 'Choose the flight', canRetry: true,
+    line: 'vAMSYS lists more than one flight XEXA to XEXB. Press Choose the flight and open the one you want; wayPoint goes on from its form.' }))],
+  ['ask-booking-works', fed('vamsys-window-working.json', '.wp-ask')],
+  ['ask-simbrief-sign-in', fed('plan-sign-in.json', '.wp-ask')],
+  ['ask-pegasus-amber', fed('vamsys-pegasus-amber.json', '.wp-ask')],
+  // Layout only: scenes put together for their widest content, with apps already let go before the filing is seen.
+  ['layout-one-failed', fed('starting-one-failed.json', '.fx-pass--run')],
+  ['layout-ask', fed('dispatch-booking-ask.json', '.fx-pass--run')],
+  ['layout-tools', fed('starting-tools.json', '.fx-pass--run')],
+];
+export const chosen = (only) => views.filter(([name]) => !only || only.some((o) => name === o || name.startsWith(`${o}-`)));

@@ -1,0 +1,107 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <Import Project="..\WayPoint.VPilotPlugin\VPilot.props" />
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <PlatformTarget>x64</PlatformTarget>
+    <RuntimeIdentifier>win-x64</RuntimeIdentifier>
+    <SelfContained>false</SelfContained>
+    <UseWindowsForms>true</UseWindowsForms>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <ApplicationIcon>wayPoint.ico</ApplicationIcon>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- The wayPoint diamond: the program file, the window and the tray. -->
+    <EmbeddedResource Include="wayPoint.ico" LogicalName="wayPoint.ico" />
+    <!-- The diamond Windows draws at the head of each notification (WindowsToasts.Register). -->
+    <None Include="..\..\design-system\brand\mark-256.png" Link="wayPoint.png" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+  <!-- MSFS 2024 SDK: -p:SimConnectSdk, then MSFS2024_SDK when it is not empty, then the default folder. -->
+  <PropertyGroup>
+    <SimConnectSdk Condition="'$(SimConnectSdk)' == '' and '$(MSFS2024_SDK)' != ''">$([MSBuild]::EnsureTrailingSlash('$(MSFS2024_SDK)'))SimConnect SDK</SimConnectSdk>
+    <SimConnectSdk Condition="'$(SimConnectSdk)' == ''">C:\MSFS 2024 SDK\SimConnect SDK</SimConnectSdk>
+    <SimConnectManaged Condition="'$(SimConnectManaged)' == ''">$(SimConnectSdk)\lib\managed</SimConnectManaged>
+    <SimConnectNative Condition="'$(SimConnectNative)' == ''">$(SimConnectSdk)\lib\SimConnect.dll</SimConnectNative>
+    <NodeDir Condition="'$(NodeDir)' == ''">C:\Program Files\nodejs</NodeDir>
+    <WebDir>$(MSBuildThisFileDirectory)..\web\</WebDir>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+    <!-- UI Automation, for reading and pressing in Pegasus's window. No package and no UseWPF. -->
+    <FrameworkReference Include="Microsoft.WindowsDesktop.App.WPF" />
+    <PackageReference Include="Microsoft.Web.WebView2" Version="1.0.4402.50" />
+    <PackageReference Include="Velopack" Version="1.2.161" />
+    <ProjectReference Include="..\WayPoint.Core\WayPoint.Core.csproj" />
+    <ProjectReference Include="..\WayPoint.VPilotPlugin\WayPoint.VPilotPlugin.csproj" ReferenceOutputAssembly="false" SkipGetTargetFrameworkProperties="true" OutputItemType="VPilotPluginBuild" GlobalPropertiesToRemove="Platform;RuntimeIdentifier;SelfContained" />
+    <Reference Include="Microsoft.FlightSimulator.SimConnect">
+      <HintPath>$(SimConnectManaged)\Microsoft.FlightSimulator.SimConnect.dll</HintPath>
+    </Reference>
+    <None Include="$(SimConnectNative)" Link="SimConnect.dll" CopyToOutputDirectory="PreserveNewest" />
+    <None Update="appsettings.json" CopyToOutputDirectory="PreserveNewest" />
+    <Using Remove="System.Net.Http.Json" />
+    <!-- For the window calls a test stands in for. -->
+    <InternalsVisibleTo Include="WayPoint.Tests" />
+    <InternalsVisibleTo Include="WayPoint.WindowRounds" />
+  </ItemGroup>
+
+  <!-- Only the plugin's own DLL, and only when it holds the plugin: without vPilot's API the project still builds a DLL
+       without the plugin class, which must never be installed. -->
+  <Target Name="CopyVPilotPlugin" AfterTargets="Build">
+    <ItemGroup>
+      <OldVPilotPlugin Include="$(OutDir)vpilot-plugin\*.dll" />
+    </ItemGroup>
+    <Delete Files="@(OldVPilotPlugin)" Condition="'$(VPilotPluginIncluded)' != 'true'" />
+    <Copy SourceFiles="@(VPilotPluginBuild)" DestinationFolder="$(OutDir)vpilot-plugin" SkipUnchangedFiles="true" Condition="'$(VPilotPluginIncluded)' == 'true'" />
+  </Target>
+
+  <!-- A build that should carry vPilot's plugin and does not is broken: it fails here, not only in a test. -->
+  <Target Name="CheckVPilotPlugin" AfterTargets="CopyVPilotPlugin">
+    <Error Condition="'$(VPilotPluginIncluded)' == 'true' And !Exists('$(OutDir)vpilot-plugin\WayPoint.VPilotPlugin.dll')" Text="vpilot-plugin\WayPoint.VPilotPlugin.dll is missing from the build output." />
+  </Target>
+
+  <Target Name="CheckSimConnect" BeforeTargets="ResolveAssemblyReferences">
+    <Error Condition="!Exists('$(SimConnectManaged)\Microsoft.FlightSimulator.SimConnect.dll')" Text="Managed SimConnect library not found in '$(SimConnectManaged)'. Install the MSFS 2024 SDK or pass -p:SimConnectManaged=..." />
+    <Error Condition="!Exists('$(SimConnectNative)')" Text="Native SimConnect.dll not found at '$(SimConnectNative)'. Pass -p:SimConnectNative=..." />
+  </Target>
+
+  <!-- The package adds its WPF library, which nothing here uses and which warns of a second WindowsBase. -->
+  <Target Name="NoWebViewWpf" BeforeTargets="ResolveAssemblyReferences">
+    <ItemGroup>
+      <Reference Remove="@(Reference)" Condition="'%(Reference.Filename)' == 'Microsoft.Web.WebView2.Wpf'" />
+    </ItemGroup>
+  </Target>
+
+  <Target Name="CheckNode" BeforeTargets="BeforeBuild">
+    <Error Condition="!Exists('$(NodeDir)\node.exe')" Text="Node.js was not found in '$(NodeDir)'. Install Node.js for Windows, or pass -p:NodeDir=..." />
+  </Target>
+
+  <!-- PATH is set inside the command: Exec's EnvironmentVariables splits on the semicolons in PATH. -->
+  <Target Name="NpmCi" DependsOnTargets="CheckNode" BeforeTargets="BeforeBuild" Inputs="$(WebDir)package-lock.json" Outputs="$(WebDir)node_modules\.package-lock.json">
+    <Exec WorkingDirectory="$(WebDir)" Command="set &quot;PATH=$(NodeDir);%PATH%&quot; &amp;&amp; npm ci --no-audit --no-fund" />
+  </Target>
+
+  <ItemGroup>
+    <WebSource Include="$(WebDir)**\*" Exclude="$(WebDir)node_modules\**;$(WebDir)dist\**" />
+    <WebSource Include="$(MSBuildThisFileDirectory)..\..\design-system\tokens.css;$(MSBuildThisFileDirectory)..\..\design-system\components.css;$(MSBuildThisFileDirectory)..\..\design-system\icons.js;$(MSBuildThisFileDirectory)..\..\design-system\skylines.js;$(MSBuildThisFileDirectory)..\..\design-system\wallpapers\**\*.svg;$(MSBuildThisFileDirectory)..\..\design-system\wallpapers\**\*.json" />
+  </ItemGroup>
+
+  <Target Name="BuildWeb" DependsOnTargets="NpmCi" BeforeTargets="BeforeBuild" Inputs="@(WebSource)" Outputs="$(WebDir)dist\index.html">
+    <Exec WorkingDirectory="$(WebDir)" Command="set &quot;PATH=$(NodeDir);%PATH%&quot; &amp;&amp; npm run build" />
+  </Target>
+
+  <Target Name="CopyWeb" AfterTargets="Build">
+    <ItemGroup>
+      <WebDist Include="$(WebDir)dist\**\*" />
+    </ItemGroup>
+    <RemoveDir Directories="$(OutDir)wwwroot" />
+    <Copy SourceFiles="@(WebDist)" DestinationFiles="@(WebDist->'$(OutDir)wwwroot\%(RecursiveDir)%(Filename)%(Extension)')" />
+  </Target>
+
+</Project>

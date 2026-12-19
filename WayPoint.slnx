@@ -1,0 +1,16 @@
+<Solution>
+  <Project Path="src/WayPoint.Core/WayPoint.Core.csproj" />
+  <Project Path="src/WayPoint.App/WayPoint.App.csproj">
+    <Platform Project="x64" />
+  </Project>
+  <Project Path="src/WayPoint.VPilotPlugin/WayPoint.VPilotPlugin.csproj" />
+  <Project Path="tests/WayPoint.TestWindow/WayPoint.TestWindow.csproj">
+    <Platform Project="x64" />
+  </Project>
+  <Project Path="tests/WayPoint.WindowRounds/WayPoint.WindowRounds.csproj">
+    <Platform Project="x64" />
+  </Project>
+  <Project Path="tests/WayPoint.Tests/WayPoint.Tests.csproj">
+    <Platform Project="x64" />
+  </Project>
+</Solution>

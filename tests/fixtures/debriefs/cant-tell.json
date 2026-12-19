@@ -1,0 +1,476 @@
+{
+  "id": "example",
+  "aircraft": "Example Twinjet",
+  "source": "replay",
+  "startedAt": "2026-01-07T18:00:00\u002B00:00",
+  "endedAt": "2026-01-07T20:00:00\u002B00:00",
+  "start": null,
+  "figures": {
+    "readable": true,
+    "offBlocksAt": null,
+    "takeOffAt": null,
+    "landedAt": null,
+    "onBlocksAt": "2026-01-07T19:35:00\u002B00:00",
+    "distanceNm": null,
+    "trackDeg": null,
+    "approachLowestFt": null,
+    "touchdown": null,
+    "fuelUsedKg": null
+  },
+  "topOfClimbAt": null,
+  "topOfDescentAt": null,
+  "profile": {
+    "points": [],
+    "gaps": []
+  },
+  "plan": null,
+  "flownLevelFt": null,
+  "method": "draft 1",
+  "metrics": {
+    "landing.rate": {
+      "value": null,
+      "unit": "ft/min",
+      "confidence": "cantTell",
+      "reason": "noTouchdown"
+    },
+    "landing.pitch": {
+      "value": null,
+      "unit": "\u00B0",
+      "confidence": "cantTell",
+      "reason": "noTouchdown"
+    },
+    "landing.bank": {
+      "value": null,
+      "unit": "\u00B0",
+      "confidence": "cantTell",
+      "reason": "noTouchdown"
+    },
+    "landing.g": {
+      "value": null,
+      "unit": "g",
+      "confidence": "cantTell",
+      "reason": "noTouchdown"
+    },
+    "landing.windFrom": {
+      "value": null,
+      "unit": "\u00B0",
+      "confidence": "cantTell",
+      "reason": "noTouchdown"
+    },
+    "landing.windSpeed": {
+      "value": null,
+      "unit": "kt",
+      "confidence": "cantTell",
+      "reason": "noTouchdown"
+    },
+    "landing.point": {
+      "value": null,
+      "unit": "m",
+      "confidence": "cantTell",
+      "reason": "noRunwayData"
+    },
+    "landing.centreline": {
+      "value": null,
+      "unit": "m",
+      "confidence": "cantTell",
+      "reason": "noRunwayData"
+    },
+    "landing.crosswind": {
+      "value": null,
+      "unit": "kt",
+      "confidence": "cantTell",
+      "reason": "noRunwayData"
+    },
+    "gate1000.speed": {
+      "value": null,
+      "unit": "kt",
+      "confidence": "cantTell",
+      "reason": "noTouchdown"
+    },
+    "gate1000.speedChange": {
+      "value": null,
+      "unit": "kt",
+      "confidence": "cantTell",
+      "reason": "noTouchdown"
+    },
+    "gate1000.speedSpread": {
+      "value": null,
+      "unit": "kt",
+      "confidence": "cantTell",
+      "reason": "noTouchdown"
+    },
+    "gate1000.sink": {
+      "value": null,
+      "unit": "ft/min",
+      "confidence": "cantTell",
+      "reason": "noTouchdown"
+    },
+    "gate1000.sinkSpread": {
+      "value": null,
+      "unit": "ft/min",
+      "confidence": "cantTell",
+      "reason": "noTouchdown"
+    },
+    "gate1000.flapsOff": {
+      "value": null,
+      "unit": "steps",
+      "confidence": "cantTell",
+      "reason": "noTouchdown"
+    },
+    "gate1000.gear": {
+      "value": null,
+      "unit": "down",
+      "confidence": "cantTell",
+      "reason": "noTouchdown"
+    },
+    "gate1000.glideSlope": {
+      "value": null,
+      "unit": "share",
+      "confidence": "cantTell",
+      "reason": "noTouchdown"
+    },
+    "gate1000.localiser": {
+      "value": null,
+      "unit": "share",
+      "confidence": "cantTell",
+      "reason": "noTouchdown"
+    },
+    "gate500.speed": {
+      "value": null,
+      "unit": "kt",
+      "confidence": "cantTell",
+      "reason": "noTouchdown"
+    },
+    "gate500.speedChange": {
+      "value": null,
+      "unit": "kt",
+      "confidence": "cantTell",
+      "reason": "noTouchdown"
+    },
+    "gate500.speedSpread": {
+      "value": null,
+      "unit": "kt",
+      "confidence": "cantTell",
+      "reason": "noTouchdown"
+    },
+    "gate500.sink": {
+      "value": null,
+      "unit": "ft/min",
+      "confidence": "cantTell",
+      "reason": "noTouchdown"
+    },
+    "gate500.sinkSpread": {
+      "value": null,
+      "unit": "ft/min",
+      "confidence": "cantTell",
+      "reason": "noTouchdown"
+    },
+    "gate500.flapsOff": {
+      "value": null,
+      "unit": "steps",
+      "confidence": "cantTell",
+      "reason": "noTouchdown"
+    },
+    "gate500.gear": {
+      "value": null,
+      "unit": "down",
+      "confidence": "cantTell",
+      "reason": "noTouchdown"
+    },
+    "gate500.glideSlope": {
+      "value": null,
+      "unit": "share",
+      "confidence": "cantTell",
+      "reason": "noTouchdown"
+    },
+    "gate500.localiser": {
+      "value": null,
+      "unit": "share",
+      "confidence": "cantTell",
+      "reason": "noTouchdown"
+    },
+    "approach.goArounds": {
+      "value": 0,
+      "unit": "count",
+      "confidence": "computed",
+      "reason": null
+    },
+    "flight.airTime": {
+      "value": null,
+      "unit": "min",
+      "confidence": "cantTell",
+      "reason": "noTakeOff"
+    },
+    "flight.airTimePlan": {
+      "value": null,
+      "unit": "min",
+      "confidence": "cantTell",
+      "reason": "noPlan"
+    },
+    "flight.airTimeExpected": {
+      "value": null,
+      "unit": "min",
+      "confidence": "cantTell",
+      "reason": "noPlan"
+    },
+    "flight.goAroundTime": {
+      "value": 0,
+      "unit": "min",
+      "confidence": "computed",
+      "reason": null
+    },
+    "flight.tailwind": {
+      "value": null,
+      "unit": "kt",
+      "confidence": "cantTell",
+      "reason": "noTakeOff"
+    },
+    "flight.tailwindPlan": {
+      "value": null,
+      "unit": "kt",
+      "confidence": "cantTell",
+      "reason": "noPlan"
+    },
+    "flight.topOfClimb": {
+      "value": null,
+      "unit": "min",
+      "confidence": "cantTell",
+      "reason": "noTakeOff"
+    },
+    "flight.topOfClimbPlan": {
+      "value": null,
+      "unit": "min",
+      "confidence": "cantTell",
+      "reason": "noPlan"
+    },
+    "flight.topOfDescent": {
+      "value": null,
+      "unit": "min",
+      "confidence": "cantTell",
+      "reason": "noTakeOff"
+    },
+    "flight.topOfDescentPlan": {
+      "value": null,
+      "unit": "min",
+      "confidence": "cantTell",
+      "reason": "noPlan"
+    },
+    "flight.level": {
+      "value": null,
+      "unit": "ft",
+      "confidence": "cantTell",
+      "reason": "noTops"
+    },
+    "flight.levelPlan": {
+      "value": null,
+      "unit": "ft",
+      "confidence": "cantTell",
+      "reason": "noPlan"
+    },
+    "flight.offBlocksLate": {
+      "value": null,
+      "unit": "min",
+      "confidence": "cantTell",
+      "reason": "noPlan"
+    },
+    "flight.onBlocksLate": {
+      "value": null,
+      "unit": "min",
+      "confidence": "cantTell",
+      "reason": "noPlan"
+    },
+    "flight.fuelBurn": {
+      "value": null,
+      "unit": "kg",
+      "confidence": "cantTell",
+      "reason": "fuelUnproven"
+    }
+  },
+  "landing": {
+    "id": "landing",
+    "state": "none",
+    "number": null,
+    "counted": 0,
+    "of": 5,
+    "parts": [
+      {
+        "id": "stable",
+        "max": 35,
+        "points": null,
+        "reason": "noTouchdown",
+        "missing": []
+      },
+      {
+        "id": "rate",
+        "max": 25,
+        "points": null,
+        "reason": "noTouchdown",
+        "missing": []
+      },
+      {
+        "id": "attitude",
+        "max": 15,
+        "points": null,
+        "reason": "noTouchdown",
+        "missing": []
+      },
+      {
+        "id": "aiming",
+        "max": 15,
+        "points": null,
+        "reason": "noRunwayData",
+        "missing": []
+      },
+      {
+        "id": "centreline",
+        "max": 10,
+        "points": null,
+        "reason": "noRunwayData",
+        "missing": []
+      }
+    ]
+  },
+  "flight": {
+    "id": "flight",
+    "state": "none",
+    "number": null,
+    "counted": 0,
+    "of": 4,
+    "parts": [
+      {
+        "id": "plan",
+        "max": 40,
+        "points": null,
+        "reason": "noPlan",
+        "missing": []
+      },
+      {
+        "id": "airTime",
+        "max": 30,
+        "points": null,
+        "reason": "noPlan",
+        "missing": []
+      },
+      {
+        "id": "onTime",
+        "max": 15,
+        "points": null,
+        "reason": "noSchedule",
+        "missing": []
+      },
+      {
+        "id": "fuel",
+        "max": 15,
+        "points": null,
+        "reason": "fuelUnproven",
+        "missing": []
+      }
+    ]
+  },
+  "gates": [
+    {
+      "feet": 1000,
+      "stable": null,
+      "reason": "noTouchdown",
+      "checks": [
+        {
+          "id": "speed",
+          "ok": null,
+          "reason": "noTouchdown"
+        },
+        {
+          "id": "sink",
+          "ok": null,
+          "reason": "noTouchdown"
+        },
+        {
+          "id": "sinkSteady",
+          "ok": null,
+          "reason": "noTouchdown"
+        },
+        {
+          "id": "flaps",
+          "ok": null,
+          "reason": "noTouchdown"
+        },
+        {
+          "id": "gear",
+          "ok": null,
+          "reason": "noTouchdown"
+        },
+        {
+          "id": "path",
+          "ok": null,
+          "reason": "noTouchdown"
+        }
+      ]
+    },
+    {
+      "feet": 500,
+      "stable": null,
+      "reason": "noTouchdown",
+      "checks": [
+        {
+          "id": "speed",
+          "ok": null,
+          "reason": "noTouchdown"
+        },
+        {
+          "id": "sink",
+          "ok": null,
+          "reason": "noTouchdown"
+        },
+        {
+          "id": "sinkSteady",
+          "ok": null,
+          "reason": "noTouchdown"
+        },
+        {
+          "id": "flaps",
+          "ok": null,
+          "reason": "noTouchdown"
+        },
+        {
+          "id": "gear",
+          "ok": null,
+          "reason": "noTouchdown"
+        },
+        {
+          "id": "path",
+          "ok": null,
+          "reason": "noTouchdown"
+        }
+      ]
+    }
+  ],
+  "notes": [],
+  "limits": {
+    "pitchMinDeg": 0,
+    "pitchMaxDeg": 10,
+    "bankMaxDeg": 5,
+    "gMax": 1.5,
+    "levelFt": 500,
+    "needleShare": 0.5,
+    "speedChangeKt": 5
+  },
+  "band": {
+    "from": 100,
+    "to": 300
+  },
+  "type": {
+    "name": null,
+    "number": 1
+  },
+  "first": {
+    "landedAt": null,
+    "registration": null,
+    "connected": false
+  },
+  "approach": {
+    "points": [],
+    "touchdownRateFpm": null,
+    "reason": "noTouchdown",
+    "flapsReason": null,
+    "gearReason": null
+  }
+}

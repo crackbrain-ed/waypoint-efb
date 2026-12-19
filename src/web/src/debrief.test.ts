@@ -1,0 +1,133 @@
+import assert from 'node:assert/strict';
+import { after, test } from 'node:test';
+import { debriefText } from './debrief.ts';
+import { levelLines } from './profile.ts';
+import { act, close, render } from './testing/dom.ts';
+import { load, loadDebrief } from './testing/snapshots.ts';
+
+after(close);
+
+const vital = (name: 'example' | 'cant-tell', key: string) => debriefText(loadDebrief(name)).touchdown.vitals.find((v) => v.key === key)!;
+const value = (key: string) => vital('example', key).value!.map((p) => `${p.text}${p.unit ?? ''}`).join('');
+
+async function open(name: 'example' | 'cant-tell') {
+  const debrief = loadDebrief(name);
+  const stand = load('on-stand');
+  stand.flight!.id = debrief.id;
+  const page = render(stand, { debrief: async () => debrief });
+  page.click(page.button('Open debrief'));
+  await act(async () => {});
+  return page;
+}
+
+test('the head, times and tops of the example flight', () => {
+  const text = debriefText(loadDebrief('example'));
+  assert.match(text.sub, /^Free flight · from XEXA to XEXB · Saturday 10 January · Example Twinjet · 198 nm · block time 44 min$/);
+  assert.deepEqual(text.times.stops.map((s) => s.at), ['10:03Z', '10:07Z', '10:44Z', '10:47Z']);
+  assert.deepEqual(text.profile.facts.map((f) => f.at), ['10:19Z', '10:29Z']);
+  assert.equal(text.evening!.line, '3 min from Dispatch to pushback');
+});
+
+test('the touchdown: rate, pitch with its direction, bank as an amount', () => {
+  assert.equal(value('landingRate'), '150ft/min');
+  assert.equal(value('pitch'), '3.2°');
+  assert.equal(vital('example', 'pitch').plan, 'nose up');
+  assert.equal(value('bank'), '1.1°');
+  assert.equal(vital('example', 'bank').plan, undefined);
+  const down = loadDebrief('example');
+  down.figures.touchdown!.pitchDeg = 2;
+  assert.equal(debriefText(down).touchdown.vitals[2].plan, 'nose down');
+  down.figures.touchdown!.pitchDeg = -0.01;
+  assert.equal(debriefText(down).touchdown.vitals[2].plan, undefined);
+});
+
+test('what was not measured says it cannot tell, never a number', () => {
+  const text = debriefText(loadDebrief('cant-tell'));
+  assert.deepEqual(text.times.stops.map((s) => s.at), ["Can't tell", "Can't tell", "Can't tell", '19:35Z']);
+  assert.ok(text.times.legs.every((leg) => leg.duration === "Can't tell"));
+  assert.ok(text.touchdown.vitals.every((v) => v.state === 'unknown' && v.value === null && v.flag === "Can't tell"));
+  assert.equal(vital('cant-tell', 'landingRate').plan, "wayPoint didn't see the sim's touchdown values change.");
+  assert.equal(vital('cant-tell', 'g').plan, 'This flight has no G reading.');
+  assert.deepEqual(text.profile.facts.map((f) => f.at), [null, null]);
+  assert.equal(text.evening, null, 'no Start was pressed');
+  assert.match(text.sub, /^Recorded by itself · .* · block time can't tell$/);
+  assert.equal(vital('example', 'g').state, 'unknown');
+});
+
+test('G is the highest reading at the touchdown, with its method', () => {
+  const g = debriefText(loadDebrief('scored')).touchdown.vitals.find((v) => v.key === 'g')!;
+  assert.deepEqual([g.state, g.value, g.measure.source], ['ok', [{ text: '1.21', unit: 'g' }], 'MSFS, recorded by wayPoint at touchdown']);
+  assert.match(g.measure.method, /G is the highest the sim reported from just before the contact to 2 seconds after it\.$/);
+});
+
+const titles = (page: Awaited<ReturnType<typeof open>>) => page.all('.wp-panel__title, .wp-coach__kicker').map((t) => t.textContent);
+
+async function openNamed(name: Parameters<typeof loadDebrief>[0], change: (d: ReturnType<typeof loadDebrief>) => void = () => {}) {
+  const debrief = loadDebrief(name);
+  change(debrief);
+  const stand = load('on-stand');
+  stand.flight!.id = debrief.id;
+  const page = render(stand, { debrief: async () => debrief });
+  page.click(page.button('Open debrief'));
+  await act(async () => {});
+  return page;
+}
+
+test('the panels of a scored debrief and of the first flight, in order', async () => {
+  const rest = ['Touchdown', 'Approach, from 10 nm', 'The flight', 'Fuel by phase', 'Your evening'];
+  const scored = await openNamed('scored');
+  assert.deepEqual(titles(scored), ['Landing', 'Flight', 'Went well', 'One thing to try', ...rest]);
+  assert.equal(scored.all('.wp-touchdown__say').length, 1);
+  assert.equal(scored.all('.wp-verdict').length, 2);
+  scored.unmount();
+  const first = await openNamed('first');
+  assert.deepEqual(titles(first), ['Your first flight with wayPoint', 'Landing', 'Went well', 'One thing to try', 'Flight', ...rest]);
+  assert.equal(first.all('.wp-page__stack > .wp-coach').length, 2);
+  first.unmount();
+  const one = await openNamed('scored', (d) => { d.notes.splice(1); });
+  assert.equal(one.all('.wp-coach').length, 1);
+  assert.equal(one.all('.wp-page__row > .wp-coach').length, 0, 'a single note stands alone');
+  one.unmount();
+  const silent = await openNamed('first', (d) => { d.notes = []; });
+  assert.equal(silent.all('.wp-page__stack, .wp-coach').length, 0);
+  silent.unmount();
+});
+
+test('every figure on the page says how it was measured', async () => {
+  for (const name of ['example', 'cant-tell', 'scored', 'first'] as const) {
+    const page = await openNamed(name);
+    // The frame draws the milestones without one.
+    for (const panel of page.all('.wp-panel:not([aria-labelledby="first-title"])')) {
+      const measures = panel.querySelectorAll('.wp-measure');
+      assert.ok(measures.length > 0, `${name}: ${panel.textContent!.slice(0, 40)}`);
+      for (const measure of measures) {
+        assert.match(measure.textContent!, /Source.+Method./, name);
+      }
+    }
+    const button = page.all('button').find((b) => b.getAttribute('aria-controls') === 'measure-times')!;
+    page.click(button);
+    assert.equal(page.find('#measure-times').hidden, false);
+    page.unmount();
+  }
+});
+
+test('a debrief that cannot be read says so and Done still works', async () => {
+  const stand = load('on-stand');
+  const page = render(stand, { debrief: async () => { throw new Error("wayPoint can't read the flight file."); } });
+  page.click(page.button('Open debrief'));
+  await act(async () => {});
+  assert.match(page.text('.wp-banner'), /can't read the flight file/);
+  assert.doesNotMatch(page.text('.wp-action-bar'), /The flight is saved/);
+  page.click(page.button('Done'));
+  await act(async () => {});
+  assert.deepEqual(page.done, ['example']);
+  page.unmount();
+});
+
+test('the level lines are on the scale of the flown line, and none below the field', () => {
+  assert.deepEqual(levelLines(null), []);
+  assert.deepEqual(levelLines(500).map((l) => l.name), ['5,000 ft', 'FL100', 'FL200', 'FL300', 'FL380']);
+  assert.deepEqual(levelLines(12000).map((l) => l.name), ['FL200', 'FL300', 'FL380']);
+  const [low, next] = levelLines(0);
+  assert.ok(next.y < low.y);
+});

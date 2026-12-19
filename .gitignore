@@ -1,0 +1,16 @@
+bin/
+obj/
+*.user
+# Product build output
+node_modules/
+src/web/dist/
+TestResults/
+*.tsbuildinfo
+*.sqlite*
+# The sign-in of wayPoint's own window lives here
+window-profile/
+# The browser profile of the program's window
+app-profile/
+
+# Release output of tools/release/pack.ps1
+tools/release/out/

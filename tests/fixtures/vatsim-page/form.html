@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><title>Invented filing page</title></head>
+<body>
+<h1>Invented filing page</h1>
+{error}
+<form method="post" action="/press">
+{fields}
+<p>
+{buttons}
+<button type="submit" name="do" value="clear">Clear</button>
+<button type="submit" name="do" value="cancel">Cancel</button>
+<button type="submit" name="do" value="delete">Delete</button>
+</p>
+</form>
+<!-- As on the real page: a hidden form for a pasted plan, and item 18 in fields of its own. -->
+<div style="display:none"><form method="post" action="/press"><textarea name="raw"></textarea>
+<button type="button">Close</button><button type="submit" name="do" value="process">Process</button></form></div>
+<p><label for="eet">EET/</label> <input id="eet" name="eet" value=""> <label for="rmk">RMK/</label> <input id="rmk" name="rmk" value=""></p>
+</body>
+</html>

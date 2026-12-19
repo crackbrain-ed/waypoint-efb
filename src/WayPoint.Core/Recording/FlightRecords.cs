@@ -1,0 +1,229 @@
+using WayPoint.Core.Network;
+using WayPoint.Core.RealWorld;
+using WayPoint.Core.Sim;
+using WayPoint.Core.Stages;
+
+namespace WayPoint.Core.Recording;
+
+public enum FlightStatus { Open, Interrupted, Completed, Incomplete }
+public enum InterruptionCause { SimClosed, FlightReplaced, CoreRestart }
+public enum EventKind { PauseOn, PauseOff, SilentFrom, SilentTo, Interrupted, PickedUp, Resumed, AskSeen, AskDone, AskSkipped, PlanPicked, AirportsChanged, NetworkForgotten, PlanPressed, BookingStep, PegasusPressed }
+public enum RecorderState { Idle, Recording, Waiting, Failed }
+
+/// <summary>What the session needs to carry on after a restart, beyond the columns.</summary>
+public sealed record SavedState
+{
+    public DetectorState Detector { get; set; } = new();
+
+    /// <summary>0 = confirmed. Above 0: recorded while the question is unanswered.</summary>
+    public int Segment { get; set; }
+    public InterruptionCause? SegmentCause { get; set; }
+    public DateTimeOffset? RecordingSince { get; set; }
+
+    /// <summary>First sample of the current segment, and the aircraft seen in it.</summary>
+    public DateTimeOffset? SegmentFirstAt { get; set; }
+    public string? SegmentTitle { get; set; }
+
+    /// <summary>Every segment holding a different flight that moved or ran an engine, oldest first.</summary>
+    public List<KeptSegment> Kept { get; set; } = [];
+
+    /// <summary>First sample recorded since a core restart: End as incomplete drops those.</summary>
+    public DateTimeOffset? DroppedSince { get; set; }
+
+    /// <summary>The flight reached On stand while the question was open: nothing more is recorded.</summary>
+    public bool Stopped { get; set; }
+
+    /// <summary>The segment in which the flight reached On stand, kept when a later flight is put under the question.</summary>
+    public int? LandedSegment { get; set; }
+
+    /// <summary>
+    /// Kept when a detector that had seen the aircraft airborne is thrown away: the flight may have no stage row
+    /// that says it flew. Empty in older files, where only the rows tell.
+    /// </summary>
+    public List<FlownMark> Flown { get; set; } = [];
+
+    /// <summary>What is passed on to SimBrief. Null in older files: it then reads as the typed airports alone.</summary>
+    public Session.FlightValues? Values { get; set; }
+
+    /// <summary>What the pilot chose on Start for the plan. Null in older files and for a flight with no plan.</summary>
+    public Aircraft.FlightPick? Pick { get; set; }
+
+    /// <summary>Where the logbook last saw the pilot arrive, read at Start of an airline flight. Null when not known.</summary>
+    public string? LastArrival { get; set; }
+
+    /// <summary>wayPoint's press of Create Booking, and the booking seen. Null in older files and for a flight without either.</summary>
+    public BookingRecord? Booking { get; set; }
+
+    /// <summary>
+    /// A silence, restart or reload of an active flight ended where wayPoint can't tell that the aircraft stayed: it may
+    /// have left the blocks unseen, so the flight can no longer be cancelled.
+    /// </summary>
+    public bool MovedUnseen { get; set; }
+
+    /// <summary>The programs wayPoint starts for this flight. Null in older files and when none are started.</summary>
+    public StartRun? Starts { get; set; }
+
+    /// <summary>The filing this flight may make by itself, and its one press. Null in older files and off VATSIM.</summary>
+    public FilingRecord? Filing { get; set; }
+
+    /// <summary>The connect and disconnect wayPoint used up. Null in older files and while neither was.</summary>
+    public VPilotRecord? VPilot { get; set; }
+}
+
+/// <param name="PlanId">The plan the filing ask was first raised for: only that one can ever be filed by itself.</param>
+/// <param name="PressedAt">Written before the click of File Plan.</param>
+public sealed record FilingRecord(string PlanId, DateTimeOffset? PressedAt);
+
+/// <summary>A step is used when its command was sent or the pilot stopped it. Written before the command.</summary>
+public sealed record VPilotRecord(DateTimeOffset? ConnectUsedAt, DateTimeOffset? DisconnectUsedAt);
+
+/// <param name="PressedAt">Written before the click. Null when the pilot booked alone.</param>
+/// <param name="RetryAt">Not null: the pilot asked to try again, and one more press is allowed after a look that finds no booking.</param>
+public sealed record BookingRecord(DateTimeOffset? PressedAt, string? Number, DateTimeOffset? BookedAt, DateTimeOffset? RetryAt = null, bool Again = false);
+
+/// <param name="Held">Nothing of it is started yet: the flight's booking, plan or filing is still to be seen.</param>
+public sealed record StartRun(IReadOnlyList<StartMark> Tools, bool Held = false);
+
+/// <summary>States are stored as words; one that is not known reads as left, stopped.</summary>
+/// <param name="Tool">A tool's id, or the id of an app of the pilot's.</param>
+/// <param name="Name">Set for an app alone.</param>
+public sealed record StartMark(
+    string Tool, string State, string? Why, DateTimeOffset? TriedAt, DateTimeOffset RaisedAt, DateTimeOffset? ClosedAt,
+    string? ClosedHow, string? Fact, string? Name = null, bool AfterSim = false);
+
+/// <param name="Seq">The next stage seq at that moment: stage rows from it on came after the flying.</param>
+public sealed record FlownMark(int Segment, long Seq);
+
+/// <summary>A different flight recorded while the question is open. End as incomplete keeps it.</summary>
+public sealed record KeptSegment
+{
+    public required int Segment { get; init; }
+    public required DateTimeOffset FirstAt { get; init; }
+    public string? Title { get; init; }
+    public bool Completed { get; set; }
+
+    /// <summary>Set once a later close or load has taken its place.</summary>
+    public DateTimeOffset? ReplacedAt { get; set; }
+    public InterruptionCause? ReplacedBy { get; set; }
+}
+
+/// <summary>What was typed when Start was pressed. Null for a flight that began by itself.</summary>
+/// <param name="At">To the millisecond, as the file keeps it.</param>
+public sealed record StartInfo(string Scenario, string From, string? To, DateTimeOffset At);
+
+/// <summary>An airport at the position a plan gave.</summary>
+public sealed record AirportSeen(string Icao, double Lat, double Lon, DateTimeOffset PlanMadeAt, string? Name = null);
+
+/// <summary>A finished flight, as the list of recent flights shows it.</summary>
+public sealed record RecentFlight(
+    string Id, FlightStatus Status, StartInfo? Start, string? AircraftTitle, DateTimeOffset StartedAt,
+    DateTimeOffset? OnBlocksAt, DateTimeOffset? EndedAt, FlightStage? LastStage);
+
+/// <summary>A completed flight before this one, with what names its aircraft type.</summary>
+public sealed record EarlierFlight(string Id, string? Title, string? Type);
+
+/// <summary>A recorded position and when it was read.</summary>
+public sealed record TrackPlace(double Lat, double Lon, DateTimeOffset At);
+/// <summary>Null where no sample has a position.</summary>
+public sealed record TrackEnds(TrackPlace? First, TrackPlace? Last);
+
+/// <summary>A goal the pilot chose or a note the pilot muted. <paramref name="Kind"/> is goal or mute.</summary>
+/// <param name="Until">When a mute ends; null is for good, and always null for a goal.</param>
+/// <param name="BandFrom">This and the next: the touchdown rate band of a landing rate goal, ft/min.</param>
+public sealed record CoachingRow(string Kind, string Topic, DateTimeOffset At, DateTimeOffset? Until, double? BandFrom, double? BandTo);
+
+/// <summary>A session brought in from elsewhere: no flight of wayPoint's.</summary>
+public sealed record ImportedSession(HistorySession Session, string Source, DateTimeOffset ImportedAt);
+
+/// <summary>Something another service holds about the flight: a time, where it came from and when it was read.</summary>
+/// <param name="Kind">vatsimFiling, vatsimConnected or vatsimDisconnected.</param>
+public sealed record ExternalRecord(string Kind, DateTimeOffset At, string Source, DateTimeOffset FetchedAt, bool Imported, string Detail);
+
+/// <summary>A check as it stood at off blocks. <paramref name="Compared"/> is JSON: the two values and their sources.</summary>
+public sealed record CheckRow(string Id, string State, string Note, string? Compared, string? Answer, DateTimeOffset At);
+
+public sealed record AskRow(string Id, string Kind, DateTimeOffset RaisedAt, DateTimeOffset? ClosedAt, string? ClosedHow, string? Fact);
+
+public sealed record NetworkRows(IReadOnlyList<ExternalRecord> External, IReadOnlyList<CheckRow> Checks, IReadOnlyList<AskRow> Asks)
+{
+    public static NetworkRows None { get; } = new([], [], []);
+}
+
+/// <summary>What is remembered of a cancelled flight, so its plan is never taken for another one.</summary>
+public sealed record CancelledFlight(DateTimeOffset At, string StaticId, bool Airline, IReadOnlyList<string> RequestIds);
+
+/// <summary>The plan picked up for a flight, with SimBrief's document as it was read.</summary>
+public sealed record PlanRecord(string RequestId, string? StaticId, DateTimeOffset MadeAt, DateTimeOffset PickedAt, string RawJson);
+
+public sealed record StoredFlight
+{
+    public required string Id { get; init; }
+    public FlightStatus Status { get; set; }
+    public required string Source { get; init; }
+    public string? AircraftTitle { get; set; }
+    public DateTimeOffset StartedAt { get; set; }
+    public DateTimeOffset? EndedAt { get; set; }
+    public DateTimeOffset? LastSavedAt { get; set; }
+    public bool Active { get; set; }
+    public DateTimeOffset? InterruptedAt { get; set; }
+    public InterruptionCause? InterruptionCause { get; set; }
+    public DateTimeOffset? ResumeRequestedAt { get; set; }
+    public SavedState State { get; set; } = new();
+    public StartInfo? Start { get; set; }
+    public PlanRecord? Plan { get; set; }
+    /// <summary>Replaced whole on a change, as <see cref="Plan"/> is.</summary>
+    public IReadOnlyList<ExternalRecord> External { get; set; } = [];
+    public IReadOnlyList<CheckRow> Checks { get; set; } = [];
+    public IReadOnlyList<AskRow> Asks { get; set; } = [];
+
+    /// <summary>Filled when loaded and kept up to date by the session; rows are written through batches.</summary>
+    public List<StageRow> Stages { get; init; } = [];
+    public long NextSampleSeq { get; set; }
+    public long NextStageSeq { get; set; }
+    public long NextEventSeq { get; set; }
+}
+
+public sealed record TrackRow(long Seq, DateTimeOffset At, bool Paused, int Segment, SimSample Sample);
+public sealed record StageRow(long Seq, FlightStage? Stage, DateTimeOffset? At, StageBasis Basis, DateTimeOffset NoticedAt, int Segment);
+public sealed record EventRow(long Seq, DateTimeOffset At, EventKind Kind, string? Detail, int Segment);
+
+public sealed record FlightBatch(StoredFlight Flight, IReadOnlyList<TrackRow> Samples, IReadOnlyList<StageRow> Stages, IReadOnlyList<EventRow> Events)
+{
+    /// <summary>Set when the plan is to be written with the rest, in the same transaction.</summary>
+    public PlanRecord? Plan { get; init; }
+    /// <summary>The flight was held anew: its rows are deleted first, in the same transaction.</summary>
+    public bool Replace { get; init; }
+    /// <summary>Set when the flight's external records, checks or asks are to be written with the rest.</summary>
+    public NetworkRows? Network { get; init; }
+}
+
+/// <summary>A segment of an interrupted flight that becomes a flight of its own.</summary>
+public sealed record SplitFlight(StoredFlight Flight, int Segment);
+
+/// <summary>What Resume writes, all or nothing.</summary>
+public sealed record ResumeBatch(StoredFlight Flight, IReadOnlyList<EventRow> Events)
+{
+    /// <summary>Seq numbers of stage rows that turned out to be wrong.</summary>
+    public IReadOnlyList<long> DroppedStages { get; init; } = [];
+
+    /// <summary>The last segment that is this flight's, or null when every segment is.</summary>
+    public int? LastSegment { get; init; }
+
+    /// <summary>Flights of their own, from segments above <see cref="LastSegment"/>.</summary>
+    public IReadOnlyList<SplitFlight> Later { get; init; } = [];
+}
+
+/// <summary>One raw real-world row. Gone 30 days after it was received.</summary>
+public sealed record RealRow(string Provider, string Kind, string Body, string? Attribution, DateTimeOffset ReceivedAt);
+
+/// <summary>
+/// What the real-world lookup of a flight came to. Only derived values: number, type, day, route and the comparison
+/// words. Times of day, registrations, runways, ids and positions stay in the raw rows and go with them.
+/// </summary>
+/// <param name="Source">fr24 or adsblol.</param>
+/// <param name="Outcome">found, route, none or cantTell.</param>
+/// <param name="Why">ceiling, badKey, noCredits, rateLimited, dailyLimit, unreachable, badAnswer, noKey, noCallsign, settingsUnread,
+/// storeUnavailable, or null.</param>
+public sealed record TwinRecord(
+    DateTimeOffset LookedAt, string Source, string Outcome, string? Why, string? Number, string? Type, DateOnly? Day,
+    string? Route, bool RetryUsed, bool LiveLooked, bool FullFetched, int FullTries, RealComparisonRecord? Comparison, DateOnly? PlannedDay = null);

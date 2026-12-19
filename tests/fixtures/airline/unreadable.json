@@ -1,0 +1,45 @@
+{
+  "version": "example-version",
+  "at": "unreadable",
+  "readAt": "2026-01-10T10:00:00\u002B00:00",
+  "from": "XEXA",
+  "cut": false,
+  "flights": [
+    {
+      "to": "XEXB",
+      "from": "XEXA",
+      "callsign": "XAMPLE101",
+      "operator": "Example Air",
+      "types": [
+        "XTWN"
+      ],
+      "departs": "19:05",
+      "arrives": "21:05",
+      "duration": "2:00",
+      "days": "Daily",
+      "today": true,
+      "scheduledAt": "2026-01-10T19:05:00\u002B00:00"
+    },
+    {
+      "to": "XEXB",
+      "from": "XEXA",
+      "callsign": "XAMPLE102",
+      "operator": "Example Air",
+      "types": [
+        "XTWN"
+      ],
+      "departs": "20:30",
+      "arrives": "21:05",
+      "duration": "2:00",
+      "days": "Daily",
+      "today": true,
+      "scheduledAt": "2026-01-10T20:30:00\u002B00:00"
+    }
+  ],
+  "fleet": null,
+  "airline": {
+    "name": null,
+    "from": null,
+    "choices": null
+  }
+}

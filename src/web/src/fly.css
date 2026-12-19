@@ -1,0 +1,660 @@
+/*
+ * Fly as a boarding pass. How you fly is chosen on top; the left column then holds only what there is to pick from, and the
+ * pass on the right shows the flight, with Dispatch on its stub. Semantic tokens only.
+ */
+
+.wp-app__content.fx-content { max-width: var(--width-main-wide); width: 100%; }
+
+/* ---------- small parts ---------- */
+.fx-mono { font-family: var(--font-mono); }
+.fx-cap {
+  margin: 0;
+  color: var(--color-text-faint);
+  font-size: var(--type-caption-size);
+  line-height: var(--type-caption-leading);
+  letter-spacing: var(--tracking-wide);
+  text-transform: uppercase;
+}
+.fx-tag {
+  display: inline-flex; align-items: center; gap: var(--space-1);
+  padding: var(--space-0-5) var(--space-2);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-pill);
+  color: var(--color-text-muted);
+  font-size: var(--type-caption-size);
+  line-height: var(--type-caption-leading);
+  white-space: nowrap;
+}
+.fx-tag .wp-icon { width: var(--icon-size-xs); height: var(--icon-size-xs); }
+.fx-chip {
+  display: inline-flex; align-items: center; gap: var(--space-2);
+  min-height: var(--control-h-sm);
+  padding: 0 var(--space-3);
+  border: var(--border-width) solid var(--color-border-control);
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: var(--color-text);
+  font: inherit; font-size: var(--type-label-size); line-height: var(--type-label-leading);
+  cursor: pointer; white-space: nowrap;
+}
+.fx-chip:hover { background: var(--color-surface-hover); }
+.fx-chip .wp-icon { width: var(--icon-size-xs); height: var(--icon-size-xs); color: var(--color-text-faint); }
+.fx-chip[aria-pressed="true"], .fx-chip[aria-checked="true"] {
+  border-color: var(--color-accent); background: var(--color-accent-subtle); color: var(--color-accent-text);
+}
+.fx-chip[aria-disabled="true"] { color: var(--color-text-disabled); border-color: var(--color-border); cursor: not-allowed; }
+.fx-chip small { color: var(--color-text-faint); font-size: var(--type-caption-size); }
+
+/* ---------- the one field ---------- */
+.fx-find {
+  display: flex; align-items: center; gap: var(--space-3);
+  min-height: var(--space-12);
+  padding: 0 var(--space-4);
+  border: var(--border-width) solid var(--color-border-control);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface-card);
+}
+.fx-find > .wp-icon { width: var(--icon-size-md); height: var(--icon-size-md); color: var(--color-text-faint); flex: none; }
+.fx-find input {
+  flex: 1; min-width: 0; border: 0; outline: 0; background: transparent; color: var(--color-text);
+  font: inherit; font-size: var(--type-body-lg-size); line-height: var(--type-body-lg-leading);
+}
+.fx-find input::placeholder { color: var(--color-text-faint); }
+.fx-find__from { color: var(--color-text-muted); font-size: var(--type-label-size); white-space: nowrap; }
+.fx-find__from b { color: var(--color-text); font-family: var(--font-mono); font-weight: var(--weight-medium); }
+
+/* ---------- flight rows (one list, three sources) ---------- */
+.fx-list { display: flex; flex-direction: column; gap: var(--space-4); }
+.fx-group { display: flex; flex-direction: column; gap: var(--space-2); }
+.fx-group__head { display: flex; align-items: baseline; justify-content: space-between; gap: var(--space-2); }
+.fx-rows { display: flex; flex-direction: column; margin: 0; padding: 0; list-style: none;
+  border: var(--border-width) solid var(--color-border); border-radius: var(--radius-lg); overflow: hidden;
+  background: var(--color-surface-card); }
+.fx-rows > li + li { border-top: var(--border-width) solid var(--color-border-subtle); }
+.fx-row {
+  display: grid; grid-template-columns: var(--width-pick-time) minmax(0, 1fr) auto; align-items: center; gap: var(--space-3);
+  width: 100%; box-sizing: border-box; min-height: var(--space-12);
+  padding: var(--space-2) var(--space-4);
+  border: 0; background: transparent; color: var(--color-text);
+  font: inherit; text-align: left; cursor: pointer;
+  position: relative;
+}
+.fx-row--untimed { grid-template-columns: minmax(0, 1fr) auto; }
+.fx-row:hover { background: var(--color-surface-hover); }
+.fx-row[aria-checked="true"] { background: var(--color-accent-subtle); }
+.fx-row[aria-checked="true"]::before {
+  content: ""; position: absolute; inset: 0 auto 0 0; width: var(--space-1); background: var(--color-accent);
+}
+.fx-row__time { font-family: var(--font-mono); color: var(--color-text-muted); font-size: var(--type-label-size); }
+.fx-row__main { display: flex; flex-direction: column; min-width: 0; }
+.fx-row__name { display: flex; align-items: baseline; gap: var(--space-2); font-size: var(--type-body-lg-size); line-height: var(--type-body-lg-leading); }
+.fx-row__name b { font-family: var(--font-mono); font-weight: var(--weight-semibold); }
+.fx-row__name span { color: var(--color-text-muted); font-size: var(--type-body-size); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.fx-row__meta { color: var(--color-text-faint); font-size: var(--type-caption-size); line-height: var(--type-caption-leading); }
+.fx-row__dur { color: var(--color-text-muted); font-size: var(--type-label-size); white-space: nowrap; }
+.fx-row--quiet { grid-template-columns: auto minmax(0, 1fr) auto; color: var(--color-text-muted); cursor: default; }
+.fx-row--quiet:hover { background: transparent; }
+.fx-row--quiet > .wp-icon { width: var(--icon-size-md); height: var(--icon-size-md); color: var(--color-text-faint); }
+
+/* ---------- the pass ---------- */
+.fx-pass {
+  position: relative;
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-xl);
+  background: var(--color-surface-card);
+  box-shadow: var(--shadow-overlay);
+}
+.fx-pass__head {
+  display: flex; align-items: center; justify-content: space-between; gap: var(--space-3);
+  padding: var(--space-4) var(--space-6) 0;
+}
+.fx-pass__flight { margin: 0; display: flex; align-items: baseline; gap: var(--space-2); color: var(--color-text-muted); font-size: var(--type-label-size); }
+.fx-pass__flight b { color: var(--color-text); font-family: var(--font-mono); font-size: var(--type-body-lg-size); font-weight: var(--weight-semibold); }
+.fx-route {
+  display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: var(--space-5);
+  padding: var(--space-5) var(--space-6) var(--space-4);
+}
+.fx-route__apt { display: flex; flex-direction: column; gap: var(--space-1); }
+.fx-route__apt--to { text-align: right; align-items: flex-end; }
+.fx-route__code { font-family: var(--font-mono); font-weight: var(--weight-semibold); font-size: var(--type-figure-size); line-height: var(--type-figure-leading); letter-spacing: var(--tracking-tight); }
+.fx-route__city { color: var(--color-text-muted); font-size: var(--type-body-size); line-height: var(--type-body-leading); }
+.fx-route__leg { display: flex; flex-direction: column; align-items: center; gap: var(--space-1); min-width: 0; }
+.fx-route__line { display: flex; align-items: center; gap: var(--space-2); width: 100%; color: var(--color-text-faint); }
+.fx-route__line::before, .fx-route__line::after { content: ""; flex: 1; border-top: var(--border-width-strong) dotted var(--color-border-strong); }
+.fx-route__line .wp-icon { width: var(--icon-size-lg); height: var(--icon-size-lg); color: var(--color-accent-text); transform: rotate(45deg); }
+.fx-route__dur { color: var(--color-text); font-size: var(--type-body-size); }
+.fx-route__sub { color: var(--color-text-faint); font-size: var(--type-caption-size); }
+.fx-facts { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--space-4); margin: 0; padding: 0 var(--space-6) var(--space-5); }
+.fx-facts > div { display: flex; flex-direction: column; gap: var(--space-1); align-items: flex-start; min-width: 0; }
+.fx-facts dt { color: var(--color-text-faint); font-size: var(--type-caption-size); line-height: var(--type-caption-leading); }
+.fx-facts dd { margin: 0; font-size: var(--type-body-lg-size); line-height: var(--type-body-lg-leading); }
+.fx-facts dd.fx-mono { font-weight: var(--weight-medium); }
+.fx-facts .fx-chip { margin-left: calc(var(--space-3) * -1); border-color: transparent; font-size: var(--type-body-lg-size); }
+.fx-facts .fx-chip:hover { border-color: var(--color-border-control); }
+.fx-facts small { color: var(--color-text-faint); font-size: var(--type-caption-size); }
+
+/* the tear line, with a notch at each edge */
+.fx-pass__tear { position: relative; border-top: var(--border-width-strong) dashed var(--color-border); margin: 0 var(--space-4); }
+.fx-pass__tear::before, .fx-pass__tear::after {
+  content: ""; position: absolute; top: calc(var(--space-3) * -1); width: var(--space-6); height: var(--space-6);
+  border-radius: var(--radius-pill); background: var(--color-bg-app); border: var(--border-width) solid var(--color-border);
+}
+.fx-pass__tear::before { left: calc(var(--space-4) * -1 - var(--space-3)); clip-path: inset(0 0 0 50%); }
+.fx-pass__tear::after { right: calc(var(--space-4) * -1 - var(--space-3)); clip-path: inset(0 50% 0 0); }
+.fx-pass__stub { display: flex; flex-direction: column; gap: var(--space-4); padding: var(--space-5) var(--space-6) var(--space-5); }
+
+/* ---------- what Dispatch does: the chain, which is also the progress ---------- */
+.fx-chain { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); margin: 0; padding: 0; list-style: none; }
+.fx-chain > li { position: relative; display: flex; flex-direction: column; align-items: center; gap: var(--space-1); text-align: center; min-width: 0; }
+.fx-chain > li + li::before {
+  content: ""; position: absolute; top: calc(var(--icon-tile-sm) / 2); right: 50%; width: 100%;
+  border-top: var(--border-width-strong) solid var(--color-border); z-index: 0;
+}
+.fx-chain > li[data-state="done"]::before, .fx-chain > li[data-state="working"]::before { border-color: var(--color-status-ok-border); }
+.fx-chain__mark {
+  position: relative; z-index: 1; box-sizing: border-box;
+  display: grid; place-items: center; width: var(--icon-tile-sm); height: var(--icon-tile-sm);
+  border-radius: var(--radius-pill);
+  border: var(--border-width) solid var(--color-border-control);
+  background: var(--color-surface-card-base); color: var(--color-text-muted);
+  font-size: var(--type-caption-size); font-family: var(--font-mono);
+}
+.fx-chain__mark .wp-icon { width: var(--icon-size-xs); height: var(--icon-size-xs); }
+.fx-chain__name { font-size: var(--type-label-size); line-height: var(--type-label-leading); font-weight: var(--weight-medium); }
+.fx-chain__tool { color: var(--color-text-faint); font-size: var(--type-caption-size); line-height: var(--type-caption-leading); }
+.fx-chain > li[data-state="done"] .fx-chain__mark { border-color: var(--color-status-ok-border); background: var(--color-status-ok-bg); color: var(--color-status-ok-fg); }
+.fx-chain > li[data-state="working"] .fx-chain__mark { border-color: transparent; color: var(--color-text); }
+.fx-chain > li[data-state="working"] .fx-chain__mark::after {
+  content: ""; position: absolute; inset: calc(var(--border-width) * -1); border-radius: inherit;
+  border: var(--border-width-strong) solid var(--color-track); border-top-color: var(--color-accent);
+  animation: fx-turn var(--motion-working-turn) var(--ease-linear) infinite;
+}
+.fx-chain > li[data-state="working"] .fx-chain__name { color: var(--color-text); font-weight: var(--weight-semibold); }
+.fx-chain > li[data-state="waiting"] .fx-chain__name, .fx-chain--muted .fx-chain__name { color: var(--color-text-muted); }
+.fx-chain > li[data-state="off"] { opacity: var(--opacity-disabled); }
+.fx-chain > li[data-state="off"] .fx-chain__name { text-decoration: line-through; }
+.fx-chain--muted { opacity: var(--opacity-disabled); }
+@keyframes fx-turn { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .fx-chain__mark::after { animation: none !important; } }
+
+/* ---------- the action ---------- */
+.fx-go { display: flex; align-items: center; justify-content: space-between; gap: var(--space-4); }
+.fx-go__text { margin: 0; display: flex; flex-direction: column; gap: var(--space-0-5); min-width: 0; }
+.fx-go__title { font-size: var(--type-body-lg-size); line-height: var(--type-body-lg-leading); font-weight: var(--weight-semibold); }
+.fx-go__sub { color: var(--color-text-muted); font-size: var(--type-label-size); line-height: var(--type-label-leading); }
+.fx-go__sub button { padding: 0; border: 0; background: none; color: var(--color-accent-text); font: inherit; cursor: pointer; text-decoration: underline; }
+.fx-go__actions { display: flex; align-items: center; gap: var(--space-2); flex: none; }
+/* With a third press the words keep a row of their own. */
+.fx-go:has(.fx-go__actions > :nth-child(3)) { flex-direction: column; align-items: stretch; }
+.fx-go__actions:has(> :nth-child(3)) { flex-wrap: wrap; justify-content: flex-end; }
+.wp-button.fx-dispatch {
+  --button-h: var(--space-12); --button-px: var(--space-8);
+  --button-size: var(--type-title-sm-size); --button-leading: var(--type-title-sm-leading);
+  min-width: var(--width-tooltip); border-radius: var(--radius-lg);
+}
+.fx-bar { height: var(--space-1); border-radius: var(--radius-pill); background: var(--color-track); overflow: hidden; }
+.fx-bar > i { display: block; height: 100%; width: calc(var(--progress) * 100%); background: var(--color-accent); border-radius: inherit; }
+
+/* ---------- recommended layout: list left, pass right ---------- */
+.fx-split { display: grid; grid-template-columns: var(--width-ask-queue) minmax(0, 1fr); gap: var(--space-6); align-items: start; }
+.fx-split__pick { display: flex; flex-direction: column; gap: var(--space-4); }
+.fx-locked { opacity: var(--opacity-disabled); pointer-events: none; }
+
+/* ---------- one aircraft choice: registration and type together ---------- */
+.fx-facts > div { position: relative; }
+.fx-acpick {
+  position: absolute; z-index: var(--z-popover); top: 100%; left: calc(var(--space-3) * -1); margin-top: var(--space-1);
+  width: var(--width-ask-queue-wide); box-sizing: border-box;
+  display: flex; flex-direction: column; gap: var(--space-2); padding: var(--space-3);
+  border: var(--border-width) solid var(--color-border); border-radius: var(--radius-lg);
+  background: var(--color-surface-overlay); box-shadow: var(--shadow-dialog);
+}
+.fx-acpick .fx-find { min-height: var(--control-h-lg); border-radius: var(--radius-md); background: var(--color-bg-sunken); }
+.fx-acpick .fx-find input { font-size: var(--type-body-size); }
+.fx-acpick__group { display: flex; align-items: baseline; justify-content: space-between; padding: var(--space-1) var(--space-2) 0; }
+.fx-acpick__group span { color: var(--color-text-faint); font-size: var(--type-caption-size); }
+.fx-ac {
+  display: grid; grid-template-columns: var(--icon-size-sm) var(--width-route-airport) minmax(0, 1fr); align-items: center; gap: var(--space-2);
+  width: 100%; box-sizing: border-box; min-height: var(--control-h-sm); padding: var(--space-1) var(--space-2);
+  border: 0; border-radius: var(--radius-sm); background: transparent; color: var(--color-text); font: inherit; font-size: var(--type-body-size); text-align: left; cursor: pointer;
+}
+.fx-ac b { font-family: var(--font-mono); font-weight: var(--weight-medium); }
+.fx-ac span { color: var(--color-text-muted); font-size: var(--type-label-size); }
+.fx-ac .wp-icon { width: var(--icon-size-sm); height: var(--icon-size-sm); color: var(--color-accent-text); visibility: hidden; }
+.fx-ac[aria-checked="true"] { background: var(--color-accent-subtle); }
+.fx-ac[aria-checked="true"] .wp-icon { visibility: visible; }
+.fx-ac[data-tone="held"] span { color: var(--color-status-mismatch-fg); }
+.fx-ac[aria-disabled="true"] { color: var(--color-text-disabled); cursor: not-allowed; }
+.fx-acpick__note { margin: 0; padding: var(--space-2) var(--space-2) 0; border-top: var(--border-width) solid var(--color-border-subtle); color: var(--color-text-faint); font-size: var(--type-caption-size); line-height: var(--type-caption-leading); }
+.fx-row--connect { min-height: var(--space-12); padding-block: var(--space-3); }
+
+/* ---------- the SimBrief plan already made, and what the pass shows as a fact ---------- */
+.fx-plan__card { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-2); padding: var(--space-3) var(--space-4);
+  border: var(--border-width) solid var(--color-border); border-radius: var(--radius-lg); background: var(--color-surface-card); }
+.fx-plan[data-used] .fx-plan__card { border-color: var(--color-accent); background: var(--color-accent-subtle); }
+.fx-plan__card p { margin: 0; }
+.fx-plan__route { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-2); color: var(--color-text-muted); }
+.fx-plan__route b { color: var(--color-text); font-family: var(--font-mono); font-size: var(--type-body-lg-size); font-weight: var(--weight-semibold); }
+.fx-plan__warn { display: flex; align-items: center; gap: var(--space-2); color: var(--color-status-needs-you-fg); font-size: var(--type-label-size); line-height: var(--type-label-leading); }
+.fx-plan__warn .wp-icon { flex: none; width: var(--icon-size-sm); height: var(--icon-size-sm); }
+.fx-fact { display: inline-flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-2); min-height: var(--control-h-sm); }
+.fx-fact__note { margin: 0; color: var(--color-text-muted); font-size: var(--type-caption-size); line-height: var(--type-caption-leading); }
+.fx-route__source { color: var(--color-text-faint); font-size: var(--type-caption-size); line-height: var(--type-caption-leading); }
+.fx-route__apt .fx-tag { align-self: flex-start; }
+.fx-route__apt--to .fx-tag { align-self: flex-end; }
+
+/* ---------- Dispatch at the foot of a narrow screen: always in sight, whatever is scrolled ---------- */
+.fx-strip {
+  position: sticky; bottom: calc(var(--space-5) * -1); z-index: var(--z-sticky);
+  display: flex; align-items: center; justify-content: space-between; gap: var(--space-3);
+  margin: var(--space-4) calc(var(--space-5) * -1) 0; padding: var(--space-3) var(--space-5);
+  border-top: var(--border-width) solid var(--color-border); background: var(--color-surface-overlay); box-shadow: var(--shadow-overlay);
+}
+.fx-strip .fx-go__title { font-size: var(--type-body-size); line-height: var(--type-body-leading); }
+.fx-strip .wp-button.fx-dispatch { min-width: 0; --button-px: var(--space-5); }
+
+/* ---------- the parts the mockup drew without a rule ---------- */
+.fx-chip[data-missing] { border-style: dashed; border-color: var(--color-accent); background: var(--color-accent-subtle); color: var(--color-accent-text); }
+.fx-chip:disabled { cursor: not-allowed; color: var(--color-text-disabled); }
+.fx-acpick--time { width: var(--width-tooltip); }
+.fx-acpick > div[role="radiogroup"] { display: flex; flex-direction: column; max-height: var(--width-ask-queue); overflow: auto; }
+.fx-by { display: flex; flex-direction: column; gap: var(--space-3); margin: 0 var(--space-6) var(--space-5); padding: var(--space-3) var(--space-4);
+  border: var(--border-width) solid var(--color-border-subtle); border-radius: var(--radius-lg); background: var(--color-bg-sunken); }
+.fx-pass__twin { margin: 0; padding: 0 var(--space-6) var(--space-4); color: var(--color-text-muted); font-size: var(--type-label-size); line-height: var(--type-label-leading); }
+.fx-pass__twin small { margin-left: var(--space-2); color: var(--color-text-faint); font-size: var(--type-caption-size); }
+.fx-pass--flight { margin-bottom: var(--space-6); }
+
+
+/* ---------- events first (step 6m): the chips over the list, and the panel's link ---------- */
+.fx-filters { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
+.fx-filters__open {
+  display: inline-flex; align-items: center; gap: var(--space-1); margin-left: auto;
+  min-height: var(--control-h-sm); padding: 0 var(--space-1);
+  border: 0; background: none; color: var(--color-accent-text);
+  font: inherit; font-size: var(--type-label-size); cursor: pointer;
+}
+.fx-filters__open:hover { text-decoration: underline; }
+.fx-filters__open .wp-icon { width: var(--icon-size-sm); height: var(--icon-size-sm); }
+/* ---------- phone: what is picked first, then the pass; Dispatch is in the strip at the foot ---------- */
+@media (max-width: 600px) {
+  .fx-strip { margin-inline: calc(var(--space-3) * -1); padding-inline: var(--space-3); }
+  .fx-split { grid-template-columns: minmax(0, 1fr); gap: var(--space-4); }
+  .fx-pass__head { padding: var(--space-3) var(--space-4) 0; }
+  .fx-route { padding: var(--space-3) var(--space-4); gap: var(--space-3); }
+  .fx-route__code { font-size: var(--type-display-size); line-height: var(--type-display-leading); }
+  .fx-route__sub { display: none; }
+  .fx-route__apt { min-width: 0; }
+  .fx-route__apt:has(.fx-route__ghost) > .fx-route__city { white-space: normal; font-size: var(--type-label-size); line-height: var(--type-label-leading); }
+  .fx-facts { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-3); padding: 0 var(--space-4) var(--space-4); }
+  .fx-facts dd, .fx-facts .fx-chip { font-size: var(--type-body-size); }
+  .fx-by { margin: 0 var(--space-4) var(--space-4); }
+  .fx-pass__twin { padding: 0 var(--space-4) var(--space-3); }
+  .fx-pass__stub { padding: var(--space-4); gap: var(--space-3); }
+  .fx-chain__tool { display: none; }
+  .fx-go { flex-direction: column; align-items: stretch; gap: var(--space-3); }
+  .fx-go > .fx-go__text { flex: none; }
+  .fx-pass__stub .fx-go__actions { flex-direction: column-reverse; align-items: stretch; }
+  .fx-acpick { width: calc(100vw - var(--space-8)); }
+}
+@media (max-width: 600px) {
+  .fx-filters .fx-chip, .fx-filters__open { min-height: var(--hit-min); }
+  .wp-pass-events { padding: 0 var(--space-4) var(--space-3); }
+}
+/* ---------- a tablet: the pass under the fields once the two do not fit side by side; the pass's words wrap ---------- */
+@media (max-width: 1100px) {
+  .fx-facts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .fx-go { flex-wrap: wrap; }
+  .fx-go__text { flex: 1 1 var(--width-popover); }
+}
+/* Its cell is not the first of the row here: the list keeps to the cell's right edge, inside the page. */
+@media (min-width: 601px) and (max-width: 1100px) {
+  #fly-profile-list { right: 0; left: auto; }
+}
+@media (max-width: 900px) {
+  .fx-split { grid-template-columns: minmax(0, 1fr); gap: var(--space-4); }
+}
+/* The find box is one target: the field fills its height. */
+.fx-find input { align-self: stretch; }
+
+/* The ticket's own line under the route keeps the ticket's margins, and a long aircraft name wraps inside its cell
+   instead of running into the departure beside it. */
+.fx-pass > .wp-hint { margin: 0 var(--space-6) var(--space-3); }
+.fx-facts .fx-chip { max-width: calc(100% + var(--space-3)); white-space: normal; text-align: left; flex-wrap: wrap; column-gap: var(--space-1); }
+.fx-facts .fx-chip .fx-mono, .fx-facts .fx-chip small { white-space: nowrap; }
+@media (max-width: 600px) {
+  .fx-pass > .wp-hint { margin: 0 var(--space-4) var(--space-3); }
+}
+
+/* ---------- how you fly: a card for each kind of flight, with its own network switch ---------- */
+.fx-how { display: flex; flex-direction: column; gap: var(--space-2); }
+.fx-how__head { display: flex; align-items: baseline; justify-content: space-between; gap: var(--space-3); }
+.fx-how__hint { margin: 0; color: var(--color-text-muted); font-size: var(--type-label-size); line-height: var(--type-label-leading); text-align: right; }
+.fx-cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-3); }
+.fx-card {
+  position: relative; box-sizing: border-box; display: flex; align-items: center; justify-content: space-between; gap: var(--space-2);
+  min-width: 0; padding: var(--space-1) var(--space-3);
+  border: var(--border-width) solid var(--color-border); border-radius: var(--radius-lg); background: var(--color-surface-card);
+}
+.fx-card[data-chosen] { border-color: var(--color-accent); background: var(--color-accent-subtle); box-shadow: inset 0 0 0 var(--border-width) var(--color-accent); }
+.fx-card__pick {
+  flex: 1; min-width: 0; display: flex; align-items: center; gap: var(--space-3); min-height: var(--space-12); padding: 0;
+  border: 0; background: none; color: var(--color-text-muted); font: inherit; text-align: left; cursor: pointer;
+}
+/* The whole card is the target; the switch lies over it. */
+.fx-card__pick::after { content: ""; position: absolute; inset: 0; border-radius: inherit; }
+.fx-card__pick:focus-visible { outline: none; }
+.fx-card__pick:focus-visible::after { outline: var(--focus-ring); outline-offset: var(--focus-ring-offset); }
+.fx-card > .wp-segmented, .fx-card > .fx-tag { position: relative; z-index: 1; flex: none; align-self: center; }
+.fx-card > .fx-tag { pointer-events: none; }
+.fx-card__radio {
+  flex: none; box-sizing: border-box; display: grid; place-items: center; width: var(--icon-size-lg); height: var(--icon-size-lg);
+  border: var(--border-width-strong) solid var(--color-border-control); border-radius: var(--radius-pill); color: transparent;
+}
+.fx-card__radio .wp-icon { width: var(--icon-size-xs); height: var(--icon-size-xs); }
+.fx-card[data-chosen] .fx-card__radio { border-color: var(--color-accent); background: var(--color-accent); color: var(--color-text-on-accent); }
+.fx-card__name { display: flex; flex-direction: column; min-width: 0; font-size: var(--type-body-size); line-height: var(--type-label-leading); font-weight: var(--weight-semibold); }
+.fx-card__name small { overflow: hidden; color: var(--color-text-muted); font-size: var(--type-label-size); font-weight: var(--weight-regular); text-overflow: ellipsis; white-space: nowrap; }
+.fx-card[data-chosen] .fx-card__name { color: var(--color-text); }
+.fx-card:not([data-chosen]) .wp-segmented__item[aria-checked="true"] { border-color: var(--color-border-control); background: transparent; color: var(--color-text-muted); }
+.fx-card .wp-segmented__item, .fx-how__panel .wp-segmented__item { min-height: max(var(--space-10), var(--hit-min)); }
+.fx-card__lacks { border-color: var(--color-status-needs-you-border); background: var(--color-status-needs-you-bg); color: var(--color-status-needs-you-fg); }
+.fx-how[data-locked] .fx-card__pick { cursor: default; }
+.fx-how[data-locked] .fx-card:not([data-chosen]) { opacity: var(--opacity-disabled); }
+
+/* ---------- where the airline has the pilot: read, so it has no box ---------- */
+.fx-here { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: var(--space-1) var(--space-3); }
+.fx-here__main { display: flex; flex-direction: column; min-width: 0; }
+.fx-here__cap, .fx-here__src { color: var(--color-text-faint); font-size: var(--type-caption-size); line-height: var(--type-caption-leading); }
+.fx-here__apt { display: flex; align-items: baseline; gap: var(--space-2); min-width: 0; color: var(--color-text-muted); font-size: var(--type-body-size); line-height: var(--type-title-sm-leading); }
+.fx-here__apt b { color: var(--color-text); font-family: var(--font-mono); font-size: var(--type-title-sm-size); font-weight: var(--weight-semibold); }
+.fx-here__src { max-width: var(--width-tile-min); text-align: right; }
+.fx-here__src b { display: block; color: var(--color-text-muted); font-weight: var(--weight-medium); }
+.fx-here__src[data-old] { color: var(--color-status-mismatch-fg); }
+.fx-here__warn {
+  grid-column: 1 / -1; display: flex; align-items: flex-start; gap: var(--space-2); margin: 0; padding: var(--space-1) var(--space-3);
+  border: var(--border-width) solid var(--color-status-mismatch-border); border-radius: var(--radius-md);
+  background: var(--color-status-mismatch-bg); color: var(--color-status-mismatch-fg); font-size: var(--type-label-size); line-height: var(--type-label-leading);
+}
+.fx-here__warn .wp-icon { flex: none; width: var(--icon-size-sm); height: var(--icon-size-sm); }
+.fx-here__warn b { font-family: var(--font-mono); font-weight: var(--weight-semibold); }
+.fx-route__warn { display: inline-flex; align-items: center; gap: var(--space-1); color: var(--color-status-mismatch-fg); font-size: var(--type-caption-size); line-height: var(--type-caption-leading); }
+.fx-route__warn .wp-icon { width: var(--icon-size-xs); height: var(--icon-size-xs); }
+.fx-go__sub[data-warn] { color: var(--color-status-mismatch-fg); }
+
+/* ---------- one thing to do elsewhere: book in vAMSYS, look for a plan ---------- */
+.fx-book {
+  display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3); padding: var(--space-3) var(--space-4);
+  border: var(--border-width) solid var(--color-border); border-radius: var(--radius-lg); background: var(--color-surface-card);
+}
+.fx-book__main { display: flex; flex: 1 1 var(--width-tile-min); flex-direction: column; gap: var(--space-0-5); min-width: 0; }
+.fx-book__title { margin: 0; font-size: var(--type-body-size); line-height: var(--type-body-leading); font-weight: var(--weight-semibold); }
+.fx-book p { margin: 0; color: var(--color-text-muted); font-size: var(--type-label-size); line-height: var(--type-label-leading); }
+.fx-book .wp-button { min-height: var(--hit-min); text-decoration: none; }
+
+/* ---------- an account that is missing ---------- */
+.fx-connect {
+  display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-3); padding: var(--space-5);
+  border: var(--border-width) solid var(--color-status-needs-you-border); border-radius: var(--radius-lg); background: var(--color-surface-card);
+}
+.fx-connect h3 { margin: 0; font-size: var(--type-title-sm-size); line-height: var(--type-title-sm-leading); font-weight: var(--weight-semibold); }
+.fx-connect p { margin: 0; color: var(--color-text-muted); font-size: var(--type-body-size); line-height: var(--type-body-leading); }
+.fx-connect ul { display: flex; flex-direction: column; gap: var(--space-1); margin: 0; padding: 0; list-style: none; color: var(--color-text-muted); font-size: var(--type-label-size); line-height: var(--type-label-leading); }
+.fx-connect li { display: flex; align-items: center; gap: var(--space-2); }
+.fx-connect li .wp-icon { flex: none; width: var(--icon-size-sm); height: var(--icon-size-sm); color: var(--color-status-ok-fg); }
+.fx-or { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); color: var(--color-text-muted); font-size: var(--type-label-size); line-height: var(--type-label-leading); }
+.fx-or .fx-chip { min-height: var(--hit-min); background: var(--color-surface-card); }
+.fx-rows--none { padding: var(--space-2); }
+.fx-rows--none .fx-acpick__note { border: 0; }
+.fx-route__ghost { color: var(--color-text-faint); font-size: var(--type-display-size); line-height: var(--type-figure-leading); }
+.fx-facts[data-empty] .fx-fact { color: var(--color-text-faint); }
+
+/* ---------- From and To as fields on the pass ---------- */
+.fx-route--fields { grid-template-columns: minmax(0, var(--width-tooltip)) minmax(0, 1fr) minmax(0, var(--width-tooltip)); align-items: start; gap: var(--space-4); }
+.fx-pass > div > .fx-route:not(.fx-route--fields) { align-items: start; }
+.fx-route:not(.fx-route--fields) .fx-route__leg { padding-top: var(--space-4); }
+.fx-route--fields .fx-route__leg { gap: var(--space-2); padding-top: var(--space-6); }
+.fx-route--fields .wp-airport-pair__swap { grid-area: auto; }
+.fx-route--fields .wp-airport-pair__swap .wp-icon { transform: none; }
+.fx-route--fields .wp-airport-field__label { color: var(--color-text-faint); font-size: var(--type-caption-size); line-height: var(--type-caption-leading); }
+.fx-route--fields .wp-airport-field__box { min-height: calc(var(--space-12) + var(--space-3)); }
+.fx-route--fields .wp-airport-field__box input { font-size: var(--type-body-lg-size); }
+.fx-route--fields .wp-airport-field__box input[data-code] { font-size: var(--type-display-size); letter-spacing: var(--tracking-tight); }
+.fx-route--fields .wp-airport-field[data-missing] .wp-airport-field__box { border: var(--border-width-strong) dashed var(--color-accent); background: var(--color-accent-subtle); }
+.fx-route--fields .wp-airport-suggest { right: auto; width: var(--width-ask-queue); max-width: calc(100vw - var(--space-12)); }
+.fx-route--fields .wp-airport-field:last-child .wp-airport-suggest { right: 0; left: auto; }
+.fx-route--fields .wp-airport-field__box:has(input:placeholder-shown) { border-style: dashed; }
+/* The line under a field keeps the height of its fullest: what is typed, picked or wrong moves nothing below it. */
+.fx-route--fields .wp-airport-field__note { align-content: flex-start; min-height: calc(var(--type-label-leading) + var(--control-h-sm)); }
+.fx-route--fields .wp-airport-field__note .wp-airport__name { flex: 0 0 100%; }
+/* An airline's flight: From is where the airline has the pilot, as a word; To is the field the flight is found with. */
+.fx-route--flight { grid-template-columns: auto minmax(0, 1fr) minmax(0, var(--width-tooltip)); }
+.fx-route--flight .fx-route__apt { padding-top: calc(var(--type-caption-leading) + var(--space-1)); }
+.fx-pass .fx-facts { grid-template-columns: repeat(3, minmax(0, 1fr)); row-gap: var(--space-2); }
+.fx-pass .fx-facts:has(> div:nth-child(4)):not(:has(> div:nth-child(5))) { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.fx-pass--flight .fx-facts { margin-bottom: 0; }
+
+/* The SimBrief profile has a long name: it takes the room of two values, and the row of a small screen. */
+.fx-facts__wide { grid-column: span 2; }
+.fx-facts:has(.fx-facts__wide) { grid-auto-flow: dense; }
+.fx-facts__wide :is(.fx-chip, .fx-fact), .fx-ac--name span { overflow-wrap: anywhere; }
+.fx-ac.fx-ac--name { grid-template-columns: var(--icon-size-sm) minmax(0, 1fr); }
+.fx-ac.fx-ac--name span { color: var(--color-text); font-size: var(--type-body-size); line-height: var(--type-body-leading); }
+
+/* ---------- a quiet press in words, and the last flights in one line ---------- */
+.fx-link {
+  display: inline-flex; align-items: center; gap: var(--space-1); min-height: var(--hit-min); padding: 0;
+  border: 0; background: none; color: var(--color-accent-text); font: inherit; font-size: var(--type-label-size); line-height: var(--type-label-leading); font-weight: var(--weight-medium); cursor: pointer; white-space: nowrap;
+}
+.fx-link:hover { text-decoration: underline; }
+.fx-link .wp-icon { width: var(--icon-size-sm); height: var(--icon-size-sm); }
+.fx-recent {
+  display: flex; align-items: center; gap: var(--space-3); padding: var(--space-1) var(--space-4);
+  border: var(--border-width) solid var(--color-border); border-radius: var(--radius-lg); background: var(--color-surface-card);
+}
+.fx-recent__list { flex: 1; min-width: 0; display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.fx-recent__none { color: var(--color-text-muted); font-size: var(--type-label-size); line-height: var(--hit-min); }
+.fx-recent__item {
+  display: inline-flex; align-items: center; gap: var(--space-1); box-sizing: border-box; min-height: var(--control-h-md); padding: 0 var(--space-3);
+  border: var(--border-width) solid var(--color-border); border-radius: var(--radius-pill); background: transparent;
+  color: var(--color-text-muted); font: inherit; font-size: var(--type-label-size); line-height: var(--type-label-leading); white-space: nowrap;
+}
+.fx-recent__item span { white-space: pre; }
+button.fx-recent__item { cursor: pointer; }
+button.fx-recent__item:hover { background: var(--color-surface-hover); }
+.fx-recent__item b { color: var(--color-text); font-family: var(--font-mono); font-weight: var(--weight-medium); }
+
+.wp-button.fx-stop { min-width: var(--width-tile-min); }
+
+@media (max-width: 1100px) {
+  .fx-cards { gap: var(--space-2); }
+  .fx-card { flex-direction: column; align-items: stretch; padding-block: var(--space-2); }
+  .fx-card > .wp-segmented { align-self: flex-start; }
+  .fx-card__pick { flex: none; }
+  .fx-card > .fx-tag { align-self: flex-start; }
+  .fx-route--fields { grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); gap: var(--space-3); }
+  .fx-route--fields .fx-route__line { display: none; }
+  .fx-route--fields .wp-airport-field__box { padding-inline: var(--space-3); }
+}
+@media (max-width: 600px) {
+  .fx-how__hint { display: none; }
+  .fx-card { padding: 0; }
+  .fx-card__pick { flex-direction: column; justify-content: center; gap: var(--space-1); padding: var(--space-2); text-align: center; }
+  .fx-card__name { align-items: center; }
+  .fx-how__panel {
+    display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); padding: var(--space-2) var(--space-3);
+    border: var(--border-width) solid var(--color-accent); border-radius: var(--radius-lg); background: var(--color-accent-subtle);
+  }
+  .fx-how__panel p { margin: 0; min-width: 0; font-size: var(--type-label-size); line-height: var(--type-label-leading); }
+  .fx-recent { display: none; }
+  .fx-pass .fx-facts, .fx-pass .fx-facts:has(> div:nth-child(4)):not(:has(> div:nth-child(5))) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .fx-route--fields { grid-template-columns: minmax(0, 1fr) auto; row-gap: var(--space-3); }
+  .fx-route--fields > .wp-airport-field { grid-column: 1; }
+  .fx-route--fields .fx-route__leg { grid-column: 2; grid-row: 1 / span 2; align-self: center; padding: 0; }
+  .fx-route--fields .wp-airport-pair__swap .wp-icon { transform: rotate(90deg); }
+  .fx-route--fields .wp-airport-field__note { min-height: var(--hit-min); }
+  .fx-route--fields .wp-airport-field__note .wp-airport__name { flex: 0 1 auto; }
+  .fx-route--flight > .fx-route__apt { padding-top: 0; }
+  .fx-route--flight > .wp-airport-field { grid-column: 1 / -1; }
+  .fx-route--flight .fx-route__leg { grid-row: 1; }
+  .fx-route--fields .wp-airport-suggest, .fx-route--fields .wp-airport-field:last-child .wp-airport-suggest { left: 0; right: 0; width: auto; }
+}
+
+/* ==================================================================
+ * Fly while Dispatch runs: the ticket is the page (design-system/proposals/dispatch-view). The flight on the left, the
+ * steps on its stub; one step is open and has the one filled button.
+ * ================================================================== */
+.fx-pass--run {
+  --notch: var(--space-3); --stub: var(--width-ask-queue-wide);
+  display: grid; grid-template-columns: minmax(0, 1fr) var(--stub);
+  border: 0; background: none; box-shadow: none;
+  /* One height for every state: a step that opens moves nothing outside the stub. */
+  min-height: min(calc(var(--space-12) * 14), calc(100dvh - var(--space-12) * 2));
+}
+/* The paper is its own layer, so the notches are real holes and a menu may still reach past the edge. */
+.fx-paper {
+  --hole: calc(100% - var(--stub));
+  position: absolute; inset: 0; z-index: 0; border-radius: var(--radius-xl); background: var(--color-surface-card-base);
+  mask: radial-gradient(circle var(--notch) at var(--hole) 0, transparent 98%, #000) top / 100% 51% no-repeat,
+    radial-gradient(circle var(--notch) at var(--hole) 100%, transparent 98%, #000) bottom / 100% 50% no-repeat;
+}
+.fx-flight, .fx-stub { position: relative; min-width: 0; display: flex; flex-direction: column; }
+.fx-flight { z-index: 2; padding: var(--space-6) var(--space-8); }
+.fx-stub { z-index: 1; padding: var(--space-5) var(--space-5) var(--space-4); }
+.fx-stub::before { content: ""; position: absolute; inset-block: var(--space-5); inset-inline-start: 0; border-inline-start: var(--border-width-strong) dashed var(--color-border-strong); }
+
+.fx-flight__head { display: flex; align-items: center; gap: var(--space-3); color: var(--color-text-muted); font-size: var(--type-label-size); line-height: var(--type-label-leading); }
+.fx-flight__head b { color: var(--color-text); white-space: nowrap; font-size: var(--type-title-sm-size); line-height: var(--type-title-sm-leading); font-weight: var(--weight-semibold); }
+.fx-flight__kind { display: inline-flex; align-items: center; gap: var(--space-2); margin-inline-start: auto; white-space: nowrap; }
+.fx-flight__kind .wp-icon { width: var(--icon-size-sm); height: var(--icon-size-sm); }
+.fx-flight__body { margin-block: auto; }
+.fx-pass--run .fx-route { padding: var(--space-6) 0 var(--space-8); align-items: start; }
+.fx-pass--run .fx-route__city { font-size: var(--type-body-lg-size); line-height: var(--type-body-lg-leading); }
+.fx-pass--run .fx-route .fx-route__leg { padding-top: var(--space-4); }
+.fx-pass--run dl.fx-facts { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-6) var(--space-4); padding: var(--space-6) 0; margin: 0; border-top: var(--border-width) solid var(--color-border-subtle); }
+.fx-pass--run .fx-facts dt { color: var(--color-text-muted); font-size: var(--type-label-size); line-height: var(--type-label-leading); }
+.fx-pass--run .fx-facts dd { font-size: var(--type-title-sm-size); line-height: var(--type-title-sm-leading); font-weight: var(--weight-medium); }
+.fx-pass--run .fx-facts .fx-facts__none { color: var(--color-text-muted); font-size: var(--type-body-lg-size); line-height: var(--type-title-sm-leading); font-weight: var(--weight-regular); }
+.fx-source { display: flex; flex-wrap: wrap; align-items: center; gap: 0 var(--space-1); margin: 0; color: var(--color-text-muted); font-size: var(--type-label-size); line-height: var(--type-label-leading); }
+.fx-quiet { display: inline-flex; align-items: center; gap: var(--space-1); min-height: var(--hit-min); padding: 0 var(--space-1); border: 0; border-radius: var(--radius-sm); background: none; color: var(--color-accent-text); font: inherit; font-weight: var(--weight-medium); cursor: pointer; }
+.fx-quiet:hover { text-decoration: underline; }
+.fx-quiet .wp-icon { width: var(--icon-size-sm); height: var(--icon-size-sm); }
+.fx-flight__brief { display: none; }
+
+/* ---------- the steps ---------- */
+.fx-steps { display: flex; flex-direction: column; margin: 0; padding: 0; list-style: none; }
+.fx-step { position: relative; border: var(--border-width) solid transparent; border-radius: var(--radius-lg); }
+.fx-step + .fx-step::before { content: ""; position: absolute; left: calc(var(--space-3) + var(--icon-tile-sm) / 2 - var(--border-width-strong)); top: calc(var(--space-2) * -1 - var(--border-width)); height: var(--space-4); border-inline-start: var(--border-width-strong) solid var(--color-border); }
+.fx-step.fx-step[data-after="done"]::before { border-color: var(--color-status-ok-border); }
+.fx-step.fx-step:is([data-open], [data-after-open])::before { display: none; }
+.fx-step__row { box-sizing: border-box; display: flex; align-items: center; gap: var(--space-3); width: 100%; min-height: max(var(--p-size-44), var(--hit-min)); padding: 0 var(--space-3); border: 0; border-radius: var(--radius-lg); background: none; color: var(--color-text); font: inherit; font-size: var(--type-title-sm-size); line-height: var(--type-title-sm-leading); font-weight: var(--weight-semibold); text-align: start; }
+button.fx-step__row { cursor: pointer; }
+button.fx-step__row:hover { background: var(--color-surface-hover); }
+.fx-step[data-state="waiting"] > .fx-step__row { color: var(--color-text-muted); font-weight: var(--weight-medium); }
+.fx-step__word { display: inline-flex; align-items: center; gap: var(--space-1); margin-inline-start: auto; color: var(--color-text-muted); font-size: var(--type-label-size); line-height: var(--type-label-leading); font-weight: var(--weight-medium); white-space: nowrap; }
+.fx-step__word .wp-icon { width: var(--icon-size-sm); height: var(--icon-size-sm); }
+.fx-step__mark { position: relative; box-sizing: border-box; flex: none; display: grid; place-items: center; width: var(--icon-tile-sm); height: var(--icon-tile-sm); border: var(--border-width) solid var(--color-border-control); border-radius: var(--radius-pill); color: var(--color-text-muted); font-family: var(--font-mono); font-size: var(--type-label-size); line-height: 1; }
+.fx-step__mark > .wp-icon, .fx-steps .wp-tick { width: var(--icon-size-sm); height: var(--icon-size-sm); }
+.fx-step[data-state="done"] > .fx-step__row > .fx-step__mark { border-color: var(--color-status-ok-border); background: var(--color-status-ok-bg); color: var(--color-status-ok-fg); }
+.fx-step[data-state="working"] > .fx-step__row > .fx-step__mark { border: var(--border-width-strong) solid var(--color-track); color: var(--color-text); }
+.fx-step[data-state="working"] > .fx-step__row > .fx-step__mark::after { content: ""; position: absolute; inset: calc(var(--border-width-strong) * -1); border: var(--border-width-strong) solid transparent; border-top-color: var(--color-accent); border-radius: inherit; animation: fx-turn var(--motion-working-turn) var(--ease-linear) infinite; }
+.fx-step[data-state="limited"] > .fx-step__row > .fx-step__mark { color: var(--color-text); }
+
+.fx-step__open { display: flex; flex-direction: column; gap: var(--space-4); padding: 0 var(--space-3) var(--space-4) calc(var(--space-3) * 2 + var(--icon-tile-sm)); }
+.fx-step[data-open] { margin: var(--space-2) 0; background: var(--color-highlight-bg); border-color: var(--color-border); }
+.fx-step[data-open] > .fx-step__row { min-height: var(--p-size-56); }
+.fx-step[data-tone]:not([data-open]) { margin: var(--space-1) 0; }
+.fx-step[data-tone="needs"] { background: var(--color-status-needs-you-bg); border-color: var(--color-status-needs-you-border); }
+.fx-step[data-tone="needs"] > .fx-step__row > .fx-step__word { color: var(--color-status-needs-you-fg); }
+.fx-step[data-tone="needs"] > .fx-step__row > .fx-step__mark { border-color: transparent; background: var(--color-status-needs-you-fg); color: var(--color-status-needs-you-bg); animation: wp-breathe var(--motion-breathe) var(--ease-in-out) infinite alternate; }
+.fx-step[data-tone="differs"] { background: var(--color-status-mismatch-bg); border-color: var(--color-status-mismatch-border); }
+.fx-step[data-tone="differs"] > .fx-step__row > .fx-step__word { color: var(--color-status-mismatch-fg); }
+.fx-step[data-tone="differs"] > .fx-step__row > .fx-step__mark { border-color: transparent; background: var(--color-status-mismatch-fg); color: var(--color-status-mismatch-bg); }
+.fx-step[data-tone="failed"] { background: var(--color-danger-bg); border-color: var(--color-danger-border); }
+.fx-step[data-tone="failed"] > .fx-step__row > .fx-step__word { color: var(--color-danger-fg); }
+.fx-step[data-tone="failed"] > .fx-step__row > .fx-step__mark { border-color: transparent; background: var(--color-danger-solid); color: var(--color-text-on-danger); }
+.fx-step[data-tone="done"] { background: var(--color-status-ok-bg); border-color: var(--color-status-ok-border); }
+.fx-step__say { margin: 0; font-size: var(--type-body-lg-size); line-height: var(--type-body-lg-leading); text-wrap: pretty; }
+.fx-step__say b { font-family: var(--font-mono); font-weight: var(--weight-semibold); }
+.fx-step__do { position: relative; display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); }
+.fx-step__do .wp-button, .fx-foot .wp-button { font-size: var(--type-body-lg-size); }
+.fx-step__do .wp-button--primary { padding-inline: var(--space-4); }
+.fx-step .fx-ways > .wp-button { padding-inline: var(--space-2); gap: var(--space-1); }
+.fx-step .fx-ways > .wp-button .wp-icon { width: var(--icon-size-sm); height: var(--icon-size-sm); }
+.fx-step__do > .fx-ways { margin-inline-start: calc(var(--space-2) * -1); }
+.fx-ways, .fx-more { position: relative; }
+.fx-ways .wp-menu, .fx-more .wp-menu { position: absolute; top: calc(100% + var(--space-1)); right: 0; z-index: 5; width: max-content; }
+/* From the edge of the action line, so it stays on the stub. */
+.fx-ways { position: static; }
+.fx-ways .wp-menu { right: auto; left: 0; }
+.fx-pass--run .wp-menu__item { font-size: var(--type-body-lg-size); }
+
+/* the one value that differs */
+.fx-compare { display: grid; grid-template-columns: 1fr 1fr; margin: 0; border-block: var(--border-width) solid var(--color-status-mismatch-border); }
+.fx-compare > div { display: flex; flex-direction: column; gap: var(--space-1); padding: var(--space-3) 0; }
+.fx-compare > div + div { padding-inline-start: var(--space-4); border-inline-start: var(--border-width) solid var(--color-status-mismatch-border); }
+.fx-compare dt { color: var(--color-text-muted); font-size: var(--type-label-size); line-height: var(--type-label-leading); }
+.fx-compare dd { margin: 0; font-family: var(--font-mono); font-size: var(--type-title-sm-size); line-height: var(--type-title-sm-leading); font-weight: var(--weight-semibold); }
+
+/* the values to file by hand */
+.fx-copy-list { margin: 0; padding: 0; list-style: none; }
+.fx-copy { display: grid; grid-template-columns: var(--width-trail-action) minmax(0, 1fr) auto; align-items: center; gap: var(--space-2); width: 100%; min-height: var(--hit-min); padding: 0 var(--space-1); border: 0; border-radius: var(--radius-sm); background: none; color: var(--color-text); font: inherit; text-align: start; }
+button.fx-copy { cursor: pointer; }
+button.fx-copy:hover { background: var(--color-surface-hover); }
+.fx-copy-list span { color: var(--color-text-muted); font-size: var(--type-label-size); }
+.fx-copy-list b { font-family: var(--font-mono); font-size: var(--type-body-lg-size); font-weight: var(--weight-medium); overflow-wrap: anywhere; }
+.fx-copy-list .wp-icon { width: var(--icon-size-sm); height: var(--icon-size-sm); color: var(--color-text-muted); }
+
+/* the apps, inside Start */
+.fx-step[data-row="start"] > .fx-step__open { gap: var(--space-2); }
+.fx-apps { margin: 0; padding: 0; list-style: none; }
+.fx-apps__row { display: flex; align-items: center; gap: var(--space-3); min-height: var(--p-size-36); font-size: var(--type-body-lg-size); line-height: var(--type-body-lg-leading); }
+.fx-apps__row[data-status="waiting"] { color: var(--color-text-muted); }
+.fx-apps__state { display: inline-flex; align-items: center; gap: var(--space-1); margin-inline-start: auto; color: var(--color-text-muted); font-size: var(--type-label-size); line-height: var(--type-label-leading); white-space: nowrap; }
+.fx-apps__state .wp-icon { width: var(--icon-size-sm); height: var(--icon-size-sm); }
+.fx-apps__state .wp-tick { color: var(--color-status-ok-fg); }
+.fx-apps__row[data-status="starting"] .fx-apps__state { color: var(--color-text); }
+.fx-apps__row[data-status="failed"] .fx-apps__state { color: var(--color-danger-fg); }
+.fx-apps__cap { margin: var(--space-2) 0 0; padding: var(--space-2) 0 var(--space-1); border-top: var(--border-width) solid var(--color-border); color: var(--color-text-muted); font-size: var(--type-label-size); line-height: var(--type-label-leading); }
+
+.fx-foot { display: flex; align-items: center; gap: var(--space-3); margin-top: auto; padding: var(--space-4) var(--space-3) 0; }
+.fx-foot p { margin: 0; color: var(--color-text-muted); font-size: var(--type-label-size); line-height: var(--type-label-leading); }
+.fx-foot .wp-button { flex: none; background: transparent; }
+.fx-step__note { margin: 0; color: var(--color-text-muted); font-size: var(--type-label-size); line-height: var(--type-label-leading); }
+ul.fx-later { margin: 0; gap: 0; list-style: none; }
+.fx-later__item { display: flex; align-items: center; gap: var(--space-3); width: 100%; min-height: max(var(--p-size-44), var(--hit-min)); padding: 0; border: 0; border-radius: var(--radius-sm); background: none; color: var(--color-text); font: inherit; font-size: var(--type-body-lg-size); line-height: var(--type-body-lg-leading); text-align: start; cursor: pointer; }
+.fx-later__item:hover { background: var(--color-surface-hover); }
+.fx-later__item small { margin-inline-start: auto; color: var(--color-text-muted); font-size: var(--type-label-size); white-space: nowrap; }
+.fx-flight > :is(.fx-pass__twin, .wp-pass-events) { padding: 0 0 var(--space-2); }
+
+/* A large screen is read from further away: the same ticket, larger. */
+@media (min-width: 1600px) and (min-height: 1000px) { .wp-app__content.fx-run { zoom: 1.25; padding-top: var(--space-4); } }
+
+/* A tablet: the same ticket upright, the stub under it. */
+@media (max-width: 1099px) {
+  .fx-pass--run { grid-template-columns: minmax(0, 1fr); min-height: 0; }
+  .fx-paper { mask: none; }
+  .fx-flight { padding: var(--space-5) var(--space-6); }
+  .fx-stub { padding: var(--space-4); }
+  .fx-stub::before { inset-block: 0 auto; inset-inline: var(--space-4); border-inline-start: 0; border-top: var(--border-width-strong) dashed var(--color-border-strong); }
+  .fx-flight__body { margin: 0; }
+  .fx-pass--run .fx-route { padding: var(--space-6) 0; }
+  .fx-pass--run .fx-route__code { font-size: var(--type-display-size); line-height: var(--type-display-leading); }
+  .fx-pass--run .fx-route .fx-route__leg { padding-top: var(--space-2); }
+  .fx-pass--run dl.fx-facts { gap: var(--space-4); padding: var(--space-4) 0; }
+}
+@media (max-width: 600px) {
+  .fx-flight { padding: var(--space-3) var(--space-4); }
+  .fx-flight__airline { display: none; }
+  .fx-pass--run .fx-route { padding: var(--space-2) 0 var(--space-1); gap: var(--space-3); }
+  .fx-pass--run .fx-route__city { font-size: var(--type-label-size); line-height: var(--type-label-leading); }
+  .fx-flight__brief { display: flex; align-items: center; justify-content: space-between; font-size: var(--type-body-lg-size); }
+  .fx-flight:not([data-details]) :is(.fx-facts, .fx-source) { display: none; }
+  .fx-stub { padding: var(--space-2) var(--space-2) var(--space-3); }
+  .fx-step .fx-step__open { padding-inline: var(--space-4); }
+  .fx-step__do { flex-direction: column; align-items: stretch; }
+  .fx-step__do > .wp-button, .fx-ways > .wp-button { width: 100%; }
+  .fx-step__do > .fx-ways { margin-inline-start: 0; }
+  .fx-ways .wp-menu, .fx-ways:first-child .wp-menu { left: 0; right: 0; width: auto; }
+}
+@media (prefers-reduced-motion: reduce) { .fx-steps * , .fx-steps *::after { animation: none !important; } }
+:root[data-motion="reduced"] .fx-steps *, :root[data-motion="reduced"] .fx-steps *::after { animation: none !important; }

@@ -1,0 +1,28 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <Import Project="VPilot.props" />
+  <!-- vPilot is a 32-bit .NET Framework program, so its plugin is one too. -->
+  <PropertyGroup>
+    <TargetFramework>net472</TargetFramework>
+    <PlatformTarget>x86</PlatformTarget>
+    <LangVersion>10</LangVersion>
+    <Nullable>enable</Nullable>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <Product>wayPoint</Product>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NETFramework.ReferenceAssemblies" Version="1.0.3" PrivateAssets="all" />
+    <Compile Include="..\WayPoint.Core\VPilot\VPilotProtocol.cs" Link="VPilotProtocol.cs" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(VPilotPluginIncluded)' == 'true'">
+    <Reference Include="RossCarlson.Vatsim.Vpilot.Plugins">
+      <HintPath>$(VPilotApi)</HintPath>
+      <Private>false</Private>
+    </Reference>
+  </ItemGroup>
+  <ItemGroup Condition="'$(VPilotPluginIncluded)' != 'true'">
+    <Compile Remove="Plugin.cs" />
+  </ItemGroup>
+  <Target Name="SayLeftOut" BeforeTargets="CoreCompile" Condition="'$(VPilotPluginIncluded)' != 'true'">
+    <Message Importance="high" Text="The vPilot plugin was left out: no vPilot in '$(VPilotDir)'. Pass -p:VPilotDir=..." />
+  </Target>
+</Project>

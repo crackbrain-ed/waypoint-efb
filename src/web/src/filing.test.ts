@@ -1,0 +1,216 @@
+// "File the plan for me" and "Connect vPilot for me" as the page draws them.
+import assert from 'node:assert/strict';
+import { after, test } from 'node:test';
+import { askQueue } from './asks.ts';
+import { act, close, render, type Options, type Page } from './testing/dom.ts';
+import { openAccount, openFlows } from './testing/flows.ts';
+import { load, loadSetup } from './testing/snapshots.ts';
+import type { PlanAsk, SetupView, Snapshot } from './state.ts';
+
+after(close);
+
+const tick = () => act(async () => {});
+const nav = (page: Page, name: string) => page.click([...page.app.querySelectorAll('a')].find((a) => a.textContent === name)!);
+const labels = (page: Page) => page.all('.wp-ask__actions button').map((b) => b.textContent);
+
+/** Flows with the airline flight on VATSIM picked, and the sheet of VATSIM's account or of vPilot open. */
+async function sheet(setup: SetupView, which: 'VATSIM' | 'vPilot' = 'VATSIM', snapshot = load('start-empty'), options: Options = {}): Promise<Page> {
+  const page = render(snapshot, { setup, ...options });
+  if (which === 'VATSIM') await openAccount(page, 'VATSIM');
+  else {
+    await openFlows(page);
+    page.click(page.button('vPilot connect'));
+    await tick();
+  }
+  return page;
+}
+
+test('both switches post to their own routes', async () => {
+  for (const [which, where, route] of [['VATSIM', '#vatsim-window', 'vatsim/window'], ['vPilot', '#vpilot-connect', 'vpilot/connect']] as const) {
+    const page = await sheet({ ...loadSetup('connections'), vatsim: 'saved', vatsimId: '9000001', fileForMe: true }, which);
+    const toggle = page.find<HTMLButtonElement>(`${where} [role="switch"]`);
+    assert.equal(toggle.getAttribute('aria-checked'), 'true');
+    page.click(toggle);
+    await tick();
+    assert.deepEqual(page.setupPosts.at(-1), [route, { on: false }]);
+    page.unmount();
+  }
+});
+
+test("the vPilot row says where its plugin stands, also when vPilot isn't found", async () => {
+  for (const [state, said] of [
+    ['ready', /plugin is in vPilot/], ['nextStart', /from vPilot's next start/], ['waits', /once vPilot has closed/],
+    ['leftOut', /holds no vPilot plugin/], ['notFound', /can't find vPilot/], ['foreign', /leaves it alone/], ['failed', /couldn't change/],
+  ] as const) {
+    const view = loadSetup('connections');
+    const page = await sheet({ ...view, vPilot: { on: true, state }, detected: view.detected.filter((d) => d.id !== 'vpilot') }, 'vPilot');
+    assert.match(page.text('#vpilot-connect .wp-conn__proof'), said);
+    page.unmount();
+  }
+});
+
+test('a signed-out VATSIM shows on its row with a Sign in', async () => {
+  const snapshot = load('start-empty');
+  snapshot.sessions = { vatsim: 'signedOut' };
+  const page = await sheet(loadSetup('connections'), 'VATSIM', snapshot);
+  page.click(page.button('Sign in to VATSIM'));
+  assert.deepEqual(page.signIns, ['vatsim']);
+  page.unmount();
+});
+
+/** The filing ask while wayPoint files in its own window. */
+function filing(window: PlanAsk['window'], more: Partial<PlanAsk> = {}, airline = false): Snapshot {
+  const s = load('vatsim-submit');
+  Object.assign(s.flight!.asks!.find((a) => a.id === 'submitFiling')!, { window, ...more });
+  if (airline) s.flight!.start!.scenario = 'vamsysVatsim';
+  return s;
+}
+
+test('every button of an ask is the same size, and the one to press now is the only filled one', () => {
+  const booking = (window: PlanAsk['window'], more: Partial<PlanAsk> = {}) => {
+    const s = load('vamsys-window-stopped');
+    Object.assign(s.flight!.asks!.find((a) => a.id === 'makePlan')!, { window, open: undefined, ...more });
+    return s;
+  };
+  const simbrief = (more: Partial<PlanAsk>) => {
+    const s = load('plan-sign-in');
+    Object.assign(s.flight!.asks!.find((a) => a.id === 'makePlan')!, more);
+    return s;
+  };
+  for (const [snapshot, filled] of [
+    [filing('waiting', { open: 'Do the security check' }, true), 'Do the security check'],
+    [filing('working', {}, true), null],
+    [load('vamsys-submit'), 'File it myself'],
+    [booking('stopped', { open: 'Choose the flight', canRetry: true }), 'Choose the flight'],
+    [booking('stopped', { canRetry: true }), 'Try again'],
+    [booking('working'), null],
+    [booking('booked'), null],
+    [booking('booked', { reads: true }), "I've booked it"],
+    [simbrief({}), 'Sign in to SimBrief'],
+    [simbrief({ open: undefined }), "I've generated it"],
+    [simbrief({ window: 'working', open: undefined }), null],
+    [load('plan-make'), 'Fill in SimBrief'],
+    [load('vamsys-pegasus-amber'), 'Open Pegasus'],
+  ] as const) {
+    const page = render(snapshot);
+    const buttons = page.all('.wp-ask__actions > button');
+    assert.deepEqual(buttons.filter((b) => b.className.includes('--primary')).map((b) => b.textContent), filled ? [filled] : []);
+    // The filled one stands last, and while wayPoint works only the skip is left.
+    if (filled) assert.equal(buttons.at(-1)!.textContent, filled);
+    else assert.equal(buttons.length, 1);
+    for (const b of buttons) assert.deepEqual([...b.classList].filter((c) => c !== 'wp-button--primary'), ['wp-button', 'wp-button--lg']);
+    page.unmount();
+  }
+});
+
+test('the filing ask has no button to open anything while wayPoint works', () => {
+  const page = render(filing('working', { line: 'wayPoint is filing your plan.' }));
+  assert.deepEqual(labels(page), ['Skip filing']);
+  assert.equal(page.all('.wp-ask .wp-button--primary').length, 0);
+  assert.doesNotMatch(page.text('.wp-ask'), /after Submit|press Submit/);
+  page.unmount();
+});
+
+test('a sign-in and a stop have the words of the core on their button', () => {
+  for (const [window, words] of [['waiting', 'Sign in to VATSIM'], ['stopped', 'Look at the form']] as const) {
+    const page = render(filing(window, { open: words }));
+    page.click(page.button(words));
+    assert.deepEqual(page.planned, [{ type: 'filingOpen' }]);
+    page.unmount();
+  }
+});
+
+test('a stopped filing gives the values to copy, and an airline flight may file by itself', () => {
+  const s = filing('stopped', { open: 'Look at the form' }, true);
+  s.flight!.network!.filing = { ...s.flight!.network!.filing, canOpen: true, copy: [{ name: 'callsign', value: 'XAMPLE1' }, { name: 'route', value: 'XAAAB XAAAC' }] };
+  const page = render(s);
+  assert.deepEqual(page.all('.wp-ask__values button').map((b) => b.getAttribute('aria-label')), ['Copy callsign XAMPLE1', 'Copy route XAAAB XAAAC']);
+  page.click(page.button('File it myself'));
+  assert.deepEqual(page.planned, [{ type: 'filingOpen', site: true }]);
+  // It may be filed already: nothing offers a second filing.
+  s.flight!.asks!.find((a) => a.id === 'submitFiling')!.mayBeFiled = true;
+  page.update(structuredClone(s));
+  assert.deepEqual(labels(page), ['Skip filing', 'Look at the form']);
+  page.unmount();
+});
+
+test('within its own limit the pilot files, and wayPoint\'s window is the quiet one', () => {
+  for (const airline of [true, false]) {
+    const page = render(filing('stopped', { open: 'File it myself', canRetry: true }, airline));
+    assert.deepEqual(labels(page), ['Skip filing', 'Look at the form', 'File it myself']);
+    assert.deepEqual(page.all('.wp-ask .wp-button--primary').map((b) => b.textContent), ['File it myself']);
+    page.click(page.button('File it myself'));
+    assert.deepEqual(page.planned, [{ type: 'filingOpen', site: true }]);
+    page.unmount();
+  }
+});
+
+const counting = { round: 2, secondsLeft: 7 };
+
+/** The connect ask while wayPoint counts down. */
+function countdown(): Snapshot {
+  const s = load('vatsim-connect');
+  Object.assign(s.flight!.asks!.find((a) => a.id === 'connect')!, {
+    state: 'current', title: 'Connecting as XAMPLE1', line: 'Press Stop to connect yourself.', said: true, countdown: counting,
+  });
+  return s;
+}
+
+test('the countdown is in the bar with one button, and the number is not read out', () => {
+  const page = render(countdown());
+  assert.equal(page.text('.wp-ask__title'), 'Connecting as XAMPLE1 in 7 s');
+  assert.equal(page.find('.wp-ask__title [aria-hidden="true"]:not(svg)').textContent, ' in 7 s');
+  assert.deepEqual(labels(page), ['Stop']);
+  // Not said twice.
+  assert.equal(page.all('.wp-banner').length, 0);
+  page.click(page.button('Stop'));
+  assert.deepEqual(page.stops, [[countdown().flight!.id, 2]]);
+  page.unmount();
+});
+
+test('after a stop the connect ask says the core\'s line', () => {
+  const s = countdown();
+  const ask = s.flight!.asks!.find((a) => a.id === 'connect')!;
+  delete ask.countdown;
+  ask.line = 'Stopped. Connect in vPilot with this callsign and type.';
+  const page = render(s);
+  assert.equal(page.text('.wp-ask__line').startsWith(ask.line), true);
+  page.unmount();
+});
+
+test('a refused Stop is told in the banner', async () => {
+  const page = render(countdown(), { stopVPilot: () => Promise.reject(Object.assign(new Error('That countdown is over. Look in vPilot.'), { code: 'vpilot-over' })) });
+  page.click(page.button('Stop'));
+  await tick();
+  assert.match(page.text('.wp-app__banner'), /That countdown is over/);
+  page.unmount();
+});
+
+test('the countdown beats an ask brought forward', () => {
+  const s = countdown();
+  const other = s.flight!.asks!.find((a) => a.id !== 'connect')!;
+  Object.assign(other, { state: 'waiting' });
+  assert.equal(askQueue(s, null, other.id).current!.id, 'connect');
+});
+
+for (const name of ['Start', 'Flows', 'Settings']) {
+  test(`${name}: the countdown is a banner with its Stop`, async () => {
+    const s = countdown();
+    const start = load('start-empty');
+    const page = render({ ...start, flight: s.flight });
+    if (name !== 'Start') nav(page, name);
+    await tick();
+    if (name !== 'Start') {
+      assert.match(page.text('.wp-app__banner'), /Connecting as XAMPLE1 in 7 s/);
+      page.click(page.button('Stop'));
+      assert.deepEqual(page.stops, [[s.flight!.id, 2]]);
+    }
+    page.unmount();
+  });
+}
+
+test('with the socket lost no countdown is offered and Stop can not be pressed', () => {
+  const page = render(countdown(), { lost: true });
+  assert.equal(page.button('Stop').disabled, true);
+  page.unmount();
+});

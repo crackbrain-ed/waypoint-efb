@@ -1,0 +1,819 @@
+import { useRef, useState, type ReactNode } from 'react';
+import { sameRow } from '../airlineRows.ts';
+import { airportLine, airportNames } from '../airports.ts';
+import type { ListCalls, StartRequest } from '../answer.ts';
+import { passLines, rowBadges, type PassLine, type RowBadge } from '../events.ts';
+import {
+  CANT_TELL, airlineMeta, airportSays, airlineName, chainFor, durationWords, filterGroups, fleetGroups, flownMeta, hoursWords, ownGroups,
+  planElsewhere, planMeta, pressWords, pressed, readWords, rowAirline, type AircraftChoice, type AircraftGroup, type ChainStep,
+} from '../flyModel.ts';
+import type { ListsAt, MadePlan, ProfileChoice, ProfilesView, SessionSite, Snapshot } from '../state.ts';
+import { cleanCallsign, cleanDeparture, cleanRegistration, inWords, minutesFrom, type StartDraft } from '../startFields.ts';
+import { bookLine, flyLines, hints } from '../tips.ts';
+import { toolNames } from '../tools.ts';
+import { usePageBanners } from '../useClosing.ts';
+import { useFly, type Fly } from '../useFly.ts';
+import { PopupsContext, usePopups } from '../usePopups.ts';
+import { DEFAULT_PROFILE } from '../useProfiles.ts';
+import { kindIcons, kindNames, scenarioFor, type BannerText, type FlightKind } from '../viewModel.ts';
+import { AirportField } from './AirportField.tsx';
+import { AirportName, type Choice } from './AirportSuggest.tsx';
+import { Banner } from './Banner.tsx';
+import { EventsPanel } from './EventsPanel.tsx';
+import { useSetup, type SetupCalls } from './FirstRun.tsx';
+import { StartHeader } from './Header.tsx';
+import { Hint } from './Tip.tsx';
+import { Icon } from './Icon.tsx';
+import { NavRail } from './NavRail.tsx';
+import { RecentFlights } from './RecentFlights.tsx';
+import { ScenarioCards, useNarrow } from './ScenarioCards.tsx';
+import { Select } from './Select.tsx';
+
+const listWords: Partial<Record<ListsAt, string>> = {
+  reading: 'Reading your flights in vAMSYS.',
+  none: 'Not read yet.',
+  chooseAirline: 'vAMSYS asks which airline.',
+  robotCheck: 'vAMSYS asks whether you are a person.',
+  unreadable: "wayPoint can't read this page of vAMSYS. It shows the window there.",
+  noAnswer: "Your airline's site didn't answer.",
+  noWindow: "wayPoint can't open its window on this PC.",
+};
+
+/** A group of the one list, with its caption and tag. */
+function Group({ title, tag, icon, hint, children }: { title: string; tag?: string; icon?: string; hint?: string; children: ReactNode }) {
+  return (
+    <section className="fx-group">
+      <div className="fx-group__head">
+        <h2 className="fx-cap">{title}</h2>
+        {tag && <span className="fx-tag">{icon && <Icon name={icon} />}{tag}</span>}
+      </div>
+      {hint && <Hint>{hint}</Hint>}
+      <ul className="fx-rows">{children}</ul>
+    </section>
+  );
+}
+
+function Row({ time, code, name, meta, dur, checked, onPick, badges }: {
+  time: string | null; code: string; name?: string | null; meta: string; dur: string | null; checked: boolean; onPick: () => void; badges?: RowBadge[];
+}) {
+  return (
+    <li>
+      <button type="button" className={time === null ? 'fx-row fx-row--untimed' : 'fx-row'} role="radio" aria-checked={checked}
+        // A field that is left widens the list again: not before the press has landed on this row.
+        onMouseDown={(e) => e.preventDefault()} onClick={(e) => { e.currentTarget.focus(); onPick(); }}>
+        {time !== null && <span className="fx-row__time">{time}</span>}
+        <span className="fx-row__main">
+          <span className="fx-row__name"><b>{code}</b>{name ? <span>{name}</span> : <AirportName code={code} className="fx-row__airport" />}</span>
+          <span className="fx-row__meta">{meta}</span>
+          {badges && badges.length > 0 && (
+            <span className="wp-event-badges">
+              {badges.map((b, i) => <span key={i} className="wp-event-badge" data-kind={b.kind} title={b.title} aria-label={`${b.words}: ${b.title}`}>{b.words}</span>)}
+            </span>
+          )}
+        </span>
+        <span className="fx-row__dur">{dur ?? ''}</span>
+      </button>
+    </li>
+  );
+}
+
+const lineIcons: Record<PassLine['kind'], string> = { airline: 'award', restriction: 'needs-you', vatsim: 'calendar', atc: 'radio-tower' };
+
+/** What the pass says of events and ATC; nothing when nothing can be read. */
+export function PassEvents({ lines }: { lines: PassLine[] }) {
+  if (lines.length === 0) return null;
+  return (
+    <ul className="wp-pass-events" aria-label="Events and ATC">
+      {lines.map((l, i) => (
+        <li key={i} className="wp-pass-events__line" data-kind={l.kind}>
+          <Icon name={lineIcons[l.kind]} />
+          {l.link ? <a href={l.link} target="_blank" rel="noreferrer">{l.words}</a> : <span>{l.words}</span>}
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+/** A quiet row: Connect vAMSYS, or where the reading stands, with the one press that helps. */
+function QuietRow({ icon, title, line, press }: { icon: string; title: string; line: string; press?: { words: string; onPress: () => void } | null }) {
+  return (
+    <li>
+      <div className="fx-row fx-row--quiet fx-row--connect" role="status">
+        <Icon name={icon} />
+        <span className="fx-row__main"><span>{title}</span><span className="fx-row__meta">{line}</span></span>
+        {press ? <button type="button" className="wp-button wp-button--sm" onClick={press.onPress}>{press.words}</button> : <span />}
+      </div>
+    </li>
+  );
+}
+
+/** One list of aircraft: registration and type together. */
+function AircraftList({ label, groups, chosen, reading, note, pick, children }: {
+  label: string; groups: AircraftGroup[]; chosen: string; reading: string | null; note: string; pick: (c: AircraftChoice) => void; children?: ReactNode;
+}) {
+  const [text, setText] = useState('');
+  const shown = filterGroups(groups, text);
+  return (
+    <div className="fx-acpick" role="dialog" aria-label={label} id="fly-aircraft-list">
+      <label className="fx-find"><Icon name="search" />
+        <input type="text" placeholder="Registration or type" aria-label="Find an aircraft" value={text} autoFocus onChange={(e) => setText(e.target.value)} />
+      </label>
+      {reading && <p className="fx-acpick__note" role="status">{reading}</p>}
+      <div role="radiogroup" aria-label="Aircraft">
+        {shown.map((g) => (
+          <div key={g.title}>
+            <p className="fx-acpick__group fx-cap">{g.title} {g.note && <span>{g.note}</span>}</p>
+            {g.choices.map((c) => (
+              <button type="button" className="fx-ac" role="radio" key={`${c.airframe ?? ''}${c.registration}`} aria-checked={c.registration === chosen}
+                aria-disabled={c.held || undefined} data-tone={c.held ? 'held' : undefined} onClick={() => { if (!c.held) pick(c); }}>
+                <Icon name="check" /><b>{c.registration}</b><span>{[c.type ?? `type ${CANT_TELL}`, c.note].filter(Boolean).join(' · ')}</span>
+              </button>
+            ))}
+          </div>
+        ))}
+        {!reading && shown.length === 0 && <p className="fx-acpick__note">No aircraft matches.</p>}
+      </div>
+      {children}
+      <p className="fx-acpick__note">{note}</p>
+    </div>
+  );
+}
+
+/** The SimBrief profiles of the aircraft: its default first, then those of SimBrief's list, then the pilot's own. */
+function ProfileList({ view, chosen, pick, registration }: { view: ProfilesView; chosen: string; pick: (id: string) => void; registration: string }) {
+  const [text, setText] = useState('');
+  const words = text.toLowerCase().split(/\s+/).filter(Boolean);
+  const fits = (p: ProfileChoice) => words.every((w) => p.name.toLowerCase().includes(w));
+  const groups = [{ title: 'SimBrief profiles', of: view.listed.filter(fits) }, { title: 'Your saved airframes', of: view.saved.filter(fits) }].filter((g) => g.of.length > 0);
+  const choice = (p: ProfileChoice) => (
+    <button type="button" className="fx-ac fx-ac--name" role="radio" key={p.id} aria-checked={p.id === chosen} onClick={() => pick(p.id)}>
+      <Icon name="check" /><span>{p.name}</span>
+    </button>
+  );
+  return (
+    <div className="fx-acpick" role="dialog" aria-label={`SimBrief profile for ${registration}`} id="fly-profile-list">
+      {view.listed.length + view.saved.length > 7 && (
+        <label className="fx-find"><Icon name="search" />
+          <input type="text" placeholder="Search the profiles" aria-label="Find a SimBrief profile" value={text} autoFocus onChange={(e) => setText(e.target.value)} />
+        </label>
+      )}
+      <div role="radiogroup" aria-label="SimBrief profile">
+        {choice({ id: DEFAULT_PROFILE, name: 'Default' })}
+        {groups.map((g) => <div key={g.title}><p className="fx-acpick__group fx-cap">{g.title}</p>{g.of.map(choice)}</div>)}
+        {words.length > 0 && groups.length === 0 && <p className="fx-acpick__note">No profile matches.</p>}
+      </div>
+      <p className="fx-acpick__note">{view.state === 'cantRead' ? "SimBrief's profiles can't be read now." : 'Weights and fuel figures for one add-on aircraft. Pick the one you fly. Remembered for this aircraft.'}</p>
+    </div>
+  );
+}
+
+function Chain({ steps, muted }: { steps: ChainStep[]; muted?: boolean }) {
+  return (
+    <ol className={muted ? 'fx-chain fx-chain--muted' : 'fx-chain'} aria-label="What Dispatch does">
+      {steps.map((s, i) => (
+        <li key={s.id} data-state={s.state}>
+          <span className="fx-chain__mark">{s.state === 'done' ? <Icon name="check" /> : i + 1}</span>
+          <span className="fx-chain__name">{s.name}</span>
+          <span className="fx-chain__tool">{s.tool}</span>
+        </li>
+      ))}
+    </ol>
+  );
+}
+export { Chain };
+
+/** The SimBrief plan already made, as one card: used as it is, or let go of again. */
+function PlanCard({ plan, used, now, offer, use, badges }: {
+  plan: MadePlan; used: boolean; now: string; offer: Snapshot['offer']; use: (on: boolean) => void; badges: RowBadge[];
+}) {
+  const elsewhere = planElsewhere(plan, offer?.from);
+  return (
+    <section className="fx-group fx-plan" aria-label="Your SimBrief plan" data-used={used || undefined}>
+      <div className="fx-group__head">
+        <h2 className="fx-cap">Your SimBrief plan</h2>
+        <span className="fx-tag"><Icon name="file" />{used ? 'In use' : 'Already made'}</span>
+      </div>
+      <div className="fx-plan__card">
+        <p className="fx-plan__route"><b>{plan.from}</b> to <b>{plan.to}</b>{plan.callsign && <span>{plan.callsign}</span>}</p>
+        <p className="fx-row__meta">{planMeta(plan, now)}</p>
+        {badges.length > 0 && (
+          <p className="wp-event-badges">
+            {badges.map((b, i) => <span key={i} className="wp-event-badge" data-kind={b.kind} title={b.title}>{b.words}</span>)}
+          </p>
+        )}
+        {elsewhere && <p className="fx-plan__warn"><Icon name="needs-you" />{elsewhere}</p>}
+        <button type="button" className="wp-button wp-button--sm" onClick={() => use(!used)}>{used ? "Don't use it" : 'Use this plan'}</button>
+      </div>
+    </section>
+  );
+}
+
+/** What a free flight has none of; the pass says so before and after Dispatch. */
+export function NoneFacts() {
+  return (
+    <dl className="fx-facts">
+      {['Booking', 'Plan', 'Network'].map((name) => <div key={name}><dt>{name}</dt><dd><span className="fx-fact">None</span></dd></div>)}
+    </dl>
+  );
+}
+
+/** The account a scenario is made with is missing: what it gives, the one press, and the ways to fly without it. */
+function ConnectCard({ title, line, gains, press, others }: {
+  title: string; line: string; gains: string[]; press: { words: string; go: () => void }; others?: ReactNode;
+}) {
+  return (
+    <>
+      <section className="fx-connect" aria-label={title}>
+        <span className="wp-icon-tile"><Icon name="plug" /></span>
+        <h3>{title}</h3>
+        <p>{line}</p>
+        <ul>{gains.map((g) => <li key={g}><Icon name="check" />{g}</li>)}</ul>
+        <button type="button" className="wp-button wp-button--primary" onClick={press.go}><Icon name="plug" />{press.words}</button>
+      </section>
+      {others}
+    </>
+  );
+}
+
+/** Where the airline has the pilot: read, never typed. */
+function HereRow({ fly, snapshot }: { fly: Fly; snapshot: Snapshot }) {
+  const { listFrom, identity, lists, airport } = fly;
+  const here = listFrom ?? airport?.icao ?? null;
+  const read = listFrom && lists.view?.readAt ? readWords(lists.view.readAt, snapshot.now) : !listFrom && airport ? { words: airportSays(airport.at).split(', ')[1], old: true } : null;
+  const elsewhere = fly.simElsewhere(here);
+  return (
+    <div className="fx-here" role="group" aria-label="Where your airline has you">
+      <span className="wp-icon-tile"><Icon name="map-pin" /></span>
+      <div className="fx-here__main">
+        <span className="fx-here__cap">{identity?.name ?? 'Your airline'} has you at</span>
+        <span className="fx-here__apt">{here ? <><b>{here}</b><AirportName code={here} /></> : CANT_TELL}</span>
+      </div>
+      {here && read
+        ? <span className="fx-here__src" data-old={read.old || undefined}><b>from vAMSYS</b>{read.words}</span>
+        : <span className="fx-here__src">{fly.at === 'ready' ? 'vAMSYS does not say where you are' : 'vAMSYS has not answered yet'}</span>}
+      {elsewhere && (
+        <p className="fx-here__warn" role="status"><Icon name="mismatch" /><span>Your aircraft in MSFS is at <b>{elsewhere}</b>. Start at <b>{here}</b> instead.</span></p>
+      )}
+    </div>
+  );
+}
+
+/** Left, while the pilot books: they pick the flight in vAMSYS, in wayPoint's window. */
+function AirlineBook({ fly }: { fly: Fly }) {
+  const { openAirline, airport, cantList, at, lists } = fly;
+  return (
+    <section className="fx-book" aria-labelledby="fx-book-title">
+      <span className="wp-icon-tile"><Icon name="ticket" /></span>
+      <div className="fx-book__main">
+        <h2 className="fx-book__title" id="fx-book-title">Pick your flight in vAMSYS</h2>
+        <p>Press Dispatch: vAMSYS opens in wayPoint's window. Pick your flight and press Create Booking there. wayPoint sees the booking, reads its plan and goes on.</p>
+        {cantList && <p role="status">{at === 'limited' ? lists.view?.limit : listWords[at]} So you pick the flight yourself this time.</p>}
+        {!airport && <p>Open vAMSYS shows wayPoint which airport you are at.</p>}
+      </div>
+      <button type="button" className="wp-button" onClick={openAirline}>Open vAMSYS</button>
+      {cantList && at !== 'noWindow' && <button type="button" className="wp-button" onClick={lists.again}>Read again</button>}
+    </section>
+  );
+}
+
+/** Left, for an airline's flight: where the airline has the pilot, and the flights from there. */
+function AirlinePick({ fly, snapshot }: { fly: Fly; snapshot: Snapshot }) {
+  const {
+    listFrom, identity, lists, at, typing, anyEvents, eventAirport, setEventAirport, chips, eventFilter, setEventFilter, setEventsOpen, online,
+    flights, pickAirline, badgesOf, row,
+  } = fly;
+  const state = at === 'chooseAirline' || at === 'robotCheck'
+    ? <QuietRow icon="plug" title={listWords[at]!} line="Answer it in the window; wayPoint goes on by itself." press={{ words: 'Open the window', onPress: lists.show }} />
+    : at === 'unreadable'
+      ? <QuietRow icon="info" title={listWords[at]!} line="Do what the page asks, or read again." press={{ words: 'Read again', onPress: lists.again }} />
+      : at === 'reading' || at === 'none' || at === 'noAnswer' || at === 'noWindow'
+        ? <QuietRow icon={at === 'reading' ? 'hourglass' : 'info'} title={listWords[at]!} line=""
+          press={at === 'reading' ? { words: 'Show the window', onPress: lists.show } : at === 'noWindow' ? null : { words: 'Read now', onPress: lists.again }} />
+        : null;
+  const several = !!identity?.choices && identity.choices > 1;
+  return (
+    <>
+      <HereRow fly={fly} snapshot={snapshot} />
+      <div className="fx-group__head">
+        <h2 className="fx-cap">{listFrom ? `Flights from ${listFrom}` : 'Flights'}</h2>
+        <span className="fx-tag"><Icon name="ticket" />Books for you</span>
+      </div>
+      {(anyEvents || eventAirport) && (
+        <div className="fx-filters" role="group" aria-label="Events first">
+          {chips.map(([id, words]) => (
+            <button type="button" key={id} className="fx-chip" data-kind={id} aria-pressed={eventFilter === id}
+              onClick={() => setEventFilter(eventFilter === id ? null : id)}>{words}</button>
+          ))}
+          {eventAirport && (
+            <button type="button" className="fx-chip" aria-pressed="true" aria-label={`To and from ${eventAirport}. Show all`} onClick={() => setEventAirport(null)}>
+              <span className="fx-mono">{eventAirport}</span> <Icon name="x" />
+            </button>
+          )}
+          {anyEvents && (
+            <button type="button" className="fx-filters__open" aria-haspopup="dialog" onClick={() => setEventsOpen(true)}>
+              <Icon name="map" />{online ? 'VATSIM events' : 'Airline events'}
+            </button>
+          )}
+        </div>
+      )}
+      <div className="fx-list" role="radiogroup" aria-label={listFrom ? `Flights from ${listFrom}` : 'Flights'}>
+        <ul className="fx-rows">
+          {state}
+          {(at === 'ready' || !!lists.view?.flights.length) && (
+            <>
+              {flights.map((f) => (
+                <Row key={`${f.to} ${f.callsign} ${f.departs}`} time={f.departs ?? 'Any time'} code={f.to} meta={airlineMeta(f, identity)}
+                  dur={durationWords(f.duration)} checked={!!row && sameRow(f, row)} onPick={() => pickAirline(f)} badges={badgesOf(f)} />
+              ))}
+              {flights.length === 0 && <QuietRow icon="info" title={typing.to ? 'No flight of your airline matches.' : 'Your airline lists no flights from here.'} line="" />}
+              {lists.view?.cut && <QuietRow icon="info" title="The list is longer than wayPoint keeps." line="Type To on your flight to find one." />}
+            </>
+          )}
+          {at === 'ready' && several && (
+            <QuietRow icon="plug" title={`Signed in · ${airlineName(identity)}`} line={`Your account has ${identity!.choices} airlines. This one is active.`}
+              press={{ words: 'Change airline', onPress: lists.choose }} />
+          )}
+        </ul>
+      </div>
+    </>
+  );
+}
+
+/** Left, for a route of the pilot's own: the plan already made, and the routes flown before. */
+function OwnPick({ fly, snapshot }: { fly: Fly; snapshot: Snapshot }) {
+  const { madePlan, plan, flown, from, to, pickFlown, usePlan, events, online, served, offer } = fly;
+  const look = offer?.planLook;
+  return (
+    <>
+      {fly.kind === 'simbrief' && !madePlan && (
+        <section className="fx-book" aria-label="A plan already made">
+          <span className="wp-icon-tile"><Icon name="file" /></span>
+          <div className="fx-book__main">
+            <h2 className="fx-book__title">Plan already made?</h2>
+            <p role="status">{look?.state === 'failed' ? look.message ?? 'SimBrief gave no plan.' : 'wayPoint looks only when you press.'}</p>
+          </div>
+          <button type="button" className="wp-button" disabled={look?.state === 'checking'} onClick={fly.checkPlan}>
+            {look?.state === 'checking' ? 'Reading your plan' : 'Check SimBrief for a plan'}
+          </button>
+        </section>
+      )}
+      {madePlan && (
+        <PlanCard plan={madePlan} used={!!plan} now={snapshot.now} offer={offer} use={usePlan}
+          badges={rowBadges(madePlan.from, madePlan.to, snapshot.now, events, online, served)} />
+      )}
+      {!plan && flown.length > 0 && (
+        <div className="fx-list" role="radiogroup" aria-label="Flown before">
+          <Group title="Flown before" hint={hints.routes}>
+            {flown.map((r) => (
+              <Row key={`${r.from} ${r.to}`} time={null} code={r.to} name={r.from !== from ? `from ${r.from}` : null} meta={flownMeta(r)}
+                dur={hoursWords(r.blockMinutes)} checked={to === r.to && from === r.from}
+                onPick={() => pickFlown(r)} badges={rowBadges(r.from, r.to, snapshot.now, events, online, served)} />
+            ))}
+          </Group>
+        </div>
+      )}
+      {!plan && flown.length === 0 && (!madePlan || !!offer?.flown?.length) && (
+        <div className="fx-rows fx-rows--none">
+          <p className="fx-acpick__note">{offer?.flown?.length ? 'No flight before matches what you type.' : 'Nothing to pick from yet. Type From and To on your flight.'}</p>
+        </div>
+      )}
+    </>
+  );
+}
+
+/** One end of a route that is not typed: the code, its name and where it comes from. */
+export function Apt({ code, says, to, tag, warn, children }: {
+  code: string; says?: string | null; to?: boolean; tag?: boolean; warn?: string | null; children?: ReactNode;
+}) {
+  return (
+    <div className={to ? 'fx-route__apt fx-route__apt--to' : 'fx-route__apt'}>
+      {code.length === 4 ? <><span className="fx-route__code">{code}</span><AirportName code={code} className="fx-route__city" /></> : children}
+      {says && <span className="fx-route__source">{says}{tag && <> <span className="fx-tag">plan</span></>}</span>}
+      {warn && <span className="fx-route__warn"><Icon name="mismatch" />{warn}</span>}
+    </div>
+  );
+}
+
+/** Between fields the time keeps its place while nobody knows it, so a pick moves nothing. */
+const UNTIMED = '\u00a0';
+
+const Leg = ({ dur, children }: { dur?: string | null; children?: ReactNode }) => (
+  <div className="fx-route__leg">
+    {dur && <span className="fx-route__dur">{dur}</span>}
+    <span className="fx-route__line"><Icon name="plane" /></span>
+    {children}
+  </div>
+);
+
+const focus = (id: string) => document.getElementById(id)?.focus();
+
+/** The flights of the airline's list that match what is typed in To: under the field as well, where a phone has the list out of sight. */
+function flightChoices({ flights, pickAirline }: Fly): Choice[] {
+  return flights.slice(0, 40).map((f) => ({
+    key: `${f.to} ${f.callsign} ${f.departs}`, code: f.to, name: airportLine(airportNames.get(f.to)), other: f.callsign,
+    aside: { words: [f.departs, f.callsign].filter(Boolean).join(' · ') }, pick: () => pickAirline(f),
+  }));
+}
+
+/** From and To. For a route of the pilot's own they are two fields, for an airline's flight To is one; a plan gives both. */
+function Route({ fly, dur }: { fly: Fly; dur: string | null }) {
+  const narrow = useNarrow();
+  const { from, to, fromSays, toSays, airline, plan, kind, lacks, missingSlot, same, offered, stands, vamsysOut, typing, at, flights } = fly;
+  if (!airline && !plan && !lacks) {
+    const missing = (slot: string) => missingSlot === slot && !same;
+    return (
+      <div className="fx-route fx-route--fields" role="group" aria-label="Route" key={kind}>
+        <AirportField id="fly-from" label="From" value={from} set={fly.typeFrom} note={fromSays} missing={missing('from')}
+          typing={typing.from} write={fly.writeFrom}
+          empty={offered ? null : 'wayPoint can’t tell where your aircraft stands. Type where you start.'}
+          restore={offered && from !== offered.icao ? { words: `Back to ${offered.icao}`, title: `Back to ${offered.icao}, ${stands}`, onPress: fly.standsAgain } : null} />
+        <Leg dur={dur ?? UNTIMED}>
+          <button type="button" className="wp-airport-pair__swap" aria-label="Swap From and To" title="Swap From and To" disabled={!from && !to}
+            onClick={fly.swap}><Icon name="swap" /></button>
+        </Leg>
+        <AirportField id="fly-to" label="To" aside={kind === 'free' ? 'may stay empty' : null} value={to} set={fly.typeTo} note={toSays} problem={same}
+          missing={missing('to')} empty={kind === 'free' ? 'Anywhere' : `Type it, or pick one ${narrow ? 'above' : 'on the left'}.`}
+          typing={typing.to} write={fly.writeTo} />
+      </div>
+    );
+  }
+  const elsewhere = fly.simElsewhere(from);
+  const out = !!lacks || (airline && vamsysOut);
+  if (airline && !fly.listed) {
+    const unknown = <><span className="fx-route__ghost" aria-hidden="true">• • • •</span><span className="fx-route__city">comes from your booking</span></>;
+    return (
+      <div className="fx-route" role="group" aria-label="Route">
+        <Apt code={fly.airport?.icao ?? ''} says={fromSays} warn={fly.airport && fly.simElsewhere(fly.airport.icao) && `MSFS is at ${fly.simElsewhere(fly.airport.icao)}`}>{unknown}</Apt><Leg /><Apt code="" to>{unknown}</Apt>
+      </div>
+    );
+  }
+  if (airline && !out) {
+    const where = narrow ? 'above' : 'on the left';
+    const read = at === 'ready' || flights.length > 0;
+    return (
+      <div className="fx-route fx-route--fields fx-route--flight" role="group" aria-label="Route">
+        <Apt code={from} says={from ? fromSays : null} warn={elsewhere && `MSFS is at ${elsewhere}`}>
+          <span className="fx-route__city">From {CANT_TELL}</span>
+        </Apt>
+        <Leg dur={dur ?? UNTIMED} />
+        <AirportField id="fly-to" label="To" value={to} set={() => fly.dropAirline()} typing={typing.to} write={fly.writeTo} note={toSays}
+          missing={missingSlot === 'to'} empty="comes from the flight you pick"
+          flights={{
+            choices: flightChoices(fly), words: read ? `${flights.length === 1 ? 'One flight matches' : `${flights.length} flights match`}. Pick one ${where}.` : 'The flights are not read yet.',
+            none: read ? 'No flight of your airline matches.' : null,
+          }} />
+      </div>
+    );
+  }
+  return (
+    <div className="fx-route" role="group" aria-label="Route">
+      <Apt code={from} says={from ? fromSays : null} tag={!!plan} warn={elsewhere && `MSFS is at ${elsewhere}`}>
+        <span className="fx-route__city">From {CANT_TELL}</span>
+      </Apt>
+      <Leg dur={dur} />
+      <Apt code={to} says={toSays} tag={!!plan} to>
+        <span className="fx-route__ghost" aria-hidden="true">• • • •</span><span className="fx-route__city">{airline ? 'No flight picked' : 'No airport yet'}</span>
+      </Apt>
+    </div>
+  );
+}
+
+/** "Book, plan, file, start, connect." */
+const stepWords = (steps: ChainStep[]) => `${steps.map((s, i) => (i ? s.name.toLowerCase() : s.name)).join(', ')}.`;
+
+/** Fly: how you fly on top, what there is to pick from on the left, and the pass with Dispatch on the right. What it does is in useFly.ts. */
+export function StartScreen({ snapshot, lost, start, signIn, checkSessions, checkPlan, lists: listCalls, onOpen, draft, change, ...calls }: SetupCalls & {
+  snapshot: Snapshot; lost: boolean; start: (typed: StartRequest) => Promise<void>; onOpen: (flightId: string) => void;
+  signIn: (site: SessionSite) => Promise<void>; checkSessions: () => Promise<void>; checkPlan: () => Promise<void>; lists: ListCalls;
+  draft: StartDraft; change: (next: (now: StartDraft) => StartDraft) => void;
+}) {
+  const fly = useFly({ snapshot, lost, start, signIn, checkSessions, checkPlan, lists: listCalls, draft, change });
+  const {
+    go, setup, offer, scenario, kind, airline, online, lacks, identity, vamsysOut, row, fleet, fleetEntry, lastFlown, plan, airframe, typed, fields,
+    typedType, byPlan, from, to, same, registration, type, callsign, departure, hhmm, chosen, missingSlot, bar, signedOut, disabled, busy, send, sign, wrong,
+    open, setOpen, setAirline, setSimBrief, setTyped, openAircraft, events, eventAirport, setEventAirport, eventsOpen, setEventsOpen, allEvents, setAllEvents,
+    served, lists, profiles,
+  } = fly;
+  const { view } = useSetup(calls);
+  const app = useRef<HTMLDivElement>(null);
+  const { popups } = usePopups(app, false, false, { pinned: false, hide: () => {} });
+  const compact = useNarrow();
+  const where = compact ? 'above' : 'on the left';
+  const told: BannerText[] = wrong ? [{ tone: 'needs-you', icon: 'needs-you', title: wrong, body: '' }] : [];
+  const banners = usePageBanners(told, snapshot, lost);
+
+  // What is typed narrows the list, and the page keeps its height meanwhile: where the pass is under the list, it stays in place.
+  const picks = useRef<HTMLDivElement>(null);
+  const tall = useRef(0);
+  const narrowing = !!(fly.typing.from || fly.typing.to);
+  const measure = () => { if (!narrowing) tall.current = picks.current?.offsetHeight ?? 0; };
+
+  // Left.
+  const missingAccount = lacks ?? (airline && vamsysOut ? 'signedOut' : null);
+  const others = ([['simbrief', setup.simbrief === 'saved'], ['free', true]] as [FlightKind, boolean][]).filter(([k, ready]) => k !== kind && ready);
+  const without = (
+    <div className="fx-or"><span>Or fly now without it:</span>
+      {others.map(([k]) => (
+        <button type="button" className="fx-chip" key={k} aria-label={`Fly ${kindNames[k]} instead`} onClick={() => fly.pickScenario(scenarioFor(k, fly.netOf(k)))}>{kindNames[k]}</button>
+      ))}
+    </div>
+  );
+  const gains = ['Dispatch opens your airline’s page for you', 'The plan of your booking, read once it is made', 'Your apps started once it is there'];
+  const toFlows = (words: string) => ({ words, go: () => go('flows') });
+  const connect = missingAccount && {
+    vamsys: <ConnectCard title="Add your airline's vAMSYS site" line="Add its address in Flows. You sign in and book there, in wayPoint's window."
+      gains={gains} press={toFlows('Connect vAMSYS')} others={without} />,
+    signedOut: <ConnectCard title="Connect vAMSYS to see your airline's flights" line="A window opens to sign in and choose your airline. wayPoint reads your flights after that."
+      gains={['Your airport and the flights from it', 'The flight you pick, booked for you', 'Its plan, read once']} press={{ words: 'Connect vAMSYS', go: () => sign('vamsys') }} others={without} />,
+    simbrief: <ConnectCard title="Connect SimBrief to plan your route" line="Add your SimBrief name in Flows. wayPoint reads your plan with it, when you press."
+      gains={['The plan you already made', 'A new plan, filled in for you']} press={toFlows('Connect SimBrief')} others={without} />,
+    vatsim: <ConnectCard title="Connect VATSIM to fly online" line="Add your VATSIM ID in Flows, or choose Offline above."
+      gains={['Your plan filed on VATSIM', 'vPilot connected with your callsign']} press={toFlows('Connect VATSIM')} />,
+  }[missingAccount];
+
+  // The pass.
+  const names = view?.starting?.on ? toolNames(view.starting.tools.filter((t) => t.start).map((t) => t.id)) : '';
+  const steps = chainFor(scenario, names || 'Sim and your apps', !!plan, !!fly.setup.simBriefInBrowser);
+  const running = busy ? steps.map((s, i) => ({ ...s, state: i === 0 ? 'working' as const : s.state })) : steps;
+  const minutes = hhmm ? minutesFrom(snapshot.now, hhmm) : null;
+  const groups = airline ? fleetGroups(fleet?.aircraft ?? [], offer?.aircraft ?? [], lastFlown) : ownGroups(offer, fly.callsignOf);
+  const aircraftType = airline ? fleetEntry?.typeName ?? null : type || null;
+  const figures = fleet?.figures;
+  const byWords = figures && airline && (figures.passengers || figures.level)
+    ? [figures.passengers && `${figures.passengers} pax`, level(figures.level)].filter(Boolean).join(' · ') : 'Load, level, fuel';
+  const fleetReading = fleet?.at === 'reading' || (airline && row && !fleet) ? 'Reading the aircraft vAMSYS allows on this flight.'
+    : fleet?.at === 'limited' ? lists.view?.limit ?? null : fleet && listWords[fleet.at] && fleet.at !== 'ready' ? listWords[fleet.at]! : null;
+  const head = airline ? (row ? { code: row.callsign ?? CANT_TELL, line: rowAirline(row, identity) } : fly.listed ? { code: 'Airline flight', line: 'none picked' } : { code: 'vAMSYS flight', line: 'picked in vAMSYS' })
+    : kind === 'free' ? { code: 'Free flight', line: 'no plan' }
+      : plan ? { code: callsign || 'No callsign', line: "the plan's callsign" }
+        : callsign && chosen ? { code: callsign, line: 'your callsign' } : { code: 'Your route', line: `type it here, or pick ${where}` };
+  const flownBefore = airline || plan ? null : offer?.flown?.find((r) => r.to === to && r.from === from) ?? null;
+  const dur = airline ? durationWords(row?.duration ?? null) : plan ? hoursWords(plan.blockMinutes) : hoursWords(flownBefore?.blockMinutes);
+  const target = (slot: string) => (missingSlot === slot && !same ? { 'data-missing': '' } : {});
+  const planTag = <span className="fx-tag">plan</span>;
+  const sub = airline && !fly.listed ? `vAMSYS opens in wayPoint's window. Your apps start once the flight is ${online ? 'booked, planned and filed' : 'booked and planned'}.`
+    : airline ? `Your apps start last, once the flight is ${online ? 'booked, planned and filed' : 'booked and planned'}.`
+    : kind === 'free' ? 'No plan and no booking. wayPoint starts your apps and records the flight.'
+      : plan ? `The plan already made is used. Your apps start once it is ${online ? 'filed' : 'read'}.`
+        : `${fly.setup.simBriefInBrowser ? 'SimBrief opens in your browser.' : fly.setup.makePlan ? 'wayPoint makes the plan in SimBrief, in its own window.' : 'SimBrief opens in a window of wayPoint\'s: press Generate there.'} Your apps start once the plan is ${online ? 'filed' : 'back'}.`;
+  const elsewhere = row ? fly.simElsewhere(from) : null;
+
+  const title = busy ? `Dispatching · 1 of ${steps.length}`
+    : missingAccount ? `One thing missing: ${missingAccount === 'simbrief' ? 'SimBrief' : missingAccount === 'vatsim' ? 'VATSIM' : 'vAMSYS'} is not connected`
+      : bar.ready ? pressWords(pressed(steps), airline && !fly.listed ? 'book in vAMSYS' : kind === 'simbrief' && !plan ? (fly.setup.makePlan && !fly.setup.simBriefInBrowser ? null : 'generate in SimBrief') : null) : bar.line;
+  const dispatch = (
+    <div className="fx-go__actions">
+      {!missingAccount && typeof bar.press === 'object' && bar.press && (
+        <button type="button" className="wp-button" onClick={() => sign((bar.press as { signIn: SessionSite }).signIn)}>Sign in</button>
+      )}
+      <button type="button" className="wp-button wp-button--primary fx-dispatch" aria-disabled={disabled} aria-busy={busy || undefined} onClick={() => void send()}>
+        {busy ? <><Icon name="loader" />Dispatching</> : <><Icon name="play" />Dispatch</>}
+      </button>
+    </div>
+  );
+  const missingLine = () => {
+    if (missingAccount === 'vatsim') return compact ? 'Connect it above, or choose Offline.' : 'Connect it on the left, or choose Offline above.';
+    if (missingAccount) return `Connect it ${where}, or choose ${others.map(([k]) => kindNames[k]).join(' or ')}${compact ? '' : ' above'}.`;
+    if (airline && fly.listed && !row) return <>Pick a flight from the list, or type where you <button type="button" onClick={() => focus('fly-to')}>fly to</button>.</>;
+    if (missingSlot === 'from' || missingSlot === 'to') {
+      return <>Type or pick the airport you <button type="button" onClick={() => focus(`fly-${missingSlot}`)}>{missingSlot === 'to' ? 'fly to' : 'start from'}</button>.</>;
+    }
+    return null;
+  };
+  const warns = !busy && !missingAccount && !!elsewhere;
+  const subLine = (
+    <span className="fx-go__sub" data-warn={warns || undefined}>
+      {busy ? 'You can leave this screen.'
+        : warns ? `Your aircraft in MSFS is at ${elsewhere}. This flight leaves from ${from}.`
+          : !bar.ready || missingAccount ? missingLine() : signedOut ? bar.line : sub}
+    </span>
+  );
+
+  return (
+    <PopupsContext.Provider value={popups}>
+      <div className="wp-app" ref={app}>
+        <NavRail snapshot={snapshot} page="start" />
+        <StartHeader now={snapshot.now} place="fly" line={airline && !fly.listed ? bookLine : flyLines[kind]} update={snapshot.update} />
+        <Banner banners={banners} />
+        <main className="wp-app__main">
+          <div className="wp-app__content wp-start fx-content">
+            <h1 className="wp-visually-hidden" tabIndex={-1}>Fly</h1>
+            <ScenarioCards scenario={scenario} netOf={fly.netOf} locked={busy} pick={fly.pickScenario}
+              lacking={(k) => (k === 'airline' ? setup.airline !== 'saved' : k === 'simbrief' && setup.simbrief !== 'saved')}
+              hint={busy ? 'Locked while Dispatch runs.' : draft.scenario === null && setup.featured ? 'As on your last flight. One press changes it.' : null} />
+            <div className="fx-split">
+              <div className={busy ? 'fx-split__pick fx-locked' : 'fx-split__pick'} inert={busy || undefined} data-scenario={scenario}
+                ref={picks} style={narrowing && tall.current ? { minHeight: tall.current } : undefined}>
+                {connect ?? (airline && !fly.listed ? <AirlineBook fly={fly} /> : airline ? <AirlinePick fly={fly} snapshot={snapshot} /> : <OwnPick fly={fly} snapshot={snapshot} />)}
+              </div>
+
+              <section className="fx-pass" aria-label="Your flight">
+                <div className="fx-pass__head">
+                  <p className="fx-pass__flight"><b>{head.code}</b>{head.line}</p>
+                  <span className="fx-tag"><Icon name={kindIcons[kind]} />{kindNames[kind]}</span>
+                </div>
+                <div inert={busy || undefined} onFocusCapture={measure}><Route fly={fly} dur={dur} /></div>
+
+                {kind === 'free' ? <NoneFacts /> : airline && !row ? (
+                  <dl className="fx-facts" data-empty="">
+                    {(fly.listed ? [['Aircraft', 'From your airline'], ['Departure', 'From the flight'], ['By the airline', 'From the booking']]
+                      : [['Aircraft', 'From your booking'], ['Departure', 'From your booking'], ['Network', online ? 'VATSIM' : 'Offline, nothing filed']]).map(([name, words]) => (
+                      <div key={name}><dt>{name}</dt><dd><span className="fx-fact">{words}</span></dd></div>
+                    ))}
+                  </dl>
+                ) : (
+                  <dl className="fx-facts">
+                    <div>
+                      <dt>Aircraft</dt>
+                      <dd>
+                        {byPlan ? <span className="fx-fact"><span className="fx-mono">{registration}</span> {type} {planTag}</span> : (
+                          <button type="button" className="fx-chip" aria-haspopup="dialog" aria-expanded={open === 'aircraft'} aria-controls="fly-aircraft-list"
+                            disabled={busy} {...target('aircraft')} onClick={openAircraft}>
+                            {registration ? <><span className="fx-mono">{registration}</span> {aircraftType ?? `type ${CANT_TELL}`}</> : 'Pick the aircraft'}
+                            <Icon name="chevron-down" />
+                          </button>
+                        )}
+                      </dd>
+                      {fly.otherAirline && <p className="fx-fact__note" role="status">{fly.otherAirline}</p>}
+                      {open === 'aircraft' && !byPlan && (
+                        <AircraftList label={`Aircraft for ${airline ? row?.callsign ?? 'this flight' : 'your flight'}`} groups={groups}
+                          chosen={registration} reading={airline ? fleetReading : null}
+                          note={airline ? `The aircraft ${row ? rowAirline(row, identity) : airlineName(identity)} allows on ${row?.callsign ?? 'this flight'}. One pick sets registration and type.`
+                            : 'Your sim’s liveries and your SimBrief airframes. One pick sets registration and type.'}
+                          pick={(c) => {
+                            if (airline) setAirline({ fleet: c.registration });
+                            else if (c.airframe) {
+                              setSimBrief({ airframe: c.airframe, simType: null });
+                              setTyped({ pick: null, another: false, registration: null, type: null, anotherType: false });
+                            } else {
+                              setSimBrief({ airframe: null, simType: null });
+                              setTyped({ pick: offer?.aircraft.find((a) => a.registration === c.registration) ?? null, another: false, registration: null, type: null, anotherType: false });
+                            }
+                            if (airline || !(offer?.aircraft.find((a) => a.registration === c.registration)?.typeFrom !== 'found' && !c.airframe)) setOpen(null);
+                          }}>
+                          {airline && fleet && fleet.at !== 'ready' && fleet.at !== 'reading' && (
+                            <button type="button" className="wp-button wp-button--sm" onClick={lists.show}>Open the window</button>
+                          )}
+                          {!airline && (
+                            <OwnAircraftExtras fields={fields} type={typedType} airframe={!!airframe} types={offer?.types ?? []}
+                              another={() => { setSimBrief({ airframe: null, simType: null }); setTyped({ another: true, pick: null, registration: typed.registration ?? '', type: null, anotherType: false }); }}
+                              setRegistration={(value) => setTyped({ registration: cleanRegistration(value), type: null, anotherType: false })}
+                              setType={(value) => setSimBrief({ simType: value })} />
+                          )}
+                        </AircraftList>
+                      )}
+                    </div>
+                    {kind === 'simbrief' && !plan && (
+                      <div className="fx-facts__wide">
+                        <dt>SimBrief profile</dt>
+                        <dd>
+                          {profiles.view && profiles.view.listed.length + profiles.view.saved.length > 0 ? (
+                            <button type="button" className="fx-chip" aria-haspopup="dialog" aria-expanded={open === 'profile'} aria-controls="fly-profile-list"
+                              disabled={busy} onClick={() => setOpen(open === 'profile' ? null : 'profile')}>
+                              {fly.profileName}<Icon name="chevron-down" />
+                            </button>
+                          ) : <span className="fx-fact">{fly.profileName}</span>}
+                        </dd>
+                        {profiles.view?.state === 'cantRead' && <p className="fx-fact__note" role="status">SimBrief's profiles can't be read now.</p>}
+                        {open === 'profile' && profiles.view && (
+                          <ProfileList view={profiles.view} chosen={fly.profileId} pick={fly.pickProfile} registration={registration} />
+                        )}
+                      </div>
+                    )}
+                    <div>
+                      <dt>Departure</dt>
+                      <dd>
+                        {plan ? <span className="fx-fact"><span className="fx-mono">{plan.departs ? `${hhmm}Z` : CANT_TELL}</span> {planTag}</span> : (
+                          <button type="button" className="fx-chip" aria-haspopup="dialog" aria-expanded={open === 'departure'} disabled={busy} {...target('departure')}
+                            onClick={() => setOpen(open === 'departure' ? null : 'departure')}>
+                            <span className="fx-mono">{hhmm ? `${hhmm}Z` : CANT_TELL}</span>
+                            {minutes !== null && <> <small>{inWords(minutes)}</small></>}
+                            <Icon name="chevron-down" />
+                          </button>
+                        )}
+                      </dd>
+                      {open === 'departure' && !plan && (
+                        <div className="fx-acpick fx-acpick--time" role="dialog" aria-label="Departure">
+                          <label className="fx-find"><Icon name="clock" />
+                            <input id="fly-departure" type="text" value={departure} autoFocus autoComplete="off" aria-label="Departure (UTC)"
+                              onChange={(e) => {
+                                const said = cleanDeparture(e.target.value);
+                                if (airline) setAirline({ departure: said });
+                                else setTyped({ departure: said });
+                              }}
+                              onKeyDown={(e) => { if (e.key === 'Enter' || e.key === 'Escape') setOpen(null); }} />
+                            <span className="fx-find__from">UTC</span>
+                          </label>
+                          <p className="fx-acpick__note">{airline ? (row?.scheduledAt && Date.parse(row.scheduledAt) > Date.parse(snapshot.now) ? "The airline's ETD. Change it if you like." : 'Ten minutes from now. Change it if you like.')
+                            : 'Now and 40 minutes. Change it if you like.'}</p>
+                        </div>
+                      )}
+                    </div>
+                    {(airline || !plan) && (
+                      <div>
+                        <dt>{airline ? 'By the airline' : 'By SimBrief'}</dt>
+                        <dd>
+                          <button type="button" className="fx-chip" aria-expanded={open === 'by'} aria-controls="fly-by" disabled={busy} {...target('by')}
+                            onClick={() => setOpen(open === 'by' ? null : 'by')}>
+                            {byWords} <Icon name="chevron-down" />
+                          </button>
+                        </dd>
+                      </div>
+                    )}
+                    {!airline && (
+                      <>
+                        {plan && <div><dt>Plan</dt><dd><span className="fx-fact">Already made</span></dd></div>}
+                        <div><dt>Network</dt><dd><span className="fx-fact">{online ? 'VATSIM' : 'Offline, nothing filed'}</span></dd></div>
+                      </>
+                    )}
+                  </dl>
+                )}
+                {open === 'by' && kind !== 'free' && (airline ? row : !plan) && (
+                  <div className="fx-by" id="fly-by" role="group" aria-label="The rest of the plan">
+                    <dl className="wp-rest__items">
+                      {[
+                        ['Callsign', airline ? row?.callsign ?? CANT_TELL : plan ? plan.callsign ?? CANT_TELL : null],
+                        ['Passengers', figures?.passengers ?? (airline ? 'By the airline' : 'By SimBrief')],
+                        ['Level', level(figures?.level ?? null) ?? 'By SimBrief'],
+                        ['Alternate', figures?.alternate ?? 'By SimBrief'],
+                        ['Fuel', 'By SimBrief'],
+                      ].filter(([, v]) => v !== null).map(([name, value]) => <div key={name}><dt>{name}</dt><dd>{value}</dd></div>)}
+                    </dl>
+                    {!airline && !plan && (
+                      <div className="wp-flow-pick__extra" data-row="callsign">
+                        <label htmlFor="fly-callsign"><Icon name="id-card" />Callsign</label>
+                        <input className="wp-input" id="fly-callsign" type="text" size={8} value={fields.callsign} maxLength={7} autoComplete="off" spellCheck={false}
+                          onChange={(e) => setTyped({ callsign: cleanCallsign(e.target.value) })} />
+                        <span className="wp-flow-pick__extra-hint">{online ? 'Optional. Filled into SimBrief and handed over for vPilot. Remembered.' : 'Optional. Filled into SimBrief. Remembered.'}</span>
+                      </div>
+                    )}
+                  </div>
+                )}
+                {chosen && <PassEvents lines={passLines(from, to, airline ? row?.scheduledAt ?? snapshot.now : snapshot.now, events, online, served)} />}
+                <div className="fx-pass__tear" aria-hidden="true" />
+
+                <div className="fx-pass__stub">
+                  <Chain steps={running} muted={!!missingAccount || !chosen} />
+                  {busy && <div className="fx-bar" style={{ ['--progress' as string]: 0.1 }} aria-hidden="true"><i /></div>}
+                  {!compact && (
+                    <div className="fx-go">
+                      <p className="fx-go__text" role="status"><span className="fx-go__title">{title}</span>{subLine}</p>
+                      {dispatch}
+                    </div>
+                  )}
+                </div>
+              </section>
+            </div>
+            <RecentFlights recent={snapshot.recent} onOpen={onOpen} />
+            {compact && (
+              <div className="fx-strip" role="group" aria-label="Dispatch">
+                <p className="fx-go__text" role="status">
+                  {bar.ready && !busy && !missingAccount
+                    ? <><span className="fx-go__title">{to ? `${from} to ${to}` : from ? `From ${from}` : 'Ready. Next: book in vAMSYS.'}{kind !== 'free' && (to || from) && hhmm ? ` · ${hhmm}Z` : ''}</span>
+                      {warns || signedOut ? subLine : <span className="fx-go__sub">{stepWords(steps)}</span>}</>
+                    : <><span className="fx-go__title">{title}</span>{subLine}</>}
+                </p>
+                {dispatch}
+              </div>
+            )}
+          </div>
+        </main>
+        {eventsOpen && events && (
+          <EventsPanel view={events} airline={setup.airline === 'saved' ? airlineName(identity) : 'Your airline'} served={served} all={allEvents} setAll={setAllEvents}
+            airport={eventAirport} onClose={() => setEventsOpen(false)}
+            pickAirport={(code) => { setEventAirport(code); setEventsOpen(false); }} />
+        )}
+      </div>
+    </PopupsContext.Provider>
+  );
+}
+
+/** For an aircraft of the sim: a registration typed by hand, and the SimBrief type when wayPoint can't tell it. */
+function OwnAircraftExtras({ fields, type, airframe, types, another, setRegistration, setType }: {
+  fields: Fly['fields']; type: string; airframe: boolean; types: string[];
+  another: () => void; setRegistration: (value: string) => void; setType: (value: string) => void;
+}) {
+  const choices = [...new Set([...(type && !types.includes(type) ? [type] : []), ...types])].map((t) => ({ value: t, label: t }));
+  return (
+    <>
+      {!fields.typesRegistration && <button type="button" className="wp-button wp-button--ghost wp-button--sm" onClick={another}>Another aircraft</button>}
+      {fields.typesRegistration && (
+        <div className="wp-flow-pick__extra" data-row="registration">
+          <label htmlFor="fly-reg"><Icon name="id-card" />Registration</label>
+          <input className="wp-input" id="fly-reg" type="text" size={10} value={fields.registration} maxLength={10} autoComplete="off" spellCheck={false}
+            onChange={(e) => setRegistration(e.target.value)} />
+        </div>
+      )}
+      {!airframe && fields.needsType && (
+        <div className="wp-flow-pick__extra" data-row="type">
+          <label id="fly-type-l" htmlFor="fly-type"><Icon name="plane" />SimBrief type for {fields.registration}</label>
+          <Select id="fly-type" labelId="fly-type-l" choices={choices} placeholder="Pick the type" value={type || null} onPick={setType}
+            search={choices.length > 12 ? { label: 'Find a type', none: 'No type matches.', filter: (text) => choices.filter((c) => c.value.includes(text.trim().toUpperCase())) } : undefined} />
+        </div>
+      )}
+    </>
+  );
+}
+
+/** The airline's level as a flight level when it is only digits; anything else as the site wrote it. */
+const level = (text: string | null) => (text && /^\d{2,3}$/.test(text) ? `FL${text.padStart(3, '0')}` : text);

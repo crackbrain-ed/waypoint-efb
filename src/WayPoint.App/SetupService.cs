@@ -1,0 +1,511 @@
+using WayPoint.Core.Pegasus;
+using WayPoint.Core.Plans;
+using WayPoint.Core.Setup;
+
+namespace WayPoint.App;
+
+public enum SetupResult { Ok, UnknownScenario, UnknownTool, BadIdentifier, Unavailable, SetupChanged, BadVatsimId, BadAirlineSite,
+    UnknownWallpaper, BadTint, NotAPicture, PictureTooLarge, BadPictureName, WallpapersFull, PictureNotRemoved, BadCeiling, BadPanel }
+
+public sealed record SetupDetected(string Id, bool Found, string? Via);
+
+/// <summary>The setting "Close my tools when MSFS closes": whether it is on, and a tick per found and ticked tool.</summary>
+public sealed record ClosingSetup(bool On, IReadOnlyList<ClosingTick> Tools);
+
+public sealed record ClosingTick(string Id, bool Close);
+
+/// <summary>The setting "Start my tools and MSFS": whether it is on, and a tick per program that can be started.</summary>
+public sealed record StartingSetup(bool On, IReadOnlyList<StartingTick> Tools);
+
+public sealed record StartingTick(string Id, bool Start);
+
+/// <summary>The setting "wayPoint handles Pegasus" and its second switch.</summary>
+/// <param name="Asks">The steps whose control has no proven name, which stay asks.</param>
+public sealed record PegasusSetup(bool On, bool Submit, IReadOnlyList<string> Asks);
+
+/// <param name="On">"Connect vPilot for me".</param>
+/// <param name="State">ready, nextStart, waits, leftOut, notFound, foreign or failed: where the plugin stands.</param>
+public sealed record VPilotSetup(bool On, string State);
+
+/// <summary>The setting "Keep wayPoint on top".</summary>
+public sealed record WindowSetup(bool OnTop);
+
+/// <summary>The setting "Wallpaper" and the pilot's own pictures, oldest first.</summary>
+/// <param name="Picture">Null for none, and when it names an own picture whose files are gone.</param>
+public sealed record WallpaperSetup(string? Picture, int Strength, string Tint, bool PlainInFlight, bool ShowAircraft, IReadOnlyList<string> Own,
+    int PanelOpacity = 100, bool ShowTips = true, bool ReduceMotion = false);
+
+/// <summary>The three Windows toast switches.</summary>
+public sealed record NotificationSetup(bool NeedsYou, bool Countdown, bool FlightDone, bool Updates = true);
+
+/// <summary>What the first run and Connections are sent: the only answer that carries the identifier.</summary>
+public sealed record SetupView : WayPoint.Core.Session.SetupBrief
+{
+    public SetupView(WayPoint.Core.Session.SetupBrief brief) : base(brief) { }
+    /// <summary>Which settings these are. A page's write sends it back; it is only compared for equality.</summary>
+    public required string Version { get; init; }
+    /// <summary>Tells "no tool ticked" from "never chosen": both leave every tick off.</summary>
+    public bool ToolsChosen { get; init; }
+    public IReadOnlyList<SetupDetected> Detected { get; init; } = [];
+    public bool FinishedLater { get; init; }
+    public string? Identifier { get; init; }
+    public PlanProof? Proof { get; init; }
+    public string? ProofProblem { get; init; }
+    public string? VatsimId { get; init; }
+    /// <summary>The saved airline address: carried by this answer only.</summary>
+    public string? AirlineSite { get; init; }
+    public required ClosingSetup Closing { get; init; }
+    public required StartingSetup Starting { get; init; }
+    public required PegasusSetup Pegasus { get; init; }
+    public required VPilotSetup VPilot { get; init; }
+    public required WindowSetup Window { get; init; }
+    public required WallpaperSetup Wallpaper { get; init; }
+    public required NotificationSetup Notifications { get; init; }
+    /// <summary>The Flightradar24 account: the key's last four, the ceiling and what is left. Null where nothing reports it.</summary>
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public RealAccountView? RealWorld { get; init; }
+    /// <summary>What happens in each scenario's flow, in order.</summary>
+    public IReadOnlyDictionary<string, IReadOnlyList<FlowLine>> Flows { get; init; } = new Dictionary<string, IReadOnlyList<FlowLine>>();
+    /// <summary>The programs start in the order wayPoint suggests, not in one of the pilot's own.</summary>
+    public bool SuggestedOrder { get; init; }
+
+    /// <summary>The pilot's apps, added by the server, which knows whether the page is on this PC.</summary>
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public AppsView? Apps { get; init; }
+}
+
+/// <summary>
+/// Settings writes and the proof read. They run beside the session, never on its channel, so a slow SimBrief
+/// answer never stalls the recording.
+/// </summary>
+public sealed class SetupService
+{
+    private readonly ISettingsStore _store;
+    private readonly PlanReader _reader;
+    private readonly IProgramDetector _detector;
+    private readonly TimeProvider _clock;
+    private readonly SemaphoreSlim _writing = new(1, 1);
+    /// <summary>One reference, so a view never carries old settings with a newer version.</summary>
+    private volatile Held _held = Fresh(SetupSettings.Unread);
+    private IReadOnlyList<DetectedTool> _detected = [];
+    private string? _problem;
+    /// <summary>False while there is a file that could not be read: nothing may be written over it.</summary>
+    private volatile bool _loaded;
+
+    private sealed record Held(SetupSettings Settings, string Version);
+
+    /// <summary>A new version per save and per process: no page can hold it from before.</summary>
+    private static Held Fresh(SetupSettings settings) => new(settings, Guid.NewGuid().ToString("N"));
+
+    public SetupService(ISettingsStore store, PlanReader reader, IProgramDetector detector, TimeProvider? clock = null)
+    {
+        (_store, _reader, _detector, _clock) = (store, reader, detector, clock ?? TimeProvider.System);
+        Detect();
+        TryLoad();
+    }
+
+    /// <summary>Set by the worker: the snapshot is published again after a change.</summary>
+    public Action Changed { get; set; } = () => { };
+
+    /// <summary>The pilot's own pictures; without a store there are none and none can be added.</summary>
+    public WallpaperStore? Wallpapers { get; init; }
+
+    public SetupSettings Settings => _held.Settings;
+
+    /// <summary>Whether a page's version is the one held now.</summary>
+    public bool IsCurrent(string? shown) => shown == _held.Version;
+
+    /// <summary>Set once the real-world service exists (it needs the settings first): the account as last read, never blocking.</summary>
+    public Func<RealAccountView>? RealWorld { get; set; }
+
+    /// <summary>Where wayPoint's vPilot plugin stands, as last looked. A run that installs nothing says ready.</summary>
+    public PluginState Plugin { get; set; }
+
+    /// <summary>False while there is a file that could not be read: the settings are not known yet.</summary>
+    public bool Loaded => _loaded;
+
+    public IReadOnlyDictionary<ToolId, bool> Found => _detected.ToDictionary(d => d.Id, d => d.Found);
+
+    private void Detect() => _detected = _detector.Detect();
+
+    /// <summary>The tools a setting's tick is shown for: those of the setting's list that are found and ticked.</summary>
+    private IEnumerable<ToolId> Tickable(SetupSettings s, IReadOnlyList<ToolId> of)
+    {
+        var found = Found;
+        return of.Where(t => found.GetValueOrDefault(t) && s.Tools.GetValueOrDefault(Tools.Id(t)));
+    }
+
+    private static bool Starts(SetupSettings s, ToolId tool) => s.DontStart?.Contains(Tools.Id(tool)) != true;
+
+    /// <summary>The programs Start would start; none while the setting is off.</summary>
+    public IReadOnlyList<ToolId> ToStart
+    {
+        get
+        {
+            var s = Settings;
+            return s.StartTools ? Tickable(s, Tools.Startable).Where(t => Starts(s, t)).ToList() : [];
+        }
+    }
+
+    private static bool Closes(SetupSettings s, ToolId tool) => s.KeepOpen?.Contains(Tools.Id(tool)) != true;
+
+    /// <summary>The tools to close once the sim has gone; none while the setting is off.</summary>
+    public IReadOnlyList<ToolId> ToClose
+    {
+        get
+        {
+            var s = Settings;
+            return s.CloseTools ? Tickable(s, Tools.Closable).Where(t => Closes(s, t)).ToList() : [];
+        }
+    }
+
+    /// <summary>
+    /// vPilot and Pegasus have no tick of their own: tools chosen before wayPoint looked for them would leave them out for good.
+    /// </summary>
+    private SetupSettings WithNewTools(SetupSettings s)
+    {
+        if (s.Tools.Count == 0) return s;
+        var tools = new Dictionary<string, bool>(s.Tools);
+        foreach (var tool in new[] { ToolId.VPilot, ToolId.Pegasus })
+            if (!tools.ContainsKey(Tools.Id(tool)) && Found.GetValueOrDefault(tool)) tools[Tools.Id(tool)] = true;
+        return tools.Count == s.Tools.Count ? s : s with { Tools = tools };
+    }
+
+    private bool TryLoad()
+    {
+        if (_loaded) return true;
+        if (_store.Load() is not { } read) return false;
+        (_held, _loaded) = (Fresh(WithNewTools(read.WithDefaults())), true);
+        return true;
+    }
+
+    /// <summary>Tries the settings file again if it could not be read yet.</summary>
+    public void Reload()
+    {
+        if (_loaded) return;
+        _writing.Wait();
+        var now = false;
+        try { now = TryLoad(); }
+        finally { _writing.Release(); }
+        if (now) Changed();
+    }
+
+    public IReadOnlyDictionary<string, IReadOnlyList<FlowLine>> Flows(AppsFacts? apps = null)
+    {
+        var s = Settings;
+        var asks = PegasusAsks();
+        return Tools.Scenarios.ToDictionary(id => id,
+            id => FlowLines.For(id, s, Found, apps ?? AppsFacts.None with { Apps = s.Apps ?? [] }, asks, RealWorld?.Invoke().HasKey == true));
+    }
+
+    /// <summary>The steps in Pegasus whose control has no proven name, which stay the pilot's.</summary>
+    private static List<string> PegasusAsks() => PegasusNames.Shipped.Controls
+        .Where(c => !PegasusNames.Shipped.Proven(c.Control))
+        .Select(c => System.Text.Json.JsonNamingPolicy.CamelCase.ConvertName(c.Control.ToString())).ToList();
+
+    /// <summary>As the Flows switch does it: ticked, not left out, and starting on.</summary>
+    internal SetupSettings StartingOn(SetupSettings s, ToolId tool)
+    {
+        var id = Tools.Id(tool);
+        var found = Found;
+        var dont = (s.DontStart ?? []).Where(k => k != id).ToList();
+        // With all of them off, the one pressed is the only one that starts.
+        if (!s.StartTools) dont = Tools.Startable.Where(t => t != tool).Select(Tools.Id).ToList();
+        var ticked = s.Tools;
+        if (found.GetValueOrDefault(tool) && !s.Tools.GetValueOrDefault(id))
+            ticked = Tools.Programs.Where(t => found.GetValueOrDefault(t))
+                .ToDictionary(Tools.Id, t => t == tool || s.Tools.GetValueOrDefault(Tools.Id(t)));
+        return s with { StartTools = true, DontStart = dont, Tools = ticked };
+    }
+
+    public SetupView View()
+    {
+        var held = _held;
+        var s = held.Settings;
+        var featured = s.LastScenario ?? s.Scenarios.FirstOrDefault() ?? Tools.JustFly;
+        var brief = new WayPoint.Core.Session.SetupBrief(
+            s.Stored, s.Scenarios, featured, s.LastScenario is null ? null : s.LastScenarioAt,
+            s.SimBrief is not null ? "saved" : s.SimBriefSkipped ? "skipped" : "none",
+            _detected.Select(d => new WayPoint.Core.Session.SetupTool(Tools.Id(d.Id), d.Found, s.Tools.GetValueOrDefault(Tools.Id(d.Id)))).ToList())
+        {
+            Vatsim = s.Vatsim is not null ? "saved" : s.VatsimSkipped ? "skipped" : "none",
+            Airline = s.Airline is not null ? "saved" : s.AirlineSkipped ? "skipped" : "none",
+            MakePlan = s.MakePlan, SimBriefInBrowser = s.SimBriefInBrowser, BookForMe = s.BookForMe, FileForMe = s.FileForMe,
+        };
+        return new SetupView(brief)
+        {
+            Detected = _detected.Select(d => new SetupDetected(Tools.Id(d.Id), d.Found, d.Via)).ToList(),
+            Flows = Flows(),
+            SuggestedOrder = WayPoint.Core.Starting.StartOrder.IsSuggested(Settings),
+            Version = held.Version, ToolsChosen = s.Tools.Count > 0, FinishedLater = s.FinishedLater, Identifier = s.SimBrief?.Value, VatsimId = s.Vatsim?.Value, AirlineSite = s.Airline?.Address, Proof = s.Proof, ProofProblem = _problem,
+            VPilot = new(s.ConnectForMe, System.Text.Json.JsonNamingPolicy.CamelCase.ConvertName(Plugin.ToString())),
+            Window = new(s.KeepOnTop),
+            Wallpaper = WallpaperOf(s),
+            Notifications = NotificationsOf(s),
+            RealWorld = RealWorld?.Invoke(),
+            Closing = new(s.CloseTools, Tickable(s, Tools.Closable).Select(t => new ClosingTick(Tools.Id(t), Closes(s, t))).ToList()),
+            Starting = new(s.StartTools, Tickable(s, Tools.Startable).Select(t => new StartingTick(Tools.Id(t), Starts(s, t))).ToList()),
+            Pegasus = new(s.HandlePegasus, s.SubmitsReport, PegasusAsks()),
+        };
+    }
+
+    private WallpaperSetup WallpaperOf(SetupSettings s)
+    {
+        var chosen = WayPoint.Core.Setup.Wallpapers.Clean(s.Wallpaper);
+        var own = Wallpapers?.Ids ?? [];
+        var picture = chosen.Picture is { } id && (WayPoint.Core.Setup.Wallpapers.IsShipped(id) || own.Contains(id)) ? id : null;
+        return new(picture, chosen.Strength, chosen.Tint, chosen.PlainInFlight, chosen.ShowAircraft, own, chosen.PanelOpacity, chosen.ShowTips, chosen.ReduceMotion);
+    }
+
+    private static NotificationSetup NotificationsOf(SetupSettings s)
+    {
+        var n = s.Notifications ?? new();
+        return new(n.NeedsYou, n.Countdown, n.FlightDone, n.Updates);
+    }
+
+    /// <summary>Looks at the PC again, for the pages that list what was found.</summary>
+    public SetupView Look()
+    {
+        Reload();
+        Detect();
+        _writing.Wait();
+        try
+        {
+            var with = WithNewTools(_held.Settings);
+            if (!ReferenceEquals(with, _held.Settings)) _held = Fresh(with);
+        }
+        finally { _writing.Release(); }
+        Changed();
+        return View();
+    }
+
+    /// <summary>A page's write is taken only if the page showed the settings that are held now.</summary>
+    private Task<SetupResult> FromPage(string? shown, Func<SetupSettings, SetupSettings> change) =>
+        Write(change, held => shown == held);
+
+    /// <summary>The core's own write is made from the current settings, so no version is asked of it.</summary>
+    private Task<SetupResult> FromCore(Func<SetupSettings, SetupSettings> change) => Write(change, _ => true);
+
+    private async Task<SetupResult> Write(Func<SetupSettings, SetupSettings> change, Func<string, bool> allowed)
+    {
+        await _writing.WaitAsync();
+        var refused = false;
+        try
+        {
+            if (!TryLoad()) return SetupResult.Unavailable;
+            refused = !allowed(_held.Version);
+            if (refused) return SetupResult.SetupChanged;
+            var next = change(_held.Settings);
+            if (!_store.Save(next)) return SetupResult.Unavailable;
+            _held = Fresh(next);
+        }
+        finally
+        {
+            _writing.Release();
+            if (refused) Changed();
+        }
+        Changed();
+        return SetupResult.Ok;
+    }
+
+    /// <summary>The phone and tablet switch and the address it listens on. The core's own write: the PC page asks for it by route.</summary>
+    public Task<SetupResult> PhoneAccessAsync(bool on, string? address) =>
+        FromCore(s => s with { PhoneAccess = on, PhoneAddress = on ? address : s.PhoneAddress });
+
+    /// <summary>A page's change to the pilot's apps or to the start order, with the same version check as any other.</summary>
+    internal Task<SetupResult> AppsAsync(Func<SetupSettings, SetupSettings> change, string? shown) => FromPage(shown, change);
+
+    /// <summary>The pilot approved another file of an app: its path and hash are kept.</summary>
+    internal Task<SetupResult> ApproveAppAsync(string id, string path, string sha256) =>
+        FromCore(s => s with { Apps = (s.Apps ?? []).Select(a => a.Id == id ? a with { Path = path, Sha256 = sha256 } : a).ToList() });
+
+    public Task<SetupResult> ScenariosAsync(IReadOnlyList<string> picked, string? shown)
+    {
+        if (picked.Any(p => !Tools.Scenarios.Contains(p))) return Task.FromResult(SetupResult.UnknownScenario);
+        return FromPage(shown, s => s with { Scenarios = picked.Distinct().ToList() });
+    }
+
+    public Task<SetupResult> ToolsAsync(IReadOnlyList<string> ticked, string? shown)
+    {
+        if (ticked.Any(t => Tools.Parse(t) is not { } tool || !Tools.Programs.Contains(tool))) return Task.FromResult(SetupResult.UnknownTool);
+        var found = Found;
+        return FromPage(shown, s => s with
+        {
+            Tools = Tools.Programs.Where(t => found.GetValueOrDefault(t)).ToDictionary(Tools.Id, t => ticked.Contains(Tools.Id(t))),
+        });
+    }
+
+    /// <summary>Saves the identifier, then reads once for the proof line. A failed read keeps the identifier.</summary>
+    public async Task<SetupResult> SimBriefAsync(string typed, string? shown, ReadReason reason, CancellationToken ct)
+    {
+        if (SimBriefIdentity.Parse(typed) is not { } identity) return SetupResult.BadIdentifier;
+        var saved = await FromPage(shown, s => s with
+        {
+            SimBrief = identity, SimBriefSkipped = false, Proof = s.SimBrief == identity ? s.Proof : null,
+        });
+        if (saved != SetupResult.Ok) return saved;
+
+        const string owner = "setup";
+        _problem = "Checking…";
+        // Another read is under way: this one follows it, unless a later Save has taken over by then.
+        while (_reader.Claim(reason, new ReadContext(), _clock.GetUtcNow(), owner) is not Decision.Allowed)
+        {
+            await _reader.WhenFree().WaitAsync(ct);
+            if (_held.Settings.SimBrief != identity) return SetupResult.Ok;
+        }
+        var read = await _reader.ReadAsync(reason, identity, owner, ct);
+        // Another identifier saved meanwhile must not get this one's plan, or its error.
+        if (_held.Settings.SimBrief != identity) return SetupResult.Ok;
+        if (read is SimBriefRead.Got got)
+        {
+            var proof = new PlanProof(got.Plan.Origin.Icao, got.Plan.Destination.Icao, got.Plan.MadeAt);
+            _problem = null;
+            // The identifier is saved by now, so this is not a refusal: only the line is missing.
+            if (await FromCore(s => s.SimBrief == identity ? s with { Proof = proof } : s) == SetupResult.Ok) return SetupResult.Ok;
+            _problem = "Saved, but wayPoint can't keep the latest plan's route.";
+        }
+        else _problem = read.Problem;
+        Changed();
+        return SetupResult.Ok;
+    }
+
+    /// <summary>Skip does what the page says: a name typed before it is not kept.</summary>
+    public Task<SetupResult> SkipSimBriefAsync(string? shown) =>
+        FromPage(shown, s => s with { SimBrief = null, Proof = null, SimBriefSkipped = true });
+
+    public Task<SetupResult> MakePlanAsync(bool on, string? shown) => FromPage(shown, s => s with { MakePlan = on });
+
+    /// <summary>Where SimBrief opens: the pilot's browser, or wayPoint's own window. From the page, with its version.</summary>
+    public Task<SetupResult> SimBriefInBrowserAsync(bool on, string? shown) => FromPage(shown, s => s with { SimBriefInBrowser = on });
+
+    /// <summary>"Use my browser instead", in the window or on the flight: the pilot's press, which no page's version guards.</summary>
+    public Task<SetupResult> SimBriefInBrowserAsync(bool on) => FromCore(s => s with { SimBriefInBrowser = on });
+
+    /// <summary>Saves the VATSIM ID. Nothing is read from VATSIM here.</summary>
+    public Task<SetupResult> VatsimAsync(string typed, string? shown) => VatsimId.Parse(typed) is not { } id
+        ? Task.FromResult(SetupResult.BadVatsimId)
+        : FromPage(shown, s => s with { Vatsim = id, VatsimSkipped = false });
+
+    public Task<SetupResult> SkipVatsimAsync(string? shown) =>
+        FromPage(shown, s => s with { Vatsim = null, VatsimSkipped = true });
+
+    /// <summary>Saves the airline's site as the server normalises it. Nothing is opened or read here.</summary>
+    public Task<SetupResult> AirlineAsync(string typed, string? shown) => AirlineSite.Parse(typed) is not { } site
+        ? Task.FromResult(SetupResult.BadAirlineSite)
+        : FromPage(shown, s => s with { Airline = site, AirlineSkipped = false });
+
+    public Task<SetupResult> SkipAirlineAsync(string? shown) =>
+        FromPage(shown, s => s with { Airline = null, AirlineSkipped = true });
+
+    public Task<SetupResult> BookForMeAsync(bool on, string? shown) => FromPage(shown, s => s with { BookForMe = on });
+
+    public Task<SetupResult> FileForMeAsync(bool on, string? shown) => FromPage(shown, s => s with { FileForMe = on });
+
+    public Task<SetupResult> ConnectForMeAsync(bool on, string? shown) => FromPage(shown, s => s with { ConnectForMe = on });
+
+    /// <summary>Whole credits from 0 to 100,000; anything else is refused, never clamped.</summary>
+    public Task<SetupResult> Fr24CeilingAsync(int ceiling, string? shown) =>
+        ceiling is < 0 or > SetupSettings.MaxFr24Ceiling ? Task.FromResult(SetupResult.BadCeiling)
+            : FromPage(shown, s => s with { Fr24Ceiling = ceiling });
+
+    public Task<SetupResult> KeepOnTopAsync(bool on, string? shown) => FromPage(shown, s => s with { KeepOnTop = on });
+
+    private static SetupSettings Wallpapered(SetupSettings s, Func<WallpaperSettings, WallpaperSettings> change) =>
+        s with { Wallpaper = change(WayPoint.Core.Setup.Wallpapers.Clean(s.Wallpaper)) };
+
+    /// <summary>A null value stays as it is; "none" clears the picture. What is out of range is refused, not clamped.</summary>
+    public Task<SetupResult> WallpaperAsync(string? picture, int? strength, string? tint, bool? plainInFlight, bool? showAircraft, string? shown,
+        int? panelOpacity = null, bool? showTips = null, bool? reduceMotion = null)
+    {
+        if (panelOpacity is { } opacity
+            && (opacity < WayPoint.Core.Setup.Wallpapers.MinPanelOpacity || opacity > WayPoint.Core.Setup.Wallpapers.MaxPanelOpacity || opacity % 5 != 0))
+            return Task.FromResult(SetupResult.BadPanel);
+        if (strength is < 0 or > WayPoint.Core.Setup.Wallpapers.MaxStrength
+            || (tint is not null && !WayPoint.Core.Setup.Wallpapers.Tints.Contains(tint)))
+            return Task.FromResult(SetupResult.BadTint);
+        if (picture is not (null or "none") && !WayPoint.Core.Setup.Wallpapers.IsShipped(picture) && Wallpapers?.Ids.Contains(picture) != true)
+            return Task.FromResult(SetupResult.UnknownWallpaper);
+        return FromPage(shown, s => Wallpapered(s, w => w with
+        {
+            Picture = picture is null ? w.Picture : picture == "none" ? null : picture,
+            Strength = strength ?? w.Strength, Tint = tint ?? w.Tint, PlainInFlight = plainInFlight ?? w.PlainInFlight,
+            ShowAircraft = showAircraft ?? w.ShowAircraft,
+            PanelOpacity = panelOpacity ?? w.PanelOpacity, ShowTips = showTips ?? w.ShowTips, ReduceMotion = reduceMotion ?? w.ReduceMotion,
+        }));
+    }
+
+    /// <summary>A null switch stays as it is.</summary>
+    public Task<SetupResult> NotificationsAsync(bool? needsYou, bool? countdown, bool? flightDone, string? shown, bool? updates = null) =>
+        FromPage(shown, s =>
+        {
+            var n = s.Notifications ?? new();
+            return s with { Notifications = n with { NeedsYou = needsYou ?? n.NeedsYou, Countdown = countdown ?? n.Countdown, FlightDone = flightDone ?? n.FlightDone, Updates = updates ?? n.Updates } };
+        });
+
+    /// <summary>All or nothing: the files and the choice of them, or neither.</summary>
+    public async Task<SetupResult> AddWallpaperAsync(byte[] picture, byte[] thumb)
+    {
+        if (Wallpapers is not { } store) return SetupResult.Unavailable;
+        var (added, id) = store.Add(picture, thumb);
+        if (added != WallpaperAdd.Ok || id is null)
+            return added switch
+            {
+                WallpaperAdd.NotAPicture => SetupResult.NotAPicture,
+                WallpaperAdd.TooLarge => SetupResult.PictureTooLarge,
+                WallpaperAdd.BadName => SetupResult.BadPictureName,
+                WallpaperAdd.Full => SetupResult.WallpapersFull,
+                _ => SetupResult.Unavailable,
+            };
+        var saved = await FromCore(s => Wallpapered(s, w => w with { Picture = id }));
+        if (saved != SetupResult.Ok) store.Remove(id);
+        return saved;
+    }
+
+    /// <summary>The choice is cleared before the files go, so settings never name a picture that was removed.</summary>
+    public async Task<SetupResult> RemoveWallpaperAsync(string id, string? shown)
+    {
+        if (Wallpapers is not { } store || !store.Ids.Contains(id)) return SetupResult.UnknownWallpaper;
+        var saved = await FromPage(shown, s => Wallpapered(s, w => w.Picture == id ? w with { Picture = null } : w));
+        if (saved != SetupResult.Ok) return saved;
+        return store.Remove(id) ? SetupResult.Ok : SetupResult.PictureNotRemoved;
+    }
+
+    public Task<SetupResult> ClosingAsync(bool on, string? shown) => FromPage(shown, s => s with { CloseTools = on });
+
+    /// <summary>One tick per post, so a page never overwrites a tick it did not show. Only the exceptions are stored.</summary>
+    public Task<SetupResult> ClosingToolAsync(string id, bool close, string? shown)
+    {
+        if (id is null || Tools.Parse(id) is not { } tool || !Tools.Closable.Contains(tool)) return Task.FromResult(SetupResult.UnknownTool);
+        return FromPage(shown, s =>
+        {
+            var keep = (s.KeepOpen ?? []).Where(k => k != id).ToList();
+            if (!close) keep.Add(id);
+            return s with { KeepOpen = keep };
+        });
+    }
+
+    /// <summary>The second switch keeps its value: it does nothing without the first, and off and on again restores it.</summary>
+    public Task<SetupResult> PegasusAsync(bool on, string? shown) => FromPage(shown, s => s with { HandlePegasus = on });
+
+    public Task<SetupResult> PegasusSubmitAsync(bool on, string? shown) =>
+        FromPage(shown, s => s with { SubmitReport = on && s.HandlePegasus });
+
+    public Task<SetupResult> StartingAsync(bool on, string? shown) => FromPage(shown, s => s with { StartTools = on });
+
+    /// <summary>As <see cref="ClosingToolAsync"/>: one tick per post, only the exceptions stored.</summary>
+    public Task<SetupResult> StartingToolAsync(string id, bool start, string? shown)
+    {
+        if (id is null || Tools.Parse(id) is not { } tool || !Tools.Startable.Contains(tool)) return Task.FromResult(SetupResult.UnknownTool);
+        return FromPage(shown, s => start ? StartingOn(s, tool)
+            : s with { DontStart = [.. (s.DontStart ?? []).Where(k => k != id), id] });
+    }
+
+    public Task<SetupResult> DoneAsync(bool later, string? shown) => FromPage(shown, s => s with
+    {
+        Stored = true, FinishedLater = later,
+        // Never ticked by hand means what was found is taken, as the page showed it.
+        Tools = s.Tools.Count > 0 ? s.Tools : _detected.Where(d => d.Found).ToDictionary(d => Tools.Id(d.Id), _ => true),
+    });
+
+    public Task<SetupResult> UsedAsync(string scenario) => FromCore(s => s with { LastScenario = scenario, LastScenarioAt = _clock.GetUtcNow() });
+}

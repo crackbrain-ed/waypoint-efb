@@ -1,0 +1,279 @@
+using WayPoint.Core.Aircraft;
+using WayPoint.Core.Pegasus;
+using WayPoint.Core.Plans;
+using WayPoint.Core.Recording;
+using WayPoint.Core.Session;
+using WayPoint.Core.Setup;
+using static WayPoint.Tests.Support;
+
+namespace WayPoint.Tests;
+
+public sealed class PegasusAskTests
+{
+    private const string Id = "0123456789abcdef0123";
+    private static readonly StartInfo Online = new(Tools.VamsysVatsim, "XEXA", "XEXB", At(0));
+    private static readonly ToolId[] WithPegasus = [ToolId.SimBrief, ToolId.Msfs2024, ToolId.Gsx, ToolId.Any2Gsx, ToolId.Pegasus];
+    private static readonly FlightPick Pick = new("X-EXMP", "XTWN", null, At(3600));
+
+    private static PegasusRead Read(bool readable, params PegasusSign[] signs) => new(readable, signs);
+    private static AskView Ask(PlanFlow flow, string id, bool off = false) => flow.Asks(off).Single(a => a.Id == id);
+
+    /// <summary>Booked, and the aircraft loaded: "Start the flight in Pegasus" is open.</summary>
+    private static PlanFlow Ready(IReadOnlyList<ToolId>? tools = null)
+    {
+        var flow = new PlanFlow(Id, Online, tools ?? WithPegasus, Pick);
+        flow.Read(Plans.Read("vamsys.json", "unused"), At(40));
+        flow.Skip(AskId.LoadAtOrigin, At(41));
+        return flow;
+    }
+
+    [Fact]
+    public void Booking_raises_refresh_and_loading_raises_start()
+    {
+        var flow = new PlanFlow(Id, Online, WithPegasus, Pick);
+        flow.Read(Plans.Read("vamsys.json", "unused"), At(40));
+        Assert.Equal(("open", "done", true), (flow.StateOf(AskId.RefreshPegasus), Ask(flow, "refreshPegasus").Kind, Ask(flow, "refreshPegasus").CanDone));
+        Assert.Null(flow.StateOf(AskId.StartPegasus));
+        flow.Skip(AskId.LoadAtOrigin, At(41));
+        Assert.Equal("open", flow.StateOf(AskId.StartPegasus));
+        Assert.Equal("Start the flight in Pegasus", Ask(flow, "startPegasus").Title);
+        Assert.True(Ask(flow, "startPegasus").CanDone);
+    }
+
+    private static PegasusWords Words(AskId? ask = null, string? title = null, string? note = null, bool holds = false) =>
+        new(true, ask, title, note, holds);
+
+    private static PlanFlow OnStand()
+    {
+        var flow = Ready();
+        flow.Pegasus(Read(true, PegasusSign.TrackingStarted), false, At(50));
+        flow.OnStand(At(60));
+        return flow;
+    }
+
+    [Fact]
+    public void With_the_setting_off_no_word_changes_and_with_it_on_only_what_is_no_longer_true_goes()
+    {
+        var flow = OnStand();
+        var off = flow.Asks().Select(a => (a.Id, a.Title, a.Line, a.Note)).ToList();
+        Assert.Contains(off, a => a.Line == "In Pegasus press Complete Flight, then Submit. wayPoint never files it for you.");
+        Assert.Contains(off, a => a.Line == "Sign in (this signs out your other PCs), then start the flight. wayPoint can't press this for you: Pegasus has no way in.");
+        Assert.All(off, a => Assert.Null(a.Note));
+
+        flow.Handling = Words(AskId.CompletePegasus, note: "a line");
+        Assert.Equal(("Complete the flight in Pegasus", "In Pegasus press Complete Flight, then Submit.", "a line"),
+            (Ask(flow, "completePegasus").Title, Ask(flow, "completePegasus").Line, Ask(flow, "completePegasus").Note));
+        Assert.Equal("Sign in (this signs out your other PCs), then start the flight.", Ask(flow, "startPegasus").Line);
+        Assert.Null(Ask(flow, "startPegasus").Note);
+
+        flow.Handling = Words(AskId.CompletePegasus, PegasusWords.SendTitle);
+        Assert.Equal(("Send your report in Pegasus", "The summary is open in Pegasus: press Submit there."),
+            (Ask(flow, "completePegasus").Title, Ask(flow, "completePegasus").Line));
+    }
+
+    [Fact]
+    public void The_sending_line_closes_nothing_while_wayPoints_own_submit_waits()
+    {
+        var flow = OnStand();
+        flow.Handling = Words(holds: true);
+        flow.Pegasus(Read(true, PegasusSign.ReportSending), true, At(70));
+        flow.OnStand(At(71));
+        flow.OnStand(At(500));
+        Assert.Equal("open", flow.StateOf(AskId.CompletePegasus));
+        flow.CloseHandled(AskId.CompletePegasus, "Pegasus sent your report", At(501));
+        Assert.Equal(("seen", "Pegasus sent your report"), (flow.StateOf(AskId.CompletePegasus), Ask(flow, "completePegasus").Fact));
+    }
+
+    [Fact]
+    public void The_log_facts_count_and_completed_holds_only_until_the_next_line()
+    {
+        var flow = Ready();
+        flow.Pegasus(Read(true, PegasusSign.Completed), false, At(50));
+        Assert.False(flow.Log.Completed);
+        flow.Pegasus(Read(true, PegasusSign.TrackingStarted, PegasusSign.StartFailed, PegasusSign.Completed), true, At(51));
+        Assert.Equal((true, true, 1, 0, 1), (flow.Log.Readable, flow.Log.Completed, flow.Log.Tracked, flow.Log.Sent, flow.Log.StartsFailed));
+        flow.Pegasus(Read(true, PegasusSign.ReportSending), true, At(52));
+        Assert.True(flow.Log.Completed);
+        flow.Pegasus(Read(true, PegasusSign.Flying), true, At(53));
+        Assert.Equal((false, 1), (flow.Log.Completed, flow.Log.Sent));
+    }
+
+    [Fact]
+    public void A_press_is_an_event_that_a_restored_flow_reads_back()
+    {
+        var flow = Ready();
+        var effects = flow.PressPegasus(PegasusStep.Refresh, At(50));
+        Assert.Equal(EventKind.PegasusPressed, Assert.Single(effects.Events).Kind);
+        Assert.Contains("\"step\":\"refresh\"", effects.Events[0].Detail);
+        var restored = new PlanFlow(Id, Online, WithPegasus, Pick);
+        restored.Restore(null, effects.Events.Select((e, i) => new EventRow(i, e.At, e.Kind, e.Detail, 0)).ToList());
+        Assert.Equal((true, false), (restored.PegasusPressed(PegasusStep.Refresh), restored.PegasusPressed(PegasusStep.Start)));
+        Assert.Contains(restored.Rewrite(), e => e.Kind == EventKind.PegasusPressed);
+    }
+
+    [Fact]
+    public void Without_pegasus_there_are_none()
+    {
+        var flow = Ready([ToolId.SimBrief, ToolId.Msfs2024]);
+        Assert.DoesNotContain(flow.Asks(), a => a.Id.EndsWith("Pegasus"));
+        flow.Pegasus(Read(true, PegasusSign.TrackingStarted), false, At(50));
+        flow.OnStand(At(60));
+        Assert.DoesNotContain(flow.Asks(), a => a.Id.EndsWith("Pegasus"));
+    }
+
+    [Fact]
+    public void The_kind_follows_whether_the_log_is_readable()
+    {
+        var flow = Ready();
+        Assert.Equal("done", Ask(flow, "startPegasus").Kind);
+        flow.Pegasus(Read(true), false, At(50));
+        Assert.Equal("seen", Ask(flow, "startPegasus").Kind);
+        flow.Pegasus(Read(false), false, At(51));
+        Assert.Equal(("done", true), (Ask(flow, "startPegasus").Kind, Ask(flow, "startPegasus").CanDone));
+        Assert.Equal("done", Ask(flow, "refreshPegasus").Kind);
+    }
+
+    [Theory]
+    [InlineData(PegasusSign.TrackingStarted)]
+    [InlineData(PegasusSign.OnGround)]
+    public void A_tracking_line_closes_the_start_ask(PegasusSign sign)
+    {
+        var flow = Ready();
+        var effects = flow.Pegasus(Read(true, sign), false, At(50));
+        Assert.Equal("seen", flow.StateOf(AskId.StartPegasus));
+        Assert.Equal("Tracking started in Pegasus", Ask(flow, "startPegasus").Fact);
+        Assert.Contains(effects.Events, e => e.Kind == EventKind.AskSeen);
+    }
+
+    [Fact]
+    public void A_phase_from_takeoff_counts_only_once_the_flight_has_moved()
+    {
+        var flow = Ready();
+        flow.Pegasus(Read(true, PegasusSign.Flying), false, At(50));
+        Assert.Equal("open", flow.StateOf(AskId.StartPegasus));
+        flow.Pegasus(Read(true, PegasusSign.Flying), true, At(51));
+        Assert.Equal("seen", flow.StateOf(AskId.StartPegasus));
+    }
+
+    [Fact]
+    public void A_sign_before_its_ask_is_latched_and_closes_it_when_raised()
+    {
+        var flow = new PlanFlow(Id, Online, WithPegasus, Pick);
+        flow.Read(Plans.Read("vamsys.json", "unused"), At(40));
+        flow.Pegasus(Read(true, PegasusSign.TrackingStarted), false, At(45));
+        flow.Skip(AskId.LoadAtOrigin, At(46));
+        Assert.Equal("seen", flow.StateOf(AskId.StartPegasus));
+    }
+
+    [Fact]
+    public void Lines_of_the_flight_before_close_nothing()
+    {
+        var flow = Ready();
+        flow.Pegasus(Read(true, PegasusSign.TrackingStarted), false, At(50));
+        var other = new PlanFlow(Id, Online, WithPegasus, Pick);
+        other.Pegasus(Read(true, PegasusSign.TrackingStarted, PegasusSign.Completed), false, At(30));
+        other.Read(Plans.Read("vamsys.json", "unused"), At(40));
+        other.Skip(AskId.LoadAtOrigin, At(41));
+        Assert.Equal("open", other.StateOf(AskId.StartPegasus));
+        // A report line of the flight before is dropped too, and clears a tracking line seen before it.
+        var third = new PlanFlow(Id, Online, WithPegasus, Pick);
+        third.Pegasus(Read(true, PegasusSign.TrackingStarted, PegasusSign.ReportSending), false, At(30));
+        third.Read(Plans.Read("vamsys.json", "unused"), At(40));
+        third.Skip(AskId.LoadAtOrigin, At(41));
+        Assert.Equal("open", third.StateOf(AskId.StartPegasus));
+        third.OnStand(At(100));
+        Assert.Equal("open", third.StateOf(AskId.CompletePegasus));
+    }
+
+    [Fact]
+    public void A_gone_sim_clears_a_latched_tracking_sign_but_never_reopens()
+    {
+        var flow = new PlanFlow(Id, Online, WithPegasus, Pick);
+        flow.Read(Plans.Read("vamsys.json", "unused"), At(40));
+        flow.Pegasus(Read(true, PegasusSign.TrackingStarted), false, At(45));
+        flow.SimGone();
+        flow.Skip(AskId.LoadAtOrigin, At(46));
+        Assert.Equal("open", flow.StateOf(AskId.StartPegasus));
+        var closed = Ready();
+        closed.Pegasus(Read(true, PegasusSign.TrackingStarted), false, At(50));
+        closed.SimGone();
+        Assert.Equal("seen", closed.StateOf(AskId.StartPegasus));
+    }
+
+    [Fact]
+    public void Completed_is_not_the_report()
+    {
+        var flow = Ready();
+        flow.Pegasus(Read(true, PegasusSign.TrackingStarted), false, At(50));
+        flow.OnStand(At(3000));
+        Assert.Equal("open", flow.StateOf(AskId.CompletePegasus));
+        flow.Pegasus(Read(true, PegasusSign.Completed), true, At(3001));
+        Assert.Equal("open", flow.StateOf(AskId.CompletePegasus));
+        flow.Pegasus(Read(true, PegasusSign.ReportSending), true, At(3100));
+        Assert.Equal(("seen", "Pegasus started sending your report"), (flow.StateOf(AskId.CompletePegasus), Ask(flow, "completePegasus").Fact));
+    }
+
+    [Fact]
+    public void Complete_is_raised_only_when_start_was_raised_and_not_skipped()
+    {
+        var skipped = Ready();
+        skipped.Skip(AskId.StartPegasus, At(60));
+        skipped.OnStand(At(3000));
+        Assert.Null(skipped.StateOf(AskId.CompletePegasus));
+        var never = new PlanFlow(Id, Online, WithPegasus, Pick);
+        never.OnStand(At(3000));
+        Assert.Null(never.StateOf(AskId.CompletePegasus));
+        var done = Ready();
+        done.OnStand(At(3000));
+        Assert.True(Ask(done, "completePegasus").CanDone);
+        Assert.Equal(CommandResult.Ok, done.Done(AskId.CompletePegasus, At(3001)).Result);
+    }
+
+    [Fact]
+    public void Amber_takes_the_bar_off_blocks()
+    {
+        var later = new PlanFlow(Id, Online with { Scenario = Tools.VamsysOffline }, WithPegasus, Pick);
+        later.Read(Plans.Read("vamsys.json", "unused"), At(40));
+        later.Skip(AskId.LoadAtOrigin, At(41));
+        // The refresh ask is first in line before off blocks; off blocks the amber one passes it.
+        Assert.Equal("current", Ask(later, "refreshPegasus").State);
+        var amber = Ask(later, "startPegasus", true);
+        Assert.Equal(("current", true, "Start the flight in Pegasus now, or tap Done if it already follows this flight."), (amber.State, amber.Amber, amber.Line));
+        Assert.Equal("waiting", Ask(later, "refreshPegasus", true).State);
+    }
+
+    [Fact]
+    public void Two_asks_on_stand()
+    {
+        var flow = Ready();
+        flow.Parked(At(100), true, At(100 + 700));
+        flow.OnStand(At(900));
+        var views = flow.Asks();
+        Assert.Equal("current", views.Single(a => a.Id == "completePegasus").State);
+        Assert.Equal("waiting", views.Single(a => a.Id == "disconnect").State);
+        Assert.Single(views, a => a.State == "current");
+    }
+
+    [Theory]
+    [InlineData(PegasusSign.TrackingStarted, false)]
+    [InlineData(PegasusSign.OnGround, false)]
+    [InlineData(PegasusSign.Flying, true)]
+    public void A_late_report_of_the_flight_before_does_not_close_this_one(PegasusSign next, bool moved)
+    {
+        var flow = Ready();
+        flow.Pegasus(Read(true, PegasusSign.ReportSending), true, At(50));
+        flow.Pegasus(Read(true, next), moved, At(60));
+        flow.OnStand(At(3000));
+        Assert.Equal("open", flow.StateOf(AskId.CompletePegasus));
+    }
+
+    [Fact]
+    public void A_report_and_the_next_tracking_line_in_one_read_still_close_it()
+    {
+        var flow = Ready();
+        flow.Pegasus(Read(true, PegasusSign.TrackingStarted), false, At(50));
+        flow.OnStand(At(3000));
+        flow.Pegasus(Read(true, PegasusSign.ReportSending, PegasusSign.TrackingStarted, PegasusSign.OnGround), true, At(3100));
+        Assert.Equal("seen", flow.StateOf(AskId.CompletePegasus));
+    }
+}

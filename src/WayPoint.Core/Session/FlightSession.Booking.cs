@@ -1,0 +1,174 @@
+using WayPoint.Core.Booking;
+using WayPoint.Core.Plans;
+using WayPoint.Core.Recording;
+using WayPoint.Core.Setup;
+using WayPoint.Core.Stages;
+
+namespace WayPoint.Core.Session;
+
+/// <summary>The session's side of a booking made in wayPoint's own window, and of its one press.</summary>
+public sealed partial class FlightSession
+{
+    /// <summary>A departure this long past ends a restored flight that never flew.</summary>
+    private static readonly TimeSpan Overdue = TonightsPlan.OlderThanStart;
+
+    /// <summary>Where the window's job stands and whose it is. In memory only.</summary>
+    private (string FlightId, BookingStep Step)? _booking;
+    /// <summary>The flight a restart kept because of its booking record.</summary>
+    private string? _restored;
+    /// <summary>It can still pass the limit: kept until it moves or ends.</summary>
+    private bool _overduePending;
+
+    /// <summary>
+    /// The pilot had closed the ask of the restored flight: the way out that exists. Unread rows are judged when the read
+    /// works, and a flight that has moved since keeps what it recorded. One whose programs were being started is kept
+    /// all the same, unless another flight is under way: Cancel this flight ends it.
+    /// </summary>
+    private bool DropSkipped(bool heldActive = false)
+    {
+        if (_rowsUnread || _flight is not { Status: FlightStatus.Open, Active: false } flight || flight.Id != _restored
+            || _plan is not { MakePlanSkipped: true } || (flight.State.Starts is not null && !heldActive)) return false;
+        DropRestored();
+        return true;
+    }
+
+    /// <summary>Discards a flight that never moved, as a restart does.</summary>
+    private void DropRestored()
+    {
+        _recorder.Discard();
+        (_flight, _detector, _figures, _plan, _network, _rowsUnread) = (null, null, null, null, null, false);
+        (_starting, _restored, _overduePending) = (null, null, false);
+        _generation++;
+    }
+
+    private void EndOverdue(DateTimeOffset now)
+    {
+        if (!_overduePending) return;
+        if (_flight is not { Status: FlightStatus.Open, Active: false } flight || flight.Id != _restored
+            || flight.State.Pick is not { } pick)
+        {
+            _overduePending = false;
+            return;
+        }
+        if (now - pick.DepartureTime <= Overdue) return;
+        (flight.Status, flight.EndedAt) = (FlightStatus.Incomplete, now);
+        _recorder.Touch();
+        // The end stands also when the file refuses it: the recorder keeps it queued and retries, while the flight
+        // now in the sim is recorded as its own. It never moved, so nothing holds that one back.
+        if (_recorder.Flush(now)) _recorder.Release();
+        (_flight, _detector, _figures, _plan, _network, _starting, _restored, _overduePending) = (null, null, null, null, null, null, null, false);
+        LogbookChanged(flight.Id);
+        _generation++;
+    }
+
+    private bool BookingAskOpen(string id) =>
+        _flight is { Status: FlightStatus.Open } flight && flight.Id == id && _plan is { } plan && plan.FlightId == id
+        && plan.StateOf(AskId.MakePlan) == "open" && Tools.Airline(plan.Start.Scenario);
+
+    /// <summary>
+    /// Whether this flight still wants booking in the window, by wayPoint or by the pilot. The flight id is compared and not the generation:
+    /// loading the aircraft after Start raises the generation and must not close the window.
+    /// </summary>
+    public bool BookingWanted(string id) =>
+        BookingAskOpen(id) && !_rowsUnread && Settings.Airline is not null && _flight!.State.Booking?.Number is null;
+
+    /// <summary>The job for the window; null when none is wanted or the flight has no pick.</summary>
+    public BookingJob? BookingJobFor(string id, IBookingJobTold told)
+    {
+        if (!BookingWanted(id) || Settings.Airline is not { } site) return null;
+        // Without a flight picked on Fly there is nothing to fill in: the pilot picks it on vAMSYS's page.
+        if (!Settings.BookForMe || ValuesToBook() is not { } values)
+            return new(id, BookingSite.For(site), BookingValues.None, false, told) { ByHand = true };
+        var record = _flight!.State.Booking;
+        return new(id, BookingSite.For(site), values, record is { PressedAt: not null, RetryAt: null }, told, record?.RetryAt is not null);
+    }
+
+    /// <summary>From the Start and the pick alone: nothing read from the sim or a plan is booked.</summary>
+    private BookingValues? ValuesToBook() =>
+        _flight is { Start: { To: { } to } start, State.Pick: { } pick }
+            ? new(start.From, to, pick.Registration, pick.Callsign, pick.DepartureTime, Tools.Online(start.Scenario), pick.Row)
+            : null;
+
+    /// <summary>
+    /// The one press of a flight: true only once it is in the file. A save that fails leaves the flight marked as pressed,
+    /// which is wrong towards not pressing.
+    /// </summary>
+    /// <param name="site">Where the window that asks is: the press is for the airline saved now, or for none.</param>
+    public bool MayBook(string id, BookingSite site, BookingValues read, DateTimeOffset now)
+    {
+        if (!BookingWanted(id) || _flight is not { } flight || flight.State.Booking is { PressedAt: not null, RetryAt: null }) return false;
+        // Switched off since the window opened: the press is the pilot's.
+        if (!Settings.BookForMe) return Held(BookingAt.Yours);
+        if (!string.Equals(Settings.Airline!.Host, site.Start.Host, StringComparison.OrdinalIgnoreCase)) return Held(BookingAt.NotPressed);
+        if (flight.Active) return Held(BookingAt.Moved);
+        if (_recorder.Store is ReopeningStore { IsOpen: false } || (_recorder.Failed && !_recorder.Flush(now))) return Held(BookingAt.NotRecorded);
+        if (read != ValuesToBook()) return Held(BookingAt.NotPressed);
+        flight.State.Booking = new(now, null, null, Again: flight.State.Booking?.PressedAt is not null);
+        _recorder.Touch();
+        if (!_recorder.Flush(now)) return Held(BookingAt.NotRecorded);
+        return true;
+
+        bool Held(BookingAt why)
+        {
+            Booking(id, new(why), now);
+            return false;
+        }
+    }
+
+    /// <summary>
+    /// The pilot's "Try again": allowed while the booking ask is open, no booking number is known and wayPoint is not at
+    /// it. With the press used, one more is allowed, and only after a look that finds no booking.
+    /// </summary>
+    public CommandResult RetryBooking(string id, DateTimeOffset now)
+    {
+        if (!BookingWanted(id) || !Settings.BookForMe || _flight is not { } flight) return CommandResult.NoAsk;
+        if (_booking is { } held && held.FlightId == id && (held.Step.Works || held.Step.Waits)) return CommandResult.BookingBusy;
+        if (flight.State.Booking is not { PressedAt: not null } record) return CommandResult.Ok;
+        flight.State.Booking = record with { RetryAt = now };
+        _recorder.Touch();
+        if (_recorder.Flush(now)) return CommandResult.Ok;
+        flight.State.Booking = record;
+        return CommandResult.StoreUnavailable;
+    }
+
+    /// <summary>A step of the window's job. Each change is kept as an event: its name and time only.</summary>
+    public void Booking(string id, BookingStep step, DateTimeOffset now)
+    {
+        if (!BookingAskOpen(id) || (!BookingWanted(id) && _flight!.State.Booking?.Number is null)) return;
+        // With the press used and no number the booking may exist: nothing may invite a second one.
+        if (step.At is BookingAt.Closed or BookingAt.NoRuntime or BookingAt.Limited && _flight!.State.Booking is { PressedAt: not null, Number: null })
+            step = new(BookingAt.CantTell);
+        var changed = _booking is not { } held || held.FlightId != id || held.Step.At != step.At;
+        _booking = (id, step);
+        if (changed && !_rowsUnread && Plan is { } plan) Apply(plan.BookingSaid(step.At, now), now);
+    }
+
+    /// <summary>The booking page with its number was seen.</summary>
+    public bool Booked(string id, string number, DateTimeOffset now)
+    {
+        if (!BookingWanted(id) || _flight is not { } flight) return false;
+        flight.State.Booking = new(flight.State.Booking?.PressedAt, number, now);
+        _recorder.Touch();
+        if (_booking is not { Step.At: BookingAt.Booked } said || said.FlightId != id) Booking(id, new(BookingAt.Booked), now);
+        if (Plan is { } plan) Apply(plan.BookedInVamsys(now), now);
+        _recorder.Flush(now);
+        return true;
+    }
+
+    /// <summary>What the booking ask shows. It needs only the open ask: a finished job's words stay.</summary>
+    public BookingStep? BookingStepOf(string id)
+    {
+        if (!BookingAskOpen(id)) return null;
+        if (_booking is { } b && b.FlightId == id) return b.Step;
+        var record = _flight!.State.Booking;
+        return record switch
+        {
+            { Number: not null } => new(BookingAt.NoPlanYet),
+            { PressedAt: not null } => new(BookingAt.CantTell),
+            _ => null,
+        };
+    }
+
+    /// <summary>Nothing is said of a job that is over.</summary>
+    public void DropBooking() => _booking = null;
+}

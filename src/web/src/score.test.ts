@@ -1,0 +1,253 @@
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+import { firstFlight, MISSING_WORDS, noteText, ordinal, PART_NAMES, REASON_WORDS, scorePanel, touchdownSay, verdicts } from './score.ts';
+import type { Debrief, Note, Part, Score } from './state.ts';
+import { loadDebrief } from './testing/snapshots.ts';
+
+const scored = () => loadDebrief('scored');
+const why = (d: Debrief, score: Score, id: string) => scorePanel(d, score).parts.find((p) => p.name === PART_NAMES[id as Part['id']])!.why;
+
+const note = (topic: Note['topic'], values: Note['values'] = {}, history: Note['history'] = null, count: number | null = null, ofLast: number | null = null): Note =>
+  ({ kind: topic === 'slowEarlier' || topic === 'descentLate' ? 'try' : 'good', topic, values, history, count, ofLast });
+
+const NOTES: Note[] = [
+  note('goAround', { goArounds: 1, stable1000: 1 }), note('goAround', { goArounds: 2, stable1000: 1 }), note('goAround', { goArounds: 1, stable1000: 0 }),
+  note('stableBoth'), note('stableBoth', {}, 'streak', 5), note('stableBoth', {}, 'allRecent', 10),
+  note('inBand', { rate: 150 }), note('inBand', { rate: 150 }, 'streak', 5), note('inBand', { rate: 150 }, 'allRecent', 10),
+  note('slowEarlier', { steady500: 1 }, 'firstFlight'), note('slowEarlier', { steady500: 0 }, 'tonightOnly'),
+  note('slowEarlier', { steady500: 1 }, 'lastFive', 4, 5), note('slowEarlier', { steady500: 1 }), note('descentLate', { minutes: 3 }),
+];
+
+test('a scored flight shows parts, the number in whole points and what it is from', () => {
+  const d = scored();
+  const landing = scorePanel(d, d.landing!);
+  assert.equal(landing.sub, 'The parts first, then the number. The softest landing is not the best one.');
+  assert.equal(landing.number, String(d.landing!.number));
+  assert.equal(landing.of, 'of 100');
+  assert.equal(landing.from, 'from 3 of 5 parts');
+  assert.deepEqual(landing.parts.map((p) => p.points), ['18', '25', '15', null, null]);
+  assert.equal(landing.parts[0].fill, 50);
+  assert.equal(why(d, d.landing!, 'stable'), 'Stable at 500 ft. At 1,000 ft the speed was still coming back.');
+  assert.equal(why(d, d.landing!, 'rate'), '150 ft/min. Anywhere from 100 to 300 ft/min gets full marks.');
+  assert.equal(why(d, d.landing!, 'attitude'), '3.2° nose up, 1.1° of bank, 1.21 g: all inside the limits.');
+  assert.equal(why(d, d.landing!, 'aiming'), 'wayPoint has no runway data.');
+  assert.deepEqual(landing.cond, [{ icon: 'wind', text: 'Wind 250° 10 kt at touchdown' }]);
+
+  const flight = scorePanel(d, d.flight!);
+  assert.equal(flight.sub, 'Scored on its own. The landing is not counted again here.');
+  assert.equal(why(d, d.flight!, 'plan'), 'Levels as planned. Top of climb as planned, top of descent as planned, counted from take-off.');
+  assert.equal(why(d, d.flight!, 'airTime'), '35 min, as planned, with 8 kt more tailwind than the plan.');
+  assert.equal(why(d, d.flight!, 'fuel'), "wayPoint can't read fuel yet.");
+  assert.deepEqual(flight.cond, [{ icon: 'wind', text: 'Tailwind 23 kt, plan 15 kt' }]);
+  assert.equal(flight.measure.method.startsWith('Method: draft 1.'), true);
+  assert.match(landing.measure.method, /not widened, because crosswind and gusts can't be told/);
+  assert.equal(landing.measure.footer, "Never compared with the airline's points or with other pilots.");
+});
+
+test('parts only and nothing measurable say so', () => {
+  const d = loadDebrief('first');
+  const landing = scorePanel(d, d.landing!);
+  assert.equal(landing.sub, 'The parts, measured tonight. A number comes later.');
+  assert.equal(landing.number, 'Parts only for now');
+  assert.equal(landing.of, null);
+  assert.equal(landing.from, 'A score starts with your fourth flight on a type. This is your first on the XTWN.');
+  d.type = { name: null, number: 2 };
+  assert.match(scorePanel(d, d.landing!).from, /This is your second on this type\.$/);
+  const flight = scorePanel(d, d.flight!);
+  assert.equal(flight.number, "Can't tell");
+  assert.equal(flight.from, 'None of the 4 parts could be measured.');
+  assert.equal(flight.quiet, true);
+});
+
+test('values outside a limit are named with it, and what is missing after the rest', () => {
+  const d = scored();
+  d.metrics['landing.g'].value = 1.6;
+  d.metrics['landing.pitch'].value = -1;
+  d.metrics['landing.bank'].value = -6.2;
+  assert.equal(why(d, d.landing!, 'attitude'), '1.0° nose down, under the 0° mark. 6.2° of bank, over the 5° mark. 1.60 g, over the 1.5 g mark.');
+  d.metrics['landing.g'].value = null;
+  d.metrics['landing.pitch'].value = 4.5;
+  d.metrics['landing.bank'].value = 0.8;
+  d.landing!.parts[2].missing = ['g'];
+  assert.equal(why(d, d.landing!, 'attitude'), '4.5° nose up, 0.8° of bank: inside the limits. G can\'t be told.');
+  d.landing!.parts[0].missing = ['flaps', 'path'];
+  assert.match(why(d, d.landing!, 'stable'), /coming back\. Flaps and path can't be told\.$/);
+});
+
+test('a gate that fails on something else names it, speed first', () => {
+  const d = scored();
+  const failing = (...ids: string[]) => {
+    for (const check of d.gates[0].checks) check.ok = !ids.includes(check.id);
+    return why(d, d.landing!, 'stable');
+  };
+  d.metrics['gate1000.sink'].value = 1200;
+  assert.match(failing('sink'), /At 1,000 ft the sink rate was 1,200 ft\/min\.$/);
+  assert.match(failing('sinkSteady'), /the sink rate was still changing\.$/);
+  assert.match(failing('flaps'), /the flaps or gear were not set yet\.$/);
+  assert.match(failing('path'), /the glide path was off\.$/);
+  assert.match(failing('path', 'speed'), /the speed was still coming back\.$/);
+  d.metrics['gate1000.localiser'].value = 0.8;
+  assert.match(failing('path'), /At 1,000 ft the localiser was off\.$/);
+  d.metrics['gate1000.glideSlope'].value = -0.8;
+  assert.match(failing('path'), /the glide path and localiser were off\.$/);
+  d.metrics['gate1000.speedChange'].value = 0;
+  assert.match(failing('speed'), /the speed was not steady\.$/);
+});
+
+test('on time says that the go-around is not in it', () => {
+  const d = scored();
+  const onTime = d.flight!.parts.find((p) => p.id === 'onTime')!;
+  Object.assign(onTime, { points: 15, reason: null, missing: [] });
+  d.metrics['flight.offBlocksLate'] = { ...d.metrics['flight.airTime'], value: 0 };
+  d.metrics['flight.onBlocksLate'] = { ...d.metrics['flight.airTime'], value: 3 };
+  assert.equal(why(d, d.flight!, 'onTime'), 'Off blocks on time, on blocks 3 min late.');
+  d.metrics['flight.goAroundTime'].value = 12;
+  assert.equal(why(d, d.flight!, 'onTime'), "Off blocks on time, on blocks 3 min late. The go-around's 12 min are not counted.");
+  d.metrics['flight.onBlocksLate'].value = null;
+  onTime.missing = ['onBlocks'];
+  assert.equal(why(d, d.flight!, 'onTime'), "Off blocks on time. On blocks can't be told.");
+});
+
+test('a short window says what was short, and nothing measured promises no number', () => {
+  assert.equal(REASON_WORDS.windowShort, 'Too little time between this height and 100 ft.');
+  const d = loadDebrief('first');
+  assert.equal(scorePanel(d, d.flight!).sub, 'Scored on its own. The landing is not counted again here.');
+  d.landing!.state = 'none';
+  assert.equal(scorePanel(d, d.landing!).sub, '');
+});
+
+test('flew the plan, air time and go-arounds', () => {
+  const d = scored();
+  d.metrics['flight.topOfClimb'].value = d.metrics['flight.topOfClimbPlan'].value! - 1.2;
+  d.metrics['flight.topOfDescent'].value = d.metrics['flight.topOfDescentPlan'].value! + 1.5;
+  d.metrics['flight.level'].value = 27000;
+  assert.equal(why(d, d.flight!, 'plan'),
+    'Level 27,000 ft, planned 25,000 ft. Top of climb 1 min quicker, top of descent 1 min later, counted from take-off.');
+  d.flight!.parts[0].missing = ['levels'];
+  d.metrics['flight.level'].value = null;
+  assert.equal(why(d, d.flight!, 'plan'),
+    "Top of climb 1 min quicker, top of descent 1 min later, counted from take-off. Levels can't be told.");
+
+  d.metrics['flight.airTime'].value = 129;
+  d.metrics['flight.airTimePlan'].value = 129;
+  d.metrics['flight.tailwind'].value = -30;
+  d.metrics['flight.tailwindPlan'].value = -26;
+  assert.equal(why(d, d.flight!, 'airTime'), '2 h 09 min, as planned, with 4 kt more headwind than the plan.');
+  assert.deepEqual(scorePanel(d, d.flight!).cond, [{ icon: 'wind', text: 'Headwind 30 kt, plan 26 kt' }]);
+  d.metrics['flight.goAroundTime'].value = 12;
+  d.metrics['approach.goArounds'].value = 1;
+  assert.match(why(d, d.flight!, 'airTime'), /The go-around's 12 min are not counted\.$/);
+  const landing = scorePanel(d, d.landing!);
+  assert.equal(landing.sub, 'Only the final approach is scored. A go-around never lowers a score.');
+  assert.deepEqual(landing.cond.at(-1), { icon: 'refresh', text: '1 go-around, not scored' });
+});
+
+test('the verdicts say what was looked at, and why where they can\'t', () => {
+  const d = scored();
+  const [high, low] = verdicts(d);
+  assert.deepEqual([high.heading, high.stable, low.heading, low.stable], ['1,000 ft: not yet stable', false, '500 ft: stable', true]);
+  assert.deepEqual(high.rows.map((r) => [r.name, r.off]), [['Speed', true], ['Sink rate', false], ['Configuration', false], ['Path', false]]);
+  assert.equal(high.rows[0].text, '150 kt, still slowing: down 9 kt');
+  assert.equal(low.rows[0].text, '136 kt, steady within 0 kt');
+  assert.equal(low.rows[1].text, '742 ft/min, steady');
+  assert.equal(low.rows[2].text, 'Flaps set, gear down');
+  assert.equal(low.rows[3].text, 'On the glide path');
+
+  for (const gate of d.gates) {
+    gate.stable = null;
+    gate.reason = 'gap';
+    gate.checks = gate.checks.map((c) => ({ ...c, ok: null, reason: c.id === 'path' ? 'noGlideSlope' : 'gap' }));
+  }
+  const [unknown] = verdicts(d);
+  assert.equal(unknown.heading, "1,000 ft: can't tell");
+  assert.equal(unknown.rows[0].text, "Can't tell: the recording has a gap");
+  assert.equal(unknown.rows[3].text, "Against the path: can't tell. No glide path signal was received.");
+});
+
+test('the path row says above or below the glide path', () => {
+  const d = scored();
+  d.gates[0].checks.find((c) => c.id === 'path')!.ok = false;
+  d.metrics['gate1000.glideSlope'].value = 0.8;
+  assert.equal(verdicts(d)[0].rows[3].text, 'Below the glide path');
+  d.metrics['gate1000.glideSlope'].value = -0.8;
+  d.metrics['gate1000.localiser'].value = 0.9;
+  assert.equal(verdicts(d)[0].rows[3].text, 'Above the glide path, off the localiser');
+});
+
+test('every note reads as the plan words it', () => {
+  assert.deepEqual(NOTES.map((n) => [noteText(n).line, noteText(n).history].filter(Boolean).join(' | ')), [
+    'A go-around is a good decision, not a failure. The second approach was stable at 1,000 ft.',
+    'A go-around is a good decision, not a failure. The last approach was stable at 1,000 ft.',
+    'A go-around is a good decision, not a failure.',
+    'Stable at both gates.',
+    'Stable at both gates again. Five in a row now.',
+    'Stable at both gates again. Ten in a row now.',
+    'A tidy arrival at 150 ft/min, inside the healthy band.',
+    'A tidy arrival at 150 ft/min, inside the healthy band. | That is 5 landings in a row inside your healthy band.',
+    'A tidy arrival at 150 ft/min, inside the healthy band. | Your last 10 landings were all inside your healthy band.',
+    "Tonight's approach was fast until 500 ft. Next time, try slowing a little earlier, before the glide path. | From tonight's approach alone: there is no history to compare with yet.",
+    "Tonight's approach was still slowing at 500 ft. Next time, try slowing a little earlier, before the glide path. | From tonight's approach alone.",
+    "Tonight's approach was fast until 500 ft. Next time, try slowing a little earlier, before the glide path. | You were stable by 1,000 ft on 4 of your last 5 approaches.",
+    "Tonight's approach was fast until 500 ft. Next time, try slowing a little earlier, before the glide path.",
+    'Top of descent came 3 min later than the plan. Next time, try starting down at the planned point.',
+  ]);
+  assert.deepEqual([noteText(NOTES[0]).kicker, noteText(NOTES[0]).icon, noteText(NOTES.at(-1)!).kicker, noteText(NOTES.at(-1)!).icon],
+    ['Went well', 'star', 'One thing to try', 'target']);
+});
+
+test('the touchdown line', () => {
+  const d = scored();
+  const say = (rate: number | null) => {
+    d.figures.touchdown!.rateFpm = rate;
+    d.metrics['landing.rate'].value = rate;
+    const line = touchdownSay(d);
+    return line && `${line.strong}${line.rest}`;
+  };
+  assert.equal(say(150), 'Inside the healthy band, 100 to 300 ft/min. Anywhere in the band is a good landing; softer is not better.');
+  assert.equal(say(420), 'Firm, above the healthy band of 100 to 300 ft/min.');
+  assert.equal(say(60), 'Softer than the healthy band of 100 to 300 ft/min. Softer is not better.');
+  assert.equal(say(null), null);
+  // The figure stays where the landing can't be judged; no verdict stands under it.
+  for (const reason of ['simRate', 'gap', 'slew'] as const) {
+    d.figures.touchdown!.rateFpm = 150;
+    Object.assign(d.metrics['landing.rate'], { value: null, reason });
+    assert.equal(touchdownSay(d), null);
+  }
+});
+
+test('the first flight\'s milestones are only those proven', () => {
+  const d = loadDebrief('first');
+  const bare = firstFlight(d)!;
+  assert.equal(bare.sub, 'Your own history starts here.');
+  assert.deepEqual(bare.lines.map((l) => l.name), ['First flight in your logbook', 'First flight on the XTWN', 'Trends after 5 flights']);
+  d.first = { landedAt: 'XEXB', registration: null, connected: true };
+  d.plan = { ...scored().plan!, callsign: 'XMP123' };
+  const full = firstFlight(d)!;
+  assert.equal(full.sub, 'Tonight is compared with the plan. Your own history starts here.');
+  assert.deepEqual(full.lines.map((l) => [l.name, l.when]), [
+    ['First flight in your logbook', 'Tonight, 44 min block'],
+    ['First landing at XEXB', '10:44Z'],
+    ['First flight on the XTWN', 'Tonight'],
+    ['First flight on VATSIM with wayPoint', 'As XMP123'],
+    ['Trends after 5 flights', 'Your notes then compare with your own flights'],
+  ]);
+  assert.equal(firstFlight(scored()), null);
+});
+
+test('every reason, part and missing thing has words, and none scolds', () => {
+  const d = scored();
+  const words = [
+    ...Object.values(REASON_WORDS), ...Object.values(PART_NAMES), ...Object.values(MISSING_WORDS),
+    ...NOTES.flatMap((n) => [noteText(n).line, noteText(n).history ?? '']),
+    ...[d, loadDebrief('first'), loadDebrief('example'), loadDebrief('cant-tell')].flatMap((x) =>
+      [x.landing!, x.flight!].flatMap((s) => {
+        const p = scorePanel(x, s);
+        return [p.sub, p.number, p.from, p.measure.method, ...p.cond.map((c) => c.text), ...p.parts.flatMap((part) => [part.name, part.why])];
+      }).concat(verdicts(x).flatMap((v) => [v.heading, ...v.rows.map((r) => r.text)]))),
+  ];
+  for (const line of words) {
+    assert.equal(typeof line, 'string');
+    assert.doesNotMatch(line.replace('not a failure', ''), /\b(bad|poor|fail(ed|ure)?|butter|hard|unstable|airline)\b|!|undefined|null|NaN/i, line);
+  }
+  assert.deepEqual([1, 2, 3, 4, 11, 21].map(ordinal), ['first', 'second', 'third', '4th', '11th', '21st']);
+});

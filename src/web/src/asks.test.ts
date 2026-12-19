@@ -1,0 +1,45 @@
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+import { askQueue } from './asks.ts';
+import { load } from './testing/snapshots.ts';
+
+const ids = (items: { id: string }[]) => items.map((i) => i.id);
+
+test('one ask is current and the rest wait in order, the sim last', () => {
+  const queue = askQueue(load('plan-make'), { title: 'Start MSFS 2024' });
+  assert.equal(queue.current!.id, 'makePlan');
+  assert.deepEqual(ids(queue.later), ['loadAtOrigin', 'sim']);
+  assert.deepEqual(ids(queue.closed), []);
+});
+
+test('no ask is called one press: the planning ask names two presses in its own words', () => {
+  assert.equal(askQueue(load('plan-make'), null).current!.when, 'Now, in the bar');
+  assert.equal(askQueue(load('plan-picked'), null).current!.when, 'Now, in the bar');
+});
+
+test('a closed ask leaves the count; a later one can be brought forward', () => {
+  const picked = load('plan-picked');
+  const queue = askQueue(picked, { title: 'Start MSFS 2024' });
+  assert.deepEqual([queue.current!.id, ids(queue.later), ids(queue.closed)], ['loadAtOrigin', ['sim'], ['makePlan']]);
+  assert.equal(askQueue(picked, { title: 'Start MSFS 2024' }, 'sim').current!.id, 'sim');
+});
+
+test('a flight with only closed asks has none open', () => {
+  assert.equal(askQueue(load('plan-status-other-flight'), null).current, null);
+  assert.equal(askQueue(load('plan-cruise'), null).current, null);
+});
+
+test('an open ask is current after engine start, and waits while the core is quiet', () => {
+  assert.equal(askQueue(load('vatsim-taxi-out-connect'), null).current!.id, 'connect');
+  for (const front of [null, 'connect']) {
+    const queue = askQueue(load('vatsim-climb-low-connect'), null, front);
+    assert.equal(queue.current, null);
+    assert.ok(ids(queue.later).includes('connect'));
+  }
+});
+
+test('an interrupted flight and a flight on stand raise no Prepare ask', () => {
+  assert.equal(askQueue(load('interrupted-restart'), null).current, null);
+  assert.equal(askQueue(load('vatsim-debrief'), null).current, null);
+});
+

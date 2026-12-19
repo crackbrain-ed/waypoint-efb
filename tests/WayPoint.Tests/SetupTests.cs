@@ -1,0 +1,524 @@
+using WayPoint.Core.Setup;
+
+namespace WayPoint.Tests;
+
+public sealed class SetupTests : IDisposable
+{
+    [Fact]
+    public void Settings_without_apps_open_and_keep_everything()
+    {
+        File.WriteAllText(Path.Combine(_folder.Path, "settings.json"),
+            """{"stored":true,"finishedLater":false,"scenarios":["justFly"],"tools":{"gsx":true},"keepOnTop":true}""");
+        var read = new JsonSettingsStore(_folder.Path, _ => { }).Load()!;
+        Assert.Null(read.Apps);
+        Assert.Equal((true, true, "justFly"), (read.Stored, read.KeepOnTop, read.Scenarios.Single()));
+    }
+
+    [Fact]
+    public void Phone_access_is_off_when_the_file_never_mentions_it()
+    {
+        File.WriteAllText(Path.Combine(_folder.Path, "settings.json"), """{"stored":true,"finishedLater":false,"scenarios":["justFly"],"tools":{}}""");
+        var read = new JsonSettingsStore(_folder.Path, _ => { }).Load()!;
+        Assert.False(read.PhoneAccess);
+        Assert.Null(read.PhoneAddress);
+        Assert.False(SetupSettings.Unread.PhoneAccess);
+        Assert.False(SetupSettings.Empty.PhoneAccess);
+    }
+
+    [Fact]
+    public void Phone_access_and_address_round_trip()
+    {
+        var store = new JsonSettingsStore(_folder.Path, _ => { });
+        Assert.True(store.Save(Plans.Setup with { PhoneAccess = true, PhoneAddress = "192.168.0.20" }));
+        var read = store.Load()!;
+        Assert.Equal((true, "192.168.0.20"), (read.PhoneAccess, read.PhoneAddress));
+    }
+
+    [Fact]
+    public void Apps_go_round_and_an_incomplete_one_is_dropped_with_the_rest_kept()
+    {
+        var store = new JsonSettingsStore(_folder.Path, _ => { });
+        var app = new WayPoint.Core.Apps.PilotApp("volanta", "Volanta", @"C:\Invented\Volanta.exe", "ab", true,
+            WayPoint.Core.Apps.AppMoment.BeforeSim, true);
+        Assert.True(store.Save(Plans.Setup with { Apps = [app, app with { Id = "" }, app with { Path = "" }, app with { Sha256 = "" }] }));
+        var read = store.Load()!;
+        Assert.Equal([app], read.Apps);
+        Assert.Equal(Plans.Setup.Scenarios, read.Scenarios);
+    }
+
+    private readonly TempFolder _folder = new();
+    public void Dispose() => _folder.Dispose();
+
+    [Theory]
+    [InlineData(" 0000000 ", SimBriefIdKind.UserId, "0000000")]
+    [InlineData("example-pilot", SimBriefIdKind.Username, "example-pilot")]
+    [InlineData("12345678", SimBriefIdKind.Username, "12345678")]
+    public void Identifier_digits_are_a_user_id_else_a_username(string typed, SimBriefIdKind kind, string value) =>
+        Assert.Equal((kind, value), (SimBriefIdentity.Parse(typed)!.Kind, SimBriefIdentity.Parse(typed)!.Value));
+
+    [Theory]
+    [InlineData("")]
+    [InlineData("   ")]
+    [InlineData("two words")]
+    [InlineData("tab\there")]
+    public void Identifier_refuses_blank_space_and_control(string typed) => Assert.Null(SimBriefIdentity.Parse(typed));
+
+    [Fact]
+    public void Identifier_refuses_the_overlong() => Assert.Null(SimBriefIdentity.Parse(new string('a', 65)));
+
+    [Fact]
+    public void Masked_identifier_never_contains_the_value()
+    {
+        var id = SimBriefIdentity.Parse("example-pilot")!;
+        Assert.Equal("e…13", id.Masked);
+        Assert.DoesNotContain("example", $"{id}");
+    }
+
+    [Fact]
+    public void Settings_are_replaced_whole_and_read_back()
+    {
+        var store = new JsonSettingsStore(_folder.Path, _ => { });
+        var empty = store.Load();
+        Assert.NotNull(empty);
+        Assert.Equal(SetupSettings.Empty.Stored, empty.Stored);
+        var saved = Plans.Setup with { Proof = new("XEXA", "XEXB", Support.At(0)), Scenarios = ["simbriefOffline"] };
+        Assert.True(store.Save(saved));
+        var read = store.Load();
+        Assert.NotNull(read);
+        Assert.Equal((true, saved.SimBrief, saved.Proof), (read.Stored, read.SimBrief, read.Proof));
+        Assert.Equal(["simbriefOffline"], read.Scenarios);
+        Assert.True(read.Tools["gsx"]);
+        Assert.Equal(["settings.json"], Directory.GetFiles(_folder.Path).Select(Path.GetFileName));
+    }
+
+    [Theory]
+    [InlineData("not json example-pilot")]
+    [InlineData("{}")]
+    public void Unreadable_settings_are_set_aside_and_read_as_no_setup(string text)
+    {
+        List<string> log = [];
+        File.WriteAllText(Path.Combine(_folder.Path, "settings.json"), text);
+        var read = new JsonSettingsStore(_folder.Path, log.Add).Load();
+        Assert.NotNull(read);
+        Assert.False(read.Stored);
+        Assert.True(File.Exists(Path.Combine(_folder.Path, "settings.unreadable.json")));
+        Assert.DoesNotContain(log, line => line.Contains("example-pilot"));
+    }
+
+    [Fact]
+    public void A_folder_that_cannot_be_written_is_a_refusal_not_an_error()
+    {
+        var file = Path.Combine(_folder.Path, "a file");
+        File.WriteAllText(file, "");
+        Assert.False(new JsonSettingsStore(file, _ => { }).Save(Plans.Setup));
+    }
+
+    [Fact]
+    public void Handling_Pegasus_is_on_in_new_settings_and_off_where_the_file_has_no_choice_yet()
+    {
+        Assert.Equal((true, true, true), (SetupSettings.Empty.HandlePegasus, SetupSettings.Empty.SubmitReport, SetupSettings.Empty.SubmitsReport));
+        var store = new JsonSettingsStore(_folder.Path, _ => { });
+        store.Save(Plans.Setup);
+        var path = Path.Combine(_folder.Path, "settings.json");
+        var node = System.Text.Json.Nodes.JsonNode.Parse(File.ReadAllText(path))!.AsObject();
+        node.Remove("handlePegasus");
+        node.Remove("submitReport");
+        File.WriteAllText(path, node.ToJsonString());
+        var read = store.Load()!;
+        Assert.Equal((false, false), (read.HandlePegasus, read.SubmitReport));
+    }
+
+    [Fact]
+    public void A_hand_edited_file_with_only_the_second_switch_submits_nothing()
+    {
+        var store = new JsonSettingsStore(_folder.Path, _ => { });
+        store.Save(Plans.Setup with { SubmitReport = true });
+        var read = store.Load()!;
+        Assert.Equal((true, false), (read.SubmitReport, read.SubmitsReport));
+        Assert.DoesNotContain("submitsReport", File.ReadAllText(Path.Combine(_folder.Path, "settings.json")), StringComparison.OrdinalIgnoreCase);
+    }
+
+    [Fact]
+    public async Task The_second_switch_follows_the_first_and_a_stale_page_changes_nothing()
+    {
+        var store = new JsonSettingsStore(_folder.Path, _ => { });
+        store.Save(Plans.Off);
+        var setup = new WayPoint.App.SetupService(new JsonSettingsStore(_folder.Path, _ => { }), new WayPoint.Core.Plans.PlanReader(null!), new FixedProgramDetector());
+        (bool, bool) Now() => (setup.View().Pegasus.On, setup.View().Pegasus.Submit);
+
+        Assert.Equal((false, false), Now());
+        // While the first is off the second stays off.
+        Assert.Equal(WayPoint.App.SetupResult.Ok, await setup.PegasusSubmitAsync(true, setup.View().Version));
+        Assert.Equal((false, false), Now());
+        Assert.False(setup.Settings.SubmitReport);
+        var old = setup.View().Version;
+        await setup.PegasusAsync(true, old);
+        Assert.Equal((true, false), Now());
+        Assert.Equal(WayPoint.App.SetupResult.SetupChanged, await setup.PegasusSubmitAsync(true, old));
+        Assert.Equal((true, false), Now());
+        await setup.PegasusSubmitAsync(true, setup.View().Version);
+        Assert.Equal((true, true), Now());
+        await setup.PegasusAsync(false, setup.View().Version);
+        Assert.Equal((false, false), Now());
+        await setup.PegasusAsync(true, setup.View().Version);
+        // Off and on again restores what the pilot had.
+        Assert.Equal((true, true), Now());
+        // Which controls have no proven name: the page words them from this. All are proven.
+        Assert.Empty(setup.View().Pegasus.Asks);
+    }
+
+    [Fact]
+    public void A_flow_has_only_ticked_tools_and_SimBrief_only_with_an_identifier()
+    {
+        var setup = Plans.Setup with { Tools = new Dictionary<string, bool> { ["msfs2024"] = true, ["gsx"] = false } };
+        Assert.Equal([ToolId.SimBrief, ToolId.Msfs2024], Tools.Flow(Tools.SimBriefOffline, setup));
+        Assert.Equal([ToolId.Msfs2024], Tools.Flow(Tools.JustFly, setup with { SimBrief = null }));
+    }
+
+    [Fact]
+    public void The_recording_opener_logs_the_address_and_keeps_its_static_id()
+    {
+        List<string> log = [];
+        var opener = new RecordingUrlOpener(log.Add);
+        opener.Open(WayPoint.Core.Plans.SimBriefAddress.Prefill(WayPoint.Core.Session.FlightValues.Resolve(new(Tools.SimBriefOffline, "XEXA", "XEXB", Support.T0), null, null), "wp-abc"));
+        Assert.Equal("wp-abc", opener.LastStaticId);
+        var line = Assert.Single(log);
+        Assert.Contains("orig=XEXA", line);
+        Assert.DoesNotContain("wp-abc", line);
+        Assert.EndsWith("static_id=…", line);
+    }
+
+    [Theory]
+    [InlineData("https://dispatch.simbrief.com/options/custom?orig=XEXA", true)]
+    [InlineData("http://dispatch.simbrief.com/options/custom", false)]
+    [InlineData("https://dispatch.simbrief.com.example.com/", false)]
+    [InlineData("file:///C:/Windows/System32/calc.exe", false)]
+    public void Only_the_planning_page_may_be_opened(string address, bool allowed) =>
+        Assert.Equal(allowed, WayPoint.App.ShellUrlOpener.Allowed(new Uri(address)));
+}
+
+public sealed class VatsimSetupTests : IDisposable
+{
+    private readonly TempFolder _folder = new();
+    public void Dispose() => _folder.Dispose();
+
+    [Theory]
+    [InlineData(" 9000001 ", "9000001")]
+    [InlineData("1", "1")]
+    [InlineData("1234567890", "1234567890")]
+    [InlineData("", null)]
+    [InlineData("12345678901", null)]
+    [InlineData("90 001", null)]
+    [InlineData("abc", null)]
+    [InlineData("-1", null)]
+    [InlineData("١٢٣", null)]
+    public void A_vatsim_id_is_one_to_ten_digits(string typed, string? value) => Assert.Equal(value, VatsimId.Parse(typed)?.Value);
+
+    [Fact]
+    public void An_id_is_kept_and_a_settings_file_without_one_loads_with_neither()
+    {
+        var store = new JsonSettingsStore(_folder.Path, _ => { });
+        Assert.True(store.Save(Plans.Setup));
+        var path = Path.Combine(_folder.Path, "settings.json");
+        var old = System.Text.Json.Nodes.JsonNode.Parse(File.ReadAllText(path))!.AsObject();
+        foreach (var key in old.Select(p => p.Key).Where(k => k.Contains("atsim", StringComparison.OrdinalIgnoreCase)).ToList()) old.Remove(key);
+        File.WriteAllText(path, old.ToJsonString());
+        var read = store.Load()!;
+        Assert.Equal((true, (VatsimId?)null, false), (read.Stored, read.Vatsim, read.VatsimSkipped));
+
+        Assert.True(store.Save(read with { Vatsim = VatsimId.Parse("9000001") }));
+        Assert.Equal("9000001", store.Load()!.Vatsim!.Value);
+    }
+
+    private sealed class Found : IProgramDetector
+    {
+        public IReadOnlyList<DetectedTool> Detect() => [new(ToolId.Msfs2024, true, null), new(ToolId.VPilot, true, null), new(ToolId.Pegasus, true, null)];
+        public string? PegasusLogs() => null;
+        public string? Executable(ToolId tool) => null;
+    }
+
+    private WayPoint.App.SetupService Service()
+    {
+        var reader = new WayPoint.Core.Plans.PlanReader(new WayPoint.Core.Plans.FixtureSimBriefSource(Plans.Folder, () => null), _ => { });
+        return new(new JsonSettingsStore(_folder.Path, _ => { }), reader, new Found(), TimeProvider.System);
+    }
+
+    [Fact]
+    public async Task Skip_then_add_and_a_page_that_showed_older_settings_is_refused()
+    {
+        var setup = Service();
+        var shown = setup.View().Version;
+        Assert.Equal(WayPoint.App.SetupResult.BadVatsimId, await setup.VatsimAsync("x", shown));
+        Assert.Equal(WayPoint.App.SetupResult.Ok, await setup.SkipVatsimAsync(shown));
+        Assert.Equal("skipped", setup.View().Vatsim);
+        Assert.Equal(WayPoint.App.SetupResult.SetupChanged, await setup.VatsimAsync("9000001", shown));
+        Assert.Equal(WayPoint.App.SetupResult.Ok, await setup.VatsimAsync(" 9000001 ", setup.View().Version));
+        Assert.Equal(("saved", "9000001", false), (setup.View().Vatsim, setup.View().VatsimId, setup.Settings.VatsimSkipped));
+    }
+
+    [Fact]
+    public void Tools_chosen_before_vpilot_was_looked_for_gain_it()
+    {
+        var store = new JsonSettingsStore(_folder.Path, _ => { });
+        Assert.True(store.Save(Plans.Setup));
+        var setup = Service();
+        Assert.True(setup.Settings.Tools["vpilot"]);
+    }
+
+    [Fact]
+    public void Tools_chosen_before_Pegasus_was_looked_for_gain_it()
+    {
+        var store = new JsonSettingsStore(_folder.Path, _ => { });
+        Assert.False(Plans.Setup.Tools.ContainsKey("pegasus"));
+        Assert.True(store.Save(Plans.Setup));
+        Assert.True(Service().Settings.Tools["pegasus"]);
+    }
+
+    [Theory]
+    [InlineData("https://airline.example/", true)]
+    [InlineData("https://airline.example/bookings/1", true)]
+    [InlineData("https://other.example/", false)]
+    [InlineData("http://airline.example/", false)]
+    [InlineData("https://airline.example:8443/", false)]
+    [InlineData("https://airline.example./", false)]
+    [InlineData("javascript:alert(1)", false)]
+    [InlineData("https://www.airline.example/", false)]
+    [InlineData("https://a\u0456rline.example/", false)]
+    public void Only_the_saved_airline_host_opens(string address, bool allowed) =>
+        Assert.Equal(allowed, WayPoint.App.ShellUrlOpener.Allowed(new Uri(address), AirlineSite.Parse("airline.example")));
+
+    [Fact]
+    public void The_old_host_no_longer_opens_once_the_saved_one_changed()
+    {
+        AirlineSite? saved = AirlineSite.Parse("airline.example");
+        List<string> log = [];
+        // Only refused addresses go to the real opener: an allowed one would start a browser.
+        var opener = new WayPoint.App.ShellUrlOpener(log.Add) { Airline = () => saved };
+        saved = AirlineSite.Parse("other.example");
+        Assert.False(WayPoint.App.ShellUrlOpener.Allowed(new Uri("https://airline.example/"), saved));
+        opener.Open(new Uri("https://airline.example/"));
+        Assert.Equal("Refused to open an address.", Assert.Single(log));
+    }
+
+    [Fact]
+    public void No_airline_address_opens_without_a_saved_site() =>
+        Assert.False(WayPoint.App.ShellUrlOpener.Allowed(new Uri("https://airline.example/")));
+
+    [Fact]
+    public void The_recording_opener_names_the_airline_address_and_tells_it_from_simbrief()
+    {
+        List<string> log = [];
+        var opener = new RecordingUrlOpener(log.Add) { Airline = () => AirlineSite.Parse("airline.example") };
+        opener.Open(new Uri("https://airline.example/"));
+        Assert.True(opener.LastWasAirline);
+        Assert.Equal("Would open https://airline.example/", Assert.Single(log));
+        opener.Open(new Uri("https://dispatch.simbrief.com/options/custom?orig=XEXA"));
+        Assert.False(opener.LastWasAirline);
+    }
+
+    [Fact]
+    public async Task The_airline_site_is_saved_normalised_skipped_and_versioned()
+    {
+        var service = Service();
+        Assert.Equal("none", service.View().Airline);
+        var v = service.View().Version;
+        Assert.Equal(WayPoint.App.SetupResult.BadAirlineSite, await service.AirlineAsync("not a site", v));
+        Assert.Equal(WayPoint.App.SetupResult.BadAirlineSite, await service.AirlineAsync("http://airline.example", v));
+        Assert.Equal(WayPoint.App.SetupResult.Ok, await service.AirlineAsync("Airline.Example", v));
+        var view = service.View();
+        Assert.Equal("saved", view.Airline);
+        Assert.Equal("https://airline.example", view.AirlineSite);
+        Assert.Equal(WayPoint.App.SetupResult.SetupChanged, await service.AirlineAsync("airline.example", v));
+        Assert.Equal(WayPoint.App.SetupResult.Ok, await service.SkipAirlineAsync(view.Version));
+        Assert.Equal("skipped", service.View().Airline);
+        Assert.Null(service.View().AirlineSite);
+    }
+
+    [Fact]
+    public async Task Setup_reads_carry_no_id()
+    {
+        var source = new WayPoint.Core.Plans.FixtureSimBriefSource(Plans.Folder, () => "wp-abc");
+        var reader = new WayPoint.Core.Plans.PlanReader(source, _ => { });
+        var setup = new WayPoint.App.SetupService(new JsonSettingsStore(_folder.Path, _ => { }), reader, new Found(), TimeProvider.System);
+        foreach (var reason in new[] { WayPoint.Core.Plans.ReadReason.FirstRunProof, WayPoint.Core.Plans.ReadReason.ConnectionsSave })
+            Assert.Equal(WayPoint.App.SetupResult.Ok, await setup.SimBriefAsync("example-pilot", setup.View().Version, reason, default));
+        Assert.Equal((0, 2), (source.IdReads, source.Reads));
+    }
+}
+
+public sealed class ClosingSetupTests : IDisposable
+{
+    private readonly TempFolder _folder = new();
+    public void Dispose() => _folder.Dispose();
+
+    /// <summary>Found: everything but Pegasus until the test says otherwise.</summary>
+    private sealed class Finder : IProgramDetector
+    {
+        public bool Pegasus;
+        public IReadOnlyList<DetectedTool> Detect() =>
+            new FixedProgramDetector().Detect().Select(d => d.Id == ToolId.Pegasus ? d with { Found = Pegasus } : d).ToList();
+        public string? PegasusLogs() => null;
+        public string? Executable(ToolId tool) => null;
+    }
+
+    private readonly Finder _finder = new();
+
+    private WayPoint.App.SetupService Service(ISettingsStore? store = null) => new(store ?? new JsonSettingsStore(_folder.Path, _ => { }),
+        new WayPoint.Core.Plans.PlanReader(new NoSimBrief(), _ => { }), _finder, TimeProvider.System);
+
+    private static async Task Tick(WayPoint.App.SetupService setup, params string[] ticked) =>
+        Assert.Equal(WayPoint.App.SetupResult.Ok, await setup.ToolsAsync(ticked, setup.View().Version));
+
+    private static readonly string[] All = ["msfs2024", "gsx", "any2gsx", "activeSky", "vpilot"];
+
+    private static Task<WayPoint.App.SetupResult> On(WayPoint.App.SetupService setup, bool on = true) => setup.ClosingAsync(on, setup.View().Version);
+
+    private static Task<WayPoint.App.SetupResult> Keep(WayPoint.App.SetupService setup, string id, bool close) =>
+        setup.ClosingToolAsync(id, close, setup.View().Version);
+
+    private static List<(string, bool)> Ticks(WayPoint.App.SetupService setup) => setup.View().Closing.Tools.Select(t => (t.Id, t.Close)).ToList();
+
+    private static List<(string, bool)> Starts(WayPoint.App.SetupService setup) => setup.View().Starting.Tools.Select(t => (t.Id, t.Start)).ToList();
+
+    [Fact]
+    public async Task Starting_is_on_for_a_file_from_before_it_and_everything_else_reads_as_before()
+    {
+        var store = new JsonSettingsStore(_folder.Path, _ => { });
+        Assert.True(store.Save(Plans.Setup with { CloseTools = true, KeepOpen = ["activeSky"] }));
+        var path = Path.Combine(_folder.Path, "settings.json");
+        var old = System.Text.Json.Nodes.JsonNode.Parse(File.ReadAllText(path))!.AsObject();
+        Assert.True(old.Remove("startTools"));
+        Assert.True(old.Remove("dontStart"));
+        File.WriteAllText(path, old.ToJsonString());
+        var setup = Service();
+        Assert.True(setup.Settings.StartTools);
+        Assert.True(setup.Settings.CloseTools);
+        Assert.Equal(["activeSky"], setup.Settings.KeepOpen!);
+        Assert.Equal(Plans.Setup.SimBrief, setup.Settings.SimBrief);
+        await Task.CompletedTask;
+    }
+
+    [Fact]
+    public async Task Only_the_exceptions_to_starting_are_stored_and_only_for_a_startable_tool()
+    {
+        var setup = Service();
+        await Tick(setup, All);
+        Assert.Equal([("activeSky", true), ("msfs2024", true), ("vpilot", true)], Starts(setup));
+        Assert.Equal([ToolId.ActiveSky, ToolId.Msfs2024, ToolId.VPilot], setup.ToStart);
+        Assert.Equal(WayPoint.App.SetupResult.Ok, await setup.StartingToolAsync("vpilot", false, setup.View().Version));
+        Assert.Equal(["vpilot"], Service().Settings.DontStart!);
+        Assert.Equal([ToolId.ActiveSky, ToolId.Msfs2024], setup.ToStart);
+        var shown = setup.View().Version;
+        foreach (var id in new[] { "gsx", "any2gsx", "simbrief", "x", null })
+            Assert.Equal(WayPoint.App.SetupResult.UnknownTool, await setup.StartingToolAsync(id!, false, shown));
+        Assert.Equal(WayPoint.App.SetupResult.Ok, await setup.StartingAsync(false, shown));
+        Assert.Empty(setup.ToStart);
+        Assert.Equal(WayPoint.App.SetupResult.SetupChanged, await setup.StartingAsync(true, shown));
+        Assert.False(setup.Settings.StartTools);
+    }
+
+    [Fact]
+    public async Task It_is_off_until_switched_on_and_for_a_file_from_before_it()
+    {
+        var store = new JsonSettingsStore(_folder.Path, _ => { });
+        Assert.True(store.Save(Plans.Setup));
+        var path = Path.Combine(_folder.Path, "settings.json");
+        var old = System.Text.Json.Nodes.JsonNode.Parse(File.ReadAllText(path))!.AsObject();
+        Assert.True(old.Remove("closeTools"));
+        Assert.True(old.Remove("keepOpen"));
+        File.WriteAllText(path, old.ToJsonString());
+        var setup = Service();
+        Assert.Equal((false, false), (setup.View().Closing.On, setup.Settings.CloseTools));
+        Assert.Empty(setup.ToClose);
+        await Task.CompletedTask;
+    }
+
+    [Fact]
+    public async Task On_starts_with_every_found_and_ticked_tool_and_never_the_sim()
+    {
+        var setup = Service();
+        await Tick(setup, "msfs2024", "gsx", "activeSky", "vpilot", "pegasus");
+        Assert.Empty(setup.ToClose);
+        Assert.Equal(WayPoint.App.SetupResult.Ok, await On(setup));
+        Assert.Equal([ToolId.Gsx, ToolId.ActiveSky, ToolId.VPilot], setup.ToClose);
+        Assert.Equal([("gsx", true), ("activeSky", true), ("vpilot", true)], Ticks(setup));
+    }
+
+    [Fact]
+    public async Task An_unticked_exception_survives_off_on_and_a_restart_and_a_later_tool_is_ticked()
+    {
+        var setup = Service();
+        await Tick(setup, All);
+        await On(setup);
+        Assert.Equal(WayPoint.App.SetupResult.Ok, await Keep(setup, "activeSky", false));
+        await On(setup, false);
+        Assert.Empty(setup.ToClose);
+        await On(setup);
+
+        var again = Service();
+        Assert.Equal([ToolId.Any2Gsx, ToolId.Gsx, ToolId.VPilot], again.ToClose);
+        Assert.Contains(("activeSky", false), Ticks(again));
+        Assert.Equal(["activeSky"], again.Settings.KeepOpen!);
+
+        _finder.Pegasus = true;
+        again.Look();
+        Assert.Contains(ToolId.Pegasus, again.ToClose);
+
+        Assert.Equal(WayPoint.App.SetupResult.Ok, await Keep(again, "activeSky", true));
+        Assert.Contains(ToolId.ActiveSky, again.ToClose);
+        Assert.Empty(again.Settings.KeepOpen!);
+    }
+
+    [Fact]
+    public async Task An_unknown_id_in_the_file_is_ignored()
+    {
+        Assert.True(new JsonSettingsStore(_folder.Path, _ => { }).Save(Plans.Setup with { CloseTools = true, KeepOpen = ["other", "msfs2024", "gsx"] }));
+        var setup = Service();
+        Assert.Equal([ToolId.Any2Gsx, ToolId.ActiveSky, ToolId.VPilot], setup.ToClose);
+        await Task.CompletedTask;
+    }
+
+    [Theory]
+    [InlineData("msfs2024")]
+    [InlineData("simbrief")]
+    [InlineData("wayPoint")]
+    [InlineData(null)]
+    public async Task Only_a_closable_tool_has_a_tick(string? id)
+    {
+        var setup = Service();
+        var before = setup.View().Version;
+        Assert.Equal(WayPoint.App.SetupResult.UnknownTool, await setup.ClosingToolAsync(id!, false, before));
+        Assert.Equal(before, setup.View().Version);
+    }
+
+    [Fact]
+    public async Task A_second_page_with_the_same_version_is_refused_and_changes_nothing()
+    {
+        var setup = Service();
+        await Tick(setup, All);
+        var shown = setup.View().Version;
+        Assert.Equal(WayPoint.App.SetupResult.Ok, await setup.ClosingAsync(true, shown));
+        Assert.Equal(WayPoint.App.SetupResult.SetupChanged, await setup.ClosingAsync(false, shown));
+        Assert.Equal(WayPoint.App.SetupResult.SetupChanged, await setup.ClosingToolAsync("gsx", false, shown));
+        Assert.True(setup.Settings.CloseTools);
+        Assert.Contains(ToolId.Gsx, setup.ToClose);
+    }
+
+    private sealed class Unreadable : ISettingsStore
+    {
+        public int Saves;
+        public SetupSettings? Load() => null;
+        public bool Save(SetupSettings settings) { Saves++; return true; }
+    }
+
+    [Fact]
+    public async Task While_the_file_cant_be_read_it_is_off_and_a_write_is_refused()
+    {
+        var store = new Unreadable();
+        var setup = Service(store);
+        Assert.Empty(setup.ToClose);
+        Assert.Equal(WayPoint.App.SetupResult.Unavailable, await On(setup));
+        Assert.Equal(WayPoint.App.SetupResult.Unavailable, await Keep(setup, "gsx", false));
+        Assert.Equal(0, store.Saves);
+    }
+}

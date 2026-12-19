@@ -1,0 +1,165 @@
+using WayPoint.Core.Booking;
+using WayPoint.Core.Outside;
+using WayPoint.Core.Plans;
+using WayPoint.Core.Session;
+
+namespace WayPoint.App;
+
+/// <summary>Wires the booking window's job and its answers to the session's channel.</summary>
+public sealed partial class SessionWorker
+{
+    /// <summary>The flight being booked in the window and the airline host it was started for.</summary>
+    private (string FlightId, string Host, bool ByHand)? _bookingJob;
+
+    /// <summary>On the session's channel. False when the window is not to be used: the browser is, as before.</summary>
+    private bool Book(FlightSession session, string id, Uri fallback, DateTimeOffset now)
+    {
+        if (_plans is not { Booking: { } window } plans) return false;
+        var told = new BookingTold(this, id, fallback);
+        if (session.BookingJobFor(id, told) is not { } job) return false;
+        told.Site = job.Site;
+        _bookingJob = (id, job.Site.Start.Host, job.ByHand);
+        // An open window keeps what it said: Open vAMSYS only brings it to the front.
+        if (session.BookingStepOf(id) is null or { At: BookingAt.Closed or BookingAt.NoRuntime or BookingAt.CantTell or BookingAt.Limited })
+            session.Booking(id, new(job.Pressed ? BookingAt.CantTell : job.ByHand ? BookingAt.Yours : BookingAt.Opening), now);
+        // One window per site: a reading of the lists, a check or a sign-in goes, and the step looks itself.
+        StopReading();
+        plans.Sessions?.Stop(WayPoint.Core.Pages.SessionSite.Vamsys);
+        window.Book(job);
+        return true;
+    }
+
+    /// <summary>
+    /// "Open vAMSYS" on Fly: the same window without a flight. wayPoint looks at the page the pilot has open, for where the
+    /// airline has them, and does nothing on it.
+    /// </summary>
+    public Task<(CommandResult Result, Snapshot Snapshot)> OpenAirlineAsync() => Command((s, _) =>
+    {
+        if (_plans is not { } plans || plans.Setup.Settings.Airline is not { } airline) return CommandResult.SetupNeeded;
+        if (!s.CanStart) return CommandResult.FlightOpen;
+        if (plans.Booking is not { } window)
+        {
+            plans.Opener.Open(airline.Uri);
+            return CommandResult.Ok;
+        }
+        StopReading();
+        plans.Sessions?.Stop(WayPoint.Core.Pages.SessionSite.Vamsys);
+        var told = new BookingTold(this, "", airline.Uri) { Site = BookingSite.For(airline) };
+        _bookingJob = ("", told.Site.Start.Host, true);
+        window.Book(new("", told.Site, BookingValues.None, false, told) { ByHand = true });
+        return CommandResult.Ok;
+    });
+
+    private void StopReading()
+    {
+        _plans?.Lists?.Stop();
+        _plans?.Events?.Stop();
+        _eventsDue = false;
+    }
+
+    /// <summary>On the session's channel: kept with its time, for the airline saved now.</summary>
+    private void AirportSeen(FlightSession session, string icao, string host, DateTimeOffset now)
+    {
+        if (_plans is not { } plans || plans.Setup.Settings.Airline is not { } airline
+            || !string.Equals(airline.Host, host, StringComparison.OrdinalIgnoreCase)) return;
+        AirlineAirport airport = new(icao, now);
+        session.AirlineAirportSeen(airport);
+        plans.AirlineAirport?.Save(airline, airport);
+    }
+
+    /// <summary>"Try again": the old window goes, and the new job looks for a booking before it does anything.</summary>
+    public Task<(CommandResult Result, Snapshot Snapshot)> RetryBookingAsync(string id) => Command((s, now) =>
+    {
+        var result = s.RetryBooking(id, now);
+        if (result != CommandResult.Ok || _plans is not { Booking: { } window }) return result;
+        var (_, address) = s.OpenPlanPage(id);
+        window.Stop();
+        s.DropBooking();
+        if (address is not null && !Book(s, id, address, now)) _plans.Opener.Open(address);
+        return result;
+    });
+
+    /// <summary>A job ends once its flight no longer wants it, the airline's address changed, or wayPoint may not book any more.</summary>
+    private void BookingJobs()
+    {
+        if (_bookingJob is not { } job || _plans is not { Booking: { } window } plans) return;
+        if ((job.FlightId == "" ? _session.CanStart : _session.BookingWanted(job.FlightId))
+            && string.Equals(plans.Setup.Settings.Airline?.Host, job.Host, StringComparison.OrdinalIgnoreCase)
+            && (job.ByHand || plans.Setup.Settings.BookForMe)) return;
+        _bookingJob = null;
+        window.Stop();
+        // "Booked" stays said; anything else of a job that is over does not.
+        if (_session.BookingStepOf(job.FlightId) is not { At: BookingAt.Booked or BookingAt.NoPlanYet }) _session.DropBooking();
+    }
+
+    /// <summary>Some seconds after the booking page: the one read for the plan.</summary>
+    private void ReadAfterBooking(string id)
+    {
+        var wait = _plans!.BookedWait;
+        _reads.Add(Task.Run(async () =>
+        {
+            try
+            {
+                await Task.Delay(wait, _stop.Token);
+                // The flight may have been cancelled and another started meanwhile: its own follow-up must stay.
+                _work.Writer.TryWrite((s, _) => { if (s.FlightId == id) _followUp = new(id, ReadReason.BookingSeen); });
+            }
+            catch (OperationCanceledException) { }
+        }));
+    }
+
+    private sealed class BookingTold(SessionWorker worker, string id, Uri fallback) : IBookingJobTold
+    {
+        /// <summary>The airline's site of the job, set before the window has it.</summary>
+        public BookingSite Site = null!;
+
+        public void Step(BookingStep step) => worker._work.Writer.TryWrite((s, now) =>
+        {
+            s.Booking(id, step, now);
+            // The booking is there already: one read for its plan, so a matching one carries the flight on.
+            if (step.At == BookingAt.AlreadyBooked && s.BookingStepOf(id) is { At: BookingAt.AlreadyBooked }) worker.ReadAfterBooking(id);
+        });
+
+        public async Task<bool> MayPressAsync(BookingValues read)
+        {
+            try
+            {
+                return await worker.Command((s, now) =>
+                {
+                    // A floor between two bookings and a few a day, over all flights.
+                    var calls = worker._plans?.Outside;
+                    if (calls?.Until(OutsideSite.VamsysBooking) is { } until)
+                    {
+                        s.Booking(id, new(BookingAt.Limited, Shown: OutsideCalls.Words(OutsideSite.VamsysBooking, until)), now);
+                        return false;
+                    }
+                    if (!s.MayBook(id, Site, read, now)) return false;
+                    calls?.Take(OutsideSite.VamsysBooking);
+                    return true;
+                });
+            }
+            catch (OperationCanceledException) { return false; }
+        }
+
+        public void Booked(string number) => worker._work.Writer.TryWrite((s, now) =>
+        {
+            if (s.Booked(id, number, now)) worker.ReadAfterBooking(id);
+        });
+
+        public void At(string icao) => worker._work.Writer.TryWrite((s, now) => worker.AirportSeen(s, icao, Site.Start.Host, now));
+
+        public void NoWindow() => worker._work.Writer.TryWrite((s, now) =>
+        {
+            if (id == "")
+            {
+                worker._plans?.Opener.Open(fallback);
+                return;
+            }
+            // Not for another airline than the one saved now: its site is not opened, so it is not said to be.
+            if (!s.BookingWanted(id)
+                || !string.Equals(worker._plans?.Setup.Settings.Airline?.Host, Site.Start.Host, StringComparison.OrdinalIgnoreCase)) return;
+            worker._plans?.Opener.Open(fallback);
+            s.Booking(id, new(BookingAt.NoRuntime), now);
+        });
+    }
+}

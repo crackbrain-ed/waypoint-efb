@@ -1,0 +1,99 @@
+using WayPoint.Core.Network;
+using WayPoint.Core.Session;
+using WayPoint.Core.Setup;
+
+namespace WayPoint.App;
+
+/// <summary>Wires the filing window's job and its answers to the session's channel.</summary>
+public sealed partial class SessionWorker
+{
+    /// <summary>The flight being filed in the window and the VATSIM ID it was started under.</summary>
+    private (string FlightId, VatsimId Id)? _filingJob;
+    /// <summary>How often a job was stopped here: what a stopped one still says is dropped.</summary>
+    private int _filingStops;
+
+    /// <summary>On the session's channel, after each piece of work: a job that is over ends, and a due one starts.</summary>
+    private void FilingJobs(FlightSession session, DateTimeOffset now)
+    {
+        if (_plans is not { Filing: { } window } plans) return;
+        if (_filingJob is { } job && (!session.FilingHeld(job.FlightId) || plans.Setup.Settings.Vatsim != job.Id))
+        {
+            _filingJob = null;
+            _filingStops++;
+            window.Stop();
+            // A window stopped from here tells the flight nothing itself.
+            session.FilingStopped(job.FlightId);
+        }
+        if (session.FlightId is not { } id) return;
+        var told = new FilingTold(this, id);
+        if (session.FilingDue(told, now) is { } due) File(window, told, due);
+    }
+
+    /// <summary>On the session's channel.</summary>
+    private void File(IFilingHandOver window, FilingTold told, FilingJob job)
+    {
+        if (_plans is not { Setup.Settings.Vatsim: { } vatsim }) return;
+        told.PlanId = job.PlanId;
+        _filingJob = (job.FlightId, vatsim);
+        // One window per site: the check's or the sign-in's goes, and the step looks itself.
+        _plans.Sessions?.Stop(WayPoint.Core.Pages.SessionSite.Vatsim);
+        window.File(job);
+    }
+
+    /// <summary>The filing ask's button: wayPoint's window, or what it always did.</summary>
+    /// <param name="site">The airline's site, or myVATSIM in the pilot's browser, whatever wayPoint does itself.</param>
+    public Task<(CommandResult Result, Snapshot Snapshot)> OpenFilingAsync(string id, bool site = false) => Command((s, _) =>
+    {
+        var window = _plans?.Filing;
+        var told = new FilingTold(this, id);
+        var (result, address, job) = s.OpenFilingWindow(id, site || window is null, told);
+        if (job is not null)
+        {
+            // Without a runtime the press does what it did before wayPoint had a window.
+            // With the press used, the page without the values.
+            told.Fallback = s.FilingRecordOf?.PressedAt is null ? s.OpenFiling(id).Address : job.Address;
+            File(window!, told, job);
+        }
+        else if (address is not null) _plans?.Opener.Open(address);
+        return result;
+    });
+
+    private sealed class FilingTold(SessionWorker worker, string id) : IFilingJobTold
+    {
+        /// <summary>Set before the window has the job.</summary>
+        public string PlanId = "";
+        /// <summary>The page to open when there is no window and the pilot pressed for one.</summary>
+        public Uri? Fallback;
+        private readonly int _stops = worker._filingStops;
+
+        private bool Stopped => _stops != worker._filingStops;
+
+        public void Step(FilingStep step) => worker._work.Writer.TryWrite((s, _) =>
+        {
+            if (!Stopped) s.FilingStepped(id, step);
+        });
+
+        public async Task<bool> MayPressAsync()
+        {
+            try
+            {
+                // The ID can change before the job is stopped: no press under another one.
+                return await worker.Command((s, now) => !Stopped && worker._filingJob is { } job
+                    && worker._plans?.Setup.Settings.Vatsim == job.Id && s.MayFile(id, PlanId, now));
+            }
+            catch (Exception e)
+            {
+                // No answer is a no: the window never presses on one.
+                worker._log?.Invoke($"VATSIM filing: the press could not be asked for ({e.GetType().Name})");
+                return false;
+            }
+        }
+
+        public void NoWindow() => worker._work.Writer.TryWrite((s, _) =>
+        {
+            if (Stopped || !s.FilingHeld(id)) return;
+            if (Fallback is not null) worker._plans?.Opener.Open(Fallback);
+            s.FilingStepped(id, new(FilingAt.NoRuntime));
+        });
+    }
+}

@@ -1,0 +1,116 @@
+using WayPoint.Core.Session;
+
+namespace WayPoint.Core.Insights;
+
+/// <summary>A number with what it was worked out from: <paramref name="Counted"/> values could be told out of <paramref name="Of"/>.</summary>
+public sealed record Figure(double? Value, int Counted, int Of);
+
+/// <summary>Stable at 1,000 ft. "Not yet" and "can't tell" stay apart.</summary>
+public sealed record StableShare(int Stable, int Judged, int CantTell);
+
+/// <summary>A score as a row or a point shows it. State is scored, partsOnly or none.</summary>
+public sealed record ScoreSummary(string State, int? Number);
+
+/// <param name="Method">"insights 1".</param>
+/// <param name="Today">The PC's local date, by the session's clock.</param>
+/// <param name="Unreadable">Completed flights left out because their rows can't be read.</param>
+/// <param name="Through">The local date of the newest flight.</param>
+public sealed record InsightsView(
+    string Method, string ScoreMethod, DateTimeOffset Now, DateOnly Today, int Flights, int Unreadable, DateOnly? Through,
+    BandView Band, HomeView Home, YouView You, IReadOnlyList<TypeCard> Types, AirportsView Airports, EveningsView Evenings,
+    IReadOnlyList<LogRow> Logbook, CoachingView Coaching, ImportedView? Imported);
+
+public sealed record HomeView(WeekView Week, IReadOnlyList<ScorePoint> Scores);
+
+/// <summary>The last 7 local days. <paramref name="Latest"/> is the newest flight of all.</summary>
+public sealed record WeekView(int Flights, int RatesJudged, int InBand, int ApproachesJudged, int Stable, LeadFlight? Latest);
+public sealed record LeadFlight(DateOnly Date, string? From, string? To, double? Rate, bool? Stable1000);
+public sealed record ScorePoint(string Id, DateOnly Date, int? Landing, int? Flight, double? Median);
+
+public sealed record YouView(
+    DateOnly? Since, int Online, int ScenarioUnknown, Figure BlockMinutes, DateOnly LatelySince, double LatelyMinutes,
+    RateView Rate, StableShare Stable, int Airports, TrendView Trend, IReadOnlyList<Square> Squares, CalendarView Calendar,
+    HoursView Hours, IReadOnlyList<Milestone> Milestones, NextMilestone? Next, AircraftHours ByAircraft);
+
+/// <param name="First10">This and the range are null below 20 told rates.</param>
+public sealed record RateView(Figure Last10, double? First10, double? RangeFrom, double? RangeTo);
+
+/// <param name="Points">A point per told rate, oldest first.</param>
+/// <param name="Of">Flights the chart is over.</param>
+public sealed record TrendView(IReadOnlyList<TrendPoint> Points, int Of);
+public sealed record TrendPoint(string Id, DateOnly Date, double Rate, bool InBand, double? Median, bool Latest, bool Best);
+public sealed record Square(DateOnly Date, bool? High, bool? Low, bool Latest);
+
+public sealed record CalendarView(DateOnly From, DateOnly To, IReadOnlyList<DayCount> Days);
+/// <param name="Imported">Imported sessions that began on it.</param>
+public sealed record DayCount(DateOnly Date, int Flights, int Imported);
+
+/// <summary>Flights by weekday (0 is Monday) and two hour block of the local Start.</summary>
+public sealed record HoursView(int FirstHour, int LastHour, IReadOnlyList<HourCell> Cells, int NoStart);
+public sealed record HourCell(int Weekday, int Hour, int Flights, int Imported);
+
+/// <summary>Block hours per month, oldest month first, "yyyy-MM".</summary>
+public sealed record AircraftHours(IReadOnlyList<string> Months, IReadOnlyList<MonthSeries> Series);
+/// <param name="Name">The type, or null for a flight whose type can't be told and for the other types.</param>
+public sealed record MonthSeries(string? Name, bool Other, IReadOnlyList<double> Minutes);
+
+/// <param name="Kind">firstFlight, firstLanding, firstType, bandStreak, stableStreak, flights, hours or bestScore.</param>
+public sealed record Milestone(
+    string Kind, DateOnly Date, string? Code = null, string? From = null, string? To = null, double? Value = null,
+    int? Count = null, string? Type = null);
+/// <summary>The next hours mark.</summary>
+public sealed record NextMilestone(int Hours, int ToGo);
+
+/// <param name="Name">The type's code, else the title; null when neither is known.</param>
+public sealed record TypeCard(
+    string Key, string? Name, int Flights, DateOnly FirstFlown, DateOnly LastFlown, Figure BlockMinutes, Figure Rate,
+    StableShare Stable, string FuelReason, IReadOnlyList<RatePoint> Rates, IReadOnlyList<Airframe> Airframes, TrendView Trend);
+public sealed record RatePoint(double Rate, bool InBand);
+public sealed record Airframe(string? Registration, int Flights, Figure BlockMinutes, Figure Rate, DateOnly LastFlown);
+
+public sealed record AirportsView(
+    IReadOnlyList<AirportView> Airports, IReadOnlyList<RouteView> Routes, IReadOnlyList<MapPlace> Places, string? Home);
+/// <param name="Visits">Landings there.</param>
+/// <param name="Flights">Flights from or to it.</param>
+/// <param name="Imported">Imported sessions filed from or to it.</param>
+public sealed record AirportView(
+    string Code, int Visits, int Flights, DateOnly? FirstVisit, Figure Rate, StableShare Stable, Figure TaxiIn, Figure TaxiOut,
+    IReadOnlyList<Visit> Log, int Imported);
+/// <summary>Taxi in of one landing, and taxi out of the next departure from there before another landing there.</summary>
+public sealed record Visit(DateOnly Date, double? In, double? Out);
+/// <summary>Both directions together. <paramref name="Weight"/> is 1 to 4; a local flight has one code twice.</summary>
+public sealed record RouteView(string A, string B, int Flights, Figure BlockMinutes, Figure AgainstPlan, int Weight, bool Local);
+public sealed record MapPlace(string Code, double Lat, double Lon, int Flights);
+
+/// <param name="Median">Of the last 20 told; counted and of are over every flight.</param>
+public sealed record EveningsView(EveningView? Last, IReadOnlyList<EveningBar> Bars, Figure Median, CaughtView Caught);
+/// <summary>Start to pushback of one flight; pieces are minutes from Start and add up to <paramref name="Minutes"/>.</summary>
+public sealed record EveningView(
+    string Id, DateOnly Date, DateTimeOffset Start, DateTimeOffset Pushback, double Minutes, IReadOnlyList<Piece> Pieces,
+    IReadOnlyList<double> NewPlanAt);
+/// <param name="Kind">waypoint, pilot, tool or unknown.</param>
+public sealed record Piece(string Kind, double From, double To);
+public sealed record EveningBar(DateOnly Date, double Minutes, double? Median, bool Latest);
+public sealed record CaughtView(int Catches, int Days, IReadOnlyList<CaughtItem> Items);
+/// <param name="What">A check's id, or planRead for a newer plan.</param>
+public sealed record CaughtItem(DateOnly Date, string What, string? Note, bool StillSo);
+
+/// <param name="To">Null with <paramref name="ToReason"/>: endedElsewhere or noAirport.</param>
+/// <param name="Aircraft">The type as the pages group it.</param>
+public sealed record LogRow(
+    string Id, DateOnly Date, string? From, string? To, string? ToReason, string? Aircraft, string? Registration,
+    string? Callsign, double? BlockMinutes, double? Rate, ScoreSummary Landing, ScoreSummary Flight, bool? Stable1000,
+    bool? Stable500);
+
+/// <param name="Version">The stored goals as this view shows them; a change posts it back.</param>
+/// <param name="Open">True from 20 completed flights.</param>
+public sealed record CoachingView(
+    string Version, bool Open, IReadOnlyList<GoalView> Goals, IReadOnlyList<string> Choices, IReadOnlyList<BandView> Bands,
+    IReadOnlyList<MutedView> Muted);
+/// <param name="Chosen">False for wayPoint's own pick.</param>
+/// <param name="Last">The last five flights it can be judged on, oldest first.</param>
+/// <param name="Unjudged">The flights passed over to find them, which can't be judged.</param>
+public sealed record GoalView(
+    string Id, bool Chosen, double? From, double? To, IReadOnlyList<bool> Last, int Met, int Unjudged, NoteView? Try);
+/// <param name="Until">Null: for good.</param>
+public sealed record MutedView(string Topic, DateOnly? Until);

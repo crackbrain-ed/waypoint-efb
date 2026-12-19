@@ -1,0 +1,258 @@
+import { useEffect, useRef, useState } from 'react';
+import type { CoreError, ListCalls, LockState, PlanPost, StartRequest } from './answer.ts';
+import type { AppCalls } from './components/AddApp.tsx';
+import { FlowsPage } from './components/FlowsPage.tsx';
+import { FirstRun, type SetupCalls } from './components/FirstRun.tsx';
+import { LockContext, type PhoneApi, type PinApi } from './components/LockButton.tsx';
+import { LockScreen } from './components/LockScreen.tsx';
+import { Settings } from './components/Settings.tsx';
+import { PlacesContext, type OwnPage } from './components/NavRail.tsx';
+import { DebriefScreen } from './components/DebriefScreen.tsx';
+import { InsightsPages, type InsightsCalls } from './components/InsightsPages.tsx';
+import type { HistoryCalls } from './useHistory.ts';
+import type { Sub } from './components/InsightsShell.tsx';
+import { FlightScreen, type Answer } from './components/FlightScreen.tsx';
+import { StartScreen } from './components/StartScreen.tsx';
+import { Wallpaper, WallpaperContext } from './components/Wallpaper.tsx';
+import { pageFor } from './page.ts';
+import { draftOf, type StartDraft } from './startFields.ts';
+import type { Debrief, SessionSite, Snapshot } from './state.ts';
+import { AppAnswersContext, ClosingContext } from './useClosing.ts';
+import { useOwnPictures } from './useOwnPictures.ts';
+import { useInputReports } from './useInputReports.ts';
+import { aircraftFor } from './wallpaperAircraft.ts';
+import { useLiveState } from './useLiveState.ts';
+import { applyRoot, lookOf, rootAttributes } from './look.ts';
+import { listenToWindow } from './windowMessages.ts';
+
+export interface Core extends InsightsCalls, AppCalls, HistoryCalls {
+  /** The answer to the notice about one of the pilot's apps. */
+  answerApp: (key: string, start: boolean) => Promise<void>;
+  /** One of the pilot's own wallpapers, and its thumbnail. */
+  wallpaper: (id: string) => Promise<Blob | null>;
+  wallpaperThumb: (id: string) => Promise<Blob | null>;
+  answer: Answer;
+  /** Fetches the real flight's track for a debrief, once, on the pilot's press. */
+  compare?: (flightId: string) => Promise<unknown>;
+  start: (typed: StartRequest) => Promise<void>;
+  /** A look, in the background, whether the pilot is signed in. */
+  checkSessions: () => Promise<void>;
+  checkPlan: () => Promise<void>;
+  lists: ListCalls;
+  /** Shows the site's page to sign in on. */
+  signIn: (site: SessionSite) => Promise<void>;
+  done: (flightId: string) => Promise<void>;
+  cancel: (flightId: string) => Promise<void>;
+  /** "Keep them open", for the countdown that was shown. */
+  keepOpen: (round: number) => Promise<void>;
+  /** "Leave it to me", for the countdown to a press in Pegasus. */
+  leave: (flightId: string, round: number) => Promise<void>;
+  /** "Stop", for the countdown to connecting or disconnecting vPilot. */
+  stopVPilot: (flightId: string, round: number) => Promise<void>;
+  debrief: (flightId: string) => Promise<Debrief>;
+  plan: (flightId: string, what: PlanPost) => Promise<void>;
+  setup: SetupCalls['setup'];
+  postSetup: SetupCalls['postSetup'];
+}
+
+export interface LockCalls {
+  lock: LockState;
+  unlock: (pin: string) => Promise<void>;
+  lockNow: () => void;
+  pin: PinApi;
+  phone: PhoneApi;
+  /** The pilot touched, typed or scrolled: told to the core, at most every 15 s. */
+  input?: () => void;
+}
+
+const noInput = () => {};
+
+/** The page for a snapshot. Which debrief is open is all it remembers between pages. */
+export function AppView({ snapshot, lost, answer, start, lists, checkSessions, checkPlan, signIn, keepOpen, leave, stopVPilot, done, cancel, debrief, plan, setup, postSetup, appChoices, browseApp, answerApp, wallpaper, wallpaperThumb, insights, saveGoals, mute, unmute, compare, history, readHistory, bringIn, dropHistory, removeHistory, lock, unlock, lockNow, pin, phone, input = noInput }:
+  Core & LockCalls & { snapshot: Snapshot | null; lost: boolean }) {
+  const [opened, setOpened] = useState<string | null>(null);
+  const [view, setView] = useState<OwnPage | null>(null);
+  // Where in Insights the pilot is lives here: a debrief or a lock unmounts the page.
+  const [sub, setSub] = useState<Sub>({ tab: 'logbook' });
+  // What was typed on Start lives here, above the lock: it is in memory only and never sent.
+  // Null until something is touched: the card then shows what the offer says, such as what a cancel kept.
+  const [draft, setDraft] = useState<StartDraft | null>(null);
+  useInputReports(lock.pinSet && !lock.locked, input);
+  const page = pageFor(snapshot, opened, view);
+  const under = pageFor(snapshot, opened);
+  // A flight that takes the page puts an open debrief away: it does not come back later.
+  if (snapshot && opened && page === 'flight') setOpened(null);
+  // A flight (or first run) that takes the place under the pages puts the draft away: what was typed was for it. Flows,
+  // Settings, a debrief and a lock keep it. `under`, not `page`: a flight begun elsewhere while Flows shows counts too.
+  // Only as it takes over: the switches on Flows still choose a flow to read while a flight is open.
+  const taken = under === 'flight' || under === 'firstRun';
+  const [wasTaken, setWasTaken] = useState(false);
+  if (!lock.locked && snapshot && taken !== wasTaken) {
+    setWasTaken(taken);
+    if (taken && draft !== null) setDraft(null);
+  }
+
+  const shown = useRef<string | null>(null);
+  useEffect(() => {
+    // While locked the page has a value of its own, so the heading takes the focus after an unlock.
+    if (lock.locked) { shown.current = 'locked'; return; }
+    if (!snapshot) return;
+    if (shown.current && shown.current !== page) document.querySelector<HTMLElement>('.wp-app main h1, .wp-wizard main h1')?.focus();
+    shown.current = page;
+  });
+
+  // Show tips, Reduce movement and panel solidity apply to the whole document; panels are solid without a picture.
+  const look = lookOf(snapshot);
+  const wallpaperDrawn = Boolean(snapshot?.wallpaper);
+  useEffect(() => {
+    applyRoot(document.documentElement, rootAttributes(look, wallpaperDrawn));
+  }, [look.panelOpacity, look.showTips, look.reduceMotion, wallpaperDrawn]);
+
+  // A refused "Keep them open", until the next press, another page, or the end of its countdown and the closing.
+  const [refusal, setRefusal] = useState<{ page: string; round: number; words: string } | null>(null);
+  const on = lock.locked ? 'locked' : page;
+  const running = snapshot?.closing;
+  const asked = running && (running.state === 'countdown' || running.state === 'held' || running.state === 'closing');
+  if (refusal && (refusal.page !== on || !asked || running.round !== refusal.round)) setRefusal(null);
+  // The round whose Keep has no answer yet, and the number of the newest press: only its answer is told.
+  const sending = useRef<number | null>(null);
+  const presses = useRef(0);
+  // A refused "Leave it to me". It is refused because its countdown is over, so it outlives it: until the next press,
+  // another page, another flight or another countdown.
+  const [left, setLeft] = useState<{ page: string; flightId: string; countdown: string; words: string } | null>(null);
+  const counting = snapshot?.pegasus;
+  if (left && (left.page !== on || (snapshot && snapshot.flight?.id !== left.flightId)
+    || (counting && `${counting.step} ${counting.round}` !== left.countdown))) setLeft(null);
+  const leaving = useRef<string | null>(null);
+  const leaves = useRef(0);
+  const leaveIt = (flightId: string, round: number) => {
+    const key = `${flightId} ${round}`;
+    if (leaving.current === key) return;
+    leaving.current = key;
+    const press = ++leaves.current;
+    const countdown = `${counting?.step} ${round}`;
+    setLeft(null);
+    leave(flightId, round)
+      .catch((e: CoreError) => {
+        if (press === leaves.current && e.code !== 'locked') setLeft({ page: on, flightId, countdown, words: e.message });
+      })
+      .finally(() => { if (press === leaves.current) leaving.current = null; });
+  };
+  // A refused Stop, until the next press, another page or another flight. One press for one countdown.
+  const [stopped, setStopped] = useState<{ page: string; flightId: string; round: number; words: string } | null>(null);
+  const countdown = snapshot?.flight?.asks?.find((a) => a.countdown)?.countdown;
+  if (stopped && (stopped.page !== on || (snapshot && snapshot.flight?.id !== stopped.flightId)
+    || (countdown && countdown.round !== stopped.round))) setStopped(null);
+  const stopping = useRef<string | null>(null);
+  const stopIt = (flightId: string, round: number) => {
+    const key = `${flightId} ${round}`;
+    if (stopping.current === key) return;
+    stopping.current = key;
+    setStopped(null);
+    stopVPilot(flightId, round)
+      .catch((e: CoreError) => { if (e.code !== 'locked') setStopped({ page: on, flightId, round, words: e.message }); })
+      .finally(() => { if (stopping.current === key) stopping.current = null; });
+  };
+  const closing = {
+    keep: (round: number) => {
+      // A second press would be refused, and said so, after one that worked.
+      if (sending.current === round) return;
+      sending.current = round;
+      const press = ++presses.current;
+      setRefusal(null);
+      keepOpen(round)
+        .catch((e: CoreError) => {
+          if (press === presses.current && e.code !== 'locked') setRefusal({ page: on, round, words: e.message });
+        })
+        .finally(() => { if (press === presses.current) sending.current = null; });
+    },
+    refused: refusal?.page === on ? refusal.words : null,
+    leave: leaveIt,
+    leaveRefused: left?.page === on ? left.words : null,
+    stop: stopIt,
+    stopRefused: stopped?.page === on ? stopped.words : null,
+  };
+
+  // A refused answer to an app's notice, until the next press, another page or another notice.
+  const [appRefusal, setAppRefusal] = useState<{ page: string; key: string; words: string } | null>(null);
+  if (appRefusal && (appRefusal.page !== on || (snapshot && snapshot.appNotices?.[0]?.key !== appRefusal.key))) setAppRefusal(null);
+  // The notice whose answer is on its way: a second press would be refused after one that worked.
+  const answering = useRef<string | null>(null);
+  const appAnswers = {
+    answer: (key: string, begin: boolean) => {
+      if (answering.current === key) return;
+      answering.current = key;
+      setAppRefusal(null);
+      answerApp(key, begin)
+        .catch((e: CoreError) => { if (e.code !== 'locked') setAppRefusal({ page: on, key, words: e.message }); })
+        .finally(() => { if (answering.current === key) answering.current = null; });
+    },
+    refused: appRefusal?.page === on ? appRefusal : null,
+  };
+  // Locked, only what the lock status told, and never an own picture; before the first snapshot, what it told last.
+  const told = lock.locked ? (lock.wallpaper?.own ? undefined : lock.wallpaper) : snapshot ? snapshot.wallpaper : lock.wallpaper;
+  // The strength under the slider. It replaces only the strength, so it can't bring a picture back in flight.
+  const [preview, setPreview] = useState<number | null>(null);
+  const picture = told && preview !== null ? { ...told, strength: preview } : told;
+  const ownId = told?.own ? told.id : undefined;
+  const ownPictures = useOwnPictures(ownId ? { [ownId]: '1' } : undefined, wallpaper);
+
+  const calls = { setup, postSetup };
+  const appCalls = { appChoices, browseApp };
+  const historyCalls = { history, readHistory, bringIn, dropHistory, removeHistory };
+  const book = view === 'logbook';
+  // A debrief is put away by any place pressed; the Logbook opens on its own tab.
+  const go = (next: OwnPage | null) => {
+    setOpened(null);
+    if (next === 'logbook') setSub({ tab: 'logbook' });
+    setView(next);
+  };
+  const change = (next: (now: StartDraft) => StartDraft) => setDraft((now) => next(now ?? draftOf(snapshot?.offer)));
+  // A Windows notification pressed: the flight at its ask, or the debrief. The setters never change, so once is enough.
+  useEffect(() => listenToWindow((told) => {
+    setView(null);
+    setOpened(told.open === 'debrief' ? told.id : null);
+  }), []);
+
+  const shownPage = () => {
+    // After all the hooks: an early return above them would crash React at the first lock.
+    if (lock.locked) return <LockScreen lock={lock} unlock={unlock} />;
+    if (snapshot && page === 'settings') {
+      return <Settings snapshot={snapshot} lost={lost} wallpaperThumb={wallpaperThumb} {...calls} />;
+    }
+    if (snapshot && page === 'flows') {
+      return <FlowsPage snapshot={snapshot} lost={lost} {...calls} {...appCalls} plan={plan} checkSessions={checkSessions} signIn={signIn}
+        draft={draft ?? draftOf(snapshot.offer)} change={change} />;
+    }
+    if (snapshot && page === 'logbook') {
+      return <InsightsPages snapshot={snapshot} lost={lost} sub={sub} onSub={setSub} onOpen={setOpened} onStart={() => go(null)}
+        insights={insights} saveGoals={saveGoals} mute={mute} unmute={unmute} {...historyCalls} />;
+    }
+    if (snapshot && page === 'firstRun') return <FirstRun {...calls} {...appCalls} {...historyCalls} />;
+    if (snapshot && page === 'start') {
+      return <StartScreen snapshot={snapshot} lost={lost} start={start} signIn={signIn} checkSessions={checkSessions} checkPlan={checkPlan} lists={lists} {...calls}
+        onOpen={setOpened} draft={draft ?? draftOf(snapshot.offer)} change={change} />;
+    }
+    if (snapshot && page === 'debrief') {
+      return <DebriefScreen id={opened!} snapshot={snapshot} lost={lost} load={debrief} done={done} mute={mute} compare={compare} onClose={() => setOpened(null)} book={book} />;
+    }
+    return <FlightScreen snapshot={snapshot} lost={lost} answer={answer} cancel={cancel} onDebrief={setOpened} plan={plan} />;
+  };
+  return (
+    <LockContext.Provider value={{ pinSet: lock.pinSet, lockNow, pin, phone, here: lock.here ?? 'pc' }}>
+      <ClosingContext.Provider value={closing}>
+        <AppAnswersContext.Provider value={appAnswers}>
+          <PlacesContext.Provider value={(to) => { if (snapshot) go(to); }}>
+            <WallpaperContext.Provider value={{ preview, setPreview }}>{shownPage()}</WallpaperContext.Provider>
+            {/* After the page: the styles find it as the page's next sibling. */}
+            <Wallpaper shown={picture} ownUrl={ownId ? ownPictures[ownId] : undefined} aircraft={aircraftFor(picture, snapshot, lock.locked)} />
+          </PlacesContext.Provider>
+        </AppAnswersContext.Provider>
+      </ClosingContext.Provider>
+    </LockContext.Provider>
+  );
+}
+
+export function App() {
+  return <AppView {...useLiveState()} />;
+}

@@ -1,0 +1,95 @@
+using System.Text.Json.Serialization;
+
+namespace WayPoint.Core.Plans;
+
+public sealed record PlanFixView(string Ident, double Lat, double Lon, double? AltitudeFt, double? MinutesFromTakeOff);
+
+public sealed record PlanView(
+    string RequestId, DateTimeOffset MadeAt, DateTimeOffset PickedAt, string From, string To, bool OriginPlaced,
+    string? Alternate, string? Callsign, string? AircraftIcao, string? Registration, double? InitialAltitudeFt,
+    double? BlockFuelKg, double? TakeoffFuelKg, double? LandingFuelKg, int? PaxCount, bool Converted,
+    PlannedTimes Times, IReadOnlyList<PlanFixView> Fixes);
+
+public sealed record LatestPlanView(string RequestId, DateTimeOffset MadeAt, string From, string To, string Verdict);
+
+/// <param name="State">current, otherFlight, any2GsxOther or cantTell.</param>
+public sealed record PlanStatusView(string State, string Line);
+
+/// <param name="State">idle, checking or failed.</param>
+public sealed record PlanReadView(string State, string? Message, DateTimeOffset? At, LatestPlanView? Latest)
+{
+    /// <summary>What is known about the plan the aircraft gets; null while there is nothing to say.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public PlanStatusView? Status { get; init; }
+}
+
+/// <param name="Id">jumpseat, makePlan, submitFiling, refreshPegasus, loadAtOrigin, startPegasus, connect, completePegasus or disconnect.</param>
+/// <param name="State">current, waiting, seen, done or skipped.</param>
+/// <param name="Kind">seen: wayPoint closes it. done: the pilot does.</param>
+public sealed record AskView(
+    string Id, string State, string Kind, string Title, string Line, DateTimeOffset RaisedAt, DateTimeOffset? ClosedAt, string? Fact)
+{
+    /// <summary>The pilot may press Done: every ask of kind done, and every Pegasus ask.</summary>
+    public bool CanDone { get; init; }
+    /// <summary>Off blocks and Pegasus still has to be started: the ask takes the bar with a warning.</summary>
+    public bool Amber { get; init; }
+    /// <summary>On the make-plan ask, while wayPoint's own browser has something to say: working, stopped or booked.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? Window { get; init; }
+    /// <summary>The ask's one filled button, named by what it does in wayPoint's window; null when the thing to do now is not there.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? Open { get; init; }
+    /// <summary>On the booking ask: a booking is there, or may be on its way, so nothing asks for a press.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public bool MayBeBooked { get; init; }
+    /// <summary>On the filing ask: the plan may be filed already, so nothing offers to file it again. Left out when false.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public bool MayBeFiled { get; init; }
+    /// <summary>The booking stopped and "Try again" may be offered; on the filing ask, wayPoint's window works again later. Left out when false.</summary>
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
+    public bool CanRetry { get; init; }
+    /// <summary>Booked, and the plan did not come by itself: the press that reads it is the one to make now. Left out when false.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public bool Reads { get; init; }
+    /// <summary>One value is not the same on the page as in the flight: both sides, with the words around them.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public AskDifference? Differs { get; init; }
+    /// <summary>On the filing ask: wayPoint's own limit, after which it files by itself.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public DateTimeOffset? Until { get; init; }
+    /// <summary>The pilot's press was answered without the new plan: it may be pressed again. Left out when false.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public bool Stalled { get; init; }
+    /// <summary>On the booking ask: an older plan the pilot may take with "Use this plan". It never counts by itself.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public OfferedPlan? Offers { get; init; }
+    /// <summary>One plain line on what wayPoint did or will not do; only with "wayPoint handles Pegasus" on.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? Note { get; init; }
+    /// <summary>wayPoint is about to connect or disconnect vPilot: the ask has one button, Stop.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public AskCountdown? Countdown { get; init; }
+}
+
+public sealed record OfferedPlan(string RequestId, string From, string To, DateTimeOffset MadeAt);
+
+/// <param name="Said">What wayPoint did not do, and why.</param>
+/// <param name="Then">What the pilot does about it, without naming a button.</param>
+public sealed record AskDifference(string Said, string Then, AskDifferenceSide Here, AskDifferenceSide There);
+
+/// <param name="Value">Null or empty: the field is empty there.</param>
+public sealed record AskDifferenceSide(string Name, string? Value);
+
+public sealed record AskCountdown(int Round, int SecondsLeft);
+
+/// <param name="State">waiting, matches, differs or cantTell.</param>
+/// <param name="DistanceNm">From the plan's origin, when the aircraft is elsewhere.</param>
+public sealed record CheckView(string Id, string State, string Note, double? DistanceNm = null);
+
+/// <param name="State">absent, notYet, unavailable, running, done or cantTell.</param>
+public sealed record LoadItemView(string State, string Words);
+
+public sealed record Any2GsxView(bool Answering, string? Phase);
+
+public sealed record LoadingView(
+    LoadItemView Boarding, LoadItemView Refuel, int? Boarded, int? PaxPlanned, double? FuelPlanKg, Any2GsxView? Any2Gsx);

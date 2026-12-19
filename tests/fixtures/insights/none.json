@@ -1,0 +1,140 @@
+{
+  "method": "insights 1",
+  "scoreMethod": "draft 1",
+  "now": "2026-01-10T10:00:00\u002B00:00",
+  "today": "2026-01-10",
+  "flights": 0,
+  "unreadable": 0,
+  "through": null,
+  "band": {
+    "from": 100,
+    "to": 300
+  },
+  "home": {
+    "week": {
+      "flights": 0,
+      "ratesJudged": 0,
+      "inBand": 0,
+      "approachesJudged": 0,
+      "stable": 0,
+      "latest": null
+    },
+    "scores": []
+  },
+  "you": {
+    "since": null,
+    "online": 0,
+    "scenarioUnknown": 0,
+    "blockMinutes": {
+      "value": null,
+      "counted": 0,
+      "of": 0
+    },
+    "latelySince": "2025-12-01",
+    "latelyMinutes": 0,
+    "rate": {
+      "last10": {
+        "value": null,
+        "counted": 0,
+        "of": 0
+      },
+      "first10": null,
+      "rangeFrom": null,
+      "rangeTo": null
+    },
+    "stable": {
+      "stable": 0,
+      "judged": 0,
+      "cantTell": 0
+    },
+    "airports": 0,
+    "trend": {
+      "points": [],
+      "of": 0
+    },
+    "squares": [],
+    "calendar": {
+      "from": "2025-01-11",
+      "to": "2026-01-10",
+      "days": []
+    },
+    "hours": {
+      "firstHour": 8,
+      "lastHour": 22,
+      "cells": [],
+      "noStart": 0
+    },
+    "milestones": [],
+    "next": null,
+    "byAircraft": {
+      "months": [
+        "2025-02",
+        "2025-03",
+        "2025-04",
+        "2025-05",
+        "2025-06",
+        "2025-07",
+        "2025-08",
+        "2025-09",
+        "2025-10",
+        "2025-11",
+        "2025-12",
+        "2026-01"
+      ],
+      "series": []
+    }
+  },
+  "types": [],
+  "airports": {
+    "airports": [],
+    "routes": [],
+    "places": [],
+    "home": null
+  },
+  "evenings": {
+    "last": null,
+    "bars": [],
+    "median": {
+      "value": null,
+      "counted": 0,
+      "of": 0
+    },
+    "caught": {
+      "catches": 0,
+      "days": 0,
+      "items": []
+    }
+  },
+  "logbook": [],
+  "coaching": {
+    "version": "",
+    "open": false,
+    "goals": [],
+    "choices": [
+      "stable",
+      "rate",
+      "descent",
+      "pushback"
+    ],
+    "bands": [
+      {
+        "from": 100,
+        "to": 300
+      },
+      {
+        "from": 100,
+        "to": 250
+      },
+      {
+        "from": 150,
+        "to": 300
+      },
+      {
+        "from": 150,
+        "to": 250
+      }
+    ],
+    "muted": []
+  },
+  "imported": null
+}

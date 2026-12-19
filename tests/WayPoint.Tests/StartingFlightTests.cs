@@ -1,0 +1,297 @@
+using WayPoint.Core.Plans;
+using WayPoint.Core.Recording;
+using WayPoint.Core.Session;
+using WayPoint.Core.Setup;
+using WayPoint.Core.Stages;
+using static WayPoint.Tests.Support;
+
+namespace WayPoint.Tests;
+
+/// <summary>The run of starting programs as the session keeps it: on the flight, over restarts, and on the page.</summary>
+public sealed class StartingFlightTests : IDisposable
+{
+    private readonly TempFolder _folder = new();
+    private FlightStore? _store;
+    private FlightSession _session = null!;
+    private SetupSettings _setup = Plans.Setup with
+    {
+        Tools = Tools.Programs.ToDictionary(Tools.Id, _ => true), Airline = AirlineSite.Parse("airline.example"), Vatsim = VatsimId.Parse("9000001"),
+    };
+    private int _t;
+
+    public StartingFlightTests() => Open();
+
+    public void Dispose()
+    {
+        _store?.Dispose();
+        _folder.Dispose();
+    }
+
+    /// <summary>A session on the file, as a program that has just started.</summary>
+    private void Open(Func<IFlightStore, IFlightStore>? wrap = null)
+    {
+        _store?.Dispose();
+        _store = FlightStore.Open(_folder.Db);
+        _session = new(new FlightRecorder(wrap?.Invoke(_store) ?? _store), new StageRules(), new SessionRules(), setup: () => _setup);
+        _session.ToolsFound(Tools.Programs.ToDictionary(t => t, _ => true));
+    }
+
+    private void Restart(Func<IFlightStore, IFlightStore>? wrap = null)
+    {
+        _session.Shutdown(At(_t));
+        _t += 60;
+        Open(wrap);
+    }
+
+    private string Start(string scenario = Tools.JustFly)
+    {
+        var request = Tools.HasPlan(scenario) ? Plans.Start(scenario, "XMP123") : new StartRequest(scenario, "XEXA", null);
+        Assert.Equal(CommandResult.Ok, _session.Start(request, At(++_t)));
+        _session.BeginStarts(At(_t), TimeSpan.FromSeconds(_t));
+        return _session.FlightId!;
+    }
+
+    /// <summary>One look of the run; every program it is not told about does not run.</summary>
+    private ToolId? Step(Func<ToolId, bool?>? running = null)
+    {
+        _t++;
+        var look = _session.StartLook(TimeSpan.FromSeconds(_t));
+        if (look.Count == 0) return null;
+        return _session.StartStep(look.ToDictionary(t => t, t => running is null ? false : running(t)), new HashSet<ToolId>(),
+            TimeSpan.FromSeconds(_t), TimeSpan.FromSeconds(_t), At(_t))?.Entry.Tool;
+    }
+
+    private FlightView Flight => _session.Snapshot(At(_t)).Flight!;
+    private string States => string.Join(" ", Flight.Starting!.Tools.Select(t => $"{t.Id}:{t.State}"));
+    private string? Ask(string id) => Flight.Asks.SingleOrDefault(a => a.Id == id)?.State;
+
+    [Theory]
+    [InlineData(Tools.JustFly, "activeSky msfs2024")]
+    [InlineData(Tools.SimBriefOffline, "activeSky msfs2024")]
+    [InlineData(Tools.SimBriefVatsim, "activeSky msfs2024 vpilot")]
+    [InlineData(Tools.VamsysOffline, "activeSky msfs2024 pegasus")]
+    [InlineData(Tools.VamsysVatsim, "activeSky msfs2024 vpilot pegasus")]
+    public void Each_scenario_starts_its_own_programs_and_never_GSX_or_Any2GSX(string scenario, string expected)
+    {
+        Start(scenario);
+        _session.Handle(new WayPoint.Core.Sim.SimConnected(At(_t), "MSFS 2024"));
+        List<string> started = [];
+        HashSet<ToolId> running = [];
+        for (var i = 0; i < 10; i++)
+            if (Step(t => running.Contains(t)) is { } tool)
+            {
+                started.Add(Tools.Id(tool));
+                running.Add(tool);
+            }
+        Assert.Equal(expected, string.Join(" ", started));
+    }
+
+    [Fact]
+    public void A_flight_that_began_by_itself_starts_nothing()
+    {
+        _session.Handle(new WayPoint.Core.Sim.SimConnected(At(1), "MSFS 2024"));
+        _session.Handle(new WayPoint.Core.Sim.SimSampled(At(2), Ground(0, true)));
+        _t = 2;
+        Assert.NotNull(_session.FlightId);
+        _session.BeginStarts(At(3), TimeSpan.FromSeconds(3));
+        Assert.Null(Flight.Starting);
+        Assert.Empty(_session.StartLook(TimeSpan.FromSeconds(4)));
+    }
+
+    [Fact]
+    public void GSX_and_Any2GSX_say_With_the_sim_until_they_run()
+    {
+        Start(Tools.SimBriefOffline);
+        _session.ToolsSeen(Tools.Programs.ToDictionary(t => t, _ => (bool?)false));
+        var rows = _session.Snapshot(At(_t)).Tools.ToDictionary(t => t.Id, t => t.State);
+        Assert.Equal(("withSim", "withSim", "waiting"), (rows["gsx"], rows["any2gsx"], rows["msfs2024"]));
+    }
+
+    [Fact]
+    public void The_rows_follow_the_run_and_a_program_closed_later_reads_not_running()
+    {
+        Start();
+        Assert.Equal(ToolId.ActiveSky, Step());
+        string Row(string id) => _session.Snapshot(At(_t)).Tools.Single(t => t.Id == id).State;
+        Assert.Equal("starting", Row("activeSky"));
+        Step(t => t == ToolId.ActiveSky);
+        Assert.Equal("running", Row("activeSky"));
+        // An older poll of the local tools must not undo the newer look.
+        _session.ToolsSeen(Tools.Programs.ToDictionary(t => t, _ => (bool?)false), TimeSpan.FromSeconds(1));
+        Assert.Equal("running", Row("activeSky"));
+        _session.ToolsSeen(Tools.Programs.ToDictionary(t => t, _ => (bool?)false), TimeSpan.FromSeconds(_t + 1));
+        Assert.Equal("notRunning", Row("activeSky"));
+    }
+
+    [Fact]
+    public void A_start_ask_is_current_before_the_plans_and_answering_it_is_remembered()
+    {
+        _setup = _setup with { StartTools = false };
+        var id = Start(Tools.SimBriefOffline);
+        // Not before the programs have been looked for.
+        Assert.Null(Ask("startActiveSky"));
+        Step();
+        Assert.Equal(("current", "waiting", "waiting"), (Ask("startActiveSky"), Ask("startMsfs"), Ask("makePlan")));
+        Assert.Equal("startActiveSky", Flight.Asks[0].Id);
+        Assert.Equal(CommandResult.Ok, _session.SkipAsk(id, AskId.StartActiveSky, At(_t)));
+        Assert.Equal(CommandResult.Ok, _session.DoneAsk(id, AskId.StartMsfs, At(_t)));
+        Assert.Equal(("skipped", "done", "current"), (Ask("startActiveSky"), Ask("startMsfs"), Ask("makePlan")));
+        Assert.Equal(CommandResult.AskClosed, _session.DoneAsk(id, AskId.StartMsfs, At(_t)));
+        Assert.Equal(CommandResult.NoAsk, _session.SkipAsk(id, AskId.StartVpilot, At(_t)));
+        Restart();
+        Step();
+        Assert.Equal(("skipped", "done"), (Ask("startActiveSky"), Ask("startMsfs")));
+    }
+
+    [Fact]
+    public void Restart_while_starting_makes_no_second_attempt()
+    {
+        var id = Start();
+        Assert.Equal(ToolId.ActiveSky, Step());
+        Restart();
+        Assert.Equal(id, _session.FlightId);
+        for (var i = 0; i < 300; i++) Assert.Null(Step());
+        Assert.False(Flight.Starting!.Live);
+        Assert.Equal("activeSky:didntStart msfs2024:left", States);
+        Assert.Equal(("current", "waiting"), (Ask("startActiveSky"), Ask("startMsfs")));
+        Assert.True(Flight.CanCancel);
+        Assert.Equal(CommandResult.Ok, _session.Cancel(id, At(_t)));
+    }
+
+    [Fact]
+    public void A_flight_loaded_after_Start_keeps_its_run_and_is_reopened_from_the_file()
+    {
+        var id = Start();
+        Step();
+        _session.Handle(new WayPoint.Core.Sim.SimConnected(At(++_t), "MSFS 2024"));
+        _session.Handle(new WayPoint.Core.Sim.SimFlightLoaded(At(++_t), false, false));
+        Assert.Equal(id, _session.FlightId);
+        Assert.True(Flight.Starting!.Live);
+        Assert.Equal(ToolId.Msfs2024, Step(t => t == ToolId.ActiveSky));
+        _session.Handle(new WayPoint.Core.Sim.SimClosed(At(++_t)));
+        Assert.True(Flight.Starting!.Live);
+        Restart();
+        Assert.Equal("activeSky:running msfs2024:didntStart", States);
+    }
+
+    [Fact]
+    public void An_interrupted_flight_starts_nothing_more_also_after_Resume()
+    {
+        var id = Start();
+        Step();
+        _session.Handle(new WayPoint.Core.Sim.SimConnected(At(++_t), "MSFS 2024"));
+        _session.Handle(new WayPoint.Core.Sim.SimRunning(At(_t), true));
+        for (var i = 0; i < 5; i++) _session.Handle(new WayPoint.Core.Sim.SimSampled(At(++_t), Ground(0, true)));
+        Assert.True(Flight.Active);
+        _session.Handle(new WayPoint.Core.Sim.SimClosed(At(++_t)));
+        Assert.Null(Flight.Starting);
+        Assert.Null(Step());
+        Restart();
+        _session.Handle(new WayPoint.Core.Sim.SimConnected(At(++_t), "MSFS 2024"));
+        _session.Handle(new WayPoint.Core.Sim.SimRunning(At(_t), true));
+        _session.Handle(new WayPoint.Core.Sim.SimSampled(At(++_t), Ground(0, true)));
+        Assert.Equal(CommandResult.Ok, _session.Resume(id, At(++_t)));
+        for (var i = 0; i < 100; i++) Assert.Null(Step());
+        Assert.Equal("activeSky:didntStart msfs2024:left", States);
+    }
+
+    private void Sim(Func<DateTimeOffset, WayPoint.Core.Sim.SimSignal> signal) => _session.Handle(signal(At(++_t)));
+
+    private void Fly(int seconds, Func<int, WayPoint.Core.Sim.SimSample> sample)
+    {
+        for (var i = 0; i < seconds; i++)
+        {
+            _t++;
+            _session.Handle(new WayPoint.Core.Sim.SimSampled(At(_t), sample(i)));
+            _session.Tick(At(_t));
+        }
+    }
+
+    [Fact]
+    public void A_flight_completed_on_stand_has_nothing_left_to_start()
+    {
+        var id = Start();
+        Assert.Equal(ToolId.ActiveSky, Step());
+        Sim(at => new WayPoint.Core.Sim.SimConnected(at, "MSFS 2024"));
+        Sim(at => new WayPoint.Core.Sim.SimRunning(at, true));
+        Fly(6, _ => Ground());
+        Fly(10, i => Ground(10, true, lon: -25 + i * 1e-5));
+        Fly(60, i => Air(500 + i * 35, i));
+        Fly(10, _ => Ground(30, true, lon: -25));
+        Fly(10, _ => Ground(0, false, lon: -25));
+        Assert.Equal((id, FlightStatus.Completed), (_session.FlightId!, Flight.Status));
+        Assert.Empty(_session.StartLook(TimeSpan.FromSeconds(_t + 60)));
+        _session.Shutdown(At(_t));
+        var stored = _store!.Load(id)!.State.Starts!.Tools;
+        Assert.Equal(["didntStart", "left"], stored.Select(t => t.State));
+    }
+
+    [Fact]
+    public void An_MSFS_found_running_at_the_second_look_raises_no_sim_ask_of_the_page()
+    {
+        var id = Start();
+        Step();
+        Assert.Equal(ToolId.Msfs2024, Step(t => t == ToolId.ActiveSky));
+        _session.StartAnswered(id, ToolId.Msfs2024, WayPoint.Core.Starting.StartResult.AlreadyRunning, TimeSpan.FromSeconds(_t), At(_t));
+        Assert.True(Flight.Starting!.CoversSim);
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void A_read_back_that_fails_once_loses_neither_the_flight_nor_the_plan_nor_the_run(bool loadedMeanwhile)
+    {
+        var id = Start(Tools.SimBriefOffline);
+        _session.PlanArrived(_session.PressedTicket(), Plans.Read("matching.json", SimBriefAddress.StaticId(id)), At(++_t));
+        Assert.NotNull(Flight.Plan);
+        Step();
+        Restart(store => new FailsOnce(store) { FailPlan = true });
+        Assert.Equal(id, _session.FlightId);
+        if (loadedMeanwhile)
+        {
+            _session.Handle(new WayPoint.Core.Sim.SimConnected(At(++_t), "MSFS 2024"));
+            _session.Handle(new WayPoint.Core.Sim.SimFlightLoaded(At(++_t), false, false));
+        }
+        _session.Tick(At(_t += 10));
+        Assert.Equal(id, _session.FlightId);
+        Assert.Equal(("seen", true), (Ask("makePlan")!, Flight.Plan is not null));
+        Assert.Equal("activeSky:didntStart msfs2024:left vpilot:left".Replace(" vpilot:left", ""), States);
+        Restart();
+        Assert.Equal((id, true), (_session.FlightId!, Flight.Plan is not null));
+    }
+
+    [Fact]
+    public void A_file_opened_late_under_a_flight_under_way_drops_the_unused_one()
+    {
+        var unused = Start();
+        _session.Shutdown(At(_t));
+        _store!.Dispose();
+        var locked = true;
+        var reopening = new ReopeningStore(() => locked ? throw new StoreException("store-unavailable", "no") : FlightStore.Open(_folder.Db));
+        _session = new(new FlightRecorder(reopening), new StageRules(), new SessionRules(), setup: () => _setup);
+        _session.Handle(new WayPoint.Core.Sim.SimConnected(At(++_t), "MSFS 2024"));
+        _session.Handle(new WayPoint.Core.Sim.SimRunning(At(_t), true));
+        for (var i = 0; i < 5; i++) _session.Handle(new WayPoint.Core.Sim.SimSampled(At(++_t), Ground(0, true)));
+        var held = _session.FlightId!;
+        locked = false;
+        _session.Tick(At(_t += 20));
+        Assert.Equal(held, _session.FlightId);
+        Assert.NotEqual(unused, held);
+        Assert.Null(Flight.Interruption);
+        _store = null;
+        reopening.Dispose();
+    }
+
+    [Fact]
+    public void A_start_ask_holds_the_bar_and_a_stopped_booking_waits_behind_it()
+    {
+        _setup = _setup with { BookForMe = true };
+        var id = Start(Tools.VamsysOffline);
+        Assert.Equal(ToolId.ActiveSky, Step());
+        _session.StartAnswered(id, ToolId.ActiveSky, WayPoint.Core.Starting.StartResult.NeedsAdmin, TimeSpan.FromSeconds(_t), At(_t));
+        _session.Booking(id, new(WayPoint.Core.Booking.BookingAt.SignedOut), At(_t));
+        Assert.Equal(("current", "waiting"), (Ask("startActiveSky"), Ask("makePlan")));
+        Assert.Equal(CommandResult.Ok, _session.SkipAsk(id, AskId.StartActiveSky, At(_t)));
+        Assert.Equal("current", Ask("makePlan"));
+    }
+}

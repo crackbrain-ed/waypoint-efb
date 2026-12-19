@@ -1,0 +1,699 @@
+using System.Threading.Channels;
+using WayPoint.Core.Aircraft;
+using WayPoint.Core.Closing;
+using WayPoint.Core.Network;
+using WayPoint.Core.Plans;
+using WayPoint.Core.Session;
+using WayPoint.Core.Setup;
+using WayPoint.Core.Sim;
+
+namespace WayPoint.App;
+
+/// <summary>What the plan flow needs beside the session. Without it the worker is Step 2's.</summary>
+public sealed record WorkerPlans(PlanReader Reader, IAny2GsxStatus Any2Gsx, IProgramWatch Watch, IUrlOpener Opener, SetupService Setup)
+{
+    public IVatsimSource? Vatsim { get; init; }
+    public INetworkConnector? Connector { get; init; }
+    public Action<DateTimeOffset>? VatsimStarted { get; init; }
+    public IInstalledAircraft? Installed { get; init; }
+    public WayPoint.Core.Pegasus.IPegasusLog? Pegasus { get; init; }
+    public IPlanHandOver? HandOver { get; init; }
+    public WayPoint.Core.Booking.IBookingHandOver? Booking { get; init; }
+    /// <summary>Filing in wayPoint's own window. Without it the ask opens the browser, as before.</summary>
+    public IFilingHandOver? Filing { get; init; }
+    /// <summary>Reads the airline's flights and aircraft; without it there are no lists.</summary>
+    public WayPoint.Core.Booking.Lists.AirlineListWindow? Lists { get; init; }
+    /// <summary>Reads the airline's events and focus airports, once an evening; without it there are none.</summary>
+    public WayPoint.Core.Events.AirlineEventsWindow? Events { get; init; }
+    /// <summary>The session checks and the sign-in window. Without it nothing is ever checked.</summary>
+    public WayPoint.Core.Pages.SiteSessions? Sessions { get; init; }
+    /// <summary>How long after the booking page the plan is read: vAMSYS made it within about 15 s, seen once.</summary>
+    public TimeSpan BookedWait { get; init; } = TimeSpan.FromSeconds(20);
+    public AircraftMemoryFile? Aircraft { get; init; }
+    /// <summary>SimBrief's public airframe list; without it only its default is offered.</summary>
+    public ProfileShelf? Profiles { get; init; }
+    /// <summary>The pilot's saved airframes, from one start to the next.</summary>
+    public SavedAirframesFile? Airframes { get; init; }
+    /// <summary>Where the airline had the pilot when its page was last read.</summary>
+    public WayPoint.Core.Booking.AirlineAirportFile? AirlineAirport { get; init; }
+    /// <summary>The limits of every call outside; null where none is made.</summary>
+    public WayPoint.Core.Outside.OutsideCalls? Outside { get; init; }
+    /// <summary>Real time for SimBrief's page after Dispatch: never the sim's or a replay's, which can stand still.</summary>
+    public TimeProvider Clock { get; init; } = TimeProvider.System;
+    /// <summary>The longest the scan of the installed aircraft may take before it says "can't tell".</summary>
+    public TimeSpan ScanCap { get; init; } = TimeSpan.FromSeconds(10);
+    /// <summary>Closing the tools once the sim has gone. Without it nothing is ever asked to close.</summary>
+    public ClosingParts? Closing { get; init; }
+    /// <summary>Starting the tools after Start. Without it nothing is ever started.</summary>
+    public StartingParts? Starting { get; init; }
+    /// <summary>Pressing Pegasus's buttons. Without it nothing is ever pressed.</summary>
+    public HandlingParts? Handling { get; init; }
+    /// <summary>Bringing a tool's window forward. Without it Open Pegasus finds nothing.</summary>
+    public WayPoint.Core.Starting.IAppFront? Front { get; init; }
+    /// <summary>Connecting vPilot through wayPoint's plugin. Without it nothing is ever sent.</summary>
+    public VPilotParts? VPilot { get; init; }
+    /// <summary>The pilot's apps. Without it none is ever scanned for, started or closed.</summary>
+    public AppsService? Apps { get; init; }
+}
+
+public sealed record ProfileChoice(string Id, string Name);
+
+/// <param name="State">ready, or cantRead: SimBrief's list is not there, and only its default is sure.</param>
+/// <param name="Remembered">What was sent last for this aircraft, "default" among it; null when nothing was, or it is no longer offered.</param>
+public sealed record ProfilesView(string State, IReadOnlyList<ProfileChoice> Listed, IReadOnlyList<ProfileChoice> Saved, string? Remembered);
+
+/// <param name="Executable">The only program file of a tool that may be asked, or null.</param>
+/// <param name="Clock">Real time, never the replay's: the 30 s are the pilot's.</param>
+public sealed record ClosingParts(
+    IProgramWatch Watch, IToolCloser Closer, Func<ToolId, string?> Executable, WayPoint.Core.Pegasus.IPegasusReport Pegasus, TimeProvider Clock);
+
+/// <summary>The only caller of the session: signals, the 1 s tick and commands go through one channel.</summary>
+public sealed partial class SessionWorker : IAsyncDisposable, ISessionCommands
+{
+    private const int PollSeconds = 5;
+
+    private delegate void Work(FlightSession session, DateTimeOffset now);
+
+    private readonly Channel<Work> _work = Channel.CreateUnbounded<Work>(new UnboundedChannelOptions { SingleReader = true });
+    private readonly CancellationTokenSource _stop = new();
+    private readonly FlightSession _session;
+    private readonly ISimSource _source;
+    private readonly SnapshotHub _hub;
+    private readonly Action<string>? _log;
+    private readonly WorkerPlans? _plans;
+    private readonly List<Task> _reads = [];
+    private CancellationTokenSource _flightReads = new();
+    private int _generation;
+    private string? _reading;
+    private readonly List<ReadReason> _held = [];
+    private Task _sourceTask = Task.CompletedTask;
+    private Task _forward = Task.CompletedTask;
+    private Task _ticks = Task.CompletedTask;
+    private Task _polls = Task.CompletedTask;
+    private Task _network = Task.CompletedTask;
+    private Task _closingLoop = Task.CompletedTask;
+    /// <summary>Used on the session's channel only, so "Keep them open" and the closing can't cross.</summary>
+    private readonly ToolClosing _closing = new();
+    /// <summary>One look at a time, so an older reading is never applied after a newer one.</summary>
+    private readonly SemaphoreSlim _closingTurn = new(1, 1);
+    /// <summary>The waits for asked tools; no turn waits for them.</summary>
+    private readonly System.Collections.Concurrent.ConcurrentBag<Task> _closes = [];
+    private readonly long _closingFrom;
+    /// <summary>The program's, not a flight's. Used on the session's channel only.</summary>
+    private readonly VatsimPace _pace = new();
+    private Task _loop = Task.CompletedTask;
+    /// <summary>Not waited for when stopping: a hung read must not hold the program.</summary>
+    private Task _scan = Task.CompletedTask;
+
+    public SessionWorker(FlightSession session, ISimSource source, SnapshotHub hub, Action<string>? log = null, WorkerPlans? plans = null)
+    {
+        (_session, _source, _hub, _log, _plans) = (session, source, hub, log, plans);
+        _generation = session.Generation;
+        _closingFrom = plans?.Closing?.Clock.GetTimestamp() ?? 0;
+        _startingFrom = plans?.Starting?.Clock.GetTimestamp() ?? 0;
+        _handlingFrom = plans?.Handling?.Clock.GetTimestamp() ?? 0;
+        _vpilotFrom = plans?.VPilot?.Clock.GetTimestamp() ?? 0;
+        if (plans?.Apps is not null) _appStarts.WayPointStarted();
+        if (plans?.Handling is { } handling) session.PegasusNames = handling.Names;
+        if (plans is not null)
+        {
+            plans.Opener.Airline = () => plans.Setup.Settings.Airline;
+            session.ToolsFound(plans.Setup.Found);
+            session.Remember(plans.Aircraft?.Load() ?? AircraftMemory.Empty);
+            if (plans.Connector is not null) session.Connector = plans.Connector;
+            if (plans.HandOver is not null) session.HandOver = plans.HandOver;
+            plans.Setup.Changed = () => _work.Writer.TryWrite((s, now) =>
+            {
+                s.ToolsFound(plans.Setup.Found);
+                s.BindNetwork(now);
+                ForgetSessions();
+            });
+            WireSessions();
+        WireLists();
+        }
+        _hub.Publish(session.Snapshot(source.Clock.GetUtcNow()));
+    }
+
+    public void Start()
+    {
+        var signals = Channel.CreateUnbounded<SimSignal>();
+        _loop = Task.Run(Loop);
+        _forward = Task.Run(async () =>
+        {
+            await foreach (var signal in signals.Reader.ReadAllAsync())
+                _work.Writer.TryWrite((s, _) => s.Handle(signal));
+        });
+        _sourceTask = Task.Run(async () =>
+        {
+            try { await _source.RunAsync(signals.Writer, _stop.Token); }
+            catch (OperationCanceledException) { }
+            catch (Exception e) { _log?.Invoke($"The sim source failed: {e}"); }
+            finally { signals.Writer.TryComplete(); }
+        });
+        _ticks = Task.Run(async () =>
+        {
+            using var timer = new PeriodicTimer(TimeSpan.FromSeconds(1));
+            try
+            {
+                while (await timer.WaitForNextTickAsync(_stop.Token))
+                    _work.Writer.TryWrite((s, now) => s.Tick(now));
+            }
+            catch (OperationCanceledException) { }
+        });
+        if (_plans is not null) _scan = Task.Run(ScanInstalled);
+        if (_plans is not null) _polls = Task.Run(Poll);
+        if (_plans?.Vatsim is not null) _network = Task.Run(PollNetwork);
+        if (_plans?.Closing is not null) _closingLoop = Task.Run(PollToClose);
+        if (_plans?.Starting is not null) _startingLoop = Task.Run(PollToStart);
+        if (_plans?.Handling is not null) _handlingLoop = Task.Run(PollToHandle);
+        if (_plans?.VPilot is not null) _vpilotLoop = Task.Run(PollToConnect);
+        if (_plans?.Apps is not null) _appsLoop = Task.Run(PollForApps);
+    }
+
+    private async Task PollToClose()
+    {
+        using var timer = new PeriodicTimer(TimeSpan.FromSeconds(1));
+        try
+        {
+            do await PollClosingAsync(); while (await timer.WaitForNextTickAsync(_stop.Token));
+        }
+        catch (OperationCanceledException) { }
+    }
+
+    /// <summary>
+    /// One look for closing the tools: what must be read is read off the channel, decided on it, and the tools to ask
+    /// are asked without being waited for.
+    /// </summary>
+    public async Task PollClosingAsync()
+    {
+        if (_plans is not { Closing: { } parts } plans) return;
+        try
+        {
+            await _closingTurn.WaitAsync(_stop.Token);
+            try { await ClosingTurn(plans.Setup, parts); }
+            finally { _closingTurn.Release(); }
+        }
+        catch (OperationCanceledException) { }
+        catch (Exception e) { _log?.Invoke($"Closing the tools failed: {e.GetType().Name}"); }
+    }
+
+    /// <summary>The waits for the tools asked so far.</summary>
+    public Task ClosingAnswered() => Task.WhenAll(_closes);
+
+    private async Task ClosingTurn(SetupService setup, ClosingParts parts)
+    {
+        TimeSpan Elapsed() => parts.Clock.GetElapsedTime(_closingFrom);
+        var (needs, look, apps) = await Command((s, _) =>
+        {
+            var apps = AppsToClose();
+            var needs = _closing.Needs(setup.Settings.CloseTools || apps.Count > 0, Elapsed());
+            var view = _closing.View();
+            SeeClosing(s);
+            // The ticked tools, and those still named on the page.
+            var tools = needs is ClosingNeeds.Nothing or ClosingNeeds.Msfs ? [] : setup.ToClose
+                .Concat(view?.Tools.Where(t => !t.App).Select(t => Tools.Parse(t.Id)!.Value) ?? []).Distinct().ToList();
+            return (needs, tools, apps);
+        });
+        // Off, or not yet time: no process and no log is read.
+        if (needs == ClosingNeeds.Nothing) return;
+
+        var running = await Task.Run(() => parts.Watch.Running([ToolId.Msfs2024, .. look]), _stop.Token);
+        var report = needs == ClosingNeeds.MsfsToolsAndPegasus ? await Task.Run(parts.Pegasus.Read, _stop.Token) : (WayPoint.Core.Pegasus.PegasusVerdict?)null;
+        var alive = apps.Count == 0 ? [] : await Task.Run(
+            () => apps.ToDictionary(a => a.Id, a => _plans!.Apps!.Parts.Watch.Alive(a.Run)), _stop.Token);
+        var (ask, askApps, round) = await Command((s, _) =>
+        {
+            var facts = new ClosingFacts(setup.ToClose, setup.Settings.CloseTools || apps.Count > 0, running.GetValueOrDefault(ToolId.Msfs2024),
+                s.OffBlocksUnfinished(), running, report)
+            {
+                SimLinked = s.SimLinked, ReportProven = s.PegasusReportProven,
+                AppsToClose = apps.Select(a => a.Id).ToList(), AppsRunning = alive,
+            };
+            var ask = _closing.Step(facts, Elapsed());
+            // Taking empties the list: once, never once per app.
+            var taken = _closing.TakeApps();
+            var askApps = apps.Where(a => taken.Contains(a.Id)).ToList();
+            SeeClosing(s);
+            // On its way out until its close is answered, whatever the view still says.
+            _busy.UnionWith(ask);
+            _busyApps.UnionWith(askApps.Select(a => a.Id));
+            return (ask, askApps, _closing.View()?.Round ?? 0);
+        });
+        foreach (var tool in ask) _closes.Add(Task.Run(() => Close(parts, tool, round)));
+        foreach (var (id, run) in askApps) _closes.Add(Task.Run(() => CloseApp(id, run, round)));
+    }
+
+    private async Task Close(ClosingParts parts, ToolId tool, int round)
+    {
+        ToolClosed answer;
+        try
+        {
+            _log?.Invoke($"Asking {Tools.Id(tool)} to close.");
+            answer = await parts.Closer.CloseAsync(tool, parts.Executable(tool), _stop.Token);
+        }
+        // Stopping: what was asked stays asked.
+        catch (OperationCanceledException) when (_stop.IsCancellationRequested) { return; }
+        catch (Exception e)
+        {
+            _log?.Invoke($"Closing {Tools.Id(tool)} failed: {e.GetType().Name}");
+            answer = new(CloseResult.LeftOpen, LeftOpen.CantTell);
+        }
+        if (answer.Result == CloseResult.LeftOpen) _log?.Invoke($"{Tools.Id(tool)} is left open: {answer.Why}.");
+        _work.Writer.TryWrite((s, _) =>
+        {
+            _busy.Remove(tool);
+            _closing.Answered(round, tool, answer);
+            SeeClosing(s);
+        });
+    }
+
+    /// <summary>"Keep them open", for the countdown the page showed.</summary>
+    public Task<(CommandResult Result, Snapshot Snapshot)> KeepToolsOpenAsync(int round) => Command((s, _) =>
+    {
+        if (!_closing.Keep(round)) return CommandResult.ClosingOver;
+        SeeClosing(s);
+        return CommandResult.Ok;
+    });
+
+    /// <summary>One scan of the installed aircraft, capped. It never delays Start or stopping.</summary>
+    private async Task ScanInstalled()
+    {
+        InstalledAircraft result;
+        if (_plans?.Installed is not { } installed) result = InstalledAircraft.Of(ScanState.NotFound);
+        else
+        {
+            using var cancel = CancellationTokenSource.CreateLinkedTokenSource(_stop.Token);
+            try { result = await Task.Run(() => installed.Read(cancel.Token), CancellationToken.None).WaitAsync(_plans.ScanCap, _stop.Token); }
+            catch (OperationCanceledException) when (_stop.IsCancellationRequested) { return; }
+            catch (Exception e)
+            {
+                // The cap, or a failed read: the scan's token ends a slow read at its next file.
+                await cancel.CancelAsync();
+                _log?.Invoke($"The installed aircraft were not read: {e.GetType().Name}");
+                result = InstalledAircraft.Of(ScanState.CantTell);
+            }
+        }
+        _work.Writer.TryWrite((s, _) => s.InstalledSeen(result));
+    }
+
+    /// <summary>
+    /// The local sources, every 5 s; Any2GSX also at once when it has not been asked for this flight yet.
+    /// SimBrief is not one of them.
+    /// </summary>
+    private async Task Poll()
+    {
+        using var timer = new PeriodicTimer(TimeSpan.FromSeconds(1));
+        var second = 0;
+        try
+        {
+            do await PollLocalAsync(second++ % PollSeconds == 0); while (await timer.WaitForNextTickAsync(_stop.Token));
+        }
+        catch (OperationCanceledException) { }
+    }
+
+    /// <summary>One look at the running programs and, while a plan flight waits in Prepare, at Any2GSX.</summary>
+    public async Task PollLocalAsync(bool due = true)
+    {
+        if (_plans is not { } plans) return;
+        try
+        {
+            if (due)
+            {
+                plans.Setup.Reload();
+                var setup = plans.Setup.Settings;
+                var ticked = Tools.Programs.Where(t => setup.Tools.GetValueOrDefault(Tools.Id(t))).ToList();
+                var at = plans.Starting is null ? default : StartingElapsed();
+                var running = ticked.Count > 0 ? plans.Watch.Running(ticked) : new Dictionary<ToolId, bool?>();
+                await Command((s, _) => { s.ToolsSeen(running, at); return true; });
+                // Before the early return for Any2GSX: an airline flight follows Pegasus's log whatever else is read.
+                if (plans.Pegasus is { } pegasus && await Command((s, _) => s.PegasusWatch()) is { } watch)
+                    await ReadPegasusLogAsync(pegasus, watch);
+            }
+            var (port, generation) = await Command((s, _) => (due || s.Any2GsxUnread ? s.Any2GsxPort() : null, s.Generation));
+            if (port is not { } p) return;
+            var read = await plans.Any2Gsx.ReadAsync(p, _stop.Token);
+            await Command((s, now) => { s.Any2GsxArrived(generation, read, now); return true; });
+        }
+        catch (OperationCanceledException) { }
+        catch (Exception e) { _log?.Invoke($"Reading the local tools failed: {e.GetType().Name}"); }
+    }
+
+    private async Task PollNetwork()
+    {
+        using var timer = new PeriodicTimer(TimeSpan.FromSeconds(1));
+        try
+        {
+            do await PollNetworkAsync(); while (await timer.WaitForNextTickAsync(_stop.Token));
+        }
+        catch (OperationCanceledException) { }
+    }
+
+    /// <summary>One look at VATSIM, if a flight is on it and the pace allows. The read is made off the channel.</summary>
+    public async Task PollNetworkAsync()
+    {
+        if (_plans?.Vatsim is not { } source) return;
+        try
+        {
+            var (ticket, round, filings, cancel) = await Command((s, now) =>
+            {
+                var t = s.NetworkRequest();
+                // Given up with the flight's other reads: a cancel must not be followed by more requests for it.
+                return (t, t is not null && _pace.StartRound(now), t is { WantsFilings: true } && _pace.StartFilings(now),
+                    CancellationTokenSource.CreateLinkedTokenSource(_stop.Token, _flightReads.Token));
+            });
+            using var reads = cancel;
+            if (ticket is null || !(round || filings)) return;
+            var answer = new NetworkAnswer();
+            var (roundRead, filingsRead) = (false, false);
+            try
+            {
+                if (round)
+                {
+                    var feed = await source.ReadFeedAsync(cancel.Token);
+                    answer = answer with { Feed = feed };
+                    cancel.Token.ThrowIfCancellationRequested();
+                    // A refusal stops the reading at once, not after the round.
+                    if (!feed.Refused) answer = answer with { Atis = await source.ReadAtisAsync(cancel.Token) };
+                    roundRead = true;
+                }
+                if (filings && answer.Feed?.Refused != true && answer.Atis?.Refused != true)
+                {
+                    cancel.Token.ThrowIfCancellationRequested();
+                    answer = answer with { Filings = await source.ReadFilingsAsync(ticket.Id, cancel.Token) };
+                }
+                filingsRead = filings;
+            }
+            finally
+            {
+                // Posted whatever happened, or the pace would wait for this read for ever.
+                if (!_stop.IsCancellationRequested)
+                    await Command((s, now) =>
+                    {
+                        var givenUp = cancel.IsCancellationRequested;
+                        if (round)
+                        {
+                            var refused = answer.Feed?.Refused == true || answer.Atis?.Refused == true;
+                            if (givenUp && !roundRead && !refused) _pace.RoundGivenUp();
+                            else _pace.RoundDone(now, refused);
+                        }
+                        if (filings)
+                        {
+                            var refused = answer.Filings?.Refused == true;
+                            if (givenUp && !filingsRead && !refused) _pace.FilingsGivenUp();
+                            else _pace.FilingsDone(now, refused);
+                        }
+                        s.ApplyNetwork(ticket, answer, now);
+                        return true;
+                    });
+            }
+        }
+        catch (OperationCanceledException) { }
+        catch (Exception e) { _log?.Invoke($"Reading VATSIM failed: {e.GetType().Name}"); }
+    }
+
+    /// <summary>A read of the VATSIM history by press; true when the pace lets one start.</summary>
+    internal Task<bool> StartHistoryAsync() => Command((_, now) => _pace.StartHistory(now));
+
+    /// <param name="refused">Null for a read given up before it could say.</param>
+    internal Task HistoryOverAsync(bool? refused) => Command((_, now) =>
+    {
+        if (refused is { } said) _pace.HistoryDone(now, said);
+        else _pace.HistoryGivenUp();
+        return true;
+    });
+
+    private async Task Loop()
+    {
+        await foreach (var work in _work.Reader.ReadAllAsync())
+        {
+            try
+            {
+                work(_session, _source.Clock.GetUtcNow());
+                Reads();
+                RealJobs();
+                ForgetLook();
+                ReleaseHeld(_session, _source.Clock.GetUtcNow());
+                SeeApps();
+                FilingJobs(_session, _source.Clock.GetUtcNow());
+                _hub.Publish(_session.Snapshot(_source.Clock.GetUtcNow()));
+            }
+            catch (Exception e) { _log?.Invoke($"Session error: {e}"); }
+            // Outside the try above: an early return or a failure must not leave an attempt wanted.
+            finally
+            {
+                EndAttempts();
+                EndPresses();
+            }
+        }
+    }
+
+    /// <summary>The real-world service, set before Start: the lookups and fetches the session asks for run there.</summary>
+    public WayPoint.Core.RealWorld.IRealWorldJobs? RealWorld { get; set; }
+
+    /// <summary>After each work item: a lookup of the real flight, or its full summary, if the session wants one.</summary>
+    private void RealJobs()
+    {
+        if (RealWorld is not { } jobs) return;
+        if (_session.TakeWantedTwin(_source.Clock.GetUtcNow()) is { } ticket) jobs.Look(ticket);
+        if (_session.TakeWantedFull() is { } id) jobs.Full(id);
+    }
+
+    /// <summary>After each work item: reads of an earlier state are given up, and wanted ones started.</summary>
+    private void Reads()
+    {
+        if (_plans is not { } plans) return;
+        if (_generation != _session.Generation)
+        {
+            _generation = _session.Generation;
+            _flightReads.Cancel();
+            _flightReads = new CancellationTokenSource();
+            if (_reading is not null)
+            {
+                // Never made again by itself: the pilot presses once more.
+                if (plans.Reader.Holds(_reading)) _session.PlanLost();
+                plans.Reader.Release(_reading);
+            }
+            _reading = null;
+            _held.Clear();
+            // The briefing's read was given up with the rest: it is asked for again.
+            if (_followUp is not null) _followUp.Reading = false;
+        }
+        Window();
+        // A wanted read that met another one under way waits for it: it is still the pilot's action.
+        if (_session.TakeWantedRead() is { } wanted) Hold(wanted.Reason);
+        // Only the reason waits: what decides whether it may be made is taken from the flight as it is now.
+        while (_held.Count > 0)
+        {
+            var reason = _held[0];
+            var decision = _session.HeldRead(reason) is { } ticket ? Begin(ticket, _source.Clock.GetUtcNow()) : null;
+            if (decision is Decision.Busy) return;
+            // One read's answer serves everything that waited.
+            if (decision is Decision.Allowed) _held.Clear();
+            else
+            {
+                if (reason == _followUp?.Reason) FollowUpRead();
+                _held.RemoveAt(0);
+                if (_held.Count == 0 && (_reading is null || !plans.Reader.Holds(_reading))) _session.PlanIdle();
+            }
+        }
+    }
+
+    private void Hold(ReadReason reason)
+    {
+        if (!_held.Contains(reason)) _held.Add(reason);
+    }
+
+    private Decision Begin(ReadTicket ticket, DateTimeOffset now)
+    {
+        var plans = _plans!;
+        var decision = plans.Reader.Claim(ticket.Reason, ticket.Context, now, ticket.Owner);
+        if (decision is not Decision.Allowed) return decision;
+        _reading = ticket.Owner;
+        if (_followUp is not null && ticket.Reason == _followUp.Reason) _followUp.Reading = true;
+        _session.PlanChecking(ticket);
+        var cancel = CancellationTokenSource.CreateLinkedTokenSource(_stop.Token, _flightReads.Token).Token;
+        _reads.RemoveAll(t => t.IsCompleted);
+        _reads.Add(Task.Run(async () =>
+        {
+            try
+            {
+                var read = await plans.Reader.ReadAsync(ticket.Reason, ticket.Identity, ticket.Owner, cancel, ticket.StaticId);
+                _work.Writer.TryWrite((s, at) =>
+                {
+                    s.PlanArrived(ticket, read, at);
+                    // An answer for an earlier state was dropped, and the read is asked for again.
+                    if (ticket.Reason == _followUp?.Reason && ticket.Generation == s.Generation) FollowUpRead();
+                });
+            }
+            catch (OperationCanceledException) { }
+        }));
+        return decision;
+    }
+
+    public Task<(CommandResult Result, Snapshot Snapshot)> ResumeAsync(string id, ShownQuestion shown) =>
+        Command((s, now) => s.Resume(id, now, shown));
+
+    public Task<(CommandResult Result, Snapshot Snapshot)> EndAsync(string id, ShownQuestion shown) =>
+        Command((s, now) => s.EndAsIncomplete(id, now, shown));
+
+    public async Task<(CommandResult Result, Snapshot Snapshot)> StartFlightAsync(StartRequest request)
+    {
+        StartRemembered? remembered = null;
+        var answer = await Command((s, now) =>
+        {
+            var result = s.Start(request with { ProfileName = ProfileName(s, request.Airframe) }, now);
+            if (result == CommandResult.Ok) _plans?.VatsimStarted?.Invoke(now);
+            if (result == CommandResult.Ok) Started(s, now);
+            // The list is for picking the flight: a reading still under way is not wanted any more.
+            if (result == CommandResult.Ok) StopReading();
+            // The airline's page opens with the accepted Start, in the same command. A refused Start opens nothing.
+            if (result == CommandResult.Ok && Tools.Airline(request.Scenario!) && s.FlightId is { } id
+                && s.OpenPlanPage(id) is { Address: { } address })
+            {
+                if (!Book(s, id, address, now)) _plans?.Opener.Open(address);
+            }
+            // SimBrief's filled planning page opens in wayPoint's own window, or in the pilot's browser when they chose that. With a
+            // plan chosen on Fly there is none to make: it is read, and SimBrief opens only on a press.
+            else if (result == CommandResult.Ok && string.IsNullOrEmpty(request.PlanId) && s.FlightId is { } started && !MakePlan(s, started)
+                && s.PlanInBrowser(started) && s.OpenPlanPage(started) is { Address: { } page })
+                _plans?.Opener.Open(page);
+            // Taken here, on the channel; the immutable result is what leaves it.
+            if (result == CommandResult.Ok) remembered = s.TakeRemembered();
+            return result;
+        });
+        if (answer.Item1 == CommandResult.Ok && _plans is { } plans)
+        {
+            if (plans.Setup.Settings.Stored) await plans.Setup.UsedAsync(request.Scenario!);
+            if (remembered is not null) await RememberAsync(plans, remembered);
+        }
+        return answer;
+    }
+
+    private string? ProfileName(FlightSession s, string? id) => string.IsNullOrEmpty(id) ? null
+        : _plans?.Profiles?.NameOf(id) ?? s.SavedAirframes.FirstOrDefault(a => a.Id == id)?.Name;
+
+    /// <summary>What can be sent to SimBrief as the type of this aircraft. The public list is fetched only here, and at most once a day.</summary>
+    public async Task<ProfilesView> ProfilesAsync(string type, string? registration)
+    {
+        var kept = _plans?.Profiles is { } shelf ? await shelf.ReadAsync(_stop.Token) : new(false, []);
+        var listed = ProfileCatalogue.For(kept.All, type).Select(p => new ProfileChoice(p.Id, p.Name)).ToList();
+        return await Command((s, _) =>
+        {
+            // SimBrief's page lists the public ones too: only what they don't hold is the pilot's own.
+            var saved = s.SavedAirframes.Where(a => (a.AircraftType ?? type) == type && kept.All.All(p => p.Id != a.Id)).Select(a => new ProfileChoice(a.Id, a.Name)).ToList();
+            var chosen = s.ProfileFor(registration, type);
+            return new ProfilesView(kept.Read ? "ready" : "cantRead", listed, saved,
+                chosen == AircraftMemory.DefaultProfile || listed.Concat(saved).Any(p => p.Id == chosen) ? chosen : null);
+        });
+    }
+
+    /// <summary>
+    /// The file is updated outside the channel. Its result, or when it could not be read or written the addition put on
+    /// the session's own memory, is posted back. Nothing here can turn an accepted Start into an error.
+    /// </summary>
+    private async Task RememberAsync(WorkerPlans plans, StartRemembered added)
+    {
+        try
+        {
+            var written = plans.Aircraft is { } file ? await Task.Run(() => file.Update(added)) : null;
+            _work.Writer.TryWrite((s, _) => { if (written is not null) s.Remember(written); else s.RememberAdded(added); });
+        }
+        catch (Exception e) { _log?.Invoke($"The aircraft file was not updated: {e.GetType().Name}"); }
+    }
+
+    public Task<(CommandResult Result, Snapshot Snapshot)> DoneAsync(string id) => Command((s, now) => s.Done(id, now));
+
+    public Task<(CommandResult Result, Snapshot Snapshot)> CancelAsync(string id) => Command((s, now) => s.Cancel(id, now));
+
+    public Task<(CommandResult Result, DebriefView? Debrief)> DebriefAsync(string id) => Command((s, now) => s.Debrief(id, now));
+
+    public Task<(CommandResult Result, Snapshot Snapshot)> OpenPlanPageAsync(string id) => Command((s, _) =>
+    {
+        var (result, address) = s.OpenPlanPage(id);
+        if (address is not null && !MakePlan(s, id) && !Book(s, id, address, _source.Clock.GetUtcNow()))
+            _plans?.Opener.Open(address);
+        return result;
+    });
+
+    /// <summary>"Use this plan" on the older plan the last press found: no read.</summary>
+    public Task<(CommandResult Result, Snapshot Snapshot)> UseOfferedPlanAsync(string id, string? shown) => Command((s, now) => s.UseOffered(id, shown, now));
+
+    public Task<(CommandResult Result, Snapshot Snapshot)> TrackAsync(string id) => Command((s, now) =>
+    {
+        var (result, address) = s.Track(id, now);
+        if (address is not null) _plans?.Opener.Open(address);
+        return result;
+    });
+
+    public Task<(CommandResult Result, Snapshot Snapshot)> CheckFilingAsync(string id) => Command((s, _) => s.CheckFiling(id));
+
+    public Task<(CommandResult Result, Snapshot Snapshot)> PlanReadAsync(string id, ReadReason reason) => Command((s, now) =>
+    {
+        var (result, ticket) = s.PlanRead(id, reason);
+        if (ticket is null || _plans is null) return result;
+        var decision = Begin(ticket, now);
+        if (decision is Decision.Refused) return CommandResult.ReadRefused;
+        // Busy with this flight's own read: its answer serves this press too. Any other answer does not come here.
+        if (decision is Decision.Busy && !_plans.Reader.Holds(ticket.Owner))
+        {
+            Hold(reason);
+            s.PlanChecking(ticket);
+        }
+        return result;
+    });
+
+    public Task<(CommandResult Result, Snapshot Snapshot)> UsePlanAirportsAsync(string id, ShownPlan shown) =>
+        Command((s, now) => s.UsePlanAirports(id, shown, now));
+
+    public Task<(CommandResult Result, Snapshot Snapshot)> SkipAskAsync(string id, AskId ask) => Command((s, now) => s.SkipAsk(id, ask, now));
+
+    public Task<(CommandResult Result, Snapshot Snapshot)> DoneAskAsync(string id, AskId ask) => Command((s, now) => s.DoneAsk(id, ask, now));
+
+    private Task<(CommandResult, Snapshot)> Command(Func<FlightSession, DateTimeOffset, CommandResult> run) =>
+        Command((s, now) =>
+        {
+            var result = run(s, now);
+            // So the answer already shows a read the command started.
+            Reads();
+            ReleaseHeld(s, now);
+            SeeApps();
+            return (result, s.Snapshot(now));
+        });
+
+    /// <summary>Runs on the session's own channel, in order with the sim's signals.</summary>
+    public Task<T> Command<T>(Func<FlightSession, DateTimeOffset, T> run)
+    {
+        var done = new TaskCompletionSource<T>(TaskCreationOptions.RunContinuationsAsynchronously);
+        var queued = _work.Writer.TryWrite((s, now) =>
+        {
+            try { done.SetResult(run(s, now)); }
+            catch (Exception e) { done.SetException(e); throw; }
+        });
+        if (!queued) done.SetCanceled();
+        return done.Task;
+    }
+
+    /// <summary>Stops the source and the reads, then saves. The flight stays unfinished.</summary>
+    public async ValueTask DisposeAsync()
+    {
+        await _stop.CancelAsync();
+        // Nothing of the window is waited for.
+        _plans?.HandOver?.Stop();
+        _plans?.Booking?.Stop();
+        _plans?.Filing?.Stop();
+        _plans?.Sessions?.Stop(WayPoint.Core.Pages.SessionSite.Vatsim);
+        _plans?.Lists?.Stop();
+        _plans?.Sessions?.Stop(WayPoint.Core.Pages.SessionSite.SimBrief);
+        _plans?.Sessions?.Stop(WayPoint.Core.Pages.SessionSite.Vamsys);
+        await Task.WhenAll(_sourceTask, _forward, _ticks, _polls, _network, _closingLoop, _startingLoop, _handlingLoop, _vpilotLoop, _appsLoop);
+        // The pipe closes and nothing is sent: vPilot stays as it is.
+        _plans?.VPilot?.Link.Listen(false);
+        await ClosingAnswered();
+        // A Windows call can't be cancelled and must never hold the last save or the exit.
+        await Task.WhenAny(Task.WhenAll(StartsAnswered(), AppsAnswered()), Task.Delay(StartsWaitedFor));
+        _work.Writer.TryWrite((s, now) => s.Shutdown(now));
+        _work.Writer.TryComplete();
+        await _loop;
+        await Task.WhenAll(_reads);
+    }
+}

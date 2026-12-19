@@ -1,0 +1,19 @@
+[
+  {
+    "callsign": "XEXA_ATIS",
+    "frequency": "127.000",
+    "atis_code": "D",
+    "text_atis": [
+      "XEXA INFORMATION D.",
+      "EXPECT VECTORS."
+    ]
+  },
+  {
+    "callsign": "XEXB_ATIS",
+    "frequency": "127.000",
+    "atis_code": "L",
+    "text_atis": [
+      "XEXB INFORMATION L."
+    ]
+  }
+]

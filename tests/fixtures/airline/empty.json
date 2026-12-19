@@ -1,0 +1,14 @@
+{
+  "version": "example-version",
+  "at": "ready",
+  "readAt": "2026-01-10T10:00:00\u002B00:00",
+  "from": "XEXA",
+  "cut": false,
+  "flights": [],
+  "fleet": null,
+  "airline": {
+    "name": null,
+    "from": null,
+    "choices": null
+  }
+}

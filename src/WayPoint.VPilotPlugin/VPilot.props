@@ -1,0 +1,9 @@
+<Project>
+  <!-- Where vPilot is, for its plugin API. The DLL is not wayPoint's: it is referenced and never copied. -->
+  <PropertyGroup>
+    <VPilotDir Condition="'$(VPilotDir)' == ''">$(LOCALAPPDATA)\vPilot</VPilotDir>
+    <VPilotApi>$(VPilotDir)\RossCarlson.Vatsim.Vpilot.Plugins.dll</VPilotApi>
+    <VPilotPluginIncluded>false</VPilotPluginIncluded>
+    <VPilotPluginIncluded Condition="Exists('$(VPilotApi)')">true</VPilotPluginIncluded>
+  </PropertyGroup>
+</Project>

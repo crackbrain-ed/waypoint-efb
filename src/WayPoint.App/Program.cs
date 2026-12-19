@@ -1,0 +1,254 @@
+using System.Security.Cryptography;
+using System.Text;
+using Microsoft.AspNetCore.Builder;
+using WayPoint.App;
+using WayPoint.Core.Airports;
+using WayPoint.Core.Lock;
+using WayPoint.Core.Plans;
+using WayPoint.Core.RealWorld;
+using WayPoint.Core.Recording;
+using WayPoint.Core.Replay;
+using WayPoint.Core.Reset;
+using WayPoint.Core.Sim;
+using WayPoint.Core.Session;
+using WayPoint.Core.Stages;
+
+internal static class Program
+{
+    [STAThread]
+    private static int Main(string[] args)
+    {
+        // Velopack first: an install, update or uninstall hook is handled here and the process ends. The shortcuts carry
+        // the same app id (vpk pack --aumid), so Windows heads the notifications with "wayPoint" and the diamond. On
+        // uninstall wayPoint's notification key goes; the data folder and the vPilot plugin stay.
+        Velopack.VelopackApp.Build()
+            .SetAppUserModelId(WindowsToasts.AppId)
+            .OnBeforeUninstallFastCallback(_ => WindowsToasts.Unregister(_ => { }))
+            .Run();
+        AppOptions options;
+        FixtureFlight? fixture = null;
+        try
+        {
+            var settings = Path.Combine(AppContext.BaseDirectory, "appsettings.json");
+            options = AppOptions.Parse(args, File.Exists(settings) ? File.ReadAllText(settings) : null);
+            if (options.Sim == SimSourceKind.Replay)
+            {
+                using var reader = File.OpenText(options.Fixture!);
+                fixture = FixtureFlight.Parse(reader);
+            }
+        }
+        catch (Exception e) when (e is OptionsException or FixtureFormatException or IOException or UnauthorizedAccessException)
+        {
+            return Fail(2, e.Message, AppOptions.FailedLogFolder(args) is { } folder ? new FileLog(folder) : null);
+        }
+
+        var log = new FileLog(options.DataFolder);
+        var url = $"http://{(options.Bind == "::1" ? "[::1]" : options.Bind)}:{options.Port}/";
+
+        // One instance per data folder: a second start asks the running one to show its window.
+        var key = Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(options.DataFolder.ToUpperInvariant())))[..16];
+        using var mutex = new Mutex(true, $@"Local\wayPoint-{key}", out var first);
+        var reset = new FolderReset(options.DataFolder);
+        // A restart after a reset waits for the wayPoint that asked for it to have gone.
+        if (!first && reset.Pending is not null) first = WaitedFor(mutex);
+        if (!first && options.Reset)
+            return Fail(4, "wayPoint is running. Close it from the tray first, then start it with --reset.", log);
+        using var second = new SecondStart(key);
+        if (!first)
+        {
+            second.Ask();
+            return 0;
+        }
+        if (options.Reset) reset.Ask(ResetKind.Settings);
+        // Before any store, log or window holds a file.
+        if (reset.RunPending() is { } done)
+        {
+            if (done.Kind == ResetKind.Everything) WindowsToasts.Unregister(log.Write);
+            log.Write($"Reset: {done.Kind}; removed {done.Removed.Count}{(done.Failed.Count > 0 ? $", could not remove {string.Join(", ", done.Failed)}" : "")}.");
+        }
+
+        // A file that is only locked is tried again while running; live values work either way.
+        using (var store = new ReopeningStore(() => FlightStore.Open(options.Database), log.Write))
+        {
+            // Before any window handle exists, or it fails.
+            Application.SetHighDpiMode(HighDpiMode.PerMonitorV2);
+            var post = Poster();
+            var services = Services.Build(options, fixture, log.Write, post: post);
+            var source = services.Sim;
+            store.TryOpen(source.Clock.GetUtcNow());
+            // Before the session, which reads the logbook. Refused with the real sim, whose flights stay the pilot's own.
+            if (options.History > 0) HistoryFlights.Seed(store, options.Fixture!, options.History, log.Write);
+            if (options.Logbook is { } book) ExampleLogbook.Seed(store, options.Fixture!, book, log.Write);
+            // The airport file, read once; the plans add their own names to it.
+            var airports = AirportDirectory.Shipped();
+            log.Write($"Airports: {airports.Count} from {airports.Source}");
+            var reader = new PlanReader(services.SimBrief, log.Write)
+            {
+                Seen = plan =>
+                {
+                    airports.Learn(plan.Origin.Icao, plan.Origin.Name);
+                    airports.Learn(plan.Destination.Icao, plan.Destination.Name);
+                },
+            };
+            var setup = new SetupService(services.Settings, reader, services.Detector)
+                { Wallpapers = new WallpaperStore(options.DataFolder, log.Write) };
+            var session = new FlightSession(new FlightRecorder(store, log.Write), new StageRules(), new SessionRules(), source.Kind,
+                () => setup.Settings, log.Write) { Directory = airports };
+
+            var apps = new AppsService(services.Apps, setup, services.Detector, log.Write);
+            var hub = new SnapshotHub();
+            var worker = new SessionWorker(session, source, hub, log.Write,
+                new WorkerPlans(reader, services.Any2Gsx, services.Watch, services.Opener, setup)
+                {
+                    Vatsim = services.Vatsim, Connector = services.Connector, VatsimStarted = services.VatsimStarted,
+                    Installed = services.Installed, Aircraft = services.Aircraft, Profiles = services.Profiles, Airframes = services.Airframes, AirlineAirport = services.AirlineAirport, Outside = services.Outside, Pegasus = services.Pegasus, HandOver = services.HandOver,
+                    Booking = services.Booking, Sessions = services.Sessions, Lists = services.Lists, Events = services.AirlineEvents, Filing = services.Filing,
+                    VPilot = new(services.VPilot, TimeProvider.System) { Folder = services.PluginFolder },
+                    Closing = new(services.ClosingWatch, services.Closer, services.Detector.Executable, services.PegasusReport, TimeProvider.System),
+                    Starting = new(services.StartingWatch, services.Starter, TimeProvider.System),
+                    Handling = new(services.PegasusWindow, services.Detector.Executable, services.PegasusNames, TimeProvider.System),
+                    Apps = apps, Front = services.Front,
+                });
+            var history = new HistoryService(services.History, worker, setup, TimeProvider.System, log.Write);
+            var events = services.NetworkEvents is { } eventsSource
+                ? new EventsService(new WayPoint.Core.Events.NetworkEventsCache(eventsSource, TimeProvider.System, Path.Combine(options.DataFolder, "vatsim-events.json"), log.Write),
+                    services.Vatsim, services.Places, worker, services.Sim.Clock.GetUtcNow, TimeProvider.System, log.Write)
+                : null;
+            var realStore = new WorkerRealStore(worker, TimeProvider.System);
+            var fr24Keys = new FileFr24KeyStore(options.DataFolder, new DpapiProtector(), log.Write);
+            var realCalls = new RealWorldCalls(services.Fr24, services.AdsbLol, fr24Keys, realStore,
+                () => setup.Loaded ? setup.Settings.Fr24Ceiling : null, TimeProvider.System, log.Write);
+            var realWorld = new RealWorldService(realCalls, new TwinFinder(realCalls, realStore, TimeProvider.System), realStore, worker, setup,
+                fr24Keys, TimeProvider.System, log.Write);
+            setup.RealWorld = realWorld.View;
+            worker.RealWorld = realWorld;
+            // After the worker: its constructor publishes the first snapshot, which the ask count reads.
+            var pin = new PinLock(new FilePinStore(options.DataFolder, new DpapiProtector(), log.Write), TimeProvider.System,
+                () => OpenAsks.Count(hub.Latest), new FileDeviceStore(options.DataFolder, new DpapiProtector(), log.Write));
+            // The window shows only while a screen is unlocked, or with no PIN.
+            services.Pages.MayShow = () => pin.AnyUnlocked;
+            // A countdown needs a page somebody could stop it on: a window off the screen is none.
+            // A phone that is signed in and connected is a screen too, whatever the PC's own screen does.
+            worker.ScreenSeen = () => (hub.Watched && pin.AnyUnlocked) || hub.DeviceWatched;
+            WebServer.WebParts? parts = null;
+            var phoneListener = new PhoneListener(at => WebServer.BuildPhone(parts!, at), log.Write);
+            var phone = new PhoneAccess(phoneListener, setup, pin, services.Network, services.Firewall, () => options.Port,
+                Environment.ProcessPath ?? "", log.Write);
+            // After the worker, whose constructor publishes the first snapshot.
+            var updater = new WayPoint.Core.Updates.Updater(new VelopackUpdates(log.Write), () => hub.Latest.Flight is not null, TimeProvider.System, log.Write);
+            hub.Update = updater.View;
+            updater.Changed += view => hub.Update = view;
+            IResetCopyPlace copyPlace = options.Sim == SimSourceKind.Real && !UnseenWindows.On
+                ? new WindowsResetCopyPlace(post) : new BesideResetCopyPlace(options.DataFolder);
+            var resetting = new ResetService(reset, copyPlace, () => hub.Latest.Flight is not null,
+                () => AppRestart.Restart(args, post, log.Write), log.Write);
+            parts = new WebServer.WebParts(worker, hub, TimeSpan.FromMilliseconds(250),
+                Path.Combine(AppContext.BaseDirectory, "wwwroot"), pin, setup, apps, history, phone, realWorld)
+                { Events = events, Airports = airports, Reset = resetting, Updates = (updater, () => post(TrayIcon.End)) };
+            var web = WebServer.Build(options, parts);
+            try { web.StartAsync().GetAwaiter().GetResult(); }
+            catch (IOException e)
+            {
+                log.Write(e.Message);
+                return Fail(3, $"Port {options.Port} is in use. Start wayPoint with another --port.", log);
+            }
+            phone.RestoreAsync().GetAwaiter().GetResult();
+            worker.Start();
+            realWorld.Start();
+            updater.Start();
+            log.Write($"Started at {url}");
+            _ = Task.Run(worker.ReadAheadAsync);
+
+            DesktopWindow? window = null;
+            using (var tray = new TrayIcon(() => window?.Open(), log.Write, pin))
+            {
+                window = new DesktopWindow(new Uri(url), options.DataFolder, post, services.Opener,
+                    localOnly: options.Sim != SimSourceKind.Real, log.Write, tray.Tell, () => TrayIcon.OpenPage(url, log.Write));
+                var shown = window;
+                if (services.Apps.Picker is WindowsAppPicker picker)
+                    picker.Owner = () => shown.OnScreen && shown.Handle != 0 ? new Owned(shown.Handle) : null;
+                if (copyPlace is WindowsResetCopyPlace copyWindow)
+                    copyWindow.Owner = () => shown.OnScreen && shown.Handle != 0 ? new Owned(shown.Handle) : null;
+                hub.WindowShown = () => shown.OnScreen;
+                if (services.Pages is WebViewPageHost pages) pages.OnTop = () => setup.Settings.KeepOnTop;
+                // After the worker, whose constructor sets Changed.
+                setup.Changed += () => shown.KeepOnTop(setup.Settings.KeepOnTop);
+                shown.KeepOnTop(setup.Settings.KeepOnTop);
+                second.Listen(shown.Open);
+                // A sign-in done: back to wayPoint, not left behind the window that has closed.
+                services.Sessions.SignedInByPilot += _ => shown.Open();
+                // The three Windows notifications, while the window is not in front. A test run only writes them to the log.
+                var toasts = new ToastService(hub, () => setup.Loaded ? setup.Settings.Notifications ?? new() : new(), Foreground.IsOurs, log.Write,
+                    async (id, round) => await worker.StopVPilotAsync(id, round),
+                    told =>
+                    {
+                        shown.Open();
+                        shown.Tell(System.Text.Json.JsonSerializer.Serialize(told, System.Text.Json.JsonSerializerOptions.Web));
+                    });
+                if (UnseenWindows.On) toasts.Sender = new LoggedToasts(log.Write);
+                else
+                {
+                    WindowsToasts.Register(Path.Combine(AppContext.BaseDirectory, "wayPoint.png"), log.Write);
+                    toasts.Sender = new WindowsToasts(toasts.Pressed, log.Write);
+                }
+                toasts.Start();
+                shown.Open();
+                Application.Run();
+                toasts.DisposeAsync().AsTask().GetAwaiter().GetResult();
+                // On the thread it lives on, before the other windows.
+                shown.Dispose();
+            }
+
+            // The window first, on the thread it lives on; nothing after this waits for it.
+            services.Pages.Dispose();
+            // Before the worker, whose channel a stopping read still posts to.
+            updater.DisposeAsync().AsTask().GetAwaiter().GetResult();
+            history.DisposeAsync().AsTask().GetAwaiter().GetResult();
+            realWorld.DisposeAsync().AsTask().GetAwaiter().GetResult();
+            worker.DisposeAsync().AsTask().GetAwaiter().GetResult();
+            services.FakePage?.DisposeAsync().AsTask().GetAwaiter().GetResult();
+            services.FakeBooking?.DisposeAsync().AsTask().GetAwaiter().GetResult();
+            services.FakeFiling?.DisposeAsync().AsTask().GetAwaiter().GetResult();
+            phoneListener.DisposeAsync().AsTask().GetAwaiter().GetResult();
+            web.StopAsync().GetAwaiter().GetResult();
+            log.Write("Stopped.");
+            return 0;
+        }
+    }
+
+    private sealed record Owned(IntPtr Handle) : IWin32Window;
+
+    /// <summary>Waits for the wayPoint that is closing to let go of the data folder.</summary>
+    private static bool WaitedFor(Mutex mutex)
+    {
+        try { return mutex.WaitOne(TimeSpan.FromSeconds(60)); }
+        catch (AbandonedMutexException) { return true; }
+    }
+
+
+    /// <summary>Posts to the main thread's message loop. A post after the loop has ended is dropped.</summary>
+    private static Action<Action> Poster()
+    {
+        var before = SynchronizationContext.Current;
+        var ui = new WindowsFormsSynchronizationContext();
+        // Not left installed: this thread waits for tasks.
+        SynchronizationContext.SetSynchronizationContext(before);
+        return action =>
+        {
+            try { ui.Post(_ => action(), null); }
+            catch (Exception e) when (e is InvalidOperationException or System.ComponentModel.InvalidAsynchronousStateException) { }
+        };
+    }
+
+    private static int Fail(int code, string message, FileLog? log)
+    {
+        log?.Write(message);
+        if (Console.IsErrorRedirected) Console.Error.WriteLine(message);
+        else
+        {
+            Console.Error.WriteLine(message);
+            MessageBox.Show(message, "wayPoint", MessageBoxButtons.OK, MessageBoxIcon.Error);
+        }
+        return code;
+    }
+}

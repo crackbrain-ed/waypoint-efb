@@ -1,0 +1,97 @@
+// A headless Edge driven over the DevTools protocol, with nothing but Node: used by the responsive check and the screenshots.
+import { spawn } from 'node:child_process';
+import { existsSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+
+const edgePaths = [
+  process.env.WAYPOINT_EDGE,
+  'C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe',
+  'C:\\Program Files\\Microsoft\\Edge\\Application\\msedge.exe',
+].filter(Boolean);
+
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+/** Starts Edge headless with a fresh profile and returns a page to drive. */
+export async function startEdge() {
+  const exe = edgePaths.find((p) => existsSync(p));
+  if (!exe) throw new Error('Microsoft Edge was not found; set WAYPOINT_EDGE to msedge.exe');
+  const profile = mkdtempSync(join(tmpdir(), 'wp-edge-'));
+  const child = spawn(exe, ['--headless=new', '--remote-debugging-port=0', `--user-data-dir=${profile}`, '--no-first-run',
+    '--no-default-browser-check', '--disable-extensions', '--hide-scrollbars', '--force-device-scale-factor=1', 'about:blank'],
+  { stdio: 'ignore' });
+  const portFile = join(profile, 'DevToolsActivePort');
+  let port;
+  for (let i = 0; i < 100 && !port; i++) {
+    await sleep(100);
+    if (existsSync(portFile)) port = readFileSync(portFile, 'utf8').split('\n')[0].trim();
+  }
+  if (!port) { child.kill(); throw new Error('Edge did not open its debugging port'); }
+  const targets = await (await fetch(`http://127.0.0.1:${port}/json/list`)).json();
+  const target = targets.find((t) => t.type === 'page');
+  const page = await connect(target.webSocketDebuggerUrl);
+  await page.send('Page.enable');
+  await page.send('Runtime.enable');
+  const stop = async () => {
+    page.close();
+    child.kill();
+    await sleep(500);
+    try { rmSync(profile, { recursive: true, force: true }); } catch { /* Edge may hold a file for a moment */ }
+  };
+  return { page, stop };
+}
+
+async function connect(url) {
+  const ws = new WebSocket(url);
+  await new Promise((ok, fail) => { ws.onopen = ok; ws.onerror = fail; });
+  let id = 0;
+  const waiting = new Map();
+  const listeners = new Set();
+  ws.onmessage = (m) => {
+    const msg = JSON.parse(m.data);
+    if (msg.id && waiting.has(msg.id)) {
+      const { ok, fail } = waiting.get(msg.id);
+      waiting.delete(msg.id);
+      if (msg.error) fail(new Error(msg.error.message)); else ok(msg.result);
+    } else for (const l of listeners) l(msg);
+  };
+  // Without this a browser that went away leaves every question open, and the script ends without a word.
+  ws.onclose = () => { for (const { fail } of waiting.values()) fail(new Error('Edge closed the connection')); waiting.clear(); };
+  const send = (method, params = {}) => new Promise((ok, fail) => {
+    if (ws.readyState !== WebSocket.OPEN) { fail(new Error('Edge is not connected')); return; }
+    const n = ++id;
+    // A headless window now and then never draws the frame a picture waits for.
+    const late = setTimeout(() => { waiting.delete(n); fail(new Error(`Edge did not answer ${method}`)); }, 30000);
+    waiting.set(n, { ok: (v) => { clearTimeout(late); ok(v); }, fail: (e) => { clearTimeout(late); fail(e); } });
+    ws.send(JSON.stringify({ id: n, method, params }));
+  });
+  const evaluate = async (expression) => {
+    const r = await send('Runtime.evaluate', { expression, awaitPromise: true, returnByValue: true });
+    if (r.exceptionDetails) throw new Error(r.exceptionDetails.exception?.description ?? r.exceptionDetails.text);
+    return r.result.value;
+  };
+  const size = async (width, height, mobile) => {
+    await send('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 1, mobile });
+    await send('Emulation.setTouchEmulationEnabled', mobile ? { enabled: true, maxTouchPoints: 5 } : { enabled: false });
+  };
+  const go = async (url) => {
+    const loaded = new Promise((ok) => {
+      const l = (msg) => { if (msg.method === 'Page.loadEventFired') { listeners.delete(l); ok(); } };
+      listeners.add(l);
+    });
+    await send('Page.navigate', { url });
+    await Promise.race([loaded, sleep(20000)]);
+  };
+  const shot = async () => Buffer.from((await send('Page.captureScreenshot', { format: 'png' })).data, 'base64');
+  /** Waits until the expression is true, or throws with the label. */
+  const until = async (expression, label, ms = 15000) => {
+    for (let t = 0; t < ms; t += 100) {
+      if (await evaluate(expression)) return;
+      await sleep(100);
+    }
+    throw new Error(`timed out: ${label}`);
+  };
+  return { send, evaluate, size, go, shot, until, close: () => ws.close() };
+}
+
+export { sleep };

@@ -1,0 +1,304 @@
+using System.Text.Json;
+using WayPoint.Core.RealWorld;
+using WayPoint.Core.Recording;
+using WayPoint.Core.Session;
+
+namespace WayPoint.App;
+
+public enum RealResult
+{
+    Ok, BadFormat, BadKey, Unreachable, NotSaved, NotRemoved, NoFlight, NoTwin, NotCompleted, Ceiling, RateLimited, DailyLimit,
+    StoreUnavailable, Busy, SettingsUnread, NoKey, SetupChanged,
+}
+
+/// <param name="WaitSeconds">For RateLimited and DailyLimit: how long until a call may be made.</param>
+public readonly record struct RealOutcome(RealResult Result, int WaitSeconds = 0);
+
+/// <summary>The Flightradar24 account as the settings page shows it. The token itself never leaves the PC.</summary>
+/// <param name="Left">The ceiling less what wayPoint's own ledger counts this month; null while that is not read.</param>
+/// <param name="Fr24Last30Days">Flightradar24's own count from the last usage read; null reads "can't tell".</param>
+/// <param name="Source">fr24 with a key, adsblol without.</param>
+public sealed record RealAccountView(
+    bool HasKey, string? Last4, int Ceiling, int? MonthUsed, int? Left, int? Fr24Last30Days, DateTimeOffset? UsageReadAt, string Source);
+
+/// <summary>Where side work runs on the session's own thread: the worker's channel, or a test's direct call.</summary>
+public interface ISessionCommands
+{
+    Task<T> Command<T>(Func<FlightSession, DateTimeOffset, T> run);
+}
+
+/// <summary>How side work reaches the flight store: as a command of the session, so its connection is used by one thread.</summary>
+public sealed class WorkerRealStore(ISessionCommands worker, TimeProvider clock) : IRealStore
+{
+    public async Task<RealRead<T>> Use<T>(Func<IFlightStore, T> work)
+    {
+        try { return await worker.Command((s, now) => s.UseStore(work, clock.GetUtcNow())); }
+        catch (OperationCanceledException) { return new RealRead<T>.NoAnswer(RealReason.StoreUnavailable); }
+    }
+}
+
+/// <summary>
+/// The real-world twin's side service: lookups and full summaries for the session, the account, the comparison, and the
+/// purge of raw rows at start-up and daily. It runs beside the session and reaches the store only through the worker.
+/// </summary>
+public sealed class RealWorldService(RealWorldCalls calls, TwinFinder finder, IRealStore store, ISessionCommands worker, SetupService setup,
+    IFr24KeyStore keys, TimeProvider system, Action<string> log) : IRealWorldJobs, IAsyncDisposable
+{
+    private static readonly TimeSpan PurgeEvery = TimeSpan.FromHours(24);
+    private static readonly TimeSpan UsageFresh = TimeSpan.FromMinutes(10);
+    private static readonly TimeSpan SweepWindow = TimeSpan.FromDays(29);
+
+    private readonly CancellationTokenSource _stop = new();
+    private readonly object _gate = new();
+    private readonly HashSet<string> _fulls = [];
+    private readonly HashSet<string> _comparing = [];
+    private readonly List<Task> _jobs = [];
+    private Task _loop = Task.CompletedTask;
+    private DateTimeOffset? _lastPurge;
+    private bool _swept;
+    private Fr24Usage? _usage;
+    private int? _ledger;
+
+    /// <summary>Purges once now, then checks every hour; a closed store is tried again on the next hour.</summary>
+    public void Start()
+    {
+        _loop = Task.Run(async () =>
+        {
+            using var timer = new PeriodicTimer(TimeSpan.FromHours(1));
+            try
+            {
+                await TickAsync();
+                while (await timer.WaitForNextTickAsync(_stop.Token)) await TickAsync();
+            }
+            catch (OperationCanceledException) { }
+        });
+    }
+
+    /// <summary>One hourly step: the purge when a day has passed, and the sweep of full summaries once.</summary>
+    public async Task TickAsync()
+    {
+        if (_lastPurge is not { } last || system.GetUtcNow() - last >= PurgeEvery) await PurgeOnceAsync();
+        if (!_swept && await SweepFullAsync()) _swept = true;
+    }
+
+    /// <summary>How many raw rows went; null while the store is unavailable (the next tick tries again).</summary>
+    public async Task<int?> PurgeOnceAsync()
+    {
+        var now = system.GetUtcNow();
+        if (await store.Use(s => s.PurgeReal(now)) is not RealRead<int>.Got got) return null;
+        _lastPurge = now;
+        log($"Real-world rows older than 30 days purged: {got.Value}.");
+        return got.Value;
+    }
+
+    /// <summary>Full summaries of flights found 29 days back or less whose summary is still due. False while the store is closed.</summary>
+    public async Task<bool> SweepFullAsync()
+    {
+        var since = system.GetUtcNow() - SweepWindow;
+        if (await store.Use(s => s.TwinsAwaitingFull(since)) is not RealRead<IReadOnlyList<string>>.Got awaiting) return false;
+        foreach (var id in awaiting.Value) await FullOnceAsync(id);
+        return true;
+    }
+
+    /// <summary>The full summary of one flight: never twice at once, and never again once it was fetched or failed twice.</summary>
+    public async Task FullOnceAsync(string flightId)
+    {
+        lock (_gate) if (!_fulls.Add(flightId)) return;
+        try
+        {
+            var due = await store.Use(s => s.LoadTwin(flightId) is { Source: "fr24", Outcome: "found", FullFetched: false, FullTries: < 2 }
+                ? Read<RealFlightSummary>(s.LoadReal(flightId, "light"))?.Fr24Id : null);
+            if (due is not RealRead<string?>.Got { Value: { } fr24Id }) return;
+            var answer = await calls.FullAsync(fr24Id, _stop.Token);
+            // Only a call that was made and failed counts as a try; a refusal costs nothing and is asked again.
+            var counted = answer is RealRead<RealFlightSummary?>.Got
+                || answer is RealRead<RealFlightSummary?>.NoAnswer { Why: RealReason.BadAnswer or RealReason.Timeout or RealReason.Unreachable };
+            if (!counted) return;
+            await store.Use(s =>
+            {
+                if (s.LoadTwin(flightId) is not { } twin || twin.FullFetched) return 0;
+                if (answer is RealRead<RealFlightSummary?>.Got { Value: { } full } got)
+                {
+                    s.SaveReal(flightId, "fr24", "full", JsonSerializer.Serialize(full), null, got.ReceivedAt);
+                    s.SaveTwin(flightId, twin with { FullFetched = true, FullTries = twin.FullTries + 1 });
+                }
+                else s.SaveTwin(flightId, twin with { FullTries = twin.FullTries + 1 });
+                return 0;
+            });
+        }
+        catch (OperationCanceledException) { }
+        finally { lock (_gate) _fulls.Remove(flightId); }
+    }
+
+    private static T? Read<T>(RealRow? row) where T : class
+    {
+        if (row is null) return null;
+        try { return JsonSerializer.Deserialize<T>(row.Body); }
+        catch (JsonException) { return null; }
+    }
+
+    private void Run(Func<Task> job)
+    {
+        var task = Task.Run(async () =>
+        {
+            try { await job(); }
+            catch (OperationCanceledException) { }
+            catch (Exception e) { log($"A real-world job failed: {e.GetType().Name}"); }
+        });
+        lock (_gate)
+        {
+            _jobs.RemoveAll(t => t.IsCompleted);
+            _jobs.Add(task);
+        }
+    }
+
+    public void Look(TwinTicket ticket) => Run(async () =>
+    {
+        var found = await finder.FindAsync(ticket.Ask, _stop.Token);
+        await worker.Command((s, now) =>
+        {
+            s.TwinArrived(ticket, found, now);
+            return true;
+        });
+    });
+
+    public void Full(string flightId) => Run(() => FullOnceAsync(flightId));
+
+    /// <summary>The account as last read; it never waits on the network.</summary>
+    public RealAccountView View()
+    {
+        var ceiling = setup.Settings.Fr24Ceiling;
+        var used = calls.MonthUsed ?? _ledger;
+        return new(calls.HasKey, calls.Last4, ceiling, used, used is { } u && setup.Loaded ? Math.Max(0, ceiling - u) : null,
+            _usage?.CreditsLast30Days, _usage?.ReadAt, calls.HasKey ? "fr24" : "adsblol");
+    }
+
+    /// <summary>Reads the ledger, and Flightradar24's own count when the last read is older than ten minutes.</summary>
+    public async Task<RealAccountView> AccountAsync(bool readUsage)
+    {
+        var now = system.GetUtcNow();
+        if (await store.Use(s => s.CreditsBetween("fr24", RealWorldBudget.Month(now), now.AddMilliseconds(1))) is RealRead<int>.Got used)
+            _ledger = used.Value;
+        if (readUsage && calls.HasKey && (_usage is null || now - _usage.ReadAt > UsageFresh)
+            && await calls.UsageAsync(_stop.Token) is RealRead<Fr24Usage>.Got usage)
+            _usage = usage.Value;
+        return View();
+    }
+
+    /// <summary>A key is kept only after Flightradar24's usage answer accepts it; any other answer saves nothing.</summary>
+    public async Task<(RealOutcome Outcome, RealAccountView View)> SaveKeyAsync(string? typed, string? shown)
+    {
+        if (!setup.IsCurrent(shown)) return (new(RealResult.SetupChanged), View());
+        if (Fr24Key.Parse(typed) is not { } key) return (new(RealResult.BadFormat), View());
+        var check = await calls.UsageAsync(key, _stop.Token);
+        if (check is RealRead<Fr24Usage>.NoAnswer no)
+            return (new(no.Why switch { RealReason.BadKey => RealResult.BadKey, RealReason.StoreUnavailable => RealResult.StoreUnavailable, _ => RealResult.Unreachable }), View());
+        if (!keys.Save(key)) return (new(RealResult.NotSaved), View());
+        calls.Reload();
+        _usage = ((RealRead<Fr24Usage>.Got)check).Value;
+        await KeyOrCeilingChanged();
+        return (new(RealResult.Ok), await AccountAsync(false));
+    }
+
+    public async Task<(RealOutcome Outcome, RealAccountView View)> RemoveKeyAsync(string? shown)
+    {
+        if (!setup.IsCurrent(shown)) return (new(RealResult.SetupChanged), View());
+        if (!keys.Remove()) return (new(RealResult.NotRemoved), View());
+        calls.Reload();
+        _usage = null;
+        await KeyOrCeilingChanged();
+        return (new(RealResult.Ok), await AccountAsync(false));
+    }
+
+    /// <summary>A lookup that failed for want of a key or room is asked again, and the pages are told.</summary>
+    public async Task KeyOrCeilingChanged()
+    {
+        try { await worker.Command((s, _) => { s.TwinAgain(); return true; }); }
+        catch (OperationCanceledException) { }
+        setup.Changed();
+    }
+
+    /// <summary>
+    /// Fetches the real flight's track on the pilot's press, once, and stores the words. A second press while one runs is
+    /// busy; once the words are stored nothing is asked or paid again.
+    /// </summary>
+    public async Task<RealOutcome> CompareAsync(string flightId)
+    {
+        lock (_gate) if (!_comparing.Add(flightId)) return new(RealResult.Busy);
+        try
+        {
+            var (result, facts) = await worker.Command((s, _) => s.CompareFacts(flightId));
+            if (result != CommandResult.Ok || facts is null)
+                return new(result switch
+                {
+                    CommandResult.NoFlight => RealResult.NoFlight,
+                    CommandResult.NotCompleted => RealResult.NotCompleted,
+                    _ => RealResult.StoreUnavailable,
+                });
+            var held = await store.Use(s => (Twin: s.LoadTwin(flightId), Light: s.LoadReal(flightId, "light"), Full: s.LoadReal(flightId, "full"),
+                Track: s.LoadReal(flightId, "track"), Live: s.LoadReal(flightId, "adsblol-live"), Trace: s.LoadReal(flightId, "adsblol-trace")));
+            if (held is not RealRead<(TwinRecord? Twin, RealRow? Light, RealRow? Full, RealRow? Track, RealRow? Live, RealRow? Trace)>.Got got)
+                return new(RealResult.StoreUnavailable);
+            var (twin, light, fullRow, trackRow, liveRow, traceRow) = got.Value;
+            if (twin is not { Outcome: "found" or "route" }) return new(RealResult.NoTwin);
+            if (twin.Comparison is not null) return new(RealResult.Ok);
+
+            var fr24 = twin.Source == "fr24";
+            var row = fr24 ? trackRow : traceRow;
+            IReadOnlyList<RealTrackPoint>? track = Read<RealTrackPoint[]>(row);
+            if (track is null)
+            {
+                RealRead<IReadOnlyList<RealTrackPoint>> answer;
+                if (fr24)
+                {
+                    if (Read<RealFlightSummary>(light)?.Fr24Id is not { } id) return new(RealResult.NoTwin);
+                    answer = await calls.TrackAsync(id, _stop.Token);
+                }
+                else
+                {
+                    if (Read<AdsbLive>(liveRow)?.Hex is not { } hex) return new(RealResult.NoTwin);
+                    answer = await calls.AdsbAsync("trace", (a, c) => a.RecentTraceAsync(hex, c), _stop.Token);
+                }
+                if (answer is RealRead<IReadOnlyList<RealTrackPoint>>.NoAnswer no) return Refused(no);
+                var points = (RealRead<IReadOnlyList<RealTrackPoint>>.Got)answer;
+                track = points.Value;
+                var saved = await store.Use(s =>
+                {
+                    s.SaveReal(flightId, fr24 ? "fr24" : "adsblol", fr24 ? "track" : "adsblol-trace", JsonSerializer.Serialize(points.Value),
+                        fr24 ? null : AdsbLol.Attribution, points.ReceivedAt);
+                    return 0;
+                });
+                if (saved is not RealRead<int>.Got) return new(RealResult.StoreUnavailable);
+            }
+            var comparison = RealComparison.Make(facts, Read<RealFlightSummary>(fullRow), track, system.GetUtcNow());
+            var written = await store.Use(s =>
+            {
+                if (s.LoadTwin(flightId) is { } current) s.SaveTwin(flightId, current with { Comparison = comparison });
+                return 0;
+            });
+            return new(written is RealRead<int>.Got ? RealResult.Ok : RealResult.StoreUnavailable);
+        }
+        catch (OperationCanceledException) { return new(RealResult.Unreachable); }
+        finally { lock (_gate) _comparing.Remove(flightId); }
+    }
+
+    private static RealOutcome Refused(RealRead<IReadOnlyList<RealTrackPoint>>.NoAnswer no) => no.Why switch
+    {
+        RealReason.BadKey => new(RealResult.BadKey),
+        RealReason.NoKey => new(RealResult.NoKey),
+        RealReason.Ceiling => new(RealResult.Ceiling),
+        RealReason.SettingsUnread => new(RealResult.SettingsUnread),
+        RealReason.RateLimited => new(RealResult.RateLimited, (int)Math.Ceiling((no.RetryAfter ?? TimeSpan.FromSeconds(60)).TotalSeconds)),
+        RealReason.DailyLimit => new(RealResult.DailyLimit, (int)Math.Ceiling((no.RetryAfter ?? TimeSpan.FromHours(1)).TotalSeconds)),
+        RealReason.StoreUnavailable => new(RealResult.StoreUnavailable),
+        _ => new(RealResult.Unreachable),
+    };
+
+    public async ValueTask DisposeAsync()
+    {
+        await _stop.CancelAsync();
+        Task[] jobs;
+        lock (_gate) jobs = [.. _jobs];
+        await Task.WhenAll(jobs.Append(_loop));
+    }
+}

@@ -1,0 +1,172 @@
+using WayPoint.Core.Network;
+using WayPoint.Core.Plans;
+using WayPoint.Core.Recording;
+using WayPoint.Core.Setup;
+using WayPoint.Core.Sim;
+
+namespace WayPoint.Core.Session;
+
+/// <summary>A network read that may be made now, and whose it is.</summary>
+public sealed record NetworkTicket(string FlightId, int Generation, VatsimId Id, bool WantsFilings);
+
+public sealed partial class FlightSession
+{
+    private NetworkFlow? _network;
+
+    /// <summary>The network of the flight held; another flight never sees it.</summary>
+    private NetworkFlow? Network => _network is { } n && n.FlightId == _flight?.Id ? n : null;
+
+    public INetworkConnector Connector { get; set; } = new AskConnector();
+
+    private static bool Moved(StoredFlight flight) => flight.Active || flight.Status != FlightStatus.Open;
+
+    /// <summary>
+    /// Reading runs from Start until Done, while the flight is open, or completed and still shown. Never while it is
+    /// interrupted, and not once the next flight has begun.
+    /// </summary>
+    public NetworkTicket? NetworkRequest() =>
+        _flight is { Status: FlightStatus.Open or FlightStatus.Completed } flight && flight.Id != _doneId
+        && Network is { } network && Plan is { } plan && Settings.Vatsim is { } id
+        && (flight.Status != FlightStatus.Completed || network.BoundTo(id))
+            ? new(flight.Id, _generation, id,
+                network.CheckPending || (plan.StateOf(AskId.SubmitFiling) == "open" && (!Moved(flight) || AwaitsProof(flight))))
+            : null;
+
+    public void ApplyNetwork(NetworkTicket ticket, NetworkAnswer answer, DateTimeOffset now)
+    {
+        if (NetworkRequest() is not { } current || current.FlightId != ticket.FlightId || current.Generation != ticket.Generation
+            || current.Id != ticket.Id)
+        {
+            _log?.Invoke("A VATSIM answer for an earlier state of the flight was dropped.");
+            return;
+        }
+        var (network, plan) = (Network!, Plan!);
+        BindNetwork(ticket.Id, now);
+        network.Apply(answer, ticket.Id, plan.Picked, now);
+        // A feed that did not answer says nothing about who is connected.
+        bool? connected = answer.Feed is VatsimRead<NetworkFeed>.Got && network.Fresh(now) ? network.OnlineNow(now) : null;
+        Apply(plan.Network(network.Filed, connected, network.NetworkCallsign, now), now);
+        if (connected == true) TakeFrozenCallsign(network, plan, now);
+        if (_flight is { Status: FlightStatus.Completed }) JudgeDisconnect(now);
+    }
+
+    /// <summary>
+    /// A callsign check frozen as "Waiting, once connected" takes the first result of a connection made after off
+    /// blocks, once. The state is then no longer waiting. No other frozen check changes.
+    /// </summary>
+    private void TakeFrozenCallsign(NetworkFlow network, PlanFlow plan, DateTimeOffset now)
+    {
+        if (_rowsUnread || _flight is not { Status: FlightStatus.Open } flight || plan.Picked is not { } picked) return;
+        if (!flight.Checks.Any(c => c.Id == "callsign" && c.State == "waiting")
+            || network.CallsignCheck(picked, false) is not { } result) return;
+        var row = new CheckRow(result.Id, result.State, result.Note, network.ComparedFor("callsign", picked, plan.Record?.PickedAt ?? now), null, now);
+        flight.Checks = flight.Checks.Select(c => c.Id == "callsign" ? row : c).ToList();
+        _recorder.Touch();
+        _recorder.Flush(now);
+    }
+
+    /// <summary>
+    /// The saved VATSIM ID may have changed, or been removed: <see cref="NetworkFlow.Bind"/> decides what that does to
+    /// what the flight held (interrupted ones too), so the stored rows always belong to the saved ID.
+    /// </summary>
+    public void BindNetwork(DateTimeOffset now) => BindNetwork(Settings.Vatsim, now);
+
+    private void BindNetwork(VatsimId? id, DateTimeOffset now)
+    {
+        if (_flight is not { } flight || Network is not { } network || Plan is not { } plan) return;
+        // Another member's filing and connection are not this pilot's: asks they closed are asked again.
+        if (network.Bind(id, flight.Status == FlightStatus.Completed)) Apply(plan.ForgetNetwork(!Moved(flight), now), now);
+    }
+
+    private void JudgeDisconnect(DateTimeOffset now)
+    {
+        if (_flight is not { Status: FlightStatus.Completed } flight || flight.Id == _doneId
+            || Network is not { } network || Plan is not { } plan) return;
+        Apply(plan.Parked(network.ParkedSince, network.OnlineNow(now), now), now);
+    }
+
+    /// <summary>The filing page of the plan, while the ask for it is open.</summary>
+    public (CommandResult Result, Uri? Address) OpenFiling(string id)
+    {
+        if (_flight?.Id != id) return (CommandResult.NoFlight, null);
+        if (Plan?.StateOf(AskId.SubmitFiling) is not { } state) return (CommandResult.NoAsk, null);
+        if (state != "open" || _flight.Status != FlightStatus.Open) return (CommandResult.AskClosed, null);
+        if (Tools.Airline(Plan.Start.Scenario))
+            return Settings.Airline is { } site ? (CommandResult.Ok, site.Uri) : (CommandResult.SetupNeeded, null);
+        return FilingAddress.Parse(Plan.Picked?.FilingLink) is { } address
+            ? (CommandResult.Ok, address) : (CommandResult.NoFilingLink, null);
+    }
+
+    /// <summary>The pilot's own flight on VATSIM Radar, checked again at the press by the rule that shows the button.</summary>
+    public (CommandResult Result, Uri? Address) Track(string id, DateTimeOffset now)
+    {
+        if (_flight is not { } flight || flight.Id != id) return (CommandResult.NoFlight, null);
+        return Plan is { } plan && NetworkViewOf(flight, plan, now) is { CanTrack: true } && Settings.Vatsim is { } cid
+            ? (CommandResult.Ok, VatsimRadar.For(cid)) : (CommandResult.NotOnline, null);
+    }
+
+    /// <summary>"Check again": the read runs when the pace allows.</summary>
+    public CommandResult CheckFiling(string id)
+    {
+        if (_flight?.Id != id) return CommandResult.NoFlight;
+        if (Network is not { } network || Moved(_flight)) return CommandResult.NotOnlineFlight;
+        network.CheckAgain();
+        return CommandResult.Ok;
+    }
+
+    private IReadOnlyList<CheckView> LiveChecks(PlanFlow plan, StoredFlight flight)
+    {
+        List<CheckView> checks = [.. plan.Checks(Moved(flight))];
+        if (Network is not { } network) return checks;
+        if (network.FilingCheck(plan.Picked, plan.StateOf(AskId.SubmitFiling) == "skipped") is { } filing) checks.Insert(1, filing);
+        if (network.CallsignCheck(plan.Picked, plan.StateOf(AskId.Connect) == "skipped") is { } callsign) checks.Add(callsign);
+        return checks;
+    }
+
+    private static List<CheckView> Stored(IReadOnlyList<CheckRow> rows) => rows.Select(r => new CheckView(r.Id, r.State, r.Note)).ToList();
+
+    /// <summary>The checks are stored once, as they are at off blocks; later answers don't change them.</summary>
+    private void FreezeChecks(StoredFlight flight, DateTimeOffset at)
+    {
+        if (_rowsUnread || Network is not { } network || Plan is not { Picked: { } picked } plan || flight.Checks.Count > 0) return;
+        var planReadAt = plan.Record?.PickedAt ?? at;
+        flight.Checks = LiveChecks(plan, flight)
+            .Select(c => new CheckRow(c.Id, c.State, c.Note, network.ComparedFor(c.Id, picked, planReadAt), null, at)).ToList();
+        _recorder.Touch();
+    }
+
+    /// <summary>Keeps the flight's ask and network rows as the flows have them. True when something changed.</summary>
+    private bool SyncRows(StoredFlight flight, PlanFlow plan)
+    {
+        if (_rowsUnread) return false;
+        // The rows mirror the flow: an ask it no longer holds is gone from the file too.
+        var views = plan.Asks();
+        var asks = flight.Asks.Where(a => views.Any(v => v.Id == a.Id) || a.Id == AskIds.Retired).ToList();
+        foreach (var view in views)
+        {
+            var closed = view.ClosedAt is null ? null : view.State;
+            var i = asks.FindIndex(a => a.Id == view.Id);
+            var row = new AskRow(view.Id, view.Kind, i < 0 ? view.RaisedAt : asks[i].RaisedAt, view.ClosedAt, closed, view.Fact);
+            if (i < 0) asks.Add(row);
+            else asks[i] = row;
+        }
+        var changed = false;
+        if (!asks.SequenceEqual(flight.Asks)) (flight.Asks, changed) = (asks, true);
+        if (Network is { } network && network.Records() is var records && !records.SequenceEqual(flight.External))
+            (flight.External, changed) = (records, true);
+        return changed;
+    }
+
+    private NetworkView? NetworkViewOf(StoredFlight flight, PlanFlow plan, DateTimeOffset now)
+    {
+        var view = Network?.View(
+            plan.Picked, plan.Start, plan.StateOf(AskId.SubmitFiling), plan.Briefing(Moved(flight), now), flight.Id == _doneId,
+            Connector.Offer(plan.Picked), now);
+        if (view is null) return null;
+        // "Online" alone is not enough: the data stays when the ID is removed, or another is saved after the flight.
+        if (view.State == "online" && Settings.Vatsim is { } id && Network!.ConnectionOf(id)) view = view with { CanTrack = true };
+        view = view with { Filing = view.Filing with { Copy = FilingCopy(flight.Id, plan) } };
+        // On an airline flight the filing page is the airline's site, so it opens whenever one is saved.
+        return Tools.Airline(plan.Start.Scenario) ? view with { Filing = view.Filing with { CanOpen = Settings.Airline is not null } } : view;
+    }
+}

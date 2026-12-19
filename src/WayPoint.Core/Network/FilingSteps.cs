@@ -1,0 +1,263 @@
+using WayPoint.Core.Pages;
+
+namespace WayPoint.Core.Network;
+
+/// <summary>Where the filing stands. Never stored.</summary>
+public enum FilingAt
+{
+    // wayPoint works.
+    Checking, Working, Pressed,
+    // Waits for the pilot, then goes on.
+    SignedOut, RobotCheck,
+    // Stopped before a window; Unread and Checking go on by themselves once the feed is read.
+    OtherFiling, ChecksDiffer, NoText, TextDiffers, Unread,
+    // Stopped.
+    Differs, Missing, PageError, NoButton, ButtonOff, PageChanged,
+    NoAnswer, NoLongerFits, NotRecorded, Closed, NoRuntime, CantTell,
+    // wayPoint's own limit: Shown says when it may again.
+    Limited,
+}
+
+/// <param name="Shown">What the page or the link showed. It is held in memory only: never logged or stored.</param>
+/// <param name="Until">On <see cref="FilingAt.Limited"/>: from then on wayPoint files by itself. Null when it will not.</param>
+public sealed record FilingStep(FilingAt At, string? Label = null, string? Sent = null, string? Shown = null, DateTimeOffset? Until = null)
+{
+    public bool Works => At is FilingAt.Checking or FilingAt.Working or FilingAt.Pressed;
+    /// <summary>The pilot has something to do on the page, after which wayPoint goes on by itself.</summary>
+    public bool Waits => At is FilingAt.SignedOut or FilingAt.RobotCheck;
+}
+
+/// <param name="Text">The flight plan inside the link; null only for a job that looks only.</param>
+/// <param name="LookOnly">The window is shown, no script runs and nothing is pressed.</param>
+/// <param name="Filed">Every value the form is to hold, from the plan: the form's further fields are compared with it.</param>
+public sealed record FilingJob(string FlightId, string PlanId, Uri Address, FilingText? Text, bool LookOnly, IFilingJobTold Told,
+    FiledValues? Filed = null);
+
+/// <summary>What a job tells its flight. Every call returns at once.</summary>
+public interface IFilingJobTold
+{
+    void Step(FilingStep step);
+    /// <summary>True only after the press is in the file.</summary>
+    Task<bool> MayPressAsync();
+    void NoWindow();
+}
+
+public interface IFilingHandOver
+{
+    /// <summary>Opens or fronts wayPoint's window for the job. Returns at once.</summary>
+    void File(FilingJob job);
+
+    /// <summary>Nobody waits for the filing any more.</summary>
+    void Stop();
+
+    /// <summary>A job is running.</summary>
+    bool Busy { get; }
+}
+
+public sealed record FilingLimits
+{
+    public TimeSpan Load { get; init; } = TimeSpan.FromSeconds(60);
+    public TimeSpan Settled { get; init; } = TimeSpan.FromSeconds(3);
+    public TimeSpan Trouble { get; init; } = TimeSpan.FromSeconds(10);
+    public TimeSpan LostAfterSignIn { get; init; } = TimeSpan.FromSeconds(5);
+    /// <summary>VATSIM's check took 4 to 11 s to pass by itself (19 Dec 2026); the pilot is called only after this.</summary>
+    public TimeSpan Robot { get; init; } = TimeSpan.FromSeconds(20);
+    /// <summary>How long after the press the feed has to show the filing.</summary>
+    public TimeSpan Confirm { get; init; } = TimeSpan.FromMinutes(3);
+}
+
+public abstract record FilingNext
+{
+    public sealed record Nothing : FilingNext;
+    public sealed record Press(IReadOnlyDictionary<string, string> Values, double Origin, int Document) : FilingNext;
+    /// <summary>Open the start address again.</summary>
+    public sealed record Reopen : FilingNext;
+}
+
+/// <summary>The filing page's steps in the window. Pure: it has no clock and no IO; each look comes with the time.</summary>
+public sealed class FilingSteps(Uri start, FilingText text, FilingLimits? limits = null, FiledValues? filed = null)
+{
+    private const int Longest = 40;
+    private static readonly FilingNext Wait = new FilingNext.Nothing();
+
+    private readonly FilingLimits _limits = limits ?? new FilingLimits();
+    private DateTimeOffset? _pressedAt, _loadingSince, _lostSince, _sameSince, _robotSince;
+    private bool _signedOut, _reopened, _refused;
+    private string? _same;
+    /// <summary>The document a trouble was said in: wayPoint never presses there.</summary>
+    private double? _held;
+    private FilingStep? _heldStep;
+
+    public FilingStep Step { get; private set; } = new(FilingAt.Working);
+
+    /// <summary>The click was made, or the press is used up: no other is ever asked for.</summary>
+    public void PressMade(DateTimeOffset now)
+    {
+        _pressedAt = now;
+        Step = new(FilingAt.Pressed);
+    }
+
+    /// <summary>The flight refused the press and has said why.</summary>
+    public void Refused()
+    {
+        _refused = true;
+        Step = new(FilingAt.NoLongerFits);
+    }
+
+    public FilingNext Look(FilingLook? look, Uri? address, int document, DateTimeOffset now)
+    {
+        // After the press only time is judged, whatever the page does.
+        if (_pressedAt is { } pressed)
+        {
+            if (now - pressed >= _limits.Confirm) Say(FilingAt.CantTell);
+            return Wait;
+        }
+        if (_refused) return Wait;
+        if (look is null || !look.Ready || address is null)
+        {
+            _loadingSince ??= now;
+            (_same, _lostSince, _robotSince) = (null, null, null);
+            if (now - _loadingSince >= _limits.Load) Say(FilingAt.NoAnswer);
+            return Wait;
+        }
+        _loadingSince = null;
+
+        if (look.SignIn || address.Host == FilingAddress.SignInHost)
+        {
+            _signedOut = true;
+            (_same, _lostSince) = (null, null);
+            Say(FilingAt.SignedOut);
+            return Wait;
+        }
+        if (look.Robot)
+        {
+            _robotSince ??= now;
+            (_same, _lostSince) = (null, null);
+            if (now - _robotSince >= _limits.Robot)
+            {
+                _signedOut = true;
+                Say(FilingAt.RobotCheck);
+            }
+            return Wait;
+        }
+        _robotSince = null;
+
+        var here = Same(address, start) && address.AbsolutePath == start.AbsolutePath;
+        var values = here ? look.Fields : new Dictionary<string, string?>();
+        var missing = FilingPageScript.Fields.Where(f => values.GetValueOrDefault(f.Field) is null).ToList();
+        var differs = FilingPageScript.Fields.FirstOrDefault(f => values.GetValueOrDefault(f.Field) is { } v && !Agrees(f.Field, v, Expected(f.Field)));
+        // A further field the page has is compared too; one it lacks, or the plan has no value for, is not demanded.
+        if (differs.Field is null)
+            differs = FilingPageScript.More.FirstOrDefault(f => values.GetValueOrDefault(f.Field) is { } v && Planned(f.Field) is { } p && !Agrees(f.Field, v, p));
+        var matching = missing.Count == 0 && differs.Field is null;
+
+        // Still signing in (a code, a forgotten password): never taken away from it.
+        if (_signedOut && !matching && SignInPages.Is(address, look.SignIn))
+        {
+            _lostSince = null;
+            return Wait;
+        }
+        // Signed in again, but not on the form as it was: the values were lost on the way.
+        if (_signedOut && !matching && !_reopened)
+        {
+            _lostSince ??= now;
+            if (now - _lostSince < _limits.LostAfterSignIn) return Wait;
+            (_reopened, _lostSince, _same) = (true, null, null);
+            Say(FilingAt.Working);
+            return new FilingNext.Reopen();
+        }
+        _lostSince = null;
+        if (matching) (_signedOut, _reopened) = (false, false);
+        if (Step.Waits) Say(FilingAt.Working);
+
+        var seen = string.Join('\n', FilingPageScript.Fields.Concat(FilingPageScript.More).Select(f => values.GetValueOrDefault(f.Field) ?? "\0"))
+            + $"\n{look.Origin}\n{look.Errors}\n{look.Buttons}\n{look.Usable}\n{address.GetLeftPart(UriPartial.Path)}";
+        if (seen != _same) (_same, _sameSince) = (seen, now);
+        var unchanged = now - _sameSince!.Value;
+
+        if (_held == look.Origin)
+        {
+            if (Step.Works && _heldStep is { } stop) Step = stop;
+            return Wait;
+        }
+        // A new document is checked afresh.
+        if (_held is not null)
+        {
+            _held = null;
+            Say(FilingAt.Working);
+        }
+
+        if (matching && look is { Errors: 0, Buttons: 1, Usable: 1 })
+        {
+            Say(FilingAt.Working);
+            if (unchanged < _limits.Settled) return Wait;
+            return new FilingNext.Press(values.Where(v => v.Value is not null).ToDictionary(v => v.Key, v => v.Value!), look.Origin, document);
+        }
+        if (unchanged < _limits.Trouble) return Wait;
+
+        if (missing.Count == FilingPageScript.Fields.Count) Say(FilingAt.PageChanged);
+        else if (look.Errors > 0) Trouble(look, new(FilingAt.PageError));
+        else if (differs.Field is not null) Trouble(look, new(FilingAt.Differs, differs.Name, Cut(Planned(differs.Field) ?? ""), Cut(values[differs.Field]!)));
+        else if (missing.Count > 0) Trouble(look, new(FilingAt.Missing, missing[0].Name));
+        else if (look.Buttons != 1) Trouble(look, new(FilingAt.NoButton));
+        else Trouble(look, new(FilingAt.ButtonOff));
+        return Wait;
+    }
+
+    /// <summary>What the plan means the field to hold: the eight from the link, the further ones from <see cref="FiledValues"/>.</summary>
+    private string? Planned(string field) => FilingPageScript.Fields.Any(f => f.Field == field) ? Expected(field)
+        : filed?.Fields.GetValueOrDefault(field);
+
+    private string Expected(string field) => field switch
+    {
+        "callsign" => text.Callsign,
+        "type" => text.Type,
+        "departure" => text.Departure,
+        "destination" => text.Destination,
+        "alternate" => text.Alternate ?? "",
+        "level" => text.Level,
+        "offBlock" => text.OffBlock,
+        _ => text.Route,
+    };
+
+    /// <summary>The form has the level in feet and the speed in knots, as plain numbers: F350 is 35000 and N0450 is 450 there.</summary>
+    private static bool Agrees(string field, string shown, string planned) => Equal(shown, planned) || field switch
+    {
+        "level" => planned is ['F' or 'A', .. var hundreds] && int.TryParse(hundreds, out var h) && Equal(shown, $"{h * 100}"),
+        "speed" => planned is ['N', .. var knots] && int.TryParse(knots, out var k) && Equal(shown, $"{k}"),
+        _ => false,
+    };
+
+    /// <summary>Trimmed, runs of white space as one space, case ignored. Nothing else.</summary>
+    private static bool Equal(string a, string b) => Spaced(a).Equals(Spaced(b), StringComparison.OrdinalIgnoreCase);
+
+    private static string Spaced(string value) => string.Join(' ', value.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries));
+
+    private static string Cut(string value)
+    {
+        var clean = new string(Spaced(value).Where(c => !char.IsControl(c)).ToArray());
+        return clean.Length <= Longest ? clean : clean[..(Longest - 1)] + "…";
+    }
+
+    /// <summary>What a look says about the pilot's session; null when it says nothing. The button may be disabled.</summary>
+    public static SessionState? Session(FilingLook look, Uri address, Uri start)
+    {
+        if (!look.Ready) return null;
+        // A challenge (Cloudflare's, before VATSIM's own page) needs the pilot: it is a sign-in to be done, in the window.
+        if (look.SignIn || look.Robot || SignInPages.Is(address) || address.Host == FilingAddress.SignInHost) return SessionState.SignedOut;
+        return Same(address, start) && address.AbsolutePath == start.AbsolutePath && look.Buttons > 0 ? SessionState.SignedIn : null;
+    }
+
+    private void Trouble(FilingLook look, FilingStep step)
+    {
+        _held = look.Origin;
+        Step = _heldStep = step;
+    }
+
+    private void Say(FilingAt at)
+    {
+        if (Step.At != at) Step = new(at);
+    }
+
+    private static bool Same(Uri a, Uri b) => a.Scheme == b.Scheme && a.Host == b.Host && a.Port == b.Port;
+}

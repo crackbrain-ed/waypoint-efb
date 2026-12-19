@@ -1,0 +1,39 @@
+import { createContext, useContext } from 'react';
+import type { Snapshot } from './state.ts';
+import { appBanner, countdownBanner, pageBanners, type BannerText } from './viewModel.ts';
+
+/**
+ * The two buttons of a countdown, "Keep them open" and "Leave it to me", and what the core said if it refused one;
+ * `App.tsx` holds them for every page.
+ */
+export interface Closing {
+  keep(round: number): void;
+  refused: string | null;
+  leave(flightId: string, round: number): void;
+  leaveRefused: string | null;
+  /** "Stop", for the countdown to connecting or disconnecting vPilot. */
+  stop(flightId: string, round: number): void;
+  stopRefused: string | null;
+}
+export const ClosingContext = createContext<Closing>({ keep: () => {}, refused: null, leave: () => {}, leaveRefused: null, stop: () => {}, stopRefused: null });
+
+/** The answer to an app's notice, and what the core said if it refused one; held by `App.tsx` for every page. */
+export interface AppAnswers {
+  answer(key: string, start: boolean): void;
+  refused: { key: string; words: string } | null;
+}
+export const AppAnswersContext = createContext<AppAnswers>({ answer: () => {}, refused: null });
+
+export function usePageBanners(told: BannerText[], s: Snapshot | null, socketLost: boolean, onFlight = false): BannerText[] {
+  const { keep, refused, leave, leaveRefused, stop, stopRefused } = useContext(ClosingContext);
+  const app = useContext(AppAnswersContext);
+  const refusals = [stopRefused, leaveRefused, refused].filter((words): words is string => !!words);
+  const all: BannerText[] = [...refusals.map((title): BannerText => ({ tone: 'needs-you', icon: 'needs-you', title, body: '' })), ...told];
+  return pageBanners(all, s, socketLost, onFlight, keep, leave, appBanner(s, socketLost, app.answer, app.refused), stop);
+}
+
+/** For a question's dialog, which leaves the page behind it inert. */
+export function useCountdown(s: Snapshot | null, socketLost: boolean): { countdown: BannerText | null; refused: string | null } {
+  const { keep, refused, leave, leaveRefused, stop, stopRefused } = useContext(ClosingContext);
+  return { countdown: countdownBanner(s, socketLost, keep, leave, stop), refused: stopRefused ?? leaveRefused ?? refused };
+}

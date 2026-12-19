@@ -1,0 +1,26 @@
+{
+  "flightplans": [
+    {
+      "connection_id": 2001,
+      "callsign": "XAMPLE1",
+      "dep": "XEXA",
+      "arr": "XEXB",
+      "filed": "2026-01-09T07:50:00Z"
+    }
+  ],
+  "stats": {
+    "pilot": 9000
+  },
+  "history": {
+    "items": [
+      {
+        "id": 2001,
+        "callsign": "XAMPLE1",
+        "start": "2026-01-09T08:00:00Z",
+        "server": "XAMPLE",
+        "end": "2026-01-09T09:30:00Z"
+      }
+    ]
+  },
+  "times": 6000
+}

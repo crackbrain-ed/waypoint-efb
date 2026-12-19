@@ -1,0 +1,83 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <Import Project="..\..\src\WayPoint.VPilotPlugin\VPilot.props" />
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <PlatformTarget>x64</PlatformTarget>
+    <RuntimeIdentifier>win-x64</RuntimeIdentifier>
+    <SelfContained>false</SelfContained>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="18.13.0" />
+    <PackageReference Include="xunit" Version="2.9.3" />
+    <PackageReference Include="xunit.runner.visualstudio" Version="3.1.5" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\WayPoint.Core\WayPoint.Core.csproj" />
+    <ProjectReference Include="..\..\src\WayPoint.App\WayPoint.App.csproj" />
+    <ProjectReference Include="..\..\src\WayPoint.VPilotPlugin\WayPoint.VPilotPlugin.csproj" ReferenceOutputAssembly="false"
+                      SkipGetTargetFrameworkProperties="true" OutputItemType="VPilotPluginBuild"
+                      GlobalPropertiesToRemove="Platform;RuntimeIdentifier;SelfContained" />
+    <Compile Include="..\..\src\WayPoint.VPilotPlugin\PipeLink.cs" Link="sources\PipeLink.cs" />
+    <ProjectReference Include="..\WayPoint.TestWindow\WayPoint.TestWindow.csproj" />
+    <ProjectReference Include="..\WayPoint.WindowRounds\WayPoint.WindowRounds.csproj" />
+    <Using Include="Xunit" />
+    <None Include="..\fixtures\*.jsonl" Link="fixtures\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="..\fixtures\simbrief\*.json" Link="fixtures\simbrief\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="..\fixtures\setup\*.json" Link="fixtures\setup\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="..\fixtures\airline\*.json" Link="fixtures\airline\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="..\fixtures\closing\*.jsonl" Link="fixtures\closing\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="..\fixtures\starting\*.jsonl" Link="fixtures\starting\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="..\fixtures\any2gsx\*.jsonl" Link="fixtures\any2gsx\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="..\fixtures\snapshots\*.json" Link="fixtures\snapshots\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="..\fixtures\logbook\*.json*" Link="fixtures\logbook\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="..\fixtures\insights\*.json" Link="fixtures\insights\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="..\fixtures\debriefs\*.json" Link="fixtures\debriefs\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="..\fixtures\fr24\**\*.json" Link="fixtures\fr24\%(RecursiveDir)%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="..\fixtures\adsblol\**\*.json" Link="fixtures\adsblol\%(RecursiveDir)%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="..\fixtures\vatsim\*.json*" Link="fixtures\vatsim\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="..\fixtures\pegasus\*.jsonl" Link="fixtures\pegasus\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="..\fixtures\pegasus\*.log" Link="fixtures\pegasus\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="..\fixtures\simbrief-page\*.html" Link="fixtures\simbrief-page\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="..\fixtures\vamsys-page\*.html" Link="fixtures\vamsys-page\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="..\fixtures\vatsim-page\*.html" Link="fixtures\vatsim-page\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="..\fixtures\packages\**\*" Link="fixtures\packages\%(RecursiveDir)%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="..\..\src\WayPoint.App\SimConnectLink.cs" Link="sources\SimConnectLink.cs" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+  <!-- Whether the plugin was built with vPilot's API: the build-output test reads it. -->
+  <ItemGroup>
+    <AssemblyAttribute Include="System.Reflection.AssemblyMetadataAttribute">
+      <_Parameter1>VPilotPluginIncluded</_Parameter1>
+      <_Parameter2>$(VPilotPluginIncluded)</_Parameter2>
+    </AssemblyAttribute>
+  </ItemGroup>
+  <!-- The package adds its WPF library, which nothing here uses and which warns of a second WindowsBase. -->
+  <Target Name="NoWebViewWpf" BeforeTargets="ResolveAssemblyReferences">
+    <ItemGroup>
+      <Reference Remove="@(Reference)" Condition="'%(Reference.Filename)' == 'Microsoft.Web.WebView2.Wpf'" />
+    </ItemGroup>
+  </Target>
+  <!-- Only the plugin's own DLL, and only when it holds the plugin: without vPilot's API the project still builds a DLL
+       without the plugin class, which must never be installed. -->
+  <Target Name="CopyVPilotPlugin" AfterTargets="Build">
+    <ItemGroup>
+      <OldVPilotPlugin Include="$(OutDir)vpilot-plugin\*.dll" />
+    </ItemGroup>
+    <Delete Files="@(OldVPilotPlugin)" Condition="'$(VPilotPluginIncluded)' != 'true'" />
+    <Copy SourceFiles="@(VPilotPluginBuild)" DestinationFolder="$(OutDir)vpilot-plugin" SkipUnchangedFiles="true"
+          Condition="'$(VPilotPluginIncluded)' == 'true'" />
+  </Target>
+  <!-- The dist files do not exist at evaluation time, so they are listed inside the target. -->
+  <Target Name="CopyBuiltPage" AfterTargets="Build">
+    <ItemGroup>
+      <BuiltPage Include="..\..\src\web\dist\**\*" />
+    </ItemGroup>
+    <RemoveDir Directories="$(OutDir)page" />
+    <Copy SourceFiles="@(BuiltPage)" DestinationFiles="@(BuiltPage->'$(OutDir)page\%(RecursiveDir)%(Filename)%(Extension)')" />
+    <!-- Where the program looks for the page, for the tests that start it. -->
+    <RemoveDir Directories="$(OutDir)wwwroot" />
+    <Copy SourceFiles="@(BuiltPage)" DestinationFiles="@(BuiltPage->'$(OutDir)wwwroot\%(RecursiveDir)%(Filename)%(Extension)')" />
+  </Target>
+</Project>

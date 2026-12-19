@@ -1,0 +1,31 @@
+namespace WayPoint.Core.Stages;
+
+/// <summary>Every threshold of the stage detector. Seconds are unpaused seconds.</summary>
+public sealed record StageRules
+{
+    public double GapSeconds { get; init; } = 10;
+    public double LongGapSeconds { get; init; } = 30 * 60;
+    public double FlewIfMovedNm { get; init; } = 5;
+
+    public double ParkedMaxKt { get; init; } = 1;
+    public double TaxiMinKt { get; init; } = 2;
+    public double PrepareConfirm { get; init; } = 3;
+    public double TaxiOutConfirm { get; init; } = 5;
+    public double ReturnedConfirm { get; init; } = 30;
+    public double GroundFlipConfirm { get; init; } = 3;
+    public double ApproachConfirm { get; init; } = 10;
+    public double OnStandConfirm { get; init; } = 5;
+
+    public double TrendSeconds { get; init; } = 30;
+    public double InferTrendFpm { get; init; } = 500;
+    public double StillTrendFpm { get; init; } = 100;
+    public double LevelSeconds { get; init; } = 120;
+    public double LevelRangeFt { get; init; } = 300;
+    public double InferCruiseHeightFt { get; init; } = 10_000;
+    public double CruiseToClimbFt { get; init; } = 4_000;
+    public double DescentDropFt { get; init; } = 1_000;
+    public double ApproachHeightFt { get; init; } = 3_000;
+    /// <summary>A placeholder: the ground speed from which the take-off roll counts as a critical phase.</summary>
+    public double TakeOffRollKt { get; init; } = 40;
+    public double GoAroundGainFt { get; init; } = 1_000;
+}

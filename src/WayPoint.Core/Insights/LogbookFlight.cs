@@ -1,0 +1,152 @@
+using WayPoint.Core.Aircraft;
+using WayPoint.Core.Plans;
+using WayPoint.Core.Recording;
+using WayPoint.Core.Sim;
+
+namespace WayPoint.Core.Insights;
+
+/// <summary>What the evening before pushback is worked out from.</summary>
+public sealed record EveningFacts(
+    IReadOnlyList<StartMark> Tools, IReadOnlyList<AskRow> Asks, IReadOnlyList<CheckRow> Checks, DateTimeOffset? BookingPressed,
+    DateTimeOffset? Booked, IReadOnlyList<DateTimeOffset> PlanPressed, IReadOnlyList<DateTimeOffset> PlanPicked,
+    DateTimeOffset? FilingPressed = null)
+{
+    public static EveningFacts None { get; } = new([], [], [], null, null, [], []);
+}
+
+/// <summary>One completed flight as the logbook holds it: what of it never changes once it is done.</summary>
+public sealed record LogbookFlight
+{
+    public required string Id { get; init; }
+    /// <summary>When Start was pressed, else the first sample.</summary>
+    public required DateTimeOffset At { get; init; }
+    public required DateTimeOffset FirstSampleAt { get; init; }
+    public string? Departure { get; init; }
+    /// <summary>The plan's destination, else the typed one; where the flight really ended is <see cref="Arrival"/>.</summary>
+    public string? Destination { get; init; }
+    /// <summary>The plan's own position for it.</summary>
+    public (double Lat, double Lon)? DestinationPlan { get; init; }
+    public TrackPlace? FromPlace { get; init; }
+    public TrackPlace? LastPlace { get; init; }
+    public string? Type { get; init; }
+    public string? Title { get; init; }
+    public string? Registration { get; init; }
+    public string? Callsign { get; init; }
+    /// <summary>The callsign VATSIM showed it connected with.</summary>
+    public string? NetworkCallsign { get; init; }
+    public string? Scenario { get; init; }
+    public DateTimeOffset? StartAt { get; init; }
+    public DateTimeOffset? OffBlocks { get; init; }
+    public DateTimeOffset? TakeOff { get; init; }
+    public DateTimeOffset? Landed { get; init; }
+    public DateTimeOffset? OnBlocks { get; init; }
+    public double? PlannedBlockMinutes { get; init; }
+    public bool HasPlan { get; init; }
+    public IReadOnlyList<Metric> Metrics { get; init; } = [];
+    public IReadOnlyList<GateView> Gates { get; init; } = [];
+    public EveningFacts Evening { get; init; } = EveningFacts.None;
+
+    public double? Metric(string key) => Metrics.FirstOrDefault(m => m.Key == key)?.Value;
+
+    public static LogbookFlight From(StoredFlight flight, PlanSummary? plan, TrackEnds ends, IReadOnlyList<Metric> metrics,
+        IReadOnlyList<EventRow> events, NetworkRows network)
+    {
+        var (offBlocks, takeOff, landed, onBlocks) = FlightFigures.Times(flight.Stages);
+        static string? Code(params string?[] codes) =>
+            codes.FirstOrDefault(c => !string.IsNullOrEmpty(c)) is { } code && KnownAirports.IsCode(code) ? code : null;
+        var times = plan?.Times;
+        return new()
+        {
+            Id = flight.Id,
+            At = flight.Start?.At ?? flight.StartedAt,
+            FirstSampleAt = flight.StartedAt,
+            Departure = Code(plan?.Origin.Icao, flight.Start?.From),
+            Destination = Code(plan?.Destination.Icao, flight.Start?.To),
+            DestinationPlan = plan?.Destination is { Lat: { } lat, Lon: { } lon } ? (lat, lon) : null,
+            // A flight picked up in the air has no departure place.
+            FromPlace = offBlocks is null ? null : ends.First,
+            LastPlace = ends.Last,
+            Type = AircraftOf.Type(flight, plan),
+            Title = flight.AircraftTitle,
+            Registration = AircraftOf.Registration(flight, plan),
+            Callsign = flight.State.Values?.Callsign.Value ?? flight.State.Pick?.Callsign ?? plan?.Callsign,
+            NetworkCallsign = Network.NetworkFlow.ConnectedAs(network.External),
+            Scenario = flight.Start?.Scenario,
+            StartAt = flight.Start?.At,
+            OffBlocks = offBlocks, TakeOff = takeOff, Landed = landed, OnBlocks = onBlocks,
+            PlannedBlockMinutes = times is { EstOut: { } estOut, EstIn: { } estIn } && estIn > estOut ? (estIn - estOut).TotalMinutes : null,
+            HasPlan = plan is not null,
+            Metrics = metrics,
+            Gates = FlightScores.Gates(metrics, ScoreDraft.Current),
+            Evening = new((flight.State.Starts?.Tools ?? []).Where(m => m.Name is null).ToList(), network.Asks, network.Checks,
+                flight.State.Booking?.PressedAt, flight.State.Booking?.BookedAt,
+                events.Where(e => e.Kind == EventKind.PlanPressed).Select(e => e.At).ToList(),
+                events.Where(e => e.Kind == EventKind.PlanPicked).Select(e => e.At).ToList(), flight.State.Filing?.PressedAt),
+        };
+    }
+
+    /// <summary>
+    /// The planned or typed destination, unless the recording shows the flight ended elsewhere. Judged when read: a
+    /// plan stored since may have told wayPoint where the airport is.
+    /// </summary>
+    public (string? To, string? Reason) Arrival(KnownAirports airports)
+    {
+        if (Destination is not { } code) return (null, "noAirport");
+        var there = DestinationPlan ?? airports.PositionOf(code);
+        return there is { } at && LastPlace is { } last && Geo.DistanceNm(last.Lat, last.Lon, at.Lat, at.Lon) > InsightsRules.ArrivedNm
+            ? (null, "endedElsewhere") : (code, null);
+    }
+}
+
+/// <summary>A flight as one view counts it: what depends on the other flights is worked out for each view.</summary>
+public sealed record BookRow(LogbookFlight Flight)
+{
+    public string? To { get; init; }
+    public string? ToReason { get; init; }
+    /// <summary>Its type as the pages group it: the code, else the title.</summary>
+    public string? Aircraft { get; init; }
+    public int NumberOnType { get; init; } = 1;
+    public ScoreView Landing { get; init; } = new("landing", "none", null, 0, 0, []);
+    public ScoreView Score { get; init; } = new("flight", "none", null, 0, 0, []);
+    /// <summary>The PC's local time of <see cref="LogbookFlight.At"/>.</summary>
+    public DateTime Local { get; init; }
+    public DateOnly Date => DateOnly.FromDateTime(Local);
+    public double? BlockMinutes => Flight is { OffBlocks: { } off, OnBlocks: { } on } && on > off ? (on - off).TotalMinutes : null;
+    public double? Rate => Flight.Metric("landing.rate");
+    public bool? Stable1000 => Flight.Gates.FirstOrDefault(g => g.Feet == 1000)?.Stable;
+    public bool? Stable500 => Flight.Gates.FirstOrDefault(g => g.Feet == 500)?.Stable;
+
+    /// <summary>The rows of a view, oldest first.</summary>
+    /// <param name="completed">Every completed flight, oldest first, as the store counts them: also the unreadable.</param>
+    /// <param name="read">The flights whose rows could be read.</param>
+    public static IReadOnlyList<BookRow> Of(IReadOnlyList<EarlierFlight> completed, IReadOnlyDictionary<string, LogbookFlight> read,
+        KnownAirports airports, TimeZoneInfo zone, ScoreDraft draft)
+    {
+        // A flight without a code joins the type that has its title.
+        var codeOfTitle = new Dictionary<string, string>(StringComparer.Ordinal);
+        foreach (var f in completed)
+            if (f is { Type: { Length: > 0 } code, Title: { } title }) codeOfTitle[title] = code.ToUpperInvariant();
+
+        List<BookRow> rows = [];
+        for (var i = 0; i < completed.Count; i++)
+        {
+            if (!read.TryGetValue(completed[i].Id, out var flight)) continue;
+            var onType = 0;
+            for (var k = 0; k < i; k++)
+                if (AircraftOf.SameType(completed[k], flight.Type, flight.Title)) onType++;
+            var (landing, score) = FlightScores.From(flight.Metrics, new(onType, flight.Scenario, flight.HasPlan), draft);
+            var (to, why) = flight.Arrival(airports);
+            rows.Add(new(flight)
+            {
+                To = to, ToReason = why,
+                Aircraft = completed[i].Type?.ToUpperInvariant()
+                    ?? (completed[i].Title is { } t ? codeOfTitle.GetValueOrDefault(t, t) : flight.Type?.ToUpperInvariant()),
+                NumberOnType = onType + 1,
+                Landing = landing,
+                Score = score,
+                Local = TimeZoneInfo.ConvertTime(flight.At, zone).DateTime,
+            });
+        }
+        return rows;
+    }
+}

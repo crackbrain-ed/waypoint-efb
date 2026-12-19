@@ -1,0 +1,22 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Invented route list</title>
+<nav>{menu}</nav>
+<h3>Dispatch</h3>
+<p>{heading}</p>
+<p><span>{open}</span></p>
+<div hidden><label for="narrow">Per page</label><select id="narrow"><option>10</option><option>25</option><option>50</option></select></div>
+{zone}
+<table>
+  <thead><tr><th><button type="button">Arrival</button></th><th>CS</th><th>Operator</th><th>Types</th><th>RMK</th><th>ETD</th><th>ETA</th><th>ETE</th><th>DST</th><th>Opr</th><th>Type</th><th>Tags</th><th></th></tr></thead>
+  <tbody>
+{rows}
+  </tbody>
+</table>
+{size}
+{next}
+<button type="button">Jumpseat</button>
+<button type="button">Manual PIREP / File a Claim</button>
+<button type="button">Cancel Booking</button>
+<button type="button">Cancel &amp; Rebook</button>
+{script}

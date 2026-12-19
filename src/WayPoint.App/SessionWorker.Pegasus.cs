@@ -1,0 +1,165 @@
+using WayPoint.Core.Pegasus;
+using WayPoint.Core.Session;
+using WayPoint.Core.Setup;
+using WayPoint.Core.Starting;
+
+namespace WayPoint.App;
+
+/// <summary>What pressing Pegasus's buttons needs. Without it nothing is ever pressed.</summary>
+/// <param name="Clock">Real time, never the replay's: the countdown is the pilot's.</param>
+public sealed record HandlingParts(IPegasusWindow Window, Func<ToolId, string?> Executable, PegasusNames Names, TimeProvider Clock);
+
+public sealed partial class SessionWorker
+{
+    private Task _handlingLoop = Task.CompletedTask;
+    /// <summary>One turn at a time, so an older look is never judged after a newer one.</summary>
+    private readonly SemaphoreSlim _handlingTurn = new(1, 1);
+    /// <summary>The log gives its lines once: read and applied in one piece, by the poll and by the handling.</summary>
+    private readonly SemaphoreSlim _pegasusLog = new(1, 1);
+    /// <summary>The press decided on and not answered yet. Used on the session's channel only.</summary>
+    private (string FlightId, PegasusStep Step, PegasusFlight? Expected, CancellationTokenSource Cancel)? _pressing;
+    private readonly long _handlingFrom;
+
+    /// <summary>Whether somebody could see a countdown and stop it: a connected page that is not locked.</summary>
+    public Func<bool> ScreenSeen { get; set; } = () => false;
+
+    private async Task PollToHandle()
+    {
+        using var timer = new PeriodicTimer(TimeSpan.FromSeconds(1));
+        try
+        {
+            do await PollPegasusAsync(); while (await timer.WaitForNextTickAsync(_stop.Token));
+        }
+        catch (OperationCanceledException) { }
+    }
+
+    /// <summary>One turn: what must be read is read off the channel, decided on it, and the press made off it.</summary>
+    public async Task PollPegasusAsync()
+    {
+        if (_plans is not { Handling: { } parts } plans) return;
+        try
+        {
+            await _handlingTurn.WaitAsync(_stop.Token);
+            try { await HandlingTurn(plans, parts); }
+            finally { _handlingTurn.Release(); }
+        }
+        catch (OperationCanceledException) { }
+        catch (Exception e) { _log?.Invoke($"Handling Pegasus failed: {e.GetType().Name}"); }
+    }
+
+    private async Task ReadPegasusLogAsync(IPegasusLog log, string watch)
+    {
+        await _pegasusLog.WaitAsync(_stop.Token);
+        try
+        {
+            var seen = await Task.Run(() => log.Read(watch));
+            await Command((s, now) => { s.PegasusArrived(watch, seen, now); return true; });
+        }
+        finally { _pegasusLog.Release(); }
+    }
+
+    private async Task HandlingTurn(WorkerPlans plans, HandlingParts parts)
+    {
+        TimeSpan Elapsed() => parts.Clock.GetElapsedTime(_handlingFrom);
+        var (watch, leaving, flight) = await Command((s, now) =>
+            (s.PegasusWants(now, Elapsed()) ? s.PegasusWatch() : null, _busy.Contains(ToolId.Pegasus), s.PegasusFlight()));
+        // No setting, no flight, nothing left to do: no process, log or window call.
+        if (watch is null) return;
+
+        if (plans.Pegasus is { } log) await ReadPegasusLogAsync(log, watch);
+        var logAtLook = await Command((s, _) => s.PegasusLogNow());
+        var running = leaving ? false
+            : (await Task.Run(() => plans.Watch.Running([ToolId.Pegasus]), _stop.Token)).GetValueOrDefault(ToolId.Pegasus);
+        var executable = parts.Executable(ToolId.Pegasus);
+        var look = running == false ? new(WindowReach.NotRunning) : await Look(parts, executable, flight);
+
+        var press = await Command((s, now) =>
+        {
+            // Asked to close meanwhile: a program on its way out reads as not running.
+            var gone = leaving || _busy.Contains(ToolId.Pegasus);
+            // The picked plan changed meanwhile: the look was matched against another flight and counts for nothing.
+            var changed = !Equals(s.PegasusFlight(), flight);
+            var given = changed ? null : s.PegasusTurn(now, Elapsed(), ScreenSeen(), gone ? false : running,
+                gone ? new(WindowReach.NotRunning) : look, logAtLook);
+            if (given is not { } next) return null;
+            var cancel = CancellationTokenSource.CreateLinkedTokenSource(_stop.Token);
+            _pressing = (next.FlightId, next.Step, flight, cancel);
+            return ((string FlightId, PegasusStep Step, PegasusLook Seen, CancellationToken Token)?)(next.FlightId, next.Step, next.Seen, cancel.Token);
+        });
+        if (press is not { } made) return;
+
+        var name = made.Step.ToString().ToLowerInvariant();
+        _log?.Invoke($"Pressing {name} in Pegasus.");
+        // Every press has a countdown, so every press needs a screen that could have stopped it.
+        bool May() => !_stop.IsCancellationRequested && !made.Token.IsCancellationRequested && ScreenSeen();
+        var control = PegasusHandling.ControlOf(made.Step);
+        PressAnswer answer;
+        try
+        {
+            answer = await parts.Window.PressAsync(control, made.Seen, executable, flight, May, made.Token).WaitAsync(_stop.Token);
+        }
+        catch (OperationCanceledException) when (_stop.IsCancellationRequested) { return; }
+        catch (Exception e)
+        {
+            _log?.Invoke($"Pressing in Pegasus failed: {e.GetType().Name}");
+            answer = new(PressResult.CantTell);
+        }
+        _log?.Invoke(answer.Result.ToString());
+        await Command((s, _) =>
+        {
+            s.PegasusAnswered(made.FlightId, made.Step, answer, Elapsed());
+            _pressing = null;
+            return true;
+        });
+    }
+
+    private async Task<PegasusLook> Look(HandlingParts parts, string? executable, PegasusFlight? flight)
+    {
+        try { return await parts.Window.LookAsync(executable, flight, _stop.Token).WaitAsync(_stop.Token); }
+        catch (OperationCanceledException) when (_stop.IsCancellationRequested) { throw; }
+        catch (Exception e)
+        {
+            _log?.Invoke($"Reading Pegasus's window failed: {e.GetType().Name}");
+            return new(WindowReach.CantRead);
+        }
+    }
+
+    /// <summary>After each work item: a press that is no longer wanted is taken back before it is made.</summary>
+    private void EndPresses()
+    {
+        if (_pressing is not { } press || press.Cancel.IsCancellationRequested) return;
+        // The booking the press was matched against must still be the picked plan's.
+        if (!_session.StillHandling(press.FlightId, press.Step, _source.Clock.GetUtcNow()) || _busy.Contains(ToolId.Pegasus)
+            || !Equals(_session.PegasusFlight(), press.Expected))
+            press.Cancel.Cancel();
+    }
+
+    /// <summary>
+    /// Brings Pegasus's window forward, or starts it. Only for the flight held; a flight that is not held changes nothing.
+    /// </summary>
+    public async Task<(CommandResult Result, Snapshot Snapshot)> OpenPegasusAsync(string id)
+    {
+        var held = await Command((s, _) => s.HoldsFlight(id));
+        if (!held) return await Command((_, _) => CommandResult.NoFlight);
+        if (_plans?.Front is not { } front) return await Command((_, _) => CommandResult.ToolNotFound);
+        FrontResult result;
+        try { result = await front.BringAsync(ToolId.Pegasus, _stop.Token); }
+        catch (OperationCanceledException) when (_stop.IsCancellationRequested) { throw; }
+        catch (Exception e)
+        {
+            _log?.Invoke($"Opening Pegasus failed: {e.GetType().Name}");
+            result = FrontResult.Failed;
+        }
+        // A cancel committed during the action answers as no flight, not as a success.
+        return await Command((s, _) => !s.HoldsFlight(id) ? CommandResult.NoFlight : result switch
+        {
+            FrontResult.NotFound => CommandResult.ToolNotFound,
+            FrontResult.Failed => CommandResult.ToolNotStarted,
+            _ => CommandResult.Ok,
+        });
+    }
+
+    /// <summary>"Leave it to me", for the countdown the page showed.</summary>
+    public Task<(CommandResult Result, Snapshot Snapshot)> LeavePegasusAsync(string id, int round) =>
+        Command((s, _) => s.LeavePegasus(id, round));
+}

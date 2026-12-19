@@ -1,0 +1,290 @@
+using WayPoint.Core.Apps;
+using WayPoint.Core.Setup;
+using WayPoint.Core.Starting;
+
+namespace WayPoint.App;
+
+/// <summary>The Windows parts of the pilot's apps, or their stand-ins.</summary>
+/// <param name="Programs">Whether the sim and the five tools run.</param>
+/// <param name="Clock">Real time, never the replay's: the waits are the pilot's.</param>
+public sealed record AppsParts(
+    IAppSources Sources, IAppFiles Files, IAppWatch Watch, IAppStarter Starter, IAppCloser Closer, IAppPicker Picker,
+    IProgramWatch Programs, TimeProvider Clock);
+
+/// <param name="State">missing, startedBySim, running, notRunning or cantTell.</param>
+/// <param name="Moment">withWayPoint, beforeSim or simRuns: with wayPoint, or its side of MSFS in a flight.</param>
+public sealed record AppRowView(string Id, string Name, bool Tool, bool On, AppMoment Moment, bool Close, string State);
+
+public sealed record AppGroupView(string Id, string Title, IReadOnlyList<AppRowView> Apps);
+
+/// <param name="CanChange">False away from the PC.</param>
+public sealed record AppsView(bool Scanned, bool CanChange, bool SimListReadable, IReadOnlyList<AppGroupView> Groups);
+
+public sealed record AppChoice(string Id, string Name);
+
+public sealed record AppChoices(IReadOnlyList<AppChoice> Apps);
+
+public sealed record AppChange(bool? On, AppMoment? Moment, bool? Close);
+
+public enum AppResult { Ok, UnknownApp, OwnRules, NotAProgram, FileUnreadable, DialogOpen, NoDialog, SetupChanged, Unavailable }
+
+/// <summary>
+/// The pilot's apps beside the session: the scan, the lists and the writes. The page names an app by an id this gave
+/// out, never by a path.
+/// </summary>
+public sealed class AppsService(AppsParts parts, SetupService setup, IProgramDetector detector, Action<string>? log = null, KnownApps? known = null)
+{
+    private const string Own = "own";
+    private readonly KnownApps _known = known ?? KnownApps.Shipped;
+    private readonly object _gate = new();
+    private Task? _scanning;
+    private ScanResult? _scan;
+    private IReadOnlyDictionary<string, (string Name, string Path)> _listed = new Dictionary<string, (string, string)>();
+    private (string Id, string Name, string Path)? _browsed;
+    private int _browsing;
+
+    public AppsParts Parts => parts;
+
+    public ScanResult? LastScan => _scan;
+
+    public IReadOnlyList<PilotApp> Stored => setup.Settings.Apps ?? [];
+
+    internal OwnRules Rules() => new(Tools.Programs.Select(detector.Executable));
+
+    /// <summary>Joins a scan under way.</summary>
+    public Task ScanAsync()
+    {
+        lock (_gate)
+        {
+            if (_scanning is { IsCompleted: false } running) return running;
+            return _scanning = Task.Run(Scan);
+        }
+    }
+
+    private void Scan()
+    {
+        try { _scan = AppScan.Join(AppScan.Read(parts.Sources), _known, parts.Sources, Rules()); }
+        // A part that can't be read never fails the page.
+        catch (Exception e) { log?.Invoke($"Looking for apps failed: {e.GetType().Name}"); _scan ??= ScanResult.Empty with { SimListReadable = false }; }
+    }
+
+    public AppsView View(bool onThisPc)
+    {
+        var scan = _scan;
+        var stored = Stored;
+        var found = setup.Found;
+        var toolPaths = Tools.Programs.ToDictionary(t => t, detector.Executable);
+        // Only what gets a row: each path is one look through the process list.
+        var rows = stored.Select(a => a.Path).Concat(scan?.Found.Where(f => f.Known is not null).Select(f => f.Path) ?? []).ToList();
+        var running = parts.Watch.Running(rows);
+        var tools = parts.Programs.Running(_known.Apps.Where(a => a.Tool is not null).Select(a => a.Tool!.Value));
+        var bySim = scan?.SimStarted ?? [];
+
+        string State(bool? runs, bool startedBySim) => startedBySim ? "startedBySim" : runs switch
+        {
+            true => "running", false => "notRunning", _ => "cantTell",
+        };
+
+        AppRowView? Row(KnownApp app)
+        {
+            if (app.Tool is { } tool)
+            {
+                if (!found.GetValueOrDefault(tool)) return null;
+                var name = Tools.ProcessName(tool) + ".exe";
+                var sim = bySim.Any(p => System.IO.Path.GetFileName(p).Equals(name, StringComparison.OrdinalIgnoreCase)
+                    || (toolPaths.GetValueOrDefault(tool) is { } own && SameFolderOrBelow(own, p)));
+                return new(app.Id, app.Name, true, false, app.Moment, false, State(tools.GetValueOrDefault(tool), sim));
+            }
+            var kept = stored.FirstOrDefault(a => a.Id == app.Id);
+            var here = scan?.Found.FirstOrDefault(f => f.Id == app.Id);
+            return kept is null && here is null ? null : Of(app.Id, app.Name, kept, kept?.Path ?? here!.Path);
+        }
+
+        AppMoment MomentOf(string id, PilotApp? kept) =>
+            (kept?.Moment ?? _known.Find(id)?.Moment) == AppMoment.WithWayPoint ? AppMoment.WithWayPoint
+            : (kept is null ? StartOrder.SuggestedAfter(id) : StartOrder.After(setup.Settings, id)) ? AppMoment.SimRuns : AppMoment.BeforeSim;
+
+        AppRowView Of(string id, string name, PilotApp? kept, string path) => new(
+            id, name, false, kept?.On == true, MomentOf(id, kept), kept?.Close == true,
+            !parts.Sources.Exists(path) ? "missing"
+                : State(running.GetValueOrDefault(path), bySim.Any(p => SamePath(p, path))));
+
+        var groups = _known.Groups.Select(g => new AppGroupView(g.Id, g.Title,
+            _known.Apps.Where(a => a.Group == g.Id).Select(Row).OfType<AppRowView>().ToList())).ToList();
+        groups.Add(new(Own, "Added by you",
+            stored.Where(a => _known.Find(a.Id) is null).Select(a => Of(a.Id, a.Name, a, a.Path)).ToList()));
+        return new(scan is not null, onThisPc, scan?.SimListReadable ?? true, groups.Where(g => g.Apps.Count > 0).ToList());
+    }
+
+    internal static bool SamePath(string one, string other) =>
+        one.Replace('/', '\\').Equals(other.Replace('/', '\\'), StringComparison.OrdinalIgnoreCase);
+
+    private static bool SameFolderOrBelow(string program, string path)
+    {
+        var folder = program[..(program.LastIndexOf('\\') + 1)];
+        return folder.Length > 3 && path.Replace('/', '\\').StartsWith(folder, StringComparison.OrdinalIgnoreCase);
+    }
+
+    /// <summary>The id a path already has, or a new one.</summary>
+    private (string Id, string Name) Identify(string path, string name)
+    {
+        if (Stored.FirstOrDefault(a => SamePath(a.Path, path)) is { } kept) return (kept.Id, kept.Name);
+        if (_scan?.Found.FirstOrDefault(f => SamePath(f.Path, path)) is { } found) return (found.Id, found.Name);
+        return (AppScan.IdOf(path), name);
+    }
+
+    public async Task<AppChoices> ChoicesAsync(string from)
+    {
+        if (_scan is null) await ScanAsync();
+        var listed = new Dictionary<string, (string Name, string Path)>();
+        if (from == "running")
+        {
+            var rules = Rules();
+            foreach (var process in await Task.Run(parts.Sources.RunningNow))
+            {
+                if (!AppScan.Takes(process.Path, parts.Sources) || rules.Covers(process.Path)) continue;
+                var (id, name) = Identify(process.Path, process.Name);
+                listed.TryAdd(id, (name, process.Path));
+            }
+        }
+        else
+            foreach (var app in _scan!.Found) listed.TryAdd(app.Id, (app.Name, app.Path));
+        _listed = listed;
+        return new(listed.Select(a => new AppChoice(a.Key, a.Value.Name)).OrderBy(a => a.Name, StringComparer.OrdinalIgnoreCase).ToList());
+    }
+
+    /// <summary>The core opens the file window on the PC: no path ever comes from the page.</summary>
+    public async Task<(AppResult Result, AppChoice? App)> BrowseAsync()
+    {
+        if (Interlocked.Exchange(ref _browsing, 1) == 1) return (AppResult.DialogOpen, null);
+        try
+        {
+            string? path;
+            try { path = await parts.Picker.PickAsync(); }
+            catch (Exception e)
+            {
+                log?.Invoke($"The file window failed: {e.GetType().Name}");
+                return (AppResult.NoDialog, null);
+            }
+            if (path is null) return (AppResult.Ok, null);
+            if (!path.EndsWith(".exe", StringComparison.OrdinalIgnoreCase) || !parts.Sources.Exists(path)) return (AppResult.NotAProgram, null);
+            if (Rules().Covers(path)) return (AppResult.OwnRules, null);
+            var file = System.IO.Path.GetFileNameWithoutExtension(path);
+            var (id, name) = Identify(path, parts.Picker.Description(path) is { } said && said.Trim().Length > 0 ? said.Trim() : file);
+            _browsed = (id, name, path);
+            return (AppResult.Ok, new(id, name));
+        }
+        finally { Interlocked.Exchange(ref _browsing, 0); }
+    }
+
+    private (string Name, string Path)? Resolve(string id)
+    {
+        if (_scan?.Found.FirstOrDefault(f => f.Id == id) is { } found) return (found.Name, found.Path);
+        if (_listed.TryGetValue(id, out var listed)) return listed;
+        return _browsed is { } browsed && browsed.Id == id ? (browsed.Name, browsed.Path) : null;
+    }
+
+    private static AppResult Told(SetupResult result) => result switch
+    {
+        SetupResult.Ok => AppResult.Ok,
+        SetupResult.SetupChanged => AppResult.SetupChanged,
+        _ => AppResult.Unavailable,
+    };
+
+    /// <summary>
+    /// A first switch-on keeps the path and the file's hash; later changes keep both, so switching off and on never
+    /// approves a changed file.
+    /// </summary>
+    public async Task<AppResult> ChangeAsync(string id, AppChange change, string? shown)
+    {
+        if (Tools.Parse(id) is { } own && Tools.Programs.Contains(own)) return AppResult.OwnRules;
+        var kept = Stored.FirstOrDefault(a => a.Id == id);
+        PilotApp? added = null;
+        if (kept is null)
+        {
+            if (Resolve(id) is not { } app) return AppResult.UnknownApp;
+            if (Rules().Covers(app.Path)) return AppResult.OwnRules;
+            if (change.On == true)
+            {
+                if (!parts.Sources.Exists(app.Path)) return AppResult.NotAProgram;
+                var hash = await Task.Run(() =>
+                {
+                    using var file = parts.Files.Open(app.Path);
+                    return file?.Sha256;
+                });
+                if (hash is null) return AppResult.FileUnreadable;
+                added = new(id, app.Name, app.Path, hash, true, KeptMoment(change.Moment ?? _known.Find(id)?.Moment ?? AppMoment.OnStart), false);
+            }
+        }
+        return Told(await setup.AppsAsync(s =>
+        {
+            var apps = s.Apps ?? [];
+            if (apps.All(a => a.Id != id)) apps = added is null ? apps : [.. apps, added];
+            else
+                apps = apps.Select(a => a.Id != id ? a : a with
+                {
+                    On = change.On ?? a.On, Moment = change.Moment is { } m ? KeptMoment(m) : a.Moment, Close = change.Close ?? a.Close,
+                }).ToList();
+            var next = s with { Apps = apps };
+            // The side of MSFS is the order's to say.
+            return change.Moment is { } to and not AppMoment.WithWayPoint && apps.Any(a => a.Id == id)
+                ? StartOrder.ToSide(next, id, to == AppMoment.SimRuns) : next;
+        }, shown));
+    }
+
+    /// <summary>What is kept with the app: whether it starts with wayPoint or with a flight.</summary>
+    private static AppMoment KeptMoment(AppMoment moment) => moment == AppMoment.WithWayPoint ? moment : AppMoment.OnStart;
+
+    /// <summary>One step up or down in the start order, as the page of one scenario shows it.</summary>
+    public async Task<AppResult> MoveAsync(string scenario, string id, bool up, string? shown)
+    {
+        if (StartOrder.Shown(setup.Settings, scenario).All(e => e.Id != id) || id == StartOrder.Sim) return AppResult.UnknownApp;
+        return Told(await setup.AppsAsync(s => StartOrder.Move(s, scenario, id, up) ?? s, shown));
+    }
+
+    /// <summary>"Use the suggested order".</summary>
+    public async Task<AppResult> SuggestedOrderAsync(string? shown) => Told(await setup.AppsAsync(s => s with { StartOrder = null }, shown));
+
+    /// <summary>The weather programs of the list of known apps: the one group whose members do the same job.</summary>
+    private IEnumerable<KnownApp> Weather => _known.Apps.Where(a => a.Group == "weather");
+
+    /// <summary>What the flow lines need of the pilot's apps and of the weather programs found.</summary>
+    public AppsFacts Facts(AppsView view)
+    {
+        var rows = view.Groups.SelectMany(g => g.Apps).ToList();
+        var weather = Weather.Where(a => a.Tool is null).Select(a => a.Id).ToHashSet();
+        return new(Stored, rows.Where(r => !r.Tool && r.State == "missing").Select(r => r.Id).ToHashSet(),
+            rows.Where(r => weather.Contains(r.Id) && r.State != "missing").Select(r => r.Id).ToHashSet());
+    }
+
+    /// <summary>The chosen weather program on, every other off, in one write. "none" switches them all off.</summary>
+    public async Task<AppResult> SwapWeatherAsync(string? to, string? shown)
+    {
+        var chosen = Weather.FirstOrDefault(a => a.Id == to);
+        if (chosen is null && to != "none") return AppResult.UnknownApp;
+        PilotApp? added = null;
+        if (chosen is { Tool: null } && Stored.All(a => a.Id != chosen.Id))
+        {
+            if (Resolve(chosen.Id) is not { } app) return AppResult.UnknownApp;
+            if (Rules().Covers(app.Path)) return AppResult.OwnRules;
+            if (!parts.Sources.Exists(app.Path)) return AppResult.NotAProgram;
+            var hash = await Task.Run(() =>
+            {
+                using var file = parts.Files.Open(app.Path);
+                return file?.Sha256;
+            });
+            if (hash is null) return AppResult.FileUnreadable;
+            added = new(chosen.Id, app.Name, app.Path, hash, true, AppMoment.OnStart, false);
+        }
+        var weather = Weather.Select(a => a.Id).ToHashSet();
+        return Told(await setup.AppsAsync(s =>
+        {
+            var apps = (s.Apps ?? []).Select(a => weather.Contains(a.Id) ? a with { On = a.Id == to } : a).ToList();
+            if (added is not null && apps.All(a => a.Id != added.Id)) apps.Add(added);
+            var sky = Tools.Id(ToolId.ActiveSky);
+            var next = to == sky ? setup.StartingOn(s, ToolId.ActiveSky)
+                : s with { DontStart = [.. (s.DontStart ?? []).Where(k => k != sky), sky] };
+            return next with { Apps = apps };
+        }, shown));
+    }
+}

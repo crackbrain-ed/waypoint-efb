@@ -1,0 +1,75 @@
+namespace WayPoint.Core.Sim;
+
+/// <summary>One second of the aircraft. Every field is nullable: null means it could not be read.</summary>
+public sealed record SimSample
+{
+    public string? AircraftTitle { get; init; }
+
+    /// <summary>The sim's ATC strings. Null: not read; empty: the sim reports it empty. Not stored with the track.</summary>
+    public string? AtcModel { get; init; }
+    public string? AtcType { get; init; }
+    public string? AtcId { get; init; }
+    public string? AtcAirline { get; init; }
+    public string? AtcFlightNumber { get; init; }
+    public double? Latitude { get; init; }
+    public double? Longitude { get; init; }
+    public double? AltitudeFt { get; init; }
+    public double? PressureAltitudeFt { get; init; }
+    public double? HeightAboveGroundFt { get; init; }
+    public double? IndicatedSpeedKt { get; init; }
+    public double? GroundSpeedKt { get; init; }
+    public double? VerticalSpeedFpm { get; init; }
+    public double? HeadingMagneticDeg { get; init; }
+    public double? WindFromDeg { get; init; }
+    public double? WindSpeedKt { get; init; }
+    public double? FuelKg { get; init; }
+    public bool? OnGround { get; init; }
+
+    /// <summary>True when a brake variable reads 1, else null: never "released". Not stored with the track.</summary>
+    public bool? ParkingBrakeSet { get; init; }
+
+    /// <summary>The sim's own values for the last main wheel contact, held until the next one. Stored as read.</summary>
+    public double? TouchdownVelocityFps { get; init; }
+    public double? TouchdownPitchDeg { get; init; }
+    public double? TouchdownBankDeg { get; init; }
+
+    /// <summary>The highest G since the sample before.</summary>
+    public double? PeakG { get; init; }
+    public int? FlapsIndex { get; init; }
+    public bool? GearDown { get; init; }
+    public double? SimRate { get; init; }
+    public bool? Slew { get; init; }
+    /// <summary>NAV 1's needles as the sim gives them: -127 to 127 and -119 to 119.</summary>
+    public double? LocaliserNeedle { get; init; }
+    public double? GlideSlopeNeedle { get; init; }
+    public bool? HasGlideSlope { get; init; }
+
+    /// <summary>GSX's and Any2GSX's own variables. Not stored with the track; an absent one reads 0.</summary>
+    public int? GsxRefuelState { get; init; }
+    public int? GsxBoardingState { get; init; }
+    public int? GsxBoarded { get; init; }
+    public int? Any2GsxPort { get; init; }
+
+    /// <summary>Engines 1 to 4.</summary>
+    public bool?[] EnginesRunning { get; init; } = new bool?[4];
+}
+
+public static class Geo
+{
+    public static double DistanceNm(double lat1, double lon1, double lat2, double lon2)
+    {
+        const double rad = Math.PI / 180;
+        var a = Math.Pow(Math.Sin((lat2 - lat1) * rad / 2), 2)
+              + Math.Cos(lat1 * rad) * Math.Cos(lat2 * rad) * Math.Pow(Math.Sin((lon2 - lon1) * rad / 2), 2);
+        return 2 * 3440.065 * Math.Asin(Math.Min(1, Math.Sqrt(a)));
+    }
+
+    /// <summary>The distance from the first point to each one, along the legs between them.</summary>
+    public static double[] Along(IReadOnlyList<(double Lat, double Lon)> points)
+    {
+        var along = new double[points.Count];
+        for (var i = 1; i < points.Count; i++)
+            along[i] = along[i - 1] + DistanceNm(points[i - 1].Lat, points[i - 1].Lon, points[i].Lat, points[i].Lon);
+        return along;
+    }
+}

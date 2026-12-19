@@ -1,0 +1,82 @@
+{
+  "flightplans": [
+    {
+      "connection_id": 1001,
+      "callsign": "XMP139",
+      "dep": "XQAB",
+      "arr": "XQAA",
+      "filed": "2026-01-09T20:58:00Z"
+    },
+    {
+      "connection_id": 1002,
+      "callsign": "XAMPLE1",
+      "dep": "XEXA",
+      "arr": "XEXB",
+      "filed": "2026-01-08T18:05:00Z"
+    },
+    {
+      "connection_id": 0,
+      "callsign": "XAMPLE2",
+      "dep": "XEXB",
+      "arr": "XHAA",
+      "filed": "2026-01-03T23:20:00Z"
+    }
+  ],
+  "stats": {
+    "pilot": 230.4,
+    "atc": 12.5
+  },
+  "history": {
+    "items": [
+      {
+        "id": 1001,
+        "callsign": "XMP139",
+        "start": "2026-01-09T20:55:00Z",
+        "server": "XAMPLE",
+        "end": "2026-01-09T23:10:00Z"
+      },
+      {
+        "id": 1002,
+        "callsign": "XAMPLE1",
+        "start": "2026-01-08T18:00:00Z",
+        "server": "XAMPLE",
+        "end": "2026-01-08T19:30:00Z"
+      },
+      {
+        "id": 1002,
+        "callsign": "XAMPLE1",
+        "start": "2026-01-08T18:00:00Z",
+        "server": "XAMPLE",
+        "end": "2026-01-08T19:30:00Z"
+      },
+      {
+        "id": 1003,
+        "callsign": "XAMPLE2",
+        "start": "2026-01-03T23:30:00Z",
+        "server": "XAMPLE",
+        "end": "2026-01-04T01:00:00Z"
+      },
+      {
+        "id": 1004,
+        "callsign": "XAMPLE1",
+        "start": "2025-12-20T10:00:00Z",
+        "server": "XAMPLE",
+        "end": "2025-12-20T11:00:00Z"
+      },
+      {
+        "id": 1005,
+        "callsign": "XEXA_TWR",
+        "start": "2025-12-19T17:00:00Z",
+        "server": "XAMPLE",
+        "end": "2025-12-19T19:00:00Z"
+      },
+      {
+        "id": 1006,
+        "callsign": "XAMPLE2",
+        "start": "2026-01-10T09:00:00Z",
+        "server": "XAMPLE"
+      }
+    ],
+    "count": 7
+  }
+}

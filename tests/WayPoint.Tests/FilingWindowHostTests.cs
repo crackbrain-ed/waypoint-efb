@@ -1,0 +1,790 @@
+using System.Text.Json;
+using WayPoint.Core.Lock;
+using WayPoint.Core.Network;
+using WayPoint.Core.Pages;
+using WayPoint.Core.Plans;
+using WayPoint.Core.Session;
+using WayPoint.Core.Sim;
+using WayPoint.Core.Recording;
+using WayPoint.Core.Setup;
+using static WayPoint.Tests.Support;
+
+namespace WayPoint.Tests;
+
+/// <summary>A VATSIM that says what the test says, stamped with the run's time.</summary>
+internal sealed class ScriptedVatsim(TimeProvider clock) : IVatsimSource
+{
+    private const string Cid = "9000001";
+    /// <summary>The member's filing made at this time; and their standing prefile.</summary>
+    public Filing? Filed, Prefile, Connected;
+    public bool Silent;
+
+    public static Filing Plan(DateTimeOffset at, string route = "XAAAB XAAAC XAAAD XAAAE") =>
+        new("XAMPLE1", "XEXA", "XEXB", "XEXC", "25000", "XTWN", route, at);
+
+    public Task<VatsimRead<NetworkFeed>> ReadFeedAsync(CancellationToken ct)
+    {
+        var now = clock.GetUtcNow();
+        if (Silent) return Task.FromResult<VatsimRead<NetworkFeed>>(new VatsimRead<NetworkFeed>.NoAnswer(NoAnswerReason.Timeout));
+        IReadOnlyList<NetworkPilot> pilots = Connected is { } on ? [new(Cid, "XAMPLE1", "2000", null, on)] : [];
+        IReadOnlyList<NetworkPrefile> prefiles = Prefile is { } held ? [new(Cid, held)] : [];
+        return Task.FromResult<VatsimRead<NetworkFeed>>(new VatsimRead<NetworkFeed>.Got(new(now, pilots, [], prefiles), now));
+    }
+
+    public Task<VatsimRead<AtisList>> ReadAtisAsync(CancellationToken ct) =>
+        Task.FromResult<VatsimRead<AtisList>>(new VatsimRead<AtisList>.Got(new([]), clock.GetUtcNow()));
+
+    public Task<VatsimRead<FilingList>> ReadFilingsAsync(VatsimId id, CancellationToken ct) =>
+        Task.FromResult<VatsimRead<FilingList>>(new VatsimRead<FilingList>.Got(new(Filed is { } f ? [f] : []), clock.GetUtcNow()));
+}
+
+/// <summary>The whole path through the program with the scripted window: no browser.</summary>
+public sealed class FilingWindowHostTests
+{
+    private sealed class Refusing(IFlightStore inner) : Wrapped(inner)
+    {
+        public bool Fail;
+        public override void Save(FlightBatch batch)
+        {
+            if (Fail) throw new StoreException("store-unavailable", "no");
+            base.Save(batch);
+        }
+    }
+
+    private sealed class Run : IAsyncDisposable
+    {
+        public required Host Host;
+        public required ScriptedPages Pages;
+        public required PumpedSource Source;
+        public required ScriptedVatsim Vatsim;
+        public string Id = "";
+        /// <summary>The window's own clock, when the test gives one.</summary>
+        public ManualClock? Clock;
+
+        public static async Task<Run> Start(bool on = true, Func<TempFolder, IFlightStore>? store = null, TempFolder? folder = null,
+            ManualClock? clock = null)
+        {
+            var source = new PumpedSource();
+            source.Hand.Advance(Example().StartUtc - source.Hand.GetUtcNow());
+            var pages = new ScriptedPages();
+            var vatsim = new ScriptedVatsim(source.Hand);
+            var host = await Host.Start(source, pages: pages, vatsim: vatsim, store: store, folder: folder, filingClock: clock);
+            await VatsimRouteTests.SetUp(host);
+            if (on) await host.Setup("vatsim/window", new { on = true });
+            await pages.ForgetChecks(host);
+            return new() { Host = host, Pages = pages, Source = source, Vatsim = vatsim, Clock = clock };
+        }
+
+        /// <summary>Start and the plan read, up to the open filing ask.</summary>
+        public async Task<string> Fly()
+        {
+            Id = (await Host.Ok("/api/flights", VatsimRouteTests.OnVatsim)).GetProperty("flight").GetProperty("id").GetString()!;
+            return Id;
+        }
+
+        public async Task<JsonElement> Planned()
+        {
+            await Fly();
+            await Host.Until(Calls.ReadIdle);
+            await Host.PlanMade(Id);
+            await Host.Ok($"/api/flights/{Id}/plan/read", new { reason = "made" });
+            var planned = await Host.Until(s => s.GetProperty("flight").Ask("submitFiling") != "none");
+            // SimBrief's window is over; what follows is the filing's.
+            Assert.All(Pages.Windows, w => Assert.True(w.Closed));
+            Pages.Forget();
+            return planned;
+        }
+
+        /// <summary>A feed round at the next pace, on the run's own clock.</summary>
+        public async Task Feed(int seconds = 31)
+        {
+            Source.Hand.Advance(TimeSpan.FromSeconds(seconds));
+            await Host.PollNetwork();
+        }
+
+        public async Task<JsonElement> Ask(Func<JsonElement, bool> done) => (await Host.Until(s => done(Filing(s)), 30)) is var state ? Filing(state) : default;
+
+        public static JsonElement Filing(JsonElement state) => state.GetProperty("flight").GetProperty("asks").EnumerateArray()
+            .Single(a => a.GetProperty("id").GetString() == "submitFiling");
+
+        public async Task Send(Func<DateTimeOffset, SimSignal> signal)
+        {
+            Source.Hand.Advance(TimeSpan.FromSeconds(1));
+            var sent = signal(Source.Hand.GetUtcNow());
+            (await Source.Sink).TryWrite(sent);
+            var until = DateTime.UtcNow.AddSeconds(30);
+            // A sample has to be in before anything else is asked of the worker.
+            while (sent is SimSampled && !((await Host.State()).GetProperty("sim").GetProperty("lastSampleAt") is { ValueKind: JsonValueKind.String } at
+                && at.GetDateTimeOffset() >= sent.At))
+                Assert.True(DateTime.UtcNow < until, "the sample never arrived");
+        }
+
+        /// <summary>The sim connects and the aircraft stands at the origin, as the example flight begins.</summary>
+        public async Task AtOrigin()
+        {
+            var signals = Example().Signals().ToList();
+            foreach (var signal in signals.TakeWhile(s => s is not SimSampled)) await Send(at => signal with { At = at });
+            var first = signals.OfType<SimSampled>().First();
+            for (var i = 0; i < 6; i++) await Send(at => first with { At = at });
+        }
+
+        /// <summary>The example flight from its start until it leaves the stand.</summary>
+        public async Task OffBlocks()
+        {
+            await AtOrigin();
+            var samples = Example().Signals().OfType<SimSampled>().ToList();
+            foreach (var sample in samples)
+            {
+                await Send(at => sample with { At = at });
+                var stage = (await Host.State()).GetProperty("stage").GetProperty("id");
+                if (stage.ValueKind == JsonValueKind.String && stage.GetString() != "prepare") return;
+            }
+            Assert.Fail("the flight never moved");
+        }
+
+        /// <summary>A plan read with another answer than the fake SimBrief's script gives.</summary>
+        public async Task Read(Func<string, SimBriefRead.Got> read)
+        {
+            var id = (await Host.State()).GetProperty("flight").GetProperty("staticId").GetString()!;
+            await Host.Command((s, now) =>
+            {
+                var (result, ticket) = s.PlanRead(Id, ReadReason.MadeThePlan);
+                Assert.Equal(CommandResult.Ok, result);
+                s.PlanArrived(ticket!, read(id), now);
+                return true;
+            });
+        }
+
+        public int Clicks => Pages.Windows.Sum(w => w.Clicks);
+
+        public FilingRecord? Record => Host.Command((s, _) => s.FilingRecordOf).GetAwaiter().GetResult();
+
+        public ValueTask DisposeAsync() => Host.DisposeAsync();
+    }
+
+    private static string Line(JsonElement ask) => ask.GetProperty("line").GetString()!;
+    private static bool Is(JsonElement ask, string state) => ask.GetProperty("state").GetString() == state;
+    private static string? Window(JsonElement ask) => ask.TryGetProperty("window", out var w) ? w.GetString() : null;
+
+    private static async Task Until(Func<bool> done, int seconds = 30)
+    {
+        var until = DateTime.UtcNow.AddSeconds(seconds);
+        while (!done())
+        {
+            Assert.True(DateTime.UtcNow < until, "timed out");
+            await Task.Delay(20);
+        }
+    }
+
+    [Fact]
+    public void Both_switches_are_on_in_a_new_and_in_an_older_settings_file()
+    {
+        Assert.True(SetupSettings.Empty is { FileForMe: true, ConnectForMe: true });
+        using var folder = new TempFolder();
+        File.WriteAllText(Path.Combine(folder.Path, "settings.json"),
+            """{"stored":true,"finishedLater":false,"scenarios":["simbriefVatsim"],"tools":{},"simBriefSkipped":false}""");
+        Assert.True(new JsonSettingsStore(folder.Path, _ => { }).Load() is { Stored: true, FileForMe: true, ConnectForMe: true });
+    }
+
+    [Fact]
+    public async Task With_the_switch_off_there_is_no_window_and_the_ask_is_todays()
+    {
+        await using var run = await Run.Start(on: false);
+        await run.Planned();
+        await run.Feed();
+        var ask = await run.Ask(a => Is(a, "current"));
+        Assert.Null(Window(ask));
+        await run.Host.Ok($"/api/flights/{run.Id}/filing/open");
+        Assert.Equal("my.vatsim.net", run.Host.Opener.Opened.Last().Host);
+        Assert.Empty(run.Pages.Windows);
+        Assert.Null(run.Host.FakeFiling.Origin);
+    }
+
+    [Fact]
+    public async Task The_whole_way_presses_once_and_is_done_only_when_the_feed_shows_it()
+    {
+        await using var run = await Run.Start();
+        await run.Planned();
+        Assert.Empty(run.Pages.Windows);
+        await run.Feed();
+        await Until(() => run.Pages.Windows.Count == 1);
+        var window = run.Pages.Window;
+        Assert.Equal(("127.0.0.1", "/pilots/flightplan"), (window.Request.Start.Host, window.Request.Start.AbsolutePath));
+        await Until(() => window.Clicks == 1);
+        var ask = await run.Ask(a => Line(a).Contains("pressed"));
+        Assert.Equal(("current", "working"), (ask.GetProperty("state").GetString(), Window(ask)));
+        Assert.False(ask.TryGetProperty("open", out _));
+        Assert.NotNull(run.Record!.PressedAt);
+        Assert.Equal(0, window.Fronts);
+
+        run.Source.Hand.Advance(TimeSpan.FromSeconds(1));
+        run.Vatsim.Filed = ScriptedVatsim.Plan(run.Source.Hand.GetUtcNow());
+        await run.Feed();
+        await run.Ask(a => Is(a, "seen"));
+        await Until(() => window.Closed);
+        Assert.Equal(1, window.Clicks);
+        Assert.Single(run.Pages.Windows);
+    }
+
+    [Theory]
+    [InlineData("XAAAB XAAAC XAAAD XAAAE", "matches")]
+    [InlineData("XAAAB XAAAF", "differs")]
+    public async Task A_filing_already_made_closes_the_ask_and_opens_nothing(string route, string check)
+    {
+        await using var run = await Run.Start();
+        run.Vatsim.Filed = ScriptedVatsim.Plan(Example().StartUtc.AddSeconds(45), route);
+        await run.Planned();
+        await run.Feed();
+        await run.Ask(a => Is(a, "seen"));
+        await run.Feed();
+        var state = await run.Host.State();
+        Assert.Equal(check, state.GetProperty("flight").GetProperty("checks").EnumerateArray()
+            .Single(c => c.GetProperty("id").GetString() == "filing").GetProperty("state").GetString());
+        Assert.Empty(run.Pages.Windows);
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task A_plan_already_standing_for_the_airports_is_left_and_the_button_shows_a_window_that_only_looks(bool connected)
+    {
+        await using var run = await Run.Start();
+        var older = ScriptedVatsim.Plan(Example().StartUtc.AddHours(-2));
+        if (connected) run.Vatsim.Connected = older;
+        else run.Vatsim.Prefile = older;
+        await run.Planned();
+        await run.Feed();
+        var ask = await run.Ask(a => Line(a).Contains("already shows"));
+        Assert.Equal(("stopped", "Look at the form"), (Window(ask), ask.GetProperty("open").GetString()));
+        // Nothing differs and the pilot files nothing by hand yet: no values.
+        Assert.False(Filing(await run.Host.State()).TryGetProperty("copy", out _));
+        Assert.Empty(run.Pages.Windows);
+        await run.Host.Ok($"/api/flights/{run.Id}/filing/open");
+        Assert.Equal(["callsign", "type", "departure", "destination", "alternate", "level", "off block", "route"],
+            Filing(await run.Host.State()).GetProperty("copy").EnumerateArray().Select(c => c.GetProperty("name").GetString()!));
+
+        static System.Text.Json.JsonElement Filing(System.Text.Json.JsonElement state) =>
+            state.GetProperty("flight").GetProperty("network").GetProperty("filing");
+        var window = Assert.Single(run.Pages.Windows);
+        Assert.Equal(1, window.Fronts);
+        // The pilot's from here on: the plan no longer standing changes nothing.
+        (run.Vatsim.Connected, run.Vatsim.Prefile) = (null, null);
+        await run.Feed();
+        await Task.Delay(1500);
+        Assert.Empty(window.Commands);
+        Assert.Null(run.Record!.PressedAt);
+    }
+
+    [Fact]
+    public async Task Signed_out_asks_for_a_sign_in_shows_the_window_and_goes_on()
+    {
+        await using var run = await Run.Start();
+        await run.Planned();
+        run.Pages.Shown["route"] = null;
+        await run.Feed();
+        await Until(() => run.Pages.Windows.Count == 1);
+        var window = run.Pages.Window;
+        window.SignIn = true;
+        var ask = await run.Ask(a => Window(a) == "waiting");
+        Assert.Equal("Sign in to VATSIM", ask.GetProperty("open").GetString());
+        await run.Host.Ok($"/api/flights/{run.Id}/filing/open");
+        Assert.Equal(1, window.Fronts);
+        window.SignIn = false;
+        window.Shown.Clear();
+        window.Load(window.Address);
+        await Until(() => window.Clicks == 1);
+        Assert.Equal(1, window.Hides);
+        Assert.Single(run.Pages.Windows);
+    }
+
+    [Fact]
+    public async Task A_difference_on_the_page_stops_and_nothing_read_there_reaches_the_log()
+    {
+        await using var run = await Run.Start();
+        run.Pages.Shown["route"] = "XMARKER99";
+        await run.Planned();
+        await run.Feed();
+        var ask = await run.Ask(a => Window(a) == "stopped");
+        Assert.Contains("XMARKER99", Line(ask));
+        Assert.Contains("XAMPL1A", Line(ask));
+        Assert.Equal(0, run.Pages.Window.Clicks);
+        await run.Host.Ok($"/api/flights/{run.Id}/filing/open");
+        Assert.Equal(1, run.Pages.Window.Fronts);
+        Assert.DoesNotContain(run.Host.Log, l => l.Contains("XMARKER99"));
+    }
+
+    /// <summary>The one value that differs is there as data, both sides, so the page need not read the sentence.</summary>
+    [Fact]
+    public async Task The_value_that_differs_is_told_with_both_sides()
+    {
+        await using var run = await Run.Start();
+        run.Pages.Shown["level"] = "24000";
+        await run.Planned();
+        await run.Feed();
+        var ask = await run.Ask(a => Window(a) == "stopped");
+        var differs = ask.GetProperty("differs");
+        Assert.Equal("wayPoint did not file: the level is not the same.", differs.GetProperty("said").GetString());
+        Assert.Equal(("Your plan", "The VATSIM form", "24000"), (differs.GetProperty("here").GetProperty("name").GetString(),
+            differs.GetProperty("there").GetProperty("name").GetString(), differs.GetProperty("there").GetProperty("value").GetString()));
+        Assert.Contains(differs.GetProperty("here").GetProperty("value").GetString()!, Line(ask));
+    }
+
+    [Fact]
+    public async Task At_its_own_limit_wayPoint_waits_and_then_files_by_itself()
+    {
+        await using var run = await Run.Start();
+        await run.Planned();
+        var until = run.Source.Hand.GetUtcNow().AddMinutes(5);
+        run.Pages.Limit = ("wayPoint has asked myVATSIM as often as it may for now.", until);
+        await run.Feed();
+        var ask = await run.Ask(a => Window(a) == "limited");
+        Assert.False(ask.TryGetProperty("open", out _));
+        var told = ask.GetProperty("until").GetDateTimeOffset();
+        Assert.True(told >= until && told - until < TimeSpan.FromMinutes(1) && told.Second == 0);
+        Assert.Equal($"wayPoint files by itself at {told.UtcDateTime:HH:mm}Z. It has asked myVATSIM as often as it may for now.", Line(ask));
+        run.Pages.Limit = null;
+        await run.Feed(120);
+        Assert.Empty(run.Pages.Windows);
+        await run.Feed(181);
+        await run.Feed();
+        await Until(() => run.Pages.Windows.Count == 1);
+        await Until(() => run.Pages.Window.Clicks == 1);
+    }
+
+    [Fact]
+    public async Task A_pilot_who_files_during_the_limit_is_not_followed_by_a_filing_of_wayPoints()
+    {
+        await using var run = await Run.Start();
+        await run.Planned();
+        run.Pages.Limit = ("wayPoint has asked myVATSIM as often as it may for now.", run.Source.Hand.GetUtcNow().AddMinutes(5));
+        await run.Feed();
+        await run.Ask(a => Window(a) == "limited");
+        await run.Host.Ok($"/api/flights/{run.Id}/filing/open", new { site = true });
+        var ask = await run.Ask(a => Window(a) == "stopped");
+        Assert.DoesNotContain("by itself", Line(ask));
+        run.Pages.Limit = null;
+        await run.Feed(400);
+        await run.Feed();
+        await Task.Delay(1500);
+        Assert.Empty(run.Pages.Windows);
+    }
+
+    [Fact]
+    public async Task A_filing_made_meanwhile_closes_the_window_without_a_press()
+    {
+        await using var run = await Run.Start();
+        await run.Planned();
+        run.Pages.Shown["route"] = "XAAAF";
+        await run.Feed();
+        await Until(() => run.Pages.Windows.Count == 1);
+        run.Source.Hand.Advance(TimeSpan.FromSeconds(1));
+        run.Vatsim.Filed = ScriptedVatsim.Plan(run.Source.Hand.GetUtcNow());
+        await run.Feed();
+        await run.Ask(a => Is(a, "seen"));
+        await Until(() => run.Pages.Window.Closed);
+        Assert.Equal(0, run.Pages.Window.Clicks);
+    }
+
+    [Theory]
+    [InlineData("plan")]
+    [InlineData("flight")]
+    [InlineData("stale")]
+    [InlineData("standing")]
+    public async Task A_press_is_refused_once_it_no_longer_fits(string what)
+    {
+        await using var run = await Run.Start();
+        await run.Planned();
+        await run.Feed();
+        await run.Ask(a => Window(a) == "working");
+        var planId = run.Record!.PlanId;
+        if (what == "standing")
+        {
+            run.Vatsim.Prefile = ScriptedVatsim.Plan(Example().StartUtc.AddHours(-2));
+            await run.Feed();
+        }
+        if (what == "stale") run.Source.Hand.Advance(TimeSpan.FromMinutes(5));
+        var may = await run.Host.Command((s, now) =>
+            s.MayFile(what == "flight" ? "other" : run.Id, what == "plan" ? "other" : planId, now));
+        Assert.False(may);
+        Assert.Null(run.Record!.PressedAt);
+    }
+
+    [Fact]
+    public async Task A_save_that_fails_means_no_click_and_none_later()
+    {
+        Refusing? failing = null;
+        await using var run = await Run.Start(store: f => failing = new Refusing(FlightStore.Open(f.Db)));
+        await run.Planned();
+        await run.Feed();
+        await run.Ask(a => Window(a) == "working");
+        var planId = run.Record!.PlanId;
+        failing!.Fail = true;
+        Assert.False(await run.Host.Command((s, now) => s.MayFile(run.Id, planId, now)));
+        var ask = await run.Ask(a => Line(a).Contains("can't save"));
+        Assert.Equal("stopped", Window(ask));
+        Assert.False(await run.Host.Command((s, now) => s.MayFile(run.Id, planId, now)));
+        await Task.Delay(4000);
+        Assert.All(run.Pages.Windows, w => Assert.Equal(0, w.Clicks));
+    }
+
+    [Fact]
+    public async Task A_pressed_flight_is_kept_over_a_restart_and_never_pressed_again()
+    {
+        using var folder = new TempFolder();
+        string id;
+        await using (var run = await Run.Start(folder: folder))
+        {
+            await run.Planned();
+            await run.Feed();
+            await Until(() => run.Pages.Windows.Count == 1 && run.Pages.Window.Clicks == 1);
+            id = run.Id;
+        }
+        await using var again = await Run.Start(folder: folder);
+        again.Id = id;
+        var state = await again.Host.State();
+        Assert.Equal(id, state.GetProperty("flight").GetProperty("id").GetString());
+        var ask = Run.Filing(state);
+        Assert.Equal("Can't tell if the plan was filed. Press Look at myVATSIM to see.", Line(ask));
+        Assert.False(state.GetProperty("flight").GetProperty("network").GetProperty("filing").TryGetProperty("copy", out _));
+        await again.Feed();
+        await again.Host.Ok($"/api/flights/{id}/filing/open");
+        var window = Assert.Single(again.Pages.Windows);
+        // Without the values, so nothing invites a second filing.
+        Assert.Equal("", window.Request.Start.Query);
+        await Task.Delay(1500);
+        Assert.Empty(window.Commands);
+    }
+
+    [Fact]
+    public async Task Without_a_feed_the_check_says_it_cannot_read_and_goes_on_when_it_can()
+    {
+        await using var run = await Run.Start();
+        run.Vatsim.Silent = true;
+        await run.Planned();
+        await run.Feed();
+        await run.Feed(61);
+        var ask = await run.Ask(a => Line(a).Contains("can't be read"));
+        Assert.Equal("stopped", Window(ask));
+        Assert.Empty(run.Pages.Windows);
+        run.Vatsim.Silent = false;
+        await run.Feed();
+        await Until(() => run.Pages.Windows.Count == 1);
+    }
+
+    private static string? Words(JsonElement ask) => ask.TryGetProperty("open", out var w) ? w.GetString() : null;
+
+    /// <summary>A second VATSIM ID, so that changing it stops the job and leaves the flight fileable.</summary>
+    private const string OtherId = "9000002";
+
+    [Theory]
+    [InlineData("switch")]
+    [InlineData("id")]
+    public async Task A_job_wayPoint_stops_before_the_press_leaves_a_button_and_presses_nothing(string what)
+    {
+        await using var run = await Run.Start();
+        await run.Planned();
+        run.Pages.Shown["route"] = null;
+        await run.Feed();
+        await Until(() => run.Pages.Windows.Count == 1);
+        await run.Ask(a => Window(a) == "working");
+        var window = run.Pages.Window;
+        // Signed out: the job waits, so the stop comes before any press.
+        window.SignIn = true;
+        await run.Ask(a => Window(a) == "waiting");
+        if (what == "switch")
+        {
+            await run.Host.Setup("vatsim/window", new { on = false });
+            // The jobs are looked at after the session's next piece of work.
+            await run.Host.Command((_, _) => true);
+            await Until(() => window.Closed);
+            await run.Host.Setup("vatsim/window", new { on = true });
+            // Switching on checks the sign-in in a window of its own.
+            await run.Pages.ForgetChecks(run.Host);
+        }
+        else await run.Host.Setup("vatsim", new { value = OtherId });
+        await Until(() => window.Closed);
+        var ask = await run.Ask(a => Window(a) == "stopped");
+        Assert.Equal("The window was closed before wayPoint filed. Press Look at the form to check it and file it there.", Line(ask));
+        Assert.Equal("Look at the form", Words(ask));
+        var before = run.Pages.Windows.Count;
+        await run.Host.Ok($"/api/flights/{run.Id}/filing/open");
+        await Until(() => run.Pages.Windows.Count == before + 1);
+        await Task.Delay(1500);
+        Assert.Equal(0, window.Clicks);
+        Assert.All(run.Pages.Windows, w => Assert.Equal(0, w.Clicks));
+        Assert.Null(run.Record!.PressedAt);
+    }
+
+    [Theory]
+    [InlineData("switch")]
+    [InlineData("id")]
+    public async Task A_job_wayPoint_stops_after_the_press_says_it_cannot_tell(string what)
+    {
+        await using var run = await Run.Start();
+        await run.Planned();
+        await run.Feed();
+        await Until(() => run.Pages.Windows.Count == 1 && run.Pages.Window.Clicks == 1);
+        await run.Ask(a => Line(a).Contains("pressed"));
+        var window = run.Pages.Window;
+        if (what == "switch")
+        {
+            await run.Host.Setup("vatsim/window", new { on = false });
+            // The jobs are looked at after the session's next piece of work.
+            await run.Host.Command((_, _) => true);
+            await Until(() => window.Closed);
+            await run.Host.Setup("vatsim/window", new { on = true });
+            // Switching on checks the sign-in in a window of its own.
+            await run.Pages.ForgetChecks(run.Host);
+        }
+        else await run.Host.Setup("vatsim", new { value = OtherId });
+        await Until(() => window.Closed);
+        var ask = await run.Ask(a => Window(a) == "stopped");
+        Assert.Equal("Can't tell if the plan was filed. Press Look at myVATSIM to see.", Line(ask));
+        Assert.Equal("Look at myVATSIM", Words(ask));
+        var before = run.Pages.Windows.Count;
+        await run.Host.Ok($"/api/flights/{run.Id}/filing/open");
+        await Until(() => run.Pages.Windows.Count == before + 1);
+        Assert.Equal("", run.Pages.Window.Request.Start.Query);
+        await Task.Delay(1500);
+        Assert.Equal(1, window.Clicks);
+        Assert.Equal(0, run.Pages.Window.Clicks);
+    }
+
+    /// <summary>A job that holds its window at the sign-in, before any press.</summary>
+    private static async Task<ScriptedWindow> Held(Run run)
+    {
+        run.Pages.Shown["route"] = null;
+        await run.Feed();
+        await Until(() => run.Pages.Windows.Count == 1);
+        var window = run.Pages.Window;
+        window.SignIn = true;
+        await run.Ask(a => Window(a) == "waiting");
+        return window;
+    }
+
+    /// <summary>The page is signed in and shows the link's values: a job still running presses now.</summary>
+    private static async Task SignInDone(ScriptedWindow window)
+    {
+        window.Shown.Clear();
+        window.SignIn = false;
+        window.Load(window.Address);
+        await Task.Delay(2500);
+    }
+
+    [Fact]
+    public async Task Leaving_the_stand_meanwhile_means_no_press()
+    {
+        await using var run = await Run.Start();
+        await run.Planned();
+        var window = await Held(run);
+        await run.OffBlocks();
+        await SignInDone(window);
+        Assert.Equal(0, run.Clicks);
+        Assert.Null(run.Record!.PressedAt);
+    }
+
+    [Fact]
+    public async Task Cancelling_the_flight_closes_the_window_without_a_press()
+    {
+        await using var run = await Run.Start();
+        await run.Planned();
+        var window = await Held(run);
+        await run.Host.Ok($"/api/flights/{run.Id}/cancel");
+        await Until(() => window.Closed);
+        await SignInDone(window);
+        Assert.Equal(0, run.Clicks);
+        Assert.Single(run.Pages.Windows);
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task A_second_plan_is_never_filed_by_itself(bool pressed)
+    {
+        var clock = new ManualClock();
+        await using var run = await Run.Start(clock: clock);
+        await run.Planned();
+        // The window looks only when the clock moves: advance until the thing waited for is there.
+        async Task Looks(Func<Task<bool>> done)
+        {
+            var until = DateTime.UtcNow.AddSeconds(30);
+            while (!await done())
+            {
+                Assert.True(DateTime.UtcNow < until, "timed out");
+                clock.Advance(FilingWindow.Every);
+                await run.Host.Filing.LookAsync();
+            }
+        }
+        ScriptedWindow window;
+        if (pressed)
+        {
+            await run.Feed();
+            await Looks(() => Task.FromResult(run.Pages.Windows.Count == 1 && run.Clicks == 1));
+            window = run.Pages.Window;
+        }
+        else
+        {
+            run.Pages.Shown["route"] = null;
+            await run.Feed();
+            await Looks(() => Task.FromResult(run.Pages.Windows.Count == 1));
+            window = run.Pages.Window;
+            window.SignIn = true;
+            await Looks(async () => Window(Run.Filing(await run.Host.State())) == "waiting");
+        }
+        var first = run.Record!.PlanId;
+        // The second plan is made 12 minutes into the flight.
+        await run.Feed(900);
+        await run.Read(id => Plans.Read("made-again.json", id));
+        // The picked plan stays, and the newer one is shown beside it.
+        Assert.Equal("900000004", (await run.Host.Until(s => s.GetProperty("flight").TryGetProperty("planRead", out var read)
+            && read.TryGetProperty("latest", out var latest) && latest.TryGetProperty("requestId", out var id) && id.GetString() == "900000004"))
+            .GetProperty("flight").GetProperty("planRead").GetProperty("latest").GetProperty("requestId").GetString());
+        if (!pressed)
+        {
+            // Plan replaced while the window is held: the press is refused.
+            window.Shown.Clear();
+            window.SignIn = false;
+            window.Load(window.Address);
+            await Looks(async () => Line(Run.Filing(await run.Host.State())) == "wayPoint did not file: the flight or its plan changed. Press Look at the form to check it and file it there.");
+        }
+        await run.Feed();
+        // Past the settling time, with the look awaited: nothing more is pressed.
+        clock.Advance(new FilingLimits().Settled + TimeSpan.FromSeconds(1));
+        await run.Host.Filing.LookAsync();
+        Assert.Equal(pressed ? 1 : 0, run.Clicks);
+        Assert.Single(run.Pages.Windows);
+        Assert.Equal(first, run.Record!.PlanId);
+    }
+
+    [Fact]
+    public async Task One_press_over_a_page_reload_an_aircraft_load_the_button_and_a_resume()
+    {
+        await using var run = await Run.Start();
+        await run.Planned();
+        await run.AtOrigin();
+        await run.Feed();
+        await Until(() => run.Clicks == 1);
+        var window = run.Pages.Window;
+
+        window.Load(window.Address);
+        await Task.Delay(1500);
+        await run.Host.Ok($"/api/flights/{run.Id}/filing/open");
+        await run.Send(at => new SimFlightLoaded(at, false, false));
+        await run.AtOrigin();
+        await run.Feed();
+        await Task.Delay(1500);
+        Assert.Equal(1, run.Clicks);
+
+        await run.OffBlocks();
+        await run.Send(at => new SimClosed(at));
+        var question = (await run.Host.Until(s => s.GetProperty("flight").GetProperty("interruption").ValueKind != JsonValueKind.Null))
+            .GetProperty("flight").GetProperty("interruption");
+        await run.Host.Ok($"/api/flights/{run.Id}/resume", question);
+        await run.AtOrigin();
+        await run.Feed();
+        await Task.Delay(1500);
+        Assert.Equal(1, run.Clicks);
+        Assert.NotNull(run.Record!.PressedAt);
+    }
+
+    [Fact]
+    public async Task A_feed_that_stays_silent_after_the_press_ends_in_cannot_tell()
+    {
+        var clock = new ManualClock();
+        await using var run = await Run.Start(clock: clock);
+        await run.Planned();
+        await run.Feed();
+        async Task Looks(TimeSpan each, Func<bool> done)
+        {
+            var until = DateTime.UtcNow.AddSeconds(30);
+            while (!done())
+            {
+                Assert.True(DateTime.UtcNow < until, "timed out");
+                clock.Advance(each);
+                await Task.Delay(20);
+            }
+        }
+        await Looks(FilingWindow.Every, () => run.Pages.Windows.Count == 1 && run.Clicks == 1);
+        run.Vatsim.Silent = true;
+        await run.Feed();
+        await Looks(TimeSpan.FromMinutes(1), () => run.Host.Log.Contains("VATSIM filing window: cant tell")
+            || run.Host.Log.Contains("VATSIM filing window: can't tell"));
+        var ask = await run.Ask(a => Line(a) == "Can't tell if the plan was filed. Press Look at myVATSIM to see.");
+        Assert.Equal(("current", "stopped"), (ask.GetProperty("state").GetString(), Window(ask)));
+        Assert.Equal(1, run.Clicks);
+    }
+
+    [Theory]
+    [InlineData("https://my.vatsim.net/", "https://my.vatsim.example/", "wayPoint did not file: the plan has no filing text it can read.")]
+    [InlineData("XEXB0035+XEXC", "XEXD0035+XEXC", "wayPoint did not file: the link has ")]
+    public async Task A_link_to_another_host_or_with_another_text_opens_no_window(string was, string is_, string line)
+    {
+        await using var run = await Run.Start();
+        await run.Fly();
+        await run.Host.Until(Calls.ReadIdle);
+        await run.Read(id =>
+        {
+            var raw = Plans.Text("matching.json", id);
+            var changed = raw.Replace(was, is_).Replace(was.Replace("/", "\\/"), is_.Replace("/", "\\/"));
+            Assert.NotEqual(raw, changed);
+            return new(((PlanParse.Ok)PlanDocument.Parse(changed)).Plan, changed);
+        });
+        await run.Feed();
+        var ask = await run.Ask(a => Line(a).StartsWith(line));
+        Assert.Equal("stopped", Window(ask));
+        await Task.Delay(1000);
+        Assert.DoesNotContain(run.Pages.Windows, w => w.Request.Title.Contains("VATSIM"));
+    }
+
+    [Fact]
+    public async Task Without_a_runtime_a_pressed_flight_gets_the_page_without_the_values()
+    {
+        using var folder = new TempFolder();
+        string id;
+        await using (var run = await Run.Start(folder: folder))
+        {
+            await run.Planned();
+            await run.Feed();
+            await Until(() => run.Clicks == 1);
+            id = run.Id;
+        }
+        await using var again = await Run.Start(folder: folder);
+        again.Pages.Unavailable = true;
+        await again.Host.Ok($"/api/flights/{id}/filing/open");
+        await Until(() => again.Host.Opener.Opened.Any(u => u.AbsolutePath == "/pilots/flightplan"));
+        Assert.Equal("", again.Host.Opener.Opened.Last().Query);
+    }
+
+    [Fact]
+    public async Task A_locked_PC_gets_nothing_the_filing_says()
+    {
+        await using var run = await Run.Start();
+        run.Pages.Shown["route"] = "XMARKER99";
+        await run.Planned();
+        await run.Feed();
+        await run.Ask(a => Window(a) == "stopped");
+        var pin = Pins.NewPin();
+        Assert.Equal(PinResult.Ok, (await run.Host.Lock.SetAsync(pin, null, null)).Result);
+        string[] secrets = ["XMARKER99", "wayPoint did not file", "XAMPL1A"];
+        // Control: every value is really in what an unlocked caller gets.
+        var visible = await LockHostTests.Visible(run.Host, await LockHostTests.Unlock(run.Host, pin), "/api/state");
+        foreach (var secret in secrets) Assert.Contains(secret, visible);
+        run.Host.Lock.LockAll();
+        var expired = await LockHostTests.Unlock(run.Host, pin);
+        run.Host.LockClock.Advance(TimeSpan.FromMinutes(16));
+        await LockHostTests.RefusedEverywhere(run.Host, run.Id, expired, secrets);
+        Assert.Equal(0, run.Pages.Window.Fronts);
+    }
+
+    [Fact]
+    public async Task An_offline_flight_never_opens_it()
+    {
+        await using var run = await Run.Start();
+        await run.Host.Setup("scenarios", new { scenarios = new[] { "simbriefOffline", "justFly" } });
+        await run.Pages.ForgetChecks(run.Host);
+        await run.Host.Ok("/api/flights", Calls.Offline);
+        await run.Feed();
+        await Task.Delay(1000);
+        Assert.DoesNotContain(run.Pages.Windows, w => w.Request.Title.Contains("VATSIM"));
+    }
+}

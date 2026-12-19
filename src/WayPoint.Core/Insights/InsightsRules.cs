@@ -1,0 +1,28 @@
+namespace WayPoint.Core.Insights;
+
+/// <summary>"insights 1": every number of the Insights pages and the goals, in one place.</summary>
+public static class InsightsRules
+{
+    public const string Method = "insights 1";
+
+    /// <summary>Completed flights before a trend is drawn, and the told values it needs.</summary>
+    public const int TrendFlights = 5, TrendValues = 2;
+    /// <summary>Completed flights before a goal.</summary>
+    public const int GoalFlights = 20;
+    /// <summary>Told values before the pilot's own range and first against last.</summary>
+    public const int RangeValues = 20;
+    /// <summary>Earlier scored flights before one is called the best.</summary>
+    public const int BestNeedsEarlier = 3;
+    /// <summary>The rolling medians of a trend: over rates, and over scores and evenings.</summary>
+    public const int Window = 10, ShortWindow = 5;
+    /// <summary>Flights, approaches and evenings the "last 20" lists hold.</summary>
+    public const int Last = 20;
+    public const int GoalWindow = 5;
+    public const int StreakFrom = 5;
+    public const double PushbackMinutes = 45;
+    public const double DescentMinutes = 2;
+    /// <summary>Within this of the planned or typed destination a flight ended there.</summary>
+    public const double ArrivedNm = 10;
+    public const int CaughtDays = 30;
+    public const int MuteDays = 30;
+}

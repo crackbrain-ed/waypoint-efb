@@ -1,0 +1,502 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>wayPoint EFB · 01 First run</title>
+<!--
+  01 · First run (work order A6; product-spec 6.2 place 2, 6.3, 6.4).
+  Short and warm, not a wizard of forms. Scenarios first (what the pilot
+  will fly), then only what the tools behind the picked ones need:
+    Welcome             one sentence, the city-card look, the sim found
+    1 Your scenarios    the five scenarios as cards, pick any
+    2 Found on this PC  tools with a tile and a benefit line; nothing to grant
+    3 Your identifiers  SimBrief name or ID, VATSIM ID, airline site address:
+                        only those the picked scenarios need; each says what it
+                        adds and where to find it; each can be skipped
+    (vAMSYS sign-in     optional and not counted, only when a vAMSYS
+                        scenario was picked: in the browser, on vAMSYS's
+                        own page; where the airline has not enabled
+                        wayPoint it says so kindly and moves on; spec 4.5)
+    (Fuel and boarding  only when two or more loaders were found)
+    4 Look and units    optional
+    Done                Start a flight opens 08 with the picked scenario featured
+  Identifiers are asked here and changed only on Connections (owner,
+  statement 28). A skipped one leads to "Finish setup for this scenario" on
+  Start (08 frame 3) and to its row on Connections (10 frame 4).
+  No password, no account of wayPoint's own, nothing red.
+  "Finish later" is on every step.
+  Frames (?frame=n):
+    1 welcome   2 which scenarios   3 found on this PC   4 identifiers
+    5 identifiers, one skipped   6 sign in to vAMSYS (optional)
+    7 the same when the airline has not enabled it
+    8 loaders (variant: two or more found)   9 look and units
+    10 done   11 done, one skipped
+    12 tablet, 1024 x 768 with ?density=touch
+  Example data only: VATSIM ID 1234567 and danubevirtual.example are made
+  up; the SimBrief name is a placeholder.
+  Words: no en dash, em dash or minus sign anywhere.
+-->
+<script src="screens.js"></script>
+<link rel="stylesheet" href="../tokens.css">
+<link rel="stylesheet" href="../components.css">
+<script src="../icons.js"></script>
+<script src="../skylines.js"></script>
+<style>
+  /* Review frames only (not part of the app). Semantic tokens only. */
+  .frame__label {
+    margin: 0;
+    padding: var(--space-2) var(--space-4);
+    border-top: var(--border-width-strong) solid var(--color-border);
+    background: var(--color-bg-sunken);
+    color: var(--color-text-muted);
+    font-size: var(--type-label-size);
+    line-height: var(--type-label-leading);
+  }
+  .frame__label b { color: var(--color-text); }
+  /* contain: layout makes fixed children (sheets, toasts) stay in the frame */
+  .frame__screen { position: relative; height: 100vh; overflow: hidden; contain: layout paint; }
+  .frame__screen > .wp-app, .frame__screen > .wp-wizard { height: 100%; }
+  html[data-frame] .frame__label { display: none; }
+</style>
+</head>
+<body>
+
+<!-- ============================================================== FRAME 1 -->
+<section class="frame" aria-labelledby="f1">
+  <h2 class="frame__label" id="f1"><b>1 · Welcome (A6)</b> · spec 6.3, screen state first run · the first thing a new pilot sees: one sentence on what wayPoint does, in the city-card look the rest of the app uses (an example evening, LBSF to EDDF), and the sim it found. Four short steps follow, each can wait: Finish later sits on every step and opens Start with what is set so far. No account of wayPoint's own, no password, nothing red · Saturday 12 Dec</h2>
+  <div class="frame__screen">
+    <div class="wp-wizard">
+      <header class="wp-wizard__head">
+        <span class="wp-wizard__brand"><span class="wp-nav-rail__mark" aria-hidden="true"><svg class="wp-mark" aria-hidden="true"><use href="#wp-mark"/></svg></span>wayPoint</span>
+        <a class="wp-button wp-button--ghost wp-button--sm" href="13-fly.html?frame=1">Finish later</a>
+      </header>
+      <main class="wp-wizard__body">
+        <div class="wp-wizard__column">
+          <div class="wp-trip" role="img" aria-label="An example evening: LBSF Vasil Levski to EDDF Frankfurt am Main"><article class="wp-city-card" aria-labelledby="f1-dep"><div class="wp-city-card__body"><div class="wp-city-card__head"><p class="wp-city-card__kind"><svg class="wp-icon" aria-hidden="true"><use href="#i-takeoff"/></svg>From</p><h2 class="wp-city-card__city" id="f1-dep">Sofia</h2></div><div class="wp-city-card__facts"><span class="wp-airport"><span class="wp-airport__code">LBSF</span><span class="wp-airport__name">Vasil Levski</span></span></div></div><div class="wp-city-card__art" aria-hidden="true"><svg class="wp-skyline" viewBox="0 0 400 120" preserveAspectRatio="xMaxYMax slice" focusable="false"><use href="#sky-sofia"/></svg></div></article><span class="wp-route__leg wp-trip__leg"><svg class="wp-icon" aria-hidden="true"><use href="#i-route-plane"/></svg></span><article class="wp-city-card" aria-labelledby="f1-arr"><div class="wp-city-card__body"><div class="wp-city-card__head"><p class="wp-city-card__kind"><svg class="wp-icon" aria-hidden="true"><use href="#i-landing"/></svg>To</p><h2 class="wp-city-card__city" id="f1-arr">Frankfurt</h2></div><div class="wp-city-card__facts"><span class="wp-airport"><span class="wp-airport__code">EDDF</span><span class="wp-airport__name">Frankfurt am Main</span></span></div></div><div class="wp-city-card__art" aria-hidden="true"><svg class="wp-skyline" viewBox="0 0 400 120" preserveAspectRatio="xMaxYMax slice" focusable="false"><use href="#sky-frankfurt"/></svg></div></article></div>
+          <div class="wp-wizard__welcome">
+            <h1 class="wp-wizard__title">Welcome to wayPoint</h1>
+            <p class="wp-wizard__lead">wayPoint carries your evening through your tools and asks you only for what only you can do.</p>
+          </div>
+          <section class="wp-card wp-card--compact" aria-label="Sim">
+            <div class="wp-list-row"><span class="wp-list-row__lead"><span class="wp-icon-tile" data-tint="slate"><svg class="wp-icon" aria-hidden="true"><use href="#i-sim"/></svg></span></span><span class="wp-list-row__main"><span class="wp-list-row__title">MSFS 2024 <span class="wp-list-row__suffix">· Steam</span></span><span class="wp-benefit"><svg class="wp-icon" aria-hidden="true"><use href="#i-plus"/></svg>Position, stages and the recording of your flight.</span></span><span></span><span class="wp-list-row__trail"><span class="wp-state" data-state="running"><svg class="wp-icon" aria-hidden="true"><use href="#i-ok"/></svg>Found</span></span></div>
+          </section>
+          <p class="wp-wizard__count"><svg class="wp-icon" aria-hidden="true"><use href="#i-timer"/></svg>4 short steps, about 2 min. Every one can wait.</p>
+        </div>
+      </main>
+      <footer class="wp-wizard__actions">
+        <div class="wp-wizard__actions-inner">
+          <span></span><button type="button" class="wp-button wp-button--primary wp-button--lg" data-goto="01-onboarding.html?frame=2">Set up</button>
+        </div>
+      </footer>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================== FRAME 2 -->
+<section class="frame" aria-labelledby="f2">
+  <h2 class="frame__label" id="f2"><b>2 · Which scenarios will you fly? (A6)</b> · spec 2, 6.2 place 2 and 6.3: scenarios first, then only the tools each needs. The five scenarios of the first drawing as cards; the pilot ticks any number (two here). Each card says who it is for, shows the tools behind it in order (its flow), and says in words which identifiers those tools need, so the next steps hold no surprise. The tools behind a scenario can be changed later on the Flows page · Saturday 12 Dec</h2>
+  <div class="frame__screen">
+    <div class="wp-wizard">
+      <header class="wp-wizard__head">
+        <span class="wp-wizard__brand"><span class="wp-nav-rail__mark" aria-hidden="true"><svg class="wp-mark" aria-hidden="true"><use href="#wp-mark"/></svg></span>wayPoint</span>
+        <a class="wp-button wp-button--ghost wp-button--sm" href="13-fly.html?frame=1">Finish later</a>
+      </header>
+      <main class="wp-wizard__body wp-wizard__body--tight">
+        <div class="wp-wizard__column wp-wizard__column--wide">
+          <div class="wp-wizard__progress">
+            <p class="wp-wizard__count"><b>Step 1 of 4</b> · Next: Found on this PC</p>
+            <ol class="wp-steps" aria-label="Setup"><li class="wp-step" data-state="current" aria-current="step"><span class="wp-step__bar"></span><span class="wp-step__label">Your scenarios</span></li><li class="wp-step" data-state="upcoming"><span class="wp-step__bar"></span><span class="wp-step__label">Found on this PC</span></li><li class="wp-step" data-state="upcoming"><span class="wp-step__bar"></span><span class="wp-step__label">Your identifiers</span></li><li class="wp-step" data-state="upcoming"><span class="wp-step__bar"></span><span class="wp-step__label">Look and units</span></li></ol>
+          </div>
+          <h1 class="wp-wizard__title" id="f2-t">Which scenarios will you fly?</h1>
+          <div class="wp-flow-checks" role="group" aria-labelledby="f2-t"><button type="button" class="wp-flow-check" role="checkbox" aria-checked="true"><span class="wp-flow-check__head"><span class="wp-flow-check__name"><svg class="wp-icon" aria-hidden="true"><use href="#i-globe"/></svg>vAMSYS online on VATSIM</span><span class="wp-flow-check__box" aria-hidden="true"><svg class="wp-icon" aria-hidden="true"><use href="#i-check"/></svg></span></span><span class="wp-flow-check__who">You fly for a virtual airline, on the network.</span><span class="wp-icon-tiles" aria-hidden="true"><span class="wp-icon-tile wp-icon-tile--xs" data-tint="plum"><svg class="wp-icon" aria-hidden="true"><use href="#i-ticket"/></svg></span><span class="wp-icon-tile wp-icon-tile--xs" data-tint="olive"><svg class="wp-icon" aria-hidden="true"><use href="#i-route"/></svg></span><span class="wp-icon-tile wp-icon-tile--xs" data-tint="teal"><svg class="wp-icon" aria-hidden="true"><use href="#i-radio-tower"/></svg></span><span class="wp-icon-tile wp-icon-tile--xs" data-tint="cyan"><svg class="wp-icon" aria-hidden="true"><use href="#i-cloud"/></svg></span><span class="wp-icon-tile wp-icon-tile--xs" data-tint="slate"><svg class="wp-icon" aria-hidden="true"><use href="#i-sim"/></svg></span><span class="wp-icon-tile wp-icon-tile--xs" data-tint="copper"><svg class="wp-icon" aria-hidden="true"><use href="#i-fuel"/></svg></span><span class="wp-icon-tile wp-icon-tile--xs" data-tint="indigo"><svg class="wp-icon" aria-hidden="true"><use href="#i-headset"/></svg></span><span class="wp-icon-tile wp-icon-tile--xs" data-tint="rose"><svg class="wp-icon" aria-hidden="true"><use href="#i-pulse"/></svg></span></span><span class="wp-visually-hidden">Tools: vAMSYS, SimBrief, VATSIM filing, Active Sky, MSFS 2024, Any2GSX, vPilot, vAMSYS Pegasus. </span><span class="wp-flow-check__needs"><svg class="wp-icon" aria-hidden="true"><use href="#i-id-card"/></svg>Needs your airline's site address, SimBrief name and VATSIM ID</span></button><button type="button" class="wp-flow-check" role="checkbox" aria-checked="false"><span class="wp-flow-check__head"><span class="wp-flow-check__name"><svg class="wp-icon" aria-hidden="true"><use href="#i-ticket"/></svg>vAMSYS offline</span><span class="wp-flow-check__box" aria-hidden="true"><svg class="wp-icon" aria-hidden="true"><use href="#i-check"/></svg></span></span><span class="wp-flow-check__who">You fly for a virtual airline, without a network.</span><span class="wp-icon-tiles" aria-hidden="true"><span class="wp-icon-tile wp-icon-tile--xs" data-tint="plum"><svg class="wp-icon" aria-hidden="true"><use href="#i-ticket"/></svg></span><span class="wp-icon-tile wp-icon-tile--xs" data-tint="olive"><svg class="wp-icon" aria-hidden="true"><use href="#i-route"/></svg></span><span class="wp-icon-tile wp-icon-tile--xs" data-tint="cyan"><svg class="wp-icon" aria-hidden="true"><use href="#i-cloud"/></svg></span><span class="wp-icon-tile wp-icon-tile--xs" data-tint="slate"><svg class="wp-icon" aria-hidden="true"><use href="#i-sim"/></svg></span><span class="wp-icon-tile wp-icon-tile--xs" data-tint="copper"><svg class="wp-icon" aria-hidden="true"><use href="#i-fuel"/></svg></span><span class="wp-icon-tile wp-icon-tile--xs" data-tint="rose"><svg class="wp-icon" aria-hidden="true"><use href="#i-pulse"/></svg></span></span><span class="wp-visually-hidden">Tools: vAMSYS, SimBrief, Active Sky, MSFS 2024, Any2GSX, vAMSYS Pegasus. </span><span class="wp-flow-check__needs"><svg class="wp-icon" aria-hidden="true"><use href="#i-id-card"/></svg>Needs your airline's site address and SimBrief name</span></button><button type="button" class="wp-flow-check" role="checkbox" aria-checked="true"><span class="wp-flow-check__head"><span class="wp-flow-check__name"><svg class="wp-icon" aria-hidden="true"><use href="#i-radio-tower"/></svg>SimBrief and VATSIM</span><span class="wp-flow-check__box" aria-hidden="true"><svg class="wp-icon" aria-hidden="true"><use href="#i-check"/></svg></span></span><span class="wp-flow-check__who">You fly on the network, without an airline.</span><span class="wp-icon-tiles" aria-hidden="true"><span class="wp-icon-tile wp-icon-tile--xs" data-tint="olive"><svg class="wp-icon" aria-hidden="true"><use href="#i-route"/></svg></span><span class="wp-icon-tile wp-icon-tile--xs" data-tint="teal"><svg class="wp-icon" aria-hidden="true"><use href="#i-radio-tower"/></svg></span><span class="wp-icon-tile wp-icon-tile--xs" data-tint="cyan"><svg class="wp-icon" aria-hidden="true"><use href="#i-cloud"/></svg></span><span class="wp-icon-tile wp-icon-tile--xs" data-tint="slate"><svg class="wp-icon" aria-hidden="true"><use href="#i-sim"/></svg></span><span class="wp-icon-tile wp-icon-tile--xs" data-tint="copper"><svg class="wp-icon" aria-hidden="true"><use href="#i-fuel"/></svg></span><span class="wp-icon-tile wp-icon-tile--xs" data-tint="indigo"><svg class="wp-icon" aria-hidden="true"><use href="#i-headset"/></svg></span></span><span class="wp-visually-hidden">Tools: SimBrief, VATSIM filing, Active Sky, MSFS 2024, Any2GSX, vPilot. </span><span class="wp-flow-check__needs"><svg class="wp-icon" aria-hidden="true"><use href="#i-id-card"/></svg>Needs your SimBrief name and VATSIM ID</span></button><button type="button" class="wp-flow-check" role="checkbox" aria-checked="false"><span class="wp-flow-check__head"><span class="wp-flow-check__name"><svg class="wp-icon" aria-hidden="true"><use href="#i-route"/></svg>SimBrief offline</span><span class="wp-flow-check__box" aria-hidden="true"><svg class="wp-icon" aria-hidden="true"><use href="#i-check"/></svg></span></span><span class="wp-flow-check__who">You fly alone and want a real plan.</span><span class="wp-icon-tiles" aria-hidden="true"><span class="wp-icon-tile wp-icon-tile--xs" data-tint="olive"><svg class="wp-icon" aria-hidden="true"><use href="#i-route"/></svg></span><span class="wp-icon-tile wp-icon-tile--xs" data-tint="cyan"><svg class="wp-icon" aria-hidden="true"><use href="#i-cloud"/></svg></span><span class="wp-icon-tile wp-icon-tile--xs" data-tint="slate"><svg class="wp-icon" aria-hidden="true"><use href="#i-sim"/></svg></span><span class="wp-icon-tile wp-icon-tile--xs" data-tint="copper"><svg class="wp-icon" aria-hidden="true"><use href="#i-fuel"/></svg></span></span><span class="wp-visually-hidden">Tools: SimBrief, Active Sky, MSFS 2024, Any2GSX. </span><span class="wp-flow-check__needs"><svg class="wp-icon" aria-hidden="true"><use href="#i-id-card"/></svg>Needs your SimBrief name</span></button><button type="button" class="wp-flow-check" role="checkbox" aria-checked="false"><span class="wp-flow-check__head"><span class="wp-flow-check__name"><svg class="wp-icon" aria-hidden="true"><use href="#i-plane"/></svg>Free flight</span><span class="wp-flow-check__box" aria-hidden="true"><svg class="wp-icon" aria-hidden="true"><use href="#i-check"/></svg></span></span><span class="wp-flow-check__who">Nothing planned. wayPoint starts the sim and records the flight.</span><span class="wp-icon-tiles" aria-hidden="true"><span class="wp-icon-tile wp-icon-tile--xs" data-tint="cyan"><svg class="wp-icon" aria-hidden="true"><use href="#i-cloud"/></svg></span><span class="wp-icon-tile wp-icon-tile--xs" data-tint="slate"><svg class="wp-icon" aria-hidden="true"><use href="#i-sim"/></svg></span></span><span class="wp-visually-hidden">Tools: Active Sky, MSFS 2024. </span><span class="wp-flow-check__needs"><svg class="wp-icon" aria-hidden="true"><use href="#i-id-card"/></svg>Needs nothing</span></button></div>
+          <p class="wp-wizard__note"><svg class="wp-icon" aria-hidden="true"><use href="#i-info"/></svg><span>Pick any. Two picked: the tools behind them need three identifiers; wayPoint asks for those next and for nothing else. Change the tools behind a scenario later on the Flows page.</span></p>
+        </div>
+      </main>
+      <footer class="wp-wizard__actions">
+        <div class="wp-wizard__actions-inner wp-wizard__actions-inner--wide">
+          <a class="wp-button" href="01-onboarding.html?frame=1"><svg class="wp-icon" aria-hidden="true"><use href="#i-arrow-left"/></svg>Back</a><button type="button" class="wp-button wp-button--primary wp-button--lg" data-goto="01-onboarding.html?frame=3">Continue</button>
+        </div>
+      </footer>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================== FRAME 3 -->
+<section class="frame" aria-labelledby="f3">
+  <h2 class="frame__label" id="f3"><b>3 · Found on this PC (A6)</b> · spec 6.3 and 6.4, group nothing to grant: only the tools wayPoint found, each with its tile and one line on what it adds; all ticked, untick what you do not use; a tool that was not found is not listed (Add a program names its place). GSX and Any2GSX start with the sim, never by wayPoint. Detection rules are unverified until INT test 20 · Saturday 12 Dec</h2>
+  <div class="frame__screen">
+    <div class="wp-wizard">
+      <header class="wp-wizard__head">
+        <span class="wp-wizard__brand"><span class="wp-nav-rail__mark" aria-hidden="true"><svg class="wp-mark" aria-hidden="true"><use href="#wp-mark"/></svg></span>wayPoint</span>
+        <a class="wp-button wp-button--ghost wp-button--sm" href="13-fly.html?frame=1">Finish later</a>
+      </header>
+      <main class="wp-wizard__body wp-wizard__body--tight">
+        <div class="wp-wizard__column">
+          <div class="wp-wizard__progress">
+            <p class="wp-wizard__count"><b>Step 2 of 4</b> · Next: Your identifiers</p>
+            <ol class="wp-steps" aria-label="Setup"><li class="wp-step" data-state="done"><span class="wp-step__bar"></span><span class="wp-step__label">Your scenarios</span></li><li class="wp-step" data-state="current" aria-current="step"><span class="wp-step__bar"></span><span class="wp-step__label">Found on this PC</span></li><li class="wp-step" data-state="upcoming"><span class="wp-step__bar"></span><span class="wp-step__label">Your identifiers</span></li><li class="wp-step" data-state="upcoming"><span class="wp-step__bar"></span><span class="wp-step__label">Look and units</span></li></ol>
+          </div>
+          <h1 class="wp-wizard__title">Found on this PC</h1>
+          <p class="wp-wizard__lead">Nothing to grant and nothing to type. Untick what you don't use.</p>
+          <section class="wp-card wp-card--compact wp-list--dense" aria-labelledby="f3-found">
+            <header class="wp-card__header"><h2 class="wp-card__title wp-icon-label" id="f3-found"><svg class="wp-icon" aria-hidden="true"><use href="#i-ok"/></svg>Nothing to grant (7)</h2><button type="button" class="wp-button wp-button--ghost wp-button--sm"><svg class="wp-icon" aria-hidden="true"><use href="#i-plus"/></svg>Add a program</button></header>
+            <div role="group" aria-labelledby="f3-found">
+              <label class="wp-list-row"><span class="wp-list-row__lead"><span class="wp-icon-tile wp-icon-tile--sm" data-tint="slate"><svg class="wp-icon" aria-hidden="true"><use href="#i-sim"/></svg></span></span><span class="wp-list-row__main"><span class="wp-list-row__title">MSFS 2024 <span class="wp-list-row__suffix">· Steam</span></span><span class="wp-benefit"><svg class="wp-icon" aria-hidden="true"><use href="#i-plus"/></svg>Position, stages and the recording of your flight.</span></span><span></span><span class="wp-list-row__trail"><button type="button" class="wp-checkbox" role="checkbox" aria-checked="true" aria-label="Use MSFS 2024"><svg class="wp-icon wp-checkbox__check" aria-hidden="true"><use href="#i-check"/></svg><svg class="wp-icon wp-checkbox__mixed" aria-hidden="true"><use href="#i-minus"/></svg></button></span></label>
+              <label class="wp-list-row"><span class="wp-list-row__lead"><span class="wp-icon-tile wp-icon-tile--sm" data-tint="azure"><svg class="wp-icon" aria-hidden="true"><use href="#i-plane"/></svg></span></span><span class="wp-list-row__main"><span class="wp-list-row__title">Fenix A320 <span class="wp-list-row__suffix">· in the Community folder</span></span><span class="wp-benefit"><svg class="wp-icon" aria-hidden="true"><use href="#i-plus"/></svg>Power, beacon, parking brake. Not fuel or weight.</span></span><span></span><span class="wp-list-row__trail"><button type="button" class="wp-checkbox" role="checkbox" aria-checked="true" aria-label="Use Fenix A320"><svg class="wp-icon wp-checkbox__check" aria-hidden="true"><use href="#i-check"/></svg><svg class="wp-icon wp-checkbox__mixed" aria-hidden="true"><use href="#i-minus"/></svg></button></span></label>
+              <label class="wp-list-row"><span class="wp-list-row__lead"><span class="wp-icon-tile wp-icon-tile--sm" data-tint="sand"><svg class="wp-icon" aria-hidden="true"><use href="#i-truck"/></svg></span></span><span class="wp-list-row__main"><span class="wp-list-row__title">GSX <span class="wp-list-row__suffix">· starts with the sim</span></span><span class="wp-benefit"><svg class="wp-icon" aria-hidden="true"><use href="#i-plus"/></svg>Boarding, refuel and pushback progress.</span></span><span></span><span class="wp-list-row__trail"><button type="button" class="wp-checkbox" role="checkbox" aria-checked="true" aria-label="Use GSX"><svg class="wp-icon wp-checkbox__check" aria-hidden="true"><use href="#i-check"/></svg><svg class="wp-icon wp-checkbox__mixed" aria-hidden="true"><use href="#i-minus"/></svg></button></span></label>
+              <label class="wp-list-row"><span class="wp-list-row__lead"><span class="wp-icon-tile wp-icon-tile--sm" data-tint="copper"><svg class="wp-icon" aria-hidden="true"><use href="#i-fuel"/></svg></span></span><span class="wp-list-row__main"><span class="wp-list-row__title">Any2GSX <span class="wp-list-row__suffix">· starts with the sim</span></span><span class="wp-benefit"><svg class="wp-icon" aria-hidden="true"><use href="#i-plus"/></svg>The loading phase, and which plan it holds.</span></span><span></span><span class="wp-list-row__trail"><button type="button" class="wp-checkbox" role="checkbox" aria-checked="true" aria-label="Use Any2GSX"><svg class="wp-icon wp-checkbox__check" aria-hidden="true"><use href="#i-check"/></svg><svg class="wp-icon wp-checkbox__mixed" aria-hidden="true"><use href="#i-minus"/></svg></button></span></label>
+              <label class="wp-list-row"><span class="wp-list-row__lead"><span class="wp-icon-tile wp-icon-tile--sm" data-tint="cyan"><svg class="wp-icon" aria-hidden="true"><use href="#i-cloud"/></svg></span></span><span class="wp-list-row__main"><span class="wp-list-row__title">Active Sky <span class="wp-list-row__suffix">· for MSFS 2024</span></span><span class="wp-benefit"><svg class="wp-icon" aria-hidden="true"><use href="#i-plus"/></svg>Started before the sim, so the weather is ready.</span></span><span></span><span class="wp-list-row__trail"><button type="button" class="wp-checkbox" role="checkbox" aria-checked="true" aria-label="Use Active Sky"><svg class="wp-icon wp-checkbox__check" aria-hidden="true"><use href="#i-check"/></svg><svg class="wp-icon wp-checkbox__mixed" aria-hidden="true"><use href="#i-minus"/></svg></button></span></label>
+              <label class="wp-list-row"><span class="wp-list-row__lead"><span class="wp-icon-tile wp-icon-tile--sm" data-tint="indigo"><svg class="wp-icon" aria-hidden="true"><use href="#i-headset"/></svg></span></span><span class="wp-list-row__main"><span class="wp-list-row__title">vPilot</span><span class="wp-benefit"><svg class="wp-icon" aria-hidden="true"><use href="#i-plus"/></svg>Started for you once the sim is ready.</span></span><span></span><span class="wp-list-row__trail"><button type="button" class="wp-checkbox" role="checkbox" aria-checked="true" aria-label="Use vPilot"><svg class="wp-icon wp-checkbox__check" aria-hidden="true"><use href="#i-check"/></svg><svg class="wp-icon wp-checkbox__mixed" aria-hidden="true"><use href="#i-minus"/></svg></button></span></label>
+              <label class="wp-list-row"><span class="wp-list-row__lead"><span class="wp-icon-tile wp-icon-tile--sm" data-tint="rose"><svg class="wp-icon" aria-hidden="true"><use href="#i-pulse"/></svg></span></span><span class="wp-list-row__main"><span class="wp-list-row__title">vAMSYS Pegasus</span><span class="wp-benefit"><svg class="wp-icon" aria-hidden="true"><use href="#i-plus"/></svg>Started for you once the sim is ready.</span></span><span></span><span class="wp-list-row__trail"><button type="button" class="wp-checkbox" role="checkbox" aria-checked="true" aria-label="Use vAMSYS Pegasus"><svg class="wp-icon wp-checkbox__check" aria-hidden="true"><use href="#i-check"/></svg><svg class="wp-icon wp-checkbox__mixed" aria-hidden="true"><use href="#i-minus"/></svg></button></span></label>
+            </div>
+          </section>
+        </div>
+      </main>
+      <footer class="wp-wizard__actions">
+        <div class="wp-wizard__actions-inner">
+          <a class="wp-button" href="01-onboarding.html?frame=2"><svg class="wp-icon" aria-hidden="true"><use href="#i-arrow-left"/></svg>Back</a><button type="button" class="wp-button wp-button--primary wp-button--lg" data-goto="01-onboarding.html?frame=4">Continue</button>
+        </div>
+      </footer>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================== FRAME 4 -->
+<section class="frame" aria-labelledby="f4">
+  <h2 class="frame__label" id="f4"><b>4 · Your identifiers (A6)</b> · spec 6.2 place 2 and 6.4, group type an identifier; owner, statement 28: identifiers are asked here, once, and changed only on Connections. Only the three the two picked scenarios need. Each row: which scenarios it is for, one line on what it adds, one line on where to find it, the field, and Skip. SimBrief shows the latest plan as proof; nothing is checked for the other two. No password anywhere; the one sign-in, for vAMSYS, is its own optional moment (frame 6). The SimBrief name is a placeholder, the VATSIM ID and the address are made up · Saturday 12 Dec</h2>
+  <div class="frame__screen">
+    <div class="wp-wizard">
+      <header class="wp-wizard__head">
+        <span class="wp-wizard__brand"><span class="wp-nav-rail__mark" aria-hidden="true"><svg class="wp-mark" aria-hidden="true"><use href="#wp-mark"/></svg></span>wayPoint</span>
+        <a class="wp-button wp-button--ghost wp-button--sm" href="13-fly.html?frame=1">Finish later</a>
+      </header>
+      <main class="wp-wizard__body wp-wizard__body--tight">
+        <div class="wp-wizard__column wp-wizard__column--wide">
+          <div class="wp-wizard__progress">
+            <p class="wp-wizard__count"><b>Step 3 of 4</b> · Next: Look and units</p>
+            <ol class="wp-steps" aria-label="Setup"><li class="wp-step" data-state="done"><span class="wp-step__bar"></span><span class="wp-step__label">Your scenarios</span></li><li class="wp-step" data-state="done"><span class="wp-step__bar"></span><span class="wp-step__label">Found on this PC</span></li><li class="wp-step" data-state="current" aria-current="step"><span class="wp-step__bar"></span><span class="wp-step__label">Your identifiers</span></li><li class="wp-step" data-state="upcoming"><span class="wp-step__bar"></span><span class="wp-step__label">Look and units</span></li></ol>
+          </div>
+          <h1 class="wp-wizard__title">Three short values</h1>
+          <p class="wp-wizard__lead">One for each tool your scenarios read. wayPoint never asks for a password.</p>
+          <div class="wp-setup-ids">
+            <section class="wp-setup-id" data-state="saved" aria-labelledby="f4-simbrief">
+              <span class="wp-icon-tile" data-tint="olive"><svg class="wp-icon" aria-hidden="true"><use href="#i-route"/></svg></span>
+              <div class="wp-setup-id__main"><h2 class="wp-setup-id__name" id="f4-simbrief">SimBrief<small class="wp-setup-id__for">for both scenarios you picked</small></h2><p class="wp-benefit"><svg class="wp-icon" aria-hidden="true"><use href="#i-plus"/></svg>The plan and its waypoints, the prefilled planning page, the filing link.</p><p class="wp-setup-id__where"><svg class="wp-icon" aria-hidden="true"><use href="#i-search"/></svg>The name you sign in to SimBrief with, or the Pilot ID on its Account Settings page.</p></div>
+              <div class="wp-setup-id__field"><label class="wp-setup-id__label" for="f4-simbrief-in">SimBrief name or pilot ID</label><div class="wp-field__row"><input class="wp-input" id="f4-simbrief-in" type="text" value="" placeholder="your SimBrief name" autocomplete="off" spellcheck="false" aria-describedby="f4-simbrief-st"><a class="wp-button wp-button--ghost" href="01-onboarding.html?frame=5" aria-label="Skip SimBrief">Skip</a></div><p class="wp-setup-id__state" id="f4-simbrief-st" data-status="ok"><svg class="wp-icon" aria-hidden="true"><use href="#i-ok"/></svg>Latest plan there: LBSF to EDDF, made 13 Dec 18:40Z.</p></div>
+            </section>
+            <section class="wp-setup-id" data-state="saved" aria-labelledby="f4-vatsim">
+              <span class="wp-icon-tile" data-tint="teal"><svg class="wp-icon" aria-hidden="true"><use href="#i-globe"/></svg></span>
+              <div class="wp-setup-id__main"><h2 class="wp-setup-id__name" id="f4-vatsim">VATSIM<small class="wp-setup-id__for">for both scenarios you picked</small></h2><p class="wp-benefit"><svg class="wp-icon" aria-hidden="true"><use href="#i-plus"/></svg>Filing check, connect check, ATIS, who is online, your squawk.</p><p class="wp-setup-id__where"><svg class="wp-icon" aria-hidden="true"><use href="#i-search"/></svg>Your VATSIM ID is the number you sign in to VATSIM with.</p></div>
+              <div class="wp-setup-id__field"><label class="wp-setup-id__label" for="f4-vatsim-in">VATSIM ID</label><div class="wp-field__row"><input class="wp-input wp-input--mono" id="f4-vatsim-in" type="text" inputmode="numeric" value="1234567" placeholder="VATSIM ID" autocomplete="off" spellcheck="false" aria-describedby="f4-vatsim-st"><a class="wp-button wp-button--ghost" href="01-onboarding.html?frame=5" aria-label="Skip VATSIM">Skip</a></div><p class="wp-setup-id__state" id="f4-vatsim-st"><svg class="wp-icon" aria-hidden="true"><use href="#i-info"/></svg>wayPoint reads public data for this ID. No password.</p></div>
+            </section>
+            <section class="wp-setup-id" aria-labelledby="f4-airline">
+              <span class="wp-icon-tile" data-tint="plum"><svg class="wp-icon" aria-hidden="true"><use href="#i-ticket"/></svg></span>
+              <div class="wp-setup-id__main"><h2 class="wp-setup-id__name" id="f4-airline">vAMSYS airline site<small class="wp-setup-id__for">for vAMSYS online on VATSIM</small></h2><p class="wp-benefit"><svg class="wp-icon" aria-hidden="true"><use href="#i-plus"/></svg>The booking page and the report page, opened for you.</p><p class="wp-setup-id__where"><svg class="wp-icon" aria-hidden="true"><use href="#i-search"/></svg>Open your airline's site in the browser and copy the address from the address bar.</p></div>
+              <div class="wp-setup-id__field"><label class="wp-setup-id__label" for="f4-airline-in">Airline site address</label><div class="wp-field__row"><input class="wp-input" id="f4-airline-in" type="url" value="" placeholder="Airline site address" autocomplete="off" spellcheck="false" aria-describedby="f4-airline-st"><a class="wp-button wp-button--ghost" href="01-onboarding.html?frame=5" aria-label="Skip vAMSYS airline site">Skip</a></div><p class="wp-setup-id__state" id="f4-airline-st"><svg class="wp-icon" aria-hidden="true"><use href="#i-info"/></svg>You sign in once, in wayPoint's window. wayPoint never sees your password.</p><label class="wp-choice wp-choice--spread"><span class="wp-choice__text"><span class="wp-choice__label" id="f4-book-l">Book for me in vAMSYS</span><span class="wp-choice__help" id="f4-book-h">wayPoint reads your airport and flights and books when you press Dispatch. vAMSYS's rules don't allow unauthorised automated access, and wayPoint has no approval from them yet, so your account could be affected.</span></span><button type="button" class="wp-switch" role="switch" aria-checked="true" aria-labelledby="f4-book-l" aria-describedby="f4-book-h"><span class="wp-switch__thumb"></span></button></label></div>
+            </section>
+          </div>
+        </div>
+      </main>
+      <footer class="wp-wizard__actions">
+        <div class="wp-wizard__actions-inner wp-wizard__actions-inner--wide">
+          <a class="wp-button" href="01-onboarding.html?frame=3"><svg class="wp-icon" aria-hidden="true"><use href="#i-arrow-left"/></svg>Back</a><button type="button" class="wp-button wp-button--primary wp-button--lg" data-goto="01-onboarding.html?frame=6">Continue</button>
+        </div>
+      </footer>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================== FRAME 5 -->
+<section class="frame" aria-labelledby="f5">
+  <h2 class="frame__label" id="f5"><b>5 · Your identifiers, one skipped (A6)</b> · alternative branch · spec 6.2 place 1: Skip on the VATSIM row. The row says what follows in plain words: the scenarios that need it show Finish setup for this scenario on Start (08 frame 3) and link to Connections (10 frame 4), where it can be added any time. Nothing turns amber or red, nothing is counted as missing, and Continue stays the primary · Saturday 12 Dec</h2>
+  <div class="frame__screen">
+    <div class="wp-wizard">
+      <header class="wp-wizard__head">
+        <span class="wp-wizard__brand"><span class="wp-nav-rail__mark" aria-hidden="true"><svg class="wp-mark" aria-hidden="true"><use href="#wp-mark"/></svg></span>wayPoint</span>
+        <a class="wp-button wp-button--ghost wp-button--sm" href="13-fly.html?frame=1">Finish later</a>
+      </header>
+      <main class="wp-wizard__body wp-wizard__body--tight">
+        <div class="wp-wizard__column wp-wizard__column--wide">
+          <div class="wp-wizard__progress">
+            <p class="wp-wizard__count"><b>Step 3 of 4</b> · Next: Look and units</p>
+            <ol class="wp-steps" aria-label="Setup"><li class="wp-step" data-state="done"><span class="wp-step__bar"></span><span class="wp-step__label">Your scenarios</span></li><li class="wp-step" data-state="done"><span class="wp-step__bar"></span><span class="wp-step__label">Found on this PC</span></li><li class="wp-step" data-state="current" aria-current="step"><span class="wp-step__bar"></span><span class="wp-step__label">Your identifiers</span></li><li class="wp-step" data-state="upcoming"><span class="wp-step__bar"></span><span class="wp-step__label">Look and units</span></li></ol>
+          </div>
+          <h1 class="wp-wizard__title">Three short values</h1>
+          <p class="wp-wizard__lead">One for each tool your scenarios read. wayPoint never asks for a password.</p>
+          <div class="wp-setup-ids">
+            <section class="wp-setup-id" data-state="saved" aria-labelledby="f5-simbrief">
+              <span class="wp-icon-tile" data-tint="olive"><svg class="wp-icon" aria-hidden="true"><use href="#i-route"/></svg></span>
+              <div class="wp-setup-id__main"><h2 class="wp-setup-id__name" id="f5-simbrief">SimBrief<small class="wp-setup-id__for">for both scenarios you picked</small></h2><p class="wp-benefit"><svg class="wp-icon" aria-hidden="true"><use href="#i-plus"/></svg>The plan and its waypoints, the prefilled planning page, the filing link.</p><p class="wp-setup-id__where"><svg class="wp-icon" aria-hidden="true"><use href="#i-search"/></svg>The name you sign in to SimBrief with, or the Pilot ID on its Account Settings page.</p></div>
+              <div class="wp-setup-id__field"><label class="wp-setup-id__label" for="f5-simbrief-in">SimBrief name or pilot ID</label><div class="wp-field__row"><input class="wp-input" id="f5-simbrief-in" type="text" value="" placeholder="your SimBrief name" autocomplete="off" spellcheck="false" aria-describedby="f5-simbrief-st"><a class="wp-button wp-button--ghost" href="01-onboarding.html?frame=5" aria-label="Skip SimBrief">Skip</a></div><p class="wp-setup-id__state" id="f5-simbrief-st" data-status="ok"><svg class="wp-icon" aria-hidden="true"><use href="#i-ok"/></svg>Latest plan there: LBSF to EDDF, made 13 Dec 18:40Z.</p></div>
+            </section>
+            <section class="wp-setup-id" data-state="skipped" aria-labelledby="f5-vatsim">
+              <span class="wp-icon-tile" data-tint="teal"><svg class="wp-icon" aria-hidden="true"><use href="#i-globe"/></svg></span>
+              <div class="wp-setup-id__main"><h2 class="wp-setup-id__name" id="f5-vatsim">VATSIM<small class="wp-setup-id__for">for both scenarios you picked</small></h2><p class="wp-benefit"><svg class="wp-icon" aria-hidden="true"><use href="#i-plus"/></svg>Filing check, connect check, ATIS, who is online, your squawk.</p><p class="wp-setup-id__where"><svg class="wp-icon" aria-hidden="true"><use href="#i-search"/></svg>Your VATSIM ID is the number you sign in to VATSIM with.</p></div>
+              <div class="wp-setup-id__field"><p class="wp-setup-id__skipped"><svg class="wp-icon" aria-hidden="true"><use href="#i-skipped"/></svg><span>Skipped. Both scenarios will say Finish setup for this scenario. Add it any time on Connections.</span></p><a class="wp-button wp-button--sm" href="01-onboarding.html?frame=4">Add it now</a></div>
+            </section>
+            <section class="wp-setup-id" data-state="saved" aria-labelledby="f5-airline">
+              <span class="wp-icon-tile" data-tint="plum"><svg class="wp-icon" aria-hidden="true"><use href="#i-ticket"/></svg></span>
+              <div class="wp-setup-id__main"><h2 class="wp-setup-id__name" id="f5-airline">vAMSYS airline site<small class="wp-setup-id__for">for vAMSYS online on VATSIM</small></h2><p class="wp-benefit"><svg class="wp-icon" aria-hidden="true"><use href="#i-plus"/></svg>The booking page and the report page, opened for you.</p><p class="wp-setup-id__where"><svg class="wp-icon" aria-hidden="true"><use href="#i-search"/></svg>Open your airline's site in the browser and copy the address from the address bar.</p></div>
+              <div class="wp-setup-id__field"><label class="wp-setup-id__label" for="f5-airline-in">Airline site address</label><div class="wp-field__row"><input class="wp-input" id="f5-airline-in" type="url" value="danubevirtual.example" placeholder="Airline site address" autocomplete="off" spellcheck="false" aria-describedby="f5-airline-st"><a class="wp-button wp-button--ghost" href="01-onboarding.html?frame=5" aria-label="Skip vAMSYS airline site">Skip</a></div><p class="wp-setup-id__state" id="f5-airline-st"><svg class="wp-icon" aria-hidden="true"><use href="#i-info"/></svg>You sign in once, in wayPoint's window. wayPoint never sees your password.</p><label class="wp-choice wp-choice--spread"><span class="wp-choice__text"><span class="wp-choice__label" id="f5-book-l">Book for me in vAMSYS</span><span class="wp-choice__help" id="f5-book-h">wayPoint reads your airport and flights and books when you press Dispatch. vAMSYS's rules don't allow unauthorised automated access, and wayPoint has no approval from them yet, so your account could be affected.</span></span><button type="button" class="wp-switch" role="switch" aria-checked="true" aria-labelledby="f5-book-l" aria-describedby="f5-book-h"><span class="wp-switch__thumb"></span></button></label></div>
+            </section>
+          </div>
+        </div>
+      </main>
+      <footer class="wp-wizard__actions">
+        <div class="wp-wizard__actions-inner wp-wizard__actions-inner--wide">
+          <a class="wp-button" href="01-onboarding.html?frame=3"><svg class="wp-icon" aria-hidden="true"><use href="#i-arrow-left"/></svg>Back</a><button type="button" class="wp-button wp-button--primary wp-button--lg" data-goto="01-onboarding.html?frame=6">Continue</button>
+        </div>
+      </footer>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================== FRAME 6 -->
+<section class="frame" aria-labelledby="f6">
+  <h2 class="frame__label" id="f6"><b>6 · Sign in to vAMSYS (A6, optional, spec 4.5)</b> · spec 4.5 and 6.3; owner, statements 31 and 32 · shown after the identifiers only when a vAMSYS scenario was picked, and it is not a counted step: the count stays at Step 3 of 4. One row in the look of the identifiers: what signing in adds (booking inside wayPoint: the route is typed once), where it happens (the browser, vAMSYS's own page; never a password in wayPoint), Sign in with vAMSYS and Skip. Press Sign in: the row then waits for the pilot in the browser. Skipping changes nothing else: wayPoint opens the airline's booking page, and the sign-in stays on Connections (10 frame 6). This airline has enabled wayPoint; frame 7 is the other case · Saturday 12 Dec</h2>
+  <div class="frame__screen">
+    <div class="wp-wizard">
+      <header class="wp-wizard__head">
+        <span class="wp-wizard__brand"><span class="wp-nav-rail__mark" aria-hidden="true"><svg class="wp-mark" aria-hidden="true"><use href="#wp-mark"/></svg></span>wayPoint</span>
+        <a class="wp-button wp-button--ghost wp-button--sm" href="13-fly.html?frame=1">Finish later</a>
+      </header>
+      <main class="wp-wizard__body wp-wizard__body--tight">
+        <div class="wp-wizard__column wp-wizard__column--wide">
+          <div class="wp-wizard__progress">
+            <p class="wp-wizard__count"><b>Step 3 of 4</b> · Next: Look and units</p>
+            <ol class="wp-steps" aria-label="Setup"><li class="wp-step" data-state="done"><span class="wp-step__bar"></span><span class="wp-step__label">Your scenarios</span></li><li class="wp-step" data-state="done"><span class="wp-step__bar"></span><span class="wp-step__label">Found on this PC</span></li><li class="wp-step" data-state="current" aria-current="step"><span class="wp-step__bar"></span><span class="wp-step__label">Your identifiers</span></li><li class="wp-step" data-state="upcoming"><span class="wp-step__bar"></span><span class="wp-step__label">Look and units</span></li></ol>
+          </div>
+          <h1 class="wp-wizard__title">Sign in to vAMSYS</h1>
+          <p class="wp-wizard__lead">Optional. You picked a vAMSYS scenario, and with this wayPoint can book the flight for you.</p>
+          <div class="wp-setup-ids">
+            <section class="wp-setup-id" aria-labelledby="f6-vs">
+              <span class="wp-icon-tile" data-tint="plum"><svg class="wp-icon" aria-hidden="true"><use href="#i-ticket"/></svg></span>
+              <div class="wp-setup-id__main"><h2 class="wp-setup-id__name" id="f6-vs">vAMSYS sign-in<small class="wp-setup-id__for">for vAMSYS online on VATSIM</small></h2><p class="wp-benefit"><svg class="wp-icon" aria-hidden="true"><use href="#i-plus"/></svg>Only once your airline enables wayPoint in vAMSYS. Until then you book in vAMSYS, in your browser.</p><p class="wp-setup-id__where"><svg class="wp-icon" aria-hidden="true"><use href="#i-external"/></svg>In your browser, on vAMSYS's own page. wayPoint never sees your password.</p></div>
+              <div class="wp-setup-id__field"><div class="wp-field__row"><button type="button" class="wp-button" data-swaps="f6-wait"><svg class="wp-icon" aria-hidden="true"><use href="#i-external"/></svg>Sign in with vAMSYS</button><a class="wp-button wp-button--ghost" href="01-onboarding.html?frame=9" aria-label="Skip the vAMSYS sign-in">Skip</a></div><p class="wp-setup-id__state" id="f6-wait" role="status" tabindex="-1" hidden><svg class="wp-icon" aria-hidden="true"><use href="#i-hourglass"/></svg>Waiting for you in the browser, on vAMSYS's own page. Come back here when you have signed in.</p></div>
+            </section>
+          </div>
+          <p class="wp-wizard__note"><svg class="wp-icon" aria-hidden="true"><use href="#i-info"/></svg><span>Skip it and nothing is missing: wayPoint opens your airline's booking page instead. You can sign in any time on Connections.</span></p>
+        </div>
+      </main>
+      <footer class="wp-wizard__actions">
+        <div class="wp-wizard__actions-inner wp-wizard__actions-inner--wide">
+          <a class="wp-button" href="01-onboarding.html?frame=4"><svg class="wp-icon" aria-hidden="true"><use href="#i-arrow-left"/></svg>Back</a><button type="button" class="wp-button wp-button--primary wp-button--lg" data-goto="01-onboarding.html?frame=9">Continue</button>
+        </div>
+      </footer>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================== FRAME 7 -->
+<section class="frame" aria-labelledby="f7">
+  <h2 class="frame__label" id="f7"><b>7 · Sign in to vAMSYS: your airline has not enabled it yet (A6, spec 4.5)</b> · alternative branch · spec 4.5; owner, statement 32: booking inside wayPoint depends on the airline's owner enabling wayPoint in vAMSYS. Where that has not happened the same moment says so kindly and moves on: no button that cannot work, nothing amber or red, nothing counted as missing, Continue stays the primary. One quiet action copies a short note for the airline's staff (the text of 04 frame 6); wayPoint sends nothing itself · Saturday 12 Dec</h2>
+  <div class="frame__screen">
+    <div class="wp-wizard">
+      <header class="wp-wizard__head">
+        <span class="wp-wizard__brand"><span class="wp-nav-rail__mark" aria-hidden="true"><svg class="wp-mark" aria-hidden="true"><use href="#wp-mark"/></svg></span>wayPoint</span>
+        <a class="wp-button wp-button--ghost wp-button--sm" href="13-fly.html?frame=1">Finish later</a>
+      </header>
+      <main class="wp-wizard__body wp-wizard__body--tight">
+        <div class="wp-wizard__column wp-wizard__column--wide">
+          <div class="wp-wizard__progress">
+            <p class="wp-wizard__count"><b>Step 3 of 4</b> · Next: Look and units</p>
+            <ol class="wp-steps" aria-label="Setup"><li class="wp-step" data-state="done"><span class="wp-step__bar"></span><span class="wp-step__label">Your scenarios</span></li><li class="wp-step" data-state="done"><span class="wp-step__bar"></span><span class="wp-step__label">Found on this PC</span></li><li class="wp-step" data-state="current" aria-current="step"><span class="wp-step__bar"></span><span class="wp-step__label">Your identifiers</span></li><li class="wp-step" data-state="upcoming"><span class="wp-step__bar"></span><span class="wp-step__label">Look and units</span></li></ol>
+          </div>
+          <h1 class="wp-wizard__title">Sign in to vAMSYS</h1>
+          <p class="wp-wizard__lead">Not yet for your airline. There is nothing to do here.</p>
+          <div class="wp-setup-ids">
+            <section class="wp-setup-id" data-state="skipped" aria-labelledby="f7-vs">
+              <span class="wp-icon-tile" data-tint="plum"><svg class="wp-icon" aria-hidden="true"><use href="#i-ticket"/></svg></span>
+              <div class="wp-setup-id__main"><h2 class="wp-setup-id__name" id="f7-vs">vAMSYS sign-in<small class="wp-setup-id__for">for vAMSYS online on VATSIM</small></h2><p class="wp-benefit"><svg class="wp-icon" aria-hidden="true"><use href="#i-plus"/></svg>Only once your airline enables wayPoint in vAMSYS. Until then you book in vAMSYS, in your browser.</p><p class="wp-setup-id__where"><svg class="wp-icon" aria-hidden="true"><use href="#i-external"/></svg>In your browser, on vAMSYS's own page. wayPoint never sees your password.</p></div>
+              <div class="wp-setup-id__field"><p class="wp-setup-id__skipped"><svg class="wp-icon" aria-hidden="true"><use href="#i-hourglass"/></svg><span>Danube Virtual has not enabled this yet. Nothing is missing: wayPoint opens your airline's booking page and picks up from there.</span></p><button type="button" class="wp-button wp-button--sm" data-copy="Hello. I fly our flights with wayPoint, a flight companion app for the sim. It can place my bookings through vAMSYS, so I type the route once. To enable it: in Orwell open Settings, API, API v3, add wayPoint as a Pilot API client, and ask the airline's owner to activate it. It is read and book for each pilot's own account only. A pilot signs in on vAMSYS's own page; wayPoint then reads that pilot's bookings and places a booking for them. It sees no other pilot, changes no airline settings, and never cancels a booking or files a report. Thank you."><svg class="wp-icon" aria-hidden="true"><use href="#i-copy"/></svg>Copy a note for your airline's staff</button></div>
+            </section>
+          </div>
+          <p class="wp-wizard__note"><svg class="wp-icon" aria-hidden="true"><use href="#i-info"/></svg><span>When your airline enables it, the sign-in appears on Connections.</span></p>
+        </div>
+      </main>
+      <footer class="wp-wizard__actions">
+        <div class="wp-wizard__actions-inner wp-wizard__actions-inner--wide">
+          <a class="wp-button" href="01-onboarding.html?frame=4"><svg class="wp-icon" aria-hidden="true"><use href="#i-arrow-left"/></svg>Back</a><button type="button" class="wp-button wp-button--primary wp-button--lg" data-goto="01-onboarding.html?frame=9">Continue</button>
+        </div>
+      </footer>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================== FRAME 8 -->
+<section class="frame" aria-labelledby="f8">
+  <h2 class="frame__label" id="f8"><b>8 · Who loads fuel and boards? (A6, only with two or more loaders)</b> · alternative branch · spec 3 and 6.3: this step exists only when wayPoint found more than one loader; the example pilot owns only Any2GSX with GSX and never sees it. Here efbX was found too. One loader per flow; efbX is a tool the pilot may own, not a competitor; wayPoint watches the chosen one and repeats nothing · Saturday 12 Dec</h2>
+  <div class="frame__screen">
+    <div class="wp-wizard">
+      <header class="wp-wizard__head">
+        <span class="wp-wizard__brand"><span class="wp-nav-rail__mark" aria-hidden="true"><svg class="wp-mark" aria-hidden="true"><use href="#wp-mark"/></svg></span>wayPoint</span>
+        <a class="wp-button wp-button--ghost wp-button--sm" href="13-fly.html?frame=1">Finish later</a>
+      </header>
+      <main class="wp-wizard__body wp-wizard__body--tight">
+        <div class="wp-wizard__column">
+          <div class="wp-wizard__progress">
+            <p class="wp-wizard__count"><b>Step 4 of 5</b> · Next: Look and units</p>
+            <ol class="wp-steps" aria-label="Setup"><li class="wp-step" data-state="done"><span class="wp-step__bar"></span><span class="wp-step__label">Your scenarios</span></li><li class="wp-step" data-state="done"><span class="wp-step__bar"></span><span class="wp-step__label">Found on this PC</span></li><li class="wp-step" data-state="done"><span class="wp-step__bar"></span><span class="wp-step__label">Your identifiers</span></li><li class="wp-step" data-state="current" aria-current="step"><span class="wp-step__bar"></span><span class="wp-step__label">Fuel and boarding</span></li><li class="wp-step" data-state="upcoming"><span class="wp-step__bar"></span><span class="wp-step__label">Look and units</span></li></ol>
+          </div>
+          <h1 class="wp-wizard__title" id="f8-t">Who loads fuel and boards?</h1>
+          <p class="wp-wizard__lead">wayPoint found two loaders. Pick the one you use; it watches that one and sends nothing.</p>
+          <section class="wp-card wp-card--compact" aria-labelledby="f8-t">
+            <div role="radiogroup" aria-labelledby="f8-t">
+              <label class="wp-list-row"><span class="wp-list-row__lead"><span class="wp-icon-tile wp-icon-tile--sm" data-tint="copper"><svg class="wp-icon" aria-hidden="true"><use href="#i-fuel"/></svg></span></span><span class="wp-list-row__main"><span class="wp-list-row__title" id="f8-l0">Any2GSX with GSX</span><span class="wp-benefit"><svg class="wp-icon" aria-hidden="true"><use href="#i-plus"/></svg>wayPoint sees the loading phase and which plan it holds.</span></span><span></span><span class="wp-list-row__trail"><button type="button" class="wp-radio" role="radio" aria-checked="true" aria-labelledby="f8-l0"></button></span></label>
+              <label class="wp-list-row"><span class="wp-list-row__lead"><span class="wp-icon-tile wp-icon-tile--sm" data-tint="sand"><svg class="wp-icon" aria-hidden="true"><use href="#i-tablet"/></svg></span></span><span class="wp-list-row__main"><span class="wp-list-row__title" id="f8-l1">efbX</span><span class="wp-benefit"><svg class="wp-icon" aria-hidden="true"><use href="#i-plus"/></svg>wayPoint sees that it runs. It warns if both loaders drive GSX at once.</span></span><span></span><span class="wp-list-row__trail"><button type="button" class="wp-radio" role="radio" aria-checked="false" tabindex="-1" aria-labelledby="f8-l1"></button></span></label>
+              <label class="wp-list-row"><span class="wp-list-row__lead"><span class="wp-icon-tile wp-icon-tile--sm" data-tint="azure"><svg class="wp-icon" aria-hidden="true"><use href="#i-plane"/></svg></span></span><span class="wp-list-row__main"><span class="wp-list-row__title" id="f8-l2">The Fenix's own EFB</span><span class="wp-benefit"><svg class="wp-icon" aria-hidden="true"><use href="#i-plus"/></svg>wayPoint shows GSX progress only.</span></span><span></span><span class="wp-list-row__trail"><button type="button" class="wp-radio" role="radio" aria-checked="false" tabindex="-1" aria-labelledby="f8-l2"></button></span></label>
+              <label class="wp-list-row"><span class="wp-list-row__lead"><span class="wp-icon-tile wp-icon-tile--sm" data-tint="slate"><svg class="wp-icon" aria-hidden="true"><use href="#i-sim"/></svg></span></span><span class="wp-list-row__main"><span class="wp-list-row__title" id="f8-l3">The sim's menu</span><span class="wp-benefit"><svg class="wp-icon" aria-hidden="true"><use href="#i-plus"/></svg>wayPoint shows GSX progress only.</span></span><span></span><span class="wp-list-row__trail"><button type="button" class="wp-radio" role="radio" aria-checked="false" tabindex="-1" aria-labelledby="f8-l3"></button></span></label>
+            </div>
+          </section>
+          <p class="wp-wizard__note"><svg class="wp-icon" aria-hidden="true"><use href="#i-info"/></svg><span>You can change this per flow on the Flows page.</span></p>
+        </div>
+      </main>
+      <footer class="wp-wizard__actions">
+        <div class="wp-wizard__actions-inner">
+          <a class="wp-button" href="01-onboarding.html?frame=6"><svg class="wp-icon" aria-hidden="true"><use href="#i-arrow-left"/></svg>Back</a><button type="button" class="wp-button wp-button--primary wp-button--lg" data-goto="01-onboarding.html?frame=9">Continue</button>
+        </div>
+      </footer>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================== FRAME 9 -->
+<section class="frame" aria-labelledby="f9">
+  <h2 class="frame__label" id="f9"><b>9 · Look and units (A6, optional)</b> · spec 9 appearance and 6.3: the one optional step. Appearance System, Dark or Light (the control works here and shows the active one), weight in kg or lb, pressure in hPa or inHg. Everything has a sensible start, so Continue needs no answer · Saturday 12 Dec</h2>
+  <div class="frame__screen">
+    <div class="wp-wizard">
+      <header class="wp-wizard__head">
+        <span class="wp-wizard__brand"><span class="wp-nav-rail__mark" aria-hidden="true"><svg class="wp-mark" aria-hidden="true"><use href="#wp-mark"/></svg></span>wayPoint</span>
+        <a class="wp-button wp-button--ghost wp-button--sm" href="13-fly.html?frame=1">Finish later</a>
+      </header>
+      <main class="wp-wizard__body wp-wizard__body--tight">
+        <div class="wp-wizard__column">
+          <div class="wp-wizard__progress">
+            <p class="wp-wizard__count"><b>Step 4 of 4</b> · Then you are set</p>
+            <ol class="wp-steps" aria-label="Setup"><li class="wp-step" data-state="done"><span class="wp-step__bar"></span><span class="wp-step__label">Your scenarios</span></li><li class="wp-step" data-state="done"><span class="wp-step__bar"></span><span class="wp-step__label">Found on this PC</span></li><li class="wp-step" data-state="done"><span class="wp-step__bar"></span><span class="wp-step__label">Your identifiers</span></li><li class="wp-step" data-state="current" aria-current="step"><span class="wp-step__bar"></span><span class="wp-step__label">Look and units</span></li></ol>
+          </div>
+          <h1 class="wp-wizard__title">Look and units</h1>
+          <p class="wp-wizard__lead">Optional. Change them any time in Settings.</p>
+          <section class="wp-card wp-card--compact" aria-label="Look and units">
+            <div>
+              <div class="wp-list-row"><span class="wp-list-row__lead"><span class="wp-icon-tile wp-icon-tile--sm"><svg class="wp-icon" aria-hidden="true"><use href="#i-monitor"/></svg></span></span><span class="wp-list-row__main"><span class="wp-list-row__title" id="f9-app">Appearance</span><span class="wp-list-row__meta">System follows Windows.</span></span><span></span><span class="wp-list-row__trail"><div class="wp-segmented" role="radiogroup" aria-labelledby="f9-app"><button type="button" class="wp-segmented__item" role="radio" aria-checked="true" data-theme-set="system"><svg class="wp-icon" aria-hidden="true"><use href="#i-monitor"/></svg>System</button><button type="button" class="wp-segmented__item" role="radio" aria-checked="false" tabindex="-1" data-theme-set="dark"><svg class="wp-icon" aria-hidden="true"><use href="#i-moon"/></svg>Dark</button><button type="button" class="wp-segmented__item" role="radio" aria-checked="false" tabindex="-1" data-theme-set="light"><svg class="wp-icon" aria-hidden="true"><use href="#i-sun"/></svg>Light</button></div></span></div>
+              <div class="wp-list-row"><span class="wp-list-row__lead"><span class="wp-icon-tile wp-icon-tile--sm"><svg class="wp-icon" aria-hidden="true"><use href="#i-weight"/></svg></span></span><span class="wp-list-row__main"><span class="wp-list-row__title" id="f9-wt">Weight</span><span class="wp-list-row__meta">Fuel and loads.</span></span><span></span><span class="wp-list-row__trail"><div class="wp-segmented" role="radiogroup" aria-labelledby="f9-wt"><button type="button" class="wp-segmented__item" role="radio" aria-checked="true">kg</button><button type="button" class="wp-segmented__item" role="radio" aria-checked="false" tabindex="-1">lb</button></div></span></div>
+              <div class="wp-list-row"><span class="wp-list-row__lead"><span class="wp-icon-tile wp-icon-tile--sm"><svg class="wp-icon" aria-hidden="true"><use href="#i-gauge"/></svg></span></span><span class="wp-list-row__main"><span class="wp-list-row__title" id="f9-qnh">Pressure</span><span class="wp-list-row__meta">QNH on the briefing and the flight screen.</span></span><span></span><span class="wp-list-row__trail"><div class="wp-segmented" role="radiogroup" aria-labelledby="f9-qnh"><button type="button" class="wp-segmented__item" role="radio" aria-checked="true">hPa</button><button type="button" class="wp-segmented__item" role="radio" aria-checked="false" tabindex="-1">inHg</button></div></span></div>
+            </div>
+          </section>
+          <p class="wp-wizard__note"><svg class="wp-icon" aria-hidden="true"><use href="#i-info"/></svg><span>Times are always Zulu in flight; local time lives on the airport cards.</span></p>
+        </div>
+      </main>
+      <footer class="wp-wizard__actions">
+        <div class="wp-wizard__actions-inner">
+          <a class="wp-button" href="01-onboarding.html?frame=6"><svg class="wp-icon" aria-hidden="true"><use href="#i-arrow-left"/></svg>Back</a><button type="button" class="wp-button wp-button--primary wp-button--lg" data-goto="01-onboarding.html?frame=10">Continue</button>
+        </div>
+      </footer>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================== FRAME 10 -->
+<section class="frame" aria-labelledby="f10">
+  <h2 class="frame__label" id="f10"><b>10 · Done (A6)</b> · spec 6.3 last step: what was set, each with Change, then Start a flight, which opens Start with the first picked scenario featured (08 frame 1). The vAMSYS sign-in of frame 6 is one more row. The one loader found is named, so the loader step was never shown. Seeding history is one button with its own preview (spec 8.4; 12 frame 12), offered because a VATSIM ID is saved; it is not the primary · Saturday 12 Dec</h2>
+  <div class="frame__screen">
+    <div class="wp-wizard">
+      <header class="wp-wizard__head">
+        <span class="wp-wizard__brand"><span class="wp-nav-rail__mark" aria-hidden="true"><svg class="wp-mark" aria-hidden="true"><use href="#wp-mark"/></svg></span>wayPoint</span>
+        
+      </header>
+      <main class="wp-wizard__body wp-wizard__body--tight">
+        <div class="wp-wizard__column wp-wizard__column--wide">
+          <h1 class="wp-wizard__title">You are set</h1>
+          <p class="wp-wizard__lead">wayPoint opens on Start with vAMSYS online on VATSIM featured. Type where you are going and press Start.</p>
+          <section class="wp-card wp-card--compact wp-list--dense" aria-label="Your setup">
+            <div>
+              <div class="wp-list-row"><span class="wp-list-row__lead"><span class="wp-icon-tile wp-icon-tile--sm"><svg class="wp-icon" aria-hidden="true"><use href="#i-flows"/></svg></span></span><span class="wp-list-row__main"><span class="wp-list-row__title">Your scenarios</span><span class="wp-list-row__meta">vAMSYS online on VATSIM · SimBrief and VATSIM</span></span><span></span><span class="wp-list-row__trail"><a class="wp-button wp-button--ghost wp-button--sm" href="01-onboarding.html?frame=2" aria-label="Change your scenarios">Change</a></span></div>
+              <div class="wp-list-row"><span class="wp-list-row__lead"><span class="wp-icon-tile wp-icon-tile--sm"><svg class="wp-icon" aria-hidden="true"><use href="#i-app"/></svg></span></span><span class="wp-list-row__main"><span class="wp-list-row__title">Found on this PC (7)</span><span class="wp-list-row__meta"><span class="wp-visually-hidden">MSFS 2024, Fenix A320, GSX, Any2GSX, Active Sky, vPilot, vAMSYS Pegasus</span><span class="wp-icon-tiles" aria-hidden="true"><span class="wp-icon-tile wp-icon-tile--xs" data-tint="slate"><svg class="wp-icon" aria-hidden="true"><use href="#i-sim"/></svg></span><span class="wp-icon-tile wp-icon-tile--xs" data-tint="azure"><svg class="wp-icon" aria-hidden="true"><use href="#i-plane"/></svg></span><span class="wp-icon-tile wp-icon-tile--xs" data-tint="sand"><svg class="wp-icon" aria-hidden="true"><use href="#i-truck"/></svg></span><span class="wp-icon-tile wp-icon-tile--xs" data-tint="copper"><svg class="wp-icon" aria-hidden="true"><use href="#i-fuel"/></svg></span><span class="wp-icon-tile wp-icon-tile--xs" data-tint="cyan"><svg class="wp-icon" aria-hidden="true"><use href="#i-cloud"/></svg></span><span class="wp-icon-tile wp-icon-tile--xs" data-tint="indigo"><svg class="wp-icon" aria-hidden="true"><use href="#i-headset"/></svg></span><span class="wp-icon-tile wp-icon-tile--xs" data-tint="rose"><svg class="wp-icon" aria-hidden="true"><use href="#i-pulse"/></svg></span></span></span></span><span></span><span class="wp-list-row__trail"><a class="wp-button wp-button--ghost wp-button--sm" href="01-onboarding.html?frame=3" aria-label="Change found on this pc (7)">Change</a></span></div>
+              <div class="wp-list-row"><span class="wp-list-row__lead"><span class="wp-icon-tile wp-icon-tile--sm" data-tint="olive"><svg class="wp-icon" aria-hidden="true"><use href="#i-route"/></svg></span></span><span class="wp-list-row__main"><span class="wp-list-row__title">SimBrief</span><span class="wp-list-row__meta">Saved · latest plan there LBSF to EDDF, made 13 Dec 18:40Z</span></span><span></span><span class="wp-list-row__trail"><a class="wp-button wp-button--ghost wp-button--sm" href="01-onboarding.html?frame=4" aria-label="Change simbrief">Change</a></span></div>
+              <div class="wp-list-row"><span class="wp-list-row__lead"><span class="wp-icon-tile wp-icon-tile--sm" data-tint="teal"><svg class="wp-icon" aria-hidden="true"><use href="#i-globe"/></svg></span></span><span class="wp-list-row__main"><span class="wp-list-row__title">VATSIM</span><span class="wp-list-row__meta">Saved · ID <span class="wp-mono">1234567</span></span></span><span></span><span class="wp-list-row__trail"><a class="wp-button wp-button--ghost wp-button--sm" href="01-onboarding.html?frame=4" aria-label="Change vatsim">Change</a></span></div>
+              <div class="wp-list-row"><span class="wp-list-row__lead"><span class="wp-icon-tile wp-icon-tile--sm" data-tint="plum"><svg class="wp-icon" aria-hidden="true"><use href="#i-ticket"/></svg></span></span><span class="wp-list-row__main"><span class="wp-list-row__title">vAMSYS airline site</span><span class="wp-list-row__meta">Saved · <span class="wp-mono">danubevirtual.example</span></span></span><span></span><span class="wp-list-row__trail"><a class="wp-button wp-button--ghost wp-button--sm" href="01-onboarding.html?frame=4" aria-label="Change vamsys airline site">Change</a></span></div>
+              <div class="wp-list-row"><span class="wp-list-row__lead"><span class="wp-icon-tile wp-icon-tile--sm" data-tint="plum"><svg class="wp-icon" aria-hidden="true"><use href="#i-ticket"/></svg></span></span><span class="wp-list-row__main"><span class="wp-list-row__title">vAMSYS sign-in</span><span class="wp-list-row__meta">Signed in · only where your airline enabled wayPoint</span></span><span></span><span class="wp-list-row__trail"><a class="wp-button wp-button--ghost wp-button--sm" href="01-onboarding.html?frame=6" aria-label="Change vamsys sign-in">Change</a></span></div>
+              <div class="wp-list-row"><span class="wp-list-row__lead"><span class="wp-icon-tile wp-icon-tile--sm" data-tint="copper"><svg class="wp-icon" aria-hidden="true"><use href="#i-fuel"/></svg></span></span><span class="wp-list-row__main"><span class="wp-list-row__title">Fuel and boarding</span><span class="wp-list-row__meta">Any2GSX with GSX, the one loader found</span></span><span></span><span class="wp-list-row__trail"></span></div>
+              <div class="wp-list-row"><span class="wp-list-row__lead"><span class="wp-icon-tile wp-icon-tile--sm"><svg class="wp-icon" aria-hidden="true"><use href="#i-monitor"/></svg></span></span><span class="wp-list-row__main"><span class="wp-list-row__title">Look and units</span><span class="wp-list-row__meta">Dark · kg · hPa</span></span><span></span><span class="wp-list-row__trail"><a class="wp-button wp-button--ghost wp-button--sm" href="01-onboarding.html?frame=9" aria-label="Change look and units">Change</a></span></div>
+            </div>
+          </section>
+          <section class="wp-card wp-card--compact" aria-labelledby="f10-seed"><div class="wp-seed"><div><h2 class="wp-seed__title" id="f10-seed">Start with the flying you have already done</h2><p class="wp-seed__body">VATSIM publishes your past sessions. wayPoint can bring them in for Insights, marked imported.</p></div><a class="wp-button" href="12-insights.html?frame=12"><svg class="wp-icon" aria-hidden="true"><use href="#i-import"/></svg>Bring in my VATSIM history</a></div></section>
+        </div>
+      </main>
+      <footer class="wp-wizard__actions">
+        <div class="wp-wizard__actions-inner wp-wizard__actions-inner--wide">
+          <a class="wp-button" href="01-onboarding.html?frame=9"><svg class="wp-icon" aria-hidden="true"><use href="#i-arrow-left"/></svg>Back</a><button type="button" class="wp-button wp-button--primary wp-button--lg" data-goto="13-fly.html?frame=1"><svg class="wp-icon" aria-hidden="true"><use href="#i-arrow-right"/></svg>Start a flight</button>
+        </div>
+      </footer>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================== FRAME 11 -->
+<section class="frame" aria-labelledby="f11">
+  <h2 class="frame__label" id="f11"><b>11 · Done, with the VATSIM ID skipped (A6)</b> · alternative branch · the same last step after frame 5. The skipped identifier is one calm row, worded as skipped, never as missing or not connected. Start a flight opens Start, where both picked scenarios carry the quiet line Finish setup for this scenario and a link to Connections (08 frame 3; the row there is 10 frame 4). No history button: it needs the VATSIM ID · Saturday 12 Dec</h2>
+  <div class="frame__screen">
+    <div class="wp-wizard">
+      <header class="wp-wizard__head">
+        <span class="wp-wizard__brand"><span class="wp-nav-rail__mark" aria-hidden="true"><svg class="wp-mark" aria-hidden="true"><use href="#wp-mark"/></svg></span>wayPoint</span>
+        
+      </header>
+      <main class="wp-wizard__body wp-wizard__body--tight">
+        <div class="wp-wizard__column wp-wizard__column--wide">
+          <h1 class="wp-wizard__title">You are set</h1>
+          <p class="wp-wizard__lead">wayPoint opens on Start with vAMSYS online on VATSIM featured. Type where you are going and press Start.</p>
+          <section class="wp-card wp-card--compact wp-list--dense" aria-label="Your setup">
+            <div>
+              <div class="wp-list-row"><span class="wp-list-row__lead"><span class="wp-icon-tile wp-icon-tile--sm"><svg class="wp-icon" aria-hidden="true"><use href="#i-flows"/></svg></span></span><span class="wp-list-row__main"><span class="wp-list-row__title">Your scenarios</span><span class="wp-list-row__meta">vAMSYS online on VATSIM · SimBrief and VATSIM</span></span><span></span><span class="wp-list-row__trail"><a class="wp-button wp-button--ghost wp-button--sm" href="01-onboarding.html?frame=2" aria-label="Change your scenarios">Change</a></span></div>
+              <div class="wp-list-row"><span class="wp-list-row__lead"><span class="wp-icon-tile wp-icon-tile--sm"><svg class="wp-icon" aria-hidden="true"><use href="#i-app"/></svg></span></span><span class="wp-list-row__main"><span class="wp-list-row__title">Found on this PC (7)</span><span class="wp-list-row__meta"><span class="wp-visually-hidden">MSFS 2024, Fenix A320, GSX, Any2GSX, Active Sky, vPilot, vAMSYS Pegasus</span><span class="wp-icon-tiles" aria-hidden="true"><span class="wp-icon-tile wp-icon-tile--xs" data-tint="slate"><svg class="wp-icon" aria-hidden="true"><use href="#i-sim"/></svg></span><span class="wp-icon-tile wp-icon-tile--xs" data-tint="azure"><svg class="wp-icon" aria-hidden="true"><use href="#i-plane"/></svg></span><span class="wp-icon-tile wp-icon-tile--xs" data-tint="sand"><svg class="wp-icon" aria-hidden="true"><use href="#i-truck"/></svg></span><span class="wp-icon-tile wp-icon-tile--xs" data-tint="copper"><svg class="wp-icon" aria-hidden="true"><use href="#i-fuel"/></svg></span><span class="wp-icon-tile wp-icon-tile--xs" data-tint="cyan"><svg class="wp-icon" aria-hidden="true"><use href="#i-cloud"/></svg></span><span class="wp-icon-tile wp-icon-tile--xs" data-tint="indigo"><svg class="wp-icon" aria-hidden="true"><use href="#i-headset"/></svg></span><span class="wp-icon-tile wp-icon-tile--xs" data-tint="rose"><svg class="wp-icon" aria-hidden="true"><use href="#i-pulse"/></svg></span></span></span></span><span></span><span class="wp-list-row__trail"><a class="wp-button wp-button--ghost wp-button--sm" href="01-onboarding.html?frame=3" aria-label="Change found on this pc (7)">Change</a></span></div>
+              <div class="wp-list-row"><span class="wp-list-row__lead"><span class="wp-icon-tile wp-icon-tile--sm" data-tint="olive"><svg class="wp-icon" aria-hidden="true"><use href="#i-route"/></svg></span></span><span class="wp-list-row__main"><span class="wp-list-row__title">SimBrief</span><span class="wp-list-row__meta">Saved · latest plan there LBSF to EDDF, made 13 Dec 18:40Z</span></span><span></span><span class="wp-list-row__trail"><a class="wp-button wp-button--ghost wp-button--sm" href="01-onboarding.html?frame=4" aria-label="Change simbrief">Change</a></span></div>
+              <div class="wp-list-row"><span class="wp-list-row__lead"><span class="wp-icon-tile wp-icon-tile--sm" data-tint="teal"><svg class="wp-icon" aria-hidden="true"><use href="#i-globe"/></svg></span></span><span class="wp-list-row__main"><span class="wp-list-row__title">VATSIM</span><span class="wp-list-row__meta"><span class="wp-state" data-state="ask-skipped"><svg class="wp-icon" aria-hidden="true"><use href="#i-skipped"/></svg>Skipped</span> · both scenarios say Finish setup for this scenario until you add it on Connections</span></span><span></span><span class="wp-list-row__trail"><a class="wp-button wp-button--ghost wp-button--sm" href="01-onboarding.html?frame=4" aria-label="Change vatsim">Change</a></span></div>
+              <div class="wp-list-row"><span class="wp-list-row__lead"><span class="wp-icon-tile wp-icon-tile--sm" data-tint="plum"><svg class="wp-icon" aria-hidden="true"><use href="#i-ticket"/></svg></span></span><span class="wp-list-row__main"><span class="wp-list-row__title">vAMSYS airline site</span><span class="wp-list-row__meta">Saved · <span class="wp-mono">danubevirtual.example</span></span></span><span></span><span class="wp-list-row__trail"><a class="wp-button wp-button--ghost wp-button--sm" href="01-onboarding.html?frame=4" aria-label="Change vamsys airline site">Change</a></span></div>
+              <div class="wp-list-row"><span class="wp-list-row__lead"><span class="wp-icon-tile wp-icon-tile--sm" data-tint="plum"><svg class="wp-icon" aria-hidden="true"><use href="#i-ticket"/></svg></span></span><span class="wp-list-row__main"><span class="wp-list-row__title">vAMSYS sign-in</span><span class="wp-list-row__meta">Signed in · only where your airline enabled wayPoint</span></span><span></span><span class="wp-list-row__trail"><a class="wp-button wp-button--ghost wp-button--sm" href="01-onboarding.html?frame=6" aria-label="Change vamsys sign-in">Change</a></span></div>
+              <div class="wp-list-row"><span class="wp-list-row__lead"><span class="wp-icon-tile wp-icon-tile--sm" data-tint="copper"><svg class="wp-icon" aria-hidden="true"><use href="#i-fuel"/></svg></span></span><span class="wp-list-row__main"><span class="wp-list-row__title">Fuel and boarding</span><span class="wp-list-row__meta">Any2GSX with GSX, the one loader found</span></span><span></span><span class="wp-list-row__trail"></span></div>
+              <div class="wp-list-row"><span class="wp-list-row__lead"><span class="wp-icon-tile wp-icon-tile--sm"><svg class="wp-icon" aria-hidden="true"><use href="#i-monitor"/></svg></span></span><span class="wp-list-row__main"><span class="wp-list-row__title">Look and units</span><span class="wp-list-row__meta">Dark · kg · hPa</span></span><span></span><span class="wp-list-row__trail"><a class="wp-button wp-button--ghost wp-button--sm" href="01-onboarding.html?frame=9" aria-label="Change look and units">Change</a></span></div>
+            </div>
+          </section>
+          <p class="wp-wizard__note"><svg class="wp-icon" aria-hidden="true"><use href="#i-info"/></svg><span>Nothing is missing for wayPoint itself. A scenario that needs the VATSIM ID shows one quiet line on Start and links to Connections; it never asks for the ID there.</span></p>
+        </div>
+      </main>
+      <footer class="wp-wizard__actions">
+        <div class="wp-wizard__actions-inner wp-wizard__actions-inner--wide">
+          <a class="wp-button" href="01-onboarding.html?frame=9"><svg class="wp-icon" aria-hidden="true"><use href="#i-arrow-left"/></svg>Back</a><button type="button" class="wp-button wp-button--primary wp-button--lg" data-goto="13-fly.html?frame=1"><svg class="wp-icon" aria-hidden="true"><use href="#i-arrow-right"/></svg>Start a flight</button>
+        </div>
+      </footer>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================== FRAME 12 -->
+<section class="frame" aria-labelledby="f12">
+  <h2 class="frame__label" id="f12"><b>12 · Which scenarios, on the tablet (A6)</b> · view at 1024 × 768 with ?density=touch · the same step on a touch screen: the cards stay two a row, every control is 44 px or more. Identifiers and programs are still set up on the PC, where the tools are · Saturday 12 Dec</h2>
+  <div class="frame__screen">
+    <div class="wp-wizard">
+      <header class="wp-wizard__head">
+        <span class="wp-wizard__brand"><span class="wp-nav-rail__mark" aria-hidden="true"><svg class="wp-mark" aria-hidden="true"><use href="#wp-mark"/></svg></span>wayPoint</span>
+        <a class="wp-button wp-button--ghost wp-button--sm" href="13-fly.html?frame=1">Finish later</a>
+      </header>
+      <main class="wp-wizard__body wp-wizard__body--tight">
+        <div class="wp-wizard__column wp-wizard__column--wide">
+          <div class="wp-wizard__progress">
+            <p class="wp-wizard__count"><b>Step 1 of 4</b> · Next: Found on this PC</p>
+            <ol class="wp-steps" aria-label="Setup"><li class="wp-step" data-state="current" aria-current="step"><span class="wp-step__bar"></span><span class="wp-step__label">Your scenarios</span></li><li class="wp-step" data-state="upcoming"><span class="wp-step__bar"></span><span class="wp-step__label">Found on this PC</span></li><li class="wp-step" data-state="upcoming"><span class="wp-step__bar"></span><span class="wp-step__label">Your identifiers</span></li><li class="wp-step" data-state="upcoming"><span class="wp-step__bar"></span><span class="wp-step__label">Look and units</span></li></ol>
+          </div>
+          <h1 class="wp-wizard__title" id="f12-t">Which scenarios will you fly?</h1>
+          <div class="wp-flow-checks" role="group" aria-labelledby="f12-t"><button type="button" class="wp-flow-check" role="checkbox" aria-checked="true"><span class="wp-flow-check__head"><span class="wp-flow-check__name"><svg class="wp-icon" aria-hidden="true"><use href="#i-globe"/></svg>vAMSYS online on VATSIM</span><span class="wp-flow-check__box" aria-hidden="true"><svg class="wp-icon" aria-hidden="true"><use href="#i-check"/></svg></span></span><span class="wp-flow-check__who">You fly for a virtual airline, on the network.</span><span class="wp-icon-tiles" aria-hidden="true"><span class="wp-icon-tile wp-icon-tile--xs" data-tint="plum"><svg class="wp-icon" aria-hidden="true"><use href="#i-ticket"/></svg></span><span class="wp-icon-tile wp-icon-tile--xs" data-tint="olive"><svg class="wp-icon" aria-hidden="true"><use href="#i-route"/></svg></span><span class="wp-icon-tile wp-icon-tile--xs" data-tint="teal"><svg class="wp-icon" aria-hidden="true"><use href="#i-radio-tower"/></svg></span><span class="wp-icon-tile wp-icon-tile--xs" data-tint="cyan"><svg class="wp-icon" aria-hidden="true"><use href="#i-cloud"/></svg></span><span class="wp-icon-tile wp-icon-tile--xs" data-tint="slate"><svg class="wp-icon" aria-hidden="true"><use href="#i-sim"/></svg></span><span class="wp-icon-tile wp-icon-tile--xs" data-tint="copper"><svg class="wp-icon" aria-hidden="true"><use href="#i-fuel"/></svg></span><span class="wp-icon-tile wp-icon-tile--xs" data-tint="indigo"><svg class="wp-icon" aria-hidden="true"><use href="#i-headset"/></svg></span><span class="wp-icon-tile wp-icon-tile--xs" data-tint="rose"><svg class="wp-icon" aria-hidden="true"><use href="#i-pulse"/></svg></span></span><span class="wp-visually-hidden">Tools: vAMSYS, SimBrief, VATSIM filing, Active Sky, MSFS 2024, Any2GSX, vPilot, vAMSYS Pegasus. </span><span class="wp-flow-check__needs"><svg class="wp-icon" aria-hidden="true"><use href="#i-id-card"/></svg>Needs your airline's site address, SimBrief name and VATSIM ID</span></button><button type="button" class="wp-flow-check" role="checkbox" aria-checked="false"><span class="wp-flow-check__head"><span class="wp-flow-check__name"><svg class="wp-icon" aria-hidden="true"><use href="#i-ticket"/></svg>vAMSYS offline</span><span class="wp-flow-check__box" aria-hidden="true"><svg class="wp-icon" aria-hidden="true"><use href="#i-check"/></svg></span></span><span class="wp-flow-check__who">You fly for a virtual airline, without a network.</span><span class="wp-icon-tiles" aria-hidden="true"><span class="wp-icon-tile wp-icon-tile--xs" data-tint="plum"><svg class="wp-icon" aria-hidden="true"><use href="#i-ticket"/></svg></span><span class="wp-icon-tile wp-icon-tile--xs" data-tint="olive"><svg class="wp-icon" aria-hidden="true"><use href="#i-route"/></svg></span><span class="wp-icon-tile wp-icon-tile--xs" data-tint="cyan"><svg class="wp-icon" aria-hidden="true"><use href="#i-cloud"/></svg></span><span class="wp-icon-tile wp-icon-tile--xs" data-tint="slate"><svg class="wp-icon" aria-hidden="true"><use href="#i-sim"/></svg></span><span class="wp-icon-tile wp-icon-tile--xs" data-tint="copper"><svg class="wp-icon" aria-hidden="true"><use href="#i-fuel"/></svg></span><span class="wp-icon-tile wp-icon-tile--xs" data-tint="rose"><svg class="wp-icon" aria-hidden="true"><use href="#i-pulse"/></svg></span></span><span class="wp-visually-hidden">Tools: vAMSYS, SimBrief, Active Sky, MSFS 2024, Any2GSX, vAMSYS Pegasus. </span><span class="wp-flow-check__needs"><svg class="wp-icon" aria-hidden="true"><use href="#i-id-card"/></svg>Needs your airline's site address and SimBrief name</span></button><button type="button" class="wp-flow-check" role="checkbox" aria-checked="true"><span class="wp-flow-check__head"><span class="wp-flow-check__name"><svg class="wp-icon" aria-hidden="true"><use href="#i-radio-tower"/></svg>SimBrief and VATSIM</span><span class="wp-flow-check__box" aria-hidden="true"><svg class="wp-icon" aria-hidden="true"><use href="#i-check"/></svg></span></span><span class="wp-flow-check__who">You fly on the network, without an airline.</span><span class="wp-icon-tiles" aria-hidden="true"><span class="wp-icon-tile wp-icon-tile--xs" data-tint="olive"><svg class="wp-icon" aria-hidden="true"><use href="#i-route"/></svg></span><span class="wp-icon-tile wp-icon-tile--xs" data-tint="teal"><svg class="wp-icon" aria-hidden="true"><use href="#i-radio-tower"/></svg></span><span class="wp-icon-tile wp-icon-tile--xs" data-tint="cyan"><svg class="wp-icon" aria-hidden="true"><use href="#i-cloud"/></svg></span><span class="wp-icon-tile wp-icon-tile--xs" data-tint="slate"><svg class="wp-icon" aria-hidden="true"><use href="#i-sim"/></svg></span><span class="wp-icon-tile wp-icon-tile--xs" data-tint="copper"><svg class="wp-icon" aria-hidden="true"><use href="#i-fuel"/></svg></span><span class="wp-icon-tile wp-icon-tile--xs" data-tint="indigo"><svg class="wp-icon" aria-hidden="true"><use href="#i-headset"/></svg></span></span><span class="wp-visually-hidden">Tools: SimBrief, VATSIM filing, Active Sky, MSFS 2024, Any2GSX, vPilot. </span><span class="wp-flow-check__needs"><svg class="wp-icon" aria-hidden="true"><use href="#i-id-card"/></svg>Needs your SimBrief name and VATSIM ID</span></button><button type="button" class="wp-flow-check" role="checkbox" aria-checked="false"><span class="wp-flow-check__head"><span class="wp-flow-check__name"><svg class="wp-icon" aria-hidden="true"><use href="#i-route"/></svg>SimBrief offline</span><span class="wp-flow-check__box" aria-hidden="true"><svg class="wp-icon" aria-hidden="true"><use href="#i-check"/></svg></span></span><span class="wp-flow-check__who">You fly alone and want a real plan.</span><span class="wp-icon-tiles" aria-hidden="true"><span class="wp-icon-tile wp-icon-tile--xs" data-tint="olive"><svg class="wp-icon" aria-hidden="true"><use href="#i-route"/></svg></span><span class="wp-icon-tile wp-icon-tile--xs" data-tint="cyan"><svg class="wp-icon" aria-hidden="true"><use href="#i-cloud"/></svg></span><span class="wp-icon-tile wp-icon-tile--xs" data-tint="slate"><svg class="wp-icon" aria-hidden="true"><use href="#i-sim"/></svg></span><span class="wp-icon-tile wp-icon-tile--xs" data-tint="copper"><svg class="wp-icon" aria-hidden="true"><use href="#i-fuel"/></svg></span></span><span class="wp-visually-hidden">Tools: SimBrief, Active Sky, MSFS 2024, Any2GSX. </span><span class="wp-flow-check__needs"><svg class="wp-icon" aria-hidden="true"><use href="#i-id-card"/></svg>Needs your SimBrief name</span></button><button type="button" class="wp-flow-check" role="checkbox" aria-checked="false"><span class="wp-flow-check__head"><span class="wp-flow-check__name"><svg class="wp-icon" aria-hidden="true"><use href="#i-plane"/></svg>Free flight</span><span class="wp-flow-check__box" aria-hidden="true"><svg class="wp-icon" aria-hidden="true"><use href="#i-check"/></svg></span></span><span class="wp-flow-check__who">Nothing planned. wayPoint starts the sim and records the flight.</span><span class="wp-icon-tiles" aria-hidden="true"><span class="wp-icon-tile wp-icon-tile--xs" data-tint="cyan"><svg class="wp-icon" aria-hidden="true"><use href="#i-cloud"/></svg></span><span class="wp-icon-tile wp-icon-tile--xs" data-tint="slate"><svg class="wp-icon" aria-hidden="true"><use href="#i-sim"/></svg></span></span><span class="wp-visually-hidden">Tools: Active Sky, MSFS 2024. </span><span class="wp-flow-check__needs"><svg class="wp-icon" aria-hidden="true"><use href="#i-id-card"/></svg>Needs nothing</span></button></div>
+        </div>
+      </main>
+      <footer class="wp-wizard__actions">
+        <div class="wp-wizard__actions-inner wp-wizard__actions-inner--wide">
+          <a class="wp-button" href="01-onboarding.html?frame=1"><svg class="wp-icon" aria-hidden="true"><use href="#i-arrow-left"/></svg>Back</a><button type="button" class="wp-button wp-button--primary wp-button--lg" data-goto="01-onboarding.html?frame=3">Continue</button>
+        </div>
+      </footer>
+    </div>
+  </div>
+</section>
+</body>
+</html>

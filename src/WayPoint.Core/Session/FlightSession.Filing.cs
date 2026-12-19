@@ -1,0 +1,209 @@
+using WayPoint.Core.Network;
+using WayPoint.Core.Plans;
+using WayPoint.Core.Recording;
+using WayPoint.Core.Setup;
+
+namespace WayPoint.Core.Session;
+
+/// <summary>The session's side of a filing made in wayPoint's own window, and of its one press.</summary>
+public sealed partial class FlightSession
+{
+    /// <summary>How long a press waits for the feed to show the filing.</summary>
+    private static readonly TimeSpan ProofWait = new FilingLimits().Confirm;
+    /// <summary>How long the check waits for a feed before it says VATSIM can't be read.</summary>
+    private static readonly TimeSpan FeedWait = TimeSpan.FromSeconds(60);
+
+    /// <summary>Where the filing stands and whose it is. This and the next three are in memory only.</summary>
+    private (string FlightId, FilingStep Step)? _filing;
+    private (string FlightId, DateTimeOffset At)? _filingChecked;
+    /// <summary>The flight whose job was given out: it is never started by itself again.</summary>
+    private string? _filingStarted;
+    /// <summary>The pilot opened a filing page themselves: no press of wayPoint's follows.</summary>
+    private string? _filingByHand;
+    private DateTimeOffset _clockNow;
+
+    /// <summary>The held flight's filing record: its plan and its one press.</summary>
+    public FilingRecord? FilingRecordOf => _flight?.State.Filing;
+
+    private void DropFiling() => (_filing, _filingChecked, _filingStarted, _filingByHand) = (null, null, null, null);
+
+    /// <summary>The flight and its flow while their filing ask is open.</summary>
+    private (StoredFlight Flight, PlanFlow Plan)? FilingAsk(string id, PlanFlow? held = null) =>
+        _flight is { Status: FlightStatus.Open } flight && flight.Id == id && (held ?? Plan) is { } plan && plan.FlightId == id
+        && Tools.Online(plan.Start.Scenario) && plan.StateOf(AskId.SubmitFiling) == "open" ? (flight, plan) : null;
+
+    private bool FilesForMe => Settings is { FileForMe: true, Vatsim: not null };
+
+    /// <summary>Whether this flight's filing is still wayPoint's to make or to prove: the window may stay.</summary>
+    public bool FilingHeld(string id) => !_rowsUnread && FilesForMe && FilingAsk(id) is not null;
+
+    private bool KeepFilingPlan(StoredFlight flight, PlanFlow plan)
+    {
+        if (_rowsUnread || flight.State.Filing is not null || plan.StateOf(AskId.SubmitFiling) is null || plan.Picked is not { } picked)
+            return false;
+        flight.State.Filing = new(picked.RequestId, null);
+        return true;
+    }
+
+    private bool AwaitsProof(StoredFlight flight) => flight.State.Filing?.PressedAt is { } at && _clockNow - at < ProofWait;
+
+    /// <summary>Why this flight can no longer be filed by wayPoint; null while it can.</summary>
+    private static FilingStep? Unfit(StoredFlight flight, PlanFlow plan) =>
+        flight.State.MovedUnseen || flight.Stages.Any(s => s.Stage is not (null or Stages.FlightStage.Prepare))
+        || flight.State.Filing?.PlanId != plan.Picked?.RequestId ? new(FilingAt.NoLongerFits)
+        // A booked flight's plan that is not the booking's says what differs: the plan's value, then the booking's.
+        : plan.BookingDifference is { } d ? new(FilingAt.ChecksDiffer, d.Field, d.Planned, d.Booked)
+        : !plan.FilingChecksPass ? new(FilingAt.ChecksDiffer) : null;
+
+    /// <summary>The automatic start, asked after each piece of work: a job only when everything allows it.</summary>
+    public FilingJob? FilingDue(IFilingJobTold told, DateTimeOffset now)
+    {
+        _clockNow = now;
+        if (_flight is not { } held || !FilingHeld(held.Id) || FilingAsk(held.Id) is not var (flight, plan)) return null;
+        // wayPoint's own limit is over: the filing starts again by itself, with everything judged afresh.
+        if (_filing is { Step: { At: FilingAt.Limited, Until: { } until } } limited && limited.FlightId == flight.Id && now >= until)
+            (_filing, _filingStarted, _filingChecked) = (null, null, null);
+        if (flight.State.Filing is not { PressedAt: null } || _filingStarted == flight.Id || _filingByHand == flight.Id) return null;
+        if (plan.Picked is not { } picked || Network is not { } network) return null;
+        if (Unfit(flight, plan) is { } unfit) return Stop(unfit);
+        if (_filingChecked?.FlightId != flight.Id) _filingChecked = (flight.Id, now);
+        var since = _filingChecked.Value.At;
+        if (!network.ReadSince(since, now)) return Stop(new(now - since >= FeedWait ? FilingAt.Unread : FilingAt.Checking));
+        // A filing newer than the plan closes the ask by itself.
+        if (network.Filed?.FiledAt > picked.MadeAt) return null;
+        if (network.StandingFor(picked) is not null) return Stop(new(FilingAt.OtherFiling));
+        if (FilingAddress.Parse(picked.FilingLink) is not { } address || FilingText.Parse(address) is not { } text)
+            return Stop(new(FilingAt.NoText));
+        if (FilingText.AgainstPlan(text, picked) is { } difference)
+            return Stop(new(FilingAt.TextDiffers, difference.CantCompare ? "?" + difference.Field : difference.Field,
+                difference.Planned, difference.Filed));
+        _filingStarted = flight.Id;
+        _filing = (flight.Id, new(FilingAt.Working));
+        return new(flight.Id, picked.RequestId, address, text, false, told, FiledValues.From(text, picked));
+
+        FilingJob? Stop(FilingStep step)
+        {
+            Say(flight.Id, step);
+            return null;
+        }
+    }
+
+    /// <summary>A stop or a wait said by the session alone. The log gets its name.</summary>
+    private void Say(string id, FilingStep step)
+    {
+        if (_filing is { } held && held.FlightId == id && held.Step == step) return;
+        _filing = (id, step);
+        _log?.Invoke($"VATSIM filing: {step.At}");
+    }
+
+    /// <summary>
+    /// The one press of a flight: true only once it is in the file, with everything judged again. A save that fails leaves
+    /// the flight marked as pressed, which is wrong towards not pressing.
+    /// </summary>
+    public bool MayFile(string id, string planId, DateTimeOffset now)
+    {
+        if (!FilingHeld(id) || FilingAsk(id) is not var (flight, plan)) return false;
+        if (flight.State.Filing is not { PressedAt: null } record) return false;
+        if (record.PlanId != planId || _filingByHand == id || Unfit(flight, plan) is not null
+            || plan.Picked is not { } picked || Network is not { } network) return Held(FilingAt.NoLongerFits);
+        if (!network.Fresh(now)) return Held(FilingAt.Unread);
+        if (network.Filed?.FiledAt > picked.MadeAt || network.StandingFor(picked) is not null) return Held(FilingAt.NoLongerFits);
+        if (_recorder.Store is ReopeningStore { IsOpen: false } || (_recorder.Failed && !_recorder.Flush(now))) return Held(FilingAt.NotRecorded);
+        flight.State.Filing = record with { PressedAt = now };
+        _clockNow = now;
+        _recorder.Touch();
+        if (!_recorder.Flush(now)) return Held(FilingAt.NotRecorded);
+        return true;
+
+        bool Held(FilingAt why)
+        {
+            Say(id, new(why));
+            return false;
+        }
+    }
+
+    /// <summary>A step of the window's job.</summary>
+    public void FilingStepped(string id, FilingStep step)
+    {
+        if (!FilingHeld(id)) return;
+        // With the press used the filing may exist.
+        if (step.At is FilingAt.Closed or FilingAt.NoRuntime or FilingAt.Limited && _flight!.State.Filing?.PressedAt is not null) step = new(FilingAt.CantTell);
+        _filing = (id, step);
+    }
+
+    /// <summary>
+    /// wayPoint closed the job's window itself (the switch, another ID, rows unread): a step that says it works or waits
+    /// would stay for ever. It reads as a closed window, and after a press as one that can't tell.
+    /// </summary>
+    public void FilingStopped(string id)
+    {
+        if (_filing is not { } held || held.FlightId != id || !(held.Step.Works || held.Step.Waits)) return;
+        var pressed = _flight is { } flight && flight.Id == id && flight.State.Filing?.PressedAt is not null;
+        _filing = (id, new(pressed ? FilingAt.CantTell : FilingAt.Closed));
+    }
+
+    private FilingStep? FilingStepOf(string id, PlanFlow plan)
+    {
+        if (_rowsUnread || !FilesForMe || FilingAsk(id, plan) is not var (flight, _)) return null;
+        if (_filing is { } held && held.FlightId == id) return held.Step;
+        return flight.State.Filing?.PressedAt is not null ? new(FilingAt.CantTell) : null;
+    }
+
+    /// <summary>The stops where the values are of use: one differs, or the form has to be filled in or corrected.</summary>
+    private static bool NeedsValues(FilingAt at) => at is FilingAt.ChecksDiffer or FilingAt.TextDiffers or FilingAt.Differs
+        or FilingAt.Missing or FilingAt.NoText or FilingAt.PageError or FilingAt.PageChanged;
+
+    /// <summary>
+    /// The values to file by hand: the link's, or the plan's when the link can't be read. Only where they are of use, or once
+    /// the pilot has opened a page to file it themselves.
+    /// </summary>
+    private IReadOnlyList<CopyValue>? FilingCopy(string id, PlanFlow plan)
+    {
+        if (FilingStepOf(id, plan) is not { Works: false, Waits: false, At: not FilingAt.CantTell } step
+            || !(NeedsValues(step.At) || _filingByHand == id) || plan.Picked is not { } picked)
+            return null;
+        var text = FilingAddress.Parse(picked.FilingLink) is { } address ? FilingText.Parse(address) : null;
+        var culture = System.Globalization.CultureInfo.InvariantCulture;
+        (string Name, string? Value)[] values =
+        [
+            ("callsign", text?.Callsign ?? picked.Callsign), ("type", text?.Type ?? picked.AircraftIcao),
+            ("departure", text?.Departure ?? picked.Origin.Icao), ("destination", text?.Destination ?? picked.Destination.Icao),
+            ("alternate", text is null ? picked.Alternate : text.Alternate),
+            ("level", text?.Level ?? (picked.InitialAltitudeFt is { } feet ? "F" + Math.Round(feet / 100).ToString("000", culture) : null)),
+            ("off block", text?.OffBlock ?? picked.Times.EstOut?.UtcDateTime.ToString("HHmm", culture)),
+            ("route", text?.Route ?? picked.Route),
+        ];
+        return values.Where(v => !string.IsNullOrEmpty(v.Value)).Select(v => new CopyValue(v.Name, v.Value!)).ToList();
+    }
+
+    /// <summary>
+    /// The ask's button. With wayPoint filing it shows its window; else, or with <paramref name="site"/>, the answer is the
+    /// address today's browser opens, and no press of wayPoint's follows.
+    /// </summary>
+    public (CommandResult Result, Uri? Address, FilingJob? Job) OpenFilingWindow(string id, bool site, IFilingJobTold told)
+    {
+        var noWindow = _filing is { } f && f.FlightId == id && f.Step.At == FilingAt.NoRuntime;
+        if (site || noWindow || !FilingHeld(id) || FilingAsk(id) is not var (flight, plan))
+        {
+            var (result, today) = OpenFiling(id);
+            if (result == CommandResult.Ok)
+            {
+                _filingByHand = id;
+                // The filing is the pilot's now: no line promises that wayPoint files when its limit ends.
+                if (_filing is { } held && held.FlightId == id && held.Step.Until is not null) _filing = (id, held.Step with { Until = null });
+            }
+            return (result, today, null);
+        }
+        if (plan.Picked is not { } picked || FilingAddress.Parse(picked.FilingLink) is not { } address)
+            return (CommandResult.NoFilingLink, null, null);
+        // Pressed: the held window as it stands, else the form without the values, so nothing invites a second filing.
+        if (flight.State.Filing?.PressedAt is not null)
+            return (CommandResult.Ok, null, new(id, picked.RequestId, new UriBuilder(address) { Query = "" }.Uri, null, true, told));
+        var step = _filing is { } h && h.FlightId == id ? h.Step : null;
+        if (_filingStarted == id && step is { } going && (going.Works || going.Waits) && FilingText.Parse(address) is { } text)
+            return (CommandResult.Ok, null, new(id, picked.RequestId, address, text, false, told, FiledValues.From(text, picked)));
+        // A window that only looks, opened by the pilot: from here on the filing is theirs.
+        if (_filingStarted != id || step?.At is FilingAt.Closed or FilingAt.Limited) _filingByHand = id;
+        return (CommandResult.Ok, null, new(id, picked.RequestId, address, null, true, told));
+    }
+}

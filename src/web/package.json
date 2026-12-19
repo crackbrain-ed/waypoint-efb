@@ -1,0 +1,25 @@
+{
+  "name": "waypoint-web",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "test": "node --test \"src/**/*.test.ts\" \"../../tools/**/*.test.mjs\"",
+    "test:responsive": "node scripts/responsive.mjs",
+    "test:plates": "node scripts/plates.mjs"
+  },
+  "dependencies": {
+    "qrcode-generator": "2.0.4",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "devDependencies": {
+    "@types/react": "19.3.4",
+    "@types/react-dom": "19.3.0",
+    "@vitejs/plugin-react": "6.3.1",
+    "jsdom": "31.3.0",
+    "typescript": "7.0.2",
+    "vite": "8.4.3"
+  }
+}

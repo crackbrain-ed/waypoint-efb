@@ -1,0 +1,102 @@
+using System.Text.Json;
+
+namespace WayPoint.App;
+
+/// <summary>What is remembered of wayPoint's own window.</summary>
+/// <param name="X">With <paramref name="Y"/>, the corner of the normal (restored) window in physical pixels.</param>
+/// <param name="Width">With <paramref name="Height"/>, the page's area in 96-dpi units.</param>
+/// <param name="ToldTray">The pilot has been told that a close leaves wayPoint running.</param>
+public sealed record SavedWindow(int X, int Y, double Width, double Height, bool Maximised, bool FullScreen, bool ToldTray);
+
+public sealed record ScreenArea(Rectangle Bounds, Rectangle Work, int Dpi, bool Primary);
+
+/// <summary>Where the window goes, in physical pixels.</summary>
+public sealed record Placed(Rectangle Window, Size Minimum, bool Maximised, bool FullScreen);
+
+public static class WindowPlace
+{
+    public const int PageWidth = 1280, PageHeight = 800, MinimumWidth = 1024, MinimumHeight = 768;
+
+    /// <param name="frame">What the bar and the borders add to the page's area at a dpi.</param>
+    public static Placed For(SavedWindow? saved, IReadOnlyList<ScreenArea> screens, Func<int, Size> frame)
+    {
+        var primary = screens.FirstOrDefault(s => s.Primary) ?? screens[0];
+        var its = saved is null ? null : screens
+            .Select(s => (Screen: s, Over: Overlap(s, new(new(saved.X, saved.Y), Outer(s, saved.Width, saved.Height, frame)))))
+            .Where(s => s.Over > 0).OrderByDescending(s => s.Over).Select(s => s.Screen).FirstOrDefault();
+        var screen = its ?? primary;
+        var work = screen.Work;
+        var minimum = Capped(Outer(screen, MinimumWidth, MinimumHeight, frame), work);
+        var size = Capped(Outer(screen, Math.Max(saved?.Width ?? PageWidth, MinimumWidth),
+            Math.Max(saved?.Height ?? PageHeight, MinimumHeight), frame), work);
+        var at = its is null
+            ? new Point(work.X + (work.Width - size.Width) / 2, work.Y + (work.Height - size.Height) / 2)
+            : new Point(Math.Clamp(saved!.X, work.Left, work.Right - size.Width), Math.Clamp(saved.Y, work.Top, work.Bottom - size.Height));
+        return new(new(at, size), minimum, its is not null && saved!.Maximised, its is not null && saved!.FullScreen);
+    }
+
+    /// <summary>
+    /// Whether enough of the window's bar is on a screen there is now to take hold of it. Its outer rectangle touching a
+    /// screen says nothing: Windows' side borders are invisible and reach over the edge of a snapped or maximised window.
+    /// </summary>
+    public static bool OnAScreen(Rectangle window, int dpi)
+    {
+        var bar = new Rectangle(window.X, window.Y, window.Width, 36 * dpi / 96);
+        return Screen.AllScreens.Any(s => Rectangle.Intersect(s.WorkingArea, bar) is var seen
+            && seen.Width >= 100 * dpi / 96 && seen.Height >= 18 * dpi / 96);
+    }
+
+    private static Size Outer(ScreenArea screen, double width, double height, Func<int, Size> frame)
+    {
+        var (scale, around) = (screen.Dpi / 96.0, frame(screen.Dpi));
+        // Capped before the whole number: a huge saved size must not wrap around.
+        return new((int)Math.Min(Math.Round(width * scale) + around.Width, 100_000),
+            (int)Math.Min(Math.Round(height * scale) + around.Height, 100_000));
+    }
+
+    private static Size Capped(Size size, Rectangle work) => new(Math.Min(size.Width, work.Width), Math.Min(size.Height, work.Height));
+
+    private static long Overlap(ScreenArea screen, Rectangle window)
+    {
+        var both = Rectangle.Intersect(screen.Bounds, window);
+        return (long)both.Width * both.Height;
+    }
+}
+
+/// <summary>window.json in the data folder.</summary>
+public sealed class WindowFile(string folder, Action<string> log)
+{
+    private static readonly JsonSerializerOptions Json = new(JsonSerializerDefaults.Web) { WriteIndented = true };
+    private SavedWindow? _held;
+
+    private string File_ => Path.Combine(folder, "window.json");
+
+    /// <summary>Null when missing, unreadable or without a real size: the window then opens as at first.</summary>
+    public SavedWindow? Load()
+    {
+        try
+        {
+            var read = JsonSerializer.Deserialize<SavedWindow>(File.ReadAllText(File_), Json);
+            return _held = read is { Width: > 0, Height: > 0 } && double.IsFinite(read.Width) && double.IsFinite(read.Height) ? read : null;
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException or JsonException) { return null; }
+    }
+
+    /// <summary>Written only when it changed.</summary>
+    public void Save(SavedWindow window)
+    {
+        if (window == _held) return;
+        try
+        {
+            Directory.CreateDirectory(folder);
+            var temp = File_ + ".tmp";
+            File.WriteAllText(temp, JsonSerializer.Serialize(window, Json));
+            File.Move(temp, File_, true);
+            _held = window;
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+        {
+            log($"The window's place could not be saved: {e.GetType().Name}");
+        }
+    }
+}

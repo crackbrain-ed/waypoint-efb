@@ -1,0 +1,476 @@
+{
+  "method": "insights 1",
+  "scoreMethod": "draft 1",
+  "now": "2026-01-10T10:00:00\u002B00:00",
+  "today": "2026-01-10",
+  "flights": 1,
+  "unreadable": 0,
+  "through": "2026-01-09",
+  "band": {
+    "from": 100,
+    "to": 300
+  },
+  "home": {
+    "week": {
+      "flights": 1,
+      "ratesJudged": 1,
+      "inBand": 1,
+      "approachesJudged": 1,
+      "stable": 0,
+      "latest": {
+        "date": "2026-01-09",
+        "from": "XQAA",
+        "to": "XQAB",
+        "rate": 160,
+        "stable1000": false
+      }
+    },
+    "scores": [
+      {
+        "id": "example-logbook-01",
+        "date": "2026-01-09",
+        "landing": null,
+        "flight": null,
+        "median": null
+      }
+    ]
+  },
+  "you": {
+    "since": "2026-01-09",
+    "online": 1,
+    "scenarioUnknown": 0,
+    "blockMinutes": {
+      "value": 79.01666666666667,
+      "counted": 1,
+      "of": 1
+    },
+    "latelySince": "2025-12-01",
+    "latelyMinutes": 79.01666666666667,
+    "rate": {
+      "last10": {
+        "value": 160,
+        "counted": 1,
+        "of": 1
+      },
+      "first10": null,
+      "rangeFrom": null,
+      "rangeTo": null
+    },
+    "stable": {
+      "stable": 0,
+      "judged": 1,
+      "cantTell": 0
+    },
+    "airports": 2,
+    "trend": {
+      "points": [
+        {
+          "id": "example-logbook-01",
+          "date": "2026-01-09",
+          "rate": 160,
+          "inBand": true,
+          "median": null,
+          "latest": true,
+          "best": false
+        }
+      ],
+      "of": 1
+    },
+    "squares": [
+      {
+        "date": "2026-01-09",
+        "high": false,
+        "low": true,
+        "latest": true
+      }
+    ],
+    "calendar": {
+      "from": "2025-01-11",
+      "to": "2026-01-10",
+      "days": [
+        {
+          "date": "2026-01-09",
+          "flights": 1,
+          "imported": 0
+        }
+      ]
+    },
+    "hours": {
+      "firstHour": 8,
+      "lastHour": 22,
+      "cells": [
+        {
+          "weekday": 4,
+          "hour": 16,
+          "flights": 1,
+          "imported": 0
+        }
+      ],
+      "noStart": 0
+    },
+    "milestones": [
+      {
+        "kind": "firstType",
+        "date": "2026-01-09",
+        "code": "XX-QAA",
+        "from": null,
+        "to": null,
+        "value": null,
+        "count": null,
+        "type": "XTWN"
+      },
+      {
+        "kind": "firstLanding",
+        "date": "2026-01-09",
+        "code": "XQAB",
+        "from": null,
+        "to": null,
+        "value": 160,
+        "count": null,
+        "type": null
+      },
+      {
+        "kind": "firstFlight",
+        "date": "2026-01-09",
+        "code": null,
+        "from": "XQAA",
+        "to": "XQAB",
+        "value": null,
+        "count": null,
+        "type": null
+      }
+    ],
+    "next": {
+      "hours": 50,
+      "toGo": 49
+    },
+    "byAircraft": {
+      "months": [
+        "2025-02",
+        "2025-03",
+        "2025-04",
+        "2025-05",
+        "2025-06",
+        "2025-07",
+        "2025-08",
+        "2025-09",
+        "2025-10",
+        "2025-11",
+        "2025-12",
+        "2026-01"
+      ],
+      "series": [
+        {
+          "name": "XTWN",
+          "other": false,
+          "minutes": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            79.01666666666667
+          ]
+        }
+      ]
+    }
+  },
+  "types": [
+    {
+      "key": "XTWN",
+      "name": "XTWN",
+      "flights": 1,
+      "firstFlown": "2026-01-09",
+      "lastFlown": "2026-01-09",
+      "blockMinutes": {
+        "value": 79.01666666666667,
+        "counted": 1,
+        "of": 1
+      },
+      "rate": {
+        "value": 160,
+        "counted": 1,
+        "of": 1
+      },
+      "stable": {
+        "stable": 0,
+        "judged": 1,
+        "cantTell": 0
+      },
+      "fuelReason": "fuelUnproven",
+      "rates": [
+        {
+          "rate": 160,
+          "inBand": true
+        }
+      ],
+      "airframes": [
+        {
+          "registration": "XX-QAA",
+          "flights": 1,
+          "blockMinutes": {
+            "value": 79.01666666666667,
+            "counted": 1,
+            "of": 1
+          },
+          "rate": {
+            "value": 160,
+            "counted": 1,
+            "of": 1
+          },
+          "lastFlown": "2026-01-09"
+        }
+      ],
+      "trend": {
+        "points": [
+          {
+            "id": "example-logbook-01",
+            "date": "2026-01-09",
+            "rate": 160,
+            "inBand": true,
+            "median": null,
+            "latest": true,
+            "best": false
+          }
+        ],
+        "of": 1
+      }
+    }
+  ],
+  "airports": {
+    "airports": [
+      {
+        "code": "XQAA",
+        "visits": 0,
+        "flights": 1,
+        "firstVisit": null,
+        "rate": {
+          "value": null,
+          "counted": 0,
+          "of": 0
+        },
+        "stable": {
+          "stable": 0,
+          "judged": 0,
+          "cantTell": 0
+        },
+        "taxiIn": {
+          "value": null,
+          "counted": 0,
+          "of": 0
+        },
+        "taxiOut": {
+          "value": 4.7,
+          "counted": 1,
+          "of": 1
+        },
+        "log": [],
+        "imported": 0
+      },
+      {
+        "code": "XQAB",
+        "visits": 1,
+        "flights": 1,
+        "firstVisit": "2026-01-09",
+        "rate": {
+          "value": 160,
+          "counted": 1,
+          "of": 1
+        },
+        "stable": {
+          "stable": 0,
+          "judged": 1,
+          "cantTell": 0
+        },
+        "taxiIn": {
+          "value": 2.8333333333333335,
+          "counted": 1,
+          "of": 1
+        },
+        "taxiOut": {
+          "value": null,
+          "counted": 0,
+          "of": 0
+        },
+        "log": [
+          {
+            "date": "2026-01-09",
+            "in": 2.8333333333333335,
+            "out": null
+          }
+        ],
+        "imported": 0
+      }
+    ],
+    "routes": [
+      {
+        "a": "XQAA",
+        "b": "XQAB",
+        "flights": 1,
+        "blockMinutes": {
+          "value": 79.01666666666667,
+          "counted": 1,
+          "of": 1
+        },
+        "againstPlan": {
+          "value": 1.1833333333333371,
+          "counted": 1,
+          "of": 1
+        },
+        "weight": 1,
+        "local": false
+      }
+    ],
+    "places": [
+      {
+        "code": "XQAA",
+        "lat": -42,
+        "lon": -20,
+        "flights": 1
+      },
+      {
+        "code": "XQAB",
+        "lat": -42,
+        "lon": -16,
+        "flights": 1
+      }
+    ],
+    "home": "XQAA"
+  },
+  "evenings": {
+    "last": {
+      "id": "example-logbook-01",
+      "date": "2026-01-09",
+      "start": "2026-01-09T17:29:10\u002B00:00",
+      "pushback": "2026-01-09T18:03:09\u002B00:00",
+      "minutes": 33.983333333333334,
+      "pieces": [
+        {
+          "kind": "unknown",
+          "from": 0,
+          "to": 1
+        },
+        {
+          "kind": "tool",
+          "from": 1,
+          "to": 2
+        },
+        {
+          "kind": "waypoint",
+          "from": 2,
+          "to": 5
+        },
+        {
+          "kind": "tool",
+          "from": 5,
+          "to": 9
+        },
+        {
+          "kind": "pilot",
+          "from": 9,
+          "to": 12
+        },
+        {
+          "kind": "tool",
+          "from": 12,
+          "to": 16
+        },
+        {
+          "kind": "pilot",
+          "from": 16,
+          "to": 18
+        },
+        {
+          "kind": "tool",
+          "from": 18,
+          "to": 30.916666666666668
+        },
+        {
+          "kind": "unknown",
+          "from": 30.916666666666668,
+          "to": 33.983333333333334
+        }
+      ],
+      "newPlanAt": []
+    },
+    "bars": [
+      {
+        "date": "2026-01-09",
+        "minutes": 33.983333333333334,
+        "median": null,
+        "latest": true
+      }
+    ],
+    "median": {
+      "value": 33.983333333333334,
+      "counted": 1,
+      "of": 1
+    },
+    "caught": {
+      "catches": 0,
+      "days": 0,
+      "items": []
+    }
+  },
+  "logbook": [
+    {
+      "id": "example-logbook-01",
+      "date": "2026-01-09",
+      "from": "XQAA",
+      "to": "XQAB",
+      "toReason": null,
+      "aircraft": "XTWN",
+      "registration": "XX-QAA",
+      "callsign": "XMP100",
+      "blockMinutes": 79.01666666666667,
+      "rate": 160,
+      "landing": {
+        "state": "partsOnly",
+        "number": null
+      },
+      "flight": {
+        "state": "partsOnly",
+        "number": null
+      },
+      "stable1000": false,
+      "stable500": true
+    }
+  ],
+  "coaching": {
+    "version": "",
+    "open": false,
+    "goals": [],
+    "choices": [
+      "stable",
+      "rate",
+      "descent",
+      "pushback"
+    ],
+    "bands": [
+      {
+        "from": 100,
+        "to": 300
+      },
+      {
+        "from": 100,
+        "to": 250
+      },
+      {
+        "from": 150,
+        "to": 300
+      },
+      {
+        "from": 150,
+        "to": 250
+      }
+    ],
+    "muted": []
+  },
+  "imported": null
+}

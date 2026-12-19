@@ -1,0 +1,139 @@
+using WayPoint.Core.Session;
+using WayPoint.Core.Setup;
+using WayPoint.Core.Starting;
+
+namespace WayPoint.App;
+
+/// <param name="Watch">Looks before anything is started.</param>
+/// <param name="Clock">Real time, never the replay's: the waits are the pilot's.</param>
+public sealed record StartingParts(IProgramWatch Watch, IToolStarter Starter, TimeProvider Clock);
+
+/// <summary>Starting the flight's programs: one attempt at a time is decided on the channel, and made off it.</summary>
+public sealed partial class SessionWorker
+{
+    private static readonly TimeSpan StartsWaitedFor = TimeSpan.FromSeconds(3);
+
+    private Task _startingLoop = Task.CompletedTask;
+    private readonly SemaphoreSlim _startingTurn = new(1, 1);
+    /// <summary>The attempts made; no turn waits for them.</summary>
+    private readonly System.Collections.Concurrent.ConcurrentBag<Task> _starts = [];
+    private readonly long _startingFrom;
+    /// <summary>Used on the session's channel only.</summary>
+    private readonly List<(string Flight, string Id, CancellationTokenSource Cancel)> _attempts = [];
+    /// <summary>Asked to close and not answered yet. Used on the session's channel only.</summary>
+    private readonly HashSet<ToolId> _busy = [];
+
+    private TimeSpan StartingElapsed() => _plans!.Starting!.Clock.GetElapsedTime(_startingFrom);
+
+    /// <summary>On the channel, with an accepted Start.</summary>
+    private void Started(FlightSession session, DateTimeOffset now)
+    {
+        // Held until the booking, the plan and the filing are seen; a flight without a plan is let go in this same command.
+        if (_plans?.Starting is not null) session.BeginStarts(now, StartingElapsed(), held: true);
+        _closing.FlightStarted(session.SimLinked);
+        SeeClosing(session);
+    }
+
+    /// <summary>After each work item: once the flight may start, its programs are let go.</summary>
+    private void ReleaseHeld(FlightSession session, DateTimeOffset now)
+    {
+        if (_plans?.Starting is not null) session.ReleaseStarts(now, StartingElapsed());
+    }
+
+    /// <summary>"Start the apps anyway", after a step the pilot left out.</summary>
+    public Task<(CommandResult Result, Snapshot Snapshot)> StartAnywayAsync(string id) =>
+        Command((s, now) => _plans?.Starting is null ? CommandResult.NothingHeld : s.StartAnyway(id, now, StartingElapsed()));
+
+    /// <summary>"Try again", after MSFS was not ready in time or closed.</summary>
+    public Task<(CommandResult Result, Snapshot Snapshot)> WaitForSimAgainAsync(string id) =>
+        Command((s, now) => _plans?.Starting is null ? CommandResult.NothingHeld : s.WaitForSimAgain(id, now, StartingElapsed()));
+
+    private async Task PollToStart()
+    {
+        using var timer = new PeriodicTimer(TimeSpan.FromSeconds(1));
+        try
+        {
+            do await PollStartingAsync(); while (await timer.WaitForNextTickAsync(_stop.Token));
+        }
+        catch (OperationCanceledException) { }
+    }
+
+    /// <summary>One look for starting the tools. The program it starts is not waited for.</summary>
+    public async Task PollStartingAsync()
+    {
+        if (_plans is not { Starting: { } parts } plans) return;
+        try
+        {
+            await _startingTurn.WaitAsync(_stop.Token);
+            try
+            {
+                // A program on its way out when the look is taken may be gone, and answered for, when it is applied.
+                var (look, leaving) = await Command((s, _) => (s.StartLook(StartingElapsed()), _busy.ToHashSet()));
+                if (look.Count == 0) return;
+                var at = StartingElapsed();
+                var running = await Task.Run(() => parts.Watch.Running(look), _stop.Token);
+                var attempt = await Command((s, now) =>
+                {
+                    plans.Setup.Reload();
+                    leaving.UnionWith(_busy);
+                    if (s.StartStep(running, leaving, at, StartingElapsed(), now, _busyApps) is not { } give) return default;
+                    return (give.FlightId, give.Entry, Token: (CancellationToken?)Wanted(give.FlightId, give.Entry.Id));
+                });
+                if (attempt is (var flight, { Tool: { } tool }, { } token)) _starts.Add(Task.Run(() => Attempt(parts, flight, tool, token)));
+                else if (attempt is (var forFlight, { } app, { } ct)) _starts.Add(Task.Run(() => AttemptApp(app.Id, null, forFlight, ct)));
+            }
+            finally { _startingTurn.Release(); }
+        }
+        catch (OperationCanceledException) { }
+        catch (Exception e) { _log?.Invoke($"Starting the tools failed: {e.GetType().Name}"); }
+    }
+
+    /// <summary>On the channel, with the attempt: a cancel that follows ends it.</summary>
+    private CancellationToken Wanted(string flight, string id)
+    {
+        var cancel = CancellationTokenSource.CreateLinkedTokenSource(_stop.Token);
+        _attempts.Add((flight, id, cancel));
+        return cancel.Token;
+    }
+
+    /// <summary>The attempts made so far.</summary>
+    public Task StartsAnswered() => Task.WhenAll(_starts);
+
+    private async Task Attempt(StartingParts parts, string flight, ToolId tool, CancellationToken ct)
+    {
+        StartResult result;
+        try
+        {
+            // Looked at again: the pilot may have started it since.
+            var again = parts.Watch.Running([tool]).GetValueOrDefault(tool);
+            if (again == true) result = StartResult.AlreadyRunning;
+            else if (again is null) result = StartResult.CantTell;
+            else
+            {
+                ct.ThrowIfCancellationRequested();
+                _log?.Invoke($"Starting {Tools.Id(tool)}.");
+                result = await parts.Starter.StartAsync(tool, ct);
+                _log?.Invoke($"Starting {Tools.Id(tool)}: {result}.");
+            }
+        }
+        catch (OperationCanceledException) { return; }
+        catch (Exception e)
+        {
+            _log?.Invoke($"Starting {Tools.Id(tool)} failed: {e.GetType().Name}");
+            result = StartResult.Refused;
+        }
+        _work.Writer.TryWrite((s, now) => s.StartAnswered(flight, tool, result, StartingElapsed(), now));
+    }
+
+    /// <summary>After each work item: an attempt no longer wanted must not start anything.</summary>
+    private void EndAttempts()
+    {
+        for (var i = _attempts.Count - 1; i >= 0; i--)
+        {
+            var (flight, id, cancel) = _attempts[i];
+            if (_session.StillStarting(flight, id)) continue;
+            cancel.Cancel();
+            _attempts.RemoveAt(i);
+        }
+    }
+}

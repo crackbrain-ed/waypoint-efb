@@ -1,0 +1,170 @@
+{
+  "now": "2026-01-10T10:00:00\u002B00:00",
+  "source": "replay",
+  "sim": {
+    "state": "off",
+    "name": null,
+    "since": "2026-01-10T10:00:00\u002B00:00",
+    "lastSampleAt": null,
+    "flightLoaded": false,
+    "mainMenu": false,
+    "lastName": null
+  },
+  "stage": {
+    "id": null,
+    "since": null,
+    "reason": "simOff"
+  },
+  "flight": null,
+  "values": {
+    "aircraft": {
+      "value": null,
+      "state": "unavailable",
+      "at": null,
+      "reason": "simOff"
+    },
+    "pressureAltitude": {
+      "value": null,
+      "state": "unavailable",
+      "at": null,
+      "reason": "simOff"
+    },
+    "altitude": {
+      "value": null,
+      "state": "unavailable",
+      "at": null,
+      "reason": "simOff"
+    },
+    "heightAboveGround": {
+      "value": null,
+      "state": "unavailable",
+      "at": null,
+      "reason": "simOff"
+    },
+    "indicatedSpeed": {
+      "value": null,
+      "state": "unavailable",
+      "at": null,
+      "reason": "simOff"
+    },
+    "groundSpeed": {
+      "value": null,
+      "state": "unavailable",
+      "at": null,
+      "reason": "simOff"
+    },
+    "verticalSpeed": {
+      "value": null,
+      "state": "unavailable",
+      "at": null,
+      "reason": "simOff"
+    },
+    "heading": {
+      "value": null,
+      "state": "unavailable",
+      "at": null,
+      "reason": "simOff"
+    },
+    "windFrom": {
+      "value": null,
+      "state": "unavailable",
+      "at": null,
+      "reason": "simOff"
+    },
+    "windSpeed": {
+      "value": null,
+      "state": "unavailable",
+      "at": null,
+      "reason": "simOff"
+    },
+    "fuel": {
+      "value": null,
+      "state": "unavailable",
+      "at": null,
+      "reason": "simOff"
+    },
+    "enginesRunning": {
+      "value": null,
+      "state": "unavailable",
+      "at": null,
+      "reason": "simOff"
+    }
+  },
+  "recorder": {
+    "state": "idle",
+    "lastSavedAt": null,
+    "problem": null
+  },
+  "recent": [],
+  "setup": {
+    "stored": true,
+    "scenarios": [],
+    "featured": "justFly",
+    "featuredAt": null,
+    "simbrief": "none",
+    "tools": [
+      {
+        "id": "msfs2024",
+        "found": false,
+        "ticked": false
+      },
+      {
+        "id": "gsx",
+        "found": false,
+        "ticked": false
+      },
+      {
+        "id": "any2gsx",
+        "found": false,
+        "ticked": false
+      },
+      {
+        "id": "activeSky",
+        "found": false,
+        "ticked": false
+      },
+      {
+        "id": "vpilot",
+        "found": false,
+        "ticked": false
+      },
+      {
+        "id": "pegasus",
+        "found": false,
+        "ticked": false
+      }
+    ],
+    "vatsim": "none",
+    "airline": "none",
+    "fileForMe": true,
+    "connectForMe": true,
+    "startTools": true
+  },
+  "tools": [],
+  "offer": {
+    "scan": "looking",
+    "aircraft": [],
+    "types": [
+      "A319",
+      "A320",
+      "A321",
+      "A20N"
+    ],
+    "rememberedTypes": {},
+    "callsign": null,
+    "departureTime": "2026-01-10T10:40:00\u002B00:00",
+    "from": null,
+    "kept": null,
+    "lastFlown": null,
+    "flown": [],
+    "plan": null
+  },
+  "appNotices": [
+    {
+      "key": "n1",
+      "id": "volanta",
+      "name": "Volanta",
+      "kind": "changed"
+    }
+  ]
+}

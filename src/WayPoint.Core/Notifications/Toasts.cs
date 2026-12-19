@@ -1,0 +1,167 @@
+using System.Globalization;
+using WayPoint.Core.Plans;
+using WayPoint.Core.Session;
+using WayPoint.Core.Setup;
+
+namespace WayPoint.Core.Notifications;
+
+public enum ToastKind { NeedsYou, Countdown, FlightDone, Update }
+
+/// <param name="Action">What the press does, as <see cref="ToastPress.Parse"/> reads it.</param>
+public sealed record ToastButton(string Label, string Action);
+
+/// <summary>One Windows notification (content-guide §29). The tag names it, so it can be taken away again.</summary>
+public sealed record Toast(string Tag, ToastKind Kind, string Title, string Body, IReadOnlyList<ToastButton> Buttons)
+{
+    /// <summary>What a press on the notification itself does.</summary>
+    public string Launch => Buttons.LastOrDefault()?.Action ?? ToastPress.OpenAction;
+}
+
+/// <summary>Shows and takes away Windows notifications. Tests use a fake; the app's own draws them in Windows.</summary>
+public interface IToastSender
+{
+    void Show(Toast toast);
+    void Hide(string tag);
+}
+
+public abstract record ToastChange
+{
+    public sealed record Show(Toast Toast) : ToastChange;
+    public sealed record Hide(string Tag) : ToastChange;
+}
+
+/// <summary>A press on a notification, as its arguments carry it.</summary>
+public abstract record ToastPress
+{
+    public const string OpenAction = "open";
+
+    /// <summary>Open wayPoint at the flight, where the ask is in the bar.</summary>
+    public sealed record Open : ToastPress;
+    public sealed record Debrief(string FlightId) : ToastPress;
+    /// <summary>The same as Stop in the bar: the countdown of that round ends and nothing is sent.</summary>
+    public sealed record Stop(string FlightId, int Round) : ToastPress;
+
+    public static string StopAction(string flightId, int round) => $"stop:{round.ToString(CultureInfo.InvariantCulture)}:{flightId}";
+    public static string DebriefAction(string flightId) => $"debrief:{flightId}";
+
+    /// <summary>Null for arguments wayPoint did not write.</summary>
+    public static ToastPress? Parse(string? arguments)
+    {
+        if (arguments == OpenAction) return new Open();
+        if (arguments?.StartsWith("debrief:", StringComparison.Ordinal) == true && arguments.Length > 8) return new Debrief(arguments[8..]);
+        if (arguments?.StartsWith("stop:", StringComparison.Ordinal) == true)
+        {
+            var parts = arguments.Split(':', 3);
+            if (parts.Length == 3 && int.TryParse(parts[1], NumberStyles.None, CultureInfo.InvariantCulture, out var round) && parts[2].Length > 0)
+                return new Stop(parts[2], round);
+        }
+        return null;
+    }
+}
+
+/// <summary>
+/// Which notifications the snapshots call for (content-guide §29): an ask only the pilot can answer, a countdown before
+/// wayPoint acts by itself, and the report sent through Pegasus. Each is told once; it shows only with its switch on
+/// and the wayPoint window not in front, and goes again once it no longer holds. What is already there at the first
+/// look is never told: a restart says nothing old.
+/// </summary>
+public sealed class ToastRules
+{
+    public const int TitleLength = 40, BodyLength = 90;
+    private const string CantTell = "can't tell";
+
+    private readonly HashSet<string> _told = [];
+    private readonly HashSet<string> _shown = [];
+    private bool _looked;
+
+    public IReadOnlyList<ToastChange> Look(Snapshot snapshot, NotificationSettings on, bool inFront)
+    {
+        var now = Wanted(snapshot).ToList();
+        var changes = new List<ToastChange>();
+        // Gone: the ask answered, the countdown over or stopped.
+        foreach (var tag in _shown.Where(t => now.All(w => w.Tag != t)).ToList())
+        {
+            _shown.Remove(tag);
+            changes.Add(new ToastChange.Hide(tag));
+        }
+        foreach (var toast in now)
+        {
+            if (!_told.Add(toast.Tag) || !_looked || inFront || !Allowed(toast.Kind, on)) continue;
+            _shown.Add(toast.Tag);
+            changes.Add(new ToastChange.Show(toast));
+        }
+        _looked = true;
+        return changes;
+    }
+
+    private static bool Allowed(ToastKind kind, NotificationSettings on) => kind switch
+    {
+        ToastKind.NeedsYou => on.NeedsYou,
+        ToastKind.Countdown => on.Countdown,
+        ToastKind.Update => on.Updates,
+        _ => on.FlightDone,
+    };
+
+    /// <summary>What the snapshot calls for now, each with its own tag.</summary>
+    public static IEnumerable<Toast> Wanted(Snapshot snapshot)
+    {
+        // Told once per version, and never while a flight is open: the restart waits for the flight anyway.
+        if (snapshot.Update?.Ready is { } version && snapshot.Flight is null)
+            yield return new($"update-{version}", ToastKind.Update, Clip($"wayPoint {version} is ready", TitleLength),
+                "Restart wayPoint to update. Your flights and settings stay.", [new("Open wayPoint", ToastPress.OpenAction)]);
+        if (snapshot.Flight is not { } flight) yield break;
+        var callsign = flight.Values?.Callsign?.Value is { Length: > 0 } c ? c : flight.Plan?.Callsign;
+        foreach (var ask in flight.Asks)
+        {
+            if (ask.State != "current") continue;
+            if (ask.Countdown is { } count)
+            {
+                var connect = ask.Id != "disconnect";
+                var who = callsign ?? "Your flight";
+                yield return new($"countdown-{flight.Id}-{ask.Id}-{count.Round}", ToastKind.Countdown,
+                    Clip($"{(connect ? "Connecting" : "Disconnecting")} vPilot in {count.SecondsLeft} s", TitleLength),
+                    Clip($"{who} {(connect ? "goes on" : "leaves")} VATSIM unless you stop it.", BodyLength),
+                    [new("Stop", ToastPress.StopAction(flight.Id, count.Round)), new("Open wayPoint", ToastPress.OpenAction)]);
+            }
+            // wayPoint working in its own window is not the pilot's to do.
+            else if (ask.Window != "working")
+            {
+                yield return new($"needs-{flight.Id}-{ask.Id}-{ask.RaisedAt.ToUnixTimeSeconds()}", ToastKind.NeedsYou, "wayPoint needs you",
+                    NeedsBody(ask), [new("Open wayPoint", ToastPress.OpenAction)]);
+            }
+        }
+        if (flight.Asks.Any(a => a.Id == "completePegasus" && a.State == "seen"))
+        {
+            yield return new($"done-{flight.Id}", ToastKind.FlightDone, Clip(callsign is null ? "Flight done" : $"Flight done · {callsign}", TitleLength),
+                Clip($"Report sent through Pegasus. Landing {Landing(flight)}, flight time {FlightTime(flight)}.", BodyLength),
+                [new("Open debrief", ToastPress.DebriefAction(flight.Id))]);
+        }
+    }
+
+    /// <summary>The ask's title, then what waits for it when that still fits.</summary>
+    public static string NeedsBody(AskView ask)
+    {
+        var title = ask.Title.TrimEnd('.') + ".";
+        var line = ask.Line.Trim();
+        return line.Length > 0 && title.Length + 1 + line.Length <= BodyLength ? $"{title} {line}" : Clip(title, BodyLength);
+    }
+
+    public static string Landing(FlightView flight) =>
+        flight.Figures.Touchdown?.RateFpm is { } rate ? $"{Math.Round(rate).ToString("N0", CultureInfo.InvariantCulture)} ft/min" : CantTell;
+
+    public static string FlightTime(FlightView flight)
+    {
+        if (flight.Figures is not { TakeOffAt: { } up, LandedAt: { } down } || down < up) return CantTell;
+        var minutes = (int)Math.Round((down - up).TotalMinutes);
+        return minutes >= 60 ? $"{minutes / 60} h {minutes % 60} min" : $"{minutes} min";
+    }
+
+    /// <summary>Windows cuts what is longer; wayPoint cuts it first, at a word.</summary>
+    public static string Clip(string text, int length)
+    {
+        if (text.Length <= length) return text;
+        var cut = text[..(length - 1)];
+        var space = cut.LastIndexOf(' ');
+        return (space > length / 2 ? cut[..space] : cut).TrimEnd(' ', ',', '.') + "…";
+    }
+}

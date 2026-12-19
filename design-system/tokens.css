@@ -1,0 +1,929 @@
+/*
+ * wayPoint EFB design tokens
+ *
+ * Three tiers (technical plan, section 12):
+ *   1. Primitive  --p-*      raw values. Only this file may hold raw values.
+ *   2. Semantic   --color-*, --space-*, --radius-*, --type-*, ...
+ *                 the only tokens components may use.
+ *   3. Component  local custom properties declared inside one component
+ *                 block in components.css (for example --button-h).
+ *
+ * Appearance: System (default, no attribute), Dark, Light.
+ *   <html>                     follows prefers-color-scheme
+ *   <html data-theme="dark">   forces dark
+ *   <html data-theme="light">  forces light
+ *
+ * Density: desktop by default (32 px minimum targets, 40 px main actions);
+ * touch (44 px targets, 48 px main actions) on a coarse pointer, or forced
+ * with <html data-density="touch">. design-flows.md rule 13 asks 48 px for
+ * main actions; the lead kept 40 px on desktop (mouse) and 48 px on touch.
+ * <html data-density="compact"> keeps desktop density on a touch screen.
+ *
+ * In the app this file splits into src/styles/primitives.css,
+ * semantic.css, themes/dark.css and themes/light.css.
+ * The light semantic block appears twice (media query and attribute).
+ * Keep both copies identical: check-tokens.mjs fails if they differ.
+ */
+
+@layer reset, tokens, base, components, utilities;
+
+@layer tokens {
+  /* ================================================================
+   * 1. PRIMITIVES
+   * ================================================================ */
+  :root {
+    /* Neutral ramp, shared by both themes */
+    --p-gray-0: #FFFFFF;
+    --p-gray-25: #F8F9FA;
+    --p-gray-50: #F1F2F4;
+    --p-gray-100: #E8EAEE;
+    --p-gray-150: #DCDFE4;
+    --p-gray-200: #C5CAD1;
+    --p-gray-250: #ECEEF1;
+    --p-gray-300: #A3A9B3;
+    --p-gray-400: #8A909A;
+    --p-gray-450: #7A808A;
+    --p-gray-500: #646A75;
+    --p-gray-550: #5D636D;
+    --p-gray-600: #4F555F;
+    --p-gray-700: #3A3F47;
+    --p-gray-750: #2A2F37;
+    --p-gray-800: #23272E;
+    --p-gray-850: #1A1D22;
+    --p-gray-875: #15171B;
+    --p-gray-900: #121418;
+    --p-gray-925: #0F1114;
+    --p-gray-950: #0A0B0D;
+
+    /* Accent (interaction only) */
+    --p-blue-50: #EAF3FD;
+    --p-blue-200: #A9D8FF;
+    --p-blue-250: #B4CFEC;
+    --p-blue-300: #8CCBFF;
+    --p-blue-400: #73B8F2;
+    --p-blue-600: #0B66B8;
+    --p-blue-700: #0A5AA3;
+    --p-blue-800: #084C8A;
+    --p-blue-850: #2E5A80;
+    --p-blue-950: #13202D;
+    --p-blue-ink: #06121C;
+
+    /* ok */
+    --p-green-50: #E7F6EE;
+    --p-green-200: #9FD3B6;
+    --p-green-300: #5FD39A;
+    --p-green-700: #17744A;
+    --p-green-850: #24573E;
+    --p-green-950: #102219;
+
+    /* needs you */
+    --p-violet-50: #F3EEFD;
+    --p-violet-200: #CDB8F3;
+    --p-violet-300: #C9A7FF;
+    --p-violet-700: #6A38BA;
+    --p-violet-850: #4A3A73;
+    --p-violet-950: #1C162D;
+
+    /* mismatch */
+    --p-amber-50: #FDF3E1;
+    --p-amber-200: #E6C07A;
+    --p-amber-300: #F2B45A;
+    --p-amber-700: #835100;
+    --p-amber-850: #6A4C1E;
+    --p-amber-950: #251B0D;
+
+    /* info */
+    --p-steel-50: #EBF0F7;
+    --p-steel-200: #B3C4DB;
+    --p-steel-300: #A9C1E0;
+    --p-steel-700: #3B5679;
+    --p-steel-850: #34465E;
+    --p-steel-950: #141B25;
+
+    /* danger, failure */
+    --p-red-50: #FCEBEB;
+    --p-red-200: #EBA9A9;
+    --p-red-250: #FFB0B0;
+    --p-red-300: #FF8F8F;
+    --p-red-600: #C42B2B;
+    --p-red-700: #A82020;
+    --p-red-850: #6E2E2E;
+    --p-red-950: #2A1414;
+    --p-red-ink: #2A0A0A;
+
+    /* Tool tints (icon tiles). Soft pairs, one per third-party tool.
+       Decoration and recognition only: a tint never carries a status. */
+    --p-tint-slate-950: #1E252F;   --p-tint-slate-300: #AEB9C8;   --p-tint-slate-50: #E9EDF2;   --p-tint-slate-700: #3E4A5A;
+    --p-tint-azure-950: #16283F;   --p-tint-azure-300: #8DBEF0;   --p-tint-azure-50: #E3EEFB;   --p-tint-azure-700: #1F5A93;
+    --p-tint-cyan-950: #102C33;    --p-tint-cyan-300: #7FD0DE;    --p-tint-cyan-50: #DDF2F5;    --p-tint-cyan-700: #13606C;
+    --p-tint-teal-950: #112C27;    --p-tint-teal-300: #7DD3BE;    --p-tint-teal-50: #DDF3EC;    --p-tint-teal-700: #17654F;
+    --p-tint-olive-950: #232A13;   --p-tint-olive-300: #BCCB7E;   --p-tint-olive-50: #EDF1DC;   --p-tint-olive-700: #4D5A17;
+    --p-tint-sand-950: #2C2517;    --p-tint-sand-300: #DCC08E;    --p-tint-sand-50: #F6EEDD;    --p-tint-sand-700: #6E5420;
+    --p-tint-copper-950: #2F1F15;  --p-tint-copper-300: #E9A982;  --p-tint-copper-50: #FBE9DF;  --p-tint-copper-700: #8A4422;
+    --p-tint-rose-950: #301A22;    --p-tint-rose-300: #F0A3B9;    --p-tint-rose-50: #FCE6EC;    --p-tint-rose-700: #9A2F4E;
+    --p-tint-plum-950: #2B192E;    --p-tint-plum-300: #DBA6E3;    --p-tint-plum-50: #F6E7F8;    --p-tint-plum-700: #7A3A85;
+    --p-tint-indigo-950: #1C1E39;  --p-tint-indigo-300: #AEB4F5;  --p-tint-indigo-50: #E9EAFC;  --p-tint-indigo-700: #3B3F9E;
+
+    /* Skylines (city cards). Night in Dark: a dark city mass, a floodlit
+       landmark, a few warm window lights. Day in Light: soft blue haze,
+       the landmark darkest in front, a pale sun. */
+    --p-night-sky-top: #0B1119;
+    --p-night-sky-bottom: #22304A;
+    --p-night-far: #1B2738;
+    --p-night-mass: #10161F;
+    --p-night-landmark: #2C3A4E;
+    --p-night-accent: #C7A877;
+    --p-night-disc: #9AA7B8;
+    --p-day-sky-top: #C8DBF0;
+    --p-day-sky-bottom: #F1F5FA;
+    --p-day-far: #C9D5E3;
+    --p-day-mass: #A9B8CA;
+    --p-day-landmark: #7489A3;
+    --p-day-accent: #F7F9FC;
+    --p-day-disc: #F5DFAE;
+
+    /* Charts (Insights, debrief): the heat ramp, four steps per theme.
+       Every step keeps the text colour at 4.5:1, so a cell can carry
+       its number; the number, not the shade, is the reading. */
+    --p-heat-night-1: #1C2A3D;
+    --p-heat-night-2: #263C5A;
+    --p-heat-night-3: #31507A;
+    --p-heat-night-4: #3F6693;
+    --p-heat-day-1: #E3EBF5;
+    --p-heat-day-2: #C7D6EA;
+    --p-heat-day-3: #A5BEDD;
+    --p-heat-day-4: #86A5CC;
+
+    /* Translucent values (never used for text) */
+    --p-scrim-dark: rgb(0 0 0 / 0.6);
+    --p-scrim-light: rgb(15 17 20 / 0.4);
+    --p-shadow-dark-1: 0 1px 2px rgb(0 0 0 / 0.5);
+    --p-shadow-dark-2: 0 8px 24px rgb(0 0 0 / 0.5), 0 1px 2px rgb(0 0 0 / 0.4);
+    --p-shadow-dark-3: 0 24px 64px rgb(0 0 0 / 0.6), 0 2px 6px rgb(0 0 0 / 0.4);
+    --p-shadow-light-1: 0 1px 2px rgb(16 24 40 / 0.08);
+    --p-shadow-light-2: 0 8px 24px rgb(16 24 40 / 0.12), 0 1px 2px rgb(16 24 40 / 0.06);
+    --p-shadow-light-3: 0 24px 64px rgb(16 24 40 / 0.18), 0 2px 6px rgb(16 24 40 / 0.08);
+
+    /* Sizes: spacing scale 2..48 plus a few fixed widths */
+    --p-size-0: 0px;
+    --p-size-1: 1px;
+    --p-size-2: 2px;
+    --p-size-4: 4px;
+    --p-size-8: 8px;
+    --p-size-10: 10px;
+    --p-size-12: 12px;
+    --p-size-14: 14px;
+    --p-size-16: 16px;
+    --p-size-20: 20px;
+    --p-size-24: 24px;
+    --p-size-28: 28px;
+    --p-size-32: 32px;
+    --p-size-36: 36px;
+    --p-size-40: 40px;
+    --p-size-44: 44px;
+    --p-size-48: 48px;
+    --p-size-52: 52px;
+    --p-size-56: 56px;
+    --p-size-72: 72px;
+    --p-size-88: 88px;
+    --p-size-96: 96px;
+    --p-size-120: 120px;
+    --p-size-128: 128px;
+    --p-size-148: 148px;
+    --p-size-160: 160px;
+    --p-size-176: 176px;
+    --p-size-240: 240px;
+    --p-size-256: 256px;
+    --p-size-280: 280px;
+    --p-size-320: 320px;
+    --p-size-360: 360px;
+    --p-size-420: 420px;
+    --p-size-480: 480px;
+    --p-size-640: 640px;
+    --p-size-720: 720px;
+    --p-size-760: 760px;
+    --p-size-1120: 1120px;
+
+    /* Radii */
+    --p-radius-6: 6px;
+    --p-radius-10: 10px;
+    --p-radius-14: 14px;
+    --p-radius-22: 22px;
+    --p-radius-pill: 999px;
+
+    /* Type: size / line height */
+    --p-font-geist: "Geist", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    --p-font-geist-mono: "Geist Mono", ui-monospace, "SF Mono", "Cascadia Mono", "Segoe UI Mono", Menlo, Consolas, "Liberation Mono", monospace;
+    --p-text-11: 11px;  --p-leading-11: 16px;
+    --p-text-12: 12px;  --p-leading-12: 16px;
+    --p-text-13: 13px;  --p-leading-13: 18px;
+    --p-text-14: 14px;  --p-leading-14: 20px;
+    --p-text-16: 16px;  --p-leading-16: 24px;
+    --p-text-18: 18px;  --p-leading-18: 24px;
+    --p-text-22: 22px;  --p-leading-22: 28px;
+    --p-text-28: 28px;  --p-leading-28: 34px;
+    --p-text-36: 36px;  --p-leading-36: 42px;
+    --p-text-48: 48px;  --p-leading-48: 52px;
+    --p-weight-400: 400;
+    --p-weight-500: 500;
+    --p-weight-600: 600;
+    --p-tracking-tight: -0.02em;
+    --p-tracking-normal: 0em;
+    --p-tracking-wide: 0.04em;
+
+    /* Motion */
+    --p-duration-0: 0ms;
+    --p-duration-100: 100ms;
+    --p-duration-150: 150ms;
+    --p-duration-300: 300ms;
+    --p-duration-400: 400ms;
+    --p-duration-500: 500ms;
+    --p-duration-600: 600ms;
+    --p-duration-1000: 1000ms;
+    --p-duration-1200: 1200ms;
+    --p-duration-1600: 1600ms;
+    --p-duration-2000: 2000ms;
+    --p-duration-2400: 2400ms;
+    --p-ease-linear: linear;
+    --p-ease-out: cubic-bezier(0.2, 0, 0, 1);
+    --p-ease-in-out: cubic-bezier(0.4, 0, 0.2, 1);
+
+    /* Layers */
+    --p-z-0: 0;
+    --p-z-10: 10;
+    --p-z-100: 100;
+    --p-z-200: 200;
+    --p-z-300: 300;
+    --p-z-400: 400;
+    --p-z-500: 500;
+    --p-z-600: 600;
+    --p-z-700: 700;
+    --p-z-800: 800;
+
+    /* Misc */
+    --p-stroke-icon: 1.5;
+    --p-opacity-disabled: 0.55;
+  }
+
+  /* ================================================================
+   * 2. SEMANTIC, THEME INDEPENDENT
+   * ================================================================ */
+  :root {
+    /* Fonts */
+    --font-sans: var(--p-font-geist);
+    --font-mono: var(--p-font-geist-mono);
+    --weight-regular: var(--p-weight-400);
+    --weight-medium: var(--p-weight-500);
+    --weight-semibold: var(--p-weight-600);
+    --tracking-tight: var(--p-tracking-tight);
+    --tracking-normal: var(--p-tracking-normal);
+    --tracking-wide: var(--p-tracking-wide);
+
+    /* Type roles: size and line height. 12 px is the smallest role. */
+    --type-caption-size: var(--p-text-12);     --type-caption-leading: var(--p-leading-12);
+    --type-label-size: var(--p-text-13);       --type-label-leading: var(--p-leading-13);
+    --type-body-size: var(--p-text-14);        --type-body-leading: var(--p-leading-14);
+    --type-body-lg-size: var(--p-text-16);     --type-body-lg-leading: var(--p-leading-16);
+    --type-title-sm-size: var(--p-text-18);    --type-title-sm-leading: var(--p-leading-18);
+    --type-title-size: var(--p-text-22);       --type-title-leading: var(--p-leading-22);
+    --type-display-sm-size: var(--p-text-28);  --type-display-sm-leading: var(--p-leading-28);
+    --type-display-size: var(--p-text-36);     --type-display-leading: var(--p-leading-36);
+    --type-figure-size: var(--p-text-48);      --type-figure-leading: var(--p-leading-48);
+
+    /* Spacing: 2 4 8 12 16 20 24 32 40 48 */
+    --space-0: var(--p-size-0);
+    --space-0-5: var(--p-size-2);
+    --space-1: var(--p-size-4);
+    --space-2: var(--p-size-8);
+    --space-3: var(--p-size-12);
+    --space-4: var(--p-size-16);
+    --space-5: var(--p-size-20);
+    --space-6: var(--p-size-24);
+    --space-8: var(--p-size-32);
+    --space-10: var(--p-size-40);
+    --space-12: var(--p-size-48);
+
+    /* Fixed sizes */
+    --border-width: var(--p-size-1);
+    --border-width-strong: var(--p-size-2);
+    --icon-size-2xs: var(--p-size-10);        /* glyph in a status badge on a tile */
+    --icon-size-xs: var(--p-size-14);
+    --icon-size-sm: var(--p-size-16);
+    --icon-size-md: var(--p-size-20);
+    --icon-size-lg: var(--p-size-24);
+    --icon-size-xl: var(--p-size-40);
+    --icon-stroke: var(--p-stroke-icon);
+    --width-tooltip: var(--p-size-240);
+    --width-popover: var(--p-size-280);
+    --width-toast: var(--p-size-360);
+    --width-prose: var(--p-size-420);
+    --width-dialog: var(--p-size-480);
+    --width-dialog-wide: var(--p-size-720);   /* recovery sheet, wide confirmations */
+    --width-wizard: var(--p-size-640);        /* onboarding: one centred column */
+    --width-tile-min: var(--p-size-160);      /* instrument tile, grid minimum */
+    --width-sheet: var(--p-size-360);         /* side sheet: Flight record, tablet tool rack */
+    --width-sheet-wide: var(--p-size-480);    /* side sheet with a field: the account sheets */
+    --width-city-art-min: var(--p-size-160);  /* skyline column of a compact city card, at least */
+    --width-city-art-slim: var(--p-size-120); /* skyline column of a slim city card, at least */
+    --height-city-art: var(--p-size-96);      /* skyline band of a default city card */
+
+    /* Icon tiles (tool glyph on a soft tint) */
+    --icon-tile-xs: var(--p-size-20);         /* inline clusters of tiles */
+    --icon-tile-sm: var(--p-size-28);         /* tool rack rows */
+    --icon-tile-md: var(--p-size-36);         /* list rows, wizard, flows */
+    --icon-tile-lg: var(--p-size-44);         /* headers, empty states */
+
+    /* Profile strip (the flight, skyline to skyline, under the header) */
+    --height-profile: var(--p-size-148);             /* desktop; 148 since round 7, so the plot is about 81 px tall */
+    --height-profile-debrief: var(--p-size-280);     /* the same strip as the first graph of the debrief */
+    --height-profile-compact: var(--p-size-96);      /* tablet */
+    --width-profile-cap: var(--p-size-176);          /* departure and arrival caps */
+    --width-profile-cap-compact: var(--p-size-160);  /* the same on the tablet */
+    --size-runway: var(--p-size-96);                 /* the runway and wind drawing */
+    /* Charts (Insights, debrief): plot heights. Widths are fluid. */
+    --height-chart-sm: var(--p-size-120);            /* a sparkline row, the runway plan view */
+    --height-chart-md: var(--p-size-176);            /* most charts */
+    --height-chart-lg: var(--p-size-240);            /* the landing trend, the approach ribbon */
+    --height-map: var(--p-size-420);                 /* the route map */
+    --width-insights-rail: var(--p-size-256);        /* the narrow column beside a wide chart */
+    /* App shell layout (components.css, .wp-app).
+     * The tablet breakpoint is 1100 px. Media queries cannot read custom
+     * properties, so components.css writes that number as a literal;
+     * keep the two in step. */
+    --width-nav-rail: var(--p-size-88);       /* nav rail with visible labels; 88 since round 6 (Connections) */
+    --width-side-panel: var(--p-size-320);    /* tool rack (desktop); 320 since round 3 (icon tiles) */
+    --width-main-max: var(--p-size-760);      /* readable main column */
+    --width-main-wide: var(--p-size-1120);    /* board: main column plus aside, since round 4 (no tool rack) */
+    --width-board-aside: var(--p-size-320);   /* board aside: city card, launcher row (the rack's old width) */
+    --width-board-aside-narrow: var(--p-size-280); /* the same at 1100 px or less */
+    --width-ask-queue: var(--p-size-360);     /* the ask queue, opened from the action bar */
+    --width-chain-step: var(--p-size-56);     /* one step of a featured flow's chain: tile and name */
+    --height-to-slot: var(--p-size-120);      /* the empty To slot on the Start screen */
+    --height-city-art-trip: var(--p-size-72); /* skyline band of a city card in a featured flow card */
+    --width-ask-queue-wide: var(--p-size-420); /* the ask queue with every ask of the flow and its state */
+    --width-briefing-airport: var(--p-size-176); /* the airport column of the briefing's destination and alternate lines */
+    --width-tool-chain-name: var(--p-size-176); /* the tool column of a flow's tool chain (Flows page) */
+    --width-aircraft-art: var(--p-size-120);    /* the outline of an aircraft in the booking sheet */
+    --app-header-h: var(--p-size-56);         /* flight header strip */
+
+    /* Round 12: the new organisation (Fly, Flows, Logbook, Settings) */
+    --width-pick-time: var(--p-size-56);      /* Fly: departure time column of a flight row */
+    --width-flow-line-name: var(--p-size-160);  /* Flows: app name column */
+    /* Round 13: a row's trail has three fixed columns, state | switch |
+       action, so they line up from row to row; an empty one keeps its width. */
+    --width-trail-state: var(--p-size-128);   /* state words ("Checking", "ID saved"), right-aligned */
+    --width-trail-switch: var(--p-size-56);   /* a switch */
+    --width-trail-action: var(--p-size-96);   /* one button: Account, Swap, Connect */
+    --width-card-action: var(--p-size-120);   /* the last button slot of a card's action pair */
+    --width-compare-cell: var(--p-size-160);  /* a value of a compare row (planned, loaded, difference) */
+    --width-route-airport: var(--p-size-72);  /* the departure of a route in a row (Logbook) */
+    /* Round 14: tips */
+    --size-tip: var(--p-size-16);             /* a tip's "i" (its hit area is --hit-min) */
+    --width-tip: var(--p-size-240);           /* a tip's popover */
+    --width-wallpaper-thumb: var(--p-size-160); /* Settings, Look: wallpaper thumbnail */
+    --size-mark-xl: var(--p-size-72);         /* the wayPoint mark on the lock screen and first run */
+    /* Round 17: the starting tiles wrap; airport search; the sign-in help */
+    --width-run-step: var(--p-size-176);      /* one tile of "Starting your apps", at least: tile, name and its state */
+    --width-airport-code: var(--p-size-56);   /* the ICAO column of an airport suggestion */
+    --height-airport-list: var(--p-size-360); /* the airport suggestions, at most, before they scroll */
+    --width-logbook-date: var(--p-size-96);   /* Logbook: the date column, at least ("25 Dec 2025") */
+    --width-logbook-time: var(--p-size-120);  /* Logbook: block time, at least ("1 h 54 min") */
+    --width-logbook-landing: var(--p-size-160); /* Logbook: landing rate and its band, at least */
+    --width-logbook-score: var(--p-size-96);  /* Logbook: score, at least ("Parts only") */
+
+    /* Radii */
+    --radius-sm: var(--p-radius-6);
+    --radius-md: var(--p-radius-10);
+    --radius-lg: var(--p-radius-14);
+    --radius-xl: var(--p-radius-22);
+    --radius-pill: var(--p-radius-pill);
+
+    /* Control heights and hit targets: desktop density */
+    --control-h-sm: var(--p-size-32);
+    --control-h-md: var(--p-size-36);
+    --control-h-lg: var(--p-size-40);
+    --hit-min: var(--p-size-32);
+    --hit-main: var(--p-size-40);
+    /* Fixed action bar: one main-size button plus 12 px above and below.
+     * 64 px desktop, 72 px touch. The toast viewport sits above it. */
+    --action-bar-h: calc(var(--hit-main) + var(--space-6));
+
+    /* Motion: opacity and transform only, 150 ms or less */
+    --duration-fast: var(--p-duration-100);
+    --duration-base: var(--p-duration-150);
+    /* The one exception to 150 ms: the owner asked for 300 ms for the booked aircraft on the wallpaper. */
+    --duration-scene: var(--p-duration-300);
+    --ease-out: var(--p-ease-out);
+    --ease-in-out: var(--p-ease-in-out);
+    /* Not a motion: how long a mouse rests on a tip's "i" before it opens */
+    --delay-tip: var(--p-duration-500);
+    /* Panels over a wallpaper (round 15): how solid cards, lists and bars are,
+       set in Settings > Look. 100 % is solid; the slider stops at 70 % so text
+       on a panel keeps its contrast over any picture (the tint sits under it too). */
+    --panel-opacity: 100%;
+    --panel-opacity-min: 70%;
+    /* Motion (round 15): three small movements, nothing else moves.
+       working: the ring on the one step being done turns, one turn per 1.2 s, linear;
+       a finished step fades in its tick in 150 ms; the progress bar slides in 300 ms.
+       changed: an updated value holds a soft accent fill for 2 s, then fades over 600 ms.
+       progress: a countdown ring empties linearly; at zero a tick shows for 1 s.
+       Reduced motion: the same states, no movement (see the media query below). */
+    --motion-working-turn: var(--p-duration-1200);
+    --motion-tick-in: var(--p-duration-150);
+    --motion-bar-slide: var(--p-duration-300);
+    --motion-changed-hold: var(--p-duration-2000);
+    --motion-changed-fade: var(--p-duration-600);
+    --motion-done-hold: var(--p-duration-1000);
+    /* Motion (round 16): the tools start. One-shots 300 to 400 ms; the only loops are
+       breathe 2.4 s, arc 1.2 s and the skeleton shimmer 1.6 s, none faster than 1.2 s. */
+    --motion-breathe: var(--p-duration-2400);
+    --motion-arc-turn: var(--motion-working-turn);
+    --motion-tick-draw: var(--p-duration-300);
+    --motion-line-fill: var(--p-duration-300);
+    --motion-shake: var(--p-duration-300);
+    --motion-print: var(--p-duration-400);
+    --motion-tear: var(--p-duration-400);
+    --motion-shimmer: var(--p-duration-1600);
+    --ease-linear: var(--p-ease-linear);
+
+    /* Layers */
+    --z-base: var(--p-z-0);
+    --z-raised: var(--p-z-10);
+    --z-sticky: var(--p-z-100);
+    --z-action-bar: var(--p-z-200);
+    --z-banner: var(--p-z-300);
+    --z-backdrop: var(--p-z-400);
+    --z-dialog: var(--p-z-500);
+    --z-popover: var(--p-z-600);
+    --z-toast: var(--p-z-700);
+    --z-tooltip: var(--p-z-800);
+
+    /* Focus ring */
+    --focus-ring-width: var(--p-size-2);
+    --focus-ring-offset: var(--p-size-2);
+    --focus-ring: var(--focus-ring-width) solid var(--color-focus-ring);
+
+    --opacity-disabled: var(--p-opacity-disabled);
+  }
+
+  /* Touch density: 44 px targets, 48 px for main actions */
+  @media (pointer: coarse) {
+    :root:not([data-density="compact"]) {
+      --control-h-sm: var(--p-size-44);
+      --control-h-md: var(--p-size-44);
+      --control-h-lg: var(--p-size-48);
+      --hit-min: var(--p-size-44);
+      --hit-main: var(--p-size-48);
+      --action-bar-h: calc(var(--hit-main) + var(--space-6));
+      /* Round 16 (review 16): at arm's length the type is one step larger: caption 13, label 14, body 16. */
+      --type-caption-size: var(--p-text-13);     --type-caption-leading: var(--p-leading-13);
+      --type-label-size: var(--p-text-14);       --type-label-leading: var(--p-leading-14);
+      --type-body-size: var(--p-text-16);        --type-body-leading: var(--p-leading-16);
+    }
+  }
+  [data-density="touch"] {
+    --control-h-sm: var(--p-size-44);
+    --control-h-md: var(--p-size-44);
+    --control-h-lg: var(--p-size-48);
+    --hit-min: var(--p-size-44);
+    --hit-main: var(--p-size-48);
+    --action-bar-h: calc(var(--hit-main) + var(--space-6));
+    /* Round 16 (review 16): at arm's length the type is one step larger: caption 13, label 14, body 16. */
+    --type-caption-size: var(--p-text-13);     --type-caption-leading: var(--p-leading-13);
+    --type-label-size: var(--p-text-14);       --type-label-leading: var(--p-leading-14);
+    --type-body-size: var(--p-text-16);        --type-body-leading: var(--p-leading-16);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    :root {
+      --duration-fast: var(--p-duration-0);
+      --duration-base: var(--p-duration-0);
+      --motion-tick-in: var(--p-duration-0);
+      --motion-bar-slide: var(--p-duration-0);
+      --motion-changed-fade: var(--p-duration-0);
+      --duration-scene: var(--p-duration-0);
+      --motion-breathe: var(--p-duration-0);
+      --motion-arc-turn: var(--p-duration-0);
+      --motion-tick-draw: var(--p-duration-0);
+      --motion-line-fill: var(--p-duration-0);
+      --motion-shake: var(--p-duration-0);
+      --motion-print: var(--p-duration-0);
+      --motion-tear: var(--p-duration-0);
+      --motion-shimmer: var(--p-duration-0);
+    }
+  }
+
+  /* The app's own Reduce movement switch (Settings, Look) does the same as the system setting. */
+  :root[data-motion="reduced"] {
+      --duration-fast: var(--p-duration-0);
+      --duration-base: var(--p-duration-0);
+      --motion-tick-in: var(--p-duration-0);
+      --motion-bar-slide: var(--p-duration-0);
+      --motion-changed-fade: var(--p-duration-0);
+      --duration-scene: var(--p-duration-0);
+      --motion-breathe: var(--p-duration-0);
+      --motion-arc-turn: var(--p-duration-0);
+      --motion-tick-draw: var(--p-duration-0);
+      --motion-line-fill: var(--p-duration-0);
+      --motion-shake: var(--p-duration-0);
+      --motion-print: var(--p-duration-0);
+      --motion-tear: var(--p-duration-0);
+      --motion-shimmer: var(--p-duration-0);
+  }
+
+  /* ================================================================
+   * 3. THEME: DARK (default when the system gives no preference)
+   * ================================================================ */
+  :root,
+  [data-theme="dark"] {
+    color-scheme: dark;
+
+    /* Surfaces */
+    --color-bg-app: var(--p-gray-950);
+    --color-bg-sunken: var(--p-gray-950);
+    /* Round 16 (review 11): one step up, so a card stands off the page (1.04:1 was too little). */
+    --color-surface-card-base: var(--p-gray-900);
+    --color-surface-card: color-mix(in srgb, var(--color-surface-card-base) var(--panel-opacity), transparent);
+    --color-surface-raised: var(--p-gray-875);
+    --color-surface-hover: var(--p-gray-800);
+    --color-surface-pressed: var(--p-gray-750);
+    --color-surface-overlay: var(--p-gray-875);
+    --color-surface-disabled: var(--p-gray-850);
+    --color-surface-inverse: var(--p-gray-250);
+    --color-highlight-bg: var(--p-gray-850);
+    --color-skeleton: var(--p-gray-850);
+    --color-track: var(--p-gray-750);
+    --color-scrim: var(--p-scrim-dark);
+
+    /* Text */
+    --color-text: var(--p-gray-250);
+    --color-text-muted: var(--p-gray-300);
+    --color-text-faint: var(--p-gray-400);
+    --color-tip-trigger: var(--color-text-faint); /* a tip's "i": faint, an icon (3:1 is enough) */
+    /* Round 16 (review 21): a held registration must still be read; 3.1:1 was too faint. */
+    --color-text-disabled: var(--p-gray-450);
+    --color-text-inverse: var(--p-gray-925);
+    --color-text-on-accent: var(--p-blue-ink);
+    --color-text-on-danger: var(--p-red-ink);
+
+    /* Borders */
+    --color-border-subtle: var(--p-gray-850);
+    --color-border: var(--p-gray-750);
+    --color-border-control: var(--p-gray-500);
+    --color-border-strong: var(--p-gray-400);
+
+    /* Accent: interaction only */
+    --color-accent: var(--p-blue-300);
+    --color-accent-hover: var(--p-blue-200);
+    --color-accent-pressed: var(--p-blue-400);
+    --color-accent-text: var(--p-blue-300);
+    --color-accent-subtle: var(--p-blue-950);
+    --color-accent-border: var(--p-blue-850);
+    --color-focus-ring: var(--p-blue-300);
+
+    /* Status */
+    --color-status-ok-fg: var(--p-green-300);
+    --color-status-ok-bg: var(--p-green-950);
+    --color-status-ok-border: var(--p-green-850);
+    --color-status-needs-you-fg: var(--p-violet-300);
+    --color-status-needs-you-bg: var(--p-violet-950);
+    --color-status-needs-you-border: var(--p-violet-850);
+    --color-status-mismatch-fg: var(--p-amber-300);
+    --color-status-mismatch-bg: var(--p-amber-950);
+    --color-status-mismatch-border: var(--p-amber-850);
+    --color-status-not-connected-fg: var(--p-gray-300);
+    --color-status-not-connected-bg: var(--p-gray-875);
+    --color-status-not-connected-border: var(--p-gray-700);
+    /* In progress ("Starting…", "Checking…") is neutral, not a hue: a
+       cyan beside the blue accent read as pressable (review m4). The
+       static loader icon and the "…" word carry the state. */
+    --color-status-running-fg: var(--p-gray-300);
+    --color-status-running-bg: var(--p-gray-875);
+    --color-status-running-border: var(--p-gray-700);
+    --color-status-info-fg: var(--p-steel-300);
+    --color-status-info-bg: var(--p-steel-950);
+    --color-status-info-border: var(--p-steel-850);
+
+    /* Danger: failed steps, errors, destructive actions */
+    --color-danger-fg: var(--p-red-300);
+    --color-danger-bg: var(--p-red-950);
+    --color-danger-border: var(--p-red-850);
+    --color-danger-solid: var(--p-red-300);
+    --color-danger-solid-hover: var(--p-red-250);
+
+    /* Tool tints: icon tile background and glyph */
+    --color-tint-slate-bg: var(--p-tint-slate-950);
+    --color-tint-slate-fg: var(--p-tint-slate-300);
+    --color-tint-azure-bg: var(--p-tint-azure-950);
+    --color-tint-azure-fg: var(--p-tint-azure-300);
+    --color-tint-cyan-bg: var(--p-tint-cyan-950);
+    --color-tint-cyan-fg: var(--p-tint-cyan-300);
+    --color-tint-teal-bg: var(--p-tint-teal-950);
+    --color-tint-teal-fg: var(--p-tint-teal-300);
+    --color-tint-olive-bg: var(--p-tint-olive-950);
+    --color-tint-olive-fg: var(--p-tint-olive-300);
+    --color-tint-sand-bg: var(--p-tint-sand-950);
+    --color-tint-sand-fg: var(--p-tint-sand-300);
+    --color-tint-copper-bg: var(--p-tint-copper-950);
+    --color-tint-copper-fg: var(--p-tint-copper-300);
+    --color-tint-rose-bg: var(--p-tint-rose-950);
+    --color-tint-rose-fg: var(--p-tint-rose-300);
+    --color-tint-plum-bg: var(--p-tint-plum-950);
+    --color-tint-plum-fg: var(--p-tint-plum-300);
+    --color-tint-indigo-bg: var(--p-tint-indigo-950);
+    --color-tint-indigo-fg: var(--p-tint-indigo-300);
+
+    /* Skylines: sky gradient, far hills, building mass, landmark, accent strokes, sun or moon */
+    --color-skyline-sky-top: var(--p-night-sky-top);
+    --color-skyline-sky-bottom: var(--p-night-sky-bottom);
+    --color-skyline-far: var(--p-night-far);
+    --color-skyline-mass: var(--p-night-mass);
+    --color-skyline-landmark: var(--p-night-landmark);
+    --color-skyline-accent: var(--p-night-accent);
+    --color-skyline-disc: var(--p-night-disc);
+
+    /* Charts: grid (decoration), axis and tick marks, four series, the
+       band behind a healthy or goal range, the heat ramp, the map's land.
+       A series is never told apart by colour alone: shape, dash, pattern
+       or a direct label carries it too. */
+    --color-chart-grid: var(--p-gray-800);
+    --color-chart-axis: var(--p-gray-400);
+    --color-chart-series-1: var(--p-steel-300);
+    --color-chart-series-2: var(--p-tint-teal-300);
+    --color-chart-series-3: var(--p-tint-sand-300);
+    --color-chart-series-4: var(--p-tint-plum-300);
+    --color-chart-band-bg: var(--p-green-950);
+    --color-chart-band-edge: var(--p-green-850);
+    --color-chart-heat-1: var(--p-heat-night-1);
+    --color-chart-heat-2: var(--p-heat-night-2);
+    --color-chart-heat-3: var(--p-heat-night-3);
+    --color-chart-heat-4: var(--p-heat-night-4);
+    --color-chart-land: var(--p-gray-850);
+
+    /* Elevation */
+    --shadow-raised: var(--p-shadow-dark-1);
+    --shadow-overlay: var(--p-shadow-dark-2);
+    --shadow-dialog: var(--p-shadow-dark-3);
+  }
+
+  /* ================================================================
+   * 4. THEME: LIGHT
+   *    Copy A: System appearance on a light device.
+   *    Copy B: forced Light. Keep A and B identical.
+   * ================================================================ */
+  @media (prefers-color-scheme: light) {
+    :root:not([data-theme]) {
+      color-scheme: light;
+
+      /* Surfaces */
+      /* Round 16 (review 11): the page one step darker, so a white card stands off it. */
+      --color-bg-app: var(--p-gray-100);
+      --color-bg-sunken: var(--p-gray-25);
+      --color-surface-card-base: var(--p-gray-0);
+      --color-surface-card: color-mix(in srgb, var(--color-surface-card-base) var(--panel-opacity), transparent);
+      --color-surface-raised: var(--p-gray-0);
+      --color-surface-hover: var(--p-gray-150);
+      --color-surface-pressed: var(--p-gray-150);
+      --color-surface-overlay: var(--p-gray-0);
+      --color-surface-disabled: var(--p-gray-50);
+      --color-surface-inverse: var(--p-gray-850);
+      --color-highlight-bg: var(--p-gray-100);
+      --color-skeleton: var(--p-gray-100);
+      --color-track: var(--p-gray-150);
+      --color-scrim: var(--p-scrim-light);
+
+      /* Text */
+      --color-text: var(--p-gray-875);
+      --color-text-muted: var(--p-gray-600);
+      --color-text-faint: var(--p-gray-550); /* 4.5:1 on the lighter hover of review 11 */
+      --color-tip-trigger: var(--color-text-faint);
+      --color-text-disabled: var(--p-gray-450);
+      --color-text-inverse: var(--p-gray-250);
+      --color-text-on-accent: var(--p-gray-0);
+      --color-text-on-danger: var(--p-gray-0);
+
+      /* Borders */
+      --color-border-subtle: var(--p-gray-100);
+      --color-border: var(--p-gray-150);
+      --color-border-control: var(--p-gray-450);
+      --color-border-strong: var(--p-gray-550);
+
+      /* Accent: interaction only */
+      --color-accent: var(--p-blue-600);
+      --color-accent-hover: var(--p-blue-700);
+      --color-accent-pressed: var(--p-blue-800);
+      --color-accent-text: var(--p-blue-700);
+      --color-accent-subtle: var(--p-blue-50);
+      --color-accent-border: var(--p-blue-250);
+      --color-focus-ring: var(--p-blue-600);
+
+      /* Status */
+      --color-status-ok-fg: var(--p-green-700);
+      --color-status-ok-bg: var(--p-green-50);
+      --color-status-ok-border: var(--p-green-200);
+      --color-status-needs-you-fg: var(--p-violet-700);
+      --color-status-needs-you-bg: var(--p-violet-50);
+      --color-status-needs-you-border: var(--p-violet-200);
+      --color-status-mismatch-fg: var(--p-amber-700);
+      --color-status-mismatch-bg: var(--p-amber-50);
+      --color-status-mismatch-border: var(--p-amber-200);
+      --color-status-not-connected-fg: var(--p-gray-600);
+      --color-status-not-connected-bg: var(--p-gray-50);
+      --color-status-not-connected-border: var(--p-gray-200);
+      --color-status-running-fg: var(--p-gray-600);
+      --color-status-running-bg: var(--p-gray-50);
+      --color-status-running-border: var(--p-gray-200);
+      --color-status-info-fg: var(--p-steel-700);
+      --color-status-info-bg: var(--p-steel-50);
+      --color-status-info-border: var(--p-steel-200);
+
+      /* Danger */
+      --color-danger-fg: var(--p-red-700);
+      --color-danger-bg: var(--p-red-50);
+      --color-danger-border: var(--p-red-200);
+      --color-danger-solid: var(--p-red-600);
+      --color-danger-solid-hover: var(--p-red-700);
+
+      /* Tool tints: icon tile background and glyph */
+      --color-tint-slate-bg: var(--p-tint-slate-50);
+      --color-tint-slate-fg: var(--p-tint-slate-700);
+      --color-tint-azure-bg: var(--p-tint-azure-50);
+      --color-tint-azure-fg: var(--p-tint-azure-700);
+      --color-tint-cyan-bg: var(--p-tint-cyan-50);
+      --color-tint-cyan-fg: var(--p-tint-cyan-700);
+      --color-tint-teal-bg: var(--p-tint-teal-50);
+      --color-tint-teal-fg: var(--p-tint-teal-700);
+      --color-tint-olive-bg: var(--p-tint-olive-50);
+      --color-tint-olive-fg: var(--p-tint-olive-700);
+      --color-tint-sand-bg: var(--p-tint-sand-50);
+      --color-tint-sand-fg: var(--p-tint-sand-700);
+      --color-tint-copper-bg: var(--p-tint-copper-50);
+      --color-tint-copper-fg: var(--p-tint-copper-700);
+      --color-tint-rose-bg: var(--p-tint-rose-50);
+      --color-tint-rose-fg: var(--p-tint-rose-700);
+      --color-tint-plum-bg: var(--p-tint-plum-50);
+      --color-tint-plum-fg: var(--p-tint-plum-700);
+      --color-tint-indigo-bg: var(--p-tint-indigo-50);
+      --color-tint-indigo-fg: var(--p-tint-indigo-700);
+
+      /* Skylines: sky gradient, far hills, building mass, landmark, accent strokes, sun or moon */
+      --color-skyline-sky-top: var(--p-day-sky-top);
+      --color-skyline-sky-bottom: var(--p-day-sky-bottom);
+      --color-skyline-far: var(--p-day-far);
+      --color-skyline-mass: var(--p-day-mass);
+      --color-skyline-landmark: var(--p-day-landmark);
+      --color-skyline-accent: var(--p-day-accent);
+      --color-skyline-disc: var(--p-day-disc);
+
+      /* Charts: grid (decoration), axis and tick marks, four series, the
+         band behind a healthy or goal range, the heat ramp, the map's land.
+         A series is never told apart by colour alone: shape, dash, pattern
+         or a direct label carries it too. */
+      --color-chart-grid: var(--p-gray-150);
+      --color-chart-axis: var(--p-gray-500);
+      --color-chart-series-1: var(--p-steel-700);
+      --color-chart-series-2: var(--p-tint-teal-700);
+      --color-chart-series-3: var(--p-tint-sand-700);
+      --color-chart-series-4: var(--p-tint-plum-700);
+      --color-chart-band-bg: var(--p-green-50);
+      --color-chart-band-edge: var(--p-green-200);
+      --color-chart-heat-1: var(--p-heat-day-1);
+      --color-chart-heat-2: var(--p-heat-day-2);
+      --color-chart-heat-3: var(--p-heat-day-3);
+      --color-chart-heat-4: var(--p-heat-day-4);
+      --color-chart-land: var(--p-gray-100);
+
+      /* Elevation */
+      --shadow-raised: var(--p-shadow-light-1);
+      --shadow-overlay: var(--p-shadow-light-2);
+      --shadow-dialog: var(--p-shadow-light-3);
+    }
+  }
+
+  [data-theme="light"] {
+    color-scheme: light;
+
+    /* Surfaces */
+    /* Round 16 (review 11): the page one step darker, so a white card stands off it. */
+    --color-bg-app: var(--p-gray-100);
+    --color-bg-sunken: var(--p-gray-25);
+    --color-surface-card-base: var(--p-gray-0);
+    --color-surface-card: color-mix(in srgb, var(--color-surface-card-base) var(--panel-opacity), transparent);
+    --color-surface-raised: var(--p-gray-0);
+    --color-surface-hover: var(--p-gray-150);
+    --color-surface-pressed: var(--p-gray-150);
+    --color-surface-overlay: var(--p-gray-0);
+    --color-surface-disabled: var(--p-gray-50);
+    --color-surface-inverse: var(--p-gray-850);
+    --color-highlight-bg: var(--p-gray-100);
+    --color-skeleton: var(--p-gray-100);
+    --color-track: var(--p-gray-150);
+    --color-scrim: var(--p-scrim-light);
+
+    /* Text */
+    --color-text: var(--p-gray-875);
+    --color-text-muted: var(--p-gray-600);
+    --color-text-faint: var(--p-gray-550); /* 4.5:1 on the lighter hover of review 11 */
+    --color-tip-trigger: var(--color-text-faint);
+    --color-text-disabled: var(--p-gray-450);
+    --color-text-inverse: var(--p-gray-250);
+    --color-text-on-accent: var(--p-gray-0);
+    --color-text-on-danger: var(--p-gray-0);
+
+    /* Borders */
+    --color-border-subtle: var(--p-gray-100);
+    --color-border: var(--p-gray-150);
+    --color-border-control: var(--p-gray-450);
+    --color-border-strong: var(--p-gray-550);
+
+    /* Accent: interaction only */
+    --color-accent: var(--p-blue-600);
+    --color-accent-hover: var(--p-blue-700);
+    --color-accent-pressed: var(--p-blue-800);
+    --color-accent-text: var(--p-blue-700);
+    --color-accent-subtle: var(--p-blue-50);
+    --color-accent-border: var(--p-blue-250);
+    --color-focus-ring: var(--p-blue-600);
+
+    /* Status */
+    --color-status-ok-fg: var(--p-green-700);
+    --color-status-ok-bg: var(--p-green-50);
+    --color-status-ok-border: var(--p-green-200);
+    --color-status-needs-you-fg: var(--p-violet-700);
+    --color-status-needs-you-bg: var(--p-violet-50);
+    --color-status-needs-you-border: var(--p-violet-200);
+    --color-status-mismatch-fg: var(--p-amber-700);
+    --color-status-mismatch-bg: var(--p-amber-50);
+    --color-status-mismatch-border: var(--p-amber-200);
+    --color-status-not-connected-fg: var(--p-gray-600);
+    --color-status-not-connected-bg: var(--p-gray-50);
+    --color-status-not-connected-border: var(--p-gray-200);
+    --color-status-running-fg: var(--p-gray-600);
+    --color-status-running-bg: var(--p-gray-50);
+    --color-status-running-border: var(--p-gray-200);
+    --color-status-info-fg: var(--p-steel-700);
+    --color-status-info-bg: var(--p-steel-50);
+    --color-status-info-border: var(--p-steel-200);
+
+    /* Danger */
+    --color-danger-fg: var(--p-red-700);
+    --color-danger-bg: var(--p-red-50);
+    --color-danger-border: var(--p-red-200);
+    --color-danger-solid: var(--p-red-600);
+    --color-danger-solid-hover: var(--p-red-700);
+
+    /* Tool tints: icon tile background and glyph */
+    --color-tint-slate-bg: var(--p-tint-slate-50);
+    --color-tint-slate-fg: var(--p-tint-slate-700);
+    --color-tint-azure-bg: var(--p-tint-azure-50);
+    --color-tint-azure-fg: var(--p-tint-azure-700);
+    --color-tint-cyan-bg: var(--p-tint-cyan-50);
+    --color-tint-cyan-fg: var(--p-tint-cyan-700);
+    --color-tint-teal-bg: var(--p-tint-teal-50);
+    --color-tint-teal-fg: var(--p-tint-teal-700);
+    --color-tint-olive-bg: var(--p-tint-olive-50);
+    --color-tint-olive-fg: var(--p-tint-olive-700);
+    --color-tint-sand-bg: var(--p-tint-sand-50);
+    --color-tint-sand-fg: var(--p-tint-sand-700);
+    --color-tint-copper-bg: var(--p-tint-copper-50);
+    --color-tint-copper-fg: var(--p-tint-copper-700);
+    --color-tint-rose-bg: var(--p-tint-rose-50);
+    --color-tint-rose-fg: var(--p-tint-rose-700);
+    --color-tint-plum-bg: var(--p-tint-plum-50);
+    --color-tint-plum-fg: var(--p-tint-plum-700);
+    --color-tint-indigo-bg: var(--p-tint-indigo-50);
+    --color-tint-indigo-fg: var(--p-tint-indigo-700);
+
+    /* Skylines: sky gradient, far hills, building mass, landmark, accent strokes, sun or moon */
+    --color-skyline-sky-top: var(--p-day-sky-top);
+    --color-skyline-sky-bottom: var(--p-day-sky-bottom);
+    --color-skyline-far: var(--p-day-far);
+    --color-skyline-mass: var(--p-day-mass);
+    --color-skyline-landmark: var(--p-day-landmark);
+    --color-skyline-accent: var(--p-day-accent);
+    --color-skyline-disc: var(--p-day-disc);
+
+    /* Charts: grid (decoration), axis and tick marks, four series, the
+       band behind a healthy or goal range, the heat ramp, the map's land.
+       A series is never told apart by colour alone: shape, dash, pattern
+       or a direct label carries it too. */
+    --color-chart-grid: var(--p-gray-150);
+    --color-chart-axis: var(--p-gray-500);
+    --color-chart-series-1: var(--p-steel-700);
+    --color-chart-series-2: var(--p-tint-teal-700);
+    --color-chart-series-3: var(--p-tint-sand-700);
+    --color-chart-series-4: var(--p-tint-plum-700);
+    --color-chart-band-bg: var(--p-green-50);
+    --color-chart-band-edge: var(--p-green-200);
+    --color-chart-heat-1: var(--p-heat-day-1);
+    --color-chart-heat-2: var(--p-heat-day-2);
+    --color-chart-heat-3: var(--p-heat-day-3);
+    --color-chart-heat-4: var(--p-heat-day-4);
+    --color-chart-land: var(--p-gray-100);
+
+    /* Elevation */
+    --shadow-raised: var(--p-shadow-light-1);
+    --shadow-overlay: var(--p-shadow-light-2);
+    --shadow-dialog: var(--p-shadow-light-3);
+  }
+}

@@ -1,0 +1,243 @@
+using WayPoint.Core.Network;
+using WayPoint.Core.Plans;
+using WayPoint.Core.Recording;
+using WayPoint.Core.Setup;
+using static WayPoint.Tests.Support;
+
+namespace WayPoint.Tests;
+
+public sealed class NetworkFlowTests
+{
+    private static readonly PlanSummary Plan = Plans.Read("matching.json").Plan;
+    private static readonly VatsimId Id = VatsimId.Parse("9000001")!;
+    private static readonly StartInfo Start = new(Tools.SimBriefVatsim, "XEXA", "XEXB", At(0));
+    private static readonly Filing Attached = new("XAMPLE1", "XEXA", "XEXB", "XEXC", "25000", "XTWN", "XAAAB XAAAC XAAAD XAAAE", At(40));
+
+    private readonly NetworkFlow _flow = new("flight");
+
+    private static NetworkPilot Pilot(string callsign = "XAMPLE1", string? squawk = "4021", Filing? plan = null) =>
+        new(Id.Value, callsign, "2000", squawk, plan);
+
+    private void Feed(double at, NetworkPilot? pilot, double? stamp = null, params NetworkController[] controllers) =>
+        _flow.Apply(new(new VatsimRead<NetworkFeed>.Got(new(At(stamp ?? at), pilot is null ? [] : [pilot], controllers, []), At(at))),
+            Id, Plan, At(at));
+
+    private void Filings(double at, params Filing[] filings) =>
+        _flow.Apply(new(Filings: new VatsimRead<FilingList>.Got(new(filings), At(at))), Id, Plan, At(at));
+
+    private NetworkView View(double at, string? filingAsk = "open", bool closed = false) =>
+        _flow.View(Plan, Start, filingAsk, false, closed, new(Plan.Callsign, Plan.AircraftIcao), At(at));
+
+    [Fact]
+    public void The_badge_is_unknown_until_a_fresh_feed_and_again_after_a_minute()
+    {
+        Assert.Equal("unknown", View(0).State);
+        Feed(10, null);
+        Assert.Equal(("notConnected", (string?)null), (View(10).State, View(10).Why));
+        Feed(20, Pilot());
+        Assert.Equal(("online", "XAMPLE1"), (View(80).State, View(80).Callsign));
+        Assert.Equal(("unknown", (string?)null), (View(80.1).State, View(80.1).Callsign));
+        Assert.Null(View(80.1).Departure.Online);
+        Assert.Equal("unknown", View(20, closed: true).State);
+    }
+
+    [Fact]
+    public void A_feed_whose_stamp_stands_still_ages_and_a_silent_one_says_why()
+    {
+        Feed(10, Pilot(), stamp: 10);
+        Feed(60, Pilot(), stamp: 10);
+        Assert.Equal("unknown", View(71).State);
+        _flow.Apply(new(new VatsimRead<NetworkFeed>.NoAnswer(NoAnswerReason.Timeout)), Id, Plan, At(72));
+        Assert.Equal("VATSIM didn't answer in time.", View(72).Why);
+    }
+
+    [Fact]
+    public void Another_members_entry_is_not_the_pilot()
+    {
+        Feed(10, new("9000009", "XOTHER9", "2000", "1000", Attached));
+        Assert.Equal("notConnected", View(10).State);
+    }
+
+    [Theory]
+    [InlineData("4021", "4021")]
+    [InlineData("0000", null)]
+    [InlineData(null, null)]
+    public void A_squawk_of_zeros_is_none(string? assigned, string? shown)
+    {
+        Feed(10, Pilot(squawk: assigned));
+        Assert.Equal(shown, View(10).Squawk!.Assigned);
+    }
+
+    [Fact]
+    public void The_callsign_waits_until_connected_and_is_gone_when_connecting_was_passed_over()
+    {
+        Assert.Equal(("waiting", "once connected"), (_flow.CallsignCheck(Plan, false)!.State, _flow.CallsignCheck(Plan, false)!.Note));
+        Assert.Null(_flow.CallsignCheck(Plan, true));
+        Assert.Null(_flow.CallsignCheck(null, false));
+    }
+
+    [Fact]
+    public void The_callsign_waits_again_when_a_fresh_feed_drops_the_pilot()
+    {
+        Feed(10, Pilot(plan: Attached));
+        Assert.Equal("matches", _flow.CallsignCheck(Plan, false)!.State);
+        Feed(20, null);
+        Assert.Equal(("waiting", "once connected"), (_flow.CallsignCheck(Plan, false)!.State, _flow.CallsignCheck(Plan, false)!.Note));
+        _flow.Apply(new(new VatsimRead<NetworkFeed>.NoAnswer(NoAnswerReason.Timeout)), Id, Plan, At(30));
+        Assert.Equal("waiting", _flow.CallsignCheck(Plan, false)!.State);
+    }
+
+    [Fact]
+    public void A_corrected_id_drops_what_the_old_one_gave()
+    {
+        var other = VatsimId.Parse("9000002")!;
+        Assert.False(_flow.Bind(other, false));
+        _flow.Apply(new(new VatsimRead<NetworkFeed>.Got(new(At(10), [new(other.Value, "XOTHER9", "2000", "1000", Attached with { Callsign = "XOTHER9" })], [], []), At(10)),
+            Filings: new VatsimRead<FilingList>.Got(new([Attached with { Callsign = "XOTHER9" }]), At(10))), other, Plan, At(10));
+        Assert.Equal("XOTHER9", _flow.Filed!.Callsign);
+        Assert.True(_flow.Bind(Id, false));
+        Assert.Null(_flow.Filed);
+        Assert.Empty(_flow.Records());
+        Feed(20, null);
+        Filings(21, Attached);
+        Assert.Equal("XAMPLE1", _flow.Filed!.Callsign);
+        Assert.False(_flow.Bind(Id, false));
+    }
+
+    [Fact]
+    public void Binding_drops_only_a_known_id_replaced_by_another_known_one()
+    {
+        var other = VatsimId.Parse("9000002")!;
+        Feed(10, Pilot(plan: Attached));
+        Assert.False(_flow.Bind(null, false));
+        Assert.False(_flow.BoundTo(Id));
+        Assert.NotEmpty(_flow.Records());
+        Assert.False(_flow.Bind(Id, false));
+        Assert.True(_flow.Bind(other, false));
+        Assert.Empty(_flow.Records());
+    }
+
+    [Fact]
+    public void A_finished_flight_is_never_rebound()
+    {
+        Assert.False(_flow.Bind(Id, false));
+        Feed(10, Pilot(plan: Attached));
+        Assert.False(_flow.Bind(VatsimId.Parse("9000002")!, true));
+        Assert.True(_flow.BoundTo(Id));
+        Assert.NotEmpty(_flow.Records());
+    }
+
+    [Fact]
+    public void The_callsign_matches_only_with_a_plan_attached()
+    {
+        Feed(10, Pilot());
+        var check = _flow.CallsignCheck(Plan, false)!;
+        Assert.Equal(("differs", "XAMPLE1 on VATSIM with no flight plan"), (check.State, check.Note));
+        Feed(25, Pilot(plan: Attached));
+        Assert.Equal("matches", _flow.CallsignCheck(Plan, false)!.State);
+    }
+
+    [Fact]
+    public void Another_callsign_differs_against_the_filed_one()
+    {
+        Filings(40, Attached);
+        Feed(50, Pilot("XAMPLE2", plan: Attached with { Callsign = "XAMPLE2", FiledAt = At(45) }));
+        var check = _flow.CallsignCheck(Plan, false)!;
+        Assert.Equal(("differs", "XAMPLE2 on VATSIM, filed XAMPLE1"), (check.State, check.Note));
+    }
+
+    [Fact]
+    public void A_plan_amended_while_connected_keeps_the_filed_callsign()
+    {
+        Filings(40, Attached);
+        Feed(50, Pilot("XAMPLE2", plan: Attached with { Callsign = "XAMPLE2", Altitude = "24000", FiledAt = At(45) }));
+        Assert.Equal(("24000", "XAMPLE1"), (_flow.Filed!.Altitude, _flow.Filed.Callsign));
+        Assert.Equal("differs", _flow.CallsignCheck(Plan, false)!.State);
+    }
+
+    [Fact]
+    public void Only_a_filing_made_after_the_plan_is_taken_and_a_refiling_of_the_same_keeps_its_time()
+    {
+        Filings(41, Attached with { FiledAt = Plan.MadeAt.AddMinutes(-20) });
+        Assert.Null(_flow.Filed);
+        Assert.Equal("waiting", _flow.FilingCheck(Plan, false)!.State);
+        Assert.Null(_flow.FilingCheck(Plan, true));
+
+        Filings(50, Attached with { Altitude = "24000", FiledAt = At(35) }, Attached, Attached with { FiledAt = At(50) });
+        Assert.Equal((At(40), "25000"), (_flow.Filed!.FiledAt!.Value, _flow.Filed.Altitude));
+        Assert.Equal("matches", _flow.FilingCheck(Plan, false)!.State);
+
+        // An older one read again never replaces it.
+        Filings(60, Attached with { Altitude = "24000", FiledAt = At(35) });
+        Assert.Equal("25000", _flow.Filed!.Altitude);
+    }
+
+    [Fact]
+    public void The_plan_a_connected_pilot_carries_is_not_a_filing_by_itself()
+    {
+        // Its time is when the position was last updated, so an old plan would look newly filed.
+        Feed(50, Pilot(plan: Attached with { FiledAt = At(50) }));
+        Assert.Null(_flow.Filed);
+    }
+
+    [Fact]
+    public void Check_again_is_pending_until_a_filing_read_answers()
+    {
+        _flow.CheckAgain();
+        Feed(10, null);
+        Assert.True(View(10).Filing.Reading);
+        _flow.Apply(new(Filings: new VatsimRead<FilingList>.NoAnswer(NoAnswerReason.Refused)), Id, Plan, At(11));
+        Assert.False(View(11).Filing.Reading);
+    }
+
+    [Fact]
+    public void The_airports_say_their_atis_runway_and_who_is_online()
+    {
+        Feed(10, null, controllers: [new("XEXA_TWR", "120.500"), new("XEXA_ATIS", "127.000"), new("XEXA_X_CTR", "128.000"), new("XEXB_APP", "124.200")]);
+        _flow.Apply(new(Atis: new VatsimRead<AtisList>.Got(new(
+        [
+            new("XEXA_ATIS", "B", "RUNWAY IN USE 27."), new("XEXA_D_ATIS", "C", "DEPARTURE RUNWAY 16."),
+        ]), At(10))), Id, Plan, At(10));
+
+        var view = View(10);
+        Assert.Equal(("online", "C"), (view.Departure.Atis.State, view.Departure.Atis.Letter));
+        Assert.Equal((true, "16"), (view.Departure.SameAsPlan!.Value, view.Departure.PlannedRunway));
+        Assert.Equal([new("XEXA Tower", "120.500"), new OnlineView("XEXA_X_CTR", "128.000")], view.Departure.Online!);
+        Assert.Equal(("none", (bool?)null), (view.Arrival!.Atis.State, view.Arrival.SameAsPlan));
+        Assert.Equal("cantTell", View(70.1).Departure.Atis.State);
+    }
+
+    [Fact]
+    public void The_records_keep_callsign_and_times_never_the_id_and_are_taken_up_again()
+    {
+        Filings(40, Attached);
+        Feed(100, Pilot(plan: Attached));
+        Feed(200, null);
+
+        var records = _flow.Records();
+        Assert.Equal(["vatsimFiling", "vatsimConnected", "vatsimDisconnected"], records.Select(r => r.Kind));
+        Assert.Equal([At(40), At(100), At(200)], records.Select(r => r.At));
+        Assert.All(records, r => Assert.DoesNotContain(Id.Value, r.Detail));
+
+        var again = new NetworkFlow("flight");
+        again.Restore(records);
+        Assert.Equal(_flow.Filed, again.Filed);
+        Assert.Equal(records, again.Records());
+        Assert.Equal("matches", again.CallsignCheck(Plan, false)!.State);
+    }
+
+    [Fact]
+    public void A_connection_seen_this_run_is_not_undone_by_the_files_disconnect_time()
+    {
+        Feed(100, Pilot(plan: Attached));
+        Feed(200, null);
+        var records = _flow.Records();
+
+        var again = new NetworkFlow("flight");
+        again.Apply(new(new VatsimRead<NetworkFeed>.Got(new(At(300), [Pilot(plan: Attached)], [], []), At(300))), Id, Plan, At(300));
+        again.Restore(records);
+        again.Apply(new(new VatsimRead<NetworkFeed>.Got(new(At(400), [], [], []), At(400))), Id, Plan, At(400));
+
+        Assert.DoesNotContain(again.Records(), r => r.Kind == "vatsimDisconnected" && r.At == At(200));
+    }
+}

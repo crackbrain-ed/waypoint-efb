@@ -1,0 +1,551 @@
+using System.Collections.Concurrent;
+using System.Threading.Channels;
+using WayPoint.App;
+using WayPoint.Core.Recording;
+using WayPoint.Core.Session;
+using WayPoint.Core.Sim;
+using WayPoint.Core.Stages;
+
+namespace WayPoint.Tests;
+
+public class SampleAssemblerTests
+{
+    private static IEnumerable<SimField> Numbers => SimVariables.All.Where(v => v.Unit is not null).Select(v => v.Field);
+
+    private static SimSample? Round(SampleAssembler a, params SimField[] leaveOut)
+    {
+        SimSample? done = null;
+        foreach (var field in Numbers.Except(leaveOut)) done = a.Set(field, 1, Support.T0) ?? done;
+        return done;
+    }
+
+    [Fact]
+    public void A_full_round_gives_one_sample()
+    {
+        var a = new SampleAssembler();
+        a.SetText(SimField.Title, "Example Twinjet");
+        var s = Round(a)!;
+        Assert.Equal(("Example Twinjet", 1d, true), (s.AircraftTitle, s.Latitude, s.OnGround));
+        Assert.Equal(0.45359237, s.FuelKg!.Value, 8);
+    }
+
+    [Fact]
+    public void The_touchdown_values_are_kept_raw()
+    {
+        var a = new SampleAssembler();
+        a.Set(SimField.TouchdownVelocity, -2.5, Support.T0);
+        a.Set(SimField.TouchdownPitch, -3.2, Support.T0);
+        a.Set(SimField.TouchdownBank, 1.1, Support.T0);
+        var s = Round(a, SimField.TouchdownVelocity, SimField.TouchdownPitch, SimField.TouchdownBank)!;
+        Assert.Equal((-2.5, -3.2, 1.1), (s.TouchdownVelocityFps, s.TouchdownPitchDeg, s.TouchdownBankDeg));
+    }
+
+    [Fact]
+    public void Missing_is_null()
+    {
+        var a = new SampleAssembler();
+        Round(a);
+        Assert.Null(Round(a, SimField.FuelWeight));
+        var s = a.Set(SimField.Latitude, 2, Support.T0)!;
+        Assert.Null(s.FuelKg);
+        Assert.Equal(1, s.Latitude);
+    }
+
+    [Theory]
+    [InlineData(double.NaN)]
+    [InlineData(double.PositiveInfinity)]
+    [InlineData(91)]
+    public void Unusable_is_null(double value)
+    {
+        var a = new SampleAssembler();
+        a.Set(SimField.Latitude, value, Support.T0);
+        Assert.Null(Round(a, SimField.Latitude)!.Latitude);
+    }
+
+    [Fact]
+    public void A_round_older_than_two_seconds_is_dropped()
+    {
+        var a = new SampleAssembler();
+        a.Set(SimField.Latitude, 1, Support.T0);
+        a.Set(SimField.Longitude, 2, Support.T0.AddSeconds(2.1));
+        // The repeat ends the round 1 s later: it holds nothing from before the silence.
+        var s = a.Set(SimField.Longitude, 3, Support.T0.AddSeconds(3.1))!;
+        Assert.Equal((null, 2d), (s.Latitude, s.Longitude));
+    }
+
+    [Fact]
+    public void Empty_differs_from_not_read_and_texts_are_trimmed()
+    {
+        var a = new SampleAssembler();
+        a.SetText(SimField.AtcId, "");
+        a.SetText(SimField.AtcModel, "  XTWN ");
+        var s = Round(a)!;
+        Assert.Equal(("", "XTWN", null), (s.AtcId, s.AtcModel, s.AtcAirline));
+    }
+
+    [Fact]
+    public void A_rejected_text_reads_null_and_texts_do_not_complete_a_round()
+    {
+        var a = new SampleAssembler();
+        a.SetText(SimField.AtcId, "X-EXMP");
+        a.Reject(SimField.AtcId);
+        a.SetText(SimField.AtcId, "X-EXMP");
+        Assert.Null(a.Set(SimField.AtcId, 1, Support.T0));
+        Assert.Null(Round(a)!.AtcId);
+    }
+
+    [Fact]
+    public void A_flight_load_clears_the_atc_strings_but_not_the_title()
+    {
+        var a = new SampleAssembler();
+        a.SetText(SimField.Title, "Example Twinjet");
+        a.SetText(SimField.AtcId, "X-EXMP");
+        a.ClearAtc();
+        var s = Round(a)!;
+        Assert.Equal(("Example Twinjet", null), (s.AircraftTitle, s.AtcId));
+    }
+
+    private static SimSample RoundAt(SampleAssembler a, double seconds)
+    {
+        SimSample? done = null;
+        foreach (var v in SimVariables.All.Where(v => v is { Unit: not null, Optional: false }))
+            done ??= a.Set(v.Field, v.Min <= 1 && v.Max >= 1 ? 1 : v.Min, DateTimeOffset.UnixEpoch.AddSeconds(seconds));
+        return done!;
+    }
+
+    [Theory]
+    [InlineData(1d, null, true)]
+    [InlineData(null, 1d, true)]
+    [InlineData(0d, 1d, true)]
+    [InlineData(0d, 0d, null)]
+    [InlineData(0d, null, null)]
+    [InlineData(null, null, null)]
+    public void Either_parking_brake_variable_reading_1_is_set_and_nothing_is_released(double? stock, double? own, bool? set)
+    {
+        var a = new SampleAssembler();
+        if (stock is { } s) a.Set(SimField.ParkingBrake, s, DateTimeOffset.UnixEpoch);
+        if (own is { } o) a.Set(SimField.ParkingBrakeSwitch, o, DateTimeOffset.UnixEpoch);
+        // Optional: the round is complete without them.
+        Assert.Equal(set, RoundAt(a, 1).ParkingBrakeSet);
+    }
+
+    [Fact]
+    public void A_brake_value_is_kept_over_one_late_delivery_and_dropped_once_older_than_5_s()
+    {
+        var a = new SampleAssembler();
+        a.Set(SimField.ParkingBrakeSwitch, 1, DateTimeOffset.UnixEpoch);
+        Assert.Equal(true, RoundAt(a, 2).ParkingBrakeSet);
+        Assert.Equal(true, RoundAt(a, 5).ParkingBrakeSet);
+        Assert.Null(RoundAt(a, 5.5).ParkingBrakeSet);
+    }
+
+    [Fact]
+    public void A_flight_load_clears_the_parking_brake()
+    {
+        var a = new SampleAssembler();
+        a.Set(SimField.ParkingBrake, 1, DateTimeOffset.UnixEpoch);
+        a.ClearBrake();
+        Assert.Null(RoundAt(a, 1).ParkingBrakeSet);
+    }
+
+    [Fact]
+    public void A_rejected_variable_is_not_waited_for()
+    {
+        var a = new SampleAssembler();
+        a.Reject(SimField.Engine3);
+        a.Reject(SimField.Engine4);
+        var s = Round(a, SimField.Engine3, SimField.Engine4)!;
+        Assert.Equal([true, true, null, null], s.EnginesRunning);
+    }
+
+    private static SimSample End(SampleAssembler a, double seconds)
+    {
+        SimSample? done = null;
+        foreach (var field in Numbers.Where(f => f != SimField.GForce)) done = a.Set(field, 1, Support.At(seconds)) ?? done;
+        return done!;
+    }
+
+    [Fact]
+    public void The_peak_of_a_round_is_its_highest_value_and_is_cleared_with_the_sample()
+    {
+        var a = new SampleAssembler();
+        foreach (var (g, t) in new[] { (1.0, 0.1), (1.4, 0.4), (1.1, 0.9) }) Assert.Null(a.Set(SimField.GForce, g, Support.At(t)));
+        Assert.Equal(1.4, End(a, 1).PeakG);
+        Assert.Null(End(a, 2).PeakG);
+    }
+
+    [Fact]
+    public void A_peak_is_not_carried_over_a_silence_that_begins_after_a_sample()
+    {
+        var a = new SampleAssembler();
+        End(a, 0);
+        a.Set(SimField.GForce, 2, Support.At(0.1));
+        Assert.Null(End(a, 60).PeakG);
+        a.Set(SimField.GForce, 2, Support.At(61));
+        a.Set(SimField.GForce, 1.2, Support.At(70));
+        Assert.Equal(1.2, End(a, 70.5).PeakG);
+    }
+
+    [Fact]
+    public void A_clock_set_back_clears_the_peak()
+    {
+        var a = new SampleAssembler();
+        a.Set(SimField.GForce, 2, Support.At(100));
+        a.Set(SimField.GForce, 1.1, Support.At(50));
+        Assert.Equal(1.1, End(a, 50.5).PeakG);
+        a.Set(SimField.GForce, 2, Support.At(100));
+        Assert.Null(End(a, 60).PeakG);
+    }
+
+    [Fact]
+    public void A_rejected_peak_is_null_and_a_peak_alone_makes_no_sample()
+    {
+        var a = new SampleAssembler();
+        for (var i = 0; i < 100; i++) Assert.Null(a.Set(SimField.GForce, 1, Support.At(i / 40d)));
+        a.Reject(SimField.GForce);
+        a.Set(SimField.GForce, 2, Support.At(3));
+        Assert.Null(End(a, 3).PeakG);
+    }
+
+    [Fact]
+    public void The_new_values_reach_the_sample()
+    {
+        var a = new SampleAssembler();
+        var s = Round(a)!;
+        Assert.Equal((1, true, 1d, true, 1d, 1d, true), (s.FlapsIndex, s.GearDown, s.SimRate, s.Slew,
+            s.LocaliserNeedle, s.GlideSlopeNeedle, s.HasGlideSlope));
+        Assert.Equal(1d, s.PeakG);
+    }
+}
+
+public class SimVariablesTests
+{
+    [Fact]
+    public void Dead_variables_are_not_read()
+    {
+        var names = SimVariables.All.Select(v => v.Name).ToList();
+        foreach (var dead in new[] { "APU PCT RPM", "SPOILERS ARMED", "AUTOPILOT MASTER" })
+            Assert.DoesNotContain(dead, names);
+        Assert.Equal(40, names.Count);
+        // The stock brake variable read 0 all flight on the owner's aircraft: a 0 is never "released".
+        var assembler = new SampleAssembler();
+        var at = DateTimeOffset.UnixEpoch;
+        assembler.Set(SimField.ParkingBrake, 0, at);
+        assembler.Set(SimField.ParkingBrakeSwitch, 0, at);
+        SimSample? sample = null;
+        foreach (var v in SimVariables.All.Where(v => v is { Unit: not null, Optional: false }))
+            sample ??= assembler.Set(v.Field, 0, at);
+        Assert.Null(sample!.ParkingBrakeSet);
+        Assert.All(SimVariables.All, v => Assert.Same(v, SimVariables.Get(v.Field)));
+    }
+
+    [Fact]
+    public void The_text_variables_come_last_and_have_no_unit()
+    {
+        var atc = new[] { SimField.AtcModel, SimField.AtcType, SimField.AtcId, SimField.AtcAirline, SimField.AtcFlightNumber };
+        Assert.Equal(["ATC MODEL", "ATC TYPE", "ATC ID", "ATC AIRLINE", "ATC FLIGHT NUMBER"], atc.Select(f => SimVariables.Get(f).Name));
+        Assert.All(atc, f => Assert.Null(SimVariables.Get(f).Unit));
+        Assert.Equal(33, (int)SimField.AtcModel);
+    }
+
+    [Fact]
+    public void The_scoring_variables_are_read_in_their_units_and_only_G_at_every_frame()
+    {
+        var fields = new[] { SimField.GForce, SimField.FlapsIndex, SimField.GearHandle, SimField.SimRate, SimField.Slew,
+            SimField.Localiser, SimField.GlideSlope, SimField.HasGlideSlope };
+        Assert.Equal(
+            [("G FORCE", "gforce", -20d, 20d), ("FLAPS HANDLE INDEX", "number", 0d, 50d), ("GEAR HANDLE POSITION", "bool", 0d, 1d),
+             ("SIMULATION RATE", "number", 0d, 1000d), ("IS SLEW ACTIVE", "bool", 0d, 1d), ("NAV CDI:1", "number", -127d, 127d),
+             ("NAV GSI:1", "number", -119d, 119d), ("NAV HAS GLIDE SLOPE:1", "bool", 0d, 1d)],
+            fields.Select(SimVariables.Get).Select(v => (v.Name, v.Unit!, v.Min, v.Max)));
+        Assert.Equal([SimField.GForce], SimVariables.All.Where(v => v.Peak).Select(v => v.Field));
+    }
+
+    [Fact]
+    public void The_touchdown_variables_are_read_in_the_probed_units()
+    {
+        var read = new[] { SimField.TouchdownVelocity, SimField.TouchdownPitch, SimField.TouchdownBank }.Select(SimVariables.Get)
+            .Select(v => (v.Name, v.Unit, v.Min, v.Max));
+        Assert.Equal(
+            [("PLANE TOUCHDOWN NORMAL VELOCITY", "feet per second", -50d, 50d),
+             ("PLANE TOUCHDOWN PITCH DEGREES", "degrees", -90d, 90d),
+             ("PLANE TOUCHDOWN BANK DEGREES", "degrees", -90d, 90d)], read);
+    }
+
+    [Fact]
+    public void The_sim_name_is_mapped() =>
+        Assert.Equal(("MSFS 2024", "MSFS"), (SimVariables.DisplayName("SunRise"), SimVariables.DisplayName("KittyHawk")));
+}
+
+public sealed class SimLinkSourceTests : IAsyncDisposable
+{
+    private sealed class Link : ISimLink
+    {
+        public readonly ConcurrentQueue<Action<Action<SimLinkMessage>>> Script = new();
+        public int Checks;
+        public bool Disposed;
+        public volatile bool Dead;
+        public void Pump(TimeSpan wait, Action<SimLinkMessage> deliver)
+        {
+            if (Script.TryDequeue(out var step)) step(deliver);
+            else Thread.Sleep(1);
+        }
+        public void CheckAlive()
+        {
+            Interlocked.Increment(ref Checks);
+            if (Dead) throw new SimLinkLostException();
+        }
+        public void Dispose() => Disposed = true;
+    }
+
+    private sealed class Factory : ISimLinkFactory
+    {
+        public readonly ConcurrentQueue<Link> Links = new();
+        public int Attempts;
+        public ISimLink Open()
+        {
+            Interlocked.Increment(ref Attempts);
+            return Links.TryDequeue(out var link) ? link : throw new SimNotRunningException();
+        }
+    }
+
+    private readonly Factory _factory = new();
+    private readonly ManualClock _clock = new();
+    private readonly Channel<SimSignal> _signals = Channel.CreateUnbounded<SimSignal>();
+    private readonly CancellationTokenSource _stop = new();
+    private readonly ConcurrentQueue<string> _log = new();
+    private Task? _run;
+
+    private void Start() => _run = new SimLinkSource(_factory, _clock, new SimLinkTiming(), _log.Enqueue).RunAsync(_signals.Writer, _stop.Token);
+
+    public async ValueTask DisposeAsync()
+    {
+        _stop.Cancel();
+        if (_run is not null) await _run.WaitAsync(TimeSpan.FromSeconds(5));
+    }
+
+    private static void Until(Func<bool> condition) => Assert.True(SpinWait.SpinUntil(condition, 5000));
+
+    private async Task<SimSignal> Next() => await _signals.Reader.ReadAsync().AsTask().WaitAsync(TimeSpan.FromSeconds(5));
+
+    [Fact]
+    public async Task Opens_and_emits_samples()
+    {
+        var link = new Link();
+        link.Script.Enqueue(deliver =>
+        {
+            deliver(new LinkOpened("SunRise"));
+            foreach (var v in SimVariables.All.Where(v => v.Unit is not null)) deliver(new LinkValue(v.Field, 1));
+        });
+        _factory.Links.Enqueue(link);
+        Start();
+        Assert.Equal("MSFS 2024", Assert.IsType<SimConnected>(await Next()).SimName);
+        Assert.IsType<SimSampled>(await Next());
+    }
+
+    [Fact]
+    public void Waits_between_attempts()
+    {
+        Start();
+        Until(() => _clock.TimersCreated == 1);
+        _clock.Advance(TimeSpan.FromSeconds(4.9));
+        Thread.Sleep(50);
+        Assert.Equal(1, _factory.Attempts);
+        _clock.Advance(TimeSpan.FromSeconds(0.1));
+        Until(() => _clock.TimersCreated == 2);
+        Assert.Equal(2, _factory.Attempts);
+        Assert.All(_clock.Delays, d => Assert.Equal(TimeSpan.FromSeconds(5), d));
+        Assert.Single(_log);
+    }
+
+    [Theory]
+    [InlineData("quit")]
+    [InlineData("lost")]
+    [InlineData("unexpected")]
+    public async Task A_broken_link_gives_one_closed(string how)
+    {
+        var link = new Link();
+        link.Script.Enqueue(deliver =>
+        {
+            if (how == "quit") deliver(new LinkQuit());
+            else if (how == "lost") throw new SimLinkLostException();
+            else throw new InvalidOperationException("boom");
+        });
+        _factory.Links.Enqueue(link);
+        Start();
+        Assert.IsType<SimClosed>(await Next());
+        Until(() => _clock.TimersCreated == 1);
+        Assert.True(link.Disposed);
+        Assert.False(_signals.Reader.TryRead(out _));
+        Assert.False(_run!.IsCompleted);
+    }
+
+    /// <summary>Waits until the worker holds a sample, asked of the worker itself rather than waited for.</summary>
+    private static async Task SampleIn(SessionWorker worker)
+    {
+        var until = DateTime.UtcNow.AddSeconds(30);
+        while (await worker.Command((s, now) => s.Snapshot(now).Sim.LastSampleAt) is null)
+        {
+            Assert.True(DateTime.UtcNow < until, "no sample arrived");
+            await Task.Delay(20);
+        }
+    }
+
+    [Fact]
+    public async Task Stopping_the_program_is_not_the_sim_closing()
+    {
+        using var folder = new TempFolder();
+        var link = new Link();
+        link.Script.Enqueue(deliver => deliver(new LinkOpened("SunRise")));
+        for (var i = 0; i < 3; i++)
+        {
+            var round = i;
+            link.Script.Enqueue(deliver =>
+            {
+                foreach (var v in SimVariables.All.Where(v => v.Unit is not null))
+                    deliver(new LinkValue(v.Field, v.Field switch { SimField.OnGround or SimField.Engine1 => 1, SimField.GroundSpeed => 10, _ => 1 + round * 1e-6 }));
+            });
+        }
+        _factory.Links.Enqueue(link);
+        using (var store = FlightStore.Open(folder.Db))
+        {
+            var session = new FlightSession(new FlightRecorder(store), new StageRules(), new SessionRules());
+            var worker = new SessionWorker(session, new SimLinkSource(_factory, TimeProvider.System, new SimLinkTiming()), new SnapshotHub());
+            worker.Start();
+            Until(() => link.Script.IsEmpty);
+            await SampleIn(worker);
+            await worker.DisposeAsync();
+        }
+
+        using var reopened = FlightStore.Open(folder.Db);
+        var flight = reopened.LoadUnfinished()!;
+        Assert.Equal((FlightStatus.Open, null, 0), (flight.Status, flight.InterruptionCause, flight.State.Segment));
+    }
+
+    [Fact]
+    public async Task A_flight_cancelled_before_the_program_stops_is_not_there_afterwards()
+    {
+        using var folder = new TempFolder();
+        var link = new Link();
+        link.Script.Enqueue(deliver => deliver(new LinkOpened("SunRise")));
+        link.Script.Enqueue(deliver =>
+        {
+            foreach (var v in SimVariables.All.Where(v => v.Unit is not null))
+                deliver(new LinkValue(v.Field, v.Field switch { SimField.GroundSpeed or SimField.Engine1 or SimField.Engine2 or SimField.Engine3 or SimField.Engine4 => 0, _ => 1 }));
+        });
+        _factory.Links.Enqueue(link);
+        using (var store = FlightStore.Open(folder.Db))
+        {
+            var session = new FlightSession(new FlightRecorder(store), new StageRules(), new SessionRules());
+            var worker = new SessionWorker(session, new SimLinkSource(_factory, TimeProvider.System, new SimLinkTiming()), new SnapshotHub());
+            worker.Start();
+            Until(() => link.Script.IsEmpty);
+            await SampleIn(worker);
+            var (result, started) = await worker.StartFlightAsync(new StartRequest("justFly", "XEXA", "XEXB"));
+            Assert.Equal(CommandResult.Ok, result);
+            await SampleIn(worker);
+            Assert.Equal(CommandResult.Ok, (await worker.CancelAsync(started.Flight!.Id)).Result);
+            await worker.DisposeAsync();
+        }
+
+        using var reopened = FlightStore.Open(folder.Db);
+        Assert.Null(reopened.LoadUnfinished());
+        Assert.Empty(reopened.LoadRecent(10));
+    }
+
+    [Fact]
+    public async Task Values_from_before_a_silence_are_not_sent_as_new()
+    {
+        var link = new Link();
+        link.Script.Enqueue(deliver =>
+        {
+            var numbers = SimVariables.All.Where(v => v.Unit is not null).Select(v => v.Field).ToList();
+            foreach (var field in numbers.Take(numbers.Count / 2)) deliver(new LinkValue(field, 1));
+            _clock.Advance(TimeSpan.FromSeconds(60));
+            foreach (var field in numbers) deliver(new LinkValue(field, 2));
+        });
+        _factory.Links.Enqueue(link);
+        Start();
+        var sample = Assert.IsType<SimSampled>(await Next()).Sample;
+        Assert.Equal((2d, 2d), (sample.Latitude, sample.Longitude));
+        Thread.Sleep(50);
+        Assert.False(_signals.Reader.TryRead(out _));
+    }
+
+    [Fact]
+    public async Task A_link_that_fails_the_check_gives_one_closed()
+    {
+        var link = new Link { Dead = true };
+        _factory.Links.Enqueue(link);
+        Start();
+        Until(() => _factory.Attempts == 1);
+        Thread.Sleep(50);
+        _clock.Advance(TimeSpan.FromSeconds(5));
+        Assert.IsType<SimClosed>(await Next());
+        Until(() => _clock.TimersCreated == 1);
+        Assert.True(link.Disposed);
+        Assert.False(_signals.Reader.TryRead(out _));
+        Assert.False(_run!.IsCompleted);
+        Assert.Equal(TimeSpan.FromSeconds(5), Assert.Single(_clock.Delays));
+        _clock.Advance(TimeSpan.FromSeconds(5));
+        Until(() => _factory.Attempts == 2);
+    }
+
+    [Fact]
+    public void Checks_the_link_only_during_silence()
+    {
+        var link = new Link();
+        _factory.Links.Enqueue(link);
+        Start();
+        Until(() => _factory.Attempts == 1);
+        Thread.Sleep(50);
+        Assert.Equal(0, link.Checks);
+        _clock.Advance(TimeSpan.FromSeconds(5));
+        Until(() => link.Checks == 1);
+        Thread.Sleep(50);
+        Assert.Equal(1, link.Checks);
+        _clock.Advance(TimeSpan.FromSeconds(5));
+        Until(() => link.Checks == 2);
+    }
+
+    [Fact]
+    public async Task A_flight_load_in_the_link_clears_the_old_aircrafts_strings()
+    {
+        var link = new Link();
+        void Round(Action<SimLinkMessage> deliver)
+        {
+            foreach (var v in SimVariables.All.Where(v => v.Unit is not null)) deliver(new LinkValue(v.Field, 1));
+        }
+        link.Script.Enqueue(deliver =>
+        {
+            deliver(new LinkText(SimField.Title, "Example Twinjet"));
+            deliver(new LinkText(SimField.AtcId, "X-EXMP"));
+            Round(deliver);
+            deliver(new LinkFlightLoaded(false, Initial: false));
+            Round(deliver);
+            deliver(new LinkText(SimField.AtcId, "X-NEXT"));
+            Round(deliver);
+        });
+        _factory.Links.Enqueue(link);
+        Start();
+        var first = Assert.IsType<SimSampled>(await Next()).Sample;
+        Assert.IsType<SimFlightLoaded>(await Next());
+        var second = Assert.IsType<SimSampled>(await Next()).Sample;
+        var third = Assert.IsType<SimSampled>(await Next()).Sample;
+        Assert.Equal(("X-EXMP", "Example Twinjet"), (first.AtcId, first.AircraftTitle));
+        Assert.Equal((null, "Example Twinjet"), (second.AtcId, second.AircraftTitle));
+        Assert.Equal("X-NEXT", third.AtcId);
+    }
+
+    [Fact]
+    public void A_tools_variables_do_not_hold_a_round_and_go_with_the_sample()
+    {
+        var assembler = new SampleAssembler();
+        assembler.Set(SimField.GsxBoardingState, 5, Support.T0);
+        SimSample? done = null;
+        foreach (var v in SimVariables.All.Where(v => v is { Unit: not null, Optional: false }))
+            done = assembler.Set(v.Field, 0, Support.T0);
+        Assert.Equal(((int?)5, (int?)null), (done!.GsxBoardingState, done.GsxRefuelState));
+    }
+
+}

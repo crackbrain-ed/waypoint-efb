@@ -1,0 +1,223 @@
+// What the Start screen asks of the pilot for a plan: cleaning of typed text, the shapes the core checks again,
+// the reason Start waits, and the times. Pure: the screen holds only what was typed.
+import type { OfferedAircraft, StartOffer } from './state.ts';
+import { isOnline, switchesOf, type ScenarioId } from './viewModel.ts';
+
+export const cleanRegistration = (text: string) => text.toUpperCase().replace(/[^A-Z0-9-]/g, '').slice(0, 10);
+export const cleanType = (text: string) => text.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 4);
+export const cleanCallsign = (text: string) => text.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 7);
+export const cleanDeparture = (text: string) => text.replace(/[^0-9:]/g, '').slice(0, 5);
+
+export const registrationOk = (text: string) => /^[A-Z0-9][A-Z0-9-]{1,9}$/.test(text);
+export const typeOk = (text: string) => /^[A-Z0-9]{2,4}$/.test(text);
+export const callsignOk = (text: string) => text === '' || /^[A-Z0-9]{2,7}$/.test(text);
+
+/** `1040` and `10:40` give `10:40`; anything else gives null. */
+export function normaliseDeparture(text: string): string | null {
+  const m = /^(\d{2}):?(\d{2})$/.exec(text.trim());
+  if (!m || Number(m[1]) > 23 || Number(m[2]) > 59) return null;
+  return `${m[1]}:${m[2]}`;
+}
+
+const pad = (n: number) => String(n).padStart(2, '0');
+
+/** The UTC hours and minutes of a time. */
+export function clock(iso: string): string {
+  const at = new Date(iso);
+  return `${pad(at.getUTCHours())}:${pad(at.getUTCMinutes())}`;
+}
+
+/** Minutes from now to the nearest occurrence of the time of day, within 12 hours either side. */
+export function minutesFrom(nowIso: string, hhmm: string): number {
+  const [h, m] = hhmm.split(':').map(Number);
+  const day = 1440;
+  const now = new Date(nowIso);
+  const nowMin = now.getUTCHours() * 60 + now.getUTCMinutes() + now.getUTCSeconds() / 60;
+  let diff = (h * 60 + m - nowMin) % day;
+  if (diff > day / 2) diff -= day;
+  if (diff < -day / 2) diff += day;
+  return Math.round(diff);
+}
+
+export function inWords(minutes: number): string {
+  const n = Math.abs(minutes);
+  const words = n >= 120 ? `${Math.floor(n / 60)} h${n % 60 ? ` ${n % 60} min` : ''}` : `${n} min`;
+  return minutes >= 0 ? `in ${words}` : `${words} ago`;
+}
+
+/** An entry of the aircraft list. The airline is added when the livery's name does not already say it. */
+export function aircraftLabel(a: OfferedAircraft): string {
+  const livery = a.livery ?? a.airline ?? 'livery can’t tell';
+  const airline = a.airline && a.livery && !a.livery.toLowerCase().includes(a.airline.toLowerCase()) ? [a.airline] : [];
+  return [a.registration, a.aircraftType ?? 'type can’t tell', livery, ...airline].join(', ');
+}
+
+/** The entries in which every word of the text is found: in the registration (with or without hyphens), type or a name. */
+export function filterAircraft(entries: OfferedAircraft[], text: string): OfferedAircraft[] {
+  const words = text.toLowerCase().split(/\s+/).filter(Boolean);
+  return entries.filter((a) => {
+    const parts = [a.registration, a.registration.replaceAll('-', ''), a.aircraftType, a.livery, a.airline];
+    const where = parts.filter(Boolean).join('\n').toLowerCase();
+    return words.every((word) => where.includes(word));
+  });
+}
+
+export interface Typed {
+  /** The entry picked from the list, as it was shown. */
+  pick: OfferedAircraft | null;
+  another: boolean;
+  registration: string | null;
+  type: string | null;
+  /** The registration the typed type was chosen for; a type is used only for that registration. */
+  typeFor: string | null;
+  anotherType: boolean;
+  callsign: string | null;
+  departure: string | null;
+}
+export const nothingTyped: Typed = { pick: null, another: false, registration: null, type: null, typeFor: null, anotherType: false, callsign: null, departure: null };
+
+/** From and To. `from` null is untouched (the airport wayPoint suggests), '' is cleared by the pilot. */
+/** From or To while it is typed: the text, and its airport once the text is the code of one. */
+export interface TypedEnd { text: string; code: string | null }
+
+export interface RouteDraft { from: string | null; to: string; fromBy?: RouteBy; toBy?: RouteBy }
+/** Who gave a value of the route: the pilot, a route flown before, the flight that was cancelled, or what wayPoint suggests. */
+export type RouteBy = 'typed' | 'flown' | 'kept' | 'offered';
+
+/** What was picked for an airline's flight: the row of its list, the aircraft, and a departure of the pilot's own. */
+export interface AirlineDraft {
+  row: { to: string; callsign: string | null; departs: string | null } | null;
+  fleet: string | null;
+  departure: string | null;
+}
+
+/** What was typed for a SimBrief flight. A plan that is used is only named here: none of its values is copied. */
+export interface SimBriefDraft extends RouteDraft {
+  typed: Typed;
+  /** The pilot's saved SimBrief airframe. */
+  airframe: string | null;
+  /** The SimBrief profile picked here, and the aircraft it was picked for. */
+  profile?: { of: string; id: string } | null;
+  /** The type picked under "Aircraft type". */
+  simType: string | null;
+  /** The id of the plan already made that "Use this plan" took. */
+  planId: string | null;
+}
+
+/**
+ * All that Fly and Flows hold: kept by the page above them, so a lock that covers them does not lose it. Each scenario has
+ * its own part, and nothing typed in one shows in another.
+ */
+export interface StartDraft {
+  /** The scenario chosen on Fly; null until the pilot chooses. */
+  scenario: ScenarioId | null;
+  /** The flow looked at on Flows; null until one is chosen there. */
+  picked: ScenarioId | null;
+  /** Flows' second switch, held while a free flight hides it. */
+  online?: boolean;
+  /** Fly: the network of each kind of flight that was chosen here. */
+  nets?: { airline?: boolean; simbrief?: boolean };
+  airline: AirlineDraft;
+  simbrief: SimBriefDraft;
+  free: RouteDraft;
+}
+export const emptyDraft: StartDraft = {
+  scenario: null, picked: null,
+  airline: { row: null, fleet: null, departure: null },
+  simbrief: { from: null, to: '', typed: nothingTyped, airframe: null, simType: null, planId: null },
+  free: { from: null, to: '' },
+};
+
+/** Fly before anything is touched: what a cancelled flight had, in the scenario it belonged to, else nothing. */
+export function draftOf(offer?: StartOffer): StartDraft {
+  const kept = offer?.kept;
+  if (!kept) return emptyDraft;
+  const { kind } = switchesOf(kept.scenario);
+  const base: StartDraft = { ...emptyDraft, scenario: kept.scenario, ...(kind === 'free' ? {} : { nets: { [kind]: isOnline(kept.scenario) } }) };
+  if (kind === 'free') return { ...base, free: { from: kept.from, to: kept.to ?? '', fromBy: 'kept', toBy: 'kept' } };
+  // The airline's list gives the rest of the flight again: its departure is the list's, not a typed one.
+  if (kind === 'airline') return { ...base, airline: { row: kept.row ?? null, fleet: kept.row ? kept.registration : null, departure: null } };
+  // The plan's own values are read from the plan again, never typed in.
+  if (kept.planId) return { ...base, simbrief: { ...emptyDraft.simbrief, planId: kept.planId } };
+  const departure = kept.departureTime;
+  let typed: Typed = { ...nothingTyped, departure };
+  if (kept.registration !== null) {
+    // A type found for a listed aircraft can't be chosen over: one that differs from the kept type is not picked.
+    const entry = offer.aircraft.find((a) => a.registration === kept.registration
+      && (a.typeFrom !== 'found' || kept.aircraftType === null || a.aircraftType === kept.aircraftType));
+    typed = {
+      ...typed, pick: entry ?? null, another: !entry, registration: entry ? null : kept.registration,
+      type: kept.aircraftType, typeFor: kept.registration,
+      // An empty one was the pilot's choice.
+      callsign: kept.callsign ?? '',
+    };
+  }
+  return { ...base, simbrief: { from: kept.from, to: kept.to ?? '', fromBy: 'kept', toBy: 'kept', typed, airframe: kept.airframe ?? null, simType: null, planId: null } };
+}
+
+/** What is on screen: typed text, else what the offer says. */
+export interface Fields {
+  entries: OfferedAircraft[];
+  /** The aircraft row's choice: the entry shown as picked, or null. */
+  selected: OfferedAircraft | null;
+  listed: boolean;
+  /** The registration input is drawn (no entries, or "Another aircraft"). */
+  typesRegistration: boolean;
+  registration: string;
+  /** The type row is drawn. */
+  needsType: boolean;
+  type: string;
+  typeRemembered: boolean;
+  callsign: string;
+  departure: string;
+}
+
+/** @param pass The registration that is not chosen for the pilot, even when it is the only one. */
+export function fieldsOf(offer: StartOffer | undefined, typed: Typed, pass: string | null = null): Fields {
+  const entries = offer?.aircraft ?? [];
+  // Typing wins over the list: a typed registration stays when the list gets its first entry.
+  // A held pick survives its entry leaving the list.
+  const typesRegistration = (entries.length === 0 && !typed.pick) || typed.another || typed.registration !== null;
+  // One entry is chosen for the pilot only once the scan has ended; with several none is.
+  const alone = offer && offer.scan !== 'looking' && entries.length === 1 && !typed.pick && entries[0].registration !== pass ? entries[0] : null;
+  const selected = typesRegistration ? null : typed.pick ?? alone;
+  const registration = typesRegistration ? typed.registration ?? '' : selected?.registration ?? '';
+  const known = typesRegistration ? offer?.rememberedTypes[registration] ?? null : null;
+  const base = typesRegistration ? (known ? { type: known, from: 'remembered' as const } : null)
+    : selected ? { type: selected.aircraftType, from: selected.typeFrom } : null;
+  const needsType = registration !== '' && base?.from !== 'found' && (typesRegistration ? registrationOk(registration) : !!selected);
+  // A chosen type counts only while the type row is drawn and only for the aircraft it was chosen for.
+  const typedType = needsType && typed.type !== null && typed.typeFor === registration ? typed.type : null;
+  return {
+    entries, selected, listed: entries.length > 0 || !!typed.pick, typesRegistration, registration,
+    needsType, type: typedType ?? base?.type ?? '', typeRemembered: base?.from === 'remembered' && typedType === null,
+    callsign: typed.callsign ?? offer?.callsign ?? '',
+    departure: typed.departure ?? (offer ? clock(offer.departureTime) : ''),
+  };
+}
+
+/** Why Start waits for the fields, or null. The order is the order of the rows. */
+export function fieldsReason(f: Fields, airline = false): string | null {
+  if (f.listed && !f.typesRegistration && !f.selected) return 'Pick the aircraft';
+  if (!registrationOk(f.registration)) return 'Type the registration';
+  if (!typeOk(f.type)) return 'Pick the SimBrief type';
+  if (!airline && !callsignOk(f.callsign)) return 'The callsign needs 2 to 7 letters or digits.';
+  if (normaliseDeparture(f.departure) === null) return 'Departure needs hours and minutes, like 10:40.';
+  return null;
+}
+
+/** The post, once nothing is missing. */
+export function fieldsPost(f: Fields, airline = false) {
+  const post = { registration: f.registration, aircraftType: f.type, departureTime: normaliseDeparture(f.departure)! };
+  // The airline gives the callsign: none is sent.
+  return airline ? post : { ...post, callsign: f.callsign };
+}
+
+/** When a flight of the list departs: its own time while that is still ahead, else ten minutes from now up to the next five. */
+export function departureFor(scheduledAt: string | null, now: string): string {
+  const at = Date.parse(now);
+  if (scheduledAt && Date.parse(scheduledAt) > at) return new Date(Date.parse(scheduledAt)).toISOString();
+  const five = 5 * 60_000;
+  return new Date(Math.ceil((at + 10 * 60_000) / five) * five).toISOString();
+}
+

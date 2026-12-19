@@ -1,0 +1,869 @@
+# wayPoint EFB: content guide
+
+Design system, day one. Draft 3, 14 December 2026 (after owner review round 3: no long dashes, differences in words, airport names, stage line, city cards, icons, benefit lines, interaction states; see §13 to §20). Applies to every user-facing string in `src/strings`. Built from [product-review.md](../product-review.md), [design-flows.md](../design-flows.md) and [technical-plan.md](../technical-plan.md) sections 4 and 12. Components are built in [components.css](components.css) and shown in [gallery.html](gallery.html).
+
+## 1. The default is no help text
+
+Add help only when the place passes the **required test**. Without the text, a mid-level pilot would:
+
+| # | Fails because they would… |
+|---|---|
+| R1 | not know what to type, or where to find it |
+| R2 | read a state wrongly: not connected as a fault, stale as ok, frozen as broken |
+| R3 | trigger something whose effect they cannot predict: it changes another tool, cannot be undone, or stores a secret |
+| R4 | not know where a value came from or how old it is |
+
+Before writing help, try in order: a better label, a unit, a status word, a visible value. Help text is the last fix, not the first.
+
+## 2. Which component
+
+| Situation | Component | Max length |
+|---|---|---|
+| Label, value and status already say it | **None** (default) | 0 |
+| Icon-only control (desktop) | Tooltip | 40 characters, 1 to 4 words |
+| Text cut off by layout (desktop) | Tooltip with the full text | the full text, 2 lines |
+| Abbreviation or term shown short at the current Detail level ("Once" in §11), first use per screen | Term (`wp-term`): dotted underline, opens an InfoPopover on click, tap, Enter or Space. Desktop and touch alike, never hover-only | popover 160 characters |
+| A concept the label cannot carry | InfoPopover | 160 characters, 2 sentences |
+| What to enter, where to find it, what it is used for, privacy | FieldHelp | 90 characters, 1 sentence (or 2 short) |
+| The input has a problem the pilot can fix (format, not found) | FieldHelp, error state: amber (the mismatch tone) with its icon, under the help | 80 characters: what is wrong, then the fix |
+| A service didn't answer while checking a field | FieldHelp, notice: neutral, with Retry in the line; the field is not marked invalid | 80 characters + Retry |
+| A limit or consequence inside a panel (check skipped, values frozen, PC only) | InlineNote | 90 characters, 1 sentence, 1 line |
+| The pilot should know something now | Callout, info | title 48 + body 140 characters, 1 action |
+| The pilot must act (sign-in expired, connect in a tool) | Callout, needs you | title 48 + body 140 characters, 1 action |
+| A step or script failed and the run is paused | Callout, danger | title 48 + body 140 characters, Retry and Skip step |
+| Two sources disagree | Callout, mismatch | title 48 + values line + body 100 characters, 1 action |
+| Nothing to show yet | EmptyState | title 40 + body 120 characters, 1 action |
+| Not help, same rules: action result | Toast | 60 characters |
+| Not help, same rules: changes another system or cannot be undone | Confirmation sheet | title 48 + body 160 characters |
+
+Never two help components on one element. Never help that repeats another string on the same screen. At most one InfoPopover per card and one Callout per panel; needing more means the design is the problem.
+
+## 3. Hard limits
+
+| Component | Length | Lines | Form | End punctuation | Links |
+|---|---|---|---|---|---|
+| Tooltip | 40 ch (full text if truncation) | 1 (2) | fragment | none | none |
+| InfoPopover | optional title 30 ch; body 160 ch | ≤ 4 at 280 px | 1 or 2 sentences | period | at most 1, text names the destination |
+| FieldHelp | 90 ch | ≤ 2 | sentence | period | none |
+| FieldHelp error (amber) | 80 ch | ≤ 2 | sentence | period | none |
+| FieldHelp notice (neutral) | 80 ch | ≤ 2 | sentence | period | 1 Retry button |
+| Term popover | title 30 ch; body 160 ch | ≤ 4 at 280 px | 1 or 2 sentences | period | none |
+| InlineNote | 90 ch | 1 at desktop width | 1 sentence | period | at most 1 trailing action button |
+| Callout | title 48, body 140 | title 1, body ≤ 3 | title fragment, body sentences | title none, body period | 1 action button |
+| EmptyState | title 40, body 120 | title 1, body ≤ 3 | same as Callout | same | 1 action button |
+| Button | 24 ch, 1 to 3 words | 1 | verb first | none | none |
+| Status pill | 18 ch | 1 | fragment | none | none |
+| Toast | 60 ch | 1 | sentence or fragment | period only if 2 sentences | 1 action at most |
+
+Counts include spaces. Variables count at their longest realistic value (`LBSF to EDDF`, `Active Sky`, `12,300 kg under the plan`).
+
+## 4. Writing rules
+
+| Topic | Rule | Example |
+|---|---|---|
+| Case | Sentence case everywhere: titles, buttons, tabs, pills | "Fetch latest", not "Fetch Latest" |
+| Names | Keep each product's own case, even at the start of a sentence. The tracker is "vAMSYS Pegasus" in tool lists, steps and the rack; the file name `Pegasus.exe` stays as it is | wayPoint, SimBrief, vPilot, Any2GSX, efbX, vAMSYS, vAMSYS Pegasus, GSX, MSFS, VATSIM |
+| Person | "You" is the pilot. The app is "wayPoint", never "we", "our" or "I" | "wayPoint checks it against your plan." |
+| Tense | Present for states, past for events, imperative for actions | "Running" · "vPilot didn't start." · "Retry" |
+| Voice | Active; the tool or the pilot is the subject | "SimBrief didn't answer." |
+| Contractions | Yes | don't, can't, didn't, isn't |
+| Buttons | Verb first; say what happens, with the figure when there is one | "Accept 6,300 kg under", not "OK" |
+| Separators | Middle dot with spaces between facts | "SimBrief · made 2 h ago" |
+| Dashes and minus | None, anywhere: no en dash, no em dash, no minus sign. Restructure the sentence instead (a middle dot, a full stop, "to", a word). An empty table cell is "None" or left empty | "Since 20:16Z · resumed 20:55Z" |
+| Routes | "to" between the codes in text; as a label, the Route component (§14) | "LBSF to EDDF" |
+| Ranges | "to" with spaces, in times and numbers alike | "20:47Z to 20:49Z", "5 to 10 s" |
+| Differences | In words, never signed (§13) | "6,300 kg under the plan" |
+| Ellipsis | One character "…", only for something in progress | "Checking…" |
+| Exclamation marks | Never | |
+| Question marks | Only in a title that asks the pilot to choose | "Who loads fuel and boards?" |
+| UI names in text | Exact label, no quotes | "Choose Retry." |
+| Codes | Airports, callsigns, flight numbers, frequencies in Geist Mono, upper case, never translated | `LBSF`, `BAW123` |
+
+## 5. Numbers, units and time
+
+| Kind | Format | Example |
+|---|---|---|
+| Thousands and decimals | Comma, point; invariant whatever the Windows locale | 8,400 kg · 0.4536 |
+| Number and unit | One space | 3,200 ft · 112 nm · 250 kt · 180 fpm |
+| Weight | `kg` or `lb`, never kgs/lbs. One unit per context; a converted value carries a "converted" tag with an InfoPopover giving the original | 8,400 kg `converted` |
+| Altitude | ft; flight level without a space | 3,200 ft · FL350 |
+| Distance, speed, vertical speed | nm, kt, fpm; a vertical speed says its direction in words | 112 nm · 250 kt · 180 fpm down |
+| Time of day | UTC first, 24 h, `Z` with no space; local second in muted text (hidden at Expert). **Never seconds**, anywhere: rows, dialogs, logs shown to the pilot | 20:47Z · 22:47 local (not 20:47:05Z) |
+| Date | Day, short month; year only if not this year | 13 Dec · 13 Dec 2025 |
+| Duration | Units spelled short, spaces. Hours and minutes always carry both units, minutes with two digits: "1 h 05 min", never a bare "1 h 05 min". Under an hour: "42 min". As a large value: large 1, small h, large 05, small min, the unit letters set like every other unit (round 6) | 12 s · 42 min · 1 h 05 min · in 1 h 05 min |
+| Time types | Always named; never "arrival" or "time" alone | Off blocks · Take-off · Landing · On blocks |
+| Stage times (Flight record) | Each done stage shows the one event that started it, named the same way every time: Taxi out "Off blocks 19:42Z", Climb "Take-off 19:55Z", Cruise "Top of climb 20:16Z", Descent "Top of descent 21:36Z", Taxi in "Landing 22:01Z", On stand "On blocks 22:05Z". Stages without such an event (Prepare, Approach, Debrief, a repeat) read "Started {time}". The current stage reads "Since {time}"; upcoming ones "Planned {event} {time}" when the plan has it. There is no pushback time | Prepare · Started 19:08Z |
+| Never shown | Anything wayPoint would have to compute: take-off or landing performance, CG, trim, reserves. The only derivation allowed is arithmetic on values already shown with their source, with the basis stated (§6) | |
+
+## 6. Source and age
+
+Every figure has a value, a source and an age (product rule "Data responsibility").
+
+| Case | Pattern | Example |
+|---|---|---|
+| Source name | The tool the pilot knows, never the protocol. "Aircraft" for values read from the aircraft in the sim | SimBrief · Aircraft · VATSIM data · Any2GSX (not "SimConnect") |
+| Document (plan, booking) | made / booked + age | SimBrief · made 2 h ago |
+| Live reading | age since last read | Aircraft · 8 s ago |
+| Observation (ATIS) | observed + UTC time | ATIS · observed 21:20Z |
+| Age steps | < 60 s: s · < 60 min: min · < 24 h: h · older: date and time | 12 s ago · 40 min ago · 2 h ago · 13 Dec, 21:14Z |
+| Stale | Greyed, pill "Stale", age kept, one action | Stale · made 14 h ago · Fetch latest |
+| Disagreement | Reference first, live second, then the difference in words (§13). Never name a winner | Plan 8,400 kg · Aircraft 2,100 kg · 6,300 kg under the plan |
+| Derived by wayPoint | Source "wayPoint" plus the basis: which shown, sourced value and what arithmetic. Only arithmetic on shown, sourced values; never a model or estimate. Never credit the derived value to the tool its input came from | Alert on this PC 21:26Z · wayPoint · 10 min before top of descent in the SimBrief plan |
+| Difference | A derived value too. The words carry the basis ("under the plan"), so there is no formula line | 6,300 kg under the plan |
+| Sim paused or silent | Every row and tile whose value comes from the sim (Aircraft, MSFS, the aircraft row in the rack) turns stale: grey, clock icon, the age, the word "Stale" on its own line. Never a green tick on old data. Values from other sources keep their state | Aircraft · 6 min ago · Stale |
+| Unknown | "Can't tell" plus the reason, with the question-mark icon (not the plug: the plug means not connected); never a guess | Can't tell · Fenix doesn't report this |
+| Plan age in a table | Once, in the Plan column header; the cells under it carry no source | Plan · SimBrief · made 29 min ago |
+| Banned | "now", "live", "current" without an age | |
+
+## 7. Status words
+
+Colours follow the tokens: green means ok only, violet means needs you, amber means doesn't match (and a field problem the pilot can fix), red means a failed launcher step or script and nothing else, grey is neutral. Every status also has an icon and a word; colour is never the only signal. Times are written 19:40Z, capital Z, without seconds.
+
+| Status | Colour | Pill | Second line or action | Never say |
+|---|---|---|---|---|
+| Ok, check | green | Matches | source · age | Correct, Good, Valid |
+| Ok, program | green | Running | | Active, Live |
+| Ok, account | green | Connected | latest item · age | Online |
+| In progress | neutral grey (not the accent: it must not look pressable), static loader icon, no animation | Starting… / Checking… | after its limit, becomes failed or "No answer" | Loading, Please wait |
+| Needs you | violet | Needs you | what to do, where: "Connect in vPilot" | Action required, Warning |
+| Mismatch | amber | Doesn't match | both values and the difference | Wrong, Error, Mismatch |
+| Not connected | grey state line and plug icon, no warning icon; the tool name keeps the full text colour | Not connected | its benefit line (§17) + Connect | Error, Missing, Failed, Offline, Disconnected |
+| Not set up | grey | Not set up | Connect | Not configured |
+| Failed, program | red | Didn't start / No answer | the run pauses: Retry and Skip step | Failed, Crashed, Fatal |
+| Failed, script | red | Failed | the run pauses: Retry and Skip step | Crashed, Fatal, Error |
+| In progress in another tool | neutral, hourglass, with a count | Fuel · 2,100 of 8,400 kg | "in {Any2GSX}" + Open {Any2GSX}. Load fuel and board stays here until the fuel check passes | Waiting, Stuck |
+| Broken connector | grey | Not answering | "since 21:02Z · Retrying" | Down, Dead |
+| Sign-in expired | violet (needs you) | Sign in again | Sign in | Unauthorized, 401 |
+| Stale | grey, clock icon | Stale | age + Fetch latest; a sim-sourced row: "{state} · {age} · Stale" | Old, Outdated |
+| Paused (sim) | grey, pause icon | Paused | "since {20:46Z}" | Frozen, Stopped |
+| Sim silent | grey, clock icon | No data | "no data for {6 min}" | Lost, Disconnected |
+| Can't tell | grey, question-mark icon | Can't tell | the reason: "no answer for {2 min}" | Unknown, Error |
+| Off (sim not running, nav-rail foot) | grey, power icon | Off | | Not running, Closed |
+| Accepted | neutral | Accepted | "Not counted in readiness" | Ignored, Overridden |
+| Frozen | neutral | Saved at pushback | | Locked |
+| Tool not owned | | (hidden, no text) | | anything |
+
+Launcher rule: a step that needs you does not hold up later steps unless a later step is set to wait for it. "Waits for" always names the step, never its number: "waits for Connect to VATSIM". A failed step pauses the run and offers Retry and Skip step.
+
+**Tool count** (header strip, tools sheet head): `{n} of {m} running`, or `{m} running` when all are. m is the owned tools that are set up; n is those of m that are ok now (Running, Loaded, Connected). Stale, paused, starting, can't tell, didn't start and not running count in m, not in n. The optional vAMSYS sign-in is never counted and never named after the count; it is not in the tools list at all. It appears only on the Connections page, as one quiet line: "Optional. Available when your airline enables it." (round 6; spec 6.4). Tools not owned are not mentioned. (Round 4; round 3 wrote "9 of 9 running · vAMSYS not connected".)
+
+**Rack second lines**, one pattern per kind:
+
+| Kind | Pattern | Example |
+|---|---|---|
+| Sim, program | {state} · since {time} | Running · since 19:14Z |
+| Network client | On {network} as {callsign} · since {time} | On VATSIM as DNV418 · since 19:19Z |
+| Aircraft | {state} · {registration} · {age} | Loaded · XA-DNA · 4 s ago |
+| Account, data feed | Connected · {latest item} {age} | Connected · plan made 29 min ago · Connected · read 15 s ago |
+| Another tool working | {what} · {count} | Fuel · 2,100 of 8,400 kg |
+| Flight recorder | Recording · saved {age} / Starts at engine start / Waiting for sim data · saved to {time} | Recording · saved 3 s ago |
+
+**Header network badge**: a state read from VATSIM data, never a bare network name. "On VATSIM" (green, globe) · "Not on VATSIM" (grey, plug) · "Offline flight" (grey, globe) · "VATSIM · can't tell" (grey, question mark).
+
+**Nav-rail foot**: sim name, then one word: Running · Starting… · Paused · No data · Off · Didn't start.
+
+"Not connected" is grey, carries Connect and names what connecting would add, in the tool's benefit line (§17). It is never counted as a problem in a readiness total.
+
+## 8. Tooltip rules
+
+| Rule | Detail |
+|---|---|
+| Use only for | Icon-only controls; text cut off by layout; abbreviations shown short |
+| Never for | Essential information; anything the pilot must read to act; form fields (use FieldHelp); disabled controls (say why in an InlineNote); status pills; interactive content |
+| Delay | Opens 500 ms after hover; instant when moving to a neighbouring trigger within 300 ms; instant on keyboard focus |
+| Stays open | While the pointer is on the trigger or the tooltip; never closes on a timer |
+| Closes | Esc, blur, pointer leaving both trigger and tooltip |
+| Position | Above, flips when there is no room; never covers the trigger |
+| Screen readers | Icon-only control: the tooltip text is the control's `aria-label`; the tooltip itself is `aria-hidden`. Abbreviation: expansion via `aria-describedby`. Truncated text: the full text stays in the DOM; the tooltip is `aria-hidden` |
+| Touch (`hover: none`, the tablet) | No tooltips. Icon-only controls show a visible text label (or become text buttons). Abbreviations and terms are a Term (`wp-term`): dotted underline, 44 px tap target, opens an InfoPopover; the same component on desktop. Truncated text wraps to 2 lines, then the row opens its detail. Long-press is never the only way |
+
+**Other components, in one line each.**
+
+| Component | Behaviour |
+|---|---|
+| InfoPopover | "i" glyph in a 44 px target, `aria-label` "About {term}", `aria-expanded`; opens on click, tap, Enter or Space; non-modal; Esc or outside click closes and returns focus |
+| Term | `wp-term` button inside the sentence, `aria-expanded`, `aria-controls` the popover; opens on click, tap, Enter or Space, never on hover alone. First use per screen only; later uses are plain text |
+| FieldHelp | Always visible below the field, linked with `aria-describedby`. Errors (amber) appear on blur or submit, never while typing; set `aria-invalid`. A service that didn't answer is a neutral notice with Retry; no `aria-invalid` |
+| InlineNote | Muted text, optional info glyph, no live region, not dismissible |
+| Callout | Info: `role="status"`. Needs you and mismatch: announced politely once when they appear, not on every 15 s recheck. Disappears by itself when the state clears |
+| EmptyState | Heading, why it is empty, one action. Never "No data" |
+
+## 9. Voice
+
+| Do | Don't |
+|---|---|
+| Plain, calm, direct | Jokes, "Oops", "Awesome", emoji |
+| State what happened, then the one next step | "Something went wrong", error codes |
+| Name the tool | "A service", "the integration" |
+| Say what wayPoint does and does not do | "Smart", "seamless", "magic", "powerful" |
+| Describe the situation | Blame: "You entered…", "You forgot…" |
+| State rules as facts | "may", "might", "should" for wayPoint's own behaviour |
+
+**Error pattern:** `{Tool} {what happened}. {One next step}.` Example: "SimBrief didn't answer. Check your internet connection and retry."
+
+## 10. Banned patterns
+
+| Pattern | Example | Fix |
+|---|---|---|
+| Restating the label | FieldHelp "Enter your SimBrief username" | Delete it, or say where to find the value |
+| Filler | "Please note that", "Note:", "Simply", "Just", "Easily" | Delete the filler |
+| Explaining the obvious | Tooltip "Settings" on a labelled Settings button | Delete |
+| Wall of text | Two paragraphs in a popover | One sentence; the rest goes to the docs |
+| Help hiding a design problem | InfoPopover explaining the mode "Verify-only" | Rename: "Another tool does this" |
+| Blame | "You entered an invalid ID" | "Use the number only, for example 1234567." |
+| Vague error | "Error 503", "Something went wrong" | "VATSIM data not answering since 21:02Z. Retrying." |
+| Fault words for not connected | "VATSIM: error", red dot | "Not connected · Connect to check callsign" |
+| Picking a winner | "Aircraft fuel is wrong" | Both values and the difference |
+| Number without age | "Wind 240/12 now" | "ATIS · observed 21:20Z" |
+| Promise the plan rules out | "Your phone gets the alerts" | "Alerts appear on this PC." |
+| Tooltip as the only source | Fuel reserve only in a hover | Visible text, or an InfoPopover |
+| "Are you sure?" | Confirmation titled "Are you sure?" | Name the action and its consequence |
+| "Click here" | "Click here to connect" | "Connect SimBrief" |
+| Generic button | OK, Yes, Submit | A verb that says what happens |
+| Double help | FieldHelp and InfoPopover saying the same | Keep one |
+| Undefined abbreviation | "ZFW" at Guided | Follow the glossary |
+
+## 11. Glossary
+
+Detail levels (Settings → Display) swap labels only. **Plain**: shown as is at that level. **Once**: written out on first use per screen, short afterwards; the first use is a Term (`wp-term`) that opens an InfoPopover. No hover-only tooltips for terms. **Expanded**: always written out, short form small beside it.
+
+| Term | Means | Guided | Standard | Expert | Used in |
+|---|---|---|---|---|---|
+| MSFS 2020 / 2024 | Microsoft Flight Simulator | Expanded | Plain | Plain | welcome, settings |
+| SimBrief, vPilot, GSX, Any2GSX, efbX, vAMSYS, vAMSYS Pegasus, Fenix | Product names | Plain | Plain | Plain | everywhere |
+| VATSIM | Online network with live controllers | Once | Plain | Plain | accounts, readiness, away |
+| CID | VATSIM member number | Expanded ("VATSIM member number") | Once ("VATSIM ID (CID)") | Plain | accounts, settings |
+| EFB | Electronic flight bag: the aircraft's own tablet | Expanded ("aircraft's tablet") | Once | Plain | fuel and boarding, flows |
+| Block fuel | Fuel the plan loads for the whole flight | Expanded ("fuel to load") | Plain | Plain | readiness |
+| FOB | Fuel on board now | Expanded | Expanded | Plain | readiness |
+| ZFW | Zero-fuel weight: aircraft and load without fuel | Expanded | Once | Plain | readiness |
+| Callsign, booking, pushback, diversion | | Plain | Plain | Plain | readiness, flight |
+| Filed plan | The plan as sent to VATSIM | Once | Plain | Plain | readiness |
+| Tracker | The airline's flight-tracking program (vAMSYS Pegasus) | Once | Plain | Plain | readiness, away, debrief |
+| TOD | Top of descent | Expanded | Once | Plain | away mode |
+| Z | UTC, the time used in aviation | Once, local time always beside it | Plain, local beside it | Plain, local hidden | everywhere |
+| ICAO airport code | `LBSF` | Code + airport name (§14) | Code + airport name (§14) | Code + airport name; code alone inside a sentence | everywhere |
+| ATIS | Airport information broadcast: runway and weather | Expanded | Once | Plain | runway change |
+| Off blocks / on blocks | Left / reached the stand | Expanded ("left the stand") | Once | Plain | flight, debrief |
+| Go-around | Aborted landing, climbing away | Once | Plain | Plain | flight, debrief |
+| FL | Flight level | Expanded ("35,000 ft (FL350)") | Plain | Plain | flight |
+| nm, kt, fpm | Nautical miles, knots, feet per minute | Once | Plain | Plain | flight, debrief |
+| kg, lb, ft | | Plain | Plain | Plain | everywhere |
+| exe.xml | The sim's auto-start file | "the sim's auto-start file" | "the sim's auto-start file (exe.xml)" | exe.xml | flows |
+| Webhook | Link that forwards alerts to ntfy, Pushover or Discord | Once | Once | Plain | settings, alerts |
+| Scenario | The kind of flight the pilot picks on Start: vAMSYS online on VATSIM, vAMSYS offline, SimBrief and VATSIM, SimBrief offline, Free flight | Plain | Plain | Plain | Start, first run, Flows |
+| Flow | The tools behind a scenario and the order wayPoint works them in. Never the thing the pilot picks | Plain | Plain | Plain | Flows, editor |
+| Step, connection, ask, readiness, away mode, interrupted | wayPoint's own terms | Plain | Plain | Plain | everywhere |
+| SimConnect | | never shown outside diagnostics | | | |
+
+## 12. Copy inventory, first release
+
+Why = the required-test reason (R1 to R4), or S = the one-line clarification a first-run step has by spec (product-spec 3). `{}` = variable. Anything not listed gets no help text.
+
+**First run**
+
+Rewritten in round 8: the first-run strings are in section 25. The accounts wizard they replaced is in `archive/onboarding-wizard.md`.
+
+**Flows list and launcher run (Prepare sheet)**
+
+| Key | Place | Component | Text | Why |
+|---|---|---|---|---|
+| flows.exexml | Flows list, footer | InlineNote | wayPoint never edits the sim's auto-start file (exe.xml). | R3 |
+| home.start | Home, under Start flight | InlineNote | Starting the flight runs your flow, {Airline on VATSIM}. | R3 |
+| launcher.confirm | Start confirmation sheet | Confirmation sheet | **Start {5} programs?** · {GSX, Any2GSX, vPilot, vAMSYS Pegasus, Active Sky}, in this order. Each one is checked before the next starts. | R3 |
+| launcher.step.otherTool | Step done by another tool | InlineNote (row) | Done in {Any2GSX}. Verified when the fuel check passes. | R3 |
+| launcher.step.needsYou | Step only the pilot can do | InlineNote (row) | Connect in vPilot. Ticked when VATSIM data shows you. | R2 |
+| launcher.step.failed | Step did not start | Callout, danger | **{vPilot} didn't start** · No window after {60 s}. Start it yourself and the run continues, or retry. · Retry · Skip step | R2 |
+| launcher.script.failed | Script ended with an error | Callout, danger | **{audio-profile.ps1} failed** · It ended with an error after {2 s}. · Retry · Skip step | R2 |
+| launcher.run.paused | Under a failed step, only when no Now card shows the failure | InlineNote (row) | The run is paused at this step. | R2 |
+| launcher.step.skip | Failed step, secondary | Button | Skip step | |
+| launcher.step.waitsFor | Pending step set to wait | Row second line | Pending · waits for {Connect to VATSIM} | R2 |
+| launcher.step.otherToolProgress | Step in progress in another tool | Row second line | Fuel · {2,100} of {8,400 kg} · in {Any2GSX} | R2 |
+| actionBar.next | Action bar, left | Ask (round 4) | See §21 | R4 |
+| actionBar.openTool | Action bar primary, next thing happens in a tool wayPoint started | Primary button | Open {Any2GSX} | |
+| actionBar.inSim | Action bar, next thing happens in the sim (no primary) | Quiet line | {Push back in the sim}. wayPoint follows from there. | R4 |
+| actionBar.failed | Action bar, a step failed | Quiet line | {vPilot} didn't start. Retry it, or skip the step. | R4 |
+| actionBar.silent | Action bar, sim sends no data (no primary) | Quiet line | Check MSFS. wayPoint picks up when it sends data again. | R4 |
+| rack.count | Strip and tools sheet head | Text | {9} running · {7} of {9} running | R4 |
+| rack.stale | Sim-sourced rack row, sim silent | Row second line | {Loaded · XA-DNA} · {6 min} ago · Stale | R2 |
+| rack.paused | Sim row, sim paused | Row second line | Paused · since {20:46Z} | R2 |
+| rack.recorder.waiting | Recorder row, sim silent | Row second line | Waiting for sim data · saved to {20:46Z} | R2 |
+| header.network.online | Flight header badge | Badge, ok | On VATSIM | R2 |
+| header.network.notConnected | Flight header badge | Badge, neutral | Not on VATSIM | R2 |
+| header.network.offline | Flight header badge, offline flight | Badge, neutral | Offline flight | R2 |
+| header.network.unknown | Flight header badge, VATSIM data didn't answer | Badge, neutral | VATSIM · can't tell | R2 |
+| nav.sim.* | Nav-rail foot, under the sim name | Text | Running · Starting… · Paused · No data · Off · Didn't start | R2 |
+| sim.silent | Banner, sim sends no data | Banner, neutral | **MSFS isn't sending data** · since {20:46Z}. Aircraft values below stopped at that moment. | R2 |
+| launcher.step.changed | Pinned program file changed | Callout, needs you | **{vPilot.exe} has changed** · It isn't the file you added. If you updated {vPilot}, trust the new file. · Trust new file | R3 |
+
+**Flow editor, `/flows/:flowId`**
+
+| Key | Place | Component | Text | Why |
+|---|---|---|---|---|
+| editor.copy | Editing a predefined flow | InlineNote | Your changes are saved as your own copy. The original stays in the list. | R3 |
+| editor.addProgram.help | Add a program | FieldHelp | Runs without admin rights. If the file changes, wayPoint asks before starting it. | R3 |
+| editor.pcOnly | Editor opened on a tablet | InlineNote | Flows can be changed only on the PC. | R2 |
+| editor.remove | Remove step (icon) | Tooltip | Remove step | |
+| editor.drag | Drag handle (icon) | Tooltip | Drag to reorder | |
+| editor.waitFor | Opened step, checkbox | Choice | Wait for {Connect to VATSIM} before starting | |
+| editor.waitFor.help | Under that checkbox | Choice help | Without this, the step starts even while an earlier step needs you. | R2 |
+
+Step modes need no help because their labels say it: Starts automatically · Asks me first · I do this · Another tool does this.
+
+**Prepare and readiness, `/flights/:id/prepare`**
+
+| Key | Place | Component | Text | Why |
+|---|---|---|---|---|
+| ready.notConnected | Row, tool owned, not connected | InlineNote (row) + benefit line | Connect {vAMSYS} to check {the booking}. · Connect · {benefit line, §17} | R2 |
+| ready.mismatch.fuel | Fuel row differs | Callout, mismatch | **Fuel doesn't match the plan** · Plan {8,400 kg} · Aircraft {2,100 kg} · {6,300 kg under the plan} · Load fuel in {Any2GSX}, then wait for the next check. · Accept {6,300 kg under} | R4 |
+| ready.mismatch.callsign | Callsign row differs | Callout, mismatch | **Callsign doesn't match the booking** · Booking {ABC482} · VATSIM {ABC428} · Reconnect in vPilot with the booked callsign. · Accept difference | R4 |
+| ready.planHeader | Readiness matrix, Plan column header | Header sub-line | {SimBrief} · made {29 min} ago | R4 |
+| ready.summary | Above the matrix | Text | {4} of {5} match · {1} doesn't match · {vAMSYS} not connected, not counted | R2 |
+| ready.recheck | Beside the check summary | Ghost button, never primary | Recheck now | |
+| ready.nextCheck | Beside the check summary | Text | next check in {12 s} | |
+| ready.folded | Tablet, matching checks folded | Disclosure | {4} checks match · Show | |
+| ready.accepted | Accepted row | InlineNote (row) | Accepted difference. Not counted in readiness. | R2 |
+| ready.noAnswer | Check over 15 s | InlineNote (row) | No answer from {VATSIM data} after 15 s. Retrying. | R2 |
+| ready.noPlan | Readiness, flight without a plan | InlineNote | No plan attached, so fuel and weight aren't checked. | R2 |
+| ready.frozen | After pushback | InlineNote | Checks stopped at pushback and were saved with the flight. | R2 |
+| ready.converted | "converted" tag on a weight | InfoPopover | {Fenix} reports {18,519 lb}. Converted at 1 lb = 0.4536 kg. | R4 |
+| ready.abbr | ZFW, FOB (per glossary level), first use per screen | Term (`wp-term`) + InfoPopover | Zero-fuel weight · Fuel on board | R1 |
+| ready.oldestBooking | Prepare and New flight | Callout, needs you | **vAMSYS Pegasus will fly {BAV204} first** · It always takes your oldest booking. Cancel {BAV204} in vAMSYS if you won't fly it. · Open in vAMSYS | R3 |
+
+**In flight and away mode**
+
+| Key | Place | Component | Text | Why |
+|---|---|---|---|---|
+| away.offline | Step-away sheet, offline | InlineNote | wayPoint pauses the sim at top of descent and alerts this PC. Only you can unpause. | R3 |
+| away.online | Step-away sheet, on VATSIM | InlineNote | On VATSIM wayPoint never pauses. It alerts this PC 10 min before top of descent. | R3 |
+| away.alert | Now card value, on VATSIM | Sourced value, derived | Alert on this PC {21:26Z} · wayPoint · 10 min before top of descent in the SimBrief plan | R4 |
+| flight.nothingNeeded | Now card title, cruise | Title | Nothing needs you until top of descent | |
+| actionBar.cruise | Action bar, cruise | Quiet line | No ask is open. The next one comes on stand at {EDDF}. | R5. Never an invitation to leave; away mode is under More |
+| away.30min | Step-away sheet, on VATSIM | InlineNote | VATSIM limits unattended time to 30 min. Disconnect if you'll be away longer. | R3 |
+| away.tracker | Step-away sheet, offline, tracker running | Callout, info | **{vAMSYS Pegasus} is running** · Some airlines penalise pauses. Check your airline's rules before you step away. | R3 |
+| away.pauseRefused | Pause asked while online | Callout, info | **No pause on VATSIM** · The network doesn't allow pausing without a controller's permission. You get an alert instead. | R3 |
+| away.paused | Sim paused at top of descent | Callout, needs you | **Sim paused at top of descent** · Unpause in the sim when you're back. · I'm back | R2 |
+| flight.report | Now card after landing; diversion | Now card instruction | Check your report on the airline site. (Pegasus sends it at shutdown; wayPoint opens the page. Round 6: "files your report" is gone.) | R3 |
+| flight.runwayChange | Arrival advisory | Callout, needs you | **{EDDF} now landing {07R}** · ATIS {07R}, observed {21:20Z} · Plan {25L}. Re-brief in the aircraft. | R4 |
+| alerts.webhook.help | Settings → Alerts, webhook field | FieldHelp | Optional. Sends alerts to your ntfy, Pushover or Discord as well as this PC. | R1, R3 |
+
+**Crash and resume**
+
+| Key | Place | Component | Text | Why |
+|---|---|---|---|---|
+| resume.note | Recovery sheet, under the buttons | InlineNote | Resume waits for the sim and aircraft. The gap is marked in the recording. | R3 |
+| resume.endConfirm | End as incomplete | Confirmation sheet | **End {LBSF to EDDF} as incomplete?** · It stays in your logbook as incomplete. You can't resume it afterwards. | R3 |
+| resume.home | Home, flight left interrupted | Callout, needs you | **A flight was interrupted** · {LBSF to EDDF} stopped at {20:47Z} in {Cruise}. Resume it or end it as incomplete. · Resume or end | R2 |
+| resume.title | Recovery sheet title | Dialog title | {MSFS} stopped at {20:47Z} | |
+| resume.position.help | Recovery sheet, "Position now" can't tell | Sourced value, unknown | Can't tell · MSFS isn't running | R2 |
+| resume.silent | App restarted, sim continued | Toast | Resumed. {2 min} not recorded. | R4 |
+
+**Settings → Connections, `/settings/connections`**
+
+| Key | Place | Component | Text | Why |
+|---|---|---|---|---|
+| conn.ownedOnly | List footer | InlineNote | Only tools found on this PC are listed. Scan again after installing one. | R2 |
+| conn.secrets | Above sign-in rows | InlineNote | Sign-ins stay on this PC, encrypted by Windows. They're never sent to a tablet. | R3 |
+| conn.simbrief / conn.vatsim | Same fields as the wizard | FieldHelp | Same keys as accounts.* (one component) | R1 |
+| conn.vamsys | vAMSYS row | InlineNote | Read-only. wayPoint reads bookings; it never books or cancels. | R3 |
+| conn.any2gsx | Any2GSX row | InlineNote | Set it up in Any2GSX. wayPoint only reads what it reports. | R3 |
+| conn.disconnect | Disconnect an account | Confirmation sheet | **Disconnect {vAMSYS}?** · wayPoint deletes the sign-in from this PC. Bookings already read stay with your flights. | R3 |
+| settings.setupAgain | Settings → Reset, Run setup again | FieldHelp | Nothing is deleted. Your current choices are filled in. | R3 |
+
+**Primary action rule** (action bar): the primary is "Open {tool}" when the next thing happens in the window of a tool wayPoint started. There is no primary when the next thing happens inside the sim (push back, load the aircraft, unpause): the bar names the thing. "Recheck now" is never primary. While a sheet or dialog is open, the action bar is inert and its primary is not drawn as primary.
+
+**Considered and left out:** tooltip on labelled buttons; help on the appearance setting; help on stale rows (pill, age and Fetch latest say it); help on step modes (renamed instead); help on stage names (the stage pictograms and the Flight record carry them); a "what is a flow" popover (the step list shows it).
+
+## 13. Differences in words
+
+A difference is said, never signed. No plus, no minus, no dash.
+
+| Case | Pattern | Example |
+|---|---|---|
+| Amount under or over the plan | {amount} under the plan · {amount} over the plan | 6,300 kg under the plan · 170 kg over the plan |
+| Time | {duration} later than planned · {duration} earlier than planned | 2 min later than planned |
+| Equal, numbers | No difference | No difference |
+| Equal, words or codes | Same | Same |
+| Codes that differ | {n} characters differ from the {reference} | 2 characters differ from the booking |
+| Nothing to compare yet | Say why, or leave the cell empty | Not checked yet |
+| Button | Accept {amount} {under or over} | Accept 6,300 kg under |
+
+The amount is mono (`wp-diff__amount`), the words sans. The row's status gives the colour; the words give the direction. In a table the column is "Difference"; the cell needs no basis line because the words already name the reference.
+
+## 14. Airports and routes
+
+An airport that stands alone as a label shows its code with its real name under it (`wp-airport`). The names, exactly:
+
+| Code | Name | City (city card) |
+|---|---|---|
+| LBSF | Vasil Levski, Sofia | Sofia |
+| EDDF | Frankfurt am Main | Frankfurt |
+| EDDK | Cologne Bonn | Cologne |
+| LGAV | Eleftherios Venizelos, Athens | Athens |
+| LOWW | Vienna Schwechat | Vienna |
+
+- A route is two airports with the aircraft between them (`wp-route`); in the flight header it is `--lg`. Screen readers hear "LBSF Vasil Levski, Sofia to EDDF Frankfurt am Main".
+- In running text and in dense values: "LBSF to EDDF". Never "LBSF-EDDF", never a dash or an arrow.
+- Inside a sentence the code alone is fine: "Runway 25L at EDDF".
+- After a diversion: the new destination in the route, then "planned EDDF" with the planned code struck.
+
+## 15. Profile strip and Flight record
+
+The profile strip replaces the stage line on every Flight screen (round 5). It sits under the header, across the main column.
+
+- Caps: the ICAO code with the real name under it ("LBSF", "Vasil Levski"; "EDDF", "Frankfurt am Main"). The departure cap carries off blocks, the arrival cap on blocks.
+- Six markers, always with these names: Off blocks · Take-off · Top of climb · Top of descent · Landing · On blocks. First line: the name and the Zulu time. Second line, in words: planned "plan"; happened "2 min late", "3 min early", "on time"; still ahead "in 1 h 05 min", or "estimate, 1 min late" once the estimate differs from the plan.
+- Stage names under their part of the line, with the stage pictogram: Taxi out · Climb · Cruise · Descent · Approach · Taxi in. Narrow parts show the pictogram alone until they are current. Prepare and On stand are the caps.
+- Beside the aircraft: "Next {KEROP}, {42 nm}, {6 min}". On the ground "Next runway {27}"; on approach "Next runway {25L}, {3.0 nm}".
+- Half hours on the ground line: "20:30Z", "21:00Z".
+- Before the plan: "The profile draws here when wayPoint picks up the plan". No plan: "No plan: the line draws itself as you fly"; the arrival cap reads "Arrival shown after landing".
+- Go-around: "Go-around {21:58Z}" beside the bump. Diversion: "Diverted {22:03Z}", the planned destination as "{EDDF} planned" with the code struck through, the new cap with its own code and name.
+- Gap: "Not recorded {20:47Z} to {20:49Z}"; still open: "Not recorded since {20:47Z}". Sim silent: "Last seen {20:46Z}".
+- A point read on the chart: "{20:44Z} · {FL360} · {5,600 kg} plan". Fuel on the strip is always the plan's.
+- The button reads "Flight record". It opens the vertical list (`wp-stage-rail`) in a sheet titled "Flight record", sub-line "{callsign} · {route in words}". There a repeat is "Approach · 2nd" and a loop is an indented dashed entry. Nothing is rewritten.
+- Launcher sub-steps ("Start your tools · 7 of 8") stay in the Prepare screen, not on the strip.
+
+## 16. City cards
+
+- Kind word with its icon: Departure (takeoff), Arrival (landing), Alternate (alternate).
+- The city in its English name: Sofia, Frankfurt, Cologne, Athens. Then the airport (§14), then local time with "local", then Z under it: "21:31 local" over "19:31Z".
+- At most one secondary action, a verb. For charts it is "Open Navigraph Charts": it opens the app, never a particular chart (wayPoint cannot pick one), so nothing may promise "the right chart".
+- The skyline is decoration only (`aria-hidden`), never a label and never a logo. A city without its own skyline uses the airfield.
+- Default (stacked: the words, then the skyline as a full-width band) on Home and New flight; compact (one row, skyline on the right) on Prepare, arrival cards and the wizard; slim (with compact) when the card shares its row.
+
+## 17. Benefit lines
+
+A tool that isn't connected says what connecting gives you, in one line under its state (`wp-benefit`, sparkle icon). Use these strings exactly:
+
+| Tool | Benefit line |
+|---|---|
+| SimBrief | Your plan's fuel, weights, route and times, checked against the aircraft. |
+| VATSIM ID | Shows when you're online and warns you before the unattended limit. |
+| vAMSYS | Your bookings appear here, so an older open booking can't surprise you. |
+| vAMSYS Pegasus | Started for you once you're on VATSIM, in the right order. |
+| vPilot | Started for you. wayPoint sees the moment you connect. |
+| GSX | Ground services seen from here: boarding, fuel truck, pushback. |
+| Any2GSX | Boarding and fuelling progress, checked against your plan. |
+| Active Sky | Started for you with the sim, so the weather is ready at the gate. |
+| Navigraph Charts | Opened for you when it's time to brief. |
+| Fenix A320 | Your aircraft's state followed through the sim, from parking brake to engines. |
+| MSFS | Position, stage and landing recorded for every flight. |
+
+Never a benefit line on a connected tool, and never more than one per tool.
+
+## 18. Icons
+
+- Every tool has one tinted tile (`wp-icon-tile`, `data-tint`) used everywhere it appears. An app with a drawing in `app-icons/` shows that outline drawing instead, without a tile (owner statement 53). The tint is identity, never status: MSFS slate · Fenix A320 azure · Navigraph Charts azure · GSX sand · Any2GSX copper · vPilot indigo · vAMSYS Pegasus rose · vAMSYS plum · Active Sky cyan · SimBrief olive · VATSIM data teal. wayPoint's own things (recorder, flows) use the untinted tile.
+- Status keeps its own icon and word beside the name ("(ok) Running · since 19:14Z").
+- Now card titles, instrument tiles, comparison checks and card titles start with an icon (`wp-icon-label`). The icon repeats the word; it never replaces it.
+- Instrument tiles use the same icon for the same value on every screen: Off blocks `off-blocks` (a wheel and chock), Vertical speed `vertical-speed`, Last position `map-pin`. A recorder that was interrupted uses `paused`.
+- Stage pictograms are only for stages, and never a real vendor logo. Only outline drawings based on logos are stored in this repository, never a vendor's own picture.
+
+## 19. Interaction states
+
+- Everything you can press has hover, pressed and focus; selected and disabled where they apply.
+- Nothing depends on hover. On the tablet, pressed and selected carry it.
+- Cards that open something lift slightly on hover (transform only, 150 ms or less) and press flat. No looping motion.
+- Selected is obvious: accent edge, accent wash, and the control's own mark or word.
+- The nav rail's current item has an accent edge as well as its wash.
+
+## 20. Words that replaced round 2
+
+| Was | Now |
+|---|---|
+| A route written with an en dash between the codes | Route component; "LBSF to EDDF" in text |
+| A time range written with an en dash | "20:47Z to 20:55Z" |
+| A signed amount with a minus sign and an "aircraft minus plan" basis line | "6,300 kg under the plan" |
+| "Accept" with a signed amount | "Accept 6,300 kg under" |
+| A lone dash in an empty cell | "None", or an empty cell |
+| Stage rail and stage summary row | Profile strip (round 5; it replaced the stage line); the rail only in the Flight record sheet |
+| "Connect {tool} to check {item}." alone | The same note plus the tool's benefit line |
+| "Next for you: {thing}" in the bar | An ask (another tool's window) or a quiet line (the sim, or wayPoint's own choice) |
+| "9 of 9 running · vAMSYS not connected" | "9 running"; the vAMSYS sign-in is an optional quiet line in the full list |
+| Home | Start: "How are you flying tonight?" |
+
+## 21. The tool strip and Start (round 4)
+
+Every ask string lives in section 23, and only there. This section keeps the tool strip and the Start screen.
+
+| Key | Where | Component | Text | Note |
+|---|---|---|---|---|
+| strip.forward | Strip, a tool steps forward | Name + line | {vPilot} · Not on VATSIM since {21:00Z} · {MSFS 2024} · No data for {6 min} · {Fenix A320} · Not loaded since {20:47Z} | R4 |
+| strip.label | Strip, accessible name | Button name | Tools: {9 running}. Open the full list. | R4 |
+| start.title | Start, page title | Title | What are you flying tonight? | R10; was "How are you flying tonight?" |
+| start.sub | Start, under the title | Text | Pick a scenario and type where you are going. wayPoint works the tools behind it. | R10: the pilot picks a scenario, never a flow |
+| start.from | Featured card, From field | Field + city card | From · {LBSF} prefilled · Where {XA-DNA} parked · change it if you like | R4 |
+| start.does.simbrief | SimBrief scenarios | Quiet line | Start opens SimBrief's planning page with {LBSF} to {EDDF} and the {A320} filled in. The rest starts once the plan is made. | R4 |
+| start.to.icao | Every scenario | Field | To · Four letters, for example EDDF · Where to tonight? Type the airport's ICAO code. · wayPoint doesn't know that code. Check the four letters, for example EDDF for Frankfurt. | R4 |
+| start.to.optional | Free flight | Field | To · Optional · four letters · Optional for Free flight: wayPoint records where you land either way. | R4 |
+| start.ready | Card | Quiet line | Ready | R4 |
+| start.resume | Interrupted flight | Now card | Continue {DNV418}, {LBSF to EDDF} · Resume or end | R4 |
+| start.other | Under the resume card | Section title | Or start another flight | R4 |
+| start.new | Last card | Card | Your own flow · Copy a scenario's flow and change the tools behind it. · Make one | R10 |
+
+## 22. The flight screen (round 5)
+
+A value in the Now band is a label, the value, at most one more line, and one comparison against the plan in words. Source and age are not printed under it; they are in "How measured", one tap away. Say the limit once, in plain words, never as an apology.
+
+| Key | Where | Component | Text | Note |
+|---|---|---|---|---|
+| vital.plan.same | Now band, comparison | Text | The planned level here. · As planned. · Same runway as the plan. | R5 |
+| vital.plan.diff | Now band, comparison | Text | {500 ft} under the plan here ({FL230}). · {4 kt} more than the plan here. · Landing about {22:02Z}, {1 min} after the plan. · Plan {12 min}. | R5, differences in words (§13) |
+| vital.flag.plan | Value that can't be read, plan stands in | Flag | plan | R5. Never a live figure, never "Matches" |
+| vital.plan.unreadable | Under a plan-tagged value | Text | The plan at this point. The {Fenix}'s fuel can't be read. | R5 |
+| vital.flag.stale | Stale value | Flag, clock | Stale, {6 min} | R5 |
+| vital.flag.unknown | Unknown value | Value | Can't tell | R5, with the reason under it |
+| measure.kicker | Popover | Kicker | How measured | R5 |
+| measure.rows | Popover | Terms | Source · Age · Method | R5 |
+| measure.source.derived | Popover, derived on the plan route | Text | Computed by wayPoint on the plan route | R5 |
+| measure.age | Popover | Text | {1 s} ago · Position {1 s} ago; plan read {19:13Z} · Stale: last read {20:46Z}, {6 min} ago | R5 |
+| measure.limit.aircraft | Popover foot | Text | The aircraft's own computer can't be read, so its {top of descent} may differ. | R5 |
+| measure.limit.plan | Popover foot | Text | wayPoint never shows a plan value as measured. | R5 |
+| descent.rule | Descent, lead comparison | Text | About {1,900 ft} high by the 3 to 1 rule ({22,700 ft} at {68 nm}). A rule of thumb. | R5 |
+| runway.wind | Runway vital | Text | Headwind {12 kt}, {7 kt} across from the left | R5. "Tailwind", "from the right" likewise |
+| runway.atis | Runway vital, arrival card | Text | ATIS {J}. The plan's runway. · ATIS {H} · landing {25L and 25R} · {25L} is the plan's runway. | R5. Runways as the ATIS gives them; the plan's is named as the plan's |
+| gates | Approach | Lights | 1,000 ft, passed · 500 ft | R5, never an alarm |
+| goaround.count | Go-around | Text | A good decision. Only the final approach is scored. | R5 |
+| landing.rate | Taxi in, lead | Value + text | {182} ft/min · Runway {25L}, {22:04Z} · In the aiming zone, close to the centreline. | R5 |
+| landing.point | Taxi in | Value + text | {410} m · past the threshold, about · {2} m · right of it, about | R5, "about": scenery can differ |
+| ahead.title | Aside | Title | Ahead · Ahead, as of {20:46Z} · Before you leave | R5 |
+| ahead.note | Ahead item | Text | On the plan route · Step climb to {FL380} in the plan · First waypoint | R5 |
+| bar.quiet.taxiout | Action bar, Taxi out | Quiet line | No ask is open. From the take-off roll to 3,000 ft wayPoint raises nothing. | R5 |
+| bar.quiet.descent | Action bar, Descent | Quiet line | No ask is open. Below 3,000 ft wayPoint raises nothing until you have left the runway. | R5 |
+| bar.quiet.approach | Action bar, Approach | Quiet line | wayPoint is quiet until you have left the runway. | R5 |
+| bar.quiet.taxiin | Action bar, Taxi in | Quiet line | Runway vacated. {2} asks wait until you are on stand. | R5 |
+| bar.more | Action bar, in flight | Menu | More · Waypoint list · Flight record · Away mode… · Divert… | R5 |
+| stand.disconnect | On stand | InlineNote | On stand, wayPoint takes {DNV418} off VATSIM through vPilot's plugin. | R5, reworded for statement 58 (round 14) |
+| strip.quiet | Tool strip, all running | Word | Tools | R5. Hidden text: "Tools: all running", "Tools: {6 of 9} running" |
+| sheet.tools.meta | Tools sheet | Meta | All running · {2} stale since {20:46Z} | R5. Rows: one state word (Running, Loaded, Connected, Plan read, Read, Recording, Stale) |
+| silent.banner | Banner, sim silent | Neutral | **MSFS isn't sending data** · since {20:46Z}. Values read from the sim stopped at that moment; plan values stay. | R5 |
+
+## 23. Prepare, who does each step, the asks in time order, and Connections (rounds 6 and 11)
+
+Source: product-spec 4.1 rows 3 to 15, 5.1, 5.2, 6.1, 6.2, 6.4. Every ask string lives here and nowhere else: the rows that used to sit in section 21 were removed in round 7, and the ones still in force were moved in. Since round 11 (spec 4.6, owner statement 34) the default is that wayPoint does the step itself and reports it; the pilot is asked only where the tool gives no way, and the ask says so in one quiet line. Three kinds, in these words: **wayPoint does it** (starts the tools, files on VATSIM, loads the aircraft, connects and disconnects through vPilot's plugin, starts and completes the flight in Pegasus with its own buttons; books as section 26 says; owner statement 58), **One press** (the page is filled in and the pilot presses the tool's own button once: Generate), **Asks you** (Import the plan, Check your report). Never claim wayPoint presses Generate, imports into the Fenix or files the report other than through Pegasus's own buttons. Where wayPoint's own way can fail (loading the aircraft, connecting, starting the flight in Pegasus), the screen shows the main path and one fallback in which the old ask returns, said plainly and without blame. An ask uses the other tool's own button names (Book Flight, Send to VATSIM, Submit, Generate, INIT REQUEST, Connect).
+
+| Key | Where | Component | Text | Note |
+|---|---|---|---|---|
+| start.vamsys.does | Start, vAMSYS cards, the airline has not enabled booking inside wayPoint | Quiet line | Start opens your airline's booking page. Book {LBSF} to {EDDF} there; wayPoint checks the plan against it. | Spec 4.1 row 2 and 4.5 mode 2. Mode 1 is start.vamsys.books in section 26 |
+| start.finish-setup | Start, a scenario whose setup was skipped | One quiet line and a link | Finish setup for this scenario · Connections | Round 6, owner: identifiers are asked only at first run and changed only on Connections. No field on any card; "Needs your VATSIM ID" with a field (round 4, start.missing) is gone |
+| start.callsign | Start, SimBrief scenario cards | Field and hint | Callsign · Optional. Filled into SimBrief and handed over for vPilot. Remembered. | Assumed, Q10 |
+| ask.1.book | At Dispatch, vAMSYS, the switch off | Ask, seen | **Book your flight in vAMSYS** · vAMSYS is open in wayPoint's window. Pick your flight, set network VATSIM and SimBrief on, then press Create Booking there. wayPoint reads the plan after that. · Open vAMSYS · I've booked it | The pilot books; wayPoint only looks at the open page. Never promise a page for the route |
+| ask.1.notyet | The press found no new plan | The same ask | **The new plan isn't there yet** · SimBrief's latest was made {08:12Z}, before you pressed Dispatch. Press I've booked it again in a moment. · Use this plan · I've booked it | An older plan is taken only by its name, through Use this plan |
+| plan.look | Fly, SimBrief | Card | **Plan already made?** · wayPoint looks only when you press. · Check SimBrief for a plan | One press is one read. Never worded as if wayPoint watches SimBrief |
+| ask.1s.plan | At Dispatch, SimBrief scenarios | Ask, seen | **Making your plan** · wayPoint fills in SimBrief's form, checks it and presses Generate Flight once. Nothing to press. · with the switch off: SimBrief is open in wayPoint's window, filled in. Press Generate Flight there; wayPoint reads the plan after that. · Open SimBrief · I've generated it | Alternate not prefilled: no source before the plan |
+| bar.filing | With the plan, vAMSYS online | Quiet line | wayPoint is filing {DNV418} on VATSIM. It shows in VATSIM's data about 2 min after. | Statement 58: no ask. Was "Submit the filing" |
+| bar.filing.simbrief | Plan picked up, SimBrief and VATSIM | Quiet line | The same line as bar.filing | Statement 58: no ask |
+| load.doing | Sim ready | Quiet line and card, no ask | wayPoint is loading {XA-DNA} at {LBSF} in MSFS 2024. Nothing for you to do yet. · **Loading {XA-DNA} at {LBSF}** · Handed to the sim · Check: aircraft at {LBSF} · Waiting | wayPoint does it (spec 4.6). Ahead says: Aircraft at {LBSF} · wayPoint is loading it |
+| toast.loaded | The sim has the flight | Toast, wayPoint mark | **{XA-DNA} is at {LBSF}** · wayPoint loaded the Fenix A320 at a stand. MSFS 2024 has it where the plan starts. | The card then reads At {LBSF} · Matches |
+| ask.3.load | Fallback only: the sim did not take the flight | Ask, seen | **Load the Fenix at {LBSF}** · MSFS 2024 did not take the flight from wayPoint. In the World Map pick {LBSF}, a gate and the Fenix, then Fly. · Open MSFS 2024 | Card: The sim did not take the flight from wayPoint. This one is yours, this time. · Not loaded. No blame, no red |
+| bar.pegasus | Pegasus running, aircraft at the gate | Quiet line | wayPoint is starting {DNV418} in Pegasus. Signing in there signs out your other PCs. | Statement 58: wayPoint presses Pegasus's own buttons; no ask |
+| ask.4.escalated | Fallback: Pegasus did not answer; parking brake released, not Done | Ask, warning | **Start your flight in Pegasus** · Parking brake released. wayPoint could not start it: Pegasus did not answer. Start it there now, or tap Done if it already follows this flight. | Fallback only. The only ask that turns amber |
+| ask.5.import | Plan current, aircraft loaded | Ask, seen | **Import the plan in the Fenix** · Plan is current. Import it in the Fenix EFB, then INIT REQUEST. · wayPoint can't do this for you: the Fenix has no way in for it. | A gap (spec 4.6). Done instead of seen without Any2GSX |
+| ask.5.wait | SimBrief's latest plan is not tonight's | Ask, no way in | **Wait before importing** · SimBrief's latest plan goes to {LGAV}. The Fenix would import that one. · Check again | |
+| bar.connect | After the briefing: filing seen, loading done | Quiet line | After the briefing, wayPoint connects {DNV418} ({A320}) to VATSIM through vPilot's plugin. | Statement 58: no ask and no primary. Connect vPilot can be switched off in Flows |
+| ask.6.fallback | wayPoint could not connect | Ask, seen | **Connect to VATSIM in vPilot** · wayPoint could not connect for you. Paste both in vPilot, then press Connect. · Callsign {DNV418} · Type {A320} (Copy) · Open vPilot | The old ask, as the fallback only |
+| bar.disconnect | Debrief bar | Quiet line | wayPoint is taking {DNV418} off VATSIM through vPilot's plugin. | Statement 58: no Disconnect button. Done stays the one primary |
+| ask.R | A program didn't start | Quiet line, own buttons | {vPilot} didn't start. The run is paused; {Pegasus} waits. · Skip step · Retry | The only red |
+| ask.vpilot.away | Away limit near | Ask, seen | **Disconnect in vPilot, or tell wayPoint you're back** · {25 min} without input on VATSIM. Disconnect before {21:03Z}. · I'm back · Open vPilot | Moved from section 21 |
+| ask.report | On stand, engines off | Ask, done | **Check your report on the airline site** · Pegasus sends the report at shutdown. wayPoint opens the page for you. · wayPoint can't see this · Open report page · Done | The one report ask (rounds 4 and 5 merged). Its result line is debrief.bar in section 24 |
+| ask.close.seen | Ask, wayPoint sees the result | Hint, eye | wayPoint will see it | Moved from section 21 |
+| ask.close.done | Ask, wayPoint cannot see it | Hint, struck eye | wayPoint can't see this | Moved from section 21 |
+| ask.skip | Every ask | Button, outlined | Skip filing · Skip booking · Skip the plan · Not this time on the others | It says what is left out. Every button of an ask is the same size |
+| ask.do | An ask that needs the pilot | The one filled button, last | Sign in to {VATSIM} · Do the security check · Look at the form · Look at {vAMSYS} · Choose the airline · Choose the flight · Choose the aircraft · Open {SimBrief} again · Book it for me · Fill in SimBrief · File it myself | The thing to do now, named by what it does, never "window" or "site". The line says what happened and names it |
+| ask.works | wayPoint works | Line, no filled button | wayPoint is filing your plan on VATSIM. Nothing to press. | Only the skip is left |
+| ask.later | Bar end | Button | {2} more later | Moved from section 21 |
+| record.ask.seen | Flight record sub entry | Text | Ask · {Import the plan in the Fenix} · Seen by wayPoint {19:23Z} | An ask the pilot closed |
+| record.waypoint | Flight record sub entry, wayPoint mark | Text | wayPoint · {Loaded XA-DNA at LBSF} · Done by wayPoint {19:19Z}: MSFS 2024 has the Fenix A320 at {LBSF} · wayPoint · Connected to VATSIM as {DNV418} · Done by wayPoint {19:38Z}, through vPilot's plugin · wayPoint · Filed on VATSIM · Done by wayPoint {19:13Z}, from the booking; on the network as {DNV418} {19:15Z} · wayPoint · Started the flight in Pegasus · Done by wayPoint {19:20Z} | A step wayPoint did itself: never written as an ask |
+| toast.plan | Ask 1 closes | Toast | **Plan picked up: {DNV418}, {LBSF} to {EDDF}** · wayPoint read your SimBrief plan, made {19:12Z} with the airline's tag. It matches what you typed. | A closing toast says what wayPoint saw |
+| toast.filed | Ask 2 closes | Toast | **Filed on VATSIM as {DNV418}, {19:13Z}** · Same airports, alternate, level, aircraft and route as the plan. | |
+| toast.connected | wayPoint connected after the briefing | Toast, wayPoint mark | **Connected as {DNV418}** · wayPoint connected through vPilot at {19:38Z}, with {A320} from the plan. The network shows the callsign you filed, with the plan attached. | |
+| differ.airports | Plan's airports differ from Start | Differ card, two choices | **Plan goes to {EDDK}. You typed {EDDF}.** · Use the plan's airport · Open booking page | Both values with source; wayPoint picks neither |
+| differ.filing | Filing differs from the plan | Differ card | **Filed {FL340}. The plan says {FL360}.** · Open airline site · Check again | |
+| differ.position | Aircraft at another airport | Differ card | **Your aircraft is at {LOWW}. The plan starts at {LBSF}.** | |
+| prepare.lead | Now band, Prepare | Vital | Off blocks in {27} min · Plan {19:40Z} | Before the plan: Plan · None yet · Nothing is read until you press. |
+| prepare.checks | Now band, Prepare | Vital | {3} of 4 match · Left: your callsign, once connected. | Check rows: Plan is tonight's · Filed plan · Aircraft at {LBSF} · Callsign on VATSIM; states Matches, Waiting, Doesn't match |
+| prepare.loading | Now band and loading card | Vital, progress | Boarding {96} of {162} · Refuelling in GSX · Refuel done in GSX | Grey while it runs, never amber. No fuel figure and no match on the Fenix; the plan's block fuel is tagged plan |
+| prepare.run | Under the Now band, while programs start or the run stands still | Run row | Starting your apps · In flow order. wayPoint never starts GSX or Any2GSX. | States: Waiting, After MSFS is ready, After Active Sky, Starting..., Running, Was already running, With the sim, Didn't start, Not started, Not running, Can't tell |
+| prepare.run.held | The run, before everything is confirmed | Line | Starts after {the booking, the plan and the filing}. Waiting for {the plan}. | Names only the steps this scenario has |
+| prepare.run.skipped | The run, a step was skipped | Line, button | You skipped {the plan}. Your apps have not started. · Start the apps anyway | Skipping is not a confirmation |
+| prepare.run.sim | The run, MSFS started | Line | Waiting for MSFS, then {REX Atmos Core}. | The chain's Start says the same |
+| prepare.run.notReady | The run, 15 min without MSFS | Line, button | MSFS was not ready after 15 minutes. {REX Atmos Core} has not started. · Try again | |
+| prepare.run.closed | The run, MSFS closed while apps wait | Line, button | MSFS closed. {REX Atmos Core} has not started. · Try again | Never mixed up with not ready |
+| cancel.starting | Cancel this flight? | Limit line | Starting stops: no app that still waits is started. What already runs is left alone. | |
+| briefing.title | Before connecting | Briefing card | Briefing before you connect · Runway in use {27} · ATIS {C} · Online at {LBSF} · Squawk: Shows once a controller assigns it | |
+| briefing.noatis | No ATIS online | Briefing card | Planned runway {27} · No ATIS online at {LBSF}. The runway in use can't be told. · Nobody is online at {LBSF}. | Never a runway guessed from the wind |
+| ready.line | All checks match, loading done | Quiet line | Push back when cleared. wayPoint follows from the aircraft. | Spec 4.1 row 15 |
+| queue.title | Ask queue | Title and note | Asks and steps in this flight · {wayPoint mark} marks a step wayPoint does itself, with the time once it is done. Asks come one at a time, in the bar. Press a later one to bring it forward. Not this time skips one; the Flight record keeps it. | Asks: Seen {19:13Z} · Done {19:20Z} · Booked {19:07Z} · Now · wayPoint will see it · You tap Done · Not this time {19:20Z}. wayPoint's own steps: wayPoint does it · wayPoint is on it · wayPoint connects · wayPoint did it {19:19Z} |
+| record.unconfirmed | Flight record | Dashed row | wayPoint · Start the flight in Pegasus, not confirmed · Pegasus did not answer at {19:20Z} · wayPoint can't tell whether it follows this flight | |
+| tools.states | Tools sheet | One state word | Running · Starting... · Waiting · Loaded · Connected · Plan read · Read · Didn't start · Stale | Flow order; no times, sources or counts in the list |
+| conn.title | Connections | Page head | Connections · Every tool you own, what it adds, and which scenarios use it. Sign-ins happen on the provider's own page; wayPoint never asks for a password. | |
+| conn.groups | Connections | Group heads | Nothing to grant · Type an identifier · Sign in | |
+| conn.states | Connections | State word | Found · Open · Saved | Change opens the row's field in place |
+| conn.vamsys.signin | Connections only | Row with a state | See section 26 (conn.vamsys.*). Replaced in round 10: was the one line "Optional. Available when your airline enables it." | Never a count, "missing" or "not connected"; never an error; never on the flight screen, the checks or the tool strip |
+
+## 24. The debrief, Insights and states (round 7)
+
+Source: product-spec 8 and 9, work-order items C8, E1 to E6, G1. The voice is spec 8.3: encouraging, specific, one thing to try, compared only with the pilot's own history, never scolding. Nothing compares the pilot with anyone else. A score is never shown without its parts. Every number opens "How measured" on demand; nothing is printed under it. {Braces} mark values.
+
+**Words to use.** Firm, not hard. Not yet stable, not unstable. In the healthy band, not good or bad. A good decision, for a go-around. One thing to try, not a mistake. Your own time, never slow. Can't tell, never a guess.
+
+| Key | Where | Component | Text | Note |
+|---|---|---|---|---|
+| debrief.title | Debrief head | Title and sub | Debrief · {DNV418} · {Monday 14 December} · {Fenix A320 XA-DNA} · on VATSIM · {806} nm · block time {2 h 31 min}, {6 min} more than the plan | Spec 8.2 |
+| debrief.times | Times strip | Stops and legs | Off blocks · Take-off · Landing · On blocks · plan {19:40Z} · {2 min} late · Taxi out, plan {12 min} · In the air, as planned · Taxi in, plan {4 min} | Planned above actual; the difference in words: late, early, as planned |
+| score.label | Score total | Label, number, basis | wayPoint score · landing · {83} of 100 · from all 5 parts · from {2} of {4} parts | Never "points" beside the airline's points. The basis line is always there |
+| score.landing.parts | Landing score | Part names | Stable at 1,000 ft and 500 ft · Landing rate in the healthy band · Pitch, bank and G · Touchdown in the aiming zone · Centreline | Spec 8.5, draft weights 35, 25, 15, 15, 10 |
+| score.flight.parts | Flight score | Part names | Flew the plan · Air time against the plan · On time · Fuel burn against the plan | Draft weights 40, 30, 15, 15 |
+| score.sub | Under a score title | Text | The parts first, then the number. The softest landing is not the best one. · Scored on its own. The landing is not counted again here. · Only the final approach is scored. A go-around never lowers a score. | |
+| score.leftout | A part that can't be measured | State and reason | Left out · Online under ATC, holds, slots and vectors are not yours. · wayPoint can't read fuel on the {Fenix A320} yet. | Dashed, neutral. Never a zero |
+| score.partsonly | First three flights on a type | In place of the number | Parts only for now · A score starts with your fourth flight on a type. This is your {first} on the {Fenix A320}. | Spec 8.5 |
+| score.band.wide | Landing rate part, crosswind or gusts | Reason line | {410} ft/min. The band was widened to {100 to 450} ft/min for the crosswind and gusts. | The widening is always said |
+| score.how | Score head | Ghost button | How scored | Opens the method and its version (draft method, version 0.1) |
+| coach.kicker | Coaching note | Kicker | Went well · One thing to try | At most two notes in a debrief |
+| coach.good | Note, went well | Line and history | Smooth and on the centreline: {2 m} right of it at {182} ft/min. A tidy arrival into {EDDF}. · That is {9} landings in a row inside your healthy band. | Spec 8.3 example register |
+| coach.try | Note, one thing to try | Line and history | Tonight's approach was fast until {500 ft}. Next time, try slowing a little earlier, before the glide path. · You were stable by 1,000 ft on {4} of your last {5} approaches. It is your focus goal. | One thing, phrased as a try |
+| coach.goaround | Note after a go-around | Line | A go-around is a good decision, not a failure. The second approach was stable at 1,000 ft. | Spec 8.3 rule 7 |
+| coach.firm | Touchdown card, firm landing | Line | Firm, and inside the band for tonight. Firm at {410} ft/min, on a wet runway with a gusty crosswind. Firm is fine in those conditions. | Never "hard" |
+| coach.first | Note with no history | History line | From tonight's approach alone: there is no history to compare with yet. | Spec 8.4 |
+| coach.mute | Note tools | Menu | Mute · {Approach speed notes}: the numbers stay · Mute for 30 days · Mute for good | |
+| touchdown.say | Touchdown card | Line under the rate | Inside the healthy band, 100 to 300 ft/min. Anywhere in the band is a good landing; softer is not better. | |
+| touchdown.figures | Touchdown card | Labels | Landing rate · Touchdown point · {410} m past the threshold, about · Centreline · {2} m right of it, about · G at touchdown · Pitch · Bank · Wind · {12} kt head, {7} kt from the left | Distances say about |
+| approach.title | Approach ribbon | Title and sub | Approach, from 10 nm · The two gates with a verdict each. Speed is judged by its trend, because the Fenix's approach speed can't be read. | The method is said in place |
+| approach.verdict | Gate verdicts | Heading and rows | 1,000 ft: not yet stable · 500 ft: stable · Speed · Sink rate · Configuration · Path · {153} kt and still slowing | Never "unstable" |
+| approach.path | Ribbon path lane | Label | Geometric 3 degree path | Where localiser and glide path can't be read |
+| profile.debrief | Debrief profile | Title and sub | The flight against the plan · The profile strip, continued. The plan is the thin outline, the flown line is solid; a hollow dot is planned, a filled dot is flown. | Spec 7.3 |
+| fuel.canttell | Fuel by phase, a type page | Reason | wayPoint can't read fuel on the {Fenix A320} yet. So there is no fuel graph, no fuel part in the score and no fuel note tonight. The plan's figures are still shown. · Can't tell on this aircraft yet | The plan's figures carry the plan tag |
+| debrief.evening | Debrief, last block | Line | {36 min} from Start to pushback · Checks: {5} of {5} matched, saved at pushback. A fact, not part of any score. | Spec 8.2 |
+| debrief.bar | Debrief action bar | Quiet line, a button and the primary | Report checked at {22:16Z}, as you told wayPoint. wayPoint is taking {DNV418} off VATSIM through vPilot's plugin. Done stores this flight. · Open report page · Done | The report ask's result line. See bar.disconnect in section 23 |
+| debrief.first | First flight ever | Panel title and sub | Your first flight with wayPoint · Tonight is compared with the plan and the runway. Your own history starts here. | Spec 8.4 |
+| insights.tabs | Insights | Tabs | Home · You · Aircraft · Airports and routes · Your evenings · Logbook | |
+| insights.lead | Insights home | Headline sentence | A good week: {3} flights, every landing inside your healthy band, and stable by 1,000 ft on {two} of your {three} approaches. | One sentence, facts first |
+| insights.focus | Focus goal | Name and progress | Your focus · Stable by 1,000 ft · {4} of your last {5} | In the pilot's own count, never a percentage |
+| insights.when | Before there is enough history | Lines | Trends after 5 flights · Goals after 20 flights · You have {1}. · Nothing to set up. | Spec 8.4 |
+| insights.milestones | Milestones | Names | {9} landings in a row in your healthy band · {100} hours in your logbook · Best landing score so far: {97} · {50}th flight · {12}th country · First landing at {EDDF} | Earned, dated, never a streak to protect |
+| insights.best | Landing trend | Annotation | Best landing score, {97}: {210} ft/min | The best is the best score, not the softest landing |
+| insights.squares | Stability squares | Legend | Stable · Not yet stable · Can't tell | |
+| insights.evening | Your evenings | Subs | {36} min: {15} min waiting for a tool, {16} min of your own time, {5} min of wayPoint's own steps. · A fact about your evenings, not part of any score. | Never "slow" |
+| insights.caught | Caught list | Answers | Read again · Kept {A14} · Flew anyway · New plan · Fixed it · Tried again | The pilot's answer, as a neutral badge |
+| logbook.cols | Logbook | Column heads | Date · Route · Aircraft · Block time · Landing · Score | |
+| logbook.partsonly | Logbook row, first three on a type | Cell | Parts only | |
+| seed.before | Insights before the first flight | Title, body, button, preview | Start with the flying you have already done · VATSIM publishes your past sessions. wayPoint can bring them in for hours, airports and the calendar. They are marked imported and never used for landing or fuel notes. · Bring in my VATSIM history · Preview: what VATSIM has | The page's one primary button. Uses the VATSIM ID already in the VATSIM connection; nothing is asked here |
+| seed.after | After the import | Title and body | Your VATSIM history is in · Brought in at {18:04Z}. It counts for hours, airports and the calendar, and is marked imported everywhere. It is never used for landing or fuel notes. | |
+| imported.row | A logbook row from another source | Label and cells | Imported from VATSIM · {1 h 34 min} online · Can't tell | Landing is can't tell; no score |
+| state.data | Everywhere | State words, exactly these | Live · Plan · Computed · Stale · Can't tell · Checking · Matches · Doesn't match · Accepted · Saved at pushback · In another tool · Running · Starting · Didn't start · Optional · Ask open · Ask seen · Ask done · Ask skipped · Imported | Spec 9. Always an icon and the word |
+| state.screen | Everywhere | Screen states | First run · Empty · Loading · Ready · Needs the pilot · Sim silent · Interrupted · Service not answering · Read only · No plan | Spec 9 |
+| state.service | A source didn't answer | Title, line, button | {VATSIM} didn't answer · Your history could not be read at {18:02Z}. Your own logbook is all here; nothing is lost. · Try again | Neutral, never red |
+| state.simoff | Insights with the sim off | InlineNote | MSFS is off. Everything here comes from your own logbook and is complete. | |
+| measure.button | Panel heads | Ghost button | How measured | Source, age, method; a limit in the foot where there is one |
+
+## 25. First run, Flows, the editor and the side paths (round 8)
+
+Source: owner statements 28 and 29; product-spec 3, 4.4, 6.2 to 6.4, 7.4; work-order items A6, A8, A9, C11 to C14, D2, D3. Screens 01, 02, 03, 06, 04 frames 34 to 37 (32 to 35 before round 11), 10 frame 4. Round 10 changed the words of the first run and the Flows page: where a row below disagrees with section 26, section 26 holds. `{}` = variable.
+
+| Key | Where | Component | Text | Note |
+|---|---|---|---|---|
+| first.welcome | First run, Welcome | Title, lead, count | **Welcome to wayPoint** · wayPoint carries your evening through your tools and asks you only for what only you can do. · 4 short steps, about 2 min. Every one can wait. | |
+| first.steps | First run, step list | Steps | Your scenarios · Found on this PC · Your identifiers · Look and units | "Step {n} of 4 · Next: {step}". Who loads fuel and boards is added only when two or more loaders are found |
+| first.flows | Step 1 | Title, note | **Which scenarios will you fly?** · Pick any. {Two} picked: the tools behind them need {three} identifiers; wayPoint asks for those next and for nothing else. Change the tools behind a scenario later on the Flows page. | |
+| first.flow.needs | Step 1, a scenario card | Last line | Needs your {airline's site address, SimBrief name and VATSIM ID} · Needs nothing | |
+| first.found | Step 2 | Title, lead | **Found on this PC** · Nothing to grant and nothing to type. Untick what you don't use. | |
+| first.ids | Step 3 | Title, lead | **{Three} short values** · One for each tool your scenarios read. wayPoint never asks for a password. | Owner 28: asked here only |
+| first.id.simbrief | Step 3, SimBrief | Benefit, where, label, state | The plan and its waypoints, the prefilled planning page, the filing link. · The name you sign in to SimBrief with, or the Pilot ID on its Account Settings page. · SimBrief name or pilot ID · Latest plan there: {LBSF to EDDF}, made {13 Dec 18:40Z}. | Placeholder "your SimBrief name" |
+| first.id.vatsim | Step 3, VATSIM | Benefit, where | Filing check, connect check, ATIS, who is online, your squawk. · Your VATSIM ID is the number you sign in to VATSIM with. | |
+| first.id.airline | Step 3, airline site | Benefit, where, state | The booking page and the report page, opened for you. · Open your airline's site in the browser and copy the address from the address bar. · You sign in on the airline's own page, never here. | |
+| first.id.skipped | Step 3, a skipped identifier | State line, button | Skipped. {Both scenarios} will say Finish setup for this scenario. Add it any time on Connections. · Add it now | Ask-skipped look, never amber |
+| first.loader | Only with two or more loaders | Title, lead, note | **Who loads fuel and boards?** · wayPoint found {two} loaders. Pick the one you use; it watches that one and sends nothing. · You can change this per flow on the Flows page. | |
+| first.look | Step 4 | Title, lead, note | **Look and units** · Optional. Change them any time in Settings. · Times are always Zulu in flight; local time lives on the airport cards. | |
+| first.done | Done | Title, lead | **You are set** · wayPoint opens on Start with {vAMSYS online on VATSIM} featured. Type where you are going and press Start. | |
+| first.done.skipped | Done, an identifier skipped | Note | Nothing is missing for wayPoint itself. A scenario that needs the {VATSIM ID} shows one quiet line on Start and links to Connections; it never asks for the ID there. | |
+| flows.sub | Flows page | Sub line | The tools behind each scenario, in the order wayPoint works them. You pick a scenario on Home. | R10; was "A flow is a kind of evening and its steps in order." |
+| flows.verbs | Flows page, per tool | Verb | Does · One press · Asks you | Round 11, spec 4.6. Legend: wayPoint does it · One press from you · Asks you: the tool gives no way in. Under the tool, a gap in plain words: wayPoint can't press this for you: {Pegasus} has no way in. The step kinds of the editor and of Every step stay Starts · Opens · Asks · Checks · Waits for, with Does and One press for the steps of spec 4.6 |
+| flows.builtin | Flows page | InlineNote | Swap a tool or leave one out, and wayPoint keeps the change as your own flow under that scenario. The built-in flow stays as shipped. | R10. Assumed, Q4 |
+| flows.item | A scenario and its flow | Badge, meta, actions | Scenario · Your flow · Last flown {6 Dec} · {9} flights · Every step · Make your own · Edit | R10. Edit on own flows only; was Built-in · Yours · Steps · Duplicate |
+| flows.tablet | Flows and editor on the tablet | InlineNote | Read only on the tablet. Changes are made on the PC. | |
+| edit.kinds | Editor, add a step | Kind and limit | **Start a program** Any program on this PC. wayPoint starts it and sees that it runs. · **Open a page** A web address, opened in your browser. wayPoint can't see what you do there. · **Ask me** Your own words. Closes when you tap Done. · **Check** From the list of things wayPoint can read. No checks of your own. · **Wait for** A signal wayPoint can see: the sim ready, the plan, the filing, GSX. | |
+| edit.limits | Editor | Limits | Steps run in order. There are no conditions and no scripts to write. · A step that needs you never holds the later ones. · wayPoint never clicks inside a tool. It starts programs, opens pages, checks what it can read, and asks you. | |
+| edit.step.program | Opened step, a program | Limit | wayPoint starts the program and sees that it runs. It never clicks or types inside it. If it is already running, wayPoint leaves it alone. | |
+| edit.step.ask | Opened step, an ask of your own | Limit | wayPoint can't see whether your own ask was done, so it closes only when you tap Done. Not this time always works, and the ask never holds the steps after it. | |
+| edit.step.off | A step switched off | Row line | Switched off: skipped on your next flight, kept in place | |
+| side.silent | Sim stops answering | Banner | **MSFS isn't sending data** since {20:46Z}. Values read from the sim stopped at that moment; plan values stay. | Sim silent state |
+| side.crash | Recovery sheet | Title, line, buttons | **MSFS stopped at {20:47Z}** · wayPoint saved the flight up to that moment. · End as incomplete… · Resume flight | |
+| side.resume | Resume | Quiet ask, toast | **Load the Fenix at the last position** · In MSFS, on the world map. · wayPoint will see it · **Recording again** The Fenix is back near where it was. {20:47Z} to {21:05Z} is marked not recorded. | |
+| side.restart | wayPoint restarted in flight | Toast | **Picked up your flight** wayPoint was closed from {20:47Z} to {20:49Z}. Those {2 min} are marked not recorded. | |
+| side.runway | Runway change (C11) | Banner | **{EDDF} now landing {07R}.** Plan says {25L}. Re-brief in the aircraft. | Advisory, never an alarm |
+| side.divert | Diversion | Dialog title, banner | **Divert** · **Diverting to {EDDK Cologne Bonn}** since {22:03Z}. {EDDF} stays on the strip as the planned destination. | Fuel at the new arrival: Can't tell |
+| side.return | Return to stand | Ask, done | **You are back on stand** · Continue this flight from Prepare, or end it. · wayPoint can't see this | |
+| side.away.offline | Away mode, offline | Dialog | **Away mode** · This is an offline flight, so nobody is waiting for you on a frequency. · wayPoint pauses the sim at the plan's top of descent, {21:36Z}, {1 h 03 min} from now. · It never unpauses. You continue in the sim when you are back. · A sound on this PC {10 min} before, at {21:26Z}. · Not now · Turn on away mode | |
+| side.away.online | Away mode, on VATSIM | Banner | **Under ATC, ask the controller before you leave.** You are on VATSIM as {DNV418}. | No pause on the network |
+| side.paused | Paused by away mode | Banner | **Paused at top of descent** since {21:36Z}, by away mode. wayPoint never unpauses: continue in the sim when you are back. | |
+| side.justfly.strip | Free flight, profile strip | Strip words | No plan: the line draws itself as you fly · Arrival shown after landing | |
+| side.self-start | Recording started without Start | Banner | **wayPoint started recording by itself** at {19:38Z}: engines started at {LBSF} with no flight open. Nothing else was started. | |
+| side.plan-belongs | Free flight, a plan appears | Ask | **Does this SimBrief plan belong to the flight?** · Route {LBSF to EDDF} · Aircraft {A320} · Made {19:20Z} · wayPoint can't know this | |
+| prepare.justfly | Prepare, Free flight | Vital, sheet line | Recording · From engine start · Nothing to press. wayPoint sees the engines and the first movement. · Free flight has no asks. | |
+| conn.skipped | Connections, an identifier skipped at first run | Row state | Not added yet | Violet, the field open in the row, Save |
+
+## 26. Scenarios, flows and booking inside wayPoint (round 10)
+
+Source: owner statements 31 to 33; product-spec 2, 4.5, 6.2 to 6.4; integrations 1. Screens 08, 01 frames 2, 6 and 7, 02, 03, 04 frames 1 to 6, 30 and 34, 10 frames 1, 5 and 6. `{}` = variable.
+
+**Two words.** A **scenario** is what the pilot picks: the kind of flight. A **flow** is the tools behind a scenario and the order wayPoint works them in. Write "pick a scenario", "this scenario needs", "both scenarios"; write "its flow", "your own flow", "in flow order", "the flow behind {scenario}". Never "pick a flow", "which flows will you fly", "start a flow". The nav rail label stays "Flows".
+
+**Booking.** wayPoint may say it books only where spec 4.5 lets it: through vAMSYS, for the signed-in pilot, where the airline's owner has enabled wayPoint. It never says it cancels a booking, presses Generate, or files a report other than through Pegasus's own buttons. A refusal is quoted in vAMSYS's own words, and the line says that nothing was booked.
+
+**The asks, first to last, vAMSYS online on VATSIM.** Mode 1 (the airline has enabled booking inside wayPoint, the pilot is signed in): Choose your aircraft and book · Generate the plan (one press) · Import the plan in the Fenix · Check your report on the airline site. Between them wayPoint does its own steps and lists them with their time (statement 58): Filed on VATSIM, Loaded {XA-DNA} at {LBSF}, Started the flight in Pegasus, Connected to VATSIM as {DNV418}, Off VATSIM. "Load the Fenix at {LBSF}", "Connect to VATSIM in vPilot" and "Start your flight in Pegasus" exist only as fallbacks (section 23). Mode 2: the first two are one ask, "Book {LBSF} to {EDDF} in vAMSYS" (ask.1.book, section 23); the rest is the same.
+
+| Key | Where | Component | Text | Note |
+|---|---|---|---|---|
+| start.behind | Start, every scenario card | Label, link | The tools behind it · See its flow | The link opens the Flows page at that scenario |
+| start.mode | Start, vAMSYS scenario cards | One quiet line | Books inside wayPoint · Opens your airline's booking page | Spec 4.5: one or the other, never both |
+| start.who | Start, each scenario card | One line | Your airline's flight, on the network. You book in vAMSYS; wayPoint files, starts and connects. · Your airline's flight, without a network. You book in vAMSYS; wayPoint starts your apps. · wayPoint fills in the plan and the filing and connects; you press Generate. · wayPoint fills in SimBrief, starts your tools and loads the aircraft; you press Generate. | Round 11, spec 4.6. Where the airline has not enabled booking: You book; wayPoint starts your tools, loads the aircraft and connects. Never claims the Fenix import or Pegasus |
+| start.vamsys.books | Start, vAMSYS cards, mode 1 | Quiet line | Start shows the aircraft you can take from {LBSF} to {EDDF}. You book here, and nothing is typed twice. | |
+| start.own | Start, the pilot's own flow | Tag, line | Your flow · {SimBrief offline} on your own flow: {charts started, one ask of your own}. | Names the scenario it belongs to |
+| start.flows.link | Start, page head | Link | The flows behind them | |
+| ask.1.choose | At Start, vAMSYS scenarios, mode 1 | Ask, seen | **Choose your aircraft and book** · wayPoint places the booking on your vAMSYS account. Nothing is typed twice. · Closes when vAMSYS confirms it · Choose aircraft | Opens the booking sheet. In the queue: Booked {19:07Z} |
+| ask.1.make | Booked | Ask, seen, one press | **Generate the plan** · **One press.** The dispatch page is filled in from your booking: press Generate. · Nothing is read until you press · Open dispatch page · I've generated it | Was "Make the plan". The Plan value beside it says what is filled in: Filled in for you: {XA-DNA}, {DNV418}, off blocks {19:40Z}. |
+| book.title | Booking sheet | Title, sub | Book this flight · {Danube Virtual} · on your own vAMSYS account | |
+| book.aircraft | Booking sheet | Label, source | Aircraft · From your earlier bookings and favourites | |
+| book.aircraft.note | An aircraft | One line | You flew it {4 times} · you left it at {LBSF} on {13 Dec} · You flew it twice · last on {30 Oct} · One of your favourites · not flown yet | From the pilot's own history only |
+| book.facts | Booking sheet | Labels | Departure {19:40} Z · in {34 min} · Network {VATSIM} · from the scenario · Callsign {DNV418} · Flight number {418} · set by the airline | Only the time is a field |
+| book.source | Booking sheet | InlineNote | vAMSYS gives wayPoint no fleet list, so these are the aircraft from your own bookings and favourites. For another one, open the booking page. | Says why the list is short |
+| book.actions | Booking sheet | Buttons | Book flight · Not now | Book flight is the one primary |
+| book.done | Booked | Toast | **Booked {DNV418}, {LBSF to EDDF}, {XA-DNA}** · vAMSYS confirmed it: departure {19:40Z}, on {VATSIM}. | The header then shows the callsign and the aircraft |
+| book.refused | vAMSYS refused | Callout, amber | **vAMSYS did not take the booking** · vAMSYS says: "{You have unread NOTAMs. Read them before you book a flight.}" Nothing was booked. Read them on your airline's site, then try again. · Open NOTAMs page · Try again | vAMSYS's own words in quotes; never red |
+| book.noroute | Route never flown | Line and reason | **wayPoint cannot find this route in your history** · It can book only routes you booked before or marked as a favourite: vAMSYS gives it no route list. Book this one on your airline's page. Once it is in your bookings, wayPoint can book it here next time. · Open booking page | Open booking page is the way on |
+| book.enable | Prepare, mode 2, once | Quiet line, link | Your airline can enable booking inside wayPoint. Copy a note for your airline's staff | Never a warning, never repeated |
+| note.title | Note sheet | Title, buttons | A note for your airline's staff · Copy note · Close | wayPoint sends nothing itself |
+| note.text | Note sheet | Text to copy | Hello. I fly our flights with wayPoint, a flight companion app for the sim. It can place my bookings through vAMSYS, so I type the route once. To enable it: in Orwell open Settings, API, API v3, add wayPoint as a Pilot API client, and ask the airline's owner to activate it. It is read and book for each pilot's own account only. A pilot signs in on vAMSYS's own page; wayPoint then reads that pilot's bookings and places a booking for them. It sees no other pilot, changes no airline settings, and never cancels a booking or files a report. Thank you. | The Orwell path is an example from integrations 1 |
+| conn.vamsys.adds | Connections, vAMSYS sign-in | Row | vAMSYS sign-in · Booking inside wayPoint: type the route once, pick the aircraft here. · Both vAMSYS scenarios | |
+| conn.vamsys.in | Signed in | State, action | Signed in · Sign out | |
+| conn.vamsys.notyet | The airline has not enabled it | State, line, action | Not enabled by your airline yet · Until then wayPoint opens your airline's booking page. Nothing is missing. · Copy a note for your airline's staff | Grey, an hourglass; never an error, never counted |
+| conn.vamsys.out | Not signed in | State, button, line | Not signed in · Sign in with vAMSYS · Opens vAMSYS's own page in your browser. wayPoint never sees your password. | |
+| conn.vamsys.wait | Signing in | Line, link | Waiting for you in the browser, on vAMSYS's own page. Come back here when you have signed in. · Open the page again | |
+| first.signin | First run, after the identifiers, a vAMSYS scenario picked | Title, lead, row, buttons, note | **Sign in to vAMSYS** · Optional, and only once your airline enables wayPoint in vAMSYS. Until then you book in vAMSYS, in wayPoint's window. · In your browser, on vAMSYS's own page. wayPoint never sees your password. · Sign in with vAMSYS · Skip · Skip it and nothing is missing: wayPoint opens your airline's booking page instead. You can sign in any time on Connections. | Not a counted step |
+| first.signin.notyet | The same, the airline has not enabled it | Lead, line, action, note | Not yet for your airline. There is nothing to do here. · {Danube Virtual} has not enabled this yet. Nothing is missing: wayPoint opens your airline's booking page and picks up from there. · Copy a note for your airline's staff · When your airline enables it, the sign-in appears on Connections. | Continue stays the primary |
+| flows.item.uses | Flows page, a scenario | Line | {Airline pilot on the network} · its flow: {9} tools, in this order | |
+| flows.adjust | Flows page, a tool | Actions | Swap · Add another program... · Can be swapped · Can be left out | The last two on the tablet |
+| flows.variant | Flows page, the pilot's own flow | Line, badge | Your copy of the flow above. Two things differ; the rest is the same. · Added | |
+| flows.sheet | Every step | Title, sub, note | The flow behind {vAMSYS online on VATSIM} · {19} steps, in order · built-in · The built-in flow stays as shipped. Make your own to change a copy. | |
+| edit.supports | Editor, beside the name | Line | Supports the scenario {SimBrief offline} · a copy of its built-in flow · last flown {6 Dec} | |
+
+## 27. The new organisation: Fly, Flows, Logbook, Settings (round 12)
+
+Owner, statements 53 to 58. Four places on the rail, in this order and these words: **Fly · Flows · Logbook · Settings**. "Home", "Start", "Flight", "Insights" and "Connections" are no longer place names (Insights stays the name of the tabs inside Logbook). One bar under the header; nothing at the foot of the screen. Nobody approves anything: wayPoint files on VATSIM, connects vPilot through its plugin and handles Pegasus, each on from the start and each with a switch. This replaces every "you press Submit" and "waits for approval" string above for those three steps.
+
+| Key | Where | Component | String | Note |
+|---|---|---|---|---|
+| fly.bar | Fly, flight and aircraft picked | Action bar title, sub, primary | **Ready. Next: book in vAMSYS.** · vAMSYS opens in wayPoint's window. Your apps start once the flight is booked, planned and filed. · Dispatch | The sub names only what this scenario does |
+| fly.bar.simbrief | SimBrief on VATSIM | Sub | wayPoint makes the plan in SimBrief, files on VATSIM and starts {4} apps. | |
+| fly.bar.free | Free flight offline | Sub | No plan. wayPoint starts the sim and {2} apps and records the flight. | |
+| fly.bar.busy | After Dispatch | Title, sub, primary | **Dispatching {DNV418} · {XA-DNA}** · Booked on vAMSYS {19:06Z} · making the plan in SimBrief · Dispatching | One step at a time, past tense with the time once done |
+| fly.profile | Fly, beside the aircraft, SimBrief | Cell, list | SimBrief profile · Default · Yours · From SimBrief | Default is always there. A list that can't be read says so and Default stays |
+| conn.vamsys.book | vAMSYS account and the first run's airline field | Switch, help | Book for me in vAMSYS · wayPoint reads your airport and flights and books when you press Dispatch. vAMSYS's rules don't allow unauthorised automated access, and wayPoint has no approval from them yet, so your account could be affected. | Word for word; never shortened |
+| conn.simbrief.make | SimBrief account | Switch, help | Generate the plan for me · wayPoint opens SimBrief in a window you can see, checks the values it filled in and presses Generate Flight once. Off, you press it there. | |
+| limit.met | A press past wayPoint's own limit | Line | wayPoint has asked {SimBrief} as often as it may for now. Try again at {18:40Z}. | Always with the time |
+| fly.bar.none | No flight picked | Title, sub | Pick a flight · Flights come from your airline on vAMSYS. | Dispatch disabled |
+| fly.source | Fly and Flows, the two switches | Segmented | vAMSYS · SimBrief · Free flight | Each has its own draft on Fly; nothing typed in one shows in another |
+| fly.network | Fly and Flows | Segmented | VATSIM · Offline | Not shown for a free flight |
+| fly.airport | SimBrief and free flight, two fields | Label, placeholder, note | From · To · Code, city or airport · {Exampleton} where your aircraft stands · where you landed last · May stay empty: fly anywhere. | Clear From, Clear To, Swap From and To |
+| fly.airport.flight | vAMSYS, To on the pass | Label, placeholder, note | To · City, code or callsign · comes from the flight you pick · {2} flights match. Pick one on the left. · from the flight you picked · No flight of your airline matches. | Narrows the list of flights; the matches stand under the field too |
+| fly.airport.back | Under From, when it is not the suggested airport | Text button | Back to {XEXA} | Read out: Back to {XEXA}, where your aircraft stands. |
+| fly.airport.wrong | Under a field | Alert | wayPoint doesn't know {ZZZZ}. · No airport matches “{text}”. · Pick one from the list. · Can't tell: wayPoint isn't answering. · From and To are the same airport. SimBrief needs two. | The last one for SimBrief only |
+| fly.plan | SimBrief, the plan already made | Card | Your SimBrief plan · Already made · In use · Made {09:52Z} · Use this plan · Don't use it | Its values on the pass are tagged plan |
+| fly.connect | A scenario that is not set up | Row | Not connected yet · Connect vAMSYS · Connect SimBrief · Connect VATSIM · Connect | In place of the scenario's content |
+| fly.flights | Flights list | Title | Flights from {LBSF} · Your routes from {LBSF} (SimBrief) · Where to (free flight) | |
+| fly.flight.row | Flights list | Row | {19:40} · {EDDF} · {DNV418} · {Frankfurt} · {A320, A321} · {2 h 09} | Types are the ones the airline allows |
+| fly.aircraft | Aircraft list | Title | Aircraft for {DNV418} · Aircraft in your sim | |
+| fly.aircraft.why | Aircraft row, meta | Line | Your last aircraft · Flown {twice} · Booked by another pilot | The last one is not pressable |
+| fly.flights.cant | Flights list, no session | Empty state | **Can't read your airline's flights** · You are not signed in to vAMSYS. · Sign in to vAMSYS | Never a guessed list |
+| fly.summary | Summary line | Labels | Departure · Passengers · Level · Alternate · Fuel · Change | A value left to a tool: "By SimBrief"; unreadable: "Can't tell" |
+| flows.bar | Flows | Title, sub, action | **{Airline flight on VATSIM}** · What happens, in which order, and which apps do it · Add an app | |
+| flows.head | Flow card head | Line, badge, actions | {vAMSYS online on VATSIM} · Scenario · Last flown {13 Dec} · {31} flights · Every step · Make your own | |
+| flows.order | Flow lines, the start order | Captions, buttons, foot | Before MSFS · After MSFS is ready · Move {Active Sky} up · Move {REX Atmos Core} before MSFS · This is the order wayPoint suggests. It is the same in every flow. · This is your own order. It is the same in every flow. · Use the suggested order | Changed on the PC only |
+| flows.line.does | Flow line | Line | wayPoint starts it and waits until it is ready (MSFS) · wayPoint starts it · wayPoint books the flight · You book in vAMSYS, in wayPoint's window · wayPoint makes the plan in SimBrief · You press Generate in wayPoint's window · wayPoint files the plan · wayPoint connects you through its plugin · wayPoint starts, completes and submits the flight · You import the plan; wayPoint reads its state · Start with the sim; wayPoint follows boarding | Who does it, in words |
+| flows.line.off | A take-over switched off | Line | You file; wayPoint opens VATSIM's form filled in · You connect in vPilot · You start and submit in Pegasus | The line goes quiet |
+| flows.line.state | Flow line | State word | Found · Not found · Signed in · Sign in · ID saved | Icon and word; Not found is grey with the plug |
+| flows.line.action | Flow line | Ghost button | Account (a service) · Swap (an app) | |
+| flows.apps | Your apps | Title, meta, action | Your apps · Scanned {14 Dec} · {10} found · Scan again · Change · Locate | |
+| log.bar | Logbook | Title, sub, action | **VATSIM history** · Brought in {13 Dec} · {31} sessions · Not brought in yet. Your past sessions can start your logbook. · {31} sessions brought in just now · Bring in VATSIM history · Bring in again | Round 14: the place name shows once, in the header; the page heading is for screen readers only. Bring in is the primary only before the first flight |
+| set.bar | Settings | Title, sub, side tabs | Settings · How wayPoint looks, opens and tells you things. What it does for you is in Flows. · Appearance · Window · Notifications · Phone and tablet · Reset | The pages in a column on the left in setup order, Reset apart at the foot; below 760 px a scrolling row |
+| set.page | Settings, each page | Title, sub | Appearance · Wallpaper, transparency, tips and movement. · Window · How the wayPoint window opens and closes. · Notifications · Which Windows notifications wayPoint sends. · Phone and tablet · Open wayPoint on a phone or tablet on your Wi-Fi. · Reset · Start wayPoint again from the beginning. · About · The version, the source code and whose data wayPoint uses. | The page name and its one line head the right column |
+| set.look | Appearance | Rows | Appearance · Wallpaper · Tint colour (Theme · Blue · Green · Amber · Violet) · Tint strength (0 % to 90 %) · Plain background in flight | Thumbnails: None, the six, Your own picture |
+| set.window | Window | Rows | Open wayPoint when Windows starts · Show on · Close my tools when MSFS closes | |
+| set.tablet | Phone and tablet | Rows | Open on a tablet · Copy · Touch sizes on the tablet · Tablets can press Dispatch | |
+| set.pin | Phone and tablet, PIN | Rows | PIN · Not set · Set a PIN · Lock after · Lock now | Lock after and Lock wait until a PIN is set |
+| set.reset | Reset | Card, rows | Reset wayPoint · Reset settings · Erase everything · Nothing on vAMSYS, SimBrief or VATSIM is cancelled. The sim, your tools and the vPilot plugin stay. | Set apart at the foot of the column (was General) |
+
+## 28. Tips and hints: where you are and what a step does (round 14)
+
+Owner follow-up: "add short tips and mini descriptions, so the pilot always knows where they are and what they are doing." For the places below this overrides §1 (no help text by default): each place has its line, each step on Fly its hint, and a control whose effect is not obvious its tip. Everywhere else §1 still holds. All three are quiet: muted words, a faint "i", nothing that moves.
+
+| Kind | Component | Length | Form | Shown |
+|---|---|---|---|---|
+| Place line | `wp-place__line`, under the place's name at the start of the header | 60 ch | one sentence, period | always; it is the place's title |
+| Hint | `wp-hint`, one line under a step's title or above the part it is about | 80 ch | one or two short sentences, period | while Show tips is on |
+| Tip | `wp-tip`, a faint "i" beside the control, opens a short popover | 160 ch, as an InfoPopover (§3) | "On: … Off: …" for a switch; otherwise what it does and what it doesn't | while Show tips is on |
+
+A tip opens on hover with a mouse (after 500 ms, as a tooltip, §8), on tap, and with Enter or Space; Esc or a click outside closes it; a click keeps a hover-opened tip open. Its "i" has `aria-label` "About {thing}". Never two tips on one control, never a tip that repeats the hint beside it, at most one hint per step. Show tips (Settings, Look) is on at first.
+
+| Key | Where | Component | String | Note |
+|---|---|---|---|---|
+| place.fly | Fly | Place line | Choose how you fly, pick the flight, press Dispatch. | SimBrief: Choose how you fly, set the route, press Dispatch. Free flight: Choose how you fly, say where from, press Dispatch. |
+| place.flows | Flows | Place line | What wayPoint does for this kind of flight, in order. | |
+| place.logbook | Logbook | Place line | Every flight you flew, and what they show over time. | |
+| place.settings | Settings | Place line | Appearance, window, notifications, phone and reset. | |
+| hint.fly.routes | Fly, Flown before (SimBrief, free flight) | Hint | Press one to fill in From and To. | |
+| hint.fly.to | Fly, Where to (free flight) | Hint | Type the airport you fly to. Its name shows when wayPoint knows it. | |
+| hint.fly.aircraft | Fly, aircraft list (airline) | Hint | Allowed on this flight. Your last one comes first. | |
+| hint.fly.simAircraft | Fly, aircraft list (SimBrief, free flight) | Hint | The liveries found in your sim. | |
+| hint.fly.noflight | Fly, aircraft list before a flight is picked | Hint | Pick a flight first. The aircraft allowed on it show here. | |
+| hint.fly.dispatch | Fly, the bar's sub line | (fly.bar, §27) | vAMSYS opens in wayPoint's window. Your apps start once the flight is booked, planned and filed. | The sub line is the Dispatch hint; it names what this scenario does |
+| hint.fly.busy | Fly, while dispatching, top of the page | Hint, `role="status"` | You can leave this screen. wayPoint keeps going and opens the flight when it is ready. | The bar's sub line says the step (fly.bar.busy) |
+| tip.flows.vatsim | Flows, VATSIM line | Tip | On: when you press Dispatch, wayPoint files your plan on VATSIM. Off: wayPoint does not file, and you file on VATSIM yourself. | |
+| tip.flows.vpilot | Flows, vPilot line | Tip | On: once the sim is ready, wayPoint connects vPilot with your callsign through vPilot's plugin. Off: you press Connect in vPilot. | |
+| tip.flows.pegasus | Flows, Pegasus line | Tip | On: wayPoint starts the flight in Pegasus, completes it on stand and submits the report. Off: you do these in Pegasus. | |
+| tip.flows.actions | Flows, a flow's head | Tip | Account signs in to a service or changes its account. Swap picks another app for the same job; wayPoint keeps the change in your own copy of this flow. | One per flow, not one per line |
+| tip.flows.apps | Your apps, head | Tip | Change sets when the app starts. Locate points wayPoint at an app the scan didn't find. | |
+| tip.connect | Beside Connect, where a service is not connected | Tip | Connect signs wayPoint in to {SimBrief}. wayPoint keeps the sign-in on this PC and never sees your password. | |
+| tip.countdown | Flight, "Off blocks in" | Tip, beside the plan time | Counts down to the plan's off blocks time. It is a plan time, not a slot: nothing happens by itself at zero. | Also for other countdowns: name what it counts to and that it is not a slot |
+| tip.log.import | Logbook, beside Bring in | Tip | wayPoint reads your past sessions from VATSIM's public data for your VATSIM ID. They are marked Imported and never used for landing or fuel notes. | |
+| tip.set.tablet | Settings, Phone and tablet, Open on a tablet | Tip | If you set a PIN, a tablet asks for it before it shows anything. A tablet can never take the PIN away. | |
+| tip.set.pin | Settings, Phone and tablet, PIN | Tip | The PIN keeps others off wayPoint on this PC and on tablets. Only this PC can change it or take it away. | |
+| set.look.tips | Settings, Appearance | Row, switch | Show tips · The small i marks and the one-line hints. The line under each place's name stays. | On at first |
+| set.look.panels | Settings › Appearance | Panels over the wallpaper · How much of the picture shows through cards, lists and bars. It stops at 70 %, so text stays easy to read. | Slider, 70 to 100 % solid, 100 % at first, with a live preview |
+
+## 29. Windows notifications (round 15)
+
+Owner, after the design review. wayPoint shows a Windows notification only when its window is not in front; in front, the same thing is in the bar. Four kinds, each with its own switch in Settings › Notifications, all on at first. The wayPoint diamond and the name "wayPoint" head each one (Windows draws them). Title at most 40 characters, body at most 90, buttons one or two words.
+
+| Key | When | Title | Body | Buttons | Notes |
+|---|---|---|---|---|---|
+| note.needs | An ask only the pilot can answer opens | wayPoint needs you | {Import the plan in the Fenix}. {Loading fuel waits for it.} | Open wayPoint | The body is the ask's title, then what waits for it. The button opens wayPoint at that ask |
+| note.countdown | wayPoint starts a countdown before acting by itself | {Connecting vPilot} in {10} s | {DNV418 goes on VATSIM} unless you stop it. | Stop · Open wayPoint | Stop is the same as Stop in the bar. Gone when the countdown ends |
+| note.done | The report was sent through Pegasus | Flight done · {DNV418} | Report sent through Pegasus. Landing {182} ft/min, flight time {2 h 31 min}. | Open debrief | Values as the debrief shows them; "can't tell" if not read |
+| note.update | A newer wayPoint was fetched and is ready, no flight open | wayPoint {1.0.3} is ready | Restart wayPoint to update. Your flights and settings stay. | Open wayPoint | Once per version. Restart is in Settings › About, refused during a flight |
+| set.note.needs | Settings › Notifications | wayPoint needs you | Something only you can do, such as importing the plan in the Fenix. Open wayPoint goes straight to it. | switch, on | |
+| set.note.countdown | Settings › Notifications | Countdown starting | Before wayPoint connects or starts something by itself. Stop is on the notification. | switch, on | |
+| set.note.done | Settings › Notifications | Flight done | The report was sent through Pegasus, with the landing rate and the flight time. | switch, on | |
+| set.note.updates | Settings › Notifications | Updates | A new version of wayPoint is ready. Restart from Settings › About. | switch, on | |
+| set.note.foot | Under the switches | | Shown only when the wayPoint window is not in front. | | |
+
+Updates (1.0.1): wayPoint installed by Setup.exe looks for a newer release 60 s after it starts and then every 6 h, never during a flight, and fetches it in the background. Settings › About then says "Version {1.0.3} is ready · Restart to update" with a Restart button; the header place line adds "Version {1.0.3} is ready" quietly; note.update is shown once. Restart during a flight is refused: "wayPoint updates after the flight. Finish or cancel the flight first." Run from the zip or a dev build, About says "Updates come with the installer" with a link to the releases.
+
+Built in 6o. The example aircraft in set.note.needs is shown as "your aircraft" in the app (the help is generic, the aircraft is not known in Settings). Stop on note.countdown reaches the core exactly as Stop in the bar: the round it names ends and nothing is sent; a Stop for a round already over does nothing. A press on note.needs or note.countdown brings the window forward at the flight; Open debrief opens that flight's debrief. None is shown while a wayPoint window is in front, and one not shown then is not shown later. At most 40 characters in the title and 90 in the body: longer is cut at a word with "…", the ask's second sentence first.
+
+## 30. Fly while Dispatch runs (1.0.4)
+
+The sentences and button words are the asks' own (§23, §26). Only these are the ticket's.
+
+| Where | Words |
+|---|---|
+| A step's word | Needs you · Differs · Skipped · Until {10:20}Z · {3} of {5} running · {1} didn't start · MSFS not ready · MSFS closed |
+| A step at work with no ask | wayPoint is filing your plan on VATSIM. Nothing to press. |
+| At the limit | wayPoint files by itself at {10:20}Z. It has asked myVATSIM as often as it may for now. |
+| The other presses | Other ways: Show the values to copy · File it myself · Skip filing |
+| A countdown | Stop the countdown (the flight's own Stop stands at the foot) |
+| Start, before its time | Your apps start in this order once the flight is {booked, planned and filed}. |
+| One app failed | {vPilot} didn't start. Start it yourself. |
+| Where the values are from | From your plan, read {09:52}Z. · Read the plan again |
+| Beside Stop | Ends the flight here. Your booking stays on vAMSYS. |
+| All through | Dispatched · Every step is done. |

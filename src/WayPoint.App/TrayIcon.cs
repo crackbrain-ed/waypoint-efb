@@ -1,0 +1,63 @@
+using System.Diagnostics;
+using WayPoint.Core.Lock;
+
+namespace WayPoint.App;
+
+/// <summary>The tray icon with Open and Exit. The icon is drawn here, so no asset is shipped.</summary>
+public sealed class TrayIcon : IDisposable
+{
+    /// <summary>The program's one end: the tray's Exit, and the restart after a reset.</summary>
+    internal static void End() => Application.Exit();
+
+    private readonly NotifyIcon _icon;
+    private readonly Icon _drawing;
+    private readonly Form _owner;
+
+    /// <param name="open">Open and double click: show wayPoint.</param>
+    public TrayIcon(Action open, Action<string> log, PinLock pin)
+    {
+        _drawing = Draw();
+        // A small invisible window of wayPoint's own: Windows' confirmation needs a window to belong to.
+        _owner = new Form { ShowInTaskbar = false, Opacity = 0, Size = new Size(0, 0), FormBorderStyle = FormBorderStyle.None };
+        _ = _owner.Handle;
+        var menu = new ContextMenuStrip();
+        var items = new TrayMenu(pin, new WindowsConfirmation(() => _owner.Handle), Tell, open, End);
+        void Fill()
+        {
+            menu.Items.Clear();
+            foreach (var (text, go) in items.Items()) menu.Items.Add(text, null, (_, _) => go());
+        }
+        // Filled once now and again on opening: Windows Forms cancels the opening of an empty menu.
+        Fill();
+        menu.Opening += (_, e) => { Fill(); e.Cancel = false; };
+        _icon = new NotifyIcon { Icon = _drawing, Text = "wayPoint", ContextMenuStrip = menu, Visible = true };
+        _icon.DoubleClick += (_, _) => open();
+    }
+
+    public void Tell(string text) => _icon.ShowBalloonTip(5000, "wayPoint", text, ToolTipIcon.Info);
+
+    /// <summary>The page in the browser, for when wayPoint's own window can't be used.</summary>
+    public static void OpenPage(string url, Action<string> log)
+    {
+        try { Process.Start(new ProcessStartInfo(url) { UseShellExecute = true }); }
+        catch (Exception e) when (e is System.ComponentModel.Win32Exception or InvalidOperationException)
+        {
+            log($"The browser could not be opened: {e.Message}");
+        }
+    }
+
+    /// <summary>The wayPoint diamond, from the icon built into the program.</summary>
+    internal static Icon Draw()
+    {
+        using var stream = typeof(TrayIcon).Assembly.GetManifestResourceStream("wayPoint.ico")!;
+        return new Icon(stream);
+    }
+
+    public void Dispose()
+    {
+        _icon.Visible = false;
+        _icon.Dispose();
+        _owner.Dispose();
+        _drawing.Dispose();
+    }
+}

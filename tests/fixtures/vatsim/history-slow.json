@@ -1,0 +1,57 @@
+{
+  "flightplans": [
+    {
+      "connection_id": 2001,
+      "callsign": "XAMPLE1",
+      "dep": "XEXA",
+      "arr": "XEXB",
+      "filed": "2026-01-09T07:50:00Z"
+    },
+    {
+      "connection_id": 2002,
+      "callsign": "XAMPLE1",
+      "dep": "XEXB",
+      "arr": "XEXA",
+      "filed": "2026-01-09T10:50:00Z"
+    }
+  ],
+  "stats": {
+    "pilot": 900
+  },
+  "history": {
+    "items": [
+      {
+        "id": 2001,
+        "callsign": "XAMPLE1",
+        "start": "2026-01-09T08:00:00Z",
+        "server": "XAMPLE",
+        "end": "2026-01-09T09:30:00Z"
+      },
+      {
+        "id": 2002,
+        "callsign": "XAMPLE1",
+        "start": "2026-01-09T11:00:00Z",
+        "server": "XAMPLE",
+        "end": "2026-01-09T12:30:00Z"
+      },
+      {
+        "id": 2003,
+        "callsign": "XAMPLE1",
+        "start": "2026-01-09T14:00:00Z",
+        "server": "XAMPLE",
+        "end": "2026-01-09T15:30:00Z"
+      },
+      {
+        "id": 2004,
+        "callsign": "XAMPLE1",
+        "start": "2026-01-09T17:00:00Z",
+        "server": "XAMPLE",
+        "end": "2026-01-09T18:30:00Z"
+      }
+    ]
+  },
+  "delaySeconds": 3,
+  "answer": "timeout",
+  "fromOffset": 200,
+  "times": 100
+}

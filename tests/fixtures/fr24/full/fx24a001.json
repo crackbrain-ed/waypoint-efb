@@ -1,0 +1,19 @@
+{
+  "data": [
+    {
+      "fr24_id": "fx24a001",
+      "flight": "XA101",
+      "callsign": "XAMPLE1",
+      "type": "XTWN",
+      "reg": "XX-INV",
+      "orig_icao": "XEXA",
+      "dest_icao": "XEXB",
+      "datetime_takeoff": "2026-01-10T10:12:00",
+      "datetime_landed": "2026-01-10T10:50:00",
+      "runway_takeoff": "16",
+      "runway_landed": "34",
+      "actual_distance": 120.0,
+      "flight_time": 2280
+    }
+  ]
+}

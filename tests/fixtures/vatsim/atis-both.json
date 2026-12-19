@@ -1,0 +1,19 @@
+[
+  {
+    "callsign": "XEXA_ATIS",
+    "frequency": "127.000",
+    "atis_code": "C",
+    "text_atis": [
+      "XEXA INFORMATION C.",
+      "RUNWAY IN USE 16."
+    ]
+  },
+  {
+    "callsign": "XEXB_ATIS",
+    "frequency": "127.000",
+    "atis_code": "K",
+    "text_atis": [
+      "XEXB INFORMATION K. LANDING RUNWAY 34."
+    ]
+  }
+]

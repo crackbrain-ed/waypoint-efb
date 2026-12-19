@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>wayPoint EFB · 16 settings</title>
+<!--
+  Screen 16 · Settings (round 12; side tabs after round 16). Only what belongs
+  to wayPoint itself, in a column of pages on the left in setup order:
+  Appearance (frame 1), Window (2), Notifications (6), Phone and tablet (3,
+  the tablet and the PIN), and Reset (4) set apart at the foot. The apps and
+  their connections are in Flows.
+  Frame 5 shows a wallpaper behind Fly; frame 7 the panels at 80 %. No style attribute (frame
+  5) none: the wallpaper is an image layer, .wp-app__wallpaper.
+  Round 12, the new organisation (owner statements 53 to 58): four places
+  on the rail (Fly, Flows, Logbook, Settings); one action bar under the
+  header; nothing at the foot of the screen. Styling as before.
+  URL options:  ?theme=light|dark   ?density=touch|compact   ?frame=n
+  Canonical flight (see _template.html): DNV418, Danube Virtual (made up),
+  LBSF to EDDF, Fenix A320 XA-DNA, Monday 14 Dec. All data is invented.
+  Words: no en dash, em dash or minus sign anywhere.
+-->
+<script src="screens.js"></script>
+<link rel="stylesheet" href="../tokens.css">
+<link rel="stylesheet" href="../components.css">
+<script src="../icons.js"></script>
+<style>
+  /* Review frames only (not part of the app). Semantic tokens only. */
+  .frame__label {
+    margin: 0;
+    padding: var(--space-2) var(--space-4);
+    border-top: var(--border-width-strong) solid var(--color-border);
+    background: var(--color-bg-sunken);
+    color: var(--color-text-muted);
+    font-size: var(--type-label-size);
+    line-height: var(--type-label-leading);
+  }
+  .frame__label b { color: var(--color-text); }
+  /* contain: layout makes fixed children (sheets, toasts) stay in the frame */
+  .frame__screen { position: relative; height: 100vh; overflow: hidden; contain: layout paint; }
+  .frame__screen > .wp-app { height: 100%; }
+  html[data-frame] .frame__label { display: none; }
+</style>
+</head>
+<body>
+
+<!-- ============================================================== FRAME 1 -->
+<section class="frame" aria-labelledby="f1">
+  <h2 class="frame__label" id="f1"><b>1 · Settings, Appearance</b> · the pages sit in a column on the left in setup order (Appearance, Window, Notifications, Phone and tablet), Reset apart at the foot under a rule; the chosen page names itself and says what it holds. Appearance: the theme, the wallpaper picked from thumbnails (None, the six drawn for wayPoint, and the pilot's own pictures, which stay on this PC), the tint over it (colour and strength, 45 % at first), the panels over it and Plain background in flight (spec 6.8) · 18:20Z</h2>
+  <div class="frame__screen">
+    <div class="wp-app">
+      <nav class="wp-app__nav wp-nav-rail" aria-label="Main">
+        <span class="wp-nav-rail__mark" role="img" aria-label="wayPoint"><svg class="wp-mark" aria-hidden="true"><use href="#wp-mark"/></svg></span>
+        <ul class="wp-nav-rail__list">
+          <li><a class="wp-nav-rail__item" href="13-fly.html?frame=1"><svg class="wp-icon" aria-hidden="true"><use href="#i-flight"/></svg>Fly</a></li>
+          <li><a class="wp-nav-rail__item" href="14-flows.html?frame=1"><svg class="wp-icon" aria-hidden="true"><use href="#i-flows"/></svg>Flows</a></li>
+          <li><a class="wp-nav-rail__item" href="15-logbook.html?frame=1"><svg class="wp-icon" aria-hidden="true"><use href="#i-logbook"/></svg>Logbook</a></li>
+          <li><a class="wp-nav-rail__item" href="16-settings.html?frame=1" aria-current="page"><svg class="wp-icon" aria-hidden="true"><use href="#i-settings"/></svg>Settings</a></li>
+        </ul>
+        <div class="wp-nav-rail__foot" data-status="idle">
+          <svg class="wp-icon" aria-hidden="true"><use href="#i-idle"/></svg>
+          <span class="wp-nav-rail__sim">MSFS 2024</span>
+          <span class="wp-nav-rail__state">Off</span>
+        </div>
+      </nav>
+      <header class="wp-app__header wp-flight-header">
+        <p class="wp-place"><span class="wp-place__name">Settings</span><span class="wp-place__line">Appearance, window, notifications, phone and reset.</span></p>
+        <div class="wp-flight-header__end"><div class="wp-clock"><time class="wp-clock__utc" datetime="2026-12-14T18:20:00Z">18:20Z</time><span class="wp-clock__local">20:20 local · <span class="wp-clock__date">Mon 14 Dec</span></span></div></div>
+      </header>
+      <div class="wp-app__bar wp-action-bar wp-action-bar--page">
+        <span class="wp-icon-tile" data-tint="accent"><svg class="wp-icon" aria-hidden="true"><use href="#i-settings"/></svg></span>
+        <div class="wp-action-bar__head"><p class="wp-action-bar__title">Settings</p><p class="wp-action-bar__sub">What belongs to wayPoint itself</p></div>
+        <div class="wp-action-bar__actions"></div>
+      </div>
+      <main class="wp-app__main">
+        <div class="wp-app__content wp-app__content--wide">
+          <div class="wp-settings">
+          <nav class="wp-tabs wp-tabs--side wp-settings__nav" aria-label="Settings pages"><a class="wp-tab" href="16-settings.html?frame=1" aria-current="page"><svg class="wp-icon" aria-hidden="true"><use href="#i-sun"/></svg>Appearance</a><a class="wp-tab" href="16-settings.html?frame=2"><svg class="wp-icon" aria-hidden="true"><use href="#i-monitor"/></svg>Window</a><a class="wp-tab" href="16-settings.html?frame=6"><svg class="wp-icon" aria-hidden="true"><use href="#i-bell"/></svg>Notifications</a><a class="wp-tab" href="16-settings.html?frame=3"><svg class="wp-icon" aria-hidden="true"><use href="#i-lock"/></svg>Phone and tablet</a><a class="wp-tab wp-tab--apart" href="16-settings.html?frame=4"><svg class="wp-icon" aria-hidden="true"><use href="#i-settings"/></svg>Reset</a></nav>
+          <div class="wp-settings__panel">
+          <div class="wp-settings__head"><h2 class="wp-settings__title">Appearance</h2><p class="wp-settings__sub">Wallpaper, transparency, tips and movement.</p></div>
+<section class="wp-settings-group" aria-labelledby="f1-look"><h3 class="wp-settings-group__title" id="f1-look"><svg class="wp-icon" aria-hidden="true"><use href="#i-image"/></svg>Theme and wallpaper</h3>
+<div class="wp-setting"><div class="wp-setting__text"><span class="wp-setting__name">Appearance</span><p class="wp-setting__help">System follows Windows.</p></div><div class="wp-setting__control"><div class="wp-segmented" role="radiogroup" aria-label="Appearance"><button type="button" class="wp-segmented__item" role="radio" aria-checked="false" tabindex="-1">System</button><button type="button" class="wp-segmented__item" role="radio" aria-checked="true" tabindex="0">Dark</button><button type="button" class="wp-segmented__item" role="radio" aria-checked="false" tabindex="-1">Light</button></div></div></div>
+<div class="wp-setting wp-setting--stack"><div class="wp-setting__text"><span class="wp-setting__name">Wallpaper</span><p class="wp-setting__help">Behind the screens.</p></div><div class="wp-setting__control"><ul class="wp-wallpaper-picks" role="radiogroup" aria-label="Wallpaper">
+<li><button type="button" class="wp-wallpaper-pick" role="radio" aria-checked="false"><span class="wp-wallpaper-pick__thumb">None</span><span class="wp-wallpaper-pick__name">None</span></button></li>
+<li><button type="button" class="wp-wallpaper-pick" role="radio" aria-checked="false"><span class="wp-wallpaper-pick__thumb"><img src="../wallpapers/above-the-clouds.svg" alt=""><span class="wp-wallpaper-pick__tint"></span></span><span class="wp-wallpaper-pick__name">Above the clouds</span></button></li>
+<li><button type="button" class="wp-wallpaper-pick" role="radio" aria-checked="false"><span class="wp-wallpaper-pick__thumb"><img src="../wallpapers/chart-lines.svg" alt=""><span class="wp-wallpaper-pick__tint"></span></span><span class="wp-wallpaper-pick__name">Chart lines</span></button></li>
+<li><button type="button" class="wp-wallpaper-pick" role="radio" aria-checked="false"><span class="wp-wallpaper-pick__thumb"><img src="../wallpapers/dusk-city.svg" alt=""><span class="wp-wallpaper-pick__tint"></span></span><span class="wp-wallpaper-pick__name">Dusk city</span></button></li>
+<li><button type="button" class="wp-wallpaper-pick" role="radio" aria-checked="false"><span class="wp-wallpaper-pick__thumb"><img src="../wallpapers/golden-coast.svg" alt=""><span class="wp-wallpaper-pick__tint"></span></span><span class="wp-wallpaper-pick__name">Golden coast</span></button></li>
+<li><button type="button" class="wp-wallpaper-pick" role="radio" aria-checked="true"><span class="wp-wallpaper-pick__thumb"><img src="../wallpapers/night-approach.svg" alt=""><span class="wp-wallpaper-pick__tint"></span></span><span class="wp-wallpaper-pick__name">Night approach</span></button></li>
+<li><button type="button" class="wp-wallpaper-pick" role="radio" aria-checked="false"><span class="wp-wallpaper-pick__thumb"><img src="../wallpapers/stars-at-cruise.svg" alt=""><span class="wp-wallpaper-pick__tint"></span></span><span class="wp-wallpaper-pick__name">Stars at cruise</span></button></li>
+<li><button type="button" class="wp-wallpaper-pick wp-wallpaper-pick--add"><span class="wp-wallpaper-pick__thumb"><svg class="wp-icon wp-icon--md" aria-hidden="true"><use href="#i-plus"/></svg></span><span class="wp-wallpaper-pick__name">Your own picture</span></button></li>
+</ul></div></div>
+<div class="wp-setting"><div class="wp-setting__text"><span class="wp-setting__name">Tint colour</span></div><div class="wp-setting__control"><div class="wp-segmented" role="radiogroup" aria-label="Tint colour"><button type="button" class="wp-segmented__item" role="radio" aria-checked="true" tabindex="0">Theme</button><button type="button" class="wp-segmented__item" role="radio" aria-checked="false" tabindex="-1">Blue</button><button type="button" class="wp-segmented__item" role="radio" aria-checked="false" tabindex="-1">Green</button><button type="button" class="wp-segmented__item" role="radio" aria-checked="false" tabindex="-1">Amber</button><button type="button" class="wp-segmented__item" role="radio" aria-checked="false" tabindex="-1">Violet</button></div></div></div>
+<div class="wp-setting"><div class="wp-setting__text"><span class="wp-setting__name">Tint strength</span><p class="wp-setting__help">How much of the picture the tint covers.</p></div><div class="wp-setting__control"><div class="wp-segmented" role="radiogroup" aria-label="Tint strength"><button type="button" class="wp-segmented__item" role="radio" aria-checked="false" tabindex="-1">0 %</button><button type="button" class="wp-segmented__item" role="radio" aria-checked="false" tabindex="-1">25 %</button><button type="button" class="wp-segmented__item" role="radio" aria-checked="true" tabindex="0">45 %</button><button type="button" class="wp-segmented__item" role="radio" aria-checked="false" tabindex="-1">70 %</button><button type="button" class="wp-segmented__item" role="radio" aria-checked="false" tabindex="-1">90 %</button></div></div></div>
+<div class="wp-setting wp-setting--stack"><div class="wp-setting__text"><span class="wp-setting__name">Panels over the wallpaper</span><p class="wp-setting__help">How much of the picture shows through cards, lists and bars. It stops at 70 %, so text stays easy to read.</p></div><div class="wp-setting__control"><div class="wp-range-field"><input class="wp-range" type="range" min="70" max="100" step="5" value="100" aria-label="Panels over the wallpaper, solid in percent" data-panel-opacity><output class="wp-range-field__value">100%</output></div><div class="wp-panel-preview" aria-hidden="true"><img src="../wallpapers/night-approach.svg" alt=""><span class="wp-app__wallpaper-tint"></span><div class="wp-panel-preview__card">QNH<b>1021</b>Runway 27 · ATIS C</div></div></div></div>
+<div class="wp-setting"><div class="wp-setting__text"><span class="wp-setting__name">Plain background in flight</span><p class="wp-setting__help">Hides the picture from off blocks to on blocks.</p></div><div class="wp-setting__control"><button type="button" class="wp-switch" role="switch" aria-checked="false" aria-label="Plain background in flight, off"><span class="wp-switch__thumb"></span></button></div></div>
+<div class="wp-setting"><div class="wp-setting__text"><span class="wp-setting__name">Show tips</span><p class="wp-setting__help">The small i marks and the one-line hints. The line under each place's name stays.</p></div><div class="wp-setting__control"><button type="button" class="wp-switch" data-tips-switch role="switch" aria-checked="true" aria-label="Show tips, on"><span class="wp-switch__thumb"></span></button></div></div>
+</section>
+          </div>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================== FRAME 2 -->
+<section class="frame" aria-labelledby="f2">
+  <h2 class="frame__label" id="f2"><b>2 · Settings, Window</b> · the window (spec 6.7) and closing the tools with the sim (spec 6.6) · 18:21Z</h2>
+  <div class="frame__screen">
+    <div class="wp-app">
+      <nav class="wp-app__nav wp-nav-rail" aria-label="Main">
+        <span class="wp-nav-rail__mark" role="img" aria-label="wayPoint"><svg class="wp-mark" aria-hidden="true"><use href="#wp-mark"/></svg></span>
+        <ul class="wp-nav-rail__list">
+          <li><a class="wp-nav-rail__item" href="13-fly.html?frame=1"><svg class="wp-icon" aria-hidden="true"><use href="#i-flight"/></svg>Fly</a></li>
+          <li><a class="wp-nav-rail__item" href="14-flows.html?frame=1"><svg class="wp-icon" aria-hidden="true"><use href="#i-flows"/></svg>Flows</a></li>
+          <li><a class="wp-nav-rail__item" href="15-logbook.html?frame=1"><svg class="wp-icon" aria-hidden="true"><use href="#i-logbook"/></svg>Logbook</a></li>
+          <li><a class="wp-nav-rail__item" href="16-settings.html?frame=1" aria-current="page"><svg class="wp-icon" aria-hidden="true"><use href="#i-settings"/></svg>Settings</a></li>
+        </ul>
+        <div class="wp-nav-rail__foot" data-status="idle">
+          <svg class="wp-icon" aria-hidden="true"><use href="#i-idle"/></svg>
+          <span class="wp-nav-rail__sim">MSFS 2024</span>
+          <span class="wp-nav-rail__state">Off</span>
+        </div>
+      </nav>
+      <header class="wp-app__header wp-flight-header">
+        <p class="wp-place"><span class="wp-place__name">Settings</span><span class="wp-place__line">Appearance, window, notifications, phone and reset.</span></p>
+        <div class="wp-flight-header__end"><div class="wp-clock"><time class="wp-clock__utc" datetime="2026-12-14T18:21:00Z">18:21Z</time><span class="wp-clock__local">20:21 local · <span class="wp-clock__date">Mon 14 Dec</span></span></div></div>
+      </header>
+      <div class="wp-app__bar wp-action-bar wp-action-bar--page">
+        <span class="wp-icon-tile" data-tint="accent"><svg class="wp-icon" aria-hidden="true"><use href="#i-settings"/></svg></span>
+        <div class="wp-action-bar__head"><p class="wp-action-bar__title">Settings</p><p class="wp-action-bar__sub">What belongs to wayPoint itself</p></div>
+        <div class="wp-action-bar__actions"></div>
+      </div>
+      <main class="wp-app__main">
+        <div class="wp-app__content wp-app__content--wide">
+          <div class="wp-settings">
+          <nav class="wp-tabs wp-tabs--side wp-settings__nav" aria-label="Settings pages"><a class="wp-tab" href="16-settings.html?frame=1"><svg class="wp-icon" aria-hidden="true"><use href="#i-sun"/></svg>Appearance</a><a class="wp-tab" href="16-settings.html?frame=2" aria-current="page"><svg class="wp-icon" aria-hidden="true"><use href="#i-monitor"/></svg>Window</a><a class="wp-tab" href="16-settings.html?frame=6"><svg class="wp-icon" aria-hidden="true"><use href="#i-bell"/></svg>Notifications</a><a class="wp-tab" href="16-settings.html?frame=3"><svg class="wp-icon" aria-hidden="true"><use href="#i-lock"/></svg>Phone and tablet</a><a class="wp-tab wp-tab--apart" href="16-settings.html?frame=4"><svg class="wp-icon" aria-hidden="true"><use href="#i-settings"/></svg>Reset</a></nav>
+          <div class="wp-settings__panel">
+          <div class="wp-settings__head"><h2 class="wp-settings__title">Window</h2><p class="wp-settings__sub">How the wayPoint window opens and closes.</p></div>
+<section class="wp-settings-group" aria-labelledby="f2-win"><h3 class="wp-settings-group__title" id="f2-win"><svg class="wp-icon" aria-hidden="true"><use href="#i-window"/></svg>The window</h3>
+<div class="wp-setting"><div class="wp-setting__text"><span class="wp-setting__name">Open wayPoint when Windows starts</span><p class="wp-setting__help">It opens its own window; closing it keeps wayPoint in the tray.</p></div><div class="wp-setting__control"><button type="button" class="wp-switch" role="switch" aria-checked="true" aria-label="Open wayPoint when Windows starts, on"><span class="wp-switch__thumb"></span></button></div></div>
+<div class="wp-setting"><div class="wp-setting__text"><span class="wp-setting__name">Show on</span><p class="wp-setting__help">Full screen on a second or touch screen.</p></div><div class="wp-setting__control"><button type="button" class="wp-select" aria-haspopup="listbox" aria-expanded="false"><span class="wp-select__value">This screen, in a window</span><svg class="wp-icon" aria-hidden="true"><use href="#i-chevron-down"/></svg></button></div></div>
+<div class="wp-setting"><div class="wp-setting__text"><span class="wp-setting__name">Close my apps when MSFS closes</span><p class="wp-setting__help">Never after a crash, and Pegasus waits for its report.</p></div><div class="wp-setting__control"><button type="button" class="wp-switch" role="switch" aria-checked="false" aria-label="Close my apps when MSFS closes, off"><span class="wp-switch__thumb"></span></button></div></div>
+</section>
+          </div>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================== FRAME 3 -->
+<section class="frame" aria-labelledby="f3">
+  <h2 class="frame__label" id="f3"><b>3 · Settings, Phone and tablet</b> · the tablet and the PIN on one page: the address to open, Copy, and what a tablet may do; then the PIN, optional and off at first (spec 6.5), Lock after and Lock now, which wait, disabled, without a PIN. Removing the PIN is never possible from a tablet · 18:22Z</h2>
+  <div class="frame__screen">
+    <div class="wp-app">
+      <nav class="wp-app__nav wp-nav-rail" aria-label="Main">
+        <span class="wp-nav-rail__mark" role="img" aria-label="wayPoint"><svg class="wp-mark" aria-hidden="true"><use href="#wp-mark"/></svg></span>
+        <ul class="wp-nav-rail__list">
+          <li><a class="wp-nav-rail__item" href="13-fly.html?frame=1"><svg class="wp-icon" aria-hidden="true"><use href="#i-flight"/></svg>Fly</a></li>
+          <li><a class="wp-nav-rail__item" href="14-flows.html?frame=1"><svg class="wp-icon" aria-hidden="true"><use href="#i-flows"/></svg>Flows</a></li>
+          <li><a class="wp-nav-rail__item" href="15-logbook.html?frame=1"><svg class="wp-icon" aria-hidden="true"><use href="#i-logbook"/></svg>Logbook</a></li>
+          <li><a class="wp-nav-rail__item" href="16-settings.html?frame=1" aria-current="page"><svg class="wp-icon" aria-hidden="true"><use href="#i-settings"/></svg>Settings</a></li>
+        </ul>
+        <div class="wp-nav-rail__foot" data-status="idle">
+          <svg class="wp-icon" aria-hidden="true"><use href="#i-idle"/></svg>
+          <span class="wp-nav-rail__sim">MSFS 2024</span>
+          <span class="wp-nav-rail__state">Off</span>
+        </div>
+      </nav>
+      <header class="wp-app__header wp-flight-header">
+        <p class="wp-place"><span class="wp-place__name">Settings</span><span class="wp-place__line">Appearance, window, notifications, phone and reset.</span></p>
+        <div class="wp-flight-header__end"><div class="wp-clock"><time class="wp-clock__utc" datetime="2026-12-14T18:22:00Z">18:22Z</time><span class="wp-clock__local">20:22 local · <span class="wp-clock__date">Mon 14 Dec</span></span></div></div>
+      </header>
+      <div class="wp-app__bar wp-action-bar wp-action-bar--page">
+        <span class="wp-icon-tile" data-tint="accent"><svg class="wp-icon" aria-hidden="true"><use href="#i-settings"/></svg></span>
+        <div class="wp-action-bar__head"><p class="wp-action-bar__title">Settings</p><p class="wp-action-bar__sub">What belongs to wayPoint itself</p></div>
+        <div class="wp-action-bar__actions"></div>
+      </div>
+      <main class="wp-app__main">
+        <div class="wp-app__content wp-app__content--wide">
+          <div class="wp-settings">
+          <nav class="wp-tabs wp-tabs--side wp-settings__nav" aria-label="Settings pages"><a class="wp-tab" href="16-settings.html?frame=1"><svg class="wp-icon" aria-hidden="true"><use href="#i-sun"/></svg>Appearance</a><a class="wp-tab" href="16-settings.html?frame=2"><svg class="wp-icon" aria-hidden="true"><use href="#i-monitor"/></svg>Window</a><a class="wp-tab" href="16-settings.html?frame=6"><svg class="wp-icon" aria-hidden="true"><use href="#i-bell"/></svg>Notifications</a><a class="wp-tab" href="16-settings.html?frame=3" aria-current="page"><svg class="wp-icon" aria-hidden="true"><use href="#i-lock"/></svg>Phone and tablet</a><a class="wp-tab wp-tab--apart" href="16-settings.html?frame=4"><svg class="wp-icon" aria-hidden="true"><use href="#i-settings"/></svg>Reset</a></nav>
+          <div class="wp-settings__panel">
+          <div class="wp-settings__head"><h2 class="wp-settings__title">Phone and tablet</h2><p class="wp-settings__sub">Open wayPoint on a phone or tablet on your Wi-Fi.</p></div>
+<section class="wp-settings-group" aria-labelledby="f3-tab"><h3 class="wp-settings-group__title" id="f3-tab"><svg class="wp-icon" aria-hidden="true"><use href="#i-tablet"/></svg>Tablet</h3>
+<div class="wp-setting"><div class="wp-setting__text"><span class="wp-setting__name">Open on a tablet<span class="wp-anchor wp-tip"><button type="button" class="wp-info-trigger wp-tip__trigger" aria-label="About the tablet and the PIN" aria-controls="f3-t-tablet" aria-expanded="false"><svg class="wp-icon" aria-hidden="true"><use href="#i-info"/></svg></button><span class="wp-popover wp-tip__body" id="f3-t-tablet" hidden><span class="wp-popover__body">If you set a PIN, a tablet asks for it before it shows anything. A tablet can never take the PIN away.</span></span></span></span><p class="wp-setting__help">Type this address in the tablet's browser, on the same network.</p></div><div class="wp-setting__control"><span class="wp-mono">waypoint.local:7420</span><button type="button" class="wp-button wp-button--sm" data-copy="waypoint.local:7420"><svg class="wp-icon" aria-hidden="true"><use href="#i-copy"/></svg>Copy</button></div></div>
+<div class="wp-setting"><div class="wp-setting__text"><span class="wp-setting__name">Touch sizes on the tablet</span><p class="wp-setting__help">48 px targets for fingers.</p></div><div class="wp-setting__control"><button type="button" class="wp-switch" role="switch" aria-checked="true" aria-label="Touch sizes on the tablet, on"><span class="wp-switch__thumb"></span></button></div></div>
+<div class="wp-setting"><div class="wp-setting__text"><span class="wp-setting__name">Tablets can press Dispatch</span><p class="wp-setting__help">Otherwise a tablet only reads.</p></div><div class="wp-setting__control"><button type="button" class="wp-switch" role="switch" aria-checked="true" aria-label="Tablets can press Dispatch, on"><span class="wp-switch__thumb"></span></button></div></div>
+</section>
+<section class="wp-settings-group" aria-labelledby="f4-pin"><h3 class="wp-settings-group__title" id="f4-pin"><svg class="wp-icon" aria-hidden="true"><use href="#i-lock"/></svg>PIN</h3>
+<div class="wp-setting"><div class="wp-setting__text"><span class="wp-setting__name">PIN<span class="wp-anchor wp-tip"><button type="button" class="wp-info-trigger wp-tip__trigger" aria-label="About the PIN" aria-controls="f4-t-pin" aria-expanded="false"><svg class="wp-icon" aria-hidden="true"><use href="#i-info"/></svg></button><span class="wp-popover wp-tip__body" id="f4-t-pin" hidden><span class="wp-popover__body">The PIN keeps others off wayPoint on this PC and on tablets. Only this PC can change it or take it away.</span></span></span></span><p class="wp-setting__help">Four to eight digits. Asked when wayPoint opens and after a lock.</p></div><div class="wp-setting__control"><span class="wp-setting__help">Not set</span><button type="button" class="wp-button">Set a PIN</button></div></div>
+<div class="wp-setting"><div class="wp-setting__text"><span class="wp-setting__name">Lock after</span><p class="wp-setting__help">Without a touch or key on that screen.</p></div><div class="wp-setting__control"><button type="button" class="wp-select" aria-haspopup="listbox" aria-expanded="false" disabled><span class="wp-select__value">15 minutes</span><svg class="wp-icon" aria-hidden="true"><use href="#i-chevron-down"/></svg></button></div></div>
+<div class="wp-setting"><div class="wp-setting__text"><span class="wp-setting__name">Lock now</span><p class="wp-setting__help">Also in the tray icon's menu.</p></div><div class="wp-setting__control"><button type="button" class="wp-button" disabled><svg class="wp-icon" aria-hidden="true"><use href="#i-lock"/></svg>Lock</button></div></div>
+</section>
+          </div>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================== FRAME 4 -->
+<section class="frame" aria-labelledby="f4">
+  <h2 class="frame__label" id="f4"><b>4 · Settings, Reset</b> · set apart at the foot of the column (the old General). Reset settings goes back to the first start and keeps the logbook; Erase everything also takes the logbook. Each opens a sheet that lists what goes, what stays and what is never touched, with Save a copy first; Erase everything asks for a typed word. Off during a flight, with the reason · 18:23Z</h2>
+  <div class="frame__screen">
+    <div class="wp-app">
+      <nav class="wp-app__nav wp-nav-rail" aria-label="Main">
+        <span class="wp-nav-rail__mark" role="img" aria-label="wayPoint"><svg class="wp-mark" aria-hidden="true"><use href="#wp-mark"/></svg></span>
+        <ul class="wp-nav-rail__list">
+          <li><a class="wp-nav-rail__item" href="13-fly.html?frame=1"><svg class="wp-icon" aria-hidden="true"><use href="#i-flight"/></svg>Fly</a></li>
+          <li><a class="wp-nav-rail__item" href="14-flows.html?frame=1"><svg class="wp-icon" aria-hidden="true"><use href="#i-flows"/></svg>Flows</a></li>
+          <li><a class="wp-nav-rail__item" href="15-logbook.html?frame=1"><svg class="wp-icon" aria-hidden="true"><use href="#i-logbook"/></svg>Logbook</a></li>
+          <li><a class="wp-nav-rail__item" href="16-settings.html?frame=1" aria-current="page"><svg class="wp-icon" aria-hidden="true"><use href="#i-settings"/></svg>Settings</a></li>
+        </ul>
+        <div class="wp-nav-rail__foot" data-status="idle">
+          <svg class="wp-icon" aria-hidden="true"><use href="#i-idle"/></svg>
+          <span class="wp-nav-rail__sim">MSFS 2024</span>
+          <span class="wp-nav-rail__state">Off</span>
+        </div>
+      </nav>
+      <header class="wp-app__header wp-flight-header">
+        <p class="wp-place"><span class="wp-place__name">Settings</span><span class="wp-place__line">Appearance, window, notifications, phone and reset.</span></p>
+        <div class="wp-flight-header__end"><div class="wp-clock"><time class="wp-clock__utc" datetime="2026-12-14T18:23:00Z">18:23Z</time><span class="wp-clock__local">20:23 local · <span class="wp-clock__date">Mon 14 Dec</span></span></div></div>
+      </header>
+      <div class="wp-app__bar wp-action-bar wp-action-bar--page">
+        <span class="wp-icon-tile" data-tint="accent"><svg class="wp-icon" aria-hidden="true"><use href="#i-settings"/></svg></span>
+        <div class="wp-action-bar__head"><p class="wp-action-bar__title">Settings</p><p class="wp-action-bar__sub">What belongs to wayPoint itself</p></div>
+        <div class="wp-action-bar__actions"></div>
+      </div>
+      <main class="wp-app__main">
+        <div class="wp-app__content wp-app__content--wide">
+          <div class="wp-settings">
+          <nav class="wp-tabs wp-tabs--side wp-settings__nav" aria-label="Settings pages"><a class="wp-tab" href="16-settings.html?frame=1"><svg class="wp-icon" aria-hidden="true"><use href="#i-sun"/></svg>Appearance</a><a class="wp-tab" href="16-settings.html?frame=2"><svg class="wp-icon" aria-hidden="true"><use href="#i-monitor"/></svg>Window</a><a class="wp-tab" href="16-settings.html?frame=6"><svg class="wp-icon" aria-hidden="true"><use href="#i-bell"/></svg>Notifications</a><a class="wp-tab" href="16-settings.html?frame=3"><svg class="wp-icon" aria-hidden="true"><use href="#i-lock"/></svg>Phone and tablet</a><a class="wp-tab wp-tab--apart" href="16-settings.html?frame=4" aria-current="page"><svg class="wp-icon" aria-hidden="true"><use href="#i-settings"/></svg>Reset</a></nav>
+          <div class="wp-settings__panel">
+          <div class="wp-settings__head"><h2 class="wp-settings__title">Reset</h2><p class="wp-settings__sub">Start wayPoint again from the beginning.</p></div>
+<section class="wp-card wp-card--compact wp-reset-card" aria-labelledby="f4-reset"><div class="wp-card__header"><h3 class="wp-card__title" id="f4-reset">Reset wayPoint</h3></div>
+<div class="wp-list-row"><span class="wp-list-row__lead"><span class="wp-icon-tile wp-icon-tile--sm" data-tint="slate"><svg class="wp-icon" aria-hidden="true"><use href="#i-undo"/></svg></span></span><span class="wp-list-row__main"><span class="wp-list-row__title">Reset settings</span><span class="wp-list-row__meta">Back to the first start: settings, flows, accounts and sign-ins go. The logbook stays.</span></span><span></span><span class="wp-list-row__trail"><button type="button" class="wp-button wp-button--sm">Reset settings</button></span></div>
+<div class="wp-list-row"><span class="wp-list-row__lead"><span class="wp-icon-tile wp-icon-tile--sm" data-tint="slate"><svg class="wp-icon" aria-hidden="true"><use href="#i-trash"/></svg></span></span><span class="wp-list-row__main"><span class="wp-list-row__title">Erase everything</span><span class="wp-list-row__meta">The same, plus the logbook, recorded flights and logs.</span></span><span></span><span class="wp-list-row__trail"><button type="button" class="wp-button wp-button--danger wp-button--sm">Erase everything</button></span></div>
+<p class="wp-inline-note"><svg class="wp-icon" aria-hidden="true"><use href="#i-info"/></svg>Nothing on vAMSYS, SimBrief or VATSIM is cancelled. The sim, your tools and the vPilot plugin stay.</p>
+</section>
+          </div>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================== FRAME 5 -->
+<section class="frame" aria-labelledby="f5">
+  <h2 class="frame__label" id="f5"><b>5 · A wallpaper behind Fly</b> · Night approach picked, the theme's tint at 45 %: the picture shows only on the page background; the header, the bar and every card stay solid, so every value reads as without it · 19:04Z</h2>
+  <div class="frame__screen">
+    <div class="wp-app">
+      <div class="wp-app__wallpaper" aria-hidden="true"><img src="../wallpapers/night-approach.svg" alt=""><span class="wp-app__wallpaper-tint"></span></div>
+      <nav class="wp-app__nav wp-nav-rail" aria-label="Main">
+        <span class="wp-nav-rail__mark" role="img" aria-label="wayPoint"><svg class="wp-mark" aria-hidden="true"><use href="#wp-mark"/></svg></span>
+        <ul class="wp-nav-rail__list">
+          <li><a class="wp-nav-rail__item" href="13-fly.html?frame=1" aria-current="page"><svg class="wp-icon" aria-hidden="true"><use href="#i-flight"/></svg>Fly</a></li>
+          <li><a class="wp-nav-rail__item" href="14-flows.html?frame=1"><svg class="wp-icon" aria-hidden="true"><use href="#i-flows"/></svg>Flows</a></li>
+          <li><a class="wp-nav-rail__item" href="15-logbook.html?frame=1"><svg class="wp-icon" aria-hidden="true"><use href="#i-logbook"/></svg>Logbook</a></li>
+          <li><a class="wp-nav-rail__item" href="16-settings.html?frame=1"><svg class="wp-icon" aria-hidden="true"><use href="#i-settings"/></svg>Settings</a></li>
+        </ul>
+        <div class="wp-nav-rail__foot" data-status="idle">
+          <svg class="wp-icon" aria-hidden="true"><use href="#i-idle"/></svg>
+          <span class="wp-nav-rail__sim">MSFS 2024</span>
+          <span class="wp-nav-rail__state">Off</span>
+        </div>
+      </nav>
+      <header class="wp-app__header wp-flight-header">
+        <p class="wp-place"><span class="wp-place__name">Fly</span><span class="wp-place__line">Pick the flight and the aircraft. Dispatch does the rest.</span></p>
+        <div class="wp-flight-header__end"><div class="wp-clock"><time class="wp-clock__utc" datetime="2026-12-14T19:04:00Z">19:04Z</time><span class="wp-clock__local">21:04 local · <span class="wp-clock__date">Mon 14 Dec</span></span></div></div>
+      </header>
+      <div class="wp-app__bar wp-action-bar wp-action-bar--page">
+        <span class="wp-icon-tile" data-tint="accent"><svg class="wp-icon" aria-hidden="true"><use href="#i-flight"/></svg></span>
+        <div class="wp-action-bar__head"><p class="wp-action-bar__title">Sofia to Frankfurt · DNV418 · XA-DNA</p><p class="wp-action-bar__sub">You book in vAMSYS. wayPoint reads the plan, files on VATSIM and starts 5 apps.</p></div>
+        <div class="wp-action-bar__actions"><button type="button" class="wp-button wp-button--primary wp-button--lg"><svg class="wp-icon" aria-hidden="true"><use href="#i-play"/></svg>Dispatch</button></div>
+      </div>
+      <main class="wp-app__main">
+        <div class="wp-app__content wp-app__content--wide">
+          <div class="wp-toolbar"><div class="wp-segmented" role="radiogroup" aria-label="Where the flight comes from"><button type="button" class="wp-segmented__item" role="radio" aria-checked="true" tabindex="0">Airline</button><button type="button" class="wp-segmented__item" role="radio" aria-checked="false" tabindex="-1">SimBrief</button><button type="button" class="wp-segmented__item" role="radio" aria-checked="false" tabindex="-1">Free flight</button></div><div class="wp-segmented" role="radiogroup" aria-label="Network"><button type="button" class="wp-segmented__item" role="radio" aria-checked="true" tabindex="0">VATSIM</button><button type="button" class="wp-segmented__item" role="radio" aria-checked="false" tabindex="-1">Offline</button></div></div>
+          <div class="wp-fly">
+<section class="wp-pick-list" aria-labelledby="f5-fl"><h2 class="wp-pick-list__title" id="f5-fl">Flights from LBSF</h2><p class="wp-hint">Your airline's flights from where your aircraft is.</p><ul class="wp-pick-list__items" role="radiogroup" aria-labelledby="f5-fl">
+<li><button type="button" class="wp-pick" role="radio" aria-checked="true" tabindex="0"><span class="wp-pick__time">19:40</span><span class="wp-pick__main"><span class="wp-pick__name">EDDF</span><span class="wp-pick__meta">DNV418 · Frankfurt</span></span><span class="wp-pick__types">A320, A321</span><span class="wp-pick__dur">2 h 09</span></button></li>
+<li><button type="button" class="wp-pick" role="radio" aria-checked="false" tabindex="-1"><span class="wp-pick__time">20:05</span><span class="wp-pick__main"><span class="wp-pick__name">LOWW</span><span class="wp-pick__meta">DNV562 · Vienna</span></span><span class="wp-pick__types">A320, A220</span><span class="wp-pick__dur">1 h 25</span></button></li>
+<li><button type="button" class="wp-pick" role="radio" aria-checked="false" tabindex="-1"><span class="wp-pick__time">20:30</span><span class="wp-pick__main"><span class="wp-pick__name">LIRF</span><span class="wp-pick__meta">DNV310 · Rome</span></span><span class="wp-pick__types">A320</span><span class="wp-pick__dur">1 h 40</span></button></li>
+<li><button type="button" class="wp-pick" role="radio" aria-checked="false" tabindex="-1"><span class="wp-pick__time">21:05</span><span class="wp-pick__main"><span class="wp-pick__name">LBWN</span><span class="wp-pick__meta">DNV122 · Varna</span></span><span class="wp-pick__types">A320, A220, E190</span><span class="wp-pick__dur">0 h 50</span></button></li>
+<li><button type="button" class="wp-pick" role="radio" aria-checked="false" tabindex="-1"><span class="wp-pick__time">21:20</span><span class="wp-pick__main"><span class="wp-pick__name">EGLL</span><span class="wp-pick__meta">DNV704 · London</span></span><span class="wp-pick__types">A321</span><span class="wp-pick__dur">3 h 05</span></button></li>
+</ul></section>
+<section class="wp-pick-list" aria-labelledby="f5-ac"><h2 class="wp-pick-list__title" id="f5-ac">Aircraft for DNV418</h2><p class="wp-hint">Allowed on this flight. Your last one comes first.</p><ul class="wp-pick-list__items" role="radiogroup" aria-labelledby="f5-ac">
+<li><button type="button" class="wp-pick" role="radio" aria-checked="true" tabindex="0"><span class="wp-pick__main"><span class="wp-pick__name">XA-DNA</span><span class="wp-pick__meta">Your last aircraft</span></span><span class="wp-pick__types">A320</span></button></li>
+<li><button type="button" class="wp-pick" role="radio" aria-checked="false" tabindex="-1"><span class="wp-pick__main"><span class="wp-pick__name">XA-DNC</span><span class="wp-pick__meta">Flown twice</span></span><span class="wp-pick__types">A320</span></button></li>
+<li><button type="button" class="wp-pick" role="radio" aria-checked="false" tabindex="-1" aria-disabled="true"><span class="wp-pick__main"><span class="wp-pick__name">XA-DNK</span><span class="wp-pick__meta">Booked by another pilot</span></span><span class="wp-pick__types">A321</span></button></li>
+<li><button type="button" class="wp-pick" role="radio" aria-checked="false" tabindex="-1"><span class="wp-pick__main"><span class="wp-pick__name">XA-DNM</span></span><span class="wp-pick__types">A321</span></button></li>
+</ul></section>
+          </div>
+          <p class="wp-hint">What wayPoint passes on to the apps. Change it before you press Dispatch.</p>
+          <section class="wp-summary" aria-label="What wayPoint passes on"><dl class="wp-summary__facts"><div><dt>Departure</dt><dd>19:40Z</dd></div><div><dt>Passengers</dt><dd>164</dd></div><div><dt>Level</dt><dd>FL360</dd></div><div><dt>Alternate</dt><dd>EDDS</dd></div><div><dt>Fuel</dt><dd>By SimBrief</dd></div></dl><button type="button" class="wp-button">Change</button></section>
+        </div>
+      </main>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================== FRAME 6 -->
+<section class="frame" aria-labelledby="f6">
+  <h2 class="frame__label" id="f6"><b>6 · Settings, Notifications (round 15)</b> · three Windows notifications, each with its own switch, all on at first. wayPoint shows one only when its window is not in front; in front, the same thing is in the bar. Below, the three drawn in the Windows style with the wayPoint diamond: what needs you opens wayPoint at that step; a countdown has Stop on the notification; Flight done opens the debrief · 22:19Z</h2>
+  <div class="frame__screen">
+    <div class="wp-app">
+      <nav class="wp-app__nav wp-nav-rail" aria-label="Main">
+        <span class="wp-nav-rail__mark" role="img" aria-label="wayPoint"><svg class="wp-mark" aria-hidden="true"><use href="#wp-mark"/></svg></span>
+        <ul class="wp-nav-rail__list">
+          <li><a class="wp-nav-rail__item" href="13-fly.html?frame=1"><svg class="wp-icon" aria-hidden="true"><use href="#i-flight"/></svg>Fly</a></li>
+          <li><a class="wp-nav-rail__item" href="14-flows.html?frame=1"><svg class="wp-icon" aria-hidden="true"><use href="#i-flows"/></svg>Flows</a></li>
+          <li><a class="wp-nav-rail__item" href="15-logbook.html?frame=1"><svg class="wp-icon" aria-hidden="true"><use href="#i-logbook"/></svg>Logbook</a></li>
+          <li><a class="wp-nav-rail__item" href="16-settings.html?frame=1" aria-current="page"><svg class="wp-icon" aria-hidden="true"><use href="#i-settings"/></svg>Settings</a></li>
+        </ul>
+        <div class="wp-nav-rail__foot" data-status="idle">
+          <svg class="wp-icon" aria-hidden="true"><use href="#i-idle"/></svg>
+          <span class="wp-nav-rail__sim">MSFS 2024</span>
+          <span class="wp-nav-rail__state">Off</span>
+        </div>
+      </nav>
+      <header class="wp-app__header wp-flight-header">
+        <p class="wp-place"><span class="wp-place__name">Settings</span><span class="wp-place__line">Appearance, window, notifications, phone and reset.</span></p>
+        <div class="wp-flight-header__end"><div class="wp-clock"><time class="wp-clock__utc" datetime="2026-12-14T22:19:00Z">22:19Z</time><span class="wp-clock__local">00:19 local · <span class="wp-clock__date">Mon 14 Dec</span></span></div></div>
+      </header>
+      <div class="wp-app__bar wp-action-bar wp-action-bar--page">
+        <span class="wp-icon-tile" data-tint="accent"><svg class="wp-icon" aria-hidden="true"><use href="#i-settings"/></svg></span>
+        <div class="wp-action-bar__head"><p class="wp-action-bar__title">Settings</p><p class="wp-action-bar__sub">What belongs to wayPoint itself</p></div>
+        <div class="wp-action-bar__actions"></div>
+      </div>
+      <main class="wp-app__main">
+        <div class="wp-app__content wp-app__content--wide">
+          <div class="wp-settings">
+          <nav class="wp-tabs wp-tabs--side wp-settings__nav" aria-label="Settings pages"><a class="wp-tab" href="16-settings.html?frame=1"><svg class="wp-icon" aria-hidden="true"><use href="#i-sun"/></svg>Appearance</a><a class="wp-tab" href="16-settings.html?frame=2"><svg class="wp-icon" aria-hidden="true"><use href="#i-monitor"/></svg>Window</a><a class="wp-tab" href="16-settings.html?frame=6" aria-current="page"><svg class="wp-icon" aria-hidden="true"><use href="#i-bell"/></svg>Notifications</a><a class="wp-tab" href="16-settings.html?frame=3"><svg class="wp-icon" aria-hidden="true"><use href="#i-lock"/></svg>Phone and tablet</a><a class="wp-tab wp-tab--apart" href="16-settings.html?frame=4"><svg class="wp-icon" aria-hidden="true"><use href="#i-settings"/></svg>Reset</a></nav>
+          <div class="wp-settings__panel">
+          <div class="wp-settings__head"><h2 class="wp-settings__title">Notifications</h2><p class="wp-settings__sub">Which Windows notifications wayPoint sends.</p></div>
+<section class="wp-settings-group" aria-labelledby="f6-note"><h3 class="wp-settings-group__title" id="f6-note"><svg class="wp-icon" aria-hidden="true"><use href="#i-bell"/></svg>Notifications</h3>
+<div class="wp-setting"><div class="wp-setting__text"><span class="wp-setting__name">wayPoint needs you</span><p class="wp-setting__help">Something only you can do, such as importing the plan in the Fenix. Open wayPoint goes straight to it.</p></div><div class="wp-setting__control"><button type="button" class="wp-switch" role="switch" aria-checked="true" aria-label="wayPoint needs you, on"><span class="wp-switch__thumb"></span></button></div></div>
+<div class="wp-setting"><div class="wp-setting__text"><span class="wp-setting__name">Countdown starting</span><p class="wp-setting__help">Before wayPoint connects or starts something by itself. Stop is on the notification.</p></div><div class="wp-setting__control"><button type="button" class="wp-switch" role="switch" aria-checked="true" aria-label="Countdown starting, on"><span class="wp-switch__thumb"></span></button></div></div>
+<div class="wp-setting"><div class="wp-setting__text"><span class="wp-setting__name">Flight done</span><p class="wp-setting__help">The report was sent through Pegasus, with the landing rate and the flight time.</p></div><div class="wp-setting__control"><button type="button" class="wp-switch" role="switch" aria-checked="true" aria-label="Flight done, on"><span class="wp-switch__thumb"></span></button></div></div>
+</section>
+          <p class="wp-setting__help">Shown only when the wayPoint window is not in front.</p>
+          <div class="wp-win-toasts"><div class="wp-win-toast" role="img" aria-label="Windows notification: wayPoint needs you. Import the plan in the Fenix. Loading fuel waits for it."><div class="wp-win-toast__head"><svg class="wp-mark" aria-hidden="true"><use href="#wp-mark"/></svg>wayPoint<span class="wp-win-toast__when">19:21</span><svg class="wp-icon" aria-hidden="true"><use href="#i-x"/></svg></div><p class="wp-win-toast__title">wayPoint needs you</p><p class="wp-win-toast__body">Import the plan in the Fenix. Loading fuel waits for it.</p><div class="wp-win-toast__actions"><span class="wp-win-toast__button wp-win-toast__button--primary">Open wayPoint</span></div></div><div class="wp-win-toast" role="img" aria-label="Windows notification: Connecting vPilot in 10 s. DNV418 goes on VATSIM unless you stop it."><div class="wp-win-toast__head"><svg class="wp-mark" aria-hidden="true"><use href="#wp-mark"/></svg>wayPoint<span class="wp-win-toast__when">19:37</span><svg class="wp-icon" aria-hidden="true"><use href="#i-x"/></svg></div><p class="wp-win-toast__title">Connecting vPilot in 10 s</p><p class="wp-win-toast__body">DNV418 goes on VATSIM unless you stop it.</p><div class="wp-win-toast__actions"><span class="wp-win-toast__button">Stop</span><span class="wp-win-toast__button wp-win-toast__button--primary">Open wayPoint</span></div></div><div class="wp-win-toast" role="img" aria-label="Windows notification: Flight done · DNV418. Report sent through Pegasus. Landing 182 ft/min, flight time 2 h 31 min."><div class="wp-win-toast__head"><svg class="wp-mark" aria-hidden="true"><use href="#wp-mark"/></svg>wayPoint<span class="wp-win-toast__when">22:19</span><svg class="wp-icon" aria-hidden="true"><use href="#i-x"/></svg></div><p class="wp-win-toast__title">Flight done · DNV418</p><p class="wp-win-toast__body">Report sent through Pegasus. Landing 182 ft/min, flight time 2 h 31 min.</p><div class="wp-win-toast__actions"><span class="wp-win-toast__button wp-win-toast__button--primary">Open debrief</span></div></div></div>
+          </div>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================== FRAME 7 -->
+<section class="frame" aria-labelledby="f7">
+  <h2 class="frame__label" id="f7"><b>7 · Panels at 80 % over the wallpaper (round 15)</b> · Settings › Appearance, Panels over the wallpaper set to 80 %: the picture shows faintly through the header, the bar and the cards. The slider stops at 70 %, and the tint stays under the panels, so every value reads at every setting · 19:04Z</h2>
+  <div class="frame__screen">
+    <div class="wp-app" style="--panel-opacity: 80%">
+      <div class="wp-app__wallpaper" aria-hidden="true"><img src="../wallpapers/night-approach.svg" alt=""><span class="wp-app__wallpaper-tint"></span></div>
+      <nav class="wp-app__nav wp-nav-rail" aria-label="Main">
+        <span class="wp-nav-rail__mark" role="img" aria-label="wayPoint"><svg class="wp-mark" aria-hidden="true"><use href="#wp-mark"/></svg></span>
+        <ul class="wp-nav-rail__list">
+          <li><a class="wp-nav-rail__item" href="13-fly.html?frame=1" aria-current="page"><svg class="wp-icon" aria-hidden="true"><use href="#i-flight"/></svg>Fly</a></li>
+          <li><a class="wp-nav-rail__item" href="14-flows.html?frame=1"><svg class="wp-icon" aria-hidden="true"><use href="#i-flows"/></svg>Flows</a></li>
+          <li><a class="wp-nav-rail__item" href="15-logbook.html?frame=1"><svg class="wp-icon" aria-hidden="true"><use href="#i-logbook"/></svg>Logbook</a></li>
+          <li><a class="wp-nav-rail__item" href="16-settings.html?frame=1"><svg class="wp-icon" aria-hidden="true"><use href="#i-settings"/></svg>Settings</a></li>
+        </ul>
+        <div class="wp-nav-rail__foot" data-status="idle">
+          <svg class="wp-icon" aria-hidden="true"><use href="#i-idle"/></svg>
+          <span class="wp-nav-rail__sim">MSFS 2024</span>
+          <span class="wp-nav-rail__state">Off</span>
+        </div>
+      </nav>
+      <header class="wp-app__header wp-flight-header">
+        <p class="wp-place"><span class="wp-place__name">Fly</span><span class="wp-place__line">Pick the flight and the aircraft. Dispatch does the rest.</span></p>
+        <div class="wp-flight-header__end"><div class="wp-clock"><time class="wp-clock__utc" datetime="2026-12-14T19:04:00Z">19:04Z</time><span class="wp-clock__local">21:04 local · <span class="wp-clock__date">Mon 14 Dec</span></span></div></div>
+      </header>
+      <div class="wp-app__bar wp-action-bar wp-action-bar--page">
+        <span class="wp-icon-tile" data-tint="accent"><svg class="wp-icon" aria-hidden="true"><use href="#i-flight"/></svg></span>
+        <div class="wp-action-bar__head"><p class="wp-action-bar__title">Sofia to Frankfurt · DNV418 · XA-DNA</p><p class="wp-action-bar__sub">You book in vAMSYS. wayPoint reads the plan, files on VATSIM and starts 5 apps.</p></div>
+        <div class="wp-action-bar__actions"><button type="button" class="wp-button wp-button--primary wp-button--lg"><svg class="wp-icon" aria-hidden="true"><use href="#i-play"/></svg>Dispatch</button></div>
+      </div>
+      <main class="wp-app__main">
+        <div class="wp-app__content wp-app__content--wide">
+          <div class="wp-toolbar"><div class="wp-segmented" role="radiogroup" aria-label="Where the flight comes from"><button type="button" class="wp-segmented__item" role="radio" aria-checked="true" tabindex="0">Airline</button><button type="button" class="wp-segmented__item" role="radio" aria-checked="false" tabindex="-1">SimBrief</button><button type="button" class="wp-segmented__item" role="radio" aria-checked="false" tabindex="-1">Free flight</button></div><div class="wp-segmented" role="radiogroup" aria-label="Network"><button type="button" class="wp-segmented__item" role="radio" aria-checked="true" tabindex="0">VATSIM</button><button type="button" class="wp-segmented__item" role="radio" aria-checked="false" tabindex="-1">Offline</button></div></div>
+          <div class="wp-fly">
+<section class="wp-pick-list" aria-labelledby="f7-fl"><h2 class="wp-pick-list__title" id="f7-fl">Flights from LBSF</h2><p class="wp-hint">Your airline's flights from where your aircraft is.</p><ul class="wp-pick-list__items" role="radiogroup" aria-labelledby="f7-fl">
+<li><button type="button" class="wp-pick" role="radio" aria-checked="true" tabindex="0"><span class="wp-pick__time">19:40</span><span class="wp-pick__main"><span class="wp-pick__name">EDDF</span><span class="wp-pick__meta">DNV418 · Frankfurt</span></span><span class="wp-pick__types">A320, A321</span><span class="wp-pick__dur">2 h 09</span></button></li>
+<li><button type="button" class="wp-pick" role="radio" aria-checked="false" tabindex="-1"><span class="wp-pick__time">20:05</span><span class="wp-pick__main"><span class="wp-pick__name">LOWW</span><span class="wp-pick__meta">DNV562 · Vienna</span></span><span class="wp-pick__types">A320, A220</span><span class="wp-pick__dur">1 h 25</span></button></li>
+<li><button type="button" class="wp-pick" role="radio" aria-checked="false" tabindex="-1"><span class="wp-pick__time">20:30</span><span class="wp-pick__main"><span class="wp-pick__name">LIRF</span><span class="wp-pick__meta">DNV310 · Rome</span></span><span class="wp-pick__types">A320</span><span class="wp-pick__dur">1 h 40</span></button></li>
+<li><button type="button" class="wp-pick" role="radio" aria-checked="false" tabindex="-1"><span class="wp-pick__time">21:05</span><span class="wp-pick__main"><span class="wp-pick__name">LBWN</span><span class="wp-pick__meta">DNV122 · Varna</span></span><span class="wp-pick__types">A320, A220, E190</span><span class="wp-pick__dur">0 h 50</span></button></li>
+<li><button type="button" class="wp-pick" role="radio" aria-checked="false" tabindex="-1"><span class="wp-pick__time">21:20</span><span class="wp-pick__main"><span class="wp-pick__name">EGLL</span><span class="wp-pick__meta">DNV704 · London</span></span><span class="wp-pick__types">A321</span><span class="wp-pick__dur">3 h 05</span></button></li>
+</ul></section>
+<section class="wp-pick-list" aria-labelledby="f7-ac"><h2 class="wp-pick-list__title" id="f7-ac">Aircraft for DNV418</h2><p class="wp-hint">Allowed on this flight. Your last one comes first.</p><ul class="wp-pick-list__items" role="radiogroup" aria-labelledby="f7-ac">
+<li><button type="button" class="wp-pick" role="radio" aria-checked="true" tabindex="0"><span class="wp-pick__main"><span class="wp-pick__name">XA-DNA</span><span class="wp-pick__meta">Your last aircraft</span></span><span class="wp-pick__types">A320</span></button></li>
+<li><button type="button" class="wp-pick" role="radio" aria-checked="false" tabindex="-1"><span class="wp-pick__main"><span class="wp-pick__name">XA-DNC</span><span class="wp-pick__meta">Flown twice</span></span><span class="wp-pick__types">A320</span></button></li>
+<li><button type="button" class="wp-pick" role="radio" aria-checked="false" tabindex="-1" aria-disabled="true"><span class="wp-pick__main"><span class="wp-pick__name">XA-DNK</span><span class="wp-pick__meta">Booked by another pilot</span></span><span class="wp-pick__types">A321</span></button></li>
+<li><button type="button" class="wp-pick" role="radio" aria-checked="false" tabindex="-1"><span class="wp-pick__main"><span class="wp-pick__name">XA-DNM</span></span><span class="wp-pick__types">A321</span></button></li>
+</ul></section>
+          </div>
+          <p class="wp-hint">What wayPoint passes on to the apps. Change it before you press Dispatch.</p>
+          <section class="wp-summary" aria-label="What wayPoint passes on"><dl class="wp-summary__facts"><div><dt>Departure</dt><dd>19:40Z</dd></div><div><dt>Passengers</dt><dd>164</dd></div><div><dt>Level</dt><dd>FL360</dd></div><div><dt>Alternate</dt><dd>EDDS</dd></div><div><dt>Fuel</dt><dd>By SimBrief</dd></div></dl><button type="button" class="wp-button">Change</button></section>
+        </div>
+      </main>
+    </div>
+  </div>
+</section>
+
+</body>
+</html>

@@ -1,0 +1,40 @@
+using WayPoint.Core.Insights;
+using WayPoint.Core.Session;
+
+namespace WayPoint.App;
+
+public sealed partial class SessionWorker
+{
+    private const int FlightsATurn = 5;
+
+    /// <summary>The logbook's local time: this PC's. A test sets its own.</summary>
+    public TimeZoneInfo Zone { get; set; } = TimeZoneInfo.Local;
+
+    public Task<(CommandResult Result, InsightsView? View)> InsightsAsync() => Booked((s, now) => s.Insights(now, Zone));
+
+    public Task<(CommandResult Result, CoachingView? View)> SaveGoalsAsync(IReadOnlyList<GoalChoice> goals, string? version) =>
+        Booked((s, now) => s.SaveGoals(goals, version, now, Zone));
+
+    public Task<(CommandResult Result, CoachingView? View)> MuteAsync(string? topic, bool forGood) =>
+        Booked((s, now) => s.Mute(topic, forGood, now, Zone));
+
+    public Task<(CommandResult Result, CoachingView? View)> UnmuteAsync(string? topic) => Booked((s, now) => s.Unmute(topic, now, Zone));
+
+    /// <summary>Reads the logbook ahead, so Insights opens at once. Nothing waits for it and nothing depends on it.</summary>
+    public async Task ReadAheadAsync()
+    {
+        try { await Booked((_, _) => true); }
+        catch (OperationCanceledException) { }
+        catch (Exception e) { _log?.Invoke($"The logbook was not read ahead: {e.GetType().Name}"); }
+    }
+
+    /// <summary>
+    /// Reads what the logbook lacks a few flights a turn, so the sim's samples get through, then runs the command. A file
+    /// that can't be read is left for the command to answer.
+    /// </summary>
+    private async Task<T> Booked<T>(Func<FlightSession, DateTimeOffset, T> command)
+    {
+        while ((await Command((s, _) => s.FillBook(FlightsATurn))).More) { }
+        return await Command(command);
+    }
+}

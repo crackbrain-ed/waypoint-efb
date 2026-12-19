@@ -1,0 +1,37 @@
+using WayPoint.Core.Aircraft;
+using WayPoint.Core.Insights;
+using WayPoint.Core.Plans;
+
+namespace WayPoint.Core.Session;
+
+/// <summary>What Fly lists beside the airline's flights: the routes flown before, and the SimBrief plan already made.</summary>
+public sealed partial class FlightSession
+{
+    private PlanOffer? _latestPlan;
+    private (int Count, string? From, IReadOnlyList<FlownRoute> Routes)? _flown;
+
+    private (int Count, IReadOnlyDictionary<string, IReadOnlyList<string>> Airlines)? _flownFor;
+
+    /// <summary>The airlines each registration was flown for, from the callsigns in the logbook as it is held.</summary>
+    private IReadOnlyDictionary<string, IReadOnlyList<string>> FlownFor()
+    {
+        if (_flownFor is { } held && held.Count == _book.Count) return held.Airlines;
+        var airlines = FlownRoutes.Airlines(_book.Values);
+        _flownFor = (_book.Count, airlines);
+        return airlines;
+    }
+
+    private PlanLook? _planLook;
+
+    /// <summary>What became of the last press of "Check SimBrief for a plan": null before one.</summary>
+    public void PlanLooked(PlanLook? look, PlanSummary? plan) => (_planLook, _latestPlan) = (look, plan is null ? null : PlanOffer.Of(plan));
+
+    /// <summary>From the logbook as it is held: worked out again only when it or the suggested From changed.</summary>
+    private IReadOnlyList<FlownRoute> FlownOffer(string? from)
+    {
+        if (_flown is { } held && held.Count == _book.Count && held.From == from) return held.Routes;
+        var routes = FlownRoutes.From(_book.Values, from);
+        _flown = (_book.Count, from, routes);
+        return routes;
+    }
+}

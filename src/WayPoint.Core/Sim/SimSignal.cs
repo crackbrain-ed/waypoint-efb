@@ -1,0 +1,18 @@
+namespace WayPoint.Core.Sim;
+
+public abstract record SimSignal(DateTimeOffset At);
+
+public sealed record SimConnected(DateTimeOffset At, string SimName) : SimSignal(At);
+
+/// <summary>The sim quit, or the link to it broke.</summary>
+public sealed record SimClosed(DateTimeOffset At) : SimSignal(At);
+
+public sealed record SimSampled(DateTimeOffset At, SimSample Sample) : SimSignal(At);
+
+/// <summary>0 = running, any other value = paused.</summary>
+public sealed record SimPaused(DateTimeOffset At, uint Flags) : SimSignal(At);
+
+/// <param name="Initial">The answer to our question at connect, not a load that just happened.</param>
+public sealed record SimFlightLoaded(DateTimeOffset At, bool IsMainMenu, bool Initial) : SimSignal(At);
+
+public sealed record SimRunning(DateTimeOffset At, bool Running) : SimSignal(At);

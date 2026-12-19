@@ -1,0 +1,712 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>wayPoint EFB · screen template</title>
+<!--
+  Copy this file to start a screen. Keep the three scripts and two links.
+  URL options:  ?theme=light|dark   ?density=touch|compact   ?frame=n
+  Without ?frame every frame stacks, each one viewport tall, with a label.
+  With ?frame=n only frame n shows, full screen, without its label.
+  Behaviour (popovers, sheets, tabs, links between screens) comes from
+  screens.js; read the attribute list at its top. Write markup only.
+
+  Shell (round 4): nav rail (Home leads to 08 Start) | header (route as
+  two airports, then the quiet tool strip, badges, clock) | profile strip
+  (.wp-profile: skyline to skyline, the planned profile, the flown line,
+  one aircraft at the real position; drawn by tools/profile-strip.mjs) |
+  board (main track + aside: city card, launcher row) | action bar (one
+  ask, or a quiet line). The tool list is .wp-app__side, opened as a
+  sheet from the strip. The Flight record sheet holds the vertical list;
+  it opens from the button at the end of the profile strip. The flight
+  screen itself (Now band, Ahead column) is 05-in-flight.html. IDs are prefixed per frame (f1-,
+  f2-, ...) so frames can be stacked or shown alone.
+
+  Canonical flight (every screen uses it):
+    DNV418 · Danube Virtual (made up) · LBSF to EDDF · alternate EDDK ·
+    Fenix A320 XA-DNA · on VATSIM · Monday 14 Dec · local = Z + 2 h in
+    Sofia, Z + 1 h in Frankfurt and Cologne.
+    Airports: LBSF "Vasil Levski, Sofia" · EDDF "Frankfurt am Main" ·
+    EDDK "Cologne Bonn" · LGAV "Eleftherios Venizelos, Athens".
+    SimBrief plan made 19:02Z. Planned off blocks 19:40Z, actual 19:42Z
+    (pushback is off blocks; no separate pushback time). Take-off 19:55Z.
+    Cruise from 20:16Z (top of climb). Alert 21:26Z. Top of descent 21:36Z
+    (SimBrief plan). Go-around 21:58Z. Planned landing 22:01Z, planned on
+    blocks 22:05Z.
+    Flow "Airline on VATSIM", 8 steps: 1 MSFS 2024 (I do this) 19:08Z ·
+    2 GSX 19:14Z · 3 Any2GSX 19:15Z · 4 Load fuel and board (in Any2GSX;
+    "in progress in another tool" until the fuel check passes) · 5 vPilot
+    19:17Z · 6 Connect to VATSIM (I do this) 19:19Z · 7 vAMSYS Pegasus
+    19:20Z (waits for Connect to VATSIM) · 8 Active Sky 19:21Z.
+    Prepare at 19:31Z: fuel on board 2,100 kg against block fuel 8,400 kg
+    (6,300 kg under the plan), boarding done 162 of 162, so the launcher
+    row reads "Start your tools · 7 of 8 · Fuel loading in Any2GSX".
+    Refuel 19:35Z. Crash branch: sim stopped 20:47Z, fuel 6,100 kg.
+    Tools: 9 of 9 running (MSFS 2024, Fenix A320, GSX, Any2GSX, vPilot,
+    vAMSYS Pegasus, Active Sky, SimBrief, VATSIM data); the strip then
+    shows one dot and the word "Tools". A tile appears in the strip only
+    for a tool that needs attention. The optional vAMSYS sign-in is not a
+    tool and never sits in the strip or the list.
+  Words: no en dash, em dash or minus sign anywhere. Routes "LBSF to
+  EDDF", ranges "20:47Z to 20:49Z", differences in words ("6,300 kg
+  under the plan"), an empty value is a word or left out.
+-->
+<script src="screens.js"></script>
+<link rel="stylesheet" href="../tokens.css">
+<link rel="stylesheet" href="../components.css">
+<script src="../icons.js"></script>
+<script src="../skylines.js"></script>
+<style>
+  /* Review frames only (not part of the app). Semantic tokens only. */
+  .frame__label {
+    margin: 0;
+    padding: var(--space-2) var(--space-4);
+    border-top: var(--border-width-strong) solid var(--color-border);
+    background: var(--color-bg-sunken);
+    color: var(--color-text-muted);
+    font-size: var(--type-label-size);
+    line-height: var(--type-label-leading);
+  }
+  .frame__label b { color: var(--color-text); }
+  /* contain: layout makes fixed children (sheets, toasts) stay in the frame */
+  .frame__screen { position: relative; height: 100vh; overflow: hidden; contain: layout paint; }
+  .frame__screen > .wp-app,
+  .frame__screen > .wp-wizard { height: 100%; }
+  html[data-frame] .frame__label { display: none; }
+</style>
+</head>
+<body>
+
+<!-- ============================================================== FRAME 1 -->
+<section class="frame" aria-labelledby="f1">
+  <h2 class="frame__label" id="f1"><b>1 · Prepare</b> · fuel doesn't match, boarding done · round 4: tools are a strip in the header (Any2GSX carries the ask's badge), the departure card and the launcher row sit in the board's aside, the bar asks for the fuel in Any2GSX (wayPoint will see it) with 2 more later · 19:31Z</h2>
+  <div class="frame__screen">
+    <div class="wp-app wp-app--strip">
+
+      <nav class="wp-app__nav wp-nav-rail" aria-label="Main">
+        <span class="wp-nav-rail__mark" role="img" aria-label="wayPoint"><svg class="wp-mark" aria-hidden="true"><use href="#wp-mark"/></svg></span>
+        <ul class="wp-nav-rail__list">
+          <li><a class="wp-nav-rail__item" href="13-fly.html?frame=1" aria-current="page"><svg class="wp-icon" aria-hidden="true"><use href="#i-flight"/></svg>Fly</a></li>
+          <li><a class="wp-nav-rail__item" href="14-flows.html?frame=1"><svg class="wp-icon" aria-hidden="true"><use href="#i-flows"/></svg>Flows</a></li>
+          <li><a class="wp-nav-rail__item" href="15-logbook.html?frame=1"><svg class="wp-icon" aria-hidden="true"><use href="#i-logbook"/></svg>Logbook</a></li>
+          <li><a class="wp-nav-rail__item" href="16-settings.html?frame=1"><svg class="wp-icon" aria-hidden="true"><use href="#i-settings"/></svg>Settings</a></li>
+        </ul>
+        <div class="wp-nav-rail__foot" data-status="ok">
+          <svg class="wp-icon" aria-hidden="true"><use href="#i-ok"/></svg>
+          <span class="wp-nav-rail__sim">MSFS 2024</span>
+          <span class="wp-nav-rail__state">Running</span>
+        </div>
+      </nav>
+
+      <header class="wp-app__header wp-flight-header">
+        <div class="wp-flight-header__id">
+          <!-- Route: two airports and the aircraft. Never "LBSF-EDDF". -->
+          <span class="wp-flight-header__callsign">DNV418</span>
+          <span class="wp-flight-header__meta">Fenix A320 · XA-DNA · Danube Virtual</span>
+          <span class="wp-badge wp-flight-header__network" data-status="online"><svg class="wp-icon" aria-hidden="true"><use href="#i-globe"/></svg>On VATSIM</span>
+        </div>
+        <div class="wp-flight-header__end">
+          <button type="button" class="wp-tool-strip" data-opens="f1-side" aria-haspopup="dialog" aria-expanded="false"><span class="wp-visually-hidden">Tools: </span><span class="wp-tool-strip__tiles" aria-hidden="true"><span class="wp-icon-tile wp-icon-tile--xs" data-tint="copper"><svg class="wp-icon" aria-hidden="true"><use href="#i-fuel"/></svg><span class="wp-tile-badge" data-status="needs-you"><svg class="wp-icon" aria-hidden="true"><use href="#i-hand"/></svg></span></span></span><span class="wp-visually-hidden">1 asking. </span><span class="wp-tool-strip__dot"></span><span class="wp-tool-strip__word">Apps</span><span class="wp-visually-hidden">: all running</span></button>
+          <span class="wp-badge" data-tone="mismatch"><svg class="wp-icon" aria-hidden="true"><use href="#i-mismatch"/></svg>1 doesn't match</span>
+          <div class="wp-clock"><time class="wp-clock__utc" datetime="2026-12-14T19:31:00Z">19:31Z</time><span class="wp-clock__local">21:31 local</span></div>
+        </div>
+      </header>
+
+      <!-- Profile strip: the flight left to right, under the header. One
+           aircraft at the real position; a tap on the chart reads time,
+           height and planned fuel there; the button at its end opens the
+           Flight record. Drawn by tools/profile-strip.mjs. -->
+      <section class="wp-profile wp-app__line" data-stage="prepare" data-state="plan" aria-label="Flight profile"><div class="wp-profile__cap wp-profile__cap--dep" data-current><div class="wp-profile__art" aria-hidden="true"><svg class="wp-skyline" viewBox="0 0 400 120" preserveAspectRatio="xMaxYMax slice" focusable="false"><use href="#sky-sofia"/></svg></div><span class="wp-anchor"><button type="button" class="wp-profile__airport" aria-expanded="false" aria-controls="f1-cap-dep"><span class="wp-airport"><span class="wp-airport__code">LBSF</span><span class="wp-airport__name">Vasil Levski</span></span></button><span class="wp-popover" role="dialog" aria-label="LBSF Vasil Levski" id="f1-cap-dep" hidden><span class="wp-popover__title">LBSF · Vasil Levski</span><span class="wp-popover__body">Elevation 1,742 ft. Runway 09 and 27, 3,600 m. Local time is Zulu plus 2 h.</span></span></span><p class="wp-profile__block"><span class="wp-profile__block-line"><span class="wp-profile__block-name">Off blocks</span> <span class="wp-profile__block-time">19:40Z</span></span><span class="wp-profile__block-delta">plan, in 9 min</span></p></div><div class="wp-profile__chart"><p class="wp-visually-hidden" id="f1-profile-sum">Plan picked up. Parked at LBSF. Off blocks 19:40Z, plan, in 9 min. Take-off 19:52Z, plan. Top of climb 20:14Z, plan. Top of descent 21:35Z, plan. Landing 22:01Z, plan. On blocks 22:05Z, plan.</p><svg class="wp-profile__svg" role="img" aria-labelledby="f1-profile-sum" tabindex="0" focusable="true" width="100%" height="100%" data-t0="40" data-t1="185" data-points="40,0,8400;52,0,8200;54,5000,8050;57,12000,7840;63,24000,7400;69,32000,6960;74,36000,6600;119,36000,4820;122,38000,4700;155,38000,3400;164,21000,3260;170,9000,3170;175,3000,3090;181,0,3000;185,0,2950"><circle class="wp-profile__star" cx="6%" cy="9%" r="0.8"/><circle class="wp-profile__star" cx="19%" cy="30%" r="0.8"/><circle class="wp-profile__star" cx="31%" cy="7%" r="0.8"/><circle class="wp-profile__star" cx="47%" cy="26%" r="0.8"/><circle class="wp-profile__star" cx="58%" cy="11%" r="0.8"/><circle class="wp-profile__star" cx="69%" cy="29%" r="0.8"/><circle class="wp-profile__star" cx="83%" cy="8%" r="0.8"/><circle class="wp-profile__star" cx="94%" cy="22%" r="0.8"/><line class="wp-profile__tick" x1="3%" x2="3%" y1="81%" y2="83%"/><line class="wp-profile__tick" x1="9.48%" x2="9.48%" y1="81%" y2="83%"/><line class="wp-profile__tick" x1="15.97%" x2="15.97%" y1="81%" y2="85.5%"/><line class="wp-profile__tick" x1="22.45%" x2="22.45%" y1="81%" y2="83%"/><line class="wp-profile__tick" x1="28.93%" x2="28.93%" y1="81%" y2="83%"/><line class="wp-profile__tick" x1="35.41%" x2="35.41%" y1="81%" y2="84.2%"/><line class="wp-profile__tick" x1="41.9%" x2="41.9%" y1="81%" y2="83%"/><line class="wp-profile__tick" x1="48.38%" x2="48.38%" y1="81%" y2="83%"/><line class="wp-profile__tick" x1="54.86%" x2="54.86%" y1="81%" y2="85.5%"/><line class="wp-profile__tick" x1="61.34%" x2="61.34%" y1="81%" y2="83%"/><line class="wp-profile__tick" x1="67.83%" x2="67.83%" y1="81%" y2="83%"/><line class="wp-profile__tick" x1="74.31%" x2="74.31%" y1="81%" y2="84.2%"/><line class="wp-profile__tick" x1="80.79%" x2="80.79%" y1="81%" y2="83%"/><line class="wp-profile__tick" x1="87.28%" x2="87.28%" y1="81%" y2="83%"/><line class="wp-profile__tick" x1="93.76%" x2="93.76%" y1="81%" y2="85.5%"/><text class="wp-profile__hour" x="35.41%" y="78.4%" text-anchor="middle">20:30Z</text><text class="wp-profile__hour" x="54.86%" y="78.4%" text-anchor="middle">21:00Z</text><svg class="wp-profile__lines" x="0" y="0" width="100%" height="100%" viewBox="0 0 1000 100" preserveAspectRatio="none"><path class="wp-profile__plan" d="M30 81L107.79 81L120.76 70L140.21 60.67L179.1 44.67L218 34L250.41 28.67L542.14 28.67L561.59 26L775.52 26L833.86 48.67L872.76 64.67L894.37 70L905.17 74.4L944.07 81L970 81"/></svg><line class="wp-profile__ground" x1="0" x2="100%" y1="81%" y2="81%"/><svg class="wp-profile__stage" data-state="upcoming" data-fit="tight" x="6.89%" y="90.5%" width="1" height="1" overflow="visible"><svg class="wp-icon wp-profile__pict" x="-33" y="-8" width="16" height="16"><use href="#i-stage-taxi-out"/></svg><svg class="wp-icon wp-profile__pict wp-profile__pict--alone" x="-8" y="-8" width="16" height="16"><use href="#i-stage-taxi-out"/></svg><text class="wp-profile__stage-name" x="-13" y="4.5">Taxi out</text></svg><svg class="wp-profile__stage" data-state="upcoming" x="17.91%" y="90.5%" width="1" height="1" overflow="visible"><svg class="wp-icon wp-profile__pict" x="-27" y="-8" width="16" height="16"><use href="#i-stage-climb"/></svg><svg class="wp-icon wp-profile__pict wp-profile__pict--alone" x="-8" y="-8" width="16" height="16"><use href="#i-stage-climb"/></svg><text class="wp-profile__stage-name" x="-7" y="4.5">Climb</text></svg><svg class="wp-profile__stage" data-state="upcoming" x="51.3%" y="90.5%" width="1" height="1" overflow="visible"><svg class="wp-icon wp-profile__pict" x="-29.5" y="-8" width="16" height="16"><use href="#i-stage-cruise"/></svg><svg class="wp-icon wp-profile__pict wp-profile__pict--alone" x="-8" y="-8" width="16" height="16"><use href="#i-stage-cruise"/></svg><text class="wp-profile__stage-name" x="-9.5" y="4.5">Cruise</text></svg><svg class="wp-profile__stage" data-state="upcoming" x="82.74%" y="90.5%" width="1" height="1" overflow="visible"><svg class="wp-icon wp-profile__pict" x="-34" y="-8" width="16" height="16"><use href="#i-stage-descent"/></svg><svg class="wp-icon wp-profile__pict wp-profile__pict--alone" x="-8" y="-8" width="16" height="16"><use href="#i-stage-descent"/></svg><text class="wp-profile__stage-name" x="-14" y="4.5">Descent</text></svg><svg class="wp-profile__stage" data-state="upcoming" data-fit="tight" x="91.17%" y="90.5%" width="1" height="1" overflow="visible"><svg class="wp-icon wp-profile__pict" x="-38" y="-8" width="16" height="16"><use href="#i-stage-approach"/></svg><svg class="wp-icon wp-profile__pict wp-profile__pict--alone" x="-8" y="-8" width="16" height="16"><use href="#i-stage-approach"/></svg><text class="wp-profile__stage-name" x="-18" y="4.5">Approach</text></svg><svg class="wp-profile__stage" data-state="upcoming" data-fit="tight" x="95.7%" y="90.5%" width="1" height="1" overflow="visible"><svg class="wp-icon wp-profile__pict" x="-29" y="-8" width="16" height="16"><use href="#i-stage-taxi-in"/></svg><svg class="wp-icon wp-profile__pict wp-profile__pict--alone" x="-8" y="-8" width="16" height="16"><use href="#i-stage-taxi-in"/></svg><text class="wp-profile__stage-name" x="-9" y="4.5">Taxi in</text></svg><circle class="wp-profile__dot wp-profile__dot--plan" cx="3%" cy="81%" r="3.5"/><circle class="wp-profile__dot wp-profile__dot--plan" cx="97%" cy="81%" r="3.5"/><g class="wp-profile__marker" data-passed="false" data-next data-probe="Take-off: plan 19:52Z, now expected 19:52Z"><line class="wp-profile__leader" x1="10.78%" x2="10.78%" y1="30" y2="38"/><circle class="wp-profile__dot wp-profile__dot--plan" cx="10.78%" cy="81%" r="3.5"/><text class="wp-profile__label" x="10.28%" y="13" text-anchor="end"><tspan class="wp-profile__event">Take-off</tspan> <tspan class="wp-profile__time">19:52Z</tspan></text><text class="wp-profile__delta" x="10.28%" y="26" text-anchor="end">plan</text><circle class="wp-profile__hit" cx="10.78%" cy="81%" r="12"/></g><g class="wp-profile__marker" data-passed="false" data-probe="Top of climb: plan 20:14Z, now expected 20:14Z"><line class="wp-profile__leader" x1="25.04%" x2="25.04%" y1="30" y2="28.67%"/><circle class="wp-profile__dot wp-profile__dot--plan" cx="25.04%" cy="28.67%" r="3.5"/><text class="wp-profile__label" x="25.54%" y="13" text-anchor="start"><tspan class="wp-profile__event">Top of climb</tspan> <tspan class="wp-profile__time">20:14Z</tspan></text><text class="wp-profile__delta" x="25.54%" y="26" text-anchor="start">plan</text><circle class="wp-profile__hit" cx="25.04%" cy="28.67%" r="12"/></g><g class="wp-profile__marker" data-passed="false" data-probe="Top of descent: plan 21:35Z, now expected 21:35Z"><line class="wp-profile__leader" x1="77.55%" x2="77.55%" y1="30" y2="26%"/><circle class="wp-profile__dot wp-profile__dot--plan" cx="77.55%" cy="26%" r="3.5"/><text class="wp-profile__label" x="77.05%" y="13" text-anchor="end"><tspan class="wp-profile__event">Top of descent</tspan> <tspan class="wp-profile__time">21:35Z</tspan></text><text class="wp-profile__delta" x="77.05%" y="26" text-anchor="end">plan</text><circle class="wp-profile__hit" cx="77.55%" cy="26%" r="12"/></g><g class="wp-profile__marker" data-passed="false" data-probe="Landing: plan 22:01Z, now expected 22:01Z"><line class="wp-profile__leader" x1="94.41%" x2="94.41%" y1="30" y2="38"/><circle class="wp-profile__dot wp-profile__dot--plan" cx="94.41%" cy="81%" r="3.5"/><text class="wp-profile__label" x="93.91%" y="13" text-anchor="end"><tspan class="wp-profile__event">Landing</tspan> <tspan class="wp-profile__time">22:01Z</tspan></text><text class="wp-profile__delta" x="93.91%" y="26" text-anchor="end">plan</text><circle class="wp-profile__hit" cx="94.41%" cy="81%" r="12"/></g><svg class="wp-profile__aircraft" x="1.3%" y="81%" width="1" height="1" overflow="visible"><g transform="translate(0 -8.9)"><path d="M-15.5 -0.9 6.5 -2.6C11 -2.7 14.6 -1.4 16 0.5 14.8 2.2 11.5 2.9 7.5 2.9H-9.5C-12.5 2.9-14.6 1.6-15.5-0.9Z"/><path d="M-15.2-1-18.2-8.6H-14.6L-8.6-1.6Z"/><path d="M-9.5 0.4-16.4 -0.9-17 0.3-12 1.7Z"/><path d="M1.5 1.6-6.2 7.2H-3.4L6.4 1.6Z"/><path d="M-2.2 4.1H1.9A1.25 1.25 0 0 1 1.9 6.6H-2.2Z"/><path class="wp-profile__gear" d="M-2.5 3V6.4M9.5 2.6V6.4"/><circle cx="-2.5" cy="7.2" r="1.5"/><circle cx="9.5" cy="7.2" r="1.3"/></g></svg><g class="wp-profile__probe" hidden><line class="wp-profile__probe-line" x1="0" x2="0" y1="24%" y2="81%"/><circle class="wp-profile__probe-dot" cx="0" cy="0" r="3"/><text class="wp-profile__probe-text" x="0" y="77%" text-anchor="start"></text></g></svg></div><div class="wp-profile__cap wp-profile__cap--arr"><div class="wp-profile__art" aria-hidden="true"><svg class="wp-skyline" viewBox="0 0 400 120" preserveAspectRatio="xMaxYMax slice" focusable="false"><use href="#sky-frankfurt"/></svg></div><span class="wp-anchor"><button type="button" class="wp-profile__airport" aria-expanded="false" aria-controls="f1-cap-arr"><span class="wp-airport"><span class="wp-airport__code">EDDF</span><span class="wp-airport__name">Frankfurt am Main</span></span></button><span class="wp-popover" role="dialog" aria-label="EDDF Frankfurt am Main" id="f1-cap-arr" data-align="end" hidden><span class="wp-popover__title">EDDF · Frankfurt am Main</span><span class="wp-popover__body">Elevation 364 ft. Runways 07L and 25R, 07C and 25C, 07R and 25L, 18. Local time is Zulu plus 1 h.</span></span></span><p class="wp-profile__block"><span class="wp-profile__block-line"><span class="wp-profile__block-name">On blocks</span> <span class="wp-profile__block-time">22:05Z</span></span><span class="wp-profile__block-delta">plan</span></p></div><button type="button" class="wp-button wp-button--ghost wp-button--icon wp-button--sm wp-profile__record" data-opens="f1-record" aria-haspopup="dialog" aria-label="Flight record"><svg class="wp-icon" aria-hidden="true"><use href="#i-stages"/></svg></button></section>
+
+      <main class="wp-app__main">
+        <div class="wp-app__content wp-board">
+          <div class="wp-board__main">
+            <!-- Now card: title with an icon; the difference in words, no sign -->
+          <section class="wp-now-card wp-now-card--compact" data-tone="mismatch" aria-labelledby="f1-now">
+            <div class="wp-now-card__head">
+              <span class="wp-badge" data-tone="mismatch"><svg class="wp-icon" aria-hidden="true"><use href="#i-mismatch"/></svg>Doesn't match</span>
+              <span class="wp-now-card__context">before pushback</span>
+            </div>
+            <h1 class="wp-now-card__title wp-icon-label" id="f1-now"><svg class="wp-icon" aria-hidden="true"><use href="#i-fuel"/></svg>Fuel doesn't match the plan</h1>
+            <div class="wp-now-card__values">
+              <div class="wp-compare-row" data-status="mismatch">
+                <div class="wp-sourced-value wp-sourced-value--stacked"><span class="wp-sourced-value__label">Block fuel · plan</span><span class="wp-sourced-value__value">8,400<span class="wp-sourced-value__unit">kg</span></span><span class="wp-sourced-value__meta"><span class="wp-sourced-value__source">SimBrief</span><span class="wp-sourced-value__age">made 29 min ago</span></span></div>
+                <div class="wp-sourced-value wp-sourced-value--stacked"><span class="wp-sourced-value__label"><span class="wp-anchor"><button type="button" class="wp-term" aria-expanded="false" aria-controls="f1-fob">Fuel on board</button><span class="wp-popover" role="dialog" aria-label="Fuel on board" id="f1-fob" hidden><span class="wp-popover__title">Fuel on board</span><span class="wp-popover__body">The fuel in the aircraft's tanks now, as the aircraft reports it.</span></span></span></span><span class="wp-sourced-value__value">2,100<span class="wp-sourced-value__unit">kg</span></span><span class="wp-sourced-value__meta"><span class="wp-sourced-value__source">Aircraft</span><span class="wp-sourced-value__age">4 s ago</span></span></div>
+                <div class="wp-compare-row__diff">
+                  <span class="wp-compare-row__label">Difference</span>
+                  <span class="wp-compare-row__value"><span class="wp-diff" data-direction="under"><span class="wp-diff__amount">6,300 kg</span> under the plan</span></span>
+                </div>
+              </div>
+            </div>
+            <div class="wp-now-card__foot">
+              <p class="wp-now-card__instruction">Load fuel in Any2GSX, then wait for the next check.</p>
+              <div class="wp-now-card__action"><button type="button" class="wp-button">Accept 6,300 kg under</button></div>
+            </div>
+          </section>
+            <section class="wp-card wp-card--compact" aria-labelledby="f1-ready">
+            <div class="wp-check-summary">
+              <h2 class="wp-card__title wp-icon-label" id="f1-ready"><svg class="wp-icon" aria-hidden="true"><use href="#i-clipboard"/></svg>Plan against sim</h2>
+              <div class="wp-check-summary__end">next check in 12 s<button type="button" class="wp-button wp-button--ghost wp-button--sm"><svg class="wp-icon" aria-hidden="true"><use href="#i-refresh"/></svg>Recheck now</button></div>
+              <p class="wp-check-summary__text"><b>4 of 5 match</b> · 1 doesn't match</p>
+            </div>
+
+            <!-- Check names carry an icon; the Difference column is words -->
+            <table class="wp-compare wp-only-wide">
+              <caption class="wp-visually-hidden">Plan against aircraft and tools</caption>
+              <thead><tr><th scope="col">Check</th><th scope="col">Plan<span class="wp-compare__sub">SimBrief · made 29 min ago</span></th><th scope="col">Aircraft or tool</th><th scope="col" class="wp-compare__diff">Difference</th><th scope="col">Status</th></tr></thead>
+              <tbody>
+                <tr data-status="mismatch">
+                  <th scope="row" class="wp-compare__check"><span class="wp-icon-label"><svg class="wp-icon" aria-hidden="true"><use href="#i-fuel"/></svg>Fuel</span></th>
+                  <td><span class="wp-sourced-value"><span class="wp-sourced-value__value">8,400<span class="wp-sourced-value__unit">kg</span></span></span></td>
+                  <td><span class="wp-sourced-value"><span class="wp-sourced-value__value">2,100<span class="wp-sourced-value__unit">kg</span></span><span class="wp-sourced-value__meta"><span class="wp-sourced-value__source">Aircraft</span><span class="wp-sourced-value__age">4 s ago</span></span></span></td>
+                  <td class="wp-compare__diff"><span class="wp-diff" data-direction="under"><span class="wp-diff__amount">6,300 kg</span> under the plan</span></td>
+                  <td class="wp-compare__status"><span class="wp-badge" data-tone="mismatch"><svg class="wp-icon" aria-hidden="true"><use href="#i-mismatch"/></svg>Doesn't match</span></td>
+                </tr>
+                <tr data-status="ok">
+                  <th scope="row" class="wp-compare__check"><span class="wp-icon-label"><svg class="wp-icon" aria-hidden="true"><use href="#i-weight"/></svg><span class="wp-anchor"><button type="button" class="wp-term" aria-expanded="false" aria-controls="f1-zfw">Zero-fuel weight</button><span class="wp-popover" role="dialog" aria-label="Zero-fuel weight" id="f1-zfw" hidden><span class="wp-popover__title">Zero-fuel weight</span><span class="wp-popover__body">The aircraft with passengers, bags and cargo, without fuel.</span></span></span></span></th>
+                  <td><span class="wp-sourced-value"><span class="wp-sourced-value__value">58,040<span class="wp-sourced-value__unit">kg</span></span></span></td>
+                  <td><span class="wp-sourced-value"><span class="wp-sourced-value__value">58,040<span class="wp-sourced-value__unit">kg</span></span><span class="wp-sourced-value__meta"><span class="wp-sourced-value__source">Aircraft</span><span class="wp-sourced-value__age">4 s ago</span></span></span></td>
+                  <td class="wp-compare__diff"><span class="wp-diff" data-direction="none">No difference</span></td>
+                  <td class="wp-compare__status"><span class="wp-badge" data-tone="ok"><svg class="wp-icon" aria-hidden="true"><use href="#i-ok"/></svg>Matches</span></td>
+                </tr>
+                <tr data-status="ok">
+                  <th scope="row" class="wp-compare__check"><span class="wp-icon-label"><svg class="wp-icon" aria-hidden="true"><use href="#i-passengers"/></svg>Passengers</span></th>
+                  <td><span class="wp-sourced-value"><span class="wp-sourced-value__value">162</span></span></td>
+                  <td><span class="wp-sourced-value"><span class="wp-sourced-value__value">162</span><span class="wp-sourced-value__meta"><span class="wp-sourced-value__source">Any2GSX</span><span class="wp-sourced-value__age">2 min ago</span></span></span></td>
+                  <td class="wp-compare__diff"><span class="wp-diff" data-direction="none">No difference</span></td>
+                  <td class="wp-compare__status"><span class="wp-badge" data-tone="ok"><svg class="wp-icon" aria-hidden="true"><use href="#i-ok"/></svg>Matches</span></td>
+                </tr>
+                <tr data-status="ok">
+                  <th scope="row" class="wp-compare__check"><span class="wp-icon-label"><svg class="wp-icon" aria-hidden="true"><use href="#i-headset"/></svg>Callsign</span></th>
+                  <td><span class="wp-sourced-value"><span class="wp-sourced-value__value">DNV418</span></span></td>
+                  <td><span class="wp-sourced-value"><span class="wp-sourced-value__value">DNV418</span><span class="wp-sourced-value__meta"><span class="wp-sourced-value__source">VATSIM data</span><span class="wp-sourced-value__age">15 s ago</span></span></span></td>
+                  <td class="wp-compare__diff"><span class="wp-diff" data-direction="none">Same</span></td>
+                  <td class="wp-compare__status"><span class="wp-badge" data-tone="ok"><svg class="wp-icon" aria-hidden="true"><use href="#i-ok"/></svg>Matches</span></td>
+                </tr>
+                <tr data-status="ok">
+                  <th scope="row" class="wp-compare__check"><span class="wp-icon-label"><svg class="wp-icon" aria-hidden="true"><use href="#i-route"/></svg>Filed plan</span></th>
+                  <td><span class="wp-sourced-value"><span class="wp-sourced-value__value">LBSF to EDDF · FL360</span></span></td>
+                  <td><span class="wp-sourced-value"><span class="wp-sourced-value__value">Same route and level</span><span class="wp-sourced-value__meta"><span class="wp-sourced-value__source">VATSIM data</span><span class="wp-sourced-value__age">15 s ago</span></span></span></td>
+                  <td class="wp-compare__diff"><span class="wp-diff" data-direction="none">Same</span></td>
+                  <td class="wp-compare__status"><span class="wp-badge" data-tone="ok"><svg class="wp-icon" aria-hidden="true"><use href="#i-ok"/></svg>Matches</span></td>
+                </tr>
+              </tbody>
+            </table>
+
+            <div class="wp-only-narrow">
+              <details class="wp-disclosure" data-tone="ok">
+                <summary class="wp-disclosure__summary">
+                  <span class="wp-disclosure__icon"><svg class="wp-icon" aria-hidden="true"><use href="#i-ok"/></svg></span>
+                  <span class="wp-disclosure__text"><span class="wp-disclosure__title">4 checks match</span><span class="wp-disclosure__meta">Zero-fuel weight · passengers · callsign · filed plan</span></span>
+                  <span class="wp-disclosure__toggle"><span class="wp-disclosure__show">Show</span><span class="wp-disclosure__hide">Hide</span><svg class="wp-icon" aria-hidden="true"><use href="#i-chevron-down"/></svg></span>
+                </summary>
+                <div class="wp-disclosure__body"><p class="wp-inline-note">Rows as in the matrix, as status rows.</p></div>
+              </details>
+            </div>
+          </section>
+          </div>
+          <!-- Aside: the rack's old width now holds the airport and the launcher row -->
+          <div class="wp-board__aside">
+            <article class="wp-city-card" aria-labelledby="f1-city">
+            <div class="wp-city-card__body">
+              <div class="wp-city-card__head">
+                <p class="wp-city-card__kind"><svg class="wp-icon" aria-hidden="true"><use href="#i-takeoff"/></svg>Departure</p>
+                <h2 class="wp-city-card__city" id="f1-city">Sofia</h2>
+              </div>
+              <div class="wp-city-card__facts">
+                <span class="wp-airport"><span class="wp-airport__code">LBSF</span><span class="wp-airport__name">Vasil Levski, Sofia</span></span>
+                <span class="wp-city-card__time"><span class="wp-city-card__local">21:31<span class="wp-city-card__unit">local</span></span><span class="wp-city-card__utc">19:31Z</span></span>
+              </div>
+            </div>
+            <div class="wp-city-card__art" aria-hidden="true"><svg class="wp-skyline" viewBox="0 0 400 120" preserveAspectRatio="xMaxYMax slice" focusable="false"><use href="#sky-sofia"/></svg></div>
+          </article>
+            <a class="wp-list-row wp-list-row--interactive wp-list-row--boxed" href="14-flows.html?frame=1">
+            <span class="wp-list-row__lead"><span class="wp-icon-tile wp-icon-tile--sm"><svg class="wp-icon" aria-hidden="true"><use href="#i-flows"/></svg></span></span>
+            <span class="wp-list-row__main"><span class="wp-list-row__title">Start your tools · 7 of 8</span><span class="wp-list-row__meta">Fuel loading in Any2GSX</span></span>
+            <span class="wp-list-row__trail"><span class="wp-link-text">Open</span><svg class="wp-icon" aria-hidden="true"><use href="#i-chevron-right"/></svg></span>
+          </a>
+          </div>
+        </div>
+      </main>
+
+      <aside class="wp-app__side" id="f1-side" aria-label="Tools">
+        <div class="wp-app__sheet-head">
+          <h2 class="wp-app__sheet-title" id="f1-tools-t">Tools</h2>
+          <button type="button" class="wp-button wp-button--ghost wp-button--icon" data-closes="f1-side" aria-label="Close tools"><svg class="wp-icon" aria-hidden="true"><use href="#i-x"/></svg><span class="wp-only-touch">Close</span></button>
+        </div>
+        <section class="wp-tool-rack" aria-labelledby="f1-rack">
+          <div class="wp-tool-rack__head"><h2 class="wp-tool-rack__title" id="f1-rack">Tools</h2><span class="wp-tool-rack__meta">All running</span></div>
+          <!-- The full list, in flow order: one state word each. Start times,
+               sources and ages are on demand, not in the list (spec 6.1). -->
+          <ul class="wp-status-list">
+            <li class="wp-status-row wp-status-row--dense" data-status="ok"><span class="wp-icon-tile wp-icon-tile--sm" data-tint="cyan"><svg class="wp-icon" aria-hidden="true"><use href="#i-cloud"/></svg></span><span class="wp-status-row__text"><span class="wp-status-row__name">Active Sky</span><span class="wp-status-row__state"><svg class="wp-icon" aria-hidden="true"><use href="#i-ok"/></svg>Running</span></span></li>
+            <li class="wp-status-row wp-status-row--dense" data-status="ok"><span class="wp-icon-tile wp-icon-tile--sm" data-tint="slate"><svg class="wp-icon" aria-hidden="true"><use href="#i-sim"/></svg></span><span class="wp-status-row__text"><span class="wp-status-row__name">MSFS 2024</span><span class="wp-status-row__state"><svg class="wp-icon" aria-hidden="true"><use href="#i-ok"/></svg>Running</span></span></li>
+            <li class="wp-status-row wp-status-row--dense" data-status="ok"><span class="wp-icon-tile wp-icon-tile--sm" data-tint="azure"><svg class="wp-icon" aria-hidden="true"><use href="#i-plane"/></svg></span><span class="wp-status-row__text"><span class="wp-status-row__name">Fenix A320</span><span class="wp-status-row__state"><svg class="wp-icon" aria-hidden="true"><use href="#i-ok"/></svg>Loaded</span></span></li>
+            <li class="wp-status-row wp-status-row--dense" data-status="ok"><span class="wp-icon-tile wp-icon-tile--sm" data-tint="sand"><svg class="wp-icon" aria-hidden="true"><use href="#i-truck"/></svg></span><span class="wp-status-row__text"><span class="wp-status-row__name">GSX</span><span class="wp-status-row__state"><svg class="wp-icon" aria-hidden="true"><use href="#i-ok"/></svg>Running</span></span></li>
+            <li class="wp-status-row wp-status-row--dense" data-status="ok"><span class="wp-icon-tile wp-icon-tile--sm" data-tint="copper"><svg class="wp-icon" aria-hidden="true"><use href="#i-fuel"/></svg></span><span class="wp-status-row__text"><span class="wp-status-row__name">Any2GSX</span><span class="wp-status-row__state"><svg class="wp-icon" aria-hidden="true"><use href="#i-ok"/></svg>Running</span></span></li>
+            <li class="wp-status-row wp-status-row--dense" data-status="ok"><span class="wp-icon-tile wp-icon-tile--sm" data-tint="indigo"><svg class="wp-icon" aria-hidden="true"><use href="#i-headset"/></svg></span><span class="wp-status-row__text"><span class="wp-status-row__name">vPilot</span><span class="wp-status-row__state"><svg class="wp-icon" aria-hidden="true"><use href="#i-ok"/></svg>Connected</span></span></li>
+            <li class="wp-status-row wp-status-row--dense" data-status="ok"><span class="wp-icon-tile wp-icon-tile--sm" data-tint="rose"><svg class="wp-icon" aria-hidden="true"><use href="#i-pulse"/></svg></span><span class="wp-status-row__text"><span class="wp-status-row__name">vAMSYS Pegasus</span><span class="wp-status-row__state"><svg class="wp-icon" aria-hidden="true"><use href="#i-ok"/></svg>Running</span></span></li>
+            <li class="wp-status-row wp-status-row--dense" data-status="ok"><span class="wp-icon-tile wp-icon-tile--sm" data-tint="olive"><svg class="wp-icon" aria-hidden="true"><use href="#i-route"/></svg></span><span class="wp-status-row__text"><span class="wp-status-row__name">SimBrief</span><span class="wp-status-row__state"><svg class="wp-icon" aria-hidden="true"><use href="#i-ok"/></svg>Plan read</span></span></li>
+            <li class="wp-status-row wp-status-row--dense" data-status="ok"><span class="wp-icon-tile wp-icon-tile--sm" data-tint="teal"><svg class="wp-icon" aria-hidden="true"><use href="#i-radio-tower"/></svg></span><span class="wp-status-row__text"><span class="wp-status-row__name">VATSIM data</span><span class="wp-status-row__state"><svg class="wp-icon" aria-hidden="true"><use href="#i-ok"/></svg>Read</span></span></li>
+          </ul>
+          <div class="wp-tool-rack__foot">
+            <ul class="wp-status-list">
+              <li class="wp-status-row wp-status-row--dense" data-status="idle"><span class="wp-icon-tile wp-icon-tile--sm"><svg class="wp-icon" aria-hidden="true"><use href="#i-record"/></svg></span><span class="wp-status-row__text"><span class="wp-status-row__name">Flight recorder</span><span class="wp-status-row__state"><svg class="wp-icon" aria-hidden="true"><use href="#i-idle"/></svg>Waiting</span></span></li>
+            </ul>
+          </div>
+        </section>
+      </aside>
+
+      <footer class="wp-app__bar wp-action-bar">
+        <section class="wp-ask" data-close="seen" aria-labelledby="f1-ask-t"><span class="wp-icon-tile wp-ask__tile" data-tint="copper"><svg class="wp-icon" aria-hidden="true"><use href="#i-fuel"/></svg><span class="wp-tile-badge" data-status="needs-you"><svg class="wp-icon" aria-hidden="true"><use href="#i-hand"/></svg></span></span><div class="wp-ask__body"><h2 class="wp-ask__title" id="f1-ask-t">Load the rest of the fuel in Any2GSX</h2><p class="wp-ask__line"><span>Any2GSX shows 2,100 of 8,400 kg loaded.</span><span class="wp-ask__close"><svg class="wp-icon" aria-hidden="true"><use href="#i-eye"/></svg>wayPoint will see it</span></p></div><div class="wp-ask__actions"><button type="button" class="wp-button wp-button--lg">Not this time</button><button type="button" class="wp-button wp-button--primary wp-button--lg" data-goto="04-prepare.html?frame=9"><svg class="wp-icon" aria-hidden="true"><use href="#i-external"/></svg>Open Any2GSX</button></div></section>
+        <div class="wp-anchor wp-ask__later"><button type="button" class="wp-button wp-button--ghost wp-button--sm" aria-controls="f1-queue" aria-expanded="false"><span class="wp-ask__later-count" data-for-you>1</span>for you later · 1 by wayPoint</button><div class="wp-popover wp-ask-queue" role="dialog" aria-label="Asks later in this flight" id="f1-queue" data-side="bottom" data-align="end" hidden><span class="wp-popover__title">Later in this flight</span><ol class="wp-ask-queue__list"><li class="wp-ask-queue__item" data-by="waypoint"><span class="wp-icon-tile wp-icon-tile--xs" data-tint="rose"><svg class="wp-icon" aria-hidden="true"><use href="#i-pulse"/></svg></span><span class="wp-ask-queue__text"><span class="wp-ask-queue__title">Start the flight in vAMSYS Pegasus</span><span class="wp-ask-queue__when">Before pushback</span></span><span class="wp-ask-queue__close"><svg class="wp-icon" aria-hidden="true"><use href="#i-eye-off"/></svg>wayPoint does it</span></li><li class="wp-ask-queue__item"><span class="wp-icon-tile wp-icon-tile--xs" data-tint="plum"><svg class="wp-icon" aria-hidden="true"><use href="#i-ticket"/></svg></span><span class="wp-ask-queue__text"><span class="wp-ask-queue__title">Check your report on the airline site</span><span class="wp-ask-queue__when">On stand, after shutdown</span></span><span class="wp-ask-queue__close"><svg class="wp-icon" aria-hidden="true"><use href="#i-eye-off"/></svg>You tap Done</span></li></ol><p class="wp-ask-queue__note">One at a time, in the bar. Not this time skips one; the Flight record keeps it.</p></div></div>
+      </footer>
+      <div class="wp-app__scrim"></div>
+      <!-- Flight record: the old vertical rail, only here, with aircraft. -->
+      <section class="wp-sheet" id="f1-record" role="dialog" aria-modal="true" aria-labelledby="f1-record-t" hidden>
+        <div class="wp-sheet__head">
+          <div><h2 class="wp-sheet__title" id="f1-record-t">Flight record</h2>
+            <p class="wp-sheet__sub">DNV418 · LBSF to EDDF</p></div>
+          <button type="button" class="wp-button wp-button--ghost wp-button--icon" data-closes="f1-record" aria-label="Close flight record"><svg class="wp-icon" aria-hidden="true"><use href="#i-x"/></svg><span class="wp-only-touch">Close</span></button>
+        </div>
+        <nav class="wp-stage-rail" aria-label="Flight record, in order">
+          <ol class="wp-stage-rail__list">
+            <li class="wp-stage" data-state="current" aria-current="step"><div class="wp-stage__row"><span class="wp-stage__marker"><svg class="wp-icon" aria-hidden="true"><use href="#i-stage-prepare"/></svg></span><span class="wp-stage__text"><span class="wp-stage__name">Prepare</span><span class="wp-stage__fact">Since 19:08Z</span></span><span class="wp-stage__trail"><span class="wp-badge">Now</span></span></div></li>
+            <li class="wp-stage" data-state="upcoming"><div class="wp-stage__row"><span class="wp-stage__marker"><svg class="wp-icon" aria-hidden="true"><use href="#i-stage-taxi-out"/></svg></span><span class="wp-stage__text"><span class="wp-stage__name">Taxi out</span><span class="wp-stage__fact">Planned off blocks 19:40Z</span></span></div></li>
+            <li class="wp-stage" data-state="upcoming"><div class="wp-stage__row"><span class="wp-stage__marker"><svg class="wp-icon" aria-hidden="true"><use href="#i-stage-climb"/></svg></span><span class="wp-stage__text"><span class="wp-stage__name">Climb</span></span></div></li>
+            <li class="wp-stage" data-state="upcoming"><div class="wp-stage__row"><span class="wp-stage__marker"><svg class="wp-icon" aria-hidden="true"><use href="#i-stage-cruise"/></svg></span><span class="wp-stage__text"><span class="wp-stage__name">Cruise</span></span></div></li>
+            <li class="wp-stage" data-state="upcoming"><div class="wp-stage__row"><span class="wp-stage__marker"><svg class="wp-icon" aria-hidden="true"><use href="#i-stage-descent"/></svg></span><span class="wp-stage__text"><span class="wp-stage__name">Descent</span></span></div></li>
+            <li class="wp-stage" data-state="upcoming"><div class="wp-stage__row"><span class="wp-stage__marker"><svg class="wp-icon" aria-hidden="true"><use href="#i-stage-approach"/></svg></span><span class="wp-stage__text"><span class="wp-stage__name">Approach</span></span></div></li>
+            <li class="wp-stage" data-state="upcoming"><div class="wp-stage__row"><span class="wp-stage__marker"><svg class="wp-icon" aria-hidden="true"><use href="#i-stage-taxi-in"/></svg></span><span class="wp-stage__text"><span class="wp-stage__name">Taxi in</span></span></div></li>
+            <li class="wp-stage" data-state="upcoming"><div class="wp-stage__row"><span class="wp-stage__marker"><svg class="wp-icon" aria-hidden="true"><use href="#i-stage-on-stand"/></svg></span><span class="wp-stage__text"><span class="wp-stage__name">On stand</span><span class="wp-stage__fact">Planned on blocks 22:05Z</span></span></div></li>
+            <li class="wp-stage" data-state="upcoming"><div class="wp-stage__row"><span class="wp-stage__marker"><svg class="wp-icon" aria-hidden="true"><use href="#i-stage-debrief"/></svg></span><span class="wp-stage__text"><span class="wp-stage__name">Debrief</span></span></div></li>
+          </ol>
+        </nav>
+      </section>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================== FRAME 2 -->
+<section class="frame" aria-labelledby="f2">
+  <h2 class="frame__label" id="f2"><b>2 · Cruise</b> · nothing needs you, instrument tiles with icons, an alert time wayPoint derived, a toast at the foot of the main column · 20:31Z</h2>
+  <div class="frame__screen">
+    <div class="wp-app wp-app--strip">
+
+      <nav class="wp-app__nav wp-nav-rail" aria-label="Main">
+        <span class="wp-nav-rail__mark" role="img" aria-label="wayPoint"><svg class="wp-mark" aria-hidden="true"><use href="#wp-mark"/></svg></span>
+        <ul class="wp-nav-rail__list">
+          <li><a class="wp-nav-rail__item" href="13-fly.html?frame=1" aria-current="page"><svg class="wp-icon" aria-hidden="true"><use href="#i-flight"/></svg>Fly</a></li>
+          <li><a class="wp-nav-rail__item" href="14-flows.html?frame=1"><svg class="wp-icon" aria-hidden="true"><use href="#i-flows"/></svg>Flows</a></li>
+          <li><a class="wp-nav-rail__item" href="15-logbook.html?frame=1"><svg class="wp-icon" aria-hidden="true"><use href="#i-logbook"/></svg>Logbook</a></li>
+          <li><a class="wp-nav-rail__item" href="16-settings.html?frame=1"><svg class="wp-icon" aria-hidden="true"><use href="#i-settings"/></svg>Settings</a></li>
+        </ul>
+        <div class="wp-nav-rail__foot" data-status="ok">
+          <svg class="wp-icon" aria-hidden="true"><use href="#i-ok"/></svg>
+          <span class="wp-nav-rail__sim">MSFS 2024</span>
+          <span class="wp-nav-rail__state">Running</span>
+        </div>
+      </nav>
+
+      <header class="wp-app__header wp-flight-header">
+        <div class="wp-flight-header__id">
+          <!-- Route: two airports and the aircraft. Never "LBSF-EDDF". -->
+          <span class="wp-flight-header__callsign">DNV418</span>
+          <span class="wp-flight-header__meta">Fenix A320 · XA-DNA · Danube Virtual</span>
+          <span class="wp-badge wp-flight-header__network" data-status="online"><svg class="wp-icon" aria-hidden="true"><use href="#i-globe"/></svg>On VATSIM</span>
+        </div>
+        <div class="wp-flight-header__end">
+          <button type="button" class="wp-tool-strip" data-opens="f2-side" aria-haspopup="dialog" aria-expanded="false"><span class="wp-visually-hidden">Tools: </span><span class="wp-tool-strip__dot"></span><span class="wp-tool-strip__word">Apps</span><span class="wp-visually-hidden">: all running</span></button>
+          <div class="wp-clock"><time class="wp-clock__utc" datetime="2026-12-14T20:31:00Z">20:31Z</time></div>
+        </div>
+      </header>
+
+      <!-- Profile strip: the flight left to right, under the header. One
+           aircraft at the real position; a tap on the chart reads time,
+           height and planned fuel there; the button at its end opens the
+           Flight record. Drawn by tools/profile-strip.mjs. -->
+      <section class="wp-profile wp-app__line" data-stage="cruise" data-state="flight" aria-label="Flight profile"><div class="wp-profile__cap wp-profile__cap--dep"><div class="wp-profile__art" aria-hidden="true"><svg class="wp-skyline" viewBox="0 0 400 120" preserveAspectRatio="xMaxYMax slice" focusable="false"><use href="#sky-sofia"/></svg></div><span class="wp-anchor"><button type="button" class="wp-profile__airport" aria-expanded="false" aria-controls="f2-cap-dep"><span class="wp-airport"><span class="wp-airport__code">LBSF</span><span class="wp-airport__name">Vasil Levski</span></span></button><span class="wp-popover" role="dialog" aria-label="LBSF Vasil Levski" id="f2-cap-dep" hidden><span class="wp-popover__title">LBSF · Vasil Levski</span><span class="wp-popover__body">Elevation 1,742 ft. Runway 09 and 27, 3,600 m. Local time is Zulu plus 2 h.</span></span></span><p class="wp-profile__block"><span class="wp-profile__block-line"><span class="wp-profile__block-name">Off blocks</span> <span class="wp-profile__block-time">19:42Z</span></span><span class="wp-profile__block-delta">2 min late</span></p></div><div class="wp-profile__chart"><p class="wp-visually-hidden" id="f2-profile-sum">In cruise. Off blocks 19:42Z, 2 min late. Take-off 19:55Z, 3 min late. Top of climb 20:16Z, 2 min late. Top of descent 21:36Z, in 1 h 05 min. Landing 22:02Z, estimate, 1 min late. Next KEROP, 42 nm, 6 min. On blocks 22:06Z, estimate, 1 min late.</p><svg class="wp-profile__svg" role="img" aria-labelledby="f2-profile-sum" tabindex="0" focusable="true" width="100%" height="100%" data-t0="40" data-t1="186" data-points="42,0,8370;55,0,7980;57,5000,7840;60,12000,7620;65,22500,7250;71,31500,6820;76,36000,6520;91,36000,5930;91.01,36000,5930;119,36000,4820;122,38000,4700;155,38000,3400;164,21000,3260;170,9000,3170;175,3000,3090;181,0,3000;185,0,2950"><circle class="wp-profile__star" cx="6%" cy="9%" r="0.8"/><circle class="wp-profile__star" cx="19%" cy="30%" r="0.8"/><circle class="wp-profile__star" cx="31%" cy="7%" r="0.8"/><circle class="wp-profile__star" cx="47%" cy="26%" r="0.8"/><circle class="wp-profile__star" cx="58%" cy="11%" r="0.8"/><circle class="wp-profile__star" cx="69%" cy="29%" r="0.8"/><circle class="wp-profile__star" cx="83%" cy="8%" r="0.8"/><circle class="wp-profile__star" cx="94%" cy="22%" r="0.8"/><line class="wp-profile__tick" x1="3%" x2="3%" y1="81%" y2="83%"/><line class="wp-profile__tick" x1="9.44%" x2="9.44%" y1="81%" y2="83%"/><line class="wp-profile__tick" x1="15.88%" x2="15.88%" y1="81%" y2="85.5%"/><line class="wp-profile__tick" x1="22.32%" x2="22.32%" y1="81%" y2="83%"/><line class="wp-profile__tick" x1="28.75%" x2="28.75%" y1="81%" y2="83%"/><line class="wp-profile__tick" x1="35.19%" x2="35.19%" y1="81%" y2="84.2%"/><line class="wp-profile__tick" x1="41.63%" x2="41.63%" y1="81%" y2="83%"/><line class="wp-profile__tick" x1="48.07%" x2="48.07%" y1="81%" y2="83%"/><line class="wp-profile__tick" x1="54.51%" x2="54.51%" y1="81%" y2="85.5%"/><line class="wp-profile__tick" x1="60.95%" x2="60.95%" y1="81%" y2="83%"/><line class="wp-profile__tick" x1="67.38%" x2="67.38%" y1="81%" y2="83%"/><line class="wp-profile__tick" x1="73.82%" x2="73.82%" y1="81%" y2="84.2%"/><line class="wp-profile__tick" x1="80.26%" x2="80.26%" y1="81%" y2="83%"/><line class="wp-profile__tick" x1="86.7%" x2="86.7%" y1="81%" y2="83%"/><line class="wp-profile__tick" x1="93.14%" x2="93.14%" y1="81%" y2="85.5%"/><text class="wp-profile__hour" x="35.19%" y="78.4%" text-anchor="middle">20:30Z</text><text class="wp-profile__hour" x="54.51%" y="78.4%" text-anchor="middle">21:00Z</text><svg class="wp-profile__lines" x="0" y="0" width="100%" height="100%" viewBox="0 0 1000 100" preserveAspectRatio="none"><path class="wp-profile__plan" d="M30 81L107.26 81L120.14 70L139.45 60.67L178.08 44.67L216.71 34L248.9 28.67L538.63 28.67L557.95 26L770.41 26L828.36 48.67L866.99 64.67L888.45 70L899.18 74.4L937.81 81L963.56 81"/><path class="wp-profile__flown-fill" d="M42.88 81L126.58 81L139.45 70L158.77 60.67L190.96 46.67L229.59 34.67L261.78 28.67L358.36 28.67V81H42.88Z"/><path class="wp-profile__flown" d="M42.88 81L126.58 81L139.45 70L158.77 60.67L190.96 46.67L229.59 34.67L261.78 28.67L358.36 28.67"/></svg><line class="wp-profile__ground" x1="0" x2="100%" y1="81%" y2="81%"/><svg class="wp-profile__stage" data-state="done" data-fit="tight" x="8.47%" y="90.5%" width="1" height="1" overflow="visible"><svg class="wp-icon wp-profile__pict" x="-33" y="-8" width="16" height="16"><use href="#i-stage-taxi-out"/></svg><svg class="wp-icon wp-profile__pict wp-profile__pict--alone" x="-8" y="-8" width="16" height="16"><use href="#i-stage-taxi-out"/></svg><text class="wp-profile__stage-name" x="-13" y="4.5">Taxi out</text></svg><svg class="wp-profile__stage" data-state="done" x="19.42%" y="90.5%" width="1" height="1" overflow="visible"><svg class="wp-icon wp-profile__pict" x="-27" y="-8" width="16" height="16"><use href="#i-stage-climb"/></svg><svg class="wp-icon wp-profile__pict wp-profile__pict--alone" x="-8" y="-8" width="16" height="16"><use href="#i-stage-climb"/></svg><text class="wp-profile__stage-name" x="-7" y="4.5">Climb</text></svg><svg class="wp-profile__stage" data-state="current" x="51.93%" y="90.5%" width="1" height="1" overflow="visible"><svg class="wp-icon wp-profile__pict" x="-29.5" y="-8" width="16" height="16"><use href="#i-stage-cruise"/></svg><svg class="wp-icon wp-profile__pict wp-profile__pict--alone" x="-8" y="-8" width="16" height="16"><use href="#i-stage-cruise"/></svg><text class="wp-profile__stage-name" x="-9.5" y="4.5">Cruise</text></svg><svg class="wp-profile__stage" data-state="upcoming" x="82.84%" y="90.5%" width="1" height="1" overflow="visible"><svg class="wp-icon wp-profile__pict" x="-34" y="-8" width="16" height="16"><use href="#i-stage-descent"/></svg><svg class="wp-icon wp-profile__pict wp-profile__pict--alone" x="-8" y="-8" width="16" height="16"><use href="#i-stage-descent"/></svg><text class="wp-profile__stage-name" x="-14" y="4.5">Descent</text></svg><svg class="wp-profile__stage" data-state="upcoming" data-fit="tight" x="91.21%" y="90.5%" width="1" height="1" overflow="visible"><svg class="wp-icon wp-profile__pict" x="-38" y="-8" width="16" height="16"><use href="#i-stage-approach"/></svg><svg class="wp-icon wp-profile__pict wp-profile__pict--alone" x="-8" y="-8" width="16" height="16"><use href="#i-stage-approach"/></svg><text class="wp-profile__stage-name" x="-18" y="4.5">Approach</text></svg><svg class="wp-profile__stage" data-state="upcoming" data-fit="tight" x="95.71%" y="90.5%" width="1" height="1" overflow="visible"><svg class="wp-icon wp-profile__pict" x="-29" y="-8" width="16" height="16"><use href="#i-stage-taxi-in"/></svg><svg class="wp-icon wp-profile__pict wp-profile__pict--alone" x="-8" y="-8" width="16" height="16"><use href="#i-stage-taxi-in"/></svg><text class="wp-profile__stage-name" x="-9" y="4.5">Taxi in</text></svg><circle class="wp-profile__dot wp-profile__dot--plan" cx="3%" cy="81%" r="3.5"/><circle class="wp-profile__dot wp-profile__dot--actual" cx="4.29%" cy="81%" r="3.5"/><circle class="wp-profile__dot wp-profile__dot--plan" cx="96.36%" cy="81%" r="3.5"/><g class="wp-profile__marker" data-passed="true" data-probe="Take-off: plan 19:52Z, actual 19:55Z, 3 min late"><line class="wp-profile__leader" x1="12.66%" x2="12.66%" y1="30" y2="38"/><circle class="wp-profile__dot wp-profile__dot--plan" cx="10.73%" cy="81%" r="3.5"/><circle class="wp-profile__dot wp-profile__dot--actual" cx="12.66%" cy="81%" r="3.5"/><text class="wp-profile__label" x="12.16%" y="13" text-anchor="end"><tspan class="wp-profile__event">Take-off</tspan> <tspan class="wp-profile__time">19:55Z</tspan></text><text class="wp-profile__delta" x="12.16%" y="26" text-anchor="end">3 min late</text><circle class="wp-profile__hit" cx="12.66%" cy="81%" r="12"/></g><g class="wp-profile__marker" data-passed="true" data-probe="Top of climb: plan 20:14Z, actual 20:16Z, 2 min late"><line class="wp-profile__leader" x1="26.18%" x2="26.18%" y1="30" y2="28.67%"/><circle class="wp-profile__dot wp-profile__dot--plan" cx="24.89%" cy="28.67%" r="3.5"/><circle class="wp-profile__dot wp-profile__dot--actual" cx="26.18%" cy="28.67%" r="3.5"/><text class="wp-profile__label" x="26.68%" y="13" text-anchor="start"><tspan class="wp-profile__event">Top of climb</tspan> <tspan class="wp-profile__time">20:16Z</tspan></text><text class="wp-profile__delta" x="26.68%" y="26" text-anchor="start">2 min late</text><circle class="wp-profile__hit" cx="26.18%" cy="28.67%" r="12"/></g><g class="wp-profile__marker" data-passed="false" data-next data-probe="Top of descent: plan 21:35Z, now expected 21:36Z"><line class="wp-profile__leader" x1="77.68%" x2="77.68%" y1="30" y2="26%"/><circle class="wp-profile__dot wp-profile__dot--plan" cx="77.04%" cy="26%" r="3.5"/><circle class="wp-profile__dot wp-profile__dot--est" cx="77.68%" cy="26%" r="2"/><text class="wp-profile__label" x="77.18%" y="13" text-anchor="end"><tspan class="wp-profile__event">Top of descent</tspan> <tspan class="wp-profile__time">21:36Z</tspan></text><text class="wp-profile__delta" x="77.18%" y="26" text-anchor="end">in 1 h 05 min</text><circle class="wp-profile__hit" cx="77.68%" cy="26%" r="12"/></g><g class="wp-profile__marker" data-passed="false" data-probe="Landing: plan 22:01Z, now expected 22:02Z"><line class="wp-profile__leader" x1="94.42%" x2="94.42%" y1="30" y2="38"/><circle class="wp-profile__dot wp-profile__dot--plan" cx="93.78%" cy="81%" r="3.5"/><circle class="wp-profile__dot wp-profile__dot--est" cx="94.42%" cy="81%" r="2"/><text class="wp-profile__label" x="93.92%" y="13" text-anchor="end"><tspan class="wp-profile__event">Landing</tspan> <tspan class="wp-profile__time">22:02Z</tspan></text><text class="wp-profile__delta" x="93.92%" y="26" text-anchor="end">estimate, 1 min late</text><circle class="wp-profile__hit" cx="94.42%" cy="81%" r="12"/></g><svg class="wp-profile__aircraft" x="35.84%" y="28.67%" width="1" height="1" overflow="visible"><g transform="rotate(0)"><path d="M-15.5 -0.9 6.5 -2.6C11 -2.7 14.6 -1.4 16 0.5 14.8 2.2 11.5 2.9 7.5 2.9H-9.5C-12.5 2.9-14.6 1.6-15.5-0.9Z"/><path d="M-15.2-1-18.2-8.6H-14.6L-8.6-1.6Z"/><path d="M-9.5 0.4-16.4 -0.9-17 0.3-12 1.7Z"/><path d="M1.5 1.6-6.2 7.2H-3.4L6.4 1.6Z"/><path d="M-2.2 4.1H1.9A1.25 1.25 0 0 1 1.9 6.6H-2.2Z"/></g></svg><text class="wp-profile__next" x="38.24%" y="43.67%" text-anchor="start"><tspan class="wp-profile__next-k">Next</tspan> <tspan class="wp-profile__next-v">KEROP</tspan>, 42 nm, 6 min</text><g class="wp-profile__probe" hidden><line class="wp-profile__probe-line" x1="0" x2="0" y1="24%" y2="81%"/><circle class="wp-profile__probe-dot" cx="0" cy="0" r="3"/><text class="wp-profile__probe-text" x="0" y="77%" text-anchor="start"></text></g></svg></div><div class="wp-profile__cap wp-profile__cap--arr"><div class="wp-profile__art" aria-hidden="true"><svg class="wp-skyline" viewBox="0 0 400 120" preserveAspectRatio="xMaxYMax slice" focusable="false"><use href="#sky-frankfurt"/></svg></div><span class="wp-anchor"><button type="button" class="wp-profile__airport" aria-expanded="false" aria-controls="f2-cap-arr"><span class="wp-airport"><span class="wp-airport__code">EDDF</span><span class="wp-airport__name">Frankfurt am Main</span></span></button><span class="wp-popover" role="dialog" aria-label="EDDF Frankfurt am Main" id="f2-cap-arr" data-align="end" hidden><span class="wp-popover__title">EDDF · Frankfurt am Main</span><span class="wp-popover__body">Elevation 364 ft. Runways 07L and 25R, 07C and 25C, 07R and 25L, 18. Local time is Zulu plus 1 h.</span></span></span><p class="wp-profile__block"><span class="wp-profile__block-line"><span class="wp-profile__block-name">On blocks</span> <span class="wp-profile__block-time">22:06Z</span></span><span class="wp-profile__block-delta">estimate, 1 min late</span></p></div><button type="button" class="wp-button wp-button--ghost wp-button--icon wp-button--sm wp-profile__record" data-opens="f2-record" aria-haspopup="dialog" aria-label="Flight record"><svg class="wp-icon" aria-hidden="true"><use href="#i-stages"/></svg></button></section>
+
+      <main class="wp-app__main">
+        <div class="wp-app__content wp-board">
+          <div class="wp-board__main">
+            <section class="wp-now-card" aria-labelledby="f2-now">
+            <div class="wp-now-card__head"><span class="wp-now-card__context">Next in this flight</span></div>
+            <h1 class="wp-now-card__title wp-icon-label" id="f2-now"><svg class="wp-icon" aria-hidden="true"><use href="#i-coffee"/></svg>Nothing needs you until top of descent</h1>
+            <div class="wp-now-card__values">
+              <div class="wp-sourced-value wp-sourced-value--hero"><span class="wp-sourced-value__label">Planned top of descent</span><span class="wp-sourced-value__value">21:36Z</span><span class="wp-sourced-value__meta"><span class="wp-sourced-value__source">SimBrief</span><span class="wp-sourced-value__age">made 1 h 29 min ago</span></span></div>
+              <div class="wp-sourced-value wp-sourced-value--stacked"><span class="wp-sourced-value__label wp-icon-label"><svg class="wp-icon" aria-hidden="true"><use href="#i-bell"/></svg>Alert on this PC</span><span class="wp-sourced-value__value">21:26Z</span><span class="wp-sourced-value__meta"><span class="wp-sourced-value__source">wayPoint</span><span class="wp-sourced-value__age">10 min before top of descent in the SimBrief plan</span></span></div>
+            </div>
+          </section>
+            <!-- Instrument tiles: every label starts with its icon -->
+          <div class="wp-tiles" role="list" aria-label="Flight values">
+            <div class="wp-tile" role="listitem"><div class="wp-sourced-value wp-sourced-value--stacked"><span class="wp-sourced-value__label wp-icon-label"><svg class="wp-icon" aria-hidden="true"><use href="#i-altitude"/></svg>Altitude</span><span class="wp-sourced-value__value">FL360</span><span class="wp-sourced-value__meta"><span class="wp-sourced-value__source">Aircraft</span><span class="wp-sourced-value__age">1 s ago</span></span></div></div>
+            <div class="wp-tile" role="listitem"><div class="wp-sourced-value wp-sourced-value--stacked"><span class="wp-sourced-value__label wp-icon-label"><svg class="wp-icon" aria-hidden="true"><use href="#i-speed"/></svg>Ground speed</span><span class="wp-sourced-value__value">452<span class="wp-sourced-value__unit">kt</span></span><span class="wp-sourced-value__meta"><span class="wp-sourced-value__source">Aircraft</span><span class="wp-sourced-value__age">1 s ago</span></span></div></div>
+            <div class="wp-tile" role="listitem"><div class="wp-sourced-value wp-sourced-value--stacked"><span class="wp-sourced-value__label wp-icon-label"><svg class="wp-icon" aria-hidden="true"><use href="#i-fuel"/></svg>Fuel on board</span><span class="wp-sourced-value__value">6,740<span class="wp-sourced-value__unit">kg</span></span><span class="wp-sourced-value__meta"><span class="wp-sourced-value__source">Aircraft</span><span class="wp-sourced-value__age">1 s ago</span></span></div></div>
+            <div class="wp-tile" role="listitem"><div class="wp-sourced-value wp-sourced-value--stacked"><span class="wp-sourced-value__label wp-icon-label"><svg class="wp-icon" aria-hidden="true"><use href="#i-landing"/></svg>Landing, planned</span><span class="wp-sourced-value__value">22:01Z</span><span class="wp-sourced-value__meta"><span class="wp-sourced-value__source">SimBrief</span><span class="wp-sourced-value__age">made 1 h 29 min ago</span></span></div></div>
+            <div class="wp-tile" role="listitem"><div class="wp-sourced-value wp-sourced-value--stacked"><span class="wp-sourced-value__label wp-icon-label"><svg class="wp-icon" aria-hidden="true"><use href="#i-stand"/></svg><span><span class="wp-anchor"><button type="button" class="wp-term" aria-expanded="false" aria-controls="f2-onblk">On blocks</button><span class="wp-popover" role="dialog" aria-label="On blocks" id="f2-onblk" hidden><span class="wp-popover__title">On blocks</span><span class="wp-popover__body">The moment the aircraft stops at the arrival stand, parking brake set.</span></span></span>, planned</span></span><span class="wp-sourced-value__value">22:05Z</span><span class="wp-sourced-value__meta"><span class="wp-sourced-value__source">SimBrief</span><span class="wp-sourced-value__age">made 1 h 29 min ago</span></span></div></div>
+            <!-- An airport as a value: code and name (wp-airport) -->
+            <div class="wp-tile" role="listitem"><div class="wp-sourced-value wp-sourced-value--stacked"><span class="wp-sourced-value__label wp-icon-label"><svg class="wp-icon" aria-hidden="true"><use href="#i-alternate"/></svg>Alternate</span><span class="wp-airport"><span class="wp-airport__code">EDDK</span><span class="wp-airport__name">Cologne Bonn</span></span><span class="wp-sourced-value__meta"><span class="wp-sourced-value__source">SimBrief</span><span class="wp-sourced-value__age">made 1 h 29 min ago</span></span></div></div>
+            <div class="wp-tile" role="listitem"><div class="wp-sourced-value wp-sourced-value--stacked"><span class="wp-sourced-value__label wp-icon-label"><svg class="wp-icon" aria-hidden="true"><use href="#i-runway"/></svg>Runway at EDDF</span><span class="wp-sourced-value__value">25L</span><span class="wp-sourced-value__meta"><span class="wp-sourced-value__source"><span class="wp-anchor"><button type="button" class="wp-term" aria-expanded="false" aria-controls="f2-atis">ATIS</button><span class="wp-popover" role="dialog" aria-label="ATIS" id="f2-atis" hidden><span class="wp-popover__title">ATIS</span><span class="wp-popover__body">The airport's recorded information broadcast: runway in use and weather.</span></span></span></span><span class="wp-sourced-value__age">observed 20:20Z</span></span></div></div>
+            <div class="wp-tile" role="listitem"><div class="wp-sourced-value wp-sourced-value--stacked wp-sourced-value--text"><span class="wp-sourced-value__label wp-icon-label"><svg class="wp-icon" aria-hidden="true"><use href="#i-radio-tower"/></svg>Network</span><span class="wp-sourced-value__value">On VATSIM</span><span class="wp-sourced-value__meta"><span class="wp-sourced-value__source">VATSIM data</span><span class="wp-sourced-value__age">30 s ago</span></span></div></div>
+          </div>
+          </div>
+          <!-- Aside: the rack's old width now holds the airport and the launcher row -->
+          <div class="wp-board__aside">
+            <article class="wp-city-card" aria-labelledby="f2-city">
+              <div class="wp-city-card__body">
+                <div class="wp-city-card__head">
+                  <p class="wp-city-card__kind"><svg class="wp-icon" aria-hidden="true"><use href="#i-landing"/></svg>Arrival</p>
+                  <h2 class="wp-city-card__city" id="f2-city">Frankfurt</h2>
+                </div>
+                <div class="wp-city-card__facts">
+                  <span class="wp-airport"><span class="wp-airport__code">EDDF</span><span class="wp-airport__name">Frankfurt am Main</span></span>
+                  <span class="wp-city-card__time"><span class="wp-city-card__local">21:31<span class="wp-city-card__unit">local</span></span><span class="wp-city-card__utc">20:31Z</span></span>
+                </div>
+              </div>
+              <div class="wp-city-card__art" aria-hidden="true"><svg class="wp-skyline" viewBox="0 0 400 120" preserveAspectRatio="xMaxYMax slice" focusable="false"><use href="#sky-frankfurt"/></svg></div>
+            </article>
+          </div>
+        </div>
+      </main>
+
+      <aside class="wp-app__side" id="f2-side" aria-label="Tools">
+        <div class="wp-app__sheet-head">
+          <h2 class="wp-app__sheet-title" id="f2-tools-t">Tools</h2>
+          <button type="button" class="wp-button wp-button--ghost wp-button--icon" data-closes="f2-side" aria-label="Close tools"><svg class="wp-icon" aria-hidden="true"><use href="#i-x"/></svg><span class="wp-only-touch">Close</span></button>
+        </div>
+        <section class="wp-tool-rack" aria-labelledby="f2-rack">
+          <div class="wp-tool-rack__head"><h2 class="wp-tool-rack__title" id="f2-rack">Tools</h2><span class="wp-tool-rack__meta">All running</span></div>
+          <!-- The full list, in flow order: one state word each. Start times,
+               sources and ages are on demand, not in the list (spec 6.1). -->
+          <ul class="wp-status-list">
+            <li class="wp-status-row wp-status-row--dense" data-status="ok"><span class="wp-icon-tile wp-icon-tile--sm" data-tint="cyan"><svg class="wp-icon" aria-hidden="true"><use href="#i-cloud"/></svg></span><span class="wp-status-row__text"><span class="wp-status-row__name">Active Sky</span><span class="wp-status-row__state"><svg class="wp-icon" aria-hidden="true"><use href="#i-ok"/></svg>Running</span></span></li>
+            <li class="wp-status-row wp-status-row--dense" data-status="ok"><span class="wp-icon-tile wp-icon-tile--sm" data-tint="slate"><svg class="wp-icon" aria-hidden="true"><use href="#i-sim"/></svg></span><span class="wp-status-row__text"><span class="wp-status-row__name">MSFS 2024</span><span class="wp-status-row__state"><svg class="wp-icon" aria-hidden="true"><use href="#i-ok"/></svg>Running</span></span></li>
+            <li class="wp-status-row wp-status-row--dense" data-status="ok"><span class="wp-icon-tile wp-icon-tile--sm" data-tint="azure"><svg class="wp-icon" aria-hidden="true"><use href="#i-plane"/></svg></span><span class="wp-status-row__text"><span class="wp-status-row__name">Fenix A320</span><span class="wp-status-row__state"><svg class="wp-icon" aria-hidden="true"><use href="#i-ok"/></svg>Loaded</span></span></li>
+            <li class="wp-status-row wp-status-row--dense" data-status="ok"><span class="wp-icon-tile wp-icon-tile--sm" data-tint="sand"><svg class="wp-icon" aria-hidden="true"><use href="#i-truck"/></svg></span><span class="wp-status-row__text"><span class="wp-status-row__name">GSX</span><span class="wp-status-row__state"><svg class="wp-icon" aria-hidden="true"><use href="#i-ok"/></svg>Running</span></span></li>
+            <li class="wp-status-row wp-status-row--dense" data-status="ok"><span class="wp-icon-tile wp-icon-tile--sm" data-tint="copper"><svg class="wp-icon" aria-hidden="true"><use href="#i-fuel"/></svg></span><span class="wp-status-row__text"><span class="wp-status-row__name">Any2GSX</span><span class="wp-status-row__state"><svg class="wp-icon" aria-hidden="true"><use href="#i-ok"/></svg>Running</span></span></li>
+            <li class="wp-status-row wp-status-row--dense" data-status="ok"><span class="wp-icon-tile wp-icon-tile--sm" data-tint="indigo"><svg class="wp-icon" aria-hidden="true"><use href="#i-headset"/></svg></span><span class="wp-status-row__text"><span class="wp-status-row__name">vPilot</span><span class="wp-status-row__state"><svg class="wp-icon" aria-hidden="true"><use href="#i-ok"/></svg>Connected</span></span></li>
+            <li class="wp-status-row wp-status-row--dense" data-status="ok"><span class="wp-icon-tile wp-icon-tile--sm" data-tint="rose"><svg class="wp-icon" aria-hidden="true"><use href="#i-pulse"/></svg></span><span class="wp-status-row__text"><span class="wp-status-row__name">vAMSYS Pegasus</span><span class="wp-status-row__state"><svg class="wp-icon" aria-hidden="true"><use href="#i-ok"/></svg>Running</span></span></li>
+            <li class="wp-status-row wp-status-row--dense" data-status="ok"><span class="wp-icon-tile wp-icon-tile--sm" data-tint="olive"><svg class="wp-icon" aria-hidden="true"><use href="#i-route"/></svg></span><span class="wp-status-row__text"><span class="wp-status-row__name">SimBrief</span><span class="wp-status-row__state"><svg class="wp-icon" aria-hidden="true"><use href="#i-ok"/></svg>Plan read</span></span></li>
+            <li class="wp-status-row wp-status-row--dense" data-status="ok"><span class="wp-icon-tile wp-icon-tile--sm" data-tint="teal"><svg class="wp-icon" aria-hidden="true"><use href="#i-radio-tower"/></svg></span><span class="wp-status-row__text"><span class="wp-status-row__name">VATSIM data</span><span class="wp-status-row__state"><svg class="wp-icon" aria-hidden="true"><use href="#i-ok"/></svg>Read</span></span></li>
+          </ul>
+          <div class="wp-tool-rack__foot">
+            <ul class="wp-status-list">
+              <li class="wp-status-row wp-status-row--dense" data-status="ok"><span class="wp-icon-tile wp-icon-tile--sm"><svg class="wp-icon" aria-hidden="true"><use href="#i-record"/></svg></span><span class="wp-status-row__text"><span class="wp-status-row__name">Flight recorder</span><span class="wp-status-row__state"><svg class="wp-icon" aria-hidden="true"><use href="#i-ok"/></svg>Recording</span></span></li>
+            </ul>
+          </div>
+        </section>
+      </aside>
+
+      <footer class="wp-app__bar wp-action-bar">
+        <p class="wp-action-bar__next"><span class="wp-action-bar__icon"><svg class="wp-icon" aria-hidden="true"><use href="#i-stage-cruise"/></svg></span><span class="wp-action-bar__text">Nothing for you now. The next one comes on stand at EDDF.</span></p>
+        <div class="wp-action-bar__actions"><button type="button" class="wp-button"><svg class="wp-icon" aria-hidden="true"><use href="#i-divert"/></svg>Divert…</button></div>
+        <div class="wp-anchor wp-ask__later"><button type="button" class="wp-button wp-button--ghost wp-button--sm" aria-controls="f2-queue" aria-expanded="false"><span class="wp-ask__later-count" data-for-you>1</span>for you later</button><div class="wp-popover wp-ask-queue" role="dialog" aria-label="Asks later in this flight" id="f2-queue" data-side="bottom" data-align="end" hidden><span class="wp-popover__title">Later in this flight</span><ol class="wp-ask-queue__list"><li class="wp-ask-queue__item"><span class="wp-icon-tile wp-icon-tile--xs" data-tint="plum"><svg class="wp-icon" aria-hidden="true"><use href="#i-ticket"/></svg></span><span class="wp-ask-queue__text"><span class="wp-ask-queue__title">Check your report on the airline site</span><span class="wp-ask-queue__when">On stand, after shutdown</span></span><span class="wp-ask-queue__close"><svg class="wp-icon" aria-hidden="true"><use href="#i-eye-off"/></svg>You tap Done</span></li></ol><p class="wp-ask-queue__note">One at a time, in the bar. Not this time skips one; the Flight record keeps it.</p></div></div>
+      </footer>
+      <div class="wp-app__scrim"></div>
+      <div class="wp-toast-viewport">
+        <div class="wp-toast" data-tone="info" role="status">
+          <span class="wp-toast__icon"><svg class="wp-icon wp-icon--md" aria-hidden="true"><use href="#i-info"/></svg></span>
+          <div class="wp-toast__content"><p class="wp-toast__title">Plan checked</p><p class="wp-toast__body">SimBrief has no newer plan for DNV418.</p></div>
+          <button type="button" class="wp-button wp-button--icon wp-button--ghost wp-button--sm wp-toast__close" data-closes="" aria-label="Dismiss"><svg class="wp-icon" aria-hidden="true"><use href="#i-x"/></svg></button>
+        </div>
+      </div>
+      <!-- Flight record: the old vertical rail, only here, with aircraft. -->
+      <section class="wp-sheet" id="f2-record" role="dialog" aria-modal="true" aria-labelledby="f2-record-t" hidden>
+        <div class="wp-sheet__head">
+          <div><h2 class="wp-sheet__title" id="f2-record-t">Flight record</h2>
+            <p class="wp-sheet__sub">DNV418 · LBSF to EDDF</p></div>
+          <button type="button" class="wp-button wp-button--ghost wp-button--icon" data-closes="f2-record" aria-label="Close flight record"><svg class="wp-icon" aria-hidden="true"><use href="#i-x"/></svg><span class="wp-only-touch">Close</span></button>
+        </div>
+        <nav class="wp-stage-rail" aria-label="Flight record, in order">
+          <ol class="wp-stage-rail__list">
+            <li class="wp-stage" data-state="done"><div class="wp-stage__row"><span class="wp-stage__marker"><svg class="wp-icon" aria-hidden="true"><use href="#i-stage-prepare"/></svg></span><span class="wp-stage__text"><span class="wp-stage__name">Prepare</span><span class="wp-stage__fact">Started 19:08Z</span></span></div></li>
+            <li class="wp-stage" data-state="done"><div class="wp-stage__row"><span class="wp-stage__marker"><svg class="wp-icon" aria-hidden="true"><use href="#i-stage-taxi-out"/></svg></span><span class="wp-stage__text"><span class="wp-stage__name">Taxi out</span><span class="wp-stage__fact">Off blocks 19:42Z</span></span></div></li>
+            <li class="wp-stage" data-state="done"><div class="wp-stage__row"><span class="wp-stage__marker"><svg class="wp-icon" aria-hidden="true"><use href="#i-stage-climb"/></svg></span><span class="wp-stage__text"><span class="wp-stage__name">Climb</span><span class="wp-stage__fact">Take-off 19:55Z</span></span></div></li>
+            <li class="wp-stage" data-state="current" aria-current="step"><div class="wp-stage__row"><span class="wp-stage__marker"><svg class="wp-icon" aria-hidden="true"><use href="#i-stage-cruise"/></svg></span><span class="wp-stage__text"><span class="wp-stage__name">Cruise</span><span class="wp-stage__fact">Since 20:16Z</span></span><span class="wp-stage__trail"><span class="wp-badge">Now</span></span></div></li>
+            <li class="wp-stage" data-state="upcoming"><div class="wp-stage__row"><span class="wp-stage__marker"><svg class="wp-icon" aria-hidden="true"><use href="#i-stage-descent"/></svg></span><span class="wp-stage__text"><span class="wp-stage__name">Descent</span><span class="wp-stage__fact">Planned top of descent 21:36Z</span></span></div></li>
+            <li class="wp-stage" data-state="upcoming"><div class="wp-stage__row"><span class="wp-stage__marker"><svg class="wp-icon" aria-hidden="true"><use href="#i-stage-approach"/></svg></span><span class="wp-stage__text"><span class="wp-stage__name">Approach</span></span></div></li>
+            <li class="wp-stage" data-state="upcoming"><div class="wp-stage__row"><span class="wp-stage__marker"><svg class="wp-icon" aria-hidden="true"><use href="#i-stage-taxi-in"/></svg></span><span class="wp-stage__text"><span class="wp-stage__name">Taxi in</span></span></div></li>
+            <li class="wp-stage" data-state="upcoming"><div class="wp-stage__row"><span class="wp-stage__marker"><svg class="wp-icon" aria-hidden="true"><use href="#i-stage-on-stand"/></svg></span><span class="wp-stage__text"><span class="wp-stage__name">On stand</span><span class="wp-stage__fact">Planned on blocks 22:05Z</span></span></div></li>
+            <li class="wp-stage" data-state="upcoming"><div class="wp-stage__row"><span class="wp-stage__marker"><svg class="wp-icon" aria-hidden="true"><use href="#i-stage-debrief"/></svg></span><span class="wp-stage__text"><span class="wp-stage__name">Debrief</span></span></div></li>
+          </ol>
+        </nav>
+      </section>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================== FRAME 3 -->
+<section class="frame" aria-labelledby="f3">
+  <h2 class="frame__label" id="f3"><b>3 · Tablet, after a go-around: the Flight record open as a sheet</b> · 1024 × 768, touch · 22:06Z · the go-around is a mark on the track just before Approach, which counts “2nd” (the record names it “Approach · 2nd”); the sheet is a dialog and the action bar behind it is inert</h2>
+  <div class="frame__screen">
+    <div class="wp-app wp-app--strip">
+
+      <nav class="wp-app__nav wp-nav-rail" aria-label="Main">
+        <span class="wp-nav-rail__mark" role="img" aria-label="wayPoint"><svg class="wp-mark" aria-hidden="true"><use href="#wp-mark"/></svg></span>
+        <ul class="wp-nav-rail__list">
+          <li><a class="wp-nav-rail__item" href="13-fly.html?frame=1" aria-current="page"><svg class="wp-icon" aria-hidden="true"><use href="#i-flight"/></svg>Fly</a></li>
+          <li><a class="wp-nav-rail__item" href="14-flows.html?frame=1"><svg class="wp-icon" aria-hidden="true"><use href="#i-flows"/></svg>Flows</a></li>
+          <li><a class="wp-nav-rail__item" href="15-logbook.html?frame=1"><svg class="wp-icon" aria-hidden="true"><use href="#i-logbook"/></svg>Logbook</a></li>
+          <li><a class="wp-nav-rail__item" href="16-settings.html?frame=1"><svg class="wp-icon" aria-hidden="true"><use href="#i-settings"/></svg>Settings</a></li>
+        </ul>
+        <div class="wp-nav-rail__foot" data-status="ok">
+          <svg class="wp-icon" aria-hidden="true"><use href="#i-ok"/></svg>
+          <span class="wp-nav-rail__sim">MSFS 2024</span>
+          <span class="wp-nav-rail__state">Running</span>
+        </div>
+      </nav>
+
+      <header class="wp-app__header wp-flight-header">
+        <div class="wp-flight-header__id">
+          <!-- Route: two airports and the aircraft. Never "LBSF-EDDF". -->
+          <span class="wp-flight-header__callsign">DNV418</span>
+          <span class="wp-flight-header__meta">Fenix A320 · XA-DNA · Danube Virtual</span>
+          <span class="wp-badge wp-flight-header__network" data-status="online"><svg class="wp-icon" aria-hidden="true"><use href="#i-globe"/></svg>On VATSIM</span>
+        </div>
+        <div class="wp-flight-header__end">
+          <button type="button" class="wp-tool-strip" data-opens="f3-side" aria-haspopup="dialog" aria-expanded="false"><span class="wp-visually-hidden">Tools: </span><span class="wp-tool-strip__dot"></span><span class="wp-tool-strip__word">Apps</span><span class="wp-visually-hidden">: all running</span></button>
+          <div class="wp-clock"><time class="wp-clock__utc" datetime="2026-12-14T22:06:00Z">22:06Z</time></div>
+        </div>
+      </header>
+
+      <!-- Profile strip: the flight left to right, under the header. One
+           aircraft at the real position; a tap on the chart reads time,
+           height and planned fuel there; the button at its end opens the
+           Flight record. Drawn by tools/profile-strip.mjs. -->
+      <section class="wp-profile wp-app__line" data-stage="approach" data-state="go-around" aria-label="Flight profile"><div class="wp-profile__cap wp-profile__cap--dep"><div class="wp-profile__art" aria-hidden="true"><svg class="wp-skyline" viewBox="0 0 400 120" preserveAspectRatio="xMaxYMax slice" focusable="false"><use href="#sky-sofia"/></svg></div><span class="wp-anchor"><button type="button" class="wp-profile__airport" aria-expanded="false" aria-controls="f3-cap-dep"><span class="wp-airport"><span class="wp-airport__code">LBSF</span><span class="wp-airport__name">Vasil Levski</span></span></button><span class="wp-popover" role="dialog" aria-label="LBSF Vasil Levski" id="f3-cap-dep" hidden><span class="wp-popover__title">LBSF · Vasil Levski</span><span class="wp-popover__body">Elevation 1,742 ft. Runway 09 and 27, 3,600 m. Local time is Zulu plus 2 h.</span></span></span><p class="wp-profile__block"><span class="wp-profile__block-line"><span class="wp-profile__block-name">Off blocks</span> <span class="wp-profile__block-time">19:42Z</span></span><span class="wp-profile__block-delta">2 min late</span></p></div><div class="wp-profile__chart"><p class="wp-visually-hidden" id="f3-profile-sum">Second approach to EDDF after a go-around. Off blocks 19:42Z, 2 min late. Take-off 19:55Z, 3 min late. Top of climb 20:16Z, 2 min late. Top of descent 21:36Z, 1 min late. Landing 22:13Z, in 7 min. Go-around 21:58Z. Next runway 25L. On blocks 22:21Z, estimate, 16 min late.</p><svg class="wp-profile__svg" role="img" aria-labelledby="f3-profile-sum" tabindex="0" focusable="true" width="100%" height="100%" data-t0="40" data-t1="201" data-points="42,0,8370;55,0,7980;57,5000,7840;60,12000,7620;65,22500,7250;71,31500,6820;76,36000,6520;121,36000,4740;124,38000,4620;156,38000,3380;163,22000,3280;168,9500,3200;171,3600,3150;172.5,2640,3130;174.6,2640,3100;178,150,3050;180,4000,3020;186,4000,2950;186.01,4000,2950;187.5,4000,2950;189,2640,2950;192.6,0,2950;201,0,2950"><circle class="wp-profile__star" cx="6%" cy="9%" r="0.8"/><circle class="wp-profile__star" cx="19%" cy="30%" r="0.8"/><circle class="wp-profile__star" cx="31%" cy="7%" r="0.8"/><circle class="wp-profile__star" cx="47%" cy="26%" r="0.8"/><circle class="wp-profile__star" cx="58%" cy="11%" r="0.8"/><circle class="wp-profile__star" cx="69%" cy="29%" r="0.8"/><circle class="wp-profile__star" cx="83%" cy="8%" r="0.8"/><circle class="wp-profile__star" cx="94%" cy="22%" r="0.8"/><line class="wp-profile__tick" x1="3%" x2="3%" y1="81%" y2="83%"/><line class="wp-profile__tick" x1="8.84%" x2="8.84%" y1="81%" y2="83%"/><line class="wp-profile__tick" x1="14.68%" x2="14.68%" y1="81%" y2="85.5%"/><line class="wp-profile__tick" x1="20.52%" x2="20.52%" y1="81%" y2="83%"/><line class="wp-profile__tick" x1="26.35%" x2="26.35%" y1="81%" y2="83%"/><line class="wp-profile__tick" x1="32.19%" x2="32.19%" y1="81%" y2="84.2%"/><line class="wp-profile__tick" x1="38.03%" x2="38.03%" y1="81%" y2="83%"/><line class="wp-profile__tick" x1="43.87%" x2="43.87%" y1="81%" y2="83%"/><line class="wp-profile__tick" x1="49.71%" x2="49.71%" y1="81%" y2="85.5%"/><line class="wp-profile__tick" x1="55.55%" x2="55.55%" y1="81%" y2="83%"/><line class="wp-profile__tick" x1="61.39%" x2="61.39%" y1="81%" y2="83%"/><line class="wp-profile__tick" x1="67.22%" x2="67.22%" y1="81%" y2="84.2%"/><line class="wp-profile__tick" x1="73.06%" x2="73.06%" y1="81%" y2="83%"/><line class="wp-profile__tick" x1="78.9%" x2="78.9%" y1="81%" y2="83%"/><line class="wp-profile__tick" x1="84.74%" x2="84.74%" y1="81%" y2="85.5%"/><line class="wp-profile__tick" x1="90.58%" x2="90.58%" y1="81%" y2="83%"/><line class="wp-profile__tick" x1="96.42%" x2="96.42%" y1="81%" y2="83%"/><text class="wp-profile__hour" x="32.19%" y="78.4%" text-anchor="middle">20:30Z</text><text class="wp-profile__hour" x="49.71%" y="78.4%" text-anchor="middle">21:00Z</text><svg class="wp-profile__lines" x="0" y="0" width="100%" height="100%" viewBox="0 0 1000 100" preserveAspectRatio="none"><path class="wp-profile__plan" d="M30 81L100.06 81L111.74 70L129.25 60.67L164.29 44.67L199.32 34L228.51 28.67L491.24 28.67L508.76 26L701.43 26L753.98 48.67L789.01 64.67L808.47 70L818.2 74.4L853.23 81L876.58 81"/><path class="wp-profile__flown-fill" d="M41.68 81L117.58 81L129.25 70L146.77 60.67L175.96 46.67L210.99 34.67L240.19 28.67L502.92 28.67L520.43 26L707.27 26L748.14 47.33L777.33 64L790.69 70L794.84 73.08L803.6 75.19L815.86 75.19L835.71 80.67L847.39 72.2L882.42 72.2V81H41.68Z"/><path class="wp-profile__flown" d="M41.68 81L117.58 81L129.25 70L146.77 60.67L175.96 46.67L210.99 34.67L240.19 28.67L502.92 28.67L520.43 26L707.27 26L748.14 47.33L777.33 64L790.69 70L794.84 73.08L803.6 75.19L815.86 75.19L835.71 80.67L847.39 72.2L882.42 72.2"/></svg><line class="wp-profile__ground" x1="0" x2="100%" y1="81%" y2="81%"/><svg class="wp-profile__stage" data-state="done" data-fit="tight" x="7.96%" y="90.5%" width="1" height="1" overflow="visible"><svg class="wp-icon wp-profile__pict" x="-33" y="-8" width="16" height="16"><use href="#i-stage-taxi-out"/></svg><svg class="wp-icon wp-profile__pict wp-profile__pict--alone" x="-8" y="-8" width="16" height="16"><use href="#i-stage-taxi-out"/></svg><text class="wp-profile__stage-name" x="-13" y="4.5">Taxi out</text></svg><svg class="wp-profile__stage" data-state="done" x="17.89%" y="90.5%" width="1" height="1" overflow="visible"><svg class="wp-icon wp-profile__pict" x="-27" y="-8" width="16" height="16"><use href="#i-stage-climb"/></svg><svg class="wp-icon wp-profile__pict wp-profile__pict--alone" x="-8" y="-8" width="16" height="16"><use href="#i-stage-climb"/></svg><text class="wp-profile__stage-name" x="-7" y="4.5">Climb</text></svg><svg class="wp-profile__stage" data-state="done" x="47.37%" y="90.5%" width="1" height="1" overflow="visible"><svg class="wp-icon wp-profile__pict" x="-29.5" y="-8" width="16" height="16"><use href="#i-stage-cruise"/></svg><svg class="wp-icon wp-profile__pict wp-profile__pict--alone" x="-8" y="-8" width="16" height="16"><use href="#i-stage-cruise"/></svg><text class="wp-profile__stage-name" x="-9.5" y="4.5">Cruise</text></svg><svg class="wp-profile__stage" data-state="done" data-fit="tight" x="75.11%" y="90.5%" width="1" height="1" overflow="visible"><svg class="wp-icon wp-profile__pict" x="-34" y="-8" width="16" height="16"><use href="#i-stage-descent"/></svg><svg class="wp-icon wp-profile__pict wp-profile__pict--alone" x="-8" y="-8" width="16" height="16"><use href="#i-stage-descent"/></svg><text class="wp-profile__stage-name" x="-14" y="4.5">Descent</text></svg><svg class="wp-profile__stage" data-state="current" data-fit="tight" x="83.19%" y="90.5%" width="1" height="1" overflow="visible"><svg class="wp-icon wp-profile__pict" x="-38" y="-8" width="16" height="16"><use href="#i-stage-approach"/></svg><svg class="wp-icon wp-profile__pict wp-profile__pict--alone" x="-8" y="-8" width="16" height="16"><use href="#i-stage-approach"/></svg><text class="wp-profile__stage-name" x="-18" y="4.5">Approach</text></svg><svg class="wp-profile__stage" data-state="upcoming" data-fit="tight" x="94.55%" y="90.5%" width="1" height="1" overflow="visible"><svg class="wp-icon wp-profile__pict" x="-29" y="-8" width="16" height="16"><use href="#i-stage-taxi-in"/></svg><svg class="wp-icon wp-profile__pict wp-profile__pict--alone" x="-8" y="-8" width="16" height="16"><use href="#i-stage-taxi-in"/></svg><text class="wp-profile__stage-name" x="-9" y="4.5">Taxi in</text></svg><circle class="wp-profile__dot wp-profile__dot--plan" cx="3%" cy="81%" r="3.5"/><circle class="wp-profile__dot wp-profile__dot--actual" cx="4.17%" cy="81%" r="3.5"/><circle class="wp-profile__dot wp-profile__dot--plan" cx="87.66%" cy="81%" r="3.5"/><g class="wp-profile__marker" data-passed="true" data-probe="Take-off: plan 19:52Z, actual 19:55Z, 3 min late"><line class="wp-profile__leader" x1="11.76%" x2="11.76%" y1="30" y2="38"/><circle class="wp-profile__dot wp-profile__dot--plan" cx="10.01%" cy="81%" r="3.5"/><circle class="wp-profile__dot wp-profile__dot--actual" cx="11.76%" cy="81%" r="3.5"/><text class="wp-profile__label" x="11.26%" y="13" text-anchor="end"><tspan class="wp-profile__event">Take-off</tspan> <tspan class="wp-profile__time">19:55Z</tspan></text><text class="wp-profile__delta" x="11.26%" y="26" text-anchor="end">3 min late</text><circle class="wp-profile__hit" cx="11.76%" cy="81%" r="12"/></g><g class="wp-profile__marker" data-passed="true" data-probe="Top of climb: plan 20:14Z, actual 20:16Z, 2 min late"><line class="wp-profile__leader" x1="24.02%" x2="24.02%" y1="30" y2="28.67%"/><circle class="wp-profile__dot wp-profile__dot--plan" cx="22.85%" cy="28.67%" r="3.5"/><circle class="wp-profile__dot wp-profile__dot--actual" cx="24.02%" cy="28.67%" r="3.5"/><text class="wp-profile__label" x="24.52%" y="13" text-anchor="start"><tspan class="wp-profile__event">Top of climb</tspan> <tspan class="wp-profile__time">20:16Z</tspan></text><text class="wp-profile__delta" x="24.52%" y="26" text-anchor="start">2 min late</text><circle class="wp-profile__hit" cx="24.02%" cy="28.67%" r="12"/></g><g class="wp-profile__marker" data-passed="true" data-probe="Top of descent: plan 21:35Z, actual 21:36Z, 1 min late"><line class="wp-profile__leader" x1="70.73%" x2="70.73%" y1="30" y2="26%"/><circle class="wp-profile__dot wp-profile__dot--plan" cx="70.14%" cy="26%" r="3.5"/><circle class="wp-profile__dot wp-profile__dot--actual" cx="70.73%" cy="26%" r="3.5"/><text class="wp-profile__label" x="70.23%" y="13" text-anchor="end"><tspan class="wp-profile__event">Top of descent</tspan> <tspan class="wp-profile__time">21:36Z</tspan></text><text class="wp-profile__delta" x="70.23%" y="26" text-anchor="end">1 min late</text><circle class="wp-profile__hit" cx="70.73%" cy="26%" r="12"/></g><g class="wp-profile__marker" data-passed="false" data-next data-probe="Landing: plan 22:01Z, now expected 22:13Z"><line class="wp-profile__leader" x1="92.1%" x2="92.1%" y1="30" y2="38"/><circle class="wp-profile__dot wp-profile__dot--plan" cx="85.32%" cy="81%" r="3.5"/><circle class="wp-profile__dot wp-profile__dot--est" cx="92.1%" cy="81%" r="2"/><text class="wp-profile__label" x="91.6%" y="13" text-anchor="end"><tspan class="wp-profile__event">Landing</tspan> <tspan class="wp-profile__time">22:13Z</tspan></text><text class="wp-profile__delta" x="91.6%" y="26" text-anchor="end">in 7 min</text><circle class="wp-profile__hit" cx="92.1%" cy="81%" r="12"/></g><circle class="wp-profile__dot wp-profile__dot--actual" cx="83.57%" cy="80.67%" r="3.5"/><line class="wp-profile__leader" x1="83.57%" x2="83.57%" y1="47%" y2="80.67%"/><text class="wp-profile__mark" x="84.27%" y="45%" text-anchor="start"><tspan class="wp-profile__event">Go-around</tspan> <tspan class="wp-profile__time">21:58Z</tspan></text><svg class="wp-profile__aircraft" x="88.24%" y="72.2%" width="1" height="1" overflow="visible"><g transform="rotate(0)"><path d="M-15.5 -0.9 6.5 -2.6C11 -2.7 14.6 -1.4 16 0.5 14.8 2.2 11.5 2.9 7.5 2.9H-9.5C-12.5 2.9-14.6 1.6-15.5-0.9Z"/><path d="M-15.2-1-18.2-8.6H-14.6L-8.6-1.6Z"/><path d="M-9.5 0.4-16.4 -0.9-17 0.3-12 1.7Z"/><path d="M1.5 1.6-6.2 7.2H-3.4L6.4 1.6Z"/><path d="M-2.2 4.1H1.9A1.25 1.25 0 0 1 1.9 6.6H-2.2Z"/></g></svg><text class="wp-profile__next" x="84.27%" y="56%" text-anchor="start"><tspan class="wp-profile__next-k">Next</tspan> <tspan class="wp-profile__next-v">runway 25L</tspan></text><g class="wp-profile__probe" hidden><line class="wp-profile__probe-line" x1="0" x2="0" y1="24%" y2="81%"/><circle class="wp-profile__probe-dot" cx="0" cy="0" r="3"/><text class="wp-profile__probe-text" x="0" y="77%" text-anchor="start"></text></g></svg></div><div class="wp-profile__cap wp-profile__cap--arr"><div class="wp-profile__art" aria-hidden="true"><svg class="wp-skyline" viewBox="0 0 400 120" preserveAspectRatio="xMaxYMax slice" focusable="false"><use href="#sky-frankfurt"/></svg></div><span class="wp-anchor"><button type="button" class="wp-profile__airport" aria-expanded="false" aria-controls="f3-cap-arr"><span class="wp-airport"><span class="wp-airport__code">EDDF</span><span class="wp-airport__name">Frankfurt am Main</span></span></button><span class="wp-popover" role="dialog" aria-label="EDDF Frankfurt am Main" id="f3-cap-arr" data-align="end" hidden><span class="wp-popover__title">EDDF · Frankfurt am Main</span><span class="wp-popover__body">Elevation 364 ft. Runways 07L and 25R, 07C and 25C, 07R and 25L, 18. Local time is Zulu plus 1 h.</span></span></span><p class="wp-profile__block"><span class="wp-profile__block-line"><span class="wp-profile__block-name">On blocks</span> <span class="wp-profile__block-time">22:21Z</span></span><span class="wp-profile__block-delta">estimate, 16 min late</span></p></div><button type="button" class="wp-button wp-button--ghost wp-button--icon wp-button--sm wp-profile__record" data-opens="f3-record" aria-haspopup="dialog" aria-label="Flight record"><svg class="wp-icon" aria-hidden="true"><use href="#i-stages"/></svg></button></section>
+
+      <main class="wp-app__main">
+        <div class="wp-app__content wp-board">
+          <div class="wp-board__main">
+            <section class="wp-now-card" aria-labelledby="f3-now">
+            <div class="wp-now-card__head"><span class="wp-now-card__context">Approach · after a go-around at 21:58Z</span></div>
+            <h1 class="wp-now-card__title wp-icon-label" id="f3-now"><svg class="wp-icon" aria-hidden="true"><use href="#i-stage-approach"/></svg>Second approach to EDDF</h1>
+            <div class="wp-now-card__values">
+              <div class="wp-sourced-value wp-sourced-value--stacked"><span class="wp-sourced-value__label wp-icon-label"><svg class="wp-icon" aria-hidden="true"><use href="#i-runway"/></svg>Runway</span><span class="wp-sourced-value__value">25L</span><span class="wp-sourced-value__meta"><span class="wp-sourced-value__source">ATIS</span><span class="wp-sourced-value__age">observed 21:50Z</span></span></div>
+              <div class="wp-sourced-value wp-sourced-value--stacked"><span class="wp-sourced-value__label wp-icon-label"><svg class="wp-icon" aria-hidden="true"><use href="#i-fuel"/></svg>Fuel on board</span><span class="wp-sourced-value__value">3,750<span class="wp-sourced-value__unit">kg</span></span><span class="wp-sourced-value__meta"><span class="wp-sourced-value__source">Aircraft</span><span class="wp-sourced-value__age">1 s ago</span></span></div>
+            </div>
+          </section>
+          </div>
+          <!-- Aside: the rack's old width now holds the airport and the launcher row -->
+          <div class="wp-board__aside">
+            <article class="wp-city-card" aria-labelledby="f3-city">
+            <div class="wp-city-card__body">
+              <div class="wp-city-card__head">
+                <p class="wp-city-card__kind"><svg class="wp-icon" aria-hidden="true"><use href="#i-landing"/></svg>Arrival</p>
+                <h2 class="wp-city-card__city" id="f3-city">Frankfurt</h2>
+              </div>
+              <div class="wp-city-card__facts">
+                <span class="wp-airport"><span class="wp-airport__code">EDDF</span><span class="wp-airport__name">Frankfurt am Main</span></span>
+                <span class="wp-city-card__time"><span class="wp-city-card__local">23:06<span class="wp-city-card__unit">local</span></span><span class="wp-city-card__utc">22:06Z</span></span>
+              </div>
+            </div>
+            <div class="wp-city-card__art" aria-hidden="true"><svg class="wp-skyline" viewBox="0 0 400 120" preserveAspectRatio="xMaxYMax slice" focusable="false"><use href="#sky-frankfurt"/></svg></div>
+          </article>
+          </div>
+        </div>
+      </main>
+
+      <aside class="wp-app__side" id="f3-side" aria-label="Tools">
+        <div class="wp-app__sheet-head">
+          <h2 class="wp-app__sheet-title" id="f3-tools-t">Tools</h2>
+          <button type="button" class="wp-button wp-button--ghost wp-button--icon" data-closes="f3-side" aria-label="Close tools"><svg class="wp-icon" aria-hidden="true"><use href="#i-x"/></svg><span class="wp-only-touch">Close</span></button>
+        </div>
+        <section class="wp-tool-rack" aria-labelledby="f3-rack">
+          <div class="wp-tool-rack__head"><h2 class="wp-tool-rack__title" id="f3-rack">Tools</h2><span class="wp-tool-rack__meta">All running</span></div>
+          <!-- The full list, in flow order: one state word each. Start times,
+               sources and ages are on demand, not in the list (spec 6.1). -->
+          <ul class="wp-status-list">
+            <li class="wp-status-row wp-status-row--dense" data-status="ok"><span class="wp-icon-tile wp-icon-tile--sm" data-tint="cyan"><svg class="wp-icon" aria-hidden="true"><use href="#i-cloud"/></svg></span><span class="wp-status-row__text"><span class="wp-status-row__name">Active Sky</span><span class="wp-status-row__state"><svg class="wp-icon" aria-hidden="true"><use href="#i-ok"/></svg>Running</span></span></li>
+            <li class="wp-status-row wp-status-row--dense" data-status="ok"><span class="wp-icon-tile wp-icon-tile--sm" data-tint="slate"><svg class="wp-icon" aria-hidden="true"><use href="#i-sim"/></svg></span><span class="wp-status-row__text"><span class="wp-status-row__name">MSFS 2024</span><span class="wp-status-row__state"><svg class="wp-icon" aria-hidden="true"><use href="#i-ok"/></svg>Running</span></span></li>
+            <li class="wp-status-row wp-status-row--dense" data-status="ok"><span class="wp-icon-tile wp-icon-tile--sm" data-tint="azure"><svg class="wp-icon" aria-hidden="true"><use href="#i-plane"/></svg></span><span class="wp-status-row__text"><span class="wp-status-row__name">Fenix A320</span><span class="wp-status-row__state"><svg class="wp-icon" aria-hidden="true"><use href="#i-ok"/></svg>Loaded</span></span></li>
+            <li class="wp-status-row wp-status-row--dense" data-status="ok"><span class="wp-icon-tile wp-icon-tile--sm" data-tint="sand"><svg class="wp-icon" aria-hidden="true"><use href="#i-truck"/></svg></span><span class="wp-status-row__text"><span class="wp-status-row__name">GSX</span><span class="wp-status-row__state"><svg class="wp-icon" aria-hidden="true"><use href="#i-ok"/></svg>Running</span></span></li>
+            <li class="wp-status-row wp-status-row--dense" data-status="ok"><span class="wp-icon-tile wp-icon-tile--sm" data-tint="copper"><svg class="wp-icon" aria-hidden="true"><use href="#i-fuel"/></svg></span><span class="wp-status-row__text"><span class="wp-status-row__name">Any2GSX</span><span class="wp-status-row__state"><svg class="wp-icon" aria-hidden="true"><use href="#i-ok"/></svg>Running</span></span></li>
+            <li class="wp-status-row wp-status-row--dense" data-status="ok"><span class="wp-icon-tile wp-icon-tile--sm" data-tint="indigo"><svg class="wp-icon" aria-hidden="true"><use href="#i-headset"/></svg></span><span class="wp-status-row__text"><span class="wp-status-row__name">vPilot</span><span class="wp-status-row__state"><svg class="wp-icon" aria-hidden="true"><use href="#i-ok"/></svg>Connected</span></span></li>
+            <li class="wp-status-row wp-status-row--dense" data-status="ok"><span class="wp-icon-tile wp-icon-tile--sm" data-tint="rose"><svg class="wp-icon" aria-hidden="true"><use href="#i-pulse"/></svg></span><span class="wp-status-row__text"><span class="wp-status-row__name">vAMSYS Pegasus</span><span class="wp-status-row__state"><svg class="wp-icon" aria-hidden="true"><use href="#i-ok"/></svg>Running</span></span></li>
+            <li class="wp-status-row wp-status-row--dense" data-status="ok"><span class="wp-icon-tile wp-icon-tile--sm" data-tint="olive"><svg class="wp-icon" aria-hidden="true"><use href="#i-route"/></svg></span><span class="wp-status-row__text"><span class="wp-status-row__name">SimBrief</span><span class="wp-status-row__state"><svg class="wp-icon" aria-hidden="true"><use href="#i-ok"/></svg>Plan read</span></span></li>
+            <li class="wp-status-row wp-status-row--dense" data-status="ok"><span class="wp-icon-tile wp-icon-tile--sm" data-tint="teal"><svg class="wp-icon" aria-hidden="true"><use href="#i-radio-tower"/></svg></span><span class="wp-status-row__text"><span class="wp-status-row__name">VATSIM data</span><span class="wp-status-row__state"><svg class="wp-icon" aria-hidden="true"><use href="#i-ok"/></svg>Read</span></span></li>
+          </ul>
+          <div class="wp-tool-rack__foot">
+            <ul class="wp-status-list">
+              <li class="wp-status-row wp-status-row--dense" data-status="ok"><span class="wp-icon-tile wp-icon-tile--sm"><svg class="wp-icon" aria-hidden="true"><use href="#i-record"/></svg></span><span class="wp-status-row__text"><span class="wp-status-row__name">Flight recorder</span><span class="wp-status-row__state"><svg class="wp-icon" aria-hidden="true"><use href="#i-ok"/></svg>Recording</span></span></li>
+            </ul>
+          </div>
+        </section>
+      </aside>
+
+      <footer class="wp-app__bar wp-action-bar">
+        <p class="wp-action-bar__next"><span class="wp-action-bar__icon"><svg class="wp-icon" aria-hidden="true"><use href="#i-stage-approach"/></svg></span><span class="wp-action-bar__text">Fly the approach. wayPoint follows from the aircraft.</span></p>
+        <div class="wp-action-bar__actions"><button type="button" class="wp-button"><svg class="wp-icon" aria-hidden="true"><use href="#i-divert"/></svg>Divert…</button></div>
+        <div class="wp-anchor wp-ask__later"><button type="button" class="wp-button wp-button--ghost wp-button--sm" aria-controls="f3-queue" aria-expanded="false"><span class="wp-ask__later-count" data-for-you>1</span>for you later</button><div class="wp-popover wp-ask-queue" role="dialog" aria-label="Asks later in this flight" id="f3-queue" data-side="bottom" data-align="end" hidden><span class="wp-popover__title">Later in this flight</span><ol class="wp-ask-queue__list"><li class="wp-ask-queue__item"><span class="wp-icon-tile wp-icon-tile--xs" data-tint="plum"><svg class="wp-icon" aria-hidden="true"><use href="#i-ticket"/></svg></span><span class="wp-ask-queue__text"><span class="wp-ask-queue__title">Check your report on the airline site</span><span class="wp-ask-queue__when">On stand, after shutdown</span></span><span class="wp-ask-queue__close"><svg class="wp-icon" aria-hidden="true"><use href="#i-eye-off"/></svg>You tap Done</span></li></ol><p class="wp-ask-queue__note">One at a time, in the bar. Not this time skips one; the Flight record keeps it.</p></div></div>
+      </footer>
+      <div class="wp-app__scrim"></div>
+      <div class="wp-dialog-backdrop" data-closes="f3-record"></div>
+      <!-- Flight record: the old vertical rail, only here, with aircraft. -->
+      <section class="wp-sheet" id="f3-record" role="dialog" aria-modal="true" aria-labelledby="f3-record-t" data-open>
+        <div class="wp-sheet__head">
+          <div><h2 class="wp-sheet__title" id="f3-record-t">Flight record</h2>
+            <p class="wp-sheet__sub">DNV418 · LBSF to EDDF</p></div>
+          <button type="button" class="wp-button wp-button--ghost wp-button--icon" data-closes="f3-record" aria-label="Close flight record"><svg class="wp-icon" aria-hidden="true"><use href="#i-x"/></svg><span class="wp-only-touch">Close</span></button>
+        </div>
+        <nav class="wp-stage-rail" aria-label="Flight record, in order">
+          <ol class="wp-stage-rail__list">
+            <li class="wp-stage" data-state="done"><div class="wp-stage__row"><span class="wp-stage__marker"><svg class="wp-icon" aria-hidden="true"><use href="#i-stage-prepare"/></svg></span><span class="wp-stage__text"><span class="wp-stage__name">Prepare</span><span class="wp-stage__fact">Started 19:08Z</span></span></div></li>
+            <li class="wp-stage" data-state="done"><div class="wp-stage__row"><span class="wp-stage__marker"><svg class="wp-icon" aria-hidden="true"><use href="#i-stage-taxi-out"/></svg></span><span class="wp-stage__text"><span class="wp-stage__name">Taxi out</span><span class="wp-stage__fact">Off blocks 19:42Z</span></span></div></li>
+            <li class="wp-stage" data-state="done"><div class="wp-stage__row"><span class="wp-stage__marker"><svg class="wp-icon" aria-hidden="true"><use href="#i-stage-climb"/></svg></span><span class="wp-stage__text"><span class="wp-stage__name">Climb</span><span class="wp-stage__fact">Take-off 19:55Z</span></span></div></li>
+            <li class="wp-stage" data-state="done"><div class="wp-stage__row"><span class="wp-stage__marker"><svg class="wp-icon" aria-hidden="true"><use href="#i-stage-cruise"/></svg></span><span class="wp-stage__text"><span class="wp-stage__name">Cruise</span><span class="wp-stage__fact">Top of climb 20:16Z</span></span></div></li>
+            <li class="wp-stage" data-state="done"><div class="wp-stage__row"><span class="wp-stage__marker"><svg class="wp-icon" aria-hidden="true"><use href="#i-stage-descent"/></svg></span><span class="wp-stage__text"><span class="wp-stage__name">Descent</span><span class="wp-stage__fact">Top of descent 21:36Z</span></span></div></li>
+            <li class="wp-stage" data-state="done"><div class="wp-stage__row"><span class="wp-stage__marker"><svg class="wp-icon" aria-hidden="true"><use href="#i-stage-approach"/></svg></span><span class="wp-stage__text"><span class="wp-stage__name">Approach</span><span class="wp-stage__fact">Started 21:52Z</span></span></div></li>
+            <li class="wp-stage wp-stage--loop"><div class="wp-stage__row"><span class="wp-stage__marker"><svg class="wp-icon" aria-hidden="true"><use href="#i-go-around"/></svg></span><span class="wp-stage__text"><span class="wp-stage__name">Go-around</span><span class="wp-stage__fact">21:58Z · back to Approach</span></span></div></li>
+            <li class="wp-stage" data-state="current" aria-current="step"><div class="wp-stage__row"><span class="wp-stage__marker"><svg class="wp-icon" aria-hidden="true"><use href="#i-stage-approach"/></svg></span><span class="wp-stage__text"><span class="wp-stage__name">Approach · 2nd</span><span class="wp-stage__fact">Since 21:58Z</span></span><span class="wp-stage__trail"><span class="wp-badge">Now</span></span></div></li>
+            <li class="wp-stage" data-state="upcoming"><div class="wp-stage__row"><span class="wp-stage__marker"><svg class="wp-icon" aria-hidden="true"><use href="#i-stage-taxi-in"/></svg></span><span class="wp-stage__text"><span class="wp-stage__name">Taxi in</span></span></div></li>
+            <li class="wp-stage" data-state="upcoming"><div class="wp-stage__row"><span class="wp-stage__marker"><svg class="wp-icon" aria-hidden="true"><use href="#i-stage-on-stand"/></svg></span><span class="wp-stage__text"><span class="wp-stage__name">On stand</span><span class="wp-stage__fact">Planned on blocks 22:05Z</span></span></div></li>
+            <li class="wp-stage" data-state="upcoming"><div class="wp-stage__row"><span class="wp-stage__marker"><svg class="wp-icon" aria-hidden="true"><use href="#i-stage-debrief"/></svg></span><span class="wp-stage__text"><span class="wp-stage__name">Debrief</span></span></div></li>
+          </ol>
+        </nav>
+      </section>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================== FRAME 4 -->
+<section class="frame" aria-labelledby="f4">
+  <h2 class="frame__label" id="f4"><b>4 · Cruise · the sim stopped sending data</b> · sim-sourced rows and tiles turn stale (grey, clock, age), never a green tick on old data; no primary, the next thing happens in the sim · 20:52Z</h2>
+  <div class="frame__screen">
+    <div class="wp-app wp-app--strip">
+
+      <nav class="wp-app__nav wp-nav-rail" aria-label="Main">
+        <span class="wp-nav-rail__mark" role="img" aria-label="wayPoint"><svg class="wp-mark" aria-hidden="true"><use href="#wp-mark"/></svg></span>
+        <ul class="wp-nav-rail__list">
+          <li><a class="wp-nav-rail__item" href="13-fly.html?frame=1" aria-current="page"><svg class="wp-icon" aria-hidden="true"><use href="#i-flight"/></svg>Fly</a></li>
+          <li><a class="wp-nav-rail__item" href="14-flows.html?frame=1"><svg class="wp-icon" aria-hidden="true"><use href="#i-flows"/></svg>Flows</a></li>
+          <li><a class="wp-nav-rail__item" href="15-logbook.html?frame=1"><svg class="wp-icon" aria-hidden="true"><use href="#i-logbook"/></svg>Logbook</a></li>
+          <li><a class="wp-nav-rail__item" href="16-settings.html?frame=1"><svg class="wp-icon" aria-hidden="true"><use href="#i-settings"/></svg>Settings</a></li>
+        </ul>
+        <div class="wp-nav-rail__foot" data-status="stale">
+          <svg class="wp-icon" aria-hidden="true"><use href="#i-stale"/></svg>
+          <span class="wp-nav-rail__sim">MSFS 2024</span>
+          <span class="wp-nav-rail__state">No data</span>
+        </div>
+      </nav>
+
+      <header class="wp-app__header wp-flight-header">
+        <div class="wp-flight-header__id">
+          <!-- Route: two airports and the aircraft. Never "LBSF-EDDF". -->
+          <span class="wp-flight-header__callsign">DNV418</span>
+          <span class="wp-flight-header__meta">Fenix A320 · XA-DNA · Danube Virtual</span>
+          <span class="wp-badge wp-flight-header__network" data-status="online"><svg class="wp-icon" aria-hidden="true"><use href="#i-globe"/></svg>On VATSIM</span>
+        </div>
+        <div class="wp-flight-header__end">
+          <button type="button" class="wp-tool-strip" data-opens="f4-side" aria-haspopup="dialog" aria-expanded="false"><span class="wp-visually-hidden">Tools: </span><span class="wp-tool-strip__forward" data-status="stale"><span class="wp-icon-tile wp-icon-tile--sm" data-tint="slate"><svg class="wp-icon" aria-hidden="true"><use href="#i-sim"/></svg><span class="wp-tile-badge" data-status="stale"><svg class="wp-icon" aria-hidden="true"><use href="#i-clock"/></svg></span></span><span class="wp-tool-strip__text"><span class="wp-tool-strip__name">MSFS 2024</span><span class="wp-tool-strip__state"><svg class="wp-icon" aria-hidden="true"><use href="#i-stale"/></svg>No data for 6 min</span></span></span><span class="wp-tool-strip__word">Apps</span><span class="wp-visually-hidden">: 7 of 9 running</span></button>
+          <div class="wp-clock"><time class="wp-clock__utc" datetime="2026-12-14T20:52:00Z">20:52Z</time></div>
+        </div>
+      </header>
+
+      <!-- Profile strip: the flight left to right, under the header. One
+           aircraft at the real position; a tap on the chart reads time,
+           height and planned fuel there; the button at its end opens the
+           Flight record. Drawn by tools/profile-strip.mjs. -->
+      <section class="wp-profile wp-app__line" data-stage="cruise" data-state="silent" aria-label="Flight profile"><div class="wp-profile__cap wp-profile__cap--dep"><div class="wp-profile__art" aria-hidden="true"><svg class="wp-skyline" viewBox="0 0 400 120" preserveAspectRatio="xMaxYMax slice" focusable="false"><use href="#sky-sofia"/></svg></div><span class="wp-anchor"><button type="button" class="wp-profile__airport" aria-expanded="false" aria-controls="f4-cap-dep"><span class="wp-airport"><span class="wp-airport__code">LBSF</span><span class="wp-airport__name">Vasil Levski</span></span></button><span class="wp-popover" role="dialog" aria-label="LBSF Vasil Levski" id="f4-cap-dep" hidden><span class="wp-popover__title">LBSF · Vasil Levski</span><span class="wp-popover__body">Elevation 1,742 ft. Runway 09 and 27, 3,600 m. Local time is Zulu plus 2 h.</span></span></span><p class="wp-profile__block"><span class="wp-profile__block-line"><span class="wp-profile__block-name">Off blocks</span> <span class="wp-profile__block-time">19:42Z</span></span><span class="wp-profile__block-delta">2 min late</span></p></div><div class="wp-profile__chart"><p class="wp-visually-hidden" id="f4-profile-sum">In cruise. Off blocks 19:42Z, 2 min late. Take-off 19:55Z, 3 min late. Top of climb 20:16Z, 2 min late. Top of descent 21:36Z, in 44 min. Landing 22:02Z, estimate, 1 min late. Last seen 20:46Z. On blocks 22:06Z, estimate, 1 min late.</p><svg class="wp-profile__svg" role="img" aria-labelledby="f4-profile-sum" tabindex="0" focusable="true" width="100%" height="100%" data-t0="40" data-t1="186" data-points="42,0,8370;55,0,7980;57,5000,7840;60,12000,7620;65,22500,7250;71,31500,6820;76,36000,6520;106,36000,5340;112.01,36000,5100;119,36000,4820;122,38000,4700;155,38000,3400;164,21000,3260;170,9000,3170;175,3000,3090;181,0,3000;185,0,2950"><circle class="wp-profile__star" cx="6%" cy="9%" r="0.8"/><circle class="wp-profile__star" cx="19%" cy="30%" r="0.8"/><circle class="wp-profile__star" cx="31%" cy="7%" r="0.8"/><circle class="wp-profile__star" cx="47%" cy="26%" r="0.8"/><circle class="wp-profile__star" cx="58%" cy="11%" r="0.8"/><circle class="wp-profile__star" cx="69%" cy="29%" r="0.8"/><circle class="wp-profile__star" cx="83%" cy="8%" r="0.8"/><circle class="wp-profile__star" cx="94%" cy="22%" r="0.8"/><line class="wp-profile__tick" x1="3%" x2="3%" y1="81%" y2="83%"/><line class="wp-profile__tick" x1="9.44%" x2="9.44%" y1="81%" y2="83%"/><line class="wp-profile__tick" x1="15.88%" x2="15.88%" y1="81%" y2="85.5%"/><line class="wp-profile__tick" x1="22.32%" x2="22.32%" y1="81%" y2="83%"/><line class="wp-profile__tick" x1="28.75%" x2="28.75%" y1="81%" y2="83%"/><line class="wp-profile__tick" x1="35.19%" x2="35.19%" y1="81%" y2="84.2%"/><line class="wp-profile__tick" x1="41.63%" x2="41.63%" y1="81%" y2="83%"/><line class="wp-profile__tick" x1="48.07%" x2="48.07%" y1="81%" y2="83%"/><line class="wp-profile__tick" x1="54.51%" x2="54.51%" y1="81%" y2="85.5%"/><line class="wp-profile__tick" x1="60.95%" x2="60.95%" y1="81%" y2="83%"/><line class="wp-profile__tick" x1="67.38%" x2="67.38%" y1="81%" y2="83%"/><line class="wp-profile__tick" x1="73.82%" x2="73.82%" y1="81%" y2="84.2%"/><line class="wp-profile__tick" x1="80.26%" x2="80.26%" y1="81%" y2="83%"/><line class="wp-profile__tick" x1="86.7%" x2="86.7%" y1="81%" y2="83%"/><line class="wp-profile__tick" x1="93.14%" x2="93.14%" y1="81%" y2="85.5%"/><text class="wp-profile__hour" x="35.19%" y="78.4%" text-anchor="middle">20:30Z</text><text class="wp-profile__hour" x="54.51%" y="78.4%" text-anchor="middle">21:00Z</text><svg class="wp-profile__lines" x="0" y="0" width="100%" height="100%" viewBox="0 0 1000 100" preserveAspectRatio="none"><path class="wp-profile__plan" d="M30 81L107.26 81L120.14 70L139.45 60.67L178.08 44.67L216.71 34L248.9 28.67L538.63 28.67L557.95 26L770.41 26L828.36 48.67L866.99 64.67L888.45 70L899.18 74.4L937.81 81L963.56 81"/><path class="wp-profile__flown-fill" d="M42.88 81L126.58 81L139.45 70L158.77 60.67L190.96 46.67L229.59 34.67L261.78 28.67L454.93 28.67V81H42.88Z"/><path class="wp-profile__flown" d="M42.88 81L126.58 81L139.45 70L158.77 60.67L190.96 46.67L229.59 34.67L261.78 28.67L454.93 28.67"/></svg><line class="wp-profile__ground" x1="0" x2="100%" y1="81%" y2="81%"/><svg class="wp-profile__stage" data-state="done" data-fit="tight" x="8.47%" y="90.5%" width="1" height="1" overflow="visible"><svg class="wp-icon wp-profile__pict" x="-33" y="-8" width="16" height="16"><use href="#i-stage-taxi-out"/></svg><svg class="wp-icon wp-profile__pict wp-profile__pict--alone" x="-8" y="-8" width="16" height="16"><use href="#i-stage-taxi-out"/></svg><text class="wp-profile__stage-name" x="-13" y="4.5">Taxi out</text></svg><svg class="wp-profile__stage" data-state="done" x="19.42%" y="90.5%" width="1" height="1" overflow="visible"><svg class="wp-icon wp-profile__pict" x="-27" y="-8" width="16" height="16"><use href="#i-stage-climb"/></svg><svg class="wp-icon wp-profile__pict wp-profile__pict--alone" x="-8" y="-8" width="16" height="16"><use href="#i-stage-climb"/></svg><text class="wp-profile__stage-name" x="-7" y="4.5">Climb</text></svg><svg class="wp-profile__stage" data-state="current" x="51.93%" y="90.5%" width="1" height="1" overflow="visible"><svg class="wp-icon wp-profile__pict" x="-29.5" y="-8" width="16" height="16"><use href="#i-stage-cruise"/></svg><svg class="wp-icon wp-profile__pict wp-profile__pict--alone" x="-8" y="-8" width="16" height="16"><use href="#i-stage-cruise"/></svg><text class="wp-profile__stage-name" x="-9.5" y="4.5">Cruise</text></svg><svg class="wp-profile__stage" data-state="upcoming" x="82.84%" y="90.5%" width="1" height="1" overflow="visible"><svg class="wp-icon wp-profile__pict" x="-34" y="-8" width="16" height="16"><use href="#i-stage-descent"/></svg><svg class="wp-icon wp-profile__pict wp-profile__pict--alone" x="-8" y="-8" width="16" height="16"><use href="#i-stage-descent"/></svg><text class="wp-profile__stage-name" x="-14" y="4.5">Descent</text></svg><svg class="wp-profile__stage" data-state="upcoming" data-fit="tight" x="91.21%" y="90.5%" width="1" height="1" overflow="visible"><svg class="wp-icon wp-profile__pict" x="-38" y="-8" width="16" height="16"><use href="#i-stage-approach"/></svg><svg class="wp-icon wp-profile__pict wp-profile__pict--alone" x="-8" y="-8" width="16" height="16"><use href="#i-stage-approach"/></svg><text class="wp-profile__stage-name" x="-18" y="4.5">Approach</text></svg><svg class="wp-profile__stage" data-state="upcoming" data-fit="tight" x="95.71%" y="90.5%" width="1" height="1" overflow="visible"><svg class="wp-icon wp-profile__pict" x="-29" y="-8" width="16" height="16"><use href="#i-stage-taxi-in"/></svg><svg class="wp-icon wp-profile__pict wp-profile__pict--alone" x="-8" y="-8" width="16" height="16"><use href="#i-stage-taxi-in"/></svg><text class="wp-profile__stage-name" x="-9" y="4.5">Taxi in</text></svg><circle class="wp-profile__dot wp-profile__dot--plan" cx="3%" cy="81%" r="3.5"/><circle class="wp-profile__dot wp-profile__dot--actual" cx="4.29%" cy="81%" r="3.5"/><circle class="wp-profile__dot wp-profile__dot--plan" cx="96.36%" cy="81%" r="3.5"/><g class="wp-profile__marker" data-passed="true" data-probe="Take-off: plan 19:52Z, actual 19:55Z, 3 min late"><line class="wp-profile__leader" x1="12.66%" x2="12.66%" y1="30" y2="38"/><circle class="wp-profile__dot wp-profile__dot--plan" cx="10.73%" cy="81%" r="3.5"/><circle class="wp-profile__dot wp-profile__dot--actual" cx="12.66%" cy="81%" r="3.5"/><text class="wp-profile__label" x="12.16%" y="13" text-anchor="end"><tspan class="wp-profile__event">Take-off</tspan> <tspan class="wp-profile__time">19:55Z</tspan></text><text class="wp-profile__delta" x="12.16%" y="26" text-anchor="end">3 min late</text><circle class="wp-profile__hit" cx="12.66%" cy="81%" r="12"/></g><g class="wp-profile__marker" data-passed="true" data-probe="Top of climb: plan 20:14Z, actual 20:16Z, 2 min late"><line class="wp-profile__leader" x1="26.18%" x2="26.18%" y1="30" y2="28.67%"/><circle class="wp-profile__dot wp-profile__dot--plan" cx="24.89%" cy="28.67%" r="3.5"/><circle class="wp-profile__dot wp-profile__dot--actual" cx="26.18%" cy="28.67%" r="3.5"/><text class="wp-profile__label" x="26.68%" y="13" text-anchor="start"><tspan class="wp-profile__event">Top of climb</tspan> <tspan class="wp-profile__time">20:16Z</tspan></text><text class="wp-profile__delta" x="26.68%" y="26" text-anchor="start">2 min late</text><circle class="wp-profile__hit" cx="26.18%" cy="28.67%" r="12"/></g><g class="wp-profile__marker" data-passed="false" data-next data-probe="Top of descent: plan 21:35Z, now expected 21:36Z"><line class="wp-profile__leader" x1="77.68%" x2="77.68%" y1="30" y2="26%"/><circle class="wp-profile__dot wp-profile__dot--plan" cx="77.04%" cy="26%" r="3.5"/><circle class="wp-profile__dot wp-profile__dot--est" cx="77.68%" cy="26%" r="2"/><text class="wp-profile__label" x="77.18%" y="13" text-anchor="end"><tspan class="wp-profile__event">Top of descent</tspan> <tspan class="wp-profile__time">21:36Z</tspan></text><text class="wp-profile__delta" x="77.18%" y="26" text-anchor="end">in 44 min</text><circle class="wp-profile__hit" cx="77.68%" cy="26%" r="12"/></g><g class="wp-profile__marker" data-passed="false" data-probe="Landing: plan 22:01Z, now expected 22:02Z"><line class="wp-profile__leader" x1="94.42%" x2="94.42%" y1="30" y2="38"/><circle class="wp-profile__dot wp-profile__dot--plan" cx="93.78%" cy="81%" r="3.5"/><circle class="wp-profile__dot wp-profile__dot--est" cx="94.42%" cy="81%" r="2"/><text class="wp-profile__label" x="93.92%" y="13" text-anchor="end"><tspan class="wp-profile__event">Landing</tspan> <tspan class="wp-profile__time">22:02Z</tspan></text><text class="wp-profile__delta" x="93.92%" y="26" text-anchor="end">estimate, 1 min late</text><circle class="wp-profile__hit" cx="94.42%" cy="81%" r="12"/></g><svg class="wp-profile__aircraft" data-state="stale" x="45.49%" y="28.67%" width="1" height="1" overflow="visible"><g transform="rotate(0)"><path d="M-15.5 -0.9 6.5 -2.6C11 -2.7 14.6 -1.4 16 0.5 14.8 2.2 11.5 2.9 7.5 2.9H-9.5C-12.5 2.9-14.6 1.6-15.5-0.9Z"/><path d="M-15.2-1-18.2-8.6H-14.6L-8.6-1.6Z"/><path d="M-9.5 0.4-16.4 -0.9-17 0.3-12 1.7Z"/><path d="M1.5 1.6-6.2 7.2H-3.4L6.4 1.6Z"/><path d="M-2.2 4.1H1.9A1.25 1.25 0 0 1 1.9 6.6H-2.2Z"/></g></svg><text class="wp-profile__next" x="43.09%" y="43.67%" text-anchor="end"><tspan class="wp-profile__next-k">Last seen</tspan> <tspan class="wp-profile__next-v">20:46Z</tspan></text><g class="wp-profile__probe" hidden><line class="wp-profile__probe-line" x1="0" x2="0" y1="24%" y2="81%"/><circle class="wp-profile__probe-dot" cx="0" cy="0" r="3"/><text class="wp-profile__probe-text" x="0" y="77%" text-anchor="start"></text></g></svg></div><div class="wp-profile__cap wp-profile__cap--arr"><div class="wp-profile__art" aria-hidden="true"><svg class="wp-skyline" viewBox="0 0 400 120" preserveAspectRatio="xMaxYMax slice" focusable="false"><use href="#sky-frankfurt"/></svg></div><span class="wp-anchor"><button type="button" class="wp-profile__airport" aria-expanded="false" aria-controls="f4-cap-arr"><span class="wp-airport"><span class="wp-airport__code">EDDF</span><span class="wp-airport__name">Frankfurt am Main</span></span></button><span class="wp-popover" role="dialog" aria-label="EDDF Frankfurt am Main" id="f4-cap-arr" data-align="end" hidden><span class="wp-popover__title">EDDF · Frankfurt am Main</span><span class="wp-popover__body">Elevation 364 ft. Runways 07L and 25R, 07C and 25C, 07R and 25L, 18. Local time is Zulu plus 1 h.</span></span></span><p class="wp-profile__block"><span class="wp-profile__block-line"><span class="wp-profile__block-name">On blocks</span> <span class="wp-profile__block-time">22:06Z</span></span><span class="wp-profile__block-delta">estimate, 1 min late</span></p></div><button type="button" class="wp-button wp-button--ghost wp-button--icon wp-button--sm wp-profile__record" data-opens="f4-record" aria-haspopup="dialog" aria-label="Flight record"><svg class="wp-icon" aria-hidden="true"><use href="#i-stages"/></svg></button></section>
+
+      <div class="wp-app__banner wp-banner" data-tone="neutral" role="status"><span class="wp-banner__icon"><svg class="wp-icon" aria-hidden="true"><use href="#i-stale"/></svg></span><p class="wp-banner__text"><span class="wp-banner__title">MSFS isn't sending data</span><span class="wp-banner__body">since 20:46Z. Aircraft values below stopped at that moment.</span></p></div>
+
+      <main class="wp-app__main">
+        <div class="wp-app__content wp-board">
+          <div class="wp-board__main">
+            <section class="wp-now-card" aria-labelledby="f4-now">
+            <div class="wp-now-card__head"><span class="wp-badge" data-tone="stale"><svg class="wp-icon" aria-hidden="true"><use href="#i-stale"/></svg>No data</span><span class="wp-now-card__context">Cruise · since 20:46Z</span></div>
+            <h1 class="wp-now-card__title wp-icon-label" id="f4-now"><svg class="wp-icon" aria-hidden="true"><use href="#i-sim"/></svg>MSFS isn't sending data</h1>
+            <div class="wp-now-card__values">
+              <div class="wp-sourced-value wp-sourced-value--stacked" data-state="stale"><span class="wp-sourced-value__label wp-icon-label"><svg class="wp-icon" aria-hidden="true"><use href="#i-clock"/></svg>Last aircraft data</span><span class="wp-sourced-value__value">20:46Z</span><span class="wp-sourced-value__meta"><span class="wp-sourced-value__source">Aircraft</span><span class="wp-sourced-value__age">6 min ago</span><span class="wp-sourced-value__flag"><svg class="wp-icon" aria-hidden="true"><use href="#i-stale"/></svg>Stale</span></span></div>
+            </div>
+            <div class="wp-now-card__foot"><p class="wp-now-card__instruction">Check the sim. If it closed, wayPoint offers to resume after 60 s.</p></div>
+          </section>
+            <div class="wp-tiles" role="list" aria-label="Flight values">
+            <div class="wp-tile" role="listitem" data-state="stale"><div class="wp-sourced-value wp-sourced-value--stacked" data-state="stale"><span class="wp-sourced-value__label wp-icon-label"><svg class="wp-icon" aria-hidden="true"><use href="#i-altitude"/></svg>Altitude</span><span class="wp-sourced-value__value">FL360</span><span class="wp-sourced-value__meta"><span class="wp-sourced-value__source">Aircraft</span><span class="wp-sourced-value__age">6 min ago</span><span class="wp-sourced-value__flag"><svg class="wp-icon" aria-hidden="true"><use href="#i-stale"/></svg>Stale</span></span></div></div>
+            <div class="wp-tile" role="listitem" data-state="stale"><div class="wp-sourced-value wp-sourced-value--stacked" data-state="stale"><span class="wp-sourced-value__label wp-icon-label"><svg class="wp-icon" aria-hidden="true"><use href="#i-speed"/></svg>Ground speed</span><span class="wp-sourced-value__value">451<span class="wp-sourced-value__unit">kt</span></span><span class="wp-sourced-value__meta"><span class="wp-sourced-value__source">Aircraft</span><span class="wp-sourced-value__age">6 min ago</span><span class="wp-sourced-value__flag"><svg class="wp-icon" aria-hidden="true"><use href="#i-stale"/></svg>Stale</span></span></div></div>
+            <div class="wp-tile" role="listitem" data-state="stale"><div class="wp-sourced-value wp-sourced-value--stacked" data-state="stale"><span class="wp-sourced-value__label wp-icon-label"><svg class="wp-icon" aria-hidden="true"><use href="#i-fuel"/></svg>Fuel on board</span><span class="wp-sourced-value__value">6,160<span class="wp-sourced-value__unit">kg</span></span><span class="wp-sourced-value__meta"><span class="wp-sourced-value__source">Aircraft</span><span class="wp-sourced-value__age">6 min ago</span><span class="wp-sourced-value__flag"><svg class="wp-icon" aria-hidden="true"><use href="#i-stale"/></svg>Stale</span></span></div></div>
+            <div class="wp-tile" role="listitem"><div class="wp-sourced-value wp-sourced-value--stacked"><span class="wp-sourced-value__label wp-icon-label"><svg class="wp-icon" aria-hidden="true"><use href="#i-stage-descent"/></svg>Planned top of descent</span><span class="wp-sourced-value__value">21:36Z</span><span class="wp-sourced-value__meta"><span class="wp-sourced-value__source">SimBrief</span><span class="wp-sourced-value__age">made 1 h 50 min ago</span></span></div></div>
+            <div class="wp-tile" role="listitem"><div class="wp-sourced-value wp-sourced-value--stacked wp-sourced-value--text"><span class="wp-sourced-value__label wp-icon-label"><svg class="wp-icon" aria-hidden="true"><use href="#i-radio-tower"/></svg>Network</span><span class="wp-sourced-value__value">On VATSIM</span><span class="wp-sourced-value__meta"><span class="wp-sourced-value__source">VATSIM data</span><span class="wp-sourced-value__age">20 s ago</span></span></div></div>
+          </div>
+          </div>
+          <!-- Aside: the rack's old width now holds the airport and the launcher row -->
+          <div class="wp-board__aside">
+            <article class="wp-city-card" aria-labelledby="f4-city">
+              <div class="wp-city-card__body">
+                <div class="wp-city-card__head">
+                  <p class="wp-city-card__kind"><svg class="wp-icon" aria-hidden="true"><use href="#i-landing"/></svg>Arrival</p>
+                  <h2 class="wp-city-card__city" id="f4-city">Frankfurt</h2>
+                </div>
+                <div class="wp-city-card__facts">
+                  <span class="wp-airport"><span class="wp-airport__code">EDDF</span><span class="wp-airport__name">Frankfurt am Main</span></span>
+                  <span class="wp-city-card__time"><span class="wp-city-card__local">21:52<span class="wp-city-card__unit">local</span></span><span class="wp-city-card__utc">20:52Z</span></span>
+                </div>
+              </div>
+              <div class="wp-city-card__art" aria-hidden="true"><svg class="wp-skyline" viewBox="0 0 400 120" preserveAspectRatio="xMaxYMax slice" focusable="false"><use href="#sky-frankfurt"/></svg></div>
+            </article>
+          </div>
+        </div>
+      </main>
+
+      <aside class="wp-app__side" id="f4-side" aria-label="Tools">
+        <div class="wp-app__sheet-head">
+          <h2 class="wp-app__sheet-title" id="f4-tools-t">Tools</h2>
+          <button type="button" class="wp-button wp-button--ghost wp-button--icon" data-closes="f4-side" aria-label="Close tools"><svg class="wp-icon" aria-hidden="true"><use href="#i-x"/></svg><span class="wp-only-touch">Close</span></button>
+        </div>
+        <section class="wp-tool-rack" aria-labelledby="f4-rack">
+          <div class="wp-tool-rack__head"><h2 class="wp-tool-rack__title" id="f4-rack">Tools</h2><span class="wp-tool-rack__meta">Not all running</span></div>
+          <!-- The full list, in flow order: one state word each. Start times,
+               sources and ages are on demand, not in the list (spec 6.1). -->
+          <ul class="wp-status-list">
+            <li class="wp-status-row wp-status-row--dense" data-status="ok"><span class="wp-icon-tile wp-icon-tile--sm" data-tint="cyan"><svg class="wp-icon" aria-hidden="true"><use href="#i-cloud"/></svg></span><span class="wp-status-row__text"><span class="wp-status-row__name">Active Sky</span><span class="wp-status-row__state"><svg class="wp-icon" aria-hidden="true"><use href="#i-ok"/></svg>Running</span></span></li>
+            <li class="wp-status-row wp-status-row--dense" data-status="stale"><span class="wp-icon-tile wp-icon-tile--sm" data-tint="slate"><svg class="wp-icon" aria-hidden="true"><use href="#i-sim"/></svg></span><span class="wp-status-row__text"><span class="wp-status-row__name">MSFS 2024</span><span class="wp-status-row__state"><svg class="wp-icon" aria-hidden="true"><use href="#i-stale"/></svg>Running</span></span></li>
+            <li class="wp-status-row wp-status-row--dense" data-status="stale"><span class="wp-icon-tile wp-icon-tile--sm" data-tint="azure"><svg class="wp-icon" aria-hidden="true"><use href="#i-plane"/></svg></span><span class="wp-status-row__text"><span class="wp-status-row__name">Fenix A320</span><span class="wp-status-row__state"><svg class="wp-icon" aria-hidden="true"><use href="#i-stale"/></svg>Loaded</span></span></li>
+            <li class="wp-status-row wp-status-row--dense" data-status="ok"><span class="wp-icon-tile wp-icon-tile--sm" data-tint="sand"><svg class="wp-icon" aria-hidden="true"><use href="#i-truck"/></svg></span><span class="wp-status-row__text"><span class="wp-status-row__name">GSX</span><span class="wp-status-row__state"><svg class="wp-icon" aria-hidden="true"><use href="#i-ok"/></svg>Running</span></span></li>
+            <li class="wp-status-row wp-status-row--dense" data-status="ok"><span class="wp-icon-tile wp-icon-tile--sm" data-tint="copper"><svg class="wp-icon" aria-hidden="true"><use href="#i-fuel"/></svg></span><span class="wp-status-row__text"><span class="wp-status-row__name">Any2GSX</span><span class="wp-status-row__state"><svg class="wp-icon" aria-hidden="true"><use href="#i-ok"/></svg>Running</span></span></li>
+            <li class="wp-status-row wp-status-row--dense" data-status="ok"><span class="wp-icon-tile wp-icon-tile--sm" data-tint="indigo"><svg class="wp-icon" aria-hidden="true"><use href="#i-headset"/></svg></span><span class="wp-status-row__text"><span class="wp-status-row__name">vPilot</span><span class="wp-status-row__state"><svg class="wp-icon" aria-hidden="true"><use href="#i-ok"/></svg>Connected</span></span></li>
+            <li class="wp-status-row wp-status-row--dense" data-status="ok"><span class="wp-icon-tile wp-icon-tile--sm" data-tint="rose"><svg class="wp-icon" aria-hidden="true"><use href="#i-pulse"/></svg></span><span class="wp-status-row__text"><span class="wp-status-row__name">vAMSYS Pegasus</span><span class="wp-status-row__state"><svg class="wp-icon" aria-hidden="true"><use href="#i-ok"/></svg>Running</span></span></li>
+            <li class="wp-status-row wp-status-row--dense" data-status="ok"><span class="wp-icon-tile wp-icon-tile--sm" data-tint="olive"><svg class="wp-icon" aria-hidden="true"><use href="#i-route"/></svg></span><span class="wp-status-row__text"><span class="wp-status-row__name">SimBrief</span><span class="wp-status-row__state"><svg class="wp-icon" aria-hidden="true"><use href="#i-ok"/></svg>Plan read</span></span></li>
+            <li class="wp-status-row wp-status-row--dense" data-status="ok"><span class="wp-icon-tile wp-icon-tile--sm" data-tint="teal"><svg class="wp-icon" aria-hidden="true"><use href="#i-radio-tower"/></svg></span><span class="wp-status-row__text"><span class="wp-status-row__name">VATSIM data</span><span class="wp-status-row__state"><svg class="wp-icon" aria-hidden="true"><use href="#i-ok"/></svg>Read</span></span></li>
+          </ul>
+          <div class="wp-tool-rack__foot">
+            <ul class="wp-status-list">
+              <li class="wp-status-row wp-status-row--dense" data-status="paused"><span class="wp-icon-tile wp-icon-tile--sm"><svg class="wp-icon" aria-hidden="true"><use href="#i-record"/></svg></span><span class="wp-status-row__text"><span class="wp-status-row__name">Flight recorder</span><span class="wp-status-row__state"><svg class="wp-icon" aria-hidden="true"><use href="#i-paused"/></svg>Waiting for sim data</span></span></li>
+            </ul>
+          </div>
+        </section>
+      </aside>
+
+      <footer class="wp-app__bar wp-action-bar">
+        <p class="wp-action-bar__next"><span class="wp-action-bar__icon"><svg class="wp-icon" aria-hidden="true"><use href="#i-sim"/></svg></span><span class="wp-action-bar__text">Check MSFS. wayPoint picks up when it sends data again.</span></p>
+        <div class="wp-action-bar__actions"></div>
+      </footer>
+      <div class="wp-app__scrim"></div>
+      <!-- Flight record: the old vertical rail, only here, with aircraft. -->
+      <section class="wp-sheet" id="f4-record" role="dialog" aria-modal="true" aria-labelledby="f4-record-t" hidden>
+        <div class="wp-sheet__head">
+          <div><h2 class="wp-sheet__title" id="f4-record-t">Flight record</h2>
+            <p class="wp-sheet__sub">DNV418 · LBSF to EDDF</p></div>
+          <button type="button" class="wp-button wp-button--ghost wp-button--icon" data-closes="f4-record" aria-label="Close flight record"><svg class="wp-icon" aria-hidden="true"><use href="#i-x"/></svg><span class="wp-only-touch">Close</span></button>
+        </div>
+        <nav class="wp-stage-rail" aria-label="Flight record, in order">
+          <ol class="wp-stage-rail__list">
+            <li class="wp-stage" data-state="done"><div class="wp-stage__row"><span class="wp-stage__marker"><svg class="wp-icon" aria-hidden="true"><use href="#i-stage-prepare"/></svg></span><span class="wp-stage__text"><span class="wp-stage__name">Prepare</span><span class="wp-stage__fact">Started 19:08Z</span></span></div></li>
+            <li class="wp-stage" data-state="done"><div class="wp-stage__row"><span class="wp-stage__marker"><svg class="wp-icon" aria-hidden="true"><use href="#i-stage-taxi-out"/></svg></span><span class="wp-stage__text"><span class="wp-stage__name">Taxi out</span><span class="wp-stage__fact">Off blocks 19:42Z</span></span></div></li>
+            <li class="wp-stage" data-state="done"><div class="wp-stage__row"><span class="wp-stage__marker"><svg class="wp-icon" aria-hidden="true"><use href="#i-stage-climb"/></svg></span><span class="wp-stage__text"><span class="wp-stage__name">Climb</span><span class="wp-stage__fact">Take-off 19:55Z</span></span></div></li>
+            <li class="wp-stage" data-state="current" aria-current="step"><div class="wp-stage__row"><span class="wp-stage__marker"><svg class="wp-icon" aria-hidden="true"><use href="#i-stage-cruise"/></svg></span><span class="wp-stage__text"><span class="wp-stage__name">Cruise</span><span class="wp-stage__fact">Since 20:16Z</span></span><span class="wp-stage__trail"><span class="wp-badge">Now</span></span></div></li>
+            <li class="wp-stage" data-state="upcoming"><div class="wp-stage__row"><span class="wp-stage__marker"><svg class="wp-icon" aria-hidden="true"><use href="#i-stage-descent"/></svg></span><span class="wp-stage__text"><span class="wp-stage__name">Descent</span><span class="wp-stage__fact">Planned top of descent 21:36Z</span></span></div></li>
+            <li class="wp-stage" data-state="upcoming"><div class="wp-stage__row"><span class="wp-stage__marker"><svg class="wp-icon" aria-hidden="true"><use href="#i-stage-approach"/></svg></span><span class="wp-stage__text"><span class="wp-stage__name">Approach</span></span></div></li>
+            <li class="wp-stage" data-state="upcoming"><div class="wp-stage__row"><span class="wp-stage__marker"><svg class="wp-icon" aria-hidden="true"><use href="#i-stage-taxi-in"/></svg></span><span class="wp-stage__text"><span class="wp-stage__name">Taxi in</span></span></div></li>
+            <li class="wp-stage" data-state="upcoming"><div class="wp-stage__row"><span class="wp-stage__marker"><svg class="wp-icon" aria-hidden="true"><use href="#i-stage-on-stand"/></svg></span><span class="wp-stage__text"><span class="wp-stage__name">On stand</span><span class="wp-stage__fact">Planned on blocks 22:05Z</span></span></div></li>
+            <li class="wp-stage" data-state="upcoming"><div class="wp-stage__row"><span class="wp-stage__marker"><svg class="wp-icon" aria-hidden="true"><use href="#i-stage-debrief"/></svg></span><span class="wp-stage__text"><span class="wp-stage__name">Debrief</span></span></div></li>
+          </ol>
+        </nav>
+      </section>
+    </div>
+  </div>
+</section>
+
+</body>
+</html>

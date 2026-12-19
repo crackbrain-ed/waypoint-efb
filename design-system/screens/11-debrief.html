@@ -1,0 +1,682 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>wayPoint EFB · 11 Debrief</title>
+<!--
+  11 · Debrief (product-spec 8.2 This flight, 8.3, 8.5; 7.3 last line; 4.1
+  rows 22 to 24; work-order item C8). It opens at On stand in every scenario.
+  In order: the header (two city cards and the times strip), the landing
+  score and the flight score with their parts, one or two coaching notes,
+  the touchdown card, the approach ribbon from 10 nm, the flown profile
+  over the plan (the profile strip, continued), fuel by phase (hidden with
+  a plain reason on the Fenix), the evening in one line, and Done.
+  wayPoint takes the callsign off VATSIM itself through vPilot's plugin
+  (owner statement 58); the bar says so in its line. Done stays the one
+  primary.
+
+  Frames (?frame=n). The page scrolls, so the full debrief is drawn as
+  five stacked viewports:
+     1 Debrief, top: header and the start of the two scores
+     2 Debrief: the two scores in full
+     3 Debrief: the notes and the touchdown card
+     4 Debrief: the approach ribbon and the two gates
+     5 Debrief: the profile, fuel (can't tell), the evening, Done
+     6 Debrief of the first flight ever (no history)
+     7 Debrief after a go-around and a firm landing in a gusty crosswind
+     8 Debrief on the tablet (1024 x 768 with ?density=touch)
+
+  The example evening (spec 4.1): DNV418, Danube Virtual (made up), Fenix
+  A320 XA-DNA, LBSF Vasil Levski to EDDF Frankfurt am Main, on VATSIM.
+    Plan:   off blocks 19:40Z, take-off 19:52Z, top of climb 20:14Z,
+            top of descent 21:35Z, landing 22:01Z, on blocks 22:05Z.
+    Flown:  off blocks 19:42Z, take-off 19:55Z, top of climb 20:16Z,
+            top of descent 21:36Z, landing 22:04Z, on blocks 22:13Z.
+    Touchdown 22:04Z on 25L: 182 ft/min, about 410 m past the threshold,
+            2 m right, 1.21 g, 4.5 degrees nose up, 0.8 degrees of bank;
+            wind 220 at 14 kt (12 kt head, 7 kt from the left).
+    Approach: level at 2,640 ft to 8.3 nm, then a 3 degree path; 153 kt
+            and still slowing at 1,000 ft (not yet stable), 139 kt and
+            steady at 500 ft (stable).
+    Scores (draft method, spec 8.5): landing 18 + 25 + 15 + 15 + 10 = 83;
+            flight 36 of 40 and 30 of 30, On time and Fuel left out, so
+            66 of 70 = 94, "from 2 of 4 parts".
+  A score never appears without its parts. A part that cannot be measured
+  is left out and said so. Nothing here compares the pilot with anyone
+  else. Every figure opens "How measured"; nothing is printed under it.
+  Words: no en dash, em dash or minus sign anywhere.
+-->
+<script src="screens.js"></script>
+<link rel="stylesheet" href="../tokens.css">
+<link rel="stylesheet" href="../components.css">
+<script src="../icons.js"></script>
+<script src="../skylines.js"></script>
+<style>
+  /* Review frames only (not part of the app). Semantic tokens only. */
+  .frame__label {
+    margin: 0;
+    padding: var(--space-2) var(--space-4);
+    border-top: var(--border-width-strong) solid var(--color-border);
+    background: var(--color-bg-sunken);
+    color: var(--color-text-muted);
+    font-size: var(--type-label-size);
+    line-height: var(--type-label-leading);
+  }
+  .frame__label b { color: var(--color-text); }
+  /* contain: layout makes fixed children (sheets, toasts) stay in the frame */
+  .frame__screen { position: relative; height: 100vh; overflow: hidden; contain: layout paint; }
+  .frame__screen > .wp-app { height: 100%; }
+  html[data-frame] .frame__label { display: none; }
+</style>
+</head>
+<body>
+
+<!-- ============================================================== FRAME 1 -->
+<section class="frame" aria-labelledby="f1">
+  <h2 class="frame__label" id="f1"><b>1 · Debrief, top (C8)</b> · spec 8.2 This flight, 8.5 and 4.1 row 24 · viewport 1 of 5, the page scrolls · the header: the two city cards with their skylines and the times strip (out, off, on, in: planned above actual, the difference in words, the legs between with their durations); then the two scores, parts first and the number second: Landing from all 5 parts (the softest landing is not the best: anywhere in the band is full marks), Flight from 2 of 4 parts (On time left out online, Fuel left out because the Fenix can't be read, each said in place), conditions beside the number, How scored one tap away · the bar: the report ask's result line and Done · 22:19Z</h2>
+  <div class="frame__screen">
+    <div class="wp-app">
+      <nav class="wp-app__nav wp-nav-rail" aria-label="Main">
+        <span class="wp-nav-rail__mark" role="img" aria-label="wayPoint"><svg class="wp-mark" aria-hidden="true"><use href="#wp-mark"/></svg></span>
+        <ul class="wp-nav-rail__list">
+          <li><a class="wp-nav-rail__item" href="13-fly.html?frame=1" aria-current="page"><svg class="wp-icon" aria-hidden="true"><use href="#i-flight"/></svg>Fly</a></li>
+          <li><a class="wp-nav-rail__item" href="14-flows.html?frame=1"><svg class="wp-icon" aria-hidden="true"><use href="#i-flows"/></svg>Flows</a></li>
+          <li><a class="wp-nav-rail__item" href="15-logbook.html?frame=1"><svg class="wp-icon" aria-hidden="true"><use href="#i-logbook"/></svg>Logbook</a></li>
+          <li><a class="wp-nav-rail__item" href="16-settings.html?frame=1"><svg class="wp-icon" aria-hidden="true"><use href="#i-settings"/></svg>Settings</a></li>
+        </ul>
+        <div class="wp-nav-rail__foot" data-status="ok">
+          <svg class="wp-icon" aria-hidden="true"><use href="#i-ok"/></svg>
+          <span class="wp-nav-rail__sim">MSFS 2024</span>
+          <span class="wp-nav-rail__state">Running</span>
+        </div>
+      </nav>
+      <header class="wp-app__header wp-flight-header">
+        <div class="wp-flight-header__id">
+          <span class="wp-flight-header__callsign">DNV418</span>
+          <span class="wp-flight-header__meta wp-only-wide">Fenix A320 · XA-DNA · Danube Virtual</span>
+          <span class="wp-badge wp-flight-header__network" data-status="online"><svg class="wp-icon" aria-hidden="true"><use href="#i-globe"/></svg>On VATSIM</span>
+        </div>
+        <div class="wp-flight-header__end">
+          <div class="wp-clock"><time class="wp-clock__utc" datetime="2026-12-14T22:19:00Z">22:19Z</time></div>
+        </div>
+      </header>
+      <main class="wp-app__main">
+        <div class="wp-app__content wp-page">
+          <section class="wp-panel wp-debrief-head" aria-labelledby="f1-h">
+            <header class="wp-panel__head"><div><h1 class="wp-page__title" id="f1-h">Debrief</h1><p class="wp-panel__sub">DNV418 · Monday 14 December · Fenix A320 XA-DNA · on VATSIM · 806 nm · block time 2 h 31 min, 6 min more than the plan</p></div><div class="wp-panel__tools"><span class="wp-anchor"><button type="button" class="wp-button wp-button--ghost wp-button--sm" aria-expanded="false" aria-controls="f1-m-times"><svg class="wp-icon" aria-hidden="true"><use href="#i-info"/></svg>How measured</button><span class="wp-popover wp-measure" role="dialog" aria-label="How measured: Times" id="f1-m-times" data-align="end" hidden><span class="wp-measure__kicker"><svg class="wp-icon" aria-hidden="true"><use href="#i-info"/></svg>How measured</span><span class="wp-popover__title">Times</span><dl class="wp-measure__rows"><div><dt>Source</dt><dd>wayPoint's recording of the sim; the plan from SimBrief</dd></div><div><dt>Age</dt><dd>This flight</dd></div><div><dt>Method</dt><dd>Off blocks is the parking brake released, take-off and landing are the wheels leaving and meeting the ground, on blocks is parked with engines off. Planned times are the plan's own.</dd></div></dl><span class="wp-popover__footer">On time is not judged online under ATC: holds, slots and vectors are not yours.</span></span></span></div></header>
+            <div class="wp-trip" role="group" aria-label="LBSF to EDDF">
+              <article class="wp-city-card wp-city-card--compact" aria-labelledby="f1-dep"><div class="wp-city-card__body"><div class="wp-city-card__head"><p class="wp-city-card__kind"><svg class="wp-icon" aria-hidden="true"><use href="#i-takeoff"/></svg>Departure</p><h3 class="wp-city-card__city" id="f1-dep">Sofia</h3></div><div class="wp-city-card__facts"><span class="wp-airport"><span class="wp-airport__code">LBSF</span><span class="wp-airport__name">Vasil Levski</span></span><span class="wp-city-card__time"><span class="wp-city-card__local">21:42<span class="wp-city-card__unit">local</span></span></span></div></div><div class="wp-city-card__art" aria-hidden="true"><svg class="wp-skyline" viewBox="0 0 400 120" preserveAspectRatio="xMaxYMax slice" focusable="false"><use href="#sky-sofia"/></svg></div></article>
+              <span class="wp-route__leg wp-trip__leg"><span class="wp-visually-hidden">to</span><svg class="wp-icon" aria-hidden="true"><use href="#i-route-plane"/></svg></span>
+              <article class="wp-city-card wp-city-card--compact" aria-labelledby="f1-arr"><div class="wp-city-card__body"><div class="wp-city-card__head"><p class="wp-city-card__kind"><svg class="wp-icon" aria-hidden="true"><use href="#i-landing"/></svg>Arrival</p><h3 class="wp-city-card__city" id="f1-arr">Frankfurt</h3></div><div class="wp-city-card__facts"><span class="wp-airport"><span class="wp-airport__code">EDDF</span><span class="wp-airport__name">Frankfurt am Main</span></span><span class="wp-city-card__time"><span class="wp-city-card__local">23:13<span class="wp-city-card__unit">local</span></span></span></div></div><div class="wp-city-card__art" aria-hidden="true"><svg class="wp-skyline" viewBox="0 0 400 120" preserveAspectRatio="xMaxYMax slice" focusable="false"><use href="#sky-frankfurt"/></svg></div></article>
+            </div>
+            <div class="wp-answer">
+              <dl class="wp-answer__band" aria-label="The landing at a glance">
+                <div class="wp-answer__item"><dt>Landing rate</dt><dd><span class="wp-answer__value">182</span> ft/min<span class="wp-band-mark" data-band="in">in band</span></dd></div>
+                <div class="wp-answer__item"><dt>Touchdown</dt><dd><span class="wp-answer__value">410</span> m past the threshold</dd></div>
+                <div class="wp-answer__item"><dt>Stable at 500 ft</dt><dd><span class="wp-answer__value">Yes</span></dd></div>
+              </dl>
+              <p class="wp-answer__coach"><svg class="wp-icon" aria-hidden="true"><use href="#i-target"/></svg><span><b>One thing to try.</b> Settle the speed by 1,000 ft; it was still moving there.</span></p>
+            </div>
+            <ol class="wp-times">
+              <li class="wp-times__stop"><span class="wp-times__name"><svg class="wp-icon" aria-hidden="true"><use href="#i-off-blocks"/></svg>Off blocks</span><span class="wp-times__plan"><span>plan</span> 19:40Z</span><span class="wp-times__actual">19:42Z</span><span class="wp-times__delta">2 min late</span></li>
+              <li class="wp-times__leg"><span class="wp-times__dur">13 min</span><span class="wp-times__rule" aria-hidden="true"></span><span class="wp-times__what">Taxi out, plan 12 min</span></li>
+              <li class="wp-times__stop"><span class="wp-times__name"><svg class="wp-icon" aria-hidden="true"><use href="#i-takeoff"/></svg>Take-off</span><span class="wp-times__plan"><span>plan</span> 19:52Z</span><span class="wp-times__actual">19:55Z</span><span class="wp-times__delta">3 min late</span></li>
+              <li class="wp-times__leg"><span class="wp-times__dur">2 h 09 min</span><span class="wp-times__rule" aria-hidden="true"></span><span class="wp-times__what">In the air, as planned</span></li>
+              <li class="wp-times__stop"><span class="wp-times__name"><svg class="wp-icon" aria-hidden="true"><use href="#i-landing"/></svg>Landing</span><span class="wp-times__plan"><span>plan</span> 22:01Z</span><span class="wp-times__actual">22:04Z</span><span class="wp-times__delta">3 min late</span></li>
+              <li class="wp-times__leg"><span class="wp-times__dur">9 min</span><span class="wp-times__rule" aria-hidden="true"></span><span class="wp-times__what">Taxi in, plan 4 min</span></li>
+              <li class="wp-times__stop"><span class="wp-times__name"><svg class="wp-icon" aria-hidden="true"><use href="#i-stand"/></svg>On blocks</span><span class="wp-times__plan"><span>plan</span> 22:05Z</span><span class="wp-times__actual">22:13Z</span><span class="wp-times__delta">8 min late</span></li>
+            </ol>
+          </section>
+          <div class="wp-page__row wp-page__row--stretch">
+            <section class="wp-panel" aria-labelledby="f1-ls-t">
+            <header class="wp-panel__head"><div><h2 class="wp-panel__title" id="f1-ls-t"><svg class="wp-icon" aria-hidden="true"><use href="#i-landing"/></svg>Landing</h2><p class="wp-panel__sub">The parts first, then the number. The softest landing is not the best one.</p></div><div class="wp-panel__tools"><span class="wp-anchor"><button type="button" class="wp-button wp-button--ghost wp-button--sm" aria-expanded="false" aria-controls="f1-ls-m"><svg class="wp-icon" aria-hidden="true"><use href="#i-info"/></svg>How scored</button><span class="wp-popover wp-measure" role="dialog" aria-label="How measured: Landing" id="f1-ls-m" data-align="end" hidden><span class="wp-measure__kicker"><svg class="wp-icon" aria-hidden="true"><use href="#i-info"/></svg>How measured</span><span class="wp-popover__title">Landing</span><dl class="wp-measure__rows"><div><dt>Source</dt><dd>wayPoint's recording of the sim, with runway positions from OurAirports</dd></div><div><dt>Age</dt><dd>This flight, 22:04Z</dd></div><div><dt>Method</dt><dd>Five parts, each shown with its points. The number is their sum. A part that can't be measured is left out and the rest rescaled. Draft method, version 0.1.</dd></div></dl><span class="wp-popover__footer">Never compared with the airline's points or with other pilots.</span></span></span></div></header>
+            <div class="wp-score">
+              <ol class="wp-score__parts" aria-label="Parts">
+                <li class="wp-score__part" data-lost><span class="wp-score__name">Stable at 1,000 ft and 500 ft</span><span class="wp-score__points">18<span class="wp-score__max">of 35</span></span><span class="wp-score__meter wp-score__meter--dots" aria-hidden="true"><i data-on></i><i data-on></i><i data-on></i><i></i><i></i></span><p class="wp-score__why">Stable at 500 ft. At 1,000 ft the speed was still coming back.</p></li>
+                <li class="wp-score__part"><span class="wp-score__name">Landing rate in the healthy band</span><span class="wp-score__points">25<span class="wp-score__max">of 25</span></span><span class="wp-score__meter wp-score__meter--dots" aria-hidden="true"><i data-on></i><i data-on></i><i data-on></i><i data-on></i><i data-on></i></span><p class="wp-score__why">182 ft/min. Anywhere from 100 to 300 ft/min gets full marks.</p></li>
+                <li class="wp-score__part"><span class="wp-score__name">Pitch, bank and G</span><span class="wp-score__points">15<span class="wp-score__max">of 15</span></span><span class="wp-score__meter wp-score__meter--dots" aria-hidden="true"><i data-on></i><i data-on></i><i data-on></i><i data-on></i><i data-on></i></span><p class="wp-score__why">4.5° nose up, 0.8° of bank, 1.21 g: all inside the limits.</p></li>
+                <li class="wp-score__part"><span class="wp-score__name">Touchdown in the aiming zone</span><span class="wp-score__points">15<span class="wp-score__max">of 15</span></span><span class="wp-score__meter wp-score__meter--dots" aria-hidden="true"><i data-on></i><i data-on></i><i data-on></i><i data-on></i><i data-on></i></span><p class="wp-score__why">About 410 m past the threshold; the zone is 300 to 600 m.</p></li>
+                <li class="wp-score__part"><span class="wp-score__name">Centreline</span><span class="wp-score__points">10<span class="wp-score__max">of 10</span></span><span class="wp-score__meter wp-score__meter--dots" aria-hidden="true"><i data-on></i><i data-on></i><i data-on></i><i data-on></i><i data-on></i></span><p class="wp-score__why">About 2 m right. The sim's runway agrees with the reference.</p></li>
+              </ol>
+              <div class="wp-score__total"><span class="wp-score__label">wayPoint score · landing</span><span class="wp-score__number">83<span class="wp-score__of">of 100</span></span><span class="wp-score__from">from all 5 parts</span><ul class="wp-score__cond" aria-label="Conditions"><li><svg class="wp-icon" aria-hidden="true"><use href="#i-wind"/></svg>Crosswind 7 kt from the left, no gusts</li><li><svg class="wp-icon" aria-hidden="true"><use href="#i-cloud"/></svg>Dry, broken at 2,800 ft</li></ul></div>
+            </div>
+          </section>
+            <section class="wp-panel" aria-labelledby="f1-fs-t">
+            <header class="wp-panel__head"><div><h2 class="wp-panel__title" id="f1-fs-t"><svg class="wp-icon" aria-hidden="true"><use href="#i-route"/></svg>Flight</h2><p class="wp-panel__sub">Scored on its own. The landing is not counted again here.</p></div><div class="wp-panel__tools"><span class="wp-anchor"><button type="button" class="wp-button wp-button--ghost wp-button--sm" aria-expanded="false" aria-controls="f1-fs-m"><svg class="wp-icon" aria-hidden="true"><use href="#i-info"/></svg>How scored</button><span class="wp-popover wp-measure" role="dialog" aria-label="How measured: Flight" id="f1-fs-m" data-align="end" hidden><span class="wp-measure__kicker"><svg class="wp-icon" aria-hidden="true"><use href="#i-info"/></svg>How measured</span><span class="wp-popover__title">Flight</span><dl class="wp-measure__rows"><div><dt>Source</dt><dd>wayPoint's recording of the sim against the SimBrief plan</dd></div><div><dt>Age</dt><dd>This flight</dd></div><div><dt>Method</dt><dd>Parts, each shown with its points; a part that can't be measured is left out and the rest rescaled to 100. The landing is scored on its own and not counted again here. Draft method, version 0.1.</dd></div></dl><span class="wp-popover__footer">Never compared with the airline's points or with other pilots.</span></span></span></div></header>
+            <div class="wp-score">
+              <ol class="wp-score__parts" aria-label="Parts">
+                <li class="wp-score__part" data-lost><span class="wp-score__name">Flew the plan</span><span class="wp-score__points">36<span class="wp-score__max">of 40</span></span><span class="wp-score__meter wp-score__meter--dots" aria-hidden="true"><i data-on></i><i data-on></i><i data-on></i><i data-on></i><i data-on></i></span><p class="wp-score__why">Levels as planned. Top of climb 1 min quicker, top of descent 1 min later.</p></li>
+                <li class="wp-score__part"><span class="wp-score__name">Air time against the plan</span><span class="wp-score__points">30<span class="wp-score__max">of 30</span></span><span class="wp-score__meter wp-score__meter--dots" aria-hidden="true"><i data-on></i><i data-on></i><i data-on></i><i data-on></i><i data-on></i></span><p class="wp-score__why">2 h 09 min, as planned, with 4 kt more headwind than the plan.</p></li>
+                <li class="wp-score__part" data-state="left-out"><span class="wp-score__name">On time</span><span class="wp-score__points"><svg class="wp-icon" aria-hidden="true"><use href="#i-unknown"/></svg>Left out</span><span class="wp-score__meter wp-score__meter--dots" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><p class="wp-score__why">Online under ATC, holds, slots and vectors are not yours.</p></li>
+                <li class="wp-score__part" data-state="left-out"><span class="wp-score__name">Fuel burn against the plan</span><span class="wp-score__points"><svg class="wp-icon" aria-hidden="true"><use href="#i-unknown"/></svg>Left out</span><span class="wp-score__meter wp-score__meter--dots" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><p class="wp-score__why">wayPoint can't read fuel on the Fenix A320 yet.</p></li>
+              </ol>
+              <div class="wp-score__total"><span class="wp-score__label">wayPoint score · flight</span><span class="wp-score__number">94<span class="wp-score__of">of 100</span></span><span class="wp-score__from">from 2 of 4 parts</span><ul class="wp-score__cond" aria-label="Conditions"><li><svg class="wp-icon" aria-hidden="true"><use href="#i-globe"/></svg>On VATSIM, under ATC</li><li><svg class="wp-icon" aria-hidden="true"><use href="#i-wind"/></svg>Headwind 30 kt in cruise, plan 26 kt</li></ul></div>
+            </div>
+          </section>
+          </div>
+        </div>
+      </main>
+      <footer class="wp-app__bar wp-action-bar">
+        <p class="wp-action-bar__next"><span class="wp-action-bar__icon"><svg class="wp-icon" aria-hidden="true"><use href="#i-eye-off"/></svg></span><span class="wp-action-bar__text">Report checked at 22:16Z, as you told wayPoint. wayPoint is taking DNV418 off VATSIM through vPilot's plugin. Done stores this flight.</span></p>
+        <div class="wp-action-bar__actions"><button type="button" class="wp-button wp-button--ghost"><svg class="wp-icon" aria-hidden="true"><use href="#i-external"/></svg>Open report page</button><button type="button" class="wp-button wp-button--primary wp-button--lg" data-goto="12-insights.html?frame=10">Done</button></div>
+      </footer>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================== FRAME 2 -->
+<section class="frame" aria-labelledby="f2">
+  <h2 class="frame__label" id="f2"><b>2 · Debrief, the two scores (C8)</b> · spec 8.5 · viewport 2 of 5 · both scores in full, parts first and the number second, a part that can't be measured left out and said so · conditions beside each number; the method and its version one tap away under How scored</h2>
+  <div class="frame__screen">
+    <div class="wp-app">
+      <nav class="wp-app__nav wp-nav-rail" aria-label="Main">
+        <span class="wp-nav-rail__mark" role="img" aria-label="wayPoint"><svg class="wp-mark" aria-hidden="true"><use href="#wp-mark"/></svg></span>
+        <ul class="wp-nav-rail__list">
+          <li><a class="wp-nav-rail__item" href="13-fly.html?frame=1" aria-current="page"><svg class="wp-icon" aria-hidden="true"><use href="#i-flight"/></svg>Fly</a></li>
+          <li><a class="wp-nav-rail__item" href="14-flows.html?frame=1"><svg class="wp-icon" aria-hidden="true"><use href="#i-flows"/></svg>Flows</a></li>
+          <li><a class="wp-nav-rail__item" href="15-logbook.html?frame=1"><svg class="wp-icon" aria-hidden="true"><use href="#i-logbook"/></svg>Logbook</a></li>
+          <li><a class="wp-nav-rail__item" href="16-settings.html?frame=1"><svg class="wp-icon" aria-hidden="true"><use href="#i-settings"/></svg>Settings</a></li>
+        </ul>
+        <div class="wp-nav-rail__foot" data-status="ok">
+          <svg class="wp-icon" aria-hidden="true"><use href="#i-ok"/></svg>
+          <span class="wp-nav-rail__sim">MSFS 2024</span>
+          <span class="wp-nav-rail__state">Running</span>
+        </div>
+      </nav>
+      <header class="wp-app__header wp-flight-header">
+        <div class="wp-flight-header__id">
+          <span class="wp-flight-header__callsign">DNV418</span>
+          <span class="wp-flight-header__meta wp-only-wide">Fenix A320 · XA-DNA · Danube Virtual</span>
+          <span class="wp-badge wp-flight-header__network" data-status="online"><svg class="wp-icon" aria-hidden="true"><use href="#i-globe"/></svg>On VATSIM</span>
+        </div>
+        <div class="wp-flight-header__end">
+          <div class="wp-clock"><time class="wp-clock__utc" datetime="2026-12-14T22:19:00Z">22:19Z</time></div>
+        </div>
+      </header>
+      <main class="wp-app__main">
+        <div class="wp-app__content wp-page">
+          <div class="wp-page__row wp-page__row--stretch">
+            <section class="wp-panel" aria-labelledby="f2-ls-t">
+            <header class="wp-panel__head"><div><h2 class="wp-panel__title" id="f2-ls-t"><svg class="wp-icon" aria-hidden="true"><use href="#i-landing"/></svg>Landing</h2><p class="wp-panel__sub">The parts first, then the number. The softest landing is not the best one.</p></div><div class="wp-panel__tools"><span class="wp-anchor"><button type="button" class="wp-button wp-button--ghost wp-button--sm" aria-expanded="false" aria-controls="f2-ls-m"><svg class="wp-icon" aria-hidden="true"><use href="#i-info"/></svg>How scored</button><span class="wp-popover wp-measure" role="dialog" aria-label="How measured: Landing" id="f2-ls-m" data-align="end" hidden><span class="wp-measure__kicker"><svg class="wp-icon" aria-hidden="true"><use href="#i-info"/></svg>How measured</span><span class="wp-popover__title">Landing</span><dl class="wp-measure__rows"><div><dt>Source</dt><dd>wayPoint's recording of the sim, with runway positions from OurAirports</dd></div><div><dt>Age</dt><dd>This flight, 22:04Z</dd></div><div><dt>Method</dt><dd>Five parts, each shown with its points. The number is their sum. A part that can't be measured is left out and the rest rescaled. Draft method, version 0.1.</dd></div></dl><span class="wp-popover__footer">Never compared with the airline's points or with other pilots.</span></span></span></div></header>
+            <div class="wp-score">
+              <ol class="wp-score__parts" aria-label="Parts">
+                <li class="wp-score__part" data-lost><span class="wp-score__name">Stable at 1,000 ft and 500 ft</span><span class="wp-score__points">18<span class="wp-score__max">of 35</span></span><span class="wp-score__meter wp-score__meter--dots" aria-hidden="true"><i data-on></i><i data-on></i><i data-on></i><i></i><i></i></span><p class="wp-score__why">Stable at 500 ft. At 1,000 ft the speed was still coming back.</p></li>
+                <li class="wp-score__part"><span class="wp-score__name">Landing rate in the healthy band</span><span class="wp-score__points">25<span class="wp-score__max">of 25</span></span><span class="wp-score__meter wp-score__meter--dots" aria-hidden="true"><i data-on></i><i data-on></i><i data-on></i><i data-on></i><i data-on></i></span><p class="wp-score__why">182 ft/min. Anywhere from 100 to 300 ft/min gets full marks.</p></li>
+                <li class="wp-score__part"><span class="wp-score__name">Pitch, bank and G</span><span class="wp-score__points">15<span class="wp-score__max">of 15</span></span><span class="wp-score__meter wp-score__meter--dots" aria-hidden="true"><i data-on></i><i data-on></i><i data-on></i><i data-on></i><i data-on></i></span><p class="wp-score__why">4.5° nose up, 0.8° of bank, 1.21 g: all inside the limits.</p></li>
+                <li class="wp-score__part"><span class="wp-score__name">Touchdown in the aiming zone</span><span class="wp-score__points">15<span class="wp-score__max">of 15</span></span><span class="wp-score__meter wp-score__meter--dots" aria-hidden="true"><i data-on></i><i data-on></i><i data-on></i><i data-on></i><i data-on></i></span><p class="wp-score__why">About 410 m past the threshold; the zone is 300 to 600 m.</p></li>
+                <li class="wp-score__part"><span class="wp-score__name">Centreline</span><span class="wp-score__points">10<span class="wp-score__max">of 10</span></span><span class="wp-score__meter wp-score__meter--dots" aria-hidden="true"><i data-on></i><i data-on></i><i data-on></i><i data-on></i><i data-on></i></span><p class="wp-score__why">About 2 m right. The sim's runway agrees with the reference.</p></li>
+              </ol>
+              <div class="wp-score__total"><span class="wp-score__label">wayPoint score · landing</span><span class="wp-score__number">83<span class="wp-score__of">of 100</span></span><span class="wp-score__from">from all 5 parts</span><ul class="wp-score__cond" aria-label="Conditions"><li><svg class="wp-icon" aria-hidden="true"><use href="#i-wind"/></svg>Crosswind 7 kt from the left, no gusts</li><li><svg class="wp-icon" aria-hidden="true"><use href="#i-cloud"/></svg>Dry, broken at 2,800 ft</li></ul></div>
+            </div>
+          </section>
+            <section class="wp-panel" aria-labelledby="f2-fs-t">
+            <header class="wp-panel__head"><div><h2 class="wp-panel__title" id="f2-fs-t"><svg class="wp-icon" aria-hidden="true"><use href="#i-route"/></svg>Flight</h2><p class="wp-panel__sub">Scored on its own. The landing is not counted again here.</p></div><div class="wp-panel__tools"><span class="wp-anchor"><button type="button" class="wp-button wp-button--ghost wp-button--sm" aria-expanded="false" aria-controls="f2-fs-m"><svg class="wp-icon" aria-hidden="true"><use href="#i-info"/></svg>How scored</button><span class="wp-popover wp-measure" role="dialog" aria-label="How measured: Flight" id="f2-fs-m" data-align="end" hidden><span class="wp-measure__kicker"><svg class="wp-icon" aria-hidden="true"><use href="#i-info"/></svg>How measured</span><span class="wp-popover__title">Flight</span><dl class="wp-measure__rows"><div><dt>Source</dt><dd>wayPoint's recording of the sim against the SimBrief plan</dd></div><div><dt>Age</dt><dd>This flight</dd></div><div><dt>Method</dt><dd>Parts, each shown with its points; a part that can't be measured is left out and the rest rescaled to 100. The landing is scored on its own and not counted again here. Draft method, version 0.1.</dd></div></dl><span class="wp-popover__footer">Never compared with the airline's points or with other pilots.</span></span></span></div></header>
+            <div class="wp-score">
+              <ol class="wp-score__parts" aria-label="Parts">
+                <li class="wp-score__part" data-lost><span class="wp-score__name">Flew the plan</span><span class="wp-score__points">36<span class="wp-score__max">of 40</span></span><span class="wp-score__meter wp-score__meter--dots" aria-hidden="true"><i data-on></i><i data-on></i><i data-on></i><i data-on></i><i data-on></i></span><p class="wp-score__why">Levels as planned. Top of climb 1 min quicker, top of descent 1 min later.</p></li>
+                <li class="wp-score__part"><span class="wp-score__name">Air time against the plan</span><span class="wp-score__points">30<span class="wp-score__max">of 30</span></span><span class="wp-score__meter wp-score__meter--dots" aria-hidden="true"><i data-on></i><i data-on></i><i data-on></i><i data-on></i><i data-on></i></span><p class="wp-score__why">2 h 09 min, as planned, with 4 kt more headwind than the plan.</p></li>
+                <li class="wp-score__part" data-state="left-out"><span class="wp-score__name">On time</span><span class="wp-score__points"><svg class="wp-icon" aria-hidden="true"><use href="#i-unknown"/></svg>Left out</span><span class="wp-score__meter wp-score__meter--dots" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><p class="wp-score__why">Online under ATC, holds, slots and vectors are not yours.</p></li>
+                <li class="wp-score__part" data-state="left-out"><span class="wp-score__name">Fuel burn against the plan</span><span class="wp-score__points"><svg class="wp-icon" aria-hidden="true"><use href="#i-unknown"/></svg>Left out</span><span class="wp-score__meter wp-score__meter--dots" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><p class="wp-score__why">wayPoint can't read fuel on the Fenix A320 yet.</p></li>
+              </ol>
+              <div class="wp-score__total"><span class="wp-score__label">wayPoint score · flight</span><span class="wp-score__number">94<span class="wp-score__of">of 100</span></span><span class="wp-score__from">from 2 of 4 parts</span><ul class="wp-score__cond" aria-label="Conditions"><li><svg class="wp-icon" aria-hidden="true"><use href="#i-globe"/></svg>On VATSIM, under ATC</li><li><svg class="wp-icon" aria-hidden="true"><use href="#i-wind"/></svg>Headwind 30 kt in cruise, plan 26 kt</li></ul></div>
+            </div>
+          </section>
+          </div>
+        </div>
+      </main>
+      <footer class="wp-app__bar wp-action-bar">
+        <p class="wp-action-bar__next"><span class="wp-action-bar__icon"><svg class="wp-icon" aria-hidden="true"><use href="#i-eye-off"/></svg></span><span class="wp-action-bar__text">Report checked at 22:16Z, as you told wayPoint. wayPoint is taking DNV418 off VATSIM through vPilot's plugin. Done stores this flight.</span></p>
+        <div class="wp-action-bar__actions"><button type="button" class="wp-button wp-button--ghost"><svg class="wp-icon" aria-hidden="true"><use href="#i-external"/></svg>Open report page</button><button type="button" class="wp-button wp-button--primary wp-button--lg" data-goto="12-insights.html?frame=10">Done</button></div>
+      </footer>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================== FRAME 3 -->
+<section class="frame" aria-labelledby="f3">
+  <h2 class="frame__label" id="f3"><b>3 · Debrief, the notes and the touchdown (C8)</b> · spec 8.3 and 8.2 · viewport 3 of 5 · at most two notes in the spec's voice: one thing that went well, one thing to try, each with one line against the pilot's own history; a topic can be muted for 30 days or for good (its numbers stay) · the touchdown card: the rate large, the runway from above with the touchdown dot, the aiming zone, the offset from the centreline and the wind as an arrow with its head and cross parts; every figure is a button that opens How measured; distances say about</h2>
+  <div class="frame__screen">
+    <div class="wp-app">
+      <nav class="wp-app__nav wp-nav-rail" aria-label="Main">
+        <span class="wp-nav-rail__mark" role="img" aria-label="wayPoint"><svg class="wp-mark" aria-hidden="true"><use href="#wp-mark"/></svg></span>
+        <ul class="wp-nav-rail__list">
+          <li><a class="wp-nav-rail__item" href="13-fly.html?frame=1" aria-current="page"><svg class="wp-icon" aria-hidden="true"><use href="#i-flight"/></svg>Fly</a></li>
+          <li><a class="wp-nav-rail__item" href="14-flows.html?frame=1"><svg class="wp-icon" aria-hidden="true"><use href="#i-flows"/></svg>Flows</a></li>
+          <li><a class="wp-nav-rail__item" href="15-logbook.html?frame=1"><svg class="wp-icon" aria-hidden="true"><use href="#i-logbook"/></svg>Logbook</a></li>
+          <li><a class="wp-nav-rail__item" href="16-settings.html?frame=1"><svg class="wp-icon" aria-hidden="true"><use href="#i-settings"/></svg>Settings</a></li>
+        </ul>
+        <div class="wp-nav-rail__foot" data-status="ok">
+          <svg class="wp-icon" aria-hidden="true"><use href="#i-ok"/></svg>
+          <span class="wp-nav-rail__sim">MSFS 2024</span>
+          <span class="wp-nav-rail__state">Running</span>
+        </div>
+      </nav>
+      <header class="wp-app__header wp-flight-header">
+        <div class="wp-flight-header__id">
+          <span class="wp-flight-header__callsign">DNV418</span>
+          <span class="wp-flight-header__meta wp-only-wide">Fenix A320 · XA-DNA · Danube Virtual</span>
+          <span class="wp-badge wp-flight-header__network" data-status="online"><svg class="wp-icon" aria-hidden="true"><use href="#i-globe"/></svg>On VATSIM</span>
+        </div>
+        <div class="wp-flight-header__end">
+          <div class="wp-clock"><time class="wp-clock__utc" datetime="2026-12-14T22:19:00Z">22:19Z</time></div>
+        </div>
+      </header>
+      <main class="wp-app__main">
+        <div class="wp-app__content wp-page">
+          <div class="wp-page__row wp-page__row--stretch">
+            <article class="wp-coach" data-kind="good" aria-labelledby="f3-c1-k">
+              <span class="wp-coach__mark"><svg class="wp-icon" aria-hidden="true"><use href="#i-star"/></svg></span>
+              <p class="wp-coach__kicker" id="f3-c1-k">Went well</p>
+              
+              <p class="wp-coach__line">Smooth and on the centreline: 2 m right of it at 182 ft/min. A tidy arrival into EDDF.</p>
+              <p class="wp-coach__history">That is 9 landings in a row inside your healthy band.</p>
+            </article>
+            <article class="wp-coach" data-kind="try" aria-labelledby="f3-c2-k">
+              <span class="wp-coach__mark"><svg class="wp-icon" aria-hidden="true"><use href="#i-target"/></svg></span>
+              <p class="wp-coach__kicker" id="f3-c2-k">One thing to try</p>
+              <div class="wp-coach__tools"><span class="wp-anchor"><button type="button" class="wp-button wp-button--ghost wp-button--sm" aria-haspopup="menu" aria-controls="f3-c2-mute" aria-expanded="false"><svg class="wp-icon" aria-hidden="true"><use href="#i-mute"/></svg>Mute</button><div class="wp-menu" id="f3-c2-mute" role="menu" aria-label="Mute this topic" data-align="end" hidden><div class="wp-menu__label">Approach speed notes: the numbers stay</div><button type="button" class="wp-menu__item" role="menuitem">Mute for 30 days</button><button type="button" class="wp-menu__item" role="menuitem">Mute for good</button></div></span></div>
+              <p class="wp-coach__line">Tonight's approach was fast until 500 ft. Next time, try slowing a little earlier, before the glide path.</p>
+              <p class="wp-coach__history">You were stable by 1,000 ft on 4 of your last 5 approaches. It is your focus goal.</p>
+            </article>
+          </div>
+          <section class="wp-panel" aria-labelledby="f3-td">
+            <header class="wp-panel__head"><div><h2 class="wp-panel__title" id="f3-td"><svg class="wp-icon" aria-hidden="true"><use href="#i-landing"/></svg>Touchdown</h2><p class="wp-panel__sub">Runway 25L at EDDF, 22:04Z</p></div><div class="wp-panel__tools"><span class="wp-anchor"><button type="button" class="wp-button wp-button--ghost wp-button--sm" aria-expanded="false" aria-controls="f3-m-td"><svg class="wp-icon" aria-hidden="true"><use href="#i-info"/></svg>How measured</button><span class="wp-popover wp-measure" role="dialog" aria-label="How measured: Touchdown" id="f3-m-td" data-align="end" hidden><span class="wp-measure__kicker"><svg class="wp-icon" aria-hidden="true"><use href="#i-info"/></svg>How measured</span><span class="wp-popover__title">Touchdown</span><dl class="wp-measure__rows"><div><dt>Source</dt><dd>MSFS, recorded by wayPoint: a burst of frames around the first wheel contact</dd></div><div><dt>Age</dt><dd>22:04Z</dd></div><div><dt>Method</dt><dd>Rate, G, pitch and bank are the sim's own values at main wheel contact. The point is the touchdown position against the runway in OurAirports.</dd></div></dl><span class="wp-popover__footer">Runway positions can differ from add-on scenery, so distances say about. The airline's tracker measures differently and may show another rate.</span></span></span></div></header>
+            <div class="wp-touchdown">
+              <div class="wp-touchdown__lead">
+                <div class="wp-vital wp-vital--lead"><span class="wp-anchor"><button type="button" class="wp-vital__main" aria-expanded="false" aria-controls="f3-m-rate"><span class="wp-vital__label"><svg class="wp-icon" aria-hidden="true"><use href="#i-vertical-speed"/></svg>Landing rate</span><span class="wp-vital__value">182<span class="wp-vital__unit">ft/min</span></span><span class="wp-visually-hidden">. How measured</span></button><span class="wp-popover wp-measure" role="dialog" aria-label="How measured: Landing rate" id="f3-m-rate" hidden><span class="wp-measure__kicker"><svg class="wp-icon" aria-hidden="true"><use href="#i-info"/></svg>How measured</span><span class="wp-popover__title">Landing rate</span><dl class="wp-measure__rows"><div><dt>Source</dt><dd>MSFS, recorded by wayPoint at touchdown</dd></div><div><dt>Age</dt><dd>22:04Z</dd></div><div><dt>Method</dt><dd>Vertical speed at the moment the main wheels touched.</dd></div></dl><span class="wp-popover__footer">Your airline's tracker may show a different figure: it measures in its own way.</span></span></span></div>
+                <p class="wp-touchdown__say"><b>Inside the healthy band</b>, 100 to 300 ft/min. Anywhere in the band is a good landing; softer is not better.</p>
+              </div>
+              <figure class="wp-chart"><div class="wp-chart__plot"><svg class="wp-chart__svg" role="img" aria-label="Runway 25L seen from above, the first 1,200 m. Touchdown about 410 m past the threshold, inside the aiming zone of 300 to 600 m, about 2 m right of the centreline. Wind 220 degrees at 14 knots: 12 knots headwind, 7 knots from the left." width="100%" height="100%" focusable="false"><svg class="wp-chart__lines" x="0" y="0" width="100%" height="100%" viewBox="0 0 1000 100" preserveAspectRatio="none"></svg><rect class="wp-runway__strip" x="3.1%" y="36.75%" width="98.9%" height="22.5%"/><rect class="wp-runway__keys" x="3.72%" y="54.9%" width="2.33%" height="2.1%"/><rect class="wp-runway__keys" x="3.72%" y="51.3%" width="2.33%" height="2.1%"/><rect class="wp-runway__keys" x="3.72%" y="47.7%" width="2.33%" height="2.1%"/><rect class="wp-runway__keys" x="3.72%" y="44.1%" width="2.33%" height="2.1%"/><rect class="wp-runway__keys" x="3.72%" y="40.5%" width="2.33%" height="2.1%"/><rect class="wp-runway__keys" x="3.72%" y="36.9%" width="2.33%" height="2.1%"/><text class="wp-runway__number" x="10.47%" y="48%" dy="4" text-anchor="middle">25L</text><rect class="wp-runway__aim" x="26.36%" y="36.75%" width="23.26%" height="22.5%"/><line class="wp-runway__paint" stroke-dasharray="14 10" x1="14.73%" x2="102%" y1="48%" y2="48%"/><text class="wp-chart__note wp-chart__note--quiet" x="37.98%" y="36.75%" dy="-6" text-anchor="middle">Aiming zone</text><line class="wp-chart__axis" x1="3.1%" x2="3.1%" y1="59.25%" y2="64.25%"/><text class="wp-chart__tick" x="3.1%" y="64.25%" dy="14" text-anchor="start">0</text><line class="wp-chart__axis" x1="26.36%" x2="26.36%" y1="59.25%" y2="64.25%"/><text class="wp-chart__tick" x="26.36%" y="64.25%" dy="14" text-anchor="middle">300</text><line class="wp-chart__axis" x1="49.61%" x2="49.61%" y1="59.25%" y2="64.25%"/><text class="wp-chart__tick" x="49.61%" y="64.25%" dy="14" text-anchor="middle">600</text><line class="wp-chart__axis" x1="72.87%" x2="72.87%" y1="59.25%" y2="64.25%"/><text class="wp-chart__tick" x="72.87%" y="64.25%" dy="14" text-anchor="middle">900</text><line class="wp-chart__axis" x1="96.12%" x2="96.12%" y1="59.25%" y2="64.25%"/><text class="wp-chart__tick" x="96.12%" y="64.25%" dy="14" text-anchor="middle">1,200 m</text><line class="wp-chart__leader" x1="34.88%" x2="34.88%" y1="49%" y2="64.25%" transform="translate(0 16)"/><circle class="wp-runway__ring" cx="34.88%" cy="49%" r="9"/><circle class="wp-runway__touch" cx="34.88%" cy="49%" r="5"/><text class="wp-chart__note" x="34.88%" y="64.25%" dy="32" text-anchor="middle">410 m, 2 m right</text><svg x="84%" y="15%" width="1" height="1" overflow="visible"><g transform="rotate(152)"><path class="wp-runway__wind" d="M-16 0H14M7-6 14 0 7 6"/></g></svg><text class="wp-chart__note" x="81%" y="11%" text-anchor="end">Wind 220° at 14 kt</text><text class="wp-chart__note wp-chart__note--quiet" x="81%" y="11%" dy="16" text-anchor="end">12 kt head, 7 kt from the left</text><text class="wp-chart__note wp-chart__note--quiet" x="0.4%" y="11%">Landing direction</text><svg x="0.6%" y="20%" width="1" height="1" overflow="visible"><path class="wp-runway__paint" d="M0 0H40M33-5 40 0 33 5"/></svg></svg></div><figcaption class="wp-chart__caption">The first 1,200 m of 4,000 m. Width is drawn to scale with the runway's 45 m, not with its length.</figcaption></figure>
+              <div class="wp-stats wp-stats--sm">
+                <div class="wp-vital"><span class="wp-anchor"><button type="button" class="wp-vital__main" aria-expanded="false" aria-controls="f3-m-point"><span class="wp-vital__label"><svg class="wp-icon" aria-hidden="true"><use href="#i-runway"/></svg>Touchdown point</span><span class="wp-vital__value">410<span class="wp-vital__unit">m</span></span><span class="wp-visually-hidden">. How measured</span></button><span class="wp-popover wp-measure" role="dialog" aria-label="How measured: Touchdown point" id="f3-m-point" hidden><span class="wp-measure__kicker"><svg class="wp-icon" aria-hidden="true"><use href="#i-info"/></svg>How measured</span><span class="wp-popover__title">Touchdown point</span><dl class="wp-measure__rows"><div><dt>Source</dt><dd>MSFS touchdown position; runway threshold from OurAirports</dd></div><div><dt>Age</dt><dd>22:04Z</dd></div><div><dt>Method</dt><dd>Distance along the runway from the threshold to the touchdown point.</dd></div></dl><span class="wp-popover__footer">About: add-on scenery can place the runway a little differently.</span></span></span><p class="wp-vital__plan">past the threshold, about</p></div>
+                <div class="wp-vital"><span class="wp-anchor"><button type="button" class="wp-vital__main" aria-expanded="false" aria-controls="f3-m-centre"><span class="wp-vital__label"><svg class="wp-icon" aria-hidden="true"><use href="#i-target"/></svg>Centreline</span><span class="wp-vital__value">2<span class="wp-vital__unit">m</span></span><span class="wp-visually-hidden">. How measured</span></button><span class="wp-popover wp-measure" role="dialog" aria-label="How measured: Centreline" id="f3-m-centre" hidden><span class="wp-measure__kicker"><svg class="wp-icon" aria-hidden="true"><use href="#i-info"/></svg>How measured</span><span class="wp-popover__title">Centreline</span><dl class="wp-measure__rows"><div><dt>Source</dt><dd>MSFS touchdown position; runway centreline from OurAirports</dd></div><div><dt>Age</dt><dd>22:04Z</dd></div><div><dt>Method</dt><dd>Distance from the centreline at touchdown, left or right as seen from the cockpit.</dd></div></dl><span class="wp-popover__footer">About: add-on scenery can place the runway a little differently.</span></span></span><p class="wp-vital__plan">right of it, about</p></div>
+                <div class="wp-vital"><span class="wp-anchor"><button type="button" class="wp-vital__main" aria-expanded="false" aria-controls="f3-m-g"><span class="wp-vital__label"><svg class="wp-icon" aria-hidden="true"><use href="#i-pulse"/></svg>G at touchdown</span><span class="wp-vital__value">1.21<span class="wp-vital__unit">g</span></span><span class="wp-visually-hidden">. How measured</span></button><span class="wp-popover wp-measure" role="dialog" aria-label="How measured: G at touchdown" id="f3-m-g" hidden><span class="wp-measure__kicker"><svg class="wp-icon" aria-hidden="true"><use href="#i-info"/></svg>How measured</span><span class="wp-popover__title">G at touchdown</span><dl class="wp-measure__rows"><div><dt>Source</dt><dd>MSFS, recorded by wayPoint</dd></div><div><dt>Age</dt><dd>22:04Z</dd></div><div><dt>Method</dt><dd>The highest G in the second after the main wheels touched.</dd></div></dl></span></span><p class="wp-vital__plan">inside the limit</p></div>
+                <div class="wp-vital"><span class="wp-anchor"><button type="button" class="wp-vital__main" aria-expanded="false" aria-controls="f3-m-pitch"><span class="wp-vital__label"><svg class="wp-icon" aria-hidden="true"><use href="#i-stage-climb"/></svg>Pitch</span><span class="wp-vital__value">4.5<span class="wp-vital__unit">°</span></span><span class="wp-visually-hidden">. How measured</span></button><span class="wp-popover wp-measure" role="dialog" aria-label="How measured: Pitch" id="f3-m-pitch" hidden><span class="wp-measure__kicker"><svg class="wp-icon" aria-hidden="true"><use href="#i-info"/></svg>How measured</span><span class="wp-popover__title">Pitch</span><dl class="wp-measure__rows"><div><dt>Source</dt><dd>MSFS, recorded by wayPoint at touchdown</dd></div><div><dt>Age</dt><dd>22:04Z</dd></div><div><dt>Method</dt><dd>Pitch of the aircraft at main wheel contact.</dd></div></dl></span></span><p class="wp-vital__plan">nose up</p></div>
+                <div class="wp-vital"><span class="wp-anchor"><button type="button" class="wp-vital__main" aria-expanded="false" aria-controls="f3-m-bank"><span class="wp-vital__label"><svg class="wp-icon" aria-hidden="true"><use href="#i-refresh"/></svg>Bank</span><span class="wp-vital__value">0.8<span class="wp-vital__unit">°</span></span><span class="wp-visually-hidden">. How measured</span></button><span class="wp-popover wp-measure" role="dialog" aria-label="How measured: Bank" id="f3-m-bank" hidden><span class="wp-measure__kicker"><svg class="wp-icon" aria-hidden="true"><use href="#i-info"/></svg>How measured</span><span class="wp-popover__title">Bank</span><dl class="wp-measure__rows"><div><dt>Source</dt><dd>MSFS, recorded by wayPoint at touchdown</dd></div><div><dt>Age</dt><dd>22:04Z</dd></div><div><dt>Method</dt><dd>Bank of the aircraft at main wheel contact.</dd></div></dl></span></span><p class="wp-vital__plan">left wing low</p></div>
+                <div class="wp-vital"><span class="wp-anchor"><button type="button" class="wp-vital__main" aria-expanded="false" aria-controls="f3-m-wind"><span class="wp-vital__label"><svg class="wp-icon" aria-hidden="true"><use href="#i-wind"/></svg>Wind</span><span class="wp-vital__value">12<span class="wp-vital__unit">kt head</span></span><span class="wp-visually-hidden">. How measured</span></button><span class="wp-popover wp-measure" role="dialog" aria-label="How measured: Wind" id="f3-m-wind" data-align="end" hidden><span class="wp-measure__kicker"><svg class="wp-icon" aria-hidden="true"><use href="#i-info"/></svg>How measured</span><span class="wp-popover__title">Wind</span><dl class="wp-measure__rows"><div><dt>Source</dt><dd>MSFS, the wind the aircraft flew in; runway heading from OurAirports</dd></div><div><dt>Age</dt><dd>22:04Z</dd></div><div><dt>Method</dt><dd>The sim's wind at touchdown, split along and across runway 25L (248°). The METAR is shown beside it and can differ from the sim.</dd></div></dl></span></span><p class="wp-vital__plan">7 kt from the left. METAR 21:50Z: 220° at 14 kt</p></div>
+              </div>
+            </div>
+          </section>
+        </div>
+      </main>
+      <footer class="wp-app__bar wp-action-bar">
+        <p class="wp-action-bar__next"><span class="wp-action-bar__icon"><svg class="wp-icon" aria-hidden="true"><use href="#i-eye-off"/></svg></span><span class="wp-action-bar__text">Report checked at 22:16Z, as you told wayPoint. wayPoint is taking DNV418 off VATSIM through vPilot's plugin. Done stores this flight.</span></p>
+        <div class="wp-action-bar__actions"><button type="button" class="wp-button wp-button--ghost"><svg class="wp-icon" aria-hidden="true"><use href="#i-external"/></svg>Open report page</button><button type="button" class="wp-button wp-button--primary wp-button--lg" data-goto="12-insights.html?frame=10">Done</button></div>
+      </footer>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================== FRAME 4 -->
+<section class="frame" aria-labelledby="f4">
+  <h2 class="frame__label" id="f4"><b>4 · Debrief, the approach (C8)</b> · spec 8.2 approach ribbon and Measuring honestly · viewport 4 of 5 · from 10 nm in four lanes on one distance axis: path against a geometric 3 degree path (labelled, because localiser and glide path can't be read on the Fenix), speed, sink rate, configuration; the two gates as lines through every lane, then a verdict each with what was looked at: 1,000 ft not yet stable (speed still slowing), 500 ft stable</h2>
+  <div class="frame__screen">
+    <div class="wp-app">
+      <nav class="wp-app__nav wp-nav-rail" aria-label="Main">
+        <span class="wp-nav-rail__mark" role="img" aria-label="wayPoint"><svg class="wp-mark" aria-hidden="true"><use href="#wp-mark"/></svg></span>
+        <ul class="wp-nav-rail__list">
+          <li><a class="wp-nav-rail__item" href="13-fly.html?frame=1" aria-current="page"><svg class="wp-icon" aria-hidden="true"><use href="#i-flight"/></svg>Fly</a></li>
+          <li><a class="wp-nav-rail__item" href="14-flows.html?frame=1"><svg class="wp-icon" aria-hidden="true"><use href="#i-flows"/></svg>Flows</a></li>
+          <li><a class="wp-nav-rail__item" href="15-logbook.html?frame=1"><svg class="wp-icon" aria-hidden="true"><use href="#i-logbook"/></svg>Logbook</a></li>
+          <li><a class="wp-nav-rail__item" href="16-settings.html?frame=1"><svg class="wp-icon" aria-hidden="true"><use href="#i-settings"/></svg>Settings</a></li>
+        </ul>
+        <div class="wp-nav-rail__foot" data-status="ok">
+          <svg class="wp-icon" aria-hidden="true"><use href="#i-ok"/></svg>
+          <span class="wp-nav-rail__sim">MSFS 2024</span>
+          <span class="wp-nav-rail__state">Running</span>
+        </div>
+      </nav>
+      <header class="wp-app__header wp-flight-header">
+        <div class="wp-flight-header__id">
+          <span class="wp-flight-header__callsign">DNV418</span>
+          <span class="wp-flight-header__meta wp-only-wide">Fenix A320 · XA-DNA · Danube Virtual</span>
+          <span class="wp-badge wp-flight-header__network" data-status="online"><svg class="wp-icon" aria-hidden="true"><use href="#i-globe"/></svg>On VATSIM</span>
+        </div>
+        <div class="wp-flight-header__end">
+          <div class="wp-clock"><time class="wp-clock__utc" datetime="2026-12-14T22:19:00Z">22:19Z</time></div>
+        </div>
+      </header>
+      <main class="wp-app__main">
+        <div class="wp-app__content wp-page">
+          <section class="wp-panel" aria-labelledby="f4-ap">
+            <header class="wp-panel__head"><div><h2 class="wp-panel__title" id="f4-ap"><svg class="wp-icon" aria-hidden="true"><use href="#i-stage-approach"/></svg>Approach, from 10 nm</h2><p class="wp-panel__sub">The two gates with a verdict each. Speed is judged by its trend, because the Fenix's approach speed can't be read.</p></div><div class="wp-panel__tools"><span class="wp-anchor"><button type="button" class="wp-button wp-button--ghost wp-button--sm" aria-expanded="false" aria-controls="f4-m-ap"><svg class="wp-icon" aria-hidden="true"><use href="#i-info"/></svg>How measured</button><span class="wp-popover wp-measure" role="dialog" aria-label="How measured: Approach" id="f4-m-ap" data-align="end" hidden><span class="wp-measure__kicker"><svg class="wp-icon" aria-hidden="true"><use href="#i-info"/></svg>How measured</span><span class="wp-popover__title">Approach</span><dl class="wp-measure__rows"><div><dt>Source</dt><dd>wayPoint's recording of the sim, four times a second below 3,000 ft</dd></div><div><dt>Age</dt><dd>21:54Z to 22:04Z</dd></div><div><dt>Method</dt><dd>At 1,000 ft and 500 ft above the field wayPoint looks at speed, sink rate, configuration and path. Speed is judged by its trend and spread, because the Fenix's approach speed can't be read. Path is a geometric 3 degree path to the runway, because its localiser and glide path can't be read.</dd></div></dl><span class="wp-popover__footer">Flap names come from wayPoint's profile of the Fenix A320.</span></span></span></div></header>
+            <figure class="wp-chart wp-chart--xl"><div class="wp-chart__plot"><svg class="wp-chart__svg" role="img" aria-label="Approach from 10 nautical miles to the runway in four lanes: path, speed, sink rate and configuration, with the 1,000 ft and 500 ft gates. Level at 2,640 ft until 8.3 nm, then on a 3 degree path. Speed falls from 180 knots to 153 at the 1,000 ft gate, still slowing, and is steady at 139 by 500 ft. Sink rate about 790 feet per minute, 720 at 500 ft, 182 at touchdown. Flaps 1, 2 at 8.6 nm, gear down at 6.4 nm, flaps 3 at 5.1 nm, flaps full at 3.7 nm." width="100%" height="100%" focusable="false"><line class="wp-chart__axis" x1="0%" x2="100%" y1="35%" y2="35%"/><line class="wp-chart__grid" x1="0%" x2="100%" y1="27.73%" y2="27.73%"/><line class="wp-chart__grid" x1="0%" x2="100%" y1="20.45%" y2="20.45%"/><line class="wp-chart__grid" x1="0%" x2="100%" y1="13.18%" y2="13.18%"/><line class="wp-chart__grid" x1="0%" x2="100%" y1="55.75%" y2="55.75%"/><line class="wp-chart__grid" x1="0%" x2="100%" y1="51.42%" y2="51.42%"/><line class="wp-chart__grid" x1="0%" x2="100%" y1="47.08%" y2="47.08%"/><line class="wp-chart__axis" x1="0%" x2="100%" y1="82%" y2="82%"/><line class="wp-chart__grid" x1="0%" x2="100%" y1="76%" y2="76%"/><line class="wp-chart__grid" x1="0%" x2="100%" y1="70%" y2="70%"/><svg class="wp-chart__lines" x="0" y="0" width="100%" height="100%" viewBox="0 0 1000 100" preserveAspectRatio="none"><path class="wp-chart__line" data-kind="plan" d="M0 11.85L1000 35"/><path class="wp-chart__area" data-series="1" d="M0 15.8L170 15.8L300 18.56L400 20.89L500 23.22L600 25.58L686 27.51L760 29.33L843 31.28L920 33.09L970 34.24L1000 34.64V35H0Z"/><path class="wp-chart__line" data-kind="flown" d="M0 15.8L170 15.8L300 18.56L400 20.89L500 23.22L600 25.58L686 27.51L760 29.33L843 31.28L920 33.09L970 34.24L1000 34.64"/><path class="wp-chart__line" data-series="1" d="M0 47.08L100 47.52L170 48.38L300 49.68L400 50.55L500 51.42L600 52.07L686 52.93L730 54.23L780 55.53L843 55.97L900 55.75L950 55.97L1000 56.62"/><path class="wp-chart__line" data-series="1" d="M0 82L155 82L190 75.76L250 72.16L400 72.4L500 72.52L600 72.4L686 72.52L760 72.88L843 73.36L900 73.48L965 73.6L988 76.84L1000 79.82"/></svg><text class="wp-chart__tick" x="0.4%" y="27.73%" dy="-4">1,000 ft</text><text class="wp-chart__tick" x="0.4%" y="20.45%" dy="-4">2,000 ft</text><text class="wp-chart__lane" x="0.4%" y="11%" dy="-16">Path</text><circle class="wp-chart__dot" data-kind="now" cx="68.6%" cy="27.51%" r="3.5"/><circle class="wp-chart__dot" data-kind="now" cx="84.3%" cy="31.28%" r="3.5"/><text class="wp-chart__note wp-chart__note--quiet" x="11%" y="12.82%" dx="8" dy="4">3 degree path</text><text class="wp-chart__tick" x="0.4%" y="55.75%" dy="-4">140 kt</text><text class="wp-chart__tick" x="0.4%" y="47.08%" dy="-4">180 kt</text><circle class="wp-chart__dot" cx="68.6%" cy="52.93%" r="3.5"/><circle class="wp-chart__dot" cx="84.3%" cy="55.97%" r="3.5"/><text class="wp-chart__lane" x="0.4%" y="46%" dy="-16">Speed</text><text class="wp-chart__note" x="68.6%" y="52.93%" dx="-8" dy="-8" text-anchor="end"><tspan class="wp-chart__note-num">153 kt</tspan>, still slowing</text><text class="wp-chart__note" x="84.3%" y="55.97%" dx="8" dy="16" text-anchor="start"><tspan class="wp-chart__note-num">139 kt</tspan>, steady</text><text class="wp-chart__tick" x="0.4%" y="76%" dy="-4">500 ft/min</text><text class="wp-chart__tick" x="0.4%" y="70%" dy="-4">1,000 ft/min</text><circle class="wp-chart__dot" cx="68.6%" cy="72.52%" r="3.5"/><circle class="wp-chart__dot" cx="84.3%" cy="73.36%" r="3.5"/><text class="wp-chart__lane" x="0.4%" y="70%" dy="-16">Sink rate</text><text class="wp-chart__note" x="68.6%" y="72.52%" dx="-8" dy="16" text-anchor="end"><tspan class="wp-chart__note-num">790</tspan></text><text class="wp-chart__note" x="84.3%" y="73.36%" dx="8" dy="16" text-anchor="start"><tspan class="wp-chart__note-num">720</tspan></text><text class="wp-chart__note" x="100%" y="79.82%" dx="-8" dy="4" text-anchor="end"><tspan class="wp-chart__note-num">182</tspan> at touchdown</text><rect class="wp-chart__seg" x="0%" y="89%" width="14%" height="6%" rx="3"/><text class="wp-chart__seg-name" x="0%" y="92%" dx="8" dy="4">Flaps 1</text><rect class="wp-chart__seg" x="14%" y="89%" width="35%" height="6%" rx="3"/><text class="wp-chart__seg-name" x="14%" y="92%" dx="8" dy="4">Flaps 2</text><rect class="wp-chart__seg" x="49%" y="89%" width="14%" height="6%" rx="3"/><text class="wp-chart__seg-name" x="49%" y="92%" dx="8" dy="4">Flaps 3</text><rect class="wp-chart__seg" x="63%" y="89%" width="37%" height="6%" rx="3"/><text class="wp-chart__seg-name" x="63%" y="92%" dx="8" dy="4">Flaps full</text><svg x="36%" y="89%" width="1" height="1" overflow="visible"><path class="wp-chart__best" d="M0-1-5-9H5Z"/></svg><text class="wp-chart__note" x="36%" y="89%" dx="9" dy="-4">Gear down</text><text class="wp-chart__lane" x="0.4%" y="89%" dy="-10">Configuration</text><text class="wp-chart__tick" x="0%" y="95%" dy="16" text-anchor="start">10 nm</text><text class="wp-chart__tick" x="20%" y="95%" dy="16" text-anchor="middle">8 nm</text><text class="wp-chart__tick" x="40%" y="95%" dy="16" text-anchor="middle">6 nm</text><text class="wp-chart__tick" x="60%" y="95%" dy="16" text-anchor="middle">4 nm</text><text class="wp-chart__tick" x="80%" y="95%" dy="16" text-anchor="middle">2 nm</text><text class="wp-chart__tick" x="100%" y="95%" dy="16" text-anchor="end">Runway</text><line class="wp-chart__gate" x1="68.6%" x2="68.6%" y1="2.5%" y2="95%"/><text class="wp-chart__note" x="68.6%" y="1%" text-anchor="middle">1,000 ft</text><line class="wp-chart__gate" x1="84.3%" x2="84.3%" y1="2.5%" y2="95%"/><text class="wp-chart__note" x="84.3%" y="1%" text-anchor="middle">500 ft</text></svg></div><ul class="wp-legend"><li class="wp-legend__item"><svg class="wp-legend__swatch" viewBox="0 0 24 16" aria-hidden="true" focusable="false"><path class="wp-chart__line" data-kind="flown" d="M1 8H23"/></svg>Flown</li><li class="wp-legend__item"><svg class="wp-legend__swatch" viewBox="0 0 24 16" aria-hidden="true" focusable="false"><path class="wp-chart__line" data-kind="plan" d="M1 8H23"/></svg>Geometric 3 degree path</li><li class="wp-legend__item"><svg class="wp-legend__swatch" viewBox="0 0 24 16" aria-hidden="true" focusable="false"><circle class="wp-chart__dot" data-kind="now" cx="12" cy="8" r="4.5"/></svg>At a gate</li><li class="wp-legend__item"><svg class="wp-legend__swatch" viewBox="0 0 24 16" aria-hidden="true" focusable="false"><path class="wp-chart__gate" d="M12 0V16"/></svg>Gate</li></ul></figure>
+            <div class="wp-verdicts">
+              <section class="wp-verdict"><h3 class="wp-verdict__head"><span class="wp-gates__light" aria-hidden="true"></span>1,000 ft: not yet stable</h3><dl class="wp-verdict__list"><div><dt>Speed</dt><dd data-off>153 kt and still slowing: 12 kt in the next 30 s</dd></div><div><dt>Sink rate</dt><dd>790 ft/min, steady</dd></div><div><dt>Configuration</dt><dd>Flaps full, gear down</dd></div><div><dt>Path</dt><dd>About 30 ft above the 3 degree path</dd></div></dl></section>
+              <section class="wp-verdict" data-stable><h3 class="wp-verdict__head"><span class="wp-gates__light" aria-hidden="true"></span>500 ft: stable</h3><dl class="wp-verdict__list"><div><dt>Speed</dt><dd>139 kt, steady within 2 kt</dd></div><div><dt>Sink rate</dt><dd>720 ft/min, steady</dd></div><div><dt>Configuration</dt><dd>Flaps full, gear down</dd></div><div><dt>Path</dt><dd>On the 3 degree path, within 15 ft</dd></div></dl></section>
+            </div>
+          </section>
+        </div>
+      </main>
+      <footer class="wp-app__bar wp-action-bar">
+        <p class="wp-action-bar__next"><span class="wp-action-bar__icon"><svg class="wp-icon" aria-hidden="true"><use href="#i-eye-off"/></svg></span><span class="wp-action-bar__text">Report checked at 22:16Z, as you told wayPoint. wayPoint is taking DNV418 off VATSIM through vPilot's plugin. Done stores this flight.</span></p>
+        <div class="wp-action-bar__actions"><button type="button" class="wp-button wp-button--ghost"><svg class="wp-icon" aria-hidden="true"><use href="#i-external"/></svg>Open report page</button><button type="button" class="wp-button wp-button--primary wp-button--lg" data-goto="12-insights.html?frame=10">Done</button></div>
+      </footer>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================== FRAME 5 -->
+<section class="frame" aria-labelledby="f5">
+  <h2 class="frame__label" id="f5"><b>5 · Debrief, the profile, fuel and Done (C8)</b> · spec 7.3 last line and 8.2 · viewport 5 of 5 · the profile strip continued as the first graph of the debrief, larger, with level lines: flown over planned, top of climb and top of descent planned against actual in words · fuel by phase is hidden with a plain reason (data state can't tell); the plan's figures stay, tagged plan · one line on the evening and the checks as a fact · Done closes the flight and stores it in the logbook (4.1 row 24)</h2>
+  <div class="frame__screen">
+    <div class="wp-app">
+      <nav class="wp-app__nav wp-nav-rail" aria-label="Main">
+        <span class="wp-nav-rail__mark" role="img" aria-label="wayPoint"><svg class="wp-mark" aria-hidden="true"><use href="#wp-mark"/></svg></span>
+        <ul class="wp-nav-rail__list">
+          <li><a class="wp-nav-rail__item" href="13-fly.html?frame=1" aria-current="page"><svg class="wp-icon" aria-hidden="true"><use href="#i-flight"/></svg>Fly</a></li>
+          <li><a class="wp-nav-rail__item" href="14-flows.html?frame=1"><svg class="wp-icon" aria-hidden="true"><use href="#i-flows"/></svg>Flows</a></li>
+          <li><a class="wp-nav-rail__item" href="15-logbook.html?frame=1"><svg class="wp-icon" aria-hidden="true"><use href="#i-logbook"/></svg>Logbook</a></li>
+          <li><a class="wp-nav-rail__item" href="16-settings.html?frame=1"><svg class="wp-icon" aria-hidden="true"><use href="#i-settings"/></svg>Settings</a></li>
+        </ul>
+        <div class="wp-nav-rail__foot" data-status="ok">
+          <svg class="wp-icon" aria-hidden="true"><use href="#i-ok"/></svg>
+          <span class="wp-nav-rail__sim">MSFS 2024</span>
+          <span class="wp-nav-rail__state">Running</span>
+        </div>
+      </nav>
+      <header class="wp-app__header wp-flight-header">
+        <div class="wp-flight-header__id">
+          <span class="wp-flight-header__callsign">DNV418</span>
+          <span class="wp-flight-header__meta wp-only-wide">Fenix A320 · XA-DNA · Danube Virtual</span>
+          <span class="wp-badge wp-flight-header__network" data-status="online"><svg class="wp-icon" aria-hidden="true"><use href="#i-globe"/></svg>On VATSIM</span>
+        </div>
+        <div class="wp-flight-header__end">
+          <div class="wp-clock"><time class="wp-clock__utc" datetime="2026-12-14T22:19:00Z">22:19Z</time></div>
+        </div>
+      </header>
+      <main class="wp-app__main">
+        <div class="wp-app__content wp-page">
+          <section class="wp-panel" aria-labelledby="f5-pr">
+            <header class="wp-panel__head"><div><h2 class="wp-panel__title" id="f5-pr"><svg class="wp-icon" aria-hidden="true"><use href="#i-stage-cruise"/></svg>The flight against the plan</h2><p class="wp-panel__sub">The profile strip, continued. The plan is the thin outline, the flown line is solid; a hollow dot is planned, a filled dot is flown.</p></div><div class="wp-panel__tools"><span class="wp-anchor"><button type="button" class="wp-button wp-button--ghost wp-button--sm" aria-expanded="false" aria-controls="f5-m-pr"><svg class="wp-icon" aria-hidden="true"><use href="#i-info"/></svg>How measured</button><span class="wp-popover wp-measure" role="dialog" aria-label="How measured: Profile" id="f5-m-pr" data-align="end" hidden><span class="wp-measure__kicker"><svg class="wp-icon" aria-hidden="true"><use href="#i-info"/></svg>How measured</span><span class="wp-popover__title">Profile</span><dl class="wp-measure__rows"><div><dt>Source</dt><dd>wayPoint's recording of the sim; the plan's waypoints from SimBrief</dd></div><div><dt>Age</dt><dd>This flight</dd></div><div><dt>Method</dt><dd>Height against time, flown over planned. Top of climb is the first level-off at cruise; top of descent is the start of the final descent.</dd></div></dl><span class="wp-popover__footer">The lowest 5,000 ft are drawn larger than the rest, for the plan and the flown line alike.</span></span></span></div></header>
+            <section class="wp-profile wp-profile--debrief" data-stage="on-stand" data-state="flight" aria-label="Flight profile"><div class="wp-profile__cap wp-profile__cap--dep"><div class="wp-profile__art" aria-hidden="true"><svg class="wp-skyline" viewBox="0 0 400 120" preserveAspectRatio="xMaxYMax slice" focusable="false"><use href="#sky-sofia"/></svg></div><span class="wp-anchor"><button type="button" class="wp-profile__airport" aria-expanded="false" aria-controls="f5-p-cap-dep"><span class="wp-airport"><span class="wp-airport__code">LBSF</span><span class="wp-airport__name">Vasil Levski</span></span></button><span class="wp-popover" role="dialog" aria-label="LBSF Vasil Levski" id="f5-p-cap-dep" hidden><span class="wp-popover__title">LBSF · Vasil Levski</span><span class="wp-popover__body">Elevation 1,742 ft. Runway 09 and 27, 3,600 m. Local time is Zulu plus 2 h.</span></span></span><p class="wp-profile__block"><span class="wp-profile__block-line"><span class="wp-profile__block-name">Off blocks</span> <span class="wp-profile__block-time">19:42Z</span></span><span class="wp-profile__block-delta">2 min late</span></p></div><div class="wp-profile__chart"><p class="wp-visually-hidden" id="f5-p-profile-sum">On stand at EDDF. Off blocks 19:42Z, 2 min late. Take-off 19:55Z, 3 min late. Top of climb 20:16Z, 2 min late. Top of descent 21:36Z, 1 min late. Landing 22:04Z, 3 min late. On blocks 22:13Z, 8 min late.</p><svg class="wp-profile__svg" role="img" aria-labelledby="f5-p-profile-sum" tabindex="0" focusable="true" width="100%" height="100%" data-t0="40" data-t1="193" data-points="42,0,8370;55,0,7980;57,5000,7840;60,12000,7620;65,22500,7250;71,31500,6820;76,36000,6520;121,36000,4740;124,38000,4620;156,38000,3380;164,24600,3260;169,13000,3180;171,8500,3150;174.2,3000,3100;175.5,2640,3080;180.8,2640,3000;184.33,0,2960;193,0,2950;199,0,2950;199.01,0,2950"><circle class="wp-profile__star" cx="6%" cy="9%" r="0.8"/><circle class="wp-profile__star" cx="19%" cy="30%" r="0.8"/><circle class="wp-profile__star" cx="31%" cy="7%" r="0.8"/><circle class="wp-profile__star" cx="47%" cy="26%" r="0.8"/><circle class="wp-profile__star" cx="58%" cy="11%" r="0.8"/><circle class="wp-profile__star" cx="69%" cy="29%" r="0.8"/><circle class="wp-profile__star" cx="83%" cy="8%" r="0.8"/><circle class="wp-profile__star" cx="94%" cy="22%" r="0.8"/><line class="wp-profile__tick" x1="3%" x2="3%" y1="81%" y2="83%"/><line class="wp-profile__tick" x1="9.14%" x2="9.14%" y1="81%" y2="83%"/><line class="wp-profile__tick" x1="15.29%" x2="15.29%" y1="81%" y2="85.5%"/><line class="wp-profile__tick" x1="21.43%" x2="21.43%" y1="81%" y2="83%"/><line class="wp-profile__tick" x1="27.58%" x2="27.58%" y1="81%" y2="83%"/><line class="wp-profile__tick" x1="33.72%" x2="33.72%" y1="81%" y2="84.2%"/><line class="wp-profile__tick" x1="39.86%" x2="39.86%" y1="81%" y2="83%"/><line class="wp-profile__tick" x1="46.01%" x2="46.01%" y1="81%" y2="83%"/><line class="wp-profile__tick" x1="52.15%" x2="52.15%" y1="81%" y2="85.5%"/><line class="wp-profile__tick" x1="58.29%" x2="58.29%" y1="81%" y2="83%"/><line class="wp-profile__tick" x1="64.44%" x2="64.44%" y1="81%" y2="83%"/><line class="wp-profile__tick" x1="70.58%" x2="70.58%" y1="81%" y2="84.2%"/><line class="wp-profile__tick" x1="76.73%" x2="76.73%" y1="81%" y2="83%"/><line class="wp-profile__tick" x1="82.87%" x2="82.87%" y1="81%" y2="83%"/><line class="wp-profile__tick" x1="89.01%" x2="89.01%" y1="81%" y2="85.5%"/><line class="wp-profile__tick" x1="95.16%" x2="95.16%" y1="81%" y2="83%"/><text class="wp-profile__hour" x="33.72%" y="78.4%" text-anchor="middle">20:30Z</text><text class="wp-profile__hour" x="52.15%" y="78.4%" text-anchor="middle">21:00Z</text><line class="wp-profile__level" x1="0" x2="100%" y1="70%" y2="70%"/><text class="wp-profile__level-name" x="0.4%" y="68.8%">5,000 ft</text><line class="wp-profile__level" x1="0" x2="100%" y1="63.33%" y2="63.33%"/><text class="wp-profile__level-name" x="0.4%" y="62.13%">FL100</text><line class="wp-profile__level" x1="0" x2="100%" y1="50%" y2="50%"/><text class="wp-profile__level-name" x="0.4%" y="48.8%">FL200</text><line class="wp-profile__level" x1="0" x2="100%" y1="36.67%" y2="36.67%"/><text class="wp-profile__level-name" x="0.4%" y="35.47%">FL300</text><line class="wp-profile__level" x1="0" x2="100%" y1="26%" y2="26%"/><text class="wp-profile__level-name" x="0.4%" y="24.8%">FL380</text><svg class="wp-profile__lines" x="0" y="0" width="100%" height="100%" viewBox="0 0 1000 100" preserveAspectRatio="none"><path class="wp-profile__plan" d="M30 81L103.73 81L116.01 70L134.44 60.67L171.31 44.67L208.17 34L238.89 28.67L515.36 28.67L533.79 26L736.54 26L791.83 48.67L828.69 64.67L849.17 70L859.41 74.4L896.27 81L920.85 81"/><path class="wp-profile__flown-fill" d="M42.29 81L122.16 81L134.44 70L152.88 60.67L183.59 46.67L220.46 34.67L251.18 28.67L527.65 28.67L546.08 26L742.68 26L791.83 43.87L822.55 59.33L834.84 65.33L847.35 70L854.5 74.4L862.48 75.19L895.05 75.19L916.73 81L970 81L1006.86 81V81H42.29Z"/><path class="wp-profile__flown" d="M42.29 81L122.16 81L134.44 70L152.88 60.67L183.59 46.67L220.46 34.67L251.18 28.67L527.65 28.67L546.08 26L742.68 26L791.83 43.87L822.55 59.33L834.84 65.33L847.35 70L854.5 74.4L862.48 75.19L895.05 75.19L916.73 81L970 81L1006.86 81"/></svg><line class="wp-profile__ground" x1="0" x2="100%" y1="81%" y2="81%"/><svg class="wp-profile__stage" data-state="done" data-fit="tight" x="8.22%" y="90.5%" width="1" height="1" overflow="visible"><svg class="wp-icon wp-profile__pict" x="-33" y="-8" width="16" height="16"><use href="#i-stage-taxi-out"/></svg><svg class="wp-icon wp-profile__pict wp-profile__pict--alone" x="-8" y="-8" width="16" height="16"><use href="#i-stage-taxi-out"/></svg><text class="wp-profile__stage-name" x="-13" y="4.5">Taxi out</text></svg><svg class="wp-profile__stage" data-state="done" x="18.67%" y="90.5%" width="1" height="1" overflow="visible"><svg class="wp-icon wp-profile__pict" x="-27" y="-8" width="16" height="16"><use href="#i-stage-climb"/></svg><svg class="wp-icon wp-profile__pict wp-profile__pict--alone" x="-8" y="-8" width="16" height="16"><use href="#i-stage-climb"/></svg><text class="wp-profile__stage-name" x="-7" y="4.5">Climb</text></svg><svg class="wp-profile__stage" data-state="done" x="49.69%" y="90.5%" width="1" height="1" overflow="visible"><svg class="wp-icon wp-profile__pict" x="-29.5" y="-8" width="16" height="16"><use href="#i-stage-cruise"/></svg><svg class="wp-icon wp-profile__pict wp-profile__pict--alone" x="-8" y="-8" width="16" height="16"><use href="#i-stage-cruise"/></svg><text class="wp-profile__stage-name" x="-9.5" y="4.5">Cruise</text></svg><svg class="wp-profile__stage" data-state="done" x="79.9%" y="90.5%" width="1" height="1" overflow="visible"><svg class="wp-icon wp-profile__pict" x="-34" y="-8" width="16" height="16"><use href="#i-stage-descent"/></svg><svg class="wp-icon wp-profile__pict wp-profile__pict--alone" x="-8" y="-8" width="16" height="16"><use href="#i-stage-descent"/></svg><text class="wp-profile__stage-name" x="-14" y="4.5">Descent</text></svg><svg class="wp-profile__stage" data-state="done" data-fit="tight" x="88.6%" y="90.5%" width="1" height="1" overflow="visible"><svg class="wp-icon wp-profile__pict" x="-38" y="-8" width="16" height="16"><use href="#i-stage-approach"/></svg><svg class="wp-icon wp-profile__pict wp-profile__pict--alone" x="-8" y="-8" width="16" height="16"><use href="#i-stage-approach"/></svg><text class="wp-profile__stage-name" x="-18" y="4.5">Approach</text></svg><svg class="wp-profile__stage" data-state="done" data-fit="tight" x="94.34%" y="90.5%" width="1" height="1" overflow="visible"><svg class="wp-icon wp-profile__pict" x="-29" y="-8" width="16" height="16"><use href="#i-stage-taxi-in"/></svg><svg class="wp-icon wp-profile__pict wp-profile__pict--alone" x="-8" y="-8" width="16" height="16"><use href="#i-stage-taxi-in"/></svg><text class="wp-profile__stage-name" x="-9" y="4.5">Taxi in</text></svg><circle class="wp-profile__dot wp-profile__dot--plan" cx="3%" cy="81%" r="3.5"/><circle class="wp-profile__dot wp-profile__dot--actual" cx="4.23%" cy="81%" r="3.5"/><circle class="wp-profile__dot wp-profile__dot--plan" cx="92.08%" cy="81%" r="3.5"/><circle class="wp-profile__dot wp-profile__dot--actual" cx="97%" cy="81%" r="3.5"/><g class="wp-profile__marker" data-passed="true" data-probe="Take-off: plan 19:52Z, actual 19:55Z, 3 min late"><line class="wp-profile__leader" x1="12.22%" x2="12.22%" y1="30" y2="38"/><circle class="wp-profile__dot wp-profile__dot--plan" cx="10.37%" cy="81%" r="3.5"/><circle class="wp-profile__dot wp-profile__dot--actual" cx="12.22%" cy="81%" r="3.5"/><text class="wp-profile__label" x="11.72%" y="13" text-anchor="end"><tspan class="wp-profile__event">Take-off</tspan> <tspan class="wp-profile__time">19:55Z</tspan></text><text class="wp-profile__delta" x="11.72%" y="26" text-anchor="end">3 min late</text><circle class="wp-profile__hit" cx="12.22%" cy="81%" r="12"/></g><g class="wp-profile__marker" data-passed="true" data-probe="Top of climb: plan 20:14Z, actual 20:16Z, 2 min late"><line class="wp-profile__leader" x1="25.12%" x2="25.12%" y1="30" y2="28.67%"/><circle class="wp-profile__dot wp-profile__dot--plan" cx="23.89%" cy="28.67%" r="3.5"/><circle class="wp-profile__dot wp-profile__dot--actual" cx="25.12%" cy="28.67%" r="3.5"/><text class="wp-profile__label" x="25.62%" y="13" text-anchor="start"><tspan class="wp-profile__event">Top of climb</tspan> <tspan class="wp-profile__time">20:16Z</tspan></text><text class="wp-profile__delta" x="25.62%" y="26" text-anchor="start">2 min late</text><circle class="wp-profile__hit" cx="25.12%" cy="28.67%" r="12"/></g><g class="wp-profile__marker" data-passed="true" data-probe="Top of descent: plan 21:35Z, actual 21:36Z, 1 min late"><line class="wp-profile__leader" x1="74.27%" x2="74.27%" y1="30" y2="26%"/><circle class="wp-profile__dot wp-profile__dot--plan" cx="73.65%" cy="26%" r="3.5"/><circle class="wp-profile__dot wp-profile__dot--actual" cx="74.27%" cy="26%" r="3.5"/><text class="wp-profile__label" x="73.77%" y="13" text-anchor="end"><tspan class="wp-profile__event">Top of descent</tspan> <tspan class="wp-profile__time">21:36Z</tspan></text><text class="wp-profile__delta" x="73.77%" y="26" text-anchor="end">1 min late</text><circle class="wp-profile__hit" cx="74.27%" cy="26%" r="12"/></g><g class="wp-profile__marker" data-passed="true" data-probe="Landing: plan 22:01Z, actual 22:04Z, 3 min late"><line class="wp-profile__leader" x1="91.67%" x2="91.67%" y1="30" y2="38"/><circle class="wp-profile__dot wp-profile__dot--plan" cx="89.63%" cy="81%" r="3.5"/><circle class="wp-profile__dot wp-profile__dot--actual" cx="91.67%" cy="81%" r="3.5"/><text class="wp-profile__label" x="91.17%" y="13" text-anchor="end"><tspan class="wp-profile__event">Landing</tspan> <tspan class="wp-profile__time">22:04Z</tspan></text><text class="wp-profile__delta" x="91.17%" y="26" text-anchor="end">3 min late</text><circle class="wp-profile__hit" cx="91.67%" cy="81%" r="12"/></g><svg class="wp-profile__aircraft" x="100.69%" y="81%" width="1" height="1" overflow="visible"><g transform="translate(0 -8.9)"><path d="M-15.5 -0.9 6.5 -2.6C11 -2.7 14.6 -1.4 16 0.5 14.8 2.2 11.5 2.9 7.5 2.9H-9.5C-12.5 2.9-14.6 1.6-15.5-0.9Z"/><path d="M-15.2-1-18.2-8.6H-14.6L-8.6-1.6Z"/><path d="M-9.5 0.4-16.4 -0.9-17 0.3-12 1.7Z"/><path d="M1.5 1.6-6.2 7.2H-3.4L6.4 1.6Z"/><path d="M-2.2 4.1H1.9A1.25 1.25 0 0 1 1.9 6.6H-2.2Z"/><path class="wp-profile__gear" d="M-2.5 3V6.4M9.5 2.6V6.4"/><circle cx="-2.5" cy="7.2" r="1.5"/><circle cx="9.5" cy="7.2" r="1.3"/></g></svg><g class="wp-profile__probe" hidden><line class="wp-profile__probe-line" x1="0" x2="0" y1="24%" y2="81%"/><circle class="wp-profile__probe-dot" cx="0" cy="0" r="3"/><text class="wp-profile__probe-text" x="0" y="77%" text-anchor="start"></text></g></svg></div><div class="wp-profile__cap wp-profile__cap--arr" data-current><div class="wp-profile__art" aria-hidden="true"><svg class="wp-skyline" viewBox="0 0 400 120" preserveAspectRatio="xMaxYMax slice" focusable="false"><use href="#sky-frankfurt"/></svg></div><span class="wp-anchor"><button type="button" class="wp-profile__airport" aria-expanded="false" aria-controls="f5-p-cap-arr"><span class="wp-airport"><span class="wp-airport__code">EDDF</span><span class="wp-airport__name">Frankfurt am Main</span></span></button><span class="wp-popover" role="dialog" aria-label="EDDF Frankfurt am Main" id="f5-p-cap-arr" data-align="end" hidden><span class="wp-popover__title">EDDF · Frankfurt am Main</span><span class="wp-popover__body">Elevation 364 ft. Runways 07L and 25R, 07C and 25C, 07R and 25L, 18. Local time is Zulu plus 1 h.</span></span></span><p class="wp-profile__block"><span class="wp-profile__block-line"><span class="wp-profile__block-name">On blocks</span> <span class="wp-profile__block-time">22:13Z</span></span><span class="wp-profile__block-delta">8 min late</span></p></div></section>
+            <dl class="wp-facts wp-facts--4" aria-label="Plan against flown">
+              <div><dt>Top of climb</dt><dd>20:16Z<small>plan 20:14Z, 1 min quicker</small></dd></div>
+              <div><dt>Top of descent</dt><dd>21:36Z<small>plan 21:35Z, 1 min later</small></dd></div>
+              <div><dt>Levels</dt><dd>FL360, FL380<small>as planned</small></dd></div>
+              <div><dt>Wind in cruise</dt><dd>30 kt head<small>plan 26 kt</small></dd></div>
+            </dl>
+          </section>
+          <div class="wp-page__row wp-page__row--wide">
+            <section class="wp-panel" data-state="unknown" aria-labelledby="f5-fu">
+            <header class="wp-panel__head"><div><h2 class="wp-panel__title" id="f5-fu"><svg class="wp-icon" aria-hidden="true"><use href="#i-fuel"/></svg>Fuel by phase</h2></div><div class="wp-panel__tools"><span class="wp-state" data-state="cant-tell"><svg class="wp-icon" aria-hidden="true"><use href="#i-unknown"/></svg>Can't tell</span><span class="wp-anchor"><button type="button" class="wp-button wp-button--ghost wp-button--sm" aria-expanded="false" aria-controls="f5-m-fu"><svg class="wp-icon" aria-hidden="true"><use href="#i-info"/></svg>How measured</button><span class="wp-popover wp-measure" role="dialog" aria-label="How measured: Fuel" id="f5-m-fu" data-align="end" hidden><span class="wp-measure__kicker"><svg class="wp-icon" aria-hidden="true"><use href="#i-info"/></svg>How measured</span><span class="wp-popover__title">Fuel</span><dl class="wp-measure__rows"><div><dt>Source</dt><dd>SimBrief plan</dd></div><div><dt>Age</dt><dd>Plan read 19:13Z</dd></div><div><dt>Method</dt><dd>The plan's own figures. Fuel on the Fenix A320 is not readable by wayPoint yet.</dd></div></dl></span></span></div></header>
+            <p class="wp-panel__reason"><svg class="wp-icon" aria-hidden="true"><use href="#i-unknown"/></svg><span><b>wayPoint can't read fuel on the Fenix A320 yet.</b> So there is no fuel graph, no fuel part in the score and no fuel note tonight. The plan's figures are still shown.</span></p>
+            <dl class="wp-facts wp-facts--3">
+              <div><dt>Block fuel</dt><dd class="wp-plan-value"><span class="wp-vital__flag">plan</span>8,400 kg</dd></div>
+              <div><dt>Burn</dt><dd class="wp-plan-value"><span class="wp-vital__flag">plan</span>5,400 kg</dd></div>
+              <div><dt>Landing fuel</dt><dd class="wp-plan-value"><span class="wp-vital__flag">plan</span>3,000 kg</dd></div>
+            </dl>
+          </section>
+            <section class="wp-panel" aria-labelledby="f5-ev">
+            <header class="wp-panel__head"><div><h2 class="wp-panel__title" id="f5-ev"><svg class="wp-icon" aria-hidden="true"><use href="#i-timer"/></svg>Your evening</h2></div><div class="wp-panel__tools"><a class="wp-button wp-button--ghost wp-button--sm" href="12-insights.html?frame=9">Your evenings<svg class="wp-icon" aria-hidden="true"><use href="#i-chevron-right"/></svg></a></div></header>
+            <div class="wp-goal"><p class="wp-goal__progress">36 min from Dispatch to pushback</p><p class="wp-goal__note">Checks: 5 of 5 matched, saved at pushback. A fact, not part of any score.</p></div>
+          </section>
+          </div>
+        </div>
+      </main>
+      <footer class="wp-app__bar wp-action-bar">
+        <p class="wp-action-bar__next"><span class="wp-action-bar__icon"><svg class="wp-icon" aria-hidden="true"><use href="#i-eye-off"/></svg></span><span class="wp-action-bar__text">Report checked at 22:16Z, as you told wayPoint. wayPoint is taking DNV418 off VATSIM through vPilot's plugin. Done stores this flight.</span></p>
+        <div class="wp-action-bar__actions"><button type="button" class="wp-button wp-button--ghost"><svg class="wp-icon" aria-hidden="true"><use href="#i-external"/></svg>Open report page</button><button type="button" class="wp-button wp-button--primary wp-button--lg" data-goto="12-insights.html?frame=10">Done</button></div>
+      </footer>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================== FRAME 6 -->
+<section class="frame" aria-labelledby="f6">
+  <h2 class="frame__label" id="f6"><b>6 · Debrief of the first flight ever (C8, 8.4)</b> · spec 8.4 and 8.5 · no history yet, so the debrief compares with tonight's plan and the runway only and is full on day one: the first milestones, the landing as parts only (no score for the first three flights on a type), the same two notes without any trend word; what comes later is said once, plainly · scrolled past the header</h2>
+  <div class="frame__screen">
+    <div class="wp-app">
+      <nav class="wp-app__nav wp-nav-rail" aria-label="Main">
+        <span class="wp-nav-rail__mark" role="img" aria-label="wayPoint"><svg class="wp-mark" aria-hidden="true"><use href="#wp-mark"/></svg></span>
+        <ul class="wp-nav-rail__list">
+          <li><a class="wp-nav-rail__item" href="13-fly.html?frame=1" aria-current="page"><svg class="wp-icon" aria-hidden="true"><use href="#i-flight"/></svg>Fly</a></li>
+          <li><a class="wp-nav-rail__item" href="14-flows.html?frame=1"><svg class="wp-icon" aria-hidden="true"><use href="#i-flows"/></svg>Flows</a></li>
+          <li><a class="wp-nav-rail__item" href="15-logbook.html?frame=1"><svg class="wp-icon" aria-hidden="true"><use href="#i-logbook"/></svg>Logbook</a></li>
+          <li><a class="wp-nav-rail__item" href="16-settings.html?frame=1"><svg class="wp-icon" aria-hidden="true"><use href="#i-settings"/></svg>Settings</a></li>
+        </ul>
+        <div class="wp-nav-rail__foot" data-status="ok">
+          <svg class="wp-icon" aria-hidden="true"><use href="#i-ok"/></svg>
+          <span class="wp-nav-rail__sim">MSFS 2024</span>
+          <span class="wp-nav-rail__state">Running</span>
+        </div>
+      </nav>
+      <header class="wp-app__header wp-flight-header">
+        <div class="wp-flight-header__id">
+          <span class="wp-flight-header__callsign">DNV418</span>
+          <span class="wp-flight-header__meta wp-only-wide">Fenix A320 · XA-DNA · Danube Virtual</span>
+          <span class="wp-badge wp-flight-header__network" data-status="online"><svg class="wp-icon" aria-hidden="true"><use href="#i-globe"/></svg>On VATSIM</span>
+        </div>
+        <div class="wp-flight-header__end">
+          <div class="wp-clock"><time class="wp-clock__utc" datetime="2026-12-14T22:19:00Z">22:19Z</time></div>
+        </div>
+      </header>
+      <main class="wp-app__main">
+        <div class="wp-app__content wp-page">
+          <section class="wp-panel" aria-labelledby="f6-first">
+            <header class="wp-panel__head"><div><h2 class="wp-panel__title" id="f6-first"><svg class="wp-icon" aria-hidden="true"><use href="#i-award"/></svg>Your first flight with wayPoint</h2><p class="wp-panel__sub">DNV418 · LBSF to EDDF · Monday 14 December. Tonight is compared with the plan and the runway. Your own history starts here.</p></div></header>
+            <ul class="wp-milestones"><li class="wp-milestone"><span class="wp-icon-tile wp-icon-tile--lg" data-tint="azure"><svg class="wp-icon" aria-hidden="true"><use href="#i-logbook"/></svg></span><span class="wp-milestone__text"><span class="wp-milestone__name">First flight in your logbook</span><span class="wp-milestone__when">Tonight, 2 h 31 min block</span></span></li><li class="wp-milestone"><span class="wp-icon-tile wp-icon-tile--lg" data-tint="teal"><svg class="wp-icon" aria-hidden="true"><use href="#i-landing"/></svg></span><span class="wp-milestone__text"><span class="wp-milestone__name">First landing at EDDF</span><span class="wp-milestone__when">Runway 25L, 22:04Z</span></span></li><li class="wp-milestone"><span class="wp-icon-tile wp-icon-tile--lg" data-tint="sand"><svg class="wp-icon" aria-hidden="true"><use href="#i-plane"/></svg></span><span class="wp-milestone__text"><span class="wp-milestone__name">First flight on the Fenix A320</span><span class="wp-milestone__when">XA-DNA</span></span></li><li class="wp-milestone"><span class="wp-icon-tile wp-icon-tile--lg" data-tint="indigo"><svg class="wp-icon" aria-hidden="true"><use href="#i-globe"/></svg></span><span class="wp-milestone__text"><span class="wp-milestone__name">First flight on VATSIM with wayPoint</span><span class="wp-milestone__when">As DNV418</span></span></li><li class="wp-milestone" data-state="next"><span class="wp-icon-tile wp-icon-tile--lg"><svg class="wp-icon" aria-hidden="true"><use href="#i-insights"/></svg></span><span class="wp-milestone__text"><span class="wp-milestone__name">Trends after 5 flights</span><span class="wp-milestone__when">Goals and your own range after 20</span></span></li></ul>
+          </section>
+          <div class="wp-page__row wp-page__row--stretch">
+            <section class="wp-panel" aria-labelledby="f6-ls-t">
+            <header class="wp-panel__head"><div><h2 class="wp-panel__title" id="f6-ls-t"><svg class="wp-icon" aria-hidden="true"><use href="#i-landing"/></svg>Landing</h2><p class="wp-panel__sub">The parts, measured tonight. A number comes later.</p></div><div class="wp-panel__tools"><span class="wp-anchor"><button type="button" class="wp-button wp-button--ghost wp-button--sm" aria-expanded="false" aria-controls="f6-ls-m"><svg class="wp-icon" aria-hidden="true"><use href="#i-info"/></svg>How scored</button><span class="wp-popover wp-measure" role="dialog" aria-label="How measured: Landing" id="f6-ls-m" data-align="end" hidden><span class="wp-measure__kicker"><svg class="wp-icon" aria-hidden="true"><use href="#i-info"/></svg>How measured</span><span class="wp-popover__title">Landing</span><dl class="wp-measure__rows"><div><dt>Source</dt><dd>wayPoint's recording of the sim, with runway positions from OurAirports</dd></div><div><dt>Age</dt><dd>This flight, 22:04Z</dd></div><div><dt>Method</dt><dd>Five parts, each shown with its points. The number is their sum. A part that can't be measured is left out and the rest rescaled. Draft method, version 0.1.</dd></div></dl><span class="wp-popover__footer">Never compared with the airline's points or with other pilots.</span></span></span></div></header>
+            <div class="wp-score" data-state="parts-only">
+              <ol class="wp-score__parts" aria-label="Parts">
+                <li class="wp-score__part" data-lost><span class="wp-score__name">Stable at 1,000 ft and 500 ft</span><span class="wp-score__points">18<span class="wp-score__max">of 35</span></span><span class="wp-score__meter wp-score__meter--dots" aria-hidden="true"><i data-on></i><i data-on></i><i data-on></i><i></i><i></i></span><p class="wp-score__why">Stable at 500 ft. At 1,000 ft the speed was still coming back.</p></li>
+                <li class="wp-score__part"><span class="wp-score__name">Landing rate in the healthy band</span><span class="wp-score__points">25<span class="wp-score__max">of 25</span></span><span class="wp-score__meter wp-score__meter--dots" aria-hidden="true"><i data-on></i><i data-on></i><i data-on></i><i data-on></i><i data-on></i></span><p class="wp-score__why">182 ft/min. Anywhere from 100 to 300 ft/min gets full marks.</p></li>
+                <li class="wp-score__part"><span class="wp-score__name">Pitch, bank and G</span><span class="wp-score__points">15<span class="wp-score__max">of 15</span></span><span class="wp-score__meter wp-score__meter--dots" aria-hidden="true"><i data-on></i><i data-on></i><i data-on></i><i data-on></i><i data-on></i></span><p class="wp-score__why">4.5° nose up, 0.8° of bank, 1.21 g: all inside the limits.</p></li>
+                <li class="wp-score__part"><span class="wp-score__name">Touchdown in the aiming zone</span><span class="wp-score__points">15<span class="wp-score__max">of 15</span></span><span class="wp-score__meter wp-score__meter--dots" aria-hidden="true"><i data-on></i><i data-on></i><i data-on></i><i data-on></i><i data-on></i></span><p class="wp-score__why">About 410 m past the threshold; the zone is 300 to 600 m.</p></li>
+                <li class="wp-score__part"><span class="wp-score__name">Centreline</span><span class="wp-score__points">10<span class="wp-score__max">of 10</span></span><span class="wp-score__meter wp-score__meter--dots" aria-hidden="true"><i data-on></i><i data-on></i><i data-on></i><i data-on></i><i data-on></i></span><p class="wp-score__why">About 2 m right. The sim's runway agrees with the reference.</p></li>
+              </ol>
+              <div class="wp-score__total"><span class="wp-score__label">wayPoint score · landing</span><span class="wp-score__number">Parts only for now</span><span class="wp-score__from">A score starts with your fourth flight on a type. This is your first on the Fenix A320.</span><ul class="wp-score__cond" aria-label="Conditions"><li><svg class="wp-icon" aria-hidden="true"><use href="#i-wind"/></svg>Crosswind 7 kt from the left, no gusts</li><li><svg class="wp-icon" aria-hidden="true"><use href="#i-cloud"/></svg>Dry, broken at 2,800 ft</li></ul></div>
+            </div>
+          </section>
+            <div class="wp-page__stack">
+              <article class="wp-coach" data-kind="good" aria-labelledby="f6-c1-k">
+              <span class="wp-coach__mark"><svg class="wp-icon" aria-hidden="true"><use href="#i-star"/></svg></span>
+              <p class="wp-coach__kicker" id="f6-c1-k">Went well</p>
+              
+              <p class="wp-coach__line">Smooth and on the centreline: 2 m right of it at 182 ft/min. A tidy arrival into EDDF.</p>
+              <p class="wp-coach__history">Inside the aiming zone, 410 m past the threshold of 25L.</p>
+            </article>
+              <article class="wp-coach" data-kind="try" aria-labelledby="f6-c2-k">
+              <span class="wp-coach__mark"><svg class="wp-icon" aria-hidden="true"><use href="#i-target"/></svg></span>
+              <p class="wp-coach__kicker" id="f6-c2-k">One thing to try</p>
+              <div class="wp-coach__tools"><span class="wp-anchor"><button type="button" class="wp-button wp-button--ghost wp-button--sm" aria-haspopup="menu" aria-controls="f6-c2-mute" aria-expanded="false"><svg class="wp-icon" aria-hidden="true"><use href="#i-mute"/></svg>Mute</button><div class="wp-menu" id="f6-c2-mute" role="menu" aria-label="Mute this topic" data-align="end" hidden><div class="wp-menu__label">Approach speed notes: the numbers stay</div><button type="button" class="wp-menu__item" role="menuitem">Mute for 30 days</button><button type="button" class="wp-menu__item" role="menuitem">Mute for good</button></div></span></div>
+              <p class="wp-coach__line">Tonight's approach was fast until 500 ft. Next time, try slowing a little earlier, before the glide path.</p>
+              <p class="wp-coach__history">From tonight's approach alone: there is no history to compare with yet.</p>
+            </article>
+            </div>
+          </div>
+        </div>
+      </main>
+      <footer class="wp-app__bar wp-action-bar">
+        <p class="wp-action-bar__next"><span class="wp-action-bar__icon"><svg class="wp-icon" aria-hidden="true"><use href="#i-eye-off"/></svg></span><span class="wp-action-bar__text">Report checked at 22:16Z, as you told wayPoint. wayPoint is taking DNV418 off VATSIM through vPilot's plugin. Done stores this flight.</span></p>
+        <div class="wp-action-bar__actions"><button type="button" class="wp-button wp-button--ghost"><svg class="wp-icon" aria-hidden="true"><use href="#i-external"/></svg>Open report page</button><button type="button" class="wp-button wp-button--primary wp-button--lg" data-goto="12-insights.html?frame=10">Done</button></div>
+      </footer>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================== FRAME 7 -->
+<section class="frame" aria-labelledby="f7">
+  <h2 class="frame__label" id="f7"><b>7 · Debrief after a go-around and a firm landing in a gusty crosswind (C8, alternative branch)</b> · spec 8.3 rule 7 and 8.5 · alternative branch: a go-around at 21:58Z, landed 22:13Z in rain with 190° at 20 kt gusting 31 · the go-around is worded as a good decision and scores nothing down: only the final approach is scored · firm is said kindly and in context; the healthy band was widened for the crosswind and gusts, and the score says so in the part itself; a firm, stable landing scores above a soft, unstable one · conditions sit beside the number · scrolled to the notes · 22:27Z</h2>
+  <div class="frame__screen">
+    <div class="wp-app">
+      <nav class="wp-app__nav wp-nav-rail" aria-label="Main">
+        <span class="wp-nav-rail__mark" role="img" aria-label="wayPoint"><svg class="wp-mark" aria-hidden="true"><use href="#wp-mark"/></svg></span>
+        <ul class="wp-nav-rail__list">
+          <li><a class="wp-nav-rail__item" href="13-fly.html?frame=1" aria-current="page"><svg class="wp-icon" aria-hidden="true"><use href="#i-flight"/></svg>Fly</a></li>
+          <li><a class="wp-nav-rail__item" href="14-flows.html?frame=1"><svg class="wp-icon" aria-hidden="true"><use href="#i-flows"/></svg>Flows</a></li>
+          <li><a class="wp-nav-rail__item" href="15-logbook.html?frame=1"><svg class="wp-icon" aria-hidden="true"><use href="#i-logbook"/></svg>Logbook</a></li>
+          <li><a class="wp-nav-rail__item" href="16-settings.html?frame=1"><svg class="wp-icon" aria-hidden="true"><use href="#i-settings"/></svg>Settings</a></li>
+        </ul>
+        <div class="wp-nav-rail__foot" data-status="ok">
+          <svg class="wp-icon" aria-hidden="true"><use href="#i-ok"/></svg>
+          <span class="wp-nav-rail__sim">MSFS 2024</span>
+          <span class="wp-nav-rail__state">Running</span>
+        </div>
+      </nav>
+      <header class="wp-app__header wp-flight-header">
+        <div class="wp-flight-header__id">
+          <span class="wp-flight-header__callsign">DNV418</span>
+          <span class="wp-flight-header__meta wp-only-wide">Fenix A320 · XA-DNA · Danube Virtual</span>
+          <span class="wp-badge wp-flight-header__network" data-status="online"><svg class="wp-icon" aria-hidden="true"><use href="#i-globe"/></svg>On VATSIM</span>
+        </div>
+        <div class="wp-flight-header__end">
+          <div class="wp-clock"><time class="wp-clock__utc" datetime="2026-12-14T22:27:00Z">22:27Z</time></div>
+        </div>
+      </header>
+      <main class="wp-app__main">
+        <div class="wp-app__content wp-page">
+          <div class="wp-page__row wp-page__row--stretch">
+            <article class="wp-coach" data-kind="good" aria-labelledby="f7-c1-k">
+              <span class="wp-coach__mark"><svg class="wp-icon" aria-hidden="true"><use href="#i-star"/></svg></span>
+              <p class="wp-coach__kicker" id="f7-c1-k">Went well</p>
+              
+              <p class="wp-coach__line">A go-around is a good decision, not a failure. The second approach was stable at 1,000 ft.</p>
+              <p class="wp-coach__history">Your first landing with a crosswind over 15 kt. A new milestone.</p>
+            </article>
+            <article class="wp-coach" data-kind="try" aria-labelledby="f7-c2-k">
+              <span class="wp-coach__mark"><svg class="wp-icon" aria-hidden="true"><use href="#i-target"/></svg></span>
+              <p class="wp-coach__kicker" id="f7-c2-k">One thing to try</p>
+              <div class="wp-coach__tools"><span class="wp-anchor"><button type="button" class="wp-button wp-button--ghost wp-button--sm" aria-haspopup="menu" aria-controls="f7-c2-mute" aria-expanded="false"><svg class="wp-icon" aria-hidden="true"><use href="#i-mute"/></svg>Mute</button><div class="wp-menu" id="f7-c2-mute" role="menu" aria-label="Mute this topic" data-align="end" hidden><div class="wp-menu__label">Centreline notes: the numbers stay</div><button type="button" class="wp-menu__item" role="menuitem">Mute for 30 days</button><button type="button" class="wp-menu__item" role="menuitem">Mute for good</button></div></span></div>
+              <p class="wp-coach__line">You touched down about 6 m left of the centreline, on the side the wind came from. Next time, keep working the centreline all the way through the flare.</p>
+              <p class="wp-coach__history">In a gusty crosswind a few metres is normal. Your usual is within 3 m.</p>
+            </article>
+          </div>
+          <div class="wp-page__row wp-page__row--stretch">
+            <section class="wp-panel" aria-labelledby="f7-ls-t">
+            <header class="wp-panel__head"><div><h2 class="wp-panel__title" id="f7-ls-t"><svg class="wp-icon" aria-hidden="true"><use href="#i-landing"/></svg>Landing</h2><p class="wp-panel__sub">Only the final approach is scored. A go-around never lowers a score.</p></div><div class="wp-panel__tools"><span class="wp-anchor"><button type="button" class="wp-button wp-button--ghost wp-button--sm" aria-expanded="false" aria-controls="f7-ls-m"><svg class="wp-icon" aria-hidden="true"><use href="#i-info"/></svg>How scored</button><span class="wp-popover wp-measure" role="dialog" aria-label="How measured: Landing" id="f7-ls-m" data-align="end" hidden><span class="wp-measure__kicker"><svg class="wp-icon" aria-hidden="true"><use href="#i-info"/></svg>How measured</span><span class="wp-popover__title">Landing</span><dl class="wp-measure__rows"><div><dt>Source</dt><dd>wayPoint's recording of the sim, with runway positions from OurAirports</dd></div><div><dt>Age</dt><dd>This flight, 22:04Z</dd></div><div><dt>Method</dt><dd>Five parts, each shown with its points. The number is their sum. A part that can't be measured is left out and the rest rescaled. Draft method, version 0.1.</dd></div></dl><span class="wp-popover__footer">Never compared with the airline's points or with other pilots.</span></span></span></div></header>
+            <div class="wp-score">
+              <ol class="wp-score__parts" aria-label="Parts">
+                <li class="wp-score__part"><span class="wp-score__name">Stable at 1,000 ft and 500 ft</span><span class="wp-score__points">35<span class="wp-score__max">of 35</span></span><span class="wp-score__meter wp-score__meter--dots" aria-hidden="true"><i data-on></i><i data-on></i><i data-on></i><i data-on></i><i data-on></i></span><p class="wp-score__why">The second approach was stable at both gates.</p></li>
+                <li class="wp-score__part"><span class="wp-score__name">Landing rate in the healthy band</span><span class="wp-score__points">25<span class="wp-score__max">of 25</span></span><span class="wp-score__meter wp-score__meter--dots" aria-hidden="true"><i data-on></i><i data-on></i><i data-on></i><i data-on></i><i data-on></i></span><p class="wp-score__why">410 ft/min. The band was widened to 100 to 450 ft/min for the crosswind and gusts.</p></li>
+                <li class="wp-score__part" data-lost><span class="wp-score__name">Pitch, bank and G</span><span class="wp-score__points">12<span class="wp-score__max">of 15</span></span><span class="wp-score__meter wp-score__meter--dots" aria-hidden="true"><i data-on></i><i data-on></i><i data-on></i><i data-on></i><i></i></span><p class="wp-score__why">1.52 g, a little over the 1.5 g mark. Pitch and bank inside the limits.</p></li>
+                <li class="wp-score__part"><span class="wp-score__name">Touchdown in the aiming zone</span><span class="wp-score__points">15<span class="wp-score__max">of 15</span></span><span class="wp-score__meter wp-score__meter--dots" aria-hidden="true"><i data-on></i><i data-on></i><i data-on></i><i data-on></i><i data-on></i></span><p class="wp-score__why">About 520 m past the threshold; the zone is 300 to 600 m.</p></li>
+                <li class="wp-score__part" data-lost><span class="wp-score__name">Centreline</span><span class="wp-score__points">7<span class="wp-score__max">of 10</span></span><span class="wp-score__meter wp-score__meter--dots" aria-hidden="true"><i data-on></i><i data-on></i><i data-on></i><i data-on></i><i></i></span><p class="wp-score__why">About 6 m left, the side the wind came from.</p></li>
+              </ol>
+              <div class="wp-score__total"><span class="wp-score__label">wayPoint score · landing</span><span class="wp-score__number">94<span class="wp-score__of">of 100</span></span><span class="wp-score__from">from all 5 parts</span><ul class="wp-score__cond" aria-label="Conditions"><li><svg class="wp-icon" aria-hidden="true"><use href="#i-wind"/></svg>Crosswind 17 kt, gusting 26, from the left</li><li><svg class="wp-icon" aria-hidden="true"><use href="#i-cloud"/></svg>Light rain, wet runway</li><li><svg class="wp-icon" aria-hidden="true"><use href="#i-go-around"/></svg>1 go-around, not scored</li></ul></div>
+            </div>
+          </section>
+            <section class="wp-panel" aria-labelledby="f7-td">
+            <header class="wp-panel__head"><div><h2 class="wp-panel__title" id="f7-td"><svg class="wp-icon" aria-hidden="true"><use href="#i-landing"/></svg>Touchdown</h2><p class="wp-panel__sub">Runway 25L at EDDF, 22:13Z, second approach</p></div><div class="wp-panel__tools"><span class="wp-anchor"><button type="button" class="wp-button wp-button--ghost wp-button--sm" aria-expanded="false" aria-controls="f7-m-td"><svg class="wp-icon" aria-hidden="true"><use href="#i-info"/></svg>How measured</button><span class="wp-popover wp-measure" role="dialog" aria-label="How measured: Touchdown" id="f7-m-td" data-align="end" hidden><span class="wp-measure__kicker"><svg class="wp-icon" aria-hidden="true"><use href="#i-info"/></svg>How measured</span><span class="wp-popover__title">Touchdown</span><dl class="wp-measure__rows"><div><dt>Source</dt><dd>MSFS, recorded by wayPoint: a burst of frames around the first wheel contact</dd></div><div><dt>Age</dt><dd>22:04Z</dd></div><div><dt>Method</dt><dd>Rate, G, pitch and bank are the sim's own values at main wheel contact. The point is the touchdown position against the runway in OurAirports.</dd></div></dl><span class="wp-popover__footer">Runway positions can differ from add-on scenery, so distances say about. The airline's tracker measures differently and may show another rate.</span></span></span></div></header>
+            <div class="wp-touchdown wp-touchdown--stack">
+              <div class="wp-touchdown__lead">
+                <div class="wp-vital wp-vital--lead"><span class="wp-anchor"><button type="button" class="wp-vital__main" aria-expanded="false" aria-controls="f7-m-rate"><span class="wp-vital__label"><svg class="wp-icon" aria-hidden="true"><use href="#i-vertical-speed"/></svg>Landing rate</span><span class="wp-vital__value">410<span class="wp-vital__unit">ft/min</span></span><span class="wp-visually-hidden">. How measured</span></button><span class="wp-popover wp-measure" role="dialog" aria-label="How measured: Landing rate" id="f7-m-rate" hidden><span class="wp-measure__kicker"><svg class="wp-icon" aria-hidden="true"><use href="#i-info"/></svg>How measured</span><span class="wp-popover__title">Landing rate</span><dl class="wp-measure__rows"><div><dt>Source</dt><dd>MSFS, recorded by wayPoint at touchdown</dd></div><div><dt>Age</dt><dd>22:04Z</dd></div><div><dt>Method</dt><dd>Vertical speed at the moment the main wheels touched.</dd></div></dl><span class="wp-popover__footer">Your airline's tracker may show a different figure: it measures in its own way.</span></span></span></div>
+                <p class="wp-touchdown__say"><b>Firm, and inside the band for tonight.</b> Firm at 410 ft/min, on a wet runway with a gusty crosswind. Firm is fine in those conditions.</p>
+              </div>
+              <figure class="wp-chart wp-chart--sm"><div class="wp-chart__plot"><svg class="wp-chart__svg" role="img" aria-label="Runway 25L seen from above, the first 1,200 m. Touchdown about 520 m past the threshold, inside the aiming zone, about 6 m left of the centreline. Wind 190 degrees at 20 knots gusting 31: 17 knots from the left, 11 knots headwind." width="100%" height="100%" focusable="false"><svg class="wp-chart__lines" x="0" y="0" width="100%" height="100%" viewBox="0 0 1000 100" preserveAspectRatio="none"></svg><rect class="wp-runway__strip" x="3.1%" y="36.75%" width="98.9%" height="22.5%"/><rect class="wp-runway__keys" x="3.72%" y="54.9%" width="2.33%" height="2.1%"/><rect class="wp-runway__keys" x="3.72%" y="51.3%" width="2.33%" height="2.1%"/><rect class="wp-runway__keys" x="3.72%" y="47.7%" width="2.33%" height="2.1%"/><rect class="wp-runway__keys" x="3.72%" y="44.1%" width="2.33%" height="2.1%"/><rect class="wp-runway__keys" x="3.72%" y="40.5%" width="2.33%" height="2.1%"/><rect class="wp-runway__keys" x="3.72%" y="36.9%" width="2.33%" height="2.1%"/><text class="wp-runway__number" x="10.47%" y="48%" dy="4" text-anchor="middle">25L</text><rect class="wp-runway__aim" x="26.36%" y="36.75%" width="23.26%" height="22.5%"/><line class="wp-runway__paint" stroke-dasharray="14 10" x1="14.73%" x2="102%" y1="48%" y2="48%"/><text class="wp-chart__note wp-chart__note--quiet" x="37.98%" y="36.75%" dy="-6" text-anchor="middle">Aiming zone</text><line class="wp-chart__axis" x1="3.1%" x2="3.1%" y1="59.25%" y2="64.25%"/><text class="wp-chart__tick" x="3.1%" y="64.25%" dy="14" text-anchor="start">0</text><line class="wp-chart__axis" x1="26.36%" x2="26.36%" y1="59.25%" y2="64.25%"/><text class="wp-chart__tick" x="26.36%" y="64.25%" dy="14" text-anchor="middle">300</text><line class="wp-chart__axis" x1="49.61%" x2="49.61%" y1="59.25%" y2="64.25%"/><text class="wp-chart__tick" x="49.61%" y="64.25%" dy="14" text-anchor="middle">600</text><line class="wp-chart__axis" x1="72.87%" x2="72.87%" y1="59.25%" y2="64.25%"/><text class="wp-chart__tick" x="72.87%" y="64.25%" dy="14" text-anchor="middle">900</text><line class="wp-chart__axis" x1="96.12%" x2="96.12%" y1="59.25%" y2="64.25%"/><text class="wp-chart__tick" x="96.12%" y="64.25%" dy="14" text-anchor="middle">1,200 m</text><line class="wp-chart__leader" x1="43.41%" x2="43.41%" y1="45%" y2="64.25%" transform="translate(0 16)"/><circle class="wp-runway__ring" cx="43.41%" cy="45%" r="9"/><circle class="wp-runway__touch" cx="43.41%" cy="45%" r="5"/><text class="wp-chart__note" x="43.41%" y="64.25%" dy="32" text-anchor="middle">520 m, 6 m left</text><svg x="86%" y="15%" width="1" height="1" overflow="visible"><g transform="rotate(122)"><path class="wp-runway__wind" d="M-16 0H14M7-6 14 0 7 6"/></g></svg><text class="wp-chart__note" x="83%" y="11%" text-anchor="end">190° at 20 kt, gusting 31</text><text class="wp-chart__note wp-chart__note--quiet" x="83%" y="11%" dy="16" text-anchor="end">17 kt from the left, 11 kt head</text><text class="wp-chart__note wp-chart__note--quiet" x="0.4%" y="11%">Landing direction</text><svg x="0.6%" y="20%" width="1" height="1" overflow="visible"><path class="wp-runway__paint" d="M0 0H40M33-5 40 0 33 5"/></svg></svg></div></figure>
+              <div class="wp-stats wp-stats--sm">
+                <div class="wp-vital"><span class="wp-anchor"><button type="button" class="wp-vital__main" aria-expanded="false" aria-controls="f7-m-g"><span class="wp-vital__label"><svg class="wp-icon" aria-hidden="true"><use href="#i-pulse"/></svg>G at touchdown</span><span class="wp-vital__value">1.52<span class="wp-vital__unit">g</span></span><span class="wp-visually-hidden">. How measured</span></button><span class="wp-popover wp-measure" role="dialog" aria-label="How measured: G at touchdown" id="f7-m-g" hidden><span class="wp-measure__kicker"><svg class="wp-icon" aria-hidden="true"><use href="#i-info"/></svg>How measured</span><span class="wp-popover__title">G at touchdown</span><dl class="wp-measure__rows"><div><dt>Source</dt><dd>MSFS, recorded by wayPoint</dd></div><div><dt>Age</dt><dd>22:04Z</dd></div><div><dt>Method</dt><dd>The highest G in the second after the main wheels touched.</dd></div></dl></span></span><p class="wp-vital__plan">a little over 1.5 g</p></div>
+                <div class="wp-vital"><span class="wp-anchor"><button type="button" class="wp-vital__main" aria-expanded="false" aria-controls="f7-m-bank"><span class="wp-vital__label"><svg class="wp-icon" aria-hidden="true"><use href="#i-refresh"/></svg>Bank</span><span class="wp-vital__value">3.1<span class="wp-vital__unit">°</span></span><span class="wp-visually-hidden">. How measured</span></button><span class="wp-popover wp-measure" role="dialog" aria-label="How measured: Bank" id="f7-m-bank" hidden><span class="wp-measure__kicker"><svg class="wp-icon" aria-hidden="true"><use href="#i-info"/></svg>How measured</span><span class="wp-popover__title">Bank</span><dl class="wp-measure__rows"><div><dt>Source</dt><dd>MSFS, recorded by wayPoint at touchdown</dd></div><div><dt>Age</dt><dd>22:04Z</dd></div><div><dt>Method</dt><dd>Bank of the aircraft at main wheel contact.</dd></div></dl></span></span><p class="wp-vital__plan">left wing low, into the wind</p></div>
+                <div class="wp-vital"><span class="wp-anchor"><button type="button" class="wp-vital__main" aria-expanded="false" aria-controls="f7-m-wind"><span class="wp-vital__label"><svg class="wp-icon" aria-hidden="true"><use href="#i-wind"/></svg>Crosswind</span><span class="wp-vital__value">17<span class="wp-vital__unit">kt</span></span><span class="wp-visually-hidden">. How measured</span></button><span class="wp-popover wp-measure" role="dialog" aria-label="How measured: Crosswind" id="f7-m-wind" data-align="end" hidden><span class="wp-measure__kicker"><svg class="wp-icon" aria-hidden="true"><use href="#i-info"/></svg>How measured</span><span class="wp-popover__title">Crosswind</span><dl class="wp-measure__rows"><div><dt>Source</dt><dd>MSFS, the wind the aircraft flew in; runway heading from OurAirports</dd></div><div><dt>Age</dt><dd>22:04Z</dd></div><div><dt>Method</dt><dd>The sim's wind at touchdown, split along and across runway 25L (248°). The METAR is shown beside it and can differ from the sim.</dd></div></dl></span></span><p class="wp-vital__plan">gusting 26, from the left</p></div>
+              </div>
+            </div>
+          </section>
+          </div>
+        </div>
+      </main>
+      <footer class="wp-app__bar wp-action-bar">
+        <p class="wp-action-bar__next"><span class="wp-action-bar__icon"><svg class="wp-icon" aria-hidden="true"><use href="#i-eye-off"/></svg></span><span class="wp-action-bar__text">Report checked at 22:25Z, as you told wayPoint. wayPoint is taking DNV418 off VATSIM through vPilot's plugin. Done stores this flight.</span></p>
+        <div class="wp-action-bar__actions"><button type="button" class="wp-button wp-button--ghost"><svg class="wp-icon" aria-hidden="true"><use href="#i-external"/></svg>Open report page</button><button type="button" class="wp-button wp-button--primary wp-button--lg" data-goto="12-insights.html?frame=10">Done</button></div>
+      </footer>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================== FRAME 8 -->
+<section class="frame" aria-labelledby="f8">
+  <h2 class="frame__label" id="f8"><b>8 · Debrief on the tablet (C8)</b> · view at 1024 × 768 with ?density=touch · the same debrief, read only on the tablet: the header with both city cards and the times strip, then the two scores with the number under its parts; 44 px targets; the page scrolls on</h2>
+  <div class="frame__screen">
+    <div class="wp-app">
+      <nav class="wp-app__nav wp-nav-rail" aria-label="Main">
+        <span class="wp-nav-rail__mark" role="img" aria-label="wayPoint"><svg class="wp-mark" aria-hidden="true"><use href="#wp-mark"/></svg></span>
+        <ul class="wp-nav-rail__list">
+          <li><a class="wp-nav-rail__item" href="13-fly.html?frame=1" aria-current="page"><svg class="wp-icon" aria-hidden="true"><use href="#i-flight"/></svg>Fly</a></li>
+          <li><a class="wp-nav-rail__item" href="14-flows.html?frame=1"><svg class="wp-icon" aria-hidden="true"><use href="#i-flows"/></svg>Flows</a></li>
+          <li><a class="wp-nav-rail__item" href="15-logbook.html?frame=1"><svg class="wp-icon" aria-hidden="true"><use href="#i-logbook"/></svg>Logbook</a></li>
+          <li><a class="wp-nav-rail__item" href="16-settings.html?frame=1"><svg class="wp-icon" aria-hidden="true"><use href="#i-settings"/></svg>Settings</a></li>
+        </ul>
+        <div class="wp-nav-rail__foot" data-status="ok">
+          <svg class="wp-icon" aria-hidden="true"><use href="#i-ok"/></svg>
+          <span class="wp-nav-rail__sim">MSFS 2024</span>
+          <span class="wp-nav-rail__state">Running</span>
+        </div>
+      </nav>
+      <header class="wp-app__header wp-flight-header">
+        <div class="wp-flight-header__id">
+          <span class="wp-flight-header__callsign">DNV418</span>
+          <span class="wp-flight-header__meta wp-only-wide">Fenix A320 · XA-DNA · Danube Virtual</span>
+          <span class="wp-badge wp-flight-header__network" data-status="online"><svg class="wp-icon" aria-hidden="true"><use href="#i-globe"/></svg>On VATSIM</span>
+        </div>
+        <div class="wp-flight-header__end">
+          <div class="wp-clock"><time class="wp-clock__utc" datetime="2026-12-14T22:19:00Z">22:19Z</time></div>
+        </div>
+      </header>
+      <main class="wp-app__main">
+        <div class="wp-app__content wp-page">
+          <section class="wp-panel wp-debrief-head" aria-labelledby="f8-h">
+            <header class="wp-panel__head"><div><h1 class="wp-page__title" id="f8-h">Debrief</h1><p class="wp-panel__sub">DNV418 · Monday 14 December · Fenix A320 XA-DNA · on VATSIM · block time 2 h 31 min</p></div><div class="wp-panel__tools"><span class="wp-anchor"><button type="button" class="wp-button wp-button--ghost wp-button--sm" aria-expanded="false" aria-controls="f8-m-times"><svg class="wp-icon" aria-hidden="true"><use href="#i-info"/></svg>How measured</button><span class="wp-popover wp-measure" role="dialog" aria-label="How measured: Times" id="f8-m-times" data-align="end" hidden><span class="wp-measure__kicker"><svg class="wp-icon" aria-hidden="true"><use href="#i-info"/></svg>How measured</span><span class="wp-popover__title">Times</span><dl class="wp-measure__rows"><div><dt>Source</dt><dd>wayPoint's recording of the sim; the plan from SimBrief</dd></div><div><dt>Age</dt><dd>This flight</dd></div><div><dt>Method</dt><dd>Off blocks is the parking brake released, take-off and landing are the wheels leaving and meeting the ground, on blocks is parked with engines off. Planned times are the plan's own.</dd></div></dl><span class="wp-popover__footer">On time is not judged online under ATC: holds, slots and vectors are not yours.</span></span></span></div></header>
+            <div class="wp-trip" role="group" aria-label="LBSF to EDDF">
+              <article class="wp-city-card wp-city-card--compact" aria-labelledby="f8-dep"><div class="wp-city-card__body"><div class="wp-city-card__head"><p class="wp-city-card__kind"><svg class="wp-icon" aria-hidden="true"><use href="#i-takeoff"/></svg>Departure</p><h3 class="wp-city-card__city" id="f8-dep">Sofia</h3></div><div class="wp-city-card__facts"><span class="wp-airport"><span class="wp-airport__code">LBSF</span><span class="wp-airport__name">Vasil Levski</span></span><span class="wp-city-card__time"><span class="wp-city-card__local">21:42<span class="wp-city-card__unit">local</span></span></span></div></div><div class="wp-city-card__art" aria-hidden="true"><svg class="wp-skyline" viewBox="0 0 400 120" preserveAspectRatio="xMaxYMax slice" focusable="false"><use href="#sky-sofia"/></svg></div></article>
+              <span class="wp-route__leg wp-trip__leg"><span class="wp-visually-hidden">to</span><svg class="wp-icon" aria-hidden="true"><use href="#i-route-plane"/></svg></span>
+              <article class="wp-city-card wp-city-card--compact" aria-labelledby="f8-arr"><div class="wp-city-card__body"><div class="wp-city-card__head"><p class="wp-city-card__kind"><svg class="wp-icon" aria-hidden="true"><use href="#i-landing"/></svg>Arrival</p><h3 class="wp-city-card__city" id="f8-arr">Frankfurt</h3></div><div class="wp-city-card__facts"><span class="wp-airport"><span class="wp-airport__code">EDDF</span><span class="wp-airport__name">Frankfurt am Main</span></span><span class="wp-city-card__time"><span class="wp-city-card__local">23:13<span class="wp-city-card__unit">local</span></span></span></div></div><div class="wp-city-card__art" aria-hidden="true"><svg class="wp-skyline" viewBox="0 0 400 120" preserveAspectRatio="xMaxYMax slice" focusable="false"><use href="#sky-frankfurt"/></svg></div></article>
+            </div>
+            <div class="wp-answer">
+              <dl class="wp-answer__band" aria-label="The landing at a glance">
+                <div class="wp-answer__item"><dt>Landing rate</dt><dd><span class="wp-answer__value">182</span> ft/min<span class="wp-band-mark" data-band="in">in band</span></dd></div>
+                <div class="wp-answer__item"><dt>Touchdown</dt><dd><span class="wp-answer__value">410</span> m past the threshold</dd></div>
+                <div class="wp-answer__item"><dt>Stable at 500 ft</dt><dd><span class="wp-answer__value">Yes</span></dd></div>
+              </dl>
+              <p class="wp-answer__coach"><svg class="wp-icon" aria-hidden="true"><use href="#i-target"/></svg><span><b>One thing to try.</b> Settle the speed by 1,000 ft; it was still moving there.</span></p>
+            </div>
+            <ol class="wp-times">
+              <li class="wp-times__stop"><span class="wp-times__name"><svg class="wp-icon" aria-hidden="true"><use href="#i-off-blocks"/></svg>Off blocks</span><span class="wp-times__plan"><span>plan</span> 19:40Z</span><span class="wp-times__actual">19:42Z</span><span class="wp-times__delta">2 min late</span></li>
+              <li class="wp-times__leg"><span class="wp-times__dur">13 min</span><span class="wp-times__rule" aria-hidden="true"></span><span class="wp-times__what">Taxi out, plan 12 min</span></li>
+              <li class="wp-times__stop"><span class="wp-times__name"><svg class="wp-icon" aria-hidden="true"><use href="#i-takeoff"/></svg>Take-off</span><span class="wp-times__plan"><span>plan</span> 19:52Z</span><span class="wp-times__actual">19:55Z</span><span class="wp-times__delta">3 min late</span></li>
+              <li class="wp-times__leg"><span class="wp-times__dur">2 h 09 min</span><span class="wp-times__rule" aria-hidden="true"></span><span class="wp-times__what">In the air, as planned</span></li>
+              <li class="wp-times__stop"><span class="wp-times__name"><svg class="wp-icon" aria-hidden="true"><use href="#i-landing"/></svg>Landing</span><span class="wp-times__plan"><span>plan</span> 22:01Z</span><span class="wp-times__actual">22:04Z</span><span class="wp-times__delta">3 min late</span></li>
+              <li class="wp-times__leg"><span class="wp-times__dur">9 min</span><span class="wp-times__rule" aria-hidden="true"></span><span class="wp-times__what">Taxi in, plan 4 min</span></li>
+              <li class="wp-times__stop"><span class="wp-times__name"><svg class="wp-icon" aria-hidden="true"><use href="#i-stand"/></svg>On blocks</span><span class="wp-times__plan"><span>plan</span> 22:05Z</span><span class="wp-times__actual">22:13Z</span><span class="wp-times__delta">8 min late</span></li>
+            </ol>
+          </section>
+          <div class="wp-page__row wp-page__row--stretch">
+            <section class="wp-panel" aria-labelledby="f8-ls-t">
+            <header class="wp-panel__head"><div><h2 class="wp-panel__title" id="f8-ls-t"><svg class="wp-icon" aria-hidden="true"><use href="#i-landing"/></svg>Landing</h2><p class="wp-panel__sub">The parts first, then the number. The softest landing is not the best one.</p></div><div class="wp-panel__tools"><span class="wp-anchor"><button type="button" class="wp-button wp-button--ghost wp-button--sm" aria-expanded="false" aria-controls="f8-ls-m"><svg class="wp-icon" aria-hidden="true"><use href="#i-info"/></svg>How scored</button><span class="wp-popover wp-measure" role="dialog" aria-label="How measured: Landing" id="f8-ls-m" data-align="end" hidden><span class="wp-measure__kicker"><svg class="wp-icon" aria-hidden="true"><use href="#i-info"/></svg>How measured</span><span class="wp-popover__title">Landing</span><dl class="wp-measure__rows"><div><dt>Source</dt><dd>wayPoint's recording of the sim, with runway positions from OurAirports</dd></div><div><dt>Age</dt><dd>This flight, 22:04Z</dd></div><div><dt>Method</dt><dd>Five parts, each shown with its points. The number is their sum. A part that can't be measured is left out and the rest rescaled. Draft method, version 0.1.</dd></div></dl><span class="wp-popover__footer">Never compared with the airline's points or with other pilots.</span></span></span></div></header>
+            <div class="wp-score">
+              <ol class="wp-score__parts" aria-label="Parts">
+                <li class="wp-score__part" data-lost><span class="wp-score__name">Stable at 1,000 ft and 500 ft</span><span class="wp-score__points">18<span class="wp-score__max">of 35</span></span><span class="wp-score__meter wp-score__meter--dots" aria-hidden="true"><i data-on></i><i data-on></i><i data-on></i><i></i><i></i></span><p class="wp-score__why">Stable at 500 ft. At 1,000 ft the speed was still coming back.</p></li>
+                <li class="wp-score__part"><span class="wp-score__name">Landing rate in the healthy band</span><span class="wp-score__points">25<span class="wp-score__max">of 25</span></span><span class="wp-score__meter wp-score__meter--dots" aria-hidden="true"><i data-on></i><i data-on></i><i data-on></i><i data-on></i><i data-on></i></span><p class="wp-score__why">182 ft/min. Anywhere from 100 to 300 ft/min gets full marks.</p></li>
+                <li class="wp-score__part"><span class="wp-score__name">Pitch, bank and G</span><span class="wp-score__points">15<span class="wp-score__max">of 15</span></span><span class="wp-score__meter wp-score__meter--dots" aria-hidden="true"><i data-on></i><i data-on></i><i data-on></i><i data-on></i><i data-on></i></span><p class="wp-score__why">4.5° nose up, 0.8° of bank, 1.21 g: all inside the limits.</p></li>
+                <li class="wp-score__part"><span class="wp-score__name">Touchdown in the aiming zone</span><span class="wp-score__points">15<span class="wp-score__max">of 15</span></span><span class="wp-score__meter wp-score__meter--dots" aria-hidden="true"><i data-on></i><i data-on></i><i data-on></i><i data-on></i><i data-on></i></span><p class="wp-score__why">About 410 m past the threshold; the zone is 300 to 600 m.</p></li>
+                <li class="wp-score__part"><span class="wp-score__name">Centreline</span><span class="wp-score__points">10<span class="wp-score__max">of 10</span></span><span class="wp-score__meter wp-score__meter--dots" aria-hidden="true"><i data-on></i><i data-on></i><i data-on></i><i data-on></i><i data-on></i></span><p class="wp-score__why">About 2 m right. The sim's runway agrees with the reference.</p></li>
+              </ol>
+              <div class="wp-score__total"><span class="wp-score__label">wayPoint score · landing</span><span class="wp-score__number">83<span class="wp-score__of">of 100</span></span><span class="wp-score__from">from all 5 parts</span><ul class="wp-score__cond" aria-label="Conditions"><li><svg class="wp-icon" aria-hidden="true"><use href="#i-wind"/></svg>Crosswind 7 kt from the left, no gusts</li><li><svg class="wp-icon" aria-hidden="true"><use href="#i-cloud"/></svg>Dry, broken at 2,800 ft</li></ul></div>
+            </div>
+          </section>
+            <section class="wp-panel" aria-labelledby="f8-fs-t">
+            <header class="wp-panel__head"><div><h2 class="wp-panel__title" id="f8-fs-t"><svg class="wp-icon" aria-hidden="true"><use href="#i-route"/></svg>Flight</h2><p class="wp-panel__sub">Scored on its own. The landing is not counted again here.</p></div><div class="wp-panel__tools"><span class="wp-anchor"><button type="button" class="wp-button wp-button--ghost wp-button--sm" aria-expanded="false" aria-controls="f8-fs-m"><svg class="wp-icon" aria-hidden="true"><use href="#i-info"/></svg>How scored</button><span class="wp-popover wp-measure" role="dialog" aria-label="How measured: Flight" id="f8-fs-m" data-align="end" hidden><span class="wp-measure__kicker"><svg class="wp-icon" aria-hidden="true"><use href="#i-info"/></svg>How measured</span><span class="wp-popover__title">Flight</span><dl class="wp-measure__rows"><div><dt>Source</dt><dd>wayPoint's recording of the sim against the SimBrief plan</dd></div><div><dt>Age</dt><dd>This flight</dd></div><div><dt>Method</dt><dd>Parts, each shown with its points; a part that can't be measured is left out and the rest rescaled to 100. The landing is scored on its own and not counted again here. Draft method, version 0.1.</dd></div></dl><span class="wp-popover__footer">Never compared with the airline's points or with other pilots.</span></span></span></div></header>
+            <div class="wp-score">
+              <ol class="wp-score__parts" aria-label="Parts">
+                <li class="wp-score__part" data-lost><span class="wp-score__name">Flew the plan</span><span class="wp-score__points">36<span class="wp-score__max">of 40</span></span><span class="wp-score__meter wp-score__meter--dots" aria-hidden="true"><i data-on></i><i data-on></i><i data-on></i><i data-on></i><i data-on></i></span><p class="wp-score__why">Levels as planned. Top of climb 1 min quicker, top of descent 1 min later.</p></li>
+                <li class="wp-score__part"><span class="wp-score__name">Air time against the plan</span><span class="wp-score__points">30<span class="wp-score__max">of 30</span></span><span class="wp-score__meter wp-score__meter--dots" aria-hidden="true"><i data-on></i><i data-on></i><i data-on></i><i data-on></i><i data-on></i></span><p class="wp-score__why">2 h 09 min, as planned, with 4 kt more headwind than the plan.</p></li>
+                <li class="wp-score__part" data-state="left-out"><span class="wp-score__name">On time</span><span class="wp-score__points"><svg class="wp-icon" aria-hidden="true"><use href="#i-unknown"/></svg>Left out</span><span class="wp-score__meter wp-score__meter--dots" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><p class="wp-score__why">Online under ATC, holds, slots and vectors are not yours.</p></li>
+                <li class="wp-score__part" data-state="left-out"><span class="wp-score__name">Fuel burn against the plan</span><span class="wp-score__points"><svg class="wp-icon" aria-hidden="true"><use href="#i-unknown"/></svg>Left out</span><span class="wp-score__meter wp-score__meter--dots" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><p class="wp-score__why">wayPoint can't read fuel on the Fenix A320 yet.</p></li>
+              </ol>
+              <div class="wp-score__total"><span class="wp-score__label">wayPoint score · flight</span><span class="wp-score__number">94<span class="wp-score__of">of 100</span></span><span class="wp-score__from">from 2 of 4 parts</span><ul class="wp-score__cond" aria-label="Conditions"><li><svg class="wp-icon" aria-hidden="true"><use href="#i-globe"/></svg>On VATSIM, under ATC</li><li><svg class="wp-icon" aria-hidden="true"><use href="#i-wind"/></svg>Headwind 30 kt in cruise, plan 26 kt</li></ul></div>
+            </div>
+          </section>
+          </div>
+        </div>
+      </main>
+      <footer class="wp-app__bar wp-action-bar">
+        <p class="wp-action-bar__next"><span class="wp-action-bar__icon"><svg class="wp-icon" aria-hidden="true"><use href="#i-eye-off"/></svg></span><span class="wp-action-bar__text">Report checked at 22:16Z, as you told wayPoint. wayPoint is taking DNV418 off VATSIM through vPilot's plugin. Done stores this flight.</span></p>
+        <div class="wp-action-bar__actions"><button type="button" class="wp-button wp-button--ghost"><svg class="wp-icon" aria-hidden="true"><use href="#i-external"/></svg>Open report page</button><button type="button" class="wp-button wp-button--primary wp-button--lg" data-goto="12-insights.html?frame=10">Done</button></div>
+      </footer>
+    </div>
+  </div>
+</section>
+</body>
+</html>

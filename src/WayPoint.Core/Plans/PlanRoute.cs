@@ -1,0 +1,85 @@
+using WayPoint.Core.Sim;
+
+namespace WayPoint.Core.Plans;
+
+public sealed record NextFix(string Ident, double DistanceNm, double? Minutes);
+public sealed record AheadFix(string Ident, double DistanceNm, double? Minutes, double? AltitudeFt);
+
+/// <summary>Where the aircraft is on the plan route. Every figure here is worked out from the plan's fixes.</summary>
+public sealed record RoutePlace(
+    NextFix Next, string? LastIdent, double ToGoNm, double? ToGoMinutes, DateTimeOffset? LandingAbout,
+    double? TodNm, double? TodMinutes, DateTimeOffset? TodAbout, double? TocNm, double? TocMinutes, DateTimeOffset? TocAbout,
+    double? PlannedLevelFt, double? PlanFuelHereKg, IReadOnlyList<AheadFix> Upcoming);
+
+public sealed record CantTellPlace(string CantTell);
+
+public static class PlanRoute
+{
+    private const double OffRouteNm = 50;
+    private const double AtAirportNm = 1;
+    private const double SlowKt = 50;
+
+    private static double Wrap(double degrees) => degrees - 360 * Math.Round(degrees / 360);
+
+    /// <returns>A <see cref="RoutePlace"/> or a <see cref="CantTellPlace"/>.</returns>
+    public static object Place(PlanSummary plan, double? lat, double? lon, double? groundSpeedKt, DateTimeOffset now)
+    {
+        if (plan.Fixes.Count < 2) return new CantTellPlace("The plan has no route to place the aircraft on.");
+        if (lat is not { } y || lon is not { } x) return new CantTellPlace("The aircraft doesn't report its position.");
+
+        // The navlog starts after take-off and need not reach the airport, so both airports end the route.
+        List<PlanFix> fixes = [.. plan.Fixes];
+        var (start, end) = (plan.Origin is { Lat: not null, Lon: not null }, plan.Destination is { Lat: not null, Lon: not null });
+        if (plan.Origin is { Lat: { } oy, Lon: { } ox } && Geo.DistanceNm(oy, ox, fixes[0].Lat, fixes[0].Lon) > AtAirportNm)
+            fixes.Insert(0, new(plan.Origin.Icao, oy, ox, null, 0, 0));
+        if (plan.Destination is { Lat: { } dy, Lon: { } dx } && Geo.DistanceNm(dy, dx, fixes[^1].Lat, fixes[^1].Lon) > AtAirportNm)
+            fixes.Add(new(plan.Destination.Icao, dy, dx, null, null, null));
+
+        var along = Geo.Along([.. fixes.Select(f => (f.Lat, f.Lon))]);
+
+        // The nearest leg, on a flat projection around the aircraft.
+        var (leg, share, cross, raw) = (0, 0d, double.MaxValue, 0d);
+        var scale = Math.Cos(y * Math.PI / 180);
+        for (var i = 0; i + 1 < fixes.Count; i++)
+        {
+            // The short way round, across the 180th meridian too.
+            var east = Wrap(fixes[i].Lon - x);
+            var (ax, ay) = (east * 60 * scale, (fixes[i].Lat - y) * 60);
+            var (bx, by) = ((east + Wrap(fixes[i + 1].Lon - fixes[i].Lon)) * 60 * scale, (fixes[i + 1].Lat - y) * 60);
+            var (dx2, dy2) = (bx - ax, by - ay);
+            var length = dx2 * dx2 + dy2 * dy2;
+            var unbounded = length == 0 ? 0 : -(ax * dx2 + ay * dy2) / length;
+            var k = Math.Clamp(unbounded, 0, 1);
+            var d = Math.Sqrt(Math.Pow(ax + k * dx2, 2) + Math.Pow(ay + k * dy2, 2));
+            // At a joint the later leg wins: the fix there is behind.
+            if (d <= cross + 1e-6) (leg, share, cross, raw) = (i, k, d, unbounded);
+        }
+        if (cross > OffRouteNm) return new CantTellPlace("The aircraft is more than 50 nm from the plan route.");
+        if (!start && leg == 0 && raw < 0) return new CantTellPlace("The aircraft is before the first point of the plan route.");
+        if (!end && leg == fixes.Count - 2 && raw > 1) return new CantTellPlace("The aircraft is past the last point of the plan route.");
+
+        var here = along[leg] + share * (along[leg + 1] - along[leg]);
+        double? Minutes(double nm) => groundSpeedKt is { } gs && gs >= SlowKt ? nm / gs * 60 : null;
+        DateTimeOffset? About(double? minutes) => minutes is { } m ? now.AddMinutes(m) : null;
+        double? To(string ident)
+        {
+            for (var i = 0; i < fixes.Count; i++)
+                if (fixes[i].Ident == ident) return along[i] > here ? along[i] - here : null;
+            return null;
+        }
+
+        var (a, b) = (fixes[leg], fixes[leg + 1]);
+        double? level = a.AltitudeFt is { } from && b.AltitudeFt is { } to ? from + share * (to - from) : null;
+        var passed = fixes.Take(share >= 1 ? leg + 2 : leg + 1).LastOrDefault()?.FuelUsedKg;
+        var toGo = along[^1] - here;
+        var (tod, toc) = (To("TOD"), To("TOC"));
+        var upcoming = Enumerable.Range(leg + 1, fixes.Count - leg - 1).Take(3)
+            .Select(i => new AheadFix(fixes[i].Ident, Math.Max(0, along[i] - here), Minutes(Math.Max(0, along[i] - here)), fixes[i].AltitudeFt))
+            .ToList();
+        var next = new NextFix(b.Ident, along[leg + 1] - here, Minutes(along[leg + 1] - here));
+        return new RoutePlace(next, fixes[^1].Ident, toGo, Minutes(toGo), About(Minutes(toGo)),
+            tod, tod is { } d1 ? Minutes(d1) : null, tod is { } d2 ? About(Minutes(d2)) : null,
+            toc, toc is { } c ? Minutes(c) : null, toc is { } c2 ? About(Minutes(c2)) : null, level,
+            plan.Fuel.TakeoffKg is { } takeoff && passed is { } used ? takeoff - used : null, upcoming);
+    }
+}

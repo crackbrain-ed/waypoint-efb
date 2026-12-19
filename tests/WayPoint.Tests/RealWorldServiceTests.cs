@@ -1,0 +1,295 @@
+using System.Text.Json;
+using WayPoint.App;
+using WayPoint.Core.Plans;
+using WayPoint.Core.RealWorld;
+using WayPoint.Core.Recording;
+using WayPoint.Core.Session;
+using WayPoint.Core.Setup;
+using WayPoint.Core.Stages;
+using static WayPoint.Tests.Support;
+
+namespace WayPoint.Tests;
+
+/// <summary>The side service over a real store, a driven session and scripted sources: purge, full summary, compare, key.</summary>
+public sealed class RealWorldServiceTests : IDisposable
+{
+    private const string Id = "flight-1";
+    private readonly TempFolder _folder = new();
+    private readonly FlightStore _store;
+    private readonly ManualClock _clock = new();
+    private readonly ScriptedFr24 _fr24 = new();
+    private readonly ScriptedAdsb _adsb = new();
+    private readonly MemoryKeys _keys = new(Fr24Key.Parse("tok-abcdefghijklmnop-WXYZ"));
+    private readonly FlightSession _session;
+    private readonly FlakyStore _flaky;
+    private readonly SetupService _setup;
+
+    private sealed class Direct(FlightSession session, TimeProvider clock) : ISessionCommands
+    {
+        public Task<T> Command<T>(Func<FlightSession, DateTimeOffset, T> run) => Task.FromResult(run(session, clock.GetUtcNow()));
+    }
+
+    private sealed class Memory : ISettingsStore
+    {
+        public SetupSettings Load() => Plans.Setup;
+        public bool Save(SetupSettings settings) => true;
+    }
+
+    private sealed class NoSource : ISimBriefSource
+    {
+        public Task<SimBriefRead> ReadByIdAsync(SimBriefIdentity id, string staticId, CancellationToken ct) => throw new NotSupportedException();
+        public Task<SimBriefRead> ReadLatestAsync(SimBriefIdentity id, CancellationToken ct) => throw new NotSupportedException();
+    }
+
+    public RealWorldServiceTests()
+    {
+        _store = FlightStore.Open(_folder.Db);
+        _clock.SetWall(new DateTimeOffset(2026, 1, 11, 12, 0, 0, TimeSpan.Zero));
+        _session = new FlightSession(new FlightRecorder(_store), new StageRules(), new SessionRules(), setup: () => Plans.Setup);
+        _flaky = new FlakyStore(new DirectRealStore(_store));
+        _setup = new SetupService(new Memory(), new PlanReader(new NoSource()), new FixedProgramDetector());
+    }
+
+    public void Dispose() { _store.Dispose(); _folder.Dispose(); }
+
+    private RealWorldService Service()
+    {
+        var direct = new Direct(_session, _clock);
+        var calls = new RealWorldCalls(_fr24, _adsb, _keys, _flaky, () => _setup.Settings.Fr24Ceiling, _clock, _ => { });
+        return new RealWorldService(calls, new TwinFinder(calls, _flaky, _clock), _flaky, direct, _setup, _keys, _clock, _ => { });
+    }
+
+    private static readonly DateOnly Day = new(2026, 1, 10);
+
+    private static RealFlightSummary Light() => new("fx1", "XA101", "XAMPLE1", "A320", "XX-INV", "XEXA", "XEXB",
+        new DateTimeOffset(2026, 1, 10, 10, 12, 0, TimeSpan.Zero), null, null, null, null, null);
+
+    private static TwinRecord Found(bool full = false, int tries = 0) => new(T0, "fr24", "found", null, "XA101", "A320", Day, "XEXA-XEXB",
+        false, false, full, tries, null, Day);
+
+    private void Twin(TwinRecord? record = null, string id = Id)
+    {
+        _store.SaveTwin(id, record ?? Found());
+        _store.SaveReal(id, "fr24", "light", JsonSerializer.Serialize(Light()), null, _clock.GetUtcNow());
+    }
+
+    private static RealTrackPoint P(int minute, double lat, int alt) =>
+        new(new DateTimeOffset(2026, 1, 10, 10, 12, 0, TimeSpan.Zero).AddMinutes(minute), lat, -25, alt, 280);
+
+    [Fact]
+    public async Task Purge_runs_at_start_and_again_after_a_day_and_not_before()
+    {
+        _store.SaveReal("old", "fr24", "light", "{}", null, _clock.GetUtcNow().AddDays(-31));
+        var service = Service();
+        await service.TickAsync();
+        Assert.Null(_store.LoadReal("old", "light"));
+        _store.SaveReal("old2", "fr24", "light", "{}", null, _clock.GetUtcNow().AddDays(-31));
+        _clock.Advance(TimeSpan.FromHours(23));
+        await service.TickAsync();
+        Assert.NotNull(_store.LoadReal("old2", "light"));
+        _clock.Advance(TimeSpan.FromHours(2));
+        await service.TickAsync();
+        Assert.Null(_store.LoadReal("old2", "light"));
+    }
+
+    [Fact]
+    public async Task Purge_waits_for_a_closed_store_and_runs_on_the_next_tick()
+    {
+        _store.SaveReal("old", "fr24", "light", "{}", null, _clock.GetUtcNow().AddDays(-31));
+        var service = Service();
+        _flaky.Closed = true;
+        Assert.Null(await service.PurgeOnceAsync());
+        await service.TickAsync();
+        Assert.NotNull(_store.LoadReal("old", "light"));
+        _flaky.Closed = false;
+        await service.TickAsync();
+        Assert.Null(_store.LoadReal("old", "light"));
+    }
+
+    [Fact]
+    public async Task The_full_summary_is_fetched_once_even_when_the_nudge_and_the_sweep_race()
+    {
+        Twin();
+        _fr24.FullAnswer = Light() with { RunwayTakeOff = "16", RunwayLanded = "34", FlightTimeSeconds = 2280 };
+        var service = Service();
+        await Task.WhenAll(service.FullOnceAsync(Id), service.FullOnceAsync(Id), service.SweepFullAsync());
+        await service.FullOnceAsync(Id);
+        Assert.Equal(1, _fr24.Fulls);
+        Assert.True(_store.LoadTwin(Id)!.FullFetched);
+        Assert.Equal("16", JsonSerializer.Deserialize<RealFlightSummary>(_store.LoadReal(Id, "full")!.Body)!.RunwayTakeOff);
+    }
+
+    [Fact]
+    public async Task A_failed_full_is_counted_and_asked_at_most_twice()
+    {
+        Twin();
+        _fr24.Fail = RealReason.BadAnswer;
+        var service = Service();
+        for (var i = 0; i < 4; i++) await service.FullOnceAsync(Id);
+        Assert.Equal((2, 2, false), (_fr24.Fulls, _store.LoadTwin(Id)!.FullTries, _store.LoadTwin(Id)!.FullFetched));
+    }
+
+    [Fact]
+    public async Task A_refusal_of_the_ceiling_is_not_a_try()
+    {
+        Twin();
+        await _setup.Fr24CeilingAsync(0, _setup.View().Version);
+        var service = Service();
+        await service.FullOnceAsync(Id);
+        Assert.Equal((0, 0), (_fr24.Fulls, _store.LoadTwin(Id)!.FullTries));
+    }
+
+    [Fact]
+    public async Task Nothing_fetches_a_track_without_a_press()
+    {
+        Twin();
+        var service = Service();
+        await service.TickAsync();
+        await service.FullOnceAsync(Id);
+        Assert.Equal(0, _fr24.Tracks);
+    }
+
+    [Fact]
+    public async Task Compare_refuses_with_no_flight_no_twin_and_an_unfinished_flight()
+    {
+        var service = Service();
+        Assert.Equal(RealResult.NoFlight, (await service.CompareAsync("none")).Result);
+        DebriefSessionTests.Store(_store, Id, 1);
+        Assert.Equal(RealResult.NoTwin, (await service.CompareAsync(Id)).Result);
+        DebriefSessionTests.Store(_store, "open", 1, status: FlightStatus.Interrupted);
+        Assert.Equal(RealResult.NotCompleted, (await service.CompareAsync("open")).Result);
+    }
+
+    [Fact]
+    public async Task Compare_fetches_the_track_once_and_never_pays_twice()
+    {
+        DebriefSessionTests.Store(_store, Id, 1);
+        Twin();
+        _fr24.TrackAnswer = [P(0, -35, 0), P(10, -34.5, 20000), P(20, -34, 25000), P(30, -33.5, 12000), P(38, -33.2, 0)];
+        var service = Service();
+        Assert.Equal(RealResult.Ok, (await service.CompareAsync(Id)).Result);
+        Assert.Equal(RealResult.Ok, (await service.CompareAsync(Id)).Result);
+        Assert.Equal(1, _fr24.Tracks);
+        Assert.Equal(40, _store.CreditsBetween("fr24", T0.AddYears(-1), T0.AddYears(2)));
+        var record = _store.LoadTwin(Id)!;
+        Assert.Equal(["airTime", "distance", "runway", "climb", "descent"], record.Comparison!.Lines.Select(l => l.Topic));
+    }
+
+    [Fact]
+    public async Task A_compare_refused_by_the_ceiling_or_a_wait_sends_nothing_and_says_so()
+    {
+        DebriefSessionTests.Store(_store, Id, 1);
+        Twin();
+        var service = Service();
+        await _setup.Fr24CeilingAsync(10, _setup.View().Version);
+        Assert.Equal(RealResult.Ceiling, (await service.CompareAsync(Id)).Result);
+        await _setup.Fr24CeilingAsync(2000, _setup.View().Version);
+        _fr24.Fail = RealReason.RateLimited;
+        _fr24.Wait = TimeSpan.FromSeconds(90);
+        var held = await service.CompareAsync(Id);
+        Assert.Equal((RealResult.RateLimited, 90), (held.Result, held.WaitSeconds));
+        Assert.Null(_store.LoadReal(Id, "track"));
+    }
+
+    [Fact]
+    public async Task A_second_compare_while_one_runs_is_busy()
+    {
+        DebriefSessionTests.Store(_store, Id, 1);
+        Twin();
+        var gate = new TaskCompletionSource();
+        _fr24.HoldTrack = () => gate.Task;
+        var service = Service();
+        var first = Task.Run(() => service.CompareAsync(Id));
+        while (_fr24.Tracks == 0 && !first.IsCompleted) await Task.Delay(5);
+        Assert.Equal(RealResult.Busy, (await service.CompareAsync(Id)).Result);
+        gate.SetResult();
+        Assert.Equal(RealResult.Ok, (await first).Result);
+    }
+
+    [Fact]
+    public async Task After_a_purge_the_debrief_keeps_the_words_and_drops_the_track_and_the_lines()
+    {
+        DebriefSessionTests.Store(_store, Id, 1);
+        Twin();
+        _fr24.TrackAnswer = [P(0, -35, 0), P(10, -34.5, 20000), P(20, -34, 25000), P(38, -33.2, 0)];
+        var service = Service();
+        await service.CompareAsync(Id);
+        var before = _session.Debrief(Id, At(3000)).Debrief!.Real!;
+        // No plan was stored for this flight, so the plan line is empty; the flown and real lines are drawn.
+        Assert.Equal(("done", true, 0, true), (before.Compare.State, before.Profile!.Flown.Count > 0, before.Profile.Plan.Count, before.Profile.Real.Count > 0));
+        _clock.Advance(TimeSpan.FromDays(40));
+        await service.PurgeOnceAsync();
+        var after = _session.Debrief(Id, At(3000)).Debrief!.Real!;
+        Assert.Equal((5, null, null), (after.Lines.Count, after.Profile, after.Summary));
+    }
+
+    [Fact]
+    public async Task The_debrief_offers_the_comparison_at_its_cost_before_it_is_made()
+    {
+        DebriefSessionTests.Store(_store, Id, 1);
+        Twin();
+        var real = _session.Debrief(Id, At(3000)).Debrief!.Real!;
+        Assert.Equal(("available", 40), (real.Compare.State, real.Compare.Credits));
+        Assert.Empty(real.Lines);
+        Assert.Null(real.Profile);
+        await Task.CompletedTask;
+    }
+
+    [Fact]
+    public async Task The_ceiling_defaults_to_2000_and_one_outside_zero_to_100000_is_refused_not_clamped()
+    {
+        Assert.Equal(2000, _setup.Settings.Fr24Ceiling);
+        foreach (var bad in new[] { -1, 100_001 })
+            Assert.Equal(SetupResult.BadCeiling, await _setup.Fr24CeilingAsync(bad, _setup.View().Version));
+        Assert.Equal(2000, _setup.Settings.Fr24Ceiling);
+        Assert.Equal(SetupResult.SetupChanged, await _setup.Fr24CeilingAsync(5, "stale"));
+        Assert.Equal(SetupResult.Ok, await _setup.Fr24CeilingAsync(100_000, _setup.View().Version));
+        Assert.Equal(SetupResult.Ok, await _setup.Fr24CeilingAsync(0, _setup.View().Version));
+        Assert.Equal(0, _setup.Settings.Fr24Ceiling);
+    }
+
+    [Fact]
+    public async Task A_good_key_is_stored_and_shows_only_the_last_four()
+    {
+        _keys.Key = null;
+        var service = Service();
+        var typed = "tok-abcdefghijklmnop-QRST";
+        var (outcome, view) = await service.SaveKeyAsync(typed, _setup.View().Version);
+        Assert.Equal(RealResult.Ok, outcome.Result);
+        Assert.Equal(("QRST", true, "fr24"), (view.Last4, view.HasKey, view.Source));
+        Assert.DoesNotContain(typed, JsonSerializer.Serialize(view));
+        Assert.Equal(Fr24Key.Parse(typed), _keys.Key);
+    }
+
+    [Fact]
+    public async Task A_bad_key_an_unreachable_check_and_a_bad_form_save_nothing()
+    {
+        _keys.Key = null;
+        var service = Service();
+        var version = _setup.View().Version;
+        _fr24.Fail = RealReason.BadKey;
+        Assert.Equal(RealResult.BadKey, (await service.SaveKeyAsync("tok-abcdefghijklmnop-QRST", version)).Outcome.Result);
+        _fr24.Fail = RealReason.Unreachable;
+        Assert.Equal(RealResult.Unreachable, (await service.SaveKeyAsync("tok-abcdefghijklmnop-QRST", version)).Outcome.Result);
+        Assert.Equal(RealResult.BadFormat, (await service.SaveKeyAsync("short", version)).Outcome.Result);
+        Assert.Equal(RealResult.SetupChanged, (await service.SaveKeyAsync("tok-abcdefghijklmnop-QRST", "stale")).Outcome.Result);
+        Assert.Null(_keys.Key);
+    }
+
+    [Fact]
+    public async Task Removing_the_key_returns_the_account_to_no_key()
+    {
+        var service = Service();
+        var (outcome, view) = await service.RemoveKeyAsync(_setup.View().Version);
+        Assert.Equal((RealResult.Ok, false, "adsblol"), (outcome.Result, view.HasKey, view.Source));
+        Assert.Null(_keys.Key);
+    }
+
+    [Fact]
+    public async Task The_ceiling_is_the_pilots_and_credits_left_are_what_the_ledger_leaves()
+    {
+        _store.SaveCall("fr24", "light", 60, _clock.GetUtcNow().AddMinutes(-1));
+        var view = await Service().AccountAsync(true);
+        Assert.Equal((2000, 60, 1940, 60), (view.Ceiling, view.MonthUsed, view.Left, view.Fr24Last30Days));
+    }
+}

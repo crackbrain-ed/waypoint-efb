@@ -1,0 +1,108 @@
+# wayPoint EFB
+
+An electronic flight bag for **Microsoft Flight Simulator 2024** that does the dispatch work for you. You choose the flight and press **Dispatch**; wayPoint books it on vAMSYS, makes the plan in SimBrief, files it on VATSIM, starts your tools in your order, connects vPilot and handles Pegasus. Then it follows the flight from the gate to on blocks and writes it into your own logbook.
+
+It runs on Windows as a tray program with its own window. The same page opens on a phone or tablet on your home network.
+
+Feature page: https://crackbrain-ed.github.io/waypoint-efb/
+
+## Features
+
+- **Dispatch, step by step.** wayPoint works on vAMSYS's, SimBrief's and VATSIM's own pages, in a browser window of its own. The window stays hidden and opens only when you are needed: a sign-in, an airline choice, a security check or a problem. Your tools, vPilot (through a plugin) and Pegasus follow. Each step shows who does it and what happened, and nothing starts before the booking, the plan and the filing are confirmed.
+- **Five ways to fly.** vAMSYS on VATSIM, vAMSYS offline, SimBrief on VATSIM, SimBrief offline, or Free flight.
+- **Your press first.** wayPoint books, plans and files only after you press Dispatch, and presses each site's button at most once per Dispatch. It compares the form with your flight first, and stops if something differs. It never cancels or changes a booking. Choosing vAMSYS on Fly also reads your airport and your airline's flights.
+- **Or do it yourself.** **Book for me in vAMSYS** and **Generate the plan for me** are on at first; switch either off in Flows and you press the button.
+- **Limits.** wayPoint limits how often it asks each online service, and leaves one alone for a while after it refuses.
+- **Starts and closes your tools** in your order, what needs the sim only after MSFS is ready: MSFS 2024, Active Sky, vPilot, Pegasus and your own apps. It never starts GSX or Any2GSX.
+- **Follows the flight** from the sim: stage, checks against the plan, weather at both ends, times off and on blocks.
+- **Logbook and Insights.** Every flight is recorded on your PC, with landing scores, trends and one thing to try next time. Your VATSIM history can be imported.
+- **Phone and tablet.** The same page on your home network, behind a PIN.
+- **Windows notifications.** When wayPoint needs you, before it acts by itself, and when the flight is done. Each can be switched off in Settings.
+- **Events.** The VATSIM events at your airports.
+- **Airport search.** By ICAO, IATA, name or city, with the airport's name under every code.
+- **Wallpapers.** Scenes with the aircraft you booked.
+- **Honest values.** A value it cannot read says "can't tell", or shows the plan value marked "plan". It never guesses.
+- **Read-only towards the sim.** It never writes into the aircraft and never unpauses the sim.
+
+## Before you use it with vAMSYS
+
+**vAMSYS's [Acceptable Use Policy](https://vamsys.co.uk/legal/acceptable-use), section 8, bans unauthorised automated access. wayPoint has no approval from vAMSYS, and your vAMSYS account could be affected.**
+
+**Book for me in vAMSYS** is on at first. To keep wayPoint from booking for you, switch it off on the vAMSYS line in **Flows**: you then book yourself, and wayPoint only looks at the page you have open, to see your airport and that a booking was made.
+
+## Tried so far
+
+No whole flight has been confirmed on the real sites yet. Confirmed there: wayPoint reads vAMSYS's flight list and booking form, SimBrief's form, and VATSIM's security check and filing form. Not confirmed there: wayPoint's own presses (**Create Booking**, **Generate Flight**, **File Plan**), and a whole run with the windows hidden. If a step stops, wayPoint says why and you finish it on the site.
+
+## Requirements
+
+- Windows 10 or 11, x64.
+- **Microsoft Flight Simulator 2024.**
+- Microsoft Edge WebView2 Runtime (part of current Windows).
+- Optional: vAMSYS (your airline's site), SimBrief, VATSIM with vPilot, Pegasus, GSX with Any2GSX, Active Sky.
+
+## Install
+
+1. Download `wayPointEFB-win-Setup.exe` from the [releases](https://github.com/crackbrain-ed/waypoint-efb/releases).
+2. Run it. Setup.exe is not signed, so Windows SmartScreen may say "Windows protected your PC": press **More info**, then **Run anyway**.
+3. It installs for you alone, with no administrator rights, to `%LocalAppData%\wayPointEFB`, adds wayPoint to the Start menu and the desktop, and starts it. The first run walks you through the setup.
+
+**Updates.** wayPoint looks for a newer release 60 s after it starts and then every 6 h, never during a flight, and fetches it in the background. Then **Settings › About** says "Version x is ready · Restart to update", the header says it quietly, and one Windows notification says it (switch it off in **Settings › Notifications › Updates**). **Restart** puts the new version in and starts wayPoint again; it is refused during a flight. Nothing is installed without the Restart.
+
+**Uninstall.** Windows **Settings › Apps › Installed apps › wayPoint EFB › Uninstall**. It removes the program, its shortcuts and wayPoint's notification registration. **Your data stays**: the logbook, settings and logs in `%LocalAppData%\wayPoint`, and wayPoint's plugin in vPilot's folder. To remove them too, use **Settings › Reset › Erase everything** for the data and the vPilot line in **Flows** for the plugin before uninstalling, or delete them by hand.
+
+**Without installing.** `wayPointEFB-win-Portable.zip` on the same release: unzip it anywhere and run `WayPoint.App.exe` in it. A zip copy (and a build of your own) never updates itself: **Settings › About** says "Updates come with the installer". Releases are made with [`tools/release/pack.ps1`](tools/release/README.md).
+
+To try it without the sim:
+
+```
+WayPoint.App.exe --sim fake --fixture tests\fixtures\example-flight.jsonl --speed 30
+```
+
+## Getting started
+
+The first run asks for what your flights need. Every field has a **Where do I find it?** with the steps.
+
+- **VATSIM ID (CID):** your member number on the myVATSIM dashboard, also your vPilot login.
+- **SimBrief Pilot ID or username:** SimBrief, Account Settings. You sign in once on SimBrief's own page in wayPoint's window, with your Navigraph email and password. Google, Apple, Microsoft and Facebook sign-ins don't work in that window: press **Use my browser instead**.
+- **Your airline's vAMSYS site:** sign in at vAMSYS, choose your airline and copy the address. vAMSYS and VATSIM ask you to sign in on their own pages.
+- **Flightradar24 API key (optional):** for the real flight in the debrief. Without one, adsb.lol is used.
+- **Pegasus and vPilot:** found once installed; the vPilot plugin goes in with one press.
+- **Phone PIN:** 4 to 8 digits, asked only by phones and tablets on your Wi-Fi.
+
+To start over: **Settings › Reset › Reset settings** (the logbook stays) or **Erase everything**. `WayPoint.App.exe --reset` resets the settings without the window. Full table with links: [src/README.md](src/README.md#getting-started-what-you-need).
+
+## Build from source
+
+You need the .NET 10 SDK, Node.js 22, the MSFS 2024 SDK (for SimConnect) and, for the vPilot plugin, vPilot installed.
+
+```
+cd src/web
+npm ci
+npm test
+cd ../..
+dotnet build -c Release
+dotnet test -c Release --no-build
+```
+
+The build also builds the page in `src/web`. Details, options and every feature: [src/README.md](src/README.md). The design system: [design-system/README.md](design-system/README.md).
+
+## Branches
+
+- `main`: stable.
+- `dev`: development.
+
+## Privacy
+
+Everything stays on your PC: settings, logbook and logs are in `%LOCALAPPDATA%\wayPoint`. You sign in on each site's own page; wayPoint never sees or stores your password. The sign-ins are kept by wayPoint's browser window in the same folder. Security checks are left to the browser and to you; wayPoint does nothing to pass them. There is no telemetry.
+
+## Credits
+
+- Airport names and search: [OurAirports](https://ourairports.com/data/), public domain.
+- Real flights in the debrief, when no Flightradar24 key is set: contains information from [adsb.lol](https://www.adsb.lol/), which is made available under the [Open Database License (ODbL)](https://opendatacommons.org/licenses/odbl/1-0/).
+- QR codes: `qrcode-generator`, MIT.
+- Everything else wayPoint ships, with the licence texts: [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).
+
+## License
+
+MIT. See [LICENSE](LICENSE).

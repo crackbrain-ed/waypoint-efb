@@ -1,0 +1,915 @@
+{
+  "version": "example-version",
+  "at": "ready",
+  "readAt": "2026-01-10T10:00:00\u002B00:00",
+  "from": "XEXA",
+  "cut": true,
+  "flights": [
+    {
+      "to": "XEXB",
+      "from": "XEXA",
+      "callsign": "XAMPLE101",
+      "operator": "Example Air",
+      "types": [
+        "XTWN"
+      ],
+      "departs": "19:05",
+      "arrives": "21:05",
+      "duration": "2:00",
+      "days": "Daily",
+      "today": true,
+      "scheduledAt": "2026-01-10T19:05:00\u002B00:00"
+    },
+    {
+      "to": "XEXB",
+      "from": "XEXA",
+      "callsign": "XAMPLE102",
+      "operator": "Example Air",
+      "types": [
+        "XTWN"
+      ],
+      "departs": "19:05",
+      "arrives": "21:05",
+      "duration": "2:00",
+      "days": "Daily",
+      "today": true,
+      "scheduledAt": "2026-01-10T19:05:00\u002B00:00"
+    },
+    {
+      "to": "XEXB",
+      "from": "XEXA",
+      "callsign": "XAMPLE103",
+      "operator": "Example Air",
+      "types": [
+        "XTWN"
+      ],
+      "departs": "19:05",
+      "arrives": "21:05",
+      "duration": "2:00",
+      "days": "Daily",
+      "today": true,
+      "scheduledAt": "2026-01-10T19:05:00\u002B00:00"
+    },
+    {
+      "to": "XEXB",
+      "from": "XEXA",
+      "callsign": "XAMPLE104",
+      "operator": "Example Air",
+      "types": [
+        "XTWN"
+      ],
+      "departs": "19:05",
+      "arrives": "21:05",
+      "duration": "2:00",
+      "days": "Daily",
+      "today": true,
+      "scheduledAt": "2026-01-10T19:05:00\u002B00:00"
+    },
+    {
+      "to": "XEXB",
+      "from": "XEXA",
+      "callsign": "XAMPLE105",
+      "operator": "Example Air",
+      "types": [
+        "XTWN"
+      ],
+      "departs": "19:05",
+      "arrives": "21:05",
+      "duration": "2:00",
+      "days": "Daily",
+      "today": true,
+      "scheduledAt": "2026-01-10T19:05:00\u002B00:00"
+    },
+    {
+      "to": "XEXB",
+      "from": "XEXA",
+      "callsign": "XAMPLE106",
+      "operator": "Example Air",
+      "types": [
+        "XTWN"
+      ],
+      "departs": "19:05",
+      "arrives": "21:05",
+      "duration": "2:00",
+      "days": "Daily",
+      "today": true,
+      "scheduledAt": "2026-01-10T19:05:00\u002B00:00"
+    },
+    {
+      "to": "XEXB",
+      "from": "XEXA",
+      "callsign": "XAMPLE107",
+      "operator": "Example Air",
+      "types": [
+        "XTWN"
+      ],
+      "departs": "19:05",
+      "arrives": "21:05",
+      "duration": "2:00",
+      "days": "Daily",
+      "today": true,
+      "scheduledAt": "2026-01-10T19:05:00\u002B00:00"
+    },
+    {
+      "to": "XEXB",
+      "from": "XEXA",
+      "callsign": "XAMPLE108",
+      "operator": "Example Air",
+      "types": [
+        "XTWN"
+      ],
+      "departs": "19:05",
+      "arrives": "21:05",
+      "duration": "2:00",
+      "days": "Daily",
+      "today": true,
+      "scheduledAt": "2026-01-10T19:05:00\u002B00:00"
+    },
+    {
+      "to": "XEXB",
+      "from": "XEXA",
+      "callsign": "XAMPLE109",
+      "operator": "Example Air",
+      "types": [
+        "XTWN"
+      ],
+      "departs": "19:05",
+      "arrives": "21:05",
+      "duration": "2:00",
+      "days": "Daily",
+      "today": true,
+      "scheduledAt": "2026-01-10T19:05:00\u002B00:00"
+    },
+    {
+      "to": "XEXB",
+      "from": "XEXA",
+      "callsign": "XAMPLE110",
+      "operator": "Example Air",
+      "types": [
+        "XTWN"
+      ],
+      "departs": "19:05",
+      "arrives": "21:05",
+      "duration": "2:00",
+      "days": "Daily",
+      "today": true,
+      "scheduledAt": "2026-01-10T19:05:00\u002B00:00"
+    },
+    {
+      "to": "XEXB",
+      "from": "XEXA",
+      "callsign": "XAMPLE111",
+      "operator": "Example Air",
+      "types": [
+        "XTWN"
+      ],
+      "departs": "19:05",
+      "arrives": "21:05",
+      "duration": "2:00",
+      "days": "Daily",
+      "today": true,
+      "scheduledAt": "2026-01-10T19:05:00\u002B00:00"
+    },
+    {
+      "to": "XEXB",
+      "from": "XEXA",
+      "callsign": "XAMPLE112",
+      "operator": "Example Air",
+      "types": [
+        "XTWN"
+      ],
+      "departs": "19:05",
+      "arrives": "21:05",
+      "duration": "2:00",
+      "days": "Daily",
+      "today": true,
+      "scheduledAt": "2026-01-10T19:05:00\u002B00:00"
+    },
+    {
+      "to": "XEXB",
+      "from": "XEXA",
+      "callsign": "XAMPLE113",
+      "operator": "Example Air",
+      "types": [
+        "XTWN"
+      ],
+      "departs": "19:05",
+      "arrives": "21:05",
+      "duration": "2:00",
+      "days": "Daily",
+      "today": true,
+      "scheduledAt": "2026-01-10T19:05:00\u002B00:00"
+    },
+    {
+      "to": "XEXB",
+      "from": "XEXA",
+      "callsign": "XAMPLE114",
+      "operator": "Example Air",
+      "types": [
+        "XTWN"
+      ],
+      "departs": "19:05",
+      "arrives": "21:05",
+      "duration": "2:00",
+      "days": "Daily",
+      "today": true,
+      "scheduledAt": "2026-01-10T19:05:00\u002B00:00"
+    },
+    {
+      "to": "XEXB",
+      "from": "XEXA",
+      "callsign": "XAMPLE115",
+      "operator": "Example Air",
+      "types": [
+        "XTWN"
+      ],
+      "departs": "19:05",
+      "arrives": "21:05",
+      "duration": "2:00",
+      "days": "Daily",
+      "today": true,
+      "scheduledAt": "2026-01-10T19:05:00\u002B00:00"
+    },
+    {
+      "to": "XEXB",
+      "from": "XEXA",
+      "callsign": "XAMPLE116",
+      "operator": "Example Air",
+      "types": [
+        "XTWN"
+      ],
+      "departs": "19:05",
+      "arrives": "21:05",
+      "duration": "2:00",
+      "days": "Daily",
+      "today": true,
+      "scheduledAt": "2026-01-10T19:05:00\u002B00:00"
+    },
+    {
+      "to": "XEXB",
+      "from": "XEXA",
+      "callsign": "XAMPLE117",
+      "operator": "Example Air",
+      "types": [
+        "XTWN"
+      ],
+      "departs": "19:05",
+      "arrives": "21:05",
+      "duration": "2:00",
+      "days": "Daily",
+      "today": true,
+      "scheduledAt": "2026-01-10T19:05:00\u002B00:00"
+    },
+    {
+      "to": "XEXB",
+      "from": "XEXA",
+      "callsign": "XAMPLE118",
+      "operator": "Example Air",
+      "types": [
+        "XTWN"
+      ],
+      "departs": "19:05",
+      "arrives": "21:05",
+      "duration": "2:00",
+      "days": "Daily",
+      "today": true,
+      "scheduledAt": "2026-01-10T19:05:00\u002B00:00"
+    },
+    {
+      "to": "XEXB",
+      "from": "XEXA",
+      "callsign": "XAMPLE119",
+      "operator": "Example Air",
+      "types": [
+        "XTWN"
+      ],
+      "departs": "19:05",
+      "arrives": "21:05",
+      "duration": "2:00",
+      "days": "Daily",
+      "today": true,
+      "scheduledAt": "2026-01-10T19:05:00\u002B00:00"
+    },
+    {
+      "to": "XEXB",
+      "from": "XEXA",
+      "callsign": "XAMPLE120",
+      "operator": "Example Air",
+      "types": [
+        "XTWN"
+      ],
+      "departs": "19:05",
+      "arrives": "21:05",
+      "duration": "2:00",
+      "days": "Daily",
+      "today": true,
+      "scheduledAt": "2026-01-10T19:05:00\u002B00:00"
+    },
+    {
+      "to": "XEXB",
+      "from": "XEXA",
+      "callsign": "XAMPLE121",
+      "operator": "Example Air",
+      "types": [
+        "XTWN"
+      ],
+      "departs": "19:05",
+      "arrives": "21:05",
+      "duration": "2:00",
+      "days": "Daily",
+      "today": true,
+      "scheduledAt": "2026-01-10T19:05:00\u002B00:00"
+    },
+    {
+      "to": "XEXB",
+      "from": "XEXA",
+      "callsign": "XAMPLE122",
+      "operator": "Example Air",
+      "types": [
+        "XTWN"
+      ],
+      "departs": "19:05",
+      "arrives": "21:05",
+      "duration": "2:00",
+      "days": "Daily",
+      "today": true,
+      "scheduledAt": "2026-01-10T19:05:00\u002B00:00"
+    },
+    {
+      "to": "XEXB",
+      "from": "XEXA",
+      "callsign": "XAMPLE123",
+      "operator": "Example Air",
+      "types": [
+        "XTWN"
+      ],
+      "departs": "19:05",
+      "arrives": "21:05",
+      "duration": "2:00",
+      "days": "Daily",
+      "today": true,
+      "scheduledAt": "2026-01-10T19:05:00\u002B00:00"
+    },
+    {
+      "to": "XEXB",
+      "from": "XEXA",
+      "callsign": "XAMPLE124",
+      "operator": "Example Air",
+      "types": [
+        "XTWN"
+      ],
+      "departs": "19:05",
+      "arrives": "21:05",
+      "duration": "2:00",
+      "days": "Daily",
+      "today": true,
+      "scheduledAt": "2026-01-10T19:05:00\u002B00:00"
+    },
+    {
+      "to": "XEXB",
+      "from": "XEXA",
+      "callsign": "XAMPLE125",
+      "operator": "Example Air",
+      "types": [
+        "XTWN"
+      ],
+      "departs": "19:05",
+      "arrives": "21:05",
+      "duration": "2:00",
+      "days": "Daily",
+      "today": true,
+      "scheduledAt": "2026-01-10T19:05:00\u002B00:00"
+    },
+    {
+      "to": "XEXB",
+      "from": "XEXA",
+      "callsign": "XAMPLE126",
+      "operator": "Example Air",
+      "types": [
+        "XTWN"
+      ],
+      "departs": "19:05",
+      "arrives": "21:05",
+      "duration": "2:00",
+      "days": "Daily",
+      "today": true,
+      "scheduledAt": "2026-01-10T19:05:00\u002B00:00"
+    },
+    {
+      "to": "XEXB",
+      "from": "XEXA",
+      "callsign": "XAMPLE127",
+      "operator": "Example Air",
+      "types": [
+        "XTWN"
+      ],
+      "departs": "19:05",
+      "arrives": "21:05",
+      "duration": "2:00",
+      "days": "Daily",
+      "today": true,
+      "scheduledAt": "2026-01-10T19:05:00\u002B00:00"
+    },
+    {
+      "to": "XEXB",
+      "from": "XEXA",
+      "callsign": "XAMPLE128",
+      "operator": "Example Air",
+      "types": [
+        "XTWN"
+      ],
+      "departs": "19:05",
+      "arrives": "21:05",
+      "duration": "2:00",
+      "days": "Daily",
+      "today": true,
+      "scheduledAt": "2026-01-10T19:05:00\u002B00:00"
+    },
+    {
+      "to": "XEXB",
+      "from": "XEXA",
+      "callsign": "XAMPLE129",
+      "operator": "Example Air",
+      "types": [
+        "XTWN"
+      ],
+      "departs": "19:05",
+      "arrives": "21:05",
+      "duration": "2:00",
+      "days": "Daily",
+      "today": true,
+      "scheduledAt": "2026-01-10T19:05:00\u002B00:00"
+    },
+    {
+      "to": "XEXB",
+      "from": "XEXA",
+      "callsign": "XAMPLE130",
+      "operator": "Example Air",
+      "types": [
+        "XTWN"
+      ],
+      "departs": "19:05",
+      "arrives": "21:05",
+      "duration": "2:00",
+      "days": "Daily",
+      "today": true,
+      "scheduledAt": "2026-01-10T19:05:00\u002B00:00"
+    },
+    {
+      "to": "XEXB",
+      "from": "XEXA",
+      "callsign": "XAMPLE131",
+      "operator": "Example Air",
+      "types": [
+        "XTWN"
+      ],
+      "departs": "19:05",
+      "arrives": "21:05",
+      "duration": "2:00",
+      "days": "Daily",
+      "today": true,
+      "scheduledAt": "2026-01-10T19:05:00\u002B00:00"
+    },
+    {
+      "to": "XEXB",
+      "from": "XEXA",
+      "callsign": "XAMPLE132",
+      "operator": "Example Air",
+      "types": [
+        "XTWN"
+      ],
+      "departs": "19:05",
+      "arrives": "21:05",
+      "duration": "2:00",
+      "days": "Daily",
+      "today": true,
+      "scheduledAt": "2026-01-10T19:05:00\u002B00:00"
+    },
+    {
+      "to": "XEXB",
+      "from": "XEXA",
+      "callsign": "XAMPLE133",
+      "operator": "Example Air",
+      "types": [
+        "XTWN"
+      ],
+      "departs": "19:05",
+      "arrives": "21:05",
+      "duration": "2:00",
+      "days": "Daily",
+      "today": true,
+      "scheduledAt": "2026-01-10T19:05:00\u002B00:00"
+    },
+    {
+      "to": "XEXB",
+      "from": "XEXA",
+      "callsign": "XAMPLE134",
+      "operator": "Example Air",
+      "types": [
+        "XTWN"
+      ],
+      "departs": "19:05",
+      "arrives": "21:05",
+      "duration": "2:00",
+      "days": "Daily",
+      "today": true,
+      "scheduledAt": "2026-01-10T19:05:00\u002B00:00"
+    },
+    {
+      "to": "XEXB",
+      "from": "XEXA",
+      "callsign": "XAMPLE135",
+      "operator": "Example Air",
+      "types": [
+        "XTWN"
+      ],
+      "departs": "19:05",
+      "arrives": "21:05",
+      "duration": "2:00",
+      "days": "Daily",
+      "today": true,
+      "scheduledAt": "2026-01-10T19:05:00\u002B00:00"
+    },
+    {
+      "to": "XEXB",
+      "from": "XEXA",
+      "callsign": "XAMPLE136",
+      "operator": "Example Air",
+      "types": [
+        "XTWN"
+      ],
+      "departs": "19:05",
+      "arrives": "21:05",
+      "duration": "2:00",
+      "days": "Daily",
+      "today": true,
+      "scheduledAt": "2026-01-10T19:05:00\u002B00:00"
+    },
+    {
+      "to": "XEXB",
+      "from": "XEXA",
+      "callsign": "XAMPLE137",
+      "operator": "Example Air",
+      "types": [
+        "XTWN"
+      ],
+      "departs": "19:05",
+      "arrives": "21:05",
+      "duration": "2:00",
+      "days": "Daily",
+      "today": true,
+      "scheduledAt": "2026-01-10T19:05:00\u002B00:00"
+    },
+    {
+      "to": "XEXB",
+      "from": "XEXA",
+      "callsign": "XAMPLE138",
+      "operator": "Example Air",
+      "types": [
+        "XTWN"
+      ],
+      "departs": "19:05",
+      "arrives": "21:05",
+      "duration": "2:00",
+      "days": "Daily",
+      "today": true,
+      "scheduledAt": "2026-01-10T19:05:00\u002B00:00"
+    },
+    {
+      "to": "XEXB",
+      "from": "XEXA",
+      "callsign": "XAMPLE139",
+      "operator": "Example Air",
+      "types": [
+        "XTWN"
+      ],
+      "departs": "19:05",
+      "arrives": "21:05",
+      "duration": "2:00",
+      "days": "Daily",
+      "today": true,
+      "scheduledAt": "2026-01-10T19:05:00\u002B00:00"
+    },
+    {
+      "to": "XEXB",
+      "from": "XEXA",
+      "callsign": "XAMPLE140",
+      "operator": "Example Air",
+      "types": [
+        "XTWN"
+      ],
+      "departs": "19:05",
+      "arrives": "21:05",
+      "duration": "2:00",
+      "days": "Daily",
+      "today": true,
+      "scheduledAt": "2026-01-10T19:05:00\u002B00:00"
+    },
+    {
+      "to": "XEXB",
+      "from": "XEXA",
+      "callsign": "XAMPLE141",
+      "operator": "Example Air",
+      "types": [
+        "XTWN"
+      ],
+      "departs": "19:05",
+      "arrives": "21:05",
+      "duration": "2:00",
+      "days": "Daily",
+      "today": true,
+      "scheduledAt": "2026-01-10T19:05:00\u002B00:00"
+    },
+    {
+      "to": "XEXB",
+      "from": "XEXA",
+      "callsign": "XAMPLE142",
+      "operator": "Example Air",
+      "types": [
+        "XTWN"
+      ],
+      "departs": "19:05",
+      "arrives": "21:05",
+      "duration": "2:00",
+      "days": "Daily",
+      "today": true,
+      "scheduledAt": "2026-01-10T19:05:00\u002B00:00"
+    },
+    {
+      "to": "XEXB",
+      "from": "XEXA",
+      "callsign": "XAMPLE143",
+      "operator": "Example Air",
+      "types": [
+        "XTWN"
+      ],
+      "departs": "19:05",
+      "arrives": "21:05",
+      "duration": "2:00",
+      "days": "Daily",
+      "today": true,
+      "scheduledAt": "2026-01-10T19:05:00\u002B00:00"
+    },
+    {
+      "to": "XEXB",
+      "from": "XEXA",
+      "callsign": "XAMPLE144",
+      "operator": "Example Air",
+      "types": [
+        "XTWN"
+      ],
+      "departs": "19:05",
+      "arrives": "21:05",
+      "duration": "2:00",
+      "days": "Daily",
+      "today": true,
+      "scheduledAt": "2026-01-10T19:05:00\u002B00:00"
+    },
+    {
+      "to": "XEXB",
+      "from": "XEXA",
+      "callsign": "XAMPLE145",
+      "operator": "Example Air",
+      "types": [
+        "XTWN"
+      ],
+      "departs": "19:05",
+      "arrives": "21:05",
+      "duration": "2:00",
+      "days": "Daily",
+      "today": true,
+      "scheduledAt": "2026-01-10T19:05:00\u002B00:00"
+    },
+    {
+      "to": "XEXB",
+      "from": "XEXA",
+      "callsign": "XAMPLE146",
+      "operator": "Example Air",
+      "types": [
+        "XTWN"
+      ],
+      "departs": "19:05",
+      "arrives": "21:05",
+      "duration": "2:00",
+      "days": "Daily",
+      "today": true,
+      "scheduledAt": "2026-01-10T19:05:00\u002B00:00"
+    },
+    {
+      "to": "XEXB",
+      "from": "XEXA",
+      "callsign": "XAMPLE147",
+      "operator": "Example Air",
+      "types": [
+        "XTWN"
+      ],
+      "departs": "19:05",
+      "arrives": "21:05",
+      "duration": "2:00",
+      "days": "Daily",
+      "today": true,
+      "scheduledAt": "2026-01-10T19:05:00\u002B00:00"
+    },
+    {
+      "to": "XEXB",
+      "from": "XEXA",
+      "callsign": "XAMPLE148",
+      "operator": "Example Air",
+      "types": [
+        "XTWN"
+      ],
+      "departs": "19:05",
+      "arrives": "21:05",
+      "duration": "2:00",
+      "days": "Daily",
+      "today": true,
+      "scheduledAt": "2026-01-10T19:05:00\u002B00:00"
+    },
+    {
+      "to": "XEXB",
+      "from": "XEXA",
+      "callsign": "XAMPLE149",
+      "operator": "Example Air",
+      "types": [
+        "XTWN"
+      ],
+      "departs": "19:05",
+      "arrives": "21:05",
+      "duration": "2:00",
+      "days": "Daily",
+      "today": true,
+      "scheduledAt": "2026-01-10T19:05:00\u002B00:00"
+    },
+    {
+      "to": "XEXB",
+      "from": "XEXA",
+      "callsign": "XAMPLE150",
+      "operator": "Example Air",
+      "types": [
+        "XTWN"
+      ],
+      "departs": "19:05",
+      "arrives": "21:05",
+      "duration": "2:00",
+      "days": "Daily",
+      "today": true,
+      "scheduledAt": "2026-01-10T19:05:00\u002B00:00"
+    },
+    {
+      "to": "XEXB",
+      "from": "XEXA",
+      "callsign": "XAMPLE151",
+      "operator": "Example Air",
+      "types": [
+        "XTWN"
+      ],
+      "departs": "19:05",
+      "arrives": "21:05",
+      "duration": "2:00",
+      "days": "Daily",
+      "today": true,
+      "scheduledAt": "2026-01-10T19:05:00\u002B00:00"
+    },
+    {
+      "to": "XEXB",
+      "from": "XEXA",
+      "callsign": "XAMPLE152",
+      "operator": "Example Air",
+      "types": [
+        "XTWN"
+      ],
+      "departs": "19:05",
+      "arrives": "21:05",
+      "duration": "2:00",
+      "days": "Daily",
+      "today": true,
+      "scheduledAt": "2026-01-10T19:05:00\u002B00:00"
+    },
+    {
+      "to": "XEXB",
+      "from": "XEXA",
+      "callsign": "XAMPLE153",
+      "operator": "Example Air",
+      "types": [
+        "XTWN"
+      ],
+      "departs": "19:05",
+      "arrives": "21:05",
+      "duration": "2:00",
+      "days": "Daily",
+      "today": true,
+      "scheduledAt": "2026-01-10T19:05:00\u002B00:00"
+    },
+    {
+      "to": "XEXB",
+      "from": "XEXA",
+      "callsign": "XAMPLE154",
+      "operator": "Example Air",
+      "types": [
+        "XTWN"
+      ],
+      "departs": "19:05",
+      "arrives": "21:05",
+      "duration": "2:00",
+      "days": "Daily",
+      "today": true,
+      "scheduledAt": "2026-01-10T19:05:00\u002B00:00"
+    },
+    {
+      "to": "XEXB",
+      "from": "XEXA",
+      "callsign": "XAMPLE155",
+      "operator": "Example Air",
+      "types": [
+        "XTWN"
+      ],
+      "departs": "19:05",
+      "arrives": "21:05",
+      "duration": "2:00",
+      "days": "Daily",
+      "today": true,
+      "scheduledAt": "2026-01-10T19:05:00\u002B00:00"
+    },
+    {
+      "to": "XEXB",
+      "from": "XEXA",
+      "callsign": "XAMPLE156",
+      "operator": "Example Air",
+      "types": [
+        "XTWN"
+      ],
+      "departs": "19:05",
+      "arrives": "21:05",
+      "duration": "2:00",
+      "days": "Daily",
+      "today": true,
+      "scheduledAt": "2026-01-10T19:05:00\u002B00:00"
+    },
+    {
+      "to": "XEXB",
+      "from": "XEXA",
+      "callsign": "XAMPLE157",
+      "operator": "Example Air",
+      "types": [
+        "XTWN"
+      ],
+      "departs": "19:05",
+      "arrives": "21:05",
+      "duration": "2:00",
+      "days": "Daily",
+      "today": true,
+      "scheduledAt": "2026-01-10T19:05:00\u002B00:00"
+    },
+    {
+      "to": "XEXB",
+      "from": "XEXA",
+      "callsign": "XAMPLE158",
+      "operator": "Example Air",
+      "types": [
+        "XTWN"
+      ],
+      "departs": "19:05",
+      "arrives": "21:05",
+      "duration": "2:00",
+      "days": "Daily",
+      "today": true,
+      "scheduledAt": "2026-01-10T19:05:00\u002B00:00"
+    },
+    {
+      "to": "XEXB",
+      "from": "XEXA",
+      "callsign": "XAMPLE159",
+      "operator": "Example Air",
+      "types": [
+        "XTWN"
+      ],
+      "departs": "19:05",
+      "arrives": "21:05",
+      "duration": "2:00",
+      "days": "Daily",
+      "today": true,
+      "scheduledAt": "2026-01-10T19:05:00\u002B00:00"
+    },
+    {
+      "to": "XEXB",
+      "from": "XEXA",
+      "callsign": "XAMPLE160",
+      "operator": "Example Air",
+      "types": [
+        "XTWN"
+      ],
+      "departs": "19:05",
+      "arrives": "21:05",
+      "duration": "2:00",
+      "days": "Daily",
+      "today": true,
+      "scheduledAt": "2026-01-10T19:05:00\u002B00:00"
+    }
+  ],
+  "fleet": null,
+  "airline": {
+    "name": null,
+    "from": null,
+    "choices": null
+  }
+}

@@ -1,0 +1,997 @@
+using WayPoint.Core.Aircraft;
+using WayPoint.Core.Booking;
+using WayPoint.Core.Plans;
+using WayPoint.Core.Recording;
+using WayPoint.Core.Session;
+using WayPoint.Core.Setup;
+using WayPoint.Core.Sim;
+using WayPoint.Core.Stages;
+using static WayPoint.Tests.Support;
+
+namespace WayPoint.Tests;
+
+/// <summary>The one press of a booking: in the file before the click, and never given twice.</summary>
+public sealed class BookingRestartTests : IDisposable
+{
+    private readonly TempFolder _folder = new();
+    private FlightStore _store;
+    private FailsOnce _fails;
+    private FlightSession _session;
+    private SetupSettings _setup = Plans.Setup with
+    {
+        Tools = Tools.Programs.ToDictionary(Tools.Id, _ => true), Airline = AirlineSite.Parse("airline.example"),
+        Vatsim = VatsimId.Parse("9000001"), BookForMe = true,
+    };
+
+    public BookingRestartTests()
+    {
+        _store = FlightStore.Open(_folder.Db);
+        _fails = new(_store);
+        _session = New(_fails);
+    }
+
+    public void Dispose()
+    {
+        _store.Dispose();
+        _folder.Dispose();
+    }
+
+    /// <summary>Refuses every save until told otherwise.</summary>
+    private sealed class Broken(IFlightStore inner) : IFlightStore
+    {
+        public bool Fail;
+        public StoredFlight? Load(string id) => inner.Load(id);
+        public IReadOnlyList<RecentFlight> LoadRecent(int count) => inner.LoadRecent(count);
+        public StoredFlight? LoadUnfinished() => inner.LoadUnfinished();
+        public IReadOnlyList<TrackRow> LoadTrack(string id) => inner.LoadTrack(id);
+        public void Save(FlightBatch batch)
+        {
+            if (Fail) throw new StoreException("store-unavailable", "no");
+            inner.Save(batch);
+        }
+        public void RequestResume(string id, DateTimeOffset at) => inner.RequestResume(id, at);
+        public void Resume(ResumeBatch batch) => inner.Resume(batch);
+        public void EndAsIncomplete(string id, IReadOnlyList<SplitFlight> kept) => inner.EndAsIncomplete(id, kept);
+        public void Discard(string id) => inner.Discard(id);
+        public IReadOnlyList<StoredFlight> LoadNewest(string source, int count, bool completedOnly = false) => inner.LoadNewest(source, count, completedOnly);
+        public IReadOnlyList<AirportSeen> LoadAirports(string source, IReadOnlyList<string>? flightIds = null) => inner.LoadAirports(source, flightIds);
+        public void Cancel(string id, CancelledFlight cancelled)
+        {
+            if (Fail) throw new StoreException("store-unavailable", "no");
+            inner.Cancel(id, cancelled);
+        }
+        public IReadOnlyList<CancelledFlight> LoadCancelled() => inner.LoadCancelled();
+        public void SavePlan(string flightId, PlanRecord plan) => inner.SavePlan(flightId, plan);
+        public PlanRecord? LoadPlan(string flightId) => inner.LoadPlan(flightId);
+        public NetworkRows LoadNetwork(string flightId) => inner.LoadNetwork(flightId);
+        public IReadOnlyList<EventRow> LoadEvents(string id) => inner.LoadEvents(id);
+        public IReadOnlyList<WayPoint.Core.Insights.Metric> LoadMetrics(string flightId) => inner.LoadMetrics(flightId);
+        public void SaveMetrics(string flightId, IReadOnlyList<WayPoint.Core.Insights.Metric> metrics) => inner.SaveMetrics(flightId, metrics);
+        public IReadOnlyList<EarlierFlight> LoadEarlier(string flightId) => inner.LoadEarlier(flightId);
+        public IReadOnlyList<EarlierFlight> LoadCompleted(string source) => inner.LoadCompleted(source);
+        public TrackEnds LoadEnds(string id) => inner.LoadEnds(id);
+        public IReadOnlyList<CoachingRow> LoadCoaching() => inner.LoadCoaching();
+        public void SaveCoaching(string kind, IReadOnlyList<CoachingRow> rows) => inner.SaveCoaching(kind, rows);
+        public IReadOnlyList<ImportedSession> LoadImported(string origin) => inner.LoadImported(origin);
+        public int SaveImported(string origin, IReadOnlyList<WayPoint.Core.Network.HistorySession> sessions, DateTimeOffset at) => inner.SaveImported(origin, sessions, at);
+        public int RemoveImported(string origin) => inner.RemoveImported(origin);
+        public void SaveReal(string flightId, string provider, string kind, string body, string? attribution, DateTimeOffset receivedAt) => inner.SaveReal(flightId, provider, kind, body, attribution, receivedAt);
+        public WayPoint.Core.Recording.RealRow? LoadReal(string flightId, string kind) => inner.LoadReal(flightId, kind);
+        public int PurgeReal(DateTimeOffset now) => inner.PurgeReal(now);
+        public void SaveTwin(string flightId, WayPoint.Core.Recording.TwinRecord twin) => inner.SaveTwin(flightId, twin);
+        public WayPoint.Core.Recording.TwinRecord? LoadTwin(string flightId) => inner.LoadTwin(flightId);
+        public IReadOnlyList<string> TwinsAwaitingFull(DateTimeOffset since) => inner.TwinsAwaitingFull(since);
+        public void SaveCall(string provider, string call, int credits, DateTimeOffset at) => inner.SaveCall(provider, call, credits, at);
+        public int CreditsBetween(string provider, DateTimeOffset from, DateTimeOffset to) => inner.CreditsBetween(provider, from, to);
+        public int CallsBetween(string provider, DateTimeOffset from, DateTimeOffset to) => inner.CallsBetween(provider, from, to);
+        public DateTimeOffset? HeldUntil(string provider) => inner.HeldUntil(provider);
+        public void Hold(string provider, DateTimeOffset until) => inner.Hold(provider, until);
+        public void Unhold(string provider) => inner.Unhold(provider);
+        public void Dispose() { }
+    }
+
+    private sealed class Silent : IBookingJobTold
+    {
+        public void At(string icao) { }
+        public void Step(BookingStep step) { }
+        public Task<bool> MayPressAsync(BookingValues read) => Task.FromResult(false);
+        public void Booked(string number) { }
+        public void NoWindow() { }
+    }
+
+    private FlightSession New(IFlightStore store)
+    {
+        var session = new FlightSession(new FlightRecorder(store), new StageRules(), new SessionRules(), SimSourceKind.Real, () => _setup);
+        session.ToolsFound(Tools.Programs.ToDictionary(t => t, _ => true));
+        return session;
+    }
+
+    /// <summary>A Start as the running program takes it: with its run of programs.</summary>
+    private string StartWithPrograms(int t = 0, string scenario = Tools.VamsysOffline)
+    {
+        var id = Start(t, scenario);
+        _session.BeginStarts(At(t), TimeSpan.FromSeconds(t));
+        return id;
+    }
+
+    /// <summary>One look of the run; a program it is not told about does not run.</summary>
+    private ToolId? Step(int t, params ToolId[] running)
+    {
+        var look = _session.StartLook(TimeSpan.FromSeconds(t));
+        if (look.Count == 0) return null;
+        return _session.StartStep(look.ToDictionary(x => x, x => (bool?)running.Contains(x)), new HashSet<ToolId>(),
+            TimeSpan.FromSeconds(t), TimeSpan.FromSeconds(t), At(t))?.Entry.Tool;
+    }
+
+    private List<ToolId> Steps(int from, int count, params ToolId[] running) =>
+        Enumerable.Range(from, count).Select(t => Step(t, running)).OfType<ToolId>().ToList();
+
+    private string? Tried(string id, ToolId tool) =>
+        _store.Load(id)!.State.Starts?.Tools.Single(m => m.Tool == Tools.Id(tool)).State;
+
+    /// <summary>A file whose network rows can't be read until told otherwise.</summary>
+    private void ReopenUnread()
+    {
+        _store.Dispose();
+        _store = FlightStore.Open(_folder.Db);
+        _fails = new(_store) { FailNetworkAlways = true };
+        _session = New(_fails);
+    }
+
+    private void Reopen()
+    {
+        _store.Dispose();
+        _store = FlightStore.Open(_folder.Db);
+        _fails = new(_store);
+        _session = New(_fails);
+    }
+
+    private string Start(int t = 0, string scenario = Tools.VamsysOffline)
+    {
+        Assert.Equal(CommandResult.Ok, _session.Start(Plans.Start(scenario), At(t)));
+        return _session.FlightId!;
+    }
+
+    private FlightView? Flight(double t = 500) => _session.Snapshot(At(t)).Flight;
+    private AskView Ask(double t = 500) => Flight(t)!.Asks.Single(a => a.Id == "makePlan");
+    private BookingJob? Job(string id) => _session.BookingJobFor(id, new Silent());
+    private bool Press(string id, int t = 1) => Job(id) is { } job && _session.MayBook(id, job.Site, job.Values, At(t));
+
+    /// <summary>The flight's rows in the file. Each kind must be there, or "nothing was deleted" proves nothing.</summary>
+    private sealed record FileRows(List<string> Events, List<string> Asks, List<string> Track)
+    {
+        public static FileRows Of(IFlightStore store, string id) => new(
+            Text(store.LoadEvents(id)), Text(store.LoadNetwork(id).Asks), Text(store.LoadTrack(id)));
+
+        private static List<string> Text<T>(IEnumerable<T> rows) => rows.Select(r => System.Text.Json.JsonSerializer.Serialize(r)).ToList();
+
+        public void AssertPresent()
+        {
+            Assert.NotEmpty(Events);
+            Assert.NotEmpty(Asks);
+            Assert.NotEmpty(Track);
+        }
+
+        public void AssertKeptIn(FileRows later)
+        {
+            Assert.Empty(Events.Except(later.Events));
+            Assert.Empty(Track.Except(later.Track));
+        }
+    }
+
+    /// <summary>Parked samples and one booking event, so that the file holds rows of every kind.</summary>
+    private void RecordRows(string id)
+    {
+        Connect(0);
+        Run(1, 3, _ => Ground());
+        _session.Booking(id, new(BookingAt.SignedOut), At(4));
+    }
+
+    private void Connect(int t)
+    {
+        _session.Handle(new SimConnected(At(t), "MSFS 2024"));
+        _session.Handle(new SimRunning(At(t), true));
+    }
+
+    private void Run(int from, int seconds, Func<int, SimSample> sample)
+    {
+        for (var t = from; t < from + seconds; t++)
+        {
+            _session.Handle(new SimSampled(At(t), sample(t)));
+            _session.Tick(At(t));
+        }
+    }
+
+    [Fact]
+    public void A_retry_that_cannot_be_saved_changes_nothing_and_a_restart_takes_an_unused_one_back()
+    {
+        var broken = new Broken(_store);
+        _session = New(broken);
+        var id = Start();
+        Assert.True(Press(id));
+        _session.Booking(id, new(BookingAt.CantTell), At(2));
+        broken.Fail = true;
+        Assert.Equal(CommandResult.StoreUnavailable, _session.RetryBooking(id, At(3)));
+        Assert.Equal((true, false), (Job(id)!.Pressed, Job(id)!.CheckFirst));
+        Assert.False(Press(id, 4));
+        broken.Fail = false;
+        Assert.Equal(CommandResult.Ok, _session.RetryBooking(id, At(5)));
+        Assert.Equal((false, true), (Job(id)!.Pressed, Job(id)!.CheckFirst));
+        // Left unused over a restart: opening the window again must not lead to a press.
+        Reopen();
+        Assert.Equal((true, false), (Job(id)!.Pressed, Job(id)!.CheckFirst));
+        Assert.False(Press(id, 6));
+    }
+
+    [Fact]
+    public void The_job_carries_the_Start_and_the_pick()
+    {
+        var id = Start(scenario: Tools.VamsysVatsim);
+        var job = Job(id)!;
+        Assert.Equal(("XEXA", "XEXB", "X-EXMP", "VATSIM"), (job.Values.From, job.Values.To, job.Values.Registration, job.Values.Network));
+        Assert.Null(job.Values.Callsign);
+        Assert.False(job.Pressed);
+        Assert.Equal("https://airline.example/phoenix/flight-center/routes", job.Site.Start.AbsoluteUri);
+        _setup = _setup with { BookForMe = false };
+        // Switched off, the pilot books in the same window.
+        Assert.Equal((true, BookingValues.None), (Job(id)!.ByHand, Job(id)!.Values));
+        Assert.False(_session.MayBook(id, job.Site, job.Values, At(2)));
+    }
+
+    [Fact]
+    public void MayBook_is_true_only_once_saved_and_only_once()
+    {
+        var id = Start();
+        Assert.True(Press(id));
+        Assert.NotNull(_store.Load(id)!.State.Booking!.PressedAt);
+        Assert.False(Press(id, 2));
+        Assert.True(Job(id)!.Pressed);
+    }
+
+    [Fact]
+    public void A_failed_save_leaves_the_press_used()
+    {
+        var id = Start();
+        _fails.Fail = true;
+        Assert.False(Press(id));
+        Assert.Equal("wayPoint can't save right now, so it did not press. Press Try again: wayPoint looks for a booking first.", Ask().Line);
+        Assert.False(Press(id, 30));
+    }
+
+    [Fact]
+    public void Airports_changed_meanwhile_give_no_press()
+    {
+        var id = Start();
+        var job = Job(id)!;
+        var values = job.Values with { To = "XEXC" };
+        Assert.False(_session.MayBook(id, job.Site, values, At(1)));
+        Assert.True(Press(id, 2));
+    }
+
+    [Fact]
+    public void A_flight_that_has_moved_gets_no_press()
+    {
+        var id = Start();
+        var job = Job(id)!;
+        Connect(1);
+        Run(2, 3, _ => Ground(engines: true));
+        Assert.False(_session.MayBook(id, job.Site, job.Values, At(6)));
+        Assert.Null(_store.Load(id)!.State.Booking);
+    }
+
+    [Fact]
+    public void A_pressed_unmoved_flight_is_restored_and_not_pressed_again()
+    {
+        var id = Start();
+        Assert.True(Press(id));
+        Reopen();
+        var flight = Flight()!;
+        Assert.Equal((id, FlightStatus.Open, false), (flight.Id, flight.Status, flight.Active));
+        Assert.Null(flight.Interruption);
+        Assert.Equal("Can't tell if the booking was made. Press Look at vAMSYS to see.", Ask().Line);
+        Assert.Equal(CommandResult.FlightOpen, _session.Start(Plans.Start(Tools.VamsysOffline), At(600)));
+        Assert.False(Press(id, 601));
+        Assert.DoesNotContain(_store.LoadEvents(id), e => e.Kind == EventKind.Interrupted);
+    }
+
+    [Fact]
+    public void A_booking_the_pilot_made_is_kept_over_a_restart()
+    {
+        var id = Start();
+        Assert.True(_session.Booked(id, "AB12", At(5)));
+        Reopen();
+        Assert.Equal(id, Flight()!.Id);
+        Assert.Equal("AB12", _store.Load(id)!.State.Booking!.Number);
+        Assert.Equal("Booked, but the plan is not in SimBrief yet. Press I've booked it in a moment.", Ask().Line);
+        Assert.False(Press(id, 10));
+    }
+
+    [Fact]
+    public void A_flight_without_a_press_is_discarded_as_today()
+    {
+        var id = Start();
+        Reopen();
+        Assert.Null(Flight());
+        Assert.Null(_store.Load(id));
+    }
+
+    [Fact]
+    public void Not_this_time_lets_a_restart_discard_the_pressed_flight()
+    {
+        var id = Start();
+        Assert.True(Press(id));
+        Assert.Equal(CommandResult.Ok, _session.SkipAsk(id, AskId.MakePlan, At(2)));
+        Reopen();
+        Assert.Null(Flight());
+        Assert.Null(_store.Load(id));
+    }
+
+    [Theory]
+    [InlineData("load")]
+    [InlineData("close")]
+    [InlineData("jump")]
+    public void The_press_survives_the_flight_being_held_anew(string how)
+    {
+        var id = Start();
+        Connect(0);
+        Run(1, 3, _ => Ground());
+        Assert.True(Press(id, 5));
+        if (how == "load") _session.Handle(new SimFlightLoaded(At(6), false, false));
+        else if (how == "close") _session.Handle(new SimClosed(At(6)));
+        else Run(6, 2, _ => Ground(lat: 10, lon: 10));
+        Assert.NotNull(_store.Load(id)!.State.Booking!.PressedAt);
+        Reopen();
+        Assert.Equal(id, Flight()!.Id);
+        Assert.False(Press(id, 30));
+        Assert.Single(_store.LoadRecent(10).Select(f => f.Id).Append(Flight()!.Id));
+    }
+
+    [Fact]
+    public void A_save_that_fails_during_the_load_keeps_the_press()
+    {
+        var id = Start();
+        Connect(0);
+        Assert.True(Press(id, 1));
+        _fails.Fail = true;
+        _session.Handle(new SimFlightLoaded(At(2), false, false));
+        // Nothing was deleted by the failed write.
+        Assert.NotNull(_store.Load(id)!.State.Booking!.PressedAt);
+        _session.Tick(At(10));
+        _session.Shutdown(At(20));
+        Reopen();
+        Assert.Equal(id, Flight()!.Id);
+        Assert.False(Press(id, 30));
+    }
+
+    [Fact]
+    public void The_press_survives_an_interruption_Resume_and_another_restart()
+    {
+        var id = Start();
+        Connect(0);
+        Assert.True(Press(id, 1));
+        Run(2, 5, _ => Ground(engines: true));
+        _session.Shutdown(At(10));
+        Reopen();
+        Assert.Equal(CommandResult.Ok, _session.Resume(id, At(20)));
+        Connect(21);
+        Run(22, 5, _ => Ground(engines: true));
+        Assert.Equal(FlightStatus.Open, Flight()!.Status);
+        _session.Shutdown(At(40));
+        Reopen();
+        Assert.NotNull(_store.Load(id)!.State.Booking!.PressedAt);
+        Assert.False(Press(id, 50));
+    }
+
+    [Fact]
+    public void A_departure_more_than_12_h_past_ends_the_restored_flight_as_incomplete()
+    {
+        var id = Start();
+        Assert.True(Press(id));
+        Reopen();
+        var late = At(3600 * 14);
+        _session.Tick(late);
+        Assert.Null(_session.Snapshot(late).Flight);
+        var stored = _store.Load(id)!;
+        Assert.Equal((FlightStatus.Incomplete, late), (stored.Status, stored.EndedAt!.Value));
+        Assert.NotNull(stored.State.Booking!.PressedAt);
+        Assert.Equal(CommandResult.Ok, _session.Start(Plans.Start(Tools.VamsysOffline) with { DepartureTime = "01:00" }, late));
+    }
+
+    [Fact]
+    public void A_store_that_refuses_the_end_is_asked_again()
+    {
+        var id = Start();
+        Assert.True(Press(id));
+        Reopen();
+        _fails.Fail = true;
+        _session.Tick(At(3600 * 14));
+        Assert.Equal(FlightStatus.Open, _store.Load(id)!.Status);
+        // Not on every tick: a locked file holds the channel each time.
+        _session.Tick(At(3600 * 14 + 1));
+        Assert.Equal(FlightStatus.Open, _store.Load(id)!.Status);
+        _session.Tick(At(3600 * 14 + 10));
+        Assert.Equal(FlightStatus.Incomplete, _store.Load(id)!.Status);
+    }
+
+    [Fact]
+    public void A_skipped_ask_read_back_late_discards_the_flight()
+    {
+        var id = Start();
+        Assert.True(Press(id));
+        Assert.Equal(CommandResult.Ok, _session.SkipAsk(id, AskId.MakePlan, At(2)));
+        _store.Dispose();
+        _store = FlightStore.Open(_folder.Db);
+        _fails = new(_store) { FailNetwork = true };
+        _session = New(_fails);
+        Assert.Equal(id, Flight()!.Id);
+        _session.Tick(At(100));
+        Assert.Null(Flight());
+        Assert.Null(_store.Load(id));
+    }
+
+    [Fact]
+    public void Read_back_failing_once_before_a_load_deletes_nothing()
+    {
+        var id = Start();
+        RecordRows(id);
+        Assert.True(Press(id, 5));
+        _session.Shutdown(At(6));
+        var before = FileRows.Of(_store, id);
+        before.AssertPresent();
+        ReopenUnread();
+        Connect(0);
+        _session.Handle(new SimFlightLoaded(At(2), false, false));
+        var after = FileRows.Of(_store, id);
+        before.AssertKeptIn(after);
+        Assert.Equal(before.Asks, after.Asks);
+        Assert.False(_session.BookingWanted(id));
+        _fails.FailNetworkAlways = false;
+        _session.Tick(At(20));
+        Assert.NotNull(_store.Load(id)!.State.Booking!.PressedAt);
+        Assert.False(Press(id, 30));
+    }
+
+    [Fact]
+    public void A_moved_flight_put_under_a_restored_one_is_not_deleted_by_a_close_after_Resume()
+    {
+        var id = Start();
+        Assert.True(Press(id));
+        _store.Dispose();
+        var locked = true;
+        using var late = new ReopeningStore(() => locked ? throw new StoreException("store-unavailable", "locked") : FlightStore.Open(_folder.Db));
+        _session = New(late);
+        Connect(100);
+        Run(101, 5, _ => Ground(engines: true));
+        locked = false;
+        _session.Tick(At(120));
+        Assert.Equal(id, Flight()!.Id);
+        var rows = late.LoadTrack(id).Count;
+        Assert.True(rows > 0);
+        Assert.Equal(CommandResult.Ok, _session.Resume(id, At(121)));
+        Run(122, 5, _ => Ground());
+        Assert.Equal(FlightStatus.Open, Flight()!.Status);
+        _session.Handle(new SimClosed(At(130)));
+        Assert.Equal(rows, late.LoadTrack(id).Count(r => r.At < At(120)));
+    }
+
+    [Fact]
+    public void An_overdue_restored_flight_is_ended_before_the_first_sample_is_recorded()
+    {
+        var id = Start();
+        Assert.True(Press(id));
+        Reopen();
+        var late = 3600 * 14;
+        Connect(late);
+        _session.Handle(new SimSampled(At(late + 1), Ground(engines: true)));
+        var stored = _store.Load(id)!;
+        Assert.Equal((FlightStatus.Incomplete, false), (stored.Status, stored.Active));
+        Assert.Empty(_store.LoadTrack(id));
+    }
+
+    [Fact]
+    public void The_12_h_limit_passing_while_running_ends_the_restored_flight()
+    {
+        var id = Start();
+        Assert.True(Press(id));
+        Reopen();
+        _session.Tick(At(600));
+        Assert.Equal(FlightStatus.Open, _store.Load(id)!.Status);
+        _session.Tick(At(3600 * 14));
+        Assert.Equal(FlightStatus.Incomplete, _store.Load(id)!.Status);
+    }
+
+    [Fact]
+    public void A_skipped_ask_read_back_during_a_load_discards_the_flight()
+    {
+        var id = Start();
+        Assert.True(Press(id));
+        Assert.Equal(CommandResult.Ok, _session.SkipAsk(id, AskId.MakePlan, At(2)));
+        _store.Dispose();
+        _store = FlightStore.Open(_folder.Db);
+        _fails = new(_store) { FailNetwork = true };
+        _session = New(_fails);
+        Connect(0);
+        _session.Handle(new SimFlightLoaded(At(1), false, false));
+        Assert.Null(Flight());
+        Assert.Null(_store.Load(id));
+    }
+
+    [Fact]
+    public void A_skipped_ask_read_back_after_the_flight_moved_discards_nothing()
+    {
+        var id = Start();
+        Assert.True(Press(id));
+        Assert.Equal(CommandResult.Ok, _session.SkipAsk(id, AskId.MakePlan, At(2)));
+        _store.Dispose();
+        _store = FlightStore.Open(_folder.Db);
+        _fails = new(_store) { FailNetworkAlways = true };
+        _session = New(_fails);
+        Connect(10);
+        Run(11, 5, _ => Ground(engines: true));
+        _fails.FailNetworkAlways = false;
+        Run(40, 3, _ => Ground(engines: true));
+        Assert.Equal(id, Flight()!.Id);
+        Assert.NotEmpty(_store.LoadTrack(id));
+    }
+
+    [Theory]
+    [InlineData(BookingAt.Closed)]
+    [InlineData(BookingAt.NoRuntime)]
+    public void With_the_press_used_a_lost_window_says_it_cannot_tell(BookingAt at)
+    {
+        var id = Start();
+        Assert.True(Press(id));
+        _session.Booking(id, new(at), At(3));
+        Assert.Equal("Can't tell if the booking was made. Press Look at vAMSYS to see.", Ask().Line);
+    }
+
+    [Fact]
+    public void A_press_for_the_old_airline_is_refused_once_the_airline_changed()
+    {
+        var id = Start();
+        var job = Job(id)!;
+        _setup = _setup with { Airline = AirlineSite.Parse("other.example") };
+        Assert.False(_session.MayBook(id, job.Site, job.Values, At(1)));
+        Assert.Null(_store.Load(id)!.State.Booking);
+    }
+
+    [Fact]
+    public void The_next_flight_gets_a_press_of_its_own()
+    {
+        var first = Start();
+        Assert.True(Press(first));
+        Assert.Equal(CommandResult.Ok, _session.SkipAsk(first, AskId.MakePlan, At(2)));
+        Reopen();
+        var second = Start(600);
+        Assert.NotEqual(first, second);
+        Assert.False(Job(second)!.Pressed);
+        Assert.True(Press(second, 601));
+    }
+
+    [Fact]
+    public void The_CantTell_line_stays_with_the_switch_turned_off_after_a_press()
+    {
+        var id = Start();
+        Assert.True(Press(id));
+        _setup = _setup with { BookForMe = false };
+        Reopen();
+        Assert.Equal("Can't tell if the booking was made. Press Look at vAMSYS to see.", Ask().Line);
+    }
+
+    [Fact]
+    public void An_ask_closed_in_this_run_keeps_the_restored_flight_through_a_load()
+    {
+        var id = Start();
+        Assert.True(Press(id));
+        Reopen();
+        Assert.Equal(CommandResult.Ok, _session.SkipAsk(id, AskId.MakePlan, At(2)));
+        Connect(3);
+        _session.Handle(new SimFlightLoaded(At(4), false, false));
+        Assert.Equal(id, Flight()!.Id);
+        Assert.NotNull(_store.Load(id)!.State.Booking!.PressedAt);
+    }
+
+    [Fact]
+    public void The_flight_in_the_sim_is_recorded_once_the_overdue_one_has_ended()
+    {
+        var id = Start();
+        Assert.True(Press(id));
+        Reopen();
+        var late = 3600 * 14;
+        Connect(late);
+        Run(late + 1, 10, _ => Ground(engines: true));
+        var now = Flight(late + 11)!;
+        Assert.NotEqual(id, now.Id);
+        Assert.NotEmpty(_store.LoadTrack(now.Id));
+        Assert.Empty(_store.LoadTrack(id));
+    }
+
+    [Fact]
+    public void An_end_that_could_not_be_saved_takes_no_samples_and_is_saved_later()
+    {
+        var id = Start();
+        Assert.True(Press(id));
+        _store.Dispose();
+        _store = FlightStore.Open(_folder.Db);
+        var broken = new Broken(_store);
+        _session = New(broken);
+        var late = 3600 * 14;
+        broken.Fail = true;
+        Connect(late);
+        Run(late + 1, 12, _ => Ground(engines: true));
+        var now = Flight(late + 13)!;
+        Assert.NotEqual(id, now.Id);
+        Assert.Equal(FlightStatus.Open, _store.Load(id)!.Status);
+        broken.Fail = false;
+        Run(late + 13, 10, _ => Ground(engines: true));
+        var stored = _store.Load(id)!;
+        Assert.Equal((FlightStatus.Incomplete, false), (stored.Status, stored.Active));
+        Assert.Empty(_store.LoadTrack(id));
+        // Nothing of the new flight was lost while the file refused.
+        Assert.Contains(_store.LoadTrack(now.Id), r => r.At == At(late + 2));
+    }
+
+    [Fact]
+    public void The_ask_says_when_the_booking_may_exist()
+    {
+        var id = Start();
+        _session.Booking(id, new(BookingAt.SignedOut), At(1));
+        Assert.False(Ask().MayBeBooked);
+        Assert.True(Press(id, 2));
+        // Between the record and the click.
+        _session.Booking(id, new(BookingAt.Checking), At(3));
+        Assert.True(Ask().MayBeBooked);
+        _session.Booking(id, new(BookingAt.Pressed), At(4));
+        Assert.True(Ask().MayBeBooked);
+        // wayPoint did not click: the pilot may.
+        _session.Booking(id, new(BookingAt.NotPressed), At(5));
+        Assert.False(Ask().MayBeBooked);
+        Reopen();
+        Assert.True(Ask().MayBeBooked);
+    }
+
+    [Theory]
+    [InlineData(BookingAt.Differs)]
+    [InlineData(BookingAt.NoTimeZone)]
+    [InlineData(BookingAt.DayUnclear)]
+    [InlineData(BookingAt.NoAircraft)]
+    [InlineData(BookingAt.SeveralAircraft)]
+    [InlineData(BookingAt.Missing)]
+    [InlineData(BookingAt.NotReady)]
+    [InlineData(BookingAt.NoButton)]
+    [InlineData(BookingAt.PageChanged)]
+    [InlineData(BookingAt.NotPressed)]
+    public void After_a_retry_no_stop_invites_a_second_press(BookingAt stop)
+    {
+        var id = Start();
+        Assert.True(Press(id, 2));
+        _session.Booking(id, new(BookingAt.CantTell), At(3));
+        Assert.Equal(CommandResult.Ok, _session.RetryBooking(id, At(4)));
+        _session.Booking(id, new(stop, "From", "XEXA", "XEXC"), At(5));
+        Assert.True(Ask().MayBeBooked);
+        Assert.DoesNotContain("press Create Booking", Ask().Line);
+        Assert.DoesNotContain("book there", Ask().Line);
+    }
+
+    [Fact]
+    public void A_second_press_not_clicked_still_may_have_booked()
+    {
+        var id = Start();
+        Assert.True(Press(id, 2));
+        _session.Booking(id, new(BookingAt.CantTell), At(3));
+        Assert.Equal(CommandResult.Ok, _session.RetryBooking(id, At(4)));
+        Assert.True(Press(id, 5));
+        _session.Booking(id, new(BookingAt.NotPressed), At(6));
+        Assert.True(Ask().MayBeBooked);
+    }
+
+    [Fact]
+    public void Unread_rows_release_nothing()
+    {
+        var id = Start();
+        _session.BeginStarts(At(0), TimeSpan.Zero, held: true);
+        Assert.Equal(CommandResult.Ok, _session.SkipAsk(id, AskId.MakePlan, At(1)));
+        Assert.True(_session.Snapshot(At(1)).Flight!.Starting!.Skipped);
+        // The "Not this time" is in the file, but what the file says can't be read.
+        ReopenUnread();
+        Connect(0);
+        Assert.Equal(CommandResult.NothingHeld, _session.StartAnyway(id, At(2), TimeSpan.Zero));
+        _session.ReleaseStarts(At(2), TimeSpan.Zero);
+        Assert.True(_session.Snapshot(At(2)).Flight!.Starting!.Held);
+    }
+
+    [Fact]
+    public void A_booking_seen_may_be_said_to_exist()
+    {
+        var id = Start();
+        Assert.True(_session.Booked(id, "AB12", At(5)));
+        Assert.True(Ask().MayBeBooked);
+    }
+
+    [Fact]
+    public void A_newer_never_flown_flight_does_not_hide_where_the_pilot_arrived()
+    {
+        var plan = Plans.Read("matching.json").Plan;
+        var flown = new StoredFlight
+        {
+            Id = "last", Status = FlightStatus.Completed, Source = "real", StartedAt = At(-900), EndedAt = At(-800), LastSavedAt = At(-800), Active = true,
+            State = new SavedState { Detector = new DetectorState { Latitude = plan.Destination.Lat, Longitude = plan.Destination.Lon, Stage = FlightStage.OnStand } },
+            Start = new StartInfo(Tools.SimBriefOffline, "XEXC", "XEXB", At(-900)),
+        };
+        _store.Save(new FlightBatch(flown, [], [], []));
+        _store.SavePlan("last", new PlanRecord("900000009", "wp-x", At(-800), At(-750), Plans.Text("matching.json")));
+        _store.Save(new FlightBatch(flown with
+        {
+            Id = "unused", Status = FlightStatus.Incomplete, Active = false, EndedAt = At(-100), State = new SavedState { Booking = new(At(-700), null, null) },
+        }, [], [], []));
+        Start();
+        Assert.Contains("wayPoint last saw you arrive at XEXB", Flight()!.Asks.Single(a => a.Id == "jumpseat").Line);
+    }
+
+    [Fact]
+    public void A_flight_with_a_press_and_started_programs_does_neither_again_after_a_restart()
+    {
+        var id = StartWithPrograms();
+        Assert.Equal(ToolId.ActiveSky, Step(1));
+        Assert.True(Press(id, 2));
+        foreach (var at in new[] { 100, 1000 })
+        {
+            Reopen();
+            Assert.Equal(id, Flight()!.Id);
+            Assert.False(Press(id, at));
+            Assert.Empty(Steps(at, 400));
+            Assert.False(Flight(at + 400)!.Starting!.Live);
+        }
+    }
+
+    [Theory]
+    [InlineData("load")]
+    [InlineData("close")]
+    [InlineData("jump")]
+    public void A_press_and_started_programs_are_both_kept_over_a_reload(string how)
+    {
+        var id = StartWithPrograms();
+        Connect(0);
+        Run(1, 3, _ => Ground());
+        Assert.Equal(ToolId.ActiveSky, Step(4));
+        Assert.True(Press(id, 5));
+        if (how == "load") _session.Handle(new SimFlightLoaded(At(6), false, false));
+        else if (how == "close") _session.Handle(new SimClosed(At(6)));
+        else Run(6, 2, _ => Ground(lat: 10, lon: 10));
+        Assert.NotNull(_store.Load(id)!.State.Booking?.PressedAt);
+        Assert.NotNull(_store.Load(id)!.State.Starts);
+        Assert.False(Press(id, 8));
+        // The run goes on with the next program; the tried one is not tried again.
+        Assert.True(Flight(9)!.Starting!.Live);
+        Assert.Equal(ToolId.Msfs2024, Assert.Single(Steps(9, 10, ToolId.ActiveSky)));
+        Reopen();
+        Assert.Equal(id, Flight()!.Id);
+        Assert.False(Press(id, 30));
+        Assert.Empty(Steps(30, 400));
+        Assert.NotNull(_store.Load(id)!.State.Booking?.PressedAt);
+        Assert.NotNull(_store.Load(id)!.State.Starts);
+    }
+
+    [Fact]
+    public void A_save_that_fails_during_the_load_keeps_the_press_and_the_programs()
+    {
+        var id = StartWithPrograms();
+        Connect(0);
+        Assert.Equal(ToolId.ActiveSky, Step(1));
+        Assert.True(Press(id, 2));
+        _fails.Fail = true;
+        _session.Handle(new SimFlightLoaded(At(3), false, false));
+        var stored = _store.Load(id)!.State;
+        Assert.NotNull(stored.Booking?.PressedAt);
+        Assert.NotNull(stored.Starts);
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void With_rows_unread_nothing_is_deleted_pressed_or_started(bool moves)
+    {
+        var id = StartWithPrograms();
+        Assert.Equal(ToolId.ActiveSky, Step(1));
+        RecordRows(id);
+        Assert.True(Press(id, 5));
+        _session.Shutdown(At(6));
+        var before = FileRows.Of(_store, id);
+        before.AssertPresent();
+        ReopenUnread();
+        Connect(100);
+        _session.Handle(new SimFlightLoaded(At(101), false, false));
+        var after = FileRows.Of(_store, id);
+        before.AssertKeptIn(after);
+        Assert.Equal(before.Asks, after.Asks);
+        Assert.False(Press(id, 102));
+        // Nothing runs: a run that were wrongly live would give the sim.
+        Assert.Empty(Steps(102, 10));
+        if (moves)
+        {
+            Run(120, 5, _ => Ground(engines: true));
+            Assert.True(Flight()!.Active);
+        }
+        _fails.FailNetworkAlways = false;
+        _session.Tick(At(200));
+        _session.Shutdown(At(201));
+        Assert.Equal(id, Flight()!.Id);
+        Assert.NotNull(_store.Load(id)!.State.Booking?.PressedAt);
+        Assert.NotNull(_store.Load(id)!.State.Starts);
+        Assert.Contains(Flight()!.Asks, a => a.Id == "makePlan");
+        if (moves) Assert.NotEmpty(_store.LoadTrack(id));
+    }
+
+    [Fact]
+    public void After_12_h_a_flight_with_both_ends_and_the_next_Start_has_its_own()
+    {
+        var id = StartWithPrograms();
+        Assert.Equal(ToolId.ActiveSky, Step(1));
+        Assert.True(Press(id, 2));
+        Reopen();
+        var late = 3600 * 14;
+        _session.Tick(At(late));
+        Assert.Equal(FlightStatus.Incomplete, _store.Load(id)!.Status);
+        Assert.Empty(Steps(late + 1, 400));
+        Assert.Null(Job(id));
+        Assert.Equal(CommandResult.Ok, _session.Start(Plans.Start(Tools.VamsysOffline) with { DepartureTime = "01:00" }, At(late + 500)));
+        _session.BeginStarts(At(late + 500), TimeSpan.FromSeconds(late + 500));
+        var next = _session.FlightId!;
+        Assert.NotEqual(id, next);
+        Assert.Equal(ToolId.ActiveSky, Step(late + 501));
+        Assert.True(Press(next, late + 502));
+    }
+
+    [Fact]
+    public void A_flight_kept_for_its_programs_alone_does_not_end_after_12_h()
+    {
+        var id = StartWithPrograms();
+        Reopen();
+        _session.Tick(At(3600 * 14));
+        Assert.Equal((id, FlightStatus.Open), (Flight(3600 * 14)!.Id, Flight(3600 * 14)!.Status));
+    }
+
+    [Fact]
+    public void Both_records_survive_an_interruption_Resume_and_another_restart()
+    {
+        var id = StartWithPrograms();
+        Connect(0);
+        Assert.Equal(ToolId.ActiveSky, Step(1));
+        Assert.True(Press(id, 1));
+        Run(2, 5, _ => Ground(engines: true));
+        _session.Shutdown(At(10));
+        Reopen();
+        Assert.Equal(CommandResult.Ok, _session.Resume(id, At(20)));
+        Connect(21);
+        Run(22, 5, _ => Ground(engines: true));
+        _session.Shutdown(At(40));
+        Assert.NotNull(_store.Load(id)!.State.Booking?.PressedAt);
+        Assert.NotNull(_store.Load(id)!.State.Starts);
+        Reopen();
+        Assert.False(Press(id, 50));
+        Assert.Empty(Steps(50, 400));
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void Not_this_time_keeps_a_restored_flight_that_has_started_programs(bool readLate)
+    {
+        var id = StartWithPrograms();
+        Assert.True(Press(id, 1));
+        Assert.Equal(CommandResult.Ok, _session.SkipAsk(id, AskId.MakePlan, At(2)));
+        if (readLate)
+        {
+            ReopenUnread();
+            _fails.FailNetworkAlways = false;
+            _fails.FailNetwork = true;
+            _session = New(_fails);
+        }
+        else Reopen();
+        _session.Tick(At(100));
+        Assert.Equal(id, Flight()!.Id);
+        Assert.Equal(CommandResult.Ok, _session.Cancel(id, At(101)));
+        Assert.Null(_store.Load(id));
+    }
+
+    [Fact]
+    public void A_file_opened_late_keeps_the_restored_flight_with_both_records_under_the_question()
+    {
+        var id = StartWithPrograms();
+        Assert.Equal(ToolId.ActiveSky, Step(1));
+        RecordRows(id);
+        Assert.True(Press(id, 5));
+        _session.Shutdown(At(6));
+        var before = FileRows.Of(_store, id);
+        before.AssertPresent();
+        _store.Dispose();
+        var locked = true;
+        using var late = new ReopeningStore(() => locked ? throw new StoreException("store-unavailable", "locked") : FlightStore.Open(_folder.Db));
+        _session = New(late);
+        Connect(100);
+        Run(101, 5, _ => Ground(engines: true));
+        locked = false;
+        _session.Tick(At(120));
+        Assert.Equal((id, FlightStatus.Interrupted), (Flight()!.Id, Flight()!.Status));
+        before.AssertKeptIn(FileRows.Of(late, id));
+        Assert.Equal(CommandResult.Ok, _session.Resume(id, At(121)));
+        Run(122, 5, _ => Ground());
+        _session.Shutdown(At(130));
+        var stored = late.Load(id)!.State;
+        Assert.NotNull(stored.Booking?.PressedAt);
+        Assert.NotNull(stored.Starts);
+    }
+
+    [Theory]
+    [InlineData("working")]
+    [InlineData("pressed")]
+    [InlineData("seen")]
+    [InlineData("elsewhere")]
+    public void Cancel_takes_the_booking_job_and_record_with_the_flight(string at)
+    {
+        var id = StartWithPrograms();
+        var job = Job(id)!;
+        if (at == "working") _session.Booking(id, new(BookingAt.Aircraft), At(1));
+        if (at is "pressed" or "elsewhere") Assert.True(Press(id, 1));
+        if (at == "seen") Assert.True(_session.Booked(id, "AB12", At(1)));
+        if (at == "elsewhere")
+        {
+            // Kept with its old detector, the restored flight could not be cancelled once the aircraft stood elsewhere.
+            Connect(2);
+            Run(3, 3, _ => Ground());
+            _session.Shutdown(At(10));
+            Reopen();
+            Connect(100);
+            Run(101, 3, _ => Ground(lat: -34.99));
+        }
+        Assert.Equal(CommandResult.Ok, _session.Cancel(id, At(200)));
+        Assert.Null(_store.Load(id));
+        Assert.False(_session.BookingWanted(id));
+        Assert.False(_session.MayBook(id, job.Site, job.Values, At(201)));
+        Assert.False(_session.Booked(id, "ZZ99", At(202)));
+        Assert.Null(_store.Load(id));
+        var next = StartWithPrograms(300);
+        Assert.NotEqual(id, next);
+        Assert.False(Job(next)!.Pressed);
+        Assert.Equal(ToolId.ActiveSky, Step(301));
+    }
+
+    [Fact]
+    public void A_cancel_the_file_refuses_leaves_the_press_the_job_and_the_flight()
+    {
+        var id = StartWithPrograms();
+        Assert.True(Press(id, 1));
+        _store.Dispose();
+        _store = FlightStore.Open(_folder.Db);
+        var broken = new Broken(_store);
+        _session = New(broken);
+        broken.Fail = true;
+        Assert.Equal(CommandResult.StoreUnavailable, _session.Cancel(id, At(100)));
+        Assert.Equal(id, Flight()!.Id);
+        Assert.True(_session.BookingWanted(id));
+        Assert.True(Job(id)!.Pressed);
+        Assert.NotNull(_store.Load(id)!.State.Booking?.PressedAt);
+    }
+
+    [Theory]
+    [InlineData("cancelled")]
+    [InlineData("overdue")]
+    public void From_keeps_naming_the_last_completed_arrival(string how)
+    {
+        _store.Save(new FlightBatch(new StoredFlight
+        {
+            Id = "done", Source = "real", Status = FlightStatus.Completed, StartedAt = At(-600), EndedAt = At(-100), Active = true,
+            Start = new StartInfo(Tools.JustFly, "XEXC", "XEXD", At(-600)),
+            State = new SavedState { Detector = new DetectorState { Latitude = -35, Longitude = -20 } },
+        }, [], [], []));
+        var id = StartWithPrograms();
+        Assert.True(Press(id, 1));
+        Reopen();
+        // Restored and open: nothing is offered, as the flight waits.
+        Assert.Null(_session.Snapshot(At(500)).Offer);
+        var at = At(500);
+        if (how == "cancelled") Assert.Equal(CommandResult.Ok, _session.Cancel(id, at));
+        else _session.Tick(at = At(3600 * 14));
+        Assert.Equal(new SuggestedFrom("XEXD", "lastFlight"), _session.Snapshot(at).Offer!.From);
+    }
+}

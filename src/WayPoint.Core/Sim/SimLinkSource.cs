@@ -1,0 +1,118 @@
+using System.Threading.Channels;
+
+namespace WayPoint.Core.Sim;
+
+public sealed record SimLinkTiming
+{
+    public TimeSpan RetryDelay { get; init; } = TimeSpan.FromSeconds(5);
+    public TimeSpan PumpWait { get; init; } = TimeSpan.FromMilliseconds(500);
+    public TimeSpan SilenceBeforeCheck { get; init; } = TimeSpan.FromSeconds(5);
+    public TimeSpan CheckInterval { get; init; } = TimeSpan.FromSeconds(5);
+}
+
+/// <summary>Owns the life of the link to the sim on one background thread.</summary>
+public sealed class SimLinkSource(ISimLinkFactory factory, TimeProvider clock, SimLinkTiming timing, Action<string>? log = null) : ISimSource
+{
+    private string? _lastFailure;
+
+    public SimSourceKind Kind => SimSourceKind.Real;
+    public TimeProvider Clock => clock;
+
+    public Task RunAsync(ChannelWriter<SimSignal> sink, CancellationToken ct)
+    {
+        var done = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        new Thread(() =>
+        {
+            try { Loop(sink, ct); }
+            catch (OperationCanceledException) { }
+            catch (Exception e) { log?.Invoke($"The sim source stopped: {e.Message}"); }
+            finally { done.SetResult(); }
+        })
+        { IsBackground = true, Name = "sim link" }.Start();
+        return done.Task;
+    }
+
+    private void Loop(ChannelWriter<SimSignal> sink, CancellationToken ct)
+    {
+        while (!ct.IsCancellationRequested)
+        {
+            ISimLink? link = null;
+            try
+            {
+                link = factory.Open();
+                Report(null);
+                Serve(link, sink, ct);
+            }
+            catch (SimNotRunningException) { Report("The sim is not running; trying again every 5 s."); }
+            catch (SimLinkLostException e) { Report(e.Message); }
+            catch (Exception e) { Report($"Sim link error: {e.GetType().Name}: {e.Message}"); }
+
+            if (link is not null)
+            {
+                // Stopping the program is not the sim closing: the flight stays open for the next start.
+                if (!ct.IsCancellationRequested) sink.TryWrite(new SimClosed(clock.GetUtcNow()));
+                try { link.Dispose(); }
+                catch (Exception e) { log?.Invoke($"Closing the sim link failed: {e.Message}"); }
+            }
+            if (ct.IsCancellationRequested) break;
+            Task.Delay(timing.RetryDelay, clock, ct).GetAwaiter().GetResult();
+        }
+    }
+
+    /// <summary>Logs a failure once per change of state, not once per attempt.</summary>
+    private void Report(string? failure)
+    {
+        if (failure == _lastFailure) return;
+        log?.Invoke(failure ?? "Connected to the sim.");
+        _lastFailure = failure;
+    }
+
+    /// <summary>Returns when the sim quits or the caller cancels.</summary>
+    private void Serve(ISimLink link, ChannelWriter<SimSignal> sink, CancellationToken ct)
+    {
+        var assembler = new SampleAssembler();
+        var lastSample = clock.GetUtcNow();
+        var lastCheck = lastSample;
+        var quit = false;
+
+        void Deliver(SimLinkMessage message)
+        {
+            var now = clock.GetUtcNow();
+            SimSignal? signal = null;
+            switch (message)
+            {
+                case LinkOpened m: signal = new SimConnected(now, SimVariables.DisplayName(m.ApplicationName)); break;
+                case LinkValue m:
+                    if (assembler.Set(m.Field, m.Value, now) is { } sample) { signal = new SimSampled(now, sample); lastSample = now; }
+                    break;
+                case LinkText m: assembler.SetText(m.Field, m.Text); break;
+                case LinkRejected m:
+                    log?.Invoke($"The sim rejected '{SimVariables.Get(m.Field).Name}'.");
+                    assembler.Reject(m.Field);
+                    break;
+                case LinkPause m: signal = new SimPaused(now, m.Flags); break;
+                case LinkRunning m: signal = new SimRunning(now, m.Running); break;
+                case LinkFlightLoaded m:
+                    if (!m.Initial)
+                    {
+                        assembler.ClearAtc();
+                        assembler.ClearBrake();
+                    }
+                    signal = new SimFlightLoaded(now, m.IsMainMenu, m.Initial); break;
+                case LinkQuit: quit = true; break;
+            }
+            if (signal is not null) sink.TryWrite(signal);
+        }
+
+        while (!quit && !ct.IsCancellationRequested)
+        {
+            link.Pump(timing.PumpWait, Deliver);
+            var now = clock.GetUtcNow();
+            if (now - lastSample >= timing.SilenceBeforeCheck && now - lastCheck >= timing.CheckInterval)
+            {
+                lastCheck = now;
+                link.CheckAlive();
+            }
+        }
+    }
+}

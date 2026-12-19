@@ -1,0 +1,161 @@
+using WayPoint.Core.Insights;
+using WayPoint.Core.Plans;
+using WayPoint.Core.Recording;
+using WayPoint.Core.Sim;
+
+namespace WayPoint.Core.Session;
+
+/// <summary>
+/// The debrief of a completed flight: its rows and stages, and the scores and notes worked out from stored metrics.
+/// </summary>
+public sealed partial class FlightSession
+{
+    private const int ApproachPoints = 120;
+    private const double ApproachGapSeconds = 10;
+
+    public (CommandResult Result, DebriefView? Debrief) Debrief(string id, DateTimeOffset now)
+    {
+        try
+        {
+            var store = _recorder.Store;
+            if (store.Load(id) is not { } flight) return (CommandResult.NoFlight, null);
+            if (flight.Status != FlightStatus.Completed) return (CommandResult.NotCompleted, null);
+            var rows = store.LoadTrack(id);
+            var record = store.LoadPlan(id);
+            var plan = PlanOf(record);
+            var metrics = MetricsOf(flight, rows, plan);
+            var draft = ScoreDraft.Current;
+            var muted = FocusGoals.Muted(store.LoadCoaching(), now);
+
+            var all = store.LoadEarlier(id);
+            var type = AircraftOf.Type(flight, plan);
+            var onType = all.Where(e => AircraftOf.SameType(e, type, flight.AircraftTitle)).ToList();
+            var history = onType.Take(draft.LookBackFlights - 1).Select(e => History(e.Id, draft)).ToList();
+
+            var gates = FlightScores.Gates(metrics, draft);
+            var (landing, flown) = FlightScores.From(metrics, new(onType.Count, flight.Start?.Scenario, plan is not null), draft);
+            var debrief = FlightDebrief.From(flight, rows);
+            return (CommandResult.Ok, debrief with
+            {
+                Plan = DebriefPlanOf(record),
+                Method = draft.Name,
+                Metrics = metrics.ToDictionary(m => m.Key, m => new MetricView(m.Value, m.Unit, m.Confidence, m.Reason)),
+                Landing = landing,
+                Flight = flown,
+                Gates = gates,
+                Notes = CoachNotes.From(metrics, gates, history, draft, muted),
+                Band = new(draft.BandFromFpm, draft.BandToFpm),
+                Limits = new(draft.PitchMinDeg, draft.PitchMaxDeg, draft.BankMaxDeg, draft.GMax, draft.LevelAsPlannedFt, draft.NeedleShare, draft.SpeedChangeKt),
+                Type = new(type, onType.Count + 1),
+                First = all.Count == 0 ? FirstOf(flight, rows, plan) : null,
+                Approach = ApproachOf(debrief.Figures, rows),
+                Real = RealOf(id, rows, plan),
+            });
+        }
+        catch (StoreException)
+        {
+            return (CommandResult.StoreUnavailable, null);
+        }
+    }
+
+    /// <summary>Works out and stores a flight's metrics as it completes. Recording goes on whatever happens.</summary>
+    private void Measure(StoredFlight flight)
+    {
+        try
+        {
+            MetricsOf(flight, _recorder.Store.LoadTrack(flight.Id), PlanOf(_recorder.Store.LoadPlan(flight.Id)));
+        }
+        catch (Exception e)
+        {
+            _log?.Invoke($"The flight's metrics could not be worked out: {e.Message}");
+        }
+    }
+
+    /// <summary>The stored metrics if they are of this method, else worked out again and stored.</summary>
+    private IReadOnlyList<Metric> MetricsOf(StoredFlight flight, IReadOnlyList<TrackRow>? rows = null, PlanSummary? plan = null)
+    {
+        var store = _recorder.Store;
+        var held = store.LoadMetrics(flight.Id);
+        if (held.Count > 0 && held.All(m => m.Method == FlightMetrics.Method)) return held;
+        if (rows is null)
+        {
+            rows = store.LoadTrack(flight.Id);
+            plan = PlanOf(store.LoadPlan(flight.Id));
+        }
+        var metrics = FlightMetrics.From(flight, rows, store.LoadEvents(flight.Id), plan);
+        // While saving fails the file may not hold the whole flight yet: nothing worked out from it is kept.
+        if (_recorder.Failed) return metrics;
+        try { store.SaveMetrics(flight.Id, metrics); }
+        catch (StoreException e) { _log?.Invoke($"The flight's metrics could not be saved: {e.Message}"); }
+        return metrics;
+    }
+
+    private HistoryEntry History(string id, ScoreDraft draft)
+    {
+        try
+        {
+            if (_recorder.Store.Load(id) is not { } flight) return new(null, null, null);
+            var metrics = MetricsOf(flight);
+            var gates = FlightScores.Gates(metrics, draft);
+            var rate = metrics.FirstOrDefault(m => m.Key == "landing.rate")?.Value;
+            return new(gates[0].Stable, gates.Any(g => g.Stable is null) ? null : gates.All(g => g.Stable == true),
+                rate is { } r ? r >= draft.BandFromFpm && r <= draft.BandToFpm : null);
+        }
+        // One old flight that can't be read ends a streak; it doesn't take tonight's debrief with it.
+        catch (StoreException)
+        {
+            return new(null, null, null);
+        }
+    }
+
+    private static PlanSummary? PlanOf(PlanRecord? record) =>
+        record is not null && PlanDocument.Parse(record.RawJson) is PlanParse.Ok ok ? ok.Plan : null;
+
+    private FirstFlightView FirstOf(StoredFlight flight, IReadOnlyList<TrackRow> rows, PlanSummary? plan)
+    {
+        var (lat, lon) = (flight.State.Detector.Latitude, flight.State.Detector.Longitude);
+        // A flight split off at Resume has an empty detector.
+        if (lat is null || lon is null)
+        {
+            var last = rows.LastOrDefault(r => r.Sample is { Latitude: not null, Longitude: not null })?.Sample;
+            (lat, lon) = (last?.Latitude, last?.Longitude);
+        }
+        var there = plan?.Destination is { Lat: { } dLat, Lon: { } dLon } destination && lat is { } y && lon is { } x
+            && Geo.DistanceNm(y, x, dLat, dLon) <= ArrivedNm ? destination.Icao : null;
+        return new(there, AircraftOf.Registration(flight, plan), _recorder.Store.LoadNetwork(flight.Id).External.Any(r => r.Kind == "vatsimConnected"));
+    }
+
+    /// <summary>The final approach as recorded, thinned for drawing; the gates' samples are kept.</summary>
+    private static ApproachView ApproachOf(FiguresView figures, IReadOnlyList<TrackRow> rows)
+    {
+        if (figures.Touchdown is not { } touchdown)
+            return new([], null, figures.LandedAt is null ? Reasons.NoTouchdown : Reasons.TouchdownUnseen);
+        if (FinalApproach.From(rows, touchdown.At) is not { } final || final.Points.Count == 0)
+            return new([], touchdown.RateFpm, Reasons.NotRecorded);
+
+        var points = final.Points;
+        // The whole flight says whether a handle is driven, not the gates, which a fault may have taken.
+        var flaps = FlightMetrics.Undriven(rows, s => s.FlapsIndex);
+        var gear = FlightMetrics.Undriven(rows, s => s.GearDown);
+        var keep = new SortedSet<int> { 0, points.Count - 1 };
+        foreach (var feet in FlightMetrics.Gates)
+            if (final.Crossing(feet) is { } crossing) keep.Add(crossing);
+        // Room is left for the marks of gaps.
+        var every = Math.Max(1, (int)Math.Ceiling(points.Count / (double)(ApproachPoints - 20)));
+        for (var i = 0; i < points.Count; i += every) keep.Add(i);
+
+        List<ApproachPoint> drawn = [];
+        var previous = 0;
+        foreach (var i in keep)
+        {
+            for (var k = previous + 1; k <= i; k++)
+                if ((points[k].Row.At - points[k - 1].Row.At).TotalSeconds > ApproachGapSeconds && drawn.Count < ApproachPoints - 1)
+                    drawn.Add(new((points[k].DistanceNm + points[k - 1].DistanceNm) / 2, null, null, null, null, null));
+            previous = i;
+            var s = points[i].Row.Sample;
+            drawn.Add(new(points[i].DistanceNm, points[i].HeightFt, s.IndicatedSpeedKt, -s.VerticalSpeedFpm,
+                flaps is null ? s.FlapsIndex : null, gear is null ? s.GearDown : null));
+        }
+        return new(drawn, touchdown.RateFpm, null) { FlapsReason = flaps, GearReason = gear };
+    }
+}

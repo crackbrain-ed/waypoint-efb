@@ -1,0 +1,50 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Invented dispatch form</title>
+<h1>Example Field → {toName}</h1>
+<p role="alert">{alert}</p>
+<!-- The route's details are folded: there, and not shown. They name the airports without a code. -->
+<dl hidden>
+  <dt>From</dt><dd>Example Field</dd>
+  <dt>To</dt><dd>{toName}</dd>
+  <dt>Callsign</dt><dd>{callsign}</dd>
+</dl>
+<div id="picking">
+  <span id="pick-label">Aircraft</span>
+  <button type="button" id="picker" role="combobox" aria-haspopup="listbox" aria-expanded="false" aria-controls="options" aria-labelledby="pick-label">Search aircraft or registration…</button>
+  <div id="options" role="listbox" hidden></div>
+</div>
+<!-- Nothing of this is on the page until an aircraft is chosen. -->
+<template id="rest">
+  <span>{ready}</span>
+  <dl>
+    <div><dt>Aircraft</dt><dd><span id="sum-aircraft"></span> <button type="button">change</button></dd></div>
+    <div><dt>Callsign</dt><dd><span>{callsign}</span> · Flight EX1</dd></div>
+    <div><dt>Departure</dt><dd><span id="sum-time"></span> <button type="button">adjust</button></dd></div>
+    <div><dt>Network</dt><dd><span id="sum-network">Offline</span> · Co-pilot Solo</dd></div>
+  </dl>
+  <button type="button" wire:click="submitDispatch"><span>{button}</span> <span style="visibility:hidden">Creating booking…</span></button>
+  <section hidden>
+    <span id="chosen-label">Aircraft</span>
+    <button type="button" role="combobox" aria-labelledby="chosen-label"><span id="chosen" data-value="1"></span></button>
+    <label>Callsign <input type="text" value="{callsign}"></label>
+    <label>Passengers <input type="number" value="120"></label>
+    <label>Flight Level <input type="text" value="340"></label>
+    <span id="day-label">Your Departure Time</span>
+    <input id="day" type="date" value="{day}" aria-label="Departure date (UTC)" aria-labelledby="day-label">
+    <input id="time" type="time" value="10:05" aria-label="{timeLabel}">
+    <span id="network-label">Network</span>
+    <button type="button" id="network" role="combobox" aria-controls="networks" aria-labelledby="network-label"><span data-value="offline">Offline</span></button>
+    <div id="networks" role="listbox">{networks}</div>
+  </section>
+  <p><span>EX1</span> · XEXA → {to} · 12,000 kg payload</p>
+  <button type="button" wire:click="submitDispatch"><span>{button}</span> <span style="visibility:hidden">Creating booking…</span></button>
+</template>
+<div id="after"></div>
+<dialog><span id="other-label">Aircraft</span><button type="button" role="combobox" aria-labelledby="other-label">Search aircraft or registration…</button></dialog>
+<form id="book" method="post" action="{action}"></form>
+<button type="button">Jumpseat</button>
+<button type="button">Manual PIREP / File a Claim</button>
+<button type="button">Cancel Booking</button>
+<button type="button">Cancel &amp; Rebook</button>
+{script}

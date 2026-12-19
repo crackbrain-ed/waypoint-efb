@@ -1,0 +1,144 @@
+{
+  "params": {
+    "request_id": "900000002",
+    "static_id": "{static_id}",
+    "time_generated": "2026-01-10T10:00:30Z",
+    "units": "kgs"
+  },
+  "origin": {
+    "plan_rwy": "16",
+    "icao_code": "XEXA",
+    "name": "Example Intl",
+    "pos_lat": "-35.000000",
+    "pos_long": "-25.000000"
+  },
+  "destination": {
+    "plan_rwy": "34",
+    "icao_code": "XEXB",
+    "name": "Example Harbour",
+    "pos_lat": "-35.000000",
+    "pos_long": "-20.965000"
+  },
+  "alternate": [
+    {
+      "icao_code": "XEXC",
+      "name": "Example Field"
+    }
+  ],
+  "prefile": {
+    "vatsim": {
+      "link": "https://my.vatsim.net/pilots/flightplan?raw=(FPL-XAMPLE1-IS%0A-XTWN%2FM-SDE2FGIRWY%2FS%0A-XEXA1003%0A-N0420F250+XAMPL1A+XAAAB+DCT+XAAAC+XAAAD+XAAAE+XAMPL2B%0A-XEXB0035+XEXC%0A-PBN%2FA1B1+REG%2FXXEXA+RMK%2FINVENTED)"
+    }
+  },
+  "atc": {
+    "callsign": "XAMPLE1"
+  },
+  "aircraft": {
+    "icaocode": "XTWN",
+    "reg": "XX-EXA"
+  },
+  "general": {
+    "icao_airline": "XMP",
+    "flight_number": "123",
+    "route": "XAMPL1A XAAAB DCT XAAAC XAAAD XAAAE XAMPL2B",
+    "initial_altitude": "25000"
+  },
+  "times": {
+    "est_out": "2026-01-10T10:03:00Z",
+    "est_off": "2026-01-10T10:08:00Z",
+    "est_on": "2026-01-10T10:43:00Z",
+    "est_in": "2026-01-10T10:47:00Z",
+    "est_time_enroute": "2100",
+    "taxi_out": "300"
+  },
+  "fuel": {
+    "plan_ramp": "6500",
+    "plan_takeoff": "6300",
+    "plan_landing": "3400"
+  },
+  "weights": {
+    "pax_count": "120"
+  },
+  "navlog": [
+    {
+      "ident": "XAAAA",
+      "pos_lat": "-35.000000",
+      "pos_long": "-24.970000",
+      "altitude_feet": "500",
+      "time_total": "0",
+      "fuel_totalused": "0",
+      "wind_dir": "250",
+      "wind_spd": "8"
+    },
+    {
+      "ident": "XAAAB",
+      "pos_lat": "-35.000000",
+      "pos_long": "-24.400000",
+      "altitude_feet": "9000",
+      "time_total": "300",
+      "fuel_totalused": "400",
+      "wind_dir": "260",
+      "wind_spd": "14"
+    },
+    {
+      "ident": "TOC",
+      "pos_lat": "-35.000000",
+      "pos_long": "-23.720000",
+      "altitude_feet": "25000",
+      "time_total": "735",
+      "fuel_totalused": "900",
+      "wind_dir": "270",
+      "wind_spd": "18"
+    },
+    {
+      "ident": "XAAAC",
+      "pos_lat": "-35.000000",
+      "pos_long": "-23.100000",
+      "altitude_feet": "25000",
+      "time_total": "1010",
+      "fuel_totalused": "1300",
+      "wind_dir": "270",
+      "wind_spd": "18"
+    },
+    {
+      "ident": "XAAAD",
+      "pos_lat": "-35.000000",
+      "pos_long": "-22.700000",
+      "altitude_feet": "25000",
+      "time_total": "1170",
+      "fuel_totalused": "1600",
+      "wind_dir": "270",
+      "wind_spd": "18"
+    },
+    {
+      "ident": "TOD",
+      "pos_lat": "-35.000000",
+      "pos_long": "-22.540000",
+      "altitude_feet": "25000",
+      "time_total": "1230",
+      "fuel_totalused": "1700",
+      "wind_dir": "270",
+      "wind_spd": "18"
+    },
+    {
+      "ident": "XAAAE",
+      "pos_lat": "-35.000000",
+      "pos_long": "-21.700000",
+      "altitude_feet": "9000",
+      "time_total": "1650",
+      "fuel_totalused": "2100",
+      "wind_dir": "260",
+      "wind_spd": "14"
+    },
+    {
+      "ident": "XAAAF",
+      "pos_lat": "-35.000000",
+      "pos_long": "-21.150000",
+      "altitude_feet": "3500",
+      "time_total": "1950",
+      "fuel_totalused": "2400",
+      "wind_dir": "250",
+      "wind_spd": "10"
+    }
+  ]
+}

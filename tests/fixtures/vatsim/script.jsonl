@@ -1,0 +1,4 @@
+{"at": 0, "feed": "feed-none.json", "atis": "atis-both.json", "filings": "none.json"}
+{"at": 40, "step": "filed", "feed": "feed-filed.json", "atis": "atis-both.json", "filings": "filed.json"}
+{"at": 100, "step": "connected", "feed": "connected.json", "atis": "atis-both.json", "filings": "filed.json"}
+{"at": 3600, "step": "disconnected", "feed": "disconnected.json", "atis": "atis-both.json", "filings": "filed.json"}

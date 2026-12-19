@@ -1,0 +1,279 @@
+using System.Security.Cryptography;
+using WayPoint.Core.Network;
+using WayPoint.Core.Recording;
+using WayPoint.Core.Session;
+using WayPoint.Core.Setup;
+
+namespace WayPoint.App;
+
+public enum HistoryResult { Ok, NoId, Running, Wait, Changed, StoreUnavailable, Question, BadChoice, NotRemoved }
+
+/// <param name="State">idle, reading, preview or failed.</param>
+/// <param name="Read">Rows received so far, while reading.</param>
+/// <param name="Problem">For failed: a whole sentence.</param>
+/// <param name="Added">Only in the answer to a bring-in.</param>
+public sealed record HistoryStateView(
+    bool HasId, string State, int? Read, int? Total, string? Problem, HistoryPreview? Preview, HistoryKept? Kept, int? Added);
+
+/// <param name="Stamp">Names this preview for the bring-in; never the VATSIM ID.</param>
+/// <param name="Incomplete">Whole sentences saying what the read lacks, or null.</param>
+public sealed record HistoryPreview(
+    string Stamp, DateTimeOffset ReadAt, int Sessions, int New, double OnlineMinutes, DateTimeOffset? First, DateTimeOffset? Last,
+    int WithRoute, int GainRoute, double? PilotHours, bool FilingsTold, int Controllers, int Unfinished, int Unreadable,
+    int Rows, int? Total, string? Incomplete);
+
+public sealed record HistoryKept(int Sessions, double OnlineMinutes, DateTimeOffset At);
+
+/// <summary>
+/// The pilot's VATSIM history: read when the pilot presses, held in memory, stored on a second press. It runs beside
+/// the session, so a read of minutes never holds the recording back.
+/// </summary>
+public sealed class HistoryService(
+    IVatsimHistorySource source, SessionWorker worker, SetupService setup, TimeProvider clock, Action<string> log,
+    HistoryLimits? limits = null) : IAsyncDisposable
+{
+    private sealed record Held(VatsimId Id, HistoryRead Read, string Stamp, DateTimeOffset ReadAt);
+
+    private sealed class Reading(VatsimId id)
+    {
+        public readonly VatsimId Id = id;
+        public readonly CancellationTokenSource Stop = new();
+        public Task Task = Task.CompletedTask;
+        public int Rows;
+        public int? Total;
+    }
+
+    /// <summary>Held by the writes, never during a read.</summary>
+    private readonly SemaphoreSlim _writing = new(1, 1);
+    private readonly object _gate = new();
+    private readonly HistoryLimits _limits = limits ?? new();
+    private Reading? _reading;
+    private bool _starting, _disposed;
+    private Held? _preview;
+    private (VatsimId Id, string Sentence)? _problem;
+
+    public async Task<(HistoryResult, HistoryStateView)> ViewAsync()
+    {
+        var (result, stored) = await worker.Command((s, _) => s.Imported());
+        var view = State(stored);
+        return (result == CommandResult.Ok ? HistoryResult.Ok : HistoryResult.StoreUnavailable, view);
+    }
+
+    private HistoryStateView State(IReadOnlyList<ImportedSession> stored, int? added = null)
+    {
+        var id = setup.Settings.Vatsim;
+        Forget(of: held => held != id);
+        lock (_gate)
+        {
+            var kept = stored.Count == 0 ? null : new HistoryKept(stored.Count,
+                stored.Sum(s => (s.Session.End - s.Session.Start).TotalMinutes), stored.Max(s => s.ImportedAt));
+            var state = _reading is not null ? "reading" : _preview is not null ? "preview" : _problem is not null ? "failed" : "idle";
+            return new(id is not null, state, _reading?.Rows, _reading?.Total, _problem?.Sentence,
+                _preview is { } held ? Preview(held, stored) : null, kept, added);
+        }
+    }
+
+    private static HistoryPreview Preview(Held held, IReadOnlyList<ImportedSession> stored)
+    {
+        var read = held.Read;
+        var keys = stored.Select(s => s.Session.Key).ToHashSet();
+        var unrouted = stored.Where(s => s.Session is { From: null, To: null }).Select(s => s.Session.Key).ToHashSet();
+        var sessions = read.Sessions;
+        var routed = sessions.Where(s => s.From is not null || s.To is not null).ToList();
+        return new(held.Stamp, held.ReadAt, sessions.Count, sessions.Count(s => !keys.Contains(s.Key)),
+            sessions.Sum(s => (s.End - s.Start).TotalMinutes),
+            sessions.Count == 0 ? null : sessions.Min(s => s.Start), sessions.Count == 0 ? null : sessions.Max(s => s.End),
+            routed.Count, routed.Count(s => unrouted.Contains(s.Key)), read.PilotHours, read.FilingsTold, read.Controllers,
+            read.Unfinished, read.Unreadable, read.Rows, read.Total, Incomplete(read));
+    }
+
+    private static string? Incomplete(HistoryRead read)
+    {
+        var after = read.Total is { } total ? $"after {read.Rows} of {total} sessions" : $"after {read.Rows} sessions";
+        var why = read.Stop switch
+        {
+            null => null,
+            HistoryStop.Refused => $"VATSIM refused {after}",
+            HistoryStop.NoAnswer => $"VATSIM stopped answering {after}",
+            HistoryStop.Unreadable => $"VATSIM sent something wayPoint can't read {after}",
+            HistoryStop.Unreachable => $"VATSIM couldn't be reached {after}",
+            HistoryStop.Pages => $"wayPoint stopped at its limit of pages {after}",
+            HistoryStop.Size => $"wayPoint stopped at its limit of data {after}",
+            _ => $"wayPoint stopped at its limit of time {after}",
+        };
+        var sentences = new[]
+        {
+            why is null ? null : $"This is not all of it: {why}. Bringing in again later adds the rest.",
+            read.FilingsTold ? null : "VATSIM's filings couldn't be read, so no session has a route yet.",
+        }.OfType<string>().ToList();
+        return sentences.Count == 0 ? null : string.Join(' ', sentences);
+    }
+
+    private static string Failed(HistoryStop stop) => stop switch
+    {
+        HistoryStop.Refused => "VATSIM refused the reading. Try again later.",
+        HistoryStop.NoAnswer => "VATSIM didn't answer. Try again later.",
+        HistoryStop.Unreadable => "wayPoint can't read what VATSIM sent. Check the ID in Flows, on the VATSIM account.",
+        HistoryStop.Unreachable => "VATSIM couldn't be reached. Check your connection and try again.",
+        _ => "wayPoint stopped at its limit before it found a session. Try again later.",
+    };
+
+    /// <summary>Starts a read and answers at once.</summary>
+    public async Task<(HistoryResult, HistoryStateView?)> ReadAsync()
+    {
+        if (setup.Settings.Vatsim is not { } id) return (HistoryResult.NoId, null);
+        lock (_gate)
+        {
+            if (_starting || _reading is not null) return (HistoryResult.Running, null);
+            _starting = true;
+        }
+        try
+        {
+            if (!await worker.StartHistoryAsync()) return (HistoryResult.Wait, null);
+            lock (_gate)
+            {
+                if (_disposed) return (HistoryResult.Running, null);
+                var reading = new Reading(id);
+                (_reading, _preview, _problem) = (reading, null, null);
+                reading.Task = Task.Run(() => Run(reading));
+            }
+        }
+        finally { lock (_gate) _starting = false; }
+        return await Answer();
+    }
+
+    private async Task Run(Reading reading)
+    {
+        bool? refused = null;
+        try
+        {
+            var ct = reading.Stop.Token;
+            var (_, stored) = await worker.Command((s, _) => s.Imported());
+            log("Reading the VATSIM history.");
+            var read = await new HistoryReader(source, clock, _limits).ReadAsync(reading.Id, stored.Select(s => s.Session.Key).ToHashSet(),
+                (rows, total) => { lock (_gate) (reading.Rows, reading.Total) = (rows, total); }, ct);
+            refused = read.Stop == HistoryStop.Refused;
+            if (read.Stop is { } stop) log($"Reading the VATSIM history stopped: {stop}.");
+            // The session's clock: the day a page shows is the flight's.
+            var at = await worker.Command((_, now) => now);
+            lock (_gate)
+            {
+                if (_reading != reading) return;
+                if (read.Stop is { } why && read.Sessions.Count == 0) _problem = (reading.Id, Failed(why));
+                else _preview = new(reading.Id, read, RandomNumberGenerator.GetHexString(16), at);
+            }
+        }
+        catch (OperationCanceledException) { }
+        catch (Exception e)
+        {
+            log($"Reading the VATSIM history failed: {e.GetType().Name}");
+            lock (_gate) if (_reading == reading) _problem = (reading.Id, "wayPoint couldn't read your VATSIM history. Try again later.");
+        }
+        finally
+        {
+            // Told whatever happened, or the pace would wait for this read for ever.
+            try { await worker.HistoryOverAsync(refused); }
+            catch (OperationCanceledException) { }
+            lock (_gate) if (_reading == reading) _reading = null;
+        }
+    }
+
+    /// <summary>Stops a running read and forgets what is held, when it is of an ID that <paramref name="of"/> picks.</summary>
+    private Task Forget(Func<VatsimId, bool> of)
+    {
+        Reading? stopped = null;
+        lock (_gate)
+        {
+            if (_reading is { } reading && of(reading.Id)) (stopped, _reading) = (reading, null);
+            if (_preview is { } held && of(held.Id)) _preview = null;
+            if (_problem is { } problem && of(problem.Id)) _problem = null;
+        }
+        if (stopped is null) return Task.CompletedTask;
+        stopped.Stop.Cancel();
+        return stopped.Task;
+    }
+
+    private async Task<(HistoryResult, HistoryStateView?)> Answer(int? added = null)
+    {
+        var (_, stored) = await worker.Command((s, _) => s.Imported());
+        return (HistoryResult.Ok, State(stored, added));
+    }
+
+    public async Task<(HistoryResult, HistoryStateView?)> BringInAsync(string? preview)
+    {
+        await _writing.WaitAsync();
+        try
+        {
+            var id = setup.Settings.Vatsim;
+            await Forget(of: held => held != id);
+            Held? held;
+            lock (_gate) held = _preview;
+            if (held is null || held.Stamp != preview) return (HistoryResult.Changed, null);
+            var (result, added) = await worker.Command((s, now) => s.BringIn(held.Read.Sessions, now));
+            if (result != CommandResult.Ok) return (HistoryResult.StoreUnavailable, null);
+            lock (_gate) if (_preview == held) _preview = null;
+            log($"VATSIM history: {added} sessions brought in.");
+            return await Answer(added);
+        }
+        finally { _writing.Release(); }
+    }
+
+    public async Task<(HistoryResult, HistoryStateView?)> DropAsync()
+    {
+        await Forget(of: _ => true);
+        return await Answer();
+    }
+
+    public async Task<(HistoryResult, HistoryStateView?)> RemoveAsync()
+    {
+        await _writing.WaitAsync();
+        try
+        {
+            return await Remove() ? await Answer() : (HistoryResult.StoreUnavailable, null);
+        }
+        finally { _writing.Release(); }
+    }
+
+    private async Task<bool> Remove()
+    {
+        var (result, removed) = await worker.Command((s, _) => s.RemoveImported());
+        if (result != CommandResult.Ok) return false;
+        log($"VATSIM history: {removed} sessions removed.");
+        return true;
+    }
+
+    /// <summary>
+    /// Saves or skips the VATSIM ID. While imported sessions of an earlier one exist, the pilot says first what becomes
+    /// of them.
+    /// </summary>
+    /// <param name="typed">Null for Skip.</param>
+    /// <param name="history">keep, remove, or null while the pilot has not been asked.</param>
+    public async Task<(HistoryResult, SetupResult)> ChangeIdAsync(string? typed, string? shown, string? history)
+    {
+        if (history is not (null or "keep" or "remove")) return (HistoryResult.BadChoice, default);
+        var next = VatsimId.Parse(typed);
+        if (typed is not null && next is null) return (HistoryResult.Ok, SetupResult.BadVatsimId);
+        await _writing.WaitAsync();
+        try
+        {
+            var current = setup.Settings.Vatsim;
+            if (history is null && current is not null && current != next)
+            {
+                var (read, stored) = await worker.Command((s, _) => s.Imported());
+                // A file that can't be read keeps its rows, so nothing is lost by saving without asking.
+                if (read == CommandResult.Ok && stored.Count > 0) return (HistoryResult.Question, default);
+            }
+            var saved = typed is null ? await setup.SkipVatsimAsync(shown) : await setup.VatsimAsync(typed, shown);
+            if (saved != SetupResult.Ok) return (HistoryResult.Ok, saved);
+            await Forget(of: id => id != next);
+            return history == "remove" && !await Remove() ? (HistoryResult.NotRemoved, saved) : (HistoryResult.Ok, saved);
+        }
+        finally { _writing.Release(); }
+    }
+
+    public async ValueTask DisposeAsync()
+    {
+        lock (_gate) _disposed = true;
+        await Forget(of: _ => true);
+    }
+}

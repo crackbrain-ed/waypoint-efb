@@ -1,0 +1,240 @@
+using System.Globalization;
+using WayPoint.Core.Aircraft;
+using WayPoint.Core.Recording;
+using WayPoint.Core.Setup;
+
+namespace WayPoint.Core.Insights;
+
+/// <summary>Every number of the pages, one method each. No clock and no I/O; rows come oldest first.</summary>
+public static class LogbookQueries
+{
+    public static double? Median(IEnumerable<double> values)
+    {
+        var sorted = values.Order().ToList();
+        return sorted.Count == 0 ? null : (sorted[(sorted.Count - 1) / 2] + sorted[sorted.Count / 2]) / 2;
+    }
+
+    /// <summary>The median of what could be told of <paramref name="values"/>.</summary>
+    public static Figure MedianOf(IReadOnlyCollection<double?> values) =>
+        new(Median(values.OfType<double>()), values.OfType<double>().Count(), values.Count);
+
+    public static Figure SumOf(IReadOnlyCollection<double?> values) =>
+        new(values.OfType<double>().Any() ? values.OfType<double>().Sum() : null, values.OfType<double>().Count(), values.Count);
+
+    /// <summary>A rolling median, from the point the window has five values.</summary>
+    public static IReadOnlyList<double?> Rolling(IReadOnlyList<double> values, int window) => values
+        .Select((_, i) => i + 1 < InsightsRules.ShortWindow ? null : Median(values.Take(i + 1).TakeLast(window))).ToList();
+
+    public static StableShare StableOf(IReadOnlyCollection<bool?> gates) =>
+        new(gates.Count(g => g == true), gates.Count(g => g is not null), gates.Count(g => g is null));
+
+    public static InsightsView View(IReadOnlyList<BookRow> rows, int completed, int unreadable, CoachingView coaching,
+        DateTimeOffset now, TimeZoneInfo zone, ScoreDraft draft, IReadOnlyList<ImportedSession>? imported = null)
+    {
+        imported ??= [];
+        // Everything that is not handed these counts recorded flights alone.
+        var counted = ImportedHistory.Counted(imported, rows, zone);
+        var today = DateOnly.FromDateTime(TimeZoneInfo.ConvertTime(now, zone).DateTime);
+        return new(InsightsRules.Method, draft.Name, now, today, rows.Count, unreadable, rows.Count == 0 ? null : rows[^1].Date,
+            new(draft.BandFromFpm, draft.BandToFpm),
+            new(Week(rows, today, draft), Scores(rows)),
+            You(rows, today, draft, counted),
+            Types(rows, draft),
+            Airports(rows, counted),
+            EveningsOf(rows, today, zone),
+            rows.Reverse().Select(Row).ToList(),
+            coaching,
+            ImportedHistory.View(imported, counted, rows, Codes(rows).ToHashSet()));
+    }
+
+    public static LogRow Row(BookRow r) => new(r.Flight.Id, r.Date, r.Flight.Departure, r.To, r.ToReason, r.Aircraft,
+        r.Flight.Registration, r.Flight.Callsign, r.BlockMinutes, r.Rate, new(r.Landing.State, r.Landing.Number),
+        new(r.Score.State, r.Score.Number), r.Stable1000, r.Stable500);
+
+    public static WeekView Week(IReadOnlyList<BookRow> rows, DateOnly today, ScoreDraft draft)
+    {
+        var week = rows.Where(r => r.Date > today.AddDays(-7) && r.Date <= today).ToList();
+        var rates = week.Select(r => r.Rate).OfType<double>().ToList();
+        var latest = rows.Count == 0 ? null : rows[^1];
+        return new(week.Count, rates.Count, rates.Count(r => Milestones.InBand(r, draft)),
+            week.Count(r => r.Stable1000 is not null), week.Count(r => r.Stable1000 == true),
+            latest is null ? null : new(latest.Date, latest.Flight.Departure, latest.To, latest.Rate, latest.Stable1000));
+    }
+
+    /// <summary>The scores of the last 20 flights, with the rolling median of five landing scores.</summary>
+    public static IReadOnlyList<ScorePoint> Scores(IReadOnlyList<BookRow> rows)
+    {
+        List<double> landings = [];
+        List<ScorePoint> points = [];
+        foreach (var r in rows)
+        {
+            if (r.Landing.Number is { } n) landings.Add(n);
+            var median = r.Landing.Number is not null && landings.Count >= InsightsRules.ShortWindow
+                ? Median(landings.TakeLast(InsightsRules.ShortWindow)) : null;
+            points.Add(new(r.Flight.Id, r.Date, r.Landing.Number, r.Score.Number, median));
+        }
+        return points.TakeLast(InsightsRules.Last).ToList();
+    }
+
+    /// <summary>A point per told touchdown rate.</summary>
+    /// <param name="draw">How many of the newest points are drawn; the median is worked out over all of them.</param>
+    public static TrendView Trend(IReadOnlyList<BookRow> rows, ScoreDraft draft, int? draw = null)
+    {
+        var told = rows.Where(r => r.Rate is not null).ToList();
+        var medians = Rolling(told.Select(r => r.Rate!.Value).ToList(), InsightsRules.Window);
+        var scored = rows.Where(r => r.Landing.Number is not null).ToList();
+        // The latest on a tie.
+        var best = scored.Count > InsightsRules.BestNeedsEarlier ? scored.MaxBy(r => (r.Landing.Number, r.Local))?.Flight.Id : null;
+        var points = told.Select((r, i) => new TrendPoint(r.Flight.Id, r.Date, r.Rate!.Value, Milestones.InBand(r.Rate.Value, draft),
+            medians[i], r.Flight.Id == rows[^1].Flight.Id, r.Flight.Id == best)).ToList();
+        return new(draw is { } n ? points.TakeLast(n).ToList() : points, rows.Count);
+    }
+
+    public static RateView Rates(IReadOnlyList<BookRow> rows)
+    {
+        var told = rows.Select(r => r.Rate).OfType<double>().ToList();
+        var last = told.TakeLast(InsightsRules.Window).ToList();
+        var lastTen = new Figure(Median(last), last.Count, Math.Min(rows.Count, InsightsRules.Window));
+        if (told.Count < InsightsRules.RangeValues) return new(lastTen, null, null, null);
+        // The middle half of the last 20.
+        var recent = told.TakeLast(InsightsRules.Last).Order().ToList();
+        return new(lastTen, Median(told.Take(InsightsRules.Window)), Median(recent.Take(recent.Count / 2)),
+            Median(recent.TakeLast(recent.Count / 2)));
+    }
+
+    public static YouView You(IReadOnlyList<BookRow> rows, DateOnly today, ScoreDraft draft,
+        IReadOnlyList<CountedSession>? counted = null)
+    {
+        var latelySince = new DateOnly(today.Year, today.Month, 1).AddMonths(-1);
+        return new(rows.Count == 0 ? null : rows[0].Date,
+            rows.Count(r => r.Flight.Scenario is { } s && Tools.Online(s)),
+            rows.Count(r => r.Flight.Scenario is null),
+            SumOf(rows.Select(r => r.BlockMinutes).ToList()),
+            latelySince,
+            rows.Where(r => r.Date >= latelySince).Sum(r => r.BlockMinutes ?? 0),
+            Rates(rows),
+            StableOf(rows.TakeLast(InsightsRules.Last).Select(r => r.Stable1000).ToList()),
+            Codes(rows).Union(counted?.SelectMany(c => c.Codes) ?? []).Count(),
+            Trend(rows, draft),
+            rows.TakeLast(InsightsRules.Last).Select(r => new Square(r.Date, r.Stable1000, r.Stable500, r == rows[^1])).ToList(),
+            Calendar(rows, today, counted),
+            Hours(rows, counted),
+            Milestones.From(rows, draft),
+            Milestones.Next(rows),
+            ByAircraft(rows, today));
+    }
+
+    public static CalendarView Calendar(IReadOnlyList<BookRow> rows, DateOnly today, IReadOnlyList<CountedSession>? counted = null)
+    {
+        var from = today.AddYears(-1).AddDays(1);
+        return new(from, today, rows.Select(r => (r.Date, Imported: false))
+            .Concat((counted ?? []).Select(c => (c.Date, Imported: true)))
+            .Where(d => d.Date >= from && d.Date <= today).GroupBy(d => d.Date).OrderBy(g => g.Key)
+            .Select(g => new DayCount(g.Key, g.Count(d => !d.Imported), g.Count(d => d.Imported))).ToList());
+    }
+
+    public static HoursView Hours(IReadOnlyList<BookRow> rows, IReadOnlyList<CountedSession>? counted = null)
+    {
+        // A flight with a Start has its local time at it; an imported session the time it began.
+        var cells = rows.Where(r => r.Flight.StartAt is not null).Select(r => (r.Local, Imported: false))
+            .Concat((counted ?? []).Select(c => (c.Local, Imported: true)))
+            .GroupBy(t => (Weekday: ((int)t.Local.DayOfWeek + 6) % 7, Hour: t.Local.Hour / 2 * 2))
+            .OrderBy(g => g.Key)
+            .Select(g => new HourCell(g.Key.Weekday, g.Key.Hour, g.Count(t => !t.Imported), g.Count(t => t.Imported))).ToList();
+        return new(cells.Select(c => c.Hour).Append(8).Min(), cells.Select(c => c.Hour + 2).Append(22).Max(), cells,
+            rows.Count(r => r.Flight.StartAt is null));
+    }
+
+    public static AircraftHours ByAircraft(IReadOnlyList<BookRow> rows, DateOnly today)
+    {
+        var first = new DateOnly(today.Year, today.Month, 1).AddMonths(-11);
+        var months = Enumerable.Range(0, 12).Select(i => first.AddMonths(i).ToString("yyyy-MM", CultureInfo.InvariantCulture)).ToList();
+        var top = rows.GroupBy(r => r.Aircraft).OrderByDescending(g => g.Count()).Take(3).Select(g => g.Key).ToList();
+        IReadOnlyList<double> Minutes(Func<BookRow, bool> of) => months.Select(m => rows
+            .Where(r => r.Date.ToString("yyyy-MM", CultureInfo.InvariantCulture) == m && of(r)).Sum(r => r.BlockMinutes ?? 0)).ToList();
+        var series = top.Select(name => new MonthSeries(name, false, Minutes(r => r.Aircraft == name))).ToList();
+        if (rows.Any(r => !top.Contains(r.Aircraft))) series.Add(new(null, true, Minutes(r => !top.Contains(r.Aircraft))));
+        return new(months, series);
+    }
+
+    public static IReadOnlyList<TypeCard> Types(IReadOnlyList<BookRow> rows, ScoreDraft draft) => rows
+        .GroupBy(r => r.Aircraft ?? "").Select(g =>
+        {
+            var flights = g.ToList();
+            var fuel = flights[^1].Flight.Metrics.FirstOrDefault(m => m.Key == "flight.fuelBurn")?.Reason ?? Reasons.FuelUnproven;
+            return new TypeCard(g.Key, g.Key.Length == 0 ? null : g.Key, flights.Count, flights[0].Date, flights[^1].Date,
+                SumOf(flights.Select(r => r.BlockMinutes).ToList()), MedianOf(flights.Select(r => r.Rate).ToList()),
+                StableOf(flights.TakeLast(InsightsRules.Last).Select(r => r.Stable1000).ToList()), fuel,
+                flights.Select(r => r.Rate).OfType<double>().Select(r => new RatePoint(r, Milestones.InBand(r, draft))).ToList(),
+                flights.GroupBy(r => r.Flight.Registration).Select(a => new Airframe(a.Key, a.Count(),
+                        SumOf(a.Select(r => r.BlockMinutes).ToList()), MedianOf(a.Select(r => r.Rate).ToList()), a.Last().Date))
+                    .OrderByDescending(a => a.Flights).ThenBy(a => a.Registration, StringComparer.Ordinal).ToList(),
+                Trend(flights, draft, InsightsRules.Last));
+        })
+        .OrderByDescending(t => t.Flights).ThenByDescending(t => t.LastFlown).ToList();
+
+    private static IEnumerable<string> Codes(IReadOnlyList<BookRow> rows) =>
+        rows.SelectMany(r => new[] { r.Flight.Departure, r.To }).OfType<string>().Distinct();
+
+    public static AirportsView Airports(IReadOnlyList<BookRow> rows, IReadOnlyList<CountedSession>? counted = null)
+    {
+        counted ??= [];
+        static double? Minutes(DateTimeOffset? from, DateTimeOffset? to) => from is { } a && to is { } b && b > a ? (b - a).TotalMinutes : null;
+        var codes = Codes(rows).ToList();
+        var airports = codes.Union(counted.SelectMany(c => c.Codes)).Select(code =>
+        {
+            var landings = rows.Where(r => r.To == code).ToList();
+            var departures = rows.Where(r => r.Flight.Departure == code).ToList();
+            var visits = landings.Select(landing =>
+            {
+                double? taxiOut = null;
+                // The next departure from here, unless another landing here comes first. A flight departs before it lands.
+                foreach (var later in rows.SkipWhile(r => r != landing).Skip(1))
+                {
+                    if (later.Flight.Departure == code) { taxiOut = Minutes(later.Flight.OffBlocks, later.Flight.TakeOff); break; }
+                    if (later.To == code) break;
+                }
+                return new Visit(landing.Date, Minutes(landing.Flight.Landed, landing.Flight.OnBlocks), taxiOut);
+            }).ToList();
+            return new AirportView(code, landings.Count, rows.Count(r => r.Flight.Departure == code || r.To == code),
+                landings.Count == 0 ? null : landings[0].Date, MedianOf(landings.Select(r => r.Rate).ToList()),
+                StableOf(landings.Select(r => r.Stable1000).ToList()),
+                MedianOf(visits.Select(v => v.In).ToList()),
+                MedianOf(departures.Select(r => Minutes(r.Flight.OffBlocks, r.Flight.TakeOff)).ToList()),
+                visits, counted.Count(c => c.From == code || c.To == code));
+        }).OrderByDescending(a => a.Flights).ThenBy(a => a.Code, StringComparer.Ordinal).ToList();
+
+        var routes = rows.Where(r => r.Flight.Departure is not null && r.To is not null)
+            .GroupBy(r => string.CompareOrdinal(r.Flight.Departure, r.To) <= 0 ? (A: r.Flight.Departure!, B: r.To!) : (A: r.To!, B: r.Flight.Departure!))
+            .Select(g => new RouteView(g.Key.A, g.Key.B, g.Count(), MedianOf(g.Select(r => r.BlockMinutes).ToList()),
+                MedianOf(g.Select(r => r.BlockMinutes - r.Flight.PlannedBlockMinutes).ToList()), Weight(g.Count()), g.Key.A == g.Key.B))
+            .OrderByDescending(r => r.Flights).ThenBy(r => r.A, StringComparer.Ordinal).ThenBy(r => r.B, StringComparer.Ordinal).ToList();
+
+        var places = codes.Select(code =>
+        {
+            // The newest recorded position there.
+            var newest = rows.Reverse().Select(r => r.To == code && r.Flight.LastPlace is { } end ? end
+                : r.Flight.Departure == code ? r.Flight.FromPlace : null).FirstOrDefault(p => p is not null);
+            return newest is null ? null : new MapPlace(code, newest.Lat, newest.Lon, airports.Single(a => a.Code == code).Flights);
+        }).OfType<MapPlace>().ToList();
+
+        var home = rows.Select(r => r.Flight.Departure).OfType<string>().GroupBy(c => c).OrderByDescending(g => g.Count())
+            .Select(g => g.Key).FirstOrDefault();
+        return new(airports, routes, places, home);
+    }
+
+    private static int Weight(int flights) => flights >= 8 ? 4 : flights >= 5 ? 3 : flights >= 3 ? 2 : 1;
+
+    public static EveningsView EveningsOf(IReadOnlyList<BookRow> rows, DateOnly today, TimeZoneInfo zone)
+    {
+        var told = rows.Where(r => Evenings.Minutes(r.Flight) is not null).ToList();
+        var minutes = told.Select(r => Evenings.Minutes(r.Flight)!.Value).ToList();
+        var medians = Rolling(minutes, InsightsRules.ShortWindow);
+        var bars = told.Select((r, i) => new EveningBar(r.Date, minutes[i], medians[i], i == told.Count - 1))
+            .TakeLast(InsightsRules.Last).ToList();
+        var last = told.Count == 0 ? null : told[^1];
+        return new(last is null ? null : new(last.Flight.Id, last.Date, last.Flight.StartAt!.Value, last.Flight.OffBlocks!.Value,
+                minutes[^1], Evenings.Split(last.Flight), Evenings.NewPlans(last.Flight)),
+            bars, new(Median(minutes.TakeLast(InsightsRules.Last)), told.Count, rows.Count), Evenings.Caught(rows, today, zone));
+    }
+}
