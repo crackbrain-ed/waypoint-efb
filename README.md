@@ -16,11 +16,11 @@ Feature page: https://crackbrain-ed.github.io/waypoint-efb/
 - **Starts and closes your tools** in your order, what needs the sim only after MSFS is ready: MSFS 2024, Active Sky, vPilot, Pegasus and your own apps. It never starts GSX or Any2GSX. If wayPoint restarts while they still wait, it carries on by itself; if it stopped halfway, **Start the rest** starts what is missing. After MSFS closes, wayPoint counts down and asks Any2GSX, GSX, Active Sky, vPilot and Pegasus to close, unless you press **Keep them open**. It never forces one. This is on by default, also once for everyone who updates to 1.0.6; switch it off in Flows, **Add an app**.
 - **Follows the flight** from the sim: stage, checks against the plan, weather at both ends, times off and on blocks.
 - **ATC ahead.** On a VATSIM flight the flight page shows who is likely online where you are and next on your route, with the frequency. The sector outlines have no heights, so it always says "likely".
-- **ATC is calling you.** A controller's private message, your callsign in a controller's text on frequency, or a SELCAL shows on the flight page and as a Windows notification. So does losing the connection to VATSIM. It does not hear voice and never replies. SELCAL needs a connection made with a code, which wayPoint does not pass by default.
+- **ATC is calling you.** A controller's private message, your callsign in a controller's text on frequency, or a SELCAL shows on the flight page and as a Windows notification. So does losing the connection to VATSIM. It needs **Connect vPilot for me** in Flows. It does not hear voice and never replies. SELCAL needs a connection made with a code, which wayPoint does not pass by default.
 - **Step away.** In cruise, **Step away** takes you off VATSIM while the sim flies on. wayPoint calls you before top of descent and before the next ATC, and **I'm back** connects you again with the same callsign. It never leaves or joins VATSIM in the air without your press.
 - **Callsign check.** If another pilot is online under your callsign, wayPoint says so before it connects.
 - **Charts.** Opens your route in Navigraph Charts, in your browser, with your own Navigraph account.
-- **Fly on from here.** In the debrief: the next leg from where you are parked, with the same aircraft.
+- **Fly on from here.** In the debrief: opens the next leg from where you are parked, or with vAMSYS from where your airline has you. It picks the same aircraft where it fits.
 - **Keeps the PC awake** from Dispatch until 30 minutes after you park. The screen may still turn off. Switch it off in Settings.
 - **Logbook and Insights.** Every flight is recorded on your PC, with landing scores, trends and one thing to try next time. Your VATSIM history can be imported.
 - **Phone and tablet.** The same page on your home network, behind a PIN.
@@ -41,7 +41,7 @@ Feature page: https://crackbrain-ed.github.io/waypoint-efb/
 
 No whole flight has been confirmed on the real sites yet. Confirmed there: wayPoint reads vAMSYS's flight list and booking form, SimBrief's form, and VATSIM's security check and filing form. Not confirmed there: wayPoint's own presses (**Create Booking**, **Generate Flight**, **File Plan**), and a whole run with the windows hidden. If a step stops, wayPoint says why and you finish it on the site.
 
-**Step away and the ATC messages have not been tried on a real flight yet.** That covers leaving and joining VATSIM in the air through vPilot, and whether a controller's message reaches wayPoint. Keep an eye on vPilot itself.
+**The features new in 1.0.6 have not been tried on a real flight yet.** Most of all that means **Step away**, which leaves and joins VATSIM in the air through vPilot, and whether a controller's message reaches wayPoint. Keep an eye on vPilot itself.
 
 ## Requirements
 
