@@ -1,0 +1,131 @@
+using System.Text.Json.Serialization;
+using WayPoint.Core.Network;
+using WayPoint.Core.Plans;
+using WayPoint.Core.Stages;
+
+namespace WayPoint.Core.VPilot;
+
+/// <summary>A flight plan as VATSIM showed it. No remarks.</summary>
+public sealed record AwayPlan(string? From, string? To, string? Alternate, string? Level, string? Aircraft, string? Route)
+{
+    public static AwayPlan? Of(Filing? f) => f is null ? null : new(f.Departure, f.Arrival, f.Alternate, f.Altitude, f.Aircraft, f.Route);
+
+    private static string Plain(string? text) =>
+        string.Join(' ', (text ?? "").Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries)).ToUpperInvariant();
+
+    private static readonly Func<AwayPlan, string>[] Told =
+    [
+        p => Plain(p.Route) is { Length: > 0 } route ? route : "no route", p => $"level {Plain(p.Level)}", p => $"aircraft {Plain(p.Aircraft)}",
+        p => $"{Plain(p.From)} to {Plain(p.To)}",
+    ];
+
+    /// <summary>The same airports, aircraft, level and route.</summary>
+    public bool Same(AwayPlan other) => Told.All(t => t(this) == t(other));
+
+    /// <summary>Both sides of the first thing that differs, in words; the route where nothing does.</summary>
+    public (string Mine, string Theirs) Beside(AwayPlan other)
+    {
+        var told = Told.FirstOrDefault(t => t(this) != t(other)) ?? Told[0];
+        return (told(this), told(other));
+    }
+}
+
+/// <summary>One time away from VATSIM, in the flight's file. Each time is written before what it stands for is done.</summary>
+/// <param name="LeftAt">The pilot's press.</param>
+/// <param name="Seen">The plan on the pilot's connection at the press; null when none could be read.</param>
+/// <param name="SeenDiffered">It was not SimBrief's plan any more: somebody had changed it.</param>
+public sealed record AwayRecord(
+    DateTimeOffset LeftAt, string Callsign, string? Type, string? Selcal, string? Squawk, AwayPlan? Seen, bool SeenDiffered)
+{
+    /// <summary>Seen offline.</summary>
+    public DateTimeOffset? GoneAt { get; init; }
+    /// <summary>On the way back: the connect is asked for, or the pilot was seen connected.</summary>
+    public DateTimeOffset? BackAt { get; init; }
+    public DateTimeOffset? ConnectSentAt { get; init; }
+    /// <summary>"Stay away" after the connect went out: if vPilot connects all the same, the pilot is told and nothing is filed.</summary>
+    public bool Stayed { get; init; }
+    /// <summary>The one press of File Plan of this return.</summary>
+    public DateTimeOffset? FiledAt { get; init; }
+    /// <summary>The plan the pilot chose to file over.</summary>
+    public AwayPlan? FiledOver { get; init; }
+    /// <summary>The pilot opened a page to file it themselves: wayPoint files nothing in this return.</summary>
+    public bool ByHand { get; init; }
+    public DateTimeOffset? EndedAt { get; init; }
+
+    [JsonIgnore] public bool Over => EndedAt is not null;
+    [JsonIgnore] public bool Offline => GoneAt is not null && !Over;
+}
+
+/// <summary>Whether a controller covers the aircraft.</summary>
+public enum AwayCover { None, Station, CantTell }
+
+/// <summary>What the bar says of a time away. The page has the words.</summary>
+public enum AwayStep
+{
+    AskLeave, Leaving, LeaveByHand, Away,
+    // After "I'm back", before anything is sent.
+    Checking, Taken, ConnectedAs, Coordinate, Observer, CantTellAtc,
+    Connecting, ConnectByHand,
+    // Connected.
+    LookingForPlan, PlanUnread, PlanWaits, PlanChanged, PlanGone, PlanByHand, Filing, FilingUnknown,
+    Back,
+}
+
+/// <param name="Known">The pilot's own entry was in a feed read since they were connected.</param>
+/// <param name="MissingTwice">Two feeds in a row showed them connected without a plan.</param>
+/// <param name="Prefiled">A plan is filed under the pilot's ID and not attached.</param>
+/// <param name="Keep">The pilot keeps the plan that is there.</param>
+/// <param name="Files">wayPoint's filing is asked for: by the pilot, or by two feeds without a plan.</param>
+/// <param name="Over">The plan the pilot chose to file over.</param>
+/// <param name="CanFile">wayPoint may file by itself.</param>
+public sealed record AwayPlanFacts(
+    bool Known, bool WaitedLong, AwayPlan? Attached, bool MissingTwice, bool Prefiled, AwayPlan? Seen, bool SeenDiffered,
+    bool Keep = false, bool Files = false, bool ByHand = false, AwayPlan? Over = null, bool CanFile = true, TimeSpan? SinceFiled = null);
+
+/// <summary>The decisions of "Step away" and "I'm back". Pure.</summary>
+public static class AwayRule
+{
+    public static readonly TimeSpan CheckLimit = TimeSpan.FromSeconds(60);
+    public static readonly TimeSpan BackShown = TimeSpan.FromMinutes(2);
+    /// <summary>VATSIM's data still shows a pilot for a while after they left. Placeholder value.</summary>
+    public static readonly TimeSpan FeedLag = TimeSpan.FromMinutes(2);
+
+    /// <param name="online">Connected under this flight's callsign.</param>
+    public static bool CanLeave(FlightStage? stage, bool online, AwayRecord? away) =>
+        stage == FlightStage.Cruise && online && away is null or { Over: true };
+
+    /// <summary>Nothing known of ATC is can't tell, and so is a station near the aircraft that can't be placed.</summary>
+    public static AwayCover Cover(AtcAheadView? atc) => atc is not { HereKnown: true } ? AwayCover.CantTell
+        : atc.Here.Count > 0 ? AwayCover.Station : atc.NearUnplaced.Count > 0 ? AwayCover.CantTell : AwayCover.None;
+
+    /// <summary>What stops the return before the connect; null when nothing does.</summary>
+    /// <param name="read">A feed was read since the press.</param>
+    /// <param name="other">vPilot is connected as another flight, which the pilot has not said may end.</param>
+    public static AwayStep? BeforeConnect(bool read, TimeSpan sincePress, CallsignUse use, bool anyway, bool other, bool observer, AwayCover cover)
+    {
+        if (!read && sincePress < CheckLimit) return AwayStep.Checking;
+        if (use == CallsignUse.Taken && !anyway) return AwayStep.Taken;
+        if (other) return AwayStep.ConnectedAs;
+        if (read && cover == AwayCover.Station) return observer ? AwayStep.Observer : AwayStep.Coordinate;
+        return !read || cover == AwayCover.CantTell ? AwayStep.CantTellAtc : null;
+    }
+
+    /// <summary>The plan, once connected. <see cref="AwayStep.Filing"/> without <c>Files</c> means: file it now, once.</summary>
+    public static AwayStep AfterConnect(AwayPlanFacts f)
+    {
+        // Pressed, or still to be pressed. Nothing is sent by this: the one press is judged again before it is made.
+        AwayStep? filing = f.SinceFiled is { } since ? since < new FilingLimits().Confirm ? AwayStep.Filing : AwayStep.FilingUnknown
+            : f.Files && f.CanFile && !f.ByHand ? AwayStep.Filing : null;
+        if (!f.Known) return filing ?? (f.WaitedLong ? AwayStep.PlanUnread : AwayStep.LookingForPlan);
+        if (f.Attached is { } plan)
+        {
+            if (f.Over is { } over && plan.Same(over)) return filing ?? (f.Keep || f.Seen is null ? AwayStep.Back : AwayStep.PlanChanged);
+            return f.SinceFiled is not null || f.ByHand || f.Keep || f.Seen is not { } seen || plan.Same(seen) ? AwayStep.Back : AwayStep.PlanChanged;
+        }
+        if (f.SinceFiled is not null) return filing!.Value;
+        if (f.Prefiled) return AwayStep.PlanWaits;
+        if (filing is not null) return AwayStep.Filing;
+        if (!f.MissingTwice || f.ByHand) return AwayStep.LookingForPlan;
+        return !f.CanFile ? AwayStep.PlanByHand : f.SeenDiffered ? AwayStep.PlanGone : AwayStep.Filing;
+    }
+}

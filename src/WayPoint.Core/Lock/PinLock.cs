@@ -5,7 +5,8 @@ namespace WayPoint.Core.Lock;
 
 /// <param name="WaitSeconds">Rounded up; 0 when no wait is running.</param>
 /// <param name="AsksWaiting">0 unless the caller is locked.</param>
-public sealed record LockStatus(bool Locked, bool PinSet, int WaitSeconds, int AsksWaiting);
+/// <param name="MessagesWaiting">0 unless the caller is locked. Their number only, never a sender or a text.</param>
+public sealed record LockStatus(bool Locked, bool PinSet, int WaitSeconds, int AsksWaiting, int MessagesWaiting = 0);
 
 public enum PinResult { Ok, BadPin, WrongPin, Waiting, NoPin, BadMinutes, Unavailable }
 
@@ -25,6 +26,7 @@ public sealed class PinLock
     private readonly IPinStore _store;
     private readonly TimeProvider _clock;
     private readonly Func<int> _openAsks;
+    private readonly Func<int> _messages;
     private readonly object _gate = new();
     private readonly SemaphoreSlim _checks = new(1, 1);
     private readonly Dictionary<string, long> _tokens = [];
@@ -36,11 +38,12 @@ public sealed class PinLock
     private int _wrong;
     private long _waitUntil;
 
-    public PinLock(IPinStore store, TimeProvider clock, Func<int> openAsks, IDeviceStore? devices = null)
+    public PinLock(IPinStore store, TimeProvider clock, Func<int> openAsks, IDeviceStore? devices = null, Func<int>? messages = null)
     {
         _store = store;
         _clock = clock;
         _openAsks = openAsks;
+        _messages = messages ?? (() => 0);
         _deviceStore = devices;
         _attempts = new PinAttempts(clock);
         _devices = devices?.Load().ToList() ?? [];
@@ -86,7 +89,7 @@ public sealed class PinLock
         lock (_gate)
         {
             Reread();
-            return new LockStatus(!allowed, _file != PinFile.None, _attempts.WaitSeconds(from), allowed ? _openAsks() : 0);
+            return new LockStatus(!allowed, _file != PinFile.None, _attempts.WaitSeconds(from), allowed ? _openAsks() : 0, allowed ? _messages() : 0);
         }
     }
 
@@ -186,7 +189,7 @@ public sealed class PinLock
         {
             Reread();
             var locked = _file != PinFile.None && !Valid(token);
-            return new LockStatus(locked, _file != PinFile.None, Remaining(), locked ? _openAsks() : 0);
+            return new LockStatus(locked, _file != PinFile.None, Remaining(), locked ? _openAsks() : 0, locked ? _messages() : 0);
         }
     }
 

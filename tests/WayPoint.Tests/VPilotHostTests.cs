@@ -198,6 +198,48 @@ public sealed class VPilotHostTests
     }
 
     [Fact]
+    public async Task Away_and_back_is_one_disconnect_and_one_connect_each_on_a_press()
+    {
+        await using var run = await Run.Start();
+        await run.Filed();
+        await run.Turns(1);
+        await run.Counting("connect");
+        await run.Host.Ok($"/api/flights/{run.Id}/vpilot/stop", new { round = (await run.Round("connect"))!.Value });
+        run.VPilot.Say(new VPilotState.Connected("XAMPLE1", "XTWN"));
+        run.Vatsim.Connected = run.Vatsim.Filed;
+        await run.Sim(1450);
+        await run.Turns(1);
+        var state = async () => (await run.Host.State()).GetProperty("flight");
+        // The state read may be the one before the turn.
+        var says = (string step) => Until(async () => (await state()).TryGetProperty("away", out var away) && Text(away, "step") == step);
+        await Until(async () => (await state()).TryGetProperty("canStepAway", out _));
+
+        var (status, body) = await run.Host.Post($"/api/flights/{run.Id}/away/nothing");
+        Assert.Equal((System.Net.HttpStatusCode.Conflict, "away-over"), (status, body.Code()));
+        // No ATC read since the aircraft moved: it asks first.
+        await run.Host.Ok($"/api/flights/{run.Id}/away/leave");
+        await says("askLeave");
+        Assert.Empty(run.VPilot.Sent);
+        await run.Host.Ok($"/api/flights/{run.Id}/away/now");
+        await Until(() => Task.FromResult(run.VPilot.State is VPilotState.Disconnected));
+        await run.Turns(1);
+        await says("away");
+        await run.Turns(30);
+        Assert.Equal([new VPilotCommand(false)], run.VPilot.Sent);
+
+        // Nobody online here: the one press connects, once a feed is read.
+        run.Vatsim.Connected = null;
+        await run.Host.Ok($"/api/flights/{run.Id}/away/back");
+        await run.Host.PollNetwork();
+        await run.Turns(1);
+        await Until(() => Task.FromResult(run.VPilot.State is VPilotState.Connected));
+        await run.Turns(1);
+        await says("lookingForPlan");
+        Assert.Equal([new VPilotCommand(false), new VPilotCommand(true, "XAMPLE1", "XTWN")], run.VPilot.Sent);
+        Assert.DoesNotContain(run.Host.Log, line => line.Contains("XAMPLE1"));
+    }
+
+    [Fact]
     public async Task The_briefing_still_shows_when_the_connect_ask_came_before_loading_was_done()
     {
         await using var run = await Run.Start();
@@ -250,6 +292,54 @@ public sealed class VPilotHostTests
         run.VPilot.Say(new VPilotState.Disconnected());
         await run.Turns(20);
         Assert.Single(run.VPilot.Sent);
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task A_callsign_in_use_waits_for_the_feed_or_for_Connect_anyway(bool anyway)
+    {
+        await using var run = await Run.Start();
+        run.Vatsim.Other = "XAMPLE1";
+        await run.Filed();
+        await run.Turns(8);
+        Assert.Empty(run.VPilot.Sent);
+        Assert.Null(await run.Round("connect"));
+        var ask = await run.Ask("connect");
+        Assert.Equal(("current", "XAMPLE1 is already online, flown by someone else", "wayPoint looks again every 15 s."), (Text(ask, "state"), Text(ask, "title"), Text(ask, "line")));
+        Assert.True(ask.GetProperty("anyway").GetBoolean());
+        var check = (await run.Host.State()).GetProperty("flight").GetProperty("checks").EnumerateArray().Single(c => Text(c, "id") == "callsign");
+        Assert.Equal("differs", Text(check, "state"));
+        // Nothing of the other pilot is in what the page gets.
+        Assert.DoesNotContain("9000009", (await run.Host.State()).GetRawText());
+        if (anyway) await run.Host.Ok($"/api/flights/{run.Id}/vpilot/anyway");
+        else
+        {
+            run.Vatsim.Other = null;
+            await run.Feed();
+        }
+        await run.Turns(1);
+        await run.Counting("connect");
+        Assert.False((await run.Ask("connect")).TryGetProperty("anyway", out _));
+        await run.Turns(5);
+        await Until(() => Task.FromResult(run.VPilot.Sent.Count == 1));
+        var late = await run.Host.Http.PostAsync($"/api/flights/{run.Id}/vpilot/anyway", null);
+        Assert.Equal(System.Net.HttpStatusCode.Conflict, late.StatusCode);
+        await run.Turns(20);
+        Assert.Single(run.VPilot.Sent);
+    }
+
+    [Fact]
+    public async Task Without_the_plugin_a_callsign_in_use_is_said_and_nothing_is_offered()
+    {
+        await using var run = await Run.Start(on: false);
+        run.Vatsim.Other = "XAMPLE1";
+        await run.Filed();
+        await run.Feed();
+        await Until(async () => await run.Ask("connect") is { ValueKind: JsonValueKind.Object });
+        var ask = await run.Ask("connect");
+        Assert.Equal("XAMPLE1 is already online, flown by someone else", Text(ask, "title"));
+        Assert.False(ask.GetProperty("anyway").GetBoolean());
     }
 
     [Fact]
@@ -375,6 +465,66 @@ public sealed class VPilotHostTests
         Assert.Empty(again.VPilot.Sent);
     }
 
+    /// <summary>On the stand, with vPilot connected under this callsign and the countdown not begun.</summary>
+    private static async Task<Run> Landed(string callsign = "XAMPLE1", Func<TempFolder, WayPoint.Core.Recording.IFlightStore>? store = null)
+    {
+        // Nobody looks, so no countdown runs.
+        var run = await Run.Start(watched: false, store: store);
+        await run.Filed();
+        await run.Fly();
+        run.VPilot.Say(new VPilotState.Connected(callsign, "XTWN"));
+        await run.Turns(1);
+        return run;
+    }
+
+    private static async Task<bool> Disconnects(Run run) =>
+        (await run.Host.State()).GetProperty("flight").TryGetProperty("disconnectsOnNext", out var on) && on.GetBoolean();
+
+    [Fact]
+    public async Task Fly_on_disconnects_the_callsign_once_after_it_is_saved_and_closes_the_flight()
+    {
+        await using var run = await Landed();
+        Assert.True(await Disconnects(run));
+        var after = await run.Host.Ok($"/api/flights/{run.Id}/next", new { disconnect = true });
+        Assert.True(after.GetProperty("flight").GetProperty("closed").GetBoolean());
+        Assert.NotNull(run.Used().Record!.DisconnectUsedAt);
+        await Until(() => Task.FromResult(run.VPilot.Sent.Count == 1));
+        Assert.Equal(new VPilotCommand(false), run.VPilot.Sent[0]);
+        Assert.False(await Disconnects(run));
+        await run.Host.Ok($"/api/flights/{run.Id}/next", new { disconnect = true });
+        await run.Turns(20);
+        Assert.Single(run.VPilot.Sent);
+    }
+
+    [Theory]
+    [InlineData("other callsign")]
+    [InlineData("switch off")]
+    [InlineData("done")]
+    [InlineData("not said")]
+    public async Task Fly_on_leaves_VATSIM_alone_when_the_page_did_not_say_so_or_it_is_not_this_flight(string what)
+    {
+        await using var run = await Landed(what == "other callsign" ? "XOTHER9" : "XAMPLE1");
+        if (what == "switch off") await run.Host.Setup("vpilot/connect", new { on = false });
+        if (what == "done") await run.Host.Ok($"/api/flights/{run.Id}/done");
+        Assert.Equal(what == "not said", await Disconnects(run));
+        var after = await run.Host.Ok($"/api/flights/{run.Id}/next", new { disconnect = what != "not said" });
+        Assert.True(after.GetProperty("flight").GetProperty("closed").GetBoolean());
+        await run.Turns(8);
+        Assert.Empty(run.VPilot.Sent);
+        Assert.Null(run.Used().Record?.DisconnectUsedAt);
+    }
+
+    [Fact]
+    public async Task Fly_on_sends_no_disconnect_it_cannot_save()
+    {
+        Failing? failing = null;
+        await using var run = await Landed(store: f => failing = new Failing(WayPoint.Core.Recording.FlightStore.Open(f.Db)));
+        failing!.Fail = true;
+        await run.Host.Ok($"/api/flights/{run.Id}/next", new { disconnect = true });
+        await run.Turns(8);
+        Assert.Empty(run.VPilot.Sent);
+    }
+
     [Theory]
     [InlineData("load")]
     [InlineData("resume")]
@@ -465,6 +615,83 @@ public sealed class VPilotHostTests
         await LockHostTests.RefusedEverywhere(run.Host, run.Id, expired, secrets);
         await run.Turns(20);
         Assert.Empty(run.VPilot.Sent);
+    }
+
+    private sealed class Toasts : WayPoint.Core.Notifications.IToastSender
+    {
+        public readonly List<WayPoint.Core.Notifications.Toast> Shown = [];
+        public void Show(WayPoint.Core.Notifications.Toast toast) => Shown.Add(toast);
+        public void Hide(string tag) { }
+    }
+
+    [Fact]
+    public async Task A_message_is_on_the_page_and_in_a_notification_and_its_words_in_no_log_and_no_file()
+    {
+        using var folder = new TempFolder();
+        await using (var run = await Run.Start(folder: folder))
+        {
+            await run.Filed();
+            await run.Turns(1);
+            var flight = async () => (await run.Host.State()).GetProperty("flight");
+            var toasts = new Toasts();
+            var unlocked = new ToastService(run.Host.Hub, () => new(), () => false, () => !run.Host.Lock.AnyUnlocked, _ => { }, (_, _) => Task.CompletedTask, _ => { }) { Sender = toasts };
+            var locked = new Toasts();
+            var behind = new ToastService(run.Host.Hub, () => new(), () => false, () => true, _ => { }, (_, _) => Task.CompletedTask, _ => { }) { Sender = locked };
+            unlocked.Look(run.Host.Hub.Latest);
+            behind.Look(run.Host.Hub.Latest);
+
+            run.VPilot.Say(new AtcSaid(MessageKind.Private, "EDDF_APP", null, "secretwords one"));
+            run.VPilot.Say(new AtcSaid(MessageKind.Radio, "EDDF_TWR", 20805, "XAMPLE1 secretwords two"));
+            run.VPilot.Say(new AtcSaid(MessageKind.Selcal, "EDGG_CTR", 36130));
+            await Until(async () => (await flight()).TryGetProperty("messages", out var m) && m.GetArrayLength() == 3);
+            var rows = (await flight()).GetProperty("messages").EnumerateArray()
+                .Select(m => (Text(m, "kind"), Text(m, "from"), m.TryGetProperty("frequency", out var f) ? f.GetString() : null, m.TryGetProperty("text", out var t) ? t.GetString() : null));
+            Assert.Equal([("selcal", "EDGG_CTR", "136.130", null), ("radio", "EDDF_TWR", "120.805", "XAMPLE1 secretwords two"), ("private", "EDDF_APP", null, "secretwords one")], rows);
+
+            unlocked.Look(run.Host.Hub.Latest);
+            Assert.Equal(["EDDF_APP is calling you", "EDDF_TWR on 120.805", "SELCAL from EDGG_CTR"], toasts.Shown.Where(t => t.Kind == WayPoint.Core.Notifications.ToastKind.AtcMessage).Select(t => t.Title).Order());
+            behind.Look(run.Host.Hub.Latest);
+            var one = Assert.Single(locked.Shown, t => t.Kind == WayPoint.Core.Notifications.ToastKind.AtcMessage);
+            Assert.Equal(("3 messages are waiting", "Unlock wayPoint to read it."), (one.Title, one.Body));
+
+            // Locked, their number is all that is told.
+            var pin = Pins.NewPin();
+            Assert.Equal(PinResult.Ok, (await run.Host.Lock.SetAsync(pin, null, null)).Result);
+            run.Host.Lock.LockAll();
+            var status = await run.Host.Http.GetFromJsonAsync<JsonElement>("/api/lock");
+            Assert.Equal(3, status.GetProperty("messagesWaiting").GetInt32());
+            var refused = await run.Host.Http.PostAsync($"/api/flights/{run.Id}/messages/clear", null);
+            Assert.Equal(System.Net.HttpStatusCode.Unauthorized, refused.StatusCode);
+            Assert.DoesNotContain("secretwords", await refused.Content.ReadAsStringAsync() + status.GetRawText());
+            await run.Host.Lock.RemoveAsync(pin);
+
+            await run.Host.Ok($"/api/flights/{run.Id}/messages/clear");
+            Assert.False((await flight()).TryGetProperty("messages", out _));
+            run.VPilot.Say(new AtcSaid(MessageKind.Private, "EDDF_APP", null, "secretwords three"));
+            await Until(async () => (await flight()).TryGetProperty("messages", out _));
+
+            Assert.Equal(["An ATC message arrived (private).", "An ATC message arrived (on frequency).", "An ATC message arrived (SELCAL).", "An ATC message arrived (private)."],
+                run.Host.Log.Where(l => l.Contains("ATC message")));
+            foreach (var word in new[] { "secretwords", "EDDF_APP", "EDDF_TWR", "EDGG_CTR", "120.805", "20805" })
+                Assert.DoesNotContain(run.Host.Log, l => l.Contains(word));
+        }
+        foreach (var file in Directory.GetFiles(folder.Path, "*", SearchOption.AllDirectories))
+            Assert.DoesNotContain("secretwords", System.Text.Encoding.Latin1.GetString(await File.ReadAllBytesAsync(file)));
+        await using var again = await Run.Start(folder: folder);
+        Assert.DoesNotContain("messages\"", (await again.Host.State()).GetRawText());
+    }
+
+    [Fact]
+    public async Task An_older_plugin_is_said_in_the_setup()
+    {
+        await using var run = await Run.Start();
+        run.VPilot.Version = 1;
+        await run.Filed();
+        await run.Turns(1);
+        Assert.True((await run.Host.Http.GetFromJsonAsync<JsonElement>("/api/setup")).GetProperty("vPilot").GetProperty("older").GetBoolean());
+        run.VPilot.Say(new AtcSaid(MessageKind.Private, "EDDF_APP", null, "hello"));
+        await run.Turns(1);
+        Assert.False((await run.Host.State()).GetProperty("flight").TryGetProperty("messages", out _));
     }
 
     [Fact]

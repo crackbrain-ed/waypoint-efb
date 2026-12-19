@@ -47,7 +47,8 @@ function check(page: Page, what: string, frames: Record<string, (string | Region
   assert.equal(page.app.textContent!.match(banned)?.[0], undefined, what);
   for (const [id, regions] of Object.entries(frames)) {
     for (const region of regions) {
-      const [drawn, designed] = compare(page.app, id, region, used);
+      // The toast stands beside the page, over each of them.
+      const [drawn, designed] = compare(region === '.wp-toast-viewport' ? page.app.parentElement! : page.app, id, region, used);
       assert.equal(drawn, designed, `${what} against ${id}, ${region}`);
     }
   }
@@ -325,7 +326,11 @@ const flying: typeof states = [
 
 for (const [name, frames] of flying) {
   test(`${name} has the structure of its frames`, () => {
-    const page = render(load(name));
+    const snapshot = load(name);
+    // The ATC rows and "Step away" of 1.0.6 are newer than the frames.
+    delete snapshot.flight!.atc;
+    delete snapshot.flight!.canStepAway;
+    const page = render(snapshot);
     check(page, name, frames);
     page.unmount();
   });

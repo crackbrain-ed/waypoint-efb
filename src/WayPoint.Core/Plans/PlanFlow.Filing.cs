@@ -26,7 +26,7 @@ public sealed partial class PlanFlow
         ? PlanBookingMatch.Judge(plan, _start, pick).FirstOrDefault(d => !d.CantCompare) : null;
 
     private string? FilingWindowState => Filing is not { } step ? null
-        : step.Works ? "working" : step.Waits ? "waiting" : FilingUntil is not null ? "limited" : "stopped";
+        : step.Works ? "working" : step.Waits || step.At == FilingAt.StillConnected ? "waiting" : FilingUntil is not null ? "limited" : "stopped";
 
     /// <summary>When wayPoint files by itself again, as the whole minute after its limit; null when it is not waiting for that.</summary>
     private DateTimeOffset? FilingUntil => !FilingPressed && Filing is { At: FilingAt.Limited, Until: { } until }
@@ -50,7 +50,7 @@ public sealed partial class PlanFlow
     private const string FilingSignInWords = "Sign in to VATSIM", FilingLookWords = "Look at myVATSIM", FileItMyselfWords = "File it myself";
 
     /// <summary>The one filled button, by what it does; null while wayPoint works and nothing is to be pressed.</summary>
-    private string? FilingOpenWords => Filing is not { } step || step.Works || FilingUntil is not null ? null
+    private string? FilingOpenWords => Filing is not { } step || step.Works || FilingUntil is not null || step.At == FilingAt.StillConnected ? null
         : FilingPressed || step.At is FilingAt.CantTell or FilingAt.NotRecorded ? FilingLookWords
         : step.At switch
         {
@@ -72,6 +72,10 @@ public sealed partial class PlanFlow
 
     private static string Field(string field) => field switch { "from" => "departure", "to" => "destination", _ => field };
 
+    /// <summary>The line and the button of a filing made again in flight, where no ask stands for it.</summary>
+    public string FilingSays => FilingLine(true, "wayPoint is filing your plan on VATSIM. Nothing to press.");
+    public string? FilingButton => FilingOpenWords;
+
     private string FilingLine(bool open, string usual)
     {
         if (!open || Filing is not { } step) return usual;
@@ -86,6 +90,7 @@ public sealed partial class PlanFlow
             _ when FilingPressed => cantTell,
             FilingAt.SignedOut => $"You are not signed in to VATSIM. Press {FilingSignInWords}: wayPoint goes on by itself after that.",
             FilingAt.RobotCheck => $"VATSIM asks for a security check. Press {CheckWords}: wayPoint goes on by itself after that.",
+            FilingAt.StillConnected => $"You are still connected as {step.Label}. Disconnect in vPilot: wayPoint files after that.",
             FilingAt.OtherFiling => "VATSIM already shows a plan of yours for these airports, so wayPoint filed nothing.",
             FilingAt.ChecksDiffer when step.Label is { } field =>
                 $"wayPoint did not file: the plan has {Field(field)} {step.Sent}, the booking {step.Shown}.",

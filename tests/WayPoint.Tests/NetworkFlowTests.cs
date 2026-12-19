@@ -77,6 +77,31 @@ public sealed class NetworkFlowTests
     }
 
     [Fact]
+    public void The_plans_callsign_is_free_taken_own_or_cannot_be_told()
+    {
+        void Pilots(double at, params NetworkPilot[] pilots) =>
+            _flow.Apply(new(new VatsimRead<NetworkFeed>.Got(new(At(at), pilots, [], []), At(at))), Id, Plan, At(at));
+        CallsignUse Use(double at) => _flow.Use("XAMPLE1", At(at));
+
+        Assert.Equal(CallsignUse.CantTell, Use(0));
+        Pilots(10, new NetworkPilot("9000009", "XOTHER9", null, null, null));
+        Assert.Equal((CallsignUse.Free, CallsignUse.CantTell), (Use(10), _flow.Use(null, At(10))));
+        Assert.Equal("waiting", _flow.CallsignCheck(Plan, false, At(10))!.State);
+        Pilots(25, new NetworkPilot("9000009", "xample1", null, null, null));
+        Assert.Equal(CallsignUse.Taken, Use(25));
+        var check = _flow.CallsignCheck(Plan, false, At(25))!;
+        Assert.Equal(("differs", "XAMPLE1 is already online, flown by someone else"), (check.State, check.Note));
+        // The stored check says what it always said, and so does one that is too old.
+        Assert.Equal("waiting", _flow.CallsignCheck(Plan, false)!.State);
+        Assert.Null(_flow.CallsignCheck(Plan, true, At(25)));
+        Assert.Equal((CallsignUse.CantTell, "waiting"), (Use(86), _flow.CallsignCheck(Plan, false, At(86))!.State));
+        Pilots(90, new NetworkPilot("9000009", "XOTHER9", null, null, null));
+        Assert.Equal(CallsignUse.Free, Use(90));
+        Pilots(105, Pilot());
+        Assert.Equal(CallsignUse.Own, Use(105));
+    }
+
+    [Fact]
     public void The_callsign_waits_again_when_a_fresh_feed_drops_the_pilot()
     {
         Feed(10, Pilot(plan: Attached));

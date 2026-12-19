@@ -13,16 +13,21 @@ public sealed class VatsimDocumentTests
     [Theory]
     [InlineData("feed-none", 1, 0)]
     [InlineData("feed-filed", 1, 1)]
-    [InlineData("connected", 2, 0)]
+    [InlineData("connected", 2, 0, 5)]
     [InlineData("connected-no-plan", 2, 0)]
     [InlineData("connected-other-callsign", 2, 0)]
     [InlineData("disconnected", 1, 0)]
-    public void Each_feed_fixture_is_read(string name, int pilots, int prefiles)
+    [InlineData("taken", 2, 1)]
+    public void Each_feed_fixture_is_read(string name, int pilots, int prefiles, int controllers = 4)
     {
         var feed = VatsimDocument.Feed(Text(name))!;
-        Assert.Equal((pilots, prefiles, 4), (feed.Pilots.Count, feed.Prefiles.Count, feed.Controllers.Count));
+        Assert.Equal((pilots, prefiles, controllers), (feed.Pilots.Count, feed.Prefiles.Count, feed.Controllers.Count));
         Assert.Equal(At(0), feed.UpdatedAt);
     }
+
+    [Fact]
+    public void A_controllers_facility_is_read_where_the_feed_gives_one() =>
+        Assert.Equal([null, null, null, null, 1], VatsimDocument.Feed(Text("connected"))!.Controllers.Select(c => c.Facility));
 
     [Theory]
     [InlineData("none", 0)]

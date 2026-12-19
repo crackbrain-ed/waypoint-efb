@@ -87,6 +87,9 @@
 
     .wp-flight-header, .wp-tool-strip, .wp-tabs, .wp-page__tabs { flex-wrap: wrap; min-width: 0; }
     .wp-flight-header { padding-inline: var(--space-3); gap: var(--space-2) var(--space-3); }
+    /* What does not fit beside the badge goes to the clock's row. */
+    .wp-app--strip .wp-flight-header > .wp-flight-header__id { display: contents; }
+    .wp-app--strip .wp-flight-header__stack > .wp-flight-header__id { flex-wrap: wrap; }
     .wp-fly { grid-template-columns: minmax(0, 1fr); }
     .wp-fly__list > .wp-list-row { flex-wrap: wrap; }
     .wp-fly__list > .wp-list-row .wp-list-row__trail { flex-basis: 100%; }

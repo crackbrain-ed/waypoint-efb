@@ -19,6 +19,8 @@ export interface AskProps {
   /** Values the pilot types into another page: each is pressed to copy. */
   facts?: Fact[];
   remind?: string;
+  /** wayPoint is at it and the pilot waits: no mark that something is wanted. */
+  waits?: boolean;
   /** Escalated: amber, with the mismatch icon in the title. */
   tone?: 'warning';
   /** The moment that raised the ask, in front of its line. */
@@ -54,11 +56,11 @@ export function Ways({ items, className }: { items: AskAction[]; className: stri
 }
 
 /** One ask in the bar: what only the pilot can do, how wayPoint will know, and the presses that go with it. */
-export function AskBar({ tool, id, seen = true, title, count, icon, tint, once, line, values, facts, remind, tone, when, copies, onCopy, close, closeIcon = 'eye', actions, ways = [], ring }: AskProps) {
+export function AskBar({ tool, id, seen = true, title, count, icon, tint, once, line, values, facts, remind, waits, tone, when, copies, onCopy, close, closeIcon = 'eye', actions, ways = [], ring }: AskProps) {
   return (
     <section className="wp-ask" data-close={seen ? 'seen' : 'done'} data-tone={tone} aria-labelledby={id}>
       <ToolTile id={tool} icon={icon} tint={tint} className="wp-ask__tile">
-        <span className="wp-tile-badge" data-status="needs-you"><Icon name="hand" /></span>
+        {!waits && <span className="wp-tile-badge" data-status="needs-you"><Icon name="hand" /></span>}
       </ToolTile>
       <div className="wp-ask__body">
         <h2 className="wp-ask__title" id={id}>{tone === 'warning' && <Icon name="mismatch" />}{title}{count && <span aria-hidden="true">{count}</span>}</h2>

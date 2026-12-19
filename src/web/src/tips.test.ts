@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import { after, test } from 'node:test';
 import { act, close, render, window, type Page } from './testing/dom.ts';
 import { load, loadSetup } from './testing/snapshots.ts';
-import { flyLines, hints, noteFoot, noteSettings, places, tips } from './tips.ts';
+import { flightNotes, flyLines, hints, noteFoot, noteSettings, places, tips } from './tips.ts';
 import { ringStart } from './countdown.ts';
 import { windowOpen } from './windowMessages.ts';
 import { forYou, type AskQueueView } from './asks.ts';
@@ -33,6 +33,11 @@ test('the Notifications rows are the strings of content-guide §29, the example 
     assert.equal(row.split(' | ')[3].replace('in the Fenix', 'in your aircraft'), help);
   }
   assert.match(settingsRows.at(-1)!, new RegExp(noteFoot.replace('.', '\\.')));
+});
+
+test('the In flight rows are the strings of content-guide §29', () => {
+  const rows = guide.split('\n').filter((l) => l.startsWith('| set.flight.')).map((l) => l.split(' | ').slice(2, 4));
+  assert.deepEqual(flightNotes.map(({ title, help }) => [title, help]), rows);
 });
 
 async function nav(page: Page, place: string) {
@@ -99,14 +104,19 @@ test('Show tips off hides the hints and tips and keeps the place line', async ()
   window.document.documentElement.removeAttribute('data-tips');
 });
 
-test('Settings › Notifications has four switches, all on, each posted on its own, and says when they show', async () => {
+test('Settings › Notifications has nine switches in two groups, all on, each posted on its own, and says when they show', async () => {
   const page = render(load('start-empty'), { setup: loadSetup('connections') });
   await nav(page, 'Settings');
   page.click(page.all('.wp-tab').find((a) => a.textContent!.trim() === 'Notifications')!);
   await tick();
   const switches = page.all('section[aria-label="Notifications"] [role="switch"]');
   assert.deepEqual(switches.map((s) => [s.getAttribute('aria-label'), s.getAttribute('aria-checked')]),
-    [['wayPoint needs you', 'true'], ['Countdown starting', 'true'], ['Flight done', 'true'], ['Updates', 'true']]);
+    [['wayPoint needs you', 'true'], ['Countdown starting', 'true'], ['Flight done', 'true'], ['Updates', 'true'],
+      ...flightNotes.map(({ title }) => [title, 'true'])]);
+  assert.equal(page.text('section[aria-label="Notifications"] h3'), 'In flight');
+  page.click(switches[6]);
+  await tick();
+  assert.deepEqual(page.setupPosts.at(-1), ['notifications', { atcMessages: false }]);
   page.click(switches[1]);
   await tick();
   assert.deepEqual(page.setupPosts.at(-1), ['notifications', { countdown: false }]);
@@ -114,7 +124,7 @@ test('Settings › Notifications has four switches, all on, each posted on its o
   await tick();
   assert.deepEqual(page.setupPosts.at(-1), ['notifications', { updates: false }]);
   assert.match(page.text('section[aria-label="Notifications"]'), /Shown only when the wayPoint window is not in front\./);
-  // The four drawn as Windows shows them, with the diamond and the name.
+  // The first four drawn as Windows shows them, with the diamond and the name.
   assert.equal(page.all('.wp-win-toast').length, 4);
   assert.ok(page.all('.wp-win-toast__head').every((h) => h.querySelector('.wp-mark') && h.textContent!.includes('wayPoint')));
   page.unmount();

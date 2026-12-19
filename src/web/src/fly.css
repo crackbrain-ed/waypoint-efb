@@ -464,6 +464,8 @@ button.fx-recent__item:hover { background: var(--color-surface-hover); }
 .fx-recent__item b { color: var(--color-text); font-family: var(--font-mono); font-weight: var(--weight-medium); }
 
 .wp-button.fx-stop { min-width: var(--width-tile-min); }
+/* The presses beside Stop are its size. */
+.fx-go__actions:has(> .fx-stop) > .wp-button { --button-h: var(--space-12); --button-size: var(--type-title-sm-size); --button-leading: var(--type-title-sm-leading); }
 
 @media (max-width: 1100px) {
   .fx-cards { gap: var(--space-2); }
@@ -617,7 +619,7 @@ button.fx-copy:hover { background: var(--color-surface-hover); }
 .fx-apps__cap { margin: var(--space-2) 0 0; padding: var(--space-2) 0 var(--space-1); border-top: var(--border-width) solid var(--color-border); color: var(--color-text-muted); font-size: var(--type-label-size); line-height: var(--type-label-leading); }
 
 .fx-foot { display: flex; align-items: center; gap: var(--space-3); margin-top: auto; padding: var(--space-4) var(--space-3) 0; }
-.fx-foot p { margin: 0; color: var(--color-text-muted); font-size: var(--type-label-size); line-height: var(--type-label-leading); }
+.fx-foot p { flex: 1; margin: 0; color: var(--color-text-muted); font-size: var(--type-label-size); line-height: var(--type-label-leading); }
 .fx-foot .wp-button { flex: none; background: transparent; }
 .fx-step__note { margin: 0; color: var(--color-text-muted); font-size: var(--type-label-size); line-height: var(--type-label-leading); }
 ul.fx-later { margin: 0; gap: 0; list-style: none; }
@@ -655,6 +657,8 @@ ul.fx-later { margin: 0; gap: 0; list-style: none; }
   .fx-step__do > .wp-button, .fx-ways > .wp-button { width: 100%; }
   .fx-step__do > .fx-ways { margin-inline-start: 0; }
   .fx-ways .wp-menu, .fx-ways:first-child .wp-menu { left: 0; right: 0; width: auto; }
+  .fx-foot { flex-wrap: wrap; }
+  .fx-foot p { order: 1; flex-basis: 100%; }
 }
 @media (prefers-reduced-motion: reduce) { .fx-steps * , .fx-steps *::after { animation: none !important; } }
 :root[data-motion="reduced"] .fx-steps *, :root[data-motion="reduced"] .fx-steps *::after { animation: none !important; }

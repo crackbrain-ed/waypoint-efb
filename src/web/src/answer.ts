@@ -99,6 +99,8 @@ export const listCalls: ListCalls = {
 export const postStart = (typed: StartRequest) => post<Snapshot>('/api/flights', typed);
 export const postCancel = (flightId: string) => post<Snapshot>(`/api/flights/${flightId}/cancel`);
 export const postDone = (flightId: string) => post<Snapshot>(`/api/flights/${flightId}/done`);
+/** "Fly on from here". `disconnect`: the page said that this press also disconnects. */
+export const postNext = (flightId: string, disconnect: boolean) => post<Snapshot>(`/api/flights/${flightId}/next`, { disconnect });
 export const getDebrief = (flightId: string) => request<Debrief>(`/api/flights/${flightId}/debrief`);
 
 /** "Keep them open", for the countdown that was shown. */
@@ -136,7 +138,8 @@ export type SetupPost =
   | ['vatsim/window', { on: boolean }]
   | ['vpilot/connect', { on: boolean }]
   | ['done', { later: boolean }]
-  | ['window', { on: boolean }]
+  | ['window', { on: boolean } | { keepAwake: boolean }]
+  | ['charts', { on: boolean }]
   | ['starting', { on: boolean }]
   | ['starting/tool', { id: string; start: boolean }]
   | ['closing', { on: boolean }]
@@ -150,7 +153,7 @@ export type SetupPost =
   | ['apps/scan', Record<string, never>?]
   | ['apps/app', { id: string; on?: boolean; moment?: AppMoment; close?: boolean }]
   | ['wallpaper', { picture?: string; strength?: number; tint?: WallpaperTint; plainInFlight?: boolean; showAircraft?: boolean; panelOpacity?: number; showTips?: boolean; reduceMotion?: boolean }]
-  | ['notifications', { needsYou?: boolean; countdown?: boolean; flightDone?: boolean; updates?: boolean }]
+  | ['notifications', Partial<SetupView['notifications']>]
   | ['wallpapers/add', { picture: Blob; thumb: Blob }]
   | ['wallpapers/remove', { id: string }]
   /** The token is sent once and never kept by the page. */
@@ -200,6 +203,11 @@ export type PlanPost =
   | { type: 'filingOpen'; site?: true }
   | { type: 'filingRead' }
   | { type: 'track' }
+  // Another pilot is online with the callsign: the countdown to connecting starts all the same.
+  | { type: 'connectAnyway' }
+  | { type: 'clearMessages' }
+  // "Step away" and each press in its bar.
+  | { type: 'away'; press: 'leave' | 'now' | 'stay' | 'back' | 'connect' | 'file' | 'keep' | 'cancel' | 'end' }
   // Brings Pegasus's window forward, or starts it; nothing is written into it.
   | { type: 'pegasusOpen' }
   // A run held by a step that was skipped; and one that gave MSFS up, or saw it close.
@@ -218,6 +226,9 @@ export function postPlan(flightId: string, what: PlanPost): Promise<Snapshot> {
   if (what.type === 'pegasusOpen') return post<Snapshot>(`${flight}/pegasus/open`);
   if (what.type === 'startAnyway') return post<Snapshot>(`${flight}/starting/anyway`);
   if (what.type === 'startRest') return post<Snapshot>(`${flight}/starting/rest`);
+  if (what.type === 'connectAnyway') return post<Snapshot>(`${flight}/vpilot/anyway`);
+  if (what.type === 'clearMessages') return post<Snapshot>(`${flight}/messages/clear`);
+  if (what.type === 'away') return post<Snapshot>(`${flight}/away/${what.press}`);
   if (what.type === 'track') return post<Snapshot>(`${flight}/network/track`);
   if (what.type === 'read') return post<Snapshot>(`${flight}/plan/read`, { reason: 'made' });
   if (what.type === 'usePlan') return post<Snapshot>(`${flight}/plan/use`, { requestId: what.requestId });
@@ -249,6 +260,8 @@ export const getWallpaperThumb = (id: string) => picture(`/api/wallpapers/${id}/
 
 export interface LockState {
   locked: boolean; pinSet: boolean; waitSeconds: number; asksWaiting: number;
+  /** ATC messages on the flight page: their number is all a locked page is told. Left out with none. */
+  messagesWaiting?: number;
   /** Which listener answered: the PC's own, or the phone and tablet one. A core without the field is the PC's. */
   here?: Here;
   /** A shipped wallpaper only: an own picture is never told to a locked page. */

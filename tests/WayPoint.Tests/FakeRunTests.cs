@@ -287,6 +287,8 @@ public class SetupRouteTests
     [InlineData("/api/setup/closing/tool", """{"id":"gsx"}""", 400, "bad-request")]
     [InlineData("/api/setup/closing/tool", """{"id":"msfs2024","close":true}""", 400, "unknown-tool")]
     [InlineData("/api/setup/closing", """{"on":true,"version":"old"}""", 409, "setup-changed")]
+    [InlineData("/api/setup/charts", "{}", 400, "bad-request")]
+    [InlineData("/api/setup/charts", """{"on":false,"version":"old"}""", 409, "setup-changed")]
     [InlineData("/api/setup/window", "{}", 400, "bad-request")]
     [InlineData("/api/setup/window", """{"on":true,"version":"old"}""", 409, "setup-changed")]
     [InlineData("/api/setup/pegasus", "{}", 400, "bad-request")]
@@ -296,6 +298,7 @@ public class SetupRouteTests
     [InlineData("/api/setup/simbrief", """{"value":"two words","from":"connections"}""", 400, "bad-identifier")]
     [InlineData("/api/setup/simbrief", """{"value":"x","from":"timer"}""", 400, "bad-identifier")]
     [InlineData("/api/flights", """{"scenario":"simbriefOffline","from":"XEXA","to":"XEXB"}""", 409, "setup-needed")]
+    [InlineData("/api/flights/x/next", "{}", 409, "not-completed")]
     [InlineData("/api/flights/x/plan/open", "{}", 409, "not-plan-flight")]
     [InlineData("/api/flights/x/plan/read", """{"reason":"made"}""", 409, "not-plan-flight")]
     [InlineData("/api/flights/x/plan/read", """{"reason":"timer"}""", 409, "read-refused")]
@@ -341,6 +344,10 @@ public class SetupRouteTests
         Assert.True(saved.GetProperty("window").GetProperty("onTop").GetBoolean());
         var again = await host.Http.GetFromJsonAsync<JsonElement>("/api/setup");
         Assert.True(again.GetProperty("window").GetProperty("onTop").GetBoolean());
+        // The two switches of the window leave each other alone.
+        Assert.True(again.GetProperty("window").GetProperty("keepAwake").GetBoolean());
+        var asleep = (await host.Setup("window", new { keepAwake = false })).GetProperty("window");
+        Assert.Equal((true, false), (asleep.GetProperty("onTop").GetBoolean(), asleep.GetProperty("keepAwake").GetBoolean()));
 
         var file = Path.Combine(host.DataFolder, "replay", "settings.json");
         var before = File.ReadAllText(file);

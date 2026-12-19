@@ -13,8 +13,15 @@ Feature page: https://crackbrain-ed.github.io/waypoint-efb/
 - **Your press first.** wayPoint books, plans and files only after you press Dispatch, and presses each site's button at most once per Dispatch. It compares the form with your flight first, and stops if something differs. It never cancels or changes a booking. Choosing vAMSYS on Fly also reads your airport and your airline's flights.
 - **Or do it yourself.** **Book for me in vAMSYS** and **Generate the plan for me** are on at first; switch either off in Flows and you press the button.
 - **Limits.** wayPoint limits how often it asks each online service, and leaves one alone for a while after it refuses.
-- **Starts and closes your tools** in your order, what needs the sim only after MSFS is ready: MSFS 2024, Active Sky, vPilot, Pegasus and your own apps. It never starts GSX or Any2GSX. If wayPoint restarts while they still wait, it carries on by itself; if it stopped halfway, **Start the rest** starts what is missing.
+- **Starts and closes your tools** in your order, what needs the sim only after MSFS is ready: MSFS 2024, Active Sky, vPilot, Pegasus and your own apps. It never starts GSX or Any2GSX. If wayPoint restarts while they still wait, it carries on by itself; if it stopped halfway, **Start the rest** starts what is missing. After MSFS closes, wayPoint counts down and asks Any2GSX, GSX, Active Sky, vPilot and Pegasus to close, unless you press **Keep them open**. It never forces one. This is on by default, also once for everyone who updates to 1.0.6; switch it off in Flows, **Add an app**.
 - **Follows the flight** from the sim: stage, checks against the plan, weather at both ends, times off and on blocks.
+- **ATC ahead.** On a VATSIM flight the flight page shows who is likely online where you are and next on your route, with the frequency. The sector outlines have no heights, so it always says "likely".
+- **ATC is calling you.** A controller's private message, your callsign in a controller's text on frequency, or a SELCAL shows on the flight page and as a Windows notification. So does losing the connection to VATSIM. It does not hear voice and never replies. SELCAL needs a connection made with a code, which wayPoint does not pass by default.
+- **Step away.** In cruise, **Step away** takes you off VATSIM while the sim flies on. wayPoint calls you before top of descent and before the next ATC, and **I'm back** connects you again with the same callsign. It never leaves or joins VATSIM in the air without your press.
+- **Callsign check.** If another pilot is online under your callsign, wayPoint says so before it connects.
+- **Charts.** Opens your route in Navigraph Charts, in your browser, with your own Navigraph account.
+- **Fly on from here.** In the debrief: the next leg from where you are parked, with the same aircraft.
+- **Keeps the PC awake** from Dispatch until 30 minutes after you park. The screen may still turn off. Switch it off in Settings.
 - **Logbook and Insights.** Every flight is recorded on your PC, with landing scores, trends and one thing to try next time. Your VATSIM history can be imported.
 - **Phone and tablet.** The same page on your home network, behind a PIN.
 - **Windows notifications.** When wayPoint needs you, before it acts by itself, and when the flight is done. Each can be switched off in Settings.
@@ -33,6 +40,8 @@ Feature page: https://crackbrain-ed.github.io/waypoint-efb/
 ## Tried so far
 
 No whole flight has been confirmed on the real sites yet. Confirmed there: wayPoint reads vAMSYS's flight list and booking form, SimBrief's form, and VATSIM's security check and filing form. Not confirmed there: wayPoint's own presses (**Create Booking**, **Generate Flight**, **File Plan**), and a whole run with the windows hidden. If a step stops, wayPoint says why and you finish it on the site.
+
+**Step away and the ATC messages have not been tried on a real flight yet.** That covers leaving and joining VATSIM in the air through vPilot, and whether a controller's message reaches wayPoint. Keep an eye on vPilot itself.
 
 ## Requirements
 
@@ -100,9 +109,12 @@ Everything stays on your PC: settings, logbook and logs are in `%LOCALAPPDATA%\w
 
 - Airport names and search: [OurAirports](https://ourairports.com/data/), public domain.
 - Real flights in the debrief, when no Flightradar24 key is set: contains information from [adsb.lol](https://www.adsb.lol/), which is made available under the [Open Database License (ODbL)](https://opendatacommons.org/licenses/odbl/1-0/).
+- ATC sector outlines: the [VATSpy Data Project](https://github.com/vatsimnetwork/vatspy-data-project) and the [SimAware TRACON Project](https://github.com/vatsimnetwork/simaware-tracon-project), by their contributors, both [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Changed: trimmed and merged into one file.
 - QR codes: `qrcode-generator`, MIT.
 - Everything else wayPoint ships, with the licence texts: [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).
 
 ## License
 
-MIT. See [LICENSE](LICENSE).
+wayPoint's own code is MIT. See [LICENSE](LICENSE).
+
+Not under MIT: the ATC sector outlines in `src/WayPoint.Core/Network/sectors.json.gz`, which are also inside the installed program. They are changed from the VATSpy Data Project and the SimAware TRACON Project and stay under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). The full licence is in [sectors.LICENSE.txt](src/WayPoint.Core/Network/sectors.LICENSE.txt) beside the file and in the program folder. If you pass that file on, credit both projects and keep that licence. Other parts by others: [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).

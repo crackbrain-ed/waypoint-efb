@@ -25,10 +25,12 @@ public sealed record PegasusSetup(bool On, bool Submit, IReadOnlyList<string> As
 
 /// <param name="On">"Connect vPilot for me".</param>
 /// <param name="State">ready, nextStart, waits, leftOut, notFound, foreign or failed: where the plugin stands.</param>
-public sealed record VPilotSetup(bool On, string State);
+/// <param name="Older">vPilot still runs the plugin of an earlier wayPoint, which passes no messages on.</param>
+public sealed record VPilotSetup(bool On, string State,
+    [property: System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)] bool Older = false);
 
-/// <summary>The setting "Keep wayPoint on top".</summary>
-public sealed record WindowSetup(bool OnTop);
+/// <summary>The settings "Keep wayPoint on top" and "Keep the PC awake during a flight".</summary>
+public sealed record WindowSetup(bool OnTop, bool KeepAwake);
 
 /// <summary>The setting "Wallpaper" and the pilot's own pictures, oldest first.</summary>
 /// <param name="Picture">Null for none, and when it names an own picture whose files are gone.</param>
@@ -36,7 +38,8 @@ public sealed record WallpaperSetup(string? Picture, int Strength, string Tint, 
     int PanelOpacity = 100, bool ShowTips = true, bool ReduceMotion = false);
 
 /// <summary>The three Windows toast switches.</summary>
-public sealed record NotificationSetup(bool NeedsYou, bool Countdown, bool FlightDone, bool Updates = true);
+public sealed record NotificationSetup(bool NeedsYou, bool Countdown, bool FlightDone, bool Updates = true,
+    bool AtcAhead = true, bool AtcOnline = true, bool AtcMessages = true, bool OffVatsim = true, bool Away = true);
 
 /// <summary>What the first run and Connections are sent: the only answer that carries the identifier.</summary>
 public sealed record SetupView : WayPoint.Core.Session.SetupBrief
@@ -120,6 +123,9 @@ public sealed class SetupService
 
     /// <summary>Where wayPoint's vPilot plugin stands, as last looked. A run that installs nothing says ready.</summary>
     public PluginState Plugin { get; set; }
+
+    /// <summary>The protocol of the plugin attached now.</summary>
+    public Func<int> PluginSpeaks { get; set; } = () => 0;
 
     /// <summary>False while there is a file that could not be read: the settings are not known yet.</summary>
     public bool Loaded => _loaded;
@@ -230,7 +236,7 @@ public sealed class SetupService
         {
             Vatsim = s.Vatsim is not null ? "saved" : s.VatsimSkipped ? "skipped" : "none",
             Airline = s.Airline is not null ? "saved" : s.AirlineSkipped ? "skipped" : "none",
-            MakePlan = s.MakePlan, SimBriefInBrowser = s.SimBriefInBrowser, BookForMe = s.BookForMe, FileForMe = s.FileForMe,
+            MakePlan = s.MakePlan, SimBriefInBrowser = s.SimBriefInBrowser, BookForMe = s.BookForMe, FileForMe = s.FileForMe, ChartsButton = s.ChartsButton,
         };
         return new SetupView(brief)
         {
@@ -238,8 +244,8 @@ public sealed class SetupService
             Flows = Flows(),
             SuggestedOrder = WayPoint.Core.Starting.StartOrder.IsSuggested(Settings),
             Version = held.Version, ToolsChosen = s.Tools.Count > 0, FinishedLater = s.FinishedLater, Identifier = s.SimBrief?.Value, VatsimId = s.Vatsim?.Value, AirlineSite = s.Airline?.Address, Proof = s.Proof, ProofProblem = _problem,
-            VPilot = new(s.ConnectForMe, System.Text.Json.JsonNamingPolicy.CamelCase.ConvertName(Plugin.ToString())),
-            Window = new(s.KeepOnTop),
+            VPilot = new(s.ConnectForMe, System.Text.Json.JsonNamingPolicy.CamelCase.ConvertName(Plugin.ToString()), PluginSpeaks() == 1),
+            Window = new(s.KeepOnTop, s.KeepAwake),
             Wallpaper = WallpaperOf(s),
             Notifications = NotificationsOf(s),
             RealWorld = RealWorld?.Invoke(),
@@ -260,7 +266,7 @@ public sealed class SetupService
     private static NotificationSetup NotificationsOf(SetupSettings s)
     {
         var n = s.Notifications ?? new();
-        return new(n.NeedsYou, n.Countdown, n.FlightDone, n.Updates);
+        return new(n.NeedsYou, n.Countdown, n.FlightDone, n.Updates, n.AtcAhead, n.AtcOnline, n.AtcMessages, n.OffVatsim, n.Away);
     }
 
     /// <summary>Looks at the PC again, for the pages that list what was found.</summary>
@@ -408,7 +414,11 @@ public sealed class SetupService
         ceiling is < 0 or > SetupSettings.MaxFr24Ceiling ? Task.FromResult(SetupResult.BadCeiling)
             : FromPage(shown, s => s with { Fr24Ceiling = ceiling });
 
-    public Task<SetupResult> KeepOnTopAsync(bool on, string? shown) => FromPage(shown, s => s with { KeepOnTop = on });
+    /// <summary>A null switch stays as it is.</summary>
+    public Task<SetupResult> WindowAsync(bool? onTop, bool? keepAwake, string? shown) =>
+        FromPage(shown, s => s with { KeepOnTop = onTop ?? s.KeepOnTop, KeepAwake = keepAwake ?? s.KeepAwake });
+
+    public Task<SetupResult> ChartsButtonAsync(bool on, string? shown) => FromPage(shown, s => s with { ChartsButton = on });
 
     private static SetupSettings Wallpapered(SetupSettings s, Func<WallpaperSettings, WallpaperSettings> change) =>
         s with { Wallpaper = change(WayPoint.Core.Setup.Wallpapers.Clean(s.Wallpaper)) };
@@ -435,11 +445,20 @@ public sealed class SetupService
     }
 
     /// <summary>A null switch stays as it is.</summary>
-    public Task<SetupResult> NotificationsAsync(bool? needsYou, bool? countdown, bool? flightDone, string? shown, bool? updates = null) =>
+    public Task<SetupResult> NotificationsAsync(bool? needsYou, bool? countdown, bool? flightDone, string? shown, bool? updates = null,
+        bool? atcAhead = null, bool? atcOnline = null, bool? atcMessages = null, bool? offVatsim = null, bool? away = null) =>
         FromPage(shown, s =>
         {
             var n = s.Notifications ?? new();
-            return s with { Notifications = n with { NeedsYou = needsYou ?? n.NeedsYou, Countdown = countdown ?? n.Countdown, FlightDone = flightDone ?? n.FlightDone, Updates = updates ?? n.Updates } };
+            return s with
+            {
+                Notifications = n with
+                {
+                    NeedsYou = needsYou ?? n.NeedsYou, Countdown = countdown ?? n.Countdown, FlightDone = flightDone ?? n.FlightDone, Updates = updates ?? n.Updates,
+                    AtcAhead = atcAhead ?? n.AtcAhead, AtcOnline = atcOnline ?? n.AtcOnline, AtcMessages = atcMessages ?? n.AtcMessages,
+                    OffVatsim = offVatsim ?? n.OffVatsim, Away = away ?? n.Away,
+                },
+            };
         });
 
     /// <summary>All or nothing: the files and the choice of them, or neither.</summary>

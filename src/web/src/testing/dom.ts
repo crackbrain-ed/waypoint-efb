@@ -59,6 +59,8 @@ export interface Page {
   /** What was posted by Start and Done, and which debriefs were asked for. */
   started: StartRequest[];
   done: string[];
+  /** The presses of "Fly on from here", and whether each also disconnects. */
+  flownOn: [string, boolean][];
   cancelled: string[];
   asked: string[];
   /** What was pressed on a flight with a plan, and what was posted to setup. */
@@ -167,6 +169,7 @@ export function render(snapshot: Snapshot | null, { lost = false, lists, answer,
   let checks = 0, planChecks = 0;
   const signIns: string[] = [];
   const dones: string[] = [];
+  const flownOn: [string, boolean][] = [];
   const cancels: string[] = [];
   const asked: string[] = [];
   const planned: PlanPost[] = [];
@@ -283,6 +286,10 @@ export function render(snapshot: Snapshot | null, { lost = false, lists, answer,
       dones.push(flightId);
       return (done ? done() : Promise.resolve()).then(() => { if (closed) update(closed); });
     },
+    flyOn: (flightId: string, disconnect: boolean) => {
+      flownOn.push([flightId, disconnect]);
+      return (done ? done() : Promise.resolve()).then(() => { if (closed) update(closed); });
+    },
     debrief: (flightId: string) => {
       asked.push(flightId);
       return debrief ? debrief(flightId) : new Promise<Debrief>(() => {});
@@ -305,18 +312,18 @@ export function render(snapshot: Snapshot | null, { lost = false, lists, answer,
     act(() => root.render(createElement(AppView, { snapshot: next, lost: nowLost, ...core, ...lockCalls() })));
   };
   update(snapshot, lost);
-  // Read anew each time: a page change replaces the root.
+  // Read anew each time: a page change replaces the root. The toast stands beside it.
   const current = () => host.firstElementChild as HTMLElement;
   const find = <T extends Element>(selector: string): T => {
-    const found = current().querySelector<T>(selector);
+    const found = host.querySelector<T>(selector);
     if (!found) throw new Error(`nothing matches ${selector}`);
     return found;
   };
   const page: Page = {
     get app() { return current(); },
-    coached, listed, historyPresses, appAnswers, wallpapersAsked, thumbsAsked, answers, questions, keeps, leaves, stops, signIns, get checks() { return checks; }, get planChecks() { return planChecks; }, update, find, started, done: dones, cancelled: cancels, asked, planned, setupPosts, setupVersions, compared,
+    coached, listed, historyPresses, appAnswers, wallpapersAsked, thumbsAsked, answers, questions, keeps, leaves, stops, signIns, get checks() { return checks; }, get planChecks() { return planChecks; }, update, find, started, done: dones, flownOn, cancelled: cancels, asked, planned, setupPosts, setupVersions, compared,
     unmount: () => act(() => root.unmount()),
-    all: (selector) => [...current().querySelectorAll<HTMLElement>(selector)],
+    all: (selector) => [...host.querySelectorAll<HTMLElement>(selector)],
     button: (name) => {
       const found = page.all('button').find((b) => !b.closest('[hidden]') && (b.getAttribute('aria-label') ?? b.textContent!.trim()) === name);
       if (!found) throw new Error(`no button "${name}"`);

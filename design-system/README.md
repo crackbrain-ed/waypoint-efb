@@ -370,6 +370,21 @@ Drawn in `proposals/dispatch-view/dispatch-view.html` (the owner's choice, 19 De
 - **The Start step** has its tick only when nothing is missing. Its word is the count or the one program by name, never "Started".
 - The list of apps on the flight page (`.wp-run`) has no button of its own for a run that stands still.
 
+## Added in 1.0.6
+
+- **Keep the PC awake during a flight**: a second switch row in Settings, Window, on at first. Nothing else on screen says that it holds.
+- **Charts** (`a.wp-button--ghost` with the external icon): an ordinary link to the plan's route in Navigraph Charts. On the ticket in the row of Stop, in that row's size; after Dispatch in the flight header beside "Track on VATSIM Radar" (`--sm`). Never filled, never twice on a page, not after the flight. Switch: Settings, Appearance.
+- **Fly on from here** (`.wp-button--ghost.wp-button--lg`) stands left of the filled "Done" in the bar of the debrief of the flight just flown, never in one from the Logbook. It does what Done does and opens Fly with the cursor in To. The bar's line says first what is open: the report not seen as sent, and that the press also takes the pilot off VATSIM.
+- **Still connected under the callsign before**: the File step waits with "Needs you", no filled button, and goes on by itself.
+- **The callsign is taken**: the Connect step (and the ask bar) says so as "Needs you" with the one filled button "Connect anyway". No countdown, no "Check again": it goes on by itself when the callsign is free.
+- **The vPilot row** on Connections says in its one quiet line when vPilot still runs wayPoint's older plugin.
+- **ATC is calling you** (`section.wp-card.wp-card--compact.wp-atc`): what controllers sent the pilot, the first card of the board's aside, on a phone above the vitals. Rows of one muted line (who, frequency, time) and the text as sent; one ghost button "Clear". The texts are somebody else's: plain text, never a link.
+- **Off VATSIM**: a "needs you" banner on the flight page while the connection is gone and wayPoint did not end it. No button.
+- **ATC ahead** (`li.wp-ahead__item[data-atc]`): up to three rows at the top of the Ahead list, in plain size, the route's next point keeps the large one (`data-next`). A station that can't be placed is a last row of one muted line. "How measured" stands beside the panel's title (`.wp-ahead__head`). On a phone the ATC rows and the next point show.
+- **Step away** (`.wp-button.wp-button--ghost` left of More, in More's size): in cruise while connected to VATSIM, nowhere else. From the press the bar is an ask bar with vPilot's tile until the return is over; the hand mark shows only where the pilot has something to do. One filled button at most, the other way beside it as a ghost. Two other ways stand behind Other ways. An open ask of the flight keeps the bar. The header badge reads "Away, offline since {20:31}Z" (`data-status="away"`, grey).
+- **Settings, Notifications** has a second group of five switches under the quiet heading "In flight" (`h3.wp-booking__label`), without sample pictures. The line on when they show stays once, at the end. The lock card counts waiting messages under the asks.
+- **Close my apps when MSFS closes** (Flows, Add an app) is on at first. The switch, the ticks and the countdown are as they were.
+
 ## Added after round 16
 
 Settings in a column (app commit a114e74). Gallery: Tabs, "Side tabs" and "Settings layout"; screens: `16-settings.html` frames 1, 2, 6, 3 and 4.

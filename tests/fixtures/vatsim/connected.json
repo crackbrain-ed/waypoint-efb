@@ -54,6 +54,12 @@
       "cid": 9000005,
       "callsign": "XEXB_APP",
       "frequency": "124.200"
+    },
+    {
+      "cid": 9000006,
+      "callsign": "SUEO_FSS",
+      "frequency": "126.700",
+      "facility": 1
     }
   ],
   "prefiles": []

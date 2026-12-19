@@ -10,6 +10,11 @@ namespace WayPoint.Core.Lock;
 /// </summary>
 public static class OpenAsks
 {
+    /// <summary>How many ATC messages are on the flight page. All a locked screen is told of them.</summary>
+    public static int Messages(Snapshot s) => s.Flight?.Alerts?.Count(a => a.Kind == Notifications.ToastKind.AtcMessage) ?? 0;
+
+    public static string MessagesWaiting(int count) => count == 1 ? "1 message is waiting" : $"{count} messages are waiting";
+
     public static int Count(Snapshot s)
     {
         if (s.Flight is not { } f) return 0;

@@ -70,7 +70,7 @@ export function AboutCard({ update, restart = postRestartToUpdate }: { update?: 
           <li key={url}><a href={url} target="_blank" rel="noreferrer"><Icon name="external" />{words}</a></li>
         ))}
       </ul>
-      <p className="wp-about__note">For flight simulation only, never for real flying. Not affiliated with vAMSYS, VATSIM, SimBrief, Navigraph or Microsoft. Airport data from OurAirports, public domain.</p>
+      <p className="wp-about__note">For flight simulation only, never for real flying. Not affiliated with vAMSYS, VATSIM, SimBrief, Navigraph or Microsoft. Airport data from OurAirports, public domain. Sector outlines adapted from the <a href="https://github.com/vatsimnetwork/vatspy-data-project" target="_blank" rel="noreferrer">VATSpy Data Project</a> and the <a href="https://github.com/vatsimnetwork/simaware-tracon-project" target="_blank" rel="noreferrer">SimAware TRACON Project</a>, under <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noreferrer">CC BY-SA 4.0</a>.</p>
     </section>
   );
 }

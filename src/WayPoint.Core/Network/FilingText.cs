@@ -27,6 +27,11 @@ public sealed partial record FilingText(
     /// <summary>The link's own <c>fuel_time=HHMM</c>: what myVATSIM reads for endurance. The FPL text has no place for it.</summary>
     public string? Endurance { get; init; }
 
+    /// <summary>The SELCAL code in the remarks, such as ABCD of "SEL/ABCD"; null without one.</summary>
+    public string? Selcal => Remarks is { } text && SelcalOf().Match(text) is { Success: true } found ? found.Groups[1].Value : null;
+
+    [GeneratedRegex(@"\bSEL/([A-S]{4})\b")]
+    private static partial Regex SelcalOf();
     [GeneratedRegex(@"^([NKM]\d{3,4})")]
     private static partial Regex SpeedOf();
     [GeneratedRegex(@"^\d{4}$")]

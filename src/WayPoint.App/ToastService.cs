@@ -9,10 +9,10 @@ namespace WayPoint.App;
 public sealed record WindowOpen(string Open, string? Id = null);
 
 /// <summary>
-/// Watches the snapshots for the three Windows notifications and sends them while the wayPoint window is not in front;
+/// Watches the snapshots for the Windows notifications and sends them while the wayPoint window is not in front;
 /// a press on one comes back here. Stop is the bar's own Stop, sent to the session.
 /// </summary>
-public sealed class ToastService(SnapshotHub hub, Func<NotificationSettings> settings, Func<bool> inFront, Action<string> log,
+public sealed class ToastService(SnapshotHub hub, Func<NotificationSettings> settings, Func<bool> inFront, Func<bool> locked, Action<string> log,
     Func<string, int, Task> stop, Action<WindowOpen> open) : IAsyncDisposable
 {
     private readonly ToastRules _rules = new();
@@ -41,7 +41,7 @@ public sealed class ToastService(SnapshotHub hub, Func<NotificationSettings> set
     {
         try
         {
-            foreach (var change in _rules.Look(snapshot, settings(), inFront()))
+            foreach (var change in _rules.Look(snapshot, settings(), inFront(), locked()))
             {
                 if (change is ToastChange.Show show) Sender.Show(show.Toast);
                 else if (change is ToastChange.Hide hide) Sender.Hide(hide.Tag);

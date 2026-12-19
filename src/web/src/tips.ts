@@ -51,4 +51,12 @@ export const noteSettings = [
   { key: 'flightDone', title: 'Flight done', help: 'The report was sent through Pegasus, with the landing rate and the flight time.' },
   { key: 'updates', title: 'Updates', help: 'A new version of wayPoint is ready. Restart from Settings › About.' },
 ] as const;
+/** The same page's second group, "In flight". */
+export const flightNotes = [
+  { key: 'atcAhead', title: 'ATC ahead', help: 'About 10 minutes before a sector with ATC online, and when you leave one.' },
+  { key: 'atcOnline', title: 'ATC online or offline', help: 'A station on the rest of your route or at your airports comes or goes.' },
+  { key: 'atcMessages', title: 'ATC messages me', help: 'A controller writes to you, names your callsign or sends a SELCAL.' },
+  { key: 'offVatsim', title: 'Connection to VATSIM lost', help: 'The connection ended during a flight and wayPoint did not end it.' },
+  { key: 'away', title: "While I'm away", help: 'After Step away: before top of descent and before ATC.' },
+] as const;
 export const noteFoot = 'Shown only when the wayPoint window is not in front.';

@@ -388,6 +388,31 @@ public sealed class StartingFlightTests : IDisposable
         Assert.Equal(["didntStart", "left"], stored.Select(t => t.State));
     }
 
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void The_next_leg_has_a_run_of_its_own_and_what_still_runs_was_already_running(bool closedOne)
+    {
+        var first = Start();
+        Assert.Equal(ToolId.ActiveSky, Step());
+        Sim(at => new WayPoint.Core.Sim.SimConnected(at, "MSFS 2024"));
+        Sim(at => new WayPoint.Core.Sim.SimRunning(at, true));
+        Fly(6, _ => Ground());
+        Fly(10, i => Ground(10, true, lon: -25 + i * 1e-5));
+        Fly(60, i => Air(500 + i * 35, i));
+        Fly(10, _ => Ground(30, true, lon: -25));
+        Fly(10, _ => Ground(0, false, lon: -25));
+        Assert.Equal(CommandResult.Ok, _session.FlyOn(first, false, At(_t), TimeSpan.Zero, new WayPoint.Core.VPilot.VPilotState.None()).Result);
+        Assert.NotEqual(first, Start());
+        // Nothing of the first leg's run is carried over: a program the pilot closed is started again, the others are not.
+        ToolId? started = null;
+        for (var i = 0; i < 6; i++) started ??= Step(t => !(closedOne && t == ToolId.ActiveSky));
+        Assert.Equal(closedOne ? ToolId.ActiveSky : null, started);
+        if (closedOne) return;
+        Assert.All(Flight.Starting!.Tools, t => Assert.Equal("wasRunning", t.State));
+        Assert.Null(Ask("startRest"));
+    }
+
     [Fact]
     public void An_MSFS_found_running_at_the_second_look_raises_no_sim_ask_of_the_page()
     {

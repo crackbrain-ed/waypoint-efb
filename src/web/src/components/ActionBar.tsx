@@ -27,12 +27,17 @@ export function NextBar({ icon, title, line, children }: { icon: string; title: 
 }
 
 /** The quiet actions of the bar. Null handlers leave their item out. */
-function More({ onRecord, onCancel }: { onRecord: ((from: HTMLElement) => void) | null; onCancel: (() => void) | null }) {
+function More({ onRecord, onCancel, onLeave }: {
+  onRecord: ((from: HTMLElement) => void) | null; onCancel: (() => void) | null;
+  /** Set while the pilot may step away from VATSIM. */
+  onLeave?: (() => void) | null;
+}) {
   const popups = usePopup();
   const open = popups.open === 'more';
   if (!onRecord && !onCancel) return null;
   return (
     <div className="wp-action-bar__actions">
+      {onLeave && <button type="button" className="wp-button wp-button--ghost" onClick={onLeave}>Step away</button>}
       <div className="wp-anchor">
         <button type="button" className="wp-button wp-button--ghost" aria-haspopup="menu" aria-expanded={open} aria-controls="more"
           onClick={() => popups.toggle('more')}>
@@ -56,10 +61,13 @@ function More({ onRecord, onCancel }: { onRecord: ((from: HTMLElement) => void) 
   );
 }
 
-export function ActionBar({ screen, asks, waiting, interruptedAt, onRecord, onCancel }: {
+export function ActionBar({ screen, asks, waiting, interruptedAt, onRecord, onCancel, onLeave, said }: {
   screen: Screen; asks: { bar: ReactNode; queue: ReactNode }; waiting: Waiting | null; interruptedAt: string | null; onRecord: (from: HTMLElement) => void;
   /** Set while the flight can be cancelled. */
   onCancel: (() => void) | null;
+  onLeave?: (() => void) | null;
+  /** A quiet line in place of the stage's own. */
+  said?: { icon: string; text: string } | null;
 }) {
   if (asks.bar) {
     return <BarFrame>{asks.bar}{asks.queue}<More onRecord={null} onCancel={onCancel} /></BarFrame>;
@@ -90,15 +98,16 @@ export function ActionBar({ screen, asks, waiting, interruptedAt, onRecord, onCa
       </BarFrame>
     );
   }
-  const text = interruptedAt ? `This flight was interrupted at ${interruptedAt}.` : screen.bar.text;
+  const bar = said ?? screen.bar;
+  const text = interruptedAt ? `This flight was interrupted at ${interruptedAt}.` : bar.text;
   // Nothing to press and nothing for the pilot (design review 9): one quiet line that gives its height to the content.
   return (
     <BarFrame quiet={!interruptedAt && !asks.queue}>
       <p className="wp-action-bar__next">
-        <span className="wp-action-bar__icon"><Icon name={interruptedAt ? 'gap' : screen.bar.icon} /></span>
+        <span className="wp-action-bar__icon"><Icon name={interruptedAt ? 'gap' : bar.icon} /></span>
         <span className="wp-action-bar__text">{text}</span>
       </p>
-      {!interruptedAt && <More onRecord={screen.more ? onRecord : null} onCancel={onCancel} />}
+      {!interruptedAt && <More onRecord={screen.more ? onRecord : null} onCancel={onCancel} onLeave={onLeave} />}
       {asks.queue}
     </BarFrame>
   );

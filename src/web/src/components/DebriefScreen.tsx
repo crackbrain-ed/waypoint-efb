@@ -204,9 +204,11 @@ function Panels({ debrief, text, probe, onProbe, onMute, onCompare, comparing }:
   );
 }
 
-export function DebriefScreen({ id, snapshot, lost, load, done, onClose, book = false, mute, compare }: {
+export function DebriefScreen({ id, snapshot, lost, load, done, onClose, flyOn, onNext, book = false, mute, compare }: {
   id: string; snapshot: Snapshot; lost: boolean; load: (flightId: string) => Promise<Debrief>;
   done: (flightId: string) => Promise<void>; onClose: () => void;
+  /** "Fly on from here", and what follows once it is answered. */
+  flyOn?: (flightId: string, disconnect: boolean) => Promise<void>; onNext?: () => void;
   /** Opened from the Logbook: the rail stays there. */
   book?: boolean;
   mute: (topic: MuteTopic, forGood: boolean) => Promise<unknown>;
@@ -267,18 +269,28 @@ export function DebriefScreen({ id, snapshot, lost, load, done, onClose, book = 
   const debrief = own?.debrief ?? null;
   const text = debrief ? debriefText(debrief) : null;
 
-  const finish = async () => {
+  // Only the session's own completed flight is held open by the core; one from the list is just left.
+  const flight = snapshot.flight?.status === 'completed' && snapshot.flight.id === id && !snapshot.flight.closed ? snapshot.flight : null;
+  const next = book ? null : flight;
+  const unsent = next?.asks?.some((a) => a.id === 'completePegasus' && (a.state === 'current' || a.state === 'waiting')) ?? false;
+  // The press disconnects only when the line on the page says so.
+  const leaves = next?.disconnectsOnNext ? debrief?.plan?.callsign ?? null : null;
+  // The second press of either button would be refused after one that worked.
+  const leaving = useRef(false);
+  const finish = async (on: boolean) => {
+    if (leaving.current) return;
+    leaving.current = true;
     setRefusal(null);
-    // Only the session's own completed flight is held open by the core; one from the list is just left.
-    if (snapshot.flight?.status === 'completed' && snapshot.flight.id === id && !snapshot.flight.closed) {
-      try {
-        await done(id);
-      } catch (e) {
-        setRefusal((e as Error).message);
-        return;
-      }
+    try {
+      if (on) await flyOn!(id, leaves !== null);
+      else if (flight) await done(id);
+    } catch (e) {
+      setRefusal((e as Error).message);
+      return;
+    } finally {
+      leaving.current = false;
     }
-    onClose();
+    (on ? onNext! : onClose)();
   };
 
   const failed = refusal ?? own?.error ?? null;
@@ -306,13 +318,17 @@ export function DebriefScreen({ id, snapshot, lost, load, done, onClose, book = 
           <p className="wp-action-bar__next">
             {debrief && (
               <>
-                <span className="wp-action-bar__icon"><Icon name="ok" /></span>
-                <span className="wp-action-bar__text">The flight is saved.</span>
+                <span className="wp-action-bar__icon"><Icon name={unsent ? 'needs-you' : 'ok'} /></span>
+                <span className="wp-action-bar__text">
+                  {unsent ? 'The report was not seen as sent. Send it in Pegasus first.' : 'The flight is saved.'}
+                  {leaves && ` Fly on from here also disconnects ${leaves} from VATSIM.`}
+                </span>
               </>
             )}
           </p>
           <div className="wp-action-bar__actions">
-            <button type="button" className="wp-button wp-button--primary wp-button--lg" onClick={() => void finish()}>Done</button>
+            {next && <button type="button" className="wp-button wp-button--ghost wp-button--lg" onClick={() => void finish(true)}>Fly on from here</button>}
+            <button type="button" className="wp-button wp-button--primary wp-button--lg" onClick={() => void finish(false)}>Done</button>
           </div>
         </BarFrame>
         <Banner banners={lines} />

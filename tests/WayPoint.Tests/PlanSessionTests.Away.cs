@@ -1,0 +1,732 @@
+using WayPoint.Core.Network;
+using WayPoint.Core.Notifications;
+using WayPoint.Core.Plans;
+using WayPoint.Core.Recording;
+using WayPoint.Core.Session;
+using WayPoint.Core.Sim;
+using WayPoint.Core.Stages;
+using WayPoint.Core.VPilot;
+using static WayPoint.Tests.Support;
+
+namespace WayPoint.Tests;
+
+/// <summary>"Step away" and "I'm back", by the session.</summary>
+public sealed partial class PlanSessionTests
+{
+    private sealed class NotTold : IFilingJobTold
+    {
+        public void Step(FilingStep step) { }
+        public Task<bool> MayPressAsync() => Task.FromResult(false);
+        public void NoWindow() { }
+    }
+
+    private static readonly NetworkPilot NoPlan = Pilot() with { Plan = null };
+    private readonly List<VPilotCommand> _asked = [];
+    private readonly List<FilingJob> _jobs = [];
+    private VPilotState _plugin = Connected;
+
+    private string? Step => Flight(_t).Away?.Step;
+    private CommandResult Press(AwayPress press) => _session.PressAway(_session.FlightId!, press, At(_t));
+    private string[] Told => [.. (Flight(_t).Alerts ?? []).Where(a => a.Kind == ToastKind.Away).Select(a => a.Title)];
+
+    /// <summary>One second as the worker runs it: the sim, a turn of vPilot, and the filing's look.</summary>
+    private void Second(int seconds = 1)
+    {
+        for (var i = 0; i < seconds; i++)
+        {
+            Go(1, t => Air(25000, t));
+            Turn();
+        }
+    }
+
+    private void Turn()
+    {
+        if (_session.VPilotTurn(At(_t), TimeSpan.FromSeconds(_t), true, _plugin)?.Command is { } command) _asked.Add(command);
+        if (_session.FilingDue(new NotTold(), At(_t)) is { } job) _jobs.Add(job);
+    }
+
+    private void Cruise(bool files = true, params string[] online)
+    {
+        Online();
+        _setup = _setup with { ConnectForMe = true, FileForMe = files };
+        Feed(Pilot());
+        VPilot(Connected);
+        Taxi();
+        var from = _t;
+        Go(720, t => Air(500 + (t - from) * 34, t));
+        Go(300, t => Air(25000, t));
+        Assert.Equal(FlightStage.Cruise, At_(_t).Stage.Id);
+        Feed(Pilot(), online);
+        Second(16);
+        Feed(Pilot(), online);
+        Second();
+    }
+
+    private void Leave()
+    {
+        Assert.Equal(CommandResult.Ok, Press(AwayPress.Leave));
+        Turn();
+        Assert.Equal(new VPilotCommand(false), Assert.Single(_asked));
+        _plugin = Off;
+        Second();
+        Assert.Equal("away", Step);
+        _asked.Clear();
+    }
+
+    /// <summary>Back, nobody online here, and vPilot connects.</summary>
+    private void Return()
+    {
+        Assert.Equal(CommandResult.Ok, Press(AwayPress.Back));
+        Second();
+        Assert.Equal("checking", Step);
+        Feed(null);
+        Second();
+        Assert.Equal(new VPilotCommand(true, "XAMPLE1", "XTWN"), Assert.Single(_asked));
+        Assert.Equal("connecting", Step);
+        _plugin = Connected;
+        Second();
+        Assert.Equal("lookingForPlan", Step);
+    }
+
+    private void Feeds(NetworkPilot? pilot, int count = 2)
+    {
+        for (var i = 0; i < count; i++)
+        {
+            Second(15);
+            Feed(pilot);
+            Second();
+        }
+    }
+
+    [Fact]
+    public void Away_and_back_with_the_same_plan_files_nothing()
+    {
+        Cruise();
+        Assert.True(Flight(_t).CanStepAway);
+        Leave();
+        var away = Flight(_t).Away!;
+        Assert.True(away.Offline);
+        Assert.False(Flight(_t).CanStepAway);
+        Feeds(null, 10);
+        Assert.Null(Flight(_t).OffSince);
+        Return();
+        Feeds(Pilot(), 1);
+        Assert.Equal(("back", "4021"), (Step, Flight(_t).Away!.Squawk));
+        Assert.Equal([], Flight(_t).Away!.Online!);
+        Second(120);
+        Assert.Null(Flight(_t).Away);
+        Assert.Empty(_jobs);
+        Assert.Single(_asked);
+        Feed(Pilot());
+        Second();
+        Assert.True(Flight(_t).CanStepAway);
+    }
+
+    [Fact]
+    public void A_controller_here_is_asked_about_first_and_stay_connected_asks_vPilot_nothing()
+    {
+        Cruise(true, "SUEO_FSS");
+        Assert.Equal(CommandResult.Ok, Press(AwayPress.Leave));
+        Assert.Equal(("askLeave", "SUEO_FSS"), (Step, Flight(_t).Away!.Here!.Callsign));
+        Second(3);
+        Assert.Equal(CommandResult.Ok, Press(AwayPress.Stay));
+        Second(3);
+        Assert.Null(Flight(_t).Away);
+        Assert.Empty(_asked);
+        Press(AwayPress.Leave);
+        Assert.Equal(CommandResult.Ok, Press(AwayPress.Now));
+        // Pressed on another device too.
+        Assert.Equal(CommandResult.AwayOver, Press(AwayPress.Now));
+        Second(2);
+        Assert.Single(_asked);
+    }
+
+    [Fact]
+    public void Without_fresh_data_it_asks_as_it_cant_tell()
+    {
+        Cruise();
+        Second(90);
+        Press(AwayPress.Leave);
+        Assert.Equal(("askLeave", null), (Step, Flight(_t).Away!.Here));
+    }
+
+    [Fact]
+    public void What_cant_be_saved_is_not_done()
+    {
+        var store = new FailsOnce(_store);
+        _session = New(store);
+        Cruise();
+        store.Fail = true;
+        Assert.Equal(CommandResult.Ok, Press(AwayPress.Leave));
+        Turn();
+        Assert.Empty(_asked);
+        Assert.Equal(("askLeave", true), (Step, Flight(_t).Away!.NotSaved));
+        Assert.Equal(CommandResult.Ok, Press(AwayPress.Now));
+        Turn();
+        Assert.Single(_asked);
+    }
+
+    [Fact]
+    public void A_disconnect_that_fails_is_the_pilots_and_the_feed_or_the_plugin_sees_it()
+    {
+        Cruise();
+        Press(AwayPress.Leave);
+        Turn();
+        _session.VPilotAnswered(_session.FlightId!, false, VPilotAnswer.Failed);
+        Assert.Equal("leaveByHand", Step);
+        Second(60);
+        Assert.Single(_asked);
+        _plugin = new VPilotState.None();
+        Feeds(null, 1);
+        Assert.Equal("leaveByHand", Step);
+        Feeds(null, 1);
+        Assert.Equal("away", Step);
+    }
+
+    [Fact]
+    public void Stay_connected_after_a_failed_disconnect_ends_it()
+    {
+        Cruise();
+        Press(AwayPress.Leave);
+        Turn();
+        Second(30);
+        Assert.Equal("leaveByHand", Step);
+        Assert.Equal(CommandResult.Ok, Press(AwayPress.Stay));
+        Assert.Null(Flight(_t).Away);
+        Assert.Null(_store.LoadUnfinished()!.State.Away);
+    }
+
+    [Fact]
+    public void Nothing_connects_without_a_press_whatever_happens_while_away()
+    {
+        Cruise();
+        Leave();
+        Feeds(null, 1);
+        Feed(null, "SUEO_FSS");
+        Second();
+        Assert.Equal(["ATC is online where you are"], Told);
+        Feeds(null, 2);
+        Go(90, t => Air(25000 - (t % 1000) * 30, t));
+        Turn();
+        Second(700);
+        Assert.Empty(_asked);
+        Assert.Equal("away", Step);
+    }
+
+    [Fact]
+    public void A_controller_here_holds_the_return_until_the_pilot_connects()
+    {
+        Cruise();
+        Leave();
+        Press(AwayPress.Back);
+        Second();
+        Feed(null, "SUEO_FSS");
+        Second();
+        Assert.Equal(("coordinate", "SUEO_FSS"), (Step, Flight(_t).Away!.Here!.Callsign));
+        _plugin = new VPilotState.Connected("XAMPLE1_OBS", null);
+        Second();
+        Assert.Equal(("observer", "XAMPLE1_OBS"), (Step, Flight(_t).Away!.Observer));
+        Assert.Equal(CommandResult.Ok, Press(AwayPress.Connect));
+        Second();
+        Assert.Equal(new VPilotCommand(false), Assert.Single(_asked));
+        _plugin = Off;
+        Second();
+        Assert.Equal([new(false), new(true, "XAMPLE1", "XTWN")], _asked);
+    }
+
+    [Fact]
+    public void The_bar_names_the_controller_it_is_about_until_the_next_look()
+    {
+        Cruise();
+        Leave();
+        _plugin = new VPilotState.Connected("XAMPLE1_OBS", null);
+        Press(AwayPress.Back);
+        Second();
+        Feed(null, "SUEO_FSS");
+        Second(15);
+        // The feed without the controller is read, and vPilot's turn has not come yet.
+        Feed(null);
+        Assert.Equal(("observer", "SUEO_FSS", "XAMPLE1_OBS"), (Step, Flight(_t).Away!.Here?.Callsign, Flight(_t).Away!.Observer));
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void VPilot_connected_as_another_flight_is_ended_only_by_the_pilots_press(bool ends)
+    {
+        Cruise();
+        Leave();
+        _plugin = new VPilotState.Connected("XAMPLE9", "XTWN");
+        Press(AwayPress.Back);
+        Second();
+        Feed(null);
+        Second(2);
+        Assert.Equal(("connectedAs", "XAMPLE9"), (Step, Flight(_t).Away!.Observer));
+        Assert.Empty(_asked);
+        Assert.Equal(CommandResult.Ok, Press(ends ? AwayPress.Connect : AwayPress.Cancel));
+        Second(2);
+        if (!ends)
+        {
+            Assert.Equal("away", Step);
+            Assert.Empty(_asked);
+            return;
+        }
+        Assert.Equal(new VPilotCommand(false), Assert.Single(_asked));
+        _plugin = Off;
+        Second();
+        Assert.Equal([new(false), new(true, "XAMPLE1", "XTWN")], _asked);
+    }
+
+    [Fact]
+    public void After_a_refused_connect_the_pilot_may_stay_away_and_is_still_called()
+    {
+        Cruise();
+        Leave();
+        Press(AwayPress.Back);
+        Feed(null);
+        Second();
+        _session.VPilotAnswered(_session.FlightId!, true, VPilotAnswer.SimNotReady);
+        Second(15);
+        Feed(null, "SUEO_FSS");
+        Second();
+        Assert.Equal("connectByHand", Step);
+        Assert.Equal(["ATC is online where you are"], Told);
+        Assert.Equal(CommandResult.Ok, Press(AwayPress.Cancel));
+        Second(2);
+        Assert.Equal("away", Step);
+        Assert.Single(_asked);
+        Assert.Equal(CommandResult.Ok, Press(AwayPress.Back));
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void A_connect_that_lands_after_Stay_away_is_told_and_files_nothing(bool restart)
+    {
+        Cruise();
+        Leave();
+        Second(150);
+        Press(AwayPress.Back);
+        Feed(null);
+        Second();
+        Assert.Equal(("connecting", 1), (Step, _asked.Count));
+        Assert.Equal(CommandResult.Ok, Press(AwayPress.Cancel));
+        Second();
+        Assert.Equal("away", Step);
+        if (restart)
+        {
+            _session.Shutdown(At(_t));
+            Reopen();
+            Connect(_t);
+            Second(3);
+            _session.Resume(_session.FlightId!, At(_t));
+        }
+        _plugin = Connected;
+        Second();
+        Assert.Contains(Flight(_t).Alerts!, a => a.Title == "You are on VATSIM again");
+        Feeds(NoPlan, 4);
+        Assert.Equal("planByHand", Step);
+        Assert.Empty(_jobs);
+        Assert.Single(_asked);
+    }
+
+    [Fact]
+    public void Consent_to_end_another_connection_covers_one_return_only()
+    {
+        Cruise();
+        Leave();
+        _plugin = new VPilotState.Connected("XAMPLE9", "XTWN");
+        Press(AwayPress.Back);
+        Second();
+        Feed(null, "SUEO_FSS");
+        Second(2);
+        Assert.Equal("connectedAs", Step);
+        Press(AwayPress.Connect);
+        Second();
+        Assert.Equal("coordinate", Step);
+        Second(15);
+        Feed(null);
+        Second(2);
+        Assert.Equal("away", Step);
+        Press(AwayPress.Back);
+        Second(15);
+        Feed(null);
+        Second(2);
+        Assert.Equal("connectedAs", Step);
+        Assert.Empty(_asked);
+    }
+
+    [Fact]
+    public void A_connection_that_ends_before_the_plan_was_found_is_told_and_the_pilot_may_stay_away()
+    {
+        Cruise();
+        Leave();
+        Second(150);
+        Return();
+        Second(5);
+        _plugin = Off;
+        Second();
+        Assert.Equal(("connectByHand", null, true), (Step, Flight(_t).Away!.Line, Flight(_t).Away!.Offline));
+        Assert.NotNull(OffAlert);
+        Assert.NotNull(Flight(_t).OffSince);
+        Second(40);
+        Assert.Null(Flight(_t).Away!.Line);
+        Feed(null, "SUEO_FSS");
+        Second();
+        Assert.Equal(["ATC is online where you are"], Told);
+        Assert.Equal(CommandResult.Ok, Press(AwayPress.Cancel));
+        Second(2);
+        Assert.Equal("away", Step);
+        Assert.Null(Flight(_t).OffSince);
+        Assert.Single(_asked);
+    }
+
+    [Fact]
+    public void Connected_again_the_usual_ATC_alerts_come_although_the_plan_is_still_looked_for()
+    {
+        Cruise(files: false);
+        Leave();
+        Second(150);
+        Return();
+        Feeds(NoPlan);
+        _session.OpenFilingWindow(_session.FlightId!, true, new NotTold());
+        Feeds(NoPlan);
+        Second(15);
+        Feed(NoPlan, "XEXB_TWR");
+        Second();
+        Assert.Equal("lookingForPlan", Step);
+        Assert.Contains("XEXB_TWR is online", Flight(_t).Alerts!.Select(a => a.Title));
+    }
+
+    [Fact]
+    public void A_connect_that_cant_be_sent_says_why_at_once()
+    {
+        Online();
+        var connected = new VPilotState.Connected("XAMPLE1", "TOOLONG1");
+        (_setup, _plugin) = (_setup with { ConnectForMe = true }, connected);
+        Feed(Pilot());
+        VPilot(connected);
+        Taxi();
+        var from = _t;
+        Go(720, t => Air(500 + (t - from) * 34, t));
+        Go(300, t => Air(25000, t));
+        Feed(Pilot());
+        Second(16);
+        Feed(Pilot());
+        Second();
+        Leave();
+        Press(AwayPress.Back);
+        Feed(null);
+        Second();
+        Assert.Equal(("connectByHand", "wayPoint can't tell the aircraft type: connect in vPilot."), (Step, Flight(_t).Away!.Line));
+        Second(40);
+        Assert.Equal("wayPoint can't tell the aircraft type: connect in vPilot.", Flight(_t).Away!.Line);
+        Assert.Empty(_asked);
+    }
+
+    [Fact]
+    public void A_controller_who_leaves_meanwhile_connects_nobody()
+    {
+        Cruise();
+        Leave();
+        Press(AwayPress.Back);
+        Second();
+        Feed(null, "SUEO_FSS");
+        Second(15);
+        Assert.Equal("coordinate", Step);
+        Feed(null);
+        Second(3);
+        Assert.Equal("away", Step);
+        Assert.Empty(_asked);
+    }
+
+    [Fact]
+    public void A_taken_callsign_stops_the_return_and_Connect_anyway_goes_past_it()
+    {
+        Cruise();
+        Leave();
+        Press(AwayPress.Back);
+        Second();
+        Feed(Pilot() with { Cid = "9000007" });
+        Second();
+        Assert.Equal("taken", Step);
+        Assert.Equal(CommandResult.Ok, Press(AwayPress.Connect));
+        Second();
+        Assert.Single(_asked);
+    }
+
+    [Fact]
+    public void Stay_away_goes_back_to_away()
+    {
+        Cruise();
+        Leave();
+        Press(AwayPress.Back);
+        Second(62);
+        Assert.Equal("cantTellAtc", Step);
+        Assert.Equal(CommandResult.Ok, Press(AwayPress.Cancel));
+        Second(2);
+        Assert.Equal("away", Step);
+        Assert.Empty(_asked);
+    }
+
+    [Fact]
+    public void A_refused_connect_is_the_pilots_and_goes_on_once_connected()
+    {
+        Cruise();
+        Leave();
+        Press(AwayPress.Back);
+        Feed(null);
+        Second();
+        _session.VPilotAnswered(_session.FlightId!, true, VPilotAnswer.SimNotReady);
+        Assert.Equal(("connectByHand", "vPilot says the sim isn't ready: connect in vPilot."), (Step, Flight(_t).Away!.Line));
+        Second(40);
+        Assert.Single(_asked);
+        _plugin = Connected;
+        Second();
+        Assert.Equal("lookingForPlan", Step);
+    }
+
+    [Fact]
+    public void Connected_by_hand_while_away_goes_on_to_the_plan()
+    {
+        Cruise();
+        Leave();
+        Second(150);
+        _plugin = Connected;
+        Second();
+        Assert.Equal("lookingForPlan", Step);
+        Feeds(Pilot(), 1);
+        Assert.Equal("back", Step);
+        Assert.Empty(_asked);
+    }
+
+    [Fact]
+    public void A_missing_plan_is_filed_once_and_then_waited_for()
+    {
+        Cruise();
+        Leave();
+        Second(150);
+        Return();
+        var id = _session.FlightId!;
+        Feeds(NoPlan, 1);
+        Assert.Empty(_jobs);
+        Feeds(NoPlan, 1);
+        Assert.Equal("filing", Step);
+        var job = Assert.Single(_jobs);
+        Assert.False(job.LookOnly);
+        Assert.True(_session.MayFile(id, job.PlanId, At(_t)));
+        Assert.Equal(At(_t), _store.LoadUnfinished()!.State.Away!.FiledAt);
+        Assert.False(_session.MayFile(id, job.PlanId, At(_t)));
+        Feeds(NoPlan, 12);
+        Assert.Equal("filingUnknown", Step);
+        Assert.Single(_jobs);
+        Feeds(Pilot(), 1);
+        Assert.Equal("back", Step);
+    }
+
+    [Fact]
+    public void A_plan_that_shows_up_before_the_press_is_not_filed_over()
+    {
+        Cruise();
+        Leave();
+        Second(150);
+        Return();
+        Feeds(NoPlan);
+        var job = Assert.Single(_jobs);
+        Feed(Pilot(Filed with { FiledAt = null, Route = "XAAAB XZZZZ" }));
+        Assert.False(_session.MayFile(_session.FlightId!, job.PlanId, At(_t)));
+        Second();
+        Assert.Equal("planChanged", Step);
+        Assert.False(_session.FilingHeld(_session.FlightId!));
+    }
+
+    [Theory]
+    [InlineData(AwayPress.Keep)]
+    [InlineData(AwayPress.File)]
+    public void A_changed_plan_is_kept_or_filed_over_by_the_pilot_only(AwayPress press)
+    {
+        Cruise();
+        Leave();
+        Second(150);
+        Return();
+        var changed = Pilot(Filed with { FiledAt = null, Route = "XAAAB XZZZZ" });
+        Feeds(changed, 3);
+        Assert.Equal(("planChanged", "XAAAB XZZZZ", "XAAAB XAAAC XAAAD XAAAE"), (Step, Flight(_t).Away!.Mine, Flight(_t).Away!.Theirs));
+        Assert.Empty(_jobs);
+        Assert.Equal(CommandResult.Ok, Press(press));
+        Second(2);
+        if (press == AwayPress.Keep)
+        {
+            Assert.Equal("back", Step);
+            Assert.Empty(_jobs);
+            return;
+        }
+        var job = Assert.Single(_jobs);
+        Assert.Equal("filing", Step);
+        Assert.True(_session.MayFile(_session.FlightId!, job.PlanId, At(_t)));
+        Feeds(changed, 1);
+        Assert.Equal("filing", Step);
+        Feeds(Pilot(), 1);
+        Assert.Equal("back", Step);
+    }
+
+    [Fact]
+    public void A_plan_a_controller_had_changed_is_not_filed_again_without_asking()
+    {
+        Cruise();
+        Feed(Pilot(Filed with { FiledAt = null, Route = "XAAAB XZZZZ" }));
+        Leave();
+        Second(150);
+        Return();
+        Feeds(NoPlan, 3);
+        Assert.Equal("planGone", Step);
+        Assert.Empty(_jobs);
+        Assert.Equal(CommandResult.Ok, Press(AwayPress.File));
+        Second(2);
+        Assert.Single(_jobs);
+    }
+
+    [Fact]
+    public void Filed_by_the_pilot_means_never_by_wayPoint()
+    {
+        Cruise(files: false);
+        Leave();
+        Second(150);
+        Return();
+        Feeds(NoPlan, 2);
+        Assert.Equal("planByHand", Step);
+        var (result, address, job) = _session.OpenFilingWindow(_session.FlightId!, true, new NotTold());
+        Assert.Equal((CommandResult.Ok, true, null), (result, address is not null, job));
+        _setup = _setup with { FileForMe = true };
+        Feeds(NoPlan, 2);
+        Assert.Equal(("lookingForPlan", true), (Step, Flight(_t).Away!.ByHand));
+        Assert.Empty(_jobs);
+        // Closed by mistake: the page opens again.
+        Assert.Equal(CommandResult.Ok, _session.OpenFilingWindow(_session.FlightId!, true, new NotTold()).Result);
+        _session.Shutdown(At(_t));
+        Reopen();
+        Assert.True(_session.Resume(_session.FlightId!, At(_t)) == CommandResult.Ok && _store.LoadUnfinished()!.State.Away!.ByHand);
+    }
+
+    [Fact]
+    public void Carry_on_without_it_ends_the_return_and_nothing_is_filed_after_it()
+    {
+        Cruise(files: false);
+        Leave();
+        Second(150);
+        Return();
+        Assert.Equal(CommandResult.AwayOver, _session.OpenFilingWindow(_session.FlightId!, true, new NotTold()).Result);
+        Feeds(NoPlan);
+        _session.OpenFilingWindow(_session.FlightId!, true, new NotTold());
+        Second();
+        Assert.Equal(CommandResult.Ok, Press(AwayPress.End));
+        Assert.Equal("back", Step);
+        _setup = _setup with { FileForMe = true };
+        Feeds(NoPlan, 12);
+        Assert.Null(Flight(_t).Away);
+        Assert.Empty(_jobs);
+        Assert.NotNull(_store.LoadUnfinished()!.State.Away!.EndedAt);
+    }
+
+    [Fact]
+    public void After_File_it_myself_the_changed_plan_can_still_be_kept()
+    {
+        Cruise();
+        Leave();
+        Second(150);
+        Return();
+        Feeds(Pilot(Filed with { FiledAt = null, Route = "XAAAB XZZZZ" }), 3);
+        _session.OpenFilingWindow(_session.FlightId!, true, new NotTold());
+        Second();
+        Assert.Equal(("planChanged", true), (Step, Flight(_t).Away!.ByHand));
+        Assert.Equal(CommandResult.AwayOver, Press(AwayPress.File));
+        Assert.Equal(CommandResult.Ok, Press(AwayPress.Keep));
+        Second();
+        Assert.Equal("back", Step);
+        Assert.Empty(_jobs);
+    }
+
+    [Theory]
+    [InlineData("not saved")]
+    [InlineData("refused")]
+    [InlineData("taken")]
+    public void Flying_on_says_when_the_promised_disconnect_did_not_go_out(string what)
+    {
+        var store = new FailsOnce(_store);
+        _session = New(store);
+        Online();
+        _setup = _setup with { ConnectForMe = true };
+        Enroute();
+        Land();
+        Assert.Equal(FlightStatus.Completed, Flight(_t).Status);
+        VPilot(Connected);
+        Assert.True(Flight(_t).DisconnectsOnNext);
+        store.Fail = what == "not saved";
+        var id = _session.FlightId!;
+        var (result, command) = _session.FlyOn(id, true, At(_t), TimeSpan.FromSeconds(_t), Connected);
+        Assert.Equal((CommandResult.Ok, what != "not saved"), (result, command is not null));
+        if (command is not null) _session.VPilotAnswered(id, false, what == "taken" ? VPilotAnswer.Taken : VPilotAnswer.Failed);
+        VPilot(Connected);
+        Assert.Equal(what == "taken" ? null : "XAMPLE1", _session.Snapshot(At(_t)).StillConnected);
+        VPilot(what == "refused" ? new VPilotState.None() : Off);
+        Assert.Null(_session.Snapshot(At(_t)).StillConnected);
+    }
+
+    [Fact]
+    public void A_restart_while_away_shows_it_and_repeats_nothing()
+    {
+        Cruise();
+        Leave();
+        Feeds(null, 1);
+        _session.Shutdown(At(_t));
+        Reopen();
+        Connect(_t);
+        Second(3);
+        _session.Resume(_session.FlightId!, At(_t));
+        Second(5);
+        Assert.Equal("away", Step);
+        Assert.Empty(_asked);
+        Assert.Empty(Told);
+    }
+
+    [Fact]
+    public void A_restart_after_the_connect_and_after_the_filing_repeats_neither()
+    {
+        Cruise();
+        Leave();
+        Second(150);
+        Return();
+        Feeds(NoPlan);
+        Assert.True(_session.MayFile(_session.FlightId!, Assert.Single(_jobs).PlanId, At(_t)));
+        _asked.Clear();
+        _jobs.Clear();
+        _session.Shutdown(At(_t));
+        Reopen();
+        _plugin = Off;
+        Connect(_t);
+        Second(3);
+        _session.Resume(_session.FlightId!, At(_t));
+        Second(40);
+        Assert.Equal("connectByHand", Step);
+        _plugin = Connected;
+        Feeds(NoPlan, 14);
+        Assert.Equal("filingUnknown", Step);
+        Assert.Empty(_asked);
+        Assert.Empty(_jobs);
+    }
+
+    [Fact]
+    public void Landed_while_away_it_ends_with_the_flight()
+    {
+        Cruise();
+        Leave();
+        Land();
+        Turn();
+        Assert.Equal(FlightStatus.Completed, Flight(_t).Status);
+        Assert.Null(Flight(_t).Away);
+        Assert.Null(Flight(_t).OffSince);
+        Assert.Empty(_asked);
+        Assert.NotEqual("current", AskState("disconnect"));
+        Assert.Empty(Told);
+    }
+}

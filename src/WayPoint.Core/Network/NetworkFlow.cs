@@ -6,6 +6,9 @@ using WayPoint.Core.Setup;
 
 namespace WayPoint.Core.Network;
 
+/// <summary>Who has a callsign on VATSIM: nobody, another pilot, this one, or it can't be told.</summary>
+public enum CallsignUse { Free, Taken, Own, CantTell }
+
 /// <summary>
 /// What one flight knows of the network, and what follows from it: the badge, the filing, its two checks and what
 /// the airports' ATIS say. Pure: no IO, no clock. The asks are <see cref="PlanFlow"/>'s.
@@ -28,6 +31,8 @@ public sealed class NetworkFlow(string flightId)
     private string? _forId;
     /// <summary>A fresh feed showed the pilot's ID not connected.</summary>
     private bool _absent;
+    /// <summary>The plan's callsign at the last feed, and whether another pilot had it: all that is kept of anybody else.</summary>
+    private (string? Callsign, bool Taken) _others;
 
     public string FlightId { get; } = flightId;
     /// <summary>The newest filing made after the plan, once one was seen.</summary>
@@ -35,9 +40,30 @@ public sealed class NetworkFlow(string flightId)
     public bool CheckPending { get; private set; }
     public DateTimeOffset? ParkedSince { get; private set; }
 
+    /// <summary>When the newest feed was read. One that VATSIM had not made anew does not count.</summary>
+    public DateTimeOffset? FeedAt => _feedAt;
+
     public bool Fresh(DateTimeOffset now) => _feedAt is { } at && now - at <= FreshFor;
     public bool OnlineNow(DateTimeOffset now) => Fresh(now) && _pilot is not null;
     public string? NetworkCallsign => _pilot?.Callsign;
+    public IReadOnlyList<NetworkController> Controllers => _controllers;
+    /// <summary>The plan on the pilot's connection, by the last feed.</summary>
+    public Filing? OwnPlan => _pilot?.Plan;
+    /// <summary>The squawk last assigned to the pilot; null for none.</summary>
+    public string? AssignedSquawk => _pilot?.AssignedTransponder is { Length: 4 } code && code != "0000" ? code : null;
+    /// <summary>A plan is filed under the pilot's ID and not attached to a connection.</summary>
+    public bool Prefiled => _prefile is not null;
+
+    /// <summary>Who has the plan's callsign, by the last feed. Another callsign than the plan's was not looked for.</summary>
+    public CallsignUse Use(string? callsign, DateTimeOffset now)
+    {
+        if (callsign is null || !Fresh(now)) return CallsignUse.CantTell;
+        if (callsign.Equals(_pilot?.Callsign, StringComparison.OrdinalIgnoreCase)) return CallsignUse.Own;
+        return !callsign.Equals(_others.Callsign, StringComparison.OrdinalIgnoreCase) ? CallsignUse.CantTell
+            : _others.Taken ? CallsignUse.Taken : CallsignUse.Free;
+    }
+
+    public static string TakenWords(string callsign) => $"{callsign} is already online, flown by someone else";
 
     public void CheckAgain() => CheckPending = true;
 
@@ -99,6 +125,7 @@ public sealed class NetworkFlow(string flightId)
                 _pilot = got.Value.Pilots.FirstOrDefault(p => p.Cid == id.Value);
                 _absent = _pilot is null;
                 _prefile = got.Value.Prefiles.FirstOrDefault(p => p.Cid == id.Value)?.Plan;
+                _others = (plan?.Callsign, got.Value.Pilots.Any(p => p.Cid != id.Value && p.Callsign.Equals(plan?.Callsign, StringComparison.OrdinalIgnoreCase)));
                 _controllers = got.Value.Controllers;
                 if (_pilot is not null)
                 {
@@ -176,13 +203,16 @@ public sealed class NetworkFlow(string flightId)
     private string? Expected(PlanSummary plan) => FiledFor(plan)?.Callsign ?? plan.Callsign;
 
     /// <summary>The callsign on the network against the filed one, and that a plan is attached.</summary>
-    public CheckView? CallsignCheck(PlanSummary? plan, bool connectSkipped)
+    /// <param name="now">Given, another pilot's use of the callsign is told before this one connects. Never for a check that is stored.</param>
+    public CheckView? CallsignCheck(PlanSummary? plan, bool connectSkipped, DateTimeOffset? now = null)
     {
         if (plan is null) return null;
+        CheckView? Before() => connectSkipped ? null
+            : now is { } at && Use(plan.Callsign, at) == CallsignUse.Taken ? new("callsign", "differs", TakenWords(plan.Callsign!))
+            : new("callsign", "waiting", "once connected");
         // A fresh feed without the pilot says they are not connected, whatever was seen earlier. The checks are frozen at
         // off blocks, so this answer is the one stored.
-        if (_absent) return connectSkipped ? null : new("callsign", "waiting", "once connected");
-        if (_connectedAs is null) return connectSkipped ? null : new("callsign", "waiting", "once connected");
+        if (_absent || _connectedAs is null) return Before();
         if (Expected(plan) is not { } expected) return new("callsign", "cantTell", "Can't tell: no callsign to compare with");
         if (!_connectedAs.Equals(expected, StringComparison.OrdinalIgnoreCase))
             return new("callsign", "differs", $"{_connectedAs} on VATSIM, {(FiledFor(plan)?.Callsign is null ? "planned" : "filed")} {expected}");

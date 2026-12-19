@@ -1,14 +1,19 @@
+using WayPoint.Core.Network;
 using WayPoint.Core.VPilot;
 
 namespace WayPoint.Core.Plans;
 
 /// <summary>What "Connect vPilot for me" shows on the connect and disconnect asks.</summary>
-public sealed record VPilotShown(VPilotCountdown? Counting, VPilotWords Words, bool HoldsDisconnect);
+/// <param name="Held">"Connect anyway" would start the countdown.</param>
+public sealed record VPilotShown(VPilotCountdown? Counting, VPilotWords Words, bool HoldsDisconnect, bool Held = false);
 
 public sealed partial class PlanFlow
 {
     /// <summary>Set by the session before the asks are read; null while wayPoint connects nothing.</summary>
     public VPilotShown? VPilot { get; set; }
+
+    /// <summary>The callsign, while another pilot is online with it. Set by the session before the asks are read.</summary>
+    public string? Taken { get; set; }
 
     /// <summary>The asks raised for a countdown or a stop, before their usual time.</summary>
     private bool _connectEarly, _disconnectEarly;
@@ -45,6 +50,8 @@ public sealed partial class PlanFlow
 
     private AskView VPilotAsk(AskId id, AskView view)
     {
+        if (id == AskId.Connect && view.ClosedAt is null && Taken is { } callsign && VPilot?.Counting is null)
+            return view with { Title = NetworkFlow.TakenWords(callsign), Line = "wayPoint looks again every 15 s.", Anyway = VPilot?.Held == true };
         if (VPilot is not { } shown || id is not (AskId.Connect or AskId.Disconnect)) return view;
         var connect = id == AskId.Connect;
         if (view.ClosedAt is not null) return view;

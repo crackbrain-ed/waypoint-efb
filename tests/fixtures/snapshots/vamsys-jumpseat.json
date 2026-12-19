@@ -321,7 +321,8 @@
     ],
     "vatsim": "saved",
     "airline": "saved",
-    "startTools": true
+    "startTools": true,
+    "chartsButton": true
   },
   "tools": [
     {

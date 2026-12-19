@@ -8,7 +8,7 @@ import { codeOf, wordsOf } from './PinFields.tsx';
 /** Up to 120 s in seconds, above that in whole minutes rounded up. */
 export const waitWords = (seconds: number) => `Wait ${seconds > 120 ? `${Math.ceil(seconds / 60)} min` : `${seconds} s`}, then try again.`;
 
-const asks = (n: number) => `${n} ${n === 1 ? 'ask is' : 'asks are'} waiting`;
+const waits = (n: number, what: string) => `${n} ${what}${n === 1 ? ' is' : 's are'} waiting`;
 
 /** The page while it is locked: the card and nothing of the flight. The PIN lives in this component's state only. */
 export function LockScreen({ lock, unlock }: { lock: LockState; unlock: (pin: string) => Promise<void> }) {
@@ -62,7 +62,8 @@ export function LockScreen({ lock, unlock }: { lock: LockState; unlock: (pin: st
               <p className="wp-field__error" id="unlock-error">{message}</p>
             </div>
             <button type="button" className="wp-button wp-button--primary" disabled={waiting || busy} onClick={() => void submit()}>Unlock</button>
-            {lock.asksWaiting > 0 && <p className="wp-field__help">{asks(lock.asksWaiting)}</p>}
+            {lock.asksWaiting > 0 && <p className="wp-field__help">{waits(lock.asksWaiting, 'ask')}</p>}
+            {!!lock.messagesWaiting && <p className="wp-field__help">{waits(lock.messagesWaiting, 'message')}</p>}
           </section>
         </div>
       </main>

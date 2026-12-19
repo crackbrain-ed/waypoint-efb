@@ -1,5 +1,7 @@
 using System.Runtime.InteropServices;
 using System.Security;
+using System.Text;
+using System.Xml;
 using Microsoft.Win32;
 using WayPoint.Core.Notifications;
 
@@ -24,14 +26,19 @@ internal sealed class WindowsToasts : IToastSender
     private readonly Dictionary<string, IntPtr> _shown = [];
     private readonly Action<string> _log;
     private readonly ActivatedHandler _handler;
+    private readonly Func<IntPtr> _find;
+    private readonly Func<IntPtr, Toast, IntPtr> _send;
     private IntPtr _notifier;
     private bool _broken;
 
     /// <param name="pressed">Gets the arguments of what was pressed, on a thread of Windows'.</param>
-    public WindowsToasts(Action<string> pressed, Action<string> log)
+    /// <param name="find">Windows' notifier; a test has its own.</param>
+    /// <param name="send">Shows one through it, and gives the notification.</param>
+    public WindowsToasts(Action<string> pressed, Action<string> log, Func<IntPtr>? find = null, Func<IntPtr, Toast, IntPtr>? send = null)
     {
         _log = log;
         _handler = new ActivatedHandler(pressed, log);
+        (_find, _send) = (find ?? Notifier, send ?? Send);
     }
 
     /// <summary>Erase everything: wayPoint's own key under HKCU goes; the next start writes it anew.</summary>
@@ -63,7 +70,7 @@ internal sealed class WindowsToasts : IToastSender
     /// <summary>The notification's XML: title and body, then the buttons. Every press comes back to wayPoint.</summary>
     internal static string Xml(Toast toast)
     {
-        static string E(string text) => SecurityElement.Escape(text) ?? "";
+        static string E(string text) => SecurityElement.Escape(Allowed(text)) ?? "";
         var actions = string.Concat(toast.Buttons.Select(b => $"<action content=\"{E(b.Label)}\" arguments=\"{E(b.Action)}\" activationType=\"foreground\"/>"));
         // A countdown is gone in seconds: it stays on the screen until then and never waits in the list.
         var scenario = toast.Kind == ToastKind.Countdown ? " scenario=\"reminder\"" : "";
@@ -72,35 +79,65 @@ internal sealed class WindowsToasts : IToastSender
             + (actions.Length > 0 ? $"<actions>{actions}</actions>" : "") + "</toast>";
     }
 
+    /// <summary>Without what XML does not allow: one such character, and Windows would not show the notification.</summary>
+    private static string Allowed(string text)
+    {
+        var kept = new StringBuilder(text.Length);
+        for (var i = 0; i < text.Length; i++)
+        {
+            if (XmlConvert.IsXmlChar(text[i])) kept.Append(text[i]);
+            else if (i + 1 < text.Length && XmlConvert.IsXmlSurrogatePair(text[i + 1], text[i])) kept.Append(text[i]).Append(text[++i]);
+        }
+        return kept.ToString();
+    }
+
+    private static bool Refusal(Exception e) => e is COMException or InvalidCastException or ArgumentException;
+
     public void Show(Toast toast)
     {
         lock (_gate)
         {
             if (_broken) return;
+            IntPtr notifier;
             try
             {
                 _ = RoInitialize(1);
-                var notifier = Notifier();
-                var notification = Create(Xml(toast));
-                try
-                {
-                    var n = (IToastNotification)Marshal.GetObjectForIUnknown(notification);
-                    var handler = Marshal.GetComInterfaceForObject(_handler, typeof(ITypedEventHandler));
-                    try { Check(n.AddActivated(handler, out _)); }
-                    finally { Marshal.Release(handler); }
-                    Check(((IToastNotifier)Marshal.GetObjectForIUnknown(notifier)).Show(notification));
-                    if (_shown.Remove(toast.Tag, out var old)) Marshal.Release(old);
-                    _shown[toast.Tag] = notification;
-                    notification = IntPtr.Zero;
-                }
-                finally { if (notification != IntPtr.Zero) Marshal.Release(notification); }
+                notifier = _find();
             }
-            catch (Exception e) when (e is COMException or InvalidCastException or ArgumentException)
+            catch (Exception e) when (Refusal(e))
             {
                 // Once broken, it says so once and stays quiet: the bar still has everything.
                 _broken = true;
                 _log($"Notifications are off: Windows refused them ({e.GetType().Name} {e.HResult:X8}).");
+                return;
             }
+            try
+            {
+                var notification = _send(notifier, toast);
+                if (_shown.Remove(toast.Tag, out var old)) Marshal.Release(old);
+                _shown[toast.Tag] = notification;
+            }
+            // Only this one: the next may be shown.
+            catch (Exception e) when (Refusal(e)) { _log($"A notification was not shown: Windows refused it ({e.GetType().Name} {e.HResult:X8})."); }
+        }
+    }
+
+    private IntPtr Send(IntPtr notifier, Toast toast)
+    {
+        var notification = Create(Xml(toast));
+        try
+        {
+            var n = (IToastNotification)Marshal.GetObjectForIUnknown(notification);
+            var handler = Marshal.GetComInterfaceForObject(_handler, typeof(ITypedEventHandler));
+            try { Check(n.AddActivated(handler, out _)); }
+            finally { Marshal.Release(handler); }
+            Check(((IToastNotifier)Marshal.GetObjectForIUnknown(notifier)).Show(notification));
+            return notification;
+        }
+        catch
+        {
+            Marshal.Release(notification);
+            throw;
         }
     }
 
@@ -284,6 +321,6 @@ internal sealed class WindowsToasts : IToastSender
 /// <summary>For a test run: nothing reaches Windows; each notification is written to the log.</summary>
 internal sealed class LoggedToasts(Action<string> log) : IToastSender
 {
-    public void Show(Toast toast) => log($"Notification ({toast.Kind}): {toast.Title} | {toast.Body} | {string.Join(", ", toast.Buttons.Select(b => b.Label))}");
+    public void Show(Toast toast) => log(toast.Kind == ToastKind.AtcMessage ? "Notification of an ATC message." : $"Notification ({toast.Kind}): {toast.Title} | {toast.Body} | {string.Join(", ", toast.Buttons.Select(b => b.Label))}");
     public void Hide(string tag) => log($"Notification taken away: {tag}");
 }

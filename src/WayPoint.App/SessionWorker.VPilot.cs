@@ -69,7 +69,11 @@ public sealed partial class SessionWorker
             parts.Link.Listen(s.ConnectsForMe);
             return s.VPilotTurn(now, parts.Clock.GetElapsedTime(_vpilotFrom), ScreenSeen(), parts.Link.State);
         });
-        if (due is not var (flightId, command)) return;
+        if (due is var (flightId, command)) await SendVPilot(parts, flightId, command);
+    }
+
+    private async Task SendVPilot(VPilotParts parts, string flightId, VPilotCommand command)
+    {
         var name = command.Connect ? "connect" : "disconnect";
         _log?.Invoke($"Asking vPilot to {name}.");
         using var limit = CancellationTokenSource.CreateLinkedTokenSource(_stop.Token);
@@ -83,6 +87,59 @@ public sealed partial class SessionWorker
             return true;
         });
     }
+
+    /// <summary>"Fly on from here". The page goes on at once: it does not wait for vPilot.</summary>
+    /// <param name="disconnect">The page said that this press also disconnects.</param>
+    public async Task<(CommandResult Result, Snapshot Snapshot)> FlyOnAsync(string id, bool disconnect)
+    {
+        var parts = _plans?.VPilot;
+        VPilotCommand? command = null;
+        var answer = await Command((s, now) =>
+        {
+            (var result, command) = s.FlyOn(id, disconnect && parts is not null, now,
+                parts?.Clock.GetElapsedTime(_vpilotFrom) ?? default, parts?.Link.State ?? new VPilotState.None());
+            return result;
+        });
+        if (command is not null) _ = DisconnectNow(parts!, id, command);
+        return answer;
+    }
+
+    private async Task DisconnectNow(VPilotParts parts, string id, VPilotCommand command)
+    {
+        try
+        {
+            await _vpilotTurn.WaitAsync(_stop.Token);
+            try { await SendVPilot(parts, id, command); }
+            finally { _vpilotTurn.Release(); }
+        }
+        catch (OperationCanceledException) { }
+        catch (Exception e) { _log?.Invoke($"Disconnecting vPilot failed: {e.GetType().Name}"); }
+    }
+
+    /// <summary>"Connect anyway", while another pilot is online with the callsign.</summary>
+    public Task<(CommandResult Result, Snapshot Snapshot)> ConnectAnywayAsync(string id) =>
+        Command((s, _) => s.ConnectAnyway(id));
+
+    /// <summary>A press in the bar of a time away. What it asks of vPilot goes at once, in a turn of its own.</summary>
+    public async Task<(CommandResult Result, Snapshot Snapshot)> AwayAsync(string id, AwayPress press)
+    {
+        var answer = await Command((s, now) => s.PressAway(id, press, now));
+        _ = PollVPilotAsync();
+        return answer;
+    }
+
+    /// <summary>The log names the kind and nothing else of a message.</summary>
+    private void WireMessages(VPilotParts parts) => parts.Link.Said = said => _work.Writer.TryWrite((s, now) =>
+    {
+        if (s.MessageArrived(said, now)) _log?.Invoke(said.Kind switch
+        {
+            MessageKind.Private => "An ATC message arrived (private).",
+            MessageKind.Radio => "An ATC message arrived (on frequency).",
+            _ => "An ATC message arrived (SELCAL).",
+        });
+    });
+
+    public Task<(CommandResult Result, Snapshot Snapshot)> ClearMessagesAsync(string id) => Command((s, _) => s.ClearMessages(id));
 
     /// <summary>"Stop", for the countdown the page showed.</summary>
     public Task<(CommandResult Result, Snapshot Snapshot)> StopVPilotAsync(string id, int round) =>

@@ -104,6 +104,21 @@ test('where wayPoint does not go on after its limit, filing by hand is the fille
   page.unmount();
 });
 
+test('the Connect step says who has the callsign, and before the countdown when that can\'t be told', () => {
+  const page = render(asking(during('vatsim-connect', 'filing'), 'connect', {
+    state: 'current', title: 'XAMPLE1 is already online, flown by someone else', line: 'wayPoint looks again every 15 s.', anyway: true,
+  }));
+  assert.deepEqual(openRow(page), ['connect']);
+  assert.equal(say(page), 'XAMPLE1 is already online, flown by someone else. wayPoint looks again every 15 s.');
+  assert.deepEqual(filled(page), ['Connect anyway']);
+  page.unmount();
+  const counting = render(asking(during('vatsim-connect', 'filing'), 'connect', {
+    state: 'current', title: 'Connecting as XAMPLE1', line: "Can't tell if XAMPLE1 is free: VATSIM's data can't be read. Press Stop to connect yourself.", countdown: { round: 1, secondsLeft: 9 },
+  }));
+  assert.equal(say(counting), "Can't tell if XAMPLE1 is free: VATSIM's data can't be read. Connecting as XAMPLE1.");
+  counting.unmount();
+});
+
 test('everything else is behind Other ways, with going on without the step last, and Escape closes it', async () => {
   const page = render(during('vamsys-window-stopped'));
   const ways = page.button('Other ways');

@@ -43,7 +43,7 @@ public sealed partial class FlightSession
             p.PressedBefore = booking is { Again: true } or { PressedAt: not null, RetryAt: not null };
             p.Handling = PegasusSaid(p.FlightId);
             p.VPilot = VPilotSaid(p.FlightId);
-            (p.Filing, p.FilingPressed) = (FilingStepOf(p.FlightId, p), _flight.State.Filing?.PressedAt is not null);
+            (p.Filing, p.FilingPressed) = (FilingStepOf(p.FlightId, p), FilingPressedNow);
             return p;
         }
     }
@@ -331,7 +331,7 @@ public sealed partial class FlightSession
             Vatsim = s.Vatsim is not null ? "saved" : s.VatsimSkipped ? "skipped" : "none",
             Airline = s.Airline is not null ? "saved" : s.AirlineSkipped ? "skipped" : "none",
             MakePlan = s.MakePlan, BookForMe = s.BookForMe, FileForMe = s.FileForMe,
-            ConnectForMe = s.ConnectForMe, HandlePegasus = s.HandlePegasus, StartTools = s.StartTools,
+            ConnectForMe = s.ConnectForMe, HandlePegasus = s.HandlePegasus, StartTools = s.StartTools, ChartsButton = s.ChartsButton,
         };
     }
 
@@ -354,13 +354,14 @@ public sealed partial class FlightSession
             : PlanRoute.Place(picked, _sample?.Latitude, _sample?.Longitude, _sample?.GroundSpeedKt,
                 _lastSampleAt ?? flight.StartedAt);
         var read = plan.ReadView;
+        plan.Taken = TakenCallsign(flight, plan, now);
         return view with
         {
             StaticId = plan.StaticId, Plan = plan.Plan,
             // The asks live in Prepare: a flight that moves, ends or waits for an answer has none to read for.
             // Any2GSX is no longer read then, so there is no status to give.
             PlanRead = flight is { Status: FlightStatus.Open, Active: false } ? read : read with { Status = null },
-            Place = place, Asks = plan.Asks(flight is { Status: FlightStatus.Open } && flight.Stages.Any(s => s.Stage == Stages.FlightStage.TaxiOut)), Checks = flight.Checks.Count > 0 ? Stored(flight.Checks) : LiveChecks(plan, flight), Loading = plan.Loading(),
+            Place = place, Asks = plan.Asks(flight is { Status: FlightStatus.Open } && flight.Stages.Any(s => s.Stage == Stages.FlightStage.TaxiOut)), Checks = flight.Checks.Count > 0 ? Stored(flight.Checks) : LiveChecks(plan, flight, now), Loading = plan.Loading(),
             Network = NetworkViewOf(flight, plan, now),
         };
     }

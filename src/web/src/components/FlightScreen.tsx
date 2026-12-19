@@ -8,6 +8,9 @@ import { PopupsContext, usePopups } from '../usePopups.ts';
 import { formatTime, hasPlan } from '../viewModel.ts';
 import { AskQueue } from './AskQueue.tsx';
 import { AirportCard } from './AirportCard.tsx';
+import { AtcCard } from './AtcCard.tsx';
+import { AwayAsk } from './AwayAsk.tsx';
+import { awayBar } from '../away.ts';
 import { PlanAskBar } from './PlanAskBar.tsx';
 import { PrepareSection } from './PrepareSections.tsx';
 import { SimAsk } from './SimAsk.tsx';
@@ -30,7 +33,8 @@ import { ProfileStrip, type ProbeState } from './ProfileStrip.tsx';
 import { EndConfirm, RecoveryDialog } from './RecoveryDialog.tsx';
 import { RecordSheet } from './RecordSheet.tsx';
 import { lastPosition, ResumeBoard } from './ResumeBoard.tsx';
-import { Toast, type ToastText } from './Toast.tsx';
+import type { ToastText } from './Toast.tsx';
+import { ToastContext } from '../useToast.ts';
 import { ToolsSheet } from './ToolsSheet.tsx';
 
 /** What is told of an ask wayPoint saw closed. The two Prepare ones are silent unless the flight is open: they close with it. */
@@ -59,8 +63,7 @@ export function FlightScreen({ snapshot, lost, answer, cancel, onDebrief, plan }
   const [probe, setProbe] = useState<ProbeState | null>(null);
   const [confirming, setConfirming] = useState<string | null>(null);
   const [answering, setAnswering] = useState<{ key: string; busy: boolean; error: string | null } | null>(null);
-  const [toast, setToast] = useState<ToastText | null>(null);
-  const toastTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
+  const showToast = useContext(ToastContext);
 
   const interruption = snapshot?.flight?.interruption ?? null;
   // One per question, so a confirm or an error never carries over to the next one.
@@ -131,12 +134,6 @@ export function FlightScreen({ snapshot, lost, answer, cancel, onDebrief, plan }
     }
   };
 
-  /** One toast at a time: the newest wins. */
-  const showToast = (next: ToastText) => {
-    setToast(next);
-    clearTimeout(toastTimer.current);
-    toastTimer.current = setTimeout(() => setToast(null), 4000);
-  };
 
   /** A refused clipboard says nothing: "Copied" would be untrue. */
   const copyText = async (text: string) => {
@@ -204,6 +201,7 @@ export function FlightScreen({ snapshot, lost, answer, cancel, onDebrief, plan }
     openAsks.current = { flightId: flight.id, ids: (flight.asks ?? []).filter((a) => a.state === 'current' || a.state === 'waiting').map((a) => a.id) };
   }, [snapshot]);
 
+
   const [front, setFront] = useState<string | null>(null);
   // An ask turning amber takes the bar from one brought forward by hand; another can be brought forward after that.
   const amber = !!snapshot?.flight?.asks?.some((a) => a.amber && (a.state === 'current' || a.state === 'waiting'));
@@ -240,13 +238,20 @@ export function FlightScreen({ snapshot, lost, answer, cancel, onDebrief, plan }
       ? <PlanAskBar item={queue.current} snapshot={snapshot!} busy={pressing || lost} lost={lost} post={(what) => void post(what)}
         onCopy={(text) => void copyText(text)} onBring={setFront} />
       : <SimAsk title={queue.current.title} onDismiss={() => dismiss(asked!.flightId)} />;
+  const away = snapshot && !interruption ? awayBar(snapshot) : null;
+  const awayAsk = away && !away.quiet
+    ? <AwayAsk bar={away} busy={pressing || lost} post={(what) => void post(what)} onCopy={(text) => void copyText(text)} /> : null;
   // A refused cancel is told in its dialog; on the page once the dialog has gone. One refusal at most, so the other
   // banner slot stays for what wayPoint has to say.
   const told = [refused, cancelOpen ? null : cancelRefused]
     .filter((r) => r && r.flightId === snapshot?.flight?.id)
     .slice(0, 1)
     .map((r) => ({ tone: 'needs-you' as const, icon: 'needs-you', title: r!.words, body: '' }));
-  const lines = usePageBanners(told, snapshot, lost, true);
+  const offSince = snapshot?.flight?.offSince;
+  const off = offSince ? [{ tone: 'needs-you' as const, icon: 'needs-you', title: `You are off VATSIM since ${formatTime(offSince)}.`, body: "wayPoint can't tell why." }] : [];
+  const lines = usePageBanners([...off, ...told], snapshot, lost, true);
+  const messages = snapshot?.flight?.messages;
+  const atc = messages && <AtcCard messages={messages} disabled={pressing || lost} onClear={() => void post({ type: 'clearMessages' })} />;
   const go = useContext(PlacesContext);
   const dispatch = dispatching(snapshot) && screen?.stage !== 'resume';
   const section = snapshot && screen?.section && (
@@ -263,8 +268,9 @@ export function FlightScreen({ snapshot, lost, answer, cancel, onDebrief, plan }
         <Header snapshot={snapshot} toolsOpen={sheet === 'tools'} onTools={(from) => openSheet('tools', from)}
           onTrack={snapshot?.flight?.network?.canTrack && !lost ? () => { if (!pressing) void post({ type: 'track' }); } : undefined} />
         {snapshot && screen && !dispatch && (
-          <ActionBar screen={screen} asks={{ bar: askBar, queue: queue && !interruption ? <AskQueue queue={queue} onBring={setFront} /> : null }} onRecord={(from) => openSheet('record', from)}
-            onCancel={cancellable ? askCancel : null}
+          <ActionBar screen={screen} asks={{ bar: askBar ?? awayAsk, queue: queue && !interruption ? <AskQueue queue={queue} onBring={setFront} /> : null }} onRecord={(from) => openSheet('record', from)}
+            onCancel={cancellable ? askCancel : null} said={away?.quiet ? { icon: 'globe', text: away.line } : null}
+            onLeave={snapshot.flight?.canStepAway && !lost ? () => { if (!pressing) void post({ type: 'away', press: 'leave' }); } : null}
             interruptedAt={interruption && !waiting ? formatTime(interruption.at) : null}
             waiting={waiting ? { disabled: state.busy, onEnd: () => ask(question), onCopy: lastPosition(snapshot) ? copy : null, error: state.error } : null} />
         )}
@@ -276,6 +282,7 @@ export function FlightScreen({ snapshot, lost, answer, cancel, onDebrief, plan }
               <h1 className="wp-visually-hidden" tabIndex={-1}>{screen.title}</h1>
               {/* A plan that is not the flight as it was typed is the one thing that stands over the ticket. */}
               {screen.section?.kind === 'differ' && section}
+              {atc}
               <DispatchRun snapshot={snapshot} busy={pressing || lost} lost={lost} queue={queue!} front={front} onFront={setFront} post={(what) => void post(what)}
                 onCopy={(text) => void copyText(text)} onStop={cancellable && !lost ? askCancel : null} onRecord={(from) => openSheet('record', from)}
                 onFlows={() => go('flows')} onDismissSim={() => { if (asked) dismiss(asked.flightId); }} />
@@ -299,7 +306,8 @@ export function FlightScreen({ snapshot, lost, answer, cancel, onDebrief, plan }
                 )}
               </div>
               <div className="wp-board__aside">
-                {(screen.ahead || !!screen.aheadList?.length) && <Ahead text={screen.ahead} items={screen.aheadList} />}
+                {atc}
+                {(screen.ahead || !!screen.aheadList?.length) && <Ahead text={screen.ahead} items={screen.aheadList} measure={screen.atcMeasure} />}
                 {screen.card && screen.stage !== 'resume' && <AirportCard card={screen.card} />}
               </div>
             </div>
@@ -319,7 +327,7 @@ export function FlightScreen({ snapshot, lost, answer, cancel, onDebrief, plan }
                 onResume={() => send('resume')} onEnd={() => ask(question)} />)}
           </>
         )}
-        <Toast toast={toast} onDismiss={() => setToast(null)} />
+
       </div>
     </PopupsContext.Provider>
   );

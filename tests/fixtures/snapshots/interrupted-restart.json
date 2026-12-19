@@ -985,7 +985,8 @@
     "airline": "none",
     "fileForMe": true,
     "connectForMe": true,
-    "startTools": true
+    "startTools": true,
+    "chartsButton": true
   },
   "tools": []
 }

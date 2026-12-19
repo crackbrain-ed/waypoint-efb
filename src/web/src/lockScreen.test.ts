@@ -36,6 +36,15 @@ test('one ask is said in the singular and none is not said', () => {
   page.unmount();
 });
 
+test('waiting messages are only counted, under the asks', () => {
+  const page = render(load('climb'), { lock: lock({ asksWaiting: 2, messagesWaiting: 1 }) });
+  const lines = () => page.all('.wp-field__help').map((l) => l.textContent);
+  assert.deepEqual(lines(), ['2 asks are waiting', '1 message is waiting']);
+  page.update(load('climb'), false, lock({ messagesWaiting: 3 }));
+  assert.deepEqual(lines(), ['3 messages are waiting']);
+  page.unmount();
+});
+
 test('Enter unlocks with the typed PIN, a wrong one says so and clears the field', async () => {
   const tried: string[] = [];
   const page = render(null, {

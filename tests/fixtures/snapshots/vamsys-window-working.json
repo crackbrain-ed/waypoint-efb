@@ -347,7 +347,8 @@
     "vatsim": "saved",
     "airline": "saved",
     "bookForMe": true,
-    "startTools": true
+    "startTools": true,
+    "chartsButton": true
   },
   "tools": [
     {

@@ -18,6 +18,8 @@ The texts below were copied from the packages themselves or from their official 
 | scheduler | 0.28.0 | the page, `wwwroot\assets` | MIT | 7 |
 | qrcode-generator | 2.0.4 | the page, `wwwroot\assets` | MIT | 7 |
 | OurAirports data | trimmed copy | inside `WayPoint.Core.dll` | public domain | 8 |
+| VATSpy Data Project | v2612.1, adapted | inside `WayPoint.Core.dll` (`sectors.json.gz`) | CC BY-SA 4.0 | 8 |
+| SimAware TRACON Project | v1.2.16, adapted | inside `WayPoint.Core.dll` (`sectors.json.gz`) | CC BY-SA 4.0 | 8 |
 
 No fonts are shipped: the page uses fonts installed on the PC. vPilot's own library is not shipped: wayPoint's plugin (`vpilot-plugin\WayPoint.VPilotPlugin.dll`) only refers to the copy that comes with vPilot.
 
@@ -6256,5 +6258,7 @@ SOFTWARE.
 ## 8. Data
 
 **OurAirports** (https://ourairports.com/data/). A trimmed copy of the airport and country lists. OurAirports says: "All data is released to the Public Domain, and comes with no guarantee of accuracy or fitness for use."
+
+**VATSpy Data Project** v2612.1 (https://github.com/vatsimnetwork/vatspy-data-project) and **SimAware TRACON Project** v1.2.16 (https://github.com/vatsimnetwork/simaware-tracon-project), by their contributors, each under Creative Commons Attribution-ShareAlike 4.0 International (https://creativecommons.org/licenses/by-sa/4.0/). Adapted: trimmed and merged into one file, `sectors.json.gz`, by `tools/sectors/build-sectors.mjs` in wayPoint's repository. That file stays under CC BY-SA 4.0; it is not covered by wayPoint's licence. The full licence text is in `sectors.LICENSE.txt` in the program folder, and beside the data in the repository.
 
 **adsb.lol** (https://www.adsb.lol/). Not shipped; read while wayPoint runs, when no Flightradar24 key is set. It is made available under the Open Database License (ODbL) v1.0: https://opendatacommons.org/licenses/odbl/1-0/

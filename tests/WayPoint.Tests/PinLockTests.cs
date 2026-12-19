@@ -12,7 +12,7 @@ public class PinLockTests
     {
         public InMemoryPinStore Store { get; } = new();
         public ManualClock Clock { get; } = new();
-        public int Asks;
+        public int Asks, Messages;
         public PinLock Lock { get; private set; }
         public InMemoryDeviceStore Devices { get; } = new();
         // A null PIN means no PIN is set; the default is the test's own.
@@ -20,7 +20,7 @@ public class PinLockTests
         {
             if (pin == "") pin = Pin;
             if (pin is not null) { Store.Record = Pins.Cheap(pin, minutes); Store.State = PinFile.Held; }
-            Lock = new PinLock(Store, Clock, () => Asks, Devices);
+            Lock = new PinLock(Store, Clock, () => Asks, Devices, () => Messages);
         }
         /// <summary>A new program run on the same files.</summary>
         public void Restart() => Lock = new PinLock(Store, Clock, () => Asks, Devices);
@@ -101,9 +101,11 @@ public class PinLockTests
     [Fact]
     public async Task Asks_are_counted_only_for_a_locked_caller()
     {
-        var box = new Lockbox { Asks = 2 };
-        Assert.Equal(2, box.Lock.Status(null).AsksWaiting);
-        Assert.Equal(0, box.Lock.Status(await box.Unlocked()).AsksWaiting);
+        var box = new Lockbox { Asks = 2, Messages = 3 };
+        Assert.Equal((2, 3), (box.Lock.Status(null).AsksWaiting, box.Lock.Status(null).MessagesWaiting));
+        var open = box.Lock.Status(await box.Unlocked());
+        Assert.Equal((0, 0), (open.AsksWaiting, open.MessagesWaiting));
+        Assert.Equal(0, box.Lock.DeviceStatus(null, "10.0.0.5").MessagesWaiting);
     }
 
     [Fact]

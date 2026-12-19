@@ -9,7 +9,8 @@ public sealed record Filing(
 
 public sealed record NetworkPilot(string Cid, string Callsign, string? Transponder, string? AssignedTransponder, Filing? Plan);
 public sealed record NetworkPrefile(string Cid, Filing Plan);
-public sealed record NetworkController(string Callsign, string Frequency);
+/// <param name="Facility">VATSIM's number for the kind of position: 0 observes, 1 to 6 control.</param>
+public sealed record NetworkController(string Callsign, string Frequency, int? Facility = null);
 public sealed record NetworkAtis(string Callsign, string? Letter, string Text);
 
 /// <param name="UpdatedAt">The feed's own stamp: a feed that stops moving is old.</param>

@@ -18,6 +18,7 @@ public sealed class VPilotPipe : IVPilotLink, IDisposable
     private CancellationTokenSource? _listening;
     private NamedPipeServerStream? _attached;
     private VPilotState _state = new VPilotState.None();
+    private int _speaks;
     private readonly Dictionary<int, TaskCompletionSource<VPilotAnswer>> _waiting = [];
     private readonly SemaphoreSlim _writing = new(1, 1);
     private int _number;
@@ -28,7 +29,11 @@ public sealed class VPilotPipe : IVPilotLink, IDisposable
 
     public Action Changed { get; set; } = () => { };
 
+    public Action<AtcSaid> Said { get; set; } = _ => { };
+
     public VPilotState State { get { lock (_gate) return _state; } }
+
+    public int Speaks { get { lock (_gate) return _speaks; } }
 
     private static SecurityIdentifier User()
     {
@@ -111,8 +116,8 @@ public sealed class VPilotPipe : IVPilotLink, IDisposable
                 if (b != (byte)'\n')
                 {
                     line.Add(b);
-                    // UTF-8 takes four bytes a character at most.
-                    if (line.Count > VPilotProtocol.Longest * 4) { Malformed(); return; }
+                    // UTF-8 takes four bytes a character at most; a message's line is ASCII.
+                    if (line.Count > (Speaks >= 2 ? VPilotProtocol.LongestMessage : VPilotProtocol.Longest * 4)) { Malformed(); return; }
                     continue;
                 }
                 var message = VPilotProtocol.FromPlugin(Encoding.UTF8.GetString([.. line]).TrimEnd('\r'));
@@ -120,7 +125,16 @@ public sealed class VPilotPipe : IVPilotLink, IDisposable
                 // The hello comes first and once.
                 if (message is null || greeted == (message.Kind == "hello")) { Malformed(); return; }
                 greeted = true;
+                if (message.Kind is "pm" or "radio" or "selcal")
+                {
+                    if (Speaks < 2) { Malformed(); return; }
+                    Said(new(message.Kind switch { "pm" => MessageKind.Private, "radio" => MessageKind.Radio, _ => MessageKind.Selcal },
+                        message.Callsign!, message.Frequency, message.Text));
+                    continue;
+                }
                 Take(message);
+                // Only a plugin of version 2 knows the line: one of version 1 would drop the link.
+                if (message.Kind == "hello" && Speaks >= 2) await WriteAsync(pipe, VPilotProtocol.Listen(), ct);
             }
         }
     }
@@ -135,7 +149,9 @@ public sealed class VPilotPipe : IVPilotLink, IDisposable
             switch (message.Kind)
             {
                 case "hello":
-                    _state = message.Number == VPilotProtocol.Version ? new VPilotState.Disconnected() : new VPilotState.Old();
+                    var known = message.Number is >= VPilotProtocol.Oldest and <= VPilotProtocol.Version;
+                    _state = known ? new VPilotState.Disconnected() : new VPilotState.Old();
+                    _speaks = known ? message.Number : 0;
                     break;
                 case "connected" when _state is not VPilotState.Old:
                     _state = new VPilotState.Connected(message.Callsign!, message.Type);
@@ -165,7 +181,7 @@ public sealed class VPilotPipe : IVPilotLink, IDisposable
         lock (_gate)
         {
             changed = _state is not VPilotState.None;
-            _state = new VPilotState.None();
+            (_state, _speaks) = (new VPilotState.None(), 0);
             waiting = [.. _waiting.Values];
             _waiting.Clear();
         }
@@ -173,23 +189,28 @@ public sealed class VPilotPipe : IVPilotLink, IDisposable
         if (changed) Changed();
     }
 
+    private async Task WriteAsync(NamedPipeServerStream pipe, string line, CancellationToken ct)
+    {
+        await _writing.WaitAsync(ct);
+        try { await pipe.WriteAsync(Encoding.UTF8.GetBytes(line + "\n"), ct); }
+        finally { _writing.Release(); }
+    }
+
     public async Task<VPilotAnswer> SendAsync(VPilotCommand command, CancellationToken ct)
     {
         var answer = new TaskCompletionSource<VPilotAnswer>(TaskCreationOptions.RunContinuationsAsynchronously);
         NamedPipeServerStream pipe;
-        int n;
+        int n, speaks;
         lock (_gate)
         {
             if (_attached is null || _state is VPilotState.None or VPilotState.Old) return VPilotAnswer.NoAnswer;
-            (pipe, n) = (_attached, ++_number);
+            (pipe, n, speaks) = (_attached, ++_number, _speaks);
             _waiting[n] = answer;
         }
-        var line = command.Connect ? VPilotProtocol.Connect(n, command.Callsign!, command.Type!) : VPilotProtocol.Disconnect(n);
+        var line = command.Connect ? VPilotProtocol.Connect(n, command.Callsign!, command.Type!, speaks >= 2 ? command.Selcal : null) : VPilotProtocol.Disconnect(n);
         try
         {
-            await _writing.WaitAsync(ct);
-            try { await pipe.WriteAsync(Encoding.UTF8.GetBytes(line + "\n"), ct); }
-            finally { _writing.Release(); }
+            await WriteAsync(pipe, line, ct);
             return await answer.Task.WaitAsync(ct);
         }
         catch (Exception e) when (e is OperationCanceledException or IOException or ObjectDisposedException or InvalidOperationException)

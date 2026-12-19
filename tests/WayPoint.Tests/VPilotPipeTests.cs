@@ -127,12 +127,137 @@ public sealed class VPilotPipeTests : IDisposable
     {
         _pipe.Listen(true);
         var client = await Client();
-        await Write(client, "hello 2\n");
+        await Write(client, "hello 3\n");
         await Until(() => _pipe.State is VPilotState.Old);
         await Write(client, "connected XAMPLE1 XTWN\n");
         Assert.Equal(VPilotAnswer.NoAnswer, await _pipe.SendAsync(new(true, "XAMPLE1", "XTWN"), default));
         Assert.IsType<VPilotState.Old>(_pipe.State);
+        Assert.Equal(0, _pipe.Speaks);
     }
+
+    private static async Task<string> Read(Stream from)
+    {
+        var buffer = new byte[256];
+        var read = await from.ReadAsync(buffer).AsTask().WaitAsync(TimeSpan.FromSeconds(5));
+        return Encoding.UTF8.GetString(buffer, 0, read);
+    }
+
+    [Fact]
+    public async Task A_plugin_of_version_1_connects_and_disconnects_as_before_and_is_sent_no_new_line()
+    {
+        _pipe.Listen(true);
+        var client = await Client();
+        await Write(client, "hello 1\ndisconnected\n");
+        await Until(() => _pipe.State is VPilotState.Disconnected);
+        Assert.Equal(1, _pipe.Speaks);
+        // The first thing it reads is the command, as version 1 knows it: no listen and no SELCAL.
+        var sent = _pipe.SendAsync(new(true, "WPT101", "XTWN", "ABCD"), default);
+        Assert.Equal("connect 1 WPT101 XTWN\n", await Read(client));
+        await Write(client, "taken 1\nconnected WPT101 XTWN\n");
+        Assert.Equal(VPilotAnswer.Taken, await sent);
+        await Until(() => _pipe.State == new VPilotState.Connected("WPT101", "XTWN"));
+        sent = _pipe.SendAsync(new(false), default);
+        Assert.Equal("disconnect 2\n", await Read(client));
+        await Write(client, "taken 2\ndisconnected\n");
+        Assert.Equal(VPilotAnswer.Taken, await sent);
+        await Until(() => _pipe.State is VPilotState.Disconnected);
+    }
+
+    [Fact]
+    public async Task A_message_from_a_plugin_of_version_1_drops_the_link()
+    {
+        var said = new ConcurrentQueue<AtcSaid>();
+        _pipe.Said = said.Enqueue;
+        _pipe.Listen(true);
+        var client = await Client();
+        await Write(client, "hello 1\ndisconnected\npm EDDF_APP secretwords\n");
+        await Until(() => _log.Any());
+        await Until(() => _pipe.State is VPilotState.None);
+        Assert.Empty(said);
+        Assert.All(_log, line => Assert.DoesNotContain("secretwords", line));
+    }
+
+    [Fact]
+    public async Task A_plugin_of_version_2_is_asked_to_listen_and_its_messages_leave_no_trace_in_the_log()
+    {
+        var said = new ConcurrentQueue<AtcSaid>();
+        var commands = new ConcurrentQueue<string>();
+        _pipe.Said = said.Enqueue;
+        _pipe.Listen(true);
+        var plugin = Plugin((m, answer) =>
+        {
+            commands.Enqueue($"{m.Kind} {m.Selcal}");
+            answer(VPilotProtocol.Taken(m.Number));
+        });
+        await Until(() => _pipe.Speaks == 2);
+        var text = "secretwords " + new string('\u98de', 260);
+        // It is asked a moment after its hello: until then it sends none.
+        await Until(() =>
+        {
+            plugin.Say(VPilotProtocol.Private("EDDF_APP", text));
+            return !said.IsEmpty;
+        });
+        Assert.Equal(new AtcSaid(MessageKind.Private, "EDDF_APP", null, text), said.First());
+        plugin.Say(null);
+        plugin.Say(VPilotProtocol.Radio("WPT101", [20805], "EDDF_APP", "WPT101 secretwords"));
+        plugin.Say(VPilotProtocol.Selcal([20805], "EDGG_CTR"));
+        await Until(() => said.Any(s => s.Kind == MessageKind.Selcal));
+        Assert.Equal(new AtcSaid(MessageKind.Radio, "EDDF_APP", 20805, "WPT101 secretwords"), said.Single(s => s.Kind == MessageKind.Radio));
+        Assert.Equal(VPilotAnswer.Taken, await _pipe.SendAsync(new(true, "WPT101", "XTWN", "ABCD"), default));
+        Assert.Equal(["connect ABCD"], commands);
+        Assert.Empty(_log);
+    }
+
+    [Fact]
+    public async Task The_plugin_sends_no_message_to_a_wayPoint_that_did_not_ask()
+    {
+        // As wayPoint 1.0.5, put back after 1.0.6: it reads the hello and sends nothing.
+        using var server = new NamedPipeServerStream(_name, PipeDirection.InOut, 1, PipeTransmissionMode.Byte, PipeOptions.Asynchronous);
+        var waiting = server.WaitForConnectionAsync();
+        var plugin = Plugin(owner: (SecurityIdentifier)server.GetAccessControl().GetOwner(typeof(SecurityIdentifier))!);
+        await waiting.WaitAsync(TimeSpan.FromSeconds(5));
+        var got = "";
+        while (!got.Contains("disconnected\n")) got += await Read(server);
+        plugin.Say(VPilotProtocol.Private("EDDF_APP", "secretwords"));
+        plugin.State(VPilotProtocol.Connected("WPT101", null));
+        while (!got.Contains("connected WPT101 -\n")) got += await Read(server);
+        Assert.Equal("hello 2\ndisconnected\nconnected WPT101 -\n", got);
+    }
+
+    [Fact]
+    public async Task A_wayPoint_that_does_not_read_holds_no_message_back_and_the_oldest_go()
+    {
+        using var server = new NamedPipeServerStream(_name, PipeDirection.InOut, 1, PipeTransmissionMode.Byte, PipeOptions.Asynchronous, 64, 64);
+        var waiting = server.WaitForConnectionAsync();
+        var plugin = Plugin(owner: (SecurityIdentifier)server.GetAccessControl().GetOwner(typeof(SecurityIdentifier))!);
+        await waiting.WaitAsync(TimeSpan.FromSeconds(5));
+        var got = "";
+        while (!got.Contains("disconnected\n")) got += await Read(server);
+        await Write(server, "listen 2\n");
+        // It is heard a moment after it is written.
+        while (!got.Contains("heard"))
+        {
+            plugin.Say(VPilotProtocol.Private("EDDF_APP", "heard"));
+            using var soon = new CancellationTokenSource(100);
+            try { got += Encoding.UTF8.GetString(await ReadSome(server, soon.Token)); } catch (OperationCanceledException) { }
+        }
+        var text = new string('x', 250);
+        var took = System.Diagnostics.Stopwatch.StartNew();
+        for (var i = 0; i < 200; i++) plugin.Say(VPilotProtocol.Private("EDDF_APP", $"{i} {text}"));
+        Assert.InRange(took.ElapsedMilliseconds, 0, 1000);
+        while (!got.Contains(" 199%20")) got += await Read(server);
+        Assert.DoesNotContain(" 100%20", got);
+    }
+
+    private static async Task<byte[]> ReadSome(Stream from, CancellationToken ct)
+    {
+        var some = new byte[4096];
+        return some[..await from.ReadAsync(some, ct)];
+    }
+
+    [Fact]
+    public void A_message_written_out_says_nothing_of_itself() =>
+        Assert.Equal("AtcSaid", $"{new AtcSaid(MessageKind.Private, "EDDF_APP", null, "secretwords")}");
 
     [Fact]
     public async Task A_command_nobody_answers_ends_with_the_token_or_the_link()
@@ -186,7 +311,8 @@ public sealed class VPilotPipeTests : IDisposable
             .Where(m => m.Parent.Kind == HandleKind.TypeReference)
             .Where(m => meta.GetString(meta.GetTypeReference((TypeReferenceHandle)m.Parent).Name) == "IBroker")
             .Select(m => meta.GetString(m.Name)).Order(StringComparer.Ordinal).ToArray();
-        Assert.Equal(["RequestConnect", "RequestDisconnect", "add_NetworkConnected", "add_NetworkDisconnected", "add_SessionEnded"], called);
+        Assert.Equal(["RequestConnect", "RequestDisconnect", "add_NetworkConnected", "add_NetworkDisconnected", "add_PrivateMessageReceived",
+            "add_RadioMessageReceived", "add_SelcalAlertReceived", "add_SessionEnded"], called);
         // The installer knows its own file by this.
         Assert.Equal("wayPoint", System.Diagnostics.FileVersionInfo.GetVersionInfo(dll).ProductName);
         // Its API is vPilot's own file: none of it is shipped.

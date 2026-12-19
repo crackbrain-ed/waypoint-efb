@@ -9,8 +9,8 @@ public enum FilingAt
     Checking, Working, Pressed,
     // Waits for the pilot, then goes on.
     SignedOut, RobotCheck,
-    // Stopped before a window; Unread and Checking go on by themselves once the feed is read.
-    OtherFiling, ChecksDiffer, NoText, TextDiffers, Unread,
+    // Stopped before a window; Unread, Checking and StillConnected (its Label is the callsign) go on by themselves with the feed.
+    OtherFiling, ChecksDiffer, NoText, TextDiffers, Unread, StillConnected,
     // Stopped.
     Differs, Missing, PageError, NoButton, ButtonOff, PageChanged,
     NoAnswer, NoLongerFits, NotRecorded, Closed, NoRuntime, CantTell,

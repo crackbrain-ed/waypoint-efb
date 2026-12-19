@@ -78,6 +78,24 @@ public sealed partial class PlanSessionTests : IDisposable
     }
 
     [Fact]
+    public void Alerts_are_gone_with_the_flight_and_after_a_restart()
+    {
+        void Raise() => _session.Alerts.Raise(new("off", WayPoint.Core.Notifications.ToastKind.OffVatsim, "Title", "Body", At(0)));
+        _session.Start(Offline, At(0));
+        Assert.Null(Flight().Alerts);
+        Raise();
+        Assert.Equal("off", Assert.Single(Flight().Alerts!).Id);
+        Assert.Equal(CommandResult.Ok, _session.Cancel(_session.FlightId!, At(1)));
+        Assert.Null(_session.Alerts.View(false));
+        Raise();
+        _session.Start(Offline, At(2));
+        Assert.Null(Flight().Alerts);
+        Raise();
+        Reopen();
+        Assert.Null(_session.Alerts.View(false));
+    }
+
+    [Fact]
     public void Start_reads_only_for_a_plan_chosen_on_Fly()
     {
         _session.Start(Offline, At(0));

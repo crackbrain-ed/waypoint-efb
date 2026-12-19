@@ -62,14 +62,24 @@ test('MSFS at the same airport: nothing extra', async () => {
 });
 
 test('MSFS at another airport: said on the row, under From and beside Dispatch, and Dispatch stays on', async () => {
+  const said = 'vAMSYS has you at XEXA. Your aircraft stands at XEXC. No flight from XEXC on vAMSYS.';
   const { page } = await fly({ at: 'XEXC' });
-  assert.deepEqual(warnings(page), ['Your aircraft in MSFS is at XEXC. Start at XEXA instead.', 'MSFS is at XEXC']);
+  assert.deepEqual(warnings(page), [said, 'MSFS is at XEXC']);
   await pick(page);
   assert.deepEqual(warnings(page), [
-    'Your aircraft in MSFS is at XEXC. Start at XEXA instead.', 'MSFS is at XEXC', 'Your aircraft in MSFS is at XEXC. This flight leaves from XEXA.',
+    said, 'MSFS is at XEXC', 'Your aircraft in MSFS is at XEXC. This flight leaves from XEXA.',
   ]);
   assert.equal(page.find('.fx-dispatch').getAttribute('aria-disabled'), 'false');
   page.unmount();
+});
+
+test('no flight from there is said only of a list read whole that has none', async () => {
+  const short = 'vAMSYS has you at XEXA. Your aircraft stands at XEXC.';
+  for (const view of [{ cut: true }, { at: 'reading' as const }, { flights: [{ ...ready.flights[0], from: 'XEXC' }] }]) {
+    const { page } = await fly({ at: 'XEXC' }, view);
+    assert.equal(warnings(page)[0], short, JSON.stringify(view).slice(0, 40));
+    page.unmount();
+  }
 });
 
 test('MSFS off, in its menu, loading, or at no known airport: no warning, and no guess', async () => {

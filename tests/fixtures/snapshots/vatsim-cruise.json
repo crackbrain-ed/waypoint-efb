@@ -891,7 +891,8 @@
           "altitudeFt": 3500,
           "minutesFromTakeOff": 32.5
         }
-      ]
+      ],
+      "charts": "https://charts.navigraph.com/flights/import?route=XEXA%20XAMPL1A%20XAAAB%20DCT%20XAAAC%20XAAAD%20XAAAE%20XAMPL2B%20XEXB"
     },
     "planRead": {
       "state": "idle",
@@ -1120,7 +1121,34 @@
       "gsx",
       "any2gsx",
       "vpilot"
-    ]
+    ],
+    "alerts": [
+      {
+        "id": "atc:on:SUEO_FSS:1768039320",
+        "kind": "atcOnline",
+        "title": "SUEO_FSS is online",
+        "body": "126.700 \u00B7 on your route, you are likely in it",
+        "at": "2026-01-10T10:02:00\u002B00:00"
+      }
+    ],
+    "atc": {
+      "state": "ok",
+      "why": null,
+      "hereKnown": true,
+      "here": [
+        {
+          "callsign": "SUEO_FSS",
+          "name": "Montevideo",
+          "frequency": "126.700",
+          "distanceNm": null,
+          "minutes": null,
+          "atArrival": false
+        }
+      ],
+      "next": [],
+      "nearUnplaced": []
+    },
+    "canStepAway": true
   },
   "values": {
     "aircraft": {
@@ -1242,7 +1270,8 @@
     ],
     "vatsim": "saved",
     "airline": "none",
-    "startTools": true
+    "startTools": true,
+    "chartsButton": true
   },
   "tools": [
     {

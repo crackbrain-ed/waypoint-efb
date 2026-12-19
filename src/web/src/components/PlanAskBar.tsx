@@ -119,8 +119,8 @@ export function usePlanAsk({ item, snapshot, busy, lost, post, onCopy, onBring }
     const copy = network?.filing.copy?.map((v): Fact => [v.name, v.value]);
     // The way round, where wayPoint needs the pilot: the airline's site in the browser. Not once the plan may be filed: it would be filed twice.
     const site: AskAction = { words: myselfWords, icon: 'external', disabled: busy, go: () => post({ type: 'filingOpen', site: true }) };
-    // At wayPoint's own limit nothing has to be done: it files by itself after that.
-    if (ask.window === 'limited') {
+    // Nothing is to be pressed here: at wayPoint's own limit, or while the pilot is still connected under another callsign.
+    if (ask.window === 'limited' || (ask.window === 'waiting' && !ask.open)) {
       return { ...shared, line: ask.line, facts: copy, onCopy, close: 'wayPoint will see it', actions: network?.filing.canOpen ? [skip, site] : [skip] };
     }
     return {
@@ -206,7 +206,10 @@ export function usePlanAsk({ item, snapshot, busy, lost, post, onCopy, onBring }
   }
   if (ask.id === 'connect') {
     const { callsign = null, type = null } = network?.connect ?? {};
-    const line = ask.said ? ask.line : callsign && type ? 'Paste both in vPilot, then press Connect.'
+    if (ask.anyway) {
+      return { ...shared, line: ask.line, actions: [skip, { words: 'Connect anyway', primary: true, disabled: busy, go: () => post({ type: 'connectAnyway' }) }] };
+    }
+    const line = ask.said || ask.anyway === false ? ask.line : callsign && type ? 'Paste both in vPilot, then press Connect.'
       : callsign ? 'Paste the callsign in vPilot, then press Connect.'
         : type ? 'Paste the type in vPilot with your callsign, then press Connect.' : 'Press Connect in vPilot.';
     return {

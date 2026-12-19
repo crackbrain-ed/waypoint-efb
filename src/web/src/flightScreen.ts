@@ -37,7 +37,7 @@ export interface AlsoRow {
   /** A check: the value is its state word. */
   status?: 'ok' | 'waiting' | 'needs-you';
 }
-export interface AheadItem { icon: string; name: string; note: string; when?: string; min?: string }
+export interface AheadItem { icon: string; name: string; note: string; when?: string; min?: string; /** An ATC row, before the route's own. */ atc?: true }
 export type Section =
   | { kind: 'plan'; title: string; check: string | null; warn?: string; facts: { name: string; icon: string; value: string; small?: string }[] }
   | {
@@ -57,6 +57,8 @@ export interface Screen {
   saved: boolean;
   section?: Section;
   aheadList?: AheadItem[];
+  /** How the ATC rows among them are found. */
+  atcMeasure?: Measure;
   /** The departure or arrival airport as VATSIM has it. */
   card?: AirportCard;
 }

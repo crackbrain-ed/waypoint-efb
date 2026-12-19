@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict';
 import { after, test } from 'node:test';
 import { act, close, createElement, createRoot, document, render, source, type Page, window } from './testing/dom.ts';
-import type { Debrief } from './state.ts';
+import type { LockState } from './answer.ts';
+import type { Debrief, FlightAlert } from './state.ts';
 import { load, loadDebrief } from './testing/snapshots.ts';
 
 after(close);
@@ -47,6 +48,74 @@ test('the sim ask closes when the sim connects, with a toast for four seconds', 
   assert.equal(page.all('.wp-toast').length, 1);
   act(() => t.mock.timers.tick(1));
   assert.equal(page.all('.wp-toast').length, 0);
+  page.unmount();
+});
+
+test('an alert is a toast of its title, once, and none is told of what was there as the page opened', (t) => {
+  t.mock.timers.enable({ apis: ['setTimeout'] });
+  const alert = (id: string, kind: FlightAlert['kind'], title: string): FlightAlert => ({ id, kind, title, body: 'Not shown here', at: '2026-01-10T10:00:00Z' });
+  const climb = load('climb');
+  const withAlerts = (...alerts: FlightAlert[]) => ({ ...climb, flight: { ...climb.flight!, alerts } });
+  const old = alert('old', 'atcOnline', 'EDDM_TWR is online');
+  const page = render(withAlerts(old));
+  assert.equal(page.all('.wp-toast').length, 0);
+  const off = alert('off', 'offVatsim', 'You are off VATSIM');
+  page.update(withAlerts(off, alert('next', 'atcAhead', 'ATC ahead in 10 min'), old));
+  assert.equal(page.text('.wp-toast__title'), 'You are off VATSIM');
+  assert.equal(page.all('.wp-toast__body').length, 0);
+  act(() => t.mock.timers.tick(4000));
+  page.update(withAlerts(off, old));
+  assert.equal(page.all('.wp-toast').length, 0);
+  page.unmount();
+});
+
+test('an alert is told on every page, never on the lock screen, and not again after the unlock', () => {
+  const alert = (id: string, title: string): FlightAlert => ({ id, kind: 'atcMessage', title, body: '', at: '2026-01-10T10:00:00Z' });
+  const climb = load('climb');
+  const withAlerts = (...alerts: FlightAlert[]) => ({ ...climb, flight: { ...climb.flight!, alerts } });
+  const page = render(withAlerts());
+  page.click(page.all('.wp-nav-rail__item').find((b) => b.textContent!.includes('Settings'))!);
+  assert.equal(page.all('.wp-action-bar__actions').length, 0);
+  page.update(withAlerts(alert('a', 'EDDF_APP is calling you')));
+  assert.equal(page.text('.wp-toast__title'), 'EDDF_APP is calling you');
+  const locked: LockState = { locked: true, pinSet: true, waitSeconds: 0, asksWaiting: 0 };
+  page.update(null, false, locked);
+  assert.equal(page.all('.wp-toast').length, 0);
+  // Told by the Windows notification meanwhile.
+  page.update(withAlerts(alert('b', 'EDDF_TWR is calling you'), alert('a', 'EDDF_APP is calling you')), false, { ...locked, locked: false });
+  assert.equal(page.all('.wp-toast').length, 0);
+  page.update(withAlerts(alert('c', 'EDGG_CTR is calling you')), false, { ...locked, locked: false });
+  assert.equal(page.text('.wp-toast__title'), 'EDGG_CTR is calling you');
+  page.unmount();
+});
+
+test('what controllers sent is a card above Ahead, and Clear empties it', async () => {
+  const cruise = load('vatsim-cruise');
+  const at = '2026-01-10T10:21:00Z';
+  const page = render({ ...cruise, flight: { ...cruise.flight!, messages: [
+    { n: 3, kind: 'selcal', from: 'EDGG_CTR', frequency: '136.130', at },
+    { n: 2, kind: 'radio', from: 'EDDF_TWR', frequency: '120.805', at, text: 'WPT101 contact <b>me</b>' },
+    { n: 1, kind: 'private', from: 'EDDF_APP', at, text: 'WPT101, hello' },
+  ] } });
+  assert.ok(page.find('.wp-board__aside').firstElementChild!.classList.contains('wp-atc'));
+  assert.equal(page.text('#atc-title'), 'ATC is calling you');
+  assert.deepEqual(page.all('.wp-atc__item').map((row) => [...row.children].map((line) => line.textContent)), [
+    ['SELCAL from EDGG_CTR · 136.130 · 10:21Z'], ['EDDF_TWR · 120.805 · 10:21Z', 'WPT101 contact <b>me</b>'], ['EDDF_APP · 10:21Z', 'WPT101, hello'],
+  ]);
+  page.click(page.button('Clear'));
+  await act(async () => {});
+  assert.deepEqual(page.planned, [{ type: 'clearMessages' }]);
+  page.update(cruise);
+  assert.equal(page.all('.wp-atc').length, 0);
+  page.unmount();
+});
+
+test('off VATSIM is a banner for as long as it lasts', () => {
+  const cruise = load('vatsim-cruise');
+  const page = render({ ...cruise, flight: { ...cruise.flight!, offSince: '2026-01-10T10:21:00Z' } });
+  assert.match(page.text('.wp-banner'), /You are off VATSIM since 10:21Z\.\s*wayPoint can't tell why\./);
+  page.update(cruise);
+  assert.equal(page.all('.wp-banner').filter((b) => b.textContent!.includes('off VATSIM')).length, 0);
   page.unmount();
 });
 

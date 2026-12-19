@@ -40,7 +40,7 @@ test('a refused clipboard says nothing of the copied callsign', async () => {
   const page = render(load('vatsim-connect'));
   page.click(page.button('Copy callsign XAMPLE1'));
   await tick();
-  assert.equal(page.app.querySelector('.wp-toast__body'), null);
+  assert.equal(page.all('.wp-toast__body').length, 0);
   clipboard.refuse = false;
   page.unmount();
 });
@@ -90,7 +90,7 @@ test('wayPoint seeing the filing or the connection says so once, also after engi
     parked.flight!.status = 'completed';
     const done = render(open(parked, id));
     done.update(parked);
-    assert.equal(done.app.querySelector('.wp-toast__title'), null, `${name} on a completed flight`);
+    assert.equal(done.all('.wp-toast__title').length, 0, `${name} on a completed flight`);
     done.unmount();
   }
 });
@@ -102,7 +102,7 @@ test('an ask that closes in a critical phase is told with the first snapshot tha
   quiet.flight!.quiet = true;
   const page = render(open(quiet, 'connect'));
   page.update(quiet);
-  assert.equal(page.app.querySelector('.wp-toast__title'), null);
+  assert.equal(page.all('.wp-toast__title').length, 0);
   page.update(after);
   assert.equal(page.text('.wp-toast__title'), 'Connected as XAMPLE1');
   page.unmount();
@@ -110,6 +110,8 @@ test('an ask that closes in a critical phase is told with the first snapshot tha
 
 test('a toast held in a critical phase is dropped when another flight is held', () => {
   const after = structuredClone(load('vatsim-connected'));
+  // An alert of the other flight is a toast of its own.
+  delete after.flight!.alerts;
   after.flight!.active = true;
   const quiet = structuredClone(after);
   quiet.flight!.quiet = true;
@@ -119,7 +121,7 @@ test('a toast held in a critical phase is dropped when another flight is held', 
   other.flight!.id = 'another';
   page.update(other);
   page.update(after);
-  assert.equal(page.app.querySelector('.wp-toast__title'), null);
+  assert.equal(page.all('.wp-toast__title').length, 0);
   page.unmount();
 });
 

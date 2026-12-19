@@ -14,6 +14,17 @@ public sealed class SetupDefaultsTests : IDisposable
     private JsonSettingsStore Store() => new(_folder.Path, _ => { });
     private SetupService Service() => new(Store(), new PlanReader(null!), new FixedProgramDetector());
 
+    [Theory]
+    [InlineData(0, false)]
+    [InlineData(1, true)]
+    [InlineData(2, false)]
+    public void The_vPilot_row_is_told_only_of_a_plugin_of_version_1_still_loaded(int speaks, bool older)
+    {
+        var setup = Service();
+        setup.PluginSpeaks = () => speaks;
+        Assert.Equal(older, setup.View().VPilot.Older);
+    }
+
     private static (bool, bool, bool, bool, bool) Switches(SetupSettings s) =>
         (s.MakePlan, s.BookForMe, s.StartTools, s.HandlePegasus, s.SubmitReport);
 
@@ -30,10 +41,12 @@ public sealed class SetupDefaultsTests : IDisposable
         File.WriteAllText(File_, Old);
         var service = Service();
         Assert.Equal(AllOn, Switches(service.Settings));
-        // The choices about single apps and about closing stay.
+        // The choices about single apps stay, and which apps stay open.
         Assert.Equal(["activeSky"], service.Settings.DontStart);
         Assert.Equal(["gsx"], service.Settings.KeepOpen);
-        Assert.False(service.Settings.CloseTools);
+        Assert.True(service.Settings.CloseTools);
+        // Settings the file does not know yet.
+        Assert.True(service.Settings.KeepAwake && service.Settings.ChartsButton);
         // Nothing is written by opening.
         Assert.Equal(Old, File.ReadAllText(File_));
     }
@@ -44,7 +57,7 @@ public sealed class SetupDefaultsTests : IDisposable
         File.WriteAllText(File_, Old);
         var service = Service();
         Assert.Equal(SetupResult.Ok, await service.BookForMeAsync(false, service.View().Version));
-        Assert.Contains("\"defaults\": 3", File.ReadAllText(File_));
+        Assert.Contains("\"defaults\": 4", File.ReadAllText(File_));
         Assert.Equal((true, false, true, true, true), Switches(Service().Settings));
     }
 
@@ -72,6 +85,24 @@ public sealed class SetupDefaultsTests : IDisposable
         }
     }
 
+    /// <summary>1.0.3 to 1.0.5 wrote 3: closing the apps is all that changes, not booking and not the pilot's own order.</summary>
+    [Fact]
+    public async Task An_update_to_1_0_6_switches_only_closing_on_once()
+    {
+        File.WriteAllText(File_, """
+            {"stored":true,"finishedLater":false,"scenarios":["justFly"],"tools":{"gsx":true,"activeSky":true},"makePlan":false,"bookForMe":false,
+             "startTools":false,"closeTools":false,"keepOpen":["gsx"],"startOrder":["msfs2024","activeSky","vpilot","pegasus"],"defaults":3}
+            """);
+        var service = Service();
+        Assert.True(service.Settings.CloseTools);
+        Assert.Equal(["gsx"], service.Settings.KeepOpen);
+        Assert.Equal((false, false, false), (service.Settings.MakePlan, service.Settings.BookForMe, service.Settings.StartTools));
+        Assert.Equal(["msfs2024", "activeSky", "vpilot", "pegasus"], service.Settings.StartOrder);
+        Assert.Equal(SetupResult.Ok, await service.ClosingAsync(false, service.View().Version));
+        Assert.False(Service().Settings.CloseTools);
+        Assert.Equal(["gsx"], Service().Settings.KeepOpen);
+    }
+
     [Theory]
     [InlineData(null)]
     [InlineData("not json")]
@@ -79,6 +110,7 @@ public sealed class SetupDefaultsTests : IDisposable
     {
         if (text is not null) File.WriteAllText(File_, text);
         Assert.Equal(AllOn, Switches(Service().Settings));
+        Assert.True(Service().Settings.CloseTools);
     }
 
     [Fact]
@@ -87,7 +119,16 @@ public sealed class SetupDefaultsTests : IDisposable
         File.WriteAllText(File_, Old);
         using var held = new FileStream(File_, FileMode.Open, FileAccess.Read, FileShare.None);
         var s = Service().Settings;
-        Assert.Equal((false, false, false, false), (s.MakePlan, s.BookForMe, s.HandlePegasus, s.SubmitReport));
+        Assert.Equal((false, false, false, false, false), (s.MakePlan, s.BookForMe, s.HandlePegasus, s.SubmitReport, s.CloseTools));
+    }
+
+    [Fact]
+    public async Task The_Charts_button_switched_off_stays_off()
+    {
+        var service = Service();
+        Assert.True(service.View().ChartsButton);
+        Assert.Equal(SetupResult.Ok, await service.ChartsButtonAsync(false, service.View().Version));
+        Assert.False(Service().View().ChartsButton);
     }
 
     [Fact]

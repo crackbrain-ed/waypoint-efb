@@ -305,7 +305,8 @@
     "vatsim": "none",
     "airline": "none",
     "makePlan": true,
-    "startTools": true
+    "startTools": true,
+    "chartsButton": true
   },
   "tools": [
     {

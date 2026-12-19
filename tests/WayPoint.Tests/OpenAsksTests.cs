@@ -103,6 +103,24 @@ public class OpenAsksTests
     }
 
     [Fact]
+    public void Messages_are_counted_beside_the_asks()
+    {
+        var snapshot = Load("vatsim-connect");
+        Assert.Equal((0, 0), (OpenAsks.Messages(snapshot), OpenAsks.Messages(Load("start-empty"))));
+        FlightAlert Alert(string id, WayPoint.Core.Notifications.ToastKind kind) => new(id, kind, "Title", "Body", DateTimeOffset.UnixEpoch);
+        var told = snapshot with
+        {
+            Flight = snapshot.Flight! with
+            {
+                Alerts = [Alert("msg:1", WayPoint.Core.Notifications.ToastKind.AtcMessage), Alert("msg:2", WayPoint.Core.Notifications.ToastKind.AtcMessage),
+                    Alert("off", WayPoint.Core.Notifications.ToastKind.OffVatsim)],
+            },
+        };
+        Assert.Equal(2, OpenAsks.Messages(told));
+        Assert.Equal(OpenAsks.Count(snapshot), OpenAsks.Count(told));
+    }
+
+    [Fact]
     public void An_interrupted_flight_counts_nothing()
     {
         Assert.Equal(0, OpenAsks.Count(Load("interrupted-sim-closed")));

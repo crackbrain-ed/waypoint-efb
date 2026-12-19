@@ -4,6 +4,7 @@ import { askQueue, toolOfAsk } from '../asks.ts';
 import { toolOf } from '../tools.ts';
 import { twinLine } from '../twin.ts';
 import { formatTime, hasPlan, headerDate, isOnline, localTime, scenarioName, staleFor, waitingForFlight, simComing, simNotLinkedYet } from '../viewModel.ts';
+import { ChartsButton } from './ChartsButton.tsx';
 import { Icon } from './Icon.tsx';
 import { ToolTile } from './ToolTile.tsx';
 import { LockButton } from './LockButton.tsx';
@@ -16,12 +17,13 @@ const networkStates = {
   notConnected: { status: 'not-connected', icon: 'plug', words: 'Not on VATSIM' },
   offline: { status: 'offline', icon: 'globe', words: 'Offline flight' },
   unknown: { status: 'unknown', icon: 'unknown', words: "VATSIM · can't tell" },
+  away: { status: 'away', icon: 'coffee', words: 'Away' },
 };
 
 /** The network as a state, never a bare network name. */
-export function NetworkBadge({ network }: { network: keyof typeof networkStates }) {
+export function NetworkBadge({ network, since }: { network: keyof typeof networkStates; since?: string }) {
   const { status, icon, words } = networkStates[network];
-  return <span className="wp-badge wp-flight-header__network" data-status={status}><Icon name={icon} />{words}</span>;
+  return <span className="wp-badge wp-flight-header__network" data-status={status}><Icon name={icon} />{words}{since && `, offline since ${formatTime(since)}`}</span>;
 }
 
 /**
@@ -81,12 +83,14 @@ export function Header({ snapshot, toolsOpen, onTools, onTrack }: {
     <div className="wp-flight-header__id">
       {flight?.plan?.callsign && <span className="wp-flight-header__callsign">{flight.plan.callsign}</span>}
       {meta && <span className="wp-flight-header__meta">{meta}</span>}
-      <NetworkBadge network={flight?.network?.state ?? (isOnline(flight?.start?.scenario) ? 'unknown' : 'offline')} />
+      <NetworkBadge since={flight?.away?.offline ? flight.away.since : undefined} network={flight?.away?.offline ? 'away' : flight?.network?.state ?? (isOnline(flight?.start?.scenario) ? 'unknown' : 'offline')} />
       {onTrack && (
         <button type="button" className="wp-button wp-button--ghost wp-button--sm" onClick={onTrack}>
           <Icon name="external" />Track on VATSIM Radar
         </button>
       )}
+      {/* While the pass is on the page, the button stands there. */}
+      {!passShown(snapshot) && <ChartsButton snapshot={snapshot} small />}
     </div>
   );
   return (

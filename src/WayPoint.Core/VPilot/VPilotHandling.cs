@@ -1,3 +1,5 @@
+using WayPoint.Core.Network;
+
 namespace WayPoint.Core.VPilot;
 
 /// <summary>What is known at one look.</summary>
@@ -5,10 +7,11 @@ namespace WayPoint.Core.VPilot;
 /// <param name="FilingAgrees">The filing on VATSIM matches the plan and carries no other callsign.</param>
 /// <param name="ScreenSeen">A connected page that is not locked: somebody could stop a countdown.</param>
 /// <param name="OnStand">The flight is completed and not Done.</param>
+/// <param name="Use">Who has the callsign on VATSIM.</param>
 public sealed record VPilotFacts(
     bool On, VPilotState Link, bool FilingAgrees, string? Callsign, string? Type, bool OnlineInFeed, bool SimRunning,
     bool AtOrigin, bool OnGround, bool BeforeOffBlocks, bool OnStand, bool ParkedEnginesOff, bool ScreenSeen,
-    bool ConnectSkipped, bool DisconnectSkipped = false);
+    bool ConnectSkipped, bool DisconnectSkipped = false, CallsignUse Use = CallsignUse.Free);
 
 /// <summary>A countdown that can be stopped.</summary>
 public sealed record VPilotCountdown(bool Connect, int Round, int SecondsLeft, string Callsign);
@@ -54,10 +57,23 @@ public sealed class VPilotHandling(string flightId, bool connectUsed, bool disco
     /// <summary>While its countdown runs or its command waits, the plugin's word decides, not the feed.</summary>
     public bool HoldsDisconnect => _counting is { Connect: false } || _disconnect.End == End.Sent;
 
+    /// <summary>The pilot pressed "Connect anyway": the callsign's use holds nothing back any more.</summary>
+    public bool Anyway { get; private set; }
+
+    /// <summary>Only another pilot's use of the callsign keeps the countdown from starting.</summary>
+    public bool Held => _facts is { Use: CallsignUse.Taken } f && !Anyway && _counting is null && Ready(f with { Use = CallsignUse.Free }, true);
+
+    /// <summary>False when nothing is held back, and no countdown began meanwhile.</summary>
+    public bool ConnectAnyway()
+    {
+        if (!Held) return _counting is { Connect: true };
+        return Anyway = true;
+    }
+
     /// <summary>The plugin said it disconnected after wayPoint asked.</summary>
     public bool Disconnected { get; private set; }
 
-    private static bool Ours(VPilotState link, string? callsign) =>
+    public static bool Ours(VPilotState link, string? callsign) =>
         link is VPilotState.Connected { Type: not null } c && c.Callsign.Equals(callsign, StringComparison.OrdinalIgnoreCase);
 
     private bool Ready(VPilotFacts f, bool connect)
@@ -65,7 +81,7 @@ public sealed class VPilotHandling(string flightId, bool connectUsed, bool disco
         if (!f.On || !f.ScreenSeen || !VPilotProtocol.IsCallsign(f.Callsign)) return false;
         if (!connect) return !_disconnect.Used && !f.DisconnectSkipped && f.OnStand && f.ParkedEnginesOff && Ours(f.Link, f.Callsign);
         return !_connect.Used && f.Link is VPilotState.Disconnected && !f.ConnectSkipped && f.FilingAgrees && VPilotProtocol.IsType(f.Type)
-            && !f.OnlineInFeed && f.SimRunning && f.AtOrigin && f.OnGround && f.BeforeOffBlocks;
+            && (f.Use != CallsignUse.Taken || Anyway) && !f.OnlineInFeed && f.SimRunning && f.AtOrigin && f.OnGround && f.BeforeOffBlocks;
     }
 
     /// <summary>One look. A command comes back once, at a countdown's end: the caller saves it, then sends it.</summary>
@@ -107,6 +123,14 @@ public sealed class VPilotHandling(string flightId, bool connectUsed, bool disco
         if (_connect.End == End.Connected && !f.OnlineInFeed && at - _sentAt >= FeedLimit) _connect.End = End.NoFeed;
     }
 
+    /// <summary>The pilot's press that says it disconnects: the one disconnect, without a countdown.</summary>
+    public VPilotCommand DisconnectNow(TimeSpan at)
+    {
+        _counting = null;
+        (_disconnect.Used, _disconnect.End, _sentAt) = (true, End.Sent, at);
+        return new(false);
+    }
+
     /// <summary>The plugin's answer to the command.</summary>
     public void Answered(bool connect, VPilotAnswer answer)
     {
@@ -142,26 +166,45 @@ public sealed class VPilotHandling(string flightId, bool connectUsed, bool disco
 
     public VPilotWords Words => _facts is { On: true } f ? new(ConnectLine(f), DisconnectLine(f)) : new(null, null);
 
+    public const string NoEventLine = "vPilot did not say it connected: look in vPilot.";
+
+    /// <summary>Why a connect did not happen, by vPilot's answer.</summary>
+    public static string AnswerLine(VPilotAnswer answer) => answer switch
+    {
+        VPilotAnswer.AlreadyConnected => "vPilot says it is already connected: look in vPilot.",
+        VPilotAnswer.SimNotReady => "vPilot says the sim isn't ready: connect in vPilot.",
+        VPilotAnswer.NoAnswer => "vPilot did not answer: look in vPilot.",
+        _ => "vPilot could not connect: connect in vPilot.",
+    };
+
+    /// <summary>Why nothing can be asked of vPilot; null while a plugin is there.</summary>
+    public static string? LinkLine(VPilotState link) => link switch
+    {
+        VPilotState.None => "wayPoint's plugin isn't in vPilot: connect in vPilot, and see Connections.",
+        VPilotState.Old => "vPilot has an older wayPoint plugin: connect in vPilot, then start it again.",
+        _ => null,
+    };
+
     private string? ConnectLine(VPilotFacts f)
     {
-        if (_counting is { Connect: true }) return "Press Stop to connect yourself.";
+        if (_counting is { Connect: true } counting)
+            return (f.Use == CallsignUse.CantTell ? $"Can't tell if {counting.Callsign} is free: VATSIM's data can't be read. " : "") + "Press Stop to connect yourself.";
         switch (_connect.End)
         {
             case End.Sent: return "wayPoint asked vPilot to connect.";
             case End.Connected: return "vPilot is connected: waiting for VATSIM to show you.";
             case End.Stopped: return "Stopped. Connect in vPilot with this callsign and type.";
-            case End.AlreadyConnected: return "vPilot says it is already connected: look in vPilot.";
-            case End.SimNotReady: return "vPilot says the sim isn't ready: connect in vPilot.";
-            case End.Failed: return "vPilot could not connect: connect in vPilot.";
+            case End.AlreadyConnected: return AnswerLine(VPilotAnswer.AlreadyConnected);
+            case End.SimNotReady: return AnswerLine(VPilotAnswer.SimNotReady);
+            case End.Failed: return AnswerLine(VPilotAnswer.Failed);
             case End.NotRecorded: return "wayPoint can't save that it asked, so it did not ask: connect in vPilot.";
-            case End.NoAnswer: return "vPilot did not answer: look in vPilot.";
-            case End.NoEvent: return "vPilot did not say it connected: look in vPilot.";
+            case End.NoAnswer: return AnswerLine(VPilotAnswer.NoAnswer);
+            case End.NoEvent: return NoEventLine;
             case End.NoFeed: return "Can't tell if you are on VATSIM: look in vPilot.";
         }
         return f.Link switch
         {
-            VPilotState.None => "wayPoint's plugin isn't in vPilot: connect in vPilot, and see Connections.",
-            VPilotState.Old => "vPilot has an older wayPoint plugin: connect in vPilot, then start it again.",
+            VPilotState.None or VPilotState.Old => LinkLine(f.Link),
             VPilotState.Connected { Type: null } c when c.Callsign.Equals(f.Callsign, StringComparison.OrdinalIgnoreCase) =>
                 "vPilot is connected as an observer: look in vPilot.",
             VPilotState.Connected c when !Ours(c, f.Callsign) && f.Callsign is not null =>

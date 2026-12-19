@@ -35,7 +35,10 @@ public sealed partial class FlightSession
     private bool FilesForMe => Settings is { FileForMe: true, Vatsim: not null };
 
     /// <summary>Whether this flight's filing is still wayPoint's to make or to prove: the window may stay.</summary>
-    public bool FilingHeld(string id) => !_rowsUnread && FilesForMe && FilingAsk(id) is not null;
+    public bool FilingHeld(string id) => !_rowsUnread && FilesForMe && (AwayOf(_flight) is null ? FilingAsk(id) is not null : AwayFiling(id) is not null);
+
+    /// <summary>The one press of this filing is used: the flight's, or the one of a return to VATSIM.</summary>
+    private bool FilingPressedNow => (AwayOf(_flight) is { } away ? away.FiledAt : _flight?.State.Filing?.PressedAt) is not null;
 
     private bool KeepFilingPlan(StoredFlight flight, PlanFlow plan)
     {
@@ -59,6 +62,7 @@ public sealed partial class FlightSession
     public FilingJob? FilingDue(IFilingJobTold told, DateTimeOffset now)
     {
         _clockNow = now;
+        if (AwayOf(_flight) is not null) return AwayFilingDue(told, now);
         if (_flight is not { } held || !FilingHeld(held.Id) || FilingAsk(held.Id) is not var (flight, plan)) return null;
         // wayPoint's own limit is over: the filing starts again by itself, with everything judged afresh.
         if (_filing is { Step: { At: FilingAt.Limited, Until: { } until } } limited && limited.FlightId == flight.Id && now >= until)
@@ -71,6 +75,9 @@ public sealed partial class FlightSession
         if (!network.ReadSince(since, now)) return Stop(new(now - since >= FeedWait ? FilingAt.Unread : FilingAt.Checking));
         // A filing newer than the plan closes the ask by itself.
         if (network.Filed?.FiledAt > picked.MadeAt) return null;
+        // The flight before is still on the network: filing waits until a fresh feed shows the pilot offline.
+        if (network.NetworkCallsign is { } on && picked.Callsign is { } planned && !on.Equals(planned, StringComparison.OrdinalIgnoreCase))
+            return Stop(new(FilingAt.StillConnected, on));
         if (network.StandingFor(picked) is not null) return Stop(new(FilingAt.OtherFiling));
         if (FilingAddress.Parse(picked.FilingLink) is not { } address || FilingText.Parse(address) is not { } text)
             return Stop(new(FilingAt.NoText));
@@ -102,7 +109,9 @@ public sealed partial class FlightSession
     /// </summary>
     public bool MayFile(string id, string planId, DateTimeOffset now)
     {
-        if (!FilingHeld(id) || FilingAsk(id) is not var (flight, plan)) return false;
+        if (!FilingHeld(id)) return false;
+        if (AwayFiling(id) is { } away) return MayFileAgain(away, planId, now);
+        if (FilingAsk(id) is not var (flight, plan)) return false;
         if (flight.State.Filing is not { PressedAt: null } record) return false;
         if (record.PlanId != planId || _filingByHand == id || Unfit(flight, plan) is not null
             || plan.Picked is not { } picked || Network is not { } network) return Held(FilingAt.NoLongerFits);
@@ -127,7 +136,7 @@ public sealed partial class FlightSession
     {
         if (!FilingHeld(id)) return;
         // With the press used the filing may exist.
-        if (step.At is FilingAt.Closed or FilingAt.NoRuntime or FilingAt.Limited && _flight!.State.Filing?.PressedAt is not null) step = new(FilingAt.CantTell);
+        if (step.At is FilingAt.Closed or FilingAt.NoRuntime or FilingAt.Limited && FilingPressedNow) step = new(FilingAt.CantTell);
         _filing = (id, step);
     }
 
@@ -138,13 +147,16 @@ public sealed partial class FlightSession
     public void FilingStopped(string id)
     {
         if (_filing is not { } held || held.FlightId != id || !(held.Step.Works || held.Step.Waits)) return;
-        var pressed = _flight is { } flight && flight.Id == id && flight.State.Filing?.PressedAt is not null;
+        var pressed = _flight?.Id == id && FilingPressedNow;
         _filing = (id, new(pressed ? FilingAt.CantTell : FilingAt.Closed));
     }
 
     private FilingStep? FilingStepOf(string id, PlanFlow plan)
     {
-        if (_rowsUnread || !FilesForMe || FilingAsk(id, plan) is not var (flight, _)) return null;
+        if (_rowsUnread || !FilesForMe) return null;
+        if (AwayOf(_flight) is not null)
+            return AwayFiling(id) is not { } away ? null : _filing is { } again && again.FlightId == id ? again.Step : away.FiledAt is null ? null : new(FilingAt.CantTell);
+        if (FilingAsk(id, plan) is not var (flight, _)) return null;
         if (_filing is { } held && held.FlightId == id) return held.Step;
         return flight.State.Filing?.PressedAt is not null ? new(FilingAt.CantTell) : null;
     }
@@ -182,6 +194,7 @@ public sealed partial class FlightSession
     /// </summary>
     public (CommandResult Result, Uri? Address, FilingJob? Job) OpenFilingWindow(string id, bool site, IFilingJobTold told)
     {
+        if (AwayOf(_flight) is not null) return OpenAwayFiling(id, site, told) ?? (CommandResult.AwayOver, null, null);
         var noWindow = _filing is { } f && f.FlightId == id && f.Step.At == FilingAt.NoRuntime;
         if (site || noWindow || !FilingHeld(id) || FilingAsk(id) is not var (flight, plan))
         {

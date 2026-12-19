@@ -47,6 +47,9 @@ public sealed partial class FlightSession
         bool? connected = answer.Feed is VatsimRead<NetworkFeed>.Got && network.Fresh(now) ? network.OnlineNow(now) : null;
         Apply(plan.Network(network.Filed, connected, network.NetworkCallsign, now), now);
         if (connected == true) TakeFrozenCallsign(network, plan, now);
+        if (connected is { } online) FeedSeen(online, network.FeedAt!.Value, now);
+        _atcLookedAt = null;
+        LookAtAtc(now);
         if (_flight is { Status: FlightStatus.Completed }) JudgeDisconnect(now);
     }
 
@@ -114,12 +117,13 @@ public sealed partial class FlightSession
         return CommandResult.Ok;
     }
 
-    private IReadOnlyList<CheckView> LiveChecks(PlanFlow plan, StoredFlight flight)
+    /// <param name="now">For the page; null for the checks that are stored.</param>
+    private IReadOnlyList<CheckView> LiveChecks(PlanFlow plan, StoredFlight flight, DateTimeOffset? now = null)
     {
         List<CheckView> checks = [.. plan.Checks(Moved(flight))];
         if (Network is not { } network) return checks;
         if (network.FilingCheck(plan.Picked, plan.StateOf(AskId.SubmitFiling) == "skipped") is { } filing) checks.Insert(1, filing);
-        if (network.CallsignCheck(plan.Picked, plan.StateOf(AskId.Connect) == "skipped") is { } callsign) checks.Add(callsign);
+        if (network.CallsignCheck(plan.Picked, plan.StateOf(AskId.Connect) == "skipped", now) is { } callsign) checks.Add(callsign);
         return checks;
     }
 

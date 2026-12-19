@@ -213,6 +213,8 @@ export interface Plan {
   converted: boolean;
   times: PlanTimes;
   fixes: PlanFix[];
+  /** The plan's route in Navigraph Charts. */
+  charts?: string;
 }
 
 export interface PlanRead {
@@ -243,6 +245,8 @@ export interface PlanAsk {
   canDone: boolean;
   /** wayPoint is about to connect or disconnect vPilot: the ask has one button, Stop. */
   countdown?: { round: number; secondsLeft: number };
+  /** On the connect ask, only while another pilot is online with the callsign: whether "Connect anyway" may be pressed. */
+  anyway?: boolean;
   /** The line is wayPoint's own about vPilot, shown in place of the usual one. */
   said?: boolean;
   /** Off blocks and Pegasus is still to be started. */
@@ -358,6 +362,8 @@ export interface SetupBrief {
   handlePegasus?: boolean;
   /** wayPoint starts the pilot's apps after Dispatch. Left out when off. */
   startTools?: boolean;
+  /** The Charts button is shown. Left out when off. */
+  chartsButton?: boolean;
 }
 
 /** Only the first run and Connections are sent this: it carries the identifier. */
@@ -452,7 +458,8 @@ export interface SetupView extends SetupBrief {
   suggestedOrder?: boolean;
   /** "Wallpaper": the choice as saved, and the pilot's own pictures, oldest first. */
   wallpaper: { picture: string | null; strength: number; tint: WallpaperTint; plainInFlight: boolean; showAircraft: boolean; own: string[]; panelOpacity: number; showTips: boolean; reduceMotion: boolean };
-  notifications: { needsYou: boolean; countdown: boolean; flightDone: boolean; /** Absent from a core before 1.0.1: on. */ updates?: boolean };
+  notifications: { needsYou: boolean; countdown: boolean; flightDone: boolean; /** Absent from a core before 1.0.1: on. */ updates?: boolean;
+    /** Absent from a core before 1.0.6: on. */ atcAhead?: boolean; atcOnline?: boolean; atcMessages?: boolean; offVatsim?: boolean; away?: boolean };
   /** Which settings these are: every setup post sends it back. */
   version: string;
   /** False while no tools have been saved: the found ones are then shown ticked. */
@@ -462,7 +469,7 @@ export interface SetupView extends SetupBrief {
   identifier: string | null;
   vatsimId: string | null;
   /** "Connect vPilot for me", and where wayPoint's plugin stands. */
-  vPilot: { on: boolean; state: 'ready' | 'nextStart' | 'waits' | 'leftOut' | 'notFound' | 'foreign' | 'failed' };
+  vPilot: { on: boolean; state: 'ready' | 'nextStart' | 'waits' | 'leftOut' | 'notFound' | 'foreign' | 'failed'; /** vPilot still runs the plugin of an earlier wayPoint. */ older?: boolean };
   /** The saved airline site's address. */
   airlineSite: string | null;
   proof: { from: string; to: string; madeAt: string } | null;
@@ -473,8 +480,8 @@ export interface SetupView extends SetupBrief {
   starting: { on: boolean; tools: { id: string; start: boolean }[] };
   /** "wayPoint handles Pegasus". `asks`: the buttons it doesn't know yet, so it asks the pilot for those. */
   pegasus: { on: boolean; submit: boolean; asks: ('refresh' | 'start' | 'continue' | 'next')[] };
-  /** "Keep wayPoint on top": wayPoint's own window stays over other programs. */
-  window: { onTop: boolean };
+  /** "Keep wayPoint on top": wayPoint's own window stays over other programs. "Keep the PC awake during a flight". */
+  window: { onTop: boolean; keepAwake: boolean };
   /** "Your apps". */
   apps?: AppsView;
 }
@@ -577,6 +584,37 @@ export interface Starting {
 }
 
 /** One passed-on value: a value with where it came from, or why there is none. */
+/** Something the pilot is told once (WayPoint.Core/Session/FlightAlerts.cs). */
+export interface FlightAlert {
+  id: string; kind: 'atcMessage' | 'offVatsim' | 'away' | 'atcAhead' | 'atcOnline'; title: string; body: string; at: string;
+}
+
+/** One station online here or on the rest of the route; no distance where the aircraft is likely in it. */
+export interface AtcRow { callsign: string; name: string | null; frequency: string; distanceNm: number | null; minutes: number | null; atArrival: boolean }
+
+/** The ATC around and ahead (WayPoint.Core/Network/AtcAhead.cs). */
+export interface AtcAhead {
+  state: 'ok' | 'none' | 'cantTell'; why: string | null; hereKnown: boolean; here: AtcRow[]; next: AtcRow[]; nearUnplaced: string[];
+}
+
+export interface AwayAtc { callsign: string; frequency: string }
+
+/** Where a time away from VATSIM stands (AwayView in WayPoint.Core/Session/FlightSession.Away.cs). */
+export interface AwayView {
+  step: 'askLeave' | 'leaving' | 'leaveByHand' | 'away' | 'checking' | 'taken' | 'connectedAs' | 'coordinate' | 'observer' | 'cantTellAtc' | 'connecting' | 'connectByHand'
+    | 'lookingForPlan' | 'planUnread' | 'planWaits' | 'planChanged' | 'planGone' | 'planByHand' | 'filing' | 'filingUnknown' | 'back';
+  since: string; offline: boolean; callsign: string; type: string | null;
+  here: AwayAtc | null; online: AwayAtc[] | null; observer: string | null; squawk: string | null;
+  /** The plan as it reads now, or read at the press, beside the other one. */
+  mine: string | null; theirs: string | null;
+  line: string | null; button: string | null; fileByHand: boolean; notSaved: boolean;
+  /** The pilot files it themselves in this return. */
+  byHand: boolean;
+}
+
+/** One message of a controller (WayPoint.Core/VPilot/AtcMessages.cs). */
+export interface AtcMessage { n: number; kind: 'private' | 'radio' | 'selcal'; from: string; frequency?: string; at: string; text?: string }
+
 export interface FlightValue { value: string | null; source: 'pilot' | 'sim' | 'booking' | 'plan' | null; reason: string | null }
 
 export interface FlightValues {
@@ -648,6 +686,10 @@ export interface UpdateView { installed: boolean; ready: string | null }
 
 export interface Snapshot {
   now: string;
+  /** After "Fly on from here", until the next Dispatch: whose report was not seen as sent; '' when the callsign is unknown. */
+  unsentReport?: string;
+  /** After "Fly on from here" could not disconnect vPilot: the callsign it is still connected as. */
+  stillConnected?: string;
   /** Whether wayPoint came with the installer, and a newer version ready for a restart; absent where no updater runs. */
   update?: UpdateView;
   source: 'real' | 'replay';
@@ -669,9 +711,22 @@ export interface Snapshot {
     canCancel?: boolean;
     /** A critical phase of an active flight: the core raises nothing. */
     quiet?: boolean;
+    /** What is to be told now, the first first. */
+    alerts?: FlightAlert[];
+    /** What controllers sent the pilot, the newest first. */
+    messages?: AtcMessage[];
+    /** Only on a flight flown on VATSIM. */
+    atc?: AtcAhead;
+    /** In cruise and connected: "Step away" shows. */
+    canStepAway?: boolean;
+    away?: AwayView;
+    /** When the connection to VATSIM ended in flight without wayPoint's doing, while it lasts. */
+    offSince?: string;
     start: Start | null;
     /** Done was pressed. */
     closed: boolean;
+    /** "Fly on from here" also disconnects this flight's callsign from VATSIM. */
+    disconnectsOnNext?: boolean;
     staticId?: string | null;
     /** What Open SimBrief passes on, slot by slot. */
     values?: FlightValues;

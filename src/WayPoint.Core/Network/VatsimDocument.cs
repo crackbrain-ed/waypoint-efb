@@ -19,7 +19,7 @@ public static class VatsimDocument
                     Get(p, "flight_plan") is { ValueKind: JsonValueKind.Object } plan ? FeedPlan(plan, callsign, Text(p, "last_updated")) : null)
                 : null),
             List(Get(root, "controllers"), c => Text(c, "callsign") is { } callsign && Text(c, "frequency") is { } frequency
-                ? new NetworkController(callsign, frequency) : null),
+                ? new NetworkController(callsign, frequency, int.TryParse(Text(c, "facility"), out var facility) ? facility : null) : null),
             List(Get(root, "prefiles"), p => Text(p, "cid") is { } cid && Get(p, "flight_plan") is { ValueKind: JsonValueKind.Object } plan
                 ? new NetworkPrefile(cid, FeedPlan(plan, Text(p, "callsign"), Text(p, "last_updated"))) : null));
     });

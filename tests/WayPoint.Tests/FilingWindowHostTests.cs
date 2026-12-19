@@ -18,6 +18,10 @@ internal sealed class ScriptedVatsim(TimeProvider clock) : IVatsimSource
     /// <summary>The member's filing made at this time; and their standing prefile.</summary>
     public Filing? Filed, Prefile, Connected;
     public bool Silent;
+    /// <summary>What <see cref="Connected"/> is connected as.</summary>
+    public string Callsign = "XAMPLE1";
+    /// <summary>What another pilot is connected as.</summary>
+    public string? Other;
 
     public static Filing Plan(DateTimeOffset at, string route = "XAAAB XAAAC XAAAD XAAAE") =>
         new("XAMPLE1", "XEXA", "XEXB", "XEXC", "25000", "XTWN", route, at);
@@ -26,7 +30,8 @@ internal sealed class ScriptedVatsim(TimeProvider clock) : IVatsimSource
     {
         var now = clock.GetUtcNow();
         if (Silent) return Task.FromResult<VatsimRead<NetworkFeed>>(new VatsimRead<NetworkFeed>.NoAnswer(NoAnswerReason.Timeout));
-        IReadOnlyList<NetworkPilot> pilots = Connected is { } on ? [new(Cid, "XAMPLE1", "2000", null, on)] : [];
+        List<NetworkPilot> pilots = Connected is { } on ? [new(Cid, Callsign, "2000", null, on)] : [];
+        if (Other is { } other) pilots.Add(new("9000009", other, "2000", null, null));
         IReadOnlyList<NetworkPrefile> prefiles = Prefile is { } held ? [new(Cid, held)] : [];
         return Task.FromResult<VatsimRead<NetworkFeed>>(new VatsimRead<NetworkFeed>.Got(new(now, pilots, [], prefiles), now));
     }
@@ -467,6 +472,27 @@ public sealed class FilingWindowHostTests
         Assert.Equal("stopped", Window(ask));
         Assert.Empty(run.Pages.Windows);
         run.Vatsim.Silent = false;
+        await run.Feed();
+        await Until(() => run.Pages.Windows.Count == 1);
+    }
+
+    [Fact]
+    public async Task While_the_callsign_before_is_online_nothing_is_filed_and_a_fresh_feed_without_it_goes_on()
+    {
+        await using var run = await Run.Start();
+        // The flight before went the other way.
+        run.Vatsim.Connected = ScriptedVatsim.Plan(run.Source.Hand.GetUtcNow()) with { Departure = "XEXB", Arrival = "XEXA" };
+        run.Vatsim.Callsign = "XOTHER9";
+        await run.Planned();
+        await run.Feed();
+        var ask = await run.Ask(a => Line(a) == "You are still connected as XOTHER9. Disconnect in vPilot: wayPoint files after that.");
+        Assert.Equal(("waiting", null), (Window(ask), Words(ask)));
+        // No fresh feed is no proof that the pilot is off.
+        run.Vatsim.Silent = true;
+        await run.Feed(61);
+        await Task.Delay(300);
+        Assert.Empty(run.Pages.Windows);
+        (run.Vatsim.Silent, run.Vatsim.Connected) = (false, null);
         await run.Feed();
         await Until(() => run.Pages.Windows.Count == 1);
     }

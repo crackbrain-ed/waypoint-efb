@@ -1,0 +1,94 @@
+using System.IO.Compression;
+using System.Text;
+using WayPoint.Core.Network;
+
+namespace WayPoint.Tests;
+
+public sealed class SectorsTests
+{
+    private static string Square(double x, double size = 1) => FormattableString.Invariant($"[[[{x},0,{x + size},0,{x + size},1,{x},1]]]");
+
+    /// <summary>Squares from south to north 0 to 1, side by side: XEXX from 0 to 1, and so on. Invented.</summary>
+    public static Sectors Made()
+    {
+        var json = $$"""
+            {"versions":{"vatspy":"v1","tracon":"v2"},
+             "firs":[{"id":"XEXX","as":[["XEXX","Example"],["EXM","Example"]],"polygons":{{Square(0)}}},
+                     {"id":"XEXX","suffix":"FSS","as":[["XEXX","Example"]],"polygons":{{Square(40)}}},
+                     {"id":"XEXX-N","as":[["XEXX_N","Example (North)"]],"polygons":{{Square(1)}}},
+                     {"id":"XEYY","as":[["XEYY","Second"]],"polygons":{{Square(2)}}},
+                     {"id":"XEZZ","as":[["XEZZ","Third"]],"polygons":{{Square(3)}}}],
+             "uirs":[{"prefix":"XE-U","name":"Example Upper","firs":["XEYY","XEZZ"]}],
+             "tracons":[{"id":"XEXB","name":"Arrival Approach","prefixes":["XEXB","EXB"],"polygons":{{Square(4)}}},
+                        {"id":"XEXC","name":"Alone","prefixes":["XEXC"],"suffix":"APP","polygons":{{Square(3.5, 0.25)}}}],
+             "airports":{"EXB":"XEXB"} }
+            """;
+        var gzip = new MemoryStream();
+        using (var to = new GZipStream(gzip, CompressionLevel.Fastest, true)) to.Write(Encoding.UTF8.GetBytes(json));
+        gzip.Position = 0;
+        return Sectors.Read(gzip);
+    }
+
+    public static Station On(string callsign, string frequency = "134.350") => Made().Place(new(callsign, frequency))!;
+
+    [Theory]
+    [InlineData("XEXX_CTR", "XEXX", "Example")]
+    [InlineData("EXM_1_CTR", "XEXX", "Example")]
+    [InlineData("XEXX_N_CTR", "XEXX-N", "Example (North)")]
+    [InlineData("XEXX_Q_CTR", "XEXX", "Example")]
+    [InlineData("XE-U_CTR", "XEYY,XEZZ", "Example Upper")]
+    [InlineData("XEXB_N1_APP", "XEXB", "Arrival Approach")]
+    [InlineData("xexb_h__app", "XEXB", "Arrival Approach")]
+    [InlineData("XEXC_DEP", "XEXC", "Alone")]
+    [InlineData("XEQQ_Z_CTR", "", null)]
+    [InlineData("XEQQ_APP", "", null)]
+    public void A_station_is_placed_by_the_longest_prefix_known(string callsign, string outlines, string? name)
+    {
+        var station = On(callsign);
+        Assert.Equal((outlines, name), (string.Join(',', station.Outlines.Select(o => o.Id)), station.Name));
+    }
+
+    [Fact]
+    public void An_FSS_takes_the_oceanic_outline() => Assert.True(On("XEXX_FSS").Holds(0.5, 40.5));
+
+    [Theory]
+    [InlineData("XEXB_TWR", "XEXB")]
+    [InlineData("EXB_GND", "XEXB")]
+    [InlineData("EXB_N_DEP", "XEXB")]
+    [InlineData("XEQQ_DEL", "XEQQ")]
+    [InlineData("EX_TWR", null)]
+    [InlineData("XEXX_CTR", null)]
+    public void A_tower_is_at_the_airport_its_callsign_begins_with(string callsign, string? airport) => Assert.Equal(airport, On(callsign).Airport);
+
+    [Theory]
+    [InlineData("XEXX_CTR", "199.998", 6)]
+    [InlineData("XEXX_CTR", "134.350", 0)]
+    [InlineData("XEXX_CTR", "134.350", 7)]
+    [InlineData("XEXB_ATIS", "123.450", 4)]
+    [InlineData("WPT_SUP", "134.350", 6)]
+    [InlineData("WPT101", "134.350", null)]
+    public void An_observer_a_supervisor_and_an_ATIS_are_not_ATC(string callsign, string frequency, int? facility) =>
+        Assert.Null(Made().Place(new(callsign, frequency, facility)));
+
+    [Fact]
+    public void An_outline_holds_what_is_inside_it_and_not_in_its_hole()
+    {
+        var outline = new Outline("X", [[[0, 0, 10, 0, 10, 10, 0, 10], [4, 4, 6, 4, 6, 6, 4, 6]], [[20, 0, 30, 0, 25, 10]]]);
+        Assert.True(outline.Holds(2, 2));
+        Assert.False(outline.Holds(5, 5));
+        Assert.True(outline.Holds(5, 25));
+        Assert.False(outline.Holds(9, 21));
+        Assert.False(outline.Holds(5, 15));
+    }
+
+    [Fact]
+    public void The_outlines_that_come_with_wayPoint_place_real_stations()
+    {
+        var shipped = Sectors.Shipped();
+        Assert.Contains("EDGG", shipped.FirsAt(50.03, 8.57));
+        Assert.True(shipped.Place(new("EDGG_CTR", "136.130", 6))!.Holds(50.03, 8.57));
+        Assert.Equal("Wien", shipped.Place(new("LOVV_CTR", "134.350", 6))!.Name);
+        Assert.NotEmpty(shipped.Place(new("EDDF_N_DEP", "120.155", 5))!.Outlines);
+        Assert.Equal("KJFK", shipped.Place(new("JFK_TWR", "119.100", 4))!.Airport);
+    }
+}

@@ -1,11 +1,13 @@
 using System.Globalization;
+using WayPoint.Core.Lock;
 using WayPoint.Core.Plans;
 using WayPoint.Core.Session;
 using WayPoint.Core.Setup;
 
 namespace WayPoint.Core.Notifications;
 
-public enum ToastKind { NeedsYou, Countdown, FlightDone, Update }
+/// <summary>The kinds of <see cref="FlightAlert"/> stand last, in the order they are told when several come at once.</summary>
+public enum ToastKind { NeedsYou, Countdown, FlightDone, Update, AtcMessage, OffVatsim, Away, AtcAhead, AtcOnline }
 
 /// <param name="Action">What the press does, as <see cref="ToastPress.Parse"/> reads it.</param>
 public sealed record ToastButton(string Label, string Action);
@@ -15,6 +17,8 @@ public sealed record Toast(string Tag, ToastKind Kind, string Title, string Body
 {
     /// <summary>What a press on the notification itself does.</summary>
     public string Launch => Buttons.LastOrDefault()?.Action ?? ToastPress.OpenAction;
+    /// <summary>Title and body may hold a controller's words: not even by accident in a log.</summary>
+    public override string ToString() => $"{Kind} {Tag}";
 }
 
 /// <summary>Shows and takes away Windows notifications. Tests use a fake; the app's own draws them in Windows.</summary>
@@ -61,8 +65,9 @@ public abstract record ToastPress
 
 /// <summary>
 /// Which notifications the snapshots call for (content-guide §29): an ask only the pilot can answer, a countdown before
-/// wayPoint acts by itself, and the report sent through Pegasus. Each is told once; it shows only with its switch on
-/// and the wayPoint window not in front, and goes again once it no longer holds. What is already there at the first
+/// wayPoint acts by itself, the report sent through Pegasus, and the flight's own alerts. Each is told once; it shows only with its switch on
+/// and the wayPoint window not in front, and goes again once it no longer holds. The flight's own alerts are a toast on
+/// every page of a window in front; on the lock screen they are not, so there the notification tells them. What is already there at the first
 /// look is never told: a restart says nothing old.
 /// </summary>
 public sealed class ToastRules
@@ -72,12 +77,24 @@ public sealed class ToastRules
 
     private readonly HashSet<string> _told = [];
     private readonly HashSet<string> _shown = [];
+    private const string LockedMessages = "alert-messages";
     private bool _looked;
 
-    public IReadOnlyList<ToastChange> Look(Snapshot snapshot, NotificationSettings on, bool inFront)
+    /// <param name="locked">A PIN is set and no screen is unlocked: of the messages only their number is told.</param>
+    public IReadOnlyList<ToastChange> Look(Snapshot snapshot, NotificationSettings on, bool inFront, bool locked = false)
     {
         var now = Wanted(snapshot).ToList();
         var changes = new List<ToastChange>();
+        if (locked && now.Where(t => t.Kind == ToastKind.AtcMessage).ToList() is { Count: > 0 } messages)
+        {
+            now.RemoveAll(t => t.Kind == ToastKind.AtcMessage);
+            var count = new Toast(LockedMessages, ToastKind.AtcMessage, OpenAsks.MessagesWaiting(messages.Count), "Unlock wayPoint to read it.",
+                [new("Open wayPoint", ToastPress.OpenAction)]);
+            now.Insert(0, count);
+            // Told again for each new message, and the ones behind it not once more after the unlock.
+            if (messages.Count(m => _told.Add(m.Tag)) > 0) _told.Remove(LockedMessages);
+            else _told.Add(LockedMessages);
+        }
         // Gone: the ask answered, the countdown over or stopped.
         foreach (var tag in _shown.Where(t => now.All(w => w.Tag != t)).ToList())
         {
@@ -86,7 +103,7 @@ public sealed class ToastRules
         }
         foreach (var toast in now)
         {
-            if (!_told.Add(toast.Tag) || !_looked || inFront || !Allowed(toast.Kind, on)) continue;
+            if (!_told.Add(toast.Tag) || !_looked || inFront && !(locked && toast.Kind >= ToastKind.AtcMessage) || !Allowed(toast.Kind, on)) continue;
             _shown.Add(toast.Tag);
             changes.Add(new ToastChange.Show(toast));
         }
@@ -99,6 +116,11 @@ public sealed class ToastRules
         ToastKind.NeedsYou => on.NeedsYou,
         ToastKind.Countdown => on.Countdown,
         ToastKind.Update => on.Updates,
+        ToastKind.AtcAhead => on.AtcAhead,
+        ToastKind.AtcOnline => on.AtcOnline,
+        ToastKind.AtcMessage => on.AtcMessages,
+        ToastKind.OffVatsim => on.OffVatsim,
+        ToastKind.Away => on.Away,
         _ => on.FlightDone,
     };
 
@@ -136,6 +158,9 @@ public sealed class ToastRules
                 Clip($"Report sent through Pegasus. Landing {Landing(flight)}, flight time {FlightTime(flight)}.", BodyLength),
                 [new("Open debrief", ToastPress.DebriefAction(flight.Id))]);
         }
+        foreach (var alert in flight.Alerts ?? [])
+            yield return new($"alert-{flight.Id}-{alert.Id}", alert.Kind, Clip(alert.Title, TitleLength), Clip(alert.Body, BodyLength),
+                [new("Open wayPoint", ToastPress.OpenAction)]);
     }
 
     /// <summary>The ask's title, then what waits for it when that still fits.</summary>
@@ -156,11 +181,11 @@ public sealed class ToastRules
         return minutes >= 60 ? $"{minutes / 60} h {minutes % 60} min" : $"{minutes} min";
     }
 
-    /// <summary>Windows cuts what is longer; wayPoint cuts it first, at a word.</summary>
+    /// <summary>Windows cuts what is longer; wayPoint cuts it first, at a word and never inside a character.</summary>
     public static string Clip(string text, int length)
     {
         if (text.Length <= length) return text;
-        var cut = text[..(length - 1)];
+        var cut = text[..(char.IsHighSurrogate(text[length - 2]) ? length - 2 : length - 1)];
         var space = cut.LastIndexOf(' ');
         return (space > length / 2 ? cut[..space] : cut).TrimEnd(' ', ',', '.') + "…";
     }

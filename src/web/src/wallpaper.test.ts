@@ -217,10 +217,10 @@ test('W4: Settings lists None, the ten, the own ones and Add; one is pressed; a 
   page.unmount();
 });
 
-test('W4: with no picture there is no tint, panels slider or flight switch; only Show tips and Reduce movement stay', async () => {
+test('W4: with no picture there is no tint, panels slider or flight switch; Show tips, Reduce movement and the Charts button stay', async () => {
   const page = await settings(setupWith({ picture: null }), {}, load('start-empty'));
   assert.equal(card(page).querySelector('input[type="range"]'), null);
-  assert.deepEqual([...card(page).querySelectorAll('.wp-list-row__title')].map((t) => t.textContent), ['Show tips', 'Reduce movement']);
+  assert.deepEqual([...card(page).querySelectorAll('.wp-list-row__title')].map((t) => t.textContent), ['Show tips', 'Reduce movement', 'Show the Charts button']);
   assert.deepEqual(thumbs(page).filter((t) => t.getAttribute('aria-pressed') === 'true').map(nameOf), ['None']);
   page.unmount();
 });

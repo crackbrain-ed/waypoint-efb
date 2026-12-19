@@ -10,6 +10,16 @@ public sealed class FiledValuesTests
     private static FilingText Text(string extra = "") =>
         FilingText.Parse(new("https://my.vatsim.net/pilots/flightplan?raw=" + Uri.EscapeDataString(Fpl) + extra))!;
 
+    [Theory]
+    [InlineData("PBN/A1B1 SEL/ABCD RMK/TCAS", "ABCD")]
+    [InlineData("SEL/ABCD", "ABCD")]
+    [InlineData("SEL/ABC RMK/TCAS", null)]
+    [InlineData("SEL/ABCDE", null)]
+    [InlineData("RMK/NOSEL", null)]
+    [InlineData(null, null)]
+    public void The_SELCAL_comes_from_the_filed_remarks(string? remarks, string? code) =>
+        Assert.Equal(code, (Text() with { Remarks = remarks }).Selcal);
+
     private static PlanSummary Plan(double? endurance = null, int? pax = 120) => new(
         "1", null, DateTimeOffset.Parse("2026-01-10T10:00:00Z"), "kgs", new("XEXA", null, null), new("XEXB", null, null), null,
         "XAMPLE1", "XTWN", "X-EXMP", null, new(null, null, null, null, null, null) { EnduranceSeconds = endurance }, new(null, null, null), pax, []);

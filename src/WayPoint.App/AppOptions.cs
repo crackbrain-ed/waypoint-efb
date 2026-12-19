@@ -32,6 +32,9 @@ public sealed record AppOptions
     /// <summary>How many earlier example flights to write into the replay's store, on the fake source only.</summary>
     public int History { get; init; }
 
+    /// <summary>VPilot:PassSelcal: connect with the SELCAL code of the plan. Off until vPilot's form for it is proven.</summary>
+    public bool PassSelcal { get; init; }
+
     /// <summary>--reset: Reset settings before starting, for a start that breaks. The logbook stays.</summary>
     public bool Reset { get; init; }
 
@@ -64,7 +67,7 @@ public sealed record AppOptions
 
     public string Database => Path.Combine(DataFolder, "waypoint.sqlite");
 
-    private static readonly string[] Keys = ["bind", "port", "sim", "fixture", "speed", "from", "data", "plan-page", "book-page", "file-page", "starting", "pegasus", "history", "logbook", "vatsim-history"];
+    private static readonly string[] Keys = ["bind", "port", "sim", "fixture", "speed", "from", "data", "plan-page", "book-page", "file-page", "starting", "pegasus", "history", "logbook", "vatsim-history", "vpilot:passselcal"];
 
     /// <param name="settings">The text of appsettings.json, if there is one. The command line wins.</param>
     public static AppOptions Parse(string[] args, string? settings = null)
@@ -76,7 +79,9 @@ public sealed record AppOptions
             {
                 using var doc = JsonDocument.Parse(settings);
                 foreach (var p in doc.RootElement.EnumerateObject())
-                    Add(values, p.Name, p.Value.ValueKind == JsonValueKind.String ? p.Value.GetString()! : p.Value.GetRawText());
+                    if (p.Value.ValueKind == JsonValueKind.Object)
+                        foreach (var inner in p.Value.EnumerateObject()) Add(values, $"{p.Name}:{inner.Name}", inner.Value.GetRawText());
+                    else Add(values, p.Name, p.Value.ValueKind == JsonValueKind.String ? p.Value.GetString()! : p.Value.GetRawText());
             }
             catch (Exception e) when (e is JsonException or InvalidOperationException)
             {
@@ -121,6 +126,12 @@ public sealed record AppOptions
             History = (int)Number(values, "history", 0, 0, 20),
             Logbook = values.GetValueOrDefault("logbook")?.ToLowerInvariant(),
             Reset = reset,
+            PassSelcal = values.GetValueOrDefault("vpilot:passselcal", "false").ToLowerInvariant() switch
+            {
+                "true" => true,
+                "false" => false,
+                var other => throw new OptionsException($"VPilot:PassSelcal is true or false, not '{other}'."),
+            },
         };
         if (!IsLoopback(options.Bind))
             throw new OptionsException($"--bind {options.Bind} is refused: only this PC is served this way. To open wayPoint on a phone or tablet, turn it on in Settings › Phone and tablet.");

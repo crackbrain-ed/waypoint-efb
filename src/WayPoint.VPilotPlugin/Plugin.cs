@@ -11,13 +11,14 @@ namespace WayPoint.VPilotPlugin
     /// <summary>What wayPoint may ask of vPilot: nothing else is called.</summary>
     internal interface IVPilotActions
     {
-        void Connect(string callsign, string type);
+        void Connect(string callsign, string type, string? selcal);
         void Disconnect();
     }
 
     public sealed class Plugin : IPlugin
     {
         private PipeLink? _link;
+        private volatile string? _connectedAs;
 
         public string Name => "wayPoint";
 
@@ -28,7 +29,7 @@ namespace WayPoint.VPilotPlugin
             public Actions(IBroker broker) => _broker = broker;
 
             // An empty SELCAL means none.
-            public void Connect(string callsign, string type) => _broker.RequestConnect(callsign, type, "");
+            public void Connect(string callsign, string type, string? selcal) => _broker.RequestConnect(callsign, type, selcal ?? "");
 
             public void Disconnect() => _broker.RequestDisconnect();
         }
@@ -52,10 +53,19 @@ namespace WayPoint.VPilotPlugin
                     {
                         var callsign = (e.Callsign ?? "").Trim().ToUpperInvariant();
                         var type = (e.TypeCode ?? "").Trim().ToUpperInvariant();
+                        _connectedAs = VPilotProtocol.IsCallsign(callsign) ? callsign : null;
                         if (VPilotProtocol.IsCallsign(callsign))
                             link.State(VPilotProtocol.Connected(callsign, !e.ObserverMode && VPilotProtocol.IsType(type) ? type : null));
                     };
-                    broker.NetworkDisconnected += (_, __) => link.State(VPilotProtocol.Disconnected);
+                    broker.NetworkDisconnected += (_, __) =>
+                    {
+                        _connectedAs = null;
+                        link.State(VPilotProtocol.Disconnected);
+                    };
+                    // Only what a controller sends this pilot. Everything else is dropped here and never leaves vPilot.
+                    broker.PrivateMessageReceived += (_, e) => link.Say(VPilotProtocol.Private(e.From, e.Message));
+                    broker.RadioMessageReceived += (_, e) => link.Say(VPilotProtocol.Radio(_connectedAs, e.Frequencies, e.From, e.Message));
+                    broker.SelcalAlertReceived += (_, e) => link.Say(VPilotProtocol.Selcal(e.Frequencies, e.From));
                     broker.SessionEnded += (_, __) => link.Dispose();
                 }
             }
@@ -67,7 +77,7 @@ namespace WayPoint.VPilotPlugin
         {
             try
             {
-                if (message.Kind == "connect") actions.Connect(message.Callsign!, message.Type!);
+                if (message.Kind == "connect") actions.Connect(message.Callsign!, message.Type!, message.Selcal);
                 else actions.Disconnect();
                 return VPilotProtocol.Taken(message.Number);
             }

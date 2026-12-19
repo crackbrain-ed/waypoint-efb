@@ -452,6 +452,36 @@ public sealed class AirlineSessionTests : IDisposable
         if (flightDone) Assert.Null(_session.PegasusWatch());
     }
 
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void Flying_on_tells_of_a_report_not_seen_as_sent_until_the_next_Start(bool sent)
+    {
+        var id = FlyExample();
+        if (sent) _session.PegasusArrived(id, new PegasusRead(true, [PegasusSign.ReportSending]), At(5001));
+        (CommandResult Result, WayPoint.Core.VPilot.VPilotCommand? Command) On(string which) =>
+            _session.FlyOn(which, true, At(5002), TimeSpan.Zero, new WayPoint.Core.VPilot.VPilotState.None());
+        Assert.Equal((CommandResult.NotCompleted, null), On("other"));
+        Assert.False(Flight(5002).Closed);
+        Assert.Equal((CommandResult.Ok, null), On(id));
+        var after = _session.Snapshot(At(5002));
+        Assert.True(after.Flight!.Closed);
+        Assert.Equal(sent ? null : after.Flight.Plan!.Callsign, after.UnsentReport);
+        Assert.NotNull(after.Flight.Plan!.Callsign);
+        // Nothing is booked, planned or started by the press, and From is where the flight ended.
+        Assert.NotNull(after.Offer!.From);
+        Assert.Equal(CommandResult.Ok, _session.Start(Airline(), At(5003)));
+        Assert.Null(_session.Snapshot(At(5003)).UnsentReport);
+    }
+
+    [Fact]
+    public void Done_says_nothing_of_the_report()
+    {
+        var id = FlyExample();
+        Assert.Equal(CommandResult.Ok, _session.Done(id, At(5002)));
+        Assert.Null(_session.Snapshot(At(5002)).UnsentReport);
+    }
+
     [Fact]
     public void A_Resume_that_completes_the_flight_raises_the_report_ask()
     {

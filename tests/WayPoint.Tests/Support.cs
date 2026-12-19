@@ -281,7 +281,7 @@ internal static class Plans
     /// <summary>Settings of today's shape with every switch off, so a test turns on what it is about.</summary>
     public static WayPoint.Core.Setup.SetupSettings Off => WayPoint.Core.Setup.SetupSettings.Empty with
     {
-        MakePlan = false, BookForMe = false, StartTools = false, HandlePegasus = false, SubmitReport = false,
+        MakePlan = false, BookForMe = false, StartTools = false, CloseTools = false, HandlePegasus = false, SubmitReport = false,
     };
 
     public static WayPoint.Core.Setup.SetupSettings Setup => Off with

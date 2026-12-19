@@ -51,6 +51,9 @@ public sealed record SavedState
     /// <summary>Where the logbook last saw the pilot arrive, read at Start of an airline flight. Null when not known.</summary>
     public string? LastArrival { get; set; }
 
+    /// <summary>The last time the pilot stepped away from VATSIM. Null in older files and for a flight without one.</summary>
+    public VPilot.AwayRecord? Away { get; set; }
+
     /// <summary>wayPoint's press of Create Booking, and the booking seen. Null in older files and for a flight without either.</summary>
     public BookingRecord? Booking { get; set; }
 

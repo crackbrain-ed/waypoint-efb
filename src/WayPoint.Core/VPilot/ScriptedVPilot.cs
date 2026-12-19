@@ -10,6 +10,10 @@ public sealed class ScriptedVPilot(TimeSpan? after = null) : IVPilotLink
     private bool _listening;
 
     public Action Changed { get; set; } = () => { };
+    public Action<AtcSaid> Said { get; set; } = _ => { };
+    /// <summary>The plugin's version while one is attached.</summary>
+    public int Version = VPilotProtocol.Version;
+    public int Speaks => State is VPilotState.None or VPilotState.Old ? 0 : Version;
 
     /// <summary>What the next command is answered with.</summary>
     public VPilotAnswer Answer = VPilotAnswer.Taken;
@@ -36,6 +40,12 @@ public sealed class ScriptedVPilot(TimeSpan? after = null) : IVPilotLink
     {
         lock (_gate) _state = state;
         Changed();
+    }
+
+    /// <summary>A message from a controller, as the plugin would pass it on.</summary>
+    public void Say(AtcSaid message)
+    {
+        if (Speaks >= 2) Said(message);
     }
 
     public Task<VPilotAnswer> SendAsync(VPilotCommand command, CancellationToken ct)

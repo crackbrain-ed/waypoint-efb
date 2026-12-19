@@ -64,6 +64,9 @@ public sealed record Services(
     /// <summary>Where airports lie, for the events map.</summary>
     public WayPoint.Core.Events.AirportPlaces Places { get; init; } = new();
 
+    /// <summary>Keeps the PC from falling asleep; holds nothing on the fake source.</summary>
+    public IKeepAwake KeepAwake { get; init; } = new FakeKeepAwake();
+
     /// <summary>Files the plan in a window of wayPoint's own.</summary>
     public required IFilingHandOver Filing { get; init; }
 
@@ -225,6 +228,7 @@ public sealed record Services(
             AirlineEvents = new(gated, TimeProvider.System, site => site, log),
             NetworkEvents = network,
             Outside = calls,
+            KeepAwake = new WindowsKeepAwake(),
         };
     }
 

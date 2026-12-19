@@ -1,0 +1,285 @@
+using WayPoint.Core.Network;
+using WayPoint.Core.Notifications;
+using WayPoint.Core.Plans;
+using WayPoint.Core.Recording;
+using WayPoint.Core.Session;
+using WayPoint.Core.Setup;
+using WayPoint.Core.Sim;
+using WayPoint.Core.VPilot;
+using static WayPoint.Tests.Support;
+
+namespace WayPoint.Tests;
+
+/// <summary>"ATC is calling you" and a connection to VATSIM that ended in flight, by the session.</summary>
+public sealed partial class PlanSessionTests
+{
+    private static readonly VPilotState Connected = new VPilotState.Connected("XAMPLE1", "XTWN");
+    private static readonly VPilotState Off = new VPilotState.Disconnected();
+    private static readonly AtcSaid Hello = new(MessageKind.Private, "EDDF_APP", null, "WPT101, hello");
+
+    private void VPilot(VPilotState link) => _session.VPilotTurn(At(_t), TimeSpan.FromSeconds(_t), true, link);
+
+    /// <summary>A feed with ATC. SUEO_FSS is the outline over the invented airports.</summary>
+    private void Feed(NetworkPilot? pilot, params string[] online)
+    {
+        var ticket = _session.NetworkRequest()!;
+        _session.ApplyNetwork(ticket, new(new VatsimRead<NetworkFeed>.Got(
+            new(At(_t), pilot is null ? [] : [pilot], [.. online.Select(c => new NetworkController(c, "134.350", 6))], []), At(_t))), At(_t));
+    }
+
+    [Fact]
+    public void ATC_where_the_aircraft_is_shows_while_the_feed_is_fresh()
+    {
+        Online();
+        Assert.Null(Flight(_t).Atc);
+        Taxi();
+        Assert.Equal("VATSIM's data can't be read.", Flight(_t).Atc!.Why);
+        Feed(Pilot(), "SUEO_FSS", "XEXB_TWR", "SU_OBS");
+        Assert.Equal("SUEO_FSS", Assert.Single(Flight(_t).Atc!.Here).Callsign);
+        Climb();
+        Go(150, t => Air(8000, t));
+        Assert.Equal(("cantTell", false), (Flight(_t).Atc!.State, Flight(_t).Atc!.HereKnown));
+        Feed(Pilot(), "SUEO_FSS");
+        Go(15, t => Air(8000, t));
+        Feed(Pilot(), "SUEO_FSS", "XEXB_TWR");
+        Assert.Equal("XEXB_TWR is online", Assert.Single(Flight(_t).Alerts!).Title);
+        Assert.Equal(CommandResult.Ok, _session.ClearMessages(_session.FlightId!));
+        Assert.Single(Flight(_t).Alerts!);
+    }
+
+    [Fact]
+    public void A_place_the_sim_gives_between_two_flights_is_nobodys()
+    {
+        Online();
+        Taxi();
+        Feed(Pilot(), "SUEO_FSS");
+        Go(16, _ => Ground());
+        Feed(Pilot(), "SUEO_FSS");
+        Assert.Equal("SUEO_FSS", Assert.Single(Flight(_t).Atc!.Here).Callsign);
+        _session.Handle(new SimRunning(At(_t), false));
+        Go(2, _ => Ground());
+        Feed(Pilot(), "SUEO_FSS");
+        Assert.False(Flight(_t).Atc!.HereKnown);
+    }
+
+    [Fact]
+    public void A_flight_without_VATSIM_has_no_ATC_rows()
+    {
+        Connect(0);
+        Picked();
+        Run(2, 5, _ => Ground());
+        Assert.Null(Flight(10).Atc);
+    }
+
+    private FlightAlert? OffAlert => Flight(_t).Alerts?.SingleOrDefault(a => a.Kind == ToastKind.OffVatsim);
+
+    private void Enroute()
+    {
+        Taxi();
+        Climb();
+        Go(150, t => Air(8000, t));
+        Assert.False(Flight(_t).Quiet);
+    }
+
+    [Fact]
+    public void The_plugin_says_the_connection_ended_in_flight_and_that_it_is_back()
+    {
+        Online();
+        VPilot(Connected);
+        Enroute();
+        VPilot(Connected);
+        Assert.Null(Flight(_t).OffSince);
+        var at = At(_t);
+        VPilot(Off);
+        Assert.Equal(at, Flight(_t).OffSince);
+        Assert.Equal(("You are off VATSIM", $"The connection ended at {at.UtcDateTime:HH:mm}Z. wayPoint can't tell why."), (OffAlert!.Title, OffAlert.Body));
+        // The feed still shows the pilot for a while: the plugin's word counts.
+        Feed(Pilot());
+        Assert.NotNull(Flight(_t).OffSince);
+        Go(5, t => Air(8000, t));
+        VPilot(Connected);
+        Assert.Null(Flight(_t).OffSince);
+        Assert.Null(OffAlert);
+        // Lost a second time, it is told a second time.
+        VPilot(Off);
+        Assert.NotNull(OffAlert);
+    }
+
+    [Fact]
+    public void Without_the_plugin_two_fresh_feeds_in_a_row_show_it()
+    {
+        Online();
+        Feed(Pilot());
+        Enroute();
+        Feed(Pilot());
+        Go(15, t => Air(8000, t));
+        var at = At(_t);
+        Feed(null);
+        // The same feed once more is not a second one.
+        Feed(null);
+        Assert.Null(Flight(_t).OffSince);
+        Go(15, t => Air(8000, t));
+        Feed(null);
+        Assert.Equal(at, Flight(_t).OffSince);
+        Go(60, t => Air(8000, t));
+        Feed(Pilot());
+        Assert.Null(Flight(_t).OffSince);
+        Assert.Null(OffAlert);
+    }
+
+    [Fact]
+    public void A_feed_with_the_pilot_between_two_without_starts_the_count_again()
+    {
+        Online();
+        Feed(Pilot());
+        Enroute();
+        foreach (var pilot in new[] { null, Pilot(), null })
+        {
+            Go(15, t => Air(8000, t));
+            Feed(pilot);
+        }
+        Assert.Null(Flight(_t).OffSince);
+    }
+
+    [Fact]
+    public void Vpilot_closed_is_seen_by_the_feed()
+    {
+        Online();
+        VPilot(Connected);
+        Enroute();
+        VPilot(Connected);
+        VPilot(new VPilotState.None());
+        for (var i = 0; i < 2; i++)
+        {
+            Go(15, t => Air(8000, t));
+            Feed(null);
+        }
+        Assert.NotNull(Flight(_t).OffSince);
+    }
+
+    [Fact]
+    public void Before_off_blocks_and_never_connected_it_says_nothing_then_or_later()
+    {
+        Online();
+        VPilot(Off);
+        VPilot(Connected);
+        VPilot(Off);
+        Assert.Null(Flight(_t).OffSince);
+        Enroute();
+        VPilot(Off);
+        Feed(null);
+        Go(15, t => Air(8000, t));
+        Feed(null);
+        Assert.Null(Flight(_t).OffSince);
+        Assert.Null(OffAlert);
+    }
+
+    [Fact]
+    public void A_finished_flight_says_nothing_of_it()
+    {
+        Online();
+        VPilot(Connected);
+        Enroute();
+        VPilot(Off);
+        Assert.NotNull(Flight(_t).OffSince);
+        Land();
+        VPilot(Off);
+        Assert.Equal(FlightStatus.Completed, Flight(_t).Status);
+        Assert.Null(Flight(_t).OffSince);
+        Assert.Null(OffAlert);
+    }
+
+    [Fact]
+    public void In_a_critical_phase_both_wait_and_show_afterwards_only_if_still_true()
+    {
+        Online();
+        VPilot(Connected);
+        Taxi();
+        Climb();
+        Assert.True(Flight(_t).Quiet);
+        VPilot(Off);
+        Assert.True(_session.MessageArrived(Hello, At(_t)));
+        Assert.Equal((null, null, null), (Flight(_t).OffSince, Flight(_t).Messages, Flight(_t).Alerts));
+        VPilot(Connected);
+        Go(150, t => Air(8000, t));
+        Assert.False(Flight(_t).Quiet);
+        Assert.Null(Flight(_t).OffSince);
+        Assert.Equal("WPT101, hello", Assert.Single(Flight(_t).Messages!).Text);
+        Assert.Equal(ToastKind.AtcMessage, Assert.Single(Flight(_t).Alerts!).Kind);
+    }
+
+    [Fact]
+    public void Messages_go_with_Clear_with_the_flight_and_with_a_restart()
+    {
+        var id = Online();
+        Assert.True(_session.MessageArrived(Hello, At(_t)));
+        Assert.Equal("EDDF_APP is calling you", Assert.Single(Flight(_t).Alerts!).Title);
+        Assert.Equal(CommandResult.NoFlight, _session.ClearMessages("another"));
+        Assert.Equal(CommandResult.Ok, _session.ClearMessages(id));
+        Assert.Equal((null, null), (Flight(_t).Messages, Flight(_t).Alerts));
+        _session.MessageArrived(Hello, At(_t));
+        VPilot(new VPilotState.None());
+        Assert.NotNull(Flight(_t).Messages);
+        _t += 600;
+        VPilot(new VPilotState.None());
+        Assert.Equal((null, null), (Flight(_t).Messages, Flight(_t).Alerts));
+        _session.MessageArrived(Hello, At(_t));
+        Assert.Equal(CommandResult.Ok, _session.Cancel(id, At(_t)));
+        Assert.False(_session.MessageArrived(Hello, At(_t)));
+        _session.Start(OnVatsim, At(_t));
+        Assert.Null(Flight(_t).Messages);
+    }
+
+    [Fact]
+    public void A_restart_in_flight_knows_no_message_and_tells_nothing_old()
+    {
+        Online();
+        VPilot(Connected);
+        Enroute();
+        VPilot(Off);
+        _session.MessageArrived(Hello, At(_t));
+        _session.Shutdown(At(_t));
+        Reopen();
+        VPilot(Off);
+        Assert.Equal((null, null, null), (Flight(_t).OffSince, Flight(_t).Messages, Flight(_t).Alerts));
+        Assert.Equal(CommandResult.Ok, _session.Resume(_session.FlightId!, At(_t)));
+        VPilot(Off);
+        Assert.Equal((null, null, null), (Flight(_t).OffSince, Flight(_t).Messages, Flight(_t).Alerts));
+    }
+
+    [Fact]
+    public void A_flight_not_on_VATSIM_shows_no_message()
+    {
+        _session.Start(Offline, At(0));
+        Assert.False(_session.MessageArrived(Hello, At(1)));
+        Assert.Null(Flight(1).Messages);
+    }
+
+    [Theory]
+    [InlineData(false, "ABCD", null)]
+    [InlineData(true, "ABCD", "ABCD")]
+    [InlineData(true, null, null)]
+    public void The_connection_carries_the_SELCAL_of_the_plan_only_where_the_option_is_on(bool option, string? filed, string? sent)
+    {
+        WithVatsim();
+        _setup = _setup with { ConnectForMe = true };
+        _session.PassSelcal = option;
+        Connect(0);
+        Assert.Equal(CommandResult.Ok, _session.Start(OnVatsim, At(0)));
+        var ticket = _session.PressedTicket();
+        var read = Plans.Read("matching.json", SimBriefAddress.StaticId(ticket.FlightId));
+        if (filed is not null) read = read with { Plan = read.Plan with { FilingLink = read.Plan.FilingLink!.Replace("RMK%2F", $"SEL%2F{filed}+RMK%2F") } };
+        _session.PlanArrived(ticket, read, At(1));
+        _t = 2;
+        Go(5, _ => Ground());
+        Filings(Filed);
+        Feed(null);
+        VPilotCommand? command = null;
+        for (var i = 0; i < 30 && command is null; i++)
+        {
+            Go(1, _ => Ground());
+            command = _session.VPilotTurn(At(_t), TimeSpan.FromSeconds(_t), true, Off)?.Command;
+        }
+        Assert.Equal((true, "XAMPLE1", sent), (command!.Connect, command.Callsign, command.Selcal));
+    }
+}

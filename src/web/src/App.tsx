@@ -13,6 +13,7 @@ import type { HistoryCalls } from './useHistory.ts';
 import type { Sub } from './components/InsightsShell.tsx';
 import { FlightScreen, type Answer } from './components/FlightScreen.tsx';
 import { StartScreen } from './components/StartScreen.tsx';
+import { Toast } from './components/Toast.tsx';
 import { Wallpaper, WallpaperContext } from './components/Wallpaper.tsx';
 import { pageFor } from './page.ts';
 import { draftOf, type StartDraft } from './startFields.ts';
@@ -20,6 +21,7 @@ import type { Debrief, SessionSite, Snapshot } from './state.ts';
 import { AppAnswersContext, ClosingContext } from './useClosing.ts';
 import { useOwnPictures } from './useOwnPictures.ts';
 import { useInputReports } from './useInputReports.ts';
+import { ToastContext, useToast } from './useToast.ts';
 import { aircraftFor } from './wallpaperAircraft.ts';
 import { useLiveState } from './useLiveState.ts';
 import { applyRoot, lookOf, rootAttributes } from './look.ts';
@@ -42,6 +44,8 @@ export interface Core extends InsightsCalls, AppCalls, HistoryCalls {
   /** Shows the site's page to sign in on. */
   signIn: (site: SessionSite) => Promise<void>;
   done: (flightId: string) => Promise<void>;
+  /** "Fly on from here": Done, and with `disconnect` (the page said so) off VATSIM. */
+  flyOn: (flightId: string, disconnect: boolean) => Promise<void>;
   cancel: (flightId: string) => Promise<void>;
   /** "Keep them open", for the countdown that was shown. */
   keepOpen: (round: number) => Promise<void>;
@@ -68,7 +72,7 @@ export interface LockCalls {
 const noInput = () => {};
 
 /** The page for a snapshot. Which debrief is open is all it remembers between pages. */
-export function AppView({ snapshot, lost, answer, start, lists, checkSessions, checkPlan, signIn, keepOpen, leave, stopVPilot, done, cancel, debrief, plan, setup, postSetup, appChoices, browseApp, answerApp, wallpaper, wallpaperThumb, insights, saveGoals, mute, unmute, compare, history, readHistory, bringIn, dropHistory, removeHistory, lock, unlock, lockNow, pin, phone, input = noInput }:
+export function AppView({ snapshot, lost, answer, start, lists, checkSessions, checkPlan, signIn, keepOpen, leave, stopVPilot, done, flyOn, cancel, debrief, plan, setup, postSetup, appChoices, browseApp, answerApp, wallpaper, wallpaperThumb, insights, saveGoals, mute, unmute, compare, history, readHistory, bringIn, dropHistory, removeHistory, lock, unlock, lockNow, pin, phone, input = noInput }:
   Core & LockCalls & { snapshot: Snapshot | null; lost: boolean }) {
   const [opened, setOpened] = useState<string | null>(null);
   const [view, setView] = useState<OwnPage | null>(null);
@@ -92,14 +96,37 @@ export function AppView({ snapshot, lost, answer, start, lists, checkSessions, c
     if (taken && draft !== null) setDraft(null);
   }
 
+  // "Fly on from here" was pressed: Fly opens with the cursor in To.
+  const flownOn = useRef(false);
   const shown = useRef<string | null>(null);
   useEffect(() => {
     // While locked the page has a value of its own, so the heading takes the focus after an unlock.
     if (lock.locked) { shown.current = 'locked'; return; }
     if (!snapshot) return;
-    if (shown.current && shown.current !== page) document.querySelector<HTMLElement>('.wp-app main h1, .wp-wizard main h1')?.focus();
+    if (shown.current && shown.current !== page) {
+      const to = flownOn.current && page === 'start' ? document.getElementById('fly-to') : null;
+      (to ?? document.querySelector<HTMLElement>('.wp-app main h1, .wp-wizard main h1'))?.focus();
+      flownOn.current = false;
+    }
     shown.current = page;
   });
+
+  // An alert is told once and on every page, by its title: the first of those new in a snapshot. What is there as the
+  // page opens is not, nor what came while locked: the Windows notification told that.
+  const { toast, show: showToast, hide: hideToast } = useToast();
+  const alerted = useRef<Set<string> | null>(null);
+  useEffect(() => {
+    if (lock.locked) {
+      alerted.current = null;
+      hideToast();
+      return;
+    }
+    if (!snapshot) return;
+    const fresh = (snapshot.flight?.alerts ?? []).map((a) => ({ ...a, key: `${snapshot.flight!.id} ${a.id}` })).filter((a) => !alerted.current?.has(a.key));
+    if (alerted.current && fresh[0]) showToast({ title: fresh[0].title, body: '', icon: 'bell' });
+    alerted.current ??= new Set();
+    for (const a of fresh) alerted.current.add(a.key);
+  }, [snapshot, lock.locked]);
 
   // Show tips, Reduce movement and panel solidity apply to the whole document; panels are solid without a picture.
   const look = lookOf(snapshot);
@@ -234,7 +261,12 @@ export function AppView({ snapshot, lost, answer, start, lists, checkSessions, c
         onOpen={setOpened} draft={draft ?? draftOf(snapshot.offer)} change={change} />;
     }
     if (snapshot && page === 'debrief') {
-      return <DebriefScreen id={opened!} snapshot={snapshot} lost={lost} load={debrief} done={done} mute={mute} compare={compare} onClose={() => setOpened(null)} book={book} />;
+      return <DebriefScreen id={opened!} snapshot={snapshot} lost={lost} load={debrief} done={done} mute={mute} compare={compare} onClose={() => setOpened(null)} book={book}
+        flyOn={flyOn} onNext={() => {
+          flownOn.current = true;
+          setDraft(null);
+          go(null);
+        }} />;
     }
     return <FlightScreen snapshot={snapshot} lost={lost} answer={answer} cancel={cancel} onDebrief={setOpened} plan={plan} />;
   };
@@ -243,9 +275,12 @@ export function AppView({ snapshot, lost, answer, start, lists, checkSessions, c
       <ClosingContext.Provider value={closing}>
         <AppAnswersContext.Provider value={appAnswers}>
           <PlacesContext.Provider value={(to) => { if (snapshot) go(to); }}>
-            <WallpaperContext.Provider value={{ preview, setPreview }}>{shownPage()}</WallpaperContext.Provider>
+            <ToastContext.Provider value={showToast}>
+              <WallpaperContext.Provider value={{ preview, setPreview }}>{shownPage()}</WallpaperContext.Provider>
+            </ToastContext.Provider>
             {/* After the page: the styles find it as the page's next sibling. */}
             <Wallpaper shown={picture} ownUrl={ownId ? ownPictures[ownId] : undefined} aircraft={aircraftFor(picture, snapshot, lock.locked)} />
+            {!lock.locked && <Toast toast={toast} onDismiss={hideToast} />}
           </PlacesContext.Provider>
         </AppAnswersContext.Provider>
       </ClosingContext.Provider>

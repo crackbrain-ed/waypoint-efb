@@ -418,7 +418,7 @@ public sealed class ClosingSetupTests : IDisposable
     }
 
     [Fact]
-    public async Task It_is_off_until_switched_on_and_for_a_file_from_before_it()
+    public async Task A_file_of_today_that_does_not_name_it_reads_off()
     {
         var store = new JsonSettingsStore(_folder.Path, _ => { });
         Assert.True(store.Save(Plans.Setup));
@@ -438,8 +438,6 @@ public sealed class ClosingSetupTests : IDisposable
     {
         var setup = Service();
         await Tick(setup, "msfs2024", "gsx", "activeSky", "vpilot", "pegasus");
-        Assert.Empty(setup.ToClose);
-        Assert.Equal(WayPoint.App.SetupResult.Ok, await On(setup));
         Assert.Equal([ToolId.Gsx, ToolId.ActiveSky, ToolId.VPilot], setup.ToClose);
         Assert.Equal([("gsx", true), ("activeSky", true), ("vpilot", true)], Ticks(setup));
     }

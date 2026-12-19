@@ -1,3 +1,4 @@
+using WayPoint.Core.Network;
 using WayPoint.Core.VPilot;
 
 namespace WayPoint.Tests;
@@ -120,6 +121,47 @@ public sealed class VPilotHandlingTests
         _handling.NotRecorded(connect);
         Look(facts);
         Assert.Equal(said, connect ? _handling.Words.Connect : _handling.Words.Disconnect);
+    }
+
+    [Fact]
+    public void A_callsign_another_pilot_has_holds_the_countdown_until_it_is_free()
+    {
+        var taken = Ready() with { Use = CallsignUse.Taken };
+        Assert.Null(Count(taken, 30));
+        Assert.Null(_handling.Counting);
+        Assert.True(_handling.Held);
+        Look(taken with { Link = new VPilotState.None() });
+        Assert.False(_handling.Held);
+        Look(Ready());
+        Assert.False(_handling.Held);
+        Assert.NotNull(_handling.Counting);
+        // Taken again while it counts: it is withdrawn, and starts in full.
+        Look(taken);
+        Assert.Null(_handling.Counting);
+        Assert.Equal(new VPilotCommand(true, "XAMPLE1", "XTWN"), Count(Ready()));
+    }
+
+    [Fact]
+    public void Connect_anyway_counts_down_once_whatever_the_feed_says()
+    {
+        Assert.False(_handling.ConnectAnyway());
+        var taken = Ready() with { Use = CallsignUse.Taken };
+        Look(taken);
+        Assert.True(_handling.ConnectAnyway());
+        Assert.False(_handling.Held);
+        Assert.NotNull(Count(taken));
+        _handling.Answered(true, VPilotAnswer.Failed);
+        Assert.Null(Count(taken, 60));
+        Assert.False(_handling.ConnectAnyway());
+        Assert.Contains("could not connect", _handling.Words.Connect);
+    }
+
+    [Fact]
+    public void A_callsign_that_cannot_be_told_is_said_and_holds_nothing()
+    {
+        Look(Ready() with { Use = CallsignUse.CantTell });
+        Assert.Equal("Can't tell if XAMPLE1 is free: VATSIM's data can't be read. Press Stop to connect yourself.", _handling.Words.Connect);
+        Assert.NotNull(Count(Ready() with { Use = CallsignUse.CantTell }));
     }
 
     [Fact]

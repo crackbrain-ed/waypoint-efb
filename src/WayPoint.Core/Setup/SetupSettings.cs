@@ -36,14 +36,15 @@ public sealed record SetupSettings(
     bool PhoneAccess = false, string? PhoneAddress = null, int Fr24Ceiling = 2000,
     NotificationSettings? Notifications = null,
     IReadOnlyList<string>? StartOrder = null,
-    bool SimBriefInBrowser = false)
+    bool SimBriefInBrowser = false,
+    bool KeepAwake = true, bool ChartsButton = true)
 {
     /// <summary>SimBrief's page opens in wayPoint's own window, unless the pilot chose their browser.</summary>
     [System.Text.Json.Serialization.JsonIgnore]
     public bool SimBriefInWindow => !SimBriefInBrowser;
 
     /// <summary>Goes up with each change <see cref="WithDefaults"/> makes once.</summary>
-    private const int DefaultsNow = 3;
+    private const int DefaultsNow = 4;
 
     /// <summary>The most credits a month wayPoint may spend at Flightradar24 (0 to 100,000).</summary>
     public const int MaxFr24Ceiling = 100_000;
@@ -60,17 +61,20 @@ public sealed record SetupSettings(
     public static SetupSettings Unread { get; } = new(false, false, [], new Dictionary<string, bool>(), null, false, null, null, null);
 
     /// <summary>
-    /// Settings from before everything was on from the start are switched on once. The choices about single apps and about
-    /// closing them are the pilot's own and stay. Settings from before the one start order get theirs once. 1.0.2 wrote "Book
-    /// for me" as off whatever the pilot had, under the same number as 1.0.1: it is switched on once for both.
+    /// Settings from before everything was on from the start are switched on once. The choices about single apps are the
+    /// pilot's own and stay. Settings from before the one start order get theirs once. 1.0.2 wrote "Book for me" as off
+    /// whatever the pilot had, under the same number as 1.0.1: it is switched on once for both. Closing the apps after MSFS
+    /// is on since 1.0.6, switched on once for everyone; nothing else of 1.0.3 to 1.0.5 changes.
     /// </summary>
     public SetupSettings WithDefaults()
     {
         if (Defaults >= DefaultsNow) return this;
+        if (Defaults == 3) return this with { CloseTools = true, Defaults = DefaultsNow };
         var on = Defaults >= 1 ? this : this with
         {
             MakePlan = true, StartTools = true, HandlePegasus = true, SubmitReport = true,
         };
+        on = on with { CloseTools = true };
         if (Defaults != 1) on = on with { BookForMe = true };
         return WayPoint.Core.Starting.StartOrder.Migrate(on) with { Defaults = DefaultsNow };
     }

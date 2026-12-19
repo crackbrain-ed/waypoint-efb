@@ -195,6 +195,8 @@ export function WallpaperCard({ view, snapshot, busy, post, thumb }: {
       <SwitchRow icon="info" title="Show tips" note="The small i marks and the one-line hints. The line under each place's name stays." on={showTips} busy={busy} toggle={(on) => void post('wallpaper', { showTips: on })} />
       <SwitchRow icon="pause" title="Reduce movement" note="Shows the same states without anything moving. Windows' own setting counts too."
         on={reduceMotion} busy={busy} toggle={(on) => void post('wallpaper', { reduceMotion: on })} />
+      <SwitchRow icon="external" title="Show the Charts button" note="Opens tonight's route in Navigraph Charts, in your browser. Needs your own Navigraph account."
+        on={!!view.chartsButton} busy={busy} toggle={(on) => void post('charts', { on })} />
     </section>
   );
 }

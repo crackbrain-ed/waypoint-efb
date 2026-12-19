@@ -241,6 +241,8 @@ function HereRow({ fly, snapshot }: { fly: Fly; snapshot: Snapshot }) {
   const here = listFrom ?? airport?.icao ?? null;
   const read = listFrom && lists.view?.readAt ? readWords(lists.view.readAt, snapshot.now) : !listFrom && airport ? { words: airportSays(airport.at).split(', ')[1], old: true } : null;
   const elsewhere = fly.simElsewhere(here);
+  // Only a list read whole can say that there is no flight.
+  const none = fly.at === 'ready' && !!lists.view && !lists.view.cut && !lists.view.flights.some((f) => (f.from ?? listFrom) === elsewhere);
   return (
     <div className="fx-here" role="group" aria-label="Where your airline has you">
       <span className="wp-icon-tile"><Icon name="map-pin" /></span>
@@ -252,7 +254,7 @@ function HereRow({ fly, snapshot }: { fly: Fly; snapshot: Snapshot }) {
         ? <span className="fx-here__src" data-old={read.old || undefined}><b>from vAMSYS</b>{read.words}</span>
         : <span className="fx-here__src">{fly.at === 'ready' ? 'vAMSYS does not say where you are' : 'vAMSYS has not answered yet'}</span>}
       {elsewhere && (
-        <p className="fx-here__warn" role="status"><Icon name="mismatch" /><span>Your aircraft in MSFS is at <b>{elsewhere}</b>. Start at <b>{here}</b> instead.</span></p>
+        <p className="fx-here__warn" role="status"><Icon name="mismatch" /><span>vAMSYS has you at <b>{here}</b>. Your aircraft stands at <b>{elsewhere}</b>.{none && <> No flight from <b>{elsewhere}</b> on vAMSYS.</>}</span></p>
       )}
     </div>
   );
@@ -425,7 +427,7 @@ function Route({ fly, dur }: { fly: Fly; dur: string | null }) {
       <div className="fx-route fx-route--fields" role="group" aria-label="Route" key={kind}>
         <AirportField id="fly-from" label="From" value={from} set={fly.typeFrom} note={fromSays} missing={missing('from')}
           typing={typing.from} write={fly.writeFrom}
-          empty={offered ? null : 'wayPoint can’t tell where your aircraft stands. Type where you start.'}
+          empty={offered ? null : "Can't tell where the aircraft stands. Type the airport."}
           restore={offered && from !== offered.icao ? { words: `Back to ${offered.icao}`, title: `Back to ${offered.icao}, ${stands}`, onPress: fly.standsAgain } : null} />
         <Leg dur={dur ?? UNTIMED}>
           <button type="button" className="wp-airport-pair__swap" aria-label="Swap From and To" title="Swap From and To" disabled={!from && !to}
@@ -499,7 +501,12 @@ export function StartScreen({ snapshot, lost, start, signIn, checkSessions, chec
   const { popups } = usePopups(app, false, false, { pinned: false, hide: () => {} });
   const compact = useNarrow();
   const where = compact ? 'above' : 'on the left';
-  const told: BannerText[] = wrong ? [{ tone: 'needs-you', icon: 'needs-you', title: wrong, body: '' }] : [];
+  const { unsentReport, stillConnected } = snapshot;
+  const told: BannerText[] = [
+    ...(wrong ? [wrong] : []),
+    ...(stillConnected ? [`${stillConnected} is still connected: disconnect in vPilot.`] : []),
+    ...(unsentReport == null ? [] : [`The report${unsentReport && ` for ${unsentReport}`} was not seen as sent. Check Pegasus before you book.`]),
+  ].map((title) => ({ tone: 'needs-you', icon: 'needs-you', title, body: '' }));
   const banners = usePageBanners(told, snapshot, lost);
 
   // What is typed narrows the list, and the page keeps its height meanwhile: where the pass is under the list, it stays in place.

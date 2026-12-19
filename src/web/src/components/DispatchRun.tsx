@@ -12,6 +12,7 @@ import { usePopup } from '../usePopups.ts';
 import { useRunMotion } from '../useRunMotion.ts';
 import { isAirline, isOnline, kindIcons, kindNames, switchesOf } from '../viewModel.ts';
 import { Ways, type AskAction, type AskProps } from './AskBar.tsx';
+import { ChartsButton, chartsOf } from './ChartsButton.tsx';
 import { departureAt, Unknown } from './DispatchPass.tsx';
 import { Icon } from './Icon.tsx';
 import { usePlanAsk } from './PlanAskBar.tsx';
@@ -62,10 +63,11 @@ export function DispatchRun(props: RunProps) {
             <Later items={later} open={unfolded === 'later'} onToggle={() => toggle('later')} onBring={(id) => { setUnfolded(null); props.onFront(id); }} />
           )}
         </ol>
-        {onStop && (
+        {(onStop || chartsOf(snapshot)) && (
           <div className="fx-foot" data-row="foot">
-            <button type="button" className="wp-button" onClick={onStop}><Icon name="stopped" />Stop</button>
-            <p>Ends the flight here.{isAirline(snapshot.flight!.start?.scenario) ? ' Your booking stays on vAMSYS.' : ''}</p>
+            {onStop && <button type="button" className="wp-button" onClick={onStop}><Icon name="stopped" />Stop</button>}
+            {onStop && <p>Ends the flight here.{isAirline(snapshot.flight!.start?.scenario) ? ' Your booking stays on vAMSYS.' : ''}</p>}
+            <ChartsButton snapshot={snapshot} />
           </div>
         )}
       </div>
@@ -214,7 +216,7 @@ function AskBody({ item, snapshot, busy, lost, post, onCopy, onFront }: RunProps
   if (ask.countdown) {
     return (
       <>
-        <Say>{item.title}.</Say>
+        <Say>{[ask.line.startsWith("Can't tell") ? ask.line.replace(/ Press Stop.*$/, '') : null, `${item.title}.`].filter(Boolean).join(' ')}</Say>
         <div className="fx-step__do">{says.ring}<Filled action={{ ...says.actions[0], words: 'Stop the countdown' }} /></div>
       </>
     );
@@ -236,7 +238,7 @@ function AskBody({ item, snapshot, busy, lost, post, onCopy, onFront }: RunProps
   return (
     <>
       {/* The title is told only where it says more than the step's name does: it names the one of the programs. */}
-      <Say>{[ask.stalled || ask.inRest ? `${item.title}.` : null, says.when, line].filter(Boolean).join(' ')}</Say>
+      <Say>{[ask.stalled || ask.inRest || ask.anyway !== undefined ? `${item.title}.` : null, says.when, line].filter(Boolean).join(' ')}</Say>
       {says.remind && <p className="fx-step__note">{says.remind}</p>}
       {says.copies && <CopyList facts={says.copies.map(([name, value]) => [name, value, value])} onCopy={onCopy} />}
       <Presses says={says} />

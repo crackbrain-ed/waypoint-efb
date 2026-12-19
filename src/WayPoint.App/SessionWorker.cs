@@ -121,6 +121,11 @@ public sealed partial class SessionWorker : IAsyncDisposable, ISessionCommands
             session.ToolsFound(plans.Setup.Found);
             session.Remember(plans.Aircraft?.Load() ?? AircraftMemory.Empty);
             if (plans.Connector is not null) session.Connector = plans.Connector;
+            if (plans.VPilot is { } vpilot)
+            {
+                plans.Setup.PluginSpeaks = () => vpilot.Link.Speaks;
+                WireMessages(vpilot);
+            }
             if (plans.HandOver is not null) session.HandOver = plans.HandOver;
             plans.Setup.Changed = () => _work.Writer.TryWrite((s, now) =>
             {
@@ -371,6 +376,8 @@ public sealed partial class SessionWorker : IAsyncDisposable, ISessionCommands
                 {
                     var feed = await source.ReadFeedAsync(cancel.Token);
                     answer = answer with { Feed = feed };
+                    // Here, off the session's thread: reading the outlines takes a moment the first time.
+                    _ = Sectors.Shipped();
                     cancel.Token.ThrowIfCancellationRequested();
                     // A refusal stops the reading at once, not after the round.
                     if (!feed.Refused) answer = answer with { Atis = await source.ReadAtisAsync(cancel.Token) };

@@ -589,7 +589,10 @@ public sealed partial class PlanFlow
         _picked.Origin is { Lat: not null, Lon: not null }, _picked.Alternate, _picked.Callsign, _picked.AircraftIcao,
         _picked.Registration, _picked.InitialAltitudeFt, _picked.Fuel.RampKg, _picked.Fuel.TakeoffKg, _picked.Fuel.LandingKg,
         _picked.PaxCount, _picked.Units.Equals("lbs", StringComparison.OrdinalIgnoreCase), PlanTimes.From(_picked),
-        Fixes(_picked));
+        Fixes(_picked))
+    {
+        Charts = ChartsLink.Of(_picked),
+    };
 
     public static IReadOnlyList<PlanFixView> Fixes(PlanSummary p) =>
         p.Fixes.Select(f => new PlanFixView(f.Ident, f.Lat, f.Lon, f.AltitudeFt, f.SecondsFromTakeOff / 60)).ToList();

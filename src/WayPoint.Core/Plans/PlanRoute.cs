@@ -13,19 +13,50 @@ public sealed record RoutePlace(
 
 public sealed record CantTellPlace(string CantTell);
 
+/// <param name="Nm">How far ahead of the aircraft along the route.</param>
+public sealed record RoutePoint(double Lat, double Lon, double Nm);
+
 public static class PlanRoute
 {
     private const double OffRouteNm = 50;
     private const double AtAirportNm = 1;
-    private const double SlowKt = 50;
+    public const double SlowKt = 50;
+    private const double StepNm = 5;
+
+    public const string NoRoute = "The plan has no route to place the aircraft on.";
+    public const string NoPosition = "The aircraft doesn't report its position.";
+    public const string OffRoute = "The aircraft is more than 50 nm from the plan route.";
 
     private static double Wrap(double degrees) => degrees - 360 * Math.Round(degrees / 360);
 
-    /// <returns>A <see cref="RoutePlace"/> or a <see cref="CantTellPlace"/>.</returns>
-    public static object Place(PlanSummary plan, double? lat, double? lon, double? groundSpeedKt, DateTimeOffset now)
+    /// <param name="Share">How much of the leg is flown.</param>
+    private sealed record Located(List<PlanFix> Fixes, double[] Along, int Leg, double Share)
     {
-        if (plan.Fixes.Count < 2) return new CantTellPlace("The plan has no route to place the aircraft on.");
-        if (lat is not { } y || lon is not { } x) return new CantTellPlace("The aircraft doesn't report its position.");
+        public double Here => Along[Leg] + Share * (Along[Leg + 1] - Along[Leg]);
+    }
+
+    /// <returns>A point every 5 nm of the route still ahead, as a list of <see cref="RoutePoint"/>, or a <see cref="CantTellPlace"/>.</returns>
+    public static object Remaining(PlanSummary plan, double lat, double lon)
+    {
+        var located = Locate(plan, lat, lon);
+        if (located is not Located at) return located;
+        var (fixes, along) = (at.Fixes, at.Along);
+        List<RoutePoint> points = [];
+        for (var leg = at.Leg; leg + 1 < fixes.Count; leg++)
+        {
+            var (a, b, length) = (fixes[leg], fixes[leg + 1], along[leg + 1] - along[leg]);
+            for (var nm = leg == at.Leg ? at.Share * length : 0; nm < length; nm += StepNm)
+                points.Add(new(a.Lat + nm / length * (b.Lat - a.Lat), Wrap(a.Lon + nm / length * Wrap(b.Lon - a.Lon)), along[leg] + nm - at.Here));
+        }
+        points.Add(new(fixes[^1].Lat, fixes[^1].Lon, along[^1] - at.Here));
+        return points;
+    }
+
+    /// <returns>A <see cref="Located"/> or a <see cref="CantTellPlace"/>.</returns>
+    private static object Locate(PlanSummary plan, double? lat, double? lon)
+    {
+        if (plan.Fixes.Count < 2) return new CantTellPlace(NoRoute);
+        if (lat is not { } y || lon is not { } x) return new CantTellPlace(NoPosition);
 
         // The navlog starts after take-off and need not reach the airport, so both airports end the route.
         List<PlanFix> fixes = [.. plan.Fixes];
@@ -54,11 +85,19 @@ public static class PlanRoute
             // At a joint the later leg wins: the fix there is behind.
             if (d <= cross + 1e-6) (leg, share, cross, raw) = (i, k, d, unbounded);
         }
-        if (cross > OffRouteNm) return new CantTellPlace("The aircraft is more than 50 nm from the plan route.");
+        if (cross > OffRouteNm) return new CantTellPlace(OffRoute);
         if (!start && leg == 0 && raw < 0) return new CantTellPlace("The aircraft is before the first point of the plan route.");
         if (!end && leg == fixes.Count - 2 && raw > 1) return new CantTellPlace("The aircraft is past the last point of the plan route.");
+        return new Located(fixes, along, leg, share);
+    }
 
-        var here = along[leg] + share * (along[leg + 1] - along[leg]);
+    /// <returns>A <see cref="RoutePlace"/> or a <see cref="CantTellPlace"/>.</returns>
+    public static object Place(PlanSummary plan, double? lat, double? lon, double? groundSpeedKt, DateTimeOffset now)
+    {
+        var located = Locate(plan, lat, lon);
+        if (located is not Located at) return located;
+        var (fixes, along, leg, share) = at;
+        var here = at.Here;
         double? Minutes(double nm) => groundSpeedKt is { } gs && gs >= SlowKt ? nm / gs * 60 : null;
         DateTimeOffset? About(double? minutes) => minutes is { } m ? now.AddMinutes(m) : null;
         double? To(string ident)

@@ -174,6 +174,8 @@ const asking = (id, ask, filing) => (s) => ({ ...s, flight: {
   ...s.flight, network: filing ? { ...s.flight.network, filing: { ...s.flight.network.filing, ...filing } } : s.flight.network,
   asks: s.flight.asks.map((a) => (a.id === id ? { ...a, ...ask } : a)),
 } });
+const takenAsk = { ...fixture('snapshots/vatsim-connect.json').flight.asks.find((a) => a.id === 'connect'),
+  state: 'current', title: 'WPT101 is already online, flown by someone else', line: 'wayPoint looks again every 15 s.', anyway: true };
 const filed = { copy: [['callsign', 'XMP12'], ['aircraft type', 'XTWN'], ['departure', 'XEXA'], ['off block', '1030'], ['level', 'F350'], ['route', 'EXMPL UT12 SMPLE UM34 DEMOS'], ['destination', 'XEXB']]
   .map(([name, value]) => ({ name, value })) };
 const airlineSays = { ...directory, '/api/airline/': fixture('airline/ready.json') };
@@ -211,9 +213,47 @@ export const views = [
     await page.evaluate(`document.querySelector('.wp-tool-strip')?.click()`);
     await page.until(`!!document.querySelector('dialog[open], [role="dialog"]')`, 'the tools');
   }],
+  // The flight's header with both its links, and the pass after Dispatch with three presses.
+  ['flight-online', fed('vatsim-cruise.json', '.wp-flight-header__callsign')],
+  ['flight-atc-messages', fed('vatsim-cruise.json', '.wp-atc', (s) => ({ ...s, flight: { ...s.flight, offSince: s.now, messages: [
+    { n: 5, kind: 'selcal', from: 'EDGG_CTR', frequency: '136.130', at: s.now },
+    { n: 4, kind: 'radio', from: 'EDDF_TWR', frequency: '120.805', at: s.now, text: 'WPT101 contact me on 120.805 please' },
+    { n: 3, kind: 'private', from: 'EDDF_APP', at: s.now, text: `WPT101, ${'you have passed the boundary, please call. '.repeat(6)}`.slice(0, 280) },
+    { n: 2, kind: 'private', from: 'EDDF_N_APP', at: s.now, text: `https://example.com/${'x'.repeat(90)}` },
+    { n: 1, kind: 'private', from: 'EDDF_DEL', at: s.now, text: 'WPT101, hello' },
+  ] } }))],
+  ['flight-atc-ahead', fed('vatsim-cruise.json', '.wp-ahead__item[data-atc]', (s) => ({ ...s, flight: { ...s.flight, atc: {
+    state: 'ok', why: null, hereKnown: true,
+    here: [{ callsign: 'EDGG_CTR', name: 'Langen', frequency: '136.130', distanceNm: null, minutes: null, atArrival: false }],
+    next: [
+      { callsign: 'EDMM_RDG_CTR', name: 'Muenchen ACC (Roding)', frequency: '132.555', distanceNm: 64, minutes: 8.4, atArrival: false },
+      { callsign: 'LOVV_CTR', name: 'Wien', frequency: '134.350', distanceNm: 120, minutes: 16.2, atArrival: false },
+    ], nearUnplaced: ['EDUU_Z_CTR'] } } }))],
+  ['flight-atc-none', fed('vatsim-cruise.json', '.wp-ahead__item[data-atc]', (s) => ({ ...s, flight: { ...s.flight,
+    atc: { state: 'none', why: null, hereKnown: true, here: [], next: [], nearUnplaced: [] } } }))],
+  ['flight-step-away', fed('vatsim-cruise.json', '.wp-action-bar__actions', (s) => ({ ...s, flight: { ...s.flight, asks: [], canStepAway: true } }))],
+  ...Object.entries({
+    askLeave: { here: { callsign: 'LOVV_CTR', frequency: '134.350' } }, leaveByHand: {}, away: {}, checking: {}, taken: {}, connectedAs: { observer: 'WPT205' },
+    coordinate: { here: { callsign: 'LOVV_CTR', frequency: '134.350' } },
+    observer: { here: { callsign: 'LOVV_CTR', frequency: '134.350' }, observer: 'WPT101_OBS' }, cantTellAtc: {}, connecting: {},
+    connectByHand: { line: "vPilot says the sim isn't ready: connect in vPilot." }, lookingForPlan: { byHand: true }, planUnread: {}, planWaits: {},
+    planChanged: { mine: 'XEXA1A XAAAB UZ100 XAAAC DCT XZZZZ XEXB1B', theirs: 'XEXA1A XAAAB UZ100 XAAAC UZ200 XAAAD UZ300 XAAAE XEXB1B' },
+    planGone: { mine: 'XEXA1A XAAAB UZ100 XAAAC DCT XZZZZ XEXB1B', theirs: 'XEXA1A XAAAB UZ100 XAAAC UZ200 XAAAD UZ300 XAAAE XEXB1B' }, planByHand: {},
+    filing: { line: 'You are not signed in to VATSIM. Press Sign in to VATSIM: wayPoint goes on by itself after that.', button: 'Sign in to VATSIM' },
+    filingUnknown: {}, back: { squawk: '4521', online: [{ callsign: 'LOVV_CTR', frequency: '134.350' }] },
+  }).map(([step, more]) => [`flight-away-${step}`, fed('vatsim-cruise.json', step === 'back' ? '.wp-action-bar__next' : '#away', (s) => ({ ...s, flight: { ...s.flight, asks: [],
+    start: { ...s.flight.start, scenario: 'vamsysVatsim' },
+    atc: { state: 'ok', why: null, hereKnown: true, here: [], nearUnplaced: [],
+      next: [{ callsign: 'LOVV_CTR', name: 'Wien', frequency: '134.350', distanceNm: 180, minutes: 25.2, atArrival: false }] },
+    away: { step, since: s.now, offline: !['askLeave', 'leaveByHand', 'lookingForPlan', 'planChanged', 'planGone', 'back'].includes(step), callsign: 'WPT101', type: 'A320',
+      here: null, online: null, observer: null, squawk: null, mine: null, theirs: null, line: null, button: null, fileByHand: false, notSaved: false, byHand: false, ...more } } }))]),
+  ['flight-online-twin', fed('vatsim-cruise.json', '.wp-flight-header__twin', (s) => ({ ...s, flight: { ...s.flight, twin: fixture('snapshots/twin-taxi-out.json').flight.twin } }))],
+  ['flight-pass', fed('vatsim-ready.json', '.fx-pass--flight')],
   ['flows', place('Flows')],
   ...['vAMSYS account', 'SimBrief account', 'VATSIM account', 'vPilot connect', 'Flightradar24 account']
     .map((a) => [`flows-${a.split(' ')[0].toLowerCase()}`, then(place('Flows'), sheet(a))]),
+  ['flows-vpilot-older', then(fed('start-recent.json', 'main h1', flyAs('vamsysVatsim'), { '/api/setup': { ...fixture('setup/vamsys-connections.json'), vPilot: { on: true, state: 'waits', older: true } } }),
+    place('Flows'), sheet('vPilot connect'))],
   ['flows-apps', then(place('Flows'), sheet('Add an app'))],
   ['flight-record', sheet('Flight record')],
   ...['Flights', 'Insights', 'You', 'Aircraft', 'Airports and routes', 'Your evenings']
@@ -225,10 +265,24 @@ export const views = [
     await page.until(`document.querySelector('main h1')?.textContent.trim() === 'Debrief'`, 'debrief');
     await sleep(500);
   })],
-  ...['Appearance', 'Window', 'Phone and tablet'].map((t) => [`settings-${t.split(' ')[0].toLowerCase()}`, then(place('Settings'), tab(t))]),
+  ...['Appearance', 'Window', 'Notifications', 'Phone and tablet'].map((t) => [`settings-${t.split(' ')[0].toLowerCase()}`, then(place('Settings'), tab(t))]),
   ['settings-pin', then(place('Settings'), tab('Phone and tablet'), tab('Set'))],
   // Fly before a flight, and Dispatch with its asks and the apps starting, need states the fake core never reaches: the page is
   // fed a recorded snapshot (tests/fixtures/snapshots) in place of every snapshot.
+  // The debrief of the flight just flown, its report not seen as sent and vPilot still connected; and Fly after "Fly on from here".
+  ['debrief-own', then(fed('plan-on-stand.json', '.wp-action-bar', (s) => ({ ...s, flight: {
+    ...s.flight, disconnectsOnNext: true,
+    asks: [{ ...fixture('snapshots/vamsys-complete.json').flight.asks[0], id: 'completePegasus', state: 'waiting' }],
+  } }), { '/api/flights/': fixture('debriefs/example-vatsim.json') }), tab('Open debrief'))],
+  ['fly-flown-on', fed('start-recent.json', '#fly-to', (s) => ({ ...flyAs('simbriefVatsim')(s), unsentReport: 'WPT101', stillConnected: 'WPT101' }), directory)],
+  ['dispatch-still-connected', fed('starting-held-filing.json', '.fx-pass--run', asking('submitFiling', { window: 'waiting', open: undefined,
+    line: 'You are still connected as WPT101. Disconnect in vPilot: wayPoint files after that.' }))],
+  // Another pilot is online with the callsign.
+  ['dispatch-atc-message', fed('starting-held-filing.json', '.wp-atc', (s) => ({ ...s, flight: { ...s.flight, messages: [{ n: 1, kind: 'private', from: 'EDDF_DEL', at: s.now, text: 'WPT101, hello' }] } }))],
+  ['dispatch-callsign-taken', fed('starting-held-filing.json', '.fx-pass--run', (s) => ({ ...s, flight: { ...s.flight, asks: [
+    ...s.flight.asks.map((a) => (a.id === 'submitFiling' ? { ...a, state: 'seen', closedAt: s.now, fact: 'Filed on VATSIM as WPT101, 09:58Z' } : a.state === 'current' ? { ...a, state: 'waiting' } : a)),
+    takenAsk] } }))],
+  ['ask-callsign-taken', fed('vatsim-connect.json', '.wp-ask', asking('connect', takenAsk))],
   ['fly', fed('start-recent.json', '#fly-from')],
   ['fly-vamsys-online', fed('start-recent.json', '.fx-book', flyAs('vamsysVatsim'), { ...directory, '/api/setup': fixture('setup/vamsys-connections.json') })],
   ['fly-vamsys-offline', fed('start-recent.json', '.fx-book', flyAs('vamsysOffline'), { ...directory, '/api/setup': fixture('setup/vamsys-connections.json') })],

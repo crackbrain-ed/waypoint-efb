@@ -8,7 +8,12 @@ public sealed record PlanView(
     string RequestId, DateTimeOffset MadeAt, DateTimeOffset PickedAt, string From, string To, bool OriginPlaced,
     string? Alternate, string? Callsign, string? AircraftIcao, string? Registration, double? InitialAltitudeFt,
     double? BlockFuelKg, double? TakeoffFuelKg, double? LandingFuelKg, int? PaxCount, bool Converted,
-    PlannedTimes Times, IReadOnlyList<PlanFixView> Fixes);
+    PlannedTimes Times, IReadOnlyList<PlanFixView> Fixes)
+{
+    /// <summary>Where the Charts button leads; null without both airports.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? Charts { get; init; }
+}
 
 public sealed record LatestPlanView(string RequestId, DateTimeOffset MadeAt, string From, string To, string Verdict);
 
@@ -69,6 +74,9 @@ public sealed record AskView(
     /// <summary>wayPoint is about to connect or disconnect vPilot: the ask has one button, Stop.</summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public AskCountdown? Countdown { get; init; }
+    /// <summary>On the connect ask, only while another pilot is online with the callsign: whether "Connect anyway" may be pressed.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public bool? Anyway { get; init; }
     /// <summary>"Start the rest" covers this start ask, which stands behind it. Left out when false.</summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
     public bool InRest { get; init; }

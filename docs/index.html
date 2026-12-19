@@ -382,6 +382,7 @@ h3 { font-size: 17px; line-height: 24px; font-weight: 600; letter-spacing: -0.00
 /* In the air */
 .facts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(24px, 4vw, 48px); margin-top: clamp(32px, 4vw, 48px); }
 .facts p { margin-top: 6px; color: var(--muted); }
+.facts__note { margin-top: 24px; }
 .pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(16px, 3vw, 32px); margin-top: clamp(48px, 6vw, 72px); }
 
 /* Around the flight */
@@ -523,7 +524,7 @@ footer a { color: var(--muted); }
         <a class="btn btn--primary" href="https://github.com/crackbrain-ed/waypoint-efb/releases/latest/download/wayPointEFB-win-Setup.exe"><svg aria-hidden="true"><use href="#i-download"/></svg>Download Setup.exe</a>
         <a class="btn" href="https://github.com/crackbrain-ed/waypoint-efb">Source on GitHub</a>
       </div>
-      <p class="hero__ver"><a data-version="1.0.5" href="https://github.com/crackbrain-ed/waypoint-efb/releases/tag/v1.0.5">Version 1.0.5</a> · <time datetime="2026-12-19">19 December 2026</time></p>
+      <p class="hero__ver"><a data-version="1.0.6" href="https://github.com/crackbrain-ed/waypoint-efb/releases/tag/v1.0.6">Version 1.0.6</a> · <time datetime="2026-12-19">19 December 2026</time></p>
       <p class="hero__note">Free and open source. Everything stays on your PC. Not a chart viewer: a dispatcher.</p>
     </div>
   </div>
@@ -612,7 +613,7 @@ footer a { color: var(--muted); }
         <li><b>02</b><h3>Plan</h3><p>Made in SimBrief, read by wayPoint.</p></li>
         <li><b>03</b><h3>File</h3><p>On VATSIM, from the same plan. The form is compared with the plan first.</p></li>
         <li><b>04</b><h3>Start</h3><p>Active Sky, the sim, Pegasus and your own apps, in your order.</p></li>
-        <li><b>05</b><h3>Connect</h3><p>vPilot, with the callsign and type.</p></li>
+        <li><b>05</b><h3>Connect</h3><p>vPilot, with the callsign and type. If someone already flies under your callsign, it says so first.</p></li>
       </ol>
       <div class="run" hidden>
         <p class="run__state" aria-live="polite">Ready. One press does all five.</p>
@@ -691,7 +692,11 @@ footer a { color: var(--muted); }
         <div class="reveal"><h3>Follows every stage</h3><p>From the gate to on blocks, read from the sim. It handles Pegasus and follows GSX while it boards and fuels.</p></div>
         <div class="reveal" style="--wait:90ms"><h3>Honest numbers</h3><p>Against the plan where it helps. A value it can't read says "can't tell", or shows the plan value marked "plan".</p></div>
         <div class="reveal" style="--wait:180ms"><h3>A debrief on stand</h3><p>The landing, your times against the plan, and one thing to try next time.</p></div>
+        <div class="reveal"><h3>ATC ahead</h3><p>On VATSIM: who is likely online where you are and next on your route, with the frequency.</p></div>
+        <div class="reveal" style="--wait:90ms"><h3>ATC is calling you</h3><p>A controller's private message, or your callsign on the text frequency, shows on the page and as a Windows notification. Voice is not heard.</p></div>
+        <div class="reveal" style="--wait:180ms"><h3>Step away</h3><p>In cruise, leave VATSIM while the sim flies on. wayPoint calls you before the descent and before the next ATC; "I'm back" connects you again.</p></div>
       </div>
+      <p class="facts__note"><strong>New in 1.0.6:</strong> Step away and the ATC messages have not been tried on a real flight yet.</p>
       <div class="pair">
         <figure class="reveal"><div class="shot"><img src="img/logbook-1280x800.png" width="1280" height="800" loading="lazy" decoding="async" alt="Logbook: flights with date, route, aircraft, block time, landing rate and score."></div><figcaption class="caption">Logbook. Every flight you flew, with insights drawn from your own history only.</figcaption></figure>
         <figure class="reveal" style="--wait:90ms"><div class="shot"><img src="img/settings-notifications-1280x800.png" width="1280" height="800" loading="lazy" decoding="async" alt="Settings, Notifications: four switches, for when wayPoint needs you, before a countdown, when the flight is done and when an update is ready, with samples of how they look in Windows."></div><figcaption class="caption">Notifications. Only when the wayPoint window is not in front, and each can be switched off.</figcaption></figure>
@@ -712,6 +717,10 @@ footer a { color: var(--muted); }
           <li class="reveal"><h3>Windows notifications</h3><p>When wayPoint needs you, before it acts by itself, and when the flight is done.</p></li>
           <li class="reveal"><h3>The real flight today</h3><p>The debrief sets your flight beside the real one on your route, from Flightradar24 with your own key, or from adsb.lol.</p></li>
           <li class="reveal"><h3>VATSIM Radar</h3><p>Follow your flight on VATSIM Radar while you are on the network.</p></li>
+          <li class="reveal"><h3>Charts</h3><p>One button opens your route in Navigraph Charts, in your browser, with your own Navigraph account.</p></li>
+          <li class="reveal"><h3>Fly on from here</h3><p>The next leg starts where you are parked, with the same aircraft.</p></li>
+          <li class="reveal"><h3>The PC stays awake</h3><p>From Dispatch until 30 minutes after you park. The screen may still turn off.</p></li>
+          <li class="reveal"><h3>Closes your tools after the sim</h3><p>A countdown first, with "Keep them open". Nothing is forced. Switch it off in Flows.</p></li>
           <li class="reveal"><h3>Wallpapers with your aircraft</h3><p>Ten quiet scenes. When you book, the type you booked is placed in the sky.</p></li>
           <li class="reveal"><h3>Events and focus airports</h3><p>Your airline's events and focus airports, with the VATSIM events that fit them.</p></li>
           <li class="reveal"><h3>Any airport, by any name</h3><p>Search by ICAO, IATA, name or city. Every code shows the airport's name under it.</p></li>
@@ -757,7 +766,7 @@ footer a { color: var(--muted); }
 
 <footer>
   <div class="wrap">
-    <p>wayPoint EFB is for flight simulation only, never for real flying. It is not affiliated with Microsoft, VATSIM, vAMSYS, SimBrief, Flightradar24 or any other tool named here. Their names belong to their owners. Airport data from <a href="https://ourairports.com/data/">OurAirports</a>, public domain. MIT license.</p>
+    <p>wayPoint EFB is for flight simulation only, never for real flying. It is not affiliated with Microsoft, VATSIM, vAMSYS, SimBrief, Flightradar24 or any other tool named here. Their names belong to their owners. Airport data from <a href="https://ourairports.com/data/">OurAirports</a>, public domain. ATC sector outlines adapted from the <a href="https://github.com/vatsimnetwork/vatspy-data-project">VATSpy Data Project</a> and the <a href="https://github.com/vatsimnetwork/simaware-tracon-project">SimAware TRACON Project</a>, <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>. wayPoint's own code: MIT license.</p>
   </div>
 </footer>
 

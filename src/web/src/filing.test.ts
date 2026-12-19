@@ -49,6 +49,13 @@ test("the vPilot row says where its plugin stands, also when vPilot isn't found"
   }
 });
 
+test('the vPilot row says that vPilot still runs the older plugin, in place of where the new one stands', async () => {
+  const view = loadSetup('connections');
+  const page = await sheet({ ...view, vPilot: { on: true, state: 'waits', older: true } }, 'vPilot');
+  assert.equal(page.text('#vpilot-connect .wp-conn__proof'), "vPilot still runs wayPoint's older plugin. ATC messages start after vPilot's next start.");
+  page.unmount();
+});
+
 test('a signed-out VATSIM shows on its row with a Sign in', async () => {
   const snapshot = load('start-empty');
   snapshot.sessions = { vatsim: 'signedOut' };
@@ -79,6 +86,7 @@ test('every button of an ask is the same size, and the one to press now is the o
   };
   for (const [snapshot, filled] of [
     [filing('waiting', { open: 'Do the security check' }, true), 'Do the security check'],
+
     [filing('working', {}, true), null],
     [load('vamsys-submit'), 'File it myself'],
     [booking('stopped', { open: 'Choose the flight', canRetry: true }), 'Choose the flight'],
@@ -101,6 +109,15 @@ test('every button of an ask is the same size, and the one to press now is the o
     for (const b of buttons) assert.deepEqual([...b.classList].filter((c) => c !== 'wp-button--primary'), ['wp-button', 'wp-button--lg']);
     page.unmount();
   }
+});
+
+test('still connected under another callsign: nothing to open, the ways round only, none filled', () => {
+  const line = 'You are still connected as WPT101. Disconnect in vPilot: wayPoint files after that.';
+  const page = render(filing('waiting', { open: undefined, line }));
+  assert.match(page.text('.wp-ask'), /You are still connected as WPT101\. Disconnect in vPilot: wayPoint files after that\./);
+  assert.deepEqual(labels(page), ['Skip filing', 'File it myself']);
+  assert.equal(page.all('.wp-ask .wp-button--primary').length, 0);
+  page.unmount();
 });
 
 test('the filing ask has no button to open anything while wayPoint works', () => {
@@ -165,6 +182,31 @@ test('the countdown is in the bar with one button, and the number is not read ou
   assert.equal(page.all('.wp-banner').length, 0);
   page.click(page.button('Stop'));
   assert.deepEqual(page.stops, [[countdown().flight!.id, 2]]);
+  page.unmount();
+});
+
+const taken = (anyway: boolean): Snapshot => {
+  const s = countdown();
+  const ask = s.flight!.asks!.find((a) => a.id === 'connect')!;
+  Object.assign(ask, { title: 'XAMPLE1 is already online, flown by someone else', line: 'wayPoint looks again every 15 s.', anyway });
+  delete ask.countdown;
+  return s;
+};
+
+test('a callsign in use: the one filled button connects anyway', () => {
+  const page = render(taken(true));
+  assert.equal(page.text('.wp-ask__title'), 'XAMPLE1 is already online, flown by someone else');
+  assert.deepEqual(labels(page), ['Not this time', 'Connect anyway']);
+  assert.deepEqual(page.all('.wp-button--primary').map((b) => b.textContent), ['Connect anyway']);
+  page.click(page.button('Connect anyway'));
+  assert.deepEqual(page.planned, [{ type: 'connectAnyway' }]);
+  page.unmount();
+});
+
+test('a callsign in use that wayPoint does not connect with has no such button', () => {
+  const page = render(taken(false));
+  assert.match(page.text('.wp-ask__line'), /^wayPoint looks again every 15 s\./);
+  assert.ok(!labels(page).includes('Connect anyway'));
   page.unmount();
 });
 

@@ -291,7 +291,8 @@
     ],
     "vatsim": "none",
     "airline": "none",
-    "startTools": true
+    "startTools": true,
+    "chartsButton": true
   },
   "tools": [
     {

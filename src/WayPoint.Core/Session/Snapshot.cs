@@ -62,6 +62,13 @@ public sealed record Snapshot(
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public LookView? Look { get; init; }
 
+    /// <summary>After "Fly on from here", until the next Start: the callsign of the flight whose report was not seen as sent; empty when unknown.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? UnsentReport { get; init; }
+    /// <summary>The callsign that "Fly on from here" could not disconnect.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? StillConnected { get; init; }
+
     /// <summary>wayPoint's countdown before it presses in Pegasus; null while there is none.</summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public Pegasus.PegasusCountdownView? Pegasus { get; init; }
@@ -126,6 +133,10 @@ public record SetupBrief(
     /// <summary>wayPoint starts the pilot's apps after Dispatch. Left out when off.</summary>
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
     public bool StartTools { get; init; }
+
+    /// <summary>The Charts button is shown. Left out when off.</summary>
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
+    public bool ChartsButton { get; init; }
 }
 
 /// <param name="State">running, notRunning, cantTell, or while wayPoint starts the tools starting, waiting,
@@ -148,6 +159,9 @@ public sealed record FlightView(
     bool Active, StartView? Start, bool Closed)
 {
     public string? StaticId { get; init; }
+    /// <summary>"Fly on from here" also disconnects this flight's callsign from VATSIM. Left out when not.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public bool DisconnectsOnNext { get; init; }
     /// <summary>What Open SimBrief passes on, slot by slot.</summary>
     public FlightValues Values { get; init; } = null!;
     public PlanView? Plan { get; init; }
@@ -170,6 +184,27 @@ public sealed record FlightView(
     /// <summary>A critical phase of an active flight: no ask is raised or shown, and no ask toast appears.</summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
     public bool Quiet { get; init; }
+    /// <summary>What is to be told now, in the order it is told; null without any.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public IReadOnlyList<FlightAlert>? Alerts { get; init; }
+    /// <summary>
+    /// What controllers sent the pilot, the newest first; null without any. Somebody else's words: a snapshot goes to an
+    /// unlocked page and nowhere else. Never write one to a log or a file, nor take a fixture from a real session.
+    /// </summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public IReadOnlyList<VPilot.AtcMessageView>? Messages { get; init; }
+    /// <summary>When the connection to VATSIM ended in flight without wayPoint's doing, while it lasts.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public DateTimeOffset? OffSince { get; init; }
+    /// <summary>The ATC online here and ahead; null before the aircraft moves and for a flight that is not flown on VATSIM.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public Network.AtcAheadView? Atc { get; init; }
+    /// <summary>In cruise and connected under this flight's callsign: the pilot may step away.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public bool CanStepAway { get; init; }
+    /// <summary>A time away from VATSIM, from the press to two minutes after the return; null without one.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public AwayView? Away { get; init; }
     /// <summary>The SimBrief profile chosen on Fly, by SimBrief's name for it; null is its default for the type.</summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public string? SimBriefProfile { get; init; }

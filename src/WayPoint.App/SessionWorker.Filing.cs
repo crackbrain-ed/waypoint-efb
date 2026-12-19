@@ -51,7 +51,7 @@ public sealed partial class SessionWorker
         {
             // Without a runtime the press does what it did before wayPoint had a window.
             // With the press used, the page without the values.
-            told.Fallback = s.FilingRecordOf?.PressedAt is null ? s.OpenFiling(id).Address : job.Address;
+            told.Fallback = s.FilingRecordOf?.PressedAt is null && !s.IsAway ? s.OpenFiling(id).Address : job.Address;
             File(window!, told, job);
         }
         else if (address is not null) _plans?.Opener.Open(address);

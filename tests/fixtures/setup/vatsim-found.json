@@ -57,7 +57,8 @@
     "state": "ready"
   },
   "window": {
-    "onTop": false
+    "onTop": false,
+    "keepAwake": true
   },
   "wallpaper": {
     "picture": null,
@@ -74,7 +75,12 @@
     "needsYou": true,
     "countdown": true,
     "flightDone": true,
-    "updates": true
+    "updates": true,
+    "atcAhead": true,
+    "atcOnline": true,
+    "atcMessages": true,
+    "offVatsim": true,
+    "away": true
   },
   "flows": {
     "vamsysVatsim": [
@@ -538,5 +544,6 @@
   ],
   "vatsim": "none",
   "airline": "none",
-  "fileForMe": true
+  "fileForMe": true,
+  "chartsButton": true
 }

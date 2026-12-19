@@ -1,5 +1,5 @@
 import { useCallback, useContext, useEffect, useRef, useState } from 'react';
-import type { PinSettings, ResetCalls } from '../answer.ts';
+import type { PinSettings, ResetCalls, SetupPost } from '../answer.ts';
 import type { SetupView, Snapshot } from '../state.ts';
 import { SwitchRow } from './Rows.tsx';
 import { usePageBanners } from '../useClosing.ts';
@@ -29,13 +29,17 @@ type Area = 'set' | 'change' | 'remove' | 'lockAfter' | null;
 interface Draft { current: string; pin: string; repeat: string }
 const empty: Draft = { current: '', pin: '', repeat: '' };
 
-/** What wayPoint's own window does. */
-function WindowCard({ view, busy, toggle }: { view: SetupView; busy: boolean; toggle: (on: boolean) => void }) {
+/** What wayPoint's own window does, and the PC it runs on. */
+function WindowCard({ view, busy, post }: { view: SetupView; busy: boolean; post: (...what: SetupPost) => void }) {
   const { here } = useContext(LockContext);
+  const away = here === 'device' ? 'Window settings are changed on the PC.' : undefined;
   return (
     <section className="wp-card wp-card--compact" aria-label="The window">
-      <SwitchRow icon="monitor" title="Keep wayPoint on top" on={view.window.onTop} busy={busy || here === 'device'} toggle={toggle}
-        note={here === 'device' ? 'Window settings are changed on the PC.' : undefined} />
+      <SwitchRow icon="monitor" title="Keep wayPoint on top" on={view.window.onTop} busy={busy || !!away}
+        toggle={(on) => post('window', { on })} note={away} />
+      <SwitchRow icon="clock" title="Keep the PC awake during a flight" on={view.window.keepAwake} busy={busy || !!away}
+        toggle={(keepAwake) => post('window', { keepAwake })}
+        note={away ?? 'From Dispatch until 30 minutes after you park. The screen may still turn off.'} />
     </section>
   );
 }
@@ -242,7 +246,7 @@ export function Settings({ snapshot, lost, wallpaperThumb, ...calls }: SetupCall
           {tab === 'notifications' && setup.view && <NotificationsCard view={setup.view} busy={setup.busy} post={setup.post} />}
           {tab === 'general' && <ResetCard calls={calls.reset} />}
           {tab === 'about' && <AboutCard update={snapshot.update} />}
-          {tab === 'window' && setup.view && <WindowCard view={setup.view} busy={setup.busy} toggle={(on) => void setup.post('window', { on })} />}
+          {tab === 'window' && setup.view && <WindowCard view={setup.view} busy={setup.busy} post={(...what) => void setup.post(...what)} />}
           </div>
           </div>
         </div>

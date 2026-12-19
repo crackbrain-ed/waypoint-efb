@@ -14,5 +14,7 @@
     <EmbeddedResource Include="Aircraft\simbrief-types.txt" LogicalName="WayPoint.Core.Aircraft.simbrief-types.txt" />
     <!-- Built by tools/airports/build-airports.mjs from OurAirports, which is Public Domain. -->
     <EmbeddedResource Include="Airports\airports.tsv.gz" LogicalName="WayPoint.Core.Airports.airports.tsv.gz" />
+    <!-- Built by tools/sectors/build-sectors.mjs from two VATSIM projects; the file stays under CC BY-SA 4.0. -->
+    <EmbeddedResource Include="Network\sectors.json.gz" LogicalName="WayPoint.Core.Network.sectors.json.gz" />
   </ItemGroup>
 </Project>

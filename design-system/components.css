@@ -2026,7 +2026,7 @@
   .wp-flight-header__id > .wp-route { align-self: center; margin-right: var(--space-2); }
   .wp-flight-header__id:has(> .wp-route) { align-items: center; }
   .wp-flight-header__network[data-status="online"] { --badge-fg: var(--color-status-ok-fg); --badge-bg: var(--color-status-ok-bg); --badge-border: var(--color-status-ok-border); }
-  .wp-flight-header__network:is([data-status="not-connected"], [data-status="offline"], [data-status="unknown"]) { --badge-fg: var(--color-status-not-connected-fg); --badge-bg: var(--color-status-not-connected-bg); --badge-border: var(--color-status-not-connected-border); }
+  .wp-flight-header__network:is([data-status="not-connected"], [data-status="offline"], [data-status="unknown"], [data-status="away"]) { --badge-fg: var(--color-status-not-connected-fg); --badge-bg: var(--color-status-not-connected-bg); --badge-border: var(--color-status-not-connected-border); }
   /* The debrief's real-flight panel: one sentence for each difference. */
   .wp-real-lines { margin: var(--space-3) 0 0; padding: 0 0 0 var(--space-5); display: grid; gap: var(--space-1); }
   /* The twin line: the real flight of the booked route, always on, under the flight's identity. Quiet; it truncates. */
@@ -3978,12 +3978,24 @@
   .wp-measure__rows dd > .wp-icon { width: var(--icon-size-xs); height: var(--icon-size-xs); }
   .wp-measure .wp-popover__footer { white-space: normal; }
 
+  /* ATC is calling you: what controllers sent the pilot, the newest first. The first card of the board's aside, and where
+     the board is one column the first thing in it, above the vitals.
+     section.wp-card.wp-card--compact.wp-atc > .wp-card__header (title + ghost "Clear") + ol.wp-atc__list > li.wp-atc__item > .wp-atc__from + .wp-atc__text */
+  .wp-atc__list { display: flex; flex-direction: column; gap: var(--space-3); margin: 0; padding: 0; list-style: none; }
+  .wp-atc__item { display: flex; flex-direction: column; gap: var(--space-0-5); }
+  .wp-atc__from { margin: 0; color: var(--color-text-muted); font-size: var(--type-label-size); line-height: var(--type-label-leading); font-weight: var(--weight-medium); font-variant-numeric: tabular-nums; }
+  .wp-atc__text { margin: 0; font-size: var(--type-body-size); line-height: var(--type-body-leading); overflow-wrap: anywhere; }
+  @media (max-width: 600px) {
+    .wp-board__aside:has(> .wp-atc) { display: contents; }
+    .wp-board__aside > .wp-atc { order: -1; }
+  }
+
   /* Ahead: what comes next, in order, then what waits at the
      destination (the arrival city card with its weather follows it in
      the board's aside).
      section.wp-ahead [aria-labelledby]
-       h2.wp-ahead__title          icon + "Ahead"
-       ol.wp-ahead__list > li.wp-ahead__item [data-next]
+       h2.wp-ahead__title          icon + "Ahead"; with ATC rows in .wp-ahead__head, "How measured" beside it
+       ol.wp-ahead__list > li.wp-ahead__item [data-next: the next point of the route] [data-atc: ATC, before the route's own]
          .wp-ahead__icon > .wp-icon
          .wp-ahead__text > .wp-ahead__name + .wp-ahead__note
          .wp-ahead__when           "42 nm" + .wp-ahead__min "6 min" */
@@ -3996,6 +4008,7 @@
     border-radius: var(--radius-xl);
     background: var(--color-surface-card);
   }
+  .wp-ahead__head { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); }
   .wp-ahead__title { display: flex; align-items: center; gap: var(--space-1); margin: 0; color: var(--color-text-muted); font-size: var(--type-label-size); line-height: var(--type-label-leading); font-weight: var(--weight-medium); }
   .wp-ahead__list { display: flex; flex-direction: column; margin: 0; padding: 0; list-style: none; }
   .wp-ahead__item { display: grid; grid-template-columns: var(--icon-size-lg) minmax(0, 1fr) auto; align-items: center; gap: var(--space-3); padding: var(--space-2) 0; border-top: var(--border-width) solid var(--color-border-subtle); }
@@ -5594,8 +5607,8 @@
     .wp-flight-header .wp-clock__local { display: none; }
     .wp-board { grid-template-columns: minmax(0, 1fr); gap: var(--space-3); }
     .wp-board__aside { position: static; }
-    .wp-board__aside > :not(.wp-ahead) { display: none; }
-    .wp-ahead__item:nth-child(n+2) { display: none; }
+    .wp-board__aside > :not(.wp-ahead, .wp-atc) { display: none; }
+    .wp-ahead__item:not([data-atc], [data-next]) { display: none; }
     .wp-now-band { grid-auto-flow: row; grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .wp-now-band > .wp-vital--lead { grid-column: 1 / -1; }
     .wp-now-band > .wp-vital:nth-child(n+4) { display: none; }

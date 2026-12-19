@@ -1,13 +1,16 @@
 import type { SetupPost } from '../answer.ts';
 import type { SetupView } from '../state.ts';
-import { noteFoot, noteSettings } from '../tips.ts';
+import { flightNotes, noteFoot, noteSettings } from '../tips.ts';
 import { Icon } from './Icon.tsx';
 import { Mark } from './Mark.tsx';
 import { SwitchRow } from './Rows.tsx';
 
-const icons = { needsYou: 'hand', countdown: 'clock', flightDone: 'check', updates: 'refresh' } as const;
+const icons = {
+  needsYou: 'hand', countdown: 'clock', flightDone: 'check', updates: 'refresh',
+  atcAhead: 'route', atcOnline: 'users', atcMessages: 'radio', offVatsim: 'plug', away: 'coffee',
+} as const;
 
-/** How the three look in Windows (content-guide §29). Windows draws the real ones; these only show the words. */
+/** How the first group looks in Windows (content-guide §29). Windows draws the real ones; these only show the words. */
 const samples = [
   { title: 'wayPoint needs you', body: 'Import the plan in your aircraft. Loading fuel waits for it.', when: '19:21', buttons: ['Open wayPoint'] },
   { title: 'Connecting vPilot in 10 s', body: 'WPT101 goes on VATSIM unless you stop it.', when: '19:37', buttons: ['Stop', 'Open wayPoint'] },
@@ -20,14 +23,17 @@ export function NotificationsCard({ view, busy, post }: {
   view: SetupView; busy: boolean; post: (...what: SetupPost) => Promise<SetupView | null>;
 }) {
   const on = view.notifications ?? { needsYou: true, countdown: true, flightDone: true };
+  const row = ({ key, title, help }: (typeof noteSettings | typeof flightNotes)[number]) => (
+    <SwitchRow key={key} icon={icons[key]} title={title} note={help} on={on[key] ?? true} busy={busy}
+      toggle={(next) => void post('notifications', { [key]: next })} />
+  );
   return (
     <>
       <section className="wp-card wp-card--compact" aria-label="Notifications">
         <h2 className="wp-card__title">Notifications</h2>
-        {noteSettings.map(({ key, title, help }) => (
-          <SwitchRow key={key} icon={icons[key]} title={title} note={help} on={on[key] ?? true} busy={busy}
-            toggle={(next) => void post('notifications', { [key]: next })} />
-        ))}
+        {noteSettings.map(row)}
+        <h3 className="wp-booking__label">In flight</h3>
+        {flightNotes.map(row)}
         <p className="wp-setting__help">{noteFoot}</p>
       </section>
       <section className="wp-card wp-card--compact" aria-label="How they look in Windows">

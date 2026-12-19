@@ -22,6 +22,11 @@ and `times` repeats the sessions backwards, a day apart, with new ids.
 | `wrong-shape` | The history holds no list |
 | `very-long` | 6,000 sessions |
 
+In `connected.json` the position `SUEO_FSS` is online: the outline of that name lies over the invented airports, so the
+example flight shows "you are likely in it".
+
+`taken.json` is for a test: another member is online as `XAMPLE1`, the plan's callsign, and the pilot is not.
+
 The lines for filed, connected and disconnected carry a `step` name. With the matching switch on, such a line applies 5 s
 after wayPoint's own press on the invented filing page, or after the scripted vPilot's event, and not at its time. The
 filing is then stamped with the time of the press.

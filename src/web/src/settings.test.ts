@@ -167,7 +167,7 @@ test('Keep wayPoint on top shows what the core holds, is off by default and post
   const view = loadSetup('connections');
   assert.equal(view.window.onTop, false);
   for (const onTop of [false, true]) {
-    const page = render(load('start-empty'), { lock: on, setup: { ...view, window: { onTop } } });
+    const page = render(load('start-empty'), { lock: on, setup: { ...view, window: { onTop, keepAwake: true } } });
     await settingsTab(page, 'Window');
     const button = page.button('Keep wayPoint on top');
     assert.equal(button.getAttribute('aria-checked'), String(onTop));
@@ -178,4 +178,25 @@ test('Keep wayPoint on top shows what the core holds, is off by default and post
     assert.deepEqual(page.setupVersions, [view.version]);
     page.unmount();
   }
+});
+
+test('Keep the PC awake is on by default, posts its own change and is greyed on a phone', async () => {
+  const view = loadSetup('connections');
+  assert.equal(view.window.keepAwake, true);
+  const name = 'Keep the PC awake during a flight';
+  const page = render(load('start-empty'), { lock: on, setup: view });
+  await settingsTab(page, 'Window');
+  const button = page.button(name);
+  assert.equal(button.getAttribute('aria-checked'), 'true');
+  assert.match(button.closest('.wp-list-row')!.textContent!, /From Dispatch until 30 minutes after you park\. The screen may still turn off\./);
+  page.click(button);
+  await tick();
+  assert.deepEqual(page.setupPosts, [['window', { keepAwake: false }]]);
+  page.unmount();
+
+  const phone = render(load('start-empty'), { lock: { ...on, here: 'device' }, setup: view });
+  await settingsTab(phone, 'Window');
+  assert.equal((phone.button(name) as HTMLButtonElement).disabled, true);
+  assert.match(phone.button(name).closest('.wp-list-row')!.textContent!, /Window settings are changed on the PC\./);
+  phone.unmount();
 });

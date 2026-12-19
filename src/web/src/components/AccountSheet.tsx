@@ -172,7 +172,7 @@ const pluginWords: Record<SetupView['vPilot']['state'], string> = {
 
 /** vPilot's switch. The row is there also when vPilot isn't found, so it can be turned off. */
 function VpilotRow({ view, busy, connect }: { view: SetupView; busy: boolean; connect: (on: boolean) => void }) {
-  const { on, state } = view.vPilot;
+  const { on, state, older } = view.vPilot;
   const there = view.detected.some((d) => d.id === 'vpilot' && d.found);
   return (
     <Row id="vpilot" status={there ? 'ok' : 'waiting'} flows={toolOf('vpilot').flows} state={there ? 'Found' : 'Not found'} stateIcon={there ? 'ok' : 'info'}>
@@ -180,7 +180,8 @@ function VpilotRow({ view, busy, connect }: { view: SetupView; busy: boolean; co
       <div className="wp-conn__edit" id="vpilot-connect">
         <SwitchRow id="connect-for-me" label="Connect vPilot for me" on={on} busy={busy} set={connect}
           help="wayPoint connects vPilot when your filing is on VATSIM and you are at the gate, and disconnects it once you are parked. Each after a countdown you can stop." />
-        {(on || state !== 'ready') && <p className="wp-conn__proof"><Icon name="info" />{pluginWords[state]}</p>}
+        {(on || state !== 'ready') && <p className="wp-conn__proof"><Icon name="info" />{on && older
+          ? "vPilot still runs wayPoint's older plugin. ATC messages start after vPilot's next start." : pluginWords[state]}</p>}
       </div>
       <div className="wp-conn__edit wp-conn__help"><FindHelp id="vpilot" /></div>
     </Row>

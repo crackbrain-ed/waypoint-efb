@@ -124,6 +124,64 @@ test('a debrief that cannot be read says so and Done still works', async () => {
   page.unmount();
 });
 
+/** The debrief of the session's own flight, on the stand. */
+async function flown(change: (s: ReturnType<typeof load>) => void = () => {}, closed = load('start-recent')) {
+  const debrief = loadDebrief('example-plan');
+  debrief.plan!.callsign = 'WPT101';
+  const stand = load('plan-on-stand');
+  stand.flight!.id = debrief.id;
+  change(stand);
+  const page = render(stand, { debrief: async () => debrief, closed });
+  page.click(page.button('Open debrief'));
+  await act(async () => {});
+  return page;
+}
+const bar = (page: Awaited<ReturnType<typeof flown>>) => page.text('.wp-action-bar__text');
+
+test('Fly on from here stands left of the filled Done, and opens Fly with the cursor in To', async () => {
+  const closed = load('start-recent');
+  closed.setup.featured = 'simbriefOffline';
+  closed.setup.simbrief = 'saved';
+  closed.offer!.from = { icao: 'XEXC', source: 'sim' };
+  closed.unsentReport = 'WPT101';
+  closed.stillConnected = 'WPT101';
+  const page = await flown(undefined, closed);
+  assert.deepEqual(page.all('.wp-action-bar__actions button').map((b) => [b.textContent, b.className]), [
+    ['Fly on from here', 'wp-button wp-button--ghost wp-button--lg'], ['Done', 'wp-button wp-button--primary wp-button--lg'],
+  ]);
+  assert.equal(bar(page), 'The flight is saved.');
+  page.click(page.button('Fly on from here'));
+  await act(async () => {});
+  assert.deepEqual([page.flownOn.map(([, leaves]) => leaves), page.done, page.started], [[false], [], []]);
+  assert.equal(page.text('h1'), 'Fly');
+  assert.equal(document.activeElement!.id, 'fly-to');
+  assert.deepEqual([page.find<HTMLInputElement>('#fly-from').value, page.find<HTMLInputElement>('#fly-to').value], ['XEXC', '']);
+  assert.match(page.text('#fly-from-note'), /where your aircraft stands/);
+  assert.match(page.text(), /WPT101 is still connected: disconnect in vPilot\./);
+  assert.match(page.text(), /The report for WPT101 was not seen as sent\. Check Pegasus before you book\./);
+  page.unmount();
+});
+
+test('the line says that the report was not seen as sent, and that the press also disconnects', async () => {
+  const page = await flown((s) => {
+    s.flight!.disconnectsOnNext = true;
+    s.flight!.asks = [{ ...(s.flight!.asks?.[0] ?? load('vamsys-complete').flight!.asks![0]), id: 'completePegasus', state: 'current' }];
+  });
+  assert.equal(bar(page), 'The report was not seen as sent. Send it in Pegasus first. Fly on from here also disconnects WPT101 from VATSIM.');
+  page.click(page.button('Fly on from here'));
+  await act(async () => {});
+  assert.deepEqual(page.flownOn.map(([, leaves]) => leaves), [true]);
+  page.unmount();
+});
+
+test('the debrief of an earlier flight has Done alone', async () => {
+  const shown = render(load('start-recent'), { debrief: async () => loadDebrief('example') });
+  shown.click(shown.find('.fx-recent__item'));
+  await act(async () => {});
+  assert.deepEqual(shown.all('.wp-action-bar__actions button').map((b) => b.textContent), ['Done']);
+  shown.unmount();
+});
+
 test('the level lines are on the scale of the flown line, and none below the field', () => {
   assert.deepEqual(levelLines(null), []);
   assert.deepEqual(levelLines(500).map((l) => l.name), ['5,000 ft', 'FL100', 'FL200', 'FL300', 'FL380']);

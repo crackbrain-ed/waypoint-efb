@@ -12,6 +12,8 @@ public sealed partial class FlightSession
 {
     /// <summary>One flight's connect and disconnect. What was used is in the file; the rest is in memory only.</summary>
     private VPilotHandling? _vpilot;
+    /// <summary>vPilot as the last turn saw it.</summary>
+    private VPilotState _link = new VPilotState.None();
 
     /// <summary>The held flight's stored connect and disconnect.</summary>
     public VPilotRecord? VPilotRecordOf => _flight?.State.VPilot;
@@ -30,27 +32,36 @@ public sealed partial class FlightSession
     }
 
     private VPilotShown? VPilotSaid(string flightId) => Settings.ConnectForMe && _vpilot is { } h && h.FlightId == flightId
-        ? new(h.Counting, h.Words, h.HoldsDisconnect) : null;
+        ? new(h.Counting, h.Words, h.HoldsDisconnect, h.Held) : null;
+
+    /// <summary>The plan's callsign while another pilot is online with it, and wayPoint has not asked vPilot yet.</summary>
+    private string? TakenCallsign(StoredFlight flight, PlanFlow plan, DateTimeOffset now) =>
+        plan.Picked?.Callsign is { } callsign && Network?.Use(callsign, now) == CallsignUse.Taken && !VPilotHandling.Ours(_link, callsign)
+        && !(_vpilot is { } h && h.FlightId == flight.Id && (h.ConnectUsed || h.Anyway)) ? callsign : null;
+
+    /// <summary>The sim's word now, where a flight is loaded and not just being loaded.</summary>
+    private SimSample? LoadedSample(DateTimeOffset now) =>
+        StateAt(now) is SimState.Running or SimState.Paused && _sample is { } sample && _presence.IsUsable(sample) ? sample : null;
 
     private VPilotFacts VPilotFactsNow(StoredFlight flight, PlanFlow plan, DateTimeOffset now, bool screenSeen, VPilotState link)
     {
-        var state = StateAt(now);
-        var sample = state is SimState.Running or SimState.Paused ? _sample : null;
+        var sample = LoadedSample(now);
+        var loaded = sample is not null;
         var picked = plan.Picked;
-        var loaded = sample is not null && _presence.IsUsable(sample) && !_presence.MainMenu;
-        var atOrigin = loaded && picked?.Origin is { Lat: { } lat, Lon: { } lon } && sample is { Latitude: { } y, Longitude: { } x }
+        var atOrigin = picked?.Origin is { Lat: { } lat, Lon: { } lon } && sample is { Latitude: { } y, Longitude: { } x }
             && Geo.DistanceNm(y, x, lat, lon) <= PlanFlow.AtOriginNm;
         var filed = picked is null ? null : Network?.FiledFor(picked);
         var agrees = filed is not null && FilingComparison.Judge(picked!, filed).State == "matches"
             && (filed.Callsign is null || filed.Callsign.Equals(picked!.Callsign, StringComparison.OrdinalIgnoreCase));
         return new(
             Settings.ConnectForMe, link, agrees, picked?.Callsign?.ToUpperInvariant(), picked?.AircraftIcao?.ToUpperInvariant(),
-            Network?.OnlineNow(now) == true, state == SimState.Running, atOrigin, loaded && sample!.OnGround == true,
+            Network?.OnlineNow(now) == true, StateAt(now) == SimState.Running, atOrigin, loaded && sample!.OnGround == true,
             flight is { Status: FlightStatus.Open } && !flight.State.MovedUnseen
                 && !flight.Stages.Any(s => s.Stage is not (null or Stages.FlightStage.Prepare)),
             flight.Status == FlightStatus.Completed && flight.Id != _doneId,
             loaded && FlightPresence.ParkedEnginesOff(sample!, _enginesRead),
-            screenSeen, plan.StateOf(AskId.Connect) is not (null or "open"), plan.StateOf(AskId.Disconnect) is not (null or "open"));
+            screenSeen, plan.StateOf(AskId.Connect) is not (null or "open"), plan.StateOf(AskId.Disconnect) is not (null or "open"),
+            Network?.Use(picked?.Callsign, now) ?? CallsignUse.CantTell);
     }
 
     /// <summary>
@@ -59,6 +70,11 @@ public sealed partial class FlightSession
     /// </summary>
     public (string FlightId, VPilotCommand Command)? VPilotTurn(DateTimeOffset now, TimeSpan at, bool screenSeen, VPilotState link)
     {
+        _link = link;
+        // vPilot closed ends the connection too.
+        if (_stillConnected is { } still && (link is VPilotState.None || Ended(link, still))) _stillConnected = null;
+        FollowAtc(link, now);
+        if (AwayTurn(link, now) is { } asked) return (_flight!.Id, asked);
         if (Connecting() is not { } handling || Plan is not { } plan || _flight is not { } flight)
         {
             if (_vpilot is { Counting: not null } dropped)
@@ -77,6 +93,9 @@ public sealed partial class FlightSession
             handling.NotRecorded(command.Connect);
             return null;
         }
+        if (!command.Connect) _askedOffAt = now;
+        else if (PassSelcal && FilingAddress.Parse(plan.Picked?.FilingLink) is { } filing)
+            command = command with { Selcal = FilingText.Parse(filing)?.Selcal };
         return (flight.Id, command);
     }
 
@@ -86,6 +105,7 @@ public sealed partial class FlightSession
         plan.VPilot = VPilotSaid(handling.FlightId);
         var connected = facts.Link is VPilotState.Connected || facts.OnlineInFeed;
         if (handling.Counting is { } c) plan.RaiseVPilot(c.Connect, now);
+        else if (handling.Held) plan.RaiseVPilot(true, now);
         else if (handling.ConnectUsed && !connected && facts.BeforeOffBlocks) plan.RaiseVPilot(true, now);
         else plan.WithdrawVPilot(!handling.ConnectUsed, !handling.DisconnectUsed);
         Apply(handling.Disconnected ? plan.VPilotDisconnected(now) : PlanEffects.None, now);
@@ -106,9 +126,51 @@ public sealed partial class FlightSession
         return _recorder.Flush(now);
     }
 
+    private static bool Ended(VPilotState link, string callsign) => OffVatsim.Knows(link) && !VPilotHandling.Ours(link, callsign);
+
+    /// <summary>The finished flight's one disconnect, while it is unused and vPilot is still connected as that flight.</summary>
+    private VPilotHandling? ToDisconnect(VPilotState link) =>
+        _flight is { Status: FlightStatus.Completed } flight && flight.Id != _doneId
+        && Connecting() is { DisconnectUsed: false } handling && VPilotHandling.Ours(link, Plan!.Picked?.Callsign) ? handling : null;
+
+    /// <summary>"Fly on from here": Done, and with <paramref name="disconnect"/> (the page said so) the one disconnect, saved first.</summary>
+    public (CommandResult Result, VPilotCommand? Command) FlyOn(string id, bool disconnect, DateTimeOffset now, TimeSpan at, VPilotState link)
+    {
+        if (_flight is not { Status: FlightStatus.Completed } flight || flight.Id != id) return (CommandResult.NotCompleted, null);
+        VPilotCommand? command = null;
+        var callsign = Plan?.Picked?.Callsign?.ToUpperInvariant();
+        (_flownOff, _stillConnected) = (null, null);
+        if (disconnect && ToDisconnect(link) is { } handling)
+        {
+            command = handling.DisconnectNow(at);
+            if (!VPilotUsed(flight, false, now))
+            {
+                handling.NotRecorded(false);
+                (command, _stillConnected) = (null, callsign);
+            }
+            else (_askedOffAt, _flownOff) = (now, (id, callsign!));
+        }
+        _unsentReport = Plan?.StateOf(AskId.CompletePegasus) == "open" ? Plan.Picked?.Callsign ?? "" : null;
+        return (Done(id, now), command);
+    }
+
     public void VPilotAnswered(string flightId, bool connect, VPilotAnswer answer)
     {
+        if (!connect && _flownOff is { } off && off.FlightId == flightId)
+        {
+            _flownOff = null;
+            if (answer is not (VPilotAnswer.Taken or VPilotAnswer.NotConnected) && !Ended(_link, off.Callsign)) _stillConnected = off.Callsign;
+        }
+        if (_flight?.Id == flightId && AwayAnswered(connect, answer)) return;
         if (_vpilot?.FlightId == flightId) _vpilot.Answered(connect, answer);
+    }
+
+    /// <summary>"Connect anyway": the countdown starts although another pilot has the callsign. Not kept across a restart.</summary>
+    public CommandResult ConnectAnyway(string id)
+    {
+        if (_flight?.Id != id || Connecting() is not { } handling || Plan is not { } plan || !handling.ConnectAnyway()) return CommandResult.VPilotOver;
+        plan.VPilot = VPilotSaid(id);
+        return CommandResult.Ok;
     }
 
     /// <summary>"Stop", for the countdown the page showed. It is final, and kept across a restart.</summary>

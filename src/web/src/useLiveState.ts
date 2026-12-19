@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState, useSyncExternalStore } from 'react';
-import { listCalls, getAppChoices, getWallpaper, getWallpaperThumb, postAppBrowse, postAppNotice, getDebrief, getInsights, getHistory, postHistoryRead, postBringIn, postDropHistory, postRemoveHistory, postGoals, postMute, postUnmute, getSetup, postAnswer, postCancel, postCompare, postCheckSessions, postCheckPlan, postDone, postKeepOpen, postLeave, postStopVPilot, postPlan, postSetup, postSignIn, postStart, type PlanPost, type StartRequest } from './answer.ts';
+import { listCalls, getAppChoices, getWallpaper, getWallpaperThumb, postAppBrowse, postAppNotice, getDebrief, getInsights, getHistory, postHistoryRead, postBringIn, postDropHistory, postRemoveHistory, postGoals, postMute, postUnmute, getSetup, postAnswer, postCancel, postCompare, postCheckSessions, postCheckPlan, postDone, postNext, postKeepOpen, postLeave, postStopVPilot, postPlan, postSetup, postSignIn, postStart, type PlanPost, type StartRequest } from './answer.ts';
 import { createSession } from './session.ts';
 import type { Interruption, SessionSite } from './state.ts';
 
@@ -26,12 +26,13 @@ export function useLiveState() {
   const leave = useCallback(async (flightId: string, round: number) => take(await postLeave(flightId, round)), [take]);
   const stopVPilot = useCallback(async (flightId: string, round: number) => take(await postStopVPilot(flightId, round)), [take]);
   const done = useCallback(async (flightId: string) => take(await postDone(flightId)), [take]);
+  const flyOn = useCallback(async (flightId: string, disconnect: boolean) => take(await postNext(flightId, disconnect)), [take]);
   const cancel = useCallback(async (flightId: string) => take(await postCancel(flightId)), [take]);
   const answerApp = useCallback(async (key: string, begin: boolean) => take(await postAppNotice(key, begin)), [take]);
   const plan = useCallback(async (flightId: string, what: PlanPost) => take(await postPlan(flightId, what)), [take]);
 
   return {
-    snapshot, lost, lock, answer, start, lists: listCalls, checkSessions, checkPlan, signIn, keepOpen, leave, stopVPilot, done, cancel, plan, debrief: getDebrief, insights: getInsights, saveGoals: postGoals, mute: postMute, unmute: postUnmute, compare: postCompare,
+    snapshot, lost, lock, answer, start, lists: listCalls, checkSessions, checkPlan, signIn, keepOpen, leave, stopVPilot, done, flyOn, cancel, plan, debrief: getDebrief, insights: getInsights, saveGoals: postGoals, mute: postMute, unmute: postUnmute, compare: postCompare,
     history: getHistory, readHistory: postHistoryRead, bringIn: postBringIn, dropHistory: postDropHistory, removeHistory: postRemoveHistory, setup: getSetup, postSetup,
     appChoices: getAppChoices, browseApp: postAppBrowse, answerApp, wallpaper: getWallpaper, wallpaperThumb: getWallpaperThumb,
     unlock: session.unlock, lockNow: session.lockNow, input: session.input, pin: session.pin, phone: session.phone,

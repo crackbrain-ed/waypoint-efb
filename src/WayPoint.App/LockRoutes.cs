@@ -129,11 +129,13 @@ public static class LockRoutes
     {
         [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
         public WallpaperView? Wallpaper { get; init; }
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+        public int MessagesWaiting { get; init; }
     }
 
     /// <summary>An own picture is neither shown nor hinted at, locked or not.</summary>
     private static LockAnswer Status(LockStatus s, WallpaperView? shown, string here) =>
-        new(s.Locked, s.PinSet, s.WaitSeconds, s.AsksWaiting, here) { Wallpaper = shown is { Own: false } ? shown : null };
+        new(s.Locked, s.PinSet, s.WaitSeconds, s.AsksWaiting, here) { Wallpaper = shown is { Own: false } ? shown : null, MessagesWaiting = s.MessagesWaiting };
 
     private static IResult Refusal(PinAnswer answer, bool saving)
     {

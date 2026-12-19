@@ -156,6 +156,8 @@ public static class WebServer
                 ? Answer(await worker.StartFlightAsync(typed))
                 : Refusal(CommandResult.BadCode));
         app.MapPost("/api/flights/{id}/done", async (string id) => Answer(await worker.DoneAsync(id)));
+        app.MapPost("/api/flights/{id}/next", async (string id, HttpRequest request) =>
+            Answer(await worker.FlyOnAsync(id, (await Body<NextBody>(request))?.Disconnect == true)));
         app.MapPost("/api/flights/{id}/cancel", async (string id) => Answer(await worker.CancelAsync(id)));
         app.MapGet("/api/flights/{id}/debrief", async (string id) =>
         {
@@ -216,6 +218,11 @@ public static class WebServer
         app.MapPost("/api/flights/{id}/vpilot/stop", async (string id, HttpRequest request) =>
             (await Body<KeepBody>(request))?.Round is { } round
                 ? Answer(await worker.StopVPilotAsync(id, round)) : Refusal(CommandResult.VPilotOver));
+        app.MapPost("/api/flights/{id}/vpilot/anyway", async (string id) => Answer(await worker.ConnectAnywayAsync(id)));
+        app.MapPost("/api/flights/{id}/away/{press}", async (string id, string press) =>
+            press.All(char.IsAsciiLetterLower) && Enum.TryParse<AwayPress>(press, true, out var named)
+                ? Answer(await worker.AwayAsync(id, named)) : Refusal(CommandResult.AwayOver));
+        app.MapPost("/api/flights/{id}/messages/clear", async (string id) => Answer(await worker.ClearMessagesAsync(id)));
         app.MapPost("/api/flights/{id}/network/track", async (string id) => Answer(await worker.TrackAsync(id)));
         InsightsRoutes(app, worker);
         app.MapPost("/api/sessions/check", async () => Answer(await worker.CheckSessionsAsync()));
@@ -275,6 +282,7 @@ public static class WebServer
     private sealed record MuteBody(string? Topic, bool? ForGood);
     private sealed record UnmuteBody(string? Topic);
     private sealed record KeepBody(int? Round);
+    private sealed record NextBody(bool? Disconnect);
     private sealed record ScenariosBody(string[]? Scenarios, string? Version);
     private sealed record ToolsBody(string[]? Ticked, string? Version);
     private sealed record SimBriefBody(string? Value, string? From, string? Version);
@@ -287,12 +295,14 @@ public static class WebServer
     private sealed record ClosingBody(bool? On, string? Version);
     private sealed record ClosingToolBody(string? Id, bool? Close, string? Version);
     private sealed record WindowBody(bool? On, string? Version);
+    private sealed record OwnWindowBody(bool? On, bool? KeepAwake, string? Version);
     private sealed record PegasusBody(bool? On, string? Version);
     private sealed record StartingBody(bool? On, string? Version);
     private sealed record StartingToolBody(string? Id, bool? Start, string? Version);
     private sealed record WallpaperBody(string? Picture, int? Strength, string? Tint, bool? PlainInFlight, bool? ShowAircraft, string? Version,
         int? PanelOpacity = null, bool? ShowTips = null, bool? ReduceMotion = null);
-    private sealed record NotificationsBody(bool? NeedsYou, bool? Countdown, bool? FlightDone, string? Version, bool? Updates = null);
+    private sealed record NotificationsBody(bool? NeedsYou, bool? Countdown, bool? FlightDone, string? Version, bool? Updates = null,
+        bool? AtcAhead = null, bool? AtcOnline = null, bool? AtcMessages = null, bool? OffVatsim = null, bool? Away = null);
     private sealed record RemoveWallpaperBody(string? Id, string? Version);
 
     private static AskId? AskNamed(string ask) =>
@@ -556,8 +566,11 @@ public static class WebServer
             await Body<DoneBody>(request) is { Later: { } later } body
                 ? Told(await setup.DoneAsync(later, body.Version)) : BadRequest());
         PcOnlyRoute(app.MapPost("/api/setup/window", async (HttpRequest request) =>
+            await Body<OwnWindowBody>(request) is { } body && (body.On ?? body.KeepAwake) is not null
+                ? Told(await setup.WindowAsync(body.On, body.KeepAwake, body.Version)) : BadRequest()), "Window settings are changed on the PC.");
+        app.MapPost("/api/setup/charts", async (HttpRequest request) =>
             await Body<WindowBody>(request) is { On: { } on } body
-                ? Told(await setup.KeepOnTopAsync(on, body.Version)) : BadRequest()), "Window settings are changed on the PC.");
+                ? Told(await setup.ChartsButtonAsync(on, body.Version)) : BadRequest());
         app.MapPost("/api/setup/closing", async (HttpRequest request) =>
             await Body<ClosingBody>(request) is { On: { } on } body
                 ? Told(await setup.ClosingAsync(on, body.Version)) : BadRequest());
@@ -585,8 +598,9 @@ public static class WebServer
                 ? Told(await setup.WallpaperAsync(body.Picture, body.Strength, body.Tint, body.PlainInFlight, body.ShowAircraft, body.Version, body.PanelOpacity, body.ShowTips, body.ReduceMotion)) : BadRequest());
         app.MapPost("/api/setup/notifications", async (HttpRequest request) =>
             await Body<NotificationsBody>(request) is { } body
-                && (body.NeedsYou is not null || body.Countdown is not null || body.FlightDone is not null || body.Updates is not null)
-                ? Told(await setup.NotificationsAsync(body.NeedsYou, body.Countdown, body.FlightDone, body.Version, body.Updates)) : BadRequest());
+                && (body.NeedsYou ?? body.Countdown ?? body.FlightDone ?? body.Updates ?? body.AtcAhead ?? body.AtcOnline ?? body.AtcMessages ?? body.OffVatsim ?? body.Away) is not null
+                ? Told(await setup.NotificationsAsync(body.NeedsYou, body.Countdown, body.FlightDone, body.Version, body.Updates,
+                    body.AtcAhead, body.AtcOnline, body.AtcMessages, body.OffVatsim, body.Away)) : BadRequest());
         app.MapPost("/api/setup/wallpapers/add", async (HttpRequest request) =>
         {
             if (!request.HasFormContentType) return BadRequest();
@@ -739,6 +753,7 @@ public static class WebServer
         CommandResult.BadTopic => Failure(400, "bad-topic", "wayPoint doesn't know that note. Nothing was changed."),
         CommandResult.ClosingOver => Failure(409, "closing-over", "That countdown is over. Nothing was changed."),
         CommandResult.PegasusOver => Failure(409, "pegasus-over", "That countdown is over. Look in Pegasus."),
+        CommandResult.AwayOver => Failure(409, "away-over", "That no longer applies. Look at the flight page."),
         CommandResult.VPilotOver => Failure(409, "vpilot-over", "That countdown is over. Look in vPilot."),
         CommandResult.NotOnline => Failure(409, "not-online", "VATSIM doesn't show you online now."),
         CommandResult.NothingHeld => Failure(409, "nothing-held", "No app is waiting for that any more. Nothing was started."),

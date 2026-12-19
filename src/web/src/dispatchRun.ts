@@ -85,7 +85,8 @@ export function runRows(snapshot: Snapshot, queue: AskQueueView, front: string |
     return { ...base, state, tone: null, word: state === 'off' ? 'Skipped' : null };
   });
 
-  const own = current && openKey === current.id ? current : null;
+  // The connect ask and its step share a name: an ask with a step is never a row of its own.
+  const own = current && !at && openKey === current.id ? current : null;
   if (own) {
     const row: RunRow = { key: own.id, title: own.title, state: 'needs', mark: null, word: 'Needs you', tone: 'needs', item: own, open: true };
     if (own.id === 'jumpseat') rows.unshift(row);

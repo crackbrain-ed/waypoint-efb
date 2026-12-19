@@ -33,6 +33,24 @@ public sealed class NotificationSettingsTests : IDisposable
     }
 
     [Fact]
+    public async Task Each_in_flight_switch_turns_off_alone()
+    {
+        var setup = Service();
+        Assert.Equal(SetupResult.Ok, await setup.NotificationsAsync(null, null, null, setup.View().Version, atcOnline: false));
+        Assert.Equal(new NotificationSetup(true, true, true) with { AtcOnline = false }, setup.View().Notifications);
+        Assert.Equal(SetupResult.Ok, await setup.NotificationsAsync(null, null, null, setup.View().Version, atcAhead: false, atcMessages: false, offVatsim: false, away: false));
+        Assert.Equal(new NotificationSetup(true, true, true, true, false, false, false, false, false), setup.View().Notifications);
+    }
+
+    [Fact]
+    public void A_file_from_before_the_in_flight_switches_reads_them_on()
+    {
+        File.WriteAllText(Path.Combine(_folder.Path, "settings.json"),
+            """{"stored":true,"finishedLater":false,"scenarios":["justFly"],"tools":{"gsx":true},"notifications":{"needsYou":false,"countdown":true,"flightDone":true,"updates":true}}""");
+        Assert.Equal(new NotificationSetup(false, true, true), Service().View().Notifications);
+    }
+
+    [Fact]
     public async Task A_stale_version_is_refused_and_nothing_changes()
     {
         var setup = Service();

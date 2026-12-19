@@ -78,7 +78,7 @@ internal sealed class Host : IAsyncDisposable
         Filing = (WayPoint.Core.Network.FilingWindow)services.Filing;
         VPilot = (WayPoint.Core.VPilot.ScriptedVPilot)services.VPilot;
         if (pin is not null) { PinStore.Record = Pins.Cheap(pin); PinStore.State = PinFile.Held; }
-        Lock = new PinLock(PinStore, LockClock, () => OpenAsks.Count(hub.Latest));
+        Lock = new PinLock(PinStore, LockClock, () => OpenAsks.Count(hub.Latest), messages: () => OpenAsks.Messages(hub.Latest));
         services.Pages.MayShow = () => Lock.AnyUnlocked;
         _hub = hub;
         _worker.ScreenSeen = () => (hub.Watched && Lock.AnyUnlocked) || hub.DeviceWatched;
@@ -793,6 +793,16 @@ public class AppOptionsTests
     {
         var o = AppOptions.Parse(["--port", "1234", "--speed=30"], """{"Port": 9000, "Bind": "localhost"}""");
         Assert.Equal((1234, 30d, "localhost"), (o.Port, o.Speed, o.Bind));
+    }
+
+    [Fact]
+    public void The_SELCAL_is_passed_only_where_the_settings_file_says_so()
+    {
+        Assert.False(AppOptions.Parse([]).PassSelcal);
+        Assert.False(AppOptions.Parse([], File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "appsettings.json"))).PassSelcal);
+        Assert.True(AppOptions.Parse([], """{"VPilot": {"PassSelcal": true}}""").PassSelcal);
+        Assert.Throws<OptionsException>(() => AppOptions.Parse([], """{"VPilot": {"PassSelcal": "ABCD"}}"""));
+        Assert.Throws<OptionsException>(() => AppOptions.Parse([], """{"VPilot": {"Other": true}}"""));
     }
 
     [Theory]

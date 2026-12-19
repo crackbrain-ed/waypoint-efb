@@ -1,0 +1,48 @@
+using WayPoint.Core.Notifications;
+
+namespace WayPoint.Core.Session;
+
+/// <summary>One thing the pilot is told once: a Windows notification, and a toast on an open page.</summary>
+/// <param name="Id">The same for the same event, so raising it again tells nothing new.</param>
+/// <param name="Loud">Shown in a critical phase too.</param>
+public sealed record FlightAlert(string Id, ToastKind Kind, string Title, string Body, DateTimeOffset At,
+    [property: System.Text.Json.Serialization.JsonIgnore] bool Loud = false)
+{
+    /// <summary>Title and body may hold a controller's words: not even by accident in a log.</summary>
+    public override string ToString() => Id;
+}
+
+/// <summary>What the flight on screen has to tell. In memory only: a restart tells nothing old.</summary>
+public sealed class FlightAlerts
+{
+    private readonly List<FlightAlert> _held = [];
+    /// <summary>Told already: a critical phase that begins later takes nothing away.</summary>
+    private readonly HashSet<string> _told = [];
+
+    public void Raise(FlightAlert alert)
+    {
+        if (_held.All(a => a.Id != alert.Id)) _held.Add(alert);
+    }
+
+    /// <summary>No longer true: its notification goes too.</summary>
+    public void Drop(string id) => Forget(a => a.Id == id);
+
+    public void DropAll(ToastKind kind) => Forget(a => a.Kind == kind);
+
+    public void Clear() => Forget(_ => true);
+
+    private void Forget(Predicate<FlightAlert> which)
+    {
+        foreach (var alert in _held.FindAll(which)) _told.Remove(alert.Id);
+        _held.RemoveAll(which);
+    }
+
+    /// <summary>In the order they are told, by kind and the newest first. Null without any.</summary>
+    /// <param name="quiet">A critical phase: the others wait, and are told afterwards if still held.</param>
+    public IReadOnlyList<FlightAlert>? View(bool quiet)
+    {
+        var now = _held.Where(a => a.Loud || !quiet || _told.Contains(a.Id)).OrderBy(a => a.Kind).ThenByDescending(a => a.At).ToList();
+        _told.UnionWith(now.Select(a => a.Id));
+        return now.Count > 0 ? now : null;
+    }
+}

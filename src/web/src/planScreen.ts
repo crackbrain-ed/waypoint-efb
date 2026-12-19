@@ -1,6 +1,7 @@
 // What a flight with a plan adds to the flight screen: the plan's figures beside the recorded ones, each tagged, and
 // the sections of Prepare. It starts from the screen without a plan and changes what the plan changes.
 import { askQueue, dueAsk, isStartAsk, toolOfAsk } from './asks.ts';
+import { atcMeasure, atcRows } from './atcAhead.ts';
 import type { AheadItem, AlsoRow, Screen, Section, Text, Vital } from './flightScreen.ts';
 import { airportCard, briefing, controllerRows, filingDiffer, onlineRow, runwayVital, why } from './network.ts';
 import { against, beside, countdown, planLine, ticking } from './plan.ts';
@@ -622,5 +623,8 @@ function onNetwork(screen: Screen, s: Snapshot, network: Network): Screen {
       break;
     }
   }
-  return { ...screen, vitals, also, card };
+  const atc = ['taxiIn', 'onStand'].includes(screen.stage) ? [] : atcRows(s);
+  return {
+    ...screen, vitals, also, card, ...(atc.length > 0 && { aheadList: [...atc, ...(screen.aheadList ?? [])], atcMeasure: atcMeasure(s) }),
+  };
 }

@@ -93,7 +93,7 @@ internal static class Program
             var setup = new SetupService(services.Settings, reader, services.Detector)
                 { Wallpapers = new WallpaperStore(options.DataFolder, log.Write) };
             var session = new FlightSession(new FlightRecorder(store, log.Write), new StageRules(), new SessionRules(), source.Kind,
-                () => setup.Settings, log.Write) { Directory = airports };
+                () => setup.Settings, log.Write) { Directory = airports, PassSelcal = options.PassSelcal };
 
             var apps = new AppsService(services.Apps, setup, services.Detector, log.Write);
             var hub = new SnapshotHub();
@@ -124,7 +124,8 @@ internal static class Program
             worker.RealWorld = realWorld;
             // After the worker: its constructor publishes the first snapshot, which the ask count reads.
             var pin = new PinLock(new FilePinStore(options.DataFolder, new DpapiProtector(), log.Write), TimeProvider.System,
-                () => OpenAsks.Count(hub.Latest), new FileDeviceStore(options.DataFolder, new DpapiProtector(), log.Write));
+                () => OpenAsks.Count(hub.Latest), new FileDeviceStore(options.DataFolder, new DpapiProtector(), log.Write),
+                () => OpenAsks.Messages(hub.Latest));
             // The window shows only while a screen is unlocked, or with no PIN.
             services.Pages.MayShow = () => pin.AnyUnlocked;
             // A countdown needs a page somebody could stop it on: a window off the screen is none.
@@ -156,6 +157,8 @@ internal static class Program
             worker.Start();
             realWorld.Start();
             updater.Start();
+            var awake = new KeepAwakeService(hub, () => setup.Settings.KeepAwake, services.KeepAwake, log.Write);
+            awake.Start();
             log.Write($"Started at {url}");
             _ = Task.Run(worker.ReadAheadAsync);
 
@@ -177,8 +180,8 @@ internal static class Program
                 second.Listen(shown.Open);
                 // A sign-in done: back to wayPoint, not left behind the window that has closed.
                 services.Sessions.SignedInByPilot += _ => shown.Open();
-                // The three Windows notifications, while the window is not in front. A test run only writes them to the log.
-                var toasts = new ToastService(hub, () => setup.Loaded ? setup.Settings.Notifications ?? new() : new(), Foreground.IsOurs, log.Write,
+                // The Windows notifications, while the window is not in front. A test run only writes them to the log.
+                var toasts = new ToastService(hub, () => setup.Loaded ? setup.Settings.Notifications ?? new() : new(), Foreground.IsOurs, () => !pin.AnyUnlocked, log.Write,
                     async (id, round) => await worker.StopVPilotAsync(id, round),
                     told =>
                     {
@@ -201,6 +204,7 @@ internal static class Program
 
             // The window first, on the thread it lives on; nothing after this waits for it.
             services.Pages.Dispose();
+            awake.DisposeAsync().AsTask().GetAwaiter().GetResult();
             // Before the worker, whose channel a stopping read still posts to.
             updater.DisposeAsync().AsTask().GetAwaiter().GetResult();
             history.DisposeAsync().AsTask().GetAwaiter().GetResult();

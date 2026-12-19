@@ -335,7 +335,8 @@
           "altitudeFt": 3500,
           "minutesFromTakeOff": 32.5
         }
-      ]
+      ],
+      "charts": "https://charts.navigraph.com/flights/import?route=XEXA%20XAMPL1A%20XAAAB%20DCT%20XAAAC%20XAAAD%20XAAAE%20XAMPL2B%20XEXB"
     },
     "planRead": {
       "state": "idle",
@@ -560,7 +561,15 @@
       "gsx",
       "any2gsx",
       "vpilot"
-    ]
+    ],
+    "atc": {
+      "state": "none",
+      "why": null,
+      "hereKnown": true,
+      "here": [],
+      "next": [],
+      "nearUnplaced": []
+    }
   },
   "values": {
     "aircraft": {
@@ -682,7 +691,8 @@
     ],
     "vatsim": "saved",
     "airline": "none",
-    "startTools": true
+    "startTools": true,
+    "chartsButton": true
   },
   "tools": [
     {

@@ -136,6 +136,112 @@ public class ToastTests
         Assert.Equal(new ToastPress.Debrief("example"), ToastPress.Parse(Assert.Single(toast.Buttons).Action));
     }
 
+    private static Snapshot Alerted(params FlightAlert[] alerts) => Quiet() is { } s ? s with { Flight = s.Flight! with { Alerts = alerts } } : null!;
+    private static FlightAlert Alert(string id, ToastKind kind, string title = "EDDF_APP is calling you", string body = "WPT101 contact me") =>
+        new(id, kind, title, body, DateTimeOffset.UnixEpoch);
+
+    [Theory]
+    [InlineData(ToastKind.AtcAhead)]
+    [InlineData(ToastKind.AtcOnline)]
+    [InlineData(ToastKind.AtcMessage)]
+    [InlineData(ToastKind.OffVatsim)]
+    [InlineData(ToastKind.Away)]
+    public void An_alert_is_told_once_cut_to_length_and_only_with_its_switch_on(ToastKind kind)
+    {
+        var alerted = Alerted(Alert("a", kind, new string('t', 60), new string('b', 120)));
+        var (rules, sent) = Started(Quiet());
+        Apply(rules.Look(alerted, AllOn, false), sent);
+        Apply(rules.Look(alerted, AllOn, false), sent);
+        var toast = Assert.Single(sent.Shown);
+        Assert.Equal(kind, toast.Kind);
+        Assert.Equal((ToastRules.TitleLength, ToastRules.BodyLength), (toast.Title.Length, toast.Body.Length));
+        Assert.Equal([new ToastButton("Open wayPoint", "open")], toast.Buttons);
+        Apply(rules.Look(Quiet(), AllOn, false), sent);
+        Assert.Equal([toast.Tag], sent.Hidden);
+
+        var off = kind switch
+        {
+            ToastKind.AtcAhead => AllOn with { AtcAhead = false },
+            ToastKind.AtcOnline => AllOn with { AtcOnline = false },
+            ToastKind.AtcMessage => AllOn with { AtcMessages = false },
+            ToastKind.OffVatsim => AllOn with { OffVatsim = false },
+            _ => AllOn with { Away = false },
+        };
+        Assert.Empty(Started(Quiet()).Rules.Look(alerted, off, false));
+    }
+
+    [Fact]
+    public void Locked_only_the_number_of_messages_is_told_and_nothing_more_after_the_unlock()
+    {
+        var one = Alert("msg:1", ToastKind.AtcMessage);
+        var two = Alert("msg:2", ToastKind.AtcMessage);
+        var (rules, sent) = Started(Quiet());
+        Apply(rules.Look(Alerted(one), AllOn, false, locked: true), sent);
+        Apply(rules.Look(Alerted(one), AllOn, false, locked: true), sent);
+        Assert.Equal(("1 message is waiting", "Unlock wayPoint to read it."), (Assert.Single(sent.Shown).Title, sent.Shown[0].Body));
+        Apply(rules.Look(Alerted(two, one), AllOn, false, locked: true), sent);
+        Assert.Equal(["1 message is waiting", "2 messages are waiting"], sent.Shown.Select(t => t.Title));
+        Apply(rules.Look(Alerted(two, one), AllOn, false), sent);
+        Assert.Equal(2, sent.Shown.Count);
+        Assert.Equal([sent.Shown[0].Tag], sent.Hidden);
+    }
+
+    [Fact]
+    public void A_message_told_with_its_text_is_taken_away_by_the_lock()
+    {
+        var (rules, sent) = Started(Quiet());
+        Apply(rules.Look(Alerted(Alert("msg:1", ToastKind.AtcMessage)), AllOn, false), sent);
+        Apply(rules.Look(Alerted(Alert("msg:1", ToastKind.AtcMessage)), AllOn, false, locked: true), sent);
+        Assert.Equal([Assert.Single(sent.Shown).Tag], sent.Hidden);
+    }
+
+    [Fact]
+    public void With_the_window_in_front_the_page_tells_an_alert_and_on_the_lock_screen_the_notification_does()
+    {
+        var (rules, sent) = Started(Quiet());
+        Apply(rules.Look(Alerted(Alert("a", ToastKind.OffVatsim, "You are off VATSIM")), AllOn, inFront: true), sent);
+        Assert.Empty(sent.Shown);
+        var message = Alert("msg:1", ToastKind.AtcMessage);
+        var off = Alert("b", ToastKind.OffVatsim, "You are off VATSIM");
+        Apply(rules.Look(Alerted(message, off), AllOn, inFront: true, locked: true), sent);
+        Apply(rules.Look(Alerted(message, off), AllOn, inFront: true), sent);
+        Assert.Equal(["1 message is waiting", "You are off VATSIM"], sent.Shown.Select(t => t.Title));
+        // An ask stays the bar's.
+        Apply(Started(Quiet()).Rules.Look(Connect(), AllOn, inFront: true, locked: true), sent);
+        Assert.Equal(2, sent.Shown.Count);
+    }
+
+    [Fact]
+    public void A_cut_never_splits_a_character_and_what_XML_refuses_is_left_out()
+    {
+        var cut = ToastRules.Clip(new string('a', 18) + "\U0001F600\U0001F600", 20);
+        Assert.Equal(new string('a', 18) + "…", cut);
+        var toast = new Toast("t", ToastKind.AtcMessage, "a\u0001b\ud83d", "c\U0001F600\uffffd\ude00", []);
+        var xml = System.Xml.Linq.XDocument.Parse(WindowsToasts.Xml(toast));
+        Assert.Equal(["ab", "c\U0001F600d"], xml.Descendants("text").Select(t => t.Value));
+    }
+
+    [Fact]
+    public void One_notification_Windows_refuses_is_dropped_alone_and_a_missing_notifier_switches_them_off()
+    {
+        List<string> log = [], sent = [];
+        static Toast Named(string tag) => new(tag, ToastKind.Away, "t", "b", []);
+        var toasts = new WindowsToasts(_ => { }, log.Add, () => 1, (_, t) =>
+        {
+            if (t.Tag == "bad") throw new ArgumentException();
+            sent.Add(t.Tag);
+            return 1;
+        });
+        foreach (var tag in new[] { "bad", "good" }) toasts.Show(Named(tag));
+        Assert.Equal(["good"], sent);
+        Assert.Single(log);
+        var asked = 0;
+        var none = new WindowsToasts(_ => { }, log.Add, () => { asked++; throw new System.Runtime.InteropServices.COMException(); }, (_, _) => 1);
+        none.Show(Named("a"));
+        none.Show(Named("b"));
+        Assert.Equal((1, 2), (asked, log.Count));
+    }
+
     [Fact]
     public void A_landing_rate_not_read_says_cant_tell()
     {
@@ -183,7 +289,7 @@ public class ToastTests
         var stops = new List<(string, int)>();
         var opened = new List<WindowOpen>();
         var sent = new FakeToasts();
-        var service = new ToastService(hub, () => AllOn, () => false, _ => { }, (id, round) => { stops.Add((id, round)); return Task.CompletedTask; }, opened.Add)
+        var service = new ToastService(hub, () => AllOn, () => false, () => false, _ => { }, (id, round) => { stops.Add((id, round)); return Task.CompletedTask; }, opened.Add)
             { Sender = sent };
         service.Look(Quiet());
         service.Look(Counting(4, 10));

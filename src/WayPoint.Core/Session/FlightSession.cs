@@ -14,7 +14,7 @@ public enum CommandResult
     Ok, NotInterrupted, QuestionChanged, StoreUnavailable, BadCode, SameAirports, UnknownScenario, FlightOpen, NoFlight, NotCompleted,
     SetupNeeded, NoAsk, AskClosed, ReadRefused, NotPlanFlight, NoFilingLink, NotOnlineFlight,
     BadRegistration, BadType, BadCallsign, BadDeparture, NotCancellable, ClosingOver, PegasusOver, VPilotOver, UnknownSite, SwitchOff,
-    BadGoal, GoalsNotYet, CoachingChanged, BadTopic, NotOnline, NoticeOver, BookingBusy, ToolNotFound, ToolNotStarted, NothingHeld,
+    BadGoal, GoalsNotYet, CoachingChanged, BadTopic, NotOnline, NoticeOver, BookingBusy, ToolNotFound, ToolNotStarted, NothingHeld, AwayOver,
 }
 
 /// <summary>Start as the page sends it. Codes are taken as they are: nothing is repaired.</summary>
@@ -167,6 +167,14 @@ public sealed partial class FlightSession
     /// <summary>A flight finished, or the file opened: the list is read at the next snapshot with nothing failing.</summary>
     private bool _recentDue = true;
     private string? _doneId;
+    /// <summary>The flight flown on from whose report was not seen as sent: its callsign, or empty. In memory only, until the next Start.</summary>
+    private string? _unsentReport;
+    /// <summary>The callsign vPilot stays connected as, although "Fly on from here" said it disconnects. Gone once vPilot is off.</summary>
+    private string? _stillConnected;
+    private (string FlightId, string Callsign)? _flownOff;
+
+    /// <summary>What the flight on screen has to tell the pilot. Gone with it.</summary>
+    public FlightAlerts Alerts { get; } = new();
 
     // What the logbook tells Start. Read when a flight finished, never once per snapshot.
     private readonly KnownAirports _airports = new();
@@ -356,7 +364,9 @@ public sealed partial class FlightSession
         // What Fly looked up was for this Start: the next one is asked for again.
         PlanLooked(null, null);
         DropFiling();
-        (_typed, _kept, _fromSim) = ((_flight!.Id, from, to), null, null);
+        ForgetTold();
+        (_typed, _kept, _fromSim, _unsentReport) = ((_flight!.Id, from, to), null, null, null);
+        (_stillConnected, _flownOff) = (null, null);
         (_plan, _network, _rowsUnread, _readBackTriedAt, _readBackLogged) = (null, null, false, null, false);
         if (Tools.Online(scenario))
         {
@@ -410,6 +420,7 @@ public sealed partial class FlightSession
     private void Hold(StoredFlight flight, DateTimeOffset at, FlightStage? stage = null, bool renew = false)
     {
         _flight = flight;
+        ForgetTold();
         (_rowsUnread, _readBackTriedAt, _readBackLogged) = (false, null, false);
         _detector = new StageDetector(_stageRules, stage);
         (_holdAfterEnd, _loadedSinceEnd, _departureAltitudeFt, _preparedBefore) = (false, false, null, false);
@@ -423,6 +434,7 @@ public sealed partial class FlightSession
     {
         if (_flight is not { Status: FlightStatus.Completed } flight || flight.Id != id) return CommandResult.NotCompleted;
         _doneId = id;
+        ForgetTold();
         _generation++;
         return CommandResult.Ok;
     }
@@ -462,6 +474,7 @@ public sealed partial class FlightSession
         (_rowsUnread, _readBackTriedAt, _readBackLogged, _pickingUp, _pickUpFailedAt) = (false, null, false, false, null);
         (_starting, _booking, _restored, _overduePending) = (null, null, null, false);
         DropFiling();
+        ForgetTold();
         _generation++;
         // The aircraft may still be running: it must not begin the next flight by itself and take the page from Start.
         (_holdAfterEnd, _loadedSinceEnd, _preparedBefore) = (true, false, prepared);
@@ -916,6 +929,7 @@ public sealed partial class FlightSession
         EndOverdue(now);
         JudgeDisconnect(now);
         JudgeOnStand(now);
+        LookAtAtc(now);
         // A flight that has landed needs no sim to be finished.
         if (_pickingUp && (_sample is not null || _flight!.State.Stopped)
             && (_pickUpFailedAt is not { } failed || now < failed || now - failed >= PickUpRetry))
@@ -1106,7 +1120,7 @@ public sealed partial class FlightSession
             {
                 Detector = state, Values = flight.State.Values, Pick = flight.State.Pick, LastArrival = flight.State.LastArrival,
                 Booking = flight.State.Booking, MovedUnseen = flight.State.MovedUnseen, Starts = flight.State.Starts,
-                Filing = flight.State.Filing, VPilot = flight.State.VPilot,
+                Filing = flight.State.Filing, VPilot = flight.State.VPilot, Away = flight.State.Away,
             },
         };
         var batch = new ResumeBatch(confirmed, events) { DroppedStages = dropped, LastSegment = landed, Later = later };
@@ -1290,7 +1304,7 @@ public sealed partial class FlightSession
             Recent())
         {
             Setup = SetupBriefOf(), Tools = ToolStates(), Offer = OfferAt(now), Closing = _closing, Pegasus = PegasusView(), Sessions = _sessions, AppNotices = _appNotices, Lists = WayPoint.Core.Booking.AirlinePages.Automatic(Settings) ? _lists : null, AirlineAirport = _airlineAirport,
-            Wallpaper = WallpaperNow(), Look = LookNow(),
+            Wallpaper = WallpaperNow(), Look = LookNow(), UnsentReport = _unsentReport, StillConnected = _stillConnected,
         };
     }
 
@@ -1371,13 +1385,21 @@ public sealed partial class FlightSession
         }
         var figures = _figures ?? FlightFigures.Unreadable;
         var interruption = flight.Status == FlightStatus.Interrupted ? Interrupted(flight) : null;
+        var quiet = flight is { Status: FlightStatus.Open, Active: true } && CriticalPhase.Holds(_detector?.Stage, _sample, _departureAltitudeFt, _stageRules);
         var view = new FlightView(flight.Id, flight.Status, flight.StartedAt, flight.EndedAt, entries, interruption,
             figures.View(flight), figures.Profile(), flight.Active, StartOf(flight.Start), flight.Id == _doneId)
         {
             Values = ValuesOf(flight),
             Flow = flight.Start is { } s ? Flow(s.Scenario).Select(Tools.Id).ToList() : [],
             CanCancel = CanCancel(StateAt(now)),
-            Quiet = flight is { Status: FlightStatus.Open, Active: true } && CriticalPhase.Holds(_detector?.Stage, _sample, _departureAltitudeFt, _stageRules),
+            DisconnectsOnNext = ToDisconnect(_link) is not null,
+            Quiet = quiet,
+            Alerts = Alerts.View(quiet),
+            Messages = _messages.View(quiet),
+            OffSince = _off.View(quiet),
+            Atc = AtcView(now),
+            CanStepAway = MayLeave(now),
+            Away = AwayViewOf(flight, now),
             Twin = TwinOf(flight.Id),
             SimBriefProfile = flight is { Status: FlightStatus.Open, State.Pick: { Airframe: { } id } pick } ? pick.ProfileName ?? id : null,
         };
