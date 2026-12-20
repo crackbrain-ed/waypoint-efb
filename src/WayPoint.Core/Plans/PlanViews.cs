@@ -103,7 +103,7 @@ public sealed record AskCountdown(int Round, int SecondsLeft);
 /// <param name="DistanceNm">From the plan's origin, when the aircraft is elsewhere.</param>
 public sealed record CheckView(string Id, string State, string Note, double? DistanceNm = null);
 
-/// <param name="State">absent, notYet, unavailable, running, done or cantTell.</param>
+/// <param name="State">absent, notYet, unavailable, called, running, done or cantTell.</param>
 public sealed record LoadItemView(string State, string Words);
 
 public sealed record Any2GsxView(bool Answering, string? Phase);

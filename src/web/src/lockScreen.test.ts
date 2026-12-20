@@ -107,7 +107,7 @@ test('the lock button is in the headers of Start, the flight and the debrief onl
   const stand = load('on-stand');
   stand.flight!.id = debrief.id;
   const page = render(stand, { lock: withPin, debrief: async () => debrief });
-  page.click(page.button('Open debrief'));
+  page.click(page.button('Open the debrief'));
   await tick();
   assert.equal(buttons(page), 1);
   page.unmount();

@@ -6,32 +6,36 @@ import { ToolTile } from './ToolTile.tsx';
 const state = (item: AskItem) => (item.state === 'closed' ? (item.ask?.state === 'skipped' ? 'Skipped' : 'Done') : item.state === 'current' ? 'Now' : 'Later');
 const icon = (item: AskItem) => (item.state === 'closed' ? (item.ask?.state === 'skipped' ? 'skipped' : 'ok') : item.state === 'current' ? 'hand' : 'hourglass');
 
-/**
- * What is still to come, said by who does it (design review 5 and 20): "1 for you later · 4 by wayPoint". The count is the
- * needs-you colour only while something is for the pilot; wayPoint's own steps are neutral.
- */
+/** What waits behind the card, said by who does it: "1 more for you". */
 export function laterWords(later: AskItem[]): { count: number; forYou: boolean; words: string } {
   const mine = later.filter((i) => !i.byWayPoint).length;
-  const its = later.length - mine;
-  if (mine > 0) return { count: mine, forYou: true, words: its > 0 ? `for you later · ${its} by wayPoint` : 'for you later' };
-  return { count: its, forYou: false, words: 'by wayPoint later' };
+  return mine > 0 ? { count: mine, forYou: true, words: 'more for you' } : { count: later.length, forYou: false, words: 'more by wayPoint' };
 }
 
-/** The chip of what is still to come, and behind it every ask of the flight in order. */
-export function AskQueue({ queue, onBring }: { queue: AskQueueView; onBring: (id: string) => void }) {
+/** On the card: how many more there are, and the way to their list. */
+export function MoreAsks({ queue }: { queue: AskQueueView }) {
   const popups = usePopup();
   if (queue.later.length === 0) return null;
-  const open = popups.open === 'ask-queue';
-  const chip = laterWords(queue.later);
+  const { count, forYou, words } = laterWords(queue.later);
   return (
-    <div className="wp-anchor wp-ask__later">
-      <button type="button" className="wp-button wp-button--ghost wp-button--sm" aria-controls="ask-queue" aria-expanded={open}
-        onClick={() => popups.toggle('ask-queue')}>
-        <span className="wp-ask__later-count" data-for-you={chip.forYou ? '' : undefined}>{chip.count}</span>{chip.words}
-      </button>
-      <div className="wp-popover wp-ask-queue" role="dialog" aria-label="Asks and steps in this flight" id="ask-queue" data-side="bottom" data-align="end"
-        hidden={!open}>
+    <button type="button" className="ol-ask__more" aria-haspopup="dialog" aria-expanded={popups.open === 'ask-queue'} aria-controls="ask-queue" onClick={() => popups.toggle('ask-queue')}>
+      <span className="wp-ask__later-count" data-for-you={forYou ? '' : undefined}>{count}</span>{words}
+    </button>
+  );
+}
+
+/** Every ask of the flight in order. `over` the card, or under More while there is none. */
+export function AskList({ queue, onBring, over, why }: {
+  queue: AskQueueView; onBring: (id: string) => void; over?: boolean;
+  /** Why none of them is raised now. */
+  why?: string | null;
+}) {
+  const popups = usePopup();
+  return (
+      <div className="wp-popover wp-ask-queue" role="dialog" aria-label="Asks and steps in this flight" id="ask-queue" data-side={over ? 'top' : 'bottom'} data-align={over ? undefined : 'end'}
+        hidden={popups.open !== 'ask-queue'}>
         <span className="wp-popover__title">Asks and steps in this flight</span>
+        {why && <p className="wp-popover__body">{why}</p>}
         <ol className="wp-ask-queue__list">
           {queue.items.map((item) => {
             const cells = (
@@ -56,6 +60,5 @@ export function AskQueue({ queue, onBring }: { queue: AskQueueView; onBring: (id
           })}
         </ol>
       </div>
-    </div>
   );
 }

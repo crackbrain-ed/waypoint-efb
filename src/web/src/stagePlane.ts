@@ -39,6 +39,13 @@ export function shapeOf(drawing: string, gear: boolean): { markup: string; lowes
   return { markup, lowest: Math.max(...Array.from(markup.matchAll(/[ML]-?[\d.]+ (-?[\d.]+)/g), (m) => Number(m[1]))) };
 }
 
+/** The outlines of a shipped drawing, to be drawn one by one: nothing of the file becomes markup. */
+export function outlinesOf(drawing: string, gear: boolean): { paths: { d: string; opacity?: string }[]; lowest: number } {
+  const { markup, lowest } = shapeOf(drawing, gear);
+  const of = (tag: string, name: string) => new RegExp(`\\s${name}="([^"]*)"`).exec(tag)?.[1];
+  return { lowest, paths: Array.from(markup.matchAll(/<path\b[^>]*>/g), ([tag]) => ({ d: of(tag, 'd') ?? '', opacity: of(tag, 'opacity') })) };
+}
+
 /** Where the shape stands from its place on the line: its wheels on the ground, or its origin on the flown line. */
 export function stand(scale: number, lowest: number, pitch: number, grounded: boolean): string {
   const n = (v: number) => +v.toFixed(4);

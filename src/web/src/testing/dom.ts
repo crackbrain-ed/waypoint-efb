@@ -28,6 +28,13 @@ Object.defineProperty(window.navigator, 'clipboard', {
   configurable: true,
 });
 
+/** How wide the window is said to be: a phone's width where a test asks for it, else no width rule holds. */
+export const media = { phone: false };
+Object.defineProperty(window, 'matchMedia', {
+  value: (query: string) => ({ get matches() { return media.phone && /max-width/.test(query); }, media: query, addEventListener: () => {}, removeEventListener: () => {} }),
+  configurable: true,
+});
+
 const { act, createElement } = await import('react');
 const { createRoot } = await import('react-dom/client');
 const server = await createServer({
@@ -92,6 +99,10 @@ export interface Page {
   /** A button by its accessible name or its words. */
   button(name: string): HTMLButtonElement;
   click(target: string | Element): void;
+  /** Opens More and presses what it holds under these words. */
+  more(words: string): void;
+  /** The ask in front, on the card or in its step, or null. */
+  ask(): HTMLElement | null;
   key(key: string, options?: KeyboardEventInit): void;
   text(selector?: string): string;
 }
@@ -332,16 +343,23 @@ export function render(snapshot: Snapshot | null, { lost = false, lists, answer,
     if (!found) throw new Error(`nothing matches ${selector}`);
     return found;
   };
+  // The count of what waits is told after the name.
+  const named = (b: HTMLElement) => b.getAttribute('aria-label') ?? [...b.childNodes].filter((n) => !(n as HTMLElement).classList?.contains('wp-ask__later-count')).map((n) => n.textContent).join('').trim();
   const page: Page = {
     get app() { return current(); },
     coached, listed, historyPresses, appAnswers, wallpapersAsked, thumbsAsked, answers, questions, keeps, leaves, stops, signIns, get checks() { return checks; }, get planChecks() { return planChecks; }, update, find, started, done: dones, flownOn, cancelled: cancels, asked, planned, setupPosts, setupVersions, compared,
     unmount: () => act(() => root.unmount()),
     all: (selector) => [...host.querySelectorAll<HTMLElement>(selector)],
     button: (name) => {
-      const found = page.all('button').find((b) => !b.closest('[hidden]') && (b.getAttribute('aria-label') ?? b.textContent!.trim()) === name);
+      const found = page.all('button').find((b) => !b.closest('[hidden]') && named(b) === name);
       if (!found) throw new Error(`no button "${name}"`);
       return found as HTMLButtonElement;
     },
+    more: (words) => {
+      if (page.find('.ol-more').getAttribute('aria-expanded') !== 'true') page.click('.ol-more');
+      page.click(page.button(words));
+    },
+    ask: () => host.querySelector<HTMLElement>('.ol-ask, .ol-step[data-tone], .ol-step:has(.ol-step__ask)'),
     click: (target) => {
       const element = typeof target === 'string' ? find(target) : target;
       act(() => { element.dispatchEvent(new window.MouseEvent('click', { bubbles: true, cancelable: true })); });

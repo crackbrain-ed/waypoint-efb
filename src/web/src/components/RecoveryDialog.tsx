@@ -11,9 +11,9 @@ const cannotTell = {
   flightReplaced: ['Whether it is the same flight', "wayPoint doesn't match aircraft or positions"],
 };
 const gapNotes = {
-  simClosed: 'The time without the sim is marked on the strip as not recorded.',
-  coreRestart: 'The time wayPoint was closed is marked on the strip as not recorded.',
-  flightReplaced: 'The time in between is marked on the strip as not recorded.',
+  simClosed: 'The time without the sim is marked on the flight line as not recorded.',
+  coreRestart: 'The time wayPoint was closed is marked on the flight line as not recorded.',
+  flightReplaced: 'The time in between is marked on the flight line as not recorded.',
 };
 
 /** What Resume does, as the core would do it now. */

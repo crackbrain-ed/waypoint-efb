@@ -19,7 +19,9 @@ export interface RouteMark { ident: string; nm: number; minutes: number | null }
 /** What the picture draws. A wind is where it comes from, clockwise from straight ahead. */
 export type Instrument =
   | { kind: 'stand'; aircraft: boolean; services: Service[]; parked: boolean }
-  | { kind: 'runway'; landing: boolean; runway: string | null; outline: boolean; letter: string | null; wind: number | null; aircraft: boolean }
+  | { kind: 'runway'; landing: boolean; runway: string | null; outline: boolean; letter: string | null; wind: number | null; aircraft: boolean;
+    /** Why the runway is the plan's, and whether the wind is the one at the ground. */
+    note: string; surface: boolean }
   | { kind: 'climb'; nowFt: number | null; hereFt: number | null; topFt: number | null }
   | { kind: 'route'; marks: RouteMark[]; end: RouteMark | null; wind: number | null }
   | { kind: 'path'; nowFt: number | null; levels: { ident: string; nm: number; ft: number }[] };
@@ -67,7 +69,7 @@ export function runwayDeg(runway: string | null): number | null {
 const turn = (from: number, to: number) => (((from - to) % 360) + 360) % 360;
 
 const loadStates: Record<LoadItem['state'], Service['state'] | null> = {
-  absent: null, notYet: 'notYet', unavailable: 'none', running: 'running', done: 'done', cantTell: 'cantTell',
+  absent: null, notYet: 'notYet', unavailable: 'none', called: 'called', running: 'running', done: 'done', cantTell: 'cantTell',
 };
 
 /** What GSX says of each service it is proven to tell, in an order that never changes. Empty without GSX. */
@@ -79,7 +81,7 @@ export function services(s: Snapshot): Service[] {
   const of = (id: Service['id'], icon: string, name: string, item: LoadItem, running: string, share: number | null): Service[] => {
     const state = loadStates[item.state];
     if (state === null) return [];
-    const word = { notYet: 'Not yet', called: 'Called', running, done: 'Done', none: item.words, cantTell: 'Not known' }[state];
+    const word = { notYet: 'Not yet', called: 'Called', running, done: 'Done', none: item.words.startsWith('Bypassed') ? 'Skipped' : 'Not available', cantTell: 'Not known' }[state];
     return [{ id, icon, name, state, word, share: state === 'running' ? share : state === 'done' ? 1 : null }];
   };
   return [
@@ -290,7 +292,7 @@ export function openLeg(s: Snapshot, lost: boolean): OpenLeg {
     return {
       view: {
         kind: 'runway' as const, landing, runway: use.runway, outline: use.from !== 'atis', aircraft: landing,
-        letter: use.from === 'atis' ? airport?.atis.letter ?? null : null, wind: known ? turn(fromDeg, heading) : null,
+        letter: use.from === 'atis' ? airport?.atis.letter ?? null : null, wind: known ? turn(fromDeg, heading) : null, note: use.note, surface: !!told,
       },
       label: `${landing ? speed : ''}${runwayWords(use, landing, known ? roughly(fromDeg, heading) : null, !told)}`, ias: landing ? ias : null, faint: stale,
     };
@@ -301,7 +303,7 @@ export function openLeg(s: Snapshot, lost: boolean): OpenLeg {
       const aircraft = s.sim.state !== 'off' && s.sim.flightLoaded;
       const lines = aircraft ? services(s) : [];
       const busy = lines.some((l) => l.state === 'running' || l.state === 'called');
-      const say = busy ? 'Answer GSX in the sim; wayPoint sends nothing.' : flight?.start?.scenario === 'justFly' ? 'Load any aircraft anywhere.'
+      const say = flight?.pegasusNotStarted ? flight.pegasusNotStarted : busy ? 'Answer GSX in the sim; wayPoint sends nothing.' : flight?.start?.scenario === 'justFly' ? 'Load any aircraft anywhere.'
         : !aircraft ? 'No aircraft in the sim yet.' : lines.some((l) => l.state === 'notYet') ? 'Call GSX in the sim when you are ready to load.'
           : planless ? null : 'Push back when cleared. wayPoint follows from the aircraft.';
       planKg('trip', 'Trip fuel', trip);
@@ -309,7 +311,10 @@ export function openLeg(s: Snapshot, lost: boolean): OpenLeg {
       tagged('alternate', 'alternate', 'Alternate', plan?.alternate);
       tagged('first', 'waypoint', 'First waypoint', first);
       const checks = flight?.checks ?? [];
-      if (checks.length) row('checks', 'clipboard', 'Checks', `${checks.filter((c) => c.state === 'matches').length} of ${checks.length} match`);
+      const wrong = checks.find((c) => c.state === 'differs');
+      if (checks.length) row('checks', 'clipboard', 'Checks', `${checks.filter((c) => c.state === 'matches').length} of ${checks.length} match`, { note: wrong?.note ?? undefined });
+      const status = flight?.planRead?.status;
+      if (status && status.state !== 'current') row('planStatus', 'route', 'Plan', status.line);
       const warm = degrees(departure);
       return {
         ...base, title: busy ? 'Loading at the stand' : title, say: base.say ?? say,
@@ -444,7 +449,7 @@ export function atcBox(s: Snapshot): AtcBox | null {
   const airport = departing ? network.departure : leg === 'climb' ? null : network.arrival;
   const read = network.readAt ? formatTime(network.readAt) : null;
   const unread = airport?.icao ? `Who is online at ${airport.icao}: VATSIM not read.` : 'Who is online: VATSIM not read.';
-  if (network.state === 'unknown') return { rows: [], empty: unread, foot: `${read ? `Last read ${read}. ` : ''}wayPoint keeps trying.` };
+  if (network.state === 'unknown') return { rows: [], empty: unread, foot: [network.why, read && `Last read ${read}.`, 'wayPoint keeps trying.'].filter(Boolean).join(' ') };
   const rows: AtcBox['rows'] = [];
   // One station is listed once, under what matters most: here, then next, then at the airport.
   const add = (name: string, note: string | null, frequency: string) => {
@@ -453,7 +458,7 @@ export function atcBox(s: Snapshot): AtcBox | null {
   const atc = s.flight!.atc;
   for (const r of atc?.here.slice(0, 2) ?? []) add(r.name ?? r.callsign, 'likely here', r.frequency);
   for (const r of atc?.next.slice(0, 2) ?? []) {
-    add(r.name ?? r.callsign, r.minutes !== null ? `likely next, ${Math.round(r.minutes)} min` : r.distanceNm !== null ? `likely next, ${formatNumber(r.distanceNm)} nm` : 'likely next', r.frequency);
+    add(r.name ?? r.callsign, r.minutes !== null ? `likely next, ${Math.max(1, Math.round(r.minutes))} min` : r.distanceNm !== null ? `likely next, ${formatNumber(r.distanceNm)} nm` : 'likely next', r.frequency);
   }
   for (const o of airport?.online ?? []) add(o.name, departing ? null : 'at arrival', o.frequency);
   const empty = rows.length ? null : airport?.online === null ? unread : atc?.state === 'cantTell' ? `Next ATC: not known. ${atc.why ?? ''}`.trim()

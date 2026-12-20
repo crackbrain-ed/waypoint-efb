@@ -1,10 +1,13 @@
-import { dispatching, passShown } from '../flyModel.ts';
+import type { ReactNode } from 'react';
+import { callsignOf, headerMeta, routeOf } from '../flightPage.ts';
+import { passShown } from '../flyModel.ts';
 import type { Snapshot, ToolState as Tool } from '../state.ts';
 import { askQueue, toolOfAsk } from '../asks.ts';
 import { toolOf } from '../tools.ts';
 import { twinLine } from '../twin.ts';
-import { formatTime, hasPlan, headerDate, isOnline, localTime, scenarioName, staleFor, waitingForFlight, simComing, simNotLinkedYet } from '../viewModel.ts';
+import { formatTime, hasPlan, headerDate, isOnline, localTime, staleFor, waitingForFlight, simComing, simNotLinkedYet } from '../viewModel.ts';
 import { ChartsButton } from './ChartsButton.tsx';
+import { NetworkMenu, type NetworkActions } from './HeaderMenus.tsx';
 import { Icon } from './Icon.tsx';
 import { ToolTile } from './ToolTile.tsx';
 import { LockButton } from './LockButton.tsx';
@@ -56,64 +59,69 @@ export function StartHeader({ now, place, line: own, update, timeZone = Intl.Dat
   );
 }
 
-export function Header({ snapshot, toolsOpen, onTools, onTrack }: {
+type NetworkId = keyof typeof networkStates;
+/** Which network mark a flight wears, and since when it is away. */
+function networkOf(s: Snapshot): { id: NetworkId; since?: string } {
+  const { away, network, start } = s.flight ?? {};
+  if (away?.offline) return away.unasked ? { id: away.observer ? 'other' : 'notConnected' } : { id: 'away', since: away.since };
+  return { id: network?.state ?? (isOnline(start?.scenario) ? 'unknown' : 'offline') };
+}
+
+export function Header({ snapshot, toolsOpen, onTools, ticket, more, network }: {
   snapshot: Snapshot | null; toolsOpen: boolean; onTools: (from: HTMLElement) => void;
-  /** Left out while the flight can't be opened on VATSIM Radar. */
-  onTrack?: () => void;
+  /** While Dispatch runs the ticket is the page: it says what is going on, and what asks. */
+  ticket?: boolean;
+  more?: ReactNode;
+  /** What can be done about the network, and the word of what wayPoint does there; left out where it is only told. */
+  network?: NetworkActions & { word: string | null };
 }) {
   if (!snapshot) return <header className="wp-app__header wp-flight-header" />;
-  const { flight, recorder, source } = snapshot;
-  const aircraft = snapshot.values.aircraft?.value;
-  const byItself = recorder.state === 'recording' || (recorder.state === 'waiting' && !!flight && !flight.interruption);
-  const meta = [
-    source === 'replay' ? 'Example flight' : null,
-    flight?.start ? scenarioName(flight.start.scenario) : byItself ? 'Tracking by itself' : null,
-    typeof aircraft === 'string' ? aircraft : null,
-  ].filter(Boolean).join(' · ');
-  // While Dispatch runs the ticket is the page: it says what is going on, and what asks.
-  if (dispatching(snapshot)) {
+  const { flight } = snapshot;
+  const { id, since } = networkOf(snapshot);
+  const { status, icon, words } = networkStates[id];
+  const early = !snapshot.stage.id || ['prepare', 'taxiOut', 'climb'].includes(snapshot.stage.id);
+  const mark = network && <NetworkMenu status={status} icon={icon} words={since ? <span>{words}<span className="ol-net__since">, offline since {formatTime(since)}</span></span> : words} away={!!flight?.away} early={early} {...network} />;
+  const end = <HeaderEnd snapshot={snapshot} toolsOpen={toolsOpen} onTools={onTools} quiet={ticket} more={more} />;
+  if (ticket) {
     return (
       <header className="wp-app__header wp-flight-header">
         <p className="wp-place"><span className="wp-place__name">Fly</span></p>
-        <HeaderEnd snapshot={snapshot} toolsOpen={toolsOpen} onTools={onTools} quiet />
+        {/* The ticket says who is online; a time away has no other place than the mark. */}
+        {flight?.status === 'open' && flight.away && mark}
+        {end}
       </header>
     );
   }
-  const twin = passShown(snapshot) ? null : twinLine(flight?.twin);
-  const identity = (
-    <div className="wp-flight-header__id">
-      {flight?.plan?.callsign && <span className="wp-flight-header__callsign">{flight.plan.callsign}</span>}
-      {meta && <span className="wp-flight-header__meta">{meta}</span>}
-      <NetworkBadge since={flight?.away?.offline && !flight.away.unasked ? flight.away.since : undefined} network={flight?.away?.offline ? !flight.away.unasked ? 'away' : flight.away.observer ? 'other' : 'notConnected' : flight?.network?.state ?? (isOnline(flight?.start?.scenario) ? 'unknown' : 'offline')} />
-      {onTrack && (
-        <button type="button" className="wp-button wp-button--ghost wp-button--sm" onClick={onTrack}>
-          <Icon name="external" />Track on VATSIM Radar
-        </button>
-      )}
-      {/* While the pass is on the page, the button stands there. */}
-      {!passShown(snapshot) && <ChartsButton snapshot={snapshot} small />}
-    </div>
-  );
+  const twin = twinLine(flight?.twin);
+  const [callsign, route, meta] = [callsignOf(snapshot), routeOf(snapshot), headerMeta(snapshot)];
+  const menu = flight?.status === 'open' && (flight.network || flight.away);
   return (
     <header className="wp-app__header wp-flight-header">
-      {twin ? (
-        <div className="wp-flight-header__stack">
-          {identity}
+      <div className="wp-flight-header__stack">
+        <div className="wp-flight-header__id">
+          {callsign && <span className="wp-flight-header__callsign">{callsign}</span>}
+          {(route || meta) && <span className="wp-flight-header__meta">{route && <b>{route}</b>}{route && meta && ' · '}{meta}</span>}
+          {menu && mark ? mark : <NetworkBadge network={id} since={since} />}
+          {/* While the pass is on the page, the button stands there. */}
+          {!passShown(snapshot) && <ChartsButton snapshot={snapshot} small />}
+        </div>
+        {twin && (
           <p className="wp-flight-header__twin">
             {twin.words}
             {twin.attribution && <small className="wp-flight-header__source">{twin.attribution}</small>}
           </p>
-        </div>
-      ) : identity}
-      <HeaderEnd snapshot={snapshot} toolsOpen={toolsOpen} onTools={onTools} />
+        )}
+      </div>
+      {end}
     </header>
   );
 }
 
 /** The end of a flight's header: the apps, the lock and the clock. */
-function HeaderEnd({ snapshot, toolsOpen, onTools, quiet }: { quiet?: boolean; snapshot: Snapshot; toolsOpen: boolean; onTools: (from: HTMLElement) => void }) {
+function HeaderEnd({ snapshot, toolsOpen, onTools, quiet, more }: { quiet?: boolean; more?: ReactNode; snapshot: Snapshot; toolsOpen: boolean; onTools: (from: HTMLElement) => void }) {
   return (
     <div className="wp-flight-header__end">
+      {more}
       <button type="button" className="wp-tool-strip" aria-haspopup="dialog" aria-expanded={toolsOpen} onClick={(e) => onTools(e.currentTarget)}>
         <span className="wp-visually-hidden">Apps: </span>
         <ToolState snapshot={snapshot} quiet={quiet} />

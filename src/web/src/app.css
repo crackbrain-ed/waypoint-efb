@@ -14,14 +14,6 @@
   max-width: var(--width-main-wide);
 }
 
-/* A value the pilot copies is a button; the design draws the same fact as a plain span. */
-button.wp-ask__fact {
-  background: none;
-  font-family: inherit;
-  cursor: pointer;
-  min-height: var(--button-h);
-}
-
 /* A full Community folder would draw a list taller than the window: it is capped and scrolls. */
 .wp-flow-pick__extra .wp-menu:not(:has([role='combobox'])) {
   max-height: var(--height-chart-lg);

@@ -182,10 +182,9 @@ test('the SimBrief plan too early, on Fly with a plan and without, and on the fl
   s.now = NOW;
   s.flight!.plan!.pickedAt = '2026-01-09T23:50:00Z';
   const page = render(s, { plan: early(SIMBRIEF) });
-  assert.match(page.text('.fx-source'), /^From your plan, read 9 Jan 23:50Z\./);
   page.click(page.button('Read the plan again'));
   await tick();
-  assert.ok(page.text('.fx-source').endsWith(SIMBRIEF));
+  assert.ok(page.text('.ol-tk__go').includes(SIMBRIEF));
   assert.equal(page.all('.wp-banner').length, 0);
   await pass();
   assert.ok(page.button('Read the plan again'));
@@ -226,7 +225,7 @@ test('in flight VATSIM has its time and no press', () => {
   s.now = NOW;
   s.flight!.network!.readAt = READ;
   const page = render(s);
-  const line = page.all('.wp-read-line').find((l) => l.textContent!.startsWith('VATSIM'))!;
+  const line = page.all('.ol-read').find((l) => l.textContent!.startsWith('VATSIM'))!;
   assert.equal(line.textContent, 'VATSIM read 10:02Z, every 15 s');
   assert.equal(line.querySelector('button'), null);
   page.unmount();
@@ -246,14 +245,14 @@ test('the plan that differs, too early: the reason stands in the place of its ow
   page.unmount();
 });
 
-test('the press in the bar has no such place: too early is said in a banner', async () => {
+test('the press of the ask: too early is said once, at the press that reads it', async () => {
   const s = load('plan-make');
   s.flight!.plan = load('plan-differs').flight!.plan;
   const page = render(s, { plan: early(SIMBRIEF) });
-  page.click(page.all('.wp-ask button').find((b) => b.textContent === "I've generated it")!);
+  page.click(page.all('.ol-step__ask button').find((b) => b.textContent === "I've generated it")!);
   await tick();
   assert.equal(document.body.textContent!.split(SIMBRIEF).length, 2);
-  assert.ok(page.text('.wp-banner').includes(SIMBRIEF));
+  assert.ok(page.text('.ol-tk__go').includes(SIMBRIEF));
   page.unmount();
 });
 

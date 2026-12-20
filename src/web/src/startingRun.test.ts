@@ -164,7 +164,7 @@ test('a start ask is answered through the ask routes, and Free flight never says
     raisedAt: snapshot.now, closedAt: null, fact: null, canDone: true, amber: false,
   }];
   const page = render(snapshot);
-  assert.match(page.text('.fx-step[data-row="start"] .fx-step__open'), /Start it yourself\./);
+  assert.match(page.text('.ol-step'), /Start it yourself\./);
   page.click(page.button('Not this time'));
   assert.deepEqual(page.planned, [{ type: 'skip', ask: 'startActiveSky' }]);
   assert.doesNotMatch(page.text(), /asks nothing of you|AsksNone/);
@@ -176,10 +176,10 @@ test('a start ask is answered through the ask routes, and Free flight never says
 const countdown: ClosingView = load('closing-countdown').closing!;
 
 test('a sheet opened during the countdown has its own "Keep them open", once, and a question closes it', async () => {
-  for (const opener of ['.wp-tool-strip', '.wp-profile__record']) {
+  for (const opener of ['.wp-tool-strip', 'Flight record']) {
     const landed: Snapshot = { ...load('on-stand'), closing: countdown };
     const page = render(landed);
-    page.click(opener);
+    if (opener === 'Flight record') page.more(opener); else page.click(opener);
     const inside = () => page.all('[data-open] button').filter((b) => b.textContent === 'Keep them open');
     assert.equal(inside().length, 1, opener);
     assert.equal(inside()[0].closest('[inert]'), null);

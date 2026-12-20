@@ -258,10 +258,10 @@ test('a step that failed offers the report just before the way on without it, an
     s.flight!.starting ??= { ...load('starting-held-booking').flight!.starting!, heldFor: /submit/.test(name) ? 'filing' : 'booking' };
     for (const a of s.flight!.asks!.filter((a) => a.state !== 'seen').slice(0, 1)) Object.assign(a, ask);
     const page = render(s, core());
-    const ways = page.all('.fx-ways button').find((b) => b.textContent!.trim() === 'Other ways');
+    const ways = page.all('.ol-step__ask button').find((b) => b.textContent!.trim() === 'Other ways');
     if (ways) page.click(ways);
     const items = page.all('#ask-ways button').map((b) => b.textContent);
-    const all = page.all('.fx-pass--run button').map((b) => b.textContent);
+    const all = page.all('.ol-tk button').map((b) => b.textContent);
     const one = filled(page, '.wp-app').length;
     page.unmount();
     return { items, offered: all.includes('Report a problem'), one };
@@ -283,9 +283,9 @@ test('Start offers the report beside its own press, beside the sim alone, and wi
     const s = load(name);
     change(s);
     const page = render(s, core());
-    const ways = page.all('.fx-step__open .fx-ways button').find((b) => b.textContent!.trim() === 'Other ways');
+    const ways = page.all('.ol-step__ask button').find((b) => b.textContent!.trim() === 'Other ways');
     if (ways) page.click(ways);
-    const said = [filled(page, '.wp-app'), page.all('.fx-step__do button:not(.wp-button--primary)').map((b) => b.textContent!.trim())];
+    const said = [filled(page, '.wp-app'), page.all('.ol-step__ask button:not(.wp-button--primary):not([aria-controls])').map((b) => b.textContent!.trim())];
     page.unmount();
     return said;
   };
@@ -299,7 +299,7 @@ test('Start offers the report beside its own press, beside the sim alone, and wi
     s.flight!.asks = [];
     s.flight!.starting!.coversSim = false;
     s.sim.state = 'off';
-  }), [[], ['Other ways', 'Report a problem', 'Not this time']]);
+  }), [[], ['Report a problem', 'Not this time']]);
 });
 
 test('from a step the sheet opens over the run, and the focus comes back to Other ways', async () => {

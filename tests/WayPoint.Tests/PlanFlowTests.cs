@@ -155,7 +155,8 @@ public sealed partial class PlanFlowTests
             flow.Sample(AtStand with { GsxBoardingState = boarding, GsxRefuelState = refuel, GsxBoarded = boarded }, true, At(50));
             return flow.Loading()!;
         }
-        Assert.Equal(("Not yet", "Requested in GSX"), (After(1, 4).Boarding.Words, flow.Loading()!.Refuel.Words));
+        Assert.Equal(("Not yet", "Called in GSX"), (After(1, 4).Boarding.Words, flow.Loading()!.Refuel.Words));
+        Assert.Equal("called", After(1, 4).Refuel.State);
         Assert.Equal(("running", (int?)10, (int?)120), (After(5, 5, 10).Boarding.State, flow.Loading()!.Boarded, flow.Loading()!.PaxPlanned));
         Assert.Equal("done", After(6, 6, 120).Boarding.State);
         Assert.Equal(("done", "done"), (After(1, 1).Boarding.State, flow.Loading()!.Refuel.State));

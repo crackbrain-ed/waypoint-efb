@@ -82,7 +82,7 @@ export function measure(phoneWidth) {
       // The strip with Dispatch stands solid over what scrolls under it.
       if (!!a.closest('.fx-strip') !== !!b.closest('.fx-strip')) continue;
       // An open menu lies over the steps under it.
-      if (!!a.closest('.fx-ways .wp-menu') !== !!b.closest('.fx-ways .wp-menu')) continue;
+      if (!!a.closest('.ol-step__ask .wp-menu, .ol-ask .wp-menu') !== !!b.closest('.ol-step__ask .wp-menu, .ol-ask .wp-menu')) continue;
       const x = Math.min(rects[i].right, rects[j].right) - Math.max(rects[i].left, rects[j].left);
       const y = Math.min(rects[i].bottom, rects[j].bottom) - Math.max(rects[i].top, rects[j].top);
       if (x > 2 && y > 2) out.push(`${label(a)} overlaps ${label(b)}`);

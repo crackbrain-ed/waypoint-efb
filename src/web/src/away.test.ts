@@ -30,15 +30,14 @@ test('every step has its words, and no dash in them', () => {
   assert.equal(awayBar(load('vatsim-cruise')), null);
 });
 
-test('no step needs a controller or a callsign to be drawn', () => {
+test('no step needs a controller or a callsign to be drawn, and each is in one place: the card, or the word in the mark', () => {
   for (const step of steps) {
     const page = render(away(step));
-    assert.ok(page.all('.wp-ask, .wp-action-bar').length > 0, step);
+    assert.equal(page.all('#away').length + page.all('.ol-net__word').length, 1, step);
     assert.doesNotMatch(page.text(), /undefined/, step);
     page.unmount();
   }
   assert.equal(awayBar(away('coordinate'))!.title, 'A controller is online here');
-  assert.match(line('observer'), /^When the controller agrees/);
 });
 
 test('every wait after the connect has a way on, and the form opens again for who files it themselves', () => {
@@ -94,16 +93,21 @@ test('back names the squawk and who is online, or that it cannot be told', () =>
   assert.equal(line('back'), "Back on VATSIM as WPT101. Check your squawk. Online here: not known.");
 });
 
-test('Step away stands left of More and is there only when the core says so', async () => {
+test('stepping away is in the menu of the network mark, and can be pressed only when the core says so', async () => {
   const s = away('back');
   const page = render({ ...s, flight: { ...s.flight!, away: undefined, canStepAway: true } });
-  assert.deepEqual(page.all('.wp-action-bar__actions button.wp-button').map((b) => [b.textContent, b.className]),
-    [['Step away', 'wp-button wp-button--ghost'], ['More', 'wp-button wp-button--ghost']]);
-  page.click(page.button('Step away'));
+  page.click('.ol-net');
+  page.click(page.button('Step away from VATSIM'));
   await act(async () => {});
   assert.deepEqual(page.planned, [{ type: 'away', press: 'leave' }]);
+  assert.equal(page.find('.ol-net').getAttribute('aria-expanded'), 'false');
   page.update({ ...s, flight: { ...s.flight!, away: undefined, canStepAway: undefined } });
-  assert.equal(page.all('.wp-action-bar__actions button.wp-button').length, 1);
+  page.click('.ol-net');
+  // In cruise another reason holds it: "Available in cruise" would be wrong there.
+  assert.equal(page.button('Step away from VATSIM').disabled, true);
+  page.update({ ...s, stage: { ...s.stage, id: 'climb' }, flight: { ...s.flight!, away: undefined, canStepAway: undefined } });
+  assert.equal(page.button('Step away from VATSIMAvailable in cruise').disabled, true);
+  page.unmount();
 });
 
 test('each step has one filled button at most, all of one size, and its press goes to the core', async () => {
@@ -111,13 +115,15 @@ test('each step has one filled button at most, all of one size, and its press go
   assert.match(page.text('.wp-flight-header__network'), /^Away, offline since 20:31Z$/);
   for (const step of steps.filter((x) => x !== 'back')) {
     page.update(away(step, { here, observer: 'WPT101_OBS', mine: 'XAAAB', theirs: 'XAAAC' }));
-    const buttons = page.all('.wp-ask__actions .wp-button');
+    if (!page.all('#away').length) continue;
+    const buttons = page.all('.ol-ask__actions .wp-button');
     assert.ok(buttons.filter((b) => b.classList.contains('wp-button--primary')).length <= 1, step);
-    assert.ok(buttons.every((b) => b.classList.contains('wp-button--lg')), step);
+    assert.ok(buttons.every((b) => b.classList.contains('wp-button--sm')), step);
     const bar = awayBar(away(step, { here, mine: 'XAAAB', theirs: 'XAAAC' }))!;
     const others = bar.others ?? [];
+    const all = [bar.main, ...others].filter((x) => !!x);
     for (const pressed of [bar.main, ...others].filter((x) => !!x)) {
-      if (others.length > 1 && others.includes(pressed)) page.click(page.button('Other ways'));
+      if (others.length > 1 && all.length > 1 && others.includes(pressed)) page.click(page.button('Other ways'));
       page.click(page.button(pressed.words));
       await act(async () => {});
       assert.deepEqual(page.planned.at(-1), pressed.what, step);
@@ -151,7 +157,7 @@ test('a connection that ended says what is known, and asks to reconnect or stay 
   assert.match(words(dropped('away', {}, { start }))[1], /Your airline may not count time off VATSIM\.$/);
 
   const page = render(dropped('away', {}, { offSince: '2026-01-10T20:31:20+00:00' }));
-  assert.deepEqual(page.all('.wp-ask__actions .wp-button').map((b) => b.textContent).sort(), ['Reconnect', 'Stay off']);
+  assert.deepEqual(page.all('.ol-ask__actions .wp-button').map((b) => b.textContent).sort(), ['Reconnect', 'Stay off']);
   assert.equal(page.all('.wp-notice, .wp-banner').filter((x) => /off VATSIM since/.test(x.textContent!)).length, 0);
   assert.equal(page.text('.wp-flight-header__network'), 'Not on VATSIM');
   for (const [button, press] of [['Reconnect', 'back'], ['Stay off', 'stay']] as const) {
@@ -173,21 +179,22 @@ test('a callsign is text, whatever it holds, and the badge does not deny a conne
   }
 });
 
-test('staying off is one quiet line with a small Reconnect, also under another ask', async () => {
+test('staying off raises no card: the mark says it, and Reconnect is in its menu, also beside another ask', async () => {
   const quiet = { quiet: true };
   const page = render(dropped('away', quiet));
-  assert.match(page.text('.wp-action-bar'), /Off VATSIM since 20:31Z\. You chose to stay off\./);
   assert.equal(page.all('#away').length, 0);
-  assert.equal(page.button('Reconnect').className, 'wp-button wp-button--ghost');
+  assert.match(page.text('.wp-flight-header__network'), /^Not on VATSIM/);
   const asks = load('vatsim-taxi-out-connect').flight!.asks!;
   page.update(dropped('away', quiet, { asks }));
-  assert.ok(page.all('.wp-ask').length > 0);
+  assert.equal(page.all('.ol-ask').length, 1);
+  page.click('.ol-net');
   page.click(page.button('Reconnect'));
   await act(async () => {});
   assert.deepEqual(page.planned, [{ type: 'away', press: 'back' }]);
-  // Back is quiet too, and has no way back to offer.
+  // Back has no way back to offer.
   page.update(dropped('back'));
-  assert.equal(page.all('.wp-action-bar button').filter((b) => b.textContent === 'Reconnect').length, 0);
+  page.click('.ol-net');
+  assert.throws(() => page.button('Reconnect'));
   page.unmount();
 });
 

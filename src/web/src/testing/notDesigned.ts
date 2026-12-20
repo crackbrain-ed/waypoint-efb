@@ -36,24 +36,17 @@ const prepare = ['04 f1 vamsys', '04 f7 vamsys', '04 f10 vatsim', '04 f11 vatsim
 const insightsFrames = [...Array.from({ length: 15 }, (_, i) => `12 f${i + 1}`), '18 f1', '18 f2'];
 
 export const notDesigned: NotDesigned[] = [
-  { frames: ['04 f36', '06 f1', ...prepare, ...planned], selector: '.ol-apps__note', kind: 'added', reason: 'Plan 1.0.9, pieces 2 and 8: since when the flight is tracked and when that ends, as 17-flight draws the Apps sheet; these frames are older.' },
   { frames: ['01 f4', '01 f5'], selector: '.wp-find-help', kind: 'added', reason: 'Step 6q: "Where do I find it?" under each value the first run asks for; the frames are older.' },
   { frames: insightsFrames, selector: '.wp-flight-header__title', kind: 'omitted', reason: 'Round 14 (15-logbook) puts the place and its line here; the Insights frames still draw the date.' },
   { frames: insightsFrames, selector: '.wp-place', kind: 'added', reason: 'The place and its line of round 14, as 15-logbook draws them.' },
   { frames: insightsFrames, selector: '.wp-clock__date', kind: 'added', reason: 'The date moved under the clock in round 14.' },
   { frames: ['12 f12'], selector: '.wp-seed__title > .wp-tip', kind: 'added', reason: 'The tip on bringing in VATSIM history (round 14, tip.log.import); the Insights frame is older.' },
-  { frames: ['04 f36', ...planned], selector: '.wp-status-row .wp-tile-badge', kind: 'added', reason: 'A tool row that is running draws its tick in (6j tool-start motion); the frames show the static row.' },
-  { frames: prepare, selector: '.fx-pass--flight', kind: 'added', reason: 'Step 6n, proposal C running: after Dispatch the boarding pass stays, its chain the progress, with Stop.' },
   { frames: ['12 f12', '12 f13'], selector: '.wp-seed__body ~ .wp-seed__body', kind: 'added', reason: 'What a read found or an import left out; no frame draws these lines.' },
   { frames: ['12 f12'], selector: '.wp-seed .wp-button--ghost', kind: 'added', reason: 'Not now: a preview is dropped without bringing it in; no frame draws it.' },
   { frames: ['12 f12'], selector: '.wp-panel > .wp-button--primary', kind: 'added', reason: 'Start a flight stays reachable before the first flight.' },
   { frames: ['12 f13'], selector: '.wp-seed > .wp-facts ~ div', kind: 'added', reason: 'Bring in again and Remove the imported history; no frame draws them.' },
   { frames: ['12 f13'], selector: '.wp-page > section ~ div', kind: 'added', reason: 'Start a flight stays reachable before the first flight.' },
   { frames: ['12 f13'], selector: '.wp-logbook__row ~ .wp-logbook__row', kind: 'data', reason: 'A row for each session.' },
-  { frames: ['04 f26 vatsim', '04 f29 vatsim', '05 f1 vatsim', '05 f3 vatsim', '05 f5 vatsim', '05 f6 vatsim', '05 f8 vatsim'], selector: '.wp-flight-header__id > button', kind: 'added', reason: 'Owner statement 52: Track on VATSIM Radar while VATSIM says online; no frame draws it.' },
-  { frames: ['05 f1 plan', '05 f2 plan', '05 f3 plan', '05 f5 plan', '05 f6 plan', '05 f7 plan', '05 f1 vatsim', '05 f3 vatsim', '05 f5 vatsim', '05 f6 vatsim'],
-    selector: '.wp-flight-header__id > a', kind: 'added', reason: 'Charts (1.0.6): the route in Navigraph Charts; the frames are older.' },
-  { frames: ['04 f10 vatsim', '04 f29 vatsim', '05 f1 vatsim', '05 f3 vatsim', '05 f5 vatsim', '05 f6 vatsim', '05 f8 vatsim'], selector: '.wp-read-line', kind: 'added', reason: 'Plan 1.0.8, 4.3: when VATSIM was last read. Drawn in the gallery (Read line); the frames are older.' },
   { frames: ['12 f9'], selector: '.wp-legend__swatch > .wp-chart__best', kind: 'data', reason: 'The newer plan mark stands only when one was read.' },
   { frames: ['12 f9'], selector: '.wp-legend__swatch > .wp-chart__seg', kind: 'data', reason: 'A swatch for each piece the evening has.' },
   { frames: ['12 f9'], selector: '.wp-caught__item ~ .wp-caught__item', kind: 'data', reason: 'A row for each thing caught.' },
@@ -81,53 +74,16 @@ export const notDesigned: NotDesigned[] = [
   { frames: ['12 f2', '12 f15'], selector: '[aria-labelledby="rate-title"] .wp-chart__caption', kind: 'data', reason: 'Said when a landing cannot be told.' },
   { frames: ['12 f4'], selector: '[aria-labelledby="landings-title"] .wp-chart__caption', kind: 'data', reason: 'Said when a landing cannot be told.' },
   { frames: ['12 f4', '12 f5'], selector: 'small[data-left]', kind: 'data', reason: 'Said when a value of the figure cannot be told.' },
-  // Data lines: drawn when there is something to say. Each holds only for the frames where the example flight and the
-  // design differ in it; everywhere else the line is compared like any other element.
-  { frames: ['05 f1', '05 f7', '05 f8'], selector: '.wp-vital__also', kind: 'data', reason: 'A line that depends on what is known at that moment.' },
   { frames: ['11 f1', '11 f1 cant-tell', '11 f1 plan', '11 f1 vatsim', '11 f8'], selector: '.wp-answer__band dd, .wp-answer__coach', kind: 'data', reason: 'The answer says what was measured: a figure, or Can\'t tell with its icon; the line to try only when there is one.' },
   { frames: ['04 f36', '05 f1', '05 f7', '05 f8', '06 f1', '06 f15', '11 f3', '11 f3 cant-tell', '11 f3 scored'], selector: '.wp-vital__plan', kind: 'data', reason: 'A line that depends on what is known at that moment.' },
   { frames: ['04 f36', '05 f1', '05 f7', '05 f8', '06 f1', '11 f3', '11 f3 cant-tell', '11 f3 scored'], selector: '.wp-vital__flag', kind: 'data', reason: 'A line that depends on what is known at that moment.' },
   { frames: ['04 f36', '05 f1', '05 f7', '05 f8', '06 f1', '06 f15', '06 f16', '11 f3', '11 f3 cant-tell', '11 f3 scored'], selector: '.wp-vital__unit', kind: 'data', reason: 'A line that depends on what is known at that moment.' },
-  { frames: ['04 f36', '05 f1', '05 f7', '05 f8', '06 f15', '06 f16'], selector: '.wp-also__note', kind: 'data', reason: 'A line that depends on what is known at that moment.' },
   { frames: ['05 f1', '05 f7', '05 f8', '06 f1', '11 f1', '11 f3', '11 f3 cant-tell', '11 f3 scored', '11 f1 vatsim'], selector: '.wp-popover__footer', kind: 'data', reason: 'A line that depends on what is known at that moment.' },
-  { frames: ['06 f1'], selector: '.wp-measure__rows dd > svg', kind: 'data', reason: 'A line that depends on what is known at that moment.' },
-  { frames: ['06 f2'], selector: '.wp-stage__fact', kind: 'data', reason: 'A line that depends on what is known at that moment.' },
-  { frames: ['06 f15'], selector: '.wp-profile__next', kind: 'data', reason: 'A line that depends on what is known at that moment.' },
-  { frames: ['06 f15'], selector: '.wp-profile__mark', kind: 'data', reason: 'A line that depends on what is known at that moment.' },
-  { frames: ['06 f15', '05 f6 plan', '05 f6 vatsim'], selector: '.wp-profile__gear', kind: 'data', reason: 'A line that depends on what is known at that moment.' },
-  { frames: ['06 f15', '05 f6 plan', '05 f6 vatsim'], selector: '.wp-profile__aircraft circle', kind: 'data', reason: 'A line that depends on what is known at that moment.' },
-  { frames: ['06 f1'], selector: '.wp-vital__value--words', dropClass: 'wp-vital__value--words', kind: 'data', reason: 'A value given in words.' },
-
-  { frames: ['05 f1', '05 f7', '05 f5 plan', '05 f6 plan', '05 f1 plan', '05 f7 plan', '05 f5 vatsim', '05 f6 vatsim', '05 f1 vatsim'], selector: '.wp-vital__art', kind: 'replaced', reason: 'The runway drawing needs an airport source; the vital is drawn without art.' },
-  { frames: ['05 f1', '05 f7', '05 f5 plan', '05 f6 plan', '05 f1 plan', '05 f7 plan', '05 f5 vatsim', '05 f6 vatsim', '05 f1 vatsim'], selector: '.wp-vital__text', unwrap: true, kind: 'replaced', reason: 'Without art the vital needs no text column.' },
-  { frames: ['05 f1', '05 f7', '05 f5 plan', '05 f6 plan', '05 f1 plan', '05 f7 plan', '05 f5 vatsim', '05 f6 vatsim', '05 f1 vatsim'], selector: '.wp-vital--art', dropClass: 'wp-vital--art', kind: 'replaced', reason: 'No art.' },
-
-  { frames: ['04 f36', '04 f35 plan'], selector: '.wp-run', kind: 'omitted', reason: 'These states have no run of starting; the starting states draw it.' },
-  { frames: ['05 f1', '06 f1'], selector: '.wp-ahead__list', page: '.wp-ahead > .wp-wx__note', kind: 'replaced', reason: 'Without a plan there is nothing ahead to list.' },
-  { frames: ['05 f7', '05 f8', '05 f7 plan', '05 f8 plan', '05 f8 vatsim'], selector: '.wp-ahead', kind: 'omitted', reason: 'The gate, asks and debrief it lists are not built.' },
-  { frames: ['05 f8', '05 f8 plan', '05 f8 vatsim'], selector: '.wp-inline-note', kind: 'omitted', reason: 'The disconnect reminder needs GSX.' },
   { frames: ['04 f36', '05 f1', '05 f7', '05 f8', '06 f1', '06 f15', '06 f16', '11 f1', '04 f35 plan', '04 f8 plan', '04 f9 plan', '04 f17 plan', '04 f18 plan', '04 f23 plan', '04 f29 plan', '05 f1 plan', '05 f2 plan', '05 f3 plan', '05 f5 plan', '05 f6 plan', '05 f7 plan', '05 f8 plan'], selector: '.wp-city-card', kind: 'omitted', reason: 'Needs a destination and weather.' },
-  { frames: ['06 f3'], selector: '.wp-board__aside > .wp-card', kind: 'omitted', reason: 'The network is not connected.' },
-
-  { frames: ['05 f1', '05 f7', '05 f8'], selector: '.wp-ask__later', kind: 'omitted', reason: 'There are no queued asks.' },
-  { frames: ['06 f1', '06 f16', '05 f1 plan', '05 f2 plan', '05 f3 plan', '05 f5 plan', '05 f6 plan', '05 f1 vatsim', '05 f3 vatsim', '05 f5 vatsim', '05 f6 vatsim'], selector: '.wp-menu__item ~ .wp-menu__item', kind: 'omitted', reason: 'Of the menu only the Flight record is built.' },
-  { frames: ['05 f8', '05 f8 plan', '05 f8 vatsim'], selector: '.wp-ask', page: '.wp-action-bar__next', kind: 'replaced', reason: 'The report ask needs a booking; the bar has its quiet line.' },
 
   { frames: ['06 f1', '06 f2', '06 f3', '11 f1'], selector: '.wp-flight-header__callsign', kind: 'omitted', reason: 'There is no callsign without a booking.' },
 
   { frames: ['06 f2'], selector: '.wp-dialog__cols .wp-sourced-value ~ .wp-sourced-value', kind: 'omitted', reason: 'Only one thing can\'t be told without a plan and a network.' },
-  { frames: ['06 f2'], selector: '.wp-stage:last-child:not(.wp-stage__subs *)', kind: 'added', reason: 'Debrief: the record keeps nine entries, as in 04 and 05.' },
-
-  // The strip of a planned flight (06) against the one that draws itself.
-  { frames: airportless, selector: '.wp-profile__cap--dep > .wp-anchor', page: '.wp-profile__cap--dep > .wp-profile__cap-empty', kind: 'replaced', reason: 'The departure airport is not known.' },
-  { frames: airportless, selector: '.wp-profile__cap--dep', dropClass: 'wp-profile__cap--empty', kind: 'data', reason: 'No airport.' },
-  { frames: ['06 f1', '06 f2'], selector: '.wp-profile__cap--arr', dropClass: 'wp-profile__cap--empty', kind: 'data', reason: 'No airport.' },
-  { frames: ['06 f1', '06 f2'], selector: '.wp-profile__cap--arr > .wp-profile__cap-empty', kind: 'added', reason: 'The arrival airport is not known.' },
-  { frames: ['06 f1', '06 f2'], selector: '.wp-profile__cap--arr > :not(.wp-profile__cap-empty)', kind: 'omitted', reason: 'No arrival airport or planned arrival time.' },
-  { frames: ['06 f15'], selector: '.wp-profile__cap--arr > .wp-profile__block', kind: 'added', reason: 'On stand: the on-blocks time.' },
-  { frames: ['06 f1', '06 f2'], selector: '.wp-profile__stage, .wp-profile__dot, .wp-profile__marker', kind: 'omitted', reason: 'Planned stages and events need a plan.' },
-  { frames: ['06 f1', '06 f2'], selector: '.wp-profile__plan', dropClass: 'wp-profile__plan--none', kind: 'data', reason: 'There is no planned line.' },
-  { frames: ['06 f15'], selector: 'path.wp-profile__plan', kind: 'data', reason: 'On stand there is no way ahead.' },
   { frames: ['04 f36', '06 f15', '11 f5', '11 f5 plan'], selector: '.wp-profile__cap--dep .wp-airport__name, .wp-profile--debrief .wp-airport__name', kind: 'omitted', reason: 'There is no airport data: the code as typed.' },
 
   // The Start page: five of the design's six scenarios are built.
@@ -155,42 +111,6 @@ export const notDesigned: NotDesigned[] = [
   { frames: ['11 f5', '11 f5 plan'], selector: '[aria-labelledby="evening-title"] .wp-anchor', kind: 'added', reason: 'Every figure says how it was measured.' },
   { frames: ['11 f5'], selector: '.wp-goal__note', kind: 'omitted', reason: 'The evening note needs a plan.' },
   { frames: ['11 f5 plan'], selector: '.wp-goal__note', kind: 'omitted', reason: 'The note tells of checks saved at pushback, which wayPoint does not keep.' },
-  { frames: ['04 f17'], selector: '.wp-ask__later', kind: 'omitted', reason: 'There are no queued asks.' },
-  { frames: ['04 f17'], selector: '.wp-ask__actions > .wp-button--primary', kind: 'omitted', reason: 'An ask never launches anything: wayPoint starts programs once, after Start.' },
-
-  // The flight with a plan. The frames are drawn from one example flight with its airports, weather, network and
-  // aircraft; wayPoint has none of those yet, and its own flight stands at other figures.
-  ...['.wp-vital__also', '.wp-vital__plan', '.wp-vital__flag', '.wp-vital__unit', '.wp-popover__footer', '.wp-also__note',
-    '.wp-tool-strip__tiles', '.wp-tool-strip .wp-visually-hidden']
-    .map((selector): NotDesigned => ({ frames: planned, selector, kind: 'data', reason: 'A line that depends on what the sim, the plan and the tools say at that moment.' })),
-  { frames: planned, selector: '.wp-vital__value--words', dropClass: 'wp-vital__value--words', kind: 'data', reason: 'A value given in words.' },
-  { frames: planned, selector: '.wp-ahead__item ~ .wp-ahead__item', kind: 'data', reason: 'Ahead lists what the plan gives; the design lists runways, gates and calls as well.' },
-  { frames: planned, selector: '.wp-airport__name', kind: 'omitted', reason: 'There is no airport data.' },
-  { frames: ['04 f8 plan'], selector: '.wp-trip', kind: 'omitted', reason: 'City cards need airport data.' },
-  { frames: ['04 f8 plan', '04 f10 vatsim'], selector: '.wp-plan__facts > div:nth-of-type(5)', kind: 'added', reason: 'The status of the plan in the aircraft has no frame; the owner asked for it (statement 46).' },
-  { frames: ['04 f8 plan'], selector: '.wp-plan__facts div:last-of-type small', kind: 'omitted', reason: 'The alternate\u2019s city needs airport data.' },
-  { frames: ['04 f8 plan', '04 f17 plan', '04 f18 plan'], selector: '.wp-ask__actions > .wp-button--primary', kind: 'omitted', reason: 'An ask never launches anything: wayPoint starts programs once, after Start.' },
-  { frames: ['04 f17 plan', '04 f18 plan'], selector: '.wp-ask__later', kind: 'omitted', reason: 'No ask follows the load ask in this flow.' },
-  { frames: ['04 f23 plan', '04 f29 plan', '04 f29 vatsim'], selector: '.wp-ask__later', kind: 'omitted', reason: 'Nothing is queued behind this ask in this flow.' },
-  { frames: ['04 f35 plan', '04 f8 plan', '04 f9 plan'], selector: '.wp-ask-queue__item ~ .wp-ask-queue__item', kind: 'data', reason: 'The queue holds the asks of this flow, which is shorter.' },
-  { frames: ['04 f35 plan', '04 f8 plan', '04 f9 plan'], selector: '.wp-ask-queue__note', kind: 'omitted', reason: 'Nothing here is done by wayPoint itself.' },
-  { frames: ['04 f17 plan'], selector: '.wp-loading__item:first-of-type', kind: 'omitted', reason: 'Nothing says whether an aircraft is loaded before it is at the origin.' },
-  { frames: ['04 f9 plan'], selector: '.wp-action-bar__next', page: '.wp-ask', kind: 'replaced', reason: 'An ask of this flow is still open there.' },
-  { frames: ['04 f9 plan'], selector: '.wp-differ__actions > .wp-button:nth-of-type(3)', kind: 'added', reason: 'SimBrief is read only on a press, so a corrected plan needs one: "Read the plan again".' },
-  { frames: ['04 f9 plan'], selector: '.wp-flight-header__callsign', kind: 'added', reason: 'The plan is picked, so its callsign is shown.' },
-  { frames: ['05 f1 plan', '05 f1 vatsim'], selector: '.wp-profile__next', kind: 'omitted', reason: 'The next point on the ground is a runway, which needs airport data.' },
-  { frames: ['05 f1 plan', '05 f1 vatsim'], selector: '.wp-profile__dot--est', kind: 'data', reason: 'Drawn where an estimate has moved off the plan.' },
-  { frames: ['05 f6 plan', '05 f6 vatsim'], selector: '.wp-gates', kind: 'omitted', reason: 'The approach gates need the runway.' },
-
-  { frames: planned.filter((f) => f.startsWith('04')), selector: '.wp-stage--sub ~ .wp-stage--sub', kind: 'data', reason: 'The record lists the asks of this flow, which is shorter.' },
-  { frames: planned.filter((f) => f.startsWith('05')), selector: '.wp-app__bar > .wp-ask__later, .wp-ask__later', kind: 'omitted', reason: 'There are no asks in flight in this flow.' },
-
-  { frames: ['04 f35 plan', '04 f9 plan'], selector: '.wp-stage__subs', kind: 'added', reason: 'The record lists this flow\'s open asks under Prepare; these frames draw the stage alone.' },
-  { frames: planned.filter((f) => f.startsWith('05')), selector: '.wp-stage__fact', kind: 'data', reason: 'A stage\'s fact depends on what was recorded and planned by then.' },
-  { frames: ['05 f5 plan', '05 f5 vatsim'], selector: '.wp-action-bar__actions > .wp-button', kind: 'omitted', reason: 'Divert is not built.' },
-  { frames: ['05 f6 plan', '05 f6 vatsim'], selector: '.wp-action-bar__actions', kind: 'added', reason: 'The record stays reachable as without a plan.' },
-  { frames: ['04 f30 plan', '04 f30 vatsim'], selector: '.wp-ask-queue__item', kind: 'data', reason: 'The rows are compared one by state in this frame\'s own test.' },
-  { frames: ['04 f30 plan', '04 f30 vatsim'], selector: '.wp-ask-queue__note', kind: 'omitted', reason: 'Nothing here is done by wayPoint itself.' },
 
   { frames: ['01 f3'], selector: '.wp-list-row__suffix', kind: 'data', reason: 'Which programs say where they were found differs from the frame\'s example.' },
 
@@ -204,15 +124,6 @@ export const notDesigned: NotDesigned[] = [
   { frames: ['01 f10', '01 f11'], selector: '.wp-list-row:nth-of-type(6), .wp-list-row:nth-of-type(8)', kind: 'omitted', reason: 'The vAMSYS sign-in and Look and units are not built.' },
   { frames: ['01 f10', '01 f11'], selector: '.wp-wizard__note[data-note="flows"]', kind: 'added', reason: '13-organisation: the line that says what wayPoint does and that Flows switches it off.' },
   { frames: ['01 f10', '01 f11'], selector: '.wp-list-row:nth-of-type(2) .wp-icon-tile:nth-of-type(2)', kind: 'omitted', reason: 'Fenix is not looked for.' },
-
-  // A scenario that still needs its setup.
-
-  // Before off blocks the bar ends in "More" for "Cancel this flight", which is placed without a frame.
-  { frames: ['04 f36', '04 f17', '04 f10 vatsim', '04 f29 vatsim', ...['f35', 'f8', 'f9', 'f17', 'f18', 'f23', 'f29'].map((f) => `04 ${f} plan`)], selector: '.wp-action-bar__actions', kind: 'added', reason: 'Cancel this flight is offered until the aircraft leaves the blocks; the frames draw no menu there.' },
-
-  // From off blocks on "More" also ends the flight, which is placed without a frame.
-  { frames: ['05 f1', '05 f7', '05 f1 plan', '05 f7 plan', '05 f1 vatsim'], selector: '.wp-action-bar__actions', kind: 'added', reason: 'End this flight is offered while a flight is open and can no longer be cancelled; the taxi frames draw no menu.' },
-  { frames: ['06 f1', '06 f15', '06 f16', ...['05 f2', '05 f3', '05 f5'].map((f) => `${f} plan`), ...['05 f3', '05 f5'].map((f) => `${f} vatsim`)], selector: '.wp-menu__item--danger', kind: 'added', reason: 'End this flight is offered while a flight is open and can no longer be cancelled; the frames draw the menu without it.' },
 
   // The scores, the notes, the approach and the first flight.
   { frames: ['11 f2 landing', '11 f8 landing', '11 f6'], selector: '.wp-score__part:nth-of-type(n+4) .wp-score__max, .wp-score__part:nth-of-type(n+4) .wp-score__fill', kind: 'omitted', reason: 'Aiming zone and centreline are left out without runway data: no points and no filled bar.' },
@@ -230,33 +141,8 @@ export const notDesigned: NotDesigned[] = [
   { frames: ['11 f3 plan'], selector: '.wp-vital__flag', kind: 'data', reason: 'A line that depends on what is known at that moment.' },
   { frames: ['11 f3 plan'], selector: '.wp-vital__unit', kind: 'data', reason: 'A line that depends on what is known at that moment.' },
   { frames: ['11 f1 plan'], selector: '.wp-popover__footer', kind: 'data', reason: 'A line that depends on what is known at that moment.' },
-  { frames: ['04 f23 plan'], selector: '.wp-now-band .wp-progress', kind: 'omitted', reason: 'The boarding bar is drawn once, in the Loading panel.' },
-  { frames: ['05 f3 plan', '05 f3 vatsim'], selector: '.wp-now-band > .wp-vital:nth-of-type(4)', kind: 'omitted', reason: 'Headwind against the plan is not compared yet.' },
-  { frames: ['05 f5 plan', '05 f6 plan', '05 f5 vatsim', '05 f6 vatsim'], selector: '.wp-now-band > .wp-vital', kind: 'data', reason: 'The band of the approach is drawn from the runway, which needs airport data; the page keeps its recorded readouts.' },
-  { frames: ['05 f6 plan', '05 f6 vatsim'], selector: '.wp-ahead', kind: 'added', reason: 'Ahead lists the next fixes; the frame draws the approach gates in the band.' },
   { frames: ['11 f3 plan'], selector: '.wp-popover__footer', kind: 'data', reason: 'A line that depends on what is known at that moment.' },
   { frames: ['11 f3 plan'], selector: '.wp-vital__plan', kind: 'data', reason: 'A line that depends on what is known at that moment.' },
-  // SimBrief and VATSIM.
-  // The planning ask of 15 Dec: two presses named in its line instead of "One press.", and the registration as a fact.
-  { frames: ['04 f20 vamsys'], selector: '.wp-ask__actions > [hidden]', kind: 'omitted', reason: 'The frame draws the swap pair hidden: after the press Done becomes the filled one, which the page does in its state.' },
-  { frames: ['04 f20 vamsys'], selector: '.wp-ask__actions > .wp-button:nth-last-child(2)', kind: 'added', reason: 'The line names Done for a flight that tracks already, so Done is there before Open Pegasus is pressed.' },
-  { frames: ['04 f32 vatsim', '04 f32 values', '04 f35 plan', '04 f35 values', '04 f35 picked'], selector: '.wp-ask__once', kind: 'omitted', reason: 'Owner, 15 Dec: the line names the two presses, Open SimBrief and Generate in SimBrief; it does not say "One press".' },
-  { frames: ['04 f32 vatsim', '04 f32 values', '04 f35 plan', '04 f35 values', '04 f35 picked'], selector: '.wp-ask__fact:nth-of-type(4)', kind: 'added', reason: 'Owner, 15 Dec: the registration is passed on, so the ask lists it as a fact (Reg).' },
-  { frames: ['04 f11 vatsim'], selector: '.wp-differ__actions > button:first-of-type', kind: 'omitted', reason: 'There is no airline site in this scenario.' },
-  { frames: ['04 f27 vatsim', '04 f27 disconnect'], selector: '.wp-button--primary', kind: 'omitted', reason: 'The ask has no button that acts in vPilot.' },
-  { frames: ['04 f10 vatsim', '04 f29 vatsim', '05 f1 vatsim', '05 f3 vatsim', '05 f5 vatsim', '05 f6 vatsim', '05 f8 vatsim'], selector: '.wp-city-card__city, .wp-city-card__time, .wp-city-card__wx > ul.wp-wx, .wp-city-card__art', kind: 'omitted', reason: 'The airport card has no name, time, weather or art: wayPoint reads none.' },
-  { frames: ['04 f10 vatsim', '04 f29 vatsim'], selector: '.wp-trip', kind: 'omitted', reason: 'City cards need airport data.' },
-  { frames: ['04 f10 vatsim'], selector: '.wp-plan__facts div:last-of-type small', kind: 'omitted', reason: 'The alternate\u2019s city needs airport data.' },
-  { frames: ['04 f10 vatsim'], selector: '.wp-action-bar__next', page: '.wp-ask', kind: 'replaced', reason: 'The load ask is still open where the frame only waits for loading.' },
-  { frames: ['04 f10 vatsim', '04 f29 vatsim', '05 f1 vatsim', '05 f3 vatsim', '05 f5 vatsim', '05 f6 vatsim', '05 f8 vatsim'], selector: '.wp-city-card__wx > .wp-wx__note ~ .wp-wx__note', kind: 'data', reason: 'The card says what the ATIS, the plan and the network give.' },
-  { frames: ['05 f9 vatsim'], selector: '.wp-vital', dropClass: 'wp-vital--lead', kind: 'data', reason: 'The runway leads the band here; the frame draws its measure on the second vital.' },
-  { frames: ['04 f10 vatsim', '04 f30 vatsim'], selector: '.wp-ask-queue__item ~ .wp-ask-queue__item', kind: 'data', reason: 'The queue holds the asks raised so far.' },
-  { frames: ['04 f10 vatsim', '04 f30 vatsim'], selector: '.wp-ask-queue__note', kind: 'omitted', reason: 'Nothing here is done by wayPoint itself.' },
-  { frames: ['04 f27 disconnect'], selector: '.wp-ask__values', kind: 'omitted', reason: 'There is nothing to copy to disconnect.' },
-  // The aircraft rows of Start. Only the callsign row is in a frame (08 f7); the others were asked for by statement 41.
-  // The cruise pins: the example flight's top is under an hour away, and its popovers have no footer.
-  { frames: ['05 f3 pin'], selector: '.wp-vital__unit', kind: 'data', reason: 'Hours and minutes are two units; minutes alone are one.' },
-  { frames: ['05 f3 pin'], selector: '.wp-popover__footer', kind: 'omitted', reason: "The footers speak of one aircraft's own computer and fuel." },
 ];
 
 /** Asks and choices the design has no frame for: not built until a frame exists, or built and awaiting the owner ("built, owner to confirm"). */
