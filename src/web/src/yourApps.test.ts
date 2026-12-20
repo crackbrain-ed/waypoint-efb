@@ -3,6 +3,7 @@ import { after, test } from 'node:test';
 import { CoreError } from './answer.ts';
 import type { AppNotice, SetupView, Snapshot } from './state.ts';
 import { act, close, render, type Options, type Page } from './testing/dom.ts';
+import { type } from './testing/airports.ts';
 import { openApps } from './testing/flows.ts';
 import { load, loadSetup } from './testing/snapshots.ts';
 
@@ -68,6 +69,43 @@ test('each control posts its own change', async () => {
   // An app that is off has no choice of when.
   assert.equal(page.all('#moment-discord').length, 0);
   page.unmount();
+});
+
+test('an added app that is on has its start options, kept on Enter and on leaving the field', async () => {
+  const view = loadSetup('apps');
+  const own = view.apps!.groups.find((g) => g.id === 'own')!.apps[0];
+  const page = await apps(view);
+  assert.equal(page.all(`${card} input`).length, 1);
+  const field = page.find<HTMLInputElement>(`#options-${own.id}`);
+  assert.equal(page.text(`label[for="options-${own.id}"]`), 'Start options (optional)');
+  assert.equal(page.text(`#options-${own.id}-help`), "Words this program needs after its name. Most apps need none. Example: ReShade's inject64.exe needs FlightSimulator2024.exe here, and starts Before MSFS.");
+  const leave = () => act(() => { field.focus(); field.blur(); });
+  leave();
+  assert.deepEqual(page.setupPosts, []);
+  type(page, `#options-${own.id}`, 'FlightSimulator2024.exe');
+  act(() => field.focus());
+  page.key('Enter');
+  await tick();
+  type(page, `#options-${own.id}`, '-other');
+  leave();
+  await tick();
+  assert.deepEqual(page.setupPosts, ['FlightSimulator2024.exe', '-other'].map((options) => ['apps/app', { id: own.id, options }]));
+  page.unmount();
+  own.on = false;
+  const off = await apps(view);
+  assert.equal(off.all(`${card} input`).length, 0);
+  off.unmount();
+});
+
+test('SimAppPro and SimAppPro2 both on have one quiet line', async () => {
+  const view = loadSetup('apps');
+  const row = (id: string, name: string, on: boolean) => ({ id, name, tool: false, on, moment: 'withWayPoint' as const, close: false, state: 'notRunning' as const });
+  const line = /SimAppPro and SimAppPro2 are both on\. They drive the same WINCTRL hardware, so one is usually enough\./;
+  for (const [one, two] of [[true, true], [true, false], [false, true]]) {
+    const page = await apps({ ...view, apps: { ...view.apps!, groups: [{ id: 'controls', title: 'Controls', apps: [row('simapppro2', 'SimAppPro2', two), row('simapppro', 'SimAppPro', one)] }] } });
+    assert.equal(line.test(page.text(card)), one && two);
+    page.unmount();
+  }
 });
 
 test("the tools' rows tick what wayPoint's own rules allow, and have no switch and no moment", async () => {

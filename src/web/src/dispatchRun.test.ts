@@ -201,6 +201,8 @@ test('every state of an app has one mark on the left and one word on the right',
   const said = (r: RowSays) => [r.icon, r.words];
   assert.deepEqual(said(row({ state: 'running' })), ['ok', 'Running']);
   assert.deepEqual(said(row({ state: 'wasRunning' })), ['ok', 'Already running']);
+  // With start options it may have ended since.
+  assert.deepEqual(said(row({ state: 'running', hasOptions: true })), ['ok', 'Started']);
   assert.deepEqual(said(row({ state: 'starting' })), ['loader', 'Starting']);
   assert.deepEqual(said(row({ state: 'withSim' })), ['hourglass', 'Starts with the sim']);
   assert.deepEqual(said(row({ state: 'cantTell' })), ['unknown', "Can't tell"]);

@@ -1,3 +1,5 @@
+using System.Text.Json.Serialization;
+
 namespace WayPoint.Core.Starting;
 
 /// <summary>What the page is told about the programs wayPoint starts for the flight. Ids, names and reasons only.</summary>
@@ -41,4 +43,6 @@ public sealed record StartingView(bool Live, bool CoversSim, IReadOnlyList<Start
 
 /// <param name="State">waiting, starting, running, wasRunning, withSim, didntStart, cantTell or left.</param>
 /// <param name="Name">The app's name; null for a tool, which the page names itself.</param>
-public sealed record StartingToolView(string Id, string State, string? Why, string? Name = null, bool AfterSim = false);
+/// <param name="HasOptions">An app with start options: it reads as started, as it may have done its work and ended.</param>
+public sealed record StartingToolView(string Id, string State, string? Why, string? Name = null, bool AfterSim = false,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] bool HasOptions = false);

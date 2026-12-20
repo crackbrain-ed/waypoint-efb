@@ -106,7 +106,7 @@ public static partial class AppScan
     }
 
     /// <summary>
-    /// The program a shortcut opens, or null for one that passes arguments, since none are ever passed on. The one
+    /// The program a shortcut opens, or null for one that passes arguments, since none of its own are ever passed on. The one
     /// exception is an updater told which program to start: the newest copy beside it is the program.
     /// </summary>
     private static string? Target(AppShortcut shortcut, IAppSources sources)

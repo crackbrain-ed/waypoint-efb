@@ -46,6 +46,20 @@ public sealed class SetupTests : IDisposable
         Assert.Equal(Plans.Setup.Scenarios, read.Scenarios);
     }
 
+    [Fact]
+    public void An_app_of_an_older_file_has_no_start_options_and_the_rest_reads_as_before()
+    {
+        const string app = """{"id":"x-1","name":"Example","path":"D:\\Invented\\example.exe","sha256":"ab","on":true,"moment":"onStart","close":true""";
+        File.WriteAllText(Path.Combine(_folder.Path, "settings.json"),
+            $$"""{"stored":true,"finishedLater":false,"scenarios":["justFly"],"tools":{},"apps":[{{app}}},{{app}},"options":null},{{app}},"options":"-a \"b c\""}]}""");
+        var store = new JsonSettingsStore(_folder.Path, _ => { });
+        var read = store.Load()!;
+        Assert.Equal(["", "", "-a \"b c\""], read.Apps!.Select(a => a.Options));
+        Assert.All(read.Apps!, a => Assert.Equal((@"D:\Invented\example.exe", "ab", true, true), (a.Path, a.Sha256, a.On, a.Close)));
+        Assert.True(store.Save(read));
+        Assert.Equal(read.Apps, store.Load()!.Apps);
+    }
+
     private readonly TempFolder _folder = new();
     public void Dispose() => _folder.Dispose();
 

@@ -1,3 +1,4 @@
+using System.Text.Json.Serialization;
 using WayPoint.Core.Apps;
 using WayPoint.Core.Setup;
 using WayPoint.Core.Starting;
@@ -13,7 +14,9 @@ public sealed record AppsParts(
 
 /// <param name="State">missing, startedBySim, running, notRunning or cantTell.</param>
 /// <param name="Moment">withWayPoint, beforeSim or simRuns: with wayPoint, or its side of MSFS in a flight.</param>
-public sealed record AppRowView(string Id, string Name, bool Tool, bool On, AppMoment Moment, bool Close, string State);
+/// <param name="Options">The start options, empty for none. Only for an app the pilot added, and only on the PC.</param>
+public sealed record AppRowView(string Id, string Name, bool Tool, bool On, AppMoment Moment, bool Close, string State,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? Options = null);
 
 public sealed record AppGroupView(string Id, string Title, IReadOnlyList<AppRowView> Apps);
 
@@ -24,9 +27,9 @@ public sealed record AppChoice(string Id, string Name);
 
 public sealed record AppChoices(IReadOnlyList<AppChoice> Apps);
 
-public sealed record AppChange(bool? On, AppMoment? Moment, bool? Close);
+public sealed record AppChange(bool? On, AppMoment? Moment, bool? Close, string? Options = null);
 
-public enum AppResult { Ok, UnknownApp, OwnRules, NotAProgram, FileUnreadable, DialogOpen, NoDialog, SetupChanged, Unavailable }
+public enum AppResult { Ok, UnknownApp, OwnRules, NotAProgram, FileUnreadable, DialogOpen, NoDialog, SetupChanged, Unavailable, NoOptions, BadOptions }
 
 /// <summary>
 /// The pilot's apps beside the session: the scan, the lists and the writes. The page names an app by an id this gave
@@ -97,6 +100,8 @@ public sealed class AppsService(AppsParts parts, SetupService setup, IProgramDet
             }
             var kept = stored.FirstOrDefault(a => a.Id == app.Id);
             var here = scan?.Found.FirstOrDefault(f => f.Id == app.Id);
+            // Added by hand before wayPoint knew it: that row is the one it has.
+            if (kept is null && here is not null && stored.Any(a => SamePath(a.Path, here.Path))) return null;
             return kept is null && here is null ? null : Of(app.Id, app.Name, kept, kept?.Path ?? here!.Path);
         }
 
@@ -112,7 +117,7 @@ public sealed class AppsService(AppsParts parts, SetupService setup, IProgramDet
         var groups = _known.Groups.Select(g => new AppGroupView(g.Id, g.Title,
             _known.Apps.Where(a => a.Group == g.Id).Select(Row).OfType<AppRowView>().ToList())).ToList();
         groups.Add(new(Own, "Added by you",
-            stored.Where(a => _known.Find(a.Id) is null).Select(a => Of(a.Id, a.Name, a, a.Path)).ToList()));
+            stored.Where(a => _known.Find(a.Id) is null).Select(a => Of(a.Id, a.Name, a, a.Path) with { Options = onThisPc ? a.Options : null }).ToList()));
         return new(scan is not null, onThisPc, scan?.SimListReadable ?? true, groups.Where(g => g.Apps.Count > 0).ToList());
     }
 
@@ -148,7 +153,11 @@ public sealed class AppsService(AppsParts parts, SetupService setup, IProgramDet
             }
         }
         else
-            foreach (var app in _scan!.Found) listed.TryAdd(app.Id, (app.Name, app.Path));
+            foreach (var app in _scan!.Found)
+            {
+                var (id, name) = Identify(app.Path, app.Name);
+                listed.TryAdd(id, (name, app.Path));
+            }
         _listed = listed;
         return new(listed.Select(a => new AppChoice(a.Key, a.Value.Name)).OrderBy(a => a.Name, StringComparer.OrdinalIgnoreCase).ToList());
     }
@@ -198,6 +207,9 @@ public sealed class AppsService(AppsParts parts, SetupService setup, IProgramDet
     public async Task<AppResult> ChangeAsync(string id, AppChange change, string? shown)
     {
         if (Tools.Parse(id) is { } own && Tools.Programs.Contains(own)) return AppResult.OwnRules;
+        if (change.Options is not null && _known.Find(id) is not null) return AppResult.NoOptions;
+        var options = StartOptions.Parse(change.Options);
+        if (options is null) return AppResult.BadOptions;
         var kept = Stored.FirstOrDefault(a => a.Id == id);
         PilotApp? added = null;
         if (kept is null)
@@ -213,7 +225,7 @@ public sealed class AppsService(AppsParts parts, SetupService setup, IProgramDet
                     return file?.Sha256;
                 });
                 if (hash is null) return AppResult.FileUnreadable;
-                added = new(id, app.Name, app.Path, hash, true, KeptMoment(change.Moment ?? _known.Find(id)?.Moment ?? AppMoment.OnStart), false);
+                added = new(id, app.Name, app.Path, hash, true, KeptMoment(change.Moment ?? _known.Find(id)?.Moment ?? AppMoment.OnStart), false, options);
             }
         }
         return Told(await setup.AppsAsync(s =>
@@ -224,6 +236,7 @@ public sealed class AppsService(AppsParts parts, SetupService setup, IProgramDet
                 apps = apps.Select(a => a.Id != id ? a : a with
                 {
                     On = change.On ?? a.On, Moment = change.Moment is { } m ? KeptMoment(m) : a.Moment, Close = change.Close ?? a.Close,
+                    Options = change.Options is null ? a.Options : options,
                 }).ToList();
             var next = s with { Apps = apps };
             // The side of MSFS is the order's to say.

@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { SetupPost } from '../answer.ts';
 import type { AppMoment, AppRow, SetupView } from '../state.ts';
 import { Icon } from './Icon.tsx';
@@ -23,6 +23,33 @@ const Tick = ({ label, words, checked, busy, tick }: { label: string; words: str
     <span className="wp-choice__label">{words}</span>
   </label>
 );
+
+/** The words an added program gets after its name: kept on Enter and on leaving the field. */
+function StartOptions({ app, busy, post }: { app: AppRow; busy: boolean; post: (...sent: SetupPost) => void }) {
+  const [typed, setTyped] = useState<string | null>(null);
+  // What the core kept is shown; what it refused stays to be corrected.
+  useEffect(() => setTyped(null), [app.options]);
+  const save = () => {
+    if (busy || typed === null) return;
+    if (typed.trim() === app.options) setTyped(null);
+    else post('apps/app', { id: app.id, options: typed });
+  };
+  const id = `options-${app.id}`;
+  return (
+    <div className="wp-field">
+      <label className="wp-field__label" htmlFor={id}>Start options (optional)</label>
+      <input className="wp-input" id={id} type="text" value={typed ?? app.options} autoComplete="off" autoCapitalize="off" spellCheck={false}
+        aria-describedby={`${id}-help`} onChange={(e) => setTyped(e.target.value)} onBlur={save}
+        onKeyDown={(e) => { if (e.key === 'Enter') save(); }} />
+      <p className="wp-field__help" id={`${id}-help`}>
+        Words this program needs after its name. Most apps need none. Example: ReShade's inject64.exe needs FlightSimulator2024.exe here, and starts Before MSFS.
+      </p>
+    </div>
+  );
+}
+
+/** SimAppPro and SimAppPro2, both switched on. */
+const bothWinctrl = (apps: AppRow[]) => ['simapppro', 'simapppro2'].every((id) => apps.some((a) => a.id === id && a.on));
 
 function Row({ app, group, view, busy, post }: { app: AppRow; group: string; view: SetupView; busy: boolean; post: (...sent: SetupPost) => void }) {
   const change = view.apps!.canChange;
@@ -65,6 +92,7 @@ function Row({ app, group, view, busy, post }: { app: AppRow; group: string; vie
               </>
             )}
           </div>
+          {app.options !== undefined && <StartOptions app={app} busy={busy} post={post} />}
         </div>
       )}
     </div>
@@ -102,6 +130,9 @@ export function YourApps({ view, busy, looking, post, scan, onAdd }: {
         <div role="group" aria-labelledby={`apps-${group.id}`} key={group.id}>
           <h3 className="wp-card__meta" id={`apps-${group.id}`}>{group.title}</h3>
           {group.apps.map((app) => <Row key={app.id} app={app} group={group.id} view={view} busy={busy} post={post} />)}
+          {bothWinctrl(group.apps) && (
+            <p className="wp-inline-note"><Icon name="info" />SimAppPro and SimAppPro2 are both on. They drive the same WINCTRL hardware, so one is usually enough.</p>
+          )}
         </div>
       ))}
     </section>

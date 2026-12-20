@@ -364,6 +364,220 @@ public sealed class AppsHostTests
         Assert.DoesNotContain("ExampleApps", seen);
     }
 
+    private const string ExamplePath = @"C:\ExampleApps\Example Tool\ExampleTool.exe";
+    private static readonly string ExampleTool = AppScan.IdOf(ExamplePath);
+
+    private static string Hash(InventedPc pc, string path)
+    {
+        using var file = pc.Pc.Open(path);
+        return file!.Sha256;
+    }
+
+    private static TempFolder WithApps(params PilotApp[] apps)
+    {
+        var folder = new TempFolder();
+        new JsonSettingsStore(Path.Combine(folder.Path, "replay"), _ => { }).Save(SetupSettings.Empty with { Apps = apps });
+        return folder;
+    }
+
+    [Fact]
+    public async Task Start_options_are_for_an_added_app_alone_and_stay_through_off_and_on_and_a_changed_file()
+    {
+        var pc = new InventedPc();
+        await using var host = await Host.Start(apps: pc.Parts, starting: pc.Starting);
+        await host.SetUp();
+        await Scan(host);
+        await On(host, ExampleTool);
+        Assert.Equal("", Row(await Setup(host), ExampleTool).GetProperty("options").GetString());
+        var (status, body) = await Change(host, ExampleTool, new { options = "  FlightSimulator2024.exe  " });
+        Assert.Equal((HttpStatusCode.OK, "FlightSimulator2024.exe"), (status, Row(body, ExampleTool).GetProperty("options").GetString()));
+        await Change(host, ExampleTool, new { on = false });
+        await Change(host, ExampleTool, new { on = true });
+
+        // A known app and a tool have none, and nothing is saved for them.
+        await On(host, "volanta");
+        (status, body) = await Change(host, "volanta", new { options = "a" });
+        Assert.Equal((HttpStatusCode.BadRequest, "no-options"), (status, body.Code()));
+        (status, body) = await Change(host, "vpilot", new { options = "a" });
+        Assert.Equal((HttpStatusCode.Conflict, "own-rules"), (status, body.Code()));
+        Assert.False(Row(await Setup(host), "volanta").TryGetProperty("options", out _));
+
+        // Saving options approves no file: the changed one is asked about first.
+        pc.Pc.Put(ExamplePath, "updated");
+        await Change(host, ExampleTool, new { options = "-second" });
+        await Change(host, "volanta", new { on = false });
+        await host.Ok("/api/flights", Calls.Free);
+        await Turn(host, pc);
+        Assert.Empty(pc.Pc.Started);
+        var notice = Assert.Single(Notices(await host.State()));
+        Assert.Equal("changed", notice.GetProperty("kind").GetString());
+        await host.Ok($"/api/apps/notices/{notice.GetProperty("key").GetString()}", new { start = true });
+        await host.AppsAnswered();
+        await host.Command((_, _) => true);
+        Assert.Equal((ExamplePath, "-second"), (Assert.Single(pc.Pc.Started), Assert.Single(pc.Pc.Options)));
+        (_, body) = await Change(host, ExampleTool, new { options = "   " });
+        Assert.Equal("", Row(body, ExampleTool).GetProperty("options").GetString());
+    }
+
+    [Fact]
+    public async Task Start_options_that_are_too_long_or_not_one_line_are_refused_without_being_quoted()
+    {
+        var pc = new InventedPc();
+        await using var host = await Host.Start(apps: pc.Parts, starting: pc.Starting);
+        await Scan(host);
+        await On(host, ExampleTool);
+        await Change(host, ExampleTool, new { options = new string('k', 200) });
+        foreach (var bad in new[] { new string('b', 201), "a\nb", "a\rb", "a\tb", "a\0b", "a\u2028b", "a\n" })
+        {
+            var (status, body) = await Change(host, ExampleTool, new { options = bad });
+            Assert.Equal((HttpStatusCode.BadRequest, "bad-options", "Start options can have up to 200 characters, on one line."),
+                (status, body.Code(), body.GetProperty("error").GetProperty("message").GetString()));
+        }
+        Assert.Equal(new string('k', 200), Row(await Setup(host), ExampleTool).GetProperty("options").GetString());
+    }
+
+    [Fact]
+    public async Task Options_in_a_settings_file_changed_by_hand_are_checked_again_before_the_start()
+    {
+        var pc = new InventedPc();
+        const string fine = @"C:\ExampleApps\fine.exe", tooLong = @"C:\ExampleApps\long.exe", broken = @"C:\ExampleApps\broken.exe", tool = @"C:\ExampleApps\vPilot\vPilot.exe";
+        foreach (var path in new[] { fine, tooLong, broken, tool }) pc.Pc.Put(path, path);
+        PilotApp App(string id, string path, string options) => new(id, id, path, Hash(pc, path), true, AppMoment.WithWayPoint, false, options);
+        using var folder = WithApps(App("x-long", tooLong, new string('a', 5000)), App("x-broken", broken, "a\nb"),
+            App("volanta", InventedPc.Volanta, "-known"), App("vpilot", tool, "-tool"), App("x-fine", fine, "-fine"));
+        await using var host = await Host.Start(folder: folder, apps: pc.Parts, starting: pc.Starting);
+        await Turn(host, pc);
+        // The known one starts without them, the tool by its own rules alone, and the two refused ones not at all.
+        Assert.Equal([(fine, "-fine"), (InventedPc.Volanta, "")], pc.Pc.Started.Zip(pc.Pc.Options).Order());
+        Assert.Equal(["x-broken", "x-long"], Notices(await host.State()).Select(n => n.GetProperty("id").GetString()).Order());
+        Assert.Equal("x-fine", Row(await Setup(host), "x-fine").GetProperty("name").GetString());
+    }
+
+    [Fact]
+    public async Task The_options_stand_nowhere_but_in_the_setup_answer_on_the_PC()
+    {
+        const string marker = "markerword";
+        var pin = WayPoint.Tests.Pins.NewPin();
+        var pc = new InventedPc();
+        using var folder = new TempFolder();
+        string seen;
+        await using (var host = await Host.Start(folder: folder, apps: pc.Parts, starting: pc.Starting, pin: pin))
+        {
+            var token = await LockHostTests.Unlock(host, pin);
+            host.Http.DefaultRequestHeaders.Add("X-WayPoint-Token", token);
+            await host.SetUp();
+            await Scan(host);
+            await On(host, ExampleTool);
+            await Change(host, ExampleTool, new { options = marker });
+            Assert.Contains(marker, (await Setup(host)).ToString());
+            seen = (await Change(host, ExampleTool, new { options = marker + "\n" })).Body.ToString();
+            await host.Ok("/api/flights", Calls.Free);
+            await Turn(host, pc);
+            Assert.Equal([marker], pc.Pc.Options);
+            pc.Pc.Answer = AppStartResult.Refused;
+            seen += (await host.State()).ToString() + await host.Http.GetStringAsync("/api/apps/choices?from=installed");
+
+            await host.Ok("/api/settings/phone", new { on = true });
+            using var phone = host.PhoneClient();
+            using var unlocked = await phone.PostAsJsonAsync("/api/lock/unlock", new { pin });
+            phone.DefaultRequestHeaders.Add("X-WayPoint-Token", (await unlocked.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("token").GetString());
+            var device = await phone.GetStringAsync("/api/setup");
+            Assert.Contains("Example Tool", device);
+            seen += device + await phone.GetStringAsync("/api/state");
+            seen += string.Join("\n", host.Log);
+        }
+        Assert.Contains(ExampleTool, seen);
+        Assert.DoesNotContain(marker, seen);
+        // Every file wayPoint wrote, the flight's among them, but the settings.
+        Microsoft.Data.Sqlite.SqliteConnection.ClearAllPools();
+        var holding = Directory.GetFiles(folder.Path, "*", SearchOption.AllDirectories)
+            .Where(f => System.Text.Encoding.Latin1.GetString(File.ReadAllBytes(f)).Contains(marker)).Select(Path.GetFileName);
+        Assert.Equal(["settings.json"], holding);
+    }
+
+    [Fact]
+    public async Task No_other_page_and_no_other_device_sets_the_options()
+    {
+        var pin = WayPoint.Tests.Pins.NewPin();
+        var pc = new InventedPc();
+        await using var host = await Host.Start(apps: pc.Parts, starting: pc.Starting, pin: pin);
+        var token = await LockHostTests.Unlock(host, pin);
+        host.Http.DefaultRequestHeaders.Add("X-WayPoint-Token", token);
+        await Scan(host);
+        await On(host, ExampleTool);
+        await Change(host, ExampleTool, new { options = "kept" });
+        await host.Ok("/api/settings/phone", new { on = true });
+        using var phone = host.PhoneClient();
+
+        async Task Refused(HttpClient client, HttpStatusCode status, string code, Action<HttpRequestMessage>? change = null)
+        {
+            using var request = new HttpRequestMessage(HttpMethod.Post, "/api/setup/apps/app")
+            {
+                Content = JsonContent.Create(new { id = ExampleTool, options = "other", version = host.Setup.View().Version }),
+            };
+            change?.Invoke(request);
+            using var answer = await client.SendAsync(request);
+            Assert.Equal((status, code), (answer.StatusCode, (await answer.Content.ReadFromJsonAsync<JsonElement>()).Code()));
+            Assert.Equal("kept", Assert.Single(host.Setup.Settings.Apps!).Options);
+        }
+        await Refused(host.Http, HttpStatusCode.Forbidden, "origin-refused", r =>
+        {
+            r.Headers.Remove("Origin");
+            r.Headers.Add("Origin", "https://example.invalid");
+        });
+        await Refused(host.Http, HttpStatusCode.Forbidden, "host-refused", r => r.Headers.Host = "example.invalid");
+        await Refused(phone, HttpStatusCode.Unauthorized, "locked");
+        using var unlocked = await phone.PostAsJsonAsync("/api/lock/unlock", new { pin });
+        phone.DefaultRequestHeaders.Add("X-WayPoint-Token", (await unlocked.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("token").GetString());
+        await Refused(phone, HttpStatusCode.Forbidden, "pc-only");
+    }
+
+    private const string Pro = @"C:\ExampleApps\SimAppPro\SimAppPro.exe", Pro2 = @"C:\ExampleApps\SimAppPro2\SimAppPro2.exe";
+
+    [Fact]
+    public async Task SimAppPro_running_neither_shows_nor_stops_SimAppPro2()
+    {
+        var pc = new InventedPc();
+        foreach (var (name, path) in new[] { ("SimAppPro", Pro), ("SimAppPro2", Pro2) })
+        {
+            pc.Pc.Put(path, name);
+            pc.Pc.Listed.Add(new(name, path, ""));
+        }
+        pc.Pc.Run(Pro);
+        using var folder = new TempFolder();
+        await using (var first = await Host.Start(folder: folder, apps: pc.Parts, starting: pc.Starting))
+        {
+            await Scan(first);
+            var setup = await Setup(first);
+            Assert.Equal(("running", "notRunning"), (Row(setup, "simapppro").GetProperty("state").GetString(), Row(setup, "simapppro2").GetProperty("state").GetString()));
+            await Turn(first, pc);
+            Assert.Empty(pc.Pc.Started);
+            await On(first, "simapppro");
+            await On(first, "simapppro2");
+        }
+        await using (var second = await Host.Start(folder: folder, apps: pc.Parts, starting: pc.Starting))
+            await Turn(second, pc);
+        Assert.Equal([Pro2], pc.Pc.Started);
+    }
+
+    [Fact]
+    public async Task SimAppPro2_added_by_hand_before_keeps_its_one_row()
+    {
+        var pc = new InventedPc();
+        pc.Pc.Put(Pro2, "two");
+        pc.Pc.Listed.Add(new("SimAppPro2", Pro2, ""));
+        var own = AppScan.IdOf(Pro2);
+        using var folder = WithApps(new PilotApp(own, "SimAppPro2", Pro2, Hash(pc, Pro2), true, AppMoment.OnStart, true));
+        await using var host = await Host.Start(folder: folder, apps: pc.Parts, starting: pc.Starting);
+        await Scan(host);
+        var row = Assert.Single((await Setup(host)).GetProperty("apps").GetProperty("groups").EnumerateArray()
+            .SelectMany(g => g.GetProperty("apps").EnumerateArray()), a => a.GetProperty("name").GetString() == "SimAppPro2");
+        Assert.Equal((own, true, true), (row.GetProperty("id").GetString(), row.GetProperty("on").GetBoolean(), row.GetProperty("close").GetBoolean()));
+        // "Add your own" names the same one, so it can't be added twice.
+        var choices = await host.Http.GetFromJsonAsync<JsonElement>("/api/apps/choices?from=installed");
+        Assert.Equal(own, Assert.Single(choices.GetProperty("apps").EnumerateArray(), a => a.GetProperty("name").GetString() == "SimAppPro2").GetProperty("id").GetString());
+    }
+
     [Fact]
     public async Task MSFS_is_started_only_after_the_app_that_starts_before_it()
     {

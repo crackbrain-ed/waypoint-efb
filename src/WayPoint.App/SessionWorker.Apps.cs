@@ -142,9 +142,15 @@ public sealed partial class SessionWorker
                 AppAnswered(id, AppStartResult.Changed, approved);
                 return;
             }
+            // Checked again: the settings file can be changed by hand.
+            if (StartOptions.Of(app) is not { } options)
+            {
+                AppAnswered(id, AppStartResult.CantTell);
+                return;
+            }
             ct.ThrowIfCancellationRequested();
             _log?.Invoke($"Starting {id}.");
-            var started = await parts.Starter.StartAsync(path, ct);
+            var started = await parts.Starter.StartAsync(path, options, ct);
             _log?.Invoke($"Starting {id}: {started.Result}.");
             AppAnswered(id, started.Result, run: started.Run);
         }
