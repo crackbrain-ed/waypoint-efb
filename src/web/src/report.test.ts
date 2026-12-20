@@ -74,6 +74,12 @@ test('no value changes where the link goes, adds a field or makes it longer than
   assert.ok(seen.whole > 100 && seen.cut > 100, JSON.stringify(seen));
 });
 
+test('the links the program is tested with are the ones the page makes', () => {
+  const links = JSON.parse(readFileSync(new URL('../../../tests/fixtures/report/links.json', import.meta.url), 'utf8'));
+  for (const { kind, typed: t, facts: f, href } of links) assert.equal(reportLink(kind, t, f).href, href);
+  assert.ok(links.some((l: { href: string }) => l.href.length > MAX_LINK - 12));
+});
+
 test('a link that is not the form is told from one that is', () => {
   for (const [href, ours] of [[`${start}problem.yml&title=a`, true], [`${start}idea.yml&title=a`, false], [`${start}problem.yml&labels=bug`, false], [`${start}problem.yml#x`, false],
     ['https://github.com.other.example/crackbrain-ed/waypoint-efb/issues/new?template=problem.yml', false], ['http://github.com/crackbrain-ed/waypoint-efb/issues/new?template=problem.yml', false],
