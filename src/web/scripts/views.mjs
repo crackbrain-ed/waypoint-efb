@@ -400,5 +400,8 @@ export const views = [
   ['fly-jumpseat', fed('start-recent.json', '.fx-here__acts', both(flyAs('vamsysVatsim'), simAt('XEXC'), listed), airlineSays)],
   ...['working', 'unknown'].map((at) => [`fly-jumpseat-${at}`,
     fed('start-recent.json', '.fx-here__says', both(flyAs('vamsysVatsim'), simAt('XEXC'), listed, (s) => ({ ...s, jumpseat: { at, icao: 'XEXC' } })), airlineSays)]),
+  // The reading sign: the airline's flights, its events; in a button it is fly-simbrief-checking.
+  ['fly-reading', fed('start-recent.json', '.fx-row--connect .wp-reading__ring', both(flyAs('vamsysVatsim'), listed), airlineWith({ at: 'reading', readAt: null, from: null, flights: [] }))],
+  ['fly-events-reading', events({ at: 'reading', readAt: null, events: [] })],
 ];
 export const chosen = (only) => views.filter(([name]) => !only || only.some((o) => name === o || name.startsWith(`${o}-`)));

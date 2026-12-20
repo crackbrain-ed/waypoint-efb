@@ -95,6 +95,8 @@
 .fx-row--quiet { grid-template-columns: auto minmax(0, 1fr) auto; color: var(--color-text-muted); cursor: default; }
 .fx-row--quiet:hover { background: transparent; }
 .fx-row--quiet > .wp-icon { width: var(--icon-size-md); height: var(--icon-size-md); color: var(--color-text-faint); }
+/* The ring takes the icon's room, so the words do not move when the read ends. */
+.fx-row--quiet > .wp-reading__ring { margin: calc((var(--icon-size-md) - var(--icon-size-xs)) / 2); }
 
 /* ---------- the pass ---------- */
 .fx-pass {
@@ -577,7 +579,7 @@ button.fx-step__row:hover { background: var(--color-surface-hover); }
 .fx-step[data-tone="failed"] > .fx-step__row > .fx-step__word { color: var(--color-danger-fg); }
 .fx-step[data-tone="failed"] > .fx-step__row > .fx-step__mark { border-color: transparent; background: var(--color-danger-solid); color: var(--color-text-on-danger); }
 .fx-step[data-tone="done"] { background: var(--color-status-ok-bg); border-color: var(--color-status-ok-border); }
-.fx-step__say { margin: 0; font-size: var(--type-body-lg-size); line-height: var(--type-body-lg-leading); text-wrap: pretty; }
+.fx-step__say { margin: 0; color: inherit; font-size: var(--type-body-lg-size); line-height: var(--type-body-lg-leading); text-wrap: pretty; }
 .fx-step__say b { font-family: var(--font-mono); font-weight: var(--weight-semibold); }
 .fx-step__do { position: relative; display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); }
 .fx-step__do .wp-button, .fx-foot .wp-button { font-size: var(--type-body-lg-size); }
