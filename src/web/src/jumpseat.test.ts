@@ -55,6 +55,21 @@ test('not offered at the same airport, before the flights are read, nor for anot
   page.unmount();
 });
 
+test('where the list names no airport the way on is to read it again, not a jumpseat', async () => {
+  for (const jumpseat of [undefined, said('done')]) {
+    for (const from of [{ icao: 'XEXC', source: 'sim' } as const, null]) {
+      const { page, snapshot } = await fly(jumpseat, { from, view: { from: null, flights: [] } });
+      // Where vAMSYS had the pilot is known from before.
+      act(() => page.update({ ...snapshot, airlineAirport: { icao: 'XEXA', at: snapshot.now } }));
+      assert.deepEqual(presses(page), ['Read vAMSYS again']);
+      assert.equal(page.all('#fly-jumpseat').length, 0);
+      page.click(page.button('Read vAMSYS again'));
+      assert.deepEqual(page.listed.at(-1), ['read', true]);
+      page.unmount();
+    }
+  }
+});
+
 test('another airport is typed in the same row and has its own press', async () => {
   const { page } = await fly();
   page.click(page.button('Another airport'));
@@ -90,7 +105,7 @@ const states: Record<JumpseatAt, [words: string, presses: string[]]> = {
   // The fixture's list has the pilot at XEXA still; the offer stands beside these two.
   done: ['vAMSYS has you at XEXC now.', ['Jumpseat to XEXC', 'Another airport']],
   alreadyThere: ['vAMSYS has you at XEXC already.', ['Jumpseat to XEXC', 'Another airport']],
-  otherAirline: ["vAMSYS is open at another airline, or wayPoint can't tell which, so it pressed nothing. It reads your flights again.", ['Jumpseat to XEXC', 'Another airport']],
+  otherAirline: ["vAMSYS is open at another airline, or wayPoint can't tell which, so it pressed nothing. It reads your flights again.", ['Jumpseat to XEXC', 'Another airport', 'Look at vAMSYS']],
   openedAnew: ['vAMSYS was opened for an airline anew, so wayPoint pressed nothing. Check the airport and press again.', ['Jumpseat to XEXC', 'Another airport']],
   elsewhere: ['vAMSYS has you at XEXB, not XEXA, so wayPoint pressed nothing.', ['Jumpseat to XEXC', 'Another airport']],
   notDone: ['vAMSYS still has you at XEXA. The jumpseat did not go through.', ['Jumpseat to XEXC', 'Look at vAMSYS']],

@@ -7,7 +7,7 @@ import {
   CANT_TELL, airlineMeta, airportSays, airlineName, chainFor, durationWords, filterGroups, fleetGroups, flownMeta, hoursWords, ownGroups,
   planElsewhere, planMeta, pressWords, pressed, readWords, rowAirline, type AircraftChoice, type AircraftGroup, type ChainStep,
 } from '../flyModel.ts';
-import { jumpseatOver, jumpseatSays, type JumpseatPress } from '../jumpseat.ts';
+import { jumpseatOver, jumpseatSays, read as readAgain, type JumpseatPress } from '../jumpseat.ts';
 import type { ListsAt, MadePlan, ProfileChoice, ProfilesView, SessionSite, Snapshot } from '../state.ts';
 import { cleanCallsign, cleanDeparture, cleanRegistration, inWords, minutesFrom, type StartDraft, type TypedEnd } from '../startFields.ts';
 import { bookLine, flyLines, hints } from '../tips.ts';
@@ -261,7 +261,9 @@ function HereRow({ fly, snapshot }: { fly: Fly; snapshot: Snapshot }) {
   useEffect(() => { if (jumpseat?.at === 'working') shut(); }, [jumpseat?.at]);
   // Where the sim stands or stood, else where the last flight landed; and whether a jumpseat there can be offered at all.
   const place = fly.offered;
-  const ready = fly.at === 'ready' && !!here && jumpseatOver(jumpseat);
+  // The press starts from the airport of the list itself: without one the list is read again first.
+  const ready = fly.at === 'ready' && !!listFrom && jumpseatOver(jumpseat);
+  const unsure = fly.at === 'ready' && !listFrom && jumpseatOver(jumpseat);
   const offer = ready && place && place.icao !== here ? place : null;
   const nowhere = ready && !place;
   const field = (ready && (other || nowhere)) || (other && (jumpseat?.at === 'notOffered' || jumpseat?.at === 'refused'));
@@ -272,6 +274,7 @@ function HereRow({ fly, snapshot }: { fly: Fly; snapshot: Snapshot }) {
     notThrough: () => lists.jumpseat(jumpseat!.icao, true),
   };
   const presses = said?.presses.filter((p) => !(field && (p.does === 'another' || p.does === 'jumpseat'))) ?? [];
+  if (unsure) presses.push(readAgain);
   // Only a list read whole can say that there is no flight.
   const none = fly.at === 'ready' && !!lists.view && !lists.view.cut && !lists.view.flights.some((f) => (f.from ?? listFrom) === elsewhere);
   return (

@@ -546,7 +546,7 @@ The press is written to `jumpseat.json` in the data folder before the click, and
 
 To try it on the fake flight use `--book-page elsewhere` or one of the `jumpseat-...` pages of the table above.
 
-**Not proven about the real page:** that the box is a `dialog` or `role=dialog`, that the picker names its list by `aria-controls`, that its search field keeps its words, how long the airports take, what a refusal looks like, and whether an airline can charge for or limit a jumpseat.
+**Not proven about the real page:** that the box is a `dialog` or `role=dialog`, that the picker names its list by `aria-controls`, that its search field keeps its words, that a plain click chooses its option (it was not tried on the real picker), how long the airports take, what a refusal looks like, and whether an airline can charge for or limit a jumpseat.
 
 ## Sign in once
 
