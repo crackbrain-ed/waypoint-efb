@@ -1,3 +1,4 @@
+using WayPoint.Core.Airports;
 using WayPoint.Core.Pages;
 using System.Globalization;
 using System.Text.RegularExpressions;
@@ -21,11 +22,43 @@ public sealed record FormFigures(string? Passengers, string? Level, string? Alte
 
 public sealed record FleetView(RowKey Flight, ListsAt At, DateTimeOffset? ReadAt, string? From, IReadOnlyList<FleetRow> Aircraft, FormFigures? Figures);
 
+/// <summary>A booking is open in vAMSYS. The flights listed then would be additional ones and leave from an airport of that booking.</summary>
+/// <param name="From">With <paramref name="To"/> the booking's route, as its own page says it; both or neither.</param>
+/// <param name="ListName">What the list calls the airport its flights leave from. Text of the page.</param>
+/// <param name="ListCode">Its code, only when that name can mean one airport alone.</param>
+public sealed record OpenBooking(string? From, string? To, string? ListName, string? ListCode)
+{
+    private static readonly string[] Common = ["airport", "international", "intl"];
+
+    public static OpenBooking Of(string? from, string? to, string? listName, AirportDirectory airports)
+    {
+        // One code known and the other not: one of them was another word of the page.
+        if (from is null || to is null || (airports.Find(from) is null) != (airports.Find(to) is null)) (from, to) = (null, null);
+        return new(from, to, listName, listName is null ? null : Code(listName, from, to, airports));
+    }
+
+    private static string? Code(string name, string? from, string? to, AirportDirectory airports)
+    {
+        var said = AirportDirectory.Fold(name);
+        var words = said.Split(' ', StringSplitOptions.RemoveEmptyEntries).Except(Common).ToList();
+        if (words.Count == 0) return null;
+        var found = from is not null
+            ? new[] { from, to! }.Where(c => airports.Find(c) is { } a
+                && words.All(AirportDirectory.Fold($"{a.Name} {a.City}").Split(' ').Contains)).ToList()
+            : airports.Search(name, 50).Where(a => AirportDirectory.Fold(a.Name) == said).Select(a => a.Icao).ToList();
+        return found is [var only] ? only : null;
+    }
+}
+
 public sealed record AirlineListsView(string Version, ListsAt At, DateTimeOffset? ReadAt, string? From, bool Cut, IReadOnlyList<FlightRow> Flights,
     FleetView? Fleet)
 {
     /// <summary>The airline's name as read; its Name is null when it can't be told.</summary>
     public AirlineIdentity Airline { get; init; } = AirlineIdentity.Unknown;
+
+    /// <summary>Null: the menu showed none when the flights were read.</summary>
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public OpenBooking? Open { get; init; }
 
     /// <summary>With <see cref="ListsAt.Limited"/>: what to say, with the time vAMSYS may be read again.</summary>
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
@@ -52,6 +85,12 @@ public sealed record ListLook(bool Ready, double Origin, string Path, bool SignI
     public int? Choices { get; init; }
     /// <summary>The pilot's username at this airline. Personal: for comparing in memory, never logged, stored or shown.</summary>
     public string? Pilot { get; init; }
+    /// <summary>The menu says that a booking is open; then also the list's name of its airport.</summary>
+    public bool BookingOpen { get; init; }
+    public string? ListName { get; init; }
+    /// <summary>The airports of the booking page; null away from it.</summary>
+    public string? BookedFrom { get; init; }
+    public string? BookedTo { get; init; }
     /// <summary>Not the username, also where a look ends up in a text.</summary>
     public override string ToString() => $"{nameof(ListLook)} {Path}";
 }
@@ -61,6 +100,8 @@ public abstract record ListNext
     public sealed record Nothing : ListNext;
     public sealed record Act(string Command, int Document) : ListNext;
     public sealed record Reopen : ListNext;
+    /// <summary>The list is read and a booking is open: its page is looked at once, for the route.</summary>
+    public sealed record OpenBooking : ListNext;
     /// <summary>All is read: the window goes.</summary>
     public sealed record Done : ListNext;
 }
@@ -138,9 +179,22 @@ public sealed class AirlineListSteps(BookingLimits limits, RowKey? flight, strin
     public IReadOnlyList<string> Aircraft { get; private set; } = [];
     public string? From { get; private set; }
     public FormFigures? Figures { get; private set; }
+    public bool BookingOpen { get; private set; }
+    public string? ListName { get; private set; }
+    public string? BookedFrom { get; private set; }
+    public string? BookedTo { get; private set; }
+    /// <summary>The flights are all read; only the open booking's page is still looked at, since then.</summary>
+    private DateTimeOffset? _bookingSince;
+    public bool Listed => _bookingSince is not null;
 
     public ListNext Look(ListLook? look, Uri? address, int document, DateTimeOffset now)
     {
+        if (_bookingSince is { } since)
+        {
+            if (look is { Ready: true, SignIn: false, Robot: false } && look.Path == address?.AbsolutePath) (BookedFrom, BookedTo) = (look.BookedFrom, look.BookedTo);
+            // Without the route the open booking is said all the same.
+            return BookedFrom is not null && BookedTo is not null || now - since >= limits.Trouble ? new ListNext.Done() : Wait;
+        }
         if (look is null || !look.Ready || address is null || look.Path != address.AbsolutePath)
         {
             _loadingSince ??= now;
@@ -225,6 +279,7 @@ public sealed class AirlineListSteps(BookingLimits limits, RowKey? flight, strin
     private ListNext ReadPage(ListLook look, int document, DateTimeOffset now)
     {
         From = look.From;
+        (BookingOpen, ListName) = (look.BookingOpen, look.ListName);
         foreach (var row in look.Rows)
         {
             if (!_seenRows.Add(string.Join('\n', row.To, row.From, row.Flight, row.Departs, row.Days))) continue;
@@ -232,6 +287,11 @@ public sealed class AirlineListSteps(BookingLimits limits, RowKey? flight, strin
             else _rows.Add(row);
         }
         if (look.More && !Cut) return Turn(look, document, now);
+        if (BookingOpen)
+        {
+            _bookingSince = now;
+            return new ListNext.OpenBooking();
+        }
         At = ListsAt.Ready;
         return new ListNext.Done();
     }

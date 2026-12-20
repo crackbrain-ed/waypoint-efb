@@ -89,6 +89,7 @@ internal static class Program
             // The airport file, read once; the plans add their own names to it.
             var airports = AirportDirectory.Shipped();
             log.Write($"Airports: {airports.Count} from {airports.Source}");
+            if (services.Lists is { } airlineLists) airlineLists.Airports = airports;
             var reader = new PlanReader(services.SimBrief, log.Write)
             {
                 Seen = plan =>

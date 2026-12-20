@@ -270,6 +270,8 @@ public sealed class BookingWholeWayTests
     [InlineData("signed-out", "not signed in to vAMSYS")]
     [InlineData("choose-airline", "asks which airline")]
     [InlineData("booked", "already has a booking open")]
+    // Security a: also while the menu that says it is folded away.
+    [InlineData("open-booking", "already has a booking open")]
     [InlineData("elsewhere", "vAMSYS has you at XEXC. Press Look at vAMSYS, jumpseat there, then press Try again.")]
     [InlineData("no-flight", "lists no flight XEXA to XEXB")]
     [InlineData("two-flights", "more than one flight")]
