@@ -171,7 +171,7 @@
 .ix-lane figcaption { margin-bottom: var(--space-2); }
 .ix-lane figcaption i { margin-left: var(--space-2); color: var(--color-text-muted); font-style: normal; font-weight: var(--weight-regular); font-size: var(--type-caption-size); }
 .ix-lane__plot { position: relative; flex: 1; border-bottom: var(--border-width) solid var(--color-chart-axis); border-left: var(--border-width) solid var(--color-chart-grid); }
-.ix-lane__svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.ix-lane__svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: hidden; }
 .ix-lane__svg * { vector-effect: non-scaling-stroke; }
 .ix-lane__zone { fill: var(--color-chart-band-bg); }
 .ix-lane__zero { stroke: var(--color-chart-band-edge); stroke-width: var(--border-width); stroke-dasharray: 4 3; }
@@ -208,7 +208,7 @@
   .ix-hero__body { grid-template-columns: minmax(0, 1fr); }
 }
 @media (max-width: 600px) {
-  .ix-wide, .ix-col--old, .ix-how, .ix-hero__art, .ix-profile__key { display: none; }
+  .ix-wide, .ix-col--old, .ix-hero__art, .ix-profile__key { display: none; }
   .ix-narrow { display: inline; }
   .ix-head { margin-top: 0; }
   .ix-tabs { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }

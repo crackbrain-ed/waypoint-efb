@@ -52,7 +52,8 @@ export function answers(d: Debrief): Answer[] {
   const time = air === null ? null : clause(d.words?.airTime, 'Air time');
   const [high, low] = [1000, 500].map((feet) => d.gates.find((g) => g.feet === feet)?.stable ?? null);
   const stable: Pick<Answer, 'value' | 'flag' | 'tone'> = high === true
-    ? low === false ? { value: '1,000 ft', flag: 'no longer at 500 ft', tone: 'try' } : { value: '1,000 ft', flag: 'stable from there', tone: 'ok' }
+    ? low === false ? { value: '1,000 ft', flag: 'no longer at 500 ft', tone: 'try' }
+      : low === null ? { value: '1,000 ft', flag: '500 ft not judged', tone: null } : { value: '1,000 ft', flag: 'stable from there', tone: 'ok' }
     : low === true ? { value: '500 ft', flag: high === null ? '1,000 ft not judged' : 'not yet stable at 1,000 ft', tone: high === null ? null : 'try' }
       : high === false || low === false ? { value: 'Not yet', flag: `not yet stable at ${low === false ? '500' : '1,000'} ft`, tone: 'try' }
         : { value: null, flag: null, tone: null };

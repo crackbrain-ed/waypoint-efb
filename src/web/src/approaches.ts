@@ -49,9 +49,10 @@ function since(points: ApproachPoint[], value: (p: ApproachPoint) => boolean | n
   let from: number | null = null, before: boolean | null = null;
   for (const p of points) {
     const now = value(p);
-    if (now === null) continue;
+    // A change inside a gap was not seen: its distance is not told.
+    if (now === null) { before = null; continue; }
     if (now && before === false) from = p.distanceNm;
-    if (!now) from = null;
+    if (!now || before === null) from = null;
     before = now;
   }
   return from;
@@ -103,8 +104,8 @@ export function lanes(approaches: FlownApproach[], today: string): ApproachLanes
   const name = dayName(latest.date, today);
   const gates = [1000, 500].map((feet) => ({ label: `${formatNumber(feet)} ft`, x: round(across(feet / FT_PER_NM)) }));
 
-  const at1000 = latest.points.reduce<ApproachPoint | null>((best, p) => (p.heightFt !== null
-    && (best === null || Math.abs(p.heightFt - 1000) < Math.abs(best.heightFt! - 1000)) ? p : best), null);
+  // The gate is passed where the approach goes below it for good, not where it was level at it.
+  const at1000 = latest.points.filter((p) => p.heightFt !== null && p.heightFt >= 1000).at(-1) ?? null;
   const by = at1000 && Math.abs(at1000.heightFt! - 1000) <= 100 ? off(at1000)! : null;
   const tens = by === null ? 0 : Math.round(Math.abs(by) / 10) * 10;
   const offText = tens === 0 ? 'on the path' : `about ${formatNumber(tens)} ft ${by! > 0 ? 'above' : 'below'}`;

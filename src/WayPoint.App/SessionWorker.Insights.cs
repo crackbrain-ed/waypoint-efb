@@ -25,7 +25,15 @@ public sealed partial class SessionWorker
     /// <summary>The last ten approaches, read a few a turn. Works also while the flight file can't keep them.</summary>
     public async Task<(CommandResult Result, ApproachesView? View)> ApproachesAsync()
     {
-        while ((await Command((s, _) => s.FillApproaches(ApproachesATurn))).More) { }
+        // The logbook first: it finds the flights that can't be read.
+        await Booked((_, _) => true);
+        while (true)
+        {
+            var (filled, more) = await Command((s, _) => s.FillApproaches(ApproachesATurn));
+            // An approach that was not read is not one without a recording.
+            if (filled != CommandResult.Ok) return (filled, null);
+            if (!more) break;
+        }
         return await Booked((s, _) => s.Approaches(Zone));
     }
 

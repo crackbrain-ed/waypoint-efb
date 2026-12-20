@@ -775,6 +775,16 @@ public sealed class FlightStoreTests : IDisposable
     }
 
     [Fact]
+    public void Without_a_copy_a_file_older_than_version_9_is_not_changed()
+    {
+        using (FlightStore.Open(_folder.Db)) { }
+        Sql(_folder.Db, "PRAGMA user_version = 8;");
+        Directory.CreateDirectory(FlightStore.CopyOf(_folder.Db, 8) + ".part");
+        Assert.Equal("store-unavailable", Assert.Throws<StoreException>(() => FlightStore.Open(_folder.Db)).Code);
+        Assert.Equal(["8"], Read(_folder.Db, "PRAGMA user_version"));
+    }
+
+    [Fact]
     public void Without_a_copy_the_file_stays_at_version_9_and_works()
     {
         Version9();

@@ -110,6 +110,24 @@ public sealed class ApproachesTests : IDisposable
             flight == id ? throw new StoreException("store-unreadable", "damaged") : base.LoadTrack(flight);
     }
 
+    /// <summary>A file that gives nothing, or one flight on a damaged page.</summary>
+    private sealed class Failing(IFlightStore inner, string? id, int error) : Wrapped(inner)
+    {
+        public override IReadOnlyList<TrackRow> LoadTrack(string flight) => id is null || flight == id
+            ? throw new StoreException("store-unavailable", "no", new Microsoft.Data.Sqlite.SqliteException("no", error)) : base.LoadTrack(flight);
+    }
+
+    [Fact]
+    public void A_damaged_page_costs_one_flight_and_a_locked_file_is_said()
+    {
+        using var store = FlightStore.Open(_folder.Db);
+        for (var i = 0; i < 3; i++) DebriefSessionTests.Store(store, $"f{i}", i);
+        Session(store).FillBook(100);
+        Assert.Equal(CommandResult.StoreUnavailable, Session(new Failing(store, "f0", 5)).FillApproaches(2).Result);
+        var view = Read(Session(new Failing(store, "f0", 11)));
+        Assert.Equal((2, 1), (view.Approaches.Count, view.LeftOut));
+    }
+
     [Fact]
     public void A_flight_that_cannot_be_read_is_left_out_and_counted_and_the_others_stay()
     {

@@ -101,6 +101,7 @@ test('the answers are the core\'s words', () => {
   assert.deepEqual(gate(true, false), ['1,000 ft', 'no longer at 500 ft']);
   assert.deepEqual(gate(false, false), ['Not yet', 'not yet stable at 500 ft']);
   assert.deepEqual(gate(null, true), ['500 ft', '1,000 ft not judged']);
+  assert.deepEqual(gate(true, null), ['1,000 ft', '500 ft not judged']);
   assert.deepEqual(gate(null, null), [null, null]);
   d.words = { landing: 'Landing outside your band, hardly any wind.', stable: null, times: null, airTime: 'Air time 4 min over plan. Go-around not counted.' };
   assert.deepEqual([answers(d)[0].flag, answers(d)[0].tone, answers(d)[2].flag], ['outside your band', null, '4 min over plan']);
@@ -191,6 +192,18 @@ test('D6: a gap in the points is a gap in the line, and nothing is said of it', 
   // The 4 nm to the runway are not all there: not judged.
   a.points.slice(26, 34).forEach((p) => Object.assign(p, { heightFt: null }));
   assert.ok(!lanes([a], '2026-01-10').reads.some((r) => r.strong === 'Path.'));
+});
+
+test('gear that moved inside a gap has no distance', () => {
+  const a = anApproach(0);
+  a.points.forEach((p) => Object.assign(p, p.distanceNm > 6 ? { gearDown: false, flaps: 2 } : p.distanceNm > 3 ? { gearDown: null, flaps: null } : { gearDown: true, flaps: 4 }));
+  assert.deepEqual([gearAt(a), flapsAt(a)], [null, null]);
+});
+
+test('level at 1,000 ft far out is not the gate', () => {
+  const a = anApproach(0);
+  a.points.forEach((p) => Object.assign(p, { heightFt: Math.min(1000, p.distanceNm * 318.4) }));
+  assert.equal(lanes([a], '2026-01-10').say!.text, 'about 30 ft below');
 });
 
 test('the gear and the flaps are told where they moved, not where the recording begins', () => {

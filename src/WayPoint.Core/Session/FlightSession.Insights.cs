@@ -86,7 +86,7 @@ public sealed partial class FlightSession
                     if (read++ == max) return (CommandResult.Ok, true);
                     held = _approaches[id] = ReadApproach(store, id);
                 }
-                if (held is { Points.Count: > 0 } && ++drawn == InsightsRules.Approaches) break;
+                if (held is { Points.Count: > 0 } && !_unreadableFlights.Contains(id) && ++drawn == InsightsRules.Approaches) break;
             }
             return (CommandResult.Ok, false);
         }
@@ -105,7 +105,8 @@ public sealed partial class FlightSession
             var leftOut = 0;
             foreach (var row in Book(zone, ScoreDraft.Current).Rows.Reverse())
             {
-                if (_approaches.GetValueOrDefault(row.Flight.Id) is not { Points.Count: > 0 } a) { leftOut++; continue; }
+                if (!_approaches.TryGetValue(row.Flight.Id, out var read)) continue;
+                if (read is not { Points.Count: > 0 } a) { leftOut++; continue; }
                 drawn.Add(new(row.Flight.Id, row.Date, row.Flight.Departure, row.To, row.Aircraft, a.TouchdownSpeedKt, row.Stable1000, row.Stable500,
                     a.FlapsReason, a.GearReason, a.Points));
                 if (drawn.Count == InsightsRules.Approaches) break;
@@ -134,7 +135,8 @@ public sealed partial class FlightSession
             }
             return approach;
         }
-        catch (StoreException e) when (e.Code == "store-unreadable")
+        // 11 = a damaged page: this flight's, so the older ones are still read.
+        catch (StoreException e) when (e.Code == "store-unreadable" || e.InnerException is Microsoft.Data.Sqlite.SqliteException { SqliteErrorCode: 11 })
         {
             _log?.Invoke($"A flight's approach can't be read: {e.Message}");
             return null;

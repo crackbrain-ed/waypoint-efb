@@ -261,7 +261,12 @@ public sealed class FlightStore : IFlightStore
                 store._keepsViews = to == Version;
             }
             if (version is 0 or Version) BringTo(Version);
-            else if (!store.Copied(CopyOf(path, version), version, log)) BringTo(Works);
+            else if (!store.Copied(CopyOf(path, version), version, log))
+            {
+                // Nothing is changed without a copy, so an older file waits for one.
+                if (version < Works) throw new StoreException("store-unavailable", "The flight file could not be copied before it is brought up to date.");
+                BringTo(Works);
+            }
             else
                 try { BringTo(Version); }
                 // The transaction left the file as it was; a locked one throws, and is tried again.
