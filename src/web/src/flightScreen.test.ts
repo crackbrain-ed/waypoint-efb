@@ -299,6 +299,20 @@ test("P2: today's strip is unchanged while the drawing loads and when it fails, 
   await failing.done();
 });
 
+test("P1: a plan the strip keeps back, as it is not tonight's, does not pick the shape; the pilot's own type does", async () => {
+  const s = await strip();
+  const snap = (source: string) => {
+    const b = booked('plan-ready', 'A320', source);
+    b.flight!.checks = [{ id: 'tonights', state: 'differs', note: null, distanceNm: null }];
+    return b;
+  };
+  await s.show(snap('pilot'));
+  await until(() => drawn(s.plane()));
+  await s.show(snap('plan'));
+  assert.equal(s.plane().innerHTML, onTheGround);
+  await s.done();
+});
+
 test("P3: the sim's aircraft never picks the shape", async () => {
   const s = await strip();
   const snap = booked('plan-cruise', 'A333', 'sim');

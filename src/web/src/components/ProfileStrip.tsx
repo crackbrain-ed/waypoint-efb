@@ -87,8 +87,11 @@ export function ProfileStrip({ snapshot, type, lost, probe, onProbe, onRecord, l
   const quiet = lost || (sim.state === 'noData' && sim.lastSampleAt !== null) || sim.state === 'paused';
   // The strip stays empty until a plan that is tonight's is picked: one with other airports draws nothing.
   const differs = screen === 'prepare' && !!flight?.checks?.some((c) => c.id === 'tonights' && c.state === 'differs');
+  // Nor does that plan's type pick the plane's shape.
+  const source = flight?.values?.aircraftType?.source;
+  const shown = differs && source !== 'pilot' && source !== 'booking' ? null : type;
   return (
-    <ProfileChart form="live" type={type} loader={loader} figures={flight?.figures ?? null} profile={flight?.profile ?? null} end={now} screen={screen}
+    <ProfileChart form="live" type={shown} loader={loader} figures={flight?.figures ?? null} profile={flight?.profile ?? null} end={now} screen={screen}
       start={flight?.start ?? null} startedAt={flight?.startedAt ?? null} interruption={flight?.interruption ?? null}
       plan={differs ? null : flight?.plan ?? null} next={flight?.place && !('cantTell' in flight.place) ? flight.place.next : null}
       topOfClimbAt={flight?.stages.find((e) => e.id === 'cruise')?.at ?? null} topOfDescentAt={flight?.stages.find((e) => e.id === 'descent')?.at ?? null}
