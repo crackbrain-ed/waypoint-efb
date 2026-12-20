@@ -277,6 +277,24 @@ public sealed class RealWorldServiceTests : IDisposable
     }
 
     [Fact]
+    public async Task A_key_that_can_not_be_checked_yet_says_whose_limit_it_is_and_from_when()
+    {
+        _keys.Key = null;
+        var service = Service();
+        async Task<RealOutcome> Save() => (await service.SaveKeyAsync("tok-abcdefghijklmnop-QRST", _setup.View().Version)).Outcome;
+        // wayPoint's own count is not kept as the source's word.
+        _fr24.Held = new(WayPoint.Core.Outside.OutsideWhy.Count, _clock.GetUtcNow().AddHours(1), TimeSpan.FromHours(1), "Invented limit.");
+        (_fr24.Fail, _fr24.Wait) = (RealReason.RateLimited, TimeSpan.FromHours(1));
+        for (var i = 0; i < 2; i++)
+            Assert.Equal(new RealOutcome(RealResult.RateLimited, 3600, "Invented limit. Nothing was saved."), await Save());
+        _fr24.Held = null;
+        (_fr24.Fail, _fr24.Wait) = (RealReason.RateLimited, TimeSpan.FromMinutes(5));
+        for (var i = 0; i < 2; i++)
+            Assert.Equal(new RealOutcome(RealResult.RateLimited, 300, "Flightradar24 asked wayPoint to wait. It tries again at 12:05Z. Nothing was saved."), await Save());
+        Assert.Null(_keys.Key);
+    }
+
+    [Fact]
     public async Task Removing_the_key_returns_the_account_to_no_key()
     {
         var service = Service();

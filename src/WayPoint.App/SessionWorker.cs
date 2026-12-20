@@ -2,6 +2,7 @@ using System.Threading.Channels;
 using WayPoint.Core.Aircraft;
 using WayPoint.Core.Closing;
 using WayPoint.Core.Network;
+using WayPoint.Core.Outside;
 using WayPoint.Core.Plans;
 using WayPoint.Core.Session;
 using WayPoint.Core.Setup;
@@ -64,7 +65,10 @@ public sealed record ProfileChoice(string Id, string Name);
 
 /// <param name="State">ready, or cantRead: SimBrief's list is not there, and only its default is sure.</param>
 /// <param name="Remembered">What was sent last for this aircraft, "default" among it; null when nothing was, or it is no longer offered.</param>
-public sealed record ProfilesView(string State, IReadOnlyList<ProfileChoice> Listed, IReadOnlyList<ProfileChoice> Saved, string? Remembered);
+/// <param name="ReadAt">When SimBrief gave its list.</param>
+/// <param name="Limit">With cantRead: why wayPoint may not ask now, and from when it may.</param>
+public sealed record ProfilesView(string State, IReadOnlyList<ProfileChoice> Listed, IReadOnlyList<ProfileChoice> Saved, string? Remembered,
+    DateTimeOffset? ReadAt, string? Limit);
 
 /// <param name="Executable">The only program file of a tool that may be asked, or null.</param>
 /// <param name="Clock">Real time, never the replay's: the 30 s are the pilot's.</param>
@@ -585,17 +589,31 @@ public sealed partial class SessionWorker : IAsyncDisposable, ISessionCommands
         : _plans?.Profiles?.NameOf(id) ?? s.SavedAirframes.FirstOrDefault(a => a.Id == id)?.Name;
 
     /// <summary>What can be sent to SimBrief as the type of this aircraft. The public list is fetched only here, and at most once a day.</summary>
-    public async Task<ProfilesView> ProfilesAsync(string type, string? registration)
+    public async Task<ProfilesView> ProfilesAsync(string type, string? registration) =>
+        await ProfilesAsync(_plans?.Profiles is { } shelf ? await shelf.ReadAsync(_stop.Token) : new(null, []), type, registration);
+
+    /// <summary>The same list read again, because the pilot pressed.</summary>
+    /// <returns>No view: why it was not read.</returns>
+    public async Task<(ProfilesView? View, CommandResult Result, OutsideHold? Held)> ReadProfilesAsync(string type, string? registration)
     {
-        var kept = _plans?.Profiles is { } shelf ? await shelf.ReadAsync(_stop.Token) : new(false, []);
+        if (_plans?.Profiles is not { } shelf) return (null, CommandResult.SetupNeeded, null);
+        if (await AtWorkAsync() is var busy and not CommandResult.Ok) return (null, busy, null);
+        if (_plans.Outside?.Until(OutsideSite.SimBrief, pressed: true) is { } held) return (null, CommandResult.ReadRefused, held);
+        var kept = await shelf.ReadAsync(_stop.Token, again: true);
+        return kept.Answered ? (await ProfilesAsync(kept, type, registration), CommandResult.Ok, null) : (null, CommandResult.ReadRefused, kept.Held);
+    }
+
+    private async Task<ProfilesView> ProfilesAsync(ProfilesKept kept, string type, string? registration)
+    {
         var listed = ProfileCatalogue.For(kept.All, type).Select(p => new ProfileChoice(p.Id, p.Name)).ToList();
         return await Command((s, _) =>
         {
             // SimBrief's page lists the public ones too: only what they don't hold is the pilot's own.
             var saved = s.SavedAirframes.Where(a => (a.AircraftType ?? type) == type && kept.All.All(p => p.Id != a.Id)).Select(a => new ProfileChoice(a.Id, a.Name)).ToList();
             var chosen = s.ProfileFor(registration, type);
-            return new ProfilesView(kept.Read ? "ready" : "cantRead", listed, saved,
-                chosen == AircraftMemory.DefaultProfile || listed.Concat(saved).Any(p => p.Id == chosen) ? chosen : null);
+            return new ProfilesView(kept.ReadAt is null ? "cantRead" : "ready", listed, saved,
+                chosen == AircraftMemory.DefaultProfile || listed.Concat(saved).Any(p => p.Id == chosen) ? chosen : null, kept.ReadAt,
+                kept.ReadAt is null ? kept.Held?.Words : null);
         });
     }
 

@@ -32,7 +32,11 @@ public enum HistoryStop { Refused, NoAnswer, Unreadable, Unreachable, Pages, Siz
 
 public sealed record HistoryRead(
     IReadOnlyList<HistorySession> Sessions, int Controllers, int Unfinished, int Unreadable, int Rows, int? Total,
-    double? PilotHours, bool FilingsTold, HistoryStop? Stop);
+    double? PilotHours, bool FilingsTold, HistoryStop? Stop)
+{
+    /// <summary>With Refused: whose limit it is, and from when VATSIM is asked again.</summary>
+    public Outside.OutsideHold? Held { get; init; }
+}
 
 public sealed record HistoryLimits
 {
@@ -66,6 +70,7 @@ public sealed class HistoryReader(IVatsimHistorySource source, TimeProvider cloc
         var (told, controllers, unfinished, unreadable, rows) = (false, 0, 0, 0, 0);
         int? total = null;
         HistoryStop? stop = null;
+        Outside.OutsideHold? held = null;
         try
         {
             stop = await Pages();
@@ -75,18 +80,24 @@ public sealed class HistoryReader(IVatsimHistorySource source, TimeProvider cloc
             stop = HistoryStop.Time;
         }
         ct.ThrowIfCancellationRequested();
-        return new(Routed(found, filings), controllers, unfinished, unreadable, rows, total, hours, told, stop);
+        return new(Routed(found, filings), controllers, unfinished, unreadable, rows, total, hours, told, stop) { Held = held };
+
+        HistoryStop Refused(Outside.OutsideHold? by)
+        {
+            held = by;
+            return HistoryStop.Refused;
+        }
 
         async Task<HistoryStop?> Pages()
         {
             long size = 0;
             var filed = await source.ReadHistoryFilingsAsync(id, token);
-            if (filed.Refused) return HistoryStop.Refused;
+            if (filed is VatsimRead<HistoryFilings>.NoAnswer { Why: NoAnswerReason.Refused } first) return Refused(first.Held);
             if (filed is VatsimRead<HistoryFilings>.Got got) (filings, told, size) = (got.Value.Filings, true, got.Value.Size);
 
             await Pause();
             var stats = await source.ReadStatsAsync(id, token);
-            if (stats.Refused) return HistoryStop.Refused;
+            if (stats is VatsimRead<MemberStats>.NoAnswer { Why: NoAnswerReason.Refused } second) return Refused(second.Held);
             if (stats is VatsimRead<MemberStats>.Got member) (hours, size) = (member.Value.PilotHours, size + member.Value.Size);
 
             HashSet<HistoryEntry> seen = [];
@@ -99,7 +110,7 @@ public sealed class HistoryReader(IVatsimHistorySource source, TimeProvider cloc
                 if (answer is VatsimRead<HistoryPage>.NoAnswer no)
                     return no.Why switch
                     {
-                        NoAnswerReason.Refused => HistoryStop.Refused,
+                        NoAnswerReason.Refused => Refused(no.Held),
                         NoAnswerReason.Timeout => HistoryStop.NoAnswer,
                         NoAnswerReason.BadAnswer => HistoryStop.Unreadable,
                         _ => HistoryStop.Unreachable,

@@ -144,7 +144,8 @@ internal static class Program
                 Environment.ProcessPath ?? "", log.Write);
             // After the worker, whose constructor publishes the first snapshot.
             var updater = new WayPoint.Core.Updates.Updater(new VelopackUpdates(log.Write), services.Latest, VelopackUpdates.ThisBuild(),
-                () => hub.Latest.Flight is not null, TimeProvider.System, log.Write);
+                () => hub.Latest.Flight is not null, TimeProvider.System, log.Write,
+                () => services.Outside?.Until(WayPoint.Core.Outside.OutsideSite.WayPoint));
             hub.Update = updater.View;
             updater.Changed += view => hub.Update = view;
             IResetCopyPlace copyPlace = options.Sim == SimSourceKind.Real && !UnseenWindows.On

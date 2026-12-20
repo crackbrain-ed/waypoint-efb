@@ -1,5 +1,6 @@
 using System.Text.Json;
 using System.Text.RegularExpressions;
+using WayPoint.Core.Outside;
 
 namespace WayPoint.Core.Aircraft;
 
@@ -102,14 +103,15 @@ public sealed class FixtureProfileSource(string path) : IProfileSource
     }
 }
 
-/// <param name="Read">False: the list could not be read now, and there is no copy of it either.</param>
-public sealed record ProfilesKept(bool Read, IReadOnlyList<SimBriefProfile> All);
+/// <param name="ReadAt">When SimBrief gave the list. Null: it could not be read now, and there is no copy of it either.</param>
+/// <param name="Answered">False: the last try brought nothing, and <paramref name="Held"/> says so when wayPoint may not ask.</param>
+public sealed record ProfilesKept(DateTimeOffset? ReadAt, IReadOnlyList<SimBriefProfile> All, bool Answered = true, OutsideHold? Held = null);
 
 /// <summary>
 /// The list, fetched when Fly first needs it and then at most once a day, with a copy in the data folder. No answer, or one that
 /// is not the list: the copy serves, however old; without one it can't be read. The next try is then ten minutes away.
 /// </summary>
-public sealed class ProfileShelf(IProfileSource source, string folder, TimeProvider clock, Action<string> log)
+public sealed class ProfileShelf(IProfileSource source, string folder, TimeProvider clock, Action<string> log, OutsideCalls? outside = null)
 {
     public const string FileName = "simbrief-profiles.json";
     public static readonly TimeSpan Fresh = TimeSpan.FromDays(1), RetryAfter = TimeSpan.FromMinutes(10);
@@ -121,6 +123,8 @@ public sealed class ProfileShelf(IProfileSource source, string folder, TimeProvi
     private Copy? _copy;
     private bool _looked;
     private DateTimeOffset? _tried;
+    private int _tries;
+    private bool _failed;
     private string Path_ => Path.Combine(folder, FileName);
 
     /// <summary>A name for the pass; null for an id the list does not hold.</summary>
@@ -128,8 +132,10 @@ public sealed class ProfileShelf(IProfileSource source, string folder, TimeProvi
 
     public bool Holds(string id) => NameOf(id) is not null;
 
-    public async Task<ProfilesKept> ReadAsync(CancellationToken ct)
+    /// <param name="again">The pilot pressed: read now, however young the copy is. One under way serves.</param>
+    public async Task<ProfilesKept> ReadAsync(CancellationToken ct, bool again = false)
     {
+        var tries = Volatile.Read(ref _tries);
         await _one.WaitAsync(ct);
         try
         {
@@ -137,16 +143,21 @@ public sealed class ProfileShelf(IProfileSource source, string folder, TimeProvi
             if (!_looked) (_looked, _copy) = (true, Load());
             // A copy from the future is a clock that was set back: it is read again.
             var fresh = _copy is { } kept && now - kept.At is var age && age >= TimeSpan.Zero && age < Fresh;
-            if (!fresh && (_tried is not { } tried || now - tried >= RetryAfter || now < tried))
+            if (again ? tries == _tries : !fresh && (_tried is not { } tried || now - tried >= RetryAfter || now < tried))
             {
-                _tried = now;
+                (_tried, _failed) = (now, true);
                 if (await source.ReadAsync(ct) is { } text)
                 {
-                    if (ProfileCatalogue.Parse(text) is { } all) Save(_copy = new(now, [.. all]));
+                    if (ProfileCatalogue.Parse(text) is { } all)
+                    {
+                        _failed = false;
+                        Save(_copy = new(now, [.. all]));
+                    }
                     else log("SimBrief's airframe list is not what wayPoint knows; it is left as it was.");
                 }
+                _tries++;
             }
-            return new(_copy is not null, _copy?.Profiles ?? []);
+            return new(_copy?.At, _copy?.Profiles ?? [], !_failed, _failed ? outside?.Until(OutsideSite.SimBrief) : null);
         }
         finally { _one.Release(); }
     }

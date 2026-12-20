@@ -58,6 +58,17 @@ public sealed class BookingWindowHostTests
     }
 
     [Fact]
+    public async Task No_press_that_reads_again_comes_between_a_booking_at_work()
+    {
+        var pages = new ScriptedPages();
+        await using var host = await Host.Start(new PumpedSource(), pages: pages, booksForMe: true);
+        await Fly(host);
+        await Until(() => pages.Windows.Count == 1);
+        await ReadAgainTests.Refused(host, "booking-busy");
+        Assert.False(Assert.Single(pages.Windows).Closed);
+    }
+
+    [Fact]
     public async Task Open_vAMSYS_on_Fly_opens_the_window_and_a_Start_takes_it_over()
     {
         var pages = new ScriptedPages();

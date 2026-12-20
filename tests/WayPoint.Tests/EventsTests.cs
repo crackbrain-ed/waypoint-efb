@@ -352,7 +352,7 @@ public sealed class EventsTests
         Assert.Equal("wayPoint stopped at its own limit for vAMSYS. It can read the rest at 11:00Z.", view.Limit);
         Assert.True(r.Pages.Closed);
         // A press now opens nothing and costs no turn, and does not touch what is held.
-        Assert.Equal("wayPoint has asked vAMSYS as often as it may for now. Try again at 11:00Z.", r.Window.Read(Airline, again: true));
+        Assert.Equal("wayPoint has read vAMSYS 50 times this hour, which is its own limit. It can read again at 11:00Z.", r.Window.Read(Airline, again: true)?.Words);
         Assert.Equal((1, 50, EventsAt.Ready), (r.Pages.Opened, r.Turns, r.Window.View.At));
         for (var i = 0; i < 10; i++)
         {
@@ -384,7 +384,7 @@ public sealed class EventsTests
             clock.Advance(TimeSpan.FromSeconds(3));
         }
         clock.SetWall(Now.AddHours(5));
-        Assert.Equal(new DateTimeOffset(2026, 1, 11, 0, 0, 0, TimeSpan.Zero), calls.Until(OutsideSite.VamsysPage, 10));
+        Assert.Equal(new DateTimeOffset(2026, 1, 11, 0, 0, 0, TimeSpan.Zero), calls.Until(OutsideSite.VamsysPage, 10)?.At);
         Assert.Null(calls.Until(OutsideSite.VamsysPage));
     }
 
@@ -397,7 +397,7 @@ public sealed class EventsTests
         await r.Finish();
         Assert.Equal((EventsAt.SignedOut, (DateTimeOffset?)null), (r.Window.View.At, r.Window.View.ReadAt));
         for (var i = 0; i < 100; i++)
-            Assert.Equal("wayPoint tried vAMSYS a moment ago. It can read again at 10:02Z.", r.Window.Read(Airline, again: i % 2 == 0));
+            Assert.Equal("wayPoint tried vAMSYS a moment ago. It can read again at 10:02Z.", r.Window.Read(Airline, again: i % 2 == 0)?.Words);
         Assert.Equal((1, 1), (r.Pages.Opened, r.Turns));
         r.Clock.Advance(TimeSpan.FromMinutes(1));
         Assert.Null(r.Window.Read(Airline));
@@ -423,7 +423,7 @@ public sealed class EventsTests
         Assert.Equal(50, r.Turns);
         r.Clock.SetWall(Now.AddMinutes(59.5));
         var opened = r.Pages.Opened;
-        Assert.Contains("at 11:00Z", r.Window.Read(Airline, again: true));
+        Assert.Contains("at 11:00Z", r.Window.Read(Airline, again: true)?.Words);
         Assert.Equal((EventsAt.Limited, opened), (r.Window.View.At, r.Pages.Opened));
         Assert.NotNull(r.Window.View.Limit);
         r.Clock.SetWall(Now.AddHours(1));

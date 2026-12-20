@@ -1,4 +1,5 @@
 using System.Text.Json;
+using WayPoint.Core.Outside;
 using WayPoint.Core.Pages;
 using WayPoint.Core.Plans;
 
@@ -15,8 +16,10 @@ internal sealed class ScriptedPages : IPageWindowHost
     public Dictionary<string, string?> Shown { get; } = [];
     public Func<bool> MayShow { get; set; } = () => true;
     /// <summary>wayPoint's own limit on the site, while it lasts.</summary>
-    public (string Words, DateTimeOffset At)? Limit;
-    public (string Words, DateTimeOffset At)? Until(Uri start, int keep = 0) => Limit;
+    public OutsideHold? Limit;
+    /// <summary>With it every page is one of the airline's site: counted, and held back as there.</summary>
+    public OutsideCalls? Counted;
+    public OutsideHold? Until(Uri start, int keep = 0) => Counted?.Until(OutsideSite.VamsysPage, keep) ?? Limit;
     public IReadOnlyList<ScriptedWindow> Windows { get { lock (_windows) return _windows.ToList(); } }
     public ScriptedWindow Window => Windows[^1];
     /// <summary>What was opened so far is left out from here on: the checks of a setup.</summary>
@@ -31,6 +34,7 @@ internal sealed class ScriptedPages : IPageWindowHost
 
     public IPageWindow Open(PageRequest request, Action<PageEnd> ended)
     {
+        Counted?.Take(OutsideSite.VamsysPage);
         var window = new ScriptedWindow(request, ended, Shown) { Says = address => Says?.Invoke(address) };
         lock (_windows) _windows.Add(window);
         if (Unavailable) ended(PageEnd.NotAvailable);

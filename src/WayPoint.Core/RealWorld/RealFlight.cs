@@ -24,7 +24,8 @@ public abstract record RealRead<T>
 
     public sealed record Got(T Value, DateTimeOffset ReceivedAt) : RealRead<T>;
 
-    public sealed record NoAnswer(RealReason Why, TimeSpan? RetryAfter = null) : RealRead<T>;
+    /// <param name="Held">With RateLimited: whose limit it is, and from when the source is asked again.</param>
+    public sealed record NoAnswer(RealReason Why, TimeSpan? RetryAfter = null, Outside.OutsideHold? Held = null) : RealRead<T>;
 }
 
 /// <summary>One line of words about how the flight differed from the real one.</summary>

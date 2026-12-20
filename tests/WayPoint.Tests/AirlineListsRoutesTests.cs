@@ -53,8 +53,7 @@ public sealed class AirlineListsRoutesTests
             scenario = "vamsysOffline", from = "XEXA", to = "XEXB", registration = "X-EXMP", aircraftType = "XTWN", departureTime = "11:00",
         });
         Assert.True(pages.Windows[0].Closed);
-        var (status, body) = await host.Post("/api/airline/read", new { again = true });
-        Assert.Equal((HttpStatusCode.Conflict, "flight-open"), (status, body.Code()));
+        Assert.Equal((HttpStatusCode.Conflict, "flight-open", "vAMSYS is read again after this flight."), await Refused(host, "/api/airline/read"));
     }
 
     private static IReadOnlyList<ScriptedWindow> EventWindows(ScriptedPages pages) =>
@@ -207,7 +206,7 @@ public sealed class AirlineListsRoutesTests
         pages.Says = a => Page(a, signedOut);
         await Press(host);
         await Until(async () => await EventsAre(host) == "signedOut");
-        Assert.Equal("events-not-read", (await Refused(host)).Item2);
+        Assert.Equal("too-early", (await Refused(host)).Item2);
         await host.Ok("/api/sessions/vamsys/sign-in");
         signedOut = false;
         var signIn = pages.Window;
@@ -276,6 +275,7 @@ public sealed class AirlineListsRoutesTests
         Assert.False(pages.Window.Closed);
         await host.Ok("/api/airline/open");
         Assert.Equal(open, await Refused(host));
+        Assert.Equal(open, await Refused(host, "/api/airline/read"));
         Assert.False(pages.Window.Closed);
         Assert.Empty(EventWindows(pages));
     }
@@ -285,14 +285,17 @@ public sealed class AirlineListsRoutesTests
     {
         var (host, pages) = await WithAirline();
         await using var _ = host;
-        pages.Limit = ("wayPoint has asked vAMSYS as often as it may for now. Try again at 11:00Z.", DateTimeOffset.UtcNow.AddHours(1));
-        Assert.Equal((HttpStatusCode.Conflict, "events-not-read", pages.Limit.Value.Words), await Refused(host));
+        pages.Limit = new(OutsideWhy.Count, DateTimeOffset.UtcNow.AddHours(1), TimeSpan.FromHours(1), "Invented limit.");
+        Assert.Equal((HttpStatusCode.Conflict, "too-early", "Invented limit."), await Refused(host));
+        var limited = (await host.Http.GetFromJsonAsync<JsonElement>("/api/events")).GetProperty("airline");
+        Assert.Equal("Invented limit.", limited.GetProperty("limit").GetString());
+        Assert.InRange(limited.GetProperty("limitSeconds").GetInt32(), 3500, 3600);
         pages.Limit = null;
         await host.Ok("/api/flights", new
         {
             scenario = "vamsysOffline", from = "XEXA", to = "XEXB", registration = "X-EXMP", aircraftType = "XTWN", departureTime = "11:00",
         });
-        Assert.Equal("flight-open", (await Refused(host)).Item2);
+        Assert.Equal((HttpStatusCode.Conflict, "flight-open", "vAMSYS is read again after this flight."), await Refused(host));
         Assert.Empty(EventWindows(pages));
 
         var (off, others) = await WithAirline();
@@ -343,19 +346,23 @@ public sealed class AirlineListsRoutesTests
     [Fact]
     public async Task A_press_reads_VATSIMs_events_until_wayPoints_own_limit_and_then_says_from_when()
     {
-        var calls = new OutsideCalls(null, new ManualClock(), _ => { });
+        var clock = new ManualClock();
+        var calls = new OutsideCalls(null, clock, _ => { });
         var source = new CountedEvents(calls);
         await using var host = await Host.Start(new PumpedSource(), pages: new ScriptedPages(), events: source, outside: calls);
         // The page asks as often as it likes.
         for (var i = 0; i < 20; i++) await host.Http.GetAsync("/api/events");
         Assert.Equal(1, source.Asked);
+        clock.Advance(TimeSpan.FromSeconds(1));
         Assert.Equal("ready", (await host.Ok("/api/events/read")).GetProperty("networkAt").GetString());
         source.Silent = true;
+        clock.Advance(TimeSpan.FromSeconds(1));
         Assert.Equal((HttpStatusCode.Conflict, "events-not-read", "VATSIM's events could not be read."), await Refused(host, "/api/events/read"));
         source.Silent = false;
+        clock.Advance(TimeSpan.FromSeconds(1));
         await host.Ok("/api/events/read");
         for (var i = 0; i < 5; i++)
-            Assert.Equal("wayPoint has asked VATSIM as often as it may for now. Try again at 11:00Z.", (await Refused(host, "/api/events/read")).Item3);
+            Assert.Equal((HttpStatusCode.Conflict, "too-early", "wayPoint has read VATSIM's events 4 times this hour, which is its own limit. It can read again at 11:00Z."), await Refused(host, "/api/events/read"));
         Assert.Equal(OutsideLimits.Of(OutsideSite.VatsimEvents).PerHour, source.Asked);
     }
 

@@ -193,6 +193,16 @@ public sealed class HistoryHostTests : IDisposable
     }
 
     [Fact]
+    public async Task At_a_limit_the_reading_says_whose_it_is_and_from_when()
+    {
+        var past = new HandHistory { Held = new(WayPoint.Core.Outside.OutsideWhy.Count, DateTimeOffset.UtcNow.AddHours(1), TimeSpan.FromHours(1), "Invented limit.") }.With(3);
+        past.Fails["history:0"] = NoAnswerReason.Refused;
+        await using var host = await Start(past);
+        var view = await Read(host);
+        Assert.Equal(("failed", "Invented limit."), (view.GetProperty("state").GetString(), view.GetProperty("problem").GetString()));
+    }
+
+    [Fact]
     public async Task A_read_cut_short_offers_what_came_and_says_why()
     {
         await using var host = await Start(fixture: "refused");

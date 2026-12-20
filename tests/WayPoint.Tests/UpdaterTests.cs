@@ -128,6 +128,30 @@ public sealed class UpdaterTests
     }
 
     [Fact]
+    public async Task Check_now_says_from_when_it_may_and_reads_nothing_before()
+    {
+        var (clock, latest) = (new ManualClock(), new FakeLatest { Published = Own });
+        var calls = new WayPoint.Core.Outside.OutsideCalls(null, clock, _ => { });
+        const WayPoint.Core.Outside.OutsideSite site = WayPoint.Core.Outside.OutsideSite.WayPoint;
+        await using var updater = new Updater(new FakeSource(), latest, Own, () => false, clock, _ => { }, () => calls.Until(site));
+        calls.Take(site);
+        for (var i = 0; i < 100; i++)
+            Assert.Equal("wayPoint checked for a new version a moment ago. It can check again at 10:01Z.", (await updater.CheckAsync(CancellationToken.None))?.Words);
+        Assert.Equal((0, UpdateState.None, false), (latest.Reads, updater.View.State, updater.View.CouldNotCheck));
+        clock.Advance(TimeSpan.FromMinutes(1));
+        Assert.Null(await updater.CheckAsync(CancellationToken.None));
+        calls.Take(site);
+        // The answer of a moment ago serves again.
+        Assert.Null(await updater.CheckAsync(CancellationToken.None));
+        Assert.Equal((1, UpdateState.Latest), (latest.Reads, updater.View.State));
+        // GitHub itself: what is known stays known.
+        clock.Advance(TimeSpan.FromMinutes(2));
+        calls.Answered(site, 403);
+        Assert.StartsWith("GitHub asked wayPoint to wait.", (await updater.CheckAsync(CancellationToken.None))?.Words);
+        Assert.Equal((1, UpdateState.Latest), (latest.Reads, updater.View.State));
+    }
+
+    [Fact]
     public async Task Check_now_again_within_a_minute_keeps_the_answer_without_a_second_read()
     {
         await using var rig = new Rig();

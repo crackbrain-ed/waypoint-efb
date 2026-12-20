@@ -18,8 +18,7 @@ public sealed class OutsidePages(IPageWindowHost inner, OutsideCalls calls, Time
         : OutsideLimits.Of(address) is OutsideSite.SimBrief ? OutsideSite.SimBriefPage
         : address.Host == FilingAddress.Host ? OutsideSite.VatsimPage : OutsideSite.VamsysPage;
 
-    public (string Words, DateTimeOffset At)? Until(Uri start, int keep = 0) =>
-        SiteOf(start) is { } site && calls.Until(site, keep) is { } at ? (OutsideCalls.Words(site, at), at) : null;
+    public OutsideHold? Until(Uri start, int keep = 0) => SiteOf(start) is { } site ? calls.Until(site, keep) : null;
 
     public IPageWindow Open(PageRequest request, Action<PageEnd> ended)
     {
@@ -29,7 +28,7 @@ public sealed class OutsidePages(IPageWindowHost inner, OutsideCalls calls, Time
         if (turn.No)
         {
             // Whoever opens looks at Until first; this is the last check, so nothing gets past it.
-            ended(PageEnd.Crashed);
+            ended(PageEnd.Limited);
             return window;
         }
         var told = request.Answered;

@@ -15,7 +15,7 @@ public enum CommandResult
     Ok, NotInterrupted, QuestionChanged, StoreUnavailable, BadCode, SameAirports, UnknownScenario, FlightOpen, NoFlight, NotCompleted,
     SetupNeeded, NoAsk, AskClosed, ReadRefused, NotPlanFlight, NoFilingLink, NotOnlineFlight,
     BadRegistration, BadType, BadCallsign, BadDeparture, NotCancellable, NotOpen, ClosingOver, PegasusOver, VPilotOver, UnknownSite, SwitchOff,
-    BadGoal, GoalsNotYet, CoachingChanged, BadTopic, NotOnline, NoticeOver, BookingBusy, Jumpseating, ToolNotFound, ToolNotStarted, NothingHeld, AwayOver,
+    BadGoal, GoalsNotYet, CoachingChanged, BadTopic, NotOnline, NoticeOver, BookingBusy, FilingBusy, Jumpseating, ToolNotFound, ToolNotStarted, NothingHeld, AwayOver,
 }
 
 /// <summary>Start as the page sends it. Codes are taken as they are: nothing is repaired.</summary>

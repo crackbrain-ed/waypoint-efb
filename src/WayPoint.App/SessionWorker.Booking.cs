@@ -130,9 +130,9 @@ public sealed partial class SessionWorker
                 {
                     // A floor between two bookings and a few a day, over all flights.
                     var calls = worker._plans?.Outside;
-                    if (calls?.Until(OutsideSite.VamsysBooking) is { } until)
+                    if (calls?.Until(OutsideSite.VamsysBooking) is { } held)
                     {
-                        s.Booking(id, new(BookingAt.Limited, Shown: OutsideCalls.Words(OutsideSite.VamsysBooking, until)), now);
+                        s.Booking(id, new(BookingAt.Limited, Shown: held.Words), now);
                         return false;
                     }
                     if (!s.MayBook(id, Site, read, now)) return false;

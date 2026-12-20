@@ -1,3 +1,4 @@
+using WayPoint.Core.Outside;
 using WayPoint.Core.Pages;
 
 namespace WayPoint.Core.Booking.Lists;
@@ -44,7 +45,7 @@ public sealed class AirlineListWindow(IPageWindowHost host, TimeProvider clock, 
     private FleetView? _fleet;
     /// <summary>Each flight's aircraft as read, with when by the PC's clock: kept for the evening.</summary>
     private readonly Dictionary<RowKey, (FleetView Fleet, DateTimeOffset At)> _fleets = [];
-    private string? _limit;
+    private OutsideHold? _limit;
     private ListsAt _ended;
     private AirlineIdentity _airline = AirlineIdentity.Unknown;
 
@@ -84,24 +85,36 @@ public sealed class AirlineListWindow(IPageWindowHost host, TimeProvider clock, 
     {
         get
         {
-            lock (_gate) return new($"{_process}-{_version}", _at, _readShown, _from, _cut, _flights, _fleet) { Airline = _airline, Limit = _at == ListsAt.Limited || _fleet?.At == ListsAt.Limited ? _limit : null };
+            lock (_gate)
+            {
+                var limit = _at == ListsAt.Limited || _fleet?.At == ListsAt.Limited ? _limit : null;
+                return new($"{_process}-{_version}", _at, _readShown, _from, _cut, _flights, _fleet)
+                    { Airline = _airline, Limit = limit?.Words, LimitSeconds = limit?.Seconds(clock.GetUtcNow()) };
+            }
         }
     }
+
+    /// <summary>With Limited: why the flights could not be read.</summary>
+    public OutsideHold? Held { get { lock (_gate) return _at == ListsAt.Limited ? _limit : null; } }
 
     private void Bump() => _version++;
 
     /// <summary>Reads the flights. Without <paramref name="again"/> a held reading serves, as does one under way.</summary>
-    /// <param name="opening">Told before a window is opened, and not when what is held serves.</param>
-    public void Read(BookingSite airline, bool again, Action? opening = null)
+    /// <param name="opening">Told before a window is opened, and not when what is held serves or none may be opened.</param>
+    /// <param name="needed">The pilot can't go on without it, as with the first one: it may take the turns kept for a booking.</param>
+    /// <returns>Why nothing was read, while what is held stays. With nothing held the view says it.</returns>
+    public OutsideHold? Read(BookingSite airline, bool again, Action? opening = null, bool needed = false)
     {
         lock (_gate)
         {
             // One under way serves, unless it stopped on a page it can't read: then it starts again.
-            if (_running is { Flight: null, Told: not ListsAt.Unreadable }) return;
-            if (!again && _readAt is { } at && clock.GetUtcNow() - at < Kept) return;
+            if (_running is { Flight: null, Told: not ListsAt.Unreadable }) return null;
+            if (!again && _readAt is { } at && clock.GetUtcNow() - at < Kept) return null;
+            needed |= _readAt is null;
         }
-        opening?.Invoke();
-        Open(airline, null, null);
+        if (!needed && host.Until(site(airline).Start, Events.AirlineEventsWindow.KeptForBooking) is { } limited) return limited;
+        Open(airline, null, null, opening);
+        return null;
     }
 
     public void ReadAircraft(BookingSite airline, RowKey flight, Action? opening = null)
@@ -130,19 +143,14 @@ public sealed class AirlineListWindow(IPageWindowHost host, TimeProvider clock, 
             Changed();
             return;
         }
-        opening?.Invoke();
-        Open(airline, flight, from);
+        Open(airline, flight, from, opening);
     }
 
     /// <summary>
     /// Shows the window on the airline choice page, for the pilot to choose (or change) the airline. Once chosen, the
     /// flights are read again in the same window, which goes away again.
     /// </summary>
-    public void Choose(BookingSite airline, Action? opening = null)
-    {
-        opening?.Invoke();
-        Open(airline, null, null, choose: true);
-    }
+    public void Choose(BookingSite airline, Action? opening = null) => Open(airline, null, null, opening, choose: true);
 
     private static RowKey Key(FlightRow row) => new(row.To, row.Callsign, row.Departs);
 
@@ -152,7 +160,7 @@ public sealed class AirlineListWindow(IPageWindowHost host, TimeProvider clock, 
         lock (_gate) return _flights.FirstOrDefault(f => Key(f) == key);
     }
 
-    private void Open(BookingSite airline, RowKey? flight, string? from, bool choose = false)
+    private void Open(BookingSite airline, RowKey? flight, string? from, Action? opening, bool choose = false)
     {
         var to = site(airline);
         Running running;
@@ -160,7 +168,7 @@ public sealed class AirlineListWindow(IPageWindowHost host, TimeProvider clock, 
         {
             lock (_gate)
             {
-                (_limit, _ended) = (limited.Words, ListsAt.Limited);
+                (_limit, _ended) = (limited, ListsAt.Limited);
                 if (flight is null) _at = ListsAt.Limited;
                 else _fleet = new(flight, ListsAt.Limited, null, null, [], null);
                 Bump();
@@ -168,6 +176,7 @@ public sealed class AirlineListWindow(IPageWindowHost host, TimeProvider clock, 
             Changed();
             return;
         }
+        opening?.Invoke();
         lock (_gate)
         {
             if (_running is { } old) CutShort(old);
@@ -273,7 +282,8 @@ public sealed class AirlineListWindow(IPageWindowHost host, TimeProvider clock, 
             if (_running != running) return;
             _running = null;
             running.Stop.Cancel();
-            _ended = end == PageEnd.NotAvailable ? ListsAt.NoWindow : ListsAt.NoAnswer;
+            if (end == PageEnd.Limited) _limit = host.Until(running.To.Start);
+            _ended = end switch { PageEnd.NotAvailable => ListsAt.NoWindow, PageEnd.Limited => ListsAt.Limited, _ => ListsAt.NoAnswer };
             Settle(running, _ended);
         }
         if (end == PageEnd.Crashed) running.Window?.Close();

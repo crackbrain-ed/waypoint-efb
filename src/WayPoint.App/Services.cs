@@ -240,7 +240,7 @@ public sealed record Services(
             processes, starter,
             new WindowsPegasusWindow(o.Sim, PegasusNames.Shipped, () => Tools.ProcessName(ToolId.Pegasus)), PegasusNames.Shipped, checks)
         {
-            Profiles = new(new HttpProfileSource(calls.Client(), version, log), o.DataFolder, TimeProvider.System, log),
+            Profiles = new(new HttpProfileSource(calls.Client(), version, log), o.DataFolder, TimeProvider.System, log, calls),
             Airframes = new(o.DataFolder, log), AirlineAirport = new(o.DataFolder, log), JumpseatPress = new(o.DataFolder, log),
             Fr24 = new HttpFr24Source(calls.Client(), version),
             AdsbLol = new HttpAdsbLolSource(calls.Client(), version),

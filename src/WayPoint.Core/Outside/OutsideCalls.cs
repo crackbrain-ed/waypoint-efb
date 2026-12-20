@@ -42,6 +42,22 @@ public static class OutsideLimits
         _ => new("adsb.lol", TimeSpan.FromSeconds(1), 500, RealWorldBudget.AdsbLolPerDay),
     };
 
+    /// <summary>What wayPoint did there, and what it does again, for <see cref="OutsideHold.Words"/>.</summary>
+    internal static (string Did, string Again) Does(OutsideSite site) => site switch
+    {
+        OutsideSite.SimBrief => ("read SimBrief", "read"),
+        OutsideSite.SimBriefPage => ("opened SimBrief", "open it"),
+        OutsideSite.VatsimEvents => ("read VATSIM's events", "read"),
+        OutsideSite.VatsimPage => ("opened myVATSIM", "open it"),
+        OutsideSite.VamsysPage => ("read vAMSYS", "read"),
+        OutsideSite.VamsysBooking => ("pressed Book", "press"),
+        OutsideSite.VamsysJumpseat => ("pressed Jumpseat", "press"),
+        OutsideSite.Flightradar24 => ("asked Flightradar24", "ask"),
+        OutsideSite.AdsbLol => ("asked adsb.lol", "ask"),
+        OutsideSite.WayPoint or OutsideSite.WayPointFile => ("checked for a new version", "check"),
+        _ => ("read VATSIM", "read"),
+    };
+
     /// <summary>The service an address belongs to; null for one wayPoint has no business with.</summary>
     public static OutsideSite? Of(Uri address) => address.Host switch
     {
@@ -58,10 +74,37 @@ public static class OutsideLimits
     };
 }
 
-/// <summary>What the gate says to a call: go after <paramref name="Wait"/>, or not before <paramref name="Until"/>.</summary>
-public readonly record struct OutsideTurn(TimeSpan Wait, DateTimeOffset? Until)
+/// <summary>Why the gate holds a call back: wayPoint's own gap, its own count, or the service told it to slow down.</summary>
+public enum OutsideWhy { Gap, Count, Refused }
+
+/// <summary>A service is not to be asked now: whose limit that is, from when it may be, and the sentence that says so.</summary>
+/// <param name="In">How long that was when it was judged.</param>
+public sealed record OutsideHold(OutsideWhy Why, DateTimeOffset At, TimeSpan In, string Words)
 {
-    public bool No => Until is not null;
+    /// <param name="inHour">For wayPoint's own count: turns taken this hour; null when it is the day's.</param>
+    internal static OutsideHold Of(OutsideSite site, OutsideWhy why, DateTimeOffset at, DateTimeOffset now, int? inHour = null, int inDay = 0)
+    {
+        var ((did, again), clock) = (OutsideLimits.Does(site), OutsideCalls.Clock(at, now));
+        return new(why, at, at - now, why switch
+        {
+            OutsideWhy.Gap => $"wayPoint {did} a moment ago. It can {again} again at {clock}.",
+            OutsideWhy.Count => $"wayPoint has {did} {inHour ?? inDay} times {(inHour is null ? "today" : "this hour")}, which is its own limit. It can {again} again at {clock}.",
+            _ => $"{OutsideLimits.Of(site).Name} asked wayPoint to wait. It tries again at {clock}.",
+        });
+    }
+
+    /// <summary>The service itself said how long.</summary>
+    public static OutsideHold Refused(OutsideSite site, DateTimeOffset at, DateTimeOffset now) => Of(site, OutsideWhy.Refused, at, now);
+
+    /// <summary>How long it still is, never too short.</summary>
+    public int Seconds(DateTimeOffset now) => Math.Max(0, (int)Math.Ceiling((At - now).TotalSeconds));
+}
+
+/// <summary>What the gate says to a call: go after <paramref name="Wait"/>, or not before <paramref name="Hold"/> is over.</summary>
+public readonly record struct OutsideTurn(TimeSpan Wait, OutsideHold? Hold)
+{
+    public DateTimeOffset? Until => Hold?.At;
+    public bool No => Hold is not null;
 }
 
 /// <summary>
@@ -120,25 +163,27 @@ public sealed class OutsideCalls(string? file, TimeProvider clock, Action<string
         return c.Day != day ? c with { Day = day, InDay = 0 } : c;
     }
 
-    private static OutsideTurn Judge(OutsideLimit limit, Count c, DateTimeOffset now)
+    private static OutsideTurn Judge(OutsideSite site, Count c, DateTimeOffset now, int keep = 0, bool pressed = false)
     {
-        if (c.Held is { } held && now < held) return new(default, held);
-        if (c.InDay >= limit.PerDay) return new(default, c.Day.AddDays(1));
-        if (c.InHour >= limit.PerHour) return new(default, c.Hour.AddHours(1));
+        var limit = OutsideLimits.Of(site);
+        OutsideTurn No(OutsideWhy why, DateTimeOffset at, int? inHour = null) => new(default, OutsideHold.Of(site, why, at, now, inHour, c.InDay));
+        if (c.Held is { } held && now < held) return No(OutsideWhy.Refused, held);
+        if (c.InDay >= limit.PerDay - keep) return No(OutsideWhy.Count, c.Day.AddDays(1));
+        if (c.InHour >= limit.PerHour - keep) return No(OutsideWhy.Count, c.Hour.AddHours(1), c.InHour);
         if (c.Last == DateTimeOffset.MinValue) return default;
         var wait = c.Last + limit.Gap - now;
-        return wait <= TimeSpan.Zero ? default : wait <= WaitedOut ? new(wait, null) : new(default, now + wait);
+        return wait <= TimeSpan.Zero ? default : wait <= WaitedOut && !pressed ? new(wait, null) : No(OutsideWhy.Gap, now + wait);
     }
 
-    /// <summary>When the service may be asked again; null: now. Counts nothing.</summary>
+    /// <summary>Why the service may not be asked now, with whose limit that is and from when it may; null: now. Counts nothing.</summary>
     /// <param name="keep">Turns that must be left over after it, in the hour and in the day.</param>
-    public DateTimeOffset? Until(OutsideSite site, int keep = 0)
+    /// <param name="pressed">For a press that reads again: even a short gap is not waited out, so presses never queue up.</param>
+    public OutsideHold? Until(OutsideSite site, int keep = 0, bool pressed = false)
     {
         lock (_gate)
         {
             var now = clock.GetUtcNow();
-            var limit = OutsideLimits.Of(site);
-            return Judge(limit with { PerHour = limit.PerHour - keep, PerDay = limit.PerDay - keep }, Now(site, now), now).Until;
+            return Judge(site, Now(site, now), now, keep, pressed).Hold;
         }
     }
 
@@ -149,7 +194,7 @@ public sealed class OutsideCalls(string? file, TimeProvider clock, Action<string
         {
             var now = clock.GetUtcNow();
             var c = Now(site, now);
-            var turn = Judge(OutsideLimits.Of(site), c, now);
+            var turn = Judge(site, c, now);
             if (turn.No) log($"{site}: not asked, the next turn is at {turn.Until:HH:mm}Z");
             else Keep(site, c with { Last = now + turn.Wait, InHour = c.InHour + 1, InDay = c.InDay + 1 });
             return turn;
@@ -157,7 +202,8 @@ public sealed class OutsideCalls(string? file, TimeProvider clock, Action<string
     }
 
     /// <summary>What the service answered. Told to slow down, wayPoint stays away: for as long as it says, else 1, 2, 4 ... 60 minutes.</summary>
-    public void Answered(OutsideSite site, int status, TimeSpan? retryAfter = null)
+    /// <returns>Until when it stays away, if the service told it to.</returns>
+    public OutsideHold? Answered(OutsideSite site, int status, TimeSpan? retryAfter = null)
     {
         lock (_gate)
         {
@@ -168,8 +214,10 @@ public sealed class OutsideCalls(string? file, TimeProvider clock, Action<string
                 var hold = retryAfter ?? TimeSpan.FromTicks(Math.Min(LongestHold.Ticks, FirstHold.Ticks << Math.Min(c.Refused, 6)));
                 Keep(site, c with { Held = now + hold, Refused = c.Refused + 1 });
                 log($"{site}: answered {status}, held until {now + hold:HH:mm}Z");
+                return OutsideHold.Refused(site, now + hold, now);
             }
             else if (status is >= 200 and < 400 && (c.Held is not null || c.Refused > 0)) Keep(site, c with { Held = null, Refused = 0 });
+            return null;
         }
     }
 
@@ -183,16 +231,22 @@ public sealed class OutsideCalls(string? file, TimeProvider clock, Action<string
         }
     }
 
-    /// <summary>"SimBrief has been asked often enough for now. Try again at 18:40Z."</summary>
-    public static string Words(OutsideSite site, DateTimeOffset until) =>
-        $"wayPoint has asked {OutsideLimits.Of(site).Name} as often as it may for now. Try again at {Clock(until)}.";
-
     /// <summary>A reading that ended part way, so that turns are left over.</summary>
-    public static string StoppedWords(OutsideSite site, DateTimeOffset until) =>
-        $"wayPoint stopped at its own limit for {OutsideLimits.Of(site).Name}. It can read the rest at {Clock(until)}.";
+    public static OutsideHold Stopped(OutsideSite site, OutsideHold hold) =>
+        hold with { Words = $"wayPoint stopped at its own limit for {OutsideLimits.Of(site).Name}. It can read the rest at {Clock(hold.At, hold.At - hold.In)}." };
 
-    /// <summary>The minute from which it may, never one too early.</summary>
-    public static string Clock(DateTimeOffset until) => $"{until.AddSeconds(59).UtcDateTime:HH:mm}Z";
+    /// <summary>The minute from which it may, never one too early, with the date when that is another day than today.</summary>
+    public static string Clock(DateTimeOffset until, DateTimeOffset now)
+    {
+        var at = until.AddSeconds(59).UtcDateTime;
+        return at.ToString(at.Date == now.UtcDateTime.Date ? "HH:mm'Z'" : "d MMM HH:mm'Z'", System.Globalization.CultureInfo.InvariantCulture);
+    }
+
+    private static readonly HttpRequestOptionsKey<OutsideHold> Told = new("wayPoint.hold");
+
+    /// <summary>How long the answer to this request keeps wayPoint away from the service; null: not at all.</summary>
+    internal static OutsideHold? HeldBy(HttpRequestMessage request) => request.Options.TryGetValue(Told, out var hold) ? hold : null;
+    internal static void Hold(HttpRequestMessage request, OutsideHold hold) => request.Options.Set(Told, hold);
 
     /// <summary>The only way to a client: every request goes through the gate. Requests to this PC itself are not counted.</summary>
     public HttpClient Client(bool redirects = false, bool cookies = true) =>
@@ -200,10 +254,9 @@ public sealed class OutsideCalls(string? file, TimeProvider clock, Action<string
 }
 
 /// <summary>A call the gate did not let out.</summary>
-public sealed class OutsideLimitException(OutsideSite? site, DateTimeOffset? until)
-    : HttpRequestException(site is { } s && until is { } t ? OutsideCalls.Words(s, t) : "not an address of wayPoint's services")
+public sealed class OutsideLimitException(OutsideHold? hold) : HttpRequestException(hold?.Words ?? "not an address of wayPoint's services")
 {
-    public DateTimeOffset? Until => until;
+    public OutsideHold? Hold => hold;
 }
 
 /// <summary>One call at a time to each service, when its turn comes.</summary>
@@ -215,16 +268,17 @@ public sealed class OutsideHandler(OutsideCalls calls, TimeProvider clock, HttpM
     {
         var address = request.RequestUri!;
         if (address.IsLoopback) return await base.SendAsync(request, ct);
-        if (OutsideLimits.Of(address) is not { } site) throw new OutsideLimitException(null, null);
+        if (OutsideLimits.Of(address) is not { } site) throw new OutsideLimitException(null);
         await _one[site].WaitAsync(ct);
         try
         {
             var turn = calls.Take(site);
-            if (turn.Until is { } until) throw new OutsideLimitException(site, until);
+            if (turn.Hold is { } no) throw new OutsideLimitException(no);
             if (turn.Wait > TimeSpan.Zero) await Task.Delay(turn.Wait, clock, ct);
             var response = await base.SendAsync(request, ct);
             var after = response.Headers.RetryAfter;
-            calls.Answered(site, (int)response.StatusCode, after?.Delta ?? (after?.Date is { } at && at > clock.GetUtcNow() ? at - clock.GetUtcNow() : null));
+            var asked = after?.Delta ?? (after?.Date is { } at && at > clock.GetUtcNow() ? at - clock.GetUtcNow() : null);
+            if (calls.Answered(site, (int)response.StatusCode, asked) is { } hold) OutsideCalls.Hold(request, hold);
             return response;
         }
         finally { _one[site].Release(); }

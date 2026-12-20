@@ -37,6 +37,9 @@ public sealed record AirlineEventsView(EventsAt At, DateTimeOffset? ReadAt, IRea
 {
     /// <summary>What wayPoint's own limit held back, and until when.</summary>
     public string? Limit { get; init; }
+    /// <summary>How long that still is.</summary>
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public int? LimitSeconds { get; init; }
 }
 
 /// <summary>The words of the events pages turned into values. Pure.</summary>

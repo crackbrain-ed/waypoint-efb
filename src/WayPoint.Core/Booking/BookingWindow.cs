@@ -150,7 +150,7 @@ public sealed class BookingWindow(IPageWindowHost host, TimeProvider clock, Func
             _running = null;
             running.Stop.Cancel();
             // Told under the gate, so no step of this window is told after it.
-            if (end != PageEnd.NotAvailable) running.Job.Told.Step(new(BookingAt.Closed));
+            if (end != PageEnd.NotAvailable) running.Job.Told.Step(end == PageEnd.Limited ? new(BookingAt.Limited, Shown: host.Until(running.Start)?.Words) : new(BookingAt.Closed));
         }
         if (end == PageEnd.NotAvailable)
         {

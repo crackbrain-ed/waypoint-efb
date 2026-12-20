@@ -146,6 +146,7 @@ public class PhoneHostTests
     private static readonly Dictionary<string, string> OpenToThePhone = new()
     {
         ["POST /api/events/read"] = "Read again for VATSIM's events, in the panel a phone shows too",
+        ["POST /api/simbrief/profiles/read"] = "Read again for SimBrief's profiles, beside the list a phone shows too",
         ["POST /api/airline/events/read"] = "Read again for the airline's events, as the flights are read from a phone",
         ["POST /api/airline/jumpseat"] = "The press stands in Fly's row, which a phone shows too, like Dispatch; it works in a window on the PC",
     };

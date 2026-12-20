@@ -58,7 +58,7 @@ public sealed class JumpseatWindow(IPageWindowHost host, TimeProvider clock, Fun
     }
 
     /// <summary>When wayPoint's own limit lets the page be opened; null: now.</summary>
-    public (string Words, DateTimeOffset At)? Until(BookingSite airline) => host.Until(site(airline).Start);
+    public Outside.OutsideHold? Until(BookingSite airline) => host.Until(site(airline).Start);
 
     public void Begin(BookingSite airline, string icao, IJumpseatTold told)
     {
@@ -120,7 +120,7 @@ public sealed class JumpseatWindow(IPageWindowHost host, TimeProvider clock, Fun
     }
 
     private void WindowEnded(Running running, PageEnd end) => Finish(running, running.Pressed ? new(JumpseatAt.NoAnswer, true)
-        : new(end == PageEnd.NotAvailable ? JumpseatAt.NoWindow : JumpseatAt.NotLoaded, false));
+        : new(end switch { PageEnd.NotAvailable => JumpseatAt.NoWindow, PageEnd.Limited => JumpseatAt.Limited, _ => JumpseatAt.NotLoaded }, false));
 
     private void Finish(Running running, JumpseatOver over, bool show = false)
     {

@@ -30,6 +30,9 @@ public sealed record AirlineListsView(string Version, ListsAt At, DateTimeOffset
     /// <summary>With <see cref="ListsAt.Limited"/>: what to say, with the time vAMSYS may be read again.</summary>
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
     public string? Limit { get; init; }
+    /// <summary>How long that still is.</summary>
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public int? LimitSeconds { get; init; }
 }
 
 public sealed record RawRow(string To, string? From, string? Flight, string? Operator, string? Types, string? Departs, string? Arrives,

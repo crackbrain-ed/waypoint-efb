@@ -327,13 +327,49 @@ public sealed class JumpseatRoutesTests
         Assert.Equal((TimeSpan.FromMinutes(2), 6, 12), (OutsideLimits.Of(OutsideSite.VamsysJumpseat).Gap, OutsideLimits.Of(OutsideSite.VamsysJumpseat).PerHour, OutsideLimits.Of(OutsideSite.VamsysJumpseat).PerDay));
         await a.Begin();
         var view = (await a.View())!.Value;
-        Assert.Equal(("limited", "wayPoint has asked vAMSYS as often as it may for now. Try again at 10:02Z."), (view.GetProperty("at").GetString(), view.GetProperty("says").GetString()));
+        Assert.Equal(("limited", "wayPoint pressed Jumpseat a moment ago. It can press again at 10:02Z."), (view.GetProperty("at").GetString(), view.GetProperty("says").GetString()));
         Assert.Empty(a.Windows);
         clock.Advance(TimeSpan.FromMinutes(2));
         await a.Begin();
         await a.Until("done");
         // The press took its turn.
         Assert.NotNull(calls.Until(OutsideSite.VamsysJumpseat));
+    }
+
+    [Fact]
+    public async Task With_five_turns_left_for_vAMSYS_what_it_did_is_still_read_and_no_press_reads_again()
+    {
+        var clock = new ManualClock();
+        var calls = new OutsideCalls(null, clock, _ => { });
+        await using var a = await Airline.Open();
+        for (var i = 0; i < 54; i++)
+        {
+            calls.Take(OutsideSite.VamsysPage);
+            clock.Advance(TimeSpan.FromSeconds(2));
+        }
+        a.Pages.Counted = calls;
+        await a.Begin();
+        // The jumpseat's own window took the sixth last one.
+        Assert.Equal(55, calls.Today()[OutsideSite.VamsysPage]);
+        await a.Until("done");
+        Assert.Equal(56, calls.Today()[OutsideSite.VamsysPage]);
+        var (status, body) = await a.Host.Post("/api/airline/read", new { again = true });
+        Assert.Equal((HttpStatusCode.Conflict, "too-early", "wayPoint has read vAMSYS 56 times this hour, which is its own limit. It can read again at 11:00Z."),
+            (status, body.Code(), body.GetProperty("error").GetProperty("message").GetString()));
+        Assert.InRange(body.GetProperty("waitSeconds").GetInt32(), 3400, 3600);
+        // Nothing was opened, and the list that is held stays.
+        Assert.Equal(56, calls.Today()[OutsideSite.VamsysPage]);
+        Assert.Equal("ready", (await a.Host.Http.GetFromJsonAsync<JsonElement>("/api/airline/lists")).GetProperty("at").GetString());
+    }
+
+    [Fact]
+    public async Task No_press_that_reads_again_comes_between_a_jumpseat_at_work()
+    {
+        await using var a = await Airline.Open();
+        a.Works = false;
+        await a.Begin();
+        await ReadAgainTests.Refused(a.Host, "jumpseating", flight: false);
+        Assert.False(Assert.Single(a.Windows).Closed);
     }
 
     [Fact]

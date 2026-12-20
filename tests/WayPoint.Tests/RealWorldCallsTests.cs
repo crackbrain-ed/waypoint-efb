@@ -11,9 +11,10 @@ internal sealed class ScriptedFr24 : IFr24Source
     public Func<DateTimeOffset, IReadOnlyList<RealFlightSummary>> Light { get; set; } = _ => [];
     public RealReason? Fail { get; set; }
     public TimeSpan? Wait { get; set; }
+    public WayPoint.Core.Outside.OutsideHold? Held { get; set; }
     private static readonly DateTimeOffset Stamp = DateTimeOffset.UnixEpoch;
 
-    private RealRead<T> Answer<T>(T v) => Fail is { } f ? new RealRead<T>.NoAnswer(f, Wait) : new RealRead<T>.Got(v, Stamp);
+    private RealRead<T> Answer<T>(T v) => Fail is { } f ? new RealRead<T>.NoAnswer(f, Wait, Held) : new RealRead<T>.Got(v, Stamp);
 
     public Task<RealRead<Fr24Usage>> UsageAsync(Fr24Key key, CancellationToken ct) { Calls++; return Task.FromResult(Answer(new Fr24Usage(60, Stamp))); }
     public async Task<RealRead<IReadOnlyList<RealFlightSummary>>> LightAsync(Fr24Key key, string o, string d, DateTimeOffset from, DateTimeOffset to, int limit, CancellationToken ct)

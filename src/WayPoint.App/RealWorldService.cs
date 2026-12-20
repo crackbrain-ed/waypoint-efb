@@ -1,4 +1,5 @@
 using System.Text.Json;
+using WayPoint.Core.Outside;
 using WayPoint.Core.RealWorld;
 using WayPoint.Core.Recording;
 using WayPoint.Core.Session;
@@ -12,7 +13,8 @@ public enum RealResult
 }
 
 /// <param name="WaitSeconds">For RateLimited and DailyLimit: how long until a call may be made.</param>
-public readonly record struct RealOutcome(RealResult Result, int WaitSeconds = 0);
+/// <param name="Words">For RateLimited: whose limit it is, and from when a call may be made.</param>
+public readonly record struct RealOutcome(RealResult Result, int WaitSeconds = 0, string? Words = null);
 
 /// <summary>The Flightradar24 account as the settings page shows it. The token itself never leaves the PC.</summary>
 /// <param name="Left">The ceiling less what wayPoint's own ledger counts this month; null while that is not read.</param>
@@ -191,6 +193,12 @@ public sealed class RealWorldService(RealWorldCalls calls, TwinFinder finder, IR
         if (!setup.IsCurrent(shown)) return (new(RealResult.SetupChanged), View());
         if (Fr24Key.Parse(typed) is not { } key) return (new(RealResult.BadFormat), View());
         var check = await calls.UsageAsync(key, _stop.Token);
+        if (check is RealRead<Fr24Usage>.NoAnswer { Why: RealReason.RateLimited } limited)
+        {
+            var now = system.GetUtcNow();
+            var held = limited.Held ?? OutsideHold.Refused(OutsideSite.Flightradar24, now + (limited.RetryAfter ?? TimeSpan.FromSeconds(60)), now);
+            return (new(RealResult.RateLimited, held.Seconds(now), held.Words + " Nothing was saved."), View());
+        }
         if (check is RealRead<Fr24Usage>.NoAnswer no)
             return (new(no.Why switch { RealReason.BadKey => RealResult.BadKey, RealReason.StoreUnavailable => RealResult.StoreUnavailable, _ => RealResult.Unreachable }), View());
         if (!keys.Save(key)) return (new(RealResult.NotSaved), View());
@@ -288,7 +296,7 @@ public sealed class RealWorldService(RealWorldCalls calls, TwinFinder finder, IR
         RealReason.NoKey => new(RealResult.NoKey),
         RealReason.Ceiling => new(RealResult.Ceiling),
         RealReason.SettingsUnread => new(RealResult.SettingsUnread),
-        RealReason.RateLimited => new(RealResult.RateLimited, (int)Math.Ceiling((no.RetryAfter ?? TimeSpan.FromSeconds(60)).TotalSeconds)),
+        RealReason.RateLimited => new(RealResult.RateLimited, (int)Math.Ceiling((no.RetryAfter ?? TimeSpan.FromSeconds(60)).TotalSeconds), no.Held?.Words),
         RealReason.DailyLimit => new(RealResult.DailyLimit, (int)Math.Ceiling((no.RetryAfter ?? TimeSpan.FromHours(1)).TotalSeconds)),
         RealReason.StoreUnavailable => new(RealResult.StoreUnavailable),
         _ => new(RealResult.Unreachable),
