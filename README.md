@@ -17,6 +17,7 @@ Feature page: https://crackbrain-ed.github.io/waypoint-efb/
 - **Follows the flight** from the sim: stage, checks against the plan, weather at both ends, times off and on blocks.
 - **ATC ahead.** On a VATSIM flight the flight page shows who is likely online where you are and next on your route, with the frequency. The sector outlines have no heights, so it always says "likely".
 - **ATC is calling you.** A controller's private message, your callsign in a controller's text on frequency, or a SELCAL shows on the flight page and as a Windows notification. So does losing the connection to VATSIM. It needs **Connect vPilot for me** in Flows. It does not hear voice and never replies. SELCAL needs a connection made with a code, which wayPoint does not pass by default.
+- **End a flight yourself.** A flight that can no longer be cancelled is ended on the flight page: **More**, **End this flight**. It is kept as incomplete. wayPoint presses nothing in MSFS, vPilot or Pegasus for it.
 - **Step away.** In cruise, **Step away** takes you off VATSIM while the sim flies on. wayPoint calls you before top of descent and before the next ATC, and **I'm back** connects you again with the same callsign. It never leaves or joins VATSIM in the air without your press.
 - **Callsign check.** If another pilot is online under your callsign, wayPoint says so before it connects.
 - **Charts.** Opens your route in Navigraph Charts, in your browser, with your own Navigraph account.
@@ -42,6 +43,8 @@ Feature page: https://crackbrain-ed.github.io/waypoint-efb/
 No whole flight has been confirmed on the real sites yet. Confirmed there: wayPoint reads vAMSYS's flight list and booking form, SimBrief's form, and VATSIM's security check and filing form. Not confirmed there: wayPoint's own presses (**Create Booking**, **Generate Flight**, **File Plan**), and a whole run with the windows hidden. If a step stops, wayPoint says why and you finish it on the site.
 
 **The features new in 1.0.6 have not been tried on a real flight yet.** Most of all that means **Step away**, which leaves and joins VATSIM in the air through vPilot, and whether a controller's message reaches wayPoint. Keep an eye on vPilot itself.
+
+**The fixes in 1.0.7 have not been tried with the real MSFS, vPilot or Pegasus yet.**
 
 ## Requirements
 
