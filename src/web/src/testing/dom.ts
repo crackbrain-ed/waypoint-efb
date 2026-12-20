@@ -119,6 +119,8 @@ export interface Options {
   setup?: SetupView | (() => SetupView);
   postSetup?: (post: SetupPost, version: string) => Promise<SetupView>;
   plan?: () => Promise<void>;
+  /** Refuses the look for a SimBrief plan by rejecting. */
+  checkPlan?: () => Promise<void>;
   /** The apps to add one from, and what the file window on the PC answers. */
   appChoices?: (from: 'installed' | 'running') => Promise<{ apps: AppChoice[] }>;
   browseApp?: () => Promise<{ app: AppChoice | null }>;
@@ -149,7 +151,7 @@ export interface Options {
   removeHistory?: () => Promise<HistoryState>;
 }
 
-export function render(snapshot: Snapshot | null, { lost = false, lists, answer, start, signIn, keepOpen, leave, stopVPilot, cancel, done, closed, debrief, setup, postSetup, plan, appChoices, browseApp, answerApp, wallpaper, wallpaperThumb, lock, unlock, lockNow, input, pin, insights, saveGoals, mute, unmute, compare, history, readHistory, bringIn, dropHistory, removeHistory, phone }: Options = {}): Page {
+export function render(snapshot: Snapshot | null, { lost = false, lists, answer, start, signIn, keepOpen, leave, stopVPilot, cancel, done, closed, debrief, setup, postSetup, plan, checkPlan, appChoices, browseApp, answerApp, wallpaper, wallpaperThumb, lock, unlock, lockNow, input, pin, insights, saveGoals, mute, unmute, compare, history, readHistory, bringIn, dropHistory, removeHistory, phone }: Options = {}): Page {
   // A test that gives the airline's lists is of a core with a permitted way to read them; the program has none today.
   if (lists && snapshot && !snapshot.lists) snapshot.lists = { version: 'test', at: null };
   document.body.innerHTML = '';
@@ -211,6 +213,7 @@ export function render(snapshot: Snapshot | null, { lost = false, lists, answer,
       readNetworkEvents: () => press('readNetworkEvents'),
       ...(lists?.events ? { events: lists.events } : {}),
       ...(lists?.profiles ? { profiles: lists.profiles } : {}),
+      ...(lists?.readProfiles ? { readProfiles: (...args: [string, string]) => press('readProfiles', ...args) as Promise<never> } : {}),
     },
     appChoices: appChoices ?? (() => never<{ apps: AppChoice[] }>()),
     browseApp: browseApp ?? (() => never<{ app: AppChoice | null }>()),
@@ -276,7 +279,7 @@ export function render(snapshot: Snapshot | null, { lost = false, lists, answer,
     },
     checkPlan: () => {
       planChecks += 1;
-      return Promise.resolve();
+      return checkPlan ? checkPlan() : Promise.resolve();
     },
     signIn: (site: string) => {
       signIns.push(site);

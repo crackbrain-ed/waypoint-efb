@@ -90,10 +90,10 @@ test('the values that differ stand side by side, with one press', () => {
 
 test("at wayPoint's own limit the step waits with a clock, says when, and has no filled button", () => {
   const s = asking(during('vamsys-submit', 'filing'), 'submitFiling', {
-    window: 'limited', until: '2026-01-10T10:20:00Z', line: 'wayPoint files by itself at 10:20Z. It has asked myVATSIM as often as it may for now.',
+    window: 'limited', until: '2026-01-10T10:20:00Z', line: 'wayPoint has asked myVATSIM 10 times this hour, which is its own limit. It can ask again at 10:20Z. Then wayPoint files by itself.',
   });
   const page = render(s);
-  assert.match(say(page), /files by itself at 10:20Z/);
+  assert.match(say(page), /ask again at 10:20Z\. Then wayPoint files by itself/);
   assert.ok(page.find('.fx-step[data-state="limited"]'));
   assert.deepEqual(filled(page), []);
   assert.match(page.text('.fx-ways'), /File it myself/);

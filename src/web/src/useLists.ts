@@ -3,24 +3,31 @@
 import { useEffect, useState } from 'react';
 import type { ListCalls } from './answer.ts';
 import type { AirlineLists } from './state.ts';
+import { limitOf, tooEarly, type Wait } from './wait.ts';
 
 type AircraftRow = { to: string; callsign: string | null; departs: string | null };
 
 export function useLists(calls: ListCalls, wanted: boolean, stamp: string | undefined) {
   const [view, setView] = useState<AirlineLists | null>(null);
   const [problem, setProblem] = useState<string | null>(null);
+  // Too early to read: for the last press, and for what the view says of itself.
+  const [pressed, setPressed] = useState<Wait | null>(null);
+  const [limited, setLimited] = useState<Wait | null>(null);
   // The last look at what the core holds failed: whether a reading it told of still runs is not known. A refused press says nothing of that.
   const [unanswered, setUnanswered] = useState(false);
   // The press on a flight's aircraft by itself: what the list says later does not take its refusal away.
   const [aircraft, setAircraft] = useState<{ row: AircraftRow; problem: string | null } | null>(null);
   const got = (v: AirlineLists) => {
     setView(v);
+    setLimited(limitOf(v));
     setUnanswered(false);
   };
   const take = (asked: Promise<AirlineLists>, look = false) => {
     setProblem(null);
     asked.then(got, (e: Error) => {
-      setProblem(e.message);
+      const wait = tooEarly(e);
+      if (wait) setPressed(wait);
+      else setProblem(e.message);
       if (look) setUnanswered(true);
     });
   };
@@ -29,6 +36,8 @@ export function useLists(calls: ListCalls, wanted: boolean, stamp: string | unde
   }, [wanted, stamp]);
   return {
     view, problem, unanswered,
+    /** Why vAMSYS may not be read now, for `useWait`. */
+    waits: [pressed, limited] as const,
     /** The read of a flight's aircraft that runs or was refused; null once it was answered. */
     aircraftAsked: aircraft,
     /** vAMSYS was chosen: a reading of the last minutes serves. */

@@ -2,7 +2,7 @@ import { useRef, useState, type ReactNode } from 'react';
 import { listCalls, type PlanPost } from '../answer.ts';
 import type { AskItem, AskQueueView } from '../asks.ts';
 import { runRows, together, withoutPress, type RunRow } from '../dispatchRun.ts';
-import { passLines } from '../events.ts';
+import { passLines, readTime } from '../events.ts';
 import { CANT_TELL, shortTime } from '../flyModel.ts';
 import type { FlightValue, Snapshot } from '../state.ts';
 import { gateDone, rowSays, runHalted, runSays, startName } from '../startRun.ts';
@@ -29,6 +29,8 @@ export interface RunProps {
   snapshot: Snapshot; busy: boolean; lost: boolean; queue: AskQueueView;
   /** The ask brought forward by hand. */
   front: string | null; onFront: (id: string | null) => void;
+  /** Why SimBrief may not be read now. */
+  planWait?: string | null;
   post: (what: PlanPost) => void; onCopy: (text: string) => void;
   /** Null while the flight can't be stopped. */
   onStop: (() => void) | null;
@@ -86,7 +88,7 @@ function Value({ name, from, planned, none = CANT_TELL, children }: { name: stri
 
 const clockOf = (v: string) => (/^\d{4}-\d\d-\d\dT/.test(v) ? `${shortTime(v)}Z` : v);
 
-function Flight({ snapshot, busy, post, onRecord, onFlows, loadEvents = listCalls.events }: RunProps) {
+function Flight({ snapshot, busy, planWait, post, onRecord, onFlows, loadEvents = listCalls.events }: RunProps) {
   const { view: events } = useEvents(loadEvents, true);
   const popups = usePopup();
   const [details, setDetails] = useState(false);
@@ -153,8 +155,8 @@ function Flight({ snapshot, busy, post, onRecord, onFlows, loadEvents = listCall
       <PassEvents lines={lines} />
       {twin && !twin.words.includes(CANT_TELL) && <p className="fx-pass__twin">{twin.words}{twin.attribution && <small>{twin.attribution}</small>}</p>}
       {plan && (
-        <p className="fx-source">From your plan, read {shortTime(plan.pickedAt)}Z.
-          <button type="button" className="fx-quiet" disabled={busy || reading} aria-busy={reading || undefined} onClick={() => post({ type: 'read' })}>{reading ? <Reading id="plan" inside /> : 'Read the plan again'}</button>
+        <p className="fx-source">From your plan, read {readTime(plan.pickedAt, snapshot.now)}.
+          {planWait && !reading ? <span className="wp-read-line__wait" role="status">{planWait}</span> : <button type="button" className="fx-quiet" disabled={busy || reading} aria-busy={reading || undefined} onClick={() => post({ type: 'read' })}>{reading ? <Reading id="plan" inside /> : 'Read the plan again'}</button>}
         </p>
       )}
     </div>

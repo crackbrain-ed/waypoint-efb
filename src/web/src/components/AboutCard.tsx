@@ -6,6 +6,7 @@ import { formatTime } from '../viewModel.ts';
 import { Icon } from './Icon.tsx';
 import { wordsOf } from './PinFields.tsx';
 import { Reading } from './Reading.tsx';
+import { tooEarly, useWait, type Wait } from '../wait.ts';
 import { BUILD, REPO, VERSION } from '../version.ts';
 
 const links: [string, string][] = [
@@ -20,13 +21,17 @@ const links: [string, string][] = [
 function UpdateRow({ update, flying, onDevice, press }: { update: UpdateView; flying: boolean; onDevice: boolean; press: (what: UpdatePress) => Promise<unknown> }) {
   const [busy, setBusy] = useState<UpdatePress | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [early, setEarly] = useState<Wait | null>(null);
+  const waits = useWait(early);
   const go = async (what: UpdatePress) => {
     setBusy(what);
     setError(null);
     try {
       await press(what);
     } catch (e) {
-      setError(wordsOf(e));
+      const wait = tooEarly(e);
+      if (wait) setEarly(wait);
+      else setError(wordsOf(e));
     } finally {
       setBusy(null);
     }
@@ -46,11 +51,11 @@ function UpdateRow({ update, flying, onDevice, press }: { update: UpdateView; fl
       {!flying && state === 'newer' && (update.inApp ? install('Update and restart')
         : <a href={DOWNLOAD} target="_blank" rel="noreferrer"><Icon name="external" />Open the download page</a>)}
       {!flying && state === 'ready' && install('Restart')}
-      {update.couldNotCheck && <p>Couldn't check. Try again later.</p>}
+      {update.couldNotCheck && <p>{waits ? "Couldn't check." : "Couldn't check. Try again later."}</p>}
       {state !== 'installing' && state !== 'ready' && (
         <>
           {update.checkedAt && <p className="wp-about__version">Last checked <span className="fx-mono">{formatTime(update.checkedAt)}</span></p>}
-          {!onDevice && (
+          {!onDevice && (waits ? <p className="wp-read-line__wait">{waits}</p> :
             <button type="button" className="wp-button wp-button--sm" disabled={!!busy} aria-busy={busy === 'check' || undefined} onClick={() => void go('check')}>{busy === 'check' ? <Reading id="update" inside /> : 'Check now'}</button>
           )}
         </>

@@ -67,10 +67,11 @@ async function fly(calls: Partial<ListCalls>, change: (s: Snapshot) => void = ()
 test("the airline's flights: the sign while they are read, once for all snapshots, and gone whatever came of it", async () => {
   let view: AirlineLists = { ...ready, at: 'reading', flights: [] };
   const { page, snapshot } = await fly({ view: async () => view, read: async () => view });
-  assert.deepEqual(signs(page), ['Reading your flights in vAMSYS…Show the window']);
+  assert.deepEqual(signs(page), ['Reading your flights in vAMSYS…']);
+  assert.match(page.text('.fx-here'), /Show the window$/);
   let told = 0;
   const watch = new (window as unknown as { MutationObserver: typeof MutationObserver }).MutationObserver((m) => { told += m.length; });
-  watch.observe(page.find('.fx-row--connect'), { subtree: true, childList: true, characterData: true, attributes: true });
+  watch.observe(page.find('.fx-here .wp-read-line'), { subtree: true, childList: true, characterData: true, attributes: true });
   page.update({ ...structuredClone(snapshot), now: '2026-01-10T10:00:05Z' });
   await tick();
   assert.equal(told, 0);
@@ -322,14 +323,14 @@ test("the airline's flights: no sign on a reading that a failed look left standi
   let view = async () => held;
   const { page, snapshot } = await fly({ view: () => view(), read: async () => held, show: async () => { throw new Error('No window.'); } });
   // A refused press says nothing of the reading: it goes on.
-  page.click(page.all('.fx-row--connect button')[0]);
+  page.click(page.find('.fx-here .wp-read-line__again'));
   await tick();
   assert.equal(signs(page).length, 1);
   view = async () => { throw new Error('wayPoint is busy'); };
   page.update({ ...structuredClone(snapshot), lists: { version: 'two', at: null } });
   await tick();
   assert.deepEqual(signs(page), []);
-  assert.match(page.text('main'), /Read now/);
+  assert.match(page.text('.fx-here'), /Read again$/);
   page.unmount();
 });
 

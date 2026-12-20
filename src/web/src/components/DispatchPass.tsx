@@ -54,7 +54,9 @@ function doneWords(ids: ChainId[]): string {
  * After Dispatch: the same pass, with the chain as the progress and Stop. Stop cancels the flight in wayPoint; it never
  * cancels or changes the booking. The real flight of the booked route is said on it.
  */
-export function DispatchPass({ snapshot, onStop, busy = false, post, loadEvents = listCalls.events }: {
+export function DispatchPass({ snapshot, onStop, busy = false, planWait, post, loadEvents = listCalls.events }: {
+  /** Why SimBrief may not be read now. */
+  planWait?: string | null;
   busy?: boolean; post?: (what: PlanPost) => void;
   snapshot: Snapshot; onStop: (() => void) | null; loadEvents?: typeof listCalls.events;
 }) {
@@ -126,7 +128,7 @@ export function DispatchPass({ snapshot, onStop, busy = false, post, loadEvents 
             <div className="fx-go__actions">
               <ChartsButton snapshot={snapshot} />
               {onStop && flight.plan && post && !flight.active && !narrow && kind !== 'free' && (
-                <button type="button" className="wp-button wp-button--ghost" disabled={busy || flight.planRead?.state === 'checking'}
+                planWait && flight.planRead?.state !== 'checking' ? <span className="wp-read-line__wait" role="status">{planWait}</span> : <button type="button" className="wp-button wp-button--ghost" disabled={busy || flight.planRead?.state === 'checking'}
                   aria-busy={flight.planRead?.state === 'checking' || undefined} onClick={() => post({ type: 'read' })}>{flight.planRead?.state === 'checking' ? <Reading id="plan" inside /> : 'Read the plan again'}</button>
               )}
               {onStop && <button type="button" className="wp-button fx-dispatch fx-stop" onClick={onStop}><Icon name="stopped" />Stop</button>}

@@ -5924,6 +5924,7 @@
 
   /* When a service was last read, and the press to read it again. Too early, the reason stands in the press's place. */
   .wp-read-line { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-0-5) var(--space-2); margin: 0; color: var(--color-text-faint); font-size: var(--type-caption-size); line-height: var(--type-caption-leading); }
+  .wp-read-line__who { color: var(--color-text-muted); }
   .wp-read-line [data-old] { color: var(--color-status-mismatch-fg); }
   .wp-read-line .wp-reading { font-size: inherit; line-height: inherit; }
   .wp-read-line__wait { flex-basis: 100%; color: var(--color-text-muted); }
@@ -6162,7 +6163,7 @@
    * Panel, opened from Fly; a modal over the screen, a full sheet on a phone
    * with the list first:
    *   .wp-dialog-backdrop + section.wp-events (role=dialog)
-   *     header.wp-events__head > .wp-events__title + .wp-events__read + Close
+   *     header.wp-events__head > .wp-events__title + p.wp-read-line per source + Close
    *     .wp-events__body > .wp-events__lists (two .wp-events__group)
    *                      + figure.wp-events__map (svg: .wp-events__sea,
    *                        .wp-map__land, .wp-events__line[data-kind=connected|route],
@@ -6224,9 +6225,6 @@
   .wp-events[data-starting-style], .wp-events[data-ending-style] { opacity: 0; }
   .wp-events__head { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--space-3); }
   .wp-events__title { margin: 0; font-size: var(--type-title-sm-size); line-height: var(--type-title-sm-leading); font-weight: var(--weight-semibold); }
-  .wp-events__read { margin: var(--space-0-5) 0 0; color: var(--color-text-faint); font-size: var(--type-caption-size); line-height: var(--type-caption-leading); }
-  ul.wp-events__read { display: flex; flex-wrap: wrap; align-items: center; column-gap: var(--space-4); padding: 0; list-style: none; }
-  .wp-events__read > li { display: inline-flex; align-items: center; gap: var(--space-1); }
   .wp-events__body { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: var(--space-5); align-items: start; }
   .wp-events__lists { display: flex; flex-direction: column; gap: var(--space-5); min-width: 0; }
   .wp-events__group { display: flex; flex-direction: column; gap: var(--space-2); }
@@ -6280,7 +6278,7 @@
     }
     .wp-events__body { grid-template-columns: minmax(0, 1fr); }
     .wp-event-airport, .wp-event-item__name { min-height: var(--hit-min); }
-    .wp-events__read .wp-button, .wp-events__acts .wp-button { min-height: var(--hit-min); }
+    .wp-events__acts .wp-button { min-height: var(--hit-min); }
     .wp-event-airport { min-width: var(--hit-min); }
   }
   @media (prefers-reduced-motion: reduce) { .wp-events { transition: none; } }

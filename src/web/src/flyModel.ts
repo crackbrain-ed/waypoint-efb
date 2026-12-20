@@ -2,6 +2,7 @@
 // it has got. Pure: the screen holds only what was picked and typed.
 import { readingWords } from './reading.ts';
 import type { AirlineIdentity, FleetRow, FlightRow, FlownRoute, MadePlan, OfferedAircraft, PlanAsk, Snapshot } from './state.ts';
+import { readTime } from './events.ts';
 import { clock } from './startFields.ts';
 import { isAirline, isOnline, hasPlan, shortDate, simComing, type ScenarioId } from './viewModel.ts';
 import { fold } from './airlineRows.ts';
@@ -36,7 +37,7 @@ export function simAirport(snapshot: Snapshot): string | null {
 /** When the airline's site was read, and that it may be old after half a day. */
 export function readWords(readAt: string, now: string): { words: string; old: boolean } {
   const hours = (Date.parse(now) - Date.parse(readAt)) / 3_600_000;
-  if (hours < 12) return { words: `read ${clock(readAt)}Z`, old: false };
+  if (hours < 12) return { words: `read ${readTime(readAt, now)}`, old: false };
   const days = Math.floor(hours / 24);
   return { words: `read ${days ? `${days} ${days === 1 ? 'day' : 'days'}` : `${Math.floor(hours)} h`} ago, may be old`, old: true };
 }

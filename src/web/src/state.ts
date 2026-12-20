@@ -333,6 +333,10 @@ export interface ProfilesView {
   saved: ProfileChoice[];
   /** What was sent last for this aircraft, 'default' among it. */
   remembered: string | null;
+  /** When SimBrief gave its list. */
+  readAt?: string | null;
+  /** With cantRead: why wayPoint may not ask now, and for how long. */
+  limit?: string | null; limitSeconds?: number;
 }
 
 export interface SetupTool { id: string; found: boolean; ticked: boolean }
@@ -691,7 +695,8 @@ export interface StartOffer {
   /** The pilot's latest SimBrief plan, already made; null when none was read. */
   plan?: MadePlan | null;
   /** What became of the press that looks for that plan; left out before one. */
-  planLook?: { state: 'checking' | 'found' | 'failed'; message: string | null };
+  /** `readAt`: when SimBrief last gave a plan, which stays while it is looked at again. */
+  planLook?: { state: 'checking' | 'found' | 'failed'; message: string | null; readAt?: string | null };
 }
 
 /** `last` is "yyyy-MM-dd". */

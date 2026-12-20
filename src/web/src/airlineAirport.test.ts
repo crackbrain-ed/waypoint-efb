@@ -48,8 +48,8 @@ const warnings = (page: Page) => page.all('.fx-here__warn, .fx-route__warn, .fx-
 test('the row says where the airline has you, from where and when; it is not a field', async () => {
   const { page } = await fly({ at: 'XEXA' });
   assert.match(page.text('.fx-here'), /^Example Air has you atXEXA/);
-  assert.match(page.text('.fx-here__src'), /^from vAMSYSread \d\d:\d\dZ$/);
-  assert.equal(page.all('.fx-here input, .fx-here button').length, 0);
+  assert.match(page.text('.fx-here .wp-read-line'), /^vAMSYS:read \d\d:\d\dZRead again$/);
+  assert.equal(page.all('.fx-here input, .fx-here button:not(.wp-read-line__again)').length, 0);
   assert.match(routeOf(page), /^XEXA.*where Example Air has you/);
   page.unmount();
 });
@@ -109,8 +109,9 @@ test("not read yet: said so, with no flights; an old answer says how old it is",
   assert.deepEqual(warnings(page), []);
   page.unmount();
   ({ page } = await fly({ at: 'XEXA' }, { readAt: '2026-01-08T09:58:00Z' }));
-  assert.equal(page.text('.fx-here__src'), 'from vAMSYSread 2 days ago, may be old');
-  assert.ok(page.find('.fx-here__src[data-old]'));
+  assert.equal(page.text('.fx-here .wp-read-line'), 'vAMSYS:read 2 days ago, may be oldRead again');
+  assert.ok(page.find('.fx-here [data-old]'));
   page.unmount();
   assert.deepEqual(readWords('2026-01-10T09:58:00Z', '2026-01-10T10:00:00Z'), { words: 'read 09:58Z', old: false });
+  assert.deepEqual(readWords('2026-01-09T23:58:00Z', '2026-01-10T00:02:00Z'), { words: 'read 9 Jan 23:58Z', old: false });
 });
