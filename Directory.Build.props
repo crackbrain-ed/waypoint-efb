@@ -5,7 +5,7 @@
     <Version>1.0.8</Version>
     <!-- Raised by one when a version is released again under the same number, back to 1 with a new version. It is the
          fourth part of WayPoint.App.exe's file version and BUILD in src/web/src/version.ts. -->
-    <WayPointBuild>1</WayPointBuild>
+    <WayPointBuild>2</WayPointBuild>
   </PropertyGroup>
   <!-- The same source gives the same files wherever it is built, and no file names the builder's folder: the compiler writes
        this repository as /_/. tools/release/pack.ps1 checks what is packed. -->
