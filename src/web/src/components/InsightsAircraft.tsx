@@ -92,7 +92,6 @@ export function InsightsType({ view, type }: { view: Insights; type: TypeCard })
         </section>
         <Panel id="fuel" title="Fuel burn against plan" icon="fuel"
           measure={['Fuel', { source: 'Nothing readable', age: 'No reading', method: REASON_WORDS[type.fuelReason], stale: false }]}>
-          <p><span className="wp-state" data-state="cant-tell"><Icon name="unknown" />{NO_FUEL}</span></p>
           <p className="wp-panel__reason"><Icon name="unknown" /><span><b>{REASON_WORDS[type.fuelReason]}</b></span></p>
         </Panel>
       </div>

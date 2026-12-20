@@ -172,7 +172,6 @@ function Panels({ debrief, text, probe, onProbe, onMute, onCompare, comparing }:
               <h2 className="wp-panel__title" id="fuel-title"><Icon name="fuel" />Fuel by phase</h2>
             </div>
             <div className="wp-panel__tools">
-              <span className="wp-state" data-state="cant-tell"><Icon name="unknown" />wayPoint doesn't read fuel yet</span>
               <HowMeasured id="measure-fuel" title="Fuel" measure={text.fuel.measure} />
             </div>
           </header>
