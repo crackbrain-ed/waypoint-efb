@@ -14,7 +14,7 @@ internal sealed class ScriptedPages : IPageWindowHost
     public Func<bool> MayShow { get; set; } = () => true;
     /// <summary>wayPoint's own limit on the site, while it lasts.</summary>
     public (string Words, DateTimeOffset At)? Limit;
-    public (string Words, DateTimeOffset At)? Until(Uri start) => Limit;
+    public (string Words, DateTimeOffset At)? Until(Uri start, int keep = 0) => Limit;
     public IReadOnlyList<ScriptedWindow> Windows { get { lock (_windows) return _windows.ToList(); } }
     public ScriptedWindow Window => Windows[^1];
     /// <summary>What was opened so far is left out from here on: the checks of a setup.</summary>

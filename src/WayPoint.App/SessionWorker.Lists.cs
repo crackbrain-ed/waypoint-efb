@@ -5,7 +5,7 @@ using WayPoint.Core.Session;
 
 namespace WayPoint.App;
 
-public enum ListsResult { Ok, SetupNeeded, FlightOpen, ListsChanged, NothingToShow }
+public enum ListsResult { Ok, SetupNeeded, FlightOpen, ListsChanged, NothingToShow, WindowOpen, NotNow }
 
 /// <summary>Wires the reading of the airline's lists to the session's channel. One window per site.</summary>
 public sealed partial class SessionWorker
@@ -13,6 +13,8 @@ public sealed partial class SessionWorker
     /// <summary>The reading of the flights seen last, and whether the events that belong to it are still to be read.</summary>
     private DateTimeOffset? _flightsRead;
     private bool _eventsDue;
+    /// <summary>The pilot pressed for them, so what is held does not serve.</summary>
+    private bool _eventsAgain;
 
     private void WireLists()
     {
@@ -82,17 +84,37 @@ public sealed partial class SessionWorker
         return result;
     });
 
-    public WayPoint.Core.Events.AirlineEventsView? EventsView => _plans?.Events?.View;
+    /// <summary>Waiting for the flights to be read first is part of the reading.</summary>
+    public WayPoint.Core.Events.AirlineEventsView? EventsView => _plans?.Events?.View is not { } view ? null
+        : _eventsDue && _plans.Lists is { Busy: true, Waits: false } ? view with { At = WayPoint.Core.Events.EventsAt.Reading } : view;
 
     /// <summary>
-    /// The airline's events belong to a reading of its flights, which the pilot's press or choice made: they are read once
-    /// after it, while nothing else works on vAMSYS. A sign-in is never asked for here.
+    /// The airline's events, when the pilot opens the panel, or with <paramref name="again"/> presses. No window of the pilot's
+    /// or of the booking is closed for them, and no sign-in is opened.
+    /// </summary>
+    public Task<(ListsResult Result, string? Why)> ReadEventsAsync(bool again) => Command<(ListsResult, string?)>((s, _) =>
+    {
+        var result = MayRead(s, out var site);
+        if (result == ListsResult.FlightOpen && s.CanStart) return (ListsResult.WindowOpen, null);
+        if (result != ListsResult.Ok) return (result, null);
+        if (_plans is not { Events: { } events, Lists: { } lists } plans) return (ListsResult.SetupNeeded, null);
+        if (lists.Waits || plans.Sessions?.Busy(SessionSite.Vamsys) == true) return (ListsResult.WindowOpen, null);
+        if (!lists.Busy) return events.Read(site, again) is { } why ? (ListsResult.NotNow, why) : (ListsResult.Ok, null);
+        // After the flights, in the one window vAMSYS has.
+        if (again || !events.Fresh) (_eventsDue, _eventsAgain) = (true, _eventsAgain || again);
+        return (ListsResult.Ok, null);
+    });
+
+    /// <summary>
+    /// The airline's events are also read once after each reading of its flights, while nothing else works on vAMSYS. A
+    /// sign-in is never asked for here.
     /// </summary>
     private void ReadEvents(FlightSession session)
     {
         if (!_eventsDue || _plans is not { Events: { } events, Lists: { Busy: false } } || MayRead(session, out var site) != ListsResult.Ok) return;
-        _eventsDue = false;
-        events.Read(site);
+        var again = _eventsAgain;
+        (_eventsDue, _eventsAgain) = (false, false);
+        events.Read(site, again);
     }
 
     public Task<ListsResult> ShowListsAsync() => Command((_, _) =>

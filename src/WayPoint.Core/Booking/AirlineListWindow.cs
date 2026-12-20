@@ -54,6 +54,12 @@ public sealed class AirlineListWindow(IPageWindowHost host, TimeProvider clock, 
         get { lock (_gate) return _running is not null; }
     }
 
+    /// <summary>The reading waits for the pilot: its window is shown to them, or asks something of them.</summary>
+    public bool Waits
+    {
+        get { lock (_gate) return _running is { } running && (running.Shown || running.Told != ListsAt.Reading); }
+    }
+
     public AirlineListsView View
     {
         get

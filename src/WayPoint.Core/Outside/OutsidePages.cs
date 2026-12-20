@@ -18,8 +18,8 @@ public sealed class OutsidePages(IPageWindowHost inner, OutsideCalls calls, Time
         : OutsideLimits.Of(address) is OutsideSite.SimBrief ? OutsideSite.SimBriefPage
         : address.Host == FilingAddress.Host ? OutsideSite.VatsimPage : OutsideSite.VamsysPage;
 
-    public (string Words, DateTimeOffset At)? Until(Uri start) =>
-        SiteOf(start) is { } site && calls.Until(site) is { } at ? (OutsideCalls.Words(site, at), at) : null;
+    public (string Words, DateTimeOffset At)? Until(Uri start, int keep = 0) =>
+        SiteOf(start) is { } site && calls.Until(site, keep) is { } at ? (OutsideCalls.Words(site, at), at) : null;
 
     public IPageWindow Open(PageRequest request, Action<PageEnd> ended)
     {
@@ -32,7 +32,15 @@ public sealed class OutsidePages(IPageWindowHost inner, OutsideCalls calls, Time
             ended(PageEnd.Crashed);
             return window;
         }
-        request = request with { Answered = status => calls.Answered(site, status) };
+        var told = request.Answered;
+        request = request with
+        {
+            Answered = status =>
+            {
+                calls.Answered(site, status);
+                told?.Invoke(status);
+            },
+        };
         window.Begin(turn.Wait, () => inner.Open(request, ended));
         return window;
     }

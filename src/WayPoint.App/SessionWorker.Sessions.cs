@@ -129,7 +129,7 @@ public sealed partial class SessionWorker
             plans.AirlineAirport?.Save(null, null);
         }
         // Switched off: a reading under way is not the pilot's wish any more.
-        if (!WayPoint.Core.Booking.AirlinePages.Automatic(settings) && (plans.Lists?.Busy == true || _eventsDue)) StopReading();
+        if (!WayPoint.Core.Booking.AirlinePages.Automatic(settings) && (plans.Lists?.Busy == true || plans.Events?.Busy == true || _eventsDue)) StopReading();
         if (host is null || another) sessions.Forget(SessionSite.Vamsys);
         _sessionHost = host;
         if (!settings.FileForMe || (_sessionId is not null && settings.Vatsim != _sessionId)) sessions.Forget(SessionSite.Vatsim);

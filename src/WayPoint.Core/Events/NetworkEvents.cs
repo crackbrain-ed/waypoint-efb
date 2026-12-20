@@ -11,8 +11,8 @@ public sealed record EventRoute(string From, string To);
 public sealed record NetworkEvent(int Id, string? Type, string Name, string? Link, IReadOnlyList<string> Airports, IReadOnlyList<EventRoute> Routes,
     DateTimeOffset Start, DateTimeOffset End, string? Description);
 
-/// <summary>Where the reading of VATSIM's events stands.</summary>
-public enum EventsAt { None, Reading, Ready, SignedOut, Unreadable, NoAnswer, NoWindow }
+/// <summary>Where a reading of events stands. The page has words for each (src/web/src/events.ts).</summary>
+public enum EventsAt { None, Reading, Ready, SignedOut, Unreadable, NoAnswer, NoWindow, Limited }
 
 /// <summary>What the events feed said: the events, and when they were read. A stored copy keeps its time.</summary>
 public sealed record NetworkEventsRead(IReadOnlyList<NetworkEvent> Events, DateTimeOffset ReadAt);
@@ -60,7 +60,7 @@ public static partial class EventsDocument
             ? r.EnumerateArray().Select(x => (Text(x, "departure")?.ToUpperInvariant(), Text(x, "arrival")?.ToUpperInvariant()))
                 .Where(x => IsIcao(x.Item1) && IsIcao(x.Item2)).Select(x => new EventRoute(x.Item1!, x.Item2!)).Distinct().ToList()
             : [];
-        var link = Text(e, "link") is { } l && Uri.TryCreate(l, UriKind.Absolute, out var u) && u.Scheme == Uri.UriSchemeHttps ? u.ToString() : null;
+        var link = Text(e, "link") is { } l && Uri.TryCreate(l, UriKind.Absolute, out var u) && u.Scheme == Uri.UriSchemeHttps && u.UserInfo == "" ? u.ToString() : null;
         var description = Text(e, "short_description") is { } d ? Plain(d) : null;
         return new(id, Text(e, "type"), Cut(name, 120), link, airports, routes, start, end, description is { Length: > 0 } ? Cut(description, 400) : null);
     }
@@ -128,46 +128,65 @@ public static class EventRules
 
 /// <summary>
 /// The events feed as wayPoint holds it: read at most once an hour, with a stored copy on disk that keeps its time,
-/// so the age can be shown. A failed read keeps the copy; with none, nothing is shown.
+/// so the age can be shown. A failed read keeps the copy and is tried once more after a minute, then hourly.
 /// </summary>
 public sealed class NetworkEventsCache(IVatsimEventsSource source, TimeProvider clock, string? file, Action<string>? log = null)
 {
     public static readonly TimeSpan Every = TimeSpan.FromHours(1);
+    public static readonly TimeSpan AfterFailure = TimeSpan.FromMinutes(1);
 
     private readonly SemaphoreSlim _one = new(1, 1);
     private NetworkEventsRead? _held;
-    private DateTimeOffset? _tried;
+    /// <summary>No reading by itself before it.</summary>
+    private DateTimeOffset _next = DateTimeOffset.MinValue;
+    private int _tries, _failures;
     private bool _loaded;
     private EventsAt _at = EventsAt.None;
 
     public (EventsAt At, NetworkEventsRead? Read) Held => (_at, _held);
 
-    /// <summary>Reads again when the last try is older than <see cref="Every"/>; otherwise serves what is held.</summary>
+    /// <summary>Reads again when it is time to; otherwise serves what is held.</summary>
     public async Task<(EventsAt At, NetworkEventsRead? Read)> GetAsync(CancellationToken ct)
     {
         await _one.WaitAsync(ct);
         try
         {
             Load();
-            var now = clock.GetUtcNow();
-            if (_tried is { } tried && now - tried < Every) return (_at, _held);
-            if (_tried is null && _held is { } copy && now - copy.ReadAt < Every) return (_at = EventsAt.Ready, _held);
-            _tried = now;
-            switch (await source.ReadEventsAsync(ct))
-            {
-                case VatsimRead<NetworkEventsRead>.Got got:
-                    _held = got.Value;
-                    _at = EventsAt.Ready;
-                    Save(got.Value);
-                    break;
-                default:
-                    _at = _held is null ? EventsAt.NoAnswer : EventsAt.Ready;
-                    log?.Invoke("VATSIM events: no answer");
-                    break;
-            }
+            if (clock.GetUtcNow() >= _next) await Read(ct);
             return (_at, _held);
         }
         finally { _one.Release(); }
+    }
+
+    /// <summary>The pilot's press: reads now. One under way serves.</summary>
+    /// <returns>False: no answer. What was held stays.</returns>
+    public async Task<bool> ReadAsync(CancellationToken ct)
+    {
+        var tries = Volatile.Read(ref _tries);
+        await _one.WaitAsync(ct);
+        try
+        {
+            Load();
+            if (tries == _tries) await Read(ct);
+            return _failures == 0;
+        }
+        finally { _one.Release(); }
+    }
+
+    // Callers hold _one.
+    private async Task Read(CancellationToken ct)
+    {
+        _tries++;
+        _failures++;
+        _next = clock.GetUtcNow() + (_failures == 1 ? AfterFailure : Every);
+        if (await source.ReadEventsAsync(ct) is VatsimRead<NetworkEventsRead>.Got got)
+        {
+            (_held, _at, _failures, _next) = (got.Value, EventsAt.Ready, 0, clock.GetUtcNow() + Every);
+            Save(got.Value);
+            return;
+        }
+        _at = _held is null ? EventsAt.NoAnswer : EventsAt.Ready;
+        log?.Invoke("VATSIM events: no answer");
     }
 
     private void Load()
@@ -177,7 +196,7 @@ public sealed class NetworkEventsCache(IVatsimEventsSource source, TimeProvider 
         if (file is null || !File.Exists(file)) return;
         try
         {
-            if (EventsDocument.Restore(File.ReadAllText(file)) is { } copy) (_held, _at) = (copy, EventsAt.Ready);
+            if (EventsDocument.Restore(File.ReadAllText(file)) is { } copy) (_held, _at, _next) = (copy, EventsAt.Ready, copy.ReadAt + Every);
         }
         catch (IOException) { log?.Invoke("VATSIM events: the stored copy can't be read"); }
     }

@@ -32,7 +32,12 @@ public sealed record EventsLook(bool Ready, string Path, bool SignIn, bool Robot
     public static EventsLook Checking(Uri address) => new(true, address.AbsolutePath, false, true, [], false, "", []);
 }
 
-public sealed record AirlineEventsView(EventsAt At, DateTimeOffset? ReadAt, IReadOnlyList<AirlineEvent> Events);
+/// <param name="At">How the latest reading ended. A failed one keeps the events read before, with their time.</param>
+public sealed record AirlineEventsView(EventsAt At, DateTimeOffset? ReadAt, IReadOnlyList<AirlineEvent> Events)
+{
+    /// <summary>What wayPoint's own limit held back, and until when.</summary>
+    public string? Limit { get; init; }
+}
 
 /// <summary>The words of the events pages turned into values. Pure.</summary>
 public static partial class EventText
@@ -168,7 +173,7 @@ public static partial class EventText
 
     /// <summary>The event's page, on the airline's own host only.</summary>
     private static string? Link(string href, Uri origin) =>
-        Uri.TryCreate(origin, href, out var u) && (u.Scheme == Uri.UriSchemeHttps || u.IsLoopback) && u.Host == origin.Host ? u.GetLeftPart(UriPartial.Path) : null;
+        Uri.TryCreate(origin, href, out var u) && (u.Scheme == Uri.UriSchemeHttps || u.IsLoopback) && u is { UserInfo: "" } && u.Host == origin.Host ? u.GetLeftPart(UriPartial.Path) : null;
 
     private static string Cut(string text, int most) => text.Length <= most ? text : text[..most];
 }
