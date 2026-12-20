@@ -67,8 +67,10 @@ public sealed partial class SessionWorker
     public Task<(ListsResult Result, OutsideHold? Held)> ReadListsAsync(bool again) => Command<(ListsResult, OutsideHold?)>((s, _) =>
     {
         var result = MayRead(s, out var site);
-        // A jumpseat is done only once a reading says where it went: that one always may.
-        return result == ListsResult.Ok && _plans!.Lists!.Read(site, again, TakeVamsysWindow, needed: _pressed is not null) is { } held
+        // A jumpseat is done only once a reading says where it went: that one always may, and so may one its words ask the pilot for.
+        var needed = _pressed is not null || _jumpseat?.At is JumpseatAt.Refused or JumpseatAt.Unknown or JumpseatAt.Several or JumpseatAt.BookingOpen
+            or JumpseatAt.NoButton or JumpseatAt.UnknownPage or JumpseatAt.NoWindow;
+        return result == ListsResult.Ok && _plans!.Lists!.Read(site, again, TakeVamsysWindow, needed: needed) is { } held
             ? (ListsResult.TooEarly, held) : (result, null);
     });
 

@@ -20,11 +20,13 @@ public sealed class JumpseatRoutesTests
         public readonly ScriptedPages Pages = new();
         /// <summary>Where vAMSYS has the pilot; null: it does not say. Submit moves them when it works.</summary>
         public volatile string? At = "XEXB";
-        public volatile bool Works = true, Known = true, SignedOut, SaysSo, Listless, Declines, Slow;
+        public volatile bool Works = true, Known = true, SignedOut, SaysSo, Listless, Declines, Slow, Booking, Boxless;
         /// <summary>The username in the page's header: the airline the site is open at.</summary>
         public volatile string? Pilot = Mark;
         public const string Mark = "MARK777";
         public volatile string? Message;
+        /// <summary>Airports the list offers for what was typed; with any, none is chosen yet.</summary>
+        public volatile int Matches;
         public Action Pressing = () => { };
 
         public static async Task<Airline> Open(TempFolder? folder = null, bool read = true, OutsideCalls? outside = null, string? pin = null)
@@ -59,10 +61,10 @@ public sealed class JumpseatRoutesTests
                 {
                     new { to = "XEXD", from = now, flight = "XMP12", @operator = "Example Air", types = "XTWN", departs = "10:05", arrives = "12:05", duration = "2:00", days = "Daily", zones = new[] { "UTC" } },
                 },
-                passengers = (string?)null, level = (string?)null, alternate = (string?)null, aircraft = Array.Empty<string>(), chosen = "XEXA", choices = (int?)null,
+                passengers = (string?)null, level = (string?)null, alternate = (string?)null, aircraft = Array.Empty<string>(), chosen = Matches > 0 ? null : "XEXA", choices = (int?)null,
                 cards = Array.Empty<object>(), lines = new[] { "Events" },
                 // As the jumpseat is.
-                booking = false, buttons = 1, box = !(pressed && (Works || SaysSo)), known = Known, at = now ?? "XEXB", search = false, loading = false, options = 0, matches = 0,
+                booking = Booking, buttons = Boxless ? 0 : 1, box = !Boxless && !(pressed && (Works || SaysSo)), known = Known, at = now ?? "XEXB", search = Matches > 0, loading = false, options = Matches, matches = Matches,
                 messages = pressed && Message is { } m ? new[] { m } : [], arrived = pressed && SaysSo ? "XEXA" : null, menu = pressed && SaysSo ? "XEXA" : now,
             };
         }
@@ -532,6 +534,48 @@ public sealed class JumpseatRoutesTests
         await a.Until("done");
         // The press took its turn.
         Assert.NotNull(calls.Until(OutsideSite.VamsysJumpseat));
+    }
+
+    /// <summary>Each of them tells the pilot to press "Read vAMSYS again" (jumpseat.ts).</summary>
+    [Theory]
+    [InlineData("refused")]
+    [InlineData("unknown")]
+    [InlineData("several")]
+    [InlineData("bookingOpen")]
+    [InlineData("noButton")]
+    [InlineData("unknownPage")]
+    [InlineData("noWindow")]
+    public async Task With_few_turns_left_the_press_that_a_jumpseat_asks_for_still_reads(string at)
+    {
+        var clock = new ManualClock();
+        var calls = new OutsideCalls(null, clock, _ => { });
+        await using var a = await Airline.Open();
+        if (at == "refused") (a.Works, a.Message) = (false, "Invented refusal");
+        if (at == "unknown") a.Pressing = () => { if (a.Submits > 0) a.Pilot = "OTHER42"; };
+        if (at == "several") a.Matches = 2;
+        a.Booking = at == "bookingOpen";
+        a.Boxless = at == "noButton";
+        a.Declines = at == "unknownPage";
+        a.Pages.Unavailable = at == "noWindow";
+        for (var i = 0; i < 54; i++)
+        {
+            calls.Take(OutsideSite.VamsysPage);
+            clock.Advance(TimeSpan.FromSeconds(2));
+        }
+        a.Pages.Counted = calls;
+        await a.Begin();
+        if (at == "unknown")
+        {
+            await a.For(() => Task.FromResult(a.Submits == 1 ? "pressed" : null), "pressed");
+            a.Windows[0].Request.Hidden!();
+        }
+        await a.Until(at);
+        await a.Ready();
+        a.Pages.Unavailable = false;
+        var taken = calls.Today()[OutsideSite.VamsysPage];
+        Assert.InRange(taken, 55, 56);
+        Assert.Equal(HttpStatusCode.Accepted, (await a.Host.Post("/api/airline/read", new { again = true })).Item1);
+        Assert.Equal(taken + 1, calls.Today()[OutsideSite.VamsysPage]);
     }
 
     [Fact]
