@@ -15,7 +15,7 @@ public enum CommandResult
     Ok, NotInterrupted, QuestionChanged, StoreUnavailable, BadCode, SameAirports, UnknownScenario, FlightOpen, NoFlight, NotCompleted,
     SetupNeeded, NoAsk, AskClosed, ReadRefused, NotPlanFlight, NoFilingLink, NotOnlineFlight,
     BadRegistration, BadType, BadCallsign, BadDeparture, NotCancellable, NotOpen, ClosingOver, PegasusOver, VPilotOver, UnknownSite, SwitchOff,
-    BadGoal, GoalsNotYet, CoachingChanged, BadTopic, NotOnline, NoticeOver, BookingBusy, ToolNotFound, ToolNotStarted, NothingHeld, AwayOver,
+    BadGoal, GoalsNotYet, CoachingChanged, BadTopic, NotOnline, NoticeOver, BookingBusy, FilingBusy, Jumpseating, ToolNotFound, ToolNotStarted, NothingHeld, AwayOver,
 }
 
 /// <summary>Start as the page sends it. Codes are taken as they are: nothing is repaired.</summary>
@@ -552,7 +552,7 @@ public sealed partial class FlightSession
         if (unfinished is not { } flight) return;
         var saved = flight.LastSavedAt ?? flight.StartedAt;
         _recorder.Begin(flight, saved, stored: true);
-        _flight = flight;
+        (_flight, _takenUp) = (flight, flight.Id);
         // A retry not yet used does not outlive the run: after a restart only a new "Try again" may press.
         if (flight.State.Booking is { RetryAt: not null } retry)
         {
@@ -564,7 +564,7 @@ public sealed partial class FlightSession
         {
             // Kept, to wait for the aircraft, for either of two reasons: Create Booking was pressed or the booking seen,
             // so it must never be pressed again; or its programs were being started, so none is started twice.
-            var booked = flight.State.Booking is { } booking && (booking.PressedAt ?? booking.BookedAt) is not null;
+            var booked = flight.State.Booking is not null;
             var started = flight.State.Starts is not null && !heldActive;
             // The same for a filing pressed and a connect used: neither is ever done twice.
             var used = flight.State.Filing?.PressedAt is not null || flight.State.VPilot?.ConnectUsedAt is not null;
@@ -1195,6 +1195,8 @@ public sealed partial class FlightSession
         if (state.AirborneSeen) _detector?.MarkAirborne();
         if (correct) _detector?.Correct(correction);
         _recorder.Stored(now);
+        // Nobody followed the connection while the question was open.
+        _takenUp = flight.Id;
         return true;
     }
 
@@ -1350,6 +1352,7 @@ public sealed partial class FlightSession
             Recent())
         {
             Setup = SetupBriefOf(), Tools = ToolStates(), Offer = OfferAt(now), Closing = _closing, Pegasus = PegasusView(), Sessions = _sessions, AppNotices = _appNotices, Lists = WayPoint.Core.Booking.AirlinePages.Automatic(Settings) ? _lists : null, AirlineAirport = _airlineAirport,
+            Jumpseat = WayPoint.Core.Booking.AirlinePages.Automatic(Settings) ? _jumpseat : null,
             Wallpaper = WallpaperNow(), Look = LookNow(), UnsentReport = _unsentReport, StillConnected = _stillConnected,
         };
     }
@@ -1445,7 +1448,7 @@ public sealed partial class FlightSession
             OffSince = _off.View(quiet),
             Atc = AtcView(now),
             CanStepAway = MayLeave(now),
-            Away = AwayViewOf(flight, now),
+            Away = AwayViewOf(flight, quiet && HoldsAsk(), now),
             Twin = TwinOf(flight.Id),
             SimBriefProfile = flight is { Status: FlightStatus.Open, State.Pick: { Airframe: { } id } pick } ? pick.ProfileName ?? id : null,
         };

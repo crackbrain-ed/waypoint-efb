@@ -13,7 +13,7 @@ function Seen({ lead, icon, label, value, line }: { lead?: boolean; icon: string
       <span className="wp-vital__label"><Icon name={icon} />{label}</span>
       <span className={lead && value ? 'wp-vital__value wp-vital__value--words' : 'wp-vital__value'}>
         {value ? <>{value.text}{value.unit && <span className="wp-vital__unit">{value.unit}</span>}</>
-          : <span className="wp-vital__flag"><Icon name="unknown" />Can't tell</span>}
+          : <span className="wp-vital__flag"><Icon name="unknown" />Not recorded</span>}
       </span>
       {line && <p className="wp-vital__plan">{line}</p>}
     </div>

@@ -34,9 +34,10 @@ export function Answer({ debrief }: { debrief: Debrief }) {
   const gate = debrief.gates.find((g) => g.feet === 500);
   const note = debrief.notes.find((n) => n.kind === 'try') ?? debrief.notes[0];
   const told = note ? noteText(note) : null;
-  // Every value has one shape, told or not: a figure, or the icon and "Can't tell" in its place.
-  const figure = (text: string | null) => (
-    <span className="wp-answer__value" data-state={text === null ? 'unknown' : undefined}>{text ?? <><Icon name="unknown" />Can't tell</>}</span>
+  // Every value has one shape, told or not: a figure, or the icon and why there is none.
+  const unread = debrief.figures.readable ? 'Not recorded' : 'Not known';
+  const figure = (text: string | null, none = unread) => (
+    <span className="wp-answer__value" data-state={text === null ? 'unknown' : undefined}>{text ?? <><Icon name="unknown" />{none}</>}</span>
   );
   return (
     <div className="wp-answer">
@@ -52,7 +53,7 @@ export function Answer({ debrief }: { debrief: Debrief }) {
         </div>
         <div className="wp-answer__item">
           <dt>Stable at 500 ft</dt>
-          <dd>{figure(gate?.stable == null ? null : gate.stable ? 'Yes' : 'No')}</dd>
+          <dd>{figure(gate?.stable == null ? null : gate.stable ? 'Yes' : 'No', 'Not judged')}</dd>
         </div>
       </dl>
       {told && <p className="wp-answer__coach"><Icon name={told.icon} /><span><b>{told.kicker}.</b> {told.line}</span></p>}
@@ -158,7 +159,7 @@ function Panels({ debrief, text, probe, onProbe, onMute, onCompare, comparing }:
             <div key={fact.name}>
               <dt>{fact.name}</dt>
               <dd data-state={fact.at ? undefined : 'unknown'}>
-                {fact.at ?? <><Icon name="unknown" />Can't tell</>}{fact.small && <small>{fact.small}</small>}
+                {fact.at ?? <><Icon name="unknown" />{debrief.figures.readable ? 'Not recorded' : 'Not known'}</>}{fact.small && <small>{fact.small}</small>}
               </dd>
             </div>
           ))}
@@ -172,7 +173,6 @@ function Panels({ debrief, text, probe, onProbe, onMute, onCompare, comparing }:
               <h2 className="wp-panel__title" id="fuel-title"><Icon name="fuel" />Fuel by phase</h2>
             </div>
             <div className="wp-panel__tools">
-              <span className="wp-state" data-state="cant-tell"><Icon name="unknown" />Can't tell</span>
               <HowMeasured id="measure-fuel" title="Fuel" measure={text.fuel.measure} />
             </div>
           </header>
@@ -182,7 +182,7 @@ function Panels({ debrief, text, probe, onProbe, onMute, onCompare, comparing }:
               {text.fuel.planned.map((fact) => (
                 <div key={fact.name}>
                   <dt>{fact.name}</dt>
-                  <dd className="wp-plan-value"><span className="wp-vital__flag">plan</span>{fact.value}</dd>
+                  <dd className="wp-plan-value">{fact.value === null ? 'Not on the plan' : <><span className="wp-vital__flag">plan</span>{fact.value}</>}</dd>
                 </div>
               ))}
             </dl>

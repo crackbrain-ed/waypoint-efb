@@ -92,7 +92,8 @@ public sealed partial class PlanSessionTests
         var at = At(_t);
         VPilot(Off);
         Assert.Equal(at, Flight(_t).OffSince);
-        Assert.Equal(("You are off VATSIM", $"The connection ended at {at.UtcDateTime:HH:mm}Z. wayPoint can't tell why."), (OffAlert!.Title, OffAlert.Body));
+        Assert.Equal(("You are off VATSIM", $"The connection ended at {at.UtcDateTime:HH:mm}Z. wayPoint doesn't see why. Reconnect or stay off on the flight page."),
+            (OffAlert!.Title, OffAlert.Body));
         // The feed still shows the pilot for a while: the plugin's word counts.
         Feed(Pilot());
         Assert.NotNull(Flight(_t).OffSince);
@@ -158,7 +159,7 @@ public sealed partial class PlanSessionTests
     }
 
     [Fact]
-    public void Before_off_blocks_and_never_connected_it_says_nothing_then_or_later()
+    public void Never_connected_or_not_filed_before_off_blocks_it_says_nothing_then_or_later()
     {
         Online();
         VPilot(Off);

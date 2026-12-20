@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { compose } from '../../../design-system/wallpapers/aircraft/compose.mjs';
 import type { Snapshot, StageId, Wallpaper } from './state.ts';
-import { aircraftFor, bookedType, phaseFor, place, resolve, sceneDataUrl, type Phase, type Slot, type Types } from './wallpaperAircraft.ts';
+import { aircraftFor, bookedType, phaseFor, place, resolve, resolveKnown, sceneDataUrl, type Phase, type Slot, type Types } from './wallpaperAircraft.ts';
 
 const dir = new URL('../../../design-system/wallpapers/', import.meta.url);
 const text = (path: string) => readFileSync(new URL(path, dir), 'utf8');
@@ -44,10 +44,15 @@ test('the parity set holds a contrail, gear, a planform, a trail, a turboprop an
 
 test('resolve: the type, a relative, a family, the fallback', () => {
   for (const [code, id] of [['B739', 'b738'], ['A332', 'a333'], ['DH8C', 'dh8d'], ['C208', 'generic-turboprop'], ['MD82', 'generic-regional'],
-    ['IL96', 'generic-quad'], ['B77F', 'generic-widebody'], ['ZZZZ', 'generic-narrowbody'], ['a20n', 'a20n']]) {
+    ['IL96', 'generic-quad'], ['B77F', 'generic-widebody'], ['ZZZZ', 'generic-narrowbody'], ['B734', 'generic-narrowbody'], ['BCS3', 'generic-narrowbody'], ['a20n', 'a20n']]) {
     assert.equal(resolve(code, types).id, id, code);
   }
   assert.equal(resolve(null, types).id, types.fallback);
+});
+
+test('resolveKnown: the same drawing as resolve, and null where that falls back', () => {
+  for (const code of [...Object.keys(types.icao), 'B734', 'BCS3', 'C208', 'IL96', 'a20n']) assert.deepEqual(resolveKnown(code, types), resolve(code, types), code);
+  for (const code of ['ZZZZ', 'XTWN', '', null, undefined]) assert.equal(resolveKnown(code, types), null, String(code));
 });
 
 test('every slot has its fields and its scene holds the marker', () => {

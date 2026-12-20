@@ -95,6 +95,8 @@
 .fx-row--quiet { grid-template-columns: auto minmax(0, 1fr) auto; color: var(--color-text-muted); cursor: default; }
 .fx-row--quiet:hover { background: transparent; }
 .fx-row--quiet > .wp-icon { width: var(--icon-size-md); height: var(--icon-size-md); color: var(--color-text-faint); }
+/* The ring takes the icon's room, so the words do not move when the read ends. */
+.fx-row--quiet > .wp-reading__ring { margin: calc((var(--icon-size-md) - var(--icon-size-xs)) / 2); }
 
 /* ---------- the pass ---------- */
 .fx-pass {
@@ -265,16 +267,8 @@
 .fx-pass--flight { margin-bottom: var(--space-6); }
 
 
-/* ---------- events first (step 6m): the chips over the list, and the panel's link ---------- */
+/* ---------- events first (step 6m): the chips over the list ---------- */
 .fx-filters { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
-.fx-filters__open {
-  display: inline-flex; align-items: center; gap: var(--space-1); margin-left: auto;
-  min-height: var(--control-h-sm); padding: 0 var(--space-1);
-  border: 0; background: none; color: var(--color-accent-text);
-  font: inherit; font-size: var(--type-label-size); cursor: pointer;
-}
-.fx-filters__open:hover { text-decoration: underline; }
-.fx-filters__open .wp-icon { width: var(--icon-size-sm); height: var(--icon-size-sm); }
 /* ---------- phone: what is picked first, then the pass; Dispatch is in the strip at the foot ---------- */
 @media (max-width: 600px) {
   .fx-strip { margin-inline: calc(var(--space-3) * -1); padding-inline: var(--space-3); }
@@ -297,7 +291,7 @@
   .fx-acpick { width: calc(100vw - var(--space-8)); }
 }
 @media (max-width: 600px) {
-  .fx-filters .fx-chip, .fx-filters__open { min-height: var(--hit-min); }
+  .fx-filters .fx-chip { min-height: var(--hit-min); }
   .wp-pass-events { padding: 0 var(--space-4) var(--space-3); }
 }
 /* ---------- a tablet: the pass under the fields once the two do not fit side by side; the pass's words wrap ---------- */
@@ -327,8 +321,11 @@
 
 /* ---------- how you fly: a card for each kind of flight, with its own network switch ---------- */
 .fx-how { display: flex; flex-direction: column; gap: var(--space-2); }
-.fx-how__head { display: flex; align-items: baseline; justify-content: space-between; gap: var(--space-3); }
-.fx-how__hint { margin: 0; color: var(--color-text-muted); font-size: var(--type-label-size); line-height: var(--type-label-leading); text-align: right; }
+.fx-how__head { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); }
+/* The way into the events: at the end of the row, always there. */
+.fx-events { flex: none; margin-left: auto; }
+.fx-how__hint + .fx-events { margin-left: 0; }
+.fx-how__hint { margin: 0 0 0 auto; color: var(--color-text-muted); font-size: var(--type-label-size); line-height: var(--type-label-leading); text-align: right; }
 .fx-cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-3); }
 .fx-card {
   position: relative; box-sizing: border-box; display: flex; align-items: center; justify-content: space-between; gap: var(--space-2);
@@ -362,14 +359,11 @@
 .fx-how[data-locked] .fx-card:not([data-chosen]) { opacity: var(--opacity-disabled); }
 
 /* ---------- where the airline has the pilot: read, so it has no box ---------- */
-.fx-here { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: var(--space-1) var(--space-3); }
+.fx-here { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: var(--space-1) var(--space-3); }
 .fx-here__main { display: flex; flex-direction: column; min-width: 0; }
-.fx-here__cap, .fx-here__src { color: var(--color-text-faint); font-size: var(--type-caption-size); line-height: var(--type-caption-leading); }
+.fx-here__cap { color: var(--color-text-faint); font-size: var(--type-caption-size); line-height: var(--type-caption-leading); }
 .fx-here__apt { display: flex; align-items: baseline; gap: var(--space-2); min-width: 0; color: var(--color-text-muted); font-size: var(--type-body-size); line-height: var(--type-title-sm-leading); }
 .fx-here__apt b { color: var(--color-text); font-family: var(--font-mono); font-size: var(--type-title-sm-size); font-weight: var(--weight-semibold); }
-.fx-here__src { max-width: var(--width-tile-min); text-align: right; }
-.fx-here__src b { display: block; color: var(--color-text-muted); font-weight: var(--weight-medium); }
-.fx-here__src[data-old] { color: var(--color-status-mismatch-fg); }
 .fx-here__warn {
   grid-column: 1 / -1; display: flex; align-items: flex-start; gap: var(--space-2); margin: 0; padding: var(--space-1) var(--space-3);
   border: var(--border-width) solid var(--color-status-mismatch-border); border-radius: var(--radius-md);
@@ -377,6 +371,12 @@
 }
 .fx-here__warn .wp-icon { flex: none; width: var(--icon-size-sm); height: var(--icon-size-sm); }
 .fx-here__warn b { font-family: var(--font-mono); font-weight: var(--weight-semibold); }
+/* The jumpseat, under the row: what wayPoint does or found, then the presses. */
+.fx-here__says { grid-column: 1 / -1; margin: 0; color: var(--color-text-muted); font-size: var(--type-label-size); line-height: var(--type-label-leading); }
+.fx-here__says b { color: var(--color-text); font-family: var(--font-mono); font-weight: var(--weight-semibold); }
+.fx-here__acts { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
+.fx-here > .wp-airport-field { grid-column: 1 / -1; }
+@media (max-width: 600px) { .fx-here__acts .wp-button { min-height: var(--hit-min); } }
 .fx-route__warn { display: inline-flex; align-items: center; gap: var(--space-1); color: var(--color-status-mismatch-fg); font-size: var(--type-caption-size); line-height: var(--type-caption-leading); }
 .fx-route__warn .wp-icon { width: var(--icon-size-xs); height: var(--icon-size-xs); }
 .fx-go__sub[data-warn] { color: var(--color-status-mismatch-fg); }
@@ -479,6 +479,7 @@ button.fx-recent__item:hover { background: var(--color-surface-hover); }
 }
 @media (max-width: 600px) {
   .fx-how__hint { display: none; }
+  .fx-how__hint + .fx-events { margin-left: auto; min-height: var(--hit-min); }
   .fx-card { padding: 0; }
   .fx-card__pick { flex-direction: column; justify-content: center; gap: var(--space-1); padding: var(--space-2); text-align: center; }
   .fx-card__name { align-items: center; }
@@ -575,7 +576,7 @@ button.fx-step__row:hover { background: var(--color-surface-hover); }
 .fx-step[data-tone="failed"] > .fx-step__row > .fx-step__word { color: var(--color-danger-fg); }
 .fx-step[data-tone="failed"] > .fx-step__row > .fx-step__mark { border-color: transparent; background: var(--color-danger-solid); color: var(--color-text-on-danger); }
 .fx-step[data-tone="done"] { background: var(--color-status-ok-bg); border-color: var(--color-status-ok-border); }
-.fx-step__say { margin: 0; font-size: var(--type-body-lg-size); line-height: var(--type-body-lg-leading); text-wrap: pretty; }
+.fx-step__say { margin: 0; color: inherit; font-size: var(--type-body-lg-size); line-height: var(--type-body-lg-leading); text-wrap: pretty; }
 .fx-step__say b { font-family: var(--font-mono); font-weight: var(--weight-semibold); }
 .fx-step__do { position: relative; display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); }
 .fx-step__do .wp-button, .fx-foot .wp-button { font-size: var(--type-body-lg-size); }

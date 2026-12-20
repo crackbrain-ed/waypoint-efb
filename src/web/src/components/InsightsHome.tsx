@@ -105,7 +105,7 @@ function Focus({ view, calls }: { view: Insights; calls: CoachingCalls }) {
           <p className="wp-goal__name">{goalName(goal)}</p>
           <div className="wp-goal__row">
             <p className="wp-goal__progress">
-              {!goal.last.length ? "Can't tell yet" : goal.met ? `${goal.met} of your last ${goal.last.length}` : `Not yet in your last ${goal.last.length}`}
+              {!goal.last.length ? goal.unjudged ? 'Not known yet' : 'Not enough flights yet' : goal.met ? `${goal.met} of your last ${goal.last.length}` : `Not yet in your last ${goal.last.length}`}
             </p>
             <Squares last={goal.last} />
           </div>
@@ -128,12 +128,12 @@ export function InsightsHome({ view, onSub, calls }: { view: Insights; onSub: (s
   const block = you.blockMinutes, median = you.rate.last10;
   const beside = (text: string) => (text ? ` (${text})` : '');
   const evening = view.evenings.median;
-  const pushback = evening.value === null ? "Dispatch to pushback: can't tell"
+  const pushback = evening.value === null ? 'Dispatch to pushback: not known'
     : evening.counted < 2 ? `Dispatch to pushback: 1 evening told${beside(untold(evening))}`
     : `Median ${blockText(evening.value)} to pushback${beside(untold(evening))}`;
   const rows: [Sub['tab'], string, string, string, string][] = [
-    ['you', 'user', 'You', `${plural(view.flights, 'flight')}, ${block.value === null ? "block time: can't tell" : `${hoursText(block.value)} h${beside(untold(block))}`}`,
-      median.value === null ? "Landing rate: can't tell" : `Median landing rate ${Math.round(median.value)} ft/min${beside(untold(median))}`],
+    ['you', 'user', 'You', `${plural(view.flights, 'flight')}, ${block.value === null ? 'block time not known' : `${hoursText(block.value)} h${beside(untold(block))}`}`,
+      median.value === null ? 'Landing rate not known' : `Median landing rate ${Math.round(median.value)} ft/min${beside(untold(median))}`],
     ['aircraft', 'plane', 'Aircraft', `${plural(view.types.length, 'type')}, ${plural(registrations, 'airframe')}`,
       view.types[0]?.name ? `Mostly the ${view.types[0].name}` : ''],
     ['airports', 'globe', 'Airports and routes',

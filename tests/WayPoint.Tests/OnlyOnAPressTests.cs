@@ -112,6 +112,29 @@ public sealed class OnlyOnAPressTests
     }
 
     [Fact]
+    public async Task No_jumpseat_begins_by_itself_where_vAMSYS_has_the_pilot_at_another_airport_than_the_aircraft()
+    {
+        await using var e = await Evening.Open();
+        await e.Host.Setup("airline/window", new { on = true });
+        e.Pages.Says = a => new
+        {
+            ready = true, origin = 1, path = a.AbsolutePath, signIn = false, robot = false, listRead = true, more = false, pageSize = false, mark = "1", from = (string?)null, pilot = "EXA0000",
+            rows = new[] { new { to = "XEXD", from = "XEXB", flight = "XMP12", @operator = "Example Air", types = "XTWN", departs = "10:05", arrives = "12:05", duration = "2:00", days = "Daily", zones = new[] { "UTC" } } },
+            passengers = (string?)null, level = (string?)null, alternate = (string?)null, aircraft = Array.Empty<string>(), chosen = (string?)null, choices = (int?)null,
+        };
+        await e.Host.Post("/api/airline/read", new { again = true });
+        for (var i = 0; (await e.Host.Http.GetFromJsonAsync<JsonElement>("/api/airline/lists")).GetProperty("at").GetString() != "ready"; i++)
+        {
+            Assert.True(i < 300);
+            await Task.Delay(100);
+        }
+        await e.Pass(30);
+        Assert.Equal("XEXB", (await e.Host.State()).GetProperty("airlineAirport").GetProperty("icao").GetString());
+        Assert.DoesNotContain(e.Pages.Windows, w => w.Request.Title.StartsWith("Jumpseat", StringComparison.Ordinal));
+        Assert.False((await e.Host.State()).TryGetProperty("jumpseat", out _));
+    }
+
+    [Fact]
     public void The_switch_is_the_one_gate()
     {
         Assert.True(AirlinePages.Automatic(Plans.Off with { BookForMe = true, Airline = AirlineSite.Parse("airline.example") }));
@@ -143,6 +166,13 @@ public sealed class OnlyOnAPressTests
         await e.Pass(5);
         await Looked();
         await Task.Delay(1200);
+        e.NoAirlinePage();
+        // The flights read and vAMSYS elsewhere than the aircraft: no jumpseat comes of it, for as long as it stays so.
+        await e.Host.Command((s, now) => { s.AirlineAirportSeen(new("XEXC", now)); return true; });
+        await e.Pass(60);
+        await Looked();
+        await e.Host.Command((_, _) => true);
+        Assert.False((await e.Host.State()).TryGetProperty("jumpseat", out _));
         e.NoAirlinePage();
         // Another kind of flight opens none either.
         await e.Dispatch("simbriefOffline");

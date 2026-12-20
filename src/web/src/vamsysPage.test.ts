@@ -132,7 +132,7 @@ const line = (page: Page) => page.find('.wp-ask__line').firstChild!.textContent!
 const bar = (page: Page) => [page.text('.wp-ask__title'), line(page), page.text('.wp-ask__close'),
   page.all('.wp-ask__actions button').map((b) => b.textContent!.trim()).join(', ')];
 
-const pegasus = "Sign in (this signs out your other PCs), then start the flight. wayPoint can't press this for you: Pegasus has no way in.";
+const pegasus = 'In Pegasus press Next, then Start Flight.';
 
 test('each airline ask says its own words', () => {
   const booking = (network: string) => ['Book your flight in vAMSYS',
@@ -148,8 +148,8 @@ test('each airline ask says its own words', () => {
     ['vamsys-refresh', ['Refresh Pegasus, your booking is ready', 'In Pegasus press refresh, so your booking shows.',
       "wayPoint can't see it: press Done", 'Not this time, Done']],
     ['vamsys-pegasus-start', ['Start the flight in Pegasus', pegasus, 'wayPoint will see it', 'Not this time, Done']],
-    ['vamsys-pegasus-amber', ['Start the flight in Pegasus', 'Parking brake released. Start the flight in Pegasus now, or tap Done if it already follows this flight.',
-      'wayPoint will see it', 'Not this time, Open Pegasus']],
+    ['vamsys-pegasus-amber', ['Start the flight in Pegasus', 'Parking brake released. wayPoint needs you: start the flight in Pegasus now, or tap Done if it already tracks.',
+      'wayPoint will see it', 'Not this time, Done, Open Pegasus']],
     ['vamsys-complete', ['Complete the flight in Pegasus', 'In Pegasus press Complete Flight, then Submit. wayPoint never files it for you.',
       'wayPoint will see it', 'Not this time, Done']],
   ];
@@ -157,6 +157,18 @@ test('each airline ask says its own words', () => {
     const page = render(load(name));
     assert.deepEqual(bar(page), words, name);
     if (name === 'vamsys-jumpseat') assert.doesNotMatch(page.text('.wp-ask'), /can't see/);
+    page.unmount();
+  }
+});
+
+test('a Pegasus ask that names Done has the button, before Open Pegasus was pressed too', () => {
+  const doubted = load('vamsys-pegasus-start');
+  doubted.flight!.asks!.find((a) => a.id === 'startPegasus')!.line = "Pegasus hasn't started the flight. Start it there, or tap Done again to close this.";
+  for (const snapshot of [load('vamsys-pegasus-amber'), doubted]) {
+    const page = render(snapshot);
+    assert.match(page.text('.wp-ask__line'), /tap Done/);
+    page.click(page.button('Done'));
+    assert.deepEqual(page.planned, [{ type: 'done', ask: 'startPegasus' }]);
     page.unmount();
   }
 });
@@ -290,6 +302,7 @@ test('no press is asked for while the booking may exist', () => {
     // What to type is handed over only where the pilot may still have to type it: not once it is booked.
     assert.equal(/Departure/.test(page.text('.wp-ask')), name === 'vamsys-window-stopped', name);
     assert.doesNotMatch(page.text('.wp-ask'), /Then press/);
+    page.unmount();
   }
 });
 

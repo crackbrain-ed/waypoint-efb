@@ -1,0 +1,222 @@
+using WayPoint.Core.Booking;
+using WayPoint.Core.Booking.Lists;
+using WayPoint.Core.Outside;
+using WayPoint.Core.Session;
+
+namespace WayPoint.App;
+
+/// <summary>
+/// Wires the jumpseat to the session's channel. A press is written down before it is made, and stands until a reading of the
+/// flights begun after it says where vAMSYS has the pilot: until then there is no second one.
+/// </summary>
+public sealed partial class SessionWorker
+{
+    /// <summary>Used on the session's channel only, as all of this.</summary>
+    private JumpseatView? _jumpseat;
+    private JumpseatPress? _pressed;
+    /// <summary>The pilot's username where it was pressed. In memory only, and never said: after a restart it is not known.</summary>
+    private string? _pressedAs;
+    /// <summary>The reading held when it was pressed, by when it began: no reading runs during a jumpseat, so any other began after it.</summary>
+    private DateTimeOffset? _readBefore;
+    /// <summary>What the page said to the press, in memory only.</summary>
+    private bool _proven;
+    private string? _refusal;
+    /// <summary>The flights are read because of what is said: that reading does not take the words away.</summary>
+    private bool _keepWords;
+
+    private bool Jumpseating => _plans?.Jumpseat?.Busy == true;
+
+    private void WireJumpseat()
+    {
+        _pressed = _plans!.JumpseatPress?.Load();
+        ForgetJumpseat(false);
+        if (_pressed is { } press) Say(_session, new(JumpseatAt.Unknown, press.Icao));
+    }
+
+    private void Say(FlightSession session, JumpseatView? view) => session.JumpseatSeen(_jumpseat = view);
+
+    /// <summary>The result is known, or the airline is another one.</summary>
+    private void DropPress()
+    {
+        (_pressed, _pressedAs) = (null, null);
+        _plans!.JumpseatPress?.Clear();
+    }
+
+    /// <summary>One window per site: the one left open for the pilot goes. One at work stays.</summary>
+    private void LeaveJumpseat() => _plans?.Jumpseat?.Leave();
+
+    /// <summary>The pilot opens vAMSYS at another airline: its readings say nothing of a jumpseat at the last one.</summary>
+    private void LeaveAirline(FlightSession session)
+    {
+        if (_pressed is null) return;
+        DropPress();
+        Say(session, null);
+    }
+
+    /// <summary>A flight starts: what the last jumpseat did is over, unless it is still not known.</summary>
+    private void FlightAfterJumpseat(FlightSession session)
+    {
+        if (_pressed is null) Say(session, null);
+    }
+
+    /// <summary>After the setup changed. A jumpseat that was pressed is left to end by itself.</summary>
+    private void ForgetJumpseat(bool another)
+    {
+        var settings = _plans!.Setup.Settings;
+        if (_pressed is { } press && settings.Airline is { } airline && !string.Equals(press.Host, airline.Host, StringComparison.OrdinalIgnoreCase))
+        {
+            DropPress();
+            Say(_session, null);
+        }
+        else if (_pressed is null && (another || !AirlinePages.Automatic(settings)))
+        {
+            _plans.Jumpseat?.Stop();
+            Say(_session, null);
+        }
+    }
+
+    /// <param name="notThrough">The pilot looked at vAMSYS, which says no airport: the last one did nothing.</param>
+    public Task<ListsResult> JumpseatAsync(string icao, bool notThrough) => Command((s, _) =>
+    {
+        // The pilot's own answer opens no page, so the window they looked in may still be there.
+        if (notThrough)
+        {
+            if (_pressed?.Icao != icao || _jumpseat is not { At: JumpseatAt.NoAirport }) return ListsResult.NothingToShow;
+            DropPress();
+            Say(s, null);
+            return ListsResult.Ok;
+        }
+        var result = MayRead(s, out var site);
+        if (result != ListsResult.Ok) return result;
+        if (_plans is not { Jumpseat: { } window, Lists: { } lists } plans) return ListsResult.SetupNeeded;
+        if (_pressed is not null) return ListsResult.JumpseatOpen;
+        if (lists.View is not { At: ListsAt.Ready, From: { } from } || from == icao) return ListsResult.NoAirport;
+        if ((plans.Outside?.Until(OutsideSite.VamsysJumpseat) ?? window.Until(site)) is { } limited) Say(s, Limited(icao, limited));
+        else
+        {
+            StopReading();
+            plans.Sessions?.Stop(WayPoint.Core.Pages.SessionSite.Vamsys);
+            (_proven, _refusal, _keepWords) = (false, null, false);
+            Say(s, new(JumpseatAt.Working, icao));
+            JumpseatAsk ask = new(icao, from, lists.Pilot);
+            window.Begin(site, ask, new JumpseatTold(this, ask, site.Start.Host));
+        }
+        return ListsResult.Ok;
+    });
+
+    private static JumpseatView Limited(string icao, OutsideHold held) => new(JumpseatAt.Limited, icao) { Says = held.Words, Until = held.At };
+
+    /// <summary>Right before the click: still this airline, and the press written down.</summary>
+    private bool MayJumpseat(FlightSession session, JumpseatAsk ask, string host)
+    {
+        var icao = ask.Icao;
+        var plans = _plans!;
+        JumpseatView? no = null;
+        if (AirlinePages.Automatic(plans.Setup.Settings) && session.CanStart && _pressed is null && Jumpseating
+            && string.Equals(plans.Setup.Settings.Airline!.Host, host, StringComparison.OrdinalIgnoreCase))
+        {
+            if (plans.Outside?.Until(OutsideSite.VamsysJumpseat) is { } held) no = Limited(icao, held);
+            else
+            {
+                JumpseatPress press = new(host, icao, plans.Clock.GetUtcNow());
+                if (plans.JumpseatPress?.Save(press) == true)
+                {
+                    (_pressed, _pressedAs, _readBefore) = (press, ask.Pilot, plans.Lists?.Began);
+                    plans.Outside?.Take(OutsideSite.VamsysJumpseat);
+                    return true;
+                }
+                no = new(JumpseatAt.NotSaved, icao);
+            }
+        }
+        plans.Jumpseat?.Stop();
+        Say(session, no);
+        return false;
+    }
+
+    private void JumpseatOver(FlightSession session, JumpseatAsk ask, string host, JumpseatOver over)
+    {
+        var icao = ask.Icao;
+        if (!over.Pressed)
+        {
+            // The script said itself that it did not click.
+            if (_pressed?.Icao == icao) DropPress();
+            Say(session, over.At == JumpseatAt.Working ? null : new(over.At, icao)
+            {
+                Says = over.Found is { } found ? $"vAMSYS has you at {found}, not {ask.From}, so wayPoint pressed nothing." : null,
+            });
+            if (over.At is not (JumpseatAt.AlreadyThere or JumpseatAt.Elsewhere or JumpseatAt.OtherAirline or JumpseatAt.OpenedAnew) || MayRead(session, out var there) != ListsResult.Ok) return;
+            _keepWords = true;
+            _plans!.Lists!.Read(there, again: true, TakeVamsysWindow, needed: true);
+            return;
+        }
+        // Another airline meanwhile: nothing of it is said.
+        if (_pressed is not { } press || press.Icao != icao || press.Host != host) return;
+        (_proven, _refusal) = (over.Proof, over.Message);
+        if (MayRead(session, out var site) != ListsResult.Ok)
+        {
+            Say(session, new(JumpseatAt.Unknown, icao));
+            return;
+        }
+        Say(session, new(over.At, icao));
+        _plans!.Lists!.Read(site, again: true, TakeVamsysWindow, needed: true);
+    }
+
+    /// <summary>What a reading of the flights says of the jumpseat. Only one made after the press counts.</summary>
+    private void JumpseatRead(FlightSession session, AirlineListsView view)
+    {
+        if (Jumpseating) return;
+        if (_pressed is not { } press)
+        {
+            // Read anew: what was said of the last one is over.
+            if (view.At != ListsAt.Ready || _plans!.Lists!.Began == _flightsRead || _jumpseat is null) return;
+            if (!_keepWords) Say(session, null);
+            _keepWords = false;
+            return;
+        }
+        if (!string.Equals(_plans!.Setup.Settings.Airline?.Host, press.Host, StringComparison.OrdinalIgnoreCase)) return;
+        if (view.At == ListsAt.Ready && _plans.Lists!.Began != _readBefore) Say(session, Result(session, press, view.From));
+        else if (view.At == ListsAt.Reading) Say(session, _jumpseat is { At: JumpseatAt.NoAnswer } said ? said : new(JumpseatAt.Reading, press.Icao));
+        else Say(session, new(view.At switch
+        {
+            // The window of the reading waits for the pilot.
+            ListsAt.SignedOut => JumpseatAt.SignedOut,
+            ListsAt.ChooseAirline => JumpseatAt.ChooseAirline,
+            ListsAt.RobotCheck => JumpseatAt.RobotCheck,
+            _ => JumpseatAt.Unknown,
+        }, press.Icao) { Says = view.Limit });
+    }
+
+    private JumpseatView Result(FlightSession session, JumpseatPress press, string? from)
+    {
+        var plans = _plans!;
+        // Another airline's list says nothing of it, nor one that does not say whose it is.
+        if (_pressedAs is { } pilot && plans.Lists!.Pilot != pilot)
+            return new(JumpseatAt.Unknown, press.Icao) { Says = "vAMSYS is open at another airline, or wayPoint can't tell which." };
+        var restarted = _pressedAs is null;
+        if (from is null && !_proven) return new(JumpseatAt.NoAirport, press.Icao);
+        DropPress();
+        // No airport in the list, but the page itself named it twice after the press.
+        if (from is null) AirportSeen(session, press.Icao, press.Host, plans.Clock.GetUtcNow());
+        // After a restart nobody knows whose reading it is: only where it has the pilot is said.
+        if (restarted) return new(JumpseatAt.Elsewhere, press.Icao) { Says = $"vAMSYS has you at {from}{(from == press.Icao ? "" : $", not {press.Icao}")}." };
+        if (from is null || from == press.Icao) return new(JumpseatAt.Done, press.Icao);
+        var until = plans.Outside?.Until(OutsideSite.VamsysJumpseat)?.At;
+        return _refusal is { } says ? new(JumpseatAt.Refused, press.Icao) { Says = says, Until = until } : new(JumpseatAt.NotDone, press.Icao) { Until = until };
+    }
+
+    private sealed class JumpseatTold(SessionWorker worker, JumpseatAsk ask, string host) : IJumpseatTold
+    {
+        public void Step(JumpseatAt at) => worker._work.Writer.TryWrite((s, _) =>
+        {
+            if (worker.Jumpseating && worker._jumpseat?.Icao == ask.Icao) worker.Say(s, new(at, ask.Icao));
+        });
+
+        public async Task<bool> MayPressAsync()
+        {
+            try { return await worker.Command((s, _) => worker.MayJumpseat(s, ask, host)); }
+            catch (OperationCanceledException) { return false; }
+        }
+
+        public void Over(JumpseatOver over) => worker._work.Writer.TryWrite((s, _) => worker.JumpseatOver(s, ask, host, over));
+    }
+}

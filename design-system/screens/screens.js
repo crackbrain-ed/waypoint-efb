@@ -492,7 +492,9 @@
     var goto = t.closest("[data-goto]");
     if (goto && !isDisabled(goto)) {
       e.preventDefault();
-      location.href = carry(goto.getAttribute("data-goto"));
+      // Only a page of this design system, or a place in this one.
+      var to = encodeURI(goto.getAttribute("data-goto"));
+      if (/^((screens\/)?[\w-]+\.html(\?[\w=&-]*)?)?(#[\w-]*)?$/.test(to)) location.href = carry(to);
       return;
     }
 

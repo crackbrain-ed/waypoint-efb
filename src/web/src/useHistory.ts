@@ -15,6 +15,8 @@ export interface History {
   /** Null until the core has answered. */
   state: HistoryState | null;
   problem: string | null;
+  /** The last look failed: whether a read still runs is not known. */
+  unanswered: boolean;
   read: () => void;
   bringIn: (preview: string) => void;
   drop: () => void;
@@ -76,7 +78,7 @@ export function useHistory({ history, readHistory, bringIn, dropHistory, removeH
   };
 
   return {
-    state, problem: refused ?? lost,
+    state, problem: refused ?? lost, unanswered: lost !== null,
     read: () => press(readHistory),
     bringIn: (preview) => press(() => bringIn(preview), true),
     drop: () => press(dropHistory),

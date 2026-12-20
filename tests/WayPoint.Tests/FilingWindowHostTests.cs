@@ -1,6 +1,7 @@
 using System.Text.Json;
 using WayPoint.Core.Lock;
 using WayPoint.Core.Network;
+using WayPoint.Core.Outside;
 using WayPoint.Core.Pages;
 using WayPoint.Core.Plans;
 using WayPoint.Core.Session;
@@ -335,18 +336,31 @@ public sealed class FilingWindowHostTests
     }
 
     [Fact]
+    public async Task No_press_that_reads_again_comes_between_a_filing_at_work()
+    {
+        await using var run = await Run.Start();
+        await run.Planned();
+        await run.Feed();
+        await Until(() => run.Pages.Windows.Count == 1);
+        Assert.True(run.Host.Filing.Busy);
+        await ReadAgainTests.Refused(run.Host, "filing-busy", vamsys: "setup-needed");
+        Assert.False(Assert.Single(run.Pages.Windows).Closed);
+        await Until(() => run.Pages.Window.Clicks == 1);
+    }
+
+    [Fact]
     public async Task At_its_own_limit_wayPoint_waits_and_then_files_by_itself()
     {
         await using var run = await Run.Start();
         await run.Planned();
         var until = run.Source.Hand.GetUtcNow().AddMinutes(5);
-        run.Pages.Limit = ("wayPoint has asked myVATSIM as often as it may for now.", until);
+        run.Pages.Limit = new(OutsideWhy.Count, until, TimeSpan.FromMinutes(5), "Invented limit.");
         await run.Feed();
         var ask = await run.Ask(a => Window(a) == "limited");
         Assert.False(ask.TryGetProperty("open", out _));
         var told = ask.GetProperty("until").GetDateTimeOffset();
         Assert.True(told >= until && told - until < TimeSpan.FromMinutes(1) && told.Second == 0);
-        Assert.Equal($"wayPoint files by itself at {told.UtcDateTime:HH:mm}Z. It has asked myVATSIM as often as it may for now.", Line(ask));
+        Assert.Equal("Invented limit. Then wayPoint files by itself.", Line(ask));
         run.Pages.Limit = null;
         await run.Feed(120);
         Assert.Empty(run.Pages.Windows);
@@ -361,7 +375,7 @@ public sealed class FilingWindowHostTests
     {
         await using var run = await Run.Start();
         await run.Planned();
-        run.Pages.Limit = ("wayPoint has asked myVATSIM as often as it may for now.", run.Source.Hand.GetUtcNow().AddMinutes(5));
+        run.Pages.Limit = new(OutsideWhy.Count, run.Source.Hand.GetUtcNow().AddMinutes(5), TimeSpan.FromMinutes(5), "Invented limit.");
         await run.Feed();
         await run.Ask(a => Window(a) == "limited");
         await run.Host.Ok($"/api/flights/{run.Id}/filing/open", new { site = true });

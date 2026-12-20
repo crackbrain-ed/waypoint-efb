@@ -126,7 +126,7 @@ export function stageRail(s: Snapshot, current: StageId | null = s.stage.id): Ra
   const currentIndex = stages.findIndex((x) => x.id === current);
   const lastSeen = Math.max(-1, ...stages.map((x, i) => (seen.has(x.id) ? i : -1)));
   const limit = currentIndex >= 0 ? currentIndex : lastSeen;
-  const fact = (verb: string, at: string | null) => (at ? `${verb} ${formatTime(at)}` : "Can't tell when");
+  const fact = (verb: string, at: string | null) => (at ? `${verb} ${formatTime(at)}` : 'Time not recorded');
 
   return stages.map(({ id, name, icon, done }, i): RailEntry => {
     const entry = seen.get(id);
@@ -158,7 +158,7 @@ export const reasonText = (s: Snapshot, reason: string): string =>
   reason === 'simOff' && simNotLinkedYet(s) ? "MSFS isn't connected yet" : reasons[reason];
 
 export function cantTell(s: Snapshot): string | null {
-  return s.stage.id ? null : `Can't tell · ${reasonText(s, s.stage.reason ?? 'ambiguous')}`;
+  return s.stage.id ? null : `Stage not known · ${reasonText(s, s.stage.reason ?? 'ambiguous')}`;
 }
 
 /** The same reason as a sentence, for the line under the Stage vital. */
@@ -329,6 +329,7 @@ const appWhy = {
   missing: "wayPoint can't find its file.",
   refused: "Windows didn't start it.",
   cantTell: "wayPoint couldn't check it safely, so it didn't start it.",
+  badOptions: 'Start options can have up to 200 characters, on one line.',
 };
 
 /** The oldest notice about the pilot's apps. None with the socket lost: its buttons could not reach wayPoint. */

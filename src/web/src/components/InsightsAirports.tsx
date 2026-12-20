@@ -1,18 +1,19 @@
 import { againstPlan, blockText, dayText, measure, numberText, plural, shareText, untold } from '../insights.ts';
 import type { AirportStats, Insights, RouteStats } from '../state.ts';
 import { Bars, RouteMap } from './Chart.tsx';
+import { Dash } from './Dash.tsx';
 import { Icon } from './Icon.tsx';
 import { Panel, type Sub } from './InsightsShell.tsx';
 import { Tile } from './InsightsYou.tsx';
 import { AirportName } from './AirportSuggest.tsx';
 
-export const AirportCode = ({ code }: { code: string | null }) => (
-  <span className="wp-airport wp-airport--sm"><span className="wp-airport__code">{code ?? "Can't tell"}</span><AirportName code={code} /></span>
+export const AirportCode = ({ code, why = 'airport not recorded' }: { code: string | null; why?: string }) => (
+  <span className="wp-airport wp-airport--sm"><span className="wp-airport__code">{code ?? <Dash why={why} />}</span><AirportName code={code} /></span>
 );
 
 export function Route({ from, to }: { from: string | null; to: string | null }) {
   return (
-    <span className="wp-route" role="group" aria-label={`${from ?? "can't tell"} to ${to ?? "can't tell"}`}>
+    <span className="wp-route" role="group" aria-label={`${from ?? 'airport not recorded'} to ${to ?? 'airport not recorded'}`}>
       <AirportCode code={from} />
       <span className="wp-route__leg"><span className="wp-visually-hidden">to</span><Icon name="route-plane" /></span>
       <AirportCode code={to} />
@@ -30,7 +31,7 @@ function Routes({ view }: { view: Insights }) {
       <td data-label="Route">{r.local ? <><AirportCode code={r.a} /> local</> : <Route from={r.a} to={r.b} />}</td>
       <td data-label="Flights" data-num="">{r.flights}</td>
       <td data-label="Median block time" data-num="">
-        {blockText(r.blockMinutes.value)}{r.blockMinutes.value !== null && beside(untold(r.blockMinutes))}
+        {r.blockMinutes.value === null ? <Dash why="not recorded" /> : <>{blockText(r.blockMinutes.value)}{beside(untold(r.blockMinutes))}</>}
         <span className="wp-table__note">{againstPlan(r.againstPlan.value)}{r.againstPlan.value !== null && beside(untold(r.againstPlan))}</span>
       </td>
     </tr>
@@ -87,12 +88,11 @@ export function InsightsAirports({ view, onSub }: { view: Insights; onSub: (sub:
 }
 
 export function InsightsAirport({ view, airport }: { view: Insights; airport: AirportStats }) {
-  const minutes = (value: number | null) => (value === null ? "can't tell" : String(Math.round(value)));
-  const timed = (value: number | null) => (value === null ? "can't tell" : `${minutes(value)} min`);
+  const timed = (value: number | null, way: 'in' | 'out') => (value === null ? `${way} not recorded` : `${Math.round(value)} min ${way}`);
   const left = [untold(airport.taxiIn) && `in: ${untold(airport.taxiIn)}`, untold(airport.taxiOut) && `out: ${untold(airport.taxiOut)}`]
     .filter(Boolean).join(', ');
   const times = airport.log.filter((v) => v.in !== null || v.out !== null).length;
-  const visits = airport.log.map((v) => `${dayText(v.date, view.today)}: ${timed(v.in)} in, ${timed(v.out)} out`).join('; ');
+  const visits = airport.log.map((v) => `${dayText(v.date, view.today)}: ${timed(v.in, 'in')}, ${timed(v.out, 'out')}`).join('; ');
   const source = (method: string) => measure(view, method);
   return (
     <>
@@ -112,16 +112,16 @@ export function InsightsAirport({ view, airport }: { view: Insights; airport: Ai
         </article>
         <section className="wp-panel" aria-label={`Your figures at ${airport.code}`}>
           <div className="wp-stats wp-stats--sm">
-            <Tile id="a-rate" icon="vertical-speed" label="Median landing rate" value={numberText(airport.rate.value)} unit="ft/min" note={[airport.rate.value !== null && plural(airport.rate.counted, 'landing'), untold(airport.rate)].filter(Boolean).join(', ')}
+            <Tile id="a-rate" icon="vertical-speed" label="Median landing rate" value={airport.rate.value === null ? null : numberText(airport.rate.value)} unit="ft/min" note={[airport.rate.value !== null && plural(airport.rate.counted, 'landing'), untold(airport.rate)].filter(Boolean).join(', ')}
               told={source('A visit is a landing there. The landing rate is the median of your landings at that airport.')} />
             <Tile id="a-stable" icon="target" label="Stable by 1,000 ft" words value={shareText(airport.stable)} note="approaches here"
               told={source('Each approach is judged at 1,000 ft above the field.')} />
-            <Tile id="a-in" icon="timer" label="Taxi in, median" value={minutes(airport.taxiIn.value)} unit="min" note={[`${timed(airport.taxiOut.value)} out`, left].filter(Boolean).join(', ')}
+            <Tile id="a-in" icon="timer" label="Taxi in, median" value={airport.taxiIn.value === null ? null : String(Math.round(airport.taxiIn.value))} unit="min" note={[timed(airport.taxiOut.value, 'out'), left].filter(Boolean).join(', ')}
               told={source('Taxi in is landing to on blocks. Taxi out is off blocks to take-off.')} />
           </div>
         </section>
       </div>
-      <Panel id="taxi" title="Taxi times here" icon="timer" sub={`Median ${timed(airport.taxiIn.value)} in, ${timed(airport.taxiOut.value)} out${left ? `; ${left}` : ''}.`}
+      <Panel id="taxi" title="Taxi times here" icon="timer" sub={`Median ${timed(airport.taxiIn.value, 'in')}, ${timed(airport.taxiOut.value, 'out')}${left ? `; ${left}` : ''}.`}
         measure={['Taxi times', source('Taxi in is landing to on blocks. Taxi out is off blocks to take-off.')]}>
         {times >= 2 ? (
           <Bars label={`Taxi in and out in minutes for ${plural(airport.log.length, 'visit')}. ${visits}.`} slots={airport.log.map((v) => dayText(v.date, view.today))}

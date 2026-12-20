@@ -129,7 +129,7 @@ public sealed class PlanWindow(IPageWindowHost host, TimeProvider clock, Func<Pl
             _running = null;
             running.Stop.Cancel();
             // Told under the gate, so no step of this window is told after it.
-            if (end != PageEnd.NotAvailable) running.Job.Told.Step(new(MakingAt.Closed));
+            if (end != PageEnd.NotAvailable) running.Job.Told.Step(end == PageEnd.Limited ? new(MakingAt.Limited, Shown: host.Until(running.Start)?.Words) : new(MakingAt.Closed));
         }
         if (end == PageEnd.NotAvailable)
         {

@@ -2,6 +2,7 @@ import { useContext, useEffect, useRef, useState } from 'react';
 import type { AppChoice } from '../answer.ts';
 import { LockContext } from './LockButton.tsx';
 import { Dialog } from './Modal.tsx';
+import { Reading } from './Reading.tsx';
 import { Failed } from './RecoveryDialog.tsx';
 import { ToolTile } from './ToolTile.tsx';
 
@@ -60,7 +61,7 @@ export function AddApp({ appChoices, browseApp, onPick, onClose }: AppCalls & { 
               </>
             )}
           </>
-        ) : list === null ? (!problem && <p role="status">Looking...</p>)
+        ) : list === null ? (!problem && <Reading id="programs" />)
           : list.length === 0 ? <p>Nothing found here.</p>
             : list.map((app) => (
               <button type="button" className="wp-list-row wp-list-row--interactive" key={app.id} onClick={() => onPick(app)}>

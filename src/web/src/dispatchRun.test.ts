@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { after, test } from 'node:test';
 import { askQueue } from './asks.ts';
 import { runRows, together, withoutPress } from './dispatchRun.ts';
-import { CANT_TELL, chainProgress } from './flyModel.ts';
+import { chainProgress } from './flyModel.ts';
 import { doneWords, missingWords, rowSays, type RowSays } from './startRun.ts';
 import type { PlanAsk, Snapshot, Starting, StartingTool } from './state.ts';
 import { act, close, render, type Page } from './testing/dom.ts';
@@ -90,10 +90,10 @@ test('the values that differ stand side by side, with one press', () => {
 
 test("at wayPoint's own limit the step waits with a clock, says when, and has no filled button", () => {
   const s = asking(during('vamsys-submit', 'filing'), 'submitFiling', {
-    window: 'limited', until: '2026-01-10T10:20:00Z', line: 'wayPoint files by itself at 10:20Z. It has asked myVATSIM as often as it may for now.',
+    window: 'limited', until: '2026-01-10T10:20:00Z', line: 'wayPoint has asked myVATSIM 10 times this hour, which is its own limit. It can ask again at 10:20Z. Then wayPoint files by itself.',
   });
   const page = render(s);
-  assert.match(say(page), /files by itself at 10:20Z/);
+  assert.match(say(page), /ask again at 10:20Z\. Then wayPoint files by itself/);
   assert.ok(page.find('.fx-step[data-state="limited"]'));
   assert.deepEqual(filled(page), []);
   assert.match(page.text('.fx-ways'), /File it myself/);
@@ -123,6 +123,29 @@ test('the Connect step says who has the callsign, and before the countdown when 
   }));
   assert.equal(say(counting), "Can't tell if XAMPLE1 is free: VATSIM's data can't be read. Connecting as XAMPLE1.");
   counting.unmount();
+});
+
+test('off VATSIM again while the apps are still held: the step says so, and the way back stands under the ticket', async () => {
+  const off = (more: object = {}): Snapshot => {
+    const s = during('vatsim-connected');
+    s.flight!.away = {
+      step: 'away', since: '2026-01-10T10:21:00+00:00', offline: true, callsign: 'WPT101', type: 'A320', here: null, online: null, observer: null, squawk: null,
+      mine: null, theirs: null, line: null, button: null, fileByHand: false, notSaved: false, byHand: false, unasked: true, ...more,
+    };
+    return s;
+  };
+  const s = off();
+  const row = runRows(s, askQueue(s, null), null).rows.find((r) => r.key === 'connect')!;
+  assert.deepEqual([row.state, row.tone, row.word], ['needs', 'needs', 'Off VATSIM']);
+  assert.ok(!runRows(s, askQueue(s, null), null).rows.some((r) => r.key === 'all'));
+  const page = render(s);
+  page.click(page.button('Reconnect'));
+  await tick();
+  assert.deepEqual(page.planned, [{ type: 'away', press: 'back' }]);
+  page.update(off({ quiet: true }));
+  assert.match(page.text(), /Off VATSIM since 10:21Z\. You chose to stay off\./);
+  assert.equal(page.button('Reconnect').className, 'wp-button wp-button--ghost');
+  page.unmount();
 });
 
 test('everything else is behind Other ways, with going on without the step last, and Escape closes it', async () => {
@@ -201,12 +224,15 @@ test('every state of an app has one mark on the left and one word on the right',
   const said = (r: RowSays) => [r.icon, r.words];
   assert.deepEqual(said(row({ state: 'running' })), ['ok', 'Running']);
   assert.deepEqual(said(row({ state: 'wasRunning' })), ['ok', 'Already running']);
+  // With start options it may have ended since.
+  assert.deepEqual(said(row({ state: 'running', hasOptions: true })), ['ok', 'Started']);
   assert.deepEqual(said(row({ state: 'starting' })), ['loader', 'Starting']);
   assert.deepEqual(said(row({ state: 'withSim' })), ['hourglass', 'Starts with the sim']);
-  assert.deepEqual(said(row({ state: 'cantTell' })), ['unknown', "Can't tell"]);
+  assert.deepEqual(said(row({ state: 'cantTell' })), ['unknown', 'Not known']);
   assert.deepEqual(said(row({ state: 'left', why: 'gone' })), ['stopped', 'Closed']);
   assert.deepEqual(said(row({ state: 'left', why: 'off' })), ['stopped', 'Not started']);
   assert.deepEqual(said(row({ state: 'didntStart', why: 'noFile' })), ['failed', "Didn't start: wayPoint can't find its file"]);
+  assert.deepEqual(said(row({ state: 'didntStart', why: 'badOptions' })), ['failed', "Didn't start: start options can have up to 200 characters, on one line"]);
   assert.deepEqual(said(row({ state: 'didntStart' })), ['failed', "Didn't start"]);
   assert.deepEqual(said(row({ afterSim: true }, { sim: 'waiting' })), ['hourglass', 'Waiting for MSFS']);
   assert.deepEqual(said(row({})), ['hourglass', 'Waiting for MSFS 2024']);
@@ -230,7 +256,7 @@ test('GSX and Any2GSX have their mark too', () => {
   assert.deepEqual(beside('withSim'), ['hourglass', 'Starts with the sim|GSX, Any2GSX']);
   assert.deepEqual(beside('running'), ['ok', 'Running|GSX, Any2GSX']);
   assert.deepEqual(beside('notRunning'), ['stopped', 'Not running|GSX, Any2GSX']);
-  assert.deepEqual(beside('cantTell'), ['unknown', "Can't tell|GSX, Any2GSX"]);
+  assert.deepEqual(beside('cantTell'), ['unknown', 'Not known|GSX, Any2GSX']);
 });
 
 test('the Start step says how many ran before', () => {
@@ -296,7 +322,7 @@ test('Start the rest is the one filled button; one alone, all that run already a
   assert.equal(say(page), 'Still to start: Active Sky, MSFS 2024, vPilot and Pegasus. wayPoint closed before it was done.');
   page.click(page.button('Other ways'));
   assert.deepEqual(page.all('#ask-ways button').map((b) => b.textContent),
-    ['Start Active Sky myself', 'Start MSFS 2024 myself', 'Start vPilot myself', 'Start Pegasus myself', 'They run already', 'Not this time']);
+    ['Start Active Sky myself', 'Start MSFS 2024 myself', 'Start vPilot myself', 'Start Pegasus myself', 'They run already', 'Report a problem', 'Not this time']);
   page.click(page.button('Start vPilot myself'));
   assert.equal(say(page), 'Start vPilot. wayPoint closed before it started this. Start it yourself.');
   assert.deepEqual(filled(page), ['Done']);
@@ -314,8 +340,8 @@ test('an MSFS only the pilot can start is spoken of alone, and the others are sa
   assert.equal(startRow(page), "Start / needs / MSFS 2024 didn't start");
   assert.equal(say(page), 'It asks for administrator rights, which wayPoint never gives. Start it yourself. vPilot and Pegasus start by themselves once MSFS is ready.');
   assert.deepEqual(filled(page), ['It runs already']);
-  assert.doesNotMatch(page.text('.fx-pass--run'), /They run already|Other ways|Start the rest/);
-  assert.ok(page.button('Not this time'));
+  assert.doesNotMatch(page.text('.fx-pass--run'), /They run already|Start the rest/);
+  assert.deepEqual(page.all('#ask-ways button').map((b) => b.textContent), ['Report a problem', 'Not this time']);
   page.unmount();
 });
 
@@ -358,6 +384,7 @@ test('where wayPoint can start none of it, there is no Start the rest', async ()
   assert.doesNotMatch(page.text('.fx-pass--run'), /Start the rest/);
   page.click(page.button('It runs already'));
   await tick();
+  page.click(page.button('Other ways'));
   page.click(page.button('Not this time'));
   await tick();
   assert.deepEqual(page.planned, [{ type: 'done', ask: 'startRest' }, { type: 'skip', ask: 'startRest' }]);
@@ -421,8 +448,8 @@ test('a value that can not be read is never guessed on the ticket', () => {
   s.flight!.plan = { ...s.flight!.plan!, paxCount: null, initialAltitudeFt: null };
   const page = render(s);
   const facts = Object.fromEntries(page.all('.fx-facts > div').map((d) => [d.querySelector('dt')!.textContent, d.querySelector('dd')!.textContent]));
-  assert.equal(facts.Passengers, CANT_TELL);
-  assert.equal(facts.Level, CANT_TELL);
+  assert.equal(facts.Passengers, 'Not on the plan');
+  assert.equal(facts.Level, 'Not on the plan');
   assert.match(page.text('.fx-source'), /^From your plan, read \d\d:\d\dZ\./);
   page.unmount();
 });

@@ -1,5 +1,5 @@
 import type { Snapshot, StartingTool } from '../state.ts';
-import { ranBefore, runHalted, runSays, startName, waitWords } from '../startRun.ts';
+import { ranBefore, runHalted, runSays, startName, upWords, waitWords } from '../startRun.ts';
 import { toolOf } from '../tools.ts';
 import { simComing } from '../viewModel.ts';
 import { flowStates, toolWords } from './Header.tsx';
@@ -13,7 +13,7 @@ const looks: Record<StartingTool['state'] | 'loading' | 'notReady', { status: st
   wasRunning: { status: 'ok', icon: 'ok', words: 'Already running' },
   withSim: { status: 'waiting', icon: 'hourglass', words: 'Starts with the sim' },
   didntStart: { status: 'failed', icon: 'failed', words: "Didn't start" },
-  cantTell: { status: 'waiting', icon: 'unknown', words: "Can't tell" },
+  cantTell: { status: 'waiting', icon: 'unknown', words: 'Not known' },
   loading: { status: 'starting', icon: 'loader', words: 'Loading, not ready yet' },
   notReady: { status: 'waiting', icon: 'hourglass', words: 'Not ready' },
   left: { status: 'waiting', icon: 'stopped', words: 'Closed' },
@@ -32,7 +32,8 @@ function simTile(snapshot: Snapshot, state: StartingTool['state']): keyof typeof
 
 function tileLook(snapshot: Snapshot, t: StartingTool) {
   const state = t.id === 'msfs2024' ? simTile(snapshot, t.state) : t.state;
-  return t.state === 'left' && !ranBefore(t) ? { ...looks.left, words: 'Not started' } : looks[state];
+  return t.state === 'left' && !ranBefore(t) ? { ...looks.left, words: 'Not started' }
+    : state === 'running' ? { ...looks.running, words: upWords(t) } : looks[state];
 }
 
 /** How far MSFS itself is, for its row on the ticket; null while its own state says it. */

@@ -10,6 +10,12 @@ public sealed record BookingJob(string FlightId, BookingSite Site, BookingValues
 {
     /// <summary>The pilot books: wayPoint only looks at the page they have open.</summary>
     public bool ByHand { get; init; }
+    /// <summary>
+    /// The pilot's username at the airline the flight was picked from; null: not known. Personal: for the page to compare, never logged,
+    /// stored or shown.
+    /// </summary>
+    public string? Pilot { get; init; }
+    public override string ToString() => FlightId;
 }
 
 /// <summary>What a job tells its flight. Every call returns at once.</summary>
@@ -48,7 +54,7 @@ public sealed class BookingWindow(IPageWindowHost host, TimeProvider clock, Func
         public BookingJob Job = job;
         public readonly Uri Start = to.Start;
         public readonly BookingHand? Hand = job.ByHand ? new() : null;
-        public readonly BookingSteps Steps = new(to, job.Values, job.Pressed, today: today, checkFirst: job.CheckFirst);
+        public readonly BookingSteps Steps = new(to, job.Values, job.Pressed, today: today, checkFirst: job.CheckFirst, pilot: job.Pilot);
         public BookingStep Step => Hand?.Step ?? Steps.Step;
         public readonly CancellationTokenSource Stop = new();
         public readonly SemaphoreSlim One = new(1, 1);
@@ -150,7 +156,7 @@ public sealed class BookingWindow(IPageWindowHost host, TimeProvider clock, Func
             _running = null;
             running.Stop.Cancel();
             // Told under the gate, so no step of this window is told after it.
-            if (end != PageEnd.NotAvailable) running.Job.Told.Step(new(BookingAt.Closed));
+            if (end != PageEnd.NotAvailable) running.Job.Told.Step(end == PageEnd.Limited ? new(BookingAt.Limited, Shown: host.Until(running.Start)?.Words) : new(BookingAt.Closed));
         }
         if (end == PageEnd.NotAvailable)
         {
@@ -268,7 +274,9 @@ public sealed class BookingWindow(IPageWindowHost host, TimeProvider clock, Func
         }
         if (!Current(running)) return;
         var answer = await window.AskAsync(press.Command, acts: true, press.Document);
-        running.Steps.PressMade(answer?.Json is { } json ? BookingPageScript.Done(json) : null, clock.GetUtcNow());
+        var airline = answer?.Json is { } said ? BookingPageScript.Airline(said) : null;
+        if (airline == "unread") log?.Invoke("vAMSYS window: airline not checked");
+        running.Steps.PressMade(answer?.Json is { } json ? BookingPageScript.Done(json) : null, clock.GetUtcNow(), airline == "other");
     }
 
     private bool Current(Running running)

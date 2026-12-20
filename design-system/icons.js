@@ -57,7 +57,7 @@
     "idle": '<path d="M12 2v10"/><path d="M18.4 6.6a9 9 0 1 1-12.77.04"/>',
     /* paused: the sim is paused (nav-rail foot, status row, rack) */
     "paused": '<circle cx="12" cy="12" r="10"/><path d="M10 9v6"/><path d="M14 9v6"/>',
-    /* unknown: "Can't tell". Never the plug, which means Not connected */
+    /* unknown: "Not known", "Not recorded", "VATSIM not read". Never the plug, which means Not connected */
     "unknown": '<circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/>',
     "hourglass": '<path d="M6 2h12"/><path d="M6 22h12"/><path d="M7 2v4a5 5 0 0 0 10 0V2"/><path d="M7 22v-4a5 5 0 0 1 10 0v4"/>',
     "other-tool": '<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 15 15 9"/><path d="M10 9h5v5"/>',
@@ -230,6 +230,7 @@
     "pmdg-operations-center": '<circle cx="12" cy="12" r="2.800"/><path d="M12 6.500A5.500 5.500 0 1 0 17.500 12M6 5.200A9 9 0 0 1 21 12c0 2.600-1 4.700-2.700 6.300M3.200 10A9 9 0 0 0 14 20.800"/>',
     "rex-atmos-core": '<rect x="3" y="3" width="18" height="18" rx="4"/><path d="M6 14.5a6 6 0 0 1 12 0M9 14.5a3 3 0 0 1 6 0M6 17.5h12"/>',
     "simapppro": '<path d="M3 4.500c0 3 1.600 4.700 4.500 5M21 4.500c0 3-1.600 4.700-4.500 5M7.500 9.500C8.800 8.300 10.300 7.800 12 7.800s3.200.5 4.500 1.700c0 3.500-.8 5.700-2 7.500v1.500c0 1-.9 1.700-2.500 1.700s-2.500-.7-2.500-1.700V17c-1.200-1.800-2-4-2-7.500Z"/><path d="M9.900 12.500h.01M14.100 12.500h.01M11 17.800h.01M13 17.800h.01"/>',
+    "simapppro2": '<path d="M3 4.500c0 3 1.600 4.700 4.500 5M21 4.500c0 3-1.600 4.700-4.500 5M7.500 9.500C8.800 8.300 10.300 7.800 12 7.800s3.200.5 4.500 1.700c0 3.500-.8 5.700-2 7.500v1.500c0 1-.9 1.700-2.500 1.700s-2.500-.7-2.500-1.700V17c-1.200-1.800-2-4-2-7.500Z"/><path d="M9.900 12.500h.01M14.100 12.500h.01M11 17.800h.01M13 17.800h.01"/>',
     "simtoolkitpro": '<path transform="translate(12 12) rotate(90) scale(1.12)" stroke-width="1.34" d="M0-8c.9 0 1.3 1 1.3 2.2v3L8 1.6v1.8L1.3 1.6v3.3l2 1.5v1.3L0 6.9l-3.3.8V6.4l2-1.5V1.6L-8 3.4V1.6l6.7-4.4v-3C-1.3-7-.9-8 0-8Z"/>',
     "volanta": '<path d="M3 5.500 11.500 20 13 15.500 7.500 9.500Z"/><path d="M21 5.500 12.500 20M21 5.500l-5 3.800-3 6.200"/>',
     "vpilot": '<circle cx="12" cy="12" r="9"/><path transform="translate(12 12) rotate(90) scale(0.66)" stroke-width="2.27" d="M0-8c.9 0 1.3 1 1.3 2.2v3L8 1.6v1.8L1.3 1.6v3.3l2 1.5v1.3L0 6.9l-3.3.8V6.4l2-1.5V1.6L-8 3.4V1.6l6.7-4.4v-3C-1.3-7-.9-8 0-8Z"/>'

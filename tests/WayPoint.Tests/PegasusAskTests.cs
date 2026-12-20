@@ -40,8 +40,7 @@ public sealed class PegasusAskTests
         Assert.True(Ask(flow, "startPegasus").CanDone);
     }
 
-    private static PegasusWords Words(AskId? ask = null, string? title = null, string? note = null, bool holds = false) =>
-        new(true, ask, title, note, holds);
+    private static PegasusWords Words(bool holds = false) => new(true, holds);
 
     private static PlanFlow OnStand()
     {
@@ -55,20 +54,18 @@ public sealed class PegasusAskTests
     public void With_the_setting_off_no_word_changes_and_with_it_on_only_what_is_no_longer_true_goes()
     {
         var flow = OnStand();
-        var off = flow.Asks().Select(a => (a.Id, a.Title, a.Line, a.Note)).ToList();
-        Assert.Contains(off, a => a.Line == "In Pegasus press Complete Flight, then Submit. wayPoint never files it for you.");
-        Assert.Contains(off, a => a.Line == "Sign in (this signs out your other PCs), then start the flight. wayPoint can't press this for you: Pegasus has no way in.");
-        Assert.All(off, a => Assert.Null(a.Note));
+        var off = flow.Asks().Select(a => a.Line).ToList();
+        Assert.Contains("In Pegasus press Complete Flight, then Submit. wayPoint never files it for you.", off);
+        Assert.Contains("In Pegasus press Next, then Start Flight.", off);
 
-        flow.Handling = Words(AskId.CompletePegasus, note: "a line");
-        Assert.Equal(("Complete the flight in Pegasus", "In Pegasus press Complete Flight, then Submit.", "a line"),
-            (Ask(flow, "completePegasus").Title, Ask(flow, "completePegasus").Line, Ask(flow, "completePegasus").Note));
-        Assert.Equal("Sign in (this signs out your other PCs), then start the flight.", Ask(flow, "startPegasus").Line);
-        Assert.Null(Ask(flow, "startPegasus").Note);
-
-        flow.Handling = Words(AskId.CompletePegasus, PegasusWords.SendTitle);
-        Assert.Equal(("Send your report in Pegasus", "The summary is open in Pegasus: press Submit there."),
+        flow.Handling = Words();
+        Assert.Equal(("Complete the flight in Pegasus", "In Pegasus press Complete Flight, then Submit."),
             (Ask(flow, "completePegasus").Title, Ask(flow, "completePegasus").Line));
+        Assert.Equal("In Pegasus press Next, then Start Flight.", Ask(flow, "startPegasus").Line);
+
+        flow.Handling = Words() with { Complete = new(null, "a line") };
+        Assert.Equal(("Complete the flight in Pegasus", "a line", (string?)null),
+            (Ask(flow, "completePegasus").Title, Ask(flow, "completePegasus").Line, Ask(flow, "completePegasus").Window));
     }
 
     [Fact]
@@ -238,8 +235,78 @@ public sealed class PegasusAskTests
         // The refresh ask is first in line before off blocks; off blocks the amber one passes it.
         Assert.Equal("current", Ask(later, "refreshPegasus").State);
         var amber = Ask(later, "startPegasus", true);
-        Assert.Equal(("current", true, "Start the flight in Pegasus now, or tap Done if it already follows this flight."), (amber.State, amber.Amber, amber.Line));
+        Assert.Equal(("current", true, "wayPoint needs you: start the flight in Pegasus now, or tap Done if it already tracks."), (amber.State, amber.Amber, amber.Line));
         Assert.Equal("waiting", Ask(later, "refreshPegasus", true).State);
+    }
+
+    private const string Doubted = "Pegasus hasn't started the flight. Start it there, or tap Done again to close this.";
+
+    [Fact]
+    public void The_first_done_without_tracking_is_doubted_and_the_second_closes()
+    {
+        var flow = Ready();
+        flow.Pegasus(Read(true), false, At(50));
+        var (result, effects) = flow.Done(AskId.StartPegasus, At(60));
+        Assert.Equal((CommandResult.Ok, 0, "open", Doubted), (result, effects.Events.Count, flow.StateOf(AskId.StartPegasus), Ask(flow, "startPegasus").Line));
+        // It wins over what the pilot is asked to press and over amber, never over a press, work under way or another booking.
+        flow.Handling = Words() with { Start = new(null, "a line") };
+        Assert.Equal(Doubted, Ask(flow, "startPegasus", true).Line);
+        foreach (var own in new PegasusOwnWords[] { new(null, "a line") { Works = true }, new(null, "a line") { LookFirst = true } })
+        {
+            flow.Handling = Words() with { Start = own };
+            Assert.Equal(("a line", true), (Ask(flow, "startPegasus", true).Line, Ask(flow, "startPegasus", true).Amber));
+        }
+        Assert.Equal(CommandResult.Ok, flow.Done(AskId.StartPegasus, At(61)).Result);
+        Assert.Equal("done", flow.StateOf(AskId.StartPegasus));
+    }
+
+    [Theory]
+    [InlineData("skip")]
+    [InlineData("unreadable")]
+    [InlineData("refresh")]
+    public void Not_this_time_an_unreadable_log_and_the_refresh_ask_close_at_once(string how)
+    {
+        var flow = Ready();
+        flow.Pegasus(Read(how != "unreadable"), false, At(50));
+        var ask = how == "refresh" ? AskId.RefreshPegasus : AskId.StartPegasus;
+        if (how == "skip") flow.Skip(ask, At(60)); else flow.Done(ask, At(60));
+        Assert.NotEqual("open", flow.StateOf(ask));
+    }
+
+    [Fact]
+    public void Tracking_closes_a_doubted_ask()
+    {
+        var flow = Ready();
+        flow.Pegasus(Read(true), false, At(50));
+        flow.Done(AskId.StartPegasus, At(60));
+        flow.Pegasus(Read(true, PegasusSign.TrackingStarted), false, At(70));
+        Assert.Equal("seen", flow.StateOf(AskId.StartPegasus));
+    }
+
+    [Fact]
+    public void Until_pegasus_tracks_it_is_said_that_the_flight_has_not_started()
+    {
+        var flow = Ready();
+        string? Said(bool off = false) => flow.PegasusNotStarted(flow.Asks(off));
+        flow.Handling = Words();
+        // The log can't be read: nothing is claimed.
+        Assert.Null(Said());
+        flow.Pegasus(Read(true), false, At(50));
+        Assert.Equal("Pegasus hasn't started the flight. In Pegasus press refresh, so your booking shows.", Said());
+        Assert.Equal("Pegasus hasn't started the flight. wayPoint needs you: start the flight in Pegasus now, or tap Done if it already tracks.", Said(true));
+        flow.Done(AskId.RefreshPegasus, At(51));
+        flow.Done(AskId.StartPegasus, At(52));
+        Assert.Equal(Doubted, Said());
+        flow.Done(AskId.StartPegasus, At(53));
+        Assert.Equal("Pegasus hasn't started the flight. wayPoint needs you: start the flight in Pegasus.", Said());
+        // A start of wayPoint's may be under way.
+        flow.PressPegasus(PegasusStep.Start, At(54));
+        Assert.Equal("Pegasus hasn't started the flight. Look in Pegasus first.", Said());
+        flow.Handling = null;
+        Assert.Null(Said());
+        flow.Handling = Words();
+        flow.Pegasus(Read(true, PegasusSign.TrackingStarted), false, At(60));
+        Assert.Null(Said());
     }
 
     [Fact]

@@ -19,6 +19,8 @@ public sealed partial class SessionWorker
     /// <summary>The press decided on and not answered yet. Used on the session's channel only.</summary>
     private (string FlightId, PegasusStep Step, PegasusFlight? Expected, CancellationTokenSource Cancel)? _pressing;
     private readonly long _handlingFrom;
+    /// <summary>What was last logged of why nothing is pressed, and for which flight.</summary>
+    private (string? FlightId, string Why)? _pegasusWhy;
 
     /// <summary>Whether somebody could see a countdown and stop it: a connected page that is not locked.</summary>
     public Func<bool> ScreenSeen { get; set; } = () => false;
@@ -81,6 +83,7 @@ public sealed partial class SessionWorker
             var changed = !Equals(s.PegasusFlight(), flight);
             var given = changed ? null : s.PegasusTurn(now, Elapsed(), ScreenSeen(), gone ? false : running,
                 gone ? new(WindowReach.NotRunning) : look, logAtLook);
+            LogWhy(s);
             if (given is not { } next) return null;
             var cancel = CancellationTokenSource.CreateLinkedTokenSource(_stop.Token);
             _pressing = (next.FlightId, next.Step, flight, cancel);
@@ -108,9 +111,18 @@ public sealed partial class SessionWorker
         await Command((s, _) =>
         {
             s.PegasusAnswered(made.FlightId, made.Step, answer, Elapsed());
+            LogWhy(s);
             _pressing = null;
             return true;
         });
+    }
+
+    /// <summary>One line when the reason changes; the words are fixed and hold nothing of the window.</summary>
+    private void LogWhy(FlightSession session)
+    {
+        if (session.PegasusWhy() is not { } why || _pegasusWhy == (session.FlightId, why)) return;
+        _pegasusWhy = (session.FlightId, why);
+        _log?.Invoke($"Pegasus: {why}");
     }
 
     private async Task<PegasusLook> Look(HandlingParts parts, string? executable, PegasusFlight? flight)

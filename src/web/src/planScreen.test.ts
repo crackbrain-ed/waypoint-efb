@@ -128,7 +128,7 @@ test("Any2GSX's phase is told with the loading, or that it can't be", () => {
   const method = () => flightScreen(snapshot, false).vitals.find((v) => v.key === 'loading')!.measure.method;
   assert.match(method(), /Any2GSX phase: \w+\./);
   snapshot.flight!.loading!.any2Gsx = { answering: false, phase: null };
-  assert.match(method(), /Any2GSX phase: can't tell/);
+  assert.match(method(), /Any2GSX isn't answering, so its phase is not known\./);
 });
 
 test('a top that is passed, missing from the plan or not placed says which', () => {
@@ -189,7 +189,7 @@ test('without a picked plan the Loading tile tells what GSX does', () => {
   assert.equal(value(boarding, 'loading'), 'Boarding');
   assert.equal(vital(boarding, 'loading')!.plan, undefined);
   assert.equal(value(skipped((l) => { l.boarding.state = l.refuel.state = 'done'; }), 'loading'), 'Done');
-  assert.equal(value(skipped(() => {}), 'loading'), "Can't tell");
+  assert.equal(value(skipped(() => {}), 'loading'), 'Not known');
   const idle = skipped((l) => { l.boarding.state = l.refuel.state = 'notYet'; });
   assert.equal(vital(idle, 'loading')!.plan, undefined);
   assert.notEqual(idle.bar.text, PUSH_BACK);
@@ -254,7 +254,7 @@ test('a top without a time says so and keeps its distance small', () => {
   const snapshot = load('plan-cruise');
   Object.assign(snapshot.flight!.place!, { todMinutes: null, todAbout: null });
   const tod = vital(flightScreen(snapshot, false), 'tod')!;
-  assert.deepEqual([tod.value, tod.flag, tod.also], [null, "Can't tell", '29 nm']);
+  assert.deepEqual([tod.value, tod.flag, tod.also], [null, 'Not known', '29 nm']);
 });
 
 const online = (change: (network: Network) => void = () => {}) => {
@@ -274,7 +274,7 @@ test('the departure runway is what the ATIS says, beside the plan\'s, and never 
     n.why = 'VATSIM has not answered.';
     n.departure.atis = { state: 'cantTell', letter: null, landing: [], departure: [], readAt: null };
   }), 'runway')!;
-  assert.deepEqual([silent.value, silent.flag, silent.plan], [null, "Can't tell", 'VATSIM has not answered.']);
+  assert.deepEqual([silent.value, silent.flag, silent.plan], [null, 'VATSIM not read', 'VATSIM has not answered.']);
 });
 
 test('a squawk is shown only while a controller has assigned one', () => {
@@ -286,14 +286,14 @@ test('a squawk is shown only while a controller has assigned one', () => {
 test('a silent feed gives the squawk the unknown state, and the online list of the airport too', () => {
   const silent = online((n) => { n.state = 'unknown'; n.why = 'VATSIM has not answered.'; n.departure.online = null; });
   const squawk = vital(silent, 'squawk')!;
-  assert.deepEqual([squawk.value, squawk.state, squawk.flag, squawk.plan], [null, 'unknown', "Can't tell", 'VATSIM has not answered.']);
+  assert.deepEqual([squawk.value, squawk.state, squawk.flag, squawk.plan], [null, 'unknown', 'VATSIM not read', 'VATSIM has not answered.']);
   const text = JSON.stringify(silent);
   assert.match(text, /"state":"unknown"/);
 });
 
 const vatsimScreen = (name: Parameters<typeof load>[0]) => flightScreen(load(name), false);
 
-test('the arrival runway vital: its label and value, and can\'t tell without an ATIS reading', () => {
+test('the arrival runway vital: its label and value, and what it says without an ATIS reading', () => {
   const descent = vatsimScreen('vatsim-descent');
   assert.equal(vital(descent, 'runway')!.label, 'Runway at XEXB');
   assert.equal(value(descent, 'runway'), '34');
@@ -304,7 +304,7 @@ test('the arrival runway vital: its label and value, and can\'t tell without an 
   snapshot.flight!.network!.arrival!.atis = { ...snapshot.flight!.network!.arrival!.atis, state: 'cantTell', letter: null, landing: [], departure: [] };
   const unknown = flightScreen(snapshot, false);
   assert.equal(vital(unknown, 'runway')!.value, null);
-  assert.equal(vital(unknown, 'runway')!.flag, "Can't tell");
+  assert.equal(vital(unknown, 'runway')!.flag, 'VATSIM not read');
 });
 
 test('the online list: the arrival\'s own row, with frequencies on descent', () => {

@@ -110,8 +110,7 @@ public sealed partial class PlanFlow
             FilingAt.NoAnswer => "wayPoint did not file: the page doesn't answer.",
             FilingAt.NoLongerFits => "wayPoint did not file: the flight or its plan changed.",
             FilingAt.Moved => "wayPoint did not file: the flight has left its stand, or wayPoint lost sight of the aircraft.",
-            FilingAt.Limited when FilingUntil is { } until =>
-                $"wayPoint files by itself at {until.UtcDateTime:HH:mm}Z. It has asked myVATSIM as often as it may for now.",
+            FilingAt.Limited when FilingUntil is not null => $"{step.Shown} Then wayPoint files by itself.",
             FilingAt.Limited => $"wayPoint did not file. {step.Shown} Press {FileItMyselfWords} to file it now, or {FormWords} after that time.",
             FilingAt.Closed => "The window was closed before wayPoint filed.",
             FilingAt.NoRuntime => $"wayPoint can't open its own window on this PC. {(_airline ? FileAtAirline : FileAtVatsim)}",

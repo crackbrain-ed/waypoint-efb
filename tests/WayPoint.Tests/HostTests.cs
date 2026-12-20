@@ -40,7 +40,8 @@ internal sealed class Host : IAsyncDisposable
         WayPoint.Core.Pages.IPageWindowHost? pages, Action<Action>? post, string planPage, string bookPage, StartingParts? starting,
         HandlingParts? handling, IProgramWatch? watch, int history, AppsParts? apps,
         WayPoint.Core.Network.IVatsimHistorySource? past, string vatsimHistory, WayPoint.Core.Network.HistoryLimits? limits,
-        TimeProvider? vpilotClock, TimeProvider? filingClock, bool booksForMe)
+        TimeProvider? vpilotClock, TimeProvider? filingClock, bool booksForMe, WayPoint.Core.Events.IVatsimEventsSource? events,
+        WayPoint.Core.Outside.OutsideCalls? outside, WayPoint.Core.Aircraft.IProfileSource? profiles, Func<ISimBriefSource, ISimBriefSource>? simBrief)
     {
         void Note(string line)
         {
@@ -50,7 +51,10 @@ internal sealed class Host : IAsyncDisposable
         (_folder, _ownsFolder) = (folder ?? new TempFolder(), folder is null);
         _store = store?.Invoke(_folder) ?? FlightStore.Open(_folder.Db);
         HistoryFlights.Seed(_store, Path.Combine(AppContext.BaseDirectory, "fixtures", "example-flight-approach.jsonl"), history, Note);
-        var hub = new SnapshotHub();
+        // As the program does: the run before is read from the log's end as it was before this start.
+        var log = new FileLog(_folder.Path);
+        var before = WayPoint.Core.Report.LastRun.Parse(log.Tail());
+        var hub = new SnapshotHub { CrashedLastTime = before.Crashed };
         var options = new AppOptions { Port = 0, Sim = SimSourceKind.Replay, Fixture = ExamplePath, Data = _folder.Path, PlanPage = planPage, BookPage = bookPage, VatsimHistory = vatsimHistory };
         var services = Services.Build(options, Example(), Note, source, post, pages, filingClock);
         // A test turns on what it is about; a test with its own settings file keeps it.
@@ -58,7 +62,7 @@ internal sealed class Host : IAsyncDisposable
         (Pages, FakePage, HandOver) = (services.Pages, services.FakePage!, (WayPoint.Core.Plans.PlanWindow)services.HandOver);
         SimBrief = (FixtureSimBriefSource)services.SimBrief;
         Opener = (RecordingUrlOpener)services.Opener;
-        var reader = new PlanReader(services.SimBrief, Note);
+        var reader = new PlanReader(simBrief?.Invoke(services.SimBrief) ?? services.SimBrief, Note);
         var setup = new SetupService(services.Settings, reader, services.Detector, source.Clock)
             { Wallpapers = new WallpaperStore(options.DataFolder, Note) };
         Vatsim = (FixtureVatsimSource)services.Vatsim;
@@ -68,9 +72,9 @@ internal sealed class Host : IAsyncDisposable
             new WorkerPlans(reader, services.Any2Gsx, watch ?? services.Watch, services.Opener, setup)
             {
                 Vatsim = vatsim ?? services.Vatsim, Connector = services.Connector, VatsimStarted = services.VatsimStarted,
-                Installed = installed ?? services.Installed, Aircraft = services.Aircraft, Profiles = services.Profiles, Airframes = services.Airframes, AirlineAirport = services.AirlineAirport, Pegasus = pegasus ?? services.Pegasus, ScanCap = scanCap ?? TimeSpan.FromSeconds(10), HandOver = services.HandOver, Filing = services.Filing,
+                Installed = installed ?? services.Installed, Aircraft = services.Aircraft, Profiles = profiles is null ? services.Profiles : new(profiles, options.DataFolder, TimeProvider.System, Note, outside), Airframes = services.Airframes, AirlineAirport = services.AirlineAirport, Jumpseat = services.Jumpseat, JumpseatPress = services.JumpseatPress, Outside = outside, Pegasus = pegasus ?? services.Pegasus, ScanCap = scanCap ?? TimeSpan.FromSeconds(10), HandOver = services.HandOver, Filing = services.Filing,
                 VPilot = new(services.VPilot, vpilotClock ?? TimeProvider.System),
-                Closing = closing, Starting = starting, Handling = handling, Front = services.Front, Booking = services.Booking, Sessions = services.Sessions, Lists = services.Lists, BookedWait = TimeSpan.Zero, Apps = appsService,
+                Closing = closing, Starting = starting, Handling = handling, Front = services.Front, Booking = services.Booking, Sessions = services.Sessions, Lists = services.Lists, Events = services.AirlineEvents, BookedWait = TimeSpan.Zero, Apps = appsService,
             });
         FakeBooking = services.FakeBooking!;
         Front = (WayPoint.Core.Starting.ScriptedAppFront)services.Front!;
@@ -99,7 +103,12 @@ internal sealed class Host : IAsyncDisposable
         }, Note);
         Phone = new PhoneAccess(PhoneListener, setup, Lock, Network, Firewall, () => Address.Port, @"C:\Example\WayPoint.App.exe", Note);
         Setup = setup;
-        parts = new WebServer.WebParts(_worker, hub, TimeSpan.FromMilliseconds(20), webRoot, Lock, setup, appsService, _past, Phone, RealWorld);
+        parts = new WebServer.WebParts(_worker, hub, TimeSpan.FromMilliseconds(20), webRoot, Lock, setup, appsService, _past, Phone, RealWorld)
+        {
+            Events = new EventsService(new WayPoint.Core.Events.NetworkEventsCache(events ?? services.NetworkEvents!, TimeProvider.System, null), null, services.Places, _worker,
+                source.Clock.GetUtcNow, TimeProvider.System, Note, outside),
+            Report = new("1.0.8", true, before, () => log.Tail()),
+        };
         _web = WebServer.Build(options, parts);
     }
 
@@ -156,6 +165,13 @@ internal sealed class Host : IAsyncDisposable
         _web.Services.GetRequiredService<Microsoft.AspNetCore.Routing.EndpointDataSource>().Endpoints
             .OfType<Microsoft.AspNetCore.Routing.RouteEndpoint>()
             .Select(e => (e.RoutePattern.RawText!, e.Metadata.GetMetadata<Microsoft.AspNetCore.Routing.HttpMethodMetadata>()?.HttpMethods.ToArray() ?? []))
+            .ToList();
+    /// <summary>"POST /api/events/read" for each route that is not for this PC only.</summary>
+    public IReadOnlyList<string> OpenRoutes() =>
+        _web.Services.GetRequiredService<Microsoft.AspNetCore.Routing.EndpointDataSource>().Endpoints
+            .OfType<Microsoft.AspNetCore.Routing.RouteEndpoint>()
+            .Where(e => !e.Metadata.Any(m => m.GetType().Name == "PcOnly"))
+            .SelectMany(e => (e.Metadata.GetMetadata<Microsoft.AspNetCore.Routing.HttpMethodMetadata>()?.HttpMethods ?? ["ANY"]).Select(m => $"{m} {e.RoutePattern.RawText}"))
             .ToList();
     public IReadOnlyList<string> PcOnlyRoutes() =>
         _web.Services.GetRequiredService<Microsoft.AspNetCore.Routing.EndpointDataSource>().Endpoints
@@ -222,9 +238,11 @@ internal sealed class Host : IAsyncDisposable
         StartingParts? starting = null, HandlingParts? handling = null, IProgramWatch? watch = null, int history = 0,
         AppsParts? apps = null, WayPoint.Core.Network.IVatsimHistorySource? past = null,
         string vatsimHistory = "normal", WayPoint.Core.Network.HistoryLimits? limits = null,
-        TimeProvider? vpilotClock = null, TimeProvider? filingClock = null, bool booksForMe = false)
+        TimeProvider? vpilotClock = null, TimeProvider? filingClock = null, bool booksForMe = false,
+        WayPoint.Core.Events.IVatsimEventsSource? events = null, WayPoint.Core.Outside.OutsideCalls? outside = null,
+        WayPoint.Core.Aircraft.IProfileSource? profiles = null, Func<ISimBriefSource, ISimBriefSource>? simBrief = null)
     {
-        var host = new Host(source ?? new ReplaySimSource(Example(), 1, TimeSpan.Zero), webRoot ?? "none", store, folder, vatsim, installed, scanCap, pin, pegasus, tee, closing, pages, post, planPage, bookPage, starting, handling, watch, history, apps, past, vatsimHistory, limits, vpilotClock, filingClock, booksForMe);
+        var host = new Host(source ?? new ReplaySimSource(Example(), 1, TimeSpan.Zero), webRoot ?? "none", store, folder, vatsim, installed, scanCap, pin, pegasus, tee, closing, pages, post, planPage, bookPage, starting, handling, watch, history, apps, past, vatsimHistory, limits, vpilotClock, filingClock, booksForMe, events, outside, profiles, simBrief);
         await host._web.StartAsync();
         host._worker.Start();
         host.Address = new Uri(host._web.Services.GetRequiredService<IServer>().Features.Get<IServerAddressesFeature>()!.Addresses.Single());
@@ -232,7 +250,14 @@ internal sealed class Host : IAsyncDisposable
         return host;
     }
 
-    public async Task<JsonElement> State() => await Http.GetFromJsonAsync<JsonElement>("/api/state");
+    /// <summary>The state the pages have. A press is answered just before its state goes out, so that one is waited for.</summary>
+    public async Task<JsonElement> State()
+    {
+        try { await _worker.Command((_, _) => true).WaitAsync(TimeSpan.FromSeconds(10)); }
+        // The worker is stopped: its last state stands.
+        catch (OperationCanceledException) { }
+        return await Http.GetFromJsonAsync<JsonElement>("/api/state");
+    }
 
     public async Task<ClientWebSocket> Socket(string? origin = null)
     {

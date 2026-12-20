@@ -9,8 +9,11 @@ import { formatTime, hasPlan } from '../viewModel.ts';
 import { AskQueue } from './AskQueue.tsx';
 import { AirportCard } from './AirportCard.tsx';
 import { AtcCard } from './AtcCard.tsx';
-import { AwayAsk } from './AwayAsk.tsx';
+import { AwayAsk, AwayBarAlone } from './AwayAsk.tsx';
 import { awayBar } from '../away.ts';
+import { readTime } from '../events.ts';
+import { SILENT } from '../lost.ts';
+import { tooEarly, useWait, type Wait } from '../wait.ts';
 import { PlanAskBar } from './PlanAskBar.tsx';
 import { PrepareSection } from './PrepareSections.tsx';
 import { SimAsk } from './SimAsk.tsx';
@@ -18,6 +21,7 @@ import { StartingRun } from './StartingRun.tsx';
 import { runShown } from '../startRun.ts';
 import { DispatchPass } from './DispatchPass.tsx';
 import { dispatching, passShown } from '../flyModel.ts';
+import { bookedType } from '../wallpaperAircraft.ts';
 import { DispatchRun } from './DispatchRun.tsx';
 import { PlacesContext } from './NavRail.tsx';
 import { ActionBar } from './ActionBar.tsx';
@@ -31,6 +35,7 @@ import { NavRail } from './NavRail.tsx';
 import { NowBand } from './NowBand.tsx';
 import { ProfileStrip, type ProbeState } from './ProfileStrip.tsx';
 import { EndConfirm, RecoveryDialog } from './RecoveryDialog.tsx';
+import { ReadLine } from './ReadLine.tsx';
 import { RecordSheet } from './RecordSheet.tsx';
 import { lastPosition, ResumeBoard } from './ResumeBoard.tsx';
 import type { ToastText } from './Toast.tsx';
@@ -176,7 +181,10 @@ export function FlightScreen({ snapshot, lost, answer, cancel, onDebrief, plan }
   // One plan press at a time; a refusal is told until the next one.
   const [pressing, setPressing] = useState(false);
   const [refused, setRefused] = useState<{ flightId: string; words: string } | null>(null);
-  const post = async (what: PlanPost) => {
+  // SimBrief is not to be asked yet: said in the place of "Read the plan again". The bar's press has no such place: a banner says it.
+  const [planEarly, setPlanEarly] = useState<Wait | null>(null);
+  const planWait = useWait(planEarly);
+  const post = async (what: PlanPost, inBar = false) => {
     const flightId = snapshot!.flight!.id;
     setPressing(true);
     setRefused(null);
@@ -184,7 +192,9 @@ export function FlightScreen({ snapshot, lost, answer, cancel, onDebrief, plan }
     try {
       await plan(flightId, what);
     } catch (e) {
-      setRefused({ flightId, words: (e as Error).message });
+      const wait = what.type === 'read' && !inBar && snapshot!.flight!.plan ? tooEarly(e) : null;
+      if (wait) setPlanEarly(wait);
+      else setRefused({ flightId, words: (e as Error).message });
     }
     setPressing(false);
   };
@@ -242,15 +252,18 @@ export function FlightScreen({ snapshot, lost, answer, cancel, onDebrief, plan }
     seenAsk.current = null;
     setDismissed((held) => new Set([...held, flightId]));
   };
+  const network = snapshot?.flight?.network;
   const queue = snapshot ? askQueue(snapshot, asked, front) : null;
   const askBar = !queue?.current || interruption ? null
     : queue.current.ask
-      ? <PlanAskBar item={queue.current} snapshot={snapshot!} busy={pressing || lost} lost={lost} post={(what) => void post(what)}
+      ? <PlanAskBar item={queue.current} snapshot={snapshot!} busy={pressing || lost} lost={lost} post={(what) => void post(what, true)}
         onCopy={(text) => void copyText(text)} onBring={setFront} />
       : <SimAsk title={queue.current.title} onDismiss={() => dismiss(asked!.flightId)} />;
   const away = snapshot && !interruption ? awayBar(snapshot) : null;
+  // Off VATSIM without having chosen it comes before the other asks, as far as it wants something.
+  const offFirst = !!snapshot?.flight?.away?.unasked && !!away && !away.waits && !!(away.main || away.others);
   const awayAsk = away && !away.quiet
-    ? <AwayAsk bar={away} busy={pressing || lost} post={(what) => void post(what)} onCopy={(text) => void copyText(text)} /> : null;
+    ? <AwayAsk bar={away.reads && lost ? { ...away, reads: false, line: SILENT } : away} busy={pressing || lost} post={(what) => void post(what)} onCopy={(text) => void copyText(text)} /> : null;
   // A refused cancel is told in its dialog; on the page once the dialog has gone. One refusal at most, so the other
   // banner slot stays for what wayPoint has to say.
   const told = [refused, cancelOpen || endOpen ? null : cancelRefused]
@@ -258,14 +271,14 @@ export function FlightScreen({ snapshot, lost, answer, cancel, onDebrief, plan }
     .slice(0, 1)
     .map((r) => ({ tone: 'needs-you' as const, icon: 'needs-you', title: r!.words, body: '' }));
   const offSince = snapshot?.flight?.offSince;
-  const off = offSince ? [{ tone: 'needs-you' as const, icon: 'needs-you', title: `You are off VATSIM since ${formatTime(offSince)}.`, body: "wayPoint can't tell why." }] : [];
+  const off = offSince && !away ? [{ tone: 'needs-you' as const, icon: 'needs-you', title: `You are off VATSIM since ${formatTime(offSince)}.`, body: "wayPoint doesn't see why. Check vPilot and connect again." }] : [];
   const lines = usePageBanners([...off, ...told], snapshot, lost, true);
   const messages = snapshot?.flight?.messages;
   const atc = messages && <AtcCard messages={messages} disabled={pressing || lost} onClear={() => void post({ type: 'clearMessages' })} />;
   const go = useContext(PlacesContext);
   const dispatch = dispatching(snapshot) && screen?.stage !== 'resume';
   const section = snapshot && screen?.section && (
-    <PrepareSection section={screen.section} disabled={pressing || lost}
+    <PrepareSection section={screen.section} planWait={planWait} disabled={pressing || lost}
       onAction={(what) => void post(what === 'open' ? { type: 'open' } : what === 'filingRead' ? { type: 'filingRead' } : what === 'read' ? { type: 'read' } : {
         type: 'useAirports', requestId: snapshot.flight!.plan!.requestId,
         from: snapshot.flight!.start!.from, to: snapshot.flight!.start!.to,
@@ -277,14 +290,16 @@ export function FlightScreen({ snapshot, lost, answer, cancel, onDebrief, plan }
         <NavRail snapshot={snapshot} />
         <Header snapshot={snapshot} toolsOpen={sheet === 'tools'} onTools={(from) => openSheet('tools', from)}
           onTrack={snapshot?.flight?.network?.canTrack && !lost ? () => { if (!pressing) void post({ type: 'track' }); } : undefined} />
+        {dispatch && away && <AwayBarAlone bar={away} busy={pressing || lost} post={(what) => void post(what)} onCopy={(text) => void copyText(text)} />}
         {snapshot && screen && !dispatch && (
-          <ActionBar screen={screen} asks={{ bar: askBar ?? awayAsk, queue: queue && !interruption ? <AskQueue queue={queue} onBring={setFront} /> : null }} onRecord={(from) => openSheet('record', from)}
+          <ActionBar screen={screen} asks={{ bar: offFirst ? awayAsk ?? askBar : askBar ?? awayAsk, queue: queue && !interruption ? <AskQueue queue={queue} onBring={setFront} /> : null }} onRecord={(from) => openSheet('record', from)}
             onCancel={cancellable ? askCancel : null} onEnd={endable && !lost ? askCancel : null} said={away?.quiet ? { icon: 'globe', text: away.line } : null}
             onLeave={snapshot.flight?.canStepAway && !lost ? () => { if (!pressing) void post({ type: 'away', press: 'leave' }); } : null}
+            onBack={away?.quiet && away.main && !lost ? () => { if (!pressing) void post(away.main!.what); } : null}
             interruptedAt={interruption && !waiting ? formatTime(interruption.at) : null}
             waiting={waiting ? { disabled: state.busy, onEnd: () => ask(question), onCopy: lastPosition(snapshot) ? copy : null, error: state.error } : null} />
         )}
-        {snapshot && !dispatch && <ProfileStrip snapshot={snapshot} lost={lost} probe={probe} onProbe={setProbe} onRecord={(from) => openSheet('record', from)} />}
+        {snapshot && !dispatch && <ProfileStrip snapshot={snapshot} type={bookedType(snapshot.flight)} lost={lost} probe={probe} onProbe={setProbe} onRecord={(from) => openSheet('record', from)} />}
         <Banner banners={lines} />
         <main className="wp-app__main">
           {snapshot && screen && dispatch && (
@@ -293,7 +308,7 @@ export function FlightScreen({ snapshot, lost, answer, cancel, onDebrief, plan }
               {/* A plan that is not the flight as it was typed is the one thing that stands over the ticket. */}
               {screen.section?.kind === 'differ' && section}
               {atc}
-              <DispatchRun snapshot={snapshot} busy={pressing || lost} lost={lost} queue={queue!} front={front} onFront={setFront} post={(what) => void post(what)}
+              <DispatchRun snapshot={snapshot} busy={pressing || lost} lost={lost} planWait={planWait} queue={queue!} front={front} onFront={setFront} post={(what) => void post(what)}
                 onCopy={(text) => void copyText(text)} onStop={openFlight && !lost ? askCancel : null} onRecord={(from) => openSheet('record', from)}
                 onFlows={() => go('flows')} onDismissSim={() => { if (asked) dismiss(asked.flightId); }} />
             </div>
@@ -304,7 +319,7 @@ export function FlightScreen({ snapshot, lost, answer, cancel, onDebrief, plan }
                 <h1 className="wp-visually-hidden" tabIndex={-1}>{screen.title}</h1>
                 {screen.stage === 'resume' ? <ResumeBoard snapshot={snapshot} /> : (
                   <>
-                    {passShown(snapshot) && <DispatchPass snapshot={snapshot} busy={pressing || lost} post={(what) => void post(what)} onStop={openFlight && !lost ? askCancel : null} />}
+                    {passShown(snapshot) && <DispatchPass snapshot={snapshot} planWait={planWait} busy={pressing || lost} post={(what) => void post(what)} onStop={openFlight && !lost ? askCancel : null} />}
                     <NowBand vitals={screen.vitals} />
                     {runShown(snapshot.flight?.starting) && (
                       <StartingRun snapshot={snapshot} disabled={pressing || lost} press={(type) => void post({ type })} />
@@ -318,7 +333,13 @@ export function FlightScreen({ snapshot, lost, answer, cancel, onDebrief, plan }
               <div className="wp-board__aside">
                 {atc}
                 {(screen.ahead || !!screen.aheadList?.length) && <Ahead text={screen.ahead} items={screen.aheadList} measure={screen.atcMeasure} />}
-                {screen.card && screen.stage !== 'resume' && <AirportCard card={screen.card} />}
+                {screen.card && screen.stage !== 'resume' && (
+                  <AirportCard card={screen.card}>
+                    {network?.readAt && (
+                      <ReadLine now={snapshot.now} read={{ words: `VATSIM read ${readTime(network.readAt, snapshot.now)}${network.state === 'unknown' ? '' : ', every 15 s'}`, old: false }} />
+                    )}
+                  </AirportCard>
+                )}
               </div>
             </div>
           )}

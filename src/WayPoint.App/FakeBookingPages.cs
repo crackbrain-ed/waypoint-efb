@@ -18,10 +18,13 @@ namespace WayPoint.App;
 public sealed class FakeBookingPages(string folder, string mode, Func<DateTimeOffset> now, Action<string, DateTimeOffset> made) : IAsyncDisposable
 {
     public static readonly string[] Modes = ["ok", "signed-out", "choose-airline", "booked", "elsewhere", "no-flight", "two-flights",
-        "no-aircraft", "two-aircraft", "time-jumps", "no-zone", "no-network", "callsign", "not-ready", "refused", "no-button",
+        "no-aircraft", "two-aircraft", "time-jumps", "no-zone", "no-network", "callsign", "other-airline", "not-ready", "refused", "no-button",
         "changed", "silent", "robot", "signed-out-later", "no-answer",
         // For reading the airline's lists.
-        "two-pages", "no-flights", "list-changed", "very-long", "no-from", "no-list-zone", "fleet-booked", "no-times"];
+        "two-pages", "no-flights", "list-changed", "very-long", "no-from", "no-list-zone", "fleet-booked", "no-times",
+        // For the jumpseat, which "elsewhere" offers as the real page does.
+        "jumpseat-none", "jumpseat-two", "jumpseat-slow", "jumpseat-charge", "jumpseat-field", "jumpseat-submits", "jumpseat-booked",
+        "jumpseat-no-button", "jumpseat-there", "jumpseat-silent", "jumpseat-refused", "jumpseat-lost", "jumpseat-no-from", "jumpseat-airline"];
 
     private const string Center = "/phoenix/flight-center";
     private const string Number = "778899";
@@ -30,10 +33,14 @@ public sealed class FakeBookingPages(string folder, string mode, Func<DateTimeOf
     private WebApplication? _web;
     private Uri? _origin;
     private readonly List<string> _presses = [];
-    private int _created, _lists;
+    private int _created, _lists, _jumpseats;
+    /// <summary>Where a jumpseat took the pilot.</summary>
+    private volatile string? _landed;
     private volatile bool _signedIn, _chosen, _human;
     /// <summary>The invented airline chosen on the choice page; its flights carry it as their operator.</summary>
     private volatile string _airline = "Example Air";
+    /// <summary>The pilot's username in the header: another one at each airline.</summary>
+    private string Pilot => mode is "jumpseat-airline" or "other-airline" && Volatile.Read(ref _lists) > 1 || _airline != "Example Air" ? "EXB0001" : "EXA0000";
     /// <summary>Ends the answers that are never given, so the listener can go.</summary>
     private readonly CancellationTokenSource _gone = new();
 
@@ -51,6 +58,9 @@ public sealed class FakeBookingPages(string folder, string mode, Func<DateTimeOf
     /// <summary>How often a booking was submitted.</summary>
     public int Created => Volatile.Read(ref _created);
 
+    /// <summary>How often a jumpseat was submitted.</summary>
+    public int Jumpseats => Volatile.Read(ref _jumpseats);
+
     public Uri Start()
     {
         lock (_gate)
@@ -67,6 +77,12 @@ public sealed class FakeBookingPages(string folder, string mode, Func<DateTimeOf
             });
             web.MapGet(Center + "/routes", (Delegate)Routes);
             web.MapGet(Center + "/overview", (HttpContext c) => Page(c, "changed.html"));
+            web.MapPost("/jumpseat", (HttpContext c) =>
+            {
+                Interlocked.Increment(ref _jumpseats);
+                if (mode is not ("jumpseat-silent" or "jumpseat-refused" or "jumpseat-lost")) _landed = c.Request.Query["to"].ToString();
+                return Results.NoContent();
+            });
             web.MapPost("/robot", () =>
             {
                 _human = true;
@@ -123,8 +139,12 @@ public sealed class FakeBookingPages(string folder, string mode, Func<DateTimeOf
         if (mode == "choose-airline" && !_chosen) return Results.Redirect("/select");
         // A page wayPoint has no name for.
         if (mode == "changed") return Results.Redirect(Center + "/overview");
-        var columns = mode != "no-from";
-        var here = mode == "elsewhere" ? "XEXC" : "XEXA";
+        var away = mode == "elsewhere" || mode.StartsWith("jumpseat", StringComparison.Ordinal);
+        // Nothing on the page says the airport once the jumpseat is made.
+        var columns = mode != "no-from" && !(mode == "jumpseat-no-from" && _landed is not null);
+        if (mode is "jumpseat-airline" or "other-airline") Interlocked.Increment(ref _lists);
+        // "there": the pilot was moved since the list was read first.
+        var here = _landed ?? (!away || (mode == "jumpseat-there" && Interlocked.Increment(ref _lists) > 1) ? "XEXA" : "XEXC");
         string Row(string number, string to, string departs = "10:05") =>
             $"    <tr><td>{to} / {to[..1]}{to[2..]}</td><td>XAMPLE{number}</td><td>{WebUtility.HtmlEncode(_airline)}</td><td>XTWN</td><td></td>"
             + $"<td>{departs}</td><td>{(departs.Length > 0 ? "12:05" : "")}</td><td>2:00</td><td>196 NM</td><td>Daily</td><td>Scheduled</td><td></td>"
@@ -139,7 +159,8 @@ public sealed class FakeBookingPages(string folder, string mode, Func<DateTimeOf
         var pages = mode switch { "two-pages" => 2, "very-long" => 21, _ => 1 };
         var rows = mode switch
         {
-            "elsewhere" => Row("101", "XEXB"),
+            _ when !columns && away => "",
+            _ when here == "XEXC" => Row("101", "XEXB"),
             "no-flight" => Row("101", "XEXD"),
             "two-flights" => Row("101", "XEXB") + Row("103", "XEXB"),
             // One callsign twice, and once without a time: only the time tells them apart.
@@ -152,14 +173,82 @@ public sealed class FakeBookingPages(string folder, string mode, Func<DateTimeOf
         };
         var size = pages > 1 ? "<label>Per page <select><option>25</option><option>50</option></select></label>" : "";
         var next = page < pages ? $"<button type=\"button\" rel=\"next\" hidden>Next</button><a aria-label=\"Next\" href=\"{Center}/routes?page={page + 1}\">›</a>" : "";
-        return Page(context, "routes.html", ("{open}", mode == "booked" ? "Additional Booking" : ""), ("{size}", size),
-            ("{heading}", here == "XEXA" ? "From Example Field" : "From Example Coast Airport"),
+        return Page(context, "routes.html", away ? JumpseatScript : "", ("{open}", mode == "booked" ? "Additional Booking" : ""), ("{size}", size),
+            ("{heading}", !columns && away ? "" : here == "XEXA" ? "From Example Field" : "From Example Coast Airport"),
             // The only place with the airport's code.
-            ("{menu}", columns ? $"<a href=\"{Center}/routes\">Flights From {here}</a>" : ""),
+            ("{menu}", (columns ? $"<a id=\"from\" href=\"{Center}/routes\">Flights From {here}</a>" : "")
+                + (mode == "jumpseat-booked" ? $"<a href=\"{Center}/booking\">View Booking</a>" : "")),
+            ("{jump}", mode is "jumpseat-booked" or "jumpseat-no-button" ? "" : "<button type=\"button\" id=\"jump\">Jumpseat</button>"),
+            ("{box}", away ? File.ReadAllText(Path.Combine(folder, "jumpseat.html")).Replace("{here}", here)
+                .Replace("{more}", mode switch
+                {
+                    "jumpseat-charge" => "<p>This costs 500 invented points.</p>",
+                    "jumpseat-field" => "<label>Reason <input type=\"text\"></label>",
+                    _ => "",
+                }) : ""),
             // The column says no zone; its folded filter does.
             ("{zone}", mode == "no-list-zone" ? "" : "<div hidden><label>ETD From (UTC) <input type=\"time\"></label></div>"),
             ("{rows}", rows), ("{next}", next));
     }
+
+    /// <summary>As the real box: the airports come a moment after a touch, and what is typed finds loosely, so a code nobody has lists others.</summary>
+    private string JumpseatScript => $$"""
+        var mode = '{{mode}}';
+        var id = function (n) { return document.getElementById(n); };
+        var places = ['XEXD / XEXA - Example Coast Airport', 'XEXA / XEA - Example Field', 'XEXB / XHB - Example Harbour Airport', 'XEXE / XEE - Example Isle'];
+        if (mode === 'jumpseat-none') places.splice(1, 1);
+        if (mode === 'jumpseat-two') places.push('XEXA / XEZ - Example Field Water Aerodrome');
+        var show = function (found) {
+          id('places').textContent = '';
+          found.forEach(function (a) {
+            var item = document.createElement('div');
+            item.setAttribute('role', 'option');
+            item.textContent = a;
+            item.addEventListener('click', function () {
+              id('place').firstElementChild.textContent = a;
+              id('down').hidden = true;
+              id('place').setAttribute('aria-expanded', 'false');
+              if (mode === 'jumpseat-submits') id('send').after(id('send').cloneNode(true));
+            });
+            id('places').appendChild(item);
+          });
+        };
+        if (id('jump')) id('jump').addEventListener('click', function () { setTimeout(function () { id('box').hidden = false; }, 300); });
+        var loaded = false;
+        id('place').addEventListener('pointerdown', function () {
+          if (!loaded) setTimeout(function () { show(places.slice(0, 1).concat(places.slice(-1))); }, 500);
+          loaded = true;
+        });
+        id('place').addEventListener('click', function () {
+          id('down').hidden = !id('down').hidden;
+          id('place').setAttribute('aria-expanded', String(!id('down').hidden));
+        });
+        id('find').addEventListener('input', function () {
+          var text = id('find').value.toLowerCase();
+          var found = places.filter(function (a) { return a.toLowerCase().indexOf(text) >= 0; });
+          if (mode === 'jumpseat-slow') return setTimeout(function () { show(found); }, 5000);
+          id('places').textContent = 'Loading...';
+          setTimeout(function () { show(found.length ? found : places.slice(0, 2)); }, 700);
+        });
+        id('cancel').addEventListener('click', function () { id('box').hidden = true; });
+        id('send').addEventListener('click', function () {
+          var a = id('place').firstElementChild.textContent, to = a.split(' ')[0];
+          fetch('/jumpseat?to=' + to, { method: 'POST' }).then(function () {
+            if (mode === 'jumpseat-silent') return;
+            if (mode === 'jumpseat-refused') {
+              id('told').innerHTML = '<div class="fi-no-notification fi-color-danger"></div>';
+              id('told').firstElementChild.textContent = 'You can <b>not</b> jumpseat to ' + to + ' now.';
+              return;
+            }
+            setTimeout(function () {
+              id('box').hidden = true;
+              if (mode === 'jumpseat-lost') return;
+              id('told').textContent = 'Successfully jumpseated to ' + to + ' - ' + a.split(' - ')[1];
+              id('from').textContent = 'Flights From ' + to;
+            }, 700);
+          });
+        });
+        """;
 
     /// <summary>The invented airline's events: a focus airport, an event flown on VATSIM only, and a tour on the second page.</summary>
     private sealed record FakeEvent(string Id, string Name, string Type, int Points, string Start, string End, string[] Airports,
@@ -169,7 +258,7 @@ public sealed class FakeBookingPages(string folder, string mode, Func<DateTimeOf
     [
         new("41", "Focus on Example Harbour", "Focus Airport", 100, "1st January 26 00:00", "1st February 26 00:00",
             ["Example Harbour Airport | XEXB / XHB"], ["Example Field | XEXA / XEA", "Example Coast Airport | XEXD / XED"], "", "Fly to and from the harbour."),
-        new("42", "Nordic Horizons", "Event", 2500, "10th January 26 09:00", "10th January 26 15:00",
+        new("42", "Invented Horizons", "Event", 2500, "10th January 26 09:00", "10th January 26 15:00",
             ["Example Coast Airport | XEXD / XED"], [], "VATSIM", "An invented evening at the coast."),
         new("43", "Example Coast Tour", "Tour", 500, "5th January 26 00:00", "31st January 26 23:59",
             [], [], "", "Legs: Harbour – XEXC, Coast – XEXD."),
@@ -305,6 +394,7 @@ public sealed class FakeBookingPages(string folder, string mode, Func<DateTimeOf
             }, true);
             """;
         var html = File.ReadAllText(Path.Combine(folder, file));
+        html = html.Replace("{header}", File.ReadAllText(Path.Combine(folder, "header.html")).Replace("{pilot}", Pilot));
         foreach (var (mark, value) in values) html = html.Replace(mark, value);
         html = html.Replace("{script}", $"<script nonce=\"{nonce}\">{record}\n{script}</script>");
         context.Response.Headers.ContentSecurityPolicy =

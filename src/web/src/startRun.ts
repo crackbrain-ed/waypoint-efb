@@ -72,12 +72,16 @@ export function runSays(run: Starting, scenario: string | null | undefined): Run
 /** Why a program didn't start, short enough for its row. */
 const whyNot: Record<string, string> = {
   needsAdmin: 'it asks for administrator rights', noFile: "wayPoint can't find its file", refused: "Windows didn't start it",
+  badOptions: 'start options can have up to 200 characters, on one line',
   notSeen: 'it was not seen running', notRecorded: "wayPoint can't save the flight", changed: 'its file has changed',
   interrupted: 'the flight was interrupted', stopped: 'wayPoint was closed',
 };
 
 /** It ran and is gone; one with any other reason was never started. */
 export const ranBefore = (t: StartingTool) => !t.why || t.why === 'gone';
+
+/** One with start options may have ended since, its work done: wayPoint says only that it was started. */
+export const upWords = (t: StartingTool) => (t.hasOptions ? 'Started' : 'Running');
 
 export interface RowSays { icon: string; status: 'ok' | 'starting' | 'waiting' | 'failed' | 'unknown' | 'stopped'; words: string }
 
@@ -87,12 +91,12 @@ export function rowSays(run: Starting, at: number, sim: 'loading' | 'notReady' |
   if (t.id === 'msfs2024' && sim === 'closed') return { icon: 'stopped', status: 'stopped', words: 'Closed' };
   if (t.id === 'msfs2024' && sim) return { icon: 'loader', status: 'starting', words: 'Loading, not ready yet' };
   switch (t.state) {
-    case 'running': return { icon: 'ok', status: 'ok', words: 'Running' };
+    case 'running': return { icon: 'ok', status: 'ok', words: upWords(t) };
     case 'wasRunning': return { icon: 'ok', status: 'ok', words: 'Already running' };
     case 'starting': return { icon: 'loader', status: 'starting', words: 'Starting' };
     case 'withSim': return { icon: 'hourglass', status: 'waiting', words: 'Starts with the sim' };
     case 'didntStart': return { icon: 'failed', status: 'failed', words: ["Didn't start", whyNot[t.why ?? '']].filter(Boolean).join(': ') };
-    case 'cantTell': return { icon: 'unknown', status: 'unknown', words: "Can't tell" };
+    case 'cantTell': return { icon: 'unknown', status: 'unknown', words: 'Not known' };
     case 'left': return { icon: 'stopped', status: 'stopped', words: ranBefore(t) ? 'Closed' : 'Not started' };
     case 'waiting': return waits(run, at);
   }

@@ -37,10 +37,10 @@ test('an event that was missed is not estimated and is not next', () => {
   const none = { off: null, to: null, toc: null, tod: null, ld: null, on: null };
   // Cruising with no take-off recorded.
   const live = events(times, { ...none, off: at('10:00') }, at('10:30'), 'cruise');
-  assert.deepEqual([live.events.to!.words, live.events.toc!.words, live.next], ["can't tell", "can't tell", 'tod']);
+  assert.deepEqual([live.events.to!.words, live.events.toc!.words, live.next], ['not recorded', 'not recorded', 'tod']);
   // Finished with no landing recorded.
   const done = events(times, { ...none, off: at('10:00'), to: at('10:11'), on: at('11:01') }, at('11:05'), 'onStand');
-  assert.deepEqual([done.events.ld!.words, done.events.ld!.missed, done.next], ["can't tell", true, null]);
+  assert.deepEqual([done.events.ld!.words, done.events.ld!.missed, done.next], ['not recorded', true, null]);
 });
 
 /** The debrief's four marks; the words are the longest each usually gets. */

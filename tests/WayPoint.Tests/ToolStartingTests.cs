@@ -1,3 +1,4 @@
+using WayPoint.Core.Apps;
 using WayPoint.Core.Session;
 using WayPoint.Core.Setup;
 using WayPoint.Core.Starting;
@@ -602,6 +603,216 @@ public class ToolStartingTests
         run = ToolStarting.Restore("flight", run.Save(), T0);
         AppTurn(run, 1, ("one", false), ("two", false));
         Assert.Equal([("cantTell", null), ("left", "gone")], run.View().Tools.Select(t => (t.State, t.Why)));
+    }
+
+    private static readonly StartEntry Injector = new("inject", "Injector", null, false, HasOptions: true);
+
+    /// <summary>The run of an injector, MSFS and one more app, all started. MSFS runs; the injector was seen only if said.</summary>
+    private static (ToolStarting Run, Dictionary<ToolId, bool?> Sim, StartEntry[] Entries) Injected(bool seen, StartEntry? injector = null, AppStartResult last = AppStartResult.Started)
+    {
+        StartEntry[] entries = injector is { AfterSim: true } ? [All[1], injector, Two] : [injector ?? Injector, All[1], Two];
+        var run = new ToolStarting("flight", entries, _ => null, TimeSpan.Zero, T0);
+        var sim = new Dictionary<ToolId, bool?> { [Msfs] = false };
+        for (var at = 1; at < 8; at++)
+        {
+            var start = run.Step(sim, _ => null, NoneBusy, true, TimeSpan.FromSeconds(at), T0, new Dictionary<string, bool?> { ["inject"] = seen ? true : false });
+            if (start?.Tool == Msfs) sim[Msfs] = true;
+            else if (start is not null) run.Answered(start.Id, start.Id == "two" ? last : AppStartResult.Started, T0);
+        }
+        Assert.False(run.Live);
+        return (run, sim, entries);
+    }
+
+    private static StartEntry? SimTurn(ToolStarting run, Dictionary<ToolId, bool?> sim, int at, params (string Id, bool? Runs)[] seen) =>
+        run.Step(sim, _ => null, NoneBusy, sim[Msfs] == true, TimeSpan.FromSeconds(at), T0, seen.ToDictionary(s => s.Id, s => s.Runs));
+
+    /// <summary>The run as a restarted wayPoint reads it from the flight's file.</summary>
+    private static ToolStarting Reread(ToolStarting run)
+    {
+        var json = new System.Text.Json.JsonSerializerOptions(System.Text.Json.JsonSerializerDefaults.Web);
+        return ToolStarting.Restore("flight", System.Text.Json.JsonSerializer.Deserialize<WayPoint.Core.Recording.StartRun>(
+            System.Text.Json.JsonSerializer.Serialize(run.Save(), json), json)!, T0);
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void An_injector_gone_while_MSFS_runs_stays_started_over_a_restart(bool seen)
+    {
+        var (run, sim, _) = Injected(seen);
+        run = Reread(run);
+        // MSFS is looked for with it, as it decides.
+        Assert.Contains(Msfs, run.Look(TimeSpan.Zero));
+        Assert.Contains("inject", run.LookApps(TimeSpan.Zero));
+        SimTurn(run, sim, 1, ("inject", false), ("two", true));
+        Assert.Equal(("running", null, 3, 3), (run.StateOf("inject"), run.RestAsk(_ => null)?.Line, run.View().Up, run.View().Of));
+        Assert.True(run.View().Tools[0].HasOptions);
+        // And over the next one.
+        run = Reread(run);
+        SimTurn(run, sim, 1, ("inject", false), ("two", true));
+        Assert.Empty(run.View().Missing);
+    }
+
+    [Fact]
+    public void An_MSFS_that_never_came_waits_for_the_injector_again_on_Start_the_rest()
+    {
+        StartEntry[] entries = [Injector, All[1]];
+        var run = new ToolStarting("flight", entries, _ => null, TimeSpan.Zero, T0);
+        var sim = new Dictionary<ToolId, bool?> { [Msfs] = false };
+        for (var at = 1; at < 200; at++)
+            if (SimTurn(run, sim, at, ("inject", false)) is { Tool: null } start) run.Answered(start.Id, AppStartResult.Started, T0);
+        Assert.Equal(("running", "didntStart"), (run.StateOf("inject"), run.StateOf(Msfs)));
+        run = run.Rest(entries, _ => null, TimeSpan.FromSeconds(200), T0)!;
+        Assert.Equal("inject", SimTurn(run, sim, 201, ("inject", false))?.Id);
+        // Windows' prompt is open: MSFS waits.
+        for (var at = 202; at < 212; at++) Assert.Null(SimTurn(run, sim, at, ("inject", false)));
+        run.Answered("inject", AppStartResult.Started, T0);
+        Assert.Equal(Msfs, SimTurn(run, sim, 212)?.Tool);
+    }
+
+    [Fact]
+    public void An_injector_that_cannot_be_told_beside_a_running_MSFS_stays_started()
+    {
+        var (run, sim, entries) = Injected(seen: true);
+        run = Reread(run);
+        SimTurn(run, sim, 1, ("inject", null), ("two", true));
+        SimTurn(run, sim, 7, ("inject", false), ("two", true));
+        Assert.Equal(("wasRunning", 0), (run.View().Tools[0].State, run.View().Missing.Count));
+        Assert.Null(run.Rest(entries, _ => null, TimeSpan.FromSeconds(8), T0));
+    }
+
+    [Theory]
+    [InlineData(false, false)]
+    [InlineData(true, true)]
+    public void An_app_that_loses_its_options_or_moves_after_MSFS_is_still_told_to_be_gone(bool options, bool after)
+    {
+        StartEntry[] entries = [Injector, All[1], Two];
+        var run = new ToolStarting("flight", entries, _ => null, TimeSpan.Zero, T0);
+        var sim = new Dictionary<ToolId, bool?> { [Msfs] = true };
+        while (run.Live)
+            if (SimTurn(run, sim, 1) is { } start) run.Answered(start.Id, start.Id == "two" ? AppStartResult.Refused : AppStartResult.Started, T0);
+        // It is looked for after its start, and seen.
+        Assert.Contains("inject", run.LookApps(TimeSpan.FromSeconds(10)));
+        SimTurn(run, sim, 10, ("inject", true));
+        var moved = Injector with { HasOptions = options, AfterSim = after };
+        run = run.Rest(after ? [All[1], moved, Two] : [moved, All[1], Two], _ => null, TimeSpan.FromSeconds(11), T0)!;
+        SimTurn(run, sim, 12, ("inject", true));
+        run.Answered("two", AppStartResult.Started, T0);
+        run = Reread(run);
+        SimTurn(run, sim, 13, ("inject", false), ("two", true));
+        Assert.Equal(["inject"], run.View().Missing);
+        Assert.Equal("gone", run.View().Tools.Single(t => t.Id == "inject").Why);
+    }
+
+    [Fact]
+    public void An_injector_waits_for_the_look_at_MSFS_before_it_is_judged()
+    {
+        var (run, sim, _) = Injected(seen: true);
+        run = Reread(run);
+        sim[Msfs] = null;
+        SimTurn(run, sim, 1, ("inject", false), ("two", true));
+        Assert.Equal("cantTell", run.View().Tools[0].State);
+        Assert.DoesNotContain("inject", run.View().Missing);
+        sim[Msfs] = true;
+        SimTurn(run, sim, 7, ("inject", false));
+        Assert.Equal("running", run.View().Tools[0].State);
+    }
+
+    [Fact]
+    public void Start_the_rest_for_another_program_does_not_start_the_injector_again()
+    {
+        var (run, sim, entries) = Injected(seen: true, last: AppStartResult.Refused);
+        Assert.Equal(["two"], run.View().Missing);
+        run = run.Rest(entries, _ => null, TimeSpan.FromSeconds(10), T0)!;
+        var started = new List<string>();
+        for (var at = 11; at < 20; at++)
+            if (SimTurn(run, sim, at, ("inject", false)) is { } start)
+            {
+                started.Add(start.Id);
+                run.Answered(start.Id, AppStartResult.Started, T0);
+            }
+        Assert.Equal(["two"], started);
+        Assert.Equal(("running", 0), (run.StateOf("inject"), run.View().Missing.Count));
+    }
+
+    [Theory]
+    [InlineData(true, true, true)]
+    [InlineData(true, false, true)]
+    [InlineData(false, true, true)]
+    [InlineData(false, false, true)]
+    [InlineData(false, false, false)]
+    public void With_MSFS_closed_too_the_injector_starts_again_before_it(bool restart, bool seen, bool noticed)
+    {
+        var (run, sim, entries) = Injected(seen, last: noticed ? AppStartResult.Started : AppStartResult.Refused);
+        sim[Msfs] = false;
+        if (restart) run = Reread(run);
+        else if (noticed) for (var i = 0; i < 2; i++) run.SimPolled(false, T0);
+        if (noticed)
+        {
+            SimTurn(run, sim, 8, ("inject", false), ("two", true));
+            Assert.Equal(["inject", "msfs2024"], run.View().Missing);
+        }
+        run = run.Rest(entries, _ => null, TimeSpan.FromSeconds(10), T0)!;
+        var started = new List<string>();
+        for (var at = 11; at < 30; at++)
+            if (SimTurn(run, sim, at, ("inject", false), ("two", noticed)) is { } start)
+            {
+                started.Add(start.Id);
+                if (start.Tool == Msfs) sim[Msfs] = true;
+                else run.Answered(start.Id, AppStartResult.Started, T0);
+            }
+        Assert.Equal(noticed ? ["inject", "msfs2024"] : ["inject", "msfs2024", "two"], started);
+        Assert.Empty(run.View().Missing);
+    }
+
+    [Fact]
+    public void An_MSFS_opened_again_by_hand_leaves_the_injector_neither_asked_for_nor_started()
+    {
+        var (run, sim, entries) = Injected(seen: true);
+        sim[Msfs] = false;
+        for (var i = 0; i < 2; i++) run.SimPolled(false, T0);
+        SimTurn(run, sim, 8, ("inject", false), ("two", true));
+        Assert.Contains("inject", run.View().Missing);
+        sim[Msfs] = true;
+        SimTurn(run, sim, 14, ("inject", false), ("two", true));
+        Assert.Empty(run.View().Missing);
+        Assert.Null(run.Rest(entries, _ => null, TimeSpan.FromSeconds(15), T0));
+    }
+
+    [Theory]
+    [InlineData(false, false)]
+    [InlineData(true, true)]
+    public void Without_options_or_after_MSFS_todays_rule_stays(bool options, bool after)
+    {
+        var (run, sim, _) = Injected(seen: true, Injector with { HasOptions = options, AfterSim = after });
+        run = Reread(run);
+        SimTurn(run, sim, 1, ("inject", false), ("two", true));
+        Assert.Equal(["inject"], run.View().Missing);
+        Assert.Equal("Still to start: Injector. It ran before and is not running now.", run.RestAsk(_ => null)!.Value.Line);
+    }
+
+    [Fact]
+    public void Refused_options_are_said_by_their_rule()
+    {
+        var run = Apps(AppStartResult.BadOptions);
+        Assert.Equal(("didntStart", "badOptions"), (run.View().Tools[0].State, run.View().Tools[0].Why));
+        Assert.Equal("Still to start: One. Start options can have up to 200 characters, on one line.", run.RestAsk(_ => null)!.Value.Line);
+    }
+
+    [Fact]
+    public void An_app_that_ends_at_once_holds_nothing_up()
+    {
+        var (run, _, _) = Injected(seen: false);
+        Assert.Equal(["running", "running", "running"], run.View().Tools.Select(t => t.State));
+    }
+
+    [Fact]
+    public void A_mark_of_an_older_file_has_no_options()
+    {
+        const string old = """{"tools":[{"tool":"one","state":"running","raisedAt":"2026-01-01T00:00:00+00:00","name":"One"}]}""";
+        var run = System.Text.Json.JsonSerializer.Deserialize<WayPoint.Core.Recording.StartRun>(old, new System.Text.Json.JsonSerializerOptions(System.Text.Json.JsonSerializerDefaults.Web))!;
+        Assert.False(run.Tools[0].HasOptions);
+        Assert.False(ToolStarting.Restore("flight", run, T0).Save().Tools[0].HasOptions);
     }
 
     /// <summary>MSFS asks for administrator rights; vPilot and Pegasus wait for it.</summary>

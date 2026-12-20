@@ -147,6 +147,18 @@ public sealed class AwayRuleTests
     }
 
     [Fact]
+    public void AfterConnect_asks_first_when_no_press_covers_the_filing()
+    {
+        var gone = Online with { MissingTwice = true, AskFirst = true };
+        Assert.Equal(AwayStep.PlanGone, AwayRule.AfterConnect(gone));
+        Assert.Equal(AwayStep.Filing, AwayRule.AfterConnect(gone with { Files = true }));
+        Assert.Equal(AwayStep.PlanByHand, AwayRule.AfterConnect(gone with { CanFile = false }));
+        Assert.Equal(AwayStep.PlanWaits, AwayRule.AfterConnect(gone with { Prefiled = true }));
+        Assert.Equal(AwayStep.Back, AwayRule.AfterConnect(Online with { Attached = Seen, AskFirst = true }));
+        Assert.Equal(AwayStep.PlanChanged, AwayRule.AfterConnect(Online with { Attached = Other, AskFirst = true }));
+    }
+
+    [Fact]
     public void What_cant_be_read_files_nothing()
     {
         Assert.Equal(AwayStep.LookingForPlan, AwayRule.AfterConnect(Online with { Known = false, MissingTwice = true }));

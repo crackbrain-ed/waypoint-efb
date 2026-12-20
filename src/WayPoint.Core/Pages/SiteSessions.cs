@@ -93,6 +93,12 @@ public sealed class SiteSessions(IPageWindowHost host, TimeProvider clock, Func<
     /// <summary>The saved airline, for the vAMSYS page.</summary>
     public Func<Setup.AirlineSite?> Airline { get; set; } = () => null;
 
+    /// <summary>A window is open on the site: a check, or the pilot signing in.</summary>
+    public bool Busy(SessionSite site)
+    {
+        lock (_gate) return Of(site).Job is not null;
+    }
+
     private Known Of(SessionSite site) => site switch
     {
         SessionSite.SimBrief => _simBrief,

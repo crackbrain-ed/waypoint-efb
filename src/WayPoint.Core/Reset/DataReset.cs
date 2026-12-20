@@ -38,6 +38,7 @@ public sealed class FolderReset(string folder) : IDataReset
     [
         "settings.json", "settings.unreadable.json", "fr24.dat", "pin.dat", "devices.dat", "window.json",
         "wallpapers", "window-profile", "app-profile", Aircraft.ProfileShelf.FileName, Aircraft.SavedAirframesFile.FileName, Booking.AirlineAirportFile.FileName,
+        Booking.JumpseatPressFile.FileName,
     ];
 
     /// <summary>The browser data of wayPoint's windows: never in a copy, which may leave the PC.</summary>

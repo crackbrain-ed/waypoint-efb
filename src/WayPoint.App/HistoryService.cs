@@ -1,5 +1,6 @@
 using System.Security.Cryptography;
 using WayPoint.Core.Network;
+using WayPoint.Core.Outside;
 using WayPoint.Core.Recording;
 using WayPoint.Core.Session;
 using WayPoint.Core.Setup;
@@ -93,6 +94,7 @@ public sealed class HistoryService(
         var why = read.Stop switch
         {
             null => null,
+            HistoryStop.Refused when read.Held is { Why: not OutsideWhy.Refused } => $"wayPoint stopped at its own limit for VATSIM {after}",
             HistoryStop.Refused => $"VATSIM refused {after}",
             HistoryStop.NoAnswer => $"VATSIM stopped answering {after}",
             HistoryStop.Unreadable => $"VATSIM sent something wayPoint can't read {after}",
@@ -109,8 +111,9 @@ public sealed class HistoryService(
         return sentences.Count == 0 ? null : string.Join(' ', sentences);
     }
 
-    private static string Failed(HistoryStop stop) => stop switch
+    private static string Failed(HistoryStop stop, OutsideHold? held) => stop switch
     {
+        HistoryStop.Refused when held is not null => held.Words,
         HistoryStop.Refused => "VATSIM refused the reading. Try again later.",
         HistoryStop.NoAnswer => "VATSIM didn't answer. Try again later.",
         HistoryStop.Unreadable => "wayPoint can't read what VATSIM sent. Check the ID in Flows, on the VATSIM account.",
@@ -159,7 +162,7 @@ public sealed class HistoryService(
             lock (_gate)
             {
                 if (_reading != reading) return;
-                if (read.Stop is { } why && read.Sessions.Count == 0) _problem = (reading.Id, Failed(why));
+                if (read.Stop is { } why && read.Sessions.Count == 0) _problem = (reading.Id, Failed(why, read.Held));
                 else _preview = new(reading.Id, read, RandomNumberGenerator.GetHexString(16), at);
             }
         }

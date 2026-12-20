@@ -5,6 +5,7 @@ import { JSDOM } from 'jsdom';
 import { createServer } from 'vite';
 import type { AppChoice, ListCalls, LockState, PhoneView, PlanPost, SetupPost, StartRequest } from '../answer.ts';
 import type { PhoneApi, PinApi } from '../components/LockButton.tsx';
+import type { ReportCalls } from '../useReport.ts';
 import type { AirlineLists, Coaching, Debrief, GoalChoice, HistoryState, Insights, Interruption, MuteTopic, SetupView, Snapshot } from '../state.ts';
 
 const dom = new JSDOM('<!doctype html><html><body></body></html>', { url: 'http://127.0.0.1/', pretendToBeVisual: true });
@@ -24,6 +25,7 @@ Object.defineProperty(window.navigator, 'clipboard', {
       clipboard.text = text;
     },
   },
+  configurable: true,
 });
 
 const { act, createElement } = await import('react');
@@ -119,6 +121,8 @@ export interface Options {
   setup?: SetupView | (() => SetupView);
   postSetup?: (post: SetupPost, version: string) => Promise<SetupView>;
   plan?: () => Promise<void>;
+  /** Refuses the look for a SimBrief plan by rejecting. */
+  checkPlan?: () => Promise<void>;
   /** The apps to add one from, and what the file window on the PC answers. */
   appChoices?: (from: 'installed' | 'running') => Promise<{ apps: AppChoice[] }>;
   browseApp?: () => Promise<{ app: AppChoice | null }>;
@@ -147,9 +151,11 @@ export interface Options {
   bringIn?: (preview: string) => Promise<HistoryState>;
   dropHistory?: () => Promise<HistoryState>;
   removeHistory?: () => Promise<HistoryState>;
+  /** What the core adds to a report, and what answers the line about a crash. */
+  report?: ReportCalls;
 }
 
-export function render(snapshot: Snapshot | null, { lost = false, lists, answer, start, signIn, keepOpen, leave, stopVPilot, cancel, done, closed, debrief, setup, postSetup, plan, appChoices, browseApp, answerApp, wallpaper, wallpaperThumb, lock, unlock, lockNow, input, pin, insights, saveGoals, mute, unmute, compare, history, readHistory, bringIn, dropHistory, removeHistory, phone }: Options = {}): Page {
+export function render(snapshot: Snapshot | null, { lost = false, lists, answer, start, signIn, keepOpen, leave, stopVPilot, cancel, done, closed, debrief, setup, postSetup, plan, checkPlan, appChoices, browseApp, answerApp, wallpaper, wallpaperThumb, lock, unlock, lockNow, input, pin, insights, saveGoals, mute, unmute, compare, history, readHistory, bringIn, dropHistory, removeHistory, phone, report }: Options = {}): Page {
   // A test that gives the airline's lists is of a core with a permitted way to read them; the program has none today.
   if (lists && snapshot && !snapshot.lists) snapshot.lists = { version: 'test', at: null };
   document.body.innerHTML = '';
@@ -205,8 +211,13 @@ export function render(snapshot: Snapshot | null, { lost = false, lists, answer,
       aircraft: (...args: Parameters<ListCalls['aircraft']>) => press('aircraft', ...args),
       show: () => press('show'),
       choose: () => press('choose'),
+      jumpseat: (icao: string, notThrough: boolean) => press('jumpseat', icao, notThrough),
+      open: () => press('open') as Promise<never>,
+      readEvents: (again: boolean) => press('readEvents', again),
+      readNetworkEvents: () => press('readNetworkEvents'),
       ...(lists?.events ? { events: lists.events } : {}),
       ...(lists?.profiles ? { profiles: lists.profiles } : {}),
+      ...(lists?.readProfiles ? { readProfiles: (...args: [string, string]) => press('readProfiles', ...args) as Promise<never> } : {}),
     },
     appChoices: appChoices ?? (() => never<{ apps: AppChoice[] }>()),
     browseApp: browseApp ?? (() => never<{ app: AppChoice | null }>()),
@@ -272,7 +283,7 @@ export function render(snapshot: Snapshot | null, { lost = false, lists, answer,
     },
     checkPlan: () => {
       planChecks += 1;
-      return Promise.resolve();
+      return checkPlan ? checkPlan() : Promise.resolve();
     },
     signIn: (site: string) => {
       signIns.push(site);
@@ -309,7 +320,7 @@ export function render(snapshot: Snapshot | null, { lost = false, lists, answer,
   });
   const update = (next: Snapshot | null, nowLost = false, nextLock?: LockState) => {
     if (nextLock) current_lock = nextLock;
-    act(() => root.render(createElement(AppView, { snapshot: next, lost: nowLost, ...core, ...lockCalls() })));
+    act(() => root.render(createElement(AppView, { snapshot: next, lost: nowLost, report, ...core, ...lockCalls() })));
   };
   update(snapshot, lost);
   // Read anew each time: a page change replaces the root. The toast stands beside it.

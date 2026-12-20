@@ -39,6 +39,7 @@ public sealed record Services(
     public required ProfileShelf Profiles { get; init; }
     public required SavedAirframesFile Airframes { get; init; }
     public required WayPoint.Core.Booking.AirlineAirportFile AirlineAirport { get; init; }
+    public required JumpseatPressFile JumpseatPress { get; init; }
 
     /// <summary>The count and the limits of every call outside; null on the fake source, which makes none.</summary>
     public OutsideCalls? Outside { get; init; }
@@ -57,6 +58,9 @@ public sealed record Services(
 
     /// <summary>Reads the airline's flights and aircraft in wayPoint's own window.</summary>
     public WayPoint.Core.Booking.Lists.AirlineListWindow? Lists { get; init; }
+
+    /// <summary>Moves the pilot by jumpseat in wayPoint's own hidden window.</summary>
+    public JumpseatWindow? Jumpseat { get; init; }
 
     /// <summary>Reads the airline's events and focus airports in wayPoint's own hidden window.</summary>
     public WayPoint.Core.Events.AirlineEventsWindow? AirlineEvents { get; init; }
@@ -144,11 +148,31 @@ public sealed record Services(
             var sessions = Checks(host, PlanPages, BookingPages, FilingPages, log);
             var filing = new FilingWindow(host, filingClock ?? TimeProvider.System, FilingPages, log, s => sessions.Seen(SessionSite.Vatsim, s));
             var vpilot = new ScriptedVPilot();
-            DateTimeOffset? connected = null, disconnected = null;
+            DateTimeOffset? connected = null, disconnected = null, back = null;
+            ITimer? drop = null;
+            var dropped = false;
             vpilot.Changed = () =>
             {
-                if (vpilot.State is VPilotState.Connected) connected ??= sim.Clock.GetUtcNow();
+                if (vpilot.State is VPilotState.Connected)
+                {
+                    (connected, disconnected) = (connected ?? sim.Clock.GetUtcNow(), null);
+                    if (dropped) back ??= sim.Clock.GetUtcNow();
+                    if (o.VPilotDrop > 0) drop ??= sim.Clock.CreateTimer(_ =>
+                    {
+                        if (vpilot.State is not VPilotState.Connected) return;
+                        dropped = true;
+                        vpilot.Say(new VPilotState.Disconnected());
+                    }, null, TimeSpan.FromSeconds(o.VPilotDrop / o.Speed), Timeout.InfiniteTimeSpan);
+                }
                 else if (connected is not null && vpilot.State is VPilotState.Disconnected) disconnected ??= sim.Clock.GetUtcNow();
+            };
+            // The plan asked for with --drop-plan, until wayPoint files again.
+            vatsim.FeedInstead = () => back is not { } at || disconnected is not null || filingPage.PressedAt >= at ? null : o.DropPlan switch
+            {
+                "gone" => "connected-no-plan.json",
+                "other" => "connected-other-plan.json",
+                "unreadable" => FixtureVatsimSource.NoFeed,
+                _ => null,
             };
             // With a switch on, the script's line waits for wayPoint's own press or command.
             vatsim.Step = step => step switch
@@ -177,9 +201,10 @@ public sealed record Services(
                 host, window, booking, tools, new ScriptedToolStarter(starting, closing), script, names, sessions)
             {
                 Profiles = new(new FixtureProfileSource(Path.Combine(folder, "simbrief", "airframes.json")), o.DataFolder, TimeProvider.System, log),
-                Airframes = new(o.DataFolder, log), AirlineAirport = new(o.DataFolder, log),
+                Airframes = new(o.DataFolder, log), AirlineAirport = new(o.DataFolder, log), JumpseatPress = new(o.DataFolder, log),
                 Fr24 = new FixtureFr24Source(Path.Combine(folder, "fr24")), AdsbLol = new FixtureAdsbLolSource(Path.Combine(folder, "adsblol")),
-                AirlineEvents = new WayPoint.Core.Events.AirlineEventsWindow(host, TimeProvider.System, BookingPages, log, sim.Clock.GetUtcNow),
+                Jumpseat = new(host, TimeProvider.System, BookingPages, log, s => sessions.Seen(SessionSite.Vamsys, s)),
+                AirlineEvents = new WayPoint.Core.Events.AirlineEventsWindow(host, TimeProvider.System, BookingPages, log, sim.Clock.GetUtcNow, s => sessions.Seen(SessionSite.Vamsys, s)),
                 NetworkEvents = new WayPoint.Core.Events.FixtureEventsSource(Path.Combine(folder, "vatsim", "events.json"), sim.Clock.GetUtcNow),
                 Places = WayPoint.Core.Events.AirportPlaces.WithFile(Path.Combine(folder, "vatsim", "places.json")),
                 Front = new ScriptedAppFront(), History = vatsim, VatsimStarted = vatsim.Started, FakePage = page, Lists = lists, FakeBooking = bookingPages, Filing = filing, FakeFiling = filingPage, VPilot = vpilot,
@@ -215,8 +240,8 @@ public sealed record Services(
             processes, starter,
             new WindowsPegasusWindow(o.Sim, PegasusNames.Shipped, () => Tools.ProcessName(ToolId.Pegasus)), PegasusNames.Shipped, checks)
         {
-            Profiles = new(new HttpProfileSource(calls.Client(), version, log), o.DataFolder, TimeProvider.System, log),
-            Airframes = new(o.DataFolder, log), AirlineAirport = new(o.DataFolder, log),
+            Profiles = new(new HttpProfileSource(calls.Client(), version, log), o.DataFolder, TimeProvider.System, log, calls),
+            Airframes = new(o.DataFolder, log), AirlineAirport = new(o.DataFolder, log), JumpseatPress = new(o.DataFolder, log),
             Fr24 = new HttpFr24Source(calls.Client(), version),
             AdsbLol = new HttpAdsbLolSource(calls.Client(), version),
             History = network,
@@ -228,7 +253,8 @@ public sealed record Services(
                 () => processes.Running([ToolId.VPilot]).GetValueOrDefault(ToolId.VPilot), log: log),
             Filing = new FilingWindow(gated, TimeProvider.System, () => FilingAddress.Site, log, s => checks.Seen(SessionSite.Vatsim, s)),
             Lists = new(gated, TimeProvider.System, site => site, log, session: s => checks.Seen(SessionSite.Vamsys, s)),
-            AirlineEvents = new(gated, TimeProvider.System, site => site, log),
+            Jumpseat = new(gated, TimeProvider.System, site => site, log, s => checks.Seen(SessionSite.Vamsys, s)),
+            AirlineEvents = new(gated, TimeProvider.System, site => site, log, session: s => checks.Seen(SessionSite.Vamsys, s)),
             NetworkEvents = network,
             Outside = calls,
             Latest = new WayPoint.Core.Updates.LatestFile(WayPoint.Core.Updates.LatestFile.Client(calls), version, log),

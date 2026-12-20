@@ -1,6 +1,8 @@
 import { useContext, useState } from 'react';
 import type { PlanPost } from '../answer.ts';
 import type { AskItem } from '../asks.ts';
+import { SILENT } from '../lost.ts';
+import { readingWords } from '../reading.ts';
 import { clock } from '../startFields.ts';
 import type { FlightValues, Snapshot } from '../state.ts';
 import { ClosingContext } from '../useClosing.ts';
@@ -45,6 +47,9 @@ const myselfWords = 'File it myself';
 /** The filled button stands last, at the same place in every ask. */
 const filledLast = (actions: AskAction[]) => [...actions.filter((a) => !a.primary), ...actions.filter((a) => a.primary)];
 
+/** In place of the press that reads the plan, while it is read. */
+const readingPress: AskAction = { words: readingWords('plan'), reads: true, disabled: true, go: () => {} };
+
 /** The presses that bring the plan in, and "Use this plan" for an older one it found. Filled unless the core names something to do first. */
 export function planPresses(snapshot: Snapshot, busy: boolean, post: (what: PlanPost) => void): AskAction[] {
   const { planRead, asks = [], start, active } = snapshot.flight!;
@@ -53,7 +58,8 @@ export function planPresses(snapshot: Snapshot, busy: boolean, post: (what: Plan
   const checking = planRead?.state === 'checking';
   return [
     ...(ask.offers ? [{ words: 'Use this plan', disabled: busy || checking, go: () => post({ type: 'usePlan', requestId: ask.offers!.requestId }) }] : []),
-    { words: checking ? 'Reading your plan' : isAirline(start?.scenario) ? bookedWords : generatedWords, primary: !checking && !ask.open, disabled: busy || checking, go: () => post({ type: 'read' }) },
+    checking ? readingPress
+      : { words: isAirline(start?.scenario) ? bookedWords : generatedWords, primary: !ask.open, disabled: busy, go: () => post({ type: 'read' }) },
   ];
 }
 
@@ -70,8 +76,14 @@ export const PlanAskBar = (input: PlanAskInput) => <AskBar {...usePlanAsk(input)
 export function usePlanAsk({ item, snapshot, busy, lost, post, onCopy, onBring }: PlanAskInput): AskProps {
   const { stop } = useContext(ClosingContext);
   const [opened, setOpened] = useState(false);
-  const ask = item.ask!;
   const { planRead, network, active, values, flow = [], start } = snapshot.flight!;
+  const checking = planRead?.state === 'checking';
+  const planReads = item.ask!.id === 'makePlan' && checking;
+  // Where wayPoint is not at work in its window, the core's line can be from before this read.
+  // In its window wayPoint reads and works by itself: while it doesn't answer, nobody knows whether it still does.
+  const inWindow = item.ask!.window === 'working' && (item.ask!.id === 'makePlan' || item.ask!.id === 'submitFiling');
+  const ask = inWindow && lost ? { ...item.ask!, line: SILENT }
+    : planReads && item.ask!.window !== 'working' ? { ...item.ask!, line: readingWords('plan') } : item.ask!;
   const airline = isAirline(start?.scenario);
   const reads: AskAction[] = planPresses(snapshot, busy, post);
   // Skipping goes on without the filing, the booking or the plan; a flight that is booked only misses its plan.
@@ -83,8 +95,10 @@ export function usePlanAsk({ item, snapshot, busy, lost, post, onCopy, onBring }
   // One filled button, the thing to do now: what the core names, else another try, else the press that reads the plan.
   const next = works ? null : ask.open ? 'open' : ask.canRetry ? 'retry' : 'read';
   const open = (words: string): AskAction => ({ words: ask.open ?? words, primary: next === 'open', icon: 'external', disabled: busy, go: () => post({ type: 'open' }) });
-  const read = (words: string): AskAction => ({ words, primary: next === 'read', disabled: busy || planRead?.state === 'checking', go: () => post({ type: 'read' }) });
-  const shared = { tool: item.tool, id: 'ask-title', title: item.title, icon: item.icon, tint: item.tint, seen: ask.kind === 'seen' };
+  const read = (words: string): AskAction => (checking ? readingPress : { words, primary: next === 'read', disabled: busy, go: () => post({ type: 'read' }) });
+  const shared = { tool: item.tool, id: 'ask-title', title: item.title, icon: item.icon, tint: item.tint, seen: ask.kind === 'seen',
+    // The core's words for the booking, the plan and the filing in wayPoint's window, and for a read of SimBrief: with the ring.
+    reads: !lost && (planReads || inWindow) };
 
   const run = snapshot.flight!.starting;
   const startRest: AskAction = { words: 'Start the rest', disabled: busy, go: () => post({ type: 'startRest' }) };
@@ -222,26 +236,23 @@ export function usePlanAsk({ item, snapshot, busy, lost, post, onCopy, onBring }
     };
   }
   if (ask.id === 'startPegasus' && ask.amber) {
-    // Once Pegasus has been opened, Done is the thing to do.
+    // The line names Done, so it is there from the start; once Pegasus has been opened, it is the thing to do.
     const pegasus: AskAction = { words: 'Open Pegasus', primary: !opened, icon: 'external', disabled: busy, go: () => { setOpened(true); post({ type: 'pegasusOpen' }); } };
     return {
       ...shared,
       tone: 'warning',
       when: 'Parking brake released.',
       line: ask.line,
-      remind: ask.note,
       closeIcon: ask.kind === 'seen' ? 'eye' : 'eye-off',
-      // A note says what wayPoint saw, which "can't see" and "will see" would contradict.
-      close: ask.note ? undefined : ask.kind === 'seen' ? 'wayPoint will see it' : "wayPoint can't see this",
-      actions: opened ? [skip, pegasus, { ...done, icon: 'check' }] : [skip, pegasus],
+      close: ask.kind === 'seen' ? 'wayPoint will see it' : "wayPoint can't see this",
+      actions: filledLast([skip, pegasus, { ...done, icon: 'check', primary: opened }]),
     };
   }
   const canDone = ask.canDone || ask.kind === 'done';
   return {
     ...shared,
     line: ask.line,
-    remind: ask.note,
-    close: ask.note ? undefined : ask.kind === 'seen' ? 'wayPoint will see it' : ask.id === 'jumpseat' ? 'Press Done, or it closes when your booking is seen' : "wayPoint can't see it: press Done",
+    close: ask.kind === 'seen' ? 'wayPoint will see it' : ask.id === 'jumpseat' ? 'Press Done, or it closes when your booking is seen' : "wayPoint can't see it: press Done",
     closeIcon: ask.kind === 'seen' ? 'eye' : 'hand',
     actions: [skip, ...(ask.inRest && run?.canRest ? [startRest] : []), ...(canDone ? [done] : [])],
   };

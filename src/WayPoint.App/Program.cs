@@ -8,6 +8,7 @@ using WayPoint.Core.Plans;
 using WayPoint.Core.RealWorld;
 using WayPoint.Core.Recording;
 using WayPoint.Core.Replay;
+using WayPoint.Core.Report;
 using WayPoint.Core.Reset;
 using WayPoint.Core.Sim;
 using WayPoint.Core.Session;
@@ -61,6 +62,7 @@ internal static class Program
             second.Ask();
             return 0;
         }
+        CrashLine.Watch(log.Write);
         if (options.Reset) reset.Ask(ResetKind.Settings);
         // Before any store, log or window holds a file.
         if (reset.RunPending() is { } done)
@@ -68,6 +70,9 @@ internal static class Program
             if (done.Kind == ResetKind.Everything) WindowsToasts.Unregister(log.Write);
             log.Write($"Reset: {done.Kind}; removed {done.Removed.Count}{(done.Failed.Count > 0 ? $", could not remove {string.Join(", ", done.Failed)}" : "")}.");
         }
+
+        // Read before this start writes "Started at": it is the run before this one, for the Start screen to offer a report of.
+        var lastRun = LastRun.Parse(log.Tail());
 
         // A file that is only locked is tried again while running; live values work either way.
         using (var store = new ReopeningStore(() => FlightStore.Open(options.Database), log.Write))
@@ -98,12 +103,12 @@ internal static class Program
                 () => setup.Settings, log.Write) { Directory = airports, PassSelcal = options.PassSelcal };
 
             var apps = new AppsService(services.Apps, setup, services.Detector, log.Write);
-            var hub = new SnapshotHub();
+            var hub = new SnapshotHub { CrashedLastTime = lastRun.Crashed };
             var worker = new SessionWorker(session, source, hub, log.Write,
                 new WorkerPlans(reader, services.Any2Gsx, services.Watch, services.Opener, setup)
                 {
                     Vatsim = services.Vatsim, Connector = services.Connector, VatsimStarted = services.VatsimStarted,
-                    Installed = services.Installed, Aircraft = services.Aircraft, Profiles = services.Profiles, Airframes = services.Airframes, AirlineAirport = services.AirlineAirport, Outside = services.Outside, Pegasus = services.Pegasus, HandOver = services.HandOver,
+                    Installed = services.Installed, Aircraft = services.Aircraft, Profiles = services.Profiles, Airframes = services.Airframes, AirlineAirport = services.AirlineAirport, Jumpseat = services.Jumpseat, JumpseatPress = services.JumpseatPress, Outside = services.Outside, Pegasus = services.Pegasus, HandOver = services.HandOver,
                     Booking = services.Booking, Sessions = services.Sessions, Lists = services.Lists, Events = services.AirlineEvents, Filing = services.Filing,
                     VPilot = new(services.VPilot, TimeProvider.System) { Folder = services.PluginFolder },
                     Closing = new(services.ClosingWatch, services.Closer, services.Detector.Executable, services.PegasusReport, TimeProvider.System),
@@ -114,7 +119,7 @@ internal static class Program
             var history = new HistoryService(services.History, worker, setup, TimeProvider.System, log.Write);
             var events = services.NetworkEvents is { } eventsSource
                 ? new EventsService(new WayPoint.Core.Events.NetworkEventsCache(eventsSource, TimeProvider.System, Path.Combine(options.DataFolder, "vatsim-events.json"), log.Write),
-                    services.Vatsim, services.Places, worker, services.Sim.Clock.GetUtcNow, TimeProvider.System, log.Write)
+                    services.Vatsim, services.Places, worker, services.Sim.Clock.GetUtcNow, TimeProvider.System, log.Write, services.Outside)
                 : null;
             var realStore = new WorkerRealStore(worker, TimeProvider.System);
             var fr24Keys = new FileFr24KeyStore(options.DataFolder, new DpapiProtector(), log.Write);
@@ -138,8 +143,10 @@ internal static class Program
             var phone = new PhoneAccess(phoneListener, setup, pin, services.Network, services.Firewall, () => options.Port,
                 Environment.ProcessPath ?? "", log.Write);
             // After the worker, whose constructor publishes the first snapshot.
-            var updater = new WayPoint.Core.Updates.Updater(new VelopackUpdates(log.Write), services.Latest, VelopackUpdates.ThisBuild(),
-                () => hub.Latest.Flight is not null, TimeProvider.System, log.Write);
+            var installer = new VelopackUpdates(log.Write);
+            var updater = new WayPoint.Core.Updates.Updater(installer, services.Latest, VelopackUpdates.ThisBuild(),
+                () => hub.Latest.Flight is not null, TimeProvider.System, log.Write,
+                () => services.Outside?.Until(WayPoint.Core.Outside.OutsideSite.WayPoint));
             hub.Update = updater.View;
             updater.Changed += view => hub.Update = view;
             IResetCopyPlace copyPlace = options.Sim == SimSourceKind.Real && !UnseenWindows.On
@@ -148,7 +155,8 @@ internal static class Program
                 () => AppRestart.Restart(args, post, log.Write), log.Write);
             parts = new WebServer.WebParts(worker, hub, TimeSpan.FromMilliseconds(250),
                 Path.Combine(AppContext.BaseDirectory, "wwwroot"), pin, setup, apps, history, phone, realWorld)
-                { Events = events, Airports = airports, Reset = resetting, Updates = (updater, () => post(TrayIcon.End)) };
+                { Events = events, Airports = airports, Reset = resetting, Updates = (updater, () => post(TrayIcon.End)),
+                    Report = new(VelopackUpdates.ThisBuild().Number.ToString(3), installer.Installed, lastRun, () => log.Tail()) };
             var web = WebServer.Build(options, parts);
             try { web.StartAsync().GetAwaiter().GetResult(); }
             catch (IOException e)

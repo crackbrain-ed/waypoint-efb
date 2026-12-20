@@ -28,7 +28,7 @@ public sealed class AppScanTests
         Assert.Equal(["Weather and sky", "Online flying", "ATC", "Traffic", "Airline and logbook", "Charts and planning",
             "Aircraft and ground", "Controls", "Head and eye tracking", "Feel and performance", "Recording"],
             known.Groups.Select(g => g.Title));
-        Assert.Equal(51, known.Apps.Count);
+        Assert.Equal(52, known.Apps.Count);
         Assert.Equal(known.Apps.Count, known.Apps.Select(a => a.Id).Distinct().Count());
         Assert.All(known.Apps.Where(a => a.Tool is null), a => Assert.Matches("^[a-z0-9-]+$", a.Id));
         Assert.All(known.Apps.Where(a => a.Tool is not null), a => Assert.Equal(Tools.Id(a.Tool!.Value), a.Id));
@@ -87,6 +87,37 @@ public sealed class AppScanTests
         if (there) Has(path);
         _pc.Listed.Add(new("Volanta", path, ""));
         Assert.Empty(Scan().Found);
+    }
+
+    private const string Pro = @"D:\ExampleUser\SimAppPro\SimAppPro.exe", Pro2 = @"D:\ExampleUser\SimAppPro2\SimAppPro2.exe";
+
+    /// <summary>The two as they stand on a PC: a Start menu entry each, and an uninstall entry that gives no program.</summary>
+    private void Installed(string name, string path, string record)
+    {
+        Has(path);
+        _pc.Listed.Add(new(name, path, ""));
+        _pc.Records.Add(new(record, path.Replace(".exe", ".ico"), null));
+    }
+
+    [Theory]
+    [InlineData("SimAppPro2")]
+    [InlineData("SimAppPro 2")]
+    public void SimAppPro_and_SimAppPro2_are_two_apps_each_with_its_own_path(string second)
+    {
+        Installed(second, Pro2, "SimAppPro2");
+        Installed("SimAppPro", Pro, "SimAppPro 1.17.11");
+        Assert.Equal([("simapppro", "SimAppPro", Pro), ("simapppro2", "SimAppPro2", Pro2)],
+            Scan().Found.Select(f => (f.Id, f.Name, f.Path)).Order());
+    }
+
+    [Theory]
+    [InlineData("SimAppPro", "simapppro")]
+    [InlineData("SimAppPro2", "simapppro2")]
+    [InlineData("SimAppPro 2", "simapppro2")]
+    public void One_of_the_two_alone_gives_only_that_one(string name, string id)
+    {
+        Installed(name, id == "simapppro" ? Pro : Pro2, name);
+        Assert.Equal(id, Assert.Single(Scan().Found).Id);
     }
 
     [Fact]

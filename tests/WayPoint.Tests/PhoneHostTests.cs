@@ -142,6 +142,54 @@ public class PhoneHostTests
         Assert.Null(view.Url);
     }
 
+    /// <summary>Every route new since 1.0.7 that a phone may use, with why. A route for this PC only stands nowhere here.</summary>
+    private static readonly Dictionary<string, string> OpenToThePhone = new()
+    {
+        ["POST /api/events/read"] = "Read again for VATSIM's events, in the panel a phone shows too",
+        ["POST /api/simbrief/profiles/read"] = "Read again for SimBrief's profiles, beside the list a phone shows too",
+        ["POST /api/airline/events/read"] = "Read again for the airline's events, as the flights are read from a phone",
+        ["POST /api/airline/jumpseat"] = "The press stands in Fly's row, which a phone shows too, like Dispatch; it works in a window on the PC",
+        ["GET /api/report/facts"] = "What a report adds, which the phone's own sheet shows; nothing personal is in it",
+        ["POST /api/report/crash/seen"] = "Report it and Not now on Fly, which a phone shows too",
+    };
+
+    /// <summary>The routes open to the phone in 1.0.7. Nothing is added here.</summary>
+    private static readonly string[] OpenIn107 =
+    [
+        "ANY /ws", "GET /api/airline/lists", "GET /api/airports", "GET /api/airports/names", "GET /api/events", "GET /api/flights/{id}/debrief",
+        "GET /api/history", "GET /api/insights", "GET /api/lock", "GET /api/settings/phone", "GET /api/settings/pin", "GET /api/setup",
+        "GET /api/simbrief/profiles", "GET /api/state", "GET /api/wallpapers/{id}", "GET /api/wallpapers/{id}/thumb", "POST /api/airline/aircraft",
+        "POST /api/airline/choose", "POST /api/airline/open", "POST /api/airline/read", "POST /api/airline/show", "POST /api/closing/keep", "POST /api/flights",
+        "POST /api/flights/{id}/asks/{ask}/done", "POST /api/flights/{id}/asks/{ask}/skip", "POST /api/flights/{id}/away/{press}",
+        "POST /api/flights/{id}/booking/retry", "POST /api/flights/{id}/cancel", "POST /api/flights/{id}/done", "POST /api/flights/{id}/end",
+        "POST /api/flights/{id}/end-now", "POST /api/flights/{id}/filing/open", "POST /api/flights/{id}/filing/read", "POST /api/flights/{id}/messages/clear",
+        "POST /api/flights/{id}/network/track", "POST /api/flights/{id}/next", "POST /api/flights/{id}/pegasus/leave", "POST /api/flights/{id}/pegasus/open",
+        "POST /api/flights/{id}/plan/browser", "POST /api/flights/{id}/plan/open", "POST /api/flights/{id}/plan/read", "POST /api/flights/{id}/plan/use",
+        "POST /api/flights/{id}/plan/use-airports", "POST /api/flights/{id}/real/compare", "POST /api/flights/{id}/resume",
+        "POST /api/flights/{id}/starting/anyway", "POST /api/flights/{id}/starting/rest", "POST /api/flights/{id}/starting/retry",
+        "POST /api/flights/{id}/vpilot/again", "POST /api/flights/{id}/vpilot/anyway", "POST /api/flights/{id}/vpilot/stop", "POST /api/history/bring-in",
+        "POST /api/history/drop", "POST /api/history/read", "POST /api/history/remove", "POST /api/insights/goals", "POST /api/insights/mutes",
+        "POST /api/insights/mutes/remove", "POST /api/lock/input", "POST /api/lock/now", "POST /api/lock/unlock", "POST /api/plan/check",
+        "POST /api/sessions/{site}/sign-in", "POST /api/sessions/check", "POST /api/setup/airline", "POST /api/setup/airline/skip",
+        "POST /api/setup/airline/window", "POST /api/setup/charts", "POST /api/setup/closing", "POST /api/setup/closing/tool", "POST /api/setup/done",
+        "POST /api/setup/fr24-ceiling", "POST /api/setup/fr24/usage", "POST /api/setup/notifications", "POST /api/setup/pegasus",
+        "POST /api/setup/pegasus/submit", "POST /api/setup/scenarios", "POST /api/setup/simbrief", "POST /api/setup/simbrief/browser",
+        "POST /api/setup/simbrief/make", "POST /api/setup/simbrief/skip", "POST /api/setup/starting", "POST /api/setup/starting/tool", "POST /api/setup/tools",
+        "POST /api/setup/vatsim", "POST /api/setup/vatsim/skip", "POST /api/setup/vatsim/window", "POST /api/setup/vpilot/connect", "POST /api/setup/wallpaper",
+        "POST /api/setup/wallpapers/add", "POST /api/setup/wallpapers/remove",
+    ];
+
+    [Fact]
+    public async Task Every_new_route_is_for_the_PC_only_or_named_as_open_to_the_phone()
+    {
+        var pc = new InventedPc();
+        await using var host = await Host.Start(apps: pc.Parts, starting: pc.Starting);
+        var open = host.OpenRoutes();
+        Assert.Equal([], open.Except(OpenIn107).Except(OpenToThePhone.Keys).Order());
+        // And none is named that is gone, or is for the PC only.
+        Assert.Equal([], OpenToThePhone.Keys.Except(open));
+    }
+
     [Fact]
     public async Task Every_gated_route_is_refused_on_the_phone_listener_without_a_session()
     {

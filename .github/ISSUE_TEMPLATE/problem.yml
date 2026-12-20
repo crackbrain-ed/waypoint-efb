@@ -1,0 +1,22 @@
+# wayPoint's "Report a problem" fills these fields in by their ids (src/web/src/report.ts). Never rename an id or this
+# file: versions that are already out there use them.
+name: A problem
+description: Something went wrong.
+labels: ["bug"]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+    validations:
+      required: true
+  - type: textarea
+    id: did
+    attributes:
+      label: What you did before
+  - type: textarea
+    id: details
+    attributes:
+      label: Details
+      description: wayPoint fills this in. Check it holds nothing private.
+      render: text

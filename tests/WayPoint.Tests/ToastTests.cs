@@ -59,6 +59,14 @@ public class ToastTests
     }
 
     [Fact]
+    public void What_the_pilot_has_to_do_in_pegasus_is_the_whole_body()
+    {
+        Core.Plans.AskView ask = new("refreshPegasus", "current", "done", "Refresh Pegasus, your booking is ready", "wayPoint needs you: press Continue in Pegasus.", Support.At(0), null, null);
+        Assert.Equal("Press Continue in Pegasus.", ToastRules.NeedsBody(ask));
+        Assert.StartsWith(ask.Title, ToastRules.NeedsBody(ask with { Line = "In Pegasus press refresh, so your booking shows." }));
+    }
+
+    [Fact]
     public void What_is_there_at_the_first_look_is_never_told()
     {
         var rules = new ToastRules();
@@ -257,7 +265,7 @@ public class ToastTests
     {
         var (rules, sent) = Started(Quiet());
         Apply(rules.Look(Done(rate: null), AllOn, false), sent);
-        Assert.Contains("Landing can't tell", Assert.Single(sent.Shown).Body);
+        Assert.Contains("Landing not recorded", Assert.Single(sent.Shown).Body);
     }
 
     [Fact]

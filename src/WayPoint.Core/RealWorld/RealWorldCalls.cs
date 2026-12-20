@@ -93,7 +93,8 @@ public sealed class RealWorldCalls(IFr24Source fr24, IAdsbLolSource adsb, IFr24K
                     await Write(s => { s.SaveCall("fr24", Name(call), cost, now); return 0; });
                     _monthUsed = (_monthUsed ?? 0) + cost;
                     break;
-                case RealRead<T>.NoAnswer { Why: RealReason.RateLimited, RetryAfter: var after }:
+                // wayPoint's own limit keeps itself: it is not the source's.
+                case RealRead<T>.NoAnswer { Why: RealReason.RateLimited, RetryAfter: var after, Held: null or { Why: Outside.OutsideWhy.Refused } }:
                     await Write(s => { s.Hold("fr24", now + (after ?? NoRetryAfter)); return 0; });
                     break;
             }
@@ -124,7 +125,7 @@ public sealed class RealWorldCalls(IFr24Source fr24, IAdsbLolSource adsb, IFr24K
             await Write(s =>
             {
                 s.SaveCall("adsblol", call, 0, now);
-                if (answer is RealRead<T>.NoAnswer { Why: RealReason.RateLimited, RetryAfter: var after }) s.Hold("adsblol", now + (after ?? NoRetryAfter));
+                if (answer is RealRead<T>.NoAnswer { Why: RealReason.RateLimited, RetryAfter: var after, Held: null or { Why: Outside.OutsideWhy.Refused } }) s.Hold("adsblol", now + (after ?? NoRetryAfter));
                 return 0;
             });
             if (answer is RealRead<T>.NoAnswer no) log($"adsblol {call}: {no.Why}");

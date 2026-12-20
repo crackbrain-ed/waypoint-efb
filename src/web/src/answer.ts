@@ -1,6 +1,8 @@
 import type { ProfilesView, AirlineLists, AppMoment, AskId, Coaching, Debrief, GoalChoice, HistoryState, Insights, Interruption, MuteTopic, SessionSite, SetupView, Snapshot, UpdateView, Wallpaper, WallpaperTint } from './state.ts';
 import type { ScenarioId } from './viewModel.ts';
 import type { EventsView } from './events.ts';
+import type { ReportCalls } from './useReport.ts';
+import type { ReportFact } from './report.ts';
 
 /** The core refused or didn't answer. `code` is the core's own (`locked`, `wrong-pin` ...), empty without an answer. */
 export class CoreError extends Error {
@@ -77,12 +79,20 @@ export interface ListCalls {
   show: () => Promise<AirlineLists>;
   /** Opens the sign-in window on vAMSYS's airline choice: the one press that shows it in normal use. */
   choose: () => Promise<AirlineLists>;
+  /** Moves the pilot there by jumpseat in vAMSYS. `notThrough`: nothing is pressed, the last one is said to have done nothing. */
+  jumpseat: (icao: string, notThrough: boolean) => Promise<AirlineLists>;
   /** Opens vAMSYS in wayPoint's window, for the pilot: wayPoint does nothing on its pages. */
   open?: () => Promise<Snapshot>;
   /** The events for Fly: the airline's own and VATSIM's. Left out, Fly shows none. */
   events?: () => Promise<EventsView>;
+  /** Reads the airline's events in vAMSYS: without `again` only where none are held, or old ones. */
+  readEvents?: (again: boolean) => Promise<unknown>;
+  /** Reads VATSIM's events now. */
+  readNetworkEvents?: () => Promise<unknown>;
   /** The SimBrief profiles of an aircraft. Left out, only SimBrief's default is sent. */
   profiles?: (type: string, registration: string) => Promise<ProfilesView>;
+  /** The same, with SimBrief's list read again. */
+  readProfiles?: (type: string, registration: string) => Promise<ProfilesView>;
 }
 
 export const listCalls: ListCalls = {
@@ -91,9 +101,13 @@ export const listCalls: ListCalls = {
   aircraft: (to, callsign, departs, version) => post<AirlineLists>('/api/airline/aircraft', { to, callsign, departs, version }),
   show: () => post<AirlineLists>('/api/airline/show'),
   choose: () => post<AirlineLists>('/api/airline/choose'),
+  jumpseat: (icao, notThrough) => post<AirlineLists>('/api/airline/jumpseat', { icao, notThrough }),
   open: () => post<Snapshot>('/api/airline/open'),
   events: () => request<EventsView>('/api/events'),
+  readEvents: (again) => post<unknown>('/api/airline/events/read', { again }),
+  readNetworkEvents: () => post<unknown>('/api/events/read'),
   profiles: (type, registration) => request<ProfilesView>(`/api/simbrief/profiles?type=${encodeURIComponent(type)}&registration=${encodeURIComponent(registration)}`),
+  readProfiles: (type, registration) => post<ProfilesView>('/api/simbrief/profiles/read', { type, registration }),
 };
 
 export const postStart = (typed: StartRequest) => post<Snapshot>('/api/flights', typed);
@@ -151,7 +165,7 @@ export type SetupPost =
   | ['flows/move', { scenario: string; id: string; up: boolean }]
   | ['flows/suggested']
   | ['apps/scan', Record<string, never>?]
-  | ['apps/app', { id: string; on?: boolean; moment?: AppMoment; close?: boolean }]
+  | ['apps/app', { id: string; on?: boolean; moment?: AppMoment; close?: boolean; options?: string }]
   | ['wallpaper', { picture?: string; strength?: number; tint?: WallpaperTint; plainInFlight?: boolean; showAircraft?: boolean; panelOpacity?: number; showTips?: boolean; reduceMotion?: boolean }]
   | ['notifications', Partial<SetupView['notifications']>]
   | ['wallpapers/add', { picture: Blob; thumb: Blob }]
@@ -313,3 +327,9 @@ export const resetCalls: ResetCalls = {
 /** Check now, Later, and Update and restart: the last fetches the new version, closes wayPoint and starts it again. Refused during a flight. */
 export type UpdatePress = 'check' | 'later' | 'install';
 export const postUpdate = (what: UpdatePress) => post<UpdateView>(`/api/update/${what}`);
+
+/** What a report is made of, and the answer to the line about a crash. */
+export const reportCalls: ReportCalls = {
+  facts: (kind, last) => request<ReportFact[]>(`/api/report/facts?kind=${kind}${last ? '&last=1' : ''}`),
+  crashSeen: () => post('/api/report/crash/seen'),
+};

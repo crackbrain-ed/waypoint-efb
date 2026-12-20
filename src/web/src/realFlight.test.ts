@@ -24,14 +24,15 @@ test('the button names its cost: credits for Flightradar24, free for the free so
 test('with nothing to fetch the button is off and says why; once compared it is gone', () => {
   const off = compareButton(real({ compare: { state: 'cantTell', credits: 0 } }))!;
   assert.equal(off.disabled, true);
-  assert.match(off.reason!, /can't tell/);
+  assert.equal(off.reason, 'No aircraft was seen live on this route, so there is no trace to compare with.');
   assert.equal(compareButton(real({ compare: { state: 'done', credits: 40 } })), null);
 });
 
-test('a summary fact that was not given reads can\'t tell, and none is shown before it was fetched', () => {
+test('a summary fact that was not given is said to be missing, and none is shown before it was fetched', () => {
   assert.deepEqual(summaryFacts(null), []);
   const facts = Object.fromEntries(summaryFacts(real().summary).map((f) => [f.name, f.value]));
-  assert.deepEqual(facts, { 'Took off': '10:12Z', Landed: '10:50Z', Runways: "16 to can't tell", Distance: '65 nm', 'In the air': '38 min' });
+  assert.equal(summaryFacts({ ...real().summary!, distanceNm: null })[3].value, null);
+  assert.deepEqual(facts, { 'Took off': '10:12Z', Landed: '10:50Z', Runways: "16, landing runway not in the real flight's data", Distance: '65 nm', 'In the air': '38 min' });
 });
 
 test('the distance axis ends where the longest line ends, and an altitude that is not known splits the path', () => {

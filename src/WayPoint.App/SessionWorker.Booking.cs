@@ -17,8 +17,12 @@ public sealed partial class SessionWorker
         if (_plans is not { Booking: { } window } plans) return false;
         var told = new BookingTold(this, id, fallback);
         if (session.BookingJobFor(id, told) is not { } job) return false;
+        // Picked from the airline's list: the booking is for that airline alone. No list is read while a flight is open.
+        if (job is { ByHand: false, Values.Row: not null }) job = job with { Pilot = plans.Lists?.Pilot };
         told.Site = job.Site;
         _bookingJob = (id, job.Site.Start.Host, job.ByHand);
+        // Stopped at wayPoint's own limit, right before the press: that window does nothing more.
+        if (session.BookingStepOf(id) is { At: BookingAt.Limited }) window.Stop();
         // An open window keeps what it said: Open vAMSYS only brings it to the front.
         if (session.BookingStepOf(id) is null or { At: BookingAt.Closed or BookingAt.NoRuntime or BookingAt.CantTell or BookingAt.Limited })
             session.Booking(id, new(job.Pressed ? BookingAt.CantTell : job.ByHand ? BookingAt.Yours : BookingAt.Opening), now);
@@ -37,6 +41,7 @@ public sealed partial class SessionWorker
     {
         if (_plans is not { } plans || plans.Setup.Settings.Airline is not { } airline) return CommandResult.SetupNeeded;
         if (!s.CanStart) return CommandResult.FlightOpen;
+        if (Jumpseating) return CommandResult.Jumpseating;
         if (plans.Booking is not { } window)
         {
             plans.Opener.Open(airline.Uri);
@@ -54,7 +59,8 @@ public sealed partial class SessionWorker
     {
         _plans?.Lists?.Stop();
         _plans?.Events?.Stop();
-        _eventsDue = false;
+        LeaveJumpseat();
+        (_eventsDue, _eventsAgain) = (false, false);
     }
 
     /// <summary>On the session's channel: kept with its time, for the airline saved now.</summary>
@@ -70,7 +76,7 @@ public sealed partial class SessionWorker
     /// <summary>"Try again": the old window goes, and the new job looks for a booking before it does anything.</summary>
     public Task<(CommandResult Result, Snapshot Snapshot)> RetryBookingAsync(string id) => Command((s, now) =>
     {
-        var result = s.RetryBooking(id, now);
+        var result = Jumpseating ? CommandResult.Jumpseating : s.RetryBooking(id, now);
         if (result != CommandResult.Ok || _plans is not { Booking: { } window }) return result;
         var (_, address) = s.OpenPlanPage(id);
         window.Stop();
@@ -128,9 +134,9 @@ public sealed partial class SessionWorker
                 {
                     // A floor between two bookings and a few a day, over all flights.
                     var calls = worker._plans?.Outside;
-                    if (calls?.Until(OutsideSite.VamsysBooking) is { } until)
+                    if (calls?.Until(OutsideSite.VamsysBooking) is { } held)
                     {
-                        s.Booking(id, new(BookingAt.Limited, Shown: OutsideCalls.Words(OutsideSite.VamsysBooking, until)), now);
+                        s.Booking(id, new(BookingAt.Limited, Shown: held.Words), now);
                         return false;
                     }
                     if (!s.MayBook(id, Site, read, now)) return false;

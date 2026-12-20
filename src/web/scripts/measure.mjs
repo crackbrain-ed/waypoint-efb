@@ -97,6 +97,9 @@ export function measure(phoneWidth) {
       if (el.tagName === 'BUTTON' && getComputedStyle(el).display.startsWith('inline')
         && [...el.parentElement.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim())) return;
       if (el.matches('input[type="checkbox"], input[type="radio"]') && el.closest('label')) return;
+      // A dot on the events map whose airport has its own button in the list beside it is a second way to the same.
+      if (el.matches('.wp-events__spot') && [...document.querySelectorAll('.wp-event-airport')]
+        .some((b) => b.firstChild.textContent === el.querySelector('.wp-map__code').textContent)) return;
       if (r.height < 43.5) out.push(`${label(el)} is ${Math.round(r.height)} px high, under 44 on a phone`);
     });
   }

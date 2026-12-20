@@ -249,7 +249,7 @@ export function scorePanel(d: Debrief, score: Score): ScorePanelText {
       fill: part.points === null ? 0 : (part.points / part.max) * 100,
       why: why(d, part),
     })),
-    number: scored ? String(score.number) : score.state === 'partsOnly' ? 'Parts only for now' : "Can't tell",
+    number: scored ? String(score.number) : score.state === 'partsOnly' ? 'Parts only for now' : 'No score',
     of: scored ? 'of 100' : null,
     quiet: !scored,
     from,
@@ -296,8 +296,8 @@ function sinkRow(d: Debrief, gate: Gate): string {
 function configurationRow(gate: Gate): string {
   const flaps = check(gate, 'flaps'), gear = check(gate, 'gear');
   if (flaps.ok === null && gear.ok === null) return cantTell(flaps.reason);
-  const flapWords = flaps.ok === null ? "flaps can't be told" : flaps.ok ? 'flaps set' : 'flaps not yet set';
-  const gearWords = gear.ok === null ? "gear can't be told" : gear.ok ? 'gear down' : 'gear not down';
+  const flapWords = flaps.ok === null ? 'flaps not known' : flaps.ok ? 'flaps set' : 'flaps not yet set';
+  const gearWords = gear.ok === null ? 'gear not known' : gear.ok ? 'gear down' : 'gear not down';
   return capital(`${flapWords}, ${gearWords}`);
 }
 
@@ -318,7 +318,7 @@ export function verdicts(d: Debrief): VerdictText[] {
   return d.gates.map((gate) => {
     const row = (name: string, text: string, ...ids: CheckId[]): VerdictRow => ({ name, text, off: ids.some((id) => check(gate, id).ok === false) });
     return {
-      heading: `${feet(gate)}: ${gate.stable === null ? "can't tell" : gate.stable ? 'stable' : 'not yet stable'}`,
+      heading: `${feet(gate)}: ${gate.stable === null ? 'not judged' : gate.stable ? 'stable' : 'not yet stable'}`,
       stable: gate.stable === true,
       rows: [
         row('Speed', speedRow(d, gate), 'speed'),

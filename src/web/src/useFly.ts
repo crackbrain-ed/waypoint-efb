@@ -6,8 +6,8 @@ import { airportNames } from './airports.ts';
 import type { ListCalls, StartRequest } from './answer.ts';
 import { barFor } from './barModel.ts';
 import { PlacesContext } from './components/NavRail.tsx';
-import { firstMatching, networkFor, rowBadges, servedAirports, type EventFilter } from './events.ts';
-import { CANT_TELL, airportSays, callsignAirline, flownMatching, isOf, simAirport } from './flyModel.ts';
+import { firstMatching, networkFor, onNow, rowBadges, servedAirports, type EventFilter, type EventsPress } from './events.ts';
+import { airportSays, callsignAirline, flownMatching, isOf, simAirport } from './flyModel.ts';
 import type { FlightRow, FlownRoute, OfferedAircraft, ProfilesView, SessionSite, Snapshot } from './state.ts';
 import {
   callsignOk, cleanCallsign, cleanRegistration, clock, departureFor, fieldsOf, fieldsPost, normaliseDeparture,
@@ -17,6 +17,7 @@ import { useEvents } from './useEvents.ts';
 import { useLists } from './useLists.ts';
 import { DEFAULT_PROFILE, profileOf, useProfiles } from './useProfiles.ts';
 import { hasPlan, isOnline, scenarioFor, switchesOf, type FlightKind, type ScenarioId } from './viewModel.ts';
+import { tooEarly, useWait, type Wait } from './wait.ts';
 
 /** What Dispatch posts of the profile. A default that only stands in for a list that can't be read is not remembered. */
 const profilePost = (id: string, read: ProfilesView | null) => ({
@@ -83,7 +84,7 @@ export function useFly({ snapshot, lost, start, signIn, checkSessions, checkPlan
   const setTyped = (patch: Partial<Typed>) =>
     change((now) => ({ ...now, simbrief: { ...now.simbrief, typed: { ...now.simbrief.typed, ...patch } } }));
   const setRoute = (patch: Partial<RouteDraft>) =>
-    change((now) => (kind === 'free' ? { ...now, free: { ...now.free, ...patch } } : { ...now, simbrief: { ...now.simbrief, ...patch } }));
+    change((now) => (kind === 'free' ? { ...now, free: { ...now.free, ...patch } } : { ...now, simbrief: { ...now.simbrief, planId: null, ...patch } }));
   // What is being typed into From and To on the pass; null while the field shows its value.
   const [typing, setTyping] = useState<{ from: TypedEnd | null; to: TypedEnd | null }>({ from: null, to: null });
   const writeFrom = (next: TypedEnd | null) => setTyping((now) => ({ ...now, from: next }));
@@ -96,11 +97,20 @@ export function useFly({ snapshot, lost, start, signIn, checkSessions, checkPlan
   const row = airline && !typing.to ? lists.view?.flights.find((f) => sameRow(f, draft.airline.row)) ?? null : null;
   const fleet = row && lists.view?.fleet && sameRow(lists.view.fleet.flight, row) ? lists.view.fleet : null;
   const lastFlown = offer?.lastFlown ?? null;
+  // A reading the core told of, before it stopped answering.
+  const unknown = lost || lists.unanswered;
+  const asking = row && sameRow(lists.aircraftAsked?.row, row) ? lists.aircraftAsked : null;
+  const fleetReads = asking ? !asking.problem : fleet?.at === 'reading' && !unknown;
+  const fleetRefused = asking?.problem ?? null;
   const fleetEntry = fleet?.aircraft.find((a) => a.registration === (draft.airline.fleet ?? lastFlown) && !a.bookedByAnother) ?? null;
 
   // SimBrief's flight: the plan already made when it is used, else the sim's aircraft or a SimBrief airframe.
   const madePlan = kind === 'simbrief' && simBriefSaved ? offer?.plan ?? null : null;
-  const plan = madePlan && madePlan.id === draft.simbrief.planId ? madePlan : null;
+  const { planId, planFor } = draft.simbrief;
+  // Read again: SimBrief's newer plan takes the place of the one in use when it is the same flight. Another flight is said, and
+  // nothing starts before the pilot has chosen.
+  const plan = madePlan && planId && (madePlan.id === planId || (madePlan.from === planFor?.from && madePlan.to === planFor.to)) ? madePlan : null;
+  const otherFlight = !!madePlan && !!planId && !plan;
   const airframe = offer?.airframes?.find((a) => a.id === draft.simbrief.airframe) ?? null;
   const own = draft.simbrief.typed;
   const untouched = !own.pick && own.registration === null && !own.another;
@@ -136,7 +146,7 @@ export function useFly({ snapshot, lost, start, signIn, checkSessions, checkPlan
   const hhmm = normaliseDeparture(departure);
   // Where From and To come from, in words: each value says it on the pass.
   const stands = offered?.source === 'sim' ? 'where your aircraft stands' : 'where you landed last';
-  const says: Record<RouteBy, string> = { typed: 'typed by you', flown: 'from a flight before', kept: 'from the flight you cancelled', offered: stands };
+  const says: Record<RouteBy, string> = { typed: 'typed by you', flown: 'from a flight before', event: 'from the event you picked', kept: 'from the flight you cancelled', offered: stands };
   const fromSays = airline && (!listed || (!row && !listFrom)) ? (airport ? airportSays(airport.at) : null) : airline ? `where ${identity?.name ?? 'your airline'} has you` : plan ? 'from your plan' : from === '' ? null
     : says[typing.from ? 'typed' : route.from === null ? 'offered' : route.fromBy ?? 'typed'];
   const toSays = airline ? (row ? 'from the flight you picked' : null) : plan ? 'from your plan' : to === '' ? null : says[typing.to ? 'typed' : route.toBy ?? 'typed'];
@@ -151,12 +161,12 @@ export function useFly({ snapshot, lost, start, signIn, checkSessions, checkPlan
 
   // What SimBrief is given as the type: its default, one of its profiles, or an airframe the pilot saved there.
   const aircraftKey = `${type} ${registration}`;
-  const profiles = useProfiles(listCalls.profiles, kind === 'simbrief' && simBriefSaved && !plan && typeOk(type) && registrationOk(registration), type, registration);
+  const profiles = useProfiles(listCalls, kind === 'simbrief' && simBriefSaved && !plan && !otherFlight && typeOk(type) && registrationOk(registration), type, registration);
   const pickedProfile = draft.simbrief.profile?.of === aircraftKey ? draft.simbrief.profile.id : null;
   const pickedFrame = airframe && !byPlan ? airframe.id : null;
   const profileId = profileOf(profiles.view, pickedProfile, pickedFrame);
   const profileName = profileId === DEFAULT_PROFILE ? 'Default'
-    : [...(profiles.view?.listed ?? []), ...(profiles.view?.saved ?? [])].find((p) => p.id === profileId)?.name ?? airframe?.name ?? CANT_TELL;
+    : [...(profiles.view?.listed ?? []), ...(profiles.view?.saved ?? [])].find((p) => p.id === profileId)?.name ?? airframe?.name ?? 'Profile not read';
   const pickProfile = (id: string) => {
     setSimBrief({ profile: { of: aircraftKey, id } });
     setOpen(null);
@@ -164,7 +174,7 @@ export function useFly({ snapshot, lost, start, signIn, checkSessions, checkPlan
 
   // The one thing missing, in words; its slot on the pass is the target.
   const missingSlot: 'to' | 'from' | 'aircraft' | 'departure' | 'by' | null =
-    airline ? (!listed ? null : !row ? 'to' : from.length < 4 ? null : !registration ? 'aircraft' : hhmm === null ? 'departure' : null)
+    otherFlight ? null : airline ? (!listed ? null : !row ? 'to' : from.length < 4 ? null : !registration ? 'aircraft' : hhmm === null ? 'departure' : null)
       : from.length < 4 ? 'from'
         : kind === 'free' ? null
           : to.length < 4 ? 'to'
@@ -186,12 +196,13 @@ export function useFly({ snapshot, lost, start, signIn, checkSessions, checkPlan
   const signedOut = sites.find((s): s is SessionSite => !!s && snapshot.sessions?.[s] === 'signedOut') ?? null;
   const bar = barFor({
     scenario, from, to, registration, callsign, books: airline && listed, plans: airline ? listed : !!setup.makePlan, apps: null,
-    missing: same ?? (missingSlot ? `One thing missing: ${missingWords[missingSlot]}` : waitingFrom), setup: needs, signedOut,
+    missing: otherFlight ? "SimBrief's latest plan is for another flight. Choose on its card." : same ?? (missingSlot ? `One thing missing: ${missingWords[missingSlot]}` : waitingFrom), setup: needs, signedOut,
   });
 
   const [busy, setBusy] = useState(false);
   const sending = useRef(false);
   const [refusal, setRefusal] = useState<string | null>(null);
+  const [planEarly, setPlanEarly] = useState<Wait | null>(null);
   const disabled = !bar.ready || busy || lost;
 
   const post = (read: ProfilesView | null): StartRequest => {
@@ -249,8 +260,13 @@ export function useFly({ snapshot, lost, start, signIn, checkSessions, checkPlan
     setRoute({ from: to, to: from, fromBy: typing.to ? 'typed' : route.toBy ?? 'typed', toBy: typing.from ? 'typed' : route.from === null ? 'offered' : route.fromBy ?? 'typed' });
     typedAway();
   };
+  /** An event's airport as where to fly to with SimBrief; `start` is where the airline has the pilot. */
+  const flyToEvent = (to: string, start?: string | null) => {
+    setSimBrief({ to, toBy: 'event', planId: null, ...(start ? { from: start === offered?.icao ? null : start, fromBy: 'event' as const } : {}) });
+    typedAway();
+  };
   const usePlan = (on: boolean) => {
-    setSimBrief({ planId: on ? madePlan!.id : null });
+    setSimBrief({ planId: on ? madePlan!.id : null, planFor: on ? { from: madePlan!.from, to: madePlan!.to } : null });
     typedAway();
     setOpen(null);
     setRefusal(null);
@@ -290,19 +306,61 @@ export function useFly({ snapshot, lost, start, signIn, checkSessions, checkPlan
     if (next && airline && row && !fleet) lists.aircraft(row);
   };
 
-  const wrong = refusal ?? (airline ? lists.problem : null);
+  const wrong = refusal ?? (airline ? lists.problem ?? fleetRefused : null);
 
   // Events: the airline's own and VATSIM's, matched against the airports the airline serves.
-  const events = useEvents(listCalls.events, true, snapshot.lists?.version);
+  const { view: events, limited: eventsLimited, failed: eventsFailed, retrying: eventsRetrying, again: eventsAgain } = useEvents(listCalls.events, true, snapshot.lists?.version);
   const [eventFilter, setEventFilter] = useState<EventFilter | null>(null);
   const [eventAirport, setEventAirport] = useState<string | null>(null);
   const [eventsOpen, setEventsOpen] = useState(false);
   const [allEvents, setAllEvents] = useState(false);
+  // Why the last press on either source read nothing, and whether VATSIM's is under way.
+  const [eventsRefused, setEventsRefused] = useState<{ airline: string | null; network: string | null }>({ airline: null, network: null });
+  const [networkReading, setNetworkReading] = useState(false);
+  const [eventsEarly, setEventsEarly] = useState<{ airline: Wait | null; network: Wait | null }>({ airline: null, network: null });
+  const refuse = (of: 'airline' | 'network', e: Error | null) => {
+    const wait = tooEarly(e);
+    if (wait) setEventsEarly((now) => ({ ...now, [of]: wait }));
+    setEventsRefused((now) => ({ ...now, [of]: wait ? null : e?.message ?? null }));
+  };
+  const readEvents = (again: boolean) => {
+    refuse('airline', null);
+    // Read because the panel opened: where the reading stands says enough.
+    listCalls.readEvents?.(again).catch((e: Error) => { if (again) refuse('airline', e); }).then(eventsAgain);
+  };
+  const readNetworkEvents = () => {
+    if (networkReading) return;
+    refuse('network', null);
+    setNetworkReading(true);
+    listCalls.readNetworkEvents?.().catch((e: Error) => refuse('network', e)).then(() => {
+      setNetworkReading(false);
+      eventsAgain();
+    });
+  };
+  const openEvents = () => {
+    setEventsOpen(true);
+    refuse('network', null);
+    if (reads) readEvents(false);
+  };
+  const vamsysIn = snapshot.sessions?.vamsys === 'signedIn';
+  // Signed in from the panel: the events are read without another press.
+  useEffect(() => { if (vamsysIn && eventsOpen && reads) readEvents(false); }, [vamsysIn]);
+  const pressEvents = (press: EventsPress) => {
+    const refused = (e: Error) => refuse('airline', e);
+    if (press === 'connect' || press === 'flows') go('flows');
+    else if (press === 'signIn') signIn('vamsys').catch(refused);
+    else if (press === 'open') listCalls.open?.().catch(refused);
+    else if (press === 'window') lists.show();
+    else readEvents(true);
+  };
+  const waits = {
+    flights: useWait(...lists.waits), profiles: useWait(...profiles.waits), plan: useWait(planEarly),
+    airline: useWait(eventsEarly.airline, eventsLimited), network: useWait(eventsEarly.network),
+  };
   const served = servedAirports(lists.view?.flights ?? [], listFrom, offer?.flown ?? [], offer?.plan ?? null);
   const badgesOf = (f: FlightRow) => rowBadges(f.from ?? listFrom, f.to, f.scheduledAt ?? snapshot.now, events, online, served);
   const ownEvents = events?.airline.events ?? [];
   const netEvents = online ? networkFor(events, served, false) : [];
-  const anyEvents = ownEvents.length > 0 || (online && (events?.network.length ?? 0) > 0);
   const chips: [EventFilter, string][] = [
     ...(ownEvents.some((e) => e.kind === 'focus') ? [['focus', 'Focus'] as [EventFilter, string]] : []),
     ...(ownEvents.some((e) => e.kind === 'event' || e.kind === 'tour') ? [['events', 'Events'] as [EventFilter, string]] : []),
@@ -316,18 +374,43 @@ export function useFly({ snapshot, lost, start, signIn, checkSessions, checkPlan
   };
   const flights = firstMatching(matching(ordered(lists.view?.flights ?? []), typing.to?.text ?? '', placeOf)
     .filter((f) => !eventAirport || f.to === eventAirport || (f.from ?? listFrom) === eventAirport), badgesOf, eventFilter);
-  const at = lists.view?.at ?? (airlineSaved ? 'reading' : 'none');
+  // Asked for and not answered at all, or no longer: nothing is known to be read.
+  const held = lists.view?.at ?? (airlineSaved && !lists.problem ? 'reading' : 'none');
+  const silent = held === 'reading' && unknown;
+  const at = silent ? 'none' : held;
   const vamsysOut = listed && snapshot.sessions?.vamsys === 'signedOut' || (listed && at === 'signedOut');
+  /** An airport pressed in the panel: the airline's flights to and from it, else where the pilot's own route goes. Null: nothing to choose with it. */
+  // Nothing ever said where the airline has the pilot.
+  const unread = !listFrom && !airport && !lists.view?.readAt;
+  const pickEventAirport = airline ? (listed && !lacks && !vamsysOut ? setEventAirport : null)
+    : lacks ? null : (code: string | null) => {
+      if (!code) return;
+      if (kind === 'simbrief') flyToEvent(code);
+      else {
+        setRoute({ to: code, toBy: 'event' });
+        typedAway();
+      }
+    };
   const flown = flownMatching(offer?.flown ?? [], { from: filterOf(typing.from), to: filterOf(typing.to) }, placeOf);
   return {
-    go, setup, offer, scenario, kind, airline, online, planned, netOf, lacks, identity, lists, listFrom, at, vamsysOut,
-    row, rowFrom, fleet, fleetEntry, lastFlown, madePlan, plan, airframe, typed, fields, typedType, byPlan, profiles, profileId, profileName, pickProfile, callsignOf, otherAirline,
+    go, lost, setup, offer, scenario, kind, airline, online, planned, netOf, lacks, identity, lists, listFrom, at, vamsysOut,
+    silent, row, rowFrom, fleet, fleetReads, fleetRefused, fleetEntry, lastFlown, madePlan, plan, otherFlight: otherFlight ? { before: planFor ?? null } : null, airframe, typed, fields, typedType, byPlan, profiles, profileId, profileName, pickProfile, callsignOf, otherAirline,
     from, to, fromSays, toSays, offered, stands, same, simElsewhere, registration, type, callsign, departureAt, departure, hhmm, chosen,
     missingSlot, bar, signedOut, disabled, busy, send, sign, wrong, typing, writeFrom, writeTo, open, setOpen,
-    listed, cantList, airport, openAirline, checkPlan: () => { setRefusal(null); checkPlan().catch((e: Error) => setRefusal(e.message)); },
+    listed, cantList, airport, openAirline, waits,
+    checkPlan: () => {
+      setRefusal(null);
+      setPlanEarly(null);
+      checkPlan().catch((e: Error) => {
+        const wait = tooEarly(e);
+        if (wait) setPlanEarly(wait);
+        else setRefusal(e.message);
+      });
+    },
     setAirline, setSimBrief, setTyped, typeFrom, typeTo, standsAgain, swap, usePlan, pickScenario, pickAirline, dropAirline, pickFlown, openAircraft,
     events, eventFilter, setEventFilter, eventAirport, setEventAirport, eventsOpen, setEventsOpen, allEvents, setAllEvents,
-    served, badgesOf, anyEvents, chips, flights, flown,
+    eventsFailed, eventsRetrying, eventsAgain, eventsRefused, networkReading, readNetworkEvents, openEvents, pressEvents, pickEventAirport, vamsysIn, reads, airlineSaved,
+    eventsOn: onNow(events, served), flyToEvent, unread, served, badgesOf, chips, flights, flown,
   };
 }
 export type Fly = ReturnType<typeof useFly>;

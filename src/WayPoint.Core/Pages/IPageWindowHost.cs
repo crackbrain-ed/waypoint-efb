@@ -1,3 +1,5 @@
+using WayPoint.Core.Outside;
+
 namespace WayPoint.Core.Pages;
 
 /// <param name="Script">One JavaScript function expression. It is run on the top document with a command as its argument.</param>
@@ -13,7 +15,8 @@ public sealed record PageRequest(string Title, Uri Start, PageRules Rules, strin
     public Action<int>? Answered { get; init; }
 }
 
-public enum PageEnd { NotAvailable, Crashed }
+/// <summary>Limited: it was never opened, and <see cref="IPageWindowHost.Until"/> says why.</summary>
+public enum PageEnd { NotAvailable, Crashed, Limited }
 
 /// <summary>What the script said about one document.</summary>
 /// <param name="Document">Goes up when a top navigation is let through, before the new page exists.</param>
@@ -37,7 +40,8 @@ public interface IPageWindowHost : IDisposable
     IPageWindow Open(PageRequest request, Action<PageEnd> ended);
 
     /// <summary>When a page may not be opened now because of wayPoint's own limits: what to say, and from when it may. Null: now.</summary>
-    (string Words, DateTimeOffset At)? Until(Uri start) => null;
+    /// <param name="keep">Turns at the site that must be left over, for something that matters more.</param>
+    OutsideHold? Until(Uri start, int keep = 0) => null;
 }
 
 public interface IPageWindow

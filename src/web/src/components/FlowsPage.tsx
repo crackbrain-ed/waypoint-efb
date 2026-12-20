@@ -1,6 +1,7 @@
 import { Fragment, useContext, useEffect, useRef, useState } from 'react';
 import { listCalls, type PlanPost, type SetupPost } from '../answer.ts';
 import { askQueue } from '../asks.ts';
+import { readingWords } from '../reading.ts';
 import type { FlowLine, SessionSite, SessionState, Snapshot } from '../state.ts';
 import type { StartDraft } from '../startFields.ts';
 import { usePageBanners } from '../useClosing.ts';
@@ -17,6 +18,7 @@ import { FindHelp } from './FindHelp.tsx';
 import { Icon } from './Icon.tsx';
 import { NavRail, PlacesContext } from './NavRail.tsx';
 import { ScenarioSwitches } from './ScenarioSwitches.tsx';
+import { Reading, Status } from './Reading.tsx';
 import { SwapSheet } from './SwapSheet.tsx';
 import { ToolTile } from './ToolTile.tsx';
 import { Tip } from './Tip.tsx';
@@ -29,7 +31,7 @@ function lineTip(id: string) {
   return which && <Tip id={`tip-flow-${id}`} about={which.about}>{which.words}</Tip>;
 }
 
-const sessionWords: Record<SessionState, string> = { checking: 'Checking', signedIn: 'Signed in', signedOut: 'Not signed in', cantTell: "Can't tell if signed in" };
+const sessionWords: Record<SessionState, string> = { checking: readingWords('session'), signedIn: 'Signed in', signedOut: 'Not signed in', cantTell: 'Sign-in not checked' };
 
 /** What a line's state says; an account's is the live session's where wayPoint looks. */
 function stateWords(line: FlowLine, session?: SessionState, last4?: string | null): string {
@@ -38,6 +40,14 @@ function stateWords(line: FlowLine, session?: SessionState, last4?: string | nul
   if (line.state === 'missing') return 'Not found';
   if (line.state === 'notSetUp') return 'Not added';
   return session ? sessionWords[session] : 'ID saved';
+}
+
+function LineState({ line, session, last4 }: { line: FlowLine; session?: SessionState; last4?: string | null }) {
+  const words = stateWords(line, session, last4);
+  return (
+    <Status reads={words === sessionWords.checking} as="span" className="wp-flow-step__state"
+      icon={line.state === 'missing' ? 'mismatch' : line.state === 'notSetUp' ? 'needs-you' : 'ok'}>{words}</Status>
+  );
 }
 
 /** The press behind a line's switch. */
@@ -170,8 +180,8 @@ export function FlowsPage({ snapshot, lost, draft, change, checkSessions, signIn
                       {line.id === 'pegasus' && line.state === 'missing' && <FindHelp id="pegasus" />}
                     </span>
                     <span className="wp-flow-step__action">
-                      <span className="wp-flow-step__state"><Icon name={line.state === 'missing' ? 'mismatch' : line.state === 'notSetUp' ? 'needs-you' : 'ok'} />{stateWords(line, line.id === 'vamsys' ? snapshot.sessions?.vamsys : line.id === 'simbrief' ? snapshot.sessions?.simbrief
-                        : line.id === 'vatsim' && snapshot.setup.fileForMe ? snapshot.sessions?.vatsim : undefined, view?.realWorld?.last4)}</span>
+                      <LineState line={line} last4={view?.realWorld?.last4} session={line.id === 'vamsys' ? snapshot.sessions?.vamsys : line.id === 'simbrief' ? snapshot.sessions?.simbrief
+                        : line.id === 'vatsim' && snapshot.setup.fileForMe ? snapshot.sessions?.vatsim : undefined} />
                       {line.control?.kind === 'switch' && (
                         <button type="button" className="wp-switch" role="switch" aria-checked={line.control.on} aria-label={line.name}
                           disabled={busy || !line.control.enabled} onClick={() => void send(...switchPost(line))}><span className="wp-switch__thumb" /></button>
@@ -222,7 +232,7 @@ export function FlowsPage({ snapshot, lost, draft, change, checkSessions, signIn
                 </div>
               )}
               {view && !canOrder && placed.length > 1 && <div className="wp-flow-foot"><p>The start order can be changed only on the PC.</p></div>}
-              {!view && <p className="wp-inline-note" role="status"><Icon name="hourglass" />Reading your setup...</p>}
+              {!view && !problem && <Reading id="setup" />}
             </section>
           </div>
         </main>

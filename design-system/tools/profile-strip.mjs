@@ -109,6 +109,9 @@ const GEAR = '<path class="wp-profile__gear" d="M-2.5 3V6.4M9.5 2.6V6.4"/><circl
  *   record   id of the Flight record sheet the button opens (default id + "-record"); false: no button
  *   cls      extra class on the root ("wp-app__line")
  */
+/** The words without their tags; again until nothing is left to take out. */
+function plain(html) { let was; do { was = html; html = html.replace(/<[^>]*>/g, ""); } while (html !== was); return html; }
+
 export function strip(o) {
   const id = o.id || "p";
   const state = o.state || "flight";
@@ -312,7 +315,7 @@ export function strip(o) {
   if (next) {
     const nx = next[2] ?? acX + (next[0] === "end" ? -2.4 : 2.4), ny = next[3] ?? Math.min(yOf(acAlt) + 15, GROUND - 21);
     s += `<text class="wp-profile__next" x="${f2(nx)}%" y="${f2(ny)}%" text-anchor="${next[0]}">${next[1]}</text>`;
-    sum.push(next[1].replace(/<[^>]+>/g, "") + ".");
+    sum.push(plain(next[1]) + ".");
   }
 
   // --- the probe (hover, tap or arrow keys): screens.js moves it

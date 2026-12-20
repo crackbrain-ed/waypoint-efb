@@ -54,7 +54,7 @@ test('each program says where it is, with its own word, look and icon', () => {
   });
   assert.deepEqual(seen, [
     ['Waiting', 'waiting', '#i-hourglass'], ['Starting', 'starting', '#i-loader'], ['Running', 'ok', '#i-ok'],
-    ['Already running', 'ok', '#i-ok'], ["Didn't start", 'failed', '#i-failed'], ["Can't tell", 'waiting', '#i-unknown'],
+    ['Already running', 'ok', '#i-ok'], ["Didn't start", 'failed', '#i-failed'], ['Not known', 'waiting', '#i-unknown'],
     ['Closed', 'waiting', '#i-stopped'],
   ]);
 });

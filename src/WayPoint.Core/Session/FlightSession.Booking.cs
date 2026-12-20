@@ -123,6 +123,7 @@ public sealed partial class FlightSession
     {
         if (!BookingWanted(id) || !Settings.BookForMe || _flight is not { } flight) return CommandResult.NoAsk;
         if (_booking is { } held && held.FlightId == id && (held.Step.Works || held.Step.Waits)) return CommandResult.BookingBusy;
+        TakeBackPress(id, now);
         if (flight.State.Booking is not { PressedAt: not null } record) return CommandResult.Ok;
         flight.State.Booking = record with { RetryAt = now };
         _recorder.Touch();
@@ -131,10 +132,23 @@ public sealed partial class FlightSession
         return CommandResult.StoreUnavailable;
     }
 
+    /// <summary>
+    /// The window said itself that it did not make the one press, so the flight has it again, after a look for a booking. A flight with
+    /// an earlier press that may have booked keeps that.
+    /// </summary>
+    private void TakeBackPress(string id, DateTimeOffset now)
+    {
+        if (_booking is not { Step.At: BookingAt.NotPressed or BookingAt.OtherAirline } held || held.FlightId != id
+            || _flight!.State.Booking is not { PressedAt: not null, RetryAt: null, Again: false, Number: null } record) return;
+        _flight.State.Booking = record with { PressedAt = null, RetryAt = now };
+        _recorder.Touch();
+    }
+
     /// <summary>A step of the window's job. Each change is kept as an event: its name and time only.</summary>
     public void Booking(string id, BookingStep step, DateTimeOffset now)
     {
         if (!BookingAskOpen(id) || (!BookingWanted(id) && _flight!.State.Booking?.Number is null)) return;
+        if (step.At is BookingAt.Closed or BookingAt.NoRuntime or BookingAt.Limited) TakeBackPress(id, now);
         // With the press used and no number the booking may exist: nothing may invite a second one.
         if (step.At is BookingAt.Closed or BookingAt.NoRuntime or BookingAt.Limited && _flight!.State.Booking is { PressedAt: not null, Number: null })
             step = new(BookingAt.CantTell);

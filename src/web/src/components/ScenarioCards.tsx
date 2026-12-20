@@ -1,4 +1,4 @@
-import { useSyncExternalStore } from 'react';
+import { useSyncExternalStore, type ReactNode } from 'react';
 import { isOnline, kindNames, scenarioFor, switchesOf, type FlightKind, type ScenarioId } from '../viewModel.ts';
 import { Icon } from './Icon.tsx';
 
@@ -35,12 +35,14 @@ function Network({ kind, online, pick, fill }: { kind: FlightKind; online: boole
  * How you fly: one card for each kind of flight, with its own network switch. A press on the switch chooses its card too.
  * While Dispatch runs the cards are locked and only say what was chosen.
  */
-export function ScenarioCards({ scenario, netOf, lacking, pick, locked, hint }: {
+export function ScenarioCards({ scenario, netOf, lacking, pick, locked, hint, children }: {
   scenario: ScenarioId; hint?: string | null; locked?: boolean;
   netOf?: (kind: FlightKind) => boolean;
   /** The account this kind of flight is made with is not set up. */
   lacking?: (kind: FlightKind) => boolean;
   pick?: (scenario: ScenarioId) => void;
+  /** At the end of the head. */
+  children?: ReactNode;
 }) {
   const phone = usePhone();
   const now = switchesOf(scenario).kind;
@@ -56,6 +58,7 @@ export function ScenarioCards({ scenario, netOf, lacking, pick, locked, hint }: 
       <div className="fx-how__head">
         <h2 className="fx-cap">How you fly</h2>
         {hint && <p className="fx-how__hint">{hint}</p>}
+        {children}
       </div>
       <div className="fx-cards" role="radiogroup" aria-label="Kind of flight">
         {cards.map(({ kind, icon, line }) => (

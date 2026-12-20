@@ -82,16 +82,16 @@ public sealed class WindowsToolStarterTests
     {
         List<ProcessStartInfo> created = [];
         WayPoint.Core.Apps.IAppStarter starter = Starter(null, created);
-        Assert.Equal(WayPoint.Core.Apps.AppStartResult.Started, (await starter.StartAsync(Exe, default)).Result);
+        Assert.Equal(WayPoint.Core.Apps.AppStartResult.Started, (await starter.StartAsync(Exe, "", default)).Result);
         var info = Assert.Single(created);
         Assert.Equal((Exe, "", false, AppContext.BaseDirectory.TrimEnd('\\'), ""),
             (info.FileName, info.Arguments, info.UseShellExecute, info.WorkingDirectory, info.Verb));
         Assert.Empty(info.ArgumentList);
 
         WayPoint.Core.Apps.IAppStarter far = Starter(null, created, drive: DriveType.Network);
-        Assert.Equal(WayPoint.Core.Apps.AppStartResult.Missing, (await far.StartAsync(Exe, default)).Result);
+        Assert.Equal(WayPoint.Core.Apps.AppStartResult.Missing, (await far.StartAsync(Exe, "", default)).Result);
         WayPoint.Core.Apps.IAppStarter admin = Starter(null, [], new Win32Exception(740));
-        Assert.Equal(WayPoint.Core.Apps.AppStartResult.NeedsAdmin, (await admin.StartAsync(Exe, default)).Result);
+        Assert.Equal(WayPoint.Core.Apps.AppStartResult.NeedsAdmin, (await admin.StartAsync(Exe, "", default)).Result);
         Assert.Single(created);
     }
 
@@ -110,7 +110,46 @@ public sealed class WindowsToolStarterTests
         // Windows asks, not wayPoint: no "runas" verb, no arguments.
         Assert.All(created, c => Assert.Equal(("", ""), (c.Verb, c.Arguments)));
         WayPoint.Core.Apps.IAppStarter app = starter;
-        Assert.Equal(WayPoint.Core.Apps.AppStartResult.Started, (await app.StartAsync(Exe, default)).Result);
+        Assert.Equal(WayPoint.Core.Apps.AppStartResult.Started, (await app.StartAsync(Exe, "", default)).Result);
+    }
+
+    [Theory]
+    [InlineData("FlightSimulator2024.exe")]
+    [InlineData("& calc.exe")]
+    [InlineData("| more")]
+    [InlineData("%TEMP%")]
+    [InlineData("a \" b")]
+    public async Task Start_options_reach_the_program_as_typed_both_ways_and_one_program_starts(string options)
+    {
+        foreach (var admin in new[] { false, true })
+        {
+            List<ProcessStartInfo> created = [];
+            WayPoint.Core.Apps.IAppStarter starter = new WindowsToolStarter(SimSourceKind.Real, _ => null, _ => null, new Sim(), info =>
+            {
+                if (admin && !info.UseShellExecute) throw new Win32Exception(740);
+                created.Add(info);
+                return null;
+            }, _ => DriveType.Fixed);
+            Assert.Equal(WayPoint.Core.Apps.AppStartResult.Started, (await starter.StartAsync(Exe, options, default)).Result);
+            var info = Assert.Single(created);
+            Assert.Equal((Exe, options, admin, AppContext.BaseDirectory.TrimEnd('\\'), ""),
+                (info.FileName, info.Arguments, info.UseShellExecute, info.WorkingDirectory, info.Verb));
+            Assert.Empty(info.ArgumentList);
+        }
+    }
+
+    [Theory]
+    [InlineData(".cmd")]
+    [InlineData(".bat")]
+    public async Task A_command_file_with_options_starts_nothing(string ending)
+    {
+        using var folder = new TempFolder();
+        var path = Path.Combine(folder.Path, "example" + ending);
+        File.WriteAllText(path, "");
+        List<ProcessStartInfo> created = [];
+        WayPoint.Core.Apps.IAppStarter starter = Starter(null, created);
+        Assert.Equal(WayPoint.Core.Apps.AppStartResult.Missing, (await starter.StartAsync(path, "a", default)).Result);
+        Assert.Empty(created);
     }
 
     [Theory]

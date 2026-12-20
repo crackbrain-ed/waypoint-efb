@@ -431,7 +431,7 @@
         "state": "current",
         "kind": "seen",
         "title": "Start the flight in Pegasus",
-        "line": "Start the flight in Pegasus now, or tap Done if it already follows this flight.",
+        "line": "wayPoint needs you: start the flight in Pegasus now, or tap Done if it already tracks.",
         "raisedAt": "2026-01-10T10:00:05\u002B00:00",
         "closedAt": null,
         "fact": null,

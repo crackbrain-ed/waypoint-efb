@@ -39,6 +39,10 @@ public sealed record Snapshot(
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public Booking.AirlineAirport? AirlineAirport { get; init; }
 
+    /// <summary>The jumpseat at work, or what the last one did; null while there is nothing to say.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public Booking.JumpseatView? Jumpseat { get; init; }
+
     /// <summary>The ticked tools only.</summary>
     public IReadOnlyList<ToolStateView> Tools { get; init; } = [];
 
@@ -80,6 +84,10 @@ public sealed record Snapshot(
     /// <summary>Whether wayPoint came with the installer, and a newer version ready for a restart; null where no updater runs.</summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public Updates.UpdateView? Update { get; init; }
+
+    /// <summary>wayPoint ended in a crash last time and the pilot has not answered yet; left out when not.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public bool CrashedLastTime { get; init; }
 }
 
 public sealed record SetupTool(string Id, bool Found, bool Ticked);
@@ -173,6 +181,9 @@ public sealed record FlightView(
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public Starting.StartingView? Starting { get; init; }
     public IReadOnlyList<CheckView> Checks { get; init; } = [];
+    /// <summary>Said where "every step is done" would stand, while Pegasus's log shows no tracking.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? PegasusNotStarted { get; init; }
     public LoadingView? Loading { get; init; }
     /// <summary>Null for a flight that is not flown on the network.</summary>
     public Network.NetworkView? Network { get; init; }

@@ -53,7 +53,9 @@ test('a read shows its progress, can be stopped, and a second press is ignored w
   page.click(page.button('See what VATSIM has'));
   assert.deepEqual(page.historyPresses, ['read']);
   await act(async () => answer(state({ state: 'reading', read: 300, total: 900 })));
-  assert.equal(page.text('.wp-seed [role="status"]'), 'Reading your VATSIM history... 300 of 900 sessions');
+  // The count stands beside the sign: the status says its sentence once, not every count.
+  assert.equal(page.text('.wp-seed [role="status"]'), 'Reading your VATSIM history…');
+  assert.equal(page.text('.wp-seed div.wp-reading'), 'Reading your VATSIM history…300 of 900 sessions');
   await press(page, 'Stop');
   assert.deepEqual(page.historyPresses, ['read', 'drop']);
   page.button('See what VATSIM has');
@@ -70,10 +72,12 @@ test('a read is asked about each second while it runs, a failed look is told, an
   ];
   let looks = 0;
   const page = await open({ history: () => answers[looks++]() });
-  assert.match(seed(page), /Reading your VATSIM history\.\.\. 100 sessions/);
+  assert.match(seed(page), /Reading your VATSIM history…100 sessions/);
   const second = () => act(async () => t.mock.timers.tick(1000));
   await second();
   assert.match(seed(page), /wayPoint isn't answering/);
+  assert.equal(page.all('.wp-reading__ring').length, 0);
+  assert.doesNotMatch(seed(page), /Reading your VATSIM history/);
   await second();
   assert.match(seed(page), /200 of 900 sessions/);
   assert.doesNotMatch(seed(page), /isn't answering/);
@@ -123,7 +127,7 @@ test('a preview with nothing new, with routes to gain, and with no session at al
   const bring = (page: Page) => page.all('button').some((b) => b.textContent!.trim() === 'Bring in my VATSIM history');
 
   const nothing = await with_({ new: 0, pilotHours: null });
-  assert.match(seed(nothing), /VATSIM's total for you: can't tell\./);
+  assert.match(seed(nothing), /VATSIM's total for you: not in VATSIM's history\./);
   assert.match(seed(nothing), /Nothing new: all of it is already here\./);
   assert.ok(!bring(nothing));
   nothing.unmount();

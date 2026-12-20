@@ -291,7 +291,8 @@ public sealed partial class FlightSession
         var onStand = AskIds.OnStand(ask) && _flight.Status == FlightStatus.Completed && _flight.Id != _doneId;
         if (_flight.Status != FlightStatus.Open && !onStand) return CommandResult.AskClosed;
         var (result, effects) = answer(plan);
-        if (result == CommandResult.Ok && AskIds.Pegasus(ask)) PegasusAskAnswered(id, ask);
+        // A first Done that leaves the start ask open ends no step.
+        if (result == CommandResult.Ok && AskIds.Pegasus(ask) && plan.StateOf(ask) != "open") PegasusAskAnswered(id, ask);
         Apply(effects, now);
         return result;
     }
@@ -355,14 +356,16 @@ public sealed partial class FlightSession
                 _lastSampleAt ?? flight.StartedAt);
         var read = plan.ReadView;
         plan.Taken = TakenCallsign(flight, plan, now);
+        var asks = plan.Asks(flight is { Status: FlightStatus.Open } && flight.Stages.Any(s => s.Stage == Stages.FlightStage.TaxiOut));
         return view with
         {
             StaticId = plan.StaticId, Plan = plan.Plan,
             // The asks live in Prepare: a flight that moves, ends or waits for an answer has none to read for.
             // Any2GSX is no longer read then, so there is no status to give.
             PlanRead = flight is { Status: FlightStatus.Open, Active: false } ? read : read with { Status = null },
-            Place = place, Asks = plan.Asks(flight is { Status: FlightStatus.Open } && flight.Stages.Any(s => s.Stage == Stages.FlightStage.TaxiOut)), Checks = flight.Checks.Count > 0 ? Stored(flight.Checks) : LiveChecks(plan, flight, now), Loading = plan.Loading(),
+            Place = place, Asks = asks, Checks = flight.Checks.Count > 0 ? Stored(flight.Checks) : LiveChecks(plan, flight, now), Loading = plan.Loading(),
             Network = NetworkViewOf(flight, plan, now),
+            PegasusNotStarted = flight.Status == FlightStatus.Open ? plan.PegasusNotStarted(asks) : null,
         };
     }
 

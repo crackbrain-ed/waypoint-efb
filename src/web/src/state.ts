@@ -271,8 +271,6 @@ export interface PlanAsk {
   mayBeFiled?: boolean;
   /** A booking that failed may be tried again: wayPoint looks first, then books. On the filing ask: its window works again later. On the connect ask: vPilot refused, and wayPoint asks it once more. */
   canRetry?: boolean;
-  /** What became of wayPoint's own press in Pegasus. Left out when there is nothing to say. */
-  note?: string;
   /** "Start the rest" covers this start ask, which stands behind it. Left out when false. */
   inRest?: boolean;
 }
@@ -335,6 +333,10 @@ export interface ProfilesView {
   saved: ProfileChoice[];
   /** What was sent last for this aircraft, 'default' among it. */
   remembered: string | null;
+  /** When SimBrief gave its list. */
+  readAt?: string | null;
+  /** With cantRead: why wayPoint may not ask now, and for how long. */
+  limit?: string | null; limitSeconds?: number | null;
 }
 
 export interface SetupTool { id: string; found: boolean; ticked: boolean }
@@ -406,6 +408,13 @@ export interface AirlineLists {
   limit?: string | null;
   version: string; at: ListsAt; readAt: string | null; from: string | null; cut: boolean; flights: FlightRow[]; fleet: FleetView | null;
 }
+
+/** The jumpseat in vAMSYS (WayPoint.Core/Booking/JumpseatSteps.cs). */
+export type JumpseatAt = 'working' | 'signedOut' | 'chooseAirline' | 'robotCheck' | 'reading' | 'noAnswer' | 'done' | 'notDone' | 'refused'
+  | 'unknown' | 'noAirport' | 'alreadyThere' | 'notOffered' | 'several' | 'bookingOpen' | 'noButton' | 'unknownPage' | 'notLoaded' | 'notSaved'
+  | 'limited' | 'noWindow' | 'otherAirline' | 'openedAnew' | 'elsewhere';
+/** `says` is the limit's words, where vAMSYS has the pilot or vAMSYS's own message: text only. Before `until` wayPoint's own limit lets none out. */
+export interface JumpseatView { at: JumpseatAt; icao: string; says?: string; until?: string }
 
 export interface Airframe { id: string; name: string; registration: string | null; aircraftType: string | null }
 
@@ -492,6 +501,8 @@ export type AppMoment = 'withWayPoint' | 'onStart' | 'beforeSim' | 'simRuns';
 export interface AppRow {
   id: string; name: string; tool: boolean; on: boolean; moment: AppMoment; close: boolean;
   state: 'missing' | 'startedBySim' | 'running' | 'notRunning' | 'cantTell';
+  /** The start options, empty for none; only for an app the pilot added, on the PC. */
+  options?: string;
 }
 
 /** `canChange` is false away from the PC. */
@@ -503,7 +514,7 @@ export interface AppsView {
 /** A changed file to ask about, or a start that failed. */
 export interface AppNotice {
   key: string; id: string; name: string; kind: 'changed' | 'failed';
-  why?: 'needsAdmin' | 'missing' | 'refused' | 'cantTell' | null;
+  why?: 'needsAdmin' | 'missing' | 'refused' | 'cantTell' | 'badOptions' | null;
 }
 
 export interface Atis {
@@ -559,6 +570,8 @@ export interface StartingTool {
   name?: string | null;
   /** It starts once MSFS is ready. */
   afterSim?: boolean;
+  /** An app with start options: it may have done its work and ended. */
+  hasOptions?: boolean;
 }
 /** `live`: something is still to be started or waited for. `coversSim`: the run speaks for the sim. */
 export interface Starting {
@@ -610,6 +623,20 @@ export interface AwayView {
   line: string | null; button: string | null; fileByHand: boolean; notSaved: boolean;
   /** The pilot files it themselves in this return. */
   byHand: boolean;
+  /** The connection ended without wayPoint's doing. */
+  unasked?: boolean;
+  /** The pilot stays off it. */
+  quiet?: boolean;
+  /** Nothing can be asked of vPilot, and why. */
+  noPlugin?: boolean; why?: string | null;
+  /** It ended while wayPoint was closed, or the sim was. */
+  sinceUnknown?: boolean;
+  /** The plan from before is the filing, not what the connection showed. */
+  seenFiled?: boolean;
+  /** What Reconnect does when no plan is there. */
+  ifGone?: 'files' | 'asks' | 'filed' | 'byHand' | null;
+  /** Back, with the plan wayPoint filed on this return attached. */
+  filed?: boolean;
 }
 
 /** One message of a controller (WayPoint.Core/VPilot/AtcMessages.cs). */
@@ -668,7 +695,8 @@ export interface StartOffer {
   /** The pilot's latest SimBrief plan, already made; null when none was read. */
   plan?: MadePlan | null;
   /** What became of the press that looks for that plan; left out before one. */
-  planLook?: { state: 'checking' | 'found' | 'failed'; message: string | null };
+  /** `readAt`: when SimBrief last gave a plan, which stays while it is looked at again. */
+  planLook?: { state: 'checking' | 'found' | 'failed'; message: string | null; readAt?: string | null };
 }
 
 /** `last` is "yyyy-MM-dd". */
@@ -703,6 +731,8 @@ export interface Snapshot {
   stillConnected?: string;
   /** Whether a newer wayPoint is out; absent where no updater runs. */
   update?: UpdateView;
+  /** wayPoint crashed last time and the pilot has not answered yet; absent when not. */
+  crashedLastTime?: boolean;
   source: 'real' | 'replay';
   sim: { state: 'off' | 'running' | 'paused' | 'noData'; name: string | null; since: string; lastSampleAt: string | null; flightLoaded: boolean; mainMenu: boolean; lastName: string | null;
     /** MSFS's program runs and has not let wayPoint in yet. Left out when false. */
@@ -745,6 +775,8 @@ export interface Snapshot {
     planRead?: PlanRead | null;
     place?: RoutePlace | { cantTell: string } | null;
     asks?: PlanAsk[];
+    /** Said where "Every step is done." would stand, while Pegasus's log shows no tracking. */
+    pegasusNotStarted?: string;
     checks?: Check[];
     loading?: Loading | null;
     /** The tools of this flight's flow, in flow order. */
@@ -774,6 +806,8 @@ export interface Snapshot {
   lists?: { version: string; at: string | null; airline?: AirlineIdentity };
   /** Where the airline has the pilot, and when its page said so. Missing while it was never read. */
   airlineAirport?: { icao: string; at: string };
+  /** The jumpseat at work, or what the last one did. Missing while there is nothing to say. */
+  jumpseat?: JumpseatView;
   /** What is said about closing the tools after MSFS closed. */
   closing?: ClosingView;
   /** Set while wayPoint counts down to a press in Pegasus. */

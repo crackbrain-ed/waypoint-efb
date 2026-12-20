@@ -19,6 +19,7 @@ Feature page: https://crackbrain-ed.github.io/waypoint-efb/
 - **ATC is calling you.** A controller's private message, your callsign in a controller's text on frequency, or a SELCAL shows on the flight page and as a Windows notification. So does losing the connection to VATSIM. It needs **Connect vPilot for me** in Flows. It does not hear voice and never replies. SELCAL needs a connection made with a code, which wayPoint does not pass by default.
 - **End a flight yourself.** A flight that can no longer be cancelled is ended on the flight page: **More**, **End this flight**. It is kept as incomplete. wayPoint presses nothing in MSFS, vPilot or Pegasus for it.
 - **Step away.** In cruise, **Step away** takes you off VATSIM while the sim flies on. wayPoint calls you before top of descent and before the next ATC, and **I'm back** connects you again with the same callsign. It never leaves or joins VATSIM in the air without your press.
+- **Reconnect.** If the connection to VATSIM ends by itself during a flight, also at the gate once you were connected, the flight page asks: **Reconnect** or **Stay off**. With **Connect vPilot for me** on, Reconnect connects you once; if a controller is online where you are, it asks you first. Then it looks for your flight plan; if it is gone and **File the plan for me** is on, wayPoint files it again, once. During take-off, approach and landing it stays quiet.
 - **Callsign check.** If another pilot is online under your callsign, wayPoint says so before it connects.
 - **Charts.** Opens your route in Navigraph Charts, in your browser, with your own Navigraph account.
 - **Fly on from here.** In the debrief: opens the next leg from where you are parked, or with vAMSYS from where your airline has you. It picks the same aircraft where it fits.
@@ -26,25 +27,27 @@ Feature page: https://crackbrain-ed.github.io/waypoint-efb/
 - **Logbook and Insights.** Every flight is recorded on your PC, with landing scores, trends and one thing to try next time. Your VATSIM history can be imported.
 - **Phone and tablet.** The same page on your home network, behind a PIN.
 - **Windows notifications.** When wayPoint needs you, before it acts by itself, and when the flight is done. Each can be switched off in Settings.
-- **Events.** The VATSIM events at your airports.
+- **Events.** At the top of Fly: your airline's events from vAMSYS, and the VATSIM events at your airports. Your airline's events need **Book for me in vAMSYS** on.
+- **Jumpseat.** When vAMSYS has you at another airport than your aircraft, Fly offers a jumpseat there, or to another airport. wayPoint presses it in vAMSYS only after your press, and needs **Book for me in vAMSYS** on.
+- **Report a problem.** In **Settings › About**: you write what happened, wayPoint adds a few facts and shows each one, and you can remove any. **Open on GitHub** opens the filled-in form in your browser, with your text in the link; nothing is posted until you press Submit there. You need a GitHub account, and reports are public.
 - **Airport search.** By ICAO, IATA, name or city, with the airport's name under every code.
 - **Wallpapers.** Scenes with the aircraft you booked.
-- **Honest values.** A value it cannot read says "can't tell", or shows the plan value marked "plan". It never guesses.
+- **Honest values.** A value it cannot read says what is missing and why, or shows the plan value marked "plan". It never guesses.
 - **Read-only towards the sim.** It never writes into the aircraft and never unpauses the sim.
 
 ## Before you use it with vAMSYS
 
 **vAMSYS's [Acceptable Use Policy](https://vamsys.co.uk/legal/acceptable-use), section 8, bans unauthorised automated access. wayPoint has no approval from vAMSYS, and your vAMSYS account could be affected.**
 
-**Book for me in vAMSYS** is on at first. To keep wayPoint from booking for you, switch it off on the vAMSYS line in **Flows**: you then book yourself, and wayPoint only looks at the page you have open, to see your airport and that a booking was made.
+**Book for me in vAMSYS** is on at first. To keep wayPoint from booking for you, switch it off on the vAMSYS line in **Flows**: you then book yourself, and wayPoint only looks at the page you have open, to see your airport and that a booking was made. With it off there is no jumpseat, and your airline's events are not read. With it on, wayPoint reads the events page after your flights, and when you open **Events**.
 
 ## Tried so far
 
-No whole flight has been confirmed on the real sites yet. Confirmed there: wayPoint reads vAMSYS's flight list and booking form, SimBrief's form, and VATSIM's security check and filing form. Not confirmed there: wayPoint's own presses (**Create Booking**, **Generate Flight**, **File Plan**), and a whole run with the windows hidden. If a step stops, wayPoint says why and you finish it on the site.
+No whole flight has been confirmed on the real sites yet. Confirmed there: wayPoint reads vAMSYS's flight list and booking form, SimBrief's form, and VATSIM's security check and filing form. Not confirmed there: wayPoint's own presses (**Create Booking**, **Generate Flight**, **File Plan**, a jumpseat's **Submit**), and a whole run with the windows hidden. If a step stops, wayPoint says why and you finish it on the site.
 
 **The features new in 1.0.6 have not been tried on a real flight yet.** Most of all that means **Step away**, which leaves and joins VATSIM in the air through vPilot, and whether a controller's message reaches wayPoint. Keep an eye on vPilot itself.
 
-**The fixes in 1.0.7 have not been tried with the real MSFS, vPilot or Pegasus yet.**
+**The fixes in 1.0.7 have not been confirmed with the real MSFS, vPilot or Pegasus yet.** **New in 1.0.8 and not tried for real either:** **Reconnect** through vPilot in the air, the jumpseat and the events on the real vAMSYS page, the new handling of Pegasus's beta page, and the filled-in form on GitHub.
 
 ## Requirements
 

@@ -1,5 +1,6 @@
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Documents;
 using System.Windows.Threading;
 using WpfButton = System.Windows.Controls.Button;
 using UserControl = System.Windows.Controls.UserControl;
@@ -17,8 +18,8 @@ internal class ExamplePilotView : UserControl { }
 internal class ExampleBookingView : UserControl { }
 
 /// <summary>
-/// As <see cref="Controls"/>, in WPF, with containers: "view:Class" opens one, "end" closes it, and containers nest. It
-/// says "ready", then "pressed &lt;name&gt;" for each press, and takes one-word orders: next, disable, enable, double,
+/// As <see cref="Controls"/>, in WPF, with containers: "view:Class" opens one, "end" closes it, and containers nest.
+/// "link:Words" is a text that is a link. It says "ready", then "pressed &lt;name&gt;" for each press, and takes one-word orders: next, disable, enable, double,
 /// state. A button is named by its text; an unnamed one is addressed by "view:Class", the container it stands in.
 /// </summary>
 internal static class Views
@@ -76,6 +77,7 @@ internal static class Views
                     foreach (var text in card.Split('|')) row.Children.Add(new TextBlock { Text = text });
                     stack.Peek().Children.Add(new ItemsControl { Items = { row } });
                     break;
+                case ["link", var words]: stack.Peek().Children.Add(new TextBlock(new Hyperlink(new Run(words)))); break;
                 case ["text", var words]: stack.Peek().Children.Add(new TextBlock { Text = words }); break;
                 default: stack.Peek().Children.Add(new TextBox { Width = 150 }); break;
             }

@@ -111,7 +111,7 @@ Every figure has a value, a source and an age (product rule "Data responsibility
 | Derived by wayPoint | Source "wayPoint" plus the basis: which shown, sourced value and what arithmetic. Only arithmetic on shown, sourced values; never a model or estimate. Never credit the derived value to the tool its input came from | Alert on this PC 21:26Z · wayPoint · 10 min before top of descent in the SimBrief plan |
 | Difference | A derived value too. The words carry the basis ("under the plan"), so there is no formula line | 6,300 kg under the plan |
 | Sim paused or silent | Every row and tile whose value comes from the sim (Aircraft, MSFS, the aircraft row in the rack) turns stale: grey, clock icon, the age, the word "Stale" on its own line. Never a green tick on old data. Values from other sources keep their state | Aircraft · 6 min ago · Stale |
-| Unknown | "Can't tell" plus the reason, with the question-mark icon (not the plug: the plug means not connected); never a guess | Can't tell · Fenix doesn't report this |
+| Unknown | A value that cannot be read says what is missing and why, or shows the plan value tagged "plan". Never a guess. The words: With the plan · From your booking · After landing · Once vAMSYS is read; VATSIM not read · SimBrief not read · Sim not answering; Not recorded; wayPoint doesn't read fuel yet; Not enough flights yet; Not on the plan · Not in vAMSYS's list. "Not known" with the reason where no other fits. In a table without room a dash, with the words as title and for a screen reader. With the question-mark icon (not the plug: the plug means not connected) | VATSIM not read · VATSIM has not answered. |
 | Plan age in a table | Once, in the Plan column header; the cells under it carry no source | Plan · SimBrief · made 29 min ago |
 | Banned | "now", "live", "current" without an age | |
 
@@ -137,7 +137,7 @@ Colours follow the tokens: green means ok only, violet means needs you, amber me
 | Stale | grey, clock icon | Stale | age + Fetch latest; a sim-sourced row: "{state} · {age} · Stale" | Old, Outdated |
 | Paused (sim) | grey, pause icon | Paused | "since {20:46Z}" | Frozen, Stopped |
 | Sim silent | grey, clock icon | No data | "no data for {6 min}" | Lost, Disconnected |
-| Can't tell | grey, question-mark icon | Can't tell | the reason: "no answer for {2 min}" | Unknown, Error |
+| Not known | grey, question-mark icon | Not known | the reason: "no answer for {2 min}" | Unknown, Error |
 | Off (sim not running, nav-rail foot) | grey, power icon | Off | | Not running, Closed |
 | Accepted | neutral | Accepted | "Not counted in readiness" | Ignored, Overridden |
 | Frozen | neutral | Saved at pushback | | Locked |
@@ -145,7 +145,7 @@ Colours follow the tokens: green means ok only, violet means needs you, amber me
 
 Launcher rule: a step that needs you does not hold up later steps unless a later step is set to wait for it. "Waits for" always names the step, never its number: "waits for Connect to VATSIM". A failed step pauses the run and offers Retry and Skip step.
 
-**Tool count** (header strip, tools sheet head): `{n} of {m} running`, or `{m} running` when all are. m is the owned tools that are set up; n is those of m that are ok now (Running, Loaded, Connected). Stale, paused, starting, can't tell, didn't start and not running count in m, not in n. The optional vAMSYS sign-in is never counted and never named after the count; it is not in the tools list at all. It appears only on the Connections page, as one quiet line: "Optional. Available when your airline enables it." (round 6; spec 6.4). Tools not owned are not mentioned. (Round 4; round 3 wrote "9 of 9 running · vAMSYS not connected".)
+**Tool count** (header strip, tools sheet head): `{n} of {m} running`, or `{m} running` when all are. m is the owned tools that are set up; n is those of m that are ok now (Running, Loaded, Connected). Stale, paused, starting, not known, didn't start and not running count in m, not in n. The optional vAMSYS sign-in is never counted and never named after the count; it is not in the tools list at all. It appears only on the Connections page, as one quiet line: "Optional. Available when your airline enables it." (round 6; spec 6.4). Tools not owned are not mentioned. (Round 4; round 3 wrote "9 of 9 running · vAMSYS not connected".)
 
 **Rack second lines**, one pattern per kind:
 
@@ -158,7 +158,7 @@ Launcher rule: a step that needs you does not hold up later steps unless a later
 | Another tool working | {what} · {count} | Fuel · 2,100 of 8,400 kg |
 | Flight recorder | Recording · saved {age} / Starts at engine start / Waiting for sim data · saved to {time} | Recording · saved 3 s ago |
 
-**Header network badge**: a state read from VATSIM data, never a bare network name. "On VATSIM" (green, globe) · "Not on VATSIM" (grey, plug) · "Offline flight" (grey, globe) · "Away, offline since {20:31}Z" (grey, cup) · "VATSIM · can't tell" (grey, question mark).
+**Header network badge**: a state read from VATSIM data, never a bare network name. "On VATSIM" (green, globe) · "Not on VATSIM" (grey, plug) · "Offline flight" (grey, globe) · "Away, offline since {20:31}Z" (grey, cup) · "VATSIM · not read" (grey, question mark).
 
 **Nav-rail foot**: sim name, then one word: Running · Starting… · Paused · No data · Off · Didn't start.
 
@@ -291,7 +291,7 @@ Rewritten in round 8: the first-run strings are in section 25. The accounts wiza
 | header.network.online | Flight header badge | Badge, ok | On VATSIM | R2 |
 | header.network.notConnected | Flight header badge | Badge, neutral | Not on VATSIM | R2 |
 | header.network.offline | Flight header badge, offline flight | Badge, neutral | Offline flight | R2 |
-| header.network.unknown | Flight header badge, VATSIM data didn't answer | Badge, neutral | VATSIM · can't tell | R2 |
+| header.network.unknown | Flight header badge, VATSIM data didn't answer | Badge, neutral | VATSIM · not read | R2 |
 | nav.sim.* | Nav-rail foot, under the sim name | Text | Running · Starting… · Paused · No data · Off · Didn't start | R2 |
 | sim.silent | Banner, sim sends no data | Banner, neutral | **MSFS isn't sending data** · since {20:46Z}. Aircraft values below stopped at that moment. | R2 |
 | launcher.step.changed | Pinned program file changed | Callout, needs you | **{vPilot.exe} has changed** · It isn't the file you added. If you updated {vPilot}, trust the new file. · Trust new file | R3 |
@@ -355,7 +355,7 @@ Step modes need no help because their labels say it: Starts automatically · Ask
 | resume.endConfirm | End as incomplete | Confirmation sheet | **End {LBSF to EDDF} as incomplete?** · It stays in your logbook as incomplete. You can't resume it afterwards. | R3 |
 | resume.home | Home, flight left interrupted | Callout, needs you | **A flight was interrupted** · {LBSF to EDDF} stopped at {20:47Z} in {Cruise}. Resume it or end it as incomplete. · Resume or end | R2 |
 | resume.title | Recovery sheet title | Dialog title | {MSFS} stopped at {20:47Z} | |
-| resume.position.help | Recovery sheet, "Position now" can't tell | Sourced value, unknown | Can't tell · MSFS isn't running | R2 |
+| resume.position.help | Recovery sheet, "Position now" not known | Sourced value, unknown | MSFS isn't running | R2 |
 | resume.silent | App restarted, sim continued | Toast | Resumed. {2 min} not recorded. | R4 |
 
 **Settings → Connections, `/settings/connections`**
@@ -512,7 +512,7 @@ A value in the Now band is a label, the value, at most one more line, and one co
 | vital.flag.plan | Value that can't be read, plan stands in | Flag | plan | R5. Never a live figure, never "Matches" |
 | vital.plan.unreadable | Under a plan-tagged value | Text | The plan at this point. The {Fenix}'s fuel can't be read. | R5 |
 | vital.flag.stale | Stale value | Flag, clock | Stale, {6 min} | R5 |
-| vital.flag.unknown | Unknown value | Value | Can't tell | R5, with the reason under it |
+| vital.flag.unknown | Unknown value | Value | What is missing: Not known · Not recorded · VATSIM not read (row "Unknown" above) | R5, with the reason under it |
 | measure.kicker | Popover | Kicker | How measured | R5 |
 | measure.rows | Popover | Terms | Source · Age · Method | R5 |
 | measure.source.derived | Popover, derived on the plan route | Text | Computed by wayPoint on the plan route | R5 |
@@ -557,7 +557,7 @@ Source: product-spec 4.1 rows 3 to 15, 5.1, 5.2, 6.1, 6.2, 6.4. Every ask string
 | toast.loaded | The sim has the flight | Toast, wayPoint mark | **{XA-DNA} is at {LBSF}** · wayPoint loaded the Fenix A320 at a stand. MSFS 2024 has it where the plan starts. | The card then reads At {LBSF} · Matches |
 | ask.3.load | Fallback only: the sim did not take the flight | Ask, seen | **Load the Fenix at {LBSF}** · MSFS 2024 did not take the flight from wayPoint. In the World Map pick {LBSF}, a gate and the Fenix, then Fly. · Open MSFS 2024 | Card: The sim did not take the flight from wayPoint. This one is yours, this time. · Not loaded. No blame, no red |
 | bar.pegasus | Pegasus running, aircraft at the gate | Quiet line | wayPoint is starting {DNV418} in Pegasus. Signing in there signs out your other PCs. | Statement 58: wayPoint presses Pegasus's own buttons; no ask |
-| ask.4.escalated | Fallback: Pegasus did not answer; parking brake released, not Done | Ask, warning | **Start your flight in Pegasus** · Parking brake released. wayPoint could not start it: Pegasus did not answer. Start it there now, or tap Done if it already follows this flight. | Fallback only. The only ask that turns amber |
+| ask.4.escalated | Fallback: Pegasus did not answer; parking brake released, not Done | Ask, warning | **Start the flight in Pegasus** · Parking brake released. wayPoint needs you: start the flight in Pegasus now, or tap Done if it already tracks. · When wayPoint pressed or may have pressed it: Look in Pegasus first. | Fallback only. The only ask that turns amber |
 | ask.5.import | Plan current, aircraft loaded | Ask, seen | **Import the plan in the Fenix** · Plan is current. Import it in the Fenix EFB, then INIT REQUEST. · wayPoint can't do this for you: the Fenix has no way in for it. | A gap (spec 4.6). Done instead of seen without Any2GSX |
 | ask.5.wait | SimBrief's latest plan is not tonight's | Ask, no way in | **Wait before importing** · SimBrief's latest plan goes to {LGAV}. The Fenix would import that one. · Check again | |
 | bar.connect | After the briefing: filing seen, loading done | Quiet line | After the briefing, wayPoint connects {DNV418} ({A320}) to VATSIM through vPilot's plugin. | Statement 58: no ask and no primary. Connect vPilot can be switched off in Flows |
@@ -583,7 +583,7 @@ Source: product-spec 4.1 rows 3 to 15, 5.1, 5.2, 6.1, 6.2, 6.4. Every ask string
 | prepare.lead | Now band, Prepare | Vital | Off blocks in {27} min · Plan {19:40Z} | Before the plan: Plan · None yet · Nothing is read until you press. |
 | prepare.checks | Now band, Prepare | Vital | {3} of 4 match · Left: your callsign, once connected. | Check rows: Plan is tonight's · Filed plan · Aircraft at {LBSF} · Callsign on VATSIM; states Matches, Waiting, Doesn't match |
 | prepare.loading | Now band and loading card | Vital, progress | Boarding {96} of {162} · Refuelling in GSX · Refuel done in GSX | Grey while it runs, never amber. No fuel figure and no match on the Fenix; the plan's block fuel is tagged plan |
-| prepare.run | Under the Now band, while programs start or the run stands still | Run row | Starting your apps · In flow order. wayPoint never starts GSX or Any2GSX. | States: Waiting, After MSFS is ready, After Active Sky, Starting..., Running, Was already running, With the sim, Didn't start, Not started, Not running, Can't tell |
+| prepare.run | Under the Now band, while programs start or the run stands still | Run row | Starting your apps · In flow order. wayPoint never starts GSX or Any2GSX. | States: Waiting, After MSFS is ready, After Active Sky, Starting..., Running, Was already running, With the sim, Didn't start, Not started, Not running, Not known |
 | prepare.run.held | The run, before everything is confirmed | Line | Starts after {the booking, the plan and the filing}. Waiting for {the plan}. | Names only the steps this scenario has |
 | prepare.run.skipped | The run, a step was skipped | Line, button | You skipped {the plan}. Your apps have not started. · Start the apps anyway | Skipping is not a confirmation |
 | prepare.run.sim | The run, MSFS started | Line | Waiting for MSFS, then {REX Atmos Core}. | The chain's Start says the same |
@@ -593,7 +593,7 @@ Source: product-spec 4.1 rows 3 to 15, 5.1, 5.2, 6.1, 6.2, 6.4. Every ask string
 | ask.startRest.none | wayPoint can start none of it | Ask | Start {vPilot} · It asks for administrator rights, which wayPoint never gives. Start it yourself. · It runs already | No Start the rest. For MSFS it adds: {vPilot and Pegasus} start by themselves once MSFS is ready. |
 | cancel.starting | Cancel this flight? | Limit line | Starting stops: no app that still waits is started. What already runs is left alone. | |
 | briefing.title | Before connecting | Briefing card | Briefing before you connect · Runway in use {27} · ATIS {C} · Online at {LBSF} · Squawk: Shows once a controller assigns it | |
-| briefing.noatis | No ATIS online | Briefing card | Planned runway {27} · No ATIS online at {LBSF}. The runway in use can't be told. · Nobody is online at {LBSF}. | Never a runway guessed from the wind |
+| briefing.noatis | No ATIS online | Briefing card | Planned runway {27} · No ATIS online at {LBSF}, so the runway in use is not known. · Nobody is online at {LBSF}. | Never a runway guessed from the wind |
 | ready.line | All checks match, loading done | Quiet line | Push back when cleared. wayPoint follows from the aircraft. | Spec 4.1 row 15 |
 | queue.title | Ask queue | Title and note | Asks and steps in this flight · {wayPoint mark} marks a step wayPoint does itself, with the time once it is done. Asks come one at a time, in the bar. Press a later one to bring it forward. Not this time skips one; the Flight record keeps it. | Asks: Seen {19:13Z} · Done {19:20Z} · Booked {19:07Z} · Now · wayPoint will see it · You tap Done · Not this time {19:20Z}. wayPoint's own steps: wayPoint does it · wayPoint is on it · wayPoint connects · wayPoint did it {19:19Z} |
 | record.unconfirmed | Flight record | Dashed row | wayPoint · Start the flight in Pegasus, not confirmed · Pegasus did not answer at {19:20Z} · wayPoint can't tell whether it follows this flight | |
@@ -607,7 +607,7 @@ Source: product-spec 4.1 rows 3 to 15, 5.1, 5.2, 6.1, 6.2, 6.4. Every ask string
 
 Source: product-spec 8 and 9, work-order items C8, E1 to E6, G1. The voice is spec 8.3: encouraging, specific, one thing to try, compared only with the pilot's own history, never scolding. Nothing compares the pilot with anyone else. A score is never shown without its parts. Every number opens "How measured" on demand; nothing is printed under it. {Braces} mark values.
 
-**Words to use.** Firm, not hard. Not yet stable, not unstable. In the healthy band, not good or bad. A good decision, for a go-around. One thing to try, not a mistake. Your own time, never slow. Can't tell, never a guess.
+**Words to use.** Firm, not hard. Not yet stable, not unstable. In the healthy band, not good or bad. A good decision, for a go-around. One thing to try, not a mistake. Your own time, never slow. What is missing and why, never a guess.
 
 | Key | Where | Component | Text | Note |
 |---|---|---|---|---|
@@ -634,7 +634,7 @@ Source: product-spec 8 and 9, work-order items C8, E1 to E6, G1. The voice is sp
 | approach.verdict | Gate verdicts | Heading and rows | 1,000 ft: not yet stable · 500 ft: stable · Speed · Sink rate · Configuration · Path · {153} kt and still slowing | Never "unstable" |
 | approach.path | Ribbon path lane | Label | Geometric 3 degree path | Where localiser and glide path can't be read |
 | profile.debrief | Debrief profile | Title and sub | The flight against the plan · The profile strip, continued. The plan is the thin outline, the flown line is solid; a hollow dot is planned, a filled dot is flown. | Spec 7.3 |
-| fuel.canttell | Fuel by phase, a type page | Reason | wayPoint can't read fuel on the {Fenix A320} yet. So there is no fuel graph, no fuel part in the score and no fuel note tonight. The plan's figures are still shown. · Can't tell on this aircraft yet | The plan's figures carry the plan tag |
+| fuel.canttell | Fuel by phase, a type page | Reason | wayPoint can't read fuel on the {Fenix A320} yet. So there is no fuel graph, no fuel part in the score and no fuel note tonight. The plan's figures are still shown. | The plan's figures carry the plan tag |
 | debrief.evening | Debrief, last block | Line | {36 min} from Start to pushback · Checks: {5} of {5} matched, saved at pushback. A fact, not part of any score. | Spec 8.2 |
 | debrief.bar | Debrief action bar | Quiet line, a button and the primary | Report checked at {22:16Z}, as you told wayPoint. wayPoint is taking {DNV418} off VATSIM through vPilot's plugin. Done stores this flight. · Open report page · Done | The report ask's result line. See bar.disconnect in section 23 |
 | debrief.first | First flight ever | Panel title and sub | Your first flight with wayPoint · Tonight is compared with the plan and the runway. Your own history starts here. | Spec 8.4 |
@@ -644,15 +644,15 @@ Source: product-spec 8 and 9, work-order items C8, E1 to E6, G1. The voice is sp
 | insights.when | Before there is enough history | Lines | Trends after 5 flights · Goals after 20 flights · You have {1}. · Nothing to set up. | Spec 8.4 |
 | insights.milestones | Milestones | Names | {9} landings in a row in your healthy band · {100} hours in your logbook · Best landing score so far: {97} · {50}th flight · {12}th country · First landing at {EDDF} | Earned, dated, never a streak to protect |
 | insights.best | Landing trend | Annotation | Best landing score, {97}: {210} ft/min | The best is the best score, not the softest landing |
-| insights.squares | Stability squares | Legend | Stable · Not yet stable · Can't tell | |
+| insights.squares | Stability squares | Legend | Stable · Not yet stable · Not judged | |
 | insights.evening | Your evenings | Subs | {36} min: {15} min waiting for a tool, {16} min of your own time, {5} min of wayPoint's own steps. · A fact about your evenings, not part of any score. | Never "slow" |
 | insights.caught | Caught list | Answers | Read again · Kept {A14} · Flew anyway · New plan · Fixed it · Tried again | The pilot's answer, as a neutral badge |
 | logbook.cols | Logbook | Column heads | Date · Route · Aircraft · Block time · Landing · Score | |
 | logbook.partsonly | Logbook row, first three on a type | Cell | Parts only | |
 | seed.before | Insights before the first flight | Title, body, button, preview | Start with the flying you have already done · VATSIM publishes your past sessions. wayPoint can bring them in for hours, airports and the calendar. They are marked imported and never used for landing or fuel notes. · Bring in my VATSIM history · Preview: what VATSIM has | The page's one primary button. Uses the VATSIM ID already in the VATSIM connection; nothing is asked here |
 | seed.after | After the import | Title and body | Your VATSIM history is in · Brought in at {18:04Z}. It counts for hours, airports and the calendar, and is marked imported everywhere. It is never used for landing or fuel notes. | |
-| imported.row | A logbook row from another source | Label and cells | Imported from VATSIM · {1 h 34 min} online · Can't tell | Landing is can't tell; no score |
-| state.data | Everywhere | State words, exactly these | Live · Plan · Computed · Stale · Can't tell · Checking · Matches · Doesn't match · Accepted · Saved at pushback · In another tool · Running · Starting · Didn't start · Optional · Ask open · Ask seen · Ask done · Ask skipped · Imported | Spec 9. Always an icon and the word |
+| imported.row | A logbook row from another source | Label and cells | Imported from VATSIM · {1 h 34 min} online · – | Landing is a dash, "not recorded"; no score |
+| state.data | Everywhere | State words, exactly these | Live · Plan · Computed · Stale · Not known · Checking · Matches · Doesn't match · Accepted · Saved at pushback · In another tool · Running · Starting · Didn't start · Optional · Ask open · Ask seen · Ask done · Ask skipped · Imported | Spec 9. Always an icon and the word |
 | state.screen | Everywhere | Screen states | First run · Empty · Loading · Ready · Needs the pilot · Sim silent · Interrupted · Service not answering · Read only · No plan | Spec 9 |
 | state.service | A source didn't answer | Title, line, button | {VATSIM} didn't answer · Your history could not be read at {18:02Z}. Your own logbook is all here; nothing is lost. · Try again | Neutral, never red |
 | state.simoff | Insights with the sim off | InlineNote | MSFS is off. Everything here comes from your own logbook and is complete. | |
@@ -693,7 +693,7 @@ Source: owner statements 28 and 29; product-spec 3, 4.4, 6.2 to 6.4, 7.4; work-o
 | side.resume | Resume | Quiet ask, toast | **Load the Fenix at the last position** · In MSFS, on the world map. · wayPoint will see it · **Recording again** The Fenix is back near where it was. {20:47Z} to {21:05Z} is marked not recorded. | |
 | side.restart | wayPoint restarted in flight | Toast | **Picked up your flight** wayPoint was closed from {20:47Z} to {20:49Z}. Those {2 min} are marked not recorded. | |
 | side.runway | Runway change (C11) | Banner | **{EDDF} now landing {07R}.** Plan says {25L}. Re-brief in the aircraft. | Advisory, never an alarm |
-| side.divert | Diversion | Dialog title, banner | **Divert** · **Diverting to {EDDK Cologne Bonn}** since {22:03Z}. {EDDF} stays on the strip as the planned destination. | Fuel at the new arrival: Can't tell |
+| side.divert | Diversion | Dialog title, banner | **Divert** · **Diverting to {EDDK Cologne Bonn}** since {22:03Z}. {EDDF} stays on the strip as the planned destination. | Fuel at the new arrival: wayPoint doesn't read fuel yet |
 | side.return | Return to stand | Ask, done | **You are back on stand** · Continue this flight from Prepare, or end it. · wayPoint can't see this | |
 | side.away.offline | Away mode, offline | Dialog | **Away mode** · This is an offline flight, so nobody is waiting for you on a frequency. · wayPoint pauses the sim at the plan's top of descent, {21:36Z}, {1 h 03 min} from now. · It never unpauses. You continue in the sim when you are back. · A sound on this PC {10 min} before, at {21:26Z}. · Not now · Turn on away mode | |
 | side.away.online | Away mode, on VATSIM | Banner | **Under ATC, ask the controller before you leave.** You are on VATSIM as {DNV418}. | No pause on the network |
@@ -772,30 +772,30 @@ Owner, statements 53 to 58. Four places on the rail, in this order and these wor
 | ask.connect.taken | Connect to VATSIM, another pilot is online with the callsign | Ask, filled | {WPT101} is already online, flown by someone else · wayPoint looks again every 15 s. · Connect anyway | 1.0.6. The check "Callsign on VATSIM" reads Differs with the same sentence. It goes by itself when the callsign is free. No Connect anyway where wayPoint doesn't connect |
 | ask.connect.canttell | The countdown, VATSIM's data not read for 60 s | Line, in front | Can't tell if {WPT101} is free: VATSIM's data can't be read. | 1.0.6 |
 | flight.atc | Flight page, first card beside the values; on a phone above them | Card, ghost button | ATC is calling you · {EDDF_APP} · {120.805} · {20:31}Z · {the text as sent} · SELCAL from {EDDF_CTR} · {120.805} · {20:31}Z · Clear | 1.0.6. Newest first, at most 5, each for 10 minutes. No frequency on a private message or when it can't be read. Never another pilot's message |
-| flight.off | Flight page, while the connection to VATSIM is gone after off blocks and wayPoint did not end it | Banner, needs you | You are off VATSIM since {20:31}Z. wayPoint can't tell why. | 1.0.6. Goes when you are connected again |
+| flight.off | Flight page, while the connection to VATSIM is gone after off blocks and wayPoint did not end it | Banner, needs you | You are off VATSIM since {20:31}Z. wayPoint doesn't see why. Check vPilot and connect again. | 1.0.6. Goes when you are connected again |
 | away.leave | Flight page bar, VATSIM flight in cruise and connected, left of More | Ghost button | Step away | 1.0.6. One press when no controller covers the aircraft |
-| away.ask | The press, a controller covers the aircraft, or it can't be told | Ask, filled, ghost | Tell the controller before you leave · {LOVV_CTR} · {134.350} is online here. VATSIM asks for their permission first. / Step away from VATSIM · Can't tell if a controller covers you. If one does, tell them first. · Disconnect now · Stay connected | 1.0.6. Not saved: wayPoint can't save this, so it did not disconnect. On an airline flight both lines, and the away bar for a minute, add: Your airline may not count time off VATSIM. |
+| away.ask | The press, a controller covers the aircraft, or it can't be told | Ask, filled, ghost | Tell the controller before you leave · {LOVV_CTR} · {134.350} is online here. VATSIM asks for their permission first. / Step away from VATSIM · wayPoint doesn't know if a controller covers you. If one does, tell them first. · Disconnect now · Stay connected | 1.0.6. Not saved: wayPoint can't save this, so it did not disconnect. On an airline flight both lines, and the away bar for a minute, add: Your airline may not count time off VATSIM. |
 | away.leaving | Until vPilot is off | Line / ask, ghost | Leaving VATSIM · wayPoint asked vPilot to disconnect. / Disconnect in vPilot · vPilot did not disconnect. wayPoint will see it when you have. · Stay connected | 1.0.6. The second without the plugin, on a refusal and after 30 s |
-| away.bar | While away | Header badge, ask, filled | Away, offline since {20:31}Z · Top of descent in {42 min} · Next ATC {LOVV_CTR}, likely in {25 min} · I'm back | 1.0.6. Also: Top of descent: can't tell · Next ATC: can't tell · No ATC seen online ahead · {LOVV_CTR} is online where you are · Your aircraft has started down |
-| away.check | After I'm back, before the connect | Line / ask, filled, ghost | Checking VATSIM · Looking who is online here. / {WPT101} is already online, flown by someone else · Press I'm back again when it is free. · Connect anyway / vPilot is connected as {WPT205} · Connect now ends that and connects {WPT101}. · Connect now / {LOVV_CTR} is online here · {134.350} · VATSIM asks you to agree your return first: connect as an observer in vPilot and message them. · Connect now / You are an observer as {WPT101_OBS} · When {LOVV_CTR} agrees, press Connect now. wayPoint ends the observer connection and connects your flight. / Can't tell who is online here · Look at vPilot's controller list before you connect. · Stay away | 1.0.6. Nothing in the way: no stop, the press connects |
+| away.bar | While away | Header badge, ask, filled | Away, offline since {20:31}Z · Top of descent in {42 min} · Next ATC {LOVV_CTR}, likely in {25 min} · I'm back | 1.0.6. Also: Top of descent: not known · Next ATC: not known, {why} · No ATC seen online ahead · {LOVV_CTR} is online where you are · Your aircraft has started down |
+| away.check | After I'm back, before the connect | Line / ask, filled, ghost | Checking VATSIM · Looking who is online here. / {WPT101} is already online, flown by someone else · Press I'm back again when it is free. · Connect anyway / vPilot is connected as {WPT205} · Connect now ends that and connects {WPT101}. · Connect now / {LOVV_CTR} is online here · {134.350} · VATSIM asks you to agree your return first: connect as an observer in vPilot and message them. · Connect now / You are an observer as {WPT101_OBS} · When {LOVV_CTR} agrees, press Connect now. wayPoint ends the observer connection and connects your flight. / wayPoint doesn't know who is online here · Look at vPilot's controller list before you connect. · Stay away | 1.0.6. Nothing in the way: no stop, the press connects |
 | away.connect | The connect | Line / ask with values to copy | Connecting as {WPT101} · wayPoint asked vPilot to connect. / Connect in vPilot · {the reason, as in ask.connect} / wayPoint can't tell the aircraft type: connect in vPilot. / vPilot does not take this callsign: connect in vPilot. / wayPoint goes on once you are connected. · Callsign · Type · Stay away | 1.0.6. The last line also when the connection ended before the plan was found |
 | away.plan | Connected again | Line / ask, filled, ghost | Back on VATSIM as {WPT101} · Looking for your flight plan. / A plan is filed, not attached yet. / Can't tell if your flight plan is attached · VATSIM's data can't be read. wayPoint keeps looking. / Your flight plan on VATSIM has changed · It now reads {route}. When you left it read {route}. · Keep this plan · File SimBrief's plan / Your flight plan is no longer on VATSIM · When you left it read {route}. SimBrief's plan says {route}. · File SimBrief's plan · File it myself / wayPoint does not file this one. It will see yours. · File it myself / Carry on without it | 1.0.6. Carry on without it ends the return (away.done); it is the other way beside every line but the first and Keep this plan. After File it myself the first line too has File it myself and Carry on without it, and File it myself takes the place of File SimBrief's plan beside Keep this plan. Where the route is the same, the first thing that differs stands in its place: level {27000} |
 | away.filing | Filing once more in the return | Ask | Filing your flight plan again · {the filing lines} / Can't tell if the plan was filed. · VATSIM does not show it yet. wayPoint keeps looking. · Look at myVATSIM · Carry on without it | 1.0.6. The second 3 minutes after the one press. Carry on without it also where the filing lines have a button |
-| away.done | Two minutes after the return | Line | Back on VATSIM as {WPT101}. Check your squawk: {4521} as last assigned. Online here: {LOVV_CTR 134.350} / nobody / can't tell. | 1.0.6. Without an assigned squawk: Check your squawk. |
+| away.done | Two minutes after the return | Line | Back on VATSIM as {WPT101}. Check your squawk: {4521} as last assigned. Online here: {LOVV_CTR 134.350} / nobody / not known. | 1.0.6. Without an assigned squawk: Check your squawk. |
 | away.over | A press that no longer applies, such as from a second device | Alert | That no longer applies. Look at the flight page. | 1.0.6 |
 | ahead.atc.here | Ahead, VATSIM flight, taxi out to approach | Row | {EDGG_CTR} · {Langen} · {136.130} · you are likely in it | 1.0.6. The callsign as VATSIM has it and the outline's name, never a made-up radio name |
 | ahead.atc.next | The same, for the next one or two on the route | Row | {LOVV_CTR} · {Wien} · {134.350} · likely · {120} nm · {10} min | 1.0.6. Minutes from 50 kt on. The arrival airport's stations are not repeated here |
 | ahead.atc.none | Nobody here or ahead | Row | No ATC seen online ahead · VATSIM's data, read {15 s ago} | 1.0.6 |
-| ahead.atc.canttell | What is ahead can't be told | Row | Next ATC: can't tell · VATSIM's data can't be read. / You are more than 50 nm from the plan route. / The plan has no route to place you on. / The aircraft doesn't report its position. | 1.0.6. "In it now" still shows when only the route is missing |
-| ahead.atc.unplaced | A centre or approach without an outline, named like the area you are in | Quiet row | {EDUU_Z_CTR} is online near you: can't tell where | 1.0.6 |
+| ahead.atc.canttell | What is ahead is not known | Row | Next ATC: not known · VATSIM's data can't be read. / You are more than 50 nm from the plan route. / The plan has no route to place you on. / The aircraft doesn't report its position. | 1.0.6. "In it now" still shows when only the route is missing |
+| ahead.atc.unplaced | A centre or approach without an outline, named like the area you are in | Quiet row | {EDUU_Z_CTR} is online near you; its area is not in wayPoint's sector data | 1.0.6 |
 | ahead.atc.measure | Beside the title Ahead | Popover | Outlines: VATSpy data {v2612.1}, SimAware TRACON {v1.2.16}. No heights: likely only. | 1.0.6 |
-| fly.airport.none | SimBrief and free flight, under an empty From | Note | Can't tell where the aircraft stands. Type the airport. | 1.0.6 |
+| fly.airport.none | SimBrief and free flight, under an empty From | Note | wayPoint doesn't know where your aircraft stands. Type the airport. | 1.0.6 |
 | fly.airline.elsewhere | vAMSYS, under where the airline has you | Line | vAMSYS has you at {XEXA}. Your aircraft stands at {XEXC}. · No flight from {XEXC} on vAMSYS. | 1.0.6. The second part only when the whole list was read and has none |
 | fly.report.unsent | Fly after Fly on from here, until Dispatch | Banner, needs you | The report for {WPT101} was not seen as sent. Check Pegasus before you book. | 1.0.6. Without the callsign when it is unknown |
 | fly.still.connected | Fly after Fly on from here, its disconnect could not be saved or sent, until vPilot is off or Dispatch | Banner, needs you | {WPT101} is still connected: disconnect in vPilot. | 1.0.6 |
 | ask.filing.connected | Submit the filing, the callsign of the flight before still on VATSIM | Line | You are still connected as {WPT101}. Disconnect in vPilot: wayPoint files after that. | 1.0.6. No filled button; it goes on by itself |
 | debrief.next | Debrief bar of the flight just flown | Line, ghost button, primary | The flight is saved. · The report was not seen as sent. Send it in Pegasus first. · Fly on from here also disconnects {WPT101} from VATSIM. · Fly on from here · Done | 1.0.6. Not in a debrief from the Logbook |
-| fly.airport.wrong | Under a field | Alert | wayPoint doesn't know {ZZZZ}. · No airport matches “{text}”. · Pick one from the list. · Can't tell: wayPoint isn't answering. · From and To are the same airport. SimBrief needs two. | The last one for SimBrief only |
+| fly.airport.wrong | Under a field | Alert | wayPoint doesn't know {ZZZZ}. · No airport matches “{text}”. · Pick one from the list. · No airport names: wayPoint isn't answering. · From and To are the same airport. SimBrief needs two. | The last one for SimBrief only |
 | fly.plan | SimBrief, the plan already made | Card | Your SimBrief plan · Already made · In use · Made {09:52Z} · Use this plan · Don't use it | Its values on the pass are tagged plan |
 | fly.connect | A scenario that is not set up | Row | Not connected yet · Connect vAMSYS · Connect SimBrief · Connect VATSIM · Connect | In place of the scenario's content |
 | fly.flights | Flights list | Title | Flights from {LBSF} · Your routes from {LBSF} (SimBrief) · Where to (free flight) | |
@@ -803,7 +803,7 @@ Owner, statements 53 to 58. Four places on the rail, in this order and these wor
 | fly.aircraft | Aircraft list | Title | Aircraft for {DNV418} · Aircraft in your sim | |
 | fly.aircraft.why | Aircraft row, meta | Line | Your last aircraft · Flown {twice} · Booked by another pilot | The last one is not pressable |
 | fly.flights.cant | Flights list, no session | Empty state | **Can't read your airline's flights** · You are not signed in to vAMSYS. · Sign in to vAMSYS | Never a guessed list |
-| fly.summary | Summary line | Labels | Departure · Passengers · Level · Alternate · Fuel · Change | A value left to a tool: "By SimBrief"; unreadable: "Can't tell" |
+| fly.summary | Summary line | Labels | Departure · Passengers · Level · Alternate · Fuel · Change | A value left to a tool: "By SimBrief"; missing: "With the plan", "From your booking", "Not on the plan" |
 | flows.bar | Flows | Title, sub, action | **{Airline flight on VATSIM}** · What happens, in which order, and which apps do it · Add an app | |
 | flows.head | Flow card head | Line, badge, actions | {vAMSYS online on VATSIM} · Scenario · Last flown {13 Dec} · {31} flights · Every step · Make your own | |
 | flows.order | Flow lines, the start order | Captions, buttons, foot | Before MSFS · After MSFS is ready · Move {Active Sky} up · Move {REX Atmos Core} before MSFS · This is the order wayPoint suggests. It is the same in every flow. · This is your own order. It is the same in every flow. · Use the suggested order | Changed on the PC only |
@@ -870,10 +870,10 @@ Owner, after the design review. wayPoint shows a Windows notification only when 
 |---|---|---|---|---|---|
 | note.needs | An ask only the pilot can answer opens | wayPoint needs you | {Import the plan in the Fenix}. {Loading fuel waits for it.} | Open wayPoint | The body is the ask's title, then what waits for it. The button opens wayPoint at that ask |
 | note.countdown | wayPoint starts a countdown before acting by itself | {Connecting vPilot} in {10} s | {DNV418 goes on VATSIM} unless you stop it. | Stop · Open wayPoint | Stop is the same as Stop in the bar. Gone when the countdown ends |
-| note.done | The report was sent through Pegasus | Flight done · {DNV418} | Report sent through Pegasus. Landing {182} ft/min, flight time {2 h 31 min}. | Open debrief | Values as the debrief shows them; "can't tell" if not read |
+| note.done | The report was sent through Pegasus | Flight done · {DNV418} | Report sent through Pegasus. Landing {182} ft/min, flight time {2 h 31 min}. | Open debrief | Values as the debrief shows them; "not recorded" if not read |
 | note.update | A newer wayPoint is out, no flight open, Later not pressed | wayPoint {1.0.7} is out · wayPoint {1.0.6} build {3} is out | Open wayPoint to update. Your flights and settings stay. | Open wayPoint | Once per version and build |
 | note.atc | A controller writes to the pilot, names the callsign on frequency, or sends a SELCAL | {EDDF_APP} is calling you · {EDDF_APP} on {120.805} · SELCAL from {EDDF_CTR} | {The text as sent} · On {120.805}. Answer on the radio. | Open wayPoint | 1.0.6. Without a readable frequency: "is calling you", and "Answer on the radio." alone |
-| note.off | The connection to VATSIM ended in flight and wayPoint did not end it | You are off VATSIM | The connection ended at {20:31}Z. wayPoint can't tell why. | Open wayPoint | 1.0.6 |
+| note.off | The connection to VATSIM ended in flight and wayPoint did not end it | You are off VATSIM | The connection ended at {20:31}Z. wayPoint doesn't see why. Check vPilot and connect again. | Open wayPoint | 1.0.6 |
 | note.atc.ahead | The next station on the route is 10 minutes or less ahead | ATC ahead in {10} min | {LOVV_CTR} · {Wien} · {134.350}. Likely: sector heights aren't known. | Open wayPoint | 1.0.6. Once per station and flight. A name too long for the line is left out |
 | note.atc.left | The aircraft left an outline whose station is still online | Leaving {LOVV_CTR} | You have likely left its airspace. | Open wayPoint | 1.0.6. Once per station and flight |
 | note.atc.online | A station on the rest of the route or at your airports comes online | {EDDF_APP} is online | {120.805} · on your route, likely in {25} min / on your route, you are likely in it / at {EDDF}, your arrival / departure / alternate | Open wayPoint | 1.0.6. At most one message about a station in 10 minutes |

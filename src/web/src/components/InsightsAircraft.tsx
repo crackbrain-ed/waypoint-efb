@@ -2,6 +2,7 @@ import { blockText, dayText, measure, numberText, plural, ratesText, shareText, 
 import { REASON_WORDS } from '../score.ts';
 import type { Figure, Insights, TypeCard } from '../state.ts';
 import { RateChart, TypeRates } from './Chart.tsx';
+import { Dash } from './Dash.tsx';
 import { Icon } from './Icon.tsx';
 import { Panel, type Sub } from './InsightsShell.tsx';
 import { HowMeasured } from './Measure.tsx';
@@ -20,13 +21,17 @@ const Art = () => (
 );
 
 /** What a figure leaves out, under or beside it. */
+const NO_FUEL = "wayPoint doesn't read fuel yet";
+const noRate = <Dash why="no landing rate recorded" />;
+const block = (of: Figure) => (of.value === null ? <Dash why="not recorded" /> : blockText(of.value));
+
 const Left = ({ of }: { of: Figure }) => (untold(of) ? <small data-left="">{` (${untold(of)})`}</small> : null);
 
 const facts = (type: TypeCard) => (
   <>
-    <div><dt>Block time</dt><dd>{blockText(type.blockMinutes.value)}<Left of={type.blockMinutes} /></dd></div>
+    <div><dt>Block time</dt><dd>{block(type.blockMinutes)}<Left of={type.blockMinutes} /></dd></div>
     <div><dt>Landings</dt><dd>{type.flights}</dd></div>
-    <div><dt>Median landing rate</dt><dd>{type.rate.value === null ? "Can't tell" : <>{numberText(type.rate.value)} <small>ft/min</small></>}<Left of={type.rate} /></dd></div>
+    <div><dt>Median landing rate</dt><dd>{type.rate.value === null ? noRate : <>{numberText(type.rate.value)} <small>ft/min</small></>}<Left of={type.rate} /></dd></div>
     <div><dt>Stable by 1,000 ft</dt><dd>{shareText(type.stable)}</dd></div>
   </>
 );
@@ -36,7 +41,7 @@ const named = (type: TypeCard) => type.name ?? 'Type not told';
 export function InsightsAircraft({ view, onSub }: { view: Insights; onSub: (sub: Sub) => void }) {
   const landings = view.types.reduce((n, t) => n + t.rates.length, 0);
   const said = view.types.map((t) => [`${named(t)}: ${plural(t.rates.length, 'landing')}`,
-    t.rates.length >= 2 && `median ${numberText(t.rate.value)}`, untold(t.rate)].filter(Boolean).join(', ') + '.').join(' ');
+    t.rates.length >= 2 && t.rate.value !== null && `median ${numberText(t.rate.value)}`, untold(t.rate)].filter(Boolean).join(', ') + '.').join(' ');
   const left = view.types.filter((t) => untold(t.rate)).map((t) => `${named(t)}: ${untold(t.rate)}.`).join(' ');
   return (
     <>
@@ -50,7 +55,7 @@ export function InsightsAircraft({ view, onSub }: { view: Insights; onSub: (sub:
             </div>
             <dl className="wp-facts">
               {facts(type)}
-              <div><dt>Fuel burn against plan</dt><dd data-state="unknown"><Icon name="unknown" />Can't tell</dd></div>
+              <div><dt>Fuel burn against plan</dt><dd data-state="unknown"><Icon name="unknown" />{NO_FUEL}</dd></div>
             </dl>
           </a>
         ))}
@@ -67,8 +72,8 @@ export function InsightsAircraft({ view, onSub }: { view: Insights; onSub: (sub:
 
 export function InsightsType({ view, type }: { view: Insights; type: TypeCard }) {
   // The chart holds the last 20, so what it leaves out is known only over the type's whole figure.
-  const noRate = type.rate.of - type.rate.counted;
-  const noRateText = noRate > 0 ? `${plural(noRate, 'landing')} on this type can't be told.` : undefined;
+  const unrated = type.rate.of - type.rate.counted;
+  const noRateText = unrated > 0 ? `${plural(unrated, 'landing')} on this type without a landing rate.` : undefined;
   return (
     <>
       <div className="wp-page__row wp-page__row--stretch">
@@ -87,7 +92,6 @@ export function InsightsType({ view, type }: { view: Insights; type: TypeCard })
         </section>
         <Panel id="fuel" title="Fuel burn against plan" icon="fuel"
           measure={['Fuel', { source: 'Nothing readable', age: 'No reading', method: REASON_WORDS[type.fuelReason], stale: false }]}>
-          <p><span className="wp-state" data-state="cant-tell"><Icon name="unknown" />Can't tell on this aircraft yet</span></p>
           <p className="wp-panel__reason"><Icon name="unknown" /><span><b>{REASON_WORDS[type.fuelReason]}</b></span></p>
         </Panel>
       </div>
@@ -98,8 +102,8 @@ export function InsightsType({ view, type }: { view: Insights; type: TypeCard })
             <tbody>
               {type.airframes.map((a) => (
                 <tr key={a.registration ?? ''}>
-                  <td data-label="Registration">{a.registration ?? "Can't tell"}</td><td data-label="Flights">{a.flights}</td><td data-label="Block time">{blockText(a.blockMinutes.value)}<Left of={a.blockMinutes} /></td>
-                  <td data-label="Median landing rate">{a.rate.value === null ? "Can't tell" : `${numberText(a.rate.value)} ft/min`}<Left of={a.rate} /></td><td data-label="Last flown">{dayText(a.lastFlown, view.today)}</td><td data-label="Fuel against plan" data-state="unknown"><Icon name="unknown" />Can't tell</td>
+                  <td data-label="Registration">{a.registration ?? <Dash why="no registration recorded" />}</td><td data-label="Flights">{a.flights}</td><td data-label="Block time">{block(a.blockMinutes)}<Left of={a.blockMinutes} /></td>
+                  <td data-label="Median landing rate">{a.rate.value === null ? noRate : `${numberText(a.rate.value)} ft/min`}<Left of={a.rate} /></td><td data-label="Last flown">{dayText(a.lastFlown, view.today)}</td><td data-label="Fuel against plan" data-state="unknown"><Dash why={NO_FUEL} /></td>
                 </tr>
               ))}
             </tbody>
