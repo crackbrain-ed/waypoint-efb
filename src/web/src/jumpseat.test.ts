@@ -61,9 +61,10 @@ test('where the list names no airport the way on is to read it again, not a jump
       const { page, snapshot } = await fly(jumpseat, { from, view: { from: null, flights: [] } });
       // Where vAMSYS had the pilot is known from before.
       act(() => page.update({ ...snapshot, airlineAirport: { icao: 'XEXA', at: snapshot.now } }));
-      assert.deepEqual(presses(page), ['Read vAMSYS again']);
+      // The read line has the press; a second one would do the same.
+      assert.deepEqual(presses(page), []);
       assert.equal(page.all('#fly-jumpseat').length, 0);
-      page.click(page.button('Read vAMSYS again'));
+      page.click(page.button('Read again: vAMSYS'));
       assert.deepEqual(page.listed.at(-1), ['read', true]);
       page.unmount();
     }

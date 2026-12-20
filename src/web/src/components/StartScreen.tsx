@@ -641,7 +641,7 @@ export function StartScreen({ snapshot, lost, start, signIn, checkSessions, chec
   const byWords = figures && airline && (figures.passengers || figures.level)
     ? [figures.passengers && `${figures.passengers} pax`, level(figures.level)].filter(Boolean).join(' · ') : 'Load, level, fuel';
   // Asked for and refused: what was said stands there, not the sign.
-  const fleetSays = fleetReads ? readingWords('aircraft')
+  const fleetSays = fly.openBooking ? 'Not read while you have an open booking.' : fleetReads ? readingWords('aircraft')
     : fleetRefused ?? (!row || fleet?.at === 'ready' ? null : fleet?.at === 'reading' ? SILENT : fleet?.at === 'limited' ? fly.waits.flights ?? listWords.none! : listWords[fleet?.at ?? 'none'] ?? null);
   const head = airline ? (row ? { code: row.callsign ?? 'No callsign listed', line: rowAirline(row, identity) } : fly.listed ? { code: 'Airline flight', line: 'none picked' } : { code: 'vAMSYS flight', line: 'picked in vAMSYS' })
     : kind === 'free' ? { code: 'Free flight', line: 'no plan' }
@@ -656,7 +656,7 @@ export function StartScreen({ snapshot, lost, start, signIn, checkSessions, chec
     : kind === 'free' ? 'No plan and no booking. wayPoint starts your apps and records the flight.'
       : plan ? `The plan already made is used. Your apps start once it is ${online ? 'filed' : 'read'}.`
         : `${fly.setup.simBriefInBrowser ? 'SimBrief opens in your browser.' : fly.setup.makePlan ? 'wayPoint makes the plan in SimBrief, in its own window.' : 'SimBrief opens in a window of wayPoint\'s: press Generate there.'} Your apps start once the plan is ${online ? 'filed' : 'back'}.`;
-  const elsewhere = row ? fly.simElsewhere(from) : null;
+  const elsewhere = row && !fly.openBooking ? fly.simElsewhere(from) : null;
 
   const title = busy ? `Dispatching · 1 of ${steps.length}`
     : missingAccount ? `One thing missing: ${missingAccount === 'simbrief' ? 'SimBrief' : missingAccount === 'vatsim' ? 'VATSIM' : 'vAMSYS'} is not connected`
@@ -666,7 +666,6 @@ export function StartScreen({ snapshot, lost, start, signIn, checkSessions, chec
       {!missingAccount && typeof bar.press === 'object' && bar.press && (
         <button type="button" className="wp-button" onClick={() => sign((bar.press as { signIn: SessionSite }).signIn)}>Sign in</button>
       )}
-      {!missingAccount && fly.openBooking && row && <button type="button" className="wp-button" onClick={fly.openAirline}>Open the booking</button>}
       <button type="button" className="wp-button wp-button--primary fx-dispatch" aria-disabled={disabled} aria-busy={busy || undefined} onClick={() => void send()}>
         {busy ? <><Icon name="loader" />Dispatching</> : <><Icon name="play" />Dispatch</>}
       </button>
@@ -675,7 +674,7 @@ export function StartScreen({ snapshot, lost, start, signIn, checkSessions, chec
   const missingLine = () => {
     if (missingAccount === 'vatsim') return compact ? 'Connect it above, or choose Offline.' : 'Connect it on the left, or choose Offline above.';
     if (missingAccount) return `Connect it ${where}, or choose ${others.map(([k]) => kindNames[k]).join(' or ')}${compact ? '' : ' above'}.`;
-    if (fly.openBooking) return 'Fly or cancel it first, then read vAMSYS again. An additional booking you make in vAMSYS yourself.';
+    if (fly.openBooking) return <><button type="button" onClick={fly.openAirline}>Open the booking</button> to fly or cancel it, then read vAMSYS again.</>;
     if (airline && fly.listed && !row) return <>Pick a flight from the list, or type where you <button type="button" onClick={() => focus('fly-to')}>fly to</button>.</>;
     if (missingSlot === 'from' || missingSlot === 'to') {
       return <>Type or pick the airport you <button type="button" onClick={() => focus(`fly-${missingSlot}`)}>{missingSlot === 'to' ? 'fly to' : 'start from'}</button>.</>;
@@ -758,7 +757,7 @@ export function StartScreen({ snapshot, lost, start, signIn, checkSessions, chec
                             }
                             if (airline || !(offer?.aircraft.find((a) => a.registration === c.registration)?.typeFrom !== 'found' && !c.airframe)) setOpen(null);
                           }}>
-                          {airline && row && !fleetReads && (fleet?.at === 'signedOut' ? (
+                          {airline && row && !fly.openBooking && !fleetReads && (fleet?.at === 'signedOut' ? (
                             <button type="button" className="wp-button wp-button--sm" onClick={() => sign('vamsys')}>Sign in</button>
                           ) : fleet?.at === 'chooseAirline' || fleet?.at === 'robotCheck' ? (
                             <button type="button" className="wp-button wp-button--sm" onClick={lists.show}>Open the window</button>
