@@ -291,7 +291,7 @@ export interface Check {
   distanceNm: number | null;
 }
 
-export interface LoadItem { state: 'absent' | 'notYet' | 'unavailable' | 'running' | 'done' | 'cantTell'; words: string }
+export interface LoadItem { state: 'absent' | 'notYet' | 'unavailable' | 'called' | 'running' | 'done' | 'cantTell'; words: string }
 
 export interface Loading {
   boarding: LoadItem;

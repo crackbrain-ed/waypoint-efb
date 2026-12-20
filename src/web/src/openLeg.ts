@@ -69,7 +69,7 @@ export function runwayDeg(runway: string | null): number | null {
 const turn = (from: number, to: number) => (((from - to) % 360) + 360) % 360;
 
 const loadStates: Record<LoadItem['state'], Service['state'] | null> = {
-  absent: null, notYet: 'notYet', unavailable: 'none', running: 'running', done: 'done', cantTell: 'cantTell',
+  absent: null, notYet: 'notYet', unavailable: 'none', called: 'called', running: 'running', done: 'done', cantTell: 'cantTell',
 };
 
 /** What GSX says of each service it is proven to tell, in an order that never changes. Empty without GSX. */

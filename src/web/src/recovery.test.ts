@@ -127,7 +127,7 @@ test('the note says what Resume does now, for every cause', () => {
   assert.match(note({ cause: 'flightReplaced', resumeWaits: true }), /^Resume waits for your aircraft\./);
   assert.equal(note({ cause: 'flightReplaced', resumeWaits: false, recordingSince: since }),
     'Resume takes effect at once. What has been recorded since 10:30Z becomes part of this flight. '
-    + 'The time in between is marked on the strip as not recorded.');
+    + 'The time in between is marked on the flight line as not recorded.');
   assert.match(note({ cause: 'coreRestart', resumeWaits: false, recordingSince: since, resumeSplits: true }),
     /^Resume takes effect at once\. The flights recorded after this one landed stay as new flights\./);
 });

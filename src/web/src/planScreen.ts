@@ -73,7 +73,7 @@ function ready(s: Snapshot): boolean {
   return !!plan && (s.sim.state === 'running' || s.sim.state === 'paused')
     // The aircraft check is a warning: the pilot may fly the airline's choice.
     && checks.filter((c) => c.id !== 'aircraft').every((c) => c.state === 'matches' || c.state === 'cantTell')
-    && loadItems(loading).every((i) => i.state !== 'notYet' && i.state !== 'running');
+    && loadItems(loading).every((i) => i.state !== 'notYet' && i.state !== 'called' && i.state !== 'running');
 }
 
 /** The loading vital's source: GSX, and the phase Any2GSX says where it is in the flow. */
@@ -125,7 +125,7 @@ function prepareVitals(base: Screen, s: Snapshot, fresh: Freshness): Vital[] {
       ({ key, label, icon, value: [{ text }], words: true, state: 'ok', measure, ...more });
     // Loading is still to come only while the pilot makes the plan and GSX hasn't begun.
     const expected = !flight.asks?.some((a) => a.id === 'makePlan' && a.state === 'skipped')
-      && !loadItems(flight.loading).some((i) => i.state === 'running' || i.state === 'done');
+      && !loadItems(flight.loading).some((i) => i.state === 'called' || i.state === 'running' || i.state === 'done');
     return [
       word('plan', 'Plan', 'route', value, { also: note, reading: planReading(s), plan: start ? (start.from ? `It must go ${start.from} to ${start.to}.` : 'It brings the airports.') : undefined }),
       word('checks', 'Checks', 'clipboard', 'None yet', { plan: 'They start with the plan.' }),

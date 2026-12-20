@@ -336,12 +336,12 @@
     ],
     "loading": {
       "boarding": {
-        "state": "running",
-        "words": "Requested in GSX"
+        "state": "called",
+        "words": "Called in GSX"
       },
       "refuel": {
-        "state": "running",
-        "words": "Requested in GSX"
+        "state": "called",
+        "words": "Called in GSX"
       },
       "boarded": 0,
       "paxPlanned": 120,
