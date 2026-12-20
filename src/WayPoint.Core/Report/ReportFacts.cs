@@ -1,0 +1,120 @@
+using System.Text.Json;
+using WayPoint.Core.Plans;
+using WayPoint.Core.Session;
+using WayPoint.Core.Setup;
+using WayPoint.Core.Starting;
+
+namespace WayPoint.Core.Report;
+
+/// <param name="Name">What the pilot reads beside it.</param>
+public sealed record ReportFact(string Id, string Name, string Text);
+
+/// <summary>
+/// The closed list of what wayPoint adds to a report of a problem. A value outside the words written here is left out,
+/// and free text passes through <see cref="ReportWords"/>. Nothing is read of the plan, the values, the network, the
+/// messages, the lists, the settings or a name.
+/// </summary>
+public static class ReportFacts
+{
+    private const int MaxEntries = 8, MaxMoreLines = 5, MaxLine = 160;
+
+    /// <summary>These only choose the log's entries; they protect nothing.</summary>
+    private static readonly string[] Signs =
+        ["failed", "can't", "could not", "couldn't", "didn't", "refused", "unreadable", "stopped", "error", "Crashed", "Exception"];
+
+    private static readonly string[] Asks = [.. Enum.GetNames<AskId>().Select(JsonNamingPolicy.CamelCase.ConvertName)];
+    private static readonly string[] Windows = ["working", "waiting", "stopped", "booked", "limited"];
+    private static readonly string[] ToolStates =
+        ["running", "notRunning", "cantTell", "starting", "waiting", "wasRunning", "didntStart", "withSim", "planRead", "noPlan"];
+    private static readonly string[] StartStates = ["waiting", "starting", "running", "wasRunning", "withSim", "didntStart", "cantTell", "left"];
+    private static readonly string[] StartReasons =
+        ["notSeen", "needsAdmin", "noFile", "refused", "badOptions", "notRecorded", "off", "unticked", "interrupted", "late", "old", "gone",
+         "closed", "notReady", "changed", "stopped"];
+    private static readonly string[] StartSims = ["waiting", "notReady", "closed"];
+    private static readonly string[] SignIns = ["checking", "signedIn", "signedOut", "cantTell"];
+
+    /// <summary>The one fact of an idea, and the first of a problem.</summary>
+    public static ReportFact Version(string version, bool installed) => new("version", "wayPoint", $"{version} ({(installed ? "installer" : "folder")})");
+
+    /// <param name="fromPc">The pilot reports from the PC, not from a phone or tablet.</param>
+    /// <param name="entries">The log of the run the report is about.</param>
+    public static IReadOnlyList<ReportFact> From(Snapshot snapshot, string version, bool installed, Version windows, bool fromPc, IReadOnlyList<LogEntry> entries)
+    {
+        var ask = snapshot.Flight?.Asks.FirstOrDefault(a => a.State == "current");
+        List<ReportFact> facts = [Version(version, installed)];
+        void Add(string id, string name, string? text)
+        {
+            if (!string.IsNullOrEmpty(text)) facts.Add(new(id, name, text));
+        }
+        Add("windows", "Windows", $"{windows.Major}.{windows.Minor}.{windows.Build}");
+        Add("flight", "Flight", Flight(snapshot));
+        Add("step", "Step", ask is null ? null : Step(ask));
+        // "Start the rest" names the pilot's own apps; the step and the starting say what matters of it.
+        Add("shown", "Shown", ask is null or { Id: "startRest" } ? null : Said(ReportWords.Clean($"{ask.Title} | {ask.Line}", numbers: false)));
+        var sim = snapshot.Sim;
+        Add("sim", "Sim", $"{Word(sim.State)}, flight loaded {YesNo(sim.FlightLoaded)}, main menu {YesNo(sim.MainMenu)}, loading {YesNo(sim.Loading)}");
+        Add("tools", "Tools", string.Join(", ", snapshot.Tools.Where(t => Tools.Parse(t.Id) is not null && ToolStates.Contains(t.State)).Select(t => $"{t.Id} {t.State}")));
+        Add("starting", "Starting", snapshot.Flight?.Starting is { } starting ? Starting(starting) : null);
+        Add("signIns", "Sign-ins", snapshot.Sessions is { } s ? Listed(SignIns, ("simbrief", s.Simbrief), ("vamsys", s.Vamsys), ("vatsim", s.Vatsim)) : null);
+        Add("recording", "Recording", Word(snapshot.Recorder.State));
+        Add("seenFrom", "Seen from", fromPc ? "PC" : "phone or tablet");
+        var log = entries.Reverse().Where(e => e.Lines.Any(l => Signs.Any(l.Contains))).Select(Entry).OfType<string>().Take(MaxEntries).Reverse().ToList();
+        for (var i = 0; i < log.Count; i++) Add($"log{i + 1}", "Log", log[i]);
+        return facts;
+    }
+
+    private static string Flight(Snapshot snapshot)
+    {
+        var source = Word(snapshot.Source);
+        if (snapshot.Flight is not { } flight) return $"none open, {source}";
+        var scenario = flight.Start?.Scenario;
+        return string.Join(", ", new[]
+        {
+            scenario is not null && Tools.Scenarios.Contains(scenario) ? scenario : null,
+            snapshot.Stage.Id is { } stage ? Word(stage) : null,
+            source,
+        }.OfType<string>());
+    }
+
+    private static string? Step(AskView ask) => !Asks.Contains(ask.Id) ? null : string.Join(", ", new[]
+    {
+        ask.Id, "current",
+        ask.Window is { } window && Windows.Contains(window) ? $"window {window}" : null,
+        ask.CanRetry ? "can retry" : null,
+        ask.Stalled ? "stalled" : null,
+        ask.MayBeBooked ? "may be booked" : null,
+        ask.MayBeFiled ? "may be filed" : null,
+        ask.Reads ? "reads" : null,
+        ask.Amber ? "amber" : null,
+        ask.Countdown is not null ? "countdown" : null,
+    }.OfType<string>());
+
+    /// <summary>The tools by id; the pilot's own apps only as numbers.</summary>
+    private static string Starting(StartingView starting)
+    {
+        var known = starting.Tools.Where(t => StartStates.Contains(t.State)).ToList();
+        var own = known.Where(t => !IsTool(t)).GroupBy(t => t.State).Select(g => $"{g.Count()} {g.Key}").ToList();
+        return string.Join(", ", new[] { starting.Sim is { } sim && StartSims.Contains(sim) ? $"sim {sim}" : null }.OfType<string>()
+            .Concat(known.Where(IsTool).Select(t => $"{t.Id} {t.State}{(t.Why is { } why && StartReasons.Contains(why) ? $" ({why})" : "")}"))
+            .Concat(own.Count == 0 ? [] : [$"own apps {string.Join(" and ", own)}"]));
+    }
+
+    private static bool IsTool(StartingToolView started) => started.Name is null && Tools.Parse(started.Id) is not null;
+
+    private static string Listed(string[] words, params (string Id, string? State)[] states) =>
+        string.Join(", ", states.Where(s => words.Contains(s.State)).Select(s => $"{s.Id} {s.State}"));
+
+    /// <summary>One entry of the log as it is sent, or null when nothing of it may be said.</summary>
+    private static string? Entry(LogEntry entry)
+    {
+        // Cut after the cleaning: half a word could be another word.
+        var lines = entry.Lines.Take(1 + MaxMoreLines).Select(l => ReportWords.Clean(l)).Select(l => l.Length > MaxLine ? l[..MaxLine] : l).ToList();
+        return lines.All(ReportWords.SaysNothing) ? null : $"{entry.Time} {string.Join('\n', lines)}";
+    }
+
+    private static string? Said(string cleaned) => ReportWords.SaysNothing(cleaned) ? null : cleaned;
+
+    private static string YesNo(bool value) => value ? "yes" : "no";
+
+    private static string Word<T>(T value) where T : struct, Enum => JsonNamingPolicy.CamelCase.ConvertName(value.ToString());
+}
