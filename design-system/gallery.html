@@ -3100,7 +3100,7 @@
     <div class="g-panel" style="max-width: 520px"><ul class="wp-pass-events">
       <li class="wp-pass-events__line"><span class="wp-event-dot" data-kind="event" aria-hidden="true"></span><span>Event · Nordic Horizons · +2500 points · VATSIM required · 09:00–15:00Z</span></li>
       <li class="wp-pass-events__line"><span class="wp-event-dot" data-kind="vatsim" aria-hidden="true"></span><span>Event at XEXD · Invented Coast Overload · 11:50–18:00Z</span></li>
-      <li class="wp-pass-events__line"><span class="wp-event-dot" data-kind="vatsim" aria-hidden="true"></span><span>ATC online: XEXA TWR, APP · XEXD can’t tell</span></li>
+      <li class="wp-pass-events__line"><span class="wp-event-dot" data-kind="vatsim" aria-hidden="true"></span><span>ATC online: VATSIM's list could not be read.</span></li>
     </ul></div>
 
     <div class="g-sub">Panel items · <code>li.wp-event-item</code> with <code>button.wp-event-airport</code> (filters Fly's flights)</div>
@@ -3109,9 +3109,29 @@
       <li class="wp-event-item"><span class="wp-event-dot" data-kind="vatsim" aria-hidden="true"></span><div class="wp-event-item__main"><span class="wp-event-item__name">Example Harbour Fly-In</span><span class="wp-event-item__meta">09:00–13:00Z · on now</span><span class="wp-event-item__airports"><button type="button" class="wp-event-airport">XEXB</button></span></div></li>
     </ul></div>
 
+    <div class="g-sub">Events button · <code>button.wp-button.wp-button--sm.fx-events</code> at the end of Fly's head row (<code>.fx-how__head</code>). It is there for every way to fly and before anything was read; the count stands only when something is on</div>
+    <div class="g-panel" style="display: grid; gap: var(--space-4)">
+      <section class="fx-how"><div class="fx-how__head"><h3 class="fx-cap">How you fly</h3><p class="fx-how__hint">As on your last flight. One press changes it.</p><button type="button" class="wp-button wp-button--sm fx-events" aria-haspopup="dialog"><svg class="wp-icon" aria-hidden="true"><use href="#i-map"/></svg>Events · 3</button></div></section>
+      <section class="fx-how"><div class="fx-how__head"><h3 class="fx-cap">How you fly</h3><p class="fx-how__hint">As on your last flight. One press changes it.</p><button type="button" class="wp-button wp-button--sm fx-events" aria-haspopup="dialog"><svg class="wp-icon" aria-hidden="true"><use href="#i-map"/></svg>Events</button></div></section>
+    </div>
+
+    <div class="g-sub">Panel states · <code>div.wp-events__state</code>: one sentence, then what can be pressed. "No events" is said only after a read that worked; every failed read has a press</div>
+    <div class="g-panel" style="max-width: 460px; display: grid; gap: var(--space-5)">
+      <div class="wp-events__state"><p role="status">Reading Example Air's events in vAMSYS…</p></div>
+      <div class="wp-events__state"><p role="status">Example Air has no events on now.</p></div>
+      <div class="wp-events__state"><p role="status">Not read yet.</p><div class="wp-events__acts"><button type="button" class="wp-button wp-button--sm">Read now</button></div></div>
+      <div class="wp-events__state"><p role="status">Connect vAMSYS to see your airline's events.</p><div class="wp-events__acts"><button type="button" class="wp-button wp-button--sm">Connect vAMSYS</button></div></div>
+      <div class="wp-events__state"><p role="status">You're signed out of vAMSYS.</p><div class="wp-events__acts"><button type="button" class="wp-button wp-button--sm">Sign in</button></div></div>
+      <div class="wp-events__state"><p role="status">wayPoint couldn't read the events page of vAMSYS.</p><div class="wp-events__acts"><button type="button" class="wp-button wp-button--sm">Read again</button><button type="button" class="wp-button wp-button--sm">Open vAMSYS</button></div></div>
+      <div class="wp-events__state"><p role="status">vAMSYS didn't answer.</p><div class="wp-events__acts"><button type="button" class="wp-button wp-button--sm">Read again</button></div></div>
+      <div class="wp-events__state"><p role="status">wayPoint can't open its window on this PC, so it can't read your airline's events.</p><div class="wp-events__acts"><button type="button" class="wp-button wp-button--sm">Open vAMSYS</button></div></div>
+      <div class="wp-events__state"><p role="status">Couldn't read again: vAMSYS didn't answer. Showing what was read 10:02Z.</p><div class="wp-events__acts"><button type="button" class="wp-button wp-button--sm">Read again</button></div></div>
+      <div class="wp-events__state"><p role="status">Couldn't read events.</p><div class="wp-events__acts"><button type="button" class="wp-button wp-button--sm">Try again</button></div></div>
+    </div>
+
     <div class="g-sub">The panel · <code>section.wp-events[role=dialog]</code>: head (title, when each list was read, Close), the two lists, and the map (<code>figure.wp-events__map</code>: <code>.wp-events__sea</code>, <code>.wp-map__land</code>, <code>.wp-events__line[data-kind]</code>, <code>g.wp-events__spot &gt; .wp-event-mark[data-kind]</code>), a legend under it. Drawn in place here; in Fly it sits over a backdrop, and on a phone it fills the screen, the lists first</div>
     <div class="g-panel"><section class="wp-events" role="dialog" aria-labelledby="gev-title" style="position: static; transform: none; width: auto; max-height: none; box-shadow: none">
-      <header class="wp-events__head"><div><h3 class="wp-events__title" id="gev-title">Events</h3><p class="wp-events__read">Example Air: read 4 min ago · VATSIM: read 1 min ago</p></div><button type="button" class="wp-button wp-button--ghost wp-button--icon" aria-label="Close the events"><svg class="wp-icon" aria-hidden="true"><use href="#i-x"/></svg></button></header>
+      <header class="wp-events__head"><div><h3 class="wp-events__title" id="gev-title">Events</h3><ul class="wp-events__read"><li>Example Air: read 10:02Z <button type="button" class="wp-button wp-button--ghost wp-button--sm" aria-label="Read Example Air's events again">Read again</button></li><li>VATSIM: read 19 Dec 22:10Z <button type="button" class="wp-button wp-button--ghost wp-button--sm" aria-label="Read VATSIM's events again">Read again</button></li></ul></div><button type="button" class="wp-button wp-button--ghost wp-button--icon" aria-label="Close the events"><svg class="wp-icon" aria-hidden="true"><use href="#i-x"/></svg></button></header>
       <div class="wp-events__body">
         <div class="wp-events__lists">
           <section class="wp-events__group" aria-labelledby="gev-own"><h4 id="gev-own">Example Air events</h4><ul class="wp-events__items">

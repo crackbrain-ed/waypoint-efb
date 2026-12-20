@@ -327,8 +327,11 @@
 
 /* ---------- how you fly: a card for each kind of flight, with its own network switch ---------- */
 .fx-how { display: flex; flex-direction: column; gap: var(--space-2); }
-.fx-how__head { display: flex; align-items: baseline; justify-content: space-between; gap: var(--space-3); }
-.fx-how__hint { margin: 0; color: var(--color-text-muted); font-size: var(--type-label-size); line-height: var(--type-label-leading); text-align: right; }
+.fx-how__head { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); }
+/* The way into the events: at the end of the row, always there. */
+.fx-events { flex: none; margin-left: auto; }
+.fx-how__hint + .fx-events { margin-left: 0; }
+.fx-how__hint { margin: 0 0 0 auto; color: var(--color-text-muted); font-size: var(--type-label-size); line-height: var(--type-label-leading); text-align: right; }
 .fx-cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-3); }
 .fx-card {
   position: relative; box-sizing: border-box; display: flex; align-items: center; justify-content: space-between; gap: var(--space-2);
@@ -479,6 +482,7 @@ button.fx-recent__item:hover { background: var(--color-surface-hover); }
 }
 @media (max-width: 600px) {
   .fx-how__hint { display: none; }
+  .fx-how__hint + .fx-events { margin-left: auto; min-height: var(--hit-min); }
   .fx-card { padding: 0; }
   .fx-card__pick { flex-direction: column; justify-content: center; gap: var(--space-1); padding: var(--space-2); text-align: center; }
   .fx-card__name { align-items: center; }
