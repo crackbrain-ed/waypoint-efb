@@ -8,7 +8,7 @@ namespace WayPoint.Core.Insights;
 /// than <see cref="ScoreDraft.GoAroundClimbFt"/> above a lower point, or <see cref="ApproachNm"/> flown before it.
 /// Heights are above the recorded altitude at wheel contact, never above the terrain.
 /// </summary>
-internal sealed class FinalApproach
+public sealed class FinalApproach
 {
     public const double ApproachNm = 10;
 
@@ -55,5 +55,34 @@ internal sealed class FinalApproach
         for (var i = Points.Count - 1; i > 0; i--)
             if (Points[i - 1].HeightFt > feet && Points[i].HeightFt <= feet) return i;
         return null;
+    }
+
+    public const string Method = "approach 1";
+    /// <summary>A point every so many miles, and how far from it a sample may be.</summary>
+    private const double StepNm = 0.25, NearNm = 0.15;
+
+    /// <summary>The flight's approach on fixed distances, 41 at most, so that several lie on one axis.</summary>
+    public static ApproachRecord Record(IReadOnlyList<TrackRow> rows, DateTimeOffset? touchdown, string noTouchdown)
+    {
+        static ApproachRecord None(string reason) => new(Method, reason, null, null, null, []);
+        if (touchdown is not { } contact) return None(noTouchdown);
+        if (From(rows, contact) is not { Points: { Count: > 1 } points }) return None(Reasons.NotRecorded);
+
+        var flaps = FlightMetrics.Undriven(rows, s => s.FlapsIndex);
+        var gear = FlightMetrics.Undriven(rows, s => s.GearDown);
+        List<Session.ApproachPoint> kept = [];
+        var (at, starts) = (0, Math.Min(ApproachNm, points[0].DistanceNm));
+        for (var step = (int)Math.Floor((starts + NearNm) / StepNm); step >= 0; step--)
+        {
+            var distance = step * StepNm;
+            while (at + 1 < points.Count && Math.Abs(points[at + 1].DistanceNm - distance) <= Math.Abs(points[at].DistanceNm - distance)) at++;
+            var (point, s) = (points[at], points[at].Row.Sample);
+            kept.Add(Math.Abs(point.DistanceNm - distance) > NearNm ? new(distance, null, null, null, null, null)
+                : new(distance, Math.Round(point.HeightFt), One(s.IndicatedSpeedKt), One(-s.VerticalSpeedFpm),
+                    flaps is null ? s.FlapsIndex : null, gear is null ? s.GearDown : null));
+        }
+        return new(Method, null, One(points[^1].Row.Sample.IndicatedSpeedKt), flaps, gear, kept);
+
+        static double? One(double? value) => value is { } v ? Math.Round(v, 1) : null;
     }
 }

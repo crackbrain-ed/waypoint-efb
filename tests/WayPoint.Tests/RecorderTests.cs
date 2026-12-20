@@ -36,6 +36,10 @@ public class RecorderTests
         public int PurgeReal(DateTimeOffset now) => 0;
         public void SaveTwin(string flightId, WayPoint.Core.Recording.TwinRecord twin) { }
         public WayPoint.Core.Recording.TwinRecord? LoadTwin(string flightId) => null;
+        public WayPoint.Core.Recording.ApproachRecord? LoadApproach(string flightId) => null;
+        public void SaveApproach(string flightId, WayPoint.Core.Recording.ApproachRecord approach) { }
+        public WayPoint.Core.Recording.BriefingRecord? LoadBriefing(string flightId) => null;
+        public void SaveBriefing(string flightId, WayPoint.Core.Recording.BriefingRecord briefing) { }
         public IReadOnlyList<string> TwinsAwaitingFull(DateTimeOffset since) => [];
         public void SaveCall(string provider, string call, int credits, DateTimeOffset at) { }
         public int CreditsBetween(string provider, DateTimeOffset from, DateTimeOffset to) => 0;

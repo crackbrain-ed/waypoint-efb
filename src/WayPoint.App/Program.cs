@@ -75,7 +75,7 @@ internal static class Program
         var lastRun = LastRun.Parse(log.Tail());
 
         // A file that is only locked is tried again while running; live values work either way.
-        using (var store = new ReopeningStore(() => FlightStore.Open(options.Database), log.Write))
+        using (var store = new ReopeningStore(() => FlightStore.Open(options.Database, log.Write), log.Write))
         {
             // Before any window handle exists, or it fails.
             Application.SetHighDpiMode(HighDpiMode.PerMonitorV2);

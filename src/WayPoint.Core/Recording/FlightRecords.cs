@@ -217,6 +217,35 @@ public sealed record ResumeBatch(StoredFlight Flight, IReadOnlyList<EventRow> Ev
     public IReadOnlyList<SplitFlight> Later { get; init; } = [];
 }
 
+/// <summary>One flight's approach on fixed distances, kept so that the last ten can be drawn without reading every sample again.</summary>
+/// <param name="Method">How it was worked out; one of another method is worked out again.</param>
+/// <param name="Reason">Why there are no points (a reason of <see cref="Insights.Reasons"/>), or null.</param>
+/// <param name="TouchdownSpeedKt">The indicated speed at the wheel contact.</param>
+/// <param name="Points">From far to near. A point with no values marks a gap in the recording.</param>
+public sealed record ApproachRecord(
+    string Method, string? Reason, double? TouchdownSpeedKt, string? FlapsReason, string? GearReason,
+    IReadOnlyList<Session.ApproachPoint> Points);
+
+/// <summary>
+/// What the briefing said of a flight, for its summary later on. Values only: no text from outside but a waypoint's name
+/// from the pilot's own plan.
+/// </summary>
+public sealed record BriefingRecord
+{
+    /// <summary>Thunderstorms forecast at the destination around the arrival.</summary>
+    public StormSpell? Storms { get; init; }
+    /// <summary>The stretch of the route a turbulence warning covered.</summary>
+    public RoughStretch? Rough { get; init; }
+    /// <summary>The last arrival report read before the landing.</summary>
+    public LastReport? Report { get; init; }
+}
+public sealed record StormSpell(DateTimeOffset From, DateTimeOffset To);
+/// <param name="Near">The waypoint of the plan nearest to it.</param>
+public sealed record RoughStretch(string Near, DateTimeOffset From, DateTimeOffset To);
+/// <param name="Source">atis or activeSky.</param>
+/// <param name="Rain">light, moderate, heavy, or null for none.</param>
+public sealed record LastReport(string Source, DateTimeOffset At, string? Rain, bool Storms, double? GustKt);
+
 /// <summary>One raw real-world row. Gone 30 days after it was received.</summary>
 public sealed record RealRow(string Provider, string Kind, string Body, string? Attribution, DateTimeOffset ReceivedAt);
 

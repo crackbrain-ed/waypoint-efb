@@ -150,6 +150,7 @@ public class PhoneHostTests
         ["POST /api/airline/events/read"] = "Read again for the airline's events, as the flights are read from a phone",
         ["POST /api/airline/jumpseat"] = "The press stands in Fly's row, which a phone shows too, like Dispatch; it works in a window on the PC",
         ["GET /api/report/facts"] = "What a report adds, which the phone's own sheet shows; nothing personal is in it",
+        ["GET /api/insights/approaches"] = "The approach view of Insights, which a phone shows too; the pilot's own flights, read only",
         ["POST /api/report/crash/seen"] = "Report it and Not now on Fly, which a phone shows too",
     };
 

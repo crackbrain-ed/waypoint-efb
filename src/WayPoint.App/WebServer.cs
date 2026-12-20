@@ -737,6 +737,7 @@ public static class WebServer
                 : Refusal(answer.Result);
         const string cantSave = "wayPoint can't save that. Nothing was changed.";
         app.MapGet("/api/insights", async () => Told(await worker.InsightsAsync(), "wayPoint can't read the flight file."));
+        app.MapGet("/api/insights/approaches", async () => Told(await worker.ApproachesAsync(), "wayPoint can't read the flight file."));
         app.MapPost("/api/insights/goals", async (HttpRequest request) =>
             await Body<GoalsBody>(request) is { Goals: { } goals } body && goals.All(g => g is not null)
                 ? Told(await worker.SaveGoalsAsync(goals, body.Version), cantSave) : BadRequest());

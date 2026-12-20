@@ -6,6 +6,8 @@ namespace WayPoint.App;
 public sealed partial class SessionWorker
 {
     private const int FlightsATurn = 5;
+    /// <summary>Each may need a whole flight of samples.</summary>
+    private const int ApproachesATurn = 2;
 
     /// <summary>The logbook's local time: this PC's. A test sets its own.</summary>
     public TimeZoneInfo Zone { get; set; } = TimeZoneInfo.Local;
@@ -18,6 +20,13 @@ public sealed partial class SessionWorker
         try { view = view with { Home = view.Home with { Latest = (await DebriefAsync(newest.Id)).Debrief } }; }
         catch (Exception e) when (e is not OperationCanceledException) { _log?.Invoke($"The latest debrief was not read: {e.GetType().Name}"); }
         return (result, view);
+    }
+
+    /// <summary>The last ten approaches, read a few a turn. Works also while the flight file can't keep them.</summary>
+    public async Task<(CommandResult Result, ApproachesView? View)> ApproachesAsync()
+    {
+        while ((await Command((s, _) => s.FillApproaches(ApproachesATurn))).More) { }
+        return await Booked((s, _) => s.Approaches(Zone));
     }
 
     public Task<(CommandResult Result, CoachingView? View)> SaveGoalsAsync(IReadOnlyList<GoalChoice> goals, string? version) =>

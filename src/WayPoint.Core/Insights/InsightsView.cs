@@ -42,6 +42,15 @@ public sealed record WeekView(int Flights, int RatesJudged, int InBand, int Appr
 public sealed record LeadFlight(DateOnly Date, string? From, string? To, double? Rate, bool? Stable1000);
 public sealed record ScorePoint(string Id, DateOnly Date, int? Landing, int? Flight, double? Median);
 
+/// <summary>The last approaches on one axis, the newest first.</summary>
+/// <param name="LeftOut">Newer flights than the oldest one here that have no approach to draw.</param>
+public sealed record ApproachesView(IReadOnlyList<FlownApproach> Approaches, int LeftOut);
+/// <param name="TouchdownSpeedKt">The pilot's own: the aircraft's approach speed is not read.</param>
+/// <param name="FlapsReason">Why no point has a flap position, or null; the same for the gear.</param>
+public sealed record FlownApproach(
+    string Id, DateOnly Date, string? From, string? To, string? Aircraft, double? TouchdownSpeedKt, bool? Stable1000, bool? Stable500,
+    string? FlapsReason, string? GearReason, IReadOnlyList<Session.ApproachPoint> Points);
+
 public sealed record YouView(
     DateOnly? Since, int Online, int ScenarioUnknown, Figure BlockMinutes, DateOnly LatelySince, double LatelyMinutes,
     RateView Rate, StableShare Stable, int Airports, TrendView Trend, IReadOnlyList<Square> Squares, CalendarView Calendar,

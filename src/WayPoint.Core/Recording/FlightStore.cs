@@ -76,6 +76,14 @@ public interface IFlightStore : IDisposable
     int PurgeReal(DateTimeOffset now);
     void SaveTwin(string flightId, TwinRecord twin);
     TwinRecord? LoadTwin(string flightId);
+    /// <summary>The kept points of a flight's approach, or null: none kept yet, or a file that can't keep them.</summary>
+    ApproachRecord? LoadApproach(string flightId);
+    /// <summary>Replaces the flight's kept approach. Does nothing on a file that could not take the step to version 10.</summary>
+    void SaveApproach(string flightId, ApproachRecord approach);
+    /// <summary>What the briefing said of a flight, or null: nothing kept, or a file that can't keep it.</summary>
+    BriefingRecord? LoadBriefing(string flightId);
+    /// <summary>Replaces what is kept of the briefing. Does nothing on a file that could not take the step to version 10.</summary>
+    void SaveBriefing(string flightId, BriefingRecord briefing);
     /// <summary>Completed flights with a found fr24 twin looked up since the time, whose full summary is still due.</summary>
     IReadOnlyList<string> TwinsAwaitingFull(DateTimeOffset since);
     void SaveCall(string provider, string call, int credits, DateTimeOffset at);
@@ -89,7 +97,9 @@ public interface IFlightStore : IDisposable
 /// <summary>Every flight in one SQLite file. Times are UTC milliseconds.</summary>
 public sealed class FlightStore : IFlightStore
 {
-    private const int Version = 9;
+    private const int Version = 10;
+    /// <summary>The oldest version this wayPoint works with, when the copy before the step to <see cref="Version"/> can't be made.</summary>
+    private const int Works = 9;
 
     private static readonly string Schema = """
         CREATE TABLE flights (
@@ -116,7 +126,7 @@ public sealed class FlightStore : IFlightStore
             flight_id TEXT NOT NULL REFERENCES flights(id), seq INTEGER NOT NULL, at INTEGER NOT NULL,
             kind TEXT NOT NULL, detail TEXT, segment INTEGER NOT NULL,
             PRIMARY KEY (flight_id, seq));
-        """ + "\n" + PlansTable + "\n" + NetworkTables + "\n" + CancelledTable + "\n" + MetricsTable + "\n" + CoachingTable + "\n" + ImportedTable + "\n" + RealWorldTables + "\nPRAGMA user_version = 9;";
+        """ + "\n" + PlansTable + "\n" + NetworkTables + "\n" + CancelledTable + "\n" + MetricsTable + "\n" + CoachingTable + "\n" + ImportedTable + "\n" + RealWorldTables + "\n" + ViewTables + "\nPRAGMA user_version = 10;";
 
     private const string NetworkTables = """
         CREATE TABLE external_records (
@@ -165,6 +175,12 @@ public sealed class FlightStore : IFlightStore
         CREATE TABLE real_world_holds (provider TEXT PRIMARY KEY, until INTEGER NOT NULL);
         """;
 
+    /// <summary>The approach's points, and what the briefing said: one row a flight, values only.</summary>
+    private const string ViewTables = """
+        CREATE TABLE approaches (flight_id TEXT PRIMARY KEY REFERENCES flights(id), body TEXT NOT NULL);
+        CREATE TABLE briefings (flight_id TEXT PRIMARY KEY REFERENCES flights(id), body TEXT NOT NULL);
+        """;
+
     private const string CancelledTable = """
         CREATE TABLE cancelled_flights (
             cancelled_at INTEGER NOT NULL, static_id TEXT NOT NULL, airline INTEGER NOT NULL, request_ids TEXT NOT NULL);
@@ -200,17 +216,27 @@ public sealed class FlightStore : IFlightStore
         """;
 
     /// <summary>One step per version, from 1 up.</summary>
-    private static readonly string[] Migrations = [FromVersion1, PlansTable + "\nPRAGMA user_version = 3;", NetworkTables + "\nPRAGMA user_version = 4;", CancelledTable + "\nPRAGMA user_version = 5;", FromVersion5 + "\n" + MetricsTable + "\nPRAGMA user_version = 6;", CoachingTable + "\nPRAGMA user_version = 7;", ImportedTable + "\nPRAGMA user_version = 8;", RealWorldTables + "\nPRAGMA user_version = 9;"];
+    private static readonly string[] Migrations = [FromVersion1, PlansTable + "\nPRAGMA user_version = 3;", NetworkTables + "\nPRAGMA user_version = 4;", CancelledTable + "\nPRAGMA user_version = 5;", FromVersion5 + "\n" + MetricsTable + "\nPRAGMA user_version = 6;", CoachingTable + "\nPRAGMA user_version = 7;", ImportedTable + "\nPRAGMA user_version = 8;", RealWorldTables + "\nPRAGMA user_version = 9;", ViewTables + "\nPRAGMA user_version = 10;"];
 
     // plans and the network's three tables are not among these: they have no segment, and stay with their flight.
     private static readonly string[] ChildTables = ["track_samples", "stage_changes", "events"];
 
     private readonly SqliteConnection _db;
 
+    /// <summary>The file has the tables of version 10.</summary>
+    private bool _keepsViews;
+
     private FlightStore(SqliteConnection db) => _db = db;
 
-    /// <summary>Creates or opens the file. A file that can't be used is left as it is.</summary>
-    public static FlightStore Open(string path)
+    /// <summary>The copy made before the first step from <paramref name="version"/>, beside the flight file.</summary>
+    public static string CopyOf(string path, int version) => Path.Combine(Path.GetDirectoryName(Path.GetFullPath(path))!,
+        $"{Path.GetFileNameWithoutExtension(path)}.version-{version}{Path.GetExtension(path)}");
+
+    /// <summary>
+    /// Creates or opens the file. A file that can't be used is left as it is. An older one is copied before it is brought
+    /// up to date; without a copy it stays at a version that works, and is tried again at the next start.
+    /// </summary>
+    public static FlightStore Open(string path, Action<string>? log = null)
     {
         SqliteConnection? db = null;
         try
@@ -224,12 +250,26 @@ public sealed class FlightStore : IFlightStore
             if (version == 0 && Convert.ToInt64(store.Scalar("SELECT count(*) FROM sqlite_master"), CultureInfo.InvariantCulture) != 0)
                 throw new StoreException("store-unreadable", "The file is not a wayPoint flight file.");
             store.Run("PRAGMA journal_mode=DELETE; PRAGMA synchronous=FULL; PRAGMA foreign_keys=ON;");
-            if (version < Version)
-                store.InTransaction(tx =>
+            void BringTo(int to)
+            {
+                if (version < to)
+                    store.InTransaction(tx =>
+                    {
+                        if (version == 0) store.Run(Schema, tx);
+                        else foreach (var step in Migrations[(version - 1)..(to - 1)]) store.Run(step, tx);
+                    });
+                store._keepsViews = to == Version;
+            }
+            if (version is 0 or Version) BringTo(Version);
+            else if (!store.Copied(CopyOf(path, version), version, log)) BringTo(Works);
+            else
+                try { BringTo(Version); }
+                // The transaction left the file as it was; a locked one throws, and is tried again.
+                catch (SqliteException e) when (e.SqliteErrorCode is not (5 or 6))
                 {
-                    if (version == 0) store.Run(Schema, tx);
-                    else foreach (var step in Migrations.Skip(version - 1)) store.Run(step, tx);
-                });
+                    log?.Invoke($"The flight file could not be brought up to date, so it stays without the approach view: {e.Message}");
+                    BringTo(Works);
+                }
             return store;
         }
         catch (StoreException) { db?.Dispose(); throw; }
@@ -243,6 +283,40 @@ public sealed class FlightStore : IFlightStore
         {
             db?.Dispose();
             throw new StoreException("store-unavailable", e.Message, e);
+        }
+    }
+
+    /// <summary>
+    /// A whole copy of the file as it is, written under another name first, so the name only ever stands for a whole one.
+    /// False when it can't be made, a full disk say. A locked file throws: it is tried again.
+    /// </summary>
+    private bool Copied(string copy, int version, Action<string>? log)
+    {
+        var part = copy + ".part";
+        try
+        {
+            File.Delete(part);
+            using (var target = new SqliteConnection(new SqliteConnectionStringBuilder { DataSource = part, Pooling = false }.ToString()))
+            {
+                target.Open();
+                _db.BackupDatabase(target);
+                using var check = target.CreateCommand();
+                check.CommandText = "PRAGMA quick_check(1)";
+                if (check.ExecuteScalar() as string != "ok") throw new IOException("The copy is not whole.");
+                check.CommandText = "PRAGMA user_version";
+                if (Convert.ToInt32(check.ExecuteScalar(), CultureInfo.InvariantCulture) != version) throw new IOException("The copy is of another version.");
+            }
+            File.Move(part, copy, overwrite: true);
+            log?.Invoke($"The flight file was copied to {Path.GetFileName(copy)} before it is brought up to date.");
+            return true;
+        }
+        // 5 = busy, 6 = locked.
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException || e is SqliteException { SqliteErrorCode: not (5 or 6) })
+        {
+            log?.Invoke($"The flight file could not be copied, so it stays as it is, without the approach view: {e.Message}");
+            try { File.Delete(part); }
+            catch (Exception left) when (left is IOException or UnauthorizedAccessException) { }
+            return false;
         }
     }
 
@@ -727,6 +801,11 @@ public sealed class FlightStore : IFlightStore
         // Not in DeleteRows: a Replace save runs that, and the real-world rows must outlive it.
         Run("DELETE FROM real_world WHERE flight_id = $id", tx, ("$id", id));
         Run("DELETE FROM real_twins WHERE flight_id = $id", tx, ("$id", id));
+        if (_keepsViews)
+        {
+            Run("DELETE FROM approaches WHERE flight_id = $id", tx, ("$id", id));
+            Run("DELETE FROM briefings WHERE flight_id = $id", tx, ("$id", id));
+        }
         Run("DELETE FROM flights WHERE id = $id", tx, ("$id", id));
     }
 
@@ -770,6 +849,26 @@ public sealed class FlightStore : IFlightStore
     public TwinRecord? LoadTwin(string flightId) => Flights(() =>
         Scalar("SELECT body FROM real_twins WHERE flight_id = $f", ("$f", flightId)) is string body
             ? JsonSerializer.Deserialize<TwinRecord>(body) : null);
+
+    public ApproachRecord? LoadApproach(string flightId) => LoadView<ApproachRecord>("approaches", flightId);
+    public void SaveApproach(string flightId, ApproachRecord approach) => SaveView("approaches", flightId, approach);
+    public BriefingRecord? LoadBriefing(string flightId) => LoadView<BriefingRecord>("briefings", flightId);
+    public void SaveBriefing(string flightId, BriefingRecord briefing) => SaveView("briefings", flightId, briefing);
+
+    /// <summary>A damaged row reads as none: the approach is worked out again, and the summary leaves its lines out.</summary>
+    private T? LoadView<T>(string table, string flightId) where T : class => _keepsViews ? Flights(() =>
+    {
+        if (Scalar($"SELECT body FROM {table} WHERE flight_id = $f", ("$f", flightId)) is not string body) return null;
+        try { return JsonSerializer.Deserialize<T>(body); }
+        catch (JsonException) { return null; }
+    }) : null;
+
+    private void SaveView<T>(string table, string flightId, T view)
+    {
+        if (!_keepsViews) return;
+        Guard(() => Run($"INSERT INTO {table} VALUES ($f,$b) ON CONFLICT(flight_id) DO UPDATE SET body=$b", null,
+            ("$f", flightId), ("$b", JsonSerializer.Serialize(view))));
+    }
 
     public IReadOnlyList<string> TwinsAwaitingFull(DateTimeOffset since) => Flights<IReadOnlyList<string>>(() =>
     {
