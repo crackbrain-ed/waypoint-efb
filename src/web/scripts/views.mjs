@@ -420,5 +420,12 @@ export const views = [
     { ...directory, '/api/simbrief/profiles': { ...profiles('XPRP')['/api/simbrief/profiles'], readAt: '2026-01-10T10:02:00Z' } })],
   ['fly-read-plan', fed('start-recent.json', '.fx-plan .wp-read-line', flyAs('simbriefVatsim', { ...found, planLook: { ...found.planLook, readAt: '2026-01-09T23:50:00Z' } }), directory)],
   ['flight-vatsim-read', fed('vatsim-cruise.json', '.wp-city-card .wp-read-line')],
+  // The plan in use, and SimBrief's newer one for another flight; and a plan that differs, read again too early.
+  ['fly-plan-other-flight', fed('start-recent.json', '.fx-plan [role="status"]', flyAs('simbriefVatsim', { ...found, kept: keptRoute('simbriefVatsim', { to: 'XEXB', planId: '900000001' }) }), directory)],
+  ['flight-differs-early', then(fed('plan-differs.json', '.wp-differ__actions'), (page) => page.evaluate(`(() => {
+    const real = window.fetch;
+    const body = JSON.stringify({ error: { code: 'too-early', message: ${JSON.stringify('SimBrief asked wayPoint to wait. It tries again at 10:15Z.')} }, waitSeconds: 3600 });
+    window.fetch = (url, ...rest) => (String(url).endsWith('/plan/read') ? Promise.resolve(new Response(body, { status: 409, headers: { 'Content-Type': 'application/json' } })) : real(url, ...rest));
+  })()`), tab('Read the plan again'))],
 ];
 export const chosen = (only) => views.filter(([name]) => !only || only.some((o) => name === o || name.startsWith(`${o}-`)));
