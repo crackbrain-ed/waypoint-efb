@@ -207,6 +207,12 @@ public sealed class AirlineListsWholeWayTests
         // Security c: two pages were looked at, and nothing on them was clicked.
         Assert.Empty(host.FakeBooking.Presses);
         Assert.Equal(0, host.FakeBooking.Created);
+        // The pilot's window opens on the booking, not on the list of additional flights.
+        await host.Post("/api/airline/open", new { });
+        var until = DateTime.UtcNow.AddSeconds(60);
+        while (!host.Log.Any(l => l.StartsWith("vAMSYS window: page")) && DateTime.UtcNow < until) await Task.Delay(100);
+        Assert.Equal("vAMSYS window: page another page", host.Log.First(l => l.StartsWith("vAMSYS window: page")));
+        Assert.Empty(host.FakeBooking.Presses);
     }
 
     [RuntimeFact]

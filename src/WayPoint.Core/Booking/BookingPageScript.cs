@@ -191,10 +191,11 @@ public static class BookingPageScript
           };
           // "From Example Field": the list's own words for where its flights leave. Two different ones say nothing.
           var listName = function () {
+            var says = function (el) { var m = tidy(el.textContent).match(/^From (\S.{1,59})$/); return m ? m[1] : null; };
             var names = all(document, 'h1, h2, h3, h4, h5, h6, p, span, div').filter(function (el) {
-              return el.children.length < 3 && !el.closest('table, nav, label, a, button, dialog, [role=dialog]') && seen(el);
-            }).map(function (el) { var m = tidy(el.textContent).match(/^From (\S.{1,59})$/); return m ? m[1] : null; })
-              .filter(function (n, i, a) { return n && a.indexOf(n) === i; });
+              return el.children.length < 3 && !el.closest('table, nav, label, a, button, dialog, [role=dialog]') && says(el) && seen(el);
+            }).filter(function (el, i, found) { return !found.some(function (f) { return f !== el && el.contains(f); }); })
+              .map(says).filter(function (n, i, a) { return a.indexOf(n) === i; });
             return names.length === 1 ? names[0] : null;
           };
           // The booking page's two airports: the one code beside each label, or neither.

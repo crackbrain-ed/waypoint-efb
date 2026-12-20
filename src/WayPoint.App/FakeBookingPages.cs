@@ -177,7 +177,7 @@ public sealed class FakeBookingPages(string folder, string mode, Func<DateTimeOf
         var size = pages > 1 ? "<label>Per page <select><option>25</option><option>50</option></select></label>" : "";
         var next = page < pages ? $"<button type=\"button\" rel=\"next\" hidden>Next</button><a aria-label=\"Next\" href=\"{Center}/routes?page={page + 1}\">›</a>" : "";
         return Page(context, "routes.html", away ? JumpseatScript : "", ("{open}", mode == "booked" ? "Additional Booking" : ""), ("{size}", size),
-            ("{heading}", !columns && away ? "" : here == "XEXA" && mode != "open-booking" ? "From Example Field" : "From Example Coast Airport"),
+            ("{heading}", mode == "open-booking" ? "<span>From Example Coast Airport</span> <span>UTC</span>" : !columns && away ? "" : here == "XEXA" ? "From Example Field" : "From Example Coast Airport"),
             // The only place with the airport's code.
             ("{menu}", (columns ? $"<a id=\"from\" href=\"{Center}/routes\">Flights From {here}</a>" : "")
                 + (mode == "open-booking" ? $"<div hidden><a href=\"{Center}/booking\"><i></i><span>View Booking</span></a><a href=\"{Center}/routes\"><i></i><span>Additional Booking</span></a></div>" : "")
