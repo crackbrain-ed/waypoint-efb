@@ -299,7 +299,7 @@ test('Start the rest is the one filled button; one alone, all that run already a
   assert.equal(say(page), 'Still to start: Active Sky, MSFS 2024, vPilot and Pegasus. wayPoint closed before it was done.');
   page.click(page.button('Other ways'));
   assert.deepEqual(page.all('#ask-ways button').map((b) => b.textContent),
-    ['Start Active Sky myself', 'Start MSFS 2024 myself', 'Start vPilot myself', 'Start Pegasus myself', 'They run already', 'Not this time']);
+    ['Start Active Sky myself', 'Start MSFS 2024 myself', 'Start vPilot myself', 'Start Pegasus myself', 'They run already', 'Report a problem', 'Not this time']);
   page.click(page.button('Start vPilot myself'));
   assert.equal(say(page), 'Start vPilot. wayPoint closed before it started this. Start it yourself.');
   assert.deepEqual(filled(page), ['Done']);
@@ -317,8 +317,8 @@ test('an MSFS only the pilot can start is spoken of alone, and the others are sa
   assert.equal(startRow(page), "Start / needs / MSFS 2024 didn't start");
   assert.equal(say(page), 'It asks for administrator rights, which wayPoint never gives. Start it yourself. vPilot and Pegasus start by themselves once MSFS is ready.');
   assert.deepEqual(filled(page), ['It runs already']);
-  assert.doesNotMatch(page.text('.fx-pass--run'), /They run already|Other ways|Start the rest/);
-  assert.ok(page.button('Not this time'));
+  assert.doesNotMatch(page.text('.fx-pass--run'), /They run already|Start the rest/);
+  assert.deepEqual(page.all('#ask-ways button').map((b) => b.textContent), ['Report a problem', 'Not this time']);
   page.unmount();
 });
 
@@ -361,6 +361,7 @@ test('where wayPoint can start none of it, there is no Start the rest', async ()
   assert.doesNotMatch(page.text('.fx-pass--run'), /Start the rest/);
   page.click(page.button('It runs already'));
   await tick();
+  page.click(page.button('Other ways'));
   page.click(page.button('Not this time'));
   await tick();
   assert.deepEqual(page.planned, [{ type: 'done', ask: 'startRest' }, { type: 'skip', ask: 'startRest' }]);

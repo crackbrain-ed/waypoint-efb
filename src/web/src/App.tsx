@@ -1,10 +1,11 @@
-import { useEffect, useRef, useState } from 'react';
-import type { CoreError, ListCalls, LockState, PlanPost, StartRequest } from './answer.ts';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { reportCalls, type CoreError, type ListCalls, type LockState, type PlanPost, type StartRequest } from './answer.ts';
 import type { AppCalls } from './components/AddApp.tsx';
 import { FlowsPage } from './components/FlowsPage.tsx';
 import { FirstRun, type SetupCalls } from './components/FirstRun.tsx';
 import { LockContext, type PhoneApi, type PinApi } from './components/LockButton.tsx';
 import { LockScreen } from './components/LockScreen.tsx';
+import { ReportSheet } from './components/ReportSheet.tsx';
 import { Settings } from './components/Settings.tsx';
 import { PlacesContext, type OwnPage } from './components/NavRail.tsx';
 import { DebriefScreen } from './components/DebriefScreen.tsx';
@@ -16,11 +17,13 @@ import { StartScreen } from './components/StartScreen.tsx';
 import { Toast } from './components/Toast.tsx';
 import { Wallpaper, WallpaperContext } from './components/Wallpaper.tsx';
 import { pageFor } from './page.ts';
+import type { ReportKind } from './report.ts';
 import { draftOf, type StartDraft } from './startFields.ts';
 import type { Debrief, SessionSite, Snapshot } from './state.ts';
 import { AppAnswersContext, ClosingContext } from './useClosing.ts';
 import { useOwnPictures } from './useOwnPictures.ts';
 import { useInputReports } from './useInputReports.ts';
+import { noDraft, ReportContext, type ReportCalls, type ReportDraft } from './useReport.ts';
 import { ToastContext, useToast } from './useToast.ts';
 import { aircraftFor } from './wallpaperAircraft.ts';
 import { useLiveState } from './useLiveState.ts';
@@ -57,6 +60,7 @@ export interface Core extends InsightsCalls, AppCalls, HistoryCalls {
   plan: (flightId: string, what: PlanPost) => Promise<void>;
   setup: SetupCalls['setup'];
   postSetup: SetupCalls['postSetup'];
+  report?: ReportCalls;
 }
 
 export interface LockCalls {
@@ -72,7 +76,7 @@ export interface LockCalls {
 const noInput = () => {};
 
 /** The page for a snapshot. Which debrief is open is all it remembers between pages. */
-export function AppView({ snapshot, lost, answer, start, lists, checkSessions, checkPlan, signIn, keepOpen, leave, stopVPilot, done, flyOn, cancel, debrief, plan, setup, postSetup, appChoices, browseApp, answerApp, wallpaper, wallpaperThumb, insights, saveGoals, mute, unmute, compare, history, readHistory, bringIn, dropHistory, removeHistory, lock, unlock, lockNow, pin, phone, input = noInput }:
+export function AppView({ snapshot, lost, answer, start, lists, checkSessions, checkPlan, signIn, keepOpen, leave, stopVPilot, done, flyOn, cancel, debrief, plan, setup, postSetup, appChoices, browseApp, answerApp, wallpaper, wallpaperThumb, insights, saveGoals, mute, unmute, compare, history, readHistory, bringIn, dropHistory, removeHistory, lock, unlock, lockNow, pin, phone, input = noInput, report = reportCalls }:
   Core & LockCalls & { snapshot: Snapshot | null; lost: boolean }) {
   const [opened, setOpened] = useState<string | null>(null);
   const [view, setView] = useState<OwnPage | null>(null);
@@ -81,6 +85,10 @@ export function AppView({ snapshot, lost, answer, start, lists, checkSessions, c
   // What was typed on Start lives here, above the lock: it is in memory only and never sent.
   // Null until something is touched: the card then shows what the offer says, such as what a cancel kept.
   const [draft, setDraft] = useState<StartDraft | null>(null);
+  // The report that is open, over any page, and what was typed for each kind: closing the sheet loses nothing, Done does.
+  const [reporting, setReporting] = useState<{ kind: ReportKind; last: boolean } | null>(null);
+  const drafts = useRef<Record<ReportKind, ReportDraft>>({ problem: noDraft, idea: noDraft });
+  const reports = useMemo(() => ({ open: (kind: ReportKind, last = false) => setReporting({ kind, last }), crashSeen: report.crashSeen }), [report]);
   useInputReports(lock.pinSet && !lock.locked, input);
   const page = pageFor(snapshot, opened, view);
   const under = pageFor(snapshot, opened);
@@ -276,11 +284,20 @@ export function AppView({ snapshot, lost, answer, start, lists, checkSessions, c
         <AppAnswersContext.Provider value={appAnswers}>
           <PlacesContext.Provider value={(to) => { if (snapshot) go(to); }}>
             <ToastContext.Provider value={showToast}>
-              <WallpaperContext.Provider value={{ preview, setPreview }}>{shownPage()}</WallpaperContext.Provider>
+              <ReportContext.Provider value={reports}>
+                <WallpaperContext.Provider value={{ preview, setPreview }}>{shownPage()}</WallpaperContext.Provider>
+              </ReportContext.Provider>
+              {/* After the page: the styles find it as the page's next sibling. */}
+              <Wallpaper shown={picture} ownUrl={ownId ? ownPictures[ownId] : undefined} aircraft={aircraftFor(picture, snapshot, lock.locked)} />
+              {!lock.locked && <Toast toast={toast} onDismiss={hideToast} />}
+              {!lock.locked && reporting && (
+                <ReportSheet {...reporting} draft={drafts.current[reporting.kind]} onKeep={(now) => { drafts.current[reporting.kind] = now; }} load={report.facts}
+                  snapshot={snapshot} lost={lost} onClose={(done) => {
+                    if (done) drafts.current[reporting.kind] = noDraft;
+                    setReporting(null);
+                  }} />
+              )}
             </ToastContext.Provider>
-            {/* After the page: the styles find it as the page's next sibling. */}
-            <Wallpaper shown={picture} ownUrl={ownId ? ownPictures[ownId] : undefined} aircraft={aircraftFor(picture, snapshot, lock.locked)} />
-            {!lock.locked && <Toast toast={toast} onDismiss={hideToast} />}
           </PlacesContext.Provider>
         </AppAnswersContext.Provider>
       </ClosingContext.Provider>

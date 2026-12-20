@@ -434,3 +434,7 @@ body:has(.wp-action-bar) .wp-toast-viewport,
   .wp-logbook__row[data-state='imported'] > .wp-logbook__ac { display: block; grid-row: 2; grid-column: 2; }
 }
 
+
+/* A field of several lines, and what a report adds as it will be sent: its line ends stay, and a long name of code wraps. */
+textarea.wp-input { padding-block: var(--space-2); resize: vertical; }
+.wp-report__text { white-space: pre-wrap; overflow-wrap: anywhere; }

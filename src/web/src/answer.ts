@@ -1,6 +1,8 @@
 import type { ProfilesView, AirlineLists, AppMoment, AskId, Coaching, Debrief, GoalChoice, HistoryState, Insights, Interruption, MuteTopic, SessionSite, SetupView, Snapshot, UpdateView, Wallpaper, WallpaperTint } from './state.ts';
 import type { ScenarioId } from './viewModel.ts';
 import type { EventsView } from './events.ts';
+import type { ReportCalls } from './useReport.ts';
+import type { ReportFact } from './report.ts';
 
 /** The core refused or didn't answer. `code` is the core's own (`locked`, `wrong-pin` ...), empty without an answer. */
 export class CoreError extends Error {
@@ -319,3 +321,9 @@ export const resetCalls: ResetCalls = {
 /** Check now, Later, and Update and restart: the last fetches the new version, closes wayPoint and starts it again. Refused during a flight. */
 export type UpdatePress = 'check' | 'later' | 'install';
 export const postUpdate = (what: UpdatePress) => post<UpdateView>(`/api/update/${what}`);
+
+/** What a report is made of, and the answer to the line about a crash. */
+export const reportCalls: ReportCalls = {
+  facts: (kind, last) => request<ReportFact[]>(`/api/report/facts?kind=${kind}${last ? '&last=1' : ''}`),
+  crashSeen: () => post('/api/report/crash/seen'),
+};

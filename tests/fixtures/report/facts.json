@@ -1,0 +1,62 @@
+[
+  {
+    "id": "version",
+    "name": "wayPoint",
+    "text": "1.0.8 (installer)"
+  },
+  {
+    "id": "windows",
+    "name": "Windows",
+    "text": "10.0.26100"
+  },
+  {
+    "id": "flight",
+    "name": "Flight",
+    "text": "vamsysVatsim, prepare, replay"
+  },
+  {
+    "id": "step",
+    "name": "Step",
+    "text": "makePlan, current, window stopped, can retry"
+  },
+  {
+    "id": "shown",
+    "name": "Shown",
+    "text": "Book the flight | vAMSYS lists more than one flight … to …. Press Choose the flight and open the one you want; wayPoint goes on from its form."
+  },
+  {
+    "id": "sim",
+    "name": "Sim",
+    "text": "running, flight loaded no, main menu yes, loading no"
+  },
+  {
+    "id": "tools",
+    "name": "Tools",
+    "text": "msfs2024 running, vpilot notRunning"
+  },
+  {
+    "id": "signIns",
+    "name": "Sign-ins",
+    "text": "simbrief signedIn, vamsys signedIn, vatsim signedOut"
+  },
+  {
+    "id": "recording",
+    "name": "Recording",
+    "text": "recording"
+  },
+  {
+    "id": "seenFrom",
+    "name": "Seen from",
+    "text": "PC"
+  },
+  {
+    "id": "log1",
+    "name": "Log",
+    "text": "09:58:12 Reading VATSIM failed: HttpRequestException"
+  },
+  {
+    "id": "log2",
+    "name": "Log",
+    "text": "10:01:40 Session error: System.InvalidOperationException: …\nat WayPoint.App.SessionWorker.Loop() in …\nat WayPoint.Core.Session.FlightSession.Snapshot(DateTimeOffset …)"
+  }
+]
