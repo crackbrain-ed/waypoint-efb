@@ -13,6 +13,11 @@ const sentences = {
   filedPlan: () => 'Reading VATSIM for your flight plan…',
   history: () => 'Reading your VATSIM history…',
   logbook: () => 'Reading your logbook…',
+  session: () => 'Checking…',
+  setup: () => 'Reading your setup…',
+  update: () => 'Checking for a new version…',
+  programs: () => 'Looking for programs on your PC…',
+  apps: () => 'Looking for your apps…',
 };
 export type ReadingId = keyof typeof sentences;
 

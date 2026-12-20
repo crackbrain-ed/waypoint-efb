@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import type { SetupPost } from '../answer.ts';
 import type { AirlineIdentity, SessionSite, SessionState, SetupView } from '../state.ts';
 import { airlineName } from '../flyModel.ts';
+import { readingWords } from '../reading.ts';
 import { identifierRow, proofLine, siteHost, simbriefRow } from '../setup.ts';
 import { toolOf } from '../tools.ts';
 import { BAD_VATSIM_ID, isVatsimId } from '../vatsimId.ts';
@@ -9,14 +10,15 @@ import { BookForMe, SwitchRow } from './SwitchRow.tsx';
 import { Icon } from './Icon.tsx';
 import { CloseButton } from './Modal.tsx';
 import { FindHelp } from './FindHelp.tsx';
+import { Status } from './Reading.tsx';
 import { ToolTile } from './ToolTile.tsx';
 
 export type Account = 'simbrief' | 'vamsys' | 'vatsim' | 'vpilot' | 'fr24';
 const titles: Record<Account, string> = { simbrief: 'SimBrief', vamsys: 'vAMSYS', vatsim: 'VATSIM', vpilot: 'vPilot', fr24: 'Flightradar24' };
 
-/** What a row says while its switch is on: whether the pilot is signed in there. */
-const sessionRows: Record<SessionState, { status: string; icon: string; state: string }> = {
-  checking: { status: 'waiting', icon: 'hourglass', state: 'Checking' },
+/** What a row says while its switch is on: whether the pilot is signed in there. Without an icon it is being read. */
+const sessionRows: Record<SessionState, { status: string; icon: string | null; state: string }> = {
+  checking: { status: 'waiting', icon: null, state: readingWords('session') },
   signedIn: { status: 'ok', icon: 'ok', state: 'Signed in' },
   signedOut: { status: 'needs-you', icon: 'hand', state: 'Not signed in' },
   cantTell: { status: 'waiting', icon: 'info', state: "Can't tell if signed in" },
@@ -27,7 +29,7 @@ const SignIn = ({ site, name, signIn }: { site: SessionSite; name: string; signI
 );
 
 function Row({ id, name, status, value, flows, state, stateIcon, children }: {
-  id: string; name?: string; status: string; value?: string; flows: string; state: string; stateIcon: string; children?: React.ReactNode;
+  id: string; name?: string; status: string; value?: string; flows: string; state: string; stateIcon: string | null; children?: React.ReactNode;
 }) {
   const tool = toolOf(id);
   return (
@@ -41,7 +43,7 @@ function Row({ id, name, status, value, flows, state, stateIcon, children }: {
         {tool.benefit && <span className="wp-benefit"><Icon name="plus" />{tool.benefit}</span>}
         <span className="wp-conn__flows"><Icon name="flows" />{flows}</span>
       </div>
-      <span className="wp-conn__state"><Icon name={stateIcon} />{state}</span>
+      {stateIcon ? <span className="wp-conn__state"><Icon name={stateIcon} />{state}</span> : <Status reads as="span" className="wp-conn__state">{state}</Status>}
       {children ?? <div className="wp-conn__action" />}
     </li>
   );

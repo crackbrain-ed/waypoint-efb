@@ -8,7 +8,7 @@ import { readingWords } from './reading.ts';
 import type { AirlineLists, HistoryState, ProfilesView, Snapshot } from './state.ts';
 import { airport } from './testing/airports.ts';
 import { act, close, createElement, createRoot, document, render, source, window, type Page } from './testing/dom.ts';
-import { load, type Name } from './testing/snapshots.ts';
+import { load, loadSetup, type Name } from './testing/snapshots.ts';
 import { entry, planned } from './testing/start.ts';
 
 after(close);
@@ -30,7 +30,7 @@ const signs = (page: Pick<Page, 'all'>) => {
 
 test('every sentence of a read stands in reading.ts', () => {
   // The programs on this PC, not a read: the row of Dispatch's start order (dispatchRun.test.ts).
-  const others = ["'Checking what runs'", "'Checking…'", "'Checking'", 'Looking...', 'Looking for your apps...', 'Reading your setup...'];
+  const others = ["'Checking what runs'"];
   const files = ['', 'components/'].flatMap((folder) => readdirSync(new URL(`./${folder}`, import.meta.url))
     .filter((f) => /\.tsx?$/.test(f) && !f.endsWith('.test.ts') && f !== 'reading.ts').map((f) => folder + f));
   assert.ok(files.length > 100);
@@ -224,4 +224,56 @@ test('the logbook and the VATSIM history: the sign while they are read, and gone
   await act(async () => refuse(new Error('no')));
   assert.deepEqual(signs(page), []);
   page.unmount();
+});
+
+test('sign-ins, the setup, the apps and the update: the same sign, gone when the read ends', async () => {
+  const snapshot = load('start-recent');
+  snapshot.setup = { ...snapshot.setup, airline: 'saved', simbrief: 'saved', featured: 'vamsysVatsim' };
+  snapshot.sessions = { vamsys: 'checking', simbrief: 'checking' };
+  const flows = async (setup: Parameters<typeof render>[1]) => {
+    const page = render(structuredClone(snapshot), setup);
+    page.click(page.all('.wp-app__nav a').find((a) => a.textContent === 'Flows')!);
+    await tick();
+    return page;
+  };
+  let page = await flows({});
+  assert.ok(signs(page).includes('Reading your setup…'));
+  page.unmount();
+  page = await flows({ setup: () => Promise.reject(new Error('no')) as never });
+  assert.ok(!signs(page).includes('Reading your setup…'));
+  page.unmount();
+  page = await flows({ setup: loadSetup('vamsys-connections'), postSetup: async (post) => (post[0] === 'apps/scan' ? Promise.reject(new Error('no')) : loadSetup('vamsys-connections')) });
+  const checks = signs(page);
+  assert.ok(checks.length > 0 && checks.every((w) => w === 'Checking…'), String(checks));
+  page.update({ ...snapshot, sessions: { vamsys: 'cantTell', simbrief: 'signedIn' } });
+  assert.deepEqual(signs(page), []);
+  page.unmount();
+});
+
+test('About and Add your own: the sign while GitHub and the PC are looked at, and not after', async () => {
+  const { AboutCard } = await source('/src/components/AboutCard.tsx');
+  const { AddApp } = await source('/src/components/AddApp.tsx');
+  const { YourApps } = await source('/src/components/YourApps.tsx');
+  const host = document.body.appendChild(document.createElement('div'));
+  const root = createRoot(host);
+  const at = { all: (selector: string) => [...host.querySelectorAll<HTMLElement>(selector)] };
+  let refuse!: (e: Error) => void;
+  const later = () => new Promise((_, no) => { refuse = no; });
+  const update = { state: 'none', version: null, build: null, newBuild: false, inApp: false, prompt: false, failed: false, checkedAt: null, couldNotCheck: false };
+  act(() => root.render(createElement(AboutCard, { update, press: later })));
+  act(() => host.querySelector('button')!.click());
+  assert.deepEqual(signs(at), ['Checking for a new version…']);
+  await act(async () => refuse(new Error('no')));
+  assert.deepEqual(signs(at), []);
+  act(() => root.render(createElement(AddApp, { appChoices: later, browseApp: later, onPick: () => {}, onClose: () => {} })));
+  assert.deepEqual(signs(at), ['Looking for programs on your PC…']);
+  await act(async () => refuse(new Error('no')));
+  assert.deepEqual(signs(at), []);
+  const view = loadSetup('apps');
+  for (const looking of [true, false]) {
+    act(() => root.render(createElement(YourApps, { view, busy: false, looking, post: () => {}, scan: () => {}, onAdd: () => {} })));
+    assert.deepEqual(signs(at), looking ? ['Looking for your apps…'] : []);
+  }
+  act(() => root.unmount());
+  host.remove();
 });

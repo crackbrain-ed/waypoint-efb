@@ -3,6 +3,7 @@ import type { SetupPost } from '../answer.ts';
 import type { AppMoment, AppRow, SetupView } from '../state.ts';
 import { Icon } from './Icon.tsx';
 import { Select } from './Select.tsx';
+import { Reading } from './Reading.tsx';
 import { ToolTile } from './ToolTile.tsx';
 
 const states: Record<AppRow['state'], string> = {
@@ -156,7 +157,7 @@ export function YourApps({ view, busy, looking, post, scan, onAdd }: {
         )}
       </div>
       {!apps.canChange && <p className="wp-inline-note"><Icon name="info" />Changes are made on the PC.</p>}
-      {looking && <p className="wp-inline-note" role="status"><Icon name="search" />Looking for your apps...</p>}
+      {looking && <Reading id="apps" />}
       {!apps.simListReadable && <p className="wp-inline-note"><Icon name="info" />wayPoint can't tell which apps the sim starts itself.</p>}
       {apps.groups.map((group) => (
         <div role="group" aria-labelledby={`apps-${group.id}`} key={group.id}>

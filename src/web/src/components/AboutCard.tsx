@@ -5,6 +5,7 @@ import { DOWNLOAD, updateWords } from '../update.ts';
 import { formatTime } from '../viewModel.ts';
 import { Icon } from './Icon.tsx';
 import { wordsOf } from './PinFields.tsx';
+import { Reading } from './Reading.tsx';
 import { BUILD, REPO, VERSION } from '../version.ts';
 
 const links: [string, string][] = [
@@ -50,7 +51,7 @@ function UpdateRow({ update, flying, onDevice, press }: { update: UpdateView; fl
         <>
           {update.checkedAt && <p className="wp-about__version">Last checked <span className="fx-mono">{formatTime(update.checkedAt)}</span></p>}
           {!onDevice && (
-            <button type="button" className="wp-button wp-button--sm" disabled={!!busy} onClick={() => void go('check')}>{busy === 'check' ? 'Checking…' : 'Check now'}</button>
+            <button type="button" className="wp-button wp-button--sm" disabled={!!busy} aria-busy={busy === 'check' || undefined} onClick={() => void go('check')}>{busy === 'check' ? <Reading id="update" inside /> : 'Check now'}</button>
           )}
         </>
       )}
