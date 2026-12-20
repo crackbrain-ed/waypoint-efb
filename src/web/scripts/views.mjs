@@ -420,6 +420,14 @@ export const views = [
   ['fly-jumpseat', fed('start-recent.json', '.fx-here__acts', both(flyAs('vamsysVatsim'), simAt('XEXC'), listed), airlineSays)],
   ...['working', 'unknown', 'refused', 'otherAirline'].map((at) => [`fly-jumpseat-${at}`,
     fed('start-recent.json', '.fx-here__says', both(flyAs('vamsysVatsim'), simAt('XEXC'), listed, (s) => ({ ...s, jumpseat: { at, icao: 'XEXC', ...(at === 'refused' && { says: 'An invented refusal.' }) } })), airlineSays)]),
+  // A booking is open in vAMSYS: with its route, without, and one of the flights picked.
+  ['fly-open-booking', fed('start-recent.json', '.fx-here__acts', both(flyAs('vamsysVatsim'), simAt('XEXC'), listed), { ...directory, '/api/airline/': fixture('airline/open-booking.json') })],
+  ['fly-open-booking-no-route', then(fed('start-recent.json', '.fx-here__acts', both(flyAs('vamsysVatsim'), listed),
+    { ...directory, '/api/airline/': { ...fixture('airline/open-booking.json'), open: { from: null, to: null, listName: 'Example Coast Airport', listCode: null } } }), async (page) => {
+    await page.until(`!!document.querySelector('.fx-list [role="radio"]')`, "the airline's flights");
+    await page.evaluate(`document.querySelector('.fx-list [role="radio"]').click()`);
+    await sleep(300);
+  })],
   // The reading sign: the airline's flights, its events; in a button it is fly-simbrief-checking.
   ['fly-reading', fed('start-recent.json', '.fx-row--connect .wp-reading__ring', both(flyAs('vamsysVatsim'), listed), airlineWith({ at: 'reading', readAt: null, from: null, flights: [] }))],
   // The flight's aircraft were not given, and nothing reads them: the press that does.

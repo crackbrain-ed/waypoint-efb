@@ -22,6 +22,8 @@ public sealed class FakeBookingPages(string folder, string mode, Func<DateTimeOf
         "changed", "silent", "robot", "signed-out-later", "no-answer",
         // For reading the airline's lists.
         "two-pages", "no-flights", "list-changed", "very-long", "no-from", "no-list-zone", "fleet-booked", "no-times",
+        // A booking is open: the menu in its real shape, folded away.
+        "open-booking",
         // For the jumpseat, which "elsewhere" offers as the real page does.
         "jumpseat-none", "jumpseat-two", "jumpseat-slow", "jumpseat-charge", "jumpseat-field", "jumpseat-submits", "jumpseat-booked",
         "jumpseat-no-button", "jumpseat-there", "jumpseat-silent", "jumpseat-refused", "jumpseat-lost", "jumpseat-no-from", "jumpseat-airline"];
@@ -116,6 +118,7 @@ public sealed class FakeBookingPages(string folder, string mode, Func<DateTimeOf
                 made(Number, now().AddSeconds(15));
                 return Results.Redirect(Center + "/booking/" + Number);
             });
+            web.MapGet(Center + "/booking", (HttpContext c) => Page(c, "booking-open.html"));
             web.MapGet(Center + "/booking/{number}", (HttpContext c) => Page(c, "booking.html"));
             web.MapGet("/phoenix/events", (HttpContext c) => Signed() ?? EventsList(c));
             web.MapGet("/phoenix/events/{id}", (HttpContext c, string id) => Signed() ?? EventPage(c, id));
@@ -141,7 +144,7 @@ public sealed class FakeBookingPages(string folder, string mode, Func<DateTimeOf
         if (mode == "changed") return Results.Redirect(Center + "/overview");
         var away = mode == "elsewhere" || mode.StartsWith("jumpseat", StringComparison.Ordinal);
         // Nothing on the page says the airport once the jumpseat is made.
-        var columns = mode != "no-from" && !(mode == "jumpseat-no-from" && _landed is not null);
+        var columns = mode is not ("no-from" or "open-booking") && !(mode == "jumpseat-no-from" && _landed is not null);
         if (mode is "jumpseat-airline" or "other-airline") Interlocked.Increment(ref _lists);
         // "there": the pilot was moved since the list was read first.
         var here = _landed ?? (!away || (mode == "jumpseat-there" && Interlocked.Increment(ref _lists) > 1) ? "XEXA" : "XEXC");
@@ -174,9 +177,10 @@ public sealed class FakeBookingPages(string folder, string mode, Func<DateTimeOf
         var size = pages > 1 ? "<label>Per page <select><option>25</option><option>50</option></select></label>" : "";
         var next = page < pages ? $"<button type=\"button\" rel=\"next\" hidden>Next</button><a aria-label=\"Next\" href=\"{Center}/routes?page={page + 1}\">›</a>" : "";
         return Page(context, "routes.html", away ? JumpseatScript : "", ("{open}", mode == "booked" ? "Additional Booking" : ""), ("{size}", size),
-            ("{heading}", !columns && away ? "" : here == "XEXA" ? "From Example Field" : "From Example Coast Airport"),
+            ("{heading}", mode == "open-booking" ? "<span>From Example Coast Airport</span> <span>UTC</span>" : !columns && away ? "" : here == "XEXA" ? "From Example Field" : "From Example Coast Airport"),
             // The only place with the airport's code.
             ("{menu}", (columns ? $"<a id=\"from\" href=\"{Center}/routes\">Flights From {here}</a>" : "")
+                + (mode == "open-booking" ? $"<div hidden><a href=\"{Center}/booking\"><i></i><span>View Booking</span></a><a href=\"{Center}/routes\"><i></i><span>Additional Booking</span></a></div>" : "")
                 + (mode == "jumpseat-booked" ? $"<a href=\"{Center}/booking\">View Booking</a>" : "")),
             ("{jump}", mode is "jumpseat-booked" or "jumpseat-no-button" ? "" : "<button type=\"button\" id=\"jump\">Jumpseat</button>"),
             ("{box}", away ? File.ReadAllText(Path.Combine(folder, "jumpseat.html")).Replace("{here}", here)
