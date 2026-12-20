@@ -13,6 +13,7 @@ using WayPoint.Core.Replay;
 using WayPoint.Core.Setup;
 using WayPoint.Core.Sim;
 using WayPoint.Core.Starting;
+using WayPoint.Core.VPilot;
 using static WayPoint.Tests.Support;
 
 namespace WayPoint.Tests;
@@ -483,6 +484,51 @@ public sealed class WiringTests : IDisposable
     [InlineData("fake", "nonsense")]
     public void Starting_goes_with_the_fake_source_and_a_known_name(string sim, string name) => Assert.Throws<OptionsException>(() =>
         AppOptions.Parse(["--sim", sim, "--fixture", ExamplePath, "--starting", name]));
+
+    [Theory]
+    [InlineData("real", "--vpilot-drop", "60")]
+    [InlineData("real", "--drop-plan", "gone")]
+    [InlineData("fake", "--drop-plan", "nonsense")]
+    [InlineData("fake", "--vpilot-drop", "-1")]
+    public void The_dropped_connection_goes_with_the_fake_source_and_a_known_name(string sim, string name, string value) => Assert.Throws<OptionsException>(() =>
+        AppOptions.Parse(["--sim", sim, "--fixture", ExamplePath, name, value]));
+
+    [Theory]
+    [InlineData("kept", true, "XAAAB XAAAC XAAAD XAAAE")]
+    [InlineData("gone", true, null)]
+    [InlineData("other", true, "XAAAB XZZZZ XAAAE")]
+    [InlineData("unreadable", false, null)]
+    public async Task The_scripted_connection_drops_once_and_shows_the_plan_asked_for_after_the_reconnect(string plan, bool read, string? route)
+    {
+        var source = new PumpedSource();
+        source.Hand.Advance(Example().StartUtc - source.Hand.GetUtcNow());
+        var s = Services.Build(AppOptions.Parse(["--sim", "fake", "--fixture", ExamplePath, "--data", _folder.Path, "--vpilot-drop", "60", "--drop-plan", plan]),
+            Example(), _ => { }, source);
+        s.Settings.Save(Plans.Off with { ConnectForMe = true });
+        s.VatsimStarted!(source.Hand.GetUtcNow());
+        s.VPilot.Listen(true);
+        source.Hand.Advance(TimeSpan.FromSeconds(50));
+        async Task<VatsimRead<NetworkFeed>> Feed()
+        {
+            source.Hand.Advance(TimeSpan.FromSeconds(10));
+            return await s.Vatsim.ReadFeedAsync(default);
+        }
+        async Task<NetworkPilot?> Pilot() => (await Feed() as VatsimRead<NetworkFeed>.Got)?.Value.Pilots.FirstOrDefault(p => p.Cid == "9000001");
+
+        var ask = new VPilotCommand(true, "XAMPLE1", "XTWN");
+        await s.VPilot.SendAsync(ask, default);
+        await VPilotHostTests.Until(() => Task.FromResult(s.VPilot.State is VPilotState.Connected));
+        Assert.Equal("XAAAB XAAAC XAAAD XAAAE", (await Pilot())?.Plan?.Route);
+        source.Hand.Advance(TimeSpan.FromSeconds(60));
+        Assert.IsType<VPilotState.Disconnected>(s.VPilot.State);
+        Assert.Null(await Pilot());
+        await s.VPilot.SendAsync(ask, default);
+        await VPilotHostTests.Until(() => Task.FromResult(s.VPilot.State is VPilotState.Connected));
+        Assert.Equal(read, await Feed() is VatsimRead<NetworkFeed>.Got);
+        if (read) Assert.Equal(route, (await Pilot())!.Plan?.Route);
+        source.Hand.Advance(TimeSpan.FromSeconds(600));
+        Assert.IsType<VPilotState.Connected>(s.VPilot.State);
+    }
 
     /// <summary>A tool's picture is its maker's: it is read on the pilot's PC and never stored here.</summary>
     [Fact]

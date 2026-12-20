@@ -1,15 +1,17 @@
 using WayPoint.Core.Network;
 using WayPoint.Core.Notifications;
+using WayPoint.Core.Plans;
 using WayPoint.Core.Recording;
 using WayPoint.Core.Setup;
 using WayPoint.Core.Sim;
+using WayPoint.Core.Stages;
 using WayPoint.Core.VPilot;
 
 namespace WayPoint.Core.Session;
 
 /// <summary>
-/// What controllers send the pilot, the ATC online on the route, and a connection to VATSIM that ended in flight. All of it
-/// in memory only.
+/// What controllers send the pilot, the ATC online on the route, and a connection to VATSIM that ended without wayPoint's
+/// doing. In memory only, but for the record of that end: it is a time away nobody asked for (FlightSession.Away.cs).
 /// </summary>
 public sealed partial class FlightSession
 {
@@ -20,6 +22,11 @@ public sealed partial class FlightSession
     private string? _offAlert;
     /// <summary>When wayPoint last asked vPilot to disconnect.</summary>
     private DateTimeOffset? _askedOffAt;
+    /// <summary>What the last feed with the pilot under the flight's callsign showed, and the type vPilot connected with.</summary>
+    private (AwayPlan? Plan, string? Squawk, bool Differed)? _lastOnline;
+    private string? _lastType;
+    /// <summary>The flight taken up from the file, until its connection was looked at once.</summary>
+    private string? _takenUp;
 
     /// <summary>A connection is made with the SELCAL of the plan. Off until vPilot's form for it is proven.</summary>
     public bool PassSelcal { get; set; }
@@ -29,7 +36,7 @@ public sealed partial class FlightSession
     {
         Alerts.Clear();
         _messages.Clear();
-        (_off, _offAlert) = (new(), null);
+        (_off, _offAlert, _lastOnline, _lastType) = (new(), null, null, null);
         (_atc, _atcWatch, _atcLookedAt) = (null, null, null);
         _away = new();
     }
@@ -50,8 +57,8 @@ public sealed partial class FlightSession
         var ahead = new AtcAhead(sectors, [.. network.Controllers.Select(sectors.Place).OfType<Station>()], Plan?.Picked,
             sample?.Latitude, sample?.Longitude, sample?.GroundSpeedKt, times.TakeOff is null);
         _atc = ahead.View;
-        // Away has its own alerts: a station is not told twice.
-        if (OffVatsimAway) _atcWatch = null;
+        // Away has its own alerts: a station is not told twice. Nobody went away when the connection ended by itself.
+        if (OffVatsimAway && AwayOf(flight) is { Unasked: false }) _atcWatch = null;
         else (_atcWatch ??= new(Alerts)).Look(ahead, times.OffBlocks is not null || (sample is not null && FlightPresence.InAir(sample)), network.FeedAt!.Value, now);
     }
 
@@ -65,8 +72,18 @@ public sealed partial class FlightSession
     private StoredFlight? FlownOnVatsim =>
         _flight is { Status: FlightStatus.Open, Start: { } start } flight && Tools.Online(start.Scenario) && Settings.Vatsim is not null ? flight : null;
 
+    private static bool BeforeOffBlocks(StoredFlight flight) => flight.Stages.All(s => s.Stage is null or FlightStage.Prepare);
+
+    private static bool HasLanded(StoredFlight flight) => flight.Stages.Any(s => s.Stage == FlightStage.TaxiIn);
+
+    /// <summary>
+    /// Before off blocks only while neither the filing nor the connect is still asked for: those asks are the way then. After
+    /// landing only while the aircraft is seen moving: parked, the pilot disconnects.
+    /// </summary>
     private bool MayTellOff(DateTimeOffset now) =>
-        FlownOnVatsim is { } flight && !OffVatsimAway && FlightFigures.Times(flight.Stages).OffBlocks is not null && !(now - _askedOffAt <= OwnDisconnect);
+        FlownOnVatsim is { } flight && !OffVatsimAway && _detector?.Stage != FlightStage.OnStand && !(now - _askedOffAt <= OwnDisconnect)
+        && (!BeforeOffBlocks(flight) || Plan is { } plan && plan.StateOf(AskId.SubmitFiling) is not (null or "open") && plan.StateOf(AskId.Connect) != "open")
+        && (!HasLanded(flight) || LoadedSample(now)?.GroundSpeedKt >= 1);
 
     /// <summary>False when there is no flight on VATSIM to show it on.</summary>
     public bool MessageArrived(AtcSaid said, DateTimeOffset now)
@@ -99,17 +116,42 @@ public sealed partial class FlightSession
     private void FollowAtc(VPilotState link, DateTimeOffset now)
     {
         PruneMessages(now);
-        if (FlownOnVatsim is null) _off = new();
-        else _off.Look(link, Plan?.Picked?.Callsign, MayTellOff(now), now);
+        if (FlownOnVatsim is not { } flight) _off = new();
+        else
+        {
+            TakeUp(flight);
+            if (VPilotHandling.Ours(link, Plan?.Picked?.Callsign)) _lastType = ((VPilotState.Connected)link).Type;
+            _off.Look(link, Plan?.Picked?.Callsign, MayTellOff(now), now);
+            Unasked(flight);
+        }
+        // Seen: an end after the next connect is not wayPoint's any more.
+        if (link is VPilotState.Disconnected) _askedOffAt = null;
         TellOff();
+    }
+
+    /// <summary>Once after a restart, before a feed changes the file's rows: a connection that ended while wayPoint was closed is an end too.</summary>
+    private void TakeUp(StoredFlight flight)
+    {
+        if (_takenUp != flight.Id || _rowsUnread) return;
+        _takenUp = null;
+        if (AwayOf(flight) is null && !HasLanded(flight) && flight.External.All(r => r.Kind != "vatsimDisconnected")
+            && NetworkFlow.ConnectedAs(flight.External) is { } callsign && callsign.Equals(Plan?.Picked?.Callsign, StringComparison.OrdinalIgnoreCase)) _off.Assume();
     }
 
     private void FeedSeen(bool online, DateTimeOffset readAt, DateTimeOffset now)
     {
-        if (FlownOnVatsim is null || OffVatsim.Knows(_link)) return;
+        if (FlownOnVatsim is not { } flight) return;
+        var ours = online && Plan?.Picked is { Callsign: { } callsign } && callsign.Equals(Network!.NetworkCallsign, StringComparison.OrdinalIgnoreCase);
+        if (ours) _lastOnline = (AwayPlan.Of(Network!.OwnPlan), Network.AssignedSquawk, Differs(Network.OwnPlan));
+        if (OffVatsim.Knows(_link)) return;
+        // On the stand another callsign is the flight before: its end is no end of this one.
+        if (online && !ours && BeforeOffBlocks(flight)) return;
         _off.Feed(online, readAt, MayTellOff(now));
+        Unasked(flight);
         TellOff();
     }
+
+    private bool Differs(Filing? seen) => seen is not null && Plan?.Picked is { } picked && FilingComparison.Judge(picked, seen).State == "differs";
 
     private void TellOff()
     {
@@ -117,7 +159,9 @@ public sealed partial class FlightSession
         if (id == _offAlert) return;
         if (_offAlert is { } was) Alerts.Drop(was);
         _offAlert = id;
-        if (_off.Since is { } since)
-            Alerts.Raise(new(id!, ToastKind.OffVatsim, "You are off VATSIM", $"The connection ended at {since.UtcDateTime:HH:mm}Z. wayPoint can't tell why.", since));
+        if (_off.Since is not { } since) return;
+        var body = _off.Assumed ? "Can't tell since when: wayPoint was closed." : $"The connection ended at {since.UtcDateTime:HH:mm}Z. wayPoint can't tell why.";
+        Alerts.Raise(new(id!, ToastKind.OffVatsim, "You are off VATSIM",
+            AwayOf(_flight) is { Unasked: true } ? $"{body} Reconnect or stay off on the flight page." : body, since));
     }
 }

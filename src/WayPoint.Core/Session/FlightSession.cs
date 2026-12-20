@@ -552,7 +552,7 @@ public sealed partial class FlightSession
         if (unfinished is not { } flight) return;
         var saved = flight.LastSavedAt ?? flight.StartedAt;
         _recorder.Begin(flight, saved, stored: true);
-        _flight = flight;
+        (_flight, _takenUp) = (flight, flight.Id);
         // A retry not yet used does not outlive the run: after a restart only a new "Try again" may press.
         if (flight.State.Booking is { RetryAt: not null } retry)
         {
@@ -1445,7 +1445,7 @@ public sealed partial class FlightSession
             OffSince = _off.View(quiet),
             Atc = AtcView(now),
             CanStepAway = MayLeave(now),
-            Away = AwayViewOf(flight, now),
+            Away = AwayViewOf(flight, quiet, now),
             Twin = TwinOf(flight.Id),
             SimBriefProfile = flight is { Status: FlightStatus.Open, State.Pick: { Airframe: { } id } pick } ? pick.ProfileName ?? id : null,
         };

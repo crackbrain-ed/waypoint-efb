@@ -612,6 +612,14 @@ export interface AwayView {
   line: string | null; button: string | null; fileByHand: boolean; notSaved: boolean;
   /** The pilot files it themselves in this return. */
   byHand: boolean;
+  /** The connection ended without wayPoint's doing. */
+  unasked?: boolean;
+  /** The pilot stays off it. */
+  quiet?: boolean;
+  /** Nothing can be asked of vPilot, and why. */
+  noPlugin?: boolean; why?: string | null;
+  /** It ended while wayPoint was closed. */
+  sinceUnknown?: boolean;
 }
 
 /** One message of a controller (WayPoint.Core/VPilot/AtcMessages.cs). */

@@ -11,14 +11,13 @@ export interface AwayBar {
   /** wayPoint is at it: nothing is wanted, whatever the pilot may press. */
   waits?: boolean;
   copies?: [string, string | null][];
-  /** A line only, as the bar is without anything to do. */
+  /** A line only, as the bar is without anything to do. Its press stands small beside it. */
   quiet?: true;
 }
 
 const AIRLINE = 'Your airline may not count time off VATSIM.';
 const MYSELF = 'File it myself', LOOK = 'Look at myVATSIM';
 const press = (words: string, name: Extract<PlanPost, { type: 'away' }>['press']): AwayPressed => ({ words, what: { type: 'away', press: name } });
-const stayAway = [press('Stay away', 'cancel')];
 const stayConnected = [press('Stay connected', 'stay')];
 const carryOn = press('Carry on without it', 'end');
 const connectNow = press('Connect now', 'connect');
@@ -41,11 +40,32 @@ function ahead(s: Snapshot, away: AwayView): string {
   return [away.here && `${away.here.callsign} is online where you are`, tod, station].filter(Boolean).join(' · ');
 }
 
+/** The connection ended without wayPoint's doing, or the pilot chose to stay off it. */
+function unaskedBar(away: AwayView, airline: string | false): AwayBar {
+  const off = away.sinceUnknown ? 'Off VATSIM' : `Off VATSIM since ${formatTime(away.since)}`;
+  if (away.quiet) return { title: off, line: `${off}. You chose to stay off.`, main: press('Reconnect', 'back'), quiet: true };
+  const asks = { main: press('Reconnect', 'back'), others: [press('Stay off', 'stay')] };
+  const unsaved = away.notSaved && "wayPoint can't save this, so it did not connect.";
+  if (away.observer) return {
+    title: `vPilot is connected as ${away.observer}, not ${away.callsign}`,
+    line: sentences(unsaved, 'wayPoint does not count that as this flight. Reconnect asks again before it ends that connection.'), ...asks,
+  };
+  return {
+    title: away.sinceUnknown ? "Off VATSIM. Can't tell since when: wayPoint was closed." : off,
+    line: sentences(unsaved, "wayPoint can't tell why the connection ended.", ...(away.noPlugin
+      ? [away.why, 'Reconnect checks who is online, then shows what to enter in vPilot.']
+      : [`Reconnect connects vPilot as ${away.callsign} and looks for your flight plan.`,
+        away.fileByHand ? 'If it is gone, you file it yourself.' : "If it is gone, wayPoint files SimBrief's plan once."]), airline),
+    ...asks,
+  };
+}
+
 export function awayBar(s: Snapshot): AwayBar | null {
   const away = s.flight?.away;
   if (!away) return null;
   const airline = isAirline(s.flight!.start?.scenario) && AIRLINE;
-
+  const stayAway = [press(away.unasked ? 'Stay off' : 'Stay away', 'cancel')];
+  const before = away.unasked ? 'Before the connection ended it read' : 'When you left it read';
   const back = `Back on VATSIM as ${away.callsign}`;
   // The pilot's own page, for as long as the filing is theirs.
   const mine = away.byHand ? myself : undefined;
@@ -61,7 +81,7 @@ export function awayBar(s: Snapshot): AwayBar | null {
     case 'leaveByHand': return {
       title: 'Disconnect in vPilot', line: 'vPilot did not disconnect. wayPoint will see it when you have.', others: stayConnected,
     };
-    case 'away': return {
+    case 'away': return away.unasked ? unaskedBar(away, airline) : {
       title: `Away, offline since ${formatTime(away.since)}`,
       line: sentences(away.notSaved && "wayPoint can't save this, so it did not connect.", ahead(s, away),
         airline && Date.parse(s.now) - Date.parse(away.since) < 60000 && `· ${airline}`),
@@ -69,7 +89,7 @@ export function awayBar(s: Snapshot): AwayBar | null {
     };
     case 'checking': return { title: 'Checking VATSIM', line: 'Looking who is online here.' };
     case 'taken': return {
-      title: `${away.callsign} is already online, flown by someone else`, line: "Press I'm back again when it is free.",
+      title: `${away.callsign} is already online, flown by someone else`, line: `Press ${away.unasked ? 'Reconnect' : "I'm back"} again when it is free.`,
       main: press('Connect anyway', 'connect'), others: stayAway,
     };
     case 'connectedAs': return {
@@ -99,11 +119,12 @@ export function awayBar(s: Snapshot): AwayBar | null {
     };
     case 'planWaits': return { title: back, line: 'A plan is filed, not attached yet.', main: mine, others: [carryOn], waits: true };
     case 'planChanged': return {
-      title: 'Your flight plan on VATSIM has changed', line: `It now reads ${away.mine}. When you left it read ${away.theirs}.`,
+      title: 'Your flight plan on VATSIM has changed', line: `It now reads ${away.mine}. ${before} ${away.theirs}.`,
       main: press('Keep this plan', 'keep'), others: [away.fileByHand ? myself : mine ?? fileAgain],
     };
     case 'planGone': return {
-      title: 'Your flight plan is no longer on VATSIM', line: `When you left it read ${away.mine}. SimBrief's plan says ${away.theirs}.`, main: fileAgain, others: [myself, carryOn],
+      title: 'Your flight plan is no longer on VATSIM',
+      line: away.mine ? `${before} ${away.mine}. SimBrief's plan says ${away.theirs}.` : `SimBrief's plan says ${away.theirs}. File SimBrief's plan files it once.`, main: fileAgain, others: [myself, carryOn],
     };
     case 'planByHand': return { title: 'Your flight plan is no longer on VATSIM', line: 'wayPoint does not file this one. It will see yours.', main: myself, others: [carryOn] };
     case 'filing': return {

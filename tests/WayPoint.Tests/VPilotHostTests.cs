@@ -240,6 +240,52 @@ public sealed class VPilotHostTests
     }
 
     [Fact]
+    public async Task A_dropped_connection_comes_back_by_one_press_and_by_no_press_from_a_locked_device()
+    {
+        await using var run = await Run.Start();
+        await run.Filed();
+        await run.Turns(1);
+        await run.Counting("connect");
+        await run.Host.Ok($"/api/flights/{run.Id}/vpilot/stop", new { round = (await run.Round("connect"))!.Value });
+        run.VPilot.Say(new VPilotState.Connected("XAMPLE1", "XTWN"));
+        run.Vatsim.Connected = run.Vatsim.Filed;
+        await run.Sim(1450);
+        await run.Turns(1);
+        var flight = async () => (await run.Host.State()).GetProperty("flight");
+        var says = (string step) => Until(async () => (await flight()).TryGetProperty("away", out var away) && Text(away, "step") == step);
+        run.VPilot.Say(new VPilotState.Disconnected());
+        await says("away");
+        Assert.True((await flight()).GetProperty("away").GetProperty("unasked").GetBoolean());
+        await run.Turns(30);
+        Assert.Empty(run.VPilot.Sent);
+
+        // Every press needs the unlocked page.
+        var pin = Pins.NewPin();
+        await run.Host.Lock.SetAsync(pin, null, null);
+        run.Host.Lock.LockAll();
+        foreach (var press in new[] { "back", "connect", "file", "stay" })
+        {
+            using var refused = await run.Host.Http.PostAsync($"/api/flights/{run.Id}/away/{press}", null);
+            Assert.Equal(System.Net.HttpStatusCode.Unauthorized, refused.StatusCode);
+        }
+        using var opened = await run.Host.Http.PostAsJsonAsync("/api/lock/unlock", new { pin = pin });
+        var token = (await opened.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("token").GetString()!;
+        run.Host.Http.DefaultRequestHeaders.Add("X-WayPoint-Token", token);
+        await run.Turns(5);
+        Assert.Empty(run.VPilot.Sent);
+
+        run.Vatsim.Connected = null;
+        await run.Host.Ok($"/api/flights/{run.Id}/away/back");
+        await run.Host.PollNetwork();
+        await run.Turns(1);
+        await Until(() => Task.FromResult(run.VPilot.State is VPilotState.Connected));
+        await run.Turns(1);
+        await says("lookingForPlan");
+        Assert.Equal([new VPilotCommand(true, "XAMPLE1", "XTWN")], run.VPilot.Sent);
+        Assert.DoesNotContain(run.Host.Log, line => line.Contains("XAMPLE1"));
+    }
+
+    [Fact]
     public async Task The_briefing_still_shows_when_the_connect_ask_came_before_loading_was_done()
     {
         await using var run = await Run.Start();
@@ -261,7 +307,7 @@ public sealed class VPilotHostTests
 
     private static string Text(JsonElement ask, string name) => ask.GetProperty(name).GetString()!;
 
-    private static async Task Until(Func<Task<bool>> done)
+    internal static async Task Until(Func<Task<bool>> done)
     {
         for (var i = 0; i < 400; i++, await Task.Delay(25))
             if (await done()) return;

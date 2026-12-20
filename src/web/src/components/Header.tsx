@@ -83,7 +83,7 @@ export function Header({ snapshot, toolsOpen, onTools, onTrack }: {
     <div className="wp-flight-header__id">
       {flight?.plan?.callsign && <span className="wp-flight-header__callsign">{flight.plan.callsign}</span>}
       {meta && <span className="wp-flight-header__meta">{meta}</span>}
-      <NetworkBadge since={flight?.away?.offline ? flight.away.since : undefined} network={flight?.away?.offline ? 'away' : flight?.network?.state ?? (isOnline(flight?.start?.scenario) ? 'unknown' : 'offline')} />
+      <NetworkBadge since={flight?.away?.offline && !flight.away.unasked ? flight.away.since : undefined} network={flight?.away?.offline ? flight.away.unasked ? 'notConnected' : 'away' : flight?.network?.state ?? (isOnline(flight?.start?.scenario) ? 'unknown' : 'offline')} />
       {onTrack && (
         <button type="button" className="wp-button wp-button--ghost wp-button--sm" onClick={onTrack}>
           <Icon name="external" />Track on VATSIM Radar

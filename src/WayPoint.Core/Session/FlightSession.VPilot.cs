@@ -26,6 +26,8 @@ public sealed partial class FlightSession
     {
         if (_rowsUnread || !Settings.ConnectForMe || _flight is not { } flight || Plan is not { } plan || plan.FlightId != flight.Id
             || !Tools.Online(plan.Start.Scenario)) return null;
+        // Off VATSIM, with the pilot asked: no countdown beside that.
+        if (flight.Status == FlightStatus.Open && AwayOf(flight) is { Unasked: true }) return null;
         if (_vpilot?.FlightId != flight.Id)
             _vpilot = new(flight.Id, flight.State.VPilot?.ConnectUsedAt is not null, flight.State.VPilot?.DisconnectUsedAt is not null);
         return _vpilot;

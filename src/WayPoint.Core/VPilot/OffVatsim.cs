@@ -2,18 +2,26 @@ namespace WayPoint.Core.VPilot;
 
 /// <summary>
 /// Whether one flight's connection to VATSIM ended, as the plugin says or, without one, as two feeds in a row show it.
-/// An end that may not be told (before off blocks, wayPoint's own disconnect) is passed over for good.
+/// An end that may not be told (parked after landing, wayPoint's own disconnect) is passed over for good.
 /// </summary>
 public sealed class OffVatsim
 {
     /// <summary>VATSIM's data still shows a pilot for a while after the connection ended.</summary>
     private static readonly TimeSpan FeedLag = TimeSpan.FromSeconds(60);
 
-    private bool _connected, _shown;
+    private bool _connected, _shown, _absentMay;
     private DateTimeOffset? _feed, _absent;
+    /// <summary>The last end, told or passed over.</summary>
+    private DateTimeOffset? _ended;
 
     /// <summary>Null while connected, and while nothing is known of an end.</summary>
     public DateTimeOffset? Since { get; private set; }
+
+    /// <summary>The connection is known from the file only: when it ended can't be told.</summary>
+    public bool Assumed { get; private set; }
+
+    /// <summary>After a restart: the file says the flight was connected.</summary>
+    public void Assume() => (_connected, Assumed) = (true, true);
 
     /// <summary>A plugin is attached: its word counts, not the feed's.</summary>
     public static bool Knows(VPilotState link) => link is VPilotState.Connected or VPilotState.Disconnected;
@@ -26,12 +34,12 @@ public sealed class OffVatsim
         {
             // An observer connection flies nothing.
             case VPilotState.Connected { Type: not null }:
-                Since = null;
+                (Since, _ended, Assumed) = (null, null, false);
                 _connected = VPilotHandling.Ours(link, callsign);
                 break;
             case VPilotState.Disconnected when _connected:
                 _connected = false;
-                if (may) End(now);
+                End(now, may);
                 break;
         }
     }
@@ -45,22 +53,27 @@ public sealed class OffVatsim
         if (online)
         {
             _absent = null;
-            if (Since is { } since && readAt - since <= FeedLag) return;
-            (Since, _connected) = (null, true);
+            if (_ended is { } ended && readAt - ended <= FeedLag) return;
+            (Since, _ended, _connected, Assumed) = (null, null, true, false);
         }
         else if (_connected)
         {
             if (_absent is not { } first)
             {
-                _absent = readAt;
+                (_absent, _absentMay) = (readAt, may);
                 return;
             }
             (_connected, _absent) = (false, null);
-            if (may) End(first);
+            // It ended at the first: what is allowed by the second does not count.
+            End(first, may && _absentMay);
         }
     }
 
-    private void End(DateTimeOffset at) => (Since, _shown) = (at, false);
+    private void End(DateTimeOffset at, bool may)
+    {
+        _ended = at;
+        if (may) (Since, _shown) = (at, false);
+    }
 
     /// <param name="quiet">A critical phase: only what was shown before it.</param>
     public DateTimeOffset? View(bool quiet)
