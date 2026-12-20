@@ -210,6 +210,7 @@
     <li><a href="#round15">Motion</a></li>
     <li><a href="#round16">Tools start</a></li>
     <li><a href="#events">Events</a></li>
+    <li><a href="#jumpseat">Jumpseat</a></li>
     <li><a href="#icons">Icons</a></li>
   </ul>
 
@@ -3157,6 +3158,29 @@
         </figure>
       </div>
     </section></div>
+  </section>
+
+  <section class="g-section" id="jumpseat">
+    <h2>Jumpseat</h2>
+    <p>In the row of Fly that says where the airline has the pilot (<code>.fx-here</code>): shown when the aircraft is at another airport than vAMSYS says. One press names the airport it goes to; nothing is pressed in vAMSYS without it. Under the row: <code>p.fx-here__warn</code> for the two airports, <code>p.fx-here__says</code> for what wayPoint does or found, <code>div.fx-here__acts</code> for the presses. Invented airports only.</p>
+
+    <div class="g-sub g-sub--first">Offer · where the aircraft stands, or where the pilot landed last</div>
+    <div class="g-panel" style="max-width: 460px; display: grid; gap: var(--space-5)">
+      <div class="fx-here" role="group" aria-label="Where your airline has you"><span class="wp-icon-tile"><svg class="wp-icon" aria-hidden="true"><use href="#i-map-pin"/></svg></span><div class="fx-here__main"><span class="fx-here__cap">Example Air has you at</span><span class="fx-here__apt"><b>XEXB</b><span class="wp-airport__name">Sampleville</span></span></div><span class="fx-here__src"><b>from vAMSYS</b>read 10:02Z</span><p class="fx-here__warn" role="status"><svg class="wp-icon" aria-hidden="true"><use href="#i-mismatch"/></svg><span>vAMSYS has you at <b>XEXB</b>. Your aircraft stands at <b>XEXA</b>.</span></p><div class="fx-here__acts"><button type="button" class="wp-button wp-button--sm">Jumpseat to XEXA</button><button type="button" class="wp-button wp-button--sm wp-button--ghost">Another airport</button></div></div>
+      <div class="fx-here" role="group" aria-label="Where your airline has you"><span class="wp-icon-tile"><svg class="wp-icon" aria-hidden="true"><use href="#i-map-pin"/></svg></span><div class="fx-here__main"><span class="fx-here__cap">Example Air has you at</span><span class="fx-here__apt"><b>XEXB</b><span class="wp-airport__name">Sampleville</span></span></div><span class="fx-here__src"><b>from vAMSYS</b>read 10:02Z</span><p class="fx-here__warn" role="status"><svg class="wp-icon" aria-hidden="true"><use href="#i-mismatch"/></svg><span>vAMSYS has you at <b>XEXB</b>. You landed last at <b>XEXA</b>.</span></p><div class="fx-here__acts"><button type="button" class="wp-button wp-button--sm">Jumpseat to XEXA</button><button type="button" class="wp-button wp-button--sm wp-button--ghost">Another airport</button></div></div>
+    </div>
+
+    <div class="g-sub">Working, and done</div>
+    <div class="g-panel" style="max-width: 460px; display: grid; gap: var(--space-5)">
+      <div class="fx-here" role="group" aria-label="Where your airline has you"><span class="wp-icon-tile"><svg class="wp-icon" aria-hidden="true"><use href="#i-map-pin"/></svg></span><div class="fx-here__main"><span class="fx-here__cap">Example Air has you at</span><span class="fx-here__apt"><b>XEXB</b><span class="wp-airport__name">Sampleville</span></span></div><span class="fx-here__src"><b>from vAMSYS</b>read 10:02Z</span><p class="fx-here__says" role="status">Jumpseating to <b>XEXA</b> in vAMSYS…</p><div class="fx-here__acts"><button type="button" class="wp-button wp-button--sm wp-button--ghost">Show the window</button></div></div>
+      <div class="fx-here" role="group" aria-label="Where your airline has you"><span class="wp-icon-tile"><svg class="wp-icon" aria-hidden="true"><use href="#i-map-pin"/></svg></span><div class="fx-here__main"><span class="fx-here__cap">Example Air has you at</span><span class="fx-here__apt"><b>XEXA</b><span class="wp-airport__name">Exampleton</span></span></div><span class="fx-here__src"><b>from vAMSYS</b>read 10:02Z</span><p class="fx-here__says" role="status">vAMSYS has you at <b>XEXA</b> now.</p></div>
+    </div>
+
+    <div class="g-sub">Not done, or not known: the sentence says what happened, and there is always a press. While the result is not known, Jumpseat is not offered</div>
+    <div class="g-panel" style="max-width: 460px; display: grid; gap: var(--space-5)">
+      <div class="fx-here" role="group" aria-label="Where your airline has you"><span class="wp-icon-tile"><svg class="wp-icon" aria-hidden="true"><use href="#i-map-pin"/></svg></span><div class="fx-here__main"><span class="fx-here__cap">Example Air has you at</span><span class="fx-here__apt"><b>XEXB</b><span class="wp-airport__name">Sampleville</span></span></div><span class="fx-here__src"><b>from vAMSYS</b>read 10:02Z</span><p class="fx-here__says" role="status">wayPoint pressed Submit but could not read where vAMSYS has you now. It will not press again before it knows.</p><div class="fx-here__acts"><button type="button" class="wp-button wp-button--sm">Read vAMSYS again</button><button type="button" class="wp-button wp-button--sm wp-button--ghost">Look at vAMSYS</button></div></div>
+      <div class="fx-here" role="group" aria-label="Where your airline has you"><span class="wp-icon-tile"><svg class="wp-icon" aria-hidden="true"><use href="#i-map-pin"/></svg></span><div class="fx-here__main"><span class="fx-here__cap">Example Air has you at</span><span class="fx-here__apt"><b>XEXB</b><span class="wp-airport__name">Sampleville</span></span></div><span class="fx-here__src"><b>from vAMSYS</b>read 10:02Z</span><p class="fx-here__says" role="status">vAMSYS offers no jumpseat to <b>XEXA</b>. Example Air may not serve it.</p><div class="fx-here__acts"><button type="button" class="wp-button wp-button--sm">Another airport</button><button type="button" class="wp-button wp-button--sm wp-button--ghost">Open vAMSYS</button></div></div>
+    </div>
   </section>
 
   <section class="g-section" id="icons">
