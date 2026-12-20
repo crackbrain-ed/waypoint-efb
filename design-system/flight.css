@@ -469,6 +469,7 @@ button.ol-chip:hover { background: var(--color-surface-raised); }
   @keyframes ol-run { from { transform: translateX(8px); } to { transform: translateX(44px); } }
 }
 @media (prefers-reduced-motion: reduce) { .ol-a-run { width: 76px; opacity: 0.5; } }
+:root[data-motion="reduced"] .ol-a-run { width: 76px; opacity: 0.5; }
 
 /* ---------- indicated airspeed, as a tape ---------- */
 .ol-g-ias { fill: var(--color-bg-sunken); fill-opacity: 0.55; stroke: var(--color-border-strong); stroke-width: var(--border-width); }

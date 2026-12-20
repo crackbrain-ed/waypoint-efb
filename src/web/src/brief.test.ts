@@ -53,6 +53,12 @@ test('as figures the same box has rows, storms stay amber, and at the stand they
   const stand = load('vatsim-ready');
   stand.setup.briefFigures = true;
   const also = [{ key: 'trip', icon: 'fuel', label: 'Trip fuel', value: '2,700 kg' }];
+  // The page's own first, then what they don't hold, with where that comes from.
+  const full = briefBox(stand, also)!;
+  assert.deepEqual([full.rows[0], full.rows.slice(1).map((r) => [r.icon, r.label, r.warn])], [also[0],
+    [['turbulence', 'Severe turbulence', true], ['storm', 'Thunderstorms', true], ['storm', 'Thunderstorms at XEXB', true]]]);
+  assert.ok(full.foot);
+  stand.flight!.brief!.rows = [];
   assert.deepEqual([briefBox(stand, also)!.rows, briefBox(stand, also)!.foot], [also, null]);
   // Nothing to show as figures: the lines stay.
   assert.ok(briefBox(stand, [])!.lines);
