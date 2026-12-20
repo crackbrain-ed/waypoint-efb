@@ -8,7 +8,6 @@ Bringing
 Bypassed
 Cancel
 Cancelling
-Choose
 Community
 Complete
 Connecting
@@ -184,6 +183,7 @@ booking
 bookings
 books
 bool
+box
 brake
 briefing
 broke
@@ -217,6 +217,7 @@ checked
 checking
 checks
 choices
+choose
 choosing
 chose
 chosen
@@ -304,7 +305,6 @@ duration
 during
 earlier
 eet
-either
 else
 elsewhere
 email
@@ -412,6 +412,7 @@ here
 hex
 history
 holds
+host
 hour
 hours
 href
@@ -448,6 +449,7 @@ job
 jpg
 jsonl
 jumpseat
+jumpseating
 keep
 keeping
 keeps
@@ -540,6 +542,7 @@ my
 myself
 name
 named
+names
 navigraph
 navlog
 need
@@ -669,6 +672,7 @@ reads
 ready
 real
 reason
+record
 recorded
 recording
 refresh
@@ -753,7 +757,6 @@ show
 showed
 shown
 shows
-side
 sight
 sign
 signed
@@ -813,6 +816,7 @@ tablets
 tailwind
 take
 taken
+takes
 tap
 taxi
 tell
@@ -839,6 +843,7 @@ tint
 title
 tmp
 to
+today
 together
 token
 told
@@ -858,6 +863,7 @@ tracks
 transponder
 tray
 tried
+tries
 true
 try
 trying
