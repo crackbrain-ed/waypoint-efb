@@ -1,0 +1,224 @@
+using WayPoint.Core.Booking;
+using static WayPoint.Tests.Support;
+
+namespace WayPoint.Tests;
+
+/// <summary>One jumpseat as pure looks, every way it can end before and after the press.</summary>
+public sealed class JumpseatStepsTests
+{
+    internal static readonly Uri Routes = new("https://airline.example/phoenix/flight-center/routes");
+    /// <summary>The route list with its Jumpseat button.</summary>
+    internal static readonly JumpseatLook List = new(true, 1, "airline.example", Routes.AbsolutePath, false, false, false, 1, false, false,
+        null, null, false, false, 0, 0, "", [], null, "XEXB");
+    internal static readonly JumpseatLook Box = List with { Box = true, Known = true, At = "XEXB", Chosen = "Select" };
+    /// <summary>The picker open, as the first touch lists it.</summary>
+    internal static readonly JumpseatLook Open = Box with { Search = true, Options = 2, Mark = "2:1" };
+    internal static readonly JumpseatLook Found = Open with { Options = 2, Matches = 1, Mark = "2:2" };
+    internal static readonly JumpseatLook Chosen = Box with { Chosen = "XEXA" };
+
+    private readonly JumpseatSteps _steps = new("XEXA", new BookingLimits());
+    private double _now;
+
+    /// <summary>The same look for so long; the first thing that follows from it.</summary>
+    private JumpseatNext For(double seconds, JumpseatLook? look, Uri? at = null)
+    {
+        for (var end = _now + seconds; _now <= end; _now += 0.5)
+            if (_steps.Look(look, at ?? Routes, 1, At(_now)) is not JumpseatNext.Nothing and var next)
+            {
+                _now += 0.5;
+                return next;
+            }
+        return new JumpseatNext.Nothing();
+    }
+
+    private void Acts(string what, JumpseatLook look) =>
+        Assert.Contains($"\"do\":\"{what}\"", Assert.IsType<JumpseatNext.Act>(For(5, look)).Command);
+
+    private void Stops(JumpseatAt at, JumpseatLook? look, double seconds = 12, bool show = false) =>
+        Assert.Equal(new JumpseatNext.Stop(at, show), For(seconds, look));
+
+    private void ToSearch()
+    {
+        Acts("box", List);
+        Acts("open", Box);
+        Acts("search", Open);
+    }
+
+    private void ToPress()
+    {
+        ToSearch();
+        Acts("choose", Found);
+        Assert.IsType<JumpseatNext.Press>(For(5, Chosen));
+        _steps.Pressing(Chosen);
+        _steps.PressMade(At(_now));
+    }
+
+    [Fact]
+    public void The_whole_way_clicks_each_thing_once_and_ends_with_the_pages_own_two_words()
+    {
+        ToPress();
+        Assert.IsType<JumpseatNext.Nothing>(For(2, Chosen));
+        Assert.Equal(new JumpseatNext.Answered(true, true, null), For(1, List with { Arrived = "XEXA", Menu = "XEXA" }));
+    }
+
+    [Fact]
+    public void An_airport_is_chosen_by_its_whole_code_and_never_as_the_first_of_the_list()
+    {
+        ToSearch();
+        // Others are listed, the first among them: nothing is chosen.
+        Stops(JumpseatAt.NotOffered, Open with { Options = 5, Mark = "5:9" });
+    }
+
+    [Fact]
+    public void Not_offered_is_never_said_while_the_airports_still_come()
+    {
+        ToSearch();
+        // The list as it was before the search, then a loading one, then none yet.
+        Assert.IsType<JumpseatNext.Nothing>(For(8, Open));
+        Assert.IsType<JumpseatNext.Nothing>(For(20, Open with { Options = 0, Mark = "0:0", Loading = true }));
+        Acts("choose", Found);
+    }
+
+    [Fact]
+    public void A_list_that_never_loads_says_no_airport_is_missing()
+    {
+        ToSearch();
+        Stops(JumpseatAt.NotLoaded, Open with { Options = 0, Mark = "0:0", Loading = true }, 70);
+    }
+
+    [Fact]
+    public void A_list_that_stays_empty_is_a_page_wayPoint_does_not_know()
+    {
+        Acts("box", List);
+        Acts("open", Box);
+        Acts("search", Box with { Search = true });
+        Stops(JumpseatAt.UnknownPage, Box with { Search = true }, show: true);
+    }
+
+    [Fact]
+    public void Two_airports_with_the_code_are_the_pilots_to_choose()
+    {
+        ToSearch();
+        Stops(JumpseatAt.Several, Found with { Matches = 2 }, show: true);
+    }
+
+    [Fact]
+    public void The_picker_must_show_the_airport_before_the_press()
+    {
+        ToSearch();
+        Acts("choose", Found);
+        Stops(JumpseatAt.UnknownPage, Box with { Chosen = "XEXD" }, show: true);
+    }
+
+    [Fact]
+    public void A_box_with_anything_unknown_is_never_pressed()
+    {
+        Acts("box", List);
+        Stops(JumpseatAt.UnknownPage, Box with { Known = false }, show: true);
+    }
+
+    [Fact]
+    public void A_box_that_changes_after_the_choice_is_never_pressed()
+    {
+        ToSearch();
+        Acts("choose", Found);
+        Stops(JumpseatAt.UnknownPage, Chosen with { Known = false }, show: true);
+    }
+
+    [Fact]
+    public void A_last_check_that_says_no_three_times_is_an_unknown_page()
+    {
+        ToSearch();
+        Acts("choose", Found);
+        for (var i = 0; i < 3; i++)
+        {
+            Assert.IsType<JumpseatNext.Press>(For(5, Chosen));
+            _steps.NotReady();
+        }
+        Stops(JumpseatAt.UnknownPage, Chosen, show: true);
+    }
+
+    [Fact]
+    public void Already_there_presses_nothing()
+    {
+        Acts("box", List);
+        Stops(JumpseatAt.AlreadyThere, Box with { At = "XEXA" });
+    }
+
+    [Fact]
+    public void A_booking_open_is_said_whether_or_not_the_button_is_there()
+    {
+        Stops(JumpseatAt.BookingOpen, List with { Booking = true, Buttons = 0 });
+        Assert.Equal(new JumpseatNext.Stop(JumpseatAt.BookingOpen), new JumpseatStepsTests().For(12, List with { Booking = true }));
+    }
+
+    [Fact]
+    public void No_button_is_said_only_after_a_while_and_two_are_unknown()
+    {
+        Assert.IsType<JumpseatNext.Nothing>(For(8, List with { Buttons = 0 }));
+        Stops(JumpseatAt.NoButton, List with { Buttons = 0 });
+        Assert.Equal(new JumpseatNext.Stop(JumpseatAt.UnknownPage, true), new JumpseatStepsTests().For(12, List with { Buttons = 2 }));
+    }
+
+    [Fact]
+    public void A_button_that_opens_no_box_is_pressed_once()
+    {
+        Acts("box", List);
+        Stops(JumpseatAt.UnknownPage, List, show: true);
+    }
+
+    [Fact]
+    public void A_page_that_never_comes_is_said_and_an_unknown_one_shown()
+    {
+        Stops(JumpseatAt.NotLoaded, null, 70);
+        var other = new Uri("https://airline.example/phoenix/somewhere");
+        Assert.Equal(new JumpseatNext.Stop(JumpseatAt.UnknownPage, true), new JumpseatStepsTests().For(12, List with { Path = other.AbsolutePath }, other));
+    }
+
+    [Fact]
+    public void Sign_in_airline_choice_and_robot_check_wait_for_the_pilot_and_then_go_on()
+    {
+        var (login, choice, home) = (new Uri("https://vamsys.io/login"), new Uri("https://airline.example/select"), new Uri("https://airline.example/home"));
+        JumpseatLook On(Uri at) => List with { Host = at.Authority, Path = at.AbsolutePath, Buttons = 0 };
+        For(1, On(login) with { SignIn = true }, login);
+        Assert.Equal(JumpseatAt.SignedOut, _steps.At);
+        For(1, On(choice), choice);
+        Assert.Equal(JumpseatAt.ChooseAirline, _steps.At);
+        For(6, List with { Robot = true, Buttons = 0 });
+        Assert.Equal(JumpseatAt.RobotCheck, _steps.At);
+        Assert.IsType<JumpseatNext.Reopen>(For(6, On(home), home));
+        Assert.Equal(JumpseatAt.Working, _steps.At);
+        ToPress();
+    }
+
+    [Fact]
+    public void One_sign_alone_is_no_proof_and_another_airport_none_at_all()
+    {
+        ToPress();
+        Assert.Equal(new JumpseatNext.Answered(true, false, null), For(6, List with { Arrived = "XEXA" }));
+        var other = new JumpseatStepsTests();
+        other.ToPress();
+        Assert.IsType<JumpseatNext.Nothing>(other.For(30, List with { Arrived = "XEXAB", Menu = "XEXC" }));
+    }
+
+    [Fact]
+    public void A_refusal_is_one_only_when_it_came_after_the_press()
+    {
+        var old = Chosen with { Messages = ["An old notice"] };
+        ToSearch();
+        Acts("choose", Found);
+        Assert.IsType<JumpseatNext.Press>(For(5, old));
+        _steps.Pressing(old);
+        _steps.PressMade(At(_now));
+        Assert.IsType<JumpseatNext.Nothing>(For(20, old));
+        Assert.Equal(new JumpseatNext.Answered(true, false, "Not today"), For(6, old with { Messages = ["An old notice", "Not today"] }));
+    }
+
+    [Fact]
+    public void Without_an_answer_it_waits_60_seconds_and_presses_nothing_more()
+    {
+        ToPress();
+        Assert.IsType<JumpseatNext.Nothing>(For(58, Chosen));
+        Assert.Equal(new JumpseatNext.Answered(false, false, null), For(3, null));
+    }
+}

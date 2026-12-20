@@ -1,0 +1,194 @@
+using System.Text.Json;
+using WayPoint.Core.Booking;
+using WayPoint.Core.Pages;
+using WayPoint.Core.Setup;
+
+namespace WayPoint.Tests;
+
+/// <summary>The jumpseat's own window with a scripted page: written down before the click, one click, shown only when the pilot is needed.</summary>
+public sealed class JumpseatWindowTests : IPageWindowHost, IPageWindow, IJumpseatTold
+{
+    private readonly ManualClock _clock = new();
+    private readonly JumpseatWindow _window;
+    private readonly List<string> _log = [], _did = [];
+    private readonly List<JumpseatAt> _steps = [];
+    private JumpseatLook _look = JumpseatStepsTests.Box with { Chosen = "XEXA" };
+    private Uri _address = JumpseatStepsTests.Routes;
+    private PageRequest _request = null!;
+    private Action<PageEnd> _ended = null!;
+    private int _fronts, _hides;
+    private bool _closed;
+    private string? _answer = """{"done":true}""";
+    private Func<bool> _may = () => true;
+    private string _check = """{"done":true}""";
+    private JumpseatOver? _over;
+
+    public JumpseatWindowTests()
+    {
+        _window = new(this, _clock, s => s, _log.Add);
+        _window.Begin(BookingSite.For(AirlineSite.Parse("airline.example")!), "XEXA", this);
+    }
+
+    public Func<bool> MayShow { get; set; } = () => true;
+    IPageWindow IPageWindowHost.Open(PageRequest request, Action<PageEnd> ended)
+    {
+        (_request, _ended) = (request, ended);
+        return this;
+    }
+    Task<PageAnswer?> IPageWindow.AskAsync(string command, bool acts, int? document)
+    {
+        using var asked = JsonDocument.Parse(command);
+        var what = asked.RootElement.GetProperty("do").GetString()!;
+        if (what == "look") return Task.FromResult<PageAnswer?>(new(1, _address, JsonSerializer.Serialize(_look, JsonSerializerOptions.Web)));
+        _did.Add(what + (acts ? "!" : ""));
+        return Task.FromResult(what == "press" && _answer is null ? null : new PageAnswer(1, _address, what switch { "press" => _answer, "check" => _check, _ => """{"done":true}""" }));
+    }
+    void IPageWindow.Go(Uri address) => _address = address;
+    void IPageWindow.Front() => _fronts++;
+    void IPageWindow.Hide() => _hides++;
+    void IPageWindow.Close() => _closed = true;
+    void IDisposable.Dispose() { }
+
+    void IJumpseatTold.Step(JumpseatAt at) => _steps.Add(at);
+    Task<bool> IJumpseatTold.MayPressAsync()
+    {
+        _did.Add("may");
+        var may = _may();
+        if (!may) _window.Stop();
+        return Task.FromResult(may);
+    }
+    void IJumpseatTold.Over(JumpseatOver over) => _over = over;
+
+    private async Task Look(int seconds)
+    {
+        for (var i = 0; i < seconds * 2; i++)
+        {
+            await _window.LookAsync();
+            _clock.Advance(TimeSpan.FromMilliseconds(500));
+        }
+    }
+
+    [Fact]
+    public async Task Checked_then_written_down_then_clicked_once_in_a_hidden_window_of_its_own()
+    {
+        Assert.Equal(("Jumpseat in vAMSYS · wayPoint", JumpseatPageScript.Source), (_request.Title, _request.Script));
+        await Look(5);
+        Assert.Equal(["check", "may", "press!"], _did);
+        Assert.Null(_over);
+        _look = JumpseatStepsTests.List with { Arrived = "XEXA", Menu = "XEXA" };
+        await Look(1);
+        Assert.Equal((new JumpseatOver(JumpseatAt.Reading, true, true), true, 0), (_over, _closed, _fronts));
+        Assert.False(_window.Busy);
+        Assert.DoesNotContain(_log, l => l.Contains("XEX") || l.Contains("airline.example"));
+    }
+
+    [Fact]
+    public async Task What_cannot_be_written_down_is_not_clicked()
+    {
+        _may = () => false;
+        await Look(20);
+        Assert.Equal(["check", "may"], _did);
+        Assert.True(_closed);
+    }
+
+    [Fact]
+    public async Task A_page_that_moved_or_grew_a_second_Submit_after_the_look_is_neither_written_down_nor_clicked()
+    {
+        // The page itself is asked again, and says no.
+        _check = """{"done":false}""";
+        await Look(60);
+        Assert.Equal(["check", "check", "check"], _did);
+        Assert.Equal((JumpseatAt.UnknownPage, false, 1), (_over!.At, _over.Pressed, _fronts));
+    }
+
+    [Fact]
+    public async Task No_answer_is_waited_for_60_seconds_and_then_told_as_pressed()
+    {
+        await Look(55);
+        Assert.Null(_over);
+        Assert.False(_closed);
+        await Look(10);
+        Assert.Equal((new JumpseatOver(JumpseatAt.NoAnswer, true), true), (_over, _closed));
+        Assert.Single(_did, "press!");
+    }
+
+    [Theory]
+    [InlineData(null, true)]
+    [InlineData("{}", true)]
+    [InlineData("""{"done":false}""", false)]
+    public async Task Only_the_scripts_own_no_means_not_clicked(string? answer, bool pressed)
+    {
+        _answer = answer;
+        await Look(5);
+        _ended(PageEnd.Crashed);
+        Assert.Equal((pressed, pressed ? 0 : 1), (_over!.Pressed, _fronts));
+        Assert.Single(_did, "press!");
+    }
+
+    [Fact]
+    public async Task The_pilot_closing_it_ends_it_before_the_press_and_leaves_the_result_open_after()
+    {
+        _request.Hidden!();
+        Assert.Equal(new JumpseatOver(JumpseatAt.Working, false), _over);
+        var pressed = new JumpseatWindowTests();
+        await pressed.Look(5);
+        pressed._request.Hidden!();
+        Assert.Equal(new JumpseatOver(JumpseatAt.NoAnswer, true), pressed._over);
+    }
+
+    [Fact]
+    public async Task The_window_comes_forward_for_the_pilot_and_goes_away_again()
+    {
+        var page = _look;
+        _look = _look with { SignIn = true };
+        await Look(1);
+        Assert.Equal((1, 0), (_fronts, _hides));
+        _look = page;
+        await Look(1);
+        Assert.Equal((1, 1), (_fronts, _hides));
+        Assert.Equal([JumpseatAt.SignedOut, JumpseatAt.Working], _steps);
+    }
+
+    [Fact]
+    public async Task Stopped_on_a_page_it_does_not_know_the_window_stays_for_the_pilot_and_is_no_work_any_more()
+    {
+        _look = _look with { Known = false };
+        await Look(15);
+        Assert.Equal((JumpseatAt.UnknownPage, 1, false), (_over!.At, _fronts, _closed));
+        Assert.Equal((false, true), (_window.Busy, _window.Left));
+        Assert.Empty(_did);
+        _window.Stop();
+        Assert.True(_closed);
+    }
+
+    [Fact]
+    public async Task Nothing_is_done_while_the_screen_is_locked()
+    {
+        MayShow = () => false;
+        await Look(30);
+        Assert.Empty(_did);
+        Assert.Null(_over);
+    }
+
+    [Fact]
+    public void Without_a_runtime_it_is_said()
+    {
+        _ended(PageEnd.NotAvailable);
+        Assert.Equal(new JumpseatOver(JumpseatAt.NoWindow, false), _over);
+    }
+
+    [Fact]
+    public void The_press_is_kept_under_one_name_and_anything_else_in_it_is_nothing()
+    {
+        using var folder = new TempFolder();
+        var file = new JumpseatPressFile(folder.Path, _log.Add);
+        var press = new JumpseatPress("airline.example", "XEXA", Support.T0);
+        Assert.True(file.Save(press));
+        Assert.Equal(press, file.Load());
+        Assert.Equal(["jumpseat.json"], Directory.GetFiles(folder.Path).Select(Path.GetFileName));
+        File.WriteAllText(Path.Combine(folder.Path, "jumpseat.json"), """{"host":"airline.example","icao":"../X"}""");
+        Assert.Null(file.Load());
+        file.Clear();
+        Assert.Empty(Directory.GetFiles(folder.Path));
+    }
+}

@@ -46,6 +46,15 @@ public sealed class BookingPageScriptTests
     }
 
     [Fact]
+    public void The_booking_still_never_presses_a_jumpseat()
+    {
+        Assert.Contains("NEVER = /cancel|rebook|jumpseat|pirep|claim/i", BookingPageScript.Source);
+        // Another script does, and neither window runs the other's.
+        Assert.DoesNotContain("Submit", BookingPageScript.Source);
+        Assert.DoesNotContain("Create Booking", JumpseatPageScript.Source);
+    }
+
+    [Fact]
     public void The_robot_sign_is_read_and_a_missing_one_is_refused()
     {
         Assert.True(BookingPageScript.Parse(Json(Blank with { Robot = true }))!.Robot);
