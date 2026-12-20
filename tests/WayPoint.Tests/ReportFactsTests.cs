@@ -119,14 +119,14 @@ public sealed class ReportFactsTests : IDisposable
     }
 
     /// <summary>Invented personal values, each in pieces of which none may come out.</summary>
-    private static readonly string[] Marks =
+    internal static readonly string[] Marks =
     [
         "QZK482V", "1987654", "Zorvak", "Quillmoth", "zorvakq", "quorbex", "203.0.113.77", "krellwyn", "X-QZVB", "BKQ77213",
         "3fb1c9e07a5d42886b0fce913d7a64f2580be1c7", "XQZB", "XWVJ", "Quandrel", "Vexnacht", "drummolek", "wq8zzk1f", "Zephyrjet",
     ];
     private static string UserPath => $@"C:\{"Users"}\zorvakq\quorbex.dat";
 
-    private static readonly string[] MarkedLines =
+    internal static readonly string[] MarkedLines =
     [
         "Started at http://127.0.0.1:1/",
         "Reading the plan of QZK482V failed: Zorvak Quillmoth, 1987654",
@@ -140,7 +140,7 @@ public sealed class ReportFactsTests : IDisposable
         $"Crashed: System.IO.FileNotFoundException: Could not find '{UserPath}'\r\n   at WayPoint.App.Example.Run(String path) in {UserPath}:line 12\r\nQZK 482 XQZB",
     ];
 
-    private static Snapshot Marked(string fixture)
+    internal static Snapshot Marked(string fixture)
     {
         var node = Node(fixture);
         foreach (var name in new[] { "name", "lastName" }) node["sim"]![name] = "Zephyrjet X-QZVB";
@@ -168,7 +168,7 @@ public sealed class ReportFactsTests : IDisposable
     }
 
     /// <summary>No mark, and no four characters of one in a row.</summary>
-    private static void NoneOf(IEnumerable<string> marks, IReadOnlyList<ReportFact> facts)
+    internal static void NoneOf(IEnumerable<string> marks, IReadOnlyList<ReportFact> facts)
     {
         var said = string.Join('\n', facts.Select(f => $"{f.Id} {f.Name} {f.Text}"));
         foreach (var mark in marks)

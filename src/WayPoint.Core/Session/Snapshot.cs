@@ -80,6 +80,10 @@ public sealed record Snapshot(
     /// <summary>Whether wayPoint came with the installer, and a newer version ready for a restart; null where no updater runs.</summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public Updates.UpdateView? Update { get; init; }
+
+    /// <summary>wayPoint ended in a crash last time and the pilot has not answered yet; left out when not.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public bool CrashedLastTime { get; init; }
 }
 
 public sealed record SetupTool(string Id, bool Found, bool Ticked);

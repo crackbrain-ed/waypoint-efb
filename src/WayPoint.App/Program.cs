@@ -103,7 +103,7 @@ internal static class Program
                 () => setup.Settings, log.Write) { Directory = airports, PassSelcal = options.PassSelcal };
 
             var apps = new AppsService(services.Apps, setup, services.Detector, log.Write);
-            var hub = new SnapshotHub();
+            var hub = new SnapshotHub { CrashedLastTime = lastRun.Crashed };
             var worker = new SessionWorker(session, source, hub, log.Write,
                 new WorkerPlans(reader, services.Any2Gsx, services.Watch, services.Opener, setup)
                 {
@@ -143,7 +143,8 @@ internal static class Program
             var phone = new PhoneAccess(phoneListener, setup, pin, services.Network, services.Firewall, () => options.Port,
                 Environment.ProcessPath ?? "", log.Write);
             // After the worker, whose constructor publishes the first snapshot.
-            var updater = new WayPoint.Core.Updates.Updater(new VelopackUpdates(log.Write), services.Latest, VelopackUpdates.ThisBuild(),
+            var installer = new VelopackUpdates(log.Write);
+            var updater = new WayPoint.Core.Updates.Updater(installer, services.Latest, VelopackUpdates.ThisBuild(),
                 () => hub.Latest.Flight is not null, TimeProvider.System, log.Write);
             hub.Update = updater.View;
             updater.Changed += view => hub.Update = view;
@@ -153,7 +154,8 @@ internal static class Program
                 () => AppRestart.Restart(args, post, log.Write), log.Write);
             parts = new WebServer.WebParts(worker, hub, TimeSpan.FromMilliseconds(250),
                 Path.Combine(AppContext.BaseDirectory, "wwwroot"), pin, setup, apps, history, phone, realWorld)
-                { Events = events, Airports = airports, Reset = resetting, Updates = (updater, () => post(TrayIcon.End)) };
+                { Events = events, Airports = airports, Reset = resetting, Updates = (updater, () => post(TrayIcon.End)),
+                    Report = new(VelopackUpdates.ThisBuild().Number.ToString(3), installer.Installed, lastRun, () => log.Tail()) };
             var web = WebServer.Build(options, parts);
             try { web.StartAsync().GetAwaiter().GetResult(); }
             catch (IOException e)
