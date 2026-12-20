@@ -70,6 +70,16 @@ test('where the list names no airport the way on is to read it again, not a jump
   }
 });
 
+test('nor does a jumpseat that stopped offer another where the list names no airport', async () => {
+  const left: [JumpseatAt, string[]][] = [['refused', ['Look at vAMSYS', 'Read vAMSYS again']], ['notOffered', ['Open vAMSYS', 'Read vAMSYS again']],
+    ['notLoaded', ['Read vAMSYS again']], ['notSaved', ['Read vAMSYS again']], ['limited', ['Read vAMSYS again']]];
+  for (const [at, words] of left) {
+    const { page } = await fly({ ...said(at), until: null }, { view: { from: null, flights: [] } });
+    assert.deepEqual(presses(page), words, at);
+    page.unmount();
+  }
+});
+
 test('another airport is typed in the same row and has its own press', async () => {
   const { page } = await fly();
   page.click(page.button('Another airport'));

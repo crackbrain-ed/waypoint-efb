@@ -263,18 +263,19 @@ function HereRow({ fly, snapshot }: { fly: Fly; snapshot: Snapshot }) {
   const place = fly.offered;
   // The press starts from the airport of the list itself: without one the list is read again first.
   const ready = fly.at === 'ready' && !!listFrom && jumpseatOver(jumpseat);
-  const unsure = fly.at === 'ready' && !listFrom && jumpseatOver(jumpseat);
+  const unsure = fly.at === 'ready' && !listFrom;
   const offer = ready && place && place.icao !== here ? place : null;
   const nowhere = ready && !place;
-  const field = (ready && (other || nowhere)) || (other && (jumpseat?.at === 'notOffered' || jumpseat?.at === 'refused'));
+  const field = (ready && (other || nowhere)) || (other && !unsure && (jumpseat?.at === 'notOffered' || jumpseat?.at === 'refused'));
   const target = field ? (typing ? typing.code : to) || null : offer?.icao ?? null;
   const said = jumpseat ? jumpseatSays(jumpseat, here, identity?.name ?? 'Your airline', snapshot.now) : null;
   const does: Record<JumpseatPress, () => void> = {
     jumpseat: () => lists.jumpseat(jumpseat!.icao), another: () => setOther(true), read: lists.again, look: fly.openAirline, show: lists.show,
     notThrough: () => lists.jumpseat(jumpseat!.icao, true),
   };
-  const presses = said?.presses.filter((p) => !(field && (p.does === 'another' || p.does === 'jumpseat'))) ?? [];
-  if (unsure) presses.push(readAgain);
+  const starts = (p: { does: JumpseatPress }) => p.does === 'another' || p.does === 'jumpseat';
+  const presses = said?.presses.filter((p) => !((field || unsure) && starts(p))) ?? [];
+  if (unsure && (jumpseatOver(jumpseat) || said?.presses.some(starts)) && !presses.some((p) => p.does === 'read')) presses.push(readAgain);
   // Only a list read whole can say that there is no flight.
   const none = fly.at === 'ready' && !!lists.view && !lists.view.cut && !lists.view.flights.some((f) => (f.from ?? listFrom) === elsewhere);
   return (
