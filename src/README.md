@@ -457,7 +457,7 @@ Two clocks run apart. The Pegasus lines, the example plan and the flight count f
 
 **The window is unproven on the real site with 1.0.4.** With the switch off you book in the same window: wayPoint opens your airline's site, looks only at the page you have open, and after your booking reads the plan once. With it on, **Dispatch** loads your airline's route list in a window of wayPoint's own that stays hidden until you are needed, finds the one flight from From to To, opens its form, chooses your aircraft, sets the network and the departure time, checks what the form shows, and presses **Create Booking** at most once for that Dispatch. After the booking page with its number shows, the window closes and the plan is read once, about 20 s later.
 
-Closing the window ends the step, and **Open vAMSYS again** starts it. The press is written to the flight file before the click: a restart does not press again, a flight that was pressed or booked and has not moved is kept over a restart (until 12 hours after its departure, then it ends as incomplete, or until you press **Cancel this flight**), and without a saved record there is no click. When it stops, **Try again** looks at your airline first and presses only when no booking is there; with one there it reads the plan instead and presses nothing. It never cancels, changes or rebooks a booking, never jumpseats, never files a report, and never answers a sign-in, a captcha, a consent or a cookie banner.
+Closing the window ends the step, and **Open vAMSYS again** starts it. The press is written to the flight file before the click: a restart does not press again, a flight that was pressed or booked and has not moved is kept over a restart (until 12 hours after its departure, then it ends as incomplete, or until you press **Cancel this flight**), and without a saved record there is no click. When it stops, **Try again** looks at your airline first and presses only when no booking is there; with one there it reads the plan instead and presses nothing. The booking never cancels, changes or rebooks a booking, never jumpseats (that is the next section's own press), never files a report, and never answers a sign-in, a captcha, a consent or a cookie banner.
 
 **What may load.** Pages: your airline's saved host and `vamsys.io`, https only. Everything else is refused as for the SimBrief window above, and frames are looser in the same way.
 
@@ -486,7 +486,18 @@ dotnet.exe run --project src/WayPoint.App -- --sim fake --fixture tests/fixtures
 | `robot` | An invented robot check: **Do the security check**, press its button, then it goes on |
 | `no-answer` | The start page never answers |
 | `booked` | A booking is already open: stop |
-| `elsewhere` | The pilot is at another airport: stop, **Jumpseat first** |
+| `elsewhere` | The pilot is at another airport: the booking stops, **Jumpseat first**; a jumpseat from Fly goes the whole way |
+| `jumpseat-none` | The airport is not offered: the search lists others, and nothing is pressed |
+| `jumpseat-two` | Two entries with the code: the window is shown |
+| `jumpseat-slow` | The airports come 5 s after the search |
+| `jumpseat-charge`, `jumpseat-field`, `jumpseat-submits` | A charge, a field or a second **Submit** in the box: nothing pressed, the window is shown |
+| `jumpseat-booked` | A booking is open, so there is no **Jumpseat** button |
+| `jumpseat-no-button` | No **Jumpseat** button |
+| `jumpseat-there` | vAMSYS has the pilot there already when the box opens |
+| `jumpseat-silent` | **Submit** gets no answer: 60 s, then the flights are read |
+| `jumpseat-refused` | vAMSYS refuses with a text |
+| `jumpseat-lost` | The box closes, nothing is said and nobody moved |
+| `jumpseat-no-from` | After it the list names no airport: the page's message and menu say it |
 | `no-flight` | No such flight: stop |
 | `two-flights` | Two such flights: open one, it goes on |
 | `no-aircraft`, `two-aircraft` | No single aircraft match: stop |
@@ -520,6 +531,16 @@ It is refused with `--sim real`. After a restart the fake source forgets that it
 - After **Skip booking** and a restart, a flight that wayPoint had a run of programs for is kept, and **Cancel this flight** ends it. Without one it is discarded, and a new Dispatch is a new flight that may press again; vAMSYS then shows **Additional Booking** and it stops.
 
 Placed without a design frame (owner to confirm): the switch block on the vAMSYS sheet, the extra copy values, lines and titles of the booking ask, and the note in the step row.
+
+## Jumpseat in vAMSYS
+
+With **Book for me in vAMSYS** on, and vAMSYS read as having you at another airport than your aircraft, Fly's row offers **Jumpseat to XEXA** and **Another airport**. Only that press starts it. In a hidden window of its own wayPoint opens the route list, presses **Jumpseat**, finds the airport by its whole code in the picker, reads it back and presses **Submit** once; nothing else is ever pressed. The box must hold only what it is known to hold: any other text or field, a charge among them, means no press, and the window is shown.
+
+The press is written to `jumpseat.json` in the data folder before the click, and without it there is no click. Then the flights are read again: where that reading has you is the result. Until it is known, also after a restart, no second jumpseat is pressed. While it works, the other vAMSYS presses are refused. It has its own limit: 2 minutes apart, 6 an hour, 12 a day.
+
+To try it on the fake flight use `--book-page elsewhere` or one of the `jumpseat-...` pages of the table above.
+
+**Not proven about the real page:** that the box is a `dialog` or `role=dialog`, that the picker names its list by `aria-controls`, that its search field keeps its words, how long the airports take, what a refusal looks like, and whether an airline can charge for or limit a jumpseat.
 
 ## Sign in once
 
