@@ -1,0 +1,104 @@
+using WayPoint.Core.Sim;
+
+namespace WayPoint.Core.Weather;
+
+/// <summary>What the sim flies where that matters: only the values that are not those of the report.</summary>
+public sealed record WeatherDiffers(int? WindFromDeg, int? WindKt, int? QnhHpa);
+
+/// <param name="Source">atis, activeSky or sim; null without a report.</param>
+/// <param name="Letter">Of the ATIS.</param>
+/// <param name="Was">The letter before it, for a while after it changed.</param>
+/// <param name="At">When the report was made, by its own words; else null.</param>
+/// <param name="Text">The report's original words.</param>
+/// <param name="Why">Without a report: what was looked for.</param>
+/// <param name="Differs">Active Sky flies other weather than the ATIS tells.</param>
+public sealed record AirportWeatherView(
+    string Icao, string? Source, string? Letter, string? Was, DateTimeOffset? At, DateTimeOffset? ReadAt, WeatherReport? Report,
+    string? Text, string? Why, WeatherDiffers? Differs);
+
+/// <param name="Arrival">Null while the destination is not known.</param>
+public sealed record WeatherView(AirportWeatherView Departure, AirportWeatherView? Arrival);
+
+/// <param name="Read">False when the list of ATIS could not be read.</param>
+public sealed record AtisFound(bool Read, string? Letter, string? Was, string? Text, DateTimeOffset? ReadAt);
+
+/// <summary>Picks the report for an airport: the ATIS, else Active Sky, else the sim where the aircraft stands.</summary>
+public static class AirportWeather
+{
+    /// <summary>Active Sky writes its file anew about every three minutes.</summary>
+    public static readonly TimeSpan SkyFresh = TimeSpan.FromMinutes(15);
+    /// <summary>A report a little ahead of this PC's clock is still of now.</summary>
+    private static readonly TimeSpan Ahead = TimeSpan.FromMinutes(15);
+
+    // From here on ATIS and Active Sky differ enough to say so. Placeholder values.
+    private const int WindTurn = 40;
+    private const int WindWorthATurn = 6;
+    private const int WindMore = 8;
+    private const int QnhMore = 3;
+
+    /// <param name="atis">Null for a flight that is not on the network.</param>
+    /// <param name="skyRuns">Null when it can't be told.</param>
+    /// <param name="aircraft">The sim's values while the aircraft stands at this airport; else null.</param>
+    /// <param name="simReadAt">When those were read.</param>
+    public static AirportWeatherView At(string icao, AtisFound? atis, ActiveSkyWeather? sky, bool? skyRuns, SimSample? aircraft, DateTimeOffset now, DateTimeOffset? simReadAt = null)
+    {
+        var fresh = skyRuns == true && sky is { } s && now - s.WrittenAt <= SkyFresh ? s : null;
+        var metar = fresh?.Metars.GetValueOrDefault(icao);
+        var flown = metar is null ? null : WeatherReader.Read(metar, metar: true);
+        if (flown is { HasWeather: false }) flown = null;
+
+        if (atis is { Text: { Length: > 0 } text } && WeatherReader.Read(text) is { HasWeather: true } told)
+            return new(icao, "atis", atis.Letter, atis.Was, Made(told, now), atis.ReadAt, told, WeatherReader.Clean(text), null,
+                flown is null ? null : Differ(told, flown));
+        // A report with a time of its own that fits no day near now is not given the file's.
+        if (flown is not null)
+            return new(icao, "activeSky", null, null, Made(flown, now) ?? (flown.Time is null ? fresh!.WrittenAt : null), fresh!.WrittenAt, flown, metar, null, null);
+        if (aircraft is not null && Of(aircraft) is { HasWeather: true } here)
+            return new(icao, "sim", null, null, null, simReadAt ?? now, here, null, null, null);
+
+        List<string> why = [];
+        if (atis is not null)
+            why.Add(!atis.Read ? "The ATIS list can't be read now." : atis.Text is null ? "No ATIS online." : "Its ATIS gives no weather.");
+        if (skyRuns == false) why.Add("Active Sky isn't running.");
+        else if (skyRuns == true) why.Add(sky is null || sky.Asked is { } asked && !asked.Contains(icao, StringComparer.OrdinalIgnoreCase) ? "Active Sky's file is not read yet."
+            : fresh is null ? "Active Sky's file can't be read or is old." : "Active Sky has no report for it.");
+        else why.Add("wayPoint can't tell if Active Sky runs.");
+        return new(icao, null, atis?.Letter, atis?.Was, null, null, null, atis?.Text is { } own ? WeatherReader.Clean(own) : null, string.Join(' ', why), null);
+    }
+
+    private static WeatherReport Of(SimSample s)
+    {
+        var kt = Whole(s.WindSpeedKt);
+        return new()
+        {
+            WindKt = kt, WindFromDeg = kt is null or 0 || s.WindFromDeg is not { } from ? null : Whole(from) is 0 ? 360 : Whole(from),
+            TemperatureC = Whole(s.TemperatureC), QnhHpa = Whole(s.SeaLevelPressureHpa),
+            VisibilityM = s.VisibilityM is { } m ? m >= 9999 ? 10000 : Whole(m) : null, VisibilityOrMore = s.VisibilityM >= 9999,
+        };
+    }
+
+    private static int? Whole(double? value) => value is { } v ? (int)Math.Round(v) : null;
+
+    /// <summary>The newest moment the report's "201620Z" or "1620Z" can stand for.</summary>
+    private static DateTimeOffset? Made(WeatherReport report, DateTimeOffset now)
+    {
+        if (report.Time is not var (day, hour, minute)) return null;
+        var latest = now + Ahead;
+        var today = new DateTimeOffset(latest.UtcDateTime.Date, TimeSpan.Zero);
+        for (var back = 0; back < 3; back++)
+        {
+            var at = today.AddDays(-back).AddHours(hour).AddMinutes(minute);
+            if (at <= latest && (day is null || at.Day == day)) return at;
+        }
+        return null;
+    }
+
+    private static WeatherDiffers? Differ(WeatherReport told, WeatherReport flown)
+    {
+        var wind = told.WindKt is { } a && flown.WindKt is { } b
+            && (Math.Abs(a - b) >= WindMore
+                || Math.Min(a, b) >= WindWorthATurn && told.WindFromDeg is { } from && flown.WindFromDeg is { } other && Math.Abs(Geo.TurnDeg(from, other)) >= WindTurn);
+        var qnh = told.QnhHpa is { } p && flown.QnhHpa is { } q && Math.Abs(p - q) >= QnhMore;
+        return wind || qnh ? new(wind ? flown.WindFromDeg : null, wind ? flown.WindKt : null, qnh ? flown.QnhHpa : null) : null;
+    }
+}

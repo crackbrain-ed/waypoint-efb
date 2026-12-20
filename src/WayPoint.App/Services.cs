@@ -89,6 +89,9 @@ public sealed record Services(
     /// <summary>Puts wayPoint's plugin beside vPilot; none on the fake source, which writes nothing there.</summary>
     public VPilotPluginFolder? PluginFolder { get; init; }
 
+    /// <summary>The weather Active Sky flies; an invented file on the fake source.</summary>
+    public WayPoint.Core.Weather.IActiveSkyFile? Sky { get; init; }
+
     /// <summary>The invented myVATSIM page: on the fake source only.</summary>
     public FakeFilingPage? FakeFiling { get; init; }
 
@@ -207,6 +210,7 @@ public sealed record Services(
                 AirlineEvents = new WayPoint.Core.Events.AirlineEventsWindow(host, TimeProvider.System, BookingPages, log, sim.Clock.GetUtcNow, s => sessions.Seen(SessionSite.Vamsys, s)),
                 NetworkEvents = new WayPoint.Core.Events.FixtureEventsSource(Path.Combine(folder, "vatsim", "events.json"), sim.Clock.GetUtcNow),
                 Places = WayPoint.Core.Events.AirportPlaces.WithFile(Path.Combine(folder, "vatsim", "places.json")),
+                Sky = new WayPoint.Core.Weather.ActiveSkyFile(Path.Combine(folder, "weather", "active-sky.txt"), sim.Clock.GetUtcNow),
                 Front = new ScriptedAppFront(), History = vatsim, VatsimStarted = vatsim.Started, FakePage = page, Lists = lists, FakeBooking = bookingPages, Filing = filing, FakeFiling = filingPage, VPilot = vpilot,
                 Apps = new(apps, apps, apps, apps, apps, apps, tools, TimeProvider.System),
             };
@@ -256,6 +260,7 @@ public sealed record Services(
             Jumpseat = new(gated, TimeProvider.System, site => site, log, s => checks.Seen(SessionSite.Vamsys, s)),
             AirlineEvents = new(gated, TimeProvider.System, site => site, log, session: s => checks.Seen(SessionSite.Vamsys, s)),
             NetworkEvents = network,
+            Sky = new WayPoint.Core.Weather.ActiveSkyFile(WayPoint.Core.Weather.ActiveSkyFile.Address, log: log),
             Outside = calls,
             Latest = new WayPoint.Core.Updates.LatestFile(WayPoint.Core.Updates.LatestFile.Client(calls), version, log),
             KeepAwake = new WindowsKeepAwake(),

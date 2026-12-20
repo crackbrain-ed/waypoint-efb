@@ -1149,7 +1149,9 @@
           "minutesFromTakeOff": 32.5
         }
       ],
-      "charts": "https://charts.navigraph.com/flights/import?route=XEXA%20XAMPL1A%20XAAAB%20DCT%20XAAAC%20XAAAD%20XAAAE%20XAMPL2B%20XEXB"
+      "charts": "https://charts.navigraph.com/flights/import?route=XEXA%20XAMPL1A%20XAAAB%20DCT%20XAAAC%20XAAAD%20XAAAE%20XAMPL2B%20XEXB",
+      "originRunway": "16",
+      "destinationRunway": "34"
     },
     "planRead": {
       "state": "idle",
@@ -1260,6 +1262,32 @@
       }
     },
     "network": null,
+    "weather": {
+      "departure": {
+        "icao": "XEXA",
+        "source": null,
+        "letter": null,
+        "was": null,
+        "at": null,
+        "readAt": null,
+        "report": null,
+        "text": null,
+        "why": "Active Sky\u0027s file is not read yet.",
+        "differs": null
+      },
+      "arrival": {
+        "icao": "XEXB",
+        "source": null,
+        "letter": null,
+        "was": null,
+        "at": null,
+        "readAt": null,
+        "report": null,
+        "text": null,
+        "why": "Active Sky\u0027s file is not read yet.",
+        "differs": null
+      }
+    },
     "flow": [
       "simbrief",
       "activeSky",
@@ -1325,6 +1353,12 @@
     },
     "windSpeed": {
       "value": 19.876543209876544,
+      "state": "ok",
+      "at": "2026-01-10T10:33:20\u002B00:00",
+      "reason": null
+    },
+    "temperature": {
+      "value": -34,
       "state": "ok",
       "at": "2026-01-10T10:33:20\u002B00:00",
       "reason": null

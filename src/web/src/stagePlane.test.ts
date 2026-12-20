@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { test } from 'node:test';
-import { gearDown, pitchFor, shapeOf, stagePlane, stand } from './stagePlane.ts';
+import { gearDown, noseUp, pitchFor, shapeOf, stagePlane, stand } from './stagePlane.ts';
 import type { StageId } from './state.ts';
 import type { Types } from './wallpaperAircraft.ts';
 
@@ -34,6 +34,20 @@ test('the length: 34 px for 40 m, others damped', () => {
   assert.deepEqual([px('A320'), px('AT76'), px('A388')], [33, 28, 46]);
   const plane = stagePlane('A320', types)!;
   assert.ok(Math.abs(plane.scale * types.aircraft.a320.length * 10 - plane.length) < 1e-9);
+});
+
+test('the flight screen: its own length per place, the longest held at the stand, and the view from above turned nose up', () => {
+  const px = (code: string, place: Parameters<typeof stagePlane>[2]) => Math.round(stagePlane(code, types, place)!.length);
+  assert.deepEqual([px('A320', 'stand'), px('A320', 'parked'), px('A320', 'climb'), px('A320', 'descent'), px('A320', 'above')], [145, 111, 74, 60, 45]);
+  for (const code of Object.keys(types.icao)) {
+    assert.ok(stagePlane(code, types, 'stand')!.length <= 160, code);
+    const above = stagePlane(code, types, 'above')!;
+    assert.ok(existsSync(new URL(above.file, dir)) && above.file.endsWith('-plan.svg'), code);
+    assert.ok(!read(above.file).includes('id="gear"'), code);
+  }
+  assert.equal(px('B77W', 'stand'), 160);
+  for (const place of ['stand', 'parked', 'climb', 'descent', 'above', 'ticket', 'ticketNarrow'] as const) assert.equal(stagePlane('ZZZZ', types, place), null, place);
+  assert.equal(noseUp(0.11866), 'rotate(-90) scale(0.1187)');
 });
 
 test('pitch and gear: fixed per stage, level with its wheels out on the ground', () => {

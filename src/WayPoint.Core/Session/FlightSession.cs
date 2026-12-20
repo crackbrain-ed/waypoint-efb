@@ -1452,6 +1452,7 @@ public sealed partial class FlightSession
             Twin = TwinOf(flight.Id),
             SimBriefProfile = flight is { Status: FlightStatus.Open, State.Pick: { Airframe: { } id } pick } ? pick.ProfileName ?? id : null,
         };
+        view = view with { Weather = WeatherOf(flight, now) };
         return WithStarts(Plan is { } plan ? WithPlan(view, plan, flight, now) : view, flight);
     }
 
@@ -1509,6 +1510,7 @@ public sealed partial class FlightSession
             ["heading"] = View(s?.HeadingMagneticDeg),
             ["windFrom"] = View(s?.WindFromDeg),
             ["windSpeed"] = View(s?.WindSpeedKt),
+            ["temperature"] = View(s?.TemperatureC),
             ["fuel"] = View(s?.FuelKg),
             ["enginesRunning"] = View(s is null ? null : StageDetector.EnginesRunning(s, _enginesRead)),
         };

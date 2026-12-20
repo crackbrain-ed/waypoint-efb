@@ -20,6 +20,9 @@ const sentences = {
   programs: () => 'Looking for programs on your PC…',
   apps: () => 'Looking for your apps…',
   report: () => 'Reading the details…',
+  // In the On VATSIM mark, where a word has to do.
+  markOnline: () => 'Checking…',
+  markPlan: () => 'Looking for your flight plan…',
 };
 export type ReadingId = keyof typeof sentences;
 

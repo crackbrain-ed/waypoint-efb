@@ -187,6 +187,9 @@ public sealed record FlightView(
     public LoadingView? Loading { get; init; }
     /// <summary>Null for a flight that is not flown on the network.</summary>
     public Network.NetworkView? Network { get; init; }
+    /// <summary>The weather at both airports, while the flight is prepared or flown.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public Weather.WeatherView? Weather { get; init; }
     /// <summary>The tools of this flight's flow, in flow order.</summary>
     public IReadOnlyList<string> Flow { get; init; } = [];
     /// <summary>The pilot may cancel the flight: it has not left the blocks.</summary>

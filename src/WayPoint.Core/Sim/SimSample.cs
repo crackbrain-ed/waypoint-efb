@@ -23,6 +23,11 @@ public sealed record SimSample
     public double? WindFromDeg { get; init; }
     public double? WindSpeedKt { get; init; }
     public double? FuelKg { get; init; }
+
+    /// <summary>The air at the aircraft, and the pressure there brought down to sea level. Not stored with the track.</summary>
+    public double? TemperatureC { get; init; }
+    public double? VisibilityM { get; init; }
+    public double? SeaLevelPressureHpa { get; init; }
     public bool? OnGround { get; init; }
 
     /// <summary>True when a brake variable reads 1, else null: never "released". Not stored with the track.</summary>

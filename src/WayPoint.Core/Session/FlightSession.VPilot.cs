@@ -45,13 +45,16 @@ public sealed partial class FlightSession
     private SimSample? LoadedSample(DateTimeOffset now) =>
         StateAt(now) is SimState.Running or SimState.Paused && _sample is { } sample && _presence.IsUsable(sample) ? sample : null;
 
+    private static bool AtOrigin(PlanSummary? plan, SimSample? sample) =>
+        plan?.Origin is { Lat: { } lat, Lon: { } lon } && sample is { Latitude: { } y, Longitude: { } x }
+        && Geo.DistanceNm(y, x, lat, lon) <= PlanFlow.AtOriginNm;
+
     private VPilotFacts VPilotFactsNow(StoredFlight flight, PlanFlow plan, DateTimeOffset now, bool screenSeen, VPilotState link)
     {
         var sample = LoadedSample(now);
         var loaded = sample is not null;
         var picked = plan.Picked;
-        var atOrigin = picked?.Origin is { Lat: { } lat, Lon: { } lon } && sample is { Latitude: { } y, Longitude: { } x }
-            && Geo.DistanceNm(y, x, lat, lon) <= PlanFlow.AtOriginNm;
+        var atOrigin = AtOrigin(picked, sample);
         var filed = picked is null ? null : Network?.FiledFor(picked);
         var agrees = filed is not null && FilingComparison.Judge(picked!, filed).State == "matches"
             && (filed.Callsign is null || filed.Callsign.Equals(picked!.Callsign, StringComparison.OrdinalIgnoreCase));

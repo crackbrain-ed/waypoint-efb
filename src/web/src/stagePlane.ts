@@ -4,14 +4,24 @@ import { resolveKnown, type Types } from './wallpaperAircraft.ts';
 // The booked aircraft's shape for a flight's stages: which drawing, how large, how it is held. The code of the type picks a
 // shipped drawing and goes nowhere else. Example type in comments: XTWN.
 
-/** The side view for a booked type, its length in pixels and its scale in pixels per drawing unit; null for no type, or one nobody knows. */
-export function stagePlane(code: string | null, types: Types): { file: string; length: number; scale: number } | null {
+/** The places the booked aircraft stands in, with its length in pixels for a 40 m type. `above` is the view from above. */
+const lengths = { strip: 34, stand: 150, parked: 115, climb: 76, descent: 62, above: 46, ticket: 150, ticketNarrow: 72 };
+export type PlanePlace = keyof typeof lengths;
+/** The longest types are held here, so the tail at the stand stays clear of the values. */
+const STAND_MOST = 160;
+
+/** The drawing for a booked type, its length in pixels and its scale in pixels per drawing unit; null for no type, or one nobody knows. */
+export function stagePlane(code: string | null, types: Types, place: PlanePlace = 'strip'): { file: string; length: number; scale: number } | null {
   const aircraft = resolveKnown(code, types);
   if (!aircraft) return null;
-  // 34 px for a 40 m aircraft, other lengths damped as on the wallpapers. A unit is 0.1 m.
-  const length = 34 * Math.sqrt(aircraft.length / 40);
-  return { file: aircraft.side.file, length, scale: length / (aircraft.length * 10) };
+  // Other lengths are damped as on the wallpapers. A unit is 0.1 m.
+  const damped = lengths[place] * Math.sqrt(aircraft.length / 40);
+  const length = place === 'stand' ? Math.min(STAND_MOST, damped) : damped;
+  return { file: (place === 'above' ? aircraft.plan : aircraft.side).file, length, scale: length / (aircraft.length * 10) };
 }
+
+/** The drawings from above lie with the nose to the right: turned, it points up. They have no gear. */
+export const noseUp = (scale: number) => `rotate(-90) scale(${+scale.toFixed(4)})`;
 
 /** Nose up in degrees: fixed per stage, never the sim's. */
 export function pitchFor(stage: StageId | null, grounded: boolean): number {

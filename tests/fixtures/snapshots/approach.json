@@ -1344,6 +1344,32 @@
     "checks": [],
     "loading": null,
     "network": null,
+    "weather": {
+      "departure": {
+        "icao": "XEXA",
+        "source": null,
+        "letter": null,
+        "was": null,
+        "at": null,
+        "readAt": null,
+        "report": null,
+        "text": null,
+        "why": "wayPoint can\u0027t tell if Active Sky runs.",
+        "differs": null
+      },
+      "arrival": {
+        "icao": "XEXB",
+        "source": null,
+        "letter": null,
+        "was": null,
+        "at": null,
+        "readAt": null,
+        "report": null,
+        "text": null,
+        "why": "wayPoint can\u0027t tell if Active Sky runs.",
+        "differs": null
+      }
+    },
     "flow": [],
     "quiet": true
   },
@@ -1404,6 +1430,12 @@
     },
     "windSpeed": {
       "value": 10,
+      "state": "ok",
+      "at": "2026-01-10T10:42:40\u002B00:00",
+      "reason": null
+    },
+    "temperature": {
+      "value": -34,
       "state": "ok",
       "at": "2026-01-10T10:42:40\u002B00:00",
       "reason": null

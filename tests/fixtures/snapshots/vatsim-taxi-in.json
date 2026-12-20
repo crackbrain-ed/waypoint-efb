@@ -1497,7 +1497,9 @@
           "minutesFromTakeOff": 32.5
         }
       ],
-      "charts": "https://charts.navigraph.com/flights/import?route=XEXA%20XAMPL1A%20XAAAB%20DCT%20XAAAC%20XAAAD%20XAAAE%20XAMPL2B%20XEXB"
+      "charts": "https://charts.navigraph.com/flights/import?route=XEXA%20XAMPL1A%20XAAAB%20DCT%20XAAAC%20XAAAD%20XAAAE%20XAMPL2B%20XEXB",
+      "originRunway": "16",
+      "destinationRunway": "34"
     },
     "planRead": {
       "state": "idle",
@@ -1707,6 +1709,96 @@
       "briefing": false,
       "canTrack": true
     },
+    "weather": {
+      "departure": {
+        "icao": "XEXA",
+        "source": "atis",
+        "letter": "C",
+        "was": null,
+        "at": "2026-01-10T09:50:00\u002B00:00",
+        "readAt": "2026-01-10T10:45:00\u002B00:00",
+        "report": {
+          "windFromDeg": 250,
+          "windVariable": false,
+          "windKt": 8,
+          "gustKt": null,
+          "visibilityM": 10000,
+          "visibilityOrMore": true,
+          "weather": [
+            "-RA"
+          ],
+          "clouds": [
+            {
+              "cover": "FEW",
+              "baseFt": 1200,
+              "kind": null
+            },
+            {
+              "cover": "BKN",
+              "baseFt": 2500,
+              "kind": null
+            }
+          ],
+          "noClouds": false,
+          "temperatureC": 7,
+          "dewPointC": 4,
+          "qnhHpa": 1012,
+          "qnhInHg": null,
+          "approaches": [
+            "ILS"
+          ],
+          "transitionLevel": 70,
+          "unread": []
+        },
+        "text": "XEXA INFORMATION C. 0950Z. EXPECT ILS APPROACH. RUNWAY IN USE 16. TRANSITION LEVEL 70. WIND 250 DEGREES 8 KNOTS. VISIBILITY 10 KILOMETERS OR MORE. LIGHT RAIN. CLOUDS FEW 1200 FEET. BROKEN 2500 FEET. TEMPERATURE 7. DEW POINT 4. QNH 1012.",
+        "why": null,
+        "differs": null
+      },
+      "arrival": {
+        "icao": "XEXB",
+        "source": "atis",
+        "letter": "K",
+        "was": null,
+        "at": "2026-01-10T09:50:00\u002B00:00",
+        "readAt": "2026-01-10T10:45:00\u002B00:00",
+        "report": {
+          "windFromDeg": 220,
+          "windVariable": false,
+          "windKt": 12,
+          "gustKt": 22,
+          "visibilityM": 10000,
+          "visibilityOrMore": true,
+          "weather": [
+            "-SHRA"
+          ],
+          "clouds": [
+            {
+              "cover": "SCT",
+              "baseFt": 1800,
+              "kind": "CB"
+            },
+            {
+              "cover": "BKN",
+              "baseFt": 3000,
+              "kind": null
+            }
+          ],
+          "noClouds": false,
+          "temperatureC": 7,
+          "dewPointC": 4,
+          "qnhHpa": 1012,
+          "qnhInHg": null,
+          "approaches": [
+            "ILS"
+          ],
+          "transitionLevel": null,
+          "unread": []
+        },
+        "text": "XEXB INFORMATION K. 0950Z. LANDING RUNWAY 34. ILS RWY 34. 22012G22KT 9999 -SHRA SCT018CB BKN030 07/04 Q1012.",
+        "why": null,
+        "differs": null
+      }
+    },
     "flow": [
       "simbrief",
       "activeSky",
@@ -1791,6 +1883,12 @@
     },
     "windSpeed": {
       "value": 10,
+      "state": "ok",
+      "at": "2026-01-10T10:45:00\u002B00:00",
+      "reason": null
+    },
+    "temperature": {
+      "value": -34,
       "state": "ok",
       "at": "2026-01-10T10:45:00\u002B00:00",
       "reason": null
