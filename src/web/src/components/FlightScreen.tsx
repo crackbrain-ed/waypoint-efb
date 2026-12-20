@@ -254,12 +254,11 @@ export function FlightScreen({ snapshot, lost, answer, cancel, onDebrief, plan, 
   useEffect(() => {
     if (filingWants) setFront((held) => (held === 'submitFiling' ? held : null));
   }, [filingWants]);
-  const screen = snapshot ? flightScreen(snapshot, lost, dismissed) : null;
+  const screen = snapshot ? flightScreen(snapshot) : null;
   const dismiss = (flightId: string) => {
     seenAsk.current = null;
     setDismissed((held) => new Set([...held, flightId]));
   };
-  const network = snapshot?.flight?.network;
   const queue = snapshot ? askQueue(snapshot, asked, front) : null;
   const current = interruption ? null : queue?.current ?? null;
   const away = snapshot && !interruption ? awayBar(snapshot) : null;
@@ -330,7 +329,7 @@ export function FlightScreen({ snapshot, lost, answer, cancel, onDebrief, plan, 
   const atStand = useRef<string | null>(null);
   const rises = offBlocks && atStand.current === snapshot?.flight?.id;
   useEffect(() => { if (!offBlocks) atStand.current = pass ? snapshot!.flight!.id : null; });
-  const section = snapshot && screen?.section?.kind === 'differ' && (
+  const section = snapshot && screen?.section && (
     <PrepareSection section={screen.section} planWait={planWait} disabled={pressing || lost}
       onAction={(what) => void post(what === 'open' ? { type: 'open' } : what === 'filingRead' ? { type: 'filingRead' } : what === 'read' ? { type: 'read' } : {
         type: 'useAirports', requestId: snapshot.flight!.plan!.requestId,

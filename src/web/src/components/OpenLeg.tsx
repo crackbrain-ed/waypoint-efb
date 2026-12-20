@@ -4,7 +4,7 @@ import type { OpenLeg as Leg } from '../openLeg.ts';
 import { formatTime } from '../viewModel.ts';
 import { Icon } from './Icon.tsx';
 import { LegInstrument } from './LegInstrument.tsx';
-import { useChanged, VitalBox } from './NowBand.tsx';
+import { useChanged, VitalBox } from './VitalBox.tsx';
 
 /** Where the flight is now: the stage with its values, one picture, and the gate that comes next. */
 export function OpenLeg({ leg, band, callsign, route, type, letterAt, onDebrief }: {

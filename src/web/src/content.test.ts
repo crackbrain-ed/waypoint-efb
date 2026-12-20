@@ -18,7 +18,7 @@ function boards(check: (page: Page, screen: ReturnType<typeof flightScreen>, nam
     const snapshot = load(name);
     const page = render(snapshot);
     // While Dispatch runs the ticket is the page.
-    check(page, flightScreen(snapshot, false), name, ticketShown(snapshot) ? null : openLeg(snapshot, false));
+    check(page, flightScreen(snapshot), name, ticketShown(snapshot) ? null : openLeg(snapshot, false));
     page.unmount();
   }
 }
@@ -56,7 +56,8 @@ test('every vital is drawn with its state, value, flag, lines and how it was mea
 
 test('every also row is drawn with its value and note', () => {
   boards((page, screen, name, leg) => {
-    if (!leg || screen.stage === 'resume') return;
+    // A brief in words takes their place: brief.test.ts.
+    if (!leg || screen.stage === 'resume' || load(name).flight?.brief) return;
     const drawn = page.all('ul[aria-label="Also"] > li').map((e) => words(e)!);
     assert.equal(drawn.length, leg.also.length, name);
     for (const [i, row] of leg.also.entries()) {

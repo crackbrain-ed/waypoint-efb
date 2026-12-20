@@ -1,6 +1,6 @@
 // The steps of Dispatch as the ticket lists them: at most one is open, and it holds the ask that goes with it. Pure.
 import type { AskItem, AskQueueView } from './asks.ts';
-import { chainProgress, shortTime, type ChainId, type ChainStep } from './flyModel.ts';
+import { chainProgress, shortTime, type ChainId } from './flyModel.ts';
 import type { PlanAsk, Snapshot, Starting } from './state.ts';
 import { alreadyWords, doneWords, heldWords, missingWords, runHalted, runShort } from './startRun.ts';
 import { isAirline } from './viewModel.ts';

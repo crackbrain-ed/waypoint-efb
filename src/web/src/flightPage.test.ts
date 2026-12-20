@@ -117,6 +117,8 @@ test('words from outside are text: a tag in them makes no element', () => {
     for (const w of [flight.weather?.departure, flight.weather?.arrival]) if (w) Object.assign(w, { text: evil, why: evil });
     for (const a of flight.asks ?? []) Object.assign(a, { title: evil, line: evil });
     if (flight.plan) Object.assign(flight.plan, { registration: evil, aircraftIcao: evil });
+    for (const l of flight.brief?.lines ?? []) Object.assign(l, { text: evil, strong: evil, more: [evil] });
+    if (flight.warning) flight.warning.near = evil;
     if (flight.network) flight.network.callsign = evil;
     for (const o of [...(flight.network?.departure?.online ?? []), ...(flight.network?.arrival?.online ?? [])]) o.name = evil;
     const page = render(s);
@@ -129,7 +131,7 @@ test('words from outside are text: a tag in them makes no element', () => {
 });
 
 test('no part of the flight page puts markup in by itself', () => {
-  for (const file of ['FlightScreen', 'FlightBand', 'OpenLeg', 'LegInstrument', 'SpeedTape', 'AircraftShape', 'WeatherCard', 'LegBoxes', 'AskCard', 'AskPresses', 'HeaderMenus', 'TicketStep', 'BoardingPass', 'GateChip', 'Header']) {
+  for (const file of ['FlightScreen', 'FlightBand', 'OpenLeg', 'LegInstrument', 'SpeedTape', 'AircraftShape', 'WeatherCard', 'LegBoxes', 'AskCard', 'AskPresses', 'HeaderMenus', 'TicketStep', 'BoardingPass', 'GateChip', 'Header', 'BriefBox', 'PrepareSections', 'VitalBox', 'ProfileChart']) {
     const text = readFileSync(new URL(`./components/${file}.tsx`, import.meta.url), 'utf8');
     assert.doesNotMatch(text, /dangerouslySetInnerHTML|innerHTML|outerHTML|insertAdjacentHTML|\beval\(|new Function/, file);
   }

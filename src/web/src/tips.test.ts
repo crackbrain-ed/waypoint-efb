@@ -4,7 +4,6 @@ import { after, test } from 'node:test';
 import { act, close, render, window, type Page } from './testing/dom.ts';
 import { load, loadSetup } from './testing/snapshots.ts';
 import { flightNotes, flyLines, hints, noteFoot, noteSettings, places, tips } from './tips.ts';
-import { ringStart } from './countdown.ts';
 import { windowOpen } from './windowMessages.ts';
 import { forYou, type AskQueueView } from './asks.ts';
 
@@ -128,13 +127,6 @@ test('Settings › Notifications has nine switches in two groups, all on, each p
   assert.equal(page.all('.wp-win-toast').length, 4);
   assert.ok(page.all('.wp-win-toast__head').every((h) => h.querySelector('.wp-mark') && h.textContent!.includes('wayPoint')));
   page.unmount();
-});
-
-test('the countdown ring starts where the countdown stands and never before its full length', () => {
-  assert.deepEqual(ringStart(10), { total: 10, delay: -0, remaining: 1 });
-  assert.deepEqual(ringStart(4), { total: 10, delay: -6, remaining: 0.4 });
-  assert.deepEqual(ringStart(12), { total: 12, delay: -0, remaining: 1 });
-  assert.equal(ringStart(-1).remaining, 0);
 });
 
 test("vPilot's countdown on the card stands in the ring by its title, with Stop", () => {

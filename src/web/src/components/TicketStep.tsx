@@ -11,7 +11,7 @@ import { usePlanAsk } from '../usePlanAsk.ts';
 import { ReportContext } from '../useReport.ts';
 import { Copies, Presses } from './AskPresses.tsx';
 import { Icon } from './Icon.tsx';
-import { VitalBox } from './NowBand.tsx';
+import { VitalBox } from './VitalBox.tsx';
 import { Status } from './Reading.tsx';
 import { usePhone } from './ScenarioCards.tsx';
 import { besideSays, simRow } from './StartingRun.tsx';

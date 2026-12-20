@@ -19,8 +19,8 @@ import { HowMeasured } from './Measure.tsx';
 import { LockButton } from './LockButton.tsx';
 import { NavRail } from './NavRail.tsx';
 import { bandOf } from './Logbook.tsx';
-import { VitalBox } from './NowBand.tsx';
-import { ProfileChart, type ProbeState } from './ProfileStrip.tsx';
+import { VitalBox } from './VitalBox.tsx';
+import { ProfileChart, type ProbeState } from './ProfileChart.tsx';
 import { ScorePanel } from './ScorePanel.tsx';
 import { Toast, type ToastText } from './Toast.tsx';
 
@@ -162,8 +162,8 @@ function Panels({ debrief, text, probe, onProbe, onMute, onCompare, comparing }:
           </div>
           <div className="wp-panel__tools"><HowMeasured id="measure-profile" title="Profile" measure={text.profile.measure} /></div>
         </header>
-        <ProfileChart form="debrief" figures={debrief.figures} profile={debrief.profile} end={debrief.endedAt ?? debrief.startedAt}
-          screen="onStand" start={debrief.start} startedAt={debrief.startedAt} interruption={null} lastStage={null} quiet={false} flying
+        <ProfileChart figures={debrief.figures} profile={debrief.profile} end={debrief.endedAt ?? debrief.startedAt}
+          start={debrief.start}
           probe={probe} onProbe={onProbe} topOfClimbAt={debrief.topOfClimbAt} topOfDescentAt={debrief.topOfDescentAt}
           plan={debrief.plan && debrief.start?.to ? { ...debrief.plan, from: debrief.start.from, to: debrief.start.to } : null} />
         <dl className={debrief.plan ? 'wp-facts wp-facts--4' : 'wp-facts'} aria-label={debrief.plan ? 'Plan against flown' : 'Tops'}>
