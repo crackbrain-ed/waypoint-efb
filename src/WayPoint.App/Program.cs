@@ -8,6 +8,7 @@ using WayPoint.Core.Plans;
 using WayPoint.Core.RealWorld;
 using WayPoint.Core.Recording;
 using WayPoint.Core.Replay;
+using WayPoint.Core.Report;
 using WayPoint.Core.Reset;
 using WayPoint.Core.Sim;
 using WayPoint.Core.Session;
@@ -61,6 +62,7 @@ internal static class Program
             second.Ask();
             return 0;
         }
+        CrashLine.Watch(log.Write);
         if (options.Reset) reset.Ask(ResetKind.Settings);
         // Before any store, log or window holds a file.
         if (reset.RunPending() is { } done)
@@ -68,6 +70,9 @@ internal static class Program
             if (done.Kind == ResetKind.Everything) WindowsToasts.Unregister(log.Write);
             log.Write($"Reset: {done.Kind}; removed {done.Removed.Count}{(done.Failed.Count > 0 ? $", could not remove {string.Join(", ", done.Failed)}" : "")}.");
         }
+
+        // Read before this start writes "Started at": it is the run before this one, for the Start screen to offer a report of.
+        var lastRun = LastRun.Parse(log.Tail());
 
         // A file that is only locked is tried again while running; live values work either way.
         using (var store = new ReopeningStore(() => FlightStore.Open(options.Database), log.Write))
