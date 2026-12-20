@@ -524,7 +524,7 @@ footer a { color: var(--muted); }
         <a class="btn btn--primary" href="https://github.com/crackbrain-ed/waypoint-efb/releases/latest/download/wayPointEFB-win-Setup.exe"><svg aria-hidden="true"><use href="#i-download"/></svg>Download Setup.exe</a>
         <a class="btn" href="https://github.com/crackbrain-ed/waypoint-efb">Source on GitHub</a>
       </div>
-      <p class="hero__ver"><a data-version="1.0.7" href="https://github.com/crackbrain-ed/waypoint-efb/releases/tag/v1.0.7">Version 1.0.7</a> · <time datetime="2026-12-20">20 December 2026</time></p>
+      <p class="hero__ver"><a data-version="1.0.8" href="https://github.com/crackbrain-ed/waypoint-efb/releases/tag/v1.0.8">Version 1.0.8</a> · <time datetime="2026-12-20">20 December 2026</time></p>
       <p class="hero__note">Free and open source. Everything stays on your PC. Not a chart viewer: a dispatcher.</p>
     </div>
   </div>
@@ -631,7 +631,7 @@ footer a { color: var(--muted); }
         <p class="intro">What Dispatch does depends on the kind of flight. You choose the kind, and wayPoint runs the flow for it.</p>
       </div>
       <ol class="problems">
-        <li class="reveal"><h3>vAMSYS on VATSIM</h3><p>Booked on your airline's vAMSYS site, the plan made in SimBrief, filed on VATSIM, vPilot connected and Pegasus tracking. <strong>The full chain.</strong></p></li>
+        <li class="reveal"><h3>vAMSYS on VATSIM</h3><p>Booked on your airline's vAMSYS site, the plan made in SimBrief, filed on VATSIM, vPilot connected and Pegasus tracking. <strong>The full chain.</strong> Fly also shows your airline's events, and offers a jumpseat when your aircraft stands at another airport.</p></li>
         <li class="reveal"><h3>vAMSYS offline</h3><p>The same booking, plan and Pegasus report, with no filing and no network.</p></li>
         <li class="reveal"><h3>SimBrief on VATSIM</h3><p>Set From and To; the plan is made in SimBrief, filed on VATSIM and connected in vPilot. No airline needed.</p></li>
         <li class="reveal"><h3>SimBrief offline</h3><p>The same plan, and the flight followed against it. Nothing is filed.</p></li>
@@ -653,9 +653,9 @@ footer a { color: var(--muted); }
       </div>
       <ol class="problems">
         <li class="reveal"><h3>You can switch it off</h3><p>"Book for me in vAMSYS" and "Generate the plan for me" are on at first. Switch either off in Flows, and you press the button yourself.</p></li>
-        <li class="reveal"><h3>Only after your press</h3><p>Nothing is booked, planned or filed before you press Dispatch, and each site's button is pressed at most once. Choosing vAMSYS on Fly also reads your airport and your airline's flights.</p></li>
+        <li class="reveal"><h3>Only after your press</h3><p>Nothing is booked, planned or filed before you press Dispatch, and each site's button is pressed at most once. A jumpseat has a press of its own. Choosing vAMSYS on Fly also reads your airport and your airline's flights and events.</p></li>
         <li class="reveal"><h3>It stops when in doubt</h3><p>If a form differs from your flight, wayPoint stops and shows you the page. It never cancels or changes a booking.</p></li>
-        <li class="reveal"><h3>What is proven so far</h3><p>No whole flight has been confirmed on the real sites yet. wayPoint reads the vAMSYS list and form, SimBrief's form, and VATSIM's security check and form there. Its own presses (Create Booking, Generate Flight, File Plan) and a whole run with hidden windows are not confirmed there.</p></li>
+        <li class="reveal"><h3>What is proven so far</h3><p>No whole flight has been confirmed on the real sites yet. wayPoint reads the vAMSYS list and form, SimBrief's form, and VATSIM's security check and form there. Its own presses (Create Booking, Generate Flight, File Plan, a jumpseat's Submit) and a whole run with hidden windows are not confirmed there.</p></li>
       </ol>
     </div>
   </section>
@@ -694,9 +694,9 @@ footer a { color: var(--muted); }
         <div class="reveal" style="--wait:180ms"><h3>A debrief on stand</h3><p>The landing, your times against the plan, and one thing to try next time.</p></div>
         <div class="reveal"><h3>ATC ahead</h3><p>On VATSIM: who is likely online where you are and next on your route, with the frequency.</p></div>
         <div class="reveal" style="--wait:90ms"><h3>ATC is calling you</h3><p>A controller's private message, or your callsign on the text frequency, shows on the page and as a Windows notification, through vPilot. Voice is not heard.</p></div>
-        <div class="reveal" style="--wait:180ms"><h3>Step away</h3><p>In cruise, leave VATSIM while the sim flies on. wayPoint calls you before the descent and before the next ATC; "I'm back" connects you again.</p></div>
+        <div class="reveal" style="--wait:180ms"><h3>Step away</h3><p>In cruise, leave VATSIM while the sim flies on. wayPoint calls you before the descent and before the next ATC; "I'm back" connects you again. If the connection ends by itself, it asks: Reconnect or Stay off.</p></div>
       </div>
-      <p class="facts__note"><strong>New in 1.0.6</strong> and not tried on a real flight yet. With Step away and ATC messages, keep an eye on vPilot itself.</p>
+      <p class="facts__note"><strong>Not tried on a real flight yet:</strong> Step away, ATC messages and Reconnect. Keep an eye on vPilot itself.</p>
       <div class="pair">
         <figure class="reveal"><div class="shot"><img src="img/logbook-1280x800.png" width="1280" height="800" loading="lazy" decoding="async" alt="Logbook: flights with date, route, aircraft, block time, landing rate and score."></div><figcaption class="caption">Logbook. Every flight you flew, with insights drawn from your own history only.</figcaption></figure>
         <figure class="reveal" style="--wait:90ms"><div class="shot"><img src="img/settings-notifications-1280x800.png" width="1280" height="800" loading="lazy" decoding="async" alt="Settings, Notifications: four switches, for when wayPoint needs you, before a countdown, when the flight is done and when an update is ready, with samples of how they look in Windows."></div><figcaption class="caption">Notifications. Only when the wayPoint window is not in front, and each can be switched off.</figcaption></figure>
@@ -759,6 +759,7 @@ footer a { color: var(--muted); }
       <p class="get__small">Setup installs wayPoint for you alone, with no admin rights, and tells you when a new version is out. One press updates it, never mid-flight. Prefer no installer? Take the <a href="https://github.com/crackbrain-ed/waypoint-efb/releases/latest/download/wayPointEFB-win-Portable.zip">portable zip</a>: unzip and run.</p>
       <p class="get__small">Windows may show “Windows protected your PC” the first time, because the download is not code-signed yet. Choose More info, then Run anyway.</p>
       <p class="get__small">The first run finds your tools and asks for your SimBrief name, VATSIM ID and airline site. Works with vAMSYS, SimBrief, VATSIM and vPilot, Pegasus, Active Sky, GSX and Flightradar24, using only the tools it finds on your PC.</p>
+      <p class="get__small">Something went wrong? Settings, About, "Report a problem" opens a filled-in form on GitHub. You see every fact in it first, and nothing is posted until you submit it there.</p>
     </div>
   </section>
 
