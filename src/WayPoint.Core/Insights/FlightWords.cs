@@ -1,6 +1,7 @@
 using System.Globalization;
 using WayPoint.Core.Sim;
 using WayPoint.Core.Recording;
+using WayPoint.Core.Plans;
 
 namespace WayPoint.Core.Insights;
 
@@ -26,6 +27,8 @@ public static class FlightWords
     private const double TurningDeg = 10;
     /// <summary>Less wind than this is not worth a side, kt.</summary>
     private const double LeastWindKt = 3;
+    /// <summary>A peak of less is the ordinary air. Placeholder: to be set from real flights through a warned stretch.</summary>
+    private const double RoughG = 1.3;
     /// <summary>Within this of the track a wind has no side; within this of a right angle it has no head or tail.</summary>
     private const double StraightDeg = 10, AcrossDeg = 75;
 
@@ -48,6 +51,44 @@ public static class FlightWords
             times.Length > 0 ? times : null,
             Value("flight.airTime") is { } air && Value("flight.airTimePlan") is { } airPlan
                 ? $"Air time {Against(air, airPlan)}.{NotCounted(Value("flight.goAroundTime"))}" : null);
+    }
+
+    /// <summary>
+    /// The flight summary, at most five lines: the same words as the debrief and Insights, and what came of the storms and
+    /// the turbulence the briefing told of. Null when nothing was recorded to say.
+    /// </summary>
+    /// <param name="briefing">Null for a flight from before it was kept: then the two lines are left out.</param>
+    public static BriefView? Summary(WordsView words, bool planned, BriefingRecord? briefing, IReadOnlyList<TrackRow> rows)
+    {
+        List<BriefLine> lines = [];
+        if (words.Landing is { } landing) lines.Add(new("landing", landing));
+        if (words.Stable is { } stable) lines.Add(new("stable", stable));
+        if (briefing?.Rough is { } rough && Rough(rough, rows) is { } air) lines.Add(new("turbulence", air));
+        if (briefing is { Storms: not null, Report: { } report }) lines.Add(new("storms", Storms(report)));
+        if (words.Times is { } times) lines.Add(new("times", times));
+        if (lines.Count == 0) return null;
+        return new("summary", lines, [], string.Join(", ", new[]
+        {
+            "Recorded flight", planned ? "plan" : null, briefing is { Storms: not null, Report: { } r } ? r.Source == "atis" ? "last ATIS" : "Active Sky" : null,
+        }.OfType<string>()));
+    }
+
+    private static string? Rough(RoughStretch stretch, IReadOnlyList<TrackRow> rows)
+    {
+        var within = rows.Where(r => !r.Paused && r.At >= stretch.From && r.At <= stretch.To && r.Sample.PeakG is { } g && Sane(g)).ToList();
+        if (within.Count == 0) return null;
+        var peak = within.MaxBy(r => r.Sample.PeakG)!;
+        return peak.Sample.PeakG >= RoughG ? $"Turbulence near {stretch.Near}: up to {G(peak.Sample.PeakG!.Value)} at {peak.At.UtcDateTime.ToString("HH:mm'Z'", CultureInfo.InvariantCulture)}."
+            : $"No turbulence near {stretch.Near}.";
+    }
+
+    private static string Storms(LastReport report)
+    {
+        var from = report.Source == "atis" ? "in the last ATIS" : "in Active Sky's last report";
+        List<string> also = [];
+        if (report.Rain is { } rain) also.Add(rain switch { "light" => "Light rain", "heavy" => "Heavy rain", _ => "Rain" });
+        if (report.GustKt is { } gust && Sane(gust)) also.Add(also.Count == 0 ? $"Gusts {Whole(gust)} kt" : $"gusts {Whole(gust)} kt");
+        return $"{(report.Storms ? "Thunderstorms" : "No thunderstorms")} {from}.{(also.Count == 0 ? "" : $" {string.Join(", ", also)}.")}";
     }
 
     public static string Rate(double fpm) => Whole(fpm).ToString("N0", CultureInfo.InvariantCulture) + " ft/min";

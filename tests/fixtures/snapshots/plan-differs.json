@@ -282,6 +282,34 @@
         "differs": null
       }
     },
+    "brief": {
+      "kind": "flight",
+      "lines": [
+        {
+          "id": "warnings",
+          "text": " near XAAAC, about 10:25Z, up to FL300; thunderstorms near XAAAE, about 10:35Z, up to FL350.",
+          "before": null,
+          "strong": "Severe turbulence",
+          "warn": true
+        },
+        {
+          "id": "unread",
+          "text": "There is no forecast for XEXD.",
+          "before": null,
+          "strong": null,
+          "warn": false
+        },
+        {
+          "id": "fuel",
+          "text": "Landing fuel 3,400 kg. Alternate XEXC.",
+          "before": null,
+          "strong": null,
+          "warn": false
+        }
+      ],
+      "rows": [],
+      "foot": "Plan 10:00Z \u00B7 real-world warnings 10:00Z"
+    },
     "flow": [
       "simbrief",
       "activeSky",

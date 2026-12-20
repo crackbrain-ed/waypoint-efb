@@ -1566,6 +1566,7 @@
         }
       ],
       "charts": "https://charts.navigraph.com/flights/import?route=XEXA%20XAMPL1A%20XAAAB%20DCT%20XAAAC%20XAAAD%20XAAAE%20XAMPL2B%20XEXB",
+      "ofp": "https://www.simbrief.com/ofp/flightplans/XEXAXEXB_PDF_0000001.pdf",
       "originRunway": "16",
       "destinationRunway": "34"
     },
@@ -1733,6 +1734,34 @@
         "why": "Active Sky\u0027s file is not read yet.",
         "differs": null
       }
+    },
+    "brief": {
+      "kind": "summary",
+      "lines": [
+        {
+          "id": "landing",
+          "text": "Landing in your band, tailwind from the right.",
+          "before": null,
+          "strong": null,
+          "warn": false
+        },
+        {
+          "id": "stable",
+          "text": "Not yet stable at 1,000 ft: speed moved by 10 kt.",
+          "before": null,
+          "strong": null,
+          "warn": false
+        },
+        {
+          "id": "times",
+          "text": "Off blocks on time. Block time as planned.",
+          "before": null,
+          "strong": null,
+          "warn": false
+        }
+      ],
+      "rows": [],
+      "foot": "Recorded flight, plan"
     },
     "flow": [
       "simbrief",

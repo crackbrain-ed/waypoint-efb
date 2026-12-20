@@ -1909,6 +1909,34 @@
     "times": "Off blocks on time. Block time as planned.",
     "airTime": "Air time as planned."
   },
+  "summary": {
+    "kind": "summary",
+    "lines": [
+      {
+        "id": "landing",
+        "text": "Landing in your band, tailwind from the right.",
+        "before": null,
+        "strong": null,
+        "warn": false
+      },
+      {
+        "id": "stable",
+        "text": "Not yet stable at 1,000 ft: speed moved by 10 kt.",
+        "before": null,
+        "strong": null,
+        "warn": false
+      },
+      {
+        "id": "times",
+        "text": "Off blocks on time. Block time as planned.",
+        "before": null,
+        "strong": null,
+        "warn": false
+      }
+    ],
+    "rows": [],
+    "foot": "Recorded flight, plan"
+  },
   "limits": {
     "pitchMinDeg": 0,
     "pitchMaxDeg": 10,

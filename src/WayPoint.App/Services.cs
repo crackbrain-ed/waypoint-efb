@@ -91,6 +91,8 @@ public sealed record Services(
 
     /// <summary>The weather Active Sky flies; an invented file on the fake source.</summary>
     public WayPoint.Core.Weather.IActiveSkyFile? Sky { get; init; }
+    /// <summary>The forecast and the warnings of aviationweather.gov; saved answers on the fake source.</summary>
+    public WayPoint.Core.Weather.IRealWeatherSource? RealWeather { get; init; }
 
     /// <summary>The invented myVATSIM page: on the fake source only.</summary>
     public FakeFilingPage? FakeFiling { get; init; }
@@ -211,6 +213,7 @@ public sealed record Services(
                 NetworkEvents = new WayPoint.Core.Events.FixtureEventsSource(Path.Combine(folder, "vatsim", "events.json"), sim.Clock.GetUtcNow),
                 Places = WayPoint.Core.Events.AirportPlaces.WithFile(Path.Combine(folder, "vatsim", "places.json")),
                 Sky = new WayPoint.Core.Weather.ActiveSkyFile(Path.Combine(folder, "weather", "active-sky.txt"), sim.Clock.GetUtcNow),
+                RealWeather = new WayPoint.Core.Weather.FixtureRealWeather(Path.Combine(folder, "weather"), sim.Clock.GetUtcNow),
                 Front = new ScriptedAppFront(), History = vatsim, VatsimStarted = vatsim.Started, FakePage = page, Lists = lists, FakeBooking = bookingPages, Filing = filing, FakeFiling = filingPage, VPilot = vpilot,
                 Apps = new(apps, apps, apps, apps, apps, apps, tools, TimeProvider.System),
             };

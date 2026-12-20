@@ -39,6 +39,8 @@ public sealed record PlanSummary(
     public string? FlightNumber { get; init; }
     /// <summary>SimBrief's prefilled VATSIM filing address: untrusted, see <see cref="Network.FilingAddress"/>.</summary>
     public string? FilingLink { get; init; }
+    /// <summary>The plan as SimBrief's own PDF; null unless it is one of SimBrief's addresses, see <see cref="OfpLink"/>.</summary>
+    public string? Ofp { get; init; }
 }
 
 public abstract record PlanParse
@@ -109,6 +111,7 @@ public static partial class PlanDocument
                 Airline = Text(Get(root, "general"), "icao_airline"),
                 FlightNumber = Text(Get(root, "general"), "flight_number"),
                 FilingLink = Text(Get(Get(root, "prefile"), "vatsim"), "link"),
+                Ofp = OfpLink.Of(Text(Get(Get(root, "files"), "pdf"), "link")),
             });
         }
         catch (Exception e) when (e is JsonException or InvalidOperationException or ArgumentException)

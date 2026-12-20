@@ -1,0 +1,150 @@
+using WayPoint.Core.Insights;
+using WayPoint.Core.Network;
+using WayPoint.Core.Plans;
+using WayPoint.Core.Recording;
+using WayPoint.Core.Sim;
+using WayPoint.Core.Stages;
+using WayPoint.Core.Weather;
+
+namespace WayPoint.Core.Session;
+
+/// <summary>A read of the real world's weather that is due, and for which flight and plan.</summary>
+public sealed record RealWeatherTicket(string FlightId, string RequestId, bool AtDescent, IReadOnlyList<string> Airports);
+
+/// <summary>The flight brief, the arrival brief, the warning ahead and the flight summary, and what is kept of them.</summary>
+public sealed partial class FlightSession
+{
+    /// <summary>A read that failed is tried again after this, and so often.</summary>
+    private static readonly TimeSpan ReadAgain = TimeSpan.FromMinutes(5);
+    private const int MostTries = 3;
+    /// <summary>Below this height over the ground the arrival brief stands still.</summary>
+    private const double StillBelowFt = 1000;
+
+    /// <summary>All of it belongs to one flight; another starts with none.</summary>
+    private sealed class BriefState(string flightId)
+    {
+        public string FlightId { get; } = flightId;
+        public string? RequestId;
+        public RealWeatherRead? Read;
+        public IReadOnlyList<RouteWarning>? Route;
+        public (bool AtDescent, int Tries, DateTimeOffset Last, bool Over) Reading;
+        /// <summary>The last arrival brief, and the report its wind came from.</summary>
+        public BriefView? Arrival;
+        public (AirportWeatherView Weather, BriefRunway? Runway)? Wind;
+        public BriefingRecord Kept = new();
+        public bool KeptRead;
+        public (BriefView? View, DateTimeOffset At)? Summary;
+    }
+
+    private BriefState? _brief;
+
+    private BriefState BriefOf(StoredFlight flight) => _brief is { } b && b.FlightId == flight.Id ? b : _brief = new(flight.Id);
+
+    private static bool Reached(StoredFlight flight, params FlightStage[] stages) => flight.Stages.Any(s => s.Stage is { } at && stages.Contains(at));
+
+    /// <summary>Once when the plan is in, and once at the top of descent; null in between. Only the destination's code is sent.</summary>
+    public RealWeatherTicket? RealWeatherRequest(DateTimeOffset now)
+    {
+        if (_flight is not { Status: FlightStatus.Open } flight || Plan?.Picked is not { } plan || HasLanded(flight) || !HttpRealWeather.Code(plan.Destination.Icao)) return null;
+        var state = BriefOf(flight);
+        if (state.RequestId != plan.RequestId) (state.RequestId, state.Read, state.Route, state.Reading, state.Arrival) = (plan.RequestId, null, null, default, null);
+        var descent = Reached(flight, FlightStage.Descent, FlightStage.Approach);
+        if (descent && !state.Reading.AtDescent) state.Reading = (true, 0, default, false);
+        if (state.Reading.Over || state.Reading.Tries >= MostTries || state.Reading.Tries > 0 && now - state.Reading.Last < ReadAgain) return null;
+        return new(flight.Id, plan.RequestId, descent, [plan.Destination.Icao]);
+    }
+
+    public void ApplyRealWeather(RealWeatherTicket ticket, RealWeatherRead read, DateTimeOffset now)
+    {
+        if (_flight is not { } flight || flight.Id != ticket.FlightId || Plan?.Picked is not { } plan || plan.RequestId != ticket.RequestId) return;
+        var state = BriefOf(flight);
+        if (state.RequestId != ticket.RequestId || state.Reading.AtDescent != ticket.AtDescent) return;
+        state.Reading = (ticket.AtDescent, state.Reading.Tries + 1, now, read is { Forecasts: not null, AllWarnings: true });
+        // What could not be read this time stays as it was read before.
+        state.Read = state.Read is not { } before ? read : new(
+            read.Forecasts ?? before.Forecasts, read.AllWarnings || before.Warnings is null ? read.Warnings : before.Warnings,
+            read.AllWarnings || before.AllWarnings, read.AllWarnings || before.Warnings is null ? read.At : before.At);
+        state.Route = state.Read.Warnings is { } warnings ? RouteWarnings.On(plan, warnings) : null;
+    }
+
+    /// <summary>With every tick of a flight in the air: what the briefing said is kept with it, as values.</summary>
+    private void KeepBriefing(DateTimeOffset now)
+    {
+        if (_flight is not { Status: FlightStatus.Open, Active: true } flight || _rowsUnread || Plan?.Picked is not { } plan
+            || !Reached(flight, FlightStage.Climb, FlightStage.Cruise, FlightStage.Descent, FlightStage.Approach) || HasLanded(flight)) return;
+        var state = BriefOf(flight);
+        if (!state.KeptRead)
+        {
+            try { state.Kept = _recorder.Store.LoadBriefing(flight.Id) ?? state.Kept; } catch (StoreException) { return; }
+            state.KeptRead = true;
+        }
+        var kept = state.Kept;
+        if (state.Read?.Forecasts?.FirstOrDefault(f => f.Icao == plan.Destination.Icao) is { } forecast && ForecastDocument.At(forecast, LandingAbout(plan, now)) is { } told)
+            kept = kept with { Storms = told is { From: { } from, To: { } to } ? new(from, to) : null };
+        // The time is the aircraft's own in the warned stretch, not the plan's.
+        if (LoadedSample(now) is { } sample && PlanRoute.Along(plan, sample.Latitude, sample.Longitude) is { } nm
+            && state.Route?.FirstOrDefault(w => w is { Kind: "turbulence", Near: not null } && nm >= w.FromNm && nm <= w.ToNm) is { } rough)
+        {
+            var minute = new DateTimeOffset(now.UtcTicks / TimeSpan.TicksPerMinute * TimeSpan.TicksPerMinute, TimeSpan.Zero);
+            // The first stretch is the one that is told of: a second does not take its place.
+            if (kept.Rough is null) kept = kept with { Rough = new(rough.Near!, minute, minute.AddMinutes(1)) };
+            else if (kept.Rough.Near == rough.Near) kept = kept with { Rough = kept.Rough with { To = minute.AddMinutes(1) } };
+        }
+        if (Reached(flight, FlightStage.Descent, FlightStage.Approach) && WeatherOf(flight, now)?.Arrival is { Source: "atis" or "activeSky", Report: { } report } weather)
+            kept = kept with
+            {
+                Report = new(weather.Source!, weather.At ?? weather.ReadAt ?? now, WeatherCodes.Rain(report.Weather),
+                    report.Weather.Any(c => c.Contains("TS", StringComparison.Ordinal)), report.GustKt),
+            };
+        if (kept == state.Kept) return;
+        try { _recorder.Store.SaveBriefing(flight.Id, kept); state.Kept = kept; }
+        catch (StoreException e) { _log?.Invoke($"What the briefing said could not be kept: {e.Code}"); }
+    }
+
+    private DateTimeOffset LandingAbout(PlanSummary plan, DateTimeOffset now) =>
+        PlanRoute.Place(plan, _sample?.Latitude, _sample?.Longitude, _sample?.GroundSpeedKt, now) is RoutePlace { LandingAbout: { } about } ? about : plan.Times.EstOn ?? now;
+
+    /// <summary>The box for this stage, and in cruise the warned stretch; both null where there is none.</summary>
+    private (BriefView? Brief, WarningAheadView? Warning) BriefView(FlightView view, StoredFlight flight, PlanFlow? flow, DateTimeOffset now)
+    {
+        if (flight.Status == FlightStatus.Completed) return (SummaryOf(flight, now), null);
+        if (flight.Status != FlightStatus.Open || flow?.Picked is not { } plan) return default;
+        var state = BriefOf(flight);
+        var read = state.RequestId == plan.RequestId ? state.Read : null;
+        var pickedAt = flow.Record?.PickedAt;
+        switch (_detector?.Stage)
+        {
+            case null or FlightStage.Prepare:
+                return flight.Active && _detector?.Stage is null ? default : (FlightBrief.Flight(plan, pickedAt, view.Weather?.Departure, read), null);
+            case FlightStage.Cruise:
+                return (null, read is not null && state.Route is { } route && PlanRoute.Along(plan, _sample?.Latitude, _sample?.Longitude) is { } nm ? FlightBrief.Ahead(route, nm) : null);
+            case FlightStage.Descent or FlightStage.Approach:
+                // Close to the ground nothing changes under the pilot's eyes; a height that can't be read holds the whole approach.
+                if (state.Arrival is { } held && _detector.Stage == FlightStage.Approach && (_sample?.HeightAboveGroundFt is not { } height || height < StillBelowFt)) return (held, null);
+                var runway = RunwayOf(view.Network?.Arrival, plan);
+                // A report that fails leaves the last line standing, with its time in the foot.
+                if (view.Weather?.Arrival is { Report: not null, Source: "atis" or "activeSky" } weather) state.Wind = (weather, runway);
+                return (state.Arrival = FlightBrief.Arriving(plan, pickedAt, LandingAbout(plan, now), state.Wind?.Weather, state.Wind?.Runway ?? runway, read), null);
+            default: return default;
+        }
+    }
+
+    /// <summary>The runway the ATIS names, the plan's where it names several; else the plan's.</summary>
+    private static BriefRunway? RunwayOf(AirportNetworkView? airport, PlanSummary plan)
+    {
+        var planned = airport?.PlannedRunway ?? plan.DestinationRunway;
+        if (airport?.Atis is { State: "online", Landing: { Count: > 0 } told }) return new(planned is not null && told.Contains(planned) ? planned : told[0], true);
+        return planned is null ? null : new(planned, false);
+    }
+
+    /// <summary>Made from the same debrief as the debrief page and Insights, once; a failed read is tried again later.</summary>
+    private BriefView? SummaryOf(StoredFlight flight, DateTimeOffset now)
+    {
+        var state = BriefOf(flight);
+        if (state.Summary is { View: not null } made) return made.View;
+        if (state.Summary is { } tried && now - tried.At < TimeSpan.FromMinutes(1)) return null;
+        var view = Debrief(flight.Id, now).Debrief?.Summary;
+        state.Summary = (view, now);
+        return view;
+    }
+}

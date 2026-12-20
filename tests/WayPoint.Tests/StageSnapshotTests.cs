@@ -14,6 +14,7 @@ using WayPoint.Core.Session;
 using WayPoint.Core.Sim;
 using WayPoint.Core.Starting;
 using WayPoint.Core.Stages;
+using WayPoint.Core.Weather;
 using static WayPoint.Tests.Support;
 
 namespace WayPoint.Tests;
@@ -169,6 +170,14 @@ public sealed class StageSnapshotTests
             var id = Session.FlightId!;
             var ticket = Session.TakeWantedRead() ?? Session.PlanRead(id, ReadReason.MadeThePlan).Ticket!;
             Session.PlanArrived(ticket, Plans.Read(file, SimBriefAddress.StaticId(id)), _now);
+            return Real();
+        }
+
+        /// <summary>The forecast and the warnings, when they are due, from the invented answers.</summary>
+        public Drive Real()
+        {
+            if (Session.RealWeatherRequest(_now) is { } due)
+                Session.ApplyRealWeather(due, new FixtureRealWeather(Path.Combine(AppContext.BaseDirectory, "fixtures", "weather"), () => _now).ReadAsync(due.Airports, default).Result, _now);
             return this;
         }
 
