@@ -1,8 +1,10 @@
-import type { MouseEvent, KeyboardEvent, PointerEvent } from 'react';
+import { useEffect, useState, type MouseEvent, type KeyboardEvent, type PointerEvent } from 'react';
 import { screenStage, stageSlug } from '../flightScreen.ts';
 import { fieldAltitude, GROUND, levelLines, markPlace, nextPlace, paths, probeAt, scale, timeAt, xOf, yOf, type Scale } from '../profile.ts';
 import { eventTime, planDrawing } from '../planProfile.ts';
 import type { Figures, Interruption, PlanFix, PlanTimes, Profile, ProfilePoint, Snapshot, StageId, Start, UpcomingFix } from '../state.ts';
+import { gearDown, pitchFor, shapeOf, stagePlane, stand } from '../stagePlane.ts';
+import { drawingText, types } from '../wallpaperArt.ts';
 import { PlanMarks, PlanSummaryText } from './PlanMarks.tsx';
 import { altitudeText, formatNumber, formatTime, hasPlan } from '../viewModel.ts';
 import { usePopup } from '../usePopups.ts';
@@ -50,9 +52,35 @@ const Block = ({ name, time, line }: { name: string; time: string; line: string 
 
 type Screen = ReturnType<typeof screenStage>;
 
+// Drawings read before, so that a strip that comes back has its shape at once.
+const drawings = new Map<string, string>();
+
+/** The booked type's drawing: null for no known type, while it loads and when it did not load. */
+function useShape(type: string | null, loader: typeof drawingText) {
+  const plane = stagePlane(type, types);
+  const file = plane?.file;
+  const [, setRead] = useState<string | null>(null);
+  useEffect(() => {
+    if (file === undefined || drawings.has(file)) return;
+    let stale = false;
+    loader(file).then((text) => {
+      drawings.set(file, text);
+      if (!stale) setRead(file);
+    }, () => {});
+    return () => { stale = true; };
+  }, [file, loader]);
+  const drawing = file === undefined ? undefined : drawings.get(file);
+  return plane && drawing ? { ...plane, drawing } : null;
+}
+
+const Shape = ({ shape, stage, grounded }: { shape: NonNullable<ReturnType<typeof useShape>>; stage: StageId | null; grounded: boolean }) => {
+  const { markup, lowest } = shapeOf(shape.drawing, gearDown(stage, grounded));
+  return <g transform={stand(shape.scale, lowest, pitchFor(stage, grounded), grounded)} dangerouslySetInnerHTML={{ __html: markup }} />;
+};
+
 /** The strip of the flight in the sim: the chart, told what the screen is doing now. */
-export function ProfileStrip({ snapshot, lost, probe, onProbe, onRecord }: {
-  snapshot: Snapshot; lost: boolean; probe: ProbeState | null; onProbe: (probe: ProbeState | null) => void; onRecord: (from: HTMLElement) => void;
+export function ProfileStrip({ snapshot, type, lost, probe, onProbe, onRecord, loader }: {
+  snapshot: Snapshot; type: string | null; loader?: typeof drawingText; lost: boolean; probe: ProbeState | null; onProbe: (probe: ProbeState | null) => void; onRecord: (from: HTMLElement) => void;
 }) {
   const { flight, now, sim } = snapshot;
   const screen = screenStage(snapshot);
@@ -60,7 +88,7 @@ export function ProfileStrip({ snapshot, lost, probe, onProbe, onRecord }: {
   // The strip stays empty until a plan that is tonight's is picked: one with other airports draws nothing.
   const differs = screen === 'prepare' && !!flight?.checks?.some((c) => c.id === 'tonights' && c.state === 'differs');
   return (
-    <ProfileChart form="live" figures={flight?.figures ?? null} profile={flight?.profile ?? null} end={now} screen={screen}
+    <ProfileChart form="live" type={type} loader={loader} figures={flight?.figures ?? null} profile={flight?.profile ?? null} end={now} screen={screen}
       start={flight?.start ?? null} startedAt={flight?.startedAt ?? null} interruption={flight?.interruption ?? null}
       plan={differs ? null : flight?.plan ?? null} next={flight?.place && !('cantTell' in flight.place) ? flight.place.next : null}
       topOfClimbAt={flight?.stages.find((e) => e.id === 'cruise')?.at ?? null} topOfDescentAt={flight?.stages.find((e) => e.id === 'descent')?.at ?? null}
@@ -71,15 +99,18 @@ export function ProfileStrip({ snapshot, lost, probe, onProbe, onRecord }: {
 /** The chart from recorded figures and profile, up to `end`. The debrief form is the On stand one with level lines. */
 export function ProfileChart({
   form, figures, profile, end, screen, start, startedAt, interruption, lastStage, quiet, flying, probe, onProbe, onRecord,
-  plan = null, next: nextFix = null, topOfClimbAt = null, topOfDescentAt = null,
+  plan = null, next: nextFix = null, topOfClimbAt = null, topOfDescentAt = null, type = null, loader = drawingText,
 }: {
   form: 'live' | 'debrief'; figures: Figures | null; profile: Profile | null; end: string; screen: Screen; start: Start | null;
   startedAt: string | null; interruption: Interruption | null; lastStage: StageId | null; quiet: boolean; flying: boolean;
   probe: ProbeState | null; onProbe: (probe: ProbeState | null) => void; onRecord?: (from: HTMLElement) => void;
   plan?: { from: string; to: string; times: PlanTimes; fixes: PlanFix[] } | null; next?: UpcomingFix | { ident: string; distanceNm: number; minutes: number | null } | null;
   topOfClimbAt?: string | null; topOfDescentAt?: string | null;
+  /** The booked type, for the plane's shape; the general plane without one. */
+  type?: string | null; loader?: typeof drawingText;
 }) {
   const popups = usePopup();
+  const shape = useShape(type, loader);
   const debrief = form === 'debrief';
   const points = profile?.points ?? [];
   const gaps = profile?.gaps ?? [];
@@ -113,6 +144,9 @@ export function ProfileChart({
   const stale = state === 'silent' || state === 'open-gap';
   const inFlight = !stale && !interruption && (screen === 'climb' || screen === 'cruise' || screen === 'descent' || screen === 'approach');
   const next = nextPlace(acX, height);
+  // The words beside the aircraft leave room for half the general plane, 17 px: a longer shape pushes them on by the rest.
+  const longer = shape && Math.max(0, shape.length / 2 - 17);
+  const nextDx = longer ? (next.anchor === 'start' ? longer : -longer) : undefined;
   const mark = drawing ? null : state === 'empty' ? { x: 50, y: GROUND - 14, anchor: 'middle' as const }
     : state === 'no-plan' && !onStand ? markPlace(acX, height, grounded) : null;
 
@@ -252,26 +286,26 @@ export function ProfileChart({
           </text>}
           {flying && (
             <svg className="wp-profile__aircraft" data-state={stale ? 'stale' : undefined} x={percent(acX)} y={percent(acY)} width="1" height="1" overflow="visible">
-              <g transform={grounded ? 'translate(0 -8.9)' : 'rotate(0)'}>
+              {shape ? <Shape shape={shape} stage={stage} grounded={grounded} /> : <g transform={grounded ? 'translate(0 -8.9)' : 'rotate(0)'}>
                 {AIRCRAFT.map((d) => <path d={d} key={d} />)}
                 {grounded && <><path className="wp-profile__gear" d="M-2.5 3V6.4M9.5 2.6V6.4" /><circle cx="-2.5" cy="7.2" r="1.5" /><circle cx="9.5" cy="7.2" r="1.3" /></>}
-              </g>
+              </g>}
             </svg>
           )}
           {inFlight && drawing && nextFix && (
-            <text className="wp-profile__next" x={percent(next.x)} y={percent(next.y)} textAnchor={next.anchor}>
+            <text className="wp-profile__next" x={percent(next.x)} dx={nextDx} y={percent(next.y)} textAnchor={next.anchor}>
               <tspan className="wp-profile__next-k">Next</tspan> <tspan className="wp-profile__next-v">{nextFix.ident}</tspan>
               {`, ${formatNumber(nextFix.distanceNm)} nm`}{nextFix.minutes === null ? '' : `, ${Math.max(1, Math.round(nextFix.minutes))} min`}
             </text>
           )}
           {inFlight && !drawing && last && (
-            <text className="wp-profile__next" x={percent(next.x)} y={percent(next.y)} textAnchor={next.anchor}>
+            <text className="wp-profile__next" x={percent(next.x)} dx={nextDx} y={percent(next.y)} textAnchor={next.anchor}>
               <tspan className="wp-profile__next-v">{level(last.pressureAltitudeFt, last.altitudeFt, last.onGround)}</tspan>
               {figures?.takeOffAt && !last.onGround && `, ${formatNumber(Math.floor((Date.parse(last.at) - Date.parse(figures.takeOffAt)) / MINUTE))} min in the air`}
             </text>
           )}
           {state === 'silent' && (
-            <text className="wp-profile__next" x={percent(next.x)} y={percent(next.y)} textAnchor={next.anchor}>
+            <text className="wp-profile__next" x={percent(next.x)} dx={nextDx} y={percent(next.y)} textAnchor={next.anchor}>
               <tspan className="wp-profile__next-k">Last seen</tspan> <tspan className="wp-profile__next-v">{formatTime(last!.at)}</tspan>
             </text>
           )}
