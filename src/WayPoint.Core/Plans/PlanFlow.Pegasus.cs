@@ -85,7 +85,7 @@ public sealed partial class PlanFlow
         var open = asks.Where(a => a.Id is "refreshPegasus" or "startPegasus" && a.State is "current" or "waiting").OrderByDescending(a => a.Amber).FirstOrDefault();
         var line = open is not null ? open.Line
             // Not raised yet: the aircraft is still to be loaded, which has an ask of its own.
-            : start is null ? "" : "wayPoint needs you: start the flight in Pegasus.";
+            : start is null ? "" : PegasusPressed(PegasusStep.Start) ? "Look in Pegasus first." : "wayPoint needs you: start the flight in Pegasus.";
         return line.StartsWith(NotStarted, StringComparison.Ordinal) ? line : $"{NotStarted} {line}".TrimEnd();
     }
 }

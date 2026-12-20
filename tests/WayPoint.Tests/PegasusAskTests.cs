@@ -299,6 +299,9 @@ public sealed class PegasusAskTests
         Assert.Equal(Doubted, Said());
         flow.Done(AskId.StartPegasus, At(53));
         Assert.Equal("Pegasus hasn't started the flight. wayPoint needs you: start the flight in Pegasus.", Said());
+        // A start of wayPoint's may be under way.
+        flow.PressPegasus(PegasusStep.Start, At(54));
+        Assert.Equal("Pegasus hasn't started the flight. Look in Pegasus first.", Said());
         flow.Handling = null;
         Assert.Null(Said());
         flow.Handling = Words();
