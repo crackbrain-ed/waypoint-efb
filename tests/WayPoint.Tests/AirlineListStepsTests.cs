@@ -193,7 +193,7 @@ public sealed class AirlineListStepsTests
         var closed = 0;
         Assert.Null(lists.Read(site, again: true, () => closed++));
         Assert.Equal((ListsAt.Limited, 300, 0), (lists.View.At, lists.View.LimitSeconds, closed));
-        Assert.StartsWith("vAMSYS asked wayPoint to wait. It tries again at ", lists.View.Limit);
+        Assert.StartsWith("vAMSYS asked wayPoint to wait. It can ask again at ", lists.View.Limit);
     }
 
     [Fact]

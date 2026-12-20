@@ -181,10 +181,10 @@ export function FlightScreen({ snapshot, lost, answer, cancel, onDebrief, plan }
   // One plan press at a time; a refusal is told until the next one.
   const [pressing, setPressing] = useState(false);
   const [refused, setRefused] = useState<{ flightId: string; words: string } | null>(null);
-  // SimBrief is not to be asked yet: said in the place of "Read the plan again", where that stands.
+  // SimBrief is not to be asked yet: said in the place of "Read the plan again". The bar's press has no such place: a banner says it.
   const [planEarly, setPlanEarly] = useState<Wait | null>(null);
   const planWait = useWait(planEarly);
-  const post = async (what: PlanPost) => {
+  const post = async (what: PlanPost, inBar = false) => {
     const flightId = snapshot!.flight!.id;
     setPressing(true);
     setRefused(null);
@@ -192,7 +192,7 @@ export function FlightScreen({ snapshot, lost, answer, cancel, onDebrief, plan }
     try {
       await plan(flightId, what);
     } catch (e) {
-      const wait = what.type === 'read' && snapshot!.flight!.plan ? tooEarly(e) : null;
+      const wait = what.type === 'read' && !inBar && snapshot!.flight!.plan ? tooEarly(e) : null;
       if (wait) setPlanEarly(wait);
       else setRefused({ flightId, words: (e as Error).message });
     }
@@ -256,7 +256,7 @@ export function FlightScreen({ snapshot, lost, answer, cancel, onDebrief, plan }
   const queue = snapshot ? askQueue(snapshot, asked, front) : null;
   const askBar = !queue?.current || interruption ? null
     : queue.current.ask
-      ? <PlanAskBar item={queue.current} snapshot={snapshot!} busy={pressing || lost} lost={lost} post={(what) => void post(what)}
+      ? <PlanAskBar item={queue.current} snapshot={snapshot!} busy={pressing || lost} lost={lost} post={(what) => void post(what, true)}
         onCopy={(text) => void copyText(text)} onBring={setFront} />
       : <SimAsk title={queue.current.title} onDismiss={() => dismiss(asked!.flightId)} />;
   const away = snapshot && !interruption ? awayBar(snapshot) : null;
@@ -278,7 +278,7 @@ export function FlightScreen({ snapshot, lost, answer, cancel, onDebrief, plan }
   const go = useContext(PlacesContext);
   const dispatch = dispatching(snapshot) && screen?.stage !== 'resume';
   const section = snapshot && screen?.section && (
-    <PrepareSection section={screen.section} disabled={pressing || lost}
+    <PrepareSection section={screen.section} planWait={planWait} disabled={pressing || lost}
       onAction={(what) => void post(what === 'open' ? { type: 'open' } : what === 'filingRead' ? { type: 'filingRead' } : what === 'read' ? { type: 'read' } : {
         type: 'useAirports', requestId: snapshot.flight!.plan!.requestId,
         from: snapshot.flight!.start!.from, to: snapshot.flight!.start!.to,

@@ -263,7 +263,7 @@ public sealed class AirlineListsRoutesTests
         var (host, pages) = await WithAirline();
         await using var _ = host;
         pages.Says = Page;
-        var open = (HttpStatusCode.Conflict, "window-open", "The vAMSYS window is open. Close it, then press Read again.");
+        var open = (HttpStatusCode.Conflict, "window-open", "The vAMSYS window is open. Close it, then press again.");
         await host.Post("/api/sessions/vamsys/sign-in", new { });
         Assert.Equal(open, await Refused(host));
         Assert.False(Assert.Single(pages.Windows).Closed);

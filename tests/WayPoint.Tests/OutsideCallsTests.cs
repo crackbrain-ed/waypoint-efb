@@ -80,7 +80,7 @@ public sealed class OutsideCallsTests : IDisposable
         calls.Answered(site, 429, TimeSpan.FromHours(3));
         var refused = calls.Until(site)!;
         Assert.Equal(OutsideWhy.Refused, refused.Why);
-        Assert.Matches($@"^{limit.Name} asked wayPoint to wait\. It tries again at \d\d:\d\dZ\.$", refused.Words);
+        Assert.Matches($@"^{limit.Name} asked wayPoint to wait\. It {(site == OutsideSite.Flightradar24 ? "can ask" : "tries")} again at \d\d:\d\dZ\.$", refused.Words);
         Assert.DoesNotContain("asked wayPoint", count.Words);
     }
 
@@ -134,7 +134,7 @@ public sealed class OutsideCallsTests : IDisposable
         for (var i = 0; i < 2; i++)
         {
             var no = Assert.IsType<WayPoint.Core.RealWorld.RealRead<WayPoint.Core.RealWorld.Fr24Usage>.NoAnswer>(await source.UsageAsync(key, default));
-            Assert.Equal((WayPoint.Core.RealWorld.RealReason.RateLimited, "Flightradar24 asked wayPoint to wait. It tries again at 10:07Z."), (no.Why, no.Held?.Words));
+            Assert.Equal((WayPoint.Core.RealWorld.RealReason.RateLimited, "Flightradar24 asked wayPoint to wait. It can ask again at 10:07Z."), (no.Why, no.Held?.Words));
         }
         Assert.Equal(1, server.Asked);
     }
@@ -206,7 +206,7 @@ public sealed class OutsideCallsTests : IDisposable
         var id = WayPoint.Core.Setup.SimBriefIdentity.Parse("example-pilot")!;
         Assert.Equal(SimBriefRead.NoAnswer.Message, (await source.ReadLatestAsync(id, default)).Problem);
         for (var i = 0; i < 3; i++)
-            Assert.Equal("SimBrief asked wayPoint to wait. It tries again at 10:40Z.", (await source.ReadLatestAsync(id, default)).Problem);
+            Assert.Equal("SimBrief asked wayPoint to wait. It can ask again at 10:40Z.", (await source.ReadLatestAsync(id, default)).Problem);
         Assert.Equal(1, server.Asked);
     }
 
@@ -310,7 +310,7 @@ public sealed class OutsideCallsTests : IDisposable
         Assert.Equal(2, pages.Windows.Count);
         // The site says to slow down.
         pages.Window.Request.Answered!(429);
-        Assert.Equal("SimBrief asked wayPoint to wait. It tries again at 10:02Z.", gated.Until(new("https://dispatch.simbrief.com/"))!.Words);
+        Assert.Equal("SimBrief asked wayPoint to wait. It can ask again at 10:02Z.", gated.Until(new("https://dispatch.simbrief.com/"))!.Words);
         Assert.Empty(ends);
         gated.Open(Request("https://dispatch.simbrief.com/options/custom"), ends.Add);
         Assert.Equal(2, pages.Windows.Count);
@@ -338,7 +338,7 @@ public sealed class OutsideCallsTests : IDisposable
         var airline = WayPoint.Core.Setup.AirlineSite.Parse("airline.example")!;
         new BookingWindow(window, _clock, s => s).Book(new("f", BookingSite.For(airline), BookingValues.None, false, told) { ByHand = true });
         Assert.Empty(pages.Windows);
-        Assert.Equal((BookingAt.Limited, "vAMSYS asked wayPoint to wait. It tries again at 10:05Z."), (told.Steps.Single().At, told.Steps.Single().Shown));
+        Assert.Equal((BookingAt.Limited, "vAMSYS asked wayPoint to wait. It can ask again at 10:05Z."), (told.Steps.Single().At, told.Steps.Single().Shown));
     }
 
     /// <summary>No client and no page is made anywhere but behind the gate.</summary>

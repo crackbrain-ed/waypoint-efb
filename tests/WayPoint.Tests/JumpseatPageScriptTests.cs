@@ -22,7 +22,7 @@ public sealed class JumpseatPageScriptTests
     [Fact]
     public void The_code_goes_in_as_data()
     {
-        using var act = JsonDocument.Parse(JumpseatPageScript.Act("press", "XEXA\");x(\"", JumpseatStepsTests.Chosen));
+        using var act = JsonDocument.Parse(JumpseatPageScript.Act("press", JumpseatStepsTests.Ask with { Icao = "XEXA\");x(\"" }, JumpseatStepsTests.Chosen));
         Assert.Equal("XEXA\");x(\"", act.RootElement.GetProperty("icao").GetString());
         Assert.Equal(("airline.example", "/phoenix/flight-center/routes"), (act.RootElement.GetProperty("host").GetString(), act.RootElement.GetProperty("path").GetString()));
     }
@@ -39,6 +39,15 @@ public sealed class JumpseatPageScriptTests
     private const string Files = "fixtures/vamsys-page/jumpseat.html";
     private const string Location = "Current Location: XEXB - Example Coast Airport";
 
+    private static readonly string Header = File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "fixtures/vamsys-page/header.html")).Replace("{pilot}", "EXA0000");
+
+    /// <summary>The page's header, with one change to it.</summary>
+    private static string Other(string find, string put)
+    {
+        Assert.Contains(find, Header);
+        return Box().Replace(Header, Header.Replace(find, put));
+    }
+
     /// <summary>The box open and XEXA chosen, with one change to it.</summary>
     private static string Box(string find = "", string put = "")
     {
@@ -46,7 +55,7 @@ public sealed class JumpseatPageScriptTests
             .Replace("{here}", "XEXB").Replace("{more}", "").Replace("Select an option", "XEXA / XEA - Example Field");
         Assert.True(find == "" || html.Contains(find), find);
         if (find != "") html = html.Replace(find, put);
-        return $"<!doctype html><button>Jumpseat</button><button>Jumpseat to XEXA</button><button>Cancel Booking</button>{html}<script>window.clicks = []; document.addEventListener('click', function (e) {{ clicks.push(e.target.textContent); }}, true);</script>";
+        return $"<!doctype html>{Header}<button>Jumpseat</button><button>Jumpseat to XEXA</button><button>Cancel Booking</button>{html}<script>window.clicks = []; document.addEventListener('click', function (e) {{ clicks.push(e.target.textContent); }}, true);</script>";
     }
 
     /// <summary>What is changed in the box, and whether it may still be pressed.</summary>
@@ -68,11 +77,23 @@ public sealed class JumpseatPageScriptTests
         ["no-submit"] = (Box(">Submit<", ">Send<"), false),
         ["disabled"] = (Box("id=\"send\"", "id=\"send\" disabled"), false),
         ["no-location"] = (Box($"<p>{Location}</p>", ""), false),
+        ["elsewhere"] = (Box("Current Location: XEXB", "Current Location: XEXC"), false),
+        ["digits-in-the-name"] = (Box(Location, "Current Location: XEXB - Example Field 2"), true),
+        ["two-lines"] = (Box($"<p>{Location}</p>", "<p>Current Location:</p><p>XEXB - Example Field 2</p>"), true),
+        ["charge-on-the-second-line"] = (Box($"<p>{Location}</p>", "<p>Current Location:</p><p>XEXB - Example Field, costs 5</p>"), false),
+        ["label-alone"] = (Box($"<p>{Location}</p>", "<p>Current Location:</p>"), false),
+        // The same airport, under another airline's username or one that can't be read for sure.
+        ["another-airline"] = (Other("EXA0000", "EXB0001"), false),
+        ["no-header"] = (Other("app-header", "other-header"), false),
+        ["names-differ"] = (Other("EXA0000 Rank", "EXB0001 Rank"), false),
+        ["no-username"] = (Other("EXA0000", "Example"), false),
+        ["one-copy"] = (Other("<span class=\"text-xs\">EXA0000</span>", ""), false),
+        ["two-headers"] = (Box() + Header, false),
         ["there-already"] = (Box("Current Location: XEXB", "Current Location: XEXA"), false),
         ["longer-code"] = (Box("<span>XEXA / XEA", "<span>XEXAB / XEA"), false),
         ["another-choice"] = (Box("<span>XEXA / XEA - Example Field", "<span>XEXD / XEXA - Example Coast Airport"), false),
         ["list-open"] = (Box("id=\"place\" role=\"combobox\" aria-expanded=\"false\"", "id=\"place\" role=\"combobox\" aria-expanded=\"true\""), false),
-        ["two-boxes"] = (Box() + Box(), false),
+        ["two-boxes"] = (Box() + Box().Replace(Header, ""), false),
         ["booking-open"] = (Box() + "<a href=\"/phoenix/flight-center/booking\">View Booking</a>", false),
         ["never"] = (Box(">Submit<", " value=\"Cancel Booking\">Submit<"), false),
     };
@@ -86,20 +107,29 @@ public sealed class JumpseatPageScriptTests
         using (var host = new WebViewPageHost(folder.Path, ui.Post, new RecordingUrlOpener(), localOnly: true))
         {
             // The script itself, and the clicks the page saw.
-            var script = $"function (c) {{ return c.do === 'clicks' ? window.clicks : ({JumpseatPageScript.Source})(c); }}";
+            var script = $"function (c) {{ return c.do === 'clicks' ? window.clicks : c.do === 'list' ? ({BookingPageScript.Source})(c) : ({JumpseatPageScript.Source})(c); }}";
             var window = host.Open(new("Test", new Uri(pages.Origin, "/start"), new PageRules([pages.Origin]), script), _ => { });
             async Task<string> Ask(string command, string path)
             {
                 for (var i = 0; i < 600; i++, await Task.Delay(50))
-                    if (await window.AskAsync(command, acts: false) is { Json: { } json } answer && answer.Address.AbsolutePath == path) return json;
+                    if (await window.AskAsync(command, acts: false) is { Json: { } json } answer && answer.Address.AbsolutePath == path)
+                    {
+                        // The pilot's own name, and what only looks like a username, never leave the page.
+                        foreach (var never in new[] { "Personname", "Invented", "XMPA1234", "XMPB5678", "XMPC9012" }) Assert.DoesNotContain(never, json);
+                        if (!command.Contains("\"list\"")) Assert.DoesNotContain("EXA0000", json);
+                        return json;
+                    }
                 throw new TimeoutException(path);
             }
             foreach (var (name, (_, presses)) in Boxes)
             {
                 window.Go(new Uri(pages.Origin, "/" + name));
-                var look = JumpseatPageScript.Parse(await Ask(JumpseatPageScript.Look("XEXA"), "/" + name))!;
+                var look = JumpseatPageScript.Parse(await Ask(JumpseatPageScript.Look(JumpseatStepsTests.Ask), "/" + name))!;
+                var read = BookingPageScript.ParseList(await Ask(BookingPageScript.LookList, "/" + name))!.Pilot;
+                Assert.Equal((name, name switch { "another-airline" => "EXB0001", "no-header" or "names-differ" or "no-username" or "one-copy" or "two-headers" => null, _ => "EXA0000" }), (name, read));
+                Assert.Equal((name, read == "EXA0000"), (name, look.Same));
                 Assert.Equal((name, true, name == "two-boxes" ? 2 : 1), (name, look.Ready, look.Buttons));
-                async Task<string> Act(string what, JumpseatLook seen, string icao = "XEXA") => await Ask(JumpseatPageScript.Act(what, icao, seen), "/" + name);
+                async Task<string> Act(string what, JumpseatLook seen, string icao = "XEXA") => await Ask(JumpseatPageScript.Act(what, JumpseatStepsTests.Ask with { Icao = icao }, seen), "/" + name);
                 async Task Refuses(JumpseatLook seen, string icao = "XEXA")
                 {
                     Assert.True(JumpseatPageScript.NotClicked(await Act("press", seen, icao)), name);

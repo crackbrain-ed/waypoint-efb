@@ -43,7 +43,7 @@ async function simBrief(calls: Partial<ListCalls> = {}, offer: Partial<NonNullab
   await tick();
   return { page, snapshot };
 }
-const many: ProfilesView = { state: 'ready', listed: [{ id: '10_1', name: 'Example Works Twin' }], saved: [], remembered: null, readAt: READ };
+const many: ProfilesView = { state: 'ready', listed: [{ id: '10_1', name: 'Example Works Twin' }], saved: [], remembered: null, readAt: READ, limit: null, limitSeconds: null };
 const made: MadePlan = {
   id: 'made-1', from: 'XEXA', to: 'XEXB', madeAt: '2026-01-10T09:30:00Z', callsign: 'EXA100', registration: 'X-EXMP', aircraftIcao: 'XTWN',
   departs: '2026-01-10T11:00:00Z', blockMinutes: 90,
@@ -51,7 +51,7 @@ const made: MadePlan = {
 
 const FLIGHTS = 'wayPoint read vAMSYS a moment ago. It can read again at 10:06Z.';
 const VATSIM = "wayPoint has read VATSIM's events 4 times this hour, which is its own limit. It can read again at 11:00Z.";
-const SIMBRIEF = 'SimBrief asked wayPoint to wait. It tries again at 10:15Z.';
+const SIMBRIEF = 'SimBrief asked wayPoint to wait. It can ask again at 10:15Z.';
 
 /** Every place with a line: how it is opened with one answer to its press, the line, and the press as the core hears it. */
 const places: [string, (press: () => Promise<never>) => Promise<{ page: Page; line: () => Element; presses: () => number }>, string, string, string][] = [
@@ -229,5 +229,87 @@ test('in flight VATSIM has its time and no press', () => {
   const line = page.all('.wp-read-line').find((l) => l.textContent!.startsWith('VATSIM'))!;
   assert.equal(line.textContent, 'VATSIM read 10:02Z, every 15 s');
   assert.equal(line.querySelector('button'), null);
+  page.unmount();
+});
+
+// The pass beside it has its own press only on a wide page; the section is there on every one.
+test('the plan that differs, too early: the reason stands in the place of its own press', async () => {
+  const page = render(load('plan-differs'), { plan: early(SIMBRIEF) });
+  const press = () => page.all('.wp-differ__actions button').find((b) => b.textContent === 'Read the plan again');
+  page.click(press()!);
+  await tick();
+  assert.ok(page.text('.wp-differ__actions').endsWith(SIMBRIEF));
+  assert.equal(press(), undefined);
+  assert.equal(page.all('.wp-banner').length, 0);
+  await pass();
+  assert.ok(press());
+  page.unmount();
+});
+
+test('the press in the bar has no such place: too early is said in a banner', async () => {
+  const s = load('plan-make');
+  s.flight!.plan = load('plan-differs').flight!.plan;
+  const page = render(s, { plan: early(SIMBRIEF) });
+  page.click(page.all('.wp-ask button').find((b) => b.textContent === "I've generated it")!);
+  await tick();
+  assert.equal(document.body.textContent!.split(SIMBRIEF).length, 2);
+  assert.ok(page.text('.wp-banner').includes(SIMBRIEF));
+  page.unmount();
+});
+
+/** A route and an aircraft of the pilot's own, then SimBrief's plan in use instead. */
+async function planInUse() {
+  const offer = { plan: made, planLook: { state: 'found' as const, message: null, readAt: READ } };
+  const { page, snapshot } = await simBrief({}, offer);
+  airport(page, '#fly-to', 'XEXC');
+  await tick();
+  page.click(page.button('Use this plan'));
+  await tick();
+  const read = async (plan: MadePlan) => {
+    page.update({ ...snapshot, offer: { ...snapshot.offer!, plan } });
+    await tick();
+  };
+  const dispatch = () => page.button('Dispatch');
+  return { page, read, dispatch };
+}
+
+test('Read again on the plan in use: the newer plan of the same flight is in use and is what Dispatch sends', async () => {
+  const { page, read, dispatch } = await planInUse();
+  await read({ ...made, id: 'made-2', callsign: 'EXA200' });
+  assert.equal(page.text('.fx-plan .fx-tag'), 'In use');
+  page.click(dispatch());
+  await tick();
+  const [sent] = page.started;
+  assert.deepEqual([sent.planId, sent.from, sent.to, sent.callsign], ['made-2', 'XEXA', 'XEXB', 'EXA200']);
+  page.unmount();
+});
+
+test('a newer plan for another flight is said, and Dispatch waits for the pilot instead of taking what was typed before', async () => {
+  const other: MadePlan = { ...made, id: 'made-3', to: 'XEXD' };
+  const said = /This is SimBrief's latest plan now\. You were using the one from XEXA to XEXB\./;
+  for (const [press, planId, to] of [['Use this plan', 'made-3', 'XEXD'], ["Don't use it", undefined, 'XEXC']] as const) {
+    const { page, read, dispatch } = await planInUse();
+    await read(other);
+    assert.match(page.text('.fx-plan'), said);
+    assert.equal(dispatch().getAttribute('aria-disabled'), 'true');
+    page.click(dispatch());
+    await tick();
+    assert.equal(page.started.length, 0);
+    assert.match(document.body.textContent!, /SimBrief's latest plan is for another flight\. Choose on its card\./);
+    page.click(page.button(press));
+    await tick();
+    assert.doesNotMatch(page.text('.fx-plan'), said);
+    assert.equal(dispatch().getAttribute('aria-disabled'), 'false');
+    page.click(dispatch());
+    await tick();
+    assert.deepEqual([page.started[0].planId, page.started[0].to], [planId, to]);
+    page.unmount();
+  }
+  // A route typed now is the pilot's answer too.
+  const { page, read, dispatch } = await planInUse();
+  await read(other);
+  airport(page, '#fly-to', 'XEXB');
+  await tick();
+  assert.equal(dispatch().getAttribute('aria-disabled'), 'false');
   page.unmount();
 });

@@ -418,8 +418,8 @@ export const views = [
     fed(file, `.wp-profile__aircraft > g${as}`, (s) => ({ ...s, flight: { ...s.flight, values: { ...s.flight.values, aircraftType: { value: type, source: 'plan', reason: null } } } }))]),
   // The jumpseat in Fly's row: offered, at work, and pressed with the result not known.
   ['fly-jumpseat', fed('start-recent.json', '.fx-here__acts', both(flyAs('vamsysVatsim'), simAt('XEXC'), listed), airlineSays)],
-  ...['working', 'unknown'].map((at) => [`fly-jumpseat-${at}`,
-    fed('start-recent.json', '.fx-here__says', both(flyAs('vamsysVatsim'), simAt('XEXC'), listed, (s) => ({ ...s, jumpseat: { at, icao: 'XEXC' } })), airlineSays)]),
+  ...['working', 'unknown', 'refused', 'otherAirline'].map((at) => [`fly-jumpseat-${at}`,
+    fed('start-recent.json', '.fx-here__says', both(flyAs('vamsysVatsim'), simAt('XEXC'), listed, (s) => ({ ...s, jumpseat: { at, icao: 'XEXC', ...(at === 'refused' && { says: 'An invented refusal.' }) } })), airlineSays)]),
   // The reading sign: the airline's flights, its events; in a button it is fly-simbrief-checking.
   ['fly-reading', fed('start-recent.json', '.fx-row--connect .wp-reading__ring', both(flyAs('vamsysVatsim'), listed), airlineWith({ at: 'reading', readAt: null, from: null, flights: [] }))],
   // The flight's aircraft were not given, and nothing reads them: the press that does.
@@ -450,5 +450,12 @@ export const views = [
   ['report-idea', then(reportAbout, sheet('Suggest an improvement'))],
   ['dispatch-failed-ways', then(fed('starting-failed-sim-closed.json', '.fx-pass--run'), tab('Other ways'))],
   ['start-crashed', fed('start-empty.json', '.wp-banner', (s) => ({ ...s, crashedLastTime: true }))],
+  // The plan in use, and SimBrief's newer one for another flight; and a plan that differs, read again too early.
+  ['fly-plan-other-flight', fed('start-recent.json', '.fx-plan [role="status"]', flyAs('simbriefVatsim', { ...found, kept: keptRoute('simbriefVatsim', { to: 'XEXB', planId: '900000001' }) }), directory)],
+  ['flight-differs-early', then(fed('plan-differs.json', '.wp-differ__actions'), (page) => page.evaluate(`(() => {
+    const real = window.fetch;
+    const body = JSON.stringify({ error: { code: 'too-early', message: ${JSON.stringify('SimBrief asked wayPoint to wait. It can ask again at 10:15Z.')} }, waitSeconds: 3600 });
+    window.fetch = (url, ...rest) => (String(url).endsWith('/plan/read') ? Promise.resolve(new Response(body, { status: 409, headers: { 'Content-Type': 'application/json' } })) : real(url, ...rest));
+  })()`), tab('Read the plan again'))],
 ];
 export const chosen = (only) => views.filter(([name]) => !only || only.some((o) => name === o || name.startsWith(`${o}-`)));

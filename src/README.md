@@ -467,7 +467,7 @@ Closing the window ends the step, and **Open vAMSYS again** starts it. The press
 
 **What is read.** On the route list, the From and To of each row; on the form, the fields it sets or checks, and the alert texts of a refusal. What a page shows in the way is put in the ask's line, in memory only: it is not logged or stored. The log has the step's name and the page's path without ids.
 
-**When it stops**, the ask says why, its button shows the window, and it hands over From, To, Reg, Type, **Departure** (the time alone), **Network** and **Create Booking** to copy (**Create Booking** is left out once the booking may exist): you are signed out or must choose an airline (it goes on after that); a booking is already open; vAMSYS has you somewhere else; no flight or more than one (open one yourself and it goes on); no aircraft or more than one; the time zone or the day can't be told; a field differs or is missing; the form is not **Ready to dispatch**; vAMSYS refuses; there is no **Create Booking**; the page is not one it knows; vAMSYS does not answer; the page stopped; the press could not be saved; the flight has moved. If you press **Create Booking** yourself and the booking page of this flight shows, it counts as booked. **Skip booking** ends the job and cancels nothing at vAMSYS.
+**When it stops**, the ask says why, its button shows the window, and it hands over From, To, Reg, Type, **Departure** (the time alone), **Network** and **Create Booking** to copy (**Create Booking** is left out once the booking may exist): you are signed out or must choose an airline (it goes on after that); a booking is already open; vAMSYS has you somewhere else; no flight or more than one (open one yourself and it goes on); no aircraft or more than one; the time zone or the day can't be told; a field differs or is missing; the form is not **Ready to dispatch**; vAMSYS refuses; there is no **Create Booking**; the page is not one it knows; vAMSYS does not answer; the page stopped; the site is open at another airline than the one the flight was picked from (told by the username in the page's header; where that can't be read it books as before, and the log says **airline not checked**); the press could not be saved; the flight has moved. If you press **Create Booking** yourself and the booking page of this flight shows, it counts as booked. **Skip booking** ends the job and cancels nothing at vAMSYS.
 
 **The sign-in** is kept in `window-profile` in the data folder, the same as the SimBrief window's. To forget it, close wayPoint and delete that folder.
 
@@ -501,6 +501,7 @@ dotnet.exe run --project src/WayPoint.App -- --sim fake --fixture tests/fixtures
 | `jumpseat-silent` | **Submit** gets no answer: 60 s, then the flights are read |
 | `jumpseat-refused` | vAMSYS refuses with a text |
 | `jumpseat-lost` | The box closes, nothing is said and nobody moved |
+| `jumpseat-airline` | The site is open at another airline since the list was read: nothing pressed |
 | `jumpseat-no-from` | After it the list names no airport: the page's message and menu say it |
 | `no-flight` | No such flight: stop |
 | `two-flights` | Two such flights: open one, it goes on |
@@ -509,6 +510,7 @@ dotnet.exe run --project src/WayPoint.App -- --sim fake --fixture tests/fixtures
 | `no-zone` | The departure time names no zone: stop |
 | `no-network` | The network can't be set: stop |
 | `callsign` | The form has a callsign. The app can't give a flight one for vAMSYS today, so the whole way runs |
+| `other-airline` | The site is open at another airline since the list was read, with the same flights: no press for a flight picked from the list |
 | `not-ready` | Not **Ready to dispatch**: no press |
 | `refused` | One press, refused with a text |
 | `no-button` | No **Create Booking** |
@@ -538,7 +540,7 @@ Placed without a design frame (owner to confirm): the switch block on the vAMSYS
 
 ## Jumpseat in vAMSYS
 
-With **Book for me in vAMSYS** on, and vAMSYS read as having you at another airport than your aircraft, Fly's row offers **Jumpseat to XEXA** and **Another airport**. Only that press starts it. In a hidden window of its own wayPoint opens the route list, presses **Jumpseat**, finds the airport by its whole code in the picker, reads it back and presses **Submit** once; nothing else is ever pressed. The box must hold only what it is known to hold: any other text or field, a charge among them, means no press, and the window is shown.
+With **Book for me in vAMSYS** on, and vAMSYS read as having you at another airport than your aircraft, Fly's row offers **Jumpseat to XEXA** and **Another airport**. Only that press starts it. In a hidden window of its own wayPoint opens the route list, presses **Jumpseat**, finds the airport by its whole code in the picker, reads it back and presses **Submit** once; nothing else is ever pressed. It presses only where vAMSYS still has you at the airport and under the username the flights were read with: every airline has the same addresses, and only the username in the page's header tells them apart. The username is compared in memory and is in no file, log or answer. After a sign-in or an airline choice on the way nothing is pressed, and the flights are read again. The box must hold only what it is known to hold: any other text or field, a charge among them, means no press, and the window is shown.
 
 The press is written to `jumpseat.json` in the data folder before the click, and without it there is no click. Then the flights are read again: where that reading has you is the result. Until it is known, also after a restart, no second jumpseat is pressed. While it works, the other vAMSYS presses are refused. It has its own limit: 2 minutes apart, 6 an hour, 12 a day.
 

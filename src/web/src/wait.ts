@@ -11,8 +11,8 @@ const after = (words: string, seconds: number): Wait => ({ words, until: Date.no
 export const tooEarly = (e: unknown): Wait | null => (e instanceof CoreError && e.code === 'too-early' ? after(e.message, e.waitSeconds) : null);
 
 /** The limit a view carries, timed from when the view came. */
-export const limitOf = (v: { limit?: string | null; limitSeconds?: number } | null | undefined): Wait | null =>
-  (v?.limit && v.limitSeconds !== undefined ? after(v.limit, v.limitSeconds) : null);
+export const limitOf = (v: { limit?: string | null; limitSeconds?: number | null } | null | undefined): Wait | null =>
+  (v?.limit && v.limitSeconds != null ? after(v.limit, v.limitSeconds) : null);
 
 /** The sentence for as long as it holds, of the first of them that does: then null by itself, and nothing is read for it. */
 export function useWait(...waits: (Wait | null | undefined)[]): string | null {

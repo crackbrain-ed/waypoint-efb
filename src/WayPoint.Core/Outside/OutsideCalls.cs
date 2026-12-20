@@ -89,7 +89,8 @@ public sealed record OutsideHold(OutsideWhy Why, DateTimeOffset At, TimeSpan In,
         {
             OutsideWhy.Gap => $"wayPoint {did} a moment ago. It can {again} again at {clock}.",
             OutsideWhy.Count => $"wayPoint has {did} {inHour ?? inDay} times {(inHour is null ? "today" : "this hour")}, which is its own limit. It can {again} again at {clock}.",
-            _ => $"{OutsideLimits.Of(site).Name} asked wayPoint to wait. It tries again at {clock}.",
+            // Only VATSIM's data is read again by itself; the others wait for a flight or a press.
+            _ => $"{OutsideLimits.Of(site).Name} asked wayPoint to wait. It {(site is OutsideSite.VatsimStatus or OutsideSite.VatsimFeed or OutsideSite.VatsimAtis ? "tries" : "can ask")} again at {clock}.",
         });
     }
 

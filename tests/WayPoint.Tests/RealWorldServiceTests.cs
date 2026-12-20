@@ -290,7 +290,7 @@ public sealed class RealWorldServiceTests : IDisposable
         _fr24.Held = null;
         (_fr24.Fail, _fr24.Wait) = (RealReason.RateLimited, TimeSpan.FromMinutes(5));
         for (var i = 0; i < 2; i++)
-            Assert.Equal(new RealOutcome(RealResult.RateLimited, 300, "Flightradar24 asked wayPoint to wait. It tries again at 12:05Z. Nothing was saved."), await Save());
+            Assert.Equal(new RealOutcome(RealResult.RateLimited, 300, "Flightradar24 asked wayPoint to wait. It can ask again at 12:05Z. Nothing was saved."), await Save());
         Assert.Null(_keys.Key);
     }
 

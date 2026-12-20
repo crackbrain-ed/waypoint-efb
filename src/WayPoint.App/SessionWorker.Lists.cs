@@ -42,14 +42,13 @@ public sealed partial class SessionWorker
 
     private BookingSite? AirlineToRead() => _plans!.Setup.Settings.Airline is { } airline ? BookingSite.For(airline) : null;
 
-    /// <summary>Reading is refused with the switch off, while a flight is open while the booking window is, and while wayPoint jumpseats.</summary>
+    /// <summary>Reading is refused with the switch off, while a flight or the vAMSYS window is open, and while wayPoint jumpseats.</summary>
     private ListsResult MayRead(FlightSession session, out BookingSite site)
     {
         site = null!;
         if (_plans is not { Lists: not null } plans || !AirlinePages.Automatic(plans.Setup.Settings) || AirlineToRead() is not { } airline) return ListsResult.SetupNeeded;
         site = airline;
         if (!session.CanStart) return ListsResult.FlightOpen;
-        // Open vAMSYS on Fly: the window is the pilot's, and is not closed for a reading.
         if (_plans.Booking?.Busy == true) return ListsResult.WindowOpen;
         return Jumpseating ? ListsResult.Jumpseating : ListsResult.Ok;
     }
@@ -68,8 +67,10 @@ public sealed partial class SessionWorker
     public Task<(ListsResult Result, OutsideHold? Held)> ReadListsAsync(bool again) => Command<(ListsResult, OutsideHold?)>((s, _) =>
     {
         var result = MayRead(s, out var site);
-        // A jumpseat is done only once a reading says where it went: that one always may.
-        return result == ListsResult.Ok && _plans!.Lists!.Read(site, again, TakeVamsysWindow, needed: _pressed is not null) is { } held
+        // A jumpseat is done only once a reading says where it went: that one always may, and so may one its words ask the pilot for.
+        var needed = _pressed is not null || _jumpseat?.At is JumpseatAt.Refused or JumpseatAt.Unknown or JumpseatAt.Several or JumpseatAt.BookingOpen
+            or JumpseatAt.NoButton or JumpseatAt.UnknownPage or JumpseatAt.NoWindow;
+        return result == ListsResult.Ok && _plans!.Lists!.Read(site, again, TakeVamsysWindow, needed: needed) is { } held
             ? (ListsResult.TooEarly, held) : (result, null);
     });
 
@@ -86,7 +87,9 @@ public sealed partial class SessionWorker
     public Task<ListsResult> ChooseAirlineAsync() => Command((s, _) =>
     {
         var result = MayRead(s, out var site);
-        if (result == ListsResult.Ok) _plans!.Lists!.Choose(site, TakeVamsysWindow);
+        if (result != ListsResult.Ok) return result;
+        LeaveAirline(s);
+        _plans!.Lists!.Choose(site, TakeVamsysWindow);
         return result;
     });
 

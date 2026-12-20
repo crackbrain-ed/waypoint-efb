@@ -14,13 +14,14 @@ namespace WayPoint.Core.Booking;
 /// <param name="Matches">Those whose first word is the asked code.</param>
 /// <param name="Arrived">The airport of "Successfully jumpseated to".</param>
 /// <param name="Menu">The airport of the menu's "Flights From".</param>
+/// <param name="Same">The page is open at the airline it was asked for: the pilot's username there is the one given. The name itself does not leave the page.</param>
 public sealed record JumpseatLook(bool Ready, double Origin, string Host, string Path, bool SignIn, bool Robot, bool Booking, int Buttons,
     bool Box, bool Known, string? At, string? Chosen, bool Search, bool Loading, int Options, int Matches, string Mark,
-    IReadOnlyList<string> Messages, string? Arrived, string? Menu)
+    IReadOnlyList<string> Messages, string? Arrived, string? Menu, bool Same)
 {
     /// <summary>The site's security check stands before the page; nothing on it is read.</summary>
     public static JumpseatLook Checking(Uri address) =>
-        new(true, 0, address.Authority, address.AbsolutePath, false, true, false, 0, false, false, null, null, false, false, 0, 0, "", [], null, null);
+        new(true, 0, address.Authority, address.AbsolutePath, false, true, false, 0, false, false, null, null, false, false, 0, 0, "", [], null, null, false);
 }
 
 /// <summary>
@@ -39,7 +40,7 @@ public static class JumpseatPageScript
           var COST = /\b(costs?|charged?|charges|fees?|prices?|balance|limit(ed|s)?|remaining|per day|points)\b|[$\u20ac\u00a3%]/i;
           var NEVER = /cancel|rebook|pirep|claim|book|create|delete/i;
 
-        """ + PageSigns.Robot + PageSigns.SignIn + """
+        """ + PageSigns.Robot + PageSigns.SignIn + PageSigns.Pilot + """
 
           var tidy = function (text) { return String(text || '').replace(/\s+/g, ' ').trim(); };
           var all = function (root, selector) { return Array.prototype.slice.call(root.querySelectorAll(selector)); };
@@ -92,10 +93,10 @@ public static class JumpseatPageScript
           var first = function (text) { return tidy(text).split(' ')[0]; };
           var matching = function () { return options.filter(function (o) { return first(o.textContent) === command.icao; }); };
 
-          // "Current Location: XEXB - Sampleville". A figure, a sum or a word of cost in the line is more than that.
+          // "Current Location: XEXB - Sampleville". A sum or a word of cost in the line is more than that.
           var place = function (line) {
             if (line.slice(-NETWORK.length) === NETWORK) line = tidy(line.slice(0, -NETWORK.length)).replace(/\.$/, '');
-            var m = line.match(/^Current Location: ([A-Z][A-Z0-9]{3})(?: [-\u2013] ([^0-9:;!?]{1,80}))?$/);
+            var m = line.match(/^Current Location: ([A-Z][A-Z0-9]{3})(?: [-\u2013] ([^:;!?]{1,80}))?$/);
             return m && !COST.test(m[2] || '') ? m[1] : null;
           };
           // Everything the box shows, against what it is known to hold.
@@ -106,7 +107,11 @@ public static class JumpseatPageScript
             var open = picker && picker.getAttribute('aria-expanded') === 'true';
             var aside = (open ? [picker, list, search] : [picker]).filter(function (e) { return e; });
             var inPicker = function (el) { return aside.some(function (a) { return a.contains(el); }); };
-            var shown = lines(box, aside), places = shown.map(place).filter(function (p) { return p; });
+            var shown = lines(box, aside);
+            // The label and what it names may stand on two lines.
+            var label = shown.findIndex(function (t) { return /^Current Location:?$/.test(t); });
+            if (label >= 0 && label + 1 < shown.length) shown.splice(label, 2, 'Current Location: ' + shown[label + 1]);
+            var places = shown.map(place).filter(function (p) { return p; });
             var known = places.length === 1 && !!picker && !COST.test(nameOf(picker)) && [TITLE, FIELD, SUBMIT].every(function (t) { return shown.indexOf(t) >= 0; })
               && shown.every(function (t) { return [TITLE, NETWORK, FIELD, HELP, SUBMIT, CANCEL, CLOSE].indexOf(t) >= 0 || place(t); });
             all(box, 'input, textarea, select, iframe, [contenteditable=true], [role=checkbox], [role=switch], [role=radio], [role=textbox], [role=spinbutton], [role=slider]')
@@ -128,10 +133,11 @@ public static class JumpseatPageScript
             return { known: known && submits.length === 1, at: places.length === 1 ? places[0] : null, submits: submits.filter(enabled) };
           };
           var chosen = function () { return picker ? first(nameOf(picker)) : ''; };
-          // All that must hold at the moment of the press.
+          var same = function () { return !!command.pilot && pilot() === command.pilot; };
+          // All that must hold at the moment of the press: the airline and the airport too, as the pilot saw them on Fly.
           var fits = function () {
             var j = judge();
-            return j.known && picker.getAttribute('aria-expanded') !== 'true' && j.submits.length === 1 && j.at !== command.icao && chosen() === command.icao && !booking() && !signIn() && !robot()
+            return same() && j.at === command.from && j.known && picker.getAttribute('aria-expanded') !== 'true' && j.submits.length === 1 && j.at !== command.icao && chosen() === command.icao && !booking() && !signIn() && !robot()
               ? j.submits[0] : null;
           };
           var messages = function () {
@@ -182,6 +188,7 @@ public static class JumpseatPageScript
               search.focus();
               Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(search, command.icao);
               search.dispatchEvent(new Event('input', { bubbles: true }));
+              search.dispatchEvent(new Event('change', { bubbles: true }));
               search.dispatchEvent(new KeyboardEvent('keyup', { bubbles: true }));
               return { done: true };
             }
@@ -190,7 +197,10 @@ public static class JumpseatPageScript
               return { done: found.length === 1 && click(found[0]) };
             }
             if (command.do === 'check') return { done: !!fits() };
-            if (command.do === 'press') return { done: click(fits()) };
+            if (command.do === 'press') {
+              var why = { same: same(), at: judge().at };
+              return { done: click(fits()), same: why.same, at: why.at };
+            }
             return { done: false };
           }
 
@@ -204,16 +214,16 @@ public static class JumpseatPageScript
             known: j.known && j.submits.length === 1, at: cut(j.at), chosen: cut(chosen()), search: !!search,
             loading: !!box && lines(box, []).concat(list ? lines(list, []) : []).some(function (t) { return /^(loading|searching)\b/i.test(t); }),
             options: options.length, matches: matching().length, mark: options.length + ':' + hash,
-            messages: messages(), arrived: cut(arrived()), menu: cut(menu())
+            messages: messages(), arrived: cut(arrived()), menu: cut(menu()), same: same()
           };
         }
         """;
 
-    public static string Look(string icao) => JsonSerializer.Serialize(new { @do = "look", icao });
+    public static string Look(JumpseatAsk ask) => JsonSerializer.Serialize(new { @do = "look", icao = ask.Icao, pilot = ask.Pilot });
 
     /// <summary>An act: it does nothing once the document, the host or the path is another one than was looked at.</summary>
-    public static string Act(string what, string icao, JumpseatLook seen) =>
-        JsonSerializer.Serialize(new { @do = what, icao, origin = seen.Origin, host = seen.Host, path = seen.Path });
+    public static string Act(string what, JumpseatAsk ask, JumpseatLook seen) =>
+        JsonSerializer.Serialize(new { @do = what, icao = ask.Icao, from = ask.From, pilot = ask.Pilot, origin = seen.Origin, host = seen.Host, path = seen.Path });
 
     /// <summary>The script says itself that it did not click. Any other answer to a press says nothing sure.</summary>
     public static bool NotClicked(string json)
@@ -224,6 +234,15 @@ public static class JumpseatPageScript
             return doc.RootElement.ValueKind == JsonValueKind.Object && doc.RootElement.TryGetProperty("done", out var d) && d.ValueKind == JsonValueKind.False;
         }
         catch (JsonException) { return false; }
+    }
+
+    /// <summary>Why a press was not made: another airline or another airport than asked for, else a page that is not the known one.</summary>
+    public static JumpseatNext.Stop WhyNot(string json, JumpseatAsk ask)
+    {
+        using var doc = JsonDocument.Parse(json);
+        if (doc.RootElement.TryGetProperty("same", out var same) && same.ValueKind == JsonValueKind.False) return new(JumpseatAt.OtherAirline);
+        return doc.RootElement.TryGetProperty("at", out var at) && at.ValueKind == JsonValueKind.String && at.GetString() is { Length: 4 } found && found != ask.From
+            ? new(JumpseatAt.Elsewhere) { Found = found } : new(JumpseatAt.UnknownPage, Show: true);
     }
 
     /// <summary>Strict: a wrong shape is null. Texts are cut.</summary>
@@ -239,7 +258,7 @@ public static class JumpseatPageScript
                 r.GetProperty("buttons").GetInt32(), Is("box"), Is("known"), Text("at"), Text("chosen"), Is("search"), Is("loading"),
                 r.GetProperty("options").GetInt32(), r.GetProperty("matches").GetInt32(), Text("mark", 40)!,
                 r.GetProperty("messages").EnumerateArray().Take(3).Select(m => m.GetString()!).Select(m => m.Length <= 200 ? m : m[..200]).ToList(),
-                Text("arrived"), Text("menu"));
+                Text("arrived"), Text("menu"), Is("same"));
         }
         // A missing name or another kind of value: the shape is wrong.
         catch (Exception e) when (e is JsonException or InvalidOperationException or KeyNotFoundException or FormatException or NullReferenceException) { return null; }

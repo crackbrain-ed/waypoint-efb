@@ -82,7 +82,7 @@ test('where the aircraft is, is not known: the field is there, empty, and the pr
 
 const states: Record<JumpseatAt, [words: string, presses: string[]]> = {
   working: ['Jumpseating to XEXC in vAMSYS…', ['Show the window']],
-  signedOut: ['You are not signed in to vAMSYS. Sign in in the window: wayPoint goes on by itself after that.', ['Sign in to vAMSYS']],
+  signedOut: ['You are not signed in to vAMSYS. Sign in in the window: wayPoint reads your flights again after that.', ['Sign in to vAMSYS']],
   robotCheck: ['vAMSYS asks whether you are a person. Answer it in the window; wayPoint goes on by itself.', ['Open the window']],
   chooseAirline: ['vAMSYS asks which airline.', ['Choose the airline']],
   reading: ['Reading where vAMSYS has you…', []],
@@ -90,8 +90,11 @@ const states: Record<JumpseatAt, [words: string, presses: string[]]> = {
   // The fixture's list has the pilot at XEXA still; the offer stands beside these two.
   done: ['vAMSYS has you at XEXC now.', ['Jumpseat to XEXC', 'Another airport']],
   alreadyThere: ['vAMSYS has you at XEXC already.', ['Jumpseat to XEXC', 'Another airport']],
+  otherAirline: ["vAMSYS is open at another airline, or wayPoint can't tell which, so it pressed nothing. It reads your flights again.", ['Jumpseat to XEXC', 'Another airport']],
+  openedAnew: ['vAMSYS was opened for an airline anew, so wayPoint pressed nothing. Check the airport and press again.', ['Jumpseat to XEXC', 'Another airport']],
+  elsewhere: ['vAMSYS has you at XEXB, not XEXA, so wayPoint pressed nothing.', ['Jumpseat to XEXC', 'Another airport']],
   notDone: ['vAMSYS still has you at XEXA. The jumpseat did not go through.', ['Jumpseat to XEXC', 'Look at vAMSYS']],
-  refused: ['vAMSYS says: <b>not</b> *today*', ['Look at vAMSYS']],
+  refused: ['vAMSYS says: <b>not</b> *today*', ['Jumpseat to XEXC', 'Look at vAMSYS', 'Read vAMSYS again', 'Another airport']],
   unknown: ['wayPoint pressed Submit but could not read where vAMSYS has you now. It will not press again before it knows.', ['Read vAMSYS again', 'Look at vAMSYS']],
   noAirport: ['vAMSYS does not say where you are. Look there before you jumpseat again.', ['Look at vAMSYS', 'It did not go through']],
   notOffered: ['vAMSYS offers no jumpseat to XEXC. Example Air may not serve it.', ['Another airport', 'Open vAMSYS']],
@@ -105,7 +108,7 @@ const states: Record<JumpseatAt, [words: string, presses: string[]]> = {
   noWindow: ["wayPoint can't open its window on this PC. Jumpseat on vAMSYS in your browser, then press Read vAMSYS again.", ['Read vAMSYS again']],
 };
 const said = (at: JumpseatAt): JumpseatView => ({
-  at, icao: 'XEXC', ...(at === 'refused' ? { says: '<b>not</b> *today*' } : at === 'limited' ? { says: states.limited[0], until: '2099-01-10T10:20:00Z' } : {}),
+  at, icao: 'XEXC', ...(at === 'refused' ? { says: '<b>not</b> *today*' } : at === 'elsewhere' ? { says: states.elsewhere[0] } : at === 'limited' ? { says: states.limited[0], until: '2099-01-10T10:20:00Z' } : {}),
 });
 
 test('every state says what happened and has its presses; only these offer a jumpseat', async () => {
@@ -124,21 +127,25 @@ test('each press does what it says', async () => {
     ['working', 'Show the window', ['show']], ['signedOut', 'Sign in to vAMSYS', ['show']], ['robotCheck', 'Open the window', ['show']], ['chooseAirline', 'Choose the airline', ['show']],
     ['unknown', 'Read vAMSYS again', ['read', true]], ['unknown', 'Look at vAMSYS', ['open']], ['several', 'Read vAMSYS again', ['read', true]],
     ['noAirport', 'It did not go through', ['jumpseat', 'XEXC', true]], ['notSaved', 'Try again', ['jumpseat', 'XEXC', false]], ['notDone', 'Jumpseat to XEXC', ['jumpseat', 'XEXC', false]],
-    ['notOffered', 'Open vAMSYS', ['open']],
+    ['notOffered', 'Open vAMSYS', ['open']], ['refused', 'Read vAMSYS again', ['read', true]], ['refused', 'Jumpseat to XEXC', ['jumpseat', 'XEXC', false]],
   ] as [JumpseatAt, string, unknown[]][]) {
     const { page } = await fly(said(at));
     page.click(page.button(name));
     assert.deepEqual(page.listed.at(-1), does, `${at}: ${name}`);
     page.unmount();
   }
-  const { page } = await fly(said('notOffered'));
-  page.click(page.button('Another airport'));
-  assert.ok(page.find('#fly-jumpseat'));
-  page.unmount();
+  for (const at of ['notOffered', 'refused'] as const) {
+    const { page } = await fly(said(at));
+    page.click(page.button('Another airport'));
+    assert.ok(page.find('#fly-jumpseat'), at);
+    // One press to jumpseat, and it goes where the field says.
+    assert.equal(presses(page).filter((p) => p!.startsWith('Jumpseat')).length, 1, at);
+    page.unmount();
+  }
 });
 
 test("wayPoint's own limit gives the press back with its time", async () => {
-  for (const at of ['limited', 'notDone'] as const) {
+  for (const at of ['limited', 'notDone', 'refused'] as const) {
     const { page, snapshot } = await fly({ ...said(at), until: '2099-01-10T10:20:00Z' });
     assert.ok(!presses(page).includes('Jumpseat to XEXC'), at);
     act(() => page.update({ ...snapshot, now: '2099-01-10T10:20:00Z' }));
