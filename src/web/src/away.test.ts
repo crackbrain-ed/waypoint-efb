@@ -125,6 +125,95 @@ test('each step has one filled button at most, all of one size, and its press go
   }
 });
 
+const dropped = (step: AwayView['step'] = 'away', more: Partial<AwayView> = {}, change: Partial<NonNullable<Snapshot['flight']>> = {}) =>
+  away(step, { unasked: true, ...more }, change);
+
+test('a connection that ended says what is known, and asks to reconnect or stay off', async () => {
+  const words = (s: Snapshot) => { const b = awayBar(s)!; return [b.title, b.line]; };
+  const why = "wayPoint can't tell why the connection ended.";
+  const looks = `${why} Reconnect connects vPilot as WPT101 and looks for your flight plan.`;
+  const plain = `${looks} If it is gone, wayPoint files SimBrief's plan once.`;
+  assert.deepEqual(words(dropped('away', { ifGone: 'files' })), ['Off VATSIM since 20:31Z', plain]);
+  assert.match(words(dropped('back', { filed: true }))[1], /wayPoint filed your flight plan again\./);
+  assert.doesNotMatch(words(dropped('back'))[1], /filed/);
+  for (const [ifGone, says] of [['byHand', 'If it is gone, you file it yourself.'], ['filed', 'wayPoint has filed it once already and does not file it again.'],
+    ['asks', "If there is none, wayPoint asks before it files SimBrief's plan."]] as const)
+    assert.equal(words(dropped('away', { ifGone }))[1], `${looks} ${says}`);
+  assert.deepEqual(words(dropped('away', { sinceUnknown: true, ifGone: 'files' })), ["Off VATSIM. Can't tell since when: wayPoint was not watching.", plain]);
+  assert.equal(words(dropped('away', { noPlugin: true, why: "wayPoint's plugin is not attached to vPilot." }))[1],
+    `${why} wayPoint's plugin is not attached to vPilot. Reconnect checks who is online, then shows what to enter in vPilot.`);
+  assert.deepEqual(words(dropped('away', { observer: 'WPT205' })),
+    ['vPilot is connected as WPT205, not WPT101', 'wayPoint does not count that as this flight. Reconnect asks again before it ends that connection.']);
+  assert.deepEqual(words(dropped('away', { observer: 'WPT205', noPlugin: true })),
+    ['VATSIM shows you as WPT205, not WPT101', 'wayPoint does not count that as this flight. Reconnect shows what to enter in vPilot.']);
+  assert.equal(words(dropped('away', { observer: 'WPT205', quiet: true }))[1], 'vPilot is connected as WPT205, not WPT101. You chose to stay off.');
+  const start = { ...load('vatsim-cruise').flight!.start!, scenario: 'vamsysVatsim' };
+  assert.match(words(dropped('away', {}, { start }))[1], /Your airline may not count time off VATSIM\.$/);
+
+  const page = render(dropped('away', {}, { offSince: '2026-01-10T20:31:20+00:00' }));
+  assert.deepEqual(page.all('.wp-ask__actions .wp-button').map((b) => b.textContent).sort(), ['Reconnect', 'Stay off']);
+  assert.equal(page.all('.wp-notice, .wp-banner').filter((x) => /off VATSIM since/.test(x.textContent!)).length, 0);
+  assert.equal(page.text('.wp-flight-header__network'), 'Not on VATSIM');
+  for (const [button, press] of [['Reconnect', 'back'], ['Stay off', 'stay']] as const) {
+    page.click(page.button(button));
+    await act(async () => {});
+    assert.deepEqual(page.planned.at(-1), { type: 'away', press });
+  }
+  page.unmount();
+});
+
+test('a callsign is text, whatever it holds, and the badge does not deny a connection as another one', () => {
+  const observer = '<img src=x onerror=alert(1)>';
+  for (const step of ['away', 'connectedAs', 'observer'] as const) {
+    const page = render(dropped(step, { observer, offline: true }));
+    assert.ok(page.text().includes(observer), step);
+    assert.equal(page.all('img[src="x"]').length, 0, step);
+    assert.equal(page.text('.wp-flight-header__network'), 'Another callsign');
+    page.unmount();
+  }
+});
+
+test('staying off is one quiet line with a small Reconnect, also under another ask', async () => {
+  const quiet = { quiet: true };
+  const page = render(dropped('away', quiet));
+  assert.match(page.text('.wp-action-bar'), /Off VATSIM since 20:31Z\. You chose to stay off\./);
+  assert.equal(page.all('#away').length, 0);
+  assert.equal(page.button('Reconnect').className, 'wp-button wp-button--ghost');
+  const asks = load('vatsim-taxi-out-connect').flight!.asks!;
+  page.update(dropped('away', quiet, { asks }));
+  assert.ok(page.all('.wp-ask').length > 0);
+  page.click(page.button('Reconnect'));
+  await act(async () => {});
+  assert.deepEqual(page.planned, [{ type: 'away', press: 'back' }]);
+  // Back is quiet too, and has no way back to offer.
+  page.update(dropped('back'));
+  assert.equal(page.all('.wp-action-bar button').filter((b) => b.textContent === 'Reconnect').length, 0);
+  page.unmount();
+});
+
+test('off without having chosen it, every step until connected offers Stay off and speaks of the connection', () => {
+  for (const step of ['taken', 'connectedAs', 'coordinate', 'observer', 'cantTellAtc', 'connecting', 'connectByHand'] as const) {
+    const bar = awayBar(dropped(step, { here, observer: 'WPT205' }))!;
+    assert.deepEqual(bar.others?.at(-1), { words: 'Stay off', what: { type: 'away', press: 'cancel' } }, step);
+    assert.doesNotMatch(JSON.stringify(bar), /Stay away|I'm back|[\u2012-\u2015]/, step);
+  }
+  assert.equal(awayBar(dropped('taken'))!.line, 'Press Reconnect again when it is free.');
+  assert.match(awayBar(dropped('planGone', { mine: 'XAAAB', theirs: 'XAAAC' }))!.line, /^Before the connection ended it read XAAAB\. SimBrief's plan says XAAAC\.$/);
+  assert.match(awayBar(dropped('planChanged', { mine: 'XAAAB', theirs: 'XAAAC', seenFiled: true }))!.line, /^It now reads XAAAB\. The filed plan read XAAAC\.$/);
+  const none = awayBar(dropped('planGone', { theirs: 'XAAAC' }))!;
+  assert.deepEqual([none.title, none.line], ['No flight plan of yours is on VATSIM', "SimBrief's plan says XAAAC. File SimBrief's plan files it once."]);
+  assert.match(awayBar(away('planGone', { mine: 'XAAAB', theirs: 'XAAAC' }))!.line, /^When you left it read XAAAB\./);
+});
+
+test('an end nobody chose comes before the other asks while it wants something, and waits behind them while it works', () => {
+  const asks = load('vatsim-taxi-out-connect').flight!.asks!;
+  const page = render(dropped('away', {}, { asks }));
+  assert.equal(page.all('#away').length, 1);
+  page.update(dropped('lookingForPlan', {}, { asks }));
+  assert.equal(page.all('#away').length, 0);
+  page.unmount();
+});
+
 test('a refusal is told, and an open ask keeps the bar', async () => {
   const s = away('away');
   const page = render(s, { plan: () => Promise.reject(new CoreError('That no longer applies. Look at the flight page.', 409, 'away-over')) });

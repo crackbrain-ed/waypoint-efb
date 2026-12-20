@@ -9,7 +9,7 @@ import { formatTime, hasPlan } from '../viewModel.ts';
 import { AskQueue } from './AskQueue.tsx';
 import { AirportCard } from './AirportCard.tsx';
 import { AtcCard } from './AtcCard.tsx';
-import { AwayAsk } from './AwayAsk.tsx';
+import { AwayAsk, AwayBarAlone } from './AwayAsk.tsx';
 import { awayBar } from '../away.ts';
 import { PlanAskBar } from './PlanAskBar.tsx';
 import { PrepareSection } from './PrepareSections.tsx';
@@ -250,6 +250,8 @@ export function FlightScreen({ snapshot, lost, answer, cancel, onDebrief, plan }
         onCopy={(text) => void copyText(text)} onBring={setFront} />
       : <SimAsk title={queue.current.title} onDismiss={() => dismiss(asked!.flightId)} />;
   const away = snapshot && !interruption ? awayBar(snapshot) : null;
+  // Off VATSIM without having chosen it comes before the other asks, as far as it wants something.
+  const offFirst = !!snapshot?.flight?.away?.unasked && !!away && !away.waits && !!(away.main || away.others);
   const awayAsk = away && !away.quiet
     ? <AwayAsk bar={away} busy={pressing || lost} post={(what) => void post(what)} onCopy={(text) => void copyText(text)} /> : null;
   // A refused cancel is told in its dialog; on the page once the dialog has gone. One refusal at most, so the other
@@ -259,7 +261,7 @@ export function FlightScreen({ snapshot, lost, answer, cancel, onDebrief, plan }
     .slice(0, 1)
     .map((r) => ({ tone: 'needs-you' as const, icon: 'needs-you', title: r!.words, body: '' }));
   const offSince = snapshot?.flight?.offSince;
-  const off = offSince ? [{ tone: 'needs-you' as const, icon: 'needs-you', title: `You are off VATSIM since ${formatTime(offSince)}.`, body: "wayPoint can't tell why." }] : [];
+  const off = offSince && !away ? [{ tone: 'needs-you' as const, icon: 'needs-you', title: `You are off VATSIM since ${formatTime(offSince)}.`, body: "wayPoint can't tell why." }] : [];
   const lines = usePageBanners([...off, ...told], snapshot, lost, true);
   const messages = snapshot?.flight?.messages;
   const atc = messages && <AtcCard messages={messages} disabled={pressing || lost} onClear={() => void post({ type: 'clearMessages' })} />;
@@ -278,10 +280,12 @@ export function FlightScreen({ snapshot, lost, answer, cancel, onDebrief, plan }
         <NavRail snapshot={snapshot} />
         <Header snapshot={snapshot} toolsOpen={sheet === 'tools'} onTools={(from) => openSheet('tools', from)}
           onTrack={snapshot?.flight?.network?.canTrack && !lost ? () => { if (!pressing) void post({ type: 'track' }); } : undefined} />
+        {dispatch && away && <AwayBarAlone bar={away} busy={pressing || lost} post={(what) => void post(what)} onCopy={(text) => void copyText(text)} />}
         {snapshot && screen && !dispatch && (
-          <ActionBar screen={screen} asks={{ bar: askBar ?? awayAsk, queue: queue && !interruption ? <AskQueue queue={queue} onBring={setFront} /> : null }} onRecord={(from) => openSheet('record', from)}
+          <ActionBar screen={screen} asks={{ bar: offFirst ? awayAsk ?? askBar : askBar ?? awayAsk, queue: queue && !interruption ? <AskQueue queue={queue} onBring={setFront} /> : null }} onRecord={(from) => openSheet('record', from)}
             onCancel={cancellable ? askCancel : null} onEnd={endable && !lost ? askCancel : null} said={away?.quiet ? { icon: 'globe', text: away.line } : null}
             onLeave={snapshot.flight?.canStepAway && !lost ? () => { if (!pressing) void post({ type: 'away', press: 'leave' }); } : null}
+            onBack={away?.quiet && away.main && !lost ? () => { if (!pressing) void post(away.main!.what); } : null}
             interruptedAt={interruption && !waiting ? formatTime(interruption.at) : null}
             waiting={waiting ? { disabled: state.busy, onEnd: () => ask(question), onCopy: lastPosition(snapshot) ? copy : null, error: state.error } : null} />
         )}

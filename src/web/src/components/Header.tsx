@@ -18,6 +18,7 @@ const networkStates = {
   offline: { status: 'offline', icon: 'globe', words: 'Offline flight' },
   unknown: { status: 'unknown', icon: 'unknown', words: "VATSIM · can't tell" },
   away: { status: 'away', icon: 'coffee', words: 'Away' },
+  other: { status: 'not-connected', icon: 'plug', words: 'Another callsign' },
 };
 
 /** The network as a state, never a bare network name. */
@@ -83,7 +84,7 @@ export function Header({ snapshot, toolsOpen, onTools, onTrack }: {
     <div className="wp-flight-header__id">
       {flight?.plan?.callsign && <span className="wp-flight-header__callsign">{flight.plan.callsign}</span>}
       {meta && <span className="wp-flight-header__meta">{meta}</span>}
-      <NetworkBadge since={flight?.away?.offline ? flight.away.since : undefined} network={flight?.away?.offline ? 'away' : flight?.network?.state ?? (isOnline(flight?.start?.scenario) ? 'unknown' : 'offline')} />
+      <NetworkBadge since={flight?.away?.offline && !flight.away.unasked ? flight.away.since : undefined} network={flight?.away?.offline ? !flight.away.unasked ? 'away' : flight.away.observer ? 'other' : 'notConnected' : flight?.network?.state ?? (isOnline(flight?.start?.scenario) ? 'unknown' : 'offline')} />
       {onTrack && (
         <button type="button" className="wp-button wp-button--ghost wp-button--sm" onClick={onTrack}>
           <Icon name="external" />Track on VATSIM Radar

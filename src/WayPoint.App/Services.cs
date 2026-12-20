@@ -144,11 +144,31 @@ public sealed record Services(
             var sessions = Checks(host, PlanPages, BookingPages, FilingPages, log);
             var filing = new FilingWindow(host, filingClock ?? TimeProvider.System, FilingPages, log, s => sessions.Seen(SessionSite.Vatsim, s));
             var vpilot = new ScriptedVPilot();
-            DateTimeOffset? connected = null, disconnected = null;
+            DateTimeOffset? connected = null, disconnected = null, back = null;
+            ITimer? drop = null;
+            var dropped = false;
             vpilot.Changed = () =>
             {
-                if (vpilot.State is VPilotState.Connected) connected ??= sim.Clock.GetUtcNow();
+                if (vpilot.State is VPilotState.Connected)
+                {
+                    (connected, disconnected) = (connected ?? sim.Clock.GetUtcNow(), null);
+                    if (dropped) back ??= sim.Clock.GetUtcNow();
+                    if (o.VPilotDrop > 0) drop ??= sim.Clock.CreateTimer(_ =>
+                    {
+                        if (vpilot.State is not VPilotState.Connected) return;
+                        dropped = true;
+                        vpilot.Say(new VPilotState.Disconnected());
+                    }, null, TimeSpan.FromSeconds(o.VPilotDrop / o.Speed), Timeout.InfiniteTimeSpan);
+                }
                 else if (connected is not null && vpilot.State is VPilotState.Disconnected) disconnected ??= sim.Clock.GetUtcNow();
+            };
+            // The plan asked for with --drop-plan, until wayPoint files again.
+            vatsim.FeedInstead = () => back is not { } at || disconnected is not null || filingPage.PressedAt >= at ? null : o.DropPlan switch
+            {
+                "gone" => "connected-no-plan.json",
+                "other" => "connected-other-plan.json",
+                "unreadable" => FixtureVatsimSource.NoFeed,
+                _ => null,
             };
             // With a switch on, the script's line waits for wayPoint's own press or command.
             vatsim.Step = step => step switch
