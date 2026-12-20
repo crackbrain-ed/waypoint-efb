@@ -29,6 +29,11 @@ public sealed record AppOptions
     public string Pegasus { get; init; } = "example";
     /// <summary>Which invented VATSIM history is served, on the fake source only.</summary>
     public string VatsimHistory { get; init; } = "normal";
+    /// <summary>So many seconds after it first connected, the scripted vPilot drops the connection; 0 for never. On the fake source only.</summary>
+    public double VPilotDrop { get; init; }
+    /// <summary>What VATSIM shows of the plan once connected again after that drop, on the fake source only.</summary>
+    public string DropPlan { get; init; } = "kept";
+    public static readonly IReadOnlyList<string> DropPlans = ["kept", "gone", "other", "unreadable"];
     /// <summary>How many earlier example flights to write into the replay's store, on the fake source only.</summary>
     public int History { get; init; }
 
@@ -67,7 +72,7 @@ public sealed record AppOptions
 
     public string Database => Path.Combine(DataFolder, "waypoint.sqlite");
 
-    private static readonly string[] Keys = ["bind", "port", "sim", "fixture", "speed", "from", "data", "plan-page", "book-page", "file-page", "starting", "pegasus", "history", "logbook", "vatsim-history", "vpilot:passselcal"];
+    private static readonly string[] Keys = ["bind", "port", "sim", "fixture", "speed", "from", "data", "plan-page", "book-page", "file-page", "starting", "pegasus", "history", "logbook", "vatsim-history", "vpilot:passselcal", "vpilot-drop", "drop-plan"];
 
     /// <param name="settings">The text of appsettings.json, if there is one. The command line wins.</param>
     public static AppOptions Parse(string[] args, string? settings = null)
@@ -123,6 +128,8 @@ public sealed record AppOptions
             Starting = values.GetValueOrDefault("starting", "all-start").ToLowerInvariant(),
             Pegasus = values.GetValueOrDefault("pegasus", "example").ToLowerInvariant(),
             VatsimHistory = values.GetValueOrDefault("vatsim-history", "normal").ToLowerInvariant(),
+            VPilotDrop = Number(values, "vpilot-drop", 0, 0, 1e5),
+            DropPlan = values.GetValueOrDefault("drop-plan", "kept").ToLowerInvariant(),
             History = (int)Number(values, "history", 0, 0, 20),
             Logbook = values.GetValueOrDefault("logbook")?.ToLowerInvariant(),
             Reset = reset,
@@ -171,6 +178,10 @@ public sealed record AppOptions
         var histories = WayPoint.Core.Network.FixtureVatsimSource.Histories;
         if (!histories.Contains(options.VatsimHistory))
             throw new OptionsException($"--vatsim-history is one of {string.Join(", ", histories)}, not '{options.VatsimHistory}'.");
+        foreach (var name in new[] { "vpilot-drop", "drop-plan" })
+            if (options.Sim != SimSourceKind.Replay && values.ContainsKey(name)) throw new OptionsException($"--{name} goes with --sim fake only.");
+        if (!DropPlans.Contains(options.DropPlan))
+            throw new OptionsException($"--drop-plan is one of {string.Join(", ", DropPlans)}, not '{options.DropPlan}'.");
         return options;
     }
 
