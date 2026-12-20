@@ -1,6 +1,6 @@
 // Fly as a boarding pass: the words of the list's rows, the aircraft list, the chain of what Dispatch does and how far
 // it has got. Pure: the screen holds only what was picked and typed.
-import { readingWords } from './reading.ts';
+import { AIRLINE_CHANGED, readingWords } from './reading.ts';
 import type { AirlineChoice, AirlineIdentity, AirlinesWhy, FleetRow, FlightRow, FlownRoute, MadePlan, OfferedAircraft, PlanAsk, Snapshot } from './state.ts';
 import { readTime } from './events.ts';
 import { clock } from './startFields.ts';
@@ -87,7 +87,7 @@ export function airlineSays(identity: AirlineIdentity | null | undefined): Airli
       case 'noAnswer': return says('vAMSYS did not answer, so wayPoint did not switch. Nothing was pressed.');
     }
   }
-  if (identity?.changed) return says('The airline was changed in vAMSYS. Reading again.');
+  if (identity?.changed) return says(AIRLINE_CHANGED);
   if (!identity?.list && identity?.why) return { list: null, words: `wayPoint can't read your airlines: ${unreadAirlines[identity.why]} Nothing was pressed.`, window: true, working: false };
   if (list && !list.some((c) => c.current)) return says("wayPoint can't tell which of your airlines is active.");
   return says(null);
