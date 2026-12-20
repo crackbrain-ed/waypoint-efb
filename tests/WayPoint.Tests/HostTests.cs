@@ -249,7 +249,14 @@ internal sealed class Host : IAsyncDisposable
         return host;
     }
 
-    public async Task<JsonElement> State() => await Http.GetFromJsonAsync<JsonElement>("/api/state");
+    /// <summary>The state the pages have. A press is answered just before its state goes out, so that one is waited for.</summary>
+    public async Task<JsonElement> State()
+    {
+        try { await _worker.Command((_, _) => true).WaitAsync(TimeSpan.FromSeconds(10)); }
+        // The worker is stopped: its last state stands.
+        catch (OperationCanceledException) { }
+        return await Http.GetFromJsonAsync<JsonElement>("/api/state");
+    }
 
     public async Task<ClientWebSocket> Socket(string? origin = null)
     {
