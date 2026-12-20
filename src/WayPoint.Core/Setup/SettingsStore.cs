@@ -39,7 +39,8 @@ public sealed class JsonSettingsStore(string folder, Action<string> log) : ISett
             if (read?.Apps is { } apps)
                 read = read with
                 {
-                    Apps = apps.Where(a => a is { Id.Length: > 0, Name: not null, Path.Length: > 0, Sha256.Length: > 0 }).ToList(),
+                    Apps = apps.Where(a => a is { Id.Length: > 0, Name: not null, Path.Length: > 0, Sha256.Length: > 0 })
+                        .Select(a => a.Options is null ? a with { Options = "" } : a).ToList(),
                 };
             if (read is { Scenarios: not null, Tools: not null }
                 && (read.SimBrief is null || !string.IsNullOrEmpty(read.SimBrief.Value))

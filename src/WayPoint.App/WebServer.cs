@@ -353,13 +353,15 @@ public static class WebServer
     private sealed record SwapBody(string? To, string? Version);
     /// <param name="Up">Towards the first; null is refused.</param>
     private sealed record MoveBody(string? Scenario, string? Id, bool? Up, string? Version);
-    private sealed record AppBody(string? Id, bool? On, AppMoment? Moment, bool? Close, string? Version);
+    private sealed record AppBody(string? Id, bool? On, AppMoment? Moment, bool? Close, string? Options, string? Version);
     private sealed record NoticeBody(bool? Start);
 
     private static IResult AppRefusal(AppResult result) => result switch
     {
         AppResult.UnknownApp => Failure(400, "unknown-app", "wayPoint doesn't know that app. Scan again."),
         AppResult.OwnRules => Failure(409, "own-rules", "wayPoint starts and closes this one by its own rules."),
+        AppResult.NoOptions => Failure(400, "no-options", "Only an app you added has start options. Nothing was changed."),
+        AppResult.BadOptions => Failure(400, "bad-options", StartOptions.Refused),
         AppResult.NotAProgram => Failure(400, "not-a-program", "Pick a program file (.exe) on this PC."),
         AppResult.FileUnreadable => Failure(503, "app-unreadable", "wayPoint can't read that program's file. Nothing was changed."),
         AppResult.DialogOpen => Failure(409, "dialog-open", "The file window is already open on the PC."),
@@ -484,7 +486,7 @@ public static class WebServer
             {
                 if (await Body<AppBody>(request) is not { Id: { } id } body || (body.Moment is { } m && !Enum.IsDefined(m)))
                     return BadRequest();
-                var result = await apps.ChangeAsync(id, new(body.On, body.Moment, body.Close), body.Version);
+                var result = await apps.ChangeAsync(id, new(body.On, body.Moment, body.Close, body.Options), body.Version);
                 return result == AppResult.Ok ? new SetupAnswer(setup, apps) : AppRefusal(result);
             }));
         }

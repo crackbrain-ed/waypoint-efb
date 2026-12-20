@@ -242,15 +242,16 @@
   /* ---------- shell frames follow the gallery's appearance and density ---------- */
   function syncFrames() {
     var q = [];
-    var t = root.getAttribute("data-theme"); if (t) q.push("theme=" + t);
-    var d = root.getAttribute("data-density"); if (d) q.push("density=" + d);
+    var t = root.getAttribute("data-theme"); if (t) q.push("theme=" + encodeURIComponent(t));
+    var d = root.getAttribute("data-density"); if (d) q.push("density=" + encodeURIComponent(d));
     $$("[data-g-frame]").forEach(function (f) {
-      var src = "screens/_template.html?frame=" + f.getAttribute("data-g-frame") + (q.length ? "&" + q.join("&") : "");
+      var src = "screens/_template.html?frame=" + encodeURIComponent(f.getAttribute("data-g-frame")) + (q.length ? "&" + q.join("&") : "");
       if (f.getAttribute("src") !== src) f.setAttribute("src", src);
     });
     /* round 12: any screen, data-g-src="screens/13-fly.html?frame=1" */
     $$("[data-g-src]").forEach(function (f) {
-      var base = f.getAttribute("data-g-src");
+      var base = encodeURI(f.getAttribute("data-g-src"));
+      if (!/^screens\/[\w-]+\.html(\?[\w=&-]*)?$/.test(base)) return; // only a page of this design system
       var src = base + (q.length ? (base.indexOf("?") < 0 ? "?" : "&") + q.join("&") : "");
       if (f.getAttribute("src") !== src) f.setAttribute("src", src);
     });

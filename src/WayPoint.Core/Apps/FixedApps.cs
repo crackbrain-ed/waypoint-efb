@@ -41,6 +41,8 @@ public sealed class FixedApps : IAppSources, IAppFiles, IAppWatch, IAppStarter, 
     /// <summary>Called before a program's file is looked at: a test may step in there.</summary>
     public Action BeforeOpen { get; set; } = () => { };
     public List<string> Started { get; } = [];
+    /// <summary>The start options each of them got.</summary>
+    public List<string> Options { get; } = [];
     public List<AppRun> Asked { get; } = [];
 
     /// <summary>Puts an invented program on the PC, or changes its file.</summary>
@@ -114,9 +116,13 @@ public sealed class FixedApps : IAppSources, IAppFiles, IAppWatch, IAppStarter, 
         lock (_lock) return CantTell ? null : _running.GetValueOrDefault(run.Path) == run;
     }
 
-    public Task<AppStarted> StartAsync(string path, CancellationToken ct)
+    public Task<AppStarted> StartAsync(string path, string options, CancellationToken ct)
     {
-        lock (_lock) Started.Add(path);
+        lock (_lock)
+        {
+            Started.Add(path);
+            Options.Add(options);
+        }
         return Task.FromResult(Answer == AppStartResult.Started ? new AppStarted(Answer, Run(path)) : new AppStarted(Answer));
     }
 

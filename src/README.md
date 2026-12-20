@@ -559,7 +559,7 @@ After **Dispatch**, wayPoint waits until it has seen the plan (for an airline fl
 - The **Start** step has its tick only when every program that should run was seen running, or you closed its ask. Until then it says what is missing: "2 of 5 running", "Waiting for the filing", "MSFS 2024 is not running". Programs switched off in Flows do not count, are not asked for and hold nothing up; with MSFS switched off, the page asks you to start the sim.
 - Once MSFS is gone, what ran beside it is looked for again: what closed with it is missing too, is named in the ask, and **Start the rest** brings it back. An app of yours is taken for closed only if wayPoint saw it running under its own path; a launcher that ends once its program runs is left alone, and after a restart of wayPoint reads "Can't tell".
 - An app whose file changed has its own notice. One that was not found can be started again once its file is there.
-- A program that asks for administrator rights is not started. MSFS is started through Steam or the Microsoft Store, whichever installed it; with both, Steam.
+- A program that asks for administrator rights is started through Windows, which shows its own prompt. Say no, and it is not started. MSFS is started through Steam or the Microsoft Store, whichever installed it; with both, Steam.
 - **After a restart of wayPoint while the programs still waited** for the booking, the plan or the filing, the flight goes on by itself: once all is seen, they start in order by the settings of that moment. Nothing starts by itself for a flight that was interrupted, completed or stopped, or whose off-block time (without a plan: its Dispatch) is more than 12 hours ago.
 - **After a restart while programs were starting**, nothing starts by itself: wayPoint looks for what ran, and **Start the rest** does what is missing. An interrupted flight has it only after Resume; a completed one asks nothing.
 - **Cancel this flight** stops the run. A program already handed to Windows stays open.
@@ -719,7 +719,9 @@ The draft's numbers are all in `src/WayPoint.Core/Insights/ScoreDraft.cs`. Score
 - An app you switch on starts **with wayPoint**, or with a flight: **before MSFS** or **after MSFS is ready**, in the one order shown on **Flows**. Those of a flight wait for its booking, plan and filing, as the programs do. Nothing is started that already runs, or that the sim starts itself.
 - **Close after the flight** asks an app wayPoint started to close, with the tools, after MSFS closed. It is never forced.
 - The first switch-on keeps the file's hash. A changed file is not started until you say Start on the notice.
-- A program that asks for administrator rights is not started.
+- A program you added has **Start options (optional)**: the words it needs after its name, up to 200 characters on one line, passed on as typed. Example: ReShade's `inject64.exe` needs `FlightSimulator2024.exe` there, and starts **Before MSFS**. It waits for MSFS and then ends. An app with options that starts before MSFS and is gone while MSFS runs has done its work: it stays "Started" and is not started again until MSFS has closed too.
+- Start options can be read by any program on the PC while the app runs, so a password does not belong there.
+- A program that asks for administrator rights is started through Windows, which shows its own prompt. Say no, and it is not started.
 - Changes, the start order's too, are made on the PC only; another device sees them.
 - A second weather program found on this PC can be swapped in from the weather line in **Flows**, or none started.
 - On `--sim fake` the apps are invented ones: nothing on the PC is scanned, started or closed.
