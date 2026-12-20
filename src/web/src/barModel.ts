@@ -31,7 +31,7 @@ export const startCount = (lines: FlowLine[] | undefined, starting: SetupView['s
 function does(f: FlyForm): string {
   const steps = [f.books ? 'book' : null, hasPlan(f.scenario) && f.plans ? 'plan' : null].filter(Boolean) as string[];
   const start = f.apps === 0 ? null : f.apps === null ? 'start your apps' : `start ${f.apps} ${f.apps === 1 ? 'app' : 'apps'}`;
-  const all = [...steps, start ?? (steps.length ? null : 'record the flight')].filter(Boolean) as string[];
+  const all = [...steps, start ?? (steps.length ? null : 'track the flight')].filter(Boolean) as string[];
   const said = all.length > 1 ? `${all.slice(0, -1).join(', ')} and ${all.at(-1)}` : all[0];
   return `${said[0].toUpperCase()}${said.slice(1)}. Everything happens here.`;
 }

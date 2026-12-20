@@ -193,7 +193,7 @@ export function navFoot(s: Snapshot): { name: string; state: string; icon: strin
 export function recorderLine(s: Snapshot): string | null {
   const { state, lastSavedAt } = s.recorder;
   if (state === 'failed') return 'Not saving';
-  if (state === 'recording') return lastSavedAt ? `Recording · saved ${formatAge(lastSavedAt, s.now)}` : 'Recording';
+  if (state === 'recording') return lastSavedAt ? `Tracking · saved ${formatAge(lastSavedAt, s.now)}` : 'Tracking';
   if (state === 'waiting') return lastSavedAt ? `Waiting for sim data · saved to ${formatTime(lastSavedAt)}` : 'Waiting for sim data';
   return null;
 }
@@ -236,7 +236,7 @@ export function banners(s: Snapshot | null, socketLost: boolean, onFlight = true
   if (f && f.status === 'open' && f.active && !f.start && !f.stages.some((e) => afterClimb.includes(e.id))) {
     out.push({
       tone: 'info', icon: 'record',
-      title: 'wayPoint started recording by itself',
+      title: 'wayPoint started tracking by itself',
       body: `at ${formatTime(f.startedAt)}, with no flight open. Nothing else was started.`,
     });
   }

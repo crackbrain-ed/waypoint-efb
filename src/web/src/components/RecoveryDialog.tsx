@@ -81,7 +81,7 @@ export function RecoveryDialog({ snapshot, answering, countdown, refused, onResu
                 stateIcon={running ? 'ok' : loading ? 'hourglass' : 'stopped'}
                 state={running ? 'Running' : loading ? 'Not connected yet' : 'Not running'} />
               {i.recordingSince && (
-                <StatusRow status="ok" icon="record" name="Recording again" stateIcon="ok" state={`Since ${formatTime(i.recordingSince)}`} />
+                <StatusRow status="ok" icon="record" name="Tracking again" stateIcon="ok" state={`Since ${formatTime(i.recordingSince)}`} />
               )}
             </ul>
           </Group>

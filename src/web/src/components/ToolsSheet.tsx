@@ -51,7 +51,7 @@ function ToolRow({ tool: t }: { tool: ReturnType<typeof toolRows>[number] }) {
 function recorderRow(s: Snapshot) {
   const interruption = s.flight?.interruption;
   if (recorderLine(s) === 'Not saving') return { status: 'needs-you', stateIcon: 'needs-you', state: 'Not saving' };
-  if (s.recorder.state === 'recording') return { status: 'ok', stateIcon: 'ok', state: 'Recording' };
+  if (s.recorder.state === 'recording') return { status: 'ok', stateIcon: 'ok', state: recorderLine(s) ?? 'Tracking' };
   if (interruption) return { status: 'idle', stateIcon: 'paused', state: `Kept, up to ${formatTime(interruption.at)}` };
   if (s.recorder.state === 'waiting') return { status: 'idle', stateIcon: 'hourglass', state: 'Waiting' };
   return s.flight?.status === 'completed'
@@ -59,11 +59,18 @@ function recorderRow(s: Snapshot) {
     : { status: 'idle', stateIcon: 'hourglass', state: 'Waiting' };
 }
 
+/** Since when the flight is tracked and when that ends; before it, when it begins. */
+function trackingNote(s: Snapshot): string | null {
+  if (s.recorder.state === 'recording' && s.flight?.startedAt) return `Since ${formatTime(s.flight.startedAt)}. It stops when you are parked with engines off.`;
+  return s.recorder.state === 'waiting' && !s.flight?.interruption ? 'wayPoint tracks from engine start.' : null;
+}
+
 /** The tool rack: a column that is hidden by the design until the tool strip opens it as a sheet. */
 export function ToolsSheet({ snapshot, open, onClose, countdown, refused }: {
   snapshot: Snapshot; open: boolean; onClose: () => void;
 } & Closing) {
   const foot = navFoot(snapshot);
+  const note = trackingNote(snapshot);
   const flow = hasPlan(snapshot.flight?.start?.scenario) ? flowStates(snapshot) : null;
   // A flight without a plan has the sim's row only, and beside it what wayPoint starts for it.
   const run = flow ? null : snapshot.flight?.starting;
@@ -100,8 +107,9 @@ export function ToolsSheet({ snapshot, open, onClose, countdown, refused }: {
         </ul>
         <div className="wp-tool-rack__foot">
           <ul className="wp-status-list">
-            <StatusRow icon="record" name="Flight recorder" {...recorderRow(snapshot)} />
+            <StatusRow icon="record" name="Flight tracking" {...recorderRow(snapshot)} />
           </ul>
+          {note && <p className="ol-apps__note">{note}</p>}
         </div>
       </section>
     </aside>

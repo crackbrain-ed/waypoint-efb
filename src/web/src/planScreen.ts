@@ -559,7 +559,7 @@ export function planScreen(
     const bar = askQueue(s, sim).current || fresh.silent ? base.bar
       : now ? { icon: 'hourglass', text: `${now} in GSX. Answer its prompts in the sim; wayPoint sends nothing.` }
         : ready(s) ? { icon: 'stage-prepare', text: 'Push back when cleared. wayPoint follows from the aircraft.' }
-          : { icon: 'plane', text: 'Nothing for you now. wayPoint records from engine start.' };
+          : { icon: 'plane', text: 'Nothing for you now. wayPoint tracks from engine start.' };
     return {
       ...base, title: start.from ? `Prepare at ${start.from}` : 'Prepare your flight', vitals: prepareVitals(base, s, fresh), section: section ?? undefined,
       also: groups ? { groups } : null, ahead: null, aheadList: prepareAhead(s, fresh), bar,

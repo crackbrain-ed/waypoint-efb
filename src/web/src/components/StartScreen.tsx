@@ -647,7 +647,7 @@ export function StartScreen({ snapshot, lost, start, signIn, checkSessions, chec
   const planTag = <span className="fx-tag">plan</span>;
   const sub = airline && !fly.listed ? `vAMSYS opens in wayPoint's window. Your apps start once the flight is ${online ? 'booked, planned and filed' : 'booked and planned'}.`
     : airline ? `Your apps start last, once the flight is ${online ? 'booked, planned and filed' : 'booked and planned'}.`
-    : kind === 'free' ? 'No plan and no booking. wayPoint starts your apps and records the flight.'
+    : kind === 'free' ? 'No plan and no booking. wayPoint starts your apps and tracks the flight.'
       : plan ? `The plan already made is used. Your apps start once it is ${online ? 'filed' : 'read'}.`
         : `${fly.setup.simBriefInBrowser ? 'SimBrief opens in your browser.' : fly.setup.makePlan ? 'wayPoint makes the plan in SimBrief, in its own window.' : 'SimBrief opens in a window of wayPoint\'s: press Generate there.'} Your apps start once the plan is ${online ? 'filed' : 'back'}.`;
   const elsewhere = row ? fly.simElsewhere(from) : null;

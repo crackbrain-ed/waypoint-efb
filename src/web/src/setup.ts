@@ -10,7 +10,7 @@ export const scenarios = [
   { id: 'vamsysOffline', icon: 'ticket', who: 'You fly for a virtual airline, alone.', tools: ['vamsys', 'simbrief', 'activeSky', 'msfs2024', 'any2gsx', 'pegasus'], needs: 'Needs your airline site and SimBrief name' },
   { id: 'simbriefVatsim', icon: 'radio-tower', who: 'You fly on the network, without an airline.', tools: ['simbrief', 'myVatsim', 'activeSky', 'msfs2024', 'any2gsx', 'vpilot'], needs: 'Needs your SimBrief name and VATSIM ID' },
   { id: 'simbriefOffline', icon: 'route', who: 'You fly alone and want a real plan.', tools: ['simbrief', 'activeSky', 'msfs2024', 'any2gsx'], needs: 'Needs your SimBrief name' },
-  { id: 'justFly', icon: 'plane', who: 'Nothing planned. wayPoint records the flight.', tools: ['activeSky', 'msfs2024'], needs: 'Needs nothing' },
+  { id: 'justFly', icon: 'plane', who: 'Nothing planned. wayPoint tracks the flight.', tools: ['activeSky', 'msfs2024'], needs: 'Needs nothing' },
 ];
 
 const stepNames: Record<StepId, string> = { scenarios: 'Your scenarios', found: 'Found on this PC', identifiers: 'Your identifiers', pin: 'Protect with a PIN' };

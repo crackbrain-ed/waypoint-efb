@@ -277,7 +277,7 @@ export function chainProgress(snapshot: Snapshot, startTools: string): ChainStep
         if (closed(connect)) return { ...s, state: 'done', tool: 'Connected' };
         return open(connect) ? { ...s, state: 'working', tool: 'Connecting…' } : s;
       case 'record':
-        return snapshot.recorder.state === 'recording' ? { ...s, state: 'done', tool: 'Recording' } : s;
+        return snapshot.recorder.state === 'recording' ? { ...s, state: 'done', tool: 'Tracking' } : s;
       default:
         return s;
     }

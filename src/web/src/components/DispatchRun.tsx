@@ -175,7 +175,7 @@ const workingWords: Record<string, string> = {
   plan: 'wayPoint is getting your plan. Nothing to press.',
   file: 'wayPoint is filing your plan on VATSIM. Nothing to press.',
   connect: 'wayPoint is connecting vPilot to VATSIM. Nothing to press.',
-  record: 'wayPoint records the flight by itself.',
+  record: 'wayPoint tracks the flight by itself.',
 };
 
 /** Where a report is offered: the step failed, or its ask did not get through. */
