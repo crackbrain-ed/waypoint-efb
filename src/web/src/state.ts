@@ -618,8 +618,12 @@ export interface AwayView {
   quiet?: boolean;
   /** Nothing can be asked of vPilot, and why. */
   noPlugin?: boolean; why?: string | null;
-  /** It ended while wayPoint was closed. */
+  /** It ended while wayPoint was closed, or the sim was. */
   sinceUnknown?: boolean;
+  /** The plan from before is the filing, not what the connection showed. */
+  seenFiled?: boolean;
+  /** What Reconnect does when no plan is there. */
+  ifGone?: 'files' | 'asks' | 'filed' | 'byHand' | null;
 }
 
 /** One message of a controller (WayPoint.Core/VPilot/AtcMessages.cs). */

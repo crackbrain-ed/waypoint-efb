@@ -20,7 +20,7 @@ public sealed class OffVatsim
     /// <summary>The connection is known from the file only: when it ended can't be told.</summary>
     public bool Assumed { get; private set; }
 
-    /// <summary>After a restart: the file says the flight was connected.</summary>
+    /// <summary>After a restart or an interruption: the file says the flight was connected.</summary>
     public void Assume() => (_connected, Assumed) = (true, true);
 
     /// <summary>A plugin is attached: its word counts, not the feed's.</summary>

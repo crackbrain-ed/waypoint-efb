@@ -131,13 +131,20 @@ const dropped = (step: AwayView['step'] = 'away', more: Partial<AwayView> = {}, 
 test('a connection that ended says what is known, and asks to reconnect or stay off', async () => {
   const words = (s: Snapshot) => { const b = awayBar(s)!; return [b.title, b.line]; };
   const why = "wayPoint can't tell why the connection ended.";
-  const plain = [why, "Reconnect connects vPilot as WPT101 and looks for your flight plan. If it is gone, wayPoint files SimBrief's plan once."].join(' ');
-  assert.deepEqual(words(dropped()), ['Off VATSIM since 20:31Z', plain]);
-  assert.equal(words(dropped('away', { fileByHand: true }))[1], `${why} Reconnect connects vPilot as WPT101 and looks for your flight plan. If it is gone, you file it yourself.`);
-  assert.deepEqual(words(dropped('away', { sinceUnknown: true })), ["Off VATSIM. Can't tell since when: wayPoint was closed.", plain]);
+  const looks = `${why} Reconnect connects vPilot as WPT101 and looks for your flight plan.`;
+  const plain = `${looks} If it is gone, wayPoint files SimBrief's plan once.`;
+  assert.deepEqual(words(dropped('away', { ifGone: 'files' })), ['Off VATSIM since 20:31Z', plain]);
+  for (const [ifGone, says] of [['byHand', 'If it is gone, you file it yourself.'], ['filed', 'wayPoint has filed it once already and does not file it again.'],
+    ['asks', "If there is none, wayPoint asks before it files SimBrief's plan."]] as const)
+    assert.equal(words(dropped('away', { ifGone }))[1], `${looks} ${says}`);
+  assert.deepEqual(words(dropped('away', { sinceUnknown: true, ifGone: 'files' })), ["Off VATSIM. Can't tell since when: wayPoint was not watching.", plain]);
   assert.equal(words(dropped('away', { noPlugin: true, why: "wayPoint's plugin is not attached to vPilot." }))[1],
     `${why} wayPoint's plugin is not attached to vPilot. Reconnect checks who is online, then shows what to enter in vPilot.`);
-  assert.equal(words(dropped('away', { observer: 'WPT205' }))[0], 'vPilot is connected as WPT205, not WPT101');
+  assert.deepEqual(words(dropped('away', { observer: 'WPT205' })),
+    ['vPilot is connected as WPT205, not WPT101', 'wayPoint does not count that as this flight. Reconnect asks again before it ends that connection.']);
+  assert.deepEqual(words(dropped('away', { observer: 'WPT205', noPlugin: true })),
+    ['VATSIM shows you as WPT205, not WPT101', 'wayPoint does not count that as this flight. Reconnect shows what to enter in vPilot.']);
+  assert.equal(words(dropped('away', { observer: 'WPT205', quiet: true }))[1], 'vPilot is connected as WPT205, not WPT101. You chose to stay off.');
   const start = { ...load('vatsim-cruise').flight!.start!, scenario: 'vamsysVatsim' };
   assert.match(words(dropped('away', {}, { start }))[1], /Your airline may not count time off VATSIM\.$/);
 
@@ -151,6 +158,17 @@ test('a connection that ended says what is known, and asks to reconnect or stay 
     assert.deepEqual(page.planned.at(-1), { type: 'away', press });
   }
   page.unmount();
+});
+
+test('a callsign is text, whatever it holds, and the badge does not deny a connection as another one', () => {
+  const observer = '<img src=x onerror=alert(1)>';
+  for (const step of ['away', 'connectedAs', 'observer'] as const) {
+    const page = render(dropped(step, { observer, offline: true }));
+    assert.ok(page.text().includes(observer), step);
+    assert.equal(page.all('img[src="x"]').length, 0, step);
+    assert.equal(page.text('.wp-flight-header__network'), 'Another callsign');
+    page.unmount();
+  }
 });
 
 test('staying off is one quiet line with a small Reconnect, also under another ask', async () => {
@@ -179,7 +197,9 @@ test('off without having chosen it, every step until connected offers Stay off a
   }
   assert.equal(awayBar(dropped('taken'))!.line, 'Press Reconnect again when it is free.');
   assert.match(awayBar(dropped('planGone', { mine: 'XAAAB', theirs: 'XAAAC' }))!.line, /^Before the connection ended it read XAAAB\. SimBrief's plan says XAAAC\.$/);
-  assert.doesNotMatch(awayBar(dropped('planGone', { theirs: 'XAAAC' }))!.line, /null|undefined|Before/);
+  assert.match(awayBar(dropped('planChanged', { mine: 'XAAAB', theirs: 'XAAAC', seenFiled: true }))!.line, /^It now reads XAAAB\. The filed plan read XAAAC\.$/);
+  const none = awayBar(dropped('planGone', { theirs: 'XAAAC' }))!;
+  assert.deepEqual([none.title, none.line], ['No flight plan of yours is on VATSIM', "SimBrief's plan says XAAAC. File SimBrief's plan files it once."]);
   assert.match(awayBar(away('planGone', { mine: 'XAAAB', theirs: 'XAAAC' }))!.line, /^When you left it read XAAAB\./);
 });
 

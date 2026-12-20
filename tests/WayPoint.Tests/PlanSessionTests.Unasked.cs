@@ -1,7 +1,9 @@
 using WayPoint.Core.Network;
 using WayPoint.Core.Notifications;
+using WayPoint.Core.Plans;
 using WayPoint.Core.Recording;
 using WayPoint.Core.Session;
+using WayPoint.Core.Setup;
 using WayPoint.Core.Sim;
 using WayPoint.Core.Stages;
 using WayPoint.Core.VPilot;
@@ -622,7 +624,7 @@ public sealed partial class PlanSessionTests
             Feeds(null, 2);
         }
         Assert.Equal(("away", true), (Step, Away!.SinceUnknown));
-        Assert.StartsWith("Can't tell since when: wayPoint was closed.", OffAlert!.Body);
+        Assert.StartsWith("Can't tell since when: wayPoint was not watching.", OffAlert!.Body);
         Assert.Empty(_asked);
     }
 
@@ -636,6 +638,293 @@ public sealed partial class PlanSessionTests
         Assert.Null(Away);
         Drop();
         Assert.Equal(("away", false), (Step, Away!.SinceUnknown));
+    }
+
+    [Fact]
+    public void An_end_while_the_sim_was_closed_is_asked_about_after_Resume()
+    {
+        Cruise();
+        _session.Handle(new SimClosed(At(_t)));
+        _plugin = Off;
+        for (var i = 0; i < 20; i++, _t++) Turn();
+        Assert.Equal((FlightStatus.Interrupted, null), (Flight(_t).Status, Away));
+        Assert.Equal(CommandResult.Ok, _session.Resume(_session.FlightId!, At(_t)));
+        Connect(_t);
+        Second(5);
+        Assert.Equal(FlightStatus.Open, Flight(_t).Status);
+        Assert.Equal(("away", true), (Step, Away!.SinceUnknown));
+        Assert.Empty(_asked);
+    }
+
+    [Fact]
+    public void Still_connected_after_Resume_nothing_is_asked()
+    {
+        Cruise();
+        _session.Handle(new SimClosed(At(_t)));
+        for (var i = 0; i < 20; i++, _t++) Turn();
+        _session.Resume(_session.FlightId!, At(_t));
+        Connect(_t);
+        Second(5);
+        Assert.Null(Away);
+    }
+
+    [Fact]
+    public void An_end_in_the_approach_shows_while_taxiing_in_and_not_before()
+    {
+        Cruise();
+        var from = _t;
+        Seconds(600, t => Air(25000 - (t - from) * 38, t, agl: Math.Max(500, 24000 - (t - from) * 38)));
+        Assert.Equal((FlightStage.Approach, true), (At_(_t).Stage.Id, Flight(_t).Quiet));
+        _plugin = Off;
+        Seconds(5, t => Air(2200, t, agl: 1000));
+        Assert.Null(Away);
+        Assert.NotNull(Record);
+        var lon = -25 + _t * 0.001;
+        // The landing roll is still part of it.
+        Seconds(6, _ => Ground(90, true, lon: lon));
+        Assert.Null(Away);
+        Seconds(15, _ => Ground(15, true, lon: lon));
+        Assert.Equal(FlightStage.TaxiIn, At_(_t).Stage.Id);
+        Assert.Equal("away", Step);
+        // Notifications keep to the general rule.
+        Assert.Equal((true, null), (Flight(_t).Quiet, OffAlert));
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void Without_a_plan_read_on_the_connection_the_filing_is_compared(bool same)
+    {
+        Cruise();
+        Filings(Filed);
+        RestartNow();
+        _plugin = Off;
+        Second();
+        Second(150);
+        Reconnect();
+        Feeds(Pilot(Filed with { FiledAt = null, Route = same ? Filed.Route : "XAAAB XZZZZ" }), 1);
+        if (same) Assert.Equal("back", Step);
+        else Assert.Equal(("planChanged", true, "XAAAB XZZZZ", Filed.Route), (Step, Away!.SeenFiled, Away.Mine, Away.Theirs));
+        Assert.Empty(_jobs);
+    }
+
+    [Fact]
+    public void Stay_connected_after_a_refused_disconnect_does_not_hide_the_next_end()
+    {
+        Cruise();
+        Press(AwayPress.Leave);
+        Turn();
+        _session.VPilotAnswered(_session.FlightId!, false, VPilotAnswer.Failed);
+        Assert.Equal(CommandResult.Ok, Press(AwayPress.Stay));
+        Second(5);
+        Assert.Null(Away);
+        Drop();
+        Assert.Equal(("away", true), (Step, Away!.Unasked));
+        Assert.NotNull(OffAlert);
+    }
+
+    [Fact]
+    public void Off_by_hand_minutes_after_Step_away_was_refused_is_still_no_end_to_tell()
+    {
+        Cruise();
+        Press(AwayPress.Leave);
+        Turn();
+        _session.VPilotAnswered(_session.FlightId!, false, VPilotAnswer.Failed);
+        Second(90);
+        Assert.Equal("leaveByHand", Step);
+        _plugin = Off;
+        Second(3);
+        Assert.Equal(("away", false), (Step, Away!.Unasked));
+        Assert.Equal((null, null), (Flight(_t).OffSince, OffAlert));
+    }
+
+    [Fact]
+    public void A_pilot_who_passed_over_the_filing_is_asked_before_the_first_one()
+    {
+        Online();
+        _setup = _setup with { ConnectForMe = true, FileForMe = true };
+        Assert.Equal(CommandResult.Ok, _session.SkipAsk(_session.FlightId!, AskId.SubmitFiling, At(_t)));
+        Feed(NoPlan);
+        VPilot(Connected);
+        Taxi();
+        Climb();
+        Seconds(150, t => Air(8000, t));
+        Feed(NoPlan);
+        Second();
+        Drop();
+        Assert.Equal(("away", "asks"), (Step, Away!.IfGone));
+        Second(150);
+        Reconnect();
+        Feeds(NoPlan, 4);
+        Assert.Equal(("planGone", null), (Step, Away!.Mine));
+        Assert.Empty(_jobs);
+        Assert.Equal(CommandResult.Ok, Press(AwayPress.File));
+        Second(2);
+        Assert.Single(_jobs);
+    }
+
+    [Theory]
+    [InlineData("files")]
+    [InlineData("asks")]
+    [InlineData("filed")]
+    [InlineData("byHand")]
+    public void The_ask_says_what_becomes_of_a_missing_plan(string what)
+    {
+        Cruise(files: what != "byHand");
+        if (what == "asks") Feeds(Pilot(Filed with { FiledAt = null, Route = "XAAAB XZZZZ" }), 1);
+        Drop();
+        if (what == "filed")
+        {
+            Second(150);
+            Reconnect();
+            Feeds(NoPlan, 2);
+            Assert.True(_session.MayFile(_session.FlightId!, Assert.Single(_jobs).PlanId, At(_t)));
+            Drop();
+        }
+        Assert.Equal(("away", what), (Step, Away!.IfGone));
+    }
+
+    [Fact]
+    public void The_pilots_own_filing_is_said_when_it_drops_again()
+    {
+        Cruise();
+        Drop();
+        Second(150);
+        _plugin = Connected;
+        Second();
+        Feeds(NoPlan, 3);
+        Assert.Equal("planGone", Step);
+        Assert.Equal(CommandResult.Ok, _session.OpenFilingWindow(_session.FlightId!, true, new NotTold()).Item1);
+        Drop();
+        Assert.Equal(("away", "byHand"), (Step, Away!.IfGone));
+    }
+
+    [Fact]
+    public void Another_callsign_is_said_after_Stay_off_too()
+    {
+        Cruise();
+        Drop();
+        Press(AwayPress.Stay);
+        _plugin = new VPilotState.Connected("XAMPLE9", "XTWN");
+        Second(2);
+        Assert.Equal((true, "XAMPLE9"), (Away!.Quiet, Away.Observer));
+    }
+
+    [Fact]
+    public void A_connect_that_comes_after_Stay_off_is_told()
+    {
+        Cruise();
+        Drop();
+        Press(AwayPress.Back);
+        Feed(null);
+        Second();
+        Assert.Equal("connecting", Step);
+        Assert.Equal(CommandResult.Ok, Press(AwayPress.Cancel));
+        Assert.True(Away!.Quiet);
+        _plugin = Connected;
+        Second();
+        Assert.Equal(("You are on VATSIM again", "vPilot connected as XAMPLE1 after you chose Stay off."), (OffAlert!.Title, OffAlert.Body));
+        Assert.False(Away!.Quiet);
+        Assert.Empty(_jobs);
+    }
+
+    /// <summary>The plan with other airports is held, filed and connected, and the corrected one is read.</summary>
+    private ReadTicket WithOtherPlan()
+    {
+        WithVatsim();
+        _setup = _setup with { ConnectForMe = true, FileForMe = true };
+        Connect(0);
+        Assert.Equal(CommandResult.Ok, _session.Start(OnVatsim, At(0)));
+        var ticket = _session.PressedTicket();
+        _session.PlanArrived(ticket, Plans.Read("differs.json", SimBriefAddress.StaticId(ticket.FlightId)), At(1));
+        _t = 2;
+        Go(5, _ => Ground());
+        Filings(Filed);
+        Feed(null);
+        _plugin = Connected;
+        Seconds(2, _ => Ground());
+        Feed(Pilot());
+        Seconds(2, _ => Ground());
+        return _session.PlanRead(ticket.FlightId, ReadReason.MadeThePlan).Ticket!;
+    }
+
+    private SimBriefRead.Got Corrected(string callsign)
+    {
+        var read = Plans.Read("matching.json", SimBriefAddress.StaticId(_session.FlightId!));
+        return read with { Plan = read.Plan with { Callsign = callsign, MadeAt = At(_t) } };
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void Another_plan_after_off_blocks_makes_the_question_about_it(bool stays)
+    {
+        var ticket = WithOtherPlan();
+        Taxi();
+        _plugin = Off;
+        Seconds(2, _ => Ground(10, true));
+        Assert.Equal(("away", "XAMPLE1"), (Step, Away!.Callsign));
+        if (stays) Press(AwayPress.Stay);
+        _session.PlanArrived(ticket, Corrected("XAMPLE7"), At(_t));
+        var since = Away!.Since;
+        Seconds(2, _ => Ground(10, true));
+        Assert.Equal(("away", "XAMPLE7", stays, since), (Step, Away!.Callsign, Away.Quiet, Away.Since));
+        Press(AwayPress.Back);
+        Feed(null);
+        Seconds(2, _ => Ground(10, true));
+        Assert.Equal(new VPilotCommand(true, "XAMPLE7", "XTWN"), Assert.Single(_asked));
+    }
+
+    /// <summary>An airline flight's older plan, taken by hand, filed and flown with; then vAMSYS makes the new one.</summary>
+    [Fact]
+    public void Another_plan_on_the_stand_puts_the_question_away_and_its_filing_is_asked_for()
+    {
+        WithVatsim();
+        _setup = _setup with { ConnectForMe = true, Airline = AirlineSite.Parse("airline.example") };
+        Connect(0);
+        Assert.Equal(CommandResult.Ok, _session.Start(Plans.Start(Tools.VamsysVatsim), At(0)));
+        var id = _session.FlightId!;
+        ReadTicket Ticket() => new(id, _session.Generation, ReadReason.Start, new ReadContext(true), _setup.SimBrief!);
+        SimBriefRead.Got Made(string request, double at)
+        {
+            var read = Plans.Read("vamsys.json");
+            return read with { Plan = read.Plan with { RequestId = request, MadeAt = At(at) } };
+        }
+        _session.PlanArrived(Ticket(), Made("900000001", -7200), At(1));
+        Assert.Equal(CommandResult.Ok, _session.UseOffered(id, "900000001", At(1)));
+        _t = 2;
+        Go(5, _ => Ground());
+        Filings(Filed with { FiledAt = At(-100) });
+        _plugin = Connected;
+        Feed(Pilot());
+        Seconds(3, _ => Ground());
+        _plugin = Off;
+        Seconds(2, _ => Ground());
+        Assert.Equal("away", Step);
+        _session.PlanArrived(Ticket(), Made("900000005", _t), At(_t));
+        Seconds(2, _ => Ground());
+        Assert.Equal((null, null), (Away, OffAlert));
+        Assert.Equal("current", AskState("submitFiling"));
+    }
+
+    [Fact]
+    public void No_countdown_beside_the_question_where_the_connect_was_never_asked_for()
+    {
+        Online();
+        _setup = _setup with { ConnectForMe = true, FileForMe = true };
+        _plugin = Connected;
+        Feed(Pilot());
+        Seconds(2, _ => Ground());
+        Filings(Filed);
+        Seconds(2, _ => Ground());
+        Feed(Pilot());
+        _plugin = Off;
+        Seconds(60, _ => Ground());
+        Feed(null);
+        Seconds(60, _ => Ground());
+        Assert.Equal("away", Step);
+        Assert.DoesNotContain(Flight(_t).Asks, a => a.Countdown is not null);
+        Assert.Empty(_asked);
     }
 
     [Fact]

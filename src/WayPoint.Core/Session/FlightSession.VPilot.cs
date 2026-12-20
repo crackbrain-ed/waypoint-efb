@@ -100,8 +100,7 @@ public sealed partial class FlightSession
             handling.NotRecorded(command.Connect);
             return null;
         }
-        if (!command.Connect) _askedOffAt = now;
-        else if (PassSelcal && FilingAddress.Parse(plan.Picked?.FilingLink) is { } filing)
+        if (command.Connect && PassSelcal && FilingAddress.Parse(plan.Picked?.FilingLink) is { } filing)
             command = command with { Selcal = FilingText.Parse(filing)?.Selcal };
         return (flight.Id, command);
     }
@@ -155,7 +154,7 @@ public sealed partial class FlightSession
                 handling.NotRecorded(false);
                 (command, _stillConnected) = (null, callsign);
             }
-            else (_askedOffAt, _flownOff) = (now, (id, callsign!));
+            else _flownOff = (id, callsign!);
         }
         _unsentReport = Plan?.StateOf(AskId.CompletePegasus) == "open" ? Plan.Picked?.Callsign ?? "" : null;
         return (Done(id, now), command);

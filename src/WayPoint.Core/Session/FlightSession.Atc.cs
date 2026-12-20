@@ -15,17 +15,14 @@ namespace WayPoint.Core.Session;
 /// </summary>
 public sealed partial class FlightSession
 {
-    private static readonly TimeSpan OwnDisconnect = TimeSpan.FromSeconds(60);
-
     private readonly AtcMessages _messages = new();
     private OffVatsim _off = new();
     private string? _offAlert;
-    /// <summary>When wayPoint last asked vPilot to disconnect.</summary>
-    private DateTimeOffset? _askedOffAt;
+
     /// <summary>What the last feed with the pilot under the flight's callsign showed, and the type vPilot connected with.</summary>
     private (AwayPlan? Plan, string? Squawk, bool Differed)? _lastOnline;
     private string? _lastType;
-    /// <summary>The flight taken up from the file, until its connection was looked at once.</summary>
+    /// <summary>The flight taken up from the file or resumed, until its connection was looked at once.</summary>
     private string? _takenUp;
 
     /// <summary>A connection is made with the SELCAL of the plan. Off until vPilot's form for it is proven.</summary>
@@ -76,14 +73,17 @@ public sealed partial class FlightSession
 
     private static bool HasLanded(StoredFlight flight) => flight.Stages.Any(s => s.Stage == FlightStage.TaxiIn);
 
-    /// <summary>
-    /// Before off blocks only while neither the filing nor the connect is still asked for: those asks are the way then. After
-    /// landing only while the aircraft is seen moving: parked, the pilot disconnects.
-    /// </summary>
+    /// <summary>On the stand the filing or the connect is still to be asked for: those asks are the way then.</summary>
+    private bool AsksToConnect(StoredFlight flight) => BeforeOffBlocks(flight)
+        && (Plan?.StateOf(AskId.SubmitFiling) is null or "open" || Plan.StateOf(AskId.Connect) == "open");
+
+    /// <summary>After landing only while the aircraft is seen moving: parked, the pilot disconnects.</summary>
     private bool MayTellOff(DateTimeOffset now) =>
-        FlownOnVatsim is { } flight && !OffVatsimAway && _detector?.Stage != FlightStage.OnStand && !(now - _askedOffAt <= OwnDisconnect)
-        && (!BeforeOffBlocks(flight) || Plan is { } plan && plan.StateOf(AskId.SubmitFiling) is not (null or "open") && plan.StateOf(AskId.Connect) != "open")
+        FlownOnVatsim is { } flight && !OffVatsimAway && !AsksToConnect(flight)
         && (!HasLanded(flight) || LoadedSample(now)?.GroundSpeedKt >= 1);
+
+    /// <summary>A critical phase holds the ask back. Taxiing in does not: there is no other time left to ask.</summary>
+    private bool HoldsAsk() => CriticalPhase.Holds(_detector?.Stage is FlightStage.TaxiIn ? null : _detector?.Stage, _sample, _departureAltitudeFt, _stageRules);
 
     /// <summary>False when there is no flight on VATSIM to show it on.</summary>
     public bool MessageArrived(AtcSaid said, DateTimeOffset now)
@@ -124,12 +124,13 @@ public sealed partial class FlightSession
             _off.Look(link, Plan?.Picked?.Callsign, MayTellOff(now), now);
             Unasked(flight);
         }
-        // Seen: an end after the next connect is not wayPoint's any more.
-        if (link is VPilotState.Disconnected) _askedOffAt = null;
         TellOff();
     }
 
-    /// <summary>Once after a restart, before a feed changes the file's rows: a connection that ended while wayPoint was closed is an end too.</summary>
+    /// <summary>
+    /// Once after a restart or an interruption, before a feed changes the file's rows: a connection that ended meanwhile is
+    /// an end too.
+    /// </summary>
     private void TakeUp(StoredFlight flight)
     {
         if (_takenUp != flight.Id || _rowsUnread) return;
@@ -160,7 +161,7 @@ public sealed partial class FlightSession
         if (_offAlert is { } was) Alerts.Drop(was);
         _offAlert = id;
         if (_off.Since is not { } since) return;
-        var body = _off.Assumed ? "Can't tell since when: wayPoint was closed." : $"The connection ended at {since.UtcDateTime:HH:mm}Z. wayPoint can't tell why.";
+        var body = _off.Assumed ? "Can't tell since when: wayPoint was not watching." : $"The connection ended at {since.UtcDateTime:HH:mm}Z. wayPoint can't tell why.";
         Alerts.Raise(new(id!, ToastKind.OffVatsim, "You are off VATSIM",
             AwayOf(_flight) is { Unasked: true } ? $"{body} Reconnect or stay off on the flight page." : body, since));
     }

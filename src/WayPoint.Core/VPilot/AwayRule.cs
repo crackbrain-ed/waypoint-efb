@@ -53,8 +53,14 @@ public sealed record AwayRecord(
     public DateTimeOffset? EndedAt { get; init; }
     /// <summary>The connection ended without wayPoint's doing: the pilot is asked, and no filing goes without a press.</summary>
     public bool Unasked { get; init; }
-    /// <summary>It ended while wayPoint was closed.</summary>
+    /// <summary>It ended while wayPoint was closed, or the sim was.</summary>
     public bool SinceUnknown { get; init; }
+    /// <summary><see cref="Seen"/> was never on a connection wayPoint saw: it is the filing.</summary>
+    public bool SeenFiled { get; init; }
+    /// <summary>The plan it belongs to. Another one picked since makes it out of date.</summary>
+    public string? PlanId { get; init; }
+    /// <summary>"Stay off" came after the connect went out: it may still come.</summary>
+    public bool ConnectMayCome { get; init; }
 
     [JsonIgnore] public bool Over => EndedAt is not null;
     [JsonIgnore] public bool Offline => GoneAt is not null && !Over;

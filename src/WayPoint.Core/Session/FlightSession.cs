@@ -1195,6 +1195,8 @@ public sealed partial class FlightSession
         if (state.AirborneSeen) _detector?.MarkAirborne();
         if (correct) _detector?.Correct(correction);
         _recorder.Stored(now);
+        // Nobody followed the connection while the question was open.
+        _takenUp = flight.Id;
         return true;
     }
 
@@ -1445,7 +1447,7 @@ public sealed partial class FlightSession
             OffSince = _off.View(quiet),
             Atc = AtcView(now),
             CanStepAway = MayLeave(now),
-            Away = AwayViewOf(flight, quiet, now),
+            Away = AwayViewOf(flight, quiet && HoldsAsk(), now),
             Twin = TwinOf(flight.Id),
             SimBriefProfile = flight is { Status: FlightStatus.Open, State.Pick: { Airframe: { } id } pick } ? pick.ProfileName ?? id : null,
         };
