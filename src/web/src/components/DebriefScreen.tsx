@@ -2,12 +2,13 @@ import { Fragment, useEffect, useRef, useState } from 'react';
 import { debriefText, type DebriefText } from '../debrief.ts';
 import { MUTE_LABELS } from '../insights.ts';
 import { firstFlight, noteText, scorePanel, touchdownSay } from '../score.ts';
-import type { Debrief, MuteTopic, Snapshot } from '../state.ts';
+import type { Brief, Debrief, MuteTopic, Snapshot } from '../state.ts';
 import { PopupsContext, usePopups } from '../usePopups.ts';
 import { usePageBanners } from '../useClosing.ts';
 import { formatNumber, formatTime, isOnline, scenarioName, type BannerText } from '../viewModel.ts';
 import { ApproachPanel } from './ApproachPanel.tsx';
 import { BarFrame } from './ActionBar.tsx';
+import { BriefLines } from './BriefBox.tsx';
 import { Banner } from './Banner.tsx';
 import { CoachNote } from './CoachNote.tsx';
 import { FirstFlight } from './FirstFlight.tsx';
@@ -18,8 +19,8 @@ import { HowMeasured } from './Measure.tsx';
 import { LockButton } from './LockButton.tsx';
 import { NavRail } from './NavRail.tsx';
 import { bandOf } from './Logbook.tsx';
-import { VitalBox } from './NowBand.tsx';
-import { ProfileChart, type ProbeState } from './ProfileStrip.tsx';
+import { VitalBox } from './VitalBox.tsx';
+import { ProfileChart, type ProbeState } from './ProfileChart.tsx';
 import { ScorePanel } from './ScorePanel.tsx';
 import { Toast, type ToastText } from './Toast.tsx';
 
@@ -57,6 +58,17 @@ export function Answer({ debrief }: { debrief: Debrief }) {
         </div>
       </dl>
       {told && <p className="wp-answer__coach"><Icon name={told.icon} /><span><b>{told.kicker}.</b> {told.line}</span></p>}
+    </div>
+  );
+}
+
+/** The flight in words. The landing stands above with its band, so its line is left out; as figures only what stands nowhere else on this page. */
+function Summary({ summary, figures }: { summary: Brief; figures: boolean }) {
+  const lines = summary.lines.filter((l) => (figures ? l.id === 'turbulence' || l.id === 'storms' : l.id !== 'landing'));
+  return lines.length > 0 && (
+    <div className="ol-brief">
+      <ul aria-label="Flight summary"><BriefLines lines={lines} /></ul>
+      {summary.foot && <p className="ol-brief__foot">{summary.foot}</p>}
     </div>
   );
 }
@@ -150,8 +162,8 @@ function Panels({ debrief, text, probe, onProbe, onMute, onCompare, comparing }:
           </div>
           <div className="wp-panel__tools"><HowMeasured id="measure-profile" title="Profile" measure={text.profile.measure} /></div>
         </header>
-        <ProfileChart form="debrief" figures={debrief.figures} profile={debrief.profile} end={debrief.endedAt ?? debrief.startedAt}
-          screen="onStand" start={debrief.start} startedAt={debrief.startedAt} interruption={null} lastStage={null} quiet={false} flying
+        <ProfileChart figures={debrief.figures} profile={debrief.profile} end={debrief.endedAt ?? debrief.startedAt}
+          start={debrief.start}
           probe={probe} onProbe={onProbe} topOfClimbAt={debrief.topOfClimbAt} topOfDescentAt={debrief.topOfDescentAt}
           plan={debrief.plan && debrief.start?.to ? { ...debrief.plan, from: debrief.start.from, to: debrief.start.to } : null} />
         <dl className={debrief.plan ? 'wp-facts wp-facts--4' : 'wp-facts'} aria-label={debrief.plan ? 'Plan against flown' : 'Tops'}>
@@ -343,6 +355,7 @@ export function DebriefScreen({ id, snapshot, lost, load, done, onClose, flyOn, 
                 {text && <div className="wp-panel__tools"><HowMeasured id="measure-times" title="Times" measure={text.times.measure} /></div>}
               </header>
               {debrief && <Answer debrief={debrief} />}
+              {debrief?.summary && <Summary summary={debrief.summary} figures={!!snapshot?.setup.briefFigures} />}
               {text && <Times times={text.times} />}
             </section>
             {debrief && text && <Panels debrief={debrief} text={text} probe={probe} onProbe={setProbe} onMute={(topic, forGood) => void muteIt(topic, forGood)}

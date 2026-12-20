@@ -31,7 +31,7 @@ test('after Dispatch the pass says the scenario in the words of the choice on Fl
   for (const [name, kind] of [['starting-held-booking', 'airline'], ['vatsim-make-plan', 'simbrief'], ['starting-waits-sim', 'free']] as const) {
     const page = render(load(name));
     // On the ticket while Dispatch runs; on the flight page's pass after it.
-    assert.ok(page.text('.fx-pass :is(.fx-flight__kind, .fx-tag)').startsWith(kind === 'free' ? 'No network' : kindNames[kind]), name);
+    assert.ok(page.text('.fx-pass__head .fx-tag').startsWith(kindNames[kind]), name);
     page.unmount();
   }
   const free = render(load('starting-waits-sim'));

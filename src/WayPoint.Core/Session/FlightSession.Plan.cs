@@ -332,7 +332,7 @@ public sealed partial class FlightSession
             Vatsim = s.Vatsim is not null ? "saved" : s.VatsimSkipped ? "skipped" : "none",
             Airline = s.Airline is not null ? "saved" : s.AirlineSkipped ? "skipped" : "none",
             MakePlan = s.MakePlan, BookForMe = s.BookForMe, FileForMe = s.FileForMe,
-            ConnectForMe = s.ConnectForMe, HandlePegasus = s.HandlePegasus, StartTools = s.StartTools, ChartsButton = s.ChartsButton,
+            ConnectForMe = s.ConnectForMe, HandlePegasus = s.HandlePegasus, StartTools = s.StartTools, ChartsButton = s.ChartsButton, BriefFigures = s.BriefFigures,
         };
     }
 

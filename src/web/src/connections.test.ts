@@ -41,7 +41,7 @@ test('Flows and back during a flight', async () => {
   await openAccount(page, 'SimBrief');
   assert.equal(page.text('h1'), 'Flows');
   page.click(link(page, 'Fly'));
-  assert.match(page.text('h1'), /^Prepare at XEXA/);
+  assert.match(page.text('h1'), /^Load the XTWN at XEXA/);
   page.unmount();
 });
 

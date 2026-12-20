@@ -10,6 +10,8 @@ public enum OutsideSite
     Flightradar24, AdsbLol,
     /// <summary>Which wayPoint is the latest; GitHub sends each read on to the file itself.</summary>
     WayPoint, WayPointFile,
+    /// <summary>aviationweather.gov: the forecast and the warnings.</summary>
+    RealWeather,
 }
 
 /// <param name="Gap">The shortest time between two calls.</param>
@@ -39,6 +41,8 @@ public static class OutsideLimits
         OutsideSite.Flightradar24 => new("Flightradar24", TimeSpan.FromSeconds(1), 600, 4000),
         OutsideSite.WayPoint => new("GitHub", TimeSpan.FromMinutes(1), 6, 24),
         OutsideSite.WayPointFile => new("GitHub", TimeSpan.FromSeconds(1), 24, 96),
+        // Three reads a flight at its plan, and three at the top of descent.
+        OutsideSite.RealWeather => new("aviationweather.gov", TimeSpan.FromSeconds(1), 24, 96),
         _ => new("adsb.lol", TimeSpan.FromSeconds(1), 500, RealWorldBudget.AdsbLolPerDay),
     };
 
@@ -54,6 +58,7 @@ public static class OutsideLimits
         OutsideSite.VamsysJumpseat => ("pressed Jumpseat", "press"),
         OutsideSite.Flightradar24 => ("asked Flightradar24", "ask"),
         OutsideSite.AdsbLol => ("asked adsb.lol", "ask"),
+        OutsideSite.RealWeather => ("read the forecast", "read"),
         OutsideSite.WayPoint or OutsideSite.WayPointFile => ("checked for a new version", "check"),
         _ => ("read VATSIM", "read"),
     };
@@ -68,6 +73,7 @@ public static class OutsideLimits
         Network.FilingAddress.Host => OutsideSite.VatsimEvents,
         "fr24api.flightradar24.com" => OutsideSite.Flightradar24,
         "api.adsb.lol" => OutsideSite.AdsbLol,
+        Weather.HttpRealWeather.Host => OutsideSite.RealWeather,
         _ when address == Updates.LatestFile.Address => OutsideSite.WayPoint,
         _ when Updates.LatestFile.Allowed(address) => OutsideSite.WayPointFile,
         _ => null,

@@ -6,6 +6,8 @@ import '../../../design-system/skylines.js';
 import './app.css';
 import './layout.css';
 import './fly.css';
+import '../../../design-system/flight.css';
+import '../../../design-system/insights.css';
 import { App } from './App.tsx';
 
 createRoot(document.getElementById('root')!).render(<App />);

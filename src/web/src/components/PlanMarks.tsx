@@ -15,8 +15,8 @@ const DEBRIEF_CHART = 470;
 const percent = (n: number) => `${Math.round(n * 100) / 100}%`;
 
 /** The stage names under their part, and the events on the line: hollow is planned, filled is recorded. */
-export function PlanMarks({ drawing, flownHeight, debrief = false }: {
-  drawing: PlanDrawing; flownHeight: (time: number) => number; debrief?: boolean;
+export function PlanMarks({ drawing, flownHeight }: {
+  drawing: PlanDrawing; flownHeight: (time: number) => number;
 }) {
   const { scale, events, next, outline } = drawing;
   const x = (time: number) => percent(xOf(time, scale));
@@ -27,8 +27,7 @@ export function PlanMarks({ drawing, flownHeight, debrief = false }: {
     const anchor = tops && (mark.key === 'toc' || mark.key === 'tod') ? tops[mark.key] : mark.anchor;
     return [{ key: mark.key, x: xOf(e.at, scale), anchor, text: `${mark.name} ${eventTime(e)}`, words: e.words }];
   });
-  // The live strip hides its labels where they would not fit; the debrief shows them.
-  const places = debrief ? labelPlaces(labels, DEBRIEF_CHART) : {};
+  const places = labelPlaces(labels, DEBRIEF_CHART);
   return (
     <>
       {drawing.stages.map((stage) => {

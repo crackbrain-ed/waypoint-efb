@@ -2,7 +2,7 @@
 export interface Tool { id: string; name: string; icon: string; tint: string; benefit: string; flows: string }
 
 export const tools: Tool[] = [
-  { id: 'msfs2024', name: 'MSFS 2024', icon: 'sim', tint: 'slate', benefit: 'Position, stages and the recording of your flight.', flows: 'Every scenario' },
+  { id: 'msfs2024', name: 'MSFS 2024', icon: 'sim', tint: 'slate', benefit: 'Position, stages and the tracking of your flight.', flows: 'Every scenario' },
   { id: 'gsx', name: 'GSX', icon: 'truck', tint: 'sand', benefit: 'Boarding, refuel and pushback progress.', flows: 'SimBrief, VATSIM and vAMSYS scenarios' },
   { id: 'any2gsx', name: 'Any2GSX', icon: 'fuel', tint: 'copper', benefit: 'The loading phase, and which plan it holds.', flows: 'SimBrief, VATSIM and vAMSYS scenarios' },
   { id: 'activeSky', name: 'Active Sky', icon: 'cloud', tint: 'cyan', benefit: 'Started for you before MSFS, so the weather is ready.', flows: 'Every scenario' },

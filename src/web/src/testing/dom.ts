@@ -6,7 +6,7 @@ import { createServer } from 'vite';
 import type { AppChoice, ListCalls, LockState, PhoneView, PlanPost, SetupPost, StartRequest } from '../answer.ts';
 import type { PhoneApi, PinApi } from '../components/LockButton.tsx';
 import type { ReportCalls } from '../useReport.ts';
-import type { AirlineLists, Coaching, Debrief, GoalChoice, HistoryState, Insights, Interruption, MuteTopic, SetupView, Snapshot } from '../state.ts';
+import type { AirlineLists, Coaching, Debrief, GoalChoice, HistoryState, ApproachesView, Insights, Interruption, MuteTopic, SetupView, Snapshot } from '../state.ts';
 
 const dom = new JSDOM('<!doctype html><html><body></body></html>', { url: 'http://127.0.0.1/', pretendToBeVisual: true });
 export const { window } = dom;
@@ -25,6 +25,13 @@ Object.defineProperty(window.navigator, 'clipboard', {
       clipboard.text = text;
     },
   },
+  configurable: true,
+});
+
+/** How wide the window is said to be: a phone's width where a test asks for it, else no width rule holds. */
+export const media = { phone: false };
+Object.defineProperty(window, 'matchMedia', {
+  value: (query: string) => ({ get matches() { return media.phone && /max-width/.test(query); }, media: query, addEventListener: () => {}, removeEventListener: () => {} }),
   configurable: true,
 });
 
@@ -92,6 +99,10 @@ export interface Page {
   /** A button by its accessible name or its words. */
   button(name: string): HTMLButtonElement;
   click(target: string | Element): void;
+  /** Opens More and presses what it holds under these words. */
+  more(words: string): void;
+  /** The ask in front, on the card or in its step, or null. */
+  ask(): HTMLElement | null;
   key(key: string, options?: KeyboardEventInit): void;
   text(selector?: string): string;
 }
@@ -140,6 +151,7 @@ export interface Options {
   phone?: Partial<PhoneApi>;
   /** The Insights view, and what answers each change to goals and mutes. */
   insights?: () => Promise<Insights>;
+  approaches?: () => Promise<ApproachesView>;
   saveGoals?: (goals: GoalChoice[], version: string) => Promise<Coaching>;
   mute?: (topic: MuteTopic, forGood: boolean) => Promise<Coaching>;
   unmute?: (topic: MuteTopic) => Promise<Coaching>;
@@ -155,7 +167,7 @@ export interface Options {
   report?: ReportCalls;
 }
 
-export function render(snapshot: Snapshot | null, { lost = false, lists, answer, start, signIn, keepOpen, leave, stopVPilot, cancel, done, closed, debrief, setup, postSetup, plan, checkPlan, appChoices, browseApp, answerApp, wallpaper, wallpaperThumb, lock, unlock, lockNow, input, pin, insights, saveGoals, mute, unmute, compare, history, readHistory, bringIn, dropHistory, removeHistory, phone, report }: Options = {}): Page {
+export function render(snapshot: Snapshot | null, { lost = false, lists, answer, start, signIn, keepOpen, leave, stopVPilot, cancel, done, closed, debrief, setup, postSetup, plan, checkPlan, appChoices, browseApp, answerApp, wallpaper, wallpaperThumb, lock, unlock, lockNow, input, pin, insights, approaches, saveGoals, mute, unmute, compare, history, readHistory, bringIn, dropHistory, removeHistory, phone, report }: Options = {}): Page {
   // A test that gives the airline's lists is of a core with a permitted way to read them; the program has none today.
   if (lists && snapshot && !snapshot.lists) snapshot.lists = { version: 'test', at: null };
   document.body.innerHTML = '';
@@ -234,6 +246,7 @@ export function render(snapshot: Snapshot | null, { lost = false, lists, answer,
       return wallpaperThumb ? wallpaperThumb(id) : Promise.resolve(null);
     },
     insights: insights ?? (() => never<Insights>()),
+    approaches: approaches ?? (() => never<ApproachesView>()),
     saveGoals: (goals: GoalChoice[], version: string) => {
       coached.push(['goals', goals, version]);
       return saveGoals ? saveGoals(goals, version) : never<Coaching>();
@@ -330,16 +343,23 @@ export function render(snapshot: Snapshot | null, { lost = false, lists, answer,
     if (!found) throw new Error(`nothing matches ${selector}`);
     return found;
   };
+  // The count of what waits is told after the name.
+  const named = (b: HTMLElement) => b.getAttribute('aria-label') ?? [...b.childNodes].filter((n) => !(n as HTMLElement).classList?.contains('wp-ask__later-count')).map((n) => n.textContent).join('').trim();
   const page: Page = {
     get app() { return current(); },
     coached, listed, historyPresses, appAnswers, wallpapersAsked, thumbsAsked, answers, questions, keeps, leaves, stops, signIns, get checks() { return checks; }, get planChecks() { return planChecks; }, update, find, started, done: dones, flownOn, cancelled: cancels, asked, planned, setupPosts, setupVersions, compared,
     unmount: () => act(() => root.unmount()),
     all: (selector) => [...host.querySelectorAll<HTMLElement>(selector)],
     button: (name) => {
-      const found = page.all('button').find((b) => !b.closest('[hidden]') && (b.getAttribute('aria-label') ?? b.textContent!.trim()) === name);
+      const found = page.all('button').find((b) => !b.closest('[hidden]') && named(b) === name);
       if (!found) throw new Error(`no button "${name}"`);
       return found as HTMLButtonElement;
     },
+    more: (words) => {
+      if (page.find('.ol-more').getAttribute('aria-expanded') !== 'true') page.click('.ol-more');
+      page.click(page.button(words));
+    },
+    ask: () => host.querySelector<HTMLElement>('.ol-ask, .ol-step[data-tone], .ol-step:has(.ol-step__ask)'),
     click: (target) => {
       const element = typeof target === 'string' ? find(target) : target;
       act(() => { element.dispatchEvent(new window.MouseEvent('click', { bubbles: true, cancelable: true })); });

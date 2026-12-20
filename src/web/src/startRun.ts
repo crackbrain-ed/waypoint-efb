@@ -13,12 +13,6 @@ export function startNames(run: Starting | null | undefined): string {
 
 export const heldWords: Record<NonNullable<Starting['heldFor']>, string> = { booking: 'the booking', plan: 'the plan', filing: 'the filing' };
 
-/** What has to be seen before anything starts: "the booking, the plan and the filing". */
-export function gateWords(scenario: string | null | undefined): string {
-  const all = [...(isAirline(scenario) ? ['the booking'] : []), 'the plan', ...(isOnline(scenario) ? ['the filing'] : [])];
-  return all.length > 1 ? `${all.slice(0, -1).join(', ')} and ${all.at(-1)}` : all[0];
-}
-
 /** The run stands still until the pilot says something. */
 export const runHalted = (run: Starting | null | undefined) =>
   !!run && ((!!run.held && !!run.skipped) || run.sim === 'notReady' || run.sim === 'closed');
@@ -67,6 +61,15 @@ export function runSays(run: Starting, scenario: string | null | undefined): Run
   if (run.sim === 'notReady') return { line: `MSFS was not ready after 15 minutes. ${next} has not started.`, press: null };
   if (run.sim === 'closed') return { line: `MSFS closed. ${next} has not started.`, press: null };
   return null;
+}
+
+/** Those that didn't start, told in the step while nothing is asked: the rest may still start, and a changed file has its own notice. */
+export function notUpWords(run: Starting): string | null {
+  if (run.held) return null;
+  const notUp = run.tools.filter((t) => t.state === 'didntStart' && run.missing.includes(t.id));
+  const failed = notUp.filter((t) => t.why !== 'changed').map(startName);
+  return [failed.length ? `${failed.join(' and ')} didn't start.` : null,
+    ...notUp.filter((t) => t.why === 'changed').map((t) => `${startName(t)} changed. Answer its notice.`)].filter(Boolean).join(' ') || null;
 }
 
 /** Why a program didn't start, short enough for its row. */

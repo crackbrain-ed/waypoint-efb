@@ -20,12 +20,36 @@ public sealed record InsightsView(
     BandView Band, HomeView Home, YouView You, IReadOnlyList<TypeCard> Types, AirportsView Airports, EveningsView Evenings,
     IReadOnlyList<LogRow> Logbook, CoachingView Coaching, ImportedView? Imported);
 
-public sealed record HomeView(WeekView Week, IReadOnlyList<ScorePoint> Scores);
+public sealed record HomeView(WeekView Week, IReadOnlyList<ScorePoint> Scores, FormView Form)
+{
+    /// <summary>The debrief of the newest flight in the logbook. Null without a flight, and when that one can't be read.</summary>
+    public DebriefView? Latest { get; init; }
+}
+
+/// <summary>The first 10 flights against the last 10; the landing rate's are in <see cref="RateView"/>.</summary>
+/// <param name="Approach">How many were stable at 1,000 ft.</param>
+/// <param name="Descent">Median minutes between the top of descent and the plan's, early or late.</param>
+/// <param name="AirTime">Median minutes between the air time and the plan's, shorter or longer.</param>
+/// <param name="Pushback">Median minutes from Start to pushback.</param>
+public sealed record FormView(FormRow Approach, FormRow Descent, FormRow AirTime, FormRow Pushback);
+/// <summary>Both tens are of the flights that have the value, so no flight is in both.</summary>
+/// <param name="First10">Null below 20 told values.</param>
+/// <param name="Told">Flights that have the value, of all.</param>
+public sealed record FormRow(Figure Last10, double? First10, int Told);
 
 /// <summary>The last 7 local days. <paramref name="Latest"/> is the newest flight of all.</summary>
 public sealed record WeekView(int Flights, int RatesJudged, int InBand, int ApproachesJudged, int Stable, LeadFlight? Latest);
 public sealed record LeadFlight(DateOnly Date, string? From, string? To, double? Rate, bool? Stable1000);
 public sealed record ScorePoint(string Id, DateOnly Date, int? Landing, int? Flight, double? Median);
+
+/// <summary>The last approaches on one axis, the newest first.</summary>
+/// <param name="LeftOut">Newer flights than the oldest one here that have no approach to draw.</param>
+public sealed record ApproachesView(IReadOnlyList<FlownApproach> Approaches, int LeftOut);
+/// <param name="TouchdownSpeedKt">The pilot's own: the aircraft's approach speed is not read.</param>
+/// <param name="FlapsReason">Why no point has a flap position, or null; the same for the gear.</param>
+public sealed record FlownApproach(
+    string Id, DateOnly Date, string? From, string? To, string? Aircraft, double? TouchdownSpeedKt, bool? Stable1000, bool? Stable500,
+    string? FlapsReason, string? GearReason, IReadOnlyList<Session.ApproachPoint> Points);
 
 public sealed record YouView(
     DateOnly? Since, int Online, int ScenarioUnknown, Figure BlockMinutes, DateOnly LatelySince, double LatelyMinutes,
@@ -58,8 +82,10 @@ public sealed record MonthSeries(string? Name, bool Other, IReadOnlyList<double>
 public sealed record Milestone(
     string Kind, DateOnly Date, string? Code = null, string? From = null, string? To = null, double? Value = null,
     int? Count = null, string? Type = null);
-/// <summary>The next hours mark.</summary>
-public sealed record NextMilestone(int Hours, int ToGo);
+/// <summary>The next hours mark, and the next mark of landings in a row.</summary>
+public sealed record NextMilestone(int Hours, int ToGo, NextStreak Streak);
+/// <param name="Landings">The next full ten of landings in a row in the band.</param>
+public sealed record NextStreak(int Landings, int ToGo);
 
 /// <param name="Name">The type's code, else the title; null when neither is known.</param>
 public sealed record TypeCard(

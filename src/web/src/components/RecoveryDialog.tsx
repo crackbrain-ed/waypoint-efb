@@ -11,9 +11,9 @@ const cannotTell = {
   flightReplaced: ['Whether it is the same flight', "wayPoint doesn't match aircraft or positions"],
 };
 const gapNotes = {
-  simClosed: 'The time without the sim is marked on the strip as not recorded.',
-  coreRestart: 'The time wayPoint was closed is marked on the strip as not recorded.',
-  flightReplaced: 'The time in between is marked on the strip as not recorded.',
+  simClosed: 'The time without the sim is marked on the flight line as not recorded.',
+  coreRestart: 'The time wayPoint was closed is marked on the flight line as not recorded.',
+  flightReplaced: 'The time in between is marked on the flight line as not recorded.',
 };
 
 /** What Resume does, as the core would do it now. */
@@ -81,7 +81,7 @@ export function RecoveryDialog({ snapshot, answering, countdown, refused, onResu
                 stateIcon={running ? 'ok' : loading ? 'hourglass' : 'stopped'}
                 state={running ? 'Running' : loading ? 'Not connected yet' : 'Not running'} />
               {i.recordingSince && (
-                <StatusRow status="ok" icon="record" name="Recording again" stateIcon="ok" state={`Since ${formatTime(i.recordingSince)}`} />
+                <StatusRow status="ok" icon="record" name="Tracking again" stateIcon="ok" state={`Since ${formatTime(i.recordingSince)}`} />
               )}
             </ul>
           </Group>

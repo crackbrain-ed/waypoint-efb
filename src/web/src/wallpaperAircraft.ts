@@ -83,7 +83,12 @@ export function phaseFor(stage: StageId | null | undefined): Phase | undefined {
 
 /** The type of the booking or plan: never the sim's. Null for a flight with no plan, one that is closed, or no type. */
 export function bookedType(flight: Snapshot['flight']): string | null {
-  if (!flight || flight.closed || !hasPlan(flight.start?.scenario)) return null;
+  return flight?.closed ? null : flownType(flight);
+}
+
+/** The same for the flight's own page, which stands after the flight was closed too. */
+export function flownType(flight: Snapshot['flight']): string | null {
+  if (!flight || !hasPlan(flight.start?.scenario)) return null;
   const type = flight.values?.aircraftType;
   const own = type && (type.source === 'pilot' || type.source === 'plan' || type.source === 'booking') ? type.value : null;
   const code = (own ?? flight.plan?.aircraftIcao ?? '').trim();

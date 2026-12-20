@@ -976,6 +976,7 @@ public sealed partial class FlightSession
         JudgeDisconnect(now);
         JudgeOnStand(now);
         LookAtAtc(now);
+        KeepBriefing(now);
         // A flight that has landed needs no sim to be finished.
         if (_pickingUp && (_sample is not null || _flight!.State.Stopped)
             && (_pickUpFailedAt is not { } failed || now < failed || now - failed >= PickUpRetry))
@@ -1452,7 +1453,10 @@ public sealed partial class FlightSession
             Twin = TwinOf(flight.Id),
             SimBriefProfile = flight is { Status: FlightStatus.Open, State.Pick: { Airframe: { } id } pick } ? pick.ProfileName ?? id : null,
         };
-        return WithStarts(Plan is { } plan ? WithPlan(view, plan, flight, now) : view, flight);
+        view = view with { Weather = WeatherOf(flight, now) };
+        if (Plan is { } plan) view = WithPlan(view, plan, flight, now);
+        var (brief, warning) = BriefView(view, flight, Plan, now);
+        return WithStarts(view with { Brief = brief, Warning = warning }, flight);
     }
 
     internal static StartView? StartOf(StartInfo? s) => s is null ? null : new(s.Scenario, s.From, s.To, s.At);
@@ -1509,6 +1513,7 @@ public sealed partial class FlightSession
             ["heading"] = View(s?.HeadingMagneticDeg),
             ["windFrom"] = View(s?.WindFromDeg),
             ["windSpeed"] = View(s?.WindSpeedKt),
+            ["temperature"] = View(s?.TemperatureC),
             ["fuel"] = View(s?.FuelKg),
             ["enginesRunning"] = View(s is null ? null : StageDetector.EnginesRunning(s, _enginesRead)),
         };

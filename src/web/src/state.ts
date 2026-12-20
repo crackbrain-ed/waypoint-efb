@@ -117,6 +117,10 @@ export interface Debrief {
   flight: Score | null;
   gates: Gate[];
   notes: Note[];
+  /** The short lines every page says about this flight, made in the core (`Insights/FlightWords.cs`). Null: not recorded. */
+  words?: FlightWords | null;
+  /** The flight summary, as on the parked flight's page. */
+  summary?: Brief | null;
   band?: { from: number; to: number } | null;
   limits?: Limits | null;
   /** `number`: which flight on this type this one is. */
@@ -125,6 +129,15 @@ export interface Debrief {
   first?: { landedAt: string | null; registration: string | null; connected: boolean } | null;
   approach?: Approach | null;
 }
+
+/** One line made in the core from values (`Plans/FlightBrief.cs`); it reads before, strong, text. */
+export interface BriefLine { id: string; text: string; before: string | null; strong: string | null; warn: boolean; more?: string[] }
+export interface BriefRow { id: string; name: string; value: string; plan: boolean; warn: boolean }
+export interface Brief { kind: 'flight' | 'arrival' | 'summary'; lines: BriefLine[]; rows: BriefRow[]; foot: string | null }
+/** The warned stretch of the route ahead, in cruise; `fromNm` 0 while the aircraft is in it. */
+export interface WarningAhead { kind: 'storms' | 'turbulence'; near: string | null; fromNm: number; toNm: number; text: string }
+
+export interface FlightWords { landing: string | null; stable: string | null; times: string | null; airTime: string | null }
 
 /** Why something can't be told: `Insights/Reasons.cs`. */
 export type Reason =
@@ -213,8 +226,13 @@ export interface Plan {
   converted: boolean;
   times: PlanTimes;
   fixes: PlanFix[];
+  /** The plan's own runways, where it names them. */
+  originRunway?: string;
+  destinationRunway?: string;
   /** The plan's route in Navigraph Charts. */
   charts?: string;
+  /** SimBrief's own PDF of this plan. */
+  ofp?: string;
 }
 
 export interface PlanRead {
@@ -284,7 +302,7 @@ export interface Check {
   distanceNm: number | null;
 }
 
-export interface LoadItem { state: 'absent' | 'notYet' | 'unavailable' | 'running' | 'done' | 'cantTell'; words: string }
+export interface LoadItem { state: 'absent' | 'notYet' | 'unavailable' | 'called' | 'running' | 'done' | 'cantTell'; words: string }
 
 export interface Loading {
   boarding: LoadItem;
@@ -366,6 +384,8 @@ export interface SetupBrief {
   startTools?: boolean;
   /** The Charts button is shown. Left out when off. */
   chartsButton?: boolean;
+  /** The briefs as figures. Left out for lines. */
+  briefFigures?: boolean;
 }
 
 /** Only the first run and Connections are sent this: it carries the identifier. */
@@ -534,6 +554,29 @@ export interface AirportNetwork {
   online: { name: string; frequency: string }[] | null;
   plannedRunway: string | null;
   sameAsPlan: boolean | null;
+}
+
+/** One weather report in fields (WayPoint.Core/Weather/WeatherReport.cs). Null or empty: not in it, or not readable. */
+export interface WeatherReport {
+  windFromDeg: number | null; windVariable: boolean; windKt: number | null; gustKt: number | null;
+  visibilityM: number | null; visibilityOrMore: boolean;
+  /** "-SHRA", "BR", "TS". */
+  weather: string[];
+  clouds: { cover: string; baseFt: number | null; kind: string | null }[];
+  noClouds: boolean;
+  temperatureC: number | null; dewPointC: number | null; qnhHpa: number | null; qnhInHg: number | null;
+  approaches: string[]; transitionLevel: number | null;
+  /** What could not be read, in the report's own words: text only. */
+  unread: string[];
+}
+
+/** The report chosen for an airport (WayPoint.Core/Weather/AirportWeather.cs). `source` null: none, and `why` says what was looked for. */
+export interface AirportWeather {
+  icao: string; source: 'atis' | 'activeSky' | 'sim' | null; letter: string | null; was: string | null;
+  at: string | null; readAt: string | null; report: WeatherReport | null;
+  /** The report's original words: text only. */
+  text: string | null; why: string | null;
+  differs: { windFromDeg: number | null; windKt: number | null; qnhHpa: number | null } | null;
 }
 
 /** What VATSIM's public data says about this flight. The pilot's ID is never in it. */
@@ -787,6 +830,10 @@ export interface Snapshot {
     starting?: Starting;
     /** Only on a flight of an online scenario. */
     network?: Network | null;
+    /** The weather at both ends, while the flight is open and the airports are known. */
+    weather?: { departure: AirportWeather; arrival: AirportWeather | null } | null;
+    brief?: Brief | null;
+    warning?: WarningAhead | null;
     /** The real flight of the booked route; absent until one was looked for. */
     /** The SimBrief profile chosen on Fly; left out with SimBrief's default. */
     simBriefProfile?: string;
@@ -840,6 +887,9 @@ export interface Figure { value: number | null; counted: number; of: number }
 export interface StableShare { stable: number; judged: number; cantTell: number }
 export interface ScoreSummary { state: 'scored' | 'partsOnly' | 'none'; number: number | null }
 export interface LeadFlight { date: string; from: string | null; to: string | null; rate: number | null; stable1000: boolean | null }
+/** The first 10 flights that have the value against the last 10; `first10` is null below 20. */
+export interface FormRow { last10: Figure; first10: number | null; told: number }
+export interface FormView { approach: FormRow; descent: FormRow; airTime: FormRow; pushback: FormRow }
 export interface WeekView { flights: number; ratesJudged: number; inBand: number; approachesJudged: number; stable: number; latest: LeadFlight | null }
 export interface ScorePoint { id: string; date: string; landing: number | null; flight: number | null; median: number | null }
 export interface TrendPoint { id: string; date: string; rate: number; inBand: boolean; median: number | null; latest: boolean; best: boolean }
@@ -871,6 +921,12 @@ export interface LogRow {
   aircraft: string | null; registration: string | null; callsign: string | null; blockMinutes: number | null; rate: number | null;
   landing: ScoreSummary; flight: ScoreSummary; stable1000: boolean | null; stable500: boolean | null;
 }
+/** The last approaches, newest first (`GET /api/insights/approaches`). `leftOut`: newer flights without an approach to draw. */
+export interface ApproachesView { approaches: FlownApproach[]; leftOut: number }
+export interface FlownApproach {
+  id: string; date: string; from: string | null; to: string | null; aircraft: string | null; touchdownSpeedKt: number | null;
+  stable1000: boolean | null; stable500: boolean | null; flapsReason: Reason | null; gearReason: Reason | null; points: ApproachPoint[];
+}
 export type GoalId = 'stable' | 'rate' | 'descent' | 'pushback';
 export interface GoalChoice { id: GoalId; from: number | null; to: number | null }
 export interface GoalView extends GoalChoice { chosen: boolean; last: boolean[]; met: number; unjudged: number; try: Note | null }
@@ -882,14 +938,15 @@ export interface Coaching {
 export interface Insights {
   method: string; scoreMethod: string; now: string; today: string; flights: number; unreadable: number; through: string | null;
   band: Band;
-  home: { week: WeekView; scores: ScorePoint[] };
+  /** `latest`: the newest flight's debrief, null without one or when it can't be read. */
+  home: { week: WeekView; scores: ScorePoint[]; form: FormView; latest: Debrief | null };
   you: {
     since: string | null; online: number; scenarioUnknown: number; blockMinutes: Figure; latelySince: string; latelyMinutes: number;
     rate: { last10: Figure; first10: number | null; rangeFrom: number | null; rangeTo: number | null };
     stable: StableShare; airports: number; trend: TrendView; squares: LandingSquare[];
     calendar: { from: string; to: string; days: { date: string; flights: number; imported: number }[] };
     hours: { firstHour: number; lastHour: number; cells: { weekday: number; hour: number; flights: number; imported: number }[]; noStart: number };
-    milestones: InsightMilestone[]; next: { hours: number; toGo: number } | null;
+    milestones: InsightMilestone[]; next: { hours: number; toGo: number; streak: { landings: number; toGo: number } } | null;
     byAircraft: { months: string[]; series: { name: string | null; other: boolean; minutes: number[] }[] };
   };
   types: TypeCard[];

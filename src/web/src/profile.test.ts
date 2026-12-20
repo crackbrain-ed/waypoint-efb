@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { outline } from './planProfile.ts';
 import { test } from 'node:test';
 import { GEOMETRY } from '../../../design-system/tools/profile-strip.mjs';
-import { GROUND, markPlace, nextPlace, paths, probeAt, scale, xOf, yOf } from './profile.ts';
+import { GROUND, paths, probeAt, scale, xOf, yOf } from './profile.ts';
 import type { ProfilePoint } from './state.ts';
 
 const at = (minute: number) => new Date(Date.UTC(2026, 0, 10, 10, 0) + minute * 60000).toISOString();
@@ -63,23 +63,6 @@ test('the flown line breaks where the height is unknown', () => {
   const s = scale({ offBlocksAt: at(0), onBlocksAt: null, points: [] }, at(1));
   const unknown = { ...point(20, 0), heightFt: null };
   assert.equal(paths(s, [point(0, 0), point(10, 1000), unknown, point(30, 1000), point(40, 0)], []).length, 2);
-});
-
-test('the mark keeps clear of the hour labels and the words beside the aircraft', () => {
-  const hours = GROUND - 2.6;
-  for (const [height, onGround] of [[0, true], [500, false], [3000, false], [25000, false]] as const) {
-    const mark = markPlace(20, height, onGround)!;
-    assert.ok(mark.y <= hours - 8, `${height}: ${mark.y}`);
-    if (mark.anchor === 'start') assert.ok(mark.y <= nextPlace(20, height).y - 14);
-  }
-  // In the air it stays beside the aircraft, also low down: the parked place is where the words beside it are.
-  for (const height of [500, 2800]) {
-    const mark = markPlace(40, height, false)!;
-    assert.equal(mark.anchor, 'start', `${height}`);
-    assert.ok(mark.y <= nextPlace(40, height).y - 14);
-  }
-  assert.equal(markPlace(50, 25000, false), null);
-  assert.equal(nextPlace(70, 1000).anchor, 'end');
 });
 
 test("the plan's outline follows its fixes above the departure field", () => {

@@ -218,7 +218,7 @@ test('each scenario shows its own content only, and its own chain, online and of
   network(page, 'vAMSYS', 'Offline');
   assert.deepEqual(shown(), { ...none, fields: 1, chain: 'Book Plan Start' });
   page.click(page.button('Free flight'));
-  assert.deepEqual(shown(), { ...none, fields: 2, flown: 2, net: 0, chain: 'Start Record' });
+  assert.deepEqual(shown(), { ...none, fields: 2, flown: 2, net: 0, chain: 'Start Track' });
   // Each card kept its own network.
   page.click(page.button('SimBrief'));
   assert.equal(shown().chain, 'Plan File Start Connect');

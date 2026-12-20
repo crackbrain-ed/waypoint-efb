@@ -412,7 +412,7 @@ public sealed partial class PlanFlow
         var holds = _tools.Contains(ToolId.Gsx) && _tools.Contains(ToolId.Any2Gsx)
             && _any2 is Any2GsxRead.Answer a && a.OfpId.ToString(CultureInfo.InvariantCulture) == _picked?.RequestId;
         return !holds || Loading() is { } loading
-            && new[] { loading.Boarding.State, loading.Refuel.State }.All(x => x is not ("notYet" or "running"));
+            && new[] { loading.Boarding.State, loading.Refuel.State }.All(x => x is not ("notYet" or "called" or "running"));
     }
 
     private void AdvanceNetwork(DateTimeOffset now, List<PlanEvent> events)
@@ -599,7 +599,7 @@ public sealed partial class PlanFlow
         _picked.PaxCount, _picked.Units.Equals("lbs", StringComparison.OrdinalIgnoreCase), PlanTimes.From(_picked),
         Fixes(_picked))
     {
-        Charts = ChartsLink.Of(_picked),
+        Charts = ChartsLink.Of(_picked), Ofp = _picked.Ofp, OriginRunway = _picked.OriginRunway, DestinationRunway = _picked.DestinationRunway,
     };
 
     public static IReadOnlyList<PlanFixView> Fixes(PlanSummary p) =>
@@ -778,14 +778,14 @@ public sealed partial class PlanFlow
                 1 => new("notYet", "Not yet"),
                 2 => new("unavailable", "Not available in GSX"),
                 3 => new("unavailable", "Bypassed in GSX"),
-                4 => new("running", "Requested in GSX"),
+                4 => new("called", "Called in GSX"),
                 5 => new("running", $"{running} in GSX"),
                 _ => new("cantTell", "GSX state not known"),
             };
         }
         var boarding = Item(_boardingState, _boardingDone, "Boarding", "Boarding done");
         return new(boarding, Item(_refuelState, _refuelDone, "Refuelling", "Refuel done"),
-            gsx && (_boarded > 0 || boarding.State is "running" or "done") ? _boarded : null,
+            gsx && (_boarded > 0 || boarding.State is "called" or "running" or "done") ? _boarded : null,
             _picked?.PaxCount, _picked?.Fuel.RampKg,
             any2 ? _any2 is Any2GsxRead.Answer a ? new(true, a.Phase) : new(false, null) : null);
     }

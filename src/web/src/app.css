@@ -14,14 +14,6 @@
   max-width: var(--width-main-wide);
 }
 
-/* A value the pilot copies is a button; the design draws the same fact as a plain span. */
-button.wp-ask__fact {
-  background: none;
-  font-family: inherit;
-  cursor: pointer;
-  min-height: var(--button-h);
-}
-
 /* A full Community folder would draw a list taller than the window: it is capped and scrolls. */
 .wp-flow-pick__extra .wp-menu:not(:has([role='combobox'])) {
   max-height: var(--height-chart-lg);
@@ -143,7 +135,9 @@ h2[tabindex='-1']:focus-visible {
 :has(+ .wp-wallpaper) .wp-start__head,
 :has(+ .wp-wallpaper) .wp-connections__head,
 :has(+ .wp-wallpaper) .wp-page__head,
-:has(+ .wp-wallpaper) .wp-page__tabs,
+:has(+ .wp-wallpaper) .ix-head,
+:has(+ .wp-wallpaper) .ix-crumb,
+:has(+ .wp-wallpaper) .ix-page > .wp-page__sub,
 :has(+ .wp-wallpaper) .wp-settings__nav,
 :has(+ .wp-wallpaper) .wp-settings__head,
 :has(+ .wp-wallpaper) .wp-page__lead,
@@ -174,7 +168,7 @@ h2[tabindex='-1']:focus-visible {
 }
 
 /* Its negative top margin would run its strip into the head's. */
-:has(+ .wp-wallpaper) .wp-page__tabs {
+:has(+ .wp-wallpaper) .ix-head {
   margin-top: 0;
 }
 

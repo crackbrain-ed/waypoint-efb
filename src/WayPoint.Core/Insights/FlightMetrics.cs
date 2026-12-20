@@ -283,15 +283,6 @@ public static class FlightMetrics
             window.Select(s => s.LocaliserNeedle!.Value).MaxBy(Math.Abs) / LocaliserStop, "");
     }
 
-    private static double Bearing(double lat1, double lon1, double lat2, double lon2)
-    {
-        const double rad = Math.PI / 180;
-        var dLon = (lon2 - lon1) * rad;
-        var y = Math.Sin(dLon) * Math.Cos(lat2 * rad);
-        var x = Math.Cos(lat1 * rad) * Math.Sin(lat2 * rad) - Math.Sin(lat1 * rad) * Math.Cos(lat2 * rad) * Math.Cos(dLon);
-        return Math.Atan2(y, x) / rad;
-    }
-
     /// <summary>A wind from <paramref name="from"/> along a course, both from true north: negative is headwind.</summary>
     private static double Along(double from, double speed, double course) => -speed * Math.Cos((from - course) * Math.PI / 180);
 
@@ -311,7 +302,7 @@ public static class FlightMetrics
             if (stretch.Count > 1 && stretch[0].Sample is { Latitude: { } lat1, Longitude: { } lon1 }
                 && stretch[^1].Sample is { Latitude: { } lat2, Longitude: { } lon2 } && Geo.DistanceNm(lat1, lon1, lat2, lon2) > 0.1)
             {
-                var course = Bearing(lat1, lon1, lat2, lon2);
+                var course = Geo.BearingDeg(lat1, lon1, lat2, lon2);
                 var winds = stretch.Where(r => r.Sample is { WindFromDeg: not null, WindSpeedKt: not null }).ToList();
                 if (winds.Count > 0)
                 {
@@ -352,7 +343,7 @@ public static class FlightMetrics
             if (lat is { } y && lon is { } x && fix is { SecondsFromTakeOff: { } to, WindFromDeg: { } from, WindSpeedKt: { } speed }
                 && at is { } since && to > since)
             {
-                sum += (to - since) * Along(from, speed, Bearing(y, x, fix.Lat, fix.Lon));
+                sum += (to - since) * Along(from, speed, Geo.BearingDeg(y, x, fix.Lat, fix.Lon));
                 covered += to - since;
             }
             (lat, lon, at) = (fix.Lat, fix.Lon, fix.SecondsFromTakeOff);

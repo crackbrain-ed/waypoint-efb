@@ -47,9 +47,9 @@ test('a refused clipboard says nothing of the copied callsign', async () => {
 
 test('a callsign that is not known has nothing to press', () => {
   const page = render(load('vatsim-connect-no-callsign'));
-  assert.equal(page.all('.wp-ask__value').length, 1);
-  assert.match(page.text('.wp-ask__values'), /Callsignnot on the plan/);
-  assert.match(page.text('.wp-ask__line'), /Paste the type in vPilot with your callsign/);
+  assert.equal(page.all('.ol-ask__copy button').length, 1);
+  assert.match(page.text('.ol-ask__copy'), /Callsign not on the plan/);
+  assert.match(page.text('.ol-ask__line'), /Paste the type in vPilot with your callsign/);
   page.unmount();
 });
 
@@ -59,8 +59,8 @@ test('the filing page is opened from the ask, or only said where there is no lin
   assert.deepEqual(page.planned, [{ type: 'filingOpen' }]);
   page.unmount();
   const without = render(load('vatsim-submit-no-link'));
-  assert.equal(without.text('.wp-ask__line').startsWith('Submit the filing at myVATSIM.'), true);
-  assert.equal(without.all('.wp-ask .wp-button--primary').length, 0);
+  assert.equal(without.text(':is(.ol-ask__line, .ol-step__now)').startsWith('Submit the filing at myVATSIM.'), true);
+  assert.equal(without.all(':is(.ol-ask, .ol-step__ask) .wp-button--primary').length, 0);
   without.unmount();
 });
 
@@ -127,26 +127,26 @@ test('a toast held in a critical phase is dropped when another flight is held', 
 
 test('the connect ask is in the bar after engine start, and waits behind the quiet line in a critical phase', () => {
   const taxi = render(load('vatsim-taxi-out-connect'));
-  assert.equal(taxi.text('.wp-ask__title'), load('vatsim-taxi-out-connect').flight!.asks!.find((a) => a.id === 'connect')!.title);
-  assert.match(taxi.text('.wp-ask__line'), /vPilot/);
+  assert.equal(taxi.text(':is(.ol-ask__title, .ol-step__title)'), load('vatsim-taxi-out-connect').flight!.asks!.find((a) => a.id === 'connect')!.title);
+  assert.match(taxi.text(':is(.ol-ask__line, .ol-step__now)'), /vPilot/);
   assert.ok(taxi.button('Not this time'));
   taxi.unmount();
   const climb = load('vatsim-climb-low-connect');
   const low = render(climb);
-  assert.equal(low.app.querySelector('.wp-ask'), null);
+  assert.equal(low.app.querySelector(':is(.ol-ask, .ol-step__ask)'), null);
   assert.match(low.app.textContent ?? '', /From the take-off roll to 3,000 ft wayPoint raises nothing\./);
   low.unmount();
   const free = structuredClone(climb);
   delete free.flight!.quiet;
   const shown = render(free);
-  assert.ok(shown.app.querySelector('.wp-ask'));
+  assert.ok(shown.app.querySelector(':is(.ol-ask, .ol-step__ask)'));
   shown.unmount();
 });
 
 test('the disconnect ask stands on the stand and only it can be skipped', () => {
   const page = render(load('vatsim-disconnect'));
-  assert.equal(page.text('.wp-ask__title'), load('vatsim-disconnect').flight!.asks!.find((a) => a.id === 'disconnect')!.title);
-  assert.equal(page.all('.wp-ask .wp-button--primary').length, 0);
+  assert.equal(page.text(':is(.ol-ask__title, .ol-step__title)'), load('vatsim-disconnect').flight!.asks!.find((a) => a.id === 'disconnect')!.title);
+  assert.equal(page.all(':is(.ol-ask, .ol-step__ask) .wp-button--primary').length, 0);
   page.unmount();
 });
 
@@ -172,7 +172,7 @@ test('the debrief of another flight says nothing of the network', async () => {
   snapshot.flight!.id = debrief.id;
   const shown = async (held: Snapshot) => {
     const page = render(held, { debrief: async () => debrief });
-    page.click(page.button('Open debrief'));
+    page.click(page.button('Open the debrief'));
     await tick();
     const state = page.find('.wp-flight-header__network').getAttribute('data-status');
     return { page, state };
@@ -249,15 +249,15 @@ test('the tools sheet of an online flight lists its tools, vPilot among them', (
 
 test('the Flight record lists the disconnect ask under On stand', () => {
   const page = render(load('vatsim-disconnect'));
-  page.click('.wp-profile__record');
+  page.more('Flight record');
   const stage = page.all('.wp-sheet .wp-stage__name').find((e) => e.textContent === 'On stand')!.closest('.wp-stage')!;
   assert.match(stage.textContent!, /Ask · Disconnect from VATSIM/);
   page.unmount();
 });
 
-test('the strip of an online flight without its plan names the typed destination', () => {
+test('the ticket of an online flight without its plan names the typed destination', () => {
   const page = render(load('vatsim-make-plan'));
-  assert.match(page.text('.wp-profile__cap--arr'), /XEXB/);
+  assert.match(page.text('.fx-route'), /XEXB/);
   page.unmount();
 });
 
@@ -285,14 +285,14 @@ test('a return to stand after the filing was corrected draws no differing filing
   again.unmount();
 });
 
-test('a silent feed is said in the briefing, never "nobody online" or "no squawk assigned"', () => {
+test('a silent feed is said at the stand, never "nobody online" or "no squawk assigned"', () => {
   const snapshot = structuredClone(load('vatsim-briefing'));
   const network = snapshot.flight!.network!;
   Object.assign(network, { state: 'unknown', why: "VATSIM can't be reached.", squawk: null });
   network.departure.online = null;
   const page = render(snapshot);
   const text = page.app.textContent ?? '';
-  assert.match(text, /VATSIM not read\. VATSIM can't be reached\./);
+  assert.match(text, /VATSIM not read\.\s*VATSIM can't be reached\./);
   assert.doesNotMatch(text, /Shows once a controller assigns it/);
   assert.doesNotMatch(text, /Nobody is online/);
   page.unmount();
@@ -300,7 +300,7 @@ test('a silent feed is said in the briefing, never "nobody online" or "no squawk
 
 test('the connect ask is titled as designed', () => {
   const page = render(load('vatsim-connect'));
-  assert.equal(page.text('.wp-ask__title'), 'Connect to VATSIM in vPilot');
+  assert.equal(page.text(':is(.ol-ask__title, .ol-step__title)'), 'Connect to VATSIM in vPilot');
   page.unmount();
 });
 

@@ -77,7 +77,7 @@ export interface LockCalls {
 const noInput = () => {};
 
 /** The page for a snapshot. Which debrief is open is all it remembers between pages. */
-export function AppView({ snapshot: last, lost, answer, start, lists, checkSessions, checkPlan, signIn, keepOpen, leave, stopVPilot, done, flyOn, cancel, debrief, plan, setup, postSetup, appChoices, browseApp, answerApp, wallpaper, wallpaperThumb, insights, saveGoals, mute, unmute, compare, history, readHistory, bringIn, dropHistory, removeHistory, lock, unlock, lockNow, pin, phone, input = noInput, report = reportCalls }:
+export function AppView({ snapshot: last, lost, answer, start, lists, checkSessions, checkPlan, signIn, keepOpen, leave, stopVPilot, done, flyOn, cancel, debrief, plan, setup, postSetup, appChoices, browseApp, answerApp, wallpaper, wallpaperThumb, insights, approaches, saveGoals, mute, unmute, compare, history, readHistory, bringIn, dropHistory, removeHistory, lock, unlock, lockNow, pin, phone, input = noInput, report = reportCalls }:
   Core & LockCalls & { snapshot: Snapshot | null; lost: boolean }) {
   const snapshot = useMemo(() => (last && lost ? withoutReads(last) : last), [last, lost]);
   const [opened, setOpened] = useState<string | null>(null);
@@ -263,7 +263,7 @@ export function AppView({ snapshot: last, lost, answer, start, lists, checkSessi
     }
     if (snapshot && page === 'logbook') {
       return <InsightsPages snapshot={snapshot} lost={lost} sub={sub} onSub={setSub} onOpen={setOpened} onStart={() => go(null)}
-        insights={insights} saveGoals={saveGoals} mute={mute} unmute={unmute} {...historyCalls} />;
+        insights={insights} approaches={approaches} saveGoals={saveGoals} mute={mute} unmute={unmute} {...historyCalls} />;
     }
     if (snapshot && page === 'firstRun') return <FirstRun {...calls} {...appCalls} {...historyCalls} />;
     if (snapshot && page === 'start') {
@@ -278,7 +278,8 @@ export function AppView({ snapshot: last, lost, answer, start, lists, checkSessi
           go(null);
         }} />;
     }
-    return <FlightScreen snapshot={snapshot} lost={lost} answer={answer} cancel={cancel} onDebrief={setOpened} plan={plan} />;
+    return <FlightScreen snapshot={snapshot} lost={lost} answer={answer} cancel={cancel} onDebrief={setOpened} plan={plan}
+      onFigures={async (on) => { await postSetup((await setup()).version, 'briefing', { on }); }} />;
   };
   return (
     <LockContext.Provider value={{ pinSet: lock.pinSet, lockNow, pin, phone, here: lock.here ?? 'pc' }}>

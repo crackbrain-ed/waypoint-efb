@@ -11,6 +11,7 @@ const tick = () => act(async () => {});
 test("Fill in SimBrief, I've generated it and Skip the plan post what they say", async () => {
   const page = render(load('plan-make'));
   for (const name of ['Fill in SimBrief', "I've generated it", 'Skip the plan']) {
+    if (name !== 'Fill in SimBrief') page.click(page.button('Other ways'));
     page.click(page.button(name));
     await tick();
   }
@@ -42,7 +43,7 @@ test('an ask wayPoint can see the end of has no Done, one it cannot has', async 
   await tick();
   assert.deepEqual(page.planned, [{ type: 'done', ask: 'loadAtOrigin' }]);
   page.update(load('plan-load-ask'));
-  assert.equal(page.all('.wp-ask__actions button').length, 1);
+  assert.equal(page.all('.ol-ask__actions button').length, 1);
   page.unmount();
 });
 
@@ -77,16 +78,14 @@ test('the queue lists every ask and the record keeps them under Prepare', () => 
   assert.equal(page.text('.wp-ask__later-count'), '2');
   assert.equal(page.all('.wp-ask-queue__item').length, 3);
   assert.equal(page.all('.wp-stage--ask').length, 2);
-  assert.match(page.text('.wp-flight-header__meta'), /SimBrief offline/);
+  assert.match(page.text('.fx-pass__head'), /SimBrief/);
   assert.doesNotMatch(page.text(), /Free flight/);
   page.unmount();
 });
 
-test('the strip draws the plan, and the next fix in flight', () => {
+test('the cruise draws the waypoints to come, and the header names the flight', () => {
   const page = render(load('plan-cruise'));
-  assert.equal(page.all('.wp-profile__stage').length, 6);
-  assert.equal(page.all('.wp-profile__marker').length, 4);
-  assert.match(page.text('.wp-profile__next'), /^Next XAAAC, 2 nm, 1 min$/);
+  assert.match(page.text('.ol-instr'), /XAAAC2 nm · 1 min/);
   assert.equal(page.text('.wp-flight-header__callsign'), 'XAMPLE1');
   page.unmount();
 });
@@ -97,7 +96,7 @@ test('the debrief sets the plan beside what was recorded, and never in its place
   const snapshot = load('plan-on-stand');
   snapshot.flight!.id = debrief.id;
   const page = render(snapshot, { debrief: async () => debrief });
-  page.click(page.button('Open debrief'));
+  page.click(page.button('Open the debrief'));
   await tick();
   assert.equal(page.app.querySelector('.wp-flight-header__callsign')?.textContent, debrief.plan!.callsign);
   assert.equal(page.all('.wp-times__plan').length, 4);
@@ -207,9 +206,8 @@ test('a missing identifier is the row that needs you', async () => {
   page.unmount();
 });
 
-test('the status of the plan is a row of "The plan", with nothing to press', () => {
+test('a plan that is not the one the aircraft gets is said, with nothing to press', () => {
   for (const [name, words] of [
-    ['plan-status-current', 'Plan is current'],
     ['plan-status-other-flight', "SimBrief's latest plan is another flight"],
     ['plan-status-any2gsx-other', 'Any2GSX holds another plan'],
   ] as const) {
@@ -217,6 +215,7 @@ test('the status of the plan is a row of "The plan", with nothing to press', () 
     assert.match(page.text('main'), new RegExp(words), name);
     assert.doesNotMatch(page.app.textContent!, /import/i, name);
     assert.throws(() => page.button('Check again'), name);
+    assert.match(page.text('ul[aria-label="Flight brief"] > li'), new RegExp(`^${words}\\.$`), name);
     page.unmount();
   }
 });
@@ -227,8 +226,7 @@ test('a read under way or without an answer is said, with a plan and without', (
       const snapshot = load(name);
       Object.assign(snapshot.flight!.planRead!, { state, message });
       const page = render(snapshot);
-      assert.match(page.text('.wp-now-band'), words, `${name} ${state}`);
-      if (name === 'plan-make' && state === 'failed') assert.match(page.text('.wp-now-band'), /SimBrief not read/);
+      assert.match(page.text('.ol-tk'), words, `${name} ${state}`);
       page.unmount();
     }
   }
@@ -238,7 +236,7 @@ test('the tool strip of a planned flight names who asks and each tool that is no
   const snapshot = load('plan-picked');
   snapshot.tools!.find((t) => t.id === 'gsx')!.state = 'notRunning';
   const page = render(snapshot);
-  assert.match(page.text('.wp-tool-strip'), /MSFS 2024 is asking\..*Apps: MSFS 2024: Loading, not ready yet, GSX: Not running$/);
+  assert.match(page.text('.wp-tool-strip'), /Apps: MSFS 2024: Loading, not ready yet, GSX: Not running$/);
   page.unmount();
 });
 
@@ -249,70 +247,41 @@ test('the record keeps what the plan says is still to come', () => {
   page.unmount();
 });
 
-test('a gap in the recording is drawn over the plan', () => {
-  const snapshot = load('plan-cruise');
-  const points = snapshot.flight!.profile!.points;
-  snapshot.flight!.profile!.gaps = [{ from: points[40].at, to: points[60].at }];
-  const page = render(snapshot);
-  assert.ok(page.find('.wp-profile__plan'));
-  assert.ok(page.find('.wp-profile__gap'));
-  page.unmount();
-});
+/** What the step of the plan shows before there is one. */
+const facts = (page: ReturnType<typeof render>) => page.all('.ol-step .wp-vital').map((v) => `${v.querySelector('.wp-vital__label')!.textContent} ${v.querySelector('.wp-vital__value')!.textContent}`);
 
-test('Ahead draws each fix with its distance and time', () => {
-  const page = render(load('plan-descent'));
-  assert.match(page.text('.wp-ahead'), /XAAAE.*19 nm.*3 min.*XAAAF.*46 nm.*XEXB.*55 nm.*9 min/s);
-  page.unmount();
-});
-
-const facts = (page: ReturnType<typeof render>) => page.all('.wp-ask__fact').map((f) => f.textContent);
-
-test('the planning ask lists the values passed on, in order, under its group label', () => {
-  const page = render(load('plan-differs'));
-  assert.deepEqual(facts(page), ['FromXEXA', 'ToXEXB', 'TypeXTWN', 'RegX-EXMP', 'CallsignXMP123', 'Off blocks10 Jan 11:00Z']);
-  assert.equal(page.find('.wp-ask__values').getAttribute('aria-label'), 'wayPoint will fill in');
-  page.unmount();
-});
-
-test('each optional fact is left out in turn, and a flight with the sim off lists all six', () => {
-  const slots = ['aircraftType', 'registration', 'callsign', 'departureTime'] as const;
-  const names = { aircraftType: 'Type', registration: 'Reg', callsign: 'Callsign', departureTime: 'Off blocks' };
-  for (const slot of slots) {
-    const snapshot = load('plan-differs');
-    snapshot.flight!.values![slot] = { value: null, source: null, reason: 'notRead' };
-    const page = render(snapshot);
-    assert.equal(facts(page).length, 5, slot);
-    assert.ok(!facts(page).some((f) => f!.startsWith(names[slot])), slot);
-    page.unmount();
-  }
+test('the step of the plan shows what is passed on, and leaves out what nobody knows', () => {
   const page = render(load('plan-make'));
-  assert.deepEqual(facts(page), ['FromXEXA', 'ToXEXB', 'TypeXTWN', 'RegX-EXMP', 'CallsignXMP123', 'Off blocks10 Jan 11:00Z']);
+  assert.deepEqual(facts(page), ['Departure 11:00Z', 'Aircraft XTWN', 'Callsign XMP123']);
+  assert.match(page.text('.ol-step'), /X-EXMP/);
   page.unmount();
+  for (const [slot, name] of [['aircraftType', 'XTWN'], ['registration', 'X-EXMP'], ['callsign', 'Callsign'], ['departureTime', 'Departure']] as const) {
+    const snapshot = load('plan-make');
+    snapshot.flight!.values![slot] = { value: null, source: null, reason: 'notRead' };
+    const without = render(snapshot);
+    assert.ok(!without.text('.ol-step').includes(name), slot);
+    assert.equal(facts(without).length, slot === 'callsign' || slot === 'departureTime' ? 2 : 3, slot);
+    without.unmount();
+  }
 });
 
-test('a registration that can\'t be told, a radio name for the airline: no fact for them and none for the callsign built from them', () => {
-  const page = render(load('plan-make-cant-tell'));
-  assert.deepEqual(facts(page), ['FromXEXA', 'ToXEXB', 'TypeXTWN', 'RegX-EXMP', 'Off blocks10 Jan 11:00Z']);
-  page.unmount();
-});
-
-test('without any values the ask has no fact group', () => {
+test('without any values the step has none', () => {
   const snapshot = load('plan-make');
   delete snapshot.flight!.values;
   const page = render(snapshot);
-  assert.equal(page.all('.wp-ask__values').length, 0);
+  assert.deepEqual(facts(page), []);
   page.unmount();
 });
 
 test('the close line of the plan ask is absent on an active flight and present on a waiting one', () => {
   const waiting = render(load('plan-make'));
-  assert.equal(waiting.all('.wp-ask__close').length, 1);
-  assert.match(waiting.text('.wp-ask__close'), /Nothing is read until you press/);
+  assert.equal(waiting.all('.ol-ask__see').length, 1);
+  assert.match(waiting.text('.ol-ask__see'), /Nothing is read until you press/);
   waiting.unmount();
   const snapshot = load('plan-make');
   snapshot.flight!.active = true;
   const active = render(snapshot);
-  assert.equal(active.all('.wp-ask__close').length, 0);
+  assert.equal(active.all('.ol-ask__see').length, 0);
   active.unmount();
 });
 
@@ -324,23 +293,21 @@ const withCancel = (name: string, canCancel = true) => {
 
 test('More holds Cancel this flight beside an ask and without one, and only while the core allows it', () => {
   const asking = render(withCancel('plan-make'));
-  assert.ok(asking.find('.wp-action-bar .wp-ask'));
-  assert.equal(asking.find('.wp-action-bar').lastElementChild!.className, 'wp-action-bar__actions');
+  assert.ok(asking.find(':is(.ol-ask, .ol-step__ask)'));
   asking.click(asking.button('More'));
-  assert.deepEqual(asking.all('#more [role="menuitem"]').map((i) => i.textContent), ['Cancel this flight']);
-  assert.ok(asking.find('#more [role="menuitem"]').classList.contains('wp-menu__item--danger'));
+  assert.deepEqual(asking.all('#more .wp-menu__item--danger').map((i) => i.textContent), ['Cancel this flight']);
   asking.unmount();
 
   const quiet = withCancel('plan-make');
   quiet.flight!.asks = [];
   quiet.sim = { ...quiet.sim, state: 'running' };
   const page = render(quiet);
-  assert.equal(page.all('.wp-ask').length, 0);
+  assert.equal(page.all(':is(.ol-ask, .ol-step__ask)').length, 0);
   assert.ok(page.button('More'));
   // Once it can't be cancelled it can be ended.
   page.update(withCancel('plan-make', false));
   page.click(page.button('More'));
-  assert.deepEqual(page.all('#more [role="menuitem"]').map((i) => i.textContent), ['End this flight']);
+  assert.deepEqual(page.all('#more .wp-menu__item--danger').map((i) => i.textContent), ['End this flight']);
   page.unmount();
 });
 
@@ -363,17 +330,17 @@ test('a flight that leaves Prepare closes the dialog for good, and the menu does
 });
 
 test('one press reads the plan; it is not filled while it is read, or with something to do first', () => {
-  for (const [name, filled, at, last] of [['plan-make', 'Fill in SimBrief', '.wp-ask', false], ['vamsys-book', "I've booked it", '.wp-ask', true]] as const) {
+  for (const [name, filled, at, last] of [['plan-make', 'Fill in SimBrief', ':is(.ol-ask, .ol-step__ask)', false], ['vamsys-book', "I've booked it", ':is(.ol-ask, .ol-step__ask)', true]] as const) {
     const snapshot = load(name);
     const page = render(snapshot);
     assert.deepEqual(page.all('.wp-button--primary').map((b) => b.textContent), [filled]);
-    assert.equal(page.text('.wp-ask__close'), 'Nothing is read until you press');
+    assert.equal(page.text('.ol-ask__see'), 'Nothing is read until you press');
     snapshot.flight!.planRead!.state = 'checking';
     page.update(structuredClone(snapshot));
     const reading = page.all<HTMLButtonElement>(`${at} button`).find((b) => b.textContent === 'Reading your plan from SimBrief…')!;
     assert.deepEqual([reading.disabled, reading.getAttribute('aria-busy'), !!reading.querySelector('.wp-reading__ring')], [true, 'true', true]);
     assert.equal(page.all('.wp-button--primary').length, last ? 0 : 1);
-    assert.match(page.text('.fx-chain'), /Reading your plan from SimBrief…/);
+    assert.match(page.text('.ol-step__now'), /Reading your plan from SimBrief…/);
     page.unmount();
   }
 });
@@ -399,4 +366,3 @@ test('Fill in SimBrief opens the filled page, and is left out while wayPoint wor
   assert.throws(() => page.button('Fill in SimBrief'));
   page.unmount();
 });
-

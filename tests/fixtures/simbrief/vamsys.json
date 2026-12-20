@@ -25,6 +25,7 @@
       "name": "Example Field"
     }
   ],
+  "files": { "directory": "https://www.simbrief.com/ofp/flightplans/", "pdf": { "name": "PDF Document", "link": "XEXAXEXB_PDF_0000001.pdf" } },
   "prefile": {
     "vatsim": {
       "link": "https://my.vatsim.net/pilots/flightplan?raw=(FPL-XAMPLE1-IS%0A-XTWN%2FM-SDE2FGIRWY%2FS%0A-XEXA1003%0A-N0420F250+XAMPL1A+XAAAB+DCT+XAAAC+XAAAD+XAAAE+XAMPL2B%0A-XEXB0035+XEXC%0A-PBN%2FA1B1+REG%2FXXEXA+RMK%2FINVENTED)"

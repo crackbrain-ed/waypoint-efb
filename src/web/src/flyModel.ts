@@ -192,7 +192,7 @@ export type ChainId = 'book' | 'plan' | 'file' | 'start' | 'connect' | 'record';
 export type ChainState = 'waiting' | 'working' | 'done' | 'needs' | 'off';
 export interface ChainStep { id: ChainId; name: string; tool: string; state: ChainState }
 
-const names: Record<ChainId, string> = { book: 'Book', plan: 'Plan', file: 'File', start: 'Start', connect: 'Connect', record: 'Record' };
+const names: Record<ChainId, string> = { book: 'Book', plan: 'Plan', file: 'File', start: 'Start', connect: 'Connect', record: 'Track' };
 
 /** What Dispatch will do for the scenario. Offline drops File and Connect; a free flight only starts and records. */
 export function chainFor(scenario: ScenarioId, startTools: string, planMade = false, inBrowser = false): ChainStep[] {
@@ -277,7 +277,7 @@ export function chainProgress(snapshot: Snapshot, startTools: string): ChainStep
         if (closed(connect)) return { ...s, state: 'done', tool: 'Connected' };
         return open(connect) ? { ...s, state: 'working', tool: 'Connecting…' } : s;
       case 'record':
-        return snapshot.recorder.state === 'recording' ? { ...s, state: 'done', tool: 'Recording' } : s;
+        return snapshot.recorder.state === 'recording' ? { ...s, state: 'done', tool: 'Tracking' } : s;
       default:
         return s;
     }

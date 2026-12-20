@@ -61,7 +61,7 @@ test('after vPilot refused, the page shows why and Try again', async () => {
   const line = 'vPilot could not connect. Connect in vPilot, or press Try again.';
   const s = refused({ line, canRetry: true });
   const page = render(s);
-  assert.ok(page.text('.wp-ask__line').includes(line));
+  assert.ok(page.text(':is(.ol-ask__line, .ol-step__now)').includes(line));
   assert.equal(askWorks(s.flight!.asks!.find((a) => a.id === 'connect')!), false);
   page.click(page.button('Try again'));
   await settle();
@@ -73,8 +73,8 @@ test('while wayPoint is to ask vPilot again there is nothing to press but Not th
   const line = "vPilot says the sim isn't ready yet. wayPoint asks again in 12 s. Nothing to press.";
   const s = refused({ title: 'wayPoint connects vPilot', line, window: 'working' });
   const page = render(s);
-  assert.equal(page.text('.wp-ask__title'), 'wayPoint connects vPilot');
-  assert.ok(page.text('.wp-ask__line').includes(line));
+  assert.equal(page.text(':is(.ol-ask__title, .ol-step__title)'), 'wayPoint connects vPilot');
+  assert.ok(page.text(':is(.ol-ask__line, .ol-step__now)').includes(line));
   assert.throws(() => page.button('Try again'));
   assert.equal(askWorks(s.flight!.asks!.find((a) => a.id === 'connect')!), true);
   page.unmount();

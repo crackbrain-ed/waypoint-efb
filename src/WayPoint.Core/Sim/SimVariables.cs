@@ -9,6 +9,7 @@ public enum SimField
     GForce, FlapsIndex, GearHandle, SimRate, Slew, Localiser, GlideSlope, HasGlideSlope,
     AtcModel, AtcType, AtcId, AtcAirline, AtcFlightNumber,
     ParkingBrake, ParkingBrakeSwitch,
+    Temperature, Visibility, SeaLevelPressure,
 }
 
 /// <param name="Unit">Null for a text variable.</param>
@@ -63,7 +64,16 @@ public static class SimVariables
         // Only a 1 says anything: the stock one stays 0 on some aircraft, and the aircraft's own is not seen yet.
         new(SimField.ParkingBrake, "BRAKE PARKING POSITION", "bool", 0, 1, true),
         new(SimField.ParkingBrakeSwitch, "L:S_MIP_PARKING_BRAKE", "number", 0, 1, true),
+        new(SimField.Temperature, "AMBIENT TEMPERATURE", "celsius", -100, 70, true),
+        new(SimField.Visibility, "AMBIENT VISIBILITY", "meters", 0, 1_000_000, true),
+        new(SimField.SeaLevelPressure, "SEA LEVEL PRESSURE", "millibars", 850, 1090, true),
     ];
+
+    /// <summary>
+    /// The names of the temperature, visibility and pressure are from the documentation and not seen live yet
+    /// (integrations.md section 26): until a probe proves them their values go nowhere.
+    /// </summary>
+    public static readonly bool WeatherProven;
 
     public static SimVariable Get(SimField field) => All[(int)field];
 

@@ -50,7 +50,7 @@ async function opened(debrief: Debrief, compare?: () => Promise<unknown>) {
   const stand = load('on-stand');
   stand.flight!.id = debrief.id;
   const page = render(stand, { debrief: async () => debrief, compare });
-  page.click(page.button('Open debrief'));
+  page.click(page.button('Open the debrief'));
   await act(async () => {});
   return page;
 }

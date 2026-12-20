@@ -35,9 +35,16 @@ public sealed partial class FlightSession
             var gates = FlightScores.Gates(metrics, draft);
             var (landing, flown) = FlightScores.From(metrics, new(onType.Count, flight.Start?.Scenario, plan is not null), draft);
             var debrief = FlightDebrief.From(flight, rows);
+            var times = DebriefPlanOf(record);
+            var figures = debrief.Figures;
+            var words = FlightWords.From(metrics, gates, (figures.OffBlocksAt - times?.Times.OffBlocks)?.TotalMinutes,
+                (figures.OnBlocksAt - figures.OffBlocksAt)?.TotalMinutes,
+                times?.Durations.BlockMin, FlightWords.TrackAtTouchdown(rows, figures.Touchdown?.At), draft);
             return (CommandResult.Ok, debrief with
             {
-                Plan = DebriefPlanOf(record),
+                Plan = times,
+                Words = words,
+                Summary = FlightWords.Summary(words, times is not null, store.LoadBriefing(id), rows),
                 Method = draft.Name,
                 Metrics = metrics.ToDictionary(m => m.Key, m => new MetricView(m.Value, m.Unit, m.Confidence, m.Reason)),
                 Landing = landing,
@@ -63,7 +70,9 @@ public sealed partial class FlightSession
     {
         try
         {
-            MetricsOf(flight, _recorder.Store.LoadTrack(flight.Id), PlanOf(_recorder.Store.LoadPlan(flight.Id)));
+            var rows = _recorder.Store.LoadTrack(flight.Id);
+            MetricsOf(flight, rows, PlanOf(_recorder.Store.LoadPlan(flight.Id)));
+            if (!_recorder.Failed) _recorder.Store.SaveApproach(flight.Id, ApproachRecordOf(flight, rows));
         }
         catch (Exception e)
         {

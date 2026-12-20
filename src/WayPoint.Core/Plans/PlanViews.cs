@@ -13,6 +13,15 @@ public sealed record PlanView(
     /// <summary>Where the Charts button leads; null without both airports.</summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public string? Charts { get; init; }
+    /// <summary>SimBrief's PDF of this plan; null without one.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? Ofp { get; init; }
+
+    /// <summary>The plan's own runways, for a flight no ATIS is read for.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? OriginRunway { get; init; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? DestinationRunway { get; init; }
 }
 
 public sealed record LatestPlanView(string RequestId, DateTimeOffset MadeAt, string From, string To, string Verdict);
@@ -97,7 +106,7 @@ public sealed record AskCountdown(int Round, int SecondsLeft);
 /// <param name="DistanceNm">From the plan's origin, when the aircraft is elsewhere.</param>
 public sealed record CheckView(string Id, string State, string Note, double? DistanceNm = null);
 
-/// <param name="State">absent, notYet, unavailable, running, done or cantTell.</param>
+/// <param name="State">absent, notYet, unavailable, called, running, done or cantTell.</param>
 public sealed record LoadItemView(string State, string Words);
 
 public sealed record Any2GsxView(bool Answering, string? Phase);

@@ -23,6 +23,11 @@ public sealed record SimSample
     public double? WindFromDeg { get; init; }
     public double? WindSpeedKt { get; init; }
     public double? FuelKg { get; init; }
+
+    /// <summary>The air at the aircraft, and the pressure there brought down to sea level. Not stored with the track.</summary>
+    public double? TemperatureC { get; init; }
+    public double? VisibilityM { get; init; }
+    public double? SeaLevelPressureHpa { get; init; }
     public bool? OnGround { get; init; }
 
     /// <summary>True when a brake variable reads 1, else null: never "released". Not stored with the track.</summary>
@@ -62,6 +67,22 @@ public static class Geo
         var a = Math.Pow(Math.Sin((lat2 - lat1) * rad / 2), 2)
               + Math.Cos(lat1 * rad) * Math.Cos(lat2 * rad) * Math.Pow(Math.Sin((lon2 - lon1) * rad / 2), 2);
         return 2 * 3440.065 * Math.Asin(Math.Min(1, Math.Sqrt(a)));
+    }
+
+    public static double BearingDeg(double lat1, double lon1, double lat2, double lon2)
+    {
+        const double rad = Math.PI / 180;
+        var dLon = (lon2 - lon1) * rad;
+        var y = Math.Sin(dLon) * Math.Cos(lat2 * rad);
+        var x = Math.Cos(lat1 * rad) * Math.Sin(lat2 * rad) - Math.Sin(lat1 * rad) * Math.Cos(lat2 * rad) * Math.Cos(dLon);
+        return Math.Atan2(y, x) / rad;
+    }
+
+    /// <summary>How far <paramref name="to"/> lies clockwise of <paramref name="from"/>, -180 to 180.</summary>
+    public static double TurnDeg(double from, double to)
+    {
+        var turn = (to - from) % 360;
+        return turn > 180 ? turn - 360 : turn < -180 ? turn + 360 : turn;
     }
 
     /// <summary>The distance from the first point to each one, along the legs between them.</summary>

@@ -236,7 +236,7 @@ public sealed class SetupService
         {
             Vatsim = s.Vatsim is not null ? "saved" : s.VatsimSkipped ? "skipped" : "none",
             Airline = s.Airline is not null ? "saved" : s.AirlineSkipped ? "skipped" : "none",
-            MakePlan = s.MakePlan, SimBriefInBrowser = s.SimBriefInBrowser, BookForMe = s.BookForMe, FileForMe = s.FileForMe, ChartsButton = s.ChartsButton,
+            MakePlan = s.MakePlan, SimBriefInBrowser = s.SimBriefInBrowser, BookForMe = s.BookForMe, FileForMe = s.FileForMe, ChartsButton = s.ChartsButton, BriefFigures = s.BriefFigures,
         };
         return new SetupView(brief)
         {
@@ -418,6 +418,8 @@ public sealed class SetupService
     public Task<SetupResult> WindowAsync(bool? onTop, bool? keepAwake, string? shown) =>
         FromPage(shown, s => s with { KeepOnTop = onTop ?? s.KeepOnTop, KeepAwake = keepAwake ?? s.KeepAwake });
 
+    /// <summary>The briefing as lines or as figures, for every device and every later flight.</summary>
+    public Task<SetupResult> BriefingAsync(bool figures, string? shown) => FromPage(shown, s => s with { BriefFigures = figures });
     public Task<SetupResult> ChartsButtonAsync(bool on, string? shown) => FromPage(shown, s => s with { ChartsButton = on });
 
     private static SetupSettings Wallpapered(SetupSettings s, Func<WallpaperSettings, WallpaperSettings> change) =>

@@ -32,14 +32,18 @@ test('a vital the pilot does not watch is left alone, a state word is watched', 
 });
 
 test('a changed runway is wrapped in wp-changed with its old value, then unwrapped after 2.6 s', async () => {
-  const { NowBand, CHANGED_MS } = await source('/src/components/NowBand.tsx');
+  const { useChanged, VitalBox, CHANGED_MS } = await source('/src/components/VitalBox.tsx');
+  const Band = ({ vitals }: { vitals: Vital[] }) => {
+    const marked = useChanged(vitals);
+    return vitals.map((v) => createElement(VitalBox, { vital: v, key: v.key, changed: marked.get(v.key) }));
+  };
   assert.equal(CHANGED_MS, 2600);
   mock.timers.enable({ apis: ['setTimeout'] });
   const host = document.body.appendChild(document.createElement('div'));
   const root = createRoot(host);
-  act(() => root.render(createElement(NowBand, { vitals: [vital('runway', '27')] })));
+  act(() => root.render(createElement(Band, { vitals: [vital('runway', '27')] })));
   assert.equal(host.querySelectorAll('.wp-changed').length, 0);
-  act(() => root.render(createElement(NowBand, { vitals: [vital('runway', '09')] })));
+  act(() => root.render(createElement(Band, { vitals: [vital('runway', '09')] })));
   assert.equal(host.querySelector('.wp-changed')?.textContent, '09');
   assert.equal(host.querySelector('.wp-changed__was')?.textContent, 'was 27');
   act(() => mock.timers.tick(CHANGED_MS));

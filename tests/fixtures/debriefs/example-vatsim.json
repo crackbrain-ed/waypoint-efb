@@ -1903,6 +1903,55 @@
       "ofLast": null
     }
   ],
+  "words": {
+    "landing": "Landing in your band, tailwind from the right.",
+    "stable": "Not yet stable at 1,000 ft: speed moved by 10 kt.",
+    "times": "Off blocks on time. Block time as planned.",
+    "airTime": "Air time as planned."
+  },
+  "summary": {
+    "kind": "summary",
+    "lines": [
+      {
+        "id": "landing",
+        "text": "Landing in your band, tailwind from the right.",
+        "before": null,
+        "strong": null,
+        "warn": false
+      },
+      {
+        "id": "stable",
+        "text": "Not yet stable at 1,000 ft: speed moved by 10 kt.",
+        "before": null,
+        "strong": null,
+        "warn": false
+      },
+      {
+        "id": "storms",
+        "text": "No thunderstorms in the last ATIS. Light rain, gusts 22 kt.",
+        "before": null,
+        "strong": null,
+        "warn": false
+      },
+      {
+        "id": "times",
+        "text": "Off blocks on time. Block time as planned.",
+        "before": null,
+        "strong": null,
+        "warn": false
+      }
+    ],
+    "rows": [
+      {
+        "id": "storms",
+        "name": "Storms in the last ATIS",
+        "value": "None",
+        "plan": false,
+        "warn": false
+      }
+    ],
+    "foot": "Recorded flight, plan, last ATIS"
+  },
   "limits": {
     "pitchMinDeg": 0,
     "pitchMaxDeg": 10,

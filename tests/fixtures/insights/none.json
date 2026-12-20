@@ -19,7 +19,46 @@
       "stable": 0,
       "latest": null
     },
-    "scores": []
+    "scores": [],
+    "form": {
+      "approach": {
+        "last10": {
+          "value": null,
+          "counted": 0,
+          "of": 0
+        },
+        "first10": null,
+        "told": 0
+      },
+      "descent": {
+        "last10": {
+          "value": null,
+          "counted": 0,
+          "of": 0
+        },
+        "first10": null,
+        "told": 0
+      },
+      "airTime": {
+        "last10": {
+          "value": null,
+          "counted": 0,
+          "of": 0
+        },
+        "first10": null,
+        "told": 0
+      },
+      "pushback": {
+        "last10": {
+          "value": null,
+          "counted": 0,
+          "of": 0
+        },
+        "first10": null,
+        "told": 0
+      }
+    },
+    "latest": null
   },
   "you": {
     "since": null,

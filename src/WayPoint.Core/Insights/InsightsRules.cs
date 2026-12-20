@@ -17,6 +17,8 @@ public static class InsightsRules
     public const int Window = 10, ShortWindow = 5;
     /// <summary>Flights, approaches and evenings the "last 20" lists hold.</summary>
     public const int Last = 20;
+    /// <summary>Approaches drawn on one axis.</summary>
+    public const int Approaches = 10;
     public const int GoalWindow = 5;
     public const int StreakFrom = 5;
     public const double PushbackMinutes = 45;

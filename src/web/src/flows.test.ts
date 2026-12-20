@@ -50,7 +50,7 @@ test('with a flight open the bar leads back to it', async () => {
   page.click(link(page, 'Flows'));
   await tick();
   page.click(page.button('Open Fly'));
-  assert.match(page.text('h1'), /^Prepare at XEXA/);
+  assert.match(page.text('h1'), /^Load the XTWN at XEXA/);
   page.unmount();
 });
 

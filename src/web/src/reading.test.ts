@@ -22,7 +22,9 @@ const signs = (page: Pick<Page, 'all'>) => {
   return page.all('.wp-reading__ring').map((ring) => {
     assert.equal(ring.getAttribute('aria-hidden'), 'true');
     const button = ring.closest('button');
-    if (button) assert.deepEqual([button.disabled, button.getAttribute('aria-busy')], [true, 'true']);
+    // The network mark is pressed for its menu, whatever wayPoint does there.
+    if (button?.classList.contains('ol-net')) assert.ok(ring.closest('.wp-anchor')!.querySelector('[role="status"]'));
+    else if (button) assert.deepEqual([button.disabled, button.getAttribute('aria-busy')], [true, 'true']);
     else assert.ok(ring.closest('[role="status"]'), ring.parentElement!.textContent!);
     return ring.parentElement!.textContent;
   });
@@ -240,7 +242,7 @@ test('the plan of a flight: in the ask, its press, the vital and the ticket, and
 });
 
 test("the ticket's own press and Dispatch's: the sign in the button while the plan is read again, and the press back after it", () => {
-  for (const [name, at] of [['plan-picked', '.fx-pass__stub'], ['starting-tools', '.fx-source']] as [Name, string][]) {
+  for (const [name, at] of [['plan-picked', '.fx-pass__stub'], ['starting-tools', '.ol-tk__go']] as [Name, string][]) {
     const page = render(checking(name, 'checking'));
     const press = page.find<HTMLButtonElement>(`${at} button[aria-busy="true"]`);
     assert.deepEqual([press.textContent, press.disabled, press.querySelectorAll('.wp-reading__ring').length], [plan, true, 1], name);
@@ -294,11 +296,11 @@ test('away from VATSIM: the sign while VATSIM is read for who is online and for 
     return s;
   };
   const page = render(step('checking'));
-  assert.deepEqual(signs(page), ['Reading VATSIM for who is online here…']);
+  assert.deepEqual(signs(page), [readingWords('markOnline')]);
   page.update(step('cantTellAtc'));
   assert.deepEqual(signs(page), []);
   page.update(step('lookingForPlan'));
-  assert.deepEqual(signs(page), ['Reading VATSIM for your flight plan…']);
+  assert.deepEqual(signs(page), [readingWords('markPlan')]);
   page.update(step('planUnread'));
   assert.deepEqual(signs(page), []);
   page.unmount();
@@ -325,7 +327,8 @@ test("wayPoint isn't answering: no sign of anything it read, on the flight, on F
       squawk: null, mine: null, theirs: null, line: null, button: null, fileByHand: false, notSaved: false, byHand: false } };
     const page = render(s);
     silent(page, s, step);
-    assert.match(page.text(), /Can't tell: wayPoint isn't answering\./);
+    assert.match(page.text(), /isn't answering/);
+    assert.equal(page.all('.ol-net__word').length, 0);
     page.unmount();
   }
   const jump = await fly({}, (s) => { s.jumpseat = { at: 'working', icao: 'XEXB' }; });
@@ -457,9 +460,9 @@ test('away: the line that counts down to the next event is not read out, the one
     return s;
   };
   const page = render(step('away'));
-  assert.equal(page.find('.wp-ask__line [role="status"]').getAttribute('aria-live'), 'off');
+  assert.equal(page.find('.ol-ask [role="status"]').getAttribute('aria-live'), 'off');
   page.update(step('checking'));
-  assert.equal(page.find('.wp-ask__line [role="status"]').getAttribute('aria-live'), null);
+  assert.equal(page.find('.ol-net__word').textContent, readingWords('markOnline'));
   page.unmount();
 });
 

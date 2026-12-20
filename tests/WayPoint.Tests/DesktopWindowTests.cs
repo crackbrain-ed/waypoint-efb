@@ -181,7 +181,7 @@ public sealed class DesktopWindowTests : IDisposable
         // As another program closes it.
         DesktopRig.PostMessage(_rig.Handle(window), 0x0010, IntPtr.Zero, IntPtr.Zero);
         await DesktopRig.Until(() => !window.OnScreen, "hidden");
-        Assert.Equal(["wayPoint keeps running here and goes on recording. Open it or exit from this icon."], _rig.Told);
+        Assert.Equal(["wayPoint keeps running here and goes on tracking. Open it or exit from this icon."], _rig.Told);
         _rig.On(window.Dispose);
 
         var second = await _rig.Opened(pages.Origin);

@@ -13,12 +13,16 @@ const sentences = {
   filedPlan: () => 'Reading VATSIM for your flight plan…',
   history: () => 'Reading your VATSIM history…',
   logbook: () => 'Reading your logbook…',
+  approaches: () => 'Reading your approaches…',
   session: () => 'Checking…',
   setup: () => 'Reading your setup…',
   update: () => 'Checking for a new version…',
   programs: () => 'Looking for programs on your PC…',
   apps: () => 'Looking for your apps…',
   report: () => 'Reading the details…',
+  // In the On VATSIM mark, where a word has to do.
+  markOnline: () => 'Checking…',
+  markPlan: () => 'Looking for your flight plan…',
 };
 export type ReadingId = keyof typeof sentences;
 

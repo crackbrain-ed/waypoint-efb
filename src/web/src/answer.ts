@@ -1,4 +1,4 @@
-import type { ProfilesView, AirlineLists, AppMoment, AskId, Coaching, Debrief, GoalChoice, HistoryState, Insights, Interruption, MuteTopic, SessionSite, SetupView, Snapshot, UpdateView, Wallpaper, WallpaperTint } from './state.ts';
+import type { ProfilesView, AirlineLists, AppMoment, AskId, Coaching, Debrief, GoalChoice, HistoryState, ApproachesView, Insights, Interruption, MuteTopic, SessionSite, SetupView, Snapshot, UpdateView, Wallpaper, WallpaperTint } from './state.ts';
 import type { ScenarioId } from './viewModel.ts';
 import type { EventsView } from './events.ts';
 import type { ReportCalls } from './useReport.ts';
@@ -125,6 +125,7 @@ export const postLeave = (flightId: string, round: number) => post<Snapshot>(`/a
 export const postStopVPilot = (flightId: string, round: number) => post<Snapshot>(`/api/flights/${flightId}/vpilot/stop`, { round });
 
 export const getInsights = () => request<Insights>('/api/insights');
+export const getApproaches = () => request<ApproachesView>('/api/insights/approaches');
 /** `version` is the goals as the page showed them: the core refuses a save over ones it has since changed. */
 export const postGoals = (goals: GoalChoice[], version: string) => post<Coaching>('/api/insights/goals', { goals, version });
 export const postMute = (topic: MuteTopic, forGood: boolean) => post<Coaching>('/api/insights/mutes', { topic, forGood });
@@ -154,6 +155,8 @@ export type SetupPost =
   | ['done', { later: boolean }]
   | ['window', { on: boolean } | { keepAwake: boolean }]
   | ['charts', { on: boolean }]
+  /** On: as figures. */
+  | ['briefing', { on: boolean }]
   | ['starting', { on: boolean }]
   | ['starting/tool', { id: string; start: boolean }]
   | ['closing', { on: boolean }]

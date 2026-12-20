@@ -100,6 +100,6 @@ test('the Generate step names the profile among its values', () => {
   const snapshot = load('plan-make');
   snapshot.flight!.simBriefProfile = 'Example Works Twin (MSFS)';
   const page = render(snapshot);
-  assert.match(page.text('.wp-ask'), /ProfileExample Works Twin \(MSFS\)/);
+  assert.match(page.text('.ol-step'), /ProfileExample Works Twin \(MSFS\)/);
   page.unmount();
 });

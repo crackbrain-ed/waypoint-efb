@@ -34,8 +34,8 @@ export function measure(phoneWidth) {
     top = Math.max(top, 0); bottom = Math.min(bottom, innerHeight);
     return right - left > 1 && bottom - top > 1 ? { left, right, top, bottom, height: el.getBoundingClientRect().height } : null;
   };
-  // Sideways scrollers the design draws on purpose: the profile strip, the wallpaper thumbnails.
-  const sideways = '.wp-profile, .wp-wall__thumbs, .wp-chart__scroll';
+  // Sideways scrollers the design draws on purpose: the profile strip, the wallpaper thumbnails, the logbook's tabs on a phone.
+  const sideways = '.wp-profile, .wp-wall__thumbs, .wp-chart__scroll, .ix-tabs';
   // A sheet or dialog that is open is the only layer the pilot can reach.
   const layers = [...document.querySelectorAll('dialog[open], [role="dialog"], [aria-modal="true"]')].filter(shown);
   const scope = layers.at(-1) ?? document.body;
@@ -82,7 +82,7 @@ export function measure(phoneWidth) {
       // The strip with Dispatch stands solid over what scrolls under it.
       if (!!a.closest('.fx-strip') !== !!b.closest('.fx-strip')) continue;
       // An open menu lies over the steps under it.
-      if (!!a.closest('.fx-ways .wp-menu') !== !!b.closest('.fx-ways .wp-menu')) continue;
+      if (!!a.closest('.ol-step__ask .wp-menu, .ol-ask .wp-menu') !== !!b.closest('.ol-step__ask .wp-menu, .ol-ask .wp-menu')) continue;
       const x = Math.min(rects[i].right, rects[j].right) - Math.max(rects[i].left, rects[j].left);
       const y = Math.min(rects[i].bottom, rects[j].bottom) - Math.max(rects[i].top, rects[j].top);
       if (x > 2 && y > 2) out.push(`${label(a)} overlaps ${label(b)}`);

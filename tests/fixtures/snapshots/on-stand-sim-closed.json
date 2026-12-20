@@ -1484,6 +1484,27 @@
     "checks": [],
     "loading": null,
     "network": null,
+    "brief": {
+      "kind": "summary",
+      "lines": [
+        {
+          "id": "landing",
+          "text": "Landing in your band, tailwind from the right.",
+          "before": null,
+          "strong": null,
+          "warn": false
+        },
+        {
+          "id": "stable",
+          "text": "Not yet stable at 1,000 ft: speed moved by 10 kt.",
+          "before": null,
+          "strong": null,
+          "warn": false
+        }
+      ],
+      "rows": [],
+      "foot": "Recorded flight"
+    },
     "flow": []
   },
   "values": {
@@ -1542,6 +1563,12 @@
       "reason": "simOff"
     },
     "windSpeed": {
+      "value": null,
+      "state": "unavailable",
+      "at": null,
+      "reason": "simOff"
+    },
+    "temperature": {
       "value": null,
       "state": "unavailable",
       "at": null,
