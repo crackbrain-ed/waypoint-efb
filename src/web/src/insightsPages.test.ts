@@ -37,7 +37,7 @@ test('the rail opens Insights and the Logbook, and the tabs go between their pag
   const { page } = await open('Insights');
   assert.equal(heading(page), 'Insights');
   assert.equal(link(page, 'Insights').getAttribute('aria-current'), 'page');
-  for (const [tab, title] of [['You', 'You'], ['Aircraft', 'Aircraft'], ['Airports and routes', 'Airports and routes'], ['Your evenings', 'Your evenings'], ['Flights', 'Logbook']]) {
+  for (const [tab, title] of [['You', 'You'], ['Aircraft', 'Aircraft'], ['Airports', 'Airports and routes'], ['Evenings', 'Your evenings'], ['Flights', 'Logbook']]) {
     page.click(link(page, tab, '.wp-tab'));
     assert.equal(heading(page), title);
   }
@@ -54,7 +54,7 @@ test('a type and an airport have a way back to their list', async () => {
   assert.equal(heading(page), loadInsights('full').types[0].name);
   page.click('.wp-page__crumb a');
   assert.equal(heading(page), 'Aircraft');
-  page.click(link(page, 'Airports and routes', '.wp-tab'));
+  page.click(link(page, 'Airports', '.wp-tab'));
   page.click(page.all('a.wp-list-row')[0]);
   assert.equal(heading(page), loadInsights('full').airports.airports[0].code);
   page.click('.wp-page__crumb a');
@@ -143,11 +143,17 @@ test('it says it is reading, a late answer is dropped, and a read that fails say
   assert.ok(page.app.querySelector('.wp-start'));
   page.unmount();
 
-  const refused = render(load('start-recent'), { insights: async () => { throw new CoreError("wayPoint can't read the flight file.", 503, 'store-unavailable'); } });
+  let broken = true;
+  const refused = render(load('start-recent'), { insights: async () => { if (!broken) return loadInsights('full'); throw new CoreError("wayPoint can't read the flight file.", 503, 'store-unavailable'); } });
   toInsights(refused);
   await settle();
-  assert.match(refused.text('.wp-app__banner'), /can't read the flight file/);
+  assert.match(refused.text('main'), /Couldn't read your flights\..*can't read the flight file/);
   assert.doesNotMatch(refused.text('main'), /Reading/);
+  broken = false;
+  refused.click(refused.button('Try again'));
+  assert.match(refused.text('main'), /Reading your logbook…/);
+  await settle();
+  assert.match(refused.text('main'), /Your last 20 flights/);
   refused.unmount();
 });
 
@@ -159,13 +165,13 @@ test('no flights: one button to Start, and no chart of nothing', async () => {
   page.unmount();
 });
 
-test('one to four flights show what can be shown, and the logbook', async () => {
+test('four flights show what can be shown, and compare nothing', async () => {
   const { page } = await open('Insights', loadInsights('four'));
-  assert.match(page.text('main'), /4 flights in\./);
-  assert.match(page.text('main'), /Trends after 5 flights/);
   assert.match(page.text('main'), /Goals after 20 flights/);
-  assert.equal(page.all('.wp-logbook__row').length, 4);
-  assert.equal(page.app.querySelector('.wp-list-row--boxed'), null);
+  assert.equal(page.all('.ix-col[title]').length, 4);
+  assert.equal(page.app.querySelector('.ix-tape__then'), null);
+  page.click(link(page, 'You', '.wp-tab'));
+  assert.match(page.text('main'), /Trends after 5 flights\. You have 4\./);
   page.unmount();
 });
 
@@ -250,7 +256,7 @@ test('muting on the debrief reads it again and says so; a refusal keeps the note
 test('every panel and figure opens How measured with the method and its version', async () => {
   const view = loadInsights('full');
   const { page } = await open('Insights');
-  for (const tab of ['Insights', 'You', 'Aircraft', 'Airports and routes', 'Your evenings', 'Flights']) {
+  for (const tab of ['Insights', 'You', 'Aircraft', 'Airports', 'Evenings', 'Flights']) {
     page.click(link(page, tab, '.wp-tab'));
     const methods = page.all('.wp-measure .wp-measure__rows > div:last-child dd');
     assert.ok(methods.length > 0, tab);
@@ -261,7 +267,7 @@ test('every panel and figure opens How measured with the method and its version'
 
 test('every pattern names its series, so its ink has a colour', async () => {
   const { page } = await open('Insights');
-  page.click(link(page, 'Your evenings', '.wp-tab'));
+  page.click(link(page, 'Evenings', '.wp-tab'));
   const patterns = page.all('.wp-chart pattern');
   assert.ok(patterns.length > 0);
   assert.deepEqual(patterns.filter((p) => !p.getAttribute('data-series')), []);
@@ -270,7 +276,7 @@ test('every pattern names its series, so its ink has a colour', async () => {
 
 test('only last night is drawn full among the evenings', async () => {
   const { page } = await open('Insights');
-  page.click(link(page, 'Your evenings', '.wp-tab'));
+  page.click(link(page, 'Evenings', '.wp-tab'));
   const bars = page.all('.wp-chart__svg rect.wp-chart__bar');
   assert.ok(bars.length > 1);
   assert.equal(bars.filter((bar) => bar.getAttribute('data-kind') !== 'quiet').length, 1);
@@ -280,11 +286,12 @@ test('only last night is drawn full among the evenings', async () => {
 
 test('chart marks look as their legend says, months are short and the calendar is labelled', async () => {
   const { page } = await open('Insights');
-  const scores = page.all('.wp-chart__svg circle.wp-chart__dot');
+  page.click(link(page, 'You', '.wp-tab'));
+  const scores = page.all('[aria-labelledby="scores-title"] .wp-chart__svg circle.wp-chart__dot');
+  assert.ok(scores.length > 0);
   assert.ok(scores.every((dot) => dot.hasAttribute('data-kind')), 'a dot with no kind is hollow');
   assert.ok(page.all('.wp-chart__lines path').every((line) => line.hasAttribute('data-kind')));
-  page.click(link(page, 'You', '.wp-tab'));
-  const [rate, calendar, , byAircraft] = page.all('main .wp-chart');
+  const [rate, , calendar, , byAircraft] = page.all('main .wp-chart');
   const words = (chart: Element) => [...chart.querySelectorAll('.wp-chart__svg .wp-chart__tick--words')].map((t) => t.textContent!);
   for (const chart of [rate, byAircraft]) {
     assert.ok(words(chart).length > 1);
@@ -338,9 +345,7 @@ const untold = '2 without a value';
 
 test('every median and total says how many values could not be told', async () => {
   const view = patchy();
-  let page = await tabbed(view, 'Insights');
-  assert.equal(times(page.text('.wp-page__row--4'), untold), 2);
-  page.click(link(page, 'You', '.wp-tab'));
+  const page = await tabbed(view, 'You');
   for (const tile of page.all('.wp-vital').slice(1, 3)) assert.match(tile.textContent!, /2 without a value/);
   assert.match(page.text('main'), /2 flights in your logbook have no block time/);
   assert.match(page.all('.wp-chart__caption')[0].textContent!, /2 landings without a landing rate/);
@@ -352,7 +357,7 @@ test('every median and total says how many values could not be told', async () =
   for (const row of page.all('.wp-table tbody tr')) assert.equal(times(row.textContent!, untold), 2);
   assert.equal(times(page.text('main .wp-facts'), untold), 2);
   assert.match(page.text('main'), /2 landings on this type without a landing rate/);
-  page.click(link(page, 'Airports and routes', '.wp-tab'));
+  page.click(link(page, 'Airports', '.wp-tab'));
   for (const row of page.all('.wp-table tbody tr')) assert.equal(times(row.textContent!, untold), view.airports.routes[0].againstPlan.value === null ? 1 : 2);
   page.click(page.all('a.wp-list-row')[0]);
   assert.match(page.all('.wp-vital')[0].textContent!, /2 without a value/);
@@ -370,11 +375,10 @@ test('a figure with nothing told says so without a unit', async () => {
   const home = view.airports.airports[0];
   [home.rate, home.taxiIn, home.taxiOut].forEach(none);
   const page = await tabbed(view, 'Insights');
-  assert.match(page.text('.wp-page__row--4'), /block time not known/);
-  assert.doesNotMatch(page.text('.wp-page__row--4'), /\b0 h/);
+  assert.match(page.text('.ix-form'), /Touchdown not recorded/);
   page.click(link(page, 'You', '.wp-tab'));
   assert.doesNotMatch(page.text('.wp-stats'), /not recorded ?(h|ft\/min)|0 h since/i);
-  page.click(link(page, 'Airports and routes', '.wp-tab'));
+  page.click(link(page, 'Airports', '.wp-tab'));
   page.click(page.all('a.wp-list-row')[0]);
   assert.doesNotMatch(page.text('main'), /not recorded ?(min|ft\/min)/i);
   page.unmount();
@@ -388,21 +392,21 @@ test('one flight draws no trend and no median of one, on any tab', async () => {
   assert.equal(page.app.querySelector('main .wp-chart'), null);
   page.click(page.all('.wp-type-card[href]')[0]);
   assert.equal(page.app.querySelector('main .wp-chart'), null);
-  page.click(link(page, 'Airports and routes', '.wp-tab'));
+  page.click(link(page, 'Airports', '.wp-tab'));
   for (const code of view.airports.airports.map((a) => a.code)) {
     page.click(page.all('a.wp-list-row').find((row) => row.textContent!.includes(code))!);
     assert.match(page.text(TAXI), /A chart starts with two visits/, code);
     assert.equal(page.app.querySelector(`${TAXI} .wp-chart`), null, code);
     page.click('.wp-page__crumb a');
   }
-  page.click(link(page, 'Your evenings', '.wp-tab'));
+  page.click(link(page, 'Evenings', '.wp-tab'));
   assert.doesNotMatch(page.text('main'), /Your median is/);
   assert.equal(labels(page).filter((l) => l.startsWith('Minutes from Dispatch')).length, 0);
   page.unmount();
 });
 
 test('four flights draw no trend on any tab', async () => {
-  const page = await tabbed(loadInsights('four'), 'Your evenings');
+  const page = await tabbed(loadInsights('four'), 'Evenings');
   assert.doesNotMatch(page.text('main'), /Your median is/);
   assert.equal(labels(page).filter((l) => l.startsWith('Minutes from Dispatch')).length, 0);
   assert.match(page.text('main'), /A trend starts with your fifth flight/);
@@ -417,7 +421,7 @@ test('four flights draw no trend on any tab', async () => {
 test('an older latest evening is named by its date', async () => {
   const view = structuredClone(full);
   view.today = '2026-03-01';
-  const page = await tabbed(view, 'Your evenings');
+  const page = await tabbed(view, 'Evenings');
   const legend = page.all('main .wp-legend').map((l) => l.textContent).join(' ');
   assert.doesNotMatch(legend, /Last night/);
   assert.match(legend, /9 Jan/);
@@ -439,9 +443,9 @@ test('each chart says its own values in words', async () => {
   has('Block hours', `${series.name}: `);
   has('Block hours', blockText(series.minutes.at(-1)!));
   has('Touchdown rate', `${view.you.trend.points.at(-1)!.rate.toFixed(0)} ft/min`);
-  page.click(link(page, 'Your evenings', '.wp-tab'));
+  page.click(link(page, 'Evenings', '.wp-tab'));
   has('Minutes from Dispatch', `9 Jan: ${blockText(view.evenings.bars.at(-1)!.minutes)}`);
-  page.click(link(page, 'Airports and routes', '.wp-tab'));
+  page.click(link(page, 'Airports', '.wp-tab'));
   page.click(page.all('a.wp-list-row')[0]);
   const visit = view.airports.airports[0].log[0];
   has('Taxi in and out', `${dayText(visit.date, view.today)}: ${Math.round(visit.in!)} min in, ${Math.round(visit.out!)} min out`);
@@ -470,21 +474,16 @@ test('with nothing to pick from, the focus panel says so', async () => {
 test('the evening median says how many flights could not be told', async () => {
   const view = structuredClone(full);
   view.evenings.median = { value: 52, counted: 3, of: 40 };
-  const page = await tabbed(view, 'Your evenings');
+  const page = await tabbed(view, 'Evenings');
   assert.match(page.text('main'), /Your median is 52 min \(37 without a value\)/);
-  toInsights(page);
-  assert.match(page.text('main'), /Median 52 min to pushback \(37 without a value\)/);
   page.unmount();
 });
 
-test('one told evening is no median on Home, and the count is said beside the reason', async () => {
+test('one told evening is no median, and the count is said beside the reason', async () => {
   const view = structuredClone(full);
   view.evenings.median = { value: 52, counted: 1, of: 40 };
   view.evenings.bars = view.evenings.bars.slice(-1);
-  const page = await tabbed(view, 'Your evenings');
+  const page = await tabbed(view, 'Evenings');
   assert.match(page.text('main'), /two evenings that can be told\. 39 without a value\./);
-  toInsights(page);
-  assert.doesNotMatch(page.text('main'), /Median 52 min/);
-  assert.match(page.text('main'), /Dispatch to pushback: 1 evening told \(39 without a value\)/);
   page.unmount();
 });

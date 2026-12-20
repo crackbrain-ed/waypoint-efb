@@ -34,8 +34,8 @@ export function measure(phoneWidth) {
     top = Math.max(top, 0); bottom = Math.min(bottom, innerHeight);
     return right - left > 1 && bottom - top > 1 ? { left, right, top, bottom, height: el.getBoundingClientRect().height } : null;
   };
-  // Sideways scrollers the design draws on purpose: the profile strip, the wallpaper thumbnails.
-  const sideways = '.wp-profile, .wp-wall__thumbs, .wp-chart__scroll';
+  // Sideways scrollers the design draws on purpose: the profile strip, the wallpaper thumbnails, the logbook's tabs on a phone.
+  const sideways = '.wp-profile, .wp-wall__thumbs, .wp-chart__scroll, .ix-tabs';
   // A sheet or dialog that is open is the only layer the pilot can reach.
   const layers = [...document.querySelectorAll('dialog[open], [role="dialog"], [aria-modal="true"]')].filter(shown);
   const scope = layers.at(-1) ?? document.body;

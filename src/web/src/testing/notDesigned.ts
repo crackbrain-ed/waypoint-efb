@@ -33,7 +33,7 @@ const planned = [
 const prepare = ['04 f1 vamsys', '04 f7 vamsys', '04 f10 vatsim', '04 f11 vatsim', '04 f14 plan', '04 f14 vatsim', '04 f16', '04 f17 plan', '04 f17', '04 f18 plan', '04 f19 vamsys', '04 f20 vamsys', '04 f23 plan', '04 f24 vatsim', '04 f25 vatsim', '04 f26 vatsim', '04 f27 vatsim', '04 f29 plan', '04 f29 vatsim', '04 f30 plan', '04 f30 vatsim', '04 f31 plan', '04 f31 vatsim', '04 f32 vatsim', '04 f33 vatsim', '04 f35 plan', '04 f36', '04 f8 plan', '04 f9 plan'];
 
 /** The Insights frames, drawn before round 14 put the place and its line where the date was. */
-const insightsFrames = Array.from({ length: 15 }, (_, i) => `12 f${i + 1}`);
+const insightsFrames = [...Array.from({ length: 15 }, (_, i) => `12 f${i + 1}`), '18 f1', '18 f2'];
 
 export const notDesigned: NotDesigned[] = [
   { frames: ['04 f36', '06 f1', ...prepare, ...planned], selector: '.ol-apps__note', kind: 'added', reason: 'Plan 1.0.9, pieces 2 and 8: since when the flight is tracked and when that ends, as 17-flight draws the Apps sheet; these frames are older.' },
@@ -54,15 +54,15 @@ export const notDesigned: NotDesigned[] = [
   { frames: ['05 f1 plan', '05 f2 plan', '05 f3 plan', '05 f5 plan', '05 f6 plan', '05 f7 plan', '05 f1 vatsim', '05 f3 vatsim', '05 f5 vatsim', '05 f6 vatsim'],
     selector: '.wp-flight-header__id > a', kind: 'added', reason: 'Charts (1.0.6): the route in Navigraph Charts; the frames are older.' },
   { frames: ['04 f10 vatsim', '04 f29 vatsim', '05 f1 vatsim', '05 f3 vatsim', '05 f5 vatsim', '05 f6 vatsim', '05 f8 vatsim'], selector: '.wp-read-line', kind: 'added', reason: 'Plan 1.0.8, 4.3: when VATSIM was last read. Drawn in the gallery (Read line); the frames are older.' },
-  { frames: ['12 f11'], selector: '.wp-logbook__num > small', kind: 'data', reason: 'A unit stands beside a number that is told.' },
   { frames: ['12 f9'], selector: '.wp-legend__swatch > .wp-chart__best', kind: 'data', reason: 'The newer plan mark stands only when one was read.' },
   { frames: ['12 f9'], selector: '.wp-legend__swatch > .wp-chart__seg', kind: 'data', reason: 'A swatch for each piece the evening has.' },
   { frames: ['12 f9'], selector: '.wp-caught__item ~ .wp-caught__item', kind: 'data', reason: 'A row for each thing caught.' },
   { frames: ['12 f9'], selector: '.wp-caught__what > span', kind: 'data', reason: 'A detail is told when one is stored.' },
   { frames: ['12 f10'], selector: '.wp-airport__name', kind: 'omitted', reason: 'Airport names need airport data.' },
-  { frames: ['12 f11'], selector: '.wp-airport__name', kind: 'omitted', reason: 'Airport names need airport data.' },
-  { frames: ['12 f10', '12 f11'], selector: '.wp-logbook__row ~ .wp-logbook__row', kind: 'data', reason: 'A row for each flight.' },
+  { frames: ['12 f10'], selector: '.wp-logbook__row ~ .wp-logbook__row', kind: 'data', reason: 'A row for each flight.' },
   { frames: ['12 f5', '12 f6'], selector: '.wp-table tbody tr ~ tr', kind: 'data', reason: 'A row for each airframe or route flown.' },
+  { frames: ['18 f1'], selector: '.ix-stamp__text > span', kind: 'omitted', reason: 'Airport names need airport data.' },
+  { frames: ['18 f2'], selector: '.ix-gate-sq .wp-visually-hidden', kind: 'added', reason: 'What each column says, for a screen reader.' },
   { frames: ['12 f6'], selector: '.wp-airport__name', kind: 'omitted', reason: 'Airport names need airport data.' },
   { frames: ['12 f6'], selector: '.wp-page__row ~ section.wp-panel', kind: 'added', reason: 'The list of airports, the way to one airport; no frame draws it.' },
   { frames: ['12 f8'], selector: '.wp-city-card__facts', kind: 'omitted', reason: 'The name of the airport needs airport data.' },
@@ -70,15 +70,14 @@ export const notDesigned: NotDesigned[] = [
   { frames: ['12 f8'], selector: '.wp-page__row--wide > section.wp-panel[aria-labelledby="f8-rw"]', kind: 'omitted', reason: 'The runway plot needs runway data.' },
   { frames: ['12 f8'], selector: '.wp-page__row--wide', kind: 'omitted', unwrap: true, reason: 'Without the runway plot the taxi times stand alone.' },
   { frames: ['12 f3'], selector: '.wp-milestone ~ .wp-milestone', kind: 'data', reason: 'A card for each milestone reached.' },
-  { frames: ['12 f1', '12 f14'], selector: '.wp-insights__change', kind: 'added', reason: 'The goal form is opened from here; no frame draws it.' },
-  { frames: ['12 f1', '12 f14'], selector: '.wp-goal__note', kind: 'data', reason: 'The thing to try depends on the latest flights.' },
   { frames: ['12 f2', '12 f15'], selector: '.wp-panel > .wp-panel__sub', kind: 'added', reason: 'The own range sentence; no frame draws it.' },
   { frames: ['12 f3'], selector: '.wp-chart__svg > *', kind: 'data', reason: 'What is inside a chart depends on the flights.' },
-  { frames: ['12 f1', '12 f14', '12 f2', '12 f15', '12 f4', '12 f5', '12 f6', '12 f8', '12 f9', '12 f10', '12 f11'], selector: '.wp-popover__footer', kind: 'data', reason: 'The footer stands on scores only.' },
+  { frames: ['12 f2', '12 f15', '12 f4', '12 f5', '12 f6', '12 f8', '12 f9', '12 f10'], selector: '.wp-popover__footer', kind: 'data', reason: 'The footer stands on scores only.' },
   { frames: ['12 f4', '12 f5'], selector: '.wp-type-card__art > *', kind: 'data', reason: 'No type has a drawing of its own: one outline for all.' },
+  { frames: ['12 f2', '12 f15'], selector: '[aria-labelledby="scores-title"]', kind: 'added', reason: 'The score trend left Insights home for You in 1.0.9.' },
   { frames: ['12 f2', '12 f15'], selector: '.wp-vital__plan', kind: 'data', reason: 'A line that depends on what is known.' },
   { frames: ['12 f2', '12 f15'], selector: '.wp-page__row--wide', kind: 'added', reason: 'The frames draw the one page You as two viewports; the lower one is set beside 12 f3.' },
-  { frames: ['12 f1', '12 f14', '12 f2', '12 f15', '12 f4', '12 f5', '12 f6', '12 f8', '12 f9', '12 f10', '12 f11', '12 f12'], selector: '.wp-chart__svg > *', kind: 'data', reason: 'What is inside a chart depends on the flights.' },
+  { frames: ['12 f2', '12 f15', '12 f4', '12 f5', '12 f6', '12 f8', '12 f9', '12 f10', '12 f12'], selector: '.wp-chart__svg > *', kind: 'data', reason: 'What is inside a chart depends on the flights.' },
   { frames: ['12 f2', '12 f15'], selector: '[aria-labelledby="rate-title"] .wp-chart__caption', kind: 'data', reason: 'Said when a landing cannot be told.' },
   { frames: ['12 f4'], selector: '[aria-labelledby="landings-title"] .wp-chart__caption', kind: 'data', reason: 'Said when a landing cannot be told.' },
   { frames: ['12 f4', '12 f5'], selector: 'small[data-left]', kind: 'data', reason: 'Said when a value of the figure cannot be told.' },

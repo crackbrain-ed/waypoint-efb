@@ -12,9 +12,9 @@ const Score = ({ score }: { score: ScoreSummary }) => (
 
 /** Where a landing rate stands against the healthy band (design review 17): a word with a mark, never colour alone. */
 export function bandOf(rate: number, band: Band): { kind: 'soft' | 'in' | 'firm' | 'hard'; words: string } {
-  if (rate < band.from) return { kind: 'soft', words: 'soft' };
-  if (rate <= band.to) return { kind: 'in', words: 'in band' };
-  return rate <= 600 ? { kind: 'firm', words: 'firm' } : { kind: 'hard', words: 'hard' };
+  if (rate < band.from) return { kind: 'soft', words: 'outside your band' };
+  if (rate <= band.to) return { kind: 'in', words: 'in your band' };
+  return { kind: rate <= 600 ? 'firm' : 'hard', words: 'outside your band' };
 }
 
 function Row({ row, today, band, onOpen }: { row: LogRow; today: string; band: Band; onOpen: (id: string) => void }) {
@@ -26,7 +26,7 @@ function Row({ row, today, band, onOpen }: { row: LogRow; today: string; band: B
       <span className="wp-logbook__ac">{row.aircraft ?? 'Type not told'}<small>{[row.registration, row.callsign].filter(Boolean).join(' · ')}</small></span>
       <span className="wp-logbook__num">{row.blockMinutes === null ? <Dash why="not recorded" /> : blockText(row.blockMinutes)}</span>
       <span className="wp-logbook__num">{row.rate === null ? <Dash why="not recorded" /> : <>{numberText(row.rate)}<small>ft/min</small>
-        <span className="wp-band-mark" data-band={mark!.kind}>{mark!.words}</span></>}</span>
+        <span className="wp-band-mark" data-band={mark!.kind}>{mark!.kind === 'in' ? 'in band' : 'outside'}</span></>}</span>
       <Score score={row.landing} />
       <span className="wp-logbook__trail"><Icon name="chevron-right" /></span>
     </a>

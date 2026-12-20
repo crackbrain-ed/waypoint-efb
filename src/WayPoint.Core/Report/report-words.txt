@@ -135,6 +135,7 @@ anything
 app
 applies
 approach
+approaches
 apps
 are
 aren't
@@ -186,6 +187,7 @@ bool
 box
 brake
 briefing
+briefings
 broke
 brought
 browser
@@ -251,6 +253,7 @@ connections
 connects
 control
 controllers
+copied
 copies
 copy
 core
@@ -267,6 +270,7 @@ cruise
 current
 daily
 data
+date
 day
 days
 debrief
@@ -802,6 +806,7 @@ stats
 status
 stay
 stayed
+stays
 step
 steps
 still
@@ -922,6 +927,7 @@ varied
 vatsim
 version
 version's
+view
 vpilot
 wait
 waiting

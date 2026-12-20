@@ -6,6 +6,7 @@ import { createServer } from 'node:net';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { someApproaches } from '../src/testing/approaches.ts';
 import { sleep } from './edge.mjs';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..', '..');
@@ -240,6 +241,12 @@ const write = (...texts) => async (page) => {
 const atEnd = async (page) => {
   await page.evaluate("(() => { const down = () => { const s = document.querySelector('.wp-sheet'); s.scrollTop = s.scrollHeight; }; down(); addEventListener('resize', () => setTimeout(down, 100)); })()");
 };
+/** The logbook with its newest flight's debrief and the last approaches, which the example logbook has no recording for. */
+const booked = (name) => (page) => {
+  const view = fixture(`insights/${name}.json`);
+  view.home.latest = { ...fixture('debriefs/scored.json'), id: view.logbook[0].id };
+  return fed('start-recent.json', 'main h1', (s) => s, { '/api/insights/approaches': someApproaches(name === 'one' ? 1 : 10, name === 'one' ? 0 : 2), '/api/insights': view })(page);
+};
 export const views = [
   ['flight', async () => {}],
   ['flight-tools', async (page) => {
@@ -292,8 +299,10 @@ export const views = [
     place('Flows'), sheet('vPilot connect'))],
   ['flows-apps', then(place('Flows'), sheet('Add an app'))],
   ['flight-record', sheet('Flight record')],
-  ...['Flights', 'Insights', 'You', 'Aircraft', 'Airports and routes', 'Your evenings']
-    .map((t) => [`logbook-${t.split(' ')[0].toLowerCase()}`, then(place('Logbook'), tab(t))]),
+  ...['Flights', 'You', 'Aircraft', 'Airports', 'Evenings'].map((t) => [`logbook-${t.toLowerCase()}`, then(place('Logbook'), tab(t))]),
+  ['logbook-insights', then(booked('full'), place('Logbook'), tab('Insights'))],
+  ['logbook-insights-one', then(booked('one'), place('Logbook'), tab('Insights'))],
+  ['logbook-approach', then(booked('full'), place('Logbook'), tab('Insights'), tab('Approach, in depth'))],
   ['debrief', then(place('Logbook'), async (page) => {
     // The second row, not a loading one: the first is the example flight that is still flying.
     await page.until(`document.querySelectorAll('.wp-logbook__row:not([data-skeleton] *)').length > 1`, 'the logbook rows');

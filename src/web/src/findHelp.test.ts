@@ -1,11 +1,13 @@
 // "Where do I find it?" in every account sheet, the first run and the PIN: steps, a link that is https on the official
 // host, and a "can't find it?" line.
 import assert from 'node:assert/strict';
-import { test } from 'node:test';
+import { after, test } from 'node:test';
 import { findHelp, findHosts } from './findHelp.ts';
-import { act, render } from './testing/dom.ts';
+import { act, close, render } from './testing/dom.ts';
 import { openFlows } from './testing/flows.ts';
 import { load, loadSetup } from './testing/snapshots.ts';
+
+after(close);
 
 const tick = () => act(async () => {});
 

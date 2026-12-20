@@ -878,6 +878,12 @@ export interface LogRow {
   aircraft: string | null; registration: string | null; callsign: string | null; blockMinutes: number | null; rate: number | null;
   landing: ScoreSummary; flight: ScoreSummary; stable1000: boolean | null; stable500: boolean | null;
 }
+/** The last approaches, newest first (`GET /api/insights/approaches`). `leftOut`: newer flights without an approach to draw. */
+export interface ApproachesView { approaches: FlownApproach[]; leftOut: number }
+export interface FlownApproach {
+  id: string; date: string; from: string | null; to: string | null; aircraft: string | null; touchdownSpeedKt: number | null;
+  stable1000: boolean | null; stable500: boolean | null; flapsReason: Reason | null; gearReason: Reason | null; points: ApproachPoint[];
+}
 export type GoalId = 'stable' | 'rate' | 'descent' | 'pushback';
 export interface GoalChoice { id: GoalId; from: number | null; to: number | null }
 export interface GoalView extends GoalChoice { chosen: boolean; last: boolean[]; met: number; unjudged: number; try: Note | null }
