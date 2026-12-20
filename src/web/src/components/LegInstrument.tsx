@@ -140,8 +140,9 @@ function Climb({ view, type }: { view: Of<'climb'>; type: string | null }) {
       {here !== null && hereFt !== topFt && (
         <>
           <line className="ol-g-mark" x1="110" y1={here} x2="126" y2={here} />
-          <T x={104} y={label} strong mono end>{level(hereFt!)}</T>
-          <T x={104} y={label + 15} end>plan</T>
+          {/* In feet the figure is long: its unit goes to the line below, clear of the speed. */}
+          <T x={104} y={label} strong mono end>{level(hereFt!).replace(/ ft$/, '')}</T>
+          <T x={104} y={label + 15} end>{level(hereFt!).endsWith(' ft') ? 'ft, plan' : 'plan'}</T>
         </>
       )}
       {y !== null && (

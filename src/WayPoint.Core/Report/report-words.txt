@@ -62,7 +62,6 @@ Reconnect
 Refuel
 Refuelling
 Registrations
-Requested
 Restrictions
 Saving
 Selection
@@ -201,6 +200,7 @@ but
 button
 buttons
 by
+called
 calling
 calls
 callsign

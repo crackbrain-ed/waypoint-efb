@@ -1,4 +1,6 @@
 // What stands around the open leg: the boxes under it with what each leaves out, and the header's one line. Pure.
+import type { AheadItem } from './flightScreen.ts';
+import { fixItems } from './planScreen.ts';
 import { flightBand, type Band } from './flightBand.ts';
 import { flownType } from './wallpaperAircraft.ts';
 import { openLeg, runwayOf, type OpenLeg } from './openLeg.ts';
@@ -7,6 +9,7 @@ import type { AirportWeather, Snapshot } from './state.ts';
 import { formatTime, isAirline, isOnline, scenarioName } from './viewModel.ts';
 import { weatherCard, type Told, type WeatherCardView } from './weatherWords.ts';
 
+const MOST_AHEAD = 3;
 const departing = ['prepare', 'taxiOut'], arriving = ['cruise', 'descent', 'approach', 'taxiIn'];
 
 /** The airport whose weather matters now: the departure until take-off, none in the climb, the arrival from cruise on. */
@@ -53,6 +56,8 @@ export interface FlightPage {
   type: string | null;
   letterAt: string | null;
   weather: WeatherCardView | null;
+  /** The next waypoints, in the climb only. */
+  ahead: AheadItem[];
 }
 
 export const callsignOf = (s: Snapshot): string | null => s.flight?.plan?.callsign ?? s.flight?.values?.callsign?.value ?? null;
@@ -66,11 +71,13 @@ export function routeOf(s: Snapshot): string | null {
 export function flightPage(s: Snapshot, lost: boolean): FlightPage {
   const leg = openLeg(s, lost);
   const arrival = s.flight?.weather?.arrival;
+  const place = leg.leg === 'climb' && s.flight?.place && !('cantTell' in s.flight.place) ? s.flight.place : null;
   return {
     band: flightBand(s, lost), leg, callsign: callsignOf(s), route: routeOf(s),
     type: flownType(s.flight),
     letterAt: arrival?.source === 'atis' && arrival.at ? formatTime(arrival.at) : null,
     weather: legWeather(leg, s),
+    ahead: place ? fixItems({ ...place, upcoming: place.upcoming.filter((f) => !['TOC', 'TOD'].includes(f.ident)).slice(0, MOST_AHEAD) }).map(({ min, ...item }) => (lost ? item : { ...item, min })) : [],
   };
 }
 

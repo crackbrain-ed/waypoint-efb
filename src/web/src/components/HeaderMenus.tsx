@@ -35,7 +35,7 @@ export function MoreMenu({ onRecord, onCancel, onEnd, onFlows, queue, count, lis
         {waiting && <span className="wp-ask__later-count" data-for-you={waiting.forYou ? '' : undefined} aria-label={`${waiting.count} ${waiting.words}`}>{waiting.count}</span>}
       </button>
       <div className="wp-menu ol-more__menu" role="dialog" aria-label="More" id="more" hidden={!open}>
-        {asks && <button type="button" className="wp-menu__item" onClick={() => popups.toggle('ask-queue')}><Icon name="list" />Asks and steps in this flight</button>}
+        {asks && <button type="button" className="wp-menu__item" aria-haspopup="dialog" aria-expanded={popups.open === 'ask-queue'} aria-controls="ask-queue" onClick={() => popups.toggle('ask-queue')}><Icon name="list" />Asks and steps in this flight</button>}
         {onRecord && <button type="button" className="wp-menu__item" onClick={(e) => onRecord(button(e.currentTarget))}><Icon name="stages" />Flight record</button>}
         {onFlows && <button type="button" className="wp-menu__item" onClick={onFlows}><Icon name="flows" />Change the start order in Flows</button>}
         {(onCancel || onEnd) && <hr className="wp-menu__separator" />}
@@ -56,7 +56,9 @@ export interface NetworkActions {
 }
 
 /** The network as a state with what can be done about it, and one word while wayPoint is at it. */
-export function NetworkMenu({ status, icon, words, word, onTrack, onLeave, onBack, away }: NetworkActions & {
+export function NetworkMenu({ status, icon, words, word, onTrack, onLeave, onBack, away, early }: NetworkActions & {
+  /** The flight has not reached cruise yet. */
+  early: boolean;
   status: string; icon: string; words: string; word: string | null; away: boolean;
 }) {
   const popups = usePopup();
@@ -78,7 +80,7 @@ export function NetworkMenu({ status, icon, words, word, onTrack, onLeave, onBac
         {onBack && <button type="button" className="wp-menu__item" role="menuitem" onClick={act(onBack)}><Icon name="globe" />Reconnect</button>}
         {!away && (
           <button type="button" className="wp-menu__item" role="menuitem" disabled={!onLeave} onClick={onLeave ? act(onLeave) : undefined}>
-            <Icon name="headset" /><span>Step away from VATSIM{!onLeave && <small>Available in cruise</small>}</span>
+            <Icon name="headset" /><span>Step away from VATSIM{!onLeave && early && <small>Available in cruise</small>}</span>
           </button>
         )}
       </div>

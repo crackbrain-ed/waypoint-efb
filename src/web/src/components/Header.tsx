@@ -77,27 +77,31 @@ export function Header({ snapshot, toolsOpen, onTools, ticket, more, network }: 
 }) {
   if (!snapshot) return <header className="wp-app__header wp-flight-header" />;
   const { flight } = snapshot;
+  const { id, since } = networkOf(snapshot);
+  const { status, icon, words } = networkStates[id];
+  const early = !snapshot.stage.id || ['prepare', 'taxiOut', 'climb'].includes(snapshot.stage.id);
+  const mark = network && <NetworkMenu status={status} icon={icon} words={since ? `${words}, offline since ${formatTime(since)}` : words} away={!!flight?.away} early={early} {...network} />;
   const end = <HeaderEnd snapshot={snapshot} toolsOpen={toolsOpen} onTools={onTools} quiet={ticket} more={more} />;
   if (ticket) {
     return (
       <header className="wp-app__header wp-flight-header">
         <p className="wp-place"><span className="wp-place__name">Fly</span></p>
+        {/* The ticket says who is online; a time away has no other place than the mark. */}
+        {flight?.status === 'open' && flight.away && mark}
         {end}
       </header>
     );
   }
   const twin = twinLine(flight?.twin);
   const [callsign, route, meta] = [callsignOf(snapshot), routeOf(snapshot), headerMeta(snapshot)];
-  const { id, since } = networkOf(snapshot);
-  const { status, icon, words } = networkStates[id];
-  const menu = network && flight?.status === 'open' && (flight.network || flight.away);
+  const menu = flight?.status === 'open' && (flight.network || flight.away);
   return (
     <header className="wp-app__header wp-flight-header">
       <div className="wp-flight-header__stack">
         <div className="wp-flight-header__id">
           {callsign && <span className="wp-flight-header__callsign">{callsign}</span>}
           {(route || meta) && <span className="wp-flight-header__meta">{route && <b>{route}</b>}{route && meta && ' · '}{meta}</span>}
-          {menu ? <NetworkMenu status={status} icon={icon} words={since ? `${words}, offline since ${formatTime(since)}` : words} away={!!flight.away} {...network} /> : <NetworkBadge network={id} since={since} />}
+          {menu && mark ? mark : <NetworkBadge network={id} since={since} />}
           {/* While the pass is on the page, the button stands there. */}
           {!passShown(snapshot) && <ChartsButton snapshot={snapshot} small />}
         </div>

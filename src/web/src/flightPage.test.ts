@@ -4,6 +4,7 @@ import { after, beforeEach, test } from 'node:test';
 import { act, close, createElement, createRoot, document, media, render, source, window } from './testing/dom.ts';
 import { load } from './testing/snapshots.ts';
 import type { AskProps } from './askProps.ts';
+import type { Snapshot } from './state.ts';
 
 after(close);
 beforeEach(() => { media.phone = false; });
@@ -132,4 +133,65 @@ test('no part of the flight page puts markup in by itself', () => {
     const text = readFileSync(new URL(`./components/${file}.tsx`, import.meta.url), 'utf8');
     assert.doesNotMatch(text, /dangerouslySetInnerHTML|innerHTML|outerHTML|insertAdjacentHTML|\beval\(|new Function/, file);
   }
+});
+
+/** Off VATSIM without having chosen it, beside an ask of the core. */
+const offBeside = (): Snapshot => {
+  const s = load('vatsim-taxi-out-connect');
+  s.flight!.away = {
+    step: 'away', since: s.now, offline: true, callsign: 'WPT101', type: 'XTWN', here: null, online: null, observer: null, squawk: null,
+    mine: null, theirs: null, line: null, button: null, fileByHand: false, notSaved: false, byHand: false, unasked: true,
+  };
+  return s;
+};
+
+test('the card follows the header, and what waits behind it can be brought forward and back', () => {
+  const page = render(offBeside());
+  const [header, card] = [page.find('.wp-flight-header'), page.find('.ol-ask')];
+  assert.equal(header.nextElementSibling, card);
+  const now = () => page.all('.wp-ask-queue__item[data-state="current"] .wp-ask-queue__title').map((t) => t.textContent);
+  const title = () => page.text('.ol-ask__title');
+  const away = title();
+  assert.deepEqual(now(), [away]);
+  assert.match(page.text('.ol-ask .ol-ask__more'), /^1more for you$/);
+  page.click('.ol-ask .ol-ask__more');
+  page.click('.wp-ask-queue__item[data-state="later"] button');
+  assert.notEqual(title(), away);
+  assert.deepEqual(now(), [title()]);
+  page.click('.wp-ask-queue__item[data-state="later"] button');
+  assert.equal(title(), away);
+  page.unmount();
+});
+
+test('the list under More is opened by a trigger of its own, and Escape gives the focus back to More', () => {
+  const s = load('vatsim-taxi-out-connect');
+  s.flight!.quiet = true;
+  const page = render(s);
+  page.click('.ol-more');
+  const item = page.button('Asks and steps in this flight');
+  // A press on something that is no trigger closes what is open.
+  assert.deepEqual([item.getAttribute('aria-controls'), item.hasAttribute('aria-expanded')], ['ask-queue', true]);
+  page.click(item);
+  assert.equal(page.find('#ask-queue').hidden, false);
+  act(() => { document.dispatchEvent(new window.KeyboardEvent('keydown', { key: 'Escape', bubbles: true })); });
+  assert.equal(page.find('#ask-queue').hidden, true);
+  assert.ok(document.activeElement!.classList.contains('ol-more'));
+  page.unmount();
+});
+
+test('the next waypoints stand in the climb only, without the tops, and the wait for the aircraft is said', () => {
+  const route = (name: Parameters<typeof load>[0]) => {
+    const page = render(load(name));
+    const names = page.all('[aria-label="Route ahead"] .wp-ahead__name').map((n) => n.textContent);
+    page.unmount();
+    return names;
+  };
+  const fixes = load('vatsim-climb').flight!.place as { upcoming: { ident: string }[] };
+  const wanted = fixes.upcoming.map((f) => f.ident).filter((i) => i !== 'TOC' && i !== 'TOD').slice(0, 3);
+  assert.ok(wanted.length > 0);
+  assert.deepEqual(route('vatsim-climb'), wanted);
+  assert.deepEqual(route('vatsim-cruise'), []);
+  const waiting = render(load('resume-waiting'));
+  assert.match(waiting.all('[aria-live]').map((e) => e.textContent).join('|'), /Load your aircraft at the last position/);
+  waiting.unmount();
 });

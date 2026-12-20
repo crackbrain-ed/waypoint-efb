@@ -11,10 +11,10 @@ import type { AskId, AwayView } from './state.ts';
 export type AskPlace = { at: 'card' } | { at: 'step'; step: ChainId } | { at: 'mark'; word: string };
 
 /** Asks that a step of Dispatch holds while the ticket is up; the others are the pilot's own beside it. */
-const inTicket: Record<AskId | 'sim', boolean> = {
+const inTicket: Record<AskItem['id'], boolean> = {
   sim: true, startRest: true, startActiveSky: true, startMsfs: true, startVpilot: true, startPegasusApp: true,
   jumpseat: true, makePlan: true, submitFiling: true, loadAtOrigin: true, connect: true,
-  refreshPegasus: false, startPegasus: false, completePegasus: false, disconnect: false,
+  refreshPegasus: false, startPegasus: false, completePegasus: false, disconnect: false, away: false,
 };
 
 export function askPlace(item: AskItem, scenario: string | null | undefined, dispatching: boolean): AskPlace {

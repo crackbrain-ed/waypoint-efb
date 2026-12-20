@@ -5,6 +5,7 @@
 //   npm run test:responsive                       starts the built program on the example flight and checks everything
 //   npm run test:responsive -- --url http://127.0.0.1:9642   checks a program that already runs (first run done)
 //   npm run test:responsive -- --only flows,logbook --widths 390,1280 --shots <folder>
+//   npm run test:responsive -- --scheme light            the light theme
 //
 // The program is the one `dotnet.exe build` made (bin\x64\Debug); --exe names another.
 import { mkdirSync, writeFileSync } from 'node:fs';
@@ -39,6 +40,7 @@ let failed = 0;
 try {
   for (const [name, reach] of chosen(only)) {
     await page.size(1280, 800, false);
+    if (opt('scheme')) await page.send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-color-scheme', value: opt('scheme') }] });
     await page.go(program.url);
     await page.until(`!!document.querySelector('main h1')`, 'the page');
     await sleep(500);

@@ -119,6 +119,20 @@ test('the Connect step says who has the callsign, and before the countdown when 
   counting.unmount();
 });
 
+test('a skipped gate holds the apps: Start the apps anyway stands before the ask of the step, and the countdown\'s Stop says what it stops', () => {
+  const s = asking(during('vatsim-connect', 'filing'), 'connect', { state: 'closed' as never });
+  s.flight!.starting!.skipped = true;
+  s.flight!.asks = [{ ...s.flight!.asks![0], id: 'loadAtOrigin', state: 'current', title: 'Load the XTWN at XEXA', line: 'In MSFS.', countdown: null }];
+  const page = render(s);
+  assert.equal(say(page), 'You skipped the filing. Your apps have not started.');
+  assert.deepEqual(filled(page), ['Start the apps anyway']);
+  page.unmount();
+  const counting = render(asking(during('vatsim-connect', 'filing'), 'connect', { state: 'current', title: 'Connecting as XAMPLE1', line: 'Press Stop to connect yourself.', countdown: { round: 1, secondsLeft: 9 } }));
+  assert.ok(counting.button('Stop the countdown'));
+  assert.equal(counting.all('button').filter((b) => b.textContent === 'Stop').length, 1);
+  counting.unmount();
+});
+
 test('off VATSIM again while the apps are still held: the row says so, and the card has the way back', async () => {
   const off = (more: object = {}): Snapshot => {
     const s = during('vatsim-connected');
@@ -138,6 +152,13 @@ test('off VATSIM again while the apps are still held: the row says so, and the c
   assert.deepEqual(page.planned, [{ type: 'away', press: 'back' }]);
   page.update(off({ quiet: true }));
   assert.equal(page.all('#away').length, 0);
+  // Staying off raises no card: the mark stands in the ticket's header with the way back.
+  page.click('.ol-net');
+  page.click(page.button('Reconnect'));
+  await tick();
+  assert.equal(page.planned.length, 2);
+  page.update(off({ step: 'leaving', unasked: false, offline: false }));
+  assert.match(page.text('.wp-flight-header'), /Leaving/);
   page.unmount();
 });
 

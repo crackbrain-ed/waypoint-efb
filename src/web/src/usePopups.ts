@@ -91,8 +91,11 @@ export function usePopups(app: RefObject<HTMLDivElement | null>, asking: boolean
       if (event.key === 'Escape') {
         if (probe.pinned) probe.hide();
         else if (open && doc.getElementById(open)) {
+          // Opened from a menu that has closed since, the focus goes back to the menu's own button.
+          const from = [...doc.querySelectorAll<HTMLElement>(`[aria-controls="${open}"]`)].find((item) => !item.closest('[hidden]'))
+            ?? doc.getElementById(open)!.closest('.wp-anchor')?.querySelector<HTMLElement>('[aria-controls]');
           setOpen(null);
-          doc.querySelector<HTMLElement>(`[aria-controls="${open}"]`)?.focus();
+          from?.focus();
         } else if (sheet) {
           event.preventDefault();
           closeSheet();

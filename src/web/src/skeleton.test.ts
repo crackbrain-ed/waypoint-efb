@@ -237,10 +237,11 @@ test('the flight page draws the parts of screen 17, and nothing else of its own'
 test('every state has the shell of the design in its order, also when the stage is unknown', () => {
   for (const name of names) {
     const page = render(load(name));
-    const parts = shell(page.app);
+    // The card follows the header for Tab, and stands over the page.
+    const parts = shell(page.app).filter((p) => p !== 'aside.ol-ask');
     assert.deepEqual(parts.slice(0, 3), shell(frame('17 f7')).slice(0, 3), name);
     // After the page: what is read out, the layer a brought-up ask lies in, and the closed sheets.
-    assert.deepEqual(parts.slice(3).filter((p) => !/^(p\.wp-visually-hidden|div|aside\.wp-app__side|div\.wp-app__scrim|section\.wp-sheet|aside\.ol-ask)$/.test(p)), [], name);
+    assert.deepEqual(parts.slice(3).filter((p) => !/^(p\.wp-visually-hidden|div|aside\.wp-app__side|div\.wp-app__scrim|section\.wp-sheet)$/.test(p)), [], name);
     page.unmount();
   }
 });
