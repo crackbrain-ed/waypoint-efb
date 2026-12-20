@@ -48,6 +48,10 @@ test('what was not measured says it cannot tell, never a number', () => {
   assert.ok(text.touchdown.vitals.every((v) => v.state === 'unknown' && v.value === null && v.flag === 'Not recorded'));
   assert.equal(vital('cant-tell', 'landingRate').plan, "wayPoint didn't see the sim's touchdown values change.");
   assert.equal(vital('cant-tell', 'g').plan, 'This flight has no G reading.');
+  // A track that is there and can't be read is not said to be missing.
+  const unread = loadDebrief('cant-tell');
+  unread.figures.readable = false;
+  assert.doesNotMatch(JSON.stringify([debriefText(unread).times, debriefText(unread).touchdown]), /Not recorded/);
   assert.deepEqual(text.profile.facts.map((f) => f.at), [null, null]);
   assert.equal(text.evening, null, 'no Start was pressed');
   assert.match(text.sub, /^Recorded by itself · .* · block time not recorded$/);

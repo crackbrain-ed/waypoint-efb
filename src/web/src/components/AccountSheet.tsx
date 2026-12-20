@@ -193,7 +193,8 @@ function VpilotRow({ view, busy, connect }: { view: SetupView; busy: boolean; co
 }
 
 /** The airline's site: one address, no sign-in. The pilot books there in their own browser. */
-function AirlineRow({ view, busy, save, airline, chooseAirline, book }: {
+function AirlineRow({ view, busy, save, airline, chooseAirline, book, session, signIn }: {
+  session?: SessionState; signIn: (site: SessionSite) => void;
   view: SetupView; busy: boolean; save: (value: string) => Promise<boolean>; book: (on: boolean) => void;
   /** The airline the pilot flies for and the press that opens its choice; left out while wayPoint may not read it. */
   airline?: AirlineIdentity | null; chooseAirline?: () => void;
@@ -210,6 +211,7 @@ function AirlineRow({ view, busy, save, airline, chooseAirline, book }: {
   return (
     <Row id="vamsys" name="vAMSYS airline site" status={row.status} value={host} flows={toolOf('vamsys').flows} state={row.state} stateIcon={row.icon}>
       <div className="wp-conn__action">
+        {!missing && session === 'cantTell' && <SignIn site="vamsys" name="vAMSYS" words="Check sign-in" signIn={signIn} />}
         {!missing && (
           <button type="button" className="wp-button wp-button--ghost wp-button--sm" aria-controls="airline-edit" aria-expanded={typed !== null}
             aria-label="Change vAMSYS airline site" onClick={() => setTyped(typed === null ? view.airlineSite ?? '' : null)}>Change</button>
@@ -348,7 +350,7 @@ export function AccountSheet({ account, view, busy, sessions, save, set, send, s
         )}
         {account === 'vamsys' && (
           <AirlineRow view={view} busy={busy} save={(value) => save('vamsys', value)}
-            airline={airline} chooseAirline={chooseAirline} book={(on) => set('airline/window', on)} />
+            airline={airline} chooseAirline={chooseAirline} book={(on) => set('airline/window', on)} session={sessions?.vamsys} signIn={signIn} />
         )}
         {account === 'vatsim' && (
           <VatsimRow view={view} busy={busy} track={track} save={(value) => save('vatsim', value)} file={(on) => set('vatsim/window', on)}

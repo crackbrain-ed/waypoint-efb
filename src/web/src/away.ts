@@ -41,7 +41,7 @@ function ahead(s: Snapshot, away: AwayView): string {
   const next = atc?.next[0];
   const station = atc?.state === 'none' || atc?.state === 'ok' && !next ? 'No ATC seen online ahead'
     : next && next.minutes !== null ? `Next ATC ${next.callsign}, likely in ${durationText(next.minutes * 60000)}`
-      : next && next.distanceNm !== null ? `Next ATC ${next.callsign}, likely in ${formatNumber(next.distanceNm)} nm` : ['Next ATC: not known', atc?.why?.replace(/\.$/, '')].filter(Boolean).join(', ');
+      : next && next.distanceNm !== null ? `Next ATC ${next.callsign}, likely in ${formatNumber(next.distanceNm)} nm` : ['Next ATC: not known', atc?.why?.replace(/\.$/, '')].filter(Boolean).join('. ');
   return [away.here && `${away.here.callsign} is online where you are`, tod, station].filter(Boolean).join(' · ');
 }
 

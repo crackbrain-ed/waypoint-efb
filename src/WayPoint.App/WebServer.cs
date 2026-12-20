@@ -271,6 +271,7 @@ public static class WebServer
         app.MapPost("/api/sessions/{site}/sign-in", async (string site) => site switch
         {
             "vamsys" => Answer(await worker.SignInAsync(SessionSite.Vamsys)),
+            "vatsim" => Answer(await worker.SignInAsync(SessionSite.Vatsim)),
             _ => Refusal(CommandResult.UnknownSite),
         });
         if (setup is not null) SetupRoutes(app, setup, worker, apps, history, parts.RealWorld);

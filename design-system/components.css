@@ -3914,6 +3914,7 @@
   .wp-vital--lead .wp-vital__value { font-size: var(--type-figure-size); line-height: var(--type-figure-leading); }
   .wp-vital--lead .wp-vital__unit { font-size: var(--type-body-lg-size); }
   .wp-vital__flag {
+    white-space: normal;
     display: inline-flex;
     align-items: center;
     gap: var(--space-1);

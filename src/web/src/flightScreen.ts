@@ -82,7 +82,7 @@ const UNCHANGED = "wayPoint didn't see the sim's touchdown values change.";
 const UNREADABLE = "wayPoint can't read the recorded track.";
 
 /** Why a value a flight should have is not there: the line under it says more. */
-const NOT_RECORDED = { flag: 'Not recorded' };
+const recordedOr = (figures: { readable: boolean } | undefined) => ({ flag: figures && !figures.readable ? 'Not known' : 'Not recorded' });
 const NO_FUEL = "wayPoint doesn't read fuel yet";
 
 const NONE: ReadonlySet<string> = new Set();
@@ -91,6 +91,7 @@ export function flightScreen(s: Snapshot, lost: boolean, dismissed: ReadonlySet<
   const stage = screenStage(s);
   const flight = s.flight;
   const figures = flight?.figures;
+  const NOT_RECORDED = recordedOr(figures);
   const silent = s.sim.state === 'noData' && !waitingForFlight(s);
   const stale = lost || s.sim.state === 'paused' || silent;
   const staleSeconds = (Date.parse(s.now) - Date.parse(s.sim.since)) / 1000;
@@ -345,7 +346,7 @@ export function flightScreen(s: Snapshot, lost: boolean, dismissed: ReadonlySet<
           : unknown('onBlocks', 'On blocks', 'stand', unread("wayPoint didn't see the engines shut down on stand."), onMethod, NOT_RECORDED),
         between('blockTime', 'Block time', 'timer', offBlocksAt, onBlocksAt, 'From off blocks to on blocks.', "wayPoint didn't see both ends of it."),
         between('airTime', 'Air time', 'stage-cruise', takeOffAt, landedAt, 'From take-off to landing.', "wayPoint didn't see both ends of it."),
-        unknown('fuelUsed', 'Fuel used', 'fuel', unread(FUEL_UNPROVEN), "The sim's fuel is not shown as the aircraft's.", { flag: NO_FUEL }),
+        unknown('fuelUsed', 'Fuel used', 'fuel', unread(FUEL_UNPROVEN), "The sim's fuel is not shown as the aircraft's.", { flag: 'Not read yet' }),
         landingRate('landing', 'Landing'),
       );
       label = 'Since landing';
@@ -360,7 +361,7 @@ export function flightScreen(s: Snapshot, lost: boolean, dismissed: ReadonlySet<
       if (num('groundSpeed') !== null) vitals.push(groundSpeed());
       if (num('windFrom') !== null && num('windSpeed') !== null) vitals.push(wind());
       if (num('fuel') !== null) {
-        vitals.push(unknown('fuel', 'Fuel on board', 'fuel', FUEL_UNPROVEN, "The sim's fuel is not shown as the aircraft's.", { flag: NO_FUEL }));
+        vitals.push(unknown('fuel', 'Fuel on board', 'fuel', FUEL_UNPROVEN, "The sim's fuel is not shown as the aircraft's.", { flag: 'Not read yet' }));
       }
       if (flight) recordingRow();
       bar = { icon: 'plane', text: 'Nothing for you now.' };

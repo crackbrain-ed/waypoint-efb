@@ -35,7 +35,8 @@ export function Answer({ debrief }: { debrief: Debrief }) {
   const note = debrief.notes.find((n) => n.kind === 'try') ?? debrief.notes[0];
   const told = note ? noteText(note) : null;
   // Every value has one shape, told or not: a figure, or the icon and why there is none.
-  const figure = (text: string | null, none = 'Not recorded') => (
+  const unread = debrief.figures.readable ? 'Not recorded' : 'Not known';
+  const figure = (text: string | null, none = unread) => (
     <span className="wp-answer__value" data-state={text === null ? 'unknown' : undefined}>{text ?? <><Icon name="unknown" />{none}</>}</span>
   );
   return (
@@ -158,7 +159,7 @@ function Panels({ debrief, text, probe, onProbe, onMute, onCompare, comparing }:
             <div key={fact.name}>
               <dt>{fact.name}</dt>
               <dd data-state={fact.at ? undefined : 'unknown'}>
-                {fact.at ?? <><Icon name="unknown" />Not recorded</>}{fact.small && <small>{fact.small}</small>}
+                {fact.at ?? <><Icon name="unknown" />{debrief.figures.readable ? 'Not recorded' : 'Not known'}</>}{fact.small && <small>{fact.small}</small>}
               </dd>
             </div>
           ))}
