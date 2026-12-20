@@ -14,7 +14,9 @@ Feature page: https://crackbrain-ed.github.io/waypoint-efb/
 - **Or do it yourself.** **Book for me in vAMSYS** and **Generate the plan for me** are on at first; switch either off in Flows and you press the button.
 - **Limits.** wayPoint limits how often it asks each online service, and leaves one alone for a while after it refuses.
 - **Starts and closes your tools** in your order, what needs the sim only after MSFS is ready: MSFS 2024, Active Sky, vPilot, Pegasus and your own apps. It never starts GSX or Any2GSX. If wayPoint restarts while they still wait, it carries on by itself; if it stopped halfway, **Start the rest** starts what is missing. After MSFS closes, wayPoint counts down and asks Any2GSX, GSX, Active Sky, vPilot and Pegasus to close, unless you press **Keep them open**. It never forces one. This is on by default, also once for everyone who updates to 1.0.6; switch it off in Flows, **Add an app**.
-- **Follows the flight** from the sim: stage, checks against the plan, weather at both ends, times off and on blocks.
+- **Follows the flight** from the sim. The whole flight is one band from off blocks to on blocks; the leg you are on is open, with its values and what comes next.
+- **Weather in plain words** at both ends, from the ATIS on VATSIM or from Active Sky. What can't be read says why.
+- **Briefs.** A flight brief at the stand, an arrival brief from top of descent, a summary once you are parked. They hold the forecast for your destination and the storm and turbulence warnings on your route. wayPoint reads those from aviationweather.gov and sends it only your destination's airport code. **More**, **Briefing** switches between text and figures.
 - **ATC ahead.** On a VATSIM flight the flight page shows who is likely online where you are and next on your route, with the frequency. The sector outlines have no heights, so it always says "likely".
 - **ATC is calling you.** A controller's private message, your callsign in a controller's text on frequency, or a SELCAL shows on the flight page and as a Windows notification. So does losing the connection to VATSIM. It needs **Connect vPilot for me** in Flows. It does not hear voice and never replies. SELCAL needs a connection made with a code, which wayPoint does not pass by default.
 - **End a flight yourself.** A flight that can no longer be cancelled is ended on the flight page: **More**, **End this flight**. It is kept as incomplete. wayPoint presses nothing in MSFS, vPilot or Pegasus for it.
@@ -24,7 +26,7 @@ Feature page: https://crackbrain-ed.github.io/waypoint-efb/
 - **Charts.** Opens your route in Navigraph Charts, in your browser, with your own Navigraph account.
 - **Fly on from here.** In the debrief: opens the next leg from where you are parked, or with vAMSYS from where your airline has you. It picks the same aircraft where it fits.
 - **Keeps the PC awake** from Dispatch until 30 minutes after you park. The screen may still turn off. Switch it off in Settings.
-- **Logbook and Insights.** Every flight is recorded on your PC, with landing scores, trends and one thing to try next time. Your VATSIM history can be imported.
+- **Logbook and Insights.** Every flight is kept on your PC, with landing scores, your form over time, your last approaches side by side and one thing to try next time. Your VATSIM history can be imported.
 - **Phone and tablet.** The same page on your home network, behind a PIN.
 - **Windows notifications.** When wayPoint needs you, before it acts by itself, and when the flight is done. Each can be switched off in Settings.
 - **Events.** At the top of Fly: your airline's events from vAMSYS, and the VATSIM events at your airports. Your airline's events need **Book for me in vAMSYS** on.
@@ -48,6 +50,8 @@ No whole flight has been confirmed on the real sites yet. Confirmed there: wayPo
 **The features new in 1.0.6 have not been tried on a real flight yet.** Most of all that means **Step away**, which leaves and joins VATSIM in the air through vPilot, and whether a controller's message reaches wayPoint. Keep an eye on vPilot itself.
 
 **The fixes in 1.0.7 have not been confirmed with the real MSFS, vPilot or Pegasus yet.** **New in 1.0.8 and not tried for real either:** **Reconnect** through vPilot in the air, the jumpseat and the events on the real vAMSYS page, the new handling of Pegasus's beta page, and the filled-in form on GitHub.
+
+**New in 1.0.9 and not tried on a real flight yet:** the new flight page, the briefs with the forecast and the warnings, the weather from Active Sky, and the approach view with a real landing. All were tried with the example flight.
 
 ## Requirements
 
