@@ -144,7 +144,7 @@ export function awayBar(s: Snapshot): AwayBar | null {
     case 'filingUnknown': return { title: "Can't tell if the plan was filed.", line: 'VATSIM does not show it yet. wayPoint keeps looking.', main: look, others: [carryOn] };
     case 'back': {
       const online = !away.online ? "can't tell" : away.online.length === 0 ? 'nobody' : away.online.map((a) => `${a.callsign} ${a.frequency}`).join(', ');
-      return { title: back, line: `${back}. Check your squawk${away.squawk ? `: ${away.squawk} as last assigned` : ''}. Online here: ${online}.`, quiet: true };
+      return { title: back, line: `${back}.${away.filed ? ' wayPoint filed your flight plan again.' : ''} Check your squawk${away.squawk ? `: ${away.squawk} as last assigned` : ''}. Online here: ${online}.`, quiet: true };
     }
   }
 }

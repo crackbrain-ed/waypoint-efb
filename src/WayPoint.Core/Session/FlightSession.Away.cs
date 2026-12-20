@@ -46,6 +46,8 @@ public sealed record AwayView(string Step, DateTimeOffset Since, bool Offline, s
     public bool SeenFiled { get; init; }
     /// <summary>What Reconnect does when no plan is there: "files", "asks", "filed" (once already, not again) or "byHand".</summary>
     public string? IfGone { get; init; }
+    /// <summary>Back, with the plan wayPoint filed on this return attached.</summary>
+    public bool Filed { get; init; }
 }
 
 /// <summary>
@@ -581,6 +583,7 @@ public sealed partial class FlightSession
             Observer = step is AwayStep.Observer or AwayStep.ConnectedAs ? VPilotProtocol.IsCallsign(_away.StopAs) ? _away.StopAs : null
                 : step is >= AwayStep.Away and < AwayStep.Connecting && away.Unasked ? OtherCallsign(away, now) : null,
             SeenFiled = away.SeenFiled, IfGone = away.Unasked && step == AwayStep.Away ? IfGone(away) : null,
+            Filed = step == AwayStep.Back && away.FiledAt is not null && Network?.OwnPlan is not null,
             Unasked = away.Unasked, Quiet = away is { Unasked: true, Stayed: true } && step == AwayStep.Away, SinceUnknown = away.SinceUnknown,
             NoPlugin = away.Unasked && !OffVatsim.Knows(_link),
             Why = !away.Unasked ? null : _link is VPilotState.None ? "wayPoint's plugin is not attached to vPilot." : VPilotHandling.LinkLine(_link),

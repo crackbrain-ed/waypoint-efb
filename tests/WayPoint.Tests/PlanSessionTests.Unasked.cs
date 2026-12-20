@@ -161,6 +161,8 @@ public sealed partial class PlanSessionTests
         Feeds(NoPlan, 12);
         Assert.Empty(_jobs);
         Assert.Equal("filingUnknown", Step);
+        Feeds(Pilot(Filed with { FiledAt = null }), 2);
+        Assert.Equal(("back", true), (Step, Away!.Filed));
     }
 
     [Fact]
@@ -175,7 +177,7 @@ public sealed partial class PlanSessionTests
         Assert.Empty(_jobs);
         Assert.Equal(CommandResult.Ok, Press(AwayPress.Keep));
         Second();
-        Assert.Equal("back", Step);
+        Assert.Equal(("back", false), (Step, Away!.Filed));
     }
 
     [Fact]

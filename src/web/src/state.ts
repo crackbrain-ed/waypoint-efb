@@ -624,6 +624,8 @@ export interface AwayView {
   seenFiled?: boolean;
   /** What Reconnect does when no plan is there. */
   ifGone?: 'files' | 'asks' | 'filed' | 'byHand' | null;
+  /** Back, with the plan wayPoint filed on this return attached. */
+  filed?: boolean;
 }
 
 /** One message of a controller (WayPoint.Core/VPilot/AtcMessages.cs). */

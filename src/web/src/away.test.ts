@@ -134,6 +134,8 @@ test('a connection that ended says what is known, and asks to reconnect or stay 
   const looks = `${why} Reconnect connects vPilot as WPT101 and looks for your flight plan.`;
   const plain = `${looks} If it is gone, wayPoint files SimBrief's plan once.`;
   assert.deepEqual(words(dropped('away', { ifGone: 'files' })), ['Off VATSIM since 20:31Z', plain]);
+  assert.match(words(dropped('back', { filed: true }))[1], /wayPoint filed your flight plan again\./);
+  assert.doesNotMatch(words(dropped('back'))[1], /filed/);
   for (const [ifGone, says] of [['byHand', 'If it is gone, you file it yourself.'], ['filed', 'wayPoint has filed it once already and does not file it again.'],
     ['asks', "If there is none, wayPoint asks before it files SimBrief's plan."]] as const)
     assert.equal(words(dropped('away', { ifGone }))[1], `${looks} ${says}`);
