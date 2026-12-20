@@ -56,7 +56,7 @@ public static class BookingPageScript
           var HARMLESS = ['No alternate selected'];
           var NEVER = /cancel|rebook|jumpseat|pirep|claim/i;
 
-        """ + PageSigns.Robot + PageSigns.SignIn + """
+        """ + PageSigns.Robot + PageSigns.SignIn + PageSigns.Pilot + """
 
           var tidy = function (text) { return String(text || '').replace(/\s+/g, ' ').trim(); };
           var same = function (text, names) {
@@ -431,14 +431,15 @@ public static class BookingPageScript
             var choices = null;
             if (location.pathname.replace(/\/$/, '') === '/select') {
               var offered = all(document, 'button, a, input[type=submit], [role=button]').filter(function (el) {
-                return seen(el) && nameOf(el) && !NEVER.test(nameOf(el));
+                return seen(el) && nameOf(el) && !NEVER.test(nameOf(el)) && !el.closest('header.app-header');
               });
               choices = offered.length;
               if (!window.__waypointChoice) {
                 window.__waypointChoice = true;
                 document.addEventListener('click', function (e) {
                   var el = e.target && e.target.closest ? e.target.closest('button, a, input[type=submit], [role=button]') : null;
-                  var name = el ? nameOf(el) : '';
+                  // The header's button carries the pilot's own name.
+                  var name = el && !el.closest('header.app-header') ? nameOf(el) : '';
                   try { if (name && !NEVER.test(name)) sessionStorage.setItem(CHOSEN, name.slice(0, 60)); } catch (x) { }
                 }, true);
               }
@@ -459,7 +460,7 @@ public static class BookingPageScript
               }),
               from: short(r.from || listFrom()), passengers: figure(LABELS.passengers), level: figure(LABELS.level),
               alternate: figure(LABELS.alternate), aircraft: fleet.slice(0, 301).map(function (t) { return t.slice(0, 60); }),
-              chosen: short(chosen), choices: choices
+              chosen: short(chosen), choices: choices, pilot: command.do === 'list' ? pilot() : null
             };
           }
           var cut = function (t) { return t === null ? null : t.slice(0, 60); };
@@ -591,11 +592,12 @@ public static class BookingPageScript
                 Text(r, "from"), Text(r, "passengers"), Text(r, "level"), Text(r, "alternate"),
                 r.GetProperty("aircraft").EnumerateArray().Take(301).Select(a => Cut(a.GetString()!, Short)).ToList())
             {
-                // Optional: an older answer has neither.
+                // Optional: an older answer has none of them.
                 Chosen = r.TryGetProperty("chosen", out var c) && c.ValueKind == JsonValueKind.String && Cut(c.GetString()!, Short).Trim() is { Length: > 0 } name
                     ? name : null,
                 Choices = r.TryGetProperty("choices", out var n) && n.ValueKind == JsonValueKind.Number && n.TryGetInt32(out var count) && count >= 0
                     ? count : null,
+                Pilot = r.TryGetProperty("pilot", out var p) && p.ValueKind == JsonValueKind.String ? p.GetString() : null,
             };
         }
         // A missing name or another kind of value: the shape is wrong.

@@ -4,7 +4,7 @@ using WayPoint.Core.Aircraft;
 namespace WayPoint.Core.Booking;
 
 /// <summary>A jumpseat that was pressed and whose result is not known yet.</summary>
-/// <param name="At">By the PC's clock: only a reading begun after it counts.</param>
+/// <param name="At">By the PC's clock, for whoever reads the file.</param>
 public sealed record JumpseatPress(string Host, string Icao, DateTimeOffset At, string Step = "pressed");
 
 /// <summary>The one press, written down before the click and dropped once its result is known.</summary>

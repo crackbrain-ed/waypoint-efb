@@ -2,6 +2,7 @@ using System.Net;
 using System.Net.Http.Json;
 using System.Text.Json;
 using WayPoint.Core.Booking;
+using WayPoint.Core.Booking.Lists;
 using WayPoint.Core.Lock;
 using WayPoint.Core.Outside;
 
@@ -19,7 +20,10 @@ public sealed class JumpseatRoutesTests
         public readonly ScriptedPages Pages = new();
         /// <summary>Where vAMSYS has the pilot; null: it does not say. Submit moves them when it works.</summary>
         public volatile string? At = "XEXB";
-        public volatile bool Works = true, Known = true, SignedOut, SaysSo, Listless, Declines;
+        public volatile bool Works = true, Known = true, SignedOut, SaysSo, Listless, Declines, Slow;
+        /// <summary>The username in the page's header: the airline the site is open at.</summary>
+        public volatile string? Pilot = Mark;
+        public const string Mark = "MARK777";
         public volatile string? Message;
         public Action Pressing = () => { };
 
@@ -48,9 +52,9 @@ public sealed class JumpseatRoutesTests
             var now = At;
             return new
             {
-                ready = true, origin = 1, host = address.Authority, path = address.AbsolutePath, signIn = SignedOut, robot = false, done = !(pressed && Declines),
+                ready = true, origin = 1, host = address.Authority, path = address.AbsolutePath, signIn = SignedOut, pilot = Pilot, same = Pilot == Mark, robot = false, done = !(pressed && Declines),
                 // As the list is read.
-                listRead = true, more = false, pageSize = false, mark = "1", from = (string?)null,
+                listRead = !Slow, more = false, pageSize = false, mark = "1", from = (string?)null,
                 rows = now is null ? [] : new[]
                 {
                     new { to = "XEXD", from = now, flight = "XMP12", @operator = "Example Air", types = "XTWN", departs = "10:05", arrives = "12:05", duration = "2:00", days = "Daily", zones = new[] { "UTC" } },
@@ -70,6 +74,9 @@ public sealed class JumpseatRoutesTests
             await Host.Post("/api/airline/read", new { again = true });
             await For(async () => (await Host.Http.GetFromJsonAsync<JsonElement>("/api/airline/lists")).GetProperty("at").GetString(), "ready");
         }
+
+        /// <summary>The reading under way, or the next one, is there.</summary>
+        public Task Ready() => For(async () => (await Host.Http.GetFromJsonAsync<JsonElement>("/api/airline/lists")).GetProperty("at").GetString(), "ready");
 
         public async Task For(Func<Task<string?>> what, string at)
         {
@@ -114,6 +121,188 @@ public sealed class JumpseatRoutesTests
         Assert.DoesNotContain(a.Host.Log, l => l.Contains("airline.example"));
     }
 
+    [Theory]
+    [InlineData("OTHER42")]
+    [InlineData(null)]
+    public async Task Under_another_username_or_none_nothing_is_pressed_also_at_the_same_airport(string? pilot)
+    {
+        await using var a = await Airline.Open();
+        a.Pilot = pilot;
+        await a.Begin();
+        await a.Until("otherAirline");
+        Assert.Equal((0, "", true), (a.Submits, a.File, a.Windows.Single().Closed));
+        // The flights are read again, and the words stay.
+        await a.For(() => Task.FromResult(a.Pages.Windows.Count >= 3 ? "read" : null), "read");
+        await a.Ready();
+        Assert.Equal("otherAirline", (await a.View())!.Value.GetProperty("at").GetString());
+    }
+
+    [Fact]
+    public async Task Another_airline_at_the_press_itself_leaves_no_record()
+    {
+        await using var a = await Airline.Open();
+        a.Pressing = () => { if (a.Submits > 0) (a.Pilot, a.Declines) = ("OTHER42", true); };
+        await a.Begin();
+        await a.Until("otherAirline");
+        Assert.Equal("", a.File);
+    }
+
+    [Fact]
+    public async Task From_another_airport_than_Fly_showed_nothing_is_pressed()
+    {
+        await using var a = await Airline.Open();
+        a.At = "XEXC";
+        await a.Begin();
+        await a.Until("elsewhere");
+        Assert.Equal((0, "vAMSYS has you at XEXC, not XEXB, so wayPoint pressed nothing."), (a.Submits, (await a.View())!.Value.GetProperty("says").GetString()));
+        await a.For(async () => (await a.Host.State()).GetProperty("airlineAirport").GetProperty("icao").GetString(), "XEXC");
+        Assert.Equal("elsewhere", (await a.View())!.Value.GetProperty("at").GetString());
+    }
+
+    [Fact]
+    public async Task After_the_press_only_the_same_airlines_reading_tells_the_result()
+    {
+        await using var a = await Airline.Open();
+        a.Pressing = () => { if (a.Submits > 0) a.Pilot = "OTHER42"; };
+        await a.Begin();
+        await a.For(() => Task.FromResult(a.Submits == 1 ? "pressed" : null), "pressed");
+        a.Windows[0].Request.Hidden!();
+        await a.Until("unknown");
+        await a.Ready();
+        Assert.Equal(("unknown", "vAMSYS is open at another airline, or wayPoint can't tell which."), ((await a.View())!.Value.GetProperty("at").GetString(), (await a.View())!.Value.GetProperty("says").GetString()));
+        Assert.NotEqual("", a.File);
+        (a.Pressing, a.Pilot) = (() => { }, Airline.Mark);
+        await a.Read();
+        await a.Until("done");
+    }
+
+    [Fact]
+    public async Task Change_airline_drops_the_record()
+    {
+        await using var a = await Airline.Open();
+        a.Listless = true;
+        await a.Begin();
+        await a.For(() => Task.FromResult(a.Submits == 1 ? "pressed" : null), "pressed");
+        a.Windows[0].Request.Hidden!();
+        await a.Until("noAirport");
+        Assert.Equal(HttpStatusCode.Accepted, (await a.Host.Post("/api/airline/choose", new { })).Item1);
+        Assert.Equal("", a.File);
+        Assert.Null(await a.View());
+    }
+
+    [Fact]
+    public async Task The_window_the_pilot_looks_in_holds_back_the_reading_by_its_name_and_not_their_answer()
+    {
+        await using var a = await Airline.Open();
+        a.Listless = true;
+        await a.Begin();
+        await a.For(() => Task.FromResult(a.Submits == 1 ? "pressed" : null), "pressed");
+        a.Windows[0].Request.Hidden!();
+        await a.Until("noAirport");
+        await a.Host.Ok("/api/airline/open");
+        var (status, answer) = await a.Host.Post("/api/airline/read", new { again = true });
+        Assert.Equal((HttpStatusCode.Conflict, "window-open", "The vAMSYS window is open. Close it, then press Read vAMSYS again."),
+            (status, answer.Code(), answer.GetProperty("error").GetProperty("message").GetString()));
+        Assert.Equal((HttpStatusCode.Accepted, ""), await a.Press(notThrough: true));
+        Assert.Null(await a.View());
+    }
+
+    [Fact]
+    public async Task The_list_read_before_the_press_settles_nothing_when_the_new_reading_is_cut_short()
+    {
+        await using var a = await Airline.Open();
+        await a.Begin();
+        await a.For(() => Task.FromResult(a.Submits == 1 ? "pressed" : null), "pressed");
+        // The reading after the press does not come to its end.
+        a.Slow = true;
+        a.Windows[0].Request.Hidden!();
+        await a.Until("reading");
+        await a.Host.Ok("/api/airline/open");
+        await a.Host.Command((_, _) => true);
+        Assert.NotEqual("", a.File);
+        Assert.NotEqual("notDone", (await a.View())!.Value.GetProperty("at").GetString());
+    }
+
+    [Theory]
+    [InlineData("XEXA", "done")]
+    [InlineData("XEXB", "elsewhere")]
+    public async Task A_record_from_a_clock_that_ran_ahead_is_still_older_than_a_reading_now(string at, string says)
+    {
+        using var folder = new TempFolder();
+        string file;
+        await using (var first = await Airline.Open(folder))
+        {
+            first.Works = false;
+            await first.Begin();
+            await first.For(() => Task.FromResult(first.Submits == 1 ? "pressed" : null), "pressed");
+            file = first.File;
+        }
+        File.WriteAllText(file, """{"host":"airline.example","icao":"XEXA","at":"2099-01-10T10:00:00+00:00","step":"pressed"}""");
+        await using var a = await Airline.Open(folder, read: false);
+        a.At = at;
+        await a.Read();
+        await a.Until(says);
+        Assert.Equal("", a.File);
+    }
+
+    [Fact]
+    public async Task What_the_last_one_did_is_over_when_a_flight_starts()
+    {
+        await using var a = await Airline.Open();
+        await a.Begin();
+        await a.Until("done");
+        await a.Host.Ok("/api/flights", new { scenario = "vamsysOffline", from = "", to = "" });
+        Assert.Null(await a.View());
+    }
+
+    [Fact]
+    public async Task The_airline_is_compared_again_right_before_the_press()
+    {
+        await using var a = await Airline.Open();
+        var changed = 0;
+        a.Pressing = () =>
+        {
+            if (Interlocked.Exchange(ref changed, 1) != 0) return;
+            // Saved, and the word of it not there yet.
+            a.Host.Setup.Changed = () => { };
+            Task.Run(() => a.Host.Setup("airline", new { value = "other.example" })).Wait();
+        };
+        await a.Begin();
+        await a.For(() => Task.FromResult(a.Windows[0].Closed ? "closed" : null), "closed");
+        Assert.Equal((1, 0, ""), (changed, a.Submits, a.File));
+    }
+
+    [Fact]
+    public async Task The_username_is_nowhere_but_in_memory()
+    {
+        await using var a = await Airline.Open();
+        var seen = new List<string>();
+        async Task Look()
+        {
+            foreach (var path in new[] { "/api/state", "/api/airline/lists", "/api/events" }) seen.Add(await a.Host.Http.GetStringAsync(path));
+            seen.AddRange(a.Host.Log);
+            foreach (var file in Directory.GetFiles(a.Folder, "*", SearchOption.AllDirectories))
+                try { seen.Add(File.ReadAllText(file)); }
+                catch (IOException) { }
+        }
+        await Look();
+        a.Pressing = () => { if (a.Submits > 0) seen.Add(File.ReadAllText(a.File)); };
+        await a.Begin();
+        await Look();
+        await a.Until("done");
+        await Look();
+        a.Pilot = "OTHER42";
+        a.At = "XEXB";
+        await a.Read();
+        await a.Begin();
+        await a.Until("otherAirline");
+        await Look();
+        Assert.True(seen.Count > 20);
+        Assert.DoesNotContain(seen, t => t.Contains(Airline.Mark) || t.Contains("OTHER42"));
+        // Nor in a text made of what carries it.
+        Assert.DoesNotContain(Airline.Mark, new JumpseatAsk("XEXA", "XEXB", Airline.Mark) + "" + (ListLook.Checking(new("https://airline.example/")) with { Pilot = Airline.Mark }));
+    }
+
     [Fact]
     public async Task After_a_restart_there_is_no_second_press_before_vAMSYS_was_read()
     {
@@ -133,7 +322,9 @@ public sealed class JumpseatRoutesTests
         // "It did not go through" is taken only where the reading gave no airport.
         Assert.Equal((HttpStatusCode.Conflict, "nothing-to-show"), await a.Press(notThrough: true));
         await a.Read();
-        await a.Until("notDone");
+        // Nobody knows any more whose reading this is, so it is not said that the jumpseat did nothing.
+        await a.Until("elsewhere");
+        Assert.Equal("vAMSYS has you at XEXB, not XEXA.", (await a.View())!.Value.GetProperty("says").GetString());
         Assert.Equal("", a.File);
         await a.Begin();
         await a.For(() => Task.FromResult(a.Submits == 1 ? "pressed" : null), "pressed");
@@ -178,11 +369,13 @@ public sealed class JumpseatRoutesTests
     [Fact]
     public async Task What_vAMSYS_says_is_shown_and_never_kept()
     {
-        await using var a = await Airline.Open();
+        await using var a = await Airline.Open(outside: new OutsideCalls(null, new ManualClock(), _ => { }));
         (a.Works, a.Message) = (false, "<b>Invented</b> refusal");
         await a.Begin();
         await a.Until("refused");
         Assert.Equal("<b>Invented</b> refusal", (await a.View())!.Value.GetProperty("says").GetString());
+        // The next one is offered once wayPoint's own limit lets it out.
+        Assert.Equal(new ManualClock().GetUtcNow().AddMinutes(2), (await a.View())!.Value.GetProperty("until").GetDateTimeOffset());
         Assert.DoesNotContain(a.Host.Log, l => l.Contains("Invented"));
         Assert.DoesNotContain(Directory.GetFiles(a.Folder, "*.json", SearchOption.AllDirectories), f => File.ReadAllText(f).Contains("Invented"));
     }
@@ -295,8 +488,13 @@ public sealed class JumpseatRoutesTests
         Assert.Equal(HttpStatusCode.Accepted, (await a.Host.Post("/api/airline/show", new { })).Item1);
         Assert.Equal(3, window.Fronts);
         a.SignedOut = false;
+        await a.Until("openedAnew");
+        Assert.Equal((true, 0), (window.Closed, a.Submits));
+        await a.Ready();
+        await a.Begin();
         await a.Until("unknownPage");
-        Assert.Equal((4, false, 0), (window.Fronts, window.Closed, a.Submits));
+        window = a.Windows[^1];
+        Assert.Equal((1, false, 0), (window.Fronts, window.Closed, a.Submits));
         await a.Host.Post("/api/airline/read", new { again = true });
         Assert.True(window.Closed);
         await a.For(async () => await a.View() is null ? "gone" : "there", "gone");

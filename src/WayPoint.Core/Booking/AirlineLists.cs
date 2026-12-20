@@ -47,6 +47,10 @@ public sealed record ListLook(bool Ready, double Origin, string Path, bool SignI
     public string? Chosen { get; init; }
     /// <summary>How many airlines the choice page offers; null away from it.</summary>
     public int? Choices { get; init; }
+    /// <summary>The pilot's username at this airline. Personal: for comparing in memory, never logged, stored or shown.</summary>
+    public string? Pilot { get; init; }
+    /// <summary>Not the username, also where a look ends up in a text.</summary>
+    public override string ToString() => $"{nameof(ListLook)} {Path}";
 }
 
 public abstract record ListNext

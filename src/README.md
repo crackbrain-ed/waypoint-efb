@@ -501,6 +501,7 @@ dotnet.exe run --project src/WayPoint.App -- --sim fake --fixture tests/fixtures
 | `jumpseat-silent` | **Submit** gets no answer: 60 s, then the flights are read |
 | `jumpseat-refused` | vAMSYS refuses with a text |
 | `jumpseat-lost` | The box closes, nothing is said and nobody moved |
+| `jumpseat-airline` | The site is open at another airline since the list was read: nothing pressed |
 | `jumpseat-no-from` | After it the list names no airport: the page's message and menu say it |
 | `no-flight` | No such flight: stop |
 | `two-flights` | Two such flights: open one, it goes on |
@@ -538,7 +539,7 @@ Placed without a design frame (owner to confirm): the switch block on the vAMSYS
 
 ## Jumpseat in vAMSYS
 
-With **Book for me in vAMSYS** on, and vAMSYS read as having you at another airport than your aircraft, Fly's row offers **Jumpseat to XEXA** and **Another airport**. Only that press starts it. In a hidden window of its own wayPoint opens the route list, presses **Jumpseat**, finds the airport by its whole code in the picker, reads it back and presses **Submit** once; nothing else is ever pressed. The box must hold only what it is known to hold: any other text or field, a charge among them, means no press, and the window is shown.
+With **Book for me in vAMSYS** on, and vAMSYS read as having you at another airport than your aircraft, Fly's row offers **Jumpseat to XEXA** and **Another airport**. Only that press starts it. In a hidden window of its own wayPoint opens the route list, presses **Jumpseat**, finds the airport by its whole code in the picker, reads it back and presses **Submit** once; nothing else is ever pressed. It presses only where vAMSYS still has you at the airport and under the username the flights were read with: every airline has the same addresses, and only the username in the page's header tells them apart. The username is compared in memory and is in no file, log or answer. After a sign-in or an airline choice on the way nothing is pressed, and the flights are read again. The box must hold only what it is known to hold: any other text or field, a charge among them, means no press, and the window is shown.
 
 The press is written to `jumpseat.json` in the data folder before the click, and without it there is no click. Then the flights are read again: where that reading has you is the result. Until it is known, also after a restart, no second jumpseat is pressed. While it works, the other vAMSYS presses are refused. It has its own limit: 2 minutes apart, 6 an hour, 12 a day.
 

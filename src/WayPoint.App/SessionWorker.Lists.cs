@@ -6,7 +6,7 @@ using WayPoint.Core.Session;
 
 namespace WayPoint.App;
 
-public enum ListsResult { Ok, SetupNeeded, FlightOpen, ListsChanged, NothingToShow, WindowOpen, NotNow, Jumpseating, JumpseatOpen, NoAirport }
+public enum ListsResult { Ok, SetupNeeded, FlightOpen, ListsChanged, NothingToShow, WindowOpen, NotNow, VamsysOpen, Jumpseating, JumpseatOpen, NoAirport }
 
 /// <summary>Wires the reading of the airline's lists to the session's channel. One window per site.</summary>
 public sealed partial class SessionWorker
@@ -41,13 +41,14 @@ public sealed partial class SessionWorker
 
     private BookingSite? AirlineToRead() => _plans!.Setup.Settings.Airline is { } airline ? BookingSite.For(airline) : null;
 
-    /// <summary>Reading is refused with the switch off, while a flight is open while the booking window is, and while wayPoint jumpseats.</summary>
+    /// <summary>Reading is refused with the switch off, while a flight or the vAMSYS window is open, and while wayPoint jumpseats.</summary>
     private ListsResult MayRead(FlightSession session, out BookingSite site)
     {
         site = null!;
         if (_plans is not { Lists: not null } plans || !AirlinePages.Automatic(plans.Setup.Settings) || AirlineToRead() is not { } airline) return ListsResult.SetupNeeded;
         site = airline;
-        if (!session.CanStart || _plans.Booking?.Busy == true) return ListsResult.FlightOpen;
+        if (!session.CanStart) return ListsResult.FlightOpen;
+        if (_plans.Booking?.Busy == true) return ListsResult.VamsysOpen;
         return Jumpseating ? ListsResult.Jumpseating : ListsResult.Ok;
     }
 
@@ -81,7 +82,9 @@ public sealed partial class SessionWorker
     public Task<ListsResult> ChooseAirlineAsync() => Command((s, _) =>
     {
         var result = MayRead(s, out var site);
-        if (result == ListsResult.Ok) _plans!.Lists!.Choose(site, TakeVamsysWindow);
+        if (result != ListsResult.Ok) return result;
+        LeaveAirline(s);
+        _plans!.Lists!.Choose(site, TakeVamsysWindow);
         return result;
     });
 
@@ -108,7 +111,7 @@ public sealed partial class SessionWorker
     public Task<(ListsResult Result, string? Why)> ReadEventsAsync(bool again) => Command<(ListsResult, string?)>((s, _) =>
     {
         var result = MayRead(s, out var site);
-        if ((result == ListsResult.FlightOpen && s.CanStart) || (result == ListsResult.Ok && _plans!.Jumpseat?.Left == true)) return (ListsResult.WindowOpen, null);
+        if (result == ListsResult.VamsysOpen || (result == ListsResult.Ok && _plans!.Jumpseat?.Left == true)) return (ListsResult.WindowOpen, null);
         if (result != ListsResult.Ok) return (result, null);
         if (_plans is not { Events: { } events, Lists: { } lists } plans) return (ListsResult.SetupNeeded, null);
         if (plans.Sessions?.Busy(SessionSite.Vamsys) == true) return (ListsResult.WindowOpen, null);
