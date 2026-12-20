@@ -216,7 +216,7 @@ public sealed class JumpseatRoutesTests
         // The reading after the press does not come to its end.
         a.Slow = true;
         a.Windows[0].Request.Hidden!();
-        await a.Until("reading");
+        await a.Until("noAnswer");
         await a.Host.Ok("/api/airline/open");
         await a.Host.Command((_, _) => true);
         Assert.NotEqual("", a.File);
