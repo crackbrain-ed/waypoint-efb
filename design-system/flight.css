@@ -390,6 +390,10 @@ button.ol-chip:hover { background: var(--color-surface-raised); }
 .ol-pass__time .wp-icon { width: var(--icon-size-sm); height: var(--icon-size-sm); color: var(--color-text-muted); transform: none; }
 .ol-pass__time b { font-family: var(--font-mono); }
 .ol-pass .ol-values__grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+@container olpage (max-width: 560px) {
+  .ol-pass .ol-values__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .ol-pass .fx-pass__head { flex-wrap: wrap; row-gap: var(--space-1); }
+}
 .ol-pass .ol-values .wp-vital__value { font-size: var(--type-title-size); line-height: var(--type-title-leading); white-space: nowrap; }
 .ol-pass .ol-open__id { display: none; }
 /* the stub is its own column: inside it the gates are always one row over the open leg, which gets the pass's whole width */
