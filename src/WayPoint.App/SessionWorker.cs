@@ -558,6 +558,7 @@ public sealed partial class SessionWorker : IAsyncDisposable, ISessionCommands
             if (result == CommandResult.Ok) Started(s, now);
             // The list is for picking the flight: a reading still under way is not wanted any more.
             if (result == CommandResult.Ok) StopReading();
+            if (result == CommandResult.Ok) FlightAfterJumpseat(s);
             // The airline's page opens with the accepted Start, in the same command. A refused Start opens nothing.
             if (result == CommandResult.Ok && Tools.Airline(request.Scenario!) && s.FlightId is { } id
                 && s.OpenPlanPage(id) is { Address: { } address })

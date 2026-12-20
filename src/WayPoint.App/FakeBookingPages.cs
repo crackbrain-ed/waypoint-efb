@@ -18,13 +18,13 @@ namespace WayPoint.App;
 public sealed class FakeBookingPages(string folder, string mode, Func<DateTimeOffset> now, Action<string, DateTimeOffset> made) : IAsyncDisposable
 {
     public static readonly string[] Modes = ["ok", "signed-out", "choose-airline", "booked", "elsewhere", "no-flight", "two-flights",
-        "no-aircraft", "two-aircraft", "time-jumps", "no-zone", "no-network", "callsign", "not-ready", "refused", "no-button",
+        "no-aircraft", "two-aircraft", "time-jumps", "no-zone", "no-network", "callsign", "other-airline", "not-ready", "refused", "no-button",
         "changed", "silent", "robot", "signed-out-later", "no-answer",
         // For reading the airline's lists.
         "two-pages", "no-flights", "list-changed", "very-long", "no-from", "no-list-zone", "fleet-booked", "no-times",
         // For the jumpseat, which "elsewhere" offers as the real page does.
         "jumpseat-none", "jumpseat-two", "jumpseat-slow", "jumpseat-charge", "jumpseat-field", "jumpseat-submits", "jumpseat-booked",
-        "jumpseat-no-button", "jumpseat-there", "jumpseat-silent", "jumpseat-refused", "jumpseat-lost", "jumpseat-no-from"];
+        "jumpseat-no-button", "jumpseat-there", "jumpseat-silent", "jumpseat-refused", "jumpseat-lost", "jumpseat-no-from", "jumpseat-airline"];
 
     private const string Center = "/phoenix/flight-center";
     private const string Number = "778899";
@@ -39,6 +39,8 @@ public sealed class FakeBookingPages(string folder, string mode, Func<DateTimeOf
     private volatile bool _signedIn, _chosen, _human;
     /// <summary>The invented airline chosen on the choice page; its flights carry it as their operator.</summary>
     private volatile string _airline = "Example Air";
+    /// <summary>The pilot's username in the header: another one at each airline.</summary>
+    private string Pilot => mode is "jumpseat-airline" or "other-airline" && Volatile.Read(ref _lists) > 1 || _airline != "Example Air" ? "EXB0001" : "EXA0000";
     /// <summary>Ends the answers that are never given, so the listener can go.</summary>
     private readonly CancellationTokenSource _gone = new();
 
@@ -140,6 +142,7 @@ public sealed class FakeBookingPages(string folder, string mode, Func<DateTimeOf
         var away = mode == "elsewhere" || mode.StartsWith("jumpseat", StringComparison.Ordinal);
         // Nothing on the page says the airport once the jumpseat is made.
         var columns = mode != "no-from" && !(mode == "jumpseat-no-from" && _landed is not null);
+        if (mode is "jumpseat-airline" or "other-airline") Interlocked.Increment(ref _lists);
         // "there": the pilot was moved since the list was read first.
         var here = _landed ?? (!away || (mode == "jumpseat-there" && Interlocked.Increment(ref _lists) > 1) ? "XEXA" : "XEXC");
         string Row(string number, string to, string departs = "10:05") =>
@@ -391,6 +394,7 @@ public sealed class FakeBookingPages(string folder, string mode, Func<DateTimeOf
             }, true);
             """;
         var html = File.ReadAllText(Path.Combine(folder, file));
+        html = html.Replace("{header}", File.ReadAllText(Path.Combine(folder, "header.html")).Replace("{pilot}", Pilot));
         foreach (var (mark, value) in values) html = html.Replace(mark, value);
         html = html.Replace("{script}", $"<script nonce=\"{nonce}\">{record}\n{script}</script>");
         context.Response.Headers.ContentSecurityPolicy =

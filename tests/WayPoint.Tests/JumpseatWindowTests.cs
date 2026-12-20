@@ -26,7 +26,7 @@ public sealed class JumpseatWindowTests : IPageWindowHost, IPageWindow, IJumpsea
     public JumpseatWindowTests()
     {
         _window = new(this, _clock, s => s, _log.Add);
-        _window.Begin(BookingSite.For(AirlineSite.Parse("airline.example")!), "XEXA", this);
+        _window.Begin(BookingSite.For(AirlineSite.Parse("airline.example")!), JumpseatStepsTests.Ask, this);
     }
 
     public Func<bool> MayShow { get; set; } = () => true;
@@ -140,13 +140,13 @@ public sealed class JumpseatWindowTests : IPageWindowHost, IPageWindow, IJumpsea
     public async Task The_window_comes_forward_for_the_pilot_and_goes_away_again()
     {
         var page = _look;
-        _look = _look with { SignIn = true };
-        await Look(1);
+        _look = _look with { Robot = true };
+        await Look(6);
         Assert.Equal((1, 0), (_fronts, _hides));
         _look = page;
         await Look(1);
         Assert.Equal((1, 1), (_fronts, _hides));
-        Assert.Equal([JumpseatAt.SignedOut, JumpseatAt.Working], _steps);
+        Assert.Equal([JumpseatAt.RobotCheck, JumpseatAt.Working], _steps);
     }
 
     [Fact]
@@ -159,6 +159,34 @@ public sealed class JumpseatWindowTests : IPageWindowHost, IPageWindow, IJumpsea
         Assert.Empty(_did);
         _window.Stop();
         Assert.True(_closed);
+    }
+
+    [Theory]
+    [InlineData("""{"done":false,"same":false,"at":"XEXC"}""", JumpseatAt.OtherAirline, null)]
+    [InlineData("""{"done":false,"same":true,"at":"XEXC"}""", JumpseatAt.Elsewhere, "XEXC")]
+    [InlineData("""{"done":false,"same":true,"at":"XEXB"}""", JumpseatAt.UnknownPage, null)]
+    public async Task Why_the_script_did_not_click_is_told(string answer, JumpseatAt at, string? found)
+    {
+        _answer = answer;
+        await Look(5);
+        Assert.Equal((new JumpseatOver(at, false, Found: found), at == JumpseatAt.UnknownPage ? 1 : 0), (_over, _fronts));
+    }
+
+    [Fact]
+    public async Task To_leave_the_window_closes_none_at_work()
+    {
+        await Look(5);
+        _window.Leave();
+        Assert.Equal((true, false), (_window.Busy, _closed));
+        _look = JumpseatStepsTests.List with { Arrived = "XEXA", Menu = "XEXA" };
+        await Look(1);
+        Assert.Equal(new JumpseatOver(JumpseatAt.Reading, true, true), _over);
+        // The one left for the pilot goes.
+        var left = new JumpseatWindowTests();
+        left._look = left._look with { Known = false };
+        await left.Look(15);
+        left._window.Leave();
+        Assert.Equal((false, true), (left._window.Left, left._closed));
     }
 
     [Fact]

@@ -18,7 +18,7 @@ const read = { does: 'read', words: 'Read vAMSYS again' } as const;
 const look = { does: 'look', words: 'Look at vAMSYS' } as const;
 
 /** While one of these stands the offer of the row may stand beside it. */
-export const jumpseatOver = (view: JumpseatView | undefined) => !view || view.at === 'done' || view.at === 'alreadyThere';
+export const jumpseatOver = (view: JumpseatView | undefined) => !view || ['done', 'alreadyThere', 'elsewhere', 'otherAirline', 'openedAnew'].includes(view.at);
 
 /** @param here Where vAMSYS has the pilot, as read last. */
 export function jumpseatSays(view: JumpseatView, here: string | null, airline: string, now: string): JumpseatSays {
@@ -29,19 +29,22 @@ export function jumpseatSays(view: JumpseatView, here: string | null, airline: s
   const again = { does: 'jumpseat' as const, words: 'Try again' };
   const states: Record<JumpseatAt, JumpseatSays> = {
     working: { words: readingWords('jumpseat', to), reads: true, presses: [{ does: 'show', words: 'Show the window' }] },
-    signedOut: { words: 'You are not signed in to vAMSYS. Sign in in the window: wayPoint goes on by itself after that.', presses: [{ does: 'show', words: 'Sign in to vAMSYS' }] },
+    signedOut: { words: 'You are not signed in to vAMSYS. Sign in in the window: wayPoint reads your flights again after that.', presses: [{ does: 'show', words: 'Sign in to vAMSYS' }] },
     robotCheck: { words: 'vAMSYS asks whether you are a person. Answer it in the window; wayPoint goes on by itself.', presses: [{ does: 'show', words: 'Open the window' }] },
     chooseAirline: { words: 'vAMSYS asks which airline.', presses: [{ does: 'show', words: 'Choose the airline' }] },
     reading: { words: readingWords('whereabouts'), reads: true, presses: [] },
     noAnswer: { words: `wayPoint pressed Submit and vAMSYS has not answered. ${readingWords('whereabouts')}`, reads: true, presses: [] },
     done: { words: `vAMSYS has you at ${to} now.`, presses: [] },
     notDone: { words: `vAMSYS still has you at *${here ?? "can't tell"}*. The jumpseat did not go through.`, presses: [...jumpseat, look] },
-    refused: { words: 'vAMSYS says: ', as: view.says ?? "can't tell", presses: [look] },
+    refused: { words: 'vAMSYS says: ', as: view.says ?? "can't tell", presses: [...jumpseat, look, read, { does: 'another', words: 'Another airport' }] },
     unknown: {
       words: `wayPoint pressed Submit but could not read where vAMSYS has you now. It will not press again before it knows.`,
       as: view.says && ` ${view.says}`, presses: [read, look],
     },
     noAirport: { words: 'vAMSYS does not say where you are. Look there before you jumpseat again.', presses: [look, { does: 'notThrough', words: 'It did not go through' }] },
+    otherAirline: { words: "vAMSYS is open at another airline, or wayPoint can't tell which, so it pressed nothing. It reads your flights again.", presses: [] },
+    openedAnew: { words: 'vAMSYS was opened for an airline anew, so wayPoint pressed nothing. Check the airport and press again.', presses: [] },
+    elsewhere: { words: '', as: view.says, presses: [] },
     alreadyThere: { words: `vAMSYS has you at ${to} already.`, presses: [] },
     notOffered: { words: `vAMSYS offers no jumpseat to ${to}. ${airline} may not serve it.`, presses: [{ does: 'another', words: 'Another airport' }, { does: 'look', words: 'Open vAMSYS' }] },
     several: { words: `vAMSYS shows more than one ${to}. Pick it in the window and press Submit there.`, presses: [read] },

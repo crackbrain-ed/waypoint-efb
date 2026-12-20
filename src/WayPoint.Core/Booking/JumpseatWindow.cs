@@ -5,7 +5,8 @@ namespace WayPoint.Core.Booking;
 /// <param name="Pressed">Submit was pressed, or nobody can tell that it was not.</param>
 /// <param name="Proof">The page's message and its menu both named the asked airport after the press.</param>
 /// <param name="Message">What vAMSYS said to the press, for the pilot only.</param>
-public sealed record JumpseatOver(JumpseatAt At, bool Pressed, bool Proof = false, string? Message = null);
+/// <param name="Found">Where vAMSYS has the pilot, when that is not where they pressed from.</param>
+public sealed record JumpseatOver(JumpseatAt At, bool Pressed, bool Proof = false, string? Message = null, string? Found = null);
 
 /// <summary>What a jumpseat tells of itself.</summary>
 public interface IJumpseatTold
@@ -26,12 +27,12 @@ public sealed class JumpseatWindow(IPageWindowHost host, TimeProvider clock, Fun
 {
     public static readonly TimeSpan Every = TimeSpan.FromMilliseconds(500);
 
-    private sealed class Running(string icao, BookingSite to, IJumpseatTold told)
+    private sealed class Running(JumpseatAsk ask, BookingSite to, IJumpseatTold told)
     {
-        public readonly string Icao = icao;
+        public readonly JumpseatAsk Ask = ask;
         public readonly BookingSite To = to;
         public readonly IJumpseatTold Told = told;
-        public readonly JumpseatSteps Steps = new(icao, new BookingLimits());
+        public readonly JumpseatSteps Steps = new(ask, new BookingLimits());
         public readonly CancellationTokenSource Stop = new();
         public readonly SemaphoreSlim One = new(1, 1);
         public IPageWindow? Window;
@@ -60,11 +61,11 @@ public sealed class JumpseatWindow(IPageWindowHost host, TimeProvider clock, Fun
     /// <summary>When wayPoint's own limit lets the page be opened; null: now.</summary>
     public (string Words, DateTimeOffset At)? Until(BookingSite airline) => host.Until(site(airline).Start);
 
-    public void Begin(BookingSite airline, string icao, IJumpseatTold told)
+    public void Begin(BookingSite airline, JumpseatAsk ask, IJumpseatTold told)
     {
         Stop();
         Running running;
-        lock (_gate) running = _running = new(icao, site(airline), told);
+        lock (_gate) running = _running = new(ask, site(airline), told);
         // Outside the gate: it may report the end at once.
         var window = host.Open(new(PageTitles.Jumpseat, running.To.Start, running.To.Rules, JumpseatPageScript.Source, () => PilotClosed(running)),
             end => WindowEnded(running, end));
@@ -89,6 +90,16 @@ public sealed class JumpseatWindow(IPageWindowHost host, TimeProvider clock, Fun
             running.Shown = true;
             running.Window?.Front();
             return true;
+        }
+    }
+
+    /// <summary>Closes the window left open for the pilot. One at work stays.</summary>
+    public void Leave()
+    {
+        lock (_gate)
+        {
+            _left?.Window?.Close();
+            _left = null;
         }
     }
 
@@ -170,7 +181,7 @@ public sealed class JumpseatWindow(IPageWindowHost host, TimeProvider clock, Fun
         try
         {
             if (!Current(running)) return;
-            var answer = await window.AskAsync(JumpseatPageScript.Look(running.Icao), acts: false);
+            var answer = await window.AskAsync(JumpseatPageScript.Look(running.Ask), acts: false);
             if (!Current(running)) return;
             var look = answer?.Json is { } json ? JumpseatPageScript.Parse(json) : answer is { Check: true } ? JumpseatLook.Checking(answer.Address) : null;
             if (look is { Ready: true } && answer?.Address is { } at && SessionOf(look, at) is { } state && state != running.Session)
@@ -190,7 +201,7 @@ public sealed class JumpseatWindow(IPageWindowHost host, TimeProvider clock, Fun
                     window.Go(running.To.Start);
                     break;
                 case JumpseatNext.Stop stop:
-                    Finish(running, new(stop.At, false), stop.Show);
+                    Finish(running, new(stop.At, false, Found: stop.Found), stop.Show);
                     return;
                 case JumpseatNext.Answered answered:
                     Finish(running, new(answered.InTime ? JumpseatAt.Reading : JumpseatAt.NoAnswer, true, answered.Proof, answered.Message));
@@ -212,7 +223,7 @@ public sealed class JumpseatWindow(IPageWindowHost host, TimeProvider clock, Fun
     {
         // The same page, its box and the picker, read back once more. Only then is the press written down, and only then made:
         // the script looks at all of it again in the same breath as the click.
-        var check = await window.AskAsync(JumpseatPageScript.Act("check", running.Icao, press.Look), acts: false, press.Document);
+        var check = await window.AskAsync(JumpseatPageScript.Act("check", running.Ask, press.Look), acts: false, press.Document);
         if (!Current(running)) return;
         if (check?.Json is not { } fits || !BookingPageScript.Done(fits))
         {
@@ -227,11 +238,12 @@ public sealed class JumpseatWindow(IPageWindowHost host, TimeProvider clock, Fun
         }
         running.Steps.Pressing(press.Look);
         PageAnswer? answer = null;
-        try { answer = await window.AskAsync(JumpseatPageScript.Act("press", running.Icao, press.Look), acts: true, press.Document); }
+        try { answer = await window.AskAsync(JumpseatPageScript.Act("press", running.Ask, press.Look), acts: true, press.Document); }
         // Whether it was clicked can't be told then, so it counts as pressed.
         finally { running.Steps.PressMade(clock.GetUtcNow()); }
-        if (answer?.Json is { } said && JumpseatPageScript.NotClicked(said))
-            Finish(running, new(JumpseatAt.UnknownPage, false), show: true);
+        if (answer?.Json is not { } said || !JumpseatPageScript.NotClicked(said)) return;
+        var why = JumpseatPageScript.WhyNot(said, running.Ask);
+        Finish(running, new(why.At, false, Found: why.Found), why.Show);
     }
 
     /// <summary>A change of where it stands. The window is shown while the pilot is needed, and put away once wayPoint goes on.</summary>

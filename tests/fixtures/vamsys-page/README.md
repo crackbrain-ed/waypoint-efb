@@ -7,7 +7,7 @@ pages of our own making proves nothing.
 Served by `FakeBookingPages` on the fake source only, on 127.0.0.1. Their content is invented,
 and they load nothing from anywhere. `--book-page` picks the case: `ok`, `signed-out`, `choose-airline`,
 `booked`, `elsewhere`, `no-flight`, `two-flights`, `no-aircraft`, `two-aircraft`, `time-jumps`, `no-zone`, `no-network`,
-`callsign`, `not-ready`, `refused`, `no-button`, `changed`, `silent`, `robot` (an invented robot check first),
+`callsign`, `other-airline` (as `jumpseat-airline` below), `not-ready`, `refused`, `no-button`, `changed`, `silent`, `robot` (an invented robot check first),
 `signed-out-later` (the form asks for a sign-in once) or `no-answer` (the route list never answers).
 
 For reading the airline's lists: `two-pages` (a page size and a next page), `no-flights`, `list-changed` (another
@@ -16,7 +16,11 @@ time, one with the callsign of another that has one).
 
 For the jumpseat (`jumpseat.html`, the box as seen on 20 December 2026): `elsewhere` goes the whole way; `jumpseat-none`,
 `jumpseat-two`, `jumpseat-slow`, `jumpseat-charge`, `jumpseat-field`, `jumpseat-submits`, `jumpseat-booked`, `jumpseat-no-button`,
-`jumpseat-there`, `jumpseat-silent`, `jumpseat-refused` (the message's look is a guess), `jumpseat-lost` and `jumpseat-no-from`.
+`jumpseat-there`, `jumpseat-silent`, `jumpseat-refused` (the message's look is a guess), `jumpseat-lost`, `jumpseat-no-from` and
+`jumpseat-airline` (the site is open at another airline since the list was read, with the same flights and airport).
+
+`header.html` is the real header as seen on the same day: the pilot's username at the airline, twice, beside their name. The
+other words like a username in it and in the side menu are there to be left alone. On the real booking form the header was not looked at.
 
 The one flight is XEXA to XEXB in X-EXMP (type XTWN). On the Start screen type those, and a departure time later today.
 

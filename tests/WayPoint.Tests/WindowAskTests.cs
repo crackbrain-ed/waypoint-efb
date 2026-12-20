@@ -51,6 +51,7 @@ public sealed class WindowAskTests
     [InlineData(BookingAt.Differs, "Look at the form")]
     [InlineData(BookingAt.SeveralAircraft, "Choose the aircraft")]
     [InlineData(BookingAt.NotPressed, null)]
+    [InlineData(BookingAt.OtherAirline, "Look at vAMSYS")]
     [InlineData(BookingAt.Limited, "Open vAMSYS again")]
     [InlineData(BookingAt.NoPlanYet, null)]
     [InlineData(BookingAt.Closed, "Open vAMSYS again")]
@@ -71,6 +72,9 @@ public sealed class WindowAskTests
         Assert.Equal("vAMSYS asks which airline. Press Choose the airline: wayPoint goes on by itself after that.", Booking(BookingAt.ChooseAirline).Line);
         Assert.Equal("Press Fill in SimBrief: wayPoint fills in its form with this flight.",
             Making(null).Line);
+        // The press of this flight was recorded and not made: another try is offered.
+        Assert.Equal("vAMSYS is open at another airline than the one you picked this flight from, so wayPoint did not press. Press Look at vAMSYS, change the airline there, then press Try again.",
+            Booking(BookingAt.OtherAirline, true).Line);
         Assert.Equal("vAMSYS's page is closed. Press Open vAMSYS again to go on.", Booking(BookingAt.Closed).Line);
         Assert.Equal("SimBrief's page is closed. Press Open SimBrief again to go on, or I've generated it if the plan is made.", Making(MakingAt.Closed).Line);
     }

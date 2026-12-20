@@ -15,6 +15,8 @@ public enum JumpseatAt
     Done, NotDone, Refused,
     // Pressed, and nothing says what came of it.
     Unknown, NoAirport,
+    // Nothing was pressed, and the flights are read again: the page is not where the pilot pressed for.
+    OtherAirline, OpenedAnew, Elsewhere,
     // Nothing was pressed.
     AlreadyThere, NotOffered, Several, BookingOpen, NoButton, UnknownPage, NotLoaded, NotSaved, Limited, NoWindow,
 }
@@ -22,12 +24,21 @@ public enum JumpseatAt
 /// <summary>What Fly says of the jumpseat.</summary>
 public sealed record JumpseatView(JumpseatAt At, string Icao)
 {
-    /// <summary>The limit's words, or vAMSYS's own message. Held in memory only: never logged or stored.</summary>
+    /// <summary>The limit's words, where vAMSYS has the pilot instead, or vAMSYS's own message. Held in memory only: never logged or stored.</summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public string? Says { get; init; }
     /// <summary>wayPoint's own limit lets no jumpseat out before this.</summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public DateTimeOffset? Until { get; init; }
+}
+
+/// <summary>What the pilot pressed for, as Fly showed it.</summary>
+/// <param name="From">Where the airline's flights list had them.</param>
+/// <param name="Pilot">Their username at that airline, as read with the list; null: not readable, and then nothing is pressed.
+/// Personal: for the page to compare, never logged, stored or shown.</param>
+public sealed record JumpseatAsk(string Icao, string From, string? Pilot)
+{
+    public override string ToString() => Icao;
 }
 
 /// <summary>What is to be done after a look at the page.</summary>
@@ -40,21 +51,26 @@ public abstract record JumpseatNext
     /// <summary>Open the start address again.</summary>
     public sealed record Reopen : JumpseatNext;
     /// <param name="Show">The window is for the pilot now.</param>
-    public sealed record Stop(JumpseatAt At, bool Show = false) : JumpseatNext;
+    public sealed record Stop(JumpseatAt At, bool Show = false) : JumpseatNext
+    {
+        /// <summary>Where vAMSYS has the pilot instead.</summary>
+        public string? Found { get; init; }
+    }
     /// <summary>The page has answered the press, or not in time.</summary>
     /// <param name="Proof">Its message and its menu both name the asked airport.</param>
     public sealed record Answered(bool InTime, bool Proof, string? Message) : JumpseatNext;
 }
 
 /// <summary>One jumpseat as pure looks: it has no clock and no IO. Each act is made once, and after the press there is none.</summary>
-public sealed class JumpseatSteps(string icao, BookingLimits limits)
+public sealed class JumpseatSteps(JumpseatAsk ask, BookingLimits limits)
 {
     private static readonly JumpseatNext Wait = new JumpseatNext.Nothing();
 
+    private readonly string icao = ask.Icao;
     private string? _same;
     private DateTimeOffset _sameSince;
     private DateTimeOffset? _loadingSince, _robotSince, _answeredSince;
-    private bool _signedOut, _chose, _boxed, _opened, _searched, _listed, _chosen;
+    private bool _anew, _checked, _boxed, _opened, _searched, _listed, _chosen;
     private DateTimeOffset _searchedAt;
     private string _searchMark = "";
     private IReadOnlyList<string> _before = [];
@@ -88,33 +104,34 @@ public sealed class JumpseatSteps(string icao, BookingLimits limits)
 
         if (look.SignIn)
         {
-            (_signedOut, At) = (true, JumpseatAt.SignedOut);
+            (_anew, At) = (true, JumpseatAt.SignedOut);
             return Wait;
         }
         if (look.Robot)
         {
             _robotSince ??= now;
-            if (now - _robotSince >= limits.Robot) (_chose, At) = (true, JumpseatAt.RobotCheck);
+            if (now - _robotSince >= limits.Robot) (_checked, At) = (true, JumpseatAt.RobotCheck);
             return Wait;
         }
         _robotSince = null;
         var kind = BookingAddress.Kind(address);
         if (kind == BookingPageKind.AirlineChoice)
         {
-            (_chose, At) = (true, JumpseatAt.ChooseAirline);
+            (_anew, At) = (true, JumpseatAt.ChooseAirline);
             return Wait;
         }
+        // Whose pages these are now is not what the pilot pressed for: the press is theirs to make again.
+        if (_anew) return (kind == BookingPageKind.Routes || !SignInPages.Is(look.Path)) && still >= limits.AfterSignIn ? new JumpseatNext.Stop(JumpseatAt.OpenedAnew) : Wait;
         if (kind == BookingPageKind.Routes)
         {
-            (_signedOut, _chose, At) = (false, false, JumpseatAt.Working);
+            (_checked, At) = (false, JumpseatAt.Working);
             return Routes(look, document, now, still);
         }
-        // Signed in, or the airline chosen, and left somewhere else: the route list is opened once more. Never from a step
-        // of the sign-in itself.
-        if (_signedOut || _chose)
+        // Past the check and left somewhere else: the route list is opened once more.
+        if (_checked)
         {
             if (SignInPages.Is(look.Path) || still < limits.AfterSignIn) return Wait;
-            (_signedOut, _chose, At) = (false, false, JumpseatAt.Working);
+            (_checked, At) = (false, JumpseatAt.Working);
             return new JumpseatNext.Reopen();
         }
         return still >= limits.Trouble ? Strange : Wait;
@@ -125,11 +142,12 @@ public sealed class JumpseatSteps(string icao, BookingLimits limits)
     private JumpseatNext Act(string what, JumpseatLook look, int document)
     {
         _same = null;
-        return new JumpseatNext.Act(JumpseatPageScript.Act(what, icao, look), document);
+        return new JumpseatNext.Act(JumpseatPageScript.Act(what, ask, look), document);
     }
 
     private JumpseatNext Routes(JumpseatLook look, int document, DateTimeOffset now, TimeSpan still)
     {
+        if (!look.Same) return still >= limits.Settled ? new JumpseatNext.Stop(JumpseatAt.OtherAirline) : Wait;
         if (look.Booking) return still >= limits.Settled ? new JumpseatNext.Stop(JumpseatAt.BookingOpen) : Wait;
         if (!look.Box)
         {
@@ -142,6 +160,7 @@ public sealed class JumpseatSteps(string icao, BookingLimits limits)
             return Act("box", look, document);
         }
         if (look.At == icao) return still >= limits.Options ? new JumpseatNext.Stop(JumpseatAt.AlreadyThere) : Wait;
+        if (look.At is { } at && at != ask.From) return still >= limits.Options ? new JumpseatNext.Stop(JumpseatAt.Elsewhere) { Found = at } : Wait;
         // While the list hangs open over the box its own words are not judged; before it opens and before the press all are.
         if (!_opened || _chosen)
         {
@@ -179,7 +198,8 @@ public sealed class JumpseatSteps(string icao, BookingLimits limits)
 
     private JumpseatNext After(JumpseatLook? look, DateTimeOffset now)
     {
-        if (look is not null && BookingAddress.RoutesPath == look.Path.TrimEnd('/'))
+        // Only the airline that was pressed for answers for it.
+        if (look is { Same: true } && BookingAddress.RoutesPath == look.Path.TrimEnd('/'))
         {
             _said |= look.Arrived == icao;
             _menu = look.Menu == icao;
