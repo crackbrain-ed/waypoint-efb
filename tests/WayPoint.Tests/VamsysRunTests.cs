@@ -131,7 +131,7 @@ public sealed class VamsysRunTests
 
     /// <summary>
     /// The example flight fed one sample at a time, with Start after two seconds and "I've booked" right after it, until
-    /// <paramref name="stop"/> says so from the asks seen ("id state") and the moment. "Refresh Pegasus" is closed by Done.
+    /// <paramref name="stop"/> says so from the asks seen ("id state") and the moment. "Refresh Pegasus" is closed by Done, unless wayPoint is at it.
     /// </summary>
     internal static async Task<Flown> Fly(Host host, PumpedSource source, string scenario, Func<HashSet<string>, double, bool> stop,
         Func<Task>? each = null)
@@ -180,7 +180,9 @@ public sealed class VamsysRunTests
             flight = state.GetProperty("flight");
             foreach (var ask in flight.GetProperty("asks").EnumerateArray())
                 seen.Add($"{ask.GetProperty("id").GetString()} {ask.GetProperty("state").GetString()}");
-            if (!doneRefresh && flight.Ask("refreshPegasus") == "current")
+            // While wayPoint is at it itself the pilot has nothing to press, and it can close between this look and a press.
+            if (!doneRefresh && flight.GetProperty("asks").EnumerateArray().Any(a => a.GetProperty("id").GetString() == "refreshPegasus"
+                && a.GetProperty("state").GetString() == "current" && !(a.TryGetProperty("window", out var window) && window.GetString() == "working")))
             {
                 await host.Ok($"/api/flights/{id}/asks/refreshPegasus/done");
                 doneRefresh = true;
