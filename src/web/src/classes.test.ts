@@ -9,7 +9,7 @@ after(close);
 
 const read = (path: string) => readFileSync(new URL(path, import.meta.url), 'utf8');
 const layout = read('./layout.css');
-const css = read('../../../design-system/components.css') + read('./app.css') + read('./fly.css');
+const css = read('../../../design-system/components.css') + read('./app.css') + read('./fly.css') + read('../../../design-system/flight.css') + read('../../../design-system/insights.css');
 const sprites = read('../../../design-system/icons.js') + read('../../../design-system/skylines.js');
 // Named in app.css: the design draws them and has no rule for them.
 const unruled = new Set(['wp-profile__block-line', 'wp-profile__lines', 'wp-profile__next-k', 'wp-start__log', 'wp-profile__dot']);

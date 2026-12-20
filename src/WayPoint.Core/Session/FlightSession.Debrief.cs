@@ -35,9 +35,14 @@ public sealed partial class FlightSession
             var gates = FlightScores.Gates(metrics, draft);
             var (landing, flown) = FlightScores.From(metrics, new(onType.Count, flight.Start?.Scenario, plan is not null), draft);
             var debrief = FlightDebrief.From(flight, rows);
+            var times = DebriefPlanOf(record);
+            var figures = debrief.Figures;
             return (CommandResult.Ok, debrief with
             {
-                Plan = DebriefPlanOf(record),
+                Plan = times,
+                Words = FlightWords.From(metrics, gates, (figures.OffBlocksAt - times?.Times.OffBlocks)?.TotalMinutes,
+                    (figures.OnBlocksAt - figures.OffBlocksAt)?.TotalMinutes,
+                    times?.Durations.BlockMin, FlightWords.TrackAtTouchdown(rows, figures.Touchdown?.At), draft),
                 Method = draft.Name,
                 Metrics = metrics.ToDictionary(m => m.Key, m => new MetricView(m.Value, m.Unit, m.Confidence, m.Reason)),
                 Landing = landing,

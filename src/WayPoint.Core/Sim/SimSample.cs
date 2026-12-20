@@ -64,6 +64,22 @@ public static class Geo
         return 2 * 3440.065 * Math.Asin(Math.Min(1, Math.Sqrt(a)));
     }
 
+    public static double BearingDeg(double lat1, double lon1, double lat2, double lon2)
+    {
+        const double rad = Math.PI / 180;
+        var dLon = (lon2 - lon1) * rad;
+        var y = Math.Sin(dLon) * Math.Cos(lat2 * rad);
+        var x = Math.Cos(lat1 * rad) * Math.Sin(lat2 * rad) - Math.Sin(lat1 * rad) * Math.Cos(lat2 * rad) * Math.Cos(dLon);
+        return Math.Atan2(y, x) / rad;
+    }
+
+    /// <summary>How far <paramref name="to"/> lies clockwise of <paramref name="from"/>, -180 to 180.</summary>
+    public static double TurnDeg(double from, double to)
+    {
+        var turn = (to - from) % 360;
+        return turn > 180 ? turn - 360 : turn < -180 ? turn + 360 : turn;
+    }
+
     /// <summary>The distance from the first point to each one, along the legs between them.</summary>
     public static double[] Along(IReadOnlyList<(double Lat, double Lon)> points)
     {

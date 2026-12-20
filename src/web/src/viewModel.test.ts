@@ -121,7 +121,7 @@ test('sim foot and recorder line', () => {
   assert.deepEqual([sim({ flightLoaded: false, mainMenu: true }).state, sim({ mainMenu: true }).status], ['Main menu', 'idle']);
   assert.equal(sim({ state: 'noData' }).status, 'stale');
   assert.equal(navFoot(snapshot({ sim: { ...snapshot().sim, state: 'paused' } })).state, 'Paused');
-  assert.equal(recorderLine(snapshot()), 'Recording · saved 3 s ago');
+  assert.equal(recorderLine(snapshot()), 'Tracking · saved 3 s ago');
   assert.equal(recorderLine(snapshot({ recorder: { state: 'waiting', lastSavedAt: '2026-01-10T10:46:00Z', problem: null } })),
     'Waiting for sim data · saved to 10:46Z');
   assert.equal(recorderLine(snapshot({ recorder: { state: 'failed', lastSavedAt: null, problem: null } })), 'Not saving');

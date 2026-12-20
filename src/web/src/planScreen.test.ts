@@ -149,7 +149,7 @@ test('a top that is passed, missing from the plan or not placed says which', () 
 });
 
 const PUSH_BACK = 'Push back when cleared. wayPoint follows from the aircraft.';
-const QUIET = 'Nothing for you now. wayPoint records from engine start.';
+const QUIET = 'Nothing for you now. wayPoint tracks from engine start.';
 const ahead = (s: Screen) => s.aheadList!.map((a) => a.name);
 
 test('push back is said only when the checks, the sim and the loading are ready', () => {

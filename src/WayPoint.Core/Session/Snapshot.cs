@@ -254,6 +254,8 @@ public sealed record DebriefView(
     public ScoreView? Flight { get; init; }
     public IReadOnlyList<GateView> Gates { get; init; } = [];
     public IReadOnlyList<NoteView> Notes { get; init; } = [];
+    /// <summary>The short lines every page says about this flight.</summary>
+    public WordsView? Words { get; init; }
     public LimitsView? Limits { get; init; }
     public BandView? Band { get; init; }
     public TypeView? Type { get; init; }

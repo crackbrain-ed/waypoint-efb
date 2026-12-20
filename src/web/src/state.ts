@@ -117,6 +117,8 @@ export interface Debrief {
   flight: Score | null;
   gates: Gate[];
   notes: Note[];
+  /** The short lines every page says about this flight, made in the core (`Insights/FlightWords.cs`). Null: not recorded. */
+  words?: FlightWords | null;
   band?: { from: number; to: number } | null;
   limits?: Limits | null;
   /** `number`: which flight on this type this one is. */
@@ -125,6 +127,8 @@ export interface Debrief {
   first?: { landedAt: string | null; registration: string | null; connected: boolean } | null;
   approach?: Approach | null;
 }
+
+export interface FlightWords { landing: string | null; stable: string | null; times: string | null; airTime: string | null }
 
 /** Why something can't be told: `Insights/Reasons.cs`. */
 export type Reason =
@@ -840,6 +844,9 @@ export interface Figure { value: number | null; counted: number; of: number }
 export interface StableShare { stable: number; judged: number; cantTell: number }
 export interface ScoreSummary { state: 'scored' | 'partsOnly' | 'none'; number: number | null }
 export interface LeadFlight { date: string; from: string | null; to: string | null; rate: number | null; stable1000: boolean | null }
+/** The first 10 flights that have the value against the last 10; `first10` is null below 20. */
+export interface FormRow { last10: Figure; first10: number | null; told: number }
+export interface FormView { approach: FormRow; descent: FormRow; airTime: FormRow; pushback: FormRow }
 export interface WeekView { flights: number; ratesJudged: number; inBand: number; approachesJudged: number; stable: number; latest: LeadFlight | null }
 export interface ScorePoint { id: string; date: string; landing: number | null; flight: number | null; median: number | null }
 export interface TrendPoint { id: string; date: string; rate: number; inBand: boolean; median: number | null; latest: boolean; best: boolean }
@@ -882,14 +889,15 @@ export interface Coaching {
 export interface Insights {
   method: string; scoreMethod: string; now: string; today: string; flights: number; unreadable: number; through: string | null;
   band: Band;
-  home: { week: WeekView; scores: ScorePoint[] };
+  /** `latest`: the newest flight's debrief, null without one or when it can't be read. */
+  home: { week: WeekView; scores: ScorePoint[]; form: FormView; latest: Debrief | null };
   you: {
     since: string | null; online: number; scenarioUnknown: number; blockMinutes: Figure; latelySince: string; latelyMinutes: number;
     rate: { last10: Figure; first10: number | null; rangeFrom: number | null; rangeTo: number | null };
     stable: StableShare; airports: number; trend: TrendView; squares: LandingSquare[];
     calendar: { from: string; to: string; days: { date: string; flights: number; imported: number }[] };
     hours: { firstHour: number; lastHour: number; cells: { weekday: number; hour: number; flights: number; imported: number }[]; noStart: number };
-    milestones: InsightMilestone[]; next: { hours: number; toGo: number } | null;
+    milestones: InsightMilestone[]; next: { hours: number; toGo: number; streak: { landings: number; toGo: number } } | null;
     byAircraft: { months: string[]; series: { name: string | null; other: boolean; minutes: number[] }[] };
   };
   types: TypeCard[];

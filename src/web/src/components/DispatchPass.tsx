@@ -27,7 +27,7 @@ function Fact({ name, value, mono }: { name: string; value: { text: string; plan
 }
 
 const doing: Record<ChainId, string> = {
-  book: 'booking on vAMSYS', plan: 'making the plan', file: 'filing on VATSIM', start: 'starting your apps', connect: 'connecting to VATSIM', record: 'recording the flight',
+  book: 'booking on vAMSYS', plan: 'making the plan', file: 'filing on VATSIM', start: 'starting your apps', connect: 'connecting to VATSIM', record: 'tracking the flight',
 };
 const did: Partial<Record<ChainId, string>> = { book: 'booked', plan: 'planned', file: 'filed' };
 

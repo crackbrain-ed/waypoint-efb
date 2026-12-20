@@ -67,7 +67,7 @@ export function Header({ snapshot, toolsOpen, onTools, onTrack }: {
   const byItself = recorder.state === 'recording' || (recorder.state === 'waiting' && !!flight && !flight.interruption);
   const meta = [
     source === 'replay' ? 'Example flight' : null,
-    flight?.start ? scenarioName(flight.start.scenario) : byItself ? 'Recording by itself' : null,
+    flight?.start ? scenarioName(flight.start.scenario) : byItself ? 'Tracking by itself' : null,
     typeof aircraft === 'string' ? aircraft : null,
   ].filter(Boolean).join(' · ');
   // While Dispatch runs the ticket is the page: it says what is going on, and what asks.

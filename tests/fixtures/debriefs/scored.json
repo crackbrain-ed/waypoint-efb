@@ -1897,6 +1897,12 @@
       "ofLast": 5
     }
   ],
+  "words": {
+    "landing": "Landing in your band, tailwind from the right.",
+    "stable": "Not yet stable at 1,000 ft: speed moved by 9 kt.",
+    "times": "Off blocks on time. Block time as planned.",
+    "airTime": "Air time as planned."
+  },
   "limits": {
     "pitchMinDeg": 0,
     "pitchMaxDeg": 10,

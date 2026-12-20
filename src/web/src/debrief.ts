@@ -22,7 +22,7 @@ export interface DebriefText {
   evening: { line: string; measure: Measure } | null;
 }
 
-const between = (from: string | null, to: string | null) => (from && to ? durationText(Date.parse(to) - Date.parse(from)) : null);
+const between = (from: string | null, to: string | null) => (from && to ? durationText(Math.round((Date.parse(to) - Date.parse(from)) / 60000) * 60000) : null);
 const told = (source: string, method: string, age?: string, footer?: string): Measure => ({ source, method, age, footer, stale: false });
 
 export function debriefText(d: Debrief): DebriefText {

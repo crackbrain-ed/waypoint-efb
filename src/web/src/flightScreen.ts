@@ -183,7 +183,7 @@ export function flightScreen(s: Snapshot, lost: boolean, dismissed: ReadonlySet<
   };
   /** The sim's fuel is never shown as the aircraft's: without a plan there is nothing to show. */
   const fuelRow = (key: string, label: string) => row(key, 'fuel', label, NO_FUEL);
-  const recordingRow = () => row('recording', 'record', 'Recording', flight ? `Since ${formatTime(flight.startedAt)}` : null);
+  const recordingRow = () => row('recording', 'record', 'Flight tracking', flight ? `Since ${formatTime(flight.startedAt)}` : null);
 
   const lastRead = value('altitude').at ?? s.sim.lastSampleAt;
   const start = flight?.start ?? null;
@@ -212,12 +212,10 @@ export function flightScreen(s: Snapshot, lost: boolean, dismissed: ReadonlySet<
   let groups: Extract<Screen['also'], { groups: unknown }> | null = null;
   let label = 'Also';
   let bar = { icon: 'plane', text: '' };
-  const saving = s.recorder.state !== 'failed' && flight != null && flight.status !== 'completed';
-  const kept = saving ? 'wayPoint records until you are parked with engines off.' : '';
   /** The airborne bar: a started flight is in the Free flight flow, one that began by itself is in none. */
   // Also without a plan an ask can be open: the programs that didn't start.
   const held = !!flight?.asks?.some((a) => a.state === 'current' || a.state === 'waiting');
-  const airborne = { icon: 'plane', text: start?.scenario === 'justFly' && !held ? [`${scenarioName('justFly')} asks nothing of you.`, kept].filter(Boolean).join(' ') : kept || (held ? '' : 'Nothing for you now.') };
+  const airborne = { icon: 'plane', text: held ? '' : start?.scenario === 'justFly' ? `${scenarioName('justFly')} asks nothing of you.` : 'Nothing for you now.' };
   /** A landing rate is the sim's own touchdown value, or nothing. */
   const landingRate = (key: string, label: string): Vital => {
     const touch = figures?.touchdown ?? null;
@@ -237,9 +235,7 @@ export function flightScreen(s: Snapshot, lost: boolean, dismissed: ReadonlySet<
     return fact('g', 'G at touchdown', 'pulse', [{ text: touch.peakG.toFixed(2), unit: 'g' }], touch.at,
       'MSFS, recorded by wayPoint at touchdown', TOUCHDOWN_METHOD);
   };
-  const noAsk = (icon: string) => ({
-    icon, text: `Nothing for you now.${saving ? ' wayPoint records until you are parked with engines off.' : ''}`,
-  });
+  const noAsk = (icon: string) => ({ icon, text: 'Nothing for you now.' });
 
   switch (stage) {
     case 'prepare': {
@@ -247,7 +243,7 @@ export function flightScreen(s: Snapshot, lost: boolean, dismissed: ReadonlySet<
       const moved = flight?.active ?? false;
       const recording = s.recorder.state === 'failed' || !flight ? 'Not saving' : start && !moved ? 'From engine start' : `Since ${formatTime(flight.startedAt)}`;
       vitals.push(
-        live('recording', 'Recording', 'record', [{ text: recording }], lastRead, 'wayPoint', method,
+        live('recording', 'Flight tracking', 'record', [{ text: recording }], lastRead, 'wayPoint', method,
           { words: true, plan: 'Nothing to press. wayPoint sees the engines and the first movement.' }),
         wind(), qnh(),
       );
@@ -272,7 +268,7 @@ export function flightScreen(s: Snapshot, lost: boolean, dismissed: ReadonlySet<
         ],
       };
       bar = start
-        ? { icon: 'plane', text: `${held ? '' : `${scenario} asks nothing of you. `}Load any aircraft anywhere; wayPoint records from engine start.` }
+        ? { icon: 'plane', text: `${held ? '' : `${scenario} asks nothing of you. `}Load any aircraft anywhere; wayPoint tracks from engine start.` }
         : noAsk('plane');
       break;
     }
@@ -370,7 +366,7 @@ export function flightScreen(s: Snapshot, lost: boolean, dismissed: ReadonlySet<
 
   // Nothing on stand is a live value.
   if (silent && stage !== 'onStand') {
-    const flightKept = stage !== 'prepare' && saving;
+    const flightKept = stage !== 'prepare' && s.recorder.state !== 'failed' && flight != null && flight.status !== 'completed';
     bar = { icon: 'stale', text: `Nothing to do yet. ${flightKept ? 'The flight is kept, and ' : ''}wayPoint keeps listening for the sim.` };
   }
 
@@ -378,7 +374,7 @@ export function flightScreen(s: Snapshot, lost: boolean, dismissed: ReadonlySet<
   if (!silent && flight?.quiet && (hasPlan(start?.scenario) || held) && askQueue(s, null).later.length > 0) {
     const text = stage === 'taxiOut' || stage === 'climb' ? 'From the take-off roll to 3,000 ft wayPoint raises nothing.'
       : stage === 'approach' ? 'wayPoint is quiet until you have left the runway.'
-        : stage === 'taxiIn' ? kept
+        : stage === 'taxiIn' ? ''
           : 'Below 3,000 ft wayPoint raises nothing until you have left the runway.';
     if (text) bar = { icon: bar.icon, text };
   }

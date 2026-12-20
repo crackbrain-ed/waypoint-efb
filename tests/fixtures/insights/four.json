@@ -54,7 +54,46 @@
         "flight": 100,
         "median": null
       }
-    ]
+    ],
+    "form": {
+      "approach": {
+        "last10": {
+          "value": 3,
+          "counted": 4,
+          "of": 4
+        },
+        "first10": null,
+        "told": 4
+      },
+      "descent": {
+        "last10": {
+          "value": 0.01666666666708494,
+          "counted": 4,
+          "of": 4
+        },
+        "first10": null,
+        "told": 4
+      },
+      "airTime": {
+        "last10": {
+          "value": 1.0333333333329122,
+          "counted": 4,
+          "of": 4
+        },
+        "first10": null,
+        "told": 4
+      },
+      "pushback": {
+        "last10": {
+          "value": 37.483333333333334,
+          "counted": 4,
+          "of": 4
+        },
+        "first10": null,
+        "told": 4
+      }
+    },
+    "latest": null
   },
   "you": {
     "since": "2025-05-15",
@@ -271,7 +310,11 @@
     ],
     "next": {
       "hours": 50,
-      "toGo": 44
+      "toGo": 44,
+      "streak": {
+        "landings": 10,
+        "toGo": 10
+      }
     },
     "byAircraft": {
       "months": [
