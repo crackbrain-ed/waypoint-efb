@@ -58,7 +58,8 @@ public static partial class EventText
     private static partial Regex Number();
 
     private static readonly string[] Labels =
-        ["Details", "Type", "Points", "Start", "End", "Airports", "Connected Airports", "Restrictions", "Networks", "Logbook", "Description", "Registrations"];
+        ["Details", "Type", "Points", "Start", "End", "Airports", "Connected Airports", "Restrictions", "Networks", "Logbook", "Description", "Registrations",
+            "You're Not Registered", "You're Registered"];
 
     private static readonly string[] KnownNetworks = ["VATSIM", "IVAO", "PilotEdge", "POSCON", "Offline"];
 
