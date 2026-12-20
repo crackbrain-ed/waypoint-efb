@@ -84,6 +84,7 @@ test('every way the events can fail to be read has a press', async () => {
   const presses: [EventsAt, string, unknown][] = [
     ['none', 'Read now', ['readEvents', true]], ['signedOut', 'Sign in', 'vamsys'], ['unreadable', 'Read again', ['readEvents', true]], ['unreadable', 'Open vAMSYS', ['open']],
     ['noAnswer', 'Read again', ['readEvents', true]], ['noWindow', 'Open vAMSYS', ['open']], ['limited', 'Read again', ['readEvents', true]],
+    ['chooseAirline', 'Open the window', ['show']], ['robotCheck', 'Open the window', ['show']],
   ];
   for (const [at, name, does] of presses) {
     const events: EventsView = {

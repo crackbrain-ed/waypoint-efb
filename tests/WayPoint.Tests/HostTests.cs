@@ -162,6 +162,13 @@ internal sealed class Host : IAsyncDisposable
             .OfType<Microsoft.AspNetCore.Routing.RouteEndpoint>()
             .Select(e => (e.RoutePattern.RawText!, e.Metadata.GetMetadata<Microsoft.AspNetCore.Routing.HttpMethodMetadata>()?.HttpMethods.ToArray() ?? []))
             .ToList();
+    /// <summary>"POST /api/events/read" for each route that is not for this PC only.</summary>
+    public IReadOnlyList<string> OpenRoutes() =>
+        _web.Services.GetRequiredService<Microsoft.AspNetCore.Routing.EndpointDataSource>().Endpoints
+            .OfType<Microsoft.AspNetCore.Routing.RouteEndpoint>()
+            .Where(e => !e.Metadata.Any(m => m.GetType().Name == "PcOnly"))
+            .SelectMany(e => (e.Metadata.GetMetadata<Microsoft.AspNetCore.Routing.HttpMethodMetadata>()?.HttpMethods ?? ["ANY"]).Select(m => $"{m} {e.RoutePattern.RawText}"))
+            .ToList();
     public IReadOnlyList<string> PcOnlyRoutes() =>
         _web.Services.GetRequiredService<Microsoft.AspNetCore.Routing.EndpointDataSource>().Endpoints
             .OfType<Microsoft.AspNetCore.Routing.RouteEndpoint>()

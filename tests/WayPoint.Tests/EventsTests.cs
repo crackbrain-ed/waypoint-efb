@@ -257,7 +257,9 @@ public sealed class EventsTests
         private PageRequest _request = null!;
         public int Events = 3, Opened;
         public List<string> Visited { get; } = [];
-        public bool SignedOut, Silent;
+        public bool SignedOut, Silent, Robot, Fails;
+        /// <summary>The page loads itself again before every look.</summary>
+        public bool Reloads;
         public Func<string, int> Status = _ => 200;
         public bool Closed => _closed;
         public Func<bool> MayShow { get; set; } = () => true;
@@ -279,11 +281,13 @@ public sealed class EventsTests
 
         public Task<PageAnswer?> AskAsync(string command, bool acts, int? document = null)
         {
+            if (Fails) throw new InvalidOperationException();
+            if (Reloads) _document++;
             if (_closed || Silent) return Task.FromResult<PageAnswer?>(null);
             var ids = _at.AbsolutePath == EventsPageScript.ListPath && Status(_at.AbsolutePath) < 400 ? Enumerable.Range(1, Events).Select(i => $"{i}").ToList() : [];
             return Task.FromResult<PageAnswer?>(new(_document, _at, System.Text.Json.JsonSerializer.Serialize(new
             {
-                ready = true, path = _at.AbsolutePath, signIn = SignedOut, robot = false, more = false, mark = string.Join(',', ids),
+                ready = true, path = _at.AbsolutePath, signIn = SignedOut, robot = Robot, more = false, mark = string.Join(',', ids),
                 cards = ids.Select(i => new { id = i, href = $"/phoenix/events/{i}", name = $"Invented {i}", lines = new[] { $"Invented {i}", "Event" } }),
                 lines = ids.Count > 0 ? [] : DetailPage,
             })));
@@ -303,11 +307,12 @@ public sealed class EventsTests
         public readonly EventPages Pages = new();
         public readonly OutsideCalls Calls;
         public readonly AirlineEventsWindow Window;
+        public readonly List<SessionState> Sessions = [];
 
         public Reading()
         {
             Calls = new(null, Clock, _ => { });
-            Window = new(new OutsidePages(Pages, Calls, Clock), Clock, s => s);
+            Window = new(new OutsidePages(Pages, Calls, Clock), Clock, s => s, session: Sessions.Add);
         }
 
         public int Turns => Calls.Today().GetValueOrDefault(OutsideSite.VamsysPage);
@@ -453,6 +458,66 @@ public sealed class EventsTests
         r.Window.Read(Airline);
         await r.Finish();
         Assert.Equal((EventsAt.Ready, 0), (r.Window.View.At, r.Window.View.Events.Count));
+    }
+
+    [Fact]
+    public async Task A_page_that_keeps_loading_itself_ends_the_reading_in_time()
+    {
+        var r = new Reading { Pages = { Robot = true, Reloads = true } };
+        var from = r.Clock.GetUtcNow();
+        r.Window.Read(Airline);
+        await r.Finish();
+        Assert.Equal(EventsAt.Unreadable, r.Window.View.At);
+        Assert.InRange(r.Clock.GetUtcNow() - from, TimeSpan.Zero, TimeSpan.FromSeconds(15));
+
+        // No check, only a page that never stands still.
+        r = new Reading { Pages = { Reloads = true } };
+        from = r.Clock.GetUtcNow();
+        r.Window.Read(Airline);
+        await r.Finish();
+        Assert.Equal(EventsAt.Unreadable, r.Window.View.At);
+        Assert.InRange(r.Clock.GetUtcNow() - from, TimeSpan.Zero, TimeSpan.FromSeconds(80));
+
+        // A window that can't be asked.
+        r = new Reading { Pages = { Fails = true } };
+        r.Window.Read(Airline);
+        await r.Finish();
+        Assert.Equal(EventsAt.NoAnswer, r.Window.View.At);
+    }
+
+    [Fact]
+    public async Task A_reading_says_whether_the_pilot_is_signed_in_and_signing_in_ends_only_that_wait()
+    {
+        var r = new Reading { Pages = { SignedOut = true } };
+        r.Window.Read(Airline);
+        await r.Finish();
+        Assert.Equal([SessionState.SignedOut], r.Sessions);
+        r.Window.SignedIn();
+        r.Pages.SignedOut = false;
+        Assert.Null(r.Window.Read(Airline));
+        await r.Finish();
+        Assert.Equal([SessionState.SignedOut, SessionState.SignedIn], r.Sessions);
+
+        // Any other failure keeps its minute, and says nothing of the sign-in.
+        r = new Reading { Pages = { Silent = true } };
+        r.Window.Read(Airline);
+        await r.Finish();
+        r.Window.SignedIn();
+        Assert.NotNull(r.Window.Read(Airline));
+        Assert.Empty(r.Sessions);
+
+        // The turns of a booking stay, signed in or not.
+        r = new Reading { Pages = { SignedOut = true } };
+        r.Window.Read(Airline);
+        await r.Finish();
+        while (r.Turns < 50)
+        {
+            r.Calls.Take(OutsideSite.VamsysPage);
+            r.Clock.Advance(TimeSpan.FromSeconds(2));
+        }
+        r.Window.SignedIn();
+        Assert.NotNull(r.Window.Read(Airline, again: true));
+        Assert.Equal(1, r.Pages.Opened);
     }
 
     [Fact]

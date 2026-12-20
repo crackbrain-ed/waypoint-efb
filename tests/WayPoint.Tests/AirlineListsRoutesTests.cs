@@ -4,6 +4,7 @@ using System.Text.Json;
 using WayPoint.Core.Events;
 using WayPoint.Core.Network;
 using WayPoint.Core.Outside;
+using WayPoint.Core.Pages;
 
 namespace WayPoint.Tests;
 
@@ -59,6 +60,163 @@ public sealed class AirlineListsRoutesTests
     private static IReadOnlyList<ScriptedWindow> EventWindows(ScriptedPages pages) =>
         pages.Windows.Where(w => w.Request.Start.AbsolutePath == EventsPageScript.ListPath).ToList();
 
+    /// <summary>A page of the airline's site, for a look at its flights as for one at its events: one flight, and no event.</summary>
+    private static object Page(Uri address) => Page(address, false);
+    private static object Page(Uri address, bool signIn, bool robot = false, bool listRead = true) => new
+    {
+        ready = true, origin = 1, path = address.AbsolutePath, signIn, robot, listRead, more = false, pageSize = false, mark = "1",
+        rows = new[]
+        {
+            new { to = "XEXB", from = "XEXA", flight = "XMP12", @operator = "Example Air", types = "XTWN", departs = "10:05", arrives = "12:05", duration = "2:00", days = "Daily", zones = new[] { "UTC" } },
+        },
+        from = (string?)null, passengers = (string?)null, level = (string?)null, alternate = (string?)null, aircraft = Array.Empty<string>(), chosen = (string?)null, choices = (int?)null,
+        cards = Array.Empty<object>(), lines = new[] { "Events" },
+    };
+
+    private static async Task Until(Func<Task<bool>> seen)
+    {
+        for (var i = 0; i < 300; i++)
+        {
+            if (await seen()) return;
+            await Task.Delay(100);
+        }
+        Assert.Fail("It did not come in 30 seconds.");
+    }
+
+    private static async Task<string> EventsAre(Host host) =>
+        (await host.Http.GetFromJsonAsync<JsonElement>("/api/events")).GetProperty("airline").GetProperty("at").GetString()!;
+
+    private static async Task<(HttpStatusCode, string)> Press(Host host, bool again = true)
+    {
+        var (status, body) = await host.Post("/api/airline/events/read", new { again });
+        return (status, body.TryGetProperty("at", out var at) ? at.GetString()! : body.Code());
+    }
+
+    private static async Task ReadAgain(Host host) =>
+        Assert.Equal(HttpStatusCode.Accepted, (await host.Post("/api/airline/read", new { again = true })).Item1);
+
+    [Fact]
+    public async Task Signed_out_for_the_flights_is_said_of_the_events_and_signing_in_there_reads_both()
+    {
+        var (host, pages) = await WithAirline();
+        await using var _ = host;
+        var signedOut = true;
+        pages.Says = a => Page(a, signedOut);
+        await Read(host);
+        var flights = pages.Window;
+        // Opened while the flights are read, and looked at again once they wait in a window that nobody sees.
+        Assert.Equal((HttpStatusCode.Accepted, "reading"), await Press(host, again: false));
+        await Until(async () => await EventsAre(host) == "signedOut");
+        Assert.Equal((HttpStatusCode.Accepted, "signedOut"), await Press(host));
+        Assert.Equal((0, false), (flights.Fronts, flights.Closed));
+        Assert.Empty(EventWindows(pages));
+        // Sign in: that same window, and everything goes on from there.
+        await host.Ok("/api/sessions/vamsys/sign-in");
+        Assert.Equal(1, flights.Fronts);
+        signedOut = false;
+        await Until(async () => await EventsAre(host) == "ready");
+        Assert.Single(EventWindows(pages));
+        Assert.Equal(2, pages.Windows.Count);
+    }
+
+    [Fact]
+    public async Task A_robot_check_for_the_flights_is_said_of_the_events()
+    {
+        var (host, pages) = await WithAirline();
+        await using var _ = host;
+        pages.Says = a => Page(a, false, robot: true);
+        await Read(host);
+        await Press(host, again: false);
+        await Until(async () => await EventsAre(host) == "robotCheck");
+        Assert.Equal((HttpStatusCode.Accepted, "robotCheck"), await Press(host));
+        await host.Post("/api/airline/show", new { });
+        Assert.Equal((1, false), (pages.Window.Fronts, pages.Window.Closed));
+    }
+
+    [Fact]
+    public async Task A_flights_page_that_can_not_be_read_is_replaced_only_once_the_pilot_put_it_away()
+    {
+        var (host, pages) = await WithAirline();
+        await using var _ = host;
+        pages.Says = a => Page(a, false, listRead: false);
+        await Read(host);
+        var shown = pages.Window;
+        await Press(host, again: false);
+        await Until(async () => await EventsAre(host) == "unreadable");
+        Assert.Equal("window-open", (await Refused(host)).Item2);
+        Assert.Equal((1, false), (shown.Fronts, shown.Closed));
+        shown.Request.Hidden!();
+        Assert.Equal((HttpStatusCode.Accepted, "reading"), await Press(host));
+        Assert.True(shown.Closed);
+        Assert.Single(EventWindows(pages));
+    }
+
+    [Fact]
+    public async Task The_events_are_read_once_after_the_flights_and_again_only_for_a_press()
+    {
+        var (host, pages) = await WithAirline();
+        await using var _ = host;
+        pages.Says = Page;
+        await Read(host);
+        // By itself, with no panel open.
+        await Until(() => Task.FromResult(EventWindows(pages).Count == 1));
+        await Until(async () => await EventsAre(host) == "ready");
+        // Held: read with the flights once more, they are not read again. The panel opened meanwhile says what is held.
+        await ReadAgain(host);
+        Assert.Equal((HttpStatusCode.Accepted, "ready"), await Press(host, again: false));
+        await Until(() => Task.FromResult(pages.Windows.All(w => w.Closed)));
+        await host.Command((_, _) => true);
+        Assert.Single(EventWindows(pages));
+        // Pressed while the flights are read: they are, after them.
+        await ReadAgain(host);
+        Assert.Equal((HttpStatusCode.Accepted, "reading"), await Press(host));
+        await Until(() => Task.FromResult(EventWindows(pages).Count == 2));
+        Assert.Single(pages.Windows, w => !w.Closed);
+        // A press cut short by the flights is kept.
+        await ReadAgain(host);
+        Assert.True(EventWindows(pages)[1].Closed);
+        await Until(() => Task.FromResult(EventWindows(pages).Count == 3));
+        await Until(async () => await EventsAre(host) == "ready");
+    }
+
+    [Theory]
+    [InlineData(PageEnd.NotAvailable, "noWindow")]
+    [InlineData(PageEnd.Crashed, "noAnswer")]
+    public async Task A_failed_reading_of_the_flights_is_said_of_the_events_that_were_to_follow(PageEnd end, string said)
+    {
+        var (host, pages) = await WithAirline();
+        await using var _ = host;
+        await Read(host);
+        await Press(host, again: false);
+        pages.Window.Ended(end);
+        await host.Command((_, _) => true);
+        await host.Command((_, _) => true);
+        Assert.Equal(said, await EventsAre(host));
+        // Nothing of it is left for the next reading of the flights.
+        await ReadAgain(host);
+        Assert.Equal(said, await EventsAre(host));
+        Assert.Empty(EventWindows(pages));
+    }
+
+    [Fact]
+    public async Task Signing_in_ends_the_minute_after_signed_out()
+    {
+        var (host, pages) = await WithAirline();
+        await using var _ = host;
+        var signedOut = true;
+        pages.Says = a => Page(a, signedOut);
+        await Press(host);
+        await Until(async () => await EventsAre(host) == "signedOut");
+        Assert.Equal("events-not-read", (await Refused(host)).Item2);
+        await host.Ok("/api/sessions/vamsys/sign-in");
+        signedOut = false;
+        var signIn = pages.Window;
+        Assert.Equal("window-open", (await Press(host, again: false)).Item2);
+        (signIn.Says, signIn.Routes) = (null, "XEXA");
+        await Until(async () => await Press(host, again: false) == (HttpStatusCode.Accepted, "reading"));
+        Assert.Equal(2, EventWindows(pages).Count);
+    }
+
     private static async Task<(HttpStatusCode, string, string)> Refused(Host host, string path = "/api/airline/events/read")
     {
         var (status, body) = await host.Post(path, new { again = true });
@@ -105,13 +263,16 @@ public sealed class AirlineListsRoutesTests
     {
         var (host, pages) = await WithAirline();
         await using var _ = host;
+        pages.Says = Page;
         var open = (HttpStatusCode.Conflict, "window-open", "The vAMSYS window is open. Close it, then press Read again.");
         await host.Post("/api/sessions/vamsys/sign-in", new { });
         Assert.Equal(open, await Refused(host));
         Assert.False(Assert.Single(pages.Windows).Closed);
         // The airline's choice, in the window of the flights.
         await host.Post("/api/airline/choose", new { });
-        Assert.Equal(open, await Refused(host));
+        Assert.Equal((HttpStatusCode.Accepted, "reading"), await Press(host));
+        await Until(async () => await EventsAre(host) == "chooseAirline");
+        Assert.Equal((HttpStatusCode.Accepted, "chooseAirline"), await Press(host));
         Assert.False(pages.Window.Closed);
         await host.Ok("/api/airline/open");
         Assert.Equal(open, await Refused(host));
@@ -147,14 +308,36 @@ public sealed class AirlineListsRoutesTests
     {
         public int Asked;
         public bool Silent;
+        /// <summary>The site takes until then to answer.</summary>
+        public Task Slow = Task.CompletedTask;
 
-        public Task<VatsimRead<NetworkEventsRead>> ReadEventsAsync(CancellationToken ct)
+        public async Task<VatsimRead<NetworkEventsRead>> ReadEventsAsync(CancellationToken ct)
         {
-            if (calls.Take(OutsideSite.VatsimEvents).No) return Task.FromResult<VatsimRead<NetworkEventsRead>>(new VatsimRead<NetworkEventsRead>.NoAnswer(NoAnswerReason.Refused));
+            if (calls.Take(OutsideSite.VatsimEvents).No) return new VatsimRead<NetworkEventsRead>.NoAnswer(NoAnswerReason.Refused);
             Asked++;
-            return Task.FromResult<VatsimRead<NetworkEventsRead>>(Silent ? new VatsimRead<NetworkEventsRead>.NoAnswer(NoAnswerReason.Timeout)
-                : new VatsimRead<NetworkEventsRead>.Got(new([], DateTimeOffset.UtcNow), DateTimeOffset.UtcNow));
+            await Slow.WaitAsync(ct);
+            return Silent ? new VatsimRead<NetworkEventsRead>.NoAnswer(NoAnswerReason.Timeout)
+                : new VatsimRead<NetworkEventsRead>.Got(new([], DateTimeOffset.UtcNow), DateTimeOffset.UtcNow);
         }
+    }
+
+    [Fact]
+    public async Task A_page_that_goes_away_does_not_end_the_reading_of_VATSIMs_events()
+    {
+        var calls = new OutsideCalls(null, new ManualClock(), _ => { });
+        var answer = new TaskCompletionSource();
+        var source = new CountedEvents(calls) { Slow = answer.Task };
+        await using var host = await Host.Start(new PumpedSource(), pages: new ScriptedPages(), events: source, outside: calls);
+        using var page = new CancellationTokenSource();
+        var first = host.Http.GetAsync("/api/events", page.Token);
+        await Until(() => Task.FromResult(source.Asked == 1));
+        page.Cancel();
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(() => first);
+        // The program learns that the page is gone.
+        await Task.Delay(500);
+        answer.SetResult();
+        var view = await host.Http.GetFromJsonAsync<JsonElement>("/api/events");
+        Assert.Equal(("ready", 1), (view.GetProperty("networkAt").GetString(), source.Asked));
     }
 
     [Fact]

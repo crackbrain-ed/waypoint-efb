@@ -12,7 +12,7 @@ public sealed record NetworkEvent(int Id, string? Type, string Name, string? Lin
     DateTimeOffset Start, DateTimeOffset End, string? Description);
 
 /// <summary>Where a reading of events stands. The page has words for each (src/web/src/events.ts).</summary>
-public enum EventsAt { None, Reading, Ready, SignedOut, Unreadable, NoAnswer, NoWindow, Limited }
+public enum EventsAt { None, Reading, Ready, SignedOut, Unreadable, NoAnswer, NoWindow, Limited, ChooseAirline, RobotCheck }
 
 /// <summary>What the events feed said: the events, and when they were read. A stored copy keeps its time.</summary>
 public sealed record NetworkEventsRead(IReadOnlyList<NetworkEvent> Events, DateTimeOffset ReadAt);

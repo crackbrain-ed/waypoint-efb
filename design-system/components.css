@@ -6259,7 +6259,7 @@
     }
     .wp-events__body { grid-template-columns: minmax(0, 1fr); }
     .wp-event-airport, .wp-event-item__name { min-height: var(--hit-min); }
-    .wp-events__read .wp-button, .wp-events__acts .wp-button, .wp-events__group-head .wp-button { min-height: var(--hit-min); }
+    .wp-events__read .wp-button, .wp-events__acts .wp-button { min-height: var(--hit-min); }
     .wp-event-airport { min-width: var(--hit-min); }
   }
   @media (prefers-reduced-motion: reduce) { .wp-events { transition: none; } }

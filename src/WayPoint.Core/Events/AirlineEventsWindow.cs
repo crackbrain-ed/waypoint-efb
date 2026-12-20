@@ -26,7 +26,9 @@ public sealed class AirlineEventSteps(BookingLimits limits, Uri origin, Dictiona
 
     private string? _same;
     private DateTimeOffset _sameSince;
-    private DateTimeOffset? _loadingSince;
+    private DateTimeOffset? _loadingSince, _robotSince;
+    /// <summary>When the page wanted now was asked for: each has its time, however often it loads itself again.</summary>
+    private DateTimeOffset? _since;
     private string? _turnedFrom;
     private DateTimeOffset _turnedAt;
     private int _pages = 1;
@@ -35,7 +37,6 @@ public sealed class AirlineEventSteps(BookingLimits limits, Uri origin, Dictiona
     private readonly Dictionary<string, AirlineEvent> _read = pages ?? [];
     private readonly Dictionary<string, string> _hrefs = [];
     private int _detail = -1;
-    private DateTimeOffset _detailSince;
 
     public EventsAt At { get; private set; } = EventsAt.Reading;
     public IReadOnlyList<AirlineEvent> Events => _events;
@@ -45,6 +46,8 @@ public sealed class AirlineEventSteps(BookingLimits limits, Uri origin, Dictiona
 
     public EventsNext Look(EventsLook? look, Uri? address, int document, DateTimeOffset now)
     {
+        _since ??= now;
+        if (now - _since >= limits.Load + limits.Trouble) return _listDone ? NextDetail(now) : End(EventsAt.Unreadable);
         if (look is null || !look.Ready || address is null || look.Path != address.AbsolutePath)
         {
             _loadingSince ??= now;
@@ -57,7 +60,13 @@ public sealed class AirlineEventSteps(BookingLimits limits, Uri origin, Dictiona
         if (seen != _same) (_same, _sameSince) = (seen, now);
         var still = now - _sameSince;
         if (look.SignIn) return End(EventsAt.SignedOut);
-        if (look.Robot) return still >= limits.Robot ? End(EventsAt.Unreadable) : Wait;
+        if (look.Robot)
+        {
+            // Counted over every page the check loads.
+            _robotSince ??= now;
+            return now - _robotSince >= limits.Robot ? End(EventsAt.Unreadable) : Wait;
+        }
+        _robotSince = null;
         return _listDone ? Detail(look, still, now) : List(look, document, still, now);
     }
 
@@ -85,7 +94,7 @@ public sealed class AirlineEventSteps(BookingLimits limits, Uri origin, Dictiona
         }
         if (look.More && _pages < MostPages && look.Cards.Count > 0)
         {
-            (_turnedFrom, _turnedAt, _same) = (look.Mark, now, null);
+            (_turnedFrom, _turnedAt, _since, _same) = (look.Mark, now, now, null);
             _pages++;
             return new EventsNext.Act(EventsPageScript.Next, document);
         }
@@ -95,7 +104,7 @@ public sealed class AirlineEventSteps(BookingLimits limits, Uri origin, Dictiona
     private EventsNext NextDetail(DateTimeOffset now)
     {
         _listDone = true;
-        _detailSince = now;
+        _since = now;
         while (++_detail < _events.Count)
         {
             var card = _events[_detail];
@@ -112,7 +121,7 @@ public sealed class AirlineEventSteps(BookingLimits limits, Uri origin, Dictiona
         var want = _hrefs[_events[_detail].Id].TrimEnd('/');
         if (look.Path.TrimEnd('/') != want)
             // The page never came: the card's own values stay.
-            return now - _detailSince >= limits.Load ? NextDetail(now) : Wait;
+            return now - _since >= limits.Load ? NextDetail(now) : Wait;
         if (still < limits.Settled) return Wait;
         if (look.Lines.Count == 0) return still >= limits.Trouble ? NextDetail(now) : Wait;
         _read[_events[_detail].Id] = _events[_detail] = EventText.Detail(_events[_detail], look.Lines);
@@ -136,8 +145,9 @@ public sealed class AirlineEventsWindow(IPageWindowHost host, TimeProvider clock
     /// <summary>Turns at vAMSYS a reading leaves over.</summary>
     public const int KeptForBooking = 10;
 
-    private sealed class Running(AirlineEventSteps steps)
+    private sealed class Running(AirlineEventSteps steps, bool again)
     {
+        public readonly bool Again = again;
         public readonly AirlineEventSteps Steps = steps;
         public readonly CancellationTokenSource Stop = new();
         public readonly SemaphoreSlim One = new(1, 1);
@@ -193,7 +203,7 @@ public sealed class AirlineEventsWindow(IPageWindowHost host, TimeProvider clock
                 refused = limited.Words;
                 if (!Fresh) (_at, _limit) = (EventsAt.Limited, refused);
             }
-            else (_running, _at, _limit) = (new(steps), EventsAt.Reading, null);
+            else (_running, _at, _limit) = (new(steps, again), EventsAt.Reading, null);
             running = _running!;
         }
         Changed();
@@ -227,16 +237,38 @@ public sealed class AirlineEventsWindow(IPageWindowHost host, TimeProvider clock
         Changed();
     }
 
-    public void Stop()
+    /// <returns>The reading cut short was one the pilot pressed for.</returns>
+    public bool Stop()
     {
+        bool again;
         lock (_gate)
         {
-            if (_running is null) return;
+            if (_running is null) return false;
+            again = _running.Again;
             End(_running);
             // Cut short for something the pilot pressed: it may be read again.
             (_running, _at) = (null, _readAt is null ? EventsAt.None : EventsAt.Ready);
         }
         Changed();
+        return again;
+    }
+
+    /// <summary>The reading of the flights that this one was to follow failed: so did this.</summary>
+    public void NotRead(EventsAt at, string? limit)
+    {
+        lock (_gate)
+        {
+            if (_running is not null) return;
+            if (at == EventsAt.Limited) (_at, _limit) = (at, limit);
+            else Failed(at);
+        }
+        Changed();
+    }
+
+    /// <summary>The pilot signed in: a reading that found them signed out is not waited for any more.</summary>
+    public void SignedIn()
+    {
+        lock (_gate) if (_at == EventsAt.SignedOut) _failed = null;
     }
 
     // Callers hold _gate. What was read before stays, with its time.
@@ -287,7 +319,10 @@ public sealed class AirlineEventsWindow(IPageWindowHost host, TimeProvider clock
         try
         {
             lock (_gate) if (_running != running) return;
-            var answer = await window.AskAsync(EventsPageScript.Look, acts: false);
+            PageAnswer? answer = null;
+            try { answer = await window.AskAsync(EventsPageScript.Look, acts: false); }
+            // A page that can't be asked has its time too, as one that does not load.
+            catch (Exception e) when (e is not OperationCanceledException) { log?.Invoke($"airline events: a look failed ({e.GetType().Name})"); }
             var look = answer?.Json is { } json ? EventsPageScript.Parse(json) : answer is { Check: true } ? EventsLook.Checking(answer.Address) : null;
             if (running.Status >= 400 && look is { SignIn: false, Robot: false }) look = running.Steps.ListRead ? look with { Lines = [] } : null;
             switch (running.Steps.Look(look, answer?.Address, answer?.Document ?? 0, clock.GetUtcNow()))
@@ -317,6 +352,9 @@ public sealed class AirlineEventsWindow(IPageWindowHost host, TimeProvider clock
     {
         var steps = running.Steps;
         var at = stopped is null ? steps.At : EventsAt.Ready;
+        lock (_gate) if (_running != running) return;
+        // Before the failure is held: an older "signed in" must not take its wait away.
+        if (at is EventsAt.Ready or EventsAt.SignedOut) session?.Invoke(at == EventsAt.Ready ? SessionState.SignedIn : SessionState.SignedOut);
         lock (_gate)
         {
             if (_running != running) return;
@@ -330,7 +368,6 @@ public sealed class AirlineEventsWindow(IPageWindowHost host, TimeProvider clock
             }
             else Failed(at);
         }
-        if (at is EventsAt.Ready or EventsAt.SignedOut) session?.Invoke(at == EventsAt.Ready ? SessionState.SignedIn : SessionState.SignedOut);
         log?.Invoke($"airline events: {at}{(stopped is null ? "" : ", stopped at the limit")}");
         Changed();
     }

@@ -334,6 +334,7 @@ export function useFly({ snapshot, lost, start, signIn, checkSessions, checkPlan
     if (press === 'connect' || press === 'flows') go('flows');
     else if (press === 'signIn') signIn('vamsys').catch(refused);
     else if (press === 'open') listCalls.open?.().catch(refused);
+    else if (press === 'window') lists.show();
     else readEvents(true);
   };
   const served = servedAirports(lists.view?.flights ?? [], listFrom, offer?.flown ?? [], offer?.plan ?? null);

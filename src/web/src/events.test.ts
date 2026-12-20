@@ -100,6 +100,7 @@ const airlineView = (): AirlineLists =>
   JSON.parse(readFileSync(new URL('../../../tests/fixtures/airline/ready.json', import.meta.url), 'utf8'));
 
 type Calls = NonNullable<Parameters<typeof render>[1]>['lists'];
+let shown: Snapshot;
 async function fly(events: EventsView | null, calls: Calls = {}, change: (s: Snapshot) => void = () => {}) {
   const lists = airlineView();
   lists.flights = [
@@ -109,6 +110,7 @@ async function fly(events: EventsView | null, calls: Calls = {}, change: (s: Sna
   const snapshot: Snapshot = planned({ aircraft: [entry('X-EXMP', 'Example Twinjet')], from: { icao: 'XEXA', source: 'sim' } });
   snapshot.setup = { ...snapshot.setup, airline: 'saved', vatsim: 'saved', featured: 'vamsysVatsim', bookForMe: true };
   change(snapshot);
+  shown = snapshot;
   const answered = async () => lists;
   const page = render(snapshot, {
     lists: { read: answered, view: answered, show: answered, choose: answered, events: async () => events ?? Promise.reject(new Error('no')), ...calls },
@@ -172,6 +174,8 @@ test('the words of the airline’s events are the plan’s', () => {
     ['signedOut', "You're signed out of vAMSYS.", ['signIn']],
     ['unreadable', "wayPoint couldn't read the events page of vAMSYS.", ['again', 'open']],
     ['noAnswer', "vAMSYS didn't answer.", ['again']],
+    ['chooseAirline', 'vAMSYS asks which airline.', ['window']],
+    ['robotCheck', 'vAMSYS asks whether you are a person.', ['window']],
     ['noWindow', "wayPoint can't open its window on this PC, so it can't read your airline's events.", ['open']],
   ];
   for (const [at, words, presses] of all) assert.deepEqual(state({ at, ...none }), { words, presses }, at);
@@ -224,6 +228,38 @@ test('the head says each reading with its Read again, a refusal says why, and th
   page.click(page.button("Read VATSIM's events again"));
   await tick();
   assert.equal(page.text('.wp-events__state'), "VATSIM's events could not be read.Read again");
+  page.unmount();
+});
+
+test('a sign-in while the panel is open reads the events; with the panel closed it reads nothing', async () => {
+  const signedOut = () => view({ airline: { at: 'signedOut', readAt: null, events: [] } });
+  const asked = (page: Awaited<ReturnType<typeof fly>>) => page.listed.filter(([name]) => name === 'readEvents');
+  const signIn = async (page: Awaited<ReturnType<typeof fly>>) => {
+    page.update({ ...shown, sessions: { vamsys: 'signedIn' } });
+    await tick();
+  };
+  let page = await fly(signedOut(), {}, (s) => { s.sessions = { vamsys: 'signedOut' }; });
+  page.click('.fx-events');
+  await tick();
+  page.click(page.all('.wp-events__acts button').find((b) => b.textContent === 'Sign in')!);
+  assert.deepEqual([page.signIns, asked(page)], [['vamsys'], [['readEvents', false]]]);
+  await signIn(page);
+  assert.deepEqual(asked(page), [['readEvents', false], ['readEvents', false]]);
+  page.unmount();
+  page = await fly(signedOut(), {}, (s) => { s.sessions = { vamsys: 'signedOut' }; });
+  await signIn(page);
+  assert.deepEqual(asked(page), []);
+  page.unmount();
+});
+
+test("VATSIM's events that nothing read yet say so, with Read now", async () => {
+  const page = await fly(view({ networkAt: 'none', networkReadAt: null, network: [] }));
+  page.click('.fx-events');
+  await tick();
+  const state = page.all('.wp-events__group')[1].querySelector('.wp-events__state')!;
+  assert.equal(state.textContent, 'Not read yet.Read now');
+  page.click(state.querySelector('button')!);
+  assert.deepEqual(page.listed.at(-1), ['readNetworkEvents']);
   page.unmount();
 });
 

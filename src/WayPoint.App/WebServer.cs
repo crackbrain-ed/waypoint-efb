@@ -170,10 +170,10 @@ public static class WebServer
         });
         app.MapPost("/api/flights/{id}/plan/open", async (string id) => Answer(await worker.OpenPlanPageAsync(id)));
         app.MapGet("/api/events", async (HttpContext c) => parts.Events is { } events
-            ? Results.Json(await events.ViewAsync(c.RequestAborted), WayPoint.Core.Session.Snapshot.Json) : Results.NoContent());
+            ? Results.Json(await events.ViewAsync(), WayPoint.Core.Session.Snapshot.Json) : Results.NoContent());
         app.MapPost("/api/events/read", async (HttpContext c) => parts.Events is not { } events ? Results.NoContent()
-            : await events.ReadNetworkAsync(c.RequestAborted) is { } why ? Failure(409, "events-not-read", why)
-            : Results.Json(await events.ViewAsync(c.RequestAborted), Snapshot.Json));
+            : await events.ReadNetworkAsync() is { } why ? Failure(409, "events-not-read", why)
+            : Results.Json(await events.ViewAsync(), Snapshot.Json));
         // The body says only whether it was pressed: the airline is the one in the settings.
         app.MapPost("/api/airline/events/read", async (ReadListsBody? body) => await worker.ReadEventsAsync(body?.Again == true) switch
         {

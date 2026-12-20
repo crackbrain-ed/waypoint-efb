@@ -1,5 +1,6 @@
 using WayPoint.Core.Booking;
 using WayPoint.Core.Booking.Lists;
+using WayPoint.Core.Events;
 using WayPoint.Core.Pages;
 using WayPoint.Core.Session;
 
@@ -24,8 +25,7 @@ public sealed partial class SessionWorker
         {
             var view = lists.View;
             s.ListsSeen(new(view.Version, view.At) { Airline = view.Airline });
-            if (view.At != ListsAt.Ready || view.ReadAt is not { } at) return;
-            if (view.ReadAt != _flightsRead)
+            if (view is { At: ListsAt.Ready, ReadAt: { } at } && at != _flightsRead)
             {
                 (_flightsRead, _eventsDue) = (at, true);
                 if (view.From is { } icao && plans.Setup.Settings.Airline is { } airline) AirportSeen(s, icao, airline.Host, at);
@@ -56,8 +56,7 @@ public sealed partial class SessionWorker
         _plans!.Sessions?.Stop(SessionSite.Vamsys);
         if (_plans.Events is not { Busy: true } events) return;
         // Read after this one instead.
-        _eventsDue = true;
-        events.Stop();
+        (_eventsDue, _eventsAgain) = (true, events.Stop());
     }
 
     public Task<ListsResult> ReadListsAsync(bool again) => Command((s, _) =>
@@ -84,9 +83,21 @@ public sealed partial class SessionWorker
         return result;
     });
 
-    /// <summary>Waiting for the flights to be read first is part of the reading.</summary>
+    /// <summary>Waiting for the flights to be read first is part of the reading, and so is what they wait for.</summary>
     public WayPoint.Core.Events.AirlineEventsView? EventsView => _plans?.Events?.View is not { } view ? null
-        : _eventsDue && _plans.Lists is { Busy: true, Waits: false } ? view with { At = WayPoint.Core.Events.EventsAt.Reading } : view;
+        : _eventsDue && _plans.Lists is { Busy: true } lists ? view with { At = Said(lists.Told), Limit = null } : view;
+
+    private static EventsAt Said(ListsAt at) => at switch
+    {
+        ListsAt.SignedOut => EventsAt.SignedOut,
+        ListsAt.ChooseAirline => EventsAt.ChooseAirline,
+        ListsAt.RobotCheck => EventsAt.RobotCheck,
+        ListsAt.Unreadable => EventsAt.Unreadable,
+        ListsAt.NoAnswer => EventsAt.NoAnswer,
+        ListsAt.NoWindow => EventsAt.NoWindow,
+        ListsAt.Limited => EventsAt.Limited,
+        _ => EventsAt.Reading,
+    };
 
     /// <summary>
     /// The airline's events, when the pilot opens the panel, or with <paramref name="again"/> presses. No window of the pilot's
@@ -98,9 +109,15 @@ public sealed partial class SessionWorker
         if (result == ListsResult.FlightOpen && s.CanStart) return (ListsResult.WindowOpen, null);
         if (result != ListsResult.Ok) return (result, null);
         if (_plans is not { Events: { } events, Lists: { } lists } plans) return (ListsResult.SetupNeeded, null);
-        if (lists.Waits || plans.Sessions?.Busy(SessionSite.Vamsys) == true) return (ListsResult.WindowOpen, null);
+        if (plans.Sessions?.Busy(SessionSite.Vamsys) == true) return (ListsResult.WindowOpen, null);
+        if (again && lists is { Busy: true, Told: ListsAt.Unreadable })
+        {
+            if (lists.Shown) return (ListsResult.WindowOpen, null);
+            // The pilot put the page away that the flights stopped at: nothing more comes of it.
+            lists.Stop();
+        }
         if (!lists.Busy) return events.Read(site, again) is { } why ? (ListsResult.NotNow, why) : (ListsResult.Ok, null);
-        // After the flights, in the one window vAMSYS has.
+        // After the flights, in the one window vAMSYS has; what they wait for is what the view says.
         if (again || !events.Fresh) (_eventsDue, _eventsAgain) = (true, _eventsAgain || again);
         return (ListsResult.Ok, null);
     });
@@ -111,10 +128,13 @@ public sealed partial class SessionWorker
     /// </summary>
     private void ReadEvents(FlightSession session)
     {
-        if (!_eventsDue || _plans is not { Events: { } events, Lists: { Busy: false } } || MayRead(session, out var site) != ListsResult.Ok) return;
+        if (!_eventsDue || _plans is not { Events: { } events, Lists: { Busy: false } lists }) return;
         var again = _eventsAgain;
+        // Now or not at all: nothing is read by itself later.
         (_eventsDue, _eventsAgain) = (false, false);
-        events.Read(site, again);
+        if (MayRead(session, out var site) != ListsResult.Ok || _plans.Sessions?.Busy(SessionSite.Vamsys) == true || lists.Ended == ListsAt.None) return;
+        if (lists.Ended == ListsAt.Ready) events.Read(site, again);
+        else events.NotRead(Said(lists.Ended), lists.View.Limit);
     }
 
     public Task<ListsResult> ShowListsAsync() => Command((_, _) =>

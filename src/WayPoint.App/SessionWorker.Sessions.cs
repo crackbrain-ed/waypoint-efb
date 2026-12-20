@@ -29,7 +29,9 @@ public sealed partial class SessionWorker
         {
             s.AirframesSeen(sessions.Airframes);
             if (!_airframesKept.SequenceEqual(sessions.Airframes)) plans.Airframes?.Save(_sessionPilot, _airframesKept = sessions.Airframes);
-            s.SessionsSeen(sessions.View());
+            var view = sessions.View();
+            if (view?.Vamsys == "signedIn") plans.Events?.SignedIn();
+            s.SessionsSeen(view);
         });
     }
 

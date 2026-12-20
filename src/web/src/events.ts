@@ -5,7 +5,7 @@ import { clock } from './startFields.ts';
 import { shortDate } from './viewModel.ts';
 
 /** Where a reading stands (WayPoint.Core/Events/NetworkEvents.cs). */
-export type EventsAt = 'none' | 'reading' | 'ready' | 'signedOut' | 'unreadable' | 'noAnswer' | 'noWindow' | 'limited';
+export type EventsAt = 'none' | 'reading' | 'ready' | 'signedOut' | 'unreadable' | 'noAnswer' | 'noWindow' | 'limited' | 'chooseAirline' | 'robotCheck';
 export type AirlineEventKind = 'event' | 'focus' | 'tour';
 
 /** One of the airline's events (WayPoint.Core/Events/AirlineEvents.cs). */
@@ -174,9 +174,9 @@ export const onNow = (view: EventsView | null, served: Set<string>) =>
   (view ? [...view.airline.events, ...networkFor(view, served, false)].filter((e) => startsWords(e, view.now) === 'on now').length : 0);
 
 /** What the pilot can press where the airline's events are not read. */
-export type EventsPress = 'connect' | 'flows' | 'read' | 'again' | 'signIn' | 'open';
+export type EventsPress = 'connect' | 'flows' | 'read' | 'again' | 'signIn' | 'open' | 'window';
 export const pressWords: Record<EventsPress, string> = {
-  connect: 'Connect vAMSYS', flows: 'Open Flows', read: 'Read now', again: 'Read again', signIn: 'Sign in', open: 'Open vAMSYS',
+  connect: 'Connect vAMSYS', flows: 'Open Flows', read: 'Read now', again: 'Read again', signIn: 'Sign in', open: 'Open vAMSYS', window: 'Open the window',
 };
 export interface EventsState { words: string; presses: EventsPress[] }
 
@@ -190,6 +190,9 @@ export const eventsStates: Record<EventsAt, (name: string | null, limit: string 
   noAnswer: () => ({ words: "vAMSYS didn't answer.", presses: ['again'] }),
   noWindow: () => ({ words: "wayPoint can't open its window on this PC, so it can't read your airline's events.", presses: ['open'] }),
   limited: (_, limit) => ({ words: limit ?? 'wayPoint has asked vAMSYS as often as it may for now.', presses: ['again'] }),
+  // The flights wait for it, and the events with them.
+  chooseAirline: () => ({ words: 'vAMSYS asks which airline.', presses: ['window'] }),
+  robotCheck: () => ({ words: 'vAMSYS asks whether you are a person.', presses: ['window'] }),
 };
 
 /**

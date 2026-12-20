@@ -85,7 +85,7 @@ export function EventsPanel({
   const again = (whose: string, onPress: () => void) => (
     <button type="button" className="wp-button wp-button--ghost wp-button--sm" aria-label={`Read ${whose} events again`} onClick={onPress}>Read again</button>
   );
-  const networkSays = networkReading ? "Reading VATSIM's events…" : networkRefused ?? (view.networkAt === 'noAnswer' ? "VATSIM's events could not be read." : null);
+  const networkSays = networkReading ? "Reading VATSIM's events…" : networkRefused ?? (view.networkAt === 'noAnswer' ? "VATSIM's events could not be read." : view.networkAt === 'none' ? 'Not read yet.' : null);
 
   const item = (key: string, dot: Dot, name: string, link: string | null, meta: string, airports: string[]) => (
     <li className="wp-event-item" key={key}>
@@ -144,7 +144,7 @@ export function EventsPanel({
                 <h3 className="fx-cap" id="events-net">VATSIM events now</h3>
                 <button type="button" className="fx-chip" aria-pressed={all} onClick={() => setAll(!all)}>All events</button>
               </div>
-              {networkSays && <State words={networkSays} presses={networkReading ? [] : [{ words: 'Read again', onPress: readNetwork }]} />}
+              {networkSays && <State words={networkSays} presses={networkReading ? [] : [{ words: view.networkAt === 'none' && !networkRefused ? 'Read now' : 'Read again', onPress: readNetwork }]} />}
               {network.length > 0 ? (
                 <ul className="wp-events__items">
                   {network.map((e: NetworkEvent) => item(`n${e.id}`, 'vatsim', e.name, e.link,
