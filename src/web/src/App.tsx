@@ -278,7 +278,8 @@ export function AppView({ snapshot: last, lost, answer, start, lists, checkSessi
           go(null);
         }} />;
     }
-    return <FlightScreen snapshot={snapshot} lost={lost} answer={answer} cancel={cancel} onDebrief={setOpened} plan={plan} />;
+    return <FlightScreen snapshot={snapshot} lost={lost} answer={answer} cancel={cancel} onDebrief={setOpened} plan={plan}
+      onFigures={async (on) => { await postSetup((await setup()).version, 'briefing', { on }); }} />;
   };
   return (
     <LockContext.Provider value={{ pinSet: lock.pinSet, lockNow, pin, phone, here: lock.here ?? 'pc' }}>

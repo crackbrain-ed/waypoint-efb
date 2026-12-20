@@ -37,7 +37,7 @@ public sealed record SetupSettings(
     NotificationSettings? Notifications = null,
     IReadOnlyList<string>? StartOrder = null,
     bool SimBriefInBrowser = false,
-    bool KeepAwake = true, bool ChartsButton = true)
+    bool KeepAwake = true, bool ChartsButton = true, bool BriefFigures = false)
 {
     /// <summary>SimBrief's page opens in wayPoint's own window, unless the pilot chose their browser.</summary>
     [System.Text.Json.Serialization.JsonIgnore]

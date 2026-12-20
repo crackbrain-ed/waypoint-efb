@@ -9,7 +9,9 @@ import { formatTime, hasPlan } from '../viewModel.ts';
 import { AtcCard } from './AtcCard.tsx';
 import { awayBar } from '../away.ts';
 import { askPlace, awayPlace } from '../askPlace.ts';
+import { briefBox } from '../brief.ts';
 import { flightPage, ticketWeather } from '../flightPage.ts';
+import { openLeg } from '../openLeg.ts';
 import { passShown } from '../flyModel.ts';
 import { atcBox } from '../openLeg.ts';
 import { awayAskProps, simAskProps } from '../otherAsks.ts';
@@ -19,6 +21,7 @@ import { AskList, MoreAsks } from './AskQueue.tsx';
 import { BoardingPass, Ticket, useTear } from './BoardingPass.tsx';
 import { FlightBand } from './FlightBand.tsx';
 import { MoreMenu } from './HeaderMenus.tsx';
+import { BriefBox } from './BriefBox.tsx';
 import { AlsoBox, AtcBox, RouteBox } from './LegBoxes.tsx';
 import { WeatherCard } from './WeatherCard.tsx';
 import { SILENT } from '../lost.ts';
@@ -63,9 +66,11 @@ function Boxes({ children }: { children: ReactNode }) {
 
 export type Answer = (flightId: string, action: 'resume' | 'end', question: Interruption) => Promise<void>;
 
-export function FlightScreen({ snapshot, lost, answer, cancel, onDebrief, plan }: {
+export function FlightScreen({ snapshot, lost, answer, cancel, onDebrief, plan, onFigures }: {
   snapshot: Snapshot | null; lost: boolean; answer: Answer; cancel: (flightId: string) => Promise<void>; onDebrief: (flightId: string) => void;
   plan: (flightId: string, what: PlanPost) => Promise<void>;
+  /** The briefs as figures or as lines. */
+  onFigures: (figures: boolean) => Promise<void>;
 }) {
   const app = useRef<HTMLDivElement>(null);
   const [confirming, setConfirming] = useState<string | null>(null);
@@ -249,12 +254,11 @@ export function FlightScreen({ snapshot, lost, answer, cancel, onDebrief, plan }
   useEffect(() => {
     if (filingWants) setFront((held) => (held === 'submitFiling' ? held : null));
   }, [filingWants]);
-  const screen = snapshot ? flightScreen(snapshot, lost, dismissed) : null;
+  const screen = snapshot ? flightScreen(snapshot) : null;
   const dismiss = (flightId: string) => {
     seenAsk.current = null;
     setDismissed((held) => new Set([...held, flightId]));
   };
-  const network = snapshot?.flight?.network;
   const queue = snapshot ? askQueue(snapshot, asked, front) : null;
   const current = interruption ? null : queue?.current ?? null;
   const away = snapshot && !interruption ? awayBar(snapshot) : null;
@@ -318,13 +322,14 @@ export function FlightScreen({ snapshot, lost, answer, cancel, onDebrief, plan }
   const go = useContext(PlacesContext);
   const page = snapshot && !dispatch ? flightPage(snapshot, lost) : null;
   const pass = !!page && passShown(snapshot);
+  const brief = snapshot ? briefBox(snapshot, dispatch ? openLeg(snapshot, lost).also : page?.leg.also ?? []) : null;
   const layer = useRef<HTMLDivElement>(null);
   const offBlocks = page?.leg.leg === 'taxiOut' && !interruption;
   const top = useTear(offBlocks, layer);
   const atStand = useRef<string | null>(null);
   const rises = offBlocks && atStand.current === snapshot?.flight?.id;
   useEffect(() => { if (!offBlocks) atStand.current = pass ? snapshot!.flight!.id : null; });
-  const section = snapshot && screen?.section?.kind === 'differ' && (
+  const section = snapshot && screen?.section && (
     <PrepareSection section={screen.section} planWait={planWait} disabled={pressing || lost}
       onAction={(what) => void post(what === 'open' ? { type: 'open' } : what === 'filingRead' ? { type: 'filingRead' } : what === 'read' ? { type: 'read' } : {
         type: 'useAirports', requestId: snapshot.flight!.plan!.requestId,
@@ -342,7 +347,7 @@ export function FlightScreen({ snapshot, lost, answer, cancel, onDebrief, plan }
         <Header snapshot={snapshot} toolsOpen={sheet === 'tools'} onTools={(from) => openSheet('tools', from)}
           ticket={dispatch}
           more={snapshot && (
-            <MoreMenu queue={behind} count={!onCard} list={onCard ? null : list} onRecord={(from) => openSheet('record', from)} onFlows={dispatch ? () => go('flows') : null}
+            <MoreMenu briefing={{ figures: !!snapshot.setup.briefFigures, onFigures: lost ? null : onFigures }} queue={behind} count={!onCard} list={onCard ? null : list} onRecord={(from) => openSheet('record', from)} onFlows={dispatch ? () => go('flows') : null}
               onCancel={cancellable && !lost ? askCancel : null} onEnd={endable && !lost ? askCancel : null} />
           )}
           network={{
@@ -366,7 +371,9 @@ export function FlightScreen({ snapshot, lost, answer, cancel, onDebrief, plan }
                   <Ticket snapshot={snapshot} busy={pressing || lost} lost={lost} planWait={planWait} queue={queue!} front={front} onFront={setFront} post={(what) => void post(what)}
                     onCopy={onCopy} onStop={openFlight && !lost ? askCancel : null} onDismissSim={() => { if (asked) dismiss(asked.flightId); }} />
                   <Boxes>
-                    {ticketWeather(snapshot).map((w) => <WeatherCard card={w} key={w.title} />)}
+                    {brief && <BriefBox brief={brief} />}
+                    {/* The arrival's is hours too early here: the brief tells of it. */}
+                    {ticketWeather(snapshot).slice(0, brief ? 1 : undefined).map((w) => <WeatherCard card={w} key={w.title} />)}
                     {atcBox(snapshot) && <AtcBox atc={atcBox(snapshot)!} />}
                   </Boxes>
                 </>
@@ -376,7 +383,7 @@ export function FlightScreen({ snapshot, lost, answer, cancel, onDebrief, plan }
                   {screen.stage === 'resume' && <ResumeBoard snapshot={snapshot} />}
                   {runShown(snapshot.flight?.starting) && <StartingRun snapshot={snapshot} disabled={pressing || lost} press={(type) => void post({ type })} />}
                   <Boxes>
-                    {screen.stage !== 'resume' && page.leg.also.length > 0 && <AlsoBox rows={page.leg.also} />}
+                    {screen.stage !== 'resume' && (brief ? <BriefBox brief={brief} /> : page.leg.also.length > 0 && <AlsoBox rows={page.leg.also} />)}
                     {page.ahead.length > 0 && <RouteBox items={page.ahead} />}
                     {page.weather && <WeatherCard card={page.weather} />}
                     {atcBox(snapshot) && page.leg.leg !== 'onStand' && <AtcBox atc={atcBox(snapshot)!} />}

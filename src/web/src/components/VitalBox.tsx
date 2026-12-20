@@ -65,14 +65,3 @@ export function VitalBox({ vital, lead, alignEnd, changed }: { vital: Vital; lea
     </div>
   );
 }
-
-export function NowBand({ vitals }: { vitals: Vital[] }) {
-  // The popovers of the last vitals open to the left, or they would leave the board.
-  const from = vitals.length >= 5 ? 3 : 2;
-  const marked = useChanged(vitals);
-  return (
-    <section className="wp-now-band" aria-label="Now">
-      {vitals.map((vital, i) => <VitalBox vital={vital} lead={i === 0} alignEnd={vitals.length > 3 && i >= from} key={vital.key} changed={marked.get(vital.key)} />)}
-    </section>
-  );
-}

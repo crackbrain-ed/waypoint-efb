@@ -155,6 +155,8 @@ export type SetupPost =
   | ['done', { later: boolean }]
   | ['window', { on: boolean } | { keepAwake: boolean }]
   | ['charts', { on: boolean }]
+  /** On: as figures. */
+  | ['briefing', { on: boolean }]
   | ['starting', { on: boolean }]
   | ['starting/tool', { id: string; start: boolean }]
   | ['closing', { on: boolean }]

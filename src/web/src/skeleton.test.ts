@@ -220,18 +220,21 @@ test('the flight page draws the parts of screen 17, and nothing else of its own'
     for (const b of page.all('.ol-ask__more')) page.click(b);
     for (const c of classes(page.app)) drawn.add(c);
     page.unmount();
+    if (s.flight?.brief?.kind !== 'arrival') continue;
+    s.setup.briefFigures = true;
+    const figures = render(s);
+    for (const c of classes(figures.app)) drawn.add(c);
+    figures.unmount();
   }
   const designed = classes(frame('17 f1').ownerDocument);
-  // What opens on a press (a folded gate, "Dispatched"), the report's narrow leg and "Read the plan again" have no frame.
-  const own = ['ol-gate', 'ol-gate--next', 'ol-gate__told', 'ol-open--report', 'ol-pass__steps', 'ol-tk__again'];
+  // What opens on a press (a folded gate, "Dispatched"), the figures in the brief's place, the report's narrow leg and "Read the plan again" have no frame.
+  const own = ['ol-gate', 'ol-gate--next', 'ol-gate__told', 'ol-open--report', 'ol-pass__steps', 'ol-swap', 'ol-tk__again'];
   assert.deepEqual([...drawn].filter((c) => !designed.has(c)).sort(), own, 'only on the page');
-  // The next pull request: the briefs, the forecast's warnings and the choice of Text or Figures under More.
-  const later = ['ol-brief', 'ol-brief__foot', 'ol-brief__go', 'ol-g-warn', 'ol-more__set', 'ol-rows1'];
   // Two names the drawing holds its parts by, without a rule.
   const bare = ['ol-ias', 'ol-pass__top'];
   // Only while something is read or was not: reading.test.ts and readAgain.test.ts draw them.
   const passing = ['ol-net__word', 'ol-waits'];
-  assert.deepEqual([...designed].filter((c) => !drawn.has(c)).sort(), [...later, ...bare, ...passing].sort(), 'only in the frames');
+  assert.deepEqual([...designed].filter((c) => !drawn.has(c)).sort(), [...bare, ...passing].sort(), 'only in the frames');
 });
 
 test('every state has the shell of the design in its order, also when the stage is unknown', () => {

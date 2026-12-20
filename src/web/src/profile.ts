@@ -109,17 +109,3 @@ export function probeAt(points: ProfilePoint[], time: number, gaps: Profile['gap
     onGround: a.onGround === b.onGround ? a.onGround : null,
   };
 }
-
-/** Where the words beside the aircraft go; they flip to its left late in the chart. */
-export function nextPlace(x: number, height: number): { x: number; y: number; anchor: 'start' | 'end' } {
-  const flip = x > 62;
-  return { x: x + (flip ? -2.4 : 2.4), y: Math.min(yOf(height) + 15, GROUND - 21), anchor: flip ? 'end' : 'start' };
-}
-
-/** "No plan: the line draws itself as you fly", or null when the aircraft is where the words would be. */
-export function markPlace(x: number, height: number, onGround: boolean): { x: number; y: number; anchor: 'start' | 'middle' } | null {
-  if (x >= 45) return null;
-  // On the ground it would lie on the hour labels beside the aircraft: it takes the parked form instead.
-  if (onGround) return { x: 50, y: GROUND - 14, anchor: 'middle' };
-  return { x: x + 12, y: Math.min(yOf(height) - 5, nextPlace(x, height).y - 14), anchor: 'start' };
-}

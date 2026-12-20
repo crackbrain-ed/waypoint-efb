@@ -104,6 +104,7 @@ adsblol
 advfirewall
 after
 again
+against
 ago
 ahead
 aiming
@@ -119,6 +120,7 @@ airports
 airspace
 all
 allow
+along
 already
 alt
 alternate
@@ -141,6 +143,7 @@ apps
 are
 aren't
 argument
+around
 arr
 arrival
 arrive
@@ -158,11 +161,13 @@ attitude
 attribution
 autofill
 available
+average
 awake
 away
 back
 bank
 bar
+base
 basis
 be
 before
@@ -256,6 +261,7 @@ connections
 connects
 control
 controllers
+coords
 copied
 copies
 copy
@@ -310,6 +316,7 @@ done
 down
 draft
 dropped
+dry
 duration
 during
 earlier
@@ -336,11 +343,13 @@ everything
 example
 exe
 exit
+expected
 facility
 fact
 failed
 fake
 false
+fcsts
 feed
 feet
 fetch
@@ -374,13 +383,16 @@ flows
 fltnum
 fly
 focus
+fog
 folder
 followed
 follows
 for
+forecast
 form
 found
 free
+freezing
 frequency
 fresh
 fri
@@ -409,6 +421,8 @@ ground
 gspeed
 gsx
 gust
+gusts
+hail
 handle
 handled
 handles
@@ -417,8 +431,10 @@ hardly
 has
 hasn't
 have
+hazard
 heading
 headwind
+heavy
 heights
 held
 hello
@@ -437,6 +453,7 @@ hundreds
 hyphen
 icao
 icaocode
+ice
 icon
 id
 idea
@@ -553,6 +570,7 @@ minute
 minutes
 missing
 models
+moderate
 moment
 mon
 monthly
@@ -570,6 +588,7 @@ named
 names
 navigraph
 navlog
+near
 need
 needs
 netsh
@@ -637,7 +656,9 @@ paste
 path
 paused
 pc
+pdf
 pegasus
+pellets
 per
 persons
 phase
@@ -665,6 +686,7 @@ pob
 point
 port
 position
+possible
 pounds
 prefile
 prefiles
@@ -674,6 +696,7 @@ pressed
 presses
 preview
 private
+probability
 problem
 profiles
 program
@@ -685,11 +708,14 @@ published
 purged
 pushback
 put
+qualifier
 question
 radio
+rain
 ran
 rate
 raw
+reach
 reached
 read
 reading
@@ -777,6 +803,7 @@ set
 setting
 settings
 setup
+severe
 share
 show
 showed
@@ -800,6 +827,7 @@ skipped
 slew
 slow
 snapshot
+snow
 so
 someone
 something
@@ -829,6 +857,8 @@ stop
 stopped
 stops
 stored
+storm
+storms
 streak
 submits
 such
@@ -864,6 +894,7 @@ this
 through
 thu
 thumb
+thunderstorms
 time
 timeout
 times
@@ -897,6 +928,7 @@ true
 try
 trying
 tue
+turbulence
 turn
 turned
 two
@@ -944,6 +976,7 @@ vatsim
 version
 version's
 view
+visibility
 vpilot
 wait
 waiting
@@ -952,6 +985,7 @@ wallpaper
 wallpapers
 want
 warning
+warnings
 was
 watching
 way
@@ -963,6 +997,7 @@ wed
 weights
 went
 were
+wgst
 what
 when
 where

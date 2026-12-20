@@ -179,6 +179,7 @@
         }
       ],
       "charts": "https://charts.navigraph.com/flights/import?route=XEXA%20XAMPL1A%20XAAAB%20DCT%20XAAAC%20XAAAD%20XAAAE%20XAMPL2B%20XEXB",
+      "ofp": "https://www.simbrief.com/ofp/flightplans/XEXAXEXB_PDF_0000001.pdf",
       "originRunway": "16",
       "destinationRunway": "34"
     },
@@ -284,6 +285,63 @@
         "why": "Active Sky\u0027s file is not read yet.",
         "differs": null
       }
+    },
+    "brief": {
+      "kind": "flight",
+      "lines": [
+        {
+          "id": "cruise",
+          "text": "Cruise: tailwind, 18 kt on average.",
+          "before": null,
+          "strong": null,
+          "warn": false
+        },
+        {
+          "id": "warnings",
+          "text": " near XAAAC, about 10:25Z, up to FL300; thunderstorms near XAAAE, about 10:35Z, up to FL350.",
+          "before": null,
+          "strong": "Severe turbulence",
+          "warn": true
+        },
+        {
+          "id": "arrival",
+          "text": " 10 to 12Z, rain and gusts. Landing 10:43Z.",
+          "before": "XEXB: ",
+          "strong": "thunderstorms at times",
+          "warn": true
+        },
+        {
+          "id": "fuel",
+          "text": "Landing fuel 3,400 kg. Alternate XEXC.",
+          "before": null,
+          "strong": null,
+          "warn": false
+        }
+      ],
+      "rows": [
+        {
+          "id": "turbulence",
+          "name": "Severe turbulence",
+          "value": "XAAAC, 10:25Z",
+          "plan": false,
+          "warn": true
+        },
+        {
+          "id": "storms",
+          "name": "Thunderstorms",
+          "value": "XAAAE, 10:35Z",
+          "plan": false,
+          "warn": true
+        },
+        {
+          "id": "arrival",
+          "name": "Thunderstorms at XEXB",
+          "value": "At times, 10 to 12Z",
+          "plan": false,
+          "warn": true
+        }
+      ],
+      "foot": "Plan 10:00Z \u00B7 real-world forecast 05:00Z, warnings 10:00Z"
     },
     "flow": [
       "simbrief",

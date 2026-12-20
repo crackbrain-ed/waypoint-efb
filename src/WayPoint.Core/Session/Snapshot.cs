@@ -145,6 +145,9 @@ public record SetupBrief(
     /// <summary>The Charts button is shown. Left out when off.</summary>
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
     public bool ChartsButton { get; init; }
+    /// <summary>The three flight boxes and the debrief's summary as figures, not as lines. Left out for lines.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public bool BriefFigures { get; init; }
 }
 
 /// <param name="State">running, notRunning, cantTell, or while wayPoint starts the tools starting, waiting,
@@ -190,6 +193,12 @@ public sealed record FlightView(
     /// <summary>The weather at both airports, while the flight is prepared or flown.</summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public Weather.WeatherView? Weather { get; init; }
+    /// <summary>The short lines of this stage: the flight brief, the arrival brief or the flight summary; null where there are none.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public BriefView? Brief { get; init; }
+    /// <summary>In cruise: the nearest stretch of the route a warning covers.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public WarningAheadView? Warning { get; init; }
     /// <summary>The tools of this flight's flow, in flow order.</summary>
     public IReadOnlyList<string> Flow { get; init; } = [];
     /// <summary>The pilot may cancel the flight: it has not left the blocks.</summary>
@@ -259,6 +268,9 @@ public sealed record DebriefView(
     public IReadOnlyList<NoteView> Notes { get; init; } = [];
     /// <summary>The short lines every page says about this flight.</summary>
     public WordsView? Words { get; init; }
+    /// <summary>The flight summary, as the parked flight shows it.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public BriefView? Summary { get; init; }
     public LimitsView? Limits { get; init; }
     public BandView? Band { get; init; }
     public TypeView? Type { get; init; }

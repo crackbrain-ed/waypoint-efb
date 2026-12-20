@@ -15,19 +15,6 @@ export function countdown(planned: string, now: string): { minutes: number; text
   return { minutes, text: minutes >= 0 ? `in ${minutes} min` : `${-minutes} min late` };
 }
 
-/**
- * A countdown as it should read (design review 14): whole minutes while far, minutes and seconds in the last five, and
- * once the time has passed the minutes late. Seconds come from the core's clock, so they tick with each snapshot.
- */
-export function ticking(planned: string, now: string): { late: boolean; text: string; unit: string } {
-  const seconds = Math.round((Date.parse(planned) - Date.parse(now)) / 1000);
-  if (seconds < 0) return { late: true, text: String(Math.max(1, Math.floor(-seconds / 60))), unit: 'min late' };
-  if (seconds < 300) return { late: false, text: `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`, unit: 'min' };
-  return { late: false, text: String(Math.round(seconds / 60)), unit: 'min' };
-}
-
-export const planLine = (name: string, planned: string | null) => (planned ? `${name} ${formatTime(planned)}` : undefined);
-
 /** The planned time and the delay, beside something that has happened. */
 export function against(actual: string, planned: string | null): string | undefined {
   return planned ? `Plan ${formatTime(planned)}, ${delayText(actual, planned)}.` : undefined;

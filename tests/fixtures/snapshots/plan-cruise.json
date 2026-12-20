@@ -893,6 +893,7 @@
         }
       ],
       "charts": "https://charts.navigraph.com/flights/import?route=XEXA%20XAMPL1A%20XAAAB%20DCT%20XAAAC%20XAAAD%20XAAAE%20XAMPL2B%20XEXB",
+      "ofp": "https://www.simbrief.com/ofp/flightplans/XEXAXEXB_PDF_0000001.pdf",
       "originRunway": "16",
       "destinationRunway": "34"
     },
@@ -1030,6 +1031,13 @@
         "why": "Active Sky\u0027s file is not read yet.",
         "differs": null
       }
+    },
+    "warning": {
+      "kind": "turbulence",
+      "near": "XAAAC",
+      "fromNm": 1.275615513318769,
+      "toNm": 11.76857158029361,
+      "text": "Severe turbulence warned around XAAAC"
     },
     "flow": [
       "simbrief",

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { after, test } from 'node:test';
 import { askQueue, dueAsk } from './asks.ts';
-import { flightScreen, simAsk } from './flightScreen.ts';
+import { simAsk } from './flightScreen.ts';
 import type { ClosingView, Snapshot, StartingTool } from './state.ts';
 import { act, close, render, source, type Page } from './testing/dom.ts';
 import type { NotDesigned } from './testing/notDesigned.ts';
@@ -141,22 +141,6 @@ test('the tools sheet and the header say what the run says, also without a plan'
   page.unmount();
 });
 
-test('a start ask holds the bar, and the plan behind it keeps its sections', () => {
-  const snapshot = load('starting-ask');
-  const asks = snapshot.flight!.asks!;
-  assert.equal(askQueue(snapshot, null).current!.id, 'startRest');
-  assert.equal(dueAsk(asks), asks.find((a) => a.state === 'waiting' && !a.inRest)!.id);
-  for (const due of ['submitFiling', 'loadAtOrigin'] as const) {
-    const at = load('starting-ask');
-    at.sim = { ...at.sim, state: 'off' };
-    at.flight!.asks = at.flight!.asks!.filter((a) => a.id === 'startRest' || a.id === due).map((a) => (a.id === due ? { ...a, state: 'waiting' } : a));
-    assert.equal(flightScreen(at, false).section?.kind, 'plan', due);
-  }
-  const screen = flightScreen(snapshot, false);
-  assert.deepEqual([screen.aheadList![0].name, screen.aheadList![0].note], ['Start vPilot', 'The ask in the bar']);
-  assert.equal(screen.aheadList!.filter((i) => i.note === 'The ask in the bar').length, 1);
-});
-
 test('a start ask is answered through the ask routes, and Free flight never says there are no asks while one is open', () => {
   const snapshot = load('starting-just-fly');
   snapshot.flight!.asks = [{
@@ -169,8 +153,6 @@ test('a start ask is answered through the ask routes, and Free flight never says
   assert.deepEqual(page.planned, [{ type: 'skip', ask: 'startActiveSky' }]);
   assert.doesNotMatch(page.text(), /asks nothing of you|AsksNone/);
   page.unmount();
-  assert.doesNotMatch(flightScreen(snapshot, false).bar.text, /asks nothing of you/);
-  assert.match(flightScreen(load('starting-just-fly'), false).bar.text, /asks nothing of you/);
 });
 
 const countdown: ClosingView = load('closing-countdown').closing!;
@@ -193,19 +175,6 @@ test('a sheet opened during the countdown has its own "Keep them open", once, an
     assert.equal(page.all('.wp-app__side[data-open], .wp-sheet[data-open]').length, 0, opener);
     assert.equal(page.button('Resume flight').closest('[inert]'), null);
     page.unmount();
-  }
-});
-
-test('a plan of a cancelled flight is not tonight\'s, in words', () => {
-  for (const [name, last] of [['plan-make', 'Make a new one.'], ['vamsys-book', 'Make a new plan for your booking, or book again.']] as const) {
-    const snapshot = load(name);
-    snapshot.flight!.planRead!.latest = {
-      requestId: '900000001', madeAt: snapshot.now, from: 'XEXA', to: 'XEXB', verdict: 'cancelled',
-    };
-    const screen = flightScreen(snapshot, false);
-    const plan = screen.vitals.find((v) => v.key === 'plan')!;
-    assert.deepEqual([plan.value![0].text, plan.also], ["Not tonight's",
-      `That plan belongs to a flight you cancelled, or is older than the cancel. ${last}`]);
   }
 });
 
@@ -269,12 +238,7 @@ test('MSFS that runs with no link yet is never said to be off', () => {
     assert.ok(rows(page).includes(`MSFS 2024: ${state === 'running' ? 'Running' : 'Was already running'}`), String(rows(page)));
     assert.deepEqual(head(page), ['The sim only', ": MSFS isn't connected yet"]);
     page.unmount();
-    const vitals = flightScreen(plain, false).vitals.map((v) => v.plan);
-    assert.ok(vitals.includes("MSFS isn't connected yet."), String(vitals));
-    assert.ok(!vitals.includes("MSFS isn't running."));
   }
-  const planned = msfs(load('starting-tools'), 'running');
-  assert.ok(flightScreen(planned, false).vitals.every((v) => v.plan !== "MSFS isn't running."));
   const unknown = msfs(load('starting-tools'), 'running');
   unknown.flight!.status = 'interrupted';
   unknown.stage = { ...unknown.stage, id: null, reason: 'simOff' };

@@ -119,6 +119,8 @@ export interface Debrief {
   notes: Note[];
   /** The short lines every page says about this flight, made in the core (`Insights/FlightWords.cs`). Null: not recorded. */
   words?: FlightWords | null;
+  /** The flight summary, as on the parked flight's page. */
+  summary?: Brief | null;
   band?: { from: number; to: number } | null;
   limits?: Limits | null;
   /** `number`: which flight on this type this one is. */
@@ -127,6 +129,13 @@ export interface Debrief {
   first?: { landedAt: string | null; registration: string | null; connected: boolean } | null;
   approach?: Approach | null;
 }
+
+/** One line made in the core from values (`Plans/FlightBrief.cs`); it reads before, strong, text. */
+export interface BriefLine { id: string; text: string; before: string | null; strong: string | null; warn: boolean; more?: string[] }
+export interface BriefRow { id: string; name: string; value: string; plan: boolean; warn: boolean }
+export interface Brief { kind: 'flight' | 'arrival' | 'summary'; lines: BriefLine[]; rows: BriefRow[]; foot: string | null }
+/** The warned stretch of the route ahead, in cruise; `fromNm` 0 while the aircraft is in it. */
+export interface WarningAhead { kind: 'storms' | 'turbulence'; near: string | null; fromNm: number; toNm: number; text: string }
 
 export interface FlightWords { landing: string | null; stable: string | null; times: string | null; airTime: string | null }
 
@@ -222,6 +231,8 @@ export interface Plan {
   destinationRunway?: string;
   /** The plan's route in Navigraph Charts. */
   charts?: string;
+  /** SimBrief's own PDF of this plan. */
+  ofp?: string;
 }
 
 export interface PlanRead {
@@ -373,6 +384,8 @@ export interface SetupBrief {
   startTools?: boolean;
   /** The Charts button is shown. Left out when off. */
   chartsButton?: boolean;
+  /** The briefs as figures. Left out for lines. */
+  briefFigures?: boolean;
 }
 
 /** Only the first run and Connections are sent this: it carries the identifier. */
@@ -819,6 +832,8 @@ export interface Snapshot {
     network?: Network | null;
     /** The weather at both ends, while the flight is open and the airports are known. */
     weather?: { departure: AirportWeather; arrival: AirportWeather | null } | null;
+    brief?: Brief | null;
+    warning?: WarningAhead | null;
     /** The real flight of the booked route; absent until one was looked for. */
     /** The SimBrief profile chosen on Fly; left out with SimBrief's default. */
     simBriefProfile?: string;

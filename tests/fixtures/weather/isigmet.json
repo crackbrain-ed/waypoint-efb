@@ -1,0 +1,159 @@
+[
+ {
+  "hazard": "TURB",
+  "qualifier": "SEV",
+  "base": 20000,
+  "top": 30000,
+  "validTimeFrom": 1768032000,
+  "validTimeTo": 1768053600,
+  "geom": "AREA",
+  "coords": [
+   {
+    "lat": -36,
+    "lon": -23.2
+   },
+   {
+    "lat": -36,
+    "lon": -22.8
+   },
+   {
+    "lat": -34,
+    "lon": -22.8
+   },
+   {
+    "lat": -34,
+    "lon": -23.2
+   },
+   {
+    "lat": -36,
+    "lon": -23.2
+   }
+  ]
+ },
+ {
+  "hazard": "TS",
+  "qualifier": "EMBD",
+  "base": null,
+  "top": 35000,
+  "validTimeFrom": 1768032000,
+  "validTimeTo": 1768053600,
+  "geom": "AREAS",
+  "coords": [
+   [
+    {
+     "lat": -36,
+     "lon": -21.8
+    },
+    {
+     "lat": -36,
+     "lon": -21.6
+    },
+    {
+     "lat": -34,
+     "lon": -21.6
+    },
+    {
+     "lat": -34,
+     "lon": -21.8
+    },
+    {
+     "lat": -36,
+     "lon": -21.8
+    }
+   ]
+  ]
+ },
+ {
+  "hazard": "TURB",
+  "qualifier": "SEV",
+  "base": 30000,
+  "top": 40000,
+  "validTimeFrom": 1768032000,
+  "validTimeTo": 1768053600,
+  "geom": "AREA",
+  "coords": [
+   {
+    "lat": -36,
+    "lon": -25
+   },
+   {
+    "lat": -36,
+    "lon": -20
+   },
+   {
+    "lat": -34,
+    "lon": -20
+   },
+   {
+    "lat": -34,
+    "lon": -25
+   },
+   {
+    "lat": -36,
+    "lon": -25
+   }
+  ]
+ },
+ {
+  "hazard": "TS",
+  "qualifier": "FRQ",
+  "base": null,
+  "top": 38000,
+  "validTimeFrom": 1768010400,
+  "validTimeTo": 1768024800,
+  "geom": "AREA",
+  "coords": [
+   {
+    "lat": -36,
+    "lon": -25
+   },
+   {
+    "lat": -36,
+    "lon": -20
+   },
+   {
+    "lat": -34,
+    "lon": -20
+   },
+   {
+    "lat": -34,
+    "lon": -25
+   },
+   {
+    "lat": -36,
+    "lon": -25
+   }
+  ]
+ },
+ {
+  "hazard": "ICE",
+  "qualifier": "SEV",
+  "base": 5000,
+  "top": 15000,
+  "validTimeFrom": 1768032000,
+  "validTimeTo": 1768053600,
+  "geom": "AREA",
+  "coords": [
+   {
+    "lat": -36,
+    "lon": -25
+   },
+   {
+    "lat": -36,
+    "lon": -20
+   },
+   {
+    "lat": -34,
+    "lon": -20
+   },
+   {
+    "lat": -34,
+    "lon": -25
+   },
+   {
+    "lat": -36,
+    "lon": -25
+   }
+  ]
+ }
+]

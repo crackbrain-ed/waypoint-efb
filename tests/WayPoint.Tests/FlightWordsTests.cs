@@ -119,4 +119,25 @@ public class FlightWordsTests
         var turning = rows.Select((r, i) => r with { Sample = r.Sample with { Latitude = Math.Max(0, 50 - i) * 0.001 } }).ToList();
         Assert.Null(FlightWords.TrackAtTouchdown(turning, At(59)));
     }
+
+    [Theory]
+    [InlineData(150d, 2d, "Landing in your band.", "Stable at 1,000 ft.")]
+    [InlineData(420d, 2d, "Landing outside your band.", "Stable at 1,000 ft.")]
+    [InlineData(60d, -30d, "Landing outside your band.", "Not yet stable at 1,000 ft: speed moved by 30 kt.")]
+    [InlineData(null, 2d, null, "Stable at 1,000 ft.")]
+    public void The_summary_says_what_the_debrief_says_and_judges_no_landing(double? rate, double change, string? landing, string stable)
+    {
+        var words = Words(Made.Metrics(("landing.rate", rate), ("gate1000.speedChange", change), ("gate500.speedChange", 0)));
+        var summary = FlightWords.Summary(words, true, null, [])!;
+        string? Line(string kind) => summary.Lines.FirstOrDefault(l => l.Id == kind)?.Text;
+        Assert.Equal((landing, stable), (words.Landing, words.Stable));
+        Assert.Equal((landing, stable, words.Times), (Line("landing"), Line("stable"), Line("times")));
+        // The band is where Insights draws it, so a flight can't be in it on one page and outside on another.
+        if (rate is { } fpm) Assert.Equal(Milestones.InBand(fpm, ScoreDraft.Current), words.Landing == "Landing in your band.");
+        Assert.All(summary.Lines, l => Assert.DoesNotMatch(@"(?i)\b(soft|firm|hard|normal|good|bad)\b", l.Text));
+    }
+
+    [Fact]
+    public void Nothing_recorded_makes_no_summary() =>
+        Assert.Null(FlightWords.Summary(new(null, null, null, null), true, null, []));
 }

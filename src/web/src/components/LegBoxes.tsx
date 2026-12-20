@@ -2,19 +2,26 @@ import type { AheadItem, AlsoRow } from '../flightScreen.ts';
 import type { AtcBox as Atc } from '../openLeg.ts';
 import { Icon } from './Icon.tsx';
 
+/** `tight`: in the place of the brief's lines. */
+export function Rows({ rows, label, tight }: { rows: AlsoRow[]; label: string; tight?: boolean }) {
+  return (
+    <ul className={tight ? 'ol-rows ol-rows1 ol-swap' : 'ol-rows'} aria-label={label}>
+      {rows.map((r) => (
+        <li key={r.key} data-state={r.state} data-warn={r.warn ? '' : undefined}>
+          <span className="ol-rows__k"><Icon name={r.icon} />{r.label}</span>
+          <b>{r.value}{r.note && <> <small>{r.note}</small></>}{r.state === 'plan' && <> <span className="wp-vital__flag">plan</span></>}</b>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
 /** The smaller figures of the stage. */
 export function AlsoBox({ rows }: { rows: AlsoRow[] }) {
   return (
     <section className="ol-box">
       <h2 className="ol-box__title"><Icon name="list" />Also</h2>
-      <ul className="ol-rows" aria-label="Also">
-        {rows.map((r) => (
-          <li key={r.key} data-state={r.state}>
-            <span className="ol-rows__k"><Icon name={r.icon} />{r.label}</span>
-            <b>{r.value}{r.note && <> <small>{r.note}</small></>}{r.state === 'plan' && <> <span className="wp-vital__flag">plan</span></>}</b>
-          </li>
-        ))}
-      </ul>
+      <Rows rows={rows} label="Also" />
     </section>
   );
 }

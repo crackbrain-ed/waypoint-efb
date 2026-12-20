@@ -288,6 +288,8 @@ public class SetupRouteTests
     [InlineData("/api/setup/closing/tool", """{"id":"gsx"}""", 400, "bad-request")]
     [InlineData("/api/setup/closing/tool", """{"id":"msfs2024","close":true}""", 400, "unknown-tool")]
     [InlineData("/api/setup/closing", """{"on":true,"version":"old"}""", 409, "setup-changed")]
+    [InlineData("/api/setup/briefing", "{}", 400, "bad-request")]
+    [InlineData("/api/setup/briefing", """{"on":true,"version":"old"}""", 409, "setup-changed")]
     [InlineData("/api/setup/charts", "{}", 400, "bad-request")]
     [InlineData("/api/setup/charts", """{"on":false,"version":"old"}""", 409, "setup-changed")]
     [InlineData("/api/setup/window", "{}", 400, "bad-request")]

@@ -1,0 +1,58 @@
+[
+ {
+  "icaoId": "XEXB",
+  "issueTime": "2026-01-10T05:00:00.000Z",
+  "fcsts": [
+   {
+    "timeFrom": 1768024800,
+    "timeTo": 1768132800,
+    "timeBec": null,
+    "fcstChange": null,
+    "probability": null,
+    "wdir": 230,
+    "wspd": 14,
+    "wgst": null,
+    "wxString": null
+   },
+   {
+    "timeFrom": 1768039200,
+    "timeTo": 1768046400,
+    "timeBec": null,
+    "fcstChange": "TEMPO",
+    "probability": null,
+    "wdir": 230,
+    "wspd": 14,
+    "wgst": 28,
+    "wxString": "TSRA"
+   },
+   {
+    "timeFrom": 1768042800,
+    "timeTo": 1768050000,
+    "timeBec": null,
+    "fcstChange": "PROB",
+    "probability": 30,
+    "wdir": 230,
+    "wspd": 14,
+    "wgst": null,
+    "wxString": "TS"
+   }
+  ]
+ },
+ {
+  "icaoId": "XEXC",
+  "issueTime": "2026-01-10T05:00:00.000Z",
+  "fcsts": [
+   {
+    "timeFrom": 1768024800,
+    "timeTo": 1768132800,
+    "timeBec": null,
+    "fcstChange": null,
+    "probability": null,
+    "wdir": 230,
+    "wspd": 14,
+    "wgst": null,
+    "wxString": "-RA"
+   }
+  ]
+ }
+]

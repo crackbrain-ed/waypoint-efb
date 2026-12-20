@@ -6,7 +6,7 @@ import type { AwayBar } from './away.ts';
 import { stepOfAsk } from './dispatchRun.ts';
 import type { ChainId } from './flyModel.ts';
 import { readingWords } from './reading.ts';
-import type { AskId, AwayView } from './state.ts';
+import type { AwayView } from './state.ts';
 
 export type AskPlace = { at: 'card' } | { at: 'step'; step: ChainId } | { at: 'mark'; word: string };
 

@@ -1421,6 +1421,7 @@
         }
       ],
       "charts": "https://charts.navigraph.com/flights/import?route=XEXA%20XAMPL1A%20XAAAB%20DCT%20XAAAC%20XAAAD%20XAAAE%20XAMPL2B%20XEXB",
+      "ofp": "https://www.simbrief.com/ofp/flightplans/XEXAXEXB_PDF_0000001.pdf",
       "originRunway": "16",
       "destinationRunway": "34"
     },
@@ -1546,6 +1547,49 @@
         "why": "Active Sky\u0027s file is not read yet.",
         "differs": null
       }
+    },
+    "brief": {
+      "kind": "arrival",
+      "lines": [
+        {
+          "id": "arrival",
+          "text": " 10 to 12Z, rain and gusts.",
+          "before": null,
+          "strong": "Thunderstorms at times",
+          "warn": true
+        },
+        {
+          "id": "fuel",
+          "text": "Planned landing fuel 3,400 kg. Alternate XEXC.",
+          "before": null,
+          "strong": null,
+          "warn": false
+        }
+      ],
+      "rows": [
+        {
+          "id": "arrival",
+          "name": "Thunderstorms",
+          "value": "At times, 10 to 12Z",
+          "plan": false,
+          "warn": true
+        },
+        {
+          "id": "fuel",
+          "name": "Landing fuel",
+          "value": "3,400 kg",
+          "plan": true,
+          "warn": false
+        },
+        {
+          "id": "alternate",
+          "name": "Alternate",
+          "value": "XEXC",
+          "plan": false,
+          "warn": false
+        }
+      ],
+      "foot": "Plan \u00B7 real-world forecast 05:00Z"
     },
     "flow": [
       "simbrief",

@@ -108,7 +108,7 @@ internal static class Program
             var worker = new SessionWorker(session, source, hub, log.Write,
                 new WorkerPlans(reader, services.Any2Gsx, services.Watch, services.Opener, setup)
                 {
-                    Vatsim = services.Vatsim, Sky = services.Sky, Connector = services.Connector, VatsimStarted = services.VatsimStarted,
+                    Vatsim = services.Vatsim, Sky = services.Sky, RealWeather = services.RealWeather, Connector = services.Connector, VatsimStarted = services.VatsimStarted,
                     Installed = services.Installed, Aircraft = services.Aircraft, Profiles = services.Profiles, Airframes = services.Airframes, AirlineAirport = services.AirlineAirport, Jumpseat = services.Jumpseat, JumpseatPress = services.JumpseatPress, Outside = services.Outside, Pegasus = services.Pegasus, HandOver = services.HandOver,
                     Booking = services.Booking, Sessions = services.Sessions, Lists = services.Lists, Events = services.AirlineEvents, Filing = services.Filing,
                     VPilot = new(services.VPilot, TimeProvider.System) { Folder = services.PluginFolder },

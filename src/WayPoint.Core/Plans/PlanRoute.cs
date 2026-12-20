@@ -52,20 +52,55 @@ public static class PlanRoute
         return points;
     }
 
+    /// <summary>The whole route, a point every 5 nm, with the plan's level and time there. Empty without one.</summary>
+    /// <param name="NearIdent">The waypoint nearest to it; never an airport or the two tops, which name no place on a map.</param>
+    public sealed record PlannedPoint(double Lat, double Lon, double Nm, double? AltitudeFt, double? SecondsFromTakeOff, string? NearIdent);
+
+    public static IReadOnlyList<PlannedPoint> Planned(PlanSummary plan)
+    {
+        if (plan.Fixes.Count < 2) return [];
+        var fixes = WithAirports(plan);
+        var along = Geo.Along([.. fixes.Select(f => (f.Lat, f.Lon))]);
+        var named = Enumerable.Range(0, fixes.Count).Where(i => fixes[i].Ident is not ("TOC" or "TOD") && fixes[i].Ident != plan.Origin.Icao && fixes[i].Ident != plan.Destination.Icao).ToList();
+        string? Near(double nm) => named.Count == 0 ? null : fixes[named.MinBy(i => Math.Abs(along[i] - nm))].Ident;
+        static double? Between(double? a, double? b, double share) => a + share * (b - a);
+        List<PlannedPoint> points = [];
+        for (var leg = 0; leg + 1 < fixes.Count; leg++)
+        {
+            var (a, b, length) = (fixes[leg], fixes[leg + 1], along[leg + 1] - along[leg]);
+            for (var nm = 0d; nm < length; nm += StepNm)
+            {
+                var share = nm / length;
+                points.Add(new(a.Lat + share * (b.Lat - a.Lat), Wrap(a.Lon + share * Wrap(b.Lon - a.Lon)), along[leg] + nm,
+                    Between(a.AltitudeFt, b.AltitudeFt, share), Between(a.SecondsFromTakeOff, b.SecondsFromTakeOff, share), Near(along[leg] + nm)));
+            }
+        }
+        points.Add(new(fixes[^1].Lat, fixes[^1].Lon, along[^1], fixes[^1].AltitudeFt, fixes[^1].SecondsFromTakeOff, Near(along[^1])));
+        return points;
+    }
+
+    /// <summary>How far along the route the aircraft is, in the same miles as <see cref="Planned"/>; null when it can't be placed.</summary>
+    public static double? Along(PlanSummary plan, double? lat, double? lon) => Locate(plan, lat, lon) is Located at ? at.Here : null;
+
+    /// <summary>The navlog starts after take-off and need not reach the airport, so both airports end the route.</summary>
+    private static List<PlanFix> WithAirports(PlanSummary plan)
+    {
+        List<PlanFix> fixes = [.. plan.Fixes];
+        if (plan.Origin is { Lat: { } oy, Lon: { } ox } && Geo.DistanceNm(oy, ox, fixes[0].Lat, fixes[0].Lon) > AtAirportNm)
+            fixes.Insert(0, new(plan.Origin.Icao, oy, ox, null, 0, 0));
+        if (plan.Destination is { Lat: { } dy, Lon: { } dx } && Geo.DistanceNm(dy, dx, fixes[^1].Lat, fixes[^1].Lon) > AtAirportNm)
+            fixes.Add(new(plan.Destination.Icao, dy, dx, null, null, null));
+        return fixes;
+    }
+
     /// <returns>A <see cref="Located"/> or a <see cref="CantTellPlace"/>.</returns>
     private static object Locate(PlanSummary plan, double? lat, double? lon)
     {
         if (plan.Fixes.Count < 2) return new CantTellPlace(NoRoute);
         if (lat is not { } y || lon is not { } x) return new CantTellPlace(NoPosition);
 
-        // The navlog starts after take-off and need not reach the airport, so both airports end the route.
-        List<PlanFix> fixes = [.. plan.Fixes];
+        var fixes = WithAirports(plan);
         var (start, end) = (plan.Origin is { Lat: not null, Lon: not null }, plan.Destination is { Lat: not null, Lon: not null });
-        if (plan.Origin is { Lat: { } oy, Lon: { } ox } && Geo.DistanceNm(oy, ox, fixes[0].Lat, fixes[0].Lon) > AtAirportNm)
-            fixes.Insert(0, new(plan.Origin.Icao, oy, ox, null, 0, 0));
-        if (plan.Destination is { Lat: { } dy, Lon: { } dx } && Geo.DistanceNm(dy, dx, fixes[^1].Lat, fixes[^1].Lon) > AtAirportNm)
-            fixes.Add(new(plan.Destination.Icao, dy, dx, null, null, null));
-
         var along = Geo.Along([.. fixes.Select(f => (f.Lat, f.Lon))]);
 
         // The nearest leg, on a flat projection around the aircraft.

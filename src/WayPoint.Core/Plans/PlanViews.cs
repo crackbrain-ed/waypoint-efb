@@ -13,6 +13,9 @@ public sealed record PlanView(
     /// <summary>Where the Charts button leads; null without both airports.</summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public string? Charts { get; init; }
+    /// <summary>SimBrief's PDF of this plan; null without one.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? Ofp { get; init; }
 
     /// <summary>The plan's own runways, for a flight no ATIS is read for.</summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]

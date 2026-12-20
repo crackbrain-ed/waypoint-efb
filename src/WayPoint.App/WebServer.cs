@@ -625,6 +625,9 @@ public static class WebServer
         app.MapPost("/api/setup/charts", async (HttpRequest request) =>
             await Body<WindowBody>(request) is { On: { } on } body
                 ? Told(await setup.ChartsButtonAsync(on, body.Version)) : BadRequest());
+        app.MapPost("/api/setup/briefing", async (HttpRequest request) =>
+            await Body<WindowBody>(request) is { On: { } figures } body
+                ? Told(await setup.BriefingAsync(figures, body.Version)) : BadRequest());
         app.MapPost("/api/setup/closing", async (HttpRequest request) =>
             await Body<ClosingBody>(request) is { On: { } on } body
                 ? Told(await setup.ClosingAsync(on, body.Version)) : BadRequest());

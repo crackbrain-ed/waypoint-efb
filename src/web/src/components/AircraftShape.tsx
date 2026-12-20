@@ -15,7 +15,7 @@ const GENERAL = [
   'M-2.2 4.1H1.9A1.25 1.25 0 0 1 1.9 6.6H-2.2Z',
 ];
 const GENERAL_LENGTH = 34;
-const general: Record<PlanePlace, number> = { strip: 34, stand: 130, parked: 115, climb: 76, descent: 62, above: 0, ticket: 130, ticketNarrow: 72 };
+const general: Record<PlanePlace, number> = { stand: 130, parked: 115, climb: 76, descent: 62, above: 0, ticket: 130, ticketNarrow: 72 };
 
 /** The booked type's drawing: undefined while it loads, null for no known type and when it did not load. */
 function useDrawing(file: string | undefined): string | null | undefined {

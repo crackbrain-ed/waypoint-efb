@@ -37,12 +37,14 @@ public sealed partial class FlightSession
             var debrief = FlightDebrief.From(flight, rows);
             var times = DebriefPlanOf(record);
             var figures = debrief.Figures;
+            var words = FlightWords.From(metrics, gates, (figures.OffBlocksAt - times?.Times.OffBlocks)?.TotalMinutes,
+                (figures.OnBlocksAt - figures.OffBlocksAt)?.TotalMinutes,
+                times?.Durations.BlockMin, FlightWords.TrackAtTouchdown(rows, figures.Touchdown?.At), draft);
             return (CommandResult.Ok, debrief with
             {
                 Plan = times,
-                Words = FlightWords.From(metrics, gates, (figures.OffBlocksAt - times?.Times.OffBlocks)?.TotalMinutes,
-                    (figures.OnBlocksAt - figures.OffBlocksAt)?.TotalMinutes,
-                    times?.Durations.BlockMin, FlightWords.TrackAtTouchdown(rows, figures.Touchdown?.At), draft),
+                Words = words,
+                Summary = FlightWords.Summary(words, times is not null, store.LoadBriefing(id), rows),
                 Method = draft.Name,
                 Metrics = metrics.ToDictionary(m => m.Key, m => new MetricView(m.Value, m.Unit, m.Confidence, m.Reason)),
                 Landing = landing,
