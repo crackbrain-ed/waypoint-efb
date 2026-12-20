@@ -48,7 +48,7 @@ function Facts({ facts, removed, setRemoved }: { facts: ReportFact[] | 'reading'
   };
   const kept = typeof facts === 'string' ? [] : facts.filter((f) => !removed.includes(keyOf(f)));
   return (
-    <section className="wp-card wp-card--compact" aria-label="Added for you" ref={box}>
+    <section className="wp-field" aria-label="Added for you" ref={box}>
       <h3 className="wp-field__label">Added for you</h3>
       {facts === 'reading' ? <p className="wp-field__help" role="status">Reading…</p>
         : facts === 'unread' ? <p className="wp-field__help" role="status">wayPoint can't read its details now. You can still report.</p>
@@ -61,7 +61,6 @@ function Facts({ facts, removed, setRemoved }: { facts: ReportFact[] | 'reading'
                 <span className="wp-list-row__title">{fact.name}</span>
                 <span className="wp-list-row__meta wp-report__text">{fact.text}</span>
               </span>
-              <span />
               <span className="wp-list-row__trail">
                 <button type="button" className="wp-button wp-button--ghost wp-button--sm" aria-label={`Remove ${fact.name}`}
                   onClick={() => change([...removed, keyOf(fact)], i)}>Remove</button>

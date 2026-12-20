@@ -437,3 +437,9 @@ body:has(.wp-action-bar) .wp-toast-viewport,
 /* A field of several lines, and what a report adds as it will be sent: its line ends stay, and a long name of code wraps. */
 textarea.wp-input { padding-block: var(--space-2); resize: vertical; }
 .wp-report__text { white-space: pre-wrap; overflow-wrap: anywhere; }
+
+/* On the narrowest phones the line about a crash would stand one word wide beside its two buttons: they go under it. */
+@media (max-width: 380px) {
+  .wp-banner[data-tone='neutral'] { flex-wrap: wrap; }
+  .wp-banner[data-tone='neutral'] > .wp-banner__text { flex-basis: 80%; }
+}

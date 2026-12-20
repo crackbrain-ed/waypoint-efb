@@ -78,9 +78,9 @@ test('the problem sheet empty: its words, the facts word for word, and nothing t
   assert.deepEqual(calls.asked, [['problem', false]]);
   assert.equal(page.text(`${SHEET} h2`), 'Report a problem');
   assert.equal(document.activeElement, page.find(`${SHEET} h2`));
-  assert.deepEqual(page.all(`${SHEET} .wp-field`).map((f) => f.textContent), ['TitleIn a few words', 'What happened', 'What you did beforeOptional']);
+  assert.deepEqual(page.all(`${SHEET} div.wp-field`).map((f) => f.textContent), ['TitleIn a few words', 'What happened', 'What you did beforeOptional']);
   assert.deepEqual(page.all(`${SHEET} .wp-input`).map((i) => (i as HTMLInputElement).maxLength), [100, 1000, 600]);
-  assert.match(page.text(`${SHEET} .wp-card`), /^Added for youSent word for word\. Remove what you don't want\./);
+  assert.match(page.text(`${SHEET} section`), /^Added for youSent word for word\. Remove what you don't want\./);
   assert.deepEqual(page.all(`${SHEET} .wp-list-row__main`).map((r) => [r.children[0].textContent, r.children[1].textContent]), facts.map((f) => [f.name, f.text]));
   assert.ok(page.button('Remove Flight'));
   assert.deepEqual(notes(page), ['You need a GitHub account. Issues are public: anyone can read them.', "A screenshot helps. Drag it into GitHub's page yourself, and check it shows nothing private."]);
@@ -196,7 +196,7 @@ test('the idea adds only the version and asks for what it needs', async () => {
   const page = await sheet('idea', calls);
   assert.deepEqual(calls.asked, [['idea', false]]);
   assert.equal(page.text(`${SHEET} h2`), 'Suggest an improvement');
-  assert.deepEqual(page.all(`${SHEET} .wp-field`).map((f) => f.textContent), ['TitleIn a few words', 'What you would like']);
+  assert.deepEqual(page.all(`${SHEET} div.wp-field`).map((f) => f.textContent), ['TitleIn a few words', 'What you would like']);
   fill(page, 'An idea', 'More of it');
   assert.deepEqual(read(page), { template: 'idea.yml', title: 'An idea', wanted: 'More of it', details: 'wayPoint: 1.0.8 (installer)' });
   page.unmount();
@@ -204,12 +204,12 @@ test('the idea adds only the version and asks for what it needs', async () => {
 
 test('while it reads, and when it can not, the sheet says so and still works', async () => {
   const waits = await sheet('problem', core(() => new Promise(() => {})));
-  assert.equal(waits.text(`${SHEET} .wp-card`), 'Added for youReading…');
+  assert.equal(waits.text(`${SHEET} section`), 'Added for youReading…');
   fill(waits);
   assert.equal(read(waits).what, 'Nothing happened.');
   waits.unmount();
   const page = await sheet('problem', core(() => Promise.reject(new Error('off'))));
-  assert.equal(page.text(`${SHEET} .wp-card`), "Added for youwayPoint can't read its details now. You can still report.");
+  assert.equal(page.text(`${SHEET} section`), "Added for youwayPoint can't read its details now. You can still report.");
   fill(page);
   assert.deepEqual([read(page).details, filled(page)], [undefined, ['Open on GitHub']]);
   page.unmount();
