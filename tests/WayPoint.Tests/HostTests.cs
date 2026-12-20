@@ -69,7 +69,7 @@ internal sealed class Host : IAsyncDisposable
             new WorkerPlans(reader, services.Any2Gsx, watch ?? services.Watch, services.Opener, setup)
             {
                 Vatsim = vatsim ?? services.Vatsim, Connector = services.Connector, VatsimStarted = services.VatsimStarted,
-                Installed = installed ?? services.Installed, Aircraft = services.Aircraft, Profiles = services.Profiles, Airframes = services.Airframes, AirlineAirport = services.AirlineAirport, Pegasus = pegasus ?? services.Pegasus, ScanCap = scanCap ?? TimeSpan.FromSeconds(10), HandOver = services.HandOver, Filing = services.Filing,
+                Installed = installed ?? services.Installed, Aircraft = services.Aircraft, Profiles = services.Profiles, Airframes = services.Airframes, AirlineAirport = services.AirlineAirport, Jumpseat = services.Jumpseat, JumpseatPress = services.JumpseatPress, Outside = outside, Pegasus = pegasus ?? services.Pegasus, ScanCap = scanCap ?? TimeSpan.FromSeconds(10), HandOver = services.HandOver, Filing = services.Filing,
                 VPilot = new(services.VPilot, vpilotClock ?? TimeProvider.System),
                 Closing = closing, Starting = starting, Handling = handling, Front = services.Front, Booking = services.Booking, Sessions = services.Sessions, Lists = services.Lists, Events = services.AirlineEvents, BookedWait = TimeSpan.Zero, Apps = appsService,
             });

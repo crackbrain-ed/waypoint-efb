@@ -37,6 +37,7 @@ public sealed partial class SessionWorker
     {
         if (_plans is not { } plans || plans.Setup.Settings.Airline is not { } airline) return CommandResult.SetupNeeded;
         if (!s.CanStart) return CommandResult.FlightOpen;
+        if (Jumpseating) return CommandResult.Jumpseating;
         if (plans.Booking is not { } window)
         {
             plans.Opener.Open(airline.Uri);
@@ -54,6 +55,7 @@ public sealed partial class SessionWorker
     {
         _plans?.Lists?.Stop();
         _plans?.Events?.Stop();
+        LeaveJumpseat();
         (_eventsDue, _eventsAgain) = (false, false);
     }
 
@@ -70,7 +72,7 @@ public sealed partial class SessionWorker
     /// <summary>"Try again": the old window goes, and the new job looks for a booking before it does anything.</summary>
     public Task<(CommandResult Result, Snapshot Snapshot)> RetryBookingAsync(string id) => Command((s, now) =>
     {
-        var result = s.RetryBooking(id, now);
+        var result = Jumpseating ? CommandResult.Jumpseating : s.RetryBooking(id, now);
         if (result != CommandResult.Ok || _plans is not { Booking: { } window }) return result;
         var (_, address) = s.OpenPlanPage(id);
         window.Stop();

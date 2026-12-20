@@ -39,6 +39,7 @@ public sealed record Services(
     public required ProfileShelf Profiles { get; init; }
     public required SavedAirframesFile Airframes { get; init; }
     public required WayPoint.Core.Booking.AirlineAirportFile AirlineAirport { get; init; }
+    public required JumpseatPressFile JumpseatPress { get; init; }
 
     /// <summary>The count and the limits of every call outside; null on the fake source, which makes none.</summary>
     public OutsideCalls? Outside { get; init; }
@@ -57,6 +58,9 @@ public sealed record Services(
 
     /// <summary>Reads the airline's flights and aircraft in wayPoint's own window.</summary>
     public WayPoint.Core.Booking.Lists.AirlineListWindow? Lists { get; init; }
+
+    /// <summary>Moves the pilot by jumpseat in wayPoint's own hidden window.</summary>
+    public JumpseatWindow? Jumpseat { get; init; }
 
     /// <summary>Reads the airline's events and focus airports in wayPoint's own hidden window.</summary>
     public WayPoint.Core.Events.AirlineEventsWindow? AirlineEvents { get; init; }
@@ -177,8 +181,9 @@ public sealed record Services(
                 host, window, booking, tools, new ScriptedToolStarter(starting, closing), script, names, sessions)
             {
                 Profiles = new(new FixtureProfileSource(Path.Combine(folder, "simbrief", "airframes.json")), o.DataFolder, TimeProvider.System, log),
-                Airframes = new(o.DataFolder, log), AirlineAirport = new(o.DataFolder, log),
+                Airframes = new(o.DataFolder, log), AirlineAirport = new(o.DataFolder, log), JumpseatPress = new(o.DataFolder, log),
                 Fr24 = new FixtureFr24Source(Path.Combine(folder, "fr24")), AdsbLol = new FixtureAdsbLolSource(Path.Combine(folder, "adsblol")),
+                Jumpseat = new(host, TimeProvider.System, BookingPages, log, s => sessions.Seen(SessionSite.Vamsys, s)),
                 AirlineEvents = new WayPoint.Core.Events.AirlineEventsWindow(host, TimeProvider.System, BookingPages, log, sim.Clock.GetUtcNow, s => sessions.Seen(SessionSite.Vamsys, s)),
                 NetworkEvents = new WayPoint.Core.Events.FixtureEventsSource(Path.Combine(folder, "vatsim", "events.json"), sim.Clock.GetUtcNow),
                 Places = WayPoint.Core.Events.AirportPlaces.WithFile(Path.Combine(folder, "vatsim", "places.json")),
@@ -216,7 +221,7 @@ public sealed record Services(
             new WindowsPegasusWindow(o.Sim, PegasusNames.Shipped, () => Tools.ProcessName(ToolId.Pegasus)), PegasusNames.Shipped, checks)
         {
             Profiles = new(new HttpProfileSource(calls.Client(), version, log), o.DataFolder, TimeProvider.System, log),
-            Airframes = new(o.DataFolder, log), AirlineAirport = new(o.DataFolder, log),
+            Airframes = new(o.DataFolder, log), AirlineAirport = new(o.DataFolder, log), JumpseatPress = new(o.DataFolder, log),
             Fr24 = new HttpFr24Source(calls.Client(), version),
             AdsbLol = new HttpAdsbLolSource(calls.Client(), version),
             History = network,
@@ -228,6 +233,7 @@ public sealed record Services(
                 () => processes.Running([ToolId.VPilot]).GetValueOrDefault(ToolId.VPilot), log: log),
             Filing = new FilingWindow(gated, TimeProvider.System, () => FilingAddress.Site, log, s => checks.Seen(SessionSite.Vatsim, s)),
             Lists = new(gated, TimeProvider.System, site => site, log, session: s => checks.Seen(SessionSite.Vamsys, s)),
+            Jumpseat = new(gated, TimeProvider.System, site => site, log, s => checks.Seen(SessionSite.Vamsys, s)),
             AirlineEvents = new(gated, TimeProvider.System, site => site, log, session: s => checks.Seen(SessionSite.Vamsys, s)),
             NetworkEvents = network,
             Outside = calls,

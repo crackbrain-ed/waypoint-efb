@@ -188,6 +188,10 @@ public static class WebServer
         app.MapPost("/api/airline/show", async () => ListsAnswer(await worker.ShowListsAsync(), worker));
         app.MapPost("/api/airline/open", async () => Answer(await worker.OpenAirlineAsync()));
         app.MapPost("/api/airline/choose", async () => ListsAnswer(await worker.ChooseAirlineAsync(), worker));
+        // Four letters and nothing else, before anything is opened. NotThrough: the pilot looked, and the last one did nothing.
+        app.MapPost("/api/airline/jumpseat", async (HttpRequest request) =>
+            await Body<JumpseatBody>(request) is not { Icao: { } icao } body || !WayPoint.Core.Aircraft.KnownAirports.IsCode(icao) ? Refusal(CommandResult.BadCode)
+                : ListsAnswer(await worker.JumpseatAsync(icao, body.NotThrough == true), worker));
         app.MapPost("/api/flights/{id}/booking/retry", async (string id) => Answer(await worker.RetryBookingAsync(id)));
         app.MapPost("/api/flights/{id}/filing/open", async (string id, HttpRequest request) =>
             Answer(await worker.OpenFilingAsync(id, (await Body<FilingOpenBody>(request))?.Site == true)));
@@ -295,6 +299,7 @@ public static class WebServer
     private sealed record UsePlanBody(string? RequestId);
     private sealed record FilingOpenBody(bool? Site);
     private sealed record ReadListsBody(bool? Again);
+    private sealed record JumpseatBody(string? Icao, bool? NotThrough);
     private sealed record FleetBody(string? To, string? Callsign, string? Departs, string? Version);
     private sealed record GoalsBody(GoalChoice[]? Goals, string? Version);
     private sealed record MuteBody(string? Topic, bool? ForGood);
@@ -740,6 +745,9 @@ public static class WebServer
         ListsResult.FlightOpen => Refusal(CommandResult.FlightOpen),
         ListsResult.ListsChanged => Failure(409, "lists-changed", "The list was read again. Pick the flight once more."),
         ListsResult.WindowOpen => Failure(409, "window-open", "The vAMSYS window is open. Close it, then press Read again."),
+        ListsResult.Jumpseating => Refusal(CommandResult.Jumpseating),
+        ListsResult.JumpseatOpen => Failure(409, "jumpseat-open", "wayPoint does not know yet what the last jumpseat did. Press Read vAMSYS again first."),
+        ListsResult.NoAirport => Failure(409, "no-airport", "wayPoint must know where vAMSYS has you first. Press Read vAMSYS again."),
         _ => Failure(409, "nothing-to-show", "There is nothing to show."),
     };
 
@@ -754,6 +762,7 @@ public static class WebServer
         CommandResult.UnknownScenario => Failure(400, "unknown-scenario", "wayPoint can't fly that scenario yet."),
         CommandResult.FlightOpen => Failure(409, "flight-open", "A flight is still open. Finish it, or end it on Fly, under More."),
         CommandResult.BookingBusy => Failure(409, "booking-busy", "wayPoint is still booking. Nothing was changed."),
+        CommandResult.Jumpseating => Failure(409, "jumpseating", "wayPoint is jumpseating in vAMSYS. It takes about a minute."),
         CommandResult.NoFlight => Failure(404, "no-flight", "wayPoint has no such flight."),
         CommandResult.ToolNotFound => Failure(409, "tool-not-found", "wayPoint can't find Pegasus on this PC."),
         CommandResult.ToolNotStarted => Failure(409, "tool-not-started", "wayPoint couldn't start Pegasus. Start it yourself, then press Done."),

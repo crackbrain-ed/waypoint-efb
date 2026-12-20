@@ -39,6 +39,10 @@ public sealed record Snapshot(
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public Booking.AirlineAirport? AirlineAirport { get; init; }
 
+    /// <summary>The jumpseat at work, or what the last one did; null while there is nothing to say.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public Booking.JumpseatView? Jumpseat { get; init; }
+
     /// <summary>The ticked tools only.</summary>
     public IReadOnlyList<ToolStateView> Tools { get; init; } = [];
 

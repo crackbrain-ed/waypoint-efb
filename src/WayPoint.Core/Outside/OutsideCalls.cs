@@ -6,7 +6,7 @@ namespace WayPoint.Core.Outside;
 /// <summary>The services wayPoint asks by itself. Each has its own limit and its own count.</summary>
 public enum OutsideSite
 {
-    SimBrief, SimBriefPage, VatsimStatus, VatsimFeed, VatsimAtis, VatsimMember, VatsimEvents, VatsimPage, VamsysPage, VamsysBooking,
+    SimBrief, SimBriefPage, VatsimStatus, VatsimFeed, VatsimAtis, VatsimMember, VatsimEvents, VatsimPage, VamsysPage, VamsysBooking, VamsysJumpseat,
     Flightradar24, AdsbLol,
     /// <summary>Which wayPoint is the latest; GitHub sends each read on to the file itself.</summary>
     WayPoint, WayPointFile,
@@ -33,6 +33,8 @@ public static class OutsideLimits
         OutsideSite.VatsimPage => new("myVATSIM", TimeSpan.FromSeconds(2), 20, 80),
         OutsideSite.VamsysPage => new("vAMSYS", TimeSpan.FromSeconds(2), 60, 200),
         OutsideSite.VamsysBooking => new("vAMSYS", TimeSpan.FromMinutes(2), 6, 12),
+        // Its own line: a booking right after a jumpseat is not held back.
+        OutsideSite.VamsysJumpseat => new("vAMSYS", TimeSpan.FromMinutes(2), 6, 12),
         // Their credits and daily limit are counted in RealWorldBudget; this keeps the calls apart.
         OutsideSite.Flightradar24 => new("Flightradar24", TimeSpan.FromSeconds(1), 600, 4000),
         OutsideSite.WayPoint => new("GitHub", TimeSpan.FromMinutes(1), 6, 24),

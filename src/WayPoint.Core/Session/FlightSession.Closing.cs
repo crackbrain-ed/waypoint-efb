@@ -17,8 +17,15 @@ public sealed partial class FlightSession
 
     private Booking.AirlineAirport? _airlineAirport;
 
+    public Booking.AirlineAirport? AirlineAirport => _airlineAirport;
+
     /// <summary>Where the airline has the pilot, as its page said it last.</summary>
     public void AirlineAirportSeen(Booking.AirlineAirport? airport) => _airlineAirport = airport;
+
+    private Booking.JumpseatView? _jumpseat;
+
+    /// <summary>What is said of the jumpseat. It is no part of a flight.</summary>
+    public void JumpseatSeen(Booking.JumpseatView? jumpseat) => _jumpseat = jumpseat;
 
     /// <summary>The open notices of the pilot's apps. They are no part of a flight.</summary>
     public void AppsSeen(IReadOnlyList<AppNoticeView> notices)

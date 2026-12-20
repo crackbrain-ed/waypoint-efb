@@ -23,6 +23,10 @@ public sealed record WorkerPlans(PlanReader Reader, IAny2GsxStatus Any2Gsx, IPro
     public IFilingHandOver? Filing { get; init; }
     /// <summary>Reads the airline's flights and aircraft; without it there are no lists.</summary>
     public WayPoint.Core.Booking.Lists.AirlineListWindow? Lists { get; init; }
+    /// <summary>Moves the pilot by jumpseat; without it there is none.</summary>
+    public WayPoint.Core.Booking.JumpseatWindow? Jumpseat { get; init; }
+    /// <summary>The one press whose result is not known yet.</summary>
+    public WayPoint.Core.Booking.JumpseatPressFile? JumpseatPress { get; init; }
     /// <summary>Reads the airline's events and focus airports, once an evening; without it there are none.</summary>
     public WayPoint.Core.Events.AirlineEventsWindow? Events { get; init; }
     /// <summary>The session checks and the sign-in window. Without it nothing is ever checked.</summary>
@@ -134,7 +138,8 @@ public sealed partial class SessionWorker : IAsyncDisposable, ISessionCommands
                 ForgetSessions();
             });
             WireSessions();
-        WireLists();
+            WireLists();
+            WireJumpseat();
         }
         _hub.Publish(session.Snapshot(source.Clock.GetUtcNow()));
     }
@@ -548,7 +553,7 @@ public sealed partial class SessionWorker : IAsyncDisposable, ISessionCommands
         StartRemembered? remembered = null;
         var answer = await Command((s, now) =>
         {
-            var result = s.Start(request with { ProfileName = ProfileName(s, request.Airframe) }, now);
+            var result = Jumpseating ? CommandResult.Jumpseating : s.Start(request with { ProfileName = ProfileName(s, request.Airframe) }, now);
             if (result == CommandResult.Ok) _plans?.VatsimStarted?.Invoke(now);
             if (result == CommandResult.Ok) Started(s, now);
             // The list is for picking the flight: a reading still under way is not wanted any more.
@@ -693,6 +698,7 @@ public sealed partial class SessionWorker : IAsyncDisposable, ISessionCommands
         _plans?.Filing?.Stop();
         _plans?.Sessions?.Stop(WayPoint.Core.Pages.SessionSite.Vatsim);
         _plans?.Lists?.Stop();
+        _plans?.Jumpseat?.Stop();
         _plans?.Sessions?.Stop(WayPoint.Core.Pages.SessionSite.SimBrief);
         _plans?.Sessions?.Stop(WayPoint.Core.Pages.SessionSite.Vamsys);
         await Task.WhenAll(_sourceTask, _forward, _ticks, _polls, _network, _closingLoop, _startingLoop, _handlingLoop, _vpilotLoop, _appsLoop);

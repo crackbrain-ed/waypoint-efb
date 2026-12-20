@@ -16,8 +16,9 @@ public sealed class AirlineListWindow(IPageWindowHost host, TimeProvider clock, 
     /// <summary>A reading younger than this is not made again unasked.</summary>
     public static readonly TimeSpan Kept = TimeSpan.FromMinutes(10);
 
-    private sealed class Running(AirlineListSteps steps, BookingSite to, RowKey? flight)
+    private sealed class Running(AirlineListSteps steps, BookingSite to, RowKey? flight, DateTimeOffset began)
     {
+        public readonly DateTimeOffset Began = began;
         public readonly AirlineListSteps Steps = steps;
         public readonly BookingSite To = to;
         public readonly RowKey? Flight = flight;
@@ -36,7 +37,7 @@ public sealed class AirlineListWindow(IPageWindowHost host, TimeProvider clock, 
 
     private ListsAt _at;
     // Its age is counted by the PC's clock; the time shown is the flight's day, as the page's own clock is.
-    private DateTimeOffset? _readAt, _readShown;
+    private DateTimeOffset? _readAt, _readShown, _readBegan;
     private string? _from;
     private bool _cut;
     private IReadOnlyList<FlightRow> _flights = [];
@@ -71,6 +72,12 @@ public sealed class AirlineListWindow(IPageWindowHost host, TimeProvider clock, 
     public ListsAt Ended
     {
         get { lock (_gate) return _ended; }
+    }
+
+    /// <summary>When, by the PC's clock, the reading of the flights that <see cref="View"/> holds was begun.</summary>
+    public DateTimeOffset? Began
+    {
+        get { lock (_gate) return _readBegan; }
     }
 
     public AirlineListsView View
@@ -164,7 +171,7 @@ public sealed class AirlineListWindow(IPageWindowHost host, TimeProvider clock, 
         lock (_gate)
         {
             if (_running is { } old) CutShort(old);
-            running = _running = new(new AirlineListSteps(new BookingLimits(), flight, from), to, flight);
+            running = _running = new(new AirlineListSteps(new BookingLimits(), flight, from), to, flight, clock.GetUtcNow());
             if (flight is null) _at = ListsAt.Reading;
             else _fleet = new(flight, ListsAt.Reading, null, null, [], null);
             Bump();
@@ -227,7 +234,7 @@ public sealed class AirlineListWindow(IPageWindowHost host, TimeProvider clock, 
         {
             End(_running);
             (_running, _ended) = (null, ListsAt.None);
-            (_at, _readAt, _readShown, _from, _cut, _flights, _fleet) = (ListsAt.None, null, null, null, false, [], null);
+            (_at, _readBegan, _readAt, _readShown, _from, _cut, _flights, _fleet) = (ListsAt.None, null, null, null, null, false, [], null);
             _fleets.Clear();
             _airline = AirlineIdentity.Unknown;
             Bump();
@@ -371,7 +378,7 @@ public sealed class AirlineListWindow(IPageWindowHost host, TimeProvider clock, 
                 _flights = steps.Rows.Select(r => ListText.Flight(r, day)).ToList();
                 _airline = AirlineIdentity.Judge(_airline, null, null, _flights);
                 var froms = _flights.Select(f => f.From).Distinct().ToList();
-                (_at, _readAt, _readShown, _from, _cut, _fleet) = (ListsAt.Ready, now, day, froms is [var only] && only is not null ? only : froms.Count == 0 ? steps.From : null, steps.Cut,
+                (_at, _readBegan, _readAt, _readShown, _from, _cut, _fleet) = (ListsAt.Ready, running.Began, now, day, froms is [var only] && only is not null ? only : froms.Count == 0 ? steps.From : null, steps.Cut,
                     // The aircraft read from the old list are gone; the flight chosen then is offered them again.
                     _fleet is { } old ? new FleetView(old.Flight, ListsAt.None, null, null, [], null) : null);
             }

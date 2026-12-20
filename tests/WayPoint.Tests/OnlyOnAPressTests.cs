@@ -144,6 +144,13 @@ public sealed class OnlyOnAPressTests
         await Looked();
         await Task.Delay(1200);
         e.NoAirlinePage();
+        // The flights read and vAMSYS elsewhere than the aircraft: no jumpseat comes of it, for as long as it stays so.
+        await e.Host.Command((s, now) => { s.AirlineAirportSeen(new("XEXC", now)); return true; });
+        await e.Pass(60);
+        await Looked();
+        await e.Host.Command((_, _) => true);
+        Assert.False((await e.Host.State()).TryGetProperty("jumpseat", out _));
+        e.NoAirlinePage();
         // Another kind of flight opens none either.
         await e.Dispatch("simbriefOffline");
         await e.Pass(5);

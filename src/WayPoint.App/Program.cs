@@ -103,7 +103,7 @@ internal static class Program
                 new WorkerPlans(reader, services.Any2Gsx, services.Watch, services.Opener, setup)
                 {
                     Vatsim = services.Vatsim, Connector = services.Connector, VatsimStarted = services.VatsimStarted,
-                    Installed = services.Installed, Aircraft = services.Aircraft, Profiles = services.Profiles, Airframes = services.Airframes, AirlineAirport = services.AirlineAirport, Outside = services.Outside, Pegasus = services.Pegasus, HandOver = services.HandOver,
+                    Installed = services.Installed, Aircraft = services.Aircraft, Profiles = services.Profiles, Airframes = services.Airframes, AirlineAirport = services.AirlineAirport, Jumpseat = services.Jumpseat, JumpseatPress = services.JumpseatPress, Outside = services.Outside, Pegasus = services.Pegasus, HandOver = services.HandOver,
                     Booking = services.Booking, Sessions = services.Sessions, Lists = services.Lists, Events = services.AirlineEvents, Filing = services.Filing,
                     VPilot = new(services.VPilot, TimeProvider.System) { Folder = services.PluginFolder },
                     Closing = new(services.ClosingWatch, services.Closer, services.Detector.Executable, services.PegasusReport, TimeProvider.System),
