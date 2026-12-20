@@ -115,6 +115,8 @@ test("a flight's aircraft: the sign until they are there, and what was said when
   assert.deepEqual(signs(reads), ['Reading the aircraft vAMSYS allows on this flight…']);
   reads.update(structuredClone(held), true);
   assert.deepEqual(signs(reads), []);
+  assert.match(reads.text('#fly-aircraft-list'), /wayPoint isn't answering/);
+  assert.doesNotMatch(reads.text('#fly-aircraft-list'), /No aircraft matches/);
   reads.unmount();
   const refused = await open({ aircraft: async () => { throw new Error('vAMSYS has changed.'); } });
   assert.deepEqual(signs(refused), []);
@@ -143,6 +145,22 @@ test("a refused aircraft read stays refused when the list is read again by itsel
   assert.equal(asked(), before + 1);
   assert.deepEqual(page.listed.at(-1)!.at(-1), 'two');
   assert.deepEqual(signs(page), ['Reading the aircraft vAMSYS allows on this flight…']);
+  page.unmount();
+});
+
+test("a refusal of the aircraft goes when a later look brings them after all", async () => {
+  let held: AirlineLists = { ...ready, fleet: null, version: 'one' };
+  const { page, snapshot } = await fly({ view: async () => held, read: async () => held, aircraft: async () => { throw new Error("wayPoint isn't answering."); } });
+  page.click(page.find('.fx-list [role="radio"]'));
+  await tick();
+  if (page.all('#fly-aircraft-list').length === 0) page.click(page.find('[aria-controls="fly-aircraft-list"]'));
+  await tick();
+  assert.match(page.text('#fly-aircraft-list'), /wayPoint isn't answering/);
+  const [to, callsign, departs] = page.listed.filter(([name]) => name === 'aircraft').at(-1)!.slice(1) as [string, string | null, string | null];
+  held = { ...ready, version: 'two', fleet: { ...ready.fleet!, flight: { ...ready.fleet!.flight, to, callsign, departs }, at: 'ready' } };
+  page.update({ ...structuredClone(snapshot), lists: { version: 'two', at: null } });
+  await tick();
+  assert.doesNotMatch(page.text('main'), /wayPoint isn't answering/);
   page.unmount();
 });
 
@@ -346,6 +364,9 @@ test("the airline's flights: no sign on a reading that a failed look left standi
   await tick();
   assert.deepEqual(signs(page), []);
   assert.match(page.text('main'), /Read now/);
+  // Flights may have been read before: only that nobody answers is known.
+  assert.match(page.text('.fx-list'), /wayPoint isn't answering/);
+  assert.doesNotMatch(page.text('.fx-list'), /Not read yet/);
   page.unmount();
 });
 
