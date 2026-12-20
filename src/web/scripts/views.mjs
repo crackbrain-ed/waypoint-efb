@@ -402,6 +402,14 @@ export const views = [
     fed('start-recent.json', '.fx-here__says', both(flyAs('vamsysVatsim'), simAt('XEXC'), listed, (s) => ({ ...s, jumpseat: { at, icao: 'XEXC' } })), airlineSays)]),
   // The reading sign: the airline's flights, its events; in a button it is fly-simbrief-checking.
   ['fly-reading', fed('start-recent.json', '.fx-row--connect .wp-reading__ring', both(flyAs('vamsysVatsim'), listed), airlineWith({ at: 'reading', readAt: null, from: null, flights: [] }))],
+  // The flight's aircraft were not given, and nothing reads them: the press that does.
+  ['fly-aircraft-unread', then(fed('start-recent.json', '#fly-to', both(flyAs('vamsysVatsim'), listed), airlineWith({ fleet: null })), async (page) => {
+    await page.until(`!!document.querySelector('.fx-list [role="radio"]')`, "the airline's flights");
+    await page.evaluate(`document.querySelector('.fx-list [role="radio"]').click()`);
+    await page.until(`!!document.querySelector('.fx-facts .fx-chip:not(:disabled)')`, 'the aircraft');
+    await page.evaluate(`document.querySelector('#fly-aircraft-list') || document.querySelector('.fx-facts .fx-chip').click()`);
+    await page.until(`[...document.querySelectorAll('#fly-aircraft-list button')].some((b) => b.textContent === 'Read again')`, 'Read again');
+  })],
   ['fly-events-reading', events({ at: 'reading', readAt: null, events: [] })],
 ];
 export const chosen = (only) => views.filter(([name]) => !only || only.some((o) => name === o || name.startsWith(`${o}-`)));
