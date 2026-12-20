@@ -457,5 +457,7 @@ export const views = [
     const body = JSON.stringify({ error: { code: 'too-early', message: ${JSON.stringify('SimBrief asked wayPoint to wait. It can ask again at 10:15Z.')} }, waitSeconds: 3600 });
     window.fetch = (url, ...rest) => (String(url).endsWith('/plan/read') ? Promise.resolve(new Response(body, { status: 409, headers: { 'Content-Type': 'application/json' } })) : real(url, ...rest));
   })()`), tab('Read the plan again'))],
+  // No plan: every figure that is missing says why, in its own tile.
+  ['flight-on-stand-no-plan', fed('on-stand.json', '.wp-vital__flag', (s) => ({ ...s, flight: { ...s.flight, figures: { ...s.flight.figures, offBlocksAt: null, takeOffAt: null, fuelUsedKg: null, touchdown: null } } }))],
 ];
 export const chosen = (only) => views.filter(([name]) => !only || only.some((o) => name === o || name.startsWith(`${o}-`)));
