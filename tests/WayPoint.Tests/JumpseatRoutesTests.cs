@@ -203,7 +203,7 @@ public sealed class JumpseatRoutesTests
         await a.Until("noAirport");
         await a.Host.Ok("/api/airline/open");
         var (status, answer) = await a.Host.Post("/api/airline/read", new { again = true });
-        Assert.Equal((HttpStatusCode.Conflict, "window-open", "The vAMSYS window is open. Close it, then press Read vAMSYS again."),
+        Assert.Equal((HttpStatusCode.Conflict, "window-open", "The vAMSYS window is open. Close it, then press again."),
             (status, answer.Code(), answer.GetProperty("error").GetProperty("message").GetString()));
         Assert.Equal((HttpStatusCode.Accepted, ""), await a.Press(notThrough: true));
         Assert.Null(await a.View());
