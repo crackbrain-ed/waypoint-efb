@@ -685,6 +685,57 @@ public sealed class BookingRestartTests : IDisposable
         Assert.True(Ask().MayBeBooked);
     }
 
+    [Theory]
+    [InlineData(BookingAt.OtherAirline, false)]
+    [InlineData(BookingAt.NotPressed, false)]
+    // The pilot looked at the page and closed it before they tried again.
+    [InlineData(BookingAt.OtherAirline, true)]
+    public void A_press_known_not_to_be_made_is_no_booking_also_at_the_limit(BookingAt stop, bool closes)
+    {
+        const string Says = "wayPoint has asked vAMSYS as often as it may for now. Try again at 10:02Z.";
+        var id = Start();
+        Assert.True(Press(id, 2));
+        _session.Booking(id, new(stop), At(3));
+        if (closes)
+        {
+            _session.Booking(id, new(BookingAt.Closed), At(4));
+            Assert.Equal(("vAMSYS's page is closed. Press Open vAMSYS again to go on.", false), (Ask().Line, Ask().MayBeBooked));
+        }
+        Assert.Equal(CommandResult.Ok, _session.RetryBooking(id, At(5)));
+        // It still looks for a booking first.
+        Assert.Equal((false, true), (Job(id)!.Pressed, Job(id)!.CheckFirst));
+        _session.Booking(id, new(BookingAt.Limited, Shown: Says), At(6));
+        Assert.Equal((Says + " Press Open vAMSYS again then, or book in your browser and press I've booked it.", false), (Ask().Line, Ask().MayBeBooked));
+        // The flight is kept over a restart, still with no booking claimed.
+        Reopen();
+        Assert.Equal(id, Flight()!.Id);
+        Assert.False(Ask().MayBeBooked);
+        Assert.True(Press(id, 130));
+        Assert.False(Press(id, 131));
+    }
+
+    [Theory]
+    [InlineData(BookingAt.Pressed)]
+    [InlineData(BookingAt.CantTell)]
+    [InlineData(BookingAt.Refused)]
+    public void A_press_that_was_made_or_may_have_been_stays_so_at_the_limit(BookingAt said)
+    {
+        var id = Start();
+        Assert.True(Press(id, 2));
+        _session.Booking(id, new(said), At(3));
+        _session.Booking(id, new(BookingAt.CantTell), At(4));
+        Assert.Equal(CommandResult.Ok, _session.RetryBooking(id, At(5)));
+        _session.Booking(id, new(BookingAt.Limited, Shown: "Later."), At(6));
+        Assert.Equal((true, "Can't tell if the booking was made. Press Look at vAMSYS to see."), (Ask().MayBeBooked, Ask().Line));
+        // Nor does a later one that was not made undo it.
+        Assert.Equal(CommandResult.Ok, _session.RetryBooking(id, At(7)));
+        Assert.True(Press(id, 8));
+        _session.Booking(id, new(BookingAt.OtherAirline), At(9));
+        Assert.Equal(CommandResult.Ok, _session.RetryBooking(id, At(10)));
+        _session.Booking(id, new(BookingAt.Limited, Shown: "Later."), At(11));
+        Assert.True(Ask().MayBeBooked);
+    }
+
     [Fact]
     public void Unread_rows_release_nothing()
     {

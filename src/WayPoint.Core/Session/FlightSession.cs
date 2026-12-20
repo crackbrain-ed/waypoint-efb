@@ -564,7 +564,7 @@ public sealed partial class FlightSession
         {
             // Kept, to wait for the aircraft, for either of two reasons: Create Booking was pressed or the booking seen,
             // so it must never be pressed again; or its programs were being started, so none is started twice.
-            var booked = flight.State.Booking is { } booking && (booking.PressedAt ?? booking.BookedAt) is not null;
+            var booked = flight.State.Booking is not null;
             var started = flight.State.Starts is not null && !heldActive;
             // The same for a filing pressed and a connect used: neither is ever done twice.
             var used = flight.State.Filing?.PressedAt is not null || flight.State.VPilot?.ConnectUsedAt is not null;
