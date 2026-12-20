@@ -873,6 +873,22 @@
       <div class="g-theme" data-theme="light"><div class="g-cap">Light</div><div style="display: grid; gap: var(--space-3)"><p class="wp-reading" role="status"><span class="wp-reading__ring" aria-hidden="true"></span><span>Reading your flights in vAMSYS…</span></p><p class="wp-reading" role="status"><span class="wp-reading__ring" aria-hidden="true"></span><span>Reading Example Air's events in vAMSYS…</span></p><p class="wp-reading" role="status"><span class="wp-reading__ring" aria-hidden="true"></span><span>Jumpseating to XEXA in vAMSYS…</span></p><div><button type="button" class="wp-button wp-button--sm" aria-busy="true" disabled><span class="wp-reading__ring" aria-hidden="true"></span>Reading your plan from SimBrief…</button></div></div></div>
       <div class="g-theme" data-theme="dark" data-still><div class="g-cap">Less motion: the ring stands still</div><div style="display: grid; gap: var(--space-3)"><p class="wp-reading" role="status"><span class="wp-reading__ring" aria-hidden="true"></span><span>Reading VATSIM…</span></p></div></div>
     </div>
+
+    <div class="g-sub">Read line · <code>p.wp-read-line &gt; span.wp-read-line__who + span + button.wp-read-line__again</code>: when a service was last read, and the press to read it again. The same wherever a service can be read by hand. While it reads, the reading sign stands in the button's place</div>
+    <div class="g-panel" style="max-width: 460px; display: grid; gap: var(--space-3)">
+      <p class="wp-read-line"><span>read 10:02Z</span><button type="button" class="wp-read-line__again">Read again</button></p>
+      <p class="wp-read-line"><span class="wp-read-line__who">VATSIM:</span><span>read 19 Dec 22:10Z</span><button type="button" class="wp-read-line__again">Read again</button></p>
+      <p class="wp-read-line"><span data-old>read 2 days ago, may be old</span><button type="button" class="wp-read-line__again">Read again</button></p>
+      <p class="wp-read-line"><span>read 10:02Z</span><span class="wp-reading" role="status"><span class="wp-reading__ring" aria-hidden="true"></span><span>Reading your flights in vAMSYS…</span></span></p>
+    </div>
+
+    <div class="g-sub">Read line, too early · <code>span.wp-read-line__wait[role=status]</code> in the button's place until the time comes: whose limit it is, and when it can be read again</div>
+    <div class="g-panel" style="max-width: 460px; display: grid; gap: var(--space-3)">
+      <p class="wp-read-line"><span>read 10:02Z</span><span class="wp-read-line__wait" role="status">wayPoint read vAMSYS a moment ago. It can read again at 10:06Z.</span></p>
+      <p class="wp-read-line"><span>read 10:02Z</span><span class="wp-read-line__wait" role="status">wayPoint has read VATSIM's events 4 times this hour, which is its own limit. It can read again at 11:00Z.</span></p>
+      <p class="wp-read-line"><span>read 10:02Z</span><span class="wp-read-line__wait" role="status">VATSIM asked wayPoint to wait. It tries again at 10:15Z.</span></p>
+      <p class="wp-read-line"><span>read 10:02Z</span><span class="wp-read-line__wait" role="status">vAMSYS is read again after this flight.</span></p>
+    </div>
   </section>
 
   <!-- ============================================================ SOURCED -->

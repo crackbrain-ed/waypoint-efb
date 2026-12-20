@@ -5922,6 +5922,19 @@
     border: var(--border-width-strong) solid var(--color-track); border-top-color: var(--color-accent); border-radius: var(--radius-pill);
   }
 
+  /* When a service was last read, and the press to read it again. Too early, the reason stands in the press's place. */
+  .wp-read-line { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-0-5) var(--space-2); margin: 0; color: var(--color-text-faint); font-size: var(--type-caption-size); line-height: var(--type-caption-leading); }
+  .wp-read-line [data-old] { color: var(--color-status-mismatch-fg); }
+  .wp-read-line .wp-reading { font-size: inherit; line-height: inherit; }
+  .wp-read-line__wait { flex-basis: 100%; color: var(--color-text-muted); }
+  .wp-read-line__again {
+    min-height: var(--control-h-sm); padding: 0 var(--space-1);
+    border: 0; border-radius: var(--radius-sm); background: none; color: var(--color-accent-text);
+    font: inherit; font-weight: var(--weight-medium); cursor: pointer;
+  }
+  .wp-read-line__again:hover { text-decoration: underline; }
+  @media (max-width: 600px) { .wp-read-line__again { min-height: var(--hit-min); } }
+
   @media (prefers-reduced-motion: no-preference) {
     :root:not([data-motion="reduced"]) {
       & .wp-starting { animation: wp-breathe var(--motion-breathe) var(--p-ease-in-out) infinite alternate; }
