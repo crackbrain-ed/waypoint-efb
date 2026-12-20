@@ -15,9 +15,9 @@ export interface Search { label: string; none: string; filter: (text: string) =>
  * Home, End and Space belong to the text. The highlight is held by value, so a list that changes under it never makes
  * Enter pick something else.
  */
-export function Select({ id, labelId, choices, value, placeholder, describedBy, onPick, search, last }: {
+export function Select({ id, labelId, choices, value, placeholder, describedBy, onPick, search, last, disabled }: {
   id: string; labelId: string; choices: Choice[]; value: string | null; placeholder: string; describedBy?: string;
-  onPick: (value: string) => void; search?: Search; last?: Choice;
+  onPick: (value: string) => void; search?: Search; last?: Choice; disabled?: boolean;
 }) {
   const popups = usePopup();
   const menu = `${id}-pop`;
@@ -102,7 +102,7 @@ export function Select({ id, labelId, choices, value, placeholder, describedBy, 
   return (
     <div className="wp-anchor">
       <button type="button" className="wp-select" id={id} ref={button} aria-haspopup="listbox" aria-expanded={open} aria-controls={menu}
-        aria-labelledby={`${labelId} ${id}-v`} aria-describedby={describedBy} aria-activedescendant={search ? undefined : active}
+        aria-labelledby={`${labelId} ${id}-v`} aria-describedby={describedBy} disabled={disabled} aria-activedescendant={search ? undefined : active}
         onClick={() => popups.toggle(menu)} onKeyDown={keys}>
         <span className={shown ? 'wp-select__value' : 'wp-select__value wp-select__placeholder'} id={`${id}-v`}>{shown?.label ?? placeholder}</span>
         <Icon name="chevron-down" className="wp-select__chevron" />

@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import type { SetupPost } from '../answer.ts';
 import type { AirlineIdentity, SessionSite, SessionState, SetupView } from '../state.ts';
-import { airlineName } from '../flyModel.ts';
+import { airlineName, airlineSays } from '../flyModel.ts';
+import { AirlinePicker } from './AirlinePicker.tsx';
 import { readingWords } from '../reading.ts';
 import { identifierRow, proofLine, siteHost, simbriefRow } from '../setup.ts';
 import { toolOf } from '../tools.ts';
@@ -193,12 +194,15 @@ function VpilotRow({ view, busy, connect }: { view: SetupView; busy: boolean; co
 }
 
 /** The airline's site: one address, no sign-in. The pilot books there in their own browser. */
-function AirlineRow({ view, busy, save, airline, chooseAirline, book, session, signIn }: {
+function AirlineRow({ view, busy, save, airline, chooseAirline, switchAirline, airlineBusy, book, session, signIn }: {
   session?: SessionState; signIn: (site: SessionSite) => void;
   view: SetupView; busy: boolean; save: (value: string) => Promise<boolean>; book: (on: boolean) => void;
   /** The airline the pilot flies for and the press that opens its choice; left out while wayPoint may not read it. */
   airline?: AirlineIdentity | null; chooseAirline?: () => void;
+  /** Switches to another of the pilot's airlines; `airlineBusy` while vAMSYS is read. */
+  switchAirline?: (id: string, name: string) => void; airlineBusy?: boolean;
 }) {
+  const says = airlineSays(airline);
   const [typed, setTyped] = useState<string | null>(null);
   const row = identifierRow(view.airline);
   const missing = view.airline !== 'saved';
@@ -225,15 +229,20 @@ function AirlineRow({ view, busy, save, airline, chooseAirline, book, session, s
           <button type="button" className={missing ? 'wp-button wp-button--primary wp-button--sm' : 'wp-button wp-button--sm'} disabled={busy}
             onClick={() => void send()}>Save</button>
         </div>
-        <p className="wp-conn__proof"><Icon name="info" />Copy it from the address bar. wayPoint opens it in a window of its own, where you sign in. wayPoint never sees your password. If you fly for several airlines, paste https://vamsys.io/select and choose there.</p>
+        <p className="wp-conn__proof"><Icon name="info" />Copy it from the address bar. wayPoint opens it in a window of its own, where you sign in. wayPoint never sees your password. If you fly for several airlines, wayPoint lists them here once you are signed in.</p>
       </div>
       {!missing && airline !== undefined && (
-        <p className="wp-conn__proof" id="vamsys-airline">
-          <Icon name="ticket" />Airline: {airlineName(airline)}
-          {airline?.choices && airline.choices > 1 ? ` · one of ${airline.choices} on your account` : ''}
-          {airline?.choices && airline.choices > 1 && chooseAirline && (
-            <button type="button" className="wp-button wp-button--ghost wp-button--sm" onClick={chooseAirline}>Change airline</button>
-          )}
+        <div className="wp-conn__proof" id="vamsys-airline">
+          <Icon name="ticket" /><span id="vamsys-airline-label">Airline:</span>
+          {says.list && switchAirline
+            ? <AirlinePicker id="vamsys-airline-pick" labelId="vamsys-airline-label" identity={airline} busy={!!airlineBusy} pick={switchAirline} />
+            : ` ${airlineName(airline)}`}
+        </div>
+      )}
+      {!missing && airline !== undefined && says.words && (
+        <p className="wp-conn__proof" role="status" id="vamsys-airline-says">
+          <Icon name="info" />{says.words}
+          {says.window && chooseAirline && <button type="button" className="wp-button wp-button--ghost wp-button--sm" onClick={chooseAirline}>Open the window</button>}
         </p>
       )}
       {!missing && (
@@ -328,13 +337,14 @@ function Fr24Row({ view, busy, send }: { view: SetupView; busy: boolean; send: (
 }
 
 /** One service's account: what is saved, what wayPoint does with it, and whether the pilot is signed in. */
-export function AccountSheet({ account, view, busy, sessions, save, set, send, signIn, track, onClose, behind, airline, chooseAirline }: {
+export function AccountSheet({ account, view, busy, sessions, save, set, send, signIn, track, onClose, behind, airline, chooseAirline, switchAirline, airlineBusy }: {
   account: Account; view: SetupView; busy: boolean; sessions?: Partial<Record<SessionSite, SessionState>>;
   send: (...what: SetupPost) => Promise<SetupView | null>;
   save: (step: Exclude<Account, 'fr24' | 'vpilot'>, value: string) => Promise<boolean>;
   set: (step: 'simbrief/make' | 'simbrief/browser' | 'airline/window' | 'vatsim/window' | 'vpilot/connect', on: boolean) => void;
   signIn: (site: SessionSite) => void; track?: () => void; onClose: () => void;
   airline?: AirlineIdentity | null; chooseAirline?: () => void;
+  switchAirline?: (id: string, name: string) => void; airlineBusy?: boolean;
   /** Held behind the history question: kept, with what was typed, but not shown. */
   behind?: boolean;
 }) {
@@ -350,7 +360,7 @@ export function AccountSheet({ account, view, busy, sessions, save, set, send, s
         )}
         {account === 'vamsys' && (
           <AirlineRow view={view} busy={busy} save={(value) => save('vamsys', value)}
-            airline={airline} chooseAirline={chooseAirline} book={(on) => set('airline/window', on)} session={sessions?.vamsys} signIn={signIn} />
+            airline={airline} chooseAirline={chooseAirline} switchAirline={switchAirline} airlineBusy={airlineBusy} book={(on) => set('airline/window', on)} session={sessions?.vamsys} signIn={signIn} />
         )}
         {account === 'vatsim' && (
           <VatsimRow view={view} busy={busy} track={track} save={(value) => save('vatsim', value)} file={(on) => set('vatsim/window', on)}

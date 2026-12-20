@@ -49,6 +49,8 @@ export function useLists(calls: ListCalls, wanted: boolean, stamp: string | unde
     again: () => take(calls.read(true)),
     show: () => take(calls.show()),
     choose: () => take(calls.choose()),
+    /** Switches airline in vAMSYS; the view then says how it went. */
+    switchAirline: (id: string, name: string) => { if (calls.switchAirline) take(calls.switchAirline(id, name)); },
     jumpseat: (icao: string, notThrough = false) => take(calls.jumpseat(icao, notThrough)),
     aircraft: (row: AircraftRow) => {
       if (!view) return;

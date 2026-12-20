@@ -20,7 +20,7 @@ public sealed class AirlineListsViewTests
     private static AirlineListsView View(ListsAt at, bool read, IReadOnlyList<FlightRow> flights, FleetView? fleet = null) =>
         new("example-version", at, read ? Now : null, read ? "XEXA" : null, flights.Count > 2, flights, fleet);
 
-    public static TheoryData<string> Names => ["ready", "reading", "signed-out", "unreadable", "empty", "long", "open-booking"];
+    public static TheoryData<string> Names => ["ready", "reading", "signed-out", "unreadable", "empty", "long", "open-booking", "airlines", "one-airline"];
 
     [Theory]
     [MemberData(nameof(Names))]
@@ -39,6 +39,9 @@ public sealed class AirlineListsViewTests
             // The menu has no "Flights From": the rows say no airport, and the list only its name.
             "open-booking" => View(ListsAt.Ready, true, [.. two.Select(f => f with { From = null })]) with
                 { From = null, Airline = new("Example Air", "operator", null), Open = new("XEXA", "XEXC", "Example Coast Airport", "XEXC") },
+            // The pilot's airlines as the choice page lists them: two, the first active; and one.
+            "airlines" => View(ListsAt.Ready, true, two, fleet) with { Airline = new("Example Air", "select", 2) { List = [new("901", "Example Air", "XEXA", true), new("902", "Sample Air", "XEXB", false)] } },
+            "one-airline" => View(ListsAt.Ready, true, two, fleet) with { Airline = new("Example Air", "select", 1) { List = [new("901", "Example Air", "XEXA", true)] } },
             "empty" => View(ListsAt.Ready, true, []),
             _ => View(ListsAt.Ready, true, Enumerable.Range(1, 60).Select(i => Row(i, "19:05")).ToList()),
         };
