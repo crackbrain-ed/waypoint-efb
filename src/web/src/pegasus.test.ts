@@ -225,9 +225,10 @@ test('the flight page does not say every step is done while Pegasus has not star
   }
 });
 
-test('the amber Start Pegasus ask leads with Open Pegasus, and Done is the one to press only after it is pressed', () => {
+test('the amber Start Pegasus ask leads with Open Pegasus, and Done leads once it is pressed', () => {
   const page = render(load('vamsys-pegasus-amber'));
-  assert.deepEqual(page.all('.wp-ask__actions > button').map((b) => b.textContent), ['Not this time', 'Open Pegasus']);
+  assert.deepEqual(page.all('.wp-ask__actions > button').map((b) => b.textContent), ['Not this time', 'Done', 'Open Pegasus']);
+  assert.ok(!page.button('Done').className.includes('wp-button--primary'));
   assert.ok(page.button('Open Pegasus').className.includes('wp-button--primary'));
   page.click(page.button('Open Pegasus'));
   assert.deepEqual(page.planned, [{ type: 'pegasusOpen' }]);
