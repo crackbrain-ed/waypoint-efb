@@ -276,6 +276,8 @@ public sealed class VPilotHostTests
 
         run.Vatsim.Connected = null;
         await run.Host.Ok($"/api/flights/{run.Id}/away/back");
+        // Time goes on, or a read made just before the press leaves none due after it.
+        await run.Sim(1500);
         await run.Host.PollNetwork();
         await run.Turns(1);
         await Until(() => Task.FromResult(run.VPilot.State is VPilotState.Connected));
