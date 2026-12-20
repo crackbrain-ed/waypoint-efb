@@ -80,7 +80,7 @@ public sealed class OutsideCallsTests : IDisposable
         calls.Answered(site, 429, TimeSpan.FromHours(3));
         var refused = calls.Until(site)!;
         Assert.Equal(OutsideWhy.Refused, refused.Why);
-        Assert.Matches($@"^{limit.Name} asked wayPoint to wait\. It {(site == OutsideSite.Flightradar24 ? "can ask" : "tries")} again at \d\d:\d\dZ\.$", refused.Words);
+        Assert.Matches($@"^{limit.Name} asked wayPoint to wait\. It {(site is OutsideSite.VatsimStatus or OutsideSite.VatsimFeed or OutsideSite.VatsimAtis ? "tries" : "can ask")} again at \d\d:\d\dZ\.$", refused.Words);
         Assert.DoesNotContain("asked wayPoint", count.Words);
     }
 
