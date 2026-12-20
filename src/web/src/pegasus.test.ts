@@ -199,40 +199,30 @@ test('Keep and Leave with the same round do not hold each other up', async () =>
 /** What the ask bar says, without the line that says how wayPoint will know. */
 const barLine = (page: Page) => page.find('.wp-ask__line').firstChild!.textContent!.trim();
 
-test('a note is under the ask, calm and amber, in place of the closing words', () => {
-  for (const [name, note] of [
-    ['pegasus-unproven', "wayPoint doesn't know Pegasus's refresh button yet, so it pressed nothing."],
-    ['pegasus-send', null],
-    ['pegasus-cant-tell', "Can't tell if the report went through. Look in Pegasus."],
+test('each ask says one sentence, with no note under it', () => {
+  for (const [name, title, line] of [
+    ['pegasus-unproven', 'Refresh Pegasus, your booking is ready', 'wayPoint needs you: press refresh in Pegasus.'],
+    ['pegasus-send', 'Complete the flight in Pegasus', 'wayPoint needs you: press Submit in Pegasus.'],
+    ['pegasus-cant-tell', 'Complete the flight in Pegasus', 'Your report may already be sent. Look in Pegasus before you press anything.'],
   ] as const) {
     const page = render(load(name));
-    assert.equal(page.all('.wp-ask__remind').length, note ? 1 : 0, name);
-    if (note) {
-      assert.equal(page.text('.wp-ask__remind'), note);
-      assert.equal(page.all('.wp-ask__close').length, 0, name);
-      assert.ok(page.button('Done') && page.button('Not this time'));
-    } else {
-      assert.equal(page.all('.wp-ask__close').length, 1);
-    }
+    assert.deepEqual([page.text('.wp-ask__title'), barLine(page)], [title, line], name);
+    assert.deepEqual([page.all('.wp-ask__remind').length, page.all('.wp-ask__close').length], [0, 1], name);
+    assert.ok(page.button('Done') && page.button('Not this time'));
     page.unmount();
   }
-
-  const amber = load('vamsys-pegasus-amber');
-  const ask = amber.flight!.asks!.find((a) => a.id === 'startPegasus')!;
-  ask.note = 'wayPoint pressed start, but saw no tracking.';
-  const page = render(amber);
-  assert.equal(page.text('.wp-ask__remind'), ask.note);
-  assert.equal(page.all('.wp-ask__close').length, 0);
-  assert.equal(barLine(page), `Parking brake released. ${ask.line}`);
-  assert.ok(page.button('Open Pegasus') && page.button('Not this time'));
-  page.unmount();
 });
 
-test('the report ask says to send it', () => {
-  const page = render(load('pegasus-send'));
-  assert.equal(page.text('.wp-ask__title'), 'Send your report in Pegasus');
-  assert.equal(barLine(page), 'The summary is open in Pegasus: press Submit there.');
-  page.unmount();
+test('the flight page does not say every step is done while Pegasus has not started the flight', () => {
+  const said = "Pegasus hasn't started the flight. wayPoint needs you: press Continue in Pegasus.";
+  for (const words of [undefined, said]) {
+    const s = load('vamsys-pegasus-start');
+    s.flight!.pegasusNotStarted = words;
+    const page = render(s);
+    const text = page.text('.fx-pass');
+    assert.deepEqual([text.includes('Every step is done.'), text.includes(said)], [!words, !!words]);
+    page.unmount();
+  }
 });
 
 test('the amber Start Pegasus ask leads with Open Pegasus, and Done is the one to press only after it is pressed', () => {

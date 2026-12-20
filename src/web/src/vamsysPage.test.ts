@@ -132,7 +132,7 @@ const line = (page: Page) => page.find('.wp-ask__line').firstChild!.textContent!
 const bar = (page: Page) => [page.text('.wp-ask__title'), line(page), page.text('.wp-ask__close'),
   page.all('.wp-ask__actions button').map((b) => b.textContent!.trim()).join(', ')];
 
-const pegasus = "Sign in (this signs out your other PCs), then start the flight. wayPoint can't press this for you: Pegasus has no way in.";
+const pegasus = 'In Pegasus press Next, then Start Flight.';
 
 test('each airline ask says its own words', () => {
   const booking = (network: string) => ['Book your flight in vAMSYS',
@@ -148,7 +148,7 @@ test('each airline ask says its own words', () => {
     ['vamsys-refresh', ['Refresh Pegasus, your booking is ready', 'In Pegasus press refresh, so your booking shows.',
       "wayPoint can't see it: press Done", 'Not this time, Done']],
     ['vamsys-pegasus-start', ['Start the flight in Pegasus', pegasus, 'wayPoint will see it', 'Not this time, Done']],
-    ['vamsys-pegasus-amber', ['Start the flight in Pegasus', 'Parking brake released. Start the flight in Pegasus now, or tap Done if it already follows this flight.',
+    ['vamsys-pegasus-amber', ['Start the flight in Pegasus', 'Parking brake released. wayPoint needs you: start the flight in Pegasus now, or tap Done if it already tracks.',
       'wayPoint will see it', 'Not this time, Open Pegasus']],
     ['vamsys-complete', ['Complete the flight in Pegasus', 'In Pegasus press Complete Flight, then Submit. wayPoint never files it for you.',
       'wayPoint will see it', 'Not this time, Done']],

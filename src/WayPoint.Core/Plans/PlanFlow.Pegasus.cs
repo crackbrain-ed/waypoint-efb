@@ -65,19 +65,27 @@ public sealed partial class PlanFlow
     }
 
     /// <summary>wayPoint is at this Pegasus ask, and nothing of it is the pilot's to do.</summary>
-    private bool PegasusWorks(AskId id) => Handling is { On: true } words && IsOpen(id)
-        && (id == AskId.RefreshPegasus ? words.Refresh : id == AskId.StartPegasus ? words.Start : null) is { Works: true };
+    private bool PegasusWorks(AskId id) => Handling is { On: true } words && IsOpen(id) && words.Of(id) is { Works: true };
 
-    /// <summary>Only what is no longer true leaves the lines.</summary>
-    private static (string Title, string Line, string? Note) Handled(PegasusWords words, AskId id, bool open, string title, string line)
+    /// <summary>wayPoint's own words for an open ask; without them only what is no longer true leaves the line.</summary>
+    private static (string Title, string Line) Handled(PegasusWords words, AskId id, bool open, string title, string line) =>
+        open && words.Of(id) is { } own ? (own.Title ?? title, own.Line)
+            : (title, line.Replace(" wayPoint never files it for you.", "", StringComparison.Ordinal));
+
+    private const string NotStarted = "Pegasus hasn't started the flight.";
+    private const string DoubtedLine = NotStarted + " Start it there, or tap Done again to close this.";
+
+    /// <summary>Said in place of "every step is done" while the log shows no tracking, with what there is to do; else null.</summary>
+    public string? PegasusNotStarted(IReadOnlyList<AskView> asks)
     {
-        line = line.Replace(" wayPoint can't press this for you: Pegasus has no way in.", "", StringComparison.Ordinal)
-            .Replace(" wayPoint never files it for you.", "", StringComparison.Ordinal);
-        // Off blocks the start is the pilot's: by then wayPoint's own words are gone.
-        if (open && (id == AskId.RefreshPegasus ? words.Refresh : id == AskId.StartPegasus ? words.Start : null) is { } own)
-            return (own.Title, own.Line, own.Note);
-        if (!open || words.Ask != id) return (title, line, null);
-        return words.Title is { } send ? (send, "The summary is open in Pegasus: press Submit there.", words.Note)
-            : (title, words.Line ?? line, words.Note);
+        var start = StateOf(AskId.StartPegasus);
+        if (!WithPegasus || Handling is not { On: true } || !_readable || _tracking || start == "seen"
+            || StateOf(AskId.MakePlan) != "seen" || StateOf(AskId.CompletePegasus) is not null) return null;
+        // Off blocks the start goes before a refresh still open.
+        var open = asks.Where(a => a.Id is "refreshPegasus" or "startPegasus" && a.State is "current" or "waiting").OrderByDescending(a => a.Amber).FirstOrDefault();
+        var line = open is not null ? open.Line
+            // Not raised yet: the aircraft is still to be loaded, which has an ask of its own.
+            : start is null ? "" : "wayPoint needs you: start the flight in Pegasus.";
+        return line.StartsWith(NotStarted, StringComparison.Ordinal) ? line : $"{NotStarted} {line}".TrimEnd();
     }
 }

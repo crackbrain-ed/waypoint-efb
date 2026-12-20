@@ -68,9 +68,6 @@ public sealed record AskView(
     /// <summary>On the booking ask: an older plan the pilot may take with "Use this plan". It never counts by itself.</summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public OfferedPlan? Offers { get; init; }
-    /// <summary>One plain line on what wayPoint did or will not do; only with "wayPoint handles Pegasus" on.</summary>
-    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
-    public string? Note { get; init; }
     /// <summary>wayPoint is about to connect or disconnect vPilot: the ask has one button, Stop.</summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public AskCountdown? Countdown { get; init; }

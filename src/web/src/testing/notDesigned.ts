@@ -272,8 +272,6 @@ export const needsFrame: { what: string; reason: string }[] = [
   { what: 'The account and apps sheets opened from Flows', reason: 'Placed without a frame, owner to confirm.' },
   { what: 'The countdown line "Completing your flight in Pegasus"', reason: 'Placed without a frame, owner to confirm.' },
   { what: 'The countdown line "Sending your report in Pegasus"', reason: 'Placed without a frame, owner to confirm.' },
-  { what: 'The notes in the Pegasus asks', reason: 'Placed without a frame, owner to confirm.' },
-  { what: 'The "Send your report in Pegasus" ask', reason: 'Placed without a frame, owner to confirm.' },
   { what: 'The aircraft warning line inside the plan section', reason: 'Placed without a frame, owner to confirm.' },
   { what: 'Facts that copy when pressed', reason: 'Placed without a frame, owner to confirm.' },
   { what: 'The Settings page', reason: 'Placed without a frame, owner to confirm.' },

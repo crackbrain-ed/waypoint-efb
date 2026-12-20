@@ -271,8 +271,6 @@ export interface PlanAsk {
   mayBeFiled?: boolean;
   /** A booking that failed may be tried again: wayPoint looks first, then books. On the filing ask: its window works again later. On the connect ask: vPilot refused, and wayPoint asks it once more. */
   canRetry?: boolean;
-  /** What became of wayPoint's own press in Pegasus. Left out when there is nothing to say. */
-  note?: string;
   /** "Start the rest" covers this start ask, which stands behind it. Left out when false. */
   inRest?: boolean;
 }
@@ -745,6 +743,8 @@ export interface Snapshot {
     planRead?: PlanRead | null;
     place?: RoutePlace | { cantTell: string } | null;
     asks?: PlanAsk[];
+    /** Said where "Every step is done." would stand, while Pegasus's log shows no tracking. */
+    pegasusNotStarted?: string;
     checks?: Check[];
     loading?: Loading | null;
     /** The tools of this flight's flow, in flow order. */

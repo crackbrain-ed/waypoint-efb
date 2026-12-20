@@ -229,10 +229,8 @@ export function usePlanAsk({ item, snapshot, busy, lost, post, onCopy, onBring }
       tone: 'warning',
       when: 'Parking brake released.',
       line: ask.line,
-      remind: ask.note,
       closeIcon: ask.kind === 'seen' ? 'eye' : 'eye-off',
-      // A note says what wayPoint saw, which "can't see" and "will see" would contradict.
-      close: ask.note ? undefined : ask.kind === 'seen' ? 'wayPoint will see it' : "wayPoint can't see this",
+      close: ask.kind === 'seen' ? 'wayPoint will see it' : "wayPoint can't see this",
       actions: opened ? [skip, pegasus, { ...done, icon: 'check' }] : [skip, pegasus],
     };
   }
@@ -240,8 +238,7 @@ export function usePlanAsk({ item, snapshot, busy, lost, post, onCopy, onBring }
   return {
     ...shared,
     line: ask.line,
-    remind: ask.note,
-    close: ask.note ? undefined : ask.kind === 'seen' ? 'wayPoint will see it' : ask.id === 'jumpseat' ? 'Press Done, or it closes when your booking is seen' : "wayPoint can't see it: press Done",
+    close: ask.kind === 'seen' ? 'wayPoint will see it' : ask.id === 'jumpseat' ? 'Press Done, or it closes when your booking is seen' : "wayPoint can't see it: press Done",
     closeIcon: ask.kind === 'seen' ? 'eye' : 'hand',
     actions: [skip, ...(ask.inRest && run?.canRest ? [startRest] : []), ...(canDone ? [done] : [])],
   };
