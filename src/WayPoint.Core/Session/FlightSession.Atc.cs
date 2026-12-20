@@ -161,8 +161,8 @@ public sealed partial class FlightSession
         if (_offAlert is { } was) Alerts.Drop(was);
         _offAlert = id;
         if (_off.Since is not { } since) return;
-        var body = _off.Assumed ? "Can't tell since when: wayPoint was not watching." : $"The connection ended at {since.UtcDateTime:HH:mm}Z. wayPoint can't tell why.";
+        var body = _off.Assumed ? "Can't tell since when: wayPoint was not watching." : $"The connection ended at {since.UtcDateTime:HH:mm}Z. wayPoint doesn't see why.";
         Alerts.Raise(new(id!, ToastKind.OffVatsim, "You are off VATSIM",
-            AwayOf(_flight) is { Unasked: true } ? $"{body} Reconnect or stay off on the flight page." : body, since));
+            $"{body} {(AwayOf(_flight) is { Unasked: true } ? "Reconnect or stay off on the flight page." : "Check vPilot and connect again.")}", since));
     }
 }

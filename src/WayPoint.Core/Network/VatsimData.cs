@@ -28,7 +28,8 @@ public enum NoAnswerReason { Timeout, Refused, BadAnswer, Unreachable }
 public abstract record VatsimRead<T>
 {
     public sealed record Got(T Value, DateTimeOffset ReceivedAt) : VatsimRead<T>;
-    public sealed record NoAnswer(NoAnswerReason Why) : VatsimRead<T>;
+    /// <param name="Held">With Refused: whose limit it is, and from when VATSIM is asked again.</param>
+    public sealed record NoAnswer(NoAnswerReason Why, Outside.OutsideHold? Held = null) : VatsimRead<T>;
 
     public bool Refused => this is NoAnswer { Why: NoAnswerReason.Refused };
 }

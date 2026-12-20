@@ -35,7 +35,8 @@ public sealed record KeptStart(
 }
 
 /// <param name="State">checking, found or failed.</param>
-public sealed record PlanLook(string State, string? Message);
+/// <param name="ReadAt">When SimBrief last gave a plan.</param>
+public sealed record PlanLook(string State, string? Message, DateTimeOffset? ReadAt = null);
 
 /// <param name="RememberedTypes">By registration, for a registration typed on Start.</param>
 public sealed record StartOffer(

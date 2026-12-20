@@ -1,11 +1,14 @@
 import { useEffect, useRef, type KeyboardEvent as ReactKeyboardEvent } from 'react';
 import {
-  current, networkFor, periodWords, pressWords, readTime, startsWords, type AirlineEvent, type EventsPress, type EventsState, type EventsView, type NetworkEvent,
+  AFTER_FLIGHT, current, networkFor, periodWords, pressWords, startsWords, type AirlineEvent, type EventsPress, type EventsState, type EventsView, type NetworkEvent,
 } from '../events.ts';
+import { readingWords } from '../reading.ts';
 import { frameFor, landPath, project } from '../worldMap.ts';
 import { Icon } from './Icon.tsx';
 import { CloseButton } from './Modal.tsx';
 import { AirportName } from './AirportSuggest.tsx';
+import { Status } from './Reading.tsx';
+import { ReadLine } from './ReadLine.tsx';
 
 type Dot = 'focus' | 'event' | 'tour' | 'vatsim';
 
@@ -17,10 +20,10 @@ const nothing: EventsView = {
 };
 
 /** One sentence of where a reading stands, then what can be pressed. */
-function State({ words, presses = [] }: { words: string; presses?: { words: string; onPress: () => void }[] }) {
+function State({ words, reads, presses = [] }: { words: string; reads?: boolean; presses?: { words: string; onPress: () => void }[] }) {
   return (
     <div className="wp-events__state">
-      <p role="status">{words}</p>
+      <Status reads={reads}>{words}</Status>
       {presses.length > 0 && (
         <div className="wp-events__acts">
           {presses.map((p) => <button type="button" className="wp-button wp-button--sm" key={p.words} onClick={p.onPress}>{p.words}</button>)}
@@ -43,14 +46,16 @@ function AirportButton({ code, picked, onPick }: { code: string; picked: boolean
  * are thin lines. On a phone it is a sheet over the whole screen, the list first.
  */
 export function EventsPanel({
-  view: loaded, failed, load, airline, state, readable, press, networkRefused, networkReading, readNetwork, served, all, setAll, airport, filters, pickAirport, onClose,
+  view: loaded, failed, retrying, load, airline, state, readable, flightOpen, waits, press, networkRefused, networkReading, readNetwork, served, all, setAll, airport, filters, pickAirport, onClose,
 }: {
-  /** Null until wayPoint has answered; `failed`: it did not, and `load` asks again. */
-  view: EventsView | null; failed: boolean; load: () => void;
+  /** Null until wayPoint has answered; `failed`: it did not, and `load` asks again, which it does while `retrying`. */
+  view: EventsView | null; failed: boolean; retrying: boolean; load: () => void;
   /** The airline's name; null where nothing says it. */
   airline: string | null;
   /** What is said of the airline's events beside the list, and what its presses do. `readable`: they can be read now. */
-  state: EventsState | null; readable: boolean; press: (what: EventsPress) => void;
+  state: EventsState | null; readable: boolean; flightOpen: boolean; press: (what: EventsPress) => void;
+  /** Why a source may not be read now. */
+  waits: { airline: string | null; network: string | null };
   networkRefused: string | null; networkReading: boolean; readNetwork: () => void;
   served: Set<string>; all: boolean; setAll: (all: boolean) => void;
   /** An airport pressed filters the airline's flights, or else becomes To. Null: nothing is chosen with it here. */
@@ -82,10 +87,9 @@ export function EventsPanel({
   const frame = frameFor([...dots.keys(), ...ends].map(placed).filter((p): p is { x: number; y: number } => !!p));
   const unit = frame.w / 360;
   const unplaced = [...dots.keys()].filter((c) => !view.places[c]);
-  const again = (whose: string, onPress: () => void) => (
-    <button type="button" className="wp-button wp-button--ghost wp-button--sm" aria-label={`Read ${whose} events again`} onClick={onPress}>Read again</button>
-  );
-  const networkSays = networkReading ? "Reading VATSIM's events…" : networkRefused ?? (view.networkAt === 'noAnswer' ? "VATSIM's events could not be read." : view.networkAt === 'none' ? 'Not read yet.' : null);
+  // With a read line in the head, the sign and the wait stand there.
+  const networkSays = view.networkReadAt && (networkReading || waits.network) ? null
+    : networkReading ? readingWords('networkEvents') : waits.network ?? networkRefused ?? (view.networkAt === 'noAnswer' ? "VATSIM's events could not be read." : view.networkAt === 'none' ? 'Not read yet.' : null);
 
   const item = (key: string, dot: Dot, name: string, link: string | null, meta: string, airports: string[]) => (
     <li className="wp-event-item" key={key}>
@@ -110,26 +114,22 @@ export function EventsPanel({
         <header className="wp-events__head">
           <div>
             <h2 className="wp-events__title" id="events-title" tabIndex={-1} ref={title}>Events</h2>
-            {(view.airline.readAt || view.networkReadAt) && (
-              <ul className="wp-events__read">
-                {view.airline.readAt && (
-                  <li>
-                    {airline ?? 'Your airline'}: read {readTime(view.airline.readAt, view.now)}
-                    {readable && view.airline.at !== 'reading' && again(`${airline ?? 'your airline'}'s`, () => press('again'))}
-                  </li>
-                )}
-                {view.networkReadAt && <li>VATSIM: read {readTime(view.networkReadAt, view.now)}{!networkReading && again("VATSIM's", readNetwork)}</li>}
-              </ul>
+            {view.airline.readAt && (
+              <ReadLine who={airline ?? 'Your airline'} readAt={view.airline.readAt} now={view.now} reads={view.airline.at === 'reading' && !failed && !retrying && 'airlineEvents'} of={airline}
+                wait={flightOpen ? AFTER_FLIGHT : waits.airline} name={`${airline ?? 'your airline'}'s events`} again={readable ? () => press('again') : null} />
+            )}
+            {view.networkReadAt && (
+              <ReadLine who="VATSIM" readAt={view.networkReadAt} now={view.now} reads={networkReading && 'networkEvents'} wait={waits.network} name="VATSIM's events" again={readNetwork} />
             )}
           </div>
           <CloseButton label="Close the events" onClose={onClose} />
         </header>
         <div className="wp-events__body">
           <div className="wp-events__lists">
-            {failed ? <State words="Couldn't read events." presses={[{ words: 'Try again', onPress: load }]} /> : !loaded && <State words="Reading events…" />}
+            {failed ? <State words="Couldn't read events." presses={[{ words: 'Try again', onPress: load }]} /> : (!loaded || retrying) && <State words={readingWords('events')} reads />}
             <section className="wp-events__group" aria-labelledby="events-own" hidden={!loaded}>
               <h3 className="fx-cap" id="events-own">{airline ?? "Your airline's"} events</h3>
-              {state && <State words={state.words} presses={state.presses.map((p) => ({ words: pressWords[p], onPress: () => press(p) }))} />}
+              {state && !(state.reads && (failed || retrying)) && <State words={state.words} reads={state.reads} presses={state.presses.map((p) => ({ words: pressWords[p], onPress: () => press(p) }))} />}
               {own.length > 0 && (
                 <ul className="wp-events__items">
                   {own.map((e) => item(`a${e.id}`, e.kind ?? 'event', e.name, e.link,
@@ -144,7 +144,7 @@ export function EventsPanel({
                 <h3 className="fx-cap" id="events-net">VATSIM events now</h3>
                 <button type="button" className="fx-chip" aria-pressed={all} onClick={() => setAll(!all)}>All events</button>
               </div>
-              {networkSays && <State words={networkSays} presses={networkReading ? [] : [{ words: view.networkAt === 'none' && !networkRefused ? 'Read now' : 'Read again', onPress: readNetwork }]} />}
+              {networkSays && <State words={networkSays} reads={networkReading} presses={networkReading || waits.network ? [] : [{ words: view.networkAt === 'none' && !networkRefused ? 'Read now' : 'Read again', onPress: readNetwork }]} />}
               {network.length > 0 ? (
                 <ul className="wp-events__items">
                   {network.map((e: NetworkEvent) => item(`n${e.id}`, 'vatsim', e.name, e.link,

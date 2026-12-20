@@ -176,10 +176,12 @@ public sealed class NetworkEventsCache(IVatsimEventsSource source, TimeProvider 
     // Callers hold _one.
     private async Task Read(CancellationToken ct)
     {
-        _tries++;
         _failures++;
         _next = clock.GetUtcNow() + (_failures == 1 ? AfterFailure : Every);
-        if (await source.ReadEventsAsync(ct) is VatsimRead<NetworkEventsRead>.Got got)
+        var answer = await source.ReadEventsAsync(ct);
+        // Only now: whoever pressed while it ran is served by it.
+        _tries++;
+        if (answer is VatsimRead<NetworkEventsRead>.Got got)
         {
             (_held, _at, _failures, _next) = (got.Value, EventsAt.Ready, 0, clock.GetUtcNow() + Every);
             Save(got.Value);

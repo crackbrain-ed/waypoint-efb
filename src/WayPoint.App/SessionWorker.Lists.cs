@@ -1,17 +1,18 @@
 using WayPoint.Core.Booking;
 using WayPoint.Core.Booking.Lists;
 using WayPoint.Core.Events;
+using WayPoint.Core.Outside;
 using WayPoint.Core.Pages;
 using WayPoint.Core.Session;
 
 namespace WayPoint.App;
 
-public enum ListsResult { Ok, SetupNeeded, FlightOpen, ListsChanged, NothingToShow, WindowOpen, NotNow }
+public enum ListsResult { Ok, SetupNeeded, FlightOpen, ListsChanged, NothingToShow, WindowOpen, TooEarly, Jumpseating, JumpseatOpen, NoAirport }
 
 /// <summary>Wires the reading of the airline's lists to the session's channel. One window per site.</summary>
 public sealed partial class SessionWorker
 {
-    /// <summary>The reading of the flights seen last, and whether the events that belong to it are still to be read.</summary>
+    /// <summary>The reading of the flights seen last, by when it was begun, and whether the events that belong to it are still to be read.</summary>
     private DateTimeOffset? _flightsRead;
     private bool _eventsDue;
     /// <summary>The pilot pressed for them, so what is held does not serve.</summary>
@@ -24,10 +25,11 @@ public sealed partial class SessionWorker
         lists.Changed = () => _work.Writer.TryWrite((s, _) =>
         {
             var view = lists.View;
+            JumpseatRead(s, view);
             s.ListsSeen(new(view.Version, view.At) { Airline = view.Airline });
-            if (view is { At: ListsAt.Ready, ReadAt: { } at } && at != _flightsRead)
+            if (view is { At: ListsAt.Ready, ReadAt: { } at } && lists.Began != _flightsRead)
             {
-                (_flightsRead, _eventsDue) = (at, true);
+                (_flightsRead, _eventsDue) = (lists.Began, true);
                 if (view.From is { } icao && plans.Setup.Settings.Airline is { } airline) AirportSeen(s, icao, airline.Host, at);
             }
             ReadEvents(s);
@@ -40,30 +42,36 @@ public sealed partial class SessionWorker
 
     private BookingSite? AirlineToRead() => _plans!.Setup.Settings.Airline is { } airline ? BookingSite.For(airline) : null;
 
-    /// <summary>Reading is refused with the switch off, while a flight is open and while the booking window is.</summary>
+    /// <summary>Reading is refused with the switch off, while a flight or the vAMSYS window is open, and while wayPoint jumpseats.</summary>
     private ListsResult MayRead(FlightSession session, out BookingSite site)
     {
         site = null!;
         if (_plans is not { Lists: not null } plans || !AirlinePages.Automatic(plans.Setup.Settings) || AirlineToRead() is not { } airline) return ListsResult.SetupNeeded;
         site = airline;
-        if (!session.CanStart || _plans.Booking?.Busy == true) return ListsResult.FlightOpen;
-        return ListsResult.Ok;
+        if (!session.CanStart) return ListsResult.FlightOpen;
+        if (_plans.Booking?.Busy == true) return ListsResult.WindowOpen;
+        return Jumpseating ? ListsResult.Jumpseating : ListsResult.Ok;
     }
 
     /// <summary>A check or a sign-in has its own window there: it goes only for a reading that opens one.</summary>
     private void TakeVamsysWindow()
     {
         _plans!.Sessions?.Stop(SessionSite.Vamsys);
+        LeaveJumpseat();
         if (_plans.Events is not { Busy: true } events) return;
         // Read after this one instead.
         (_eventsDue, _eventsAgain) = (true, events.Stop());
     }
 
-    public Task<ListsResult> ReadListsAsync(bool again) => Command((s, _) =>
+    /// <returns>Held: why they can't be read again now and from when they can. With none read yet the view says it.</returns>
+    public Task<(ListsResult Result, OutsideHold? Held)> ReadListsAsync(bool again) => Command<(ListsResult, OutsideHold?)>((s, _) =>
     {
         var result = MayRead(s, out var site);
-        if (result == ListsResult.Ok) _plans!.Lists!.Read(site, again, TakeVamsysWindow);
-        return result;
+        // A jumpseat is done only once a reading says where it went: that one always may, and so may one its words ask the pilot for.
+        var needed = _pressed is not null || _jumpseat?.At is JumpseatAt.Refused or JumpseatAt.Unknown or JumpseatAt.Several or JumpseatAt.BookingOpen
+            or JumpseatAt.NoButton or JumpseatAt.UnknownPage or JumpseatAt.NoWindow;
+        return result == ListsResult.Ok && _plans!.Lists!.Read(site, again, TakeVamsysWindow, needed: needed) is { } held
+            ? (ListsResult.TooEarly, held) : (result, null);
     });
 
     public Task<ListsResult> ReadFleetAsync(RowKey flight, string? version) => Command((s, _) =>
@@ -79,13 +87,15 @@ public sealed partial class SessionWorker
     public Task<ListsResult> ChooseAirlineAsync() => Command((s, _) =>
     {
         var result = MayRead(s, out var site);
-        if (result == ListsResult.Ok) _plans!.Lists!.Choose(site, TakeVamsysWindow);
+        if (result != ListsResult.Ok) return result;
+        LeaveAirline(s);
+        _plans!.Lists!.Choose(site, TakeVamsysWindow);
         return result;
     });
 
     /// <summary>Waiting for the flights to be read first is part of the reading, and so is what they wait for.</summary>
     public WayPoint.Core.Events.AirlineEventsView? EventsView => _plans?.Events?.View is not { } view ? null
-        : _eventsDue && _plans.Lists is { Busy: true } lists ? view with { At = Said(lists.Told), Limit = null } : view;
+        : _eventsDue && _plans.Lists is { Busy: true } lists ? view with { At = Said(lists.Told), Limit = null, LimitSeconds = null } : view;
 
     private static EventsAt Said(ListsAt at) => at switch
     {
@@ -103,10 +113,10 @@ public sealed partial class SessionWorker
     /// The airline's events, when the pilot opens the panel, or with <paramref name="again"/> presses. No window of the pilot's
     /// or of the booking is closed for them, and no sign-in is opened.
     /// </summary>
-    public Task<(ListsResult Result, string? Why)> ReadEventsAsync(bool again) => Command<(ListsResult, string?)>((s, _) =>
+    public Task<(ListsResult Result, OutsideHold? Held)> ReadEventsAsync(bool again) => Command<(ListsResult, OutsideHold?)>((s, _) =>
     {
         var result = MayRead(s, out var site);
-        if (result == ListsResult.FlightOpen && s.CanStart) return (ListsResult.WindowOpen, null);
+        if (result == ListsResult.Ok && _plans!.Jumpseat?.Left == true) return (ListsResult.WindowOpen, null);
         if (result != ListsResult.Ok) return (result, null);
         if (_plans is not { Events: { } events, Lists: { } lists } plans) return (ListsResult.SetupNeeded, null);
         if (plans.Sessions?.Busy(SessionSite.Vamsys) == true) return (ListsResult.WindowOpen, null);
@@ -116,7 +126,7 @@ public sealed partial class SessionWorker
             // The pilot put the page away that the flights stopped at: nothing more comes of it.
             lists.Stop();
         }
-        if (!lists.Busy) return events.Read(site, again) is { } why ? (ListsResult.NotNow, why) : (ListsResult.Ok, null);
+        if (!lists.Busy) return events.Read(site, again) is { } held ? (ListsResult.TooEarly, held) : (ListsResult.Ok, null);
         // After the flights, in the one window vAMSYS has; what they wait for is what the view says.
         if (again || !events.Fresh) (_eventsDue, _eventsAgain) = (true, _eventsAgain || again);
         return (ListsResult.Ok, null);
@@ -134,9 +144,9 @@ public sealed partial class SessionWorker
         (_eventsDue, _eventsAgain) = (false, false);
         if (MayRead(session, out var site) != ListsResult.Ok || _plans.Sessions?.Busy(SessionSite.Vamsys) == true || lists.Ended == ListsAt.None) return;
         if (lists.Ended == ListsAt.Ready) events.Read(site, again);
-        else events.NotRead(Said(lists.Ended), lists.View.Limit);
+        else events.NotRead(Said(lists.Ended), lists.Held);
     }
 
     public Task<ListsResult> ShowListsAsync() => Command((_, _) =>
-        _plans?.Lists?.Show() == true ? ListsResult.Ok : ListsResult.NothingToShow);
+        (Jumpseating ? _plans!.Jumpseat!.Show() : _plans?.Lists?.Show() == true) ? ListsResult.Ok : ListsResult.NothingToShow);
 }

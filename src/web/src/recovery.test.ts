@@ -182,7 +182,7 @@ test('without a last position there is nothing to copy, and the board says so', 
   blind.flight!.interruption!.lastSeen = null;
   const page = render(blind);
   assert.throws(() => page.button('Copy position'));
-  assert.match(page.text('.wp-now-band'), /Can't tell/);
+  assert.match(page.text('.wp-now-band'), /Not recorded/);
   page.unmount();
 });
 

@@ -195,6 +195,7 @@ const events = (airline, networkAt = 'ready') => then(fed('start-recent.json', '
 const keptRoute = (scenario, more = {}) => ({
   scenario, from: 'XEXA', to: 'XEXB', registration: 'X-EXMP', aircraftType: 'A320', callsign: 'XMP12', departureTime: null, row: null, planId: null, airframe: null, ...more,
 });
+const EARLY = 'wayPoint read vAMSYS a moment ago. It can read again at 10:06Z.';
 /** The airline's lists as read, with what is changed in them. */
 const airlineWith = (change) => ({ ...directory, '/api/airline/': { ...fixture('airline/ready.json'), ...change } });
 /** The sim linked, with a flight loaded and the aircraft standing at this airport. */
@@ -384,7 +385,7 @@ export const views = [
     line: 'wayPoint did not file: the form shows level F330, not F350. Press Look at the form to check it and file it there.',
     differs: { said: 'wayPoint did not file: the level differs.', then: 'Check it on the form and file it there.', here: { name: 'Your plan', value: 'F350' }, there: { name: 'The form', value: 'F330' } } }, filed), directory)],
   ['dispatch-limited', fed('starting-held-filing.json', '.fx-pass--run', asking('submitFiling', { window: 'limited', until: '2026-01-10T10:20:00Z',
-    line: 'wayPoint files by itself at 10:20Z. It has asked myVATSIM as often as it may for now.' }), directory)],
+    line: 'wayPoint has asked myVATSIM 10 times this hour, which is its own limit. It can ask again at 10:20Z. Then wayPoint files by itself.' }), directory)],
   ['dispatch-sign-in', then(fed('starting-held-filing.json', '.fx-pass--run', asking('submitFiling', { window: 'waiting', open: 'Sign in to VATSIM',
     line: 'You are not signed in to VATSIM. Press Sign in to VATSIM: wayPoint goes on by itself after that.' }, filed), directory), tab('Other ways'))],
   // The ask bar in every state of wayPoint's own window: one filled button at most, and every button the same size.
@@ -415,6 +416,29 @@ export const views = [
   ...[['climb-a320', 'plan-climb.json', 'A320', '[transform*="scale"]'], ['approach-turboprop', 'plan-approach.json', 'C208', '[transform*="scale"]'],
     ['cruise-unknown-type', 'plan-cruise.json', 'ZZZZ', '[transform="rotate(0)"]']].map(([name, file, type, as]) => [`flight-${name}`,
     fed(file, `.wp-profile__aircraft > g${as}`, (s) => ({ ...s, flight: { ...s.flight, values: { ...s.flight.values, aircraftType: { value: type, source: 'plan', reason: null } } } }))]),
+  // The jumpseat in Fly's row: offered, at work, and pressed with the result not known.
+  ['fly-jumpseat', fed('start-recent.json', '.fx-here__acts', both(flyAs('vamsysVatsim'), simAt('XEXC'), listed), airlineSays)],
+  ...['working', 'unknown', 'refused', 'otherAirline'].map((at) => [`fly-jumpseat-${at}`,
+    fed('start-recent.json', '.fx-here__says', both(flyAs('vamsysVatsim'), simAt('XEXC'), listed, (s) => ({ ...s, jumpseat: { at, icao: 'XEXC', ...(at === 'refused' && { says: 'An invented refusal.' }) } })), airlineSays)]),
+  // The reading sign: the airline's flights, its events; in a button it is fly-simbrief-checking.
+  ['fly-reading', fed('start-recent.json', '.fx-row--connect .wp-reading__ring', both(flyAs('vamsysVatsim'), listed), airlineWith({ at: 'reading', readAt: null, from: null, flights: [] }))],
+  // The flight's aircraft were not given, and nothing reads them: the press that does.
+  ['fly-aircraft-unread', then(fed('start-recent.json', '#fly-to', both(flyAs('vamsysVatsim'), listed), airlineWith({ fleet: null })), async (page) => {
+    await page.until(`!!document.querySelector('.fx-list [role="radio"]')`, "the airline's flights");
+    await page.evaluate(`document.querySelector('.fx-list [role="radio"]').click()`);
+    await page.until(`!!document.querySelector('.fx-facts .fx-chip:not(:disabled)')`, 'the aircraft');
+    await page.evaluate(`document.querySelector('#fly-aircraft-list') || document.querySelector('.fx-facts .fx-chip').click()`);
+    await page.until(`[...document.querySelectorAll('#fly-aircraft-list button')].some((b) => b.textContent === 'Read again')`, 'Read again');
+  })],
+  ['fly-events-reading', events({ at: 'reading', readAt: null, events: [] })],
+  // The read line, and its too-early state in the place of Read again.
+  ...[['ready', {}], ['reading', { at: 'reading' }], ['early', { at: 'limited', limit: EARLY, limitSeconds: 3600 }]].map(([name, more]) => [`fly-read-${name}`,
+    fed('start-recent.json', '.fx-here .wp-read-line', both(flyAs('vamsysVatsim'), listed), airlineWith({ readAt: '2026-01-10T10:02:00Z', ...more }))]),
+  ['fly-read-events', events({ at: 'limited', readAt: '2026-01-10T10:02:00Z', events: [], limit: EARLY, limitSeconds: 3600 })],
+  ['fly-read-profiles', fed('start-recent.json', '.fx-facts .wp-read-line', flyAs('simbriefOffline', { ...ofType('XPRP', 'X-PROP'), kept: keptRoute('simbriefOffline', { aircraftType: 'XPRP', registration: 'X-PROP' }) }),
+    { ...directory, '/api/simbrief/profiles': { ...profiles('XPRP')['/api/simbrief/profiles'], readAt: '2026-01-10T10:02:00Z' } })],
+  ['fly-read-plan', fed('start-recent.json', '.fx-plan .wp-read-line', flyAs('simbriefVatsim', { ...found, planLook: { ...found.planLook, readAt: '2026-01-09T23:50:00Z' } }), directory)],
+  ['flight-vatsim-read', fed('vatsim-cruise.json', '.wp-city-card .wp-read-line')],
   // A report to GitHub: its link is only looked at, and the press on it goes nowhere here.
   ['settings-about', reportAbout],
   ['report-problem', then(reportAbout, sheet('Report a problem'))],
@@ -426,5 +450,14 @@ export const views = [
   ['report-idea', then(reportAbout, sheet('Suggest an improvement'))],
   ['dispatch-failed-ways', then(fed('starting-failed-sim-closed.json', '.fx-pass--run'), tab('Other ways'))],
   ['start-crashed', fed('start-empty.json', '.wp-banner', (s) => ({ ...s, crashedLastTime: true }))],
+  // The plan in use, and SimBrief's newer one for another flight; and a plan that differs, read again too early.
+  ['fly-plan-other-flight', fed('start-recent.json', '.fx-plan [role="status"]', flyAs('simbriefVatsim', { ...found, kept: keptRoute('simbriefVatsim', { to: 'XEXB', planId: '900000001' }) }), directory)],
+  ['flight-differs-early', then(fed('plan-differs.json', '.wp-differ__actions'), (page) => page.evaluate(`(() => {
+    const real = window.fetch;
+    const body = JSON.stringify({ error: { code: 'too-early', message: ${JSON.stringify('SimBrief asked wayPoint to wait. It can ask again at 10:15Z.')} }, waitSeconds: 3600 });
+    window.fetch = (url, ...rest) => (String(url).endsWith('/plan/read') ? Promise.resolve(new Response(body, { status: 409, headers: { 'Content-Type': 'application/json' } })) : real(url, ...rest));
+  })()`), tab('Read the plan again'))],
+  // No plan: every figure that is missing says why, in its own tile.
+  ['flight-on-stand-no-plan', fed('on-stand.json', '.wp-vital__flag', (s) => ({ ...s, flight: { ...s.flight, figures: { ...s.flight.figures, offBlocksAt: null, takeOffAt: null, fuelUsedKg: null, touchdown: null } } }))],
 ];
 export const chosen = (only) => views.filter(([name]) => !only || only.some((o) => name === o || name.startsWith(`${o}-`)));

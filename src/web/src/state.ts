@@ -333,6 +333,10 @@ export interface ProfilesView {
   saved: ProfileChoice[];
   /** What was sent last for this aircraft, 'default' among it. */
   remembered: string | null;
+  /** When SimBrief gave its list. */
+  readAt?: string | null;
+  /** With cantRead: why wayPoint may not ask now, and for how long. */
+  limit?: string | null; limitSeconds?: number | null;
 }
 
 export interface SetupTool { id: string; found: boolean; ticked: boolean }
@@ -404,6 +408,13 @@ export interface AirlineLists {
   limit?: string | null;
   version: string; at: ListsAt; readAt: string | null; from: string | null; cut: boolean; flights: FlightRow[]; fleet: FleetView | null;
 }
+
+/** The jumpseat in vAMSYS (WayPoint.Core/Booking/JumpseatSteps.cs). */
+export type JumpseatAt = 'working' | 'signedOut' | 'chooseAirline' | 'robotCheck' | 'reading' | 'noAnswer' | 'done' | 'notDone' | 'refused'
+  | 'unknown' | 'noAirport' | 'alreadyThere' | 'notOffered' | 'several' | 'bookingOpen' | 'noButton' | 'unknownPage' | 'notLoaded' | 'notSaved'
+  | 'limited' | 'noWindow' | 'otherAirline' | 'openedAnew' | 'elsewhere';
+/** `says` is the limit's words, where vAMSYS has the pilot or vAMSYS's own message: text only. Before `until` wayPoint's own limit lets none out. */
+export interface JumpseatView { at: JumpseatAt; icao: string; says?: string; until?: string }
 
 export interface Airframe { id: string; name: string; registration: string | null; aircraftType: string | null }
 
@@ -684,7 +695,8 @@ export interface StartOffer {
   /** The pilot's latest SimBrief plan, already made; null when none was read. */
   plan?: MadePlan | null;
   /** What became of the press that looks for that plan; left out before one. */
-  planLook?: { state: 'checking' | 'found' | 'failed'; message: string | null };
+  /** `readAt`: when SimBrief last gave a plan, which stays while it is looked at again. */
+  planLook?: { state: 'checking' | 'found' | 'failed'; message: string | null; readAt?: string | null };
 }
 
 /** `last` is "yyyy-MM-dd". */
@@ -794,6 +806,8 @@ export interface Snapshot {
   lists?: { version: string; at: string | null; airline?: AirlineIdentity };
   /** Where the airline has the pilot, and when its page said so. Missing while it was never read. */
   airlineAirport?: { icao: string; at: string };
+  /** The jumpseat at work, or what the last one did. Missing while there is nothing to say. */
+  jumpseat?: JumpseatView;
   /** What is said about closing the tools after MSFS closed. */
   closing?: ClosingView;
   /** Set while wayPoint counts down to a press in Pegasus. */

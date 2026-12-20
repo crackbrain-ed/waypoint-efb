@@ -20,20 +20,19 @@ const lower = (text: string) => (text === 'Tonight' || text === 'Last night' ? t
 
 export const plural = (n: number, one: string, many = `${one}s`) => `${formatNumber(n)} ${n === 1 ? one : many}`;
 
-export function blockText(minutes: number | null): string {
-  if (minutes === null) return "Can't tell";
+export function blockText(minutes: number): string {
   const total = Math.round(minutes);
   const [h, m] = [Math.floor(total / 60), total % 60];
   return h ? `${h} h ${String(m).padStart(2, '0')} min` : `${m} min`;
 }
 
 export const hoursText = (minutes: number) => formatNumber(Math.round(minutes / 60));
-export const numberText = (value: number | null) => (value === null ? "Can't tell" : formatNumber(Math.round(value)));
+export const numberText = (value: number) => formatNumber(Math.round(value));
 export const routeText = (from: string | null, to: string | null) => (from && to ? `${from} to ${to}` : from ?? to);
 
 /** What a median or a total leaves out, to stand beside it; empty when it leaves nothing out. */
 export const untold = ({ counted, of }: Pick<Figure, 'counted' | 'of'>) =>
-  (counted < of ? `${formatNumber(of - counted)} can't be told` : '');
+  (counted < of ? `${formatNumber(of - counted)} without a value` : '');
 
 /** The landings of a chart in words. */
 export function ratesText(points: { rate: number }[]): string {
@@ -42,8 +41,8 @@ export function ratesText(points: { rate: number }[]): string {
 }
 
 export function shareText(share: StableShare): string {
-  if (!share.judged) return "Can't tell";
-  return `${share.stable} of ${share.judged}${share.cantTell ? `, ${share.cantTell} can't be told` : ''}`;
+  if (!share.judged) return share.cantTell ? 'Not judged' : 'Not enough flights yet';
+  return `${share.stable} of ${share.judged}${share.cantTell ? `, ${share.cantTell} not judged` : ''}`;
 }
 
 export function againstPlan(minutes: number | null): string {
@@ -78,7 +77,7 @@ export function homeLead(week: WeekView, flights: number, today: string): string
   const last = clauses.pop()!;
   const left = [!allRates && plural(week.flights - ratesJudged, 'landing'),
     !allApproaches && plural(week.flights - approachesJudged, 'approach', 'approaches')].filter(Boolean).join(' and ');
-  const cant = left ? ` ${left} can't be told.` : '';
+  const cant = left ? ` ${left} without a value.` : '';
   return `This week: ${clauses.length ? `${clauses.join(', ')}, and ${last}` : last}.${cant}`;
 }
 

@@ -1,28 +1,62 @@
 // The airline's lists as the page holds them: fetched when the snapshot says they changed. What the core holds is shown when
 // Fly opens; vAMSYS is read when the pilot has Fly in front of them with vAMSYS chosen, or presses (useFly.ts).
 import { useEffect, useState } from 'react';
+import { sameRow } from './airlineRows.ts';
 import type { ListCalls } from './answer.ts';
 import type { AirlineLists } from './state.ts';
+import { limitOf, tooEarly, type Wait } from './wait.ts';
+
+type AircraftRow = { to: string; callsign: string | null; departs: string | null };
 
 export function useLists(calls: ListCalls, wanted: boolean, stamp: string | undefined) {
   const [view, setView] = useState<AirlineLists | null>(null);
   const [problem, setProblem] = useState<string | null>(null);
-  const take = (asked: Promise<AirlineLists>) => {
+  // Too early to read: for the last press, and for what the view says of itself.
+  const [pressed, setPressed] = useState<Wait | null>(null);
+  const [limited, setLimited] = useState<Wait | null>(null);
+  // The last look at what the core holds failed: whether a reading it told of still runs is not known. A refused press says nothing of that.
+  const [unanswered, setUnanswered] = useState(false);
+  // The press on a flight's aircraft by itself: what the list says later does not take its refusal away.
+  const [aircraft, setAircraft] = useState<{ row: AircraftRow; problem: string | null } | null>(null);
+  const got = (v: AirlineLists) => {
+    setView(v);
+    setLimited(limitOf(v));
+    setUnanswered(false);
+    // Its answer was lost on the way, and the aircraft came after all.
+    const { fleet } = v;
+    setAircraft((now) => (now?.problem && (fleet?.at === 'ready' || fleet?.at === 'reading') && sameRow(fleet.flight, now.row) ? null : now));
+  };
+  const take = (asked: Promise<AirlineLists>, look = false) => {
     setProblem(null);
-    asked.then(setView, (e: Error) => setProblem(e.message));
+    asked.then(got, (e: Error) => {
+      const wait = tooEarly(e);
+      if (wait) setPressed(wait);
+      else setProblem(e.message);
+      if (look) setUnanswered(true);
+    });
   };
   useEffect(() => {
-    if (wanted && stamp !== undefined && stamp !== view?.version) take(calls.view());
+    if (wanted && stamp !== undefined && stamp !== view?.version) take(calls.view(), true);
   }, [wanted, stamp]);
   return {
-    view, problem,
+    view, problem, unanswered,
+    /** Why vAMSYS may not be read now, for `useWait`. */
+    waits: [pressed, limited] as const,
+    /** The read of a flight's aircraft that runs or was refused; null once it was answered. */
+    aircraftAsked: aircraft,
     /** vAMSYS was chosen: a reading of the last minutes serves. */
     chosen: () => take(calls.read(false)),
     again: () => take(calls.read(true)),
     show: () => take(calls.show()),
     choose: () => take(calls.choose()),
-    aircraft: (row: { to: string; callsign: string | null; departs: string | null }) => {
-      if (view) take(calls.aircraft(row.to, row.callsign, row.departs, view.version));
+    jumpseat: (icao: string, notThrough = false) => take(calls.jumpseat(icao, notThrough)),
+    aircraft: (row: AircraftRow) => {
+      if (!view) return;
+      const mine = { row, problem: null };
+      setProblem(null);
+      setAircraft(mine);
+      const over = (then: typeof aircraft) => setAircraft((now) => (now === mine ? then : now));
+      calls.aircraft(row.to, row.callsign, row.departs, view.version).then((v) => { got(v); over(null); }, (e: Error) => over({ row, problem: e.message }));
     },
   };
 }

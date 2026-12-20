@@ -15,9 +15,8 @@ test('runway 27 to 09 is a change with was 27', () => {
   assert.deepEqual([...changes([vital('runway', '27')], [vital('runway', '09')])], [['runway', { was: '27' }]]);
 });
 
-test("can't tell to 1013 is not a change", () => {
+test("not known to 1013 is not a change", () => {
   assert.equal(changes([vital('qnh', null)], [vital('qnh', '1013')]).size, 0);
-  assert.equal(changes([vital('qnh', "can't tell")], [vital('qnh', '1013')]).size, 0);
 });
 
 test('the same value is not a change', () => assert.equal(changes([vital('qnh', '1013')], [vital('qnh', '1013')]).size, 0));

@@ -56,6 +56,12 @@ public sealed class FlyOfferTests : IDisposable
         Assert.Equal(("XEXA", "XEXB", "XAMPLE1", "XTWN", "X-EXMP", 45), (offered.From, offered.To, offered.Callsign, offered.AircraftIcao,
             offered.Registration, offered.BlockMinutes));
         Assert.Equal(plan.Times.SchedOut, offered.Departs);
+        // Looked at again: what was read stays, with its time, until another plan is.
+        session.PlanLooked(new("found", null, At(5)), plan);
+        session.PlanLooked(new("checking", null), null);
+        session.PlanLooked(new("failed", "Invented."), null);
+        var after = session.Snapshot(At(0)).Offer!;
+        Assert.Equal((At(5), "failed", "XEXA"), (after.PlanLook!.ReadAt, after.PlanLook.State, after.Plan!.From));
         session.PlanLooked(null, null);
         Assert.Null(session.Snapshot(At(0)).Offer!.Plan);
     }

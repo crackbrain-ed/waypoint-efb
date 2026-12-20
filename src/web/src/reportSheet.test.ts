@@ -204,7 +204,7 @@ test('the idea adds only the version and asks for what it needs', async () => {
 
 test('while it reads, and when it can not, the sheet says so and still works', async () => {
   const waits = await sheet('problem', core(() => new Promise(() => {})));
-  assert.equal(waits.text(`${SHEET} section`), 'Added for youReading…');
+  assert.equal(waits.text(`${SHEET} section`), 'Added for youReading the details…');
   fill(waits);
   assert.equal(read(waits).what, 'Nothing happened.');
   waits.unmount();

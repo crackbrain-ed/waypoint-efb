@@ -38,6 +38,18 @@ test('the reduced block zeroes every round 16 token, for the system setting and 
   }
 });
 
+test('the ring of the reading sign turns only without less motion, for the system setting and the app switch', () => {
+  const rules = [...round16.matchAll(/([^{}]*\.wp-reading__ring[^{}]*)\{([^}]*)\}/g)];
+  const turns = rules.filter(([, , body]) => /animation: wp-turn/.test(body));
+  assert.equal(turns.length, 1);
+  const guard = round16.indexOf('@media (prefers-reduced-motion: no-preference)');
+  const reduce = round16.indexOf('@media (prefers-reduced-motion: reduce)');
+  assert.ok(turns[0].index > guard && turns[0].index < reduce);
+  const still = rules.filter(([, , body]) => /animation: none/.test(body));
+  assert.ok(still.some((r) => r.index > reduce && !r[1].includes('&')), 'the system setting');
+  assert.ok(still.some((r) => r.index > round16.indexOf(':root[data-motion="reduced"]', reduce) && r[1].includes('& .wp-reading__ring')), 'the app switch');
+});
+
 test('no round 16 animation runs outside a no-preference guard', () => {
   const guard = round16.indexOf('@media (prefers-reduced-motion: no-preference)');
   assert.ok(guard > 0);

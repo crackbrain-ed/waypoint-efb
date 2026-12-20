@@ -1,5 +1,6 @@
 // Events for Fly: the airline's own events and focus airports from vAMSYS, and VATSIM's events that count now. Pure.
 // An event matters when one of its airports is served by the airline the pilot flies for; what can't be read says nothing.
+import { readingWords } from './reading.ts';
 import type { FlightRow, FlownRoute, MadePlan } from './state.ts';
 import { clock } from './startFields.ts';
 import { shortDate } from './viewModel.ts';
@@ -21,7 +22,7 @@ export interface NetworkEvent {
 export interface EventsView {
   now: string;
   /** `at` is how the latest reading ended; a failed one keeps the events read before. `limit`: what wayPoint's own limit held back. */
-  airline: { at: EventsAt; readAt: string | null; events: AirlineEvent[]; limit?: string | null };
+  airline: { at: EventsAt; readAt: string | null; events: AirlineEvent[]; limit?: string | null; limitSeconds?: number };
   networkAt: EventsAt; networkReadAt: string | null; network: NetworkEvent[];
   atc: Record<string, string[]> | null;
   places: Record<string, [number, number]>;
@@ -178,28 +179,32 @@ export type EventsPress = 'connect' | 'flows' | 'read' | 'again' | 'signIn' | 'o
 export const pressWords: Record<EventsPress, string> = {
   connect: 'Connect vAMSYS', flows: 'Open Flows', read: 'Read now', again: 'Read again', signIn: 'Sign in', open: 'Open vAMSYS', window: 'Open the window',
 };
-export interface EventsState { words: string; presses: EventsPress[] }
+/** `reads`: the reading is under way. */
+export interface EventsState { words: string; reads?: boolean; presses: EventsPress[] }
 
 /** Each state's sentence, for the airline's name where it is known, and its presses. */
-export const eventsStates: Record<EventsAt, (name: string | null, limit: string | null) => EventsState> = {
+export const eventsStates: Record<EventsAt, (name: string | null) => EventsState> = {
   none: () => ({ words: 'Not read yet.', presses: ['read'] }),
-  reading: (name) => ({ words: `Reading ${name ?? 'your airline'}'s events in vAMSYS…`, presses: [] }),
+  reading: (name) => ({ words: readingWords('airlineEvents', name), reads: true, presses: [] }),
   ready: (name) => ({ words: `${name ?? 'Your airline'} has no events on now.`, presses: [] }),
   signedOut: () => ({ words: "You're signed out of vAMSYS.", presses: ['signIn'] }),
   unreadable: () => ({ words: "wayPoint couldn't read the events page of vAMSYS.", presses: ['again', 'open'] }),
   noAnswer: () => ({ words: "vAMSYS didn't answer.", presses: ['again'] }),
   noWindow: () => ({ words: "wayPoint can't open its window on this PC, so it can't read your airline's events.", presses: ['open'] }),
-  limited: (_, limit) => ({ words: limit ?? 'wayPoint has asked vAMSYS as often as it may for now.', presses: ['again'] }),
+  // Once the time has come: until then the core's sentence stands here.
+  limited: () => ({ words: 'Not read yet.', presses: ['read'] }),
   // The flights wait for it, and the events with them.
   chooseAirline: () => ({ words: 'vAMSYS asks which airline.', presses: ['window'] }),
   robotCheck: () => ({ words: 'vAMSYS asks whether you are a person.', presses: ['window'] }),
 };
 
+export const AFTER_FLIGHT = 'vAMSYS is read again after this flight.';
+
 /**
  * What is said over, or in place of, the airline's events; null while the list says it all. Only a reading that worked can say
- * that there are none.
+ * that there are none. What was read before has its read line in the head: there stand the reading sign and the wait.
  */
-export function airlineState({ view, name, connected, reads, flightOpen, signedIn, refused }: {
+export function airlineState({ view, name, connected, reads, flightOpen, signedIn, refused, waits = null }: {
   view: EventsView; name: string | null;
   /** The airline's site is saved, and wayPoint may open it by itself. */
   connected: boolean; reads: boolean;
@@ -208,21 +213,24 @@ export function airlineState({ view, name, connected, reads, flightOpen, signedI
   signedIn: boolean;
   /** Why the last press read nothing. */
   refused: string | null;
+  /** Why vAMSYS may not be read now: then no press reads. */
+  waits?: string | null;
 }): EventsState | null {
-  const { readAt, limit = null } = view.airline;
+  const { readAt } = view.airline;
   if (!connected) return { words: "Connect vAMSYS to see your airline's events.", presses: ['connect'] };
   if (!reads) return { words: "wayPoint reads your airline's events once Book for me in vAMSYS is on.", presses: ['flows'] };
-  if (flightOpen) return { words: 'Events are read again after this flight.', presses: [] };
+  if (flightOpen && !readAt) return { words: AFTER_FLIGHT, presses: [] };
   const at: EventsAt = view.airline.at === 'signedOut' && signedIn ? (readAt ? 'ready' : 'none') : view.airline.at;
-  const state = eventsStates[at](name, limit);
+  const none = current(view.airline.events, view.now).length > 0 ? null : eventsStates.ready(name);
+  if (readAt && (flightOpen || ['reading', 'limited'].includes(at))) return none;
+  const state = eventsStates[at](name);
+  if (waits && !readAt) return { words: ['none', 'limited'].includes(at) ? waits : `${state.words} ${waits}`, presses: state.presses.filter((p) => p !== 'read' && p !== 'again') };
   if (refused) return { words: refused, presses: state.presses.length > 0 ? state.presses : ['again'] };
   if (readAt && !['none', 'reading', 'ready'].includes(at)) {
     return {
       words: `Couldn't read again: ${state.words.replace(/^You're/, "you're")} Showing what was read ${readTime(readAt, view.now)}.`,
-      presses: [...new Set<EventsPress>([...state.presses, 'again'])],
+      presses: waits ? state.presses.filter((p) => p !== 'again') : [...new Set<EventsPress>([...state.presses, 'again'])],
     };
   }
-  if (at !== 'ready') return state;
-  if (limit) return { words: limit, presses: [] };
-  return current(view.airline.events, view.now).length > 0 ? null : state;
+  return at === 'ready' ? none : state;
 }

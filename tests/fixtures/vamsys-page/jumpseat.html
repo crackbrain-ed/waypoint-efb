@@ -1,0 +1,17 @@
+<div id="told"></div>
+<div id="box" role="dialog" aria-modal="true" hidden>
+  <button type="button" aria-label="Close"></button>
+  <h2>Jumpseat to Airport</h2>
+  <p>Current Location: {here} - Example Coast Airport</p>
+  <p>You can jumpseat to any airport in the network.</p>
+  {more}
+  <label>Select Destination Airport<sup>*</sup></label>
+  <div>
+    <select tabindex="-1" style="position: absolute; width: 1px; height: 1px; opacity: 0"><option></option></select>
+    <button type="button" id="place" role="combobox" aria-expanded="false" aria-controls="down"><span>Select an option</span></button>
+    <div id="down" hidden><input id="find" type="text" placeholder="Start typing to search..." aria-label="Search"><div id="places" role="listbox"></div></div>
+  </div>
+  <p>Search by airport code or name</p>
+  <button type="button" id="send">Submit</button>
+  <button type="button" id="cancel">Cancel</button>
+</div>

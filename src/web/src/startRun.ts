@@ -96,7 +96,7 @@ export function rowSays(run: Starting, at: number, sim: 'loading' | 'notReady' |
     case 'starting': return { icon: 'loader', status: 'starting', words: 'Starting' };
     case 'withSim': return { icon: 'hourglass', status: 'waiting', words: 'Starts with the sim' };
     case 'didntStart': return { icon: 'failed', status: 'failed', words: ["Didn't start", whyNot[t.why ?? '']].filter(Boolean).join(': ') };
-    case 'cantTell': return { icon: 'unknown', status: 'unknown', words: "Can't tell" };
+    case 'cantTell': return { icon: 'unknown', status: 'unknown', words: 'Not known' };
     case 'left': return { icon: 'stopped', status: 'stopped', words: ranBefore(t) ? 'Closed' : 'Not started' };
     case 'waiting': return waits(run, at);
   }

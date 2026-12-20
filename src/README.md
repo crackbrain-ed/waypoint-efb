@@ -334,8 +334,8 @@ Placed without a design frame (owner to confirm): the vPilot row with its switch
 - Before the flight moves, the set follows the pilot's choices, then the sim. Once it has moved, a known value stays and a missing one may still fill. A finished or interrupted flight's set never changes.
 - The address carries the hour and minute but no day: near midnight UTC SimBrief takes the day itself.
 - Test 27 (integrations 15.2) passed on 16 Dec: signed in, SimBrief's page showed every value passed, and one press on Generate made the plan. `units` was not passed. Still open: whether the values survive a sign-in on the way; the facts in the ask are there to type from.
-- **Test 25 (integrations) was not run**, so what an add-on puts in the aircraft strings is unproven: a registration may show as "can't tell".
-- A `state` line also takes `parkingBrake`: true reads as set; false or left out reads "can't tell", never released.
+- **Test 25 (integrations) was not run**, so what an add-on puts in the aircraft strings is unproven: a registration may show as not known.
+- A `state` line also takes `parkingBrake`: true reads as set; false or left out reads "Not known", never released.
 - The fake source's fixture takes five more text fields in a `state` line: `atcModel`, `atcType`, `atcId`, `atcAirline` and `atcFlightNumber`. `tests/fixtures/example-flight.jsonl` carries invented values; `tests/fixtures/example-flight-cant-tell.jsonl` is a short parked flight whose registration is empty and whose airline is a radio name.
 
 ## Make the plan for me (wayPoint's own SimBrief window)
@@ -402,7 +402,7 @@ A cancel closes wayPoint's SimBrief or vAMSYS window, and the next Dispatch has 
 
 These are the rows of a typed route: a SimBrief flight's under **Change**, and an airline flight's after **Type the route**. An airline flight picked from the list takes its aircraft from the airline's own list.
 
-- **Aircraft**: the aircraft loaded in the sim, then the aircraft of the last flight that moved or finished, then the liveries found on this PC (those with a known type first, by registration), each registration once, with its SimBrief type or "type can't tell", the livery's name or "livery can't tell", and the airline when the name does not say it. A search field filters by registration, type, livery and airline; every word typed must be found. **Another aircraft** is always the last entry. One entry is chosen for you once the scan is over; with several, none is. On a SimBrief flight the last flown is chosen. The hint says whether the list was looked for, read, not found or can't be told.
+- **Aircraft**: the aircraft loaded in the sim, then the aircraft of the last flight that moved or finished, then the liveries found on this PC (those with a known type first, by registration), each registration once, with its SimBrief type or "type not known", the livery's name or "livery not known", and the airline when the name does not say it. A search field filters by registration, type, livery and airline; every word typed must be found. **Another aircraft** is always the last entry. One entry is chosen for you once the scan is over; with several, none is. On a SimBrief flight the last flown is chosen. The hint says whether the list was looked for, read, not found or not read.
 - **Registration**: typed when there is no list or after **Another aircraft**.
 - **Aircraft type**: your saved SimBrief airframes, then SimBrief's types. It is remembered for the aircraft, and a remembered type can still be changed.
 - **Callsign**: optional, 2 to 7 letters or digits, remembered. **Departure**: hours and minutes in UTC (`1040` is taken as `10:40`), offered as 40 minutes from now, rounded up to 5.
@@ -461,13 +461,13 @@ Two clocks run apart. The Pegasus lines, the example plan and the flight count f
 
 **The window is unproven on the real site with 1.0.4.** With the switch off you book in the same window: wayPoint opens your airline's site, looks only at the page you have open, and after your booking reads the plan once. With it on, **Dispatch** loads your airline's route list in a window of wayPoint's own that stays hidden until you are needed, finds the one flight from From to To, opens its form, chooses your aircraft, sets the network and the departure time, checks what the form shows, and presses **Create Booking** at most once for that Dispatch. After the booking page with its number shows, the window closes and the plan is read once, about 20 s later.
 
-Closing the window ends the step, and **Open vAMSYS again** starts it. The press is written to the flight file before the click: a restart does not press again, a flight that was pressed or booked and has not moved is kept over a restart (until 12 hours after its departure, then it ends as incomplete, or until you press **Cancel this flight**), and without a saved record there is no click. When it stops, **Try again** looks at your airline first and presses only when no booking is there; with one there it reads the plan instead and presses nothing. It never cancels, changes or rebooks a booking, never jumpseats, never files a report, and never answers a sign-in, a captcha, a consent or a cookie banner.
+Closing the window ends the step, and **Open vAMSYS again** starts it. The press is written to the flight file before the click: a restart does not press again, a flight that was pressed or booked and has not moved is kept over a restart (until 12 hours after its departure, then it ends as incomplete, or until you press **Cancel this flight**), and without a saved record there is no click. When it stops, **Try again** looks at your airline first and presses only when no booking is there; with one there it reads the plan instead and presses nothing. The booking never cancels, changes or rebooks a booking, never jumpseats (that is the next section's own press), never files a report, and never answers a sign-in, a captcha, a consent or a cookie banner.
 
 **What may load.** Pages: your airline's saved host and `vamsys.io`, https only. Everything else is refused as for the SimBrief window above, and frames are looser in the same way.
 
 **What is read.** On the route list, the From and To of each row; on the form, the fields it sets or checks, and the alert texts of a refusal. What a page shows in the way is put in the ask's line, in memory only: it is not logged or stored. The log has the step's name and the page's path without ids.
 
-**When it stops**, the ask says why, its button shows the window, and it hands over From, To, Reg, Type, **Departure** (the time alone), **Network** and **Create Booking** to copy (**Create Booking** is left out once the booking may exist): you are signed out or must choose an airline (it goes on after that); a booking is already open; vAMSYS has you somewhere else; no flight or more than one (open one yourself and it goes on); no aircraft or more than one; the time zone or the day can't be told; a field differs or is missing; the form is not **Ready to dispatch**; vAMSYS refuses; there is no **Create Booking**; the page is not one it knows; vAMSYS does not answer; the page stopped; the press could not be saved; the flight has moved. If you press **Create Booking** yourself and the booking page of this flight shows, it counts as booked. **Skip booking** ends the job and cancels nothing at vAMSYS.
+**When it stops**, the ask says why, its button shows the window, and it hands over From, To, Reg, Type, **Departure** (the time alone), **Network** and **Create Booking** to copy (**Create Booking** is left out once the booking may exist): you are signed out or must choose an airline (it goes on after that); a booking is already open; vAMSYS has you somewhere else; no flight or more than one (open one yourself and it goes on); no aircraft or more than one; the time zone or the day can't be told; a field differs or is missing; the form is not **Ready to dispatch**; vAMSYS refuses; there is no **Create Booking**; the page is not one it knows; vAMSYS does not answer; the page stopped; the site is open at another airline than the one the flight was picked from (told by the username in the page's header; where that can't be read it books as before, and the log says **airline not checked**); the press could not be saved; the flight has moved. If you press **Create Booking** yourself and the booking page of this flight shows, it counts as booked. **Skip booking** ends the job and cancels nothing at vAMSYS.
 
 **The sign-in** is kept in `window-profile` in the data folder, the same as the SimBrief window's. To forget it, close wayPoint and delete that folder.
 
@@ -490,7 +490,19 @@ dotnet.exe run --project src/WayPoint.App -- --sim fake --fixture tests/fixtures
 | `robot` | An invented robot check: **Do the security check**, press its button, then it goes on |
 | `no-answer` | The start page never answers |
 | `booked` | A booking is already open: stop |
-| `elsewhere` | The pilot is at another airport: stop, **Jumpseat first** |
+| `elsewhere` | The pilot is at another airport: the booking stops, **Jumpseat first**; a jumpseat from Fly goes the whole way |
+| `jumpseat-none` | The airport is not offered: the search lists others, and nothing is pressed |
+| `jumpseat-two` | Two entries with the code: the window is shown |
+| `jumpseat-slow` | The airports come 5 s after the search |
+| `jumpseat-charge`, `jumpseat-field`, `jumpseat-submits` | A charge, a field or a second **Submit** in the box: nothing pressed, the window is shown |
+| `jumpseat-booked` | A booking is open, so there is no **Jumpseat** button |
+| `jumpseat-no-button` | No **Jumpseat** button |
+| `jumpseat-there` | vAMSYS has the pilot there already when the box opens |
+| `jumpseat-silent` | **Submit** gets no answer: 60 s, then the flights are read |
+| `jumpseat-refused` | vAMSYS refuses with a text |
+| `jumpseat-lost` | The box closes, nothing is said and nobody moved |
+| `jumpseat-airline` | The site is open at another airline since the list was read: nothing pressed |
+| `jumpseat-no-from` | After it the list names no airport: the page's message and menu say it |
 | `no-flight` | No such flight: stop |
 | `two-flights` | Two such flights: open one, it goes on |
 | `no-aircraft`, `two-aircraft` | No single aircraft match: stop |
@@ -498,6 +510,7 @@ dotnet.exe run --project src/WayPoint.App -- --sim fake --fixture tests/fixtures
 | `no-zone` | The departure time names no zone: stop |
 | `no-network` | The network can't be set: stop |
 | `callsign` | The form has a callsign. The app can't give a flight one for vAMSYS today, so the whole way runs |
+| `other-airline` | The site is open at another airline since the list was read, with the same flights: no press for a flight picked from the list |
 | `not-ready` | Not **Ready to dispatch**: no press |
 | `refused` | One press, refused with a text |
 | `no-button` | No **Create Booking** |
@@ -525,9 +538,19 @@ It is refused with `--sim real`. After a restart the fake source forgets that it
 
 Placed without a design frame (owner to confirm): the switch block on the vAMSYS sheet, the extra copy values, lines and titles of the booking ask, and the note in the step row.
 
+## Jumpseat in vAMSYS
+
+With **Book for me in vAMSYS** on, and vAMSYS read as having you at another airport than your aircraft, Fly's row offers **Jumpseat to XEXA** and **Another airport**. Only that press starts it. In a hidden window of its own wayPoint opens the route list, presses **Jumpseat**, finds the airport by its whole code in the picker, reads it back and presses **Submit** once; nothing else is ever pressed. It presses only where vAMSYS still has you at the airport and under the username the flights were read with: every airline has the same addresses, and only the username in the page's header tells them apart. The username is compared in memory and is in no file, log or answer. After a sign-in or an airline choice on the way nothing is pressed, and the flights are read again. The box must hold only what it is known to hold: any other text or field, a charge among them, means no press, and the window is shown.
+
+The press is written to `jumpseat.json` in the data folder before the click, and without it there is no click. Then the flights are read again: where that reading has you is the result. Until it is known, also after a restart, no second jumpseat is pressed. While it works, the other vAMSYS presses are refused. It has its own limit: 2 minutes apart, 6 an hour, 12 a day.
+
+To try it on the fake flight use `--book-page elsewhere` or one of the `jumpseat-...` pages of the table above.
+
+**Not proven about the real page:** that the box is a `dialog` or `role=dialog`, that the picker names its list by `aria-controls`, that its search field keeps its words, that a plain click chooses its option (it was not tried on the real picker), how long the airports take, what a refusal looks like, and whether an airline can charge for or limit a jumpseat.
+
 ## Sign in once
 
-While a SimBrief name or an airline site is saved, wayPoint looks whether you are still signed in at that site: when an **Account** sheet or a SimBrief flight on Fly opens (at most once in 10 minutes) and in the step after **Dispatch**. The look loads one page in the hidden window and presses nothing. Flows and the sheet then say **Checking**, **Signed in**, **Not signed in** or **Can't tell if signed in**; the bar on Fly says it when you are signed out. **Sign in** shows the site's page; the window goes once the site knows you. Closing it ends the sign-in only. What the looks said is kept in memory, not in a file.
+While a SimBrief name or an airline site is saved, wayPoint looks whether you are still signed in at that site: when an **Account** sheet or a SimBrief flight on Fly opens (at most once in 10 minutes) and in the step after **Dispatch**. The look loads one page in the hidden window and presses nothing. Flows and the sheet then say **Checking**, **Signed in**, **Not signed in** or **Sign-in not checked**; the bar on Fly says it when you are signed out. **Sign in** shows the site's page; the window goes once the site knows you. Closing it ends the sign-in only. What the looks said is kept in memory, not in a file.
 
 **Not proven about the real pages:** what a signed-out page looks like and what a robot check is drawn with (the selectors are assumptions). No test or run opens the real sites.
 

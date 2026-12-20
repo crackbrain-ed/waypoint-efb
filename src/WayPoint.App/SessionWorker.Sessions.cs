@@ -1,3 +1,4 @@
+using WayPoint.Core.Booking;
 using WayPoint.Core.Pages;
 using WayPoint.Core.Session;
 
@@ -81,6 +82,8 @@ public sealed partial class SessionWorker
     public Task<(CommandResult Result, Snapshot Snapshot)> SignInAsync(SessionSite site) => Command((s, now) =>
     {
         if (_plans is not { Sessions: { } sessions } plans || !SwitchedOn(site)) return CommandResult.SwitchOff;
+        if (site == SessionSite.Vamsys && Jumpseating)
+            return _jumpseat?.At is JumpseatAt.SignedOut or JumpseatAt.ChooseAirline or JumpseatAt.RobotCheck && plans.Jumpseat!.Show() ? CommandResult.Ok : CommandResult.Jumpseating;
         // A step on that site has its own window: it is shown by the step's own rule, and no second one opens.
         if (site == SessionSite.Vamsys && _plans.Lists is { Busy: true } lists && _plans.Booking?.Busy != true)
         {
@@ -99,6 +102,7 @@ public sealed partial class SessionWorker
         }
         else
         {
+            if (site == SessionSite.Vamsys) LeaveJumpseat();
             sessions.SignIn(site);
             s.SessionsSeen(sessions.View());
         }
@@ -132,6 +136,7 @@ public sealed partial class SessionWorker
         }
         // Switched off: a reading under way is not the pilot's wish any more.
         if (!WayPoint.Core.Booking.AirlinePages.Automatic(settings) && (plans.Lists?.Busy == true || plans.Events?.Busy == true || _eventsDue)) StopReading();
+        ForgetJumpseat(another);
         if (host is null || another) sessions.Forget(SessionSite.Vamsys);
         _sessionHost = host;
         if (!settings.FileForMe || (_sessionId is not null && settings.Vatsim != _sessionId)) sessions.Forget(SessionSite.Vatsim);

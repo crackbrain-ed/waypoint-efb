@@ -29,7 +29,7 @@ Feature page: https://crackbrain-ed.github.io/waypoint-efb/
 - **Events.** The VATSIM events at your airports.
 - **Airport search.** By ICAO, IATA, name or city, with the airport's name under every code.
 - **Wallpapers.** Scenes with the aircraft you booked.
-- **Honest values.** A value it cannot read says "can't tell", or shows the plan value marked "plan". It never guesses.
+- **Honest values.** A value it cannot read says what is missing and why, or shows the plan value marked "plan". It never guesses.
 - **Read-only towards the sim.** It never writes into the aircraft and never unpauses the sim.
 
 ## Before you use it with vAMSYS

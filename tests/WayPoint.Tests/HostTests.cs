@@ -41,7 +41,7 @@ internal sealed class Host : IAsyncDisposable
         HandlingParts? handling, IProgramWatch? watch, int history, AppsParts? apps,
         WayPoint.Core.Network.IVatsimHistorySource? past, string vatsimHistory, WayPoint.Core.Network.HistoryLimits? limits,
         TimeProvider? vpilotClock, TimeProvider? filingClock, bool booksForMe, WayPoint.Core.Events.IVatsimEventsSource? events,
-        WayPoint.Core.Outside.OutsideCalls? outside)
+        WayPoint.Core.Outside.OutsideCalls? outside, WayPoint.Core.Aircraft.IProfileSource? profiles, Func<ISimBriefSource, ISimBriefSource>? simBrief)
     {
         void Note(string line)
         {
@@ -62,7 +62,7 @@ internal sealed class Host : IAsyncDisposable
         (Pages, FakePage, HandOver) = (services.Pages, services.FakePage!, (WayPoint.Core.Plans.PlanWindow)services.HandOver);
         SimBrief = (FixtureSimBriefSource)services.SimBrief;
         Opener = (RecordingUrlOpener)services.Opener;
-        var reader = new PlanReader(services.SimBrief, Note);
+        var reader = new PlanReader(simBrief?.Invoke(services.SimBrief) ?? services.SimBrief, Note);
         var setup = new SetupService(services.Settings, reader, services.Detector, source.Clock)
             { Wallpapers = new WallpaperStore(options.DataFolder, Note) };
         Vatsim = (FixtureVatsimSource)services.Vatsim;
@@ -72,7 +72,7 @@ internal sealed class Host : IAsyncDisposable
             new WorkerPlans(reader, services.Any2Gsx, watch ?? services.Watch, services.Opener, setup)
             {
                 Vatsim = vatsim ?? services.Vatsim, Connector = services.Connector, VatsimStarted = services.VatsimStarted,
-                Installed = installed ?? services.Installed, Aircraft = services.Aircraft, Profiles = services.Profiles, Airframes = services.Airframes, AirlineAirport = services.AirlineAirport, Pegasus = pegasus ?? services.Pegasus, ScanCap = scanCap ?? TimeSpan.FromSeconds(10), HandOver = services.HandOver, Filing = services.Filing,
+                Installed = installed ?? services.Installed, Aircraft = services.Aircraft, Profiles = profiles is null ? services.Profiles : new(profiles, options.DataFolder, TimeProvider.System, Note, outside), Airframes = services.Airframes, AirlineAirport = services.AirlineAirport, Jumpseat = services.Jumpseat, JumpseatPress = services.JumpseatPress, Outside = outside, Pegasus = pegasus ?? services.Pegasus, ScanCap = scanCap ?? TimeSpan.FromSeconds(10), HandOver = services.HandOver, Filing = services.Filing,
                 VPilot = new(services.VPilot, vpilotClock ?? TimeProvider.System),
                 Closing = closing, Starting = starting, Handling = handling, Front = services.Front, Booking = services.Booking, Sessions = services.Sessions, Lists = services.Lists, Events = services.AirlineEvents, BookedWait = TimeSpan.Zero, Apps = appsService,
             });
@@ -239,9 +239,10 @@ internal sealed class Host : IAsyncDisposable
         AppsParts? apps = null, WayPoint.Core.Network.IVatsimHistorySource? past = null,
         string vatsimHistory = "normal", WayPoint.Core.Network.HistoryLimits? limits = null,
         TimeProvider? vpilotClock = null, TimeProvider? filingClock = null, bool booksForMe = false,
-        WayPoint.Core.Events.IVatsimEventsSource? events = null, WayPoint.Core.Outside.OutsideCalls? outside = null)
+        WayPoint.Core.Events.IVatsimEventsSource? events = null, WayPoint.Core.Outside.OutsideCalls? outside = null,
+        WayPoint.Core.Aircraft.IProfileSource? profiles = null, Func<ISimBriefSource, ISimBriefSource>? simBrief = null)
     {
-        var host = new Host(source ?? new ReplaySimSource(Example(), 1, TimeSpan.Zero), webRoot ?? "none", store, folder, vatsim, installed, scanCap, pin, pegasus, tee, closing, pages, post, planPage, bookPage, starting, handling, watch, history, apps, past, vatsimHistory, limits, vpilotClock, filingClock, booksForMe, events, outside);
+        var host = new Host(source ?? new ReplaySimSource(Example(), 1, TimeSpan.Zero), webRoot ?? "none", store, folder, vatsim, installed, scanCap, pin, pegasus, tee, closing, pages, post, planPage, bookPage, starting, handling, watch, history, apps, past, vatsimHistory, limits, vpilotClock, filingClock, booksForMe, events, outside, profiles, simBrief);
         await host._web.StartAsync();
         host._worker.Start();
         host.Address = new Uri(host._web.Services.GetRequiredService<IServer>().Features.Get<IServerAddressesFeature>()!.Addresses.Single());

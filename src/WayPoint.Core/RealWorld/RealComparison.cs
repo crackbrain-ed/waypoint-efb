@@ -11,8 +11,6 @@ public sealed record FlownFacts(double? AirMinutes, double? DistanceNm, double? 
 /// </summary>
 public static class RealComparison
 {
-    public const string CantTell = "can't tell";
-
     public static RealComparisonRecord Make(FlownFacts flown, RealFlightSummary? full, IReadOnlyList<RealTrackPoint>? track, DateTimeOffset now)
     {
         var (climb, descent) = track is { Count: > 1 } ? Tops(track) : (null, null);
@@ -43,15 +41,15 @@ public static class RealComparison
     private static string Runway(FlownFacts f)
     {
         var plan = new[] { f.PlanRunwayOff, f.PlanRunwayOn }.Where(r => r is not null).ToList();
-        var ours = plan.Count == 0 ? $"plan {CantTell}" : $"plan {string.Join(", ", plan)} (plan)";
-        return $"The runway you used {CantTell}; {ours}. The real flight's runways show in its summary while it is kept.";
+        var ours = plan.Count == 0 ? "the plan names none" : $"plan {string.Join(", ", plan)} (plan)";
+        return $"wayPoint doesn't record which runway you used; {ours}. The real flight's runways show in its summary while it is kept.";
     }
 
     private static string Pair(string what, double? yours, double? real, Func<double, string> say) =>
         yours is { } y && real is { } r ? $"{what}: yours {say(y)}, the real flight {say(r)}."
-        : yours is { } only ? $"{what}: yours {say(only)}, the real flight {CantTell}."
-        : real is { } theirs ? $"{what}: yours {CantTell}, the real flight {say(theirs)}."
-        : $"{what}: {CantTell} on either side.";
+        : yours is { } only ? $"{what}: yours {say(only)}, the real flight's not known."
+        : real is { } theirs ? $"{what}: yours not recorded, the real flight {say(theirs)}."
+        : $"{what}: yours not recorded, the real flight's not known.";
 
     private static string Minutes(double m) => $"{Math.Round(m).ToString(CultureInfo.InvariantCulture)} min";
 

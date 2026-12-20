@@ -31,6 +31,26 @@ public sealed class SiteSessionsHostTests
         Assert.Empty(pages.Windows);
     }
 
+    /// <summary>Sign in and Check sign-in in the VATSIM account: only where wayPoint files.</summary>
+    [Fact]
+    public async Task The_VATSIM_accounts_press_opens_its_sign_in_window()
+    {
+        var pages = new ScriptedPages();
+        await using var host = await Host.Start(new QuietSource(), pages: pages);
+        await VatsimRouteTests.SetUp(host);
+        Assert.Equal("switch-off", (await host.Post("/api/sessions/vatsim/sign-in", new { })).Item2.Code());
+        await host.Setup("vatsim/window", new { on = true });
+        await host.Command((_, _) => true);
+        Assert.DoesNotContain(pages.Windows, w => w.Fronts > 0);
+        await host.Ok("/api/sessions/vatsim/sign-in");
+        Assert.Contains(pages.Windows, w => w.Request.Start.AbsolutePath == "/pilots/flightplan" && !w.Closed && w.Fronts > 0);
+        // Two names and nothing else: the address is wayPoint's own, never the caller's.
+        var open = pages.Windows.Count;
+        foreach (var other in new[] { "simbrief", "VATSIM", "0", "my.vatsim.net", "example.com", "https%3A%2F%2Fexample.com" })
+            Assert.Equal("unknown-site", (await host.Post($"/api/sessions/{other}/sign-in", new { })).Item2.Code());
+        Assert.Equal(open, pages.Windows.Count);
+    }
+
     [Fact]
     public async Task Dispatch_opens_SimBriefs_filled_page_in_the_window_and_nothing_in_the_browser()
     {

@@ -34,6 +34,23 @@ public static class PageSigns
         """;
 
     /// <summary>
+    /// The pilot's username at the airline the page is open for, as a JavaScript function <c>pilot()</c>; null when it can't be read for
+    /// sure. Every airline of the site has the same addresses, so nothing else tells them apart. It stands in the header twice,
+    /// for wide and for narrow windows, one of them always hidden. The pilot's own name beside it is never read. As seen on
+    /// 20 December 2026: the one place to change when the header changes.
+    /// </summary>
+    public const string Pilot = """
+          var pilot = function () {
+            var pairs = Array.prototype.map.call(document.querySelectorAll('header.app-header button.nav-link'), function (b) {
+              return Array.prototype.map.call(b.querySelectorAll('span.text-xs'), function (s) { return String(s.textContent || '').trim().split(/\s+/)[0]; });
+            }).filter(function (words) { return words.length === 2; });
+            var name = pairs.length === 1 && pairs[0][0] === pairs[0][1] ? pairs[0][0] : '';
+            return /^[A-Za-z]+[0-9]+$/.test(name) && name.length <= 20 ? name : null;
+          };
+
+        """;
+
+    /// <summary>
     /// A sign-in step on the page, as a JavaScript function <c>signIn()</c>: a password field, a one-time code (by its
     /// autocomplete, or a numeric field named for a code), or an email-only first step. Only whether there is one leaves the page.
     /// </summary>

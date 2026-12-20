@@ -146,6 +146,16 @@ public static class WebServer
             WayPoint.Core.Aircraft.FlightPick.ParseType(type) is { } known
                 ? Results.Json(await worker.ProfilesAsync(known, WayPoint.Core.Aircraft.FlightPick.ParseRegistration(registration)), Snapshot.Json)
                 : Refusal(CommandResult.BadType));
+        // The same, read again in SimBrief because the pilot pressed.
+        app.MapPost("/api/simbrief/profiles/read", async (ProfilesBody? body) =>
+            WayPoint.Core.Aircraft.FlightPick.ParseType(body?.Type) is not { } known ? Refusal(CommandResult.BadType)
+                : await worker.ReadProfilesAsync(known, WayPoint.Core.Aircraft.FlightPick.ParseRegistration(body!.Registration)) switch
+                {
+                    ({ } view, _, _) => Results.Json(view, Snapshot.Json),
+                    (_, _, { } held) => TooEarly(held),
+                    (_, CommandResult.ReadRefused, _) => Failure(409, "profiles-not-read", "SimBrief's profiles could not be read."),
+                    var (_, refused, _) => Refusal(refused),
+                });
         app.MapGet("/api/airports", (string? q) =>
             Results.Json((parts.Airports?.Search(q) ?? []).Select(AirportView.Of), Snapshot.Json));
         app.MapGet("/api/airports/names", (string? codes) =>
@@ -174,23 +184,35 @@ public static class WebServer
         app.MapPost("/api/flights/{id}/plan/open", async (string id) => Answer(await worker.OpenPlanPageAsync(id)));
         app.MapGet("/api/events", async (HttpContext c) => parts.Events is { } events
             ? Results.Json(await events.ViewAsync(), WayPoint.Core.Session.Snapshot.Json) : Results.NoContent());
-        app.MapPost("/api/events/read", async (HttpContext c) => parts.Events is not { } events ? Results.NoContent()
-            : await events.ReadNetworkAsync() is { } why ? Failure(409, "events-not-read", why)
-            : Results.Json(await events.ViewAsync(), Snapshot.Json));
+        app.MapPost("/api/events/read", async (HttpContext c) =>
+        {
+            if (parts.Events is not { } events) return Results.NoContent();
+            if (await worker.AtWorkAsync() is var busy and not CommandResult.Ok) return Refusal(busy);
+            var (read, held) = await events.ReadNetworkAsync();
+            return read ? Results.Json(await events.ViewAsync(), Snapshot.Json)
+                : held is not null ? TooEarly(held) : Failure(409, "events-not-read", "VATSIM's events could not be read.");
+        });
         // The body says only whether it was pressed: the airline is the one in the settings.
         app.MapPost("/api/airline/events/read", async (ReadListsBody? body) => await worker.ReadEventsAsync(body?.Again == true) switch
         {
             (ListsResult.Ok, _) => Results.Json(worker.EventsView, Snapshot.Json, statusCode: 202),
-            (_, { } why) => Failure(409, "events-not-read", why),
-            var (refused, _) => ListsAnswer(refused, worker),
+            var (refused, held) => ReadAnswer(refused, held, worker),
         });
         app.MapGet("/api/airline/lists", () => worker.ListsView is { } view ? Results.Json(view, Snapshot.Json) : Results.NoContent());
-        app.MapPost("/api/airline/read", async (ReadListsBody? body) => ListsAnswer(await worker.ReadListsAsync(body?.Again == true), worker));
+        app.MapPost("/api/airline/read", async (ReadListsBody? body) =>
+        {
+            var (result, held) = await worker.ReadListsAsync(body?.Again == true);
+            return ReadAnswer(result, held, worker);
+        });
         app.MapPost("/api/airline/aircraft", async (FleetBody? body) => body?.To is not { } to ? Refusal(CommandResult.BadCode)
             : ListsAnswer(await worker.ReadFleetAsync(new(to, body.Callsign, body.Departs), body.Version), worker));
         app.MapPost("/api/airline/show", async () => ListsAnswer(await worker.ShowListsAsync(), worker));
         app.MapPost("/api/airline/open", async () => Answer(await worker.OpenAirlineAsync()));
         app.MapPost("/api/airline/choose", async () => ListsAnswer(await worker.ChooseAirlineAsync(), worker));
+        // Four letters and nothing else, before anything is opened. NotThrough: the pilot looked, and the last one did nothing.
+        app.MapPost("/api/airline/jumpseat", async (HttpRequest request) =>
+            await Body<JumpseatBody>(request) is not { Icao: { } icao } body || !WayPoint.Core.Aircraft.KnownAirports.IsCode(icao) ? Refusal(CommandResult.BadCode)
+                : ListsAnswer(await worker.JumpseatAsync(icao, body.NotThrough == true), worker));
         app.MapPost("/api/flights/{id}/booking/retry", async (string id) => Answer(await worker.RetryBookingAsync(id)));
         app.MapPost("/api/flights/{id}/filing/open", async (string id, HttpRequest request) =>
             Answer(await worker.OpenFilingAsync(id, (await Body<FilingOpenBody>(request))?.Site == true)));
@@ -203,13 +225,18 @@ public static class WebServer
         app.MapPost("/api/flights/{id}/plan/read", async (string id, HttpRequest request) =>
             (await Body<ReadBody>(request))?.Reason switch
             {
+                "made" when worker.PlanHeld is { } held => TooEarly(held),
                 "made" => Answer(await worker.PlanReadAsync(id, ReadReason.MadeThePlan)),
                 _ => Refusal(CommandResult.ReadRefused),
             });
         app.MapPost("/api/flights/{id}/plan/use", async (string id, HttpRequest request) =>
             Answer(await worker.UseOfferedPlanAsync(id, (await Body<UsePlanBody>(request))?.RequestId)));
         // "Check SimBrief for a plan" on Fly: one press, one read.
-        app.MapPost("/api/plan/check", async () => Answer(await worker.CheckPlanAsync()));
+        app.MapPost("/api/plan/check", async () =>
+        {
+            var (result, snapshot, held) = await worker.CheckPlanAsync();
+            return held is not null ? TooEarly(held) : Answer((result, snapshot));
+        });
         app.MapPost("/api/flights/{id}/plan/use-airports", async (string id, HttpRequest request) =>
             await Body<ShownPlan>(request) is { } shown
                 ? Answer(await worker.UsePlanAirportsAsync(id, shown))
@@ -244,6 +271,7 @@ public static class WebServer
         app.MapPost("/api/sessions/{site}/sign-in", async (string site) => site switch
         {
             "vamsys" => Answer(await worker.SignInAsync(SessionSite.Vamsys)),
+            "vatsim" => Answer(await worker.SignInAsync(SessionSite.Vatsim)),
             _ => Refusal(CommandResult.UnknownSite),
         });
         if (setup is not null) SetupRoutes(app, setup, worker, apps, history, parts.RealWorld);
@@ -285,7 +313,7 @@ public static class WebServer
     {
         const string OnThePc = "wayPoint is updated on the PC.";
         IResult Now(int status = 200) => Results.Json(updater.View, Snapshot.Json, statusCode: status);
-        PcOnlyRoute(app.MapPost("/api/update/check", async (CancellationToken ct) => { await updater.LookAsync(true, ct); return Now(); }), OnThePc);
+        PcOnlyRoute(app.MapPost("/api/update/check", async (CancellationToken ct) => await updater.CheckAsync(ct) is { } held ? TooEarly(held) : Now()), OnThePc);
         PcOnlyRoute(app.MapPost("/api/update/later", () => { updater.Later(); return Now(); }), OnThePc);
         PcOnlyRoute(app.MapPost("/api/update/install", () => updater.Install(exit) switch
         {
@@ -299,6 +327,8 @@ public static class WebServer
     private sealed record UsePlanBody(string? RequestId);
     private sealed record FilingOpenBody(bool? Site);
     private sealed record ReadListsBody(bool? Again);
+    private sealed record ProfilesBody(string? Type, string? Registration);
+    private sealed record JumpseatBody(string? Icao, bool? NotThrough);
     private sealed record FleetBody(string? To, string? Callsign, string? Departs, string? Version);
     private sealed record GoalsBody(GoalChoice[]? Goals, string? Version);
     private sealed record MuteBody(string? Topic, bool? ForGood);
@@ -420,7 +450,7 @@ public static class WebServer
         RealResult.SettingsUnread => Failure(409, "real-settings-unread", "wayPoint has not read your settings yet. Nothing was fetched."),
         RealResult.Ceiling => Failure(409, "real-ceiling", $"This would pass your monthly ceiling of {ceiling:N0} credits."),
         RealResult.Busy => Failure(409, "real-busy", "The comparison is being fetched already."),
-        RealResult.RateLimited => Results.Json(new { error = new { code = "real-rate-limited", message = "The source asked wayPoint to wait. Try again later." }, waitSeconds = outcome.WaitSeconds }, statusCode: 429),
+        RealResult.RateLimited => Results.Json(new { error = new { code = "real-rate-limited", message = outcome.Words ?? "The source asked wayPoint to wait. Try again later." }, waitSeconds = outcome.WaitSeconds }, statusCode: 429),
         RealResult.DailyLimit => Results.Json(new { error = new { code = "adsblol-daily-limit", message = "The free source's daily limit is reached. Try again later." }, waitSeconds = outcome.WaitSeconds }, statusCode: 429),
         _ => Failure(503, "store-unavailable", "wayPoint can't read the flight file."),
     };
@@ -743,9 +773,21 @@ public static class WebServer
         ListsResult.SetupNeeded => Refusal(CommandResult.SetupNeeded),
         ListsResult.FlightOpen => Refusal(CommandResult.FlightOpen),
         ListsResult.ListsChanged => Failure(409, "lists-changed", "The list was read again. Pick the flight once more."),
-        ListsResult.WindowOpen => Failure(409, "window-open", "The vAMSYS window is open. Close it, then press Read again."),
+        ListsResult.WindowOpen => Failure(409, "window-open", "The vAMSYS window is open. Close it, then press again."),
+        ListsResult.Jumpseating => Refusal(CommandResult.Jumpseating),
+        ListsResult.JumpseatOpen => Failure(409, "jumpseat-open", "wayPoint does not know yet what the last jumpseat did. Press Read vAMSYS again first."),
+        ListsResult.NoAirport => Failure(409, "no-airport", "wayPoint must know where vAMSYS has you first. Press Read vAMSYS again."),
         _ => Failure(409, "nothing-to-show", "There is nothing to show."),
     };
+
+    /// <summary>The press that reads again. After the flight the page reads by itself.</summary>
+    private static IResult ReadAnswer(ListsResult result, WayPoint.Core.Outside.OutsideHold? held, SessionWorker worker) =>
+        held is not null ? TooEarly(held)
+        : result == ListsResult.FlightOpen ? Failure(409, "flight-open", "vAMSYS is read again after this flight.") : ListsAnswer(result, worker);
+
+    /// <summary>A service that may not be asked now: nothing was opened. Whose limit it is, and how long.</summary>
+    private static IResult TooEarly(WayPoint.Core.Outside.OutsideHold held) =>
+        Results.Json(new { error = new { code = "too-early", message = held.Words }, waitSeconds = (int)Math.Ceiling(held.In.TotalSeconds) }, statusCode: 409);
 
     private static IResult Refusal(CommandResult result) => result switch
     {
@@ -758,6 +800,8 @@ public static class WebServer
         CommandResult.UnknownScenario => Failure(400, "unknown-scenario", "wayPoint can't fly that scenario yet."),
         CommandResult.FlightOpen => Failure(409, "flight-open", "A flight is still open. Finish it, or end it on Fly, under More."),
         CommandResult.BookingBusy => Failure(409, "booking-busy", "wayPoint is still booking. Nothing was changed."),
+        CommandResult.FilingBusy => Failure(409, "filing-busy", "wayPoint is still filing your plan. Nothing was changed."),
+        CommandResult.Jumpseating => Failure(409, "jumpseating", "wayPoint is jumpseating in vAMSYS. It takes about a minute."),
         CommandResult.NoFlight => Failure(404, "no-flight", "wayPoint has no such flight."),
         CommandResult.ToolNotFound => Failure(409, "tool-not-found", "wayPoint can't find Pegasus on this PC."),
         CommandResult.ToolNotStarted => Failure(409, "tool-not-started", "wayPoint couldn't start Pegasus. Start it yourself, then press Done."),

@@ -56,7 +56,7 @@ public static class BookingPageScript
           var HARMLESS = ['No alternate selected'];
           var NEVER = /cancel|rebook|jumpseat|pirep|claim/i;
 
-        """ + PageSigns.Robot + PageSigns.SignIn + """
+        """ + PageSigns.Robot + PageSigns.SignIn + PageSigns.Pilot + """
 
           var tidy = function (text) { return String(text || '').replace(/\s+/g, ' ').trim(); };
           var same = function (text, names) {
@@ -409,6 +409,9 @@ public static class BookingPageScript
               return { done: true };
             }
             if (command.do === 'press') {
+              // Every airline has this address. Another one's username stops the press; one that can't be read does not.
+              var who = pilot(), airline = !command.pilot || who === null ? 'unread' : who === command.pilot ? 'same' : 'other';
+              if (airline === 'other') return { done: false, airline: airline };
               var was = command.seen;
               var unchanged = ['from', 'to', 'aircraft', 'callsign', 'time', 'network'].every(function (n) {
                 return (now[n] === null ? null : now[n].slice(0, 60)) === was[n];
@@ -417,7 +420,7 @@ public static class BookingPageScript
               unchanged = unchanged && now.timeKind === was.timeKind
                 && JSON.stringify(zones(moment)) === JSON.stringify(was.zones);
               if (!unchanged || !now.ready || now.messages.length || now.buttons !== 1 || says(LABELS.open)) return { done: false };
-              return { done: click(createButtons()[0], true) };
+              return { done: click(createButtons()[0], true), airline: airline };
             }
             return { done: false };
           }
@@ -431,14 +434,15 @@ public static class BookingPageScript
             var choices = null;
             if (location.pathname.replace(/\/$/, '') === '/select') {
               var offered = all(document, 'button, a, input[type=submit], [role=button]').filter(function (el) {
-                return seen(el) && nameOf(el) && !NEVER.test(nameOf(el));
+                return seen(el) && nameOf(el) && !NEVER.test(nameOf(el)) && !el.closest('header.app-header');
               });
               choices = offered.length;
               if (!window.__waypointChoice) {
                 window.__waypointChoice = true;
                 document.addEventListener('click', function (e) {
                   var el = e.target && e.target.closest ? e.target.closest('button, a, input[type=submit], [role=button]') : null;
-                  var name = el ? nameOf(el) : '';
+                  // The header's button carries the pilot's own name.
+                  var name = el && !el.closest('header.app-header') ? nameOf(el) : '';
                   try { if (name && !NEVER.test(name)) sessionStorage.setItem(CHOSEN, name.slice(0, 60)); } catch (x) { }
                 }, true);
               }
@@ -459,7 +463,7 @@ public static class BookingPageScript
               }),
               from: short(r.from || listFrom()), passengers: figure(LABELS.passengers), level: figure(LABELS.level),
               alternate: figure(LABELS.alternate), aircraft: fleet.slice(0, 301).map(function (t) { return t.slice(0, 60); }),
-              chosen: short(chosen), choices: choices
+              chosen: short(chosen), choices: choices, pilot: command.do === 'list' ? pilot() : null
             };
           }
           var cut = function (t) { return t === null ? null : t.slice(0, 60); };
@@ -510,9 +514,10 @@ public static class BookingPageScript
         JsonSerializer.Serialize(new { @do = what, origin = seen.Origin, path = seen.Path, from = v.From, to = v.To, reg = v.Registration, value, row = Row(v) });
 
     /// <summary>The click: only while every compared field is as it was last looked at.</summary>
-    public static string Press(BookingValues v, BookingLook seen) => JsonSerializer.Serialize(new
+    /// <param name="pilot">The pilot's username at the airline the flight was picked from; null: not known, and not compared.</param>
+    public static string Press(BookingValues v, BookingLook seen, string? pilot = null) => JsonSerializer.Serialize(new
     {
-        @do = "press", origin = seen.Origin, path = seen.Path, from = v.From, to = v.To, reg = v.Registration,
+        @do = "press", origin = seen.Origin, path = seen.Path, from = v.From, to = v.To, reg = v.Registration, pilot,
         seen = new { from = seen.From, to = seen.To, aircraft = seen.Aircraft, callsign = seen.Callsign, time = seen.Time, network = seen.Network,
             timeKind = seen.TimeKind, zones = seen.Zones },
     });
@@ -591,11 +596,12 @@ public static class BookingPageScript
                 Text(r, "from"), Text(r, "passengers"), Text(r, "level"), Text(r, "alternate"),
                 r.GetProperty("aircraft").EnumerateArray().Take(301).Select(a => Cut(a.GetString()!, Short)).ToList())
             {
-                // Optional: an older answer has neither.
+                // Optional: an older answer has none of them.
                 Chosen = r.TryGetProperty("chosen", out var c) && c.ValueKind == JsonValueKind.String && Cut(c.GetString()!, Short).Trim() is { Length: > 0 } name
                     ? name : null,
                 Choices = r.TryGetProperty("choices", out var n) && n.ValueKind == JsonValueKind.Number && n.TryGetInt32(out var count) && count >= 0
                     ? count : null,
+                Pilot = r.TryGetProperty("pilot", out var p) && p.ValueKind == JsonValueKind.String ? p.GetString() : null,
             };
         }
         // A missing name or another kind of value: the shape is wrong.
@@ -612,6 +618,18 @@ public static class BookingPageScript
                 && d.ValueKind == JsonValueKind.True;
         }
         catch (JsonException) { return false; }
+    }
+
+    /// <summary>What a press said of the airline: "same", "other" or "unread"; null when it said nothing.</summary>
+    public static string? Airline(string json)
+    {
+        try
+        {
+            using var doc = JsonDocument.Parse(json);
+            return doc.RootElement.ValueKind == JsonValueKind.Object && doc.RootElement.TryGetProperty("airline", out var a)
+                && a.ValueKind == JsonValueKind.String && a.GetString() is "same" or "other" or "unread" ? a.GetString() : null;
+        }
+        catch (JsonException) { return null; }
     }
 
     private static string Cut(string value, int longest)

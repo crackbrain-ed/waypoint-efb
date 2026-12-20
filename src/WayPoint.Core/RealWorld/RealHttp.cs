@@ -1,6 +1,7 @@
 using System.Net;
 using System.Net.Http.Headers;
 using System.Text;
+using WayPoint.Core.Outside;
 
 namespace WayPoint.Core.RealWorld;
 
@@ -10,7 +11,7 @@ internal static class RealHttp
     public static async Task<RealRead<T>> Send<T>(HttpClient http, TimeProvider clock, TimeSpan timeout, int most, Func<HttpRequestMessage> make,
         Func<string, T?> parse, CancellationToken ct, bool keyed = true) where T : class
     {
-        static RealRead<T> No(RealReason why, TimeSpan? after = null) => new RealRead<T>.NoAnswer(why, after);
+        static RealRead<T> No(RealReason why, TimeSpan? after = null, OutsideHold? by = null) => new RealRead<T>.NoAnswer(why, after, by);
         using var limit = CancellationTokenSource.CreateLinkedTokenSource(ct);
         limit.CancelAfter(timeout);
         try
@@ -21,7 +22,7 @@ internal static class RealHttp
             {
                 case 401 or 403 when keyed: return No(RealReason.BadKey);
                 case 402 when keyed: return No(RealReason.NoCredits);
-                case 429: return No(RealReason.RateLimited, RetryAfter(response.Headers.RetryAfter, clock));
+                case 429: return No(RealReason.RateLimited, RetryAfter(response.Headers.RetryAfter, clock), OutsideCalls.HeldBy(request));
                 case not 200: return No(RealReason.BadAnswer);
             }
             if (response.Content.Headers.ContentLength > most) return No(RealReason.BadAnswer);
@@ -37,6 +38,8 @@ internal static class RealHttp
                 ? new RealRead<T>.Got(value, clock.GetUtcNow()) : No(RealReason.BadAnswer);
         }
         catch (OperationCanceledException) when (!ct.IsCancellationRequested) { return No(RealReason.Timeout); }
+        // Not asked at all: the gate says whose limit that is.
+        catch (OutsideLimitException e) when (e.Hold is { } by) { return No(RealReason.RateLimited, by.In, by); }
         catch (Exception e) when (e is HttpRequestException or IOException) { return No(RealReason.Unreachable); }
     }
 

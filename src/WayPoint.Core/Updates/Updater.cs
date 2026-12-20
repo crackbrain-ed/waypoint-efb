@@ -45,7 +45,9 @@ public sealed record UpdateView(UpdateState State, string? Version = null, int? 
 /// during a flight. Nothing is fetched or put in without a press, and that press is refused during a flight.
 /// </summary>
 /// <param name="latest">Null: nothing is read, as on the fake sim.</param>
-public sealed class Updater(IUpdateSource source, ILatestSource? latest, ProgramBuild own, Func<bool> flightOpen, TimeProvider time, Action<string> log) : IAsyncDisposable
+/// <param name="held">Why GitHub may not be asked now; null: it may.</param>
+public sealed class Updater(IUpdateSource source, ILatestSource? latest, ProgramBuild own, Func<bool> flightOpen, TimeProvider time, Action<string> log,
+    Func<Outside.OutsideHold?>? held = null) : IAsyncDisposable
 {
     public static readonly TimeSpan First = TimeSpan.FromSeconds(60);
     public static readonly TimeSpan Every = TimeSpan.FromHours(6);
@@ -88,6 +90,19 @@ public sealed class Updater(IUpdateSource source, ILatestSource? latest, Program
         });
     }
 
+    /// <summary>The pilot pressed Check now.</summary>
+    /// <returns>Null, or why GitHub can't be asked now and from when it can.</returns>
+    public async Task<Outside.OutsideHold?> CheckAsync(CancellationToken ct)
+    {
+        // What is known stays known.
+        if (!Young(View) && held?.Invoke() is { } hold) return hold;
+        await LookAsync(true, ct);
+        return View.CouldNotCheck ? held?.Invoke() : null;
+    }
+
+    private bool Young(UpdateView v) =>
+        v.State != UpdateState.None && time.GetUtcNow() - v.CheckedAt is { } age && age >= TimeSpan.Zero && age < Fresh;
+
     /// <summary>One look: false when a flight put it off. One that fails by itself is silent and waits for the next.</summary>
     /// <param name="asked">The pilot pressed Check now.</param>
     public async Task<bool> LookAsync(bool asked, CancellationToken ct)
@@ -98,7 +113,7 @@ public sealed class Updater(IUpdateSource source, ILatestSource? latest, Program
         {
             var before = View;
             if (Busy(before)) return true;
-            if (before.State != UpdateState.None && time.GetUtcNow() - before.CheckedAt is { } age && age >= TimeSpan.Zero && age < Fresh) return true;
+            if (Young(before)) return true;
             ProgramBuild? found = null;
             try { found = latest is null ? null : await latest.ReadAsync(ct); }
             catch (Exception e) when (e is not OperationCanceledException || !ct.IsCancellationRequested) { log($"Updates: the look failed ({e.GetType().Name})."); }

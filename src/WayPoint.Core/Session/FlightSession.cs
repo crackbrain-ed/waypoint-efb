@@ -15,7 +15,7 @@ public enum CommandResult
     Ok, NotInterrupted, QuestionChanged, StoreUnavailable, BadCode, SameAirports, UnknownScenario, FlightOpen, NoFlight, NotCompleted,
     SetupNeeded, NoAsk, AskClosed, ReadRefused, NotPlanFlight, NoFilingLink, NotOnlineFlight,
     BadRegistration, BadType, BadCallsign, BadDeparture, NotCancellable, NotOpen, ClosingOver, PegasusOver, VPilotOver, UnknownSite, SwitchOff,
-    BadGoal, GoalsNotYet, CoachingChanged, BadTopic, NotOnline, NoticeOver, BookingBusy, ToolNotFound, ToolNotStarted, NothingHeld, AwayOver,
+    BadGoal, GoalsNotYet, CoachingChanged, BadTopic, NotOnline, NoticeOver, BookingBusy, FilingBusy, Jumpseating, ToolNotFound, ToolNotStarted, NothingHeld, AwayOver,
 }
 
 /// <summary>Start as the page sends it. Codes are taken as they are: nothing is repaired.</summary>
@@ -564,7 +564,7 @@ public sealed partial class FlightSession
         {
             // Kept, to wait for the aircraft, for either of two reasons: Create Booking was pressed or the booking seen,
             // so it must never be pressed again; or its programs were being started, so none is started twice.
-            var booked = flight.State.Booking is { } booking && (booking.PressedAt ?? booking.BookedAt) is not null;
+            var booked = flight.State.Booking is not null;
             var started = flight.State.Starts is not null && !heldActive;
             // The same for a filing pressed and a connect used: neither is ever done twice.
             var used = flight.State.Filing?.PressedAt is not null || flight.State.VPilot?.ConnectUsedAt is not null;
@@ -1352,6 +1352,7 @@ public sealed partial class FlightSession
             Recent())
         {
             Setup = SetupBriefOf(), Tools = ToolStates(), Offer = OfferAt(now), Closing = _closing, Pegasus = PegasusView(), Sessions = _sessions, AppNotices = _appNotices, Lists = WayPoint.Core.Booking.AirlinePages.Automatic(Settings) ? _lists : null, AirlineAirport = _airlineAirport,
+            Jumpseat = WayPoint.Core.Booking.AirlinePages.Automatic(Settings) ? _jumpseat : null,
             Wallpaper = WallpaperNow(), Look = LookNow(), UnsentReport = _unsentReport, StillConnected = _stillConnected,
         };
     }

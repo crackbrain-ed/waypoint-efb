@@ -121,7 +121,7 @@ export function PhoneCard() {
         <p className="wp-inline-note wp-phone__problem"><Icon name="info" />{view.problem.fix ? `${view.problem.message} ${view.problem.fix}` : view.problem.message}</p>
       )}
       {view.on && !view.url && !(!view.listening && view.problem) && (
-        <p className="wp-inline-note wp-phone__cant-tell"><Icon name="info" />Address: can&apos;t tell</p>
+        <p className="wp-inline-note wp-phone__cant-tell"><Icon name="info" />wayPoint found no address for your phone. Is this PC on your network?</p>
       )}
       {view.url && (
         <div className="wp-phone__open">

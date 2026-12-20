@@ -137,7 +137,7 @@ test('it says it is reading, a late answer is dropped, and a read that fails say
   let answer!: (view: Insights) => void;
   const page = render(load('start-recent'), { insights: () => new Promise<Insights>((done) => { answer = done; }) });
   toInsights(page);
-  assert.match(page.text('main'), /Reading your logbook\.\.\./);
+  assert.match(page.text('main'), /Reading your logbook…/);
   page.click(link(page, 'Fly'));
   await act(async () => answer(loadInsights('full')));
   assert.ok(page.app.querySelector('.wp-start'));
@@ -334,30 +334,30 @@ function patchy(): Insights {
   return view;
 }
 const times = (text: string, words: string) => text.split(words).length - 1;
-const untold = "2 can't be told";
+const untold = '2 without a value';
 
 test('every median and total says how many values could not be told', async () => {
   const view = patchy();
   let page = await tabbed(view, 'Insights');
   assert.equal(times(page.text('.wp-page__row--4'), untold), 2);
   page.click(link(page, 'You', '.wp-tab'));
-  for (const tile of page.all('.wp-vital').slice(1, 3)) assert.match(tile.textContent!, /2 can't be told/);
+  for (const tile of page.all('.wp-vital').slice(1, 3)) assert.match(tile.textContent!, /2 without a value/);
   assert.match(page.text('main'), /2 flights in your logbook have no block time/);
-  assert.match(page.all('.wp-chart__caption')[0].textContent!, /2 landings can't be told/);
+  assert.match(page.all('.wp-chart__caption')[0].textContent!, /2 landings without a landing rate/);
   page.click(link(page, 'Aircraft', '.wp-tab'));
   for (const card of page.all('.wp-type-card .wp-facts')) assert.equal(times(card.textContent!, untold), 2);
-  assert.match(labels(page)[0], /2 can't be told/);
-  assert.match(page.text('.wp-chart__caption'), /2 can't be told/);
+  assert.match(labels(page)[0], /2 without a value/);
+  assert.match(page.text('.wp-chart__caption'), /2 without a value/);
   page.click(page.all('.wp-type-card[href]')[0]);
   for (const row of page.all('.wp-table tbody tr')) assert.equal(times(row.textContent!, untold), 2);
   assert.equal(times(page.text('main .wp-facts'), untold), 2);
-  assert.match(page.text('main'), /2 landings on this type can't be told/);
+  assert.match(page.text('main'), /2 landings on this type without a landing rate/);
   page.click(link(page, 'Airports and routes', '.wp-tab'));
   for (const row of page.all('.wp-table tbody tr')) assert.equal(times(row.textContent!, untold), view.airports.routes[0].againstPlan.value === null ? 1 : 2);
   page.click(page.all('a.wp-list-row')[0]);
-  assert.match(page.all('.wp-vital')[0].textContent!, /2 can't be told/);
-  assert.match(page.all('.wp-vital')[2].textContent!, /in: 2 can't be told.*out: 2 can't be told/);
-  assert.match(page.text(TAXI), /in: 2 can't be told.*out: 2 can't be told/);
+  assert.match(page.all('.wp-vital')[0].textContent!, /2 without a value/);
+  assert.match(page.all('.wp-vital')[2].textContent!, /in: 2 without a value.*out: 2 without a value/);
+  assert.match(page.text(TAXI), /in: 2 without a value.*out: 2 without a value/);
   page.unmount();
 });
 
@@ -370,13 +370,13 @@ test('a figure with nothing told says so without a unit', async () => {
   const home = view.airports.airports[0];
   [home.rate, home.taxiIn, home.taxiOut].forEach(none);
   const page = await tabbed(view, 'Insights');
-  assert.match(page.text('.wp-page__row--4'), /block time: can't tell/);
+  assert.match(page.text('.wp-page__row--4'), /block time not known/);
   assert.doesNotMatch(page.text('.wp-page__row--4'), /\b0 h/);
   page.click(link(page, 'You', '.wp-tab'));
-  assert.doesNotMatch(page.text('.wp-stats'), /can't tell ?(h|ft\/min)|0 h since/i);
+  assert.doesNotMatch(page.text('.wp-stats'), /not recorded ?(h|ft\/min)|0 h since/i);
   page.click(link(page, 'Airports and routes', '.wp-tab'));
   page.click(page.all('a.wp-list-row')[0]);
-  assert.doesNotMatch(page.text('main'), /can't tell ?(min|ft\/min)/i);
+  assert.doesNotMatch(page.text('main'), /not recorded ?(min|ft\/min)/i);
   page.unmount();
 });
 
@@ -471,9 +471,9 @@ test('the evening median says how many flights could not be told', async () => {
   const view = structuredClone(full);
   view.evenings.median = { value: 52, counted: 3, of: 40 };
   const page = await tabbed(view, 'Your evenings');
-  assert.match(page.text('main'), /Your median is 52 min \(37 can't be told\)/);
+  assert.match(page.text('main'), /Your median is 52 min \(37 without a value\)/);
   toInsights(page);
-  assert.match(page.text('main'), /Median 52 min to pushback \(37 can't be told\)/);
+  assert.match(page.text('main'), /Median 52 min to pushback \(37 without a value\)/);
   page.unmount();
 });
 
@@ -482,9 +482,9 @@ test('one told evening is no median on Home, and the count is said beside the re
   view.evenings.median = { value: 52, counted: 1, of: 40 };
   view.evenings.bars = view.evenings.bars.slice(-1);
   const page = await tabbed(view, 'Your evenings');
-  assert.match(page.text('main'), /two evenings that can be told\. 39 can't be told\./);
+  assert.match(page.text('main'), /two evenings that can be told\. 39 without a value\./);
   toInsights(page);
   assert.doesNotMatch(page.text('main'), /Median 52 min/);
-  assert.match(page.text('main'), /Dispatch to pushback: 1 evening told \(39 can't be told\)/);
+  assert.match(page.text('main'), /Dispatch to pushback: 1 evening told \(39 without a value\)/);
   page.unmount();
 });

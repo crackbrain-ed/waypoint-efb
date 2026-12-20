@@ -12,6 +12,7 @@ import { ImportedPanel, ImportedRows, SeedCard } from './HistoryPanel.tsx';
 import { Dialog } from './Modal.tsx';
 import { Icon } from './Icon.tsx';
 import { Panel } from './InsightsShell.tsx';
+import { Reading } from './Reading.tsx';
 import { useHistory, type History, type HistoryCalls } from '../useHistory.ts';
 import { hoursText, measure, plural } from '../insights.ts';
 import { HowMeasured } from './Measure.tsx';
@@ -145,7 +146,7 @@ export function InsightsPages({ snapshot, lost, sub, onSub, onOpen, onStart, ins
   const page = () => {
     if (!view) return failed ? null : (
       <>
-        <p className="wp-page__lead" role="status">Reading your logbook...</p>
+        <Reading id="logbook" />
         {/* Rows the size of what is coming, with the slow shimmer of round 16. */}
         <section className="wp-panel" aria-hidden="true" data-skeleton>
           <div className="wp-logbook">

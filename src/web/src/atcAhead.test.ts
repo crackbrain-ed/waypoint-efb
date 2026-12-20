@@ -40,8 +40,8 @@ test('nobody, can\'t tell and a station that can\'t be placed each say so', () =
   assert.equal(none[0], 'No ATC seen online ahead');
   assert.match(none[1]!, /^VATSIM's data, read \d+ (s|min|h) ago$/);
   assert.deepEqual(said({ state: 'cantTell', why: 'You are more than 50 nm from the plan route.', here: [here('A_CTR')], nearUnplaced: ['EDUU_Z_CTR'] }).map((r) => [r[0], r[1]]), [
-    ['A_CTR · Example', '134.350 · you are likely in it'], ["Next ATC: can't tell", 'You are more than 50 nm from the plan route.'],
-    ['', "EDUU_Z_CTR is online near you: can't tell where"],
+    ['A_CTR · Example', '134.350 · you are likely in it'], ['Next ATC: not known', 'You are more than 50 nm from the plan route.'],
+    ['', "EDUU_Z_CTR is online near you; its area is not in wayPoint's sector data"],
   ]);
 });
 

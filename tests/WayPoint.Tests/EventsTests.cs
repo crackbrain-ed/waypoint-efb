@@ -83,14 +83,14 @@ public sealed class EventsTests
 
     private static readonly Uri Origin = new("https://va.example.com/phoenix/flight-center/routes");
 
-    private static EventCard Card(string id = "42") => new(id, $"/phoenix/events/{id}", "Nordic Horizons",
-        ["Nordic Horizons", "Event", "10th January 26 09:00 to 10th January 26 15:00 UTC", "2,500 points", "3 registrations", "You're Not Registered", "Flight time min 50m - 3h"]);
+    private static EventCard Card(string id = "42") => new(id, $"/phoenix/events/{id}", "Invented Horizons",
+        ["Invented Horizons", "Event", "10th January 26 09:00 to 10th January 26 15:00 UTC", "2,500 points", "3 registrations", "You're Not Registered", "Flight time min 50m - 3h"]);
 
     [Fact]
     public void A_card_gives_the_name_kind_points_and_period()
     {
         var e = EventText.Card(Card(), Origin);
-        Assert.Equal(("42", "Nordic Horizons", AirlineEventKind.Event, (int?)2500), (e.Id, e.Name, e.Kind, e.Points));
+        Assert.Equal(("42", "Invented Horizons", AirlineEventKind.Event, (int?)2500), (e.Id, e.Name, e.Kind, e.Points));
         Assert.Equal((Now.AddHours(-1), Now.AddHours(5)), (e.Start!.Value, e.End!.Value));
         Assert.Equal("Flight time min 50m - 3h", e.FlightTime);
         Assert.Equal("https://va.example.com/phoenix/events/42", e.Link);
@@ -98,13 +98,13 @@ public sealed class EventsTests
     }
 
     [Theory]
-    [InlineData("Nordic Horizons")]
+    [InlineData("Invented Horizons")]
     [InlineData("Details")]  // The link says no name: the card's first line that can be one is it.
     [InlineData("")]
     public void Whether_the_pilot_is_registered_is_never_the_name_kind_or_points(string link)
     {
-        var e = EventText.Card(new("8", "/phoenix/events/8", link, ["You're Not Registered", "Nordic Horizons", "Tour", "12"]), Origin);
-        Assert.Equal(("Nordic Horizons", AirlineEventKind.Tour, (int?)null), (e.Name, e.Kind, e.Points));
+        var e = EventText.Card(new("8", "/phoenix/events/8", link, ["You're Not Registered", "Invented Horizons", "Tour", "12"]), Origin);
+        Assert.Equal(("Invented Horizons", AirlineEventKind.Tour, (int?)null), (e.Name, e.Kind, e.Points));
     }
 
     [Fact]
@@ -352,7 +352,7 @@ public sealed class EventsTests
         Assert.Equal("wayPoint stopped at its own limit for vAMSYS. It can read the rest at 11:00Z.", view.Limit);
         Assert.True(r.Pages.Closed);
         // A press now opens nothing and costs no turn, and does not touch what is held.
-        Assert.Equal("wayPoint has asked vAMSYS as often as it may for now. Try again at 11:00Z.", r.Window.Read(Airline, again: true));
+        Assert.Equal("wayPoint has read vAMSYS 50 times this hour, which is its own limit. It can read again at 11:00Z.", r.Window.Read(Airline, again: true)?.Words);
         Assert.Equal((1, 50, EventsAt.Ready), (r.Pages.Opened, r.Turns, r.Window.View.At));
         for (var i = 0; i < 10; i++)
         {
@@ -384,7 +384,7 @@ public sealed class EventsTests
             clock.Advance(TimeSpan.FromSeconds(3));
         }
         clock.SetWall(Now.AddHours(5));
-        Assert.Equal(new DateTimeOffset(2026, 1, 11, 0, 0, 0, TimeSpan.Zero), calls.Until(OutsideSite.VamsysPage, 10));
+        Assert.Equal(new DateTimeOffset(2026, 1, 11, 0, 0, 0, TimeSpan.Zero), calls.Until(OutsideSite.VamsysPage, 10)?.At);
         Assert.Null(calls.Until(OutsideSite.VamsysPage));
     }
 
@@ -397,7 +397,7 @@ public sealed class EventsTests
         await r.Finish();
         Assert.Equal((EventsAt.SignedOut, (DateTimeOffset?)null), (r.Window.View.At, r.Window.View.ReadAt));
         for (var i = 0; i < 100; i++)
-            Assert.Equal("wayPoint tried vAMSYS a moment ago. It can read again at 10:02Z.", r.Window.Read(Airline, again: i % 2 == 0));
+            Assert.Equal("wayPoint tried vAMSYS a moment ago. It can read again at 10:02Z.", r.Window.Read(Airline, again: i % 2 == 0)?.Words);
         Assert.Equal((1, 1), (r.Pages.Opened, r.Turns));
         r.Clock.Advance(TimeSpan.FromMinutes(1));
         Assert.Null(r.Window.Read(Airline));
@@ -423,7 +423,7 @@ public sealed class EventsTests
         Assert.Equal(50, r.Turns);
         r.Clock.SetWall(Now.AddMinutes(59.5));
         var opened = r.Pages.Opened;
-        Assert.Contains("at 11:00Z", r.Window.Read(Airline, again: true));
+        Assert.Contains("at 11:00Z", r.Window.Read(Airline, again: true)?.Words);
         Assert.Equal((EventsAt.Limited, opened), (r.Window.View.At, r.Pages.Opened));
         Assert.NotNull(r.Window.View.Limit);
         r.Clock.SetWall(Now.AddHours(1));

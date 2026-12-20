@@ -16,6 +16,7 @@ internal sealed class HandHistory : IVatsimHistorySource
     public int PageChars { get; set; } = 100;
     /// <summary>By "filings", "stats" or "history:{offset}".</summary>
     public Dictionary<string, NoAnswerReason> Fails { get; } = [];
+    public WayPoint.Core.Outside.OutsideHold? Held { get; init; }
     public Func<int, IReadOnlyList<HistoryEntry>>? PageOf { get; set; }
     public string? Hangs { get; set; }
     public List<string> Asked { get; } = [];
@@ -25,7 +26,7 @@ internal sealed class HandHistory : IVatsimHistorySource
         lock (Asked) Asked.Add(what);
         if (Hangs == what) await Task.Delay(Timeout.Infinite, ct);
         ct.ThrowIfCancellationRequested();
-        return Fails.TryGetValue(what, out var why) ? new VatsimRead<T>.NoAnswer(why) : new VatsimRead<T>.Got(value(), T0);
+        return Fails.TryGetValue(what, out var why) ? new VatsimRead<T>.NoAnswer(why, Held) : new VatsimRead<T>.Got(value(), T0);
     }
 
     public Task<VatsimRead<HistoryFilings>> ReadHistoryFilingsAsync(VatsimId id, CancellationToken ct) =>

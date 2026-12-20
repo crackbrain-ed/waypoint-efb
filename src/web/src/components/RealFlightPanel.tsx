@@ -1,6 +1,7 @@
 import { compareButton, summaryFacts } from '../realFlight.ts';
 import type { RealDebrief } from '../state.ts';
-import { CANT_TELL } from '../twin.ts';
+import { known, NOT_IN_DATA } from '../twin.ts';
+import { Dash } from './Dash.tsx';
 import { DistanceProfile } from './DistanceProfile.tsx';
 import { Icon } from './Icon.tsx';
 
@@ -8,7 +9,7 @@ import { Icon } from './Icon.tsx';
 export function RealFlightPanel({ real, busy, onCompare }: { real: RealDebrief; busy: boolean; onCompare: () => void }) {
   const button = compareButton(real);
   const facts = summaryFacts(real.summary);
-  const who = [real.number ?? CANT_TELL, real.type ?? CANT_TELL].join(' · ');
+  const who = known([['number', real.number], ['type', real.type]]);
   return (
     <section className="wp-panel" aria-labelledby="real-title">
       <header className="wp-panel__head">
@@ -22,7 +23,7 @@ export function RealFlightPanel({ real, busy, onCompare }: { real: RealDebrief; 
           {facts.map((fact) => (
             <div key={fact.name}>
               <dt>{fact.name}</dt>
-              <dd data-state={fact.value === CANT_TELL ? 'unknown' : undefined}>{fact.value === CANT_TELL ? <><Icon name="unknown" />Can't tell</> : fact.value}</dd>
+              <dd data-state={fact.value === null ? 'unknown' : undefined}>{fact.value ?? <Dash why={NOT_IN_DATA} />}</dd>
             </div>
           ))}
         </dl>
@@ -35,7 +36,8 @@ export function RealFlightPanel({ real, busy, onCompare }: { real: RealDebrief; 
       )}
       {real.lines.length > 0 && (
         <ul className="wp-real-lines" aria-label="How your flight differed">
-          {real.lines.map((line) => <li key={line.topic}>{line.words}</li>)}
+          {/* A flight stored before 1.0.8 keeps its old words. */}
+          {real.lines.map((line) => <li key={line.topic}>{line.words.replaceAll("can't tell", 'not known')}</li>)}
         </ul>
       )}
       {real.profile && <DistanceProfile profile={real.profile} />}

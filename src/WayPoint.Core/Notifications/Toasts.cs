@@ -73,7 +73,7 @@ public abstract record ToastPress
 public sealed class ToastRules
 {
     public const int TitleLength = 40, BodyLength = 90;
-    private const string CantTell = "can't tell";
+    private const string NotRecorded = "not recorded";
 
     private readonly HashSet<string> _told = [];
     private readonly HashSet<string> _shown = [];
@@ -176,11 +176,11 @@ public sealed class ToastRules
     }
 
     public static string Landing(FlightView flight) =>
-        flight.Figures.Touchdown?.RateFpm is { } rate ? $"{Math.Round(rate).ToString("N0", CultureInfo.InvariantCulture)} ft/min" : CantTell;
+        flight.Figures.Touchdown?.RateFpm is { } rate ? $"{Math.Round(rate).ToString("N0", CultureInfo.InvariantCulture)} ft/min" : NotRecorded;
 
     public static string FlightTime(FlightView flight)
     {
-        if (flight.Figures is not { TakeOffAt: { } up, LandedAt: { } down } || down < up) return CantTell;
+        if (flight.Figures is not { TakeOffAt: { } up, LandedAt: { } down } || down < up) return NotRecorded;
         var minutes = (int)Math.Round((down - up).TotalMinutes);
         return minutes >= 60 ? $"{minutes / 60} h {minutes % 60} min" : $"{minutes} min";
     }

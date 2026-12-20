@@ -20,6 +20,7 @@ public sealed class NetworkFlow(string flightId)
 
     private DateTimeOffset? _feedAt, _feedStamp, _atisAt;
     private NoAnswerReason? _why;
+    private Outside.OutsideHold? _held;
     private NetworkPilot? _pilot;
     private Filing? _prefile;
     private IReadOnlyList<NetworkController> _controllers = [];
@@ -118,7 +119,7 @@ public sealed class NetworkFlow(string flightId)
         switch (answer.Feed)
         {
             case VatsimRead<NetworkFeed>.Got got:
-                _why = null;
+                (_why, _held) = (null, null);
                 // A feed whose stamp stands still ages, whatever it holds.
                 if (got.Value.UpdatedAt is { } stamp && stamp == _feedStamp) break;
                 (_feedAt, _feedStamp) = (got.ReceivedAt, got.Value.UpdatedAt);
@@ -135,7 +136,7 @@ public sealed class NetworkFlow(string flightId)
                 else if (_connectedAt is not null) _disconnectedAt ??= now;
                 break;
             case VatsimRead<NetworkFeed>.NoAnswer no:
-                _why = no.Why;
+                (_why, _held) = (no.Why, no.Held);
                 break;
         }
         if (answer.Atis is VatsimRead<AtisList>.Got atis) (_atis, _atisAt) = (atis.Value.Stations, atis.ReceivedAt);
@@ -338,7 +339,7 @@ public sealed class NetworkFlow(string flightId)
     private string Why() => _why switch
     {
         NoAnswerReason.Timeout => "VATSIM didn't answer in time.",
-        NoAnswerReason.Refused => "VATSIM refused the read.",
+        NoAnswerReason.Refused => _held?.Words ?? "VATSIM refused the read.",
         NoAnswerReason.BadAnswer => "VATSIM answered with something wayPoint can't read.",
         NoAnswerReason.Unreachable => "VATSIM can't be reached.",
         _ => "No fresh answer from VATSIM.",

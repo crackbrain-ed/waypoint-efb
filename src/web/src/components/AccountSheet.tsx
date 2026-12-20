@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import type { SetupPost } from '../answer.ts';
 import type { AirlineIdentity, SessionSite, SessionState, SetupView } from '../state.ts';
 import { airlineName } from '../flyModel.ts';
+import { readingWords } from '../reading.ts';
 import { identifierRow, proofLine, siteHost, simbriefRow } from '../setup.ts';
 import { toolOf } from '../tools.ts';
 import { BAD_VATSIM_ID, isVatsimId } from '../vatsimId.ts';
@@ -9,25 +10,26 @@ import { BookForMe, SwitchRow } from './SwitchRow.tsx';
 import { Icon } from './Icon.tsx';
 import { CloseButton } from './Modal.tsx';
 import { FindHelp } from './FindHelp.tsx';
+import { Status } from './Reading.tsx';
 import { ToolTile } from './ToolTile.tsx';
 
 export type Account = 'simbrief' | 'vamsys' | 'vatsim' | 'vpilot' | 'fr24';
 const titles: Record<Account, string> = { simbrief: 'SimBrief', vamsys: 'vAMSYS', vatsim: 'VATSIM', vpilot: 'vPilot', fr24: 'Flightradar24' };
 
-/** What a row says while its switch is on: whether the pilot is signed in there. */
-const sessionRows: Record<SessionState, { status: string; icon: string; state: string }> = {
-  checking: { status: 'waiting', icon: 'hourglass', state: 'Checking' },
+/** What a row says while its switch is on: whether the pilot is signed in there. Without an icon it is being read. */
+const sessionRows: Record<SessionState, { status: string; icon: string | null; state: string }> = {
+  checking: { status: 'waiting', icon: null, state: readingWords('session') },
   signedIn: { status: 'ok', icon: 'ok', state: 'Signed in' },
   signedOut: { status: 'needs-you', icon: 'hand', state: 'Not signed in' },
-  cantTell: { status: 'waiting', icon: 'info', state: "Can't tell if signed in" },
+  cantTell: { status: 'waiting', icon: 'info', state: 'Sign-in not checked' },
 };
 
-const SignIn = ({ site, name, signIn }: { site: SessionSite; name: string; signIn: (site: SessionSite) => void }) => (
-  <button type="button" className="wp-button wp-button--primary wp-button--sm" aria-label={`Sign in to ${name}`} onClick={() => signIn(site)}>Sign in</button>
+const SignIn = ({ site, name, signIn, words = 'Sign in' }: { site: SessionSite; name: string; words?: string; signIn: (site: SessionSite) => void }) => (
+  <button type="button" className="wp-button wp-button--primary wp-button--sm" aria-label={`${words} to ${name}`} onClick={() => signIn(site)}>{words}</button>
 );
 
 function Row({ id, name, status, value, flows, state, stateIcon, children }: {
-  id: string; name?: string; status: string; value?: string; flows: string; state: string; stateIcon: string; children?: React.ReactNode;
+  id: string; name?: string; status: string; value?: string; flows: string; state: string; stateIcon: string | null; children?: React.ReactNode;
 }) {
   const tool = toolOf(id);
   return (
@@ -41,7 +43,7 @@ function Row({ id, name, status, value, flows, state, stateIcon, children }: {
         {tool.benefit && <span className="wp-benefit"><Icon name="plus" />{tool.benefit}</span>}
         <span className="wp-conn__flows"><Icon name="flows" />{flows}</span>
       </div>
-      <span className="wp-conn__state"><Icon name={stateIcon} />{state}</span>
+      <Status reads={!stateIcon} icon={stateIcon} as="span" className="wp-conn__state">{state}</Status>
       {children ?? <div className="wp-conn__action" />}
     </li>
   );
@@ -124,6 +126,8 @@ function VatsimRow({ view, busy, save, track, file, session, signIn }: {
       flows={toolOf('vatsim').flows} state={row.state} stateIcon={row.icon}>
       <div className="wp-conn__action">
         {view.fileForMe && session === 'signedOut' && <SignIn site="vatsim" name="VATSIM" signIn={signIn} />}
+        {/* The same window: it closes by itself where the pilot is signed in. */}
+        {view.fileForMe && session === 'cantTell' && <SignIn site="vatsim" name="VATSIM" words="Check sign-in" signIn={signIn} />}
         {track && (
           <button type="button" className="wp-button wp-button--ghost wp-button--sm" onClick={track}>
             <Icon name="external" />Track on VATSIM Radar
@@ -189,7 +193,8 @@ function VpilotRow({ view, busy, connect }: { view: SetupView; busy: boolean; co
 }
 
 /** The airline's site: one address, no sign-in. The pilot books there in their own browser. */
-function AirlineRow({ view, busy, save, airline, chooseAirline, book }: {
+function AirlineRow({ view, busy, save, airline, chooseAirline, book, session, signIn }: {
+  session?: SessionState; signIn: (site: SessionSite) => void;
   view: SetupView; busy: boolean; save: (value: string) => Promise<boolean>; book: (on: boolean) => void;
   /** The airline the pilot flies for and the press that opens its choice; left out while wayPoint may not read it. */
   airline?: AirlineIdentity | null; chooseAirline?: () => void;
@@ -206,6 +211,7 @@ function AirlineRow({ view, busy, save, airline, chooseAirline, book }: {
   return (
     <Row id="vamsys" name="vAMSYS airline site" status={row.status} value={host} flows={toolOf('vamsys').flows} state={row.state} stateIcon={row.icon}>
       <div className="wp-conn__action">
+        {!missing && session === 'cantTell' && <SignIn site="vamsys" name="vAMSYS" words="Check sign-in" signIn={signIn} />}
         {!missing && (
           <button type="button" className="wp-button wp-button--ghost wp-button--sm" aria-controls="airline-edit" aria-expanded={typed !== null}
             aria-label="Change vAMSYS airline site" onClick={() => setTyped(typed === null ? view.airlineSite ?? '' : null)}>Change</button>
@@ -277,7 +283,7 @@ function Fr24Row({ view, busy, send }: { view: SetupView; busy: boolean; send: (
     if (await send('fr24-ceiling', { ceiling: Number(ceiling) })) setTypedCeiling(null);
   };
   const has = account?.hasKey === true;
-  const credits = (n: number | null | undefined) => (n === null || n === undefined ? "can't tell" : n.toLocaleString('en-GB'));
+  const credits = (n: number | null) => (n === null ? 'not known' : n.toLocaleString('en-GB'));
   return (
     <Row id="fr24" status={has ? 'ok' : 'waiting'} value={has ? `…${account!.last4}` : undefined} flows={toolOf('fr24').flows}
       state={has ? 'Key saved' : 'Not added'} stateIcon={has ? 'ok' : 'info'}>
@@ -302,7 +308,8 @@ function Fr24Row({ view, busy, send }: { view: SetupView; busy: boolean; send: (
       {has && (
         <div className="wp-conn__edit" id="fr24-credits">
           <p className="wp-conn__proof" id="fr24-left"><Icon name="info" />Credits left this month: {credits(account!.left)} of your {credits(account!.ceiling)}</p>
-          <p className="wp-conn__proof" id="fr24-last30"><Icon name="info" />Flightradar24 counts {credits(account!.fr24Last30Days)} credits used in the last 30 days</p>
+          <p className="wp-conn__proof" id="fr24-last30"><Icon name="info" />{account!.fr24Last30Days == null ? 'Credits used in the last 30 days: not read from Flightradar24'
+            : `Flightradar24 counts ${credits(account!.fr24Last30Days)} credits used in the last 30 days`}</p>
         </div>
       )}
       <div className="wp-conn__edit" id="fr24-ceiling">
@@ -343,7 +350,7 @@ export function AccountSheet({ account, view, busy, sessions, save, set, send, s
         )}
         {account === 'vamsys' && (
           <AirlineRow view={view} busy={busy} save={(value) => save('vamsys', value)}
-            airline={airline} chooseAirline={chooseAirline} book={(on) => set('airline/window', on)} />
+            airline={airline} chooseAirline={chooseAirline} book={(on) => set('airline/window', on)} session={sessions?.vamsys} signIn={signIn} />
         )}
         {account === 'vatsim' && (
           <VatsimRow view={view} busy={busy} track={track} save={(value) => save('vatsim', value)} file={(on) => set('vatsim/window', on)}

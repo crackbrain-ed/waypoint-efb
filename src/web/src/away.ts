@@ -1,5 +1,6 @@
 // The bar of a time away from VATSIM: the core says where it stands, the words are here.
 import type { PlanPost } from './answer.ts';
+import { readingWords } from './reading.ts';
 import type { AwayView, Snapshot } from './state.ts';
 import { durationText, formatNumber, formatTime, isAirline } from './viewModel.ts';
 
@@ -10,6 +11,10 @@ export interface AwayBar {
   main?: AwayPressed; others?: AwayPressed[];
   /** wayPoint is at it: nothing is wanted, whatever the pilot may press. */
   waits?: boolean;
+  /** The line is a reading of VATSIM under way. */
+  reads?: boolean;
+  /** The line tells how long until something, anew in each snapshot. */
+  ticks?: boolean;
   copies?: [string, string | null][];
   /** A line only, as the bar is without anything to do. Its press stands small beside it. */
   quiet?: true;
@@ -32,11 +37,11 @@ function ahead(s: Snapshot, away: AwayView): string {
   const route = place && 'next' in place ? place : null;
   const down = s.stage.id === 'descent' || s.stage.id === 'approach';
   const tod = down ? 'Your aircraft has started down'
-    : route?.todMinutes != null ? `Top of descent in ${durationText(route.todMinutes * 60000)}` : "Top of descent: can't tell";
+    : route?.todMinutes != null ? `Top of descent in ${durationText(route.todMinutes * 60000)}` : 'Top of descent: not known';
   const next = atc?.next[0];
   const station = atc?.state === 'none' || atc?.state === 'ok' && !next ? 'No ATC seen online ahead'
     : next && next.minutes !== null ? `Next ATC ${next.callsign}, likely in ${durationText(next.minutes * 60000)}`
-      : next && next.distanceNm !== null ? `Next ATC ${next.callsign}, likely in ${formatNumber(next.distanceNm)} nm` : "Next ATC: can't tell";
+      : next && next.distanceNm !== null ? `Next ATC ${next.callsign}, likely in ${formatNumber(next.distanceNm)} nm` : ['Next ATC: not known', atc?.why?.replace(/\.$/, '')].filter(Boolean).join('. ');
   return [away.here && `${away.here.callsign} is online where you are`, tod, station].filter(Boolean).join(' · ');
 }
 
@@ -62,7 +67,7 @@ function unaskedBar(away: AwayView, airline: string | false): AwayBar {
   };
   return {
     title: away.sinceUnknown ? "Off VATSIM. Can't tell since when: wayPoint was not watching." : off,
-    line: sentences(unsaved, "wayPoint can't tell why the connection ended.", ...(away.noPlugin
+    line: sentences(unsaved, "wayPoint doesn't see why the connection ended.", ...(away.noPlugin
       ? [away.why, 'Reconnect checks who is online, then shows what to enter in vPilot.']
       : [`Reconnect connects vPilot as ${away.callsign} and looks for your flight plan.`,
         away.ifGone && ifGone[away.ifGone]]), airline),
@@ -84,7 +89,7 @@ export function awayBar(s: Snapshot): AwayBar | null {
       title: away.here ? 'Tell the controller before you leave' : 'Step away from VATSIM',
       line: away.notSaved ? "wayPoint can't save this, so it did not disconnect."
         : sentences(away.here ? `${away.here.callsign} · ${away.here.frequency} is online here. VATSIM asks for their permission first.`
-          : "Can't tell if a controller covers you. If one does, tell them first.", airline),
+          : "wayPoint doesn't know if a controller covers you. If one does, tell them first.", airline),
       main: press('Disconnect now', 'now'), others: stayConnected,
     };
     case 'leaving': return { title: 'Leaving VATSIM', line: 'wayPoint asked vPilot to disconnect.' };
@@ -95,9 +100,9 @@ export function awayBar(s: Snapshot): AwayBar | null {
       title: `Away, offline since ${formatTime(away.since)}`,
       line: sentences(away.notSaved && "wayPoint can't save this, so it did not connect.", ahead(s, away),
         airline && Date.parse(s.now) - Date.parse(away.since) < 60000 && `· ${airline}`),
-      main: press("I'm back", 'back'),
+      main: press("I'm back", 'back'), ticks: true,
     };
-    case 'checking': return { title: 'Checking VATSIM', line: 'Looking who is online here.' };
+    case 'checking': return { title: 'Going back to VATSIM', line: readingWords('online'), reads: true };
     case 'taken': return {
       title: `${away.callsign} is already online, flown by someone else`, line: `Press ${away.unasked ? 'Reconnect' : "I'm back"} again when it is free.`,
       main: press('Connect anyway', 'connect'), others: stayAway,
@@ -116,14 +121,14 @@ export function awayBar(s: Snapshot): AwayBar | null {
       main: connectNow, others: stayAway,
     };
     case 'cantTellAtc': return {
-      title: "Can't tell who is online here", line: "Look at vPilot's controller list before you connect.", main: connectNow, others: stayAway,
+      title: "wayPoint doesn't know who is online here", line: "Look at vPilot's controller list before you connect.", main: connectNow, others: stayAway,
     };
     case 'connecting': return { title: `Connecting as ${away.callsign}`, line: 'wayPoint asked vPilot to connect.', others: stayAway, waits: true };
     case 'connectByHand': return {
       title: 'Connect in vPilot', line: away.line ?? 'wayPoint goes on once you are connected.', copies: [['Callsign', away.callsign], ['Type', away.type]],
       others: stayAway,
     };
-    case 'lookingForPlan': return { title: back, line: 'Looking for your flight plan.', main: mine, others: mine && [carryOn], waits: !mine };
+    case 'lookingForPlan': return { title: back, line: readingWords('filedPlan'), reads: true, main: mine, others: mine && [carryOn], waits: !mine };
     case 'planUnread': return {
       title: "Can't tell if your flight plan is attached", line: "VATSIM's data can't be read. wayPoint keeps looking.", main: mine, others: [carryOn], waits: !mine,
     };
@@ -143,7 +148,7 @@ export function awayBar(s: Snapshot): AwayBar | null {
     };
     case 'filingUnknown': return { title: "Can't tell if the plan was filed.", line: 'VATSIM does not show it yet. wayPoint keeps looking.', main: look, others: [carryOn] };
     case 'back': {
-      const online = !away.online ? "can't tell" : away.online.length === 0 ? 'nobody' : away.online.map((a) => `${a.callsign} ${a.frequency}`).join(', ');
+      const online = !away.online ? 'not known' : away.online.length === 0 ? 'nobody' : away.online.map((a) => `${a.callsign} ${a.frequency}`).join(', ');
       return { title: back, line: `${back}.${away.filed ? ' wayPoint filed your flight plan again.' : ''} Check your squawk${away.squawk ? `: ${away.squawk} as last assigned` : ''}. Online here: ${online}.`, quiet: true };
     }
   }

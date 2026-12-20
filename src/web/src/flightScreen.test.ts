@@ -57,8 +57,10 @@ test('each value without a source says it cannot tell, and why', () => {
   });
   for (const name of names) {
     for (const v of of(name).vitals.filter((x) => x.state === 'unknown')) {
-      assert.deepEqual([v.value, v.flag], [null, "Can't tell"], name);
-      // What it does show beside "Can't tell" has a source of its own.
+      const recorded = ['air', 'flown', 'taxiTime', 'landingRate', 'g', 'onBlocks', 'blockTime', 'airTime', 'landing'].includes(v.key);
+      const flag = recorded ? 'Not recorded' : v.key.startsWith('fuel') ? 'Not read yet' : 'Not known';
+      assert.deepEqual([v.value, v.flag], [null, flag], `${name} ${v.key}`);
+      // What it does show beside it has a source of its own.
       const beside: Record<string, string> = { runway: 'Runway: none. Wind: MSFS, at the aircraft' };
       assert.equal(v.measure.source, v.also ? beside[v.key] : 'None', name);
       assert.ok(v.plan, `${name} ${v.key}`);
@@ -73,12 +75,14 @@ test('Taxi in shows G at touchdown where the flight has it', () => {
   assert.deepEqual([g.state, g.value], ['ok', [{ text: '1.21', unit: 'g' }]]);
 });
 
-test('a null figure gives can\'t tell, never a number', () => {
+test('a null figure says so, never a number', () => {
   const s = load('on-stand');
   s.flight!.figures = { ...s.flight!.figures, offBlocksAt: null, takeOffAt: null, onBlocksAt: null, fuelUsedKg: null, touchdown: null };
   assert.ok(flightScreen(s, false).vitals.every((v) => v.state === 'unknown' && v.value === null));
   s.flight!.figures.readable = false;
   assert.ok(flightScreen(s, false).vitals.every((v) => v.plan === "wayPoint can't read the recorded track."));
+  // Not "Not recorded": the track is there.
+  assert.deepEqual([...new Set(flightScreen(s, false).vitals.map((v) => v.flag))].sort(), ['Not known', 'Not read yet']);
   const climb = load('climb');
   climb.flight!.figures = { ...climb.flight!.figures, takeOffAt: null, distanceNm: null, trackDeg: null };
   const screen = flightScreen(climb, false);
@@ -168,7 +172,7 @@ test('an unknown stage shows only what has a value', () => {
   const stopped = load('sim-off');
   stopped.stage.reason = 'simOff';
   const off = flightScreen(stopped, false);
-  assert.deepEqual([off.stage, off.title, keys(off), off.also], ['unknown', "Can't tell the stage", ['stage'], null]);
+  assert.deepEqual([off.stage, off.title, keys(off), off.also], ['unknown', 'Stage not known', ['stage'], null]);
   assert.equal(off.vitals[0].plan, "MSFS isn't running.");
   assert.deepEqual(keys(of('ambiguous')), ['stage', 'altitude', 'groundSpeed', 'wind', 'fuel']);
   assert.equal(of('resume-waiting').stage, 'resume');
@@ -201,7 +205,7 @@ test("without a plan the sim's fuel is not shown as the aircraft's", () => {
     assert.doesNotMatch(JSON.stringify(s), /1,234,567/, name);
     const rows = s.also && 'rows' in s.also ? s.also.rows : [];
     const shown = [...s.vitals.filter((v) => v.key.startsWith('fuel')).map((v) => v.flag), ...rows.filter((r) => /fuel/i.test(r.label)).map((r) => r.value)];
-    assert.ok(shown.length > 0 && shown.every((x) => x === "Can't tell"), name);
+    assert.ok(shown.length > 0 && shown.every((x) => x === 'Not read yet' || x === "wayPoint doesn't read fuel yet"), name);
   }
 });
 

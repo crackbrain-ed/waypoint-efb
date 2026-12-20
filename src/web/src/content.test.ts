@@ -80,7 +80,7 @@ test('the departure cap says what is known of it', () => {
   boards((page, _screen, name) => {
     const start = load(name).flight?.start;
     if (start) assert.equal(words(page.find('.wp-profile__cap--dep .wp-airport__code')), start.from, name);
-    else assert.match(words(page.find('.wp-profile__cap--dep .wp-profile__cap-empty'))!, /^Departure ?can't tell$/, name);
+    else assert.match(words(page.find('.wp-profile__cap--dep .wp-profile__cap-empty'))!, /^Departure ?not recorded$/, name);
   });
 });
 

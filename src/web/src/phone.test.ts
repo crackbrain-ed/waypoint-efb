@@ -224,11 +224,11 @@ test('the QR encodes exactly the address shown', async () => {
   page.unmount();
 });
 
-test("no LAN address shows can't tell and no QR", async () => {
+test("no LAN address says so and no QR", async () => {
   const page = await open({ phone: { get: async () => view({ on: true, addresses: [], cantTell: true }) } });
   await phoneTab(page);
   assert.equal(page.all('.wp-qr').length, 0);
   assert.equal(page.all('.wp-phone__address').length, 0);
-  assert.match(page.text('.wp-phone__cant-tell'), /Address: can't tell/);
+  assert.match(page.text('.wp-phone__cant-tell'), /wayPoint found no address for your phone\. Is this PC on your network\?/);
   page.unmount();
 });

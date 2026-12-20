@@ -2,6 +2,7 @@ using System.Net.Http.Json;
 using System.Text.Json;
 using WayPoint.Core.Booking;
 using WayPoint.Core.Booking.Lists;
+using WayPoint.Core.Outside;
 using WayPoint.Core.Pages;
 using WayPoint.Core.Session;
 using WayPoint.Core.Setup;
@@ -131,6 +132,68 @@ public sealed class AirlineListStepsTests
         reading.Clock.Now += AirlineListWindow.Kept;
         await reading.Read();
         Assert.Equal(3, reading.Pages.Opened.Count);
+    }
+
+    [Fact]
+    public async Task An_hour_of_presses_leaves_ten_turns_and_a_booking_still_opens_its_pages()
+    {
+        var clock = new Still();
+        var calls = new OutsideCalls(null, clock, _ => { });
+        var pages = new Pages();
+        var gated = new OutsidePages(pages, calls, clock);
+        var site = BookingSite.For(AirlineSite.Parse("airline.example")!);
+        var lists = new AirlineListWindow(gated, clock, s => s);
+        int Turns() => calls.Today().GetValueOrDefault(OutsideSite.VamsysPage);
+        Assert.Null(lists.Read(site, again: true));
+        for (var i = 0; i < 6; i++)
+        {
+            clock.Now += TimeSpan.FromSeconds(1);
+            await lists.LookAsync();
+        }
+        var read = lists.View;
+        Assert.Equal(ListsAt.Ready, read.At);
+        // A hundred presses at once open one window.
+        for (var i = 0; i < 100; i++) Assert.Null(lists.Read(site, again: true));
+        Assert.Equal((2, 2), (pages.Opened.Count, Turns()));
+        OutsideHold? held = null;
+        for (var i = 0; i < 600; i++)
+        {
+            lists.Stop();
+            clock.Now += TimeSpan.FromSeconds(5);
+            held = lists.Read(site, again: true);
+        }
+        Assert.Equal((50, "wayPoint has read vAMSYS 50 times this hour, which is its own limit. It can read again at 09:00Z."), (Turns(), held?.Words));
+        Assert.Equal((ListsAt.Ready, read.ReadAt, read.Flights.Count), (lists.View.At, lists.View.ReadAt, lists.View.Flights.Count));
+        // The reading that says where a jumpseat went, and a booking: they may.
+        Assert.Null(lists.Read(site, again: true, needed: true));
+        Assert.Equal(51, Turns());
+        lists.Stop();
+        clock.Now += TimeSpan.FromSeconds(5);
+        Assert.Null(gated.Until(site.Start));
+        gated.Open(new("Booking", site.Start, site.Rules, ""), end => Assert.Fail($"{end}"));
+        Assert.Equal((52, 52), (Turns(), pages.Opened.Count));
+    }
+
+    [Fact]
+    public void A_list_never_read_takes_the_kept_turns_and_past_the_last_says_so()
+    {
+        var clock = new Still();
+        var calls = new OutsideCalls(null, clock, _ => { });
+        var site = BookingSite.For(AirlineSite.Parse("airline.example")!);
+        for (var i = 0; i < 55; i++)
+        {
+            calls.Take(OutsideSite.VamsysPage);
+            clock.Now += TimeSpan.FromSeconds(2);
+        }
+        var lists = new AirlineListWindow(new OutsidePages(new Pages(), calls, clock), clock, s => s);
+        Assert.Null(lists.Read(site, again: true));
+        Assert.Equal(ListsAt.Reading, lists.View.At);
+        calls.Answered(OutsideSite.VamsysPage, 429, TimeSpan.FromMinutes(5));
+        lists.Stop();
+        var closed = 0;
+        Assert.Null(lists.Read(site, again: true, () => closed++));
+        Assert.Equal((ListsAt.Limited, 300, 0), (lists.View.At, lists.View.LimitSeconds, closed));
+        Assert.StartsWith("vAMSYS asked wayPoint to wait. It can ask again at ", lists.View.Limit);
     }
 
     [Fact]

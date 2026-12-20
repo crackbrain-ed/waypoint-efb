@@ -7,6 +7,7 @@ import { ToastContext } from '../useToast.ts';
 import { Line } from './Banner.tsx';
 import { Icon } from './Icon.tsx';
 import { CloseButton } from './Modal.tsx';
+import { Reading } from './Reading.tsx';
 import { Failed } from './RecoveryDialog.tsx';
 
 const TOO_LONG = 'Too long for the link. The press copies the details; paste them into Details on GitHub.';
@@ -50,7 +51,7 @@ function Facts({ facts, removed, setRemoved }: { facts: ReportFact[] | 'reading'
   return (
     <section className="wp-field" aria-label="Added for you" ref={box}>
       <h3 className="wp-field__label">Added for you</h3>
-      {facts === 'reading' ? <p className="wp-field__help" role="status">Reading…</p>
+      {facts === 'reading' ? <Reading id="report" />
         : facts === 'unread' ? <p className="wp-field__help" role="status">wayPoint can't read its details now. You can still report.</p>
           : <p className="wp-field__help">Sent word for word. Remove what you don't want.</p>}
       {kept.length > 0 && (

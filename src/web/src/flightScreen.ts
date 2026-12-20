@@ -1,9 +1,10 @@
 // What each stage of the flight screen shows, from a snapshot alone. A figure that needs a plan's route is left
-// out; one that needs a source wayPoint doesn't read yet says "Can't tell" and why.
+// out; one that needs a source wayPoint doesn't read yet says so and why.
 import { FUEL_UNPROVEN } from './plan.ts';
 import type { AirportCard, Briefing } from './network.ts';
 import { askQueue } from './asks.ts';
 import { planScreen } from './planScreen.ts';
+import type { ReadingId } from './reading.ts';
 import { runHalted, runSays } from './startRun.ts';
 import type { Snapshot, StageId, Value } from './state.ts';
 import {
@@ -28,6 +29,8 @@ export interface Measure { source: string; age?: string; stale: boolean; method:
 export interface Vital {
   key: string; label: string; icon: string; value: Text[] | null; words?: true;
   state: 'ok' | 'stale' | 'unknown' | 'plan'; flag?: string; also?: string; plan?: string;
+  /** What is being read for it just now: the sign stands before its plan line. */
+  reading?: ReadingId;
   measure: Measure;
   /** A countdown whose time has passed: drawn amber, with the word late. */
   tone?: 'warning';
@@ -65,7 +68,7 @@ export interface Screen {
 
 const titles: Record<Exclude<ScreenStage, 'resume'>, string> = {
   prepare: 'Prepare, no plan', taxiOut: 'Taxi out', climb: 'Climbing, no plan', cruise: 'In the air, no plan',
-  descent: 'Descent', approach: 'Approach', taxiIn: 'Taxi in', onStand: 'On stand', unknown: "Can't tell the stage",
+  descent: 'Descent', approach: 'Approach', taxiIn: 'Taxi in', onStand: 'On stand', unknown: 'Stage not known',
 };
 
 export const NO_PLAN_AHEAD =
@@ -78,12 +81,17 @@ const TOUCHDOWN_FOOTER = "Your airline's tracker may show a different figure: it
 const UNCHANGED = "wayPoint didn't see the sim's touchdown values change.";
 const UNREADABLE = "wayPoint can't read the recorded track.";
 
+/** Why a value a flight should have is not there: the line under it says more. */
+const recordedOr = (figures: { readable: boolean } | undefined) => ({ flag: figures && !figures.readable ? 'Not known' : 'Not recorded' });
+const NO_FUEL = "wayPoint doesn't read fuel yet";
+
 const NONE: ReadonlySet<string> = new Set();
 
 export function flightScreen(s: Snapshot, lost: boolean, dismissed: ReadonlySet<string> = NONE): Screen {
   const stage = screenStage(s);
   const flight = s.flight;
   const figures = flight?.figures;
+  const NOT_RECORDED = recordedOr(figures);
   const silent = s.sim.state === 'noData' && !waitingForFlight(s);
   const stale = lost || s.sim.state === 'paused' || silent;
   const staleSeconds = (Date.parse(s.now) - Date.parse(s.sim.since)) / 1000;
@@ -102,7 +110,7 @@ export function flightScreen(s: Snapshot, lost: boolean, dismissed: ReadonlySet<
   };
 
   const unknown = (key: string, label: string, icon: string, reason: string, method: string, more: Partial<Vital> = {}): Vital => ({
-    key, label, icon, value: null, state: 'unknown', flag: "Can't tell", plan: reason,
+    key, label, icon, value: null, state: 'unknown', flag: 'Not known', plan: reason,
     measure: { source: 'None', age: 'no reading', stale: false, method }, ...more,
   });
   /** A value on the screen now; `at` is when it was last read. */
@@ -174,7 +182,7 @@ export function flightScreen(s: Snapshot, lost: boolean, dismissed: ReadonlySet<
     row(key, icon, label, n === null ? null : `${formatNumber(n)} ${unit}`, undefined, stale, value(source).at);
   };
   /** The sim's fuel is never shown as the aircraft's: without a plan there is nothing to show. */
-  const fuelRow = (key: string, label: string) => row(key, 'fuel', label, "Can't tell");
+  const fuelRow = (key: string, label: string) => row(key, 'fuel', label, NO_FUEL);
   const recordingRow = () => row('recording', 'record', 'Recording', flight ? `Since ${formatTime(flight.startedAt)}` : null);
 
   const lastRead = value('altitude').at ?? s.sim.lastSampleAt;
@@ -183,13 +191,13 @@ export function flightScreen(s: Snapshot, lost: boolean, dismissed: ReadonlySet<
   const inTheAir = (): Vital => {
     const label = 'In the air';
     const method = 'Time since take-off, up to the last reading.';
-    if (!figures?.takeOffAt) return unknown('air', label, 'timer', unread("wayPoint didn't see the take-off."), method);
+    if (!figures?.takeOffAt) return unknown('air', label, 'timer', unread("wayPoint didn't see the take-off."), method, NOT_RECORDED);
     return live('air', label, 'timer', [{ text: durationText(running(figures.takeOffAt)) }], lastRead, recorded, method,
       { words: true, plan: `Take-off ${formatTime(figures.takeOffAt)}${start ? ` from ${start.from}` : ''}.` });
   };
   const flown = (): Vital => {
     const method = 'The distance between the recorded positions, added up.';
-    if (figures?.distanceNm == null) return unknown('flown', 'Flown', 'route', unread('wayPoint has no track yet.'), method);
+    if (figures?.distanceNm == null) return unknown('flown', 'Flown', 'route', unread('wayPoint has no track yet.'), method, NOT_RECORDED);
     return live('flown', 'Flown', 'route', [{ text: formatNumber(figures.distanceNm), unit: 'nm' }], lastRead, recorded, method);
   };
   const trackRows = () => {
@@ -214,6 +222,7 @@ export function flightScreen(s: Snapshot, lost: boolean, dismissed: ReadonlySet<
   const landingRate = (key: string, label: string): Vital => {
     const touch = figures?.touchdown ?? null;
     if (touch?.rateFpm == null) return unknown(key, label, 'landing', unread(UNCHANGED), TOUCHDOWN_METHOD, {
+      ...NOT_RECORDED,
       measure: { source: 'None', age: 'no reading', stale: false, method: TOUCHDOWN_METHOD, footer: TOUCHDOWN_FOOTER },
     });
     const source = 'MSFS, recorded by wayPoint at touchdown';
@@ -224,7 +233,7 @@ export function flightScreen(s: Snapshot, lost: boolean, dismissed: ReadonlySet<
   };
   const touchdownG = (): Vital => {
     const touch = figures?.touchdown ?? null;
-    if (touch?.peakG == null) return unknown('g', 'G at touchdown', 'pulse', 'This flight has no G reading.', TOUCHDOWN_METHOD);
+    if (touch?.peakG == null) return unknown('g', 'G at touchdown', 'pulse', 'This flight has no G reading.', TOUCHDOWN_METHOD, NOT_RECORDED);
     return fact('g', 'G at touchdown', 'pulse', [{ text: touch.peakG.toFixed(2), unit: 'g' }], touch.at,
       'MSFS, recorded by wayPoint at touchdown', TOUCHDOWN_METHOD);
   };
@@ -275,7 +284,7 @@ export function flightScreen(s: Snapshot, lost: boolean, dismissed: ReadonlySet<
         unknown('squawk', 'Squawk', 'radio', "wayPoint doesn't see the network yet.", 'The squawk is what the network sees.'),
         off
           ? live('taxiTime', 'Taxi time', 'timer', durationParts(running(off)), lastRead, recorded, method)
-          : unknown('taxiTime', 'Taxi time', 'timer', unread("wayPoint didn't see the aircraft go off blocks."), method),
+          : unknown('taxiTime', 'Taxi time', 'timer', unread("wayPoint didn't see the aircraft go off blocks."), method, NOT_RECORDED),
       );
       fuelRow('fuel', 'Fuel on board');
       liveRow('taxiSpeed', 'speed', 'Taxi speed', 'groundSpeed', 'kt');
@@ -330,14 +339,14 @@ export function flightScreen(s: Snapshot, lost: boolean, dismissed: ReadonlySet<
       const between = (key: string, name: string, icon: string, from: string | null | undefined, to: string | null | undefined, method: string, reason: string) =>
         from && to
           ? fact(key, name, icon, durationParts(Date.parse(to) - Date.parse(from)), to, recorded, method)
-          : unknown(key, name, icon, unread(reason), method);
+          : unknown(key, name, icon, unread(reason), method, NOT_RECORDED);
       vitals.push(
         onBlocksAt
           ? fact('onBlocks', 'On blocks', 'stand', [{ text: formatTime(onBlocksAt) }], onBlocksAt, recorded, onMethod)
-          : unknown('onBlocks', 'On blocks', 'stand', unread("wayPoint didn't see the engines shut down on stand."), onMethod),
+          : unknown('onBlocks', 'On blocks', 'stand', unread("wayPoint didn't see the engines shut down on stand."), onMethod, NOT_RECORDED),
         between('blockTime', 'Block time', 'timer', offBlocksAt, onBlocksAt, 'From off blocks to on blocks.', "wayPoint didn't see both ends of it."),
         between('airTime', 'Air time', 'stage-cruise', takeOffAt, landedAt, 'From take-off to landing.', "wayPoint didn't see both ends of it."),
-        unknown('fuelUsed', 'Fuel used', 'fuel', unread(FUEL_UNPROVEN), "The sim's fuel is not shown as the aircraft's."),
+        unknown('fuelUsed', 'Fuel used', 'fuel', unread(FUEL_UNPROVEN), "The sim's fuel is not shown as the aircraft's.", { flag: 'Not read yet' }),
         landingRate('landing', 'Landing'),
       );
       label = 'Since landing';
@@ -352,7 +361,7 @@ export function flightScreen(s: Snapshot, lost: boolean, dismissed: ReadonlySet<
       if (num('groundSpeed') !== null) vitals.push(groundSpeed());
       if (num('windFrom') !== null && num('windSpeed') !== null) vitals.push(wind());
       if (num('fuel') !== null) {
-        vitals.push(unknown('fuel', 'Fuel on board', 'fuel', FUEL_UNPROVEN, "The sim's fuel is not shown as the aircraft's."));
+        vitals.push(unknown('fuel', 'Fuel on board', 'fuel', FUEL_UNPROVEN, "The sim's fuel is not shown as the aircraft's.", { flag: 'Not read yet' }));
       }
       if (flight) recordingRow();
       bar = { icon: 'plane', text: 'Nothing for you now.' };

@@ -16,6 +16,7 @@ import { FlightScreen, type Answer } from './components/FlightScreen.tsx';
 import { StartScreen } from './components/StartScreen.tsx';
 import { Toast } from './components/Toast.tsx';
 import { Wallpaper, WallpaperContext } from './components/Wallpaper.tsx';
+import { withoutReads } from './lost.ts';
 import { pageFor } from './page.ts';
 import type { ReportKind } from './report.ts';
 import { draftOf, type StartDraft } from './startFields.ts';
@@ -76,8 +77,9 @@ export interface LockCalls {
 const noInput = () => {};
 
 /** The page for a snapshot. Which debrief is open is all it remembers between pages. */
-export function AppView({ snapshot, lost, answer, start, lists, checkSessions, checkPlan, signIn, keepOpen, leave, stopVPilot, done, flyOn, cancel, debrief, plan, setup, postSetup, appChoices, browseApp, answerApp, wallpaper, wallpaperThumb, insights, saveGoals, mute, unmute, compare, history, readHistory, bringIn, dropHistory, removeHistory, lock, unlock, lockNow, pin, phone, input = noInput, report = reportCalls }:
+export function AppView({ snapshot: last, lost, answer, start, lists, checkSessions, checkPlan, signIn, keepOpen, leave, stopVPilot, done, flyOn, cancel, debrief, plan, setup, postSetup, appChoices, browseApp, answerApp, wallpaper, wallpaperThumb, insights, saveGoals, mute, unmute, compare, history, readHistory, bringIn, dropHistory, removeHistory, lock, unlock, lockNow, pin, phone, input = noInput, report = reportCalls }:
   Core & LockCalls & { snapshot: Snapshot | null; lost: boolean }) {
+  const snapshot = useMemo(() => (last && lost ? withoutReads(last) : last), [last, lost]);
   const [opened, setOpened] = useState<string | null>(null);
   const [view, setView] = useState<OwnPage | null>(null);
   // Where in Insights the pilot is lives here: a debrief or a lock unmounts the page.

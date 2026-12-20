@@ -4,6 +4,7 @@ import type { Vital } from '../flightScreen.ts';
 import { usePopup } from '../usePopups.ts';
 import { Icon } from './Icon.tsx';
 import { Measure } from './Measure.tsx';
+import { Reading } from './Reading.tsx';
 import { Tip } from './Tip.tsx';
 import { tips } from '../tips.ts';
 
@@ -59,6 +60,7 @@ export function VitalBox({ vital, lead, alignEnd, changed }: { vital: Vital; lea
         <Measure id={id} title={vital.label} measure={vital.measure} alignEnd={alignEnd} />
       </span>
       {vital.also && <p className="wp-vital__also">{vital.also}{vital.key === 'offBlocks' && <Tip id="tip-countdown" about="the countdown to off blocks">{tips.countdown}</Tip>}</p>}
+      {vital.reading && <Reading id={vital.reading} />}
       {vital.plan && <p className="wp-vital__plan">{vital.plan}</p>}
     </div>
   );

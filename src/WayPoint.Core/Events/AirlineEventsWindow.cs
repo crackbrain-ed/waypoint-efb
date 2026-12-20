@@ -164,7 +164,7 @@ public sealed class AirlineEventsWindow(IPageWindowHost host, TimeProvider clock
     private DateTimeOffset? _serves, _failed;
     private IReadOnlyList<AirlineEvent> _events = [];
     private Dictionary<string, AirlineEvent> _pages = [];
-    private string? _limit;
+    private OutsideHold? _limit;
 
     /// <summary>Told when <see cref="View"/> has changed.</summary>
     public Action Changed { get; set; } = () => { };
@@ -176,7 +176,7 @@ public sealed class AirlineEventsWindow(IPageWindowHost host, TimeProvider clock
 
     public AirlineEventsView View
     {
-        get { lock (_gate) return new(_at, _readShown, _events) { Limit = _limit }; }
+        get { lock (_gate) return new(_at, _readShown, _events) { Limit = _limit?.Words, LimitSeconds = _limit?.Seconds(clock.GetUtcNow()) }; }
     }
 
     /// <summary>What is held was read in the last hour, and all of it.</summary>
@@ -187,20 +187,21 @@ public sealed class AirlineEventsWindow(IPageWindowHost host, TimeProvider clock
 
     /// <summary>Reads the events. One under way serves, as does what is <see cref="Fresh"/> without <paramref name="again"/>.</summary>
     /// <returns>Null, or why it can't be read now and from when it can.</returns>
-    public string? Read(BookingSite airline, bool again = false)
+    public OutsideHold? Read(BookingSite airline, bool again = false)
     {
         var to = site(airline);
         Running running;
-        string? refused = null;
+        OutsideHold? refused = null;
         lock (_gate)
         {
             if (_running is not null || (!again && Fresh)) return null;
-            if (_failed is { } wait && clock.GetUtcNow() < wait)
-                return $"wayPoint tried vAMSYS a moment ago. It can read again at {OutsideCalls.Clock(wait)}.";
+            var now = clock.GetUtcNow();
+            if (_failed is { } wait && now < wait)
+                return new(OutsideWhy.Gap, wait, wait - now, $"wayPoint tried vAMSYS a moment ago. It can read again at {OutsideCalls.Clock(wait, now)}.");
             var steps = new AirlineEventSteps(new BookingLimits(), to.Start, _pages);
             if (host.Until(steps.ListAddress, KeptForBooking) is { } limited)
             {
-                refused = limited.Words;
+                refused = limited;
                 if (!Fresh) (_at, _limit) = (EventsAt.Limited, refused);
             }
             else (_running, _at, _limit) = (new(steps, again), EventsAt.Reading, null);
@@ -254,7 +255,7 @@ public sealed class AirlineEventsWindow(IPageWindowHost host, TimeProvider clock
     }
 
     /// <summary>The reading of the flights that this one was to follow failed: so did this.</summary>
-    public void NotRead(EventsAt at, string? limit)
+    public void NotRead(EventsAt at, OutsideHold? limit)
     {
         lock (_gate)
         {
@@ -288,7 +289,8 @@ public sealed class AirlineEventsWindow(IPageWindowHost host, TimeProvider clock
             if (_running != running) return;
             _running = null;
             running.Stop.Cancel();
-            Failed(end == PageEnd.NotAvailable ? EventsAt.NoWindow : EventsAt.NoAnswer);
+            if (end == PageEnd.Limited) (_at, _limit) = (EventsAt.Limited, host.Until(running.Steps.ListAddress, KeptForBooking));
+            else Failed(end == PageEnd.NotAvailable ? EventsAt.NoWindow : EventsAt.NoAnswer);
         }
         if (end == PageEnd.Crashed) running.Window?.Close();
         log?.Invoke("airline events: window closed");
@@ -332,7 +334,7 @@ public sealed class AirlineEventsWindow(IPageWindowHost host, TimeProvider clock
                     break;
                 // The rest waits: the turns left are the booking's.
                 case EventsNext.Go go when host.Until(go.Address, KeptForBooking) is { } limited:
-                    Finish(running, (host.Until(go.Address)?.Words ?? OutsideCalls.StoppedWords(OutsideSite.VamsysPage, limited.At), limited.At));
+                    Finish(running, host.Until(go.Address) ?? OutsideCalls.Stopped(OutsideSite.VamsysPage, limited));
                     break;
                 case EventsNext.Go go:
                     window.Go(go.Address);
@@ -348,7 +350,7 @@ public sealed class AirlineEventsWindow(IPageWindowHost host, TimeProvider clock
     }
 
     /// <param name="stopped">The reading ended before every event's page was read: what is said of it, and when the rest can be.</param>
-    private void Finish(Running running, (string Words, DateTimeOffset At)? stopped = null)
+    private void Finish(Running running, OutsideHold? stopped = null)
     {
         var steps = running.Steps;
         var at = stopped is null ? steps.At : EventsAt.Ready;
@@ -364,7 +366,7 @@ public sealed class AirlineEventsWindow(IPageWindowHost host, TimeProvider clock
             {
                 var now = clock.GetUtcNow();
                 (_at, _readAt, _readShown, _events) = (at, now, today?.Invoke() ?? now, steps.Events.ToList());
-                (_serves, _failed, _limit) = (stopped?.At ?? now + Kept, null, stopped?.Words);
+                (_serves, _failed, _limit) = (stopped?.At ?? now + Kept, null, stopped);
             }
             else Failed(at);
         }

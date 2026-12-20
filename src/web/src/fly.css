@@ -95,6 +95,8 @@
 .fx-row--quiet { grid-template-columns: auto minmax(0, 1fr) auto; color: var(--color-text-muted); cursor: default; }
 .fx-row--quiet:hover { background: transparent; }
 .fx-row--quiet > .wp-icon { width: var(--icon-size-md); height: var(--icon-size-md); color: var(--color-text-faint); }
+/* The ring takes the icon's room, so the words do not move when the read ends. */
+.fx-row--quiet > .wp-reading__ring { margin: calc((var(--icon-size-md) - var(--icon-size-xs)) / 2); }
 
 /* ---------- the pass ---------- */
 .fx-pass {
@@ -357,14 +359,11 @@
 .fx-how[data-locked] .fx-card:not([data-chosen]) { opacity: var(--opacity-disabled); }
 
 /* ---------- where the airline has the pilot: read, so it has no box ---------- */
-.fx-here { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: var(--space-1) var(--space-3); }
+.fx-here { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: var(--space-1) var(--space-3); }
 .fx-here__main { display: flex; flex-direction: column; min-width: 0; }
-.fx-here__cap, .fx-here__src { color: var(--color-text-faint); font-size: var(--type-caption-size); line-height: var(--type-caption-leading); }
+.fx-here__cap { color: var(--color-text-faint); font-size: var(--type-caption-size); line-height: var(--type-caption-leading); }
 .fx-here__apt { display: flex; align-items: baseline; gap: var(--space-2); min-width: 0; color: var(--color-text-muted); font-size: var(--type-body-size); line-height: var(--type-title-sm-leading); }
 .fx-here__apt b { color: var(--color-text); font-family: var(--font-mono); font-size: var(--type-title-sm-size); font-weight: var(--weight-semibold); }
-.fx-here__src { max-width: var(--width-tile-min); text-align: right; }
-.fx-here__src b { display: block; color: var(--color-text-muted); font-weight: var(--weight-medium); }
-.fx-here__src[data-old] { color: var(--color-status-mismatch-fg); }
 .fx-here__warn {
   grid-column: 1 / -1; display: flex; align-items: flex-start; gap: var(--space-2); margin: 0; padding: var(--space-1) var(--space-3);
   border: var(--border-width) solid var(--color-status-mismatch-border); border-radius: var(--radius-md);
@@ -372,6 +371,12 @@
 }
 .fx-here__warn .wp-icon { flex: none; width: var(--icon-size-sm); height: var(--icon-size-sm); }
 .fx-here__warn b { font-family: var(--font-mono); font-weight: var(--weight-semibold); }
+/* The jumpseat, under the row: what wayPoint does or found, then the presses. */
+.fx-here__says { grid-column: 1 / -1; margin: 0; color: var(--color-text-muted); font-size: var(--type-label-size); line-height: var(--type-label-leading); }
+.fx-here__says b { color: var(--color-text); font-family: var(--font-mono); font-weight: var(--weight-semibold); }
+.fx-here__acts { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
+.fx-here > .wp-airport-field { grid-column: 1 / -1; }
+@media (max-width: 600px) { .fx-here__acts .wp-button { min-height: var(--hit-min); } }
 .fx-route__warn { display: inline-flex; align-items: center; gap: var(--space-1); color: var(--color-status-mismatch-fg); font-size: var(--type-caption-size); line-height: var(--type-caption-leading); }
 .fx-route__warn .wp-icon { width: var(--icon-size-xs); height: var(--icon-size-xs); }
 .fx-go__sub[data-warn] { color: var(--color-status-mismatch-fg); }
@@ -571,7 +576,7 @@ button.fx-step__row:hover { background: var(--color-surface-hover); }
 .fx-step[data-tone="failed"] > .fx-step__row > .fx-step__word { color: var(--color-danger-fg); }
 .fx-step[data-tone="failed"] > .fx-step__row > .fx-step__mark { border-color: transparent; background: var(--color-danger-solid); color: var(--color-text-on-danger); }
 .fx-step[data-tone="done"] { background: var(--color-status-ok-bg); border-color: var(--color-status-ok-border); }
-.fx-step__say { margin: 0; font-size: var(--type-body-lg-size); line-height: var(--type-body-lg-leading); text-wrap: pretty; }
+.fx-step__say { margin: 0; color: inherit; font-size: var(--type-body-lg-size); line-height: var(--type-body-lg-leading); text-wrap: pretty; }
 .fx-step__say b { font-family: var(--font-mono); font-weight: var(--weight-semibold); }
 .fx-step__do { position: relative; display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); }
 .fx-step__do .wp-button, .fx-foot .wp-button { font-size: var(--type-body-lg-size); }

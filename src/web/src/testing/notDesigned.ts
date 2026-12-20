@@ -52,6 +52,7 @@ export const notDesigned: NotDesigned[] = [
   { frames: ['04 f26 vatsim', '04 f29 vatsim', '05 f1 vatsim', '05 f3 vatsim', '05 f5 vatsim', '05 f6 vatsim', '05 f8 vatsim'], selector: '.wp-flight-header__id > button', kind: 'added', reason: 'Owner statement 52: Track on VATSIM Radar while VATSIM says online; no frame draws it.' },
   { frames: ['05 f1 plan', '05 f2 plan', '05 f3 plan', '05 f5 plan', '05 f6 plan', '05 f7 plan', '05 f1 vatsim', '05 f3 vatsim', '05 f5 vatsim', '05 f6 vatsim'],
     selector: '.wp-flight-header__id > a', kind: 'added', reason: 'Charts (1.0.6): the route in Navigraph Charts; the frames are older.' },
+  { frames: ['04 f10 vatsim', '04 f29 vatsim', '05 f1 vatsim', '05 f3 vatsim', '05 f5 vatsim', '05 f6 vatsim', '05 f8 vatsim'], selector: '.wp-read-line', kind: 'added', reason: 'Plan 1.0.8, 4.3: when VATSIM was last read. Drawn in the gallery (Read line); the frames are older.' },
   { frames: ['12 f11'], selector: '.wp-logbook__num > small', kind: 'data', reason: 'A unit stands beside a number that is told.' },
   { frames: ['12 f9'], selector: '.wp-legend__swatch > .wp-chart__best', kind: 'data', reason: 'The newer plan mark stands only when one was read.' },
   { frames: ['12 f9'], selector: '.wp-legend__swatch > .wp-chart__seg', kind: 'data', reason: 'A swatch for each piece the evening has.' },

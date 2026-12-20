@@ -107,7 +107,7 @@ public sealed class FilingWindow(IPageWindowHost host, TimeProvider clock, Func<
             if (_running != running) return;
             _running = null;
             running.Stop.Cancel();
-            if (end != PageEnd.NotAvailable && running.Steps is not null) running.Job.Told.Step(new(FilingAt.Closed));
+            if (end != PageEnd.NotAvailable && running.Steps is not null) running.Job.Told.Step(end == PageEnd.Limited ? new(FilingAt.Limited, Shown: host.Until(running.Start)?.Words) : new(FilingAt.Closed));
         }
         if (end == PageEnd.NotAvailable)
         {

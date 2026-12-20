@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { after, test } from 'node:test';
 import { askQueue } from './asks.ts';
 import { runRows, together, withoutPress } from './dispatchRun.ts';
-import { CANT_TELL, chainProgress } from './flyModel.ts';
+import { chainProgress } from './flyModel.ts';
 import { doneWords, missingWords, rowSays, type RowSays } from './startRun.ts';
 import type { PlanAsk, Snapshot, Starting, StartingTool } from './state.ts';
 import { act, close, render, type Page } from './testing/dom.ts';
@@ -90,10 +90,10 @@ test('the values that differ stand side by side, with one press', () => {
 
 test("at wayPoint's own limit the step waits with a clock, says when, and has no filled button", () => {
   const s = asking(during('vamsys-submit', 'filing'), 'submitFiling', {
-    window: 'limited', until: '2026-01-10T10:20:00Z', line: 'wayPoint files by itself at 10:20Z. It has asked myVATSIM as often as it may for now.',
+    window: 'limited', until: '2026-01-10T10:20:00Z', line: 'wayPoint has asked myVATSIM 10 times this hour, which is its own limit. It can ask again at 10:20Z. Then wayPoint files by itself.',
   });
   const page = render(s);
-  assert.match(say(page), /files by itself at 10:20Z/);
+  assert.match(say(page), /ask again at 10:20Z\. Then wayPoint files by itself/);
   assert.ok(page.find('.fx-step[data-state="limited"]'));
   assert.deepEqual(filled(page), []);
   assert.match(page.text('.fx-ways'), /File it myself/);
@@ -228,7 +228,7 @@ test('every state of an app has one mark on the left and one word on the right',
   assert.deepEqual(said(row({ state: 'running', hasOptions: true })), ['ok', 'Started']);
   assert.deepEqual(said(row({ state: 'starting' })), ['loader', 'Starting']);
   assert.deepEqual(said(row({ state: 'withSim' })), ['hourglass', 'Starts with the sim']);
-  assert.deepEqual(said(row({ state: 'cantTell' })), ['unknown', "Can't tell"]);
+  assert.deepEqual(said(row({ state: 'cantTell' })), ['unknown', 'Not known']);
   assert.deepEqual(said(row({ state: 'left', why: 'gone' })), ['stopped', 'Closed']);
   assert.deepEqual(said(row({ state: 'left', why: 'off' })), ['stopped', 'Not started']);
   assert.deepEqual(said(row({ state: 'didntStart', why: 'noFile' })), ['failed', "Didn't start: wayPoint can't find its file"]);
@@ -256,7 +256,7 @@ test('GSX and Any2GSX have their mark too', () => {
   assert.deepEqual(beside('withSim'), ['hourglass', 'Starts with the sim|GSX, Any2GSX']);
   assert.deepEqual(beside('running'), ['ok', 'Running|GSX, Any2GSX']);
   assert.deepEqual(beside('notRunning'), ['stopped', 'Not running|GSX, Any2GSX']);
-  assert.deepEqual(beside('cantTell'), ['unknown', "Can't tell|GSX, Any2GSX"]);
+  assert.deepEqual(beside('cantTell'), ['unknown', 'Not known|GSX, Any2GSX']);
 });
 
 test('the Start step says how many ran before', () => {
@@ -448,8 +448,8 @@ test('a value that can not be read is never guessed on the ticket', () => {
   s.flight!.plan = { ...s.flight!.plan!, paxCount: null, initialAltitudeFt: null };
   const page = render(s);
   const facts = Object.fromEntries(page.all('.fx-facts > div').map((d) => [d.querySelector('dt')!.textContent, d.querySelector('dd')!.textContent]));
-  assert.equal(facts.Passengers, CANT_TELL);
-  assert.equal(facts.Level, CANT_TELL);
+  assert.equal(facts.Passengers, 'Not on the plan');
+  assert.equal(facts.Level, 'Not on the plan');
   assert.match(page.text('.fx-source'), /^From your plan, read \d\d:\d\dZ\./);
   page.unmount();
 });

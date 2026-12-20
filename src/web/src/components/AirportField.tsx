@@ -89,7 +89,7 @@ export function AirportField({ id, label, value, typing, write, set, flights, no
     if (code && held === undefined) lookUp(code).then((found) => { if (found && now.current === next) write({ text: next, code }); }, () => {});
   };
   const unknown = (said: string) => (asCode(said) ? `wayPoint doesn't know ${asCode(said)}.` : `No airport matches “${said}”.`);
-  const silent = "Can't tell: wayPoint isn't answering.";
+  const silent = "No airport names: wayPoint isn't answering.";
   /** The field is left, or Enter pressed: what the text names is taken, anything else is said. */
   const commit = async () => {
     setShut(true);

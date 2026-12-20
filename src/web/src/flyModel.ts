@@ -1,12 +1,12 @@
 // Fly as a boarding pass: the words of the list's rows, the aircraft list, the chain of what Dispatch does and how far
 // it has got. Pure: the screen holds only what was picked and typed.
+import { readingWords } from './reading.ts';
 import type { AirlineIdentity, FleetRow, FlightRow, FlownRoute, MadePlan, OfferedAircraft, PlanAsk, Snapshot } from './state.ts';
+import { readTime } from './events.ts';
 import { clock } from './startFields.ts';
 import { isAirline, isOnline, hasPlan, shortDate, simComing, type ScenarioId } from './viewModel.ts';
 import { fold } from './airlineRows.ts';
 import { doneWords, heldWords, missingWords, runHalted, runShort, runShown } from './startRun.ts';
-
-export const CANT_TELL = 'can’t tell';
 
 /** "2 h 09" from minutes; null stays null. */
 export function hoursWords(minutes: number | null | undefined): string | null {
@@ -35,7 +35,7 @@ export function simAirport(snapshot: Snapshot): string | null {
 /** When the airline's site was read, and that it may be old after half a day. */
 export function readWords(readAt: string, now: string): { words: string; old: boolean } {
   const hours = (Date.parse(now) - Date.parse(readAt)) / 3_600_000;
-  if (hours < 12) return { words: `read ${clock(readAt)}Z`, old: false };
+  if (hours < 12) return { words: `read ${readTime(readAt, now)}`, old: false };
   const days = Math.floor(hours / 24);
   return { words: `read ${days ? `${days} ${days === 1 ? 'day' : 'days'}` : `${Math.floor(hours)} h`} ago, may be old`, old: true };
 }
@@ -50,7 +50,7 @@ export const airlineName = (identity: AirlineIdentity | null | undefined) => ide
 export const rowAirline = (row: FlightRow, identity: AirlineIdentity | null | undefined) => row.operator ?? airlineName(identity);
 
 export function airlineMeta(row: FlightRow, identity: AirlineIdentity | null | undefined): string {
-  return [row.callsign ?? CANT_TELL, rowAirline(row, identity), row.types.join(', ') || null, row.today === false ? row.days : null]
+  return [row.callsign ?? 'no callsign listed', rowAirline(row, identity), row.types.join(', ') || null, row.today === false ? row.days : null]
     .filter(Boolean).join(' · ');
 }
 
@@ -101,8 +101,8 @@ export interface AircraftGroup { title: string; note: string | null; choices: Ai
 const byType = (choices: AircraftChoice[], note: (type: string | null) => string | null): AircraftGroup[] => {
   const groups = new Map<string, AircraftGroup>();
   for (const c of choices) {
-    const key = c.type ?? CANT_TELL;
-    if (!groups.has(key)) groups.set(key, { title: c.type ?? `Type ${CANT_TELL}`, note: note(c.type), choices: [] });
+    const key = c.type ?? 'Type not known';
+    if (!groups.has(key)) groups.set(key, { title: key, note: note(c.type), choices: [] });
     groups.get(key)!.choices.push(c);
   }
   return [...groups.values()];
@@ -243,14 +243,14 @@ export function chainProgress(snapshot: Snapshot, startTools: string): ChainStep
         if (w === 'waiting') return { ...s, state: 'needs', tool: 'Needs you' };
         if (w === 'stopped') return { ...s, state: 'needs', tool: snapshot.setup.bookForMe ? 'Stopped' : 'Needs you' };
         if (!open(making)) return s;
-        return flight.planRead?.state === 'checking' ? { ...s, state: 'working', tool: 'Reading your plan…' } : { ...s, state: 'needs', tool: 'Yours to make' };
+        return flight.planRead?.state === 'checking' ? { ...s, state: 'working', tool: readingWords('plan') } : { ...s, state: 'needs', tool: 'Yours to make' };
       }
       case 'plan':
         if (planned) return { ...s, state: 'done', tool: flight.plan ? 'Plan read' : 'Done' };
         if (making?.state === 'skipped') return { ...s, state: 'off', tool: 'Skipped' };
         if (isAirline(scenario) && making?.window !== 'booked') return s;
         if (!open(making)) return s;
-        if (flight.planRead?.state === 'checking') return { ...s, state: 'working', tool: 'Reading your plan…' };
+        if (flight.planRead?.state === 'checking') return { ...s, state: 'working', tool: readingWords('plan') };
         if (isAirline(scenario) || making?.window === 'working') return { ...s, state: 'working', tool: 'Making the plan…' };
         // Generate is the pilot's to press, or the window waits for them.
         return { ...s, state: 'needs', tool: inBrowser ? 'Generate in your browser' : 'Needs you' };

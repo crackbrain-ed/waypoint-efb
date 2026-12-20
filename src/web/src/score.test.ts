@@ -54,7 +54,7 @@ test('parts only and nothing measurable say so', () => {
   d.type = { name: null, number: 2 };
   assert.match(scorePanel(d, d.landing!).from, /This is your second on this type\.$/);
   const flight = scorePanel(d, d.flight!);
-  assert.equal(flight.number, "Can't tell");
+  assert.equal(flight.number, 'No score');
   assert.equal(flight.from, 'None of the 4 parts could be measured.');
   assert.equal(flight.quiet, true);
 });
@@ -159,7 +159,7 @@ test('the verdicts say what was looked at, and why where they can\'t', () => {
     gate.checks = gate.checks.map((c) => ({ ...c, ok: null, reason: c.id === 'path' ? 'noGlideSlope' : 'gap' }));
   }
   const [unknown] = verdicts(d);
-  assert.equal(unknown.heading, "1,000 ft: can't tell");
+  assert.equal(unknown.heading, "1,000 ft: not judged");
   assert.equal(unknown.rows[0].text, "Can't tell: the recording has a gap");
   assert.equal(unknown.rows[3].text, "Against the path: can't tell. No glide path signal was received.");
 });

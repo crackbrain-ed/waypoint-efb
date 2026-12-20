@@ -126,7 +126,7 @@ export function events(
       continue;
     }
     if (e.missed) {
-      e.words = "can't tell";
+      e.words = 'not recorded';
       continue;
     }
     e.at = e.plan + delay;
@@ -196,4 +196,4 @@ export function planDrawing(
 export const eventTime = (e: PlanEvent) => (e.missed ? '' : formatTime(new Date(e.at).toISOString()));
 
 export const eventProbe = (name: string, e: PlanEvent) =>
-  `${name}: plan ${formatTime(new Date(e.plan).toISOString())}, ${e.missed ? "actual can't tell" : `${e.passed ? 'actual' : 'now expected'} ${eventTime(e)}`}`;
+  `${name}: plan ${formatTime(new Date(e.plan).toISOString())}, ${e.missed ? 'actual not recorded' : `${e.passed ? 'actual' : 'now expected'} ${eventTime(e)}`}`;

@@ -624,7 +624,7 @@ public sealed partial class PlanFlow
                 ? a.OfpId.ToString(CultureInfo.InvariantCulture) : null;
             if (held is not null && held != _picked.RequestId) return new("any2GsxOther", "Any2GSX holds another plan");
             if (Newer) return new("cantTell", "Can't tell: SimBrief has a newer plan for this flight");
-            return held is not null || _readWorked ? new("current", "Plan is current") : new("cantTell", "Can't tell");
+            return held is not null || _readWorked ? new("current", "Plan is current") : new("cantTell", "Plan not read again yet");
         }
     }
 
@@ -780,7 +780,7 @@ public sealed partial class PlanFlow
                 3 => new("unavailable", "Bypassed in GSX"),
                 4 => new("running", "Requested in GSX"),
                 5 => new("running", $"{running} in GSX"),
-                _ => new("cantTell", "Can't tell"),
+                _ => new("cantTell", "GSX state not known"),
             };
         }
         var boarding = Item(_boardingState, _boardingDone, "Boarding", "Boarding done");

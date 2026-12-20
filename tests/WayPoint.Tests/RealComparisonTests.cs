@@ -24,7 +24,7 @@ public sealed class RealComparisonTests
     }
 
     [Fact]
-    public void Each_topic_says_both_sides_and_a_missing_side_reads_cant_tell()
+    public void Each_topic_says_both_sides_and_a_missing_side_is_named()
     {
         var track = new[] { P(0, 0), P(10, 20000), P(50, 20000), P(60, 100) };
         var made = RealComparison.Make(new FlownFacts(92, 500, 11, 9, "27R", "09"), Full, track, T);
@@ -32,7 +32,7 @@ public sealed class RealComparisonTests
         Assert.Equal("In the air: yours 92 min, the real flight 90 min.", made.Lines[0].Words);
         Assert.Equal("Distance flown: yours 500 nm, the real flight 500 nm.", made.Lines[1].Words);
         var none = RealComparison.Make(new FlownFacts(null, null, null, null, null, null), null, null, T);
-        Assert.All(none.Lines.Where(l => l.Topic != "runway"), l => Assert.Contains("can't tell on either side", l.Words));
+        Assert.All(none.Lines.Where(l => l.Topic != "runway"), l => Assert.EndsWith("yours not recorded, the real flight's not known.", l.Words));
     }
 
     [Fact]

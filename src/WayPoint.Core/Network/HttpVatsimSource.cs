@@ -38,7 +38,7 @@ public sealed class HttpVatsimSource(HttpClient http, string version, TimeProvid
         if (_feed is null)
         {
             var status = await Get(new Uri($"https://{StatusHost}/status.json"), FeedAddress, ct);
-            if (status is VatsimRead<Uri>.NoAnswer no) return new VatsimRead<NetworkFeed>.NoAnswer(no.Why);
+            if (status is VatsimRead<Uri>.NoAnswer no) return new VatsimRead<NetworkFeed>.NoAnswer(no.Why, no.Held);
             _feed = ((VatsimRead<Uri>.Got)status).Value;
         }
         // Made anew every 15 seconds: a younger one is the same.
@@ -86,7 +86,7 @@ public sealed class HttpVatsimSource(HttpClient http, string version, TimeProvid
 
     private async Task<VatsimRead<T>> Get<T>(Uri address, Func<string, T?> parse, CancellationToken ct, int most = MaxBytes) where T : class
     {
-        static VatsimRead<T> No(NoAnswerReason why) => new VatsimRead<T>.NoAnswer(why);
+        static VatsimRead<T> No(NoAnswerReason why, OutsideHold? by = null) => new VatsimRead<T>.NoAnswer(why, by);
         using var limit = CancellationTokenSource.CreateLinkedTokenSource(ct);
         limit.CancelAfter(Timeout);
         try
@@ -94,6 +94,7 @@ public sealed class HttpVatsimSource(HttpClient http, string version, TimeProvid
             using var request = new HttpRequestMessage(HttpMethod.Get, address);
             request.Headers.UserAgent.Add(new ProductInfoHeaderValue("wayPoint", version));
             using var response = await http.SendAsync(request, HttpCompletionOption.ResponseHeadersRead, limit.Token);
+            if (OutsideCalls.HeldBy(request) is { } by) return No(NoAnswerReason.Refused, by);
             if ((int)response.StatusCode is 403 or 429) return No(NoAnswerReason.Refused);
             if ((int)response.StatusCode != 200 || response.Content.Headers.ContentLength > most) return No(NoAnswerReason.BadAnswer);
             using var body = await response.Content.ReadAsStreamAsync(limit.Token);
@@ -108,8 +109,8 @@ public sealed class HttpVatsimSource(HttpClient http, string version, TimeProvid
                 ? new VatsimRead<T>.Got(value, _clock.GetUtcNow()) : No(NoAnswerReason.BadAnswer);
         }
         catch (OperationCanceledException) when (!ct.IsCancellationRequested) { return No(NoAnswerReason.Timeout); }
-        // wayPoint's own limit: the readers stay away as after a refusal of VATSIM's.
-        catch (OutsideLimitException) { return No(NoAnswerReason.Refused); }
+        // wayPoint's own limit: the readers stay away as after a refusal of VATSIM's, and say whose it is.
+        catch (OutsideLimitException e) { return No(NoAnswerReason.Refused, e.Hold); }
         catch (Exception e) when (e is HttpRequestException or IOException) { return No(NoAnswerReason.Unreachable); }
     }
 }

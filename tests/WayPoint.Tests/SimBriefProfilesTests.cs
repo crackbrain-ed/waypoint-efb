@@ -52,6 +52,21 @@ public sealed class SimBriefProfilesTests : IDisposable
         Assert.Contains(jets, p => p.Id == "30_3001");
     }
 
+    [Fact]
+    public async Task A_press_reads_a_young_list_again_and_one_that_fails_keeps_the_copy_and_its_time()
+    {
+        var shelf = Shelf();
+        var read = (await shelf.ReadAsync(default)).ReadAt;
+        _clock.Advance(TimeSpan.FromMinutes(5));
+        Assert.Equal((read, 1), ((await shelf.ReadAsync(default)).ReadAt, _source.Reads));
+        var again = await shelf.ReadAsync(default, again: true);
+        Assert.Equal((_clock.GetUtcNow(), true, 2), (again.ReadAt, again.Answered, _source.Reads));
+        _source.Text = null;
+        _clock.Advance(TimeSpan.FromMinutes(5));
+        var failed = await shelf.ReadAsync(default, again: true);
+        Assert.Equal((again.ReadAt, false, again.All.Count, 3), (failed.ReadAt, failed.Answered, failed.All.Count, _source.Reads));
+    }
+
     [Theory]
     [InlineData("")]
     [InlineData("not json")]
@@ -63,7 +78,7 @@ public sealed class SimBriefProfilesTests : IDisposable
         Assert.Null(ProfileCatalogue.Parse(text));
         _source.Text = text;
         var kept = await Shelf().ReadAsync(default);
-        Assert.False(kept.Read);
+        Assert.Null(kept.ReadAt);
         Assert.Empty(kept.All);
         Assert.False(File.Exists(Cache));
     }
@@ -72,7 +87,7 @@ public sealed class SimBriefProfilesTests : IDisposable
     public async Task It_is_fetched_once_a_day_and_a_restart_uses_the_copy()
     {
         var shelf = Shelf();
-        Assert.True((await shelf.ReadAsync(default)).Read);
+        Assert.NotNull((await shelf.ReadAsync(default)).ReadAt);
         await shelf.ReadAsync(default);
         _clock.Advance(TimeSpan.FromHours(23));
         Assert.NotEmpty((await Shelf().ReadAsync(default)).All);
@@ -93,7 +108,7 @@ public sealed class SimBriefProfilesTests : IDisposable
             var shelf = Shelf();
             var before = _source.Reads;
             var kept = await shelf.ReadAsync(default);
-            Assert.Equal((true, 22), (kept.Read, kept.All.Count));
+            Assert.Equal((true, 22), (kept.ReadAt is not null, kept.All.Count));
             await shelf.ReadAsync(default);
             Assert.Equal(before + 1, _source.Reads);
             _clock.Advance(ProfileShelf.RetryAfter);
@@ -106,10 +121,10 @@ public sealed class SimBriefProfilesTests : IDisposable
     public async Task Without_an_answer_and_without_a_copy_it_cannot_be_read()
     {
         _source.Text = null;
-        Assert.False((await Shelf().ReadAsync(default)).Read);
+        Assert.Null((await Shelf().ReadAsync(default)).ReadAt);
         // A damaged copy is no copy.
         File.WriteAllText(Cache, "{\"at\":\"2026-01-10T10:00:00Z\",\"profiles\":[{\"id\":\"../x\"}]}");
-        Assert.False((await Shelf().ReadAsync(default)).Read);
+        Assert.Null((await Shelf().ReadAsync(default)).ReadAt);
     }
 
     private static StartRemembered Sent(string registration, string type, string? profile) =>

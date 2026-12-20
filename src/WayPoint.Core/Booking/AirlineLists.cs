@@ -30,6 +30,9 @@ public sealed record AirlineListsView(string Version, ListsAt At, DateTimeOffset
     /// <summary>With <see cref="ListsAt.Limited"/>: what to say, with the time vAMSYS may be read again.</summary>
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
     public string? Limit { get; init; }
+    /// <summary>How long that still is.</summary>
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public int? LimitSeconds { get; init; }
 }
 
 public sealed record RawRow(string To, string? From, string? Flight, string? Operator, string? Types, string? Departs, string? Arrives,
@@ -47,6 +50,10 @@ public sealed record ListLook(bool Ready, double Origin, string Path, bool SignI
     public string? Chosen { get; init; }
     /// <summary>How many airlines the choice page offers; null away from it.</summary>
     public int? Choices { get; init; }
+    /// <summary>The pilot's username at this airline. Personal: for comparing in memory, never logged, stored or shown.</summary>
+    public string? Pilot { get; init; }
+    /// <summary>Not the username, also where a look ends up in a text.</summary>
+    public override string ToString() => $"{nameof(ListLook)} {Path}";
 }
 
 public abstract record ListNext

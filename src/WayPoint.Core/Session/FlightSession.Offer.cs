@@ -23,8 +23,12 @@ public sealed partial class FlightSession
 
     private PlanLook? _planLook;
 
-    /// <summary>What became of the last press of "Check SimBrief for a plan": null before one.</summary>
-    public void PlanLooked(PlanLook? look, PlanSummary? plan) => (_planLook, _latestPlan) = (look, plan is null ? null : PlanOffer.Of(plan));
+    /// <summary>What became of the last press of "Check SimBrief for a plan": null before one. A plan read before stays, with its time, until another is.</summary>
+    public void PlanLooked(PlanLook? look, PlanSummary? plan)
+    {
+        if (look is null || plan is not null) _latestPlan = plan is null ? null : PlanOffer.Of(plan);
+        _planLook = look is null ? null : look with { ReadAt = look.ReadAt ?? _planLook?.ReadAt };
+    }
 
     /// <summary>From the logbook as it is held: worked out again only when it or the suggested From changed.</summary>
     private IReadOnlyList<FlownRoute> FlownOffer(string? from)
