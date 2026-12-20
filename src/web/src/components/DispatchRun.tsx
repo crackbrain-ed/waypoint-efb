@@ -16,6 +16,7 @@ import { ChartsButton, chartsOf } from './ChartsButton.tsx';
 import { departureAt, Unknown } from './DispatchPass.tsx';
 import { Icon } from './Icon.tsx';
 import { usePlanAsk } from './PlanAskBar.tsx';
+import { Reading, Status } from './Reading.tsx';
 import { usePhone } from './ScenarioCards.tsx';
 import { besideSays, simRow } from './StartingRun.tsx';
 import { Apt, PassEvents } from './StartScreen.tsx';
@@ -153,7 +154,7 @@ function Flight({ snapshot, busy, post, onRecord, onFlows, loadEvents = listCall
       {twin && !twin.words.includes(CANT_TELL) && <p className="fx-pass__twin">{twin.words}{twin.attribution && <small>{twin.attribution}</small>}</p>}
       {plan && (
         <p className="fx-source">From your plan, read {shortTime(plan.pickedAt)}Z.
-          <button type="button" className="fx-quiet" disabled={busy || reading} onClick={() => post({ type: 'read' })}>{reading ? 'Reading your plan' : 'Read the plan again'}</button>
+          <button type="button" className="fx-quiet" disabled={busy || reading} aria-busy={reading || undefined} onClick={() => post({ type: 'read' })}>{reading ? <Reading id="plan" inside /> : 'Read the plan again'}</button>
         </p>
       )}
     </div>
@@ -207,7 +208,7 @@ function Step({ row, before, unfolded, onUnfold, ...props }: RunProps & { row: R
   );
 }
 
-const Say = ({ children }: { children: ReactNode }) => (children ? <p className="fx-step__say" role="status">{children}</p> : null);
+const Say = ({ reads, children }: { reads?: boolean; children: ReactNode }) => (children ? <Status reads={reads} className="fx-step__say">{children}</Status> : null);
 
 /** An ask in its step: the bar's own line and presses, the filled one first. */
 function AskBody({ item, snapshot, busy, lost, post, onCopy, onFront }: RunProps & { item: AskItem }) {
@@ -238,7 +239,7 @@ function AskBody({ item, snapshot, busy, lost, post, onCopy, onFront }: RunProps
   return (
     <>
       {/* The title is told only where it says more than the step's name does: it names the one of the programs. */}
-      <Say>{[ask.stalled || ask.inRest || ask.anyway !== undefined ? `${item.title}.` : null, says.when, line].filter(Boolean).join(' ')}</Say>
+      <Say reads={says.reads}>{[ask.stalled || ask.inRest || ask.anyway !== undefined ? `${item.title}.` : null, says.when, line].filter(Boolean).join(' ')}</Say>
       {says.remind && <p className="fx-step__note">{says.remind}</p>}
       {says.copies && <CopyList facts={says.copies.map(([name, value]) => [name, value, value])} onCopy={onCopy} />}
       <Presses says={says} />

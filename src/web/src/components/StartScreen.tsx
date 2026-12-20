@@ -8,6 +8,7 @@ import {
   planElsewhere, planMeta, pressWords, pressed, readWords, rowAirline, type AircraftChoice, type AircraftGroup, type ChainStep,
 } from '../flyModel.ts';
 import { jumpseatOver, jumpseatSays, type JumpseatPress } from '../jumpseat.ts';
+import { readingWords } from '../reading.ts';
 import type { ListsAt, MadePlan, ProfileChoice, ProfilesView, SessionSite, Snapshot } from '../state.ts';
 import { cleanCallsign, cleanDeparture, cleanRegistration, inWords, minutesFrom, type StartDraft, type TypedEnd } from '../startFields.ts';
 import { bookLine, flyLines, hints } from '../tips.ts';
@@ -27,12 +28,13 @@ import { StartHeader } from './Header.tsx';
 import { Hint } from './Tip.tsx';
 import { Icon } from './Icon.tsx';
 import { NavRail } from './NavRail.tsx';
+import { Reading, Ring, Status } from './Reading.tsx';
 import { RecentFlights } from './RecentFlights.tsx';
 import { ScenarioCards, useNarrow } from './ScenarioCards.tsx';
 import { Select } from './Select.tsx';
 
 const listWords: Partial<Record<ListsAt, string>> = {
-  reading: 'Reading your flights in vAMSYS.',
+  reading: readingWords('flights'),
   none: 'Not read yet.',
   chooseAirline: 'vAMSYS asks which airline.',
   robotCheck: 'vAMSYS asks whether you are a person.',
@@ -97,14 +99,14 @@ export function PassEvents({ lines }: { lines: PassLine[] }) {
   );
 }
 
-/** A quiet row: Connect vAMSYS, or where the reading stands, with the one press that helps. */
+/** A quiet row: Connect vAMSYS, or where the reading stands, with the one press that helps. Without an icon wayPoint reads. */
 function QuietRow({ icon, title, line, press, children }: {
-  icon: string; title: string; line: string; press?: { words: string; onPress: () => void } | null; children?: ReactNode;
+  icon: string | null; title: string; line: string; press?: { words: string; onPress: () => void } | null; children?: ReactNode;
 }) {
   return (
     <li>
       <div className="fx-row fx-row--quiet fx-row--connect" role="status">
-        <Icon name={icon} />
+        {icon ? <Icon name={icon} /> : <Ring />}
         <span className="fx-row__main"><span>{title}</span><span className="fx-row__meta">{line}</span></span>
         {press ? <button type="button" className="wp-button wp-button--sm" onClick={press.onPress}>{press.words}</button> : children ?? <span />}
       </div>
@@ -113,8 +115,8 @@ function QuietRow({ icon, title, line, press, children }: {
 }
 
 /** One list of aircraft: registration and type together. */
-function AircraftList({ label, groups, chosen, reading, note, pick, children }: {
-  label: string; groups: AircraftGroup[]; chosen: string; reading: string | null; note: string; pick: (c: AircraftChoice) => void; children?: ReactNode;
+function AircraftList({ label, groups, chosen, reads, says, note, pick, children }: {
+  label: string; groups: AircraftGroup[]; chosen: string; reads: boolean; says: string | null; note: string; pick: (c: AircraftChoice) => void; children?: ReactNode;
 }) {
   const [text, setText] = useState('');
   const shown = filterGroups(groups, text);
@@ -123,7 +125,7 @@ function AircraftList({ label, groups, chosen, reading, note, pick, children }: 
       <label className="fx-find"><Icon name="search" />
         <input type="text" placeholder="Registration or type" aria-label="Find an aircraft" value={text} autoFocus onChange={(e) => setText(e.target.value)} />
       </label>
-      {reading && <p className="fx-acpick__note" role="status">{reading}</p>}
+      {says && <Status reads={reads} className="fx-acpick__note">{says}</Status>}
       <div role="radiogroup" aria-label="Aircraft">
         {shown.map((g) => (
           <div key={g.title}>
@@ -136,7 +138,7 @@ function AircraftList({ label, groups, chosen, reading, note, pick, children }: 
             ))}
           </div>
         ))}
-        {!reading && shown.length === 0 && <p className="fx-acpick__note">No aircraft matches.</p>}
+        {!says && shown.length === 0 && <p className="fx-acpick__note">No aircraft matches.</p>}
       </div>
       {children}
       <p className="fx-acpick__note">{note}</p>
@@ -284,7 +286,7 @@ function HereRow({ fly, snapshot }: { fly: Fly; snapshot: Snapshot }) {
       {here && read
         ? <span className="fx-here__src" data-old={read.old || undefined}><b>from vAMSYS</b>{read.words}</span>
         : fly.unread && <button type="button" className="wp-button wp-button--sm" onClick={lists.again}>Read now</button>}
-      {said && <p className="fx-here__says" role="status"><Coded words={said.words} />{said.as}</p>}
+      {said && <Status reads={said.reads} className="fx-here__says"><Coded words={said.words} />{said.as}</Status>}
       {nowhere && !said && <p className="fx-here__says" role="status">wayPoint doesn't know where your aircraft stands. Type the airport.</p>}
       {jumpseatOver(jumpseat) && (elsewhere || offer) && (
         <p className="fx-here__warn" role="status"><Icon name="mismatch" /><span>vAMSYS has you at <b>{here}</b>. {
@@ -339,7 +341,7 @@ function AirlinePick({ fly, snapshot }: { fly: Fly; snapshot: Snapshot }) {
     : at === 'unreadable'
       ? <QuietRow icon="info" title={listWords[at]!} line="Do what the page asks, or read again." press={{ words: 'Read again', onPress: lists.again }} />
       : at === 'reading' || at === 'none' || at === 'noAnswer' || at === 'noWindow'
-        ? <QuietRow icon={at === 'reading' ? 'hourglass' : 'info'} title={listWords[at]!} line=""
+        ? <QuietRow icon={at === 'reading' ? null : 'info'} title={listWords[at]!} line=""
           press={at === 'reading' ? { words: 'Show the window', onPress: lists.show } : at === 'noWindow' || fly.unread ? null : { words: 'Read now', onPress: lists.again }} />
         : null;
   const several = !!identity?.choices && identity.choices > 1;
@@ -410,8 +412,8 @@ function OwnPick({ fly, snapshot }: { fly: Fly; snapshot: Snapshot }) {
             <h2 className="fx-book__title">Plan already made?</h2>
             <p role="status">{look?.state === 'failed' ? look.message ?? 'SimBrief gave no plan.' : 'wayPoint looks only when you press.'}</p>
           </div>
-          <button type="button" className="wp-button" disabled={look?.state === 'checking'} onClick={fly.checkPlan}>
-            {look?.state === 'checking' ? 'Reading your plan' : 'Check SimBrief for a plan'}
+          <button type="button" className="wp-button" disabled={look?.state === 'checking'} aria-busy={look?.state === 'checking' || undefined} onClick={fly.checkPlan}>
+            {look?.state === 'checking' ? <Reading id="plan" inside /> : 'Check SimBrief for a plan'}
           </button>
         </section>
       )}
@@ -607,7 +609,9 @@ export function StartScreen({ snapshot, lost, start, signIn, checkSessions, chec
   const figures = fleet?.figures;
   const byWords = figures && airline && (figures.passengers || figures.level)
     ? [figures.passengers && `${figures.passengers} pax`, level(figures.level)].filter(Boolean).join(' · ') : 'Load, level, fuel';
-  const fleetReading = fleet?.at === 'reading' || (airline && row && !fleet) ? 'Reading the aircraft vAMSYS allows on this flight.'
+  // Asked for and refused: what was said stands there, not the sign.
+  const fleetReads = fleet?.at === 'reading' || (airline && !!row && !fleet && !lists.problem);
+  const fleetSays = fleetReads ? readingWords('aircraft') : airline && row && !fleet ? lists.problem
     : fleet?.at === 'limited' ? lists.view?.limit ?? null : fleet && listWords[fleet.at] && fleet.at !== 'ready' ? listWords[fleet.at]! : null;
   const head = airline ? (row ? { code: row.callsign ?? CANT_TELL, line: rowAirline(row, identity) } : fly.listed ? { code: 'Airline flight', line: 'none picked' } : { code: 'vAMSYS flight', line: 'picked in vAMSYS' })
     : kind === 'free' ? { code: 'Free flight', line: 'no plan' }
@@ -708,7 +712,7 @@ export function StartScreen({ snapshot, lost, start, signIn, checkSessions, chec
                       {fly.otherAirline && <p className="fx-fact__note" role="status">{fly.otherAirline}</p>}
                       {open === 'aircraft' && !byPlan && (
                         <AircraftList label={`Aircraft for ${airline ? row?.callsign ?? 'this flight' : 'your flight'}`} groups={groups}
-                          chosen={registration} reading={airline ? fleetReading : null}
+                          chosen={registration} reads={airline && fleetReads} says={airline ? fleetSays : null}
                           note={airline ? `The aircraft ${row ? rowAirline(row, identity) : airlineName(identity)} allows on ${row?.callsign ?? 'this flight'}. One pick sets registration and type.`
                             : 'Your sim’s liveries and your SimBrief airframes. One pick sets registration and type.'}
                           pick={(c) => {
@@ -747,7 +751,7 @@ export function StartScreen({ snapshot, lost, start, signIn, checkSessions, chec
                               disabled={busy} onClick={() => setOpen(open === 'profile' ? null : 'profile')}>
                               {fly.profileName}<Icon name="chevron-down" />
                             </button>
-                          ) : <span className="fx-fact">{fly.profileName}</span>}
+                          ) : profiles.reading ? <Reading id="profiles" /> : <span className="fx-fact">{fly.profileName}</span>}
                         </dd>
                         {profiles.view?.state === 'cantRead' && <p className="fx-fact__note" role="status">SimBrief's profiles can't be read now.</p>}
                         {open === 'profile' && profiles.view && (

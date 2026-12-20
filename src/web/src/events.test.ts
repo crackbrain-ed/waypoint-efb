@@ -178,7 +178,7 @@ test('the words of the airline’s events are the plan’s', () => {
     ['robotCheck', 'vAMSYS asks whether you are a person.', ['window']],
     ['noWindow', "wayPoint can't open its window on this PC, so it can't read your airline's events.", ['open']],
   ];
-  for (const [at, words, presses] of all) assert.deepEqual(state({ at, ...none }), { words, presses }, at);
+  for (const [at, words, presses] of all) assert.deepEqual(state({ at, ...none }), { words, presses, ...(at === 'reading' ? { reads: true } : {}) }, at);
   assert.equal(state({ at: 'ready', ...none }, { name: null })!.words, 'Your airline has no events on now.');
   assert.deepEqual(state({}, { connected: false }), { words: "Connect vAMSYS to see your airline's events.", presses: ['connect'] });
   assert.deepEqual(state({}, { reads: false })!.presses, ['flows']);

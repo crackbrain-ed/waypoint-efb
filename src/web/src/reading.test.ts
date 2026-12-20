@@ -1,0 +1,227 @@
+// The reading sign: its sentences in one file, the ring with them, and that it goes when the read ends.
+import assert from 'node:assert/strict';
+import { readdirSync, readFileSync } from 'node:fs';
+import { after, test } from 'node:test';
+import type { ListCalls } from './answer.ts';
+import type { EventsView } from './events.ts';
+import { readingWords } from './reading.ts';
+import type { AirlineLists, HistoryState, ProfilesView, Snapshot } from './state.ts';
+import { airport } from './testing/airports.ts';
+import { act, close, createElement, createRoot, document, render, source, window, type Page } from './testing/dom.ts';
+import { load, type Name } from './testing/snapshots.ts';
+import { entry, planned } from './testing/start.ts';
+
+after(close);
+const { Reading } = await source('/src/components/Reading.tsx');
+const tick = () => act(async () => {});
+const ready: AirlineLists = JSON.parse(readFileSync(new URL('../../../tests/fixtures/airline/ready.json', import.meta.url), 'utf8'));
+
+/** What each ring on the page stands beside. Every ring is hidden, and no status stands inside another live region. */
+const signs = (page: Pick<Page, 'all'>) => {
+  assert.equal(page.all(':is([role="status"], [role="alert"], [aria-live]) [role="status"]').length, 0, 'a status inside a live region');
+  return page.all('.wp-reading__ring').map((ring) => {
+    assert.equal(ring.getAttribute('aria-hidden'), 'true');
+    const button = ring.closest('button');
+    if (button) assert.deepEqual([button.disabled, button.getAttribute('aria-busy')], [true, 'true']);
+    else assert.ok(ring.closest('[role="status"]'), ring.parentElement!.textContent!);
+    return ring.parentElement!.textContent;
+  });
+};
+
+test('every sentence of a read stands in reading.ts', () => {
+  // The programs on this PC, not a read: the row of Dispatch's start order (dispatchRun.test.ts).
+  const others = ["'Checking what runs'", "'Checking…'", "'Checking'", 'Looking...', 'Looking for your apps...', 'Reading your setup...'];
+  const files = ['', 'components/'].flatMap((folder) => readdirSync(new URL(`./${folder}`, import.meta.url))
+    .filter((f) => /\.tsx?$/.test(f) && !f.endsWith('.test.ts') && f !== 'reading.ts').map((f) => folder + f));
+  assert.ok(files.length > 100);
+  for (const file of files) {
+    let code = readFileSync(new URL(`./${file}`, import.meta.url), 'utf8').replace(/\/\*[\s\S]*?\*\/|(^|\s)\/\/.*$/gm, '').replace(/^import .*$/gm, '');
+    for (const words of others) code = code.replaceAll(words, '');
+    assert.equal(code.match(/(?<![<.\w] ?)\b(Reading|Checking|Looking)\b(?!\()[^\n]{0,40}/)?.[0], undefined, file);
+  }
+  for (const id of ['flights', 'events', 'history', 'plan'] as const) assert.match(readingWords(id), /^[^.]*…$/);
+});
+
+test('the sign is a polite status with a hidden ring and real words; inside a button it is the ring and the words alone', () => {
+  const host = document.body.appendChild(document.createElement('div'));
+  const root = createRoot(host);
+  act(() => root.render(createElement(Reading, { id: 'airlineEvents', of: 'Example Air' })));
+  assert.equal(host.innerHTML, '<p class="wp-reading" role="status"><span class="wp-reading__ring" aria-hidden="true"></span><span>Reading Example Air\'s events in vAMSYS…</span></p>');
+  act(() => root.render(createElement(Reading, { id: 'plan', inside: true })));
+  assert.equal(host.innerHTML, '<span class="wp-reading__ring" aria-hidden="true"></span>Reading your plan from SimBrief…');
+  act(() => root.unmount());
+  host.remove();
+});
+
+/** Fly for the airline, with its lists as this says them. */
+async function fly(calls: Partial<ListCalls>, change: (s: Snapshot) => void = () => {}) {
+  const snapshot = planned({ aircraft: [entry('X-EXMP', 'Example Twinjet')], from: { icao: 'XEXA', source: 'sim' } });
+  snapshot.setup = { ...snapshot.setup, airline: 'saved', vatsim: 'saved', featured: 'vamsysVatsim', bookForMe: true };
+  change(snapshot);
+  const answered = async () => ready;
+  const page = render(snapshot, { lists: { read: answered, view: answered, show: answered, choose: answered, ...calls } });
+  await tick();
+  return { page, snapshot };
+}
+
+test("the airline's flights: the sign while they are read, once for all snapshots, and gone whatever came of it", async () => {
+  let view: AirlineLists = { ...ready, at: 'reading', flights: [] };
+  const { page, snapshot } = await fly({ view: async () => view, read: async () => view });
+  assert.deepEqual(signs(page), ['Reading your flights in vAMSYS…Show the window']);
+  let told = 0;
+  const watch = new (window as unknown as { MutationObserver: typeof MutationObserver }).MutationObserver((m) => { told += m.length; });
+  watch.observe(page.find('.fx-row--connect'), { subtree: true, childList: true, characterData: true, attributes: true });
+  page.update({ ...structuredClone(snapshot), now: '2026-01-10T10:00:05Z' });
+  await tick();
+  assert.equal(told, 0);
+  watch.disconnect();
+  for (const at of ['noAnswer', 'unreadable', 'signedOut', 'ready'] as const) {
+    view = { ...ready, at, version: at };
+    page.update({ ...structuredClone(snapshot), lists: { version: at, at: null } });
+    await tick();
+    assert.deepEqual(signs(page), [], at);
+  }
+  page.unmount();
+  // wayPoint gave no answer at all: nothing is being read.
+  const refused = async () => { throw new Error('wayPoint is busy'); };
+  const { page: none } = await fly({ view: refused, read: refused });
+  assert.deepEqual(signs(none), []);
+  assert.match(none.text('.fx-here'), /Read now/);
+  none.unmount();
+});
+
+test("a flight's aircraft: the sign until they are there, and what was said when they are not", async () => {
+  const bare = async () => ({ ...ready, fleet: null });
+  const open = async (calls: Partial<ListCalls>) => {
+    const { page } = await fly({ view: bare, read: bare, ...calls });
+    page.click(page.find('.fx-list [role="radio"]'));
+    await tick();
+    if (page.all('#fly-aircraft-list').length === 0) page.click(page.find('[aria-controls="fly-aircraft-list"]'));
+    await tick();
+    return page;
+  };
+  const waits = await open({ aircraft: () => new Promise(() => {}) });
+  assert.deepEqual(signs(waits), ['Reading the aircraft vAMSYS allows on this flight…']);
+  waits.unmount();
+  const refused = await open({ aircraft: async () => { throw new Error('vAMSYS has changed.'); } });
+  assert.deepEqual(signs(refused), []);
+  assert.equal(refused.text('#fly-aircraft-list [role="status"]'), 'vAMSYS has changed.');
+  refused.unmount();
+});
+
+test('the events panel: one sign for the panel, the airline and VATSIM, each gone when its read ends', async () => {
+  const view: EventsView = {
+    now: '2026-01-10T10:05:00Z', airline: { at: 'reading', readAt: null, events: [] }, networkAt: 'none', networkReadAt: null, network: [], atc: {}, places: {},
+  };
+  let answer!: (v: EventsView) => void, refuse!: (e: Error) => void;
+  const { page } = await fly({
+    events: () => new Promise((done) => { answer = done; }), readEvents: async () => {}, readNetworkEvents: () => new Promise((_, no) => { refuse = no; }),
+  });
+  page.click('.fx-events');
+  await tick();
+  assert.deepEqual(signs(page), ['Reading events…']);
+  await act(async () => answer(view));
+  assert.deepEqual(signs(page), ["Reading Example Air's events in vAMSYS…"]);
+  page.click(page.all('.wp-events__acts button').find((b) => b.textContent === 'Read now')!);
+  await tick();
+  assert.deepEqual(signs(page), ["Reading Example Air's events in vAMSYS…", "Reading VATSIM's events…"]);
+  await act(async () => refuse(new Error("VATSIM's events could not be read.")));
+  await act(async () => answer({ ...view, airline: { ...view.airline, at: 'noAnswer' } }));
+  assert.deepEqual(signs(page), []);
+  page.unmount();
+});
+
+test('the jumpseat: the sign while wayPoint is at it or reads where the pilot is, and in no other state', async () => {
+  for (const [at, words] of [['working', 'Jumpseating to XEXB in vAMSYS…'], ['reading', 'Reading where vAMSYS has you…'],
+    ['noAnswer', 'wayPoint pressed Submit and vAMSYS has not answered. Reading where vAMSYS has you…'],
+    ['signedOut', null], ['robotCheck', null], ['done', null], ['notDone', null], ['unknown', null], ['notLoaded', null]] as const) {
+    const { page } = await fly({}, (s) => { s.jumpseat = { at, icao: 'XEXB' }; });
+    assert.deepEqual(signs(page), words ? [words] : [], at);
+    page.unmount();
+  }
+});
+
+test("Fly's own plan and profiles: the press is busy while SimBrief is read, and the profile says it is being read", async () => {
+  const snapshot = planned({ aircraft: [entry('X-EXMP', 'XTWN')], lastFlown: 'X-EXMP', from: { icao: 'XEXA', source: 'sim' }, planLook: { state: 'checking', message: null } });
+  let answer!: (v: ProfilesView) => void, refuse!: (e: Error) => void;
+  const draw = async () => {
+    const never = async () => { throw new Error('no'); };
+    const page = render(snapshot, { lists: { read: never, view: never, profiles: () => new Promise((yes, no) => { answer = yes; refuse = no; }) } });
+    await tick();
+    airport(page, '#fly-to', 'XEXB');
+    await tick();
+    return page;
+  };
+  const page = await draw();
+  assert.deepEqual(signs(page), ['Reading your plan from SimBrief…', "Reading SimBrief's profiles…"]);
+  await act(async () => answer({ state: 'cantRead', remembered: null, saved: [], listed: [] }));
+  page.update({ ...snapshot, offer: { ...snapshot.offer!, planLook: { state: 'failed', message: 'SimBrief did not answer.' } } });
+  assert.deepEqual(signs(page), []);
+  page.unmount();
+  const refused = await draw();
+  await act(async () => refuse(new Error('no')));
+  assert.deepEqual(signs(refused), ['Reading your plan from SimBrief…']);
+  refused.unmount();
+});
+
+const plan = 'Reading your plan from SimBrief…';
+/** A recorded flight, its plan being read or not. */
+const checking = (name: Name, state: 'checking' | 'failed') => {
+  const s = load(name);
+  Object.assign(s.flight!.planRead ??= { state, at: null, message: null } as never, { state, message: null });
+  return s;
+};
+
+test('the plan of a flight: in the ask, its press, the vital and the ticket, and nowhere once the read failed', () => {
+  for (const name of ['plan-make', 'plan-picked', 'starting-held-filing'] as Name[]) {
+    const page = render(checking(name, 'checking'));
+    const found = signs(page);
+    assert.ok(found.includes(plan), `${name}: ${found}`);
+    page.update(checking(name, 'failed'));
+    assert.deepEqual(signs(page), [], name);
+    page.unmount();
+  }
+});
+
+test("the booking and the filing keep the core's words, with the ring only while wayPoint works", () => {
+  for (const [name, id] of [['vamsys-window-working', 'makePlan'], ['vamsys-submit', 'submitFiling'], ['starting-held-booking', 'makePlan'], ['starting-held-filing', 'submitFiling'], ['vatsim-connect', 'connect']] as [Name, string][]) {
+    for (const at of ['working', 'waiting', 'stopped'] as const) {
+      const s = load(name);
+      const ask = s.flight!.asks!.find((a) => a.id === id)!;
+      Object.assign(ask, { window: at, line: 'These are the words of the core.' });
+      const page = render(s);
+      assert.deepEqual(signs(page), at === 'working' && id !== 'connect' ? ['These are the words of the core.'] : [], `${name} ${at}`);
+      page.unmount();
+    }
+  }
+});
+
+test('away from VATSIM: the sign while VATSIM is read for who is online and for the plan, and not after', () => {
+  const step = (at: 'checking' | 'lookingForPlan' | 'planUnread' | 'cantTellAtc') => {
+    const s = load('vatsim-cruise');
+    s.flight = { ...s.flight!, asks: [], away: { step: at, since: '2026-01-10T20:31:20+00:00', offline: false, callsign: 'XMP12', type: 'A320', here: null, online: null, observer: null,
+      squawk: null, mine: null, theirs: null, line: null, button: null, fileByHand: false, notSaved: false, byHand: false } };
+    return s;
+  };
+  const page = render(step('checking'));
+  assert.deepEqual(signs(page), ['Reading VATSIM for who is online here…']);
+  page.update(step('cantTellAtc'));
+  assert.deepEqual(signs(page), []);
+  page.update(step('lookingForPlan'));
+  assert.deepEqual(signs(page), ['Reading VATSIM for your flight plan…']);
+  page.update(step('planUnread'));
+  assert.deepEqual(signs(page), []);
+  page.unmount();
+});
+
+test('the logbook and the VATSIM history: the sign while they are read, and gone when the read fails', async () => {
+  const state = (more: Partial<HistoryState>): HistoryState => ({ hasId: true, state: 'idle', read: null, total: null, problem: null, preview: null, kept: null, ...more } as HistoryState);
+  let refuse!: (e: Error) => void;
+  const page = render(load('start-recent'), { insights: () => new Promise((_, no) => { refuse = no; }), history: async () => state({ state: 'reading', read: 300, total: 900 }) });
+  page.click(page.all('.wp-app__nav a').find((a) => /Logbook/.test(a.textContent!))!);
+  await tick();
+  assert.deepEqual(signs(page), ['Reading your logbook…']);
+  await act(async () => refuse(new Error('no')));
+  assert.deepEqual(signs(page), []);
+  page.unmount();
+});

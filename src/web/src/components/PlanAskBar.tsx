@@ -1,6 +1,7 @@
 import { useContext, useState } from 'react';
 import type { PlanPost } from '../answer.ts';
 import type { AskItem } from '../asks.ts';
+import { readingWords } from '../reading.ts';
 import { clock } from '../startFields.ts';
 import type { FlightValues, Snapshot } from '../state.ts';
 import { ClosingContext } from '../useClosing.ts';
@@ -45,6 +46,9 @@ const myselfWords = 'File it myself';
 /** The filled button stands last, at the same place in every ask. */
 const filledLast = (actions: AskAction[]) => [...actions.filter((a) => !a.primary), ...actions.filter((a) => a.primary)];
 
+/** In place of the press that reads the plan, while it is read. */
+const readingPress: AskAction = { words: readingWords('plan'), reads: true, disabled: true, go: () => {} };
+
 /** The presses that bring the plan in, and "Use this plan" for an older one it found. Filled unless the core names something to do first. */
 export function planPresses(snapshot: Snapshot, busy: boolean, post: (what: PlanPost) => void): AskAction[] {
   const { planRead, asks = [], start, active } = snapshot.flight!;
@@ -53,7 +57,8 @@ export function planPresses(snapshot: Snapshot, busy: boolean, post: (what: Plan
   const checking = planRead?.state === 'checking';
   return [
     ...(ask.offers ? [{ words: 'Use this plan', disabled: busy || checking, go: () => post({ type: 'usePlan', requestId: ask.offers!.requestId }) }] : []),
-    { words: checking ? 'Reading your plan' : isAirline(start?.scenario) ? bookedWords : generatedWords, primary: !checking && !ask.open, disabled: busy || checking, go: () => post({ type: 'read' }) },
+    checking ? readingPress
+      : { words: isAirline(start?.scenario) ? bookedWords : generatedWords, primary: !ask.open, disabled: busy, go: () => post({ type: 'read' }) },
   ];
 }
 
@@ -83,8 +88,11 @@ export function usePlanAsk({ item, snapshot, busy, lost, post, onCopy, onBring }
   // One filled button, the thing to do now: what the core names, else another try, else the press that reads the plan.
   const next = works ? null : ask.open ? 'open' : ask.canRetry ? 'retry' : 'read';
   const open = (words: string): AskAction => ({ words: ask.open ?? words, primary: next === 'open', icon: 'external', disabled: busy, go: () => post({ type: 'open' }) });
-  const read = (words: string): AskAction => ({ words, primary: next === 'read', disabled: busy || planRead?.state === 'checking', go: () => post({ type: 'read' }) });
-  const shared = { tool: item.tool, id: 'ask-title', title: item.title, icon: item.icon, tint: item.tint, seen: ask.kind === 'seen' };
+  const checking = planRead?.state === 'checking';
+  const read = (words: string): AskAction => (checking ? readingPress : { words, primary: next === 'read', disabled: busy, go: () => post({ type: 'read' }) });
+  const shared = { tool: item.tool, id: 'ask-title', title: item.title, icon: item.icon, tint: item.tint, seen: ask.kind === 'seen',
+    // The core's words for the booking, the plan and the filing in wayPoint's window, and for a read of SimBrief: with the ring.
+    reads: (ask.window === 'working' && ask.id !== 'connect') || (ask.id === 'makePlan' && checking) };
 
   const run = snapshot.flight!.starting;
   const startRest: AskAction = { words: 'Start the rest', disabled: busy, go: () => post({ type: 'startRest' }) };

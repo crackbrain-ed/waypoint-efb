@@ -354,7 +354,8 @@ export function useFly({ snapshot, lost, start, signIn, checkSessions, checkPlan
   };
   const flights = firstMatching(matching(ordered(lists.view?.flights ?? []), typing.to?.text ?? '', placeOf)
     .filter((f) => !eventAirport || f.to === eventAirport || (f.from ?? listFrom) === eventAirport), badgesOf, eventFilter);
-  const at = lists.view?.at ?? (airlineSaved ? 'reading' : 'none');
+  // Asked for and not answered at all: nothing is being read.
+  const at = lists.view?.at ?? (airlineSaved && !lists.problem ? 'reading' : 'none');
   const vamsysOut = listed && snapshot.sessions?.vamsys === 'signedOut' || (listed && at === 'signedOut');
   /** An airport pressed in the panel: the airline's flights to and from it, else where the pilot's own route goes. Null: nothing to choose with it. */
   // Nothing ever said where the airline has the pilot: that row has the press that reads it.

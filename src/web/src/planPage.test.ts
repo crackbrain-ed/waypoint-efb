@@ -223,7 +223,7 @@ test('the status of the plan is a row of "The plan", with nothing to press', () 
 
 test('a read under way or without an answer is said, with a plan and without', () => {
   for (const name of ['plan-make', 'plan-status-other-flight'] as const) {
-    for (const [state, message, words] of [['checking', null, /Checking/], ['failed', 'No answer from SimBrief', /No answer from SimBrief\./]] as const) {
+    for (const [state, message, words] of [['checking', null, /Reading your plan from SimBrief…/], ['failed', 'No answer from SimBrief', /No answer from SimBrief\./]] as const) {
       const snapshot = load(name);
       Object.assign(snapshot.flight!.planRead!, { state, message });
       const page = render(snapshot);
@@ -370,10 +370,10 @@ test('one press reads the plan; it is not filled while it is read, or with somet
     assert.equal(page.text('.wp-ask__close'), 'Nothing is read until you press');
     snapshot.flight!.planRead!.state = 'checking';
     page.update(structuredClone(snapshot));
-    const reading = page.all<HTMLButtonElement>(`${at} button`).find((b) => b.textContent === 'Reading your plan')!;
-    assert.equal(reading.disabled, true);
+    const reading = page.all<HTMLButtonElement>(`${at} button`).find((b) => b.textContent === 'Reading your plan from SimBrief…')!;
+    assert.deepEqual([reading.disabled, reading.getAttribute('aria-busy'), !!reading.querySelector('.wp-reading__ring')], [true, 'true', true]);
     assert.equal(page.all('.wp-button--primary').length, last ? 0 : 1);
-    assert.match(page.text('.fx-chain'), /Reading your plan…/);
+    assert.match(page.text('.fx-chain'), /Reading your plan from SimBrief…/);
     page.unmount();
   }
 });

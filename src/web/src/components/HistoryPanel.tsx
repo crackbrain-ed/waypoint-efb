@@ -8,6 +8,7 @@ import { Icon } from './Icon.tsx';
 import { AirportCode } from './InsightsAirports.tsx';
 import { HowMeasured } from './Measure.tsx';
 import { PlacesContext } from './NavRail.tsx';
+import { Reading } from './Reading.tsx';
 import { Tip } from './Tip.tsx';
 import { tips } from '../tips.ts';
 
@@ -53,7 +54,8 @@ function readSteps(history: History, button: (words: string, press: () => void) 
   let action: ReactNode = null, facts: ReactNode = null, leave: ReactNode = null;
   if (now?.state === 'reading') {
     const of = now.total === null ? plural(now.read ?? 0, 'session') : `${now.read ?? 0} of ${plural(now.total, 'session')}`;
-    line(`Reading your VATSIM history... ${of}`, { role: 'status' });
+    // The count goes on beside the sign, not in it: it is not read out at every step.
+    lines.push(<div className="wp-seed__body wp-reading" key="reading"><Reading id="history" /><span>{of}</span></div>);
     action = button('Stop', history.drop);
   } else if (now?.state === 'preview' && now.preview) {
     const preview = now.preview;

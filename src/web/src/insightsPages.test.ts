@@ -137,7 +137,7 @@ test('it says it is reading, a late answer is dropped, and a read that fails say
   let answer!: (view: Insights) => void;
   const page = render(load('start-recent'), { insights: () => new Promise<Insights>((done) => { answer = done; }) });
   toInsights(page);
-  assert.match(page.text('main'), /Reading your logbook\.\.\./);
+  assert.match(page.text('main'), /Reading your logbook…/);
   page.click(link(page, 'Fly'));
   await act(async () => answer(loadInsights('full')));
   assert.ok(page.app.querySelector('.wp-start'));

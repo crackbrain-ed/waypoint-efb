@@ -88,10 +88,12 @@ function loadingMeasure(loading: Loading | null | undefined) {
   };
 }
 
-/** A read under way or one that got nothing: it is said whether or not a plan is picked. */
+/** A read under way is shown whether or not a plan is picked. */
+const planReading = (s: Snapshot) => (s.flight!.planRead?.state === 'checking' ? 'plan' as const : undefined);
+
+/** And so is one that got nothing. */
 function readLine(s: Snapshot): string | undefined {
   const read = s.flight!.planRead;
-  if (read?.state === 'checking') return 'Checking SimBrief.';
   return read?.state === 'failed' ? `${read.message ?? "SimBrief can't be read"}.` : undefined;
 }
 
@@ -106,9 +108,9 @@ function prepareVitals(base: Screen, s: Snapshot, fresh: Freshness): Vital[] {
   const passed = checks.filter((c) => c.state === 'matches').length;
   if (!plan) {
     const latest = planRead?.latest;
-    const value = planRead?.state === 'checking' ? 'Checking' : planRead?.state === 'failed' ? "Can't tell"
+    const value = planRead?.state === 'failed' ? "Can't tell"
       : latest?.verdict === 'notTonights' || latest?.verdict === 'cancelled' ? "Not tonight's" : 'None yet';
-    const note = planRead?.state === 'failed' ? readLine(s)
+    const note = planReading(s) ? undefined : planRead?.state === 'failed' ? readLine(s)
       : latest?.verdict === 'notAirline' ? 'No airline plan in SimBrief yet.'
       : latest?.verdict === 'cancelled' ? `That plan belongs to a flight you cancelled, or is older than the cancel. ${
         isAirline(start?.scenario) ? 'Make a new plan for your booking, or book again.' : 'Make a new one.'}`
@@ -125,7 +127,7 @@ function prepareVitals(base: Screen, s: Snapshot, fresh: Freshness): Vital[] {
     const expected = !flight.asks?.some((a) => a.id === 'makePlan' && a.state === 'skipped')
       && !loadItems(flight.loading).some((i) => i.state === 'running' || i.state === 'done');
     return [
-      word('plan', 'Plan', 'route', value, { also: note, plan: start ? (start.from ? `It must go ${start.from} to ${start.to}.` : 'It brings the airports.') : undefined }),
+      word('plan', 'Plan', 'route', value, { also: note, reading: planReading(s), plan: start ? (start.from ? `It must go ${start.from} to ${start.to}.` : 'It brings the airports.') : undefined }),
       word('checks', 'Checks', 'clipboard', 'None yet', { plan: 'They start with the plan.' }),
       aged(word('loading', 'Loading', 'fuel', loadingWord(flight.loading), {
         plan: flight.loading && expected ? 'In GSX.' : undefined,
@@ -144,7 +146,7 @@ function prepareVitals(base: Screen, s: Snapshot, fresh: Freshness): Vital[] {
     // The countdown runs on the core's clock: only a lost connection stops it.
     fresh.lost, fresh.flag),
     aged(planned('checks', 'Checks', 'clipboard', [{ text: String(passed), unit: `of ${checks.length}` }], plan,
-      'A check compares two values that each have a source.', { also: passed === 1 ? 'matches' : 'match', plan: readLine(s) }),
+      'A check compares two values that each have a source.', { also: passed === 1 ? 'matches' : 'match', reading: planReading(s), plan: readLine(s) }),
     fresh.stale, fresh.flag),
     aged(planned('loading', 'Loading', 'fuel', [{ text: loadingWord(flight.loading) }], plan, 'As GSX reports it. wayPoint sends nothing.',
       { words: true, measure: loadingMeasure(flight.loading) }), fresh.stale, fresh.flag),

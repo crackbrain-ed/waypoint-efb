@@ -1,5 +1,6 @@
 // Events for Fly: the airline's own events and focus airports from vAMSYS, and VATSIM's events that count now. Pure.
 // An event matters when one of its airports is served by the airline the pilot flies for; what can't be read says nothing.
+import { readingWords } from './reading.ts';
 import type { FlightRow, FlownRoute, MadePlan } from './state.ts';
 import { clock } from './startFields.ts';
 import { shortDate } from './viewModel.ts';
@@ -178,12 +179,13 @@ export type EventsPress = 'connect' | 'flows' | 'read' | 'again' | 'signIn' | 'o
 export const pressWords: Record<EventsPress, string> = {
   connect: 'Connect vAMSYS', flows: 'Open Flows', read: 'Read now', again: 'Read again', signIn: 'Sign in', open: 'Open vAMSYS', window: 'Open the window',
 };
-export interface EventsState { words: string; presses: EventsPress[] }
+/** `reads`: the reading is under way. */
+export interface EventsState { words: string; reads?: boolean; presses: EventsPress[] }
 
 /** Each state's sentence, for the airline's name where it is known, and its presses. */
 export const eventsStates: Record<EventsAt, (name: string | null, limit: string | null) => EventsState> = {
   none: () => ({ words: 'Not read yet.', presses: ['read'] }),
-  reading: (name) => ({ words: `Reading ${name ?? 'your airline'}'s events in vAMSYS…`, presses: [] }),
+  reading: (name) => ({ words: readingWords('airlineEvents', name), reads: true, presses: [] }),
   ready: (name) => ({ words: `${name ?? 'Your airline'} has no events on now.`, presses: [] }),
   signedOut: () => ({ words: "You're signed out of vAMSYS.", presses: ['signIn'] }),
   unreadable: () => ({ words: "wayPoint couldn't read the events page of vAMSYS.", presses: ['again', 'open'] }),

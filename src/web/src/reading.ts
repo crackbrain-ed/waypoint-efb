@@ -1,0 +1,19 @@
+// Every sentence of the reading sign (components/Reading.tsx), by the id a place names it with. `of` is what it is about.
+const sentences = {
+  flights: () => 'Reading your flights in vAMSYS…',
+  aircraft: () => 'Reading the aircraft vAMSYS allows on this flight…',
+  jumpseat: (to?: string | null) => `Jumpseating to ${to} in vAMSYS…`,
+  whereabouts: () => 'Reading where vAMSYS has you…',
+  events: () => 'Reading events…',
+  airlineEvents: (airline?: string | null) => `Reading ${airline ?? 'your airline'}'s events in vAMSYS…`,
+  networkEvents: () => "Reading VATSIM's events…",
+  plan: () => 'Reading your plan from SimBrief…',
+  profiles: () => "Reading SimBrief's profiles…",
+  online: () => 'Reading VATSIM for who is online here…',
+  filedPlan: () => 'Reading VATSIM for your flight plan…',
+  history: () => 'Reading your VATSIM history…',
+  logbook: () => 'Reading your logbook…',
+};
+export type ReadingId = keyof typeof sentences;
+
+export const readingWords = (id: ReadingId, of?: string | null): string => sentences[id](of);

@@ -1,4 +1,5 @@
 // The words and the presses of the jumpseat, for every state the core tells (WayPoint.Core/Booking/JumpseatSteps.cs).
+import { readingWords } from './reading.ts';
 import type { JumpseatAt, JumpseatView } from './state.ts';
 
 /** `show` is wayPoint's window at work, `look` opens vAMSYS for the pilot. */
@@ -8,6 +9,8 @@ export interface JumpseatSays {
   words: string;
   /** Said after them as it came, never read for codes. */
   as?: string;
+  /** wayPoint is at it: the words stand beside the ring. */
+  reads?: boolean;
   presses: { does: JumpseatPress; words: string }[];
 }
 
@@ -25,12 +28,12 @@ export function jumpseatSays(view: JumpseatView, here: string | null, airline: s
   const jumpseat = may ? [{ does: 'jumpseat' as const, words: `Jumpseat to ${view.icao}` }] : [];
   const again = { does: 'jumpseat' as const, words: 'Try again' };
   const states: Record<JumpseatAt, JumpseatSays> = {
-    working: { words: `Jumpseating to ${to} in vAMSYS…`, presses: [{ does: 'show', words: 'Show the window' }] },
+    working: { words: readingWords('jumpseat', to), reads: true, presses: [{ does: 'show', words: 'Show the window' }] },
     signedOut: { words: 'You are not signed in to vAMSYS. Sign in in the window: wayPoint goes on by itself after that.', presses: [{ does: 'show', words: 'Sign in to vAMSYS' }] },
     robotCheck: { words: 'vAMSYS asks whether you are a person. Answer it in the window; wayPoint goes on by itself.', presses: [{ does: 'show', words: 'Open the window' }] },
     chooseAirline: { words: 'vAMSYS asks which airline.', presses: [{ does: 'show', words: 'Choose the airline' }] },
-    reading: { words: 'Reading where vAMSYS has you…', presses: [] },
-    noAnswer: { words: 'wayPoint pressed Submit and vAMSYS has not answered. Reading where vAMSYS has you…', presses: [] },
+    reading: { words: readingWords('whereabouts'), reads: true, presses: [] },
+    noAnswer: { words: `wayPoint pressed Submit and vAMSYS has not answered. ${readingWords('whereabouts')}`, reads: true, presses: [] },
     done: { words: `vAMSYS has you at ${to} now.`, presses: [] },
     notDone: { words: `vAMSYS still has you at *${here ?? "can't tell"}*. The jumpseat did not go through.`, presses: [...jumpseat, look] },
     refused: { words: 'vAMSYS says: ', as: view.says ?? "can't tell", presses: [look] },

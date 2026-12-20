@@ -53,7 +53,9 @@ test('a read shows its progress, can be stopped, and a second press is ignored w
   page.click(page.button('See what VATSIM has'));
   assert.deepEqual(page.historyPresses, ['read']);
   await act(async () => answer(state({ state: 'reading', read: 300, total: 900 })));
-  assert.equal(page.text('.wp-seed [role="status"]'), 'Reading your VATSIM history... 300 of 900 sessions');
+  // The count stands beside the sign: the status says its sentence once, not every count.
+  assert.equal(page.text('.wp-seed [role="status"]'), 'Reading your VATSIM history…');
+  assert.equal(page.text('.wp-seed div.wp-reading'), 'Reading your VATSIM history…300 of 900 sessions');
   await press(page, 'Stop');
   assert.deepEqual(page.historyPresses, ['read', 'drop']);
   page.button('See what VATSIM has');
@@ -70,7 +72,7 @@ test('a read is asked about each second while it runs, a failed look is told, an
   ];
   let looks = 0;
   const page = await open({ history: () => answers[looks++]() });
-  assert.match(seed(page), /Reading your VATSIM history\.\.\. 100 sessions/);
+  assert.match(seed(page), /Reading your VATSIM history…100 sessions/);
   const second = () => act(async () => t.mock.timers.tick(1000));
   await second();
   assert.match(seed(page), /wayPoint isn't answering/);

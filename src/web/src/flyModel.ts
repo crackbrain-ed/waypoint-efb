@@ -1,5 +1,6 @@
 // Fly as a boarding pass: the words of the list's rows, the aircraft list, the chain of what Dispatch does and how far
 // it has got. Pure: the screen holds only what was picked and typed.
+import { readingWords } from './reading.ts';
 import type { AirlineIdentity, FleetRow, FlightRow, FlownRoute, MadePlan, OfferedAircraft, PlanAsk, Snapshot } from './state.ts';
 import { clock } from './startFields.ts';
 import { isAirline, isOnline, hasPlan, shortDate, simComing, type ScenarioId } from './viewModel.ts';
@@ -243,14 +244,14 @@ export function chainProgress(snapshot: Snapshot, startTools: string): ChainStep
         if (w === 'waiting') return { ...s, state: 'needs', tool: 'Needs you' };
         if (w === 'stopped') return { ...s, state: 'needs', tool: snapshot.setup.bookForMe ? 'Stopped' : 'Needs you' };
         if (!open(making)) return s;
-        return flight.planRead?.state === 'checking' ? { ...s, state: 'working', tool: 'Reading your plan…' } : { ...s, state: 'needs', tool: 'Yours to make' };
+        return flight.planRead?.state === 'checking' ? { ...s, state: 'working', tool: readingWords('plan') } : { ...s, state: 'needs', tool: 'Yours to make' };
       }
       case 'plan':
         if (planned) return { ...s, state: 'done', tool: flight.plan ? 'Plan read' : 'Done' };
         if (making?.state === 'skipped') return { ...s, state: 'off', tool: 'Skipped' };
         if (isAirline(scenario) && making?.window !== 'booked') return s;
         if (!open(making)) return s;
-        if (flight.planRead?.state === 'checking') return { ...s, state: 'working', tool: 'Reading your plan…' };
+        if (flight.planRead?.state === 'checking') return { ...s, state: 'working', tool: readingWords('plan') };
         if (isAirline(scenario) || making?.window === 'working') return { ...s, state: 'working', tool: 'Making the plan…' };
         // Generate is the pilot's to press, or the window waits for them.
         return { ...s, state: 'needs', tool: inBrowser ? 'Generate in your browser' : 'Needs you' };

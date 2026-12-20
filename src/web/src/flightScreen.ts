@@ -4,6 +4,7 @@ import { FUEL_UNPROVEN } from './plan.ts';
 import type { AirportCard, Briefing } from './network.ts';
 import { askQueue } from './asks.ts';
 import { planScreen } from './planScreen.ts';
+import type { ReadingId } from './reading.ts';
 import { runHalted, runSays } from './startRun.ts';
 import type { Snapshot, StageId, Value } from './state.ts';
 import {
@@ -28,6 +29,8 @@ export interface Measure { source: string; age?: string; stale: boolean; method:
 export interface Vital {
   key: string; label: string; icon: string; value: Text[] | null; words?: true;
   state: 'ok' | 'stale' | 'unknown' | 'plan'; flag?: string; also?: string; plan?: string;
+  /** What is being read for it just now: the sign stands before its plan line. */
+  reading?: ReadingId;
   measure: Measure;
   /** A countdown whose time has passed: drawn amber, with the word late. */
   tone?: 'warning';

@@ -7,6 +7,7 @@ import { twinLine } from '../twin.ts';
 import { isAirline, isOnline, kindIcons, kindNames, switchesOf } from '../viewModel.ts';
 import { ChartsButton, chartsOf } from './ChartsButton.tsx';
 import { Icon } from './Icon.tsx';
+import { Reading } from './Reading.tsx';
 import { useNarrow } from './ScenarioCards.tsx';
 import { Apt, Chain, NoneFacts, PassEvents } from './StartScreen.tsx';
 import { useEvents } from '../useEvents.ts';
@@ -125,7 +126,8 @@ export function DispatchPass({ snapshot, onStop, busy = false, post, loadEvents 
             <div className="fx-go__actions">
               <ChartsButton snapshot={snapshot} />
               {onStop && flight.plan && post && !flight.active && !narrow && kind !== 'free' && (
-                <button type="button" className="wp-button wp-button--ghost" disabled={busy || flight.planRead?.state === 'checking'} onClick={() => post({ type: 'read' })}>Read the plan again</button>
+                <button type="button" className="wp-button wp-button--ghost" disabled={busy || flight.planRead?.state === 'checking'}
+                  aria-busy={flight.planRead?.state === 'checking' || undefined} onClick={() => post({ type: 'read' })}>{flight.planRead?.state === 'checking' ? <Reading id="plan" inside /> : 'Read the plan again'}</button>
               )}
               {onStop && <button type="button" className="wp-button fx-dispatch fx-stop" onClick={onStop}><Icon name="stopped" />Stop</button>}
             </div>

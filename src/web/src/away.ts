@@ -1,5 +1,6 @@
 // The bar of a time away from VATSIM: the core says where it stands, the words are here.
 import type { PlanPost } from './answer.ts';
+import { readingWords } from './reading.ts';
 import type { AwayView, Snapshot } from './state.ts';
 import { durationText, formatNumber, formatTime, isAirline } from './viewModel.ts';
 
@@ -10,6 +11,8 @@ export interface AwayBar {
   main?: AwayPressed; others?: AwayPressed[];
   /** wayPoint is at it: nothing is wanted, whatever the pilot may press. */
   waits?: boolean;
+  /** The line is a reading of VATSIM under way. */
+  reads?: boolean;
   copies?: [string, string | null][];
   /** A line only, as the bar is without anything to do. */
   quiet?: true;
@@ -67,7 +70,7 @@ export function awayBar(s: Snapshot): AwayBar | null {
         airline && Date.parse(s.now) - Date.parse(away.since) < 60000 && `· ${airline}`),
       main: press("I'm back", 'back'),
     };
-    case 'checking': return { title: 'Checking VATSIM', line: 'Looking who is online here.' };
+    case 'checking': return { title: 'Going back to VATSIM', line: readingWords('online'), reads: true };
     case 'taken': return {
       title: `${away.callsign} is already online, flown by someone else`, line: "Press I'm back again when it is free.",
       main: press('Connect anyway', 'connect'), others: stayAway,
@@ -93,7 +96,7 @@ export function awayBar(s: Snapshot): AwayBar | null {
       title: 'Connect in vPilot', line: away.line ?? 'wayPoint goes on once you are connected.', copies: [['Callsign', away.callsign], ['Type', away.type]],
       others: stayAway,
     };
-    case 'lookingForPlan': return { title: back, line: 'Looking for your flight plan.', main: mine, others: mine && [carryOn], waits: !mine };
+    case 'lookingForPlan': return { title: back, line: readingWords('filedPlan'), reads: true, main: mine, others: mine && [carryOn], waits: !mine };
     case 'planUnread': return {
       title: "Can't tell if your flight plan is attached", line: "VATSIM's data can't be read. wayPoint keeps looking.", main: mine, others: [carryOn], waits: !mine,
     };

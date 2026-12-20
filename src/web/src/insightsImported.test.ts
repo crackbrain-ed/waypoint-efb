@@ -146,7 +146,7 @@ test('bringing in again shows the read in the panel', async () => {
   const page = await open(loadInsights('imported'), { readHistory: async () => state({ state: 'reading', read: 1 }) });
   page.click(page.button('Bring in again'));
   await settle();
-  assert.match(text(page), /Your VATSIM history is in.*Reading your VATSIM history\.\.\. 1 sessions?/);
+  assert.match(text(page), /Your VATSIM history is in.*Reading your VATSIM history… ?1 sessions?/);
   page.button('Stop');
   page.unmount();
 });

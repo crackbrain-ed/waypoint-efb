@@ -2,10 +2,12 @@ import { useEffect, useRef, type KeyboardEvent as ReactKeyboardEvent } from 'rea
 import {
   current, networkFor, periodWords, pressWords, readTime, startsWords, type AirlineEvent, type EventsPress, type EventsState, type EventsView, type NetworkEvent,
 } from '../events.ts';
+import { readingWords } from '../reading.ts';
 import { frameFor, landPath, project } from '../worldMap.ts';
 import { Icon } from './Icon.tsx';
 import { CloseButton } from './Modal.tsx';
 import { AirportName } from './AirportSuggest.tsx';
+import { Status } from './Reading.tsx';
 
 type Dot = 'focus' | 'event' | 'tour' | 'vatsim';
 
@@ -17,10 +19,10 @@ const nothing: EventsView = {
 };
 
 /** One sentence of where a reading stands, then what can be pressed. */
-function State({ words, presses = [] }: { words: string; presses?: { words: string; onPress: () => void }[] }) {
+function State({ words, reads, presses = [] }: { words: string; reads?: boolean; presses?: { words: string; onPress: () => void }[] }) {
   return (
     <div className="wp-events__state">
-      <p role="status">{words}</p>
+      <Status reads={reads}>{words}</Status>
       {presses.length > 0 && (
         <div className="wp-events__acts">
           {presses.map((p) => <button type="button" className="wp-button wp-button--sm" key={p.words} onClick={p.onPress}>{p.words}</button>)}
@@ -85,7 +87,7 @@ export function EventsPanel({
   const again = (whose: string, onPress: () => void) => (
     <button type="button" className="wp-button wp-button--ghost wp-button--sm" aria-label={`Read ${whose} events again`} onClick={onPress}>Read again</button>
   );
-  const networkSays = networkReading ? "Reading VATSIM's events…" : networkRefused ?? (view.networkAt === 'noAnswer' ? "VATSIM's events could not be read." : view.networkAt === 'none' ? 'Not read yet.' : null);
+  const networkSays = networkReading ? readingWords('networkEvents') : networkRefused ?? (view.networkAt === 'noAnswer' ? "VATSIM's events could not be read." : view.networkAt === 'none' ? 'Not read yet.' : null);
 
   const item = (key: string, dot: Dot, name: string, link: string | null, meta: string, airports: string[]) => (
     <li className="wp-event-item" key={key}>
@@ -126,10 +128,10 @@ export function EventsPanel({
         </header>
         <div className="wp-events__body">
           <div className="wp-events__lists">
-            {failed ? <State words="Couldn't read events." presses={[{ words: 'Try again', onPress: load }]} /> : !loaded && <State words="Reading events…" />}
+            {failed ? <State words="Couldn't read events." presses={[{ words: 'Try again', onPress: load }]} /> : !loaded && <State words={readingWords('events')} reads />}
             <section className="wp-events__group" aria-labelledby="events-own" hidden={!loaded}>
               <h3 className="fx-cap" id="events-own">{airline ?? "Your airline's"} events</h3>
-              {state && <State words={state.words} presses={state.presses.map((p) => ({ words: pressWords[p], onPress: () => press(p) }))} />}
+              {state && <State words={state.words} reads={state.reads} presses={state.presses.map((p) => ({ words: pressWords[p], onPress: () => press(p) }))} />}
               {own.length > 0 && (
                 <ul className="wp-events__items">
                   {own.map((e) => item(`a${e.id}`, e.kind ?? 'event', e.name, e.link,
@@ -144,7 +146,7 @@ export function EventsPanel({
                 <h3 className="fx-cap" id="events-net">VATSIM events now</h3>
                 <button type="button" className="fx-chip" aria-pressed={all} onClick={() => setAll(!all)}>All events</button>
               </div>
-              {networkSays && <State words={networkSays} presses={networkReading ? [] : [{ words: view.networkAt === 'none' && !networkRefused ? 'Read now' : 'Read again', onPress: readNetwork }]} />}
+              {networkSays && <State words={networkSays} reads={networkReading} presses={networkReading ? [] : [{ words: view.networkAt === 'none' && !networkRefused ? 'Read now' : 'Read again', onPress: readNetwork }]} />}
               {network.length > 0 ? (
                 <ul className="wp-events__items">
                   {network.map((e: NetworkEvent) => item(`n${e.id}`, 'vatsim', e.name, e.link,
