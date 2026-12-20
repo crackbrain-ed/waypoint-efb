@@ -125,6 +125,29 @@ test('the Connect step says who has the callsign, and before the countdown when 
   counting.unmount();
 });
 
+test('off VATSIM again while the apps are still held: the step says so, and the way back stands under the ticket', async () => {
+  const off = (more: object = {}): Snapshot => {
+    const s = during('vatsim-connected');
+    s.flight!.away = {
+      step: 'away', since: '2026-01-10T10:21:00+00:00', offline: true, callsign: 'WPT101', type: 'A320', here: null, online: null, observer: null, squawk: null,
+      mine: null, theirs: null, line: null, button: null, fileByHand: false, notSaved: false, byHand: false, unasked: true, ...more,
+    };
+    return s;
+  };
+  const s = off();
+  const row = runRows(s, askQueue(s, null), null).rows.find((r) => r.key === 'connect')!;
+  assert.deepEqual([row.state, row.tone, row.word], ['needs', 'needs', 'Off VATSIM']);
+  assert.ok(!runRows(s, askQueue(s, null), null).rows.some((r) => r.key === 'all'));
+  const page = render(s);
+  page.click(page.button('Reconnect'));
+  await tick();
+  assert.deepEqual(page.planned, [{ type: 'away', press: 'back' }]);
+  page.update(off({ quiet: true }));
+  assert.match(page.text(), /Off VATSIM since 10:21Z\. You chose to stay off\./);
+  assert.equal(page.button('Reconnect').className, 'wp-button wp-button--ghost');
+  page.unmount();
+});
+
 test('everything else is behind Other ways, with going on without the step last, and Escape closes it', async () => {
   const page = render(during('vamsys-window-stopped'));
   const ways = page.button('Other ways');

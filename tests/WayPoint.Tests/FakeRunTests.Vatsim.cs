@@ -254,7 +254,7 @@ public sealed class VatsimFlightTests
                 await host.Until(Calls.ReadIdle);
                 // In the running program Any2GSX has answered within a second of Start, before the plan is picked.
                 await host.PollLocal();
-                await host.PlanMade(id);
+                await host.PlanMade(id!);
                 Assert.Contains("\"title\":\"Generate the plan\"", (await host.State()).GetProperty("flight").GetRawText());
                 await host.Ok($"/api/flights/{id}/plan/read", new { reason = "made" });
                 await host.Until(s => s.GetProperty("flight").GetProperty("plan").ValueKind != JsonValueKind.Null);

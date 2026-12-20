@@ -612,6 +612,20 @@ export interface AwayView {
   line: string | null; button: string | null; fileByHand: boolean; notSaved: boolean;
   /** The pilot files it themselves in this return. */
   byHand: boolean;
+  /** The connection ended without wayPoint's doing. */
+  unasked?: boolean;
+  /** The pilot stays off it. */
+  quiet?: boolean;
+  /** Nothing can be asked of vPilot, and why. */
+  noPlugin?: boolean; why?: string | null;
+  /** It ended while wayPoint was closed, or the sim was. */
+  sinceUnknown?: boolean;
+  /** The plan from before is the filing, not what the connection showed. */
+  seenFiled?: boolean;
+  /** What Reconnect does when no plan is there. */
+  ifGone?: 'files' | 'asks' | 'filed' | 'byHand' | null;
+  /** Back, with the plan wayPoint filed on this return attached. */
+  filed?: boolean;
 }
 
 /** One message of a controller (WayPoint.Core/VPilot/AtcMessages.cs). */
