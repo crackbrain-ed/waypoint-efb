@@ -226,7 +226,7 @@ public class SimVariablesTests
         var names = SimVariables.All.Select(v => v.Name).ToList();
         foreach (var dead in new[] { "APU PCT RPM", "SPOILERS ARMED", "AUTOPILOT MASTER" })
             Assert.DoesNotContain(dead, names);
-        Assert.Equal(40, names.Count);
+        Assert.Equal(43, names.Count);
         // The stock brake variable read 0 all flight on the owner's aircraft: a 0 is never "released".
         var assembler = new SampleAssembler();
         var at = DateTimeOffset.UnixEpoch;
