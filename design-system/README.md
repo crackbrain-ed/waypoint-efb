@@ -8,6 +8,7 @@ Mentions of product-spec, integrations, owner statements and work orders point t
 |---|---|
 | `tokens.css` | Primitives (`--p-*`), semantic tokens for both themes, density and layout widths. The only place raw values live. |
 | `components.css` | Every `wp-` component, in `@layer components`; swaps for breakpoint and touch in `@layer utilities`. |
+| `flight.css`, `insights.css` | The flight screen of 1.0.9 (prefix `ol-`, the open leg) and Insights of 1.0.9 (prefix `ix-`). Outside the layers, loaded after the app's own styles. Semantic tokens only. |
 | `icons.js` | Injects one inline SVG sprite (`#i-*`). No network. `window.wpIcons` lists the names. Includes the nine stage pictograms (`i-stage-*`). Since round 12 also the 18 outline app icons (`#app-*`, `window.wpAppIcons`) and the wayPoint mark (`#wp-mark`). |
 | `brand/` | The wayPoint mark (round 12): `mark.svg`, a solid faceted blue diamond with the centre dot cut out (four faces, light from the top left, hole radius 30 of 256); `make.ps1` draws the PNGs and the Windows `.ico` from the same geometry (hole radius 40 of 256 at 24 px and below, so it stays open); `mark-16.png` to `mark-256.png`. The only coloured, filled drawing in the system: never tinted, outlined, recoloured or used as a status. In pages: `<svg class="wp-mark"><use href="#wp-mark"/></svg>`. |
 | `app-icons/` | The outline app icons (statement 53, spec 6.9): 24 grid, stroke 1.5, round caps, like the rail's icons. `tools/app-icons.mjs` writes them into `icons.js`; draw them in a `wp-icon-tile` with the app's tint. |
@@ -26,6 +27,8 @@ Mentions of product-spec, integrations, owner statements and work orders point t
 | `gallery-states.css` | Written by the tool above. Gallery only; no screen loads it. |
 | `screens/11-debrief.html` | The debrief (C8): header and times strip, the two scores with their parts, coaching notes, touchdown card, approach ribbon, the flown profile over the plan, fuel by phase (wayPoint doesn't read fuel yet), Done. Drawn as five stacked viewports, then the first flight ever, a go-around with a firm landing in a gusty crosswind, and the tablet. |
 | `screens/12-insights.html` | Insights (E1 to E6): Home, You, Aircraft, Airports and routes, Your evenings, Logbook, and the states after one flight, before the first flight and seeded from VATSIM history. |
+| `screens/17-flight.html` | The flight screen of 1.0.9, 33 frames: the band of six gates with the open leg, the boarding pass until off blocks, the instruments, the weather card, the ask card, the menus, Dispatch's five steps. Takes the place of the strip, the bar and the now band of 04 and 05. |
+| `screens/18-insights.html` | Insights of 1.0.9: the home page and "Approach, in depth". Takes the place of the home frames of 12. |
 | `screens/13-fly.html` to `screens/16-settings.html` | Round 12, the new organisation: Fly (redrawn in 1.0.2, 17 frames), Flows (4), Logbook (4), Settings (7). `screens/13-organisation/` holds the owner's target pictures they are checked against. |
 | `archive/` | Superseded: the round 1 explorations, the round 2 review, the old first-run wizard notes. Kept for the record; nothing there is current. |
 
