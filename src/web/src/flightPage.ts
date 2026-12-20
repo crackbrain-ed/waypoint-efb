@@ -1,0 +1,95 @@
+// What stands around the open leg: the boxes under it with what each leaves out, and the header's one line. Pure.
+import { flightBand, type Band } from './flightBand.ts';
+import { openLeg, runwayOf, type OpenLeg } from './openLeg.ts';
+import { airlineName } from './flyModel.ts';
+import type { AirportWeather, Snapshot } from './state.ts';
+import { formatTime, isAirline, isOnline, scenarioName } from './viewModel.ts';
+import { weatherCard, type Told, type WeatherCardView } from './weatherWords.ts';
+
+const departing = ['prepare', 'taxiOut'], arriving = ['cruise', 'descent', 'approach', 'taxiIn'];
+
+/** The airport whose weather matters now: the departure until take-off, none in the climb, the arrival from cruise on. */
+export function weatherAt(leg: OpenLeg['leg'], s: Snapshot): AirportWeather | null {
+  const weather = s.flight?.weather;
+  return (departing.includes(leg) ? weather?.departure : arriving.includes(leg) ? weather?.arrival : null) ?? null;
+}
+
+/** The weather box beside the open leg: what the leg shows already is left out of it. */
+export function legWeather(leg: OpenLeg, s: Snapshot): WeatherCardView | null {
+  const w = weatherAt(leg.leg, s);
+  if (!w) return null;
+  const shown = (key: string) => leg.values.find((v) => v.key === key && v.value && v.measure.source !== 'MSFS');
+  const told: Told = [];
+  const runway = runwayOf(departing.includes(leg.leg) ? s.flight?.network?.departure : s.flight?.network?.arrival, departing.includes(leg.leg));
+  // On approach the picture itself carries the runway and the letter of the ATIS.
+  const drawn = leg.leg === 'approach';
+  if (shown('runway') || drawn) told.push('runway');
+  if (shown('runway')?.plan?.includes('approach')) told.push('approach');
+  const wind = shown('wind');
+  if (wind) told.push('wind');
+  if (shown('temperature') || wind?.plan?.includes('°C')) told.push('temperature');
+  if (shown('qnh')) told.push('qnh');
+  const card = weatherCard(w, told, runway.from === 'atis' ? runway.runway : null);
+  return drawn ? { ...card, letter: null } : card;
+}
+
+/** Both airports' weather whole, under the ticket. */
+export function ticketWeather(s: Snapshot): WeatherCardView[] {
+  const weather = s.flight?.weather;
+  if (!weather) return [];
+  const inUse = (airport: Parameters<typeof runwayOf>[0], leaves: boolean) => {
+    const use = runwayOf(airport, leaves);
+    return use.from === 'atis' ? use.runway : null;
+  };
+  return [weatherCard(weather.departure, [], inUse(s.flight?.network?.departure, true)),
+    ...(weather.arrival ? [weatherCard(weather.arrival, [], inUse(s.flight?.network?.arrival, false))] : [])];
+}
+
+export interface FlightPage {
+  band: Band; leg: OpenLeg;
+  callsign: string | null; route: string | null;
+  /** The booked aircraft's type, from the plan or as typed; null when nobody named it. */
+  type: string | null;
+  letterAt: string | null;
+  weather: WeatherCardView | null;
+}
+
+export const callsignOf = (s: Snapshot): string | null => s.flight?.plan?.callsign ?? s.flight?.values?.callsign?.value ?? null;
+
+export function routeOf(s: Snapshot): string | null {
+  const f = s.flight;
+  const [from, to] = [f?.plan?.from ?? f?.start?.from, f?.plan?.to ?? f?.start?.to];
+  return from && to ? `${from} to ${to}` : from ? `From ${from}` : null;
+}
+
+export function flightPage(s: Snapshot, lost: boolean): FlightPage {
+  const leg = openLeg(s, lost);
+  const arrival = s.flight?.weather?.arrival;
+  return {
+    band: flightBand(s, lost), leg, callsign: callsignOf(s), route: routeOf(s),
+    type: s.flight?.plan?.aircraftIcao ?? s.flight?.values?.aircraftType?.value ?? null,
+    letterAt: arrival?.source === 'atis' && arrival.at ? formatTime(arrival.at) : null,
+    weather: legWeather(leg, s),
+  };
+}
+
+/** The type and the registration as one: "XTWN X-EXMP"; what the sim has loaded where the flight names none. */
+export function aircraftOf(s: Snapshot): string | null {
+  const { plan, values } = s.flight ?? {};
+  const named = [plan?.aircraftIcao ?? values?.aircraftType?.value, plan?.registration ?? values?.registration?.value].filter(Boolean).join(' ');
+  const loaded = s.values.aircraft?.value;
+  return named || (typeof loaded === 'string' ? loaded : null);
+}
+
+/** The header's line after the route: who flies it, on which network, and the aircraft. */
+export function headerMeta(s: Snapshot): string {
+  const { flight, recorder, source } = s;
+  const byItself = recorder.state === 'recording' || (recorder.state === 'waiting' && !!flight && !flight.interruption);
+  const scenario = flight?.start?.scenario;
+  const airline = isAirline(scenario) ? s.lists?.airline : null;
+  return [
+    source === 'replay' ? 'Example flight' : null,
+    airline?.name ? `${airlineName(airline)}${isOnline(scenario) ? ' on VATSIM' : ', offline'}` : scenario ? scenarioName(scenario) : byItself ? 'Tracking by itself' : null,
+    aircraftOf(s),
+  ].filter(Boolean).join(' · ');
+}
