@@ -719,6 +719,8 @@ export interface Snapshot {
   stillConnected?: string;
   /** Whether a newer wayPoint is out; absent where no updater runs. */
   update?: UpdateView;
+  /** wayPoint crashed last time and the pilot has not answered yet; absent when not. */
+  crashedLastTime?: boolean;
   source: 'real' | 'replay';
   sim: { state: 'off' | 'running' | 'paused' | 'noData'; name: string | null; since: string; lastSampleAt: string | null; flightLoaded: boolean; mainMenu: boolean; lastName: string | null;
     /** MSFS's program runs and has not let wayPoint in yet. Left out when false. */

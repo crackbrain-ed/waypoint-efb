@@ -85,7 +85,7 @@ export function literals(source) {
 /** The words of one literal, cut as ReportWords.cs cuts: at white space, without the punctuation at the ends. */
 export function words(literal) {
   return literal.split(/\s+/).map((token) => token.replace(/^[.,:;!?()[\]'"|]+|[.,:;!?()[\]'"|]+$/g, ''))
-    .filter((word) => KEPT.has(word) || /^(?=.{2,20}$)[A-Za-z][a-z']*$/.test(word));
+    .filter((word) => KEPT.has(word) || /^a$/i.test(word) || /^(?=.{2,20}$)[A-Za-z][a-z']*$/.test(word));
 }
 
 /** The whole list: sorted, without the dropped ones, and without a Capitalised word whose lower-case form is there. */

@@ -220,6 +220,25 @@ const typeTo = (text, selector) => async (page) => {
   await page.until(`!!document.querySelector(${JSON.stringify(selector)})`, selector);
   await sleep(300);
 };
+const reportAbout = then(fed('start-empty.json', 'main h1', (s) => s, { '/api/report/facts?kind=problem': fixture('report/facts.json'), '/api/report/facts?kind=idea': fixture('report/facts.json').slice(0, 1) }),
+  place('Settings'), tab('About'));
+const reported = ['The booking stops', 'I pressed Dispatch. wayPoint opened the booking page and then nothing happened for five minutes.', 'Chose a flight on Fly.'];
+/** What the pilot writes into the report's fields, as the page hears it. */
+const write = (...texts) => async (page) => {
+  await page.evaluate(`(() => {
+    document.querySelector('.wp-sheet').addEventListener('click', (e) => { if (e.target.closest('a')) e.preventDefault(); });
+    for (const [i, text] of ${JSON.stringify(texts)}.entries()) {
+      const field = document.querySelectorAll('.wp-sheet .wp-input')[i];
+      Object.getOwnPropertyDescriptor(field.tagName === 'TEXTAREA' ? HTMLTextAreaElement.prototype : HTMLInputElement.prototype, 'value').set.call(field, text);
+      field.dispatchEvent(new Event('input', { bubbles: true }));
+    }
+  })()`);
+  await sleep(200);
+};
+/** The end of a sheet that scrolls, at every width. */
+const atEnd = async (page) => {
+  await page.evaluate("(() => { const down = () => { const s = document.querySelector('.wp-sheet'); s.scrollTop = s.scrollHeight; }; down(); addEventListener('resize', () => setTimeout(down, 100)); })()");
+};
 export const views = [
   ['flight', async () => {}],
   ['flight-tools', async (page) => {
@@ -396,5 +415,16 @@ export const views = [
   ...[['climb-a320', 'plan-climb.json', 'A320', '[transform*="scale"]'], ['approach-turboprop', 'plan-approach.json', 'C208', '[transform*="scale"]'],
     ['cruise-unknown-type', 'plan-cruise.json', 'ZZZZ', '[transform="rotate(0)"]']].map(([name, file, type, as]) => [`flight-${name}`,
     fed(file, `.wp-profile__aircraft > g${as}`, (s) => ({ ...s, flight: { ...s.flight, values: { ...s.flight.values, aircraftType: { value: type, source: 'plan', reason: null } } } }))]),
+  // A report to GitHub: its link is only looked at, and the press on it goes nowhere here.
+  ['settings-about', reportAbout],
+  ['report-problem', then(reportAbout, sheet('Report a problem'))],
+  ['report-problem-filled', then(reportAbout, sheet('Report a problem'), write(...reported))],
+  ['report-problem-removed', then(reportAbout, sheet('Report a problem'), write(...reported), tab('Remove wayPoint'), tab('Remove Flight'), atEnd)],
+  ['report-problem-long', then(reportAbout, sheet('Report a problem'), write(reported[0], 'It stopped at the second step, and nothing came after that. '.repeat(16), reported[2]), atEnd)],
+  ['report-after', then(reportAbout, sheet('Report a problem'), write(...reported), tab('Open on GitHub'))],
+  ['report-by-hand', then(reportAbout, sheet('Report a problem'), write(...reported), async (page) => { await page.evaluate("Object.defineProperty(navigator, 'clipboard', { value: undefined })"); }, tab('Copy the details'), atEnd)],
+  ['report-idea', then(reportAbout, sheet('Suggest an improvement'))],
+  ['dispatch-failed-ways', then(fed('starting-failed-sim-closed.json', '.fx-pass--run'), tab('Other ways'))],
+  ['start-crashed', fed('start-empty.json', '.wp-banner', (s) => ({ ...s, crashedLastTime: true }))],
 ];
 export const chosen = (only) => views.filter(([name]) => !only || only.some((o) => name === o || name.startsWith(`${o}-`)));

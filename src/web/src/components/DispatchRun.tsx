@@ -1,4 +1,4 @@
-import { useRef, useState, type ReactNode } from 'react';
+import { useContext, useRef, useState, type ReactNode } from 'react';
 import { listCalls, type PlanPost } from '../answer.ts';
 import type { AskItem, AskQueueView } from '../asks.ts';
 import { runRows, together, withoutPress, type RunRow } from '../dispatchRun.ts';
@@ -9,6 +9,7 @@ import { gateDone, rowSays, runHalted, runSays, startName } from '../startRun.ts
 import { twinLine } from '../twin.ts';
 import { useEvents } from '../useEvents.ts';
 import { usePopup } from '../usePopups.ts';
+import { ReportContext } from '../useReport.ts';
 import { useRunMotion } from '../useRunMotion.ts';
 import { isAirline, isOnline, kindIcons, kindNames, switchesOf } from '../viewModel.ts';
 import { Ways, type AskAction, type AskProps } from './AskBar.tsx';
@@ -174,8 +175,14 @@ const workingWords: Record<string, string> = {
   record: 'wayPoint records the flight by itself.',
 };
 
+/** Where a report is offered: the step failed, or its ask did not get through. */
+const wentWrong = ({ tone, item }: RunRow) =>
+  tone === 'failed' || !!item?.ask && (!!item.ask.stalled || !!item.ask.canRetry || item.ask.window === 'stopped' || item.ask.window === 'limited');
+
 function Step({ row, before, unfolded, onUnfold, ...props }: RunProps & { row: RunRow; before?: RunRow; unfolded: boolean; onUnfold: () => void }) {
   const isStart = row.key === 'start';
+  const { open: report } = useContext(ReportContext);
+  const wrong: AskAction[] = wentWrong(row) ? [{ words: 'Report a problem', icon: 'external', go: () => report('problem') }] : [];
   // A step that waits for the pilot behind another one comes back with a press; Start can be looked into at any time.
   // A changed app has its notice and no ask here: then Start is only looked into.
   const back = !row.open && row.state === 'needs' && (!isStart || !!row.item || runHalted(props.snapshot.flight!.starting));
@@ -199,8 +206,8 @@ function Step({ row, before, unfolded, onUnfold, ...props }: RunProps & { row: R
         : <div className="fx-step__row">{inner}</div>}
       {open && (
         <div className="fx-step__open">
-          {isStart ? <StartBody looked={!row.open} item={row.item} {...props} />
-            : row.item?.ask ? <AskBody key={row.item.id} item={row.item} {...props} /> : <Say>{(row.key === 'all' && props.snapshot.flight!.pegasusNotStarted) || workingWords[row.key]}</Say>}
+          {isStart ? <StartBody looked={!row.open} item={row.item} wrong={wrong} {...props} />
+            : row.item?.ask ? <AskBody key={row.item.id} item={row.item} wrong={wrong} {...props} /> : <Say>{(row.key === 'all' && props.snapshot.flight!.pegasusNotStarted) || workingWords[row.key]}</Say>}
         </div>
       )}
     </li>
@@ -210,7 +217,7 @@ function Step({ row, before, unfolded, onUnfold, ...props }: RunProps & { row: R
 const Say = ({ children }: { children: ReactNode }) => (children ? <p className="fx-step__say" role="status">{children}</p> : null);
 
 /** An ask in its step: the bar's own line and presses, the filled one first. */
-function AskBody({ item, snapshot, busy, lost, post, onCopy, onFront }: RunProps & { item: AskItem }) {
+function AskBody({ item, wrong, snapshot, busy, lost, post, onCopy, onFront }: RunProps & { item: AskItem; wrong: AskAction[] }) {
   const ask = item.ask!;
   const says = usePlanAsk({ item, snapshot, busy, lost, post, onCopy, onBring: onFront });
   if (ask.countdown) {
@@ -230,7 +237,7 @@ function AskBody({ item, snapshot, busy, lost, post, onCopy, onFront }: RunProps
           {[here, there].map((side) => <div key={side.name}><dt>{side.name}</dt><dd>{side.value || 'empty'}</dd></div>)}
         </dl>
         <p className="fx-step__say">{then}</p>
-        <Presses says={says} />
+        <Presses says={says} wrong={wrong} />
       </>
     );
   }
@@ -241,7 +248,7 @@ function AskBody({ item, snapshot, busy, lost, post, onCopy, onFront }: RunProps
       <Say>{[ask.stalled || ask.inRest || ask.anyway !== undefined ? `${item.title}.` : null, says.when, line].filter(Boolean).join(' ')}</Say>
       {says.remind && <p className="fx-step__note">{says.remind}</p>}
       {says.copies && <CopyList facts={says.copies.map(([name, value]) => [name, value, value])} onCopy={onCopy} />}
-      <Presses says={says} />
+      <Presses says={says} wrong={wrong} />
     </>
   );
 }
@@ -251,13 +258,15 @@ const Filled = ({ action: a }: { action: AskAction }) => (
 );
 
 /** The one filled button, and everything else behind "Other ways"; a single other press stands by itself. */
-function Presses({ says }: { says: AskProps }) {
+function Presses({ says, wrong }: { says: AskProps; wrong: AskAction[] }) {
   const [values, setValues] = useState(false);
   const primary = says.actions.find((a) => a.primary);
   // The bar's first is the one that goes on without the step: here it is the last.
   const others = says.actions.filter((a) => a !== primary).reverse();
   const copy: AskAction[] = says.facts ? [{ words: values ? 'Hide the values' : 'Show the values to copy', icon: 'copy', go: () => setValues(!values) }] : [];
-  const items = [...(says.ways ?? []), ...others.slice(0, -1), ...copy, ...others.slice(-1)];
+  const ways = [...(says.ways ?? []), ...others.slice(0, -1), ...copy, ...others.slice(-1)];
+  // The report stands before the last one, which goes on without the step.
+  const items = [...ways.slice(0, -1), ...wrong, ...ways.slice(-1)];
   if (!primary && items.length === 0) return null;
   return (
     <>
@@ -289,7 +298,7 @@ function CopyList({ facts, onCopy }: { facts: [name: string, shown: string | nul
 
 /* ---------- the apps, inside Start ---------- */
 
-function StartBody({ looked, item, ...props }: RunProps & { item: AskItem | null; looked: boolean }) {
+function StartBody({ looked, item, wrong, ...props }: RunProps & { item: AskItem | null; looked: boolean; wrong: AskAction[] }) {
   const { snapshot, busy, post } = props;
   const { starting: run, start } = snapshot.flight!;
   const says = run ? runSays(run, start?.scenario) : null;
@@ -307,14 +316,15 @@ function StartBody({ looked, item, ...props }: RunProps & { item: AskItem | null
   return (
     <>
       <Say>{line}</Say>
-      {press && <div className="fx-step__do"><Filled action={{ words: press.words, disabled: busy, go: () => post({ type: press.type }) }} /></div>}
-      {!looked && !press && item?.ask && <AskBody key={item.id} item={item} {...props} />}
+      {press && <div className="fx-step__do"><Filled action={{ words: press.words, disabled: busy, go: () => post({ type: press.type }) }} /><Ways items={wrong} className="fx-ways" /></div>}
+      {!looked && !press && item?.ask && <AskBody key={item.id} item={item} wrong={wrong} {...props} />}
       {!looked && !press && item && !item.ask && (
         <>
           <Say>{item.title}. wayPoint keeps listening for it.</Say>
-          <div className="fx-step__do"><button type="button" className="wp-button wp-button--ghost wp-button--lg" onClick={props.onDismissSim}>Not this time</button></div>
+          <div className="fx-step__do"><Ways items={[...wrong, { words: 'Not this time', go: props.onDismissSim }]} className="fx-ways" /></div>
         </>
       )}
+      {!looked && !press && !item && wrong.length > 0 && <div className="fx-step__do"><Ways items={wrong} className="fx-ways" /></div>}
       {run && <Apps snapshot={snapshot} />}
     </>
   );

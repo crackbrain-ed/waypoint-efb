@@ -58,6 +58,7 @@ Plugins
 Points
 Pressing
 Pro
+Reconnect
 Refuel
 Refuelling
 Registrations
@@ -84,6 +85,8 @@ Velopack
 Windows
 World
 Wrong
+You're
+a
 about
 absent
 ac
@@ -149,6 +152,7 @@ asks
 at
 atc
 atis
+attached
 attitude
 attribution
 autofill
@@ -418,6 +422,7 @@ icao
 icaocode
 icon
 id
+idea
 ident
 idle
 if
@@ -641,6 +646,7 @@ pressed
 presses
 preview
 private
+problem
 profiles
 program
 program's
@@ -826,6 +832,7 @@ through
 thu
 thumb
 time
+timeout
 times
 timestamp
 tint
@@ -850,6 +857,7 @@ tracking
 tracks
 transponder
 tray
+tried
 true
 try
 trying
@@ -907,6 +915,7 @@ wallpapers
 want
 warning
 was
+watching
 way
 wayPoint
 wayPoint's

@@ -15,6 +15,7 @@ import { usePageBanners } from '../useClosing.ts';
 import { useFly, type Fly } from '../useFly.ts';
 import { PopupsContext, usePopups } from '../usePopups.ts';
 import { DEFAULT_PROFILE } from '../useProfiles.ts';
+import { useCrashLine } from '../useReport.ts';
 import { useUpdatePrompt } from '../useUpdatePrompt.ts';
 import { kindIcons, kindNames, scenarioFor, type BannerText, type FlightKind } from '../viewModel.ts';
 import { AirportField } from './AirportField.tsx';
@@ -517,7 +518,7 @@ export function StartScreen({ snapshot, lost, start, signIn, checkSessions, chec
     ...(stillConnected ? [`${stillConnected} is still connected: disconnect in vPilot.`] : []),
     ...(unsentReport == null ? [] : [`The report${unsentReport && ` for ${unsentReport}`} was not seen as sent. Check Pegasus before you book.`]),
   ].map((title) => ({ tone: 'needs-you', icon: 'needs-you', title, body: '' }));
-  const banners = [...usePageBanners(told, snapshot, lost), ...newer];
+  const banners = [...usePageBanners(told, snapshot, lost), ...newer, ...useCrashLine(snapshot)];
 
   // What is typed narrows the list, and the page keeps its height meanwhile: where the pass is under the list, it stays in place.
   const picks = useRef<HTMLDivElement>(null);

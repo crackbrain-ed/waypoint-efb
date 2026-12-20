@@ -55,9 +55,26 @@ public sealed class SnapshotHub
         }
     }
 
+    private bool _crashedLastTime;
+
+    /// <summary>The run before this one crashed. Set at the start, and cleared for every screen by the pilot's answer on one.</summary>
+    public bool CrashedLastTime
+    {
+        get { lock (_gate) return _crashedLastTime; }
+        set
+        {
+            lock (_gate)
+            {
+                _crashedLastTime = value;
+                if (_latest is not null) Send(_latest);
+            }
+        }
+    }
+
     private void Send(Snapshot snapshot)
     {
         if (_update is not null) snapshot = snapshot with { Update = _update };
+        snapshot = snapshot with { CrashedLastTime = _crashedLastTime };
         _latest = snapshot;
         foreach (var (channel, _, _) in _clients) channel.Writer.TryWrite(snapshot);
     }
