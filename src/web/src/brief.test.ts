@@ -118,7 +118,7 @@ test('the debrief says the summary under its answer, without the landing it has 
     s.setup.briefFigures = figures;
     const page = render(s, { debrief: () => Promise.resolve(debrief) });
     await act(async () => { page.click(page.button('Open the debrief')); });
-    assert.deepEqual(lines(page), figures ? [] : debrief.summary!.lines.slice(1).map((l) => l.text));
+    assert.deepEqual(lines(page), debrief.summary!.lines.filter((l) => (figures ? l.id === 'turbulence' || l.id === 'storms' : l.id !== 'landing')).map((l) => l.text));
     page.unmount();
   }
 });

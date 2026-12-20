@@ -13,12 +13,6 @@ export function startNames(run: Starting | null | undefined): string {
 
 export const heldWords: Record<NonNullable<Starting['heldFor']>, string> = { booking: 'the booking', plan: 'the plan', filing: 'the filing' };
 
-/** What has to be seen before anything starts: "the booking, the plan and the filing". */
-export function gateWords(scenario: string | null | undefined): string {
-  const all = [...(isAirline(scenario) ? ['the booking'] : []), 'the plan', ...(isOnline(scenario) ? ['the filing'] : [])];
-  return all.length > 1 ? `${all.slice(0, -1).join(', ')} and ${all.at(-1)}` : all[0];
-}
-
 /** The run stands still until the pilot says something. */
 export const runHalted = (run: Starting | null | undefined) =>
   !!run && ((!!run.held && !!run.skipped) || run.sim === 'notReady' || run.sim === 'closed');

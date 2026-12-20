@@ -22,7 +22,7 @@ public sealed record BriefRow(string Id, string Name, string Value, bool Plan = 
 
 /// <param name="Kind">flight, arrival or summary.</param>
 /// <param name="Foot">Where the lines come from, with the times.</param>
-/// <param name="Rows">Empty where the figures stand on the page already.</param>
+/// <param name="Rows">What the page's own figures don't hold: at the stand and once parked often nothing.</param>
 public sealed record BriefView(string Kind, IReadOnlyList<BriefLine> Lines, IReadOnlyList<BriefRow> Rows, string? Foot);
 
 /// <summary>The warned stretch that is nearest in cruise, as miles ahead of the aircraft.</summary>
@@ -43,13 +43,15 @@ public static class FlightBrief
     public static BriefView Flight(PlanSummary plan, DateTimeOffset? planReadAt, AirportWeatherView? departure, RealWeatherRead? read)
     {
         List<BriefLine> lines = [];
+        List<BriefRow> rows = [];
         if (departure?.Report is { } report && Departure(report, departure.Source!) is { } first) lines.Add(first);
         if (Cruise(plan) is { } wind) lines.Add(wind);
         if (read is not null && Warnings(plan, read) is { } warned) lines.Add(warned);
         if (read is not null) lines.Add(Arrival(plan, read));
+        if (read is not null) rows.AddRange(Told(plan, read));
         if (Fuel(plan, "Landing fuel") is { } fuel) lines.Add(fuel);
         var issued = ForecastFor(read, plan.Destination.Icao)?.IssuedAt;
-        return new("flight", lines, [], string.Join(" · ", new[]
+        return new("flight", lines, rows, string.Join(" · ", new[]
         {
             planReadAt is { } at ? $"Plan {Clock(at)}" : null,
             issued is { } made ? $"real-world forecast {Clock(made)}{(read!.Warnings is null ? "" : $", warnings {Clock(read.At)}")}"
@@ -66,7 +68,10 @@ public static class FlightBrief
         var forecast = ForecastFor(read, icao);
         var told = forecast is null ? null : ForecastDocument.At(forecast, landing);
         if (read is null || read.Forecasts is null || forecast is null || told is null)
+        {
             lines.Add(new("unread", Unread(read, icao, forecast is not null)));
+            rows.Add(UnreadRow(read, icao, forecast is not null));
+        }
         else
         {
             var also = RainAndGusts(told);
@@ -85,6 +90,7 @@ public static class FlightBrief
             if (cross != 0 || gust > 0) words.Add($"crosswind {Math.Abs(cross)} kt from the {side}");
             if (gust > Math.Abs(cross)) words.Add($"{gust} in gusts");
             lines.Add(new("runway", $"{(r.FromAtis ? "Runway" : "Planned runway")} {r.Runway}: {string.Join(", ", words)}."));
+            if (!r.FromAtis) rows.Add(new("planned", "Runway", r.Runway, true));
             rows.Add(new("runway", $"{Capital(name)} {r.Runway}", $"{Math.Abs(along)} kt"));
             if (words.Count > 1) rows.Add(new("crosswind", $"Crosswind {r.Runway}", $"{Math.Abs(cross)} kt {side}{(gust > Math.Abs(cross) ? $", gusts {gust}" : "")}"));
         }
@@ -106,8 +112,8 @@ public static class FlightBrief
     /// <summary>The one line of cruise: the nearest warned stretch that is not behind yet.</summary>
     public static WarningAheadView? Ahead(IReadOnlyList<RouteWarning> warnings, double alongNm)
     {
-        var next = warnings.FirstOrDefault(w => w.ToNm >= alongNm);
-        return next is null ? null : new(next.Kind, next.Near, Math.Max(0, next.FromNm - alongNm), next.ToNm - alongNm,
+        var next = warnings.FirstOrDefault(w => w.LevelTold && w.ToNm + RouteWarnings.EdgeNm >= alongNm);
+        return next is null ? null : new(next.Kind, next.Near, Math.Max(0, next.FromNm - alongNm), Math.Max(0, next.ToNm - alongNm),
             $"{(next.Kind == "storms" ? "Thunderstorms" : "Severe turbulence")} warned{(next.Near is { } near ? $" around {near}" : " ahead")}");
     }
 
@@ -119,16 +125,19 @@ public static class FlightBrief
                 : $"wind {kt} kt{(r.GustKt is { } g ? $", gusts {g}" : "")}");
         // The sim tells no rain: "dry" is said only from a report.
         var storms = r.Weather.Any(c => c.Contains("TS", StringComparison.Ordinal));
-        if (source != "sim") words.Add(storms ? "thunderstorms" : Falls(r.Weather));
+        if (source != "sim" && r.WeatherTold) words.Add(storms ? "thunderstorms" : Falls(r.Weather));
         if (r.VisibilityM is { } m)
             words.Add(m >= GoodM ? "good visibility" : $"visibility {(m >= 1000 ? $"{(m / 1000.0).ToString("0.#", CultureInfo.InvariantCulture)} km" : $"{m} m")}");
         return words.Count == 0 ? null : new("departure", $"Departure: {string.Join(", ", words)}.", null, null, storms);
     }
 
     private static string Falls(IReadOnlyList<string> codes) =>
-        codes.Any(c => c.Contains("SN", StringComparison.Ordinal)) ? "snow"
+        codes.Any(c => c.Contains("GR", StringComparison.Ordinal) || c.Contains("GS", StringComparison.Ordinal)) ? "hail"
+        : codes.Any(c => c.Contains("PL", StringComparison.Ordinal)) ? "ice pellets"
+        : codes.Any(c => c.Contains("SN", StringComparison.Ordinal) || c.Contains("SG", StringComparison.Ordinal)) ? "snow"
         : codes.Any(c => c.Contains("FZ", StringComparison.Ordinal) && !c.Contains("FG", StringComparison.Ordinal)) ? "freezing rain"
         : WeatherCodes.Rain(codes) is { } rain ? Rainy(rain)
+        : codes.Any(c => c.Contains("UP", StringComparison.Ordinal)) ? "rain or snow"
         : codes.Any(c => c.Contains("FG", StringComparison.Ordinal)) ? "fog" : "dry";
 
     private static string Rainy(string rain) => rain == "moderate" ? "rain" : $"{rain} rain";
@@ -156,15 +165,40 @@ public static class FlightBrief
     {
         if (read.Warnings is null) return new("unread", "Warnings not read.");
         if (RouteWarnings.On(plan, read.Warnings) is not { } found) return new("unread", "The plan has no times to check the warnings against.");
-        if (found.Count == 0) return read.AllWarnings ? new("warnings", "No storm or turbulence warnings on the route.") : new("unread", "Warnings not read in full.");
+        if (found.Count == 0)
+        {
+            if (!read.AllWarnings) return new("unread", "Warnings not read in full.");
+            // Warnings are given for a few hours only: "none" counts as far as they reach.
+            var reach = read.Warnings.Count == 0 ? (DateTimeOffset?)null : read.Warnings.Max(w => w.To);
+            return reach <= plan.Times.EstOff ? new("unread", $"Warnings reach only until {Clock(reach.Value)}, before this flight.")
+                : new("warnings", $"No storm or turbulence warnings on the route{(reach < plan.Times.EstOn ? $" until {Clock(reach.Value)}" : "")}.");
+        }
         var said = found.Select((w, i) => (Strong: w.Kind == "storms" ? i == 0 ? "Thunderstorms" : "thunderstorms" : i == 0 ? "Severe turbulence" : "severe turbulence",
-            Tail: $"{(w.Near is { } near ? $" near {near}" : "")}, about {Clock(Round(w.At))}{(w.TopFt is { } top ? $", up to {Level(top)}" : "")}")).ToList();
+            Tail: $"{(w.Near is { } near ? $" near {near}" : "")}, about {Clock(Round(w.At))}{(w.TopFt is { } top ? $", up to {Level(top)}" : w.LevelTold ? "" : ", level not told")}")).ToList();
         var more = said.Skip((int)MostWritten).ToList();
         return new("warnings", $"{said[0].Tail}{(said.Count > 1 ? $"; {said[1].Strong}{said[1].Tail}" : "")}.", null, said[0].Strong, true)
         {
             More = more.Count == 0 ? null : [.. more.Select(m => $"{Capital(m.Strong)}{m.Tail}.")],
         };
     }
+
+    /// <summary>As figures: a warning, storms at the arrival, and what was not read. Nothing where there is none.</summary>
+    private static IEnumerable<BriefRow> Told(PlanSummary plan, RealWeatherRead read)
+    {
+        var found = read.Warnings is null ? null : RouteWarnings.On(plan, read.Warnings);
+        if (read.Warnings is null) yield return new("unread", "Warnings", "Not read");
+        else if (!read.AllWarnings) yield return new("unread", "Warnings", "Not read in full");
+        foreach (var w in (found ?? []).Take((int)MostWritten))
+            yield return new(w.Kind, w.Kind == "storms" ? "Thunderstorms" : "Severe turbulence", $"{(w.Near is { } near ? near + ", " : "")}{Clock(Round(w.At))}{(w.LevelTold ? "" : ", level not told")}", false, true);
+        if (found?.Count > MostWritten) yield return new("unread", "More warnings", $"{found.Count - MostWritten}", false, true);
+        var icao = plan.Destination.Icao;
+        var forecast = ForecastFor(read, icao);
+        if (forecast is null || plan.Times.EstOn is not { } landing || ForecastDocument.At(forecast, landing) is not { } told) yield return UnreadRow(read, icao, forecast is not null);
+        else if (told.Storms != "none") yield return new("arrival", $"Thunderstorms at {icao}", $"{Capital(StormWord(told.Storms))}, {Hours(told)}", false, true);
+    }
+
+    private static BriefRow UnreadRow(RealWeatherRead? read, string icao, bool held) =>
+        new("unread", $"Forecast {icao}", read?.Forecasts is null ? "Not read" : held ? "Doesn't reach the landing" : "There is none");
 
     private static BriefLine Arrival(PlanSummary plan, RealWeatherRead read)
     {
@@ -208,6 +242,7 @@ public static class FlightBrief
     private static string Hours(ForecastAt told)
     {
         static string Hour(DateTimeOffset at) => at.UtcDateTime.ToString(at.Minute == 0 ? "HH" : "HH:mm", CultureInfo.InvariantCulture);
+        if (told.To - told.From >= TimeSpan.FromHours(24)) return "all day";
         return $"{Hour(told.From!.Value)} to {Hour(told.To!.Value)}Z";
     }
 

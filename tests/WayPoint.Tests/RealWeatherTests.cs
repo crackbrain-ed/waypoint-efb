@@ -92,8 +92,8 @@ public sealed class RealWeatherTests
         var ahead = FlightBrief.Ahead(found, found[0].FromNm - 20)!;
         Assert.Equal(("Severe turbulence warned around XAAAC", 20d), (ahead.Text, ahead.FromNm));
         Assert.Equal(0, FlightBrief.Ahead(found, found[0].FromNm + 1)!.FromNm);
-        Assert.Equal("storms", FlightBrief.Ahead(found, found[0].ToNm + 1)!.Kind);
-        Assert.Null(FlightBrief.Ahead(found, found[1].ToNm + 1));
+        Assert.Equal("storms", FlightBrief.Ahead(found, found[0].ToNm + RouteWarnings.EdgeNm + 1)!.Kind);
+        Assert.Null(FlightBrief.Ahead(found, found[1].ToNm + RouteWarnings.EdgeNm + 1));
     }
 
     [Fact]
@@ -119,6 +119,51 @@ public sealed class RealWeatherTests
         Assert.Equal("Warnings not read in full.", Said(r => r with { Warnings = [], AllWarnings = false })[0]);
         // Before the answer is in, nothing is said of it.
         Assert.Equal(2, FlightBrief.Flight(Plan, Now, null, null).Lines.Count);
+    }
+
+    [Fact]
+    public void A_warning_says_what_it_does_not_tell()
+    {
+        var all = Read().Warnings!;
+        // No level at all: it is said so, and cruise does not warn of it.
+        var levelless = all.Where(w => w.Kind == "turbulence" && w.ToFt == 30000).Select(w => w with { FromFt = null, ToFt = null }).ToList();
+        var found = RouteWarnings.On(Plan, levelless)!;
+        Assert.Contains(", level not told.", Lines(FlightBrief.Flight(Plan, Now, null, Read(r => r with { Warnings = levelless })))[1]);
+        Assert.Null(FlightBrief.Ahead(found, 0));
+        // The lists end before the flight, or on the way.
+        string Until(DateTimeOffset to) => Lines(FlightBrief.Flight(Plan, Now, null, Read(r => r with { Warnings = [new("storms", null, 30000, Now.AddHours(-3), to, [(60, 60), (61, 60), (61, 61)])] })))[1];
+        Assert.Equal("Warnings reach only until 10:01Z, before this flight.", Until(Now.AddMinutes(1)));
+        Assert.Equal("No storm or turbulence warnings on the route until 10:30Z.", Until(Now.AddMinutes(30)));
+        // One entry that can't be placed, and "none" is not said.
+        Assert.NotNull(WarningDocument.Parse($$"""[{"hazard":"TS","validTimeFrom":{{U(8)}},"validTimeTo":{{U(12)}},"coords":[{"lat":1,"lon":1}]}]""", Now, out var whole));
+        Assert.False(whole);
+    }
+
+    [Fact]
+    public void A_change_that_comes_bit_by_bit_keeps_the_storms_until_it_is_complete()
+    {
+        var before = new ForecastPart("main", Now, Now.AddHours(2), ["TSRA"], 30);
+        var change = new ForecastPart("main", Now.AddHours(2), Now.AddHours(9), [], null) { Settled = Now.AddHours(4) };
+        var forecast = new Forecast("XEXB", null, [before, change]);
+        Assert.Equal(("expected", Now.AddHours(4)), (ForecastDocument.At(forecast, Now.AddHours(3))!.Storms, ForecastDocument.At(forecast, Now.AddHours(3))!.To));
+        Assert.Equal("none", ForecastDocument.At(forecast, Now.AddHours(5))!.Storms);
+    }
+
+    [Theory]
+    [InlineData("XEXA 100950Z 24009KT 9999 GR 07/04 Q1012", "Departure: light wind, hail, good visibility.")]
+    [InlineData("XEXA 100950Z 24009KT 9999 ZZTOP 07/04 Q1012", "Departure: light wind, good visibility.")]
+    public void Dry_is_said_only_of_a_report_that_was_read_whole(string report, string said) =>
+        Assert.Equal(said, Lines(FlightBrief.Flight(Plan, Now, At("XEXA", report, "atis"), null))[0]);
+
+    [Fact]
+    public void As_figures_the_warnings_the_storms_and_what_was_not_read_stay()
+    {
+        Assert.Equal([("Severe turbulence", "XAAAC, 10:25Z", true), ("Thunderstorms", "XAAAE, 10:35Z", true), ("Thunderstorms at XEXB", "At times, 10 to 12Z", true)],
+            FlightBrief.Flight(Plan, Now, null, Read()).Rows.Select(r => (r.Name, r.Value, r.Warn)));
+        Assert.Equal([("Warnings", "Not read"), ("Forecast XEXB", "Not read")],
+            FlightBrief.Flight(Plan, Now, null, new(null, null, false, Now)).Rows.Select(r => (r.Name, r.Value)));
+        var planned = FlightBrief.Arriving(Plan, Now, Now.AddMinutes(43), At("XEXB", "XEXB 100950Z 22012KT 9999 06/04 Q1009", "activeSky"), new("25L", false), Read()).Rows;
+        Assert.Contains(planned, r => r is { Name: "Runway", Value: "25L", Plan: true });
     }
 
     [Fact]
@@ -151,7 +196,7 @@ public sealed class RealWeatherTests
         var missing = FlightBrief.Arriving(Plan, Now, Now.AddMinutes(43), null, null, null);
         Assert.Equal("Forecast for XEXB not read.", Lines(missing)[0]);
         Assert.Equal("Plan 10:00Z", missing.Foot);
-        Assert.Equal(["fuel", "alternate"], missing.Rows.Select(r => r.Id));
+        Assert.Equal(["unread", "fuel", "alternate"], missing.Rows.Select(r => r.Id));
     }
 
     [Theory]

@@ -62,9 +62,9 @@ export function Answer({ debrief }: { debrief: Debrief }) {
   );
 }
 
-/** The flight in words. The landing stands above with its band, so its line is left out; as figures all of it stands on this page already. */
-function Summary({ summary }: { summary: Brief }) {
-  const lines = summary.lines.filter((l) => l.id !== 'landing');
+/** The flight in words. The landing stands above with its band, so its line is left out; as figures only what stands nowhere else on this page. */
+function Summary({ summary, figures }: { summary: Brief; figures: boolean }) {
+  const lines = summary.lines.filter((l) => (figures ? l.id === 'turbulence' || l.id === 'storms' : l.id !== 'landing'));
   return lines.length > 0 && (
     <div className="ol-brief">
       <ul aria-label="Flight summary"><BriefLines lines={lines} /></ul>
@@ -355,7 +355,7 @@ export function DebriefScreen({ id, snapshot, lost, load, done, onClose, flyOn, 
                 {text && <div className="wp-panel__tools"><HowMeasured id="measure-times" title="Times" measure={text.times.measure} /></div>}
               </header>
               {debrief && <Answer debrief={debrief} />}
-              {debrief?.summary && !snapshot?.setup.briefFigures && <Summary summary={debrief.summary} />}
+              {debrief?.summary && <Summary summary={debrief.summary} figures={!!snapshot?.setup.briefFigures} />}
               {text && <Times times={text.times} />}
             </section>
             {debrief && text && <Panels debrief={debrief} text={text} probe={probe} onProbe={setProbe} onMute={(topic, forGood) => void muteIt(topic, forGood)}

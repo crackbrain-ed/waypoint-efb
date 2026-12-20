@@ -422,6 +422,7 @@ gspeed
 gsx
 gust
 gusts
+hail
 handle
 handled
 handles
@@ -452,6 +453,7 @@ hundreds
 hyphen
 icao
 icaocode
+ice
 icon
 id
 idea
@@ -656,6 +658,7 @@ paused
 pc
 pdf
 pegasus
+pellets
 per
 persons
 phase

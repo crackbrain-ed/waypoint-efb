@@ -307,7 +307,29 @@
           "warn": false
         }
       ],
-      "rows": [],
+      "rows": [
+        {
+          "id": "turbulence",
+          "name": "Severe turbulence",
+          "value": "XAAAC, 10:25Z",
+          "plan": false,
+          "warn": true
+        },
+        {
+          "id": "storms",
+          "name": "Thunderstorms",
+          "value": "XAAAE, 10:35Z",
+          "plan": false,
+          "warn": true
+        },
+        {
+          "id": "unread",
+          "name": "Forecast XEXD",
+          "value": "There is none",
+          "plan": false,
+          "warn": false
+        }
+      ],
       "foot": "Plan 10:00Z \u00B7 real-world warnings 10:00Z"
     },
     "flow": [

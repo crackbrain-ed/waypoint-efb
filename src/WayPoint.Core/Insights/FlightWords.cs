@@ -58,28 +58,37 @@ public static class FlightWords
     /// the turbulence the briefing told of. Null when nothing was recorded to say.
     /// </summary>
     /// <param name="briefing">Null for a flight from before it was kept: then the two lines are left out.</param>
-    public static BriefView? Summary(WordsView words, bool planned, BriefingRecord? briefing, IReadOnlyList<TrackRow> rows)
+    public static BriefView? Summary(WordsView words, bool planned, BriefingRecord? briefing, IReadOnlyList<TrackRow> track)
     {
         List<BriefLine> lines = [];
+        List<BriefRow> rows = [];
         if (words.Landing is { } landing) lines.Add(new("landing", landing));
         if (words.Stable is { } stable) lines.Add(new("stable", stable));
-        if (briefing?.Rough is { } rough && Rough(rough, rows) is { } air) lines.Add(new("turbulence", air));
-        if (briefing is { Storms: not null, Report: { } report }) lines.Add(new("storms", Storms(report)));
+        if (briefing?.Rough is { } rough && Rough(rough, track) is { } peak)
+        {
+            var felt = peak.Sample.PeakG >= RoughG;
+            var value = felt ? $"{G(peak.Sample.PeakG!.Value)} at {peak.At.UtcDateTime.ToString("HH:mm'Z'", CultureInfo.InvariantCulture)}" : null;
+            lines.Add(new("turbulence", value is null ? $"No turbulence near {rough.Near}." : $"Turbulence near {rough.Near}: up to {value}."));
+            rows.Add(new("turbulence", $"Turbulence near {rough.Near}", value ?? "None"));
+        }
+        if (briefing is { Storms: not null, Report: { } report })
+        {
+            lines.Add(new("storms", Storms(report)));
+            rows.Add(new("storms", report.Source == "atis" ? "Storms in the last ATIS" : "Storms in Active Sky", report.Storms ? "Thunderstorms" : "None"));
+        }
         if (words.Times is { } times) lines.Add(new("times", times));
         if (lines.Count == 0) return null;
-        return new("summary", lines, [], string.Join(", ", new[]
+        return new("summary", lines, rows, string.Join(", ", new[]
         {
             "Recorded flight", planned ? "plan" : null, briefing is { Storms: not null, Report: { } r } ? r.Source == "atis" ? "last ATIS" : "Active Sky" : null,
         }.OfType<string>()));
     }
 
-    private static string? Rough(RoughStretch stretch, IReadOnlyList<TrackRow> rows)
+    /// <summary>The strongest moment of the stretch, or null where none was recorded.</summary>
+    private static TrackRow? Rough(RoughStretch stretch, IReadOnlyList<TrackRow> rows)
     {
         var within = rows.Where(r => !r.Paused && r.At >= stretch.From && r.At <= stretch.To && r.Sample.PeakG is { } g && Sane(g)).ToList();
-        if (within.Count == 0) return null;
-        var peak = within.MaxBy(r => r.Sample.PeakG)!;
-        return peak.Sample.PeakG >= RoughG ? $"Turbulence near {stretch.Near}: up to {G(peak.Sample.PeakG!.Value)} at {peak.At.UtcDateTime.ToString("HH:mm'Z'", CultureInfo.InvariantCulture)}."
-            : $"No turbulence near {stretch.Near}.";
+        return within.MaxBy(r => r.Sample.PeakG);
     }
 
     private static string Storms(LastReport report)

@@ -42,6 +42,10 @@ public sealed record WeatherReport
     /// <summary>Parts that are there and could not be read, in the report's own words.</summary>
     public IReadOnlyList<string> Unread { get; init; } = [];
 
+    /// <summary>Rain, storms and the like were read, or the report was read whole and names none: only then "dry" may be said.</summary>
+    [JsonIgnore]
+    public bool WeatherTold => Weather.Count > 0 || WindKt is not null && Unread.Count == 0;
+
     /// <summary>It says something of the weather, not only of runways.</summary>
     [JsonIgnore]
     public bool HasWeather => WindKt is not null || QnhHpa is not null || TemperatureC is not null || VisibilityM is not null;

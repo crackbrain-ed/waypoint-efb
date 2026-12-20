@@ -7,6 +7,8 @@ namespace WayPoint.Core.Weather;
 /// <param name="Weather">The codes of the weather: "-SHRA", "TS".</param>
 public sealed record ForecastPart(string Kind, DateTimeOffset From, DateTimeOffset To, IReadOnlyList<string> Weather, int? GustKt)
 {
+    /// <summary>A change that comes bit by bit (BECMG) is complete by then; until then what was before may last.</summary>
+    public DateTimeOffset? Settled { get; init; }
     public bool Storms => Weather.Any(c => c.Contains("TS", StringComparison.Ordinal));
     /// <summary>light, moderate or heavy; null without rain.</summary>
     public string? Rain => WeatherCodes.Rain(Weather);
@@ -72,10 +74,12 @@ public static class ForecastDocument
         var probable = OutsideJson.Number(part, "probability", 1, 100) is not null || change is "PROB";
         var kind = probable ? "possible" : change switch { null or "FM" or "BECMG" => "main", "TEMPO" or "INTER" => "atTimes", _ => null };
         if (kind is null) return null;
-        // What a BECMG brings counts from its start: told early rather than late.
         var codes = (OutsideJson.Text(part, "wxString", LongestCodes) ?? "").Split(' ', StringSplitOptions.RemoveEmptyEntries)
             .Where(WeatherCodes.Known).Distinct().Take(MostCodes).ToList();
-        return new(kind, from, to, codes, OutsideJson.Number(part, "wgst", 0, MostGustKt) is { } gust ? (int)Math.Round(gust) : null);
+        return new(kind, from, to, codes, OutsideJson.Number(part, "wgst", 0, MostGustKt) is { } gust ? (int)Math.Round(gust) : null)
+        {
+            Settled = change == "BECMG" && OutsideJson.Unix(part, "timeBec", now, Near) is { } bec && bec > from && bec < to ? bec : null,
+        };
     }
 
     /// <summary>What it says for a moment, or null where it does not reach.</summary>
@@ -83,8 +87,11 @@ public static class ForecastDocument
     {
         var then = forecast.Parts.Where(p => p.From <= moment && moment < p.To).ToList();
         if (then.Where(p => p.Kind == "main").MaxBy(p => p.From) is not { } main) return null;
+        // While a change comes in, the part before it counts too, up to the end of the change.
+        var before = main.Settled > moment ? forecast.Parts.Where(p => p.Kind == "main" && p.From < main.From).MaxBy(p => p.From) : null;
         List<ForecastPart> told = [main, .. then.Where(p => p.Kind != "main")];
-        var storm = main.Storms ? main : told.FirstOrDefault(p => p is { Storms: true, Kind: "atTimes" }) ?? told.FirstOrDefault(p => p.Storms);
+        if (before is not null) told.Add(before with { To = main.Settled!.Value });
+        var storm = told.FirstOrDefault(p => p is { Storms: true, Kind: "main" }) ?? told.FirstOrDefault(p => p is { Storms: true, Kind: "atTimes" }) ?? told.FirstOrDefault(p => p.Storms);
         // With storms their own part tells of rain and gusts; without, whatever the forecast has for that time.
         var of = storm is null ? told : [storm];
         return new(storm is null ? "none" : storm.Kind == "main" ? "expected" : storm.Kind, storm?.From, storm?.To,

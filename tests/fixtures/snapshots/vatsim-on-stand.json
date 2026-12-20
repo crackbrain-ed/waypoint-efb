@@ -1900,7 +1900,15 @@
           "warn": false
         }
       ],
-      "rows": [],
+      "rows": [
+        {
+          "id": "storms",
+          "name": "Storms in the last ATIS",
+          "value": "None",
+          "plan": false,
+          "warn": false
+        }
+      ],
       "foot": "Recorded flight, plan, last ATIS"
     },
     "flow": [

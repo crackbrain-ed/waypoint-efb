@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { after, beforeEach, test } from 'node:test';
 import { act, close, createElement, createRoot, document, media, render, source, window } from './testing/dom.ts';
-import { load } from './testing/snapshots.ts';
+import { load, names } from './testing/snapshots.ts';
 import type { AskProps } from './askProps.ts';
 import type { Snapshot } from './state.ts';
 
@@ -196,4 +196,55 @@ test('the next waypoints stand in the climb only, without the tops, and the wait
   const waiting = render(load('resume-waiting'));
   assert.match(waiting.all('[aria-live]').map((e) => e.textContent).join('|'), /Load your aircraft at the last position/);
   waiting.unmount();
+});
+
+type PlanStage = 'plan-climb' | 'plan-cruise' | 'plan-descent' | 'plan-approach' | 'plan-on-stand';
+const booked = (name: PlanStage, type: string | null, from: 'pilot' | 'plan' | 'sim' = 'pilot'): Snapshot => {
+  const s = load(name);
+  s.flight!.values!.aircraftType = { ...s.flight!.values!.aircraftType!, value: type, source: from as 'pilot' };
+  return s;
+};
+const until = async (done: () => boolean) => {
+  for (let i = 0; i < 200 && !done(); i++) await act(() => new Promise<void>((r) => setTimeout(r, 10)));
+  assert.ok(done());
+};
+/** The first outline of the plane that stands for every type nobody knows. */
+const GENERAL = 'M-15.5';
+
+test('the booked type is drawn at every stage, held as the stage says, with its wheels only on the ground', async () => {
+  const table: [PlanStage, RegExp, boolean][] = [
+    ['plan-climb', /rotate\(-8\)/, false], ['plan-cruise', /rotate\(-90\)/, false], ['plan-descent', /rotate\(3\)/, false],
+    ['plan-approach', /rotate\(-90\)/, false], ['plan-on-stand', /rotate\(0\)/, true],
+  ];
+  for (const [name, transform, ground] of table) {
+    const page = render(booked(name, 'A320'));
+    await until(() => page.all('.ol-instr .ol-acf').length === 1 && !page.find('.ol-instr .ol-acf').innerHTML.includes(GENERAL));
+    assert.match(page.find('.ol-instr .ol-acf').getAttribute('transform')!, transform, name);
+    assert.equal(page.all('.ol-instr .ol-acf path').length > 1, ground, name);
+    page.unmount();
+  }
+});
+
+test("the general plane stands for no type, one nobody knows, and the sim's own", async () => {
+  const sim = booked('plan-climb', 'A333', 'sim');
+  sim.flight!.plan!.aircraftIcao = 'XTWN';
+  for (const s of [...[null, 'ZZZZ', '../a320', '<svg onload=x>', '__proto__', ''].map((type) => booked('plan-climb', type)), sim]) {
+    s.flight!.plan!.aircraftIcao = 'XTWN';
+    const page = render(s);
+    await act(() => new Promise<void>((r) => setTimeout(r, 30)));
+    assert.ok(page.find('.ol-instr .ol-acf').innerHTML.includes(GENERAL), String(s.flight!.values!.aircraftType!.value));
+    page.unmount();
+  }
+});
+
+test("the sim's fuel is never shown, with a plan or without", () => {
+  for (const name of names) {
+    const s = load(name);
+    s.values.fuel = { ...s.values.fuel, value: 1234567, state: 'ok' };
+    if (s.flight?.figures.touchdown) s.flight.figures.touchdown.fuelKg = 1234567;
+    if (s.flight) s.flight.figures.fuelUsedKg = 1234567;
+    const page = render(s);
+    assert.doesNotMatch(page.app.textContent!, /1,234,567/, name);
+    page.unmount();
+  }
 });

@@ -7,10 +7,14 @@ namespace WayPoint.Core.Weather;
 /// <param name="FromNm">Along the route, from its start.</param>
 /// <param name="At">When the plan has the aircraft there.</param>
 /// <param name="TopFt">Null where the warning names no upper level.</param>
-public sealed record RouteWarning(string Kind, string? Near, double FromNm, double ToNm, DateTimeOffset At, DateTimeOffset Until, double? TopFt);
+/// <param name="LevelTold">False: the warning names no level at all, so whether it is at the aircraft's own is not known.</param>
+public sealed record RouteWarning(string Kind, string? Near, double FromNm, double ToNm, DateTimeOffset At, DateTimeOffset Until, double? TopFt, bool LevelTold = true);
 
 public static class RouteWarnings
 {
+    /// <summary>The route is looked at every few miles: a stretch may begin and end this much beyond the points found in it.</summary>
+    public const double EdgeNm = 3;
+
     /// <summary>Points of one warning this far apart are one stretch: the route runs along an edge.</summary>
     private const double JoinedNm = 30;
 
@@ -31,15 +35,17 @@ public static class RouteWarnings
                     || !WarningDocument.Holds(warning.Area, p.Lat, p.Lon)) continue;
                 if (open is not null && p.Nm - open.ToNm <= JoinedNm) { open = open with { ToNm = p.Nm, Until = at }; continue; }
                 if (open is not null) found.Add(open);
-                open = new(warning.Kind, p.NearIdent, p.Nm, p.Nm, at, at, warning.ToFt);
+                open = new(warning.Kind, p.NearIdent, p.Nm, p.Nm, at, at, warning.ToFt, warning.LevelTold);
             }
             if (open is not null) found.Add(open);
         }
+        // A warning whose level is told says more than one over the same stretch without.
+        found.RemoveAll(w => !w.LevelTold && found.Any(k => k.LevelTold && k.Kind == w.Kind && k.FromNm <= w.ToNm && k.ToNm >= w.FromNm));
         // Two warnings of one kind over the same stretch are one line, up to the higher of their levels.
         List<RouteWarning> joined = [];
         foreach (var w in found.OrderBy(w => w.FromNm).ThenBy(w => w.Kind, StringComparer.Ordinal))
         {
-            var i = joined.FindLastIndex(j => j.Kind == w.Kind && w.FromNm - j.ToNm <= JoinedNm);
+            var i = joined.FindLastIndex(j => j.Kind == w.Kind && j.LevelTold == w.LevelTold && w.FromNm - j.ToNm <= JoinedNm);
             if (i < 0) joined.Add(w);
             else joined[i] = joined[i] with
             {

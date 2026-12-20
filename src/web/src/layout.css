@@ -40,6 +40,17 @@
     .wp-nav-rail__mark { display: none; }
   }
 
+  @media (max-width: 760px) {
+    /* The debrief's times: one stop per line, each leg between them as a short line. */
+    .wp-times { grid-template-columns: minmax(0, 1fr); gap: var(--space-2); }
+    .wp-times__stop { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: var(--space-3); align-items: baseline; }
+    .wp-times__name, .wp-times__plan { grid-column: 1; }
+    .wp-times__actual { grid-column: 2; grid-row: 1 / span 2; font-size: var(--type-title-sm-size); line-height: var(--type-title-sm-leading); }
+    .wp-times__delta { grid-column: 2; text-align: end; }
+    .wp-times__leg { flex-direction: row; justify-content: flex-start; gap: var(--space-2); padding-left: var(--space-4); text-align: start; }
+    .wp-times__rule { display: none; }
+    .wp-times__what { overflow-wrap: break-word; }
+  }
   @media (max-width: 600px) {
     .wp-app,
     .wp-app--side,
@@ -156,16 +167,6 @@
     .wp-ask__actions > .wp-button { padding-inline: var(--space-2); }
     .wp-ask__actions:has(> .wp-button:nth-child(3)) > .wp-button--primary { order: -1; }
     .wp-action-bar__actions > .wp-button { max-width: 100%; }
-
-    /* The debrief's times: one stop per line, each leg between them as a short line. */
-    .wp-times { grid-template-columns: minmax(0, 1fr); gap: var(--space-2); }
-    .wp-times__stop { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: var(--space-3); align-items: baseline; }
-    .wp-times__name, .wp-times__plan { grid-column: 1; }
-    .wp-times__actual { grid-column: 2; grid-row: 1 / span 2; font-size: var(--type-title-sm-size); line-height: var(--type-title-sm-leading); }
-    .wp-times__delta { grid-column: 2; text-align: end; }
-    .wp-times__leg { flex-direction: row; justify-content: flex-start; gap: var(--space-2); padding-left: var(--space-4); text-align: start; }
-    .wp-times__rule { display: none; }
-    .wp-times__what { overflow-wrap: break-word; }
 
     /* The approach's two verdicts under each other; a seed card's button under its words. */
     .wp-verdicts { grid-template-columns: minmax(0, 1fr); }

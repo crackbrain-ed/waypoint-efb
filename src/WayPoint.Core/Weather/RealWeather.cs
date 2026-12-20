@@ -5,7 +5,7 @@ namespace WayPoint.Core.Weather;
 
 /// <summary>What was read of the real world's weather to come. A null part could not be read.</summary>
 /// <param name="Warnings">From one list or both.</param>
-/// <param name="AllWarnings">Both lists were read: only then "no warnings" may be said.</param>
+/// <param name="AllWarnings">Both lists were read, and every entry of them: only then "no warnings" may be said.</param>
 public sealed record RealWeatherRead(IReadOnlyList<Forecast>? Forecasts, IReadOnlyList<AreaWarning>? Warnings, bool AllWarnings, DateTimeOffset At);
 
 public interface IRealWeatherSource
@@ -36,8 +36,9 @@ public sealed class HttpRealWeather(HttpClient http, string version, TimeProvide
         var world = await Get("isigmet?format=json", ct);
         var states = await Get("airsigmet?format=json", ct);
         var now = _clock.GetUtcNow();
-        var (a, b) = (world is null ? null : WarningDocument.Parse(world, now), states is null ? null : WarningDocument.Parse(states, now));
-        return new(taf is null ? null : ForecastDocument.Parse(taf, codes, now), a is null && b is null ? null : [.. a ?? [], .. b ?? []], a is not null && b is not null, now);
+        var (wholeA, wholeB) = (false, false);
+        var (a, b) = (world is null ? null : WarningDocument.Parse(world, now, out wholeA), states is null ? null : WarningDocument.Parse(states, now, out wholeB));
+        return new(taf is null ? null : ForecastDocument.Parse(taf, codes, now), a is null && b is null ? null : [.. a ?? [], .. b ?? []], wholeA && wholeB, now);
     }
 
     private async Task<string?> Get(string what, CancellationToken ct)

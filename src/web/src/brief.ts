@@ -4,7 +4,7 @@ import type { Brief, BriefLine, Snapshot, WarningAhead } from './state.ts';
 
 const titles: Record<Brief['kind'], string> = { flight: 'Flight brief', arrival: 'Arrival brief', summary: 'Flight summary' };
 const icons: Record<string, string> = {
-  departure: 'takeoff', cruise: 'wind', warnings: 'turbulence', arrival: 'cloud', runway: 'wind', crosswind: 'wind', fuel: 'fuel', alternate: 'alternate',
+  departure: 'takeoff', cruise: 'wind', warnings: 'turbulence', arrival: 'cloud', runway: 'wind', crosswind: 'wind', planned: 'runway', fuel: 'fuel', alternate: 'alternate',
   landing: 'landing', stable: 'speed', turbulence: 'turbulence', storms: 'storm', times: 'clock',
 };
 
@@ -19,14 +19,16 @@ export function briefBox(s: Snapshot, also: AlsoRow[]): BriefBoxView | null {
   const brief = s.flight?.brief;
   if (!brief) return null;
   const arrival = brief.kind === 'arrival';
-  const rows = arrival ? brief.rows.map((r): AlsoRow => ({
-    key: r.id, icon: r.warn ? 'storm' : icons[r.id] ?? 'unknown', label: r.name, value: r.value, state: r.plan ? 'plan' : undefined, warn: r.warn,
-  })) : also;
+  const told = brief.rows.map((r, i): AlsoRow => ({
+    key: `${r.id}${i}`, icon: r.warn && r.id !== 'turbulence' && r.id !== 'unread' ? 'storm' : icons[r.id] ?? 'unknown', label: r.name, value: r.value, state: r.plan ? 'plan' : undefined, warn: r.warn,
+  }));
+  // At the stand and once parked the page's own figures, then what they don't hold.
+  const rows = arrival ? told : [...also, ...told];
   const figures = !!s.setup.briefFigures && rows.length > 0;
   return {
     title: titles[brief.kind], lines: figures ? null : brief.lines, rows: figures ? rows : [],
-    // The stand's and the parked figures are the sim's and the plan's: the lines' sources are not theirs.
-    foot: figures && !arrival ? null : brief.foot, ofp: brief.kind === 'flight' ? s.flight?.plan?.ofp ?? null : null,
+    // The stand's and the parked figures are the sim's and the plan's: alone, the lines' sources are not theirs.
+    foot: figures && !told.length ? null : brief.foot, ofp: brief.kind === 'flight' ? s.flight?.plan?.ofp ?? null : null,
   };
 }
 

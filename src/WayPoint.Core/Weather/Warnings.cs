@@ -5,8 +5,11 @@ namespace WayPoint.Core.Weather;
 /// <summary>One warning (SIGMET) for an area: severe turbulence or thunderstorms, in values.</summary>
 /// <param name="Kind">turbulence or storms.</param>
 /// <param name="FromFt">Null: from the ground.</param>
-/// <param name="ToFt">Null: no upper level is told.</param>
-public sealed record AreaWarning(string Kind, double? FromFt, double? ToFt, DateTimeOffset From, DateTimeOffset To, IReadOnlyList<(double Lat, double Lon)> Area);
+/// <param name="ToFt">Null: no upper level is told. Without both the warning doesn't tell its level.</param>
+public sealed record AreaWarning(string Kind, double? FromFt, double? ToFt, DateTimeOffset From, DateTimeOffset To, IReadOnlyList<(double Lat, double Lon)> Area)
+{
+    public bool LevelTold => FromFt is not null || ToFt is not null;
+}
 
 /// <summary>
 /// The warnings of aviationweather.gov: the world's list and the United States' own. Both are fetched whole, so the
@@ -18,21 +21,28 @@ public static class WarningDocument
     private const double HighestFt = 100_000;
     private static readonly TimeSpan Near = TimeSpan.FromDays(2);
 
+    public static IReadOnlyList<AreaWarning>? Parse(string json, DateTimeOffset now) => Parse(json, now, out _);
+
+    /// <param name="whole">No storm or turbulence warning had to be left out: only then may "none" be said.</param>
     /// <returns>Null for an answer that is none.</returns>
-    public static IReadOnlyList<AreaWarning>? Parse(string json, DateTimeOffset now)
+    public static IReadOnlyList<AreaWarning>? Parse(string json, DateTimeOffset now, out bool whole)
     {
+        whole = false;
         try
         {
             using var doc = JsonDocument.Parse(json);
             if (doc.RootElement.ValueKind != JsonValueKind.Array) return null;
             List<AreaWarning> warnings = [];
+            whole = doc.RootElement.GetArrayLength() <= MostWarnings;
             foreach (var entry in doc.RootElement.EnumerateArray().Take(MostWarnings))
             {
-                if (entry.ValueKind != JsonValueKind.Object || Kind(entry) is not { } kind
-                    || OutsideJson.Unix(entry, "validTimeFrom", now, Near) is not { } from || OutsideJson.Unix(entry, "validTimeTo", now, Near) is not { } to || to <= from) continue;
+                if (entry.ValueKind != JsonValueKind.Object || Kind(entry) is not { } kind) continue;
+                if (OutsideJson.Unix(entry, "validTimeFrom", now, Near) is not { } from || OutsideJson.Unix(entry, "validTimeTo", now, Near) is not { } to || to <= from) { whole = false; continue; }
                 var (low, high) = (Level(entry, "base") ?? Level(entry, "altitudeLow1"), Level(entry, "top") ?? Higher(Level(entry, "altitudeHi1"), Level(entry, "altitudeHi2")));
+                var (areas, all) = Areas(entry);
+                if (low > high || !all) whole = false;
                 if (low > high) continue;
-                foreach (var area in Areas(entry)) warnings.Add(new(kind, low, high, from, to, area));
+                foreach (var area in areas) warnings.Add(new(kind, low, high, from, to, area));
             }
             return warnings;
         }
@@ -51,12 +61,13 @@ public static class WarningDocument
     private static double? Level(JsonElement entry, string name) => OutsideJson.Number(entry, name, 0, HighestFt);
     private static double? Higher(double? a, double? b) => a is null ? b : b is null ? a : Math.Max(a.Value, b.Value);
 
-    private static IEnumerable<IReadOnlyList<(double, double)>> Areas(JsonElement entry)
+    private static (IReadOnlyList<IReadOnlyList<(double, double)>> Read, bool All) Areas(JsonElement entry)
     {
-        if (!entry.TryGetProperty("coords", out var coords) || coords.ValueKind != JsonValueKind.Array || coords.GetArrayLength() == 0) return [];
+        if (!entry.TryGetProperty("coords", out var coords) || coords.ValueKind != JsonValueKind.Array || coords.GetArrayLength() == 0) return ([], false);
         // One area is a list of corners, several are a list of those.
-        var lists = coords[0].ValueKind == JsonValueKind.Array ? coords.EnumerateArray().Take(MostAreas) : [coords];
-        return lists.Select(Corners).OfType<IReadOnlyList<(double, double)>>().ToList();
+        List<JsonElement> lists = coords[0].ValueKind == JsonValueKind.Array ? [.. coords.EnumerateArray()] : [coords];
+        var read = lists.Take(MostAreas).Select(Corners).OfType<IReadOnlyList<(double, double)>>().ToList();
+        return (read, read.Count == lists.Count);
     }
 
     private static List<(double, double)>? Corners(JsonElement list)
