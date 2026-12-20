@@ -58,6 +58,7 @@ Plugins
 Points
 Pressing
 Pro
+Reconnect
 Refuel
 Refuelling
 Registrations
@@ -151,6 +152,7 @@ asks
 at
 atc
 atis
+attached
 attitude
 attribution
 autofill
@@ -830,6 +832,7 @@ through
 thu
 thumb
 time
+timeout
 times
 timestamp
 tint
@@ -912,6 +915,7 @@ wallpapers
 want
 warning
 was
+watching
 way
 wayPoint
 wayPoint's
