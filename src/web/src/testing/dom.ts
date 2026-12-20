@@ -25,6 +25,7 @@ Object.defineProperty(window.navigator, 'clipboard', {
       clipboard.text = text;
     },
   },
+  configurable: true,
 });
 
 const { act, createElement } = await import('react');
