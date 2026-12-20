@@ -260,6 +260,7 @@ could
 couldn't
 count
 countdown
+counted
 credits
 crosswind
 cruise
@@ -304,6 +305,7 @@ dropped
 duration
 during
 earlier
+early
 eet
 else
 elsewhere
@@ -388,6 +390,7 @@ generated
 gforce
 given
 gives
+glide
 go
 goal
 goals
@@ -401,10 +404,12 @@ handle
 handled
 handles
 happens
+hardly
 has
 hasn't
 have
 heading
+headwind
 heights
 held
 hello
@@ -767,6 +772,7 @@ sim's
 simbrief
 since
 sink
+sinking
 site
 six
 skipped
@@ -910,6 +916,7 @@ valid
 value
 vamsys
 var
+varied
 vatsim
 version
 version's
@@ -940,6 +947,7 @@ which
 while
 whole
 why
+wind
 window
 window's
 windows
