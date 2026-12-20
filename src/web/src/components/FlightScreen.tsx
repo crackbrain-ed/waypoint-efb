@@ -18,6 +18,7 @@ import { StartingRun } from './StartingRun.tsx';
 import { runShown } from '../startRun.ts';
 import { DispatchPass } from './DispatchPass.tsx';
 import { dispatching, passShown } from '../flyModel.ts';
+import { bookedType } from '../wallpaperAircraft.ts';
 import { DispatchRun } from './DispatchRun.tsx';
 import { PlacesContext } from './NavRail.tsx';
 import { ActionBar } from './ActionBar.tsx';
@@ -284,7 +285,7 @@ export function FlightScreen({ snapshot, lost, answer, cancel, onDebrief, plan }
             interruptedAt={interruption && !waiting ? formatTime(interruption.at) : null}
             waiting={waiting ? { disabled: state.busy, onEnd: () => ask(question), onCopy: lastPosition(snapshot) ? copy : null, error: state.error } : null} />
         )}
-        {snapshot && !dispatch && <ProfileStrip snapshot={snapshot} lost={lost} probe={probe} onProbe={setProbe} onRecord={(from) => openSheet('record', from)} />}
+        {snapshot && !dispatch && <ProfileStrip snapshot={snapshot} type={bookedType(snapshot.flight)} lost={lost} probe={probe} onProbe={setProbe} onRecord={(from) => openSheet('record', from)} />}
         <Banner banners={lines} />
         <main className="wp-app__main">
           {snapshot && screen && dispatch && (

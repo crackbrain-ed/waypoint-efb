@@ -22,11 +22,16 @@ export const PHASES: Record<Phase, { pitch: number; path: number }> = {
   climb: { pitch: 10, path: 6 }, cruise: { pitch: 2.5, path: 0 }, approach: { pitch: 3, path: -3 },
 };
 
-/** The drawing for an ICAO type code: the type itself, a close relative, or the generic of its family. */
+/** The drawing for an ICAO type code: the type itself, a close relative, or the generic of its family; the fallback for any other. */
 export function resolve(code: string | null | undefined, types: Types): { id: string } & Drawing {
+  return resolveKnown(code, types) ?? { id: types.fallback, ...types.aircraft[types.fallback] };
+}
+
+/** The same without the fallback: null for a code nobody knows. The code is only looked up, and never among a table's own inherited names. */
+export function resolveKnown(code: string | null | undefined, types: Types): { id: string } & Drawing | null {
   const c = String(code ?? '').toUpperCase();
-  const id = types.icao[c] ?? types.families.find(([re]) => new RegExp(re).test(c))?.[1] ?? types.fallback;
-  return { id, ...types.aircraft[id] };
+  const id = Object.hasOwn(types.icao, c) ? types.icao[c] : types.families.find(([re]) => new RegExp(re).test(c))?.[1];
+  return id === undefined ? null : { id, ...types.aircraft[id] };
 }
 
 /** scene: the wallpaper SVG text. slot: its entry in slots.json. aircraft: an entry of types.json. drawing: that aircraft's SVG text for slot.view. */
