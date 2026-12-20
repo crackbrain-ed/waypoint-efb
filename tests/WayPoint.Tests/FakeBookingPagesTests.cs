@@ -325,6 +325,47 @@ public sealed class BookingWholeWayTests
     }
 
     [Fact]
+    public async Task The_airlines_page_has_cards_stars_and_register_links()
+    {
+        await using var pages = Invented("airlines");
+        using var http = new HttpClient(new HttpClientHandler { AllowAutoRedirect = false }) { BaseAddress = pages.Start() };
+        var choice = await http.GetStringAsync("/select");
+        Assert.Equal(2, System.Text.RegularExpressions.Regex.Count(choice, "<div class=\"card\" data-airline-id="));
+        Assert.Contains("data-airline-name=\"Sample Air\" data-airline-prefix=\"XEXB\" data-pilot-username=\"EXB0001\"", choice);
+        Assert.Contains("wire:click=\"login(902, 'phoenix')\">EXB0001</button>", choice);
+        Assert.Equal((2, 3, 1), (System.Text.RegularExpressions.Regex.Count(choice, "data-star-action=\"toggle\""),
+            System.Text.RegularExpressions.Regex.Count(choice, "href=\"/register/"), System.Text.RegularExpressions.Regex.Count(choice, "id=\"clientSearchInput\"")));
+        // A pick says the id; the dashboard's header then names the picked airline's username, and its flights are that airline's.
+        Assert.Contains("EXA0000", await http.GetStringAsync("/phoenix"));
+        using var picked = await http.PostAsync("/select?airline=902", null);
+        Assert.Equal(HttpStatusCode.NoContent, picked.StatusCode);
+        Assert.Contains("EXB0001", await http.GetStringAsync("/phoenix"));
+        Assert.Contains("<td>Sample Air</td>", await http.GetStringAsync("/phoenix/flight-center/routes"));
+        // One airline, and one card wayPoint can't read.
+        await using var one = Invented("one-airline");
+        using var oneHttp = new HttpClient { BaseAddress = one.Start() };
+        Assert.Equal(1, System.Text.RegularExpressions.Regex.Count(await oneHttp.GetStringAsync("/select"), "data-airline-id="));
+        await using var bad = Invented("airlines-unreadable");
+        using var badHttp = new HttpClient { BaseAddress = bad.Start() };
+        Assert.Equal(1, System.Text.RegularExpressions.Regex.Count(await badHttp.GetStringAsync("/select"), "data-airline-name="));
+    }
+
+    [Fact]
+    public async Task The_changed_page_renders_once_on_the_way_to_the_routes()
+    {
+        await using var pages = Invented("airline-changed");
+        using var http = new HttpClient(new HttpClientHandler { AllowAutoRedirect = false }) { BaseAddress = pages.Start() };
+        using var first = await http.GetAsync("/phoenix/flight-center/routes");
+        Assert.Equal((HttpStatusCode.Redirect, "/phoenix/airline-changed"), (first.StatusCode, first.Headers.Location?.OriginalString));
+        var changed = await http.GetStringAsync("/phoenix/airline-changed");
+        Assert.Contains("<title>Virtual Airline Changed</title>", changed);
+        Assert.Contains("You have changed Virtual Airlines", changed);
+        Assert.Contains(">Take me back to Phoenix</button>", changed);
+        using var then = await http.GetAsync("/phoenix/flight-center/routes");
+        Assert.Equal(HttpStatusCode.OK, then.StatusCode);
+    }
+
+    [Fact]
     public async Task The_picker_writes_registration_and_type_and_marks_one_booked_and_a_booking_names_its_flight()
     {
         List<string> made = [];

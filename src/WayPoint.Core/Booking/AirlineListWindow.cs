@@ -559,10 +559,11 @@ public sealed class AirlineListWindow(IPageWindowHost host, TimeProvider clock, 
                 _airline = _airline with { List = _airline.List?.Select(c => c with { Current = false }).ToList() };
             }
             Bump();
+            // Told before the view says it: the caller's answer only queues.
+            running.Over?.Invoke(at);
         }
         log?.Invoke($"airline switch: {at}");
         Changed();
-        running.Over?.Invoke(at);
         if (again) Open(running.Asked!, null, null, null, afterSwitch: true);
     }
 

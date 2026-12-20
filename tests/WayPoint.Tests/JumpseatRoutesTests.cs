@@ -451,6 +451,7 @@ public sealed class JumpseatRoutesTests
             {
                 ("/api/flights", new { scenario = "vamsysOffline", from = "", to = "" }), ("/api/airline/open", new { }), ("/api/sessions/vamsys/sign-in", new { }),
                 ("/api/airline/read", new { again = true }), ("/api/airline/choose", new { }), ("/api/airline/events/read", new { again = true }), ("/api/airline/jumpseat", new { icao = "XEXD" }),
+                ("/api/airline/switch", new { id = "902", name = "Sample Air" }),
             })
             {
                 var (status, answer) = await a.Host.Post(path, body);
