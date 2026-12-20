@@ -3,7 +3,8 @@ using System.Text;
 namespace WayPoint.Core.Weather;
 
 /// <summary>What Active Sky wrote last: one METAR for each airport asked for that it has.</summary>
-public sealed record ActiveSkyWeather(DateTimeOffset WrittenAt, IReadOnlyDictionary<string, string> Metars);
+/// <param name="Asked">The airports this read looked for; null: all it holds.</param>
+public sealed record ActiveSkyWeather(DateTimeOffset WrittenAt, IReadOnlyDictionary<string, string> Metars, IReadOnlyCollection<string>? Asked = null);
 
 public interface IActiveSkyFile
 {
@@ -42,12 +43,14 @@ public sealed class ActiveSkyFile(string path, Func<DateTimeOffset>? written = n
                 var code = line[..4];
                 if (!airports.Contains(code, StringComparer.OrdinalIgnoreCase)) continue;
                 var end = line.IndexOf("::", 6, StringComparison.Ordinal);
-                var metar = end < 0 ? line[6..] : line[6..end];
+                // Without its end the line is still being written.
+                if (end < 0) continue;
+                var metar = line[6..end];
                 // A line that isn't its airport's own report is skipped.
                 if (metar.StartsWith(code + " ", StringComparison.OrdinalIgnoreCase)) found.TryAdd(code, WeatherReader.Clean(metar));
             }
             _said = null;
-            return new(at, found);
+            return new(at, found, airports);
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException)
         {

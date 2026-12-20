@@ -69,6 +69,12 @@ public static class SimVariables
         new(SimField.SeaLevelPressure, "SEA LEVEL PRESSURE", "millibars", 850, 1090, true),
     ];
 
+    /// <summary>
+    /// The names of the temperature, visibility and pressure are from the documentation and not seen live yet
+    /// (integrations.md section 26): until a probe proves them their values go nowhere.
+    /// </summary>
+    public static readonly bool WeatherProven;
+
     public static SimVariable Get(SimField field) => All[(int)field];
 
     public static string DisplayName(string applicationName) => applicationName == "SunRise" ? "MSFS 2024" : "MSFS";

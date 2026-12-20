@@ -178,7 +178,9 @@
           "minutesFromTakeOff": 32.5
         }
       ],
-      "charts": "https://charts.navigraph.com/flights/import?route=XEXA%20XAMPL1A%20XAAAB%20DCT%20XAAAC%20XAAAD%20XAAAE%20XAMPL2B%20XEXB"
+      "charts": "https://charts.navigraph.com/flights/import?route=XEXA%20XAMPL1A%20XAAAB%20DCT%20XAAAC%20XAAAD%20XAAAE%20XAMPL2B%20XEXB",
+      "originRunway": "16",
+      "destinationRunway": "34"
     },
     "planRead": {
       "state": "idle",
@@ -285,7 +287,7 @@
         "readAt": null,
         "report": null,
         "text": null,
-        "why": "Active Sky\u0027s file can\u0027t be read or is old.",
+        "why": "Active Sky\u0027s file is not read yet.",
         "differs": null
       },
       "arrival": {
@@ -297,7 +299,7 @@
         "readAt": null,
         "report": null,
         "text": null,
-        "why": "Active Sky\u0027s file can\u0027t be read or is old.",
+        "why": "Active Sky\u0027s file is not read yet.",
         "differs": null
       }
     },

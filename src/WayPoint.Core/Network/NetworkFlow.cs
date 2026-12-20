@@ -174,8 +174,11 @@ public sealed class NetworkFlow(string flightId)
     {
         if (_atisAt is not { } at || now - at > FreshFor) return new(false, null, null, null, _atisAt);
         return Station(icao, departing) is not { } station ? new(true, null, null, null, at)
-            : new(true, station.Letter, _letters.TryGetValue(station.Callsign, out var was) && now - was.At <= NewLetter ? was.Was : null, station.Text, at);
+            : new(true, Short(station.Letter), _letters.TryGetValue(station.Callsign, out var was) && now - was.At <= NewLetter ? was.Was : null, station.Text, at);
     }
+
+    /// <summary>A letter from outside: one or two, as it is drawn.</summary>
+    private static string? Short(string? letter) => letter is null ? null : letter.Length <= 2 ? letter : letter[..2];
 
     private static string Content(Filing f) => string.Join('|', new[] { f.Departure, f.Arrival, f.Alternate, f.Altitude, f.Aircraft, f.Route }
         .Select(x => x?.Trim().ToUpperInvariant() ?? ""));

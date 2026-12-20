@@ -28,7 +28,7 @@ public static partial class WeatherReader
     [GeneratedRegex(@"\b(?:(?<day>\d{2})(?<hour>\d{2})(?<minute>\d{2})Z|(?<hour>\d{2})(?<minute>\d{2})\s?Z\b|TIME\s+(?<hour>\d{2})(?<minute>\d{2})\b|INFORMATION\s+[A-Z]\s+(?<hour>\d{2})(?<minute>\d{2})\b)")]
     private static partial Regex Time();
     /// <summary>From here on the text tells what comes, or remarks.</summary>
-    [GeneratedRegex(@"\b(?:RMK|REMARKS?|TEMPO|BECMG|TREND|NOTAMS?|PROB\d{2})\b")]
+    [GeneratedRegex(@"\b(?:RMK|REMARKS?|TEMPO(?:RARY|RARILY)?|BECMG|BECOMING|TREND|NOTAMS?|PROB\d{2})\b")]
     private static partial Regex Later();
 
     [GeneratedRegex(@"(?<![\dA-Z/])(?:WI?ND\s+)?(?<from>\d{3}|VRB)P?(?<speed>\d{2,3})(?:GP?(?<gust>\d{2,3}))?\s?(?<unit>KTS?|MPS)\b")]
@@ -40,9 +40,9 @@ public static partial class WeatherReader
 
     [GeneratedRegex(@"\bCAVOK\b|\bCLOUDS AND VISIBILITY OK\b")]
     private static partial Regex Cavok();
-    [GeneratedRegex(@"(?<![\dA-Z/])(?:(?<more>P)|M)?(?:(?<whole>\d{1,2})\s)?(?<miles>\d{1,3}(?:/\d{1,2})?)\s?SM\b")]
+    [GeneratedRegex(@"(?<![\dA-Z/])(?:(?<more>P)|(?<less>M))?(?:(?<whole>\d{1,2})\s)?(?<miles>\d{1,3}(?:/\d{1,2})?)\s?SM\b")]
     private static partial Regex Miles();
-    [GeneratedRegex(@"\bVIS(?:IBILITY)?\b[\s.:]*(?:VIS\s+)?(?:(?<more>ABV|ABOVE|GREATER THAN|MORE THAN)\s+)?(?<n>\d{1,5})(?:\s?(?<unit>KM|KILO\s?MET(?:ER|RE)S?|M|MET(?:ER|RE)S?)\b)?(?<more>\s+OR MORE)?")]
+    [GeneratedRegex(@"\bVIS(?:IBILITY)?\b[\s.:]*(?:VIS\s+)?(?:(?<more>ABV|ABOVE|GREATER THAN|MORE THAN)\s+)?(?<n>\d{1,5})(?:\s?(?<unit>KM|KILO\s?MET(?:ER|RE)S?|M|MET(?:ER|RE)S?|FT|FEET|MILES?|SM)\b)?(?<more>\s+OR MORE)?")]
     private static partial Regex VisibilityWords();
     /// <summary>A bare "6000", "9999M" or "10KM" counts only straight after the wind.</summary>
     [GeneratedRegex(@"\G(?:\s+(?:\d{3}V\d{3}|AUTO|COR))*\s+(?:(?<n>\d{4})(?:NDV|[NSEW]{1,2}|M)?|(?<km>\d{1,2})\s?KM)(?![\w/])")]
@@ -55,13 +55,18 @@ public static partial class WeatherReader
 
     [GeneratedRegex(@"\b(?<cover>FEW|SCT|BKN|OVC|VV)(?<hundreds>\d{3})(?:///|(?<kind>CB|TCU))?(?![\dA-Z])")]
     private static partial Regex CloudCode();
-    [GeneratedRegex(@"\b(?<cover>FEW|SCT|SCATTERED|BKN|BROKEN|OVC|OVERCAST|VV|VERTICAL VISIBILITY)(?:\s+(?<kind>CB|TCU|CUMULONIMBUS))?(?:\s+AT)?\s+(?<n>\d{2,5})\s?(?<unit>FT|FEET|M|MET(?:RE|ER)S)?\b(?:\s+(?<kind>CB|TCU|CUMULONIMBUS)\b)?")]
+    [GeneratedRegex(@"\b(?<cover>FEW|SCT|SCATTERED|BKN|BROKEN|OVC|OVERCAST|VV|VERTICAL VISIBILITY)(?:\s+CLOUDS?)?(?:\s+(?<kind>CB|TCU|CUMULONIMBUS))?(?:\s+AT)?\s+(?<n>\d{1,2},\d{3}|\d{2,5})\s?(?<unit>FT|FEET|M|MET(?:RE|ER)S)?\b(?:\s+(?<kind>CB|TCU|CUMULONIMBUS)\b)?")]
     private static partial Regex CloudWords();
+    [GeneratedRegex(@"\b(?:FEW|SCT|SCATTERED|BKN|BROKEN|OVC|OVERCAST)(?![A-Z])")]
+    private static partial Regex CoverWord();
     [GeneratedRegex(@"\b(?:SKC|CLR|NSC|NCD|NO CLOUDS? DETECTED|(?:NIL|NO) SIGNIFICANT CLOUDS?|SKY CLEAR)\b")]
     private static partial Regex NoCloud();
 
     [GeneratedRegex(@"(?<![\w/+-])(?<t>M?\d{2})/(?<d>M?\d{2}|//|XX)?(?![\w/])")]
     private static partial Regex TemperatureCode();
+    /// <summary>Right before it, "16/34" is a pair of runways.</summary>
+    [GeneratedRegex(@"\b(?:RWYS?|RUNWAYS?)(?:\s+\d{2}[LCR]?(?:/\d{2}[LCR]?)?(?:\s+AND|\s+OR|,)?)*\s+$")]
+    private static partial Regex RunwayBefore();
     [GeneratedRegex(@"\b(?:TEMPERATURE|TEMP|T)[\s:]*(?<t>(?:MINUS\s+|M|-|\+|PLUS\s+)?\d{1,2})\b")]
     private static partial Regex TemperatureWords();
     [GeneratedRegex(@"\b(?:DEW\s?POINT|DP|D)[\s:]*(?<d>(?:MINUS\s+|M|-|\+|PLUS\s+)?\d{1,2})\b")]
@@ -69,7 +74,7 @@ public static partial class WeatherReader
 
     [GeneratedRegex(@"\b(?:QNH[\s:]*|Q)(?<hpa>\d{3,4})(?:\s?HPA)?(?!\d)")]
     private static partial Regex Qnh();
-    [GeneratedRegex(@"\b(?:A|ALTIMETER\s+|QNH\s+)(?<inches>[23]\d{3})\b")]
+    [GeneratedRegex(@"\b(?:A|ALTIMETER\s+|QNH\s+)(?<inches>[23]\d\.?\d{2})\b")]
     private static partial Regex Altimeter();
     /// <summary>One station writes hPa behind the A.</summary>
     [GeneratedRegex(@"\bA(?<hpa>0?9\d{2}|10\d{2})\b")]
@@ -79,6 +84,11 @@ public static partial class WeatherReader
     private static partial Regex Transition();
     [GeneratedRegex(@"\b(?<kind>ILS|LOC|LOCALIZER|RNP|RNAV|GLS|VOR|NDB|LDA|VISUAL)(?:[/ ]?DME)?(?:\s+(?:[A-Z]|XRAY|YANKEE|ZULU|WHISKEY))?\s+(?:OR\s+(?<kind>ILS|RNP|RNAV|VISUAL|VOR)(?:\s+[A-Z])?\s+)?(?:APPROACH(?:ES)?|APPR?|APCHS?|RWYS?|RUNWAYS?|\d{2}[LCR]?\b)")]
     private static partial Regex Approach();
+
+    [GeneratedRegex(@"\bNOTAMS?\b")]
+    private static partial Regex Notams();
+    [GeneratedRegex(@"\b(?:OUT OF SERVICE|OTS|U/S|UNSERVICEABLE|NOT AVAILABLE|UNAVAILABLE|CLOSED)\b")]
+    private static partial Regex Closed();
 
     /// <summary>Parts of a METAR that carry nothing wayPoint shows.</summary>
     [GeneratedRegex(@"^(?:AUTO|COR|NOSIG|METAR|SPECI|\$|\d{3}V\d{3}|R\d{2}[LCR]?/\S+|/+|/+(?:CB|TCU)|\S*///\S*|RE[A-Z]{2,6}|WS|TS|\d{4}(?:N|S|E|W|NE|NW|SE|SW))$")]
@@ -116,10 +126,21 @@ public static partial class WeatherReader
             VisibilityM = visibility, VisibilityOrMore = orMore,
             Weather = windAt < 0 || ok ? [] : Phenomena(rest), Clouds = clouds, NoClouds = ok || (clouds.Count == 0 && NoCloud().IsMatch(now)),
             TemperatureC = temperature, DewPointC = dewPoint, QnhHpa = hpa, QnhInHg = inches,
-            Approaches = metar ? [] : Approach().Matches(all).SelectMany(m => m.Groups["kind"].Captures).Select(c => Kind(c.Value)).Distinct().Take(2).ToList(),
+            Approaches = metar ? [] : Approaches(all),
             TransitionLevel = !metar && Transition().Match(all) is { Success: true } t && Int(t, "level") is >= 20 and <= 250 and var level ? level : null,
-            Unread = metar ? Left(now) : Unsaid(now, speed, visibility, clouds.Count > 0 || NoCloud().IsMatch(now) || ok, temperature, hpa),
+            Unread = metar ? Left(now) : Unsaid(now, speed, visibility, clouds.Count, NoCloud().IsMatch(now) || ok, temperature, hpa),
         };
+    }
+
+    /// <summary>What the ATIS says to expect. A sentence that goes on to say it is closed names none, and neither does a NOTAM.</summary>
+    private static List<string> Approaches(string all)
+    {
+        var text = Notams().Match(all) is { Success: true } notams ? all[..notams.Index] : all;
+        return Approach().Matches(text).Where(m =>
+        {
+            var end = text.IndexOf('.', m.Index);
+            return !Closed().IsMatch(end < 0 ? text[m.Index..] : text[m.Index..end]);
+        }).SelectMany(m => m.Groups["kind"].Captures).Select(c => Kind(c.Value)).Distinct().Take(2).ToList();
     }
 
     private static string Kind(string word) => word switch { "LOCALIZER" => "LOC", "RNAV" => "RNP", _ => word };
@@ -161,6 +182,8 @@ public static partial class WeatherReader
             return bare.Groups["km"].Success ? Metres(Int(bare, "km") * 1000, false) : Metres(Int(bare, "n"), false);
         if (Miles().Match(text) is { Success: true } sm)
         {
+            // "Less than": no figure says that, and its own words do.
+            if (sm.Groups["less"].Success) return (null, false);
             var parts = sm.Groups["miles"].Value.Split('/');
             var miles = double.Parse(parts[0], CultureInfo.InvariantCulture);
             if (parts.Length == 2)
@@ -175,7 +198,7 @@ public static partial class WeatherReader
         var n = Int(m, "n");
         var unit = m.Groups["unit"].Value;
         // "VIS 10" without a unit is kilometres to one and statute miles to the next.
-        if (unit.Length == 0 && m.Groups["n"].Length != 4) return (null, false);
+        if (unit.Length == 0 && m.Groups["n"].Length != 4 || unit.StartsWith('F') || unit.StartsWith("MI", StringComparison.Ordinal) || unit == "SM") return (null, false);
         return Metres(unit.StartsWith('K') ? n * 1000.0 : n, m.Groups["more"].Success);
     }
 
@@ -188,9 +211,10 @@ public static partial class WeatherReader
         {
             var metric = m.Groups["unit"].Value.StartsWith('M');
             var bare = !m.Groups["unit"].Success;
+            var n = int.Parse(m.Groups["n"].Value.Replace(",", ""), CultureInfo.InvariantCulture);
             if (bare && m.Groups["n"].Length < 3) continue;
             // "SCATTERED 013" is the code's way: hundreds of feet.
-            var feet = metric ? (int)Math.Round(Int(m, "n") * 3.28084 / 100) * 100 : Int(m, "n") * (bare && m.Groups["n"].Length == 3 ? 100 : 1);
+            var feet = metric ? (int)Math.Round(n * 3.28084 / 100) * 100 : n * (bare && m.Groups["n"].Length == 3 ? 100 : 1);
             var cover = m.Groups["cover"].Value switch
             {
                 "SCATTERED" => "SCT", "BROKEN" => "BKN", "OVERCAST" => "OVC", "VERTICAL VISIBILITY" => "VV", var c => c,
@@ -204,7 +228,7 @@ public static partial class WeatherReader
     private static List<string> Phenomena(string text)
     {
         // It stands before the temperature; behind it "VA" is a visual approach and no ash.
-        var end = new[] { TemperatureCode().Match(text), TemperatureWords().Match(text), Qnh().Match(text) }.Where(m => m.Success).Select(m => m.Index).DefaultIfEmpty(text.Length).Min();
+        var end = new[] { CodedTemperature(text), TemperatureWords().Match(text), Qnh().Match(text) }.OfType<Match>().Where(m => m.Success).Select(m => m.Index).DefaultIfEmpty(text.Length).Min();
         text = text[..end];
         List<(int At, string Code)> found = [];
         foreach (Match m in WeatherCode().Matches(text))
@@ -239,9 +263,13 @@ public static partial class WeatherReader
         return int.TryParse(digits, CultureInfo.InvariantCulture, out var n) && n <= 70 ? below ? -n : n : null;
     }
 
+    /// <summary>The first "08/M01" that can be one: a dew point is never above its temperature, and a pair of runways is none.</summary>
+    private static Match? CodedTemperature(string text) => TemperatureCode().Matches(text).FirstOrDefault(m =>
+        !(Degrees(m.Groups["d"]) > Degrees(m.Groups["t"])) && !RunwayBefore().IsMatch(text[Math.Max(0, m.Index - 60)..m.Index]));
+
     private static (int?, int?) Temperature(string text)
     {
-        if (TemperatureCode().Match(text) is { Success: true } m) return (Degrees(m.Groups["t"]), Degrees(m.Groups["d"]));
+        if (CodedTemperature(text) is { } m) return (Degrees(m.Groups["t"]), Degrees(m.Groups["d"]));
         if (TemperatureWords().Match(text) is not { Success: true } t) return (null, null);
         var after = t.Index + t.Length;
         return (Degrees(t.Groups["t"]), DewPointWords().Match(text, after) is { Success: true } d && d.Index - after < 12 ? Degrees(d.Groups["d"]) : null);
@@ -250,7 +278,7 @@ public static partial class WeatherReader
     private static (int?, double?) Pressure(string text)
     {
         if (Qnh().Match(text) is { Success: true } q && Int(q, "hpa") is >= 850 and <= 1090 and var hpa) return (hpa, null);
-        if (Altimeter().Match(text) is { Success: true } a && Int(a, "inches") is >= 2500 and <= 3200 and var hundredths)
+        if (Altimeter().Match(text) is { Success: true } a && int.Parse(a.Groups["inches"].Value.Replace(".", ""), CultureInfo.InvariantCulture) is >= 2500 and <= 3200 and var hundredths)
             return ((int)Math.Round(hundredths / 100.0 * 33.8639), hundredths / 100.0);
         return AltimeterHpa().Match(text) is { Success: true } h ? (Int(h, "hpa"), null) : (null, null);
     }
@@ -265,7 +293,7 @@ public static partial class WeatherReader
             var part = parts[i];
             // The airport's code, and a visibility in two parts ("1 1/2SM").
             if (i == 0 && part.Length == 4 || part.Length == 1 && i + 1 < parts.Length && parts[i + 1].EndsWith("SM", StringComparison.Ordinal)) continue;
-            if (Passed().IsMatch(part) || Whole(Time(), part) || Whole(WindCode(), part) || Cavok().IsMatch(part) || Whole(Miles(), part)
+            if (Passed().IsMatch(part) || Whole(Time(), part) || Whole(WindCode(), part) || Cavok().IsMatch(part) || !part.StartsWith('M') && Whole(Miles(), part)
                 || Whole(CloudCode(), part) || Whole(NoCloud(), part) || Whole(TemperatureCode(), part) || Whole(Qnh(), part) || Whole(Altimeter(), part)
                 || Whole(AltimeterHpa(), part) || Whole(WeatherCode(), part)
                 || VisibilityBare().Match(" " + part) is { Success: true } v && v.Length == part.Length + 1) continue;
@@ -280,7 +308,7 @@ public static partial class WeatherReader
     private static string Cut(string words) => words.Length <= LongestUnread ? words : words[..LongestUnread].TrimEnd();
 
     /// <summary>What an ATIS names and this could not read: its own words from there to the end of the sentence.</summary>
-    private static List<string> Unsaid(string text, int? wind, int? visibility, bool clouds, int? temperature, int? hpa)
+    private static List<string> Unsaid(string text, int? wind, int? visibility, int layers, bool noClouds, int? temperature, int? hpa)
     {
         List<string> left = [];
         void Look(bool read, params string[] names)
@@ -298,7 +326,10 @@ public static partial class WeatherReader
         }
         Look(wind is not null, "WIND", "WND");
         Look(visibility is not null, "VISIBILITY", "VIS");
-        Look(clouds, "CLOUDS", "CLOUD", "CLD");
+        Look(layers > 0 || noClouds, "CLOUDS", "CLOUD", "CLD");
+        // A layer more than was read: the words from the last one on, so no ceiling goes missing unsaid.
+        if (layers is > 0 and < MostClouds && CoverWord().Matches(text) is { } covers && covers.Count > layers)
+            left.Add(Cut(text[covers[^1].Index..].Split('.', 2)[0].Trim()));
         Look(temperature is not null, "TEMPERATURE", "TEMP");
         Look(hpa is not null, "QNH", "ALTIMETER");
         return left;

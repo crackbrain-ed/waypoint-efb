@@ -387,7 +387,7 @@ public sealed partial class SessionWorker : IAsyncDisposable, ISessionCommands
         {
             if (await Command((s, _) => s.SkyAirports()) is not { Count: > 0 } airports) return;
             var sky = file.Read(airports);
-            await Command((s, _) => { s.SkyRead(sky); return true; });
+            await Command((s, now) => { s.SkyRead(sky, now); return true; });
         }
         catch (OperationCanceledException) { }
         catch (Exception e) { _log?.Invoke($"Reading Active Sky's file failed: {e.GetType().Name}"); }

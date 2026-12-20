@@ -94,6 +94,10 @@ export function flightBand(s: Snapshot, lost: boolean): Band {
         late: off !== null && off >= 2, difference: plan === null ? null : delayText(seen, plan),
       };
     }
+    // Placed on the route and already past it: the plan's time would count down to something behind the aircraft.
+    if (i === at && inAir && place && (id === 'toc' ? place.tocNm === null : id === 'tod' && place.todNm === null) && times?.[planned[id]]) {
+      return { ...base, state: 'next', at: null, kind: null, note: 'passed', late: false, difference: null };
+    }
     const about = inAir ? estimate[id] ?? null : null;
     const time = about ?? plan;
     const kind = about ? 'estimate' as const : plan ? 'plan' as const : null;
@@ -128,8 +132,10 @@ export function flightBand(s: Snapshot, lost: boolean): Band {
     const from = at === 0 ? null : gates[at - 1].at;
     if (from !== null && left !== null) {
       const began = Date.parse(from);
-      const whole = now + left - began;
-      share = whole <= 0 ? 1 : Math.min(1, Math.max(0, (now - began) / whole));
+      // The dot stands still where the last reading left it.
+      const here = old && !onStand ? Date.parse((s.sim.state === 'paused' ? s.sim.since : s.sim.lastSampleAt) ?? s.now) : now;
+      const whole = here + left - began;
+      share = whole <= 0 ? 1 : Math.min(1, Math.max(0, (here - began) / whole));
     }
   }
   const toGo = onStand && gates[0].at && !lost ? Math.round((Date.parse(gates[0].at) - now) / MINUTE) : null;
