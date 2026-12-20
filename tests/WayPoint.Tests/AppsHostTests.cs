@@ -449,8 +449,54 @@ public sealed class AppsHostTests
         await Turn(host, pc);
         // The known one starts without them, the tool by its own rules alone, and the two refused ones not at all.
         Assert.Equal([(fine, "-fine"), (InventedPc.Volanta, "")], pc.Pc.Started.Zip(pc.Pc.Options).Order());
-        Assert.Equal(["x-broken", "x-long"], Notices(await host.State()).Select(n => n.GetProperty("id").GetString()).Order());
+        Assert.Equal([("x-broken", "badOptions"), ("x-long", "badOptions")],
+            Notices(await host.State()).Select(n => (n.GetProperty("id").GetString()!, n.GetProperty("why").GetString()!)).Order());
         Assert.Equal("x-fine", Row(await Setup(host), "x-fine").GetProperty("name").GetString());
+    }
+
+    [Fact]
+    public async Task Options_refused_at_a_flights_start_are_said_by_their_rule()
+    {
+        var pc = new InventedPc();
+        using var folder = WithApps(new PilotApp(ExampleTool, "Example Tool", ExamplePath, Hash(pc, ExamplePath), true, AppMoment.OnStart, false, "marker\nword"));
+        await using var host = await Host.Start(folder: folder, apps: pc.Parts, starting: pc.Starting);
+        await host.SetUp();
+        await host.Ok("/api/flights", Calls.Free);
+        await Turn(host, pc);
+        Assert.Empty(pc.Pc.Started);
+        var state = await host.State();
+        var row = state.GetProperty("flight").GetProperty("starting").GetProperty("tools").EnumerateArray().Single(t => t.GetProperty("id").GetString() == ExampleTool);
+        Assert.Equal(("didntStart", "badOptions"), (row.GetProperty("state").GetString(), row.GetProperty("why").GetString()));
+        Assert.Equal("badOptions", Assert.Single(Notices(state)).GetProperty("why").GetString());
+        Assert.DoesNotContain("marker", state.ToString());
+    }
+
+    [Fact]
+    public async Task An_app_whose_saved_options_reached_its_start_has_done_its_work_after_a_restart()
+    {
+        var pc = new InventedPc();
+        using var folder = new TempFolder();
+        static JsonElement Run(JsonElement state) => state.GetProperty("flight").GetProperty("starting");
+        static JsonElement Tool(JsonElement state) => Run(state).GetProperty("tools").EnumerateArray().Single(t => t.GetProperty("id").GetString() == ExampleTool);
+        await using (var first = await Host.Start(folder: folder, apps: pc.Parts, starting: pc.Starting))
+        {
+            await first.SetUp();
+            await Scan(first);
+            await On(first, ExampleTool, "beforeSim");
+            await Change(first, ExampleTool, new { options = "FlightSimulator2024.exe" });
+            await first.Ok("/api/flights", Calls.Free);
+            await Turn(first, pc);
+            Assert.Equal("running", Tool(await first.State()).GetProperty("state").GetString());
+        }
+        pc.Pc.End(ExamplePath);
+        var watch = new SteppedWatch();
+        foreach (var tool in Tools.Programs) watch.Set(tool, true);
+        await using var host = await Host.Start(folder: folder, apps: pc.Parts, starting: new(watch, new NotingStarter(), pc.Clock));
+        for (var i = 0; i < 3; i++) await Turn(host, pc);
+        var state = await host.State();
+        Assert.Equal(("running", true), (Tool(state).GetProperty("state").GetString(), Tool(state).TryGetProperty("hasOptions", out var has) && has.GetBoolean()));
+        Assert.DoesNotContain(ExampleTool, Run(state).GetProperty("missing").ToString());
+        Assert.Equal([ExamplePath], pc.Pc.Started);
     }
 
     [Fact]
@@ -534,8 +580,10 @@ public sealed class AppsHostTests
 
     private const string Pro = @"C:\ExampleApps\SimAppPro\SimAppPro.exe", Pro2 = @"C:\ExampleApps\SimAppPro2\SimAppPro2.exe";
 
-    [Fact]
-    public async Task SimAppPro_running_neither_shows_nor_stops_SimAppPro2()
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task SimAppPro_running_neither_shows_nor_stops_SimAppPro2_and_both_on_both_start(bool running)
     {
         var pc = new InventedPc();
         foreach (var (name, path) in new[] { ("SimAppPro", Pro), ("SimAppPro2", Pro2) })
@@ -543,13 +591,13 @@ public sealed class AppsHostTests
             pc.Pc.Put(path, name);
             pc.Pc.Listed.Add(new(name, path, ""));
         }
-        pc.Pc.Run(Pro);
+        if (running) pc.Pc.Run(Pro);
         using var folder = new TempFolder();
         await using (var first = await Host.Start(folder: folder, apps: pc.Parts, starting: pc.Starting))
         {
             await Scan(first);
             var setup = await Setup(first);
-            Assert.Equal(("running", "notRunning"), (Row(setup, "simapppro").GetProperty("state").GetString(), Row(setup, "simapppro2").GetProperty("state").GetString()));
+            Assert.Equal((running ? "running" : "notRunning", "notRunning"), (Row(setup, "simapppro").GetProperty("state").GetString(), Row(setup, "simapppro2").GetProperty("state").GetString()));
             await Turn(first, pc);
             Assert.Empty(pc.Pc.Started);
             await On(first, "simapppro");
@@ -557,7 +605,7 @@ public sealed class AppsHostTests
         }
         await using (var second = await Host.Start(folder: folder, apps: pc.Parts, starting: pc.Starting))
             await Turn(second, pc);
-        Assert.Equal([Pro2], pc.Pc.Started);
+        Assert.Equal(running ? [Pro2] : [Pro, Pro2], pc.Pc.Started.Order());
     }
 
     [Fact]

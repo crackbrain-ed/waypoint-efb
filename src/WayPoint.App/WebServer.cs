@@ -361,7 +361,7 @@ public static class WebServer
         AppResult.UnknownApp => Failure(400, "unknown-app", "wayPoint doesn't know that app. Scan again."),
         AppResult.OwnRules => Failure(409, "own-rules", "wayPoint starts and closes this one by its own rules."),
         AppResult.NoOptions => Failure(400, "no-options", "Only an app you added has start options. Nothing was changed."),
-        AppResult.BadOptions => Failure(400, "bad-options", "Start options can have up to 200 characters, on one line."),
+        AppResult.BadOptions => Failure(400, "bad-options", StartOptions.Refused),
         AppResult.NotAProgram => Failure(400, "not-a-program", "Pick a program file (.exe) on this PC."),
         AppResult.FileUnreadable => Failure(503, "app-unreadable", "wayPoint can't read that program's file. Nothing was changed."),
         AppResult.DialogOpen => Failure(409, "dialog-open", "The file window is already open on the PC."),

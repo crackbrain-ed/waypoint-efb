@@ -145,7 +145,7 @@ public sealed partial class SessionWorker
             // Checked again: the settings file can be changed by hand.
             if (StartOptions.Of(app) is not { } options)
             {
-                AppAnswered(id, AppStartResult.CantTell);
+                AppAnswered(id, AppStartResult.BadOptions);
                 return;
             }
             ct.ThrowIfCancellationRequested();

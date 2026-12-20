@@ -72,6 +72,7 @@ export function runSays(run: Starting, scenario: string | null | undefined): Run
 /** Why a program didn't start, short enough for its row. */
 const whyNot: Record<string, string> = {
   needsAdmin: 'it asks for administrator rights', noFile: "wayPoint can't find its file", refused: "Windows didn't start it",
+  badOptions: 'start options can have up to 200 characters, on one line',
   notSeen: 'it was not seen running', notRecorded: "wayPoint can't save the flight", changed: 'its file has changed',
   interrupted: 'the flight was interrupted', stopped: 'wayPoint was closed',
 };

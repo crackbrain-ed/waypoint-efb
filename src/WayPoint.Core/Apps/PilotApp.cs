@@ -16,6 +16,9 @@ public static class StartOptions
 {
     public const int MaxLength = 200;
 
+    /// <summary>Said wherever they are refused. It never quotes them.</summary>
+    public const string Refused = "Start options can have up to 200 characters, on one line.";
+
     /// <summary>As they are kept and passed on, without the blanks at both ends; null when they are refused.</summary>
     public static string? Parse(string? typed)
     {

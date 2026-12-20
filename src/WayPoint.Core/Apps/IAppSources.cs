@@ -49,7 +49,7 @@ public interface IAppPicker
     string? Description(string path) => null;
 }
 
-public enum AppStartResult { Started, AlreadyRunning, StartedBySim, Changed, NeedsAdmin, Missing, Refused, CantTell }
+public enum AppStartResult { Started, AlreadyRunning, StartedBySim, Changed, NeedsAdmin, Missing, Refused, CantTell, BadOptions }
 
 /// <summary>One run of a program wayPoint started: the process id and when it was made tell it from any other.</summary>
 public sealed record AppRun(int ProcessId, long MadeAt, string Path);

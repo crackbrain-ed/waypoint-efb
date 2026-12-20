@@ -59,7 +59,9 @@ public sealed class ToolStarting
         /// An app may be a launcher that ends once its real program runs: only one seen by its path, which is its fact in
         /// the file, can be told to be gone.
         /// </summary>
-        public bool ByPath => Tool is not null || State == WasRunning || Fact is not null || ForSim;
+        public bool ByPath => Seen || ForSim;
+        /// <summary>Told by its path: an app was seen under it at least once.</summary>
+        public bool Seen => Tool is not null || State == WasRunning || Fact is not null;
         /// <summary>
         /// An app with start options before MSFS, as an injector is: it does its work for the MSFS that comes and ends. Gone
         /// while MSFS runs it has done it; once MSFS is closed too, it starts again with it.
@@ -211,7 +213,7 @@ public sealed class ToolStarting
     {
         if (Held) return [];
         var watched = _entries.Where(e => e.Tool is null && !e.Closed && (e.Unseen || (e.Ran && e.ByPath && SimGone)
-            || (e.State == Running && !e.ByPath && e.Looks < StartingRules.PathLooks) || e.State is DidntStart or CantTell or Left
+            || (e.State == Running && !e.Seen && e.Looks < StartingRules.PathLooks) || e.State is DidntStart or CantTell or Left
             || (_halt is not null && e.AfterSim && e.State == Waiting))).ToList();
         if (watched.Count == 0 || (!watched.Any(e => e.Unseen) && _lookedApps is { } last
             && elapsed - last < StartingRules.OpenAskEvery - TimeSpan.FromMilliseconds(500))) return [];
@@ -236,11 +238,11 @@ public sealed class ToolStarting
             var (unseen, kept) = (e.Unseen, e.Kept);
             e.Unseen = e.Kept = false;
             if (still == true || (kept && !e.ByPath)) continue;
-            if (still == false && e.ForSim && simRuns != false)
+            if (e.ForSim && simRuns != false)
             {
-                // Told once MSFS is: until then it stays unseen.
+                // Told once MSFS is: until then it stays unseen. Beside a running MSFS it has started, whether or not it can be told to run.
                 if (simRuns is null) (e.Unseen, e.Kept) = (unseen, kept);
-                else e.State = Running;
+                else if (still == false) e.State = Running;
                 continue;
             }
             if (unseen && (still is null || !e.ByPath))
@@ -249,7 +251,12 @@ public sealed class ToolStarting
                 e.Looked = true;
             }
             // Only MSFS is started again unasked, as the others wait for it, and what works for it. What else is gone is asked for first.
-            else if (still == false && kept && (e.Tool == ToolId.Msfs2024 || e.ForSim)) Anew(e);
+            else if (still == false && kept && (e.Tool == ToolId.Msfs2024 || e.ForSim))
+            {
+                Anew(e);
+                // It starts before MSFS again: a turn given while it counted as running is given out anew.
+                if (e.ForSim) foreach (var w in _entries.Where(w => w.State == Waiting)) w.Turn = null;
+            }
             else if (still == false) Gone(e, now);
         }
         foreach (var e in _entries)
@@ -478,6 +485,7 @@ public sealed class ToolStarting
                 break;
             case AppStartResult.NeedsAdmin: Fail(e, DidntStart, "needsAdmin", now); break;
             case AppStartResult.Missing: Fail(e, DidntStart, "noFile", now); break;
+            case AppStartResult.BadOptions: Fail(e, DidntStart, "badOptions", now); break;
             case AppStartResult.CantTell: Fail(e, CantTell, null, now); break;
             case null: Fail(e, Left, "off", now); break;
             default: Fail(e, DidntStart, "refused", now); break;
@@ -620,6 +628,7 @@ public sealed class ToolStarting
             "needsAdmin" => "It asks for administrator rights, which wayPoint never gives.",
             "noFile" => "wayPoint can't tell where it is installed.",
             "refused" => "Windows didn't start it.",
+            "badOptions" => StartOptions.Refused,
             "notRecorded" => "wayPoint can't save the flight, so it started nothing.",
             "off" or "unticked" => "It was switched off in Flows when the others started.",
             "interrupted" => "The flight was interrupted before wayPoint started this.",

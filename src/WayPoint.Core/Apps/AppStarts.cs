@@ -2,7 +2,7 @@ namespace WayPoint.Core.Apps;
 
 /// <summary>A question or a failed start told to the pilot.</summary>
 /// <param name="Kind">changed or failed.</param>
-/// <param name="Why">For a failed start: needsAdmin, missing, refused or cantTell.</param>
+/// <param name="Why">For a failed start: needsAdmin, missing, refused, cantTell or badOptions.</param>
 /// <param name="Hash">The file the question was raised for.</param>
 /// <param name="Flight">The flight it was to start for; null for one that starts with wayPoint.</param>
 public sealed record AppNotice(string Key, string Id, string Kind, string? Why, string? Hash, string? Flight = null);

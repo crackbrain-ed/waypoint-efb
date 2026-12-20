@@ -209,6 +209,7 @@ test('every state of an app has one mark on the left and one word on the right',
   assert.deepEqual(said(row({ state: 'left', why: 'gone' })), ['stopped', 'Closed']);
   assert.deepEqual(said(row({ state: 'left', why: 'off' })), ['stopped', 'Not started']);
   assert.deepEqual(said(row({ state: 'didntStart', why: 'noFile' })), ['failed', "Didn't start: wayPoint can't find its file"]);
+  assert.deepEqual(said(row({ state: 'didntStart', why: 'badOptions' })), ['failed', "Didn't start: start options can have up to 200 characters, on one line"]);
   assert.deepEqual(said(row({ state: 'didntStart' })), ['failed', "Didn't start"]);
   assert.deepEqual(said(row({ afterSim: true }, { sim: 'waiting' })), ['hourglass', 'Waiting for MSFS']);
   assert.deepEqual(said(row({})), ['hourglass', 'Waiting for MSFS 2024']);

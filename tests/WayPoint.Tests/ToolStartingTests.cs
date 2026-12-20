@@ -654,6 +654,57 @@ public class ToolStartingTests
     }
 
     [Fact]
+    public void An_MSFS_that_never_came_waits_for_the_injector_again_on_Start_the_rest()
+    {
+        StartEntry[] entries = [Injector, All[1]];
+        var run = new ToolStarting("flight", entries, _ => null, TimeSpan.Zero, T0);
+        var sim = new Dictionary<ToolId, bool?> { [Msfs] = false };
+        for (var at = 1; at < 200; at++)
+            if (SimTurn(run, sim, at, ("inject", false)) is { Tool: null } start) run.Answered(start.Id, AppStartResult.Started, T0);
+        Assert.Equal(("running", "didntStart"), (run.StateOf("inject"), run.StateOf(Msfs)));
+        run = run.Rest(entries, _ => null, TimeSpan.FromSeconds(200), T0)!;
+        Assert.Equal("inject", SimTurn(run, sim, 201, ("inject", false))?.Id);
+        // Windows' prompt is open: MSFS waits.
+        for (var at = 202; at < 212; at++) Assert.Null(SimTurn(run, sim, at, ("inject", false)));
+        run.Answered("inject", AppStartResult.Started, T0);
+        Assert.Equal(Msfs, SimTurn(run, sim, 212)?.Tool);
+    }
+
+    [Fact]
+    public void An_injector_that_cannot_be_told_beside_a_running_MSFS_stays_started()
+    {
+        var (run, sim, entries) = Injected(seen: true);
+        run = Reread(run);
+        SimTurn(run, sim, 1, ("inject", null), ("two", true));
+        SimTurn(run, sim, 7, ("inject", false), ("two", true));
+        Assert.Equal(("wasRunning", 0), (run.View().Tools[0].State, run.View().Missing.Count));
+        Assert.Null(run.Rest(entries, _ => null, TimeSpan.FromSeconds(8), T0));
+    }
+
+    [Theory]
+    [InlineData(false, false)]
+    [InlineData(true, true)]
+    public void An_app_that_loses_its_options_or_moves_after_MSFS_is_still_told_to_be_gone(bool options, bool after)
+    {
+        StartEntry[] entries = [Injector, All[1], Two];
+        var run = new ToolStarting("flight", entries, _ => null, TimeSpan.Zero, T0);
+        var sim = new Dictionary<ToolId, bool?> { [Msfs] = true };
+        while (run.Live)
+            if (SimTurn(run, sim, 1) is { } start) run.Answered(start.Id, start.Id == "two" ? AppStartResult.Refused : AppStartResult.Started, T0);
+        // It is looked for after its start, and seen.
+        Assert.Contains("inject", run.LookApps(TimeSpan.FromSeconds(10)));
+        SimTurn(run, sim, 10, ("inject", true));
+        var moved = Injector with { HasOptions = options, AfterSim = after };
+        run = run.Rest(after ? [All[1], moved, Two] : [moved, All[1], Two], _ => null, TimeSpan.FromSeconds(11), T0)!;
+        SimTurn(run, sim, 12, ("inject", true));
+        run.Answered("two", AppStartResult.Started, T0);
+        run = Reread(run);
+        SimTurn(run, sim, 13, ("inject", false), ("two", true));
+        Assert.Equal(["inject"], run.View().Missing);
+        Assert.Equal("gone", run.View().Tools.Single(t => t.Id == "inject").Why);
+    }
+
+    [Fact]
     public void An_injector_waits_for_the_look_at_MSFS_before_it_is_judged()
     {
         var (run, sim, _) = Injected(seen: true);
@@ -738,6 +789,14 @@ public class ToolStartingTests
         SimTurn(run, sim, 1, ("inject", false), ("two", true));
         Assert.Equal(["inject"], run.View().Missing);
         Assert.Equal("Still to start: Injector. It ran before and is not running now.", run.RestAsk(_ => null)!.Value.Line);
+    }
+
+    [Fact]
+    public void Refused_options_are_said_by_their_rule()
+    {
+        var run = Apps(AppStartResult.BadOptions);
+        Assert.Equal(("didntStart", "badOptions"), (run.View().Tools[0].State, run.View().Tools[0].Why));
+        Assert.Equal("Still to start: One. Start options can have up to 200 characters, on one line.", run.RestAsk(_ => null)!.Value.Line);
     }
 
     [Fact]

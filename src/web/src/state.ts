@@ -505,7 +505,7 @@ export interface AppsView {
 /** A changed file to ask about, or a start that failed. */
 export interface AppNotice {
   key: string; id: string; name: string; kind: 'changed' | 'failed';
-  why?: 'needsAdmin' | 'missing' | 'refused' | 'cantTell' | null;
+  why?: 'needsAdmin' | 'missing' | 'refused' | 'cantTell' | 'badOptions' | null;
 }
 
 export interface Atis {
