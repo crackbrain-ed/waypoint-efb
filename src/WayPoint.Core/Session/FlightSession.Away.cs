@@ -565,6 +565,7 @@ public sealed partial class FlightSession
             return now - ended >= AwayRule.BackShown ? null : new(Named(AwayStep.Back), ended, false, away.Callsign, away.Type)
             {
                 Unasked = away.Unasked,
+                Filed = away.FiledAt is not null && Network?.OwnPlan is not null,
                 Squawk = away.Squawk,
                 Online = atc is null || AwayRule.Cover(atc) == AwayCover.CantTell ? null : [.. atc.Here.Select(h => new AwayAtc(h.Callsign, h.Frequency))],
             };
@@ -583,7 +584,6 @@ public sealed partial class FlightSession
             Observer = step is AwayStep.Observer or AwayStep.ConnectedAs ? VPilotProtocol.IsCallsign(_away.StopAs) ? _away.StopAs : null
                 : step is >= AwayStep.Away and < AwayStep.Connecting && away.Unasked ? OtherCallsign(away, now) : null,
             SeenFiled = away.SeenFiled, IfGone = away.Unasked && step == AwayStep.Away ? IfGone(away) : null,
-            Filed = step == AwayStep.Back && away.FiledAt is not null && Network?.OwnPlan is not null,
             Unasked = away.Unasked, Quiet = away is { Unasked: true, Stayed: true } && step == AwayStep.Away, SinceUnknown = away.SinceUnknown,
             NoPlugin = away.Unasked && !OffVatsim.Knows(_link),
             Why = !away.Unasked ? null : _link is VPilotState.None ? "wayPoint's plugin is not attached to vPilot." : VPilotHandling.LinkLine(_link),
