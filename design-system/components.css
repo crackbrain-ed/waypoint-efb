@@ -5619,7 +5619,7 @@
     .wp-now-band > .wp-vital:nth-child(3) { border-top: var(--border-width) solid var(--color-border-subtle); border-left: var(--border-width) solid var(--color-border-subtle); }
 
     /* the strip becomes a progress line between the two airport codes */
-    .wp-profile { --profile-cap: var(--p-size-72); height: var(--p-size-56); }
+    .wp-profile, .wp-profile:not(.wp-profile--debrief) { --profile-cap: var(--p-size-72); height: var(--p-size-56); }
     .wp-profile__art,
     .wp-profile__block,
     .wp-profile__record,
@@ -5915,6 +5915,13 @@
   .wp-pass--folded > :not(.wp-pass__head) { display: none; }
   .wp-pass .wp-steps { padding: var(--space-1) 0; }
 
+  /* Reading from a service: a small ring with words, in a line or in a button's icon place. */
+  .wp-reading { display: flex; align-items: center; gap: var(--space-2); margin: 0; color: var(--color-text-muted); font-size: var(--type-label-size); line-height: var(--type-label-leading); }
+  .wp-reading__ring {
+    flex: none; box-sizing: border-box; width: var(--icon-size-xs); height: var(--icon-size-xs);
+    border: var(--border-width-strong) solid var(--color-track); border-top-color: var(--color-accent); border-radius: var(--radius-pill);
+  }
+
   @media (prefers-reduced-motion: no-preference) {
     :root:not([data-motion="reduced"]) {
       & .wp-starting { animation: wp-breathe var(--motion-breathe) var(--p-ease-in-out) infinite alternate; }
@@ -5928,15 +5935,16 @@
       & .wp-run__step[data-status="failed"] .wp-icon-tile { animation: wp-shake var(--motion-shake) var(--ease-out) 1; }
       & .wp-pass[data-print] { animation: wp-print var(--motion-print) var(--ease-out) both; }
       & .wp-pass[data-print] .wp-pass__tear { animation: wp-fill-x var(--motion-tear) var(--ease-out) var(--motion-print) both; }
+      & .wp-reading__ring { animation: wp-turn var(--motion-arc-turn) var(--ease-linear) infinite; }
       & .wp-skeleton--shimmer { animation: wp-shimmer var(--motion-shimmer) var(--ease-linear) infinite; }
     }
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .wp-starting, .wp-starting > .wp-arc, .wp-pass[data-print], .wp-pass[data-print] .wp-pass__tear, .wp-skeleton--shimmer { animation: none; }
+    .wp-starting, .wp-starting > .wp-arc, .wp-pass[data-print], .wp-pass[data-print] .wp-pass__tear, .wp-skeleton--shimmer, .wp-reading__ring { animation: none; }
   }
   :root[data-motion="reduced"] {
-    & .wp-starting, & .wp-starting > .wp-arc, & .wp-pass[data-print], & .wp-pass[data-print] .wp-pass__tear, & .wp-skeleton--shimmer { animation: none; }
+    & .wp-starting, & .wp-starting > .wp-arc, & .wp-pass[data-print], & .wp-pass[data-print] .wp-pass__tear, & .wp-skeleton--shimmer, & .wp-reading__ring { animation: none; }
   }
 }
 

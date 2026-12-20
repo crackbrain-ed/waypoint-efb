@@ -116,3 +116,6 @@
   .wp-airport-suggest__row.g-hover { background: var(--color-surface-hover); }
   .wp-find-help__summary.g-focus { outline: var(--border-width-strong) solid var(--color-focus-ring); outline-offset: var(--border-width); border-radius: var(--radius-sm); }
 }
+
+/* The reading sign as it stands with less motion. */
+[data-still] .wp-reading__ring { animation: none !important; }

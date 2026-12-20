@@ -839,7 +839,7 @@
   <!-- ============================================================ EMPTY -->
   <section class="g-section" id="empty">
     <h2>EmptyState, Skeleton</h2>
-    <p>Every flow needs its empty, loading, error and stale states. Loading is a skeleton, no spinner; a list being read may add the slow shimmer of round 16.</p>
+    <p>Every flow needs its empty, loading, error and stale states. Loading a page is a skeleton; a list being read may add the slow shimmer of round 16. Reading from a service shows the reading sign: a small ring with words, never a ring alone.</p>
     <div class="g-grid g-grid--wide">
       <div class="wp-card"><div class="wp-empty-state">
         <span class="wp-empty-state__icon"><svg class="wp-icon" aria-hidden="true"><use href="#i-inbox"/></svg></span>
@@ -867,6 +867,12 @@
       <p class="wp-empty-state__body">A flow starts your tools in order and checks each one.</p>
       <div class="wp-empty-state__action"><button type="button" class="wp-button wp-button--ghost">Set up a flow</button></div>
     </div></div>
+    <div class="g-sub">Reading sign · <code>p.wp-reading[role=status] &gt; span.wp-reading__ring + span</code>: a small ring with words wherever wayPoint reads something. In a button the ring takes the icon's place, and the button is busy and cannot be pressed. It goes when the read ends, whatever came of it</div>
+    <div class="g-grid g-grid--wide">
+      <div class="g-theme" data-theme="dark"><div class="g-cap">Dark</div><div style="display: grid; gap: var(--space-3)"><p class="wp-reading" role="status"><span class="wp-reading__ring" aria-hidden="true"></span><span>Reading your flights in vAMSYS…</span></p><p class="wp-reading" role="status"><span class="wp-reading__ring" aria-hidden="true"></span><span>Reading Example Air's events in vAMSYS…</span></p><p class="wp-reading" role="status"><span class="wp-reading__ring" aria-hidden="true"></span><span>Jumpseating to XEXA in vAMSYS…</span></p><div><button type="button" class="wp-button wp-button--sm" aria-busy="true" disabled><span class="wp-reading__ring" aria-hidden="true"></span>Reading your plan from SimBrief…</button></div></div></div>
+      <div class="g-theme" data-theme="light"><div class="g-cap">Light</div><div style="display: grid; gap: var(--space-3)"><p class="wp-reading" role="status"><span class="wp-reading__ring" aria-hidden="true"></span><span>Reading your flights in vAMSYS…</span></p><p class="wp-reading" role="status"><span class="wp-reading__ring" aria-hidden="true"></span><span>Reading Example Air's events in vAMSYS…</span></p><p class="wp-reading" role="status"><span class="wp-reading__ring" aria-hidden="true"></span><span>Jumpseating to XEXA in vAMSYS…</span></p><div><button type="button" class="wp-button wp-button--sm" aria-busy="true" disabled><span class="wp-reading__ring" aria-hidden="true"></span>Reading your plan from SimBrief…</button></div></div></div>
+      <div class="g-theme" data-theme="dark" data-still><div class="g-cap">Less motion: the ring stands still</div><div style="display: grid; gap: var(--space-3)"><p class="wp-reading" role="status"><span class="wp-reading__ring" aria-hidden="true"></span><span>Reading VATSIM…</span></p></div></div>
+    </div>
   </section>
 
   <!-- ============================================================ SOURCED -->
