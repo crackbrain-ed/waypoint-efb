@@ -58,13 +58,16 @@ public static partial class ReportWords
     /// <summary>Whether nothing but "…" and punctuation is left of a cleaned text.</summary>
     public static bool SaysNothing(string cleaned) => cleaned.All(c => c == Gone[0] || char.IsWhiteSpace(c) || Ends.Contains(c));
 
+    /// <summary>Stands between two words without parting them: punctuation, and "a", which may be a part of a callsign.</summary>
+    private static bool PartsNothing(Token token) => token.Kind == Kind.Punctuation || token.Middle is "a" or "A";
+
     /// <summary>So many numbers in a row may be an id or an address written apart.</summary>
     private static void DropRows(List<Token> tokens, int length)
     {
         List<int> row = [];
         for (var i = 0; i <= tokens.Count; i++)
         {
-            if (i < tokens.Count && tokens[i].Kind == Kind.Punctuation) continue;
+            if (i < tokens.Count && PartsNothing(tokens[i])) continue;
             if (i < tokens.Count && tokens[i].Kind == Kind.Number) { row.Add(i); continue; }
             if (row.Count >= length) foreach (var at in row) tokens[at] = tokens[at] with { Kind = Kind.Gone };
             row.Clear();
@@ -76,7 +79,7 @@ public static partial class ReportWords
         var beside = false;
         foreach (var i in order)
         {
-            if (tokens[i].Kind == Kind.Punctuation) continue;
+            if (PartsNothing(tokens[i])) continue;
             if (beside && tokens[i].Kind == Kind.Number) tokens[i] = tokens[i] with { Kind = Kind.Gone };
             beside = tokens[i].Kind == Kind.Gone;
         }

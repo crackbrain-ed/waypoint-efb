@@ -215,6 +215,20 @@ test('while it reads, and when it can not, the sheet says so and still works', a
   page.unmount();
 });
 
+test('facts that come after the press are not sent unseen', async () => {
+  clipboard.text = null;
+  let answer = (_: ReportFact[]) => {};
+  const page = await sheet('problem', core(() => new Promise((ok) => { answer = ok; })));
+  fill(page);
+  await press(page);
+  await act(async () => answer(facts));
+  assert.equal(read(page).details, undefined);
+  page.click(page.button('Copy the details'));
+  await tick();
+  assert.equal(clipboard.text, 'Title\nThe booking stops\n\nWhat happened\nNothing happened.');
+  page.unmount();
+});
+
 test('Escape, the X and a press beside it close the sheet and keep what was typed; the facts are read again', async () => {
   const calls = core();
   const page = await sheet('problem', calls);
@@ -254,13 +268,38 @@ test('a step that failed offers the report just before the way on without it, an
   };
   const stopped = item('vamsys-window-stopped');
   assert.equal(stopped.items.at(-2), 'Report a problem');
-  assert.ok(stopped.items.length >= 3 && stopped.one <= 1, JSON.stringify(stopped));
+  assert.ok(stopped.items.length >= 3 && stopped.one === 1, JSON.stringify(stopped));
   assert.deepEqual(item('starting-sim-admin').items, ['Report a problem', 'Not this time']);
-  for (const ask of [{ stalled: true }, { canRetry: true }, { window: 'limited' as const }]) {
+  // At wayPoint's own limit nothing is to be pressed, so nothing is filled.
+  for (const [ask, want] of [[{ stalled: true }, 1], [{ canRetry: true }, 1], [{ window: 'limited' }, 0]] as [Partial<PlanAsk>, number][]) {
     const { offered, one } = item('vatsim-submit', ask);
-    assert.ok(offered && one <= 1, JSON.stringify(ask));
+    assert.deepEqual([offered, one], [true, want], JSON.stringify(ask));
   }
   for (const name of ['vamsys-window-working', 'vamsys-book', 'vatsim-submit', 'starting-waits-sim']) assert.equal(item(name).offered, false, name);
+});
+
+test('Start offers the report beside its own press, beside the sim alone, and with nothing asked', () => {
+  const presses = (name: string, change: (s: Snapshot) => void) => {
+    const s = load(name);
+    change(s);
+    const page = render(s, core());
+    const ways = page.all('.fx-step__open .fx-ways button').find((b) => b.textContent!.trim() === 'Other ways');
+    if (ways) page.click(ways);
+    const said = [filled(page, '.wp-app'), page.all('.fx-step__do button:not(.wp-button--primary)').map((b) => b.textContent!.trim())];
+    page.unmount();
+    return said;
+  };
+  assert.deepEqual(presses('starting-held-skipped', (s) => {
+    const run = s.flight!.starting!;
+    run.tools[0].state = 'didntStart';
+    Object.assign(run, { live: false, missing: [run.tools[0].id] });
+  }), [['Start the apps anyway'], ['Report a problem']]);
+  assert.deepEqual(presses('starting-sim-admin', (s) => { s.flight!.asks = []; }), [[], ['Report a problem']]);
+  assert.deepEqual(presses('starting-sim-admin', (s) => {
+    s.flight!.asks = [];
+    s.flight!.starting!.coversSim = false;
+    s.sim.state = 'off';
+  }), [[], ['Other ways', 'Report a problem', 'Not this time']]);
 });
 
 test('from a step the sheet opens over the run, and the focus comes back to Other ways', async () => {
@@ -298,6 +337,38 @@ test('after a crash Fly has one quiet line, with no flight open only, and each p
   other.update(load('start-empty'));
   assert.doesNotMatch(other.text(), new RegExp(LINE));
   other.unmount();
+});
+
+test('the report of a crash keeps that run while it is kept, until Done', async () => {
+  const calls = core();
+  const page = render(crashed('start-empty'), calls);
+  page.click(page.button('Report it'));
+  await tick();
+  fill(page);
+  page.click(page.button('Close the report'));
+  page.click(page.all('.wp-nav-rail__item').find((a) => a.textContent === 'Settings')!);
+  await tick();
+  page.click(page.all('.wp-tab').find((a) => a.textContent!.trim() === 'About')!);
+  const again = async () => { page.click(page.button('Report a problem')); await tick(); };
+  await again();
+  assert.equal(page.find<HTMLInputElement>('#report-title-in').value, 'The booking stops');
+  await press(page);
+  page.click(page.button('Done'));
+  await again();
+  assert.deepEqual(calls.asked, [['problem', true], ['problem', true], ['problem', false]]);
+  page.unmount();
+});
+
+test('a page left open says the next crash too', async () => {
+  const page = render(crashed('start-empty'), core());
+  page.click(page.button('Not now'));
+  await tick();
+  page.update(crashed('start-empty'));
+  assert.doesNotMatch(page.text(), new RegExp(LINE));
+  page.update(load('start-empty'));
+  page.update(crashed('start-empty'));
+  assert.match(page.text(), new RegExp(LINE));
+  page.unmount();
 });
 
 test('an answer that did not arrive is asked for again', async () => {

@@ -54,6 +54,9 @@ public class ReportWordsTests
     [InlineData("flight ABC: 123, failed", "flight …, failed")]
     [InlineData("flight 12:30Z ABC failed", "flight … failed")]
     [InlineData("status 503 failed ABC", "status 503 failed …")]
+    // "a" passes and parts nothing: it may belong to the callsign.
+    [InlineData("flight QZK A 482 failed", "flight … A … failed")]
+    [InlineData("flight 482 a QZK failed", "flight … a … failed")]
     public void A_number_beside_a_dropped_word_goes_too(string text, string cleaned) => Assert.Equal(cleaned, ReportWords.Clean(text));
 
     /// <summary>An id or an address written apart.</summary>
@@ -61,6 +64,7 @@ public class ReportWordsTests
     [InlineData("account 198 765 4 refused", "account … refused")]
     [InlineData("address 203 0 113 77 refused", "address … refused")]
     [InlineData("address 203, 0 | 113 refused", "address … | … refused")]
+    [InlineData("address 1 A 2 3 A 4 refused", "address … A … A … refused")]
     [InlineData("between 12 and 34 feet, 5 6", "between 12 and 34 feet, 5 6")]
     public void Three_numbers_in_a_row_go(string text, string cleaned) => Assert.Equal(cleaned, ReportWords.Clean(text));
 

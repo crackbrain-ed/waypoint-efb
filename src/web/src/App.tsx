@@ -88,7 +88,7 @@ export function AppView({ snapshot, lost, answer, start, lists, checkSessions, c
   // The report that is open, over any page, and what was typed for each kind: closing the sheet loses nothing, Done does.
   const [reporting, setReporting] = useState<{ kind: ReportKind; last: boolean } | null>(null);
   const drafts = useRef<Record<ReportKind, ReportDraft>>({ problem: noDraft, idea: noDraft });
-  const reports = useMemo(() => ({ open: (kind: ReportKind, last = false) => setReporting({ kind, last }), crashSeen: report.crashSeen }), [report]);
+  const reports = useMemo(() => ({ open: (kind: ReportKind, last = false) => setReporting({ kind, last: last || drafts.current[kind].last }), crashSeen: report.crashSeen }), [report]);
   useInputReports(lock.pinSet && !lock.locked, input);
   const page = pageFor(snapshot, opened, view);
   const under = pageFor(snapshot, opened);
@@ -291,7 +291,7 @@ export function AppView({ snapshot, lost, answer, start, lists, checkSessions, c
               <Wallpaper shown={picture} ownUrl={ownId ? ownPictures[ownId] : undefined} aircraft={aircraftFor(picture, snapshot, lock.locked)} />
               {!lock.locked && <Toast toast={toast} onDismiss={hideToast} />}
               {!lock.locked && reporting && (
-                <ReportSheet {...reporting} draft={drafts.current[reporting.kind]} onKeep={(now) => { drafts.current[reporting.kind] = now; }} load={report.facts}
+                <ReportSheet {...reporting} draft={drafts.current[reporting.kind]} onKeep={(now) => { drafts.current[reporting.kind] = { ...now, last: reporting.last }; }} load={report.facts}
                   snapshot={snapshot} lost={lost} onClose={(done) => {
                     if (done) drafts.current[reporting.kind] = noDraft;
                     setReporting(null);

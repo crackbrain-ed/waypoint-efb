@@ -87,6 +87,7 @@ export function ReportSheet({ kind, last, draft, onKeep, load, snapshot, lost, o
   const [typed, setTyped] = useState(draft);
   const [facts, setFacts] = useState<ReportFact[] | 'reading' | 'unread'>('reading');
   const [pressed, setPressed] = useState(false);
+  const opening = useRef(false);
   const [copied, setCopied] = useState(false);
   const [refused, setRefused] = useState(false);
   // Counts the presses on Copy that the clipboard refused: each selects the text in the box.
@@ -118,7 +119,8 @@ export function ReportSheet({ kind, last, draft, onKeep, load, snapshot, lost, o
 
   useEffect(() => {
     let here = true;
-    load(kind, last).then((read) => { if (here) setFacts(read); }, () => { if (here) setFacts('unread'); });
+    // After the press they would be sent without having been shown.
+    load(kind, last).then((read) => { if (here && !opening.current) setFacts(read); }, () => { if (here) setFacts('unread'); });
     return () => { here = false; };
   }, [kind, last, load]);
 
@@ -157,6 +159,7 @@ export function ReportSheet({ kind, last, draft, onKeep, load, snapshot, lost, o
     else setAsked((n) => n + 1);
   };
   const opened = () => {
+    opening.current = true;
     setPressed(true);
     if (copies) void copy().then(setCopied);
   };

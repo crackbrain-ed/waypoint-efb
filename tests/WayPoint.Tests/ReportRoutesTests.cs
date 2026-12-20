@@ -167,7 +167,7 @@ public sealed class ReportRoutesTests : IDisposable
     public async Task The_start_after_a_crash_offers_the_report()
     {
         var crashed = await Run("crash", (_, _) => Task.CompletedTask);
-        Assert.NotEqual(0, crashed);
+        Assert.Equal(unchecked((int)0xE0434352), crashed);
         var ended = await Run("end", async (http, log) =>
         {
             Assert.True(await Crashed(http));
@@ -197,19 +197,27 @@ public sealed class ReportRoutesTests : IDisposable
         using var child = Process.Start(start)!;
         using var limit = new CancellationTokenSource(TimeSpan.FromSeconds(90));
         var log = new FileLog(Path.Combine(_folder.Path, "replay"));
+        Process? program = null;
         try
         {
             while (!log.Tail().Contains($"Started at http://127.0.0.1:{port}/")) await Task.Delay(100, limit.Token);
+            // The orders are heard in the program alone, not in the launcher, which would crash too and leave it running.
+            program = Process.GetProcessById(int.Parse(Path.GetFileName(Assert.Single(Directory.GetFiles(orders)))));
+            _ = program.Handle;
             using var http = new HttpClient { BaseAddress = new Uri($"http://127.0.0.1:{port}/") };
             await check(http, log);
             File.WriteAllText(Path.Combine(orders, order), "");
             await child.WaitForExitAsync(limit.Token);
+            Assert.True(program.HasExited);
             return child.ExitCode;
         }
         finally
         {
             // Only what this test started, when it did not end.
             if (!child.HasExited) child.Kill(entireProcessTree: true);
+            // A launcher that ended first is no parent any more.
+            if (program is { HasExited: false }) program.Kill(entireProcessTree: true);
+            program?.Dispose();
         }
     }
 
