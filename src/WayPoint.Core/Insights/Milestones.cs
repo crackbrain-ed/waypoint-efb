@@ -60,7 +60,9 @@ public static class Milestones
     /// <summary>Flights up to the newest, whatever days lie between. One that can't be told ends a streak.</summary>
     private static int InARow(IReadOnlyList<BookRow> rows, Func<BookRow, bool> met) => rows.Reverse().TakeWhile(met).Count();
 
-    public static bool InBand(double rate, ScoreDraft draft) => rate >= draft.BandFromFpm && rate <= draft.BandToFpm;
+    /// <summary>Judged in whole ft/min, as the rate is shown.</summary>
+    public static bool InBand(double rate, ScoreDraft draft) =>
+        Math.Round(rate, MidpointRounding.AwayFromZero) is var shown && shown >= draft.BandFromFpm && shown <= draft.BandToFpm;
 
     private static bool IsFlightsMark(int n) => n is 25 or 50 || (n >= 100 && n % 100 == 0);
 }

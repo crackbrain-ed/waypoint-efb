@@ -106,7 +106,7 @@ test('a started flight waiting in Prepare asks for the sim only while it is off'
 
 test('a connected sim before its first sample is waited for, not silent', () => {
   const screen = of('connected-no-sample');
-  assert.equal(screen.bar.text, 'Free flight asks nothing of you. Load any aircraft anywhere; wayPoint records from engine start.');
+  assert.equal(screen.bar.text, 'Free flight asks nothing of you. Load any aircraft anywhere; wayPoint tracks from engine start.');
   assert.ok(screen.vitals.every((v) => v.state !== 'stale'));
 });
 
@@ -153,13 +153,13 @@ test('a completed flight stays On stand after the sim has closed', () => {
   assert.deepEqual(screen.vitals, of('on-stand').vitals.map((v, i) => ({ ...v, measure: screen.vitals[i].measure })));
 });
 
-test('the bar says nothing is recorded only while something is', () => {
+test('the bar leaves the tracking to the Apps sheet', () => {
   const failed = load('cruise');
   failed.recorder.state = 'failed';
   assert.equal(flightScreen(failed, false).bar.text, 'Free flight asks nothing of you.');
-  assert.equal(flightScreen(load('climb'), false).bar.text, 'Free flight asks nothing of you. wayPoint records until you are parked with engines off.');
+  assert.equal(flightScreen(load('climb'), false).bar.text, 'Free flight asks nothing of you.');
   const own = load('climb-by-itself');
-  assert.equal(flightScreen(own, false).bar.text, 'wayPoint records until you are parked with engines off.');
+  assert.equal(flightScreen(own, false).bar.text, 'Nothing for you now.');
   own.recorder.state = 'failed';
   assert.equal(flightScreen(own, false).bar.text, 'Nothing for you now.');
   const quiet = load('prepare');

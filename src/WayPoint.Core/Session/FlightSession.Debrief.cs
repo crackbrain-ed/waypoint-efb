@@ -40,7 +40,8 @@ public sealed partial class FlightSession
             return (CommandResult.Ok, debrief with
             {
                 Plan = times,
-                Words = FlightWords.From(metrics, gates, (figures.OnBlocksAt - figures.OffBlocksAt)?.TotalMinutes,
+                Words = FlightWords.From(metrics, gates, (figures.OffBlocksAt - times?.Times.OffBlocks)?.TotalMinutes,
+                    (figures.OnBlocksAt - figures.OffBlocksAt)?.TotalMinutes,
                     times?.Durations.BlockMin, FlightWords.TrackAtTouchdown(rows, figures.Touchdown?.At), draft),
                 Method = draft.Name,
                 Metrics = metrics.ToDictionary(m => m.Key, m => new MetricView(m.Value, m.Unit, m.Confidence, m.Reason)),

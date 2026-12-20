@@ -171,7 +171,7 @@ public sealed class DesktopWindow : IDisposable
             Save(form);
             if (_toldTray) return;
             _toldTray = true;
-            _tell("wayPoint keeps running here and goes on recording. Open it or exit from this icon.");
+            _tell("wayPoint keeps running here and goes on tracking. Open it or exit from this icon.");
             Save(form);
         };
         form.FormClosed += (_, _) => { if (form == _form) Release(Detach(), form); };

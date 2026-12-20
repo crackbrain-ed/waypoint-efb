@@ -92,7 +92,7 @@ test('a free flight needs From only, and posts nothing of a plan', async () => {
   airport(page, '#fly-from', 'XEXC');
   assert.ok(ready(page));
   assert.match(page.text('.fx-route'), /Anywhere/);
-  assert.deepEqual(chain(page), ['Start', 'Record']);
+  assert.deepEqual(chain(page), ['Start', 'Track']);
   assert.equal(title(page), 'Ready. One press does it.');
   assert.equal(page.text('.fx-facts'), 'BookingNonePlanNoneNetworkNone');
   let posted = await press(page);

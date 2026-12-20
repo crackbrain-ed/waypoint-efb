@@ -145,7 +145,7 @@ export function stageRail(s: Snapshot, current: StageId | null = s.stage.id): Ra
 const reasons: Record<string, string> = {
   simOff: "MSFS isn't running",
   noFlight: 'no flight is loaded',
-  notRecording: 'nothing is being recorded',
+  notRecording: 'nothing is being tracked',
   ambiguous: "the aircraft doesn't say",
 };
 

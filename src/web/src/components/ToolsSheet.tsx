@@ -61,8 +61,12 @@ function recorderRow(s: Snapshot) {
 
 /** Since when the flight is tracked and when that ends; before it, when it begins. */
 function trackingNote(s: Snapshot): string | null {
-  if (s.recorder.state === 'recording' && s.flight?.startedAt) return `Since ${formatTime(s.flight.startedAt)}. It stops when you are parked with engines off.`;
-  return s.recorder.state === 'waiting' && !s.flight?.interruption ? 'wayPoint tracks from engine start.' : null;
+  const stops = 'It stops when you are parked with engines off.';
+  const { flight, recorder } = s;
+  if (recorder.state === 'failed') return null;
+  if (flight?.interruption) return flight.interruption.recordingSince ? `Again since ${formatTime(flight.interruption.recordingSince)}. ${stops}` : null;
+  if (!flight || flight.status === 'completed' || !flight.active) return 'wayPoint tracks from engine start.';
+  return recorder.state === 'recording' ? `Since ${formatTime(flight.startedAt)}. ${stops}` : null;
 }
 
 /** The tool rack: a column that is hidden by the design until the tool strip opens it as a sheet. */

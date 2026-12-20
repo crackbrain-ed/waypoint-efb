@@ -58,7 +58,7 @@ export function ResumeBoard({ snapshot }: { snapshot: Snapshot }) {
           note={running ? `Since ${formatTime(sim.since)}` : 'wayPoint keeps listening for it.'} />
         <Step order={2} state={running ? 'needs-you' : 'pending'} icon="hand" name="Load your aircraft at the last position"
           note="On the sim's world map: set the position, level and heading above. wayPoint can't do this for you." />
-        <Step order={3} state="pending" icon="record" name="Recording picks up by itself"
+        <Step order={3} state="pending" icon="record" name="Tracking picks up by itself"
           note={`The time from ${formatTime(interruption.at)} stays marked not recorded`} />
       </ol>
     </>

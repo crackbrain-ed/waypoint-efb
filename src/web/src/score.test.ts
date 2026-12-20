@@ -40,7 +40,7 @@ test('a scored flight shows parts, the number in whole points and what it is fro
   assert.equal(why(d, d.flight!, 'fuel'), "wayPoint can't read fuel yet.");
   assert.deepEqual(flight.cond, [{ icon: 'wind', text: 'Tailwind 23 kt, plan 15 kt' }]);
   assert.equal(flight.measure.method.startsWith('Method: draft 1.'), true);
-  assert.match(landing.measure.method, /not widened, because crosswind and gusts can't be told/);
+  assert.match(landing.measure.method, /not widened, because the crosswind's strength and gusts can't be told/);
   assert.equal(landing.measure.footer, "Never compared with the airline's points or with other pilots.");
 });
 

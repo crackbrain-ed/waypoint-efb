@@ -261,7 +261,7 @@ export function scorePanel(d: Debrief, score: Score): ScorePanelText {
       method: sentences(
         `Method: ${d.method}.`,
         "Parts, each shown with its points; a part that can't be measured is left out and the rest rescaled to 100.",
-        landing ? "The healthy band is not widened, because crosswind and gusts can't be told."
+        landing ? "The healthy band is not widened, because the crosswind's strength and gusts can't be told."
           : 'The landing is scored on its own and not counted again here.',
       ),
       footer: NEVER_COMPARED,
@@ -365,8 +365,10 @@ export const noteText = (note: Note): NoteText => ({
 /** The line under the landing rate. */
 export function touchdownSay(d: Debrief): { strong: string; rest: string } | null {
   // The metric, not the figure: the figure stays on the page where the landing can't be judged.
-  const rate = value(d, 'landing.rate');
-  if (rate === null || !d.band) return null;
+  const measured = value(d, 'landing.rate');
+  if (measured === null || !d.band) return null;
+  // As it is shown: the words and the figure beside them must agree.
+  const rate = count(measured);
   const band = `${d.band.from} to ${d.band.to} ft/min`;
   if (rate > d.band.to) return { strong: 'Firm', rest: `, above the healthy band of ${band}.` };
   if (rate < d.band.from) return { strong: 'Softer than the healthy band', rest: ` of ${band}. Softer is not better.` };

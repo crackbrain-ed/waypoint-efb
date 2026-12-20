@@ -36,6 +36,7 @@ const prepare = ['04 f1 vamsys', '04 f7 vamsys', '04 f10 vatsim', '04 f11 vatsim
 const insightsFrames = Array.from({ length: 15 }, (_, i) => `12 f${i + 1}`);
 
 export const notDesigned: NotDesigned[] = [
+  { frames: ['04 f36', '06 f1', ...prepare, ...planned], selector: '.ol-apps__note', kind: 'added', reason: 'Plan 1.0.9, pieces 2 and 8: since when the flight is tracked and when that ends, as 17-flight draws the Apps sheet; these frames are older.' },
   { frames: ['01 f4', '01 f5'], selector: '.wp-find-help', kind: 'added', reason: 'Step 6q: "Where do I find it?" under each value the first run asks for; the frames are older.' },
   { frames: insightsFrames, selector: '.wp-flight-header__title', kind: 'omitted', reason: 'Round 14 (15-logbook) puts the place and its line here; the Insights frames still draw the date.' },
   { frames: insightsFrames, selector: '.wp-place', kind: 'added', reason: 'The place and its line of round 14, as 15-logbook draws them.' },

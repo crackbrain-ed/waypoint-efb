@@ -117,7 +117,7 @@ test('a connected sim before its first sample is not reported as silent', () => 
 test('a flight that began by itself says so in an info banner', () => {
   const page = render(load('climb-by-itself'));
   assert.equal(page.find('.wp-banner').getAttribute('data-tone'), 'info');
-  assert.match(page.text('.wp-banner'), /wayPoint started recording by itself ?at 10:00Z, with no flight open\. Nothing else was started\./);
+  assert.match(page.text('.wp-banner'), /wayPoint started tracking by itself ?at 10:00Z, with no flight open\. Nothing else was started\./);
   page.unmount();
   const started = render(load('climb'));
   assert.equal(started.all('.wp-banner').length, 0);
