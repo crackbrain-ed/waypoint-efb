@@ -92,9 +92,9 @@ test('MSFS off, in its menu, loading, or at no known airport: no warning, and no
   }
 });
 
-test("not read yet: can't tell, with no flights; an old answer says how old it is", async () => {
+test("not read yet: said so, with no flights; an old answer says how old it is", async () => {
   let { page } = await fly({}, { at: 'reading', from: null, readAt: null, flights: [], airline: null });
-  assert.equal(page.text('.fx-here'), 'Your airline has you atcan’t tellvAMSYS has not answered yet');
+  assert.equal(page.text('.fx-here'), "vAMSYS has not been read yet, so wayPoint doesn't know where you are.");
   assert.equal(page.all('.fx-row[role="radio"]').length, 0);
   assert.deepEqual(warnings(page), []);
   page.unmount();

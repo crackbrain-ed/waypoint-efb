@@ -2,11 +2,11 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { after, test } from 'node:test';
 import {
-  atcWords, firstMatching, networkFor, passLines, periodWords, relevant, rowBadges, servedAirports, startsWords, type AirlineEvent, type EventsView,
+  airlineState, atcWords, eventsStates, firstMatching, networkFor, passLines, periodWords, readTime, relevant, rowBadges, servedAirports, startsWords, type AirlineEvent, type EventsAt, type EventsView,
   type NetworkEvent,
 } from './events.ts';
 import type { AirlineLists, Snapshot } from './state.ts';
-import { act, close, render } from './testing/dom.ts';
+import { act, close, render, window } from './testing/dom.ts';
 import { entry, planned } from './testing/start.ts';
 import { frameFor, landPath, project } from './worldMap.ts';
 
@@ -84,7 +84,7 @@ test('the pass says the airline’s event, its restriction offline, the VATSIM e
   const offline = passLines('XEXA', 'XEXD', '2026-01-10T11:40:00Z', view({ airline: { at: 'ready', readAt: NOW, events: [own({ vatsimRequired: true })] } }), false, served);
   assert.deepEqual(offline.map((l) => l.kind), ['airline', 'restriction']);
   assert.equal(offline[1].words, 'Counts for Nordic Horizons only on VATSIM');
-  assert.equal(atcWords(['XEXA'], null), 'ATC online: can’t tell');
+  assert.equal(atcWords(['XEXA'], null), "ATC online: VATSIM's list could not be read.");
   assert.deepEqual(passLines('XEXA', 'XEXD', NOW, null, true, served), []);
 });
 
@@ -99,7 +99,9 @@ test('the map projects degrees and frames the dots', () => {
 const airlineView = (): AirlineLists =>
   JSON.parse(readFileSync(new URL('../../../tests/fixtures/airline/ready.json', import.meta.url), 'utf8'));
 
-async function fly(events: EventsView | null) {
+type Calls = NonNullable<Parameters<typeof render>[1]>['lists'];
+let shown: Snapshot;
+async function fly(events: EventsView | null, calls: Calls = {}, change: (s: Snapshot) => void = () => {}) {
   const lists = airlineView();
   lists.flights = [
     { ...lists.flights[0], to: 'XEXB', callsign: 'XAMPLE101', departs: '10:05', scheduledAt: '2026-01-10T10:05:00Z' },
@@ -107,9 +109,11 @@ async function fly(events: EventsView | null) {
   ];
   const snapshot: Snapshot = planned({ aircraft: [entry('X-EXMP', 'Example Twinjet')], from: { icao: 'XEXA', source: 'sim' } });
   snapshot.setup = { ...snapshot.setup, airline: 'saved', vatsim: 'saved', featured: 'vamsysVatsim', bookForMe: true };
+  change(snapshot);
+  shown = snapshot;
   const answered = async () => lists;
   const page = render(snapshot, {
-    lists: { read: answered, view: answered, show: answered, choose: answered, events: async () => events ?? Promise.reject(new Error('no')) },
+    lists: { read: answered, view: answered, show: answered, choose: answered, events: async () => events ?? Promise.reject(new Error('no')), ...calls },
   });
   await tick();
   await tick();
@@ -129,7 +133,8 @@ test('Fly shows the badges, the chips, the pass lines and the events panel', asy
   assert.equal(lines[0], 'Event · Nordic Horizons · +2500 points · 09:00–15:00Z');
   assert.ok(lines.some((l) => l === 'Event at XEXD · Invented 2 · 10:40–14:00Z'));
   // The panel: the airline's group, VATSIM's, the map with one dot per airport.
-  page.click(page.find<HTMLButtonElement>('.fx-filters__open'));
+  assert.equal(page.text('.fx-events'), 'Events · 3');
+  page.click('.fx-events');
   assert.ok(page.find('.wp-events[role=dialog]'));
   assert.deepEqual(page.all('.wp-events__group .fx-cap').map((c) => c.textContent), ['Example Air events', 'VATSIM events now']);
   assert.equal(page.all('.wp-events__spot').length, 1);
@@ -139,6 +144,166 @@ test('Fly shows the badges, the chips, the pass lines and the events panel', asy
   assert.equal(page.all('.wp-events').length, 0);
   assert.deepEqual(page.all('.fx-list .fx-row[role=radio] .fx-row__name b').map((b) => b.textContent), ['XEXB']);
   page.unmount();
+});
+
+const state = (patch: Partial<EventsView['airline']>, more: Partial<Parameters<typeof airlineState>[0]> = {}) => airlineState({
+  view: view({ airline: { ...view().airline, ...patch } }), name: 'Example Air', connected: true, reads: true, flightOpen: false, signedIn: false, refused: null, ...more,
+});
+
+test("every state of a reading in the core has its words, and only a reading that worked says there are none", () => {
+  const source = readFileSync(new URL('../../WayPoint.Core/Events/NetworkEvents.cs', import.meta.url), 'utf8');
+  const names = source.match(/enum EventsAt\s*\{([^}]*)\}/)![1].split(',').map((n) => n.trim()).filter(Boolean).map((n) => n[0].toLowerCase() + n.slice(1));
+  assert.ok(names.length >= 8);
+  assert.deepEqual(Object.keys(eventsStates).sort(), [...names].sort());
+  for (const at of names as EventsAt[]) {
+    const said = state({ at, readAt: null, events: [] })!;
+    assert.ok(said.words.length > 0, at);
+    assert.equal(/no events/.test(said.words), at === 'ready', at);
+    assert.doesNotMatch(said.words, /can.t tell/i);
+    // Each failed state has a press; while it reads, or has read, there is none.
+    assert.equal(said.presses.length > 0, at !== 'reading' && at !== 'ready', at);
+  }
+});
+
+test('the words of the airline’s events are the plan’s', () => {
+  const none = { readAt: null, events: [] };
+  const all: [EventsAt, string, string[]][] = [
+    ['reading', "Reading Example Air's events in vAMSYS…", []],
+    ['ready', 'Example Air has no events on now.', []],
+    ['none', 'Not read yet.', ['read']],
+    ['signedOut', "You're signed out of vAMSYS.", ['signIn']],
+    ['unreadable', "wayPoint couldn't read the events page of vAMSYS.", ['again', 'open']],
+    ['noAnswer', "vAMSYS didn't answer.", ['again']],
+    ['chooseAirline', 'vAMSYS asks which airline.', ['window']],
+    ['robotCheck', 'vAMSYS asks whether you are a person.', ['window']],
+    ['noWindow', "wayPoint can't open its window on this PC, so it can't read your airline's events.", ['open']],
+  ];
+  for (const [at, words, presses] of all) assert.deepEqual(state({ at, ...none }), { words, presses }, at);
+  assert.equal(state({ at: 'ready', ...none }, { name: null })!.words, 'Your airline has no events on now.');
+  assert.deepEqual(state({}, { connected: false }), { words: "Connect vAMSYS to see your airline's events.", presses: ['connect'] });
+  assert.deepEqual(state({}, { reads: false })!.presses, ['flows']);
+  assert.deepEqual(state({}, { flightOpen: true }), { words: 'Events are read again after this flight.', presses: [] });
+  // The list says it itself.
+  assert.equal(state({}), null);
+  // Held, and the new reading failed.
+  assert.deepEqual(state({ at: 'noAnswer', readAt: '2026-01-10T09:02:00Z' }),
+    { words: "Couldn't read again: vAMSYS didn't answer. Showing what was read 09:02Z.", presses: ['again'] });
+  assert.deepEqual(state({ at: 'signedOut', readAt: '2026-01-09T22:10:00Z' }),
+    { words: "Couldn't read again: you're signed out of vAMSYS. Showing what was read 9 Jan 22:10Z.", presses: ['signIn', 'again'] });
+  // Signed in since.
+  assert.deepEqual(state({ at: 'signedOut', ...none }, { signedIn: true })!.presses, ['read']);
+  const limit = 'wayPoint stopped at its own limit for vAMSYS. It can read the rest at 11:00Z.';
+  assert.deepEqual(state({ limit }), { words: limit, presses: [] });
+  assert.deepEqual(state({ at: 'limited', limit, ...none }), { words: limit, presses: ['again'] });
+});
+
+test('a reading of another day is said with its date', () => {
+  assert.equal(readTime('2026-01-10T00:01:00Z', NOW), '00:01Z');
+  assert.equal(readTime('2025-12-19T22:10:00Z', NOW), '19 Dec 22:10Z');
+});
+
+const again = () => [...window.document.querySelectorAll('.wp-events__read button')].map((b) => b.getAttribute('aria-label'));
+
+test('the head says each reading with its Read again, a refusal says why, and the list stays', async () => {
+  let refused = true;
+  const page = await fly(view({ networkReadAt: '2026-01-09T22:10:00Z' }), {
+    readEvents: (press) => (press && refused ? Promise.reject(new Error('wayPoint tried vAMSYS a moment ago. It can read again at 10:06Z.')) : Promise.resolve()),
+    readNetworkEvents: () => Promise.reject(new Error("VATSIM's events could not be read.")),
+  });
+  page.click('.fx-events');
+  await tick();
+  // Opened: wayPoint is asked once, without a press's urgency.
+  assert.deepEqual(page.listed.filter(([name]) => name === 'readEvents'), [['readEvents', false]]);
+  assert.deepEqual(page.all('.wp-events__read li').map((l) => l.textContent), ['Example Air: read 10:00ZRead again', 'VATSIM: read 9 Jan 22:10ZRead again']);
+  assert.deepEqual(again(), ["Read Example Air's events again", "Read VATSIM's events again"]);
+  assert.equal(page.all('.wp-events__state').length, 0);
+  page.click(page.button("Read Example Air's events again"));
+  await tick();
+  assert.equal(page.text('.wp-events__state p[role=status]'), 'wayPoint tried vAMSYS a moment ago. It can read again at 10:06Z.');
+  assert.ok(page.all('.wp-events__group')[0].querySelector('li'));
+  refused = false;
+  page.click(page.button('Read again'));
+  await tick();
+  assert.equal(page.all('.wp-events__state').length, 0);
+  page.click(page.button("Read VATSIM's events again"));
+  await tick();
+  assert.equal(page.text('.wp-events__state'), "VATSIM's events could not be read.Read again");
+  page.unmount();
+});
+
+test('a sign-in while the panel is open reads the events; with the panel closed it reads nothing', async () => {
+  const signedOut = () => view({ airline: { at: 'signedOut', readAt: null, events: [] } });
+  const asked = (page: Awaited<ReturnType<typeof fly>>) => page.listed.filter(([name]) => name === 'readEvents');
+  const signIn = async (page: Awaited<ReturnType<typeof fly>>) => {
+    page.update({ ...shown, sessions: { vamsys: 'signedIn' } });
+    await tick();
+  };
+  let page = await fly(signedOut(), {}, (s) => { s.sessions = { vamsys: 'signedOut' }; });
+  page.click('.fx-events');
+  await tick();
+  page.click(page.all('.wp-events__acts button').find((b) => b.textContent === 'Sign in')!);
+  assert.deepEqual([page.signIns, asked(page)], [['vamsys'], [['readEvents', false]]]);
+  await signIn(page);
+  assert.deepEqual(asked(page), [['readEvents', false], ['readEvents', false]]);
+  page.unmount();
+  page = await fly(signedOut(), {}, (s) => { s.sessions = { vamsys: 'signedOut' }; });
+  await signIn(page);
+  assert.deepEqual(asked(page), []);
+  page.unmount();
+});
+
+test("VATSIM's events that nothing read yet say so, with Read now", async () => {
+  const page = await fly(view({ networkAt: 'none', networkReadAt: null, network: [] }));
+  page.click('.fx-events');
+  await tick();
+  const state = page.all('.wp-events__group')[1].querySelector('.wp-events__state')!;
+  assert.equal(state.textContent, 'Not read yet.Read now');
+  page.click(state.querySelector('button')!);
+  assert.deepEqual(page.listed.at(-1), ['readNetworkEvents']);
+  page.unmount();
+});
+
+test('an event and an airline named in markup stand there as letters', async () => {
+  const evil = '<img src=x onerror=alert(1)>';
+  const base = view();
+  const page = await fly(view({
+    airline: { at: 'ready', readAt: NOW, events: [own({ name: evil })] }, network: [{ ...base.network[0], name: evil, description: evil }],
+  }), {}, (s) => { s.lists = { version: 'test', at: null }; });
+  page.click('.fx-events');
+  await tick();
+  assert.equal(page.text('.wp-events').split(evil).length - 1 >= 2, true);
+  assert.equal(page.all('.wp-events img').length, 0);
+  page.unmount();
+  const lists = airlineView();
+  lists.airline = { ...lists.airline!, name: evil };
+  const answered = async () => lists;
+  const named = await fly(view({ airline: { at: 'ready', readAt: NOW, events: [] } }), { read: answered, view: answered });
+  named.click('.fx-events');
+  await tick();
+  assert.equal(named.text('.wp-events__state'), `${evil} has no events on now.`);
+  assert.equal(named.all('img[src=x]').length, 0);
+  named.unmount();
+});
+
+test('a load that fails says so, is asked again after a minute, and reads nothing outside', async () => {
+  const timers: [() => void, number | undefined][] = [];
+  const real = window.setTimeout;
+  let fails = true;
+  const events = () => (fails ? Promise.reject(new Error('no')) : Promise.resolve(view()));
+  window.setTimeout = ((run: () => void, ms?: number) => (timers.push([run, ms]), 0)) as unknown as typeof window.setTimeout;
+  try {
+    const page = await fly(null, { events });
+    page.click('.fx-events');
+    await tick();
+    assert.equal(page.text('.wp-events__state'), "Couldn't read events.Try again");
+    const asked = page.listed.length;
+    fails = false;
+    const retry = timers.filter(([, ms]) => ms === 60_000).at(-1)!;
+    await act(async () => { retry[0](); });
+    assert.equal(page.all('.wp-events__state').length, 0);
+    assert.equal(page.listed.length, asked);
+    page.unmount();
+  } finally { window.setTimeout = real; }
 });
 
 test('when nothing can be read, Fly shows no badge, chip or line', async () => {

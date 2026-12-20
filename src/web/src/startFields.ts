@@ -82,7 +82,7 @@ export interface TypedEnd { text: string; code: string | null }
 
 export interface RouteDraft { from: string | null; to: string; fromBy?: RouteBy; toBy?: RouteBy }
 /** Who gave a value of the route: the pilot, a route flown before, the flight that was cancelled, or what wayPoint suggests. */
-export type RouteBy = 'typed' | 'flown' | 'kept' | 'offered';
+export type RouteBy = 'typed' | 'flown' | 'event' | 'kept' | 'offered';
 
 /** What was picked for an airline's flight: the row of its list, the aircraft, and a departure of the pilot's own. */
 export interface AirlineDraft {

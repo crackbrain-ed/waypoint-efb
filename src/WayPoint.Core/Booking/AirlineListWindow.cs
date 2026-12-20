@@ -44,6 +44,7 @@ public sealed class AirlineListWindow(IPageWindowHost host, TimeProvider clock, 
     /// <summary>Each flight's aircraft as read, with when by the PC's clock: kept for the evening.</summary>
     private readonly Dictionary<RowKey, (FleetView Fleet, DateTimeOffset At)> _fleets = [];
     private string? _limit;
+    private ListsAt _ended;
     private AirlineIdentity _airline = AirlineIdentity.Unknown;
 
     /// <summary>Told when what <see cref="View"/> says has changed.</summary>
@@ -52,6 +53,24 @@ public sealed class AirlineListWindow(IPageWindowHost host, TimeProvider clock, 
     public bool Busy
     {
         get { lock (_gate) return _running is not null; }
+    }
+
+    /// <summary>What the reading under way, of the flights or of one's aircraft, waits for; Reading while it goes on.</summary>
+    public ListsAt Told
+    {
+        get { lock (_gate) return _running?.Told ?? ListsAt.Reading; }
+    }
+
+    /// <summary>The window of the reading under way is shown to the pilot.</summary>
+    public bool Shown
+    {
+        get { lock (_gate) return _running is { Shown: true }; }
+    }
+
+    /// <summary>How the latest reading ended, of the flights or of one's aircraft: Ready, why it failed, or None when it was cut short.</summary>
+    public ListsAt Ended
+    {
+        get { lock (_gate) return _ended; }
     }
 
     public AirlineListsView View
@@ -91,7 +110,7 @@ public sealed class AirlineListWindow(IPageWindowHost host, TimeProvider clock, 
                 if (_running is { Flight: not null } other)
                 {
                     CutShort(other);
-                    _running = null;
+                    (_running, _ended) = (null, ListsAt.Ready);
                 }
                 _fleet = held.Fleet;
                 Bump();
@@ -134,7 +153,7 @@ public sealed class AirlineListWindow(IPageWindowHost host, TimeProvider clock, 
         {
             lock (_gate)
             {
-                _limit = limited.Words;
+                (_limit, _ended) = (limited.Words, ListsAt.Limited);
                 if (flight is null) _at = ListsAt.Limited;
                 else _fleet = new(flight, ListsAt.Limited, null, null, [], null);
                 Bump();
@@ -155,7 +174,7 @@ public sealed class AirlineListWindow(IPageWindowHost host, TimeProvider clock, 
         var window = host.Open(new(choose ? PageTitles.ChooseAirline : PageTitles.SignInVamsys, choose ? BookingAddress.Choice(to.Start) : to.Start, to.Rules, BookingPageScript.Source, () =>
         {
             lock (_gate) running.Shown = false;
-        }), end => Ended(running, end));
+        }), end => WindowEnded(running, end));
         lock (_gate)
         {
             if (_running != running)
@@ -207,7 +226,7 @@ public sealed class AirlineListWindow(IPageWindowHost host, TimeProvider clock, 
         lock (_gate)
         {
             End(_running);
-            _running = null;
+            (_running, _ended) = (null, ListsAt.None);
             (_at, _readAt, _readShown, _from, _cut, _flights, _fleet) = (ListsAt.None, null, null, null, false, [], null);
             _fleets.Clear();
             _airline = AirlineIdentity.Unknown;
@@ -228,6 +247,7 @@ public sealed class AirlineListWindow(IPageWindowHost host, TimeProvider clock, 
     private void CutShort(Running running)
     {
         Settle(running, running.Flight is null && _readAt is not null ? ListsAt.Ready : ListsAt.None);
+        _ended = ListsAt.None;
         End(running);
     }
 
@@ -239,14 +259,15 @@ public sealed class AirlineListWindow(IPageWindowHost host, TimeProvider clock, 
         Bump();
     }
 
-    private void Ended(Running running, PageEnd end)
+    private void WindowEnded(Running running, PageEnd end)
     {
         lock (_gate)
         {
             if (_running != running) return;
             _running = null;
             running.Stop.Cancel();
-            Settle(running, end == PageEnd.NotAvailable ? ListsAt.NoWindow : ListsAt.NoAnswer);
+            _ended = end == PageEnd.NotAvailable ? ListsAt.NoWindow : ListsAt.NoAnswer;
+            Settle(running, _ended);
         }
         if (end == PageEnd.Crashed) running.Window?.Close();
         log?.Invoke("airline lists: window closed");
@@ -354,7 +375,7 @@ public sealed class AirlineListWindow(IPageWindowHost host, TimeProvider clock, 
                     // The aircraft read from the old list are gone; the flight chosen then is offered them again.
                     _fleet is { } old ? new FleetView(old.Flight, ListsAt.None, null, null, [], null) : null);
             }
-            _running = null;
+            (_running, _ended) = (null, ListsAt.Ready);
             End(running);
             Bump();
         }
@@ -386,7 +407,7 @@ public sealed class AirlineListWindow(IPageWindowHost host, TimeProvider clock, 
             }
             else if (at is ListsAt.Unreadable or ListsAt.NoAnswer)
             {
-                _running = null;
+                (_running, _ended) = (null, at);
                 End(running);
             }
         }

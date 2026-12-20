@@ -54,7 +54,7 @@ public sealed partial class SessionWorker
     {
         _plans?.Lists?.Stop();
         _plans?.Events?.Stop();
-        _eventsDue = false;
+        (_eventsDue, _eventsAgain) = (false, false);
     }
 
     /// <summary>On the session's channel: kept with its time, for the airline saved now.</summary>
