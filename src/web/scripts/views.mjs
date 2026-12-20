@@ -396,5 +396,9 @@ export const views = [
   ...[['climb-a320', 'plan-climb.json', 'A320', '[transform*="scale"]'], ['approach-turboprop', 'plan-approach.json', 'C208', '[transform*="scale"]'],
     ['cruise-unknown-type', 'plan-cruise.json', 'ZZZZ', '[transform="rotate(0)"]']].map(([name, file, type, as]) => [`flight-${name}`,
     fed(file, `.wp-profile__aircraft > g${as}`, (s) => ({ ...s, flight: { ...s.flight, values: { ...s.flight.values, aircraftType: { value: type, source: 'plan', reason: null } } } }))]),
+  // The jumpseat in Fly's row: offered, at work, and pressed with the result not known.
+  ['fly-jumpseat', fed('start-recent.json', '.fx-here__acts', both(flyAs('vamsysVatsim'), simAt('XEXC'), listed), airlineSays)],
+  ...['working', 'unknown'].map((at) => [`fly-jumpseat-${at}`,
+    fed('start-recent.json', '.fx-here__says', both(flyAs('vamsysVatsim'), simAt('XEXC'), listed, (s) => ({ ...s, jumpseat: { at, icao: 'XEXC' } })), airlineSays)]),
 ];
 export const chosen = (only) => views.filter(([name]) => !only || only.some((o) => name === o || name.startsWith(`${o}-`)));

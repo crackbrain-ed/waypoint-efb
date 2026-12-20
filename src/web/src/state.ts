@@ -405,6 +405,13 @@ export interface AirlineLists {
   version: string; at: ListsAt; readAt: string | null; from: string | null; cut: boolean; flights: FlightRow[]; fleet: FleetView | null;
 }
 
+/** The jumpseat in vAMSYS (WayPoint.Core/Booking/JumpseatSteps.cs). */
+export type JumpseatAt = 'working' | 'signedOut' | 'chooseAirline' | 'robotCheck' | 'reading' | 'noAnswer' | 'done' | 'notDone' | 'refused'
+  | 'unknown' | 'noAirport' | 'alreadyThere' | 'notOffered' | 'several' | 'bookingOpen' | 'noButton' | 'unknownPage' | 'notLoaded' | 'notSaved'
+  | 'limited' | 'noWindow';
+/** `says` is the limit's words or vAMSYS's own message: text only. Before `until` wayPoint's own limit lets none out. */
+export interface JumpseatView { at: JumpseatAt; icao: string; says?: string; until?: string }
+
 export interface Airframe { id: string; name: string; registration: string | null; aircraftType: string | null }
 
 /** The real flight of the booked route (WayPoint.Core/Session/RealViews.cs). Dates are "yyyy-MM-dd". */
@@ -778,6 +785,8 @@ export interface Snapshot {
   lists?: { version: string; at: string | null; airline?: AirlineIdentity };
   /** Where the airline has the pilot, and when its page said so. Missing while it was never read. */
   airlineAirport?: { icao: string; at: string };
+  /** The jumpseat at work, or what the last one did. Missing while there is nothing to say. */
+  jumpseat?: JumpseatView;
   /** What is said about closing the tools after MSFS closed. */
   closing?: ClosingView;
   /** Set while wayPoint counts down to a press in Pegasus. */

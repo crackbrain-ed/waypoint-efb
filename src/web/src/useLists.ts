@@ -21,6 +21,7 @@ export function useLists(calls: ListCalls, wanted: boolean, stamp: string | unde
     again: () => take(calls.read(true)),
     show: () => take(calls.show()),
     choose: () => take(calls.choose()),
+    jumpseat: (icao: string, notThrough = false) => take(calls.jumpseat(icao, notThrough)),
     aircraft: (row: { to: string; callsign: string | null; departs: string | null }) => {
       if (view) take(calls.aircraft(row.to, row.callsign, row.departs, view.version));
     },

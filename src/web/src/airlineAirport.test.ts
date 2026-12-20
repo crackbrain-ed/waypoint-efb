@@ -82,8 +82,18 @@ test('no flight from there is said only of a list read whole that has none', asy
   }
 });
 
-test('MSFS off, in its menu, loading, or at no known airport: no warning, and no guess', async () => {
-  for (const sim of [{ state: 'notConnected' as const }, { menu: true }, { loaded: false }, { at: null }]) {
+test('MSFS off, in its menu or loading: said as where the aircraft last stood, and no warning on the flight', async () => {
+  for (const sim of [{ state: 'notConnected' as const }, { menu: true }, { loaded: false }]) {
+    const { page, snapshot } = await fly(sim);
+    await pick(page);
+    assert.equal(simAirport(snapshot), null, JSON.stringify(sim));
+    assert.deepEqual(warnings(page), ['vAMSYS has you at XEXA. Your aircraft last stood at XEXC.'], JSON.stringify(sim));
+    page.unmount();
+  }
+});
+
+test('MSFS at no known airport: no warning, and no guess', async () => {
+  for (const sim of [{ at: null }]) {
     const { page, snapshot } = await fly(sim);
     await pick(page);
     assert.equal(simAirport(snapshot), null, JSON.stringify(sim));
