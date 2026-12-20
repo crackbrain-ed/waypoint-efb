@@ -56,6 +56,72 @@ public class LogbookQueriesTests
         Assert.Equal((104.5, 114.5, 124.5), (rate.First10, rate.RangeFrom, rate.RangeTo));
     }
 
+    /// <summary>A flight with the four values of "Your form"; null where one can't be told.</summary>
+    private static BookRow Flown(int day, bool? stable, double? descentOff, double? airOff, double? pushback)
+    {
+        var row = Row(day, stable: stable);
+        return row with
+        {
+            Flight = row.Flight with
+            {
+                OffBlocks = pushback is { } minutes ? row.Flight.At.AddMinutes(minutes) : null,
+                Metrics =
+                [
+                    Told("flight.topOfDescent", descentOff is { } d ? 90 + d : null), Told("flight.topOfDescentPlan", 90),
+                    Told("flight.airTime", 120), Told("flight.airTimePlan", airOff is { } a ? 120 + a : null),
+                ],
+            },
+        };
+    }
+
+    [Theory]
+    [InlineData(1)]
+    [InlineData(9)]
+    [InlineData(10)]
+    [InlineData(19)]
+    [InlineData(20)]
+    [InlineData(21)]
+    public void The_form_sets_the_first_ten_against_the_last_ten_from_20_flights(int flights)
+    {
+        // Early and late, shorter and longer count the same; the flight in the middle of 21 is in neither ten.
+        var form = View(Rows(flights, i => i < 10 ? Flown(i, i < 6, i % 2 == 0 ? 4 : -4, 3, 52)
+            : Flown(i, i != 15, i % 2 == 0 ? 1 : -1, -2, 40))).Home.Form;
+        var now = Math.Min(flights, 10);
+        FormRow[] rows = [form.Approach, form.Descent, form.AirTime, form.Pushback];
+        Assert.All(rows, r => Assert.Equal((now, now, flights), (r.Last10.Counted, r.Last10.Of, r.Told)));
+        if (flights >= 20)
+        {
+            Assert.Equal([9d, 1d, 2d, 40d], rows.Select(r => r.Last10.Value));
+            Assert.Equal([6d, 4d, 3d, 52d], rows.Select(r => r.First10));
+        }
+        else Assert.All(rows, r => Assert.Null(r.First10));
+        if (flights <= 10) Assert.Equal([Math.Min(flights, 6), 4d, 3d, 52d], rows.Select(r => r.Last10.Value));
+    }
+
+    [Fact]
+    public void No_flight_gives_a_form_without_values() =>
+        Assert.Equal(new FormRow(new(null, 0, 0), null, 0), View([]).Home.Form.Approach);
+
+    [Fact]
+    public void A_flight_without_a_value_is_in_no_ten_and_is_counted()
+    {
+        // 21 flights: the oldest and the newest have nothing, one more has no stable, and the descent is told on 19.
+        var form = View(Rows(21, i => i is 0 or 20 ? Flown(i, null, null, null, null)
+            : Flown(i, i == 10 ? null : true, i, 0, 40))).Home.Form;
+        Assert.Equal(new FormRow(new(10, 10, 10), null, 18), form.Approach);
+        Assert.Equal(new FormRow(new(14.5, 10, 10), null, 19), form.Descent);
+        // Told as none off the plan, which is not the same as not told.
+        Assert.Equal(new FormRow(new(0, 10, 10), null, 19), form.AirTime);
+
+        var none = View(Rows(20, i => Flown(i, null, null, null, null))).Home.Form;
+        Assert.All(new[] { none.Approach, none.Descent, none.AirTime, none.Pushback },
+            r => Assert.Equal(new FormRow(new(null, 0, 10), null, 0), r));
+
+        // With 20 told among 22, each ten is of the told ones.
+        var told = View(Rows(22, i => i is 0 or 21 ? Flown(i, null, null, null, null) : Flown(i, true, i, 0, 40))).Home.Form.Descent;
+        Assert.Equal(new FormRow(new(15.5, 10, 10), 5.5, 20), told);
+    }
+
     [Fact]
     public void The_median_is_over_all_told_rates_and_then_cut_to_the_chart()
     {

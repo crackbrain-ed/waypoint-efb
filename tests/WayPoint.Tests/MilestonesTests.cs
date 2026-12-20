@@ -42,6 +42,44 @@ public class MilestonesTests
         Assert.Equal([100, 50, 25], found.Where(m => m.Kind == "flights").Select(m => m.Count!.Value));
         // An hour each: the 50th and the 100th flight reach the marks.
         Assert.Equal([100, 50], found.Where(m => m.Kind == "hours").Select(m => m.Count!.Value));
-        Assert.Equal(new NextMilestone(150, 50), Milestones.Next(Rows(100)));
+        Assert.Equal(new NextMilestone(150, 50, new(110, 10)), Next(Rows(100)));
+    }
+
+    private static NextMilestone? Next(IReadOnlyList<BookRow> rows) => Milestones.Next(rows, ScoreDraft.Current);
+
+    [Theory]
+    [InlineData(1, 10, 9)]
+    [InlineData(9, 10, 1)]
+    [InlineData(10, 20, 10)]
+    [InlineData(19, 20, 1)]
+    [InlineData(20, 30, 10)]
+    [InlineData(21, 30, 9)]
+    public void The_next_streak_is_the_next_full_ten(int flights, int landings, int toGo) =>
+        Assert.Equal(new(landings, toGo), Next(Rows(flights))!.Streak);
+
+    [Theory]
+    // Too hard, too soft, can't be told: the newest flight, then the third from it.
+    [InlineData(400d, 0, 10)]
+    [InlineData(99d, 0, 10)]
+    [InlineData(null, 0, 10)]
+    [InlineData(400d, 2, 8)]
+    [InlineData(null, 2, 8)]
+    public void The_next_streak_starts_again_after_a_miss_and_after_cant_tell(double? rate, int since, int toGo) =>
+        Assert.Equal(new(10, toGo), Next(Rows(6, i => Row(i, rate: i == 5 - since ? rate : 150)))!.Streak);
+
+    [Fact]
+    public void Days_without_a_flight_and_several_on_one_day_leave_the_streak()
+    {
+        // Nine landings on three days, across midnight and weeks apart; nothing flown today.
+        double[] hours = [0, 2, 5.9, 6.1, 7, 400, 401, 1000, 1001];
+        var rows = hours.Select((h, i) =>
+        {
+            var at = Day0.AddHours(h);
+            var row = Row(0);
+            return row with { Flight = row.Flight with { Id = "f" + i, At = at }, Local = at.DateTime };
+        }).ToList();
+        Assert.Equal(new(10, 1), Next(rows)!.Streak);
+        Assert.Equal(Next(rows), View(rows, Today.AddYears(1)).You.Next);
+        Assert.Null(Next([]));
     }
 }

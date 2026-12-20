@@ -34,25 +34,31 @@ public static class Milestones
         if (best is { } top && scored > InsightsRules.BestNeedsEarlier)
             found.Add((top.Flight, 4, new("bestScore", rows[top.Flight].Date, Code: rows[top.Flight].To, Value: top.Number)));
 
-        // A flight that can't be told ends a streak.
-        void Streak(string kind, Func<BookRow, bool> met)
+        void Streak(string kind, int count)
         {
-            var count = rows.Reverse().TakeWhile(met).Count();
             if (count >= InsightsRules.StreakFrom) found.Add((rows.Count - 1, 5, new(kind, rows[^1].Date, Count: count)));
         }
-        Streak("bandStreak", r => r.Rate is { } rate && InBand(rate, draft));
-        Streak("stableStreak", r => r.Stable1000 == true);
+        Streak("bandStreak", BandStreak(rows, draft));
+        Streak("stableStreak", InARow(rows, r => r.Stable1000 == true));
 
         return found.OrderByDescending(f => f.Flight).ThenByDescending(f => f.Rank).Select(f => f.Milestone).ToList();
     }
 
-    public static NextMilestone? Next(IReadOnlyList<BookRow> rows)
+    public static NextMilestone? Next(IReadOnlyList<BookRow> rows, ScoreDraft draft)
     {
         if (rows.Count == 0) return null;
         var hours = rows.Sum(r => r.BlockMinutes ?? 0) / 60;
         var mark = ((int)(hours / 50) + 1) * 50;
-        return new(mark, (int)Math.Ceiling(mark - hours));
+        var streak = BandStreak(rows, draft);
+        var ten = (streak / 10 + 1) * 10;
+        return new(mark, (int)Math.Ceiling(mark - hours), new(ten, ten - streak));
     }
+
+    private static int BandStreak(IReadOnlyList<BookRow> rows, ScoreDraft draft) =>
+        InARow(rows, r => r.Rate is { } rate && InBand(rate, draft));
+
+    /// <summary>Flights up to the newest, whatever days lie between. One that can't be told ends a streak.</summary>
+    private static int InARow(IReadOnlyList<BookRow> rows, Func<BookRow, bool> met) => rows.Reverse().TakeWhile(met).Count();
 
     public static bool InBand(double rate, ScoreDraft draft) => rate >= draft.BandFromFpm && rate <= draft.BandToFpm;
 

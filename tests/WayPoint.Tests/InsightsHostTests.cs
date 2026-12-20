@@ -45,6 +45,62 @@ public sealed class InsightsHostTests : IDisposable
         Assert.False(view.GetProperty("coaching").GetProperty("open").GetBoolean());
     }
 
+    private static JsonElement Latest(JsonElement view) => view.GetProperty("home").GetProperty("latest");
+
+    [Fact]
+    public async Task The_view_holds_the_debrief_of_the_newest_flight()
+    {
+        await using var host = await Start(2);
+        var view = await View(host);
+        var debrief = await host.Http.GetFromJsonAsync<JsonElement>("/api/flights/f1/debrief");
+        Assert.Equal("f1", debrief.GetProperty("id").GetString());
+        Assert.Equal(debrief.GetRawText(), Latest(view).GetRawText());
+        var approach = view.GetProperty("home").GetProperty("form").GetProperty("approach");
+        Assert.Equal((2, JsonValueKind.Null), (approach.GetProperty("last10").GetProperty("of").GetInt32(), approach.GetProperty("first10").ValueKind));
+        Assert.True(view.GetProperty("you").GetProperty("next").TryGetProperty("streak", out _));
+    }
+
+    [Fact]
+    public async Task No_flight_has_no_latest_debrief()
+    {
+        await using var host = await Start(0);
+        var view = await View(host);
+        Assert.Equal((0, JsonValueKind.Null), (view.GetProperty("flights").GetInt32(), Latest(view).ValueKind));
+    }
+
+    [Fact]
+    public async Task An_incomplete_flight_and_an_imported_session_are_not_the_latest()
+    {
+        using (var store = FlightStore.Open(_folder.Db))
+        {
+            DebriefSessionTests.Store(store, "incomplete", 0, source: "replay", status: FlightStatus.Incomplete);
+            store.SaveImported("replay", [new("s1", "XMP12", At(90000), At(93600), "XEXA", "XEXB")], At(99999));
+        }
+        await using var host = await Start(1);
+        var view = await View(host);
+        Assert.Equal((1, "f1"), (view.GetProperty("flights").GetInt32(), Latest(view).GetProperty("id").GetString()));
+        Assert.Equal(1, view.GetProperty("imported").GetProperty("sessions").GetInt32());
+    }
+
+    private sealed class NoTrack(IFlightStore inner, Exception fault) : Wrapped(inner)
+    {
+        public override IReadOnlyList<TrackRow> LoadTrack(string id) => id == "f1" ? throw fault : base.LoadTrack(id);
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task A_latest_debrief_that_cant_be_read_leaves_the_rest(bool foreseen)
+    {
+        // The metrics are kept from an earlier look, so the row stands without the track.
+        await using (var first = await Start(3)) await View(first);
+        await using var host = await Start(3, inner => new NoTrack(inner,
+            foreseen ? new StoreException("store-unreadable", "no") : new ArgumentException("no")));
+        var view = await View(host);
+        Assert.Equal((3, "f1", JsonValueKind.Null),
+            (view.GetProperty("flights").GetInt32(), view.GetProperty("logbook")[0].GetProperty("id").GetString(), Latest(view).ValueKind));
+    }
+
     public static TheoryData<string, object?, int, int, string, string> Refusals() => new()
     {
         { "goals", new { goals = new[] { new { id = "aiming" } }, version = "" }, 20, 400, "bad-goal", "Pick one or two goals from the list. Nothing was changed." },
