@@ -152,6 +152,31 @@ public sealed class WindowsPegasusWindowTests : IDisposable
     }
 
     [Fact]
+    public async Task A_notice_with_links_more_buttons_and_warning_words_is_still_the_notice()
+    {
+        var window = await StartIn("views", [.. HeaderButtons, "text:Not Logged Example", "text:Known errors: a login is required",
+            "link:Read more", "button:Support Example", "button:~Link", "button:Continue Example"]);
+        var real = RealViews();
+        var look = await real.LookAsync(Exe, Flight, default);
+        Assert.Equal((PegasusView.Notice, false, 1, true), (look.View, look.Question, look.OtherButtons, PegasusShapes.NoticePage(look)));
+        Assert.Equal(new PressAnswer(PressResult.Pressed), await real.PressAsync(PegasusControl.Continue, look, Exe, Flight, () => true, default));
+        Assert.Equal("pressed Continue Example", await window.Line());
+    }
+
+    /// <summary>The airline's news stands in a list of the pilot view; a warning of Pegasus's does not.</summary>
+    [Theory]
+    [InlineData("list:Inspection required|Today", false)]
+    [InlineData("text:A setting is required", true)]
+    public async Task A_warning_word_in_the_pilot_views_news_is_no_question(string item, bool question)
+    {
+        // The last "end"s close the flight view and the pilot view in it.
+        var at = Array.IndexOf(PilotPage, "view:ExamplePilotView") + 1;
+        await StartIn("views", [.. PilotPage[..at], item, .. PilotPage[at..]]);
+        var look = await RealViews().LookAsync(Exe, Flight, default);
+        Assert.Equal((PegasusView.Pilot, question, !question), (look.View, look.Question, PegasusShapes.PilotPage(look)));
+    }
+
+    [Fact]
     public async Task Refresh_is_the_only_button_in_its_view_and_header_buttons_are_never_it()
     {
         var window = await StartIn("views", SelectPage);

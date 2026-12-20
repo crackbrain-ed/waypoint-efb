@@ -304,7 +304,7 @@
         "state": "current",
         "kind": "seen",
         "title": "Start the flight in Pegasus",
-        "line": "Sign in (this signs out your other PCs), then start the flight. wayPoint can\u0027t press this for you: Pegasus has no way in.",
+        "line": "In Pegasus press Next, then Start Flight.",
         "raisedAt": "2026-01-10T10:00:05\u002B00:00",
         "closedAt": null,
         "fact": null,

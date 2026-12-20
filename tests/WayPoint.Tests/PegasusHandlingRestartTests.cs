@@ -90,17 +90,35 @@ public sealed class PegasusHandlingRestartTests : IDisposable
         return null;
     }
 
-    private string? Note() => _session.Snapshot(At(30 + _turns)).Flight!.Asks.Single(a => a.Id == "refreshPegasus").Note;
+    private string Line(string ask = "refreshPegasus") => _session.Snapshot(At(30 + _turns)).Flight!.Asks.Single(a => a.Id == ask).Line;
 
     [Fact]
-    public void An_engine_that_ran_is_told_on_the_open_ask()
+    public void Once_an_engine_ran_the_asks_say_the_pilots_own_words()
     {
         Booked();
-        Assert.Null(Note());
         _session.Handle(new SimSampled(At(18), Ground(0, engines: true)));
         Assert.False(_session.PegasusWants(At(18), TimeSpan.FromSeconds(1)));
-        var asks = _session.Snapshot(At(18)).Flight!.Asks;
-        Assert.Equal("An engine ran or the aircraft moved, so wayPoint presses nothing more in Pegasus. Start the flight there yourself.", Assert.Single(asks, a => a.Note is not null).Note);
+        Assert.Equal("In Pegasus press refresh, so your booking shows.", Line());
+        Assert.Equal("In Pegasus press Next, then Start Flight.", Line("startPegasus"));
+    }
+
+    [Fact]
+    public void Once_an_engine_ran_after_the_start_the_ask_says_look_first()
+    {
+        Booked();
+        Assert.Equal(PegasusStep.Next, Pressed(Looks.Pilot()));
+        PegasusStep? start = null;
+        for (var i = 0; i < 10 && start is null; i++)
+        {
+            // The start needs a sim that is heard.
+            _session.Handle(new SimSampled(At(21 + _turns), Ground()));
+            start = Turn(Looks.Booking);
+        }
+        Assert.Equal(PegasusStep.Start, start);
+        _session.Handle(new SimSampled(At(50), Ground(0, engines: true)));
+        _session.PegasusWants(At(50), TimeSpan.FromSeconds(1000));
+        const string line = "wayPoint pressed Start Flight but sees no tracking. Look in Pegasus first.";
+        Assert.Equal(line, Line("startPegasus"));
     }
 
     [Theory]
@@ -139,7 +157,7 @@ public sealed class PegasusHandlingRestartTests : IDisposable
         }
         Assert.Equal(id, _session.FlightId);
         for (var i = 0; i < 5; i++) Assert.Null(Turn());
-        Assert.NotNull(Note());
+        Assert.Equal("wayPoint needs you: press refresh in Pegasus.", Line());
     }
 
     [Theory]
@@ -168,8 +186,14 @@ public sealed class PegasusHandlingRestartTests : IDisposable
         };
         Booked();
         breakable.SaveFails = true;
-        Assert.Null(Pressed());
-        Assert.Equal("wayPoint can't save the flight, so it pressed nothing.", Note());
+        List<string?> whys = [];
+        for (var i = 0; i < 10; i++)
+        {
+            Assert.Null(Turn());
+            whys.Add(_session.PegasusWhy());
+        }
+        Assert.Contains("the flight can't be saved", whys);
+        Assert.Equal("wayPoint needs you: press refresh in Pegasus.", Line());
     }
 
     [Fact]

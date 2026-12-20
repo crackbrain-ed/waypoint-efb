@@ -64,6 +64,8 @@ public sealed partial class PlanFlow
         public DateTimeOffset RaisedAt;
         public DateTimeOffset? ClosedAt;
         public string? Fact;
+        /// <summary>Done was pressed while Pegasus's log showed no tracking: only the next one closes it.</summary>
+        public bool Doubted;
         public bool Open => !Done;
     }
 
@@ -282,6 +284,12 @@ public sealed partial class PlanFlow
     {
         if (!_asks.TryGetValue(id, out var ask)) return (CommandResult.NoAsk, PlanEffects.None);
         if (ask.Done || !(ask.Kind == "done" || AskIds.Pegasus(id))) return (CommandResult.AskClosed, PlanEffects.None);
+        // Tracking begun before wayPoint watched the log is not seen, so a second Done still closes it.
+        if (id == AskId.StartPegasus && _readable && !_tracking && !ask.Doubted)
+        {
+            ask.Doubted = true;
+            return (CommandResult.Ok, PlanEffects.None);
+        }
         List<PlanEvent> events = [];
         Close(events, id, "done", null, now);
         Advance(now, events);
@@ -640,14 +648,14 @@ public sealed partial class PlanFlow
             var state = ask.Done ? ask.Close : id == current ? "current" : "waiting";
             var amber = id == AskId.StartPegasus && ask.Open && offBlocks;
             var (title, line) = Words(id, amber);
-            var note = (string?)null;
-            if (Handling is { On: true } handled && AskIds.Pegasus(id))
-                (title, line, note) = Handled(handled, id, ask.Open, title, line);
+            if (Handling is { On: true } handled && AskIds.Pegasus(id)) (title, line) = Handled(handled, id, ask.Open, title, line);
+            if (id == AskId.StartPegasus && ask is { Open: true, Doubted: true } && _readable
+                && !(Handling is { On: true, Start: { } own } && (own.Works || own.LookFirst))) line = DoubtedLine;
             if (id == AskId.MakePlan) (title, line) = _airline ? BookingWords(ask.Open, title, line) : MakingWords(ask.Open, title, line);
             if (id == AskId.SubmitFiling) line = FilingLine(ask.Open, line);
             AskView view = new(JsonNamingPolicy.CamelCase.ConvertName(id.ToString()), state, ask.Kind, title, line, ask.RaisedAt, ask.ClosedAt, ask.Fact)
             {
-                CanDone = ask.Kind == "done" || AskIds.Pegasus(id), Amber = amber, Note = note,
+                CanDone = ask.Kind == "done" || AskIds.Pegasus(id), Amber = amber,
                 Window = !ask.Open ? null : id == AskId.MakePlan ? _airline ? BookingWindowState : MakingWindowState
                     : id == AskId.SubmitFiling ? FilingWindowState : PegasusWorks(id) ? "working" : null,
                 Open = !ask.Open ? null : id == AskId.MakePlan ? _airline ? BookingOpenWords : MakingOpenWords
@@ -702,8 +710,8 @@ public sealed partial class PlanFlow
             AskId.SubmitFiling => ("Submit the filing", _airline ? FileAtAirline : FileAtVatsim),
             AskId.RefreshPegasus => ("Refresh Pegasus, your booking is ready", "In Pegasus press refresh, so your booking shows."),
             AskId.StartPegasus => ("Start the flight in Pegasus", amber
-                ? "Start the flight in Pegasus now, or tap Done if it already follows this flight."
-                : "Sign in (this signs out your other PCs), then start the flight. wayPoint can't press this for you: Pegasus has no way in."),
+                ? "wayPoint needs you: start the flight in Pegasus now, or tap Done if it already tracks."
+                : "In Pegasus press Next, then Start Flight."),
             AskId.CompletePegasus => ("Complete the flight in Pegasus", "In Pegasus press Complete Flight, then Submit. wayPoint never files it for you."),
             AskId.Connect => ("Connect to VATSIM in vPilot", "Paste the callsign and the type in vPilot, then press Connect."),
             AskId.Disconnect => ("Disconnect from VATSIM", "You are parked and still connected: disconnect in vPilot."),

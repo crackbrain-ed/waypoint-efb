@@ -116,7 +116,8 @@ internal sealed class HandledRun : IAsyncDisposable
     public GatedLog Log { get; private set; } = null!;
     public FixedProgramWatch Watch { get; } = new();
     public Host Host { get; private set; } = null!;
-    public List<string> Notes { get; } = [];
+    /// <summary>Every line a Pegasus ask has said.</summary>
+    public List<string> Lines { get; } = [];
     public List<(bool Pegasus, bool Closing)> Countdowns { get; } = [];
     private System.Threading.Channels.Channel<WayPoint.Core.Session.Snapshot>? _page;
     private Task _turn = Task.CompletedTask;
@@ -160,7 +161,7 @@ internal sealed class HandledRun : IAsyncDisposable
         var latest = Host.Latest;
         Countdowns.Add((latest.Pegasus is { Step: "complete" or "submit" }, latest.Closing?.State == "countdown"));
         foreach (var ask in latest.Flight?.Asks ?? [])
-            if (ask.Note is { } note && Notes.LastOrDefault() != note) Notes.Add(note);
+            if (ask.Id.EndsWith("Pegasus", StringComparison.Ordinal) && !Lines.Contains(ask.Line)) Lines.Add(ask.Line);
     }
 
     public Task Finish() => _turn;
@@ -215,7 +216,7 @@ internal sealed class HandledRun : IAsyncDisposable
     }
 
     /// <summary>Lines of the log, as the other loop would bring them.</summary>
-    public Task Lines(params PegasusSign[] signs) => Host.Command((s, now) =>
+    public Task Arrive(params PegasusSign[] signs) => Host.Command((s, now) =>
     {
         s.PegasusArrived(s.PegasusWatch()!, new(true, signs), now);
         return true;
@@ -236,7 +237,10 @@ public sealed class PegasusHandlingHostTests
     /// <summary>The four Prepare presses take rounds 1 to 4, so Complete Flight is the fifth countdown and Submit the sixth.</summary>
     private const int CompleteRound = 5, SubmitRound = 6;
 
-    private const string Unproven = "Can't tell if the report went through. Look in Pegasus.";
+    private const string MayBeSent = "Your report may already be sent. Look in Pegasus before you press anything.";
+    private const string MayBeCompleted = "wayPoint may have pressed Complete Flight. Look in Pegasus before you press anything.";
+    private const string PressComplete = "wayPoint needs you: press Complete Flight, then Submit in Pegasus.";
+    private const string Unseen = "wayPoint needs you: open wayPoint, or press Continue in Pegasus yourself.";
 
     [Fact]
     public async Task Off_makes_no_window_call_and_on_makes_them()
@@ -295,7 +299,7 @@ public sealed class PegasusHandlingHostTests
 
         var complete = await run.Ask("completePegasus");
         Assert.Equal(("seen", "Pegasus sent your report"), (complete.GetProperty("state").GetString(), complete.GetProperty("fact").GetString()));
-        Assert.Contains("wayPoint waits for Pegasus to finish the flight.", run.Notes);
+        Assert.Contains("wayPoint waits for Pegasus to finish the flight.", run.Lines);
         Assert.Contains(run.Host.Log, l => l == "Pressing complete in Pegasus.");
         Assert.Contains(run.Host.Log, l => l == "Pressing submit in Pegasus.");
         Assert.DoesNotContain(run.Host.Log, l => l.Contains("No bookings", StringComparison.Ordinal) || l.Contains("No Flight", StringComparison.Ordinal));
@@ -316,18 +320,16 @@ public sealed class PegasusHandlingHostTests
     }
 
     [Theory]
-    [InlineData("send-fails", Unproven, 2)]
-    [InlineData("question", "Pegasus's window isn't as wayPoint knows it, so it pressed nothing.", 0)]
+    [InlineData("send-fails", MayBeSent, 2)]
+    [InlineData("question", PressComplete, 0)]
     public async Task The_other_scripts_end_in_the_ask_with_one_line(string script, string line, int presses)
     {
         await using var run = await HandledRun.Start(script);
-        await run.Fly(() => run.Notes.Contains(line));
+        await run.Fly(() => run.Lines.Contains(line));
         await run.Run(40);
         var ask = await run.Ask("completePegasus");
-        Assert.Equal(line, ask.GetProperty("note").GetString());
-        // Only an unproven send changes what the ask says; nothing says "press Submit there".
-        Assert.Equal(script == "send-fails" ? "Look in Pegasus before you press anything there." : "In Pegasus press Complete Flight, then Submit.",
-            ask.GetProperty("line").GetString());
+        Assert.Equal(line, ask.GetProperty("line").GetString());
+        Assert.Contains(script == "send-fails" ? "Pegasus: the report is not proven sent" : "Pegasus: page not known", run.Host.Log);
         Assert.Equal("Complete the flight in Pegasus", ask.GetProperty("title").GetString());
         Assert.Equal(presses, run.Pressed.Count);
         Assert.NotEqual("seen", ask.GetProperty("state").GetString());
@@ -337,23 +339,23 @@ public sealed class PegasusHandlingHostTests
     public async Task A_tray_only_pegasus_ends_in_the_ask_with_one_line_and_presses_nothing()
     {
         await using var run = await HandledRun.Start("tray");
-        const string line = "Pegasus has no open window, so wayPoint pressed nothing.";
-        await run.Fly(() => run.Notes.Contains(line));
+        const string line = "wayPoint needs you: open Pegasus's window.";
+        await run.Fly(() => run.Lines.Contains(line));
         await run.Run(40);
-        Assert.Equal(line, (await run.Ask("refreshPegasus")).GetProperty("note").GetString());
+        Assert.Equal(line, (await run.Ask("refreshPegasus")).GetProperty("line").GetString());
         Assert.Empty(run.Window.Prepared);
         Assert.Empty(run.Pressed);
     }
 
     [Fact]
-    public async Task Without_the_second_switch_the_ask_says_send_your_report()
+    public async Task Without_the_second_switch_the_ask_says_press_submit()
     {
         await using var run = await HandledRun.Start(submit: false);
         await run.Fly(() => run.Pressed.Count == 1);
         await run.Run(30);
         Assert.Equal([PegasusControl.CompleteFlight], run.Pressed);
         var ask = await run.Ask("completePegasus");
-        Assert.Equal(("Send your report in Pegasus", "The summary is open in Pegasus: press Submit there."),
+        Assert.Equal(("Complete the flight in Pegasus", "wayPoint needs you: press Submit in Pegasus."),
             (ask.GetProperty("title").GetString(), ask.GetProperty("line").GetString()));
     }
 
@@ -361,8 +363,7 @@ public sealed class PegasusHandlingHostTests
     public async Task A_countdown_needs_a_connected_unlocked_screen()
     {
         await using var run = await HandledRun.Start(page: false);
-        const string held = "wayPoint waits for an open, unlocked screen before it presses.";
-        await run.Fly(() => run.Notes.Contains(held));
+        await run.Fly(() => run.Lines.Contains(Unseen));
         await run.Run(30);
         Assert.Null(await run.Countdown());
         Assert.Empty(run.Window.Attempts);
@@ -408,7 +409,7 @@ public sealed class PegasusHandlingHostTests
         Assert.Null(await run.Countdown());
         await run.Run(30);
         Assert.Empty(run.Window.Attempts);
-        Assert.Equal("You took this over. wayPoint presses nothing more.", (await run.Ask("completePegasus")).GetProperty("note").GetString());
+        Assert.Equal(PressComplete, (await run.Ask("completePegasus")).GetProperty("line").GetString());
     }
 
     /// <summary>Asked to close while its press is held: a program on its way out is not pressed.</summary>
@@ -497,9 +498,9 @@ public sealed class PegasusHandlingHostTests
     }
 
     [Theory]
-    [InlineData(1, "wayPoint had already pressed Complete Flight. It presses nothing more.")]
-    [InlineData(2, Unproven)]
-    public async Task Leave_it_to_me_while_the_made_press_is_unanswered_says_what_was_done(int press, string note)
+    [InlineData(1, MayBeCompleted)]
+    [InlineData(2, MayBeSent)]
+    public async Task Leave_it_to_me_while_the_made_press_is_unanswered_says_what_was_done(int press, string line)
     {
         await using var run = await HandledRun.Start("send-fails");
         if (press == 1)
@@ -522,10 +523,8 @@ public sealed class PegasusHandlingHostTests
         for (var i = 0; run.Pressed.Count < press && i < 500; i++) await Task.Delay(10);
         await run.Host.Ok($"/api/flights/{flown.Id}/pegasus/leave", new { round = press == 1 ? CompleteRound : SubmitRound });
         run.Window.Answering!.SetResult();
-        for (var i = 0; i < 500 && (await run.Ask("completePegasus")).GetProperty("note").GetString() != note; i++) await Task.Delay(10);
-        var ask = await run.Ask("completePegasus");
-        Assert.Equal((note, "Look in Pegasus before you press anything there."),
-            (ask.GetProperty("note").GetString(), ask.GetProperty("line").GetString()));
+        for (var i = 0; i < 500 && (await run.Ask("completePegasus")).GetProperty("line").GetString() != line; i++) await Task.Delay(10);
+        Assert.Equal(line, (await run.Ask("completePegasus")).GetProperty("line").GetString());
         Assert.Equal(press, run.Pressed.Count);
     }
 
@@ -566,7 +565,7 @@ public sealed class PegasusHandlingHostTests
         Assert.False(await Proven());
         await run.Host.Setup("pegasus", new { on = true });
         Assert.True(await Proven());
-        await run.Lines(later);
+        await run.Arrive(later);
         Assert.False(await Proven());
     }
 
@@ -576,7 +575,7 @@ public sealed class PegasusHandlingHostTests
         await using var run = await HandledRun.Start(submit: false);
         await run.Fly(() => run.Pressed.Count == 1);
         await run.Run(15);
-        await run.Lines(PegasusSign.ReportSending);
+        await run.Arrive(PegasusSign.ReportSending);
         await run.Run(5);
         Assert.False(await run.Host.Command((s, _) => s.PegasusReportProven));
     }
@@ -592,7 +591,7 @@ public sealed class PegasusHandlingHostTests
         await run.Host.Ok("/api/flights", VamsysRunTests.Booking());
         await ReadPlan(run);
         // The same counts as at the proof: only the flight differs.
-        await run.Lines([.. Enumerable.Repeat(PegasusSign.TrackingStarted, proven.Tracked),
+        await run.Arrive([.. Enumerable.Repeat(PegasusSign.TrackingStarted, proven.Tracked),
             .. Enumerable.Repeat(PegasusSign.ReportSending, proven.Sent)]);
         var log = await run.Host.Command((s, _) => s.PegasusLogNow()!);
         Assert.Equal((proven.Tracked, proven.Sent), (log.Tracked, log.Sent));
@@ -640,7 +639,7 @@ public sealed class PegasusHandlingHostTests
         await using var run = await HandledRun.Start(page: false, closing: tools.Parts);
         await run.Host.Setup("closing", new { on = true });
         await run.Host.PollClosing();
-        await run.Fly(() => run.Notes.Contains("wayPoint waits for an open, unlocked screen before it presses."));
+        await run.Fly(() => run.Lines.Contains(Unseen));
         await ClosingHostTests.Gone(run.Host, tools);
         await ClosingHostTests.Countdown(run.Host, tools);
         for (var i = 0; i < 500; i++)
@@ -671,7 +670,8 @@ public sealed class PegasusHandlingHostTests
         store!.SaveFails = true;
         await run.Run(15);
         Assert.Empty(run.Window.Attempts);
-        Assert.Equal("wayPoint can't save the flight, so it pressed nothing.", (await run.Ask("completePegasus")).GetProperty("note").GetString());
+        Assert.Equal(PressComplete, (await run.Ask("completePegasus")).GetProperty("line").GetString());
+        Assert.Contains("Pegasus: the flight can't be saved", run.Host.Log);
         // The wrapper leaves the file open.
         await run.Host.StopWorker();
         inner!.Dispose();
@@ -701,8 +701,11 @@ public sealed class PegasusHandlingHostTests
     {
         await using var run = await HandledRun.Start();
         run.Window.Throws = true;
-        await run.Fly(() => run.Notes.Any(n => n.StartsWith("wayPoint can't read", StringComparison.Ordinal)));
-        Assert.Equal("wayPoint can't read Pegasus's window, so it pressed nothing.", (await run.Ask("refreshPegasus")).GetProperty("note").GetString());
+        const string line = "wayPoint needs you: refresh Pegasus so your booking shows.";
+        await run.Fly(() => run.Lines.Contains(line));
+        Assert.Equal(line, (await run.Ask("refreshPegasus")).GetProperty("line").GetString());
+        // One line for a reason that stays.
+        Assert.Single(run.Host.Log, l => l == "Pegasus: the window can't be read");
     }
 
     [Fact]
@@ -710,9 +713,9 @@ public sealed class PegasusHandlingHostTests
     {
         await using var run = await HandledRun.Start();
         run.Window.PressThrows = true;
-        const string none = "wayPoint pressed Complete Flight, but saw no summary.";
-        await run.Fly(() => run.Notes.Contains(none));
-        Assert.Contains(none, run.Notes);
+        await run.Fly(() => run.Lines.Contains(MayBeCompleted));
+        Assert.Contains(MayBeCompleted, run.Lines);
+        Assert.Contains("Pegasus: no summary after Complete Flight", run.Host.Log);
         Assert.Equal([PegasusControl.CompleteFlight], run.Window.Attempts);
         Assert.Contains(run.Host.Log, l => l == "Pressing in Pegasus failed: InvalidOperationException");
     }
@@ -799,10 +802,13 @@ public sealed class PegasusHandlingHostTests
         await turn.WaitAsync(TimeSpan.FromSeconds(10));
     }
 
-    [Fact]
-    public async Task Handled_presses_continue_refresh_next_start_then_complete_and_submit()
+    /// <summary>"beta" shows its notice with more buttons, and loading pages between the known ones.</summary>
+    [Theory]
+    [InlineData("handled")]
+    [InlineData("beta")]
+    public async Task Handled_presses_continue_refresh_next_start_then_complete_and_submit(string script)
     {
-        await using var run = await HandledRun.Start();
+        await using var run = await HandledRun.Start(script);
         await run.FlyTo(() => run.Window.Prepared.Count == 4, out var seconds);
         Assert.Equal([PegasusControl.Continue, PegasusControl.Refresh, PegasusControl.Next, PegasusControl.Start], run.Window.Prepared);
         // Before the replay's Pushback line.
@@ -810,6 +816,17 @@ public sealed class PegasusHandlingHostTests
         Assert.Contains(run.Host.Log, l => l == "Pressing next in Pegasus.");
         Assert.Contains(run.Host.Log, l => l == "Pressing start in Pegasus.");
         Assert.Equal(4, run.Script.Presses.Count);
+        var whys = run.Host.Log.Where(l => l.StartsWith("Pegasus: ", StringComparison.Ordinal)).ToList();
+        if (script == "beta") Assert.Contains("Pegasus: page not known", whys);
+        Assert.All(whys.Zip(whys.Skip(1)), two => Assert.NotEqual(two.First, two.Second));
+    }
+
+    [Fact]
+    public async Task A_pilot_who_pressed_continue_and_refresh_himself_is_followed()
+    {
+        await using var run = await HandledRun.Start("pilot-first");
+        await run.Fly(() => run.Window.Prepared.Contains(PegasusControl.Start));
+        Assert.Equal([PegasusControl.Next, PegasusControl.Start], run.Window.Prepared);
     }
 
     [Fact]
@@ -828,7 +845,7 @@ public sealed class PegasusHandlingHostTests
     public async Task Every_press_needs_a_seen_screen()
     {
         await using var run = await HandledRun.Start(page: false);
-        await run.Fly(() => run.Notes.Contains("wayPoint waits for an open, unlocked screen before it presses."));
+        await run.Fly(() => run.Lines.Contains(Unseen));
         await run.Run(40);
         Assert.Empty(run.Window.Prepared);
         Assert.Empty(run.Script.Presses);
@@ -838,21 +855,22 @@ public sealed class PegasusHandlingHostTests
     public async Task Other_booking_stops_after_refresh_with_differs_and_presses_nothing_more()
     {
         await using var run = await HandledRun.Start("other-booking");
-        const string line = "The booking Pegasus loaded isn't this flight's callsign and route, so wayPoint pressed nothing more.";
-        await run.Fly(() => run.Notes.Contains(line));
+        const string line = "Pegasus loaded another flight's booking. Load this flight's there and start it yourself.";
+        await run.Fly(() => run.Lines.Contains(line));
         await run.Run(40);
         Assert.Equal([PegasusControl.Refresh], run.Window.Prepared);
         var ask = await run.Ask("refreshPegasus");
-        Assert.Equal(line, ask.GetProperty("note").GetString());
+        Assert.Equal(line, ask.GetProperty("line").GetString());
         Assert.NotEqual("seen", ask.GetProperty("state").GetString());
     }
 
     [Fact]
-    public async Task No_sim_stops_start_after_the_tracking_wait_with_no_sim()
+    public async Task No_sim_is_waited_for_and_start_is_not_pressed()
     {
         await using var run = await HandledRun.Start("no-sim");
-        const string line = "Pegasus hasn't found the sim, so wayPoint didn't press Start Flight.";
-        await run.Fly(() => run.Notes.Contains(line));
+        const string line = "Waiting for Pegasus to find the sim. Then wayPoint starts the flight in Pegasus.";
+        await run.Fly(() => run.Lines.Contains(line));
+        Assert.Contains("Pegasus: Pegasus hasn't found the sim", run.Host.Log);
         Assert.Equal([PegasusControl.Continue, PegasusControl.Refresh, PegasusControl.Next], run.Window.Prepared);
         Assert.DoesNotContain(PegasusControl.Start, run.Script.Presses);
     }
@@ -869,8 +887,8 @@ public sealed class PegasusHandlingHostTests
     public async Task No_flight_view_stops_refresh_after_20_s()
     {
         await using var run = await HandledRun.Start("no-flight-view");
-        const string line = "wayPoint pressed refresh, but Pegasus opened no booking.";
-        await run.Fly(() => run.Notes.Contains(line));
+        const string line = "wayPoint needs you: press refresh in Pegasus.";
+        await run.Fly(() => run.Lines.Contains(line));
         Assert.Equal([PegasusControl.Refresh], run.Window.Prepared);
         Assert.NotEqual("seen", (await run.Ask("refreshPegasus")).GetProperty("state").GetString());
     }
