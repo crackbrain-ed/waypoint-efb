@@ -1,5 +1,6 @@
 // What stands around the open leg: the boxes under it with what each leaves out, and the header's one line. Pure.
 import { flightBand, type Band } from './flightBand.ts';
+import { flownType } from './wallpaperAircraft.ts';
 import { openLeg, runwayOf, type OpenLeg } from './openLeg.ts';
 import { airlineName } from './flyModel.ts';
 import type { AirportWeather, Snapshot } from './state.ts';
@@ -67,7 +68,7 @@ export function flightPage(s: Snapshot, lost: boolean): FlightPage {
   const arrival = s.flight?.weather?.arrival;
   return {
     band: flightBand(s, lost), leg, callsign: callsignOf(s), route: routeOf(s),
-    type: s.flight?.plan?.aircraftIcao ?? s.flight?.values?.aircraftType?.value ?? null,
+    type: flownType(s.flight),
     letterAt: arrival?.source === 'atis' && arrival.at ? formatTime(arrival.at) : null,
     weather: legWeather(leg, s),
   };

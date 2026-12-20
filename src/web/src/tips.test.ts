@@ -137,16 +137,15 @@ test('the countdown ring starts where the countdown stands and never before its 
   assert.equal(ringStart(-1).remaining, 0);
 });
 
-test("vPilot's countdown in the bar draws the ring beside Stop", () => {
+test("vPilot's countdown on the card stands in the ring by its title, with Stop", () => {
   const s = load('vatsim-connect');
   Object.assign(s.flight!.asks!.find((a) => a.id === 'connect')!, {
     state: 'current', title: 'Connecting vPilot', line: 'Press Stop to connect yourself.', said: true, countdown: { round: 2, secondsLeft: 4 },
   });
   const page = render(s);
-  const ring = page.find('.wp-ask__actions > .wp-countdown');
-  assert.equal(ring.dataset.state, 'running');
-  assert.equal(ring.style.getPropertyValue('--remaining'), '0.4');
-  assert.equal(page.find<SVGElement>('.wp-countdown__fill').style.animationDelay, '-6s');
+  const ring = page.find('.ol-ask .ol-ask__ring');
+  assert.equal(ring.textContent, '4');
+  assert.equal(ring.getAttribute('aria-label'), '4 seconds left');
   assert.ok(page.button('Stop'));
   page.unmount();
 });

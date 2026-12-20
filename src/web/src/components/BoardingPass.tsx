@@ -12,6 +12,7 @@ import { usePopup } from '../usePopups.ts';
 import { durationText, isAirline, isOnline, kindIcons, kindNames, switchesOf } from '../viewModel.ts';
 import { TicketAircraft } from './AircraftShape.tsx';
 import { ChartsButton } from './ChartsButton.tsx';
+import { flownType } from '../wallpaperAircraft.ts';
 import { Icon } from './Icon.tsx';
 import { Reading } from './Reading.tsx';
 import { Apt, PassEvents } from './StartScreen.tsx';
@@ -65,12 +66,16 @@ const Mark = ({ step }: { step: TicketStepView }) => <span className="ol-chip__m
 
 /** "Read the plan again", with its reading sign and the wait SimBrief asks for. */
 export function ReadPlanAgain({ snapshot, busy, planWait, post, primary }: { snapshot: Snapshot; busy: boolean; planWait?: string | null; post: (what: PlanPost) => void; primary?: boolean }) {
-  const reading = snapshot.flight!.planRead?.state === 'checking';
+  const { planRead, plan } = snapshot.flight!;
+  const reading = planRead?.state === 'checking';
   if (planWait && !reading) return <span className="wp-read-line__wait" role="status">{planWait}</span>;
   return (
+    <>
+      {plan && planRead?.state === 'failed' && <span className="wp-read-line__wait" role="status">{planRead.message ?? "SimBrief can't be read"}.</span>}
     <button type="button" className={primary ? 'wp-button wp-button--primary' : 'wp-button wp-button--ghost ol-tk__again'} disabled={busy || reading} aria-busy={reading || undefined} onClick={() => post({ type: 'read' })}>
       {reading ? <Reading id="plan" inside /> : 'Read the plan again'}
     </button>
+    </>
   );
 }
 
@@ -92,10 +97,12 @@ export function Ticket({ queue, front, planWait, onStop, loadEvents = listCalls.
   // Who is online stands in its own box under the ticket.
   const lines = passLines(start.from ?? '', start.to ?? '', departureAt(flight.values?.departureTime?.value, snapshot.now), events, online, noAirports).filter((l) => l.kind !== 'atc');
   const unread = open.waits.length > 0;
+  const differs = flight.checks?.find((c) => c.id === 'aircraft' && c.state === 'differs')?.note;
   return (
     <section className="fx-pass fx-pass--flight ol-tk" aria-label="Your flight">
       <Head snapshot={snapshot} />
-      <Route snapshot={snapshot} says><TicketAircraft type={flight.plan?.aircraftIcao ?? flight.values?.aircraftType?.value ?? null} /></Route>
+      <Route snapshot={snapshot} says><TicketAircraft type={flownType(flight)} /></Route>
+      {differs && <p className="wp-plan__check" data-status="mismatch" role="status"><Icon name="mismatch" />{differs}</p>}
       <PassEvents lines={lines} />
       {twin?.whole && <p className="fx-pass__twin">{twin.words}{twin.attribution && <small>{twin.attribution}</small>}</p>}
       <div className="fx-pass__tear" aria-hidden="true" />
@@ -138,13 +145,14 @@ export function BoardingPass({ snapshot, queue, busy, planWait, post, top, child
 }) {
   const popups = usePopup();
   const open = popups.open === 'dispatched';
-  const { plan, start } = snapshot.flight!;
+  const flight = snapshot.flight!;
+  const { plan, start } = flight;
   const { steps, done } = ticketView(snapshot, queue, null);
   const free = switchesOf(start!.scenario).kind === 'free';
   const times = plan?.times;
   return (
     <section className="fx-pass fx-pass--flight ol-tk ol-pass" aria-label="Your boarding pass">
-      <div className="ol-pass__top" ref={top}>
+      <div ref={top}>
         <Head snapshot={snapshot}>
           {!free && (
             <span className="wp-anchor">
@@ -154,7 +162,7 @@ export function BoardingPass({ snapshot, queue, busy, planWait, post, top, child
                 <dl className="wp-measure__rows">
                   {steps.map((s) => <div key={s.id}><dt>{s.name}</dt><dd>{s.fact ?? (s.state === 'done' ? 'Done' : 'To come')}</dd></div>)}
                 </dl>
-                {plan && <span className="wp-popover__footer">Plan read {shortTime(plan.pickedAt)}Z <ReadPlanAgain snapshot={snapshot} busy={busy} planWait={planWait} post={post} /></span>}
+                {plan && <span className="wp-popover__footer">{flight.planRead?.status && `${flight.planRead.status.line}. `}Plan read {shortTime(plan.pickedAt)}Z <ReadPlanAgain snapshot={snapshot} busy={busy} planWait={planWait} post={post} /></span>}
               </span>
             </span>
           )}

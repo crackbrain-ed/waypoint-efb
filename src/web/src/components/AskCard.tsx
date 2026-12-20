@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState, type MouseEvent, type ReactNode } from 'react';
 import { Icon } from './Icon.tsx';
-import { Ring } from './Reading.tsx';
+import { Status } from './Reading.tsx';
 import type { AskProps } from '../askProps.ts';
 import { usePlanAsk, type PlanAskInput } from '../usePlanAsk.ts';
 import { Copies, Presses } from './AskPresses.tsx';
@@ -58,7 +58,7 @@ export function AskCard({ says, more }: {
         {says.seconds != null && <span className="ol-ask__ring" role="timer" aria-label={`${says.seconds} seconds left`}>{says.seconds}</span>}
       </div>
       {(says.line || says.when) && (
-        <p className={says.reads ? 'ol-ask__line wp-reading' : 'ol-ask__line'}>{says.reads && <Ring />}<span>{says.when && <><b>{says.when}</b> </>}{says.line}</span></p>
+        <Status reads={says.reads} ticks={says.ticks} className="ol-ask__line">{says.when && <><b>{says.when}</b> </>}{says.line}</Status>
       )}
       {says.remind && <p className="ol-ask__line">{says.remind}</p>}
       {says.values && <p className="ol-ask__line">{says.values.map(([name, value]) => `${name} ${value}`).join(' · ')}</p>}
@@ -77,7 +77,11 @@ export const PlanAskCard = ({ more, ...input }: PlanAskInput & { more?: ReactNod
 
 /** Says a new ask once, politely; a countdown at once. It stays mounted, or nothing of it would be read out. */
 export function AskSaid({ id, words, now }: { id: string | null; words: string; now: boolean }) {
-  const [said, setSaid] = useState<{ id: string | null; words: string; now: boolean }>({ id: null, words: '', now: false });
-  useEffect(() => { if (said.id !== id) setSaid({ id, words, now }); });
+  const [said, setSaid] = useState<{ id: string | null; of: string; words: string; now: boolean }>({ id: null, of: '', words: '', now: false });
+  useEffect(() => {
+    if (said.id !== id) setSaid({ id, of: words, words, now });
+    // The same ask in other words: not read out again, and what was said is no longer true.
+    else if (said.words && said.of !== words) setSaid({ ...said, words: '' });
+  });
   return <p className="wp-visually-hidden" aria-live={said.now ? 'assertive' : 'polite'}>{said.words}</p>;
 }

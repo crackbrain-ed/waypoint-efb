@@ -13,7 +13,7 @@ export function frame(id: string): Element {
   const [file, label] = id.split(' ');
   const names: Record<string, string> = {
     '01': '01-onboarding', '04': '04-prepare', '05': '05-in-flight', '06': '06-crash-resume', '11': '11-debrief', '12': '12-insights',
-    '13': '13-fly', '14': '14-flows', '15': '15-logbook', '16': '16-settings', '18': '18-insights',
+    '13': '13-fly', '14': '14-flows', '15': '15-logbook', '16': '16-settings', '17': '17-flight', '18': '18-insights',
   };
   let doc = frames.get(file);
   if (!doc) {

@@ -44,7 +44,7 @@ test('nothing is said without a twin', () => {
   page.unmount();
 });
 
-test('the line is on the boarding pass before the flight leaves the stand, and in the header from taxi-out', async () => {
+test('the line is on the ticket once it is an answer, and in the header after it', async () => {
   const said: Record<(typeof twinNames)[number], string> = {
     'twin-found': 'Real flight today: XX972 · XTWN · off 06:41Z',
     'twin-earlier-day': 'Real flight 8 Jan: XX972 · XTWN · off 06:41Z',
@@ -56,9 +56,11 @@ test('the line is on the boarding pass before the flight leaves the stand, and i
   for (const name of twinNames) {
     const page = render(load(name));
     await act(async () => {});
-    // Before taxi-out the pass stands on the page and the line is on it; never in both places.
-    const where = page.app.querySelector('.fx-pass--flight') ? '.fx-pass__twin' : '.wp-flight-header__twin';
-    assert.equal(page.all('.fx-pass__twin, .wp-flight-header__twin').length, 1, name);
+    // The ticket has room for an answer only; never in both places.
+    const where = page.app.querySelector('.ol-steps') ? '.fx-pass__twin' : '.wp-flight-header__twin';
+    const none = where === '.fx-pass__twin' && !twinLine(load(name).flight!.twin)!.whole;
+    assert.equal(page.all('.fx-pass__twin, .wp-flight-header__twin').length, none ? 0 : 1, name);
+    if (none) { page.unmount(); continue; }
     assert.match(page.text(where), new RegExp(said[name].replace(/[.*+?^${}()|[\]\\]/g, '\\$&')), name);
     page.unmount();
   }

@@ -303,7 +303,7 @@ export function openLeg(s: Snapshot, lost: boolean): OpenLeg {
       const aircraft = s.sim.state !== 'off' && s.sim.flightLoaded;
       const lines = aircraft ? services(s) : [];
       const busy = lines.some((l) => l.state === 'running' || l.state === 'called');
-      const say = busy ? 'Answer GSX in the sim; wayPoint sends nothing.' : flight?.start?.scenario === 'justFly' ? 'Load any aircraft anywhere.'
+      const say = flight?.pegasusNotStarted ? flight.pegasusNotStarted : busy ? 'Answer GSX in the sim; wayPoint sends nothing.' : flight?.start?.scenario === 'justFly' ? 'Load any aircraft anywhere.'
         : !aircraft ? 'No aircraft in the sim yet.' : lines.some((l) => l.state === 'notYet') ? 'Call GSX in the sim when you are ready to load.'
           : planless ? null : 'Push back when cleared. wayPoint follows from the aircraft.';
       planKg('trip', 'Trip fuel', trip);
@@ -311,7 +311,10 @@ export function openLeg(s: Snapshot, lost: boolean): OpenLeg {
       tagged('alternate', 'alternate', 'Alternate', plan?.alternate);
       tagged('first', 'waypoint', 'First waypoint', first);
       const checks = flight?.checks ?? [];
-      if (checks.length) row('checks', 'clipboard', 'Checks', `${checks.filter((c) => c.state === 'matches').length} of ${checks.length} match`);
+      const wrong = checks.find((c) => c.state === 'differs');
+      if (checks.length) row('checks', 'clipboard', 'Checks', `${checks.filter((c) => c.state === 'matches').length} of ${checks.length} match`, { note: wrong?.note ?? undefined });
+      const status = flight?.planRead?.status;
+      if (status && status.state !== 'current') row('planStatus', 'route', 'Plan', status.line);
       const warm = degrees(departure);
       return {
         ...base, title: busy ? 'Loading at the stand' : title, say: base.say ?? say,
@@ -446,7 +449,7 @@ export function atcBox(s: Snapshot): AtcBox | null {
   const airport = departing ? network.departure : leg === 'climb' ? null : network.arrival;
   const read = network.readAt ? formatTime(network.readAt) : null;
   const unread = airport?.icao ? `Who is online at ${airport.icao}: VATSIM not read.` : 'Who is online: VATSIM not read.';
-  if (network.state === 'unknown') return { rows: [], empty: unread, foot: `${read ? `Last read ${read}. ` : ''}wayPoint keeps trying.` };
+  if (network.state === 'unknown') return { rows: [], empty: unread, foot: [network.why, read && `Last read ${read}.`, 'wayPoint keeps trying.'].filter(Boolean).join(' ') };
   const rows: AtcBox['rows'] = [];
   // One station is listed once, under what matters most: here, then next, then at the airport.
   const add = (name: string, note: string | null, frequency: string) => {
@@ -455,7 +458,7 @@ export function atcBox(s: Snapshot): AtcBox | null {
   const atc = s.flight!.atc;
   for (const r of atc?.here.slice(0, 2) ?? []) add(r.name ?? r.callsign, 'likely here', r.frequency);
   for (const r of atc?.next.slice(0, 2) ?? []) {
-    add(r.name ?? r.callsign, r.minutes !== null ? `likely next, ${Math.round(r.minutes)} min` : r.distanceNm !== null ? `likely next, ${formatNumber(r.distanceNm)} nm` : 'likely next', r.frequency);
+    add(r.name ?? r.callsign, r.minutes !== null ? `likely next, ${Math.max(1, Math.round(r.minutes))} min` : r.distanceNm !== null ? `likely next, ${formatNumber(r.distanceNm)} nm` : 'likely next', r.frequency);
   }
   for (const o of airport?.online ?? []) add(o.name, departing ? null : 'at arrival', o.frequency);
   const empty = rows.length ? null : airport?.online === null ? unread : atc?.state === 'cantTell' ? `Next ATC: not known. ${atc.why ?? ''}`.trim()

@@ -11,7 +11,7 @@ after(close);
 
 const tick = () => act(async () => {});
 const nav = (page: Page, name: string) => page.click([...page.app.querySelectorAll('a')].find((a) => a.textContent === name)!);
-const labels = (page: Page) => page.all('.wp-ask__actions button').map((b) => b.textContent);
+const labels = (page: Page) => page.all('.ol-ask__actions button:not([aria-controls])').map((b) => b.textContent);
 
 /** Flows with the airline flight on VATSIM picked, and the sheet of VATSIM's account or of vPilot open. */
 async function sheet(setup: SetupView, which: 'VATSIM' | 'vPilot' = 'VATSIM', snapshot = load('start-empty'), options: Options = {}): Promise<Page> {
@@ -101,12 +101,12 @@ test('every button of an ask is the same size, and the one to press now is the o
     [load('vamsys-pegasus-amber'), 'Open Pegasus'],
   ] as const) {
     const page = render(snapshot);
-    const buttons = page.all('.wp-ask__actions > button');
+    const buttons = page.all('.ol-ask__actions > button, .ol-ask__actions > .wp-anchor > button');
     assert.deepEqual(buttons.filter((b) => b.className.includes('--primary')).map((b) => b.textContent), filled ? [filled] : []);
     // The filled one stands last, and while wayPoint works only the skip is left.
     if (filled) assert.equal(buttons.at(-1)!.textContent, filled);
     else assert.equal(buttons.length, 1);
-    for (const b of buttons) assert.deepEqual([...b.classList].filter((c) => c !== 'wp-button--primary'), ['wp-button', 'wp-button--lg']);
+    for (const b of buttons) assert.deepEqual([...b.classList].filter((c) => c !== 'wp-button--primary' && c !== 'wp-button--ghost'), ['wp-button', 'wp-button--sm']);
     page.unmount();
   }
 });
@@ -114,17 +114,17 @@ test('every button of an ask is the same size, and the one to press now is the o
 test('still connected under another callsign: nothing to open, the ways round only, none filled', () => {
   const line = 'You are still connected as WPT101. Disconnect in vPilot: wayPoint files after that.';
   const page = render(filing('waiting', { open: undefined, line }));
-  assert.match(page.text('.wp-ask'), /You are still connected as WPT101\. Disconnect in vPilot: wayPoint files after that\./);
-  assert.deepEqual(labels(page), ['Skip filing', 'File it myself']);
-  assert.equal(page.all('.wp-ask .wp-button--primary').length, 0);
+  assert.match(page.text('.ol-step__now'), /You are still connected as WPT101\. Disconnect in vPilot: wayPoint files after that\./);
+  assert.deepEqual(labels(page), ['File it myself', 'Skip filing']);
+  assert.equal(page.all(':is(.ol-ask, .ol-step__ask) .wp-button--primary').length, 0);
   page.unmount();
 });
 
 test('the filing ask has no button to open anything while wayPoint works', () => {
   const page = render(filing('working', { line: 'wayPoint is filing your plan.' }));
   assert.deepEqual(labels(page), ['Skip filing']);
-  assert.equal(page.all('.wp-ask .wp-button--primary').length, 0);
-  assert.doesNotMatch(page.text('.wp-ask'), /after Submit|press Submit/);
+  assert.equal(page.all(':is(.ol-ask, .ol-step__ask) .wp-button--primary').length, 0);
+  assert.doesNotMatch(page.text(':is(.ol-ask, .ol-step__ask)'), /after Submit|press Submit/);
   page.unmount();
 });
 
@@ -141,21 +141,22 @@ test('a stopped filing gives the values to copy, and an airline flight may file 
   const s = filing('stopped', { open: 'Look at the form' }, true);
   s.flight!.network!.filing = { ...s.flight!.network!.filing, canOpen: true, copy: [{ name: 'callsign', value: 'XAMPLE1' }, { name: 'route', value: 'XAAAB XAAAC' }] };
   const page = render(s);
-  assert.deepEqual(page.all('.wp-ask__values button').map((b) => b.getAttribute('aria-label')), ['Copy callsign XAMPLE1', 'Copy route XAAAB XAAAC']);
+  assert.deepEqual(page.all('.ol-ask__copy button').map((b) => b.getAttribute('aria-label')), ['Copy callsign XAMPLE1', 'Copy route XAAAB XAAAC']);
+  page.click(page.button('Other ways'));
   page.click(page.button('File it myself'));
   assert.deepEqual(page.planned, [{ type: 'filingOpen', site: true }]);
   // It may be filed already: nothing offers a second filing.
   s.flight!.asks!.find((a) => a.id === 'submitFiling')!.mayBeFiled = true;
   page.update(structuredClone(s));
-  assert.deepEqual(labels(page), ['Skip filing', 'Look at the form']);
+  assert.deepEqual(labels(page), ['Report a problem', 'Skip filing', 'Look at the form']);
   page.unmount();
 });
 
 test('within its own limit the pilot files, and wayPoint\'s window is the quiet one', () => {
   for (const airline of [true, false]) {
     const page = render(filing('stopped', { open: 'File it myself', canRetry: true }, airline));
-    assert.deepEqual(labels(page), ['Skip filing', 'Look at the form', 'File it myself']);
-    assert.deepEqual(page.all('.wp-ask .wp-button--primary').map((b) => b.textContent), ['File it myself']);
+    assert.deepEqual(labels(page), ['Look at the form', 'Report a problem', 'Skip filing', 'File it myself']);
+    assert.deepEqual(page.all(':is(.ol-ask, .ol-step__ask) .wp-button--primary').map((b) => b.textContent), ['File it myself']);
     page.click(page.button('File it myself'));
     assert.deepEqual(page.planned, [{ type: 'filingOpen', site: true }]);
     page.unmount();
@@ -173,10 +174,11 @@ function countdown(): Snapshot {
   return s;
 }
 
-test('the countdown is in the bar with one button, and the number is not read out', () => {
+test('the countdown is on the card with one button, and each second is not read out', () => {
   const page = render(countdown());
-  assert.equal(page.text('.wp-ask__title'), 'Connecting as XAMPLE1 in 7 s');
-  assert.equal(page.find('.wp-ask__title [aria-hidden="true"]:not(svg)').textContent, ' in 7 s');
+  assert.equal(page.text(':is(.ol-ask__title, .ol-step__title)'), 'Connecting as XAMPLE1');
+  assert.equal(page.text('.ol-ask__ring'), '7');
+  assert.equal(page.find('.ol-ask__ring').closest('[aria-live]'), null);
   assert.deepEqual(labels(page), ['Stop']);
   // Not said twice.
   assert.equal(page.all('.wp-banner').length, 0);
@@ -195,7 +197,7 @@ const taken = (anyway: boolean): Snapshot => {
 
 test('a callsign in use: the one filled button connects anyway', () => {
   const page = render(taken(true));
-  assert.equal(page.text('.wp-ask__title'), 'XAMPLE1 is already online, flown by someone else');
+  assert.equal(page.text(':is(.ol-ask__title, .ol-step__title)'), 'XAMPLE1 is already online, flown by someone else');
   assert.deepEqual(labels(page), ['Not this time', 'Connect anyway']);
   assert.deepEqual(page.all('.wp-button--primary').map((b) => b.textContent), ['Connect anyway']);
   page.click(page.button('Connect anyway'));
@@ -205,7 +207,7 @@ test('a callsign in use: the one filled button connects anyway', () => {
 
 test('a callsign in use that wayPoint does not connect with has no such button', () => {
   const page = render(taken(false));
-  assert.match(page.text('.wp-ask__line'), /^wayPoint looks again every 15 s\./);
+  assert.match(page.text(':is(.ol-ask__line, .ol-step__now)'), /^wayPoint looks again every 15 s\./);
   assert.ok(!labels(page).includes('Connect anyway'));
   page.unmount();
 });
@@ -216,7 +218,7 @@ test('after a stop the connect ask says the core\'s line', () => {
   delete ask.countdown;
   ask.line = 'Stopped. Connect in vPilot with this callsign and type.';
   const page = render(s);
-  assert.equal(page.text('.wp-ask__line').startsWith(ask.line), true);
+  assert.equal(page.text(':is(.ol-ask__line, .ol-step__now)').startsWith(ask.line), true);
   page.unmount();
 });
 

@@ -7,7 +7,7 @@ import type { AwayBar, AwayPressed } from './away.ts';
 /** It closes by itself when the sim connects. Its press launches nothing. */
 export const simAskProps = (title: string, onDismiss: () => void): AskProps => ({
   tool: 'msfs2024', id: 'sim-ask-title', title, icon: 'sim', tint: 'slate', line: 'wayPoint keeps listening for it.', close: 'wayPoint will see it',
-  actions: [{ words: 'Not this time', go: onDismiss }],
+  actions: [{ words: 'Not this time', icon: 'skipped', go: onDismiss }],
 });
 
 export function awayAskProps(bar: AwayBar, { busy, post, onCopy }: { busy: boolean; post: (what: PlanPost) => void; onCopy: (text: string) => void }): AskProps {

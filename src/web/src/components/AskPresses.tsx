@@ -20,7 +20,9 @@ export function Presses({ says, extra = [], down }: { says: AskProps; extra?: As
   const [asked, setAsked] = useState<AskAction | null>(null);
   const open = popups.open === 'ask-ways';
   const primary = says.actions.find((a) => a.primary);
-  const others = [...(says.ways ?? []), ...extra, ...says.actions.filter((a) => a !== primary)];
+  // Going on without it stands last, a report just before it.
+  const rest = [...(says.ways ?? []), ...says.actions.filter((a) => a !== primary)];
+  const others = [...rest.filter((a) => a.icon !== 'skipped'), ...extra, ...rest.filter((a) => a.icon === 'skipped')];
   // On the phone the presses lie under the thumb: one that can't be taken back asks once more.
   const press = (a: AskAction) => () => { popups.close(); if (phone && a.again) setAsked(a); else a.go(); };
   const button = (a: AskAction) => (
@@ -78,7 +80,7 @@ export function Copies({ says, folds }: { says: AskProps; folds: boolean }) {
       {(!folded || unfolded) && (
         <div className="ol-ask__copy" role="group" aria-label="Values to copy">
           {known.map(([name, shown, copied]) => (copied === null ? <span key={name}>{name} <b>{says.none ?? 'not on the plan'}</b></span> : (
-            <button type="button" key={name} data-copy={copied} aria-label={`Copy ${name} ${copied}`} onClick={() => says.onCopy?.(copied)}>{name} <b>{shown}</b></button>
+            <button type="button" key={name} data-copy={copied} aria-label={`Copy ${name[0].toLowerCase()}${name.slice(1)} ${copied}`} onClick={() => says.onCopy?.(copied)}>{name} <b>{shown}</b></button>
           )))}
         </div>
       )}

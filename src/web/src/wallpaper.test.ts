@@ -13,7 +13,7 @@ const tick = () => act(async () => {});
 const read = (path: string) => readFileSync(new URL(path, import.meta.url), 'utf8');
 const bare = (text: string) => text.replace(/\/\*[\s\S]*?\*\//g, '');
 const app = bare(read('./app.css'));
-const css = bare(read('../../../design-system/components.css')) + app + bare(read('./fly.css'));
+const css = bare(read('../../../design-system/components.css')) + app + bare(read('./fly.css')) + bare(read('../../../design-system/flight.css'));
 
 const shipped = ['dusk-city', 'above-the-clouds', 'night-approach', 'stars-at-cruise', 'golden-coast', 'chart-lines', 'winter-dawn', 'spring-hills', 'summer-coast', 'autumn-hills'];
 const tints: WallpaperTint[] = ['theme', 'blue', 'green', 'amber', 'violet'];
@@ -48,7 +48,7 @@ async function everyPage(wallpaper: Wallpaper | undefined, check: (page: Page, n
   }
   for (const file of ['example', 'cant-tell', 'example-plan', 'example-vatsim', 'scored', 'first'] as const) {
     const page = render(withWall(load('on-stand'), wallpaper), { ...options, debrief: async () => loadDebrief(file) });
-    page.click(page.button('Open debrief'));
+    page.click(page.button('Open the debrief'));
     await tick();
     check(page, `debrief ${file}`);
     page.unmount();
@@ -151,7 +151,7 @@ const solid = [
   'wp-card', 'wp-panel', 'wp-coach', 'wp-nav-rail', 'wp-flight-header', 'wp-action-bar', 'wp-banner', 'wp-toast', 'wp-now-band', 'wp-profile', 'wp-loading',
   'wp-wizard__actions', 'wp-app__side', 'wp-menu', 'wp-popover', 'wp-dialog', 'wp-flow-pick', 'wp-ahead', 'wp-run', 'wp-plan', 'wp-differ',
   'wp-briefing', 'wp-city-card', 'wp-conn-group', 'wp-tile', 'wp-flow-check', 'wp-setup-ids', 'wp-flow-item', 'wp-aircraft-pick', 'wp-list-row--boxed', 'wp-segmented', 'wp-sheet',
-  'fx-pass', 'fx-find', 'fx-rows', 'fx-acpick', 'fx-plan__card', 'fx-card', 'fx-connect', 'fx-recent', 'fx-how__panel', 'fx-strip',
+  'ol-box', 'ol-band', 'ol-ask', 'ol-open', 'fx-pass', 'fx-find', 'fx-rows', 'fx-acpick', 'fx-plan__card', 'fx-card', 'fx-connect', 'fx-recent', 'fx-how__panel', 'fx-strip',
 ];
 const strips = [
   'wp-start__head', 'wp-connections__head', 'wp-page__head', 'ix-head', 'ix-crumb', 'wp-page__sub', 'wp-settings__nav', 'wp-settings__head', 'wp-page__lead', 'wp-also-group', 'wp-also', 'wp-flow-steps',

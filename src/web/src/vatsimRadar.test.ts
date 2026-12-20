@@ -13,9 +13,10 @@ const links = (page: Page) => page.all('button').filter((b) => b.textContent ===
 const online = load('vatsim-cruise');
 const offline: Snapshot = { ...online, flight: { ...online.flight!, network: { ...online.flight!.network!, canTrack: false } } };
 
-test('the flight header has the link beside the badge, and asks the core to open it', async () => {
+test('the network mark has the link in its menu, and asks the core to open it', async () => {
   const page = render(online);
-  assert.equal(page.find('.wp-flight-header__network').nextElementSibling!.textContent, link);
+  assert.ok(page.find<HTMLElement>('#network').hidden);
+  page.click('.ol-net');
   page.click(page.button(link));
   await tick();
   assert.deepEqual(page.planned, [{ type: 'track' }]);

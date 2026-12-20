@@ -7,13 +7,13 @@ after(close);
 
 const settle = () => act(async () => {});
 
-test('only an answer closes the dialog, and the bar behind it says when the flight stopped', () => {
+test('only an answer closes the dialog, and the flight behind it says when it stopped', () => {
   const page = render(load('interrupted-sim-closed'));
   page.key('Escape');
   page.click('.wp-dialog-backdrop');
   assert.ok(page.find('.wp-dialog'));
-  assert.match(page.text('.wp-action-bar'), /^This flight was interrupted at \d\d:\d\dZ\.$/);
-  assert.ok(page.find('.wp-action-bar').hasAttribute('inert'));
+  assert.match(page.text('.ol-open__say'), /^This flight was interrupted at \d\d:\d\dZ\.$/);
+  assert.ok(page.find('.wp-app__main').hasAttribute('inert'));
   page.unmount();
 });
 
@@ -209,7 +209,7 @@ test('Cancel asks once, says what stays, and Keep puts the focus back on More', 
   ]);
   assert.deepEqual(page.all('.wp-dialog__actions button').map((b) => b.textContent), ['Keep the flight', 'Cancel this flight']);
   assert.ok(page.all('.wp-dialog__actions button')[1].classList.contains('wp-button--danger'));
-  assert.ok(page.find('.wp-action-bar').hasAttribute('inert'));
+  assert.ok(page.find('.wp-app__main').hasAttribute('inert'));
   page.key('Escape');
   assert.ok(page.find('.wp-dialog'));
   page.click(page.button('Keep the flight'));

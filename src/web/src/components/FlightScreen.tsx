@@ -22,6 +22,7 @@ import { MoreMenu } from './HeaderMenus.tsx';
 import { AlsoBox, AtcBox } from './LegBoxes.tsx';
 import { WeatherCard } from './WeatherCard.tsx';
 import { SILENT } from '../lost.ts';
+import { readingWords } from '../reading.ts';
 import { tooEarly, useWait, type Wait } from '../wait.ts';
 import { PrepareSection } from './PrepareSections.tsx';
 import { StartingRun } from './StartingRun.tsx';
@@ -284,7 +285,7 @@ export function FlightScreen({ snapshot, lost, answer, cancel, onDebrief, plan }
     ? <PlanAskCard key={current.id} item={current} snapshot={snapshot!} busy={pressing || lost} lost={lost} post={(what) => void post(what, true)} onCopy={onCopy} onBring={setFront} more={more} />
     : <AskCard key="sim" says={simAskProps(current.title, () => dismiss(asked!.flightId))} more={more} />) : null;
   const said = onCard === 'away' ? { id: `away ${away!.title}`, words: `${away!.title}. ${away!.line}`, now: false }
-    : current ? { id: current.id, words: [current.title, current.ask?.line].filter(Boolean).join('. '), now: !!current.ask?.countdown } : { id: null, words: '', now: false };
+    : current ? { id: current.id, words: [current.title, current.ask?.id === 'makePlan' && snapshot!.flight!.planRead?.state === 'checking' ? readingWords('plan') : current.ask?.line].filter(Boolean).join('. '), now: !!current.ask?.countdown } : { id: null, words: '', now: false };
   // A refused cancel is told in its dialog; on the page once the dialog has gone. One refusal at most, so the other
   // banner slot stays for what wayPoint has to say.
   const told = [refused, cancelOpen || endOpen ? null : cancelRefused]
@@ -327,7 +328,7 @@ export function FlightScreen({ snapshot, lost, answer, cancel, onDebrief, plan }
               onCancel={cancellable && !lost ? askCancel : null} onEnd={endable && !lost ? askCancel : null} />
           )}
           network={{
-            word: awayAt?.at === 'mark' && !away?.quiet ? awayAt.word : null,
+            word: awayAt?.at === 'mark' && !away?.quiet && !lost ? awayAt.word : null,
             onTrack: snapshot?.flight?.network?.canTrack && !lost ? () => { if (!pressing) void post({ type: 'track' }); } : null,
             onLeave: snapshot?.flight?.canStepAway && !lost ? () => { if (!pressing) void post({ type: 'away', press: 'leave' }); } : null,
             onBack: away?.quiet && away.main && !lost ? () => { if (!pressing) void post(away.main!.what); } : null,

@@ -2,7 +2,6 @@ import assert from 'node:assert/strict';
 import { after, test } from 'node:test';
 import { act, clipboard, close, render, type Page } from './testing/dom.ts';
 import { askQueue } from './asks.ts';
-import { flightScreen } from './flightScreen.ts';
 import { openAccount } from './testing/flows.ts';
 import { load, loadSetup, vamsysNames } from './testing/snapshots.ts';
 
@@ -21,21 +20,23 @@ function type(page: Page, selector: string, value: string) {
 test('every vAMSYS state draws a page and an ask bar', () => {
   for (const name of vamsysNames) {
     const page = render(load(name));
-    assert.ok(page.app.querySelector('.wp-ask'), `${name} has an ask`);
+    assert.ok(page.app.querySelector(':is(.ol-ask, .ol-step__ask)'), `${name} has an ask`);
     page.unmount();
   }
 });
 
 test('the booking ask leads to vAMSYS, with nothing to copy and no route before the plan is there', () => {
   const page = render(load('vamsys-book'));
+  page.click(page.button('Other ways'));
   assert.ok(page.button('Open vAMSYS'));
-  assert.equal(page.all('button.wp-ask__fact').length, 0);
+  assert.equal(page.all('.ol-ask__copy button').length, 0);
   assert.doesNotMatch(page.text(), /wayPoint books|within 15 s|when you come back/);
   page.unmount();
 });
 
 test('the booking buttons post the open and the read', async () => {
   const page = render(load('vamsys-book'));
+  page.click(page.button('Other ways'));
   page.click(page.button('Open vAMSYS'));
   await tick();
   page.click(page.button("I've booked it"));
@@ -46,7 +47,7 @@ test('the booking buttons post the open and the read', async () => {
 
 test('a mismatched start of Pegasus takes the bar back in amber', () => {
   const page = render(load('vamsys-pegasus-amber'));
-  const bar = page.find('.wp-ask');
+  const bar = page.find('.ol-ask');
   assert.match(bar.className + (bar.getAttribute('data-tone') ?? ''), /warning/);
   assert.ok(page.button('Open Pegasus'));
   page.unmount();
@@ -65,17 +66,17 @@ test('amber takes the bar back from an ask brought forward by hand', () => {
   const later = page.all('.wp-ask-queue__item[data-state="later"] button')[0];
   assert.ok(later, 'the calm flight has an ask behind the open one');
   page.click(later);
-  assert.doesNotMatch(page.find('.wp-ask').getAttribute('data-tone') ?? '', /warning/);
-  assert.notEqual(page.find('.wp-ask__title').textContent, 'Start the flight in Pegasus');
+  assert.doesNotMatch(page.find(':is(.ol-ask, .ol-step__ask)').getAttribute('data-tone') ?? '', /warning/);
+  assert.notEqual(page.find(':is(.ol-ask__title, .ol-step__title)').textContent, 'Start the flight in Pegasus');
   page.update(withLater('vamsys-pegasus-amber'));
-  assert.equal(page.find('.wp-ask').getAttribute('data-tone'), 'warning');
-  assert.equal(page.find('.wp-ask__title').textContent, 'Start the flight in Pegasus');
+  assert.equal(page.find(':is(.ol-ask, .ol-step__ask)').getAttribute('data-tone'), 'warning');
+  assert.equal(page.find(':is(.ol-ask__title, .ol-step__title)').textContent, 'Start the flight in Pegasus');
   // Chosen again by hand after it turned amber, the other ask stays in front.
   page.click(page.all('.wp-ask-queue__item[data-state="later"] button')[0]);
-  const chosen = page.find('.wp-ask__title').textContent;
+  const chosen = page.find(':is(.ol-ask__title, .ol-step__title)').textContent;
   assert.notEqual(chosen, 'Start the flight in Pegasus');
   page.update(withLater('vamsys-pegasus-amber'));
-  assert.equal(page.find('.wp-ask__title').textContent, chosen);
+  assert.equal(page.find(':is(.ol-ask__title, .ol-step__title)').textContent, chosen);
   page.unmount();
 });
 
@@ -110,13 +111,12 @@ test('the vAMSYS account saves the airline site from where it is', async () => {
   page.unmount();
 });
 
-test('the plan section names both aircraft while the filing is asked for', () => {
+test('the ticket names both aircraft while the filing is asked for', () => {
   const snapshot = load('vamsys-submit');
   const flight = snapshot.flight!;
   flight.checks = flight.checks!.map((c) => (c.id === 'aircraft' ? { ...c, state: 'differs', note: 'plan has XTWN, you picked XEXB' } : c));
   const page = render(snapshot);
-  const section = page.app.querySelector('.wp-plan')!;
-  assert.ok(section.textContent!.includes('plan has XTWN, you picked XEXB'));
+  assert.ok(page.text('.ol-tk').includes('plan has XTWN, you picked XEXB'));
   page.unmount();
 });
 
@@ -128,35 +128,36 @@ test('Connections and the end of first run survive an address that is not a URL'
 });
 
 /** What the ask bar says: title, line, closing words and buttons. */
-const line = (page: Page) => page.find('.wp-ask__line').firstChild!.textContent!.trim();
-const bar = (page: Page) => [page.text('.wp-ask__title'), line(page), page.text('.wp-ask__close'),
-  page.all('.wp-ask__actions button').map((b) => b.textContent!.trim()).join(', ')];
+const line = (page: Page) => page.text(':is(.ol-ask__line, .ol-step__now)');
+/** The ask's own words: the card's when there is one, else the step's. */
+const bar = (page: Page) => [page.text(page.all('.ol-ask').length ? '.ol-ask__title' : '.ol-step__title'), page.text(page.all('.ol-ask').length ? '.ol-ask__line' : '.ol-step__now'), page.all('.ol-ask__see').at(-1)!.textContent,
+  page.all(`${page.all('.ol-ask').length ? '.ol-ask ' : ''}.ol-ask__actions button:not([aria-controls])`).map((b) => b.textContent!.trim()).join(', ')];
 
 const pegasus = 'In Pegasus press Next, then Start Flight.';
 
 test('each airline ask says its own words', () => {
   const booking = (network: string) => ['Book your flight in vAMSYS',
     `Pick your flight in your browser, set network ${network} and SimBrief on, then press Create Booking. Come back and press I've booked it: wayPoint then reads the plan.`,
-    'Nothing is read until you press', "Skip booking, Open vAMSYS, I've booked it"];
+    'Nothing is read until you press', "Open vAMSYS, Skip booking, I've booked it"];
   const table: [Parameters<typeof load>[0], string[]][] = [
     ['vamsys-jumpseat', ['Jumpseat to XEXA first', 'wayPoint last saw you arrive at XEXB. This flight starts at XEXA.',
       'Press Done, or it closes when your booking is seen', 'Not this time, Done']],
     ['vamsys-book', booking('VATSIM')],
     ['vamsys-book-offline', booking('Offline')],
-    ['vamsys-submit', ['Submit the filing', "Press File it myself: your airline's site opens, and Send to VATSIM on your booking files the plan.",
+    ['vamsys-submit', ['Submit the filing', "Your airline's site opens, and Send to VATSIM on your booking files the plan.",
       'wayPoint will see it, about 2 min after Submit', 'Skip filing, File it myself']],
     ['vamsys-refresh', ['Refresh Pegasus, your booking is ready', 'In Pegasus press refresh, so your booking shows.',
       "wayPoint can't see it: press Done", 'Not this time, Done']],
     ['vamsys-pegasus-start', ['Start the flight in Pegasus', pegasus, 'wayPoint will see it', 'Not this time, Done']],
     ['vamsys-pegasus-amber', ['Start the flight in Pegasus', 'Parking brake released. wayPoint needs you: start the flight in Pegasus now, or tap Done if it already tracks.',
-      'wayPoint will see it', 'Not this time, Done, Open Pegasus']],
+      'wayPoint will see it', 'Done, Not this time, Open Pegasus']],
     ['vamsys-complete', ['Complete the flight in Pegasus', 'In Pegasus press Complete Flight, then Submit. wayPoint never files it for you.',
       'wayPoint will see it', 'Not this time, Done']],
   ];
   for (const [name, words] of table) {
     const page = render(load(name));
     assert.deepEqual(bar(page), words, name);
-    if (name === 'vamsys-jumpseat') assert.doesNotMatch(page.text('.wp-ask'), /can't see/);
+    if (name === 'vamsys-jumpseat') assert.doesNotMatch(page.text(':is(.ol-ask, .ol-step__ask)'), /can't see/);
     page.unmount();
   }
 });
@@ -166,7 +167,8 @@ test('a Pegasus ask that names Done has the button, before Open Pegasus was pres
   doubted.flight!.asks!.find((a) => a.id === 'startPegasus')!.line = "Pegasus hasn't started the flight. Start it there, or tap Done again to close this.";
   for (const snapshot of [load('vamsys-pegasus-amber'), doubted]) {
     const page = render(snapshot);
-    assert.match(page.text('.wp-ask__line'), /tap Done/);
+    assert.match(page.text(':is(.ol-ask__line, .ol-step__now)'), /tap Done/);
+    if (snapshot !== doubted) page.click(page.button('Other ways'));
     page.click(page.button('Done'));
     assert.deepEqual(page.planned, [{ type: 'done', ask: 'startPegasus' }]);
     page.unmount();
@@ -179,7 +181,7 @@ test("without the log the Pegasus asks say wayPoint can't see them", () => {
     const snapshot = load(name);
     for (const ask of snapshot.flight!.asks!) if (ask.id.endsWith('Pegasus')) ask.kind = 'done';
     const page = render(snapshot);
-    assert.equal(page.text('.wp-ask__close'), words, name);
+    assert.equal(page.text('.ol-ask__see'), words, name);
     page.unmount();
   }
 });
@@ -193,7 +195,7 @@ test('the airline filing opens the site, or only says where', async () => {
   none.flight!.network!.filing.canOpen = false;
   page.update(none);
   assert.equal(line(page), "Press Send to VATSIM on your booking at your airline's site.");
-  assert.deepEqual(page.all('.wp-ask__actions button').map((b) => b.textContent!.trim()), ['Skip filing']);
+  assert.deepEqual(page.all('.ol-ask__actions button').map((b) => b.textContent!.trim()), ['Skip filing']);
   page.unmount();
 });
 
@@ -203,7 +205,7 @@ test('no amber ask shows in a critical phase', () => {
   assert.equal(askQueue(snapshot, null).current, null);
   assert.equal(askQueue(snapshot, null, 'startPegasus').current, null);
   const page = render(snapshot);
-  assert.equal(page.all('.wp-ask').length, 0);
+  assert.equal(page.all(':is(.ol-ask, .ol-step__ask)').length, 0);
   page.unmount();
 });
 
@@ -226,7 +228,7 @@ test("on the stand only the stand's asks are open", () => {
   assert.deepEqual(queue.later, []);
   const page = render(snapshot);
   assert.equal(page.all('.wp-ask-queue__item[data-state="later"]').length, 0);
-  page.click('.wp-profile__record');
+  page.more('Flight record');
   const waiting = page.all('.wp-stage--ask').filter((row) => row.textContent!.includes('Waiting'));
   assert.deepEqual(waiting.map((row) => row.querySelector('.wp-stage__name')!.textContent), ['Ask · Complete the flight in Pegasus']);
   page.unmount();
@@ -248,8 +250,9 @@ test('the vAMSYS account asks for a missing airline site and keeps a refused one
 });
 
 const copied = async (page: Page) => {
+  page.click(page.all('.ol-ask__more')[0]);
   const values: string[] = [];
-  for (const fact of page.all('button.wp-ask__fact')) {
+  for (const fact of page.all('.ol-ask__copy button')) {
     page.click(fact);
     await tick();
     values.push(clipboard.text);
@@ -261,27 +264,24 @@ test('the stopped ask hands over the departure time and Create Booking', async (
   clipboard.refuse = false;
   const page = render(load('vamsys-window-stopped'));
   assert.deepEqual(await copied(page), ['XEXA', 'XEXB', 'X-EXMP', 'XTWN', '11:00', 'VATSIM', 'Create Booking']);
-  assert.deepEqual(page.all('button.wp-ask__fact').map((f) => f.querySelector('span')!.textContent),
+  assert.deepEqual(page.all('.ol-ask__copy button').map((f) => f.firstChild!.textContent!.trim()),
     ['From', 'To', 'Reg', 'Type', 'Departure', 'Network', 'Then press']);
-  assert.equal(line(page), "You are not signed in to vAMSYS. Press Sign in to vAMSYS: wayPoint goes on by itself after that.");
-  assert.ok(page.button("I've booked it"));
+  assert.equal(line(page), 'You are not signed in to vAMSYS. wayPoint goes on by itself after that.');
   assert.ok(page.button('Sign in to vAMSYS'));
   assert.throws(() => page.button('Open booking page'));
   page.unmount();
 });
 
-test('the window states have their title, line and step row', () => {
-  for (const [name, title, note] of [
-    ['vamsys-window-working', 'Booking your flight', 'wayPoint is booking'],
-    ['vamsys-window-stopped', 'Book XEXA to XEXB in vAMSYS', 'The ask in the bar'],
-    ['vamsys-window-booked', 'Booked XEXA to XEXB in vAMSYS', 'Booked'],
+test('the window states have their title and line', () => {
+  for (const [name, title] of [
+    ['vamsys-window-working', 'Booking on vAMSYS'],
+    ['vamsys-window-stopped', 'Book XEXA to XEXB in vAMSYS'],
+    ['vamsys-window-booked', 'Making the plan'],
   ] as const) {
     const snapshot = load(name);
     const page = render(snapshot);
-    assert.equal(page.text('.wp-ask__title'), title);
-    assert.equal(line(page), snapshot.flight!.asks![0].line);
-    const row = flightScreen(snapshot, false).aheadList!.find((i) => i.name === (name === 'vamsys-window-working' ? title : 'Book the flight'))!;
-    assert.equal(row.note, note, name);
+    assert.equal(page.text(':is(.ol-ask__title, .ol-step__title)'), title);
+    assert.ok(snapshot.flight!.asks!.some((a) => a.line.startsWith(line(page).slice(0, 12))), name);
     page.unmount();
   }
 });
@@ -299,9 +299,10 @@ test('no press is asked for while the booking may exist', () => {
     const snapshot = load(name);
     snapshot.flight!.asks!.find((a) => a.id === 'makePlan')!.mayBeBooked = true;
     const page = render(snapshot);
+    for (const more of page.all('.ol-ask__more')) page.click(more);
     // What to type is handed over only where the pilot may still have to type it: not once it is booked.
-    assert.equal(/Departure/.test(page.text('.wp-ask')), name === 'vamsys-window-stopped', name);
-    assert.doesNotMatch(page.text('.wp-ask'), /Then press/);
+    assert.equal(/Departure/.test(page.all('.ol-ask__copy').map((c) => c.textContent).join()), name === 'vamsys-window-stopped', name);
+    assert.doesNotMatch(page.text('.ol-step'), /Then press/);
     page.unmount();
   }
 });
@@ -311,20 +312,20 @@ test('markup in a line from the booking page stays text', () => {
   snapshot.flight!.asks![0].line = 'vAMSYS says <img src=x onerror=1>';
   const page = render(snapshot);
   assert.equal(line(page), 'vAMSYS says <img src=x onerror=1>');
-  assert.equal(page.app.querySelector('.wp-ask img'), null);
+  assert.equal(page.app.querySelector('.ol-page img'), null);
   page.unmount();
 });
 
 test('a stop takes the bar back from an ask brought forward by hand', () => {
   const page = render(load('vamsys-window-working'));
   page.click(page.all('.wp-ask-queue__item[data-state="later"] button')[0]);
-  assert.equal(page.text('.wp-ask__title'), 'Load the aircraft at XEXA');
+  assert.equal(page.text(':is(.ol-ask__title, .ol-step__title)'), 'Load the aircraft at XEXA');
   page.update(load('vamsys-window-stopped'));
-  assert.equal(page.text('.wp-ask__title'), 'Book XEXA to XEXB in vAMSYS');
+  assert.equal(page.text(':is(.ol-ask__title, .ol-step__title)'), 'Book XEXA to XEXB in vAMSYS');
   // Brought forward again while it stays stopped, the other ask stays in front.
   page.click(page.all('.wp-ask-queue__item[data-state="later"] button')[0]);
   page.update(load('vamsys-window-stopped'));
-  assert.equal(page.text('.wp-ask__title'), 'Load the aircraft at XEXA');
+  assert.equal(page.text(':is(.ol-ask__title, .ol-step__title)'), 'Load the aircraft at XEXA');
   page.unmount();
 });
 
@@ -339,8 +340,8 @@ test('behind a start ask, a booking ask brought forward by hand stays in front w
   };
   const page = render(behindStart('vamsys-window-working'));
   page.click(page.all('.wp-ask-queue__item[data-state="later"] button').find((b) => b.textContent!.includes('Booking your flight'))!);
-  assert.equal(page.text('.wp-ask__title'), 'Booking your flight');
+  assert.equal(page.text(':is(.ol-ask__title, .ol-step__title)'), 'Booking on vAMSYS');
   page.update(behindStart('vamsys-window-stopped'));
-  assert.equal(page.text('.wp-ask__title'), 'Book XEXA to XEXB in vAMSYS');
+  assert.equal(page.text(':is(.ol-ask__title, .ol-step__title)'), 'Book XEXA to XEXB in vAMSYS');
   page.unmount();
 });

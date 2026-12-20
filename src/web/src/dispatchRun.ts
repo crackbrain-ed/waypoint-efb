@@ -115,14 +115,3 @@ export function withoutPress(line: string, words: string | null | undefined): st
   const said = /^(wayPoint|myVATSIM|vAMSYS|vPilot)\b/.test(rest) ? rest : rest.charAt(0).toUpperCase() + rest.slice(1);
   return `${line.slice(0, at)}${said}`.trim();
 }
-
-/** A phone has room for one row of what is through: "Booked and planned". Fewer than two stay as they are. */
-export function together(rows: RunRow[]): RunRow[] {
-  const words: Record<string, string> = { book: 'booked', plan: 'planned', file: 'filed', connect: 'connected' };
-  const through = rows.filter((r) => r.state === 'done' && !r.open && words[r.key]);
-  if (through.length < 2) return rows;
-  const said = through.map((r) => words[r.key]);
-  const title = `${said.slice(0, -1).join(', ')} and ${said.at(-1)}`;
-  const row: RunRow = { key: 'through', title: title.charAt(0).toUpperCase() + title.slice(1), state: 'done', mark: null, word: null, tone: null, item: null, open: false };
-  return rows.flatMap((r) => (r === through[0] ? [row] : through.includes(r) ? [] : [r]));
-}

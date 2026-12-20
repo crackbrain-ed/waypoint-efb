@@ -128,7 +128,19 @@ export function ticketView(s: Snapshot, queue: AskQueueView, front: string | nul
       }
       case 'plan': {
         const next = online ? 'Filing on VATSIM, with this level and route.' : 'Your apps start.';
-        if (!plan) return { values: [], next };
+        // Before it is read: what Dispatch hands to SimBrief for it.
+        if (!plan) {
+          const off = values?.departureTime, type = values?.aircraftType?.value, reg = values?.registration?.value;
+          const own = values?.callsign?.value ?? null;
+          return {
+            values: [
+              ...passed('departure', 'Departure', 'off-blocks', off, isTime(off?.value) ? formatTime(off.value) : off?.value ?? null, isTime(off?.value) ? away(off.value) : undefined),
+              ...passed('aircraft', 'Aircraft', 'plane', type ? values?.aircraftType : values?.registration, type ?? reg ?? null, type ? reg ?? undefined : undefined),
+              ...passed('callsign', 'Callsign', 'id-card', values?.callsign, own),
+              ...(flight.simBriefProfile ? [tile('profile', 'Profile', 'clipboard', [{ text: flight.simBriefProfile }], { source: 'SimBrief', stale: false, method: 'The aircraft profile SimBrief plans with.' }, { words: true })] : []),
+            ], next,
+          };
+        }
         return {
           values: [
             tile('cruiseLevel', 'Cruise level', 'altitude', cruise === null ? null : asText(altitudeText(cruise, cruise)), fromPlan("The plan's first cruise level.")),
@@ -211,7 +223,7 @@ export function ticketView(s: Snapshot, queue: AskQueueView, front: string | nul
     open: {
       id: now.key, number: rows.indexOf(now) + 1, of: rows.length, icon: failed ? 'failed' : icons[now.key],
       title: unread ? 'The plan could not be read' : item && !works ? item.title : now.key === 'plan' && plan ? 'The plan is read' : titles[now.key],
-      now: reading ? readingWords('plan') : unread ? [flight.planRead!.message, isAirline(scenario) && done.some((r) => r.key === 'book') ? 'Your booking is kept.' : null].filter(Boolean).join(' ') : nows[now.key],
+      now: reading ? readingWords('plan') : unread ? [flight.planRead!.message && `${flight.planRead!.message.replace(/\.$/, '')}.`, isAirline(scenario) && done.some((r) => r.key === 'book') ? 'Your booking is kept.' : null].filter(Boolean).join(' ') : nows[now.key],
       reads: reading, next: unread ? 'Nothing until the plan is read.' : next, tone, values: shown, group, waits: unread ? waits : [], ask: item,
     },
     done: doneWords(done.map((r) => r.key)),

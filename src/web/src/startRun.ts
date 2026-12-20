@@ -69,6 +69,15 @@ export function runSays(run: Starting, scenario: string | null | undefined): Run
   return null;
 }
 
+/** Those that didn't start, told in the step while nothing is asked: the rest may still start, and a changed file has its own notice. */
+export function notUpWords(run: Starting): string | null {
+  if (run.held) return null;
+  const notUp = run.tools.filter((t) => t.state === 'didntStart' && run.missing.includes(t.id));
+  const failed = notUp.filter((t) => t.why !== 'changed').map(startName);
+  return [failed.length ? `${failed.join(' and ')} didn't start.` : null,
+    ...notUp.filter((t) => t.why === 'changed').map((t) => `${startName(t)} changed. Answer its notice.`)].filter(Boolean).join(' ') || null;
+}
+
 /** Why a program didn't start, short enough for its row. */
 const whyNot: Record<string, string> = {
   needsAdmin: 'it asks for administrator rights', noFile: "wayPoint can't find its file", refused: "Windows didn't start it",

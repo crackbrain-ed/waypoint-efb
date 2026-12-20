@@ -197,7 +197,7 @@ test('Keep and Leave with the same round do not hold each other up', async () =>
 });
 
 /** What the ask bar says, without the line that says how wayPoint will know. */
-const barLine = (page: Page) => page.find('.wp-ask__line').firstChild!.textContent!.trim();
+const barLine = (page: Page) => page.text('.ol-ask__line');
 
 test('each ask says one sentence, with no note under it', () => {
   for (const [name, title, line] of [
@@ -206,35 +206,36 @@ test('each ask says one sentence, with no note under it', () => {
     ['pegasus-cant-tell', 'Complete the flight in Pegasus', 'Your report may already be sent. Look in Pegasus before you press anything.'],
   ] as const) {
     const page = render(load(name));
-    assert.deepEqual([page.text('.wp-ask__title'), barLine(page)], [title, line], name);
-    assert.deepEqual([page.all('.wp-ask__remind').length, page.all('.wp-ask__close').length], [0, 1], name);
+    assert.deepEqual([page.text('.ol-ask__title'), barLine(page)], [title, line], name);
+    assert.deepEqual([page.all('.ol-ask__line').length, page.all('.ol-ask .ol-ask__see').length], [1, 1], name);
     assert.ok(page.button('Done') && page.button('Not this time'));
     page.unmount();
   }
 });
 
-test('the flight page does not say every step is done while Pegasus has not started the flight', () => {
+test('the flight page says it when Pegasus has not started the flight', () => {
   const said = "Pegasus hasn't started the flight. wayPoint needs you: press Continue in Pegasus.";
   for (const words of [undefined, said]) {
     const s = load('vamsys-pegasus-start');
     s.flight!.pegasusNotStarted = words;
     const page = render(s);
-    const text = page.text('.fx-pass');
-    assert.deepEqual([text.includes('Every step is done.'), text.includes(said)], [!words, !!words]);
+    assert.equal(page.text('.ol-open__say') === said, !!words);
     page.unmount();
   }
 });
 
 test('the amber Start Pegasus ask leads with Open Pegasus, and Done leads once it is pressed', () => {
   const page = render(load('vamsys-pegasus-amber'));
-  assert.deepEqual(page.all('.wp-ask__actions > button').map((b) => b.textContent), ['Not this time', 'Done', 'Open Pegasus']);
+  const presses = () => page.all('.ol-ask__actions button:not([aria-controls])');
+  assert.deepEqual(presses().map((b) => b.textContent), ['Done', 'Not this time', 'Open Pegasus']);
+  page.click(page.button('Other ways'));
   assert.ok(!page.button('Done').className.includes('wp-button--primary'));
   assert.ok(page.button('Open Pegasus').className.includes('wp-button--primary'));
   page.click(page.button('Open Pegasus'));
   assert.deepEqual(page.planned, [{ type: 'pegasusOpen' }]);
-  const after = page.all('.wp-ask__actions > button');
-  assert.deepEqual(after.map((b) => b.textContent), ['Not this time', 'Open Pegasus', 'Done']);
-  assert.ok(!after[1].className.includes('wp-button--primary'));
+  const after = presses();
+  assert.deepEqual(after.map((b) => b.textContent), ['Open Pegasus', 'Not this time', 'Done']);
+  assert.ok(!after[0].className.includes('wp-button--primary'));
   assert.ok(after[2].className.includes('wp-button--primary'));
   page.unmount();
 });

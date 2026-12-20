@@ -59,7 +59,7 @@ test('a comparison stored before keeps its sentence, and the panel shows it in t
   const s = held.load('on-stand');
   s.flight!.id = debrief.id;
   const page = render(s, { debrief: async () => debrief });
-  page.click(page.button('Open debrief'));
+  page.click(page.button('Open the debrief'));
   await act(async () => {});
   assert.equal(page.text('.wp-real-lines'), 'In the air: yours 92 min, the real flight not known.');
   assert.match(page.text(), /XA101 · type not in the real flight's data/);

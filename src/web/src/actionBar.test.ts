@@ -1,50 +1,43 @@
 import assert from 'node:assert/strict';
 import { after, test } from 'node:test';
-import { close, render, type Page } from './testing/dom.ts';
+import { close, render } from './testing/dom.ts';
 import { startCount } from './barModel.ts';
 import type { FlowLine } from './state.ts';
 import { load } from './testing/snapshots.ts';
 
 after(close);
 
-/** What stands in the page, top to bottom, by the part of its class. */
-const parts = (page: Page) => [...page.app.children].map((e) => e.className.match(/wp-app__(\w+)/)?.[1]).filter(Boolean);
-
-test('the bar is right after the header and outside main', () => {
-  // Fly without a flight has no bar: Dispatch is on the boarding pass's stub (step 6n).
-  for (const name of ['prepare', 'taxi-out', 'cruise', 'on-stand', 'resume-waiting'] as const) {
+test('a flight has no bar: its one ask stands on the card, outside main, and the ticket holds that of its step', () => {
+  for (const name of ['prepare', 'taxi-out', 'cruise', 'on-stand', 'resume-waiting', 'vamsys-book'] as const) {
     const page = render(load(name));
-    const drawn = parts(page);
-    assert.equal(drawn[drawn.indexOf('header') + 1], 'bar', `${name}: ${drawn.join()}`);
-    assert.equal(page.all('.wp-app__bar').length, 1, name);
-    assert.equal(page.all('main .wp-app__bar').length, 0, name);
-    assert.equal(page.find('.wp-app__bar').getAttribute('aria-label'), 'Next', name);
+    assert.equal(page.all('.wp-app__bar').length, 0, name);
+    assert.equal(page.all('main .ol-ask').length, 0, name);
+    assert.ok(page.all('.ol-ask').length <= 1, name);
     page.unmount();
   }
+  const ticket = render(load('vamsys-book'));
+  assert.equal(ticket.all('.ol-ask').length, 0);
+  assert.equal(ticket.all('.ol-step[data-tone="needs-you"]').length, 1);
+  ticket.unmount();
 });
 
-test('the menus and the queue of the bar open downwards', () => {
-  let queues = 0;
-  for (const name of ['prepare', 'vamsys-book', 'on-stand', 'taxi-out', 'resume-waiting'] as const) {
-    const page = render(load(name));
-    queues += page.all('.wp-app__bar .wp-ask-queue').length;
-    assert.equal(page.all('.wp-app__bar [data-side="top"]').length, 0, name);
-    page.unmount();
-  }
-  assert.ok(queues > 0);
+test('the menu of the card opens upwards, that of a step downwards', () => {
+  const card = render(load('vamsys-pegasus-amber'));
+  assert.equal(card.find('.ol-ask #ask-ways').getAttribute('data-side'), 'top');
+  card.unmount();
+  const step = render(load('vamsys-book'));
+  assert.equal(step.find('.ol-step #ask-ways').getAttribute('data-side'), null);
+  step.unmount();
 });
 
-test('what the bar holds per stage', () => {
-  for (const [name, title, buttons] of [
-    ['plan-make', /plan/i, ['Skip the plan']],
-    ['vamsys-book', /book/i, ['Skip booking']],
-  ] as const) {
+test('what the open step asks, and the way on without it', () => {
+  for (const [name, title, other] of [['plan-make', /plan/i, 'Skip the plan'], ['vamsys-book', /book/i, 'Skip booking']] as const) {
     const page = render(load(name));
-    assert.match(page.text('.wp-app__bar .wp-ask__title'), title, name);
-    const drawn = page.all('.wp-app__bar button').map((b) => b.textContent!.trim());
-    for (const button of buttons) assert.ok(drawn.includes(button), `${name}: ${drawn.join()}`);
+    assert.match(page.text('.ol-step__title'), title, name);
+    page.click(page.button('Other ways'));
+    assert.ok(page.button(other));
     // Dispatch is for Fly without a flight alone.
-    assert.equal(drawn.includes('Dispatch'), false, name);
+    assert.throws(() => page.button('Dispatch'), name);
     page.unmount();
   }
 });

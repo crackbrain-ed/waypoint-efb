@@ -13,8 +13,8 @@ test('one ask is current and the rest wait in order, the sim last', () => {
 });
 
 test('no ask is called one press: the planning ask names two presses in its own words', () => {
-  assert.equal(askQueue(load('plan-make'), null).current!.when, 'Now, in the bar');
-  assert.equal(askQueue(load('plan-picked'), null).current!.when, 'Now, in the bar');
+  assert.equal(askQueue(load('plan-make'), null).current!.when, 'Now, on this page');
+  assert.equal(askQueue(load('plan-picked'), null).current!.when, 'Now, on this page');
 });
 
 test('a closed ask leaves the count; a later one can be brought forward', () => {
@@ -42,4 +42,3 @@ test('an interrupted flight and a flight on stand raise no Prepare ask', () => {
   assert.equal(askQueue(load('interrupted-restart'), null).current, null);
   assert.equal(askQueue(load('vatsim-debrief'), null).current, null);
 });
-

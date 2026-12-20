@@ -8,13 +8,13 @@ export function SpeedTape({ ias }: { ias: number }) {
   const first = Math.max(0, Math.ceil((shown - 60) / 10) * 10);
   const marks = Array.from({ length: 13 }, (_, i) => first + i * 10).filter((v) => v <= shown + 60);
   return (
-    <g className="ol-ias">
+    <g>
       <text className="ol-g-t ol-g-t--strong" x="0" y="20">IAS</text>
       <text className="ol-g-t" x="48" y="20" textAnchor="end">kt</text>
       <rect className="ol-g-ias" x="0" y="32" width="48" height="172" rx="8" />
       <svg x="0" y="32" width="48" height="172">
         <g className="ol-a-ias">
-          <g className="ol-g-run" style={{ transform: `translateY(${MIDDLE + shown * STEP}px)` }}>
+          <g style={{ transform: `translateY(${MIDDLE + shown * STEP}px)` }}>
             {marks.map((v) => (
               <g key={v}>
                 <line className="ol-g-tick" x1={v % 20 ? 42 : 38} y1={-v * STEP} x2="48" y2={-v * STEP} />

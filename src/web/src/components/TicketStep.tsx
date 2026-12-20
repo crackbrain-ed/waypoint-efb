@@ -4,7 +4,7 @@ import type { AskAction, AskProps } from '../askProps.ts';
 import type { AskItem } from '../asks.ts';
 import { withoutPress } from '../dispatchRun.ts';
 import { simAskProps } from '../otherAsks.ts';
-import { rowSays, runSays, startName } from '../startRun.ts';
+import { notUpWords, rowSays, runSays, startName } from '../startRun.ts';
 import type { Snapshot } from '../state.ts';
 import type { OpenStep } from '../ticket.ts';
 import { usePlanAsk } from '../usePlanAsk.ts';
@@ -31,7 +31,7 @@ export function TicketStep(props: StepProps) {
   const run = props.snapshot.flight!.starting;
   const says = step.id === 'start' && run ? runSays(run, props.snapshot.flight!.start?.scenario) : null;
   const press: AskAction[] = says?.press ? [{ words: says.press.words, primary: true, disabled: props.busy, go: () => props.post({ type: says.press!.type }) }] : [];
-  return <Frame {...props} says={press.length ? { ...simAskProps('', () => {}), close: undefined, actions: press } : null} now={says?.line ?? step.now} reads={step.reads} />;
+  return <Frame {...props} says={press.length ? { ...simAskProps('', () => {}), close: undefined, actions: press } : null} now={[step.id === 'start' && run ? notUpWords(run) : null, says?.line].filter(Boolean).join(' ') || step.now} reads={step.reads} />;
 }
 
 /** A step with the core's ask in it: the ask's own line and presses. */
@@ -39,11 +39,13 @@ function Asked({ item, ...props }: StepProps & { item: AskItem }) {
   const { snapshot, busy, lost, post, onCopy, onFront, step } = props;
   const ask = item.ask!;
   const says = usePlanAsk({ item, snapshot, busy, lost, post, onCopy, onBring: onFront });
-  const line = withoutPress(String(says.line), says.actions.find((a) => a.primary)?.words);
+  const line = ask.countdown ? String(says.line).replace(/ ?Press Stop.*$/, '') : withoutPress(String(says.line), says.actions.find((a) => a.primary)?.words);
   const differs = ask.differs;
   return (
     <Frame {...props} says={says} reads={says.reads} ticks={says.ticks}
-      now={differs ? differs.said : [ask.countdown ? line.replace(/ ?Press Stop.*$/, '') : line, says.remind].filter(Boolean).join(' ') || step.now}>
+      now={differs ? differs.said : step.waits.length ? step.now : line || step.now}>
+      {step.waits.length > 0 && line && <p className="ol-step__now">{line}</p>}
+      {says.remind && <p className="ol-step__now">{says.remind}</p>}
       {differs && (
         <>
           <dl className="fx-compare">

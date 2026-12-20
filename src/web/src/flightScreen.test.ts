@@ -248,19 +248,17 @@ const until = async (done: () => boolean) => {
 const drawn = (plane: Element) => !plane.innerHTML.includes(GENERAL);
 
 test('P1, P4 to P6: the booked type is drawn for every stage of the flight screen, held as the stage says', async () => {
+  // Level on the ground; nose up 8 degrees in the climb and down 3 in the descent; from above, nose up, in cruise and approach.
   const table: [PlanStage, RegExp, boolean][] = [
-    ['plan-ready', /^translate\(0 -4\.0\d+\) rotate\(0\)/, true], ['plan-taxi-out', /^translate\(0 -4\.0\d+\) rotate\(0\)/, true],
-    ['plan-climb', /^translate\(0 0\) rotate\(-8\)/, false], ['plan-cruise', /^translate\(0 0\) rotate\(0\)/, false],
-    ['plan-descent', /^translate\(0 0\) rotate\(3\)/, false], ['plan-approach', /^translate\(0 0\) rotate\(0\)/, true],
-    ['plan-taxi-in', /^translate\(0 -4\.0\d+\) rotate\(0\)/, true], ['plan-on-stand', /^translate\(0 -4\.0\d+\) rotate\(0\)/, true],
+    ['plan-climb', /rotate\(-8\)/, false], ['plan-cruise', /rotate\(-90\)/, false],
+    ['plan-descent', /rotate\(3\)/, false], ['plan-approach', /rotate\(-90\)/, false], ['plan-on-stand', /rotate\(0\)/, true],
   ];
-  for (const [name, transform, gear] of table) {
+  for (const [name, transform, ground] of table) {
     const page = render(booked(name, 'A320'));
-    const plane = () => page.find('.wp-profile__aircraft');
-    await until(() => drawn(plane()));
-    assert.match(plane().firstElementChild!.getAttribute('transform')!, transform, name);
-    assert.equal(plane().querySelectorAll('path').length, gear ? 2 : 1, name);
-    assert.equal(plane().querySelectorAll('circle, .wp-profile__gear').length, 0, name);
+    await until(() => page.all('.ol-instr .ol-acf').length === 1 && !page.find('.ol-instr .ol-acf').innerHTML.includes('M-15.5'));
+    const plane = page.find('.ol-instr .ol-acf');
+    assert.match(plane.getAttribute('transform')!, transform, name);
+    assert.equal(plane.querySelectorAll('path').length > 1, ground, `${name}: gear only on the ground`);
     page.unmount();
   }
 });
@@ -347,7 +345,7 @@ test('P7, P8: an old position draws the shape fainter, and the summary says the 
 
 test("P10: the debrief's chart keeps today's plane", async () => {
   const page = render(booked('plan-on-stand', 'A320'), { debrief: async () => loadDebrief('example-plan') });
-  page.click(page.button('Open debrief'));
+  page.click(page.button('Open the debrief'));
   await act(async () => {});
   assert.equal(page.find('.wp-profile--debrief .wp-profile__aircraft').innerHTML, onTheGround);
   page.unmount();

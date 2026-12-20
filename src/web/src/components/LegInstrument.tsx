@@ -175,7 +175,7 @@ function Route({ view, type }: { view: Of<'route'>; type: string | null }) {
           <g key={m.ident}>
             <line className="ol-g-mark" x1="113" y1={at(m.nm)} x2="123" y2={at(m.nm)} />
             <T x={134} y={at(m.nm) + 4} strong>{short(m.ident)}</T>
-            <T x={280} y={at(m.nm) + 4} end>{`${formatNumber(m.nm)} nm${m.minutes === null ? '' : ` · ${Math.round(m.minutes)} min`}`}</T>
+            <T x={280} y={at(m.nm) + 4} end>{`${formatNumber(m.nm)} nm${m.minutes === null ? '' : ` · ${Math.max(1, Math.round(m.minutes))} min`}`}</T>
           </g>
         ))}
         {end !== null && <><circle className="ol-g-gate" cx="118" cy={end} r="5" /><T x={134} y={end + 4} strong>{view.end!.ident}</T></>}

@@ -9,9 +9,9 @@ after(close);
 const charts = (page: Page) => page.all('a').filter((a) => a.textContent === 'Charts');
 const PAGE = 'https://charts.navigraph.com/flights/import?route=';
 
-test('it is one plain link: in the header in flight, on the ticket while Dispatch runs', () => {
+test('it is one plain link: in the header in flight, on the pass at the stand, on the ticket while Dispatch runs', () => {
   for (const [name, at, small] of [['vatsim-cruise', '.wp-flight-header__id', true], ['plan-taxi-out', '.wp-flight-header__id', true],
-    ['starting-held-filing', '.fx-foot', false], ['vatsim-ready', '.fx-go__actions', false]] as [Name, string, boolean][]) {
+    ['starting-held-filing', '.fx-go__actions', false], ['vatsim-connected', '.fx-pass__head', true]] as [Name, string, boolean][]) {
     const page = render(load(name));
     const [link, ...more] = charts(page);
     assert.equal(more.length, 0, name);
@@ -23,9 +23,9 @@ test('it is one plain link: in the header in flight, on the ticket while Dispatc
   }
 });
 
-test('in the header it stands beside Track on VATSIM Radar', () => {
+test('in the header it stands beside the network mark', () => {
   const page = render(load('vatsim-cruise'));
-  assert.equal(charts(page)[0].previousElementSibling!.textContent, 'Track on VATSIM Radar');
+  assert.ok(charts(page)[0].previousElementSibling!.querySelector('.ol-net'));
   page.unmount();
 });
 

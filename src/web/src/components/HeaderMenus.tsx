@@ -68,9 +68,11 @@ export function NetworkMenu({ status, icon, words, word, onTrack, onLeave, onBac
     <span className="wp-anchor">
       <button type="button" className="wp-badge wp-flight-header__network ol-net" data-status={status} aria-haspopup="menu" aria-expanded={open} aria-controls="network" onClick={() => popups.toggle('network')}>
         <Icon name={icon} />{words}
-        {word && <span className="ol-net__word" role="status">{reads ? <Ring /> : <Icon name="loader" />}{word}</span>}
+        {word && <span className="ol-net__word">{reads ? <Ring /> : <Icon name="loader" />}{word}</span>}
         <Icon name="chevron-down" />
       </button>
+      {/* Nothing inside a button is read out as it changes. */}
+      <span className="wp-visually-hidden" role="status">{word}</span>
       <div className="wp-menu ol-net__menu" role="menu" id="network" hidden={!open}>
         {onTrack && <button type="button" className="wp-menu__item" role="menuitem" onClick={act(onTrack)}><Icon name="external" />Track on VATSIM Radar</button>}
         {onBack && <button type="button" className="wp-menu__item" role="menuitem" onClick={act(onBack)}><Icon name="globe" />Reconnect</button>}

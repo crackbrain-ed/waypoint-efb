@@ -15,7 +15,7 @@ async function open(name: 'example' | 'cant-tell') {
   const stand = load('on-stand');
   stand.flight!.id = debrief.id;
   const page = render(stand, { debrief: async () => debrief });
-  page.click(page.button('Open debrief'));
+  page.click(page.button('Open the debrief'));
   await act(async () => {});
   return page;
 }
@@ -72,7 +72,7 @@ async function openNamed(name: Parameters<typeof loadDebrief>[0], change: (d: Re
   const stand = load('on-stand');
   stand.flight!.id = debrief.id;
   const page = render(stand, { debrief: async () => debrief });
-  page.click(page.button('Open debrief'));
+  page.click(page.button('Open the debrief'));
   await act(async () => {});
   return page;
 }
@@ -118,7 +118,7 @@ test('every figure on the page says how it was measured', async () => {
 test('a debrief that cannot be read says so and Done still works', async () => {
   const stand = load('on-stand');
   const page = render(stand, { debrief: async () => { throw new Error("wayPoint can't read the flight file."); } });
-  page.click(page.button('Open debrief'));
+  page.click(page.button('Open the debrief'));
   await act(async () => {});
   assert.match(page.text('.wp-banner'), /can't read the flight file/);
   assert.doesNotMatch(page.text('.wp-action-bar'), /The flight is saved/);
@@ -136,7 +136,7 @@ async function flown(change: (s: ReturnType<typeof load>) => void = () => {}, cl
   stand.flight!.id = debrief.id;
   change(stand);
   const page = render(stand, { debrief: async () => debrief, closed });
-  page.click(page.button('Open debrief'));
+  page.click(page.button('Open the debrief'));
   await act(async () => {});
   return page;
 }
