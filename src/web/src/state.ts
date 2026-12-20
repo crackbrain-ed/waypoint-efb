@@ -492,6 +492,8 @@ export type AppMoment = 'withWayPoint' | 'onStart' | 'beforeSim' | 'simRuns';
 export interface AppRow {
   id: string; name: string; tool: boolean; on: boolean; moment: AppMoment; close: boolean;
   state: 'missing' | 'startedBySim' | 'running' | 'notRunning' | 'cantTell';
+  /** The start options, empty for none; only for an app the pilot added, on the PC. */
+  options?: string;
 }
 
 /** `canChange` is false away from the PC. */
@@ -503,7 +505,7 @@ export interface AppsView {
 /** A changed file to ask about, or a start that failed. */
 export interface AppNotice {
   key: string; id: string; name: string; kind: 'changed' | 'failed';
-  why?: 'needsAdmin' | 'missing' | 'refused' | 'cantTell' | null;
+  why?: 'needsAdmin' | 'missing' | 'refused' | 'cantTell' | 'badOptions' | null;
 }
 
 export interface Atis {
@@ -559,6 +561,8 @@ export interface StartingTool {
   name?: string | null;
   /** It starts once MSFS is ready. */
   afterSim?: boolean;
+  /** An app with start options: it may have done its work and ended. */
+  hasOptions?: boolean;
 }
 /** `live`: something is still to be started or waited for. `coversSim`: the run speaks for the sim. */
 export interface Starting {

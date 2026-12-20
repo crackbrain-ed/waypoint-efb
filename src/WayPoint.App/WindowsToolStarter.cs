@@ -8,7 +8,7 @@ using WayPoint.Core.Starting;
 namespace WayPoint.App;
 
 /// <summary>
-/// Starts a tool's own program file as a double click would: no arguments, its own folder, no rights of wayPoint's
+/// Starts a tool's own program file as a double click would: no arguments but an app's start options, its own folder, no rights of wayPoint's
 /// choosing, and never waited on.
 /// </summary>
 public sealed class WindowsToolStarter : IToolStarter, IAppStarter
@@ -61,11 +61,11 @@ public sealed class WindowsToolStarter : IToolStarter, IAppStarter
     /// shows the program's own prompt and the pilot answers it. wayPoint never asks for the rights itself. A "no" to the
     /// prompt, or a prompt Windows could not show, leaves it not started.
     /// </summary>
-    private bool ThroughWindows(string path)
+    private bool ThroughWindows(string path, string options = "")
     {
         try
         {
-            using var started = _create(new ProcessStartInfo(path) { UseShellExecute = true, WorkingDirectory = Path.GetDirectoryName(path)! });
+            using var started = _create(new ProcessStartInfo(path) { UseShellExecute = true, Arguments = options, WorkingDirectory = Path.GetDirectoryName(path)! });
             return true;
         }
         catch (Exception e) when (e is Win32Exception or InvalidOperationException or IOException or UnauthorizedAccessException)
@@ -74,29 +74,29 @@ public sealed class WindowsToolStarter : IToolStarter, IAppStarter
         }
     }
 
-    private static ProcessStartInfo AsADoubleClick(string path) =>
-        new(path) { UseShellExecute = false, WorkingDirectory = Path.GetDirectoryName(path)! };
+    private static ProcessStartInfo AsADoubleClick(string path, string options = "") =>
+        new(path) { UseShellExecute = false, Arguments = options, WorkingDirectory = Path.GetDirectoryName(path)! };
 
     /// <summary>An app of the pilot's: the file the caller holds open and has checked.</summary>
-    Task<AppStarted> IAppStarter.StartAsync(string path, CancellationToken ct)
+    Task<AppStarted> IAppStarter.StartAsync(string path, string options, CancellationToken ct)
     {
         ct.ThrowIfCancellationRequested();
-        return Task.FromResult(StartApp(path));
+        return Task.FromResult(StartApp(path, options));
     }
 
-    private AppStarted StartApp(string path)
+    private AppStarted StartApp(string path, string options)
     {
         if (!OnFixedDrive(path) || !path.EndsWith(".exe", StringComparison.OrdinalIgnoreCase) || !File.Exists(path))
             return new(AppStartResult.Missing);
         try
         {
-            using var started = _create(AsADoubleClick(path));
+            using var started = _create(AsADoubleClick(path, options));
             if (started is null) return new(AppStartResult.Started);
             return new(AppStartResult.Started, ToolProcess.MadeAt(started.SafeHandle) is { } made ? new AppRun(started.Id, made, path) : null);
         }
         catch (Win32Exception e) when (e.NativeErrorCode == ElevationRequired)
         {
-            return ThroughWindows(path) ? new(AppStartResult.Started) : new(AppStartResult.NeedsAdmin);
+            return ThroughWindows(path, options) ? new(AppStartResult.Started) : new(AppStartResult.NeedsAdmin);
         }
         catch (Exception e) when (e is Win32Exception or InvalidOperationException or IOException or UnauthorizedAccessException)
         {

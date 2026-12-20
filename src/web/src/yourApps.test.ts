@@ -2,7 +2,8 @@ import assert from 'node:assert/strict';
 import { after, test } from 'node:test';
 import { CoreError } from './answer.ts';
 import type { AppNotice, SetupView, Snapshot } from './state.ts';
-import { act, close, render, type Options, type Page } from './testing/dom.ts';
+import { act, close, render, window, type Options, type Page } from './testing/dom.ts';
+import { type } from './testing/airports.ts';
 import { openApps } from './testing/flows.ts';
 import { load, loadSetup } from './testing/snapshots.ts';
 
@@ -68,6 +69,126 @@ test('each control posts its own change', async () => {
   // An app that is off has no choice of when.
   assert.equal(page.all('#moment-discord').length, 0);
   page.unmount();
+});
+
+test('an added app that is on has its start options, kept on Enter and on leaving the field', async () => {
+  const view = loadSetup('apps');
+  const own = view.apps!.groups.find((g) => g.id === 'own')!.apps[0];
+  const page = await apps(view);
+  assert.equal(page.all(`${card} input`).length, 1);
+  const field = page.find<HTMLInputElement>(`#options-${own.id}`);
+  assert.equal(page.text(`label[for="options-${own.id}"]`), 'Start options (optional)');
+  assert.equal(page.text(`#options-${own.id}-help`), "Words this program needs after its name. Most apps need none. Example: ReShade's inject64.exe needs FlightSimulator2024.exe here, and starts Before MSFS.");
+  const leave = () => act(() => { field.focus(); field.blur(); });
+  leave();
+  assert.deepEqual(page.setupPosts, []);
+  type(page, `#options-${own.id}`, 'FlightSimulator2024.exe');
+  act(() => field.focus());
+  page.key('Enter');
+  await tick();
+  type(page, `#options-${own.id}`, '-other');
+  leave();
+  await tick();
+  assert.deepEqual(page.setupPosts, ['FlightSimulator2024.exe', '-other'].map((options) => ['apps/app', { id: own.id, options }]));
+  page.unmount();
+  own.on = false;
+  const off = await apps(view);
+  assert.equal(off.all(`${card} input`).length, 0);
+  off.unmount();
+});
+
+/** The apps page with one added app, and a core that answers each change only when told. */
+async function slow() {
+  let view = loadSetup('apps');
+  const own = () => view.apps!.groups.find((g) => g.id === 'own')!.apps[0];
+  const waiting: (() => void)[] = [];
+  const page = await apps(view, {
+    postSetup: ([step, body], version) => new Promise((ok, no) => {
+      waiting.push(() => {
+        if (version !== view.version) return no(new CoreError('Your setup has changed.', 409, 'setup-changed'));
+        view = { ...structuredClone(view), version: `${view.version}+` };
+        if (step === 'apps/app') {
+          const { id, ...change } = body as { id: string; options?: string };
+          Object.assign(view.apps!.groups.flatMap((g) => g.apps).find((a) => a.id === id)!, change, change.options === undefined ? {} : { options: change.options.trim() });
+        }
+        ok(view);
+      });
+    }),
+  });
+  const selector = `#options-${own().id}`;
+  const field = page.find<HTMLInputElement>(selector);
+  return {
+    page, field, own, waiting, write: (text: string) => type(page, selector, text),
+    answer: async () => { waiting.shift()!(); await tick(); await tick(); },
+  };
+}
+
+test('what is typed while the options are saved is saved too, by the last word', async () => {
+  const { page, field, own, waiting, write, answer } = await slow();
+  act(() => field.focus());
+  write('one');
+  page.key('Enter');
+  write('one two');
+  act(() => field.blur());
+  await tick();
+  assert.equal(waiting.length, 1);
+  await answer();
+  assert.equal(field.value, 'one two');
+  await answer();
+  assert.deepEqual(page.setupPosts.map(([, body]) => (body as { options: string }).options), ['one', 'one two']);
+  assert.deepEqual([own().options, field.value, waiting.length], ['one two', 'one two', 0]);
+  page.unmount();
+});
+
+test('a press on another control counts, and the options left by it are saved after it', async () => {
+  const { page, field, own, waiting, write, answer } = await slow();
+  act(() => field.focus());
+  write('-a');
+  const other = page.find<HTMLButtonElement>(`[aria-label="Close ${own().name} after the flight"]`);
+  const mouse = (name: string) => act(() => { other.dispatchEvent(new window.MouseEvent(name, { bubbles: true, cancelable: true })); });
+  mouse('mousedown');
+  act(() => other.focus());
+  assert.deepEqual([other.disabled, waiting.length], [false, 0]);
+  mouse('mouseup');
+  page.click(other);
+  await act(() => new Promise((ok) => setTimeout(ok, 5)));
+  await answer();
+  await answer();
+  assert.deepEqual(page.setupPosts.map(([, body]) => body), [{ id: own().id, close: true }, { id: own().id, options: '-a' }]);
+  assert.deepEqual([own().close, own().options, field.value], [true, '-a', '-a']);
+  page.unmount();
+});
+
+test('Escape drops what was typed in the options', async () => {
+  const { page, field, write } = await slow();
+  act(() => field.focus());
+  write('-a');
+  page.key('Escape');
+  // It closes the sheet as everywhere, and nothing is kept of what was typed.
+  act(() => field.blur());
+  await tick();
+  page.click(page.button('Add an app'));
+  await tick();
+  assert.deepEqual([page.find<HTMLInputElement>(`#${field.id}`).value, page.setupPosts.length], ['', 0]);
+  page.unmount();
+});
+
+test('SimAppPro and SimAppPro2 both on have one quiet line', async () => {
+  const view = loadSetup('apps');
+  const row = (id: string, name: string, on: boolean) => ({ id, name, tool: false, on, moment: 'withWayPoint' as const, close: false, state: 'notRunning' as const });
+  const line = /SimAppPro and SimAppPro2 are both on\. They drive the same WINCTRL hardware, so one is usually enough\./;
+  for (const [one, two] of [[true, true], [true, false], [false, true]]) {
+    const page = await apps({ ...view, apps: { ...view.apps!, groups: [{ id: 'controls', title: 'Controls', apps: [row('simapppro2', 'SimAppPro2', two), row('simapppro', 'SimAppPro', one)] }] } });
+    assert.equal(line.test(page.text(card)), one && two);
+    page.unmount();
+  }
+  // Added by hand before wayPoint knew it.
+  for (const on of [true, false]) {
+    const page = await apps({ ...view, apps: { ...view.apps!, groups: [{ id: 'controls', title: 'Controls', apps: [row('simapppro', 'SimAppPro', true)] },
+      { id: 'own', title: 'Added by you', apps: [{ ...row('x-1', 'SimAppPro2', on), options: '' }] }] } });
+    assert.deepEqual(page.all(`${card} [role="group"]`).map((g) => line.test(g.textContent!)), [on, false]);
+    page.unmount();
+  }
 });
 
 test("the tools' rows tick what wayPoint's own rules allow, and have no switch and no moment", async () => {
@@ -252,6 +373,7 @@ test('a failed start is told with its reason and one button', async () => {
   const start = load('start-empty');
   const reasons = {
     needsAdmin: /administrator/, missing: /can't find its file/, refused: /Windows didn't start it/, cantTell: /couldn't check it safely/,
+    badOptions: /Start options can have up to 200 characters, on one line\./,
   } as const;
   for (const [why, said] of Object.entries(reasons)) {
     const page = render({ ...start, appNotices: [{ ...changed, kind: 'failed', why: why as keyof typeof reasons }] });

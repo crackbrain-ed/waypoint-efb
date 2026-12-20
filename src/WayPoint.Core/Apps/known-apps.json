@@ -52,6 +52,7 @@
       {"id": "spad-next", "name": "SPAD.neXt", "names": ["SPAD.neXt"], "moment": "withWayPoint"},
       {"id": "axis-and-ohs", "name": "Axis and Ohs", "names": ["Axis and Ohs"], "moment": "withWayPoint"},
       {"id": "mobiflight", "name": "MobiFlight", "names": ["MobiFlight", "MobiFlight Connector"], "moment": "withWayPoint"},
+      {"id": "simapppro2", "name": "SimAppPro2", "names": ["SimAppPro2", "SimAppPro 2"], "moment": "withWayPoint"},
       {"id": "simapppro", "name": "SimAppPro", "names": ["SimAppPro"], "moment": "withWayPoint"},
       {"id": "stream-deck", "name": "Stream Deck", "names": ["Stream Deck", "Elgato Stream Deck"], "moment": "withWayPoint"},
       {"id": "logitech-g-hub", "name": "Logitech G HUB", "names": ["Logitech G HUB"], "moment": "withWayPoint"},

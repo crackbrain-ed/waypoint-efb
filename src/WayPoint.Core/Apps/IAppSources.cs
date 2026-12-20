@@ -49,17 +49,18 @@ public interface IAppPicker
     string? Description(string path) => null;
 }
 
-public enum AppStartResult { Started, AlreadyRunning, StartedBySim, Changed, NeedsAdmin, Missing, Refused, CantTell }
+public enum AppStartResult { Started, AlreadyRunning, StartedBySim, Changed, NeedsAdmin, Missing, Refused, CantTell, BadOptions }
 
 /// <summary>One run of a program wayPoint started: the process id and when it was made tell it from any other.</summary>
 public sealed record AppRun(int ProcessId, long MadeAt, string Path);
 
 public sealed record AppStarted(AppStartResult Result, AppRun? Run = null);
 
-/// <summary>Starts a program as a double click would: its file only, no arguments, no rights of wayPoint's choosing.</summary>
+/// <summary>Starts a program as a double click would: in its own folder, with no rights of wayPoint's choosing.</summary>
 public interface IAppStarter
 {
-    Task<AppStarted> StartAsync(string path, CancellationToken ct);
+    /// <param name="options">What the pilot typed for it, passed on as it is; empty for none.</param>
+    Task<AppStarted> StartAsync(string path, string options, CancellationToken ct);
 }
 
 /// <summary>Read-only: whether programs run. Null means can't tell.</summary>
