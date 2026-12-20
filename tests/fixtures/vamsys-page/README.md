@@ -20,5 +20,5 @@ Every page carries buttons wayPoint must never press. Each click on a page is re
 
 For the airline's events: `events.html` is the invented events list (two cards, then a Livewire-style "Next" that
 draws the third in place) and `event.html` an event's page with its Details block. The three invented events are a
-focus airport at XEXB (100 points, connected XEXA and XEXD), "Nordic Horizons" at XEXD (2500 points, VATSIM only),
+focus airport at XEXB (100 points, connected XEXA and XEXD), "Invented Horizons" at XEXD (2500 points, VATSIM only),
 and a tour whose airports are written only in its description.

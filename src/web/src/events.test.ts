@@ -18,7 +18,7 @@ const net = (id: number, airports: string[], start: string, end: string): Networ
   id, type: 'Event', name: `Invented ${id}`, link: `https://events.example.com/${id}`, airports, routes: [], start, end, description: null,
 });
 const own = (patch: Partial<AirlineEvent>): AirlineEvent => ({
-  id: '1', name: 'Nordic Horizons', kind: 'event', points: 2500, start: '2026-01-10T09:00:00Z', end: '2026-01-10T15:00:00Z',
+  id: '1', name: 'Invented Horizons', kind: 'event', points: 2500, start: '2026-01-10T09:00:00Z', end: '2026-01-10T15:00:00Z',
   airports: ['XEXD'], connected: [], networks: [], flightTime: null, link: null, vatsimRequired: false, ...patch,
 });
 const view = (patch: Partial<EventsView> = {}): EventsView => ({
@@ -77,13 +77,13 @@ test('the chips put the matching flights first and keep the rest in order', () =
 test('the pass says the airline’s event, its restriction offline, the VATSIM event and ATC', () => {
   const online = passLines('XEXA', 'XEXD', '2026-01-10T11:40:00Z', view({ airline: { at: 'ready', readAt: NOW, events: [own({ vatsimRequired: true, networks: ['VATSIM'] })] } }), true, served);
   assert.deepEqual(online.map((l) => l.words), [
-    'Event · Nordic Horizons · +2500 points · VATSIM required · 09:00–15:00Z',
+    'Event · Invented Horizons · +2500 points · VATSIM required · 09:00–15:00Z',
     'Event at XEXD · Invented 2 · 10:40–14:00Z',
     'ATC online: XEXA TWR, APP · XEXD none',
   ]);
   const offline = passLines('XEXA', 'XEXD', '2026-01-10T11:40:00Z', view({ airline: { at: 'ready', readAt: NOW, events: [own({ vatsimRequired: true })] } }), false, served);
   assert.deepEqual(offline.map((l) => l.kind), ['airline', 'restriction']);
-  assert.equal(offline[1].words, 'Counts for Nordic Horizons only on VATSIM');
+  assert.equal(offline[1].words, 'Counts for Invented Horizons only on VATSIM');
   assert.equal(atcWords(['XEXA'], null), "ATC online: VATSIM's list could not be read.");
   assert.deepEqual(passLines('XEXA', 'XEXD', NOW, null, true, served), []);
 });
@@ -130,7 +130,7 @@ test('Fly shows the badges, the chips, the pass lines and the events panel', asy
   assert.equal(page.all('.fx-row[role=radio] .fx-row__name b')[0].textContent, 'XEXD');
   page.click(page.all<HTMLButtonElement>('.fx-row[role=radio]')[0]);
   const lines = page.all('.wp-pass-events__line').map((l) => l.textContent);
-  assert.equal(lines[0], 'Event · Nordic Horizons · +2500 points · 09:00–15:00Z');
+  assert.equal(lines[0], 'Event · Invented Horizons · +2500 points · 09:00–15:00Z');
   assert.ok(lines.some((l) => l === 'Event at XEXD · Invented 2 · 10:40–14:00Z'));
   // The panel: the airline's group, VATSIM's, the map with one dot per airport.
   assert.equal(page.text('.fx-events'), 'Events · 3');

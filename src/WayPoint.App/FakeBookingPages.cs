@@ -169,7 +169,7 @@ public sealed class FakeBookingPages(string folder, string mode, Func<DateTimeOf
     [
         new("41", "Focus on Example Harbour", "Focus Airport", 100, "1st January 26 00:00", "1st February 26 00:00",
             ["Example Harbour Airport | XEXB / XHB"], ["Example Field | XEXA / XEA", "Example Coast Airport | XEXD / XED"], "", "Fly to and from the harbour."),
-        new("42", "Nordic Horizons", "Event", 2500, "10th January 26 09:00", "10th January 26 15:00",
+        new("42", "Invented Horizons", "Event", 2500, "10th January 26 09:00", "10th January 26 15:00",
             ["Example Coast Airport | XEXD / XED"], [], "VATSIM", "An invented evening at the coast."),
         new("43", "Example Coast Tour", "Tour", 500, "5th January 26 00:00", "31st January 26 23:59",
             [], [], "", "Legs: Harbour – XEXC, Coast – XEXD."),

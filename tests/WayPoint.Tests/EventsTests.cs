@@ -83,14 +83,14 @@ public sealed class EventsTests
 
     private static readonly Uri Origin = new("https://va.example.com/phoenix/flight-center/routes");
 
-    private static EventCard Card(string id = "42") => new(id, $"/phoenix/events/{id}", "Nordic Horizons",
-        ["Nordic Horizons", "Event", "10th January 26 09:00 to 10th January 26 15:00 UTC", "2,500 points", "3 registrations", "You're Not Registered", "Flight time min 50m - 3h"]);
+    private static EventCard Card(string id = "42") => new(id, $"/phoenix/events/{id}", "Invented Horizons",
+        ["Invented Horizons", "Event", "10th January 26 09:00 to 10th January 26 15:00 UTC", "2,500 points", "3 registrations", "You're Not Registered", "Flight time min 50m - 3h"]);
 
     [Fact]
     public void A_card_gives_the_name_kind_points_and_period()
     {
         var e = EventText.Card(Card(), Origin);
-        Assert.Equal(("42", "Nordic Horizons", AirlineEventKind.Event, (int?)2500), (e.Id, e.Name, e.Kind, e.Points));
+        Assert.Equal(("42", "Invented Horizons", AirlineEventKind.Event, (int?)2500), (e.Id, e.Name, e.Kind, e.Points));
         Assert.Equal((Now.AddHours(-1), Now.AddHours(5)), (e.Start!.Value, e.End!.Value));
         Assert.Equal("Flight time min 50m - 3h", e.FlightTime);
         Assert.Equal("https://va.example.com/phoenix/events/42", e.Link);
@@ -98,13 +98,13 @@ public sealed class EventsTests
     }
 
     [Theory]
-    [InlineData("Nordic Horizons")]
+    [InlineData("Invented Horizons")]
     [InlineData("Details")]  // The link says no name: the card's first line that can be one is it.
     [InlineData("")]
     public void Whether_the_pilot_is_registered_is_never_the_name_kind_or_points(string link)
     {
-        var e = EventText.Card(new("8", "/phoenix/events/8", link, ["You're Not Registered", "Nordic Horizons", "Tour", "12"]), Origin);
-        Assert.Equal(("Nordic Horizons", AirlineEventKind.Tour, (int?)null), (e.Name, e.Kind, e.Points));
+        var e = EventText.Card(new("8", "/phoenix/events/8", link, ["You're Not Registered", "Invented Horizons", "Tour", "12"]), Origin);
+        Assert.Equal(("Invented Horizons", AirlineEventKind.Tour, (int?)null), (e.Name, e.Kind, e.Points));
     }
 
     [Fact]
