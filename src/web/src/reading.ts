@@ -13,6 +13,7 @@ const sentences = {
   filedPlan: () => 'Reading VATSIM for your flight plan…',
   history: () => 'Reading your VATSIM history…',
   logbook: () => 'Reading your logbook…',
+  approaches: () => 'Reading your approaches…',
   session: () => 'Checking…',
   setup: () => 'Reading your setup…',
   update: () => 'Checking for a new version…',

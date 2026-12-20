@@ -6,7 +6,7 @@ import { createServer } from 'vite';
 import type { AppChoice, ListCalls, LockState, PhoneView, PlanPost, SetupPost, StartRequest } from '../answer.ts';
 import type { PhoneApi, PinApi } from '../components/LockButton.tsx';
 import type { ReportCalls } from '../useReport.ts';
-import type { AirlineLists, Coaching, Debrief, GoalChoice, HistoryState, Insights, Interruption, MuteTopic, SetupView, Snapshot } from '../state.ts';
+import type { AirlineLists, Coaching, Debrief, GoalChoice, HistoryState, ApproachesView, Insights, Interruption, MuteTopic, SetupView, Snapshot } from '../state.ts';
 
 const dom = new JSDOM('<!doctype html><html><body></body></html>', { url: 'http://127.0.0.1/', pretendToBeVisual: true });
 export const { window } = dom;
@@ -140,6 +140,7 @@ export interface Options {
   phone?: Partial<PhoneApi>;
   /** The Insights view, and what answers each change to goals and mutes. */
   insights?: () => Promise<Insights>;
+  approaches?: () => Promise<ApproachesView>;
   saveGoals?: (goals: GoalChoice[], version: string) => Promise<Coaching>;
   mute?: (topic: MuteTopic, forGood: boolean) => Promise<Coaching>;
   unmute?: (topic: MuteTopic) => Promise<Coaching>;
@@ -155,7 +156,7 @@ export interface Options {
   report?: ReportCalls;
 }
 
-export function render(snapshot: Snapshot | null, { lost = false, lists, answer, start, signIn, keepOpen, leave, stopVPilot, cancel, done, closed, debrief, setup, postSetup, plan, checkPlan, appChoices, browseApp, answerApp, wallpaper, wallpaperThumb, lock, unlock, lockNow, input, pin, insights, saveGoals, mute, unmute, compare, history, readHistory, bringIn, dropHistory, removeHistory, phone, report }: Options = {}): Page {
+export function render(snapshot: Snapshot | null, { lost = false, lists, answer, start, signIn, keepOpen, leave, stopVPilot, cancel, done, closed, debrief, setup, postSetup, plan, checkPlan, appChoices, browseApp, answerApp, wallpaper, wallpaperThumb, lock, unlock, lockNow, input, pin, insights, approaches, saveGoals, mute, unmute, compare, history, readHistory, bringIn, dropHistory, removeHistory, phone, report }: Options = {}): Page {
   // A test that gives the airline's lists is of a core with a permitted way to read them; the program has none today.
   if (lists && snapshot && !snapshot.lists) snapshot.lists = { version: 'test', at: null };
   document.body.innerHTML = '';
@@ -234,6 +235,7 @@ export function render(snapshot: Snapshot | null, { lost = false, lists, answer,
       return wallpaperThumb ? wallpaperThumb(id) : Promise.resolve(null);
     },
     insights: insights ?? (() => never<Insights>()),
+    approaches: approaches ?? (() => never<ApproachesView>()),
     saveGoals: (goals: GoalChoice[], version: string) => {
       coached.push(['goals', goals, version]);
       return saveGoals ? saveGoals(goals, version) : never<Coaching>();

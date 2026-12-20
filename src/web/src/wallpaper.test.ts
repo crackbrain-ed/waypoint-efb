@@ -154,7 +154,7 @@ const solid = [
   'fx-pass', 'fx-find', 'fx-rows', 'fx-acpick', 'fx-plan__card', 'fx-card', 'fx-connect', 'fx-recent', 'fx-how__panel', 'fx-strip',
 ];
 const strips = [
-  'wp-start__head', 'wp-connections__head', 'wp-page__head', 'wp-page__tabs', 'wp-settings__nav', 'wp-settings__head', 'wp-page__lead', 'wp-also-group', 'wp-also', 'wp-flow-steps',
+  'wp-start__head', 'wp-connections__head', 'wp-page__head', 'ix-head', 'ix-crumb', 'wp-page__sub', 'wp-settings__nav', 'wp-settings__head', 'wp-page__lead', 'wp-also-group', 'wp-also', 'wp-flow-steps',
   'wp-wizard__head', 'wp-wizard__column', 'wp-stats',
   'fx-group__head', 'fx-how__head', 'fx-here', 'fx-or',
 ];

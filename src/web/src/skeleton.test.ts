@@ -3,6 +3,7 @@ import { after, test } from 'node:test';
 import { act, close, render, window, type Page } from './testing/dom.ts';
 import { banned } from './testing/banned.ts';
 import { notDesigned, wordsDiffer, type NotDesigned } from './testing/notDesigned.ts';
+import { someApproaches } from './testing/approaches.ts';
 import { compare, frame, type Regions } from './testing/skeleton.ts';
 import { closingNames, load as recorded, loadDebrief, loadInsights, loadSetup, names, pegasusNames, planNames, startNames, vamsysNames, vatsimNames, type Name } from './testing/snapshots.ts';
 
@@ -440,16 +441,18 @@ const histories: Record<string, typeof historyState | typeof historyPreview> = {
 
 const insightsStates: [name: 'full' | 'four' | 'none' | 'imported', frame: string, open: string[]][] = [
   ['none', '12 f12', []], ['imported', '12 f13', []],
-  ['full', '12 f1', []], ['full', '12 f2', ['You']], ['full', '12 f4', ['Aircraft']], ['full', '12 f5', ['Aircraft', '.wp-type-card[href]']],
-  ['full', '12 f6', ['Airports and routes']], ['full', '12 f8', ['Airports and routes', 'a.wp-list-row']],
-  ['full', '12 f3', ['You']], ['full', '12 f14', []], ['full', '12 f15', ['You']], ['full', '12 f9', ['Your evenings']], ['full', '12 f10', ['Flights']], ['four', '12 f11', []],
+  ['full', '18 f1', []], ['full', '18 f2', ['Approach, in depth']], ['full', '12 f2', ['You']], ['full', '12 f4', ['Aircraft']], ['full', '12 f5', ['Aircraft', '.wp-type-card[href]']],
+  ['full', '12 f6', ['Airports']], ['full', '12 f8', ['Airports', 'a.wp-list-row']],
+  ['full', '12 f3', ['You']], ['full', '12 f15', ['You']], ['full', '12 f9', ['Evenings']], ['full', '12 f10', ['Flights']],
 ];
 
 for (const [name, id, open] of insightsStates) {
   test(`the Insights page of ${id} has its structure`, async () => {
     const view = loadInsights(name);
+    // The example logbook has no recording: the last flight's debrief and the approaches are invented ones.
+    if (id.startsWith('18')) view.home.latest = loadDebrief('scored');
     const history = histories[id];
-    const page = render(load('start-recent'), { insights: async () => view, history: history && (async () => history) });
+    const page = render(load('start-recent'), { insights: async () => view, approaches: async () => someApproaches(10), history: history && (async () => history) });
     const press = (among: string, words?: string) =>
       page.click(page.all(among).find((a) => !words || a.textContent!.trim() === words)!);
     press('.wp-nav-rail__item', 'Logbook');
@@ -458,15 +461,21 @@ for (const [name, id, open] of insightsStates) {
     await act(async () => {});
     for (const step of open) {
       if (step.startsWith('.') || step.startsWith('a.')) press(step);
-      else press('.wp-tab', step);
+      else press('.wp-tab, .ix-page .wp-button', step);
     }
+    await act(async () => {});
     if (id === '12 f3') {
       const rows = ['.wp-page__row--wide:not(.wp-page__row--stretch)', '.wp-page__row--wide.wp-page__row--stretch'];
       check(page, id, { [id]: rows });
       page.unmount();
       return;
     }
-    check(page, id, { [id]: [nav, header, main] });
+    // What a chart of screen 18 holds depends on the flights: its parts are set beside the frame one by one.
+    const parts: Record<string, (string | Regions)[]> = {
+      '18 f1': ['.ix-tabs', '.ix-kicker', '.ix-ring', '.ix-parts', '.ix-answers', '.ix-profile', '.ix-notes', '.ix-keyline', '.ix-form', '.ix-strip__labels', '.ix-next', '.ix-stamps', '.ix-weeks'],
+      '18 f2': ['.ix-tabs', '.ix-gates', '.ix-lane', '.ix-config', '.ix-nm', '.ix-gate-sq'],
+    };
+    check(page, id, { [id]: [nav, header, ...(parts[id] ?? [main])] });
     page.unmount();
   });
 }

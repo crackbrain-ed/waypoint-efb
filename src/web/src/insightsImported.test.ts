@@ -29,7 +29,7 @@ test('before any flight, without an import, home offers the history and the firs
   assert.match(text(page), /Start with the flying you have already done/);
   assert.match(text(page), /First flight in your logbook.*Trends.*Goals and your own range/);
   page.button('No flights yet. Start one.');
-  for (const name of ['You', 'Aircraft', 'Airports and routes']) {
+  for (const name of ['You', 'Aircraft', 'Airports']) {
     tab(page, name);
     assert.doesNotMatch(text(page), /Start with the flying/);
     page.button('No flights yet. Start one.');
@@ -65,7 +65,7 @@ test('before any flight, an import fills home, You and the airport list', async 
   assert.doesNotMatch(text(page), /Landing rate, every landing|Hours by aircraft|Block time/);
   assert.match(text(page), /No flights yet\. Start one\./);
 
-  tab(page, 'Airports and routes');
+  tab(page, 'Airports');
   assert.match(text(page), /XEXA.*filed, imported from VATSIM/);
   assert.doesNotMatch(text(page), /0 visits|Routes flown most/);
   page.click(page.all('a.wp-list-row')[0]);
@@ -83,7 +83,6 @@ test('with flights, the tiles, the airports and the measures name the imported p
   const page = await open(view);
   assert.equal(page.all('.wp-logbook__row[data-state="imported"]').length, 3);
   assert.match(text(page), /1 more is a flight wayPoint recorded; it counts there, once\./);
-  assert.match(page.all('a.wp-list-row').find((a) => a.textContent!.includes('Airports and routes'))!.textContent!, /3 only filed, imported from VATSIM/);
   tab(page, 'You');
   assert.match(tile(page, 'Flights').textContent!, /19 of 43 online, 3 of them imported from VATSIM/);
   assert.match(tile(page, 'Online hours').textContent!, /4h/);

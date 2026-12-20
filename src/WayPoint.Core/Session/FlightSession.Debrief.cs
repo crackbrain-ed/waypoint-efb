@@ -68,7 +68,9 @@ public sealed partial class FlightSession
     {
         try
         {
-            MetricsOf(flight, _recorder.Store.LoadTrack(flight.Id), PlanOf(_recorder.Store.LoadPlan(flight.Id)));
+            var rows = _recorder.Store.LoadTrack(flight.Id);
+            MetricsOf(flight, rows, PlanOf(_recorder.Store.LoadPlan(flight.Id)));
+            if (!_recorder.Failed) _recorder.Store.SaveApproach(flight.Id, ApproachRecordOf(flight, rows));
         }
         catch (Exception e)
         {

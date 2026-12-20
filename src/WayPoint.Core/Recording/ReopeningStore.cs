@@ -87,6 +87,10 @@ public sealed class ReopeningStore(Func<IFlightStore> open, Action<string>? log 
     public int PurgeReal(DateTimeOffset now) => Inner.PurgeReal(now);
     public void SaveTwin(string flightId, TwinRecord twin) => Inner.SaveTwin(flightId, twin);
     public TwinRecord? LoadTwin(string flightId) => Inner.LoadTwin(flightId);
+    public ApproachRecord? LoadApproach(string flightId) => Inner.LoadApproach(flightId);
+    public void SaveApproach(string flightId, ApproachRecord approach) => Inner.SaveApproach(flightId, approach);
+    public BriefingRecord? LoadBriefing(string flightId) => Inner.LoadBriefing(flightId);
+    public void SaveBriefing(string flightId, BriefingRecord briefing) => Inner.SaveBriefing(flightId, briefing);
     public IReadOnlyList<string> TwinsAwaitingFull(DateTimeOffset since) => Inner.TwinsAwaitingFull(since);
     public void SaveCall(string provider, string call, int credits, DateTimeOffset at) => Inner.SaveCall(provider, call, credits, at);
     public int CreditsBetween(string provider, DateTimeOffset from, DateTimeOffset to) => Inner.CreditsBetween(provider, from, to);

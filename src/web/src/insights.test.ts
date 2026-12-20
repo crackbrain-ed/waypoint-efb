@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import {
-  againstPlan, blockText, caughtText, dayName, dayText, goalName, homeLead, milestoneText, rateTrend, shareText,
+  againstPlan, blockText, caughtText, dayName, dayText, goalName, milestoneText, rateTrend, shareText,
 } from './insights.ts';
 import type { InsightMilestone, WeekView } from './state.ts';
 
@@ -19,41 +19,6 @@ test('block time is hours and minutes', () => {
   assert.equal(blockText(151), '2 h 31 min');
   assert.equal(blockText(58.4), '58 min');
   assert.equal(blockText(120), '2 h 00 min');
-});
-
-const week = (over: Partial<WeekView> = {}): WeekView => ({
-  flights: 3, ratesJudged: 3, inBand: 3, approachesJudged: 3, stable: 2,
-  latest: { date: '2026-05-09', from: 'XAAA', to: 'XBBB', rate: 150, stable1000: true }, ...over,
-});
-
-test('the week is told with what was met, never with a zero', () => {
-  assert.equal(homeLead(week(), 9, today),
-    'This week: 3 flights, every landing inside your healthy band, and stable by 1,000 ft on 2 of your 3 approaches.');
-  assert.equal(homeLead(week({ inBand: 0, stable: 0 }), 9, today), 'This week: 3 flights.');
-  assert.equal(homeLead(week({ flights: 1, ratesJudged: 1, inBand: 1, approachesJudged: 1, stable: 1 }), 9, today),
-    'This week: 1 flight, the landing inside your healthy band, and stable by 1,000 ft on the approach.');
-  assert.equal(homeLead(week({ flights: 2, ratesJudged: 2, inBand: 1, approachesJudged: 2, stable: 2 }), 9, today),
-    'This week: 2 flights, 1 of 2 landings inside your healthy band, and stable by 1,000 ft on both approaches.');
-  assert.equal(homeLead(week({ ratesJudged: 0, inBand: 0, approachesJudged: 0, stable: 0 }), 9, today),
-    "This week: 3 flights. 3 landings and 3 approaches without a value.");
-});
-
-test('a landing or approach that could not be told is said, and nothing is "every" beside it', () => {
-  assert.equal(homeLead(week({ ratesJudged: 2, inBand: 2, approachesJudged: 1, stable: 1 }), 9, today),
-    "This week: 3 flights, 2 of 2 landings inside your healthy band, and stable by 1,000 ft on 1 of your 1 approaches. 1 landing and 2 approaches without a value.");
-});
-
-test('a week without flights names the latest one', () => {
-  const quiet = week({ flights: 0 });
-  assert.equal(homeLead({ ...quiet, latest: { ...quiet.latest!, date: '2026-04-01' } }, 9, today), 'Your latest flight was on 1 Apr, XAAA to XBBB.');
-  assert.equal(homeLead({ ...quiet, latest: { date: '2026-04-01', from: null, to: null, rate: null, stable1000: null } }, 9, today),
-    'Your latest flight was on 1 Apr.');
-});
-
-test('one to four flights are not yet compared with each other', () => {
-  assert.equal(homeLead(week({ flights: 1 }), 1, today),
-    'One flight in. From here on your flights are compared with you.');
-  assert.equal(homeLead(week(), 4, today), '4 flights in. Trends start with your fifth.');
 });
 
 test('a trend says which way the numbers went', () => {

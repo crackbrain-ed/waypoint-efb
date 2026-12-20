@@ -1,10 +1,12 @@
 // Insights and the Logbook: one view read from the core, and the page the pilot is on.
 import { useEffect, useRef, useState } from 'react';
-import type { GoalChoice, Coaching, Insights, MuteTopic, Snapshot } from '../state.ts';
+import type { ApproachesView, GoalChoice, Coaching, Insights, MuteTopic, Snapshot } from '../state.ts';
 import { InsightsAircraft, InsightsType } from './InsightsAircraft.tsx';
 import { InsightsAirport, InsightsAirports } from './InsightsAirports.tsx';
+import { ApproachHow, InsightsApproach } from './InsightsApproach.tsx';
 import { InsightsEvenings } from './InsightsEvenings.tsx';
-import { InsightsHome, type CoachingCalls } from './InsightsHome.tsx';
+import type { CoachingCalls } from './FocusPanel.tsx';
+import { homeMeasure, InsightsHome } from './InsightsHome.tsx';
 import { InsightsShell, type Sub } from './InsightsShell.tsx';
 import { InsightsYou } from './InsightsYou.tsx';
 import { Logbook } from './Logbook.tsx';
@@ -19,6 +21,7 @@ import { HowMeasured } from './Measure.tsx';
 
 export interface InsightsCalls {
   insights: () => Promise<Insights>;
+  approaches: () => Promise<ApproachesView>;
   saveGoals: (goals: GoalChoice[], version: string) => Promise<Coaching>;
   mute: (topic: MuteTopic, forGood: boolean) => Promise<Coaching>;
   unmute: (topic: MuteTopic) => Promise<Coaching>;
@@ -85,7 +88,7 @@ function FirstHome({ history, onStart }: { history: History; onStart?: () => voi
   );
 }
 
-export function InsightsPages({ snapshot, lost, sub, onSub, onOpen, onStart, insights, saveGoals, mute, unmute, ...calls }: InsightsCalls & HistoryCalls & {
+export function InsightsPages({ snapshot, lost, sub, onSub, onOpen, onStart, insights, approaches, saveGoals, mute, unmute, ...calls }: InsightsCalls & HistoryCalls & {
   snapshot: Snapshot; lost: boolean; sub: Sub; onSub: (sub: Sub) => void; onOpen: (flightId: string) => void;
   /** Goes to Fly. */
   onStart: () => void;
@@ -94,6 +97,7 @@ export function InsightsPages({ snapshot, lost, sub, onSub, onOpen, onStart, ins
   const [failed, setFailed] = useState<string | null>(null);
   const [refusal, setRefusal] = useState<string | null>(null);
   const [asked, setAsked] = useState(0);
+  const [retrying, setRetrying] = useState(false);
   const [busy, setBusy] = useState(false);
   const sending = useRef(false);
   const alive = useRef(true);
@@ -107,8 +111,8 @@ export function InsightsPages({ snapshot, lost, sub, onSub, onOpen, onStart, ins
   useEffect(() => {
     let left = false;
     insights().then(
-      (read) => { if (!left) { setView(read); setFailed(null); } },
-      (e: Error) => { if (!left) setFailed(e.message); },
+      (read) => { if (!left) { setView(read); setFailed(null); setRetrying(false); } },
+      (e: Error) => { if (!left) { setFailed(e.message); setRetrying(false); } },
     );
     return () => { left = true; };
   }, [insights, newest, asked]);
@@ -144,7 +148,14 @@ export function InsightsPages({ snapshot, lost, sub, onSub, onOpen, onStart, ins
   // A type or an airport that is no longer there falls back to its list.
   const tab = sub.tab === 'type' && view && !type ? 'aircraft' : sub.tab === 'airport' && view && !airport ? 'airports' : sub.tab;
   const page = () => {
-    if (!view) return failed ? null : (
+    if (!view && failed && !retrying) {
+      return (
+        <Panel id="unread" title="Couldn't read your flights." icon="needs-you" sub={failed}>
+          <div><button type="button" className="wp-button wp-button--primary" onClick={() => { setRetrying(true); setAsked((n) => n + 1); }}>Try again</button></div>
+        </Panel>
+      );
+    }
+    if (!view) return (
       <>
         <Reading id="logbook" />
         {/* Rows the size of what is coming, with the slow shimmer of round 16. */}
@@ -160,6 +171,7 @@ export function InsightsPages({ snapshot, lost, sub, onSub, onOpen, onStart, ins
         </section>
       </>
     );
+    if (tab === 'approach') return <InsightsApproach view={view} approaches={approaches} onSub={onSub} />;
     const { imported } = view;
     const brought = imported && (
       <>
@@ -190,8 +202,7 @@ export function InsightsPages({ snapshot, lost, sub, onSub, onOpen, onStart, ins
     switch (tab) {
       case 'home': return (
         <>
-          <InsightsHome view={view} onSub={onSub} calls={coachingCalls} />
-          {view.flights < 5 && <Logbook view={view} onOpen={onOpen} />}
+          <InsightsHome view={view} onSub={onSub} onOpen={onOpen} calls={coachingCalls} />
           {brought || <SeedCard history={history} />}
         </>
       );
@@ -208,11 +219,12 @@ export function InsightsPages({ snapshot, lost, sub, onSub, onOpen, onStart, ins
     ? `${plural(view.flights, 'flight')}. Newest first; a row opens its debrief.` : undefined;
   return (
     <InsightsShell snapshot={snapshot} lost={lost} sub={{ tab, key: sub.key }} onSub={onSub}
-      told={refusal ?? failed} subtitle={subtitle}
+      told={refusal ?? (view ? failed : null)} subtitle={subtitle}
       headTool={tab === 'logbook' && view?.flights ? () => (
         <HowMeasured id="logbook-m" title="Logbook"
           measure={measure(view, "One row per flight. Block is off blocks to on blocks. The landing rate and the score are wayPoint's own.")} />
-      ) : undefined}
+      ) : tab === 'home' && view?.flights ? () => <HowMeasured id="home-m" title="Insights" measure={homeMeasure(view)} />
+        : tab === 'approach' && view ? () => <ApproachHow view={view} /> : undefined}
       dialog={removing && view?.imported ? (
         <Dialog title="Remove the imported history">
           <div className="wp-dialog__body">

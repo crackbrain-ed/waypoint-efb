@@ -1,5 +1,5 @@
 // The words of the Insights pages. A value that can't be told says so; nothing is compared with anyone else.
-import type { CaughtItem, Figure, GoalChoice, Insights, InsightMilestone, MuteTopic, StableShare, WeekView } from './state.ts';
+import type { CaughtItem, Figure, GoalChoice, Insights, InsightMilestone, MuteTopic, StableShare } from './state.ts';
 import { formatNumber, shortDate } from './viewModel.ts';
 
 const dayBefore = (date: string) => new Date(Date.parse(`${date}T00:00:00Z`) - 86_400_000).toISOString().slice(0, 10);
@@ -49,36 +49,6 @@ export function againstPlan(minutes: number | null): string {
   if (minutes === null) return 'no plan to compare';
   const whole = Math.round(minutes);
   return whole === 0 ? 'as planned' : `${Math.abs(whole)} min ${whole > 0 ? 'over' : 'under'} plan`;
-}
-
-/** The line over Insights home. A clause with none met is left out. */
-export function homeLead(week: WeekView, flights: number, today: string): string {
-  if (flights === 1) return 'One flight in. From here on your flights are compared with you.';
-  if (flights < 5) return `${flights} flights in. Trends start with your fifth.`;
-  if (week.flights === 0) {
-    const last = week.latest;
-    if (!last) return 'No flights this week.';
-    const route = routeText(last.from, last.to);
-    return `Your latest flight was on ${dayText(last.date, today)}${route ? `, ${route}` : ''}.`;
-  }
-  const clauses = [plural(week.flights, 'flight')];
-  const { inBand, ratesJudged, stable, approachesJudged } = week;
-  // "Every" and "both" only when all of the week's flights could be told.
-  const allRates = ratesJudged === week.flights, allApproaches = approachesJudged === week.flights;
-  if (inBand > 0) {
-    clauses.push(inBand < ratesJudged || !allRates ? `${inBand} of ${ratesJudged} landings inside your healthy band`
-      : `${ratesJudged === 1 ? 'the landing' : 'every landing'} inside your healthy band`);
-  }
-  if (stable > 0) {
-    const which = stable < approachesJudged || !allApproaches ? `${stable} of your ${approachesJudged} approaches`
-      : approachesJudged === 1 ? 'the approach' : approachesJudged === 2 ? 'both approaches' : 'every approach';
-    clauses.push(`stable by 1,000 ft on ${which}`);
-  }
-  const last = clauses.pop()!;
-  const left = [!allRates && plural(week.flights - ratesJudged, 'landing'),
-    !allApproaches && plural(week.flights - approachesJudged, 'approach', 'approaches')].filter(Boolean).join(' and ');
-  const cant = left ? ` ${left} without a value.` : '';
-  return `This week: ${clauses.length ? `${clauses.join(', ')}, and ${last}` : last}.${cant}`;
 }
 
 /** What the last ten say beside the first ten; null until both are told. */

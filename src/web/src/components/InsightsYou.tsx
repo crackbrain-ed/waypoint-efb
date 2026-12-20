@@ -1,6 +1,6 @@
 import { blockText, dayText, hoursText, measure, monthWord, numberText, plural, rateTrend, ratesText, shareText, untold } from '../insights.ts';
 import type { Band, Insights, LandingSquare } from '../state.ts';
-import { Bars, Figure, RateChart } from './Chart.tsx';
+import { Bars, Figure, RateChart, ScoreChart } from './Chart.tsx';
 import { Milestones } from './InsightsHome.tsx';
 import { Panel } from './InsightsShell.tsx';
 import { usePopup } from '../usePopups.ts';
@@ -130,6 +130,24 @@ function Hours({ hours }: { hours: Insights['you']['hours'] }) {
   );
 }
 
+/** The landing and flight scores over the last flights. */
+function Scores({ view }: { view: Insights }) {
+  const { scores } = view.home;
+  const latest = scores.at(-1);
+  const label = `Landing score and flight score for the last ${plural(scores.length, 'flight')}.`
+    + (latest?.landing != null ? ` The latest landing: ${latest.landing}.` : '')
+    + (latest?.flight != null ? ` Its flight score: ${latest.flight}.` : '');
+  const ready = view.flights >= 5 && scores.filter((s) => s.landing !== null).length >= 2;
+  return (
+    <Panel id="scores" title={ready ? 'Your scores, last 20 flights' : 'Your scores'} icon="insights"
+      sub={ready ? 'Each score comes from its parts. Open a flight to see them.' : 'A score starts with your fourth flight on a type. Until then, the parts.'}
+      measure={['Scores', measure(view, 'The landing score and the flight score of each flight, with the rolling median of the last 5. Flights without a score are not drawn.', { footer: true })]}>
+      {ready ? <ScoreChart points={scores} label={label} />
+        : <p className="wp-panel__reason">{view.flights < 5 ? `Trends after 5 flights. You have ${view.flights}.` : 'Scores start with your fourth flight on a type.'}</p>}
+    </Panel>
+  );
+}
+
 export function InsightsYou({ view }: { view: Insights }) {
   const { you, today, band, imported } = view;
   const counted = (method: string) => measure(view, method);
@@ -192,6 +210,7 @@ export function InsightsYou({ view }: { view: Insights }) {
           <p className="wp-panel__sub">{`Your own range: ${numberText(you.rate.rangeFrom)} to ${numberText(you.rate.rangeTo)} ft/min, the middle half of your last 20.`}</p>
         )}
       </Panel>
+      <Scores view={view} />
       <Panel id="stable" title="Stable approaches, last 20" icon="landing" sub="One column per approach, oldest first. The latest is underlined."
         measure={['Stable approaches', measure(view, `Each approach is judged at 1,000 ft and at 500 ft above the field. Dashed means not judged.${you.stable.judged ? ` ${shareText(you.stable)} were stable at 1,000 ft.` : ''}`)]}>
         <Squares squares={you.squares} today={today} />
