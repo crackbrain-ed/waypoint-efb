@@ -79,7 +79,7 @@ export function services(s: Snapshot): Service[] {
   const of = (id: Service['id'], icon: string, name: string, item: LoadItem, running: string, share: number | null): Service[] => {
     const state = loadStates[item.state];
     if (state === null) return [];
-    const word = { notYet: 'Not yet', called: 'Called', running, done: 'Done', none: item.words, cantTell: "Can't tell" }[state];
+    const word = { notYet: 'Not yet', called: 'Called', running, done: 'Done', none: item.words, cantTell: 'Not known' }[state];
     return [{ id, icon, name, state, word, share: state === 'running' ? share : state === 'done' ? 1 : null }];
   };
   return [
