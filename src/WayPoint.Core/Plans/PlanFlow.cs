@@ -649,7 +649,8 @@ public sealed partial class PlanFlow
             var amber = id == AskId.StartPegasus && ask.Open && offBlocks;
             var (title, line) = Words(id, amber);
             if (Handling is { On: true } handled && AskIds.Pegasus(id)) (title, line) = Handled(handled, id, ask.Open, title, line);
-            if (id == AskId.StartPegasus && ask is { Open: true, Doubted: true } && _readable) line = DoubtedLine;
+            if (id == AskId.StartPegasus && ask is { Open: true, Doubted: true } && _readable
+                && !(Handling is { On: true, Start: { } own } && (own.Works || own.LookFirst))) line = DoubtedLine;
             if (id == AskId.MakePlan) (title, line) = _airline ? BookingWords(ask.Open, title, line) : MakingWords(ask.Open, title, line);
             if (id == AskId.SubmitFiling) line = FilingLine(ask.Open, line);
             AskView view = new(JsonNamingPolicy.CamelCase.ConvertName(id.ToString()), state, ask.Kind, title, line, ask.RaisedAt, ask.ClosedAt, ask.Fact)

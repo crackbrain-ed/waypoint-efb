@@ -248,9 +248,14 @@ public sealed class PegasusAskTests
         flow.Pegasus(Read(true), false, At(50));
         var (result, effects) = flow.Done(AskId.StartPegasus, At(60));
         Assert.Equal((CommandResult.Ok, 0, "open", Doubted), (result, effects.Events.Count, flow.StateOf(AskId.StartPegasus), Ask(flow, "startPegasus").Line));
-        // It wins over wayPoint's own words and over amber.
+        // It wins over what the pilot is asked to press and over amber, never over a press, work under way or another booking.
         flow.Handling = Words() with { Start = new(null, "a line") };
         Assert.Equal(Doubted, Ask(flow, "startPegasus", true).Line);
+        foreach (var own in new PegasusOwnWords[] { new(null, "a line") { Works = true }, new(null, "a line") { LookFirst = true } })
+        {
+            flow.Handling = Words() with { Start = own };
+            Assert.Equal(("a line", true), (Ask(flow, "startPegasus", true).Line, Ask(flow, "startPegasus", true).Amber));
+        }
         Assert.Equal(CommandResult.Ok, flow.Done(AskId.StartPegasus, At(61)).Result);
         Assert.Equal("done", flow.StateOf(AskId.StartPegasus));
     }

@@ -102,6 +102,25 @@ public sealed class PegasusHandlingRestartTests : IDisposable
         Assert.Equal("In Pegasus press Next, then Start Flight.", Line("startPegasus"));
     }
 
+    [Fact]
+    public void Once_an_engine_ran_after_the_start_the_ask_says_look_first()
+    {
+        Booked();
+        Assert.Equal(PegasusStep.Next, Pressed(Looks.Pilot()));
+        PegasusStep? start = null;
+        for (var i = 0; i < 10 && start is null; i++)
+        {
+            // The start needs a sim that is heard.
+            _session.Handle(new SimSampled(At(21 + _turns), Ground()));
+            start = Turn(Looks.Booking);
+        }
+        Assert.Equal(PegasusStep.Start, start);
+        _session.Handle(new SimSampled(At(50), Ground(0, engines: true)));
+        _session.PegasusWants(At(50), TimeSpan.FromSeconds(1000));
+        const string line = "wayPoint pressed Start Flight but sees no tracking. Look in Pegasus first.";
+        Assert.Equal(line, Line("startPegasus"));
+    }
+
     [Theory]
     [InlineData("again")]
     [InlineData("loadedAgain")]

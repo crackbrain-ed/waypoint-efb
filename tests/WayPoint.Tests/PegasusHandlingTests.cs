@@ -120,6 +120,7 @@ public sealed class PegasusHandlingTests
     private const string PressComplete = "wayPoint needs you: press Complete Flight, then Submit in Pegasus.";
     private const string PressSubmit = "wayPoint needs you: press Submit in Pegasus.";
     private const string NoTracking = "wayPoint pressed Start Flight but sees no tracking. Look in Pegasus first.";
+    private const string MayBeStarted = "wayPoint may have pressed Start Flight. Look in Pegasus first.";
     private const string MayBeCompleted = "wayPoint may have pressed Complete Flight. Look in Pegasus before you press anything.";
     private const string MayBeSent = "Your report may already be sent. Look in Pegasus before you press anything.";
     private const string RefreshOut = "wayPoint pressed refresh and waits for your booking to show. Nothing to press.";
@@ -459,6 +460,16 @@ public sealed class PegasusHandlingTests
         run.Turns(pages[index], 20);
         Assert.DoesNotContain(step, run.Presses);
         Assert.Equal(new[] { PressContinue, PressRefresh, PressNext, PressStart }[index], run.Line);
+        // It ends wayPoint's part for the flight: no later page is pressed either, and the words name its button.
+        foreach (var (page, line) in new[] { (Notice, PressContinue), (Empty, PressRefresh), (Pilot(), PressNext), (Booking, PressStart) }.Skip(index))
+        {
+            run.Turns(page, 20);
+            Assert.Equal((index, line), (run.Presses.Count, run.Line));
+        }
+        // Nothing left counts as a press that may be made.
+        run.Facts = Prepare with { Unmoved = false };
+        run.Turn(Booking);
+        Assert.Null(run.Line);
     }
 
     [Fact]
@@ -535,15 +546,13 @@ public sealed class PegasusHandlingTests
     [Fact]
     public void A_pilot_who_is_ahead_is_followed()
     {
-        // Continue left to the pilot, who presses it.
-        var left = new Run(Prepare);
-        left.Turns(Beta, 3);
-        Assert.True(left.Handling.Leave(left.Handling.View!.Round));
-        left.Turns(Beta, 5);
-        Assert.Equal(PressContinue, left.Line);
-        left.ToTheBookingPage();
-        Assert.True(left.Until(PegasusStep.Start, Booking));
-        Assert.Equal([PegasusStep.Refresh, PegasusStep.Next, PegasusStep.Start], left.Presses);
+        // The pilot presses Continue in Pegasus himself, in the middle of wayPoint's countdown to it.
+        var ahead = new Run(Prepare);
+        ahead.Turns(Beta, 5);
+        Assert.Equal("continue", ahead.Handling.View!.Step);
+        ahead.ToTheBookingPage();
+        Assert.True(ahead.Until(PegasusStep.Start, Booking));
+        Assert.Equal([PegasusStep.Refresh, PegasusStep.Next, PegasusStep.Start], ahead.Presses);
 
         // The pilot's own refresh, in the middle of wayPoint's countdown to it.
         var own = new Run(Prepare);
@@ -551,6 +560,135 @@ public sealed class PegasusHandlingTests
         Assert.True(own.Until(PegasusStep.Next, Pilot()));
         Assert.True(own.Until(PegasusStep.Start, Booking));
         Assert.Equal([PegasusStep.Next, PegasusStep.Start], own.Presses);
+    }
+
+    [Theory]
+    [InlineData("pressed", NoTracking)]
+    [InlineData("cantTell", MayBeStarted)]
+    [InlineData("unanswered", MayBeStarted)]
+    [InlineData("restart", MayBeStarted)]
+    [InlineData("notPressed", null)]
+    public void A_flight_that_moved_after_the_start_without_tracking_says_look_first(string how, string? line)
+    {
+        var moved = Prepare with { Unmoved = false, RefreshAsk = false, EnginesOff = false };
+        PegasusOwnWords? Said()
+        {
+            if (how == "restart")
+            {
+                // Nothing was looked at before it moved, and no look is due now.
+                var handling = new PegasusHandling(Id, Proven, step => step == PegasusStep.Start);
+                Assert.False(handling.Wants(moved, TimeSpan.FromSeconds(1)));
+                Assert.Null(handling.Words.Refresh);
+                return handling.Words.Start;
+            }
+            var run = Out(PegasusStep.Start);
+            if (how != "unanswered")
+                Answer(run, PegasusStep.Start, how switch { "pressed" => PressResult.Pressed, "cantTell" => PressResult.CantTell, _ => PressResult.NotPressed });
+            run.Facts = moved;
+            run.Turns(Booking, 2);
+            var early = run.Handling.Words.Start;
+            run.Turns(Booking, 70);
+            Assert.Equal(early, run.Handling.Words.Start);
+            return early;
+        }
+        Assert.Equal(line is null ? null : new PegasusOwnWords(null, line) { LookFirst = true }, Said());
+    }
+
+    [Theory]
+    [InlineData("question")]
+    [InlineData("fields")]
+    [InlineData("otherPage")]
+    public void A_disabled_start_is_waited_for_only_on_this_flights_booking_page(string what)
+    {
+        var run = new Run(Prepare);
+        run.ToTheBookingPage();
+        var disabled = Start(start: ControlState.Disabled);
+        run.Turns(what switch
+        {
+            "question" => (disabled with { Question = true }).Marked(), "fields" => Start(fields: BookingMatch.Unknown, start: ControlState.Disabled),
+            _ => (disabled with { View = PegasusView.Other }).Marked(),
+        }, 65);
+        Assert.Equal(what == "fields" ? PressStart : "wayPoint needs you: start the flight in Pegasus.", run.Line);
+        Assert.False(run.Handling.Words.Start!.Works);
+    }
+
+    [Fact]
+    public void A_page_that_comes_and_goes_is_the_pilots_after_30_s()
+    {
+        var run = new Run(Prepare);
+        for (var i = 0; i < 6; i++)
+        {
+            run.Turns(Loading, 1);
+            run.Turns(Empty, 6);
+            // While it counts there is nothing to press.
+            Assert.True(run.Handling.Words.Refresh!.Works);
+        }
+        run.Turn(Loading);
+        Assert.Empty(run.Presses);
+        Assert.Equal("wayPoint needs you: refresh Pegasus so your booking shows.", run.Line);
+        // A press that goes out begins the wait anew.
+        Assert.True(run.Until(PegasusStep.Refresh, Empty));
+        Assert.True(run.Until(PegasusStep.Next, Pilot()));
+        run.Turns(Loading, 10);
+        Assert.Equal("wayPoint pressed Next and waits for the booking page. Nothing to press.", run.Line);
+    }
+
+    [Fact]
+    public void Another_flights_booking_is_said_also_once_every_step_is_over()
+    {
+        foreach (var other in new[] { Pilot(BookingMatch.Differs), Start(fields: BookingMatch.Differs) })
+        {
+            var run = new Run(Prepare);
+            run.Turns(Notice, 3);
+            Assert.True(run.Handling.Leave(run.Handling.View!.Round));
+            run.Turn(other);
+            var said = new PegasusOwnWords(null, Differs) { LookFirst = true };
+            Assert.Equal((other.UserLine == BookingMatch.Same ? null : said, said), (run.Handling.Words.Refresh, run.Handling.Words.Start));
+            run.Turn(Empty);
+            Assert.Equal(PressRefresh, run.Line);
+        }
+    }
+
+    [Fact]
+    public void An_ask_that_comes_later_has_the_whole_wait()
+    {
+        var run = new Run(Prepare with { StartAsk = false });
+        run.Turns(Loading, 25);
+        // The refresh ask is answered: nothing is left until the start ask comes.
+        Assert.False(run.Handling.Wants(Prepare with { RefreshAsk = false, StartAsk = false }, TimeSpan.FromSeconds(run.Now += 20)));
+        run.Facts = Prepare with { RefreshAsk = false };
+        run.Turns(Loading, 25);
+        Assert.StartsWith("wayPoint starts the flight in Pegasus", run.Line);
+        run.Turns(Loading, 10);
+        Assert.Equal("wayPoint needs you: start the flight in Pegasus.", run.Line);
+        // Also where the turns go on, with the step of the ask ended.
+        var ended = new Run(Prepare with { StartAsk = false });
+        ended.Turns(Loading, 25);
+        ended.Handling.Stop(PegasusStep.Continue);
+        ended.Handling.Stop(PegasusStep.Refresh);
+        ended.Turns(Loading, 20);
+        ended.Facts = Prepare with { RefreshAsk = false };
+        ended.Turns(Loading, 25);
+        Assert.StartsWith("wayPoint starts the flight in Pegasus", ended.Line);
+    }
+
+    [Theory]
+    [InlineData("left")]
+    [InlineData("waiting")]
+    public void A_summary_the_pilot_opened_asks_for_submit(string how)
+    {
+        var run = new Run(Stand);
+        if (how == "left")
+        {
+            run.Turns(Completed, 3);
+            Assert.True(run.Handling.Leave(1));
+            Assert.Equal(PressComplete, run.Line);
+            // It is looked at still, though not every second.
+            Assert.False(run.Handling.Wants(Stand, TimeSpan.FromSeconds(run.Now)) && run.Handling.Wants(Stand, TimeSpan.FromSeconds(run.Now + 1)));
+            Assert.True(run.Handling.Wants(Stand, TimeSpan.FromSeconds(run.Now += 6)));
+        }
+        run.Turns(Summary, 3);
+        Assert.Equal((PressSubmit, 0), (run.Line, run.Presses.Count));
     }
 
     [Fact]
@@ -1210,7 +1348,7 @@ public sealed class PegasusHandlingTests
         for (var i = 1; i < 20; i++)
             Assert.Null(start.Step(Prepare with { RefreshAsk = false, Look = Booking, LogAtLook = Log }, TimeSpan.FromSeconds(i)));
         // It may run already, so nothing asks for a second press.
-        Assert.Equal(NoTracking, start.Words.Start!.Line);
+        Assert.Equal(new PegasusOwnWords(null, MayBeStarted) { LookFirst = true }, start.Words.Start);
     }
 
     [Fact]
@@ -1284,7 +1422,7 @@ public sealed class PegasusHandlingTests
         run.Turns(Completed, 12);
         run.Turns(Summary, 20);
         Assert.Equal(control == PegasusControl.Submit ? [PegasusStep.Complete] : [], run.Presses);
-        Assert.Equal(control == PegasusControl.Submit ? (PressSubmit, "button not known: submit") : (PressComplete, "button not known: complete"), (run.Line!, run.Why!));
+        Assert.Equal(control == PegasusControl.Submit ? (PressSubmit, "button not known: submit") : (PressSubmit, "button not known: complete"), (run.Line!, run.Why!));
     }
 
     [Theory]
