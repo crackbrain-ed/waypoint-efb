@@ -40,7 +40,8 @@ internal sealed class Host : IAsyncDisposable
         WayPoint.Core.Pages.IPageWindowHost? pages, Action<Action>? post, string planPage, string bookPage, StartingParts? starting,
         HandlingParts? handling, IProgramWatch? watch, int history, AppsParts? apps,
         WayPoint.Core.Network.IVatsimHistorySource? past, string vatsimHistory, WayPoint.Core.Network.HistoryLimits? limits,
-        TimeProvider? vpilotClock, TimeProvider? filingClock, bool booksForMe)
+        TimeProvider? vpilotClock, TimeProvider? filingClock, bool booksForMe, WayPoint.Core.Events.IVatsimEventsSource? events,
+        WayPoint.Core.Outside.OutsideCalls? outside)
     {
         void Note(string line)
         {
@@ -70,7 +71,7 @@ internal sealed class Host : IAsyncDisposable
                 Vatsim = vatsim ?? services.Vatsim, Connector = services.Connector, VatsimStarted = services.VatsimStarted,
                 Installed = installed ?? services.Installed, Aircraft = services.Aircraft, Profiles = services.Profiles, Airframes = services.Airframes, AirlineAirport = services.AirlineAirport, Pegasus = pegasus ?? services.Pegasus, ScanCap = scanCap ?? TimeSpan.FromSeconds(10), HandOver = services.HandOver, Filing = services.Filing,
                 VPilot = new(services.VPilot, vpilotClock ?? TimeProvider.System),
-                Closing = closing, Starting = starting, Handling = handling, Front = services.Front, Booking = services.Booking, Sessions = services.Sessions, Lists = services.Lists, BookedWait = TimeSpan.Zero, Apps = appsService,
+                Closing = closing, Starting = starting, Handling = handling, Front = services.Front, Booking = services.Booking, Sessions = services.Sessions, Lists = services.Lists, Events = services.AirlineEvents, BookedWait = TimeSpan.Zero, Apps = appsService,
             });
         FakeBooking = services.FakeBooking!;
         Front = (WayPoint.Core.Starting.ScriptedAppFront)services.Front!;
@@ -99,7 +100,11 @@ internal sealed class Host : IAsyncDisposable
         }, Note);
         Phone = new PhoneAccess(PhoneListener, setup, Lock, Network, Firewall, () => Address.Port, @"C:\Example\WayPoint.App.exe", Note);
         Setup = setup;
-        parts = new WebServer.WebParts(_worker, hub, TimeSpan.FromMilliseconds(20), webRoot, Lock, setup, appsService, _past, Phone, RealWorld);
+        parts = new WebServer.WebParts(_worker, hub, TimeSpan.FromMilliseconds(20), webRoot, Lock, setup, appsService, _past, Phone, RealWorld)
+        {
+            Events = new EventsService(new WayPoint.Core.Events.NetworkEventsCache(events ?? services.NetworkEvents!, TimeProvider.System, null), null, services.Places, _worker,
+                source.Clock.GetUtcNow, TimeProvider.System, Note, outside),
+        };
         _web = WebServer.Build(options, parts);
     }
 
@@ -156,6 +161,13 @@ internal sealed class Host : IAsyncDisposable
         _web.Services.GetRequiredService<Microsoft.AspNetCore.Routing.EndpointDataSource>().Endpoints
             .OfType<Microsoft.AspNetCore.Routing.RouteEndpoint>()
             .Select(e => (e.RoutePattern.RawText!, e.Metadata.GetMetadata<Microsoft.AspNetCore.Routing.HttpMethodMetadata>()?.HttpMethods.ToArray() ?? []))
+            .ToList();
+    /// <summary>"POST /api/events/read" for each route that is not for this PC only.</summary>
+    public IReadOnlyList<string> OpenRoutes() =>
+        _web.Services.GetRequiredService<Microsoft.AspNetCore.Routing.EndpointDataSource>().Endpoints
+            .OfType<Microsoft.AspNetCore.Routing.RouteEndpoint>()
+            .Where(e => !e.Metadata.Any(m => m.GetType().Name == "PcOnly"))
+            .SelectMany(e => (e.Metadata.GetMetadata<Microsoft.AspNetCore.Routing.HttpMethodMetadata>()?.HttpMethods ?? ["ANY"]).Select(m => $"{m} {e.RoutePattern.RawText}"))
             .ToList();
     public IReadOnlyList<string> PcOnlyRoutes() =>
         _web.Services.GetRequiredService<Microsoft.AspNetCore.Routing.EndpointDataSource>().Endpoints
@@ -222,9 +234,10 @@ internal sealed class Host : IAsyncDisposable
         StartingParts? starting = null, HandlingParts? handling = null, IProgramWatch? watch = null, int history = 0,
         AppsParts? apps = null, WayPoint.Core.Network.IVatsimHistorySource? past = null,
         string vatsimHistory = "normal", WayPoint.Core.Network.HistoryLimits? limits = null,
-        TimeProvider? vpilotClock = null, TimeProvider? filingClock = null, bool booksForMe = false)
+        TimeProvider? vpilotClock = null, TimeProvider? filingClock = null, bool booksForMe = false,
+        WayPoint.Core.Events.IVatsimEventsSource? events = null, WayPoint.Core.Outside.OutsideCalls? outside = null)
     {
-        var host = new Host(source ?? new ReplaySimSource(Example(), 1, TimeSpan.Zero), webRoot ?? "none", store, folder, vatsim, installed, scanCap, pin, pegasus, tee, closing, pages, post, planPage, bookPage, starting, handling, watch, history, apps, past, vatsimHistory, limits, vpilotClock, filingClock, booksForMe);
+        var host = new Host(source ?? new ReplaySimSource(Example(), 1, TimeSpan.Zero), webRoot ?? "none", store, folder, vatsim, installed, scanCap, pin, pegasus, tee, closing, pages, post, planPage, bookPage, starting, handling, watch, history, apps, past, vatsimHistory, limits, vpilotClock, filingClock, booksForMe, events, outside);
         await host._web.StartAsync();
         host._worker.Start();
         host.Address = new Uri(host._web.Services.GetRequiredService<IServer>().Features.Get<IServerAddressesFeature>()!.Addresses.Single());

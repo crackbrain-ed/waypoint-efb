@@ -129,12 +129,14 @@ public sealed class OutsideCalls(string? file, TimeProvider clock, Action<string
     }
 
     /// <summary>When the service may be asked again; null: now. Counts nothing.</summary>
-    public DateTimeOffset? Until(OutsideSite site)
+    /// <param name="keep">Turns that must be left over after it, in the hour and in the day.</param>
+    public DateTimeOffset? Until(OutsideSite site, int keep = 0)
     {
         lock (_gate)
         {
             var now = clock.GetUtcNow();
-            return Judge(OutsideLimits.Of(site), Now(site, now), now).Until;
+            var limit = OutsideLimits.Of(site);
+            return Judge(limit with { PerHour = limit.PerHour - keep, PerDay = limit.PerDay - keep }, Now(site, now), now).Until;
         }
     }
 
@@ -181,7 +183,14 @@ public sealed class OutsideCalls(string? file, TimeProvider clock, Action<string
 
     /// <summary>"SimBrief has been asked often enough for now. Try again at 18:40Z."</summary>
     public static string Words(OutsideSite site, DateTimeOffset until) =>
-        $"wayPoint has asked {OutsideLimits.Of(site).Name} as often as it may for now. Try again at {until.AddSeconds(59).UtcDateTime:HH:mm}Z.";
+        $"wayPoint has asked {OutsideLimits.Of(site).Name} as often as it may for now. Try again at {Clock(until)}.";
+
+    /// <summary>A reading that ended part way, so that turns are left over.</summary>
+    public static string StoppedWords(OutsideSite site, DateTimeOffset until) =>
+        $"wayPoint stopped at its own limit for {OutsideLimits.Of(site).Name}. It can read the rest at {Clock(until)}.";
+
+    /// <summary>The minute from which it may, never one too early.</summary>
+    public static string Clock(DateTimeOffset until) => $"{until.AddSeconds(59).UtcDateTime:HH:mm}Z";
 
     /// <summary>The only way to a client: every request goes through the gate. Requests to this PC itself are not counted.</summary>
     public HttpClient Client(bool redirects = false, bool cookies = true) =>

@@ -6204,6 +6204,8 @@
   .wp-events__head { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--space-3); }
   .wp-events__title { margin: 0; font-size: var(--type-title-sm-size); line-height: var(--type-title-sm-leading); font-weight: var(--weight-semibold); }
   .wp-events__read { margin: var(--space-0-5) 0 0; color: var(--color-text-faint); font-size: var(--type-caption-size); line-height: var(--type-caption-leading); }
+  ul.wp-events__read { display: flex; flex-wrap: wrap; align-items: center; column-gap: var(--space-4); padding: 0; list-style: none; }
+  .wp-events__read > li { display: inline-flex; align-items: center; gap: var(--space-1); }
   .wp-events__body { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: var(--space-5); align-items: start; }
   .wp-events__lists { display: flex; flex-direction: column; gap: var(--space-5); min-width: 0; }
   .wp-events__group { display: flex; flex-direction: column; gap: var(--space-2); }
@@ -6212,6 +6214,9 @@
     border: var(--border-width) solid var(--color-border); border-radius: var(--radius-lg); background: var(--color-surface-card); }
   .wp-events__items > li + li { border-top: var(--border-width) solid var(--color-border-subtle); }
   .wp-events__none { margin: 0; color: var(--color-text-faint); font-size: var(--type-label-size); line-height: var(--type-label-leading); }
+  .wp-events__state { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-2); }
+  .wp-events__state > p { margin: 0; color: var(--color-text-muted); font-size: var(--type-label-size); line-height: var(--type-label-leading); }
+  .wp-events__acts { display: flex; flex-wrap: wrap; gap: var(--space-2); }
   .wp-event-item { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: baseline; gap: var(--space-3); padding: var(--space-3) var(--space-4); }
   .wp-event-item > .wp-event-dot { align-self: start; margin-top: calc(var(--space-2) - var(--space-0-5)); }
   .wp-event-item__main { display: flex; flex-direction: column; gap: var(--space-0-5); min-width: 0; }
@@ -6254,6 +6259,7 @@
     }
     .wp-events__body { grid-template-columns: minmax(0, 1fr); }
     .wp-event-airport, .wp-event-item__name { min-height: var(--hit-min); }
+    .wp-events__read .wp-button, .wp-events__acts .wp-button { min-height: var(--hit-min); }
     .wp-event-airport { min-width: var(--hit-min); }
   }
   @media (prefers-reduced-motion: reduce) { .wp-events { transition: none; } }

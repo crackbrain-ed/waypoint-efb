@@ -180,6 +180,18 @@ const takenAsk = { ...fixture('snapshots/vatsim-connect.json').flight.asks.find(
 const filed = { copy: [['callsign', 'XMP12'], ['aircraft type', 'XTWN'], ['departure', 'XEXA'], ['off block', '1030'], ['level', 'F350'], ['route', 'EXMPL UT12 SMPLE UM34 DEMOS'], ['destination', 'XEXB']]
   .map(([name, value]) => ({ name, value })) };
 const airlineSays = { ...directory, '/api/airline/': fixture('airline/ready.json') };
+const invented = {
+  id: '1', name: 'Invented Evening', kind: 'event', points: 2500, start: '2026-01-10T09:00:00Z', end: '2026-01-10T15:00:00Z',
+  airports: ['XEXB'], connected: [], networks: ['VATSIM'], flightTime: null, link: null, vatsimRequired: false,
+};
+/** Fly with the airline's lists and its events in this state, and the panel open. */
+const events = (airline, networkAt = 'ready') => then(fed('start-recent.json', '#fly-to', both(flyAs('vamsysVatsim'), listed), { ...airlineSays, '/api/events': {
+  now: '2026-01-10T10:05:00Z', airline, networkAt, networkReadAt: networkAt === 'ready' ? '2026-01-09T22:10:00Z' : null, network: [], atc: {}, places: { XEXA: [-35, -25], XEXB: [-30.5, -17] },
+} }), async (page) => {
+  await page.evaluate(`document.querySelector('.fx-events').click()`);
+  await page.until(`!!document.querySelector('.wp-events .wp-events__state')`, 'the events panel');
+  await sleep(300);
+});
 const keptRoute = (scenario, more = {}) => ({
   scenario, from: 'XEXA', to: 'XEXB', registration: 'X-EXMP', aircraftType: 'A320', callsign: 'XMP12', departureTime: null, row: null, planId: null, airframe: null, ...more,
 });
@@ -376,6 +388,10 @@ export const views = [
   ['layout-one-failed', fed('starting-one-failed.json', '.fx-pass--run')],
   ['layout-ask', fed('dispatch-booking-ask.json', '.fx-pass--run')],
   ['layout-tools', fed('starting-tools.json', '.fx-pass--run')],
+  // The events panel where the list says nothing: none on now, signed out, and a reading that failed with the old list kept.
+  ['fly-events-none', events({ at: 'ready', readAt: '2026-01-10T10:02:00Z', events: [] })],
+  ['fly-events-signed-out', events({ at: 'signedOut', readAt: null, events: [] })],
+  ['fly-events-failed', events({ at: 'noAnswer', readAt: '2026-01-10T09:02:00Z', events: [invented] }, 'noAnswer')],
   // The plane in the height strip: the booked type's own shape, a general one, and today's for a type nobody knows.
   ...[['climb-a320', 'plan-climb.json', 'A320', '[transform*="scale"]'], ['approach-turboprop', 'plan-approach.json', 'C208', '[transform*="scale"]'],
     ['cruise-unknown-type', 'plan-cruise.json', 'ZZZZ', '[transform="rotate(0)"]']].map(([name, file, type, as]) => [`flight-${name}`,

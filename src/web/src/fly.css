@@ -265,16 +265,8 @@
 .fx-pass--flight { margin-bottom: var(--space-6); }
 
 
-/* ---------- events first (step 6m): the chips over the list, and the panel's link ---------- */
+/* ---------- events first (step 6m): the chips over the list ---------- */
 .fx-filters { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
-.fx-filters__open {
-  display: inline-flex; align-items: center; gap: var(--space-1); margin-left: auto;
-  min-height: var(--control-h-sm); padding: 0 var(--space-1);
-  border: 0; background: none; color: var(--color-accent-text);
-  font: inherit; font-size: var(--type-label-size); cursor: pointer;
-}
-.fx-filters__open:hover { text-decoration: underline; }
-.fx-filters__open .wp-icon { width: var(--icon-size-sm); height: var(--icon-size-sm); }
 /* ---------- phone: what is picked first, then the pass; Dispatch is in the strip at the foot ---------- */
 @media (max-width: 600px) {
   .fx-strip { margin-inline: calc(var(--space-3) * -1); padding-inline: var(--space-3); }
@@ -297,7 +289,7 @@
   .fx-acpick { width: calc(100vw - var(--space-8)); }
 }
 @media (max-width: 600px) {
-  .fx-filters .fx-chip, .fx-filters__open { min-height: var(--hit-min); }
+  .fx-filters .fx-chip { min-height: var(--hit-min); }
   .wp-pass-events { padding: 0 var(--space-4) var(--space-3); }
 }
 /* ---------- a tablet: the pass under the fields once the two do not fit side by side; the pass's words wrap ---------- */
@@ -327,8 +319,11 @@
 
 /* ---------- how you fly: a card for each kind of flight, with its own network switch ---------- */
 .fx-how { display: flex; flex-direction: column; gap: var(--space-2); }
-.fx-how__head { display: flex; align-items: baseline; justify-content: space-between; gap: var(--space-3); }
-.fx-how__hint { margin: 0; color: var(--color-text-muted); font-size: var(--type-label-size); line-height: var(--type-label-leading); text-align: right; }
+.fx-how__head { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); }
+/* The way into the events: at the end of the row, always there. */
+.fx-events { flex: none; margin-left: auto; }
+.fx-how__hint + .fx-events { margin-left: 0; }
+.fx-how__hint { margin: 0 0 0 auto; color: var(--color-text-muted); font-size: var(--type-label-size); line-height: var(--type-label-leading); text-align: right; }
 .fx-cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-3); }
 .fx-card {
   position: relative; box-sizing: border-box; display: flex; align-items: center; justify-content: space-between; gap: var(--space-2);
@@ -479,6 +474,7 @@ button.fx-recent__item:hover { background: var(--color-surface-hover); }
 }
 @media (max-width: 600px) {
   .fx-how__hint { display: none; }
+  .fx-how__hint + .fx-events { margin-left: auto; min-height: var(--hit-min); }
   .fx-card { padding: 0; }
   .fx-card__pick { flex-direction: column; justify-content: center; gap: var(--space-1); padding: var(--space-2); text-align: center; }
   .fx-card__name { align-items: center; }

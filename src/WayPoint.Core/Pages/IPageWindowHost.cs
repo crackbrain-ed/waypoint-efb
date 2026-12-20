@@ -37,7 +37,8 @@ public interface IPageWindowHost : IDisposable
     IPageWindow Open(PageRequest request, Action<PageEnd> ended);
 
     /// <summary>When a page may not be opened now because of wayPoint's own limits: what to say, and from when it may. Null: now.</summary>
-    (string Words, DateTimeOffset At)? Until(Uri start) => null;
+    /// <param name="keep">Turns at the site that must be left over, for something that matters more.</param>
+    (string Words, DateTimeOffset At)? Until(Uri start, int keep = 0) => null;
 }
 
 public interface IPageWindow

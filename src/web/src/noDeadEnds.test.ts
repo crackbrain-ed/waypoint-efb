@@ -1,9 +1,11 @@
 import assert from 'node:assert/strict';
 import { after, test } from 'node:test';
-import type { Snapshot } from './state.ts';
+import type { EventsAt, EventsView } from './events.ts';
+import type { AirlineLists, Snapshot } from './state.ts';
 import { askWorks } from './dispatchRun.ts';
 import { act, close, render } from './testing/dom.ts';
 import { load } from './testing/snapshots.ts';
+import { planned } from './testing/start.ts';
 
 after(close);
 
@@ -76,4 +78,27 @@ test('while wayPoint is to ask vPilot again there is nothing to press but Not th
   assert.throws(() => page.button('Try again'));
   assert.equal(askWorks(s.flight!.asks!.find((a) => a.id === 'connect')!), true);
   page.unmount();
+});
+
+test('every way the events can fail to be read has a press', async () => {
+  const presses: [EventsAt, string, unknown][] = [
+    ['none', 'Read now', ['readEvents', true]], ['signedOut', 'Sign in', 'vamsys'], ['unreadable', 'Read again', ['readEvents', true]], ['unreadable', 'Open vAMSYS', ['open']],
+    ['noAnswer', 'Read again', ['readEvents', true]], ['noWindow', 'Open vAMSYS', ['open']], ['limited', 'Read again', ['readEvents', true]],
+    ['chooseAirline', 'Open the window', ['show']], ['robotCheck', 'Open the window', ['show']],
+  ];
+  for (const [at, name, does] of presses) {
+    const events: EventsView = {
+      now: '2026-01-10T10:00:00Z', airline: { at, readAt: null, events: [] }, networkAt: 'ready', networkReadAt: '2026-01-10T10:00:00Z', network: [], atc: null, places: {},
+    };
+    const snapshot = planned({ from: { icao: 'XEXA', source: 'sim' } });
+    snapshot.setup = { ...snapshot.setup, airline: 'saved', vatsim: 'saved', featured: 'vamsysVatsim', bookForMe: true };
+    const page = render(snapshot, { lists: { events: async () => events, readEvents: () => Promise.resolve({} as AirlineLists) } });
+    await settle();
+    page.click('.fx-events');
+    await settle();
+    page.click(page.all('.wp-events__acts button').find((b) => b.textContent === name)!);
+    if (name === 'Sign in') assert.deepEqual(page.signIns, [does]);
+    else assert.deepEqual(page.listed.at(-1), does, at);
+    page.unmount();
+  }
 });

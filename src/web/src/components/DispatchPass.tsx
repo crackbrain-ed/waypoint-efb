@@ -57,7 +57,7 @@ export function DispatchPass({ snapshot, onStop, busy = false, post, loadEvents 
   busy?: boolean; post?: (what: PlanPost) => void;
   snapshot: Snapshot; onStop: (() => void) | null; loadEvents?: typeof listCalls.events;
 }) {
-  const events = useEvents(loadEvents, true);
+  const { view: events } = useEvents(loadEvents, true);
   const flight = snapshot.flight!;
   const start = flight.start!;
   const values = flight.values;

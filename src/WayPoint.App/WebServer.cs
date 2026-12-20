@@ -170,7 +170,17 @@ public static class WebServer
         });
         app.MapPost("/api/flights/{id}/plan/open", async (string id) => Answer(await worker.OpenPlanPageAsync(id)));
         app.MapGet("/api/events", async (HttpContext c) => parts.Events is { } events
-            ? Results.Json(await events.ViewAsync(c.RequestAborted), WayPoint.Core.Session.Snapshot.Json) : Results.NoContent());
+            ? Results.Json(await events.ViewAsync(), WayPoint.Core.Session.Snapshot.Json) : Results.NoContent());
+        app.MapPost("/api/events/read", async (HttpContext c) => parts.Events is not { } events ? Results.NoContent()
+            : await events.ReadNetworkAsync() is { } why ? Failure(409, "events-not-read", why)
+            : Results.Json(await events.ViewAsync(), Snapshot.Json));
+        // The body says only whether it was pressed: the airline is the one in the settings.
+        app.MapPost("/api/airline/events/read", async (ReadListsBody? body) => await worker.ReadEventsAsync(body?.Again == true) switch
+        {
+            (ListsResult.Ok, _) => Results.Json(worker.EventsView, Snapshot.Json, statusCode: 202),
+            (_, { } why) => Failure(409, "events-not-read", why),
+            var (refused, _) => ListsAnswer(refused, worker),
+        });
         app.MapGet("/api/airline/lists", () => worker.ListsView is { } view ? Results.Json(view, Snapshot.Json) : Results.NoContent());
         app.MapPost("/api/airline/read", async (ReadListsBody? body) => ListsAnswer(await worker.ReadListsAsync(body?.Again == true), worker));
         app.MapPost("/api/airline/aircraft", async (FleetBody? body) => body?.To is not { } to ? Refusal(CommandResult.BadCode)
@@ -729,6 +739,7 @@ public static class WebServer
         ListsResult.SetupNeeded => Refusal(CommandResult.SetupNeeded),
         ListsResult.FlightOpen => Refusal(CommandResult.FlightOpen),
         ListsResult.ListsChanged => Failure(409, "lists-changed", "The list was read again. Pick the flight once more."),
+        ListsResult.WindowOpen => Failure(409, "window-open", "The vAMSYS window is open. Close it, then press Read again."),
         _ => Failure(409, "nothing-to-show", "There is nothing to show."),
     };
 

@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { after, test } from 'node:test';
+import { listCalls } from './answer.ts';
+import type { EventsView } from './events.ts';
 import { chainFor, chainProgress, durationWords, fitting, fleetGroups, flownMeta, hoursWords, isOf, nationalPrefix, ownGroups } from './flyModel.ts';
 import type { AirlineLists, Snapshot } from './state.ts';
 import { airport, network, routeOf, type } from './testing/airports.ts';
@@ -33,7 +35,7 @@ function own(offer: Partial<NonNullable<Snapshot['offer']>> = {}, setup: Partial
 }
 
 /** Fly with the airline's lists read: the core's view as a test file holds it. */
-async function airline(view: AirlineLists, change: (s: Snapshot) => void = () => {}) {
+async function airline(view: AirlineLists, change: (s: Snapshot) => void = () => {}, calls: Options['lists'] = {}) {
   const snapshot = planned({ aircraft: [entry('X-EXMP', 'Example Twinjet')], from: { icao: 'XEXA', source: 'sim' } });
   snapshot.setup = { ...snapshot.setup, airline: 'saved', vatsim: 'saved', featured: 'vamsysVatsim', bookForMe: true };
   change(snapshot);
@@ -48,6 +50,7 @@ async function airline(view: AirlineLists, change: (s: Snapshot) => void = () =>
           aircraft: [{ registration: 'X-EXMQ', typeName: 'Example Twinjet', bookedByAnother: false }],
         },
       }),
+      ...calls,
     },
   });
   await tick();
@@ -201,12 +204,12 @@ test("the allowed fleet: grouped by type, the last aircraft first, one booked by
   [['A', 'in your sim', ['X-D', 'X-A', 'X-C']], ['B', 'not in your sim', ['X-B']]]);
 });
 
-test("the airline's name: can't tell when nothing says it, never a guess; several airlines offer Change airline", async () => {
+test("the airline's name: your airline when nothing says it, never a guess; several airlines offer Change airline", async () => {
   const view = airlineView('ready');
   view.flights = view.flights.map((f) => ({ ...f, operator: null }));
   let page = await airline({ ...view, airline: { name: null, from: null, choices: null } });
   assert.equal(page.text('.fx-here__cap'), 'Your airline has you at');
-  assert.equal(page.text('.fx-row__meta'), 'XAMPLE101 · can’t tell · XTWN');
+  assert.equal(page.text('.fx-row__meta'), 'XAMPLE101 · your airline · XTWN');
   page.unmount();
   page = await airline({ ...view, airline: { name: 'Sample Air', from: 'select', choices: 2 } });
   assert.match(page.text(), /Your account has 2 airlines\. This one is active\./);
@@ -214,6 +217,97 @@ test("the airline's name: can't tell when nothing says it, never a guess; severa
   await tick();
   assert.deepEqual(page.listed.at(-1), ['choose']);
   page.unmount();
+});
+
+const onEvent: EventsView = {
+  now: '2026-01-10T10:00:00Z', networkAt: 'ready', networkReadAt: '2026-01-10T10:00:00Z', network: [], atc: null, places: {},
+  airline: {
+    at: 'ready', readAt: '2026-01-10T10:00:00Z', events: [{
+      id: '1', name: 'Invented', kind: 'event', points: null, start: '2026-01-10T09:00:00Z', end: '2026-01-10T15:00:00Z',
+      airports: ['XQQA'], connected: [], networks: [], flightTime: null, link: null, vatsimRequired: false,
+    }],
+  },
+};
+
+test('the Events button is there in every scenario, before anything was read, and opens the panel', async () => {
+  const page = own();
+  for (const scenario of ['vAMSYS', 'SimBrief', 'Free flight']) {
+    page.click(page.button(scenario));
+    assert.equal(page.text('.fx-events'), 'Events');
+    page.click('.fx-events');
+    assert.ok(page.find('.wp-events[role=dialog] [role=status]'));
+    // No airline here: nothing is read in vAMSYS.
+    assert.deepEqual(page.listed.filter(([name]) => name === 'readEvents'), []);
+    page.click(page.button('Close the events'));
+  }
+  page.unmount();
+  const own2 = await airline(airlineView('ready'));
+  assert.equal(own2.text('.fx-events'), 'Events');
+  own2.unmount();
+});
+
+test('an event airport with no flight to it: all flights, or SimBrief with it filled in', async () => {
+  const open = async () => {
+    const page = await airline(airlineView('ready'), undefined, { events: async () => onEvent });
+    await tick();
+    page.click('.fx-events');
+    await tick();
+    page.click(page.button('XQQA'));
+    return page;
+  };
+  let page = await open();
+  assert.ok(page.text('.fx-list').includes('Example Air has no flight between XEXA and XQQA.'));
+  page.click(page.button('Show all flights'));
+  assert.ok(page.all('.fx-list .fx-row[role=radio]').length > 0);
+  page.unmount();
+  page = await open();
+  page.click(page.button('Fly it with SimBrief'));
+  assert.equal(page.find<HTMLInputElement>('#fly-to').value, 'XQQA');
+  assert.equal(page.find<HTMLInputElement>('#fly-from').value, 'XEXA');
+  page.unmount();
+});
+
+test('vAMSYS not read: the row says so and reads it', async () => {
+  const unread = { ...airlineView('ready'), at: 'none' as const, from: null, readAt: null, flights: [] };
+  const page = await airline(unread);
+  assert.match(page.text('.fx-here'), /^vAMSYS has not been read yet, so wayPoint doesn't know where you are\.Read now$/);
+  page.click(page.button('Read now'));
+  assert.deepEqual(page.listed.at(-1), ['read', true]);
+  page.unmount();
+});
+
+test('an aircraft list that could not be read never says that no aircraft matches', async () => {
+  for (const [at, words, press] of [['signedOut', "You're signed out of vAMSYS.", 'Sign in'], ['noAnswer', null, 'Read again']] as const) {
+    const view = airlineView('ready');
+    const page = await airline(view, undefined, {
+      aircraft: async (to, callsign, departs) => ({ ...view, fleet: { flight: { to, callsign, departs }, at, readAt: null, from: 'XEXA', figures: null, aircraft: [] } }),
+    });
+    page.click(page.all('.fx-row[role="radio"]')[0]);
+    await tick();
+    page.click(page.find('.fx-facts .fx-chip'));
+    const shown = page.text('.fx-acpick');
+    assert.doesNotMatch(shown, /No aircraft matches/, at);
+    if (words) assert.ok(shown.includes(words));
+    assert.ok(page.button(press));
+    page.unmount();
+  }
+});
+
+test("the events presses post wayPoint's own fixed routes, without an address", async () => {
+  const posted: [string, string | undefined][] = [];
+  const real = globalThis.fetch;
+  globalThis.fetch = (async (path: string, init?: RequestInit) => {
+    posted.push([path, init?.body as string | undefined]);
+    return new Response('{}', { status: 200, headers: { 'Content-Type': 'application/json' } });
+  }) as typeof fetch;
+  try {
+    await listCalls.readEvents!(true);
+    await listCalls.readNetworkEvents!();
+    await listCalls.open!();
+  } finally { globalThis.fetch = real; }
+  assert.deepEqual(posted.map(([path]) => path), ['/api/airline/events/read', '/api/events/read', '/api/airline/open']);
+  for (const [, body] of posted) assert.doesNotMatch(body ?? '', /:\/\/|host|url/);
+  assert.equal(posted[0][1], '{"again":true}');
 });
 
 test('Connect vAMSYS: signed out it signs in, without a site it leads to Flows, and the other scenarios go on', async () => {
