@@ -11,7 +11,7 @@ const dir = join(root, "app-icons");
 const files = readdirSync(dir).filter((f) => f.endsWith(".svg")).sort();
 const lines = files.map((f) => {
   const src = readFileSync(join(dir, f), "utf8").replace(/\r?\n\s*/g, "");
-  const inner = src.replace(/^[\s\S]*?<svg[^>]*>/, "").replace(/<\/svg>\s*$/, "").trim().replace(/'/g, "\\'");
+  const inner = src.replace(/^[\s\S]*?<svg[^>]*>/, "").replace(/<\/svg>\s*$/, "").trim().replace(/[\\']/g, "\\$&");
   return `    "${f.replace(/\.svg$/, "")}": '${inner}'`;
 });
 const block = "  /* BEGIN app icons (written by tools/app-icons.mjs) */\n  var APPS = {\n" + lines.join(",\n") + "\n  };\n  /* END app icons */";
