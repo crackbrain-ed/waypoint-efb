@@ -52,6 +52,11 @@ public sealed class AirlineListWindow(IPageWindowHost host, TimeProvider clock, 
     private AirlineIdentity _airline = AirlineIdentity.Unknown;
     private string? _pilot;
 
+    private OpenBooking? _open;
+
+    /// <summary>For the code of an airport the list gives by name only.</summary>
+    public Airports.AirportDirectory Airports { get; set; } = Core.Airports.AirportDirectory.Empty;
+
     /// <summary>Told when what <see cref="View"/> says has changed.</summary>
     public Action Changed { get; set; } = () => { };
 
@@ -101,7 +106,7 @@ public sealed class AirlineListWindow(IPageWindowHost host, TimeProvider clock, 
             {
                 var limit = _at == ListsAt.Limited || _fleet?.At == ListsAt.Limited ? _limit : null;
                 return new($"{_process}-{_version}", _at, _readShown, _from, _cut, _flights, _fleet)
-                    { Airline = _airline, Limit = limit?.Words, LimitSeconds = limit?.Seconds(clock.GetUtcNow()) };
+                    { Airline = _airline, Open = _open, Limit = limit?.Words, LimitSeconds = limit?.Seconds(clock.GetUtcNow()) };
             }
         }
     }
@@ -257,7 +262,7 @@ public sealed class AirlineListWindow(IPageWindowHost host, TimeProvider clock, 
             (_running, _ended) = (null, ListsAt.None);
             (_at, _readBegan, _readAt, _readShown, _from, _cut, _flights, _fleet) = (ListsAt.None, null, null, null, null, false, [], null);
             _fleets.Clear();
-            (_airline, _pilot) = (AirlineIdentity.Unknown, null);
+            (_airline, _pilot, _open) = (AirlineIdentity.Unknown, null, null);
             Bump();
         }
         Changed();
@@ -289,6 +294,12 @@ public sealed class AirlineListWindow(IPageWindowHost host, TimeProvider clock, 
 
     private void WindowEnded(Running running, PageEnd end)
     {
+        // Only the open booking's route was still to come: the flights stand.
+        if (running.Steps.Listed)
+        {
+            Finish(running);
+            return;
+        }
         lock (_gate)
         {
             if (_running != running) return;
@@ -354,7 +365,11 @@ public sealed class AirlineListWindow(IPageWindowHost host, TimeProvider clock, 
                 case ListNext.Reopen:
                     window.Go(running.To.Start);
                     break;
-                case ListNext.Done:
+                // The turns left are the booking's: then it is said without its route.
+                case ListNext.OpenBooking when host.Until(BookingAddress.Open(running.To.Start), Events.AirlineEventsWindow.KeptForBooking) is null:
+                    window.Go(BookingAddress.Open(running.To.Start));
+                    break;
+                case ListNext.OpenBooking or ListNext.Done:
                     Finish(running);
                     return;
             }
@@ -400,6 +415,7 @@ public sealed class AirlineListWindow(IPageWindowHost host, TimeProvider clock, 
             {
                 _flights = steps.Rows.Select(r => ListText.Flight(r, day)).ToList();
                 _airline = AirlineIdentity.Judge(_airline, null, null, _flights);
+                _open = steps.BookingOpen ? OpenBooking.Of(steps.BookedFrom, steps.BookedTo, steps.ListName, Airports) : null;
                 _pilot = running.Pilots.Count == 1 ? running.Pilots.Single() : null;
                 var froms = _flights.Select(f => f.From).Distinct().ToList();
                 (_at, _readBegan, _readAt, _readShown, _from, _cut, _fleet) = (ListsAt.Ready, running.Began, now, day, froms is [var only] && only is not null ? only : froms.Count == 0 ? steps.From : null, steps.Cut,

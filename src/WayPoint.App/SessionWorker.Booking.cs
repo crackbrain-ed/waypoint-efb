@@ -49,7 +49,10 @@ public sealed partial class SessionWorker
         }
         StopReading();
         plans.Sessions?.Stop(WayPoint.Core.Pages.SessionSite.Vamsys);
-        var told = new BookingTold(this, "", airline.Uri) { Site = BookingSite.For(airline) };
+        var site = BookingSite.For(airline);
+        // With a booking open the window opens on it, not on the list of additional flights.
+        if (AirlinePages.Automatic(plans.Setup.Settings) && plans.Lists?.View.Open is not null) site = site with { Start = BookingAddress.Open(site.Start) };
+        var told = new BookingTold(this, "", airline.Uri) { Site = site };
         _bookingJob = ("", told.Site.Start.Host, true);
         window.Book(new("", told.Site, BookingValues.None, false, told) { ByHand = true });
         return CommandResult.Ok;
