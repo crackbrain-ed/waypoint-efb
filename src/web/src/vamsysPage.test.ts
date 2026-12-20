@@ -130,7 +130,7 @@ test('Connections and the end of first run survive an address that is not a URL'
 /** What the ask bar says: title, line, closing words and buttons. */
 const line = (page: Page) => page.text(':is(.ol-ask__line, .ol-step__now)');
 /** The ask's own words: the card's when there is one, else the step's. */
-const bar = (page: Page) => [page.text(page.all('.ol-ask').length ? '.ol-ask__title' : '.ol-step__title'), page.text(page.all('.ol-ask').length ? '.ol-ask__line' : '.ol-step__now'), page.all('.ol-ask__see').at(-1)!.textContent,
+const bar = (page: Page) => [page.text(page.all('.ol-ask').length ? '.ol-ask__title' : '.ol-step__title'), page.text(page.all('.ol-ask').length ? '.ol-ask__line' : '.ol-step__now'), page.all(page.all('.ol-ask').length ? '.ol-ask .ol-ask__see' : '.ol-ask__see').at(-1)!.textContent,
   page.all(`${page.all('.ol-ask').length ? '.ol-ask ' : ''}.ol-ask__actions button:not([aria-controls])`).map((b) => b.textContent!.trim()).join(', ')];
 
 const pegasus = 'In Pegasus press Next, then Start Flight.';
