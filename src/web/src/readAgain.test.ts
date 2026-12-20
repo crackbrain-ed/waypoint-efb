@@ -256,3 +256,60 @@ test('the press in the bar has no such place: too early is said in a banner', as
   assert.ok(page.text('.wp-banner').includes(SIMBRIEF));
   page.unmount();
 });
+
+/** A route and an aircraft of the pilot's own, then SimBrief's plan in use instead. */
+async function planInUse() {
+  const offer = { plan: made, planLook: { state: 'found' as const, message: null, readAt: READ } };
+  const { page, snapshot } = await simBrief({}, offer);
+  airport(page, '#fly-to', 'XEXC');
+  await tick();
+  page.click(page.button('Use this plan'));
+  await tick();
+  const read = async (plan: MadePlan) => {
+    page.update({ ...snapshot, offer: { ...snapshot.offer!, plan } });
+    await tick();
+  };
+  const dispatch = () => page.button('Dispatch');
+  return { page, read, dispatch };
+}
+
+test('Read again on the plan in use: the newer plan of the same flight is in use and is what Dispatch sends', async () => {
+  const { page, read, dispatch } = await planInUse();
+  await read({ ...made, id: 'made-2', callsign: 'EXA200' });
+  assert.equal(page.text('.fx-plan .fx-tag'), 'In use');
+  page.click(dispatch());
+  await tick();
+  const [sent] = page.started;
+  assert.deepEqual([sent.planId, sent.from, sent.to, sent.callsign], ['made-2', 'XEXA', 'XEXB', 'EXA200']);
+  page.unmount();
+});
+
+test('a newer plan for another flight is said, and Dispatch waits for the pilot instead of taking what was typed before', async () => {
+  const other: MadePlan = { ...made, id: 'made-3', to: 'XEXD' };
+  const said = /This is SimBrief's latest plan now\. You were using the one from XEXA to XEXB\./;
+  for (const [press, planId, to] of [['Use this plan', 'made-3', 'XEXD'], ["Don't use it", undefined, 'XEXC']] as const) {
+    const { page, read, dispatch } = await planInUse();
+    await read(other);
+    assert.match(page.text('.fx-plan'), said);
+    assert.equal(dispatch().getAttribute('aria-disabled'), 'true');
+    page.click(dispatch());
+    await tick();
+    assert.equal(page.started.length, 0);
+    assert.match(document.body.textContent!, /SimBrief's latest plan is for another flight\. Choose on its card\./);
+    page.click(page.button(press));
+    await tick();
+    assert.doesNotMatch(page.text('.fx-plan'), said);
+    assert.equal(dispatch().getAttribute('aria-disabled'), 'false');
+    page.click(dispatch());
+    await tick();
+    assert.deepEqual([page.started[0].planId, page.started[0].to], [planId, to]);
+    page.unmount();
+  }
+  // A route typed now is the pilot's answer too.
+  const { page, read, dispatch } = await planInUse();
+  await read(other);
+  airport(page, '#fly-to', 'XEXB');
+  await tick();
+  assert.equal(dispatch().getAttribute('aria-disabled'), 'false');
+  page.unmount();
+});

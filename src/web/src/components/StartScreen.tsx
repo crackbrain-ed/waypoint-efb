@@ -192,8 +192,9 @@ function Chain({ steps, muted }: { steps: ChainStep[]; muted?: boolean }) {
 export { Chain };
 
 /** The SimBrief plan already made, as one card: used as it is, or let go of again. */
-function PlanCard({ plan, used, now, offer, use, badges, waits, again }: {
-  plan: MadePlan; used: boolean; now: string; offer: Snapshot['offer']; use: (on: boolean) => void; badges: RowBadge[]; waits: string | null; again: () => void;
+function PlanCard({ plan, used, otherFlight, now, offer, use, badges, waits, again }: {
+  /** With `otherFlight` the plan in use was `before`, and this newer one is not that flight. */
+  plan: MadePlan; used: boolean; otherFlight: Fly['otherFlight']; now: string; offer: Snapshot['offer']; use: (on: boolean) => void; badges: RowBadge[]; waits: string | null; again: () => void;
 }) {
   const elsewhere = planElsewhere(plan, offer?.from);
   const look = offer?.planLook;
@@ -214,7 +215,12 @@ function PlanCard({ plan, used, now, offer, use, badges, waits, again }: {
           </p>
         )}
         {elsewhere && <p className="fx-plan__warn"><Icon name="needs-you" />{elsewhere}</p>}
+        {otherFlight && (
+          <p className="fx-plan__warn" role="status"><Icon name="needs-you" />{
+            `This is SimBrief's latest plan now. ${otherFlight.before ? `You were using the one from ${otherFlight.before.from} to ${otherFlight.before.to}.` : 'It is not the one you were using.'}`}</p>
+        )}
         <button type="button" className="wp-button wp-button--sm" onClick={() => use(!used)}>{used ? "Don't use it" : 'Use this plan'}</button>
+        {otherFlight && <button type="button" className="wp-button wp-button--sm wp-button--ghost" onClick={() => use(false)}>Don't use it</button>}
       </div>
     </section>
   );
@@ -431,7 +437,7 @@ function OwnPick({ fly, snapshot }: { fly: Fly; snapshot: Snapshot }) {
         </section>
       )}
       {madePlan && (
-        <PlanCard plan={madePlan} used={!!plan} now={snapshot.now} offer={offer} use={usePlan} waits={waits.plan} again={fly.checkPlan}
+        <PlanCard plan={madePlan} used={!!plan} otherFlight={fly.otherFlight} now={snapshot.now} offer={offer} use={usePlan} waits={waits.plan} again={fly.checkPlan}
           badges={rowBadges(madePlan.from, madePlan.to, snapshot.now, events, online, served)} />
       )}
       {!plan && flown.length > 0 && (

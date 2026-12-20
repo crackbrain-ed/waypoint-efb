@@ -84,7 +84,7 @@ export function useFly({ snapshot, lost, start, signIn, checkSessions, checkPlan
   const setTyped = (patch: Partial<Typed>) =>
     change((now) => ({ ...now, simbrief: { ...now.simbrief, typed: { ...now.simbrief.typed, ...patch } } }));
   const setRoute = (patch: Partial<RouteDraft>) =>
-    change((now) => (kind === 'free' ? { ...now, free: { ...now.free, ...patch } } : { ...now, simbrief: { ...now.simbrief, ...patch } }));
+    change((now) => (kind === 'free' ? { ...now, free: { ...now.free, ...patch } } : { ...now, simbrief: { ...now.simbrief, planId: null, ...patch } }));
   // What is being typed into From and To on the pass; null while the field shows its value.
   const [typing, setTyping] = useState<{ from: TypedEnd | null; to: TypedEnd | null }>({ from: null, to: null });
   const writeFrom = (next: TypedEnd | null) => setTyping((now) => ({ ...now, from: next }));
@@ -106,7 +106,11 @@ export function useFly({ snapshot, lost, start, signIn, checkSessions, checkPlan
 
   // SimBrief's flight: the plan already made when it is used, else the sim's aircraft or a SimBrief airframe.
   const madePlan = kind === 'simbrief' && simBriefSaved ? offer?.plan ?? null : null;
-  const plan = madePlan && madePlan.id === draft.simbrief.planId ? madePlan : null;
+  const { planId, planFor } = draft.simbrief;
+  // Read again: SimBrief's newer plan takes the place of the one in use when it is the same flight. Another flight is said, and
+  // nothing starts before the pilot has chosen.
+  const plan = madePlan && planId && (madePlan.id === planId || (madePlan.from === planFor?.from && madePlan.to === planFor.to)) ? madePlan : null;
+  const otherFlight = !!madePlan && !!planId && !plan;
   const airframe = offer?.airframes?.find((a) => a.id === draft.simbrief.airframe) ?? null;
   const own = draft.simbrief.typed;
   const untouched = !own.pick && own.registration === null && !own.another;
@@ -157,7 +161,7 @@ export function useFly({ snapshot, lost, start, signIn, checkSessions, checkPlan
 
   // What SimBrief is given as the type: its default, one of its profiles, or an airframe the pilot saved there.
   const aircraftKey = `${type} ${registration}`;
-  const profiles = useProfiles(listCalls, kind === 'simbrief' && simBriefSaved && !plan && typeOk(type) && registrationOk(registration), type, registration);
+  const profiles = useProfiles(listCalls, kind === 'simbrief' && simBriefSaved && !plan && !otherFlight && typeOk(type) && registrationOk(registration), type, registration);
   const pickedProfile = draft.simbrief.profile?.of === aircraftKey ? draft.simbrief.profile.id : null;
   const pickedFrame = airframe && !byPlan ? airframe.id : null;
   const profileId = profileOf(profiles.view, pickedProfile, pickedFrame);
@@ -170,7 +174,7 @@ export function useFly({ snapshot, lost, start, signIn, checkSessions, checkPlan
 
   // The one thing missing, in words; its slot on the pass is the target.
   const missingSlot: 'to' | 'from' | 'aircraft' | 'departure' | 'by' | null =
-    airline ? (!listed ? null : !row ? 'to' : from.length < 4 ? null : !registration ? 'aircraft' : hhmm === null ? 'departure' : null)
+    otherFlight ? null : airline ? (!listed ? null : !row ? 'to' : from.length < 4 ? null : !registration ? 'aircraft' : hhmm === null ? 'departure' : null)
       : from.length < 4 ? 'from'
         : kind === 'free' ? null
           : to.length < 4 ? 'to'
@@ -192,7 +196,7 @@ export function useFly({ snapshot, lost, start, signIn, checkSessions, checkPlan
   const signedOut = sites.find((s): s is SessionSite => !!s && snapshot.sessions?.[s] === 'signedOut') ?? null;
   const bar = barFor({
     scenario, from, to, registration, callsign, books: airline && listed, plans: airline ? listed : !!setup.makePlan, apps: null,
-    missing: same ?? (missingSlot ? `One thing missing: ${missingWords[missingSlot]}` : waitingFrom), setup: needs, signedOut,
+    missing: otherFlight ? "SimBrief's latest plan is for another flight. Choose on its card." : same ?? (missingSlot ? `One thing missing: ${missingWords[missingSlot]}` : waitingFrom), setup: needs, signedOut,
   });
 
   const [busy, setBusy] = useState(false);
@@ -262,7 +266,7 @@ export function useFly({ snapshot, lost, start, signIn, checkSessions, checkPlan
     typedAway();
   };
   const usePlan = (on: boolean) => {
-    setSimBrief({ planId: on ? madePlan!.id : null });
+    setSimBrief({ planId: on ? madePlan!.id : null, planFor: on ? { from: madePlan!.from, to: madePlan!.to } : null });
     typedAway();
     setOpen(null);
     setRefusal(null);
@@ -390,7 +394,7 @@ export function useFly({ snapshot, lost, start, signIn, checkSessions, checkPlan
   const flown = flownMatching(offer?.flown ?? [], { from: filterOf(typing.from), to: filterOf(typing.to) }, placeOf);
   return {
     go, lost, setup, offer, scenario, kind, airline, online, planned, netOf, lacks, identity, lists, listFrom, at, vamsysOut,
-    silent, row, rowFrom, fleet, fleetReads, fleetRefused, fleetEntry, lastFlown, madePlan, plan, airframe, typed, fields, typedType, byPlan, profiles, profileId, profileName, pickProfile, callsignOf, otherAirline,
+    silent, row, rowFrom, fleet, fleetReads, fleetRefused, fleetEntry, lastFlown, madePlan, plan, otherFlight: otherFlight ? { before: planFor ?? null } : null, airframe, typed, fields, typedType, byPlan, profiles, profileId, profileName, pickProfile, callsignOf, otherAirline,
     from, to, fromSays, toSays, offered, stands, same, simElsewhere, registration, type, callsign, departureAt, departure, hhmm, chosen,
     missingSlot, bar, signedOut, disabled, busy, send, sign, wrong, typing, writeFrom, writeTo, open, setOpen,
     listed, cantList, airport, openAirline, waits,
