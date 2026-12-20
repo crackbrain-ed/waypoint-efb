@@ -45,7 +45,24 @@ public static class PageSigns
               return Array.prototype.map.call(b.querySelectorAll('span.text-xs'), function (s) { return String(s.textContent || '').trim().split(/\s+/)[0]; });
             }).filter(function (words) { return words.length === 2; });
             var name = pairs.length === 1 && pairs[0][0] === pairs[0][1] ? pairs[0][0] : '';
-            return /^[A-Za-z]+[0-9]+$/.test(name) && name.length <= 20 ? name : null;
+            return username(name) ? name : null;
+          };
+          var username = function (name) { return /^[A-Za-z]+[0-9]+$/.test(name) && name.length <= 20; };
+
+        """;
+
+    /// <summary>
+    /// vAMSYS's "Virtual Airline Changed" page, as a JavaScript function <c>airlineChanged()</c>: the airline was switched in
+    /// another window. Known by its heading or title on any address; never a sign-in. As seen on 20 December 2026.
+    /// </summary>
+    public const string Changed = """
+          var airlineChanged = function () {
+            if (signIn()) return false;
+            var says = function (text) {
+              var t = String(text || '').replace(/\s+/g, ' ').trim().toLowerCase();
+              return t === 'virtual airline changed' || t === 'you have changed virtual airlines';
+            };
+            return says(document.title) || Array.prototype.some.call(document.querySelectorAll('h1, h2, h3'), function (h) { return says(h.textContent); });
           };
 
         """;

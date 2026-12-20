@@ -22,6 +22,9 @@ public sealed record JumpseatLook(bool Ready, double Origin, string Host, string
     /// <summary>The site's security check stands before the page; nothing on it is read.</summary>
     public static JumpseatLook Checking(Uri address) =>
         new(true, 0, address.Authority, address.AbsolutePath, false, true, false, 0, false, false, null, null, false, false, 0, 0, "", [], null, null, false);
+
+    /// <summary>vAMSYS's "Virtual Airline Changed" page: the airline was switched elsewhere. Nothing is pressed on it.</summary>
+    public bool Changed { get; init; }
 }
 
 /// <summary>
@@ -40,7 +43,7 @@ public static class JumpseatPageScript
           var COST = /\b(costs?|charged?|charges|fees?|prices?|balance|limit(ed|s)?|remaining|per day|points)\b|[$\u20ac\u00a3%]/i;
           var NEVER = /cancel|rebook|pirep|claim|book|create|delete/i;
 
-        """ + PageSigns.Robot + PageSigns.SignIn + PageSigns.Pilot + """
+        """ + PageSigns.Robot + PageSigns.SignIn + PageSigns.Pilot + PageSigns.Changed + """
 
           var tidy = function (text) { return String(text || '').replace(/\s+/g, ' ').trim(); };
           var all = function (root, selector) { return Array.prototype.slice.call(root.querySelectorAll(selector)); };
@@ -214,7 +217,7 @@ public static class JumpseatPageScript
             known: j.known && j.submits.length === 1, at: cut(j.at), chosen: cut(chosen()), search: !!search,
             loading: !!box && lines(box, []).concat(list ? lines(list, []) : []).some(function (t) { return /^(loading|searching)\b/i.test(t); }),
             options: options.length, matches: matching().length, mark: options.length + ':' + hash,
-            messages: messages(), arrived: cut(arrived()), menu: cut(menu()), same: same()
+            messages: messages(), arrived: cut(arrived()), menu: cut(menu()), same: same(), changed: airlineChanged()
           };
         }
         """;
@@ -258,7 +261,11 @@ public static class JumpseatPageScript
                 r.GetProperty("buttons").GetInt32(), Is("box"), Is("known"), Text("at"), Text("chosen"), Is("search"), Is("loading"),
                 r.GetProperty("options").GetInt32(), r.GetProperty("matches").GetInt32(), Text("mark", 40)!,
                 r.GetProperty("messages").EnumerateArray().Take(3).Select(m => m.GetString()!).Select(m => m.Length <= 200 ? m : m[..200]).ToList(),
-                Text("arrived"), Text("menu"), Is("same"));
+                Text("arrived"), Text("menu"), Is("same"))
+            {
+                // Optional: an older answer has none.
+                Changed = r.TryGetProperty("changed", out var c) && c.ValueKind == JsonValueKind.True,
+            };
         }
         // A missing name or another kind of value: the shape is wrong.
         catch (Exception e) when (e is JsonException or InvalidOperationException or KeyNotFoundException or FormatException or NullReferenceException) { return null; }

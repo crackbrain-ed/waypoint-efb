@@ -7,7 +7,7 @@ using WayPoint.Core.Session;
 
 namespace WayPoint.App;
 
-public enum ListsResult { Ok, SetupNeeded, FlightOpen, ListsChanged, NothingToShow, WindowOpen, TooEarly, Jumpseating, JumpseatOpen, NoAirport }
+public enum ListsResult { Ok, SetupNeeded, FlightOpen, ListsChanged, AirlinesChanged, NothingToShow, WindowOpen, TooEarly, Jumpseating, JumpseatOpen, NoAirport }
 
 /// <summary>Wires the reading of the airline's lists to the session's channel. One window per site.</summary>
 public sealed partial class SessionWorker
@@ -92,6 +92,36 @@ public sealed partial class SessionWorker
         _plans!.Lists!.Choose(site, TakeVamsysWindow);
         return result;
     });
+
+    /// <summary>
+    /// Switches vAMSYS to another of the pilot's airlines, as Account or Fly listed it. Refused as any reading is, and when the
+    /// airline is not held as it was shown. The window itself refuses with a booking open.
+    /// </summary>
+    public Task<ListsResult> SwitchAirlineAsync(string id, string name) => Command((s, _) =>
+    {
+        var result = MayRead(s, out var site);
+        if (result != ListsResult.Ok) return result;
+        if (_plans!.Lists is not { } lists || !lists.Holds(id, name)) return ListsResult.AirlinesChanged;
+        var host = site.Start.Host;
+        lists.Switch(site, id, () =>
+        {
+            LeaveAirline(s);
+            TakeVamsysWindow();
+        }, at => _work.Writer.TryWrite((session, _) => Switched(session, host, at)));
+        return result;
+    });
+
+    /// <summary>After a press: the airport the old airline had the pilot at is not this one's, and its events are read again.</summary>
+    private void Switched(FlightSession session, string host, AirlineSwitchAt at)
+    {
+        if (at is not (AirlineSwitchAt.Done or AirlineSwitchAt.NotConfirmed) || _plans is not { } plans) return;
+        if (plans.Setup.Settings.Airline is { } airline && string.Equals(airline.Host, host, StringComparison.OrdinalIgnoreCase))
+        {
+            session.AirlineAirportSeen(null);
+            plans.AirlineAirport?.Save(airline, null);
+        }
+        _eventsDue = true;
+    }
 
     /// <summary>Waiting for the flights to be read first is part of the reading, and so is what they wait for.</summary>
     public WayPoint.Core.Events.AirlineEventsView? EventsView => _plans?.Events?.View is not { } view ? null

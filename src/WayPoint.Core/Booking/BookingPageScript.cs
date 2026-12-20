@@ -14,6 +14,9 @@ public sealed record BookingLook(bool Ready, double Origin, string Path, bool Si
     /// <summary>The site's security check stands before the page; nothing on it is read.</summary>
     public static BookingLook Checking(Uri address) => new(true, 0, address.AbsolutePath, false, false, false, [], 0, false, null, null, null, 0,
         null, null, null, [], null, false, false, 0, [], Robot: true);
+
+    /// <summary>vAMSYS's "Virtual Airline Changed" page: the airline was switched elsewhere. Nothing is pressed on it.</summary>
+    public bool Changed { get; init; }
 }
 
 /// <summary>
@@ -55,9 +58,9 @@ public static class BookingPageScript
             alternate: ['Alternate']
           };
           var HARMLESS = ['No alternate selected'];
-          var NEVER = /cancel|rebook|jumpseat|pirep|claim/i;
+          var NEVER = /cancel|rebook|jumpseat|pirep|claim|\b(un)?star\b|\bregister\b/i;
 
-        """ + PageSigns.Robot + PageSigns.SignIn + PageSigns.Pilot + """
+        """ + PageSigns.Robot + PageSigns.SignIn + PageSigns.Pilot + PageSigns.Changed + """
 
           var tidy = function (text) { return String(text || '').replace(/\s+/g, ' ').trim(); };
           var same = function (text, names) {
@@ -355,6 +358,32 @@ public static class BookingPageScript
               .filter(function (t) { return t && HARMLESS.indexOf(t) < 0; })
               .slice(0, 3).map(function (t) { return t.slice(0, 200); });
           };
+          // The airline choice page: one card per airline of the pilot's, its values in its attributes. The pick is the one
+          // login button of a card that names the card's own id. The star, the wide rows beside it and the partnerships'
+          // Register links are never counted or pressed. Whole or nothing: one card wayPoint can't read and none are.
+          var airlineCards = function () {
+            if (location.pathname.replace(/\/$/, '') !== '/select') return null;
+            var cards = all(document, 'div.card[data-airline-id]');
+            if (!cards.length) return { why: 'noCards' };
+            if (cards.length > 50) return { why: 'badCard' };
+            var found = [], ids = {};
+            for (var i = 0; i < cards.length; i++) {
+              var card = cards[i], id = card.getAttribute('data-airline-id') || '';
+              var name = tidy(card.getAttribute('data-airline-name')), prefix = tidy(card.getAttribute('data-airline-prefix'));
+              var user = tidy(card.getAttribute('data-pilot-username'));
+              if (!/^[A-Za-z0-9-]{1,32}$/.test(id) || ids[id] === true || !name || !prefix || !username(user)) return { why: 'badCard' };
+              ids[id] = true;
+              var logins = all(card, 'button').filter(function (b) { return /^\s*login\(/.test(b.getAttribute('wire:click') || ''); });
+              var named = logins.filter(function (b) {
+                var m = (b.getAttribute('wire:click') || '').match(/^\s*login\(\s*['"]?([A-Za-z0-9-]{1,32})['"]?\s*[,)]/);
+                return !!m && m[1] === id;
+              });
+              var picks = named.filter(function (b) { return !b.hasAttribute('data-star-action') && !b.closest('a'); });
+              if (named.length !== logins.length || picks.length !== 1) return { why: 'noPick' };
+              found.push({ id: id, name: name.slice(0, 60), prefix: prefix.slice(0, 60), pilot: user, button: picks[0] });
+            }
+            return { cards: found };
+          };
           var read = function () {
             var from = field(document, LABELS.from), to = field(document, LABELS.to);
             var picker = combo(LABELS.aircraft), aircraft = field(document, LABELS.aircraft);
@@ -399,6 +428,13 @@ public static class BookingPageScript
 
           if (command.do !== 'look' && command.do !== 'list' && command.do !== 'aircraftList') {
             if (performance.timeOrigin !== command.origin || location.pathname !== command.path) return { done: false };
+            // The airline the pilot picked: the one card with that id, only while its name and code are as they were shown.
+            if (command.do === 'pick') {
+              var held = airlineCards();
+              var hits = held && held.cards ? held.cards.filter(function (c) { return c.id === command.id; }) : [];
+              if (hits.length !== 1 || hits[0].name !== command.name || hits[0].prefix !== command.prefix) return { done: false };
+              return { done: click(hits[0].button, true) };
+            }
             if (command.do === 'dispatch') {
               var rowsFound = matching();
               if (rowsFound.length !== 1) return { done: false };
@@ -471,27 +507,9 @@ public static class BookingPageScript
           var list = rows(), r = read();
           if (command.do === 'list' || command.do === 'aircraftList') {
             var short = function (t) { return t === null ? null : String(t).slice(0, 60); };
-            // The airline choice: the name of the airline the pilot presses is kept in this tab, so it survives the page
-            // that follows. Nothing is pressed here; the pilot does.
-            var CHOSEN = 'waypoint.airline';
-            var choices = null;
-            if (location.pathname.replace(/\/$/, '') === '/select') {
-              var offered = all(document, 'button, a, input[type=submit], [role=button]').filter(function (el) {
-                return seen(el) && nameOf(el) && !NEVER.test(nameOf(el)) && !el.closest('header.app-header');
-              });
-              choices = offered.length;
-              if (!window.__waypointChoice) {
-                window.__waypointChoice = true;
-                document.addEventListener('click', function (e) {
-                  var el = e.target && e.target.closest ? e.target.closest('button, a, input[type=submit], [role=button]') : null;
-                  // The header's button carries the pilot's own name.
-                  var name = el && !el.closest('header.app-header') ? nameOf(el) : '';
-                  try { if (name && !NEVER.test(name)) sessionStorage.setItem(CHOSEN, name.slice(0, 60)); } catch (x) { }
-                }, true);
-              }
-            }
-            var chosen = null;
-            try { chosen = sessionStorage.getItem(CHOSEN); } catch (x) { }
+            // The pilot's airlines, on the choice page only. Nothing is pressed here.
+            var airlines = command.do === 'list' ? airlineCards() : null;
+            if (airlines && airlines.cards) airlines = { cards: airlines.cards.map(function (c) { return { id: c.id, name: c.name, prefix: c.prefix, pilot: c.pilot }; }) };
             var figure = function (names) { return short(valueOf(field(document, names))); };
             var size = pageSizeField();
             var isOpen = command.do === 'list' && bookingOpen(), route = command.do === 'list' ? bookedRoute() : null;
@@ -507,7 +525,7 @@ public static class BookingPageScript
               }),
               from: short(r.from || listFrom()), passengers: figure(LABELS.passengers), level: figure(LABELS.level),
               alternate: figure(LABELS.alternate), aircraft: fleet.slice(0, 301).map(function (t) { return t.slice(0, 60); }),
-              chosen: short(chosen), choices: choices, pilot: command.do === 'list' ? pilot() : null,
+              airlines: airlines, changed: airlineChanged(), pilot: command.do === 'list' ? pilot() : null,
               open: isOpen, listName: isOpen ? short(listName()) : null, bookedFrom: route && route[0], bookedTo: route && route[1]
             };
           }
@@ -525,7 +543,7 @@ public static class BookingPageScript
             callsign: cut(r.callsign), time: cut(r.time),
             timeKind: r.timeKind, zones: zones(r.fields.time),
             network: cut(r.network), networkOffered: !!networkOption(r.fields.network, command.network),
-            readyToDispatch: r.ready, buttons: r.buttons, messages: r.messages, robot: robot()
+            readyToDispatch: r.ready, buttons: r.buttons, messages: r.messages, robot: robot(), changed: airlineChanged()
           };
         }
         """;
@@ -614,7 +632,8 @@ public static class BookingPageScript
                 Bool("networkOffered"), Bool("readyToDispatch"), Count("buttons"),
                 Texts("messages", Long, 3).Where(m => m.Length > 0 && m != "No alternate selected").ToList(), Bool("robot"),
                 Bool("pageSizeOffered"), Text("pageMark") ?? "");
-            return bad ? null : look;
+            // Optional: an older answer has none.
+            return bad ? null : look with { Changed = r.TryGetProperty("changed", out var changed) && changed.ValueKind == JsonValueKind.True };
         }
         catch (Exception e) when (e is JsonException or InvalidOperationException) { return null; }
     }
@@ -635,6 +654,7 @@ public static class BookingPageScript
                 Text(x, "to")!, Text(x, "from"), Text(x, "flight"), Text(x, "operator"), Text(x, "types"), Text(x, "departs"),
                 Text(x, "arrives"), Text(x, "duration"), Text(x, "days"),
                 x.GetProperty("zones").EnumerateArray().Take(6).Select(z => Cut(z.GetString()!, Short)).ToList())).ToList();
+            var (cards, why) = Airlines(r);
             return new(r.GetProperty("ready").GetBoolean(), r.GetProperty("origin").GetDouble(), Cut(r.GetProperty("path").GetString()!, 500),
                 r.GetProperty("signIn").GetBoolean(), r.GetProperty("robot").GetBoolean(), r.GetProperty("listRead").GetBoolean(),
                 r.GetProperty("more").GetBoolean(), r.GetProperty("pageSize").GetBoolean(), Text(r, "mark") ?? "", rows,
@@ -642,10 +662,8 @@ public static class BookingPageScript
                 r.GetProperty("aircraft").EnumerateArray().Take(301).Select(a => Cut(a.GetString()!, Short)).ToList())
             {
                 // Optional: an older answer has none of them.
-                Chosen = r.TryGetProperty("chosen", out var c) && c.ValueKind == JsonValueKind.String && Cut(c.GetString()!, Short).Trim() is { Length: > 0 } name
-                    ? name : null,
-                Choices = r.TryGetProperty("choices", out var n) && n.ValueKind == JsonValueKind.Number && n.TryGetInt32(out var count) && count >= 0
-                    ? count : null,
+                Airlines = cards, AirlinesWhy = why,
+                Changed = r.TryGetProperty("changed", out var changed) && changed.ValueKind == JsonValueKind.True,
                 Pilot = r.TryGetProperty("pilot", out var p) && p.ValueKind == JsonValueKind.String ? p.GetString() : null,
                 BookingOpen = r.TryGetProperty("open", out var open) && open.ValueKind == JsonValueKind.True,
                 ListName = r.TryGetProperty("listName", out var l) && l.ValueKind == JsonValueKind.String && Cut(l.GetString()!, Short).Trim() is { Length: > 0 } leaves
@@ -656,6 +674,42 @@ public static class BookingPageScript
         // A missing name or another kind of value: the shape is wrong.
         catch (Exception e) when (e is JsonException or InvalidOperationException or KeyNotFoundException or NullReferenceException) { return null; }
     }
+
+    /// <summary>Why the airlines can't be told: no card, a card without its values, a card without a known pick, or no choice page.</summary>
+    public static readonly IReadOnlyList<string> AirlineWhys = ["noCards", "badCard", "noPick", "notShown"];
+
+    /// <summary>At most this many airlines are read; more is a page wayPoint does not know.</summary>
+    public const int MostAirlines = 50;
+
+    /// <summary>
+    /// The choice page's airlines: every card, or none and why. A card is taken only whole; the names are cut and cleaned. Absent
+    /// away from the choice page, and in an older answer.
+    /// </summary>
+    private static (IReadOnlyList<Lists.AirlineCard>? Cards, string? Why) Airlines(JsonElement r)
+    {
+        if (!r.TryGetProperty("airlines", out var a) || a.ValueKind != JsonValueKind.Object) return (null, null);
+        if (a.TryGetProperty("why", out var w))
+            return (null, w.ValueKind == JsonValueKind.String && AirlineWhys.Contains(w.GetString()) ? w.GetString() : "badCard");
+        if (!a.TryGetProperty("cards", out var c) || c.ValueKind != JsonValueKind.Array) return (null, "badCard");
+        var items = c.EnumerateArray().ToList();
+        if (items.Count == 0) return (null, "noCards");
+        if (items.Count > MostAirlines) return (null, "badCard");
+        List<Lists.AirlineCard> cards = [];
+        foreach (var x in items)
+        {
+            if (x.ValueKind != JsonValueKind.Object) return (null, "badCard");
+            string? Said(string name) => x.TryGetProperty(name, out var v) && v.ValueKind == JsonValueKind.String ? v.GetString() : null;
+            var (id, name, prefix, pilot) = (Said("id"), Said("name") is { } n ? Cut(n, Short).Trim() : null, Said("prefix") is { } p ? Cut(p, Short).Trim() : null, Said("pilot"));
+            if (id is null || !Lists.AirlineCard.IsId(id) || string.IsNullOrEmpty(name) || string.IsNullOrEmpty(prefix) || pilot is null || !Lists.AirlineCard.IsUsername(pilot))
+                return (null, "badCard");
+            cards.Add(new(id, name, prefix, pilot));
+        }
+        return cards.Select(x => x.Id).Distinct(StringComparer.Ordinal).Count() == cards.Count ? (cards, null) : (null, "badCard");
+    }
+
+    /// <summary>The press on one airline's card: only the card with this id, and only while its name and code are these.</summary>
+    public static string Pick(Lists.AirlineCard card, double origin, string path) =>
+        JsonSerializer.Serialize(new { @do = "pick", origin, path, id = card.Id, name = card.Name, prefix = card.Prefix });
 
     /// <summary>An airport's code as it must be; any other text of the page is none.</summary>
     private static string? Code(JsonElement of, string name) =>
