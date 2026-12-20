@@ -220,6 +220,29 @@ test("the booking and the filing keep the core's words, with the ring only while
   }
 });
 
+test('a plan read behind a window that does not work: the line says the read, not the words from before it', () => {
+  for (const at of ['booked', 'stopped', 'waiting'] as const) {
+    const s = checking('vamsys-window-working', 'checking');
+    Object.assign(s.flight!.asks!.find((a) => a.id === 'makePlan')!, { window: at, line: 'Booked, but the plan is not in SimBrief yet.' });
+    const page = render(s);
+    const found = signs(page);
+    assert.ok(found.length > 0 && found.every((w) => w === plan), `${at}: ${found}`);
+    assert.doesNotMatch(page.text(), /not in SimBrief yet/, at);
+    page.unmount();
+  }
+});
+
+test('a step of wayPoint in Pegasus is no read: the core\'s words, without the ring', () => {
+  for (const id of ['refreshPegasus', 'startPegasus'] as const) {
+    const s = load('vamsys-window-working');
+    s.flight!.asks = [{ ...s.flight!.asks!.find((a) => a.id === 'makePlan')!, id, window: 'working', line: 'These are the words of the core.' }];
+    const page = render(s);
+    assert.match(page.text(), /These are the words of the core/, id);
+    assert.deepEqual(signs(page), [], id);
+    page.unmount();
+  }
+});
+
 test('away from VATSIM: the sign while VATSIM is read for who is online and for the plan, and not after', () => {
   const step = (at: 'checking' | 'lookingForPlan' | 'planUnread' | 'cantTellAtc') => {
     const s = load('vatsim-cruise');

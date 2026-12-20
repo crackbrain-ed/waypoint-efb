@@ -75,8 +75,11 @@ export const PlanAskBar = (input: PlanAskInput) => <AskBar {...usePlanAsk(input)
 export function usePlanAsk({ item, snapshot, busy, lost, post, onCopy, onBring }: PlanAskInput): AskProps {
   const { stop } = useContext(ClosingContext);
   const [opened, setOpened] = useState(false);
-  const ask = item.ask!;
   const { planRead, network, active, values, flow = [], start } = snapshot.flight!;
+  const checking = planRead?.state === 'checking';
+  const planReads = item.ask!.id === 'makePlan' && checking;
+  // Booked, stopped or waiting, the core's line is from before this read.
+  const ask = planReads && item.ask!.window && item.ask!.window !== 'working' ? { ...item.ask!, line: readingWords('plan') } : item.ask!;
   const airline = isAirline(start?.scenario);
   const reads: AskAction[] = planPresses(snapshot, busy, post);
   // Skipping goes on without the filing, the booking or the plan; a flight that is booked only misses its plan.
@@ -88,11 +91,10 @@ export function usePlanAsk({ item, snapshot, busy, lost, post, onCopy, onBring }
   // One filled button, the thing to do now: what the core names, else another try, else the press that reads the plan.
   const next = works ? null : ask.open ? 'open' : ask.canRetry ? 'retry' : 'read';
   const open = (words: string): AskAction => ({ words: ask.open ?? words, primary: next === 'open', icon: 'external', disabled: busy, go: () => post({ type: 'open' }) });
-  const checking = planRead?.state === 'checking';
   const read = (words: string): AskAction => (checking ? readingPress : { words, primary: next === 'read', disabled: busy, go: () => post({ type: 'read' }) });
   const shared = { tool: item.tool, id: 'ask-title', title: item.title, icon: item.icon, tint: item.tint, seen: ask.kind === 'seen',
     // The core's words for the booking, the plan and the filing in wayPoint's window, and for a read of SimBrief: with the ring.
-    reads: (ask.window === 'working' && ask.id !== 'connect') || (ask.id === 'makePlan' && checking) };
+    reads: planReads || (ask.window === 'working' && (ask.id === 'makePlan' || ask.id === 'submitFiling')) };
 
   const run = snapshot.flight!.starting;
   const startRest: AskAction = { words: 'Start the rest', disabled: busy, go: () => post({ type: 'startRest' }) };
