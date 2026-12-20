@@ -43,7 +43,7 @@ public sealed class SiteSessionsHostTests
         await host.Command((_, _) => true);
         Assert.DoesNotContain(pages.Windows, w => w.Fronts > 0);
         await host.Ok("/api/sessions/vatsim/sign-in");
-        Assert.Contains(pages.Windows, w => w.Request.Start.Host == "my.vatsim.net" && !w.Closed && w.Fronts > 0);
+        Assert.Contains(pages.Windows, w => w.Request.Start.AbsolutePath == "/pilots/flightplan" && !w.Closed && w.Fronts > 0);
         // Two names and nothing else: the address is wayPoint's own, never the caller's.
         var open = pages.Windows.Count;
         foreach (var other in new[] { "simbrief", "VATSIM", "0", "my.vatsim.net", "example.com", "https%3A%2F%2Fexample.com" })
