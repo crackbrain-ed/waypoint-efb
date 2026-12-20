@@ -56,6 +56,8 @@ export function runRows(snapshot: Snapshot, queue: AskQueueView, front: string |
   const scenario = flight.start?.scenario;
   const run = flight.starting;
   const chain = chainProgress(snapshot, '');
+  // Connected once, and off again without wayPoint's doing.
+  const off = !!flight.away?.unasked && flight.away.offline;
   const current = queue.current;
   const all = [...(current ? [current] : []), ...queue.later];
   const of = (id: ChainId) => all.find((i) => stepOfAsk(i, scenario) === id) ?? null;
@@ -76,6 +78,7 @@ export function runRows(snapshot: Snapshot, queue: AskQueueView, front: string |
       const tone = failed ? 'failed' : state === 'needs' ? 'needs' : null;
       return { ...base, state, tone, word: !failed && state === 'needs' && !runShort(run) ? 'Needs you' : startWord(run) };
     }
+    if (s.id === 'connect' && off) return { ...base, state: 'needs', tone: 'needs', word: 'Off VATSIM' };
     const ask = item?.ask;
     if (ask?.window === 'limited') return { ...base, state: 'limited', tone: null, word: !open && ask.until ? `Until ${shortTime(ask.until)}Z` : null };
     // What the pilot has to do is told by the ask, not guessed from the step.
@@ -92,7 +95,7 @@ export function runRows(snapshot: Snapshot, queue: AskQueueView, front: string |
     if (own.id === 'jumpseat') rows.unshift(row);
     else rows.push(row);
   }
-  if (!own && chain.every((s) => s.state === 'done' || s.state === 'off'))
+  if (!own && !off && chain.every((s) => s.state === 'done' || s.state === 'off'))
     rows.push({ key: 'all', title: 'Dispatched', state: 'done', mark: null, word: null, tone: 'done', item: null, open: true });
   return { rows, later: all.filter((i) => i !== own && stepOfAsk(i, scenario) === null) };
 }

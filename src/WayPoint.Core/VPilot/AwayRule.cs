@@ -31,7 +31,7 @@ public sealed record AwayPlan(string? From, string? To, string? Alternate, strin
 }
 
 /// <summary>One time away from VATSIM, in the flight's file. Each time is written before what it stands for is done.</summary>
-/// <param name="LeftAt">The pilot's press.</param>
+/// <param name="LeftAt">The pilot's press, or when the connection ended by itself.</param>
 /// <param name="Seen">The plan on the pilot's connection at the press; null when none could be read.</param>
 /// <param name="SeenDiffered">It was not SimBrief's plan any more: somebody had changed it.</param>
 public sealed record AwayRecord(
@@ -51,6 +51,16 @@ public sealed record AwayRecord(
     /// <summary>The pilot opened a page to file it themselves: wayPoint files nothing in this return.</summary>
     public bool ByHand { get; init; }
     public DateTimeOffset? EndedAt { get; init; }
+    /// <summary>The connection ended without wayPoint's doing: the pilot is asked, and no filing goes without a press.</summary>
+    public bool Unasked { get; init; }
+    /// <summary>It ended while wayPoint was closed, or the sim was.</summary>
+    public bool SinceUnknown { get; init; }
+    /// <summary><see cref="Seen"/> was never on a connection wayPoint saw: it is the filing.</summary>
+    public bool SeenFiled { get; init; }
+    /// <summary>The plan it belongs to. Another one picked since makes it out of date.</summary>
+    public string? PlanId { get; init; }
+    /// <summary>"Stay off" came after the connect went out: it may still come.</summary>
+    public bool ConnectMayCome { get; init; }
 
     [JsonIgnore] public bool Over => EndedAt is not null;
     [JsonIgnore] public bool Offline => GoneAt is not null && !Over;
@@ -78,9 +88,11 @@ public enum AwayStep
 /// <param name="Files">wayPoint's filing is asked for: by the pilot, or by two feeds without a plan.</param>
 /// <param name="Over">The plan the pilot chose to file over.</param>
 /// <param name="CanFile">wayPoint may file by itself.</param>
+/// <param name="AskFirst">No press covers a filing in this return.</param>
 public sealed record AwayPlanFacts(
     bool Known, bool WaitedLong, AwayPlan? Attached, bool MissingTwice, bool Prefiled, AwayPlan? Seen, bool SeenDiffered,
-    bool Keep = false, bool Files = false, bool ByHand = false, AwayPlan? Over = null, bool CanFile = true, TimeSpan? SinceFiled = null);
+    bool Keep = false, bool Files = false, bool ByHand = false, AwayPlan? Over = null, bool CanFile = true, TimeSpan? SinceFiled = null,
+    bool AskFirst = false);
 
 /// <summary>The decisions of "Step away" and "I'm back". Pure.</summary>
 public static class AwayRule
@@ -126,6 +138,6 @@ public static class AwayRule
         if (f.Prefiled) return AwayStep.PlanWaits;
         if (filing is not null) return AwayStep.Filing;
         if (!f.MissingTwice || f.ByHand) return AwayStep.LookingForPlan;
-        return !f.CanFile ? AwayStep.PlanByHand : f.SeenDiffered ? AwayStep.PlanGone : AwayStep.Filing;
+        return !f.CanFile ? AwayStep.PlanByHand : f.SeenDiffered || f.AskFirst ? AwayStep.PlanGone : AwayStep.Filing;
     }
 }

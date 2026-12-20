@@ -30,6 +30,10 @@ public sealed class FixtureVatsimSource(
     /// </summary>
     public Func<string, (bool Waits, DateTimeOffset? At)>? Step { get; set; }
 
+    /// <summary>The feed's file in place of the script's, or <see cref="NoFeed"/>; null for the script's.</summary>
+    public Func<string?>? FeedInstead { get; set; }
+    public const string NoFeed = "timeout";
+
     private static readonly TimeSpan AfterStep = TimeSpan.FromSeconds(5);
 
     /// <summary>A Start was taken: the script begins again.</summary>
@@ -138,8 +142,10 @@ public sealed class FixtureVatsimSource(
                 }
                 if (line is { } at && at.TryGetProperty("answer", out var answer))
                     return new VatsimRead<T>.NoAnswer(answer.GetString() == "403" ? NoAnswerReason.Refused : NoAnswerReason.Timeout);
-                var body = line is { } held && held.TryGetProperty(kind, out var file)
-                    ? File.ReadAllText(Path.Combine(folder, file.GetString()!)) : absent;
+                var instead = kind == "feed" ? FeedInstead?.Invoke() : null;
+                if (instead == NoFeed) return new VatsimRead<T>.NoAnswer(NoAnswerReason.Timeout);
+                var body = instead is not null ? File.ReadAllText(Path.Combine(folder, instead))
+                    : line is { } held && held.TryGetProperty(kind, out var file) ? File.ReadAllText(Path.Combine(folder, file.GetString()!)) : absent;
                 if (body is null) return new VatsimRead<T>.NoAnswer(NoAnswerReason.Unreachable);
                 // Never earlier than the script's own time: the invented plans are dated into the replay, after a quick press.
                 if (Step?.Invoke("filed") is { Waits: true, At: { } pressed })
