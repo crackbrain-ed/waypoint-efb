@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { after, test } from 'node:test';
 import { debriefText } from './debrief.ts';
+import { answers } from './insightsHome.ts';
 import { levelLines } from './profile.ts';
 import { act, close, render } from './testing/dom.ts';
 import { load, loadDebrief } from './testing/snapshots.ts';
@@ -192,4 +193,36 @@ test('the level lines are on the scale of the flown line, and none below the fie
   assert.deepEqual(levelLines(12000).map((l) => l.name), ['FL200', 'FL300', 'FL380']);
   const [low, next] = levelLines(0);
   assert.ok(next.y < low.y);
+});
+
+test('the stand, the debrief and the Insights home say the same of one flight, and judge no landing', async () => {
+  const cases: [number | null, string | null, string | null][] = [
+    [150, 'Landing in your band.', 'Stable at 1,000 ft.'],
+    [420, 'Landing outside your band.', 'Not yet stable at 1,000 ft: speed moved by 9 kt.'],
+    [null, null, null],
+  ];
+  for (const [rate, landing, stable] of cases) {
+    const debrief = loadDebrief('scored');
+    debrief.metrics['landing.rate'].value = rate;
+    debrief.figures.touchdown = rate === null ? null : { ...debrief.figures.touchdown!, rateFpm: rate };
+    debrief.words = { ...debrief.words!, landing, stable };
+    const line = (id: string, text: string | null) => (text ? [{ id, text, before: null, strong: null, warn: false }] : []);
+    debrief.summary = { ...debrief.summary!, lines: [...line('landing', landing), ...line('stable', stable)] };
+    const stand = load('on-stand');
+    stand.flight!.id = debrief.id;
+    stand.flight!.brief = debrief.summary;
+    const page = render(stand, { debrief: async () => debrief });
+    const onStand = page.app.textContent!;
+    for (const text of [landing, stable]) if (text) assert.ok(onStand.includes(text), `stand: ${text}`);
+    page.click(page.button('Open the debrief'));
+    await act(async () => {});
+    const open = page.app.textContent!;
+    if (stable) assert.ok(open.includes(stable), `debrief: ${stable}`);
+    const home = answers(debrief)[0];
+    assert.equal(home.flag, landing && landing.slice('Landing '.length, -1));
+    const marks = page.all('.wp-band-mark').map((e) => e.textContent!).join(' ');
+    if (rate !== null) assert.match(marks, rate === 150 ? /in your band/i : /outside your band|above your band/i);
+    for (const said of [onStand, marks, home.flag ?? home.none]) assert.doesNotMatch(said, /\b(soft|firm|hard|normal) ?(landing)?\b|\bgood landing\b/i);
+    page.unmount();
+  }
 });
