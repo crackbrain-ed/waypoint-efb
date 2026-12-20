@@ -21,7 +21,7 @@ import { dispatching, passShown } from '../flyModel.ts';
 import { DispatchRun } from './DispatchRun.tsx';
 import { PlacesContext } from './NavRail.tsx';
 import { ActionBar } from './ActionBar.tsx';
-import { CancelDialog } from './CancelDialog.tsx';
+import { CancelDialog, EndNowDialog } from './CancelDialog.tsx';
 import { Ahead } from './Ahead.tsx';
 import { AlsoList } from './AlsoList.tsx';
 import { Banner } from './Banner.tsx';
@@ -73,12 +73,18 @@ export function FlightScreen({ snapshot, lost, answer, cancel, onDebrief, plan }
   const waiting = !!interruption?.resumeWaiting;
   // "Cancel this flight?" is held by flight, and is gone for good once that flight can't be cancelled.
   const cancellable = snapshot?.flight?.canCancel ? snapshot.flight.id : null;
+  // The other way out of an open flight. Its dialog stays while the flight is open, whichever of the two is offered by then.
+  const openFlight = snapshot?.flight?.status === 'open' ? snapshot.flight.id : null;
+  const endable = cancellable ? null : openFlight;
+  const [ending, setEnding] = useState<string | null>(null);
+  if (ending && ending !== openFlight) setEnding(null);
+  const endOpen = !!ending && ending === openFlight;
   const [cancelling, setCancelling] = useState<string | null>(null);
   const [cancelBusy, setCancelBusy] = useState(false);
   const [cancelRefused, setCancelRefused] = useState<{ flightId: string; words: string } | null>(null);
   if (cancelling && cancelling !== cancellable) setCancelling(null);
   const cancelOpen = !!cancelling && cancelling === cancellable;
-  const asking = (!!interruption && (!waiting || confirm)) || cancelOpen;
+  const asking = (!!interruption && (!waiting || confirm)) || cancelOpen || endOpen;
   const own = answering?.key === question ? answering : { busy: false, error: null };
   // Nothing is answered while the core can't be heard: what an answer does may have changed.
   const state = { busy: own.busy || lost, error: own.error };
@@ -86,30 +92,34 @@ export function FlightScreen({ snapshot, lost, answer, cancel, onDebrief, plan }
   // The countdown closes an open sheet as it begins, as a question does: its button must not be left behind one.
   const { popups, sheet, openSheet, closeSheet, returnFocus } = usePopups(app, asking, !!countdown, { pinned: !!probe?.pinned, hide: () => setProbe(null) });
   // The menu goes with the item, or a bar that keeps More would leave it open with other items.
-  const couldCancel = useRef(false);
+  const couldCancel = useRef<string | null>(null);
   useLayoutEffect(() => {
-    if (couldCancel.current && !cancellable && popups.open === 'more') popups.close();
-    couldCancel.current = !!cancellable;
+    const offered = cancellable ? 'cancel' : endable ? 'end' : null;
+    if (couldCancel.current && couldCancel.current !== offered && popups.open === 'more') popups.close();
+    couldCancel.current = offered;
   });
 
   const askCancel = () => {
     // The menu goes here: during a countdown `asking` is already true and doesn't close it again.
     popups.close();
     setCancelRefused(null);
-    setCancelling(cancellable);
+    if (cancellable) setCancelling(cancellable);
+    else setEnding(endable);
   };
   const keepFlight = () => {
     setCancelRefused(null);
     returnFocus(app.current?.querySelector<HTMLElement>('[aria-controls="more"]') ?? null);
     setCancelling(null);
+    setEnding(null);
   };
   const sendCancel = async () => {
-    const flightId = cancelling!;
+    const flightId = (cancelling ?? ending)!;
     setCancelBusy(true);
     setCancelRefused(null);
     try {
-      await cancel(flightId);
+      await (cancelling ? cancel(flightId) : plan(flightId, { type: 'endNow' }));
       setCancelling(null);
+      setEnding(null);
     } catch (e) {
       setCancelRefused({ flightId, words: (e as Error).message });
     }
@@ -243,7 +253,7 @@ export function FlightScreen({ snapshot, lost, answer, cancel, onDebrief, plan }
     ? <AwayAsk bar={away} busy={pressing || lost} post={(what) => void post(what)} onCopy={(text) => void copyText(text)} /> : null;
   // A refused cancel is told in its dialog; on the page once the dialog has gone. One refusal at most, so the other
   // banner slot stays for what wayPoint has to say.
-  const told = [refused, cancelOpen ? null : cancelRefused]
+  const told = [refused, cancelOpen || endOpen ? null : cancelRefused]
     .filter((r) => r && r.flightId === snapshot?.flight?.id)
     .slice(0, 1)
     .map((r) => ({ tone: 'needs-you' as const, icon: 'needs-you', title: r!.words, body: '' }));
@@ -269,7 +279,7 @@ export function FlightScreen({ snapshot, lost, answer, cancel, onDebrief, plan }
           onTrack={snapshot?.flight?.network?.canTrack && !lost ? () => { if (!pressing) void post({ type: 'track' }); } : undefined} />
         {snapshot && screen && !dispatch && (
           <ActionBar screen={screen} asks={{ bar: askBar ?? awayAsk, queue: queue && !interruption ? <AskQueue queue={queue} onBring={setFront} /> : null }} onRecord={(from) => openSheet('record', from)}
-            onCancel={cancellable ? askCancel : null} said={away?.quiet ? { icon: 'globe', text: away.line } : null}
+            onCancel={cancellable ? askCancel : null} onEnd={endable && !lost ? askCancel : null} said={away?.quiet ? { icon: 'globe', text: away.line } : null}
             onLeave={snapshot.flight?.canStepAway && !lost ? () => { if (!pressing) void post({ type: 'away', press: 'leave' }); } : null}
             interruptedAt={interruption && !waiting ? formatTime(interruption.at) : null}
             waiting={waiting ? { disabled: state.busy, onEnd: () => ask(question), onCopy: lastPosition(snapshot) ? copy : null, error: state.error } : null} />
@@ -284,7 +294,7 @@ export function FlightScreen({ snapshot, lost, answer, cancel, onDebrief, plan }
               {screen.section?.kind === 'differ' && section}
               {atc}
               <DispatchRun snapshot={snapshot} busy={pressing || lost} lost={lost} queue={queue!} front={front} onFront={setFront} post={(what) => void post(what)}
-                onCopy={(text) => void copyText(text)} onStop={cancellable && !lost ? askCancel : null} onRecord={(from) => openSheet('record', from)}
+                onCopy={(text) => void copyText(text)} onStop={openFlight && !lost ? askCancel : null} onRecord={(from) => openSheet('record', from)}
                 onFlows={() => go('flows')} onDismissSim={() => { if (asked) dismiss(asked.flightId); }} />
             </div>
           )}
@@ -294,7 +304,7 @@ export function FlightScreen({ snapshot, lost, answer, cancel, onDebrief, plan }
                 <h1 className="wp-visually-hidden" tabIndex={-1}>{screen.title}</h1>
                 {screen.stage === 'resume' ? <ResumeBoard snapshot={snapshot} /> : (
                   <>
-                    {passShown(snapshot) && <DispatchPass snapshot={snapshot} busy={pressing || lost} post={(what) => void post(what)} onStop={cancellable && !lost ? askCancel : null} />}
+                    {passShown(snapshot) && <DispatchPass snapshot={snapshot} busy={pressing || lost} post={(what) => void post(what)} onStop={openFlight && !lost ? askCancel : null} />}
                     <NowBand vitals={screen.vitals} />
                     {runShown(snapshot.flight?.starting) && (
                       <StartingRun snapshot={snapshot} disabled={pressing || lost} press={(type) => void post({ type })} />
@@ -320,7 +330,8 @@ export function FlightScreen({ snapshot, lost, answer, cancel, onDebrief, plan }
             {sheet === 'record' && <div className="wp-dialog-backdrop" onClick={closeSheet} />}
             <RecordSheet snapshot={snapshot} open={sheet === 'record'} onClose={closeSheet} countdown={countdown} refused={keepRefused} />
             {cancelOpen && <CancelDialog planned={hasPlan(snapshot.flight?.start?.scenario)} answering={{ busy: cancelBusy || lost, error: cancelRefused?.words ?? null }} countdown={countdown} refused={keepRefused} onKeep={keepFlight} onCancel={() => void sendCancel()} />}
-            {!cancelOpen && asking && (confirm
+            {endOpen && <EndNowDialog since={formatTime(snapshot.flight!.startedAt)} answering={{ busy: cancelBusy || lost, error: cancelRefused?.words ?? null }} countdown={countdown} refused={keepRefused} onKeep={keepFlight} onEnd={() => void sendCancel()} />}
+            {!cancelOpen && !endOpen && asking && (confirm
               ? <EndConfirm key={`confirm ${question}`} snapshot={snapshot} answering={state} countdown={countdown} refused={keepRefused}
                 onKeep={() => ask(null)} onEnd={() => send('end')} />
               : <RecoveryDialog key={question} snapshot={snapshot} answering={state} countdown={countdown} refused={keepRefused}

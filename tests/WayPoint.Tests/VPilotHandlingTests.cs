@@ -100,7 +100,6 @@ public sealed class VPilotHandlingTests
 
     [Theory]
     [InlineData(VPilotAnswer.AlreadyConnected, "already connected")]
-    [InlineData(VPilotAnswer.SimNotReady, "isn't ready")]
     [InlineData(VPilotAnswer.Failed, "could not connect")]
     [InlineData(VPilotAnswer.NoAnswer, "did not answer")]
     public void A_refusal_or_silence_is_said_and_nothing_is_tried_again(VPilotAnswer answer, string said)
@@ -204,11 +203,13 @@ public sealed class VPilotHandlingTests
     [Fact]
     public void A_connect_held_back_because_the_aircraft_may_have_left_its_stand_says_so()
     {
-        const string line = "wayPoint can't tell that the aircraft is still on its stand, so it does not connect for you. Connect in vPilot.";
+        const string line = "The flight has left its stand, so wayPoint does not connect for you. Connect in vPilot.";
         Look(Ready());
         Assert.NotEqual(line, _handling.Words.Connect);
         Look(Ready() with { BeforeOffBlocks = false });
         Assert.Equal(line, _handling.Words.Connect);
+        Look(Ready() with { BeforeOffBlocks = false, LostSight = true });
+        Assert.StartsWith("MSFS loaded the flight again or wayPoint lost sight of the aircraft", _handling.Words.Connect);
         Look(Ready() with { BeforeOffBlocks = false, Link = On });
         Assert.Null(_handling.Words.Connect);
         var used = new VPilotHandling("f", true, false);

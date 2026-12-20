@@ -67,6 +67,16 @@ public class ToastTests
     }
 
     [Fact]
+    public void What_wayPoint_does_itself_is_not_told_until_the_pilot_must_act()
+    {
+        var (rules, sent) = Started(Quiet());
+        Apply(rules.Look(Connect(a => a["window"] = "working"), AllOn, inFront: false), sent);
+        Assert.Empty(sent.Shown);
+        Apply(rules.Look(Connect(), AllOn, inFront: false), sent);
+        Assert.Single(sent.Shown);
+    }
+
+    [Fact]
     public void An_ask_only_the_pilot_can_answer_is_told_with_its_title_and_Open_wayPoint()
     {
         var (rules, sent) = Started(Quiet());

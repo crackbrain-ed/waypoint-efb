@@ -12,7 +12,7 @@ public interface IResetCopyPlace
 public sealed class ResetService(IDataReset reset, IResetCopyPlace place, Func<bool> flightOpen, Action restart, Action<string> log)
 {
     public const string EraseWord = "erase";
-    public const string FlightOpenReason = "Reset is off during a flight. Finish or cancel the flight first.";
+    public const string FlightOpenReason = "Reset is off during a flight. Finish it, or end it on Fly, under More.";
 
     public sealed record View(bool Allowed, string? Reason, ResetOutline Settings, ResetOutline Everything, string EraseWord);
 

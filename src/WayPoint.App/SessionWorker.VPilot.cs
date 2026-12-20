@@ -120,6 +120,9 @@ public sealed partial class SessionWorker
     public Task<(CommandResult Result, Snapshot Snapshot)> ConnectAnywayAsync(string id) =>
         Command((s, _) => s.ConnectAnyway(id));
 
+    /// <summary>"Try again", after vPilot refused to connect.</summary>
+    public Task<(CommandResult Result, Snapshot Snapshot)> ConnectAgainAsync(string id) => Command((s, _) => s.ConnectAgain(id));
+
     /// <summary>A press in the bar of a time away. What it asks of vPilot goes at once, in a turn of its own.</summary>
     public async Task<(CommandResult Result, Snapshot Snapshot)> AwayAsync(string id, AwayPress press)
     {

@@ -32,12 +32,12 @@ public sealed partial class FlightSession
     }
 
     private VPilotShown? VPilotSaid(string flightId) => Settings.ConnectForMe && _vpilot is { } h && h.FlightId == flightId
-        ? new(h.Counting, h.Words, h.HoldsDisconnect, h.Held) : null;
+        ? new(h.Counting, h.Words, h.HoldsDisconnect, h.Held, h.CanAgain) : null;
 
     /// <summary>The plan's callsign while another pilot is online with it, and wayPoint has not asked vPilot yet.</summary>
     private string? TakenCallsign(StoredFlight flight, PlanFlow plan, DateTimeOffset now) =>
         plan.Picked?.Callsign is { } callsign && Network?.Use(callsign, now) == CallsignUse.Taken && !VPilotHandling.Ours(_link, callsign)
-        && !(_vpilot is { } h && h.FlightId == flight.Id && (h.ConnectUsed || h.Anyway)) ? callsign : null;
+        && !(_vpilot is { } h && h.FlightId == flight.Id && (h.ConnectUsed && !h.AsksAgain || h.Anyway)) ? callsign : null;
 
     /// <summary>The sim's word now, where a flight is loaded and not just being loaded.</summary>
     private SimSample? LoadedSample(DateTimeOffset now) =>
@@ -61,7 +61,10 @@ public sealed partial class FlightSession
             flight.Status == FlightStatus.Completed && flight.Id != _doneId,
             loaded && FlightPresence.ParkedEnginesOff(sample!, _enginesRead),
             screenSeen, plan.StateOf(AskId.Connect) is not (null or "open"), plan.StateOf(AskId.Disconnect) is not (null or "open"),
-            Network?.Use(picked?.Callsign, now) ?? CallsignUse.CantTell);
+            Network?.Use(picked?.Callsign, now) ?? CallsignUse.CantTell)
+        {
+            SimPaused = StateAt(now) == SimState.Paused, LostSight = flight.State.MovedUnseen,
+        };
     }
 
     /// <summary>
@@ -73,11 +76,13 @@ public sealed partial class FlightSession
         _link = link;
         // vPilot closed ends the connection too.
         if (_stillConnected is { } still && (link is VPilotState.None || Ended(link, still))) _stillConnected = null;
+        if (_connectsYet is { } late && VPilotHandling.Ours(link, late)) (_stillConnected, _connectsYet) = (late, null);
         FollowAtc(link, now);
         if (AwayTurn(link, now) is { } asked) return (_flight!.Id, asked);
         if (Connecting() is not { } handling || Plan is not { } plan || _flight is not { } flight)
         {
-            if (_vpilot is { Counting: not null } dropped)
+            // The switch went off: an ask raised for the countdown, or for what cut it, goes.
+            if (_vpilot is { } dropped)
             {
                 dropped.Drop();
                 if (dropped.FlightId == Plan?.FlightId) Plan.WithdrawVPilot(!dropped.ConnectUsed, !dropped.DisconnectUsed);
@@ -105,7 +110,7 @@ public sealed partial class FlightSession
         plan.VPilot = VPilotSaid(handling.FlightId);
         var connected = facts.Link is VPilotState.Connected || facts.OnlineInFeed;
         if (handling.Counting is { } c) plan.RaiseVPilot(c.Connect, now);
-        else if (handling.Held) plan.RaiseVPilot(true, now);
+        else if (handling.Held || handling.Waits) plan.RaiseVPilot(true, now);
         else if (handling.ConnectUsed && !connected && facts.BeforeOffBlocks) plan.RaiseVPilot(true, now);
         else plan.WithdrawVPilot(!handling.ConnectUsed, !handling.DisconnectUsed);
         Apply(handling.Disconnected ? plan.VPilotDisconnected(now) : PlanEffects.None, now);
@@ -169,6 +174,14 @@ public sealed partial class FlightSession
     public CommandResult ConnectAnyway(string id)
     {
         if (_flight?.Id != id || Connecting() is not { } handling || Plan is not { } plan || !handling.ConnectAnyway()) return CommandResult.VPilotOver;
+        plan.VPilot = VPilotSaid(id);
+        return CommandResult.Ok;
+    }
+
+    /// <summary>"Try again", after vPilot refused to connect.</summary>
+    public CommandResult ConnectAgain(string id)
+    {
+        if (_flight?.Id != id || Connecting() is not { } handling || Plan is not { } plan || !handling.Again()) return CommandResult.VPilotOver;
         plan.VPilot = VPilotSaid(id);
         return CommandResult.Ok;
     }

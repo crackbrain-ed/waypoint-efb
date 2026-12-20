@@ -11,17 +11,29 @@ namespace WayPoint.Core.VPilot;
 public sealed record VPilotFacts(
     bool On, VPilotState Link, bool FilingAgrees, string? Callsign, string? Type, bool OnlineInFeed, bool SimRunning,
     bool AtOrigin, bool OnGround, bool BeforeOffBlocks, bool OnStand, bool ParkedEnginesOff, bool ScreenSeen,
-    bool ConnectSkipped, bool DisconnectSkipped = false, CallsignUse Use = CallsignUse.Free);
+    bool ConnectSkipped, bool DisconnectSkipped = false, CallsignUse Use = CallsignUse.Free)
+{
+    /// <summary>The sim is there and paused.</summary>
+    public bool SimPaused { get; init; }
+    /// <summary>The flight in the sim was replaced, or the aircraft was out of sight and not seen to have stayed.</summary>
+    public bool LostSight { get; init; }
+}
 
 /// <summary>A countdown that can be stopped.</summary>
 public sealed record VPilotCountdown(bool Connect, int Round, int SecondsLeft, string Callsign);
 
 /// <summary>What the two asks say instead of their own lines; null keeps them.</summary>
-public sealed record VPilotWords(string? Connect, string? Disconnect);
+public sealed record VPilotWords(string? Connect, string? Disconnect)
+{
+    /// <summary>Instead of the connect ask's own title, which would tell the pilot to do what wayPoint is about to.</summary>
+    public string? ConnectTitle { get; init; }
+    /// <summary>wayPoint is at the connect: the pilot has nothing to do in vPilot.</summary>
+    public bool ConnectWorks { get; init; }
+}
 
 /// <summary>
-/// wayPoint's one connect and one disconnect of a flight: a countdown the pilot can stop, then one command. A step is used
-/// once it is sent or stopped, and is never tried again.
+/// wayPoint's connect and disconnect of a flight: a countdown the pilot can stop, then one command. A step is used once it
+/// is sent or stopped. Only a connect that vPilot itself refused is asked for again: no answer may have been a connect.
 /// </summary>
 public sealed class VPilotHandling(string flightId, bool connectUsed, bool disconnectUsed)
 {
@@ -31,6 +43,10 @@ public sealed class VPilotHandling(string flightId, bool connectUsed, bool disco
     public static readonly TimeSpan AnswerLimit = TimeSpan.FromSeconds(5);
     public static readonly TimeSpan EventLimit = TimeSpan.FromSeconds(30);
     public static readonly TimeSpan FeedLimit = TimeSpan.FromMinutes(3);
+    /// <summary>From "the sim isn't ready" to the next countdown.</summary>
+    public static readonly TimeSpan RetryAfter = TimeSpan.FromSeconds(30);
+    /// <summary>How often wayPoint asks by itself while the sim isn't ready.</summary>
+    public const int MaxAsks = 4;
 
     private enum End { None, Sent, Connected, Stopped, AlreadyConnected, SimNotReady, Failed, NoAnswer, NoEvent, NoFeed, NotRecorded }
 
@@ -45,6 +61,15 @@ public sealed class VPilotHandling(string flightId, bool connectUsed, bool disco
     private TimeSpan _sentAt;
     private int _round;
     private VPilotFacts? _facts;
+    private TimeSpan _lookedAt;
+    /// <summary>The connects sent in this run of the program.</summary>
+    private int _asks;
+    /// <summary>The first look after vPilot refused.</summary>
+    private TimeSpan? _refusedAt;
+    /// <summary>The pilot pressed "Try again" after a refusal.</summary>
+    private bool _again;
+    /// <summary>A connect countdown was cut by a condition that no longer holds.</summary>
+    private bool _cut;
 
     public string FlightId => flightId;
 
@@ -63,6 +88,45 @@ public sealed class VPilotHandling(string flightId, bool connectUsed, bool disco
     /// <summary>Only another pilot's use of the callsign keeps the countdown from starting.</summary>
     public bool Held => _facts is { Use: CallsignUse.Taken } f && !Anyway && _counting is null && Ready(f with { Use = CallsignUse.Free }, true);
 
+    /// <summary>A connect is out, or may be: vPilot may still say that it connected.</summary>
+    public bool MayStillConnect => _connect.End is End.Sent or End.NoAnswer or End.NoEvent;
+
+    private bool Refused => _connect.End is End.SimNotReady or End.Failed;
+
+    /// <summary>wayPoint asks vPilot once more, now or after its wait.</summary>
+    public bool AsksAgain => _again || (_connect.End == End.SimNotReady && _asks < MaxAsks);
+
+    private int RetryIn => _again || _refusedAt is not { } since ? 0
+        : Math.Max(0, (int)Math.Ceiling((RetryAfter - (_lookedAt - since)).TotalSeconds));
+
+    /// <summary>A command is left: the first, one that is due after a refusal, or the one the pilot pressed for.</summary>
+    private bool MayAsk => !_connect.Used || _again || (AsksAgain && _refusedAt is not null && RetryIn == 0);
+
+    /// <summary>"Try again" would ask vPilot once more.</summary>
+    public bool CanAgain => Refused && !AsksAgain && _counting is null && _facts is { } f && MayConnect(f);
+
+    /// <summary>What no waiting brings back holds: nobody is connected, and the flight has not left its stand.</summary>
+    private static bool MayConnect(VPilotFacts f) =>
+        f is { On: true, Link: VPilotState.Disconnected, OnlineInFeed: false, BeforeOffBlocks: true, ConnectSkipped: false };
+
+    /// <summary>The pilot's press after a refusal: one more command, after the same countdown.</summary>
+    public bool Again() => CanAgain && (_again = true);
+
+    /// <summary>The countdown was cut, and wayPoint connects once what cut it is over.</summary>
+    public bool Waits => _cut && _counting is null && MayAsk && _facts is { } f && MayConnect(f) && WaitLine(f) is not null;
+
+    /// <summary>What ends without the pilot says so.</summary>
+    private static bool EndsByItself(VPilotFacts f) => WaitLine(f)?.EndsWith(NothingToPress, StringComparison.Ordinal) != false;
+
+    private const string NothingToPress = " Nothing to press.";
+
+    private static string? WaitLine(VPilotFacts f) =>
+        f.SimPaused ? "Waiting for the sim to be unpaused. Then wayPoint connects vPilot."
+        : !f.SimRunning ? "Waiting for MSFS. Then wayPoint connects vPilot. Nothing to press."
+        : !f.AtOrigin || !f.OnGround ? "Waiting for the aircraft to stand at its departure airport. Then wayPoint connects vPilot."
+        : !f.FilingAgrees ? "VATSIM doesn't show a filing that matches your plan. wayPoint connects vPilot once it does."
+        : !f.ScreenSeen ? "wayPoint waits for an open, unlocked screen before it connects." : null;
+
     /// <summary>False when nothing is held back, and no countdown began meanwhile.</summary>
     public bool ConnectAnyway()
     {
@@ -80,30 +144,32 @@ public sealed class VPilotHandling(string flightId, bool connectUsed, bool disco
     {
         if (!f.On || !f.ScreenSeen || !VPilotProtocol.IsCallsign(f.Callsign)) return false;
         if (!connect) return !_disconnect.Used && !f.DisconnectSkipped && f.OnStand && f.ParkedEnginesOff && Ours(f.Link, f.Callsign);
-        return !_connect.Used && f.Link is VPilotState.Disconnected && !f.ConnectSkipped && f.FilingAgrees && VPilotProtocol.IsType(f.Type)
+        return MayAsk && f.Link is VPilotState.Disconnected && !f.ConnectSkipped && f.FilingAgrees && VPilotProtocol.IsType(f.Type)
             && (f.Use != CallsignUse.Taken || Anyway) && !f.OnlineInFeed && f.SimRunning && f.AtOrigin && f.OnGround && f.BeforeOffBlocks;
     }
 
     /// <summary>One look. A command comes back once, at a countdown's end: the caller saves it, then sends it.</summary>
     public VPilotCommand? Step(VPilotFacts facts, TimeSpan at)
     {
-        _facts = facts;
+        (_facts, _lookedAt) = (facts, at);
         Follow(facts, at);
         if (_counting is { } c)
         {
             // Lost while counting: nothing is sent, and it starts again in full.
-            if (!Ready(facts, c.Connect)) { _counting = null; return null; }
+            if (!Ready(facts, c.Connect)) { (_counting, _cut) = (null, c.Connect); return null; }
             var step = at - c.LookedAt;
             var counted = c.Counted + (step < TimeSpan.Zero ? TimeSpan.Zero : step > LongestLook ? LongestLook : step);
             if (counted < Countdown) { _counting = c with { Counted = counted, LookedAt = at }; return null; }
             _counting = null;
             var state = c.Connect ? _connect : _disconnect;
             (state.Used, state.End, _sentAt) = (true, End.Sent, at);
+            if (c.Connect) (_asks, _refusedAt, _again) = (_asks + 1, null, false);
             return new(c.Connect, c.Connect ? c.Callsign : null, c.Connect ? facts.Type : null);
         }
         bool? next = Ready(facts, true) ? true : Ready(facts, false) ? false : null;
         if (next is not { } connect) return null;
         _round++;
+        if (connect) _cut = false;
         _counting = (connect, TimeSpan.Zero, at, facts.Callsign!.ToUpperInvariant());
         return null;
     }
@@ -113,6 +179,13 @@ public sealed class VPilotHandling(string flightId, bool connectUsed, bool disco
     {
         if (_connect.Used && _connect.End is End.Sent or End.NoEvent or End.NoAnswer && Ours(f.Link, f.Callsign))
             (_connect.End, _sentAt) = (End.Connected, at);
+        if (Refused)
+        {
+            _refusedAt ??= at;
+            if (Ours(f.Link, f.Callsign)) (_connect.End, _sentAt, _again) = (End.Connected, at, false);
+            // The pilot connected, answered the ask or left the stand: wayPoint never asks again, whatever comes after.
+            else if (f.Link is VPilotState.Connected || f.OnlineInFeed || f.ConnectSkipped || !f.BeforeOffBlocks) (_connect.End, _again) = (End.None, false);
+        }
         if (_disconnect.Used && _disconnect.End is End.Sent or End.NoEvent or End.NoAnswer && f.Link is VPilotState.Disconnected)
         {
             _disconnect.End = End.None;
@@ -161,10 +234,16 @@ public sealed class VPilotHandling(string flightId, bool connectUsed, bool disco
         _counting = null;
         var state = c.Connect ? _connect : _disconnect;
         (state.Used, state.End) = (true, End.Stopped);
+        if (c.Connect) (_cut, _again) = (false, false);
         return true;
     }
 
-    public VPilotWords Words => _facts is { On: true } f ? new(ConnectLine(f), DisconnectLine(f)) : new(null, null);
+    public VPilotWords Words => _facts is { On: true } f ? new(ConnectLine(f), DisconnectLine(f))
+        {
+            ConnectTitle = _counting is null && (Waits || (Refused && AsksAgain && MayConnect(f))) ? "wayPoint connects vPilot" : null,
+            ConnectWorks = _counting is { Connect: true } || _connect.End is End.Sent or End.Connected || (Waits && EndsByItself(f))
+                || (Refused && AsksAgain && MayConnect(f) && (RetryIn > 0 || EndsByItself(f))),
+        } : new(null, null);
 
     public const string NoEventLine = "vPilot did not say it connected: look in vPilot.";
 
@@ -195,10 +274,14 @@ public sealed class VPilotHandling(string flightId, bool connectUsed, bool disco
             case End.Connected: return "vPilot is connected: waiting for VATSIM to show you.";
             case End.Stopped: return "Stopped. Connect in vPilot with this callsign and type.";
             case End.AlreadyConnected: return AnswerLine(VPilotAnswer.AlreadyConnected);
-            case End.SimNotReady: return AnswerLine(VPilotAnswer.SimNotReady);
-            case End.Failed: return AnswerLine(VPilotAnswer.Failed);
+            case End.SimNotReady or End.Failed when f.Link is VPilotState.None or VPilotState.Old: return LinkLine(f.Link);
+            case End.SimNotReady or End.Failed when AsksAgain:
+                return _again || RetryIn == 0 ? WaitLine(f) ?? "wayPoint asks vPilot again. Nothing to press."
+                    : $"vPilot says the sim isn't ready yet. wayPoint asks again in {RetryIn} s. Nothing to press.";
+            case End.SimNotReady: return $"vPilot says the sim still isn't ready. wayPoint asked {_asks} times and stops. Connect in vPilot, or press Try again.";
+            case End.Failed: return "vPilot could not connect. Connect in vPilot, or press Try again.";
             case End.NotRecorded: return "wayPoint can't save that it asked, so it did not ask: connect in vPilot.";
-            case End.NoAnswer: return AnswerLine(VPilotAnswer.NoAnswer);
+            case End.NoAnswer: return "vPilot did not answer, so wayPoint can't tell if it connects. Look in vPilot, and connect there if it does not.";
             case End.NoEvent: return NoEventLine;
             case End.NoFeed: return "Can't tell if you are on VATSIM: look in vPilot.";
         }
@@ -210,9 +293,10 @@ public sealed class VPilotHandling(string flightId, bool connectUsed, bool disco
             VPilotState.Connected c when !Ours(c, f.Callsign) && f.Callsign is not null =>
                 $"vPilot is connected as {c.Callsign}, not {f.Callsign}: look in vPilot.",
             _ when _connect.Used => "wayPoint has already asked once: connect in vPilot.",
-            VPilotState.Disconnected when !f.BeforeOffBlocks =>
-                "wayPoint can't tell that the aircraft is still on its stand, so it does not connect for you. Connect in vPilot.",
-            _ => null,
+            VPilotState.Disconnected when !f.BeforeOffBlocks => f.LostSight
+                ? "MSFS loaded the flight again or wayPoint lost sight of the aircraft, so it does not connect for you. Connect in vPilot."
+                : "The flight has left its stand, so wayPoint does not connect for you. Connect in vPilot.",
+            _ => Waits ? WaitLine(f) : null,
         };
     }
 

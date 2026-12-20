@@ -6,6 +6,7 @@ using WayPoint.Core.Recording;
 using WayPoint.Core.Setup;
 using WayPoint.Core.Sim;
 using WayPoint.Core.Stages;
+using WayPoint.Core.VPilot;
 
 namespace WayPoint.Core.Session;
 
@@ -13,7 +14,7 @@ public enum CommandResult
 {
     Ok, NotInterrupted, QuestionChanged, StoreUnavailable, BadCode, SameAirports, UnknownScenario, FlightOpen, NoFlight, NotCompleted,
     SetupNeeded, NoAsk, AskClosed, ReadRefused, NotPlanFlight, NoFilingLink, NotOnlineFlight,
-    BadRegistration, BadType, BadCallsign, BadDeparture, NotCancellable, ClosingOver, PegasusOver, VPilotOver, UnknownSite, SwitchOff,
+    BadRegistration, BadType, BadCallsign, BadDeparture, NotCancellable, NotOpen, ClosingOver, PegasusOver, VPilotOver, UnknownSite, SwitchOff,
     BadGoal, GoalsNotYet, CoachingChanged, BadTopic, NotOnline, NoticeOver, BookingBusy, ToolNotFound, ToolNotStarted, NothingHeld, AwayOver,
 }
 
@@ -171,6 +172,8 @@ public sealed partial class FlightSession
     private string? _unsentReport;
     /// <summary>The callsign vPilot stays connected as, although "Fly on from here" said it disconnects. Gone once vPilot is off.</summary>
     private string? _stillConnected;
+    /// <summary>The callsign of a flight ended while vPilot was connecting for it.</summary>
+    private string? _connectsYet;
     private (string FlightId, string Callsign)? _flownOff;
 
     /// <summary>What the flight on screen has to tell the pilot. Gone with it.</summary>
@@ -366,7 +369,7 @@ public sealed partial class FlightSession
         DropFiling();
         ForgetTold();
         (_typed, _kept, _fromSim, _unsentReport) = ((_flight!.Id, from, to), null, null, null);
-        (_stillConnected, _flownOff) = (null, null);
+        (_stillConnected, _connectsYet, _flownOff) = (null, null, null);
         (_plan, _network, _rowsUnread, _readBackTriedAt, _readBackLogged) = (null, null, false, null, false);
         if (Tools.Online(scenario))
         {
@@ -470,16 +473,59 @@ public sealed partial class FlightSession
         _kept = new(start.Scenario, from, to, pick?.Registration, pick?.AircraftType, pick?.Callsign,
             pick?.DepartureTime.UtcDateTime.ToString("HH:mm", System.Globalization.CultureInfo.InvariantCulture))
             { Row = pick?.Row, PlanId = pick?.PlanId, Airframe = pick?.Airframe };
-        (_flight, _detector, _figures, _plan, _network, _wanted) = (null, null, null, null, null, null);
-        (_rowsUnread, _readBackTriedAt, _readBackLogged, _pickingUp, _pickUpFailedAt) = (false, null, false, false, null);
-        (_starting, _booking, _restored, _overduePending) = (null, null, null, false);
-        DropFiling();
-        ForgetTold();
+        LetGo();
         _generation++;
         // The aircraft may still be running: it must not begin the next flight by itself and take the page from Start.
         (_holdAfterEnd, _loadedSinceEnd, _preparedBefore) = (true, false, prepared);
         _recorder.Flush(now);
         return CommandResult.Ok;
+    }
+
+    /// <summary>
+    /// An open flight ended by the pilot, wherever it is: kept as incomplete with what was recorded. Nothing is sent to the
+    /// sim, vPilot or Pegasus; a countdown or a program still to be started goes with the flight.
+    /// </summary>
+    public CommandResult End(string id, DateTimeOffset now)
+    {
+        if (_flight is not { Status: FlightStatus.Open } flight || flight.Id != id) return CommandResult.NotOpen;
+        if (flight is { Start: null, Active: false })
+        {
+            // It began by itself and nothing was flown: a load discards it the same way.
+            if (!_recorder.TryDiscard(null)) return CommandResult.StoreUnavailable;
+        }
+        else
+        {
+            (flight.Status, flight.EndedAt) = (FlightStatus.Incomplete, now);
+            _recorder.Touch();
+            if (!_recorder.Flush(now))
+            {
+                (flight.Status, flight.EndedAt) = (FlightStatus.Open, null);
+                _recorder.Touch();
+                return CommandResult.StoreUnavailable;
+            }
+            StopStarts(now, "ended");
+            _recorder.Flush(now);
+            LogbookChanged(flight.Id);
+            _recorder.Release();
+        }
+        var callsign = Plan?.Picked?.Callsign?.ToUpperInvariant();
+        LetGo();
+        // wayPoint disconnects nothing here, so Fly says that vPilot is still connected, also when it connects only now.
+        if (VPilotHandling.Ours(_link, callsign)) _stillConnected = callsign;
+        else if (_vpilot is { MayStillConnect: true } asked && asked.FlightId == id) _connectsYet = callsign;
+        _generation++;
+        (_holdAfterEnd, _loadedSinceEnd, _preparedBefore) = (true, false, false);
+        return CommandResult.Ok;
+    }
+
+    /// <summary>Nothing of the flight stays held.</summary>
+    private void LetGo()
+    {
+        (_flight, _detector, _figures, _plan, _network, _wanted) = (null, null, null, null, null, null);
+        (_rowsUnread, _readBackTriedAt, _readBackLogged, _pickingUp, _pickUpFailedAt) = (false, null, false, false, null);
+        (_starting, _booking, _restored, _overduePending) = (null, null, null, false);
+        DropFiling();
+        ForgetTold();
     }
 
     private IReadOnlyList<RecentFlightView>? Recent()

@@ -218,7 +218,7 @@ export function usePlanAsk({ item, snapshot, busy, lost, post, onCopy, onBring }
       copies: [['Callsign', callsign], ['Type', type]],
       onCopy,
       close: 'wayPoint will see it',
-      actions: [skip],
+      actions: [skip, ...(ask.canRetry ? [{ words: 'Try again', primary: true, disabled: busy, go: () => post({ type: 'connectAgain' }) }] : [])],
     };
   }
   if (ask.id === 'startPegasus' && ask.amber) {

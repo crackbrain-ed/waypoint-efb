@@ -232,6 +232,9 @@ export const views = [
     ], nearUnplaced: ['EDUU_Z_CTR'] } } }))],
   ['flight-atc-none', fed('vatsim-cruise.json', '.wp-ahead__item[data-atc]', (s) => ({ ...s, flight: { ...s.flight,
     atc: { state: 'none', why: null, hereKnown: true, here: [], next: [], nearUnplaced: [] } } }))],
+  ['flight-end', then(fed('vatsim-cruise.json', '.wp-action-bar__actions'), sheet('More'), sheet('End this flight'))],
+  ['ask-vpilot-again', fed('vatsim-connect.json', '.wp-ask', asking('connect', { title: 'wayPoint connects vPilot', line: "vPilot says the sim isn't ready. wayPoint tries again in 24 s.", said: true, canRetry: true, window: 'working' }))],
+  ['ask-vpilot-waits', fed('vatsim-connect.json', '.wp-ask', asking('connect', { title: 'wayPoint connects vPilot', line: "VATSIM doesn't show a filing that matches your plan. wayPoint connects vPilot once it does.", said: true }))],
   ['flight-step-away', fed('vatsim-cruise.json', '.wp-action-bar__actions', (s) => ({ ...s, flight: { ...s.flight, asks: [], canStepAway: true } }))],
   ...Object.entries({
     askLeave: { here: { callsign: 'LOVV_CTR', frequency: '134.350' } }, leaveByHand: {}, away: {}, checking: {}, taken: {}, connectedAs: { observer: 'WPT205' },

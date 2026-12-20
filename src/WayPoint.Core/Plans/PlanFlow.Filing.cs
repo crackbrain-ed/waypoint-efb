@@ -109,6 +109,7 @@ public sealed partial class PlanFlow
             FilingAt.PageChanged => "wayPoint did not file: the page is not the form it knows.",
             FilingAt.NoAnswer => "wayPoint did not file: the page doesn't answer.",
             FilingAt.NoLongerFits => "wayPoint did not file: the flight or its plan changed.",
+            FilingAt.Moved => "wayPoint did not file: the flight has left its stand, or wayPoint lost sight of the aircraft.",
             FilingAt.Limited when FilingUntil is { } until =>
                 $"wayPoint files by itself at {until.UtcDateTime:HH:mm}Z. It has asked myVATSIM as often as it may for now.",
             FilingAt.Limited => $"wayPoint did not file. {step.Shown} Press {FileItMyselfWords} to file it now, or {FormWords} after that time.",

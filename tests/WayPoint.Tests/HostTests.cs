@@ -606,7 +606,7 @@ public class FlightRouteTests
         var ok = Assert.Single(answers, a => a.Item1 == HttpStatusCode.OK);
         Assert.Equal("XEXA", ok.Item2.GetProperty("flight").GetProperty("start").GetProperty("from").GetString());
         var refused = Assert.Single(answers, a => a.Item1 != HttpStatusCode.OK);
-        Assert.Equal((HttpStatusCode.Conflict, "flight-open", "A flight is already open."), Refusal(refused));
+        Assert.Equal((HttpStatusCode.Conflict, "flight-open", "A flight is still open. Finish it, or end it on Fly, under More."), Refusal(refused));
     }
 
     [Fact]
