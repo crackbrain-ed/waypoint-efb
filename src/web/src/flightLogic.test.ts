@@ -83,9 +83,9 @@ test('the runway: the ATIS names it, else the plan does and says so, else it is 
   assert.deepEqual([runwayDeg('16'), runwayDeg('36L'), runwayDeg('37'), runwayDeg('00'), runwayDeg('x'), runwayDeg(null)], [160, 360, null, null, null, null]);
 });
 
-test('off the network there is no runway, no squawk and no box of controllers', () => {
+test('off the network the runway is the one of the plan, and there is no squawk and no box of controllers', () => {
   const s = load('plan-taxi-out');
-  assert.deepEqual([tile(s, 'runway'), tile(s, 'squawk'), atcBox(s)], [undefined, undefined, null]);
+  assert.deepEqual([tile(s, 'runway')!.flag, tile(s, 'squawk'), atcBox(s)], ['plan', undefined, null]);
 });
 
 test('a squawk the network sees differently says which', () => {
@@ -225,6 +225,7 @@ test('the dot stands still while the sim says nothing, and an air time without a
 test("off the network the plan's runway stands in its place, as the plan's", () => {
   const s = load('vatsim-taxi-out');
   s.flight!.network = null;
+  delete s.flight!.plan!.originRunway;
   assert.equal(tile(s, 'runway'), undefined);
   s.flight!.plan!.originRunway = '16';
   const runway = tile(s, 'runway')!;
