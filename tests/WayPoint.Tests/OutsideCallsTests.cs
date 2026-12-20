@@ -80,7 +80,7 @@ public sealed class OutsideCallsTests : IDisposable
         calls.Answered(site, 429, TimeSpan.FromHours(3));
         var refused = calls.Until(site)!;
         Assert.Equal(OutsideWhy.Refused, refused.Why);
-        Assert.Matches($@"^{limit.Name} asked wayPoint to wait\. It tries again at \d\d:\d\dZ\.$", refused.Words);
+        Assert.Matches($@"^{limit.Name} asked wayPoint to wait\. It {(site == OutsideSite.Flightradar24 ? "can ask" : "tries")} again at \d\d:\d\dZ\.$", refused.Words);
         Assert.DoesNotContain("asked wayPoint", count.Words);
     }
 
@@ -134,7 +134,7 @@ public sealed class OutsideCallsTests : IDisposable
         for (var i = 0; i < 2; i++)
         {
             var no = Assert.IsType<WayPoint.Core.RealWorld.RealRead<WayPoint.Core.RealWorld.Fr24Usage>.NoAnswer>(await source.UsageAsync(key, default));
-            Assert.Equal((WayPoint.Core.RealWorld.RealReason.RateLimited, "Flightradar24 asked wayPoint to wait. It tries again at 10:07Z."), (no.Why, no.Held?.Words));
+            Assert.Equal((WayPoint.Core.RealWorld.RealReason.RateLimited, "Flightradar24 asked wayPoint to wait. It can ask again at 10:07Z."), (no.Why, no.Held?.Words));
         }
         Assert.Equal(1, server.Asked);
     }

@@ -89,7 +89,8 @@ public sealed record OutsideHold(OutsideWhy Why, DateTimeOffset At, TimeSpan In,
         {
             OutsideWhy.Gap => $"wayPoint {did} a moment ago. It can {again} again at {clock}.",
             OutsideWhy.Count => $"wayPoint has {did} {inHour ?? inDay} times {(inHour is null ? "today" : "this hour")}, which is its own limit. It can {again} again at {clock}.",
-            _ => $"{OutsideLimits.Of(site).Name} asked wayPoint to wait. It tries again at {clock}.",
+            // Flightradar24 is asked only for a flight or a press: nothing tries it again by itself.
+            _ => $"{OutsideLimits.Of(site).Name} asked wayPoint to wait. It {(site == OutsideSite.Flightradar24 ? "can ask" : "tries")} again at {clock}.",
         });
     }
 
