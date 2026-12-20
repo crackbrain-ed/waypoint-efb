@@ -76,6 +76,8 @@ test('a read is asked about each second while it runs, a failed look is told, an
   const second = () => act(async () => t.mock.timers.tick(1000));
   await second();
   assert.match(seed(page), /wayPoint isn't answering/);
+  assert.equal(page.all('.wp-reading__ring').length, 0);
+  assert.doesNotMatch(seed(page), /Reading your VATSIM history/);
   await second();
   assert.match(seed(page), /200 of 900 sessions/);
   assert.doesNotMatch(seed(page), /isn't answering/);

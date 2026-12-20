@@ -27,6 +27,7 @@ import { useSetup, type SetupCalls } from './FirstRun.tsx';
 import { StartHeader } from './Header.tsx';
 import { Hint } from './Tip.tsx';
 import { Icon } from './Icon.tsx';
+import { SILENT } from '../lost.ts';
 import { NavRail } from './NavRail.tsx';
 import { Reading, Ring, Status } from './Reading.tsx';
 import { RecentFlights } from './RecentFlights.tsx';
@@ -247,7 +248,7 @@ const Coded = ({ words }: { words: string }) => <>{words.split('*').map((w, i) =
 
 /** Where the airline has the pilot: read, never typed. Under it the jumpseat to where the aircraft is, pressed by the pilot only. */
 function HereRow({ fly, snapshot }: { fly: Fly; snapshot: Snapshot }) {
-  const { listFrom, identity, lists, airport } = fly;
+  const { listFrom, identity, lists, airport, lost } = fly;
   const here = listFrom ?? airport?.icao ?? null;
   const read = listFrom && lists.view?.readAt ? readWords(lists.view.readAt, snapshot.now) : !listFrom && airport ? { words: airportSays(airport.at).split(', ')[1], old: true } : null;
   const elsewhere = fly.simElsewhere(here);
@@ -286,7 +287,7 @@ function HereRow({ fly, snapshot }: { fly: Fly; snapshot: Snapshot }) {
       {here && read
         ? <span className="fx-here__src" data-old={read.old || undefined}><b>from vAMSYS</b>{read.words}</span>
         : fly.unread && <button type="button" className="wp-button wp-button--sm" onClick={lists.again}>Read now</button>}
-      {said && <Status reads={said.reads} className="fx-here__says"><Coded words={said.words} />{said.as}</Status>}
+      {said && <Status reads={said.reads && !lost} className="fx-here__says">{said.reads && lost ? SILENT : <><Coded words={said.words} />{said.as}</>}</Status>}
       {nowhere && !said && <p className="fx-here__says" role="status">wayPoint doesn't know where your aircraft stands. Type the airport.</p>}
       {jumpseatOver(jumpseat) && (elsewhere || offer) && (
         <p className="fx-here__warn" role="status"><Icon name="mismatch" /><span>vAMSYS has you at <b>{here}</b>. {
@@ -611,7 +612,7 @@ export function StartScreen({ snapshot, lost, start, signIn, checkSessions, chec
     ? [figures.passengers && `${figures.passengers} pax`, level(figures.level)].filter(Boolean).join(' · ') : 'Load, level, fuel';
   // Asked for and refused: what was said stands there, not the sign.
   const fleetSays = fleetReads ? readingWords('aircraft')
-    : fleetRefused ?? (fleet?.at === 'limited' ? lists.view?.limit ?? null : fleet && listWords[fleet.at] && fleet.at !== 'ready' ? listWords[fleet.at]! : null);
+    : fleetRefused ?? (fleet?.at === 'reading' ? null : fleet?.at === 'limited' ? lists.view?.limit ?? null : fleet && listWords[fleet.at] && fleet.at !== 'ready' ? listWords[fleet.at]! : null);
   const head = airline ? (row ? { code: row.callsign ?? CANT_TELL, line: rowAirline(row, identity) } : fly.listed ? { code: 'Airline flight', line: 'none picked' } : { code: 'vAMSYS flight', line: 'picked in vAMSYS' })
     : kind === 'free' ? { code: 'Free flight', line: 'no plan' }
       : plan ? { code: callsign || 'No callsign', line: "the plan's callsign" }
@@ -857,7 +858,7 @@ export function StartScreen({ snapshot, lost, start, signIn, checkSessions, chec
           </div>
         </main>
         {eventsOpen && (
-          <EventsPanel view={events} failed={fly.eventsFailed} load={fly.eventsAgain} airline={identity?.name ?? null}
+          <EventsPanel view={events} failed={fly.eventsFailed || (lost && events?.airline.at === 'reading')} retrying={fly.eventsRetrying} load={fly.eventsAgain} airline={identity?.name ?? null}
             state={events && airlineState({
               view: events, name: identity?.name ?? null, connected: fly.airlineSaved, reads: fly.reads, flightOpen,
               signedIn: fly.vamsysIn, refused: fly.eventsRefused.airline,

@@ -78,8 +78,8 @@ export function usePlanAsk({ item, snapshot, busy, lost, post, onCopy, onBring }
   const { planRead, network, active, values, flow = [], start } = snapshot.flight!;
   const checking = planRead?.state === 'checking';
   const planReads = item.ask!.id === 'makePlan' && checking;
-  // Booked, stopped or waiting, the core's line is from before this read.
-  const ask = planReads && item.ask!.window && item.ask!.window !== 'working' ? { ...item.ask!, line: readingWords('plan') } : item.ask!;
+  // Where wayPoint is not at work in its window, the core's line can be from before this read.
+  const ask = planReads && item.ask!.window !== 'working' ? { ...item.ask!, line: readingWords('plan') } : item.ask!;
   const airline = isAirline(start?.scenario);
   const reads: AskAction[] = planPresses(snapshot, busy, post);
   // Skipping goes on without the filing, the booking or the plan; a flight that is booked only misses its plan.
@@ -94,7 +94,7 @@ export function usePlanAsk({ item, snapshot, busy, lost, post, onCopy, onBring }
   const read = (words: string): AskAction => (checking ? readingPress : { words, primary: next === 'read', disabled: busy, go: () => post({ type: 'read' }) });
   const shared = { tool: item.tool, id: 'ask-title', title: item.title, icon: item.icon, tint: item.tint, seen: ask.kind === 'seen',
     // The core's words for the booking, the plan and the filing in wayPoint's window, and for a read of SimBrief: with the ring.
-    reads: planReads || (ask.window === 'working' && (ask.id === 'makePlan' || ask.id === 'submitFiling')) };
+    reads: planReads || (!lost && ask.window === 'working' && (ask.id === 'makePlan' || ask.id === 'submitFiling')) };
 
   const run = snapshot.flight!.starting;
   const startRest: AskAction = { words: 'Start the rest', disabled: busy, go: () => post({ type: 'startRest' }) };

@@ -92,8 +92,10 @@ test("the airline's flights: the sign while they are read, once for all snapshot
 
 test("a flight's aircraft: the sign until they are there, and what was said when they are not", async () => {
   const bare = async () => ({ ...ready, fleet: null });
+  let held!: Snapshot;
   const open = async (calls: Partial<ListCalls>) => {
-    const { page } = await fly({ view: bare, read: bare, ...calls });
+    const { page, snapshot } = await fly({ view: bare, read: bare, ...calls });
+    held = snapshot;
     page.click(page.find('.fx-list [role="radio"]'));
     await tick();
     if (page.all('#fly-aircraft-list').length === 0) page.click(page.find('[aria-controls="fly-aircraft-list"]'));
@@ -103,6 +105,12 @@ test("a flight's aircraft: the sign until they are there, and what was said when
   const waits = await open({ aircraft: () => new Promise(() => {}) });
   assert.deepEqual(signs(waits), ['Reading the aircraft vAMSYS allows on this flight…']);
   waits.unmount();
+  // The core took the press and reads: the sign stays until it tells more, or tells nothing at all.
+  const reads = await open({ aircraft: async (to, callsign, departs) => ({ ...ready, fleet: { ...ready.fleet!, flight: { ...ready.fleet!.flight, to, callsign, departs }, at: 'reading', aircraft: [] } }) });
+  assert.deepEqual(signs(reads), ['Reading the aircraft vAMSYS allows on this flight…']);
+  reads.update(structuredClone(held), true);
+  assert.deepEqual(signs(reads), []);
+  reads.unmount();
   const refused = await open({ aircraft: async () => { throw new Error('vAMSYS has changed.'); } });
   assert.deepEqual(signs(refused), []);
   assert.equal(refused.text('#fly-aircraft-list [role="status"]'), 'vAMSYS has changed.');
@@ -257,6 +265,100 @@ test('away from VATSIM: the sign while VATSIM is read for who is online and for 
   page.update(step('lookingForPlan'));
   assert.deepEqual(signs(page), ['Reading VATSIM for your flight plan…']);
   page.update(step('planUnread'));
+  assert.deepEqual(signs(page), []);
+  page.unmount();
+});
+
+test("wayPoint isn't answering: no sign of anything it read, on the flight, on Fly and in Flows", async () => {
+  /** The signs while it answers, then none without it. */
+  const silent = (page: Page, snapshot: Snapshot, where: string) => {
+    assert.ok(signs(page).length > 0, where);
+    page.update(structuredClone(snapshot), true);
+    assert.deepEqual(signs(page), [], where);
+    assert.equal(page.all('button[aria-busy="true"]').length, 0, where);
+  };
+  for (const name of ['plan-make', 'plan-picked', 'starting-held-filing', 'vamsys-window-working', 'vamsys-submit'] as Name[]) {
+    const s = checking(name, name.startsWith('vamsys') ? 'failed' : 'checking');
+    for (const a of s.flight!.asks ?? []) if (name.startsWith('vamsys') && (a.id === 'makePlan' || a.id === 'submitFiling')) a.window = 'working';
+    const page = render(s);
+    silent(page, s, name);
+    page.unmount();
+  }
+  for (const step of ['checking', 'lookingForPlan'] as const) {
+    const s = load('vatsim-cruise');
+    s.flight = { ...s.flight!, asks: [], away: { step, since: '2026-01-10T20:31:20+00:00', offline: false, callsign: 'XMP12', type: 'A320', here: null, online: null, observer: null,
+      squawk: null, mine: null, theirs: null, line: null, button: null, fileByHand: false, notSaved: false, byHand: false } };
+    const page = render(s);
+    silent(page, s, step);
+    assert.match(page.text(), /Can't tell: wayPoint isn't answering\./);
+    page.unmount();
+  }
+  const jump = await fly({}, (s) => { s.jumpseat = { at: 'working', icao: 'XEXB' }; });
+  silent(jump.page, jump.snapshot, 'jumpseat');
+  assert.equal(jump.page.text('.fx-here__says'), "Can't tell: wayPoint isn't answering.");
+  jump.page.unmount();
+  const held: AirlineLists = { ...ready, at: 'reading', flights: [] };
+  const lists = await fly({ view: async () => held, read: async () => held });
+  silent(lists.page, lists.snapshot, 'flights');
+  lists.page.unmount();
+  const own = planned({ aircraft: [entry('X-EXMP', 'XTWN')], lastFlown: 'X-EXMP', from: { icao: 'XEXA', source: 'sim' }, planLook: { state: 'checking', message: null } });
+  const never = async () => { throw new Error('no'); };
+  const route = render(own, { lists: { read: never, view: never, profiles: never } });
+  await tick();
+  silent(route, own, 'plan look');
+  route.unmount();
+  const s = load('start-recent');
+  s.setup = { ...s.setup, airline: 'saved', simbrief: 'saved', featured: 'vamsysVatsim' };
+  s.sessions = { vamsys: 'checking', simbrief: 'checking' };
+  const flows = render(s, { setup: loadSetup('vamsys-connections'), postSetup: never });
+  flows.click(flows.all('.wp-app__nav a').find((a) => a.textContent === 'Flows')!);
+  await tick();
+  silent(flows, s, 'flows');
+  flows.unmount();
+});
+
+test("the airline's flights: no sign on a reading that a failed look left standing", async () => {
+  const held: AirlineLists = { ...ready, at: 'reading', flights: [], version: 'one' };
+  let view = async () => held;
+  const { page, snapshot } = await fly({ view: () => view(), read: async () => held, show: async () => { throw new Error('No window.'); } });
+  // A refused press says nothing of the reading: it goes on.
+  page.click(page.all('.fx-row--connect button')[0]);
+  await tick();
+  assert.equal(signs(page).length, 1);
+  view = async () => { throw new Error('wayPoint is busy'); };
+  page.update({ ...structuredClone(snapshot), lists: { version: 'two', at: null } });
+  await tick();
+  assert.deepEqual(signs(page), []);
+  assert.match(page.text('main'), /Read now/);
+  page.unmount();
+});
+
+test('the events panel: no sign beside a load that failed, and one again when it is tried again', async () => {
+  const view: EventsView = {
+    now: '2026-01-10T10:05:00Z', airline: { at: 'reading', readAt: null, events: [] }, networkAt: 'ready', networkReadAt: null, network: [], atc: {}, places: {},
+  };
+  let answer!: (v: EventsView) => void, refuse!: (e: Error) => void;
+  const { page, snapshot } = await fly({ events: () => new Promise((yes, no) => { answer = yes; refuse = no; }), readEvents: () => new Promise(() => {}) });
+  page.click('.fx-events');
+  await act(async () => answer(view));
+  assert.deepEqual(signs(page), ["Reading Example Air's events in vAMSYS…"]);
+  page.update(structuredClone(snapshot), true);
+  assert.deepEqual(signs(page), []);
+  page.update({ ...structuredClone(snapshot), lists: { version: 'two', at: null } });
+  await tick();
+  await act(async () => refuse(new Error('no')));
+  assert.match(page.text('.wp-events'), /Couldn't read events\./);
+  assert.deepEqual(signs(page), []);
+  const again = () => page.click(page.all('.wp-events button').find((b) => b.textContent === 'Try again')!);
+  again();
+  await tick();
+  assert.deepEqual(signs(page), ['Reading events…']);
+  assert.doesNotMatch(page.text('.wp-events'), /Couldn't read events/);
+  await act(async () => refuse(new Error('no')));
+  assert.deepEqual(signs(page), []);
+  again();
+  await tick();
+  await act(async () => answer({ ...view, airline: { ...view.airline, at: 'ready' } }));
   assert.deepEqual(signs(page), []);
   page.unmount();
 });

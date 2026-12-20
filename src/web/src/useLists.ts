@@ -9,17 +9,26 @@ type AircraftRow = { to: string; callsign: string | null; departs: string | null
 export function useLists(calls: ListCalls, wanted: boolean, stamp: string | undefined) {
   const [view, setView] = useState<AirlineLists | null>(null);
   const [problem, setProblem] = useState<string | null>(null);
+  // The last look at what the core holds failed: whether a reading it told of still runs is not known. A refused press says nothing of that.
+  const [unanswered, setUnanswered] = useState(false);
   // The press on a flight's aircraft by itself: what the list says later does not take its refusal away.
   const [aircraft, setAircraft] = useState<{ row: AircraftRow; problem: string | null } | null>(null);
-  const take = (asked: Promise<AirlineLists>) => {
+  const got = (v: AirlineLists) => {
+    setView(v);
+    setUnanswered(false);
+  };
+  const take = (asked: Promise<AirlineLists>, look = false) => {
     setProblem(null);
-    asked.then(setView, (e: Error) => setProblem(e.message));
+    asked.then(got, (e: Error) => {
+      setProblem(e.message);
+      if (look) setUnanswered(true);
+    });
   };
   useEffect(() => {
-    if (wanted && stamp !== undefined && stamp !== view?.version) take(calls.view());
+    if (wanted && stamp !== undefined && stamp !== view?.version) take(calls.view(), true);
   }, [wanted, stamp]);
   return {
-    view, problem,
+    view, problem, unanswered,
     /** The read of a flight's aircraft that runs or was refused; null once it was answered. */
     aircraftAsked: aircraft,
     /** vAMSYS was chosen: a reading of the last minutes serves. */
@@ -34,7 +43,7 @@ export function useLists(calls: ListCalls, wanted: boolean, stamp: string | unde
       setProblem(null);
       setAircraft(mine);
       const over = (then: typeof aircraft) => setAircraft((now) => (now === mine ? then : now));
-      calls.aircraft(row.to, row.callsign, row.departs, view.version).then((v) => { setView(v); over(null); }, (e: Error) => over({ row, problem: e.message }));
+      calls.aircraft(row.to, row.callsign, row.departs, view.version).then((v) => { got(v); over(null); }, (e: Error) => over({ row, problem: e.message }));
     },
   };
 }

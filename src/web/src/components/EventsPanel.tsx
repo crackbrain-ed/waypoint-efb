@@ -45,10 +45,10 @@ function AirportButton({ code, picked, onPick }: { code: string; picked: boolean
  * are thin lines. On a phone it is a sheet over the whole screen, the list first.
  */
 export function EventsPanel({
-  view: loaded, failed, load, airline, state, readable, press, networkRefused, networkReading, readNetwork, served, all, setAll, airport, filters, pickAirport, onClose,
+  view: loaded, failed, retrying, load, airline, state, readable, press, networkRefused, networkReading, readNetwork, served, all, setAll, airport, filters, pickAirport, onClose,
 }: {
-  /** Null until wayPoint has answered; `failed`: it did not, and `load` asks again. */
-  view: EventsView | null; failed: boolean; load: () => void;
+  /** Null until wayPoint has answered; `failed`: it did not, and `load` asks again, which it does while `retrying`. */
+  view: EventsView | null; failed: boolean; retrying: boolean; load: () => void;
   /** The airline's name; null where nothing says it. */
   airline: string | null;
   /** What is said of the airline's events beside the list, and what its presses do. `readable`: they can be read now. */
@@ -128,10 +128,10 @@ export function EventsPanel({
         </header>
         <div className="wp-events__body">
           <div className="wp-events__lists">
-            {failed ? <State words="Couldn't read events." presses={[{ words: 'Try again', onPress: load }]} /> : !loaded && <State words={readingWords('events')} reads />}
+            {failed ? <State words="Couldn't read events." presses={[{ words: 'Try again', onPress: load }]} /> : (!loaded || retrying) && <State words={readingWords('events')} reads />}
             <section className="wp-events__group" aria-labelledby="events-own" hidden={!loaded}>
               <h3 className="fx-cap" id="events-own">{airline ?? "Your airline's"} events</h3>
-              {state && <State words={state.words} reads={state.reads} presses={state.presses.map((p) => ({ words: pressWords[p], onPress: () => press(p) }))} />}
+              {state && !(state.reads && (failed || retrying)) && <State words={state.words} reads={state.reads} presses={state.presses.map((p) => ({ words: pressWords[p], onPress: () => press(p) }))} />}
               {own.length > 0 && (
                 <ul className="wp-events__items">
                   {own.map((e) => item(`a${e.id}`, e.kind ?? 'event', e.name, e.link,

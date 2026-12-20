@@ -11,6 +11,7 @@ import { AirportCard } from './AirportCard.tsx';
 import { AtcCard } from './AtcCard.tsx';
 import { AwayAsk } from './AwayAsk.tsx';
 import { awayBar } from '../away.ts';
+import { SILENT } from '../lost.ts';
 import { PlanAskBar } from './PlanAskBar.tsx';
 import { PrepareSection } from './PrepareSections.tsx';
 import { SimAsk } from './SimAsk.tsx';
@@ -251,7 +252,7 @@ export function FlightScreen({ snapshot, lost, answer, cancel, onDebrief, plan }
       : <SimAsk title={queue.current.title} onDismiss={() => dismiss(asked!.flightId)} />;
   const away = snapshot && !interruption ? awayBar(snapshot) : null;
   const awayAsk = away && !away.quiet
-    ? <AwayAsk bar={away} busy={pressing || lost} post={(what) => void post(what)} onCopy={(text) => void copyText(text)} /> : null;
+    ? <AwayAsk bar={away.reads && lost ? { ...away, reads: false, line: SILENT } : away} busy={pressing || lost} post={(what) => void post(what)} onCopy={(text) => void copyText(text)} /> : null;
   // A refused cancel is told in its dialog; on the page once the dialog has gone. One refusal at most, so the other
   // banner slot stays for what wayPoint has to say.
   const told = [refused, cancelOpen || endOpen ? null : cancelRefused]
