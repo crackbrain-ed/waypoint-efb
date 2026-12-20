@@ -19,7 +19,7 @@ public sealed class JumpseatRoutesTests
         public readonly ScriptedPages Pages = new();
         /// <summary>Where vAMSYS has the pilot; null: it does not say. Submit moves them when it works.</summary>
         public volatile string? At = "XEXB";
-        public volatile bool Works = true, Known = true, SignedOut, SaysSo, Listless;
+        public volatile bool Works = true, Known = true, SignedOut, SaysSo, Listless, Declines;
         public volatile string? Message;
         public Action Pressing = () => { };
 
@@ -43,12 +43,12 @@ public sealed class JumpseatRoutesTests
         {
             var window = Pages.Windows.LastOrDefault(w => w.Request.Title == "Jumpseat in vAMSYS · wayPoint");
             var pressed = window is { Closed: false } && Count(window, "press!") > 0;
-            if (pressed && Works) At = Listless ? null : "XEXA";
+            if (pressed && Works && !Declines) At = Listless ? null : "XEXA";
             if (window is { Closed: false } && Count(window, "check") > 0) Pressing();
             var now = At;
             return new
             {
-                ready = true, origin = 1, host = address.Authority, path = address.AbsolutePath, signIn = SignedOut, robot = false, done = true,
+                ready = true, origin = 1, host = address.Authority, path = address.AbsolutePath, signIn = SignedOut, robot = false, done = !(pressed && Declines),
                 // As the list is read.
                 listRead = true, more = false, pageSize = false, mark = "1", from = (string?)null,
                 rows = now is null ? [] : new[]
@@ -196,6 +196,17 @@ public sealed class JumpseatRoutesTests
         await a.Begin();
         await a.Until("notSaved");
         Assert.Equal((0, true), (a.Submits, a.Windows[0].Closed));
+    }
+
+    [Fact]
+    public async Task Where_the_page_turned_out_changed_at_the_press_itself_no_press_is_left_on_record()
+    {
+        await using var a = await Airline.Open();
+        a.Declines = true;
+        await a.Begin();
+        await a.Until("unknownPage");
+        Assert.Equal((1, ""), (a.Submits, a.File));
+        Assert.Equal((1, false), (a.Windows[0].Fronts, a.Windows[0].Closed));
     }
 
     [Fact]
