@@ -13,6 +13,12 @@ public sealed record PlanView(
     /// <summary>Where the Charts button leads; null without both airports.</summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public string? Charts { get; init; }
+
+    /// <summary>The plan's own runways, for a flight no ATIS is read for.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? OriginRunway { get; init; }
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? DestinationRunway { get; init; }
 }
 
 public sealed record LatestPlanView(string RequestId, DateTimeOffset MadeAt, string From, string To, string Verdict);

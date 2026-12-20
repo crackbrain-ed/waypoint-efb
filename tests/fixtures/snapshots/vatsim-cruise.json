@@ -892,7 +892,9 @@
           "minutesFromTakeOff": 32.5
         }
       ],
-      "charts": "https://charts.navigraph.com/flights/import?route=XEXA%20XAMPL1A%20XAAAB%20DCT%20XAAAC%20XAAAD%20XAAAE%20XAMPL2B%20XEXB"
+      "charts": "https://charts.navigraph.com/flights/import?route=XEXA%20XAMPL1A%20XAAAB%20DCT%20XAAAC%20XAAAD%20XAAAE%20XAMPL2B%20XEXB",
+      "originRunway": "16",
+      "destinationRunway": "34"
     },
     "planRead": {
       "state": "idle",

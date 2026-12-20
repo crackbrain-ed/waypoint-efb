@@ -49,9 +49,9 @@ const titles: Record<StageId | 'unknown', { title: string; icon: string }> = {
 
 export interface RunwayInUse { runway: string | null; from: 'atis' | 'plan' | null; note: string }
 
-/** The runway the ATIS names, the plan's one where it names several; else the plan's, said to be the plan's. */
-export function runwayOf(airport: AirportNetwork | null | undefined, departing: boolean): RunwayInUse {
-  if (!airport) return { runway: null, from: null, note: '' };
+/** The runway the ATIS names, the plan's one where it names several; else the plan's, said to be the plan's. Off the network `offline` is the plan's. */
+export function runwayOf(airport: AirportNetwork | null | undefined, departing: boolean, offline: string | null = null): RunwayInUse {
+  if (!airport) return { runway: offline, from: offline ? 'plan' : null, note: '' };
   const { atis, plannedRunway: plan } = airport;
   const told = departing ? atis.departure : atis.landing;
   const runway = plan && told.includes(plan) ? plan : told[0] ?? null;
@@ -123,7 +123,6 @@ export function openLeg(s: Snapshot, lost: boolean): OpenLeg {
   const network = flight?.network ?? null;
   const [departure, arrival] = [flight?.weather?.departure ?? null, flight?.weather?.arrival ?? null];
 
-  // Without the network no ATIS is looked for: nothing is said of a runway the snapshot doesn't hold.
   const silent = s.sim.state === 'noData' && !waitingForFlight(s);
   const stale = lost || !!interrupted || s.sim.state === 'paused' || silent;
   const since = Date.parse(interrupted?.at ?? s.sim.since);
@@ -176,10 +175,14 @@ export function openLeg(s: Snapshot, lost: boolean): OpenLeg {
   const onNose = simWind && track !== null ? noseWords(simFrom!, simKt!, track) : undefined;
   const aloft = () => live('wind', 'Wind', 'wind', simWind, 'windSpeed', 'The wind the sim has at the aircraft.', { plan: onNose });
 
+  const plannedRunway = (departing: boolean) => (departing ? plan?.originRunway : plan?.destinationRunway) ?? null;
+
   // What a weather report says.
   const reportMeasure = (w: AirportWeather, what: string): Measure => ({
-    source: `${sourceWords(w)} · ${w.icao}`, age: w.readAt ? `read ${formatAge(w.readAt, s.now)}` : undefined, stale: false, method: `${what}, as the report gives it.`,
+    source: `${sourceWords(w)} · ${w.icao}`, age: w.readAt ? `read ${formatAge(w.readAt, s.now)}` : undefined, stale: stale && w.source === 'sim', method: w.source === 'sim' ? `${what} the sim has at the aircraft.` : `${what}, as the report gives it.`,
   });
+  /** The sim's own weather is as old as its last reading; a report keeps its own time. */
+  const aged = (w: AirportWeather): Partial<Vital> => (stale && w.source === 'sim' ? { state: 'stale', flag: staleFlag } : {});
   const noReport = (key: string, label: string, icon: string) => tile(key, label, icon, null, none('Taken from the weather report.'), { flag: 'No report' });
   const degrees = (w: AirportWeather | null) => (w?.report?.temperatureC == null ? null : temperatureWords(w.report.temperatureC));
   /** The wind at the ground. Without a report the sim's at the aircraft stands in its place, under its own name. */
@@ -190,25 +193,25 @@ export function openLeg(s: Snapshot, lost: boolean): OpenLeg {
     }
     const shown: Text[] = r.windKt === 0 ? [{ text: 'Calm' }] : [{ text: r.windFromDeg === null ? 'Variable' : degreesText(r.windFromDeg), unit: `${r.windKt} kt` }];
     const line = [r.gustKt === null ? null : `Gusts ${r.gustKt}`, withTemperature ? degrees(w) : null].filter(Boolean).join(' · ');
-    return tile('wind', label, 'wind', shown, reportMeasure(w!, 'The wind'), { plan: line || undefined });
+    return tile('wind', label, 'wind', shown, reportMeasure(w!, 'The wind'), { plan: line || undefined, ...aged(w!) });
   };
   const qnh = (w: AirportWeather | null, transition = false): Vital => {
     const r = w?.report;
     if (r?.qnhHpa == null) return noReport('qnh', 'QNH', 'gauge');
     const line = r.qnhInHg !== null ? `${r.qnhInHg.toFixed(2)} inHg` : transition && r.transitionLevel !== null ? `Transition level ${r.transitionLevel}` : undefined;
-    return tile('qnh', 'QNH', 'gauge', [{ text: String(r.qnhHpa), unit: 'hPa' }], reportMeasure(w!, 'The pressure'), { plan: line });
+    return tile('qnh', 'QNH', 'gauge', [{ text: String(r.qnhHpa), unit: 'hPa' }], reportMeasure(w!, 'The pressure'), { plan: line, ...aged(w!) });
   };
   const runwayTile = (airport: AirportNetwork | null | undefined, w: AirportWeather | null, departing: boolean): Vital[] => {
-    // Off the network nothing tells a runway, and the tile is left out.
-    if (!airport) return [];
-    const { runway, from, note } = runwayOf(airport, departing);
+    // Off the network only the plan tells one; without it the tile is left out.
+    const { runway, from, note } = runwayOf(airport, departing, plannedRunway(departing));
+    if (!airport && !runway) return [];
     const measure: Measure = from === 'plan' ? planMeasure("The plan's runway: no ATIS says which is in use.") : {
-      source: `VATSIM data: ${airport.icao} ${note}`, age: airport.atis.readAt ? `ATIS read ${formatAge(airport.atis.readAt, s.now)}` : undefined, stale: false,
+      source: `VATSIM data: ${airport!.icao} ${note}`, age: airport!.atis.readAt ? `ATIS read ${formatAge(airport!.atis.readAt!, s.now)}` : undefined, stale: false,
       method: 'The runway is taken from the ATIS text as given.',
     };
     if (!runway) return [tile('runway', 'Runway', 'runway', null, measure, { plan: `${note}.` })];
     const approach = from === 'atis' && !departing && w?.source === 'atis' && w.report ? approachWords(w.report) : null;
-    return [tile('runway', 'Runway', 'runway', [{ text: runway }], measure, from === 'plan' ? { state: 'plan', flag: 'plan', plan: note } : { plan: [approach, note].filter(Boolean).join(', ') })];
+    return [tile('runway', 'Runway', 'runway', [{ text: runway }], measure, from === 'plan' ? { state: 'plan', flag: 'plan', plan: note || undefined } : { plan: [approach, note].filter(Boolean).join(', ') })];
   };
 
   // The rows of the box beside the band.
@@ -252,7 +255,7 @@ export function openLeg(s: Snapshot, lost: boolean): OpenLeg {
   };
   const between = (key: string, label: string, icon: string, a: string | null | undefined, b: string | null | undefined, planA: string | null | undefined, planB: string | null | undefined): Vital => {
     const measure: Measure = { source: 'wayPoint, from the recorded track', stale: false, method: 'The time between the two gates.' };
-    const end = b ?? (leg === 'taxiIn' ? new Date(until).toISOString() : null);
+    const end = b ?? (leg === 'taxiIn' && key === 'blockTime' ? new Date(until).toISOString() : null);
     if (!a || !end) return tile(key, label, icon, null, measure, { flag: 'Not recorded', plan: "wayPoint didn't see both ends of it." });
     return tile(key, label, icon, [{ text: lasting(a, end) }], measure, { words: true, plan: !b ? 'so far' : planA && planB ? `plan ${lasting(planA, planB)}` : undefined });
   };
@@ -281,7 +284,7 @@ export function openLeg(s: Snapshot, lost: boolean): OpenLeg {
   const runwayPicture = (landing: boolean) => {
     const airport = landing ? network?.arrival : network?.departure;
     const at = landing ? arrival : departure;
-    const use = runwayOf(airport, !landing);
+    const use = runwayOf(airport, !landing, plannedRunway(!landing));
     const told = at?.report && at.report.windKt !== null ? at.report : null;
     const fromDeg = told ? (told.windKt === 0 ? null : told.windFromDeg) : simKt ? simFrom : null;
     const heading = runwayDeg(use.runway);
@@ -314,7 +317,7 @@ export function openLeg(s: Snapshot, lost: boolean): OpenLeg {
         ...base, title: busy ? 'Loading at the stand' : title, say: base.say ?? say,
         values: [
           ...runwayTile(network?.departure, departure, true), surface('Wind', departure, false),
-          warm === null ? noReport('temperature', 'Temperature', 'thermometer') : tile('temperature', 'Temperature', 'thermometer', [{ text: warm }], reportMeasure(departure!, 'The temperature')),
+          warm === null ? noReport('temperature', 'Temperature', 'thermometer') : tile('temperature', 'Temperature', 'thermometer', [{ text: warm }], reportMeasure(departure!, 'The temperature'), aged(departure!)),
           qnh(departure),
           ...(plan ? [
             planned('cruiseLevel', 'Cruise level', 'altitude', asText(cruiseFt === null ? null : altitudeText(cruiseFt, cruiseFt)), "The plan's first cruise level."),

@@ -199,5 +199,34 @@ test('every ask and every step of a time away has one place', () => {
 
 test('a press that can\'t be taken back asks again on the phone; one that can does not', () => {
   assert.deepEqual([asksAgain({ type: 'skip', ask: 'connect' }), asksAgain({ type: 'done', ask: 'startPegasus' }), asksAgain({ type: 'away', press: 'keep' })], [true, true, true]);
+  assert.deepEqual([asksAgain({ type: 'away', press: 'end' }), asksAgain({ type: 'away', press: 'file' })], [true, true]);
   assert.deepEqual([asksAgain({ type: 'away', press: 'connect' }), asksAgain({ type: 'retry' })], [false, false]);
+});
+
+test('a top already behind the aircraft has no countdown, and the plan is not shown as if it still came', () => {
+  const s = load('vatsim-cruise');
+  const place = s.flight!.place as { todNm: number | null; todMinutes: number | null; todAbout: string | null };
+  Object.assign(place, { todNm: null, todMinutes: null, todAbout: null });
+  const { next } = flightBand(s, false);
+  assert.deepEqual([next!.id, next!.when, next!.at, next!.late, next!.note], ['tod', null, null, false, 'passed']);
+});
+
+test('the dot stands still while the sim says nothing, and an air time without a landing is not counted on', () => {
+  const s = load('vatsim-cruise');
+  s.sim = { ...s.sim, state: 'noData', lastSampleAt: s.now };
+  const share = flightBand(s, false).share;
+  s.now = new Date(Date.parse(s.now) + 600000).toISOString();
+  assert.equal(flightBand(s, false).share, share);
+  const down = load('vatsim-taxi-in');
+  down.flight!.figures!.landedAt = null;
+  assert.equal(tile(down, 'airTime')!.flag, 'Not recorded');
+});
+
+test("off the network the plan's runway stands in its place, as the plan's", () => {
+  const s = load('vatsim-taxi-out');
+  s.flight!.network = null;
+  assert.equal(tile(s, 'runway'), undefined);
+  s.flight!.plan!.originRunway = '16';
+  const runway = tile(s, 'runway')!;
+  assert.deepEqual([runway.value![0].text, runway.state, runway.flag], ['16', 'plan', 'plan']);
 });

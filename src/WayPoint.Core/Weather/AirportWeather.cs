@@ -39,7 +39,8 @@ public static class AirportWeather
     /// <param name="atis">Null for a flight that is not on the network.</param>
     /// <param name="skyRuns">Null when it can't be told.</param>
     /// <param name="aircraft">The sim's values while the aircraft stands at this airport; else null.</param>
-    public static AirportWeatherView At(string icao, AtisFound? atis, ActiveSkyWeather? sky, bool? skyRuns, SimSample? aircraft, DateTimeOffset now)
+    /// <param name="simReadAt">When those were read.</param>
+    public static AirportWeatherView At(string icao, AtisFound? atis, ActiveSkyWeather? sky, bool? skyRuns, SimSample? aircraft, DateTimeOffset now, DateTimeOffset? simReadAt = null)
     {
         var fresh = skyRuns == true && sky is { } s && now - s.WrittenAt <= SkyFresh ? s : null;
         var metar = fresh?.Metars.GetValueOrDefault(icao);
@@ -49,16 +50,19 @@ public static class AirportWeather
         if (atis is { Text: { Length: > 0 } text } && WeatherReader.Read(text) is { HasWeather: true } told)
             return new(icao, "atis", atis.Letter, atis.Was, Made(told, now), atis.ReadAt, told, WeatherReader.Clean(text), null,
                 flown is null ? null : Differ(told, flown));
+        // A report with a time of its own that fits no day near now is not given the file's.
         if (flown is not null)
-            return new(icao, "activeSky", null, null, Made(flown, now) ?? fresh!.WrittenAt, fresh!.WrittenAt, flown, metar, null, null);
+            return new(icao, "activeSky", null, null, Made(flown, now) ?? (flown.Time is null ? fresh!.WrittenAt : null), fresh!.WrittenAt, flown, metar, null, null);
         if (aircraft is not null && Of(aircraft) is { HasWeather: true } here)
-            return new(icao, "sim", null, null, null, now, here, null, null, null);
+            return new(icao, "sim", null, null, null, simReadAt ?? now, here, null, null, null);
 
         List<string> why = [];
         if (atis is not null)
             why.Add(!atis.Read ? "The ATIS list can't be read now." : atis.Text is null ? "No ATIS online." : "Its ATIS gives no weather.");
         if (skyRuns == false) why.Add("Active Sky isn't running.");
-        else if (skyRuns == true) why.Add(fresh is null ? "Active Sky's file can't be read or is old." : "Active Sky has no report for it.");
+        else if (skyRuns == true) why.Add(sky is null || sky.Asked is { } asked && !asked.Contains(icao, StringComparer.OrdinalIgnoreCase) ? "Active Sky's file is not read yet."
+            : fresh is null ? "Active Sky's file can't be read or is old." : "Active Sky has no report for it.");
+        else why.Add("wayPoint can't tell if Active Sky runs.");
         return new(icao, null, atis?.Letter, atis?.Was, null, null, null, atis?.Text is { } own ? WeatherReader.Clean(own) : null, string.Join(' ', why), null);
     }
 

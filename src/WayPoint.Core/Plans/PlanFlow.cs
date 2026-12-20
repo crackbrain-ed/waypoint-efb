@@ -599,7 +599,7 @@ public sealed partial class PlanFlow
         _picked.PaxCount, _picked.Units.Equals("lbs", StringComparison.OrdinalIgnoreCase), PlanTimes.From(_picked),
         Fixes(_picked))
     {
-        Charts = ChartsLink.Of(_picked),
+        Charts = ChartsLink.Of(_picked), OriginRunway = _picked.OriginRunway, DestinationRunway = _picked.DestinationRunway,
     };
 
     public static IReadOnlyList<PlanFixView> Fixes(PlanSummary p) =>

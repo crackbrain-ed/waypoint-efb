@@ -42,6 +42,12 @@ public sealed class WeatherReaderTests
     [InlineData("XEXA ATIS C. 1620Z. WIND TDZ 180 DEG 06 KT. VIS 5000M. FBL SN. CLD OVC 100 FT. T M02 DP M03 QNH 1004.", "180/6 5000 -SN OVC100 -2/-3 1004 - -")]
     [InlineData("XEXA INFORMATION D 1620 WIND CALM VISIBILITY 10 KILOMETERS OR MORE CLOUDS SCATTERED 013 BROKEN AT 2900 FEET TEMPERATURE 7 DEW POINT 5 QNH 995", "calm/0 10000+ - SCT1300,BKN2900 7/5 995 - -")]
     [InlineData("XEXA ARR INFO A. ARR RWY 09/27. 31009KT 9999M NO CLOUDS DETECTED 08/05 Q999", "310/9 10000+ - none 8/5 999 - -")]
+    [InlineData("XEXA INFO C. WIND 22012KT 9999. RWYS 16/34 IN USE. TEMPERATURE 8. QNH 1012", "220/12 10000+ - - 8/- 1012 - -")]
+    [InlineData("XEXA INFO C. ARR RWY 09/27. WIND VARIABLE BETWEEN 200 AND 260 DEGREES 4 KNOTS. T 5 DP 4 QNH 1012", "- - - - 5/4 1012 - -")]
+    [InlineData("XEXA INFO C. ARR RWY 27/09. T 5 DP 4 QNH 1012", "- - - - 5/4 1012 - -")]
+    [InlineData("XEXA INFO C. 22012KT 10SM CLR 18/12 A3001. VISUAL APPROACH RWY 28L IN USE. VOR RWY 10 U/S. NOTAMS. ILS RWY 28L OUT OF SERVICE.", "220/12 10000+ - none 18/12 1016 - VISUAL")]
+    [InlineData("XEXA INFO C. 22012KT 9999 FEW 1200 FEET BROKEN CLOUDS AT 2500 FEET OVERCAST AT 4,000 FEET 18/12 ALTIMETER 29.92 TEMPORARY VISIBILITY 700 METERS CLOUDS BROKEN 300 FEET", "220/12 10000+ - FEW1200,BKN2500,OVC4000 18/12 1013 - -")]
+    [InlineData("XEXA INFO C. 22012KT VISIBILITY 1500 FEET. QNH 1012", "220/12 - - - -/- 1012 - -")]
     public void An_atis_is_read_in_code_and_in_sentences(string text, string said) => Assert.Equal(said, Say(text));
 
     [Fact]
@@ -49,6 +55,8 @@ public sealed class WeatherReaderTests
     {
         Assert.Equal(["WIND 310 DEG SOMETHING ELSE", "CLOUDS BASE 60 METRES"],
             WeatherReader.Read("XEXA INFO B. WIND 310 DEG SOMETHING ELSE. VIS 9000M. CLOUDS BASE 60 METRES. T 5 DP 4 QNH 1000.").Unread);
+        Assert.Equal(["OVERCAST LAYER ABOVE"], WeatherReader.Read("XEXA INFO B. 31009KT 9999 FEW 1200 FEET OVERCAST LAYER ABOVE. T 5 DP 4 QNH 1000.").Unread);
+        Assert.Equal(["M1/4SM"], WeatherReader.Read("XEXA 201620Z 22005KT M1/4SM FG 05/04 Q1000", metar: true).Unread);
         Assert.Equal(["E22005KT", "BLN020"], WeatherReader.Read("XEXA 201620Z E22005KT 9999 BLN020 05/04 Q1000", metar: true).Unread);
     }
 
@@ -92,7 +100,7 @@ public sealed class WeatherReaderTests
     [Theory]
     [InlineData(true, 20, "No ATIS online. Active Sky's file can't be read or is old.")]
     [InlineData(false, 2, "No ATIS online. Active Sky isn't running.")]
-    [InlineData(null, 2, "No ATIS online.")]
+    [InlineData(null, 2, "No ATIS online. wayPoint can't tell if Active Sky runs.")]
     public void Without_a_report_it_says_what_was_looked_for(bool? runs, int old, string why)
     {
         var none = AirportWeather.At("XEXB", Atis(null, null), Sky(Report, old), runs, null, Now);
@@ -111,6 +119,15 @@ public sealed class WeatherReaderTests
     }
 
     [Fact]
+    public void Active_sky_is_not_read_yet_until_it_was_and_an_old_report_keeps_no_time()
+    {
+        Assert.EndsWith("Active Sky's file is not read yet.", AirportWeather.At("XEXB", Atis(null, null), null, true, null, Now).Why);
+        Assert.EndsWith("Active Sky's file is not read yet.", AirportWeather.At("XEXC", Atis(null, null), Sky(Report) with { Asked = ["XEXB"] }, true, null, Now).Why);
+        Assert.EndsWith("Active Sky has no report for it.", AirportWeather.At("XEXC", Atis(null, null), Sky(Report) with { Asked = ["XEXC"] }, true, null, Now).Why);
+        Assert.Null(AirportWeather.At("XEXB", null, Sky("XEXB 020950Z 23014KT 9999 06/04 Q1009"), true, null, Now).At);
+    }
+
+    [Fact]
     public void A_report_of_before_midnight_is_of_yesterday()
     {
         var at = AirportWeather.At("XEXB", Atis("XEXB INFO K 2350Z 23012KT 9999 07/04 Q1010"), null, false, null, new(2026, 1, 10, 0, 10, 0, TimeSpan.Zero)).At;
@@ -122,7 +139,7 @@ public sealed class WeatherReaderTests
     {
         using var folder = new TempFolder();
         var path = Path.Combine(Path.GetDirectoryName(folder.Db)!, "wx.txt");
-        File.WriteAllText(path, "XEXB\r\n::::\r\nXEXB::nothing of its own\r\nXEXB::XEXB 100950Z 23014KT 9999 06/04 Q1009::*::1\r\nXEXA::XEXA 100950Z 00000KT");
+        File.WriteAllText(path, "XEXB\r\n::::\r\nXEXB::nothing of its own\r\nXEXB::XEXB 100950Z 23014KT 9999 06/04 Q1009::*::1\r\nXEXA::XEXA 100950Z 00000KT::*\r\nXEXC::XEXC 100950Z 230");
         using var writer = new FileStream(path, FileMode.Open, FileAccess.ReadWrite, FileShare.ReadWrite | FileShare.Delete);
         var read = new ActiveSkyFile(path).Read(["XEXA", "xexb", "XEXC"])!;
         Assert.Equal(("XEXA 100950Z 00000KT", "XEXB 100950Z 23014KT 9999 06/04 Q1009", 2), (read.Metars["XEXA"], read.Metars["XEXB"], read.Metars.Count));

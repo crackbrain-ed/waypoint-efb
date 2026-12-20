@@ -185,14 +185,31 @@
     "weather": {
       "departure": {
         "icao": "XEXA",
-        "source": null,
+        "source": "sim",
         "letter": null,
         "was": null,
         "at": null,
-        "readAt": null,
-        "report": null,
+        "readAt": "2026-01-10T10:00:10\u002B00:00",
+        "report": {
+          "windFromDeg": 250,
+          "windVariable": false,
+          "windKt": 8,
+          "gustKt": null,
+          "visibilityM": null,
+          "visibilityOrMore": false,
+          "weather": [],
+          "clouds": [],
+          "noClouds": false,
+          "temperatureC": null,
+          "dewPointC": null,
+          "qnhHpa": null,
+          "qnhInHg": null,
+          "approaches": [],
+          "transitionLevel": null,
+          "unread": []
+        },
         "text": null,
-        "why": "Active Sky\u0027s file can\u0027t be read or is old.",
+        "why": null,
         "differs": null
       },
       "arrival": {
@@ -204,7 +221,7 @@
         "readAt": null,
         "report": null,
         "text": null,
-        "why": "Active Sky\u0027s file can\u0027t be read or is old.",
+        "why": "Active Sky\u0027s file is not read yet.",
         "differs": null
       }
     },

@@ -217,6 +217,9 @@ export interface Plan {
   converted: boolean;
   times: PlanTimes;
   fixes: PlanFix[];
+  /** The plan's own runways, where it names them. */
+  originRunway?: string;
+  destinationRunway?: string;
   /** The plan's route in Navigraph Charts. */
   charts?: string;
 }

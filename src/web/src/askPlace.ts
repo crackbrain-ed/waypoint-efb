@@ -43,6 +43,6 @@ export function awayPlace(step: AwayStep, bar: AwayBar): AskPlace {
 /**
  * The presses that can't be taken back ask once more on the phone, where the card lies under the thumb. Looked up in the
  * core: a skipped or done ask does not come again (PlanFlow.Skip, Done), and a plan that was kept is not compared again
- * (PressAway, Keep). Step away, Disconnect now, Connect now and Stop can each be answered by the press that undoes them.
+ * (PressAway, Keep), a search that was ended does not start again (End), and a plan filed on VATSIM stays filed (File). Step away, Disconnect now, Connect now and Stop can each be answered by the press that undoes them.
  */
-export const asksAgain = (what: PlanPost): boolean => what.type === 'skip' || what.type === 'done' || (what.type === 'away' && what.press === 'keep');
+export const asksAgain = (what: PlanPost): boolean => what.type === 'skip' || what.type === 'done' || (what.type === 'away' && ['keep', 'end', 'file'].includes(what.press));

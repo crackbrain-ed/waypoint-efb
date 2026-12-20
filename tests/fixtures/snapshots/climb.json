@@ -552,6 +552,32 @@
     "checks": [],
     "loading": null,
     "network": null,
+    "weather": {
+      "departure": {
+        "icao": "XEXA",
+        "source": null,
+        "letter": null,
+        "was": null,
+        "at": null,
+        "readAt": null,
+        "report": null,
+        "text": null,
+        "why": "wayPoint can\u0027t tell if Active Sky runs.",
+        "differs": null
+      },
+      "arrival": {
+        "icao": "XEXB",
+        "source": null,
+        "letter": null,
+        "was": null,
+        "at": null,
+        "readAt": null,
+        "report": null,
+        "text": null,
+        "why": "wayPoint can\u0027t tell if Active Sky runs.",
+        "differs": null
+      }
+    },
     "flow": []
   },
   "values": {

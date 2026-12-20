@@ -132,6 +132,32 @@
     "checks": [],
     "loading": null,
     "network": null,
+    "weather": {
+      "departure": {
+        "icao": "XEXA",
+        "source": null,
+        "letter": null,
+        "was": null,
+        "at": null,
+        "readAt": null,
+        "report": null,
+        "text": null,
+        "why": "Active Sky isn\u0027t running.",
+        "differs": null
+      },
+      "arrival": {
+        "icao": "XEXB",
+        "source": null,
+        "letter": null,
+        "was": null,
+        "at": null,
+        "readAt": null,
+        "report": null,
+        "text": null,
+        "why": "Active Sky isn\u0027t running.",
+        "differs": null
+      }
+    },
     "flow": [
       "activeSky",
       "msfs2024"
