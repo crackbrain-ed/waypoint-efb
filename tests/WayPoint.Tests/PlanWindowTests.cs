@@ -9,12 +9,14 @@ internal sealed class ScriptedPages : IPageWindowHost
 {
     private readonly List<ScriptedWindow> _windows = [];
     public bool Unavailable;
+    /// <summary>What every page says to every look, for the airline's lists and events; null for the pages as they are.</summary>
+    public Func<Uri, object?>? Says;
     /// <summary>What a filing page shows instead of the link's values.</summary>
     public Dictionary<string, string?> Shown { get; } = [];
     public Func<bool> MayShow { get; set; } = () => true;
     /// <summary>wayPoint's own limit on the site, while it lasts.</summary>
     public (string Words, DateTimeOffset At)? Limit;
-    public (string Words, DateTimeOffset At)? Until(Uri start) => Limit;
+    public (string Words, DateTimeOffset At)? Until(Uri start, int keep = 0) => Limit;
     public IReadOnlyList<ScriptedWindow> Windows { get { lock (_windows) return _windows.ToList(); } }
     public ScriptedWindow Window => Windows[^1];
     /// <summary>What was opened so far is left out from here on: the checks of a setup.</summary>
@@ -29,7 +31,7 @@ internal sealed class ScriptedPages : IPageWindowHost
 
     public IPageWindow Open(PageRequest request, Action<PageEnd> ended)
     {
-        var window = new ScriptedWindow(request, ended, Shown);
+        var window = new ScriptedWindow(request, ended, Shown) { Says = address => Says?.Invoke(address) };
         lock (_windows) _windows.Add(window);
         if (Unavailable) ended(PageEnd.NotAvailable);
         return window;
@@ -57,6 +59,7 @@ internal sealed class ScriptedWindow : IPageWindow
     public Dictionary<string, string?> Fields { get; private set; } = [];
     /// <summary>For a vAMSYS window: its route list departs from this airport.</summary>
     public string? Routes;
+    public Func<Uri, object?>? Says;
     public int Buttons = 1, Clicks, Fronts, Hides, Goes;
     public bool SignIn { get; set; }
     public bool Robot { get; set; }
@@ -104,6 +107,7 @@ internal sealed class ScriptedWindow : IPageWindow
         var press = root.GetProperty("do").GetString() == "press";
         lock (Commands) Commands.Add(root.GetProperty("do").GetString() + (acts ? "!" : ""));
         if (Check) return Task.FromResult<PageAnswer?>(Closed ? null : new(_document, Address, null) { Check = true });
+        if (Says?.Invoke(Address) is { } says) return Task.FromResult<PageAnswer?>(Closed ? null : new(_document, Address, JsonSerializer.Serialize(says)));
         if (Filing) return Task.FromResult(AskFiling(root, press, document));
         if (Routes is { } icao)
             return Task.FromResult<PageAnswer?>(Closed ? null : new(_document, Address, JsonSerializer.Serialize(new WayPoint.Core.Booking.BookingLook(true, 1, Address.AbsolutePath,

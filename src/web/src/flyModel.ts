@@ -44,10 +44,10 @@ export function readWords(readAt: string, now: string): { words: string; old: bo
 export const airportSays = (at: string) => `Your airport in vAMSYS, read ${shortDate(at)} ${clock(at)}Z`;
 
 /** The airline's name as it is shown: never a guess. */
-export const airlineName = (identity: AirlineIdentity | null | undefined) => identity?.name ?? CANT_TELL;
+export const airlineName = (identity: AirlineIdentity | null | undefined) => identity?.name ?? 'your airline';
 
 /** The name of one row: its own operator first, else the airline the pilot flies for. */
-export const rowAirline = (row: FlightRow, identity: AirlineIdentity | null | undefined) => row.operator ?? identity?.name ?? CANT_TELL;
+export const rowAirline = (row: FlightRow, identity: AirlineIdentity | null | undefined) => row.operator ?? airlineName(identity);
 
 export function airlineMeta(row: FlightRow, identity: AirlineIdentity | null | undefined): string {
   return [row.callsign ?? CANT_TELL, rowAirline(row, identity), row.types.join(', ') || null, row.today === false ? row.days : null]

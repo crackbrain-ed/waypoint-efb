@@ -86,7 +86,7 @@ function Value({ name, from, planned, none = CANT_TELL, children }: { name: stri
 const clockOf = (v: string) => (/^\d{4}-\d\d-\d\dT/.test(v) ? `${shortTime(v)}Z` : v);
 
 function Flight({ snapshot, busy, post, onRecord, onFlows, loadEvents = listCalls.events }: RunProps) {
-  const events = useEvents(loadEvents, true);
+  const { view: events } = useEvents(loadEvents, true);
   const popups = usePopup();
   const [details, setDetails] = useState(false);
   const flight = snapshot.flight!;

@@ -119,7 +119,7 @@ internal static class Program
             var history = new HistoryService(services.History, worker, setup, TimeProvider.System, log.Write);
             var events = services.NetworkEvents is { } eventsSource
                 ? new EventsService(new WayPoint.Core.Events.NetworkEventsCache(eventsSource, TimeProvider.System, Path.Combine(options.DataFolder, "vatsim-events.json"), log.Write),
-                    services.Vatsim, services.Places, worker, services.Sim.Clock.GetUtcNow, TimeProvider.System, log.Write)
+                    services.Vatsim, services.Places, worker, services.Sim.Clock.GetUtcNow, TimeProvider.System, log.Write, services.Outside)
                 : null;
             var realStore = new WorkerRealStore(worker, TimeProvider.System);
             var fr24Keys = new FileFr24KeyStore(options.DataFolder, new DpapiProtector(), log.Write);
