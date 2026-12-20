@@ -33,7 +33,9 @@ export interface AskProps {
   /** The moment that raised the ask, in front of its line. */
   when?: string;
   /** Values the pilot pastes elsewhere; one that isn't known has no press. */
-  copies?: [string, string | null][]; onCopy?: (text: string) => void;
+  copies?: [string, string | null][];
+  /** What stands for one that isn't known. */
+  none?: string; onCopy?: (text: string) => void;
   close?: string; closeIcon?: string; actions: AskAction[];
   /** Other ways to the same end, behind one press. */
   ways?: AskAction[];
@@ -63,7 +65,7 @@ export function Ways({ items, className }: { items: AskAction[]; className: stri
 }
 
 /** One ask in the bar: what only the pilot can do, how wayPoint will know, and the presses that go with it. */
-export function AskBar({ tool, id, seen = true, title, count, icon, tint, once, line, values, facts, remind, waits, reads, ticks, tone, when, copies, onCopy, close, closeIcon = 'eye', actions, ways = [], ring }: AskProps) {
+export function AskBar({ tool, id, seen = true, title, count, icon, tint, once, line, values, facts, remind, waits, reads, ticks, tone, when, copies, none = 'not on the plan', onCopy, close, closeIcon = 'eye', actions, ways = [], ring }: AskProps) {
   const says = <>{when && <><span className="wp-ask__when">{when}</span> </>}{once && <><b className="wp-ask__once">{once}</b> </>}{line}</>;
   return (
     <section className="wp-ask" data-close={seen ? 'seen' : 'done'} data-tone={tone} aria-labelledby={id}>
@@ -91,7 +93,7 @@ export function AskBar({ tool, id, seen = true, title, count, icon, tint, once, 
           {copies && (
             <span className="wp-ask__values">
               {copies.map(([name, value]) => (value === null
-                ? <span className="wp-ask__fact" key={name}><span>{name}</span><b>can't tell</b></span>
+                ? <span className="wp-ask__fact" key={name}><span>{name}</span><b>{none}</b></span>
                 : (
                   <button type="button" className="wp-ask__value" data-copy={value} aria-label={`Copy ${name.toLowerCase()} ${value}`} key={name}
                     onClick={() => onCopy?.(value)}>

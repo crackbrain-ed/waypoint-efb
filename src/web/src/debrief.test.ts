@@ -43,14 +43,14 @@ test('the touchdown: rate, pitch with its direction, bank as an amount', () => {
 
 test('what was not measured says it cannot tell, never a number', () => {
   const text = debriefText(loadDebrief('cant-tell'));
-  assert.deepEqual(text.times.stops.map((s) => s.at), ["Can't tell", "Can't tell", "Can't tell", '19:35Z']);
-  assert.ok(text.times.legs.every((leg) => leg.duration === "Can't tell"));
-  assert.ok(text.touchdown.vitals.every((v) => v.state === 'unknown' && v.value === null && v.flag === "Can't tell"));
+  assert.deepEqual(text.times.stops.map((s) => s.at), ['Not recorded', 'Not recorded', 'Not recorded', '19:35Z']);
+  assert.ok(text.times.legs.every((leg) => leg.duration === 'Not recorded'));
+  assert.ok(text.touchdown.vitals.every((v) => v.state === 'unknown' && v.value === null && v.flag === 'Not recorded'));
   assert.equal(vital('cant-tell', 'landingRate').plan, "wayPoint didn't see the sim's touchdown values change.");
   assert.equal(vital('cant-tell', 'g').plan, 'This flight has no G reading.');
   assert.deepEqual(text.profile.facts.map((f) => f.at), [null, null]);
   assert.equal(text.evening, null, 'no Start was pressed');
-  assert.match(text.sub, /^Recorded by itself · .* · block time can't tell$/);
+  assert.match(text.sub, /^Recorded by itself · .* · block time not recorded$/);
   assert.equal(vital('example', 'g').state, 'unknown');
 });
 

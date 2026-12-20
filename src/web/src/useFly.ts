@@ -7,7 +7,7 @@ import type { ListCalls, StartRequest } from './answer.ts';
 import { barFor } from './barModel.ts';
 import { PlacesContext } from './components/NavRail.tsx';
 import { firstMatching, networkFor, onNow, rowBadges, servedAirports, type EventFilter, type EventsPress } from './events.ts';
-import { CANT_TELL, airportSays, callsignAirline, flownMatching, isOf, simAirport } from './flyModel.ts';
+import { airportSays, callsignAirline, flownMatching, isOf, simAirport } from './flyModel.ts';
 import type { FlightRow, FlownRoute, OfferedAircraft, ProfilesView, SessionSite, Snapshot } from './state.ts';
 import {
   callsignOk, cleanCallsign, cleanRegistration, clock, departureFor, fieldsOf, fieldsPost, normaliseDeparture,
@@ -162,7 +162,7 @@ export function useFly({ snapshot, lost, start, signIn, checkSessions, checkPlan
   const pickedFrame = airframe && !byPlan ? airframe.id : null;
   const profileId = profileOf(profiles.view, pickedProfile, pickedFrame);
   const profileName = profileId === DEFAULT_PROFILE ? 'Default'
-    : [...(profiles.view?.listed ?? []), ...(profiles.view?.saved ?? [])].find((p) => p.id === profileId)?.name ?? airframe?.name ?? CANT_TELL;
+    : [...(profiles.view?.listed ?? []), ...(profiles.view?.saved ?? [])].find((p) => p.id === profileId)?.name ?? airframe?.name ?? 'Profile not read';
   const pickProfile = (id: string) => {
     setSimBrief({ profile: { of: aircraftKey, id } });
     setOpen(null);

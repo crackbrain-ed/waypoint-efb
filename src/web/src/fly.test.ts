@@ -111,7 +111,7 @@ test('one aircraft chip: the sim and SimBrief in one list, an unknown type picke
   airport(page, '#fly-to', 'XEXB');
   assert.equal(page.all('#fly-type').length, 0);
   page.click(page.find('.fx-facts .fx-chip'));
-  assert.deepEqual(page.all('.fx-acpick__group').map((g) => g.textContent), ['XTWN in your sim', 'Type can’t tell in your sim', 'SimBrief airframes saved in SimBrief']);
+  assert.deepEqual(page.all('.fx-acpick__group').map((g) => g.textContent), ['XTWN in your sim', 'Type not known in your sim', 'SimBrief airframes saved in SimBrief']);
   page.click(page.all('.fx-ac').find((b) => b.textContent!.includes('X-NEWT'))!);
   assert.equal(title(page), 'One thing missing: the SimBrief type');
   page.click('#fly-type');

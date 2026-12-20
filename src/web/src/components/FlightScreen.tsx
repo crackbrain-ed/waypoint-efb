@@ -271,7 +271,7 @@ export function FlightScreen({ snapshot, lost, answer, cancel, onDebrief, plan }
     .slice(0, 1)
     .map((r) => ({ tone: 'needs-you' as const, icon: 'needs-you', title: r!.words, body: '' }));
   const offSince = snapshot?.flight?.offSince;
-  const off = offSince && !away ? [{ tone: 'needs-you' as const, icon: 'needs-you', title: `You are off VATSIM since ${formatTime(offSince)}.`, body: "wayPoint can't tell why." }] : [];
+  const off = offSince && !away ? [{ tone: 'needs-you' as const, icon: 'needs-you', title: `You are off VATSIM since ${formatTime(offSince)}.`, body: "wayPoint doesn't see why. Check vPilot and connect again." }] : [];
   const lines = usePageBanners([...off, ...told], snapshot, lost, true);
   const messages = snapshot?.flight?.messages;
   const atc = messages && <AtcCard messages={messages} disabled={pressing || lost} onClear={() => void post({ type: 'clearMessages' })} />;

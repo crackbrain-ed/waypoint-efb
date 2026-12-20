@@ -10,7 +10,9 @@ import type { Measure as Told } from '../flightScreen.ts';
 
 /** A figure that opens how it was worked out. */
 export function Tile({ id, icon, label, value, unit, words, note, told }: {
-  icon: string; id: string; label: string; value: string; unit?: string; words?: boolean; note?: string; told: Told;
+  icon: string; id: string; label: string;
+  /** Null where nothing of it was recorded. */
+  value: string | null; unit?: string; words?: boolean; note?: string; told: Told;
 }) {
   const popups = usePopup();
   return (
@@ -18,7 +20,7 @@ export function Tile({ id, icon, label, value, unit, words, note, told }: {
       <span className="wp-anchor">
         <button type="button" className="wp-vital__main" aria-expanded={popups.open === id} aria-controls={id} onClick={() => popups.toggle(id)}>
           <span className="wp-vital__label"><Icon name={icon} />{label}</span>
-          <span className={words ? 'wp-vital__value wp-vital__value--words' : 'wp-vital__value'}>{value}{unit && !/^can't tell$/i.test(value) && <span className="wp-vital__unit">{unit}</span>}</span>
+          <span className={words || value === null ? 'wp-vital__value wp-vital__value--words' : 'wp-vital__value'}>{value ?? 'Not recorded'}{unit && value !== null && <span className="wp-vital__unit">{unit}</span>}</span>
           <span className="wp-visually-hidden">. How measured</span>
         </button>
         <Measure id={id} title={label} measure={told} />
@@ -28,9 +30,9 @@ export function Tile({ id, icon, label, value, unit, words, note, told }: {
   );
 }
 
-/** Stable, not yet and can't tell: three looks, and words for each column. */
+/** Stable, not yet and not judged: three looks, and words for each column. */
 const state = (ok: boolean | null) => (ok === true ? 'stable' : ok === null ? 'unknown' : undefined);
-const said = (ok: boolean | null) => (ok === true ? 'stable' : ok === null ? "can't tell" : 'not yet stable');
+const said = (ok: boolean | null) => (ok === true ? 'stable' : ok === null ? 'not judged' : 'not yet stable');
 
 function Squares({ squares, today }: { squares: LandingSquare[]; today: string }) {
   return (
@@ -50,7 +52,7 @@ function Squares({ squares, today }: { squares: LandingSquare[]; today: string }
       <ul className="wp-legend">
         <li className="wp-legend__item"><span className="wp-squares__sq" data-state="stable" />Stable</li>
         <li className="wp-legend__item"><span className="wp-squares__sq" />Not yet stable</li>
-        <li className="wp-legend__item"><span className="wp-squares__sq" data-state="unknown" />Can't tell</li>
+        <li className="wp-legend__item"><span className="wp-squares__sq" data-state="unknown" />Not judged</li>
       </ul>
     </>
   );
@@ -148,7 +150,7 @@ export function InsightsYou({ view }: { view: Insights }) {
   }).filter(Boolean).join(' ');
   const noBlock = you.blockMinutes.of - you.blockMinutes.counted;
   const noRate = you.trend.of - you.trend.points.length;
-  const noRateText = noRate > 0 ? `${plural(noRate, 'landing')} can't be told.` : undefined;
+  const noRateText = noRate > 0 ? `${plural(noRate, 'landing')} without a landing rate.` : undefined;
   const lately = hoursText(you.latelyMinutes);
   return (
     <>
@@ -157,22 +159,22 @@ export function InsightsYou({ view }: { view: Insights }) {
           note={[you.since && `since ${dayText(you.since, today)}`,
             imported ? `${imported.online.online} of ${imported.online.of} online, ${imported.sessions} of them imported from VATSIM`
               : you.online > 0 && `${you.online} online`,
-            you.scenarioUnknown > 0 && `${you.scenarioUnknown} can't tell`].filter(Boolean).join(', ')} />
+            you.scenarioUnknown > 0 && `${you.scenarioUnknown} not recorded`].filter(Boolean).join(', ')} />
         {imported && (
           <Tile id="t-online" icon="import" label="Online hours" value={hoursText(imported.onlineMinutes)} unit="h" note="Imported from VATSIM, not block time"
             told={both(`The time connected of the sessions imported from VATSIM, without those wayPoint recorded as flights. Method ${imported.method}.`)} />
         )}
         {flew && <>
-        <Tile id="t-block" icon="timer" label="Block time" value={you.blockMinutes.value === null ? "Can't tell" : hoursText(you.blockMinutes.value)} unit="h"
+        <Tile id="t-block" icon="timer" label="Block time" value={you.blockMinutes.value === null ? null : hoursText(you.blockMinutes.value)} unit="h"
           told={counted(logbook)}
           note={[lately !== '0' && `${lately} h since ${dayText(you.latelySince, today)}`, untold(you.blockMinutes)].filter(Boolean).join(', ')} />
-        <Tile id="t-rate" icon="landing" label="Landing rate, last 10" value={numberText(you.rate.last10.value)} unit="ft/min"
+        <Tile id="t-rate" icon="landing" label="Landing rate, last 10" value={you.rate.last10.value === null ? null : numberText(you.rate.last10.value)} unit="ft/min"
           told={counted('The median of the vertical speed at main wheel contact over your last 10 landings.')}
           note={[you.rate.last10.value !== null && (rate ? `the median; ${rate}` : `the median of ${plural(you.rate.last10.counted, 'landing')}`),
             untold(you.rate.last10)].filter(Boolean).join(', ')} />
-        <Tile id="t-stable" icon="ok" label="Stable by 1,000 ft" words value={you.stable.judged ? `${you.stable.stable} of ${you.stable.judged}` : "Can't tell"}
+        <Tile id="t-stable" icon="ok" label="Stable by 1,000 ft" words value={you.stable.judged ? `${you.stable.stable} of ${you.stable.judged}` : shareText(you.stable)}
           told={counted('Each approach is judged at 1,000 ft and at 500 ft above the field: speed by its trend, sink rate, configuration, path.')}
-          note={`of your last approaches${you.stable.cantTell ? `; ${you.stable.cantTell} can't be told` : ''}`} />
+          note={`of your last approaches${you.stable.cantTell ? `; ${you.stable.cantTell} not judged` : ''}`} />
         </>}
         <Tile id="t-airports" icon="globe" label="Airports" value={String(you.airports)} told={both(logbook)}
           note={imported && imported.airports > 0 ? `${imported.airports} only filed, imported from VATSIM` : undefined} />
@@ -184,14 +186,14 @@ export function InsightsYou({ view }: { view: Insights }) {
           { age: plural(you.trend.points.length, 'landing') })]}>
         {trendReady ? (
           <RateChart points={you.trend.points} band={band} goal={goalBand} caption={noRateText}
-            label={`Touchdown rate of ${plural(you.trend.points.length, 'landing')}, ${ratesText(you.trend.points)}${rate ? ` The last 10: ${numberText(you.rate.last10.value)} ft/min; ${rate}.` : ''}`} />
+            label={`Touchdown rate of ${plural(you.trend.points.length, 'landing')}, ${ratesText(you.trend.points)}${rate ? ` The last 10: ${numberText(you.rate.last10.value!)} ft/min; ${rate}.` : ''}`} />
         ) : <p className="wp-panel__reason">{`A trend starts with your fifth flight and two landings that can be told.${noRateText ? ` ${noRateText}` : ''}`}</p>}
         {you.rate.rangeFrom !== null && you.rate.rangeTo !== null && (
           <p className="wp-panel__sub">{`Your own range: ${numberText(you.rate.rangeFrom)} to ${numberText(you.rate.rangeTo)} ft/min, the middle half of your last 20.`}</p>
         )}
       </Panel>
       <Panel id="stable" title="Stable approaches, last 20" icon="landing" sub="One column per approach, oldest first. The latest is underlined."
-        measure={['Stable approaches', measure(view, `Each approach is judged at 1,000 ft and at 500 ft above the field. Dashed means it can't be told. ${shareText(you.stable)} were stable at 1,000 ft.`)]}>
+        measure={['Stable approaches', measure(view, `Each approach is judged at 1,000 ft and at 500 ft above the field. Dashed means not judged.${you.stable.judged ? ` ${shareText(you.stable)} were stable at 1,000 ft.` : ''}`)]}>
         <Squares squares={you.squares} today={today} />
       </Panel>
       </>}

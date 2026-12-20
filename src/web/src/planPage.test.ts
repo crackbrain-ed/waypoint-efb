@@ -102,7 +102,7 @@ test('the debrief sets the plan beside what was recorded, and never in its place
   assert.equal(page.app.querySelector('.wp-flight-header__callsign')?.textContent, debrief.plan!.callsign);
   assert.equal(page.all('.wp-times__plan').length, 4);
   const landing = page.all('.wp-times__stop')[2];
-  assert.equal(landing.querySelector('.wp-times__actual')!.textContent, "Can't tell");
+  assert.equal(landing.querySelector('.wp-times__actual')!.textContent, 'Not recorded');
   assert.equal(landing.querySelector('.wp-times__delta'), null);
   assert.match(page.text('.wp-facts--3'), /Block fuelplan6,500 kg/);
   assert.match(page.text('.wp-facts--4'), /plan FL250/);
@@ -228,7 +228,7 @@ test('a read under way or without an answer is said, with a plan and without', (
       Object.assign(snapshot.flight!.planRead!, { state, message });
       const page = render(snapshot);
       assert.match(page.text('.wp-now-band'), words, `${name} ${state}`);
-      if (name === 'plan-make' && state === 'failed') assert.match(page.text('.wp-now-band'), /Can't tell/);
+      if (name === 'plan-make' && state === 'failed') assert.match(page.text('.wp-now-band'), /SimBrief not read/);
       page.unmount();
     }
   }

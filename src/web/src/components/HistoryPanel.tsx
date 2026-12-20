@@ -4,6 +4,7 @@ import { blockText, dayText, hoursText, monthWord, plural } from '../insights.ts
 import type { HistoryPreview, ImportedRow, ImportedView } from '../state.ts';
 import type { History } from '../useHistory.ts';
 import { formatTime } from '../viewModel.ts';
+import { Dash } from './Dash.tsx';
 import { Icon } from './Icon.tsx';
 import { AirportCode } from './InsightsAirports.tsx';
 import { HowMeasured } from './Measure.tsx';
@@ -24,14 +25,14 @@ const Facts = ({ label, first, sessions, minutes, routes, since }: {
     <div><dt>{first}</dt><dd>{plural(sessions, 'session')}</dd></div>
     <div><dt>Hours online</dt><dd>{hoursText(minutes)} h</dd></div>
     <div><dt>Filings with a route</dt><dd>{routes} <small>the last 50</small></dd></div>
-    <div><dt>Since</dt><dd>{since ? month(since) : "Can't tell"}</dd></div>
+    <div><dt>Since</dt><dd>{since ? month(since) : "Not in VATSIM's history"}</dd></div>
   </dl>
 );
 
 /** What a preview says besides its facts: the last day, VATSIM's own total and what was left out. */
 function previewLines(preview: HistoryPreview): string[] {
   if (preview.sessions === 0) return ['VATSIM publishes no past sessions for this ID.'];
-  const total = preview.pilotHours === null ? "can't tell" : `${Math.round(preview.pilotHours)} h`;
+  const total = preview.pilotHours === null ? "not in VATSIM's history" : `${Math.round(preview.pilotHours)} h`;
   const left = [
     preview.controllers > 0 && plural(preview.controllers, 'controller session'),
     preview.unfinished > 0 && `${preview.unfinished} not finished`,
@@ -168,8 +169,9 @@ export function ImportedPanel({ view, now, history, onRemove }: { view: Imported
 }
 
 const PAGE = 50;
+const NOT_IN_HISTORY = "not in VATSIM's history";
 
-const Filed = ({ code }: { code: string | null }) => (code === null ? <AirportCode code={null} /> : (
+const Filed = ({ code }: { code: string | null }) => (code === null ? <AirportCode code={null} why={NOT_IN_HISTORY} /> : (
   <span className="wp-airport wp-airport--sm"><span className="wp-airport__code">{code}</span><span className="wp-airport__name">filed</span></span>
 ));
 
@@ -187,7 +189,7 @@ export function ImportedRows({ rows, today }: { rows: ImportedRow[]; today: stri
           <div className="wp-logbook__row" data-state="imported" key={i}>
             <span className="wp-logbook__date">{dayText(row.date, today)}</span>
             {row.from === null && row.to === null ? <span>No route: no filing</span> : (
-              <span className="wp-route" role="group" aria-label={`${row.from ?? "can't tell"} to ${row.to ?? "can't tell"}, filed`}>
+              <span className="wp-route" role="group" aria-label={`${row.from ?? NOT_IN_HISTORY} to ${row.to ?? NOT_IN_HISTORY}, filed`}>
                 <Filed code={row.from} />
                 <span className="wp-route__leg"><span className="wp-visually-hidden">to</span><Icon name="route-plane" /></span>
                 <Filed code={row.to} />
@@ -195,7 +197,7 @@ export function ImportedRows({ rows, today }: { rows: ImportedRow[]; today: stri
             )}
             <span className="wp-logbook__ac"><span className="wp-imported"><Icon name="import" />Imported from VATSIM</span></span>
             <span className="wp-logbook__num">{blockText(row.onlineMinutes)}<small>online</small></span>
-            <span className="wp-logbook__num" data-state="unknown">Can't tell</span>
+            <span className="wp-logbook__num" data-state="unknown"><Dash why={NOT_IN_HISTORY} /></span>
             <span className="wp-logbook__num" data-state="unknown" />
             <span />
           </div>

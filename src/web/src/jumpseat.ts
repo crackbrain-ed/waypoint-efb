@@ -35,8 +35,8 @@ export function jumpseatSays(view: JumpseatView, here: string | null, airline: s
     reading: { words: readingWords('whereabouts'), reads: true, presses: [] },
     noAnswer: { words: `wayPoint pressed Submit and vAMSYS has not answered. ${readingWords('whereabouts')}`, reads: true, presses: [] },
     done: { words: `vAMSYS has you at ${to} now.`, presses: [] },
-    notDone: { words: `vAMSYS still has you at *${here ?? "can't tell"}*. The jumpseat did not go through.`, presses: [...jumpseat, look] },
-    refused: { words: 'vAMSYS says: ', as: view.says ?? "can't tell", presses: [look] },
+    notDone: { words: `${here ? `vAMSYS still has you at *${here}*.` : `vAMSYS does not have you at ${to}.`} The jumpseat did not go through.`, presses: [...jumpseat, look] },
+    refused: { words: view.says ? 'vAMSYS says: ' : 'vAMSYS did not take the jumpseat.', as: view.says, presses: [look] },
     unknown: {
       words: `wayPoint pressed Submit but could not read where vAMSYS has you now. It will not press again before it knows.`,
       as: view.says && ` ${view.says}`, presses: [read, look],

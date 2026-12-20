@@ -31,7 +31,7 @@ function lineTip(id: string) {
   return which && <Tip id={`tip-flow-${id}`} about={which.about}>{which.words}</Tip>;
 }
 
-const sessionWords: Record<SessionState, string> = { checking: readingWords('session'), signedIn: 'Signed in', signedOut: 'Not signed in', cantTell: "Can't tell if signed in" };
+const sessionWords: Record<SessionState, string> = { checking: readingWords('session'), signedIn: 'Signed in', signedOut: 'Not signed in', cantTell: 'Sign-in not checked' };
 
 /** What a line's state says; an account's is the live session's where wayPoint looks. */
 function stateWords(line: FlowLine, session?: SessionState, last4?: string | null): string {

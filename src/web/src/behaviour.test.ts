@@ -113,7 +113,7 @@ test('what controllers sent is a card above Ahead, and Clear empties it', async 
 test('off VATSIM is a banner for as long as it lasts', () => {
   const cruise = load('vatsim-cruise');
   const page = render({ ...cruise, flight: { ...cruise.flight!, offSince: '2026-01-10T10:21:00Z' } });
-  assert.match(page.text('.wp-banner'), /You are off VATSIM since 10:21Z\.\s*wayPoint can't tell why\./);
+  assert.match(page.text('.wp-banner'), /You are off VATSIM since 10:21Z\.\s*wayPoint doesn't see why\. Check vPilot and connect again\./);
   page.update(cruise);
   assert.equal(page.all('.wp-banner').filter((b) => b.textContent!.includes('off VATSIM')).length, 0);
   page.unmount();
@@ -407,7 +407,7 @@ const strip = (change: (s: ReturnType<typeof load>) => void, lost = false) => {
 test('the strip says on the ground only for an aircraft that is', () => {
   const unknown = strip((s) => Object.assign(s.flight!.profile.points.at(-1)!,
     { heightFt: null, altitudeFt: null, pressureAltitudeFt: null, onGround: null }));
-  assert.match(unknown.words, /can't tell, \d+ min in the air/);
+  assert.match(unknown.words, /height not recorded, \d+ min in the air/);
   assert.doesNotMatch(unknown.words, /on the ground/);
   assert.equal(unknown.gear, 0);
 

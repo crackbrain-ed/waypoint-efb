@@ -96,11 +96,11 @@ test('with a key the line reads the last four and the sheet shows the credits le
   page.unmount();
 });
 
-test('an unread usage count says can\'t tell', async () => {
+test('an unread usage count says so', async () => {
   const view = withAccount(account({ hasKey: true, last4: 'WXYZ' }));
   const page = render(load('start-empty'), { setup: view, postSetup: async () => view });
   await openFr24(page);
-  assert.match(page.text('#fr24-last30'), /can't tell credits used/);
+  assert.match(page.text('#fr24-last30'), /Credits used in the last 30 days: not read from Flightradar24$/);
   page.unmount();
 });
 

@@ -18,14 +18,14 @@ test('a flight from an earlier day says the date, never today', () => {
   assert.equal(words({ day: '2026-01-08' }), 'Real flight 8 Jan: XX972 · XTWN · off 06:41Z');
 });
 
-test('a part that is missing reads can\'t tell', () => {
-  assert.equal(words({ offAt: null }), "Real flight today: XX972 · XTWN · off can't tell");
-  assert.equal(words({ type: null, number: null }), "Real flight today: can't tell · can't tell · off 06:41Z");
+test('a part that is missing is named', () => {
+  assert.equal(words({ offAt: null }), "Real flight today: XX972 · XTWN · off time not in the real flight's data");
+  assert.equal(words({ type: null, number: null }), "Real flight today: off 06:41Z · number and type not in the real flight's data");
 });
 
 test('the free source: seen live, not seen, and no flight on the route', () => {
   const route: Partial<Twin> = { source: 'adsblol', outcome: 'route', number: 'DLH4AB', type: 'XTWN', offAt: null, attribution: 'Data: adsb.lol (ODbL)' };
-  assert.equal(words({ ...route, seenLive: true }), "Real flight today: DLH4AB · XTWN · off can't tell");
+  assert.equal(words({ ...route, seenLive: true }), "Real flight today: DLH4AB · XTWN · off time not in the real flight's data");
   assert.equal(words({ ...route, seenLive: false, type: null }), 'Real flight on this route: DLH4AB · not seen today');
   assert.equal(twinLine({ ...base, ...route })!.attribution, 'Data: adsb.lol (ODbL)');
   assert.equal(words({ outcome: 'none' }), 'No real flight on this route today');
@@ -34,7 +34,7 @@ test('the free source: seen live, not seen, and no flight on the route', () => {
 test('each cantTell reason has words of its own', () => {
   const reasons = ['ceiling', 'badKey', 'noCredits', 'rateLimited', 'dailyLimit', 'unreachable', 'badAnswer', 'noCallsign', 'settingsUnread', 'storeUnavailable', 'noKey'];
   assert.deepEqual(Object.keys(whyWords).sort(), [...reasons].sort());
-  for (const why of reasons) assert.equal(words({ outcome: 'cantTell', why }), `Real flight: can't tell (${whyWords[why]})`);
+  for (const why of reasons) assert.equal(words({ outcome: 'cantTell', why }), `Real flight not looked up: ${whyWords[why]}`);
 });
 
 test('nothing is said without a twin', () => {
@@ -49,7 +49,7 @@ test('the line is on the boarding pass before the flight leaves the stand, and i
     'twin-found': 'Real flight today: XX972 · XTWN · off 06:41Z',
     'twin-earlier-day': 'Real flight 8 Jan: XX972 · XTWN · off 06:41Z',
     'twin-none': 'No real flight on this route today',
-    'twin-cant-tell': `Real flight: can't tell (${whyWords.ceiling})`,
+    'twin-cant-tell': `Real flight not looked up: ${whyWords.ceiling}`,
     'twin-adsblol': "Real flight on this route: XAMPLE1 · not seen today",
     'twin-taxi-out': 'Real flight today: XX972 · XTWN · off 06:41Z',
   };

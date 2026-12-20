@@ -1,11 +1,12 @@
 import { blockText, dayText, numberText } from '../insights.ts';
 import type { Band, Insights, LogRow, ScoreSummary } from '../state.ts';
+import { Dash } from './Dash.tsx';
 import { Icon } from './Icon.tsx';
 import { Route } from './InsightsAirports.tsx';
 
 const Score = ({ score }: { score: ScoreSummary }) => (
-  <span className="wp-logbook__num">
-    {score.state === 'scored' ? score.number : score.state === 'partsOnly' ? 'Parts only' : "Can't tell"}
+  <span className="wp-logbook__num" title={score.state === 'none' ? 'none of its parts could be measured' : undefined}>
+    {score.state === 'scored' ? score.number : score.state === 'partsOnly' ? 'Parts only' : 'No score'}
   </span>
 );
 
@@ -23,8 +24,8 @@ function Row({ row, today, band, onOpen }: { row: LogRow; today: string; band: B
       <span className="wp-logbook__date">{dayText(row.date, today)}</span>
       <Route from={row.from} to={row.to} />
       <span className="wp-logbook__ac">{row.aircraft ?? 'Type not told'}<small>{[row.registration, row.callsign].filter(Boolean).join(' · ')}</small></span>
-      <span className="wp-logbook__num">{blockText(row.blockMinutes)}</span>
-      <span className="wp-logbook__num">{row.rate === null ? "Can't tell" : <>{numberText(row.rate)}<small>ft/min</small>
+      <span className="wp-logbook__num">{row.blockMinutes === null ? <Dash why="not recorded" /> : blockText(row.blockMinutes)}</span>
+      <span className="wp-logbook__num">{row.rate === null ? <Dash why="not recorded" /> : <>{numberText(row.rate)}<small>ft/min</small>
         <span className="wp-band-mark" data-band={mark!.kind}>{mark!.words}</span></>}</span>
       <Score score={row.landing} />
       <span className="wp-logbook__trail"><Icon name="chevron-right" /></span>

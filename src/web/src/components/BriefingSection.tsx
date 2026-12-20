@@ -15,7 +15,7 @@ export function BriefingSection({ briefing }: { briefing: Briefing }) {
           <div className="wp-briefing__rwy-text">
             <span className="wp-briefing__k">{runway.label}</span>
             <span className="wp-briefing__v">
-              {runway.value ?? "Can't tell"}
+              {runway.value ?? runway.none}
               {runway.badge && <span className="wp-badge">{runway.badge}</span>}
               {runway.plan && <span className="wp-vital__flag">plan</span>}
             </span>

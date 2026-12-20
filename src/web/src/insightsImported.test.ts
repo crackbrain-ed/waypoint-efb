@@ -46,7 +46,7 @@ test('before any flight, an import fills home, You and the airport list', async 
   for (const row of rows) {
     assert.equal(row.getAttribute('data-state'), 'imported');
     assert.equal(row.querySelector('.wp-imported')!.textContent, 'Imported from VATSIM');
-    assert.match(row.textContent!, /onlineCan't tell$/);
+    assert.match(row.textContent!, /online–not in VATSIM's history$/);
   }
   assert.match(rows[3].textContent!, /No route: no filing/);
   assert.match(rows[0].querySelector('.wp-route')!.textContent!, /XQABfiled/);
@@ -71,7 +71,7 @@ test('before any flight, an import fills home, You and the airport list', async 
   page.click(page.all('a.wp-list-row')[0]);
   assert.equal(page.text('main h1'), 'XEXA');
   assert.match(text(page), /1 session filed, imported from VATSIM/);
-  assert.match(text(page), /Can't tell/);
+  assert.match(text(page), /Not recorded/);
   assert.doesNotMatch(text(page), /0 visits/);
   tab(page, 'Aircraft');
   page.button('No flights yet. Start one.');

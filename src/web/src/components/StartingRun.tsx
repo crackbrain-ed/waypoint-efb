@@ -13,7 +13,7 @@ const looks: Record<StartingTool['state'] | 'loading' | 'notReady', { status: st
   wasRunning: { status: 'ok', icon: 'ok', words: 'Already running' },
   withSim: { status: 'waiting', icon: 'hourglass', words: 'Starts with the sim' },
   didntStart: { status: 'failed', icon: 'failed', words: "Didn't start" },
-  cantTell: { status: 'waiting', icon: 'unknown', words: "Can't tell" },
+  cantTell: { status: 'waiting', icon: 'unknown', words: 'Not known' },
   loading: { status: 'starting', icon: 'loader', words: 'Loading, not ready yet' },
   notReady: { status: 'waiting', icon: 'hourglass', words: 'Not ready' },
   left: { status: 'waiting', icon: 'stopped', words: 'Closed' },

@@ -58,7 +58,7 @@ export function RecoveryDialog({ snapshot, answering, countdown, refused, onResu
   const [label, reason] = cannotTell[i.cause];
   // A stage this page doesn't know is left out.
   const before = i.stageBefore && stageName(i.stageBefore);
-  const flown = first && before ? [...new Set([stageName(first), before])].filter(Boolean).join(' to ') : "Can't tell";
+  const flown = first && before ? [...new Set([stageName(first), before])].filter(Boolean).join(' to ') : 'Not recorded';
   return (
     <Dialog wide title={ask(snapshot)!.title}>
       <div className="wp-dialog__body">
@@ -72,7 +72,7 @@ export function RecoveryDialog({ snapshot, answering, countdown, refused, onResu
               <StatusRow status="idle" icon="stages" name="Stages" stateIcon="record"
                 state={flown} />
               <StatusRow status="idle" icon="altitude" name="Last seen" stateIcon="record"
-                state={seen ? `${seen.text}${seen.unit ? ` ${seen.unit}` : ''}` : "Can't tell"} />
+                state={seen ? `${seen.text}${seen.unit ? ` ${seen.unit}` : ''}` : 'Not recorded'} />
             </ul>
           </Group>
           <Group id="since" title="Known since">
@@ -85,11 +85,10 @@ export function RecoveryDialog({ snapshot, answering, countdown, refused, onResu
               )}
             </ul>
           </Group>
-          <Group id="cant" title="Can't tell">
+          <Group id="cant" title="Not known">
             <div className="wp-sourced-value wp-sourced-value--stacked wp-sourced-value--text" data-state="unavailable">
               <span className="wp-sourced-value__label wp-icon-label"><Icon name="map-pin" />{label}</span>
-              <span className="wp-sourced-value__value"><Icon name="unknown" />Can't tell</span>
-              <span className="wp-sourced-value__meta"><span>{reason}</span></span>
+              <span className="wp-sourced-value__value"><Icon name="unknown" />{reason}</span>
             </div>
           </Group>
         </div>

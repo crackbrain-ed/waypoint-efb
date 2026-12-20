@@ -18,7 +18,7 @@ export interface DebriefText {
   times: { stops: Stop[]; legs: Leg[]; measure: Measure };
   touchdown: { sub: string; measure: Measure; vitals: Vital[] };
   profile: { facts: { name: string; at: string | null; small?: string }[]; measure: Measure };
-  fuel: { reason: string; measure: Measure; planned: { name: string; value: string }[] };
+  fuel: { reason: string; measure: Measure; planned: { name: string; value: string | null }[] };
   evening: { line: string; measure: Measure } | null;
 }
 
@@ -34,12 +34,12 @@ export function debriefText(d: Debrief): DebriefText {
   const sub = [
     d.start ? scenarioName(d.start.scenario) : 'Recorded by itself', codes, longDate(d.startedAt), d.aircraft,
     f.distanceNm === null ? null : `${formatNumber(f.distanceNm)} nm`,
-    block ? `block time ${block}` : "block time can't tell",
+    block ? `block time ${block}` : 'block time not recorded',
     plan?.durations.blockMin == null ? null : `plan ${minutes(plan.durations.blockMin)}`,
   ].filter(Boolean).join(' · ');
 
-  const clock = (at: string | null) => (at ? formatTime(at) : "Can't tell");
-  // A time that wasn't recorded stays "can't tell": the plan's never stands in for it.
+  const clock = (at: string | null) => (at ? formatTime(at) : 'Not recorded');
+  // A time that wasn't recorded says so: the plan's never stands in for it.
   const stop = (name: string, icon: string, at: string | null, planned: string | null | undefined): Stop => ({
     name, icon, at: clock(at), plan: planned ? formatTime(planned) : undefined, delta: at && planned ? delayText(at, planned) : undefined,
   });
@@ -50,7 +50,7 @@ export function debriefText(d: Debrief): DebriefText {
     stop('On blocks', 'stand', f.onBlocksAt, plan?.times.onBlocks),
   ];
   const leg = (what: string, from: string | null, to: string | null, planned: number | null | undefined): Leg =>
-    ({ what: planned == null ? what : `${what}, plan ${minutes(planned)}`, duration: between(from, to) ?? "Can't tell" });
+    ({ what: planned == null ? what : `${what}, plan ${minutes(planned)}`, duration: between(from, to) ?? 'Not recorded' });
   const legs = [
     leg('Taxi out', f.offBlocksAt, f.takeOffAt, plan?.durations.taxiOutMin), leg('In the air', f.takeOffAt, f.landedAt, plan?.durations.airMin),
     leg('Taxi in', f.landedAt, f.onBlocksAt, plan?.durations.taxiInMin),
@@ -67,14 +67,14 @@ export function debriefText(d: Debrief): DebriefText {
   const tops = [top('Top of climb', d.topOfClimbAt, plan?.times.topOfClimb), top('Top of descent', d.topOfDescentAt, plan?.times.topOfDescent)];
   const levels = plan
     ? [{ name: 'Levels', at: level(d.flownLevelFt), small: level(plan.initialAltitudeFt) ? `plan ${level(plan.initialAltitudeFt)}` : undefined }] : [];
-  const kg = (name: string, n: number | null) => ({ name, value: n === null ? "Can't tell" : `${formatNumber(n)} kg` });
+  const kg = (name: string, n: number | null) => ({ name, value: n === null ? null : `${formatNumber(n)} kg` });
 
   const touch = f.touchdown;
   const at = touch ? formatTime(touch.at) : undefined;
   const value = (key: string, label: string, icon: string, n: number | null, shown: (n: number) => Partial<Vital>, method = METHOD): Vital =>
     n === null
       ? {
-        key, label, icon, value: null, state: 'unknown', flag: "Can't tell", plan: f.readable ? UNCHANGED : UNREADABLE,
+        key, label, icon, value: null, state: 'unknown', flag: 'Not recorded', plan: f.readable ? UNCHANGED : UNREADABLE,
         measure: told('None', method, 'no reading'),
       }
       : { key, label, icon, value: null, state: 'ok', measure: told(SOURCE, method, at, key === 'landingRate' ? FOOTER : undefined), ...shown(n) };
@@ -82,7 +82,7 @@ export function debriefText(d: Debrief): DebriefText {
     value('landingRate', 'Landing rate', 'vertical-speed', touch?.rateFpm ?? null, (n) => ({ value: [{ text: formatNumber(n), unit: 'ft/min' }] })),
     touch?.peakG == null
       ? {
-        key: 'g', label: 'G at touchdown', icon: 'pulse', value: null, state: 'unknown', flag: "Can't tell",
+        key: 'g', label: 'G at touchdown', icon: 'pulse', value: null, state: 'unknown', flag: 'Not recorded',
         plan: 'This flight has no G reading.', measure: told('None', METHOD, 'no reading'),
       }
       : value('g', 'G at touchdown', 'pulse', touch.peakG, (n) => ({ value: [{ text: n.toFixed(2), unit: 'g' }] })),
@@ -106,7 +106,7 @@ export function debriefText(d: Debrief): DebriefText {
     sub,
     times: { stops, legs, measure: told("wayPoint's recording of the sim", 'From the recorded samples and stages; times are UTC.') },
     touchdown: {
-      sub: f.landedAt ? `Landed ${formatTime(f.landedAt)}` : "Can't tell when it landed",
+      sub: f.landedAt ? `Landed ${formatTime(f.landedAt)}` : 'Landing time not recorded',
       measure: told(SOURCE, METHOD, at, FOOTER),
       vitals,
     },

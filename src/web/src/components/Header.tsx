@@ -16,7 +16,7 @@ const networkStates = {
   online: { status: 'online', icon: 'globe', words: 'On VATSIM' },
   notConnected: { status: 'not-connected', icon: 'plug', words: 'Not on VATSIM' },
   offline: { status: 'offline', icon: 'globe', words: 'Offline flight' },
-  unknown: { status: 'unknown', icon: 'unknown', words: "VATSIM · can't tell" },
+  unknown: { status: 'unknown', icon: 'unknown', words: 'VATSIM · not read' },
   away: { status: 'away', icon: 'coffee', words: 'Away' },
   other: { status: 'not-connected', icon: 'plug', words: 'Another callsign' },
 };
@@ -203,7 +203,7 @@ function ToolState({ snapshot, quiet }: { snapshot: Snapshot; quiet?: boolean })
 }
 
 export const toolWords = {
-  running: 'Running', notRunning: 'Not running', cantTell: "Can't tell", planRead: 'Plan read', noPlan: 'No plan yet',
+  running: 'Running', notRunning: 'Not running', cantTell: 'Not known', planRead: 'Plan read', noPlan: 'No plan yet',
   starting: 'Starting...', waiting: 'Waiting', wasRunning: 'Was already running', didntStart: "Didn't start", withSim: 'With the sim',
   loading: 'Loading, not ready yet', notReady: 'Not ready',
 };

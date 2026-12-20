@@ -1,7 +1,7 @@
 import { listCalls, type PlanPost } from '../answer.ts';
 import { passLines } from '../events.ts';
-import { CANT_TELL, chainProgress, shortTime, type ChainId } from '../flyModel.ts';
-import type { FlightValue, Snapshot } from '../state.ts';
+import { chainProgress, shortTime, type ChainId } from '../flyModel.ts';
+import type { Snapshot } from '../state.ts';
 import { runHalted, startNames } from '../startRun.ts';
 import { twinLine } from '../twin.ts';
 import { isAirline, isOnline, kindIcons, kindNames, switchesOf } from '../viewModel.ts';
@@ -14,15 +14,8 @@ import { useEvents } from '../useEvents.ts';
 
 const noAirports = new Set<string>();
 
-/** A passed-on value as it is shown: the plan's is tagged "plan", one that can't be read says so. */
-function said(value: FlightValue | undefined): { text: string; plan: boolean } {
-  if (!value?.value) return { text: CANT_TELL, plan: false };
-  return { text: value.value, plan: value.source === 'plan' };
-}
-
 /** A time the core passes on whole is shown as the clock with Z. */
-const timeSaid = (v: { text: string; plan: boolean }) =>
-  (v.text === CANT_TELL || !/^\d{4}-\d\d-\d\dT/.test(v.text) ? v : { ...v, text: `${shortTime(v.text)}Z` });
+const timeSaid = (text: string) => (/^\d{4}-\d\d-\d\dT/.test(text) ? `${shortTime(text)}Z` : text);
 
 function Fact({ name, value, mono }: { name: string; value: { text: string; plan: boolean }; mono?: boolean }) {
   return (
@@ -80,34 +73,36 @@ export function DispatchPass({ snapshot, onStop, busy = false, planWait, post, l
   const fromPlan = airline && !!flight.plan;
   // Before the plan is there nothing is known of the airline's flight.
   const waits = !flight.plan ? (airline ? 'From your booking' : 'With the plan') : null;
-  const none = airline && waits ? waits : CANT_TELL;
+  const none = waits ?? 'Not on the plan';
+  const aircraft = [values?.registration?.value, values?.aircraftType?.value].filter(Boolean).join(' ');
+  const departs = values?.departureTime?.value;
   const airlineSays = airline ? snapshot.lists?.airline?.name ?? 'your airline' : null;
   return (
     <section className="fx-pass fx-pass--flight" aria-label="Your flight">
       <div className="fx-pass__head">
-        <p className="fx-pass__flight"><b>{kind === 'free' ? 'Free flight' : callsign ?? (airline && !flight.plan ? 'vAMSYS flight' : CANT_TELL)}</b>{airline ? snapshot.lists?.airline?.name ?? (flight.plan ? null : 'picked in vAMSYS') : kind === 'free' ? 'no plan' : 'your callsign'}</p>
+        <p className="fx-pass__flight"><b>{kind === 'free' ? 'Free flight' : callsign ?? (airline && !flight.plan ? 'vAMSYS flight' : 'No callsign yet')}</b>{airline ? snapshot.lists?.airline?.name ?? (flight.plan ? null : 'picked in vAMSYS') : kind === 'free' ? 'no plan' : 'your callsign'}</p>
         <span className="fx-tag"><Icon name={kindIcons[kind]} />{kindNames[kind]}</span>
       </div>
       <div className="fx-route" role="group" aria-label="Route">
         <Apt code={start.from ?? ''} tag={fromPlan} says={!airline ? null : fromPlan ? 'from your plan' : start.from ? `where ${airlineSays} has you` : null}>
-          <Unknown airline={airline} words={CANT_TELL} />
+          <Unknown airline={airline} words="Not set" />
         </Apt>
         <div className="fx-route__leg"><span className="fx-route__line"><Icon name="plane" /></span></div>
         <Apt code={start.to ?? ''} tag={fromPlan} says={!airline ? null : fromPlan ? 'from your plan' : start.to ? 'from the flight you picked' : null} to>
-          <Unknown airline={airline} words={kind === 'free' ? 'Anywhere' : CANT_TELL} />
+          <Unknown airline={airline} words={kind === 'free' ? 'Anywhere' : 'Not set'} />
         </Apt>
       </div>
       {kind === 'free' ? <NoneFacts /> : <dl className="fx-facts">
-        <Fact name="Aircraft" mono={none === CANT_TELL} value={{
-          text: [values?.registration?.value, values?.aircraftType?.value].filter(Boolean).join(' ') || none,
+        <Fact name="Aircraft" mono={!!aircraft} value={{
+          text: aircraft || none,
           plan: values?.registration?.source === 'plan' || values?.aircraftType?.source === 'plan',
         }} />
         {kind === 'simbrief' && !flight.plan && <Fact name="SimBrief profile" value={{ text: flight.simBriefProfile ?? 'Default', plan: false }} />}
-        <Fact name="Departure" mono={none === CANT_TELL} value={values?.departureTime?.value ? timeSaid(said(values.departureTime)) : { text: none, plan: false }} />
+        <Fact name="Departure" mono={!!departs} value={departs ? { text: timeSaid(departs), plan: values!.departureTime.source === 'plan' } : { text: none, plan: false }} />
         {(!airline || waits) && <Fact name="Network" value={{ text: isOnline(start.scenario) ? 'VATSIM' : 'Offline, nothing filed', plan: false }} />}
         {!(airline && waits) && <Fact name={airline ? 'By the airline' : 'By SimBrief'} value={{
           text: [flight.plan?.paxCount != null ? `${flight.plan.paxCount} pax` : null,
-            flight.plan?.initialAltitudeFt != null ? `FL${String(Math.round(flight.plan.initialAltitudeFt / 100)).padStart(3, '0')}` : null].filter(Boolean).join(' · ') || (waits ?? CANT_TELL),
+            flight.plan?.initialAltitudeFt != null ? `FL${String(Math.round(flight.plan.initialAltitudeFt / 100)).padStart(3, '0')}` : null].filter(Boolean).join(' · ') || none,
           plan: !!flight.plan,
         }} />}
       </dl>}

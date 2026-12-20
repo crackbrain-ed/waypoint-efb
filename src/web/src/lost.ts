@@ -9,7 +9,11 @@ export function withoutReads(s: Snapshot): Snapshot {
   const { flight, offer, sessions } = s;
   return {
     ...s,
-    flight: flight?.planRead?.state === 'checking' ? { ...flight, planRead: { ...flight.planRead, state: 'idle' } } : flight,
+    flight: flight?.planRead?.state === 'checking' ? {
+      ...flight, planRead: { ...flight.planRead, state: 'idle' },
+      // The core's own words for this ask are those of the read.
+      asks: flight.asks?.map((a) => (a.id === 'makePlan' && !a.window ? { ...a, title: 'Your plan', line: SILENT } : a)),
+    } : flight,
     offer: offer?.planLook?.state === 'checking' ? { ...offer, planLook: undefined } : offer,
     sessions: sessions && Object.fromEntries(Object.entries(sessions).map(([site, at]) => [site, at === 'checking' ? 'cantTell' : at])),
   };

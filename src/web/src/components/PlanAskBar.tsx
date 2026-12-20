@@ -1,6 +1,7 @@
 import { useContext, useState } from 'react';
 import type { PlanPost } from '../answer.ts';
 import type { AskItem } from '../asks.ts';
+import { SILENT } from '../lost.ts';
 import { readingWords } from '../reading.ts';
 import { clock } from '../startFields.ts';
 import type { FlightValues, Snapshot } from '../state.ts';
@@ -79,7 +80,10 @@ export function usePlanAsk({ item, snapshot, busy, lost, post, onCopy, onBring }
   const checking = planRead?.state === 'checking';
   const planReads = item.ask!.id === 'makePlan' && checking;
   // Where wayPoint is not at work in its window, the core's line can be from before this read.
-  const ask = planReads && item.ask!.window !== 'working' ? { ...item.ask!, line: readingWords('plan') } : item.ask!;
+  // In its window wayPoint reads and works by itself: while it doesn't answer, nobody knows whether it still does.
+  const inWindow = item.ask!.window === 'working' && (item.ask!.id === 'makePlan' || item.ask!.id === 'submitFiling');
+  const ask = inWindow && lost ? { ...item.ask!, line: SILENT }
+    : planReads && item.ask!.window !== 'working' ? { ...item.ask!, line: readingWords('plan') } : item.ask!;
   const airline = isAirline(start?.scenario);
   const reads: AskAction[] = planPresses(snapshot, busy, post);
   // Skipping goes on without the filing, the booking or the plan; a flight that is booked only misses its plan.
@@ -94,7 +98,7 @@ export function usePlanAsk({ item, snapshot, busy, lost, post, onCopy, onBring }
   const read = (words: string): AskAction => (checking ? readingPress : { words, primary: next === 'read', disabled: busy, go: () => post({ type: 'read' }) });
   const shared = { tool: item.tool, id: 'ask-title', title: item.title, icon: item.icon, tint: item.tint, seen: ask.kind === 'seen',
     // The core's words for the booking, the plan and the filing in wayPoint's window, and for a read of SimBrief: with the ring.
-    reads: planReads || (!lost && ask.window === 'working' && (ask.id === 'makePlan' || ask.id === 'submitFiling')) };
+    reads: !lost && (planReads || inWindow) };
 
   const run = snapshot.flight!.starting;
   const startRest: AskAction = { words: 'Start the rest', disabled: busy, go: () => post({ type: 'startRest' }) };

@@ -127,7 +127,7 @@ test('a preview with nothing new, with routes to gain, and with no session at al
   const bring = (page: Page) => page.all('button').some((b) => b.textContent!.trim() === 'Bring in my VATSIM history');
 
   const nothing = await with_({ new: 0, pilotHours: null });
-  assert.match(seed(nothing), /VATSIM's total for you: can't tell\./);
+  assert.match(seed(nothing), /VATSIM's total for you: not in VATSIM's history\./);
   assert.match(seed(nothing), /Nothing new: all of it is already here\./);
   assert.ok(!bring(nothing));
   nothing.unmount();

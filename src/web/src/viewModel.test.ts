@@ -56,7 +56,7 @@ const off = () =>
 test('rail: done, never seen, current and upcoming', () => {
   const rail = stageRail(snapshot());
   assert.deepEqual(rail.slice(0, 4).map((e) => [e.state, e.fact]), [
-    ['done', "Can't tell when"],
+    ['done', 'Time not recorded'],
     ['gap', 'Not recorded'],
     ['current', 'Since 10:20Z'],
     ['upcoming', null],
@@ -91,7 +91,7 @@ test('rail: a finished approach, and on stand when the sim has closed', () => {
 test('rail: on stand reads Since, and can\'t tell has no current entry', () => {
   assert.equal(stageRail(snapshot({ stage: { id: 'onStand', since: now, reason: null } }))[7].fact, 'Since 11:00Z');
   assert.ok(stageRail(off()).every((e) => e.state === 'upcoming'));
-  assert.equal(cantTell(off()), "Can't tell · MSFS isn't running");
+  assert.equal(cantTell(off()), "Stage not known · MSFS isn't running");
   assert.equal(cantTell(snapshot()), null);
 });
 

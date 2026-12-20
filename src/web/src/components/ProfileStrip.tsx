@@ -28,7 +28,7 @@ const percent = (n: number) => `${Math.round(n * 100) / 100}%`;
 function level(pressure: number | null, altitude: number | null, onGround: boolean | null): string {
   if (onGround) return 'on the ground';
   const shown = altitudeText(pressure, altitude === null ? null : Math.round(altitude / 100) * 100);
-  return shown ? [shown.text, shown.unit].filter(Boolean).join(' ') : "can't tell";
+  return shown ? [shown.text, shown.unit].filter(Boolean).join(' ') : 'height not recorded';
 }
 
 const Skyline = () => (
@@ -226,7 +226,7 @@ export function ProfileChart({
               <span className="wp-popover__body">As typed at Start. wayPoint has no airport data yet.</span>
             </span>
           </span>
-        ) : <EmptyCap name="Departure" line={start ? 'from your booking' : "can't tell"} />}
+        ) : <EmptyCap name="Departure" line={start ? 'from your booking' : 'not recorded'} />}
         {figures?.offBlocksAt
           ? <Block name="Off blocks" time={formatTime(figures.offBlocksAt)} line="recorded" />
           : drawing?.events.off
@@ -345,7 +345,7 @@ export function ProfileChart({
           </>
         ) : (
           <>
-            <EmptyCap name="Arrival" line={landed ? "can't tell" : 'shown after landing'} />
+            <EmptyCap name="Arrival" line={landed ? 'not recorded' : 'shown after landing'} />
             {onStand && figures?.onBlocksAt && <Block name="On blocks" time={formatTime(figures.onBlocksAt)} line="recorded" />}
           </>
         )}

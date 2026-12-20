@@ -3,7 +3,7 @@ import { listCalls, type PlanPost } from '../answer.ts';
 import type { AskItem, AskQueueView } from '../asks.ts';
 import { runRows, together, withoutPress, type RunRow } from '../dispatchRun.ts';
 import { passLines, readTime } from '../events.ts';
-import { CANT_TELL, shortTime } from '../flyModel.ts';
+import { shortTime } from '../flyModel.ts';
 import type { FlightValue, Snapshot } from '../state.ts';
 import { gateDone, rowSays, runHalted, runSays, startName } from '../startRun.ts';
 import { twinLine } from '../twin.ts';
@@ -81,7 +81,7 @@ export function DispatchRun(props: RunProps) {
 /* ---------- the flight ---------- */
 
 /** Where the whole ticket is the plan's, only a value from elsewhere names its source; before the plan, only the plan's own. */
-function Value({ name, from, planned, none = CANT_TELL, children }: { name: string; from?: FlightValue; planned?: boolean; none?: string; children?: string | number | null }) {
+function Value({ name, from, planned, none = 'Not on the plan', children }: { name: string; from?: FlightValue; planned?: boolean; none?: string; children?: string | number | null }) {
   const source = from?.value && from.source && from.source !== 'pilot' && (from.source === 'plan') !== !!planned ? from.source : null;
   return <div><dt>{name}</dt><dd className={children == null ? 'fx-facts__none' : 'fx-mono'}>{children ?? none}{source && <small> {source}</small>}</dd></div>;
 }
@@ -102,9 +102,9 @@ function Flight({ snapshot, busy, planWait, post, onRecord, onFlows, loadEvents 
   const twin = twinLine(flight.twin);
   // Only a line that has something to say.
   const lines = passLines(start.from ?? '', start.to ?? '', departureAt(values?.departureTime?.value, snapshot.now), events, online, noAirports)
-    .filter((l) => !/can[’']t tell/.test(l.words));
+    .filter((l) => l.kind !== 'atc' || events?.atc);
   // Before the plan is there nothing is known of the airline's flight.
-  const none = airline && !plan ? 'From your booking' : CANT_TELL;
+  const none = plan ? 'Not on the plan' : airline ? 'From your booking' : 'With the plan';
   const aircraft = [values?.registration?.value, values?.aircraftType?.value].filter(Boolean).join(' ');
   const off = values?.departureTime?.value ? clockOf(values.departureTime.value) : null;
   const more = popups.open === 'more';
@@ -112,7 +112,7 @@ function Flight({ snapshot, busy, planWait, post, onRecord, onFlows, loadEvents 
   return (
     <div className="fx-flight" data-details={details ? '' : undefined}>
       <div className="fx-flight__head">
-        <b className={callsign && kind !== 'free' ? 'fx-mono' : undefined}>{kind === 'free' ? 'Free flight' : callsign ?? (airline && !plan ? 'vAMSYS flight' : CANT_TELL)}</b>
+        <b className={callsign && kind !== 'free' ? 'fx-mono' : undefined}>{kind === 'free' ? 'Free flight' : callsign ?? (airline && !plan ? 'vAMSYS flight' : 'No callsign yet')}</b>
         {airline && snapshot.lists?.airline?.name && <span className="fx-flight__airline">{snapshot.lists.airline.name}</span>}
         <span className="fx-flight__kind"><Icon name={kindIcons[kind]} />{kind === 'free' ? 'No network' : `${kindNames[kind]}${online ? ' on VATSIM' : ', offline'}`}</span>
         <div className="fx-more">
@@ -127,9 +127,9 @@ function Flight({ snapshot, busy, planWait, post, onRecord, onFlows, loadEvents 
       </div>
       <div className="fx-flight__body">
         <div className="fx-route" role="group" aria-label="Route">
-          <Apt code={start.from ?? ''}><Unknown airline={airline} words={CANT_TELL} /></Apt>
+          <Apt code={start.from ?? ''}><Unknown airline={airline} words="Not set" /></Apt>
           <div className="fx-route__leg"><span className="fx-route__line"><Icon name="plane" /></span></div>
-          <Apt code={start.to ?? ''} to><Unknown airline={airline} words={kind === 'free' ? 'Anywhere' : CANT_TELL} /></Apt>
+          <Apt code={start.to ?? ''} to><Unknown airline={airline} words={kind === 'free' ? 'Anywhere' : 'Not set'} /></Apt>
         </div>
         {kind !== 'free' && (
           <>
@@ -153,7 +153,7 @@ function Flight({ snapshot, busy, planWait, post, onRecord, onFlows, loadEvents 
         )}
       </div>
       <PassEvents lines={lines} />
-      {twin && !twin.words.includes(CANT_TELL) && <p className="fx-pass__twin">{twin.words}{twin.attribution && <small>{twin.attribution}</small>}</p>}
+      {twin?.whole && <p className="fx-pass__twin">{twin.words}{twin.attribution && <small>{twin.attribution}</small>}</p>}
       {plan && (
         <p className="fx-source">From your plan, read {readTime(plan.pickedAt, snapshot.now)}.
           {planWait && !reading ? <span className="wp-read-line__wait" role="status">{planWait}</span> : <button type="button" className="fx-quiet" disabled={busy || reading} aria-busy={reading || undefined} onClick={() => post({ type: 'read' })}>{reading ? <Reading id="plan" inside /> : 'Read the plan again'}</button>}
@@ -219,7 +219,7 @@ function AskBody({ item, snapshot, busy, lost, post, onCopy, onFront }: RunProps
   if (ask.countdown) {
     return (
       <>
-        <Say>{[ask.line.startsWith("Can't tell") ? ask.line.replace(/ Press Stop.*$/, '') : null, `${item.title}.`].filter(Boolean).join(' ')}</Say>
+        <Say>{[ask.line.replace(/ ?Press Stop.*$/, ''), `${item.title}.`].filter(Boolean).join(' ')}</Say>
         <div className="fx-step__do">{says.ring}<Filled action={{ ...says.actions[0], words: 'Stop the countdown' }} /></div>
       </>
     );
@@ -279,7 +279,7 @@ function CopyList({ facts, onCopy }: { facts: [name: string, shown: string | nul
     <ul className="fx-copy-list" aria-label="Values to copy">
       {facts.map(([name, shown, copied]) => (
         <li key={name}>
-          {copied === null ? <div className="fx-copy"><span>{name}</span><b>{CANT_TELL}</b></div> : (
+          {copied === null ? <div className="fx-copy"><span>{name}</span><b>not on the plan</b></div> : (
             <button type="button" className="fx-copy" aria-label={`Copy ${name.toLowerCase()} ${copied}`} onClick={() => onCopy(copied)}>
               <span>{name}</span><b>{shown}</b><Icon name="copy" />
             </button>

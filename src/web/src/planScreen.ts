@@ -17,7 +17,7 @@ const planMeasure = (plan: Plan, method: string) => ({
 });
 
 function planned(key: string, label: string, icon: string, value: Text[] | null, plan: Plan, method: string, more: Partial<Vital> = {}): Vital {
-  return { key, label, icon, value, state: value ? 'ok' : 'unknown', flag: value ? undefined : "Can't tell", measure: planMeasure(plan, method), ...more };
+  return { key, label, icon, value, state: value ? 'ok' : 'unknown', flag: value ? undefined : 'Not on the plan', measure: planMeasure(plan, method), ...more };
 }
 
 /** How much the sim's last reading still says: the same rules as a live value without a plan. */
@@ -29,7 +29,7 @@ const aged = (v: Vital, stale: boolean, flag: string): Vital => (stale && v.valu
 
 const checkStates: Record<Check['state'], { status: AlsoRow['status']; word: string }> = {
   matches: { status: 'ok', word: 'Matches' }, waiting: { status: 'waiting', word: 'Waiting' },
-  differs: { status: 'needs-you', word: 'Differs' }, cantTell: { status: 'waiting', word: "Can't tell" },
+  differs: { status: 'needs-you', word: 'Differs' }, cantTell: { status: 'waiting', word: 'Not compared' },
 };
 
 function checkRows(s: Snapshot): AlsoRow[] {
@@ -54,7 +54,7 @@ function checkRows(s: Snapshot): AlsoRow[] {
 function loadingWord(loading: Loading | null | undefined): string {
   if (!loading) return 'Not followed';
   const items = [loading.boarding, loading.refuel].filter((i) => i.state !== 'absent');
-  if (items.length === 0 || items.some((i) => i.state === 'cantTell')) return "Can't tell";
+  if (items.length === 0 || items.some((i) => i.state === 'cantTell')) return 'Not known';
   if (items.every((i) => i.state === 'done')) return 'Done';
   if (loading.boarding.state === 'running') return 'Boarding';
   if (loading.refuel.state === 'running') return 'Refuelling';
@@ -83,7 +83,7 @@ function loadingMeasure(loading: Loading | null | undefined) {
     source: any2 ? 'GSX: boarding count and states; Any2GSX: phase' : 'GSX', stale: false,
     method: [
       'As GSX reports it. wayPoint sends nothing.',
-      any2 ? (any2.answering && any2.phase ? `Any2GSX phase: ${any2.phase}.` : "Any2GSX phase: can't tell, it isn't answering.") : '',
+      any2 ? (any2.answering && any2.phase ? `Any2GSX phase: ${any2.phase}.` : "Any2GSX isn't answering, so its phase is not known.") : '',
     ].filter(Boolean).join(' '),
   };
 }
@@ -108,7 +108,7 @@ function prepareVitals(base: Screen, s: Snapshot, fresh: Freshness): Vital[] {
   const passed = checks.filter((c) => c.state === 'matches').length;
   if (!plan) {
     const latest = planRead?.latest;
-    const value = planRead?.state === 'failed' ? "Can't tell"
+    const value = planRead?.state === 'failed' ? 'SimBrief not read'
       : latest?.verdict === 'notTonights' || latest?.verdict === 'cancelled' ? "Not tonight's" : 'None yet';
     const note = planReading(s) ? undefined : planRead?.state === 'failed' ? readLine(s)
       : latest?.verdict === 'notAirline' ? 'No airline plan in SimBrief yet.'
@@ -206,7 +206,7 @@ function loadingSection(s: Snapshot): Section | null {
       kind: 'loading', title: 'This one is yours: wayPoint loads nothing into the sim.',
       items: [{
         name: `Check: aircraft at ${plan.from}`, tint: 'azure', icon: 'plane',
-        figure: check?.state === 'cantTell' ? "Can't tell" : 'Waiting', small: check?.state === 'cantTell' ? undefined : 'for the flight to load',
+        figure: check?.state === 'cantTell' ? 'Not compared' : 'Waiting', small: check?.state === 'cantTell' ? undefined : 'for the flight to load',
         note: check?.state === 'cantTell' ? check.note : 'Load it in the World Map. wayPoint sees it as soon as the flight loads.',
       }],
     };
@@ -236,7 +236,7 @@ function planSection(s: Snapshot): Section | null {
   const { plan, checks = [], start, asks = [], planRead } = s.flight!;
   if (!plan || !start || !(dueAsk(asks) === 'submitFiling' || (s.sim.state === 'off' && loadDue(asks)))) return null;
   const matches = checks.some((c) => c.id === 'tonights' && c.state === 'matches');
-  const fact = (name: string, icon: string, value: string | null, small?: string | null) => ({ name, icon, value: value ?? "Can't tell", small: small ?? undefined });
+  const fact = (name: string, icon: string, value: string | null, small?: string | null) => ({ name, icon, value: value ?? 'Not on the plan', small: small ?? undefined });
   return {
     kind: 'plan', title: `Tonight's plan, picked up ${formatTime(plan.pickedAt)}`,
     check: matches ? `Matches what you typed: ${start.from} to ${start.to}` : null,
@@ -269,9 +269,9 @@ function prepareSection(s: Snapshot): Section | null {
     ?? (network.briefing ? { kind: 'briefing', ...briefing(network) } : null);
 }
 
-/** A fuel figure from the plan, tagged; "Can't tell" when the plan has none. Never the sim's. */
-const fuelRow = (key: string, label: string, kg: number | null, note?: string): AlsoRow => (kg === null
-  ? { key, icon: 'fuel', label, value: "Can't tell" }
+/** A fuel figure from the plan, tagged; `none` says why there is none. Never the sim's. */
+const fuelRow = (key: string, label: string, kg: number | null, note?: string, none = 'Not on the plan'): AlsoRow => (kg === null
+  ? { key, icon: 'fuel', label, value: none }
   : { key, icon: 'fuel', label, value: `${formatNumber(kg)} kg`, state: 'plan', note });
 
 function planRows(plan: Plan): AlsoRow[] {
@@ -381,6 +381,7 @@ function inFlight(base: Screen, s: Snapshot, plan: Plan, fresh: Freshness, rate:
   const fromRoute = (key: string, label: string, icon: string, distance: number | null, minutes: number | null, also?: string): Vital =>
     aged({
       ...planned(key, label, icon, distance === null ? null : [{ text: formatNumber(distance), unit: 'nm' }], plan, METHOD_ROUTE, {
+        ...(distance === null && { flag: 'Not known' }),
         also: minutes === null ? also : `in ${Math.round(minutes)} min`, plan: distance === null ? why : undefined,
       }),
       measure: routeMeasure,
@@ -390,10 +391,10 @@ function inFlight(base: Screen, s: Snapshot, plan: Plan, fresh: Freshness, rate:
   const top = (
     key: string, label: string, icon: string, ident: string, distance: number | null, minutes: number | null, line?: string,
   ): Vital => {
-    const vital = { ...planned(key, label, icon, null, plan, METHOD_ROUTE), measure: routeMeasure };
+    const vital = { ...planned(key, label, icon, null, plan, METHOD_ROUTE), flag: 'Not known', measure: routeMeasure };
     if (distance === null) {
       if (!place) return { ...vital, plan: why };
-      if (!plan.fixes.some((f) => f.ident === ident)) return { ...vital, plan: `The plan has no ${label.toLowerCase()}.` };
+      if (!plan.fixes.some((f) => f.ident === ident)) return { ...vital, flag: 'Not on the plan', plan: `The plan has no ${label.toLowerCase()}.` };
       return aged({ ...vital, value: [{ text: 'Passed' }], words: true, state: 'ok', flag: undefined }, fresh.stale, fresh.flag);
     }
     const also = `${formatNumber(distance)} nm`;
@@ -408,12 +409,12 @@ function inFlight(base: Screen, s: Snapshot, plan: Plan, fresh: Freshness, rate:
     ...planMeasure(plan, `The plan's fuel at the last fix passed.${fresh.stale ? ' The position it is placed from is old.' : ''}`),
     stale: fresh.stale,
   };
-  const noFuelHere = place ? 'The plan has no fuel figure here.' : why;
-  const fuelHere = (note?: string): AlsoRow => fuelRow('fuel', 'Fuel on board', here, note);
+  const [noFuel, noFuelHere] = place ? ['Not on the plan', 'The plan has no fuel figure here.'] : ['Not known', why];
+  const fuelHere = (note?: string): AlsoRow => fuelRow('fuel', 'Fuel on board', here, note, noFuel);
   const landingFuel = fuelRow('landingFuel', 'Landing fuel', plan.landingFuelKg);
   const fuel = (): Vital => ({
     key: 'fuel', label: 'Fuel on board', icon: 'fuel', value: here === null ? null : [{ text: formatNumber(here), unit: 'kg' }],
-    state: here === null ? 'unknown' : 'plan', flag: here === null ? "Can't tell" : 'plan',
+    state: here === null ? 'unknown' : 'plan', flag: here === null ? noFuel : 'plan',
     plan: here === null ? noFuelHere : 'The plan at this point.', measure: fuelMeasure,
   });
   const fixes = place ? fixItems(place) : [];
@@ -522,7 +523,7 @@ const span = (minutes: number) => durationText(minutes * 60000);
 /** A vital the band has no room for, as a row of the list beside it. */
 function asRow(v: Vital): AlsoRow {
   const value = v.value?.map((t) => `${t.text}${t.unit ? ` ${t.unit}` : ''}`).join(' ');
-  return { key: v.key, icon: v.icon, label: v.label, value: value ?? "Can't tell", note: v.also, state: v.state === 'stale' || v.state === 'plan' ? v.state : undefined };
+  return { key: v.key, icon: v.icon, label: v.label, value: value ?? v.flag ?? 'Not known', note: v.also, state: v.state === 'stale' || v.state === 'plan' ? v.state : undefined };
 }
 
 export function planScreen(
@@ -536,7 +537,7 @@ export function planScreen(
     // A stored pick is exactly a departure time with the pilot as its source; without values, nothing of it is drawn.
     const values = flight.values;
     const picked: AlsoRow[] = values?.departureTime.source === 'pilot' && values.departureTime.value ? [
-      { key: 'aircraft', icon: 'plane', label: 'Aircraft', value: values.registration.value ?? "Can't tell", note: values.aircraftType.value ?? undefined },
+      { key: 'aircraft', icon: 'plane', label: 'Aircraft', value: values.registration.value ?? (isAirline(start.scenario) ? 'From your booking' : 'With the plan'), note: values.aircraftType.value ?? undefined },
       ...(isAirline(start.scenario) ? [] : [{ key: 'callsign', icon: 'id-card', label: 'Callsign', value: values.callsign.source === 'pilot' && values.callsign.value ? values.callsign.value : 'Left empty' }]),
       { key: 'departure', icon: 'clock', label: 'Departure', value: formatTime(values.departureTime.value) },
     ] : [];
@@ -592,7 +593,7 @@ function onNetwork(screen: Screen, s: Snapshot, network: Network): Screen {
         // A silent feed can't say whether a code was assigned.
         if (network.state === 'unknown') {
           return [{
-            key: 'squawk', label: 'Squawk', icon: 'radio', value: null, state: 'unknown' as const, flag: "Can't tell", plan: why(network),
+            key: 'squawk', label: 'Squawk', icon: 'radio', value: null, state: 'unknown' as const, flag: 'VATSIM not read', plan: why(network),
             measure: { source: 'VATSIM data', age: network.readAt ? formatAge(network.readAt, s.now) : undefined, stale: true, method: 'The feed is silent.' },
           }];
         }

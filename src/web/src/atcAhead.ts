@@ -22,11 +22,11 @@ export function atcRows(s: Snapshot): AheadItem[] {
     icon, atc: true, name: named(row), note: `${row.frequency} · likely`,
     when: row.distanceNm === null ? undefined : `${formatNumber(row.distanceNm)} nm`, min: row.minutes === null ? undefined : `${Math.round(row.minutes)} min`,
   }));
-  const said: AheadItem[] = atc.state === 'cantTell' ? [{ icon, atc: true, name: "Next ATC: can't tell", note: atc.why ?? '' }]
+  const said: AheadItem[] = atc.state === 'cantTell' ? [{ icon, atc: true, name: 'Next ATC: not known', note: atc.why ?? '' }]
     : atc.state === 'none' ? [{ icon, atc: true, name: 'No ATC seen online ahead', note: `VATSIM's data${readAt ? `, read ${formatAge(readAt, s.now)}` : ''}` }]
       : [];
   return [...here, ...next, ...said, ...atc.nearUnplaced.map((callsign): AheadItem => ({
-    icon, atc: true, name: '', note: `${callsign} is online near you: can't tell where`,
+    icon, atc: true, name: '', note: `${callsign} is online near you; its area is not in wayPoint's sector data`,
   }))];
 }
 

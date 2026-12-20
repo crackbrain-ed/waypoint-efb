@@ -48,7 +48,7 @@ test('a refused clipboard says nothing of the copied callsign', async () => {
 test('a callsign that is not known has nothing to press', () => {
   const page = render(load('vatsim-connect-no-callsign'));
   assert.equal(page.all('.wp-ask__value').length, 1);
-  assert.match(page.text('.wp-ask__values'), /Callsigncan't tell/);
+  assert.match(page.text('.wp-ask__values'), /Callsignnot on the plan/);
   assert.match(page.text('.wp-ask__line'), /Paste the type in vPilot with your callsign/);
   page.unmount();
 });
@@ -162,7 +162,7 @@ test('the header says where the network stands', () => {
   };
   assert.deepEqual(badge('vatsim-cruise'), ['online', 'On VATSIM', '#i-globe']);
   assert.deepEqual(badge('vatsim-connect'), ['not-connected', 'Not on VATSIM', '#i-plug']);
-  assert.deepEqual(badge('vatsim-unknown'), ['unknown', "VATSIM · can't tell", '#i-unknown']);
+  assert.deepEqual(badge('vatsim-unknown'), ['unknown', 'VATSIM · not read', '#i-unknown']);
   assert.deepEqual(badge('plan-cruise'), ['offline', 'Offline flight', '#i-globe']);
 });
 
@@ -285,14 +285,14 @@ test('a return to stand after the filing was corrected draws no differing filing
   again.unmount();
 });
 
-test('a silent feed is "Can\'t tell" in the briefing, never "nobody online" or "no squawk assigned"', () => {
+test('a silent feed is said in the briefing, never "nobody online" or "no squawk assigned"', () => {
   const snapshot = structuredClone(load('vatsim-briefing'));
   const network = snapshot.flight!.network!;
   Object.assign(network, { state: 'unknown', why: "VATSIM can't be reached.", squawk: null });
   network.departure.online = null;
   const page = render(snapshot);
   const text = page.app.textContent ?? '';
-  assert.match(text, /Can't tell\. VATSIM can't be reached\./);
+  assert.match(text, /VATSIM not read\. VATSIM can't be reached\./);
   assert.doesNotMatch(text, /Shows once a controller assigns it/);
   assert.doesNotMatch(text, /Nobody is online/);
   page.unmount();

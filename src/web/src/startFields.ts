@@ -47,9 +47,9 @@ export function inWords(minutes: number): string {
 
 /** An entry of the aircraft list. The airline is added when the livery's name does not already say it. */
 export function aircraftLabel(a: OfferedAircraft): string {
-  const livery = a.livery ?? a.airline ?? 'livery can’t tell';
+  const livery = a.livery ?? a.airline ?? 'livery not known';
   const airline = a.airline && a.livery && !a.livery.toLowerCase().includes(a.airline.toLowerCase()) ? [a.airline] : [];
-  return [a.registration, a.aircraftType ?? 'type can’t tell', livery, ...airline].join(', ');
+  return [a.registration, a.aircraftType ?? 'type not known', livery, ...airline].join(', ');
 }
 
 /** The entries in which every word of the text is found: in the registration (with or without hyphens), type or a name. */

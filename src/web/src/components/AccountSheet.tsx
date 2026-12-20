@@ -21,11 +21,11 @@ const sessionRows: Record<SessionState, { status: string; icon: string | null; s
   checking: { status: 'waiting', icon: null, state: readingWords('session') },
   signedIn: { status: 'ok', icon: 'ok', state: 'Signed in' },
   signedOut: { status: 'needs-you', icon: 'hand', state: 'Not signed in' },
-  cantTell: { status: 'waiting', icon: 'info', state: "Can't tell if signed in" },
+  cantTell: { status: 'waiting', icon: 'info', state: 'Sign-in not checked' },
 };
 
-const SignIn = ({ site, name, signIn }: { site: SessionSite; name: string; signIn: (site: SessionSite) => void }) => (
-  <button type="button" className="wp-button wp-button--primary wp-button--sm" aria-label={`Sign in to ${name}`} onClick={() => signIn(site)}>Sign in</button>
+const SignIn = ({ site, name, signIn, words = 'Sign in' }: { site: SessionSite; name: string; words?: string; signIn: (site: SessionSite) => void }) => (
+  <button type="button" className="wp-button wp-button--primary wp-button--sm" aria-label={`${words} to ${name}`} onClick={() => signIn(site)}>{words}</button>
 );
 
 function Row({ id, name, status, value, flows, state, stateIcon, children }: {
@@ -126,6 +126,8 @@ function VatsimRow({ view, busy, save, track, file, session, signIn }: {
       flows={toolOf('vatsim').flows} state={row.state} stateIcon={row.icon}>
       <div className="wp-conn__action">
         {view.fileForMe && session === 'signedOut' && <SignIn site="vatsim" name="VATSIM" signIn={signIn} />}
+        {/* The same window: it closes by itself where the pilot is signed in. */}
+        {view.fileForMe && session === 'cantTell' && <SignIn site="vatsim" name="VATSIM" words="Check sign-in" signIn={signIn} />}
         {track && (
           <button type="button" className="wp-button wp-button--ghost wp-button--sm" onClick={track}>
             <Icon name="external" />Track on VATSIM Radar
@@ -279,7 +281,7 @@ function Fr24Row({ view, busy, send }: { view: SetupView; busy: boolean; send: (
     if (await send('fr24-ceiling', { ceiling: Number(ceiling) })) setTypedCeiling(null);
   };
   const has = account?.hasKey === true;
-  const credits = (n: number | null | undefined) => (n === null || n === undefined ? "can't tell" : n.toLocaleString('en-GB'));
+  const credits = (n: number | null) => (n === null ? 'not known' : n.toLocaleString('en-GB'));
   return (
     <Row id="fr24" status={has ? 'ok' : 'waiting'} value={has ? `…${account!.last4}` : undefined} flows={toolOf('fr24').flows}
       state={has ? 'Key saved' : 'Not added'} stateIcon={has ? 'ok' : 'info'}>
@@ -304,7 +306,8 @@ function Fr24Row({ view, busy, send }: { view: SetupView; busy: boolean; send: (
       {has && (
         <div className="wp-conn__edit" id="fr24-credits">
           <p className="wp-conn__proof" id="fr24-left"><Icon name="info" />Credits left this month: {credits(account!.left)} of your {credits(account!.ceiling)}</p>
-          <p className="wp-conn__proof" id="fr24-last30"><Icon name="info" />Flightradar24 counts {credits(account!.fr24Last30Days)} credits used in the last 30 days</p>
+          <p className="wp-conn__proof" id="fr24-last30"><Icon name="info" />{account!.fr24Last30Days == null ? 'Credits used in the last 30 days: not read from Flightradar24'
+            : `Flightradar24 counts ${credits(account!.fr24Last30Days)} credits used in the last 30 days`}</p>
         </div>
       )}
       <div className="wp-conn__edit" id="fr24-ceiling">

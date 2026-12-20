@@ -45,7 +45,7 @@ test('the other states have words, and an unreadable sim list is said', async ()
   const page = await apps(view);
   assert.equal(state(page, 'Discord'), "Can't tell if it runs");
   assert.equal(state(page, 'Volanta'), "wayPoint can't find its file");
-  assert.match(page.text(card), /wayPoint can't tell which apps the sim starts itself\./);
+  assert.match(page.text(card), /wayPoint can't tell which apps the sim starts itself: the sim's start list could not be read\./);
   page.unmount();
 });
 

@@ -8,8 +8,6 @@ import { isAirline, isOnline, hasPlan, shortDate, simComing, type ScenarioId } f
 import { fold } from './airlineRows.ts';
 import { doneWords, heldWords, missingWords, runHalted, runShort, runShown } from './startRun.ts';
 
-export const CANT_TELL = 'can’t tell';
-
 /** "2 h 09" from minutes; null stays null. */
 export function hoursWords(minutes: number | null | undefined): string | null {
   if (minutes === null || minutes === undefined || !Number.isFinite(minutes) || minutes < 0) return null;
@@ -52,7 +50,7 @@ export const airlineName = (identity: AirlineIdentity | null | undefined) => ide
 export const rowAirline = (row: FlightRow, identity: AirlineIdentity | null | undefined) => row.operator ?? airlineName(identity);
 
 export function airlineMeta(row: FlightRow, identity: AirlineIdentity | null | undefined): string {
-  return [row.callsign ?? CANT_TELL, rowAirline(row, identity), row.types.join(', ') || null, row.today === false ? row.days : null]
+  return [row.callsign ?? 'no callsign listed', rowAirline(row, identity), row.types.join(', ') || null, row.today === false ? row.days : null]
     .filter(Boolean).join(' · ');
 }
 
@@ -103,8 +101,8 @@ export interface AircraftGroup { title: string; note: string | null; choices: Ai
 const byType = (choices: AircraftChoice[], note: (type: string | null) => string | null): AircraftGroup[] => {
   const groups = new Map<string, AircraftGroup>();
   for (const c of choices) {
-    const key = c.type ?? CANT_TELL;
-    if (!groups.has(key)) groups.set(key, { title: c.type ?? `Type ${CANT_TELL}`, note: note(c.type), choices: [] });
+    const key = c.type ?? 'Type not known';
+    if (!groups.has(key)) groups.set(key, { title: key, note: note(c.type), choices: [] });
     groups.get(key)!.choices.push(c);
   }
   return [...groups.values()];

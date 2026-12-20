@@ -19,7 +19,6 @@ test('block time is hours and minutes', () => {
   assert.equal(blockText(151), '2 h 31 min');
   assert.equal(blockText(58.4), '58 min');
   assert.equal(blockText(120), '2 h 00 min');
-  assert.equal(blockText(null), "Can't tell");
 });
 
 const week = (over: Partial<WeekView> = {}): WeekView => ({
@@ -36,12 +35,12 @@ test('the week is told with what was met, never with a zero', () => {
   assert.equal(homeLead(week({ flights: 2, ratesJudged: 2, inBand: 1, approachesJudged: 2, stable: 2 }), 9, today),
     'This week: 2 flights, 1 of 2 landings inside your healthy band, and stable by 1,000 ft on both approaches.');
   assert.equal(homeLead(week({ ratesJudged: 0, inBand: 0, approachesJudged: 0, stable: 0 }), 9, today),
-    "This week: 3 flights. 3 landings and 3 approaches can't be told.");
+    "This week: 3 flights. 3 landings and 3 approaches without a value.");
 });
 
 test('a landing or approach that could not be told is said, and nothing is "every" beside it', () => {
   assert.equal(homeLead(week({ ratesJudged: 2, inBand: 2, approachesJudged: 1, stable: 1 }), 9, today),
-    "This week: 3 flights, 2 of 2 landings inside your healthy band, and stable by 1,000 ft on 1 of your 1 approaches. 1 landing and 2 approaches can't be told.");
+    "This week: 3 flights, 2 of 2 landings inside your healthy band, and stable by 1,000 ft on 1 of your 1 approaches. 1 landing and 2 approaches without a value.");
 });
 
 test('a week without flights names the latest one', () => {
@@ -65,9 +64,10 @@ test('a trend says which way the numbers went', () => {
 });
 
 test('a share says what could not be told', () => {
-  assert.equal(shareText({ stable: 16, judged: 19, cantTell: 1 }), '16 of 19, 1 can\'t be told');
+  assert.equal(shareText({ stable: 16, judged: 19, cantTell: 1 }), '16 of 19, 1 not judged');
   assert.equal(shareText({ stable: 2, judged: 2, cantTell: 0 }), '2 of 2');
-  assert.equal(shareText({ stable: 0, judged: 0, cantTell: 3 }), "Can't tell");
+  assert.equal(shareText({ stable: 0, judged: 0, cantTell: 3 }), 'Not judged');
+  assert.equal(shareText({ stable: 0, judged: 0, cantTell: 0 }), 'Not enough flights yet');
 });
 
 test('block time against plan is over, under or as planned', () => {

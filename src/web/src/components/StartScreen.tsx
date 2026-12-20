@@ -4,7 +4,7 @@ import { airportLine, airportNames } from '../airports.ts';
 import type { ListCalls, StartRequest } from '../answer.ts';
 import { airlineState, passLines, rowBadges, type PassLine, type RowBadge } from '../events.ts';
 import {
-  CANT_TELL, airlineMeta, airportSays, airlineName, chainFor, durationWords, filterGroups, fleetGroups, flownMeta, hoursWords, ownGroups,
+  airlineMeta, airportSays, airlineName, chainFor, durationWords, filterGroups, fleetGroups, flownMeta, hoursWords, ownGroups,
   planElsewhere, planMeta, pressWords, pressed, readWords, rowAirline, type AircraftChoice, type AircraftGroup, type ChainStep,
 } from '../flyModel.ts';
 import { jumpseatOver, jumpseatSays, type JumpseatPress } from '../jumpseat.ts';
@@ -135,7 +135,7 @@ function AircraftList({ label, groups, chosen, reads, says, note, pick, children
             {g.choices.map((c) => (
               <button type="button" className="fx-ac" role="radio" key={`${c.airframe ?? ''}${c.registration}`} aria-checked={c.registration === chosen}
                 aria-disabled={c.held || undefined} data-tone={c.held ? 'held' : undefined} onClick={() => { if (!c.held) pick(c); }}>
-                <Icon name="check" /><b>{c.registration}</b><span>{[c.type ?? `type ${CANT_TELL}`, c.note].filter(Boolean).join(' · ')}</span>
+                <Icon name="check" /><b>{c.registration}</b><span>{[c.type ?? 'type not known', c.note].filter(Boolean).join(' · ')}</span>
               </button>
             ))}
           </div>
@@ -498,7 +498,7 @@ function Route({ fly, dur }: { fly: Fly; dur: string | null }) {
       <div className="fx-route fx-route--fields" role="group" aria-label="Route" key={kind}>
         <AirportField id="fly-from" label="From" value={from} set={fly.typeFrom} note={fromSays} missing={missing('from')}
           typing={typing.from} write={fly.writeFrom}
-          empty={offered ? null : "Can't tell where the aircraft stands. Type the airport."}
+          empty={offered ? null : "wayPoint doesn't know where your aircraft stands. Type the airport."}
           restore={offered && from !== offered.icao ? { words: `Back to ${offered.icao}`, title: `Back to ${offered.icao}, ${stands}`, onPress: fly.standsAgain } : null} />
         <Leg dur={dur ?? UNTIMED}>
           <button type="button" className="wp-airport-pair__swap" aria-label="Swap From and To" title="Swap From and To" disabled={!from && !to}
@@ -526,7 +526,7 @@ function Route({ fly, dur }: { fly: Fly; dur: string | null }) {
     return (
       <div className="fx-route fx-route--fields fx-route--flight" role="group" aria-label="Route">
         <Apt code={from} says={from ? fromSays : null} warn={elsewhere && `MSFS is at ${elsewhere}`}>
-          <span className="fx-route__city">From {CANT_TELL}</span>
+          <span className="fx-route__city">{read ? 'From: not known' : 'From: once vAMSYS is read'}</span>
         </Apt>
         <Leg dur={dur ?? UNTIMED} />
         <AirportField id="fly-to" label="To" value={to} set={() => fly.dropAirline()} typing={typing.to} write={fly.writeTo} note={toSays}
@@ -541,7 +541,7 @@ function Route({ fly, dur }: { fly: Fly; dur: string | null }) {
   return (
     <div className="fx-route" role="group" aria-label="Route">
       <Apt code={from} says={from ? fromSays : null} tag={!!plan} warn={elsewhere && `MSFS is at ${elsewhere}`}>
-        <span className="fx-route__city">From {CANT_TELL}</span>
+        <span className="fx-route__city">{airline ? 'From: once vAMSYS is read' : 'No airport yet'}</span>
       </Apt>
       <Leg dur={dur} />
       <Apt code={to} says={toSays} tag={!!plan} to>
@@ -626,7 +626,7 @@ export function StartScreen({ snapshot, lost, start, signIn, checkSessions, chec
   // Asked for and refused: what was said stands there, not the sign.
   const fleetSays = fleetReads ? readingWords('aircraft')
     : fleetRefused ?? (!row || fleet?.at === 'ready' ? null : fleet?.at === 'reading' ? SILENT : fleet?.at === 'limited' ? fly.waits.flights ?? listWords.none! : listWords[fleet?.at ?? 'none'] ?? null);
-  const head = airline ? (row ? { code: row.callsign ?? CANT_TELL, line: rowAirline(row, identity) } : fly.listed ? { code: 'Airline flight', line: 'none picked' } : { code: 'vAMSYS flight', line: 'picked in vAMSYS' })
+  const head = airline ? (row ? { code: row.callsign ?? 'No callsign listed', line: rowAirline(row, identity) } : fly.listed ? { code: 'Airline flight', line: 'none picked' } : { code: 'vAMSYS flight', line: 'picked in vAMSYS' })
     : kind === 'free' ? { code: 'Free flight', line: 'no plan' }
       : plan ? { code: callsign || 'No callsign', line: "the plan's callsign" }
         : callsign && chosen ? { code: callsign, line: 'your callsign' } : { code: 'Your route', line: `type it here, or pick ${where}` };
@@ -717,7 +717,7 @@ export function StartScreen({ snapshot, lost, start, signIn, checkSessions, chec
                         {byPlan ? <span className="fx-fact"><span className="fx-mono">{registration}</span> {type} {planTag}</span> : (
                           <button type="button" className="fx-chip" aria-haspopup="dialog" aria-expanded={open === 'aircraft'} aria-controls="fly-aircraft-list"
                             disabled={busy} {...target('aircraft')} onClick={openAircraft}>
-                            {registration ? <><span className="fx-mono">{registration}</span> {aircraftType ?? `type ${CANT_TELL}`}</> : 'Pick the aircraft'}
+                            {registration ? <><span className="fx-mono">{registration}</span> {aircraftType ?? 'type not known'}</> : 'Pick the aircraft'}
                             <Icon name="chevron-down" />
                           </button>
                         )}
@@ -778,10 +778,10 @@ export function StartScreen({ snapshot, lost, start, signIn, checkSessions, chec
                     <div>
                       <dt>Departure</dt>
                       <dd>
-                        {plan ? <span className="fx-fact"><span className="fx-mono">{plan.departs ? `${hhmm}Z` : CANT_TELL}</span> {planTag}</span> : (
+                        {plan ? <span className="fx-fact"><span className="fx-mono">{plan.departs ? `${hhmm}Z` : 'no time on the plan'}</span> {planTag}</span> : (
                           <button type="button" className="fx-chip" aria-haspopup="dialog" aria-expanded={open === 'departure'} disabled={busy} {...target('departure')}
                             onClick={() => setOpen(open === 'departure' ? null : 'departure')}>
-                            <span className="fx-mono">{hhmm ? `${hhmm}Z` : CANT_TELL}</span>
+                            <span className="fx-mono">{hhmm ? `${hhmm}Z` : 'not set'}</span>
                             {minutes !== null && <> <small>{inWords(minutes)}</small></>}
                             <Icon name="chevron-down" />
                           </button>
@@ -827,7 +827,7 @@ export function StartScreen({ snapshot, lost, start, signIn, checkSessions, chec
                   <div className="fx-by" id="fly-by" role="group" aria-label="The rest of the plan">
                     <dl className="wp-rest__items">
                       {[
-                        ['Callsign', airline ? row?.callsign ?? CANT_TELL : plan ? plan.callsign ?? CANT_TELL : null],
+                        ['Callsign', airline ? row?.callsign ?? 'No callsign listed' : plan ? plan.callsign ?? 'Not on the plan' : null],
                         ['Passengers', figures?.passengers ?? (airline ? 'By the airline' : 'By SimBrief')],
                         ['Level', level(figures?.level ?? null) ?? 'By SimBrief'],
                         ['Alternate', figures?.alternate ?? 'By SimBrief'],

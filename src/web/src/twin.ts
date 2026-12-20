@@ -2,7 +2,6 @@
 import type { Twin } from './state.ts';
 
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-export const CANT_TELL = "can't tell";
 
 /** Why a lookup could not be made, in words (the strings of RealWhy in TwinFinder.cs). */
 export const whyWords: Record<string, string> = {
@@ -29,26 +28,34 @@ const timeWords = (at: string) => {
   return `${String(d.getUTCHours()).padStart(2, '0')}:${String(d.getUTCMinutes()).padStart(2, '0')}Z`;
 };
 
-/** One quiet line, never a guess: a part that is not known says "can't tell". Null while there is nothing to say. */
-export function twinLine(twin: Twin | undefined | null): { words: string; attribution: string | null } | null {
+export const NOT_IN_DATA = "not in the real flight's data";
+
+/** The parts that are known, then the names of those the real flight's data does not give. */
+export function known(parts: [name: string, value: string | null | undefined][]): string {
+  const missing = parts.filter(([, value]) => !value).map(([name]) => name);
+  const names = missing.length > 1 ? `${missing.slice(0, -1).join(', ')} and ${missing.at(-1)}` : missing[0];
+  return [...parts.flatMap(([, value]) => value ?? []), names && `${names} ${NOT_IN_DATA}`].filter(Boolean).join(' · ');
+}
+
+/** One quiet line, never a guess: it names what the data does not give. `whole` when nothing is missing. Null while there is nothing to say. */
+export function twinLine(twin: Twin | undefined | null): { words: string; attribution: string | null; whole: boolean } | null {
   if (!twin) return null;
   const attribution = twin.attribution ?? null;
-  const number = twin.number ?? CANT_TELL;
-  const type = twin.type ?? CANT_TELL;
-  const off = twin.offAt ? `off ${timeWords(twin.offAt)}` : `off ${CANT_TELL}`;
+  const seen = known([['number', twin.number], ['type', twin.type], ['off time', twin.offAt && `off ${timeWords(twin.offAt)}`]]);
+  const whole = !!(twin.number && twin.type && twin.offAt);
   switch (twin.outcome) {
     case 'found': {
       // "today" for an earlier day would be a guess: the date is said instead.
       const when = twin.day && twin.plannedDay && twin.day !== twin.plannedDay ? dayWords(twin.day) : 'today';
-      return { words: `Real flight ${when}: ${number} · ${type} · ${off}`, attribution };
+      return { words: `Real flight ${when}: ${seen}`, attribution, whole };
     }
     case 'route':
       return twin.seenLive
-        ? { words: `Real flight today: ${number} · ${type} · ${off}`, attribution }
-        : { words: `Real flight on this route: ${number} · not seen today`, attribution };
+        ? { words: `Real flight today: ${seen}`, attribution, whole }
+        : { words: `Real flight on this route: ${known([['number', twin.number]])} · not seen today`, attribution, whole: !!twin.number };
     case 'none':
-      return { words: 'No real flight on this route today', attribution };
+      return { words: 'No real flight on this route today', attribution, whole: true };
     default:
-      return { words: `Real flight: ${CANT_TELL} (${whyWords[twin.why ?? ''] ?? CANT_TELL})`, attribution };
+      return { words: ['Real flight not looked up', whyWords[twin.why ?? '']].filter(Boolean).join(': '), attribution, whole: false };
   }
 }
