@@ -43,7 +43,7 @@ function Row({ id, name, status, value, flows, state, stateIcon, children }: {
         {tool.benefit && <span className="wp-benefit"><Icon name="plus" />{tool.benefit}</span>}
         <span className="wp-conn__flows"><Icon name="flows" />{flows}</span>
       </div>
-      {stateIcon ? <span className="wp-conn__state"><Icon name={stateIcon} />{state}</span> : <Status reads as="span" className="wp-conn__state">{state}</Status>}
+      <Status reads={!stateIcon} icon={stateIcon} as="span" className="wp-conn__state">{state}</Status>
       {children ?? <div className="wp-conn__action" />}
     </li>
   );

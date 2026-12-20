@@ -26,6 +26,8 @@ export interface AskProps {
   waits?: boolean;
   /** wayPoint reads or works in its own window: the ring stands before the line. */
   reads?: boolean;
+  /** The line counts down by itself. */
+  ticks?: boolean;
   /** Escalated: amber, with the mismatch icon in the title. */
   tone?: 'warning';
   /** The moment that raised the ask, in front of its line. */
@@ -61,7 +63,7 @@ export function Ways({ items, className }: { items: AskAction[]; className: stri
 }
 
 /** One ask in the bar: what only the pilot can do, how wayPoint will know, and the presses that go with it. */
-export function AskBar({ tool, id, seen = true, title, count, icon, tint, once, line, values, facts, remind, waits, reads, tone, when, copies, onCopy, close, closeIcon = 'eye', actions, ways = [], ring }: AskProps) {
+export function AskBar({ tool, id, seen = true, title, count, icon, tint, once, line, values, facts, remind, waits, reads, ticks, tone, when, copies, onCopy, close, closeIcon = 'eye', actions, ways = [], ring }: AskProps) {
   const says = <>{when && <><span className="wp-ask__when">{when}</span> </>}{once && <><b className="wp-ask__once">{once}</b> </>}{line}</>;
   return (
     <section className="wp-ask" data-close={seen ? 'seen' : 'done'} data-tone={tone} aria-labelledby={id}>
@@ -71,7 +73,7 @@ export function AskBar({ tool, id, seen = true, title, count, icon, tint, once, 
       <div className="wp-ask__body">
         <h2 className="wp-ask__title" id={id}>{tone === 'warning' && <Icon name="mismatch" />}{title}{count && <span aria-hidden="true">{count}</span>}</h2>
         <p className="wp-ask__line">
-          {reads ? <Status reads as="span">{says}</Status> : <span>{says}</span>}
+          <Status reads={reads} ticks={ticks} as="span">{says}</Status>
           {values && (
             <span className="wp-ask__values" role="group" aria-label="wayPoint will fill in">
               {values.map(([name, value]) => <span className="wp-ask__fact" key={name}><span>{name}</span><b>{value}</b></span>)}

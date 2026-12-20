@@ -13,6 +13,8 @@ export interface AwayBar {
   waits?: boolean;
   /** The line is a reading of VATSIM under way. */
   reads?: boolean;
+  /** The line tells how long until something, anew in each snapshot. */
+  ticks?: boolean;
   copies?: [string, string | null][];
   /** A line only, as the bar is without anything to do. */
   quiet?: true;
@@ -68,7 +70,7 @@ export function awayBar(s: Snapshot): AwayBar | null {
       title: `Away, offline since ${formatTime(away.since)}`,
       line: sentences(away.notSaved && "wayPoint can't save this, so it did not connect.", ahead(s, away),
         airline && Date.parse(s.now) - Date.parse(away.since) < 60000 && `· ${airline}`),
-      main: press("I'm back", 'back'),
+      main: press("I'm back", 'back'), ticks: true,
     };
     case 'checking': return { title: 'Going back to VATSIM', line: readingWords('online'), reads: true };
     case 'taken': return {
