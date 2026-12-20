@@ -41,7 +41,7 @@ public sealed partial class PlanFlow
         : step.At is BookingAt.Booked or BookingAt.NoPlanYet ? "booked" : step.Works ? "working" : "stopped";
 
     /// <summary>The press is used and no number seen. Only a first press that was not clicked is known to have booked nothing.</summary>
-    private bool PressMayHaveBooked => BookPressed && !BookedAlready && !(Booking is { At: BookingAt.NotPressed } && !PressedBefore);
+    private bool PressMayHaveBooked => BookPressed && !BookedAlready && !(Booking is { At: BookingAt.NotPressed or BookingAt.OtherAirline } && !PressedBefore);
 
     /// <summary>A booking was seen, or one may exist: a second one must not be invited.</summary>
     private bool MayBeBooked => BookingWindowState is not null && Booking is { } step
@@ -154,11 +154,13 @@ public sealed partial class PlanFlow
             BookingAt.NotRecorded => $"wayPoint can't save right now, so it did not press. {again}",
             BookingAt.Moved => $"An engine ran or the aircraft moved, so wayPoint does not book it. Press {BookingLookWords} to see it there.",
             BookingAt.NotPressed => $"The page changed, so wayPoint did not press. {again}",
+            BookingAt.OtherAirline => "vAMSYS is open at another airline than the one you picked this flight from, so wayPoint did not press."
+                + (used ? whether : $" Press {BookingLookWords}, change the airline there, then press Try again."),
             BookingAt.CantTell => $"Can't tell if the booking was made. Press {BookingLookWords} to see.",
             _ => line,
         };
         if (BookPressed && !step.Works && step.At is not (BookingAt.CantTell or BookingAt.NoPlanYet or BookingAt.AlreadyBooked)
-            && !(MayRetry && BookingOpenWords is null))
+            && !(MayRetry && (BookingOpenWords is null || step.At == BookingAt.OtherAirline)))
             line += " wayPoint's one press for this flight is used.";
         return (title, line);
 

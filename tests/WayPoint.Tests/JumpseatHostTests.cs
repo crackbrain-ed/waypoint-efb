@@ -17,6 +17,7 @@ public sealed class JumpseatWholeWayTests
     [InlineData("jumpseat-booked", "bookingOpen", 0)]
     [InlineData("jumpseat-no-button", "noButton", 0)]
     [InlineData("jumpseat-there", "alreadyThere", 0)]
+    [InlineData("jumpseat-airline", "otherAirline", 0)]
     public async Task It_ends_as_it_should_and_presses_only_what_it_may(string mode, string at, int submits)
     {
         using var ui = new UiThread();

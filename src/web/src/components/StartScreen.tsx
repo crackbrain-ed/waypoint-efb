@@ -273,14 +273,14 @@ function HereRow({ fly, snapshot }: { fly: Fly; snapshot: Snapshot }) {
   const ready = fly.at === 'ready' && !!here && jumpseatOver(jumpseat);
   const offer = ready && place && place.icao !== here ? place : null;
   const nowhere = ready && !place;
-  const field = (ready && (other || nowhere)) || (other && jumpseat?.at === 'notOffered');
+  const field = (ready && (other || nowhere)) || (other && (jumpseat?.at === 'notOffered' || jumpseat?.at === 'refused'));
   const target = field ? (typing ? typing.code : to) || null : offer?.icao ?? null;
   const said = jumpseat ? jumpseatSays(jumpseat, here, identity?.name ?? 'Your airline', snapshot.now) : null;
   const does: Record<JumpseatPress, () => void> = {
     jumpseat: () => lists.jumpseat(jumpseat!.icao), another: () => setOther(true), read: lists.again, look: fly.openAirline, show: lists.show,
     notThrough: () => lists.jumpseat(jumpseat!.icao, true),
   };
-  const presses = said?.presses.filter((p) => !(field && p.does === 'another')) ?? [];
+  const presses = said?.presses.filter((p) => !(field && (p.does === 'another' || p.does === 'jumpseat'))) ?? [];
   // Only a list read whole can say that there is no flight.
   const none = fly.at === 'ready' && !!lists.view && !lists.view.cut && !lists.view.flights.some((f) => (f.from ?? listFrom) === elsewhere);
   return (

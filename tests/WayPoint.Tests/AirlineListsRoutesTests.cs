@@ -275,7 +275,7 @@ public sealed class AirlineListsRoutesTests
         Assert.False(pages.Window.Closed);
         await host.Ok("/api/airline/open");
         Assert.Equal(open, await Refused(host));
-        Assert.Equal(open, await Refused(host, "/api/airline/read"));
+        Assert.Equal(open with { Item3 = "The vAMSYS window is open. Close it, then press Read vAMSYS again." }, await Refused(host, "/api/airline/read"));
         Assert.False(pages.Window.Closed);
         Assert.Empty(EventWindows(pages));
     }

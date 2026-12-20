@@ -412,8 +412,8 @@ export interface AirlineLists {
 /** The jumpseat in vAMSYS (WayPoint.Core/Booking/JumpseatSteps.cs). */
 export type JumpseatAt = 'working' | 'signedOut' | 'chooseAirline' | 'robotCheck' | 'reading' | 'noAnswer' | 'done' | 'notDone' | 'refused'
   | 'unknown' | 'noAirport' | 'alreadyThere' | 'notOffered' | 'several' | 'bookingOpen' | 'noButton' | 'unknownPage' | 'notLoaded' | 'notSaved'
-  | 'limited' | 'noWindow';
-/** `says` is the limit's words or vAMSYS's own message: text only. Before `until` wayPoint's own limit lets none out. */
+  | 'limited' | 'noWindow' | 'otherAirline' | 'openedAnew' | 'elsewhere';
+/** `says` is the limit's words, where vAMSYS has the pilot or vAMSYS's own message: text only. Before `until` wayPoint's own limit lets none out. */
 export interface JumpseatView { at: JumpseatAt; icao: string; says?: string; until?: string }
 
 export interface Airframe { id: string; name: string; registration: string | null; aircraftType: string | null }

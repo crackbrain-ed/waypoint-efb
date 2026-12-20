@@ -29,6 +29,8 @@ public sealed class AirlineListWindow(IPageWindowHost host, TimeProvider clock, 
         public bool Shown;
         public ListsAt Told = ListsAt.Reading;
         public SessionState? Session;
+        /// <summary>The usernames the pages of the list showed: one, or it can't be told whose list it is.</summary>
+        public readonly HashSet<string> Pilots = [];
     }
 
     private readonly object _gate = new();
@@ -48,6 +50,7 @@ public sealed class AirlineListWindow(IPageWindowHost host, TimeProvider clock, 
     private OutsideHold? _limit;
     private ListsAt _ended;
     private AirlineIdentity _airline = AirlineIdentity.Unknown;
+    private string? _pilot;
 
     /// <summary>Told when what <see cref="View"/> says has changed.</summary>
     public Action Changed { get; set; } = () => { };
@@ -79,6 +82,15 @@ public sealed class AirlineListWindow(IPageWindowHost host, TimeProvider clock, 
     public DateTimeOffset? Began
     {
         get { lock (_gate) return _readBegan; }
+    }
+
+    /// <summary>
+    /// The pilot's username at the airline of the reading <see cref="View"/> holds; null: not readable. Personal: compared in
+    /// memory only, so it is no part of the view, of a log or of a file.
+    /// </summary>
+    public string? Pilot
+    {
+        get { lock (_gate) return _pilot; }
     }
 
     public AirlineListsView View
@@ -245,7 +257,7 @@ public sealed class AirlineListWindow(IPageWindowHost host, TimeProvider clock, 
             (_running, _ended) = (null, ListsAt.None);
             (_at, _readBegan, _readAt, _readShown, _from, _cut, _flights, _fleet) = (ListsAt.None, null, null, null, null, false, [], null);
             _fleets.Clear();
-            _airline = AirlineIdentity.Unknown;
+            (_airline, _pilot) = (AirlineIdentity.Unknown, null);
             Bump();
         }
         Changed();
@@ -327,6 +339,7 @@ public sealed class AirlineListWindow(IPageWindowHost host, TimeProvider clock, 
             if (!Current(running)) return;
             var look = first?.Json is { } json ? BookingPageScript.ParseList(json) : first is { Check: true } ? ListLook.Checking(first.Address) : null;
             if (look is not null && (look.Chosen is not null || look.Choices is not null)) Identify(look.Chosen, look.Choices, null);
+            if (look is { ListRead: true, Pilot: { } pilot }) running.Pilots.Add(pilot);
             if (look is not null && first?.Address is { } address && SessionOf(look, address) is { } state && state != running.Session)
             {
                 running.Session = state;
@@ -387,6 +400,7 @@ public sealed class AirlineListWindow(IPageWindowHost host, TimeProvider clock, 
             {
                 _flights = steps.Rows.Select(r => ListText.Flight(r, day)).ToList();
                 _airline = AirlineIdentity.Judge(_airline, null, null, _flights);
+                _pilot = running.Pilots.Count == 1 ? running.Pilots.Single() : null;
                 var froms = _flights.Select(f => f.From).Distinct().ToList();
                 (_at, _readBegan, _readAt, _readShown, _from, _cut, _fleet) = (ListsAt.Ready, running.Began, now, day, froms is [var only] && only is not null ? only : froms.Count == 0 ? steps.From : null, steps.Cut,
                     // The aircraft read from the old list are gone; the flight chosen then is offered them again.

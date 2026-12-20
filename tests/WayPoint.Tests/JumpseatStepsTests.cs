@@ -9,14 +9,16 @@ public sealed class JumpseatStepsTests
     internal static readonly Uri Routes = new("https://airline.example/phoenix/flight-center/routes");
     /// <summary>The route list with its Jumpseat button.</summary>
     internal static readonly JumpseatLook List = new(true, 1, "airline.example", Routes.AbsolutePath, false, false, false, 1, false, false,
-        null, null, false, false, 0, 0, "", [], null, "XEXB");
+        null, null, false, false, 0, 0, "", [], null, "XEXB", true);
     internal static readonly JumpseatLook Box = List with { Box = true, Known = true, At = "XEXB", Chosen = "Select" };
     /// <summary>The picker open, as the first touch lists it.</summary>
     internal static readonly JumpseatLook Open = Box with { Search = true, Options = 2, Mark = "2:1" };
     internal static readonly JumpseatLook Found = Open with { Options = 2, Matches = 1, Mark = "2:2" };
     internal static readonly JumpseatLook Chosen = Box with { Chosen = "XEXA" };
 
-    private readonly JumpseatSteps _steps = new("XEXA", new BookingLimits());
+    internal static readonly JumpseatAsk Ask = new("XEXA", "XEXB", "EXA0000");
+
+    private readonly JumpseatSteps _steps = new(Ask, new BookingLimits());
     private double _now;
 
     /// <summary>The same look for so long; the first thing that follows from it.</summary>
@@ -175,15 +177,53 @@ public sealed class JumpseatStepsTests
         Assert.Equal(new JumpseatNext.Stop(JumpseatAt.UnknownPage, true), new JumpseatStepsTests().For(12, List with { Path = other.AbsolutePath }, other));
     }
 
-    [Fact]
-    public void Sign_in_airline_choice_and_robot_check_wait_for_the_pilot_and_then_go_on()
+    private static JumpseatLook On(Uri at) => List with { Host = at.Authority, Path = at.AbsolutePath, Buttons = 0 };
+
+    [Theory]
+    [InlineData("https://vamsys.io/login", JumpseatAt.SignedOut)]
+    [InlineData("https://airline.example/select", JumpseatAt.ChooseAirline)]
+    public void After_a_sign_in_or_an_airline_choice_it_never_goes_on_to_the_press(string page, JumpseatAt says)
     {
-        var (login, choice, home) = (new Uri("https://vamsys.io/login"), new Uri("https://airline.example/select"), new Uri("https://airline.example/home"));
-        JumpseatLook On(Uri at) => List with { Host = at.Authority, Path = at.AbsolutePath, Buttons = 0 };
-        For(1, On(login) with { SignIn = true }, login);
-        Assert.Equal(JumpseatAt.SignedOut, _steps.At);
-        For(1, On(choice), choice);
-        Assert.Equal(JumpseatAt.ChooseAirline, _steps.At);
+        foreach (var (then, look) in new[] { (Routes, Chosen), (new Uri("https://airline.example/home"), On(new("https://airline.example/home"))) })
+        {
+            var test = new JumpseatStepsTests();
+            test.ToSearch();
+            test.For(2, On(new(page)) with { SignIn = says == JumpseatAt.SignedOut }, new(page));
+            Assert.Equal(says, test._steps.At);
+            Assert.Equal(new JumpseatNext.Stop(JumpseatAt.OpenedAnew), test.For(20, look, then));
+        }
+    }
+
+    [Fact]
+    public void Another_airline_is_said_before_anything_is_pressed_and_at_the_last_moment()
+    {
+        // The same airport at both.
+        Stops(JumpseatAt.OtherAirline, List with { Same = false });
+        Acts("box", List);
+        Acts("open", Box);
+        Acts("search", Open);
+        Acts("choose", Found);
+        Stops(JumpseatAt.OtherAirline, Chosen with { Same = false });
+    }
+
+    [Fact]
+    public void Another_airport_than_the_one_pressed_from_is_never_pressed_from()
+    {
+        Acts("box", List);
+        Assert.Equal(new JumpseatNext.Stop(JumpseatAt.Elsewhere) { Found = "XEXC" }, For(12, Box with { At = "XEXC" }));
+    }
+
+    [Fact]
+    public void What_another_airline_says_after_the_press_is_no_answer()
+    {
+        ToPress();
+        Assert.IsType<JumpseatNext.Nothing>(For(30, List with { Arrived = "XEXA", Menu = "XEXA", Messages = ["Not today"], Same = false }));
+    }
+
+    [Fact]
+    public void A_robot_check_waits_for_the_pilot_and_then_goes_on()
+    {
+        var home = new Uri("https://airline.example/home");
         For(6, List with { Robot = true, Buttons = 0 });
         Assert.Equal(JumpseatAt.RobotCheck, _steps.At);
         Assert.IsType<JumpseatNext.Reopen>(For(6, On(home), home));
