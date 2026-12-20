@@ -19,7 +19,9 @@ export interface RouteMark { ident: string; nm: number; minutes: number | null }
 /** What the picture draws. A wind is where it comes from, clockwise from straight ahead. */
 export type Instrument =
   | { kind: 'stand'; aircraft: boolean; services: Service[]; parked: boolean }
-  | { kind: 'runway'; landing: boolean; runway: string | null; outline: boolean; letter: string | null; wind: number | null; aircraft: boolean }
+  | { kind: 'runway'; landing: boolean; runway: string | null; outline: boolean; letter: string | null; wind: number | null; aircraft: boolean;
+    /** Why the runway is the plan's, and whether the wind is the one at the ground. */
+    note: string; surface: boolean }
   | { kind: 'climb'; nowFt: number | null; hereFt: number | null; topFt: number | null }
   | { kind: 'route'; marks: RouteMark[]; end: RouteMark | null; wind: number | null }
   | { kind: 'path'; nowFt: number | null; levels: { ident: string; nm: number; ft: number }[] };
@@ -48,8 +50,8 @@ const titles: Record<StageId | 'unknown', { title: string; icon: string }> = {
 export interface RunwayInUse { runway: string | null; from: 'atis' | 'plan' | null; note: string }
 
 /** The runway the ATIS names, the plan's one where it names several; else the plan's, said to be the plan's. */
-export function runwayOf(airport: AirportNetwork | null | undefined, departing: boolean, offline: string | null = null): RunwayInUse {
-  if (!airport) return { runway: offline, from: offline ? 'plan' : null, note: '' };
+export function runwayOf(airport: AirportNetwork | null | undefined, departing: boolean): RunwayInUse {
+  if (!airport) return { runway: null, from: null, note: '' };
   const { atis, plannedRunway: plan } = airport;
   const told = departing ? atis.departure : atis.landing;
   const runway = plan && told.includes(plan) ? plan : told[0] ?? null;
@@ -287,7 +289,7 @@ export function openLeg(s: Snapshot, lost: boolean): OpenLeg {
     return {
       view: {
         kind: 'runway' as const, landing, runway: use.runway, outline: use.from !== 'atis', aircraft: landing,
-        letter: use.from === 'atis' ? airport?.atis.letter ?? null : null, wind: known ? turn(fromDeg, heading) : null,
+        letter: use.from === 'atis' ? airport?.atis.letter ?? null : null, wind: known ? turn(fromDeg, heading) : null, note: use.note, surface: !!told,
       },
       label: `${landing ? speed : ''}${runwayWords(use, landing, known ? roughly(fromDeg, heading) : null, !told)}`, ias: landing ? ias : null, faint: stale,
     };
