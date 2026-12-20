@@ -407,6 +407,8 @@ export interface AirlineLists {
   /** With `limited`: what to say, with the time vAMSYS may be read again. */
   limit?: string | null;
   version: string; at: ListsAt; readAt: string | null; from: string | null; cut: boolean; flights: FlightRow[]; fleet: FleetView | null;
+  /** A booking is open in vAMSYS: its route when known, and where the flights listed now leave from. The name is vAMSYS's text. */
+  open?: { from: string | null; to: string | null; listName: string | null; listCode: string | null };
 }
 
 /** The jumpseat in vAMSYS (WayPoint.Core/Booking/JumpseatSteps.cs). */

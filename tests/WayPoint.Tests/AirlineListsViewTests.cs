@@ -20,7 +20,7 @@ public sealed class AirlineListsViewTests
     private static AirlineListsView View(ListsAt at, bool read, IReadOnlyList<FlightRow> flights, FleetView? fleet = null) =>
         new("example-version", at, read ? Now : null, read ? "XEXA" : null, flights.Count > 2, flights, fleet);
 
-    public static TheoryData<string> Names => ["ready", "reading", "signed-out", "unreadable", "empty", "long"];
+    public static TheoryData<string> Names => ["ready", "reading", "signed-out", "unreadable", "empty", "long", "open-booking"];
 
     [Theory]
     [MemberData(nameof(Names))]
@@ -36,6 +36,9 @@ public sealed class AirlineListsViewTests
             "signed-out" => View(ListsAt.SignedOut, false, []),
             // A failed "Read again": the old list stays, with its time.
             "unreadable" => View(ListsAt.Unreadable, true, two),
+            // The menu has no "Flights From": the rows say no airport, and the list only its name.
+            "open-booking" => View(ListsAt.Ready, true, [.. two.Select(f => f with { From = null })]) with
+                { From = null, Airline = new("Example Air", "operator", null), Open = new("XEXA", "XEXC", "Example Coast Airport", "XEXC") },
             "empty" => View(ListsAt.Ready, true, []),
             _ => View(ListsAt.Ready, true, Enumerable.Range(1, 60).Select(i => Row(i, "19:05")).ToList()),
         };
