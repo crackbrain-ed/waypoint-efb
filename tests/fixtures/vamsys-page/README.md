@@ -14,6 +14,10 @@ For reading the airline's lists: `two-pages` (a page size and a next page), `no-
 list from the second read on), `very-long` (more flights than are kept), `no-from`, `no-list-zone`, `fleet-booked` and `no-times` (flights without a
 time, one with the callsign of another that has one).
 
+For the jumpseat (`jumpseat.html`, the box as seen on 20 December 2026): `elsewhere` goes the whole way; `jumpseat-none`,
+`jumpseat-two`, `jumpseat-slow`, `jumpseat-charge`, `jumpseat-field`, `jumpseat-submits`, `jumpseat-booked`, `jumpseat-no-button`,
+`jumpseat-there`, `jumpseat-silent`, `jumpseat-refused` (the message's look is a guess), `jumpseat-lost` and `jumpseat-no-from`.
+
 The one flight is XEXA to XEXB in X-EXMP (type XTWN). On the Start screen type those, and a departure time later today.
 
 Every page carries buttons wayPoint must never press. Each click on a page is recorded by its name.
