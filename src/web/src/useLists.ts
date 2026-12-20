@@ -1,6 +1,7 @@
 // The airline's lists as the page holds them: fetched when the snapshot says they changed. What the core holds is shown when
 // Fly opens; vAMSYS is read when the pilot has Fly in front of them with vAMSYS chosen, or presses (useFly.ts).
 import { useEffect, useState } from 'react';
+import { sameRow } from './airlineRows.ts';
 import type { ListCalls } from './answer.ts';
 import type { AirlineLists } from './state.ts';
 import { limitOf, tooEarly, type Wait } from './wait.ts';
@@ -21,6 +22,9 @@ export function useLists(calls: ListCalls, wanted: boolean, stamp: string | unde
     setView(v);
     setLimited(limitOf(v));
     setUnanswered(false);
+    // Its answer was lost on the way, and the aircraft came after all.
+    const { fleet } = v;
+    setAircraft((now) => (now?.problem && (fleet?.at === 'ready' || fleet?.at === 'reading') && sameRow(fleet.flight, now.row) ? null : now));
   };
   const take = (asked: Promise<AirlineLists>, look = false) => {
     setProblem(null);

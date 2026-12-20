@@ -44,8 +44,10 @@ function stateWords(line: FlowLine, session?: SessionState, last4?: string | nul
 
 function LineState({ line, session, last4 }: { line: FlowLine; session?: SessionState; last4?: string | null }) {
   const words = stateWords(line, session, last4);
-  return words === sessionWords.checking ? <Status reads as="span" className="wp-flow-step__state">{words}</Status>
-    : <span className="wp-flow-step__state"><Icon name={line.state === 'missing' ? 'mismatch' : line.state === 'notSetUp' ? 'needs-you' : 'ok'} />{words}</span>;
+  return (
+    <Status reads={words === sessionWords.checking} as="span" className="wp-flow-step__state"
+      icon={line.state === 'missing' ? 'mismatch' : line.state === 'notSetUp' ? 'needs-you' : 'ok'}>{words}</Status>
+  );
 }
 
 /** The press behind a line's switch. */

@@ -350,8 +350,8 @@ function AirlinePick({ fly, snapshot }: { fly: Fly; snapshot: Snapshot }) {
     ? <QuietRow icon="plug" title={listWords[at]!} line="Answer it in the window; wayPoint goes on by itself." press={{ words: 'Open the window', onPress: lists.show }} />
     : at === 'unreadable'
       ? <QuietRow icon="info" title={listWords[at]!} line="Do what the page asks, or read again." press={{ words: 'Read again', onPress: lists.again }} />
-      : ((at === 'reading' || at === 'none') && fly.unread) || at === 'noAnswer' || at === 'noWindow'
-        ? <QuietRow icon={at === 'reading' ? null : 'info'} title={listWords[at]!} line=""
+      : fly.silent || ((at === 'reading' || at === 'none') && fly.unread) || at === 'noAnswer' || at === 'noWindow'
+        ? <QuietRow icon={at === 'reading' ? null : 'info'} title={fly.silent ? SILENT : listWords[at]!} line=""
           press={at === 'reading' ? { words: 'Show the window', onPress: lists.show } : null} />
         : null;
   const several = !!identity?.choices && identity.choices > 1;
@@ -625,7 +625,7 @@ export function StartScreen({ snapshot, lost, start, signIn, checkSessions, chec
     ? [figures.passengers && `${figures.passengers} pax`, level(figures.level)].filter(Boolean).join(' · ') : 'Load, level, fuel';
   // Asked for and refused: what was said stands there, not the sign.
   const fleetSays = fleetReads ? readingWords('aircraft')
-    : fleetRefused ?? (fleet?.at === 'reading' ? null : fleet?.at === 'limited' ? fly.waits.flights ?? listWords.none! : fleet && listWords[fleet.at] && fleet.at !== 'ready' ? listWords[fleet.at]! : null);
+    : fleetRefused ?? (!row || fleet?.at === 'ready' ? null : fleet?.at === 'reading' ? SILENT : fleet?.at === 'limited' ? fly.waits.flights ?? listWords.none! : listWords[fleet?.at ?? 'none'] ?? null);
   const head = airline ? (row ? { code: row.callsign ?? CANT_TELL, line: rowAirline(row, identity) } : fly.listed ? { code: 'Airline flight', line: 'none picked' } : { code: 'vAMSYS flight', line: 'picked in vAMSYS' })
     : kind === 'free' ? { code: 'Free flight', line: 'no plan' }
       : plan ? { code: callsign || 'No callsign', line: "the plan's callsign" }

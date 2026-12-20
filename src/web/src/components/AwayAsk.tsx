@@ -28,7 +28,7 @@ export function AwayBarAlone(props: AwayProps) {
 export function AwayAsk({ bar, busy, post, onCopy }: AwayProps) {
   const action = ({ words, what, icon }: AwayPressed, primary = false): AskAction => ({ words, icon, primary, disabled: busy, go: () => post(what) });
   return (
-    <AskBar tool="vpilot" icon="headset" tint="indigo" id="away" title={bar.title} line={bar.line} reads={bar.reads} copies={bar.copies} onCopy={onCopy}
+    <AskBar tool="vpilot" icon="headset" tint="indigo" id="away" title={bar.title} line={bar.line} reads={bar.reads} ticks={bar.ticks} copies={bar.copies} onCopy={onCopy}
       waits={bar.waits ?? (!bar.main && !bar.others && !bar.copies)}
       actions={bar.main ? [action(bar.main, true)] : []} ways={bar.others?.map((o) => action(o))} />
   );

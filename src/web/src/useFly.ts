@@ -372,7 +372,8 @@ export function useFly({ snapshot, lost, start, signIn, checkSessions, checkPlan
     .filter((f) => !eventAirport || f.to === eventAirport || (f.from ?? listFrom) === eventAirport), badgesOf, eventFilter);
   // Asked for and not answered at all, or no longer: nothing is known to be read.
   const held = lists.view?.at ?? (airlineSaved && !lists.problem ? 'reading' : 'none');
-  const at = held === 'reading' && unknown ? 'none' : held;
+  const silent = held === 'reading' && unknown;
+  const at = silent ? 'none' : held;
   const vamsysOut = listed && snapshot.sessions?.vamsys === 'signedOut' || (listed && at === 'signedOut');
   /** An airport pressed in the panel: the airline's flights to and from it, else where the pilot's own route goes. Null: nothing to choose with it. */
   // Nothing ever said where the airline has the pilot.
@@ -389,7 +390,7 @@ export function useFly({ snapshot, lost, start, signIn, checkSessions, checkPlan
   const flown = flownMatching(offer?.flown ?? [], { from: filterOf(typing.from), to: filterOf(typing.to) }, placeOf);
   return {
     go, lost, setup, offer, scenario, kind, airline, online, planned, netOf, lacks, identity, lists, listFrom, at, vamsysOut,
-    row, rowFrom, fleet, fleetReads, fleetRefused, fleetEntry, lastFlown, madePlan, plan, airframe, typed, fields, typedType, byPlan, profiles, profileId, profileName, pickProfile, callsignOf, otherAirline,
+    silent, row, rowFrom, fleet, fleetReads, fleetRefused, fleetEntry, lastFlown, madePlan, plan, airframe, typed, fields, typedType, byPlan, profiles, profileId, profileName, pickProfile, callsignOf, otherAirline,
     from, to, fromSays, toSays, offered, stands, same, simElsewhere, registration, type, callsign, departureAt, departure, hhmm, chosen,
     missingSlot, bar, signedOut, disabled, busy, send, sign, wrong, typing, writeFrom, writeTo, open, setOpen,
     listed, cantList, airport, openAirline, waits,
