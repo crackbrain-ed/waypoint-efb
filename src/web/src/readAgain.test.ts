@@ -43,7 +43,7 @@ async function simBrief(calls: Partial<ListCalls> = {}, offer: Partial<NonNullab
   await tick();
   return { page, snapshot };
 }
-const many: ProfilesView = { state: 'ready', listed: [{ id: '10_1', name: 'Example Works Twin' }], saved: [], remembered: null, readAt: READ };
+const many: ProfilesView = { state: 'ready', listed: [{ id: '10_1', name: 'Example Works Twin' }], saved: [], remembered: null, readAt: READ, limit: null, limitSeconds: null };
 const made: MadePlan = {
   id: 'made-1', from: 'XEXA', to: 'XEXB', madeAt: '2026-01-10T09:30:00Z', callsign: 'EXA100', registration: 'X-EXMP', aircraftIcao: 'XTWN',
   departs: '2026-01-10T11:00:00Z', blockMinutes: 90,

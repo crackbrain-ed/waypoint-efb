@@ -336,7 +336,7 @@ export interface ProfilesView {
   /** When SimBrief gave its list. */
   readAt?: string | null;
   /** With cantRead: why wayPoint may not ask now, and for how long. */
-  limit?: string | null; limitSeconds?: number;
+  limit?: string | null; limitSeconds?: number | null;
 }
 
 export interface SetupTool { id: string; found: boolean; ticked: boolean }

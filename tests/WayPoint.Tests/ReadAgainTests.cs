@@ -139,7 +139,8 @@ public sealed class ReadAgainTests
         await using var host = await services.Host();
         services.Calls.Answered(OutsideSite.SimBrief, 429, TimeSpan.FromMinutes(15));
         var none = await host.Http.GetFromJsonAsync<JsonElement>("/api/simbrief/profiles?type=XTWN&registration=X-EXMP");
-        Assert.Equal(("cantRead", "SimBrief asked wayPoint to wait. It tries again at 10:15Z."), (none.GetProperty("state").GetString(), none.GetProperty("limit").GetString()));
+        Assert.Equal(("cantRead", "SimBrief asked wayPoint to wait. It tries again at 10:15Z.", 900),
+            (none.GetProperty("state").GetString(), none.GetProperty("limit").GetString(), none.GetProperty("limitSeconds").GetInt32()));
         Assert.Equal(0, services.Asked[Profiles]);
         services.Clock.Advance(TimeSpan.FromMinutes(15));
         var (status, view) = await host.Post(Profiles, Body(Profiles));

@@ -67,8 +67,9 @@ public sealed record ProfileChoice(string Id, string Name);
 /// <param name="Remembered">What was sent last for this aircraft, "default" among it; null when nothing was, or it is no longer offered.</param>
 /// <param name="ReadAt">When SimBrief gave its list.</param>
 /// <param name="Limit">With cantRead: why wayPoint may not ask now, and from when it may.</param>
+/// <param name="LimitSeconds">How long that still is.</param>
 public sealed record ProfilesView(string State, IReadOnlyList<ProfileChoice> Listed, IReadOnlyList<ProfileChoice> Saved, string? Remembered,
-    DateTimeOffset? ReadAt, string? Limit);
+    DateTimeOffset? ReadAt, string? Limit, int? LimitSeconds);
 
 /// <param name="Executable">The only program file of a tool that may be asked, or null.</param>
 /// <param name="Clock">Real time, never the replay's: the 30 s are the pilot's.</param>
@@ -614,7 +615,7 @@ public sealed partial class SessionWorker : IAsyncDisposable, ISessionCommands
             var chosen = s.ProfileFor(registration, type);
             return new ProfilesView(kept.ReadAt is null ? "cantRead" : "ready", listed, saved,
                 chosen == AircraftMemory.DefaultProfile || listed.Concat(saved).Any(p => p.Id == chosen) ? chosen : null, kept.ReadAt,
-                kept.ReadAt is null ? kept.Held?.Words : null);
+                kept.ReadAt is null ? kept.Held?.Words : null, kept.ReadAt is null && kept.Held is { } held ? (int)Math.Ceiling(held.In.TotalSeconds) : null);
         });
     }
 
