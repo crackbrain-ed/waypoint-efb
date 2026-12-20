@@ -143,7 +143,7 @@ public sealed class AirlineListsWholeWayTests
         }
         await Says("is open at another airline");
         await host.Ok($"/api/flights/{id}/booking/retry");
-        await Says("Try again at 10:02Z");
+        await Says("It can press again at 10:02Z");
         clock.Advance(TimeSpan.FromMinutes(2));
         await host.Ok($"/api/flights/{id}/plan/open");
         await Says("is open at another airline");

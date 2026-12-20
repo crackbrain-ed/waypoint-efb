@@ -111,8 +111,8 @@ public sealed class OutsideCallsTests : IDisposable
             Assert.IsType<VatsimRead<HistoryFilings>.NoAnswer>(await source.ReadHistoryFilingsAsync(WayPoint.Core.Setup.VatsimId.Parse("9000001")!, default));
         status = HttpStatusCode.ServiceUnavailable;
         var refused = await Read();
-        Assert.Equal((NoAnswerReason.Refused, "VATSIM asked wayPoint to wait. It tries again at 10:01Z."), (refused.Why, refused.Held?.Words));
-        Assert.Equal("VATSIM asked wayPoint to wait. It tries again at 10:01Z.", (await Read()).Held?.Words);
+        Assert.Equal((NoAnswerReason.Refused, "VATSIM asked wayPoint to wait. It can ask again at 10:01Z."), (refused.Why, refused.Held?.Words));
+        Assert.Equal("VATSIM asked wayPoint to wait. It can ask again at 10:01Z.", (await Read()).Held?.Words);
         _clock.Advance(TimeSpan.FromMinutes(2));
         for (var i = 1; i < 300; i++)
         {

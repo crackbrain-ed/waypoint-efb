@@ -330,11 +330,11 @@
     "loading": {
       "boarding": {
         "state": "cantTell",
-        "words": "Can\u0027t tell"
+        "words": "GSX state not known"
       },
       "refuel": {
         "state": "cantTell",
-        "words": "Can\u0027t tell"
+        "words": "GSX state not known"
       },
       "boarded": null,
       "paxPlanned": 120,
