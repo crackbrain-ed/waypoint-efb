@@ -459,6 +459,32 @@
       },
       "briefing": false
     },
+    "weather": {
+      "departure": {
+        "icao": "XEXA",
+        "source": null,
+        "letter": null,
+        "was": null,
+        "at": null,
+        "readAt": null,
+        "report": null,
+        "text": null,
+        "why": "The ATIS list can\u0027t be read now. Active Sky isn\u0027t running.",
+        "differs": null
+      },
+      "arrival": {
+        "icao": "XEXB",
+        "source": null,
+        "letter": null,
+        "was": null,
+        "at": null,
+        "readAt": null,
+        "report": null,
+        "text": null,
+        "why": "The ATIS list can\u0027t be read now. Active Sky isn\u0027t running.",
+        "differs": null
+      }
+    },
     "flow": [
       "simbrief",
       "activeSky",
@@ -526,6 +552,12 @@
       "reason": "simOff"
     },
     "windSpeed": {
+      "value": null,
+      "state": "unavailable",
+      "at": null,
+      "reason": "simOff"
+    },
+    "temperature": {
       "value": null,
       "state": "unavailable",
       "at": null,

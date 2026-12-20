@@ -1408,6 +1408,12 @@
       "at": "2026-01-10T10:42:40\u002B00:00",
       "reason": null
     },
+    "temperature": {
+      "value": -34,
+      "state": "ok",
+      "at": "2026-01-10T10:42:40\u002B00:00",
+      "reason": null
+    },
     "fuel": {
       "value": 3374.468085106383,
       "state": "ok",

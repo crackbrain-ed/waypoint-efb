@@ -1,4 +1,5 @@
 ATC
+ATIS
 Airplanes
 Airspeed
 Any2GSX
@@ -70,6 +71,7 @@ SimBrief
 SimBrief's
 Simulator
 Sky
+Sky's
 Store
 Submit
 Surveillance
@@ -208,6 +210,7 @@ cancelled
 cancels
 cards
 ceiling
+celsius
 centreline
 challenge
 change
@@ -264,6 +267,7 @@ couldn't
 count
 countdown
 counted
+cover
 credits
 crosswind
 cruise
@@ -404,6 +408,7 @@ good
 ground
 gspeed
 gsx
+gust
 handle
 handled
 handles
@@ -424,9 +429,11 @@ holds
 host
 hour
 hours
+hpa
 href
 http
 https
+hundreds
 hyphen
 icao
 icaocode
@@ -439,6 +446,7 @@ if
 ignored
 imported
 in
+inches
 incomplete
 inside
 insights
@@ -469,6 +477,7 @@ key
 kg
 kgs
 kind
+km
 knots
 know
 known
@@ -516,6 +525,7 @@ log
 logbook
 logs
 lon
+long
 longer
 longitude
 look
@@ -531,9 +541,12 @@ me
 menu
 message
 messages
+meters
 method
 metric
 metrics
+miles
+millibars
 min
 minute
 minutes
@@ -766,6 +779,7 @@ setup
 share
 show
 showed
+shower
 shown
 shows
 sight
@@ -833,6 +847,7 @@ takes
 tap
 taxi
 tell
+temperature
 text
 than
 that

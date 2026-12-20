@@ -313,6 +313,49 @@
       }
     },
     "network": null,
+    "weather": {
+      "departure": {
+        "icao": "XEXA",
+        "source": "sim",
+        "letter": null,
+        "was": null,
+        "at": null,
+        "readAt": "2026-01-10T10:00:10\u002B00:00",
+        "report": {
+          "windFromDeg": 250,
+          "windVariable": false,
+          "windKt": 8,
+          "gustKt": null,
+          "visibilityM": 10000,
+          "visibilityOrMore": true,
+          "weather": [],
+          "clouds": [],
+          "noClouds": false,
+          "temperatureC": 7,
+          "dewPointC": null,
+          "qnhHpa": 1012,
+          "qnhInHg": null,
+          "approaches": [],
+          "transitionLevel": null,
+          "unread": []
+        },
+        "text": null,
+        "why": null,
+        "differs": null
+      },
+      "arrival": {
+        "icao": "XEXB",
+        "source": null,
+        "letter": null,
+        "was": null,
+        "at": null,
+        "readAt": null,
+        "report": null,
+        "text": null,
+        "why": "Active Sky\u0027s file can\u0027t be read or is old.",
+        "differs": null
+      }
+    },
     "flow": [
       "simbrief",
       "activeSky",
@@ -379,6 +422,12 @@
     },
     "windSpeed": {
       "value": 8.1125,
+      "state": "ok",
+      "at": "2026-01-10T10:00:10\u002B00:00",
+      "reason": null
+    },
+    "temperature": {
+      "value": 6.829166666666667,
       "state": "ok",
       "at": "2026-01-10T10:00:10\u002B00:00",
       "reason": null

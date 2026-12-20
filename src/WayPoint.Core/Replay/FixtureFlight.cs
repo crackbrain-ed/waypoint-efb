@@ -16,7 +16,7 @@ public sealed class FixtureFlight
     [
         "lat", "lon", "altitudeFt", "pressureAltitudeFt", "heightAboveGroundFt", "indicatedSpeedKt", "groundSpeedKt",
         "verticalSpeedFpm", "headingMagneticDeg", "windFromDeg", "windSpeedKt", "fuelKg", "touchdownVelocityFps", "touchdownPitchDeg", "touchdownBankDeg",
-        "gsxRefuel", "gsxBoarding", "gsxBoarded", "any2gsxPort",
+        "temperatureC", "visibilityM", "seaLevelPressureHpa", "gsxRefuel", "gsxBoarding", "gsxBoarded", "any2gsxPort",
         "peakG", "flapsIndex", "simRate", "localiser", "glideSlope",
     ];
 

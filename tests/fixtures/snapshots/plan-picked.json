@@ -257,6 +257,32 @@
       }
     },
     "network": null,
+    "weather": {
+      "departure": {
+        "icao": "XEXA",
+        "source": null,
+        "letter": null,
+        "was": null,
+        "at": null,
+        "readAt": null,
+        "report": null,
+        "text": null,
+        "why": "Active Sky\u0027s file can\u0027t be read or is old.",
+        "differs": null
+      },
+      "arrival": {
+        "icao": "XEXB",
+        "source": null,
+        "letter": null,
+        "was": null,
+        "at": null,
+        "readAt": null,
+        "report": null,
+        "text": null,
+        "why": "Active Sky\u0027s file can\u0027t be read or is old.",
+        "differs": null
+      }
+    },
     "flow": [
       "simbrief",
       "activeSky",
@@ -322,6 +348,12 @@
       "reason": "simOff"
     },
     "windSpeed": {
+      "value": null,
+      "state": "unavailable",
+      "at": null,
+      "reason": "simOff"
+    },
+    "temperature": {
       "value": null,
       "state": "unavailable",
       "at": null,

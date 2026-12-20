@@ -199,6 +199,12 @@
       "at": null,
       "reason": "simOff"
     },
+    "temperature": {
+      "value": null,
+      "state": "unavailable",
+      "at": null,
+      "reason": "simOff"
+    },
     "fuel": {
       "value": null,
       "state": "unavailable",

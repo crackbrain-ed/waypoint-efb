@@ -540,6 +540,29 @@ export interface AirportNetwork {
   sameAsPlan: boolean | null;
 }
 
+/** One weather report in fields (WayPoint.Core/Weather/WeatherReport.cs). Null or empty: not in it, or not readable. */
+export interface WeatherReport {
+  windFromDeg: number | null; windVariable: boolean; windKt: number | null; gustKt: number | null;
+  visibilityM: number | null; visibilityOrMore: boolean;
+  /** "-SHRA", "BR", "TS". */
+  weather: string[];
+  clouds: { cover: string; baseFt: number | null; kind: string | null }[];
+  noClouds: boolean;
+  temperatureC: number | null; dewPointC: number | null; qnhHpa: number | null; qnhInHg: number | null;
+  approaches: string[]; transitionLevel: number | null;
+  /** What could not be read, in the report's own words: text only. */
+  unread: string[];
+}
+
+/** The report chosen for an airport (WayPoint.Core/Weather/AirportWeather.cs). `source` null: none, and `why` says what was looked for. */
+export interface AirportWeather {
+  icao: string; source: 'atis' | 'activeSky' | 'sim' | null; letter: string | null; was: string | null;
+  at: string | null; readAt: string | null; report: WeatherReport | null;
+  /** The report's original words: text only. */
+  text: string | null; why: string | null;
+  differs: { windFromDeg: number | null; windKt: number | null; qnhHpa: number | null } | null;
+}
+
 /** What VATSIM's public data says about this flight. The pilot's ID is never in it. */
 export interface Network {
   state: 'online' | 'notConnected' | 'unknown';
@@ -791,6 +814,8 @@ export interface Snapshot {
     starting?: Starting;
     /** Only on a flight of an online scenario. */
     network?: Network | null;
+    /** The weather at both ends, while the flight is open and the airports are known. */
+    weather?: { departure: AirportWeather; arrival: AirportWeather | null } | null;
     /** The real flight of the booked route; absent until one was looked for. */
     /** The SimBrief profile chosen on Fly; left out with SimBrief's default. */
     simBriefProfile?: string;

@@ -165,6 +165,12 @@
       "at": null,
       "reason": "notReported"
     },
+    "temperature": {
+      "value": null,
+      "state": "unavailable",
+      "at": null,
+      "reason": "notReported"
+    },
     "fuel": {
       "value": null,
       "state": "unavailable",
