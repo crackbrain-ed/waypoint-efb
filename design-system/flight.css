@@ -308,8 +308,9 @@ button.ol-chip:hover { background: var(--color-surface-raised); }
 .ol-ask__foot { display: flex; align-items: center; flex-wrap: wrap; gap: var(--space-2); }
 .ol-ask__see { display: inline-flex; align-items: center; gap: var(--space-1); color: var(--color-text-muted); font-size: var(--type-caption-size); line-height: var(--type-caption-leading); }
 .ol-ask__see .wp-icon { width: var(--icon-size-sm); height: var(--icon-size-sm); flex: none; }
-.ol-ask__more { display: inline-flex; align-items: center; gap: var(--space-1); margin: 0; padding: 0; border: 0; background: none; color: var(--color-accent-text); font: inherit; font-size: var(--type-caption-size); cursor: pointer; }
+.ol-ask__more { display: inline-flex; align-items: center; gap: var(--space-1); min-height: var(--hit-min); margin: 0; padding: 0; border: 0; background: none; color: var(--color-accent-text); font: inherit; font-size: var(--type-caption-size); cursor: pointer; }
 .ol-ask__actions { display: inline-flex; gap: var(--space-2); margin-left: auto; }
+.ol-ask .ol-ask__actions .wp-button { min-height: var(--hit-main); }
 .ol-step[data-tone="needs-you"] { border-color: var(--color-status-needs-you-border); background: linear-gradient(var(--color-status-needs-you-bg), var(--color-status-needs-you-bg)), var(--color-surface-raised); }
 .ol-step__ask { grid-column: 2; display: flex; align-items: center; gap: var(--space-3); margin: var(--space-1) 0 0; }
 @container olpage (max-width: 1119px) {
@@ -398,7 +399,8 @@ button.ol-chip:hover { background: var(--color-surface-raised); }
 @media (max-width: 600px) {
   .ol-pass .fx-pass__stub { padding-inline: 0; padding-bottom: 0; }
   .ol-pass .ol-values__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .ol-pass .ol-pass__done, .ol-pass .fx-pass__head .wp-button { display: none; }
+  .ol-pass .fx-pass__head { flex-wrap: wrap; row-gap: var(--space-1); }
+  .ol-pass .fx-pass__head > :is(.wp-anchor, .wp-button) { order: 1; }
 }
 
 /* the Dispatch ticket: the same shape as the pass at the stand (steps in one row, the open step as wide as the pass),
@@ -535,3 +537,19 @@ button.ol-chip--step { cursor: pointer; }
 }
 .ol-chip[data-state="needs"]::before { border-top: var(--border-width-strong) dotted var(--color-text-faint); }
 .ol-ask__title > .wp-icon { margin-right: var(--space-1); vertical-align: text-bottom; }
+
+/* a window just over the phone's: the step's words, its ask and the ticket's foot take the whole width, one under the other */
+@container olpage (max-width: 700px) {
+  .ol-step__ask { grid-column: 1; flex-wrap: wrap; }
+  .ol-tk .fx-pass__stub .fx-go.ol-tk__go { flex-wrap: wrap; }
+  .ol-tk__go .fx-go__text { flex-basis: 100%; }
+  .ol-tk__go .fx-go__actions { flex: 1 1 100%; min-width: 0; flex-wrap: wrap; justify-content: flex-end; }
+  .ol-tools span { white-space: normal; text-align: right; }
+  .ol-step__body { flex-direction: column; }
+  .ol-step--tools .ol-values, .ol-tools { flex: none; width: 100%; }
+}
+@media (max-width: 700px) {
+  .ol-more > span:not(.wp-ask__later-count), .ol-net__since { display: none; }
+}
+/* between the phone and 700 px the rail takes its part: Charts is its icon there, with its name for a screen reader */
+@media (min-width: 601px) and (max-width: 700px) { .wp-flight-header__id > .wp-button > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } }

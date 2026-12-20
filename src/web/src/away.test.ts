@@ -103,6 +103,9 @@ test('stepping away is in the menu of the network mark, and can be pressed only 
   assert.equal(page.find('.ol-net').getAttribute('aria-expanded'), 'false');
   page.update({ ...s, flight: { ...s.flight!, away: undefined, canStepAway: undefined } });
   page.click('.ol-net');
+  // In cruise another reason holds it: "Available in cruise" would be wrong there.
+  assert.equal(page.button('Step away from VATSIM').disabled, true);
+  page.update({ ...s, stage: { ...s.stage, id: 'climb' }, flight: { ...s.flight!, away: undefined, canStepAway: undefined } });
   assert.equal(page.button('Step away from VATSIMAvailable in cruise').disabled, true);
   page.unmount();
 });

@@ -1,4 +1,4 @@
-import type { AlsoRow } from '../flightScreen.ts';
+import type { AheadItem, AlsoRow } from '../flightScreen.ts';
 import type { AtcBox as Atc } from '../openLeg.ts';
 import { Icon } from './Icon.tsx';
 
@@ -15,6 +15,24 @@ export function AlsoBox({ rows }: { rows: AlsoRow[] }) {
           </li>
         ))}
       </ul>
+    </section>
+  );
+}
+
+/** The next waypoints in the climb; from cruise on the picture shows them. */
+export function RouteBox({ items }: { items: AheadItem[] }) {
+  return (
+    <section className="ol-box">
+      <h2 className="ol-box__title"><Icon name="route" />Route ahead</h2>
+      <ol className="wp-ahead__list" aria-label="Route ahead">
+        {items.map((item) => (
+          <li className="wp-ahead__item" key={item.name}>
+            <span className="wp-ahead__icon"><Icon name={item.icon} /></span>
+            <span className="wp-ahead__text"><span className="wp-ahead__name">{item.name}</span><span className="wp-ahead__note">{item.note}</span></span>
+            <span className="wp-ahead__when">{item.when}{item.min && <span className="wp-ahead__min">{item.min}</span>}</span>
+          </li>
+        ))}
+      </ol>
     </section>
   );
 }

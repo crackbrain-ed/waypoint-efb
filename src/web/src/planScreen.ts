@@ -365,7 +365,7 @@ function prepareAhead(s: Snapshot, fresh: Freshness): AheadItem[] {
   return [...items, ...(fresh.lost ? off.map(({ min: _, ...item }) => item) : off)];
 }
 
-const fixItems = (place: RoutePlace): AheadItem[] => place.upcoming.map((fix) => ({
+export const fixItems = (place: RoutePlace): AheadItem[] => place.upcoming.map((fix) => ({
   icon: fix.ident === 'TOC' ? 'stage-cruise' : fix.ident === 'TOD' ? 'stage-descent' : 'waypoint',
   name: fix.ident === 'TOC' ? 'Top of climb' : fix.ident === 'TOD' ? 'Top of descent' : fix.ident,
   note: fix.altitudeFt === null ? 'On the plan route' : `Plan ${altitudeText(fix.altitudeFt, fix.altitudeFt)!.text}`,

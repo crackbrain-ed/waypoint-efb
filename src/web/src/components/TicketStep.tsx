@@ -26,10 +26,11 @@ export interface StepProps {
 /** The open step of Dispatch: what happens now, what comes next, 3 or 4 values, and the ask of the step where the pilot is needed. */
 export function TicketStep(props: StepProps) {
   const { step } = props;
-  if (step.ask?.ask) return <Asked key={step.ask.id} item={step.ask} {...props} />;
-  if (step.ask) return <Frame {...props} says={simAskProps(step.ask.title, props.onDismissSim)} now="wayPoint keeps listening for it." />;
   const run = props.snapshot.flight!.starting;
   const says = step.id === 'start' && run ? runSays(run, props.snapshot.flight!.start?.scenario) : null;
+  // While the apps wait for the pilot's word, that press comes before any ask of the step.
+  if (step.ask?.ask && !says?.press) return <Asked key={step.ask.id} item={step.ask} {...props} />;
+  if (step.ask && !says?.press) return <Frame {...props} says={simAskProps(step.ask.title, props.onDismissSim)} now="wayPoint keeps listening for it." />;
   const press: AskAction[] = says?.press ? [{ words: says.press.words, primary: true, disabled: props.busy, go: () => props.post({ type: says.press!.type }) }] : [];
   return <Frame {...props} says={press.length ? { ...simAskProps('', () => {}), close: undefined, actions: press } : null} now={[step.id === 'start' && run ? notUpWords(run) : null, says?.line].filter(Boolean).join(' ') || step.now} reads={step.reads} />;
 }
@@ -42,7 +43,7 @@ function Asked({ item, ...props }: StepProps & { item: AskItem }) {
   const line = ask.countdown ? String(says.line).replace(/ ?Press Stop.*$/, '') : withoutPress(String(says.line), says.actions.find((a) => a.primary)?.words);
   const differs = ask.differs;
   return (
-    <Frame {...props} says={says} reads={says.reads} ticks={says.ticks}
+    <Frame {...props} says={stopNamed(says)} reads={says.reads} ticks={says.ticks}
       now={differs ? differs.said : step.waits.length ? step.now : line || step.now}>
       {step.waits.length > 0 && line && <p className="ol-step__now">{line}</p>}
       {says.remind && <p className="ol-step__now">{says.remind}</p>}
@@ -57,6 +58,10 @@ function Asked({ item, ...props }: StepProps & { item: AskItem }) {
     </Frame>
   );
 }
+
+/** The ticket's own foot has a Stop that ends the flight: here the word says what it stops. */
+const stopNamed = (says: AskProps): AskProps => (says.seconds == null ? says
+  : { ...says, actions: says.actions.map((a) => (a.words === 'Stop' ? { ...a, words: 'Stop the countdown' } : a)) });
 
 function Frame({ step, snapshot, says, now, reads, ticks, children }: StepProps & {
   says: AskProps | null; now: string; reads?: boolean; ticks?: boolean; children?: ReactNode;

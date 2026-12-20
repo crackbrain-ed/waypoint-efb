@@ -4,7 +4,8 @@ import { formatTime, isAirline } from './viewModel.ts';
 import { toolOf } from './tools.ts';
 
 export interface AskItem {
-  id: PlanAsk['id'] | 'sim';
+  /** 'away' is the step of a time away from VATSIM, while it stands on the card. */
+  id: PlanAsk['id'] | 'sim' | 'away';
   title: string;
   /** The tool it is at. */
   tool: string;

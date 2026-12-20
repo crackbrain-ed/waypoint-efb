@@ -1,7 +1,7 @@
 import { Children, useContext, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { flightScreen, simAsk } from '../flightScreen.ts';
 import type { PlanPost } from '../answer.ts';
-import { askQueue } from '../asks.ts';
+import { askQueue, type AskItem } from '../asks.ts';
 import type { AskId, Interruption, PlanAsk, Snapshot } from '../state.ts';
 import { useCountdown, usePageBanners } from '../useClosing.ts';
 import { PopupsContext, usePopups } from '../usePopups.ts';
@@ -19,7 +19,7 @@ import { AskList, MoreAsks } from './AskQueue.tsx';
 import { BoardingPass, Ticket, useTear } from './BoardingPass.tsx';
 import { FlightBand } from './FlightBand.tsx';
 import { MoreMenu } from './HeaderMenus.tsx';
-import { AlsoBox, AtcBox } from './LegBoxes.tsx';
+import { AlsoBox, AtcBox, RouteBox } from './LegBoxes.tsx';
 import { WeatherCard } from './WeatherCard.tsx';
 import { SILENT } from '../lost.ts';
 import { readingWords } from '../reading.ts';
@@ -264,9 +264,27 @@ export function FlightScreen({ snapshot, lost, answer, cancel, onDebrief, plan }
   const dispatch = ticketShown(snapshot) && screen?.stage !== 'resume';
   const coreOnCard = !!current && askPlace(current, snapshot!.flight?.start?.scenario, dispatch).at === 'card';
   const awayOnCard = awayAt?.at === 'card';
+  // So does a connection that ended by itself, over an ask brought forward before it.
+  const wasOff = useRef(false);
+  useEffect(() => {
+    if (offFirst && !wasOff.current) setFront(null);
+    wasOff.current = offFirst;
+  }, [offFirst]);
   // One card at most.
-  const onCard = waiting && !confirm ? 'waiting' : awayOnCard && (offFirst || !coreOnCard) ? 'away' : coreOnCard ? 'core' : null;
-  const behind = queue && onCard !== 'waiting' ? { ...queue, later: onCard === 'away' && current ? [current, ...queue.later] : queue.later } : null;
+  const awayFirst = coreOnCard && front ? front === 'away' || (front !== current.id && offFirst) : offFirst;
+  const onCard = waiting && !confirm ? 'waiting' : awayOnCard && (awayFirst || !coreOnCard) ? 'away' : coreOnCard ? 'core' : null;
+  // The list names what is really in front; whichever of the two is behind can be brought forward.
+  const back = (item: AskItem): AskItem => ({ ...item, state: 'later', when: 'Later' });
+  const awayItem: AskItem | null = awayOnCard ? {
+    id: 'away', ask: null, tool: 'vatsim', icon: 'headset', tint: 'slate', title: away!.title, byWayPoint: false,
+    state: onCard === 'away' ? 'current' : 'later', when: onCard === 'away' ? 'Now, on this page' : 'Later',
+  } : null;
+  const behindAway = onCard === 'away' && coreOnCard;
+  const behind = queue && onCard !== 'waiting' ? {
+    ...queue,
+    later: [...(behindAway ? [back(current!)] : onCard === 'core' && awayItem ? [awayItem] : []), ...queue.later],
+    items: [...(awayItem ? [awayItem] : []), ...queue.items.map((i) => (behindAway && i === current ? back(i) : i))],
+  } : null;
   const quietWhy = snapshot?.flight?.quiet
     ? snapshot.stage.id === 'taxiOut' || snapshot.stage.id === 'climb' ? 'From the take-off roll to 3,000 ft wayPoint raises nothing.' : 'On the approach, until off the runway, wayPoint raises nothing.' : null;
   const list = behind?.items.length ? <AskList queue={behind} onBring={setFront} over={!!onCard} why={quietWhy} /> : null;
@@ -284,7 +302,7 @@ export function FlightScreen({ snapshot, lost, answer, cancel, onDebrief, plan }
   ) : onCard === 'core' && current ? (current.ask
     ? <PlanAskCard key={current.id} item={current} snapshot={snapshot!} busy={pressing || lost} lost={lost} post={(what) => void post(what, true)} onCopy={onCopy} onBring={setFront} more={more} />
     : <AskCard key="sim" says={simAskProps(current.title, () => dismiss(asked!.flightId))} more={more} />) : null;
-  const said = onCard === 'away' ? { id: `away ${away!.title}`, words: `${away!.title}. ${away!.line}`, now: false }
+  const said = onCard === 'waiting' ? { id: 'waiting', words: `Load your aircraft at the last position. ${state.error ?? 'In MSFS, on the world map.'}`, now: false } : onCard === 'away' ? { id: `away ${away!.title}`, words: `${away!.title}. ${away!.line}`, now: false }
     : current ? { id: current.id, words: [current.title, current.ask?.id === 'makePlan' && snapshot!.flight!.planRead?.state === 'checking' ? readingWords('plan') : current.ask?.line].filter(Boolean).join('. '), now: !!current.ask?.countdown } : { id: null, words: '', now: false };
   // A refused cancel is told in its dialog; on the page once the dialog has gone. One refusal at most, so the other
   // banner slot stays for what wayPoint has to say.
@@ -333,6 +351,8 @@ export function FlightScreen({ snapshot, lost, answer, cancel, onDebrief, plan }
             onLeave: snapshot?.flight?.canStepAway && !lost ? () => { if (!pressing) void post({ type: 'away', press: 'leave' }); } : null,
             onBack: away?.quiet && away.main && !lost ? () => { if (!pressing) void post(away.main!.what); } : null,
           }} />
+        {/* After the header in the order of Tab; it stands over every page of the flight, and under a sheet or a dialog. */}
+        {card}
         <Banner banners={lines} />
         <main className="wp-app__main">
           {snapshot && screen && (
@@ -357,6 +377,7 @@ export function FlightScreen({ snapshot, lost, answer, cancel, onDebrief, plan }
                   {runShown(snapshot.flight?.starting) && <StartingRun snapshot={snapshot} disabled={pressing || lost} press={(type) => void post({ type })} />}
                   <Boxes>
                     {screen.stage !== 'resume' && page.leg.also.length > 0 && <AlsoBox rows={page.leg.also} />}
+                    {page.ahead.length > 0 && <RouteBox items={page.ahead} />}
                     {page.weather && <WeatherCard card={page.weather} />}
                     {atcBox(snapshot) && page.leg.leg !== 'onStand' && <AtcBox atc={atcBox(snapshot)!} />}
                   </Boxes>
@@ -365,8 +386,6 @@ export function FlightScreen({ snapshot, lost, answer, cancel, onDebrief, plan }
             </div>
           )}
         </main>
-        {/* The card stands over every page of the flight, and under a sheet or a dialog. */}
-        {card}
         <AskSaid {...said} />
         <div ref={layer} />
         {snapshot && screen && (

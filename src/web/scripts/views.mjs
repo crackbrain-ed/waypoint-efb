@@ -458,7 +458,7 @@ export const views = [
   ['fly-read-profiles', fed('start-recent.json', '.fx-facts .wp-read-line', flyAs('simbriefOffline', { ...ofType('XPRP', 'X-PROP'), kept: keptRoute('simbriefOffline', { aircraftType: 'XPRP', registration: 'X-PROP' }) }),
     { ...directory, '/api/simbrief/profiles': { ...profiles('XPRP')['/api/simbrief/profiles'], readAt: '2026-01-10T10:02:00Z' } })],
   ['fly-read-plan', fed('start-recent.json', '.fx-plan .wp-read-line', flyAs('simbriefVatsim', { ...found, planLook: { ...found.planLook, readAt: '2026-01-09T23:50:00Z' } }), directory)],
-  ['flight-vatsim-read', fed('vatsim-cruise.json', '.wp-city-card .wp-read-line')],
+  ['flight-vatsim-read', fed('vatsim-cruise.json', '.ol-read')],
   // A report to GitHub: its link is only looked at, and the press on it goes nowhere here.
   ['settings-about', reportAbout],
   ['report-problem', then(reportAbout, sheet('Report a problem'))],
