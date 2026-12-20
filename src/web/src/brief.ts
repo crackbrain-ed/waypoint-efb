@@ -5,7 +5,7 @@ import type { Brief, BriefLine, Snapshot, WarningAhead } from './state.ts';
 const titles: Record<Brief['kind'], string> = { flight: 'Flight brief', arrival: 'Arrival brief', summary: 'Flight summary' };
 const icons: Record<string, string> = {
   departure: 'takeoff', cruise: 'wind', warnings: 'turbulence', arrival: 'cloud', runway: 'wind', crosswind: 'wind', planned: 'runway', fuel: 'fuel', alternate: 'alternate',
-  landing: 'landing', stable: 'speed', turbulence: 'turbulence', storms: 'storm', times: 'clock',
+  landing: 'landing', stable: 'speed', turbulence: 'turbulence', storms: 'storm', times: 'clock', checks: 'clipboard', planStatus: 'route',
 };
 
 /** Its icon: a line about thunderstorms has theirs, whatever else it tells. */
@@ -13,6 +13,12 @@ export const lineIcon = (line: BriefLine): string =>
   (line.warn && (line.id === 'arrival' || /^thunderstorms/i.test(line.strong ?? '')) ? 'storm' : icons[line.id] ?? 'unknown');
 
 export interface BriefBoxView { title: string; lines: BriefLine[] | null; rows: AlsoRow[]; foot: string | null; ofp: string | null }
+
+/** What doesn't match stands first, in its own words: with the lines the figures that said it are gone. */
+const amiss = (also: AlsoRow[]): BriefLine[] => also.flatMap((r) => {
+  const said = r.key === 'planStatus' ? r.value : r.key === 'checks' ? r.note : null;
+  return typeof said === 'string' && said ? [{ id: r.key, text: `${said[0].toUpperCase()}${said.slice(1).replace(/\.$/, '')}.`, before: null, strong: null, warn: false }] : [];
+});
 
 /** The box in the place of "Also": lines, or the same as figures where the pilot chose those. Null where the stage has no brief. */
 export function briefBox(s: Snapshot, also: AlsoRow[]): BriefBoxView | null {
@@ -26,7 +32,7 @@ export function briefBox(s: Snapshot, also: AlsoRow[]): BriefBoxView | null {
   const rows = arrival ? told : [...also, ...told];
   const figures = !!s.setup.briefFigures && rows.length > 0;
   return {
-    title: titles[brief.kind], lines: figures ? null : brief.lines, rows: figures ? rows : [],
+    title: titles[brief.kind], lines: figures ? null : brief.kind === 'flight' ? [...amiss(also), ...brief.lines] : brief.lines, rows: figures ? rows : [],
     // The stand's and the parked figures are the sim's and the plan's: alone, the lines' sources are not theirs.
     foot: figures && !told.length ? null : brief.foot, ofp: brief.kind === 'flight' ? s.flight?.plan?.ofp ?? null : null,
   };

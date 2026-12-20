@@ -215,7 +215,7 @@ test('a plan that is not the one the aircraft gets is said, with nothing to pres
     assert.match(page.text('main'), new RegExp(words), name);
     assert.doesNotMatch(page.app.textContent!, /import/i, name);
     assert.throws(() => page.button('Check again'), name);
-    assert.match(page.text('ul[aria-label="Also"]'), new RegExp(words), name);
+    assert.match(page.text('ul[aria-label="Flight brief"] > li'), new RegExp(`^${words}\\.$`), name);
     page.unmount();
   }
 });
