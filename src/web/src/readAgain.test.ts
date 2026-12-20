@@ -231,3 +231,28 @@ test('in flight VATSIM has its time and no press', () => {
   assert.equal(line.querySelector('button'), null);
   page.unmount();
 });
+
+// The pass beside it has its own press only on a wide page; the section is there on every one.
+test('the plan that differs, too early: the reason stands in the place of its own press', async () => {
+  const page = render(load('plan-differs'), { plan: early(SIMBRIEF) });
+  const press = () => page.all('.wp-differ__actions button').find((b) => b.textContent === 'Read the plan again');
+  page.click(press()!);
+  await tick();
+  assert.ok(page.text('.wp-differ__actions').endsWith(SIMBRIEF));
+  assert.equal(press(), undefined);
+  assert.equal(page.all('.wp-banner').length, 0);
+  await pass();
+  assert.ok(press());
+  page.unmount();
+});
+
+test('the press in the bar has no such place: too early is said in a banner', async () => {
+  const s = load('plan-make');
+  s.flight!.plan = load('plan-differs').flight!.plan;
+  const page = render(s, { plan: early(SIMBRIEF) });
+  page.click(page.all('.wp-ask button').find((b) => b.textContent === "I've generated it")!);
+  await tick();
+  assert.equal(document.body.textContent!.split(SIMBRIEF).length, 2);
+  assert.ok(page.text('.wp-banner').includes(SIMBRIEF));
+  page.unmount();
+});
