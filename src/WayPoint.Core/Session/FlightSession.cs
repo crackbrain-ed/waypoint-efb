@@ -1509,6 +1509,7 @@ public sealed partial class FlightSession
             ["heading"] = View(s?.HeadingMagneticDeg),
             ["windFrom"] = View(s?.WindFromDeg),
             ["windSpeed"] = View(s?.WindSpeedKt),
+            ["temperature"] = View(s?.TemperatureC),
             ["fuel"] = View(s?.FuelKg),
             ["enginesRunning"] = View(s is null ? null : StageDetector.EnginesRunning(s, _enginesRead)),
         };

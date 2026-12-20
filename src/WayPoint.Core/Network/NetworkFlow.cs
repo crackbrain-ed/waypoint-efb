@@ -139,13 +139,42 @@ public sealed class NetworkFlow(string flightId)
                 (_why, _held) = (no.Why, no.Held);
                 break;
         }
-        if (answer.Atis is VatsimRead<AtisList>.Got atis) (_atis, _atisAt) = (atis.Value.Stations, atis.ReceivedAt);
+        if (answer.Atis is VatsimRead<AtisList>.Got atis)
+        {
+            FollowLetters(atis.Value.Stations, now);
+            (_atis, _atisAt) = (atis.Value.Stations, atis.ReceivedAt);
+        }
         if (answer.Filings is { } filings)
         {
             CheckPending = false;
             if (filings is VatsimRead<FilingList>.Got list) _members = list.Value.Filings;
         }
         Take(plan, now);
+    }
+
+    /// <summary>For so long after a new ATIS letter the one before it is told.</summary>
+    private static readonly TimeSpan NewLetter = TimeSpan.FromMinutes(10);
+    private readonly Dictionary<string, (string Was, DateTimeOffset At)> _letters = new(StringComparer.OrdinalIgnoreCase);
+
+    private void FollowLetters(IReadOnlyList<NetworkAtis> stations, DateTimeOffset now)
+    {
+        foreach (var was in _atis)
+            if (was.Letter is { } letter && stations.FirstOrDefault(a => a.Callsign.Equals(was.Callsign, StringComparison.OrdinalIgnoreCase)) is { Letter: { } next }
+                && next != letter) _letters[was.Callsign] = (letter, now);
+    }
+
+    private NetworkAtis? Station(string icao, bool departing)
+    {
+        NetworkAtis? By(string callsign) => _atis.FirstOrDefault(a => a.Callsign.Equals(callsign, StringComparison.OrdinalIgnoreCase));
+        return By($"{icao}_{(departing ? "D" : "A")}_ATIS") ?? By($"{icao}_ATIS");
+    }
+
+    /// <summary>The ATIS of an airport with its words, for the weather.</summary>
+    public Weather.AtisFound AtisText(string icao, bool departing, DateTimeOffset now)
+    {
+        if (_atisAt is not { } at || now - at > FreshFor) return new(false, null, null, null, _atisAt);
+        return Station(icao, departing) is not { } station ? new(true, null, null, null, at)
+            : new(true, station.Letter, _letters.TryGetValue(station.Callsign, out var was) && now - was.At <= NewLetter ? was.Was : null, station.Text, at);
     }
 
     private static string Content(Filing f) => string.Join('|', new[] { f.Departure, f.Arrival, f.Alternate, f.Altitude, f.Aircraft, f.Route }
@@ -321,9 +350,7 @@ public sealed class NetworkFlow(string flightId)
     private AtisView Atis(string icao, bool departing, DateTimeOffset now)
     {
         if (_atisAt is not { } at || now - at > FreshFor) return new("cantTell", null, [], [], _atisAt);
-        NetworkAtis? Station(string callsign) => _atis.FirstOrDefault(a => a.Callsign.Equals(callsign, StringComparison.OrdinalIgnoreCase));
-        var station = Station($"{icao}_{(departing ? "D" : "A")}_ATIS") ?? Station($"{icao}_ATIS");
-        if (station is null) return new("none", null, [], [], at);
+        if (Station(icao, departing) is not { } station) return new("none", null, [], [], at);
         var runways = AtisRunway.Read(station.Text);
         return new("online", station.Letter, runways.Landing, runways.Departure, at);
     }

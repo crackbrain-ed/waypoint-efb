@@ -14,6 +14,8 @@ namespace WayPoint.App;
 public sealed record WorkerPlans(PlanReader Reader, IAny2GsxStatus Any2Gsx, IProgramWatch Watch, IUrlOpener Opener, SetupService Setup)
 {
     public IVatsimSource? Vatsim { get; init; }
+    /// <summary>Active Sky's weather file; without it there is none.</summary>
+    public WayPoint.Core.Weather.IActiveSkyFile? Sky { get; init; }
     public INetworkConnector? Connector { get; init; }
     public Action<DateTimeOffset>? VatsimStarted { get; init; }
     public IInstalledAircraft? Installed { get; init; }
@@ -100,6 +102,7 @@ public sealed partial class SessionWorker : IAsyncDisposable, ISessionCommands
     private Task _ticks = Task.CompletedTask;
     private Task _polls = Task.CompletedTask;
     private Task _network = Task.CompletedTask;
+    private Task _skyLoop = Task.CompletedTask;
     private Task _closingLoop = Task.CompletedTask;
     /// <summary>Used on the session's channel only, so "Keep them open" and the closing can't cross.</summary>
     private readonly ToolClosing _closing = new();
@@ -178,6 +181,7 @@ public sealed partial class SessionWorker : IAsyncDisposable, ISessionCommands
         if (_plans is not null) _scan = Task.Run(ScanInstalled);
         if (_plans is not null) _polls = Task.Run(Poll);
         if (_plans?.Vatsim is not null) _network = Task.Run(PollNetwork);
+        if (_plans?.Sky is not null) _skyLoop = Task.Run(PollSky);
         if (_plans?.Closing is not null) _closingLoop = Task.Run(PollToClose);
         if (_plans?.Starting is not null) _startingLoop = Task.Run(PollToStart);
         if (_plans?.Handling is not null) _handlingLoop = Task.Run(PollToHandle);
@@ -361,6 +365,32 @@ public sealed partial class SessionWorker : IAsyncDisposable, ISessionCommands
             do await PollNetworkAsync(); while (await timer.WaitForNextTickAsync(_stop.Token));
         }
         catch (OperationCanceledException) { }
+    }
+
+    private const int SkySeconds = 30;
+
+    private async Task PollSky()
+    {
+        using var timer = new PeriodicTimer(TimeSpan.FromSeconds(SkySeconds));
+        try
+        {
+            do await PollSkyAsync(); while (await timer.WaitForNextTickAsync(_stop.Token));
+        }
+        catch (OperationCanceledException) { }
+    }
+
+    /// <summary>One look at Active Sky's file, while it runs and a flight needs it. The read is made off the channel.</summary>
+    public async Task PollSkyAsync()
+    {
+        if (_plans?.Sky is not { } file) return;
+        try
+        {
+            if (await Command((s, _) => s.SkyAirports()) is not { Count: > 0 } airports) return;
+            var sky = file.Read(airports);
+            await Command((s, _) => { s.SkyRead(sky); return true; });
+        }
+        catch (OperationCanceledException) { }
+        catch (Exception e) { _log?.Invoke($"Reading Active Sky's file failed: {e.GetType().Name}"); }
     }
 
     /// <summary>One look at VATSIM, if a flight is on it and the pace allows. The read is made off the channel.</summary>
@@ -721,7 +751,7 @@ public sealed partial class SessionWorker : IAsyncDisposable, ISessionCommands
         _plans?.Jumpseat?.Stop();
         _plans?.Sessions?.Stop(WayPoint.Core.Pages.SessionSite.SimBrief);
         _plans?.Sessions?.Stop(WayPoint.Core.Pages.SessionSite.Vamsys);
-        await Task.WhenAll(_sourceTask, _forward, _ticks, _polls, _network, _closingLoop, _startingLoop, _handlingLoop, _vpilotLoop, _appsLoop);
+        await Task.WhenAll(_sourceTask, _forward, _ticks, _polls, _network, _skyLoop, _closingLoop, _startingLoop, _handlingLoop, _vpilotLoop, _appsLoop);
         // The pipe closes and nothing is sent: vPilot stays as it is.
         _plans?.VPilot?.Link.Listen(false);
         await ClosingAnswered();

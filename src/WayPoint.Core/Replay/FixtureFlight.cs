@@ -168,6 +168,9 @@ public sealed class FixtureFlight
             WindFromDeg = Interpolate("windFromDeg", t),
             WindSpeedKt = Interpolate("windSpeedKt", t),
             FuelKg = Interpolate("fuelKg", t),
+            TemperatureC = Interpolate("temperatureC", t),
+            VisibilityM = Interpolate("visibilityM", t),
+            SeaLevelPressureHpa = Interpolate("seaLevelPressureHpa", t),
             OnGround = Step("onGround", t) as bool?,
             ParkingBrakeSet = Step("parkingBrake", t) is true ? true : null,
             // Stepped: the sim holds them until the next contact.
