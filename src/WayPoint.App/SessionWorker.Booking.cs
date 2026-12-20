@@ -21,6 +21,8 @@ public sealed partial class SessionWorker
         if (job is { ByHand: false, Values.Row: not null }) job = job with { Pilot = plans.Lists?.Pilot };
         told.Site = job.Site;
         _bookingJob = (id, job.Site.Start.Host, job.ByHand);
+        // Stopped at wayPoint's own limit, right before the press: that window does nothing more.
+        if (session.BookingStepOf(id) is { At: BookingAt.Limited }) window.Stop();
         // An open window keeps what it said: Open vAMSYS only brings it to the front.
         if (session.BookingStepOf(id) is null or { At: BookingAt.Closed or BookingAt.NoRuntime or BookingAt.CantTell or BookingAt.Limited })
             session.Booking(id, new(job.Pressed ? BookingAt.CantTell : job.ByHand ? BookingAt.Yours : BookingAt.Opening), now);

@@ -14,7 +14,7 @@ export interface JumpseatSays {
   presses: { does: JumpseatPress; words: string }[];
 }
 
-const read = { does: 'read', words: 'Read vAMSYS again' } as const;
+export const read = { does: 'read', words: 'Read vAMSYS again' } as const;
 const look = { does: 'look', words: 'Look at vAMSYS' } as const;
 
 /** While one of these stands the offer of the row may stand beside it. */
@@ -42,7 +42,7 @@ export function jumpseatSays(view: JumpseatView, here: string | null, airline: s
       as: view.says && ` ${view.says}`, presses: [read, look],
     },
     noAirport: { words: 'vAMSYS does not say where you are. Look there before you jumpseat again.', presses: [look, { does: 'notThrough', words: 'It did not go through' }] },
-    otherAirline: { words: "vAMSYS is open at another airline, or wayPoint can't tell which, so it pressed nothing. It reads your flights again.", presses: [] },
+    otherAirline: { words: "vAMSYS is open at another airline, or wayPoint can't tell which, so it pressed nothing. It reads your flights again.", presses: [look] },
     openedAnew: { words: 'vAMSYS was opened for an airline anew, so wayPoint pressed nothing. Check the airport and press again.', presses: [] },
     elsewhere: { words: '', as: view.says, presses: [] },
     alreadyThere: { words: `vAMSYS has you at ${to} already.`, presses: [] },

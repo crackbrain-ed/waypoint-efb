@@ -122,6 +122,35 @@ public sealed class AirlineListsWholeWayTests
     }
 
     [RuntimeFact]
+    public async Task Try_again_within_the_limit_after_another_airline_says_from_when_and_goes_on_then()
+    {
+        using var ui = new UiThread();
+        using var folder = new BrowserFolder();
+        var clock = new ManualClock();
+        await using var host = await Host.Start(new PumpedSource(), folder: folder.Folder, post: ui.Post, bookPage: "other-airline", booksForMe: true,
+            outside: new WayPoint.Core.Outside.OutsideCalls(null, clock, _ => { }));
+        var flight = (await ReadAll(host)).GetProperty("flights")[0];
+        var id = (await host.Ok("/api/flights", new
+        {
+            scenario = "vamsysOffline", from = "XEXA", to = "XEXB", registration = "X-EXMP", aircraftType = "XTWN", departureTime = "11:00",
+            row = new { callsign = flight.GetProperty("callsign").GetString(), departs = flight.GetProperty("departs").GetString() },
+        })).GetProperty("flight").GetProperty("id").GetString();
+        async Task Says(string words)
+        {
+            string Ask(JsonElement s) => s.GetProperty("flight").GetProperty("asks").EnumerateArray().Single(a => a.GetProperty("id").GetString() == "makePlan").GetRawText();
+            try { await host.Until(s => Ask(s).Contains(words), 60); }
+            catch (Exception) { Assert.Fail($"{words}\n{Ask(await host.State())}\n{string.Join('\n', host.Log)}"); }
+        }
+        await Says("is open at another airline");
+        await host.Ok($"/api/flights/{id}/booking/retry");
+        await Says("Try again at 10:02Z");
+        clock.Advance(TimeSpan.FromMinutes(2));
+        await host.Ok($"/api/flights/{id}/plan/open");
+        await Says("is open at another airline");
+        Assert.Equal(0, host.FakeBooking.Created);
+    }
+
+    [RuntimeFact]
     public async Task A_page_of_another_shape_is_unreadable_and_nothing_is_pressed()
     {
         using var ui = new UiThread();

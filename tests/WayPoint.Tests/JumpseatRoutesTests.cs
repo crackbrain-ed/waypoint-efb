@@ -226,8 +226,8 @@ public sealed class JumpseatRoutesTests
     }
 
     [Theory]
-    [InlineData("XEXA", "done")]
-    [InlineData("XEXB", "elsewhere")]
+    [InlineData("XEXA", "vAMSYS has you at XEXA.")]
+    [InlineData("XEXB", "vAMSYS has you at XEXB, not XEXA.")]
     public async Task A_record_from_a_clock_that_ran_ahead_is_still_older_than_a_reading_now(string at, string says)
     {
         using var folder = new TempFolder();
@@ -243,7 +243,9 @@ public sealed class JumpseatRoutesTests
         await using var a = await Airline.Open(folder, read: false);
         a.At = at;
         await a.Read();
-        await a.Until(says);
+        // Whose reading it is nobody knows: it is said where that has the pilot, and not what the jumpseat did.
+        await a.Until("elsewhere");
+        Assert.Equal(says, (await a.View())!.Value.GetProperty("says").GetString());
         Assert.Equal("", a.File);
     }
 

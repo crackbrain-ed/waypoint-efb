@@ -7,7 +7,7 @@ import {
   airlineMeta, airportSays, airlineName, chainFor, durationWords, filterGroups, fleetGroups, flownMeta, hoursWords, ownGroups,
   planElsewhere, planMeta, pressWords, pressed, readWords, rowAirline, type AircraftChoice, type AircraftGroup, type ChainStep,
 } from '../flyModel.ts';
-import { jumpseatOver, jumpseatSays, type JumpseatPress } from '../jumpseat.ts';
+import { jumpseatOver, jumpseatSays, read as readAgain, type JumpseatPress } from '../jumpseat.ts';
 import { readingWords } from '../reading.ts';
 import type { ListsAt, MadePlan, ProfileChoice, ProfilesView, SessionSite, Snapshot } from '../state.ts';
 import { cleanCallsign, cleanDeparture, cleanRegistration, inWords, minutesFrom, type StartDraft, type TypedEnd } from '../startFields.ts';
@@ -277,17 +277,21 @@ function HereRow({ fly, snapshot }: { fly: Fly; snapshot: Snapshot }) {
   useEffect(() => { if (jumpseat?.at === 'working') shut(); }, [jumpseat?.at]);
   // Where the sim stands or stood, else where the last flight landed; and whether a jumpseat there can be offered at all.
   const place = fly.offered;
-  const ready = fly.at === 'ready' && !!here && jumpseatOver(jumpseat);
+  // The press starts from the airport of the list itself: without one the list is read again first.
+  const ready = fly.at === 'ready' && !!listFrom && jumpseatOver(jumpseat);
+  const unsure = fly.at === 'ready' && !listFrom;
   const offer = ready && place && place.icao !== here ? place : null;
   const nowhere = ready && !place;
-  const field = (ready && (other || nowhere)) || (other && (jumpseat?.at === 'notOffered' || jumpseat?.at === 'refused'));
+  const field = (ready && (other || nowhere)) || (other && !unsure && (jumpseat?.at === 'notOffered' || jumpseat?.at === 'refused'));
   const target = field ? (typing ? typing.code : to) || null : offer?.icao ?? null;
   const said = jumpseat ? jumpseatSays(jumpseat, here, identity?.name ?? 'Your airline', snapshot.now) : null;
   const does: Record<JumpseatPress, () => void> = {
     jumpseat: () => lists.jumpseat(jumpseat!.icao), another: () => setOther(true), read: lists.again, look: fly.openAirline, show: lists.show,
     notThrough: () => lists.jumpseat(jumpseat!.icao, true),
   };
-  const presses = said?.presses.filter((p) => !(field && (p.does === 'another' || p.does === 'jumpseat'))) ?? [];
+  const starts = (p: { does: JumpseatPress }) => p.does === 'another' || p.does === 'jumpseat';
+  const presses = said?.presses.filter((p) => !((field || unsure) && starts(p))) ?? [];
+  if (unsure && (jumpseatOver(jumpseat) || said?.presses.some(starts)) && !presses.some((p) => p.does === 'read')) presses.push(readAgain);
   // Only a list read whole can say that there is no flight.
   const none = fly.at === 'ready' && !!lists.view && !lists.view.cut && !lists.view.flights.some((f) => (f.from ?? listFrom) === elsewhere);
   return (

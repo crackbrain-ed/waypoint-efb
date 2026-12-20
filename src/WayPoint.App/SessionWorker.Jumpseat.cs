@@ -197,9 +197,9 @@ public sealed partial class SessionWorker
         DropPress();
         // No airport in the list, but the page itself named it twice after the press.
         if (from is null) AirportSeen(session, press.Icao, press.Host, plans.Clock.GetUtcNow());
-        if (from is null || from == press.Icao) return new(JumpseatAt.Done, press.Icao);
         // After a restart nobody knows whose reading it is: only where it has the pilot is said.
-        if (restarted) return new(JumpseatAt.Elsewhere, press.Icao) { Says = $"vAMSYS has you at {from}, not {press.Icao}." };
+        if (restarted) return new(JumpseatAt.Elsewhere, press.Icao) { Says = $"vAMSYS has you at {from}{(from == press.Icao ? "" : $", not {press.Icao}")}." };
+        if (from is null || from == press.Icao) return new(JumpseatAt.Done, press.Icao);
         var until = plans.Outside?.Until(OutsideSite.VamsysJumpseat)?.At;
         return _refusal is { } says ? new(JumpseatAt.Refused, press.Icao) { Says = says, Until = until } : new(JumpseatAt.NotDone, press.Icao) { Until = until };
     }
