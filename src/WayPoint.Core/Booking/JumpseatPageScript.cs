@@ -113,8 +113,9 @@ public static class JumpseatPageScript
               .forEach(function (el) {
                 if (inPicker(el) || !seen(el) || el.type === 'hidden' || (el.tagName === 'INPUT' && /^(submit|button)$/.test(el.type))) return;
                 var r = el.getBoundingClientRect();
-                // The select behind the picker takes no room of its own.
-                if (el.tagName === 'SELECT' && (r.width <= 1 || r.height <= 1)) return;
+                // The select behind the picker, which nobody sees.
+                if (el.tagName === 'SELECT' && picker && picker.parentElement.contains(el)
+                  && (r.width <= 4 || r.height <= 4 || window.getComputedStyle(el).opacity === '0')) return;
                 known = false;
               });
             var submits = [];

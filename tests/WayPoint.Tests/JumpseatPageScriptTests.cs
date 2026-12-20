@@ -98,7 +98,7 @@ public sealed class JumpseatPageScriptTests
             {
                 window.Go(new Uri(pages.Origin, "/" + name));
                 var look = JumpseatPageScript.Parse(await Ask(JumpseatPageScript.Look("XEXA"), "/" + name))!;
-                Assert.True(look.Ready && look.Buttons == 1, name);
+                Assert.Equal((name, true, name == "two-boxes" ? 2 : 1), (name, look.Ready, look.Buttons));
                 async Task<string> Act(string what, JumpseatLook seen, string icao = "XEXA") => await Ask(JumpseatPageScript.Act(what, icao, seen), "/" + name);
                 async Task Refuses(JumpseatLook seen, string icao = "XEXA")
                 {

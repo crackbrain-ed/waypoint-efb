@@ -11,7 +11,7 @@ public enum ListsResult { Ok, SetupNeeded, FlightOpen, ListsChanged, NothingToSh
 /// <summary>Wires the reading of the airline's lists to the session's channel. One window per site.</summary>
 public sealed partial class SessionWorker
 {
-    /// <summary>The reading of the flights seen last, and whether the events that belong to it are still to be read.</summary>
+    /// <summary>The reading of the flights seen last, by when it was begun, and whether the events that belong to it are still to be read.</summary>
     private DateTimeOffset? _flightsRead;
     private bool _eventsDue;
     /// <summary>The pilot pressed for them, so what is held does not serve.</summary>
@@ -26,9 +26,9 @@ public sealed partial class SessionWorker
             var view = lists.View;
             JumpseatRead(s, view);
             s.ListsSeen(new(view.Version, view.At) { Airline = view.Airline });
-            if (view is { At: ListsAt.Ready, ReadAt: { } at } && at != _flightsRead)
+            if (view is { At: ListsAt.Ready, ReadAt: { } at } && lists.Began != _flightsRead)
             {
-                (_flightsRead, _eventsDue) = (at, true);
+                (_flightsRead, _eventsDue) = (lists.Began, true);
                 if (view.From is { } icao && plans.Setup.Settings.Airline is { } airline) AirportSeen(s, icao, airline.Host, at);
             }
             ReadEvents(s);

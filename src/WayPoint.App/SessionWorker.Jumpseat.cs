@@ -149,7 +149,7 @@ public sealed partial class SessionWorker
         if (_pressed is not { } press)
         {
             // Read anew: what was said of the last one is over.
-            if (view is not { At: ListsAt.Ready, ReadAt: { } at } || at == _flightsRead || _jumpseat is null) return;
+            if (view.At != ListsAt.Ready || _plans!.Lists!.Began == _flightsRead || _jumpseat is null) return;
             if (!_keepWords) Say(session, null);
             _keepWords = false;
             return;
