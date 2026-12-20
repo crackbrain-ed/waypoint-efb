@@ -59,7 +59,7 @@ export interface NetworkActions {
 export function NetworkMenu({ status, icon, words, word, onTrack, onLeave, onBack, away, early }: NetworkActions & {
   /** The flight has not reached cruise yet. */
   early: boolean;
-  status: string; icon: string; words: string; word: string | null; away: boolean;
+  status: string; icon: string; words: ReactNode; word: string | null; away: boolean;
 }) {
   const popups = usePopup();
   const open = popups.open === 'network';

@@ -80,7 +80,7 @@ export function Header({ snapshot, toolsOpen, onTools, ticket, more, network }: 
   const { id, since } = networkOf(snapshot);
   const { status, icon, words } = networkStates[id];
   const early = !snapshot.stage.id || ['prepare', 'taxiOut', 'climb'].includes(snapshot.stage.id);
-  const mark = network && <NetworkMenu status={status} icon={icon} words={since ? `${words}, offline since ${formatTime(since)}` : words} away={!!flight?.away} early={early} {...network} />;
+  const mark = network && <NetworkMenu status={status} icon={icon} words={since ? <span>{words}<span className="ol-net__since">, offline since {formatTime(since)}</span></span> : words} away={!!flight?.away} early={early} {...network} />;
   const end = <HeaderEnd snapshot={snapshot} toolsOpen={toolsOpen} onTools={onTools} quiet={ticket} more={more} />;
   if (ticket) {
     return (

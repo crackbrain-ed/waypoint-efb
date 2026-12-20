@@ -10,7 +10,7 @@ export function ChartsButton({ snapshot, small }: { snapshot: Snapshot; small?: 
   const link = chartsOf(snapshot);
   return link && (
     <a className={`wp-button wp-button--ghost${small ? ' wp-button--sm' : ''}`} href={link} target="_blank" rel="noreferrer">
-      <Icon name="external" />Charts
+      <Icon name="external" /><span>Charts</span>
     </a>
   );
 }
