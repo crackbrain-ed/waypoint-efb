@@ -89,6 +89,38 @@ public sealed class AirlineListsWholeWayTests
         Assert.DoesNotContain(host.Log, l => l.Contains("XAMPLE") || l.Contains("X-EXMP") || l.Contains("XEXA"));
     }
 
+    [RuntimeTheory]
+    [InlineData("ok", 1)]
+    [InlineData("other-airline", 0)]
+    public async Task A_flight_picked_from_the_list_is_booked_at_that_airline_alone(string mode, int created)
+    {
+        using var ui = new UiThread();
+        using var folder = new BrowserFolder();
+        await using var host = await Host.Start(new PumpedSource(), folder: folder.Folder, post: ui.Post, bookPage: mode, booksForMe: true);
+        var flight = (await ReadAll(host)).GetProperty("flights")[0];
+        await host.Ok("/api/flights", new
+        {
+            scenario = "vamsysOffline", from = "XEXA", to = "XEXB", registration = "X-EXMP", aircraftType = "XTWN", departureTime = "11:00",
+            row = new { callsign = flight.GetProperty("callsign").GetString(), departs = flight.GetProperty("departs").GetString() },
+        });
+        string Ask(JsonElement s) => s.GetProperty("flight").GetProperty("asks").EnumerateArray().Single(a => a.GetProperty("id").GetString() == "makePlan").GetRawText();
+        JsonElement state = default;
+        try { state = await host.Until(s => created == 1 ? host.FakeBooking.Created == 1 : Ask(s).Contains("is open at another airline"), 90); }
+        catch (Exception) { Assert.Fail($"{Ask(await host.State())}\n{string.Join('\n', host.Log)}"); }
+        await Task.Delay(1000);
+        Assert.Equal((created, created), (host.FakeBooking.Created, host.FakeBooking.Presses.Count(p => p == "Create Booking")));
+        // Checked against the list's airline, and the username is said nowhere.
+        Assert.DoesNotContain(host.Log, l => l.Contains("airline not checked"));
+        Assert.DoesNotContain(host.Log.Append(await host.Http.GetStringAsync("/api/state")).Append(await host.Http.GetStringAsync("/api/airline/lists")),
+            t => t.Contains("EXA0000") || t.Contains("EXB0001") || t.Contains("Personname"));
+        foreach (var file in Directory.GetFiles(host.DataFolder, "*", SearchOption.TopDirectoryOnly))
+        {
+            using var open = new FileStream(file, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete);
+            var text = new StreamReader(open, System.Text.Encoding.Latin1).ReadToEnd();
+            Assert.False(text.Contains("EXA0000") || text.Contains("EXB0001"), file);
+        }
+    }
+
     [RuntimeFact]
     public async Task A_page_of_another_shape_is_unreadable_and_nothing_is_pressed()
     {

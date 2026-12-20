@@ -409,6 +409,9 @@ public static class BookingPageScript
               return { done: true };
             }
             if (command.do === 'press') {
+              // Every airline has this address. Another one's username stops the press; one that can't be read does not.
+              var who = pilot(), airline = !command.pilot || who === null ? 'unread' : who === command.pilot ? 'same' : 'other';
+              if (airline === 'other') return { done: false, airline: airline };
               var was = command.seen;
               var unchanged = ['from', 'to', 'aircraft', 'callsign', 'time', 'network'].every(function (n) {
                 return (now[n] === null ? null : now[n].slice(0, 60)) === was[n];
@@ -417,7 +420,7 @@ public static class BookingPageScript
               unchanged = unchanged && now.timeKind === was.timeKind
                 && JSON.stringify(zones(moment)) === JSON.stringify(was.zones);
               if (!unchanged || !now.ready || now.messages.length || now.buttons !== 1 || says(LABELS.open)) return { done: false };
-              return { done: click(createButtons()[0], true) };
+              return { done: click(createButtons()[0], true), airline: airline };
             }
             return { done: false };
           }
@@ -511,9 +514,10 @@ public static class BookingPageScript
         JsonSerializer.Serialize(new { @do = what, origin = seen.Origin, path = seen.Path, from = v.From, to = v.To, reg = v.Registration, value, row = Row(v) });
 
     /// <summary>The click: only while every compared field is as it was last looked at.</summary>
-    public static string Press(BookingValues v, BookingLook seen) => JsonSerializer.Serialize(new
+    /// <param name="pilot">The pilot's username at the airline the flight was picked from; null: not known, and not compared.</param>
+    public static string Press(BookingValues v, BookingLook seen, string? pilot = null) => JsonSerializer.Serialize(new
     {
-        @do = "press", origin = seen.Origin, path = seen.Path, from = v.From, to = v.To, reg = v.Registration,
+        @do = "press", origin = seen.Origin, path = seen.Path, from = v.From, to = v.To, reg = v.Registration, pilot,
         seen = new { from = seen.From, to = seen.To, aircraft = seen.Aircraft, callsign = seen.Callsign, time = seen.Time, network = seen.Network,
             timeKind = seen.TimeKind, zones = seen.Zones },
     });
@@ -614,6 +618,18 @@ public static class BookingPageScript
                 && d.ValueKind == JsonValueKind.True;
         }
         catch (JsonException) { return false; }
+    }
+
+    /// <summary>What a press said of the airline: "same", "other" or "unread"; null when it said nothing.</summary>
+    public static string? Airline(string json)
+    {
+        try
+        {
+            using var doc = JsonDocument.Parse(json);
+            return doc.RootElement.ValueKind == JsonValueKind.Object && doc.RootElement.TryGetProperty("airline", out var a)
+                && a.ValueKind == JsonValueKind.String && a.GetString() is "same" or "other" or "unread" ? a.GetString() : null;
+        }
+        catch (JsonException) { return null; }
     }
 
     private static string Cut(string value, int longest)

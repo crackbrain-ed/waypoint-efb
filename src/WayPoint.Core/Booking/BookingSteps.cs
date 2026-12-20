@@ -12,7 +12,7 @@ public enum BookingAt
     SignedOut, ChooseAirline, RobotCheck, BookingOpen, AlreadyBooked, Elsewhere, NoFlight, SeveralFlights, ListUnread,
     // On the form.
     NoAircraft, SeveralAircraft, NoTimeZone, DayUnclear, Differs, Missing, NotReady, Refused, NoButton,
-    PageChanged, NoAnswer, NotRecorded, NotPressed, Moved, CantTell, Closed, NoRuntime, NoPlanYet,
+    PageChanged, NoAnswer, NotRecorded, NotPressed, OtherAirline, Moved, CantTell, Closed, NoRuntime, NoPlanYet,
     // wayPoint's own limit: Shown says when it may again.
     Limited,
 }
@@ -58,6 +58,7 @@ public sealed class BookingSteps
     private readonly BookingSite _site;
     private readonly BookingValues _values;
     private readonly BookingLimits _limits;
+    private readonly string? _pilot;
     /// <summary>The flight's press is used: no act of any kind from then on.</summary>
     private bool _pressed;
     private DateTimeOffset? _pressedAt;
@@ -89,8 +90,9 @@ public sealed class BookingSteps
     private readonly Func<DateTimeOffset>? _today;
 
     public BookingSteps(BookingSite site, BookingValues values, bool pressed, BookingLimits? limits = null, Func<DateTimeOffset>? today = null,
-        bool checkFirst = false)
+        bool checkFirst = false, string? pilot = null)
     {
+        _pilot = pilot;
         (_today, _checkFirst) = (today, checkFirst);
         (_site, _values, _pressed, _limits) = (site, values, pressed, limits ?? new BookingLimits());
         Step = new(pressed ? BookingAt.CantTell : BookingAt.Opening);
@@ -104,12 +106,13 @@ public sealed class BookingSteps
     }
 
     /// <param name="clicked">Null: no answer came, so it can't be told.</param>
-    public void PressMade(bool? clicked, DateTimeOffset now)
+    /// <param name="other">Not clicked, because the page is open at another airline.</param>
+    public void PressMade(bool? clicked, DateTimeOffset now, bool other = false)
     {
         _pressed = true;
         // Not clicked: nothing is to be waited for, and the pilot's own press still counts.
         _pressedAt = clicked == false ? null : now;
-        Step = new(clicked switch { true => BookingAt.Pressed, false => BookingAt.NotPressed, null => BookingAt.CantTell });
+        Step = new(clicked switch { true => BookingAt.Pressed, false => other ? BookingAt.OtherAirline : BookingAt.NotPressed, null => BookingAt.CantTell });
     }
 
     /// <summary>The press could not be recorded, or is not wanted.</summary>
@@ -439,7 +442,7 @@ public sealed class BookingSteps
         if (look.Buttons != 1) return still >= _limits.Trouble ? Stop(new(BookingAt.NoButton)) : Wait;
         if (_acts.ContainsKey("press")) return Wait;
         _acts["press"] = now;
-        return new BookingNext.Press(_values, BookingPageScript.Press(_values, look), document, _visit);
+        return new BookingNext.Press(_values, BookingPageScript.Press(_values, look, _pilot), document, _visit);
 
         BookingNext Do(string what, string? value = null)
         {

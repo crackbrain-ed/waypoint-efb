@@ -7,7 +7,7 @@ pages of our own making proves nothing.
 Served by `FakeBookingPages` on the fake source only, on 127.0.0.1. Their content is invented,
 and they load nothing from anywhere. `--book-page` picks the case: `ok`, `signed-out`, `choose-airline`,
 `booked`, `elsewhere`, `no-flight`, `two-flights`, `no-aircraft`, `two-aircraft`, `time-jumps`, `no-zone`, `no-network`,
-`callsign`, `not-ready`, `refused`, `no-button`, `changed`, `silent`, `robot` (an invented robot check first),
+`callsign`, `other-airline` (as `jumpseat-airline` below), `not-ready`, `refused`, `no-button`, `changed`, `silent`, `robot` (an invented robot check first),
 `signed-out-later` (the form asks for a sign-in once) or `no-answer` (the route list never answers).
 
 For reading the airline's lists: `two-pages` (a page size and a next page), `no-flights`, `list-changed` (another

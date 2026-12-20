@@ -35,6 +35,7 @@ public sealed class BookingPilotAndPressTests
                       ready: function () { one('#after > span').textContent = 'Checking the flight'; },
                       alert: function () { one('[role=alert]').textContent = 'The slot has gone'; },
                       open: function () { var p = document.createElement('p'); p.textContent = 'Additional Booking'; document.body.appendChild(p); },
+                      header: function () { one('header.app-header').remove(); },
                       none: function () { },
                       submit: function () { one('button[type=submit]').click(); },
                       pick: function () { one('tbody a[href]').click(); }
@@ -72,7 +73,7 @@ public sealed class BookingPilotAndPressTests
         public string All() { lock (Steps) return string.Join(',', Steps); }
     }
 
-    private static async Task Book(string mode, Func<Meddling, Told, FakeBookingPages, Task> run, string to = "XEXB", RowKey? row = null)
+    private static async Task Book(string mode, Func<Meddling, Told, FakeBookingPages, Task> run, string to = "XEXB", RowKey? row = null, string? pilot = null, Action<string>? log = null)
     {
         using var ui = new UiThread();
         var folder = new TempFolder();
@@ -85,10 +86,10 @@ public sealed class BookingPilotAndPressTests
             {
                 var origin = pages.Start();
                 return new(new PageRules([origin]), new Uri(origin, site.Start.PathAndQuery));
-            }, today: () => Today);
+            }, log, today: () => Today);
             var told = new Told();
             var values = new BookingValues("XEXA", to, "X-EXMP", null, Today.AddHours(2), false, row);
-            window.Book(new("f1", BookingSite.For(AirlineSite.Parse("airline.example")!), values, false, told));
+            window.Book(new("f1", BookingSite.For(AirlineSite.Parse("airline.example")!), values, false, told) { Pilot = pilot });
             try { await run(host, told, pages); }
             finally
             {
@@ -145,6 +146,27 @@ public sealed class BookingPilotAndPressTests
         Assert.Equal(0, pages.Created);
         Assert.DoesNotContain("Create Booking", pages.Presses);
     });
+
+    [RuntimeTheory]
+    [InlineData("EXB0001", "none", false, null)]
+    [InlineData("EXA0000", "none", true, null)]
+    [InlineData("EXA0000", "header", true, "vAMSYS window: airline not checked")]
+    [InlineData(null, "none", true, "vAMSYS window: airline not checked")]
+    public async Task Another_airlines_username_stops_the_press_and_one_that_can_not_be_read_does_not(string? pilot, string meddle, bool books, string? logged)
+    {
+        var log = new System.Collections.Concurrent.ConcurrentQueue<string>();
+        // The same flight, by its row and callsign, stands in the list of both.
+        await Book("ok", async (host, told, pages) =>
+        {
+            told.Recording = async () => Assert.NotNull(await host.Meddle(meddle));
+            await Until(() => told.Number is not null || told.Said(BookingAt.OtherAirline) || told.Said(BookingAt.NotPressed), told);
+            await Task.Delay(1000);
+            Assert.Equal((books ? 1 : 0, books, !books), (pages.Created, told.Number is not null, told.Said(BookingAt.OtherAirline)));
+            Assert.Equal(books, pages.Presses.Contains("Create Booking"));
+        }, row: new("XEXB", "XAMPLE101", "10:05"), pilot: pilot, log: log.Enqueue);
+        Assert.Equal(logged, log.FirstOrDefault(l => l.Contains("airline not")));
+        Assert.DoesNotContain(log, l => l.Contains("EXA0000") || l.Contains("EXB0001"));
+    }
 
     [RuntimeFact]
     public Task The_chosen_row_on_the_second_page_is_dispatched() => Book("two-pages", async (_, told, pages) =>

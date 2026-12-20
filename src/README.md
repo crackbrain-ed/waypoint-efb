@@ -467,7 +467,7 @@ Closing the window ends the step, and **Open vAMSYS again** starts it. The press
 
 **What is read.** On the route list, the From and To of each row; on the form, the fields it sets or checks, and the alert texts of a refusal. What a page shows in the way is put in the ask's line, in memory only: it is not logged or stored. The log has the step's name and the page's path without ids.
 
-**When it stops**, the ask says why, its button shows the window, and it hands over From, To, Reg, Type, **Departure** (the time alone), **Network** and **Create Booking** to copy (**Create Booking** is left out once the booking may exist): you are signed out or must choose an airline (it goes on after that); a booking is already open; vAMSYS has you somewhere else; no flight or more than one (open one yourself and it goes on); no aircraft or more than one; the time zone or the day can't be told; a field differs or is missing; the form is not **Ready to dispatch**; vAMSYS refuses; there is no **Create Booking**; the page is not one it knows; vAMSYS does not answer; the page stopped; the press could not be saved; the flight has moved. If you press **Create Booking** yourself and the booking page of this flight shows, it counts as booked. **Skip booking** ends the job and cancels nothing at vAMSYS.
+**When it stops**, the ask says why, its button shows the window, and it hands over From, To, Reg, Type, **Departure** (the time alone), **Network** and **Create Booking** to copy (**Create Booking** is left out once the booking may exist): you are signed out or must choose an airline (it goes on after that); a booking is already open; vAMSYS has you somewhere else; no flight or more than one (open one yourself and it goes on); no aircraft or more than one; the time zone or the day can't be told; a field differs or is missing; the form is not **Ready to dispatch**; vAMSYS refuses; there is no **Create Booking**; the page is not one it knows; vAMSYS does not answer; the page stopped; the site is open at another airline than the one the flight was picked from (told by the username in the page's header; where that can't be read it books as before, and the log says **airline not checked**); the press could not be saved; the flight has moved. If you press **Create Booking** yourself and the booking page of this flight shows, it counts as booked. **Skip booking** ends the job and cancels nothing at vAMSYS.
 
 **The sign-in** is kept in `window-profile` in the data folder, the same as the SimBrief window's. To forget it, close wayPoint and delete that folder.
 
@@ -510,6 +510,7 @@ dotnet.exe run --project src/WayPoint.App -- --sim fake --fixture tests/fixtures
 | `no-zone` | The departure time names no zone: stop |
 | `no-network` | The network can't be set: stop |
 | `callsign` | The form has a callsign. The app can't give a flight one for vAMSYS today, so the whole way runs |
+| `other-airline` | The site is open at another airline since the list was read, with the same flights: no press for a flight picked from the list |
 | `not-ready` | Not **Ready to dispatch**: no press |
 | `refused` | One press, refused with a text |
 | `no-button` | No **Create Booking** |

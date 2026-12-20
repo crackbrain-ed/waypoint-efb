@@ -17,6 +17,8 @@ public sealed partial class SessionWorker
         if (_plans is not { Booking: { } window } plans) return false;
         var told = new BookingTold(this, id, fallback);
         if (session.BookingJobFor(id, told) is not { } job) return false;
+        // Picked from the airline's list: the booking is for that airline alone. No list is read while a flight is open.
+        if (job is { ByHand: false, Values.Row: not null }) job = job with { Pilot = plans.Lists?.Pilot };
         told.Site = job.Site;
         _bookingJob = (id, job.Site.Start.Host, job.ByHand);
         // An open window keeps what it said: Open vAMSYS only brings it to the front.
