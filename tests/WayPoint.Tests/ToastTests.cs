@@ -265,7 +265,7 @@ public class ToastTests
     {
         var (rules, sent) = Started(Quiet());
         Apply(rules.Look(Done(rate: null), AllOn, false), sent);
-        Assert.Contains("Landing can't tell", Assert.Single(sent.Shown).Body);
+        Assert.Contains("Landing not recorded", Assert.Single(sent.Shown).Body);
     }
 
     [Fact]
