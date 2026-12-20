@@ -57,7 +57,7 @@
     "idle": '<path d="M12 2v10"/><path d="M18.4 6.6a9 9 0 1 1-12.77.04"/>',
     /* paused: the sim is paused (nav-rail foot, status row, rack) */
     "paused": '<circle cx="12" cy="12" r="10"/><path d="M10 9v6"/><path d="M14 9v6"/>',
-    /* unknown: "Can't tell". Never the plug, which means Not connected */
+    /* unknown: "Not known", "Not recorded", "VATSIM not read". Never the plug, which means Not connected */
     "unknown": '<circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/>',
     "hourglass": '<path d="M6 2h12"/><path d="M6 22h12"/><path d="M7 2v4a5 5 0 0 0 10 0V2"/><path d="M7 22v-4a5 5 0 0 1 10 0v4"/>',
     "other-tool": '<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 15 15 9"/><path d="M10 9h5v5"/>',

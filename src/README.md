@@ -334,8 +334,8 @@ Placed without a design frame (owner to confirm): the vPilot row with its switch
 - Before the flight moves, the set follows the pilot's choices, then the sim. Once it has moved, a known value stays and a missing one may still fill. A finished or interrupted flight's set never changes.
 - The address carries the hour and minute but no day: near midnight UTC SimBrief takes the day itself.
 - Test 27 (integrations 15.2) passed on 16 Dec: signed in, SimBrief's page showed every value passed, and one press on Generate made the plan. `units` was not passed. Still open: whether the values survive a sign-in on the way; the facts in the ask are there to type from.
-- **Test 25 (integrations) was not run**, so what an add-on puts in the aircraft strings is unproven: a registration may show as "can't tell".
-- A `state` line also takes `parkingBrake`: true reads as set; false or left out reads "can't tell", never released.
+- **Test 25 (integrations) was not run**, so what an add-on puts in the aircraft strings is unproven: a registration may show as not known.
+- A `state` line also takes `parkingBrake`: true reads as set; false or left out reads "Not known", never released.
 - The fake source's fixture takes five more text fields in a `state` line: `atcModel`, `atcType`, `atcId`, `atcAirline` and `atcFlightNumber`. `tests/fixtures/example-flight.jsonl` carries invented values; `tests/fixtures/example-flight-cant-tell.jsonl` is a short parked flight whose registration is empty and whose airline is a radio name.
 
 ## Make the plan for me (wayPoint's own SimBrief window)
@@ -402,7 +402,7 @@ A cancel closes wayPoint's SimBrief or vAMSYS window, and the next Dispatch has 
 
 These are the rows of a typed route: a SimBrief flight's under **Change**, and an airline flight's after **Type the route**. An airline flight picked from the list takes its aircraft from the airline's own list.
 
-- **Aircraft**: the aircraft loaded in the sim, then the aircraft of the last flight that moved or finished, then the liveries found on this PC (those with a known type first, by registration), each registration once, with its SimBrief type or "type can't tell", the livery's name or "livery can't tell", and the airline when the name does not say it. A search field filters by registration, type, livery and airline; every word typed must be found. **Another aircraft** is always the last entry. One entry is chosen for you once the scan is over; with several, none is. On a SimBrief flight the last flown is chosen. The hint says whether the list was looked for, read, not found or can't be told.
+- **Aircraft**: the aircraft loaded in the sim, then the aircraft of the last flight that moved or finished, then the liveries found on this PC (those with a known type first, by registration), each registration once, with its SimBrief type or "type not known", the livery's name or "livery not known", and the airline when the name does not say it. A search field filters by registration, type, livery and airline; every word typed must be found. **Another aircraft** is always the last entry. One entry is chosen for you once the scan is over; with several, none is. On a SimBrief flight the last flown is chosen. The hint says whether the list was looked for, read, not found or not read.
 - **Registration**: typed when there is no list or after **Another aircraft**.
 - **Aircraft type**: your saved SimBrief airframes, then SimBrief's types. It is remembered for the aircraft, and a remembered type can still be changed.
 - **Callsign**: optional, 2 to 7 letters or digits, remembered. **Departure**: hours and minutes in UTC (`1040` is taken as `10:40`), offered as 40 minutes from now, rounded up to 5.
@@ -548,7 +548,7 @@ To try it on the fake flight use `--book-page elsewhere` or one of the `jumpseat
 
 ## Sign in once
 
-While a SimBrief name or an airline site is saved, wayPoint looks whether you are still signed in at that site: when an **Account** sheet or a SimBrief flight on Fly opens (at most once in 10 minutes) and in the step after **Dispatch**. The look loads one page in the hidden window and presses nothing. Flows and the sheet then say **Checking**, **Signed in**, **Not signed in** or **Can't tell if signed in**; the bar on Fly says it when you are signed out. **Sign in** shows the site's page; the window goes once the site knows you. Closing it ends the sign-in only. What the looks said is kept in memory, not in a file.
+While a SimBrief name or an airline site is saved, wayPoint looks whether you are still signed in at that site: when an **Account** sheet or a SimBrief flight on Fly opens (at most once in 10 minutes) and in the step after **Dispatch**. The look loads one page in the hidden window and presses nothing. Flows and the sheet then say **Checking**, **Signed in**, **Not signed in** or **Sign-in not checked**; the bar on Fly says it when you are signed out. **Sign in** shows the site's page; the window goes once the site knows you. Closing it ends the sign-in only. What the looks said is kept in memory, not in a file.
 
 **Not proven about the real pages:** what a signed-out page looks like and what a robot check is drawn with (the selectors are assumptions). No test or run opens the real sites.
 

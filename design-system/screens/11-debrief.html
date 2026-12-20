@@ -22,7 +22,7 @@
      2 Debrief: the two scores in full
      3 Debrief: the notes and the touchdown card
      4 Debrief: the approach ribbon and the two gates
-     5 Debrief: the profile, fuel (can't tell), the evening, Done
+     5 Debrief: the profile, fuel (not read yet), the evening, Done
      6 Debrief of the first flight ever (no history)
      7 Debrief after a go-around and a firm landing in a gusty crosswind
      8 Debrief on the tablet (1024 x 768 with ?density=touch)
@@ -359,7 +359,7 @@
 
 <!-- ============================================================== FRAME 5 -->
 <section class="frame" aria-labelledby="f5">
-  <h2 class="frame__label" id="f5"><b>5 · Debrief, the profile, fuel and Done (C8)</b> · spec 7.3 last line and 8.2 · viewport 5 of 5 · the profile strip continued as the first graph of the debrief, larger, with level lines: flown over planned, top of climb and top of descent planned against actual in words · fuel by phase is hidden with a plain reason (data state can't tell); the plan's figures stay, tagged plan · one line on the evening and the checks as a fact · Done closes the flight and stores it in the logbook (4.1 row 24)</h2>
+  <h2 class="frame__label" id="f5"><b>5 · Debrief, the profile, fuel and Done (C8)</b> · spec 7.3 last line and 8.2 · viewport 5 of 5 · the profile strip continued as the first graph of the debrief, larger, with level lines: flown over planned, top of climb and top of descent planned against actual in words · fuel by phase is hidden with a plain reason (data state not known); the plan's figures stay, tagged plan · one line on the evening and the checks as a fact · Done closes the flight and stores it in the logbook (4.1 row 24)</h2>
   <div class="frame__screen">
     <div class="wp-app">
       <nav class="wp-app__nav wp-nav-rail" aria-label="Main">
@@ -400,7 +400,7 @@
           </section>
           <div class="wp-page__row wp-page__row--wide">
             <section class="wp-panel" data-state="unknown" aria-labelledby="f5-fu">
-            <header class="wp-panel__head"><div><h2 class="wp-panel__title" id="f5-fu"><svg class="wp-icon" aria-hidden="true"><use href="#i-fuel"/></svg>Fuel by phase</h2></div><div class="wp-panel__tools"><span class="wp-state" data-state="cant-tell"><svg class="wp-icon" aria-hidden="true"><use href="#i-unknown"/></svg>Can't tell</span><span class="wp-anchor"><button type="button" class="wp-button wp-button--ghost wp-button--sm" aria-expanded="false" aria-controls="f5-m-fu"><svg class="wp-icon" aria-hidden="true"><use href="#i-info"/></svg>How measured</button><span class="wp-popover wp-measure" role="dialog" aria-label="How measured: Fuel" id="f5-m-fu" data-align="end" hidden><span class="wp-measure__kicker"><svg class="wp-icon" aria-hidden="true"><use href="#i-info"/></svg>How measured</span><span class="wp-popover__title">Fuel</span><dl class="wp-measure__rows"><div><dt>Source</dt><dd>SimBrief plan</dd></div><div><dt>Age</dt><dd>Plan read 19:13Z</dd></div><div><dt>Method</dt><dd>The plan's own figures. Fuel on the Fenix A320 is not readable by wayPoint yet.</dd></div></dl></span></span></div></header>
+            <header class="wp-panel__head"><div><h2 class="wp-panel__title" id="f5-fu"><svg class="wp-icon" aria-hidden="true"><use href="#i-fuel"/></svg>Fuel by phase</h2></div><div class="wp-panel__tools"><span class="wp-state" data-state="cant-tell"><svg class="wp-icon" aria-hidden="true"><use href="#i-unknown"/></svg>wayPoint doesn't read fuel yet</span><span class="wp-anchor"><button type="button" class="wp-button wp-button--ghost wp-button--sm" aria-expanded="false" aria-controls="f5-m-fu"><svg class="wp-icon" aria-hidden="true"><use href="#i-info"/></svg>How measured</button><span class="wp-popover wp-measure" role="dialog" aria-label="How measured: Fuel" id="f5-m-fu" data-align="end" hidden><span class="wp-measure__kicker"><svg class="wp-icon" aria-hidden="true"><use href="#i-info"/></svg>How measured</span><span class="wp-popover__title">Fuel</span><dl class="wp-measure__rows"><div><dt>Source</dt><dd>SimBrief plan</dd></div><div><dt>Age</dt><dd>Plan read 19:13Z</dd></div><div><dt>Method</dt><dd>The plan's own figures. Fuel on the Fenix A320 is not readable by wayPoint yet.</dd></div></dl></span></span></div></header>
             <p class="wp-panel__reason"><svg class="wp-icon" aria-hidden="true"><use href="#i-unknown"/></svg><span><b>wayPoint can't read fuel on the Fenix A320 yet.</b> So there is no fuel graph, no fuel part in the score and no fuel note tonight. The plan's figures are still shown.</span></p>
             <dl class="wp-facts wp-facts--3">
               <div><dt>Block fuel</dt><dd class="wp-plan-value"><span class="wp-vital__flag">plan</span>8,400 kg</dd></div>

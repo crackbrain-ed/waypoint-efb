@@ -1242,7 +1242,7 @@
    *     .wp-sourced-value__source .wp-sourced-value__age .wp-sourced-value__flag
    * Stale: value greys out, flag "Stale" with clock icon, on its own line.
    * Unavailable: value replaced by "Not connected" with plug icon, neutral;
-   *   or by "Can't tell" with the i-unknown icon (never the plug).
+   *   or by what is missing, with the i-unknown icon (never the plug).
    * Derived by wayPoint (arithmetic on shown, sourced values only): source
    *   "wayPoint", then the basis as the age slot:
    *   "wayPoint · 10 min before top of descent in the SimBrief plan".
@@ -1365,7 +1365,7 @@
    *   the sim is paused or silent. Never a green tick on old data.
    * paused: neutral, i-paused icon. The sim itself is paused:
    *   "Paused · since 20:46Z".
-   * unknown: neutral, i-unknown icon, "Can't tell · {reason}". Never the
+   * unknown: neutral, i-unknown icon, "Not known · {reason}". Never the
    *   plug (that means Not connected).
    * not-connected: the name keeps full text colour (it is neutral, not
    *   disabled); only the state line is muted.
@@ -1991,7 +1991,7 @@
    *       not-connected  grey   i-plug     "Not on VATSIM" (plan is online,
    *                                        pilot not connected yet or any more)
    *       offline        grey   i-globe    "Offline flight"
-   *       unknown        grey   i-unknown  "VATSIM · can't tell" (no data,
+   *       unknown        grey   i-unknown  "VATSIM · not read" (no data,
    *                                        e.g. the PC is down)
    *   .wp-flight-header__title      page title instead of __id
    *   .wp-flight-header__end
@@ -2515,7 +2515,7 @@
    *   m = owned tools that are connected or set up (sim, aircraft,
    *       programs, accounts and data feeds); n = those of m whose row is
    *       ok right now (Running, Loaded, Connected). A row that is stale,
-   *       paused, starting, can't tell, didn't start or not running counts
+   *       paused, starting, not known, didn't start or not running counts
    *       in m, not in n. Recompute on every state change.
    *   Not connected tools are left out of m and named after the count:
    *   "9 of 9 running · vAMSYS not connected". Hidden (not owned) tools
@@ -3824,7 +3824,7 @@
      is printed: a tap on the value opens "How measured" (.wp-measure).
      A value is flagged in place only when it is not live: the tag
      "plan" (the live value is not readable; the plan value stands in),
-     "Stale" with a clock, or "Can't tell" with a question mark.
+     "Stale" with a clock, or what is missing ("Not recorded") with a question mark.
      section.wp-now-band [aria-label="Now"]  --four (the tablet's four)
        .wp-vital  --lead  --art (a drawing beside the value)  --wide
                   [data-state="plan|stale|unknown"]
@@ -3832,7 +3832,7 @@
          .wp-anchor > button.wp-vital__main [aria-expanded] [aria-controls]
              .wp-vital__label         icon + name
              .wp-vital__value         the figure + .wp-vital__unit
-             .wp-vital__flag          "plan" | icon + "Stale, 6 min" | icon + "Can't tell"
+             .wp-vital__flag          "plan" | icon + "Stale, 6 min" | icon + "Not known"
            + .wp-popover.wp-measure
          p.wp-vital__also             a second figure, plain ("1 h 31 at this speed")
          p.wp-vital__plan             against the plan, in words; [data-tone="mismatch"] only for a real difference */
@@ -4427,10 +4427,10 @@
   /* Panel: one graph or block with its title. "How measured" is a
      button in the head (a ghost button in a .wp-anchor with its
      .wp-measure popover), never text printed under a number.
-     section.wp-panel  [data-state="unknown"] (can't tell: dashed, quiet)
+     section.wp-panel  [data-state="unknown"] (not known: dashed, quiet)
        header.wp-panel__head > div (h2.wp-panel__title + p.wp-panel__sub)
                                + .wp-panel__tools
-       p.wp-panel__reason      icon + the plain reason (can't tell) */
+       p.wp-panel__reason      icon + the plain reason (not known) */
   .wp-panel { box-sizing: border-box; display: flex; flex-direction: column; gap: var(--space-3); min-width: 0; padding: var(--space-4) var(--space-5) var(--space-5); border: var(--border-width) solid var(--color-border-subtle); border-radius: var(--radius-xl); background: var(--color-surface-card); }
   .wp-panel__head { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--space-3); min-width: 0; }
   .wp-panel__title { display: flex; align-items: center; gap: var(--space-2); margin: 0; font-size: var(--type-body-lg-size); line-height: var(--type-body-lg-leading); font-weight: var(--weight-semibold); }
@@ -4568,7 +4568,7 @@
 
   /* Squares: the last approaches, one column each, the 1,000 ft gate
      over the 500 ft gate. Filled: stable. Hollow: not yet stable.
-     Dashed: can't tell (slew, replay, a gap, sim rate above 1).
+     Dashed: not judged (slew, replay, a gap, sim rate above 1).
      .wp-squares-wrap > .wp-squares__labels (span, span) + ol.wp-squares
        li.wp-squares__item [data-now] > span.wp-squares__sq [data-state] x 2
      --goal: one row (a focus goal's last flights) */
@@ -5257,7 +5257,7 @@
      (departure time, passengers, level, alternate, fuel), each a short
      label over its value, and one Change button that opens the values
      as a sheet. A value wayPoint leaves to a tool names it ("By
-     SimBrief"); a value it cannot read says "Can't tell".
+     SimBrief"); a value it cannot read says what is missing and why.
      section.wp-summary > dl.wp-summary__facts > div > dt + dd
                         + .wp-button (Change) */
   .wp-summary { box-sizing: border-box; display: flex; align-items: center; gap: var(--space-5); padding: var(--space-3) var(--space-4); border: var(--border-width) solid var(--color-border-subtle); border-radius: var(--radius-lg); background: var(--color-surface-card); }
