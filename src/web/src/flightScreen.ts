@@ -39,6 +39,8 @@ export interface AlsoRow {
   key: string; icon: string; label: string; value: string; note?: string; state?: 'stale' | 'plan' | 'unknown';
   /** A check: the value is its state word. */
   status?: 'ok' | 'waiting' | 'needs-you';
+  /** It is marked amber. */
+  warn?: boolean;
 }
 export interface AheadItem { icon: string; name: string; note: string; when?: string; min?: string; /** An ATC row, before the route's own. */ atc?: true }
 export type Section =

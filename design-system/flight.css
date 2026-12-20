@@ -490,6 +490,7 @@ button.ol-chip:hover { background: var(--color-surface-raised); }
 .wp-anchor > .ol-more__menu { left: auto; right: 0; width: max-content; max-width: calc(100vw - 2 * var(--space-4)); }
 .ol-more__menu[hidden] { display: none; }
 .ol-more__set { display: flex; align-items: center; justify-content: space-between; gap: var(--space-4); padding: var(--space-1) var(--space-1) var(--space-1) var(--space-3); font-size: var(--type-label-size); }
+.ol-more__no { margin: 0; padding: 0 var(--space-3) var(--space-1); }
 .ol-more__set > span:first-child { display: inline-flex; align-items: center; gap: var(--space-2); }
 .ol-more__set > span:first-child .wp-icon { width: var(--icon-size-sm); height: var(--icon-size-sm); color: var(--color-text-muted); }
 

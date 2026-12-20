@@ -1,6 +1,7 @@
 // The open leg of the flight screen, per stage: its title and line, its values, what its picture draws, and the rows of the
 // box beside it. From a snapshot alone. Every figure stands once on the page, names its source, and one that can't be read
 // says so. Nothing is drawn here.
+import { warningSay } from './brief.ts';
 import { screenStage, type AlsoRow, type Measure, type ScreenStage, type Text, type Vital } from './flightScreen.ts';
 import { FUEL_UNPROVEN } from './plan.ts';
 import type { AirportNetwork, AirportWeather, LoadItem, RoutePlace, Snapshot, StageId, Value } from './state.ts';
@@ -23,7 +24,9 @@ export type Instrument =
     /** Why the runway is the plan's, and whether the wind is the one at the ground. */
     note: string; surface: boolean }
   | { kind: 'climb'; nowFt: number | null; hereFt: number | null; topFt: number | null }
-  | { kind: 'route'; marks: RouteMark[]; end: RouteMark | null; wind: number | null }
+  | { kind: 'route'; marks: RouteMark[]; end: RouteMark | null; wind: number | null;
+    /** The stretch a warning covers, in miles ahead. */
+    warned: { fromNm: number; toNm: number } | null }
   | { kind: 'path'; nowFt: number | null; levels: { ident: string; nm: number; ft: number }[] };
 
 export interface OpenLeg {
@@ -31,6 +34,8 @@ export interface OpenLeg {
   /** The stage it draws: behind a question, the one the flight stopped in. */
   leg: StageId | 'unknown';
   title: string; icon: string; say: string | null;
+  /** What is said is a warning about the route. */
+  warn: 'storms' | 'turbulence' | null;
   values: Vital[];
   /** Under the values: which of them the plan gives, and since when. */
   group: string | null;
@@ -277,7 +282,7 @@ export function openLeg(s: Snapshot, lost: boolean): OpenLeg {
   // What stopped the flight says more than anything of the stage.
   const stopped = interrupted ? `This flight was interrupted at ${formatTime(interrupted.at)}.`
     : silent && leg !== 'onStand' ? `${kept ? 'The flight is kept, and ' : ''}wayPoint keeps listening for the sim.` : null;
-  const base = { stage, leg, title, icon, say: stopped, group: null, also };
+  const base = { stage, leg, title, icon, say: stopped, warn: null, group: null, also };
   const ahead = (place?.upcoming ?? []).filter((f) => !topIdents.includes(f.ident));
   const toGoIn = place?.toGoMinutes == null ? undefined : `in ${durationText(place.toGoMinutes * 60000)}`;
 
@@ -377,15 +382,18 @@ export function openLeg(s: Snapshot, lost: boolean): OpenLeg {
         source: "Plan route and the sim's position", stale, method: "Computed by wayPoint on the plan route: the distance between the plan's fixes from where you are.",
       }, place ? { plan: toGoIn, ...(stale && { state: 'stale', flag: staleFlag }) } : { plan: unplaced });
       const landingFuel = plan?.landingFuelKg == null ? undefined : `Landing fuel ${kg(plan.landingFuelKg)}`;
+      // Beside the title until it is passed; what stopped the flight comes first.
+      const warning = planless ? null : flight?.warning ?? null;
+      const warned = warning && marks.length + (end ? 1 : 0) > 0 ? { fromNm: warning.fromNm, toNm: warning.toNm } : null;
       return {
-        ...base,
+        ...base, ...(warning && !base.say && { say: warningSay(warning, gs), warn: warning.kind }),
         values: [
           ...(planless ? [] : [toGo]), altitude({ label: high ? 'Level' : 'Altitude', plan: planFt === null ? undefined : `plan ${level(planFt)}` }),
           ...(planless ? [groundSpeed()] : [planned('fuelHere', 'Plan fuel here', 'fuel', kilos(place?.planFuelHereKg), `The plan's fuel at the last fix passed. ${FUEL_UNPROVEN}`, landingFuel)]),
           aloft(),
         ],
         also: planless ? also.filter((r) => r.key !== 'groundSpeed') : also,
-        instrument: { view: { kind: 'route', marks, end, wind }, label: `${speed}${route}${wind === null ? '' : ` The wind comes ${roughly(simFrom!, track!)}.`}`, ias, faint: stale },
+        instrument: { view: { kind: 'route', marks, end, wind, warned }, label: `${speed}${warned ? `${warning!.text}. ` : ''}${route}${wind === null ? '' : ` The wind comes ${roughly(simFrom!, track!)}.`}`, ias, faint: stale },
       };
     }
     case 'descent': {

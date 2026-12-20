@@ -2,12 +2,13 @@ import { Fragment, useEffect, useRef, useState } from 'react';
 import { debriefText, type DebriefText } from '../debrief.ts';
 import { MUTE_LABELS } from '../insights.ts';
 import { firstFlight, noteText, scorePanel, touchdownSay } from '../score.ts';
-import type { Debrief, MuteTopic, Snapshot } from '../state.ts';
+import type { Brief, Debrief, MuteTopic, Snapshot } from '../state.ts';
 import { PopupsContext, usePopups } from '../usePopups.ts';
 import { usePageBanners } from '../useClosing.ts';
 import { formatNumber, formatTime, isOnline, scenarioName, type BannerText } from '../viewModel.ts';
 import { ApproachPanel } from './ApproachPanel.tsx';
 import { BarFrame } from './ActionBar.tsx';
+import { BriefLines } from './BriefBox.tsx';
 import { Banner } from './Banner.tsx';
 import { CoachNote } from './CoachNote.tsx';
 import { FirstFlight } from './FirstFlight.tsx';
@@ -57,6 +58,17 @@ export function Answer({ debrief }: { debrief: Debrief }) {
         </div>
       </dl>
       {told && <p className="wp-answer__coach"><Icon name={told.icon} /><span><b>{told.kicker}.</b> {told.line}</span></p>}
+    </div>
+  );
+}
+
+/** The flight in words. The landing stands above with its band, so its line is left out; as figures all of it stands on this page already. */
+function Summary({ summary }: { summary: Brief }) {
+  const lines = summary.lines.filter((l) => l.id !== 'landing');
+  return lines.length > 0 && (
+    <div className="ol-brief">
+      <ul aria-label="Flight summary"><BriefLines lines={lines} /></ul>
+      {summary.foot && <p className="ol-brief__foot">{summary.foot}</p>}
     </div>
   );
 }
@@ -343,6 +355,7 @@ export function DebriefScreen({ id, snapshot, lost, load, done, onClose, flyOn, 
                 {text && <div className="wp-panel__tools"><HowMeasured id="measure-times" title="Times" measure={text.times.measure} /></div>}
               </header>
               {debrief && <Answer debrief={debrief} />}
+              {debrief?.summary && !snapshot?.setup.briefFigures && <Summary summary={debrief.summary} />}
               {text && <Times times={text.times} />}
             </section>
             {debrief && text && <Panels debrief={debrief} text={text} probe={probe} onProbe={setProbe} onMute={(topic, forGood) => void muteIt(topic, forGood)}

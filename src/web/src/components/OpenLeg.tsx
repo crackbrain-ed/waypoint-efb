@@ -33,7 +33,7 @@ export function OpenLeg({ leg, band, callsign, route, type, letterAt, onDebrief 
       <div className="ol-open__head">
         {(callsign || route) && <span className="ol-open__id">{callsign && <b>{callsign}</b>}{route && ` ${route}`}</span>}
         <h2 className="ol-open__title"><Icon name={leg.icon} />{leg.title}</h2>
-        {leg.say && <p className="ol-open__say">{leg.say}</p>}
+        {leg.say && <p className="ol-open__say" data-warn={leg.warn ? '' : undefined}>{leg.warn && <Icon name={leg.warn === 'storms' ? 'storm' : 'turbulence'} />}{leg.say}</p>}
       </div>
       <div className="ol-values">
         <div className="ol-values__grid">

@@ -75,6 +75,7 @@ export const notDesigned: NotDesigned[] = [
   { frames: ['12 f4'], selector: '[aria-labelledby="landings-title"] .wp-chart__caption', kind: 'data', reason: 'Said when a landing cannot be told.' },
   { frames: ['12 f4', '12 f5'], selector: 'small[data-left]', kind: 'data', reason: 'Said when a value of the figure cannot be told.' },
   { frames: ['11 f1', '11 f1 cant-tell', '11 f1 plan', '11 f1 vatsim', '11 f8'], selector: '.wp-answer__band dd, .wp-answer__coach', kind: 'data', reason: 'The answer says what was measured: a figure, or Can\'t tell with its icon; the line to try only when there is one.' },
+  { frames: ['11 f1', '11 f1 plan', '11 f1 vatsim'], selector: '.ol-brief', kind: 'added', reason: 'The flight summary, drawn in 17 frame 14: it stands under the answer too.' },
   { frames: ['04 f36', '05 f1', '05 f7', '05 f8', '06 f1', '06 f15', '11 f3', '11 f3 cant-tell', '11 f3 scored'], selector: '.wp-vital__plan', kind: 'data', reason: 'A line that depends on what is known at that moment.' },
   { frames: ['04 f36', '05 f1', '05 f7', '05 f8', '06 f1', '11 f3', '11 f3 cant-tell', '11 f3 scored'], selector: '.wp-vital__flag', kind: 'data', reason: 'A line that depends on what is known at that moment.' },
   { frames: ['04 f36', '05 f1', '05 f7', '05 f8', '06 f1', '06 f15', '06 f16', '11 f3', '11 f3 cant-tell', '11 f3 scored'], selector: '.wp-vital__unit', kind: 'data', reason: 'A line that depends on what is known at that moment.' },

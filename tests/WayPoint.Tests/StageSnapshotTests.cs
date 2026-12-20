@@ -554,7 +554,7 @@ public sealed class StageSnapshotTests
         "vatsim-descent" => Airborne(2000),
         "vatsim-approach" => Airborne(2560),
         "vatsim-taxi-in" => Airborne(2700),
-        "vatsim-on-stand" => Airborne(2860),
+        "vatsim-on-stand" => Airborne(2500).Net("connected").On(2860).Net("connected"),
         "vatsim-disconnect" => Disconnecting(),
         "vatsim-debrief" => Disconnecting().Wait(15).Net("disconnected").Done(),
         "vamsys-book" => Vamsys(),
@@ -849,6 +849,57 @@ public sealed class StageSnapshotTests
         Assert.Equal(CommandResult.Ok, result);
         Assert.Equal(set is null ? 0 : Math.Min(lines, 40), view!.Flights);
         Matches("insights", name, JsonSerializer.SerializeToNode(view, Snapshot.Json)!);
+    }
+
+    private static string[] Brief(Drive drive) => drive.Snapshot.Flight!.Brief is not { } brief ? [] : [brief.Kind, .. brief.Lines.Select(l => $"{l.Before}{l.Strong}{l.Text}")];
+
+    [Fact]
+    public void Each_stage_has_its_brief_and_taxi_out_climb_and_cruise_have_none()
+    {
+        Assert.Equal(["flight", "arrival", "arrival", "summary"], new[] { "vatsim-ready", "vatsim-descent", "vatsim-approach", "vatsim-on-stand" }.Select(n => Brief(State(n))[0]));
+        foreach (var none in new[] { "vatsim-taxi-out", "vatsim-climb", "vatsim-cruise", "vatsim-taxi-in", "taxi-out" }) Assert.Empty(Brief(State(none)));
+    }
+
+    [Fact]
+    public void What_the_briefing_told_of_is_answered_after_landing_also_after_a_restart()
+    {
+        using var drive = Airborne(1600).Restart().Resume();
+        drive.On(2500).Net("connected");
+        drive.On(2860);
+        Assert.True(Brief(drive).Contains("No thunderstorms in the last ATIS. Light rain, gusts 22 kt."), string.Join(" | ", Brief(drive)));
+        Assert.Equal("Recorded flight, plan, last ATIS", drive.Snapshot.Flight!.Brief!.Foot);
+    }
+
+    [Fact]
+    public void Below_a_thousand_feet_the_arrival_brief_does_not_change_at_all()
+    {
+        using var drive = Airborne(2500).Net("connected");
+        var before = Brief(drive);
+        Assert.Contains(before, l => l.StartsWith("Runway 34", StringComparison.Ordinal));
+        drive.On(2640).Net("connected", atis: null);
+        Assert.Equal(FlightStage.Approach, drive.Snapshot.Stage.Id);
+        Assert.Equal(before, Brief(drive));
+    }
+
+    [Fact]
+    public void The_weather_to_come_is_asked_for_once_at_the_plan_and_once_at_the_top_of_descent()
+    {
+        using var drive = Vatsim();
+        Assert.Null(drive.Session.RealWeatherRequest(At(0)));
+        drive.Read("matching.json");
+        Assert.Null(drive.Session.RealWeatherRequest(At(5000)));
+        using var flown = Airborne(1900);
+        var due = flown.Session.RealWeatherRequest(At(1900))!;
+        Assert.True(due.AtDescent);
+        Assert.Equal(["XEXB"], due.Airports);
+        // Not read: tried again after five minutes, three times at most, and what was read before stays.
+        var nothing = new RealWeatherRead(null, null, false, At(1900));
+        flown.Session.ApplyRealWeather(due, nothing, At(1900));
+        Assert.Null(flown.Session.RealWeatherRequest(At(2100)));
+        flown.Session.ApplyRealWeather(flown.Session.RealWeatherRequest(At(2201))!, nothing, At(2201));
+        flown.Session.ApplyRealWeather(flown.Session.RealWeatherRequest(At(2502))!, nothing, At(2502));
+        Assert.Null(flown.Session.RealWeatherRequest(At(9000)));
+        Assert.StartsWith("Thunderstorms at times", Brief(flown)[1]);
     }
 
     internal static void Matches(string folder, string name, JsonNode node)

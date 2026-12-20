@@ -1927,6 +1927,13 @@
         "warn": false
       },
       {
+        "id": "storms",
+        "text": "No thunderstorms in the last ATIS. Light rain, gusts 22 kt.",
+        "before": null,
+        "strong": null,
+        "warn": false
+      },
+      {
         "id": "times",
         "text": "Off blocks on time. Block time as planned.",
         "before": null,
@@ -1935,7 +1942,7 @@
       }
     ],
     "rows": [],
-    "foot": "Recorded flight, plan"
+    "foot": "Recorded flight, plan, last ATIS"
   },
   "limits": {
     "pitchMinDeg": 0,

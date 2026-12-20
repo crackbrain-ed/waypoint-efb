@@ -171,6 +171,7 @@ function Route({ view, type }: { view: Of<'route'>; type: string | null }) {
   return (
     <>
       <line className="ol-g-plan" x1="118" y1="194" x2="118" y2="28" />
+      {view.warned && view.warned.fromNm < far && <line className="ol-g-warn" x1="118" y1={at(view.warned.fromNm)} x2="118" y2={at(Math.min(far, view.warned.toNm))} />}
       <g className="ol-a-slide">
         {shown.map((m) => (
           <g key={m.ident}>
