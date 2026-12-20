@@ -49,7 +49,8 @@ public static class ReportFacts
         Add("windows", "Windows", $"{windows.Major}.{windows.Minor}.{windows.Build}");
         Add("flight", "Flight", Flight(snapshot));
         Add("step", "Step", ask is null ? null : Step(ask));
-        Add("shown", "Shown", ask is null ? null : Said(ReportWords.Clean($"{ask.Title} | {ask.Line}")));
+        // "Start the rest" names the pilot's own apps; the step and the starting say what matters of it.
+        Add("shown", "Shown", ask is null or { Id: "startRest" } ? null : Said(ReportWords.Clean($"{ask.Title} | {ask.Line}", numbers: false)));
         var sim = snapshot.Sim;
         Add("sim", "Sim", $"{Word(sim.State)}, flight loaded {YesNo(sim.FlightLoaded)}, main menu {YesNo(sim.MainMenu)}, loading {YesNo(sim.Loading)}");
         Add("tools", "Tools", string.Join(", ", snapshot.Tools.Where(t => Tools.Parse(t.Id) is not null && ToolStates.Contains(t.State)).Select(t => $"{t.Id} {t.State}")));
@@ -107,7 +108,7 @@ public static class ReportFacts
     private static string? Entry(LogEntry entry)
     {
         // Cut after the cleaning: half a word could be another word.
-        var lines = entry.Lines.Take(1 + MaxMoreLines).Select(ReportWords.Clean).Select(l => l.Length > MaxLine ? l[..MaxLine] : l).ToList();
+        var lines = entry.Lines.Take(1 + MaxMoreLines).Select(l => ReportWords.Clean(l)).Select(l => l.Length > MaxLine ? l[..MaxLine] : l).ToList();
         return lines.All(ReportWords.SaysNothing) ? null : $"{entry.Time} {string.Join('\n', lines)}";
     }
 

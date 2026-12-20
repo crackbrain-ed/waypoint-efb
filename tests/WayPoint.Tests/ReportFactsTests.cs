@@ -68,6 +68,20 @@ public sealed class ReportFactsTests : IDisposable
     }
 
     [Fact]
+    public void What_is_shown_has_no_number_and_start_the_rest_is_not_shown()
+    {
+        var node = Node("vamsys-window-stopped.json");
+        var ask = node["flight"]!["asks"]!.AsArray().Single(a => (string?)a!["state"] == "current")!;
+        ask["title"] = "Make the plan";
+        ask["line"] = "Flight number is 48 on SimBrief's page, and wayPoint sent 482. Departure is 09:05Z.";
+        Assert.Equal("Make the plan | Flight number is … on SimBrief's page, and wayPoint sent …. Departure is ….", Text(From(Snap(node)), "shown"));
+        (ask["id"], ask["title"]) = ("startRest", "Start Sky Dolly");
+        var facts = From(Snap(node));
+        Assert.Null(Text(facts, "shown"));
+        Assert.StartsWith("startRest, current", Text(facts, "step"));
+    }
+
+    [Fact]
     public void A_value_outside_its_list_is_left_out()
     {
         var node = Node("vamsys-window-stopped.json");

@@ -56,6 +56,50 @@ public class ReportWordsTests
     [InlineData("status 503 failed ABC", "status 503 failed …")]
     public void A_number_beside_a_dropped_word_goes_too(string text, string cleaned) => Assert.Equal(cleaned, ReportWords.Clean(text));
 
+    /// <summary>An id or an address written apart.</summary>
+    [Theory]
+    [InlineData("account 198 765 4 refused", "account … refused")]
+    [InlineData("address 203 0 113 77 refused", "address … refused")]
+    [InlineData("address 203, 0 | 113 refused", "address … | … refused")]
+    [InlineData("between 12 and 34 feet, 5 6", "between 12 and 34 feet, 5 6")]
+    public void Three_numbers_in_a_row_go(string text, string cleaned) => Assert.Equal(cleaned, ReportWords.Clean(text));
+
+    [Theory]
+    [InlineData("Flight number is 48 on SimBrief's page, and wayPoint sent 482.", "Flight number is … on SimBrief's page, and wayPoint sent ….")]
+    [InlineData("Departure is 09:05Z, version 1.0.8 refused 0x80070005", "Departure is …, version … refused …")]
+    public void No_number_passes_where_none_may(string text, string cleaned) => Assert.Equal(cleaned, ReportWords.Clean(text, numbers: false));
+
+    [Theory]
+    [InlineData("System.203.0.113.77")]
+    [InlineData("System.1987654")]
+    [InlineData("WayPoint.3fb1c9e07a5d4288")]
+    [InlineData("WayPoint.App.Program.Main(QZKF,1234567)")]
+    [InlineData("WayPoint.App.Program.Main(QZKF)")]
+    [InlineData("WayPoint.App.QZK482V")]
+    [InlineData("QZK482VError")]
+    [InlineData("QZK482Exception")]
+    public void A_name_of_code_carries_nothing_else(string name) => Assert.Equal("…", ReportWords.Clean(name).TrimEnd(')'));
+
+    /// <summary>
+    /// Every method of wayPoint's own, generic, nested and local ones included, as a stack trace names it. The few plain
+    /// properties with "1000" in their name look like an id, and go.
+    /// </summary>
+    [Fact]
+    public void Every_frame_of_wayPoints_own_passes()
+    {
+        const System.Reflection.BindingFlags all = (System.Reflection.BindingFlags)62;
+        var frames = new[] { typeof(ReportWords).Assembly, typeof(WayPoint.App.FileLog).Assembly }.SelectMany(a => a.GetTypes())
+            // "<-ctor>": a trace names the constructor's lambda itself instead.
+            .Where(t => t.FullName!.StartsWith("WayPoint.", StringComparison.Ordinal) && !t.FullName.Contains('-'))
+            .SelectMany(t => t.GetMethods(all).Where(m => !m.Name.Contains("1000")).Select(m =>
+                $"{t.FullName!.Replace('+', '.')}.{m.Name}{(m.IsGenericMethod ? "[T]" : "")}({m.GetParameters().FirstOrDefault()?.ParameterType.Name}")).Distinct().ToList();
+        Assert.Contains(frames, f => f.Contains('|'));
+        Assert.Contains(frames, f => f.Contains('&'));
+        Assert.Contains(frames, f => f.Contains('`'));
+        Assert.Equal([], frames.Where(f => ReportWords.Clean(f) != f));
+        Assert.Equal("System.ComponentModel.Win32Exception: refused", ReportWords.Clean("System.ComponentModel.Win32Exception: refused"));
+    }
+
     /// <summary>Letters that only look like listed ones, and digits of other scripts.</summary>
     [Theory]
     [InlineData("fаiled")]
@@ -77,7 +121,7 @@ public class ReportWordsTests
     [InlineData("Connecting vPilot failed: TimeoutException", "Connecting vPilot failed: TimeoutException")]
     [InlineData("The vPilot plugin sent a line that can't be read: the link is dropped.", "The vPilot plugin sent … line that can't be read: the link is dropped.")]
     [InlineData("www.krellwyn.example: answered 503, held until 12:30Z", "…: answered 503, held until 12:30Z")]
-    [InlineData("The window stopped a move to another site (krellwyn.example) and said so.", "The window stopped … move to another site (…) and said so.")]
+    [InlineData("The window stopped a move to another site (krellwyn.example) and said so.", "The window stopped … move to another site (…) and … so.")]
     [InlineData("The window can't open: COMException 0x8007139F", "The window can't open: COMException 0x8007139F")]
     [InlineData("Updates: the published version was not given (404).", "Updates: the published version was not given (404).")]
     [InlineData("wayPoint's own window can't be used (RenderProcessExited): the page opens in your browser.", "wayPoint's own window can't be used (…): the page opens in your browser.")]
@@ -94,6 +138,6 @@ public class ReportWordsTests
     [Fact]
     public void No_word_of_the_list_is_one_the_list_must_not_have()
     {
-        foreach (var name in new[] { "mark", "violet", "volanta", "discord", "navmap", "Mark" }) Assert.Equal("…", ReportWords.Clean(name));
+        foreach (var name in new[] { "mark", "violet", "volanta", "discord", "navmap", "Mark", "Apple", "Facebook", "Google", "Steam", "said", "cut", "most" }) Assert.Equal("…", ReportWords.Clean(name));
     }
 }

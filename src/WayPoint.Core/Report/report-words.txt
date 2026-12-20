@@ -2,7 +2,6 @@ ATC
 Airplanes
 Airspeed
 Any2GSX
-Apple
 Asking
 Bearer
 Bringing
@@ -26,14 +25,12 @@ Do
 Enter
 Estimated
 Exception
-Facebook
 Fill
 Finds
 Flightradar24
 Forgot
 GSX
 GitHub
-Google
 Handling
 I'm
 I've
@@ -73,7 +70,6 @@ SimBrief
 SimBrief's
 Simulator
 Sky
-Steam
 Store
 Submit
 Surveillance
@@ -263,7 +259,6 @@ credits
 crosswind
 cruise
 current
-cut
 daily
 data
 day
@@ -530,7 +525,6 @@ moment
 mon
 monthly
 more
-most
 move
 moved
 moves
@@ -712,7 +706,6 @@ running
 runs
 runway
 runways
-said
 same
 samples
 sat

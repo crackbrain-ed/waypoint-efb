@@ -18,9 +18,11 @@ const KEPT = new Set(PRODUCTS.flatMap((name) => [name, `${name}'s`]));
 /** Read out of the list by hand. Each goes in any case. */
 const DROP = [
   // First names and surnames.
-  'amber', 'mark', 'reg', 'sun', 'tod', 'violet',
+  'amber', 'cut', 'mark', 'most', 'reg', 'said', 'sun', 'tod', 'violet',
   // Parts of airlines' names.
   'blue', 'green', 'universal',
+  // Companies a pilot's account may be with.
+  'apple', 'facebook', 'google', 'steam',
   // Programs the pilot may have added: a report counts them and does not name them.
   'discord', 'little', 'navmap', 'volanta',
 ];

@@ -53,6 +53,7 @@ public sealed class CrashLineTests : IDisposable
         Assert.Contains("Crashed: System.InvalidOperationException: example crash", after.Log);
         Assert.Contains("   at CrashCase.", after.Log);
         Assert.True(LastRun.Parse(after.Log).Crashed);
+        Assert.DoesNotContain("Went on", after.Log);
     }
 
     [Theory]
@@ -66,6 +67,9 @@ public sealed class CrashLineTests : IDisposable
         Assert.Equal((0, before.Said), (after.Code, after.Said));
         Assert.Contains("Crashed: System.InvalidOperationException", after.Log);
         Assert.EndsWith("Stopped.", after.Log.TrimEnd());
+        // Windows closing instead of the normal end: still no crash.
+        Assert.Contains("Went on after it.", after.Log);
+        Assert.False(LastRun.Parse(after.Log.Replace("Stopped.", "")).Crashed);
         Assert.False(LastRun.Parse(after.Log).Crashed);
     }
 

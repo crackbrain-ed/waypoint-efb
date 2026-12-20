@@ -44,12 +44,22 @@ public sealed class LastRunTests : IDisposable
     [InlineData("Reading VATSIM failed: IOException")]
     // The pilot went on after Windows Forms' question, and ended it later.
     [InlineData(Crash, "Stopped.")]
+    // The same, and then Windows closed.
+    [InlineData(Crash, "Went on after it.", "Reading VATSIM failed: IOException")]
     // A second start that was refused writes into the same log.
     [InlineData("wayPoint is running. Close it from the tray first, then start it with --reset.")]
     // The words inside another line are no crash.
     [InlineData("Notification (Example): Crashed: example")]
     public void Anything_else_is_no_crash(params string[] lines) =>
         Assert.False(Read(["Started at http://127.0.0.1:1/", .. lines]).Crashed);
+
+    [Theory]
+    // While starting, before that start's own "Started at".
+    [InlineData("Stopped.", "Airports: 3 from an example", Crash)]
+    // Went on after one, not after the next.
+    [InlineData(Crash, "Went on after it.", Crash)]
+    public void The_last_crash_counts_by_what_follows_it(params string[] lines) =>
+        Assert.True(Read(["Started at http://127.0.0.1:1/", .. lines]).Crashed);
 
     [Fact]
     public void A_log_that_is_missing_empty_or_without_a_start_says_no_crash()

@@ -11,10 +11,14 @@ public sealed record LogEntry(string Time, IReadOnlyList<string> Lines);
 /// run before this one; read later, it is this one.
 /// </summary>
 /// <param name="Crashed">
-/// Only when proven: a "Crashed:" line and no "Stopped.". A missing "Stopped." alone may be a power cut or Windows closing.
+/// Only when proven: a "Crashed:" line with neither "Stopped." nor the pilot's going on after it. One before this run's
+/// "Started at" stands behind the "Stopped." of the run before. A missing "Stopped." alone may be a power cut or Windows closing.
 /// </param>
 public sealed partial record LastRun(IReadOnlyList<LogEntry> Entries, bool Crashed)
 {
+    /// <summary>Follows a "Crashed:" line when the pilot pressed Continue.</summary>
+    public const string WentOn = "Went on after it.";
+
     [GeneratedRegex(@"^[0-9]{4}-[0-9]{2}-[0-9]{2}T([0-9]{2}:[0-9]{2}:[0-9]{2})Z (.*)\z", RegexOptions.CultureInvariant)]
     private static partial Regex Timed();
 
@@ -35,7 +39,7 @@ public sealed partial record LastRun(IReadOnlyList<LogEntry> Entries, bool Crash
             // What stands before the first time is the rest of an entry that was cut off.
             else if (entries.Count > 0 && line.Length > 0) lines.Add(line);
         }
-        return new(entries, started && entries.Any(e => e.Lines[0].StartsWith("Crashed:", StringComparison.Ordinal))
-            && !entries.Any(e => e.Lines[0] == "Stopped."));
+        var last = entries.Select(e => e.Lines[0]).LastOrDefault(l => l is "Stopped." or WentOn || l.StartsWith("Crashed:", StringComparison.Ordinal));
+        return new(entries, started && last is not (null or "Stopped." or WentOn));
     }
 }

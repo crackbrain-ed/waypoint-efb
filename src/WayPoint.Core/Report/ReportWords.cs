@@ -23,16 +23,26 @@ public static partial class ReportWords
     [GeneratedRegex(@"^([0-9]{1,3}|0x[0-9A-Fa-f]{8}|([01][0-9]|2[0-3]):[0-5][0-9]Z|[0-9]{1,2}(\.[0-9]{1,2}){2})\z", RegexOptions.CultureInvariant)]
     private static partial Regex Number();
 
-    [GeneratedRegex(@"^([A-Z][A-Za-z0-9]*(Exception|Error)|(WayPoint|System|Microsoft)\.[A-Za-z0-9._+`<>\[\](),$]+)\z", RegexOptions.CultureInvariant)]
+    [GeneratedRegex(@"^([A-Z][A-Za-z]*(Exception|Error)|Win32Exception)\z", RegexOptions.CultureInvariant)]
+    private static partial Regex ExceptionName();
+
+    // No name of code has a digit behind a dot or four in a row: an address or an id has.
+    [GeneratedRegex(@"^(?!.*(\.[0-9]|[0-9]{4}))(WayPoint|System|Microsoft)\.[A-Za-z0-9._+`<>\[\](),$&|]+\z", RegexOptions.CultureInvariant)]
     private static partial Regex CodeName();
+
+    /// <summary>A part of a name in capitals only, as a callsign or an airport is.</summary>
+    [GeneratedRegex("(?<![A-Za-z])[A-Z]{3,}(?![A-Za-z])", RegexOptions.CultureInvariant)]
+    private static partial Regex Capitals();
 
     [GeneratedRegex(@"^[A-Za-z][a-z']*\z", RegexOptions.CultureInvariant)]
     private static partial Regex Plain();
 
     /// <summary>The text with one space between its words; what may not pass is "…", and neighbours of that kind are one.</summary>
-    public static string Clean(string text)
+    /// <param name="numbers">False where a sentence names the flight's own numbers and times: then none passes.</param>
+    public static string Clean(string text, bool numbers = true)
     {
         var tokens = text.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries).Select(Cut).ToList();
+        DropRows(tokens, numbers ? 3 : 1);
         // A number beside a "…" may be the rest of what it stands for, as in a callsign written apart.
         DropNumbers(tokens, Enumerable.Range(0, tokens.Count));
         DropNumbers(tokens, Enumerable.Range(0, tokens.Count).Reverse());
@@ -47,6 +57,19 @@ public static partial class ReportWords
 
     /// <summary>Whether nothing but "…" and punctuation is left of a cleaned text.</summary>
     public static bool SaysNothing(string cleaned) => cleaned.All(c => c == Gone[0] || char.IsWhiteSpace(c) || Ends.Contains(c));
+
+    /// <summary>So many numbers in a row may be an id or an address written apart.</summary>
+    private static void DropRows(List<Token> tokens, int length)
+    {
+        List<int> row = [];
+        for (var i = 0; i <= tokens.Count; i++)
+        {
+            if (i < tokens.Count && tokens[i].Kind == Kind.Punctuation) continue;
+            if (i < tokens.Count && tokens[i].Kind == Kind.Number) { row.Add(i); continue; }
+            if (row.Count >= length) foreach (var at in row) tokens[at] = tokens[at] with { Kind = Kind.Gone };
+            row.Clear();
+        }
+    }
 
     private static void DropNumbers(List<Token> tokens, IEnumerable<int> order)
     {
@@ -69,7 +92,8 @@ public static partial class ReportWords
     }
 
     private static bool Passes(string word) =>
-        Listed.Contains(word) || (Plain().IsMatch(word) && Listed.Contains(word.ToLowerInvariant())) || CodeName().IsMatch(word);
+        Listed.Contains(word) || (Plain().IsMatch(word) && Listed.Contains(word.ToLowerInvariant())) || ExceptionName().IsMatch(word)
+        || (CodeName().IsMatch(word) && Capitals().Matches(word).All(m => Listed.Contains(m.Value)));
 
     private static HashSet<string> Read()
     {

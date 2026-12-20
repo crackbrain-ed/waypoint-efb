@@ -1,3 +1,5 @@
+using WayPoint.Core.Report;
+
 namespace WayPoint.App;
 
 /// <summary>Writes a crash into the log and changes nothing else: what the pilot sees and how the program ends stay as they were.</summary>
@@ -6,18 +8,19 @@ internal static class CrashLine
     /// <summary>Called on the thread of the windows, as Windows Forms keeps its handler per thread.</summary>
     public static void Watch(Action<string> log)
     {
-        AppDomain.CurrentDomain.UnhandledException += (_, e) => Write(log, e.ExceptionObject);
+        AppDomain.CurrentDomain.UnhandledException += (_, e) => Try(() => log($"Crashed: {e.ExceptionObject}"));
         // An exception on the windows' thread never gets there: Windows Forms catches it and asks the pilot.
         Application.ThreadException += (_, e) =>
         {
-            Write(log, e.Exception);
+            Try(() => log($"Crashed: {e.Exception}"));
             Ask(e.Exception);
+            Try(() => log(LastRun.WentOn));
         };
     }
 
     /// <summary>
     /// What Windows Forms does while nobody handles the exception: its own dialog, then Continue goes on and Quit ends the
-    /// program at once. After Quit no "Stopped." follows in the log, after Continue and a normal end it does.
+    /// program at once, so this returns after Continue only.
     /// </summary>
     private static void Ask(Exception exception)
     {
@@ -27,10 +30,10 @@ internal static class CrashLine
         Environment.Exit(0);
     }
 
-    private static void Write(Action<string> log, object exception)
+    private static void Try(Action write)
     {
         // Whatever goes wrong here must not stand in the place of the crash.
-        try { log($"Crashed: {exception}"); }
+        try { write(); }
         catch (Exception) { }
     }
 }
