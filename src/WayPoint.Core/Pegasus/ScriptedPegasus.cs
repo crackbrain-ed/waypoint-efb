@@ -10,7 +10,7 @@ namespace WayPoint.Core.Pegasus;
 public sealed class PegasusScript(string path, Func<TimeSpan> elapsed, PegasusNames names, TimeProvider? clock = null)
     : IPegasusLog, IPegasusReport, IPegasusWindow
 {
-    public static IReadOnlyList<string> Names { get; } = ["example", "handled", "send-fails", "tray", "question", "other-booking", "no-sim", "no-flight-view", "listed"];
+    public static IReadOnlyList<string> Names { get; } = ["example", "handled", "send-fails", "tray", "question", "other-booking", "no-sim", "no-flight-view", "listed", "beta", "pilot-first"];
 
     private sealed record Entry(double At, string? Line, string? Window, string? On, double After);
 
@@ -120,6 +120,13 @@ public sealed class PegasusScript(string path, Func<TimeSpan> elapsed, PegasusNa
                 Button(PegasusControl.Continue, ControlState.Enabled);
                 look = look with { View = PegasusView.Notice, NotLoggedIn = true };
                 break;
+            // As the beta's notice reads: a named button more, and the unnamed ones of its links.
+            case "noticeBeta":
+                Button(PegasusControl.Continue, ControlState.Enabled);
+                look = look with { View = PegasusView.Notice, NotLoggedIn = true, OtherButtons = 1, UnnamedButtons = 9 };
+                break;
+            case "loading": look = look with { View = PegasusView.Other }; break;
+            case "signIn": look = look with { View = PegasusView.Other, NotLoggedIn = true }; break;
             case "noFlight" or "selectStays":
                 Button(PegasusControl.Refresh, ControlState.Enabled);
                 look = look with { View = PegasusView.Select, NoFlight = true, NoBookings = true };

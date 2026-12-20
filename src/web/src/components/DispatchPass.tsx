@@ -69,7 +69,7 @@ export function DispatchPass({ snapshot, onStop, busy = false, post, loadEvents 
   const needs = steps.find((s) => s.state === 'needs');
   const twin = twinLine(flight.twin);
   const callsign = values?.callsign?.value ?? flight.plan?.callsign ?? null;
-  const title = done === steps.length ? 'Dispatched. Every step is done.'
+  const title = done === steps.length ? flight.pegasusNotStarted ?? 'Dispatched. Every step is done.'
     : needs ? `${needs.name} needs you: see ${needs.id === 'start' && runHalted(flight.starting) && !flight.starting?.missing.length ? 'Starting your apps' : 'the ask above'}`
       : `Step ${steps.indexOf(current!) + 1} of ${steps.length}: ${current!.id === 'start' && current!.state === 'waiting' && flight.starting ? current!.tool : doing[current!.id]}`;
   const narrow = useNarrow();

@@ -392,5 +392,9 @@ export const views = [
   ['fly-events-none', events({ at: 'ready', readAt: '2026-01-10T10:02:00Z', events: [] })],
   ['fly-events-signed-out', events({ at: 'signedOut', readAt: null, events: [] })],
   ['fly-events-failed', events({ at: 'noAnswer', readAt: '2026-01-10T09:02:00Z', events: [invented] }, 'noAnswer')],
+  // The plane in the height strip: the booked type's own shape, a general one, and today's for a type nobody knows.
+  ...[['climb-a320', 'plan-climb.json', 'A320', '[transform*="scale"]'], ['approach-turboprop', 'plan-approach.json', 'C208', '[transform*="scale"]'],
+    ['cruise-unknown-type', 'plan-cruise.json', 'ZZZZ', '[transform="rotate(0)"]']].map(([name, file, type, as]) => [`flight-${name}`,
+    fed(file, `.wp-profile__aircraft > g${as}`, (s) => ({ ...s, flight: { ...s.flight, values: { ...s.flight.values, aircraftType: { value: type, source: 'plan', reason: null } } } }))]),
 ];
 export const chosen = (only) => views.filter(([name]) => !only || only.some((o) => name === o || name.startsWith(`${o}-`)));

@@ -30,7 +30,8 @@ public static class PegasusShapes
 
     private static bool Enabled(ControlState s) => s is ControlState.Enabled or ControlState.Disabled;
 
-    public static bool NoticePage(PegasusLook look) => Known(look) && look is { View: PegasusView.Notice, NotLoggedIn: true, Cancels: 0 }
+    /// <summary>The notice shows before the pilot is signed in. Its text, links and other buttons change with every version, so they don't count.</summary>
+    public static bool NoticePage(PegasusLook look) => Plain(look) && look is { View: PegasusView.Notice, NotLoggedIn: true, Cancels: 0 }
         && look.Control(PegasusControl.Continue) == ControlState.Enabled;
 
     public static bool SelectEmptyPage(PegasusLook look) => Known(look) && look is { View: PegasusView.Select, NoFlight: true, NoBookings: true }

@@ -96,6 +96,8 @@ public sealed class PegasusShapesTests
     public void The_four_prepare_pages()
     {
         Assert.True(PegasusShapes.NoticePage(Looks.Notice));
+        // What else the notice holds changes with every version.
+        Assert.True(PegasusShapes.NoticePage(Looks.Notice with { OtherButtons = 1, UnnamedButtons = 9 }));
         Assert.True(PegasusShapes.SelectEmptyPage(Looks.Empty));
         Assert.True(PegasusShapes.SelectListedPage(Looks.Card()));
         Assert.True(PegasusShapes.SelectListedPage(Looks.Card(refresh: ControlState.Disabled)));
@@ -107,7 +109,8 @@ public sealed class PegasusShapesTests
         Assert.False(PegasusShapes.FlightShown(Looks.Empty));
         foreach (var off in new[]
         {
-            Looks.Notice with { OtherButtons = 1 }, Looks.Notice with { Cancels = 1 }, Looks.Notice with { NotLoggedIn = false },
+            Looks.Notice with { Controls = new Dictionary<PegasusControl, ControlState> { [PegasusControl.Continue] = ControlState.Several } },
+            Looks.Notice with { Controls = new Dictionary<PegasusControl, ControlState>() }, Looks.Notice with { Cancels = 1 }, Looks.Notice with { NotLoggedIn = false },
             Looks.Notice with { View = PegasusView.Other }, Looks.Notice with { Question = true },
         }) Assert.False(PegasusShapes.NoticePage(off));
         foreach (var off in new[]

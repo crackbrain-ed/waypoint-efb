@@ -237,7 +237,8 @@ export const notDesigned: NotDesigned[] = [
   { frames: ['11 f3 plan'], selector: '.wp-vital__plan', kind: 'data', reason: 'A line that depends on what is known at that moment.' },
   // SimBrief and VATSIM.
   // The planning ask of 15 Dec: two presses named in its line instead of "One press.", and the registration as a fact.
-  { frames: ['04 f20 vamsys'], selector: '.wp-ask__actions > [hidden]', kind: 'omitted', reason: 'The frame draws the swap pair hidden: Open Pegasus again and Done show after the press, which the page does in its state.' },
+  { frames: ['04 f20 vamsys'], selector: '.wp-ask__actions > [hidden]', kind: 'omitted', reason: 'The frame draws the swap pair hidden: after the press Done becomes the filled one, which the page does in its state.' },
+  { frames: ['04 f20 vamsys'], selector: '.wp-ask__actions > .wp-button:nth-last-child(2)', kind: 'added', reason: 'The line names Done for a flight that tracks already, so Done is there before Open Pegasus is pressed.' },
   { frames: ['04 f32 vatsim', '04 f32 values', '04 f35 plan', '04 f35 values', '04 f35 picked'], selector: '.wp-ask__once', kind: 'omitted', reason: 'Owner, 15 Dec: the line names the two presses, Open SimBrief and Generate in SimBrief; it does not say "One press".' },
   { frames: ['04 f32 vatsim', '04 f32 values', '04 f35 plan', '04 f35 values', '04 f35 picked'], selector: '.wp-ask__fact:nth-of-type(4)', kind: 'added', reason: 'Owner, 15 Dec: the registration is passed on, so the ask lists it as a fact (Reg).' },
   { frames: ['04 f11 vatsim'], selector: '.wp-differ__actions > button:first-of-type', kind: 'omitted', reason: 'There is no airline site in this scenario.' },
@@ -272,8 +273,6 @@ export const needsFrame: { what: string; reason: string }[] = [
   { what: 'The account and apps sheets opened from Flows', reason: 'Placed without a frame, owner to confirm.' },
   { what: 'The countdown line "Completing your flight in Pegasus"', reason: 'Placed without a frame, owner to confirm.' },
   { what: 'The countdown line "Sending your report in Pegasus"', reason: 'Placed without a frame, owner to confirm.' },
-  { what: 'The notes in the Pegasus asks', reason: 'Placed without a frame, owner to confirm.' },
-  { what: 'The "Send your report in Pegasus" ask', reason: 'Placed without a frame, owner to confirm.' },
   { what: 'The aircraft warning line inside the plan section', reason: 'Placed without a frame, owner to confirm.' },
   { what: 'Facts that copy when pressed', reason: 'Placed without a frame, owner to confirm.' },
   { what: 'The Settings page', reason: 'Placed without a frame, owner to confirm.' },

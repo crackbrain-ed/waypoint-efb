@@ -26,7 +26,7 @@ public sealed partial class FlightSession
     }
 
     private PegasusWords? PegasusSaid(string flightId) => !Settings.HandlePegasus ? null
-        : _handling?.FlightId == flightId ? _handling.Words : new(true, null, null, null, false);
+        : _handling?.FlightId == flightId ? _handling.Words : new(true, false);
 
     private PegasusFacts Facts(PlanFlow plan, DateTimeOffset now, bool screenSeen, bool? running, PegasusLook? look, PegasusLogFacts? logAtLook)
     {
@@ -55,7 +55,6 @@ public sealed partial class FlightSession
             RefreshAsk = plan.StateOf(AskId.RefreshPegasus) == "open",
             StartAsk = plan.StateOf(AskId.StartPegasus) == "open",
             CompleteAsk = plan.StateOf(AskId.CompletePegasus) == "open",
-            Destination = plan.Start.To,
         };
     }
 
@@ -125,6 +124,9 @@ public sealed partial class FlightSession
         && log.Tracked == proven.Tracked && log.Sent == proven.Sent;
 
     private PegasusCountdownView? PegasusView() => Handled()?.View;
+
+    /// <summary>What held or ended a Pegasus step, for the log: fixed words, nothing of the window.</summary>
+    public string? PegasusWhy() => Handled()?.Why;
 
     /// <summary>The pilot answered a Pegasus ask: that ask's steps end.</summary>
     private void PegasusAskAnswered(string flightId, AskId ask)

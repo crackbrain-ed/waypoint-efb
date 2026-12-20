@@ -173,6 +173,9 @@ public sealed record FlightView(
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public Starting.StartingView? Starting { get; init; }
     public IReadOnlyList<CheckView> Checks { get; init; } = [];
+    /// <summary>Said where "every step is done" would stand, while Pegasus's log shows no tracking.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? PegasusNotStarted { get; init; }
     public LoadingView? Loading { get; init; }
     /// <summary>Null for a flight that is not flown on the network.</summary>
     public Network.NetworkView? Network { get; init; }

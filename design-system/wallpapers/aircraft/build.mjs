@@ -22,6 +22,7 @@ const families = [
   ['^(AT[4-7]|DH8|DHC|SF34|SB20|JS[34]|B190|BE|C208|PC12|F27|F50|E120|L410|AN2|AN3|D228|D328|SW4|C130|A400)', 'generic-turboprop'],
   ['^(CRJ|E13|E14|E45|F70|F100|F28|B71|MD8|MD9|DC9|J328|T134|T154|GL|CL|C5|C6|C7|FA|LJ|E50|E55|H25)', 'generic-regional'],
   ['^(A34|A38|B74|IL86|IL96|A124|A225|B70|DC8|VC10)', 'generic-quad'],
-  ['^(A30|A31|A33|A35|B76|B77|B78|DC10|MD11|L101)', 'generic-widebody']];
+  ['^(A30|A31|A33|A35|B76|B77|B78|DC10|MD11|L101)', 'generic-widebody'],
+  ['^(B73|B72|BCS|C919|MC2|T204)', 'generic-narrowbody']];
 writeFileSync(`${here}types.json`, JSON.stringify({ units: 'drawings are in units of 0.1 m, nose to the right, origin at mid-length on the fuselage centreline', aircraft, icao, families, fallback: 'generic-narrowbody' }, null, 1).replace(/\n\s+(?=[^{}]*\})/g, ' ').replace(/\[\s+([-\d.]+),\s+([-\d.]+)\s+\]/g, '[$1, $2]') + '\n');
 console.log(Object.keys(aircraft).length + ' aircraft');
