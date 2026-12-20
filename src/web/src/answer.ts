@@ -81,6 +81,10 @@ export interface ListCalls {
   open?: () => Promise<Snapshot>;
   /** The events for Fly: the airline's own and VATSIM's. Left out, Fly shows none. */
   events?: () => Promise<EventsView>;
+  /** Reads the airline's events in vAMSYS: without `again` only where none are held, or old ones. */
+  readEvents?: (again: boolean) => Promise<unknown>;
+  /** Reads VATSIM's events now. */
+  readNetworkEvents?: () => Promise<unknown>;
   /** The SimBrief profiles of an aircraft. Left out, only SimBrief's default is sent. */
   profiles?: (type: string, registration: string) => Promise<ProfilesView>;
 }
@@ -93,6 +97,8 @@ export const listCalls: ListCalls = {
   choose: () => post<AirlineLists>('/api/airline/choose'),
   open: () => post<Snapshot>('/api/airline/open'),
   events: () => request<EventsView>('/api/events'),
+  readEvents: (again) => post<unknown>('/api/airline/events/read', { again }),
+  readNetworkEvents: () => post<unknown>('/api/events/read'),
   profiles: (type, registration) => request<ProfilesView>(`/api/simbrief/profiles?type=${encodeURIComponent(type)}&registration=${encodeURIComponent(registration)}`),
 };
 

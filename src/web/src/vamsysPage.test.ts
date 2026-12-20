@@ -290,6 +290,7 @@ test('no press is asked for while the booking may exist', () => {
     // What to type is handed over only where the pilot may still have to type it: not once it is booked.
     assert.equal(/Departure/.test(page.text('.wp-ask')), name === 'vamsys-window-stopped', name);
     assert.doesNotMatch(page.text('.wp-ask'), /Then press/);
+    page.unmount();
   }
 });
 

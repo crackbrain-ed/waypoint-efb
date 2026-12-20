@@ -265,16 +265,8 @@
 .fx-pass--flight { margin-bottom: var(--space-6); }
 
 
-/* ---------- events first (step 6m): the chips over the list, and the panel's link ---------- */
+/* ---------- events first (step 6m): the chips over the list ---------- */
 .fx-filters { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
-.fx-filters__open {
-  display: inline-flex; align-items: center; gap: var(--space-1); margin-left: auto;
-  min-height: var(--control-h-sm); padding: 0 var(--space-1);
-  border: 0; background: none; color: var(--color-accent-text);
-  font: inherit; font-size: var(--type-label-size); cursor: pointer;
-}
-.fx-filters__open:hover { text-decoration: underline; }
-.fx-filters__open .wp-icon { width: var(--icon-size-sm); height: var(--icon-size-sm); }
 /* ---------- phone: what is picked first, then the pass; Dispatch is in the strip at the foot ---------- */
 @media (max-width: 600px) {
   .fx-strip { margin-inline: calc(var(--space-3) * -1); padding-inline: var(--space-3); }
@@ -297,7 +289,7 @@
   .fx-acpick { width: calc(100vw - var(--space-8)); }
 }
 @media (max-width: 600px) {
-  .fx-filters .fx-chip, .fx-filters__open { min-height: var(--hit-min); }
+  .fx-filters .fx-chip { min-height: var(--hit-min); }
   .wp-pass-events { padding: 0 var(--space-4) var(--space-3); }
 }
 /* ---------- a tablet: the pass under the fields once the two do not fit side by side; the pass's words wrap ---------- */
