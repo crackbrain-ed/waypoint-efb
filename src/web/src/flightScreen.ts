@@ -366,7 +366,7 @@ export function flightScreen(s: Snapshot, lost: boolean, dismissed: ReadonlySet<
 
   // Nothing on stand is a live value.
   if (silent && stage !== 'onStand') {
-    const flightKept = stage !== 'prepare' && saving;
+    const flightKept = stage !== 'prepare' && s.recorder.state !== 'failed' && flight != null && flight.status !== 'completed';
     bar = { icon: 'stale', text: `Nothing to do yet. ${flightKept ? 'The flight is kept, and ' : ''}wayPoint keeps listening for the sim.` };
   }
 
@@ -374,7 +374,7 @@ export function flightScreen(s: Snapshot, lost: boolean, dismissed: ReadonlySet<
   if (!silent && flight?.quiet && (hasPlan(start?.scenario) || held) && askQueue(s, null).later.length > 0) {
     const text = stage === 'taxiOut' || stage === 'climb' ? 'From the take-off roll to 3,000 ft wayPoint raises nothing.'
       : stage === 'approach' ? 'wayPoint is quiet until you have left the runway.'
-        : stage === 'taxiIn' ? kept
+        : stage === 'taxiIn' ? ''
           : 'Below 3,000 ft wayPoint raises nothing until you have left the runway.';
     if (text) bar = { icon: bar.icon, text };
   }

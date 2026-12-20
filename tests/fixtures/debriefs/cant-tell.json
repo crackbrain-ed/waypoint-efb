@@ -444,6 +444,12 @@
     }
   ],
   "notes": [],
+  "words": {
+    "landing": null,
+    "stable": null,
+    "times": null,
+    "airTime": null
+  },
   "limits": {
     "pitchMinDeg": 0,
     "pitchMaxDeg": 10,
