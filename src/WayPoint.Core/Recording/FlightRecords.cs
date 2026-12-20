@@ -90,9 +90,10 @@ public sealed record StartRun(IReadOnlyList<StartMark> Tools, bool Held = false)
 /// <summary>States are stored as words; one that is not known reads as left, stopped.</summary>
 /// <param name="Tool">A tool's id, or the id of an app of the pilot's.</param>
 /// <param name="Name">Set for an app alone.</param>
+/// <param name="HasOptions">The app has start options. That it has them, never what they are. False in older files.</param>
 public sealed record StartMark(
     string Tool, string State, string? Why, DateTimeOffset? TriedAt, DateTimeOffset RaisedAt, DateTimeOffset? ClosedAt,
-    string? ClosedHow, string? Fact, string? Name = null, bool AfterSim = false);
+    string? ClosedHow, string? Fact, string? Name = null, bool AfterSim = false, bool HasOptions = false);
 
 /// <param name="Seq">The next stage seq at that moment: stage rows from it on came after the flying.</param>
 public sealed record FlownMark(int Segment, long Seq);

@@ -329,6 +329,7 @@ const appWhy = {
   missing: "wayPoint can't find its file.",
   refused: "Windows didn't start it.",
   cantTell: "wayPoint couldn't check it safely, so it didn't start it.",
+  badOptions: 'Start options can have up to 200 characters, on one line.',
 };
 
 /** The oldest notice about the pilot's apps. None with the socket lost: its buttons could not reach wayPoint. */

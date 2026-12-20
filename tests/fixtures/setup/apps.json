@@ -944,7 +944,8 @@
             "on": true,
             "moment": "beforeSim",
             "close": false,
-            "state": "notRunning"
+            "state": "notRunning",
+            "options": ""
           }
         ]
       }

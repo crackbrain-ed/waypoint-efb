@@ -201,12 +201,15 @@ test('every state of an app has one mark on the left and one word on the right',
   const said = (r: RowSays) => [r.icon, r.words];
   assert.deepEqual(said(row({ state: 'running' })), ['ok', 'Running']);
   assert.deepEqual(said(row({ state: 'wasRunning' })), ['ok', 'Already running']);
+  // With start options it may have ended since.
+  assert.deepEqual(said(row({ state: 'running', hasOptions: true })), ['ok', 'Started']);
   assert.deepEqual(said(row({ state: 'starting' })), ['loader', 'Starting']);
   assert.deepEqual(said(row({ state: 'withSim' })), ['hourglass', 'Starts with the sim']);
   assert.deepEqual(said(row({ state: 'cantTell' })), ['unknown', "Can't tell"]);
   assert.deepEqual(said(row({ state: 'left', why: 'gone' })), ['stopped', 'Closed']);
   assert.deepEqual(said(row({ state: 'left', why: 'off' })), ['stopped', 'Not started']);
   assert.deepEqual(said(row({ state: 'didntStart', why: 'noFile' })), ['failed', "Didn't start: wayPoint can't find its file"]);
+  assert.deepEqual(said(row({ state: 'didntStart', why: 'badOptions' })), ['failed', "Didn't start: start options can have up to 200 characters, on one line"]);
   assert.deepEqual(said(row({ state: 'didntStart' })), ['failed', "Didn't start"]);
   assert.deepEqual(said(row({ afterSim: true }, { sim: 'waiting' })), ['hourglass', 'Waiting for MSFS']);
   assert.deepEqual(said(row({})), ['hourglass', 'Waiting for MSFS 2024']);

@@ -5,7 +5,8 @@ namespace WayPoint.Core.Starting;
 
 /// <summary>One program of a flight's run: a tool, or an app of the pilot's.</summary>
 /// <param name="AfterSim">It starts once MSFS is ready.</param>
-public sealed record StartEntry(string Id, string Name, ToolId? Tool, bool AfterSim);
+/// <param name="HasOptions">An app of the pilot's with start options.</param>
+public sealed record StartEntry(string Id, string Name, ToolId? Tool, bool AfterSim, bool HasOptions = false);
 
 /// <summary>
 /// The one order in which a flight's programs start. It is a list of ids with MSFS among them: what stands before MSFS
@@ -81,7 +82,7 @@ public static class StartOrder
             {
                 if (has(tool)) entries.Add(new(order[i], ToolStarting.Name(tool), tool, i > sim));
             }
-            else if (apps.TryGetValue(order[i], out var app)) entries.Add(new(app.Id, app.Name, null, i > sim));
+            else if (apps.TryGetValue(order[i], out var app)) entries.Add(new(app.Id, app.Name, null, i > sim, StartOptions.Of(app) is { Length: > 0 }));
         }
         return entries;
     }

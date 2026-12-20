@@ -66,7 +66,7 @@ export function useSetup({ setup, postSetup }: SetupCalls, onAnswer?: (before: S
     const [step, body] = what;
     return postSetup(version, ...([step, { ...body, history: choice }] as SetupPost));
   };
-  const post = async (...what: SetupPost): Promise<SetupView | null> => {
+  const write = async (...what: SetupPost): Promise<SetupView | null> => {
     const version = held.current?.version;
     if (version === undefined) return null;
     const answered = (next: SetupView, refused: boolean) => {
@@ -84,9 +84,20 @@ export function useSetup({ setup, postSetup }: SetupCalls, onAnswer?: (before: S
       // A refused write can mean the page shows a setup the core has since read: it asks again.
       await setup().then((v) => answered(v, true), () => {});
       return null;
-    } finally {
-      setBusy(false);
     }
+  };
+  // One change at a time: one made while another is saved waits for it, and is sent with the version that one gave.
+  const last = useRef<Promise<SetupView | null> | null>(null);
+  const post = (...what: SetupPost): Promise<SetupView | null> => {
+    const next = () => write(...what);
+    const mine = last.current ? last.current.then(next, next) : next();
+    last.current = mine;
+    void mine.finally(() => {
+      if (last.current !== mine) return;
+      last.current = null;
+      setBusy(false);
+    });
+    return mine;
   };
   // A look for apps takes a while and writes nothing: the page stays usable, and only the apps are taken from its answer.
   const [looking, setLooking] = useState(false);
