@@ -42,6 +42,9 @@ public static class WebServer
 
         /// <summary>Settings › About › Restart to update, with what closes wayPoint; none in a test that leaves it out.</summary>
         public (WayPoint.Core.Updates.Updater Updater, Action Exit)? Updates { get; init; }
+
+        /// <summary>What a report to GitHub is made of; none in a test that leaves it out.</summary>
+        public ReportSource? Report { get; init; }
     }
 
     internal const string WhereItem = "wp-where";
@@ -277,6 +280,7 @@ public static class WebServer
         if (parts.Phone is { } phone) PhoneRoutes.Map(app, phone, pin, where);
         if (parts.Reset is { } reset) ResetRoutes(app, reset);
         if (parts.Updates is { } updates) UpdateRoutes(app, updates.Updater, updates.Exit);
+        if (parts.Report is { } report) ReportRoutes.Map(app, report, hub);
         app.Map("/ws", context => Socket(context, hub, pin, where, broadcastInterval, app.Lifetime.ApplicationStopping));
     }
 

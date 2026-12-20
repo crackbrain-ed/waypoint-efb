@@ -54,6 +54,9 @@ public class ReportWordsTests
     [InlineData("flight ABC: 123, failed", "flight …, failed")]
     [InlineData("flight 12:30Z ABC failed", "flight … failed")]
     [InlineData("status 503 failed ABC", "status 503 failed …")]
+    // "a" passes and parts nothing: it may belong to the callsign.
+    [InlineData("flight QZK A 482 failed", "flight … A … failed")]
+    [InlineData("flight 482 a QZK failed", "flight … a … failed")]
     public void A_number_beside_a_dropped_word_goes_too(string text, string cleaned) => Assert.Equal(cleaned, ReportWords.Clean(text));
 
     /// <summary>An id or an address written apart.</summary>
@@ -61,6 +64,7 @@ public class ReportWordsTests
     [InlineData("account 198 765 4 refused", "account … refused")]
     [InlineData("address 203 0 113 77 refused", "address … refused")]
     [InlineData("address 203, 0 | 113 refused", "address … | … refused")]
+    [InlineData("address 1 A 2 3 A 4 refused", "address … A … A … refused")]
     [InlineData("between 12 and 34 feet, 5 6", "between 12 and 34 feet, 5 6")]
     public void Three_numbers_in_a_row_go(string text, string cleaned) => Assert.Equal(cleaned, ReportWords.Clean(text));
 
@@ -119,13 +123,13 @@ public class ReportWordsTests
     [InlineData("The settings file can't be written: IOException", "The settings file can't be written: IOException")]
     [InlineData("VATSIM data: no answer for ATC", "VATSIM data: no answer for ATC")]
     [InlineData("Connecting vPilot failed: TimeoutException", "Connecting vPilot failed: TimeoutException")]
-    [InlineData("The vPilot plugin sent a line that can't be read: the link is dropped.", "The vPilot plugin sent … line that can't be read: the link is dropped.")]
+    [InlineData("The vPilot plugin sent a line that can't be read: the link is dropped.", "The vPilot plugin sent a line that can't be read: the link is dropped.")]
     [InlineData("www.krellwyn.example: answered 503, held until 12:30Z", "…: answered 503, held until 12:30Z")]
-    [InlineData("The window stopped a move to another site (krellwyn.example) and said so.", "The window stopped … move to another site (…) and … so.")]
+    [InlineData("The window stopped a move to another site (krellwyn.example) and said so.", "The window stopped a move to another site (…) and … so.")]
     [InlineData("The window can't open: COMException 0x8007139F", "The window can't open: COMException 0x8007139F")]
     [InlineData("Updates: the published version was not given (404).", "Updates: the published version was not given (404).")]
     [InlineData("wayPoint's own window can't be used (RenderProcessExited): the page opens in your browser.", "wayPoint's own window can't be used (…): the page opens in your browser.")]
-    [InlineData("A wallpaper file can't be read: UnauthorizedAccessException", "… wallpaper file can't be read: UnauthorizedAccessException")]
+    [InlineData("A wallpaper file can't be read: UnauthorizedAccessException", "A wallpaper file can't be read: UnauthorizedAccessException")]
     public void A_log_line_stays_readable(string line, string cleaned) => Assert.Equal(cleaned, ReportWords.Clean(line));
 
     [Fact]

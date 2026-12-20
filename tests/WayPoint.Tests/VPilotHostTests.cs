@@ -182,6 +182,8 @@ public sealed class VPilotHostTests
         Assert.Equal(("current", "Disconnecting XAMPLE1"), (Text(ask, "state"), Text(ask, "title")));
         // The feed shows nobody: the plugin's word decides while it counts.
         await run.Feed();
+        // A turn of the program's own between the feed and the next sample takes the countdown back, and the one after it starts it again.
+        await run.Counting("disconnect");
         Assert.Equal("current", Text(await run.Ask("disconnect"), "state"));
         Assert.Empty(run.VPilot.Sent);
         await run.Turns(6);
@@ -207,6 +209,8 @@ public sealed class VPilotHostTests
         await run.Host.Ok($"/api/flights/{run.Id}/vpilot/stop", new { round = (await run.Round("connect"))!.Value });
         run.VPilot.Say(new VPilotState.Connected("XAMPLE1", "XTWN"));
         run.Vatsim.Connected = run.Vatsim.Filed;
+        // The program's own look at VATSIM may come at any moment: it gets no answer until the pilot is back.
+        run.Vatsim.Silent = true;
         await run.Sim(1450);
         await run.Turns(1);
         var state = async () => (await run.Host.State()).GetProperty("flight");
@@ -228,8 +232,10 @@ public sealed class VPilotHostTests
         Assert.Equal([new VPilotCommand(false)], run.VPilot.Sent);
 
         // Nobody online here: the one press connects, once a feed is read.
-        run.Vatsim.Connected = null;
+        (run.Vatsim.Connected, run.Vatsim.Silent) = (null, false);
         await run.Host.Ok($"/api/flights/{run.Id}/away/back");
+        // On for longer than the pace: a look after the press is due whenever the last one was.
+        await run.Sim(1470);
         await run.Host.PollNetwork();
         await run.Turns(1);
         await Until(() => Task.FromResult(run.VPilot.State is VPilotState.Connected));

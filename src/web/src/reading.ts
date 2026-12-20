@@ -18,6 +18,7 @@ const sentences = {
   update: () => 'Checking for a new version…',
   programs: () => 'Looking for programs on your PC…',
   apps: () => 'Looking for your apps…',
+  report: () => 'Reading the details…',
 };
 export type ReadingId = keyof typeof sentences;
 

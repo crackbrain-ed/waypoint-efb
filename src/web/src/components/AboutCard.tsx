@@ -1,7 +1,8 @@
-import { useState } from 'react';
+import { useContext, useState } from 'react';
 import { postUpdate, type UpdatePress } from '../answer.ts';
 import type { UpdateView } from '../state.ts';
 import { DOWNLOAD, updateWords } from '../update.ts';
+import { ReportContext } from '../useReport.ts';
 import { formatTime } from '../viewModel.ts';
 import { Icon } from './Icon.tsx';
 import { wordsOf } from './PinFields.tsx';
@@ -13,7 +14,6 @@ const links: [string, string][] = [
   ['Source code on GitHub', REPO],
   ['What is new in each release', `${REPO}/releases`],
   ['Licences of what wayPoint ships', `${REPO}/blob/main/THIRD-PARTY-NOTICES.md`],
-  ['Report a problem', `${REPO}/issues`],
   ['The wayPoint page', 'https://crackbrain-ed.github.io/waypoint-efb/'],
 ];
 
@@ -69,6 +69,7 @@ function UpdateRow({ update, flying, onDevice, press }: { update: UpdateView; fl
 export function AboutCard({ update, flying = false, onDevice = false, press = postUpdate }: {
   update?: UpdateView; flying?: boolean; onDevice?: boolean; press?: (what: UpdatePress) => Promise<unknown>;
 }) {
+  const { open } = useContext(ReportContext);
   return (
     <section className="wp-card wp-about" aria-label="About wayPoint">
       <div className="wp-about__head">
@@ -79,6 +80,10 @@ export function AboutCard({ update, flying = false, onDevice = false, press = po
         </div>
       </div>
       {update && <UpdateRow update={update} flying={flying} onDevice={onDevice} press={press} />}
+      <div className="wp-about__update">
+        <button type="button" className="wp-button wp-button--sm" onClick={() => open('problem')}>Report a problem</button>
+        <button type="button" className="wp-button wp-button--sm" onClick={() => open('idea')}>Suggest an improvement</button>
+      </div>
       <ul className="wp-about__links">
         {links.map(([words, url]) => (
           <li key={url}><a href={url} target="_blank" rel="noreferrer"><Icon name="external" />{words}</a></li>

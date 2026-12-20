@@ -52,7 +52,7 @@ const about: Record<(typeof tabs)[number][0], string> = {
   notifications: 'Which Windows notifications wayPoint sends.',
   pin: 'Open wayPoint on a phone or tablet on your Wi-Fi.',
   general: 'Start wayPoint again from the beginning.',
-  about: 'The version, the source code and whose data wayPoint uses.',
+  about: 'The version, the source code, whose data wayPoint uses, and where to report a problem.',
 };
 type Tab = (typeof tabs)[number][0];
 

@@ -51,7 +51,10 @@ internal sealed class Host : IAsyncDisposable
         (_folder, _ownsFolder) = (folder ?? new TempFolder(), folder is null);
         _store = store?.Invoke(_folder) ?? FlightStore.Open(_folder.Db);
         HistoryFlights.Seed(_store, Path.Combine(AppContext.BaseDirectory, "fixtures", "example-flight-approach.jsonl"), history, Note);
-        var hub = new SnapshotHub();
+        // As the program does: the run before is read from the log's end as it was before this start.
+        var log = new FileLog(_folder.Path);
+        var before = WayPoint.Core.Report.LastRun.Parse(log.Tail());
+        var hub = new SnapshotHub { CrashedLastTime = before.Crashed };
         var options = new AppOptions { Port = 0, Sim = SimSourceKind.Replay, Fixture = ExamplePath, Data = _folder.Path, PlanPage = planPage, BookPage = bookPage, VatsimHistory = vatsimHistory };
         var services = Services.Build(options, Example(), Note, source, post, pages, filingClock);
         // A test turns on what it is about; a test with its own settings file keeps it.
@@ -104,6 +107,7 @@ internal sealed class Host : IAsyncDisposable
         {
             Events = new EventsService(new WayPoint.Core.Events.NetworkEventsCache(events ?? services.NetworkEvents!, TimeProvider.System, null), null, services.Places, _worker,
                 source.Clock.GetUtcNow, TimeProvider.System, Note, outside),
+            Report = new("1.0.8", true, before, () => log.Tail()),
         };
         _web = WebServer.Build(options, parts);
     }
@@ -246,7 +250,14 @@ internal sealed class Host : IAsyncDisposable
         return host;
     }
 
-    public async Task<JsonElement> State() => await Http.GetFromJsonAsync<JsonElement>("/api/state");
+    /// <summary>The state the pages have. A press is answered just before its state goes out, so that one is waited for.</summary>
+    public async Task<JsonElement> State()
+    {
+        try { await _worker.Command((_, _) => true).WaitAsync(TimeSpan.FromSeconds(10)); }
+        // The worker is stopped: its last state stands.
+        catch (OperationCanceledException) { }
+        return await Http.GetFromJsonAsync<JsonElement>("/api/state");
+    }
 
     public async Task<ClientWebSocket> Socket(string? origin = null)
     {

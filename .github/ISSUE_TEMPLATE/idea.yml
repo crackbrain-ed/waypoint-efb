@@ -1,0 +1,16 @@
+# wayPoint's "Suggest an improvement" fills these fields in by their ids (src/web/src/report.ts). Never rename an id or
+# this file: versions that are already out there use them.
+name: An idea
+description: Something wayPoint should do or do better.
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: wanted
+    attributes:
+      label: What you would like
+    validations:
+      required: true
+  - type: textarea
+    id: details
+    attributes:
+      label: Details
