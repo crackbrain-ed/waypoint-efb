@@ -549,7 +549,7 @@ export function StartScreen({ snapshot, lost, start, signIn, checkSessions, chec
 }) {
   const fly = useFly({ snapshot, lost, start, signIn, checkSessions, checkPlan, lists: listCalls, draft, change });
   const {
-    go, setup, offer, scenario, kind, airline, online, lacks, identity, vamsysOut, row, fleet, fleetEntry, lastFlown, plan, airframe, typed, fields,
+    go, setup, offer, scenario, kind, airline, online, lacks, identity, vamsysOut, row, fleet, fleetReads, fleetRefused, fleetEntry, lastFlown, plan, airframe, typed, fields,
     typedType, byPlan, from, to, same, registration, type, callsign, departure, hhmm, chosen, missingSlot, bar, signedOut, disabled, busy, send, sign, wrong,
     open, setOpen, setAirline, setSimBrief, setTyped, openAircraft, events, eventAirport, eventsOpen, setEventsOpen, allEvents, setAllEvents,
     served, lists, profiles,
@@ -610,9 +610,8 @@ export function StartScreen({ snapshot, lost, start, signIn, checkSessions, chec
   const byWords = figures && airline && (figures.passengers || figures.level)
     ? [figures.passengers && `${figures.passengers} pax`, level(figures.level)].filter(Boolean).join(' · ') : 'Load, level, fuel';
   // Asked for and refused: what was said stands there, not the sign.
-  const fleetReads = fleet?.at === 'reading' || (airline && !!row && !fleet && !lists.problem);
-  const fleetSays = fleetReads ? readingWords('aircraft') : airline && row && !fleet ? lists.problem
-    : fleet?.at === 'limited' ? lists.view?.limit ?? null : fleet && listWords[fleet.at] && fleet.at !== 'ready' ? listWords[fleet.at]! : null;
+  const fleetSays = fleetReads ? readingWords('aircraft')
+    : fleetRefused ?? (fleet?.at === 'limited' ? lists.view?.limit ?? null : fleet && listWords[fleet.at] && fleet.at !== 'ready' ? listWords[fleet.at]! : null);
   const head = airline ? (row ? { code: row.callsign ?? CANT_TELL, line: rowAirline(row, identity) } : fly.listed ? { code: 'Airline flight', line: 'none picked' } : { code: 'vAMSYS flight', line: 'picked in vAMSYS' })
     : kind === 'free' ? { code: 'Free flight', line: 'no plan' }
       : plan ? { code: callsign || 'No callsign', line: "the plan's callsign" }
@@ -712,7 +711,7 @@ export function StartScreen({ snapshot, lost, start, signIn, checkSessions, chec
                       {fly.otherAirline && <p className="fx-fact__note" role="status">{fly.otherAirline}</p>}
                       {open === 'aircraft' && !byPlan && (
                         <AircraftList label={`Aircraft for ${airline ? row?.callsign ?? 'this flight' : 'your flight'}`} groups={groups}
-                          chosen={registration} reads={airline && fleetReads} says={airline ? fleetSays : null}
+                          chosen={registration} reads={fleetReads} says={airline ? fleetSays : null}
                           note={airline ? `The aircraft ${row ? rowAirline(row, identity) : airlineName(identity)} allows on ${row?.callsign ?? 'this flight'}. One pick sets registration and type.`
                             : 'Your sim’s liveries and your SimBrief airframes. One pick sets registration and type.'}
                           pick={(c) => {
@@ -726,11 +725,11 @@ export function StartScreen({ snapshot, lost, start, signIn, checkSessions, chec
                             }
                             if (airline || !(offer?.aircraft.find((a) => a.registration === c.registration)?.typeFrom !== 'found' && !c.airframe)) setOpen(null);
                           }}>
-                          {airline && row && fleet && (fleet.at === 'signedOut' ? (
+                          {airline && row && !fleetReads && (fleet?.at === 'signedOut' ? (
                             <button type="button" className="wp-button wp-button--sm" onClick={() => sign('vamsys')}>Sign in</button>
-                          ) : fleet.at === 'chooseAirline' || fleet.at === 'robotCheck' ? (
+                          ) : fleet?.at === 'chooseAirline' || fleet?.at === 'robotCheck' ? (
                             <button type="button" className="wp-button wp-button--sm" onClick={lists.show}>Open the window</button>
-                          ) : fleet.at !== 'ready' && fleet.at !== 'reading' && (
+                          ) : (fleetRefused || fleet?.at !== 'ready') && (
                             <button type="button" className="wp-button wp-button--sm" onClick={() => lists.aircraft(row)}>Read again</button>
                           ))}
                           {!airline && (

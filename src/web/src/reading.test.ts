@@ -109,6 +109,30 @@ test("a flight's aircraft: the sign until they are there, and what was said when
   refused.unmount();
 });
 
+test("a refused aircraft read stays refused when the list is read again by itself, and has a press that asks once more", async () => {
+  let held: AirlineLists = { ...ready, fleet: null, version: 'one' };
+  let answer: () => Promise<AirlineLists> = async () => { throw new Error('The list was read again. Pick the flight once more.'); };
+  const { page, snapshot } = await fly({ view: async () => held, read: async () => held, aircraft: () => answer() });
+  page.click(page.find('.fx-list [role="radio"]'));
+  await tick();
+  if (page.all('#fly-aircraft-list').length === 0) page.click(page.find('[aria-controls="fly-aircraft-list"]'));
+  await tick();
+  held = { ...held, version: 'two' };
+  page.update({ ...structuredClone(snapshot), lists: { version: 'two', at: null } });
+  await tick();
+  assert.deepEqual(signs(page), []);
+  assert.equal(page.text('#fly-aircraft-list [role="status"]'), 'The list was read again. Pick the flight once more.');
+  const asked = () => page.listed.filter(([name]) => name === 'aircraft').length;
+  const before = asked();
+  answer = () => new Promise(() => {});
+  page.click(page.all('#fly-aircraft-list button').find((b) => b.textContent === 'Read again')!);
+  await tick();
+  assert.equal(asked(), before + 1);
+  assert.deepEqual(page.listed.at(-1)!.at(-1), 'two');
+  assert.deepEqual(signs(page), ['Reading the aircraft vAMSYS allows on this flight…']);
+  page.unmount();
+});
+
 test('the events panel: one sign for the panel, the airline and VATSIM, each gone when its read ends', async () => {
   const view: EventsView = {
     now: '2026-01-10T10:05:00Z', airline: { at: 'reading', readAt: null, events: [] }, networkAt: 'none', networkReadAt: null, network: [], atc: {}, places: {},

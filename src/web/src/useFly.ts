@@ -96,6 +96,9 @@ export function useFly({ snapshot, lost, start, signIn, checkSessions, checkPlan
   const row = airline && !typing.to ? lists.view?.flights.find((f) => sameRow(f, draft.airline.row)) ?? null : null;
   const fleet = row && lists.view?.fleet && sameRow(lists.view.fleet.flight, row) ? lists.view.fleet : null;
   const lastFlown = offer?.lastFlown ?? null;
+  const asking = row && sameRow(lists.aircraftAsked?.row, row) ? lists.aircraftAsked : null;
+  const fleetReads = asking ? !asking.problem : fleet?.at === 'reading';
+  const fleetRefused = asking?.problem ?? null;
   const fleetEntry = fleet?.aircraft.find((a) => a.registration === (draft.airline.fleet ?? lastFlown) && !a.bookedByAnother) ?? null;
 
   // SimBrief's flight: the plan already made when it is used, else the sim's aircraft or a SimBrief airframe.
@@ -295,7 +298,7 @@ export function useFly({ snapshot, lost, start, signIn, checkSessions, checkPlan
     if (next && airline && row && !fleet) lists.aircraft(row);
   };
 
-  const wrong = refusal ?? (airline ? lists.problem : null);
+  const wrong = refusal ?? (airline ? lists.problem ?? fleetRefused : null);
 
   // Events: the airline's own and VATSIM's, matched against the airports the airline serves.
   const { view: events, failed: eventsFailed, again: eventsAgain } = useEvents(listCalls.events, true, snapshot.lists?.version);
@@ -372,7 +375,7 @@ export function useFly({ snapshot, lost, start, signIn, checkSessions, checkPlan
   const flown = flownMatching(offer?.flown ?? [], { from: filterOf(typing.from), to: filterOf(typing.to) }, placeOf);
   return {
     go, setup, offer, scenario, kind, airline, online, planned, netOf, lacks, identity, lists, listFrom, at, vamsysOut,
-    row, rowFrom, fleet, fleetEntry, lastFlown, madePlan, plan, airframe, typed, fields, typedType, byPlan, profiles, profileId, profileName, pickProfile, callsignOf, otherAirline,
+    row, rowFrom, fleet, fleetReads, fleetRefused, fleetEntry, lastFlown, madePlan, plan, airframe, typed, fields, typedType, byPlan, profiles, profileId, profileName, pickProfile, callsignOf, otherAirline,
     from, to, fromSays, toSays, offered, stands, same, simElsewhere, registration, type, callsign, departureAt, departure, hhmm, chosen,
     missingSlot, bar, signedOut, disabled, busy, send, sign, wrong, typing, writeFrom, writeTo, open, setOpen,
     listed, cantList, airport, openAirline, checkPlan: () => { setRefusal(null); checkPlan().catch((e: Error) => setRefusal(e.message)); },
