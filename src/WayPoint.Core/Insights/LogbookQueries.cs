@@ -37,7 +37,7 @@ public static class LogbookQueries
         var today = DateOnly.FromDateTime(TimeZoneInfo.ConvertTime(now, zone).DateTime);
         return new(InsightsRules.Method, draft.Name, now, today, rows.Count, unreadable, rows.Count == 0 ? null : rows[^1].Date,
             new(draft.BandFromFpm, draft.BandToFpm),
-            new(Week(rows, today, draft), Scores(rows)),
+            new(Week(rows, today, draft), Scores(rows), Form(rows)),
             You(rows, today, draft, counted),
             Types(rows, draft),
             Airports(rows, counted),
@@ -92,14 +92,31 @@ public static class LogbookQueries
 
     public static RateView Rates(IReadOnlyList<BookRow> rows)
     {
-        var told = rows.Select(r => r.Rate).OfType<double>().ToList();
-        var last = told.TakeLast(InsightsRules.Window).ToList();
-        var lastTen = new Figure(Median(last), last.Count, Math.Min(rows.Count, InsightsRules.Window));
-        if (told.Count < InsightsRules.RangeValues) return new(lastTen, null, null, null);
+        var (lastTen, firstTen, _) = FirstAgainstLast(rows, r => r.Rate, Median);
+        if (firstTen is null) return new(lastTen, null, null, null);
         // The middle half of the last 20.
-        var recent = told.TakeLast(InsightsRules.Last).Order().ToList();
-        return new(lastTen, Median(told.Take(InsightsRules.Window)), Median(recent.Take(recent.Count / 2)),
-            Median(recent.TakeLast(recent.Count / 2)));
+        var recent = rows.Select(r => r.Rate).OfType<double>().TakeLast(InsightsRules.Last).Order().ToList();
+        return new(lastTen, firstTen, Median(recent.Take(recent.Count / 2)), Median(recent.TakeLast(recent.Count / 2)));
+    }
+
+    public static FormView Form(IReadOnlyList<BookRow> rows)
+    {
+        static double? OffPlan(BookRow r, string key) =>
+            r.Flight.Metric(key) is { } flown && r.Flight.Metric(key + "Plan") is { } plan ? Math.Abs(flown - plan) : null;
+        return new(
+            FirstAgainstLast(rows, r => r.Stable1000 is { } stable ? stable ? 1 : 0 : null, told => told.Any() ? told.Sum() : null),
+            FirstAgainstLast(rows, r => OffPlan(r, "flight.topOfDescent"), Median),
+            FirstAgainstLast(rows, r => OffPlan(r, "flight.airTime"), Median),
+            FirstAgainstLast(rows, r => Evenings.Minutes(r.Flight), Median));
+    }
+
+    /// <summary>The first ten told values against the last ten; no first before there are 20.</summary>
+    private static FormRow FirstAgainstLast(IReadOnlyList<BookRow> rows, Func<BookRow, double?> of, Func<IEnumerable<double>, double?> figure)
+    {
+        var told = rows.Select(of).OfType<double>().ToList();
+        var last = told.TakeLast(InsightsRules.Window).ToList();
+        return new(new(figure(last), last.Count, Math.Min(rows.Count, InsightsRules.Window)),
+            told.Count < InsightsRules.RangeValues ? null : figure(told.Take(InsightsRules.Window)), told.Count);
     }
 
     public static YouView You(IReadOnlyList<BookRow> rows, DateOnly today, ScoreDraft draft,
@@ -120,7 +137,7 @@ public static class LogbookQueries
             Calendar(rows, today, counted),
             Hours(rows, counted),
             Milestones.From(rows, draft),
-            Milestones.Next(rows),
+            Milestones.Next(rows, draft),
             ByAircraft(rows, today));
     }
 

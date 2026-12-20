@@ -10,7 +10,15 @@ public sealed partial class SessionWorker
     /// <summary>The logbook's local time: this PC's. A test sets its own.</summary>
     public TimeZoneInfo Zone { get; set; } = TimeZoneInfo.Local;
 
-    public Task<(CommandResult Result, InsightsView? View)> InsightsAsync() => Booked((s, now) => s.Insights(now, Zone));
+    public async Task<(CommandResult Result, InsightsView? View)> InsightsAsync()
+    {
+        var (result, view) = await Booked((s, now) => s.Insights(now, Zone));
+        if (view is not { Logbook: [var newest, ..] }) return (result, view);
+        // In a turn of its own, so the sim's samples get through. A debrief that can't be read leaves the rest as it is.
+        try { view = view with { Home = view.Home with { Latest = (await DebriefAsync(newest.Id)).Debrief } }; }
+        catch (Exception e) when (e is not OperationCanceledException) { _log?.Invoke($"The latest debrief was not read: {e.GetType().Name}"); }
+        return (result, view);
+    }
 
     public Task<(CommandResult Result, CoachingView? View)> SaveGoalsAsync(IReadOnlyList<GoalChoice> goals, string? version) =>
         Booked((s, now) => s.SaveGoals(goals, version, now, Zone));
