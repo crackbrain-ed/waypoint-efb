@@ -10,7 +10,7 @@ export function GateChip({ gate, fresh, alignEnd }: { gate: Gate; fresh?: boolea
   const next = gate.state === 'next';
   const say = next ? null : gate.note;
   return (
-    <span className="ol-gate">
+    <span className={next ? 'ol-gate ol-gate--next' : 'ol-gate'}>
       <button type="button" className={next ? 'ol-chip ol-chip--next' : 'ol-chip'} data-state={gate.state} data-new={fresh ? '' : undefined}
         aria-expanded={open} aria-controls={id} title="Plan, actual and the difference" onClick={() => popups.toggle(id)}>
         <span className="ol-chip__name">{gate.name}</span>

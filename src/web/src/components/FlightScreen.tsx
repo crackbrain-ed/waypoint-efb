@@ -1,4 +1,4 @@
-import { useContext, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { Children, useContext, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { flightScreen, simAsk } from '../flightScreen.ts';
 import type { PlanPost } from '../answer.ts';
 import { askQueue } from '../asks.ts';
@@ -6,36 +6,32 @@ import type { AskId, Interruption, PlanAsk, Snapshot } from '../state.ts';
 import { useCountdown, usePageBanners } from '../useClosing.ts';
 import { PopupsContext, usePopups } from '../usePopups.ts';
 import { formatTime, hasPlan } from '../viewModel.ts';
-import { AskQueue } from './AskQueue.tsx';
-import { AirportCard } from './AirportCard.tsx';
 import { AtcCard } from './AtcCard.tsx';
-import { AwayAsk, AwayBarAlone } from './AwayAsk.tsx';
 import { awayBar } from '../away.ts';
-import { readTime } from '../events.ts';
+import { askPlace, awayPlace } from '../askPlace.ts';
+import { flightPage, ticketWeather } from '../flightPage.ts';
+import { passShown } from '../flyModel.ts';
+import { atcBox } from '../openLeg.ts';
+import { awayAskProps, simAskProps } from '../otherAsks.ts';
+import { ticketShown, ticketView } from '../ticket.ts';
+import { AskCard, AskSaid, PlanAskCard } from './AskCard.tsx';
+import { AskList, MoreAsks } from './AskQueue.tsx';
+import { BoardingPass, Ticket, useTear } from './BoardingPass.tsx';
+import { FlightBand } from './FlightBand.tsx';
+import { MoreMenu } from './HeaderMenus.tsx';
+import { AlsoBox, AtcBox } from './LegBoxes.tsx';
+import { WeatherCard } from './WeatherCard.tsx';
 import { SILENT } from '../lost.ts';
 import { tooEarly, useWait, type Wait } from '../wait.ts';
-import { PlanAskBar } from './PlanAskBar.tsx';
 import { PrepareSection } from './PrepareSections.tsx';
-import { SimAsk } from './SimAsk.tsx';
 import { StartingRun } from './StartingRun.tsx';
 import { runShown } from '../startRun.ts';
-import { DispatchPass } from './DispatchPass.tsx';
-import { dispatching, passShown } from '../flyModel.ts';
-import { bookedType } from '../wallpaperAircraft.ts';
-import { DispatchRun } from './DispatchRun.tsx';
 import { PlacesContext } from './NavRail.tsx';
-import { ActionBar } from './ActionBar.tsx';
 import { CancelDialog, EndNowDialog } from './CancelDialog.tsx';
-import { Ahead } from './Ahead.tsx';
-import { AlsoList } from './AlsoList.tsx';
 import { Banner } from './Banner.tsx';
-import { DebriefCard } from './DebriefCard.tsx';
 import { Header } from './Header.tsx';
 import { NavRail } from './NavRail.tsx';
-import { NowBand } from './NowBand.tsx';
-import { ProfileStrip, type ProbeState } from './ProfileStrip.tsx';
 import { EndConfirm, RecoveryDialog } from './RecoveryDialog.tsx';
-import { ReadLine } from './ReadLine.tsx';
 import { RecordSheet } from './RecordSheet.tsx';
 import { lastPosition, ResumeBoard } from './ResumeBoard.tsx';
 import type { ToastText } from './Toast.tsx';
@@ -58,6 +54,12 @@ function closedToast(ask: PlanAsk, flight: NonNullable<Snapshot['flight']>): Toa
   }
 }
 
+/** The boxes under the band, as many columns as there are boxes. */
+function Boxes({ children }: { children: ReactNode }) {
+  const boxes = Children.toArray(children);
+  return boxes.length > 0 && <div className="ol-rest" data-n={boxes.length}>{boxes}</div>;
+}
+
 export type Answer = (flightId: string, action: 'resume' | 'end', question: Interruption) => Promise<void>;
 
 export function FlightScreen({ snapshot, lost, answer, cancel, onDebrief, plan }: {
@@ -65,7 +67,6 @@ export function FlightScreen({ snapshot, lost, answer, cancel, onDebrief, plan }
   plan: (flightId: string, what: PlanPost) => Promise<void>;
 }) {
   const app = useRef<HTMLDivElement>(null);
-  const [probe, setProbe] = useState<ProbeState | null>(null);
   const [confirming, setConfirming] = useState<string | null>(null);
   const [answering, setAnswering] = useState<{ key: string; busy: boolean; error: string | null } | null>(null);
   const showToast = useContext(ToastContext);
@@ -95,7 +96,7 @@ export function FlightScreen({ snapshot, lost, answer, cancel, onDebrief, plan }
   const state = { busy: own.busy || lost, error: own.error };
   const { countdown, refused: keepRefused } = useCountdown(snapshot, lost);
   // The countdown closes an open sheet as it begins, as a question does: its button must not be left behind one.
-  const { popups, sheet, openSheet, closeSheet, returnFocus } = usePopups(app, asking, !!countdown, { pinned: !!probe?.pinned, hide: () => setProbe(null) });
+  const { popups, sheet, openSheet, closeSheet, returnFocus } = usePopups(app, asking, !!countdown, { pinned: false, hide: () => {} });
   // The menu goes with the item, or a bar that keeps More would leave it open with other items.
   const couldCancel = useRef<string | null>(null);
   useLayoutEffect(() => {
@@ -254,16 +255,36 @@ export function FlightScreen({ snapshot, lost, answer, cancel, onDebrief, plan }
   };
   const network = snapshot?.flight?.network;
   const queue = snapshot ? askQueue(snapshot, asked, front) : null;
-  const askBar = !queue?.current || interruption ? null
-    : queue.current.ask
-      ? <PlanAskBar item={queue.current} snapshot={snapshot!} busy={pressing || lost} lost={lost} post={(what) => void post(what, true)}
-        onCopy={(text) => void copyText(text)} onBring={setFront} />
-      : <SimAsk title={queue.current.title} onDismiss={() => dismiss(asked!.flightId)} />;
+  const current = interruption ? null : queue?.current ?? null;
   const away = snapshot && !interruption ? awayBar(snapshot) : null;
   // Off VATSIM without having chosen it comes before the other asks, as far as it wants something.
   const offFirst = !!snapshot?.flight?.away?.unasked && !!away && !away.waits && !!(away.main || away.others);
-  const awayAsk = away && !away.quiet
-    ? <AwayAsk bar={away.reads && lost ? { ...away, reads: false, line: SILENT } : away} busy={pressing || lost} post={(what) => void post(what)} onCopy={(text) => void copyText(text)} /> : null;
+  const awayAt = away && awayPlace(snapshot!.flight!.away!.step, away);
+  const dispatch = ticketShown(snapshot) && screen?.stage !== 'resume';
+  const coreOnCard = !!current && askPlace(current, snapshot!.flight?.start?.scenario, dispatch).at === 'card';
+  const awayOnCard = awayAt?.at === 'card';
+  // One card at most.
+  const onCard = waiting && !confirm ? 'waiting' : awayOnCard && (offFirst || !coreOnCard) ? 'away' : coreOnCard ? 'core' : null;
+  const behind = queue && onCard !== 'waiting' ? { ...queue, later: onCard === 'away' && current ? [current, ...queue.later] : queue.later } : null;
+  const quietWhy = snapshot?.flight?.quiet
+    ? snapshot.stage.id === 'taxiOut' || snapshot.stage.id === 'climb' ? 'From the take-off roll to 3,000 ft wayPoint raises nothing.' : 'On the approach, until off the runway, wayPoint raises nothing.' : null;
+  const list = behind?.items.length ? <AskList queue={behind} onBring={setFront} over={!!onCard} why={quietWhy} /> : null;
+  const more = onCard && list && <span className="wp-anchor"><MoreAsks queue={behind!} />{list}</span>;
+  const onCopy = (text: string) => void copyText(text);
+  const card = onCard === 'waiting' ? (
+    <AskCard key="waiting" says={{
+      tool: 'msfs2024', icon: 'plane', tint: 'azure', title: 'Load your aircraft at the last position', line: state.error ?? 'In MSFS, on the world map.', close: 'wayPoint will see it',
+      actions: [{ words: 'End as incomplete…', disabled: state.busy, go: () => ask(question) },
+        ...(lastPosition(snapshot!) ? [{ words: 'Copy position', icon: 'copy', primary: true, go: copy }] : [])],
+    }} />
+  ) : onCard === 'away' ? (
+    <AskCard key={`away ${snapshot!.flight!.away!.step}`} more={more}
+      says={awayAskProps(away!.reads && lost ? { ...away!, reads: false, line: SILENT } : away!, { busy: pressing || lost, post: (what) => void post(what), onCopy })} />
+  ) : onCard === 'core' && current ? (current.ask
+    ? <PlanAskCard key={current.id} item={current} snapshot={snapshot!} busy={pressing || lost} lost={lost} post={(what) => void post(what, true)} onCopy={onCopy} onBring={setFront} more={more} />
+    : <AskCard key="sim" says={simAskProps(current.title, () => dismiss(asked!.flightId))} more={more} />) : null;
+  const said = onCard === 'away' ? { id: `away ${away!.title}`, words: `${away!.title}. ${away!.line}`, now: false }
+    : current ? { id: current.id, words: [current.title, current.ask?.line].filter(Boolean).join('. '), now: !!current.ask?.countdown } : { id: null, words: '', now: false };
   // A refused cancel is told in its dialog; on the page once the dialog has gone. One refusal at most, so the other
   // banner slot stays for what wayPoint has to say.
   const told = [refused, cancelOpen || endOpen ? null : cancelRefused]
@@ -276,74 +297,77 @@ export function FlightScreen({ snapshot, lost, answer, cancel, onDebrief, plan }
   const messages = snapshot?.flight?.messages;
   const atc = messages && <AtcCard messages={messages} disabled={pressing || lost} onClear={() => void post({ type: 'clearMessages' })} />;
   const go = useContext(PlacesContext);
-  const dispatch = dispatching(snapshot) && screen?.stage !== 'resume';
-  const section = snapshot && screen?.section && (
+  const page = snapshot && !dispatch ? flightPage(snapshot, lost) : null;
+  const pass = !!page && passShown(snapshot);
+  const layer = useRef<HTMLDivElement>(null);
+  const offBlocks = page?.leg.leg === 'taxiOut' && !interruption;
+  const top = useTear(offBlocks, layer);
+  const atStand = useRef<string | null>(null);
+  const rises = offBlocks && atStand.current === snapshot?.flight?.id;
+  useEffect(() => { if (!offBlocks) atStand.current = pass ? snapshot!.flight!.id : null; });
+  const section = snapshot && screen?.section?.kind === 'differ' && (
     <PrepareSection section={screen.section} planWait={planWait} disabled={pressing || lost}
       onAction={(what) => void post(what === 'open' ? { type: 'open' } : what === 'filingRead' ? { type: 'filingRead' } : what === 'read' ? { type: 'read' } : {
         type: 'useAirports', requestId: snapshot.flight!.plan!.requestId,
         from: snapshot.flight!.start!.from, to: snapshot.flight!.start!.to,
       })} />
   );
+  const band = page && (
+    <FlightBand band={page.band} leg={page.leg} callsign={page.callsign} route={page.route} type={page.type} letterAt={page.letterAt} up={rises}
+      onDebrief={screen!.saved ? () => onDebrief(snapshot!.flight!.id) : null} />
+  );
   return (
     <PopupsContext.Provider value={popups}>
       <div className="wp-app wp-app--strip" ref={app}>
         <NavRail snapshot={snapshot} />
         <Header snapshot={snapshot} toolsOpen={sheet === 'tools'} onTools={(from) => openSheet('tools', from)}
-          onTrack={snapshot?.flight?.network?.canTrack && !lost ? () => { if (!pressing) void post({ type: 'track' }); } : undefined} />
-        {dispatch && away && <AwayBarAlone bar={away} busy={pressing || lost} post={(what) => void post(what)} onCopy={(text) => void copyText(text)} />}
-        {snapshot && screen && !dispatch && (
-          <ActionBar screen={screen} asks={{ bar: offFirst ? awayAsk ?? askBar : askBar ?? awayAsk, queue: queue && !interruption ? <AskQueue queue={queue} onBring={setFront} /> : null }} onRecord={(from) => openSheet('record', from)}
-            onCancel={cancellable ? askCancel : null} onEnd={endable && !lost ? askCancel : null} said={away?.quiet ? { icon: 'globe', text: away.line } : null}
-            onLeave={snapshot.flight?.canStepAway && !lost ? () => { if (!pressing) void post({ type: 'away', press: 'leave' }); } : null}
-            onBack={away?.quiet && away.main && !lost ? () => { if (!pressing) void post(away.main!.what); } : null}
-            interruptedAt={interruption && !waiting ? formatTime(interruption.at) : null}
-            waiting={waiting ? { disabled: state.busy, onEnd: () => ask(question), onCopy: lastPosition(snapshot) ? copy : null, error: state.error } : null} />
-        )}
-        {snapshot && !dispatch && <ProfileStrip snapshot={snapshot} type={bookedType(snapshot.flight)} lost={lost} probe={probe} onProbe={setProbe} onRecord={(from) => openSheet('record', from)} />}
+          ticket={dispatch}
+          more={snapshot && (
+            <MoreMenu queue={behind} count={!onCard} list={onCard ? null : list} onRecord={(from) => openSheet('record', from)} onFlows={dispatch ? () => go('flows') : null}
+              onCancel={cancellable && !lost ? askCancel : null} onEnd={endable && !lost ? askCancel : null} />
+          )}
+          network={{
+            word: awayAt?.at === 'mark' && !away?.quiet ? awayAt.word : null,
+            onTrack: snapshot?.flight?.network?.canTrack && !lost ? () => { if (!pressing) void post({ type: 'track' }); } : null,
+            onLeave: snapshot?.flight?.canStepAway && !lost ? () => { if (!pressing) void post({ type: 'away', press: 'leave' }); } : null,
+            onBack: away?.quiet && away.main && !lost ? () => { if (!pressing) void post(away.main!.what); } : null,
+          }} />
         <Banner banners={lines} />
         <main className="wp-app__main">
-          {snapshot && screen && dispatch && (
-            <div className="wp-app__content fx-content fx-run">
-              <h1 className="wp-visually-hidden" tabIndex={-1}>{screen.title}</h1>
-              {/* A plan that is not the flight as it was typed is the one thing that stands over the ticket. */}
-              {screen.section?.kind === 'differ' && section}
+          {snapshot && screen && (
+            <div className="wp-app__content ol-page" data-ask={card ? '' : undefined}>
+              <h1 className="wp-visually-hidden" tabIndex={-1}>{dispatch ? ticketView(snapshot, queue!, front).open.title : page!.leg.title}</h1>
+              {/* A plan that is not the flight as it was typed is the one thing that stands over the flight. */}
+              {section}
               {atc}
-              <DispatchRun snapshot={snapshot} busy={pressing || lost} lost={lost} planWait={planWait} queue={queue!} front={front} onFront={setFront} post={(what) => void post(what)}
-                onCopy={(text) => void copyText(text)} onStop={openFlight && !lost ? askCancel : null} onRecord={(from) => openSheet('record', from)}
-                onFlows={() => go('flows')} onDismissSim={() => { if (asked) dismiss(asked.flightId); }} />
-            </div>
-          )}
-          {snapshot && screen && !dispatch && (
-            <div className="wp-app__content wp-board">
-              <div className="wp-board__main">
-                <h1 className="wp-visually-hidden" tabIndex={-1}>{screen.title}</h1>
-                {screen.stage === 'resume' ? <ResumeBoard snapshot={snapshot} /> : (
-                  <>
-                    {passShown(snapshot) && <DispatchPass snapshot={snapshot} planWait={planWait} busy={pressing || lost} post={(what) => void post(what)} onStop={openFlight && !lost ? askCancel : null} />}
-                    <NowBand vitals={screen.vitals} />
-                    {runShown(snapshot.flight?.starting) && (
-                      <StartingRun snapshot={snapshot} disabled={pressing || lost} press={(type) => void post({ type })} />
-                    )}
-                    {section}
-                    <AlsoList also={screen.also} />
-                    {screen.saved && <DebriefCard onOpen={() => onDebrief(snapshot.flight!.id)} />}
-                  </>
-                )}
-              </div>
-              <div className="wp-board__aside">
-                {atc}
-                {(screen.ahead || !!screen.aheadList?.length) && <Ahead text={screen.ahead} items={screen.aheadList} measure={screen.atcMeasure} />}
-                {screen.card && screen.stage !== 'resume' && (
-                  <AirportCard card={screen.card}>
-                    {network?.readAt && (
-                      <ReadLine now={snapshot.now} read={{ words: `VATSIM read ${readTime(network.readAt, snapshot.now)}${network.state === 'unknown' ? '' : ', every 15 s'}`, old: false }} />
-                    )}
-                  </AirportCard>
-                )}
-              </div>
+              {dispatch ? (
+                <>
+                  <Ticket snapshot={snapshot} busy={pressing || lost} lost={lost} planWait={planWait} queue={queue!} front={front} onFront={setFront} post={(what) => void post(what)}
+                    onCopy={onCopy} onStop={openFlight && !lost ? askCancel : null} onDismissSim={() => { if (asked) dismiss(asked.flightId); }} />
+                  <Boxes>
+                    {ticketWeather(snapshot).map((w) => <WeatherCard card={w} key={w.title} />)}
+                    {atcBox(snapshot) && <AtcBox atc={atcBox(snapshot)!} />}
+                  </Boxes>
+                </>
+              ) : page && (
+                <>
+                  {pass ? <BoardingPass snapshot={snapshot} queue={queue!} busy={pressing || lost} planWait={planWait} post={(what) => void post(what)} top={top}>{band}</BoardingPass> : band}
+                  {screen.stage === 'resume' && <ResumeBoard snapshot={snapshot} />}
+                  {runShown(snapshot.flight?.starting) && <StartingRun snapshot={snapshot} disabled={pressing || lost} press={(type) => void post({ type })} />}
+                  <Boxes>
+                    {screen.stage !== 'resume' && page.leg.also.length > 0 && <AlsoBox rows={page.leg.also} />}
+                    {page.weather && <WeatherCard card={page.weather} />}
+                    {atcBox(snapshot) && page.leg.leg !== 'onStand' && <AtcBox atc={atcBox(snapshot)!} />}
+                  </Boxes>
+                </>
+              )}
             </div>
           )}
         </main>
+        {/* The card stands over every page of the flight, and under a sheet or a dialog. */}
+        {card}
+        <AskSaid {...said} />
+        <div ref={layer} />
         {snapshot && screen && (
           <>
             <ToolsSheet snapshot={snapshot} open={sheet === 'tools'} onClose={closeSheet} countdown={countdown} refused={keepRefused} />

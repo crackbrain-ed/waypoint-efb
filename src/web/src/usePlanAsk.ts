@@ -1,14 +1,14 @@
 import { useContext, useState } from 'react';
-import type { PlanPost } from '../answer.ts';
-import type { AskItem } from '../asks.ts';
-import { SILENT } from '../lost.ts';
-import { readingWords } from '../reading.ts';
-import { clock } from '../startFields.ts';
-import type { FlightValues, Snapshot } from '../state.ts';
-import { ClosingContext } from '../useClosing.ts';
-import { formatTime, isAirline, isOnline, shortDate } from '../viewModel.ts';
-import { AskBar, type AskAction, type AskProps, type Fact } from './AskBar.tsx';
-import { CountdownRing } from './Countdown.tsx';
+import type { PlanPost } from './answer.ts';
+import { asksAgain } from './askPlace.ts';
+import type { AskAction, AskProps, Fact } from './askProps.ts';
+import type { AskItem } from './asks.ts';
+import { SILENT } from './lost.ts';
+import { readingWords } from './reading.ts';
+import { clock } from './startFields.ts';
+import type { FlightValues, Snapshot } from './state.ts';
+import { ClosingContext } from './useClosing.ts';
+import { formatTime, isAirline, isOnline, shortDate } from './viewModel.ts';
 
 /** The values the ask lists, in the frame's order; only those with a value. Undefined when none has one. */
 function facts(values?: FlightValues, profile?: string): [string, string][] | undefined {
@@ -69,10 +69,7 @@ export interface PlanAskInput {
   onBring: (id: string) => void;
 }
 
-/** The core's current ask in the bar. */
-export const PlanAskBar = (input: PlanAskInput) => <AskBar {...usePlanAsk(input)} />;
-
-/** What the core's current ask says, with the presses that go with it: for the bar, and for the open step of the ticket. */
+/** What the core's current ask says, with the presses that go with it: for the card, and for the open step of the ticket. */
 export function usePlanAsk({ item, snapshot, busy, lost, post, onCopy, onBring }: PlanAskInput): AskProps {
   const { stop } = useContext(ClosingContext);
   const [opened, setOpened] = useState(false);
@@ -88,8 +85,8 @@ export function usePlanAsk({ item, snapshot, busy, lost, post, onCopy, onBring }
   const reads: AskAction[] = planPresses(snapshot, busy, post);
   // Skipping goes on without the filing, the booking or the plan; a flight that is booked only misses its plan.
   const skips = ask.id === 'submitFiling' ? 'Skip filing' : ask.id !== 'makePlan' ? 'Not this time' : airline && ask.window !== 'booked' ? 'Skip booking' : 'Skip the plan';
-  const skip: AskAction = { words: skips, disabled: busy, go: () => post({ type: 'skip', ask: ask.id }) };
-  const done: AskAction = { words: 'Done', primary: true, disabled: busy, go: () => post({ type: 'done', ask: ask.id }) };
+  const skip: AskAction = { words: skips, icon: 'skipped', disabled: busy, again: asksAgain({ type: 'skip', ask: ask.id }), go: () => post({ type: 'skip', ask: ask.id }) };
+  const done: AskAction = { words: 'Done', primary: true, disabled: busy, again: asksAgain({ type: 'done', ask: ask.id }), go: () => post({ type: 'done', ask: ask.id }) };
   // While wayPoint works nothing is to be pressed: the ask can only be skipped.
   const works = ask.window === 'working' || (ask.window === 'booked' && !ask.reads);
   // One filled button, the thing to do now: what the core names, else another try, else the press that reads the plan.
@@ -123,9 +120,8 @@ export function usePlanAsk({ item, snapshot, busy, lost, post, onCopy, onBring }
     const { round } = ask.countdown;
     return {
       ...shared,
-      count: ` in ${ask.countdown.secondsLeft} s`,
       line: ask.line,
-      ring: <CountdownRing key={`${snapshot.flight!.id} ${round}`} label={`${item.title} in`} secondsLeft={ask.countdown.secondsLeft} />,
+      seconds: ask.countdown.secondsLeft,
       actions: [{ words: 'Stop', primary: true, disabled: lost, go: () => stop(snapshot.flight!.id, round) }],
     };
   }

@@ -1,6 +1,6 @@
+import type { ReactNode } from 'react';
 import { laterWords } from './AskQueue.tsx';
 import type { AskQueueView } from '../asks.ts';
-import type { Snapshot } from '../state.ts';
 import { readingWords } from '../reading.ts';
 import { usePopup } from '../usePopups.ts';
 import { Icon } from './Icon.tsx';
@@ -14,10 +14,12 @@ export interface MoreActions {
 }
 
 /** More, beside Apps: the asks of this flight, its record, and the ways out of it. */
-export function MoreMenu({ onRecord, onCancel, onEnd, onFlows, queue, count }: MoreActions & {
+export function MoreMenu({ onRecord, onCancel, onEnd, onFlows, queue, count, list }: MoreActions & {
   queue: AskQueueView | null;
   /** The asks no card shows are counted on the button. */
   count: boolean;
+  /** Their list, where no card holds it. */
+  list: ReactNode;
 }) {
   const popups = usePopup();
   const open = popups.open === 'more';
@@ -27,8 +29,8 @@ export function MoreMenu({ onRecord, onCancel, onEnd, onFlows, queue, count }: M
   const button = (e: HTMLElement) => e.closest('.wp-anchor')!.querySelector<HTMLElement>('[aria-controls="more"]')!;
   return (
     <span className="wp-anchor">
-      <button type="button" className="wp-button wp-button--ghost wp-button--sm ol-more" aria-haspopup="dialog" aria-expanded={open || popups.open === 'ask-queue'} aria-controls="more"
-        onClick={() => (popups.open === 'ask-queue' ? popups.close() : popups.toggle('more'))}>
+      <button type="button" className="wp-button wp-button--ghost wp-button--sm ol-more" aria-haspopup="dialog" aria-expanded={open || (!!list && popups.open === 'ask-queue')} aria-controls="more"
+        onClick={() => (popups.open === 'ask-queue' && list ? popups.close() : popups.toggle('more'))}>
         <Icon name="more" /><span>More</span>
         {waiting && <span className="wp-ask__later-count" data-for-you={waiting.forYou ? '' : undefined} aria-label={`${waiting.count} ${waiting.words}`}>{waiting.count}</span>}
       </button>
@@ -40,6 +42,7 @@ export function MoreMenu({ onRecord, onCancel, onEnd, onFlows, queue, count }: M
         {onCancel && <button type="button" className="wp-menu__item wp-menu__item--danger" onClick={onCancel}><Icon name="x" />Cancel this flight</button>}
         {onEnd && <button type="button" className="wp-menu__item wp-menu__item--danger" onClick={onEnd}><Icon name="stopped" />End this flight</button>}
       </div>
+      {list}
     </span>
   );
 }
@@ -80,5 +83,3 @@ export function NetworkMenu({ status, icon, words, word, onTrack, onLeave, onBac
     </span>
   );
 }
-
-export const networkMenuOf = (s: Snapshot) => !!s.flight?.network || !!s.flight?.away;

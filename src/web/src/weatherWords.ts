@@ -116,7 +116,7 @@ export function weatherCard(w: AirportWeather, told: Told, runway: string | null
   const approach = approachWords(r);
   if (!told.includes('runway')) row('runway', 'runway', [runway && `Runway ${runway}`, approach].filter(Boolean).join(', '));
   if (!told.includes('wind')) row('wind', 'wind', windWords(r));
-  row('visibility', r.weather.length ? 'rain' : 'eye', visibilityWords(r));
+  row('visibility', 'eye', visibilityWords(r));
   row('clouds', 'cloud', cloudWords(r));
   const qnh = told.includes('qnh') || r.qnhHpa === null ? null : `QNH ${r.qnhHpa}`;
   row('temperature', 'thermometer', [told.includes('temperature') || r.temperatureC === null ? null : temperatureWords(r.temperatureC), qnh].filter(Boolean).join(' · '));

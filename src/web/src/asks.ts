@@ -108,7 +108,7 @@ export function askQueue(s: Snapshot, sim: { title: string } | null, front: stri
     ?? (f?.quiet ? null : open.find((i) => i.id === front) ?? open.find((i) => i.ask?.state === 'current') ?? open[0] ?? null);
   if (current) {
     current.state = 'current';
-    current.when = 'Now, in the bar';
+    current.when = 'Now, on this page';
   }
   // On stand the queue lists only what can still be done there: open Prepare asks would be buttons that do nothing.
   const shown = onStand ? items.filter((i) => i.state === 'closed' || onStandId(i.id)) : items.filter((i) => !behind(i));
