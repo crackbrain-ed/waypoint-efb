@@ -534,7 +534,9 @@ public sealed class WiringTests : IDisposable
     public void Only_the_tray_ends_the_program()
     {
         const string ends = @"Application\.Exit|ExitThread|Environment\.(Exit|FailFast)|StopApplication|PostQuitMessage";
-        Only(ends, "TrayIcon.cs");
+        // CrashLine does what Windows Forms did itself on Quit in its crash dialog: the pilot's press, and nothing else there.
+        Only(ends, "TrayIcon.cs", "CrashLine.cs");
+        Assert.Equal(["Application.Exit", "Environment.Exit"], Regex.Matches(Sources().Single(s => s.Name == "CrashLine.cs").Text, ends).Select(m => m.Value));
         Assert.Single(Regex.Matches(Sources().Single(s => s.Name == "TrayIcon.cs").Text, ends));
         Only(@"Application\.Restart");
         // With a form the program would end when the form closes.
