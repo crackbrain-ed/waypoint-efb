@@ -84,6 +84,8 @@ Velopack
 Windows
 World
 Wrong
+You're
+a
 about
 absent
 ac
@@ -418,6 +420,7 @@ icao
 icaocode
 icon
 id
+idea
 ident
 idle
 if
@@ -641,6 +644,7 @@ pressed
 presses
 preview
 private
+problem
 profiles
 program
 program's
@@ -850,6 +854,7 @@ tracking
 tracks
 transponder
 tray
+tried
 true
 try
 trying

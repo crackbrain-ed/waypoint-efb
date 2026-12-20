@@ -119,13 +119,13 @@ public class ReportWordsTests
     [InlineData("The settings file can't be written: IOException", "The settings file can't be written: IOException")]
     [InlineData("VATSIM data: no answer for ATC", "VATSIM data: no answer for ATC")]
     [InlineData("Connecting vPilot failed: TimeoutException", "Connecting vPilot failed: TimeoutException")]
-    [InlineData("The vPilot plugin sent a line that can't be read: the link is dropped.", "The vPilot plugin sent … line that can't be read: the link is dropped.")]
+    [InlineData("The vPilot plugin sent a line that can't be read: the link is dropped.", "The vPilot plugin sent a line that can't be read: the link is dropped.")]
     [InlineData("www.krellwyn.example: answered 503, held until 12:30Z", "…: answered 503, held until 12:30Z")]
-    [InlineData("The window stopped a move to another site (krellwyn.example) and said so.", "The window stopped … move to another site (…) and … so.")]
+    [InlineData("The window stopped a move to another site (krellwyn.example) and said so.", "The window stopped a move to another site (…) and … so.")]
     [InlineData("The window can't open: COMException 0x8007139F", "The window can't open: COMException 0x8007139F")]
     [InlineData("Updates: the published version was not given (404).", "Updates: the published version was not given (404).")]
     [InlineData("wayPoint's own window can't be used (RenderProcessExited): the page opens in your browser.", "wayPoint's own window can't be used (…): the page opens in your browser.")]
-    [InlineData("A wallpaper file can't be read: UnauthorizedAccessException", "… wallpaper file can't be read: UnauthorizedAccessException")]
+    [InlineData("A wallpaper file can't be read: UnauthorizedAccessException", "A wallpaper file can't be read: UnauthorizedAccessException")]
     public void A_log_line_stays_readable(string line, string cleaned) => Assert.Equal(cleaned, ReportWords.Clean(line));
 
     [Fact]
