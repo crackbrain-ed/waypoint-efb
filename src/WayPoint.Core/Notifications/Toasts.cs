@@ -164,9 +164,12 @@ public sealed class ToastRules
                 [new("Open wayPoint", ToastPress.OpenAction)]);
     }
 
-    /// <summary>The ask's title, then what waits for it when that still fits.</summary>
+    /// <summary>The ask's title, then what waits for it when that still fits. A line that says what the pilot has to do stands alone.</summary>
     public static string NeedsBody(AskView ask)
     {
+        // The notification's own title says this already.
+        const string needs = "wayPoint needs you: ";
+        if (ask.Line.StartsWith(needs, StringComparison.Ordinal)) return Clip(char.ToUpperInvariant(ask.Line[needs.Length]) + ask.Line[(needs.Length + 1)..], BodyLength);
         var title = ask.Title.TrimEnd('.') + ".";
         var line = ask.Line.Trim();
         return line.Length > 0 && title.Length + 1 + line.Length <= BodyLength ? $"{title} {line}" : Clip(title, BodyLength);

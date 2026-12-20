@@ -261,7 +261,7 @@ public sealed class WindowsPegasusWindow : IPegasusWindow
     }
 
     [Flags]
-    private enum Within { None = 0, Select = 1, User = 2, Flight = 4, Pilot = 8, Booking = 16, Header = 32, List = 64 }
+    private enum Within { None = 0, Select = 1, User = 2, Flight = 4, Pilot = 8, Booking = 16, Header = 32, List = 64, News = 128 }
 
     /// <summary>What the checked window holds, without its title and menu bars.</summary>
     private (PegasusLook, IReadOnlyList<(PegasusControl, AutomationElement)>, AutomationElement?) Elements(nint window, PegasusFlight? flight)
@@ -270,7 +270,7 @@ public sealed class WindowsPegasusWindow : IPegasusWindow
         List<bool> pressable = [];
         // The buttons found by structure, and how many views of each class were met.
         var views = new Dictionary<PegasusControl, int>();
-        var (other, unnamed, steps, cancels, fields, noFlight, noBookings, question, loggedOut, sawContinue) = (0, 0, 0, 0, 0, false, false, false, false, false);
+        var (other, unnamed, steps, cancels, fields, noFlight, noBookings, warns, loggedOut, sawContinue) = (0, 0, 0, 0, 0, false, false, false, false, false);
         Within seen = Within.None;
         List<string> userTexts = [], bookingTexts = [], cardTexts = [];
         bool? empty = null;
@@ -339,13 +339,15 @@ public sealed class WindowsPegasusWindow : IPegasusWindow
                         noBookings |= name.StartsWith(_names.NoBookings, StringComparison.Ordinal);
                     }
                 }
-                question |= Warnings.Any(w => name.Contains(w, StringComparison.OrdinalIgnoreCase));
+                // The airline's news titles in the pilot view are no warnings of Pegasus's.
+                warns |= !within.HasFlag(Within.News) && Warnings.Any(w => name.Contains(w, StringComparison.OrdinalIgnoreCase));
             }
             var cls = now.ClassName ?? "";
             var inside = within;
             var inBox = box;
             if (cls == _names.SelectView) inside |= Within.Select;
             if (cls == _names.CardList && kind == ControlType.List && within.HasFlag(Within.Select)) inside |= Within.List;
+            if (cls == _names.CardList && within.HasFlag(Within.Pilot)) inside |= Within.News;
             if (cls == _names.UserInfo) inside |= Within.User;
             if (cls == _names.FlightView) inside |= Within.Flight;
             if (cls == _names.PilotView) inside |= Within.Pilot;
@@ -377,7 +379,7 @@ public sealed class WindowsPegasusWindow : IPegasusWindow
         var line = LineMatch(userTexts, flight);
         return (new PegasusLook(WindowReach.Open)
         {
-            Controls = states, NoFlight = noFlight, NoBookings = noBookings, Question = question, OtherButtons = other,
+            Controls = states, NoFlight = noFlight, NoBookings = noBookings, Question = warns && view != PegasusView.Notice, OtherButtons = other,
             UnnamedButtons = unnamed, Cancels = cancels, TextFields = fields, FieldEmpty = fields == 1 ? empty : null,
             View = view, NotLoggedIn = loggedOut, StepButtons = steps, UserLine = line,
             BookingFields = seen.HasFlag(Within.Booking) ? FieldsMatch(bookingTexts, flight, line) : BookingMatch.Unknown,

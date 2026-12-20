@@ -222,26 +222,23 @@ export function usePlanAsk({ item, snapshot, busy, lost, post, onCopy, onBring }
     };
   }
   if (ask.id === 'startPegasus' && ask.amber) {
-    // Once Pegasus has been opened, Done is the thing to do.
+    // The line names Done, so it is there from the start; once Pegasus has been opened, it is the thing to do.
     const pegasus: AskAction = { words: 'Open Pegasus', primary: !opened, icon: 'external', disabled: busy, go: () => { setOpened(true); post({ type: 'pegasusOpen' }); } };
     return {
       ...shared,
       tone: 'warning',
       when: 'Parking brake released.',
       line: ask.line,
-      remind: ask.note,
       closeIcon: ask.kind === 'seen' ? 'eye' : 'eye-off',
-      // A note says what wayPoint saw, which "can't see" and "will see" would contradict.
-      close: ask.note ? undefined : ask.kind === 'seen' ? 'wayPoint will see it' : "wayPoint can't see this",
-      actions: opened ? [skip, pegasus, { ...done, icon: 'check' }] : [skip, pegasus],
+      close: ask.kind === 'seen' ? 'wayPoint will see it' : "wayPoint can't see this",
+      actions: filledLast([skip, pegasus, { ...done, icon: 'check', primary: opened }]),
     };
   }
   const canDone = ask.canDone || ask.kind === 'done';
   return {
     ...shared,
     line: ask.line,
-    remind: ask.note,
-    close: ask.note ? undefined : ask.kind === 'seen' ? 'wayPoint will see it' : ask.id === 'jumpseat' ? 'Press Done, or it closes when your booking is seen' : "wayPoint can't see it: press Done",
+    close: ask.kind === 'seen' ? 'wayPoint will see it' : ask.id === 'jumpseat' ? 'Press Done, or it closes when your booking is seen' : "wayPoint can't see it: press Done",
     closeIcon: ask.kind === 'seen' ? 'eye' : 'hand',
     actions: [skip, ...(ask.inRest && run?.canRest ? [startRest] : []), ...(canDone ? [done] : [])],
   };

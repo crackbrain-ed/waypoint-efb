@@ -200,7 +200,7 @@ function Step({ row, before, unfolded, onUnfold, ...props }: RunProps & { row: R
       {open && (
         <div className="fx-step__open">
           {isStart ? <StartBody looked={!row.open} item={row.item} {...props} />
-            : row.item?.ask ? <AskBody key={row.item.id} item={row.item} {...props} /> : <Say>{workingWords[row.key]}</Say>}
+            : row.item?.ask ? <AskBody key={row.item.id} item={row.item} {...props} /> : <Say>{(row.key === 'all' && props.snapshot.flight!.pegasusNotStarted) || workingWords[row.key]}</Say>}
         </div>
       )}
     </li>
