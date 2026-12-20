@@ -42,6 +42,9 @@ public static partial class BookingAddress
     /// <summary>The airline choice page on the host of a start address.</summary>
     public static Uri Choice(Uri start) => new(start, ChoicePath);
 
+    /// <summary>The open booking, on the host of a start address: the menu's "View Booking".</summary>
+    public static Uri Open(Uri start) => new(start, BookingPath.TrimEnd('/'));
+
     /// <summary>The booking's number on a booking page, or null.</summary>
     public static string? Number(Uri address)
     {

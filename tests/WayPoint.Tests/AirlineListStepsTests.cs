@@ -41,6 +41,9 @@ public sealed class AirlineListStepsTests
         public string? Chosen;
         public int? Choices;
         public string[] Aircraft = [];
+        /// <summary>The menu says a booking is open, what the list calls its airport, and what the booking page shows.</summary>
+        public bool Open;
+        public string? ListName, BookedFrom, BookedTo;
         /// <summary>Said instead of the list, when the page is of another shape.</summary>
         public string? Raw;
         public List<string> Acts { get; } = [];
@@ -58,11 +61,12 @@ public sealed class AirlineListStepsTests
                 pageSize = false, mark = string.Join(',', Rows),
                 rows = Rows.Select(to => new
                 {
-                    to, from = "XEXA", flight = "XAMPLE" + to![3..], @operator = Operator, types = "XTWN", departs = "10:05", arrives = "12:05",
+                    to, from = Open ? null : "XEXA", flight = "XAMPLE" + to![3..], @operator = Operator, types = "XTWN", departs = "10:05", arrives = "12:05",
                     duration = "2:00", days = "Daily", zones = new[] { "UTC" },
                 }),
                 from = (string?)null, passengers = (string?)null, level = (string?)null, alternate = (string?)null, aircraft = Aircraft,
-                chosen = Chosen, choices = Choices,
+                chosen = Chosen, choices = Choices, open = Open, listName = ListName,
+                bookedFrom = Address.AbsolutePath.EndsWith("/booking") ? BookedFrom : null, bookedTo = Address.AbsolutePath.EndsWith("/booking") ? BookedTo : null,
             });
             return Task.FromResult<PageAnswer?>(Closed ? null : new(_document, Address, Raw ?? answer));
         }
@@ -84,6 +88,10 @@ public sealed class AirlineListStepsTests
             Opened.Add(window);
             return window;
         }
+
+        /// <summary>Why the booking page may not be opened now.</summary>
+        public OutsideHold? Held;
+        public OutsideHold? Until(Uri address, int kept = 0) => address.AbsolutePath.EndsWith("/booking") ? Held : null;
 
         public void Dispose() { }
     }
@@ -269,6 +277,70 @@ public sealed class AirlineListStepsTests
         await reading.Look(60);
         Assert.Equal((said, false), (reading.At, reading.Window.Closed));
         Assert.Empty(reading.Window.Acts);
+    }
+
+    private static async Task<Reading> Opened(string? from, string? to, string? name, int seconds = 12, OutsideHold? held = null)
+    {
+        var r = new Reading();
+        r.Pages.Held = held;
+        r.Lists.Airports = WayPoint.Core.Airports.AirportDirectory.Shipped();
+        r.Lists.Airports.Learn("XEXA", "Example Field");
+        r.Lists.Airports.Learn("XEXC", "Example am Coast Airport");
+        r.Lists.Airports.Learn("XEXE", "Invented Isle");
+        r.Lists.Airports.Learn("XEXF", "Twin Example");
+        r.Lists.Airports.Learn("XEXG", "Twin Example");
+        r.Lists.Read(r.Site, false);
+        (r.Window.Open, r.Window.ListName, r.Window.BookedFrom, r.Window.BookedTo) = (true, name, from, to);
+        return await r.Look(seconds: seconds + 6);
+    }
+
+    [Theory]
+    // The code only when the name means one of the booking's two airports, or one of all of them.
+    [InlineData("XEXA", "XEXC", "Example Coast Airport", "XEXA", "XEXC", "XEXC")]
+    [InlineData("XEXA", "XEXC", "Example Airport", "XEXA", "XEXC", null)]
+    [InlineData("XEXA", "XEXC", "Invented Isle", "XEXA", "XEXC", null)]
+    [InlineData(null, null, "Invented Isle", null, null, "XEXE")]
+    [InlineData(null, null, "Twin Example", null, null, null)]
+    [InlineData(null, null, null, null, null, null)]
+    // Security b: no code, no route; nor when one of them is a word nobody knows as an airport.
+    [InlineData("XEXA", "<b>X", "Example Field", null, null, "XEXA")]
+    [InlineData("XEXA", "xexc", "Example Field", null, null, "XEXA")]
+    [InlineData("XEXA", "XQQ9", "Example Field", null, null, "XEXA")]
+    public async Task An_open_booking_is_told_with_what_is_certain(string? from, string? to, string? name, string? saidFrom, string? saidTo, string? code)
+    {
+        var r = await Opened(from, to, name);
+        Assert.Equal((ListsAt.Ready, null, 1), (r.At, r.Lists.View.From, r.Lists.View.Flights.Count));
+        Assert.Equal(new OpenBooking(saidFrom, saidTo, name, code), r.Lists.View.Open);
+        // Security c: the booking page is only looked at.
+        Assert.Empty(r.Window.Acts);
+        Assert.True(r.Window.Closed);
+    }
+
+    [Fact]
+    public async Task Security_b_the_lists_name_of_its_airport_is_cut_and_cleaned()
+    {
+        var r = await Opened(null, null, "Example\u202e\n" + new string('x', 300));
+        Assert.Equal("Example" + new string('x', 51), r.Lists.View.Open!.ListName);
+    }
+
+    [Fact]
+    public async Task Without_a_turn_left_the_booking_page_is_not_opened_and_the_flights_stand()
+    {
+        var now = DateTimeOffset.UnixEpoch;
+        var r = await Opened("XEXA", "XEXC", "Example Field", 0, new(OutsideWhy.Gap, now, TimeSpan.FromMinutes(1), "Later."));
+        Assert.Equal((ListsAt.Ready, 1), (r.At, r.Lists.View.Flights.Count));
+        Assert.Equal((null, "XEXA"), (r.Lists.View.Open!.From, r.Lists.View.Open.ListCode));
+        Assert.EndsWith("/routes", r.Window.Address.AbsolutePath);
+    }
+
+    [Fact]
+    public async Task The_next_reading_without_a_booking_takes_it_away()
+    {
+        var r = await Opened("XEXA", "XEXC", "Example Field");
+        Assert.NotNull(r.Lists.View.Open);
+        await r.Read(again: true);
+        Assert.Null(r.Lists.View.Open);
+        Assert.Equal("XEXA", r.Lists.View.From);
     }
 
     [Fact]

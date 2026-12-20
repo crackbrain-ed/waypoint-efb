@@ -192,6 +192,24 @@ public sealed class AirlineListsWholeWayTests
     }
 
     [RuntimeFact]
+    public async Task An_open_booking_is_said_with_its_route_and_reading_it_presses_nothing()
+    {
+        using var ui = new UiThread();
+        using var folder = new BrowserFolder();
+        await using var host = await Host.Start(new PumpedSource(), folder: folder.Folder, post: ui.Post, bookPage: "open-booking", booksForMe: true);
+        var view = await ReadAll(host);
+        Assert.Equal(2, view.GetProperty("flights").GetArrayLength());
+        Assert.Equal(JsonValueKind.Null, view.GetProperty("from").ValueKind);
+        Assert.All(view.GetProperty("flights").EnumerateArray(), f => Assert.Equal(JsonValueKind.Null, f.GetProperty("from").ValueKind));
+        var open = view.GetProperty("open");
+        Assert.Equal(("XEXA", "XEXC", "Example Coast Airport"),
+            (open.GetProperty("from").GetString(), open.GetProperty("to").GetString(), open.GetProperty("listName").GetString()));
+        // Security c: two pages were looked at, and nothing on them was clicked.
+        Assert.Empty(host.FakeBooking.Presses);
+        Assert.Equal(0, host.FakeBooking.Created);
+    }
+
+    [RuntimeFact]
     public async Task A_list_without_From_and_zone_says_neither()
     {
         using var ui = new UiThread();

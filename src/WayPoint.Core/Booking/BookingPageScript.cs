@@ -33,6 +33,7 @@ public static class BookingPageScript
             create: ['Create Booking'],
             ready: ['Ready to dispatch'],
             open: ['Additional Booking'],
+            view: ['View Booking'],
             network: ['Network'],
             networks: ['VATSIM', 'Offline'],
             aircraft: ['Aircraft'],
@@ -178,6 +179,47 @@ public static class BookingPageScript
               .map(function (a) { var m = tidy(a.textContent).match(/^Flights From ([A-Z][A-Z0-9]{3})$/); return m ? m[1].toUpperCase() : null; })
               .filter(function (c, i, a) { return c && a.indexOf(c) === i; });
             return codes.length === 1 ? codes[0] : null;
+          };
+          // The menu has these two links only while a booking is open; in a folded menu they don't show.
+          var bookingOpen = function () {
+            var link = function (names, path) {
+              return all(document, 'a[href]').some(function (a) {
+                return a.host === location.host && a.pathname.replace(/\/$/, '') === path && same(a.textContent, names);
+              });
+            };
+            return link(LABELS.view, '/phoenix/flight-center/booking') || link(LABELS.open, '/phoenix/flight-center/routes');
+          };
+          // "From Example Field": the list's own words for where its flights leave. Two different ones say nothing.
+          var listName = function () {
+            var names = all(document, 'h1, h2, h3, h4, h5, h6, p, span, div').filter(function (el) {
+              return el.children.length < 3 && !el.closest('table, nav, label, a, button, dialog, [role=dialog]') && seen(el);
+            }).map(function (el) { var m = tidy(el.textContent).match(/^From (\S.{1,59})$/); return m ? m[1] : null; })
+              .filter(function (n, i, a) { return n && a.indexOf(n) === i; });
+            return names.length === 1 ? names[0] : null;
+          };
+          // The booking page's two airports: the one code beside each label, or neither.
+          var bookedRoute = function () {
+            if (!/^\/phoenix\/flight-center\/booking(\/[A-Za-z0-9-]{1,32})?\/?$/.test(location.pathname)) return null;
+            var leaves = all(document, 'body *').filter(function (el) { return el.children.length === 0 && seen(el); });
+            var side = function (names, others) {
+              var found = [];
+              leaves.filter(function (l) { return same(l.textContent, names); }).forEach(function (label) {
+                var boxes = [label.nextElementSibling, label.parentElement, label.parentElement && label.parentElement.parentElement];
+                for (var i = 0; i < boxes.length; i++) {
+                  var inside = leaves.filter(function (l) { return boxes[i] && boxes[i].contains(l); });
+                  if (inside.some(function (l) { return same(l.textContent, others); })) return;
+                  var codes = inside.filter(function (l) { return !same(l.textContent, names); }).map(function (l) {
+                    var m = tidy(l.textContent).match(/^([A-Z][A-Z0-9]{3})( \/ [A-Z0-9]{3})?$/);
+                    return m ? m[1] : null;
+                  }).filter(function (c) { return c; });
+                  if (codes.length) { found = found.concat(codes); return; }
+                }
+              });
+              found = found.filter(function (c, i, a) { return a.indexOf(c) === i; });
+              return found.length === 1 ? found[0] : null;
+            };
+            var from = side(LABELS.from, LABELS.to), to = side(LABELS.to, LABELS.from);
+            return from && to && from !== to ? [from, to] : null;
           };
           // The zone of the ETD column stands only at its filter: "ETD From (UTC)".
           var listZones = function () {
@@ -419,7 +461,7 @@ public static class BookingPageScript
               var moment = now.fields.time;
               unchanged = unchanged && now.timeKind === was.timeKind
                 && JSON.stringify(zones(moment)) === JSON.stringify(was.zones);
-              if (!unchanged || !now.ready || now.messages.length || now.buttons !== 1 || says(LABELS.open)) return { done: false };
+              if (!unchanged || !now.ready || now.messages.length || now.buttons !== 1 || says(LABELS.open) || bookingOpen()) return { done: false };
               return { done: click(createButtons()[0], true), airline: airline };
             }
             return { done: false };
@@ -451,6 +493,7 @@ public static class BookingPageScript
             try { chosen = sessionStorage.getItem(CHOSEN); } catch (x) { }
             var figure = function (names) { return short(valueOf(field(document, names))); };
             var size = pageSizeField();
+            var isOpen = command.do === 'list' && bookingOpen(), route = command.do === 'list' ? bookedRoute() : null;
             var shown = command.do === 'list' ? list.list.slice(0, 200) : [];
             var fleet = command.do === 'aircraftList' ? fleetOptions(r.fields.aircraft) : [];
             return {
@@ -463,7 +506,8 @@ public static class BookingPageScript
               }),
               from: short(r.from || listFrom()), passengers: figure(LABELS.passengers), level: figure(LABELS.level),
               alternate: figure(LABELS.alternate), aircraft: fleet.slice(0, 301).map(function (t) { return t.slice(0, 60); }),
-              chosen: short(chosen), choices: choices, pilot: command.do === 'list' ? pilot() : null
+              chosen: short(chosen), choices: choices, pilot: command.do === 'list' ? pilot() : null,
+              open: isOpen, listName: isOpen ? short(listName()) : null, bookedFrom: route && route[0], bookedTo: route && route[1]
             };
           }
           var cut = function (t) { return t === null ? null : t.slice(0, 60); };
@@ -472,7 +516,7 @@ public static class BookingPageScript
           return {
             ready: document.readyState !== 'loading', origin: performance.timeOrigin, path: location.pathname,
             signIn: signIn(),
-            additionalBooking: says(LABELS.open),
+            additionalBooking: says(LABELS.open) || bookingOpen(),
             listRead: list.read, departures: departures, matches: matching().length,
             more: nextControl() !== null, pageSizeOffered: (function (s) { return !!s && s.box.value !== s.value; })(pageSizeField()),
             pageMark: pageMark(list.list),
@@ -602,11 +646,20 @@ public static class BookingPageScript
                 Choices = r.TryGetProperty("choices", out var n) && n.ValueKind == JsonValueKind.Number && n.TryGetInt32(out var count) && count >= 0
                     ? count : null,
                 Pilot = r.TryGetProperty("pilot", out var p) && p.ValueKind == JsonValueKind.String ? p.GetString() : null,
+                BookingOpen = r.TryGetProperty("open", out var open) && open.ValueKind == JsonValueKind.True,
+                ListName = r.TryGetProperty("listName", out var l) && l.ValueKind == JsonValueKind.String && Cut(l.GetString()!, Short).Trim() is { Length: > 0 } leaves
+                    ? leaves : null,
+                BookedFrom = Code(r, "bookedFrom"), BookedTo = Code(r, "bookedTo"),
             };
         }
         // A missing name or another kind of value: the shape is wrong.
         catch (Exception e) when (e is JsonException or InvalidOperationException or KeyNotFoundException or NullReferenceException) { return null; }
     }
+
+    /// <summary>An airport's code as it must be; any other text of the page is none.</summary>
+    private static string? Code(JsonElement of, string name) =>
+        of.TryGetProperty(name, out var v) && v.ValueKind == JsonValueKind.String && v.GetString() is { } code
+            && System.Text.RegularExpressions.Regex.IsMatch(code, @"^[A-Z][A-Z0-9]{3}\z") ? code : null;
 
     /// <summary>Whether an act was done.</summary>
     public static bool Done(string json)
