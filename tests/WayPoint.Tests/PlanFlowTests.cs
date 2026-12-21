@@ -173,6 +173,106 @@ public sealed partial class PlanFlowTests
     }
 
     [Fact]
+    public void Fuel_is_given_only_once_a_GSX_refuel_proved_it_rising()
+    {
+        // Risk 1: a figure that is not the aircraft's own is never shown as loaded.
+        double? Fuel(PlanFlow flow, int refuel, double kg, int t)
+        {
+            flow.Sample(AtStand with { GsxRefuelState = refuel, GsxBoardingState = 1, FuelKg = kg }, true, At(t));
+            return flow.Loading()!.FuelNowKg;
+        }
+        var flat = Picked();
+        Assert.Null(Fuel(flat, 1, 3000, 50));
+        Assert.Null(Fuel(flat, 4, 3000, 51));
+        Assert.Null(Fuel(flat, 5, 3000, 52));
+        Assert.Null(Fuel(flat, 5, 3049, 53));
+        Assert.Null(Fuel(flat, 6, 3049, 54));
+
+        var falling = Picked();
+        Assert.Null(Fuel(falling, 5, 3000, 50));
+        Assert.Null(Fuel(falling, 5, 2900, 51));
+        Assert.Null(Fuel(falling, 6, 2800, 52));
+
+        var rising = Picked();
+        Assert.Null(Fuel(rising, 1, 3000, 49));
+        Assert.Null(Fuel(rising, 4, 3000, 50));
+        Assert.Equal(3050, Fuel(rising, 5, 3050, 51));
+        Assert.Equal(5200, Fuel(rising, 6, 5200, 52));
+        // More than planned is shown as it is; the target stays the plan's block fuel.
+        Assert.Equal(9000, Fuel(rising, 6, 9000, 53));
+        Assert.NotEqual(9000, rising.Loading()!.FuelPlanKg ?? 9000);
+        // Done is latched, and a fuel figure lost says nothing.
+        rising.Sample(AtStand with { GsxRefuelState = 1, FuelKg = null }, true, At(54));
+        Assert.Null(rising.Loading()!.FuelNowKg);
+
+        // Seen first when already done: nothing to measure the rise against.
+        var late = Picked();
+        Assert.Null(Fuel(late, 6, 5200, 50));
+        // Without GSX there is no refuel to prove it.
+        var any2Only = Picked(ToolId.Any2Gsx);
+        any2Only.Sample(AtStand with { GsxRefuelState = 5, FuelKg = 3000 }, true, At(50));
+        any2Only.Sample(AtStand with { GsxRefuelState = 5, FuelKg = 5000 }, true, At(51));
+        Assert.Null(any2Only.Loading()!.FuelNowKg);
+        // A new flight forgets the fuel the refuel began with.
+        rising.SimGone();
+        Assert.Null(Fuel(rising, 6, 9000, 60));
+    }
+
+    [Theory]
+    [InlineData(5, 0, null)]
+    [InlineData(5, 101, null)]
+    [InlineData(5, -1, null)]
+    [InlineData(5, null, null)]
+    [InlineData(5, 1, 1)]
+    [InlineData(5, 100, 100)]
+    [InlineData(4, 40, null)]
+    [InlineData(1, 40, null)]
+    public void Cargo_is_a_percent_only_from_1_to_100_while_boarding_runs(int boarding, int? cargo, int? expected)
+    {
+        // Risk 2: an absent variable reads 0 and must not show "0 %" for ever.
+        var flow = Picked();
+        flow.Sample(AtStand with { GsxBoardingState = boarding, GsxCargoPercent = cargo }, true, At(50));
+        Assert.Equal(expected, flow.Loading()!.CargoPercent);
+    }
+
+    [Fact]
+    public void Cargo_is_done_when_boarding_is_done_only_if_it_was_read()
+    {
+        var read = Picked();
+        read.Sample(AtStand with { GsxBoardingState = 5, GsxCargoPercent = 60 }, true, At(50));
+        read.Sample(AtStand with { GsxBoardingState = 6, GsxCargoPercent = 0 }, true, At(51));
+        Assert.Equal(100, read.Loading()!.CargoPercent);
+        read.SimGone();
+        read.Sample(AtStand with { GsxBoardingState = 6, GsxCargoPercent = 0 }, true, At(52));
+        Assert.Null(read.Loading()!.CargoPercent);
+
+        var never = Picked();
+        never.Sample(AtStand with { GsxBoardingState = 5, GsxCargoPercent = 0 }, true, At(50));
+        never.Sample(AtStand with { GsxBoardingState = 6, GsxCargoPercent = 0 }, true, At(51));
+        Assert.Equal(("done", (int?)null), (never.Loading()!.Boarding.State, never.Loading()!.CargoPercent));
+        // Passengers and "Called" as before.
+        var called = Picked();
+        called.Sample(AtStand with { GsxBoardingState = 4, GsxCargoPercent = 30 }, true, At(50));
+        Assert.Equal(("called", (int?)null), (called.Loading()!.Boarding.State, called.Loading()!.CargoPercent));
+    }
+
+    [Fact]
+    public void Nothing_in_the_source_commands_GSX_or_Any2GSX()
+    {
+        // Risk 3: wayPoint reads GSX and Any2GSX and never triggers, picks or hands over control.
+        var root = new DirectoryInfo(AppContext.BaseDirectory);
+        while (root is not null && !File.Exists(Path.Combine(root.FullName, "WayPoint.slnx"))) root = root.Parent;
+        var src = Path.Combine(root!.FullName, "src");
+        Assert.True(Directory.Exists(Path.Combine(src, "WayPoint.Core")), src);
+        var hits = Directory.EnumerateFiles(src, "*", SearchOption.AllDirectories)
+            .Where(f => !f.Split(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar).Any(p => p is "node_modules" or "bin" or "obj" or "dist"))
+            .Where(f => Path.GetExtension(f) is ".cs" or ".ts" or ".tsx" or ".js" or ".json" or ".html")
+            .Where(f => File.ReadAllText(f) is var text && new[] { "service.trigger", "menu.pick", "/v1/external" }.Any(text.Contains))
+            .ToList();
+        Assert.Empty(hits);
+    }
+
+    [Fact]
     public void Planned_times_are_the_estimates_and_the_navlog_tops()
     {
         var times = PlanTimes.From(Plans.Read("matching.json").Plan);
