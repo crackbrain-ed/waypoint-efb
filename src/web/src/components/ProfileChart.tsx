@@ -7,6 +7,7 @@ import { PlanMarks, PlanSummaryText } from './PlanMarks.tsx';
 import { altitudeText, formatTime } from '../viewModel.ts';
 import { usePopup } from '../usePopups.ts';
 import { AirportName } from './AirportSuggest.tsx';
+import { Skyline } from './Skyline.tsx';
 
 export interface ProbeState { time: number; pinned: boolean }
 
@@ -28,10 +29,8 @@ function level(pressure: number | null, altitude: number | null, onGround: boole
   return shown ? [shown.text, shown.unit].filter(Boolean).join(' ') : 'height not recorded';
 }
 
-const Skyline = () => (
-  <div className="wp-profile__art" aria-hidden="true">
-    <svg className="wp-skyline" viewBox="0 0 400 120" preserveAspectRatio="xMaxYMax slice" focusable="false"><use href="#sky-airfield" /></svg>
-  </div>
+const Art = ({ code }: { code: string | null | undefined }) => (
+  <div className="wp-profile__art" aria-hidden="true"><Skyline code={code} /></div>
 );
 
 const EmptyCap = ({ name, line }: { name: string; line: string }) => (
@@ -124,7 +123,7 @@ export function ProfileChart({ figures, profile, end, start, probe, onProbe, pla
   return (
     <section className="wp-profile wp-profile--debrief" data-stage={stageSlug('onStand')} data-state={parked && !drawing ? 'empty' : parked ? 'plan' : 'flight'} aria-label="Flight profile">
       <div className={start?.from ? 'wp-profile__cap wp-profile__cap--dep' : 'wp-profile__cap wp-profile__cap--dep wp-profile__cap--empty'}>
-        <Skyline />
+        <Art code={start?.from} />
         {start?.from ? (
           <span className="wp-anchor">
             <button type="button" className="wp-profile__airport" aria-expanded={popups.open === 'cap-dep'} aria-controls="cap-dep"
@@ -213,9 +212,9 @@ export function ProfileChart({ figures, profile, end, start, probe, onProbe, pla
       </div>
       <div className={arrival ? 'wp-profile__cap wp-profile__cap--arr' : 'wp-profile__cap wp-profile__cap--arr wp-profile__cap--empty'}
         data-current="">
+        <Art code={arrival} />
         {arrival ? (
           <>
-            <Skyline />
             <span className="wp-anchor">
               <button type="button" className="wp-profile__airport" aria-expanded={popups.open === 'cap-arr'} aria-controls="cap-arr"
                 onClick={() => popups.toggle('cap-arr')}>

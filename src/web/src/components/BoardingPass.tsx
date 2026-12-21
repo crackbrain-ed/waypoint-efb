@@ -15,6 +15,7 @@ import { ChartsButton } from './ChartsButton.tsx';
 import { flownType } from '../wallpaperAircraft.ts';
 import { Icon } from './Icon.tsx';
 import { Reading } from './Reading.tsx';
+import { Skyline } from './Skyline.tsx';
 import { Apt, PassEvents } from './StartScreen.tsx';
 import { TicketStep, type StepProps } from './TicketStep.tsx';
 
@@ -54,6 +55,8 @@ function Route({ snapshot, says, children }: { snapshot: Snapshot; says: boolean
       <Apt code={from} tag={fromPlan} says={!says || !airline ? null : fromPlan ? 'from your plan' : from ? `where ${named} has you` : null}><Unknown airline={airline} words="Not set" /></Apt>
       <div className="fx-route__leg"><span className="fx-route__line">{children}</span></div>
       <Apt code={to} to tag={fromPlan} says={!says || !airline ? null : fromPlan ? 'from your plan' : to ? 'from the flight you picked' : null}><Unknown airline={airline} words={free ? 'Anywhere' : 'Not set'} /></Apt>
+      {/* The two cities on a band of their own under the words; an end nobody named yet draws the airfield. */}
+      <div className="fx-route__art" aria-hidden="true"><Skyline code={from} /><Skyline code={to} /></div>
     </div>
   );
 }

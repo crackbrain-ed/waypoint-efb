@@ -1,5 +1,6 @@
 import type { CSSProperties } from 'react';
 import type { Band } from '../flightBand.ts';
+import type { Ends } from '../flightPage.ts';
 import type { OpenLeg as Leg } from '../openLeg.ts';
 import { formatTime } from '../viewModel.ts';
 import { Icon } from './Icon.tsx';
@@ -7,8 +8,10 @@ import { LegInstrument } from './LegInstrument.tsx';
 import { useChanged, VitalBox } from './VitalBox.tsx';
 
 /** Where the flight is now: the stage with its values, one picture, and the gate that comes next. */
-export function OpenLeg({ leg, band, callsign, route, type, letterAt, onDebrief }: {
+export function OpenLeg({ leg, band, callsign, route, ends, type, letterAt, onDebrief }: {
   leg: Leg; band: Band; callsign: string | null; route: string | null;
+  /** The two ends: the city behind the aircraft at the stand. */
+  ends: Ends;
   /** The booked aircraft's type; null when nobody knows it. */
   type: string | null;
   /** When the ATIS of the letter in the picture was made. */
@@ -41,7 +44,7 @@ export function OpenLeg({ leg, band, callsign, route, type, letterAt, onDebrief 
         </div>
         {leg.group && <p className="ol-values__group"><span className="wp-vital__flag">plan</span> {leg.group}</p>}
       </div>
-      {leg.instrument && <LegInstrument instrument={leg.instrument} type={type} letterAt={letterAt} />}
+      {leg.instrument && <LegInstrument instrument={leg.instrument} ends={ends} type={type} letterAt={letterAt} />}
       {parked ? (
         <div className="ol-next ol-next--end">
           <span className="ol-kicker">Then</span>

@@ -337,7 +337,7 @@ export function FlightScreen({ snapshot, lost, answer, cancel, onDebrief, plan, 
       })} />
   );
   const band = page && (
-    <FlightBand band={page.band} leg={page.leg} callsign={page.callsign} route={page.route} type={page.type} letterAt={page.letterAt} up={rises}
+    <FlightBand band={page.band} leg={page.leg} callsign={page.callsign} route={page.route} ends={page.ends} type={page.type} letterAt={page.letterAt} up={rises}
       onDebrief={screen!.saved ? () => onDebrief(snapshot!.flight!.id) : null} />
   );
   return (
