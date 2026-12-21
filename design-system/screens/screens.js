@@ -33,7 +33,8 @@
  *   popup:   .wp-popover | .wp-menu | .wp-tooltip, with hidden
  *   A click, tap, Enter or Space toggles it. One is open at a time. Esc or
  *   a click outside closes it and returns focus to the trigger. Choosing a
- *   .wp-menu__item closes its menu.
+ *   .wp-menu__item closes its menu. A .wp-popover (a tip too) opens in the
+ *   browser's top layer, placed from its trigger, as on the page.
  *
  * Disclosures (anything else a button shows and hides in place)
  *   trigger: aria-controls="{region id}" aria-expanded; region: hidden.
@@ -164,7 +165,62 @@
     if (!p) return;
     p.hidden = !open;
     trigger.setAttribute("aria-expanded", String(open));
+    if (p.matches(".wp-popover")) onTop(p, trigger, open);
   }
+
+  /* A .wp-popover opens in the browser's top layer, over every layer and
+   * clipped by nothing, as the page does it (web/src/topLayer.ts, the same
+   * rules): under the trigger, left edges in line ([data-align="end"]:
+   * right edges), above when there is no room below ([data-side="top"]:
+   * above first), never nearer than 8 px to the window's edge. A scroll
+   * that moves the trigger, or a new window width, closes it. A browser
+   * without showPopover keeps the drawing in the anchor. */
+  var EDGE = 8, GAP = 4, shownOnTop = null;
+  function placeOnTop(p, trigger) {
+    var vw = document.documentElement.clientWidth || innerWidth, vh = document.documentElement.clientHeight || innerHeight;
+    var s = p.style;
+    s.position = "fixed"; s.right = "auto"; s.bottom = "auto"; s.left = "0px"; s.top = "0px";
+    s.maxWidth = ""; s.maxHeight = ""; s.overflow = "";
+    var r = p.getBoundingClientRect();
+    if (r.width > vw - 2 * EDGE) { s.maxWidth = (vw - 2 * EDGE) + "px"; r = p.getBoundingClientRect(); }
+    if (r.height > vh - 2 * EDGE) { s.maxHeight = (vh - 2 * EDGE) + "px"; s.overflow = "auto"; r = p.getBoundingClientRect(); }
+    var t = trigger.getBoundingClientRect();
+    var left = p.getAttribute("data-align") === "end" ? t.right - r.width : t.left;
+    left = Math.max(EDGE, Math.min(left, vw - EDGE - r.width));
+    var below = t.bottom + GAP, above = t.top - GAP - r.height;
+    var fitsBelow = below + r.height <= vh - EDGE, fitsAbove = above >= EDGE, top;
+    if (p.getAttribute("data-side") === "top") top = fitsAbove || (!fitsBelow && t.top > vh - t.bottom) ? above : below;
+    else top = fitsBelow || (!fitsAbove && vh - t.bottom >= t.top) ? below : above;
+    top = Math.max(EDGE, Math.min(top, vh - EDGE - r.height));
+    s.left = Math.round(left) + "px"; s.top = Math.round(top) + "px";
+  }
+  function onTop(p, trigger, open) {
+    if (typeof p.showPopover !== "function") return;
+    if (!open) {
+      if (shownOnTop && shownOnTop.p === p) shownOnTop = null;
+      try { p.hidePopover(); } catch (e) { /* not in the top layer */ }
+      p.removeAttribute("popover");
+      ["position", "left", "top", "right", "bottom", "max-width", "max-height", "overflow"].forEach(function (k) { p.style.removeProperty(k); });
+      return;
+    }
+    p.setAttribute("popover", "manual");
+    try { p.showPopover(); } catch (e) { p.removeAttribute("popover"); return; }
+    shownOnTop = { p: p, trigger: trigger };
+    shownWide = innerWidth;
+    placeOnTop(p, trigger);
+  }
+  document.addEventListener("scroll", function (e) {
+    if (!shownOnTop) return;
+    var t = e.target;
+    if (t !== document && t.nodeType === 1 && (shownOnTop.p.contains(t) || !t.contains(shownOnTop.trigger))) return;
+    setPopup(shownOnTop.trigger, false);
+  }, { capture: true, passive: true });
+  /* only a new width closes it; a new height alone (a phone's address bar, the soft keyboard) places it again */
+  var shownWide = innerWidth;
+  addEventListener("resize", function () {
+    if (!shownOnTop) return;
+    if (innerWidth !== shownWide) setPopup(shownOnTop.trigger, false); else placeOnTop(shownOnTop.p, shownOnTop.trigger);
+  });
   function closePopups(except) {
     $$('[aria-controls][aria-expanded="true"]').forEach(function (t) {
       if (t === except) return;
