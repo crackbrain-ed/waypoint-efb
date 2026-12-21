@@ -239,7 +239,7 @@ test('the vAMSYS account asks for a missing airline site and keeps a refused one
   const page = render(load('start-empty'), { setup: view, postSetup: async () => { throw new Error('That is not a site address.'); } });
   await openAccount(page, 'vAMSYS');
   assert.equal(page.find('#airline-edit').hidden, false);
-  assert.match(page.find('#airline-edit .wp-conn__proof').textContent!, /paste https:\/\/vamsys\.io\/select and choose there\.$/);
+  assert.match(page.find('#airline-edit .wp-conn__proof').textContent!, /If you fly for several airlines, wayPoint lists them here once you are signed in\.$/);
   type(page, '#airline-in', 'nonsense');
   page.click(page.all('#airline-edit button').find((b) => b.textContent === 'Save')!);
   await tick();

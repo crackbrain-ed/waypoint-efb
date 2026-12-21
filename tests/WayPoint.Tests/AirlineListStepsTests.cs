@@ -36,10 +36,11 @@ public sealed class AirlineListStepsTests
         public string Title = "";
         public bool SignIn, Robot, ListRead = true, Closed;
         public string?[] Rows = ["XEXB"];
-        /// <summary>The operator of every row; the airline pressed on the choice page and how many it offered.</summary>
+        /// <summary>The operator of every row; the header's username; what the choice page says of the airlines; the changed page.</summary>
         public string Operator = "Example Air";
-        public string? Chosen;
-        public int? Choices;
+        public string? Pilot;
+        public object? Airlines = new { cards = new[] { new { id = "901", name = "Example Air", prefix = "XEXA", pilot = "EXA0000" } } };
+        public bool Changed;
         public string[] Aircraft = [];
         /// <summary>The menu says a booking is open, what the list calls its airport, and what the booking page shows.</summary>
         public bool Open;
@@ -47,7 +48,7 @@ public sealed class AirlineListStepsTests
         /// <summary>Said instead of the list, when the page is of another shape.</summary>
         public string? Raw;
         public List<string> Acts { get; } = [];
-        public int Fronts, Hides;
+        public int Fronts, Hides, Goes;
 
         public void Move(string page) => (Address, _document) = (new(Base + page), _document + 1);
 
@@ -65,13 +66,13 @@ public sealed class AirlineListStepsTests
                     duration = "2:00", days = "Daily", zones = new[] { "UTC" },
                 }),
                 from = (string?)null, passengers = (string?)null, level = (string?)null, alternate = (string?)null, aircraft = Aircraft,
-                chosen = Chosen, choices = Choices, open = Open, listName = ListName,
+                airlines = Address.AbsolutePath == "/select" ? Airlines : null, changed = Changed, pilot = Pilot, open = Open, listName = ListName,
                 bookedFrom = Address.AbsolutePath.EndsWith("/booking") ? BookedFrom : null, bookedTo = Address.AbsolutePath.EndsWith("/booking") ? BookedTo : null,
             });
             return Task.FromResult<PageAnswer?>(Closed ? null : new(_document, Address, Raw ?? answer));
         }
 
-        public void Go(Uri address) => (Address, _document) = (address, _document + 1);
+        public void Go(Uri address) => (Address, _document, Goes) = (address, _document + 1, Goes + 1);
         public void Front() => Fronts++;
         public void Hide() => Hides++;
         public void Close() => Closed = true;
@@ -91,7 +92,9 @@ public sealed class AirlineListStepsTests
 
         /// <summary>Why the booking page may not be opened now.</summary>
         public OutsideHold? Held;
-        public OutsideHold? Until(Uri start, int keep = 0) => start.AbsolutePath.EndsWith("/booking") ? Held : null;
+        /// <summary>Why any other page may not be opened now, by the turns asked to be kept.</summary>
+        public Func<int, OutsideHold?>? Gate;
+        public OutsideHold? Until(Uri start, int keep = 0) => start.AbsolutePath.EndsWith("/booking") ? Held : Gate?.Invoke(keep);
 
         public void Dispose() { }
     }
@@ -162,7 +165,8 @@ public sealed class AirlineListStepsTests
         Assert.Equal(ListsAt.Ready, read.At);
         // A hundred presses at once open one window.
         for (var i = 0; i < 100; i++) Assert.Null(lists.Read(site, again: true));
-        Assert.Equal((2, 2), (pages.Opened.Count, Turns()));
+        // The first reading looked at the choice page too, for the pilot's airlines: one turn more.
+        Assert.Equal((2, 3), (pages.Opened.Count, Turns()));
         OutsideHold? held = null;
         for (var i = 0; i < 600; i++)
         {
@@ -179,7 +183,8 @@ public sealed class AirlineListStepsTests
         clock.Now += TimeSpan.FromSeconds(5);
         Assert.Null(gated.Until(site.Start));
         gated.Open(new("Booking", site.Start, site.Rules, ""), end => Assert.Fail($"{end}"));
-        Assert.Equal((52, 52), (Turns(), pages.Opened.Count));
+        // One turn was the choice page, in the first window: one window fewer than turns.
+        Assert.Equal((52, 51), (Turns(), pages.Opened.Count));
     }
 
     [Fact]
@@ -471,7 +476,10 @@ public sealed class AirlineListStepsTests
     public async Task The_airline_is_named_by_the_operator_when_every_row_names_the_same_one()
     {
         var reading = await new Reading().Read();
-        Assert.Equal(new AirlineIdentity("Example Air", "operator", null), reading.Lists.View.Airline);
+        var airline = reading.Lists.View.Airline;
+        // The one card does not carry the header's username, which this page does not show: none is current.
+        Assert.Equal(("Example Air", "operator", 1), (airline.Name, airline.From, airline.Choices));
+        Assert.False(Assert.Single(airline.List!).Current);
     }
 
     [Fact]
@@ -487,27 +495,204 @@ public sealed class AirlineListStepsTests
         Assert.Equal((ListsAt.Ready, null), (reading.At, reading.Lists.View.Airline.Name));
     }
 
+    internal static object Cards(params (string Id, string Name, string Prefix, string Pilot)[] cards) =>
+        new { cards = cards.Select(c => new { id = c.Id, name = c.Name, prefix = c.Prefix, pilot = c.Pilot }).ToArray() };
+
+    internal static readonly object Two = Cards(("901", "Example Air", "XEXA", "EXA0000"), ("902", "Sample Air", "XEXB", "EXB0001"));
+
+    private static async Task<Reading> ReadWith(string? pilot, object? airlines)
+    {
+        var reading = new Reading();
+        reading.Lists.Read(reading.Site, again: false);
+        (reading.Window.Pilot, reading.Window.Airlines) = (pilot, airlines);
+        return await reading.Look(8);
+    }
+
     [Fact]
-    public async Task Change_airline_shows_the_choice_page_and_the_pressed_airline_wins_over_the_operator()
+    public async Task Change_airline_shows_the_choice_page_and_the_card_with_the_headers_username_names_the_airline()
     {
         var reading = await new Reading().Read();
         Assert.Equal(PageTitles.SignInVamsys, reading.Window.Title);
         reading.Lists.Choose(reading.Site);
         var window = reading.Window;
         Assert.Equal(("/select", 1, PageTitles.ChooseAirline), (window.Address.AbsolutePath, window.Fronts, window.Title));
-        window.Choices = 2;
+        (window.Pilot, window.Airlines) = ("EXB0001", Two);
         await reading.Look(3);
+        // The pilot's own choice: wayPoint presses nothing there.
         Assert.Equal(ListsAt.ChooseAirline, reading.At);
-        Assert.Equal(2, reading.Lists.View.Airline.Choices);
-        // The pilot presses the second airline: the page keeps its name, and the list follows.
-        window.Chosen = "Sample Air";
         window.Move("routes");
-        await reading.Look();
+        await reading.Look(8);
         var view = reading.Lists.View;
         Assert.Equal((ListsAt.Ready, "Sample Air", "select", 2), (view.At, view.Airline.Name, view.Airline.From, view.Airline.Choices));
+        Assert.Empty(window.Acts);
         // Put away again once wayPoint read on by itself, and closed once read.
         Assert.True(window.Hides >= 1);
         Assert.True(window.Closed);
+    }
+
+    [Fact]
+    public async Task A_list_with_one_airline_names_it_and_offers_no_choice()
+    {
+        var reading = await ReadWith("EXA0000", Cards(("901", "Example Air", "XEXA", "EXA0000")));
+        var airline = reading.Lists.View.Airline;
+        Assert.Equal((ListsAt.Ready, "Example Air", "select", 1, null), (reading.At, airline.Name, airline.From, airline.Choices, airline.Why));
+        Assert.Equal([new AirlineChoice("901", "Example Air", "XEXA", true)], airline.List!);
+        // The choice page was only looked at.
+        Assert.Equal(("/select", true), (reading.Window.Address.AbsolutePath, reading.Window.Closed));
+        Assert.Empty(reading.Window.Acts);
+    }
+
+    [Theory]
+    [InlineData("noCards")]
+    [InlineData("badCard")]
+    [InlineData("noPick")]
+    [InlineData("notShown")]
+    public async Task An_airline_page_wayPoint_cant_read_says_what_is_missing_and_presses_nothing(string why)
+    {
+        // Not shown: the page answers without its airlines, as a page that is not the choice page.
+        var reading = await ReadWith("EXA0000", why == "notShown" ? null : new { why });
+        var airline = reading.Lists.View.Airline;
+        Assert.Equal((ListsAt.Ready, why, null, null), (reading.At, airline.Why, airline.List, airline.Choices));
+        // The operator still names the airline; nothing was pressed and the window went.
+        Assert.Equal(("Example Air", "operator"), (airline.Name, airline.From));
+        Assert.Empty(reading.Window.Acts);
+        Assert.True(reading.Window.Closed);
+        Assert.Equal(why, System.Text.Json.JsonSerializer.SerializeToElement(reading.Lists.View, Snapshot.Json).GetProperty("airline").GetProperty("why").GetString());
+    }
+
+    [Fact]
+    public async Task The_current_airline_is_the_card_with_the_headers_username()
+    {
+        var reading = await ReadWith("EXB0001", Two);
+        var airline = reading.Lists.View.Airline;
+        Assert.Equal(("Sample Air", "select", 2), (airline.Name, airline.From, airline.Choices));
+        Assert.Equal([false, true], airline.List!.Select(c => c.Current));
+        // Held, and the header names one of them: the next reading does not look at the choice page.
+        reading.Lists.Read(reading.Site, again: true);
+        (reading.Window.Pilot, reading.Window.Airlines) = ("EXB0001", null);
+        await reading.Look(8);
+        Assert.Equal(("/phoenix/flight-center/routes", "Sample Air"), (reading.Window.Address.AbsolutePath, reading.Lists.View.Airline.Name));
+    }
+
+    [Fact]
+    public async Task No_card_with_the_headers_username_marks_none()
+    {
+        var reading = await ReadWith("EXC0002", Two);
+        var airline = reading.Lists.View.Airline;
+        Assert.Equal(("Example Air", "operator", 2), (airline.Name, airline.From, airline.Choices));
+        Assert.All(airline.List!, c => Assert.False(c.Current));
+        // The header names none of the held airlines: the choice page is looked at again.
+        reading.Lists.Read(reading.Site, again: true);
+        (reading.Window.Pilot, reading.Window.Airlines) = ("EXC0002", Two);
+        await reading.Look(8);
+        Assert.Equal("/select", reading.Window.Address.AbsolutePath);
+    }
+
+    [Fact]
+    public async Task A_switch_held_back_by_the_turns_kept_for_a_booking_says_no_answer_and_keeps_the_flights()
+    {
+        var reading = await ReadWith("EXA0000", Two);
+        var before = reading.Lists.View;
+        var opened = reading.Pages.Opened.Count;
+        // Turns are left, but only those kept for a booking.
+        reading.Pages.Gate = keep => keep >= WayPoint.Core.Events.AirlineEventsWindow.KeptForBooking
+            ? new OutsideHold(OutsideWhy.Count, reading.Clock.Now.AddHours(1), TimeSpan.FromHours(1), "Invented limit.") : null;
+        List<AirlineSwitchAt> told = [];
+        var freed = 0;
+        reading.Lists.Switch(reading.Site, "902", () => freed++, told.Add);
+        var after = reading.Lists.View;
+        Assert.Equal([AirlineSwitchAt.NoAnswer], told);
+        Assert.Equal((0, opened), (freed, reading.Pages.Opened.Count));
+        Assert.Equal(new AirlineSwitch(AirlineSwitchAt.NoAnswer, "Sample Air"), after.Airline.Switch);
+        // The flights held stay as they were, not limited.
+        Assert.Equal((ListsAt.Ready, before.ReadAt, before.Flights.Count, (string?)null), (after.At, after.ReadAt, after.Flights.Count, after.Limit));
+        Assert.Equal([true, false], after.Airline.List!.Select(c => c.Current));
+        Assert.False(reading.Lists.Busy);
+    }
+
+    [Fact]
+    public async Task The_changed_page_is_not_signed_out_and_not_unreadable()
+    {
+        var reading = new Reading();
+        reading.Lists.Read(reading.Site, again: false);
+        (reading.Window.Changed, reading.Window.Pilot, reading.Window.Airlines) = (true, "EXA0000", Two);
+        await reading.Look(1);
+        Assert.Equal((ListsAt.Reading, true, 1), (reading.At, reading.Lists.View.Airline.Changed, reading.Window.Goes));
+        Assert.DoesNotContain(SessionState.SignedOut, reading.Sessions);
+        reading.Window.Changed = false;
+        await reading.Look(8);
+        var airline = reading.Lists.View.Airline;
+        Assert.Equal((ListsAt.Ready, false, "Example Air", "select"), (reading.At, airline.Changed, airline.Name, airline.From));
+        Assert.Empty(reading.Window.Acts);
+    }
+
+    [Fact]
+    public async Task The_changed_page_reopens_the_routes_twice_at_most()
+    {
+        var reading = new Reading();
+        reading.Lists.Read(reading.Site, again: false);
+        reading.Window.Changed = true;
+        await reading.Look(30);
+        // Twice to the route list, then the page is shown to the pilot as it is; "Take me back" is never pressed.
+        Assert.Equal((ListsAt.Unreadable, 2, false, 1), (reading.At, reading.Window.Goes, reading.Window.Closed, reading.Window.Fronts));
+        Assert.Empty(reading.Window.Acts);
+    }
+
+    private static ListLook Routes(int origin, string mark, bool more, params string[] to) =>
+        new(true, origin, "/phoenix/flight-center/routes", false, false, true, more, false, mark,
+            to.Select(t => new RawRow(t, "XEXA", "XAMPLE" + t[3..], "Example Air", "XTWN", "10:05", "12:05", "2:00", "Daily", ["UTC"])).ToList(),
+            null, null, null, null, []);
+
+    [Fact]
+    public void Rows_read_before_the_airline_changed_are_dropped()
+    {
+        var steps = new AirlineListSteps(new BookingLimits(), null);
+        var routes = new Uri(Base + "routes");
+        var now = new DateTimeOffset(2026, 12, 20, 8, 0, 0, TimeSpan.Zero);
+        ListNext Look(ListLook look, int document, Uri? at = null) => steps.Look(look, at ?? routes, document, now += TimeSpan.FromSeconds(1));
+        var first = Routes(1, "a", true, "XEXB");
+        for (var i = 0; i < 3; i++) Look(first, 1);
+        Assert.IsType<ListNext.Act>(Look(first, 1));
+        Assert.Single(steps.Rows);
+        var changed = new Uri("https://airline.example/phoenix/airline-changed");
+        Assert.IsType<ListNext.Reopen>(Look(first with { Path = changed.AbsolutePath, Changed = true, Rows = [] }, 2, changed));
+        Assert.Empty(steps.Rows);
+        var after = Routes(3, "b", false, "XEXD");
+        ListNext next = new ListNext.Nothing();
+        for (var i = 0; i < 5 && next is ListNext.Nothing; i++) next = Look(after, 3);
+        // After the changed page the airlines are read again too.
+        Assert.IsType<ListNext.OpenChoice>(next);
+        Assert.Equal(["XEXD"], steps.Rows.Select(r => r.To));
+        Assert.True(steps.ChangedElsewhere);
+    }
+
+    private static string ListAnswer(string airlines) => $$"""
+        {"ready":true,"origin":1,"path":"/select","signIn":false,"robot":false,"listRead":false,"more":false,"pageSize":false,
+         "mark":"","rows":[],"from":null,"passengers":null,"level":null,"alternate":null,"aircraft":[],"airlines":{{airlines}}}
+        """;
+
+    [Fact]
+    public void Card_texts_are_cut_and_cleaned()
+    {
+        var look = BookingPageScript.ParseList(ListAnswer($$"""{"cards":[{"id":"901","name":"Example\u202e\u0007 Air<b>{{new string('x', 100)}}","prefix":" XEXA\u200b ","pilot":"EXA0000"}]}"""))!;
+        var card = Assert.Single(look.Airlines!);
+        Assert.Equal(("901", "Example Air<b>" + new string('x', 46), "XEXA", "EXA0000"), (card.Id, card.Name, card.Prefix, card.Pilot));
+        // The username is in no text of the card.
+        Assert.DoesNotContain("EXA0000", card.ToString());
+        // Whole or nothing: a card wayPoint can't read, the same id twice or more than fifty, and there is no list.
+        foreach (var bad in new[]
+        {
+            """{"cards":[{"id":"9 01","name":"Example Air","prefix":"XEXA","pilot":"EXA0000"}]}""",
+            """{"cards":[{"id":"901","name":" ","prefix":"XEXA","pilot":"EXA0000"}]}""",
+            """{"cards":[{"id":"901","name":"Example Air","prefix":"XEXA","pilot":"Example"}]}""",
+            """{"cards":[{"id":"901","name":"Example Air","prefix":"XEXA","pilot":"EXA0000"},{"id":"901","name":"Sample Air","prefix":"XEXB","pilot":"EXB0001"}]}""",
+            // The same username at two airlines: neither Done nor Already could be told.
+            """{"cards":[{"id":"901","name":"Example Air","prefix":"XEXA","pilot":"EXA0000"},{"id":"902","name":"Sample Air","prefix":"XEXB","pilot":"EXA0000"}]}""",
+            $$"""{"cards":[{{string.Join(',', Enumerable.Range(0, 51).Select(i => $$"""{"id":"{{i}}","name":"Example Air","prefix":"XEXA","pilot":"EXA0000"}"""))}}]}""",
+            """{"why":"<b>"}""",
+        })
+            Assert.Equal((null, "badCard"), (BookingPageScript.ParseList(ListAnswer(bad))!.Airlines, BookingPageScript.ParseList(ListAnswer(bad))!.AirlinesWhy));
+        Assert.Equal("noCards", BookingPageScript.ParseList(ListAnswer("""{"cards":[]}"""))!.AirlinesWhy);
     }
 
     [Fact]
@@ -537,17 +722,14 @@ public sealed class AirlineListStepsTests
     }
 
     [Fact]
-    public void The_choice_and_its_count_are_optional_in_an_answer()
+    public void The_airlines_and_the_changed_page_are_optional_in_an_answer()
     {
-        var look = BookingPageScript.ParseList("""
-            {"ready":true,"origin":1,"path":"/select","signIn":false,"robot":false,"listRead":false,"more":false,"pageSize":false,
-             "mark":"","rows":[],"from":null,"passengers":null,"level":null,"alternate":null,"aircraft":[],"chosen":" Sample Air ","choices":2}
-            """)!;
-        Assert.Equal(("Sample Air", (int?)2), (look.Chosen, look.Choices));
+        var look = BookingPageScript.ParseList(ListAnswer("""{"why":"noPick"}""").Replace("\"airlines\"", "\"changed\":true,\"airlines\""))!;
+        Assert.Equal((null, "noPick", true), (look.Airlines, look.AirlinesWhy, look.Changed));
         var older = BookingPageScript.ParseList("""
             {"ready":true,"origin":1,"path":"/x","signIn":false,"robot":false,"listRead":false,"more":false,"pageSize":false,
              "mark":"","rows":[],"from":null,"passengers":null,"level":null,"alternate":null,"aircraft":[]}
             """)!;
-        Assert.Equal((null, (int?)null), (older.Chosen, older.Choices));
+        Assert.Equal((null, null, false), (older.Airlines, older.AirlinesWhy, older.Changed));
     }
 }

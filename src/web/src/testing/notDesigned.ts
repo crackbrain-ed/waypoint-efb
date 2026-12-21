@@ -102,7 +102,6 @@ export const notDesigned: NotDesigned[] = [
   { frames: ['11 f5'], selector: 'path.wp-profile__plan', kind: 'omitted', reason: 'There is no planned line.' },
   { frames: ['11 f5'], selector: '.wp-profile__stage, .wp-profile__dot, .wp-profile__marker', kind: 'omitted', reason: 'Stage names and event markers need a plan.' },
   { frames: ['11 f5'], selector: '.wp-profile__cap--arr > .wp-anchor', page: '.wp-profile__cap--arr > .wp-profile__cap-empty', kind: 'replaced', reason: 'The arrival airport is not proven by anything wayPoint reads.' },
-  { frames: ['11 f5'], selector: '.wp-profile__cap--arr > .wp-profile__art', kind: 'omitted', reason: 'No arrival airport, so no skyline.' },
   { frames: ['11 f5'], selector: '.wp-profile__cap--arr', dropClass: 'wp-profile__cap--empty', kind: 'data', reason: 'No arrival airport.' },
   { frames: ['11 f5'], selector: '.wp-facts--4 > div:nth-of-type(n+3)', kind: 'omitted', reason: 'Levels and wind in cruise are not told by the debrief.' },
   { frames: ['11 f5'], selector: '.wp-facts--4 small', kind: 'omitted', reason: 'There is no plan to compare the tops with.' },

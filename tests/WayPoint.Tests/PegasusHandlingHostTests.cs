@@ -339,10 +339,12 @@ public sealed class PegasusHandlingHostTests
     public async Task A_tray_only_pegasus_ends_in_the_ask_with_one_line_and_presses_nothing()
     {
         await using var run = await HandledRun.Start("tray");
-        const string line = "wayPoint needs you: open Pegasus's window.";
+        const string line = "Pegasus runs but its window is hidden.";
         await run.Fly(() => run.Lines.Contains(line));
         await run.Run(40);
-        Assert.Equal(line, (await run.Ask("refreshPegasus")).GetProperty("line").GetString());
+        var ask = await run.Ask("refreshPegasus");
+        Assert.Equal((line, "Open Pegasus"), (ask.GetProperty("line").GetString(), ask.GetProperty("open").GetString()));
+        Assert.Empty(run.Host.Front.Asked);
         Assert.Empty(run.Window.Prepared);
         Assert.Empty(run.Pressed);
     }
@@ -852,10 +854,66 @@ public sealed class PegasusHandlingHostTests
     }
 
     [Fact]
-    public async Task Other_booking_stops_after_refresh_with_differs_and_presses_nothing_more()
+    public async Task An_extra_page_after_the_notice_is_passed_with_its_one_button()
+    {
+        await using var run = await HandledRun.Start("extra-page");
+        await run.Fly(() => run.Window.Prepared.Contains(PegasusControl.Start));
+        // The extra page opened the booking: no refresh is needed.
+        Assert.Equal([PegasusControl.Continue, PegasusControl.Ok, PegasusControl.Next, PegasusControl.Start], run.Window.Prepared);
+        Assert.Contains(run.Host.Log, l => l == "Pressing forward in Pegasus.");
+    }
+
+    [Theory]
+    [InlineData("extra-page-other")]
+    [InlineData("extra-page-cancel")]
+    public async Task An_extra_page_that_names_another_flight_or_holds_more_buttons_is_never_pressed(string script)
+    {
+        await using var run = await HandledRun.Start(script);
+        await run.Fly(() => run.Window.Prepared.Count > 0);
+        await run.Run(60);
+        Assert.Equal([PegasusControl.Continue], run.Window.Prepared);
+        Assert.Equal([PegasusControl.Continue], run.Script.Presses);
+    }
+
+    [Fact]
+    public async Task The_flight_view_at_its_end_is_completed_and_the_report_sent()
+    {
+        await using var run = await HandledRun.Start("flight-end");
+        await run.Fly(() => run.Pressed.Count == 2);
+        Assert.Equal([PegasusControl.CompleteFlight, PegasusControl.Submit], run.Pressed);
+    }
+
+    [Fact]
+    public async Task The_flight_view_at_its_end_with_another_flights_line_is_not_pressed()
+    {
+        await using var run = await HandledRun.Start("flight-end-other");
+        const string line = "Pegasus has another flight loaded, not this one. wayPoint presses nothing there.";
+        await run.Fly(() => run.Lines.Contains(line));
+        await run.Run(70);
+        Assert.Empty(run.Pressed);
+    }
+
+    [Fact]
+    public async Task The_shape_is_logged_with_the_reason_once_and_holds_nothing_of_the_flight()
     {
         await using var run = await HandledRun.Start("other-booking");
-        const string line = "Pegasus loaded another flight's booking. Load this flight's there and start it yourself.";
+        await run.Fly(() => run.Window.Prepared.Count > 0);
+        await run.Run(40);
+        var flight = run.Window.Flights.First(f => f is not null)!;
+        var shapes = run.Host.Log.Where(l => l.StartsWith(PegasusShapes.LookLine, StringComparison.Ordinal)).ToList();
+        Assert.NotEmpty(shapes);
+        Assert.All(shapes, l => Assert.True(PegasusShapes.IsDescription(l[PegasusShapes.LookLine.Length..]), l));
+        foreach (var needle in new[] { flight.Callsign!, flight.From!, flight.To! }) Assert.DoesNotContain(run.Host.Log, l => l.Contains("Pegasus", StringComparison.Ordinal) && l.Contains(needle, StringComparison.Ordinal));
+        // 40 looks of the same page: its shape is written once.
+        Assert.Equal(shapes.Count, shapes.Distinct().Count());
+        Assert.Contains(shapes, l => l.Contains("line=differs", StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public async Task Other_booking_stops_after_refresh_with_differs_and_presses_nothing_while_it_shows()
+    {
+        await using var run = await HandledRun.Start("other-booking");
+        const string line = "Pegasus has another flight loaded, not this one. wayPoint presses nothing there.";
         await run.Fly(() => run.Lines.Contains(line));
         await run.Run(40);
         Assert.Equal([PegasusControl.Refresh], run.Window.Prepared);

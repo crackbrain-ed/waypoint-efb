@@ -161,3 +161,37 @@ public sealed class PegasusShapesTests
         Assert.Equal(Looks.Summary.Shape, Looks.Summary.Shape);
     }
 }
+
+public sealed class PegasusShapeLogTests
+{
+    private static readonly PegasusLook[] Pages =
+    [
+        Looks.Empty, Looks.Card(), Looks.Card(BookingMatch.Differs), Looks.Notice, Looks.Pilot(), Looks.Pilot(BookingMatch.Differs),
+        Looks.Start(), Looks.Completed, Looks.Summary, new PegasusLook(WindowReach.TrayOnly).Marked(), new PegasusLook(WindowReach.CantRead),
+    ];
+
+    [Fact]
+    public void The_shape_line_holds_states_and_counts_only()
+    {
+        foreach (var look in Pages)
+        {
+            var said = PegasusShapes.Describe(look);
+            Assert.True(PegasusShapes.IsDescription(said), said);
+            // Nothing a window could have written: an invented callsign, airports, a pilot's name, or a mark.
+            foreach (var needle in new[] { "EXA001", "XEXA", "XEXB", "Example Pilot", look.Shape ?? "-", look.Window ?? "-" })
+                Assert.DoesNotContain(needle, said);
+        }
+        Assert.Equal(Pages.Length, Pages.Select(PegasusShapes.Describe).Distinct().Count());
+    }
+
+    [Fact]
+    public void A_line_with_anything_else_is_no_shape()
+    {
+        var said = PegasusShapes.Describe(Looks.Pilot());
+        Assert.False(PegasusShapes.IsDescription(said.Replace("line=same", "line=XEXA")));
+        Assert.False(PegasusShapes.IsDescription(said + " callsign=EXA001"));
+        Assert.False(PegasusShapes.IsDescription(said.Replace("unnamed=7", "unnamed=8200417")));
+        Assert.False(PegasusShapes.IsDescription(said.Replace("reach=", "where=")));
+        Assert.False(PegasusShapes.IsDescription(""));
+    }
+}

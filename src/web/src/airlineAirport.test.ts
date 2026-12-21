@@ -82,12 +82,12 @@ test('no flight from there is said only of a list read whole that has none', asy
   }
 });
 
-test('MSFS off, in its menu or loading: said as where the aircraft last stood, and no warning on the flight', async () => {
+test('MSFS off, in its menu or loading: a saved position is no position, so no warning on the row nor on the flight', async () => {
   for (const sim of [{ state: 'notConnected' as const }, { menu: true }, { loaded: false }]) {
     const { page, snapshot } = await fly(sim);
     await pick(page);
     assert.equal(simAirport(snapshot), null, JSON.stringify(sim));
-    assert.deepEqual(warnings(page), ['vAMSYS has you at XEXA. Your aircraft last stood at XEXC.'], JSON.stringify(sim));
+    assert.deepEqual(warnings(page), [], JSON.stringify(sim));
     page.unmount();
   }
 });

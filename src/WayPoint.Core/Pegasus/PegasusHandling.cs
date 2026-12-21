@@ -2,7 +2,8 @@ using WayPoint.Core.Plans;
 
 namespace WayPoint.Core.Pegasus;
 
-public enum PegasusStep { Refresh, Start, Complete, Submit, Continue, Next }
+/// <summary>Forward: the one plain forward button of a page wayPoint does not know, before the flight moves.</summary>
+public enum PegasusStep { Refresh, Start, Complete, Submit, Continue, Next, Forward }
 
 /// <summary>What Pegasus's log has said of the flight. The counts only rise.</summary>
 /// <param name="Completed">A "Completed" line was read after the flight moved, and no tracking or phase line since.</param>
@@ -43,10 +44,12 @@ public sealed record PegasusOwnWords(string? Title, string Line)
     public bool Works { get; init; }
     /// <summary>A press may be made already, or another flight is loaded: nothing else may be said over it.</summary>
     public bool LookFirst { get; init; }
+    /// <summary>Pegasus runs with its window hidden: the ask offers "Open Pegasus". wayPoint never raises it by itself.</summary>
+    public bool Hidden { get; init; }
 }
 
 /// <summary>Only while counting down.</summary>
-/// <param name="Step">continue, refresh, next, start, complete or submit.</param>
+/// <param name="Step">continue, refresh, next, start, forward, complete or submit.</param>
 public sealed record PegasusCountdownView(string FlightId, string Step, int Round, int SecondsLeft);
 
 /// <summary>
@@ -97,8 +100,20 @@ public sealed class PegasusHandling(string flightId, PegasusNames names, Func<Pe
     private const string NoSim = "Pegasus hasn't found the sim";
 
     private const string Needs = "wayPoint needs you: ";
+    private const string UnknownPage = "wayPoint doesn't know this page of Pegasus. ";
+    private const string HiddenLine = "Pegasus runs but its window is hidden.";
 
-    private static readonly PegasusStep[] Prepares = [PegasusStep.Continue, PegasusStep.Refresh, PegasusStep.Next, PegasusStep.Start];
+    private static readonly PegasusStep[] Prepares = [PegasusStep.Continue, PegasusStep.Refresh, PegasusStep.Next, PegasusStep.Start, PegasusStep.Forward];
+
+    /// <summary>The most extra pages one flight's start may pass, one press each.</summary>
+    public const int MaxForwards = 3;
+    private int _forwards;
+    /// <summary>The shape of the page the last forward press was made on.</summary>
+    private string? _forwardShape;
+    /// <summary>Every page shape a forward press was made on this flight: none is pressed twice.</summary>
+    private readonly HashSet<string> _forwardShapes = [];
+    /// <summary>The page shape the forward countdown under way began on.</summary>
+    private string? _forwardCounted;
 
     private readonly Outcome[] _steps = Enumerable.Range(0, Enum.GetValues<PegasusStep>().Length).Select(_ => new Outcome()).ToArray();
     /// <summary>From when nothing could be gone on with; a press ends it, a countdown alone does not.</summary>
@@ -119,9 +134,10 @@ public sealed class PegasusHandling(string flightId, PegasusNames names, Func<Pe
 
     private Outcome Of(PegasusStep step) => _steps[(int)step];
 
-    /// <summary>The control that a step presses. No step falls back to another's.</summary>
-    public static PegasusControl ControlOf(PegasusStep step) => step switch
+    /// <summary>The control that a step presses. No step falls back to another's; Forward's is the one on the page seen.</summary>
+    public static PegasusControl ControlOf(PegasusStep step, PegasusLook? seen = null) => step switch
     {
+        PegasusStep.Forward => PegasusShapes.ForwardOf(seen) ?? throw new ArgumentException("No single forward button.", nameof(seen)),
         PegasusStep.Continue => PegasusControl.Continue,
         PegasusStep.Refresh => PegasusControl.Refresh,
         PegasusStep.Next => PegasusControl.Next,
@@ -141,6 +157,9 @@ public sealed class PegasusHandling(string flightId, PegasusNames names, Func<Pe
     public PegasusLogFacts? ProvenLog { get; private set; }
 
     public string FlightId => flightId;
+
+    /// <summary>The last look taken, for the log's shape line; null before the first.</summary>
+    public PegasusLook? LastLook => _facts?.Look;
 
     /// <summary>What held or ended a step at the last turn, in fixed words for the log.</summary>
     public string? Why => _why;
@@ -183,6 +202,8 @@ public sealed class PegasusHandling(string flightId, PegasusNames names, Func<Pe
         var title = refresh ? "wayPoint refreshes Pegasus" : "wayPoint starts the flight in Pegasus";
         var needs = PressedNote(Prepares) is null ? NeedsYou(first ? step : PegasusStep.Refresh, f) : null;
         if (first && PressedNote(Prepares) is { } at) return new(title, at + " Nothing to press.") { Works = true };
+        // Said at once: nothing can be pressed in a window that is hidden, and only the pilot opens it.
+        if (first && f.Look is { Reach: WindowReach.TrayOnly }) return new(null, HiddenLine) { Hidden = true };
         if (first && needs is not null) return new(null, needs);
         if (Over(step)) return null;
         var (wait, byItself) = Waits(step, f);
@@ -203,13 +224,20 @@ public sealed class PegasusHandling(string flightId, PegasusNames names, Func<Pe
     private bool WaitsForSim(PegasusFacts f) => BookingShows && f.Look is { BookingFields: BookingMatch.Same } look
         && PegasusShapes.StartPage(look) && look.Control(PegasusControl.Start) == ControlState.Disabled;
 
+    private const string OtherFlight = "Pegasus has another flight loaded, not this one. wayPoint presses nothing there.";
+
+    /// <summary>Pegasus's flight view stands with this flight's line.</summary>
+    private static bool ThisFlightShows(PegasusLook? look) => look is { } l && PegasusShapes.FlightShown(l) && l.UserLine == BookingMatch.Same
+        && l.BookingFields != BookingMatch.Differs;
+
     private static bool OtherBooking(PegasusLook? look) => look is { UserLine: BookingMatch.Differs } or { BookingFields: BookingMatch.Differs };
 
     /// <summary>What has to be looked at before anything is pressed: another flight's booking, or a start that may be made.</summary>
     private string? LookFirst(PegasusFacts f)
     {
-        if (f.Unmoved && (OtherBooking(f.Look) || Prepares.Any(s => Of(s).Why == Differs)))
-            return "Pegasus loaded another flight's booking. Load this flight's there and start it yourself.";
+        // Not final: once this flight shows again, what it stopped goes on.
+        if (f.Unmoved && (OtherBooking(f.Look) || (Prepares.Any(s => Of(s).Why == Differs) && !ThisFlightShows(f.Look))))
+            return OtherFlight;
         var start = Of(PegasusStep.Start);
         // Once the flight moved the tracking should have been there.
         if (!start.Made || (f.Unmoved && start.State != State.Stopped)) return null;
@@ -225,12 +253,15 @@ public sealed class PegasusHandling(string flightId, PegasusNames names, Func<Pe
         if (page is { } held && Of(held).State == State.Held) return HeldWords(held);
         if (!Over(step) && !(page is { } its && Over(its)) && !(Overdue && !WaitsForSim(f))) return null;
         var refresh = Of(PegasusStep.Refresh);
+        // A flight view whose page is not known: the booking is open, so nothing is said of refreshing.
+        if (page is null && f.Look is { } shown && PegasusShapes.FlightShown(shown))
+            return shown.View == PegasusView.Booking ? UnknownPage + "Press Start Flight there." : UnknownPage + "Press Next, then Start Flight there.";
         return Needs + (f.Look switch
         {
             { Reach: WindowReach.TrayOnly } => "open Pegasus's window.",
             // wayPoint's refresh did not open it, or it is not known as this flight's: an empty list has nothing to click.
             { Reach: WindowReach.Open, View: PegasusView.Select, NoBookings: false, Question: false } when page is null || refresh.Made || refresh.State == State.Done
-                => "click your booking in Pegasus.",
+                => "click this flight's booking in Pegasus.",
             { NotLoggedIn: true } l when page is null && l.Control(PegasusControl.Continue) == ControlState.Missing
                 => "sign in to Pegasus (this signs out your other PCs).",
             _ => page switch
@@ -254,6 +285,8 @@ public sealed class PegasusHandling(string flightId, PegasusNames names, Func<Pe
         if (complete is { State: State.Waiting or State.Held or State.Stopped, Made: false } && f.Look is { } shown && PegasusShapes.SummaryOpen(shown))
             return new(null, Needs + "press Submit in Pegasus.");
         if (complete.State == State.Held) return new(null, HeldWords(PegasusStep.Complete));
+        if (!complete.Made && (complete.Why == Differs || (complete.State != State.Done && f.Look is { UserLine: BookingMatch.Differs })))
+            return new(null, OtherFlight) { LookFirst = true };
         if (complete is { State: State.Stopped, Made: false }) return new(null, Needs + "press Complete Flight, then Submit in Pegasus.");
         if (complete.State == State.Done)
         {
@@ -270,7 +303,8 @@ public sealed class PegasusHandling(string flightId, PegasusNames names, Func<Pe
 
     private static string ButtonOf(PegasusStep step) => step switch
     {
-        PegasusStep.Refresh => "refresh", PegasusStep.Start => "Start Flight", PegasusStep.Complete => "Complete Flight", _ => step.ToString(),
+        PegasusStep.Refresh => "refresh", PegasusStep.Start => "Start Flight", PegasusStep.Complete => "Complete Flight",
+        PegasusStep.Forward => "the page's one button", _ => step.ToString(),
     };
 
     /// <summary>The step whose button stands on the page that shows; null for a page that is not known.</summary>
@@ -278,7 +312,8 @@ public sealed class PegasusHandling(string flightId, PegasusNames names, Func<Pe
         PegasusShapes.NoticePage(look) ? PegasusStep.Continue
         : PegasusShapes.SelectEmptyPage(look) || PegasusShapes.SelectListedPage(look) ? PegasusStep.Refresh
         : PegasusShapes.PilotPage(look) ? PegasusStep.Next
-        : PegasusShapes.StartPage(look) ? PegasusStep.Start : null;
+        : PegasusShapes.StartPage(look) ? PegasusStep.Start
+        : PegasusShapes.ForwardOf(look) is not null ? PegasusStep.Forward : null;
 
     /// <summary>What a press is waiting for, told from the facts of now, and whether that ends without the pilot.</summary>
     private static (string? Line, bool ByItself) Waits(PegasusStep step, PegasusFacts f)
@@ -301,6 +336,7 @@ public sealed class PegasusHandling(string flightId, PegasusNames names, Func<Pe
         PegasusStep.Next => "wayPoint pressed Next and waits for the booking page.",
         PegasusStep.Refresh => "wayPoint pressed refresh and waits for your booking to show.",
         PegasusStep.Start => "wayPoint pressed start and waits for tracking.",
+        PegasusStep.Forward => "wayPoint pressed the one button of an extra page and waits for the next page.",
         _ => "wayPoint waits for Pegasus to finish the flight.",
     }).FirstOrDefault();
 
@@ -376,7 +412,8 @@ public sealed class PegasusHandling(string flightId, PegasusNames names, Func<Pe
 
     private void Recorded(PegasusStep step)
     {
-        if (!Of(step).Open || !pressed(step)) return;
+        // A step this run pressed and opened again is its own.
+        if (!Of(step).Open || Of(step).Made || !pressed(step)) return;
         Of(step).Made = true;
         Stop(step, ClosedSince);
     }
@@ -423,6 +460,18 @@ public sealed class PegasusHandling(string flightId, PegasusNames names, Func<Pe
             if (look0 is { View: PegasusView.Booking } || facts.Log.Tracked > 0) Finish(PegasusStep.Next);
             else if (next.State == State.Pressed && at - next.PressedAt >= PegasusRules.BookingWait)
                 Stop(PegasusStep.Next, "no booking page after Next");
+        }
+
+        var forward = Of(PegasusStep.Forward);
+        if (forward is { State: State.Pressed, Out: false })
+        {
+            // The page went on: another extra page may follow, each pressed after its own countdown.
+            if (look0 is { } now && now.Shape != _forwardShape)
+            {
+                if (_forwards < MaxForwards) (forward.State, forward.Why) = (State.Waiting, null);
+                else Finish(PegasusStep.Forward);
+            }
+            else if (at - forward.PressedAt >= PegasusRules.WindowWait) Stop(PegasusStep.Forward, "the page stayed after its one button");
         }
 
         var start = Of(PegasusStep.Start);
@@ -474,12 +523,17 @@ public sealed class PegasusHandling(string flightId, PegasusNames names, Func<Pe
         (s.State, s.PressedAt, s.Out, s.Made) = (State.Pressed, at, true, true);
         (_window, _atPress) = (look.Window, facts.Log);
         if (step == PegasusStep.Submit) _holds = true;
+        if (step == PegasusStep.Forward)
+        {
+            (_forwardShape, _forwards) = (look.Shape, _forwards + 1);
+            if (look.Shape is { } pressedOn) _forwardShapes.Add(pressedOn);
+        }
         return (step, look);
     }
 
     private static bool Asked(PegasusStep step, PegasusFacts f) => step switch
     {
-        PegasusStep.Continue => f.RefreshAsk || f.StartAsk,
+        PegasusStep.Continue or PegasusStep.Forward => f.RefreshAsk || f.StartAsk,
         PegasusStep.Refresh => f.RefreshAsk,
         PegasusStep.Next or PegasusStep.Start => f.StartAsk,
         _ => false,
@@ -500,11 +554,28 @@ public sealed class PegasusHandling(string flightId, PegasusNames names, Func<Pe
             StopAll(Prepares.Where(step => Of(step) is { State: not (State.Done or State.Stopped) }), Differs);
             return null;
         }
+        // This flight shows again: a step that only another flight's booking stopped, with no press made, goes on with
+        // its whole countdown. A press that was made, or may have been, never comes again.
+        if (ThisFlightShows(look))
+            foreach (var step in Prepares)
+                if (Of(step) is { State: State.Stopped, Why: Differs, Made: false, Out: false } again) (again.State, again.Why) = (State.Waiting, null);
         // A countdown whose ask closed meanwhile: the pilot got there first.
         foreach (var step in Prepares)
             if (Of(step).State == State.Counting && !Asked(step, facts)) Stop(step, null);
         var open = Prepares.Where(step => Of(step).Open && Asked(step, facts)).ToList();
-        foreach (var step in open.Where(step => !names.Proven(ControlOf(step))).ToList())
+        // An extra page is passed only on the way to a start still to come: once a start may be made, nothing on the way
+        // to it is pressed again; and never for itself alone.
+        if (Of(PegasusStep.Start) is not { Open: true, Made: false, Out: false })
+        {
+            Again(PegasusStep.Forward);
+            open.Remove(PegasusStep.Forward);
+        }
+        if (open.All(step => step == PegasusStep.Forward))
+        {
+            Again(PegasusStep.Forward);
+            open.Clear();
+        }
+        foreach (var step in open.Where(step => step != PegasusStep.Forward && !names.Proven(ControlOf(step))).ToList())
         {
             Stop(step, Unknown(step));
             open.Remove(step);
@@ -555,8 +626,13 @@ public sealed class PegasusHandling(string flightId, PegasusNames names, Func<Pe
     private (PegasusStep, PegasusLook)? Act(PegasusStep step, PegasusLook look, PegasusFacts facts, TimeSpan at)
     {
         var s = Of(step);
-        var control = look.Control(ControlOf(step));
+        var control = look.Control(ControlOf(step, look));
         var wait = s.State == State.Counting && look.Window != _window ? Changed
+            : step == PegasusStep.Forward && !names.Proven(ControlOf(step, look)) ? Unknown(step)
+            // A page that is the same as the one pressed did not go on: it is not pressed twice.
+            : step == PegasusStep.Forward && (look.Shape is null || _forwardShapes.Contains(look.Shape)) ? NotAsKnown
+            // Another page than the one its countdown began on: the countdown starts again in full.
+            : step == PegasusStep.Forward && s.State == State.Counting && look.Shape != _forwardCounted ? Changed
             : step != PegasusStep.Start && control == ControlState.Disabled ? Disabled
             : step == PegasusStep.Next && look.UserLine != BookingMatch.Same ? NotTold
             : step == PegasusStep.Start && !(look.BookingFields == BookingMatch.Same && BookingShows) ? NotTold : null;
@@ -620,10 +696,14 @@ public sealed class PegasusHandling(string flightId, PegasusNames names, Func<Pe
         if (facts.Look is not { } look) return null;
         var control = look.Control(PegasusControl.CompleteFlight);
         // A button that is only disabled leaves the page known.
-        var known = PegasusShapes.CompletePage(control == ControlState.Disabled
+        var enabled = control == ControlState.Disabled
             ? look with { Controls = new Dictionary<PegasusControl, ControlState>(look.Controls) { [PegasusControl.CompleteFlight] = ControlState.Enabled } }
-            : look);
-        var shape = Unreached(look.Reach) ?? (known && (s.State != State.Counting || look.Window == _window) ? null : NotAsKnown);
+            : look;
+        // The page recorded first, or Pegasus's flight view at its end with this flight's line.
+        var known = PegasusShapes.CompletePage(enabled) || PegasusShapes.EndPage(enabled);
+        // Another flight's line: Complete Flight would end that flight, so it is never pressed.
+        var shape = Unreached(look.Reach) ?? (look.UserLine == BookingMatch.Differs ? Differs
+            : known && (s.State != State.Counting || look.Window == _window) ? null : NotAsKnown);
         var wait = shape ?? NotYet(facts) ?? (control == ControlState.Disabled ? Disabled : null);
         if (wait is not null)
         {
@@ -650,6 +730,7 @@ public sealed class PegasusHandling(string flightId, PegasusNames names, Func<Pe
         }
         if (facts.Look is not { } look) return null;
         var why = Unfit(facts) ?? NotYet(facts) ?? Unreached(look.Reach)
+            ?? (look.UserLine == BookingMatch.Differs ? Differs : null)
             // Only emptiness is read; a comment half written must not be sent.
             ?? (look.Control(PegasusControl.Submit) != ControlState.Missing && look.FieldEmpty != true && look.TextFields == 1 ? Comment : null)
             ?? (PegasusShapes.SummaryPage(look) && look.Window == _window ? null : NotAsKnown);
@@ -674,6 +755,7 @@ public sealed class PegasusHandling(string flightId, PegasusNames names, Func<Pe
         {
             (s.State, s.Round) = (State.Counting, ++_round);
             (_counted, _countedAt, _window) = (TimeSpan.Zero, at, look.Window);
+            if (step == PegasusStep.Forward) _forwardCounted = look.Shape;
             return null;
         }
         var passed = at - _countedAt;
@@ -690,7 +772,7 @@ public sealed class PegasusHandling(string flightId, PegasusNames names, Func<Pe
         if (!Awaiting(step)) return false;
         var (fits, why) = step switch
         {
-            PegasusStep.Continue => (facts is { Unmoved: true, SimGone: false, Log.Tracked: 0 } && (facts.RefreshAsk || facts.StartAsk),
+            PegasusStep.Continue or PegasusStep.Forward => (facts is { Unmoved: true, SimGone: false, Log.Tracked: 0 } && (facts.RefreshAsk || facts.StartAsk),
                 facts.SimGone ? CantTellSim : null),
             PegasusStep.Next => (facts is { StartAsk: true, Unmoved: true, Booked: true } && facts.Log.Tracked == _atPress!.Tracked, null),
             PegasusStep.Refresh => (facts is { RefreshAsk: true, Unmoved: true, SimGone: false, Log.Tracked: 0 },

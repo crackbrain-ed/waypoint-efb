@@ -1,4 +1,5 @@
 using System.Text.Json;
+using WayPoint.Core.Pegasus;
 using WayPoint.Core.Plans;
 using WayPoint.Core.Session;
 using WayPoint.Core.Setup;
@@ -58,9 +59,24 @@ public static class ReportFacts
         Add("signIns", "Sign-ins", snapshot.Sessions is { } s ? Listed(SignIns, ("simbrief", s.Simbrief), ("vamsys", s.Vamsys), ("vatsim", s.Vatsim)) : null);
         Add("recording", "Recording", Word(snapshot.Recorder.State));
         Add("seenFrom", "Seen from", fromPc ? "PC" : "phone or tablet");
+        Add("pegasusLook", "Pegasus page", PegasusShape(entries));
         var log = entries.Reverse().Where(e => e.Lines.Any(l => Signs.Any(l.Contains))).Select(Entry).OfType<string>().Take(MaxEntries).Reverse().ToList();
         for (var i = 0; i < log.Count; i++) Add($"log{i + 1}", "Log", log[i]);
         return facts;
+    }
+
+    /// <summary>The last shape of Pegasus's window that the log holds, only as wayPoint wrote it: states and counts.</summary>
+    private static string? PegasusShape(IReadOnlyList<LogEntry> entries)
+    {
+        foreach (var entry in entries.Reverse())
+            foreach (var line in entry.Lines.Reverse())
+            {
+                var at = line.IndexOf(PegasusShapes.LookLine, StringComparison.Ordinal);
+                if (at < 0) continue;
+                var shape = line[(at + PegasusShapes.LookLine.Length)..].Trim();
+                return PegasusShapes.IsDescription(shape) ? shape : null;
+            }
+        return null;
     }
 
     private static string Flight(Snapshot snapshot)

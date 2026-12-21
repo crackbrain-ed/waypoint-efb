@@ -495,7 +495,7 @@ export function FirstRun({ appChoices, browseApp, history, readHistory, bringIn,
               <div className="wp-setup-id__main">
                 <h2 className="wp-setup-id__name" id="id-airline">vAMSYS airline site<small className="wp-setup-id__for">{forWhomOf(isAirline)}</small></h2>
                 <p className="wp-benefit"><Icon name="plus" />{airlineTool.benefit}</p>
-                <p className="wp-setup-id__where"><Icon name="search" />Copy the address of your airline's site from the browser's address bar. If you fly for several airlines, paste https://vamsys.io/select and choose there.</p>
+                <p className="wp-setup-id__where"><Icon name="search" />Copy the address of your airline's site from the browser's address bar. If you fly for several airlines, wayPoint lists them here once you are signed in.</p>
               </div>
               <div className="wp-setup-id__field">
                 {siteSkipped ? (

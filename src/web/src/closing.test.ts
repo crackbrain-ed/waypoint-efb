@@ -63,7 +63,7 @@ test('the words of every state', () => {
 });
 
 test('every reason has words of its own', () => {
-  const reasons = ['notReported', 'reportUnproven', 'pegasusCantTell', 'stillOpen', 'noWindow', 'asking', 'otherPlace', 'noPath', 'cantRead', 'refused', 'cantTell'] as const;
+  const reasons = ['notReported', 'reportUnproven', 'pegasusCantTell', 'stillOpen', 'noWindow', 'asking', 'otherPlace', 'noPath', 'cantRead', 'refused', 'cantTell', 'declined'] as const;
   const seen = reasons.map((why) => {
     const page = render(told(load('start-empty'), { state: 'left', round: 1, secondsLeft: null, tools: [{ id: 'gsx', state: 'leftOpen', why }] }));
     const body = page.text('.wp-banner__body');

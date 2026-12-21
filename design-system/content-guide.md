@@ -537,6 +537,8 @@ A value in the Now band is a label, the value, at most one more line, and one co
 | strip.quiet | Tool strip, all running | Word | Tools | R5. Hidden text: "Tools: all running", "Tools: {6 of 9} running" |
 | sheet.tools.meta | Tools sheet | Meta | All running · {2} stale since {20:46Z} | R5. Rows: one state word (Running, Loaded, Connected, Plan read, Read, Recording, Stale) |
 | silent.banner | Banner, sim silent | Neutral | **MSFS isn't sending data** · since {20:46Z}. Values read from the sim stopped at that moment; plan values stay. | R5 |
+| next.off.tone | Open leg, the next gate at the stand | Countdown in a tone | in {24} min · in {12} min · in {3} min · {3} min late, the time with "plan" under it | 1.0.12. The words carry the tone: calm more than 15 min before, near from 15, now from 5, late from 1 min after. The colour is gentle and only adds to them. Off blocks only; nothing blinks, sounds or notifies |
+| next.off.none | Open leg, off blocks without a time | Dash and line | No off-block time on the plan | 1.0.12. A plain dash where the countdown stands, hidden from screen readers; no colour. A page that lost the core keeps the plan time without countdown or colour |
 
 ## 23. Prepare, who does each step, the asks in time order, and Connections (rounds 6 and 11)
 
@@ -809,7 +811,7 @@ Owner, statements 53 to 58. Four places on the rail, in this order and these wor
 | flows.order | Flow lines, the start order | Captions, buttons, foot | Before MSFS · After MSFS is ready · Move {Active Sky} up · Move {REX Atmos Core} before MSFS · This is the order wayPoint suggests. It is the same in every flow. · This is your own order. It is the same in every flow. · Use the suggested order | Changed on the PC only |
 | flows.line.does | Flow line | Line | wayPoint starts it and waits until it is ready (MSFS) · wayPoint starts it · wayPoint books the flight · You book in vAMSYS, in wayPoint's window · wayPoint makes the plan in SimBrief · You press Generate in wayPoint's window · wayPoint files the plan · wayPoint connects you through its plugin · wayPoint starts, completes and submits the flight · You import the plan; wayPoint reads its state · Start with the sim; wayPoint follows boarding | Who does it, in words |
 | flows.line.off | A take-over switched off | Line | You file; wayPoint opens VATSIM's form filled in · You connect in vPilot · You start and submit in Pegasus | The line goes quiet |
-| flows.line.state | Flow line | State word | Found · Not found · Signed in · Sign in · ID saved | Icon and word; Not found is grey with the plug |
+| flows.line.state | Flow line | State word | Not found · Not added · Not signed in · Sign-in not checked · Signed in · ID saved · Key …{WXYZ} | Icon and word, beside the name. Words only where the pilot must know or act: "Found" is not shown, a screen reader still hears it (1.0.12) |
 | flows.line.action | Flow line | Ghost button | Account (a service) · Swap (an app) | |
 | flows.apps | Your apps | Title, meta, action | Your apps · Scanned {14 Dec} · {10} found · Scan again · Change · Locate | |
 | log.bar | Logbook | Title, sub, action | **VATSIM history** · Brought in {13 Dec} · {31} sessions · Not brought in yet. Your past sessions can start your logbook. · {31} sessions brought in just now · Bring in VATSIM history · Bring in again | Round 14: the place name shows once, in the header; the page heading is for screen readers only. Bring in is the primary only before the first flight |

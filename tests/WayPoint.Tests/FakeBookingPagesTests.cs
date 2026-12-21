@@ -184,130 +184,6 @@ public sealed class BookingWholeWayTests
     private const string Picker = "Search aircraft or registration…";
     private static readonly string[] Allowed = [Picker, "Dispatch", "Create Booking", "X-EXMP XTWN", "X-EXMP | XTWN", "Sign in", "Example Air"];
 
-    [RuntimeFact]
-    public async Task With_the_switch_off_the_window_opens_for_the_pilot_and_presses_nothing()
-    {
-        using var ui = new UiThread();
-        using var folder = new ProfileFolder();
-        await using var host = await Host.Start(new PumpedSource(), folder: folder.Folder, post: ui.Post);
-        await host.SetUp();
-        await host.Setup("airline", new { value = "airline.example" });
-        var state = await host.Ok("/api/flights", new
-        {
-            scenario = "vamsysOffline", from = "XEXA", to = "XEXB", registration = "X-EXMP", aircraftType = "XTWN", departureTime = "11:00",
-        });
-        // Off is left out of what the page is sent.
-        Assert.False(state.GetProperty("setup").TryGetProperty("bookForMe", out var on) && on.GetBoolean());
-        await Waited(() => host.Log.Any(l => l.StartsWith("vAMSYS window: page ", StringComparison.Ordinal)));
-        await Task.Delay(5000);
-        Assert.Empty(host.Opener.Opened);
-        Assert.Empty(host.FakeBooking.Presses);
-        Assert.Equal(0, host.FakeBooking.Created);
-    }
-
-    [RuntimeFact]
-    public async Task One_press_across_a_restart_and_a_repeated_Start()
-    {
-        using var ui = new UiThread();
-        using var folder = new ProfileFolder();
-        string id;
-        await using (var host = await Host.Start(new PumpedSource(), folder: folder.Folder, post: ui.Post, bookPage: "silent", booksForMe: true))
-        {
-            id = await Start(host, "vamsysOffline");
-            await host.Until(s => Line(s).Contains("pressed Create Booking"), 60);
-            // The click is reported after the line is said.
-            await Waited(() => host.FakeBooking.Presses.Contains("Create Booking"));
-            Assert.Single(host.FakeBooking.Presses, p => p == "Create Booking");
-        }
-
-        await using var again = await Host.Start(new PumpedSource(), folder: folder.Folder, post: ui.Post, booksForMe: true);
-        var state = await again.Until(s => s.GetProperty("flight").ValueKind == JsonValueKind.Object);
-        Assert.Equal(id, state.GetProperty("flight").GetProperty("id").GetString());
-        Assert.Equal("Can't tell if the booking was made. Press Look at vAMSYS to see.", Line(state));
-        Assert.Null(again.FakeBooking.Origin);
-        var (status, _) = await again.Post("/api/flights", new
-        {
-            scenario = "vamsysOffline", from = "XEXA", to = "XEXB", registration = "X-EXMP", aircraftType = "XTWN", departureTime = "11:00",
-        });
-        Assert.Equal(HttpStatusCode.Conflict, status);
-        await again.Ok($"/api/flights/{id}/plan/open");
-        // The second window did load: without this a window that never opens would pass.
-        await Waited(() => again.Log.Contains("vAMSYS window: page /phoenix/flight-center/routes"));
-        await Task.Delay(8000);
-        Assert.Empty(again.FakeBooking.Presses);
-        Assert.Equal(0, again.FakeBooking.Created);
-    }
-
-    [RuntimeTheory]
-    [InlineData("vamsysOffline", "ok")]
-    [InlineData("vamsysVatsim", "ok")]
-    [InlineData("vamsysOffline", "callsign")]
-    public async Task The_whole_way(string scenario, string mode)
-    {
-        using var ui = new UiThread();
-        using var folder = new ProfileFolder();
-        await using var host = await Host.Start(new PumpedSource(), folder: folder.Folder, post: ui.Post, bookPage: mode, booksForMe: true);
-        var id = await Start(host, scenario);
-        var state = await host.Until(s => s.GetProperty("flight").GetProperty("plan").ValueKind != JsonValueKind.Null, 90);
-        Assert.Equal("seen", state.GetProperty("flight").Ask("makePlan"));
-        Assert.Equal(1, host.FakeBooking.Created);
-        Assert.Contains("BookingSeen", host.Reasons());
-        Assert.Equal(scenario == "vamsysVatsim" ? ["Dispatch", Picker, "X-EXMP | XTWN", "VATSIM", "Create Booking"]
-            : ["Dispatch", Picker, "X-EXMP | XTWN", "Create Booking"], host.FakeBooking.Presses);
-        Assert.Empty(host.Opener.Opened);
-        // What was only read on the page is not stored.
-        var stored = Stored(host);
-        Assert.Contains("XEXA", stored);
-        // (The plan read after the booking has a callsign of its own, so only a different one tells the two apart.)
-        if (mode == "callsign") Assert.DoesNotContain("XAMPLE9", stored);
-        // Steps and pages only: no number, no airport, no host.
-        Assert.DoesNotContain(host.Log, l => l.Contains("778899") || l.Contains("XEXA") || l.Contains("X-EXMP")
-            || l.Contains("127.0.0.1:" + host.FakeBooking.Origin!.Port));
-        Assert.Contains(host.Log, l => l == "vAMSYS window: page /phoenix/flight-center/booking/…");
-    }
-
-    [RuntimeTheory]
-    [InlineData("signed-out", "not signed in to vAMSYS")]
-    [InlineData("choose-airline", "asks which airline")]
-    [InlineData("booked", "already has a booking open")]
-    // Security a: also while the menu that says it is folded away.
-    [InlineData("open-booking", "already has a booking open")]
-    [InlineData("elsewhere", "vAMSYS has you at XEXC. Press Look at vAMSYS, jumpseat there, then press Try again.")]
-    [InlineData("no-flight", "lists no flight XEXA to XEXB")]
-    [InlineData("two-flights", "more than one flight")]
-    [InlineData("no-aircraft", "offers no aircraft X-EXMP")]
-    [InlineData("two-aircraft", "offers more than one X-EXMP")]
-    [InlineData("time-jumps", "Departure time is 2026-01-10 10:05")]
-    [InlineData("no-zone", "can't tell the time zone")]
-    [InlineData("no-network", "Network is Offline")]
-    [InlineData("not-ready", "does not say Ready to dispatch")]
-    [InlineData("refused", "vAMSYS says: <b>Refused</b> by the invented airline")]
-    [InlineData("no-button", "can't find Create Booking")]
-    [InlineData("changed", "doesn't know the page")]
-    [InlineData("silent", "Can't tell if the booking was made")]
-    public async Task Each_case_stops_with_its_line_and_presses_nothing_else(string mode, string line)
-    {
-        using var ui = new UiThread();
-        using var folder = new ProfileFolder();
-        await using var host = await Host.Start(new PumpedSource(), folder: folder.Folder, post: ui.Post, bookPage: mode, booksForMe: true);
-        await Start(host, mode == "no-network" ? "vamsysVatsim" : "vamsysOffline");
-        JsonElement state = default;
-        try { state = await host.Until(s => Line(s).Contains(line), 100); }
-        // Which other stop was said, and by which steps, is what tells a failure apart.
-        catch (Exception) { Assert.Fail($"{Line(await host.State())}\n{string.Join('\n', host.Log)}\n{string.Join(',', host.FakeBooking.Presses)}"); }
-        Assert.Equal(0, host.FakeBooking.Created);
-        Assert.All(host.FakeBooking.Presses, press => Assert.Contains(press, Allowed));
-        var clicked = host.FakeBooking.Presses.Count(p => p == "Create Booking");
-        Assert.Equal(mode is "refused" or "silent" ? 1 : 0, clicked);
-        if (mode == "refused")
-        {
-            Assert.DoesNotContain(host.Log, l => l.Contains("Refused</b>"));
-            Assert.DoesNotContain("invented airline", Stored(host));
-        }
-        Assert.Equal("stopped", state.GetProperty("flight").GetProperty("asks").EnumerateArray()
-            .Single(a => a.GetProperty("id").GetString() == "makePlan").GetProperty("window").GetString());
-    }
-
     private static FakeBookingPages Invented(string mode, List<string>? made = null) =>
         new(Path.Combine(AppContext.BaseDirectory, "fixtures", "vamsys-page"), mode, () => Support.T0, (number, _) => made?.Add(number));
 
@@ -322,6 +198,52 @@ public sealed class BookingWholeWayTests
         using var chosen = await http.PostAsync("/select", new FormUrlEncodedContent([new("airline", "Sample Air")]));
         Assert.Equal(HttpStatusCode.Redirect, chosen.StatusCode);
         Assert.Contains("<td>Sample Air</td>", await http.GetStringAsync("/phoenix/flight-center/routes"));
+    }
+
+    [Fact]
+    public async Task The_airlines_page_has_cards_stars_and_register_links()
+    {
+        await using var pages = Invented("airlines");
+        using var http = new HttpClient(new HttpClientHandler { AllowAutoRedirect = false }) { BaseAddress = pages.Start() };
+        var choice = await http.GetStringAsync("/select");
+        Assert.Equal(2, System.Text.RegularExpressions.Regex.Count(choice, "<div class=\"card\" data-airline-id="));
+        Assert.Contains("data-airline-name=\"Sample Air\" data-airline-prefix=\"XEXB\" data-pilot-username=\"EXB0001\"", choice);
+        Assert.Contains("wire:click=\"login(902, 'phoenix')\">EXB0001</button>", choice);
+        Assert.Equal((2, 3, 1), (System.Text.RegularExpressions.Regex.Count(choice, "data-star-action=\"toggle\""),
+            System.Text.RegularExpressions.Regex.Count(choice, "href=\"/register/"), System.Text.RegularExpressions.Regex.Count(choice, "id=\"clientSearchInput\"")));
+        // A pick says the id; the dashboard's header then names the picked airline's username, and its flights are that airline's.
+        Assert.Contains("EXA0000", await http.GetStringAsync("/phoenix"));
+        using var picked = await http.PostAsync("/select?airline=902", null);
+        Assert.Equal(HttpStatusCode.NoContent, picked.StatusCode);
+        Assert.Contains("EXB0001", await http.GetStringAsync("/phoenix"));
+        Assert.Contains("<td>Sample Air</td>", await http.GetStringAsync("/phoenix/flight-center/routes"));
+        // One airline, and one card wayPoint can't read.
+        await using var one = Invented("one-airline");
+        using var oneHttp = new HttpClient { BaseAddress = one.Start() };
+        Assert.Equal(1, System.Text.RegularExpressions.Regex.Count(await oneHttp.GetStringAsync("/select"), "data-airline-id="));
+        await using var bad = Invented("airlines-unreadable");
+        using var badHttp = new HttpClient { BaseAddress = bad.Start() };
+        Assert.Equal(1, System.Text.RegularExpressions.Regex.Count(await badHttp.GetStringAsync("/select"), "data-airline-name="));
+    }
+
+    [Fact]
+    public async Task The_changed_page_renders_once_on_the_way_to_the_routes()
+    {
+        await using var pages = Invented("airline-changed");
+        using var http = new HttpClient(new HttpClientHandler { AllowAutoRedirect = false }) { BaseAddress = pages.Start() };
+        using var first = await http.GetAsync("/phoenix/flight-center/routes");
+        Assert.Equal((HttpStatusCode.Redirect, "/phoenix/airline-changed"), (first.StatusCode, first.Headers.Location?.OriginalString));
+        var changed = await http.GetStringAsync("/phoenix/airline-changed");
+        Assert.Contains("<title>Virtual Airline Changed</title>", changed);
+        Assert.Contains("You have changed Virtual Airlines", changed);
+        Assert.Contains("id=\"take-me-back\">Take me back to Phoenix</button>", changed);
+        // Its button has a handler of its own that tells the press apart.
+        Assert.Contains("fetch('/take-me-back'", changed);
+        Assert.Equal(0, pages.TakeMeBack);
+        using (await http.PostAsync("/take-me-back", null)) { }
+        Assert.Equal(1, pages.TakeMeBack);
+        using var then = await http.GetAsync("/phoenix/flight-center/routes");
+        Assert.Equal(HttpStatusCode.OK, then.StatusCode);
     }
 
     [Fact]
@@ -345,5 +267,134 @@ public sealed class BookingWholeWayTests
         var id = new WayPoint.Core.Setup.SimBriefIdentity(WayPoint.Core.Setup.SimBriefIdKind.Username, "example-pilot");
         var plan = Assert.IsType<SimBriefRead.Got>(await source.ReadLatestAsync(id, default)).Plan;
         Assert.Equal(("XAMPLE", "101", "vamsys-778899"), (plan.Airline, plan.FlightNumber, plan.StaticId));
+    }
+
+    /// <summary>The tests in the real browser: they run alone, as every test on the WebView2 runtime does.</summary>
+    [Collection(WebView2Tests.Name)]
+    public sealed class InTheBrowser
+    {
+        [RuntimeFact]
+        public async Task With_the_switch_off_the_window_opens_for_the_pilot_and_presses_nothing()
+        {
+            using var ui = new UiThread();
+            using var folder = new ProfileFolder();
+            await using var host = await Host.Start(new PumpedSource(), folder: folder.Folder, post: ui.Post);
+            await host.SetUp();
+            await host.Setup("airline", new { value = "airline.example" });
+            var state = await host.Ok("/api/flights", new
+            {
+                scenario = "vamsysOffline", from = "XEXA", to = "XEXB", registration = "X-EXMP", aircraftType = "XTWN", departureTime = "11:00",
+            });
+            // Off is left out of what the page is sent.
+            Assert.False(state.GetProperty("setup").TryGetProperty("bookForMe", out var on) && on.GetBoolean());
+            await Waited(() => host.Log.Any(l => l.StartsWith("vAMSYS window: page ", StringComparison.Ordinal)));
+            await Task.Delay(5000);
+            Assert.Empty(host.Opener.Opened);
+            Assert.Empty(host.FakeBooking.Presses);
+            Assert.Equal(0, host.FakeBooking.Created);
+        }
+
+        [RuntimeFact]
+        public async Task One_press_across_a_restart_and_a_repeated_Start()
+        {
+            using var ui = new UiThread();
+            using var folder = new ProfileFolder();
+            string id;
+            await using (var host = await Host.Start(new PumpedSource(), folder: folder.Folder, post: ui.Post, bookPage: "silent", booksForMe: true))
+            {
+                id = await Start(host, "vamsysOffline");
+                await host.Until(s => Line(s).Contains("pressed Create Booking"), 60);
+                // The click is reported after the line is said.
+                await Waited(() => host.FakeBooking.Presses.Contains("Create Booking"));
+                Assert.Single(host.FakeBooking.Presses, p => p == "Create Booking");
+            }
+
+            await using var again = await Host.Start(new PumpedSource(), folder: folder.Folder, post: ui.Post, booksForMe: true);
+            var state = await again.Until(s => s.GetProperty("flight").ValueKind == JsonValueKind.Object);
+            Assert.Equal(id, state.GetProperty("flight").GetProperty("id").GetString());
+            Assert.Equal("Can't tell if the booking was made. Press Look at vAMSYS to see.", Line(state));
+            Assert.Null(again.FakeBooking.Origin);
+            var (status, _) = await again.Post("/api/flights", new
+            {
+                scenario = "vamsysOffline", from = "XEXA", to = "XEXB", registration = "X-EXMP", aircraftType = "XTWN", departureTime = "11:00",
+            });
+            Assert.Equal(HttpStatusCode.Conflict, status);
+            await again.Ok($"/api/flights/{id}/plan/open");
+            // The second window did load: without this a window that never opens would pass.
+            await Waited(() => again.Log.Contains("vAMSYS window: page /phoenix/flight-center/routes"));
+            await Task.Delay(8000);
+            Assert.Empty(again.FakeBooking.Presses);
+            Assert.Equal(0, again.FakeBooking.Created);
+        }
+
+        [RuntimeTheory]
+        [InlineData("vamsysOffline", "ok")]
+        [InlineData("vamsysVatsim", "ok")]
+        [InlineData("vamsysOffline", "callsign")]
+        public async Task The_whole_way(string scenario, string mode)
+        {
+            using var ui = new UiThread();
+            using var folder = new ProfileFolder();
+            await using var host = await Host.Start(new PumpedSource(), folder: folder.Folder, post: ui.Post, bookPage: mode, booksForMe: true);
+            var id = await Start(host, scenario);
+            var state = await host.Until(s => s.GetProperty("flight").GetProperty("plan").ValueKind != JsonValueKind.Null, 90);
+            Assert.Equal("seen", state.GetProperty("flight").Ask("makePlan"));
+            Assert.Equal(1, host.FakeBooking.Created);
+            Assert.Contains("BookingSeen", host.Reasons());
+            Assert.Equal(scenario == "vamsysVatsim" ? ["Dispatch", Picker, "X-EXMP | XTWN", "VATSIM", "Create Booking"]
+                : ["Dispatch", Picker, "X-EXMP | XTWN", "Create Booking"], host.FakeBooking.Presses);
+            Assert.Empty(host.Opener.Opened);
+            // What was only read on the page is not stored.
+            var stored = Stored(host);
+            Assert.Contains("XEXA", stored);
+            // (The plan read after the booking has a callsign of its own, so only a different one tells the two apart.)
+            if (mode == "callsign") Assert.DoesNotContain("XAMPLE9", stored);
+            // Steps and pages only: no number, no airport, no host.
+            Assert.DoesNotContain(host.Log, l => l.Contains("778899") || l.Contains("XEXA") || l.Contains("X-EXMP")
+                || l.Contains("127.0.0.1:" + host.FakeBooking.Origin!.Port));
+            Assert.Contains(host.Log, l => l == "vAMSYS window: page /phoenix/flight-center/booking/…");
+        }
+
+        [RuntimeTheory]
+        [InlineData("signed-out", "not signed in to vAMSYS")]
+        [InlineData("choose-airline", "asks which airline")]
+        [InlineData("booked", "already has a booking open")]
+        // Security a: also while the menu that says it is folded away.
+        [InlineData("open-booking", "already has a booking open")]
+        [InlineData("elsewhere", "vAMSYS has you at XEXC. Press Look at vAMSYS, jumpseat there, then press Try again.")]
+        [InlineData("no-flight", "lists no flight XEXA to XEXB")]
+        [InlineData("two-flights", "more than one flight")]
+        [InlineData("no-aircraft", "offers no aircraft X-EXMP")]
+        [InlineData("two-aircraft", "offers more than one X-EXMP")]
+        [InlineData("time-jumps", "Departure time is 2026-01-10 10:05")]
+        [InlineData("no-zone", "can't tell the time zone")]
+        [InlineData("no-network", "Network is Offline")]
+        [InlineData("not-ready", "does not say Ready to dispatch")]
+        [InlineData("refused", "vAMSYS says: <b>Refused</b> by the invented airline")]
+        [InlineData("no-button", "can't find Create Booking")]
+        [InlineData("changed", "doesn't know the page")]
+        [InlineData("silent", "Can't tell if the booking was made")]
+        public async Task Each_case_stops_with_its_line_and_presses_nothing_else(string mode, string line)
+        {
+            using var ui = new UiThread();
+            using var folder = new ProfileFolder();
+            await using var host = await Host.Start(new PumpedSource(), folder: folder.Folder, post: ui.Post, bookPage: mode, booksForMe: true);
+            await Start(host, mode == "no-network" ? "vamsysVatsim" : "vamsysOffline");
+            JsonElement state = default;
+            try { state = await host.Until(s => Line(s).Contains(line), 100); }
+            // Which other stop was said, and by which steps, is what tells a failure apart.
+            catch (Exception) { Assert.Fail($"{Line(await host.State())}\n{string.Join('\n', host.Log)}\n{string.Join(',', host.FakeBooking.Presses)}"); }
+            Assert.Equal(0, host.FakeBooking.Created);
+            Assert.All(host.FakeBooking.Presses, press => Assert.Contains(press, Allowed));
+            var clicked = host.FakeBooking.Presses.Count(p => p == "Create Booking");
+            Assert.Equal(mode is "refused" or "silent" ? 1 : 0, clicked);
+            if (mode == "refused")
+            {
+                Assert.DoesNotContain(host.Log, l => l.Contains("Refused</b>"));
+                Assert.DoesNotContain("invented airline", Stored(host));
+            }
+            Assert.Equal("stopped", state.GetProperty("flight").GetProperty("asks").EnumerateArray()
+                .Single(a => a.GetProperty("id").GetString() == "makePlan").GetProperty("window").GetString());
+        }
     }
 }

@@ -26,7 +26,21 @@ public sealed class FakeBookingPages(string folder, string mode, Func<DateTimeOf
         "open-booking",
         // For the jumpseat, which "elsewhere" offers as the real page does.
         "jumpseat-none", "jumpseat-two", "jumpseat-slow", "jumpseat-charge", "jumpseat-field", "jumpseat-submits", "jumpseat-booked",
-        "jumpseat-no-button", "jumpseat-there", "jumpseat-silent", "jumpseat-refused", "jumpseat-lost", "jumpseat-no-from", "jumpseat-airline"];
+        "jumpseat-no-button", "jumpseat-there", "jumpseat-silent", "jumpseat-refused", "jumpseat-lost", "jumpseat-no-from", "jumpseat-airline",
+        // The pilot's airlines on the choice page, as seen on 20 December 2026.
+        "airlines", "one-airline", "airlines-unreadable", "airlines-open-booking", "airline-changed", "airlines-silent",
+        // The pick lands on the page that says the airline was changed, as it may in a window that was open at another airline.
+        "airlines-changed-after-pick"];
+
+    /// <summary>The invented airlines of the choice page: id, name, code and the pilot's username there.</summary>
+    private static readonly (string Id, string Name, string Prefix, string Pilot)[] Airlines =
+        [("901", "Example Air", "XEXA", "EXA0000"), ("902", "Sample Air", "XEXB", "EXB0001")];
+
+    /// <summary>The choice page shows the pilot's airlines as cards.</summary>
+    private bool Cards => mode is "airlines" or "one-airline" or "airlines-unreadable" or "airlines-open-booking" or "airline-changed" or "airlines-silent" or "airlines-changed-after-pick";
+
+    private bool OpenBooking => mode is "open-booking" or "airlines-open-booking";
+    private int _changed, _back;
 
     private const string Center = "/phoenix/flight-center";
     private const string Number = "778899";
@@ -59,6 +73,9 @@ public sealed class FakeBookingPages(string folder, string mode, Func<DateTimeOf
 
     /// <summary>How often a booking was submitted.</summary>
     public int Created => Volatile.Read(ref _created);
+
+    /// <summary>How often "Take me back to Phoenix" on the changed page was pressed.</summary>
+    public int TakeMeBack => Volatile.Read(ref _back);
 
     /// <summary>How often a jumpseat was submitted.</summary>
     public int Jumpseats => Volatile.Read(ref _jumpseats);
@@ -97,13 +114,31 @@ public sealed class FakeBookingPages(string folder, string mode, Func<DateTimeOf
             });
             web.MapPost("/select", async (HttpContext c) =>
             {
+                // A card's pick says the airline's id, as the real page's Livewire call does.
+                if (Airlines.FirstOrDefault(a => a.Id == c.Request.Query["airline"].ToString()) is { Name: { } picked })
+                {
+                    (_airline, _chosen) = (picked, true);
+                    return Results.NoContent();
+                }
                 var form = c.Request.HasFormContentType ? await c.Request.ReadFormAsync() : null;
                 if (form?["airline"].ToString() is { Length: > 0 } airline) _airline = airline;
                 _chosen = true;
                 return Results.Redirect(Center + "/routes");
             });
             web.MapGet("/sign-in", (HttpContext c) => Page(c, "sign-in.html", ("{action}", "/sign-in")));
-            web.MapGet("/select", (HttpContext c) => Page(c, "choose.html", ("{action}", "/select")));
+            web.MapGet("/select", (HttpContext c) => Cards ? Choice(c) : Page(c, "choose.html", ("{action}", "/select")));
+            web.MapGet("/phoenix", (HttpContext c) => Page(c, "phoenix.html"));
+            web.MapGet("/phoenix/airline-changed", (HttpContext c) => Page(c, "airline-changed.html", """
+                document.getElementById('take-me-back').addEventListener('click', function () {
+                  fetch('/take-me-back', { method: 'POST', keepalive: true }).then(function () { location.href = '/phoenix'; });
+                });
+                """));
+            // Its one button: told apart from every other press.
+            web.MapPost("/take-me-back", () =>
+            {
+                Interlocked.Increment(ref _back);
+                return Results.NoContent();
+            });
             // The form asks for a sign-in once: the session ran out on the way.
             web.MapGet(Center + "/dispatch/{id}/{route}", (HttpContext c) =>
                 mode == "signed-out-later" && !_signedIn ? Results.Redirect("/sign-in") : Form(c, ""));
@@ -142,9 +177,11 @@ public sealed class FakeBookingPages(string folder, string mode, Func<DateTimeOf
         if (mode == "choose-airline" && !_chosen) return Results.Redirect("/select");
         // A page wayPoint has no name for.
         if (mode == "changed") return Results.Redirect(Center + "/overview");
+        // The airline was switched in another window: once, the page that says so stands in the way.
+        if (mode == "airline-changed" && Interlocked.Increment(ref _changed) == 1) return Results.Redirect("/phoenix/airline-changed");
         var away = mode == "elsewhere" || mode.StartsWith("jumpseat", StringComparison.Ordinal);
         // Nothing on the page says the airport once the jumpseat is made.
-        var columns = mode is not ("no-from" or "open-booking") && !(mode == "jumpseat-no-from" && _landed is not null);
+        var columns = mode is not "no-from" && !OpenBooking && !(mode == "jumpseat-no-from" && _landed is not null);
         if (mode is "jumpseat-airline" or "other-airline") Interlocked.Increment(ref _lists);
         // "there": the pilot was moved since the list was read first.
         var here = _landed ?? (!away || (mode == "jumpseat-there" && Interlocked.Increment(ref _lists) > 1) ? "XEXA" : "XEXC");
@@ -177,10 +214,10 @@ public sealed class FakeBookingPages(string folder, string mode, Func<DateTimeOf
         var size = pages > 1 ? "<label>Per page <select><option>25</option><option>50</option></select></label>" : "";
         var next = page < pages ? $"<button type=\"button\" rel=\"next\" hidden>Next</button><a aria-label=\"Next\" href=\"{Center}/routes?page={page + 1}\">›</a>" : "";
         return Page(context, "routes.html", away ? JumpseatScript : "", ("{open}", mode == "booked" ? "Additional Booking" : ""), ("{size}", size),
-            ("{heading}", mode == "open-booking" ? "<span>From Example Coast Airport</span> <span>UTC</span>" : !columns && away ? "" : here == "XEXA" ? "From Example Field" : "From Example Coast Airport"),
+            ("{heading}", OpenBooking ? "<span>From Example Coast Airport</span> <span>UTC</span>" : !columns && away ? "" : here == "XEXA" ? "From Example Field" : "From Example Coast Airport"),
             // The only place with the airport's code.
             ("{menu}", (columns ? $"<a id=\"from\" href=\"{Center}/routes\">Flights From {here}</a>" : "")
-                + (mode == "open-booking" ? $"<div hidden><a href=\"{Center}/booking\"><i></i><span>View Booking</span></a><a href=\"{Center}/routes\"><i></i><span>Additional Booking</span></a></div>" : "")
+                + (OpenBooking ? $"<div hidden><a href=\"{Center}/booking\"><i></i><span>View Booking</span></a><a href=\"{Center}/routes\"><i></i><span>Additional Booking</span></a></div>" : "")
                 + (mode == "jumpseat-booked" ? $"<a href=\"{Center}/booking\">View Booking</a>" : "")),
             ("{jump}", mode is "jumpseat-booked" or "jumpseat-no-button" ? "" : "<button type=\"button\" id=\"jump\">Jumpseat</button>"),
             ("{box}", away ? File.ReadAllText(Path.Combine(folder, "jumpseat.html")).Replace("{here}", here)
@@ -272,6 +309,41 @@ public sealed class FakeBookingPages(string folder, string mode, Func<DateTimeOf
     private IResult? Signed() =>
         mode == "signed-out" && !_signedIn ? Results.Redirect("/sign-in")
         : mode == "choose-airline" && !_chosen ? Results.Redirect("/select") : null;
+
+    /// <summary>
+    /// The choice page as the real one: a card per airline with its values in attributes, its pick button, its star and a wide
+    /// row that picks too; then partnerships with Register links. A pick tells the airline's id and goes to the dashboard.
+    /// </summary>
+    private IResult Choice(HttpContext context)
+    {
+        var shown = mode == "one-airline" ? Airlines[..1] : Airlines;
+        string Card((string Id, string Name, string Prefix, string Pilot) a, bool starred)
+        {
+            var name = mode == "airlines-unreadable" && a.Id == "902" ? "" : $" data-airline-name=\"{WebUtility.HtmlEncode(a.Name)}\"";
+            return $"""
+                  <div class="card" data-airline-id="{a.Id}"{name} data-airline-prefix="{a.Prefix}" data-pilot-username="{a.Pilot}">
+                    <p>Invented motto of {WebUtility.HtmlEncode(a.Name)}</p>
+                    <div class="row">
+                      <button type="button" wire:click="login({a.Id}, 'phoenix')">{a.Pilot}</button>
+                      <button type="button" data-star-action="toggle" data-pilot-id="{a.Id}1" data-current-state="{(starred ? "starred" : "none")}">{(starred ? "Unstar" : "Star")}</button>
+                    </div>
+                    <div wire:click="login({a.Id}, 'phoenix')">Last report: invented</div>
+                  </div>
+                """;
+        }
+        var script = $$"""
+            var silent = {{(mode == "airlines-silent" ? "true" : "false")}};
+            var after = '{{(mode == "airlines-changed-after-pick" ? "/phoenix/airline-changed" : "/phoenix")}}';
+            document.querySelectorAll('[wire\\:click]').forEach(function (el) {
+              el.addEventListener('click', function () {
+                if (silent) return;
+                var id = el.getAttribute('wire:click').match(/^login\((\w+)/)[1];
+                fetch('/select?airline=' + id, { method: 'POST' }).then(function () { location.href = after; });
+              });
+            });
+            """;
+        return Page(context, "airlines.html", script, ("{starred}", Card(shown[0], true)), ("{others}", string.Concat(shown[1..].Select(a => Card(a, false)))));
+    }
 
     private static string[] CardLines(FakeEvent e) =>
         [e.Type, $"{e.Start} to {e.End} UTC", $"{e.Points} points", "3 registrations", "Flight time min 50m - 3h", e.Description];

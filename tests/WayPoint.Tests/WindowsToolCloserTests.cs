@@ -44,8 +44,28 @@ public sealed class WindowsToolCloserTests : IDisposable
         return process;
     }
 
-    private static WindowsToolCloser Closer(TimeSpan? wait = null, WindowCalls? calls = null) =>
-        new(SimSourceKind.Real, _ => Name, wait ?? TimeSpan.FromSeconds(2), TimeProvider.System, calls);
+    private static WindowsToolCloser Closer(TimeSpan? wait = null, WindowCalls? calls = null, WindowsElevatedClose? elevated = null) =>
+        new(SimSourceKind.Real, _ => Name, wait ?? TimeSpan.FromSeconds(2), TimeProvider.System, calls, elevated);
+
+    /// <summary>Windows' own close with a launcher of ours: it notes the ids and answers, and never runs anything.</summary>
+    private sealed class Launcher(ElevatedAnswer answer = ElevatedAnswer.Asked, TimeSpan? reading = null)
+    {
+        public List<int> Ids { get; } = [];
+        public int Launches;
+        public WindowsElevatedClose Close() => new(ids =>
+        {
+            lock (Ids) { Ids.AddRange(ids); Launches++; }
+            if (reading is { } r) Thread.Sleep(r);
+            return answer;
+        }, TimeSpan.FromMilliseconds(300), ToolProcess.Ended, null);
+    }
+
+    /// <summary>The real window calls, with wayPoint's post refused and the tool above wayPoint's level.</summary>
+    private static WindowCalls Elevated(bool? higher = true, Func<nint, bool>? refused = null)
+    {
+        var real = WindowsToolCloser.RealCalls;
+        return real with { Post = w => refused is null || refused(w) ? PostOutcome.Refused : real.Post(w), Higher = _ => higher };
+    }
 
     private static Task<ToolClosed> Ask(WindowsToolCloser closer, string? executable = null, bool noPath = false) =>
         closer.CloseAsync(ToolId.VPilot, noPath ? null : executable ?? Exe, default);
@@ -186,7 +206,7 @@ public sealed class WindowsToolCloserTests : IDisposable
 
     [Fact]
     public void The_real_closer_cannot_be_built_for_the_fake_source() => Assert.Throws<InvalidOperationException>(
-        () => new WindowsToolCloser(SimSourceKind.Replay, _ => Name, TimeSpan.Zero, TimeProvider.System));
+        () => new WindowsToolCloser(SimSourceKind.Replay, _ => Name, TimeSpan.Zero, TimeProvider.System, calls: null));
 
     [Fact]
     public void No_other_test_builds_the_real_closer_and_none_here_names_a_real_tool()
@@ -207,6 +227,210 @@ public sealed class WindowsToolCloserTests : IDisposable
         Assert.Single(Directory.EnumerateFiles(Path.Combine(root.FullName, "src"), "*.cs", SearchOption.AllDirectories)
             .Where(f => !f.Contains($"{Path.DirectorySeparatorChar}obj{Path.DirectorySeparatorChar}"))
             .Where(f => Regex.IsMatch(File.ReadAllText(f), builds + @"\(")).Select(Path.GetFileName), "Services.cs");
+    }
+
+    [Fact]
+    public async Task Only_the_refused_elevated_process_is_handed_over()
+    {
+        var elevated = await Start("normal");
+        var plain = await Start("normal");
+        var launcher = new Launcher();
+        var calls = Elevated(refused: w => WindowsToolCloser.RealCalls.ProcessOf(w) == elevated.Id);
+        Assert.Equal(new ToolClosed(CloseResult.LeftOpen, LeftOpen.StillOpen), await Ask(Closer(calls: calls, elevated: launcher.Close())));
+        Assert.Equal([elevated.Id], launcher.Ids);
+        Assert.True(plain.HasExited);
+        Assert.False(elevated.HasExited);
+    }
+
+    [Fact]
+    public async Task A_normal_window_never_reaches_the_launcher()
+    {
+        var process = await Start("normal");
+        var launcher = new Launcher();
+        var calls = WindowsToolCloser.RealCalls with { Higher = _ => true };
+        Assert.Equal(new ToolClosed(CloseResult.Closed), await Ask(Closer(TimeSpan.FromSeconds(10), calls, launcher.Close())));
+        Assert.Equal(0, launcher.Launches);
+        Assert.True(process.HasExited);
+    }
+
+    [Fact]
+    public async Task A_refused_post_at_wayPoints_own_level_stays_refused_without_a_prompt()
+    {
+        await Start("normal");
+        var launcher = new Launcher();
+        Assert.Equal(new ToolClosed(CloseResult.LeftOpen, LeftOpen.Refused),
+            await Ask(Closer(calls: Elevated(higher: false), elevated: launcher.Close())));
+        Assert.Equal(0, launcher.Launches);
+    }
+
+    [Fact]
+    public async Task A_refused_post_whose_level_cant_be_read_is_handed_over()
+    {
+        // Refused means Windows put it above wayPoint; only a level read as wayPoint's own says otherwise.
+        var process = await Start("normal");
+        var launcher = new Launcher();
+        Assert.Equal(LeftOpen.StillOpen, (await Ask(Closer(calls: Elevated(higher: null), elevated: launcher.Close()))).Why);
+        Assert.Equal([process.Id], launcher.Ids);
+    }
+
+    [Theory]
+    [InlineData("asking", LeftOpen.Asking)]
+    [InlineData("tray", LeftOpen.NoWindow)]
+    public async Task An_asking_or_windowless_elevated_app_gets_no_prompt(string mode, LeftOpen why)
+    {
+        var process = await Start(mode);
+        var launcher = new Launcher();
+        Assert.Equal(new ToolClosed(CloseResult.LeftOpen, why), await Ask(Closer(calls: Elevated(), elevated: launcher.Close())));
+        Assert.Equal(0, launcher.Launches);
+        Assert.False(process.HasExited);
+    }
+
+    [Fact]
+    public async Task An_elevated_app_from_another_folder_or_unreadable_gets_no_prompt()
+    {
+        await Start("normal");
+        var launcher = new Launcher();
+        var closer = Closer(calls: Elevated(), elevated: launcher.Close());
+        Assert.Equal(LeftOpen.OtherPlace, (await Ask(closer, Path.Combine(AppContext.BaseDirectory, "elsewhere", Name + ".exe"))).Why);
+        Assert.Equal(LeftOpen.NoPath, (await Ask(closer, noPath: true)).Why);
+        Assert.Equal(LeftOpen.CantRead, (await Ask(Closer(calls: Elevated() with { PathOf = _ => null }, elevated: launcher.Close()))).Why);
+        Assert.Equal(0, launcher.Launches);
+    }
+
+    [Fact]
+    public async Task The_run_wayPoint_did_not_start_is_never_handed_over()
+    {
+        var ours = await Start("normal");
+        WayPoint.Core.Apps.AppRun run;
+        using (var handle = ToolProcess.Open(ours.Id, out _)) run = new(ours.Id, ToolProcess.MadeAt(handle)!.Value, Exe);
+        var launcher = new Launcher();
+        WayPoint.Core.Apps.IAppCloser closer = Closer(calls: Elevated(), elevated: launcher.Close());
+        Assert.Equal(new ToolClosed(CloseResult.NotRunning), await closer.CloseAsync(run with { MadeAt = run.MadeAt + 1 }, default));
+        Assert.Equal(new ToolClosed(CloseResult.LeftOpen, LeftOpen.OtherPlace), await closer.CloseAsync(run with { Path = Exe + ".other.exe" }, default));
+        Assert.Equal(0, launcher.Launches);
+        // The run it did start is.
+        Assert.Equal(LeftOpen.StillOpen, (await closer.CloseAsync(run, default)).Why);
+        Assert.Equal([ours.Id], launcher.Ids);
+    }
+
+    [Fact]
+    public async Task A_declined_prompt_leaves_each_app_open_as_declined()
+    {
+        var one = await Start("normal");
+        var two = await Start("normal");
+        var launcher = new Launcher(ElevatedAnswer.Declined);
+        Assert.Equal(new ToolClosed(CloseResult.LeftOpen, LeftOpen.Declined), await Ask(Closer(calls: Elevated(), elevated: launcher.Close())));
+        Assert.Equal(1, launcher.Launches);
+        Assert.Equal(new[] { one.Id, two.Id }.Order(), launcher.Ids.Order());
+        Assert.False(one.HasExited || two.HasExited);
+    }
+
+    [Fact]
+    public async Task A_failed_launch_stays_refused()
+    {
+        await Start("normal");
+        var launcher = new Launcher(ElevatedAnswer.Failed);
+        Assert.Equal(new ToolClosed(CloseResult.LeftOpen, LeftOpen.Refused), await Ask(Closer(calls: Elevated(), elevated: launcher.Close())));
+        Assert.Equal(1, launcher.Launches);
+    }
+
+    [Fact]
+    public async Task The_wait_starts_after_the_prompt_is_answered()
+    {
+        // The pilot reads Windows' question for longer than the whole wait; the app closes soon after the yes.
+        var process = await Start("normal");
+        var launcher = new Launcher(reading: TimeSpan.FromSeconds(3));
+        var asked = Ask(Closer(TimeSpan.FromSeconds(2), Elevated(), launcher.Close()));
+        while (launcher.Launches == 0) await Task.Delay(50);
+        await Task.Delay(TimeSpan.FromSeconds(3.5));
+        process.CloseMainWindow();
+        Assert.Equal(new ToolClosed(CloseResult.Closed), await asked);
+    }
+
+    [Fact]
+    public async Task One_closer_asks_once_per_round_for_tools_and_apps()
+    {
+        var first = await Start("normal");
+        var launcher = new Launcher();
+        var elevated = launcher.Close();
+        var closer = Closer(calls: Elevated(), elevated: elevated);
+        elevated.NewRound(1);
+        Assert.Equal(LeftOpen.StillOpen, (await Ask(closer)).Why);
+        // A later ask in the same round: left open as refused, no second question.
+        Assert.Equal(LeftOpen.Refused, (await Ask(closer)).Why);
+        elevated.NewRound(2);
+        Assert.Equal(LeftOpen.StillOpen, (await Ask(closer)).Why);
+        Assert.Equal(2, launcher.Launches);
+        Assert.Equal([first.Id, first.Id], launcher.Ids);
+    }
+
+    /// <summary>
+    /// The run the real starter records for a pilot's app that needs administrator rights: its plain start meets error
+    /// 740 and Windows hands back the given test window, which stands in for the one the pilot said yes to.
+    /// </summary>
+    private static async Task<WayPoint.Core.Apps.AppRun> StartedThroughWindows(Process window)
+    {
+        WayPoint.Core.Apps.IAppStarter starter = new WindowsToolStarter(SimSourceKind.Real, _ => null, _ => null, new NoSim(), info =>
+        {
+            if (!info.UseShellExecute) throw new System.ComponentModel.Win32Exception(740);
+            return Process.GetProcessById(window.Id);
+        }, _ => DriveType.Fixed);
+        var started = await starter.StartAsync(Exe, "", default);
+        Assert.Equal(WayPoint.Core.Apps.AppStartResult.Started, started.Result);
+        return Assert.IsType<WayPoint.Core.Apps.AppRun>(started.Run);
+    }
+
+    private sealed class NoSim : ISimStart
+    {
+        public WayPoint.Core.Starting.StartResult Start() => throw new InvalidOperationException("The sim is never started here.");
+    }
+
+    [Fact]
+    public async Task An_admin_app_started_through_Windows_joins_the_one_question()
+    {
+        var ours = await Start("normal");
+        var theirs = await Start("normal");
+        var run = await StartedThroughWindows(ours);
+        Assert.Equal(ours.Id, run.ProcessId);
+        var launcher = new Launcher();
+        var elevated = launcher.Close();
+        var closer = Closer(calls: Elevated(), elevated: elevated);
+        elevated.NewRound(1);
+        Assert.Equal(new ToolClosed(CloseResult.LeftOpen, LeftOpen.StillOpen), await ((WayPoint.Core.Apps.IAppCloser)closer).CloseAsync(run, default));
+        // A tool's close later in the same round gets no second question.
+        Assert.Equal(LeftOpen.Refused, (await Ask(closer)).Why);
+        Assert.Equal(1, launcher.Launches);
+        Assert.Equal([ours.Id], launcher.Ids);
+        Assert.False(theirs.HasExited);
+    }
+
+    [Fact]
+    public async Task A_run_started_through_Windows_whose_id_passed_on_is_not_asked()
+    {
+        var ours = await Start("normal");
+        var other = await Start("normal");
+        var run = await StartedThroughWindows(ours);
+        var launcher = new Launcher();
+        WayPoint.Core.Apps.IAppCloser closer = Closer(calls: Elevated(), elevated: launcher.Close());
+        // The recorded id now names another process: its start time is not the run's.
+        Assert.Equal(new ToolClosed(CloseResult.NotRunning), await closer.CloseAsync(run with { ProcessId = other.Id }, default));
+        Assert.Equal(0, launcher.Launches);
+        Assert.False(ours.HasExited || other.HasExited);
+    }
+
+    [Fact]
+    public async Task A_run_that_restarted_itself_under_another_id_is_not_followed()
+    {
+        var first = await Start("normal");
+        var run = await StartedThroughWindows(first);
+        var again = await Start("normal");
+        first.Kill();
+        Assert.True(first.WaitForExit(5000));
+        var launcher = new Launcher();
+        WayPoint.Core.Apps.IAppCloser closer = Closer(calls: Elevated(), elevated: launcher.Close());
+        Assert.Equal(new ToolClosed(CloseResult.NotRunning), await closer.CloseAsync(run, default));
+        Assert.Equal(0, launcher.Launches);
+        Assert.False(again.HasExited);
     }
 
     private static WindowCalls Counting(Action posted)

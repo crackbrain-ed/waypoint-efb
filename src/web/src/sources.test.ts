@@ -14,9 +14,11 @@ test('no file of the program holds the example data of the design', () => {
   assert.ok(files.length > 40, 'the scan reaches the sources');
   const found = files.flatMap((file) => {
     const text = readFileSync(`${src}/${file}`, 'utf8');
-    // The type table names the codes SimBrief takes; those quoted codes are the one exemption, in this file only.
+    // The type tables name ICAO codes: their quoted codes are exempt, in these two files only.
     // The list of known apps names the products there are, among them one whose name is also in the design's example.
-    const match = (/(^|[\\/])SimBriefTypes\.cs$/.test(file) ? text.replace(/"A\d{2}[0-9A-Z]"/g, '""')
+    // The city table names the airports of the drawn cities: its keys, in that file only.
+    const match = (/(^|[\\/])(SimBriefTypes|FlapNames)\.cs$/.test(file) ? text.replace(/"A\d{2}[0-9A-Z]"/g, '""')
+      : /(^|[\\/])web[\\/]src[\\/]skyline\.ts$/.test(file) ? text.replace(/^ {2}[A-Z]{4}: 'sky-[a-z]+',\r?$/gm, '')
       : /(^|[\\/])known-apps\.json$/.test(file) ? text.replaceAll('Fenix', '') : text).match(banned);
     return match ? [`${file}: ${match[0]}`] : [];
   });

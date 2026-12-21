@@ -11,6 +11,7 @@ namespace WayPoint.Tests;
 /// The program, the real window and the invented pages: vAMSYS's window is on the screen from Dispatch to the booking, and
 /// not before. Only the real host shows forms, so only it can tell.
 /// </summary>
+[Collection(WebView2Tests.Name)]
 public sealed class BackgroundRunTests : IDisposable
 {
     public enum Site { SimBrief, Vamsys }

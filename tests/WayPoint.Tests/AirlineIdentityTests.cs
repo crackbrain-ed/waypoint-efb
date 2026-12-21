@@ -7,25 +7,38 @@ public sealed class AirlineIdentityTests
 {
     private static FlightRow Row(string? op) => new("XEXB", "XEXA", "XAMPLE101", op, [], null, null, null, null, null, null);
 
+    internal static readonly AirlineCard[] Two = [new("901", "Example Air", "XEXA", "EXA0000"), new("902", "Sample Air", "XEXB", "EXB0001")];
+
     [Fact]
-    public void Select_choice_wins_over_operator()
+    public void The_current_card_wins_over_the_operator()
     {
-        var id = AirlineIdentity.Judge(AirlineIdentity.Unknown, "Example Virtual", 2, [Row("Example Air Cargo")]);
-        Assert.Equal(new("Example Virtual", "select", 2), id);
+        var id = AirlineIdentity.Judge(Two, null, "EXB0001", [Row("Example Air Cargo")]);
+        Assert.Equal(new AirlineIdentity("Sample Air", "select", 2)
+        {
+            List = [new("901", "Example Air", "XEXA", false), new("902", "Sample Air", "XEXB", true)],
+        }, id);
     }
 
     [Fact]
     public void Single_operator_names_the_airline() =>
-        Assert.Equal(new("Example Virtual", "operator", null), AirlineIdentity.Judge(AirlineIdentity.Unknown, null, null, [Row("Example Virtual"), Row("example virtual")]));
+        Assert.Equal(new("Example Virtual", "operator", null), AirlineIdentity.Judge(null, null, null, [Row("Example Virtual"), Row("example virtual")]));
 
     [Fact]
     public void Mixed_operators_keep_cant_tell()
     {
-        Assert.Null(AirlineIdentity.Judge(AirlineIdentity.Unknown, null, null, [Row("Example Virtual"), Row("Example Air Cargo")]).Name);
-        Assert.Null(AirlineIdentity.Judge(AirlineIdentity.Unknown, null, null, [Row("Example Virtual"), Row(null)]).Name);
+        Assert.Null(AirlineIdentity.Judge(null, null, null, [Row("Example Virtual"), Row("Example Air Cargo")]).Name);
+        Assert.Null(AirlineIdentity.Judge(null, null, null, [Row("Example Virtual"), Row(null)]).Name);
     }
 
     [Fact]
-    public void Kept_select_name_survives_a_list_read() =>
-        Assert.Equal("Example Virtual", AirlineIdentity.Judge(new("Example Virtual", "select", 2), null, null, [Row("Example Air Cargo")]).Name);
+    public void Without_a_current_card_the_operator_names_it_and_none_is_marked()
+    {
+        var id = AirlineIdentity.Judge(Two, null, "EXC0002", [Row("Example Air Cargo")]);
+        Assert.Equal(("Example Air Cargo", "operator", 2), (id.Name, id.From, id.Choices));
+        Assert.All(id.List!, c => Assert.False(c.Current));
+    }
+
+    [Fact]
+    public void A_reason_comes_only_without_a_list() =>
+        Assert.Equal((null, "noPick"), (AirlineIdentity.Judge(null, "noPick", "EXA0000", []).List, AirlineIdentity.Judge(null, "noPick", "EXA0000", []).Why));
 }

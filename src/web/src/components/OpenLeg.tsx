@@ -1,5 +1,6 @@
 import type { CSSProperties } from 'react';
 import type { Band } from '../flightBand.ts';
+import type { Ends } from '../flightPage.ts';
 import type { OpenLeg as Leg } from '../openLeg.ts';
 import { formatTime } from '../viewModel.ts';
 import { Icon } from './Icon.tsx';
@@ -7,8 +8,10 @@ import { LegInstrument } from './LegInstrument.tsx';
 import { useChanged, VitalBox } from './VitalBox.tsx';
 
 /** Where the flight is now: the stage with its values, one picture, and the gate that comes next. */
-export function OpenLeg({ leg, band, callsign, route, type, letterAt, onDebrief }: {
+export function OpenLeg({ leg, band, callsign, route, ends, type, letterAt, onDebrief }: {
   leg: Leg; band: Band; callsign: string | null; route: string | null;
+  /** The two ends: the city behind the aircraft at the stand. */
+  ends: Ends;
   /** The booked aircraft's type; null when nobody knows it. */
   type: string | null;
   /** When the ATIS of the letter in the picture was made. */
@@ -26,7 +29,7 @@ export function OpenLeg({ leg, band, callsign, route, type, letterAt, onDebrief 
       aria-label={`${leg.title}, where you are now`} style={{ '--share': band.share ?? 0 } as CSSProperties}>
       {!parked && (
         <div className="ol-open__line" aria-hidden="true">
-          {band.ticks !== null && <span className="ol-open__ticks">{Array.from({ length: band.ticks }, (_, i) => <i key={i} data-five={(i + 1) % 5 === 0 ? '' : undefined} />)}</span>}
+          {band.ticks !== null && <span className="ol-open__ticks" data-tone={next?.tone ?? undefined}>{Array.from({ length: band.ticks }, (_, i) => <i key={i} data-five={(i + 1) % 5 === 0 ? '' : undefined} />)}</span>}
           {band.share !== null && <i className="ol-pip" />}
         </div>
       )}
@@ -41,7 +44,7 @@ export function OpenLeg({ leg, band, callsign, route, type, letterAt, onDebrief 
         </div>
         {leg.group && <p className="ol-values__group"><span className="wp-vital__flag">plan</span> {leg.group}</p>}
       </div>
-      {leg.instrument && <LegInstrument instrument={leg.instrument} type={type} letterAt={letterAt} />}
+      {leg.instrument && <LegInstrument instrument={leg.instrument} ends={ends} type={type} letterAt={letterAt} />}
       {parked ? (
         <div className="ol-next ol-next--end">
           <span className="ol-kicker">Then</span>
@@ -50,10 +53,12 @@ export function OpenLeg({ leg, band, callsign, route, type, letterAt, onDebrief 
             : <span className="ol-next__time">Once the flight is saved</span>}
         </div>
       ) : (
-        <div className="ol-next" data-soon={next?.soon ? '' : undefined}>
+        <div className="ol-next" data-soon={next?.soon ? '' : undefined} data-tone={next?.tone ?? undefined}>
           <span className="ol-kicker">Next</span>
           <span className="ol-next__name">{next?.name ?? 'Not known'}</span>
           {next?.when && <span className="ol-next__when" data-long={next.long ? '' : undefined}>{next.when}</span>}
+          {/* Off blocks without a time: a plain dash where the countdown stands; the words under it say why. */}
+          {next?.id === 'off' && !next.at && <span className="ol-next__when" data-none="" aria-hidden="true">-</span>}
           {next && (
             <span className="ol-next__time">
               {next.at && <time dateTime={next.at}>{formatTime(next.at)}</time>} {next.note}

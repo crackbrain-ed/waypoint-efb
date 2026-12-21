@@ -128,6 +128,9 @@ public sealed partial class FlightSession
     /// <summary>What held or ended a Pegasus step, for the log: fixed words, nothing of the window.</summary>
     public string? PegasusWhy() => Handled()?.Why;
 
+    /// <summary>The last look at Pegasus's window, for the log's shape line.</summary>
+    public PegasusLook? PegasusLastLook() => Handled()?.LastLook;
+
     /// <summary>The pilot answered a Pegasus ask: that ask's steps end.</summary>
     private void PegasusAskAnswered(string flightId, AskId ask)
     {

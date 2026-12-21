@@ -270,4 +270,16 @@ public sealed class ReportFactsTests : IDisposable
         }
         Assert.True(replaced > 20, $"{replaced}");
     }
+
+    [Fact]
+    public void The_last_Pegasus_shape_goes_in_as_written_and_a_changed_one_not_at_all()
+    {
+        var snapshot = Snap(Node("vamsys-window-stopped.json"));
+        var first = WayPoint.Core.Pegasus.PegasusShapes.Describe(Looks.Empty);
+        var last = WayPoint.Core.Pegasus.PegasusShapes.Describe(Looks.Pilot());
+        var facts = From(snapshot, "Pegasus look: " + first, "Pegasus: page not known", "Pegasus look: " + last);
+        Assert.Equal(last, Text(facts, "pegasusLook"));
+        Assert.Null(Text(From(snapshot, "Pegasus look: " + last.Replace("line=same", "line=XEXA")), "pegasusLook"));
+        Assert.Null(Text(From(snapshot, "Pegasus: page not known"), "pegasusLook"));
+    }
 }

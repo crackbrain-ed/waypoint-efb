@@ -2,6 +2,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { after, test } from 'node:test';
+import { planElsewhere } from './flyModel.ts';
 import type { AirlineLists, Snapshot } from './state.ts';
 import { airport, names, network, press, routeOf as route, type } from './testing/airports.ts';
 import { act, close, render, type Page } from './testing/dom.ts';
@@ -148,6 +149,31 @@ test('F6: the plan card says when it was made, and warns when it starts somewher
   assert.match(card, /XEXC/);
   assert.match(page.text('.fx-plan__warn'), /XEXA/);
   page.unmount();
+});
+
+test('the last landing is neither offered nor warned of while the sim has a flight loaded; with the sim off it is', () => {
+  const landed = { from: { icao: 'XEXD', source: 'lastFlight' as const }, plan: { ...plan, from: 'XEXA' } };
+  let page = render(simbrief(landed));
+  assert.equal(page.find<HTMLInputElement>('#fly-from').value, '');
+  assert.ok(!page.all('button').some((b) => /Back to XEXD/.test(b.textContent! + (b.title ?? ''))));
+  assert.equal(page.all('.fx-plan__warn').length, 0);
+  assert.doesNotMatch(page.text('.fx-content'), /landed last/);
+  page.unmount();
+  const off = simbrief(landed);
+  off.sim = { ...off.sim, state: 'off', flightLoaded: false };
+  page = render(off);
+  assert.equal(page.find<HTMLInputElement>('#fly-from').value, 'XEXD');
+  assert.match(page.text('#fly-from-note'), /where you landed last/);
+  assert.equal(page.text('.fx-plan__warn'), 'It departs XEXA. You landed last at XEXD.');
+  page.unmount();
+});
+
+test('a plan from an airport near the aircraft is no mismatch', () => {
+  const at = { icao: 'XEXA', source: 'sim' as const };
+  const from = { ...plan, from: 'XEXB' };
+  assert.equal(planElsewhere(from, at, ['XEXA', 'XEXB']), null);
+  assert.equal(planElsewhere(from, at, ['XEXA']), 'It departs XEXB. Your aircraft stands at XEXA.');
+  assert.equal(planElsewhere(from, at), 'It departs XEXB. Your aircraft stands at XEXA.');
 });
 
 test('F7: what is typed filters "Flown before" by code and by name, as it filters the airline list', () => {

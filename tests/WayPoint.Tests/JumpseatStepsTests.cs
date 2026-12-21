@@ -56,6 +56,15 @@ public sealed class JumpseatStepsTests
     }
 
     [Fact]
+    public void The_changed_page_stops_without_a_press()
+    {
+        Acts("box", List);
+        // The airline was switched elsewhere: whose pages these are is not known, and the flights are read again.
+        Stops(JumpseatAt.OtherAirline, Box with { Changed = true }, 1);
+        Assert.IsType<JumpseatNext.Stop>(For(1, Chosen with { Changed = true }));
+    }
+
+    [Fact]
     public void The_whole_way_clicks_each_thing_once_and_ends_with_the_pages_own_two_words()
     {
         ToPress();

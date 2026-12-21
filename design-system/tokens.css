@@ -611,6 +611,13 @@
     --color-danger-solid: var(--p-red-300);
     --color-danger-solid-hover: var(--p-red-250);
 
+    /* Off blocks in a gentle colour (1.0.12): the countdown and its minute ticks. Calm, near, now, late:
+       the states the pilot already knows, so the colour adds nothing the words do not say. */
+    --color-offblock-calm: var(--color-status-ok-fg);
+    --color-offblock-near: var(--color-status-mismatch-fg);
+    --color-offblock-now: var(--color-status-needs-you-fg);
+    --color-offblock-late: var(--color-danger-fg);
+
     /* Tool tints: icon tile background and glyph */
     --color-tint-slate-bg: var(--p-tint-slate-950);
     --color-tint-slate-fg: var(--p-tint-slate-300);
@@ -744,6 +751,13 @@
       --color-danger-solid: var(--p-red-600);
       --color-danger-solid-hover: var(--p-red-700);
 
+      /* Off blocks in a gentle colour (1.0.12): the countdown and its minute ticks. Calm, near, now, late:
+         the states the pilot already knows, so the colour adds nothing the words do not say. */
+      --color-offblock-calm: var(--color-status-ok-fg);
+      --color-offblock-near: var(--color-status-mismatch-fg);
+      --color-offblock-now: var(--color-status-needs-you-fg);
+      --color-offblock-late: var(--color-danger-fg);
+
       /* Tool tints: icon tile background and glyph */
       --color-tint-slate-bg: var(--p-tint-slate-50);
       --color-tint-slate-fg: var(--p-tint-slate-700);
@@ -871,6 +885,13 @@
     --color-danger-border: var(--p-red-200);
     --color-danger-solid: var(--p-red-600);
     --color-danger-solid-hover: var(--p-red-700);
+
+    /* Off blocks in a gentle colour (1.0.12): the countdown and its minute ticks. Calm, near, now, late:
+       the states the pilot already knows, so the colour adds nothing the words do not say. */
+    --color-offblock-calm: var(--color-status-ok-fg);
+    --color-offblock-near: var(--color-status-mismatch-fg);
+    --color-offblock-now: var(--color-status-needs-you-fg);
+    --color-offblock-late: var(--color-danger-fg);
 
     /* Tool tints: icon tile background and glyph */
     --color-tint-slate-bg: var(--p-tint-slate-50);

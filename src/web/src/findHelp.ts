@@ -31,7 +31,7 @@ export const findHelp: Record<FindId, FindHelpText> = {
   vamsys: {
     steps: [
       'Sign in at vAMSYS, choose your airline, then copy the address in the browser\'s address bar.',
-      'Fly for several airlines? Use https://vamsys.io/select and choose there each time.',
+      'Fly for several airlines? Paste any one of them. Once you are signed in, wayPoint lists them on Account and Fly to switch between.',
     ],
     link: { url: 'https://vamsys.io/select', words: 'vamsys.io/select' },
     cant: "Can't find it? The airline list shows only after sign-in, so wayPoint couldn't check it from outside. Your airline's Discord or website links its vAMSYS page.",

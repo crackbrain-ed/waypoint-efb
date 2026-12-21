@@ -124,14 +124,14 @@ internal sealed class Rig : IDisposable
     private readonly TempFolder _folder;
     private readonly bool _ownsFolder;
 
-    public Rig(TempFolder? folder = null, WayPoint.Core.Setup.SetupSettings? setup = null)
+    public Rig(TempFolder? folder = null, WayPoint.Core.Setup.SetupSettings? setup = null, WayPoint.Core.Airports.AirportDirectory? directory = null)
     {
         _ownsFolder = folder is null;
         _folder = folder ?? new TempFolder();
         Store = FlightStore.Open(_folder.Db);
         Recorder = new FlightRecorder(Store);
         // The session tests still cover the SimBrief window, which the program itself no longer opens.
-        Session = new FlightSession(Recorder, new StageRules(), new SessionRules(), SimSourceKind.Real, setup is null ? null : () => setup);
+        Session = new FlightSession(Recorder, new StageRules(), new SessionRules(), SimSourceKind.Real, setup is null ? null : () => setup) { Directory = directory };
     }
 
     public FlightStore Store { get; }
@@ -256,7 +256,57 @@ internal sealed class GatedSource(double speed, FixtureFlight? flight = null) : 
     }
 }
 
-/// <summary>Time moves only when told to; timers fire as it passes them.</summary>
+internal static class Pumped
+{
+    /// <summary>
+    /// Plays <paramref name="flight"/> into <paramref name="source"/>, moving its clock to each signal, at the pace the worker takes it:
+    /// every <paramref name="every"/> samples the last one written has to be in before more are written. After the flight its last
+    /// sample keeps coming, a second apart, as a replay's does, until <paramref name="done"/> holds for the state.
+    /// No wall-clock time is waited for and the worker's queue never holds more than a few dozen samples.
+    /// </summary>
+    public static async Task<System.Text.Json.JsonElement> Fly(this Host host, PumpedSource source, FixtureFlight flight,
+        Func<System.Text.Json.JsonElement, bool> done, int every = 50, int tailSeconds = 7200)
+    {
+        var sink = await source.Sink;
+        var samples = 0;
+        SimSampled? last = null;
+        async Task<System.Text.Json.JsonElement> In(SimSampled sent)
+        {
+            for (var tries = 0; ; tries++)
+            {
+                var state = await host.State();
+                if (state.GetProperty("sim").GetProperty("lastSampleAt") is { ValueKind: System.Text.Json.JsonValueKind.String } at
+                    && at.GetDateTimeOffset() >= sent.At) return state;
+                Assert.True(tries < 5000, $"the sample at {sent.At:o} never arrived");
+            }
+        }
+        void Write(SimSignal signal)
+        {
+            var ahead = signal.At - source.Hand.GetUtcNow();
+            if (ahead > TimeSpan.Zero) source.Hand.Advance(ahead);
+            sink.TryWrite(signal);
+        }
+        foreach (var signal in flight.Signals())
+        {
+            Write(signal);
+            if (signal is not SimSampled sampled) continue;
+            last = sampled;
+            if (++samples % every == 0) await In(sampled);
+        }
+        Assert.NotNull(last);
+        var state = await In(last);
+        for (var s = 1; !done(state); s++)
+        {
+            Assert.True(s <= tailSeconds, $"not done {tailSeconds} s after the flight's end: {state}");
+            var tail = last with { At = last.At.AddSeconds(s) };
+            Write(tail);
+            if (s % every == 0) state = await In(tail);
+        }
+        return state;
+    }
+}
+
+/// <summary>Time moves only when told to; timers fire as it passes them, a periodic one once in each move that passes it.</summary>
 internal sealed class ManualClock : TimeProvider
 {
     private readonly object _gate = new();
@@ -280,7 +330,7 @@ internal sealed class ManualClock : TimeProvider
     {
         lock (_gate)
         {
-            var timer = new Timer(this, callback, state) { Due = _now + dueTime };
+            var timer = new Timer(this, callback, state) { Due = _now + dueTime, Period = period };
             _timers.Add(timer);
             TimersCreated++;
             Delays.Add(dueTime);
@@ -296,7 +346,9 @@ internal sealed class ManualClock : TimeProvider
             _now += by;
             _ticks += by.Ticks;
             due = _timers.Where(t => t.Due <= _now).ToList();
-            foreach (var t in due) _timers.Remove(t);
+            foreach (var t in due)
+                if (t.Period > TimeSpan.Zero && t.Period != Timeout.InfiniteTimeSpan) t.Due = _now + t.Period;
+                else _timers.Remove(t);
         }
         foreach (var t in due) t.Fire();
     }
@@ -304,6 +356,7 @@ internal sealed class ManualClock : TimeProvider
     private sealed class Timer(ManualClock clock, TimerCallback callback, object? state) : ITimer
     {
         public DateTimeOffset Due;
+        public TimeSpan Period;
         public void Fire() => callback(state);
         public bool Change(TimeSpan dueTime, TimeSpan period) => true;
         public void Dispose() { lock (clock._gate) clock._timers.Remove(this); }

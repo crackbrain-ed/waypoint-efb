@@ -222,6 +222,12 @@ public sealed class BookingSteps
         _robotSince = null;
         // A form held by a stop says that stop again: nothing is done there.
         if (Step.At == BookingAt.RobotCheck && _held == _visit && _beforeRobot is { } before) Step = before;
+        // The airline was switched elsewhere: the flight may be another airline's now. Nothing more is done or pressed.
+        if (look.Changed)
+        {
+            Refused(BookingAt.OtherAirline);
+            return Wait;
+        }
         if (kind == BookingPageKind.AirlineChoice)
         {
             _chose = true;

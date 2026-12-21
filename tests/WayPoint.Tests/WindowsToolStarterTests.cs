@@ -91,7 +91,12 @@ public sealed class WindowsToolStarterTests
         WayPoint.Core.Apps.IAppStarter far = Starter(null, created, drive: DriveType.Network);
         Assert.Equal(WayPoint.Core.Apps.AppStartResult.Missing, (await far.StartAsync(Exe, "", default)).Result);
         WayPoint.Core.Apps.IAppStarter admin = Starter(null, [], new Win32Exception(740));
-        Assert.Equal(WayPoint.Core.Apps.AppStartResult.NeedsAdmin, (await admin.StartAsync(Exe, "", default)).Result);
+        var refused = await admin.StartAsync(Exe, "", default);
+        Assert.Equal(WayPoint.Core.Apps.AppStartResult.NeedsAdmin, refused.Result);
+        Assert.Null(refused.Run);
+        // The pilot says no to Windows' prompt (1223): not started, nothing recorded.
+        var declined = await ((WayPoint.Core.Apps.IAppStarter)ThroughWindows(_ => throw new Win32Exception(1223))).StartAsync(Exe, "", default);
+        Assert.Equal((WayPoint.Core.Apps.AppStartResult.NeedsAdmin, (WayPoint.Core.Apps.AppRun?)null), (declined.Result, declined.Run));
         Assert.Single(created);
     }
 
@@ -111,6 +116,122 @@ public sealed class WindowsToolStarterTests
         Assert.All(created, c => Assert.Equal(("", ""), (c.Verb, c.Arguments)));
         WayPoint.Core.Apps.IAppStarter app = starter;
         Assert.Equal(WayPoint.Core.Apps.AppStartResult.Started, (await app.StartAsync(Exe, "", default)).Result);
+    }
+
+    /// <summary>A starter whose plain start meets error 740, and whose start through Windows is the given one.</summary>
+    private static WindowsToolStarter ThroughWindows(Func<ProcessStartInfo, Process?> shell, List<ProcessStartInfo>? created = null) =>
+        new(SimSourceKind.Real, _ => Name, _ => Exe, new Sim(), info =>
+        {
+            created?.Add(info);
+            if (!info.UseShellExecute) throw new Win32Exception(740);
+            return shell(info);
+        }, _ => DriveType.Fixed);
+
+    /// <summary>A test window started normally, standing in for the one Windows would start; ended by the caller.</summary>
+    private static async Task<Process> Window()
+    {
+        var process = Process.Start(new ProcessStartInfo(Exe, "normal") { RedirectStandardOutput = true, UseShellExecute = false })!;
+        Assert.Equal("ready", await process.StandardOutput.ReadLineAsync().WaitAsync(TimeSpan.FromSeconds(20)));
+        return process;
+    }
+
+    private static void End(Process process)
+    {
+        if (!process.HasExited) process.Kill();
+        process.WaitForExit(5000);
+        process.Dispose();
+    }
+
+    [Fact]
+    public async Task An_app_started_through_Windows_is_recorded_by_id_start_time_and_path()
+    {
+        var window = await Window();
+        try
+        {
+            List<ProcessStartInfo> created = [];
+            Process? handed = null;
+            WayPoint.Core.Apps.IAppStarter starter = ThroughWindows(_ => handed = Process.GetProcessById(window.Id), created);
+            var started = await starter.StartAsync(Exe, "", default);
+            long made;
+            using (var handle = ToolProcess.Open(window.Id, out _)) made = ToolProcess.MadeAt(handle)!.Value;
+            Assert.Equal(WayPoint.Core.Apps.AppStartResult.Started, started.Result);
+            Assert.Equal(new WayPoint.Core.Apps.AppRun(window.Id, made, Exe), started.Run);
+            // Windows asks, not wayPoint: no verb, the same file, options and folder.
+            Assert.Equal([false, true], created.Select(c => c.UseShellExecute));
+            Assert.All(created, c => Assert.Equal((Exe, "", "", AppContext.BaseDirectory.TrimEnd('\\')),
+                (c.FileName, c.Verb, c.Arguments, c.WorkingDirectory)));
+            // The handle Windows gave is let go once the run is read.
+            Assert.ThrowsAny<InvalidOperationException>(() => handed!.HasExited);
+            Assert.False(window.HasExited);
+        }
+        finally { End(window); }
+    }
+
+    [Fact]
+    public async Task No_handle_from_Windows_records_no_run()
+    {
+        var started = await ((WayPoint.Core.Apps.IAppStarter)ThroughWindows(_ => null)).StartAsync(Exe, "", default);
+        Assert.Equal((WayPoint.Core.Apps.AppStartResult.Started, (WayPoint.Core.Apps.AppRun?)null), (started.Result, started.Run));
+    }
+
+    [Fact]
+    public async Task A_handle_to_another_program_records_no_run()
+    {
+        // The test host's own process: its image is not the app's file.
+        var started = await ((WayPoint.Core.Apps.IAppStarter)ThroughWindows(_ => Process.GetCurrentProcess())).StartAsync(Exe, "", default);
+        Assert.Equal((WayPoint.Core.Apps.AppStartResult.Started, (WayPoint.Core.Apps.AppRun?)null), (started.Result, started.Run));
+    }
+
+    [Fact]
+    public async Task A_run_that_cant_be_read_still_counts_as_started()
+    {
+        var gone = await Window();
+        End(gone);
+        var started = await ((WayPoint.Core.Apps.IAppStarter)ThroughWindows(_ => gone)).StartAsync(Exe, "", default);
+        Assert.Equal((WayPoint.Core.Apps.AppStartResult.Started, (WayPoint.Core.Apps.AppRun?)null), (started.Result, started.Run));
+    }
+
+    public static TheoryData<Exception> PathFailures => new()
+    {
+        new ArgumentException("Illegal characters in path."),
+        new NotSupportedException("The given path's format is not supported."),
+        new PathTooLongException(),
+    };
+
+    [Theory]
+    [MemberData(nameof(PathFailures))]
+    public async Task A_path_that_cant_be_compared_still_counts_as_started_with_no_run(Exception failure)
+    {
+        var window = await Window();
+        try
+        {
+            var compared = 0;
+            WayPoint.Core.Apps.IAppStarter starter = new WindowsToolStarter(SimSourceKind.Real, _ => Name, _ => Exe, new Sim(), info =>
+            {
+                if (!info.UseShellExecute) throw new Win32Exception(740);
+                return Process.GetProcessById(window.Id);
+            }, _ => DriveType.Fixed, (_, _) => { compared++; throw failure; });
+            var started = await starter.StartAsync(Exe, "", default);
+            Assert.Equal((WayPoint.Core.Apps.AppStartResult.Started, (WayPoint.Core.Apps.AppRun?)null), (started.Result, started.Run));
+            // The read reached the path, and the window Windows started is left running.
+            Assert.Equal(1, compared);
+            Assert.False(window.HasExited);
+        }
+        finally { End(window); }
+    }
+
+    [Fact]
+    public async Task A_tool_started_through_Windows_is_only_started_whatever_Windows_hands_back()
+    {
+        var window = await Window();
+        try
+        {
+            Assert.Equal(StartResult.Started, await ThroughWindows(_ => Process.GetProcessById(window.Id)).StartAsync(ToolId.VPilot, default));
+            Assert.Equal(StartResult.Started, await ThroughWindows(_ => Process.GetCurrentProcess()).StartAsync(ToolId.VPilot, default));
+            Assert.Equal(StartResult.NeedsAdmin, await ThroughWindows(_ => throw new Win32Exception(1223)).StartAsync(ToolId.VPilot, default));
+            Assert.False(window.HasExited);
+        }
+        finally { End(window); }
     }
 
     [Theory]

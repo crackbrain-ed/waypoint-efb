@@ -1,7 +1,7 @@
 // Fly as a boarding pass: the words of the list's rows, the aircraft list, the chain of what Dispatch does and how far
 // it has got. Pure: the screen holds only what was picked and typed.
-import { readingWords } from './reading.ts';
-import type { AirlineIdentity, FleetRow, FlightRow, FlownRoute, MadePlan, OfferedAircraft, PlanAsk, Snapshot } from './state.ts';
+import { AIRLINE_CHANGED, readingWords } from './reading.ts';
+import type { AirlineChoice, AirlineIdentity, AirlinesWhy, FleetRow, FlightRow, FlownRoute, MadePlan, OfferedAircraft, PlanAsk, Snapshot } from './state.ts';
 import { readTime } from './events.ts';
 import { clock } from './startFields.ts';
 import { isAirline, isOnline, hasPlan, shortDate, simComing, type ScenarioId } from './viewModel.ts';
@@ -27,10 +27,14 @@ export function durationWords(text: string | null): string | null {
  * is not in its menu. Null in every other case.
  */
 export function simAirport(snapshot: Snapshot): string | null {
-  const { sim, offer } = snapshot;
-  const known = (sim.state === 'running' || sim.state === 'paused') && sim.flightLoaded && !sim.mainMenu;
-  return known && offer?.from?.source === 'sim' ? offer.from.icao : null;
+  return simTells(snapshot) && snapshot.offer?.from?.source === 'sim' ? snapshot.offer.from.icao : null;
 }
+
+/** MSFS is linked, a flight is loaded in it and it is not in its menu: only then does it say where the aircraft is. */
+export const simTells = ({ sim }: Snapshot) => (sim.state === 'running' || sim.state === 'paused') && sim.flightLoaded && !sim.mainMenu;
+
+/** Every airport near the aircraft in MSFS, while that is really known; empty in every other case. Several are not guessed between. */
+export const simNear = (snapshot: Snapshot): string[] => (simTells(snapshot) ? snapshot.offer?.near ?? [] : []);
 
 /** When the airline's site was read, and that it may be old after half a day. */
 export function readWords(readAt: string, now: string): { words: string; old: boolean } {
@@ -48,6 +52,50 @@ export const airlineName = (identity: AirlineIdentity | null | undefined) => ide
 
 /** The name of one row: its own operator first, else the airline the pilot flies for. */
 export const rowAirline = (row: FlightRow, identity: AirlineIdentity | null | undefined) => row.operator ?? airlineName(identity);
+
+const unreadAirlines: Record<AirlinesWhy, string> = {
+  noCards: "vAMSYS's airline page shows no airline card.",
+  badCard: 'an airline card lacks its name, code or id.',
+  noPick: 'an airline card has no pick button wayPoint knows.',
+  notShown: 'vAMSYS did not show its airline page.',
+};
+
+/** What is shown of the pilot's airlines: the pick list, the words beside it, and whether "Open the window" goes with them. */
+export interface AirlineSays {
+  /** Two or more airlines read whole: the pick list. Null: one airline, or none can be told. */
+  list: AirlineChoice[] | null;
+  words: string | null;
+  window: boolean;
+  /** A switch runs: nothing else is picked meanwhile. */
+  working: boolean;
+}
+
+/** The pilot's airlines as the core holds them: never a list in part, never a guess at which is active. */
+export function airlineSays(identity: AirlineIdentity | null | undefined): AirlineSays {
+  const list = identity?.list && identity.list.length > 1 ? identity.list : null;
+  const sw = identity?.switch;
+  const name = sw?.name ?? airlineName(identity);
+  const says = (words: string | null, window = false) => ({ list, words, window, working: sw?.at === 'working' });
+  if (sw) {
+    switch (sw.at) {
+      case 'working': return says(`Switching to ${name}…`);
+      case 'done': return says(`vAMSYS now has you at ${name}.`);
+      case 'already': return says(`vAMSYS already has you at ${name}. Nothing was pressed.`);
+      case 'bookingOpen': return says('You have an open booking in vAMSYS. wayPoint does not switch airlines while one is open.');
+      case 'bookingUnknown': return says("wayPoint can't tell whether a booking is open in vAMSYS, so it did not switch.");
+      case 'notConfirmed': return says(`wayPoint pressed ${name}, but vAMSYS did not confirm it. wayPoint can't tell which airline is active. Read again.`);
+      case 'notListed': return says(`vAMSYS no longer lists ${name} as it was shown. Nothing was pressed.`);
+      case 'unreadable': return says("wayPoint can't read your airlines, so it did not switch. Nothing was pressed.", true);
+      case 'signedOut': return says('vAMSYS asks you to sign in, so wayPoint did not switch. Nothing was pressed.', true);
+      case 'chooseInWindow': return says('vAMSYS asks which airline. Choose it in the window.', true);
+      case 'noAnswer': return says('vAMSYS did not answer, so wayPoint did not switch. Nothing was pressed.');
+    }
+  }
+  if (identity?.changed) return says(AIRLINE_CHANGED);
+  if (!identity?.list && identity?.why) return { list: null, words: `wayPoint can't read your airlines: ${unreadAirlines[identity.why]} Nothing was pressed.`, window: true, working: false };
+  if (list && !list.some((c) => c.current)) return says("wayPoint can't tell which of your airlines is active.");
+  return says(null);
+}
 
 export function airlineMeta(row: FlightRow, identity: AirlineIdentity | null | undefined): string {
   return [row.callsign ?? 'no callsign listed', rowAirline(row, identity), row.types.join(', ') || null, row.today === false ? row.days : null]
@@ -71,9 +119,12 @@ export function planMeta(plan: MadePlan, now: string): string {
   return [`Made ${day}${clock(plan.madeAt)}Z`, aircraft || null].filter(Boolean).join(' · ');
 }
 
-/** The plan leaves from another airport than the aircraft's, as far as that is known. */
-export function planElsewhere(plan: MadePlan, from: { icao: string; source: 'sim' | 'lastFlight' } | null | undefined): string | null {
-  if (!from || from.icao === plan.from) return null;
+/**
+ * The plan leaves from another airport than the aircraft's, as far as that is known. An airport near the aircraft in the
+ * running sim (simNear) is where it may stand: no mismatch.
+ */
+export function planElsewhere(plan: MadePlan, from: { icao: string; source: 'sim' | 'lastFlight' } | null | undefined, near: string[] = []): string | null {
+  if (!from || from.icao === plan.from || near.includes(plan.from)) return null;
   return from.source === 'sim' ? `It departs ${plan.from}. Your aircraft stands at ${from.icao}.` : `It departs ${plan.from}. You landed last at ${from.icao}.`;
 }
 

@@ -12,6 +12,19 @@ const edgePaths = [
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
+/** Stops a program and waits until it has exited, so its files are free; at most ten seconds. */
+async function ended(child) {
+  if (child.exitCode !== null || child.signalCode !== null) return;
+  const exited = new Promise((ok) => child.once('exit', ok));
+  child.kill();
+  await Promise.race([exited, sleep(10000)]);
+}
+
+/** Deletes a folder a program used; a file still held is tried again for a few seconds, then left with a word. */
+function gone(folder) {
+  try { rmSync(folder, { recursive: true, force: true, maxRetries: 10, retryDelay: 300 }); } catch (e) { console.log(`left ${folder}: ${e.message}`); }
+}
+
 /** Starts Edge headless with a fresh profile and returns a page to drive. */
 export async function startEdge() {
   const exe = edgePaths.find((p) => existsSync(p));
@@ -34,9 +47,8 @@ export async function startEdge() {
   await page.send('Runtime.enable');
   const stop = async () => {
     page.close();
-    child.kill();
-    await sleep(500);
-    try { rmSync(profile, { recursive: true, force: true }); } catch { /* Edge may hold a file for a moment */ }
+    await ended(child);
+    gone(profile);
   };
   return { page, stop };
 }
@@ -94,4 +106,4 @@ async function connect(url) {
   return { send, evaluate, size, go, shot, until, close: () => ws.close() };
 }
 
-export { sleep };
+export { ended, gone, sleep };

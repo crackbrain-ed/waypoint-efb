@@ -153,6 +153,7 @@ public class PhoneHostTests
         ["GET /api/insights/approaches"] = "The approach view of Insights, which a phone shows too; the pilot's own flights, read only",
         ["POST /api/setup/briefing"] = "Text or Figures at the top of More on the flight page, which a phone shows too; behind its PIN like every setting",
         ["POST /api/report/crash/seen"] = "Report it and Not now on Fly, which a phone shows too",
+        ["POST /api/airline/switch"] = "The airline's pick list on Account and Fly, which a phone shows too; it works in a window on the PC, like the jumpseat",
     };
 
     /// <summary>The routes open to the phone in 1.0.7. Nothing is added here.</summary>

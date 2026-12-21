@@ -40,7 +40,7 @@ internal sealed class Host : IAsyncDisposable
         WayPoint.Core.Pages.IPageWindowHost? pages, Action<Action>? post, string planPage, string bookPage, StartingParts? starting,
         HandlingParts? handling, IProgramWatch? watch, int history, AppsParts? apps,
         WayPoint.Core.Network.IVatsimHistorySource? past, string vatsimHistory, WayPoint.Core.Network.HistoryLimits? limits,
-        TimeProvider? vpilotClock, TimeProvider? filingClock, bool booksForMe, WayPoint.Core.Events.IVatsimEventsSource? events,
+        TimeProvider? vpilotClock, TimeProvider? filingClock, TimeProvider? listsClock, bool booksForMe, WayPoint.Core.Events.IVatsimEventsSource? events,
         WayPoint.Core.Outside.OutsideCalls? outside, WayPoint.Core.Aircraft.IProfileSource? profiles, Func<ISimBriefSource, ISimBriefSource>? simBrief)
     {
         void Note(string line)
@@ -56,7 +56,7 @@ internal sealed class Host : IAsyncDisposable
         var before = WayPoint.Core.Report.LastRun.Parse(log.Tail());
         var hub = new SnapshotHub { CrashedLastTime = before.Crashed };
         var options = new AppOptions { Port = 0, Sim = SimSourceKind.Replay, Fixture = ExamplePath, Data = _folder.Path, PlanPage = planPage, BookPage = bookPage, VatsimHistory = vatsimHistory };
-        var services = Services.Build(options, Example(), Note, source, post, pages, filingClock);
+        var services = Services.Build(options, Example(), Note, source, post, pages, filingClock, listsClock);
         // A test turns on what it is about; a test with its own settings file keeps it.
         if (!File.Exists(Path.Combine(options.DataFolder, "settings.json"))) services.Settings.Save(Plans.Off with { StartTools = true, BookForMe = booksForMe });
         (Pages, FakePage, HandOver) = (services.Pages, services.FakePage!, (WayPoint.Core.Plans.PlanWindow)services.HandOver);
@@ -80,6 +80,7 @@ internal sealed class Host : IAsyncDisposable
         Front = (WayPoint.Core.Starting.ScriptedAppFront)services.Front!;
         FakeFiling = services.FakeFiling!;
         Filing = (WayPoint.Core.Network.FilingWindow)services.Filing;
+        Lists = services.Lists!;
         VPilot = (WayPoint.Core.VPilot.ScriptedVPilot)services.VPilot;
         if (pin is not null) { PinStore.Record = Pins.Cheap(pin); PinStore.State = PinFile.Held; }
         Lock = new PinLock(PinStore, LockClock, () => OpenAsks.Count(hub.Latest), messages: () => OpenAsks.Messages(hub.Latest));
@@ -150,6 +151,7 @@ internal sealed class Host : IAsyncDisposable
     public WayPoint.Core.Starting.ScriptedAppFront Front { get; private set; } = null!;
     public FakeFilingPage FakeFiling { get; private set; } = null!;
     public WayPoint.Core.Network.FilingWindow Filing { get; private set; } = null!;
+    public WayPoint.Core.Booking.Lists.AirlineListWindow Lists { get; private set; } = null!;
     public WayPoint.Core.VPilot.ScriptedVPilot VPilot { get; private set; } = null!;
     /// <summary>One turn of the connecting, as the 1 s poll takes it.</summary>
     public Task ConnectTurn() => _worker.PollVPilotAsync();
@@ -238,11 +240,11 @@ internal sealed class Host : IAsyncDisposable
         StartingParts? starting = null, HandlingParts? handling = null, IProgramWatch? watch = null, int history = 0,
         AppsParts? apps = null, WayPoint.Core.Network.IVatsimHistorySource? past = null,
         string vatsimHistory = "normal", WayPoint.Core.Network.HistoryLimits? limits = null,
-        TimeProvider? vpilotClock = null, TimeProvider? filingClock = null, bool booksForMe = false,
+        TimeProvider? vpilotClock = null, TimeProvider? filingClock = null, TimeProvider? listsClock = null, bool booksForMe = false,
         WayPoint.Core.Events.IVatsimEventsSource? events = null, WayPoint.Core.Outside.OutsideCalls? outside = null,
         WayPoint.Core.Aircraft.IProfileSource? profiles = null, Func<ISimBriefSource, ISimBriefSource>? simBrief = null)
     {
-        var host = new Host(source ?? new ReplaySimSource(Example(), 1, TimeSpan.Zero), webRoot ?? "none", store, folder, vatsim, installed, scanCap, pin, pegasus, tee, closing, pages, post, planPage, bookPage, starting, handling, watch, history, apps, past, vatsimHistory, limits, vpilotClock, filingClock, booksForMe, events, outside, profiles, simBrief);
+        var host = new Host(source ?? new ReplaySimSource(Example(), 1, TimeSpan.Zero), webRoot ?? "none", store, folder, vatsim, installed, scanCap, pin, pegasus, tee, closing, pages, post, planPage, bookPage, starting, handling, watch, history, apps, past, vatsimHistory, limits, vpilotClock, filingClock, listsClock, booksForMe, events, outside, profiles, simBrief);
         await host._web.StartAsync();
         host._worker.Start();
         host.Address = new Uri(host._web.Services.GetRequiredService<IServer>().Features.Get<IServerAddressesFeature>()!.Addresses.Single());
@@ -256,6 +258,12 @@ internal sealed class Host : IAsyncDisposable
         try { await _worker.Command((_, _) => true).WaitAsync(TimeSpan.FromSeconds(10)); }
         // The worker is stopped: its last state stands.
         catch (OperationCanceledException) { }
+        // Says whether the PC was starved or the worker stuck: a long thread pool queue is the first.
+        catch (TimeoutException e)
+        {
+            throw new TimeoutException($"The worker did not answer within 10 s; thread pool: {ThreadPool.PendingWorkItemCount} work items waiting, "
+                + $"{ThreadPool.ThreadCount} threads, {ThreadPool.CompletedWorkItemCount} done.", e);
+        }
         return await Http.GetFromJsonAsync<JsonElement>("/api/state");
     }
 
@@ -718,7 +726,8 @@ public class FlightRouteTests
     public async Task A_flight_goes_from_Start_to_Done_and_reads_the_same_after_a_restart()
     {
         using var folder = new TempFolder();
-        var source = new GatedSource(600);
+        // Played at the pace the worker takes it: a replay at 600x floods its queue on a busy PC.
+        var source = new PumpedSource();
         string id, debrief;
         await using (var host = await Host.Start(source, folder: folder))
         {
@@ -726,8 +735,7 @@ public class FlightRouteTests
             var (status, started) = await Post(host, "/api/flights", Typed);
             Assert.Equal(HttpStatusCode.OK, status);
             id = started.GetProperty("flight").GetProperty("id").GetString()!;
-            source.Release();
-            await Until(host, s => s.GetProperty("flight").ValueKind != JsonValueKind.Null
+            await host.Fly(source, Example(), s => s.GetProperty("flight").ValueKind != JsonValueKind.Null
                 && s.GetProperty("flight").GetProperty("status").GetString() == "completed"
                 && s.GetProperty("recorder").GetProperty("state").GetString() == "idle");
 
@@ -762,6 +770,7 @@ public class FlightRouteTests
     }
 }
 
+[Collection(WebView2Tests.Name)]
 public class WindowWatchingTests
 {
     [RuntimeFact]

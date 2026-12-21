@@ -7,7 +7,9 @@
     "build": "tsc --noEmit && vite build",
     "test": "node --test \"src/**/*.test.ts\" \"../../tools/**/*.test.mjs\"",
     "test:responsive": "node scripts/responsive.mjs",
-    "test:plates": "node scripts/plates.mjs"
+    "test:plates": "node scripts/plates.mjs",
+    "test:skylines": "node scripts/skylines.mjs",
+    "test:ontop": "node scripts/onTop.mjs"
   },
   "dependencies": {
     "qrcode-generator": "2.0.4",

@@ -115,6 +115,7 @@ airframe
 airframes
 airline
 airline's
+airlines
 airport
 airports
 airspace
@@ -160,6 +161,7 @@ attached
 attitude
 attribution
 autofill
+autopilot
 available
 average
 awake
@@ -344,6 +346,7 @@ example
 exe
 exit
 expected
+extra
 facility
 fact
 failed
@@ -390,6 +393,7 @@ follows
 for
 forecast
 form
+forward
 found
 free
 freezing
@@ -440,6 +444,7 @@ held
 hello
 here
 hex
+hidden
 history
 holds
 host
@@ -549,6 +554,7 @@ longitude
 look
 looks
 lost
+mach
 made
 main
 make
@@ -643,6 +649,7 @@ over
 own
 packages
 page
+page's
 pages
 params
 parked
@@ -690,6 +697,7 @@ possible
 pounds
 prefile
 prefiles
+prefix
 prepare
 press
 pressed
@@ -698,6 +706,7 @@ preview
 private
 probability
 problem
+process
 profiles
 program
 program's
@@ -763,6 +772,7 @@ rows
 rule
 rules
 run
+runas
 running
 runs
 runway
@@ -819,6 +829,7 @@ sim
 sim's
 simbrief
 since
+single
 sink
 sinking
 site
@@ -868,6 +879,7 @@ swipe
 switch
 switched
 switches
+switching
 table
 tablet
 tablets
@@ -947,6 +959,7 @@ units
 unknown
 unless
 unlocked
+unnamed
 unpaused
 unproven
 unreachable
@@ -960,6 +973,7 @@ update
 updated
 updates
 usable
+usage
 use
 used
 uses
@@ -1006,6 +1020,7 @@ which
 while
 whole
 why
+will
 wind
 window
 window's

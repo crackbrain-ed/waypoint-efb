@@ -15,7 +15,7 @@ public enum CommandResult
     Ok, NotInterrupted, QuestionChanged, StoreUnavailable, BadCode, SameAirports, UnknownScenario, FlightOpen, NoFlight, NotCompleted,
     SetupNeeded, NoAsk, AskClosed, ReadRefused, NotPlanFlight, NoFilingLink, NotOnlineFlight,
     BadRegistration, BadType, BadCallsign, BadDeparture, NotCancellable, NotOpen, ClosingOver, PegasusOver, VPilotOver, UnknownSite, SwitchOff,
-    BadGoal, GoalsNotYet, CoachingChanged, BadTopic, NotOnline, NoticeOver, BookingBusy, FilingBusy, Jumpseating, ToolNotFound, ToolNotStarted, NothingHeld, AwayOver,
+    BadGoal, GoalsNotYet, CoachingChanged, BadTopic, NotOnline, NoticeOver, BookingBusy, FilingBusy, Jumpseating, ToolNotFound, ToolNotStarted, ToolHidden, NothingHeld, AwayOver,
 }
 
 /// <summary>Start as the page sends it. Codes are taken as they are: nothing is repaired.</summary>
@@ -79,6 +79,8 @@ public sealed partial class FlightSession
     private double? _departureAltitudeFt;
     private (double Lat, double Lon, DateTimeOffset At)? _position;
     private int _enginesRead;
+    /// <summary>The autopilot master read 1 in this flight: only then does a 0 mean "off". In memory only.</summary>
+    private bool _autopilotDriven;
     /// <summary>The sim closed or loaded another flight since the flight held was interrupted or ended.</summary>
     private bool _loadedSinceEnd;
     private bool _holdAfterEnd;
@@ -95,10 +97,10 @@ public sealed partial class FlightSession
     /// <summary>Where the aircraft stood at the last usable sample, when that one was on the ground. In memory only.</summary>
     private (double Lat, double Lon)? _standing;
     /// <summary>
-    /// The airport From was last filled with from the sim. A silence or a closed sim keeps it; a flight load, a Start or
-    /// a flight under way ends it. In memory only.
+    /// The airports near where the sim last placed the aircraft; From is filled from them when there is one. A silence or
+    /// a closed sim keeps them; a flight load, a Start or a flight under way ends them. In memory only.
     /// </summary>
-    private string? _fromSim;
+    private IReadOnlyList<string>? _nearSim;
     /// <summary>A waiting Resume met its flight but can't be written yet: recording goes on until it can.</summary>
     private bool _pickingUp;
     private DateTimeOffset? _pickUpFailedAt;
@@ -158,7 +160,7 @@ public sealed partial class FlightSession
         var airframes = SavedAirframes;
         return StartOffer.Build(_aircraft, _installed, _memory, Types, now, _lastFlown, FlownFor()) with
         {
-            Kept = _kept, From = from, Airframes = airframes.Count > 0 ? airframes : null,
+            Kept = _kept, From = from, Near = _nearSim ?? [], Airframes = airframes.Count > 0 ? airframes : null,
             Flown = FlownOffer(from?.Icao), Plan = _latestPlan, PlanLook = _planLook,
         };
     }
@@ -209,6 +211,7 @@ public sealed partial class FlightSession
             {
                 var seen = _recorder.Store.LoadAirports(_source, _airportsAll ? null : _airportIds);
                 _airports.Add(seen);
+                _airportsRead++;
                 // Oldest first, so the name of the plan made last stays.
                 foreach (var a in seen.OrderBy(a => a.PlanMadeAt)) Directory?.Learn(a.Icao, a.Name);
                 _airportsAll = false;
@@ -273,15 +276,42 @@ public sealed partial class FlightSession
     }
 
     /// <summary>
-    /// The airport the aircraft stands at, as last reported by the sim; else where the last flight ended; else nothing.
+    /// The airport the aircraft stands at, as last reported by the sim; else, while the sim tells nothing of a flight,
+    /// where the last flight ended; else nothing. While the sim has a flight loaded the last landing is never offered.
     /// </summary>
     private SuggestedFrom? SuggestFrom(DateTimeOffset now)
     {
         ReadLogbook();
-        if (StateAt(now) is SimState.Running or SimState.Paused)
-            _fromSim = _standing is { } at ? _airports.At(at.Lat, at.Lon) : null;
-        if (_fromSim is not null) return new(_fromSim, "sim");
+        var state = StateAt(now);
+        if (state is SimState.Running or SimState.Paused)
+            _nearSim = _standing is { } at ? NearSim(at) : null;
+        if (_nearSim is [var one]) return new(one, "sim");
+        // Two that near are not guessed between, and the last landing is not where the aircraft is.
+        if (_nearSim is { Count: > 1 } || SimTells(state)) return null;
         return _arrival is { } arrival ? new(arrival, "lastFlight") : null;
+    }
+
+    /// <summary>The sim runs or is paused with a flight loaded, out of its menu: what it says of the aircraft counts.</summary>
+    private bool SimTells(SimState state) =>
+        state is SimState.Running or SimState.Paused && _connected && _sample is not null && _presence.IsUsable(_sample) && !_presence.MainMenu;
+
+    /// <summary>The last scan's position, the directory and the plans' airports it was made with, and what it found.</summary>
+    private ((double Lat, double Lon) At, Airports.AirportDirectory? Directory, int Airports, IReadOnlyList<string> Near)? _nearScan;
+    /// <summary>Counts each time the plans' airports gained some, so a scan made before is made again.</summary>
+    private int _airportsRead;
+
+    /// <summary>
+    /// The file's airports and the plans' near the position, by code, each once. Scanned again only when the position,
+    /// the directory or the plans' airports changed: this runs on every snapshot.
+    /// </summary>
+    private IReadOnlyList<string> NearSim((double Lat, double Lon) at)
+    {
+        if (_nearScan is { } scan && scan.At == at && ReferenceEquals(scan.Directory, Directory) && scan.Airports == _airportsRead)
+            return scan.Near;
+        IReadOnlyList<string> near = [.. (Directory?.Near(at.Lat, at.Lon, Plans.PlanFlow.AtOriginNm) ?? [])
+            .Concat(_airports.Near(at.Lat, at.Lon)).Distinct().Order(StringComparer.Ordinal)];
+        _nearScan = (at, Directory, _airportsRead, near);
+        return near;
     }
 
     private static readonly Regex Code = CodePattern();
@@ -368,7 +398,7 @@ public sealed partial class FlightSession
         PlanLooked(null, null);
         DropFiling();
         ForgetTold();
-        (_typed, _kept, _fromSim, _unsentReport) = ((_flight!.Id, from, to), null, null, null);
+        (_typed, _kept, _nearSim, _unsentReport) = ((_flight!.Id, from, to), null, null, null);
         (_stillConnected, _connectsYet, _flownOff) = (null, null, null);
         (_plan, _network, _rowsUnread, _readBackTriedAt, _readBackLogged) = (null, null, false, null, false);
         if (Tools.Online(scenario))
@@ -657,7 +687,7 @@ public sealed partial class FlightSession
                 break;
             case SimFlightLoaded l:
                 _presence.Loaded(l.IsMainMenu);
-                _fromSim = null;
+                _nearSim = null;
                 if (l.Initial) break;
                 _position = null;
                 Replaced(InterruptionCause.FlightReplaced, l.At);
@@ -676,6 +706,7 @@ public sealed partial class FlightSession
         _presence.Reset();
         (_pause, _lastSampleAt, _sample, _position, _aircraft, _preparedBefore) = (0, null, null, null, null, false);
         _standing = null;
+        _autopilotDriven = false;
         _verticalSpeeds.Clear();
     }
 
@@ -685,6 +716,7 @@ public sealed partial class FlightSession
         // A countdown cut by an interruption is over. MSFS loading its flight interrupts nothing.
         _handling?.StopCountdown(Unflown(_flight));
         _enginesRead = 0;
+        _autopilotDriven = false;
         _seenParked = false;
         _preparedBefore = false;
         _aircraft = null;
@@ -839,6 +871,7 @@ public sealed partial class FlightSession
             // In the sim's menu a position means nothing.
             _standing = sample.OnGround == true && !_presence.MainMenu ? (sample.Latitude!.Value, sample.Longitude!.Value) : null;
         }
+        if (sample.AutopilotMaster == true) _autopilotDriven = true;
         SyncValues();
         if (_flight is { Status: FlightStatus.Open } && Plan is { } flow)
             Apply(flow.Sample(sample, usable && !_presence.MainMenu, at), at);
@@ -874,6 +907,8 @@ public sealed partial class FlightSession
 
     private void Begin(DateTimeOffset at, SimSample sample, FlightStage? start)
     {
+        // A 1 from the flight before says nothing about this one; this sample's own is counted after.
+        _autopilotDriven = false;
         Hold(new StoredFlight
         {
             Id = Guid.NewGuid().ToString(), Status = FlightStatus.Open, Source = _source,
@@ -902,7 +937,7 @@ public sealed partial class FlightSession
         {
             flight.Active = saveNow = true;
             // Another flight is under way: what was typed for the cancelled one, and where the aircraft stood, are stale.
-            (_kept, _fromSim) = (null, null);
+            (_kept, _nearSim) = (null, null);
         }
         if (!open)
         {
@@ -1500,7 +1535,21 @@ public sealed partial class FlightSession
             if (value is null) return new(null, ValueState.Unavailable, _lastSampleAt, "notReported");
             return new(value, state == SimState.Running ? ValueState.Ok : ValueState.Stale, _lastSampleAt, null);
         }
+        ValueView Unread(string reason) => state == SimState.Off ? View(null) : new(null, ValueState.Unavailable, _lastSampleAt, reason);
         var s = _sample;
+        // Out of range is not read: a replayed or odd value never reaches the page.
+        var flaps = SimVariables.Within(SimField.FlapsIndex, s?.FlapsIndex) is { } f ? (int?)f : null;
+        var type = AircraftText.AircraftType(s?.AtcModel).Value;
+        var flapName = FlapNames.Name(type, flaps) is { } name ? View(name)
+            : flaps is not null && !FlapNames.Knows(type) ? Unread("noNames") : View(null);
+        var autopilot = s?.AutopilotMaster switch
+        {
+            true => View(true),
+            false when _autopilotDriven => View(false),
+            // A 0 from an aircraft that has not shown a 1 in this flight may just be a variable it never drives.
+            false => Unread("notDriven"),
+            null => View(null),
+        };
         return new Dictionary<string, ValueView>
         {
             ["aircraft"] = View(s?.AircraftTitle),
@@ -1516,6 +1565,11 @@ public sealed partial class FlightSession
             ["temperature"] = View(s?.TemperatureC),
             ["fuel"] = View(s?.FuelKg),
             ["enginesRunning"] = View(s is null ? null : StageDetector.EnginesRunning(s, _enginesRead)),
+            ["mach"] = View(SimVariables.Within(SimField.Mach, s?.Mach)),
+            ["flaps"] = View(flaps),
+            ["flapPositions"] = View(SimVariables.Within(SimField.FlapPositions, s?.FlapPositions) is { } p ? (int?)p : null),
+            ["flapName"] = flapName,
+            ["autopilot"] = autopilot,
         };
     }
 }
