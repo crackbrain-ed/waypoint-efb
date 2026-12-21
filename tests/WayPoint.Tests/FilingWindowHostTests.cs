@@ -163,6 +163,23 @@ public sealed class FilingWindowHostTests
 
         public int Clicks => Pages.Windows.Sum(w => w.Clicks);
 
+        /// <summary>The window's next look, on its own clock, awaited.</summary>
+        public async Task Look()
+        {
+            Clock!.Advance(FilingWindow.Every);
+            await Host.Filing.LookAsync();
+        }
+
+        /// <summary>Look after look until <paramref name="done"/>; the bound is a count of looks, not a time.</summary>
+        public async Task LookUntil(Func<bool> done, int looks = 200)
+        {
+            for (var i = 0; !done(); i++)
+            {
+                Assert.True(i < looks, $"not done after {looks} looks");
+                await Look();
+            }
+        }
+
         public FilingRecord? Record => Host.Command((s, _) => s.FilingRecordOf).GetAwaiter().GetResult();
 
         public ValueTask DisposeAsync() => Host.DisposeAsync();
@@ -338,14 +355,15 @@ public sealed class FilingWindowHostTests
     [Fact]
     public async Task No_press_that_reads_again_comes_between_a_filing_at_work()
     {
-        await using var run = await Run.Start();
+        // The window's clock stands while the presses are made, so the filing is at work for all of them, however slow the PC.
+        await using var run = await Run.Start(clock: new ManualClock());
         await run.Planned();
         await run.Feed();
         await Until(() => run.Pages.Windows.Count == 1);
         Assert.True(run.Host.Filing.Busy);
         await ReadAgainTests.Refused(run.Host, "filing-busy", vamsys: "setup-needed");
         Assert.False(Assert.Single(run.Pages.Windows).Closed);
-        await Until(() => run.Pages.Window.Clicks == 1);
+        await run.LookUntil(() => run.Pages.Window.Clicks == 1);
     }
 
     [Fact]
@@ -432,7 +450,8 @@ public sealed class FilingWindowHostTests
     public async Task A_save_that_fails_means_no_click_and_none_later()
     {
         Refusing? failing = null;
-        await using var run = await Run.Start(store: f => failing = new Refusing(FlightStore.Open(f.Db)));
+        // The window looks only when the test moves its clock: the store fails before the first look, so before any press.
+        await using var run = await Run.Start(store: f => failing = new Refusing(FlightStore.Open(f.Db)), clock: new ManualClock());
         await run.Planned();
         await run.Feed();
         await run.Ask(a => Window(a) == "working");
@@ -442,7 +461,8 @@ public sealed class FilingWindowHostTests
         var ask = await run.Ask(a => Line(a).Contains("can't save"));
         Assert.Equal("stopped", Window(ask));
         Assert.False(await run.Host.Command((s, now) => s.MayFile(run.Id, planId, now)));
-        await Task.Delay(4000);
+        // Past the settling time, look by look, each awaited: nothing is pressed.
+        for (var i = 0; i < (new FilingLimits().Settled + TimeSpan.FromSeconds(2)) / FilingWindow.Every; i++) await run.Look();
         Assert.All(run.Pages.Windows, w => Assert.Equal(0, w.Clicks));
     }
 
