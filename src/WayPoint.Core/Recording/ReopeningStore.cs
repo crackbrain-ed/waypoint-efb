@@ -47,6 +47,12 @@ public sealed class ReopeningStore(Func<IFlightStore> open, Action<string>? log 
         return true;
     }
 
+    /// <summary>Another file stands in its place now: it is tried again at once, also after one that could not be read.</summary>
+    public void Replaced()
+    {
+        if (_inner is null) (Problem, _lastTry) = ("store-unavailable", null);
+    }
+
     private IFlightStore Inner => _inner ?? throw new StoreException(Problem ?? "store-unavailable", "The flight file is not open.");
 
     public StoredFlight? LoadUnfinished()

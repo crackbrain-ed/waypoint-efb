@@ -1,0 +1,38 @@
+using WayPoint.Core.Recording;
+
+namespace WayPoint.Core.Session;
+
+/// <summary>What the backup of the flight file asks of the session: when a flight is in it, and when nothing is recorded.</summary>
+public sealed partial class FlightSession
+{
+    /// <summary>What the completed flight is called; empty when that can't be told. Null: nothing new to copy.</summary>
+    private string? _completed;
+
+    private void FlightCompleted(StoredFlight? flight) => _completed =
+        flight is null ? "" : Plan?.Picked?.Callsign?.ToUpperInvariant()
+            ?? (flight.Start is { From: { Length: > 0 } from, To: { Length: > 0 } to } ? $"{from} to {to}" : "");
+
+    /// <summary>The flight completed since the last call, once it is saved. One that ended incomplete is not told.</summary>
+    public string? TakeCompleted()
+    {
+        if (_completed is not { } name || !StoreOpen || _recorder.Failed) return null;
+        _completed = null;
+        return name;
+    }
+
+    private bool StoreOpen => _recorder.Store is not ReopeningStore { IsOpen: false };
+
+    /// <summary>No flight is under way or waits for an answer, and everything is saved.</summary>
+    public bool NothingRecorded => StoreOpen && !_recorder.Failed && !_pickingUp && (_flight is null || Finished);
+
+    /// <summary>The flight file is there and can't be read.</summary>
+    public bool StoreDamaged => _recorder.Store is ReopeningStore { Problem: "store-unreadable" };
+
+    /// <summary>A backup stands in the place of the damaged file: it is opened, and takes what was recorded meanwhile.</summary>
+    public void StoreReplaced(DateTimeOffset now)
+    {
+        if (_recorder.Store is not ReopeningStore store) return;
+        store.Replaced();
+        if (store.TryOpen(now)) Adopt(now);
+    }
+}

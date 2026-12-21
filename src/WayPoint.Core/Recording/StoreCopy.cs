@@ -1,0 +1,116 @@
+using System.Globalization;
+using Microsoft.Data.Sqlite;
+using SQLitePCL;
+
+namespace WayPoint.Core.Recording;
+
+/// <param name="Flights">Every flight in the file, whatever its state.</param>
+public sealed record StoreFacts(int Version, int Flights);
+
+/// <summary>A copy that did not pass its check. It is not kept.</summary>
+public sealed class BadCopyException(string message, Exception? inner = null) : IOException(message, inner);
+
+/// <summary>
+/// The one way a flight file is copied: before a format upgrade, after a flight, and when a backup is put in place. SQLite's
+/// own backup function makes a whole copy of a file that is open, which a plain file copy does not.
+/// </summary>
+public static class StoreCopy
+{
+    public const string Part = ".part";
+
+    /// <summary>How much is copied before the file is let go of for a moment, so a save never waits for a whole copy.</summary>
+    public const int PagesAtOnce = 2048;
+
+    private const int Busy = 5, Locked = 6;
+    private static readonly TimeSpan Between = TimeSpan.FromMilliseconds(50);
+
+    public static SqliteConnection OpenReadOnly(string path)
+    {
+        var db = new SqliteConnection(new SqliteConnectionStringBuilder
+            { DataSource = path, Mode = SqliteOpenMode.ReadOnly, Pooling = false, DefaultTimeout = 2 }.ToString());
+        try { db.Open(); }
+        catch { db.Dispose(); throw; }
+        return db;
+    }
+
+    /// <summary>
+    /// Written under another name and checked first, so <paramref name="to"/> only ever stands for a whole copy. Throws when
+    /// none could be made; what was written of it is gone then.
+    /// </summary>
+    /// <param name="stop">Looked at between two pieces: true gives the copy up (<see cref="OperationCanceledException"/>).</param>
+    /// <param name="patience">How long to wait for a file another connection writes to.</param>
+    public static StoreFacts Make(SqliteConnection from, string to, bool overwrite, int pages = -1, Func<bool>? stop = null, TimeSpan patience = default)
+    {
+        var part = to + Part;
+        try
+        {
+            File.Delete(part);
+            var source = Facts(from);
+            using (var target = new SqliteConnection(new SqliteConnectionStringBuilder { DataSource = part, Pooling = false }.ToString()))
+            {
+                target.Open();
+                Run(from, target, pages, stop, patience);
+            }
+            var copy = Check(part);
+            if (copy.Version != source.Version) throw new BadCopyException("The copy is of another version.");
+            // Flights may have been saved or cancelled meanwhile: the copy is of one moment in between.
+            var after = Facts(from);
+            if (copy.Flights < Math.Min(source.Flights, after.Flights) || copy.Flights > Math.Max(source.Flights, after.Flights)) throw new BadCopyException("The copy does not hold every flight.");
+            File.Move(part, to, overwrite);
+            return copy;
+        }
+        catch
+        {
+            foreach (var left in new[] { part, part + "-journal" })
+                try { File.Delete(left); }
+                catch (Exception e) when (e is IOException or UnauthorizedAccessException) { }
+            throw;
+        }
+    }
+
+    private static void Run(SqliteConnection from, SqliteConnection to, int pages, Func<bool>? stop, TimeSpan patience)
+    {
+        using var backup = raw.sqlite3_backup_init(to.Handle, "main", from.Handle, "main");
+        if (backup.IsInvalid) throw new SqliteException(raw.sqlite3_errmsg(to.Handle).utf8_to_string(), raw.sqlite3_errcode(to.Handle));
+        var waited = TimeSpan.Zero;
+        while (true)
+        {
+            if (stop?.Invoke() == true) throw new OperationCanceledException();
+            var said = raw.sqlite3_backup_step(backup, pages);
+            if (said == raw.SQLITE_DONE) return;
+            if (said == raw.SQLITE_OK)
+            {
+                waited = TimeSpan.Zero;
+                // The file is free now: whoever waits to write goes first.
+                Thread.Sleep(1);
+                continue;
+            }
+            if ((said & 0xff) is not (Busy or Locked) || waited >= patience) throw new SqliteException(raw.sqlite3_errstr(said).utf8_to_string(), said & 0xff, said);
+            Thread.Sleep(Between);
+            waited += Between;
+        }
+    }
+
+    /// <summary>Opened to read only: its version, SQLite's own check of it, and how many flights it holds.</summary>
+    public static StoreFacts Check(string path)
+    {
+        try
+        {
+            using var db = OpenReadOnly(path);
+            if (Scalar(db, "PRAGMA quick_check(1)") as string != "ok") throw new BadCopyException("The copy is not whole.");
+            return Facts(db);
+        }
+        catch (SqliteException e) when (e.SqliteErrorCode is not (Busy or Locked)) { throw new BadCopyException(e.Message, e); }
+    }
+
+    private static StoreFacts Facts(SqliteConnection db) => new(
+        Convert.ToInt32(Scalar(db, "PRAGMA user_version"), CultureInfo.InvariantCulture),
+        Convert.ToInt32(Scalar(db, "SELECT count(*) FROM flights"), CultureInfo.InvariantCulture));
+
+    private static object? Scalar(SqliteConnection db, string sql)
+    {
+        using var command = db.CreateCommand();
+        command.CommandText = sql;
+        return command.ExecuteScalar();
+    }
+}

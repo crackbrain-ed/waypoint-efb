@@ -58,7 +58,7 @@ public sealed class FolderReset(string folder) : IDataReset
             "The phone PIN and the signed-in phones",
             "The sign-ins of wayPoint's own vAMSYS, SimBrief and myVATSIM windows",
         ];
-        string[] book = ["The logbook, recorded flights and debriefs", "The stored plan copies, the remembered aircraft and the logs"];
+        string[] book = ["The logbook and its backups, recorded flights and debriefs", "The stored plan copies, the remembered aircraft and the logs"];
         string[] untouched =
         [
             "The sim, your tools and their files",

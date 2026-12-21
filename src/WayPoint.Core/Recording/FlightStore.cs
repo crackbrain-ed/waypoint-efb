@@ -98,6 +98,8 @@ public interface IFlightStore : IDisposable
 public sealed class FlightStore : IFlightStore
 {
     private const int Version = 10;
+    /// <summary>The newest format this wayPoint reads.</summary>
+    public const int NewestVersion = Version;
     /// <summary>The oldest version this wayPoint works with, when the copy before the step to <see cref="Version"/> can't be made.</summary>
     private const int Works = 9;
 
@@ -228,6 +230,13 @@ public sealed class FlightStore : IFlightStore
 
     private FlightStore(SqliteConnection db) => _db = db;
 
+    internal static int VersionOf(SqliteConnection db)
+    {
+        using var command = db.CreateCommand();
+        command.CommandText = "PRAGMA user_version";
+        return Convert.ToInt32(command.ExecuteScalar(), CultureInfo.InvariantCulture);
+    }
+
     /// <summary>The copy made before the first step from <paramref name="version"/>, beside the flight file.</summary>
     public static string CopyOf(string path, int version) => Path.Combine(Path.GetDirectoryName(Path.GetFullPath(path))!,
         $"{Path.GetFileNameWithoutExtension(path)}.version-{version}{Path.GetExtension(path)}");
@@ -236,16 +245,18 @@ public sealed class FlightStore : IFlightStore
     /// Creates or opens the file. A file that can't be used is left as it is. An older one is copied before it is brought
     /// up to date; without a copy it stays at a version that works, and is tried again at the next start.
     /// </summary>
-    public static FlightStore Open(string path, Action<string>? log = null)
+    /// <param name="copyFirst">False for a file just made from a backup: that backup is the copy.</param>
+    public static FlightStore Open(string path, Action<string>? log = null, bool copyFirst = true)
     {
         SqliteConnection? db = null;
         try
         {
             Directory.CreateDirectory(Path.GetDirectoryName(Path.GetFullPath(path))!);
+            if (StoreBackup.CutOff(path)) throw new StoreException("store-unreadable", "The flight file is missing, and a damaged one stands beside it.");
             db = new SqliteConnection(new SqliteConnectionStringBuilder { DataSource = path, Pooling = false, DefaultTimeout = 2 }.ToString());
             db.Open();
             var store = new FlightStore(db);
-            var version = Convert.ToInt32(store.Scalar("PRAGMA user_version"), CultureInfo.InvariantCulture);
+            var version = VersionOf(db);
             if (version > Version) throw new StoreException("store-newer", "The flight file was written by a newer wayPoint.");
             if (version == 0 && Convert.ToInt64(store.Scalar("SELECT count(*) FROM sqlite_master"), CultureInfo.InvariantCulture) != 0)
                 throw new StoreException("store-unreadable", "The file is not a wayPoint flight file.");
@@ -261,7 +272,7 @@ public sealed class FlightStore : IFlightStore
                 store._keepsViews = to == Version;
             }
             if (version is 0 or Version) BringTo(Version);
-            else if (!store.Copied(CopyOf(path, version), version, log))
+            else if (copyFirst && !store.Copied(CopyOf(path, version), log))
             {
                 // Nothing is changed without a copy, so an older file waits for one.
                 if (version < Works) throw new StoreException("store-unavailable", "The flight file could not be copied before it is brought up to date.");
@@ -292,26 +303,13 @@ public sealed class FlightStore : IFlightStore
     }
 
     /// <summary>
-    /// A whole copy of the file as it is, written under another name first, so the name only ever stands for a whole one.
-    /// False when it can't be made, a full disk say. A locked file throws: it is tried again.
+    /// The copy before a format upgrade. False when it can't be made, a full disk say. A locked file throws: it is tried again.
     /// </summary>
-    private bool Copied(string copy, int version, Action<string>? log)
+    private bool Copied(string copy, Action<string>? log)
     {
-        var part = copy + ".part";
         try
         {
-            File.Delete(part);
-            using (var target = new SqliteConnection(new SqliteConnectionStringBuilder { DataSource = part, Pooling = false }.ToString()))
-            {
-                target.Open();
-                _db.BackupDatabase(target);
-                using var check = target.CreateCommand();
-                check.CommandText = "PRAGMA quick_check(1)";
-                if (check.ExecuteScalar() as string != "ok") throw new IOException("The copy is not whole.");
-                check.CommandText = "PRAGMA user_version";
-                if (Convert.ToInt32(check.ExecuteScalar(), CultureInfo.InvariantCulture) != version) throw new IOException("The copy is of another version.");
-            }
-            File.Move(part, copy, overwrite: true);
+            StoreCopy.Make(_db, copy, overwrite: true);
             log?.Invoke($"The flight file was copied to {Path.GetFileName(copy)} before it is brought up to date.");
             return true;
         }
@@ -319,8 +317,6 @@ public sealed class FlightStore : IFlightStore
         catch (Exception e) when (e is IOException or UnauthorizedAccessException || e is SqliteException { SqliteErrorCode: not (5 or 6) })
         {
             log?.Invoke($"The flight file could not be copied, so it stays as it is, without the approach view: {e.Message}");
-            try { File.Delete(part); }
-            catch (Exception left) when (left is IOException or UnauthorizedAccessException) { }
             return false;
         }
     }

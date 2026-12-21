@@ -85,10 +85,22 @@ public sealed record Snapshot(
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public Updates.UpdateView? Update { get; init; }
 
+    /// <summary>A backup that failed, or one to put in the place of a damaged flight file; null when there is nothing to say.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public BackupNotice? Backup { get; init; }
+
     /// <summary>wayPoint ended in a crash last time and the pilot has not answered yet; left out when not.</summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
     public bool CrashedLastTime { get; init; }
 }
+
+/// <param name="State">failed, damaged, replacing or stuck.</param>
+/// <param name="Why">For failed: noRoom, notWhole or cantWrite.</param>
+/// <param name="Flight">For failed: the flight it was made after; empty when that can't be told.</param>
+/// <param name="At">For damaged and replacing: when the backup was made.</param>
+/// <param name="Flights">For damaged and replacing: how many flights it holds.</param>
+/// <param name="File">For stuck: the name the pilot's own file has now.</param>
+public sealed record BackupNotice(string State, string? Why = null, string? Flight = null, DateTimeOffset? At = null, int? Flights = null, string? File = null);
 
 public sealed record SetupTool(string Id, bool Found, bool Ticked);
 

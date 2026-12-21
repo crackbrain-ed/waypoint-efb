@@ -972,6 +972,7 @@ public sealed partial class FlightSession
                 flight.EndedAt = changes.LastOrDefault()?.At ?? at;
                 StopStarts(at);
                 LogbookChanged(flight.Id);
+                FlightCompleted(flight);
                 _loadedSinceEnd = false;
                 Network?.Parked(true, at);
                 JudgeOnStand(at);
@@ -1209,6 +1210,8 @@ public sealed partial class FlightSession
         try { _recorder.Store.Resume(batch); }
         catch (StoreException) { return false; }
         if (done || later.Count > 0) LogbookChanged([flight.Id, .. later.Select(l => l.Flight.Id)]);
+        if (done) FlightCompleted(flight);
+        else if (later.Any(l => l.Flight.Status == FlightStatus.Completed)) FlightCompleted(null);
 
         if (landed is not null)
         {
@@ -1312,6 +1315,7 @@ public sealed partial class FlightSession
         try { _recorder.Store.EndAsIncomplete(flight.Id, kept); }
         catch (StoreException) { return CommandResult.StoreUnavailable; }
         LogbookChanged([flight.Id, .. kept.Select(k => k.Flight.Id)]);
+        if (kept.Any(k => k.Flight.Status == FlightStatus.Completed)) FlightCompleted(null);
         _generation++;
 
         if (kept.Count == 0)

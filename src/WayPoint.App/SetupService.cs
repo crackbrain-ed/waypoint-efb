@@ -418,6 +418,9 @@ public sealed class SetupService
     public Task<SetupResult> WindowAsync(bool? onTop, bool? keepAwake, string? shown) =>
         FromPage(shown, s => s with { KeepOnTop = onTop ?? s.KeepOnTop, KeepAwake = keepAwake ?? s.KeepAwake });
 
+    /// <summary>A copy of the flight file after every completed flight.</summary>
+    public Task<SetupResult> BackUpAsync(bool on) => FromCore(s => s with { BackUp = on });
+
     /// <summary>The briefing as lines or as figures, for every device and every later flight.</summary>
     public Task<SetupResult> BriefingAsync(bool figures, string? shown) => FromPage(shown, s => s with { BriefFigures = figures });
     public Task<SetupResult> ChartsButtonAsync(bool on, string? shown) => FromPage(shown, s => s with { ChartsButton = on });
