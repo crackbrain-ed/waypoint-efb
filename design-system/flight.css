@@ -99,6 +99,19 @@ button.ol-chip:hover { background: var(--color-surface-raised); }
 .ol-next__time { color: var(--color-text-muted); font-size: var(--type-label-size); line-height: var(--type-label-leading); }
 .ol-next__time time { color: var(--color-text); font-family: var(--font-mono); }
 
+/* Off blocks in a gentle colour (1.0.12): the countdown and the minute ticks take the tone; the words stay and say it
+   too. Calm more than 15 min before, near from 15, now from 5, late from 1 min after. No tone where the time is not
+   known or old. Nothing moves or blinks for it. Off blocks only: no other gate gets a data-tone. */
+.ol-next[data-tone="calm"], .ol-open__ticks[data-tone="calm"] { --ol-tone: var(--color-offblock-calm); }
+.ol-next[data-tone="near"], .ol-open__ticks[data-tone="near"] { --ol-tone: var(--color-offblock-near); }
+.ol-next[data-tone="now"], .ol-open__ticks[data-tone="now"] { --ol-tone: var(--color-offblock-now); }
+.ol-next[data-tone="late"], .ol-open__ticks[data-tone="late"] { --ol-tone: var(--color-offblock-late); }
+.ol-next[data-tone] .ol-next__when { color: var(--ol-tone); }
+.ol-open__ticks[data-tone] i { background: color-mix(in srgb, var(--ol-tone) 55%, transparent); }
+.ol-open__ticks[data-tone] i[data-five] { background: var(--ol-tone); }
+/* No off-block time: a plain dash in the countdown's place, no colour; the line under it says why. */
+.ol-next__when[data-none] { color: var(--color-text-faint); font-weight: var(--weight-regular); }
+
 /* the landing report: no instrument, the four values stand large */
 .ol-open--report { grid-template-columns: minmax(0, 1fr) var(--ol-next); }
 .ol-open--report .ol-values { padding-top: 0; padding-left: var(--space-6); }

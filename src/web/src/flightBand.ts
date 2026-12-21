@@ -19,6 +19,19 @@ const ahead: Record<StageId, GateId | null> = {
 };
 
 export type TimeKind = 'seen' | 'estimate' | 'plan';
+/** How close off blocks is, or how late. The words say it too: the colour only adds to them. */
+export type OffBlockTone = 'calm' | 'near' | 'now' | 'late';
+/** The owner's minutes: near from 15 before, now from 5 before, late from 1 after. */
+export const offBlockMinutes = { near: 15, now: 5, late: 1 } as const;
+/** The tone for the time left to off blocks, in ms, from the snapshot's clock (never the browser's). */
+export function offBlockTone(left: number): OffBlockTone {
+  if (left <= -offBlockMinutes.late * MINUTE) return 'late';
+  if (left <= offBlockMinutes.now * MINUTE) return 'now';
+  if (left <= offBlockMinutes.near * MINUTE) return 'near';
+  return 'calm';
+}
+/** Under the off-block gate when it has no time. */
+export const noOffBlockTime = 'No off-block time on the plan';
 export interface Gate {
   id: GateId; name: string;
   /** `missed`: it is behind the flight and nobody saw when, so the flight line has a gap there. */
@@ -39,6 +52,8 @@ export interface NextGate {
   /** In its last minute. */
   soon: boolean;
   at: string | null; kind: TimeKind | null; note: string | null; distance: string | null;
+  /** Off blocks only, and only while it counts down: none where the time is not known or what it rests on is old. */
+  tone: OffBlockTone | null;
 }
 export interface Band {
   stage: ScreenStage;
@@ -127,7 +142,9 @@ export function flightBand(s: Snapshot, lost: boolean): Band {
     next = {
       id: gate.id, name: gate.name, when, long: (when?.length ?? 0) > 10, late: left !== null && left <= -MINUTE && !old,
       soon: left !== null && left < MINUTE && left > -MINUTE && !old, at: gate.at, kind: gate.kind,
-      note: gate.kind ?? gate.note, distance: distance === null ? null : `${formatNumber(distance)} nm`,
+      note: gate.id === 'off' && gate.at === null ? noOffBlockTime : gate.kind ?? gate.note,
+      distance: distance === null ? null : `${formatNumber(distance)} nm`,
+      tone: gate.id === 'off' && when !== null && left !== null ? offBlockTone(left) : null,
     };
     const from = at === 0 ? null : gates[at - 1].at;
     if (from !== null && left !== null) {
