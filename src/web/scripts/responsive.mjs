@@ -38,8 +38,9 @@ const dispatchSeen = `(() => {
 const settled = `(async () => {
   await document.fonts.ready;
   await new Promise((ok) => { requestAnimationFrame(() => requestAnimationFrame(ok)); setTimeout(ok, 1000); });
-  if (!document.querySelector('.fx-strip, .fx-go')) return true;
-  return !!document.querySelector('.fx-strip') === matchMedia('(max-width: 900px)').matches;
+  const fly = document.querySelector('.fx-content');
+  if (!fly || !fly.querySelector('.fx-strip, .fx-go')) return true;
+  return !!fly.querySelector('.fx-strip') === matchMedia('(max-width: 900px)').matches;
 })()`;
 
 const given = opt('url');
