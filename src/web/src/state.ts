@@ -572,15 +572,43 @@ export interface AirportNetwork {
 /** One weather report in fields (WayPoint.Core/Weather/WeatherReport.cs). Null or empty: not in it, or not readable. */
 export interface WeatherReport {
   windFromDeg: number | null; windVariable: boolean; windKt: number | null; gustKt: number | null;
+  /** The two directions the wind swings between. */
+  swingFromDeg: number | null; swingToDeg: number | null;
   visibilityM: number | null; visibilityOrMore: boolean;
+  /** "NE", where the report gives the visibility to one side only. */
+  visibilitySide: string | null;
+  /** Beside the prevailing one; the side is "NE", null where none is named. */
+  lowestM: number | null; lowestSide: string | null;
+  runwayVisibility: { runway: string; metres: number; toMetres: number | null; bound: 'more' | 'less' | null; tendency: 'rising' | 'falling' | 'steady' | null }[];
   /** "-SHRA", "BR", "TS". */
   weather: string[];
+  /** The report says that no weather matters. */
+  noWeather: boolean;
+  /** Codes of what has passed. */
+  recent: string[];
   clouds: { cover: string; baseFt: number | null; kind: string | null }[];
   noClouds: boolean;
   temperatureC: number | null; dewPointC: number | null; qnhHpa: number | null; qnhInHg: number | null;
+  /** Runways; or all of them. */
+  windShear: string[]; windShearAll: boolean;
+  /** The report expects no change that matters. */
+  noChange: boolean;
+  trend: WeatherTrend[];
+  automatic: boolean; corrected: boolean; special: boolean; hasRemarks: boolean;
   approaches: string[]; transitionLevel: number | null;
+  /** What was not measured of a part that was read. */
+  missing: ('sides' | 'temperature' | 'dewPoint' | 'cloudKind')[];
+  /** Parts the station held with slashes: it did not measure them. Text only. */
+  notGiven: string[];
   /** What could not be read, in the report's own words: text only. */
   unread: string[];
+  moreUnread: boolean;
+}
+
+/** A part of what a report expects next. The times are "10:30", UTC; its report has no trend of its own. */
+export interface WeatherTrend {
+  kind: 'tempo' | 'becoming' | 'chance'; chance: number | null;
+  from: string | null; until: string | null; at: string | null; report: WeatherReport;
 }
 
 /** The report chosen for an airport (WayPoint.Core/Weather/AirportWeather.cs). `source` null: none, and `why` says what was looked for. */

@@ -153,8 +153,14 @@ button.ol-chip:hover { background: var(--color-surface-raised); }
 .ol-wx__letter { flex: none; display: grid; place-items: center; width: var(--space-8); height: var(--space-8); border: var(--border-width) solid var(--color-accent-border); border-radius: var(--radius-md); background: var(--color-accent-subtle); color: var(--color-text); font-family: var(--font-mono); font-size: var(--type-title-sm-size); font-weight: var(--weight-semibold); }
 .ol-wx__rows { flex: 1; margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: var(--space-1); min-width: 0; font-size: var(--type-label-size); line-height: var(--type-label-leading); }
 .ol-wx__rows li { display: flex; align-items: flex-start; gap: var(--space-2); }
+/* a part in the report's own words has no gap to break at */
+.ol-wx__rows li span { min-width: 0; overflow-wrap: anywhere; }
 .ol-wx__rows .wp-icon { flex: none; width: var(--icon-size-sm); height: var(--icon-size-sm); margin-top: var(--space-0-5); color: var(--color-text-muted); }
 .ol-wx__sky { flex: none; }
+/* what stands under the picture, over the whole width */
+.ol-wx__body + .ol-wx__rows { margin-top: var(--space-1); }
+/* on a phone the picture stands under the words, not beside them */
+@media (max-width: 600px) { .ol-wx__body { flex-direction: column; } .ol-wx__body > .ol-wx__rows { align-self: stretch; } }
 .ol-wx__foot { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); margin: var(--space-1) 0 calc(var(--space-1) * -1); }
 .ol-wx__differs { display: inline-flex; align-items: center; gap: var(--space-1); color: var(--color-text-muted); font-size: var(--type-caption-size); line-height: var(--type-caption-leading); }
 .ol-wx__differs .wp-icon { width: var(--icon-size-xs); height: var(--icon-size-xs); }

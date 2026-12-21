@@ -18,7 +18,7 @@ export function weatherAt(leg: OpenLeg['leg'], s: Snapshot): AirportWeather | nu
   return (departing.includes(leg) ? weather?.departure : arriving.includes(leg) ? weather?.arrival : null) ?? null;
 }
 
-/** The weather box beside the open leg: what the leg shows already is left out of it. */
+/** The weather box beside the open leg: the weather whole; only the runway and the approach are left out where the leg shows them. */
 export function legWeather(leg: OpenLeg, s: Snapshot): WeatherCardView | null {
   const w = weatherAt(leg.leg, s);
   if (!w) return null;
@@ -29,10 +29,6 @@ export function legWeather(leg: OpenLeg, s: Snapshot): WeatherCardView | null {
   const drawn = leg.leg === 'approach';
   if (shown('runway') || drawn) told.push('runway');
   if (shown('runway')?.plan?.includes('approach')) told.push('approach');
-  const wind = shown('wind');
-  if (wind) told.push('wind');
-  if (shown('temperature') || wind?.plan?.includes('°C')) told.push('temperature');
-  if (shown('qnh')) told.push('qnh');
   const card = weatherCard(w, told, runway.from === 'atis' ? runway.runway : null);
   return drawn ? { ...card, letter: null } : card;
 }

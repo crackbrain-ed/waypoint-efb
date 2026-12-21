@@ -159,14 +159,15 @@ test('who is online: one station once, nobody in plain words, and a feed not rea
   assert.deepEqual([atcBox(s)!.rows, atcBox(s)!.foot!.endsWith('wayPoint keeps trying.')], [[], true]);
 });
 
-test('the weather card leaves out what the open leg shows, and keeps the report in its own words', () => {
+test('the weather card leaves out only the runway the open leg shows, and keeps the report in its own words', () => {
   const w = load('vatsim-approach').flight!.weather!.arrival!;
   const whole = weatherCard(w, []);
-  const rest = weatherCard(w, ['wind', 'temperature', 'qnh', 'runway']);
-  assert.ok(whole.rows.some((r) => r.key === 'wind') && !rest.rows.some((r) => r.key === 'wind' || r.key === 'runway' || r.key === 'temperature'));
+  const rest = weatherCard(w, ['runway', 'approach']);
+  assert.ok(whole.rows.some((r) => r.key === 'runway'));
+  assert.deepEqual(rest.rows.map((r) => r.key), ['wind', 'visibility', 'clouds', 'temperature']);
   assert.equal(whole.original, w.text);
   const odd = '<img src=x onerror=alert(1)>';
-  assert.equal(weatherCard({ ...w, text: odd, report: report({ unread: [odd] }) }, []).rows.at(-1)!.text, odd);
+  assert.equal(weatherCard({ ...w, text: odd, report: report({ unread: [odd] }) }, []).more.at(-1)!.text, odd);
   const none = weatherCard({ ...w, source: null, report: null, text: null, why: 'No ATIS online.' }, []);
   assert.deepEqual([none.rows, none.none!.why], [[], 'No ATIS online.']);
 });
