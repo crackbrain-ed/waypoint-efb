@@ -2,6 +2,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { after, test } from 'node:test';
+import { simNear } from './flyModel.ts';
 import { hereRow } from './jumpseat.ts';
 import type { AirlineLists, JumpseatAt, JumpseatView, Snapshot } from './state.ts';
 import { press, type } from './testing/airports.ts';
@@ -12,12 +13,12 @@ after(close);
 const ready: AirlineLists = JSON.parse(readFileSync(new URL('../../../tests/fixtures/airline/ready.json', import.meta.url), 'utf8'));
 
 /** Fly for the airline, which has the pilot at XEXA; the aircraft is at XEXC unless told. */
-async function fly(jumpseat?: JumpseatView, { from = { icao: 'XEXC', source: 'sim' }, view = {}, sim = {}, held }: {
-  from?: { icao: string; source: 'sim' | 'lastFlight' } | null; view?: Partial<AirlineLists>; sim?: Partial<Snapshot['sim']>;
+async function fly(jumpseat?: JumpseatView, { from = { icao: 'XEXC', source: 'sim' }, near, view = {}, sim = {}, held }: {
+  from?: { icao: string; source: 'sim' | 'lastFlight' } | null; near?: string[]; view?: Partial<AirlineLists>; sim?: Partial<Snapshot['sim']>;
   /** What the core holds of the lists, asked each time: for a test that reads them again. */
   held?: () => AirlineLists;
 } = {}) {
-  const snapshot = planned({ aircraft: [], from });
+  const snapshot = planned({ aircraft: [], from, near: near ?? (from?.source === 'sim' ? [from.icao] : []) });
   snapshot.setup = { ...snapshot.setup, airline: 'saved', vatsim: 'saved', featured: 'vamsysVatsim', bookForMe: true };
   snapshot.sim = { ...snapshot.sim, state: 'running', flightLoaded: true, mainMenu: false, ...sim };
   if (jumpseat) snapshot.jumpseat = jumpseat;
@@ -158,6 +159,30 @@ test('a real mismatch still warns: the sim at XEXB, vAMSYS at XEXA', async () =>
   page.unmount();
 });
 
+test('several airports near the aircraft: none is guessed, and vAMSYS\'s among them is no mismatch', async () => {
+  // The core gives no From then; should a last landing come, it is not offered, nor even said, while the sim has a flight loaded.
+  for (const near of [['XEXA', 'XEXB'], ['XEXB', 'XEXC']]) {
+    const { page } = await fly(undefined, { from: { icao: 'XEXD', source: 'lastFlight' }, near });
+    const at = near.join(' ');
+    assert.equal(page.all('.fx-here__warn').length, 0, at);
+    assert.equal(page.all('.fx-here__hint').length, 0, at);
+    assert.ok(!page.text('.fx-here').includes('XEXD'), at);
+    assert.deepEqual(presses(page), ['Jumpseat to another airport'], at);
+    page.unmount();
+  }
+});
+
+test('the sim in its menu, or with no flight loaded, has no airports near', async () => {
+  for (const sim of [{ mainMenu: true }, { flightLoaded: false }]) {
+    const { page, snapshot } = await fly(undefined, { from: null, near: ['XEXA'], sim });
+    assert.deepEqual(simNear(snapshot), [], JSON.stringify(sim));
+    page.unmount();
+  }
+  const { page, snapshot } = await fly(undefined, { from: null, near: ['XEXA', 'XEXB'] });
+  assert.deepEqual(simNear(snapshot), ['XEXA', 'XEXB']);
+  page.unmount();
+});
+
 test("the row's decisions", () => {
   const base = { ready: true, unsure: false, here: 'XEXA', live: null, landed: null, opened: false, simOff: true, after: null };
   const shut = { offer: null, field: false, opener: null, cantTell: null, landed: null };
@@ -172,8 +197,12 @@ test("the row's decisions", () => {
   // A real mismatch in the running sim is offered by name; no can't-tell, no hint.
   assert.deepEqual(hereRow({ ...base, live: 'XEXB', landed: 'XEXD' }), { ...shut, offer: { icao: 'XEXB', source: 'sim' }, opener: 'Another airport' });
   assert.equal(hereRow({ ...base, live: 'XEXB', opened: true }).cantTell, null);
-  // At the same airport, nothing.
+  // At the same airport, nothing; nor when vAMSYS's airport is one of those near.
   assert.deepEqual(hereRow({ ...base, live: 'XEXA' }), shut);
+  assert.deepEqual(hereRow({ ...base, live: 'XEXB', near: ['XEXA', 'XEXB'] }), shut);
+  // Several near, vAMSYS's among them or not: none is offered, and the last landing is no hint while the sim has a flight.
+  for (const near of [['XEXA', 'XEXB'], ['XEXB', 'XEXC']])
+    assert.deepEqual(hereRow({ ...base, near, simFlight: true, landed: 'XEXD', simOff: false }), { ...shut, opener: 'Jumpseat to another airport' });
   // Not read yet, or a jumpseat at work: nothing of this, and no can't-tell even when the field was opened before.
   assert.deepEqual(hereRow({ ...base, ready: false }), shut);
   assert.deepEqual(hereRow({ ...base, ready: false, opened: true, landed: 'XEXB' }), shut);
