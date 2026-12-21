@@ -84,6 +84,7 @@ export const notDesigned: NotDesigned[] = [
 
   { frames: ['06 f1', '06 f2', '06 f3', '11 f1'], selector: '.wp-flight-header__callsign', kind: 'omitted', reason: 'There is no callsign without a booking.' },
 
+  { frames: ['06 f2'], selector: '.wp-dialog__cols .wp-status-row[data-status="ok"]', kind: 'omitted', reason: 'The row of the SimBrief plan: this flight has none.' },
   { frames: ['06 f2'], selector: '.wp-dialog__cols .wp-sourced-value ~ .wp-sourced-value', kind: 'omitted', reason: 'Only one thing can\'t be told without a plan and a network.' },
   { frames: ['04 f36', '06 f15', '11 f5', '11 f5 plan'], selector: '.wp-profile__cap--dep .wp-airport__name, .wp-profile--debrief .wp-airport__name', kind: 'omitted', reason: 'There is no airport data: the code as typed.' },
 
@@ -94,6 +95,7 @@ export const notDesigned: NotDesigned[] = [
   { frames: ['11 f1', '11 f1 plan', '11 f1 vatsim'], selector: '.wp-trip', kind: 'omitted', reason: 'City cards need airport data.' },
   { frames: ['11 f1'], selector: '.wp-times__plan, .wp-times__delta', kind: 'omitted', reason: 'There is no plan to compare with.' },
   { frames: ['11 f1', '11 f1 plan', '11 f1 vatsim'], selector: '.wp-action-bar__actions > :not(.wp-button--primary)', kind: 'omitted', reason: 'Reports and the debrief\'s Disconnect are not built.' },
+  { frames: ['11 f1', '11 f1 plan', '11 f1 vatsim'], selector: '.wp-action-bar__icon', kind: 'omitted', reason: 'The frame\'s line is about VATSIM and has its icon; the page says "The flight is saved.", and that word stands without a check (1.0.11, N2b).' },
   { frames: ['11 f1', '11 f1 cant-tell', '11 f1 plan', '11 f1 vatsim'], selector: '.wp-action-bar__actions > .wp-button--ghost', kind: 'added', reason: 'Fly on from here (1.0.6); the frames are older.' },
   { frames: ['11 f3', '11 f3 cant-tell', '11 f3 scored', '11 f3 plan'], selector: '.wp-touchdown', dropClass: 'wp-touchdown--stack', kind: 'data', reason: 'Stacked at every width, as there is no runway figure beside the lead.' },
   { frames: ['11 f3', '11 f3 cant-tell', '11 f3 scored', '11 f3 plan'], selector: '.wp-stats > .wp-vital:nth-of-type(n+4)', kind: 'omitted', reason: 'Touchdown point, centreline and wind need the runway.' },
