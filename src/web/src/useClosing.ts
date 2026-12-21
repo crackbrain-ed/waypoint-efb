@@ -1,5 +1,6 @@
 import { createContext, useContext } from 'react';
 import type { Snapshot } from './state.ts';
+import { useBackupLine } from './useBackup.ts';
 import { appBanner, countdownBanner, pageBanners, type BannerText } from './viewModel.ts';
 
 /**
@@ -27,8 +28,9 @@ export const AppAnswersContext = createContext<AppAnswers>({ answer: () => {}, r
 export function usePageBanners(told: BannerText[], s: Snapshot | null, socketLost: boolean, onFlight = false): BannerText[] {
   const { keep, refused, leave, leaveRefused, stop, stopRefused } = useContext(ClosingContext);
   const app = useContext(AppAnswersContext);
+  const backup = useBackupLine(onFlight || socketLost ? undefined : s?.backup);
   const refusals = [stopRefused, leaveRefused, refused].filter((words): words is string => !!words);
-  const all: BannerText[] = [...refusals.map((title): BannerText => ({ tone: 'needs-you', icon: 'needs-you', title, body: '' })), ...told];
+  const all: BannerText[] = [...refusals.map((title): BannerText => ({ tone: 'needs-you', icon: 'needs-you', title, body: '' })), ...backup, ...told];
   return pageBanners(all, s, socketLost, onFlight, keep, leave, appBanner(s, socketLost, app.answer, app.refused), stop);
 }
 

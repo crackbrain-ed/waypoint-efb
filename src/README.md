@@ -787,6 +787,9 @@ No automated run does these: they act on the real PC.
 
 - Real flights: `%LOCALAPPDATA%\wayPoint\waypoint.sqlite`
 - Example flight: `%LOCALAPPDATA%\wayPoint\replay\waypoint.sqlite`
+- Backups of the flights: the folder `backups` beside each database. After every completed flight wayPoint copies the file there, checks the copy and keeps the newest ten. A backup holds the same as the logbook, stays on this PC and is never sent. Off and on: **Settings**, **Logbook**.
+- The copy from before a format upgrade: `waypoint.version-<number>.sqlite` beside the database. It is not counted among the ten and never removed.
+- When the flights file can't be read, wayPoint offers the newest good backup. **Use it** renames the damaged file to `waypoint.sqlite.damaged-<time>` and puts a copy of the backup in its place. Nothing is deleted, and if the copy does not open the damaged file goes back.
 - Logs: `logs\waypoint.log` beside each database.
 - What was remembered of the aircraft: `aircraft.json` beside `pin.dat` (in `replay` for the fake source).
 - The window's place: `window.json` beside `settings.json`. Its browser profile: the folder `app-profile` there.

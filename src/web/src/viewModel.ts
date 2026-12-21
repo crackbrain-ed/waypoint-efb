@@ -204,7 +204,7 @@ export interface BannerText {
   title: string;
   body: string;
   /** Set on the line about closing the tools, on the countdown to a press in Pegasus and on an app's notice. */
-  id?: 'closing' | 'pegasus' | 'vpilot' | 'app';
+  id?: 'closing' | 'pegasus' | 'vpilot' | 'app' | 'backup';
   /** Words that tick: shown after the title and not read out. */
   count?: string;
   action?: { label: string; run: () => void; primary?: true };
@@ -218,7 +218,8 @@ const afterClimb: StageId[] = ['cruise', 'descent', 'approach', 'taxiIn', 'onSta
 export function banners(s: Snapshot | null, socketLost: boolean, onFlight = true): BannerText[] {
   const out: BannerText[] = [];
   if (socketLost) out.push(needsYou("wayPoint isn't answering", onFlight ? 'The values below may be old.' : 'What you see may be old.'));
-  if (s?.recorder.state === 'failed') {
+  // The line that offers a backup says it already.
+  if (s?.recorder.state === 'failed' && !(s.backup && s.backup.state !== 'failed' && !socketLost && !onFlight)) {
     const unusable = s.recorder.problem === 'store-newer' || s.recorder.problem === 'store-unreadable';
     out.push(unusable
       ? needsYou("wayPoint can't use the flight file", 'Nothing is being saved.')
