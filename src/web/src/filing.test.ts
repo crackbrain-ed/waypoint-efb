@@ -190,7 +190,7 @@ test('the countdown is on the card with one button, and each second is not read 
 const taken = (anyway: boolean): Snapshot => {
   const s = countdown();
   const ask = s.flight!.asks!.find((a) => a.id === 'connect')!;
-  Object.assign(ask, { title: 'XAMPLE1 is already online, flown by someone else', line: 'wayPoint keeps looking. Nothing to press.', anyway });
+  Object.assign(ask, { title: 'XAMPLE1 is already online, flown by someone else', line: anyway ? 'wayPoint keeps looking and connects when the callsign is free. Or press Connect anyway.' : 'wayPoint keeps looking. Nothing to press.', anyway });
   delete ask.countdown;
   return s;
 };
@@ -198,6 +198,7 @@ const taken = (anyway: boolean): Snapshot => {
 test('a callsign in use: the one filled button connects anyway', () => {
   const page = render(taken(true));
   assert.equal(page.text(':is(.ol-ask__title, .ol-step__title)'), 'XAMPLE1 is already online, flown by someone else');
+  assert.ok(page.text(':is(.ol-ask__line, .ol-step__now)').startsWith('wayPoint keeps looking and connects when the callsign is free. Or press Connect anyway.'));
   assert.deepEqual(labels(page), ['Not this time', 'Connect anyway']);
   assert.deepEqual(page.all('.wp-button--primary').map((b) => b.textContent), ['Connect anyway']);
   page.click(page.button('Connect anyway'));

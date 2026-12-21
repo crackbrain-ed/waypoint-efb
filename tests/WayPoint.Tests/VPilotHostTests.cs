@@ -360,7 +360,7 @@ public sealed class VPilotHostTests
         Assert.Empty(run.VPilot.Sent);
         Assert.Null(await run.Round("connect"));
         var ask = await run.Ask("connect");
-        Assert.Equal(("current", "XAMPLE1 is already online, flown by someone else", "wayPoint keeps looking. Nothing to press."), (Text(ask, "state"), Text(ask, "title"), Text(ask, "line")));
+        Assert.Equal(("current", "XAMPLE1 is already online, flown by someone else", "wayPoint keeps looking and connects when the callsign is free. Or press Connect anyway."), (Text(ask, "state"), Text(ask, "title"), Text(ask, "line")));
         Assert.True(ask.GetProperty("anyway").GetBoolean());
         var check = (await run.Host.State()).GetProperty("flight").GetProperty("checks").EnumerateArray().Single(c => Text(c, "id") == "callsign");
         Assert.Equal("differs", Text(check, "state"));

@@ -342,7 +342,7 @@ public class ToolStartingTests
         Assert.Equal("activeSky msfs2024", w.Order);
         w.Until(31);
         Assert.Equal(("didntStart", "notSeen"), (w.State(Sky), w.Why(Sky)));
-        Assert.Contains("within 30 s", w.Ask(Sky)!.Line);
+        Assert.Contains("wayPoint started it, but didn't see it running.", w.Ask(Sky)!.Line);
     }
 
     [Fact]

@@ -104,10 +104,10 @@ test('where wayPoint does not go on after its limit, filing by hand is the fille
 
 test('the Connect step says who has the callsign, and before the countdown when that can\'t be told', () => {
   const page = render(asking(during('vatsim-connect', 'filing'), 'connect', {
-    state: 'current', title: 'XAMPLE1 is already online, flown by someone else', line: 'wayPoint keeps looking. Nothing to press.', anyway: true,
+    state: 'current', title: 'XAMPLE1 is already online, flown by someone else', line: 'wayPoint keeps looking and connects when the callsign is free. Or press Connect anyway.', anyway: true,
   }));
   assert.deepEqual(openRow(page), ['Connect']);
-  assert.deepEqual([page.text('.ol-step__title'), say(page)], ['XAMPLE1 is already online, flown by someone else', 'wayPoint keeps looking. Nothing to press.']);
+  assert.deepEqual([page.text('.ol-step__title'), say(page)], ['XAMPLE1 is already online, flown by someone else', 'wayPoint keeps looking and connects when the callsign is free. Or press Connect anyway.']);
   assert.deepEqual(filled(page), ['Connect anyway']);
   page.unmount();
   const counting = render(asking(during('vatsim-connect', 'filing'), 'connect', {

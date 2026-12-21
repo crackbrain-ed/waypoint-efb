@@ -3,7 +3,7 @@ using System.Text.RegularExpressions;
 namespace WayPoint.Tests;
 
 /// <summary>No sentence of the core or the app says only "can't tell", or ends in it: it says what is missing and why.
-/// And none says how often wayPoint looks, saves or asks, or a limit in seconds (1.0.11, N3).</summary>
+/// And none says how often wayPoint looks, saves or asks, or its limit (1.0.11, N3).</summary>
 public sealed partial class WordsTests
 {
     /// <summary>"Can't tell" as a whole text or as its end, in all three spellings.</summary>
@@ -17,13 +17,13 @@ public sealed partial class WordsTests
     [InlineData("\"Can't tell: the plan has no type\"", false)]
     public void The_search_finds_the_words_alone(string line, bool found) => Assert.Equal(found, Bare().IsMatch(line));
 
-    /// <summary>"Every 15 s", "again in 12 s", "within 60 s", "in 8 s": the number written, or put in.</summary>
-    [GeneratedRegex("\\b(every|in|within) (\\d+|\\{[^{}\"]*\\}) ?(s|secs?|seconds?)\\b|\\b(once a|every) (second|minute)\\b", RegexOptions.IgnoreCase)]
+    /// <summary>"Every 15 s", "again in 12 s", "within 60 s", "after 15 minutes", "in 8 s", "wait 30 s": the number written, or put in.</summary>
+    [GeneratedRegex("\\b(every|in|within|after|wait) (\\d+|\\{[^{}\"]*\\}) ?(s|secs?|seconds?)\\b|\\b(every|again in|within|after) (\\d+|\\{[^{}\"]*\\}) ?(min|minutes?)\\b|\\b(once a|every) (second|minute)\\b", RegexOptions.IgnoreCase)]
     private static partial Regex Noise();
 
-    /// <summary>The countdown with its Stop is the pilot's to act on, and a log line is not the page.</summary>
+    /// <summary>The countdown with its Stop and the PIN wait are the pilot's to act on, and a log line is not the page.</summary>
     private static readonly (string File, string Words)[] Kept =
-        [("Toasts.cs", "vPilot in {count.SecondsLeft} s"), ("SimLinkSource.cs", "trying again every 5 s.")];
+        [("Toasts.cs", "vPilot in {count.SecondsLeft} s"), ("LockRoutes.cs", "Wait {answer.WaitSeconds} s, then try again."), ("SimLinkSource.cs", "trying again every 5 s.")];
 
     [Theory]
     [InlineData("\"wayPoint looks again every 15 s.\"", true)]
@@ -32,12 +32,15 @@ public sealed partial class WordsTests
     [InlineData("\"Read once a second.\"", true)]
     [InlineData("\"wayPoint keeps looking. Nothing to press.\"", false)]
     [InlineData("$\"ATC ahead in {minutes:0} min\"", false)]
-    [InlineData("$\"Wait {answer.WaitSeconds} s, then try again.\"", false)]
+    [InlineData("$\"Wait {answer.WaitSeconds} s, then try again.\"", true)]
+    [InlineData("\"MSFS was not ready after 15 minutes.\"", true)]
+    [InlineData("$\"not ready within {limit.TotalMinutes:0} min\"", true)]
+    [InlineData("$\"after {read.Rows} sessions\"", false)]
     [InlineData("$\"It can ask again at {at}.\"", false)]
     public void The_search_finds_how_often_and_how_long(string line, bool found) => Assert.Equal(found, Noise().IsMatch(line));
 
     [Fact]
-    public void No_sentence_says_how_often_wayPoint_looks_or_a_limit_in_seconds() =>
+    public void No_sentence_says_how_often_wayPoint_looks_or_its_limit() =>
         Assert.Empty(Lines().Where(l => l.Text.Contains('"') && Noise().IsMatch(l.Text) && !Kept.Any(k => k.File == l.File && l.Text.Contains(k.Words)))
             .Select(l => $"{l.File}: {l.Text}"));
 

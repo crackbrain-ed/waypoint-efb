@@ -176,7 +176,7 @@ const asking = (id, ask, filing) => (s) => ({ ...s, flight: {
   asks: s.flight.asks.map((a) => (a.id === id ? { ...a, ...ask } : a)),
 } });
 const takenAsk = { ...fixture('snapshots/vatsim-connect.json').flight.asks.find((a) => a.id === 'connect'),
-  state: 'current', title: 'WPT101 is already online, flown by someone else', line: 'wayPoint keeps looking. Nothing to press.', anyway: true };
+  state: 'current', title: 'WPT101 is already online, flown by someone else', line: 'wayPoint keeps looking and connects when the callsign is free. Or press Connect anyway.', anyway: true };
 const filed = { copy: [['callsign', 'XMP12'], ['aircraft type', 'XTWN'], ['departure', 'XEXA'], ['off block', '1030'], ['level', 'F350'], ['route', 'EXMPL UT12 SMPLE UM34 DEMOS'], ['destination', 'XEXB']]
   .map(([name, value]) => ({ name, value })) };
 const airlineSays = { ...directory, '/api/airline/': fixture('airline/ready.json') };

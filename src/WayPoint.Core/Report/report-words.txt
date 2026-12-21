@@ -3,7 +3,6 @@ ATIS
 Airplanes
 Airspeed
 Any2GSX
-Asking
 Bearer
 Bringing
 Bypassed
@@ -40,7 +39,6 @@ Leaving
 Load
 Lock
 Logged
-Looking
 MSFS
 Making
 Map
@@ -136,6 +134,7 @@ answering
 answers
 any
 anything
+anyway
 app
 applies
 approach
@@ -153,6 +152,7 @@ arrives
 as
 ask
 asked
+asking
 asks
 at
 atc
@@ -552,6 +552,7 @@ long
 longer
 longitude
 look
+looking
 looks
 lost
 mach
@@ -866,7 +867,6 @@ steps
 still
 stop
 stopped
-stops
 stored
 storm
 storms
@@ -1026,7 +1026,6 @@ window
 window's
 windows
 with
-within
 without
 words
 work
