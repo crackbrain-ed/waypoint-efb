@@ -306,7 +306,7 @@ internal static class Pumped
     }
 }
 
-/// <summary>Time moves only when told to; timers fire as it passes them.</summary>
+/// <summary>Time moves only when told to; timers fire as it passes them, a periodic one once in each move that passes it.</summary>
 internal sealed class ManualClock : TimeProvider
 {
     private readonly object _gate = new();
@@ -330,7 +330,7 @@ internal sealed class ManualClock : TimeProvider
     {
         lock (_gate)
         {
-            var timer = new Timer(this, callback, state) { Due = _now + dueTime };
+            var timer = new Timer(this, callback, state) { Due = _now + dueTime, Period = period };
             _timers.Add(timer);
             TimersCreated++;
             Delays.Add(dueTime);
@@ -346,7 +346,9 @@ internal sealed class ManualClock : TimeProvider
             _now += by;
             _ticks += by.Ticks;
             due = _timers.Where(t => t.Due <= _now).ToList();
-            foreach (var t in due) _timers.Remove(t);
+            foreach (var t in due)
+                if (t.Period > TimeSpan.Zero && t.Period != Timeout.InfiniteTimeSpan) t.Due = _now + t.Period;
+                else _timers.Remove(t);
         }
         foreach (var t in due) t.Fire();
     }
@@ -354,6 +356,7 @@ internal sealed class ManualClock : TimeProvider
     private sealed class Timer(ManualClock clock, TimerCallback callback, object? state) : ITimer
     {
         public DateTimeOffset Due;
+        public TimeSpan Period;
         public void Fire() => callback(state);
         public bool Change(TimeSpan dueTime, TimeSpan period) => true;
         public void Dispose() { lock (clock._gate) clock._timers.Remove(this); }
