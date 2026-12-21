@@ -21,17 +21,20 @@ public sealed class WindowsToolStarter : IToolStarter, IAppStarter
     private readonly ISimStart _sim;
     private readonly Func<ProcessStartInfo, Process?> _create;
     private readonly Func<string, DriveType> _driveType;
+    private readonly Func<string, string, bool> _samePath;
 
     public WindowsToolStarter(SimSourceKind kind, Func<ToolId, string?> processName, Func<ToolId, string?> executable, ISimStart sim)
         : this(kind, processName, executable, sim, null) { }
 
     internal WindowsToolStarter(SimSourceKind kind, Func<ToolId, string?> processName, Func<ToolId, string?> executable, ISimStart sim,
-        Func<ProcessStartInfo, Process?>? create, Func<string, DriveType>? driveType = null)
+        Func<ProcessStartInfo, Process?>? create, Func<string, DriveType>? driveType = null,
+        Func<string, string, bool>? samePath = null)
     {
         if (kind != SimSourceKind.Real) throw new InvalidOperationException("Only a real run may start a program.");
         (_processName, _executable, _sim) = (processName, executable, sim);
         _create = create ?? Process.Start;
         _driveType = driveType ?? (root => new DriveInfo(root).DriveType);
+        _samePath = samePath ?? ToolProcess.SamePath;
     }
 
     public Task<StartResult> StartAsync(ToolId tool, CancellationToken ct)
@@ -49,7 +52,7 @@ public sealed class WindowsToolStarter : IToolStarter, IAppStarter
             using var started = _create(AsADoubleClick(path));
             return StartResult.Started;
         }
-        catch (Win32Exception e) when (e.NativeErrorCode == ElevationRequired) { return ThroughWindows(path) ? StartResult.Started : StartResult.NeedsAdmin; }
+        catch (Win32Exception e) when (e.NativeErrorCode == ElevationRequired) { return ThroughWindows(path, "", out _) ? StartResult.Started : StartResult.NeedsAdmin; }
         catch (Exception e) when (e is Win32Exception or InvalidOperationException or IOException or UnauthorizedAccessException)
         {
             return StartResult.Refused;
@@ -61,16 +64,42 @@ public sealed class WindowsToolStarter : IToolStarter, IAppStarter
     /// shows the program's own prompt and the pilot answers it. wayPoint never asks for the rights itself. A "no" to the
     /// prompt, or a prompt Windows could not show, leaves it not started.
     /// </summary>
-    private bool ThroughWindows(string path, string options = "")
+    /// <param name="run">
+    /// The run Windows started, read from the process it handed back while that is still held; null when Windows gave
+    /// none or it can't be read. Never looked for afterwards by name, path or time.
+    /// </param>
+    private bool ThroughWindows(string path, string options, out AppRun? run)
     {
+        run = null;
         try
         {
             using var started = _create(new ProcessStartInfo(path) { UseShellExecute = true, Arguments = options, WorkingDirectory = Path.GetDirectoryName(path)! });
+            run = RunOf(started, path);
             return true;
         }
         catch (Exception e) when (e is Win32Exception or InvalidOperationException or IOException or UnauthorizedAccessException)
         {
             return false;
+        }
+    }
+
+    /// <summary>
+    /// The process's id, start time and path, read through a handle of its own, and only when its image is the app's
+    /// own file; otherwise null. Never throws: an app Windows started counts as started whatever can be read of it.
+    /// </summary>
+    private AppRun? RunOf(Process? started, string path)
+    {
+        if (started is null) return null;
+        try
+        {
+            var id = started.Id;
+            using var handle = ToolProcess.Open(id, out _);
+            if (handle.IsInvalid || ToolProcess.PathOf(handle) is not { } image || !_samePath(image, path)) return null;
+            return ToolProcess.MadeAt(handle) is { } made ? new AppRun(id, made, path) : null;
+        }
+        catch (Exception e) when (e is InvalidOperationException or Win32Exception or ArgumentException or IOException or NotSupportedException)
+        {
+            return null;
         }
     }
 
@@ -96,7 +125,7 @@ public sealed class WindowsToolStarter : IToolStarter, IAppStarter
         }
         catch (Win32Exception e) when (e.NativeErrorCode == ElevationRequired)
         {
-            return ThroughWindows(path, options) ? new(AppStartResult.Started) : new(AppStartResult.NeedsAdmin);
+            return ThroughWindows(path, options, out var run) ? new(AppStartResult.Started, run) : new(AppStartResult.NeedsAdmin);
         }
         catch (Exception e) when (e is Win32Exception or InvalidOperationException or IOException or UnauthorizedAccessException)
         {
