@@ -92,7 +92,9 @@ public sealed class AirlineListStepsTests
 
         /// <summary>Why the booking page may not be opened now.</summary>
         public OutsideHold? Held;
-        public OutsideHold? Until(Uri start, int keep = 0) => start.AbsolutePath.EndsWith("/booking") ? Held : null;
+        /// <summary>Why any other page may not be opened now, by the turns asked to be kept.</summary>
+        public Func<int, OutsideHold?>? Gate;
+        public OutsideHold? Until(Uri start, int keep = 0) => start.AbsolutePath.EndsWith("/booking") ? Held : Gate?.Invoke(keep);
 
         public void Dispose() { }
     }
@@ -584,6 +586,28 @@ public sealed class AirlineListStepsTests
         (reading.Window.Pilot, reading.Window.Airlines) = ("EXC0002", Two);
         await reading.Look(8);
         Assert.Equal("/select", reading.Window.Address.AbsolutePath);
+    }
+
+    [Fact]
+    public async Task A_switch_held_back_by_the_turns_kept_for_a_booking_says_no_answer_and_keeps_the_flights()
+    {
+        var reading = await ReadWith("EXA0000", Two);
+        var before = reading.Lists.View;
+        var opened = reading.Pages.Opened.Count;
+        // Turns are left, but only those kept for a booking.
+        reading.Pages.Gate = keep => keep >= WayPoint.Core.Events.AirlineEventsWindow.KeptForBooking
+            ? new OutsideHold(OutsideWhy.Count, reading.Clock.Now.AddHours(1), TimeSpan.FromHours(1), "Invented limit.") : null;
+        List<AirlineSwitchAt> told = [];
+        var freed = 0;
+        reading.Lists.Switch(reading.Site, "902", () => freed++, told.Add);
+        var after = reading.Lists.View;
+        Assert.Equal([AirlineSwitchAt.NoAnswer], told);
+        Assert.Equal((0, opened), (freed, reading.Pages.Opened.Count));
+        Assert.Equal(new AirlineSwitch(AirlineSwitchAt.NoAnswer, "Sample Air"), after.Airline.Switch);
+        // The flights held stay as they were, not limited.
+        Assert.Equal((ListsAt.Ready, before.ReadAt, before.Flights.Count, (string?)null), (after.At, after.ReadAt, after.Flights.Count, after.Limit));
+        Assert.Equal([true, false], after.Airline.List!.Select(c => c.Current));
+        Assert.False(reading.Lists.Busy);
     }
 
     [Fact]

@@ -219,13 +219,17 @@ public sealed class AirlineListWindow(IPageWindowHost host, TimeProvider clock, 
             over?.Invoke(AirlineSwitchAt.NotListed);
             return;
         }
-        if (host.Until(to.Start) is { } limited)
+        // The turns kept for a booking are not a switch's. Held back, the flights read stay as they are, and the switch says it.
+        if (host.Until(to.Start, Events.AirlineEventsWindow.KeptForBooking) is not null)
         {
             lock (_gate)
             {
-                (_limit, _ended, _at) = (limited, ListsAt.Limited, ListsAt.Limited);
+                _airline = _airline with { Switch = new(AirlineSwitchAt.NoAnswer, card.Name) };
                 Bump();
+                // The caller's answer only queues: it may be told under the gate.
+                over?.Invoke(AirlineSwitchAt.NoAnswer);
             }
+            log?.Invoke("airline switch: held back");
             Changed();
             return;
         }
