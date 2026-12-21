@@ -256,6 +256,56 @@ internal sealed class GatedSource(double speed, FixtureFlight? flight = null) : 
     }
 }
 
+internal static class Pumped
+{
+    /// <summary>
+    /// Plays <paramref name="flight"/> into <paramref name="source"/>, moving its clock to each signal, at the pace the worker takes it:
+    /// every <paramref name="every"/> samples the last one written has to be in before more are written. After the flight its last
+    /// sample keeps coming, a second apart, as a replay's does, until <paramref name="done"/> holds for the state.
+    /// No wall-clock time is waited for and the worker's queue never holds more than a few dozen samples.
+    /// </summary>
+    public static async Task<System.Text.Json.JsonElement> Fly(this Host host, PumpedSource source, FixtureFlight flight,
+        Func<System.Text.Json.JsonElement, bool> done, int every = 50, int tailSeconds = 7200)
+    {
+        var sink = await source.Sink;
+        var samples = 0;
+        SimSampled? last = null;
+        async Task<System.Text.Json.JsonElement> In(SimSampled sent)
+        {
+            for (var tries = 0; ; tries++)
+            {
+                var state = await host.State();
+                if (state.GetProperty("sim").GetProperty("lastSampleAt") is { ValueKind: System.Text.Json.JsonValueKind.String } at
+                    && at.GetDateTimeOffset() >= sent.At) return state;
+                Assert.True(tries < 5000, $"the sample at {sent.At:o} never arrived");
+            }
+        }
+        void Write(SimSignal signal)
+        {
+            var ahead = signal.At - source.Hand.GetUtcNow();
+            if (ahead > TimeSpan.Zero) source.Hand.Advance(ahead);
+            sink.TryWrite(signal);
+        }
+        foreach (var signal in flight.Signals())
+        {
+            Write(signal);
+            if (signal is not SimSampled sampled) continue;
+            last = sampled;
+            if (++samples % every == 0) await In(sampled);
+        }
+        Assert.NotNull(last);
+        var state = await In(last);
+        for (var s = 1; !done(state); s++)
+        {
+            Assert.True(s <= tailSeconds, $"not done {tailSeconds} s after the flight's end: {state}");
+            var tail = last with { At = last.At.AddSeconds(s) };
+            Write(tail);
+            if (s % every == 0) state = await In(tail);
+        }
+        return state;
+    }
+}
+
 /// <summary>Time moves only when told to; timers fire as it passes them.</summary>
 internal sealed class ManualClock : TimeProvider
 {

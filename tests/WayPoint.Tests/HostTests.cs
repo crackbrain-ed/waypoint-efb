@@ -726,7 +726,8 @@ public class FlightRouteTests
     public async Task A_flight_goes_from_Start_to_Done_and_reads_the_same_after_a_restart()
     {
         using var folder = new TempFolder();
-        var source = new GatedSource(600);
+        // Played at the pace the worker takes it: a replay at 600x floods its queue on a busy PC.
+        var source = new PumpedSource();
         string id, debrief;
         await using (var host = await Host.Start(source, folder: folder))
         {
@@ -734,8 +735,7 @@ public class FlightRouteTests
             var (status, started) = await Post(host, "/api/flights", Typed);
             Assert.Equal(HttpStatusCode.OK, status);
             id = started.GetProperty("flight").GetProperty("id").GetString()!;
-            source.Release();
-            await Until(host, s => s.GetProperty("flight").ValueKind != JsonValueKind.Null
+            await host.Fly(source, Example(), s => s.GetProperty("flight").ValueKind != JsonValueKind.Null
                 && s.GetProperty("flight").GetProperty("status").GetString() == "completed"
                 && s.GetProperty("recorder").GetProperty("state").GetString() == "idle");
 
