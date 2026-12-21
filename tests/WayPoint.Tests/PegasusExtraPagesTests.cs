@@ -42,6 +42,7 @@ public sealed class PegasusExtraPagesTests
 
     private sealed class Run(PegasusFacts facts)
     {
+        public PegasusFacts Facts { get; set; } = facts;
         private readonly HashSet<PegasusStep> _pressed = [];
         public PegasusHandling Handling { get; } = new(Id, PegasusNames.Shipped, _ => false);
         public List<(PegasusStep Step, PegasusControl Control)> Presses { get; } = [];
@@ -52,7 +53,7 @@ public sealed class PegasusExtraPagesTests
             for (var i = 0; i < count; i++)
             {
                 var at = TimeSpan.FromSeconds(++_now);
-                if (Handling.Step(facts with { Look = look, LogAtLook = facts.Log }, at) is not { } press) continue;
+                if (Handling.Step(Facts with { Look = look, LogAtLook = Facts.Log }, at) is not { } press) continue;
                 Presses.Add((press.Step, PegasusHandling.ControlOf(press.Step, press.Seen)));
                 _pressed.Add(press.Step);
                 Handling.Answered(press.Step, new(PressResult.Pressed), at);
@@ -197,5 +198,44 @@ public sealed class PegasusExtraPagesTests
         run.Turns(End(), 11);
         run.Turns(M(Summary with { UserLine = BookingMatch.Differs }), 40);
         Assert.Equal([PegasusStep.Complete], run.Presses.Select(p => p.Step));
+    }
+
+    [Fact]
+    public void After_a_start_was_made_no_extra_page_is_pressed()
+    {
+        var run = new Run(Prepare);
+        run.Turns(Empty, 15);
+        run.Turns(Pilot(), 15);
+        run.Turns(Start(), 15);
+        Assert.Contains(run.Presses, p => p.Step == PegasusStep.Start);
+        var before = run.Presses.Count;
+        // Past the start's own wait for tracking, after which it stops: still nothing.
+        run.Turns(M(Extra()), 100);
+        Assert.Equal(before, run.Presses.Count);
+        Assert.DoesNotContain(run.Presses, p => p.Step == PegasusStep.Forward);
+    }
+
+    [Fact]
+    public void A_countdown_begun_on_one_extra_page_starts_again_in_full_on_another()
+    {
+        var run = new Run(Prepare);
+        run.Turns(M(Extra(unnamed: 4)), 8);
+        Assert.Equal("forward", run.Handling.View?.Step);
+        // Another page with one OK, in the same window: not a second sooner than its own whole countdown.
+        run.Turns(M(Extra(unnamed: 5)), 10);
+        Assert.Empty(run.Presses);
+        run.Turns(M(Extra(unnamed: 5)), 3);
+        Assert.Single(run.Presses);
+    }
+
+    [Fact]
+    public void A_page_pressed_once_is_never_pressed_again_after_another()
+    {
+        var run = new Run(Prepare);
+        run.Turns(M(Extra(unnamed: 4)), 12);
+        run.Turns(M(Extra(unnamed: 5)), 12);
+        Assert.Equal(2, run.Presses.Count);
+        run.Turns(M(Extra(unnamed: 4)), 40);
+        Assert.Equal(2, run.Presses.Count);
     }
 }

@@ -110,6 +110,10 @@ public sealed class PegasusHandling(string flightId, PegasusNames names, Func<Pe
     private int _forwards;
     /// <summary>The shape of the page the last forward press was made on.</summary>
     private string? _forwardShape;
+    /// <summary>Every page shape a forward press was made on this flight: none is pressed twice.</summary>
+    private readonly HashSet<string> _forwardShapes = [];
+    /// <summary>The page shape the forward countdown under way began on.</summary>
+    private string? _forwardCounted;
 
     private readonly Outcome[] _steps = Enumerable.Range(0, Enum.GetValues<PegasusStep>().Length).Select(_ => new Outcome()).ToArray();
     /// <summary>From when nothing could be gone on with; a press ends it, a countdown alone does not.</summary>
@@ -519,7 +523,11 @@ public sealed class PegasusHandling(string flightId, PegasusNames names, Func<Pe
         (s.State, s.PressedAt, s.Out, s.Made) = (State.Pressed, at, true, true);
         (_window, _atPress) = (look.Window, facts.Log);
         if (step == PegasusStep.Submit) _holds = true;
-        if (step == PegasusStep.Forward) (_forwardShape, _forwards) = (look.Shape, _forwards + 1);
+        if (step == PegasusStep.Forward)
+        {
+            (_forwardShape, _forwards) = (look.Shape, _forwards + 1);
+            if (look.Shape is { } pressedOn) _forwardShapes.Add(pressedOn);
+        }
         return (step, look);
     }
 
@@ -555,7 +563,13 @@ public sealed class PegasusHandling(string flightId, PegasusNames names, Func<Pe
         foreach (var step in Prepares)
             if (Of(step).State == State.Counting && !Asked(step, facts)) Stop(step, null);
         var open = Prepares.Where(step => Of(step).Open && Asked(step, facts)).ToList();
-        // An extra page is passed only on the way to a step still to come.
+        // An extra page is passed only on the way to a start still to come: once a start may be made, nothing on the way
+        // to it is pressed again; and never for itself alone.
+        if (Of(PegasusStep.Start) is not { Open: true, Made: false, Out: false })
+        {
+            Again(PegasusStep.Forward);
+            open.Remove(PegasusStep.Forward);
+        }
         if (open.All(step => step == PegasusStep.Forward))
         {
             Again(PegasusStep.Forward);
@@ -616,7 +630,9 @@ public sealed class PegasusHandling(string flightId, PegasusNames names, Func<Pe
         var wait = s.State == State.Counting && look.Window != _window ? Changed
             : step == PegasusStep.Forward && !names.Proven(ControlOf(step, look)) ? Unknown(step)
             // A page that is the same as the one pressed did not go on: it is not pressed twice.
-            : step == PegasusStep.Forward && look.Shape == _forwardShape ? NotAsKnown
+            : step == PegasusStep.Forward && (look.Shape is null || _forwardShapes.Contains(look.Shape)) ? NotAsKnown
+            // Another page than the one its countdown began on: the countdown starts again in full.
+            : step == PegasusStep.Forward && s.State == State.Counting && look.Shape != _forwardCounted ? Changed
             : step != PegasusStep.Start && control == ControlState.Disabled ? Disabled
             : step == PegasusStep.Next && look.UserLine != BookingMatch.Same ? NotTold
             : step == PegasusStep.Start && !(look.BookingFields == BookingMatch.Same && BookingShows) ? NotTold : null;
@@ -739,6 +755,7 @@ public sealed class PegasusHandling(string flightId, PegasusNames names, Func<Pe
         {
             (s.State, s.Round) = (State.Counting, ++_round);
             (_counted, _countedAt, _window) = (TimeSpan.Zero, at, look.Window);
+            if (step == PegasusStep.Forward) _forwardCounted = look.Shape;
             return null;
         }
         var passed = at - _countedAt;

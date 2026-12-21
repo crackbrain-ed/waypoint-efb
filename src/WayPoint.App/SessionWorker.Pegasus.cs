@@ -177,6 +177,8 @@ public sealed partial class SessionWorker
         {
             FrontResult.NotFound => CommandResult.ToolNotFound,
             FrontResult.Failed => CommandResult.ToolNotStarted,
+            // Running with its window in the tray: nothing was started or shown, and the pilot opens it there.
+            FrontResult.Hidden => CommandResult.ToolHidden,
             _ => CommandResult.Ok,
         });
     }
