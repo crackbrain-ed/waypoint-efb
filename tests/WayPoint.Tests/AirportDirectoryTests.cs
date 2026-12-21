@@ -144,6 +144,17 @@ public sealed class AirportDirectoryTests
     }
 
     [Fact]
+    public void An_airport_placed_at_zero_zero_is_never_near()
+    {
+        // XEXD's 0, 0 is the file's placeholder; XEXC, a little off it, is a place.
+        var airports = Read("# x\n# countries\nXA\tExampleland\n# airports\n"
+            + "XEXD\t\tExample Field\tExampleton\tXA\t0\t0\tS\n"
+            + "XEXC\t\tExample Strip\tExampleton\tXA\t0.01\t0\tS\n");
+        Assert.Equal(["XEXC"], airports.Near(0, 0, 5));
+        Assert.NotNull(airports.Find("XEXD"));
+    }
+
+    [Fact]
     public void A_plan_reads_the_names_of_its_airports()
     {
         var airport = PlanDocument.ReadAirport("""{"icao_code":"XEXA","pos_lat":"-35","pos_long":"-25","name":"Example Intl"}""");
