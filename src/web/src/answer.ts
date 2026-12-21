@@ -115,7 +115,8 @@ export const listCalls: ListCalls = {
 
 export const postStart = (typed: StartRequest) => post<Snapshot>('/api/flights', typed);
 export const postCancel = (flightId: string) => post<Snapshot>(`/api/flights/${flightId}/cancel`);
-export const postDone = (flightId: string) => post<Snapshot>(`/api/flights/${flightId}/done`);
+/** `without`: "Finish without it", after the core refused Done with `report-open`. */
+export const postDone = (flightId: string, without = false) => post<Snapshot>(`/api/flights/${flightId}/done`, without ? { without } : undefined);
 /** "Fly on from here". `disconnect`: the page said that this press also disconnects. */
 export const postNext = (flightId: string, disconnect: boolean) => post<Snapshot>(`/api/flights/${flightId}/next`, { disconnect });
 export const getDebrief = (flightId: string) => request<Debrief>(`/api/flights/${flightId}/debrief`);
@@ -234,6 +235,9 @@ export type PlanPost =
   | { type: 'away'; press: 'leave' | 'now' | 'stay' | 'back' | 'connect' | 'file' | 'keep' | 'cancel' | 'end' }
   // Brings Pegasus's window forward, or starts it; nothing is written into it.
   | { type: 'pegasusOpen' }
+  // The report of a finished flight: "Send it", where wayPoint presses it, and "It's sent", which ends Fly's reminder.
+  | { type: 'reportSend' }
+  | { type: 'reportSent' }
   // A run held by a step that was skipped; and one that gave MSFS up, or saw it close.
   | { type: 'startAnyway' }
   // Everything of the run that is missing, in the flow's order.
@@ -248,6 +252,8 @@ export function postPlan(flightId: string, what: PlanPost): Promise<Snapshot> {
   if (what.type === 'filingOpen') return post<Snapshot>(`${flight}/filing/open`, what.site ? { site: true } : undefined);
   if (what.type === 'filingRead') return post<Snapshot>(`${flight}/filing/read`);
   if (what.type === 'pegasusOpen') return post<Snapshot>(`${flight}/pegasus/open`);
+  if (what.type === 'reportSend') return post<Snapshot>(`${flight}/report/send`);
+  if (what.type === 'reportSent') return post<Snapshot>(`${flight}/report/sent`);
   if (what.type === 'startAnyway') return post<Snapshot>(`${flight}/starting/anyway`);
   if (what.type === 'startRest') return post<Snapshot>(`${flight}/starting/rest`);
   if (what.type === 'connectAgain') return post<Snapshot>(`${flight}/vpilot/again`);

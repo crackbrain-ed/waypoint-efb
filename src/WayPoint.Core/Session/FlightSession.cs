@@ -107,12 +107,12 @@ public sealed partial class FlightSession
     private static readonly TimeSpan PickUpRetry = TimeSpan.FromSeconds(5);
 
     public FlightSession(FlightRecorder recorder, StageRules stageRules, SessionRules rules,
-        SimSourceKind kind = SimSourceKind.Real, Func<SetupSettings>? setup = null, Action<string>? log = null, Pegasus.IReportKeeper? reports = null)
+        SimSourceKind kind = SimSourceKind.Real, Func<SetupSettings>? setup = null, Action<string>? log = null, Pegasus.IReportKeeper? reports = null, TimeProvider? clock = null)
     {
         (_recorder, _stageRules, _rules, _kind, _setup, _log, _reports) = (recorder, stageRules, rules, kind, setup, log, reports);
         _source = kind == SimSourceKind.Real ? "real" : "replay";
         Restart(_recorder.Store.LoadUnfinished(), heldActive: false);
-        TakeUpReport();
+        TakeUpReport((clock ?? TimeProvider.System).GetUtcNow());
         // The first sample is compared with where the flight was last seen, so another aircraft is not a landing.
         if (_flight?.State.Detector is { Latitude: { } lat, Longitude: { } lon, LastAt: { } at }) _position = (lat, lon, at);
     }
@@ -1037,7 +1037,7 @@ public sealed partial class FlightSession
         if (_recorder.Store.LoadUnfinished() is not { } unfinished)
         {
             _recorder.Flush(now);
-            TakeUpReport();
+            TakeUpReport(now);
             return;
         }
         var replaced = _replacedUnsaved || _flight is { Status: FlightStatus.Completed };
@@ -1076,7 +1076,7 @@ public sealed partial class FlightSession
             RebuildFigures();
         }
         _recorder.Flush(now);
-        TakeUpReport();
+        TakeUpReport(now);
     }
 
     /// <summary>

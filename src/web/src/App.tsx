@@ -47,7 +47,8 @@ export interface Core extends InsightsCalls, AppCalls, HistoryCalls {
   lists: ListCalls;
   /** Shows the site's page to sign in on. */
   signIn: (site: SessionSite) => Promise<void>;
-  done: (flightId: string) => Promise<void>;
+  /** `without`: "Finish without it", with the Pegasus report not seen as sent. */
+  done: (flightId: string, without?: boolean) => Promise<void>;
   /** "Fly on from here": Done, and with `disconnect` (the page said so) off VATSIM. */
   flyOn: (flightId: string, disconnect: boolean) => Promise<void>;
   cancel: (flightId: string) => Promise<void>;
@@ -92,6 +93,13 @@ export function AppView({ snapshot: last, lost, answer, start, lists, checkSessi
   const drafts = useRef<Record<ReportKind, ReportDraft>>({ problem: noDraft, idea: noDraft });
   const reports = useMemo(() => ({ open: (kind: ReportKind, last = false) => setReporting({ kind, last: last || drafts.current[kind].last }), crashSeen: report.crashSeen }), [report]);
   useInputReports(lock.pinSet && !lock.locked, input);
+  // A flight finished before a restart, with its report open: its debrief opens with the question, once.
+  const reopens = !lock.locked && snapshot?.flight?.report?.afterRestart ? snapshot.flight.id : null;
+  const [reopened, setReopened] = useState<string | null>(null);
+  if (reopens && reopens !== reopened) {
+    setReopened(reopens);
+    setOpened(reopens);
+  }
   const page = pageFor(snapshot, opened, view);
   const under = pageFor(snapshot, opened);
   // A flight that takes the page puts an open debrief away: it does not come back later.
@@ -270,10 +278,10 @@ export function AppView({ snapshot: last, lost, answer, start, lists, checkSessi
     if (snapshot && page === 'firstRun') return <FirstRun {...calls} {...appCalls} {...historyCalls} />;
     if (snapshot && page === 'start') {
       return <StartScreen snapshot={snapshot} lost={lost} start={start} signIn={signIn} checkSessions={checkSessions} checkPlan={checkPlan} lists={lists} {...calls}
-        onOpen={setOpened} draft={draft ?? draftOf(snapshot.offer)} change={change} />;
+        plan={plan} onOpen={setOpened} draft={draft ?? draftOf(snapshot.offer)} change={change} />;
     }
     if (snapshot && page === 'debrief') {
-      return <DebriefScreen id={opened!} snapshot={snapshot} lost={lost} load={debrief} done={done} mute={mute} compare={compare} onClose={() => setOpened(null)} book={book}
+      return <DebriefScreen id={opened!} snapshot={snapshot} lost={lost} load={debrief} done={done} plan={plan} mute={mute} compare={compare} onClose={() => setOpened(null)} book={book}
         flyOn={flyOn} onNext={() => {
           flownOn.current = true;
           setDraft(null);

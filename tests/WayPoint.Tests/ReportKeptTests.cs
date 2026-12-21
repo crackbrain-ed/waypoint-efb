@@ -18,6 +18,7 @@ public sealed class ReportKeptTests : IDisposable
     private int _now = 5000;
     private int _presses;
     private readonly List<string> _log = [];
+    private readonly ManualClock _clock = new();
     private readonly SimSample _parked = Example().Signals().OfType<SimSampled>().Last().Sample;
     private SetupSettings _setup = Plans.Setup with
     {
@@ -40,10 +41,11 @@ public sealed class ReportKeptTests : IDisposable
     private string Kept => Path.Combine(_folder.Path, ReportKeeperFile.FileName);
 
     private FlightSession Open(IFlightStore store) => new(new FlightRecorder(store), new StageRules(), new SessionRules(), SimSourceKind.Real,
-        () => _setup, null, new ReportKeeperFile(_folder.Path, _log.Add));
+        () => _setup, null, new ReportKeeperFile(_folder.Path, _log.Add), _clock);
 
-    private void Restart()
+    private void Restart(TimeSpan later = default)
     {
+        _clock.Advance(At(_now) + later - _clock.GetUtcNow());
         _session.Shutdown(At(_now));
         _store.Dispose();
         _store = FlightStore.Open(_folder.Db);
@@ -301,6 +303,43 @@ public sealed class ReportKeptTests : IDisposable
         Restart();
         Assert.Null(Snap().Flight);
         Assert.Equal(id, Snap().UnsentReportFlight);
+    }
+
+    [Theory]
+    [InlineData(6, true)]
+    [InlineData(8, false)]
+    public void A_flight_that_ended_over_seven_days_ago_brings_the_reminder_and_no_question(int days, bool asks)
+    {
+        var id = Fly();
+        Restart(TimeSpan.FromDays(days));
+        Assert.Equal(asks ? id : null, Snap().Flight?.Id);
+        Assert.Equal(asks ? null : id, Snap().UnsentReportFlight);
+    }
+
+    [Fact]
+    public void The_flight_that_is_held_unfinished_gets_no_reminder_that_would_outlive_its_report()
+    {
+        string? id = null;
+        foreach (var signal in Example().Signals().TakeWhile(s => s.At < At(1500)))
+        {
+            _session.Handle(signal);
+            if (signal is not SimSampled sampled) continue;
+            _session.Tick(sampled.At);
+            if (id is not null || sampled.At < At(2)) continue;
+            Assert.Equal(CommandResult.Ok, _session.Start(Plans.Start(Tools.VamsysOffline), sampled.At));
+            id = _session.FlightId!;
+        }
+        // Its end reached the small file and not the flight file.
+        _session.Shutdown(At(1500));
+        new ReportKeeperFile(_folder.Path, _log.Add).Save(new(id!, "WPT101", false));
+        _store.Dispose();
+        _store = FlightStore.Open(_folder.Db);
+        _session = Open(_store);
+        Assert.Equal(id, _session.FlightId);
+        Assert.NotEqual(FlightStatus.Completed, Snap().Flight!.Status);
+        Assert.Null(Snap().UnsentReport);
+        _session.Tick(At(1600));
+        Assert.False(File.Exists(Kept));
     }
 
     [Fact]

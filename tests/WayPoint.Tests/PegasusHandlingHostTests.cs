@@ -926,7 +926,11 @@ public sealed class PegasusHandlingHostTests
 
         // Done asks; finished without it, the reminder stands until It's sent.
         Assert.Equal("report-open", await Code(run.Host, $"/api/flights/{id}/done"));
+        using (var no = await run.Host.Http.PostAsync($"/api/flights/{id}/done", System.Net.Http.Json.JsonContent.Create(new { without = false })))
+            Assert.Equal(HttpStatusCode.Conflict, no.StatusCode);
+        Assert.False((await run.Flight()).GetProperty("closed").GetBoolean());
         var fly = await run.Host.Ok($"/api/flights/{id}/done", new { without = true });
+        Assert.True(fly.GetProperty("flight").GetProperty("closed").GetBoolean());
         Assert.Equal(id, fly.GetProperty("unsentReportFlight").GetString());
         Assert.False((await run.Host.Ok($"/api/flights/{id}/report/sent")).TryGetProperty("unsentReport", out _));
         Assert.Empty(run.Script.Presses);

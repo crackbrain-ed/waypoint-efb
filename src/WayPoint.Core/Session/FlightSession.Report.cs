@@ -19,6 +19,9 @@ public sealed partial class FlightSession
     /// <summary>The flight file was not open yet, so what the small file names was not looked for: it is not written over.</summary>
     private bool _reportUnread;
 
+    /// <summary>A flight that ended longer ago than this comes back as Fly's reminder only, not with its question.</summary>
+    private static readonly TimeSpan ReportAskedFor = TimeSpan.FromDays(7);
+
     /// <summary>The flight held was finished before this run. Nothing of it goes on but its report.</summary>
     private bool ReportOnly => _takenForReport is { } kept && kept.FlightId == _flight?.Id;
 
@@ -77,16 +80,19 @@ public sealed partial class FlightSession
 
     /// <summary>
     /// After a start: the newest completed flight comes back when its report was left open, for the report only. When
-    /// another flight is held, or it can't be read, the reminder on Fly is what is left.
+    /// another flight is held, or it can't be read or ended too long ago, the reminder on Fly is what is left.
     /// </summary>
-    private void TakeUpReport()
+    private void TakeUpReport(DateTimeOffset now)
     {
         _reportUnread = _recorder.Store is ReopeningStore { IsOpen: false };
         if (_reports is null || _reportUnread) return;
         if (_reports.Load() is not { } kept) return;
         _reportWritten = kept;
+        // Held after all, as its end never reached the flight file: its own ask speaks of the report.
+        if (kept.FlightId == _flight?.Id) return;
         // An aircraft that only stands in the sim is no flight yet.
-        if (kept.Left || _flight is not (null or { Status: FlightStatus.Open, Active: false, Start: null }) || Newest(kept.FlightId) is not { } flight)
+        if (kept.Left || _flight is not (null or { Status: FlightStatus.Open, Active: false, Start: null }) || Newest(kept.FlightId) is not { } flight
+            || now - (flight.EndedAt ?? flight.LastSavedAt ?? flight.StartedAt) > ReportAskedFor)
         {
             _unsentReport ??= (kept.FlightId, kept.Callsign);
             return;

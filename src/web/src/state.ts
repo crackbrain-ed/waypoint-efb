@@ -825,8 +825,10 @@ export interface BackupNotice {
 
 export interface Snapshot {
   now: string;
-  /** After "Fly on from here", until the next Dispatch: whose report was not seen as sent; '' when the callsign is unknown. */
+  /** Until the next Dispatch or "It's sent", of a flight finished without its report: whose report was not seen as sent; '' when the callsign is unknown. */
   unsentReport?: string;
+  /** That flight, for "It's sent". */
+  unsentReportFlight?: string;
   /** After "Fly on from here" could not disconnect vPilot: the callsign it is still connected as. */
   stillConnected?: string;
   /** Whether a newer wayPoint is out; absent where no updater runs. */
@@ -870,6 +872,9 @@ export interface Snapshot {
     closed: boolean;
     /** "Fly on from here" also disconnects this flight's callsign from VATSIM. */
     disconnectsOnNext?: boolean;
+    /** The Pegasus report of a finished flight, while it was not seen as sent. `canSend`: wayPoint presses it, or would on
+     *  "Send it". `mayBeSent`: whether it went through can't be seen. `afterRestart`: nothing is pressed before "Send it". */
+    report?: { canSend: boolean; mayBeSent: boolean; afterRestart: boolean };
     staticId?: string | null;
     /** What Open SimBrief passes on, slot by slot. */
     values?: FlightValues;

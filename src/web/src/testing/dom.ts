@@ -124,7 +124,7 @@ export interface Options {
   /** vPilot's "Stop"; refuses by rejecting. */
   stopVPilot?: (flightId: string, round: number) => Promise<void>;
   /** Refuses Done by rejecting. */
-  done?: () => Promise<void>;
+  done?: (without?: boolean) => Promise<void>;
   /** The snapshot Done answers with, on the page before the post resolves, as useLiveState has it. */
   closed?: Snapshot;
   debrief?: (flightId: string) => Promise<Debrief>;
@@ -307,9 +307,9 @@ export function render(snapshot: Snapshot | null, { lost = false, lists, answer,
       cancels.push(flightId);
       return cancel ? cancel() : Promise.resolve();
     },
-    done: (flightId: string) => {
+    done: (flightId: string, without?: boolean) => {
       dones.push(flightId);
-      return (done ? done() : Promise.resolve()).then(() => { if (closed) update(closed); });
+      return (done ? done(without) : Promise.resolve()).then(() => { if (closed) update(closed); });
     },
     flyOn: (flightId: string, disconnect: boolean) => {
       flownOn.push([flightId, disconnect]);
