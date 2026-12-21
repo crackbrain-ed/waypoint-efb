@@ -1,5 +1,6 @@
 using System.Text.Json;
 using WayPoint.Core.Aircraft;
+using WayPoint.Core.Airports;
 using WayPoint.Core.Recording;
 using WayPoint.Core.Session;
 using WayPoint.Core.Sim;
@@ -427,12 +428,33 @@ public sealed class StartTests : IDisposable
     }
 
     /// <summary>The rig again, with a shipped file of these invented airports.</summary>
-    private void WithFile(params (string Icao, double Lat, double Lon)[] airports)
+    private AirportDirectory WithFile(params (string Icao, double Lat, double Lon)[] airports)
     {
         var lines = string.Join('\n', airports.Select(a => FormattableString.Invariant($"{a.Icao}\t\tExample Field\tExampleton\tXA\t{a.Lat}\t{a.Lon}\tS")));
         var file = AirportDirectoryTests.Read($"# example\n# countries\nXA\tExampleland\n# airports\n{lines}\n");
         _rig.Dispose();
         _rig = new(_folder, directory: file);
+        return file;
+    }
+
+    [Fact]
+    public void The_file_is_scanned_again_only_when_the_aircraft_moved()
+    {
+        var file = WithFile(("XEXA", -35, -25));
+        _rig.Connect().Parked();
+        Assert.Equal(["XEXA"], Near);
+        var scans = file.NearScans;
+        // Snapshots and samples with the aircraft where it was.
+        Assert.Equal(["XEXA"], Near);
+        Assert.Equal(["XEXA"], Near);
+        _rig.Run(3, _ => Ground());
+        Assert.Equal(["XEXA"], Near);
+        Assert.Equal(scans, file.NearScans);
+        // Moved: scanned once more.
+        _rig.Run(1, _ => Ground(lat: -34));
+        Assert.Empty(Near);
+        Assert.Empty(Near);
+        Assert.Equal(scans + 1, file.NearScans);
     }
 
     private IReadOnlyList<string> Near => _rig.Now.Offer!.Near;

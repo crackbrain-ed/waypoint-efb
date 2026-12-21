@@ -211,6 +211,7 @@ public sealed partial class FlightSession
             {
                 var seen = _recorder.Store.LoadAirports(_source, _airportsAll ? null : _airportIds);
                 _airports.Add(seen);
+                _airportsRead++;
                 // Oldest first, so the name of the plan made last stays.
                 foreach (var a in seen.OrderBy(a => a.PlanMadeAt)) Directory?.Learn(a.Icao, a.Name);
                 _airportsAll = false;
@@ -294,9 +295,24 @@ public sealed partial class FlightSession
     private bool SimTells(SimState state) =>
         state is SimState.Running or SimState.Paused && _connected && _sample is not null && _presence.IsUsable(_sample) && !_presence.MainMenu;
 
-    /// <summary>The file's airports and the plans' near the position, by code, each once.</summary>
-    private IReadOnlyList<string> NearSim((double Lat, double Lon) at) =>
-        [.. (Directory?.Near(at.Lat, at.Lon, Plans.PlanFlow.AtOriginNm) ?? []).Concat(_airports.Near(at.Lat, at.Lon)).Distinct().Order(StringComparer.Ordinal)];
+    /// <summary>The last scan's position, the directory and the plans' airports it was made with, and what it found.</summary>
+    private ((double Lat, double Lon) At, Airports.AirportDirectory? Directory, int Airports, IReadOnlyList<string> Near)? _nearScan;
+    /// <summary>Counts each time the plans' airports gained some, so a scan made before is made again.</summary>
+    private int _airportsRead;
+
+    /// <summary>
+    /// The file's airports and the plans' near the position, by code, each once. Scanned again only when the position,
+    /// the directory or the plans' airports changed: this runs on every snapshot.
+    /// </summary>
+    private IReadOnlyList<string> NearSim((double Lat, double Lon) at)
+    {
+        if (_nearScan is { } scan && scan.At == at && ReferenceEquals(scan.Directory, Directory) && scan.Airports == _airportsRead)
+            return scan.Near;
+        IReadOnlyList<string> near = [.. (Directory?.Near(at.Lat, at.Lon, Plans.PlanFlow.AtOriginNm) ?? [])
+            .Concat(_airports.Near(at.Lat, at.Lon)).Distinct().Order(StringComparer.Ordinal)];
+        _nearScan = (at, Directory, _airportsRead, near);
+        return near;
+    }
 
     private static readonly Regex Code = CodePattern();
     [GeneratedRegex(@"^[A-Z]{4}\z")]
