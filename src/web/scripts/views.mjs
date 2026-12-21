@@ -82,7 +82,7 @@ const fixture = (path) => JSON.parse(readFileSync(new URL(`../../../tests/fixtur
 
 // Feeds the page a recorded snapshot in place of every snapshot from the core, and waits for the selector. `change` sets
 // what the recorded one lacks; `answers` are read in place of what the core says at those addresses.
-const fed = (file, selector, change = (s) => s, answers = {}) => async (page) => {
+export const fed = (file, selector, change = (s) => s, answers = {}) => async (page) => {
   const recorded = JSON.stringify(dressed(change(fixture(`snapshots/${file}`))));
   const feed = `(() => {
     const recorded = ${JSON.stringify(recorded)};
