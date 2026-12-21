@@ -1,4 +1,4 @@
-import { Fragment, useContext, useEffect, useRef, useState } from 'react';
+import { Fragment, useContext, useEffect, useRef, useState, type ReactElement } from 'react';
 import { listCalls, type PlanPost, type SetupPost } from '../answer.ts';
 import { askQueue } from '../asks.ts';
 import { readingWords } from '../reading.ts';
@@ -42,8 +42,13 @@ function stateWords(line: FlowLine, session?: SessionState, last4?: string | nul
   return session ? sessionWords[session] : 'ID saved';
 }
 
+/** The state, with words only where the pilot must know or act. The usual "Found" is not repeated down the list: a screen
+    reader still hears it, and the line keeps the state's place, so the columns stand. */
 function LineState({ line, session, last4 }: { line: FlowLine; session?: SessionState; last4?: string | null }) {
   const words = stateWords(line, session, last4);
+  if (line.state === 'found' && line.id !== 'fr24') {
+    return <Status as="span" className="wp-flow-step__state"><span className="wp-visually-hidden">{words}</span></Status>;
+  }
   return (
     <Status reads={words === sessionWords.checking} as="span" className="wp-flow-step__state"
       icon={line.state === 'missing' ? 'mismatch' : line.state === 'notSetUp' ? 'needs-you' : 'ok'}>{words}</Status>
@@ -124,6 +129,27 @@ export function FlowsPage({ snapshot, lost, draft, change, checkSessions, signIn
     setAdding(false);
     if (appsFrom.current) openSheet('apps', appsFrom.current);
   };
+  /** A line's text presses, in the order they always stood: Locate, Swap, Account, Connect. */
+  const pressesOf = (line: FlowLine) => [
+    // A program that is not found is found again from Your apps: Scan again, or pick it by hand.
+    line.state === 'missing' && line.control?.kind !== 'account' && (
+      <button type="button" key="locate" className="wp-button wp-button--ghost wp-button--sm" aria-label={`Locate ${line.name}`}
+        disabled={!view} onClick={(e) => openApps(e.currentTarget)}>Locate</button>
+    ),
+    line.control?.kind === 'swap' && line.state !== 'missing' && (
+      <button type="button" key="swap" className="wp-button wp-button--ghost wp-button--sm" aria-label={`Swap ${line.name}`}
+        onClick={(e) => openSheet('swap', e.currentTarget)}>Swap</button>
+    ),
+    line.control?.kind === 'account' && (
+      <button type="button" key="account" className="wp-button wp-button--ghost wp-button--sm" aria-label={`${line.name} account`}
+        onClick={(e) => openAccount(line.id as Account, e.currentTarget)}>Account</button>
+    ),
+    // Connecting is vPilot's own switch: it is there also when vPilot isn't found, so it can be turned off.
+    line.id === 'vpilot' && (
+      <button type="button" key="connect" className="wp-button wp-button--ghost wp-button--sm" aria-label="vPilot connect"
+        onClick={(e) => openAccount('vpilot', e.currentTarget)}>Connect</button>
+    ),
+  ].filter((press): press is ReactElement => !!press);
   const flight = snapshot.flight;
   const open = !!flight && (flight.status === 'open' || flight.status === 'interrupted') && (!!flight.start || flight.active);
   const ask = open ? askQueue(snapshot, null, null)?.current : null;
@@ -167,61 +193,45 @@ export function FlowsPage({ snapshot, lost, draft, change, checkSessions, signIn
                   <span className="wp-card__meta"><Icon name="calendar" />Last flown {shortDate(snapshot.setup.featuredAt)}</span>
                 )}
               </div>
-              <ol className="wp-flow-steps">
-                {lines.map((line, i) => (
+              <ol className="wp-flow-steps wp-flow-steps--lines">
+                {lines.map((line, i) => {
+                  // One control place: the switch, or else the one press. A press beside a switch stands beside the name.
+                  const presses = pressesOf(line);
+                  const control = line.control?.kind === 'switch' ? (
+                    <button type="button" className="wp-switch" role="switch" aria-checked={line.control.on} aria-label={line.name}
+                      disabled={busy || !line.control.enabled} onClick={() => void send(...switchPost(line))}><span className="wp-switch__thumb" /></button>
+                  ) : presses.shift();
+                  return (
                   <Fragment key={line.id}>
                   {capOf(i) && <li className="wp-flow-cap"><h3>{capOf(i)}</h3></li>}
                   <li className="wp-flow-step" data-state={line.state === 'missing' ? 'missing' : line.state === 'notSetUp' ? 'needs-you' : line.byWayPoint ? 'verified' : undefined}>
                     <span className="wp-flow-step__order">{i + 1}</span>
                     {line.group ? <ToolTile id={line.id} group={line.group} tint="slate" size="sm" /> : <ToolTile id={line.id === 'report' ? 'pegasus' : line.id} size="sm" />}
                     <span className="wp-flow-step__text">
-                      <span className="wp-flow-step__name">{line.name}</span>
+                      <span className="wp-flow-step__head"><span className="wp-flow-step__name">{line.name}</span>{presses}</span>
                       <span className="wp-flow-step__note">{line.does}{lineTip(line.id)}</span>
                       {line.id === 'pegasus' && line.state === 'missing' && <FindHelp id="pegasus" />}
                     </span>
-                    <span className="wp-flow-step__action">
-                      <LineState line={line} last4={view?.realWorld?.last4} session={line.id === 'vamsys' ? snapshot.sessions?.vamsys : line.id === 'simbrief' ? snapshot.sessions?.simbrief
-                        : line.id === 'vatsim' && snapshot.setup.fileForMe ? snapshot.sessions?.vatsim : undefined} />
-                      {line.control?.kind === 'switch' && (
-                        <button type="button" className="wp-switch" role="switch" aria-checked={line.control.on} aria-label={line.name}
-                          disabled={busy || !line.control.enabled} onClick={() => void send(...switchPost(line))}><span className="wp-switch__thumb" /></button>
-                      )}
-                      {line.state === 'missing' && line.control?.kind !== 'account' && (
-                        // A program that is not found is found again from Your apps: Scan again, or pick it by hand.
-                        <button type="button" className="wp-button wp-button--ghost wp-button--sm" aria-label={`Locate ${line.name}`}
-                          disabled={!view} onClick={(e) => openApps(e.currentTarget)}>Locate</button>
-                      )}
-                      {line.control?.kind === 'swap' && line.state !== 'missing' && (
-                        <button type="button" className="wp-button wp-button--ghost wp-button--sm" aria-label={`Swap ${line.name}`}
-                          onClick={(e) => openSheet('swap', e.currentTarget)}>Swap</button>
-                      )}
-                      {line.control?.kind === 'account' && (
-                        <button type="button" className="wp-button wp-button--ghost wp-button--sm" aria-label={`${line.name} account`}
-                          onClick={(e) => openAccount(line.id as Account, e.currentTarget)}>Account</button>
-                      )}
-                      {line.id === 'vpilot' && (
-                        // Connecting is vPilot's own switch: it is there also when vPilot isn't found, so it can be turned off.
-                        <button type="button" className="wp-button wp-button--ghost wp-button--sm" aria-label="vPilot connect"
-                          onClick={(e) => openAccount('vpilot', e.currentTarget)}>Connect</button>
-                      )}
-                      {/* A line that is not moved keeps the room, so states and switches stand in one column. */}
-                      {canOrder && line.place !== 'before' && line.place !== 'after' && <span className="wp-flow-step__move" aria-hidden="true" />}
-                      {canOrder && (line.place === 'before' || line.place === 'after') && (
-                        <span className="wp-flow-step__move">
-                          {([true, false] as const).map((up) => {
-                            const to = stepTo(i, up);
-                            return (
-                              <button type="button" key={String(up)} id={moveId(line.id, up)} disabled={busy || !to}
-                                aria-label={`Move ${line.name} ${to === 'across' ? (up ? 'before MSFS' : 'after MSFS') : up ? 'up' : 'down'}`}
-                                onClick={() => void move(line.id, up)}><Icon name={up ? 'chevron-up' : 'chevron-down'} /></button>
-                            );
-                          })}
-                        </span>
-                      )}
-                    </span>
+                    <LineState line={line} last4={view?.realWorld?.last4} session={line.id === 'vamsys' ? snapshot.sessions?.vamsys : line.id === 'simbrief' ? snapshot.sessions?.simbrief
+                      : line.id === 'vatsim' && snapshot.setup.fileForMe ? snapshot.sessions?.vatsim : undefined} />
+                    <span className="wp-flow-step__control">{control}</span>
+                    {/* The arrows stand in one place on every line; a line that is not moved keeps the room. */}
+                    {canOrder && (line.place === 'before' || line.place === 'after' ? (
+                      <span className="wp-flow-step__move">
+                        {([true, false] as const).map((up) => {
+                          const to = stepTo(i, up);
+                          return (
+                            <button type="button" key={String(up)} id={moveId(line.id, up)} disabled={busy || !to}
+                              aria-label={`Move ${line.name} ${to === 'across' ? (up ? 'before MSFS' : 'after MSFS') : up ? 'up' : 'down'}`}
+                              onClick={() => void move(line.id, up)}><Icon name={up ? 'chevron-up' : 'chevron-down'} /></button>
+                          );
+                        })}
+                      </span>
+                    ) : <span className="wp-flow-step__move" aria-hidden="true" />)}
                   </li>
                   </Fragment>
-                ))}
+                  );
+                })}
               </ol>
               {canOrder && (
                 <div className="wp-flow-foot">

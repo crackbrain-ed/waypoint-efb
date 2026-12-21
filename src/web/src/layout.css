@@ -193,16 +193,6 @@
 
   /* The tablet: tabs wrap rather than hide the last ones behind the edge. */
   @media (max-width: 1100px) {
-    /* A flow's line has one fixed two-line form (design review 15): the number, the app, its name and words; under them
-       the state at the start and the switch and the button at the end. app.css lays the line out for the desk, so the
-       properties it sets are marked here. */
-    .wp-flows .wp-flow-step { grid-template-columns: var(--space-6) auto minmax(0, 1fr); row-gap: var(--space-2); align-items: start; }
-    .wp-flows .wp-flow-step__text { flex-direction: column !important; }
-    .wp-flows .wp-flow-step__name { min-width: 0 !important; }
-    .wp-flows .wp-flow-step__action {
-      grid-column: 3; display: flex !important; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); min-height: var(--hit-min);
-    }
-    .wp-flows .wp-flow-step__action > .wp-flow-step__state { margin-right: auto; text-align: start !important; }
     .wp-tabs, .wp-page__tabs { flex-wrap: wrap; overflow-x: visible; }
     /* A panel's head puts its tools under the title when the two do not fit side by side; a caught item its badge under its words. */
     .wp-panel__head { flex-wrap: wrap; }
