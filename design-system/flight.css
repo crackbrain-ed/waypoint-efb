@@ -570,8 +570,11 @@ button.ol-chip--step { cursor: pointer; }
   .ol-step--tools .ol-values, .ol-tools { flex: none; width: 100%; }
 }
 @media (max-width: 700px) {
-  .ol-more > span:not(.wp-ask__later-count), .ol-net__since { display: none; }
+  .ol-more > span:not(.wp-ask__later-count) { display: none; }
 }
+/* up to a small tablet the network badge leaves out since when the pilot is offline, as on a phone: with the badge's
+   word beside it, Charts ran into More */
+@media (max-width: 900px) { .ol-net__since { display: none; } }
 /* between the phone and 700 px the rail takes its part: Charts is its icon there, with its name for a screen reader */
 @media (min-width: 601px) and (max-width: 700px) { .wp-flight-header__id > .wp-button > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } }
 /* the phone: the ask takes the row of the bar, between the page and the tab bar, so it covers none of the values; the
