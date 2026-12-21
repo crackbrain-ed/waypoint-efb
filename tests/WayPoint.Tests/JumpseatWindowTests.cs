@@ -69,6 +69,15 @@ public sealed class JumpseatWindowTests : IPageWindowHost, IPageWindow, IJumpsea
     }
 
     [Fact]
+    public void The_choice_page_never_says_signed_out()
+    {
+        var choice = new Uri("https://airline.example/select");
+        Assert.Null(JumpseatWindow.SessionOf(JumpseatStepsTests.Box with { Path = choice.AbsolutePath, SignIn = true }, choice));
+        Assert.Equal(SessionState.SignedOut,
+            JumpseatWindow.SessionOf(JumpseatStepsTests.Box with { Path = JumpseatStepsTests.Routes.AbsolutePath, SignIn = true }, JumpseatStepsTests.Routes));
+    }
+
+    [Fact]
     public async Task Checked_then_written_down_then_clicked_once_in_a_hidden_window_of_its_own()
     {
         Assert.Equal(("Jumpseat in vAMSYS · wayPoint", JumpseatPageScript.Source), (_request.Title, _request.Script));
