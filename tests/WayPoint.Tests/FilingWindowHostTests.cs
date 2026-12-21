@@ -89,7 +89,9 @@ public sealed class FilingWindowHostTests
             // is older than the plan: only a round the test feeds after the plan lets the filing start. Otherwise the worker's
             // own round could fall at the plan's moment whenever a busy PC runs it, and start the filing before the test feeds.
             await Host.PollNetwork();
-            await Host.Until(s => s.GetProperty("flight").GetProperty("network").TryGetProperty("readAt", out var at) && at.ValueKind == JsonValueKind.String, 30);
+            // Answered, with a feed or with why there is none.
+            await Host.Until(s => s.GetProperty("flight").GetProperty("network") is var network
+                && (network.GetProperty("readAt").ValueKind == JsonValueKind.String || network.GetProperty("why").ValueKind == JsonValueKind.String), 30);
             Source.Hand.Advance(TimeSpan.FromSeconds(1));
             return Id;
         }
