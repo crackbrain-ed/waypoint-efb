@@ -143,6 +143,19 @@ public sealed class AirlinePickScriptTests
     }
 
     [RuntimeFact]
+    public async Task A_name_with_a_zero_width_space_or_a_soft_hyphen_can_be_switched()
+    {
+        await using var browser = await Browser.Start();
+        // As vAMSYS may write them: a soft hyphen, a zero-width space and a line break in the attributes.
+        browser.Show(Page(Example, Card("902", "Sam&shy;ple&#8203; Air", "XE&#8203;XB&#10;", "EXB0001")));
+        var look = await browser.Look();
+        var card = look.Airlines![1];
+        Assert.Equal(("Sample Air", "XEXB"), (card.Name, card.Prefix));
+        Assert.True(BookingPageScript.Done(await browser.Ask(BookingPageScript.Pick(card, look.Origin, look.Path))));
+        Assert.Equal("""["EXB0001"]""", await browser.Clicks());
+    }
+
+    [RuntimeFact]
     public async Task Star_buttons_and_register_links_are_never_counted_or_pressed()
     {
         await using var browser = await Browser.Start();

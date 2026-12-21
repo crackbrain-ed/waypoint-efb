@@ -361,6 +361,9 @@ public static class BookingPageScript
           // The airline choice page: one card per airline of the pilot's, its values in its attributes. The pick is the one
           // login button of a card that names the card's own id. The star, the wide rows beside it and the partnerships'
           // Register links are never counted or pressed. Whole or nothing: one card wayPoint can't read and none are.
+          // A card's name and code as wayPoint keeps them: no control or format character (a zero-width space, a soft hyphen),
+          // spaces made one, at most sixty characters. Read and compared the same way, so the pick finds what was shown.
+          var plain = function (text) { return tidy(tidy(text).replace(/[\p{Cc}\p{Cf}]/gu, '')).slice(0, 60).trim(); };
           var airlineCards = function () {
             if (location.pathname.replace(/\/$/, '') !== '/select') return null;
             var cards = all(document, 'div.card[data-airline-id]');
@@ -369,7 +372,7 @@ public static class BookingPageScript
             var found = [], ids = {};
             for (var i = 0; i < cards.length; i++) {
               var card = cards[i], id = card.getAttribute('data-airline-id') || '';
-              var name = tidy(card.getAttribute('data-airline-name')), prefix = tidy(card.getAttribute('data-airline-prefix'));
+              var name = plain(card.getAttribute('data-airline-name')), prefix = plain(card.getAttribute('data-airline-prefix'));
               var user = tidy(card.getAttribute('data-pilot-username'));
               if (!/^[A-Za-z0-9-]{1,32}$/.test(id) || ids[id] === true || !name || !prefix || !username(user)) return { why: 'badCard' };
               ids[id] = true;
@@ -380,7 +383,7 @@ public static class BookingPageScript
               });
               var picks = named.filter(function (b) { return !b.hasAttribute('data-star-action') && !b.closest('a'); });
               if (named.length !== logins.length || picks.length !== 1) return { why: 'noPick' };
-              found.push({ id: id, name: name.slice(0, 60), prefix: prefix.slice(0, 60), pilot: user, button: picks[0] });
+              found.push({ id: id, name: name, prefix: prefix, pilot: user, button: picks[0] });
             }
             return { cards: found };
           };
