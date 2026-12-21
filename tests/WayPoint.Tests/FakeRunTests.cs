@@ -597,7 +597,12 @@ public sealed class WiringTests : IDisposable
     public void Nothing_starts_or_writes_programs()
     {
         // AppRestart starts wayPoint itself again after a reset.
-        Only(@"Process\.Start", "ShellUrlOpener.cs", "TrayIcon.cs", "WindowsToolStarter.cs", "WindowsSimStart.cs", "AppRestart.cs", "WindowsElevatedClose.cs");
+        Only(@"Process\.Start", "ShellUrlOpener.cs", "TrayIcon.cs", "WindowsToolStarter.cs", "WindowsSimStart.cs", "AppRestart.cs", "WindowsElevatedClose.cs", "BackupService.cs");
+        // The backups: Windows' own Explorer on their folder, once in the file and nothing else.
+        var backups = Sources().Single(s => s.Name == "BackupService.cs").Text;
+        Assert.Single(Regex.Matches(backups, @"Process\.Start"));
+        Assert.Equal([@"new ProcessStartInfo(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Windows), ""explorer.exe""))"],
+            Regex.Matches(backups, @"new ProcessStartInfo\([^;]*\)").Select(m => m.Value));
         // MSFS is started by Steam's address or the Store package's own id, in one file.
         Only(@"steam://|ActivateApplication", "WindowsSimStart.cs");
         // The airline is only ever the pilot's saved address. vAMSYS's own host is named in one file, for sign-in.
