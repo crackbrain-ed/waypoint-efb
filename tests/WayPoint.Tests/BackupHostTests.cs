@@ -159,6 +159,19 @@ public sealed class BackupHostTests : IDisposable
     }
 
     [Fact]
+    public async Task A_new_file_beside_a_damaged_one_is_told_once_with_the_old_ones_name()
+    {
+        const string name = "waypoint.sqlite.damaged-20260109T100000Z";
+        File.WriteAllText(Path.Combine(_folder.Path, name), "damaged");
+        await using var host = await Start();
+        var said = Notice(await host.Until(s => Notice(s) is not null))!.Value;
+        Assert.Equal(("beside", name), (said.GetProperty("state").GetString(), said.GetProperty("file").GetString()));
+        await host.Ok("/api/backup/leave");
+        Assert.Null(Notice(await host.State()));
+        Assert.True(File.Exists(Path.Combine(_folder.Path, name)));
+    }
+
+    [Fact]
     public async Task X11_no_route_gives_out_a_backup_and_a_report_names_none()
     {
         Damage();

@@ -19,7 +19,7 @@ public static class StoreCopy
     public const string Part = ".part";
 
     /// <summary>How much is copied before the file is let go of for a moment, so a save never waits for a whole copy.</summary>
-    public const int PagesAtOnce = 2048;
+    public const int PagesAtOnce = 1024;
 
     private const int Busy = 5, Locked = 6;
     private static readonly TimeSpan Between = TimeSpan.FromMilliseconds(50);
@@ -39,7 +39,8 @@ public static class StoreCopy
     /// </summary>
     /// <param name="stop">Looked at between two pieces: true gives the copy up (<see cref="OperationCanceledException"/>).</param>
     /// <param name="patience">How long to wait for a file another connection writes to.</param>
-    public static StoreFacts Make(SqliteConnection from, string to, bool overwrite, int pages = -1, Func<bool>? stop = null, TimeSpan patience = default)
+    /// <param name="withoutRaw">For a copy that is kept: it holds nothing that must be gone after 30 days.</param>
+    public static StoreFacts Make(SqliteConnection from, string to, bool overwrite, int pages = -1, Func<bool>? stop = null, TimeSpan patience = default, bool withoutRaw = false)
     {
         var part = to + Part;
         try
@@ -50,6 +51,7 @@ public static class StoreCopy
             {
                 target.Open();
                 Run(from, target, pages, stop, patience);
+                if (withoutRaw) DropRaw(target);
             }
             var copy = Check(part);
             if (copy.Version != source.Version) throw new BadCopyException("The copy is of another version.");
@@ -89,6 +91,31 @@ public static class StoreCopy
             Thread.Sleep(Between);
             waited += Between;
         }
+    }
+
+    /// <summary>
+    /// The real-world rows may be kept for 30 days only, and nobody opens a backup to clear it later. Of a Flightradar24 twin
+    /// the number, type and day go too: they are its answer. The outcome, the pilot's own route and the comparison stay.
+    /// </summary>
+    private static void DropRaw(SqliteConnection copy)
+    {
+        // An older format has none of these tables.
+        if (Scalar(copy, "SELECT count(*) FROM sqlite_master WHERE type = 'table' AND name IN ('real_world', 'real_twins', 'real_world_calls')") is not 3L) return;
+        // Never asked: nothing was ever in the file either.
+        if (Scalar(copy, "SELECT EXISTS (SELECT 1 FROM real_world) OR EXISTS (SELECT 1 FROM real_twins) OR EXISTS (SELECT 1 FROM real_world_calls)") is not 1L) return;
+        using var command = copy.CreateCommand();
+        // The copy is thrown away if this fails, so it needs no journal, which would hold the rows. VACUUM after it: the
+        // rows the flight file itself dropped earlier may still stand in its free space, and came along with the pages.
+        command.CommandText = """
+            PRAGMA journal_mode = OFF;
+            PRAGMA secure_delete = ON;
+            DELETE FROM real_world;
+            DELETE FROM real_twins WHERE NOT json_valid(body);
+            UPDATE real_twins SET body = json_set(body, '$.Number', NULL, '$.Type', NULL, '$.Day', NULL) WHERE json_extract(body, '$.Source') = 'fr24';
+            VACUUM;
+            """;
+        command.CommandTimeout = 0;
+        command.ExecuteNonQuery();
     }
 
     /// <summary>Opened to read only: its version, SQLite's own check of it, and how many flights it holds.</summary>

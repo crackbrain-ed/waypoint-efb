@@ -24,6 +24,7 @@ public sealed class DataResetTests : IDisposable
             "settings.json", "fr24.dat", "pin.dat", "devices.dat", "window.json", "waypoint.sqlite", "waypoint.sqlite-wal",
             "aircraft.json", "vatsim-events.json", @"logs\waypoint.log", @"wallpapers\one.jpg", @"window-profile\Cookies",
             @"app-profile\Local State", @"replay\settings.json",
+            @"backups\waypoint-20260110T100000Z-v10.sqlite", "waypoint.sqlite.damaged-20260110T100000Z", "waypoint.sqlite.damaged-20260110T100000Z-journal",
         })
         {
             Directory.CreateDirectory(Path.GetDirectoryName(At(file))!);
@@ -49,6 +50,9 @@ public sealed class DataResetTests : IDisposable
     {
         Fill();
         new FolderReset(_data.Path).Run(ResetKind.Everything);
+        // The backups and the damaged files of the logbook are flights too.
+        Assert.False(Directory.Exists(At("backups")));
+        Assert.Empty(Directory.EnumerateFiles(_data.Path, "*.damaged-*"));
         Assert.Equal([Path.Combine(_data.Path, "replay")], Directory.EnumerateFileSystemEntries(_data.Path));
     }
 
@@ -79,7 +83,7 @@ public sealed class DataResetTests : IDisposable
         Assert.Contains("waypoint.sqlite", names);
         Assert.Contains("settings.json", names);
         Assert.Contains("logs/waypoint.log", names);
-        Assert.DoesNotContain(names, n => n.StartsWith("window-profile/") || n.StartsWith("app-profile/") || n.StartsWith("replay/"));
+        Assert.DoesNotContain(names, n => n.StartsWith("window-profile/") || n.StartsWith("app-profile/") || n.StartsWith("replay/") || n.StartsWith("backups/"));
         Assert.Throws<IOException>(() => new FolderReset(_data.Path).SaveCopy(At("inside.zip")));
     }
 

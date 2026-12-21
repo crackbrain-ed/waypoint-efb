@@ -24,7 +24,8 @@ export function backupWords(n: BackupNotice): { title: string; body: string } {
     case 'failed': return { title: `The backup after ${n.flight || 'your last flight'} could not be made.`, body: whys[n.why ?? 'cantWrite'] };
     case 'damaged': return { title: "wayPoint can't read your flights file.", body: `Nothing is being saved. The newest good backup is from ${held}.` };
     case 'replacing': return { title: 'wayPoint is putting your backup in place.', body: `It is from ${held}. The damaged file is kept.` };
-    case 'stuck': return { title: 'Your flights file could not be put back.', body: `Nothing was deleted: it is in wayPoint's data folder as ${n.file}.` };
+    case 'stuck': return { title: 'Your flights file could not be put back.', body: `Nothing was deleted: it is in wayPoint's data folder as ${n.file}. Rename it back to waypoint.sqlite while wayPoint is closed.` };
+    case 'beside': return { title: 'wayPoint started a new flights file.', body: `The old one was missing. A damaged one is still in wayPoint's data folder as ${n.file}.` };
   }
 }
 
@@ -65,6 +66,7 @@ export function useBackupLine(notice: BackupNotice | null | undefined): BannerTe
   const { title, body } = backupWords(notice);
   const asks = notice.state === 'failed' || notice.state === 'damaged';
   const line: BannerText = { id: 'backup', tone: 'needs-you', icon: 'needs-you', title, body: [refused, body, asks && onDevice ? 'Answer on the PC.' : null].filter(Boolean).join(' ') };
+  if (notice.state === 'beside' && !onDevice) return [{ ...line, action: { label: 'OK', run: leave } }];
   if (!asks || onDevice) return [line];
   return [notice.state === 'failed'
     ? { ...line, action: { label: 'Try again', run: again }, second: { label: 'Not now', run: leave } }

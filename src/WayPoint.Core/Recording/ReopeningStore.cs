@@ -21,6 +21,9 @@ public sealed class ReopeningStore(Func<IFlightStore> open, Action<string>? log 
     /// <summary>Why the file is not open (a <see cref="StoreException"/> code), or null.</summary>
     public string? Problem { get; private set; }
 
+    /// <summary>See <see cref="FlightStore.StartedBeside"/>.</summary>
+    public string? StartedBeside => (_inner as FlightStore)?.StartedBeside;
+
     /// <summary>Opens the file if it is time to. True only when this call opened it.</summary>
     public bool TryOpen(DateTimeOffset now)
     {

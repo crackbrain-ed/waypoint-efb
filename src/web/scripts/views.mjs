@@ -202,6 +202,13 @@ const airlineWith = (change) => ({ ...directory, '/api/airline/': { ...fixture('
 const simAt = (icao) => (s) => ({
   ...s, sim: { ...s.sim, state: 'running', flightLoaded: true, mainMenu: false }, offer: { ...s.offer, from: { icao, source: 'sim' } },
 });
+/** Its tab has the name of a place in the rail. */
+const settingsLogbook = async (page) => {
+  await page.until(press('Logbook', 'main'), 'the tab Logbook', 10000);
+  await page.until(`!!document.querySelector('[aria-label="Backup"] .wp-switch')`, 'the backup card');
+};
+const damaged = { state: 'damaged', at: '2026-01-09T21:52:00Z', flights: 41 };
+const backups = (notice = null) => ({ on: true, state: 'idle', last: '2026-01-09T21:52:00Z', kept: 10, upgrade: true, notice });
 const both = (...changes) => (s) => changes.reduce((now, change) => change(now), s);
 const without = (what) => (s) => ({ ...s, setup: { ...s.setup, [what]: 'none' } });
 const pressRow = async (page) => {
@@ -313,6 +320,10 @@ export const views = [
     await sleep(500);
   })],
   ...['Appearance', 'Window', 'Notifications', 'Phone and tablet'].map((t) => [`settings-${t.split(' ')[0].toLowerCase()}`, then(place('Settings'), tab(t))]),
+  // The backups: how they stand, and the offer when the flights file can't be read, in Settings and as the line on Fly.
+  ['settings-logbook', then(fed('start-recent.json', 'main h1', (s) => s, { '/api/backup': backups() }), place('Settings'), settingsLogbook)],
+  ['settings-logbook-damaged', then(fed('start-recent.json', 'main h1', (s) => ({ ...s, backup: damaged }), { '/api/backup': backups(damaged) }), place('Settings'), settingsLogbook)],
+  ['fly-backup-damaged', fed('start-recent.json', '.wp-app__banner', both(flyAs('simbriefVatsim'), (s) => ({ ...s, backup: damaged })), directory)],
   // A newer wayPoint: the line on Fly and About, for a higher version and for a newer build of the same one.
   ...[['version', out], ['build', { ...out, version: '1.0.6', build: 3, newBuild: true, inApp: false }]].flatMap(([name, update]) => [
     [`fly-update-${name}`, fed('start-recent.json', '.wp-app__banner', both(flyAs('simbriefVatsim'), (s) => ({ ...s, update })), directory)],

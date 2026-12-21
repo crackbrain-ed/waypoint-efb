@@ -252,10 +252,14 @@ public sealed class FlightStore : IFlightStore
         try
         {
             Directory.CreateDirectory(Path.GetDirectoryName(Path.GetFullPath(path))!);
-            if (StoreBackup.CutOff(path)) throw new StoreException("store-unreadable", "The flight file is missing, and a damaged one stands beside it.");
+            StoreBackup.UndoCutOff(path);
+            var beside = StoreBackup.DamagedBeside(path);
+            // A backup is offered then. Without one, a new file is started as ever.
+            if (beside is not null && new StoreBackup(path, TimeProvider.System).NewestGood() is not null)
+                throw new StoreException("store-unreadable", "The flight file is missing, and there is a backup of it.");
             db = new SqliteConnection(new SqliteConnectionStringBuilder { DataSource = path, Pooling = false, DefaultTimeout = 2 }.ToString());
             db.Open();
-            var store = new FlightStore(db);
+            var store = new FlightStore(db) { StartedBeside = beside };
             var version = VersionOf(db);
             if (version > Version) throw new StoreException("store-newer", "The flight file was written by a newer wayPoint.");
             if (version == 0 && Convert.ToInt64(store.Scalar("SELECT count(*) FROM sqlite_master"), CultureInfo.InvariantCulture) != 0)
@@ -301,6 +305,9 @@ public sealed class FlightStore : IFlightStore
             throw new StoreException("store-unavailable", e.Message, e);
         }
     }
+
+    /// <summary>The name of the damaged file that stood beside when this one was started new; else null.</summary>
+    public string? StartedBeside { get; private init; }
 
     /// <summary>
     /// The copy before a format upgrade. False when it can't be made, a full disk say. A locked file throws: it is tried again.

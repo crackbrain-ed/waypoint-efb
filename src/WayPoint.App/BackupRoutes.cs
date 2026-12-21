@@ -42,7 +42,7 @@ internal static class BackupRoutes
         BackupAnswer.NoRoom => WebServer.Refused(409, "backup-no-room", "The disk has too little free space to put the backup in place. Nothing was changed."),
         BackupAnswer.NotWhole => WebServer.Refused(409, "backup-not-whole", "That backup did not pass its check. Nothing was changed."),
         BackupAnswer.PutBack => WebServer.Refused(503, "backup-put-back", "The backup did not open. Your flights file is back as it was."),
-        BackupAnswer.Stuck => WebServer.Refused(503, "backup-stuck", "The backup did not open, and your flights file could not be put back. Nothing was deleted."),
+        BackupAnswer.Stuck => WebServer.Refused(503, "backup-stuck", "The backup did not open, and your flights file could not be put back. Nothing was deleted: rename it back to waypoint.sqlite while wayPoint is closed."),
         _ => WebServer.Refused(503, "backup-failed", "wayPoint could not write the copy. Nothing was changed."),
     };
 }

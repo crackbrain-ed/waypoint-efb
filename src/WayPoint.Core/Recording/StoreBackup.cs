@@ -107,7 +107,7 @@ public sealed partial class StoreBackup(string store, TimeProvider clock, Func<s
                 var at = clock.GetUtcNow();
                 while (File.Exists(Path.Combine(Folder, NameOf(at, FlightStore.VersionOf(source))))) at = at.AddSeconds(1);
                 made = Read(NameOf(at, FlightStore.VersionOf(source)))!;
-                facts = StoreCopy.Make(source, Path.Combine(Folder, made.Name), overwrite: false, StoreCopy.PagesAtOnce, stop, TimeSpan.FromSeconds(10));
+                facts = StoreCopy.Make(source, Path.Combine(Folder, made.Name), overwrite: false, StoreCopy.PagesAtOnce, stop, TimeSpan.FromSeconds(10), withoutRaw: true);
             }
             log?.Invoke($"Backup: {made.Name} made, with {facts.Flights} flights.");
             DropOld(made);
@@ -260,17 +260,44 @@ public sealed partial class StoreBackup(string store, TimeProvider clock, Func<s
         for (var n = 1; ; n++)
         {
             var end = n == 1 ? at : $"{at}-{n}";
-            var (aside, incoming) = ($"{_store}{Damaged}{end}", $"{_store}.from-backup-{end}");
+            var (aside, incoming) = ($"{_store}{Damaged}{end}", $"{_store}{Incoming}{end}");
             if (Sides.Prepend("").All(s => !File.Exists(aside + s) && !File.Exists(incoming + s))) return (aside, incoming);
         }
     }
 
-    private const string Damaged = ".damaged-";
+    private const string Damaged = ".damaged-", Incoming = ".from-backup-";
 
-    /// <summary>No flight file, and a damaged one beside: putting a backup in place was cut off. A new, empty file must not take its place.</summary>
-    internal static bool CutOff(string store)
+    /// <summary>The ends of the names of the damaged files beside, or of what stood beside them, the newest first.</summary>
+    private static List<string> Ends(string store) => Directory.EnumerateFiles(Path.GetDirectoryName(store)!, Path.GetFileName(store) + Damaged + "*")
+        .Select(f => Path.GetFileName(f)[(Path.GetFileName(store).Length + Damaged.Length)..])
+        .Select(e => Sides.FirstOrDefault(s => e.EndsWith(s, StringComparison.Ordinal)) is { } side ? e[..^side.Length] : e)
+        .Distinct().OrderDescending(StringComparer.Ordinal).ToList();
+
+    /// <summary>
+    /// Before the flight file is opened. A swap that Windows or a crash cut off is undone: its copy still waits beside, under
+    /// the same end as what was moved away, which a finished swap and one that was put back never leave. The file and its
+    /// journal get their names back, so SQLite never opens the one without the other. Nothing is written over.
+    /// </summary>
+    public static void UndoCutOff(string store)
     {
         var full = Path.GetFullPath(store);
-        return !File.Exists(full) && Directory.EnumerateFiles(Path.GetDirectoryName(full)!, Path.GetFileName(full) + Damaged + "*").Any();
+        foreach (var end in Ends(full).Where(e => File.Exists(full + Incoming + e)))
+        {
+            var aside = full + Damaged + end;
+            if (File.Exists(aside))
+            {
+                if (File.Exists(full)) continue;
+                MoveIfThere(aside, full);
+            }
+            foreach (var side in Sides)
+                if (!File.Exists(full + side)) MoveIfThere(aside + side, full + side);
+        }
+    }
+
+    /// <summary>The newest damaged file beside, while there is no flight file; else null.</summary>
+    internal static string? DamagedBeside(string store)
+    {
+        var full = Path.GetFullPath(store);
+        return File.Exists(full) || Ends(full).FirstOrDefault(e => File.Exists(full + Damaged + e)) is not { } end ? null : Path.GetFileName(full) + Damaged + end;
     }
 }

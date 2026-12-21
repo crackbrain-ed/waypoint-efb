@@ -18,7 +18,7 @@ public sealed record ResetDone(ResetKind Kind, IReadOnlyList<string> Removed, IR
 /// </summary>
 public interface IDataReset
 {
-    /// <summary>A zip of the data folder, without the windows' browser data, written where the pilot chose.</summary>
+    /// <summary>A zip of the data folder, without the windows' browser data and the backups of the logbook, written where the pilot chose.</summary>
     void SaveCopy(string zipPath);
     /// <summary>Marks the reset for the next start.</summary>
     void Ask(ResetKind kind);
@@ -43,6 +43,9 @@ public sealed class FolderReset(string folder) : IDataReset
 
     /// <summary>The browser data of wayPoint's windows: never in a copy, which may leave the PC.</summary>
     private static readonly string[] BrowserData = ["window-profile", "app-profile"];
+
+    /// <summary>The backups stay on this PC, and the zip holds the logbook itself.</summary>
+    private static readonly string[] NotInACopy = [.. BrowserData, ReplayFolder, Recording.StoreBackup.FolderName];
 
     /// <summary>The example flights' own folder, beside the real one: another wayPoint's, never erased from here.</summary>
     private const string ReplayFolder = "replay";
@@ -141,8 +144,7 @@ public sealed class FolderReset(string folder) : IDataReset
             {
                 var relative = Path.GetRelativePath(folder, file);
                 var top = relative.Split(Path.DirectorySeparatorChar)[0];
-                if (BrowserData.Contains(top, StringComparer.OrdinalIgnoreCase) || top.Equals(ReplayFolder, StringComparison.OrdinalIgnoreCase)
-                    || relative == Marker) continue;
+                if (NotInACopy.Contains(top, StringComparer.OrdinalIgnoreCase) || relative == Marker) continue;
                 // Read beside wayPoint's own open handles: the flight file and the log are open while it runs.
                 using var source = new FileStream(file, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete);
                 using var entry = zip.CreateEntry(relative.Replace(Path.DirectorySeparatorChar, '/'), CompressionLevel.Optimal).Open();

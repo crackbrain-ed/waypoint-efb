@@ -94,12 +94,12 @@ public sealed record Snapshot(
     public bool CrashedLastTime { get; init; }
 }
 
-/// <param name="State">failed, damaged, replacing or stuck.</param>
+/// <param name="State">failed, damaged, replacing, stuck, or beside: a new flight file was started, and a damaged one is still there.</param>
 /// <param name="Why">For failed: noRoom, notWhole or cantWrite.</param>
 /// <param name="Flight">For failed: the flight it was made after; empty when that can't be told.</param>
 /// <param name="At">For damaged and replacing: when the backup was made.</param>
 /// <param name="Flights">For damaged and replacing: how many flights it holds.</param>
-/// <param name="File">For stuck: the name the pilot's own file has now.</param>
+/// <param name="File">For stuck and beside: the name the pilot's own file has now.</param>
 public sealed record BackupNotice(string State, string? Why = null, string? Flight = null, DateTimeOffset? At = null, int? Flights = null, string? File = null);
 
 public sealed record SetupTool(string Id, bool Found, bool Ticked);

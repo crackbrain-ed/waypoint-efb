@@ -39,7 +39,7 @@ export function BackupCard({ notice }: { notice?: BackupNotice | null }) {
     catch (e) { setProblem(wordsOf(e)); }
     finally { setBusy(false); }
   };
-  if (!view) return problem ? <p className="wp-field__error">{problem}</p> : null;
+  if (!view) return problem ? <section className="wp-card wp-card--compact" aria-label="Backup"><p className="wp-field__error" role="alert">{problem}</p></section> : null;
   const asks = said?.state === 'failed' || said?.state === 'damaged';
   const words = said && backupWords(said);
   return (

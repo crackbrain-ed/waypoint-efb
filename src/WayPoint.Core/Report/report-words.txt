@@ -40,7 +40,6 @@ Load
 Lock
 Logged
 MSFS
-Making
 Map
 Microsoft
 Minimise
@@ -168,6 +167,8 @@ average
 awake
 away
 back
+backup
+backups
 bank
 bar
 base
@@ -286,6 +287,7 @@ crosswind
 cruise
 current
 daily
+damaged
 data
 date
 day
@@ -314,6 +316,7 @@ digits
 disabled
 disconnect
 disconnected
+disk
 dispatch
 distance
 does
@@ -452,6 +455,7 @@ here
 hex
 hidden
 history
+hold
 holds
 host
 hour
@@ -566,6 +570,7 @@ made
 main
 make
 makes
+making
 matches
 may
 me
@@ -755,8 +760,10 @@ remarks
 remembered
 remove
 removed
+rename
 renamed
 reopen
+replacing
 replay
 report
 report's
@@ -857,12 +864,14 @@ something
 source
 source's
 sources
+space
 speed
 ss
 stable
 stage
 stalled
 stand
+stands
 start
 started
 starting
@@ -884,6 +893,7 @@ stored
 storm
 storms
 streak
+stuck
 submits
 such
 summary

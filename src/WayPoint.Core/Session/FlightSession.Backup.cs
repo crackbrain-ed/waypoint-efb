@@ -28,6 +28,9 @@ public sealed partial class FlightSession
     /// <summary>The flight file is there and can't be read.</summary>
     public bool StoreDamaged => _recorder.Store is ReopeningStore { Problem: "store-unreadable" };
 
+    /// <summary>A new flight file was started while a damaged one stood beside: its name.</summary>
+    public string? StoreStartedBeside => (_recorder.Store as ReopeningStore)?.StartedBeside;
+
     /// <summary>A backup stands in the place of the damaged file: it is opened, and takes what was recorded meanwhile.</summary>
     public void StoreReplaced(DateTimeOffset now)
     {

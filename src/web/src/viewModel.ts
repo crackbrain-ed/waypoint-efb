@@ -219,7 +219,7 @@ export function banners(s: Snapshot | null, socketLost: boolean, onFlight = true
   const out: BannerText[] = [];
   if (socketLost) out.push(needsYou("wayPoint isn't answering", onFlight ? 'The values below may be old.' : 'What you see may be old.'));
   // The line that offers a backup says it already.
-  if (s?.recorder.state === 'failed' && !(s.backup && s.backup.state !== 'failed' && !socketLost && !onFlight)) {
+  if (s?.recorder.state === 'failed' && !(s.backup && s.backup.state !== 'failed' && s.backup.state !== 'beside' && !socketLost && !onFlight)) {
     const unusable = s.recorder.problem === 'store-newer' || s.recorder.problem === 'store-unreadable';
     out.push(unusable
       ? needsYou("wayPoint can't use the flight file", 'Nothing is being saved.')

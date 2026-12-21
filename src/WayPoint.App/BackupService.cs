@@ -11,7 +11,8 @@ public interface IBackupJobs
     void Completed(string flight);
     /// <param name="mayCopy">No flight is being recorded, and everything is saved.</param>
     /// <param name="damaged">The flight file is there and can't be read.</param>
-    void Turn(bool mayCopy, bool damaged);
+    /// <param name="beside">A new flight file was started, and this damaged one is still there.</param>
+    void Turn(bool mayCopy, bool damaged, string? beside);
 }
 
 public enum BackupAnswer { Ok, Changed, NoRoom, NotWhole, Failed, PutBack, Stuck }
@@ -31,7 +32,7 @@ public sealed class BackupService(
 {
     private readonly object _gate = new();
     private volatile bool _mayCopy, _ending;
-    private bool _damaged, _looked;
+    private bool _damaged, _looked, _besideSaid;
     /// <summary>The flight whose copy is still to be made, or null.</summary>
     private string? _owed;
     private Task _running = Task.CompletedTask;
@@ -53,12 +54,17 @@ public sealed class BackupService(
 
     public void Completed(string flight) { lock (_gate) if (setup.Settings.BackUp) _owed = flight; }
 
-    public void Turn(bool mayCopy, bool damaged)
+    public void Turn(bool mayCopy, bool damaged, string? beside)
     {
         _mayCopy = mayCopy;
         lock (_gate)
         {
             _damaged = damaged;
+            if (beside is not null && !_besideSaid)
+            {
+                _besideSaid = true;
+                Say(new("beside", File: beside));
+            }
             if (!damaged) _looked = false;
             if (_ending || _doing != "") return;
             if (damaged && !_looked)
@@ -156,7 +162,7 @@ public sealed class BackupService(
     {
         lock (_gate)
         {
-            if (_notice?.State is not ("failed" or "damaged")) return;
+            if (_notice?.State is not ("failed" or "damaged" or "beside")) return;
             _away = true;
             hub.Backup = null;
         }

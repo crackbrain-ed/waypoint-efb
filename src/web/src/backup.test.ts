@@ -102,6 +102,18 @@ test('a damaged file: the backup is offered with its time and flights, and Use i
   refused.unmount();
 });
 
+test('a file that could not be put back says how to; a new one beside a damaged one says where that is', async () => {
+  const stuck = await mount('line', view({ notice: { state: 'stuck', file: 'waypoint.sqlite.damaged-20261219T215200Z' } }));
+  assert.match(stuck.host.textContent!, /as waypoint\.sqlite\.damaged-20261219T215200Z\. Rename it back to waypoint\.sqlite while wayPoint is closed\./);
+  assert.deepEqual(stuck.buttons(), []);
+  stuck.unmount();
+  const beside = await mount('line', view({ notice: { state: 'beside', file: 'waypoint.sqlite.damaged-20261219T215200Z' } }));
+  assert.match(beside.host.textContent!, /started a new flights file.*still in wayPoint's data folder as waypoint\.sqlite\.damaged-20261219T215200Z\./);
+  await beside.click('OK');
+  assert.deepEqual(beside.presses, [['leave']]);
+  beside.unmount();
+});
+
 test('X14: a phone reads the line and the card, and has nothing to press', async () => {
   for (const notice of [damaged, failed('noRoom')]) {
     const line = await mount('line', view({ notice }), 'device');

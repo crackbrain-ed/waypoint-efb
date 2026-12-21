@@ -812,14 +812,14 @@ export interface UpdateView {
 }
 
 export interface BackupNotice {
-  state: 'failed' | 'damaged' | 'replacing' | 'stuck';
+  state: 'failed' | 'damaged' | 'replacing' | 'stuck' | 'beside';
   /** Of a failed one. */
   why?: 'noRoom' | 'notWhole' | 'cantWrite' | null;
   /** The flight a failed one was made after; '' when that can't be told. */
   flight?: string | null;
   /** When the backup on offer was made, and how many flights it holds. */
   at?: string | null; flights?: number | null;
-  /** Of a stuck one: the name the pilot's own file has now. */
+  /** Of stuck, and of beside (a new file was started, a damaged one is still there): the name the pilot's own file has now. */
   file?: string | null;
 }
 

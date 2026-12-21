@@ -546,7 +546,7 @@ public sealed partial class SessionWorker : IAsyncDisposable, ISessionCommands
     {
         if (Backups is not { } jobs) return;
         if (_session.TakeCompleted() is { } flight) jobs.Completed(flight);
-        jobs.Turn(_session.NothingRecorded, _session.StoreDamaged);
+        jobs.Turn(_session.NothingRecorded, _session.StoreDamaged, _session.StoreStartedBeside);
     }
 
     /// <summary>After each work item: reads of an earlier state are given up, and wanted ones started.</summary>

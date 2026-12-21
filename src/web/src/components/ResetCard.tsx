@@ -57,7 +57,7 @@ export function ResetSheet({ kind, view, calls, onClose }: { kind: Kind; view: R
             onClick={() => setCopy(!copy)}>
             <Icon name="check" className="wp-checkbox__check" /><Icon name="minus" className="wp-checkbox__mixed" />
           </button>
-          <span className="wp-choice__label" id="reset-copy">Save a copy first<small className="wp-reset__hint">A zip of wayPoint's data folder, in a place you choose. Window sign-ins are left out.</small></span>
+          <span className="wp-choice__label" id="reset-copy">Save a copy first<small className="wp-reset__hint">A zip of wayPoint's data folder, in a place you choose. Window sign-ins and the logbook's backups are left out.</small></span>
         </label>
         {erase && (
           <div className="wp-field">

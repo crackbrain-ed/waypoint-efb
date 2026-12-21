@@ -241,7 +241,7 @@ public sealed class StoreBackupTests : IDisposable
         });
         for (var press = 1; press <= 2; press++)
         {
-            Assert.Equal(RestoreResult.PutBack, backup.Restore(First, out _));
+            Assert.Equal((RestoreResult.PutBack, (string?)null), (backup.Restore(First, out var kept), kept));
             Assert.Equal(press, opened);
             Assert.Equal(damaged, File.ReadAllBytes(_folder.Db));
             Assert.Equal("a journal of the damaged file", File.ReadAllText(_folder.Db + "-journal"));
@@ -279,14 +279,132 @@ public sealed class StoreBackupTests : IDisposable
         Assert.Equal(before, Files());
     }
 
+    /// <summary>journal: the PC stopped with only the journal moved aside. both: in the middle of Windows' own two renames.</summary>
+    [Theory]
+    [InlineData("journal")]
+    [InlineData("both")]
+    public void X13_a_swap_cut_off_by_a_crash_is_undone_at_the_next_start(string at)
+    {
+        var damaged = Damage();
+        const string end = "20260110T100000Z";
+        File.Copy(Path.Combine(Backups, First), _folder.Db + ".from-backup-" + end);
+        File.Move(_folder.Db + "-journal", _folder.Db + ".damaged-" + end + "-journal");
+        if (at == "both") File.Move(_folder.Db, _folder.Db + ".damaged-" + end);
+        StoreBackup.UndoCutOff(_folder.Db);
+        Assert.Equal(damaged, File.ReadAllBytes(_folder.Db));
+        Assert.Equal("a journal of the damaged file", File.ReadAllText(_folder.Db + "-journal"));
+        Assert.Empty(Directory.GetFiles(_folder.Path, "*.damaged-*"));
+        // The start itself does it too, and the backup is offered as before.
+        File.Move(_folder.Db, _folder.Db + ".damaged-" + end);
+        Assert.Equal("store-unreadable", Assert.Throws<StoreException>(() => FlightStore.Open(_folder.Db)).Code);
+        Assert.Equal(damaged, File.ReadAllBytes(_folder.Db));
+        Assert.Equal(RestoreResult.Restored, Backup().Restore(First, out _));
+    }
+
+    /// <summary>SQLite takes back what the journal says was cut off: only if the start gives the file its journal again.</summary>
     [Fact]
-    public void X13_a_way_back_cut_off_in_the_middle_never_ends_in_a_new_empty_file()
+    public void X13_a_real_journal_moved_aside_is_used_again_at_the_next_start()
+    {
+        using (var store = FlightStore.Open(_folder.Db)) foreach (var id in new[] { "a", "b" }) Add(store, id, 5000);
+        var whole = File.ReadAllBytes(_folder.Db);
+        // A save cut off by a crash: half of it is in the file, and the journal knows what stood there.
+        string copy = _folder.Db + ".crashed", end = "20260110T100000Z";
+        using (var db = new SqliteConnection($"Data Source={_folder.Db};Pooling=False"))
+        {
+            db.Open();
+            using var command = db.CreateCommand();
+            command.CommandText = "PRAGMA cache_size = 1; PRAGMA cache_spill = 1; BEGIN IMMEDIATE; DELETE FROM stage_changes; DELETE FROM track_samples; DELETE FROM flights;";
+            command.ExecuteNonQuery();
+            foreach (var side in new[] { "", "-journal" })
+            {
+                using var from = new FileStream(_folder.Db + side, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete);
+                using var to = File.Create(copy + side);
+                from.CopyTo(to);
+            }
+        }
+        Assert.NotEqual(whole, File.ReadAllBytes(copy));
+        File.Move(copy, _folder.Db, overwrite: true);
+        File.WriteAllText(_folder.Db + ".from-backup-" + end, "the copy that was to take its place");
+        File.Move(copy + "-journal", _folder.Db + ".damaged-" + end + "-journal");
+        using var again = FlightStore.Open(_folder.Db);
+        Assert.Equal(2, again.LoadCompleted("real").Count);
+        Assert.Equal(5000, again.LoadTrack("a").Count);
+        Assert.False(File.Exists(_folder.Db + ".damaged-" + end + "-journal"));
+    }
+
+    [Fact]
+    public void X13_when_the_file_cannot_be_put_back_its_name_is_told_and_the_next_start_puts_it_back()
+    {
+        var damaged = Damage();
+        FileStream? held = null;
+        var backup = Backup(_ =>
+        {
+            // Another program takes hold of the damaged file, so it can't be renamed back.
+            held = new FileStream(_folder.Db + ".damaged-20260110T100000Z", FileMode.Open, FileAccess.Read, FileShare.Read);
+            throw new StoreException("store-unreadable", "example");
+        });
+        Assert.Equal(RestoreResult.Stuck, backup.Restore(First, out var kept));
+        held!.Dispose();
+        Assert.Equal("waypoint.sqlite.damaged-20260110T100000Z", kept);
+        Assert.Equal(damaged, File.ReadAllBytes(Path.Combine(_folder.Path, kept!)));
+        Assert.Equal("store-unreadable", Assert.Throws<StoreException>(() => FlightStore.Open(_folder.Db)).Code);
+        Assert.Equal(damaged, File.ReadAllBytes(_folder.Db));
+    }
+
+    [Fact]
+    public void A_damaged_file_of_long_ago_does_not_stop_a_new_one_when_no_backup_can_be_offered()
     {
         Damage();
-        // As Windows would leave it if the PC stopped between the two renames.
-        File.Move(_folder.Db, _folder.Db + ".damaged-20260110T100000Z");
+        Assert.Equal(RestoreResult.Restored, Backup().Restore(First, out _));
+        using (var store = FlightStore.Open(_folder.Db)) Assert.Null(store.StartedBeside);
+        // Later the flight file goes missing. While there is a backup it is offered.
+        File.Delete(_folder.Db);
         Assert.Equal("store-unreadable", Assert.Throws<StoreException>(() => FlightStore.Open(_folder.Db)).Code);
         Assert.False(File.Exists(_folder.Db));
+        Directory.Delete(Backups, true);
+        using (var store = FlightStore.Open(_folder.Db)) Assert.Equal("waypoint.sqlite.damaged-20260110T100000Z", store.StartedBeside);
+        using (var store = FlightStore.Open(_folder.Db)) Assert.Null(store.StartedBeside);
+    }
+
+    [Fact]
+    public void A_backup_holds_no_real_world_rows_nor_their_traces_and_the_way_back_works_without_them()
+    {
+        const string old = "TRACE-OF-AN-OLD-ANSWER", raw = "TRACE-OF-AN-ANSWER", number = "TRACE-NUMBER";
+        var comparison = new WayPoint.Core.RealWorld.RealComparisonRecord([new("airTime", "4 min shorter")], At(9));
+        using (var store = FlightStore.Open(_folder.Db))
+        {
+            foreach (var id in new[] { "a", "b" }) Add(store, id);
+            // One the flight file has dropped already, and one it still holds.
+            store.SaveReal("a", "fr24", "track", string.Concat(Enumerable.Repeat(old, 2000)), null, At(0).AddDays(-40));
+            store.SaveReal("a", "fr24", "light", raw, null, At(0));
+            Assert.Equal(1, store.PurgeReal(At(0)));
+            store.SaveCall("fr24", "light", 1, At(0));
+            store.SaveTwin("a", new(At(0), "fr24", "found", null, number, "XTWN", new(2026, 1, 9), "XEXA-XEXB", false, false, true, 1, comparison));
+            store.SaveTwin("b", new(At(0), "adsblol", "route", null, "WPT101", "XTWN", null, "XEXA-XEXB", false, true, false, 0, null));
+        }
+        var main = File.ReadAllBytes(_folder.Db);
+        Assert.Equal(BackupResult.Made, Backup().Make(Go));
+        Assert.Equal(main, File.ReadAllBytes(_folder.Db));
+        var bytes = System.Text.Encoding.Latin1.GetString(File.ReadAllBytes(Path.Combine(Backups, First)));
+        Assert.All(new[] { old, raw, number }, trace => Assert.DoesNotContain(trace, bytes));
+        Assert.Single(Kept());
+
+        File.WriteAllText(_folder.Db, "damaged beyond reading");
+        Assert.Equal(RestoreResult.Restored, Backup().Restore(First, out _));
+        using var again = FlightStore.Open(_folder.Db);
+        Assert.Null(again.LoadReal("a", "light"));
+        var twin = again.LoadTwin("a")!;
+        Assert.Equal((null, null, null, "XEXA-XEXB", "4 min shorter"), (twin.Number, twin.Type, twin.Day, twin.Route, twin.Comparison!.Lines.Single().Words));
+        Assert.Equal("WPT101", again.LoadTwin("b")!.Number);
+        Assert.Equal(2, again.LoadCompleted("real").Count);
+    }
+
+    [Fact]
+    public void X13_without_a_flight_file_a_backup_that_fails_leaves_the_place_empty()
+    {
+        Damage();
+        File.Move(_folder.Db, _folder.Db + ".damaged-20260109T100000Z");
+        File.Delete(_folder.Db + "-journal");
         // One that fails now leaves the place empty again, and one that opens fills it.
         Assert.Equal(RestoreResult.PutBack, Backup(_ => throw new StoreException("store-unreadable", "example")).Restore(First, out _));
         Assert.False(File.Exists(_folder.Db));
