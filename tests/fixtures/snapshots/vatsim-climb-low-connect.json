@@ -586,7 +586,9 @@
       "any2Gsx": {
         "answering": true,
         "phase": "Preparation"
-      }
+      },
+      "fuelNowKg": 5795.384615384615,
+      "cargoPercent": 100
     },
     "network": {
       "state": "notConnected",

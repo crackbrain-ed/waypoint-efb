@@ -1296,7 +1296,9 @@
       "any2Gsx": {
         "answering": true,
         "phase": "Preparation"
-      }
+      },
+      "fuelNowKg": null,
+      "cargoPercent": 100
     },
     "network": {
       "state": "online",
