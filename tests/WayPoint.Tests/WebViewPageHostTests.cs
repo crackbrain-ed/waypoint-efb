@@ -32,7 +32,7 @@ internal sealed class RuntimeFactAttribute : FactAttribute
 /// The tests that start the real WebView2 runtime run one at a time, apart from all others: side by side, each with its own
 /// browser processes, they starve a PC of a few cores and the product's own time limits are run out by the load, not by a fault.
 /// </summary>
-[CollectionDefinition(Name, DisableParallelization = true)]
+[CollectionDefinition(Name)]
 public sealed class WebView2Tests
 {
     public const string Name = "WebView2";
