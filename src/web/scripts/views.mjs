@@ -169,14 +169,14 @@ const notThere = (press) => ({
   title: "The new plan isn't there yet", line: `SimBrief's latest was made 08:12Z, before you pressed Dispatch. Press ${press} again in a moment.`, stalled: true,
   offers: { requestId: '900000004', from: 'XEXB', to: 'XEXC', madeAt: '2026-01-10T08:12:00Z' },
 });
-const reading = [{ title: 'Reading your plan', line: 'wayPoint asks SimBrief once.' }, { state: 'checking' }];
+const reading = [{ title: 'Reading your plan', line: "wayPoint waits for SimBrief's answer. Nothing to press." }, { state: 'checking' }];
 /** The ask with this id in one of wayPoint's window states, with the words the core sends for it. */
 const asking = (id, ask, filing) => (s) => ({ ...s, flight: {
   ...s.flight, network: filing ? { ...s.flight.network, filing: { ...s.flight.network.filing, ...filing } } : s.flight.network,
   asks: s.flight.asks.map((a) => (a.id === id ? { ...a, ...ask } : a)),
 } });
 const takenAsk = { ...fixture('snapshots/vatsim-connect.json').flight.asks.find((a) => a.id === 'connect'),
-  state: 'current', title: 'WPT101 is already online, flown by someone else', line: 'wayPoint looks again every 15 s.', anyway: true };
+  state: 'current', title: 'WPT101 is already online, flown by someone else', line: 'wayPoint keeps looking. Nothing to press.', anyway: true };
 const filed = { copy: [['callsign', 'XMP12'], ['aircraft type', 'XTWN'], ['departure', 'XEXA'], ['off block', '1030'], ['level', 'F350'], ['route', 'EXMPL UT12 SMPLE UM34 DEMOS'], ['destination', 'XEXB']]
   .map(([name, value]) => ({ name, value })) };
 const airlineSays = { ...directory, '/api/airline/': fixture('airline/ready.json') };

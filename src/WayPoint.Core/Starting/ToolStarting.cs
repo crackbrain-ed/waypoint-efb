@@ -571,7 +571,7 @@ public sealed class ToolStarting
         if (rest.Count == 0)
             return ($"Start {Names(missing)}", Said(missing.Count == 1 ? $"{Reason(missing[0])} Start it yourself." : $"{own} Start them yourself."), false, raised);
         var why = _halt == SimClosed ? "MSFS closed."
-            : _halt == SimNotReady ? "MSFS was not ready after 15 minutes."
+            : _halt == SimNotReady ? "MSFS was not ready in time."
             : _halt == SimFailed && rest.Contains(Sim!) ? $"MSFS 2024: {Reason(Sim!)}"
             // Switched on or found since: what held it back then is over.
             : rest.Count == 1 ? rest[0].Why is "off" or "unticked" or "noFile" ? null : Reason(rest[0])
@@ -624,7 +624,7 @@ public sealed class ToolStarting
         ? "wayPoint can't tell if it is running, so it started nothing."
         : e.Why switch
         {
-            "notSeen" => $"wayPoint started it, but didn't see it running within {StartingRules.Wait(e.Tool).TotalSeconds:0} s.",
+            "notSeen" => "wayPoint started it, but didn't see it running.",
             "needsAdmin" => "It asks for administrator rights, which wayPoint never gives.",
             "noFile" => "wayPoint can't tell where it is installed.",
             "refused" => "Windows didn't start it.",
@@ -636,7 +636,7 @@ public sealed class ToolStarting
             "old" => "This flight was started more than 12 hours ago.",
             "gone" => "It ran before and is not running now.",
             "closed" => "MSFS closed before wayPoint started this.",
-            "notReady" => "MSFS was not ready after 15 minutes.",
+            "notReady" => "MSFS was not ready in time.",
             "changed" => "Its file has changed, and wayPoint asks before it starts it.",
             _ => e.State == DidntStart ? "wayPoint closed while it started this." : "wayPoint closed before it started this.",
         };

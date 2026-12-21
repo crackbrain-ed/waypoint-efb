@@ -190,7 +190,7 @@ test('the countdown is on the card with one button, and each second is not read 
 const taken = (anyway: boolean): Snapshot => {
   const s = countdown();
   const ask = s.flight!.asks!.find((a) => a.id === 'connect')!;
-  Object.assign(ask, { title: 'XAMPLE1 is already online, flown by someone else', line: 'wayPoint looks again every 15 s.', anyway });
+  Object.assign(ask, { title: 'XAMPLE1 is already online, flown by someone else', line: 'wayPoint keeps looking. Nothing to press.', anyway });
   delete ask.countdown;
   return s;
 };
@@ -207,7 +207,7 @@ test('a callsign in use: the one filled button connects anyway', () => {
 
 test('a callsign in use that wayPoint does not connect with has no such button', () => {
   const page = render(taken(false));
-  assert.match(page.text(':is(.ol-ask__line, .ol-step__now)'), /^wayPoint looks again every 15 s\./);
+  assert.match(page.text(':is(.ol-ask__line, .ol-step__now)'), /^wayPoint keeps looking\. Nothing to press\./);
   assert.ok(!labels(page).includes('Connect anyway'));
   page.unmount();
 });

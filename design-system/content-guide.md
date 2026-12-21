@@ -103,9 +103,9 @@ Every figure has a value, a source and an age (product rule "Data responsibility
 |---|---|---|
 | Source name | The tool the pilot knows, never the protocol. "Aircraft" for values read from the aircraft in the sim | SimBrief · Aircraft · VATSIM data · Any2GSX (not "SimConnect") |
 | Document (plan, booking) | made / booked + age | SimBrief · made 2 h ago |
-| Live reading | age since last read | Aircraft · 8 s ago |
+| Live reading | age since last read | Aircraft · just now |
 | Observation (ATIS) | observed + UTC time | ATIS · observed 21:20Z |
-| Age steps | < 60 s: s · < 60 min: min · < 24 h: h · older: date and time | 12 s ago · 40 min ago · 2 h ago · 13 Dec, 21:14Z |
+| Age steps | < 60 s: "just now" · < 60 min: min · < 24 h: h · older: date and time | just now · 40 min ago · 2 h ago · 13 Dec, 21:14Z |
 | Stale | Greyed, pill "Stale", age kept, one action | Stale · made 14 h ago · Fetch latest |
 | Disagreement | Reference first, live second, then the difference in words (§13). Never name a winner | Plan 8,400 kg · Aircraft 2,100 kg · 6,300 kg under the plan |
 | Derived by wayPoint | Source "wayPoint" plus the basis: which shown, sourced value and what arithmetic. Only arithmetic on shown, sourced values; never a model or estimate. Never credit the derived value to the tool its input came from | Alert on this PC 21:26Z · wayPoint · 10 min before top of descent in the SimBrief plan |
@@ -117,7 +117,7 @@ Every figure has a value, a source and an age (product rule "Data responsibility
 
 ## 7. Status words
 
-Colours follow the tokens: green means ok only, violet means needs you, amber means doesn't match (and a field problem the pilot can fix), red means a failed launcher step or script and nothing else, grey is neutral. Every status has a word or a mark, and one that needs the pilot, waits or failed has both; colour is never the only signal. **A word or a check, never both:** a status word (Saved, Found, Signed in, Running, Tracking, Dispatched, Copied) stands without a check, ok icon or tick. A list of steps or asks keeps its check, in the place of the step's number or marker: beside it there is no "Done", only what says more (Booked, Plan read, a time), and the mark carries "Done" for a screen reader (hidden text or the picture's spoken name). One exception: SimBrief's proof line in first run ("Latest plan there: …") keeps its ok icon, because the icon says the name is right and the words say only which plan was found. Times are written 19:40Z, capital Z, without seconds.
+Colours follow the tokens: green means ok only, violet means needs you, amber means doesn't match (and a field problem the pilot can fix), red means a failed launcher step or script and nothing else, grey is neutral. Every status has a word or a mark, and one that needs the pilot, waits or failed has both; colour is never the only signal. **A word or a check, never both:** a status word (Saved, Found, Signed in, Running, Tracking, Dispatched, Copied) stands without a check, ok icon or tick. A list of steps or asks keeps its check, in the place of the step's number or marker: beside it there is no "Done", only what says more (Booked, Plan read, a time), and the mark carries "Done" for a screen reader (hidden text or the picture's spoken name). One exception: SimBrief's proof line in first run ("Latest plan there: …") keeps its ok icon, because the icon says the name is right and the words say only which plan was found. Times are written 19:40Z, capital Z, without seconds. A time stands only where the pilot acts on it or plans with it (a countdown with its press, "It can ask again at 10:04Z"): how often wayPoint looks, saves or asks is never said, and a wait says what it waits for and who acts next, without seconds.
 
 | Status | Colour | Pill | Second line or action | Never say |
 |---|---|---|---|---|
@@ -153,10 +153,10 @@ Launcher rule: a step that needs you does not hold up later steps unless a later
 |---|---|---|
 | Sim, program | {state} · since {time} | Running · since 19:14Z |
 | Network client | On {network} as {callsign} · since {time} | On VATSIM as DNV418 · since 19:19Z |
-| Aircraft | {state} · {registration} · {age} | Loaded · XA-DNA · 4 s ago |
-| Account, data feed | Connected · {latest item} {age} | Connected · plan made 29 min ago · Connected · read 15 s ago |
+| Aircraft | {state} · {registration} · {age} | Loaded · XA-DNA · just now |
+| Account, data feed | Connected · {latest item} {age} | Connected · plan made 29 min ago · Connected · read just now |
 | Another tool working | {what} · {count} | Fuel · 2,100 of 8,400 kg |
-| Flight recorder | Recording · saved {age} / Starts at engine start / Waiting for sim data · saved to {time} | Recording · saved 3 s ago |
+| Flight recorder | Recording · saved {age} / Starts at engine start / Waiting for sim data · saved to {time} | Recording · saved just now |
 
 **Header network badge**: a state read from VATSIM data, never a bare network name. "On VATSIM" (green, globe) · "Not on VATSIM" (grey, plug) · "Offline flight" (grey, globe) · "Away, offline since {20:31}Z" (grey, cup) · "VATSIM · not read" (grey, question mark).
 
@@ -185,7 +185,7 @@ Launcher rule: a step that needs you does not hold up later steps unless a later
 | Term | `wp-term` button inside the sentence, `aria-expanded`, `aria-controls` the popover; opens on click, tap, Enter or Space, never on hover alone. First use per screen only; later uses are plain text |
 | FieldHelp | Always visible below the field, linked with `aria-describedby`. Errors (amber) appear on blur or submit, never while typing; set `aria-invalid`. A service that didn't answer is a neutral notice with Retry; no `aria-invalid` |
 | InlineNote | Muted text, optional info glyph, no live region, not dismissible |
-| Callout | Info: `role="status"`. Needs you and mismatch: announced politely once when they appear, not on every 15 s recheck. Disappears by itself when the state clears |
+| Callout | Info: `role="status"`. Needs you and mismatch: announced politely once when they appear, not on every recheck. Disappears by itself when the state clears |
 | EmptyState | Heading, why it is empty, one action. Never "No data" |
 
 ## 9. Voice
@@ -273,7 +273,7 @@ Rewritten in round 8: the first-run strings are in section 25. The accounts wiza
 | launcher.confirm | Start confirmation sheet | Confirmation sheet | **Start {5} programs?** · {GSX, Any2GSX, vPilot, vAMSYS Pegasus, Active Sky}, in this order. Each one is checked before the next starts. | R3 |
 | launcher.step.otherTool | Step done by another tool | InlineNote (row) | Done in {Any2GSX}. Verified when the fuel check passes. | R3 |
 | launcher.step.needsYou | Step only the pilot can do | InlineNote (row) | Connect in vPilot. Ticked when VATSIM data shows you. | R2 |
-| launcher.step.failed | Step did not start | Callout, danger | **{vPilot} didn't start** · No window after {60 s}. Start it yourself and the run continues, or retry. · Retry · Skip step | R2 |
+| launcher.step.failed | Step did not start | Callout, danger | **{vPilot} didn't start** · No window came up. Start it yourself and the run continues, or retry. · Retry · Skip step | R2 |
 | launcher.script.failed | Script ended with an error | Callout, danger | **{audio-profile.ps1} failed** · It ended with an error after {2 s}. · Retry · Skip step | R2 |
 | launcher.run.paused | Under a failed step, only when no Now card shows the failure | InlineNote (row) | The run is paused at this step. | R2 |
 | launcher.step.skip | Failed step, secondary | Button | Skip step | |
@@ -320,10 +320,9 @@ Step modes need no help because their labels say it: Starts automatically · Ask
 | ready.planHeader | Readiness matrix, Plan column header | Header sub-line | {SimBrief} · made {29 min} ago | R4 |
 | ready.summary | Above the matrix | Text | {4} of {5} match · {1} doesn't match · {vAMSYS} not connected, not counted | R2 |
 | ready.recheck | Beside the check summary | Ghost button, never primary | Recheck now | |
-| ready.nextCheck | Beside the check summary | Text | next check in {12 s} | |
 | ready.folded | Tablet, matching checks folded | Disclosure | {4} checks match · Show | |
 | ready.accepted | Accepted row | InlineNote (row) | Accepted difference. Not counted in readiness. | R2 |
-| ready.noAnswer | Check over 15 s | InlineNote (row) | No answer from {VATSIM data} after 15 s. Retrying. | R2 |
+| ready.noAnswer | Check over 15 s | InlineNote (row) | No answer from {VATSIM data}. wayPoint keeps asking. | R2 |
 | ready.noPlan | Readiness, flight without a plan | InlineNote | No plan attached, so fuel and weight aren't checked. | R2 |
 | ready.frozen | After pushback | InlineNote | Checks stopped at pushback and were saved with the flight. | R2 |
 | ready.converted | "converted" tag on a weight | InfoPopover | {Fenix} reports {18,519 lb}. Converted at 1 lb = 0.4536 kg. | R4 |
@@ -516,7 +515,7 @@ A value in the Now band is a label, the value, at most one more line, and one co
 | measure.kicker | Popover | Kicker | How measured | R5 |
 | measure.rows | Popover | Terms | Source · Age · Method | R5 |
 | measure.source.derived | Popover, derived on the plan route | Text | Computed by wayPoint on the plan route | R5 |
-| measure.age | Popover | Text | {1 s} ago · Position {1 s} ago; plan read {19:13Z} · Stale: last read {20:46Z}, {6 min} ago | R5 |
+| measure.age | Popover | Text | {just now} · Position {just now}; plan read {19:13Z} · Stale: last read {20:46Z}, {6 min} ago | R5 |
 | measure.limit.aircraft | Popover foot | Text | The aircraft's own computer can't be read, so its {top of descent} may differ. | R5 |
 | measure.limit.plan | Popover foot | Text | wayPoint never shows a plan value as measured. | R5 |
 | descent.rule | Descent, lead comparison | Text | About {1,900 ft} high by the 3 to 1 rule ({22,700 ft} at {68 nm}). A rule of thumb. | R5 |
@@ -589,7 +588,7 @@ Source: product-spec 4.1 rows 3 to 15, 5.1, 5.2, 6.1, 6.2, 6.4. Every ask string
 | prepare.run.held | The run, before everything is confirmed | Line | Starts after {the booking, the plan and the filing}. Waiting for {the plan}. | Names only the steps this scenario has |
 | prepare.run.skipped | The run, a step was skipped | Line, button | You skipped {the plan}. Your apps have not started. · Start the apps anyway | Skipping is not a confirmation |
 | prepare.run.sim | The run, MSFS started | Line | Waiting for MSFS, then {REX Atmos Core}. | The chain's Start says the same |
-| prepare.run.notReady | The run, 15 min without MSFS | Line | MSFS was not ready after 15 minutes. {REX Atmos Core} has not started. | The button is in the ask: ask.startRest |
+| prepare.run.notReady | The run, 15 min without MSFS | Line | MSFS was not ready in time. {REX Atmos Core} has not started. | The button is in the ask: ask.startRest |
 | prepare.run.closed | The run, MSFS closed while apps wait | Line | MSFS closed. {REX Atmos Core} has not started. | Never mixed up with not ready |
 | ask.startRest | Programs are missing and nothing is starting | Ask | Start the rest · Still to start: {MSFS 2024, vPilot and Pegasus}. {wayPoint closed before it was done.} · Start the rest | Other ways: Start {vPilot} myself · They run already · Not this time |
 | ask.startRest.none | wayPoint can start none of it | Ask | Start {vPilot} · It asks for administrator rights, which wayPoint never gives. Start it yourself. · It runs already | No Start the rest. For MSFS it adds: {vPilot and Pegasus} start by themselves once MSFS is ready. |
@@ -771,7 +770,7 @@ Owner, statements 53 to 58. Four places on the rail, in this order and these wor
 | fly.airport | SimBrief and free flight, two fields | Label, placeholder, note | From · To · Code, city or airport · {Exampleton} where your aircraft stands · where you landed last · May stay empty: fly anywhere. | Clear From, Clear To, Swap From and To |
 | fly.airport.flight | vAMSYS, To on the pass | Label, placeholder, note | To · City, code or callsign · comes from the flight you pick · {2} flights match. Pick one on the left. · from the flight you picked · No flight of your airline matches. | Narrows the list of flights; the matches stand under the field too |
 | fly.airport.back | Under From, when it is not the suggested airport | Text button | Back to {XEXA} | Read out: Back to {XEXA}, where your aircraft stands. |
-| ask.connect.taken | Connect to VATSIM, another pilot is online with the callsign | Ask, filled | {WPT101} is already online, flown by someone else · wayPoint looks again every 15 s. · Connect anyway | 1.0.6. The check "Callsign on VATSIM" reads Differs with the same sentence. It goes by itself when the callsign is free. No Connect anyway where wayPoint doesn't connect |
+| ask.connect.taken | Connect to VATSIM, another pilot is online with the callsign | Ask, filled | {WPT101} is already online, flown by someone else · wayPoint keeps looking. Nothing to press. · Connect anyway | 1.0.6. The check "Callsign on VATSIM" reads Differs with the same sentence. It goes by itself when the callsign is free. No Connect anyway where wayPoint doesn't connect |
 | ask.connect.canttell | The countdown, VATSIM's data not read for 60 s | Line, in front | Can't tell if {WPT101} is free: VATSIM's data can't be read. | 1.0.6 |
 | flight.atc | Flight page, first card beside the values; on a phone above them | Card, ghost button | ATC is calling you · {EDDF_APP} · {120.805} · {20:31}Z · {the text as sent} · SELCAL from {EDDF_CTR} · {120.805} · {20:31}Z · Clear | 1.0.6. Newest first, at most 5, each for 10 minutes. No frequency on a private message or when it can't be read. Never another pilot's message |
 | flight.off | Flight page, while the connection to VATSIM is gone after off blocks and wayPoint did not end it | Banner, needs you | You are off VATSIM since {20:31}Z. wayPoint doesn't see why. Check vPilot and connect again. | 1.0.6. Goes when you are connected again |
@@ -787,7 +786,7 @@ Owner, statements 53 to 58. Four places on the rail, in this order and these wor
 | away.over | A press that no longer applies, such as from a second device | Alert | That no longer applies. Look at the flight page. | 1.0.6 |
 | ahead.atc.here | Ahead, VATSIM flight, taxi out to approach | Row | {EDGG_CTR} · {Langen} · {136.130} · you are likely in it | 1.0.6. The callsign as VATSIM has it and the outline's name, never a made-up radio name |
 | ahead.atc.next | The same, for the next one or two on the route | Row | {LOVV_CTR} · {Wien} · {134.350} · likely · {120} nm · {10} min | 1.0.6. Minutes from 50 kt on. The arrival airport's stations are not repeated here |
-| ahead.atc.none | Nobody here or ahead | Row | No ATC seen online ahead · VATSIM's data, read {15 s ago} | 1.0.6 |
+| ahead.atc.none | Nobody here or ahead | Row | No ATC seen online ahead · VATSIM's data, read {just now} | 1.0.6 |
 | ahead.atc.canttell | What is ahead is not known | Row | Next ATC: not known · VATSIM's data can't be read. / You are more than 50 nm from the plan route. / The plan has no route to place you on. / The aircraft doesn't report its position. | 1.0.6. "In it now" still shows when only the route is missing |
 | ahead.atc.unplaced | A centre or approach without an outline, named like the area you are in | Quiet row | {EDUU_Z_CTR} is online near you; its area is not in wayPoint's sector data | 1.0.6 |
 | ahead.atc.measure | Beside the title Ahead | Popover | Outlines: VATSpy data {v2612.1}, SimAware TRACON {v1.2.16}. No heights: likely only. | 1.0.6 |

@@ -10,7 +10,7 @@ export function formatTime(iso: string): string {
 
 export function formatAge(at: string, now: string): string {
   const seconds = Math.max(0, Math.floor((Date.parse(now) - Date.parse(at)) / 1000));
-  if (seconds < 60) return `${seconds} s ago`;
+  if (seconds < 60) return 'just now';
   if (seconds < 3600) return `${Math.floor(seconds / 60)} min ago`;
   if (seconds < 86400) return `${Math.floor(seconds / 3600)} h ago`;
   const date = new Date(at);
@@ -85,8 +85,8 @@ export function durationParts(ms: number): { text: string; unit: string }[] {
 
 export const durationText = (ms: number) => durationParts(ms).map((p) => `${p.text} ${p.unit}`).join(' ');
 
-export const staleFor = (seconds: number) =>
-  seconds < 60 ? `${Math.max(0, Math.floor(seconds))} s` : durationText(seconds * 1000);
+/** Under a minute the word stands alone: nothing counts up in seconds. */
+export const staleWords = (word: string, seconds: number) => (seconds < 60 ? word : `${word}, ${durationText(seconds * 1000)}`);
 
 /** Degrees and minutes to one decimal, hemisphere first. */
 export function positionText(latitude: number, longitude: number): string {

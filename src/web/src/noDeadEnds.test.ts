@@ -70,7 +70,7 @@ test('after vPilot refused, the page shows why and Try again', async () => {
 });
 
 test('while wayPoint is to ask vPilot again there is nothing to press but Not this time', () => {
-  const line = "vPilot says the sim isn't ready yet. wayPoint asks again in 12 s. Nothing to press.";
+  const line = "vPilot says the sim isn't ready yet. wayPoint keeps asking. Nothing to press.";
   const s = refused({ title: 'wayPoint connects vPilot', line, window: 'working' });
   const page = render(s);
   assert.equal(page.text(':is(.ol-ask__title, .ol-step__title)'), 'wayPoint connects vPilot');

@@ -5,7 +5,7 @@ import type { Snapshot, ToolState as Tool } from '../state.ts';
 import { askQueue, toolOfAsk } from '../asks.ts';
 import { toolOf } from '../tools.ts';
 import { twinLine } from '../twin.ts';
-import { formatTime, hasPlan, headerDate, isOnline, localTime, staleFor, waitingForFlight, simComing, simNotLinkedYet } from '../viewModel.ts';
+import { formatTime, hasPlan, headerDate, isOnline, localTime, staleWords, waitingForFlight, simComing, simNotLinkedYet } from '../viewModel.ts';
 import { ChartsButton } from './ChartsButton.tsx';
 import { NetworkMenu, type NetworkActions } from './HeaderMenus.tsx';
 import { Icon } from './Icon.tsx';
@@ -177,7 +177,7 @@ function ToolState({ snapshot, quiet }: { snapshot: Snapshot; quiet?: boolean })
     );
   }
   if (sim.state === 'off' && !simNotLinkedYet(snapshot) && interruption?.cause === 'simClosed') return forward('idle', 'stopped', `Stopped ${formatTime(interruption.at)}`);
-  const since = staleFor((Date.parse(now) - Date.parse(sim.since)) / 1000);
+  const quietFor = (Date.parse(now) - Date.parse(sim.since)) / 1000;
   // A flight with a flow of tools: the asking one steps out, and the dot speaks for all of them.
   const asking = quiet ? null : askQueue(snapshot, null).current?.ask;
   if (flight && hasPlan(flight.start?.scenario) && sim.state !== 'noData' && sim.state !== 'paused' && recorder.state !== 'failed') {
@@ -201,8 +201,8 @@ function ToolState({ snapshot, quiet }: { snapshot: Snapshot; quiet?: boolean })
       </>
     );
   }
-  if (sim.state === 'noData' && !waitingForFlight(snapshot)) return forward('stale', 'stale', `No data, ${since}`);
-  if (sim.state === 'paused') return forward('paused', 'paused', `Paused, ${since}`);
+  if (sim.state === 'noData' && !waitingForFlight(snapshot)) return forward('stale', 'stale', staleWords('No data', quietFor));
+  if (sim.state === 'paused') return forward('paused', 'paused', staleWords('Paused', quietFor));
   const problem = recorder.state === 'failed' ? "the flight isn't being saved"
     : startHeadline(snapshot) ? inLine(startHeadline(snapshot))
     : sim.state === 'off' ? `MSFS isn't ${simNotLinkedYet(snapshot) ? 'connected yet' : 'running'}`
