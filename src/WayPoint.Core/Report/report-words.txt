@@ -870,6 +870,7 @@ swipe
 switch
 switched
 switches
+switching
 table
 tablet
 tablets
