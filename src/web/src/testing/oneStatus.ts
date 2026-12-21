@@ -33,9 +33,9 @@ export function doneTwice(root: ParentNode = document): string[] {
     // Outside a list the words stand beside the mark's own box: the nearest element that has any.
     while (row?.parentElement && row !== root && !words(row).trim()) row = row.parentElement;
     if (!row) continue;
-    // Dispatch's steps and the closed asks (N2) keep the mark, in the place of the step's number or marker, and beside it
+    // Steps (Dispatch's, first run's) and the closed asks (N2) keep the mark, in the place of the step's number or marker, and beside it
     // what says more, such as "Booked" or "Seen by wayPoint". Only "Done" says it twice there.
-    const step = mark.closest('.fx-chain__mark, .ol-chip__mark, .wp-ask-queue__close, .wp-stage__marker');
+    const step = mark.closest('.fx-chain__mark, .ol-chip__mark, .wp-ask-queue__close, .wp-stage__marker, .wp-steps__mark, .wp-step__label');
     if ((step ? done : same).test(words(row))) {
       const cls = typeof row.className === 'string' ? row.className : (row.getAttribute('class') ?? '');
       out.push(`${row.tagName.toLowerCase()}${cls ? `.${cls.trim().split(/\s+/)[0]}` : ''} holds a check and its word: ${words(row).trim().replace(/\s+/g, ' ').slice(0, 60)}`);

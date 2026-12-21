@@ -260,6 +260,8 @@ test('N2b.1, X28b: the Apps sheet says "Running" and "Tracking" alone, tile and 
   const running = all.filter((r) => r.getAttribute('data-status') === 'ok');
   assert.ok(running.length > 0);
   for (const r of running) alone(r.querySelector('.wp-status-row__state')!, /\S/, r);
+  const plan = all.find((r) => r.querySelector('.wp-status-row__name')!.textContent === 'SimBrief')!;
+  alone(plan.querySelector('.wp-status-row__state')!, 'Plan read', plan);
   const failed = all.find((r) => r.getAttribute('data-status') === 'failed')!;
   assert.deepEqual(marks(failed.querySelector('.wp-status-row__state')!), ['#i-failed']);
   page.unmount();
@@ -293,6 +295,14 @@ test('N2b.1, X28b: an app in the Start step is "Running" alone; the others keep 
   for (const r of up) alone(r.querySelector('span')!, 'Running', r);
   for (const r of rows.filter((x) => !up.includes(x))) assert.equal(marks(r).length, 1, seen(r));
   page.unmount();
+  // GSX and Any2GSX share the last row.
+  const s = load('starting-one-failed');
+  s.flight!.asks = [];
+  s.tools = s.tools.map((t) => (t.id === 'gsx' || t.id === 'any2gsx' ? { ...t, state: 'running' } : t));
+  const both = render(s);
+  const beside = both.all('.ol-tools li').find((r) => r.querySelector('b')?.textContent === 'GSX, Any2GSX')!;
+  alone(beside.querySelector('span')!, 'Running', beside);
+  both.unmount();
 });
 
 test('N2b.1, X28b: a tile of the start order says "Running" alone', async () => {
@@ -304,6 +314,11 @@ test('N2b.1, X28b: a tile of the start order says "Running" alone', async () => 
   const up = tiles.filter((t) => t.getAttribute('data-status') === 'ok');
   assert.ok(up.length > 0);
   for (const t of up) alone(t.querySelector('.wp-run__state')!, /^(Already r|R)unning$/, t);
+  const s = load('starting-one-failed');
+  s.tools = s.tools.map((t) => (t.id === 'gsx' || t.id === 'any2gsx' ? { ...t, state: 'running' } : t));
+  act(() => root.render(createElement(StartingRun, { snapshot: s, disabled: false, press: () => {} })));
+  const beside = host.querySelector('.wp-run__step[data-status="with-sim"]')!;
+  alone(beside.querySelector('.wp-run__state')!, 'Running', beside);
   assert.deepEqual(marks(tiles.find((t) => t.getAttribute('data-status') === 'failed')!.querySelector('.wp-run__state')!), ['#i-failed']);
   act(() => root.unmount());
   host.remove();
@@ -412,9 +427,9 @@ test('N2b.2: no page or sheet of a set-up wayPoint has a word with its mark', as
 });
 
 test('N2b.3: the frames that show these places follow the rule', () => {
-  for (const name of ['01-onboarding', '05-in-flight', '06-crash-resume', '11-debrief', '13-fly', '14-flows', '17-flight']) {
+  for (const name of ['screens/01-onboarding', 'screens/04-prepare', 'screens/05-in-flight', 'screens/06-crash-resume', 'screens/11-debrief', 'screens/13-fly', 'screens/14-flows', 'screens/17-flight', 'screens/_template', 'gallery']) {
     const host = document.createElement('div');
-    host.innerHTML = readFileSync(new URL(`../../../design-system/screens/${name}.html`, import.meta.url), 'utf8');
+    host.innerHTML = readFileSync(new URL(`../../../design-system/${name}.html`, import.meta.url), 'utf8');
     assert.deepEqual(doneTwice(host), [], name);
   }
 });
