@@ -55,6 +55,8 @@ export interface FlightPage {
   /** The booked aircraft's type, from the plan or as typed; null when nobody named it. */
   type: string | null;
   letterAt: string | null;
+  /** The two ends, from the plan or as typed: the city drawn at the stand. Null where nobody named one. */
+  ends: Ends;
   weather: WeatherCardView | null;
   /** The next waypoints, in the climb only. */
   ahead: AheadItem[];
@@ -62,9 +64,15 @@ export interface FlightPage {
 
 export const callsignOf = (s: Snapshot): string | null => s.flight?.plan?.callsign ?? s.flight?.values?.callsign?.value ?? null;
 
-export function routeOf(s: Snapshot): string | null {
+export interface Ends { from: string | null; to: string | null }
+
+export function endsOf(s: Snapshot): Ends {
   const f = s.flight;
-  const [from, to] = [f?.plan?.from ?? f?.start?.from, f?.plan?.to ?? f?.start?.to];
+  return { from: f?.plan?.from ?? f?.start?.from ?? null, to: f?.plan?.to ?? f?.start?.to ?? null };
+}
+
+export function routeOf(s: Snapshot): string | null {
+  const { from, to } = endsOf(s);
   return from && to ? `${from} to ${to}` : from ? `From ${from}` : null;
 }
 
@@ -73,7 +81,7 @@ export function flightPage(s: Snapshot, lost: boolean): FlightPage {
   const arrival = s.flight?.weather?.arrival;
   const place = leg.leg === 'climb' && s.flight?.place && !('cantTell' in s.flight.place) ? s.flight.place : null;
   return {
-    band: flightBand(s, lost), leg, callsign: callsignOf(s), route: routeOf(s),
+    band: flightBand(s, lost), leg, callsign: callsignOf(s), route: routeOf(s), ends: endsOf(s),
     type: flownType(s.flight),
     letterAt: arrival?.source === 'atis' && arrival.at ? formatTime(arrival.at) : null,
     weather: legWeather(leg, s),

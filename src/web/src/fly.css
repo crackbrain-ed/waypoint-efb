@@ -126,6 +126,11 @@
 .fx-route__line .wp-icon { width: var(--icon-size-lg); height: var(--icon-size-lg); color: var(--color-accent-text); transform: rotate(45deg); }
 .fx-route__dur { color: var(--color-text); font-size: var(--type-body-size); }
 .fx-route__sub { color: var(--color-text-faint); font-size: var(--type-caption-size); }
+/* the two cities: a quiet band of its own under the words, the departure's at the left end, the arrival's at the right */
+.fx-route__art { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); height: var(--space-10); opacity: 0.7; pointer-events: none; }
+.fx-route__art > .wp-skyline { width: 100%; height: 100%; background: none; }
+.fx-route__art > :first-child { -webkit-mask-image: linear-gradient(to right, #000 60%, transparent); mask-image: linear-gradient(to right, #000 60%, transparent); }
+.fx-route__art > :last-child { -webkit-mask-image: linear-gradient(to left, #000 60%, transparent); mask-image: linear-gradient(to left, #000 60%, transparent); }
 .fx-facts { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--space-4); margin: 0; padding: 0 var(--space-6) var(--space-5); }
 .fx-facts > div { display: flex; flex-direction: column; gap: var(--space-1); align-items: flex-start; min-width: 0; }
 .fx-facts dt { color: var(--color-text-faint); font-size: var(--type-caption-size); line-height: var(--type-caption-leading); }

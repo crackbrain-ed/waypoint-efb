@@ -1,7 +1,9 @@
 import type { ReactNode } from 'react';
+import type { Ends } from '../flightPage.ts';
 import type { Instrument, OpenLeg, Service } from '../openLeg.ts';
 import { altitudeText, formatNumber } from '../viewModel.ts';
 import { AircraftShape } from './AircraftShape.tsx';
+import { SkylineIn } from './Skyline.tsx';
 import { SpeedTape } from './SpeedTape.tsx';
 
 type Of<K extends Instrument['kind']> = Extract<Instrument, { kind: K }>;
@@ -57,10 +59,12 @@ function ServiceLine({ s, at }: { s: Service; at: number }) {
   );
 }
 
-function Stand({ view, type }: { view: Of<'stand'>; type: string | null }) {
+/** The departure's city behind the aircraft at the stand, the arrival's once parked; the terminal and its jetway in front. */
+function Stand({ view, type, ends }: { view: Of<'stand'>; type: string | null; ends: Ends }) {
   const g = view.parked ? 142 : 92;
   return (
     <>
+      <SkylineIn code={view.parked ? ends.to : ends.from} x={0} ground={g} width={280} />
       <path className="ol-g-mass" d={`M204 ${g}V${g - 52}a10 10 0 0 1 10-10H280V${g}Z`} />
       <line className="ol-g-lights" x1="212" y1={g - 46} x2="276" y2={g - 46} />
       <line className="ol-g-lights" x1="212" y1={g - 14} x2="276" y2={g - 14} />
@@ -221,8 +225,10 @@ function Path({ view, type }: { view: Of<'path'>; type: string | null }) {
 }
 
 /** The picture of the open leg. It is decoration with a full description: everything in it stands in its label. */
-export function LegInstrument({ instrument, type, letterAt }: {
+export function LegInstrument({ instrument, ends, type, letterAt }: {
   instrument: NonNullable<OpenLeg['instrument']>; type: string | null;
+  /** The two ends of the flight: the stand draws the city it is at. */
+  ends: Ends;
   /** When the ATIS whose letter it shows was made. */
   letterAt: string | null;
 }) {
@@ -231,7 +237,7 @@ export function LegInstrument({ instrument, type, letterAt }: {
   return (
     <div className="ol-instr" data-faint={faint ? '' : undefined}>
       <svg className="ol-instr__svg" role="img" aria-label={label} width="280" height={height} viewBox={`0 0 280 ${height}`} focusable="false">
-        {view.kind === 'stand' ? <Stand view={view} type={type} /> : view.kind === 'runway' ? <Runway view={view} type={type} letterAt={letterAt} />
+        {view.kind === 'stand' ? <Stand view={view} type={type} ends={ends} /> : view.kind === 'runway' ? <Runway view={view} type={type} letterAt={letterAt} />
           : view.kind === 'climb' ? <Climb view={view} type={type} /> : view.kind === 'route' ? <Route view={view} type={type} /> : <Path view={view} type={type} />}
         {ias !== null && <SpeedTape ias={ias} />}
       </svg>
