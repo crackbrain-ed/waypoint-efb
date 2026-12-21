@@ -41,6 +41,8 @@ const picker = (page: Page, id: string) => page.find<HTMLButtonElement>(`#${id}`
 test('two airlines: a pick list on Account and on Fly, each name and code, the active one chosen', async () => {
   const onFly = await fly(two());
   assert.equal(onFly.text('#fly-airline-v'), 'Example Air · XEXA');
+  // The choice is the account's, not one window's.
+  assert.equal(onFly.text('#fly-airline-note'), 'Switching changes the airline in every vAMSYS window you have open.');
   onFly.click(picker(onFly, 'fly-airline'));
   await tick();
   const options = onFly.all('#fly-airline-pop [role=option]');
@@ -59,6 +61,7 @@ test('two airlines: a pick list on Account and on Fly, each name and code, the a
   const onAccount = await account(two());
   assert.equal(onAccount.text('#vamsys-airline-label'), 'Airline:');
   assert.equal(onAccount.text('#vamsys-airline-pick-v'), 'Example Air · XEXA');
+  assert.equal(onAccount.text('#vamsys-airline-pick-note'), 'Switching changes the airline in every vAMSYS window you have open.');
   assert.equal(onAccount.all('button').filter((b) => b.textContent === 'Change airline').length, 0);
   onAccount.unmount();
 });
@@ -72,6 +75,7 @@ test('one airline: its name and no control', async () => {
   const onAccount = await account(one);
   assert.equal(onAccount.text('#vamsys-airline'), 'Airline: Example Air');
   assert.equal(onAccount.all('#vamsys-airline-pick').length, 0);
+  assert.equal(onAccount.all('#vamsys-airline-pick-note').length, 0);
   assert.equal(onAccount.all('#vamsys-airline-says').length, 0);
   onAccount.unmount();
 });

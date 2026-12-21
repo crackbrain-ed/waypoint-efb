@@ -21,6 +21,9 @@ test('every help has steps, a can\'t-find-it line, and a link that is https on a
     assert.ok(findHosts.includes(url.hostname), `${id}: ${url.hostname}`);
   }
   assert.equal(findHelp.pegasus.link, null);
+  // Several airlines are switched in wayPoint, not chosen on vAMSYS's page each time.
+  assert.equal(findHelp.vamsys.steps[1], 'Fly for several airlines? Paste any one of them. Once you are signed in, wayPoint lists them on Account and Fly to switch between.');
+  assert.ok(findHelp.vamsys.steps.every((s) => !/choose there each time/.test(s)));
   assert.equal(findHelp.pin.link, null);
 });
 
