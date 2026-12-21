@@ -41,15 +41,26 @@ public sealed class AirlineSwitchRoutesTests
     private static string? SwitchAt(JsonElement view) =>
         Airline(view).TryGetProperty("switch", out var s) && s.ValueKind == JsonValueKind.Object ? s.GetProperty("at").GetString() : null;
 
-    private static async Task<(Host Host, ScriptedPages Pages)> Read()
+    /// <param name="clock">The lists window's clock, moved by the test alone: the window looks only when it is moved.</param>
+    private static async Task<(Host Host, ScriptedPages Pages)> Read(ManualClock? clock = null)
     {
         var pages = new ScriptedPages { Says = Page };
-        var host = await Host.Start(new PumpedSource(), pages: pages, booksForMe: true);
+        var host = await Host.Start(new PumpedSource(), pages: pages, booksForMe: true, listsClock: clock);
         await host.SetUp();
         await host.Setup("airline", new { value = "airline.example" });
         await pages.ForgetChecks(host);
         await host.Post("/api/airline/read", new { again = false });
-        await Until(host, v => At(v) == "ready" && Airline(v).TryGetProperty("list", out _), 30);
+        static bool Ready(JsonElement v) => At(v) == "ready" && Airline(v).TryGetProperty("list", out _);
+        if (clock is null) await Until(host, Ready, 30);
+        else
+            for (var looks = 0; !Ready(await Lists(host)); looks++)
+            {
+                Assert.True(looks < 200, $"not read after {looks} looks: {await Lists(host)}");
+                clock.Advance(WayPoint.Core.Booking.Lists.AirlineListWindow.Every);
+                await host.Lists.LookAsync();
+            }
+        // The worker's turn on the reading's end, which opens the events' window after it: a window counted from here on is the test's.
+        await host.Command((_, _) => true);
         return (host, pages);
     }
 
@@ -91,7 +102,8 @@ public sealed class AirlineSwitchRoutesTests
     [Fact]
     public async Task A_second_pick_while_a_switch_runs_is_refused_and_opens_nothing()
     {
-        var (host, pages) = await Read();
+        // The window's clock stands while the picks are made, so the switch is still at work however slow the PC.
+        var (host, pages) = await Read(new ManualClock());
         await using var _ = host;
         var opened = pages.Windows.Count;
         Assert.Equal(HttpStatusCode.Accepted, (await host.Post("/api/airline/switch", new { id = "902", name = "Sample Air" })).Item1);
