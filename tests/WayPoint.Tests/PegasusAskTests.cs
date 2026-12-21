@@ -242,6 +242,16 @@ public sealed class PegasusAskTests
     private const string Doubted = "Pegasus hasn't started the flight. Start it there, or tap Done again to close this.";
 
     [Fact]
+    public void A_hidden_window_offers_open_pegasus_and_nothing_else_does()
+    {
+        var flow = Ready();
+        flow.Handling = Words() with { Start = new(null, "Pegasus runs but its window is hidden.") { Hidden = true } };
+        Assert.Equal(("Pegasus runs but its window is hidden.", "Open Pegasus"), (Ask(flow, "startPegasus").Line, Ask(flow, "startPegasus").Open));
+        flow.Handling = Words() with { Start = new(null, "a line") };
+        Assert.Null(Ask(flow, "startPegasus").Open);
+    }
+
+    [Fact]
     public void The_first_done_without_tracking_is_doubted_and_the_second_closes()
     {
         var flow = Ready();

@@ -12,6 +12,8 @@ public sealed record PegasusName(PegasusControl Control, string? Name, bool Prov
 public sealed record PegasusNames(IReadOnlyList<PegasusName> Controls, string Cancel, string NoFlight, string NoBookings)
 {
     public string NotLoggedIn { get; init; } = "Not Logged In";
+    /// <summary>The last line of the flight view's events once the flight can be ended (integrations.md 29).</summary>
+    public string MayEnd { get; init; } = "The flight may now be ended";
     public IReadOnlyList<string> StepBar { get; init; } = ["Pilot", "Booking", "Flight", "PIREP"];
     public string Header { get; init; } = "HeaderControl";
     public string UserInfo { get; init; } = "UserInfoControl";
@@ -28,6 +30,8 @@ public sealed record PegasusNames(IReadOnlyList<PegasusName> Controls, string Ca
             new(PegasusControl.Start, "Start Flight", true),
             new(PegasusControl.CompleteFlight, "Complete Flight", true), new(PegasusControl.Submit, "Submit", true),
             new(PegasusControl.Continue, "Continue", true), new(PegasusControl.Next, "Next", true),
+            // A plain forward word: pressed only where it is the one button of a page wayPoint does not know.
+            new(PegasusControl.Ok, "OK", true),
         ],
         "Cancel", "No Flight", "No bookings found");
 
