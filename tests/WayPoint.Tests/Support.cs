@@ -317,8 +317,11 @@ internal sealed class QuickClock : TimeProvider
     private readonly DateTimeOffset _from = System.GetUtcNow();
     private readonly long _began = System.GetTimestamp();
 
-    /// <summary>What the product takes for that long, on the PC's clock.</summary>
-    public static Task Passes(double seconds) => Task.Delay(TimeSpan.FromSeconds(seconds / Times));
+    /// <summary>
+    /// Waits that long in the product's time, to show that nothing more happens. The browser and its requests are no faster,
+    /// so it is never under 1.5 s of the PC's clock, or under the whole wait where that is shorter.
+    /// </summary>
+    public static Task Passes(double seconds) => Task.Delay(TimeSpan.FromSeconds(Math.Max(seconds / Times, Math.Min(seconds, 1.5))));
 
     public override DateTimeOffset GetUtcNow() => _from + System.GetElapsedTime(_began) * Times;
     public override long GetTimestamp() => _began + (System.GetTimestamp() - _began) * Times;

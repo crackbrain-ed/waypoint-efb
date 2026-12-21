@@ -470,7 +470,8 @@ public sealed class FakeBookingPages(string folder, string mode, Func<DateTimeOf
               fetch('/press?name=' + encodeURIComponent(name), { method: 'POST', keepalive: true });
             }, true);
             """;
-        // The waits of the page's scripts, shortened with the clock of the window that looks at it.
+        // The waits of the page's scripts, shortened with the clock of the window that looks at it. Only setTimeout is:
+        // a page that uses setInterval, requestAnimationFrame or Date.now runs unscaled.
         if (faster != 1)
             record = $"(function (wait) {{ window.setTimeout = function (f, ms) {{ return wait(f, ms / {faster.ToString(System.Globalization.CultureInfo.InvariantCulture)}); }}; }})(window.setTimeout.bind(window));\n{record}";
         var html = File.ReadAllText(Path.Combine(folder, file));
