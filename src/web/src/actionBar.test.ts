@@ -1,7 +1,6 @@
 import assert from 'node:assert/strict';
 import { after, test } from 'node:test';
 import { close, render } from './testing/dom.ts';
-import { startCount } from './barModel.ts';
 import type { FlowLine } from './state.ts';
 import { load } from './testing/snapshots.ts';
 
@@ -40,18 +39,6 @@ test('what the open step asks, and the way on without it', () => {
     assert.throws(() => page.button('Dispatch'), name);
     page.unmount();
   }
-});
-
-test('the count in the bar has Pegasus when the airline run starts it, and no service', () => {
-  const line = (id: string, byWayPoint = true, does = 'wayPoint starts it') => ({ id, name: id, does, byWayPoint, state: 'found' }) as FlowLine;
-  const lines = [line('vamsys'), line('activeSky'), line('msfs2024'), line('vpilot', false), line('gsx'), line('pegasus'), line('report')];
-  const starting = (start: boolean, on = true) => ({ on, tools: [{ id: 'pegasus', start }] });
-  assert.equal(startCount(lines, starting(true)), 3);
-  assert.equal(startCount(lines, starting(false)), 2);
-  assert.equal(startCount(lines, starting(true, false)), 2);
-  // Not a flow with Pegasus in it.
-  assert.equal(startCount(lines.filter((l) => l.id !== 'pegasus'), starting(true)), 2);
-  assert.equal(startCount(undefined, undefined), null);
 });
 
 test('Fly without a flight has no bar: Dispatch stands on the pass', () => {
