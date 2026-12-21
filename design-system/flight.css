@@ -233,9 +233,10 @@ button.ol-chip:hover { background: var(--color-surface-raised); }
 .ol-step__now { color: var(--color-text); }
 .ol-step__next b { margin-right: var(--space-1); color: var(--color-text-faint); font-size: var(--type-caption-size); font-weight: var(--weight-medium); letter-spacing: var(--tracking-wide); text-transform: uppercase; }
 .ol-tools { flex: 1; margin: 0; padding: var(--space-2) var(--space-2) 0 0; list-style: none; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-1) var(--space-5); font-size: var(--type-label-size); line-height: var(--type-label-leading); }
-.ol-tools li { display: flex; align-items: center; gap: var(--space-2); color: var(--color-text-muted); }
-.ol-tools b { color: var(--color-text); font-weight: var(--weight-medium); }
-.ol-tools span { margin-left: auto; white-space: nowrap; }
+/* a state too long for the row goes under the name, at the right, and wraps there: the name is never squeezed */
+.ol-tools li { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); color: var(--color-text-muted); }
+.ol-tools b { max-width: calc(100% - var(--icon-size-sm) - var(--space-2)); color: var(--color-text); font-weight: var(--weight-medium); }
+.ol-tools span { margin-left: auto; text-align: right; }
 .ol-tools .wp-icon { flex: none; width: var(--icon-size-sm); height: var(--icon-size-sm); }
 .ol-tools li[data-status="ok"] .wp-icon { color: var(--color-status-ok-fg); }
 .ol-tools li[data-status="running"] .wp-icon { color: var(--color-accent-text); }
