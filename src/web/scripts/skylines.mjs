@@ -3,13 +3,17 @@
 // the debrief graph, and the Insights hero and stamps.
 //
 //   npm run test:skylines                              starts the built program on the example flight
-//   npm run test:skylines -- --shots <folder>          also saves one picture of every place
+//   npm run test:skylines -- --shots <folder>          also saves a picture of every place with its city
+//
+// It runs twice: on the example airports (the airfield everywhere), and with the example codes turned into airports of
+// the city table as the page reads them, so every place draws a real city. Nothing real is written into a fixture.
 //
 // The program is the one `dotnet.exe build` made (bin\x64\Debug); --exe names another.
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { sleep, startEdge } from './edge.mjs';
 import { startProgram, views } from './views.mjs';
+import { AIRFIELD, SKYLINES } from '../src/skyline.ts';
 
 const args = process.argv.slice(2);
 const opt = (name) => { const i = args.indexOf(`--${name}`); return i >= 0 ? args[i + 1] : undefined; };
@@ -25,6 +29,21 @@ const places = [
 ];
 const sizes = [[1280, 800], [375, 812]];
 const schemes = ['dark', 'light'];
+
+// The example codes the views show, each turned into an airport of one drawn city (taken from the table itself).
+const of = (city) => Object.keys(SKYLINES).find((code) => SKYLINES[code] === `sky-${city}`);
+const turned = {
+  XEXA: of('sofia'), XEXB: of('cologne'), // the flight: from, to
+  XQAA: of('cologne'), XQAB: of('sofia'), XQAD: of('frankfurt'), XQAE: of('athens'), XQAF: of('sofia'), // the logbook
+};
+// In the page, before its own code: every JSON it reads (the snapshots, every answer) has the example codes turned.
+const asCities = `(() => {
+  const turned = ${JSON.stringify(turned)};
+  const turn = (text) => typeof text === 'string' ? text.replace(/\\b(${Object.keys(turned).join('|')})\\b/g, (c) => turned[c]) : text;
+  const parse = JSON.parse;
+  JSON.parse = (text, ...rest) => parse(turn(text), ...rest);
+  Response.prototype.json = async function () { return JSON.parse(await this.text()); };
+})();`;
 
 // In the page: every picture of the selectors that is drawn, and every line of text that stands on one of them.
 const overlaps = (selectors) => `(() => {
@@ -47,47 +66,56 @@ const overlaps = (selectors) => `(() => {
     const p = box(el.getBoundingClientRect());
     for (const t of texts) if (cut(p, t.r) > 1) problems.push(s + ' under "' + t.text + '"');
   }
-  return { found: [...new Set(pictures.map((p) => p.s))], problems };
+  const cities = [...new Set(pictures.filter(({ el }) => [el, ...el.querySelectorAll('use')].some((u) => u.localName === 'use' && u.getAttribute('href') !== '#')).map((p) => p.s))];
+  return { found: [...new Set(pictures.map((p) => p.s))], cities, problems };
 })()`;
 
 const program = await startProgram({ exe: opt('exe') });
 const { page, stop } = await startEdge();
 let failed = 0;
 try {
-  for (const scheme of schemes) {
-    for (const [name, selectors] of places) {
-      const reach = views.find(([n]) => n === name)?.[1];
-      if (!reach) throw new Error(`no view ${name}`);
-      await page.size(1280, 800, false);
-      await page.send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-color-scheme', value: scheme }] });
-      await page.go(program.url);
-      await page.until(`!!document.querySelector('main h1')`, 'the page');
-      await sleep(500);
-      page.url = program.url;
-      try { await reach(page); } catch (e) { console.log(`FAIL ${name}: ${e.message}`); failed++; continue; }
-      for (const [w, h] of sizes) {
-        await page.size(w, h, w < 768);
-        await sleep(400);
-        const { found, problems } = await page.evaluate(overlaps(selectors));
-        // On a phone the design leaves out the hero's picture and the graph's (its strip is a line between the codes).
-        const want = selectors.filter((s) => !(w < 768 && ['.ix-hero__art', '.wp-profile__art'].includes(s)));
-        const missing = want.filter((s) => !found.includes(s));
-        if (shots) {
-          for (const s of want) {
-            await page.evaluate(`document.querySelector(${JSON.stringify(s)})?.scrollIntoView({ block: 'center' })`);
-            await sleep(250);
-            const part = s.replace(/[^a-z]+/gi, '-').replace(/^-|-$/g, '');
-            writeFileSync(join(shots, `${name}-${part}-${scheme}-${w}.png`), await page.shot());
+  for (const cities of [false, true]) {
+    const run = cities ? 'cities' : 'example';
+    const added = cities ? (await page.send('Page.addScriptToEvaluateOnNewDocument', { source: asCities })).identifier : null;
+    for (const scheme of schemes) {
+      for (const [name, selectors] of places) {
+        const reach = views.find(([n]) => n === name)?.[1];
+        if (!reach) throw new Error(`no view ${name}`);
+        await page.size(1280, 800, false);
+        await page.send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-color-scheme', value: scheme }] });
+        await page.go(program.url);
+        await page.until(`!!document.querySelector('main h1')`, 'the page');
+        await sleep(500);
+        page.url = program.url;
+        try { await reach(page); } catch (e) { console.log(`FAIL ${run} ${name}: ${e.message}`); failed++; continue; }
+        for (const [w, h] of sizes) {
+          await page.size(w, h, w < 768);
+          await sleep(400);
+          const { found, cities: drawn, problems } = await page.evaluate(overlaps(selectors));
+          // On a phone the design leaves out the hero's picture and the graph's (its strip is a line between the codes).
+          const want = selectors.filter((s) => !(w < 768 && ['.ix-hero__art', '.wp-profile__art'].includes(s)));
+          const missing = want.filter((s) => !found.includes(s));
+          // With the codes turned, every place draws a real city, not the airfield.
+          const plain = cities ? want.filter((s) => found.includes(s) && !drawn.includes(s)) : [];
+          if (shots && cities) {
+            for (const s of want) {
+              await page.evaluate(`document.querySelector(${JSON.stringify(s)})?.scrollIntoView({ block: 'center' })`);
+              await sleep(250);
+              const part = s.replace(/[^a-z]+/gi, '-').replace(/^-|-$/g, '');
+              writeFileSync(join(shots, `${name}-${part}-city-${scheme}-${w}.png`), await page.shot());
+            }
           }
+          if (problems.length || missing.length || plain.length) {
+            failed++;
+            console.log(`FAIL ${run} ${name} ${scheme} at ${w}:`);
+            for (const p of plain) console.log(`  the airfield, not the city: ${p}`);
+            for (const m of missing) console.log(`  no picture: ${m}`);
+            for (const p of [...new Set(problems)].slice(0, 20)) console.log(`  ${p}`);
+          } else console.log(`ok   ${run} ${name} ${scheme} at ${w}: ${found.join(', ')}`);
         }
-        if (problems.length || missing.length) {
-          failed++;
-          console.log(`FAIL ${name} ${scheme} at ${w}:`);
-          for (const m of missing) console.log(`  no picture: ${m}`);
-          for (const p of [...new Set(problems)].slice(0, 20)) console.log(`  ${p}`);
-        } else console.log(`ok   ${name} ${scheme} at ${w}: ${found.join(', ')}`);
       }
     }
+    if (added) await page.send('Page.removeScriptToEvaluateOnNewDocument', { identifier: added });
   }
 } finally {
   await stop();
