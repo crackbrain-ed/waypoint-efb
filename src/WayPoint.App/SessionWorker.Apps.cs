@@ -153,7 +153,7 @@ public sealed partial class SessionWorker
             var started = await parts.Starter.StartAsync(path, options, ct);
             _log?.Invoke($"Starting {id}: {started.Result}.");
             if (started is { Result: AppStartResult.Started, Run: null } && app.Close)
-                _log?.Invoke($"{id} was started by Windows; its process could not be told, so it will not be asked to close.");
+                _log?.Invoke($"{id}: its process could not be told, so it will not be asked to close.");
             AppAnswered(id, started.Result, run: started.Run);
         }
         catch (OperationCanceledException) { AppDropped(flight, ct, id); }

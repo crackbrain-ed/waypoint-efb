@@ -191,6 +191,35 @@ public sealed class WindowsToolStarterTests
         Assert.Equal((WayPoint.Core.Apps.AppStartResult.Started, (WayPoint.Core.Apps.AppRun?)null), (started.Result, started.Run));
     }
 
+    public static TheoryData<Exception> PathFailures => new()
+    {
+        new ArgumentException("Illegal characters in path."),
+        new NotSupportedException("The given path's format is not supported."),
+        new PathTooLongException(),
+    };
+
+    [Theory]
+    [MemberData(nameof(PathFailures))]
+    public async Task A_path_that_cant_be_compared_still_counts_as_started_with_no_run(Exception failure)
+    {
+        var window = await Window();
+        try
+        {
+            var compared = 0;
+            WayPoint.Core.Apps.IAppStarter starter = new WindowsToolStarter(SimSourceKind.Real, _ => Name, _ => Exe, new Sim(), info =>
+            {
+                if (!info.UseShellExecute) throw new Win32Exception(740);
+                return Process.GetProcessById(window.Id);
+            }, _ => DriveType.Fixed, (_, _) => { compared++; throw failure; });
+            var started = await starter.StartAsync(Exe, "", default);
+            Assert.Equal((WayPoint.Core.Apps.AppStartResult.Started, (WayPoint.Core.Apps.AppRun?)null), (started.Result, started.Run));
+            // The read reached the path, and the window Windows started is left running.
+            Assert.Equal(1, compared);
+            Assert.False(window.HasExited);
+        }
+        finally { End(window); }
+    }
+
     [Fact]
     public async Task A_tool_started_through_Windows_is_only_started_whatever_Windows_hands_back()
     {

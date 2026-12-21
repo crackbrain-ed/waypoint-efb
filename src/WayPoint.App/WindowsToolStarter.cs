@@ -21,17 +21,20 @@ public sealed class WindowsToolStarter : IToolStarter, IAppStarter
     private readonly ISimStart _sim;
     private readonly Func<ProcessStartInfo, Process?> _create;
     private readonly Func<string, DriveType> _driveType;
+    private readonly Func<string, string, bool> _samePath;
 
     public WindowsToolStarter(SimSourceKind kind, Func<ToolId, string?> processName, Func<ToolId, string?> executable, ISimStart sim)
         : this(kind, processName, executable, sim, null) { }
 
     internal WindowsToolStarter(SimSourceKind kind, Func<ToolId, string?> processName, Func<ToolId, string?> executable, ISimStart sim,
-        Func<ProcessStartInfo, Process?>? create, Func<string, DriveType>? driveType = null)
+        Func<ProcessStartInfo, Process?>? create, Func<string, DriveType>? driveType = null,
+        Func<string, string, bool>? samePath = null)
     {
         if (kind != SimSourceKind.Real) throw new InvalidOperationException("Only a real run may start a program.");
         (_processName, _executable, _sim) = (processName, executable, sim);
         _create = create ?? Process.Start;
         _driveType = driveType ?? (root => new DriveInfo(root).DriveType);
+        _samePath = samePath ?? ToolProcess.SamePath;
     }
 
     public Task<StartResult> StartAsync(ToolId tool, CancellationToken ct)
@@ -84,14 +87,14 @@ public sealed class WindowsToolStarter : IToolStarter, IAppStarter
     /// The process's id, start time and path, read through a handle of its own, and only when its image is the app's
     /// own file; otherwise null. Never throws: an app Windows started counts as started whatever can be read of it.
     /// </summary>
-    private static AppRun? RunOf(Process? started, string path)
+    private AppRun? RunOf(Process? started, string path)
     {
         if (started is null) return null;
         try
         {
             var id = started.Id;
             using var handle = ToolProcess.Open(id, out _);
-            if (handle.IsInvalid || ToolProcess.PathOf(handle) is not { } image || !ToolProcess.SamePath(image, path)) return null;
+            if (handle.IsInvalid || ToolProcess.PathOf(handle) is not { } image || !_samePath(image, path)) return null;
             return ToolProcess.MadeAt(handle) is { } made ? new AppRun(id, made, path) : null;
         }
         catch (Exception e) when (e is InvalidOperationException or Win32Exception or ArgumentException or IOException or NotSupportedException)
