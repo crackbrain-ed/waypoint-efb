@@ -43,11 +43,11 @@ function stateWords(line: FlowLine, session?: SessionState, last4?: string | nul
 }
 
 /** The state, with words only where the pilot must know or act. The usual "Found" is not repeated down the list: a screen
-    reader still hears it, and the line keeps the state's place, so the columns stand. */
+    reader still hears it from a plain hidden span. */
 function LineState({ line, session, last4 }: { line: FlowLine; session?: SessionState; last4?: string | null }) {
   const words = stateWords(line, session, last4);
   if (line.state === 'found' && line.id !== 'fr24') {
-    return <Status as="span" className="wp-flow-step__state"><span className="wp-visually-hidden">{words}</span></Status>;
+    return <span className="wp-flow-step__state wp-visually-hidden">{words}</span>;
   }
   return (
     <Status reads={words === sessionWords.checking} as="span" className="wp-flow-step__state"
@@ -195,7 +195,7 @@ export function FlowsPage({ snapshot, lost, draft, change, checkSessions, signIn
               </div>
               <ol className="wp-flow-steps wp-flow-steps--lines">
                 {lines.map((line, i) => {
-                  // One control place: the switch, or else the one press. A press beside a switch stands beside the name.
+                  // One control place: the switch, or else the one press. The state, and a press beside a switch, stand beside the name.
                   const presses = pressesOf(line);
                   const control = line.control?.kind === 'switch' ? (
                     <button type="button" className="wp-switch" role="switch" aria-checked={line.control.on} aria-label={line.name}
@@ -208,12 +208,15 @@ export function FlowsPage({ snapshot, lost, draft, change, checkSessions, signIn
                     <span className="wp-flow-step__order">{i + 1}</span>
                     {line.group ? <ToolTile id={line.id} group={line.group} tint="slate" size="sm" /> : <ToolTile id={line.id === 'report' ? 'pegasus' : line.id} size="sm" />}
                     <span className="wp-flow-step__text">
-                      <span className="wp-flow-step__head"><span className="wp-flow-step__name">{line.name}</span>{presses}</span>
+                      <span className="wp-flow-step__head">
+                        <span className="wp-flow-step__name">{line.name}</span>
+                        <LineState line={line} last4={view?.realWorld?.last4} session={line.id === 'vamsys' ? snapshot.sessions?.vamsys : line.id === 'simbrief' ? snapshot.sessions?.simbrief
+                          : line.id === 'vatsim' && snapshot.setup.fileForMe ? snapshot.sessions?.vatsim : undefined} />
+                        {presses}
+                      </span>
                       <span className="wp-flow-step__note">{line.does}{lineTip(line.id)}</span>
                       {line.id === 'pegasus' && line.state === 'missing' && <FindHelp id="pegasus" />}
                     </span>
-                    <LineState line={line} last4={view?.realWorld?.last4} session={line.id === 'vamsys' ? snapshot.sessions?.vamsys : line.id === 'simbrief' ? snapshot.sessions?.simbrief
-                      : line.id === 'vatsim' && snapshot.setup.fileForMe ? snapshot.sessions?.vatsim : undefined} />
                     <span className="wp-flow-step__control">{control}</span>
                     {/* The arrows stand in one place on every line; a line that is not moved keeps the room. */}
                     {canOrder && (line.place === 'before' || line.place === 'after' ? (

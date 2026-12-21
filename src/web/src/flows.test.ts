@@ -234,7 +234,9 @@ test('"Found" is said only to a screen reader; missing and not set up keep their
   for (const row of rows(found).filter((r) => nameOf(r) !== 'Flightradar24' && !/vAMSYS|SimBrief|VATSIM/.test(nameOf(r)))) {
     const state = row.querySelector('.wp-flow-step__state')!;
     assert.equal(state.textContent, 'Found', nameOf(row));
-    assert.ok(state.querySelector('.wp-visually-hidden'), `${nameOf(row)}: not shown`);
+    assert.ok(state.classList.contains('wp-visually-hidden'), `${nameOf(row)}: not shown`);
+    assert.equal(state.getAttribute('role'), null, `${nameOf(row)}: no empty status`);
+    assert.ok(state.parentElement!.classList.contains('wp-flow-step__head'), `${nameOf(row)}: beside the name`);
     assert.equal(state.querySelector('svg'), null, `${nameOf(row)}: no mark`);
   }
   // A state the pilot must know keeps its words in sight.
@@ -250,7 +252,8 @@ test('"Found" is said only to a screen reader; missing and not set up keep their
       const el = shown(row);
       assert.equal(row.getAttribute('data-state'), mark, `${nameOf(row)} ${state}`);
       assert.ok(el.querySelector('svg.wp-icon'), `${nameOf(row)} ${state}: its mark`);
-      assert.equal(el.querySelector('.wp-visually-hidden'), null, `${nameOf(row)} ${state}: in sight`);
+      assert.ok(!el.classList.contains('wp-visually-hidden') && !el.querySelector('.wp-visually-hidden'), `${nameOf(row)} ${state}: in sight`);
+      assert.ok(el.parentElement!.classList.contains('wp-flow-step__head'), `${nameOf(row)} ${state}: beside the name`);
       if (nameOf(row) === 'Flightradar24') assert.match(el.textContent!, /^Not added/);
       else assert.equal(el.textContent, words, `${nameOf(row)} ${state}`);
     }
