@@ -41,6 +41,15 @@ public sealed record SimSample
     /// <summary>The highest G since the sample before.</summary>
     public double? PeakG { get; init; }
     public int? FlapsIndex { get; init; }
+
+    /// <summary>The flap lever's positions as the sim counts them. Not stored with the track.</summary>
+    public int? FlapPositions { get; init; }
+
+    /// <summary>Not stored with the track.</summary>
+    public double? Mach { get; init; }
+
+    /// <summary>The sim's autopilot master as read, 0 as false: the session judges what a 0 means. Not stored with the track.</summary>
+    public bool? AutopilotMaster { get; init; }
     public bool? GearDown { get; init; }
     public double? SimRate { get; init; }
     public bool? Slew { get; init; }

@@ -9,7 +9,7 @@ public sealed record AircraftText(string? Model, string? Type, string? Id, strin
     public const string Empty = "empty";
     public const string NotUsable = "notUsable";
 
-    private static readonly Regex Wrapped = new(@"^ATCCOM\.AC_MODEL_(.+?)\.0\.text\z", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
+    private static readonly Regex Wrapped = new(@"^ATCCOM\.AC_MODEL[_ ](.+?)\.0\.text\z", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
     private static readonly Regex TypeShape = new(@"^[A-Z][A-Z0-9]{1,3}\z", RegexOptions.CultureInvariant);
     private static readonly Regex AirlineShape = new(@"^[A-Z]{3}\z", RegexOptions.CultureInvariant);
     private static readonly Regex NumberShape = new(@"^[0-9]{1,4}\z", RegexOptions.CultureInvariant);
