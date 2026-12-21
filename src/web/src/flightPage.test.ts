@@ -135,6 +135,11 @@ test('no part of the flight page puts markup in by itself', () => {
     const text = readFileSync(new URL(`./components/${file}.tsx`, import.meta.url), 'utf8');
     assert.doesNotMatch(text, /dangerouslySetInnerHTML|innerHTML|outerHTML|insertAdjacentHTML|\beval\(|new Function/, file);
   }
+  // X27: the top layer moves and shows a popover's box, never writes what is in it.
+  for (const file of ['topLayer.ts', 'usePopups.ts', 'components/Tip.tsx', 'components/Measure.tsx', 'components/AskQueue.tsx']) {
+    const text = readFileSync(new URL(`./${file}`, import.meta.url), 'utf8');
+    assert.doesNotMatch(text, /dangerouslySetInnerHTML|innerHTML|outerHTML|insertAdjacentHTML|\beval\(|new Function/, file);
+  }
 });
 
 /** Off VATSIM without having chosen it, beside an ask of the core. */

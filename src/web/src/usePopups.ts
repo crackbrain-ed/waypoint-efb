@@ -1,6 +1,7 @@
 // The behaviour design-system/screens/screens.js gives the static frames, on React state: one popover or menu
 // at a time, one modal at a time, focus return and Esc. That script can't be loaded here: it changes React's tree.
 import { createContext, useContext, useEffect, useLayoutEffect, useRef, useState, type RefObject } from 'react';
+import { showOnTop, triggerOf, type Shown } from './topLayer.ts';
 
 export interface Popups {
   open: string | null;
@@ -68,6 +69,23 @@ export function usePopups(app: RefObject<HTMLDivElement | null>, asking: boolean
     returnTo.current?.focus();
     returnTo.current = null;
   });
+
+  // The open popover is drawn in the top layer, over everything and clipped by nothing (topLayer.ts). After every
+  // render: a box drawn anew is shown anew, and one still open is placed again from its trigger. Menus stay as they are.
+  const onTop = useRef<{ box: HTMLElement; shown: Shown } | null>(null);
+  useLayoutEffect(() => {
+    const found = open ? app.current?.ownerDocument.getElementById(open) : null;
+    const box = found && !found.hidden && found.matches('.wp-popover') ? found : null;
+    if (onTop.current && onTop.current.box !== box) {
+      onTop.current.shown.hide();
+      onTop.current = null;
+    }
+    if (!box) return;
+    if (onTop.current) { onTop.current.shown.place(); return; }
+    const trigger = triggerOf(box);
+    if (trigger) onTop.current = { box, shown: showOnTop(box, trigger, () => setOpen(null)) };
+  });
+  useEffect(() => () => { onTop.current?.shown.hide(); onTop.current = null; }, []);
 
   useLayoutEffect(() => {
     if (sheet) app.current?.querySelector<HTMLElement>(':scope > [data-open] h2')?.focus();
