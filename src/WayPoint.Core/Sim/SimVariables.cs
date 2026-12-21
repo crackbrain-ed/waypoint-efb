@@ -72,6 +72,7 @@ public static class SimVariables
         new(SimField.Mach, "AIRSPEED MACH", "mach", 0, 3),
         // Optional and only a 1 says anything: one aircraft read 0 all through a flight flown on autopilot.
         new(SimField.Autopilot, "AUTOPILOT MASTER", "bool", 0, 1, true),
+        // Documented, not seen live yet.
         new(SimField.FlapPositions, "FLAPS NUM HANDLE POSITIONS", "number", 0, 50),
     ];
 
