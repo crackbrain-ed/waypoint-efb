@@ -297,7 +297,7 @@ export function chainProgress(snapshot: Snapshot, startTools: string): ChainStep
         return flight.planRead?.state === 'checking' ? { ...s, state: 'working', tool: readingWords('plan') } : { ...s, state: 'needs', tool: 'Yours to make' };
       }
       case 'plan':
-        if (planned) return { ...s, state: 'done', tool: flight.plan ? 'Plan read' : 'Done' };
+        if (planned) return { ...s, state: 'done', tool: flight.plan ? 'Plan read' : '' };
         if (making?.state === 'skipped') return { ...s, state: 'off', tool: 'Skipped' };
         if (isAirline(scenario) && making?.window !== 'booked') return s;
         if (!open(making)) return s;
