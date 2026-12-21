@@ -99,6 +99,7 @@ public sealed class SampleAssembler
             GsxBoardingState = O(SimField.GsxBoardingState),
             GsxBoarded = O(SimField.GsxBoarded),
             Any2GsxPort = O(SimField.Any2GsxPort),
+            GsxCargoPercent = O(SimField.GsxCargoPercent),
             AircraftTitle = _title,
             AtcModel = _atc.GetValueOrDefault(SimField.AtcModel),
             AtcType = _atc.GetValueOrDefault(SimField.AtcType),
