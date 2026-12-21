@@ -51,7 +51,7 @@ public static class StoreCopy
             {
                 target.Open();
                 Run(from, target, pages, stop, patience);
-                if (withoutRaw) DropRaw(target);
+                if (withoutRaw && NeedsRebuild(target)) DropRaw(target, stop);
             }
             var copy = Check(part);
             if (copy.Version != source.Version) throw new BadCopyException("The copy is of another version.");
@@ -97,12 +97,10 @@ public static class StoreCopy
     /// The real-world rows may be kept for 30 days only, and nobody opens a backup to clear it later. Of a Flightradar24 twin
     /// the number, type and day go too: they are its answer. The outcome, the pilot's own route and the comparison stay.
     /// </summary>
-    private static void DropRaw(SqliteConnection copy)
+    private static void DropRaw(SqliteConnection copy, Func<bool>? stop)
     {
-        // An older format has none of these tables.
-        if (Scalar(copy, "SELECT count(*) FROM sqlite_master WHERE type = 'table' AND name IN ('real_world', 'real_twins', 'real_world_calls')") is not 3L) return;
-        // Never asked: nothing was ever in the file either.
-        if (Scalar(copy, "SELECT EXISTS (SELECT 1 FROM real_world) OR EXISTS (SELECT 1 FROM real_twins) OR EXISTS (SELECT 1 FROM real_world_calls)") is not 1L) return;
+        // Asked every so many steps of SQLite's, on this thread: true ends what runs, as sqlite3_interrupt would.
+        raw.sqlite3_progress_handler(copy.Handle, 10_000, _ => stop?.Invoke() == true ? 1 : 0, null);
         using var command = copy.CreateCommand();
         // The copy is thrown away if this fails, so it needs no journal, which would hold the rows. VACUUM after it: the
         // rows the flight file itself dropped earlier may still stand in its free space, and came along with the pages.
@@ -115,8 +113,23 @@ public static class StoreCopy
             VACUUM;
             """;
         command.CommandTimeout = 0;
-        command.ExecuteNonQuery();
+        try { command.ExecuteNonQuery(); }
+        // 9 = interrupted.
+        catch (SqliteException e) when (e.SqliteErrorCode == 9) { throw new OperationCanceledException("The copy was given up.", e); }
+        finally { raw.sqlite3_progress_handler(copy.Handle, 0, null, null); }
+        if (stop?.Invoke() == true) throw new OperationCanceledException();
     }
+
+    /// <summary>
+    /// A copy of this file must be rebuilt to hold no real-world answer: some are in it, some were ever asked for, or it has
+    /// free pages, where dropped ones may still stand. Every call is counted for longer than a year, so a file that was
+    /// asked for none has none in the corners of its used pages either.
+    /// </summary>
+    public static bool NeedsRebuild(SqliteConnection db) =>
+        // An older format has none of these tables.
+        Scalar(db, "SELECT count(*) FROM sqlite_master WHERE type = 'table' AND name IN ('real_world', 'real_twins', 'real_world_calls')") is 3L
+        && (Scalar(db, "PRAGMA freelist_count") is > 0L
+            || Scalar(db, "SELECT EXISTS (SELECT 1 FROM real_world) OR EXISTS (SELECT 1 FROM real_twins) OR EXISTS (SELECT 1 FROM real_world_calls)") is 1L);
 
     /// <summary>Opened to read only: its version, SQLite's own check of it, and how many flights it holds.</summary>
     public static StoreFacts Check(string path)

@@ -248,6 +248,12 @@ public sealed class FlightStore : IFlightStore
     /// <param name="copyFirst">False for a file just made from a backup: that backup is the copy.</param>
     public static FlightStore Open(string path, Action<string>? log = null, bool copyFirst = true)
     {
+        // Not while a backup takes the file's place: what this finds, undoes and creates must stay true until the file is open.
+        lock (StoreBackup.Swapping) return OpenHeld(path, log, copyFirst);
+    }
+
+    private static FlightStore OpenHeld(string path, Action<string>? log, bool copyFirst)
+    {
         SqliteConnection? db = null;
         try
         {
@@ -255,8 +261,12 @@ public sealed class FlightStore : IFlightStore
             StoreBackup.UndoCutOff(path);
             var beside = StoreBackup.DamagedBeside(path);
             // A backup is offered then. Without one, a new file is started as ever.
-            if (beside is not null && new StoreBackup(path, TimeProvider.System).NewestGood() is not null)
-                throw new StoreException("store-unreadable", "The flight file is missing, and there is a backup of it.");
+            if (beside is not null)
+            {
+                if (new StoreBackup(path, TimeProvider.System).NewestGood(out var unsure) is not null)
+                    throw new StoreException("store-unreadable", "The flight file is missing, and there is a backup of it.");
+                if (unsure) throw new StoreException("store-unavailable", "The flight file is missing, and its backups can't be looked at.");
+            }
             db = new SqliteConnection(new SqliteConnectionStringBuilder { DataSource = path, Pooling = false, DefaultTimeout = 2 }.ToString());
             db.Open();
             var store = new FlightStore(db) { StartedBeside = beside };
