@@ -176,8 +176,9 @@ button.ol-chip:hover { background: var(--color-surface-raised); }
   .ol-chip--next .ol-chip__name { color: var(--color-text); }
   .ol-open { grid-column: 1 / -1; grid-row: 2; height: auto; min-height: calc(var(--ol-legs) - var(--space-12)); padding-bottom: var(--space-2); }
   .ol-open__line { display: none; }
-  /* the minute ticks stay (1.0.12): the line holds them alone, without its dots, and they end where the next gate begins */
-  .ol-open__line:has(> .ol-open__ticks) { display: block; border-top-color: transparent; }
+  /* the minute ticks stay (1.0.12): the line holds them alone, without its dots, in the space above the words (the head's
+     top padding), and they end where the next gate begins */
+  .ol-open__line:has(> .ol-open__ticks) { display: block; top: 0; border-top-color: transparent; }
   .ol-open__line:has(> .ol-open__ticks)::before, .ol-open__line:has(> .ol-open__ticks) .ol-pip { display: none; }
   .ol-open__ticks { right: calc(var(--ol-next) + var(--space-3)); }
   .ol-values { padding-top: var(--space-2); }
