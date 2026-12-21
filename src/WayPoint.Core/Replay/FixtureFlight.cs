@@ -17,10 +17,10 @@ public sealed class FixtureFlight
         "lat", "lon", "altitudeFt", "pressureAltitudeFt", "heightAboveGroundFt", "indicatedSpeedKt", "groundSpeedKt",
         "verticalSpeedFpm", "headingMagneticDeg", "windFromDeg", "windSpeedKt", "fuelKg", "touchdownVelocityFps", "touchdownPitchDeg", "touchdownBankDeg",
         "temperatureC", "visibilityM", "seaLevelPressureHpa", "gsxRefuel", "gsxBoarding", "gsxBoarded", "any2gsxPort",
-        "peakG", "flapsIndex", "simRate", "localiser", "glideSlope",
+        "peakG", "flapsIndex", "simRate", "localiser", "glideSlope", "mach", "flapPositions",
     ];
 
-    private static readonly string[] Booleans = ["onGround", "parkingBrake", "gearDown", "slew", "hasGlideSlope"];
+    private static readonly string[] Booleans = ["onGround", "parkingBrake", "gearDown", "slew", "hasGlideSlope", "autopilot"];
 
     private readonly List<Line> _lines;
     private readonly Dictionary<string, List<(int T, object? Value)>> _fields = [];
@@ -184,6 +184,9 @@ public sealed class FixtureFlight
             EnginesRunning = Enumerable.Range(0, 4).Select(i => i < engines.Length ? engines[i] : null).ToArray(),
             PeakG = Step("peakG", t) as double?,
             FlapsIndex = (int?)(Step("flapsIndex", t) as double?),
+            FlapPositions = (int?)(Step("flapPositions", t) as double?),
+            Mach = Interpolate("mach", t),
+            AutopilotMaster = Step("autopilot", t) as bool?,
             GearDown = Step("gearDown", t) as bool?,
             SimRate = Step("simRate", t) as double?,
             Slew = Step("slew", t) as bool?,
