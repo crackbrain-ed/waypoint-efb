@@ -156,6 +156,26 @@ public sealed class AirlinePickScriptTests
     }
 
     [RuntimeFact]
+    public async Task The_changed_page_is_known_by_a_title_or_heading_that_holds_its_words_or_by_its_sentence_and_never_with_a_sign_in()
+    {
+        await using var browser = await Browser.Start();
+        foreach (var (html, changed) in new[]
+        {
+            ("<!doctype html><title>Virtual Airline Changed | vAMSYS</title><p>Invented page</p>", true),
+            ("<!doctype html><title>Invented</title><div role=\"heading\" aria-level=\"1\">You have changed Virtual Airlines</div>", true),
+            ("<!doctype html><title>Invented</title><h5>virtual AIRLINE changed</h5>", true),
+            ("<!doctype html><title>Invented</title><p>As a result of changing your virtual airline, you were redirected here for security purposes.</p>", true),
+            ("<!doctype html><title>Virtual Airline Changed | vAMSYS</title><h1>You have changed Virtual Airlines</h1><form><input type=\"email\"><input type=\"password\"></form>", false),
+            ("<!doctype html><title>Invented dashboard</title><h1>Your virtual airlines</h1>", false),
+        })
+        {
+            browser.Show(html);
+            var look = await browser.Look();
+            Assert.True(changed == look.Changed, html);
+        }
+    }
+
+    [RuntimeFact]
     public async Task Star_buttons_and_register_links_are_never_counted_or_pressed()
     {
         await using var browser = await Browser.Start();

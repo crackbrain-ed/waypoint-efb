@@ -53,16 +53,20 @@ public static class PageSigns
 
     /// <summary>
     /// vAMSYS's "Virtual Airline Changed" page, as a JavaScript function <c>airlineChanged()</c>: the airline was switched in
-    /// another window. Known by its heading or title on any address; never a sign-in. As seen on 20 December 2026.
+    /// another window. Known on any address by its title or a heading that holds its words, in any case and with more around
+    /// them ("Virtual Airline Changed | vAMSYS"), or else by the sentence of its body; never a sign-in. As seen on 20 December 2026.
     /// </summary>
     public const string Changed = """
           var airlineChanged = function () {
             if (signIn()) return false;
+            var plainText = function (text) { return String(text || '').replace(/\s+/g, ' ').trim().toLowerCase(); };
             var says = function (text) {
-              var t = String(text || '').replace(/\s+/g, ' ').trim().toLowerCase();
-              return t === 'virtual airline changed' || t === 'you have changed virtual airlines';
+              var t = plainText(text);
+              return t.indexOf('virtual airline changed') >= 0 || t.indexOf('you have changed virtual airlines') >= 0;
             };
-            return says(document.title) || Array.prototype.some.call(document.querySelectorAll('h1, h2, h3'), function (h) { return says(h.textContent); });
+            if (says(document.title)) return true;
+            if (Array.prototype.some.call(document.querySelectorAll('h1, h2, h3, h4, h5, h6, [role=heading]'), function (h) { return says(h.textContent); })) return true;
+            return !!document.body && plainText(document.body.textContent).indexOf('as a result of changing your virtual airline') >= 0;
           };
 
         """;
