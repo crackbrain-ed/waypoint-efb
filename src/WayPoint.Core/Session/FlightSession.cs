@@ -79,6 +79,8 @@ public sealed partial class FlightSession
     private double? _departureAltitudeFt;
     private (double Lat, double Lon, DateTimeOffset At)? _position;
     private int _enginesRead;
+    /// <summary>The autopilot master read 1 in this flight: only then does a 0 mean "off". In memory only.</summary>
+    private bool _autopilotDriven;
     /// <summary>The sim closed or loaded another flight since the flight held was interrupted or ended.</summary>
     private bool _loadedSinceEnd;
     private bool _holdAfterEnd;
@@ -676,6 +678,7 @@ public sealed partial class FlightSession
         _presence.Reset();
         (_pause, _lastSampleAt, _sample, _position, _aircraft, _preparedBefore) = (0, null, null, null, null, false);
         _standing = null;
+        _autopilotDriven = false;
         _verticalSpeeds.Clear();
     }
 
@@ -685,6 +688,7 @@ public sealed partial class FlightSession
         // A countdown cut by an interruption is over. MSFS loading its flight interrupts nothing.
         _handling?.StopCountdown(Unflown(_flight));
         _enginesRead = 0;
+        _autopilotDriven = false;
         _seenParked = false;
         _preparedBefore = false;
         _aircraft = null;
@@ -839,6 +843,7 @@ public sealed partial class FlightSession
             // In the sim's menu a position means nothing.
             _standing = sample.OnGround == true && !_presence.MainMenu ? (sample.Latitude!.Value, sample.Longitude!.Value) : null;
         }
+        if (sample.AutopilotMaster == true) _autopilotDriven = true;
         SyncValues();
         if (_flight is { Status: FlightStatus.Open } && Plan is { } flow)
             Apply(flow.Sample(sample, usable && !_presence.MainMenu, at), at);
@@ -874,6 +879,8 @@ public sealed partial class FlightSession
 
     private void Begin(DateTimeOffset at, SimSample sample, FlightStage? start)
     {
+        // A 1 from the flight before says nothing about this one; this sample's own is counted after.
+        _autopilotDriven = false;
         Hold(new StoredFlight
         {
             Id = Guid.NewGuid().ToString(), Status = FlightStatus.Open, Source = _source,
@@ -1500,7 +1507,21 @@ public sealed partial class FlightSession
             if (value is null) return new(null, ValueState.Unavailable, _lastSampleAt, "notReported");
             return new(value, state == SimState.Running ? ValueState.Ok : ValueState.Stale, _lastSampleAt, null);
         }
+        ValueView Unread(string reason) => state == SimState.Off ? View(null) : new(null, ValueState.Unavailable, _lastSampleAt, reason);
         var s = _sample;
+        // Out of range is not read: a replayed or odd value never reaches the page.
+        var flaps = SimVariables.Within(SimField.FlapsIndex, s?.FlapsIndex) is { } f ? (int?)f : null;
+        var type = AircraftText.AircraftType(s?.AtcModel).Value;
+        var flapName = FlapNames.Name(type, flaps) is { } name ? View(name)
+            : flaps is not null && !FlapNames.Knows(type) ? Unread("noNames") : View(null);
+        var autopilot = s?.AutopilotMaster switch
+        {
+            true => View(true),
+            false when _autopilotDriven => View(false),
+            // A 0 from an aircraft that has not shown a 1 in this flight may just be a variable it never drives.
+            false => Unread("notDriven"),
+            null => View(null),
+        };
         return new Dictionary<string, ValueView>
         {
             ["aircraft"] = View(s?.AircraftTitle),
@@ -1516,6 +1537,11 @@ public sealed partial class FlightSession
             ["temperature"] = View(s?.TemperatureC),
             ["fuel"] = View(s?.FuelKg),
             ["enginesRunning"] = View(s is null ? null : StageDetector.EnginesRunning(s, _enginesRead)),
+            ["mach"] = View(SimVariables.Within(SimField.Mach, s?.Mach)),
+            ["flaps"] = View(flaps),
+            ["flapPositions"] = View(SimVariables.Within(SimField.FlapPositions, s?.FlapPositions) is { } p ? (int?)p : null),
+            ["flapName"] = flapName,
+            ["autopilot"] = autopilot,
         };
     }
 }

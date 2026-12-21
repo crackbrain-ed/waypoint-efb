@@ -224,9 +224,9 @@ public class SimVariablesTests
     public void Dead_variables_are_not_read()
     {
         var names = SimVariables.All.Select(v => v.Name).ToList();
-        foreach (var dead in new[] { "APU PCT RPM", "SPOILERS ARMED", "AUTOPILOT MASTER" })
+        foreach (var dead in new[] { "APU PCT RPM", "SPOILERS ARMED" })
             Assert.DoesNotContain(dead, names);
-        Assert.Equal(43, names.Count);
+        Assert.Equal(46, names.Count);
         // The stock brake variable read 0 all flight on the owner's aircraft: a 0 is never "released".
         var assembler = new SampleAssembler();
         var at = DateTimeOffset.UnixEpoch;
@@ -275,6 +275,103 @@ public class SimVariablesTests
     [Fact]
     public void The_sim_name_is_mapped() =>
         Assert.Equal(("MSFS 2024", "MSFS"), (SimVariables.DisplayName("SunRise"), SimVariables.DisplayName("KittyHawk")));
+
+    [Fact]
+    public void Every_field_stands_at_its_own_index_and_Mach_autopilot_and_flap_positions_come_last()
+    {
+        // Risk 1: the link asks for each variable by its field's number, so one out of place would mix up the reading.
+        Assert.Equal(Enum.GetValues<SimField>().Length, SimVariables.All.Count);
+        for (var i = 0; i < SimVariables.All.Count; i++) Assert.Equal((SimField)i, SimVariables.All[i].Field);
+        Assert.Equal(
+            [(SimField.Mach, "AIRSPEED MACH", "mach", 0d, 3d, false), (SimField.Autopilot, "AUTOPILOT MASTER", "bool", 0d, 1d, true),
+             (SimField.FlapPositions, "FLAPS NUM HANDLE POSITIONS", "number", 0d, 50d, false)],
+            SimVariables.All.TakeLast(3).Select(v => (v.Field, v.Name, v.Unit!, v.Min, v.Max, v.Optional)));
+        Assert.Equal(
+            [SimField.GsxRefuelState, SimField.GsxBoardingState, SimField.GsxBoarded, SimField.Any2GsxPort, SimField.ParkingBrake,
+             SimField.ParkingBrakeSwitch, SimField.Temperature, SimField.Visibility, SimField.SeaLevelPressure, SimField.Autopilot],
+            SimVariables.All.Where(v => v.Optional).Select(v => v.Field));
+        Assert.DoesNotContain(SimVariables.All, v => v.Peak && v.Field is SimField.Mach or SimField.Autopilot or SimField.FlapPositions);
+    }
+}
+
+public class CoreValuesSampleTests
+{
+    private static SimSample Round(SampleAssembler a, Func<SimField, double> value, params SimField[] leaveOut)
+    {
+        SimSample? done = null;
+        foreach (var v in SimVariables.All.Where(v => v is { Unit: not null, Optional: false }).Where(v => !leaveOut.Contains(v.Field)))
+            done ??= a.Set(v.Field, value(v.Field), Support.T0);
+        return done!;
+    }
+
+    private static double Usual(SimField f) => SimVariables.Get(f) is { Min: <= 1, Max: >= 1 } ? 1 : SimVariables.Get(f).Min;
+
+    [Fact]
+    public void A_round_carries_Mach_flap_positions_and_the_autopilot_as_read()
+    {
+        var a = new SampleAssembler();
+        a.Set(SimField.Autopilot, 1, Support.T0);
+        var s = Round(a, f => f switch { SimField.Mach => 0.78, SimField.FlapPositions => 5, SimField.FlapsIndex => 2, _ => Usual(f) });
+        Assert.Equal((0.78, 5, 2, true), (s.Mach, s.FlapPositions, s.FlapsIndex, s.AutopilotMaster));
+        a.Set(SimField.Autopilot, 0, Support.T0);
+        Assert.False(Round(a, Usual).AutopilotMaster);
+    }
+
+    [Fact]
+    public void The_round_does_not_wait_for_the_autopilot_but_waits_for_Mach_and_flap_positions()
+    {
+        // Optional: an aircraft that never sends it still gives samples.
+        var a = new SampleAssembler();
+        Assert.Null(Round(a, Usual).AutopilotMaster);
+        Assert.Null(Round(new SampleAssembler(), Usual, SimField.Mach));
+        var rejected = new SampleAssembler();
+        rejected.Reject(SimField.Mach);
+        rejected.Reject(SimField.FlapPositions);
+        var s = Round(rejected, Usual, SimField.Mach, SimField.FlapPositions);
+        Assert.Equal((null, null), (s.Mach, s.FlapPositions));
+    }
+
+    [Theory]
+    [InlineData(SimField.Mach, 9)]
+    [InlineData(SimField.Mach, -0.1)]
+    [InlineData(SimField.FlapsIndex, 99)]
+    [InlineData(SimField.FlapPositions, 99)]
+    [InlineData(SimField.Autopilot, 2)]
+    [InlineData(SimField.Mach, double.NaN)]
+    public void A_value_out_of_range_is_not_read(SimField field, double value)
+    {
+        // Risk 3.
+        var a = new SampleAssembler();
+        if (SimVariables.Get(field).Optional) a.Set(field, value, Support.T0);
+        var s = Round(a, f => f == field ? value : Usual(f));
+        object? read = field switch
+        {
+            SimField.Mach => s.Mach, SimField.FlapsIndex => s.FlapsIndex, SimField.FlapPositions => s.FlapPositions, _ => s.AutopilotMaster,
+        };
+        Assert.Null(read);
+    }
+}
+
+public class FlapNamesTests
+{
+    [Theory]
+    [InlineData("A320", 0, "0")]
+    [InlineData("A320", 1, "1")]
+    [InlineData("A320", 2, "1+F")]
+    [InlineData("A20N", 3, "2")]
+    [InlineData("A321", 4, "3")]
+    [InlineData("a319", 5, "FULL")]
+    [InlineData("A320", 6, null)]
+    [InlineData("A320", -1, null)]
+    [InlineData("A320", null, null)]
+    [InlineData("XTWN", 1, null)]
+    [InlineData(null, 1, null)]
+    public void The_A320_family_is_named_and_a_type_without_a_row_gets_no_name(string? type, int? index, string? name) =>
+        Assert.Equal(name, FlapNames.Name(type, index));
+
+    [Fact]
+    public void Only_types_with_a_row_are_known() =>
+        Assert.Equal((true, false, false), (FlapNames.Knows("A319"), FlapNames.Knows("XTWN"), FlapNames.Knows(null)));
 }
 
 public sealed class SimLinkSourceTests : IAsyncDisposable

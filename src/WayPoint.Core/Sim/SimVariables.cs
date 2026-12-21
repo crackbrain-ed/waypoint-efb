@@ -10,6 +10,7 @@ public enum SimField
     AtcModel, AtcType, AtcId, AtcAirline, AtcFlightNumber,
     ParkingBrake, ParkingBrakeSwitch,
     Temperature, Visibility, SeaLevelPressure,
+    Mach, Autopilot, FlapPositions,
 }
 
 /// <param name="Unit">Null for a text variable.</param>
@@ -67,6 +68,12 @@ public static class SimVariables
         new(SimField.Temperature, "AMBIENT TEMPERATURE", "celsius", -100, 70, true),
         new(SimField.Visibility, "AMBIENT VISIBILITY", "meters", 0, 1_000_000, true),
         new(SimField.SeaLevelPressure, "SEA LEVEL PRESSURE", "millibars", 850, 1090, true),
+        // Documented, not seen live yet.
+        new(SimField.Mach, "AIRSPEED MACH", "mach", 0, 3),
+        // Optional and only a 1 says anything: one aircraft read 0 all through a flight flown on autopilot.
+        new(SimField.Autopilot, "AUTOPILOT MASTER", "bool", 0, 1, true),
+        // Documented, not seen live yet.
+        new(SimField.FlapPositions, "FLAPS NUM HANDLE POSITIONS", "number", 0, 50),
     ];
 
     /// <summary>
@@ -76,6 +83,10 @@ public static class SimVariables
     public static readonly bool WeatherProven;
 
     public static SimVariable Get(SimField field) => All[(int)field];
+
+    /// <summary>The value when it is a finite number within the variable's range, else null.</summary>
+    public static double? Within(SimField field, double? value) =>
+        value is { } v && double.IsFinite(v) && v >= Get(field).Min && v <= Get(field).Max ? v : null;
 
     public static string DisplayName(string applicationName) => applicationName == "SunRise" ? "MSFS 2024" : "MSFS";
 }

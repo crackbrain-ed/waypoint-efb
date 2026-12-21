@@ -288,6 +288,36 @@
       "state": "unavailable",
       "at": null,
       "reason": "simOff"
+    },
+    "mach": {
+      "value": null,
+      "state": "unavailable",
+      "at": null,
+      "reason": "simOff"
+    },
+    "flaps": {
+      "value": null,
+      "state": "unavailable",
+      "at": null,
+      "reason": "simOff"
+    },
+    "flapPositions": {
+      "value": null,
+      "state": "unavailable",
+      "at": null,
+      "reason": "simOff"
+    },
+    "flapName": {
+      "value": null,
+      "state": "unavailable",
+      "at": null,
+      "reason": "simOff"
+    },
+    "autopilot": {
+      "value": null,
+      "state": "unavailable",
+      "at": null,
+      "reason": "simOff"
     }
   },
   "recorder": {
