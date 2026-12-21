@@ -24,7 +24,7 @@ public sealed class AirportDirectoryTests
 
         """;
 
-    private static AirportDirectory Read(string text = Sample)
+    internal static AirportDirectory Read(string text = Sample)
     {
         var buffer = new MemoryStream();
         using (var gz = new GZipStream(buffer, CompressionLevel.Fastest, leaveOpen: true))
@@ -128,6 +128,30 @@ public sealed class AirportDirectoryTests
         Assert.Equal("Example Harbour Intl", airports.Find("XQZZ")!.Name);
         Assert.Equal("XQZZ", airports.Search("xqzz")[0].Icao);
         Assert.Contains("XQZZ", Codes(airports.Search("harbour")));
+    }
+
+    [Fact]
+    public void Near_holds_every_airport_of_the_file_within_the_distance()
+    {
+        var airports = Read();
+        Assert.Equal(["XEXA"], airports.Near(-35, -25, 5));
+        // Between XEXA and XEXB, about 4 nm from each: both, no pick.
+        Assert.Equal(["XEXA", "XEXB"], airports.Near(-35.05, -24.95, 5).Order());
+        Assert.Empty(airports.Near(-30, -25, 5));
+        // A plan's airport the file lacks has no position here.
+        airports.Learn("XQZZ", "Example Harbour Intl");
+        Assert.Equal(["XEXA"], airports.Near(-35, -25, 5));
+    }
+
+    [Fact]
+    public void An_airport_placed_at_zero_zero_is_never_near()
+    {
+        // XEXD's 0, 0 is the file's placeholder; XEXC, a little off it, is a place.
+        var airports = Read("# x\n# countries\nXA\tExampleland\n# airports\n"
+            + "XEXD\t\tExample Field\tExampleton\tXA\t0\t0\tS\n"
+            + "XEXC\t\tExample Strip\tExampleton\tXA\t0.01\t0\tS\n");
+        Assert.Equal(["XEXC"], airports.Near(0, 0, 5));
+        Assert.NotNull(airports.Find("XEXD"));
     }
 
     [Fact]

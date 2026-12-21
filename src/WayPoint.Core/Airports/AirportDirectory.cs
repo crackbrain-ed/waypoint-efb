@@ -131,6 +131,29 @@ public sealed class AirportDirectory
             .Take(max).Select(f => f.Airport)];
     }
 
+    private int _nearScans;
+    /// <summary>How many times <see cref="Near"/> went through the file.</summary>
+    public int NearScans => Volatile.Read(ref _nearScans);
+
+    /// <summary>
+    /// The codes of the file's airports within that distance of the position, a plan's airport without a position left
+    /// out, and one placed at exactly 0, 0 too: that is a placeholder, not a place.
+    /// </summary>
+    public IEnumerable<string> Near(double lat, double lon, double nm)
+    {
+        Interlocked.Increment(ref _nearScans);
+        return Scan();
+        IEnumerable<string> Scan()
+        {
+            // A degree of latitude is 60 nm: the rest are passed over before any distance is worked out.
+            var band = nm / 60;
+            foreach (var a in _file.Values)
+                if (a is { Lat: { } aLat, Lon: { } aLon } && !(aLat == 0 && aLon == 0)
+                    && Math.Abs(aLat - lat) <= band && Sim.Geo.DistanceNm(lat, lon, aLat, aLon) <= nm)
+                    yield return a.Icao;
+        }
+    }
+
     /// <summary>A word of the field starts with what was typed: "example" finds "Example Field", "field" finds it too.</summary>
     private static bool Starts(string field, string q) =>
         field.StartsWith(q, StringComparison.Ordinal) || field.Contains(" " + q, StringComparison.Ordinal);

@@ -230,6 +230,7 @@
       "icao": "XEXB",
       "source": "lastFlight"
     },
+    "near": [],
     "kept": null,
     "lastFlown": null,
     "flown": [],

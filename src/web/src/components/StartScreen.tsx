@@ -5,7 +5,7 @@ import type { ListCalls, StartRequest } from '../answer.ts';
 import { airlineState, passLines, rowBadges, type PassLine, type RowBadge } from '../events.ts';
 import {
   airlineMeta, airportSays, airlineName, airlineSays, chainFor, durationWords, filterGroups, fleetGroups, flownMeta, hoursWords, ownGroups,
-  planElsewhere, planMeta, pressWords, pressed, readWords, rowAirline, simAirport, type AircraftChoice, type AircraftGroup, type ChainStep,
+  planElsewhere, planMeta, pressWords, pressed, readWords, rowAirline, simAirport, simNear, simTells, type AircraftChoice, type AircraftGroup, type ChainStep,
 } from '../flyModel.ts';
 import { AirlinePicker } from './AirlinePicker.tsx';
 import { hereRow, jumpseatOver, jumpseatSays, read as readAgain, type JumpseatPress } from '../jumpseat.ts';
@@ -194,11 +194,13 @@ function Chain({ steps, muted }: { steps: ChainStep[]; muted?: boolean }) {
 export { Chain };
 
 /** The SimBrief plan already made, as one card: used as it is, or let go of again. */
-function PlanCard({ plan, used, otherFlight, now, offer, use, badges, waits, again }: {
+function PlanCard({ plan, used, otherFlight, now, offer, from, near, use, badges, waits, again }: {
   /** With `otherFlight` the plan in use was `before`, and this newer one is not that flight. */
-  plan: MadePlan; used: boolean; otherFlight: Fly['otherFlight']; now: string; offer: Snapshot['offer']; use: (on: boolean) => void; badges: RowBadge[]; waits: string | null; again: () => void;
+  plan: MadePlan; used: boolean; otherFlight: Fly['otherFlight']; now: string; offer: Snapshot['offer'];
+  /** Where Start puts the aircraft (never the last landing while the sim tells), and every airport near it in the sim. */
+  from: Fly['offered']; near: string[]; use: (on: boolean) => void; badges: RowBadge[]; waits: string | null; again: () => void;
 }) {
-  const elsewhere = planElsewhere(plan, offer?.from);
+  const elsewhere = planElsewhere(plan, from, near);
   const look = offer?.planLook;
   return (
     <section className="fx-group fx-plan" aria-label="Your SimBrief plan" data-used={used || undefined}>
@@ -285,7 +287,8 @@ function HereRow({ fly, snapshot }: { fly: Fly; snapshot: Snapshot }) {
   useEffect(() => { if (at !== 'ready') shut(); }, [at]);
   const landedAt = fly.offered?.source === 'lastFlight' ? fly.offered.icao : null;
   const { offer, field, opener, cantTell, landed } = hereRow({
-    ready, unsure, here, live: simAirport(snapshot), landed: landedAt, opened: other, simOff: snapshot.sim.state === 'off', after: jumpseat?.at ?? null,
+    ready, unsure, here, live: simAirport(snapshot), near: simNear(snapshot), simFlight: simTells(snapshot), landed: landedAt, opened: other,
+    simOff: snapshot.sim.state === 'off', after: jumpseat?.at ?? null,
   });
   const target = field ? (typing ? typing.code : to) || null : offer?.icao ?? null;
   const said = jumpseat ? jumpseatSays(jumpseat, here, identity?.name ?? 'Your airline', snapshot.now) : null;
@@ -455,7 +458,7 @@ function OwnPick({ fly, snapshot }: { fly: Fly; snapshot: Snapshot }) {
         </section>
       )}
       {madePlan && (
-        <PlanCard plan={madePlan} used={!!plan} otherFlight={fly.otherFlight} now={snapshot.now} offer={offer} use={usePlan} waits={waits.plan} again={fly.checkPlan}
+        <PlanCard plan={madePlan} used={!!plan} otherFlight={fly.otherFlight} now={snapshot.now} offer={offer} from={fly.offered} near={simNear(snapshot)} use={usePlan} waits={waits.plan} again={fly.checkPlan}
           badges={rowBadges(madePlan.from, madePlan.to, snapshot.now, events, online, served)} />
       )}
       {!plan && flown.length > 0 && (
