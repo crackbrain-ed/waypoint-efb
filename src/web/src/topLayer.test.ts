@@ -98,7 +98,7 @@ test('N1.1: shown on open in the top layer, with popover manual and fixed at its
   } finally { takeTopLayer(); }
 });
 
-test('N1.2: a scroll that moves the trigger, or a new window size, closes it; a list beside it scrolling does not', () => {
+test('N1.2: a scroll that moves the trigger, or a new window width, closes it; a list beside it scrolling does not', () => {
   giveTopLayer();
   try {
     const { trigger, el, drop } = made();
@@ -113,8 +113,10 @@ test('N1.2: a scroll that moves the trigger, or a new window size, closes it; a 
     assert.equal(left, 1);
     document.dispatchEvent(new window.Event('scroll'));
     assert.equal(left, 2);
-    window.dispatchEvent(new window.Event('resize'));
+    const { innerWidth } = window;
+    resize(innerWidth + 100, window.innerHeight);
     assert.equal(left, 3);
+    resize(innerWidth, window.innerHeight);
     s.hide();
     window.dispatchEvent(new window.Event('resize'));
     document.dispatchEvent(new window.Event('scroll'));
@@ -122,6 +124,41 @@ test('N1.2: a scroll that moves the trigger, or a new window size, closes it; a 
     beside.remove();
     drop();
   } finally { takeTopLayer(); }
+});
+
+/** The window as a browser resizes it. */
+function resize(width: number, height: number) {
+  Object.defineProperty(window, 'innerWidth', { value: width, configurable: true, writable: true });
+  Object.defineProperty(window, 'innerHeight', { value: height, configurable: true, writable: true });
+  window.dispatchEvent(new window.Event('resize'));
+}
+
+test('N1.2: a new height alone (a phone\'s address bar, the soft keyboard) keeps it open and places it again; a new width closes it', () => {
+  giveTopLayer();
+  const { innerWidth, innerHeight } = window;
+  try {
+    // A trigger on a 375 px phone: the box opens under it while there is room.
+    resize(375, 800);
+    const { trigger, el, drop } = made(rect(20, 250), { width: 200, height: 100 });
+    let left = 0;
+    const s = showOnTop(el, trigger, () => left++);
+    assert.equal(el.style.top, `${274 + GAP}px`);
+    // The keyboard rises: 500 px less height. Still open, now above the trigger.
+    resize(375, 300);
+    assert.equal(left, 0, 'a new height alone does not close it');
+    assert.deepEqual(onTop(), [el]);
+    assert.equal(el.style.top, `${250 - GAP - 100}px`);
+    resize(375, 800);
+    assert.equal(left, 0);
+    // Turned on its side: a new width closes it.
+    resize(812, 375);
+    assert.equal(left, 1);
+    s.hide();
+    drop();
+  } finally {
+    resize(innerWidth, innerHeight);
+    takeTopLayer();
+  }
 });
 
 test('N1.2: a box wider than the window less its edges is narrowed to it', () => {

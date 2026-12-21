@@ -173,7 +173,7 @@
    * rules): under the trigger, left edges in line ([data-align="end"]:
    * right edges), above when there is no room below ([data-side="top"]:
    * above first), never nearer than 8 px to the window's edge. A scroll
-   * that moves the trigger, or a new window size, closes it. A browser
+   * that moves the trigger, or a new window width, closes it. A browser
    * without showPopover keeps the drawing in the anchor. */
   var EDGE = 8, GAP = 4, shownOnTop = null;
   function placeOnTop(p, trigger) {
@@ -206,6 +206,7 @@
     p.setAttribute("popover", "manual");
     try { p.showPopover(); } catch (e) { p.removeAttribute("popover"); return; }
     shownOnTop = { p: p, trigger: trigger };
+    shownWide = innerWidth;
     placeOnTop(p, trigger);
   }
   document.addEventListener("scroll", function (e) {
@@ -214,7 +215,12 @@
     if (t !== document && t.nodeType === 1 && (shownOnTop.p.contains(t) || !t.contains(shownOnTop.trigger))) return;
     setPopup(shownOnTop.trigger, false);
   }, { capture: true, passive: true });
-  addEventListener("resize", function () { if (shownOnTop) setPopup(shownOnTop.trigger, false); });
+  /* only a new width closes it; a new height alone (a phone's address bar, the soft keyboard) places it again */
+  var shownWide = innerWidth;
+  addEventListener("resize", function () {
+    if (!shownOnTop) return;
+    if (innerWidth !== shownWide) setPopup(shownOnTop.trigger, false); else placeOnTop(shownOnTop.p, shownOnTop.trigger);
+  });
   function closePopups(except) {
     $$('[aria-controls][aria-expanded="true"]').forEach(function (t) {
       if (t === except) return;

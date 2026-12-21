@@ -45,7 +45,7 @@ export interface Shown {
 /**
  * Shows the box in the top layer under (or above) its trigger. A browser without `showPopover` keeps today's drawing:
  * nothing is changed and the box stays in its anchor. The box closes, by `onLeave`, when the page scrolls under the
- * trigger or the window changes size; it is never moved along.
+ * trigger or the window changes width; it is never moved along. A change of height alone places it again.
  */
 export function showOnTop(box: HTMLElement, trigger: Element, onLeave: () => void): Shown {
   const none: Shown = { place: () => {}, hide: () => {} };
@@ -90,7 +90,9 @@ export function showOnTop(box: HTMLElement, trigger: Element, onLeave: () => voi
     if (t instanceof win.Node && t !== doc && (box.contains(t) || !t.contains(trigger))) return;
     onLeave();
   };
-  const resized = () => onLeave();
+  // Only a new width closes it. A new height alone (a phone's address bar, the soft keyboard) places it again.
+  const wide = win.innerWidth;
+  const resized = () => { if (win.innerWidth !== wide) onLeave(); else put(); };
   doc.addEventListener('scroll', scrolled, { capture: true, passive: true });
   win.addEventListener('resize', resized);
   put();
