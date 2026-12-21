@@ -40,7 +40,7 @@ internal sealed class Host : IAsyncDisposable
         WayPoint.Core.Pages.IPageWindowHost? pages, Action<Action>? post, string planPage, string bookPage, StartingParts? starting,
         HandlingParts? handling, IProgramWatch? watch, int history, AppsParts? apps,
         WayPoint.Core.Network.IVatsimHistorySource? past, string vatsimHistory, WayPoint.Core.Network.HistoryLimits? limits,
-        TimeProvider? vpilotClock, TimeProvider? filingClock, TimeProvider? listsClock, bool booksForMe, WayPoint.Core.Events.IVatsimEventsSource? events,
+        TimeProvider? vpilotClock, TimeProvider? filingClock, TimeProvider? listsClock, bool quick, bool booksForMe, WayPoint.Core.Events.IVatsimEventsSource? events,
         WayPoint.Core.Outside.OutsideCalls? outside, WayPoint.Core.Aircraft.IProfileSource? profiles, Func<ISimBriefSource, ISimBriefSource>? simBrief)
     {
         void Note(string line)
@@ -56,7 +56,7 @@ internal sealed class Host : IAsyncDisposable
         var before = WayPoint.Core.Report.LastRun.Parse(log.Tail());
         var hub = new SnapshotHub { CrashedLastTime = before.Crashed };
         var options = new AppOptions { Port = 0, Sim = SimSourceKind.Replay, Fixture = ExamplePath, Data = _folder.Path, PlanPage = planPage, BookPage = bookPage, VatsimHistory = vatsimHistory };
-        var services = Services.Build(options, Example(), Note, source, post, pages, filingClock, listsClock);
+        var services = Services.Build(options, Example(), Note, source, post, pages, filingClock, listsClock, quick ? new QuickClock() : null, quick ? QuickClock.Times : 1);
         // A test turns on what it is about; a test with its own settings file keeps it.
         if (!File.Exists(Path.Combine(options.DataFolder, "settings.json"))) services.Settings.Save(Plans.Off with { StartTools = true, BookForMe = booksForMe });
         (Pages, FakePage, HandOver) = (services.Pages, services.FakePage!, (WayPoint.Core.Plans.PlanWindow)services.HandOver);
@@ -232,6 +232,7 @@ internal sealed class Host : IAsyncDisposable
     public HttpClient Http { get; private set; } = null!;
 
     /// <param name="folder">A folder the host does not own: it is still there for the next one.</param>
+    /// <param name="quick">vAMSYS's windows and the invented pages run on <see cref="QuickClock"/>.</param>
     public static async Task<Host> Start(
         ISimSource? source = null, string? webRoot = null, Func<TempFolder, IFlightStore>? store = null, TempFolder? folder = null,
         WayPoint.Core.Network.IVatsimSource? vatsim = null, WayPoint.Core.Aircraft.IInstalledAircraft? installed = null, TimeSpan? scanCap = null, string? pin = null,
@@ -240,11 +241,11 @@ internal sealed class Host : IAsyncDisposable
         StartingParts? starting = null, HandlingParts? handling = null, IProgramWatch? watch = null, int history = 0,
         AppsParts? apps = null, WayPoint.Core.Network.IVatsimHistorySource? past = null,
         string vatsimHistory = "normal", WayPoint.Core.Network.HistoryLimits? limits = null,
-        TimeProvider? vpilotClock = null, TimeProvider? filingClock = null, TimeProvider? listsClock = null, bool booksForMe = false,
+        TimeProvider? vpilotClock = null, TimeProvider? filingClock = null, TimeProvider? listsClock = null, bool quick = false, bool booksForMe = false,
         WayPoint.Core.Events.IVatsimEventsSource? events = null, WayPoint.Core.Outside.OutsideCalls? outside = null,
         WayPoint.Core.Aircraft.IProfileSource? profiles = null, Func<ISimBriefSource, ISimBriefSource>? simBrief = null)
     {
-        var host = new Host(source ?? new ReplaySimSource(Example(), 1, TimeSpan.Zero), webRoot ?? "none", store, folder, vatsim, installed, scanCap, pin, pegasus, tee, closing, pages, post, planPage, bookPage, starting, handling, watch, history, apps, past, vatsimHistory, limits, vpilotClock, filingClock, listsClock, booksForMe, events, outside, profiles, simBrief);
+        var host = new Host(source ?? new ReplaySimSource(Example(), 1, TimeSpan.Zero), webRoot ?? "none", store, folder, vatsim, installed, scanCap, pin, pegasus, tee, closing, pages, post, planPage, bookPage, starting, handling, watch, history, apps, past, vatsimHistory, limits, vpilotClock, filingClock, listsClock, quick, booksForMe, events, outside, profiles, simBrief);
         await host._web.StartAsync();
         host._worker.Start();
         host.Address = new Uri(host._web.Services.GetRequiredService<IServer>().Features.Get<IServerAddressesFeature>()!.Addresses.Single());

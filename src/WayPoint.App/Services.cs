@@ -109,10 +109,13 @@ public sealed record Services(
     /// <param name="post">Posts to the UI thread; without one wayPoint's own window is not available.</param>
     /// <param name="pages">Stands in for the window host, for a test without a browser.</param>
     /// <param name="listsClock">The airline lists window's clock, for a test that moves it by hand.</param>
+    /// <param name="windowsClock">The clock of vAMSYS's windows and the session checks, for a test in which it runs faster.</param>
+    /// <param name="pagesFaster">How many times faster the invented vAMSYS pages' own timers run: as many as that clock.</param>
     public static Services Build(AppOptions o, FixtureFlight? fixture, Action<string> log, ISimSource? source = null,
         Action<Action>? post = null, IPageWindowHost? pages = null, TimeProvider? filingClock = null,
-        TimeProvider? listsClock = null)
+        TimeProvider? listsClock = null, TimeProvider? windowsClock = null, double pagesFaster = 1)
     {
+        var clock = windowsClock ?? TimeProvider.System;
         var settings = new JsonSettingsStore(o.DataFolder, log);
         var memory = new AircraftMemoryFile(o.DataFolder, log);
         if (o.Sim == SimSourceKind.Replay)
@@ -141,7 +144,7 @@ public sealed record Services(
                 return new(new PageRules([origin]), address => new Uri(origin, address.PathAndQuery));
             }
             var apps = new FixedApps();
-            var bookingPages = new FakeBookingPages(Path.Combine(folder, "vamsys-page"), o.BookPage, sim.Clock.GetUtcNow, opener.BookingMade);
+            var bookingPages = new FakeBookingPages(Path.Combine(folder, "vamsys-page"), o.BookPage, sim.Clock.GetUtcNow, opener.BookingMade, pagesFaster);
             BookingSite BookingPages(BookingSite real)
             {
                 var origin = bookingPages.Start();
@@ -154,7 +157,7 @@ public sealed record Services(
                 // The real host is dropped before the window sees an address.
                 return new(new PageRules([origin]), address => new Uri(origin, address.PathAndQuery));
             }
-            var sessions = Checks(host, PlanPages, BookingPages, FilingPages, log);
+            var sessions = Checks(host, PlanPages, BookingPages, FilingPages, log, clock);
             var filing = new FilingWindow(host, filingClock ?? TimeProvider.System, FilingPages, log, s => sessions.Seen(SessionSite.Vatsim, s));
             var vpilot = new ScriptedVPilot();
             DateTimeOffset? connected = null, disconnected = null, back = null;
@@ -192,9 +195,9 @@ public sealed record Services(
                 _ => (false, null),
             };
             var window = new PlanWindow(host, TimeProvider.System, PlanPages, log, a => sessions.SeenAirframes(a));
-            var lists = new WayPoint.Core.Booking.Lists.AirlineListWindow(host, listsClock ?? TimeProvider.System, BookingPages, log, sim.Clock.GetUtcNow,
+            var lists = new WayPoint.Core.Booking.Lists.AirlineListWindow(host, listsClock ?? clock, BookingPages, log, sim.Clock.GetUtcNow,
                 s => sessions.Seen(SessionSite.Vamsys, s));
-            var booking = new BookingWindow(host, TimeProvider.System, BookingPages, log, sim.Clock.GetUtcNow,
+            var booking = new BookingWindow(host, clock, BookingPages, log, sim.Clock.GetUtcNow,
                 s => sessions.Seen(SessionSite.Vamsys, s));
             return new(sim,
                 new FixtureSimBriefSource(Path.Combine(folder, "simbrief"), () => opener.LastStaticId, airline: () => opener.LastWasAirline,
@@ -212,8 +215,8 @@ public sealed record Services(
                 Profiles = new(new FixtureProfileSource(Path.Combine(folder, "simbrief", "airframes.json")), o.DataFolder, TimeProvider.System, log),
                 Airframes = new(o.DataFolder, log), AirlineAirport = new(o.DataFolder, log), JumpseatPress = new(o.DataFolder, log),
                 Fr24 = new FixtureFr24Source(Path.Combine(folder, "fr24")), AdsbLol = new FixtureAdsbLolSource(Path.Combine(folder, "adsblol")),
-                Jumpseat = new(host, TimeProvider.System, BookingPages, log, s => sessions.Seen(SessionSite.Vamsys, s)),
-                AirlineEvents = new WayPoint.Core.Events.AirlineEventsWindow(host, TimeProvider.System, BookingPages, log, sim.Clock.GetUtcNow, s => sessions.Seen(SessionSite.Vamsys, s)),
+                Jumpseat = new(host, clock, BookingPages, log, s => sessions.Seen(SessionSite.Vamsys, s)),
+                AirlineEvents = new WayPoint.Core.Events.AirlineEventsWindow(host, clock, BookingPages, log, sim.Clock.GetUtcNow, s => sessions.Seen(SessionSite.Vamsys, s)),
                 NetworkEvents = new WayPoint.Core.Events.FixtureEventsSource(Path.Combine(folder, "vatsim", "events.json"), sim.Clock.GetUtcNow),
                 Places = WayPoint.Core.Events.AirportPlaces.WithFile(Path.Combine(folder, "vatsim", "places.json")),
                 Sky = new WayPoint.Core.Weather.ActiveSkyFile(Path.Combine(folder, "weather", "active-sky.txt"), sim.Clock.GetUtcNow),
@@ -231,7 +234,7 @@ public sealed record Services(
         var real = pages ?? new WebViewPageHost(o.DataFolder, post, shell, localOnly: false, log);
         // Every page opened by wayPoint takes its turn here; only the gated host is handed to the windows.
         var gated = new OutsidePages(real, calls, TimeProvider.System);
-        var checks = Checks(gated, () => PlanSite.SimBrief, site => site, () => FilingAddress.Site, log);
+        var checks = Checks(gated, () => PlanSite.SimBrief, site => site, () => FilingAddress.Site, log, TimeProvider.System);
         var network = new HttpVatsimSource(calls.Client(), version);
         var elevated = new WindowsElevatedClose(o.Sim, log);
         var closer = new WindowsToolCloser(o.Sim, Tools.ProcessName, ClosingRules.AnswerWait, TimeProvider.System, elevated);
@@ -279,7 +282,7 @@ public sealed record Services(
 
     /// <summary>The session checks look at the same pages as the two windows, through the same site functions.</summary>
     private static SiteSessions Checks(IPageWindowHost host, Func<PlanSite> plan, Func<BookingSite, BookingSite> booking,
-        Func<PlanSite> filing, Action<string> log)
+        Func<PlanSite> filing, Action<string> log, TimeProvider clock)
     {
         SiteSessions sessions = null!;
         SessionPage? Page(SessionSite which)
@@ -310,6 +313,6 @@ public sealed record Services(
             return new(PageTitles.SignInVamsys, site.Start, site.Rules, BookingPageScript.Source, BookingPageScript.LookOnly,
                 a => a.Json is { } json && BookingPageScript.Parse(json) is { } look ? BookingSteps.Session(look, a.Address) : null);
         }
-        return sessions = new SiteSessions(host, TimeProvider.System, Page, log);
+        return sessions = new SiteSessions(host, clock, Page, log);
     }
 }

@@ -118,6 +118,7 @@ public sealed class AirlineSwitchRoutesTests
     {
         using var ui = new UiThread();
         using var folder = new BrowserFolder();
+        // On the PC's own clock: between the switch and the reading after it this test has to see the airport gone.
         await using var host = await Host.Start(new PumpedSource(), folder: folder.Folder, post: ui.Post, bookPage: "airlines", booksForMe: true);
         var view = await ReadAll(host);
         Assert.Equal(("Example Air", "select", 2), (Airline(view).GetProperty("name").GetString(), Airline(view).GetProperty("from").GetString(), Airline(view).GetProperty("choices").GetInt32()));
@@ -155,7 +156,7 @@ public sealed class AirlineSwitchRoutesTests
     {
         using var ui = new UiThread();
         using var folder = new BrowserFolder();
-        await using var host = await Host.Start(new PumpedSource(), folder: folder.Folder, post: ui.Post, bookPage: "one-airline", booksForMe: true);
+        await using var host = await Host.Start(new PumpedSource(), folder: folder.Folder, post: ui.Post, quick: true, bookPage: "one-airline", booksForMe: true);
         var view = await ReadAll(host);
         // One airline: named, and nothing to choose.
         Assert.Equal(("Example Air", 1, 1), (Airline(view).GetProperty("name").GetString(), Airline(view).GetProperty("choices").GetInt32(),
@@ -169,7 +170,7 @@ public sealed class AirlineSwitchRoutesTests
     {
         using var ui = new UiThread();
         using var folder = new BrowserFolder();
-        await using var host = await Host.Start(new PumpedSource(), folder: folder.Folder, post: ui.Post, bookPage: "airline-changed", booksForMe: true);
+        await using var host = await Host.Start(new PumpedSource(), folder: folder.Folder, post: ui.Post, quick: true, bookPage: "airline-changed", booksForMe: true);
         var view = await ReadAll(host);
         // The changed page was left for the route list: the flights and the airlines are read.
         Assert.Equal((2, "Example Air"), (view.GetProperty("flights").GetArrayLength(), Airline(view).GetProperty("name").GetString()));
@@ -183,7 +184,7 @@ public sealed class AirlineSwitchRoutesTests
     {
         using var ui = new UiThread();
         using var folder = new BrowserFolder();
-        await using var host = await Host.Start(new PumpedSource(), folder: folder.Folder, post: ui.Post, bookPage: "airlines-changed-after-pick", booksForMe: true);
+        await using var host = await Host.Start(new PumpedSource(), folder: folder.Folder, post: ui.Post, quick: true, bookPage: "airlines-changed-after-pick", booksForMe: true);
         await ReadAll(host);
         Assert.Equal(HttpStatusCode.Accepted, (await Switch(host)).Item1);
         var view = await Until(host, v => SwitchAt(v) == "done" && At(v) == "ready");
@@ -202,7 +203,7 @@ public sealed class AirlineSwitchRoutesTests
     {
         using var ui = new UiThread();
         using var folder = new BrowserFolder();
-        await using var host = await Host.Start(new PumpedSource(), folder: folder.Folder, post: ui.Post, bookPage: mode, booksForMe: true);
+        await using var host = await Host.Start(new PumpedSource(), folder: folder.Folder, post: ui.Post, quick: true, bookPage: mode, booksForMe: true);
         await ReadAll(host);
         Assert.Equal(HttpStatusCode.Accepted, (await Switch(host)).Item1);
         await Until(host, v => SwitchAt(v) == said && At(v) == "ready");
@@ -216,7 +217,7 @@ public sealed class AirlineSwitchRoutesTests
     {
         using var ui = new UiThread();
         using var folder = new BrowserFolder();
-        await using var host = await Host.Start(new PumpedSource(), folder: folder.Folder, post: ui.Post, bookPage: "airlines-unreadable", booksForMe: true);
+        await using var host = await Host.Start(new PumpedSource(), folder: folder.Folder, post: ui.Post, quick: true, bookPage: "airlines-unreadable", booksForMe: true);
         var view = await ReadAll(host);
         Assert.Equal("badCard", Airline(view).GetProperty("why").GetString());
         Assert.False(Airline(view).TryGetProperty("list", out _));

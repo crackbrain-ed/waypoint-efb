@@ -68,7 +68,7 @@ public sealed class AirlineListsWholeWayTests
     {
         using var ui = new UiThread();
         using var folder = new BrowserFolder();
-        await using var host = await Host.Start(new PumpedSource(), folder: folder.Folder, post: ui.Post, bookPage: "two-pages", booksForMe: true);
+        await using var host = await Host.Start(new PumpedSource(), folder: folder.Folder, post: ui.Post, quick: true, bookPage: "two-pages", booksForMe: true);
         var view = await ReadAll(host);
         Assert.Equal(["XAMPLE101", "XAMPLE102", "XAMPLE103"], Callsigns(view));
         Assert.Equal("XEXA", view.GetProperty("from").GetString());
@@ -97,7 +97,7 @@ public sealed class AirlineListsWholeWayTests
     {
         using var ui = new UiThread();
         using var folder = new BrowserFolder();
-        await using var host = await Host.Start(new PumpedSource(), folder: folder.Folder, post: ui.Post, bookPage: mode, booksForMe: true);
+        await using var host = await Host.Start(new PumpedSource(), folder: folder.Folder, post: ui.Post, quick: true, bookPage: mode, booksForMe: true);
         var flight = (await ReadAll(host)).GetProperty("flights")[0];
         await host.Ok("/api/flights", new
         {
@@ -108,7 +108,7 @@ public sealed class AirlineListsWholeWayTests
         JsonElement state = default;
         try { state = await host.Until(s => created == 1 ? host.FakeBooking.Created == 1 : Ask(s).Contains("is open at another airline"), 90); }
         catch (Exception) { Assert.Fail($"{Ask(await host.State())}\n{string.Join('\n', host.Log)}"); }
-        await Task.Delay(1000);
+        await QuickClock.Passes(1);
         Assert.Equal((created, created), (host.FakeBooking.Created, host.FakeBooking.Presses.Count(p => p == "Create Booking")));
         // Checked against the list's airline, and the username is said nowhere.
         Assert.DoesNotContain(host.Log, l => l.Contains("airline not checked"));
@@ -128,7 +128,7 @@ public sealed class AirlineListsWholeWayTests
         using var ui = new UiThread();
         using var folder = new BrowserFolder();
         var clock = new ManualClock();
-        await using var host = await Host.Start(new PumpedSource(), folder: folder.Folder, post: ui.Post, bookPage: "other-airline", booksForMe: true,
+        await using var host = await Host.Start(new PumpedSource(), folder: folder.Folder, post: ui.Post, quick: true, bookPage: "other-airline", booksForMe: true,
             outside: new WayPoint.Core.Outside.OutsideCalls(null, clock, _ => { }));
         var flight = (await ReadAll(host)).GetProperty("flights")[0];
         var id = (await host.Ok("/api/flights", new
@@ -156,7 +156,7 @@ public sealed class AirlineListsWholeWayTests
     {
         using var ui = new UiThread();
         using var folder = new BrowserFolder();
-        await using var host = await Host.Start(new PumpedSource(), folder: folder.Folder, post: ui.Post, bookPage: "changed", booksForMe: true);
+        await using var host = await Host.Start(new PumpedSource(), folder: folder.Folder, post: ui.Post, quick: true, bookPage: "changed", booksForMe: true);
         var view = await ReadAll(host, "unreadable");
         Assert.Empty(view.GetProperty("flights").EnumerateArray());
         Assert.Empty(host.FakeBooking.Presses);
@@ -167,7 +167,7 @@ public sealed class AirlineListsWholeWayTests
     {
         using var ui = new UiThread();
         using var folder = new BrowserFolder();
-        await using var host = await Host.Start(new PumpedSource(), folder: folder.Folder, post: ui.Post, bookPage: "very-long", booksForMe: true);
+        await using var host = await Host.Start(new PumpedSource(), folder: folder.Folder, post: ui.Post, quick: true, bookPage: "very-long", booksForMe: true);
         var view = await ReadAll(host, seconds: 300);
         Assert.Equal((1000, true), (view.GetProperty("flights").GetArrayLength(), view.GetProperty("cut").GetBoolean()));
         await Aircraft(host, view);
@@ -180,7 +180,7 @@ public sealed class AirlineListsWholeWayTests
     {
         using var ui = new UiThread();
         using var folder = new BrowserFolder();
-        await using var host = await Host.Start(new PumpedSource(), folder: folder.Folder, post: ui.Post, bookPage: "no-times", booksForMe: true);
+        await using var host = await Host.Start(new PumpedSource(), folder: folder.Folder, post: ui.Post, quick: true, bookPage: "no-times", booksForMe: true);
         var view = await ReadAll(host);
         Assert.Equal(["XAMPLE101", "XAMPLE101", "XAMPLE102"], Callsigns(view));
         Assert.Equal("XEXA", view.GetProperty("from").GetString());
@@ -197,7 +197,7 @@ public sealed class AirlineListsWholeWayTests
     {
         using var ui = new UiThread();
         using var folder = new BrowserFolder();
-        await using var host = await Host.Start(new PumpedSource(), folder: folder.Folder, post: ui.Post, bookPage: "open-booking", booksForMe: true);
+        await using var host = await Host.Start(new PumpedSource(), folder: folder.Folder, post: ui.Post, quick: true, bookPage: "open-booking", booksForMe: true);
         var view = await ReadAll(host);
         Assert.Equal(2, view.GetProperty("flights").GetArrayLength());
         Assert.Equal(JsonValueKind.Null, view.GetProperty("from").ValueKind);
@@ -221,7 +221,7 @@ public sealed class AirlineListsWholeWayTests
     {
         using var ui = new UiThread();
         using var folder = new BrowserFolder();
-        await using var host = await Host.Start(new PumpedSource(), folder: folder.Folder, post: ui.Post, bookPage: "no-from", booksForMe: true);
+        await using var host = await Host.Start(new PumpedSource(), folder: folder.Folder, post: ui.Post, quick: true, bookPage: "no-from", booksForMe: true);
         var view = await ReadAll(host);
         Assert.Equal(["XAMPLE101", "XAMPLE102"], Callsigns(view));
         Assert.All(view.GetProperty("flights").EnumerateArray(), f => Assert.False(f.TryGetProperty("from", out var v) && v.ValueKind != JsonValueKind.Null));

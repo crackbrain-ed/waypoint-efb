@@ -15,7 +15,8 @@ namespace WayPoint.App;
 /// server, so they carry no PIN token. They start with the first use and record every element clicked.
 /// </summary>
 /// <param name="made">Told the booking's number and time when a booking is submitted.</param>
-public sealed class FakeBookingPages(string folder, string mode, Func<DateTimeOffset> now, Action<string, DateTimeOffset> made) : IAsyncDisposable
+/// <param name="faster">How many times faster the pages' own timers run, for a test whose window runs as much faster.</param>
+public sealed class FakeBookingPages(string folder, string mode, Func<DateTimeOffset> now, Action<string, DateTimeOffset> made, double faster = 1) : IAsyncDisposable
 {
     public static readonly string[] Modes = ["ok", "signed-out", "choose-airline", "booked", "elsewhere", "no-flight", "two-flights",
         "no-aircraft", "two-aircraft", "time-jumps", "no-zone", "no-network", "callsign", "other-airline", "not-ready", "refused", "no-button",
@@ -469,6 +470,10 @@ public sealed class FakeBookingPages(string folder, string mode, Func<DateTimeOf
               fetch('/press?name=' + encodeURIComponent(name), { method: 'POST', keepalive: true });
             }, true);
             """;
+        // The waits of the page's scripts, shortened with the clock of the window that looks at it. Only setTimeout is:
+        // a page that uses setInterval, requestAnimationFrame or Date.now runs unscaled.
+        if (faster != 1)
+            record = $"(function (wait) {{ window.setTimeout = function (f, ms) {{ return wait(f, ms / {faster.ToString(System.Globalization.CultureInfo.InvariantCulture)}); }}; }})(window.setTimeout.bind(window));\n{record}";
         var html = File.ReadAllText(Path.Combine(folder, file));
         html = html.Replace("{header}", File.ReadAllText(Path.Combine(folder, "header.html")).Replace("{pilot}", Pilot));
         foreach (var (mark, value) in values) html = html.Replace(mark, value);

@@ -25,7 +25,7 @@ public sealed class JumpseatWholeWayTests
         var folder = new TempFolder();
         try
         {
-            await using var host = await Host.Start(new PumpedSource(), folder: folder, post: ui.Post, bookPage: mode, booksForMe: true);
+            await using var host = await Host.Start(new PumpedSource(), folder: folder, post: ui.Post, quick: true, bookPage: mode, booksForMe: true);
             async Task<JsonElement> Until(string path, Func<JsonElement, bool> done)
             {
                 for (var until = DateTime.UtcNow.AddSeconds(90); ; await Task.Delay(100))
