@@ -43,7 +43,7 @@ async function onPage(name: string, pegasus: PegasusCountdown, options: Options 
 
 const titles: [PegasusCountdown['step'], string][] = [
   ['continue', "Passing Pegasus's notice"], ['refresh', 'Refreshing your bookings in Pegasus'],
-  ['next', 'Opening your booking in Pegasus'], ['start', 'Starting your flight in Pegasus'],
+  ['next', 'Opening your booking in Pegasus'], ['start', 'Starting your flight in Pegasus'], ['forward', 'Passing an extra page in Pegasus'],
   ['complete', 'Completing your flight in Pegasus'], ['submit', 'Sending your report in Pegasus'],
 ];
 for (const [step, words] of titles) {

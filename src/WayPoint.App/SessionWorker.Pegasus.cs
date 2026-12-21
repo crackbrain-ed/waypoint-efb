@@ -97,7 +97,7 @@ public sealed partial class SessionWorker
         _log?.Invoke($"Pressing {name} in Pegasus.");
         // Every press has a countdown, so every press needs a screen that could have stopped it.
         bool May() => !_stop.IsCancellationRequested && !made.Token.IsCancellationRequested && ScreenSeen();
-        var control = PegasusHandling.ControlOf(made.Step);
+        var control = PegasusHandling.ControlOf(made.Step, made.Seen);
         PressAnswer answer;
         try
         {
@@ -171,6 +171,7 @@ public sealed partial class SessionWorker
             _log?.Invoke($"Opening Pegasus failed: {e.GetType().Name}");
             result = FrontResult.Failed;
         }
+        if (result == FrontResult.Hidden) _log?.Invoke("Opening Pegasus: it runs with its window hidden, nothing started.");
         // A cancel committed during the action answers as no flight, not as a success.
         return await Command((s, _) => !s.HoldsFlight(id) ? CommandResult.NoFlight : result switch
         {

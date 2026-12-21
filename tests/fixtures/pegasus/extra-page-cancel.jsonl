@@ -1,0 +1,23 @@
+{"at": 0, "window": "notice"}
+{"at": 60, "line": "Flight Phase: CockpitPreparation"}
+{"at": 150, "line": "Flight Phase: Pushback"}
+{"at": 189, "line": "Flight Phase: TaxiOut"}
+{"at": 440, "line": "Flight Phase: Takeoff"}
+{"at": 471, "line": "Flight Phase: Climb"}
+{"at": 1196, "line": "Flight Phase: Cruise"}
+{"at": 1804, "line": "Flight Phase: Descent"}
+{"at": 2481, "line": "Flight Phase: Approach"}
+{"at": 2560, "line": "Flight Phase: Final Approach"}
+{"at": 2620, "line": "Flight Phase: Landing"}
+{"at": 2660, "line": "Flight Phase: TaxiIn"}
+{"at": 2830, "line": "Flight Phase: Shutdown"}
+{"at": 2831, "line": "Flight Phase: Completed"}
+{"at": 2831, "window": "completed"}
+{"on": "continue", "after": 1, "window": "extraCancel"}
+{"on": "refresh", "after": 1, "window": "pilot"}
+{"on": "next", "after": 1, "window": "booking"}
+{"on": "start", "after": 1, "line": "Telemetry recording started for booking #900001"}
+{"on": "start", "after": 1, "window": "flight"}
+{"on": "completeFlight", "after": 1, "window": "summary"}
+{"on": "submit", "after": 0, "line": "Sending PIREP"}
+{"on": "submit", "after": 3, "window": "noFlight"}

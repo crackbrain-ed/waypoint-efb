@@ -13,7 +13,40 @@ public static class PegasusShapes
 
     private static bool Plain(PegasusLook look) => look is { Reach: WindowReach.Open, Question: false };
 
-    private static bool Known(PegasusLook look) => Plain(look) && look.OtherButtons == 0 && look.UnnamedButtons <= Unnamed;
+    private static bool Known(PegasusLook look) => Plain(look) && look.OtherButtons == 0 && look.UnnamedButtons <= Unnamed
+        && look.Control(PegasusControl.Ok) == ControlState.Missing;
+
+    /// <summary>The unnamed buttons the end of a flight may hold: the header's icons and the flight view's own.</summary>
+    private const int UnnamedAtEnd = 12;
+
+    private static bool AllMissingBut(PegasusLook look, PegasusControl control) =>
+        Enum.GetValues<PegasusControl>().All(c => c == control || look.Control(c) == ControlState.Missing);
+
+    /// <summary>
+    /// Pegasus's flight view at the end (integrations.md 29): its line that the flight may now be ended, this flight's
+    /// user line, Cancel and Complete Flight and no other named button. Cancel is never pressed.
+    /// </summary>
+    public static bool EndPage(PegasusLook look) => Plain(look)
+        && look is { MayEnd: true, UserLine: BookingMatch.Same, Cancels: 1, OtherButtons: 0, StepButtons: <= 4, NoFlight: false, TextFields: 0 }
+        && look.UnnamedButtons <= UnnamedAtEnd && look.Control(PegasusControl.CompleteFlight) == ControlState.Enabled
+        && AllMissingBut(look, PegasusControl.CompleteFlight);
+
+    /// <summary>The words of a plain forward button, in the order they are looked for.</summary>
+    public static readonly PegasusControl[] Forwards = [PegasusControl.Next, PegasusControl.Continue, PegasusControl.Ok];
+
+    /// <summary>
+    /// A page wayPoint does not know whose only button, outside the header, is one plain forward button (Next, Continue
+    /// or OK), with no field, no Cancel, no question and nothing that names another flight. Null for every other page.
+    /// </summary>
+    public static PegasusControl? ForwardOf(PegasusLook? look)
+    {
+        if (look is null || !Plain(look) || look is not { Buttons: 1, Cancels: 0, OtherButtons: 0, StepButtons: 0, TextFields: 0 }
+            || look.View == PegasusView.Select
+            || look.UserLine == BookingMatch.Differs || look.BookingFields == BookingMatch.Differs || look.Listed == BookingMatch.Differs)
+            return null;
+        var shown = Forwards.Where(c => look.Control(c) == ControlState.Enabled).ToList();
+        return shown is [var one] && AllMissingBut(look, one) ? one : null;
+    }
 
     public static bool CompletePage(PegasusLook look) => Known(look) && look.Control(PegasusControl.CompleteFlight) == ControlState.Enabled
         && look.Control(PegasusControl.Submit) == ControlState.Missing && look.Cancels == 1 && !look.NoFlight;
@@ -58,7 +91,7 @@ public static class PegasusShapes
     private static readonly string[] Keys =
     [
         "reach", "view", .. Enum.GetValues<PegasusControl>().Select(Camel), "noFlight", "noBookings", "question", "other", "unnamed",
-        "cancels", "fields", "empty", "loggedOut", "steps", "line", "booking", "listed",
+        "cancels", "fields", "empty", "loggedOut", "steps", "line", "booking", "listed", "mayEnd", "buttons",
     ];
 
     private static readonly HashSet<string> Values =
@@ -86,6 +119,7 @@ public static class PegasusShapes
             YesNo(look.NoFlight), YesNo(look.NoBookings), YesNo(look.Question), Count(look.OtherButtons), Count(look.UnnamedButtons),
             Count(look.Cancels), Count(look.TextFields), look.FieldEmpty is { } empty ? YesNo(empty) : "none", YesNo(look.NotLoggedIn),
             Count(look.StepButtons), Camel(look.UserLine.ToString()), Camel(look.BookingFields.ToString()), Camel(look.Listed.ToString()),
+            YesNo(look.MayEnd), Count(look.Buttons),
         ]);
         return string.Join(' ', Keys.Zip(values, (k, v) => $"{k}={v}"));
     }
@@ -114,7 +148,7 @@ public static class PegasusShapes
         {
             look.Reach, string.Join(',', Enum.GetValues<PegasusControl>().Select(look.Control)), look.NoFlight, look.NoBookings,
             look.Question, look.OtherButtons, look.UnnamedButtons, look.Cancels, look.TextFields, look.FieldEmpty,
-            look.View, look.NotLoggedIn, look.StepButtons, look.UserLine, look.BookingFields, look.Listed,
+            look.View, look.NotLoggedIn, look.StepButtons, look.UserLine, look.BookingFields, look.Listed, look.MayEnd, look.Buttons,
         });
         return look with { Shape = Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(text))) };
     }
