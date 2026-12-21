@@ -89,6 +89,6 @@ export function hereRow({ ready, unsure, here, live, landed, opened, simOff, aft
   const offer = ready && live && live !== here ? { icao: live, source: 'sim' as const } : null;
   const field = (ready && opened) || (opened && !unsure && (after === 'notOffered' || after === 'refused'));
   const opener = offer ? 'Another airport' : ready && !live ? 'Jumpseat to another airport' : null;
-  const cantTell = ready && field && !live ? (simOff ? 'MSFS is not running yet.' : "wayPoint can't tell where your aircraft stands.") : null;
+  const cantTell = field && !live ? (simOff ? 'MSFS is not running yet.' : "wayPoint can't tell where your aircraft stands.") : null;
   return { offer, field, opener, cantTell, landed: ready && !live && landed && landed !== here ? landed : null };
 }

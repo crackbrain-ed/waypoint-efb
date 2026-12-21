@@ -174,11 +174,48 @@ test("the row's decisions", () => {
   assert.equal(hereRow({ ...base, live: 'XEXB', opened: true }).cantTell, null);
   // At the same airport, nothing.
   assert.deepEqual(hereRow({ ...base, live: 'XEXA' }), shut);
-  // Not read yet, or a jumpseat at work: nothing of this.
+  // Not read yet, or a jumpseat at work: nothing of this, and no can't-tell even when the field was opened before.
   assert.deepEqual(hereRow({ ...base, ready: false }), shut);
-  // Another airport after vAMSYS did not take the jumpseat.
-  assert.equal(hereRow({ ...base, ready: false, opened: true, after: 'refused' }).field, true);
-  assert.equal(hereRow({ ...base, ready: false, unsure: true, opened: true, after: 'refused' }).field, false);
+  assert.deepEqual(hereRow({ ...base, ready: false, opened: true, landed: 'XEXB' }), shut);
+  assert.deepEqual(hereRow({ ...base, ready: false, opened: true, after: 'working' }), shut);
+  // Another airport after vAMSYS did not take the jumpseat: the field, and why no airport is offered.
+  for (const after of ['refused', 'notOffered'] as const) {
+    assert.deepEqual(hereRow({ ...base, ready: false, opened: true, after }), { ...shut, field: true, cantTell: 'MSFS is not running yet.' });
+    assert.equal(hereRow({ ...base, ready: false, opened: true, after, live: 'XEXB' }).cantTell, null);
+    assert.deepEqual(hereRow({ ...base, ready: false, unsure: true, opened: true, after }), shut);
+  }
+});
+
+test("after a jumpseat vAMSYS did not take, Another airport with no position says why no airport is offered", async () => {
+  for (const at of ['refused', 'notOffered'] as const) {
+    for (const [sim, why] of [[{ state: 'off' }, 'MSFS is not running yet.'], [{}, "wayPoint can't tell where your aircraft stands."]] as const) {
+      const { page } = await fly(said(at), { from: null, sim });
+      page.click(page.button('Another airport'));
+      assert.equal((page.find('#fly-jumpseat') as HTMLInputElement).value, '', at);
+      assert.equal(page.text('#fly-jumpseat-note'), why, at);
+      page.unmount();
+    }
+  }
+});
+
+test('the lists read again shut the field: it does not come back with the airport typed before', async () => {
+  let held: AirlineLists = { ...ready, version: 'one' };
+  const { page, snapshot } = await fly(undefined, { from: null, held: () => held });
+  page.click(page.button('Jumpseat to another airport'));
+  type(page, '#fly-jumpseat', 'XEXD');
+  press(page, '#fly-jumpseat', 'Enter');
+  assert.ok(presses(page).includes('Jumpseat to XEXD'));
+  for (const [version, at] of [['two', 'reading'], ['three', 'ready']] as const) {
+    held = { ...ready, version, at };
+    act(() => page.update({ ...structuredClone(snapshot), lists: { version, at: null } }));
+    await act(async () => {});
+  }
+  assert.equal(page.all('#fly-jumpseat').length, 0);
+  assert.deepEqual(presses(page), ['Jumpseat to another airport']);
+  page.click(page.button('Jumpseat to another airport'));
+  assert.equal((page.find('#fly-jumpseat') as HTMLInputElement).value, '');
+  assert.equal((page.button('Jumpseat') as HTMLButtonElement).disabled, true);
+  page.unmount();
 });
 
 const states: Record<JumpseatAt, [words: string, presses: string[]]> = {

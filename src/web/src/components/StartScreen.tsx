@@ -280,6 +280,9 @@ function HereRow({ fly, snapshot }: { fly: Fly; snapshot: Snapshot }) {
   // The press starts from the airport of the list itself: without one the list is read again first.
   const ready = fly.at === 'ready' && !!listFrom && !openBooking && jumpseatOver(jumpseat);
   const unsure = fly.at === 'ready' && (!listFrom || !!openBooking);
+  // The lists read again, or the row no longer ready: the field shuts, so it never comes back with an old airport.
+  useEffect(() => { if (!ready) shut(); }, [ready]);
+  useEffect(() => { if (at !== 'ready') shut(); }, [at]);
   const landedAt = fly.offered?.source === 'lastFlight' ? fly.offered.icao : null;
   const { offer, field, opener, cantTell, landed } = hereRow({
     ready, unsure, here, live: simAirport(snapshot), landed: landedAt, opened: other, simOff: snapshot.sim.state === 'off', after: jumpseat?.at ?? null,
