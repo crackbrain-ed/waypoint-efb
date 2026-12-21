@@ -739,6 +739,8 @@ export interface StartOffer {
   airframes?: Airframe[];
   /** The airport wayPoint would fill in as From; null when it knows none. */
   from?: { icao: string; source: 'sim' | 'lastFlight' } | null;
+  /** Every airport near the aircraft standing in the running sim, by code; from is one of them only when it is alone. */
+  near?: string[];
   scan: 'looking' | 'read' | 'notFound' | 'cantTell';
   aircraft: OfferedAircraft[];
   /** The SimBrief types wayPoint can list. */

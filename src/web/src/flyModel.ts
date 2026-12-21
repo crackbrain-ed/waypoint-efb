@@ -27,10 +27,14 @@ export function durationWords(text: string | null): string | null {
  * is not in its menu. Null in every other case.
  */
 export function simAirport(snapshot: Snapshot): string | null {
-  const { sim, offer } = snapshot;
-  const known = (sim.state === 'running' || sim.state === 'paused') && sim.flightLoaded && !sim.mainMenu;
-  return known && offer?.from?.source === 'sim' ? offer.from.icao : null;
+  return simTells(snapshot) && snapshot.offer?.from?.source === 'sim' ? snapshot.offer.from.icao : null;
 }
+
+/** MSFS is linked, a flight is loaded in it and it is not in its menu: only then does it say where the aircraft is. */
+export const simTells = ({ sim }: Snapshot) => (sim.state === 'running' || sim.state === 'paused') && sim.flightLoaded && !sim.mainMenu;
+
+/** Every airport near the aircraft in MSFS, while that is really known; empty in every other case. Several are not guessed between. */
+export const simNear = (snapshot: Snapshot): string[] => (simTells(snapshot) ? snapshot.offer?.near ?? [] : []);
 
 /** When the airline's site was read, and that it may be old after half a day. */
 export function readWords(readAt: string, now: string): { words: string; old: boolean } {
@@ -115,9 +119,12 @@ export function planMeta(plan: MadePlan, now: string): string {
   return [`Made ${day}${clock(plan.madeAt)}Z`, aircraft || null].filter(Boolean).join(' · ');
 }
 
-/** The plan leaves from another airport than the aircraft's, as far as that is known. */
-export function planElsewhere(plan: MadePlan, from: { icao: string; source: 'sim' | 'lastFlight' } | null | undefined): string | null {
-  if (!from || from.icao === plan.from) return null;
+/**
+ * The plan leaves from another airport than the aircraft's, as far as that is known. An airport near the aircraft in the
+ * running sim (simNear) is where it may stand: no mismatch.
+ */
+export function planElsewhere(plan: MadePlan, from: { icao: string; source: 'sim' | 'lastFlight' } | null | undefined, near: string[] = []): string | null {
+  if (!from || from.icao === plan.from || near.includes(plan.from)) return null;
   return from.source === 'sim' ? `It departs ${plan.from}. Your aircraft stands at ${from.icao}.` : `It departs ${plan.from}. You landed last at ${from.icao}.`;
 }
 
