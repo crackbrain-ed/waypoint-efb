@@ -574,3 +574,9 @@ button.ol-chip--step { cursor: pointer; }
 }
 /* between the phone and 700 px the rail takes its part: Charts is its icon there, with its name for a screen reader */
 @media (min-width: 601px) and (max-width: 700px) { .wp-flight-header__id > .wp-button > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } }
+/* the phone: the ask takes the row of the bar, between the page and the tab bar, so it covers none of the values; the
+   page ends over it and scrolls on its own. It stops a little under half the screen and its words scroll inside. */
+@media (max-width: 600px) {
+  .wp-app > .ol-ask { position: static; grid-area: bar; width: auto; max-height: 45dvh; margin: var(--space-2); }
+  .ol-page[data-ask] { padding-bottom: 0; }
+}
