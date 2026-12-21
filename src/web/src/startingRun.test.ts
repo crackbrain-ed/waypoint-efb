@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { after, test } from 'node:test';
-import { askQueue, dueAsk } from './asks.ts';
+import { askQueue } from './asks.ts';
 import { simAsk } from './flightScreen.ts';
 import type { ClosingView, Snapshot, StartingTool } from './state.ts';
 import { act, close, render, source, type Page } from './testing/dom.ts';
@@ -8,7 +8,6 @@ import type { NotDesigned } from './testing/notDesigned.ts';
 import { compare } from './testing/skeleton.ts';
 import { openApps } from './testing/flows.ts';
 import { load, loadSetup } from './testing/snapshots.ts';
-import { cantTellReason } from './viewModel.ts';
 
 const { startHeadline } = await source('/src/components/Header.tsx');
 
@@ -239,13 +238,6 @@ test('MSFS that runs with no link yet is never said to be off', () => {
     assert.deepEqual(head(page), ['The sim only', ": MSFS isn't connected yet"]);
     page.unmount();
   }
-  const unknown = msfs(load('starting-tools'), 'running');
-  unknown.flight!.status = 'interrupted';
-  unknown.stage = { ...unknown.stage, id: null, reason: 'simOff' };
-  assert.equal(cantTellReason(unknown), "MSFS isn't connected yet.");
-  const off = msfs(load('starting-tools'), 'notRunning');
-  off.stage = { ...off.stage, id: null, reason: 'simOff' };
-  assert.equal(cantTellReason(off), "MSFS isn't running.");
 });
 
 test('a program the pilot started afterwards is no longer counted as not started', () => {

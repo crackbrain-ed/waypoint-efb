@@ -53,6 +53,8 @@ No whole flight has been confirmed on the real sites yet. Confirmed there: wayPo
 
 **New in 1.0.9 and not tried on a real flight yet:** the new flight page, the briefs with the forecast and the warnings, the weather from Active Sky, and the approach view with a real landing. All were tried with the example flight.
 
+**New in 1.0.10 and not tried for real yet:** closing an app that runs as administrator, such as Active Sky, with the one Windows prompt; the Pegasus fixes on a real flight; and switching the vAMSYS airline with several real airlines.
+
 ## Requirements
 
 - Windows 10 or 11, x64.

@@ -21,6 +21,8 @@ public sealed partial class SessionWorker
     private readonly long _handlingFrom;
     /// <summary>What was last logged of why nothing is pressed, and for which flight.</summary>
     private (string? FlightId, string Why)? _pegasusWhy;
+    /// <summary>The shape of the look last logged, and for which flight.</summary>
+    private (string? FlightId, string Shape)? _pegasusShape;
 
     /// <summary>Whether somebody could see a countdown and stop it: a connected page that is not locked.</summary>
     public Func<bool> ScreenSeen { get; set; } = () => false;
@@ -95,7 +97,7 @@ public sealed partial class SessionWorker
         _log?.Invoke($"Pressing {name} in Pegasus.");
         // Every press has a countdown, so every press needs a screen that could have stopped it.
         bool May() => !_stop.IsCancellationRequested && !made.Token.IsCancellationRequested && ScreenSeen();
-        var control = PegasusHandling.ControlOf(made.Step);
+        var control = PegasusHandling.ControlOf(made.Step, made.Seen);
         PressAnswer answer;
         try
         {
@@ -120,9 +122,16 @@ public sealed partial class SessionWorker
     /// <summary>One line when the reason changes; the words are fixed and hold nothing of the window.</summary>
     private void LogWhy(FlightSession session)
     {
-        if (session.PegasusWhy() is not { } why || _pegasusWhy == (session.FlightId, why)) return;
-        _pegasusWhy = (session.FlightId, why);
-        _log?.Invoke($"Pegasus: {why}");
+        if (session.PegasusWhy() is not { } why) return;
+        if (_pegasusWhy != (session.FlightId, why))
+        {
+            _pegasusWhy = (session.FlightId, why);
+            _log?.Invoke($"Pegasus: {why}");
+        }
+        // The page that held it, in states and counts only; a shape already written is not written again.
+        if (session.PegasusLastLook() is not { Shape: { } shape } look || _pegasusShape == (session.FlightId, shape)) return;
+        _pegasusShape = (session.FlightId, shape);
+        _log?.Invoke($"{PegasusShapes.LookLine}{PegasusShapes.Describe(look)}");
     }
 
     private async Task<PegasusLook> Look(HandlingParts parts, string? executable, PegasusFlight? flight)
@@ -162,11 +171,14 @@ public sealed partial class SessionWorker
             _log?.Invoke($"Opening Pegasus failed: {e.GetType().Name}");
             result = FrontResult.Failed;
         }
+        if (result == FrontResult.Hidden) _log?.Invoke("Opening Pegasus: it runs with its window hidden, nothing started.");
         // A cancel committed during the action answers as no flight, not as a success.
         return await Command((s, _) => !s.HoldsFlight(id) ? CommandResult.NoFlight : result switch
         {
             FrontResult.NotFound => CommandResult.ToolNotFound,
             FrontResult.Failed => CommandResult.ToolNotStarted,
+            // Running with its window in the tray: nothing was started or shown, and the pilot opens it there.
+            FrontResult.Hidden => CommandResult.ToolHidden,
             _ => CommandResult.Ok,
         });
     }

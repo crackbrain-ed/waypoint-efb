@@ -346,6 +346,7 @@ example
 exe
 exit
 expected
+extra
 facility
 fact
 failed
@@ -392,6 +393,7 @@ follows
 for
 forecast
 form
+forward
 found
 free
 freezing
@@ -442,6 +444,7 @@ held
 hello
 here
 hex
+hidden
 history
 holds
 host
@@ -646,6 +649,7 @@ over
 own
 packages
 page
+page's
 pages
 params
 parked
@@ -825,6 +829,7 @@ sim
 sim's
 simbrief
 since
+single
 sink
 sinking
 site
@@ -954,6 +959,7 @@ units
 unknown
 unless
 unlocked
+unnamed
 unpaused
 unproven
 unreachable
@@ -967,6 +973,7 @@ update
 updated
 updates
 usable
+usage
 use
 used
 uses

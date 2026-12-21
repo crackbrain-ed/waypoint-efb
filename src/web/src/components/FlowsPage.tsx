@@ -16,7 +16,7 @@ import { useSetup, type SetupCalls } from './FirstRun.tsx';
 import { StartHeader } from './Header.tsx';
 import { FindHelp } from './FindHelp.tsx';
 import { Icon } from './Icon.tsx';
-import { NavRail, PlacesContext } from './NavRail.tsx';
+import { NavRail, PlacesContext, type OpenOnArrival } from './NavRail.tsx';
 import { ScenarioSwitches } from './ScenarioSwitches.tsx';
 import { Reading, Status } from './Reading.tsx';
 import { SwapSheet } from './SwapSheet.tsx';
@@ -64,8 +64,10 @@ function switchPost(line: FlowLine): SetupPost {
   return ['apps/app', { id: line.id, on }];
 }
 
-export function FlowsPage({ snapshot, lost, draft, change, checkSessions, signIn, plan, appChoices, browseApp, ...calls }: SetupCalls & AppCalls & {
+export function FlowsPage({ snapshot, lost, draft, change, checkSessions, signIn, plan, appChoices, browseApp, opening, onOpened, ...calls }: SetupCalls & AppCalls & {
   snapshot: Snapshot; lost: boolean; draft: StartDraft; change: (next: (now: StartDraft) => StartDraft) => void;
+  /** A sheet to open once the page has read its view: a press elsewhere that leads straight to it. */
+  opening?: OpenOnArrival | null; onOpened?: () => void;
   checkSessions: () => Promise<void>; signIn: (site: SessionSite) => Promise<void>; plan: (flightId: string, what: PlanPost) => Promise<void>;
 }) {
   const go = useContext(PlacesContext);
@@ -73,6 +75,8 @@ export function FlowsPage({ snapshot, lost, draft, change, checkSessions, signIn
   const [refusal, setRefusal] = useState<string | null>(null);
   const [adding, setAdding] = useState(false);
   const [account, setAccount] = useState<Account>('simbrief');
+  // Opened to replace a key Flightradar24 refused: the field for a new one shows, with the key saved.
+  const [replaceKey, setReplaceKey] = useState(false);
   const app = useRef<HTMLDivElement>(null);
   const { popups, sheet, openSheet, closeSheet } = usePopups(app, adding, false, { pinned: false, hide: () => {} });
   const appsFrom = useRef<HTMLElement | null>(null);
@@ -115,12 +119,20 @@ export function FlowsPage({ snapshot, lost, draft, change, checkSessions, signIn
     setRefusal(null);
     signIn(site).catch((e: Error) => setRefusal(e.message));
   };
-  const openAccount = (which: Account, from: HTMLElement) => {
+  const openAccount = (which: Account, from: HTMLElement, replace = false) => {
     setAccount(which);
+    setReplaceKey(replace);
     openSheet('account', from);
     // A look, in the background, whether the pilot is still signed in there.
     checkSessions().catch(() => {});
   };
+  // Arrived from the flight's header: Flightradar24's sheet at once, the focus back on Flows in the rail when it closes.
+  useEffect(() => {
+    if (opening !== 'fr24Key' || !view) return;
+    onOpened?.();
+    const from = document.querySelector<HTMLElement>('.wp-nav-rail__item[aria-current="page"]') ?? document.body;
+    openAccount('fr24', from, true);
+  });
   const openApps = (from: HTMLElement) => {
     appsFrom.current = from;
     openSheet('apps', from);
@@ -250,7 +262,7 @@ export function FlowsPage({ snapshot, lost, draft, change, checkSessions, signIn
           </div>
         </main>
         {view && sheet === 'account' && (
-          <AccountSheet account={account} view={view} busy={busy} sessions={snapshot.sessions} signIn={sign} track={track} onClose={closeSheet}
+          <AccountSheet account={account} replaceKey={replaceKey} view={view} busy={busy} sessions={snapshot.sessions} signIn={sign} track={track} onClose={closeSheet}
             behind={!!question} send={send} airline={snapshot.lists ? snapshot.lists.airline ?? null : undefined} chooseAirline={() => void listCalls.choose().catch(() => {})}
             switchAirline={listCalls.switchAirline && ((id, name) => void listCalls.switchAirline!(id, name).catch(() => {}))} airlineBusy={snapshot.lists?.at === 'reading'}
             set={(step, on) => void send(step, { on })}

@@ -10,8 +10,8 @@ public static class AdsbLol
     public const string Attribution = "Data: adsb.lol (ODbL)";
 }
 
-/// <summary>The real client for the free source: no key, no redirect, a generic user agent.</summary>
-public sealed class HttpAdsbLolSource(HttpClient http, string version, TimeProvider? clock = null) : IAdsbLolSource
+/// <summary>The real client for the free source: no key, no redirect, a generic user agent. A refused or unread answer is logged by its status alone.</summary>
+public sealed class HttpAdsbLolSource(HttpClient http, string version, TimeProvider? clock = null, Action<string>? log = null) : IAdsbLolSource
 {
     private const string Host = "https://api.adsb.lol";
 
@@ -24,7 +24,7 @@ public sealed class HttpAdsbLolSource(HttpClient http, string version, TimeProvi
     {
         var body = JsonSerializer.Serialize(new { planes = new[] { lat is { } la && lng is { } lo ? (object)new { callsign, lat = la, lng = lo } : new { callsign } } });
         var read = await RealHttp.Send(http, _clock, Timeout, MaxBytes, () => Request(HttpMethod.Post, "/api/0/routeset",
-            new StringContent(body, Encoding.UTF8, "application/json")), t => AdsbLolDocument.Route(t, callsign), ct, keyed: false);
+            new StringContent(body, Encoding.UTF8, "application/json")), t => AdsbLolDocument.Route(t, callsign), ct, keyed: false, "adsb.lol route", log);
         return read switch
         {
             RealRead<RealRoute>.Got g => new RealRead<RealRoute?>.Got(g.Value.Origin is null ? null : g.Value, g.ReceivedAt),
@@ -37,7 +37,7 @@ public sealed class HttpAdsbLolSource(HttpClient http, string version, TimeProvi
     {
         var read = await RealHttp.Send<Box<AdsbLive>>(http, _clock, Timeout, MaxBytes,
             () => Request(HttpMethod.Get, "/v2/callsign/" + Uri.EscapeDataString(callsign)),
-            t => AdsbLolDocument.TryLive(t, out var live) ? new Box<AdsbLive>(live) : null, ct, keyed: false);
+            t => AdsbLolDocument.TryLive(t, out var live) ? new Box<AdsbLive>(live) : null, ct, keyed: false, "adsb.lol live", log);
         return read switch
         {
             RealRead<Box<AdsbLive>>.Got g => new RealRead<AdsbLive?>.Got(g.Value.Value, g.ReceivedAt),
@@ -48,7 +48,7 @@ public sealed class HttpAdsbLolSource(HttpClient http, string version, TimeProvi
 
     public Task<RealRead<IReadOnlyList<RealTrackPoint>>> RecentTraceAsync(string hex, CancellationToken ct) =>
         RealHttp.Send(http, _clock, Timeout, MaxBytes, () => Request(HttpMethod.Get, $"/data/traces/{Uri.EscapeDataString(hex)}/recent"),
-            AdsbLolDocument.Trace, ct, keyed: false);
+            AdsbLolDocument.Trace, ct, keyed: false, "adsb.lol trace", log);
 
     private HttpRequestMessage Request(HttpMethod method, string path, HttpContent? content = null)
     {

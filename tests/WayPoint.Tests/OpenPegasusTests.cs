@@ -19,6 +19,12 @@ public sealed class OpenPegasusTests
         var (refused, body) = await run.Host.Post($"/api/flights/{flown.Id}/pegasus/open");
         Assert.Equal((HttpStatusCode.Conflict, "tool-not-found"), (refused, body.Code()));
 
+        // Running with its window in the tray: the pilot hears where to open it, and nothing is started.
+        run.Host.Front.Result = FrontResult.Hidden;
+        var (hidden, hiddenBody) = await run.Host.Post($"/api/flights/{flown.Id}/pegasus/open");
+        Assert.Equal((HttpStatusCode.Conflict, "tool-hidden"), (hidden, hiddenBody.Code()));
+        Assert.Contains("Pegasus's window is hidden: open it from its tray icon.", hiddenBody.ToString());
+
         run.Host.Front.Result = FrontResult.Failed;
         var (failed, failedBody) = await run.Host.Post($"/api/flights/{flown.Id}/pegasus/open");
         Assert.Equal((HttpStatusCode.Conflict, "tool-not-started"), (failed, failedBody.Code()));

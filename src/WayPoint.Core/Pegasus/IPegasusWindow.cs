@@ -1,7 +1,7 @@
 namespace WayPoint.Core.Pegasus;
 
 /// <summary>The only things wayPoint may ever press in Pegasus. The list is closed.</summary>
-public enum PegasusControl { Refresh, Start, CompleteFlight, Submit, Continue, Next }
+public enum PegasusControl { Refresh, Start, CompleteFlight, Submit, Continue, Next, Ok }
 
 /// <summary>Which page of Pegasus's window shows, told by its structure.</summary>
 public enum PegasusView { None, Notice, Select, Pilot, Booking, Other }
@@ -48,6 +48,11 @@ public sealed record PegasusLook(WindowReach Reach)
     public BookingMatch BookingFields { get; init; }
     /// <summary>Whether the one booking that the select page lists is this flight's.</summary>
     public BookingMatch Listed { get; init; }
+
+    /// <summary>Pegasus's own line that the flight may now be ended stands in the window.</summary>
+    public bool MayEnd { get; init; }
+    /// <summary>Every button outside the header, of any kind, known or not.</summary>
+    public int Buttons { get; init; }
 
     /// <summary>Opaque: the process start and the window.</summary>
     public string? Window { get; init; }

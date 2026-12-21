@@ -238,9 +238,10 @@ button.ol-chip:hover { background: var(--color-surface-raised); }
 .ol-step__now { color: var(--color-text); }
 .ol-step__next b { margin-right: var(--space-1); color: var(--color-text-faint); font-size: var(--type-caption-size); font-weight: var(--weight-medium); letter-spacing: var(--tracking-wide); text-transform: uppercase; }
 .ol-tools { flex: 1; margin: 0; padding: var(--space-2) var(--space-2) 0 0; list-style: none; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-1) var(--space-5); font-size: var(--type-label-size); line-height: var(--type-label-leading); }
-.ol-tools li { display: flex; align-items: center; gap: var(--space-2); color: var(--color-text-muted); }
-.ol-tools b { color: var(--color-text); font-weight: var(--weight-medium); }
-.ol-tools span { margin-left: auto; white-space: nowrap; }
+/* a state too long for the row goes under the name, at the right, and wraps there: the name is never squeezed */
+.ol-tools li { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); color: var(--color-text-muted); }
+.ol-tools b { max-width: calc(100% - var(--icon-size-sm) - var(--space-2)); color: var(--color-text); font-weight: var(--weight-medium); }
+.ol-tools span { margin-left: auto; text-align: right; }
 .ol-tools .wp-icon { flex: none; width: var(--icon-size-sm); height: var(--icon-size-sm); }
 .ol-tools li[data-status="ok"] .wp-icon { color: var(--color-status-ok-fg); }
 .ol-tools li[data-status="running"] .wp-icon { color: var(--color-accent-text); }
@@ -559,7 +560,10 @@ button.ol-chip--step { cursor: pointer; }
   .ol-tk__again { display: none; }
   .ol-net { min-height: var(--hit-min); }
   .ol-step__ask .ol-ask__actions { margin-left: 0; }
-  .ol-step__ask .wp-anchor > .wp-menu[data-align="end"] { left: 0; right: auto; }
+  /* Other ways opens from the start of the ask's line, not from its button: at the right of the line the menu ran past the screen */
+  .ol-step__ask { position: relative; }
+  .ol-step__ask .wp-anchor { position: static; }
+  .ol-step__ask .wp-anchor > .wp-menu[data-align="end"] { left: 0; right: auto; max-width: 100%; }
 }
 .ol-chip[data-state="needs"]::before { border-top: var(--border-width-strong) dotted var(--color-text-faint); }
 .ol-ask__title > .wp-icon { margin-right: var(--space-1); vertical-align: text-bottom; }
@@ -575,7 +579,16 @@ button.ol-chip--step { cursor: pointer; }
   .ol-step--tools .ol-values, .ol-tools { flex: none; width: 100%; }
 }
 @media (max-width: 700px) {
-  .ol-more > span:not(.wp-ask__later-count), .ol-net__since { display: none; }
+  .ol-more > span:not(.wp-ask__later-count) { display: none; }
 }
+/* up to a small tablet the network badge leaves out since when the pilot is offline, as on a phone: with the badge's
+   word beside it, Charts ran into More */
+@media (max-width: 900px) { .ol-net__since { display: none; } }
 /* between the phone and 700 px the rail takes its part: Charts is its icon there, with its name for a screen reader */
 @media (min-width: 601px) and (max-width: 700px) { .wp-flight-header__id > .wp-button > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } }
+/* the phone: the ask takes the row of the bar, between the page and the tab bar, so it covers none of the values; the
+   page ends over it and scrolls on its own. It stops a little under half the screen and its words scroll inside. */
+@media (max-width: 600px) {
+  .wp-app > .ol-ask { position: static; grid-area: bar; width: auto; max-height: 45dvh; margin: var(--space-2); }
+  .ol-page[data-ask] { padding-bottom: 0; }
+}

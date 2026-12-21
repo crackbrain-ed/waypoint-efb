@@ -647,8 +647,13 @@ public sealed class VPilotHostTests
             clock.Advance(TimeSpan.FromSeconds(35));
             await run.Host.PollStarting();
         }
-        // The snapshot the page gets can be one turn behind the answer.
-        await Until(async () => await run.Ask("startRest") is { ValueKind: JsonValueKind.Object } ask && Text(ask, "state") == "current");
+        // The last look's answers come after it: a look of the test's own takes them, as the worker's own look on the PC's clock did.
+        await Until(async () =>
+        {
+            await run.Host.StartsAnswered();
+            await run.Host.PollStarting();
+            return await run.Ask("startRest") is { ValueKind: JsonValueKind.Object } ask && Text(ask, "state") == "current";
+        });
         await run.Turns(1);
         await run.Counting("connect");
         Assert.Equal("current", Text(await run.Ask("connect"), "state"));

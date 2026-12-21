@@ -5,13 +5,18 @@ namespace WayPoint.Core.RealWorld;
 /// <summary>The free source's answers read into records. Pure: unreadable text gives null.</summary>
 public static class AdsbLolDocument
 {
-    /// <summary>An <c>airport_codes</c> pair "ORIG-DEST"; <c>plausible:false</c>, "unknown" or a single code is no route (Got(null) upstream).</summary>
+    /// <summary>
+    /// An <c>airport_codes</c> pair "ORIG-DEST"; <c>plausible:false</c>, "unknown", a single code or an empty list is no route
+    /// (Got(null) upstream): an empty list is a readable answer, "no such flight". Text that is not JSON, or a first row that is
+    /// not an object, gives null.
+    /// </summary>
     public static RealRoute? Route(string json, string callsign)
     {
         try
         {
             var root = JsonDocument.Parse(json).RootElement;
-            var row = root.ValueKind == JsonValueKind.Array ? (root.GetArrayLength() > 0 ? root[0] : default) : root;
+            if (root.ValueKind == JsonValueKind.Array && root.GetArrayLength() == 0) return new RealRoute(callsign, null, null);
+            var row = root.ValueKind == JsonValueKind.Array ? root[0] : root;
             if (row.ValueKind != JsonValueKind.Object) return null;
             if (row.TryGetProperty("plausible", out var p) && p.ValueKind == JsonValueKind.False) return new RealRoute(callsign, null, null);
             var codes = Fr24Document.Text(row, "airport_codes");

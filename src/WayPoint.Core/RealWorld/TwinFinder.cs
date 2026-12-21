@@ -26,7 +26,7 @@ public sealed record TwinAsk(string FlightId, string Origin, string Destination,
     double? OriginLat, double? OriginLon, bool RetryUsed = false);
 
 /// <param name="OffAt">The real take-off, from the raw row; null when not known.</param>
-/// <param name="Attribution">Shown under the line whenever the free source was used.</param>
+/// <param name="Attribution">Shown under the line whenever the free source's data is shown; none for a look-up that failed.</param>
 public sealed record TwinFound(TwinRecord Record, DateTimeOffset? OffAt, string? Attribution);
 
 /// <summary>Finds the real flight of a booked route: Flightradar24 with a key, the free source without one.</summary>
@@ -58,7 +58,7 @@ public sealed class TwinFinder(RealWorldCalls calls, IRealStore store, TimeProvi
         if (string.IsNullOrWhiteSpace(ask.Callsign)) return await Save(ask, Record(ask, "adsblol", "cantTell", "noCallsign"), null);
         var callsign = ask.Callsign.Trim().ToUpperInvariant();
         var routed = await calls.AdsbAsync("routeset", (a, c) => a.RouteAsync(callsign, ask.OriginLat, ask.OriginLon, c), ct);
-        if (routed is RealRead<RealRoute?>.NoAnswer no) return await Save(ask, Record(ask, "adsblol", "cantTell", RealWhy.Of(no.Why)), AdsbLol.Attribution);
+        if (routed is RealRead<RealRoute?>.NoAnswer no) return await Save(ask, Record(ask, "adsblol", "cantTell", RealWhy.Of(no.Why)), null);
         var got = (RealRead<RealRoute?>.Got)routed;
         if (got.Value is not { } found || !string.Equals(found.Origin, ask.Origin, StringComparison.OrdinalIgnoreCase) || !string.Equals(found.Destination, ask.Destination, StringComparison.OrdinalIgnoreCase))
             return await Save(ask, Record(ask, "adsblol", "none", null), AdsbLol.Attribution);
@@ -94,7 +94,7 @@ public sealed class TwinFinder(RealWorldCalls calls, IRealStore store, TimeProvi
             return 0;
         });
         if (saved is not RealRead<int>.Got)
-            return new TwinFound(record with { Outcome = "cantTell", Why = "storeUnavailable" }, null, attribution);
+            return new TwinFound(record with { Outcome = "cantTell", Why = "storeUnavailable" }, null, null);
         return new TwinFound(record, raw.FirstOrDefault(r => r.Off is not null)?.Off, attribution);
     }
 }

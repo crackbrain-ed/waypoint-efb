@@ -108,8 +108,10 @@ public sealed record Services(
     /// <param name="source">Stands in for the replay, for a test that holds it back.</param>
     /// <param name="post">Posts to the UI thread; without one wayPoint's own window is not available.</param>
     /// <param name="pages">Stands in for the window host, for a test without a browser.</param>
+    /// <param name="listsClock">The airline lists window's clock, for a test that moves it by hand.</param>
     public static Services Build(AppOptions o, FixtureFlight? fixture, Action<string> log, ISimSource? source = null,
-        Action<Action>? post = null, IPageWindowHost? pages = null, TimeProvider? filingClock = null)
+        Action<Action>? post = null, IPageWindowHost? pages = null, TimeProvider? filingClock = null,
+        TimeProvider? listsClock = null)
     {
         var settings = new JsonSettingsStore(o.DataFolder, log);
         var memory = new AircraftMemoryFile(o.DataFolder, log);
@@ -190,7 +192,7 @@ public sealed record Services(
                 _ => (false, null),
             };
             var window = new PlanWindow(host, TimeProvider.System, PlanPages, log, a => sessions.SeenAirframes(a));
-            var lists = new WayPoint.Core.Booking.Lists.AirlineListWindow(host, TimeProvider.System, BookingPages, log, sim.Clock.GetUtcNow,
+            var lists = new WayPoint.Core.Booking.Lists.AirlineListWindow(host, listsClock ?? TimeProvider.System, BookingPages, log, sim.Clock.GetUtcNow,
                 s => sessions.Seen(SessionSite.Vamsys, s));
             var booking = new BookingWindow(host, TimeProvider.System, BookingPages, log, sim.Clock.GetUtcNow,
                 s => sessions.Seen(SessionSite.Vamsys, s));
@@ -252,8 +254,8 @@ public sealed record Services(
         {
             Profiles = new(new HttpProfileSource(calls.Client(), version, log), o.DataFolder, TimeProvider.System, log, calls),
             Airframes = new(o.DataFolder, log), AirlineAirport = new(o.DataFolder, log), JumpseatPress = new(o.DataFolder, log),
-            Fr24 = new HttpFr24Source(calls.Client(), version),
-            AdsbLol = new HttpAdsbLolSource(calls.Client(), version),
+            Fr24 = new HttpFr24Source(calls.Client(), version, log: log),
+            AdsbLol = new HttpAdsbLolSource(calls.Client(), version, log: log),
             History = network,
             Front = new WindowsAppFront(Tools.ProcessName, starter),
             ClosingRound = elevated.NewRound,

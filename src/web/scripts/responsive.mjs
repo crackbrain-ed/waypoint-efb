@@ -35,6 +35,16 @@ const dispatchSeen = `(() => {
   return r.top >= 0 && r.bottom <= innerHeight ? [] : ['Dispatch is out of sight: ' + Math.round(r.top) + '..' + Math.round(r.bottom) + ' of ' + innerHeight];
 })()`;
 
+// The page has drawn the new width: two frames have passed, the fonts are in, and on Fly the strip with Dispatch is there
+// exactly when the window is 900 px or narrower (the page swaps it on that media query).
+const settled = `(async () => {
+  await document.fonts.ready;
+  await new Promise((ok) => { requestAnimationFrame(() => requestAnimationFrame(ok)); setTimeout(ok, 1000); });
+  const fly = document.querySelector('.fx-content');
+  if (!fly || !fly.querySelector('.fx-strip, .fx-go')) return true;
+  return !!fly.querySelector('.fx-strip') === matchMedia('(max-width: 900px)').matches;
+})()`;
+
 const given = opt('url');
 const program = given ? { url: given, stop: async () => {} } : await startProgram({ exe: opt('exe') });
 const { page, stop } = await startEdge();
@@ -50,9 +60,12 @@ try {
     try { await reach(page); } catch (e) { console.log(`FAIL ${name}: ${e.message}`); failed++; continue; }
     for (const w of widths) {
       await page.size(w, sizes[w] ?? 900, w <= 768);
+      await page.until(settled, `the page at ${w}`);
       const part = Object.keys(inSight).find((p) => name.startsWith(p));
-      if (part) await page.evaluate(`document.querySelector('${inSight[part]}').scrollIntoView({ block: '${part === 'start-order' ? 'start' : 'center'}' })`);
-      await sleep(250);
+      if (part) {
+        await page.evaluate(`document.querySelector('${inSight[part]}').scrollIntoView({ block: '${part === 'start-order' ? 'start' : 'center'}' })`);
+        await page.until(settled, `the page at ${w}`);
+      }
       const problems = [...await page.evaluate(`(${measure})(${phone})`), ...w <= 900 && name.startsWith('fly') ? await page.evaluate(dispatchSeen) : []];
       if (shots) writeFileSync(join(shots, `${name}-${w}x${sizes[w] ?? 900}.png`), await page.shot());
       if (problems.length) {

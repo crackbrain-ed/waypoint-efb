@@ -28,6 +28,16 @@ internal sealed class RuntimeFactAttribute : FactAttribute
     }
 }
 
+/// <summary>
+/// The tests that start the real WebView2 runtime run one at a time, beside the other tests: several at once, each with its own
+/// browser processes, they starve a PC of a few cores and the product's own time limits are run out by the load, not by a fault.
+/// </summary>
+[CollectionDefinition(Name)]
+public sealed class WebView2Tests
+{
+    public const string Name = "WebView2";
+}
+
 internal sealed class RuntimeTheoryAttribute : TheoryAttribute
 {
     public RuntimeTheoryAttribute() => Skip = new RuntimeFactAttribute().Skip;
@@ -112,6 +122,7 @@ internal sealed class LocalPages : IAsyncDisposable
     public ValueTask DisposeAsync() => _web.DisposeAsync();
 }
 
+[Collection(WebView2Tests.Name)]
 public sealed class WebViewPageHostTests : IDisposable
 {
     private const string Eval = "function (command) { return eval(command.js); }";
@@ -259,8 +270,11 @@ public sealed class WebViewPageHostTests : IDisposable
         using var host = Host_();
         var window = (WebViewPageHost.Window)Open(host, pages);
         await Js(window, "window.frames_ = 0; (function f() { frames_++; requestAnimationFrame(f); })(); 1");
-        await Task.Delay(1000);
-        Assert.Contains("visible true", (await Js(window, "document.visibilityState + ' ' + (frames_ > 10)")).Json);
+        // Frames are counted until there are more than ten: a page throttled as hidden runs none at all, a busy PC only runs them later.
+        var seen = "";
+        for (var until = DateTime.UtcNow.AddSeconds(30); !seen.Contains("true") && DateTime.UtcNow < until; await Task.Delay(100))
+            seen = (await Js(window, "document.visibilityState + ' ' + (frames_ > 10)")).Json!;
+        Assert.Contains("visible true", seen);
         Assert.False(_ui.Run(() => window.Visible));
     }
 
@@ -401,19 +415,6 @@ public sealed class WebViewPageHostTests : IDisposable
         Assert.Empty(ends);
     }
 
-    [Fact]
-    public void Without_a_UI_thread_or_with_a_real_host_on_the_fake_source_nothing_opens()
-    {
-        List<PageEnd> ends = [];
-        var request = new PageRequest("Test", new Uri("https://example.invalid/"), new PageRules([new Uri("https://example.invalid")]), Eval);
-        var local = Host_();
-        local.Open(request, ends.Add);
-        new WebViewPageHost(_folder.Path, null, _opener, localOnly: false).Open(request, ends.Add);
-        Assert.Equal([PageEnd.NotAvailable, PageEnd.NotAvailable], ends);
-        Assert.Contains("MAP * ~NOTFOUND, EXCLUDE 127.0.0.1", local.BrowserArguments);
-        Assert.False(Directory.Exists(local.ProfileFolder));
-    }
-
     [RuntimeFact]
     public async Task The_script_clicks_the_one_button_and_nothing_else()
     {
@@ -446,27 +447,6 @@ public sealed class WebViewPageHostTests : IDisposable
         Assert.Equal("[\"one\"]", (await Js(window, "clicks")).Json);
     }
 
-    [Fact]
-    public void A_window_grows_to_its_page_at_its_scale_and_stops_at_nine_tenths_of_the_working_area()
-    {
-        var work = new Rectangle(0, 0, 2000, 1200);
-        var window = new Rectangle(100, 100, 1100, 820);
-        var client = new Size(1084, 781);
-        // A page wider and taller than the window, at 100%: the window takes it whole, frame included, and is centred.
-        var grown = WebViewPageHost.Window.Fitted(window, client, new(1300, 900), 1.0, work);
-        Assert.Equal(new Size(1316, 939), grown.Size);
-        Assert.Equal(new Point((2000 - 1316) / 2, (1200 - 939) / 2), grown.Location);
-        // At 150% a page of 800 by 520 needs 1200 by 780 pixels inside the frame: wider, and no lower than it was.
-        Assert.Equal(new Size(1216, 820), WebViewPageHost.Window.Fitted(window, client, new(800, 520), 1.5, work).Size);
-        // A page far larger stops at 90%.
-        Assert.Equal(new Size(1800, 1080), WebViewPageHost.Window.Fitted(window, client, new(4000, 3000), 1.0, work).Size);
-        // A page that fits leaves the window where it is.
-        Assert.Equal(window, WebViewPageHost.Window.Fitted(window, client, new(1084, 781), 1.0, work));
-        // On a screen smaller than the window it is kept to the screen.
-        var small = new Rectangle(0, 0, 1000, 700);
-        Assert.Equal(new Size(1000, 700), WebViewPageHost.Window.Fitted(window, client, new(1600, 1200), 1.0, small).Size);
-    }
-
     [RuntimeFact]
     public async Task A_shown_window_fits_a_page_larger_than_itself_with_no_scrollbar_and_stops_at_the_cap()
     {
@@ -497,20 +477,6 @@ public sealed class WebViewPageHostTests : IDisposable
         await Task.Delay(300);
         size = _ui.Run(() => form.Size);
         Assert.Equal(new Size(Math.Max(cap.Width, 1100), Math.Max(cap.Height, 820)), new Size(Math.Max(size.Width, 1100), Math.Max(size.Height, 820)));
-    }
-
-    [Fact]
-    public void Google_Apple_and_Facebook_sign_ins_are_known_and_the_notice_names_the_windows_site()
-    {
-        Assert.Equal("Google", EmbeddedSignIn.Refuses(new Uri("https://accounts.google.com/o/oauth2/v2/auth?client_id=x")));
-        Assert.Equal("Apple", EmbeddedSignIn.Refuses(new Uri("https://appleid.apple.com/auth/authorize")));
-        Assert.Equal("Facebook", EmbeddedSignIn.Refuses(new Uri("https://www.facebook.com/login.php")));
-        Assert.Null(EmbeddedSignIn.Refuses(new Uri("https://www.google.com/search?q=x")));
-        Assert.Null(EmbeddedSignIn.Refuses(new Uri("https://vamsys.io/login")));
-        Assert.Equal("vAMSYS", EmbeddedSignIn.Site(new Uri("https://vamsys.io/select")));
-        Assert.Equal("VATSIM", EmbeddedSignIn.Site(new Uri("https://my.vatsim.net/")));
-        Assert.Contains("Sign in with your VATSIM email and password instead.", EmbeddedSignIn.Page("Google", "VATSIM"));
-        Assert.Contains("Back to sign-in", EmbeddedSignIn.Page("Google", "VATSIM"));
     }
 
     [RuntimeFact]
@@ -581,5 +547,61 @@ public sealed class WebViewPageHostTests : IDisposable
         await Js(window, "document.querySelector('.wp-embedded-refusal__open').click(); 1", acts: true);
         await DesktopRig.Until(() => Volatile.Read(ref told) == 1, "the choice was told");
         Assert.Empty(_opener.Clicked);
+    }
+
+    /// <summary>The tests without the real browser: they run beside all others.</summary>
+    public sealed class WithoutBrowser : IDisposable
+    {
+        /// <summary>The class's own data folder, opener and UI thread.</summary>
+        private readonly WebViewPageHostTests _pages = new();
+        public void Dispose() => _pages.Dispose();
+
+        [Fact]
+        public void Without_a_UI_thread_or_with_a_real_host_on_the_fake_source_nothing_opens()
+        {
+            List<PageEnd> ends = [];
+            var request = new PageRequest("Test", new Uri("https://example.invalid/"), new PageRules([new Uri("https://example.invalid")]), Eval);
+            var local = _pages.Host_();
+            local.Open(request, ends.Add);
+            new WebViewPageHost(_pages._folder.Path, null, _pages._opener, localOnly: false).Open(request, ends.Add);
+            Assert.Equal([PageEnd.NotAvailable, PageEnd.NotAvailable], ends);
+            Assert.Contains("MAP * ~NOTFOUND, EXCLUDE 127.0.0.1", local.BrowserArguments);
+            Assert.False(Directory.Exists(local.ProfileFolder));
+        }
+
+        [Fact]
+        public void A_window_grows_to_its_page_at_its_scale_and_stops_at_nine_tenths_of_the_working_area()
+        {
+            var work = new Rectangle(0, 0, 2000, 1200);
+            var window = new Rectangle(100, 100, 1100, 820);
+            var client = new Size(1084, 781);
+            // A page wider and taller than the window, at 100%: the window takes it whole, frame included, and is centred.
+            var grown = WebViewPageHost.Window.Fitted(window, client, new(1300, 900), 1.0, work);
+            Assert.Equal(new Size(1316, 939), grown.Size);
+            Assert.Equal(new Point((2000 - 1316) / 2, (1200 - 939) / 2), grown.Location);
+            // At 150% a page of 800 by 520 needs 1200 by 780 pixels inside the frame: wider, and no lower than it was.
+            Assert.Equal(new Size(1216, 820), WebViewPageHost.Window.Fitted(window, client, new(800, 520), 1.5, work).Size);
+            // A page far larger stops at 90%.
+            Assert.Equal(new Size(1800, 1080), WebViewPageHost.Window.Fitted(window, client, new(4000, 3000), 1.0, work).Size);
+            // A page that fits leaves the window where it is.
+            Assert.Equal(window, WebViewPageHost.Window.Fitted(window, client, new(1084, 781), 1.0, work));
+            // On a screen smaller than the window it is kept to the screen.
+            var small = new Rectangle(0, 0, 1000, 700);
+            Assert.Equal(new Size(1000, 700), WebViewPageHost.Window.Fitted(window, client, new(1600, 1200), 1.0, small).Size);
+        }
+
+        [Fact]
+        public void Google_Apple_and_Facebook_sign_ins_are_known_and_the_notice_names_the_windows_site()
+        {
+            Assert.Equal("Google", EmbeddedSignIn.Refuses(new Uri("https://accounts.google.com/o/oauth2/v2/auth?client_id=x")));
+            Assert.Equal("Apple", EmbeddedSignIn.Refuses(new Uri("https://appleid.apple.com/auth/authorize")));
+            Assert.Equal("Facebook", EmbeddedSignIn.Refuses(new Uri("https://www.facebook.com/login.php")));
+            Assert.Null(EmbeddedSignIn.Refuses(new Uri("https://www.google.com/search?q=x")));
+            Assert.Null(EmbeddedSignIn.Refuses(new Uri("https://vamsys.io/login")));
+            Assert.Equal("vAMSYS", EmbeddedSignIn.Site(new Uri("https://vamsys.io/select")));
+            Assert.Equal("VATSIM", EmbeddedSignIn.Site(new Uri("https://my.vatsim.net/")));
+            Assert.Contains("Sign in with your VATSIM email and password instead.", EmbeddedSignIn.Page("Google", "VATSIM"));
+            Assert.Contains("Back to sign-in", EmbeddedSignIn.Page("Google", "VATSIM"));
+        }
     }
 }
