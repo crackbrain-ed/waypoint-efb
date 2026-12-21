@@ -214,8 +214,10 @@ public sealed class JumpseatWindow(IPageWindowHost host, TimeProvider clock, Fun
         finally { running.One.Release(); }
     }
 
-    private static SessionState? SessionOf(JumpseatLook look, Uri address) =>
+    public static SessionState? SessionOf(JumpseatLook look, Uri address) =>
         look.Path != address.AbsolutePath ? null
+        // vAMSYS shows the choice page only to a pilot who is signed in: whatever its look says, it never says signed out.
+        : BookingAddress.Kind(address) == BookingPageKind.AirlineChoice ? null
         : look.SignIn ? SessionState.SignedOut
         : look is { Robot: false } && BookingAddress.Kind(address) == BookingPageKind.Routes ? SessionState.SignedIn : null;
 

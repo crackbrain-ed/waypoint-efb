@@ -299,12 +299,14 @@ public sealed class BookingSteps
         if (!look.Ready) return null;
         if (look.Robot || SignInPages.Is(address)) return SessionState.SignedOut;
         if (look.Path != address.AbsolutePath) return null;
+        // vAMSYS shows the choice page only to a pilot who is signed in: whatever its look says, it never says signed out.
+        if (BookingAddress.Kind(address) == BookingPageKind.AirlineChoice) return null;
         if (look.SignIn) return SessionState.SignedOut;
         var signedIn = look.AdditionalBooking || BookingAddress.Kind(address) switch
         {
             BookingPageKind.Routes => look.ListRead,
             BookingPageKind.Dispatch => look.From is not null || look.Aircraft is not null,
-            BookingPageKind.Booking or BookingPageKind.AirlineChoice => true,
+            BookingPageKind.Booking => true,
             _ => false,
         };
         return signedIn ? SessionState.SignedIn : null;
