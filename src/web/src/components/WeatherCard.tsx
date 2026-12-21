@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import type { WeatherCardView } from '../weatherWords.ts';
+import type { WeatherCardView, WeatherRow } from '../weatherWords.ts';
 import { formatNumber } from '../viewModel.ts';
 import { Icon } from './Icon.tsx';
 
@@ -31,6 +31,8 @@ function Sky({ layers }: { layers: WeatherCardView['sky'] }) {
   );
 }
 
+const Rows = ({ rows }: { rows: WeatherRow[] }) => <ul className="ol-wx__rows">{rows.map((r) => <li key={r.key}><Icon name={r.icon} /><span>{r.text}</span></li>)}</ul>;
+
 /** One airport's weather in words, where it comes from, and the report itself a press away. */
 export function WeatherCard({ card }: { card: WeatherCardView }) {
   const [shown, setShown] = useState(false);
@@ -52,15 +54,18 @@ export function WeatherCard({ card }: { card: WeatherCardView }) {
           {card.none.why && <p className="ol-read">{card.none.why}</p>}
         </>
       ) : (
-        <div className="ol-wx__body">
-          <ul className="ol-wx__rows">{card.rows.map((r) => <li key={r.key}><Icon name={r.icon} /><span>{r.text}</span></li>)}</ul>
-          {card.sky.length > 0 && <Sky layers={card.sky} />}
-        </div>
+        <>
+          <div className="ol-wx__body">
+            <Rows rows={card.rows} />
+            {card.sky.length > 0 && <Sky layers={card.sky} />}
+          </div>
+          {card.more.length > 0 && <Rows rows={card.more} />}
+        </>
       )}
       {(card.differs || card.original) && (
         <p className="ol-wx__foot">
           {card.differs ? <span className="ol-wx__differs"><Icon name="info" />{card.differs}</span> : <span />}
-          {card.original && <button type="button" className="wp-button wp-button--ghost wp-button--sm" aria-expanded={shown} onClick={() => setShown(!shown)}>Original text</button>}
+          {card.original && <button type="button" className="wp-button wp-button--ghost wp-button--sm" aria-expanded={shown} onClick={() => setShown(!shown)}>{card.originalName}</button>}
         </p>
       )}
       {shown && card.original && <p className="ol-wx__text">{card.original}</p>}
