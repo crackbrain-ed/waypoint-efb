@@ -29,7 +29,7 @@ export function OpenLeg({ leg, band, callsign, route, ends, type, letterAt, onDe
       aria-label={`${leg.title}, where you are now`} style={{ '--share': band.share ?? 0 } as CSSProperties}>
       {!parked && (
         <div className="ol-open__line" aria-hidden="true">
-          {band.ticks !== null && <span className="ol-open__ticks">{Array.from({ length: band.ticks }, (_, i) => <i key={i} data-five={(i + 1) % 5 === 0 ? '' : undefined} />)}</span>}
+          {band.ticks !== null && <span className="ol-open__ticks" data-tone={next?.tone ?? undefined}>{Array.from({ length: band.ticks }, (_, i) => <i key={i} data-five={(i + 1) % 5 === 0 ? '' : undefined} />)}</span>}
           {band.share !== null && <i className="ol-pip" />}
         </div>
       )}
@@ -53,10 +53,12 @@ export function OpenLeg({ leg, band, callsign, route, ends, type, letterAt, onDe
             : <span className="ol-next__time">Once the flight is saved</span>}
         </div>
       ) : (
-        <div className="ol-next" data-soon={next?.soon ? '' : undefined}>
+        <div className="ol-next" data-soon={next?.soon ? '' : undefined} data-tone={next?.tone ?? undefined}>
           <span className="ol-kicker">Next</span>
           <span className="ol-next__name">{next?.name ?? 'Not known'}</span>
           {next?.when && <span className="ol-next__when" data-long={next.long ? '' : undefined}>{next.when}</span>}
+          {/* Off blocks without a time: a plain dash where the countdown stands; the words under it say why. */}
+          {next?.id === 'off' && !next.at && <span className="ol-next__when" data-none="" aria-hidden="true">-</span>}
           {next && (
             <span className="ol-next__time">
               {next.at && <time dateTime={next.at}>{formatTime(next.at)}</time>} {next.note}

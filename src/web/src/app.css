@@ -383,42 +383,6 @@ body:has(.wp-action-bar) .wp-toast-viewport,
   display: none;
 }
 
-/* A flow's line as drawn for Flows: the name, what it does beside it, and the state level with its control. */
-.wp-flows .wp-flow-step__text {
-  flex-direction: row;
-  flex-wrap: wrap;
-  align-items: baseline;
-  column-gap: var(--space-4);
-}
-
-.wp-flows .wp-flow-step__name {
-  min-width: 10rem;
-}
-
-.wp-flows .wp-flow-step__note {
-  margin-top: 0;
-}
-
-/* Every line has the same three columns, so states, switches and buttons line up down the list: the state words,
-   then the switch, then the one button. An empty column keeps its width. */
-.wp-flows .wp-flow-step__action {
-  display: grid;
-  grid-template-columns: 8rem 3.5rem 6rem;
-  column-gap: var(--space-2);
-  align-items: center;
-}
-.wp-flows .wp-flow-step__action > .wp-flow-step__state { grid-column: 1; justify-self: end; text-align: right; }
-.wp-flows .wp-flow-step__action > .wp-switch { grid-column: 2; justify-self: center; }
-.wp-flows .wp-flow-step__action > .wp-button { grid-column: 3; justify-self: start; }
-/* Where the start order can be changed the two move buttons have a column of their own; on a narrow page they share the
-   button's, under it where there is one. */
-.wp-flows .wp-flow-step__action:has(> .wp-flow-step__move) { grid-template-columns: 8rem 3.5rem 6rem auto; }
-.wp-flows .wp-flow-step__action > .wp-flow-step__move { grid-column: 4; }
-@media (max-width: 760px) {
-  .wp-flows .wp-flow-step__action:has(> .wp-flow-step__move) { grid-template-columns: 8rem 3.5rem 6rem; }
-  .wp-flows .wp-flow-step__action > .wp-flow-step__move { grid-column: 3; }
-}
-
 /* The controls that change something in Insights and the debrief: on the tablet the pages are read only, as drawn. */
 @media (max-width: 1100px) {
   .wp-insights__change, .wp-coach__tools { display: none; }

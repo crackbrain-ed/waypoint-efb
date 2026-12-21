@@ -1511,16 +1511,56 @@
   .wp-flow-step__move { display: inline-flex; gap: var(--space-1); min-width: calc(var(--control-h-sm) * 2 + var(--space-1)); }
   .wp-flow-step__move button {
     display: grid; place-items: center; width: var(--control-h-sm); height: var(--control-h-sm); padding: 0;
-    border: var(--border-width) solid var(--color-border-subtle); border-radius: var(--radius-sm); background: transparent; color: var(--color-text-muted); cursor: pointer;
+    border: var(--border-width) solid var(--color-border); border-radius: var(--radius-sm); background: var(--color-surface-card); color: var(--color-text); cursor: pointer;
   }
   .wp-flow-step__move button:hover { background: var(--color-surface-hover); color: var(--color-text); }
-  .wp-flow-step__move button:disabled { border-color: transparent; color: var(--color-text-disabled); cursor: not-allowed; }
+  /* One look for every arrow: one that can't move is pale, not gone. */
+  .wp-flow-step__move button:disabled { background: transparent; color: var(--color-text-muted); opacity: var(--opacity-disabled); cursor: not-allowed; }
   .wp-flow-step__move .wp-icon { width: var(--icon-size-sm); height: var(--icon-size-sm); }
   .wp-flow-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2) var(--space-4); padding: var(--space-3) var(--space-3) 0; }
   .wp-flow-foot p { flex: 1 1 var(--width-popover); margin: 0; color: var(--color-text-muted); font-size: var(--type-label-size); line-height: var(--type-label-leading); }
   @media (max-width: 600px) {
     .wp-flow-step__move button { width: var(--hit-min); height: var(--hit-min); }
     .wp-flow-step__move:empty { display: none; }
+  }
+
+  /* Flows (1.0.12): one grid for every line. The number, the app, its name with what it does, one control and the
+     arrows; the lines share the list's columns, so each stands under the same on the line above at any width. The state
+     stands on the name's line, beside it, and says nothing where all is well ("Found" is there for a screen reader
+     only); a press beside a switch stands there too. Every control sits centred in one control column; a line that is
+     not moved keeps the arrows' room.
+       ol.wp-flow-steps.wp-flow-steps--lines > li.wp-flow-cap | li.wp-flow-step >
+         __order .wp-icon-tile __text(__head(__name __state .wp-button?) __note) __control(.wp-switch | .wp-button) __move? */
+  .wp-flows { min-width: 0; }
+  .wp-flow-steps--lines {
+    --flow-text-w: var(--p-size-640);
+    --flow-control-w: var(--p-size-88);
+    display: grid;
+    grid-template-columns: var(--space-6) auto minmax(0, var(--flow-text-w)) var(--flow-control-w) 1fr;
+    column-gap: var(--space-4);
+    row-gap: var(--space-1);
+  }
+  .wp-flow-steps--lines:has(> .wp-flow-step > .wp-flow-step__move) { grid-template-columns: var(--space-6) auto minmax(0, var(--flow-text-w)) var(--flow-control-w) auto 1fr; }
+  .wp-flow-steps--lines > .wp-flow-cap { grid-column: 1 / -1; }
+  .wp-flow-steps--lines > .wp-flow-step { grid-column: 1 / -1; grid-template-columns: subgrid; column-gap: normal; }
+  .wp-flow-steps--lines .wp-flow-step__head { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-3); }
+  .wp-flow-steps--lines .wp-flow-step__state { display: inline-flex; align-items: center; gap: var(--space-1); white-space: nowrap; }
+  .wp-flow-steps--lines .wp-flow-step__state > .wp-icon { flex: none; width: var(--icon-size-xs); height: var(--icon-size-xs); }
+  .wp-flow-steps--lines .wp-flow-step__control { display: flex; align-items: center; justify-content: center; }
+  /* A press beside the name lines up with the name when it wraps under it, and like a tip in the words it keeps its
+     target without making its line taller. */
+  .wp-flow-steps--lines .wp-flow-step__head > .wp-button { margin-block: calc(var(--space-3) * -1); padding-inline: var(--space-1); }
+  .wp-flow-steps--lines .wp-flow-step__note .wp-info-trigger { margin-block: calc(var(--space-3) * -1); }
+  @media (max-width: 600px) {
+    /* A phone: the name, its state and words take the width; the control and the arrows the line under them, in the
+       same columns. A line with neither keeps one line. */
+    .wp-flow-steps--lines { grid-template-columns: var(--space-6) auto minmax(0, 1fr) var(--flow-control-w); column-gap: var(--space-3); }
+    .wp-flow-steps--lines:has(> .wp-flow-step > .wp-flow-step__move) { grid-template-columns: var(--space-6) auto minmax(0, 1fr) var(--flow-control-w) auto; }
+    .wp-flow-steps--lines > .wp-flow-step { row-gap: var(--space-2); align-items: start; }
+    .wp-flow-steps--lines .wp-flow-step__text { grid-column: 3 / -1; }
+    .wp-flow-steps--lines .wp-flow-step__control { grid-column: 4; grid-row: 2; }
+    .wp-flow-steps--lines .wp-flow-step__move { grid-column: 5; grid-row: 2; }
+    .wp-flow-steps--lines > .wp-flow-step:has(> .wp-flow-step__control:empty):not(:has(> .wp-flow-step__move > button)) { row-gap: 0; }
   }
 
   /* Editable flow step (flow editor) */
@@ -2006,6 +2046,11 @@
    *       offline        grey   i-globe    "Offline flight"
    *       unknown        grey   i-unknown  "VATSIM · not read" (no data,
    *                                        e.g. the PC is down)
+   *   .wp-flight-header__twin       the real flight line, under __id
+   *     .wp-flight-header__words    its words, cut with an ellipsis when
+   *                                 a press stands beside them
+   *     .wp-link.wp-flight-header__fix  "Enter a new key": never cut off
+   *     .wp-flight-header__source   "Data: adsb.lol (ODbL)"
    *   .wp-flight-header__title      page title instead of __id
    *   .wp-flight-header__end
    *     .wp-badge data-tone="mismatch"  "1 doesn't match" (exception count)
@@ -2048,6 +2093,10 @@
   .wp-flight-header__stack { display: flex; flex-direction: column; min-width: 0; }
   .wp-flight-header__twin { margin: 0; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--color-text-muted); font-size: var(--type-label-size); line-height: var(--type-label-leading); }
   .wp-flight-header__source { margin-left: var(--space-2); font-size: var(--type-caption-size); }
+  /* A line with a press (the key Flightradar24 refused): the words give way, the press is never cut off. */
+  .wp-flight-header__twin:has(> .wp-flight-header__fix) { display: flex; align-items: baseline; gap: var(--space-2); }
+  .wp-flight-header__words { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+  .wp-flight-header__fix { flex: none; }
   .wp-flight-header__title { margin: 0; font-size: var(--type-body-lg-size); line-height: var(--type-body-lg-leading); font-weight: var(--weight-semibold); }
   .wp-flight-header__end { display: flex; align-items: center; gap: var(--space-4); margin-left: auto; white-space: nowrap; }
   .wp-clock { display: flex; flex-direction: column; align-items: flex-end; }

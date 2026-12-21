@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { after, test } from 'node:test';
-import type { SetupView } from './state.ts';
+import type { FlowLine, SetupView } from './state.ts';
 import { act, close, render, window, type Page } from './testing/dom.ts';
 import { link, openFlows } from './testing/flows.ts';
 import { load, loadSetup } from './testing/snapshots.ts';
@@ -179,5 +179,105 @@ test('a refusal of the ceiling by the core is shown as it says it', async () => 
   page.click(page.find('#fr24-ceiling .wp-button'));
   await tick();
   assert.match(page.text('.wp-banner'), /setup has changed/);
+  page.unmount();
+});
+
+// 1.0.12, the aligned lines (V3). Example data only.
+const withLines = (change: (line: FlowLine) => void, from = loadSetup('apps')): SetupView => {
+  const view = structuredClone(from);
+  for (const lines of Object.values(view.flows!)) lines.forEach(change);
+  return view;
+};
+const rows = (page: Page) => page.all('.wp-flow-steps > li.wp-flow-step');
+const nameOf = (row: Element) => row.querySelector('.wp-flow-step__name')!.textContent!;
+const spoken = (el: Element) => el.getAttribute('aria-label') ?? el.textContent!;
+
+test('every control of a line is inside its row and its spoken name holds the line\'s name; a row has one control place', async () => {
+  // Every kind of line: switches, accounts, a swap, a missing program with a switch, and vPilot missing with its Connect.
+  const view = withLines((l) => {
+    if (l.id === 'volanta') l.control = { kind: 'swap', on: true, enabled: true };
+    if (l.id === 'activeSky' || l.id === 'vpilot' || l.id === 'gsx') l.state = 'missing';
+  });
+  const page = render(load('start-empty'), { setup: view, postSetup: async () => view });
+  await openFlows(page);
+  assert.ok(rows(page).length > 10);
+  for (const row of rows(page)) {
+    const name = nameOf(row);
+    const controls = row.querySelectorAll('.wp-switch, .wp-button, .wp-flow-step__move button');
+    for (const control of controls) {
+      assert.equal(control.closest('li'), row, `${spoken(control)} stands in its own row`);
+      assert.ok(spoken(control).includes(name), `${spoken(control)} names ${name}`);
+    }
+    // One control place: the switch, or one press; every other press stands beside the name.
+    const place = row.querySelector('.wp-flow-step__control')!;
+    assert.ok(place.children.length <= 1, name);
+    if (row.querySelector('.wp-switch')) assert.ok(place.querySelector('.wp-switch'), `${name}: the switch keeps the control place`);
+    for (const press of row.querySelectorAll('.wp-button')) {
+      assert.ok(press.parentElement === place || press.parentElement!.classList.contains('wp-flow-step__head'), `${spoken(press)} beside the name or in the control place`);
+    }
+  }
+  const row = (name: string) => rows(page).find((r) => nameOf(r) === name)!;
+  assert.deepEqual([...row('vPilot').querySelectorAll('.wp-flow-step__head .wp-button')].map(spoken), ['Locate vPilot', 'vPilot connect']);
+  assert.equal(spoken(row('Active Sky').querySelector('.wp-flow-step__head .wp-button')!), 'Locate Active Sky');
+  assert.equal(spoken(row('GSX').querySelector('.wp-flow-step__control .wp-button')!), 'Locate GSX');
+  assert.equal(spoken(row('Volanta').querySelector('.wp-flow-step__control .wp-button')!), 'Swap Volanta');
+  // Nothing changes in what a press does: Locate opens Your apps, Connect vPilot's sheet, the switch its own post.
+  page.click(page.button('Locate Active Sky'));
+  await tick();
+  assert.deepEqual(page.all('[role="dialog"]').map((d) => d.getAttribute('aria-labelledby')), ['apps-title']);
+  page.unmount();
+});
+
+test('"Found" is said only to a screen reader; missing and not set up keep their mark and words on every kind of line', async () => {
+  const found = render(load('start-empty'), { setup: loadSetup('apps') });
+  await openFlows(found);
+  for (const row of rows(found).filter((r) => nameOf(r) !== 'Flightradar24' && !/vAMSYS|SimBrief|VATSIM/.test(nameOf(r)))) {
+    const state = row.querySelector('.wp-flow-step__state')!;
+    assert.equal(state.textContent, 'Found', nameOf(row));
+    assert.ok(state.classList.contains('wp-visually-hidden'), `${nameOf(row)}: not shown`);
+    assert.equal(state.getAttribute('role'), null, `${nameOf(row)}: no empty status`);
+    assert.ok(state.parentElement!.classList.contains('wp-flow-step__head'), `${nameOf(row)}: beside the name`);
+    assert.equal(state.querySelector('svg'), null, `${nameOf(row)}: no mark`);
+  }
+  // A state the pilot must know keeps its words in sight.
+  const shown = (r: Element) => r.querySelector('.wp-flow-step__state')!;
+  assert.equal(shown(rows(found).find((r) => nameOf(r) === 'SimBrief')!).textContent, 'ID saved');
+  assert.equal(shown(rows(found).find((r) => nameOf(r) === 'SimBrief')!).querySelector('.wp-visually-hidden'), null);
+  found.unmount();
+  for (const [state, words, mark] of [['missing', 'Not found', 'missing'], ['notSetUp', 'Not added', 'needs-you']] as const) {
+    const view = withLines((l) => { l.state = state; });
+    const page = render(load('start-empty'), { setup: view });
+    await openFlows(page);
+    for (const row of rows(page)) {
+      const el = shown(row);
+      assert.equal(row.getAttribute('data-state'), mark, `${nameOf(row)} ${state}`);
+      assert.ok(el.querySelector('svg.wp-icon'), `${nameOf(row)} ${state}: its mark`);
+      assert.ok(!el.classList.contains('wp-visually-hidden') && !el.querySelector('.wp-visually-hidden'), `${nameOf(row)} ${state}: in sight`);
+      assert.ok(el.parentElement!.classList.contains('wp-flow-step__head'), `${nameOf(row)} ${state}: beside the name`);
+      if (nameOf(row) === 'Flightradar24') assert.match(el.textContent!, /^Not added/);
+      else assert.equal(el.textContent, words, `${nameOf(row)} ${state}`);
+    }
+    page.unmount();
+  }
+});
+
+test('without canChange no line has arrows or their room, and the foot says the order is changed on the PC', async () => {
+  const view = loadSetup('apps');
+  const page = render(load('start-empty'), { setup: { ...view, apps: { ...view.apps!, canChange: false } } });
+  await openFlows(page);
+  assert.ok(rows(page).length > 10);
+  assert.equal(page.all('.wp-flow-step__move').length, 0);
+  assert.equal(page.all('.wp-flow-steps button').filter((b) => /^Move /.test(b.getAttribute('aria-label') ?? '')).length, 0);
+  assert.equal(page.text('.wp-flow-foot'), 'The start order can be changed only on the PC.');
+  assert.equal(page.all('button').some((b) => b.textContent === 'Use the suggested order'), false);
+  page.unmount();
+});
+
+test('where the order can change every line has the arrows\' place, and one that can\'t move is there, disabled', async () => {
+  const page = render(load('start-empty'), { setup: loadSetup('apps') });
+  await openFlows(page);
+  for (const row of rows(page)) assert.equal(row.querySelectorAll(':scope > .wp-flow-step__move').length, 1, nameOf(row));
+  const first = page.button('Move Active Sky up');
+  assert.ok(first.disabled);
   page.unmount();
 });

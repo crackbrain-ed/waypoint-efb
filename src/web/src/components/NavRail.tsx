@@ -6,8 +6,10 @@ import { Mark } from './Mark.tsx';
 import { Icon } from './Icon.tsx';
 
 export type { OwnPage };
+/** What a place opens on arrival: in Flows, Flightradar24's sheet with the field for a new key. */
+export type OpenOnArrival = 'fr24Key';
 /** Goes to one of the four places from any page's nav rail; null is Fly. */
-export const PlacesContext = createContext<(page: OwnPage | null) => void>(() => {});
+export const PlacesContext = createContext<(page: OwnPage | null, then?: OpenOnArrival) => void>(() => {});
 
 const items: [icon: string, label: string, page: OwnPage | null][] = [
   ['plane', 'Fly', null], ['flows', 'Flows', 'flows'], ['logbook', 'Logbook', 'logbook'], ['settings', 'Settings', 'settings'],

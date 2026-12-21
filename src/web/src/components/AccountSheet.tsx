@@ -263,7 +263,7 @@ export const BAD_CEILING = 'Choose a whole number of credits from 0 to 100,000.'
  * Flightradar24: the token is typed here and sent once; the page never keeps it. What is shown of it is its last four.
  * The credits left are the pilot's own ceiling less what wayPoint's ledger counts; Flightradar24 gives no balance.
  */
-function Fr24Row({ view, busy, send }: { view: SetupView; busy: boolean; send: (...what: SetupPost) => Promise<SetupView | null> }) {
+function Fr24Row({ view, busy, send, replace }: { view: SetupView; busy: boolean; send: (...what: SetupPost) => Promise<SetupView | null>; replace?: boolean }) {
   const [token, setToken] = useState('');
   const [typedCeiling, setTypedCeiling] = useState<string | null>(null);
   const [bad, setBad] = useState(false);
@@ -292,6 +292,10 @@ function Fr24Row({ view, busy, send }: { view: SetupView; busy: boolean; send: (
     if (await send('fr24-ceiling', { ceiling: Number(ceiling) })) setTypedCeiling(null);
   };
   const has = account?.hasKey === true;
+  // A key Flightradar24 refused is replaced here: saving a new one checks it first, and the old one stays until then.
+  const field = !has || !!replace;
+  const input = useRef<HTMLInputElement>(null);
+  useEffect(() => { if (replace) input.current?.focus(); }, [replace]);
   const credits = (n: number | null) => (n === null ? 'not known' : n.toLocaleString('en-GB'));
   return (
     <Row id="fr24" status={has ? 'ok' : 'waiting'} value={has ? `…${account!.last4}` : undefined} flows={toolOf('fr24').flows}
@@ -302,16 +306,17 @@ function Fr24Row({ view, busy, send }: { view: SetupView; busy: boolean; send: (
             onClick={() => void press('fr24/remove')}>Remove key</button>
         )}
       </div>
-      {!has && (
+      {field && (
         <div className="wp-conn__edit" id="fr24-edit">
           <div className="wp-conn__edit-row">
-            <label className="wp-conn__edit-label" htmlFor="fr24-in">Flightradar24 API token</label>
-            <input className="wp-input" id="fr24-in" type="password" value={token} autoComplete="off" spellCheck={false}
+            <label className="wp-conn__edit-label" htmlFor="fr24-in">{has ? 'New Flightradar24 API token' : 'Flightradar24 API token'}</label>
+            <input ref={input} className="wp-input" id="fr24-in" type="password" value={token} autoComplete="off" spellCheck={false}
               onChange={(e) => setToken(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter' && token.trim()) void press('fr24', { token }); }} />
             <button type="button" className="wp-button wp-button--primary wp-button--sm" disabled={busy || !token.trim()}
-              onClick={() => void press('fr24', { token })}>Add key</button>
+              onClick={() => void press('fr24', { token })}>{has ? 'Replace key' : 'Add key'}</button>
           </div>
-          <p className="wp-conn__proof"><Icon name="info" />Without a key wayPoint uses a free source, adsb.lol, which only knows the route. The token stays on this PC.</p>
+          <p className="wp-conn__proof"><Icon name="info" />{has ? 'Flightradar24 did not accept the saved key. A new one is checked with Flightradar24 before it replaces it. The token stays on this PC.'
+            : 'Without a key wayPoint uses a free source, adsb.lol, which only knows the route. The token stays on this PC.'}</p>
         </div>
       )}
       {has && (
@@ -337,8 +342,10 @@ function Fr24Row({ view, busy, send }: { view: SetupView; busy: boolean; send: (
 }
 
 /** One service's account: what is saved, what wayPoint does with it, and whether the pilot is signed in. */
-export function AccountSheet({ account, view, busy, sessions, save, set, send, signIn, track, onClose, behind, airline, chooseAirline, switchAirline, airlineBusy }: {
+export function AccountSheet({ account, replaceKey, view, busy, sessions, save, set, send, signIn, track, onClose, behind, airline, chooseAirline, switchAirline, airlineBusy }: {
   account: Account; view: SetupView; busy: boolean; sessions?: Partial<Record<SessionSite, SessionState>>;
+  /** Flightradar24 only: the field for a new key shows, with one saved, and takes the focus. */
+  replaceKey?: boolean;
   send: (...what: SetupPost) => Promise<SetupView | null>;
   save: (step: Exclude<Account, 'fr24' | 'vpilot'>, value: string) => Promise<boolean>;
   set: (step: 'simbrief/make' | 'simbrief/browser' | 'airline/window' | 'vatsim/window' | 'vpilot/connect', on: boolean) => void;
@@ -366,7 +373,7 @@ export function AccountSheet({ account, view, busy, sessions, save, set, send, s
           <VatsimRow view={view} busy={busy} track={track} save={(value) => save('vatsim', value)} file={(on) => set('vatsim/window', on)}
             session={sessions?.vatsim} signIn={signIn} />
         )}
-        {account === 'fr24' && <Fr24Row view={view} busy={busy} send={send} />}
+        {account === 'fr24' && <Fr24Row view={view} busy={busy} send={send} replace={replaceKey} />}
         {account === 'vpilot' && <VpilotRow view={view} busy={busy} connect={(on) => set('vpilot/connect', on)} />}
       </ul>
     </section>
