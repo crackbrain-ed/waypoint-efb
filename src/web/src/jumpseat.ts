@@ -58,3 +58,37 @@ export function jumpseatSays(view: JumpseatView, here: string | null, airline: s
   };
   return states[view.at];
 }
+
+/** What the row under "has you at" holds besides the airport: the offer, the field and its press, and why the aircraft's airport is not known. */
+export interface HereRow {
+  /** Where the aircraft stands in the running sim, when that is not where vAMSYS has the pilot: warned of, and offered by name. */
+  offer: { icao: string; source: 'sim' } | null;
+  /** The field to type the airport in, open. */
+  field: boolean;
+  /** The quiet press that opens and shuts the field. */
+  opener: 'Another airport' | 'Jumpseat to another airport' | null;
+  /** Said in the open field when wayPoint can't tell where the aircraft is. */
+  cantTell: string | null;
+  /** Where the logbook's last flight landed, said quietly as a hint: never warned of, never offered. */
+  landed: string | null;
+}
+
+/**
+ * @param ready The flights are read with an airport, no booking is open and no jumpseat is under way.
+ * @param unsure The flights are read without an airport, or with a booking open.
+ * @param live Where the aircraft stands in the running sim (simAirport): a position saved from an earlier session is no position.
+ * @param landed Where the logbook's last flight landed.
+ * @param opened The pilot pressed the opener, or Another airport after a jumpseat that did not go.
+ * @param after Where the last jumpseat ended, if one stands.
+ */
+export function hereRow({ ready, unsure, here, live, landed, opened, simOff, after }: {
+  ready: boolean; unsure: boolean; here: string | null; live: string | null; landed: string | null;
+  opened: boolean; simOff: boolean; after: JumpseatAt | null;
+}): HereRow {
+  // Only the running sim tells where the aircraft is: neither a saved position nor the last landing is offered.
+  const offer = ready && live && live !== here ? { icao: live, source: 'sim' as const } : null;
+  const field = (ready && opened) || (opened && !unsure && (after === 'notOffered' || after === 'refused'));
+  const opener = offer ? 'Another airport' : ready && !live ? 'Jumpseat to another airport' : null;
+  const cantTell = field && !live ? (simOff ? 'MSFS is not running yet.' : "wayPoint can't tell where your aircraft stands.") : null;
+  return { offer, field, opener, cantTell, landed: ready && !live && landed && landed !== here ? landed : null };
+}
