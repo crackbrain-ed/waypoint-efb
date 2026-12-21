@@ -180,6 +180,8 @@ export const needsFrame: { what: string; reason: string }[] = [
   { what: 'The search field, the no-match line and the fixed last entry of the aircraft list', reason: 'Placed without a frame, owner to confirm.' },
   { what: 'The livery and airline in each aircraft entry', reason: 'Placed without a frame, owner to confirm.' },
   { what: 'The words of the two From hints', reason: 'Placed without a frame; place and class follow 08 f7. Owner to confirm.' },
+  { what: 'The Settings card "Logbook" with the switch, the notice and the folder of the backups', reason: 'Placed without a frame, owner to confirm.' },
+  { what: 'The lines about a backup that failed and about a damaged flights file', reason: 'Placed without a frame, owner to confirm.' },
   { what: 'The Departure fact in the booking ask', reason: 'Placed without a frame, owner to confirm.' },
 ];
 

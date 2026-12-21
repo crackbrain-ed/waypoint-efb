@@ -9,7 +9,7 @@ after(close);
 
 const outline = (kind: 'settings' | 'everything') => ({
   kind, goes: ['Your settings, the tool and app list, flows and switches'],
-  stays: kind === 'settings' ? ['The logbook, recorded flights and debriefs'] : [],
+  stays: kind === 'settings' ? ['The logbook and its backups, recorded flights and debriefs'] : [],
   untouched: ['The vPilot plugin: remove it from the vPilot line in Flows if you want it gone', 'Bookings, plans and filings on vAMSYS, SimBrief and VATSIM: nothing is cancelled'],
 });
 const view = (allowed = true): ResetView => ({

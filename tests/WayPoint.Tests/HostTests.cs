@@ -41,7 +41,8 @@ internal sealed class Host : IAsyncDisposable
         HandlingParts? handling, IProgramWatch? watch, int history, AppsParts? apps,
         WayPoint.Core.Network.IVatsimHistorySource? past, string vatsimHistory, WayPoint.Core.Network.HistoryLimits? limits,
         TimeProvider? vpilotClock, TimeProvider? filingClock, TimeProvider? listsClock, bool quick, bool booksForMe, WayPoint.Core.Events.IVatsimEventsSource? events,
-        WayPoint.Core.Outside.OutsideCalls? outside, WayPoint.Core.Aircraft.IProfileSource? profiles, Func<ISimBriefSource, ISimBriefSource>? simBrief)
+        WayPoint.Core.Outside.OutsideCalls? outside, WayPoint.Core.Aircraft.IProfileSource? profiles, Func<ISimBriefSource, ISimBriefSource>? simBrief,
+        Func<TempFolder, StoreBackup>? backup)
     {
         void Note(string line)
         {
@@ -96,6 +97,7 @@ internal sealed class Host : IAsyncDisposable
         _past = new HistoryService(past ?? services.History, _worker, setup, TimeProvider.System, Note,
             limits ?? new() { Pause = TimeSpan.Zero });
         // The phone listener is built through the real code and bound to loopback port 0: any address the pilot picks maps there.
+        if (backup is not null) _worker.Backups = Backups = new BackupService(backup(_folder), _worker, hub, setup, FoldersOpened.Enqueue, Note);
         WebServer.WebParts? parts = null;
         PhoneListener = new PhoneListener(at =>
         {
@@ -109,10 +111,14 @@ internal sealed class Host : IAsyncDisposable
             Events = new EventsService(new WayPoint.Core.Events.NetworkEventsCache(events ?? services.NetworkEvents!, TimeProvider.System, null), null, services.Places, _worker,
                 source.Clock.GetUtcNow, TimeProvider.System, Note, outside),
             Report = new("1.0.8", true, before, () => log.Tail()),
+            Backups = Backups,
         };
         _web = WebServer.Build(options, parts);
     }
 
+    /// <summary>None unless a test gives one.</summary>
+    public BackupService? Backups { get; }
+    public System.Collections.Concurrent.ConcurrentQueue<string> FoldersOpened { get; } = new();
     public Func<bool> ScreenSeen => _worker.ScreenSeen;
     public RealWorldService RealWorld { get; private set; } = null!;
     public MemoryKeys Keys { get; private set; } = null!;
@@ -243,9 +249,10 @@ internal sealed class Host : IAsyncDisposable
         string vatsimHistory = "normal", WayPoint.Core.Network.HistoryLimits? limits = null,
         TimeProvider? vpilotClock = null, TimeProvider? filingClock = null, TimeProvider? listsClock = null, bool quick = false, bool booksForMe = false,
         WayPoint.Core.Events.IVatsimEventsSource? events = null, WayPoint.Core.Outside.OutsideCalls? outside = null,
-        WayPoint.Core.Aircraft.IProfileSource? profiles = null, Func<ISimBriefSource, ISimBriefSource>? simBrief = null)
+        WayPoint.Core.Aircraft.IProfileSource? profiles = null, Func<ISimBriefSource, ISimBriefSource>? simBrief = null,
+        Func<TempFolder, StoreBackup>? backup = null)
     {
-        var host = new Host(source ?? new ReplaySimSource(Example(), 1, TimeSpan.Zero), webRoot ?? "none", store, folder, vatsim, installed, scanCap, pin, pegasus, tee, closing, pages, post, planPage, bookPage, starting, handling, watch, history, apps, past, vatsimHistory, limits, vpilotClock, filingClock, listsClock, quick, booksForMe, events, outside, profiles, simBrief);
+        var host = new Host(source ?? new ReplaySimSource(Example(), 1, TimeSpan.Zero), webRoot ?? "none", store, folder, vatsim, installed, scanCap, pin, pegasus, tee, closing, pages, post, planPage, bookPage, starting, handling, watch, history, apps, past, vatsimHistory, limits, vpilotClock, filingClock, listsClock, quick, booksForMe, events, outside, profiles, simBrief, backup);
         await host._web.StartAsync();
         host._worker.Start();
         host.Address = new Uri(host._web.Services.GetRequiredService<IServer>().Features.Get<IServerAddressesFeature>()!.Addresses.Single());
@@ -296,6 +303,7 @@ internal sealed class Host : IAsyncDisposable
         await PhoneListener.DisposeAsync();
         await _past.DisposeAsync();
         await RealWorld.DisposeAsync();
+        if (Backups is not null) await Backups.DisposeAsync();
         await _worker.DisposeAsync();
         Pages.Dispose();
         await FakePage.DisposeAsync();

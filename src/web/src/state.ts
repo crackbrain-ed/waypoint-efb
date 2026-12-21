@@ -811,6 +811,18 @@ export interface UpdateView {
   checkedAt: string | null; couldNotCheck: boolean;
 }
 
+export interface BackupNotice {
+  state: 'failed' | 'damaged' | 'replacing' | 'stuck' | 'beside';
+  /** Of a failed one. */
+  why?: 'noRoom' | 'notWhole' | 'cantWrite' | null;
+  /** The flight a failed one was made after; '' when that can't be told. */
+  flight?: string | null;
+  /** When the backup on offer was made, and how many flights it holds. */
+  at?: string | null; flights?: number | null;
+  /** Of stuck, and of beside (a new file was started, a damaged one is still there): the name the pilot's own file has now. */
+  file?: string | null;
+}
+
 export interface Snapshot {
   now: string;
   /** After "Fly on from here", until the next Dispatch: whose report was not seen as sent; '' when the callsign is unknown. */
@@ -819,6 +831,8 @@ export interface Snapshot {
   stillConnected?: string;
   /** Whether a newer wayPoint is out; absent where no updater runs. */
   update?: UpdateView;
+  /** A backup that failed, or one to put in the place of a damaged flights file; absent when there is nothing to say. */
+  backup?: BackupNotice;
   /** wayPoint crashed last time and the pilot has not answered yet; absent when not. */
   crashedLastTime?: boolean;
   source: 'real' | 'replay';

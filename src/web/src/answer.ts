@@ -1,4 +1,4 @@
-import type { ProfilesView, AirlineLists, AppMoment, AskId, Coaching, Debrief, GoalChoice, HistoryState, ApproachesView, Insights, Interruption, MuteTopic, SessionSite, SetupView, Snapshot, UpdateView, Wallpaper, WallpaperTint } from './state.ts';
+import type { BackupNotice, ProfilesView, AirlineLists, AppMoment, AskId, Coaching, Debrief, GoalChoice, HistoryState, ApproachesView, Insights, Interruption, MuteTopic, SessionSite, SetupView, Snapshot, UpdateView, Wallpaper, WallpaperTint } from './state.ts';
 import type { ScenarioId } from './viewModel.ts';
 import type { EventsView } from './events.ts';
 import type { ReportCalls } from './useReport.ts';
@@ -328,6 +328,31 @@ export interface ResetCalls {
 export const resetCalls: ResetCalls = {
   get: () => request<ResetView>('/api/reset'),
   reset: (kind, word, copy) => post('/api/reset', { kind, word, copy }),
+};
+
+/** Settings › Logbook: how the backups stand. `waiting`: for the flight under way to end. */
+export interface BackupView {
+  on: boolean; state: 'idle' | 'making' | 'waiting'; last: string | null; kept: number;
+  /** The copy from before a format upgrade is there. */
+  upgrade: boolean; notice: BackupNotice | null;
+}
+export interface BackupCalls {
+  get: () => Promise<BackupView>;
+  turn: (on: boolean) => Promise<BackupView>;
+  again: () => Promise<BackupView>;
+  /** "Leave it" and "Not now". */
+  leave: () => Promise<BackupView>;
+  /** The backup the page showed, by when it was made. */
+  use: (at: string) => Promise<BackupView>;
+  folder: () => Promise<BackupView>;
+}
+export const backupCalls: BackupCalls = {
+  get: () => request<BackupView>('/api/backup'),
+  turn: (on) => post('/api/backup/switch', { on }),
+  again: () => post('/api/backup/again'),
+  leave: () => post('/api/backup/leave'),
+  use: (at) => post('/api/backup/use', { at }),
+  folder: () => post('/api/backup/folder'),
 };
 
 /** Check now, Later, and Update and restart: the last fetches the new version, closes wayPoint and starts it again. Refused during a flight. */

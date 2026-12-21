@@ -43,6 +43,9 @@ public static class WebServer
         /// <summary>Settings › About › Restart to update, with what closes wayPoint; none in a test that leaves it out.</summary>
         public (WayPoint.Core.Updates.Updater Updater, Action Exit)? Updates { get; init; }
 
+        /// <summary>The backups of the flight file; none in a test that leaves it out.</summary>
+        public BackupService? Backups { get; init; }
+
         /// <summary>What a report to GitHub is made of; none in a test that leaves it out.</summary>
         public ReportSource? Report { get; init; }
     }
@@ -286,6 +289,7 @@ public static class WebServer
         if (parts.Reset is { } reset) ResetRoutes(app, reset);
         if (parts.Updates is { } updates) UpdateRoutes(app, updates.Updater, updates.Exit);
         if (parts.Report is { } report) ReportRoutes.Map(app, report, hub);
+        if (parts.Backups is { } backups) BackupRoutes.Map(app, backups);
         app.Map("/ws", context => Socket(context, hub, pin, where, broadcastInterval, app.Lifetime.ApplicationStopping));
     }
 
