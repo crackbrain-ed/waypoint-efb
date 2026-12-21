@@ -100,6 +100,8 @@ export function measure(phoneWidth) {
       // A dot on the events map whose airport has its own button in the list beside it is a second way to the same.
       if (el.matches('.wp-events__spot') && [...document.querySelectorAll('.wp-event-airport')]
         .some((b) => b.firstChild.textContent === el.querySelector('.wp-map__code').textContent)) return;
+      // A switch keeps its small track; its ::before is the finger's target.
+      if (el.matches('.wp-switch') && parseFloat(getComputedStyle(el, '::before').height) >= 43.5) return;
       if (r.height < 43.5) out.push(`${label(el)} is ${Math.round(r.height)} px high, under 44 on a phone`);
     });
   }

@@ -24,11 +24,12 @@
 
   /* Fingers: every control a thumb may press is at least as tall as the design's coarse-pointer size. */
   @media (pointer: coarse) {
-    .wp-tab, .wp-button, .wp-button--icon, .wp-nav-rail__item, .wp-segmented__item, .wp-wall__thumb, .wp-wall__swatch, .wp-select, .wp-switch,
+    .wp-tab, .wp-button, .wp-button--icon, .wp-nav-rail__item, .wp-segmented__item, .wp-wall__thumb, .wp-wall__swatch, .wp-select,
     .wp-list-row--interactive, .wp-menu__item {
       min-height: var(--hit-min);
     }
-    .wp-button--icon, .wp-wall__swatch, .wp-wall__thumb, .wp-switch { min-width: var(--hit-min); }
+    .wp-button--icon, .wp-wall__swatch, .wp-wall__thumb { min-width: var(--hit-min); }
+    /* A switch keeps its 40 by 24 track: its ::before (components.css) is the 44 px target. */
     .wp-tab { padding-block: var(--space-2); }
   }
 
