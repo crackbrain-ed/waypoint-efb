@@ -85,6 +85,12 @@ public sealed class FilingWindowHostTests
         public async Task<string> Fly()
         {
             Id = (await Host.Ok("/api/flights", VatsimRouteTests.OnVatsim)).GetProperty("flight").GetProperty("id").GetString()!;
+            // The first feed round is due at the Start. It is taken here, and the run's clock moves on a second, so the round
+            // is older than the plan: only a round the test feeds after the plan lets the filing start. Otherwise the worker's
+            // own round could fall at the plan's moment whenever a busy PC runs it, and start the filing before the test feeds.
+            await Host.PollNetwork();
+            await Host.Until(s => s.GetProperty("flight").GetProperty("network").TryGetProperty("readAt", out var at) && at.ValueKind == JsonValueKind.String, 30);
+            Source.Hand.Advance(TimeSpan.FromSeconds(1));
             return Id;
         }
 
