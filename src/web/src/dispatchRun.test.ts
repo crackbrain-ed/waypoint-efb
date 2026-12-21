@@ -104,10 +104,10 @@ test('where wayPoint does not go on after its limit, filing by hand is the fille
 
 test('the Connect step says who has the callsign, and before the countdown when that can\'t be told', () => {
   const page = render(asking(during('vatsim-connect', 'filing'), 'connect', {
-    state: 'current', title: 'XAMPLE1 is already online, flown by someone else', line: 'wayPoint looks again every 15 s.', anyway: true,
+    state: 'current', title: 'XAMPLE1 is already online, flown by someone else', line: 'wayPoint keeps looking and connects when the callsign is free. Or press Connect anyway.', anyway: true,
   }));
   assert.deepEqual(openRow(page), ['Connect']);
-  assert.deepEqual([page.text('.ol-step__title'), say(page)], ['XAMPLE1 is already online, flown by someone else', 'wayPoint looks again every 15 s.']);
+  assert.deepEqual([page.text('.ol-step__title'), say(page)], ['XAMPLE1 is already online, flown by someone else', 'wayPoint keeps looking and connects when the callsign is free. Or press Connect anyway.']);
   assert.deepEqual(filled(page), ['Connect anyway']);
   page.unmount();
   const counting = render(asking(during('vatsim-connect', 'filing'), 'connect', {
@@ -214,7 +214,7 @@ test('the apps are inside Start, in order, each with its word, and its mark unle
   assert.deepEqual(marks(page).slice(0, 5), [undefined, undefined, 'loader', 'hourglass', 'hourglass']);
   page.unmount();
   for (const [name, line, sim] of [
-    ['starting-sim-not-ready', 'Still to start: REX Atmos Core and BeyondATC. MSFS was not ready after 15 minutes.', 'Loading, not ready yet'],
+    ['starting-sim-not-ready', 'Still to start: REX Atmos Core and BeyondATC. MSFS was not ready in time.', 'Loading, not ready yet'],
     ['starting-sim-closed', 'Still to start: MSFS 2024, REX Atmos Core and BeyondATC. MSFS closed.', 'Closed'],
   ] as const) {
     page = render(load(name));

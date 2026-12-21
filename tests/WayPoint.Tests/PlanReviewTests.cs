@@ -493,6 +493,9 @@ public sealed class PlanRaceTests : IDisposable
         var saving = w.Setup.SimBriefAsync("example-pilot", w.Setup.View().Version, ReadReason.ConnectionsSave, default);
         var (result, answer) = await w.Worker.PlanReadAsync(started.Flight!.Id, ReadReason.MadeThePlan);
         Assert.Equal((CommandResult.Ok, "checking"), (result, answer.Flight!.PlanRead!.State));
+        // The wait names what it waits for and who acts next (1.0.11, N3.4).
+        var ask = answer.Flight.Asks.Single(x => x.Id == "makePlan");
+        Assert.Equal(("Reading your plan", "wayPoint waits for SimBrief's answer. Nothing to press."), (ask.Title, ask.Line));
         w.Source.Asked[0].Answer.SetResult(new SimBriefRead.NoAnswer("x"));
         await saving;
         await Until(() => w.Source.Count == 2);

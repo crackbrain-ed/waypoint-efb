@@ -277,8 +277,8 @@ public sealed class VPilotHandling(string flightId, bool connectUsed, bool disco
             case End.SimNotReady or End.Failed when f.Link is VPilotState.None or VPilotState.Old: return LinkLine(f.Link);
             case End.SimNotReady or End.Failed when AsksAgain:
                 return _again || RetryIn == 0 ? WaitLine(f) ?? "wayPoint asks vPilot again. Nothing to press."
-                    : $"vPilot says the sim isn't ready yet. wayPoint asks again in {RetryIn} s. Nothing to press.";
-            case End.SimNotReady: return $"vPilot says the sim still isn't ready. wayPoint asked {_asks} times and stops. Connect in vPilot, or press Try again.";
+                    : "vPilot says the sim isn't ready yet. wayPoint keeps asking. Nothing to press.";
+            case End.SimNotReady: return "vPilot says the sim still isn't ready. wayPoint has stopped asking. Connect in vPilot, or press Try again.";
             case End.Failed: return "vPilot could not connect. Connect in vPilot, or press Try again.";
             case End.NotRecorded: return "wayPoint can't save that it asked, so it did not ask: connect in vPilot.";
             case End.NoAnswer: return "vPilot did not answer, so wayPoint can't tell if it connects. Look in vPilot, and connect there if it does not.";

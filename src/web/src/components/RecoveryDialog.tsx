@@ -63,7 +63,7 @@ export function RecoveryDialog({ snapshot, answering, countdown, refused, onResu
     <Dialog wide title={ask(snapshot)!.title}>
       <div className="wp-dialog__body">
         {countdown && <Line banner={countdown} className="wp-banner" />}
-        <p>wayPoint saved the flight up to that moment; a flight is saved every 5 s. Here is what it knows.</p>
+        <p>wayPoint saved the flight up to that moment. Here is what it knows.</p>
         <div className="wp-dialog__cols">
           <Group id="recorded" title="Recorded" until={`until ${at}`}>
             <ul className="wp-status-list">

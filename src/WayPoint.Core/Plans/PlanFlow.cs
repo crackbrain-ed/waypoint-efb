@@ -701,7 +701,7 @@ public sealed partial class PlanFlow
         return id switch
         {
             AskId.Jumpseat => ($"Jumpseat to {_start.From} first", (_lastArrival is null ? "" : $"wayPoint last saw you arrive at {_lastArrival}. ") + $"This flight starts at {_start.From}."),
-            AskId.MakePlan when _read == "checking" && !BooksInWindow && Making is null => ("Reading your plan", "wayPoint asks SimBrief once."),
+            AskId.MakePlan when _read == "checking" && !BooksInWindow && Making is null => ("Reading your plan", "wayPoint waits for SimBrief's answer. Nothing to press."),
             AskId.MakePlan when NotThere && !BooksInWindow && Making is null => NotThereWords(),
             AskId.MakePlan when BooksInBrowser => ("Book your flight in vAMSYS",
                 $"Pick your flight in your browser, set network {(_online ? "VATSIM" : "Offline")} and SimBrief on, then press Create Booking. Come back and press I've booked it: wayPoint then reads the plan."),

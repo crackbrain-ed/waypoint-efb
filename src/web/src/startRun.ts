@@ -58,7 +58,7 @@ export function runSays(run: Starting, scenario: string | null | undefined): Run
   const next = run.next ?? 'the next app';
   if (run.sim === 'waiting') return { line: `Waiting for MSFS, then ${next}.`, press: null };
   // The press is "Start the rest", and it is in its ask.
-  if (run.sim === 'notReady') return { line: `MSFS was not ready after 15 minutes. ${next} has not started.`, press: null };
+  if (run.sim === 'notReady') return { line: `MSFS was not ready in time. ${next} has not started.`, press: null };
   if (run.sim === 'closed') return { line: `MSFS closed. ${next} has not started.`, press: null };
   return null;
 }
