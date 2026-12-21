@@ -200,7 +200,9 @@ public sealed partial class PlanFlowTests
         Assert.Equal(5200, Fuel(rising, 6, 5200, 52));
         // More than planned is shown as it is; the target stays the plan's block fuel.
         Assert.Equal(9000, Fuel(rising, 6, 9000, 53));
-        Assert.NotEqual(9000, rising.Loading()!.FuelPlanKg ?? 9000);
+        var blockFuel = Plans.Read("matching.json", Static).Plan.Fuel.RampKg;
+        Assert.NotNull(blockFuel);
+        Assert.Equal(blockFuel, rising.Loading()!.FuelPlanKg);
         // Done is latched, and a fuel figure lost says nothing.
         rising.Sample(AtStand with { GsxRefuelState = 1, FuelKg = null }, true, At(54));
         Assert.Null(rising.Loading()!.FuelNowKg);
@@ -216,6 +218,62 @@ public sealed partial class PlanFlowTests
         // A new flight forgets the fuel the refuel began with.
         rising.SimGone();
         Assert.Null(Fuel(rising, 6, 9000, 60));
+    }
+
+    [Fact]
+    public void A_refuel_called_off_and_called_again_begins_again()
+    {
+        var flow = Picked();
+        double? Fuel(int refuel, double kg, int t)
+        {
+            flow.Sample(AtStand with { GsxRefuelState = refuel, GsxBoardingState = 1, FuelKg = kg }, true, At(t));
+            return flow.Loading()!.FuelNowKg;
+        }
+        Assert.Null(Fuel(4, 3000, 50));
+        Assert.Null(Fuel(1, 3000, 51));
+        Assert.Null(Fuel(1, 3100, 52));
+        Assert.Null(Fuel(5, 3100, 53));
+        Assert.Equal(3150, Fuel(5, 3150, 54));
+    }
+
+    [Theory]
+    [InlineData("engines")]
+    [InlineData("airborne")]
+    [InlineData("brake")]
+    public void Once_loading_ended_the_fuel_is_held_as_it_was(string moved)
+    {
+        var flow = Picked();
+        var parked = AtStand with { ParkingBrakeSet = true, GsxBoardingState = 5 };
+        flow.Sample(parked with { GsxRefuelState = 5, FuelKg = 3000 }, true, At(50));
+        flow.Sample(parked with { GsxRefuelState = 6, FuelKg = 5000 }, true, At(51));
+        flow.Sample(parked with { GsxRefuelState = 6, GsxBoardingState = 6, FuelKg = 5000 }, true, At(52));
+        Assert.Equal(5000, flow.Loading()!.FuelNowKg);
+        SimSample Moved(double kg) => moved switch
+        {
+            "engines" => parked with { EnginesRunning = [true, false, null, null], FuelKg = kg },
+            "airborne" => parked with { OnGround = false, FuelKg = kg },
+            _ => parked with { ParkingBrakeSet = null, FuelKg = kg },
+        } with { GsxRefuelState = 1, GsxBoardingState = 1 };
+        flow.Sample(Moved(4990), true, At(53));
+        Assert.Equal(4990, flow.Loading()!.FuelNowKg);
+        flow.Sample(Moved(4600), true, At(54));
+        flow.Sample(parked with { FuelKg = 4900 }, true, At(55));
+        Assert.Equal(4990, flow.Loading()!.FuelNowKg);
+        // A new flight starts loading again.
+        flow.SimGone();
+        flow.Sample(parked with { GsxRefuelState = 5, FuelKg = 3000 }, true, At(60));
+        flow.Sample(parked with { GsxRefuelState = 5, FuelKg = 3200 }, true, At(61));
+        Assert.Equal(3200, flow.Loading()!.FuelNowKg);
+    }
+
+    [Fact]
+    public void Loading_does_not_end_before_boarding_is_done()
+    {
+        var flow = Picked();
+        flow.Sample(AtStand with { GsxRefuelState = 5, GsxBoardingState = 5, FuelKg = 3000 }, true, At(50));
+        flow.Sample(AtStand with { GsxRefuelState = 5, GsxBoardingState = 5, FuelKg = 3500, EnginesRunning = [true, null, null, null] }, true, At(51));
+        flow.Sample(AtStand with { GsxRefuelState = 5, GsxBoardingState = 5, FuelKg = 3600 }, true, At(52));
+        Assert.Equal(3600, flow.Loading()!.FuelNowKg);
     }
 
     [Theory]

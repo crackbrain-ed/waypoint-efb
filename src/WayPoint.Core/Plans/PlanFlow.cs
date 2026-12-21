@@ -109,6 +109,9 @@ public sealed partial class PlanFlow
     private int? _cargo;
     /// <summary>A cargo percent of 1 to 100 was read while this boarding ran: the variable says something.</summary>
     private bool _cargoSeen;
+    /// <summary>Loading ended (boarding done and the aircraft moved on); the fuel as it was at that moment.</summary>
+    private bool _loadingEnded, _brakeSeenSet;
+    private double? _fuelFrozen;
 
     private readonly bool _online;
     /// <summary>The newest filing seen, and the network as the last fresh feed had it.</summary>
@@ -204,6 +207,7 @@ public sealed partial class PlanFlow
         (_boardingState, _refuelState, _boarded) = (null, null, null);
         (_boardingDone, _refuelDone) = (false, false);
         (_fuelAtRefuel, _fuelNow, _cargo, _cargoSeen) = (null, null, null, false);
+        (_loadingEnded, _fuelFrozen, _brakeSeenSet) = (false, null, false);
     }
 
     /// <param name="chosen">The pilot took this older plan by name.</param>
@@ -264,7 +268,15 @@ public sealed partial class PlanFlow
             _refuelDone |= sample.GsxRefuelState == 6;
             // Fuel says what was loaded only measured against the fuel when the refuel began (or was first seen going).
             _fuelNow = sample.FuelKg;
+            // A refuel called off and called again begins again: the old start point says nothing about it.
+            if (!_refuelDone && sample.GsxRefuelState is not (4 or 5 or 6)) _fuelAtRefuel = null;
             if (_fuelAtRefuel is null && !_refuelDone && sample.GsxRefuelState is 4 or 5) _fuelAtRefuel = sample.FuelKg;
+            // Loading ends once boarding is done and the aircraft moves on: off the ground, an engine running or the
+            // brake released after it was seen set. The fuel is then held as it was, never followed into the flight.
+            _brakeSeenSet |= sample.ParkingBrakeSet == true;
+            if (!_loadingEnded && _boardingDone
+                && (sample.OnGround == false || sample.EnginesRunning.Any(e => e == true) || (_brakeSeenSet && sample.ParkingBrakeSet != true)))
+                (_loadingEnded, _fuelFrozen) = (true, FuelNow(_refuelDone ? "done" : _refuelState == 5 ? "running" : ""));
             // An absent variable reads 0, so only 1 to 100 while boarding runs is a percent.
             _cargo = sample.GsxBoardingState == 5 && sample.GsxCargoPercent is >= 1 and <= 100 ? sample.GsxCargoPercent : null;
             _cargoSeen |= _cargo is not null;
@@ -801,7 +813,7 @@ public sealed partial class PlanFlow
             gsx && (_boarded > 0 || boarding.State is "called" or "running" or "done") ? _boarded : null,
             _picked?.PaxCount, _picked?.Fuel.RampKg,
             any2 ? _any2 is Any2GsxRead.Answer a ? new(true, a.Phase) : new(false, null) : null,
-            FuelNow(refuel.State), Cargo(boarding.State));
+            !gsx ? null : _loadingEnded ? _fuelFrozen : FuelNow(refuel.State), Cargo(boarding.State));
     }
 
     /// <summary>The fuel that rises by at least this much in a refuel is taken as the aircraft's own (a placeholder).</summary>
