@@ -10,6 +10,7 @@ using static WayPoint.Tests.Support;
 
 namespace WayPoint.Tests;
 
+[Collection(WebView2Tests.Name)]
 public sealed class ReportRoutesTests : IDisposable
 {
     private const string Seen = "/api/report/crash/seen";

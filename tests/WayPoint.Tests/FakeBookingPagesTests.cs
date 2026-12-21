@@ -112,6 +112,7 @@ public sealed class FakeBookingPagesTests
 }
 
 /// <summary>The program, the real window and the invented pages together, hidden or not.</summary>
+[Collection(WebView2Tests.Name)]
 public sealed class BookingWholeWayTests
 {
     /// <summary>The browser holds its profile folder for a moment after its window is closed.</summary>

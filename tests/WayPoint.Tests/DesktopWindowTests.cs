@@ -110,6 +110,7 @@ internal sealed class DesktopRig : IDisposable
     }
 }
 
+[Collection(WebView2Tests.Name)]
 public sealed class DesktopWindowTests : IDisposable
 {
     private readonly DesktopRig _rig = new();

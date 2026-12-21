@@ -122,6 +122,7 @@ internal sealed class LocalPages : IAsyncDisposable
     public ValueTask DisposeAsync() => _web.DisposeAsync();
 }
 
+[Collection(WebView2Tests.Name)]
 public sealed class WebViewPageHostTests : IDisposable
 {
     private const string Eval = "function (command) { return eval(command.js); }";

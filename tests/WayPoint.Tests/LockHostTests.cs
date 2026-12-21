@@ -16,6 +16,7 @@ using static WayPoint.Tests.Support;
 
 namespace WayPoint.Tests;
 
+[Collection(WebView2Tests.Name)]
 public class LockHostTests
 {
     private static readonly string Pin = Pins.NewPin();

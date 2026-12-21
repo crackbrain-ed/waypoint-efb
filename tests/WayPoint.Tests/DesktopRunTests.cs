@@ -7,6 +7,7 @@ using static WayPoint.Tests.Support;
 namespace WayPoint.Tests;
 
 /// <summary>The program itself, on the fake source, with a data folder and a port of its own.</summary>
+[Collection(WebView2Tests.Name)]
 public sealed class DesktopRunTests : IDisposable
 {
     private readonly TempFolder _folder = new();

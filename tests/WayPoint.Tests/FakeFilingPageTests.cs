@@ -7,6 +7,7 @@ using WayPoint.Core.Setup;
 namespace WayPoint.Tests;
 
 /// <summary>The script and the click in a real browser window, against the invented page: they can be proven nowhere else.</summary>
+[Collection(WebView2Tests.Name)]
 public sealed class FakeFilingPageTests
 {
     private static string Pages => Path.Combine(AppContext.BaseDirectory, "fixtures", "vatsim-page");

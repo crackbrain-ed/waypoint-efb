@@ -8,6 +8,7 @@ using WayPoint.Core.Setup;
 namespace WayPoint.Tests;
 
 /// <summary>The one script that jumpseats, on invented boxes in the real browser: what it presses, and all it must not.</summary>
+[Collection(WebView2Tests.Name)]
 public sealed class JumpseatPageScriptTests
 {
     [Fact]

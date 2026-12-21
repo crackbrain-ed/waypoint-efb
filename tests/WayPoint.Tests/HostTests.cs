@@ -770,6 +770,7 @@ public class FlightRouteTests
     }
 }
 
+[Collection(WebView2Tests.Name)]
 public class WindowWatchingTests
 {
     [RuntimeFact]
