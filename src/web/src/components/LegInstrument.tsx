@@ -64,7 +64,7 @@ function Stand({ view, type, ends }: { view: Of<'stand'>; type: string | null; e
   const g = view.parked ? 142 : 92;
   return (
     <>
-      <SkylineIn code={view.parked ? ends.to : ends.from} x={0} ground={g} width={280} />
+      <SkylineIn code={view.parked ? ends.to : ends.from} x={0} ground={g} width={204} />
       <path className="ol-g-mass" d={`M204 ${g}V${g - 52}a10 10 0 0 1 10-10H280V${g}Z`} />
       <line className="ol-g-lights" x1="212" y1={g - 46} x2="276" y2={g - 46} />
       <line className="ol-g-lights" x1="212" y1={g - 14} x2="276" y2={g - 14} />

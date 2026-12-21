@@ -11,6 +11,7 @@ export const Skyline = ({ code }: { code: string | null | undefined }) => (
 );
 
 /** The same drawing inside another drawing (the stand), standing on its ground line from x to x + width. */
-export const SkylineIn = ({ code, x, ground, width }: { code: string | null | undefined; x: number; ground: number; width: number }) => (
-  <use className="ol-g-sky" href={`#${skylineOf(code)}`} x={x} y={ground - (width * 120) / 400} width={width} height={(width * 120) / 400} aria-hidden="true" />
-);
+export function SkylineIn({ code, x, ground, width }: { code: string | null | undefined; x: number; ground: number; width: number }) {
+  const height = Math.round(width * 3) / 10;
+  return <use className="ol-g-sky" href={`#${skylineOf(code)}`} x={x} y={Math.round((ground - height) * 10) / 10} width={width} height={height} aria-hidden="true" />;
+}

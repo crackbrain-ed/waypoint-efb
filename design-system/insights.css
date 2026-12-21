@@ -21,8 +21,8 @@
 .ix-hero { position: relative; overflow: hidden; gap: var(--space-3) !important; }
 .ix-hero > * { position: relative; }
 /* the arrival's city: a band of its own over the words, never under them */
-.ix-hero > .ix-hero__art { height: var(--space-12); opacity: 0.85; pointer-events: none; -webkit-mask-image: linear-gradient(to left, #000 30%, transparent); mask-image: linear-gradient(to left, #000 30%, transparent); }
-.ix-hero__art > .wp-skyline { width: 100%; height: 100%; }
+.ix-hero > .ix-hero__art { display: flex; justify-content: flex-end; height: calc(var(--space-12) + var(--space-4)); opacity: 0.85; pointer-events: none; }
+.ix-hero__art > .wp-skyline { flex: none; width: calc((var(--space-12) + var(--space-4)) * 10 / 3); height: 100%; max-width: 100%; border-radius: var(--radius-md); -webkit-mask-image: linear-gradient(to right, transparent, #000 35%); mask-image: linear-gradient(to right, transparent, #000 35%); }
 .ix-hero__head { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--space-3); }
 .ix-hero__route { display: flex; align-items: center; gap: var(--space-3); margin: var(--space-1) 0 0; font-size: inherit; font-weight: inherit; }
 .ix-hero__route .wp-airport__code { font-size: var(--type-title-size); line-height: var(--type-title-leading); }
