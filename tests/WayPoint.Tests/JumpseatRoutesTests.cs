@@ -25,6 +25,8 @@ public sealed class JumpseatRoutesTests
         public volatile string? Pilot = Mark;
         public const string Mark = "MARK777";
         public volatile string? Message;
+        /// <summary>The pilot's airlines on the choice page; null: it shows none.</summary>
+        public volatile object? Airlines;
         /// <summary>Airports the list offers for what was typed; with any, none is chosen yet.</summary>
         public volatile int Matches;
         public Action Pressing = () => { };
@@ -62,7 +64,7 @@ public sealed class JumpseatRoutesTests
                     new { to = "XEXD", from = now, flight = "XMP12", @operator = "Example Air", types = "XTWN", departs = "10:05", arrives = "12:05", duration = "2:00", days = "Daily", zones = new[] { "UTC" } },
                 },
                 passengers = (string?)null, level = (string?)null, alternate = (string?)null, aircraft = Array.Empty<string>(), chosen = Matches > 0 ? null : "XEXA", choices = (int?)null,
-                cards = Array.Empty<object>(), lines = new[] { "Events" },
+                cards = Array.Empty<object>(), lines = new[] { "Events" }, airlines = address.AbsolutePath == "/select" ? Airlines : null,
                 // As the jumpseat is.
                 booking = Booking, buttons = Boxless ? 0 : 1, box = !Boxless && !(pressed && (Works || SaysSo)), known = Known, at = now ?? "XEXB", search = Matches > 0, loading = false, options = Matches, matches = Matches,
                 messages = pressed && Message is { } m ? new[] { m } : [], arrived = pressed && SaysSo ? "XEXA" : null, menu = pressed && SaysSo ? "XEXA" : now,
@@ -190,6 +192,35 @@ public sealed class JumpseatRoutesTests
         Assert.Equal(HttpStatusCode.Accepted, (await a.Host.Post("/api/airline/choose", new { })).Item1);
         Assert.Equal("", a.File);
         Assert.Null(await a.View());
+    }
+
+    [Fact]
+    public async Task A_switch_refused_before_its_press_keeps_a_jumpseat_whose_result_is_not_known()
+    {
+        await using var a = await Airline.Open(read: false);
+        a.Airlines = AirlineListStepsTests.Two;
+        await a.Host.SetUp();
+        await a.Host.Setup("airline", new { value = "airline.example" });
+        await a.Read();
+        a.Listless = true;
+        await a.Begin();
+        await a.For(() => Task.FromResult(a.Submits == 1 ? "pressed" : null), "pressed");
+        a.Windows[0].Request.Hidden!();
+        await a.Until("noAirport");
+        // The picked card is another one by the time the switch reads the choice page again: refused, nothing pressed.
+        a.Airlines = AirlineListStepsTests.Cards(("901", "Example Air", "XEXA", "EXA0000"), ("902", "Sample Air Two", "XEXB", "EXB0001"));
+        var (status, _) = await a.Host.Post("/api/airline/switch", new { id = "902", name = "Sample Air" });
+        Assert.Equal(HttpStatusCode.Accepted, status);
+        await a.For(async () =>
+        {
+            var airline = (await a.Host.Http.GetFromJsonAsync<JsonElement>("/api/airline/lists")).GetProperty("airline");
+            return airline.TryGetProperty("switch", out var s) && s.ValueKind == JsonValueKind.Object ? s.GetProperty("at").GetString() : null;
+        }, "notListed");
+        await a.Host.Command((_, _) => true);
+        // The press and its words stand: what the jumpseat did is still to be read.
+        Assert.NotEqual("", a.File);
+        Assert.Equal("noAirport", (await a.View())!.Value.GetProperty("at").GetString());
+        Assert.Equal((HttpStatusCode.Conflict, "jumpseat-open"), await a.Press());
     }
 
     [Fact]

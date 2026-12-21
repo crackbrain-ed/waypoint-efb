@@ -103,18 +103,19 @@ public sealed partial class SessionWorker
         if (result != ListsResult.Ok) return result;
         if (_plans!.Lists is not { } lists || !lists.Holds(id, name)) return ListsResult.AirlinesChanged;
         var host = site.Start.Host;
-        lists.Switch(site, id, () =>
-        {
-            LeaveAirline(s);
-            TakeVamsysWindow();
-        }, at => _work.Writer.TryWrite((session, _) => Switched(session, host, at)));
+        // The window frees vAMSYS's one window; what is said of a jumpseat goes only once a press was made.
+        lists.Switch(site, id, TakeVamsysWindow, at => _work.Writer.TryWrite((session, _) => Switched(session, host, at)));
         return result;
     });
 
-    /// <summary>After a press: the airport the old airline had the pilot at is not this one's, and its events are read again.</summary>
+    /// <summary>
+    /// After a press: a jumpseat pressed at the old airline is no more this one's, the airport the old airline had the pilot at
+    /// is not this one's, and its events are read again. A switch refused before the press leaves all of it as it was.
+    /// </summary>
     private void Switched(FlightSession session, string host, AirlineSwitchAt at)
     {
         if (at is not (AirlineSwitchAt.Done or AirlineSwitchAt.NotConfirmed) || _plans is not { } plans) return;
+        LeaveAirline(session);
         if (plans.Setup.Settings.Airline is { } airline && string.Equals(airline.Host, host, StringComparison.OrdinalIgnoreCase))
         {
             session.AirlineAirportSeen(null);
