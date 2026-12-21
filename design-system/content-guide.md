@@ -117,7 +117,7 @@ Every figure has a value, a source and an age (product rule "Data responsibility
 
 ## 7. Status words
 
-Colours follow the tokens: green means ok only, violet means needs you, amber means doesn't match (and a field problem the pilot can fix), red means a failed launcher step or script and nothing else, grey is neutral. Every status also has an icon and a word; colour is never the only signal. Times are written 19:40Z, capital Z, without seconds.
+Colours follow the tokens: green means ok only, violet means needs you, amber means doesn't match (and a field problem the pilot can fix), red means a failed launcher step or script and nothing else, grey is neutral. Every status also has an icon and a word; colour is never the only signal. A check mark is the word "done": beside a check there is no "Done", and one state gets one mark; a word stays beside a check only when it says more (Booked, Plan read, Found, a time). Where the word goes, the mark carries "Done" for a screen reader (hidden text or the picture's spoken name), so no state is left to colour or shape alone. Times are written 19:40Z, capital Z, without seconds.
 
 | Status | Colour | Pill | Second line or action | Never say |
 |---|---|---|---|---|

@@ -73,7 +73,8 @@ export function doneByWayPoint(id: AskItem['id'], setup: Snapshot['setup'] | und
   }
 }
 
-const closedWords = { seen: 'Seen by wayPoint', done: 'Done', skipped: 'Skipped' };
+// Only words that say more than the mark beside them: the check is "done", the skipped mark says "Skipped" itself.
+const closedWords: Partial<Record<string, string>> = { seen: 'Seen by wayPoint' };
 
 /**
  * The core's asks in their order, then the page's ask to start the sim. `front` is an ask brought forward from the
@@ -93,7 +94,7 @@ export function askQueue(s: Snapshot, sim: { title: string } | null, front: stri
       title: ask.title,
       state: open ? 'later' : 'closed',
       when: open ? (f?.active ? 'Later' : 'Later in Prepare')
-        : [closedWords[ask.state as keyof typeof closedWords], ask.closedAt && formatTime(ask.closedAt)].filter(Boolean).join(' '),
+        : [closedWords[ask.state], ask.closedAt && formatTime(ask.closedAt)].filter(Boolean).join(' '),
     };
   });
   const own: AskItem[] = sim

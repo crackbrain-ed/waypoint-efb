@@ -3,7 +3,9 @@ import { usePopup } from '../usePopups.ts';
 import { Icon } from './Icon.tsx';
 import { ToolTile } from './ToolTile.tsx';
 
-const state = (item: AskItem) => (item.state === 'closed' ? (item.ask?.state === 'skipped' ? 'Skipped' : 'Done') : item.state === 'current' ? 'Now' : 'Later');
+/** The word beside the mark. A check is the word "done": it stands alone and only a screen reader hears it. */
+const state = (item: AskItem) => (item.state === 'closed' ? (item.ask?.state === 'skipped' ? 'Skipped' : <span className="wp-visually-hidden">Done</span>)
+  : item.state === 'current' ? 'Now' : 'Later');
 const icon = (item: AskItem) => (item.state === 'closed' ? (item.ask?.state === 'skipped' ? 'skipped' : 'ok') : item.state === 'current' ? 'hand' : 'hourglass');
 
 /** What waits behind the card, said by who does it: "1 more for you". */

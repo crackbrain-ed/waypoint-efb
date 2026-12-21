@@ -183,7 +183,8 @@ function Chain({ steps, muted }: { steps: ChainStep[]; muted?: boolean }) {
     <ol className={muted ? 'fx-chain fx-chain--muted' : 'fx-chain'} aria-label="What Dispatch does">
       {steps.map((s, i) => (
         <li key={s.id} data-state={s.state}>
-          <span className="fx-chain__mark">{s.state === 'done' ? <Icon name="check" /> : i + 1}</span>
+          {/* The check is the word "done": with no fact beside it, only a screen reader hears the word. */}
+          <span className="fx-chain__mark">{s.state === 'done' ? <><Icon name="check" />{!s.tool && <span className="wp-visually-hidden">Done</span>}</> : i + 1}</span>
           <span className="fx-chain__name">{s.name}</span>
           <span className="fx-chain__tool">{s.tool}</span>
         </li>
