@@ -1524,44 +1524,42 @@
     .wp-flow-step__move:empty { display: none; }
   }
 
-  /* Flows (1.0.12): one grid for every line. The number, the app, its name with what it does, the state, one control and
-     the arrows; the lines share the list's columns, so each stands under the same on the line above at any width. The
-     state stands beside the name, and says nothing where all is well ("Found" is there for a screen reader only); a
-     press beside a switch stands beside the name. A line that is not moved keeps the arrows' room.
+  /* Flows (1.0.12): one grid for every line. The number, the app, its name with what it does, one control and the
+     arrows; the lines share the list's columns, so each stands under the same on the line above at any width. The state
+     stands on the name's line, beside it, and says nothing where all is well ("Found" is there for a screen reader
+     only); a press beside a switch stands there too. Every control sits centred in one control column; a line that is
+     not moved keeps the arrows' room.
        ol.wp-flow-steps.wp-flow-steps--lines > li.wp-flow-cap | li.wp-flow-step >
-         __order .wp-icon-tile __text(__head(__name .wp-button?) __note) __state __control(.wp-switch | .wp-button) __move? */
+         __order .wp-icon-tile __text(__head(__name __state .wp-button?) __note) __control(.wp-switch | .wp-button) __move? */
   .wp-flows { min-width: 0; }
   .wp-flow-steps--lines {
+    --flow-text-w: var(--p-size-640);
+    --flow-control-w: var(--p-size-88);
     display: grid;
-    grid-template-columns: var(--space-6) auto fit-content(var(--p-size-360)) auto auto 1fr;
+    grid-template-columns: var(--space-6) auto minmax(0, var(--flow-text-w)) var(--flow-control-w) 1fr;
     column-gap: var(--space-4);
     row-gap: var(--space-1);
   }
-  .wp-flow-steps--lines:has(> .wp-flow-step > .wp-flow-step__move) { grid-template-columns: var(--space-6) auto fit-content(var(--p-size-360)) auto auto auto 1fr; }
+  .wp-flow-steps--lines:has(> .wp-flow-step > .wp-flow-step__move) { grid-template-columns: var(--space-6) auto minmax(0, var(--flow-text-w)) var(--flow-control-w) auto 1fr; }
   .wp-flow-steps--lines > .wp-flow-cap { grid-column: 1 / -1; }
   .wp-flow-steps--lines > .wp-flow-step { grid-column: 1 / -1; grid-template-columns: subgrid; column-gap: normal; }
-  .wp-flow-steps--lines .wp-flow-step__head { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-2); }
+  .wp-flow-steps--lines .wp-flow-step__head { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-3); }
   .wp-flow-steps--lines .wp-flow-step__state { display: inline-flex; align-items: center; gap: var(--space-1); white-space: nowrap; }
   .wp-flow-steps--lines .wp-flow-step__state > .wp-icon { flex: none; width: var(--icon-size-xs); height: var(--icon-size-xs); }
-  .wp-flow-steps--lines .wp-flow-step__control { display: flex; align-items: center; }
-  @media (max-width: 1100px) {
-    /* The tablet and the phone: two lines of the same columns. The name and its words take the width; under them the
-       state, then the control and the arrows. */
-    .wp-flow-steps--lines { grid-template-columns: var(--space-6) auto minmax(0, 1fr) auto; column-gap: var(--space-3); }
-    .wp-flow-steps--lines:has(> .wp-flow-step > .wp-flow-step__move) { grid-template-columns: var(--space-6) auto minmax(0, 1fr) auto auto; }
+  .wp-flow-steps--lines .wp-flow-step__control { display: flex; align-items: center; justify-content: center; }
+  /* A press beside the name lines up with the name when it wraps under it; a tip in the words keeps their lines even. */
+  .wp-flow-steps--lines .wp-flow-step__head > .wp-button { padding-inline: var(--space-1); }
+  .wp-flow-steps--lines .wp-flow-step__note .wp-info-trigger { margin-block: calc(var(--space-3) * -1); }
+  @media (max-width: 600px) {
+    /* A phone: the name, its state and words take the width; the control and the arrows the line under them, in the
+       same columns. A line with neither keeps one line. */
+    .wp-flow-steps--lines { grid-template-columns: var(--space-6) auto minmax(0, 1fr) var(--flow-control-w); column-gap: var(--space-3); }
+    .wp-flow-steps--lines:has(> .wp-flow-step > .wp-flow-step__move) { grid-template-columns: var(--space-6) auto minmax(0, 1fr) var(--flow-control-w) auto; }
     .wp-flow-steps--lines > .wp-flow-step { row-gap: var(--space-2); align-items: start; }
     .wp-flow-steps--lines .wp-flow-step__text { grid-column: 3 / -1; }
-    .wp-flow-steps--lines .wp-flow-step__state { grid-column: 3; grid-row: 2; align-self: center; white-space: normal; }
     .wp-flow-steps--lines .wp-flow-step__control { grid-column: 4; grid-row: 2; }
     .wp-flow-steps--lines .wp-flow-step__move { grid-column: 5; grid-row: 2; }
-    /* A line with nothing to say or press under its words keeps one line. */
-    .wp-flow-steps--lines > .wp-flow-step:has(> .wp-flow-step__state > .wp-visually-hidden):has(> .wp-flow-step__control:empty):not(:has(> .wp-flow-step__move > button)) { row-gap: 0; }
-  }
-  @media (max-width: 600px) {
-    /* A narrow window with the arrows (a phone has none): a state with words takes the line under the name, the control
-       and the arrows the line under it, in the same columns. */
-    .wp-flow-steps--lines:has(> .wp-flow-step > .wp-flow-step__move > button) > .wp-flow-step:not(:has(> .wp-flow-step__state > .wp-visually-hidden)) > .wp-flow-step__state { grid-column: 3 / -1; }
-    .wp-flow-steps--lines:has(> .wp-flow-step > .wp-flow-step__move > button) > .wp-flow-step:not(:has(> .wp-flow-step__state > .wp-visually-hidden)) > :is(.wp-flow-step__control, .wp-flow-step__move) { grid-row: 3; }
+    .wp-flow-steps--lines > .wp-flow-step:has(> .wp-flow-step__control:empty):not(:has(> .wp-flow-step__move > button)) { row-gap: 0; }
   }
 
   /* Editable flow step (flow editor) */
