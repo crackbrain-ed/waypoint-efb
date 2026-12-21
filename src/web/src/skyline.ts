@@ -12,7 +12,6 @@ export const AIRFIELD = 'sky-airfield';
 export const SKYLINES: Readonly<Record<string, string>> = Object.freeze({
   LBSF: 'sky-sofia',
   EDDF: 'sky-frankfurt',
-  EDFE: 'sky-frankfurt',
   EDDK: 'sky-cologne',
   LGAV: 'sky-athens',
 });
