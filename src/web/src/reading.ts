@@ -27,3 +27,6 @@ const sentences = {
 export type ReadingId = keyof typeof sentences;
 
 export const readingWords = (id: ReadingId, of?: string | null): string => sentences[id](of);
+
+/** Said of the pilot's airlines when vAMSYS showed its "Virtual Airline Changed" page while they were read. */
+export const AIRLINE_CHANGED = 'The airline was changed in vAMSYS. Reading again.';

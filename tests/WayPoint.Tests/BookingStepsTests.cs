@@ -120,6 +120,19 @@ public sealed class BookingStepsTests
     }
 
     [Fact]
+    public void The_changed_page_stops_without_a_press()
+    {
+        var v = Values();
+        var d = new Driver(v).Show(Routes, List);
+        Assert.Equal("dispatch", Assert.Single(d.Acts));
+        // The airline was switched elsewhere on the way to the form: nothing more is done, also once the form shows.
+        d.Show(Base + "airline-changed", Blank with { Changed = true }, 10);
+        Assert.Equal(BookingAt.OtherAirline, d.At);
+        d.Show(Form, Filled(v), 10);
+        Assert.Equal((BookingAt.OtherAirline, 0, 1), (d.At, d.Presses, d.Asked.Count));
+    }
+
+    [Fact]
     public void An_airline_choice_is_the_pilots()
     {
         var d = new Driver().Show("https://vamsys.io/select", Blank, 30);

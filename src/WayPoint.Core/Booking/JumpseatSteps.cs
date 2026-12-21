@@ -114,6 +114,8 @@ public sealed class JumpseatSteps(JumpseatAsk ask, BookingLimits limits)
             return Wait;
         }
         _robotSince = null;
+        // The airline was switched elsewhere: whose pages these are is not known, and nothing is pressed.
+        if (look.Changed) return new JumpseatNext.Stop(JumpseatAt.OtherAirline);
         var kind = BookingAddress.Kind(address);
         if (kind == BookingPageKind.AirlineChoice)
         {

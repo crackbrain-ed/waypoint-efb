@@ -461,10 +461,10 @@ const airlineStep = async (postSetup?: Parameters<typeof render>[1] extends infe
   return page;
 };
 
-test('the airline field names the page where a pilot of several airlines chooses', async () => {
+test('the airline field says that wayPoint lists the airlines of a pilot of several', async () => {
   const page = await airlineStep();
   const hint = page.find('#id-airline').closest('.wp-setup-id')!.querySelector('.wp-setup-id__where')!;
-  assert.match(hint.textContent!, /paste https:\/\/vamsys\.io\/select and choose there\.$/);
+  assert.match(hint.textContent!, /If you fly for several airlines, wayPoint lists them here once you are signed in\.$/);
   page.unmount();
 });
 

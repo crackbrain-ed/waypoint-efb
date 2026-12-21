@@ -420,8 +420,21 @@ export interface FleetView {
   at: ListsAt; readAt: string | null; from: string | null; aircraft: FleetRow[];
   figures: { passengers: string | null; level: string | null; alternate: string | null } | null;
 }
-/** The airline the pilot flies for, as vAMSYS showed it; `name` null is "can't tell". */
-export interface AirlineIdentity { name: string | null; from: 'select' | 'operator' | null; choices: number | null }
+/** One of the pilot's airlines on vAMSYS's airline page: its id there, name and code. `current` is the one vAMSYS has active. */
+export interface AirlineChoice { id: string; name: string; prefix: string; current: boolean }
+/** Why the airline page could not be read: then there is no list, never a part of one. */
+export type AirlinesWhy = 'noCards' | 'badCard' | 'noPick' | 'notShown';
+export type AirlineSwitchAt = 'working' | 'done' | 'already' | 'bookingOpen' | 'bookingUnknown' | 'notListed' | 'unreadable' | 'notConfirmed'
+  | 'signedOut' | 'chooseInWindow' | 'noAnswer';
+/**
+ * The airline the pilot flies for, as vAMSYS showed it; `name` null is "can't tell". `list` absent: the airlines can't be told,
+ * `why` says why when it is known. `switch`: the last switch, through the reading that follows it. `changed`: the airline was
+ * changed in vAMSYS itself while it was read.
+ */
+export interface AirlineIdentity {
+  name: string | null; from: 'select' | 'operator' | null; choices: number | null;
+  list?: AirlineChoice[]; why?: AirlinesWhy; switch?: { at: AirlineSwitchAt; name: string | null }; changed?: boolean;
+}
 export interface AirlineLists {
   airline?: AirlineIdentity;
   /** With `limited`: what to say, with the time vAMSYS may be read again. */

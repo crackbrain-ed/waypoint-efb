@@ -79,6 +79,8 @@ export interface ListCalls {
   show: () => Promise<AirlineLists>;
   /** Opens the sign-in window on vAMSYS's airline choice: the one press that shows it in normal use. */
   choose: () => Promise<AirlineLists>;
+  /** Switches to another of the pilot's airlines in vAMSYS, by the id and name the list showed. Left out, no airline can be picked. */
+  switchAirline?: (id: string, name: string) => Promise<AirlineLists>;
   /** Moves the pilot there by jumpseat in vAMSYS. `notThrough`: nothing is pressed, the last one is said to have done nothing. */
   jumpseat: (icao: string, notThrough: boolean) => Promise<AirlineLists>;
   /** Opens vAMSYS in wayPoint's window, for the pilot: wayPoint does nothing on its pages. */
@@ -101,6 +103,7 @@ export const listCalls: ListCalls = {
   aircraft: (to, callsign, departs, version) => post<AirlineLists>('/api/airline/aircraft', { to, callsign, departs, version }),
   show: () => post<AirlineLists>('/api/airline/show'),
   choose: () => post<AirlineLists>('/api/airline/choose'),
+  switchAirline: (id, name) => post<AirlineLists>('/api/airline/switch', { id, name }),
   jumpseat: (icao, notThrough) => post<AirlineLists>('/api/airline/jumpseat', { icao, notThrough }),
   open: () => post<Snapshot>('/api/airline/open'),
   events: () => request<EventsView>('/api/events'),

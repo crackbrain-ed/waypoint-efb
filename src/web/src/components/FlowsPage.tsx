@@ -239,6 +239,7 @@ export function FlowsPage({ snapshot, lost, draft, change, checkSessions, signIn
         {view && sheet === 'account' && (
           <AccountSheet account={account} view={view} busy={busy} sessions={snapshot.sessions} signIn={sign} track={track} onClose={closeSheet}
             behind={!!question} send={send} airline={snapshot.lists ? snapshot.lists.airline ?? null : undefined} chooseAirline={() => void listCalls.choose().catch(() => {})}
+            switchAirline={listCalls.switchAirline && ((id, name) => void listCalls.switchAirline!(id, name).catch(() => {}))} airlineBusy={snapshot.lists?.at === 'reading'}
             set={(step, on) => void send(step, { on })}
             save={async (which, value) => (await (which === 'simbrief' ? send('simbrief', { value, from: 'connections' })
               : send(which === 'vatsim' ? 'vatsim' : 'airline', { value }))) !== null} />

@@ -204,18 +204,17 @@ test("the allowed fleet: grouped by type, the last aircraft first, one booked by
   [['A', 'in your sim', ['X-D', 'X-A', 'X-C']], ['B', 'not in your sim', ['X-B']]]);
 });
 
-test("the airline's name: your airline when nothing says it, never a guess; several airlines offer Change airline", async () => {
+test("the airline's name: your airline when nothing says it, never a guess; several airlines offer a pick list", async () => {
   const view = airlineView('ready');
   view.flights = view.flights.map((f) => ({ ...f, operator: null }));
   let page = await airline({ ...view, airline: { name: null, from: null, choices: null } });
   assert.equal(page.text('.fx-here__cap'), 'Your airline has you at');
   assert.equal(page.text('.fx-row__meta'), 'XAMPLE101 · your airline · XTWN');
   page.unmount();
-  page = await airline({ ...view, airline: { name: 'Sample Air', from: 'select', choices: 2 } });
-  assert.match(page.text(), /Your account has 2 airlines\. This one is active\./);
-  page.click(page.button('Change airline'));
-  await tick();
-  assert.deepEqual(page.listed.at(-1), ['choose']);
+  page = await airline({ ...view, airline: { name: 'Sample Air', from: 'select', choices: 2, list: [
+    { id: '901', name: 'Example Air', prefix: 'XEXA', current: false }, { id: '902', name: 'Sample Air', prefix: 'XEXB', current: true }] } });
+  assert.equal(page.text('#fly-airline-v'), 'Sample Air · XEXB');
+  assert.equal(page.all('button').filter((b) => b.textContent === 'Change airline').length, 0);
   page.unmount();
 });
 

@@ -31,6 +31,12 @@ public sealed class AirlineListWindow(IPageWindowHost host, TimeProvider clock, 
         public SessionState? Session;
         /// <summary>The usernames the pages of the list showed: one, or it can't be told whose list it is.</summary>
         public readonly HashSet<string> Pilots = [];
+        /// <summary>A switch of the airline instead of a reading, the airline as asked for, and who is told how it ended.</summary>
+        public AirlineSwitchSteps? Switching;
+        public BookingSite? Asked;
+        public Action<AirlineSwitchAt>? Over;
+        /// <summary>The reading that follows a switch: it keeps what the switch said.</summary>
+        public bool AfterSwitch;
     }
 
     private readonly object _gate = new();
@@ -51,6 +57,9 @@ public sealed class AirlineListWindow(IPageWindowHost host, TimeProvider clock, 
     private ListsAt _ended;
     private AirlineIdentity _airline = AirlineIdentity.Unknown;
     private string? _pilot;
+    /// <summary>The pilot's airlines as the choice page showed them last, with their usernames: in memory only.</summary>
+    private IReadOnlyList<AirlineCard>? _cards;
+    private string? _cardsWhy;
 
     private OpenBooking? _open;
 
@@ -69,6 +78,12 @@ public sealed class AirlineListWindow(IPageWindowHost host, TimeProvider clock, 
     public ListsAt Told
     {
         get { lock (_gate) return _running?.Told ?? ListsAt.Reading; }
+    }
+
+    /// <summary>A switch of the airline is under way.</summary>
+    public bool Switching
+    {
+        get { lock (_gate) return _running is { Switching: not null }; }
     }
 
     /// <summary>The window of the reading under way is shown to the pilot.</summary>
@@ -140,6 +155,8 @@ public sealed class AirlineListWindow(IPageWindowHost host, TimeProvider clock, 
         var served = false;
         lock (_gate)
         {
+            // A switch under way is never cut short for aircraft.
+            if (_running is { Switching: not null }) return;
             if (_running is { Told: not ListsAt.Unreadable } same && same.Flight == flight) return;
             // Read this evening already: served as it was, and no window opens.
             if (_fleets.TryGetValue(flight, out var held) && clock.GetUtcNow() - held.At < Kept)
@@ -177,7 +194,76 @@ public sealed class AirlineListWindow(IPageWindowHost host, TimeProvider clock, 
         lock (_gate) return _flights.FirstOrDefault(f => Key(f) == key);
     }
 
-    private void Open(BookingSite airline, RowKey? flight, string? from, Action? opening, bool choose = false)
+    /// <summary>The airline with this id is held as the pilot was shown it.</summary>
+    public bool Holds(string id, string name)
+    {
+        lock (_gate) return _cards?.Count(c => c.Id == id && c.Name == name) == 1;
+    }
+
+    /// <summary>
+    /// Switches vAMSYS to another of the pilot's airlines, in the hidden window: the route list for an open booking, the choice
+    /// page read again, one press on that airline's card and the header after it. Then the flights are read again.
+    /// </summary>
+    /// <param name="over">Told how it ended, once.</param>
+    public void Switch(BookingSite airline, string id, Action? opening = null, Action<AirlineSwitchAt>? over = null)
+    {
+        var to = site(airline);
+        AirlineCard? card;
+        lock (_gate)
+        {
+            if (_running is { Switching: not null }) return;
+            card = _cards?.FirstOrDefault(c => c.Id == id);
+        }
+        if (card is null)
+        {
+            over?.Invoke(AirlineSwitchAt.NotListed);
+            return;
+        }
+        // The turns kept for a booking are not a switch's. Held back, the flights read stay as they are, and the switch says it.
+        if (host.Until(to.Start, Events.AirlineEventsWindow.KeptForBooking) is not null)
+        {
+            lock (_gate)
+            {
+                _airline = _airline with { Switch = new(AirlineSwitchAt.NoAnswer, card.Name) };
+                Bump();
+                // The caller's answer only queues: it may be told under the gate.
+                over?.Invoke(AirlineSwitchAt.NoAnswer);
+            }
+            log?.Invoke("airline switch: held back");
+            Changed();
+            return;
+        }
+        opening?.Invoke();
+        Running running;
+        lock (_gate)
+        {
+            if (_running is { } old) CutShort(old);
+            running = _running = new(new AirlineListSteps(new BookingLimits(), null), to, null, clock.GetUtcNow())
+            {
+                Switching = new(card, to.Start, BookingAddress.Choice(to.Start), new BookingLimits()), Asked = airline, Over = over,
+            };
+            _airline = _airline with { Switch = new(AirlineSwitchAt.Working, card.Name) };
+            Bump();
+        }
+        log?.Invoke("airline switch: working");
+        Changed();
+        var window = host.Open(new(PageTitles.SignInVamsys, to.Start, to.Rules, BookingPageScript.Source, () =>
+        {
+            lock (_gate) running.Shown = false;
+        }), end => WindowEnded(running, end));
+        lock (_gate)
+        {
+            if (_running != running)
+            {
+                window.Close();
+                return;
+            }
+            running.Window = window;
+        }
+        _ = Watch(running);
+    }
+
+    private void Open(BookingSite airline, RowKey? flight, string? from, Action? opening, bool choose = false, bool afterSwitch = false)
     {
         var to = site(airline);
         Running running;
@@ -197,7 +283,13 @@ public sealed class AirlineListWindow(IPageWindowHost host, TimeProvider clock, 
         lock (_gate)
         {
             if (_running is { } old) CutShort(old);
-            running = _running = new(new AirlineListSteps(new BookingLimits(), flight, from), to, flight, clock.GetUtcNow());
+            Running? made = null;
+            // Only for the flights: when no airlines are held, after a switch, or when the header names none of them.
+            Func<bool>? wanted = flight is null ? () => afterSwitch || CardsWanted(made!) : null;
+            running = _running = made = new(new AirlineListSteps(new BookingLimits(), flight, from, wanted), to, flight, clock.GetUtcNow())
+            {
+                Asked = airline, AfterSwitch = afterSwitch,
+            };
             if (flight is null) _at = ListsAt.Reading;
             else _fleet = new(flight, ListsAt.Reading, null, null, [], null);
             Bump();
@@ -224,6 +316,11 @@ public sealed class AirlineListWindow(IPageWindowHost host, TimeProvider clock, 
             }
         }
         _ = Watch(running);
+    }
+
+    private bool CardsWanted(Running running)
+    {
+        lock (_gate) return _cards is null || running.Pilots.Count != 1 || !_cards.Any(c => c.Pilot == running.Pilots.Single());
     }
 
     /// <summary>Brings the window of a reading to the front.</summary>
@@ -262,7 +359,7 @@ public sealed class AirlineListWindow(IPageWindowHost host, TimeProvider clock, 
             (_running, _ended) = (null, ListsAt.None);
             (_at, _readBegan, _readAt, _readShown, _from, _cut, _flights, _fleet) = (ListsAt.None, null, null, null, null, false, [], null);
             _fleets.Clear();
-            (_airline, _pilot, _open) = (AirlineIdentity.Unknown, null, null);
+            (_airline, _pilot, _open, _cards, _cardsWhy) = (AirlineIdentity.Unknown, null, null, null, null);
             Bump();
         }
         Changed();
@@ -279,6 +376,17 @@ public sealed class AirlineListWindow(IPageWindowHost host, TimeProvider clock, 
     // Callers hold _gate. What was read before stays; a reading cut short says nothing of its own.
     private void CutShort(Running running)
     {
+        if (running.Switching is { } switching)
+        {
+            // Once pressed, nobody can tell which airline is active.
+            var at = switching.Pressed ? AirlineSwitchAt.NotConfirmed : AirlineSwitchAt.NoAnswer;
+            _airline = _airline with { Switch = new(at, switching.Name) };
+            Bump();
+            End(running);
+            // The caller's answer only queues: it may be told under the gate.
+            running.Over?.Invoke(at);
+            return;
+        }
         Settle(running, running.Flight is null && _readAt is not null ? ListsAt.Ready : ListsAt.None);
         _ended = ListsAt.None;
         End(running);
@@ -294,7 +402,13 @@ public sealed class AirlineListWindow(IPageWindowHost host, TimeProvider clock, 
 
     private void WindowEnded(Running running, PageEnd end)
     {
-        // Only the open booking's route was still to come: the flights stand.
+        if (running.Switching is { } switching)
+        {
+            SwitchOver(running, switching.Pressed ? AirlineSwitchAt.NotConfirmed : AirlineSwitchAt.NoAnswer);
+            if (end == PageEnd.Crashed) running.Window?.Close();
+            return;
+        }
+        // Only the open booking's route or the choice page was still to come: the flights stand.
         if (running.Steps.Listed)
         {
             Finish(running);
@@ -349,13 +463,19 @@ public sealed class AirlineListWindow(IPageWindowHost host, TimeProvider clock, 
                 first = await window.AskAsync(BookingPageScript.LookFleet, acts: false);
             if (!Current(running)) return;
             var look = first?.Json is { } json ? BookingPageScript.ParseList(json) : first is { Check: true } ? ListLook.Checking(first.Address) : null;
-            if (look is not null && (look.Chosen is not null || look.Choices is not null)) Identify(look.Chosen, look.Choices, null);
-            if (look is { ListRead: true, Pilot: { } pilot }) running.Pilots.Add(pilot);
             if (look is not null && first?.Address is { } address && SessionOf(look, address) is { } state && state != running.Session)
             {
                 running.Session = state;
                 session?.Invoke(state);
             }
+            if (running.Switching is { } switching)
+            {
+                await SwitchLook(running, window, switching, look, first);
+                return;
+            }
+            // The airline was switched elsewhere: the usernames seen so far may be the other airline's, and none is current now.
+            if (look is { Changed: true }) ChangedElsewhere(running);
+            else if (look is { ListRead: true, Pilot: { } pilot }) running.Pilots.Add(pilot);
             var next = running.Steps.Look(look, first?.Address, first?.Document ?? 0, clock.GetUtcNow());
             switch (next)
             {
@@ -365,6 +485,13 @@ public sealed class AirlineListWindow(IPageWindowHost host, TimeProvider clock, 
                 case ListNext.Reopen:
                     window.Go(running.To.Start);
                     break;
+                // The choice page counts against the same turns as the booking's.
+                case ListNext.OpenChoice when host.Until(BookingAddress.Choice(running.To.Start), Events.AirlineEventsWindow.KeptForBooking) is null:
+                    window.Go(BookingAddress.Choice(running.To.Start));
+                    break;
+                case ListNext.OpenChoice:
+                    Finish(running);
+                    return;
                 // The turns left are the booking's: then it is said without its route.
                 case ListNext.OpenBooking when host.Until(BookingAddress.Open(running.To.Start), Events.AirlineEventsWindow.KeptForBooking) is null:
                     window.Go(BookingAddress.Open(running.To.Start));
@@ -385,17 +512,69 @@ public sealed class AirlineListWindow(IPageWindowHost host, TimeProvider clock, 
         : look.SignIn ? SessionState.SignedOut
         : look.ListRead && BookingAddress.Kind(address) == BookingPageKind.Routes ? SessionState.SignedIn : null;
 
-    /// <summary>What a look said of the airline. Told only when it changed.</summary>
-    private void Identify(string? chosen, int? choices, IReadOnlyList<FlightRow>? rows)
+    /// <summary>The "Virtual Airline Changed" page: what was seen of the pilot goes, and no airline is marked current until read again.</summary>
+    private void ChangedElsewhere(Running running)
     {
         lock (_gate)
         {
-            var judged = AirlineIdentity.Judge(_airline, chosen, choices, rows);
-            if (judged == _airline) return;
-            _airline = judged;
+            if (_running != running) return;
+            running.Pilots.Clear();
+            var said = _airline with { Changed = true, List = _airline.List?.Select(c => c with { Current = false }).ToList() };
+            if (said == _airline) return;
+            _airline = said;
             Bump();
         }
+        log?.Invoke("airline lists: changed elsewhere");
         Changed();
+    }
+
+    /// <summary>One look in a switch, and what follows from it. At most one press, never a second.</summary>
+    private async Task SwitchLook(Running running, IPageWindow window, AirlineSwitchSteps switching, ListLook? look, PageAnswer? first)
+    {
+        var next = switching.Look(look, first?.Address, first?.Document ?? 0, clock.GetUtcNow());
+        if (next is SwitchNext.Act act)
+        {
+            log?.Invoke("airline switch: pressed");
+            var answer = await window.AskAsync(act.Command, acts: true, act.Document);
+            next = switching.Acted(answer?.Json is { } said ? BookingPageScript.Done(said) : null);
+        }
+        switch (next)
+        {
+            case SwitchNext.Go go:
+                window.Go(go.To);
+                break;
+            case SwitchNext.Done done:
+                SwitchOver(running, done.At);
+                break;
+        }
+    }
+
+    /// <summary>
+    /// The end of a switch. Pressed, the old airline's flights, aircraft and booking go, and the flights are read again, as they
+    /// are when it was the airline already.
+    /// </summary>
+    private void SwitchOver(Running running, AirlineSwitchAt at)
+    {
+        var again = at is AirlineSwitchAt.Done or AirlineSwitchAt.NotConfirmed or AirlineSwitchAt.Already;
+        lock (_gate)
+        {
+            if (_running != running) return;
+            _running = null;
+            End(running);
+            _airline = _airline with { Switch = new(at, running.Switching!.Name) };
+            if (at is AirlineSwitchAt.Done or AirlineSwitchAt.NotConfirmed)
+            {
+                (_flights, _fleet, _open, _from, _cut, _readAt, _pilot) = ([], null, null, null, false, null, null);
+                _fleets.Clear();
+                _airline = _airline with { List = _airline.List?.Select(c => c with { Current = false }).ToList() };
+            }
+            Bump();
+            // Told before the view says it: the caller's answer only queues.
+            running.Over?.Invoke(at);
+        }
+        log?.Invoke($"airline switch: {at}");
+        Changed();
+        if (again) Open(running.Asked!, null, null, null, afterSwitch: true);
     }
 
     private void Finish(Running running)
@@ -414,9 +593,11 @@ public sealed class AirlineListWindow(IPageWindowHost host, TimeProvider clock, 
             else
             {
                 _flights = steps.Rows.Select(r => ListText.Flight(r, day)).ToList();
-                _airline = AirlineIdentity.Judge(_airline, null, null, _flights);
                 _open = steps.BookingOpen ? OpenBooking.Of(steps.BookedFrom, steps.BookedTo, steps.ListName, Airports) : null;
                 _pilot = running.Pilots.Count == 1 ? running.Pilots.Single() : null;
+                // The choice page looked at in this reading replaces what was held, whole or not at all.
+                if (steps.Cards is not null || steps.CardsWhy is not null) (_cards, _cardsWhy) = (steps.Cards, steps.CardsWhy);
+                _airline = AirlineIdentity.Judge(_cards, _cardsWhy, _pilot, _flights) with { Switch = running.AfterSwitch ? _airline.Switch : null };
                 var froms = _flights.Select(f => f.From).Distinct().ToList();
                 (_at, _readBegan, _readAt, _readShown, _from, _cut, _fleet) = (ListsAt.Ready, running.Began, now, day, froms is [var only] && only is not null ? only : froms.Count == 0 ? steps.From : null, steps.Cut,
                     // The aircraft read from the old list are gone; the flight chosen then is offered them again.

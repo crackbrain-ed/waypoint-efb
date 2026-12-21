@@ -68,6 +68,24 @@ public sealed record AirlineListsView(string Version, ListsAt At, DateTimeOffset
     public int? LimitSeconds { get; init; }
 }
 
+/// <summary>
+/// One of the pilot's airlines on vAMSYS's choice page. <paramref name="Pilot"/> is the pilot's username there: personal, held in
+/// memory to compare and never in a view, log or file, nor in <see cref="ToString"/>.
+/// </summary>
+public sealed partial record AirlineCard(string Id, string Name, string Prefix, string Pilot)
+{
+    [GeneratedRegex(@"^[A-Za-z0-9-]{1,32}\z", RegexOptions.CultureInvariant)]
+    private static partial Regex IdPattern();
+
+    [GeneratedRegex(@"^[A-Za-z]+[0-9]+\z", RegexOptions.CultureInvariant)]
+    private static partial Regex UsernamePattern();
+
+    public static bool IsId(string id) => IdPattern().IsMatch(id);
+    public static bool IsUsername(string name) => name.Length <= 20 && UsernamePattern().IsMatch(name);
+
+    public override string ToString() => nameof(AirlineCard);
+}
+
 public sealed record RawRow(string To, string? From, string? Flight, string? Operator, string? Types, string? Departs, string? Arrives,
     string? Duration, string? Days, IReadOnlyList<string> Zones);
 
@@ -79,10 +97,12 @@ public sealed record ListLook(bool Ready, double Origin, string Path, bool SignI
     public static ListLook Checking(Uri address) =>
         new(true, 0, address.AbsolutePath, false, true, false, false, false, "", [], null, null, null, null, []);
 
-    /// <summary>The airline the pilot pressed on the choice page, kept by the page in its tab; null when none was seen.</summary>
-    public string? Chosen { get; init; }
-    /// <summary>How many airlines the choice page offers; null away from it.</summary>
-    public int? Choices { get; init; }
+    /// <summary>The pilot's airlines on the choice page, whole; null away from it or when they can't be read.</summary>
+    public IReadOnlyList<AirlineCard>? Airlines { get; init; }
+    /// <summary>Why the choice page's airlines can't be read: one of <see cref="BookingPageScript.AirlineWhys"/>.</summary>
+    public string? AirlinesWhy { get; init; }
+    /// <summary>vAMSYS's "Virtual Airline Changed" page: the airline was switched elsewhere.</summary>
+    public bool Changed { get; init; }
     /// <summary>The pilot's username at this airline. Personal: for comparing in memory, never logged, stored or shown.</summary>
     public string? Pilot { get; init; }
     /// <summary>The menu says that a booking is open; then also the list's name of its airport.</summary>
@@ -102,6 +122,8 @@ public abstract record ListNext
     public sealed record Reopen : ListNext;
     /// <summary>The list is read and a booking is open: its page is looked at once, for the route.</summary>
     public sealed record OpenBooking : ListNext;
+    /// <summary>The flights are read: the choice page is looked at once, for the pilot's airlines.</summary>
+    public sealed record OpenChoice : ListNext;
     /// <summary>All is read: the window goes.</summary>
     public sealed record Done : ListNext;
 }
@@ -159,9 +181,25 @@ public static partial class ListText
 /// Reading the lists, as pure looks. For the flights: the route list, fifty rows a page once, then every page. For one
 /// flight's aircraft: the pages until its row, its Dispatch link, the form's aircraft list. Nothing else is pressed.
 /// </summary>
-public sealed class AirlineListSteps(BookingLimits limits, RowKey? flight, string? from = null)
+/// <param name="cardsWanted">Asked once the flights are read: whether the choice page is looked at for the pilot's airlines.</param>
+public sealed class AirlineListSteps(BookingLimits limits, RowKey? flight, string? from = null, Func<bool>? cardsWanted = null)
 {
     private static readonly ListNext Wait = new ListNext.Nothing();
+
+    /// <summary>The "Virtual Airline Changed" page is left for the route list this often in one reading; the next time it is unreadable.</summary>
+    public const int MostChanges = 2;
+
+    private int _changes;
+    /// <summary>Since the choice page was asked for, and the document that asked.</summary>
+    private DateTimeOffset? _choiceSince;
+    private int _choiceDocument;
+
+    /// <summary>The pilot's airlines as the choice page showed them in this reading; null: not looked at, or <see cref="CardsWhy"/>.</summary>
+    public IReadOnlyList<AirlineCard>? Cards { get; private set; }
+    /// <summary>Why the choice page was looked at and its airlines can't be told.</summary>
+    public string? CardsWhy { get; private set; }
+    /// <summary>vAMSYS showed that the airline was switched elsewhere during this reading.</summary>
+    public bool ChangedElsewhere { get; private set; }
 
     private string? _same;
     private DateTimeOffset _sameSince;
@@ -185,15 +223,20 @@ public sealed class AirlineListSteps(BookingLimits limits, RowKey? flight, strin
     public string? BookedTo { get; private set; }
     /// <summary>The flights are all read; only the open booking's page is still looked at, since then.</summary>
     private DateTimeOffset? _bookingSince;
-    public bool Listed => _bookingSince is not null;
+    private bool _choiceAsked;
+    private int? _changedDocument;
+    public bool Listed => _bookingSince is not null || _choiceSince is not null;
 
     public ListNext Look(ListLook? look, Uri? address, int document, DateTimeOffset now)
     {
+        // Wherever it stands: the rows read so far may be the other airline's. Never taken for a sign-in or a page wayPoint can't read.
+        if (look is { Ready: true, Changed: true, SignIn: false } && address is not null && look.Path == address.AbsolutePath) return Changed(document);
+        if (_choiceSince is { } asked) return Choice(look, address, document, now, asked);
         if (_bookingSince is { } since)
         {
             if (look is { Ready: true, SignIn: false, Robot: false } && look.Path == address?.AbsolutePath) (BookedFrom, BookedTo) = (look.BookedFrom, look.BookedTo);
             // Without the route the open booking is said all the same.
-            return BookedFrom is not null && BookedTo is not null || now - since >= limits.Trouble ? new ListNext.Done() : Wait;
+            return BookedFrom is not null && BookedTo is not null || now - since >= limits.Trouble ? Then(now, document) : Wait;
         }
         if (look is null || !look.Ready || address is null || look.Path != address.AbsolutePath)
         {
@@ -292,8 +335,57 @@ public sealed class AirlineListSteps(BookingLimits limits, RowKey? flight, strin
             _bookingSince = now;
             return new ListNext.OpenBooking();
         }
+        return Then(now, document);
+    }
+
+    /// <summary>The flights are read: the choice page once when the airlines are wanted, else all is done.</summary>
+    private ListNext Then(DateTimeOffset now, int document)
+    {
+        if (flight is null && !_choiceAsked && (ChangedElsewhere || cardsWanted?.Invoke() == true))
+        {
+            (_choiceAsked, _choiceSince, _choiceDocument) = (true, now, document);
+            return new ListNext.OpenChoice();
+        }
         At = ListsAt.Ready;
         return new ListNext.Done();
+    }
+
+    /// <summary>One look at the choice page asked for: its airlines whole, or why not. Nothing is pressed there.</summary>
+    private ListNext Choice(ListLook? look, Uri? address, int document, DateTimeOffset now, DateTimeOffset asked)
+    {
+        var late = now - asked >= limits.Trouble;
+        if (look is null || !look.Ready || address is null || look.Path != address.AbsolutePath || document == _choiceDocument)
+            return late ? Chosen(null, "notShown") : Wait;
+        if (BookingAddress.Kind(address) == BookingPageKind.AirlineChoice)
+            return look.Airlines is { } cards ? Chosen(cards, null) : Chosen(null, look.AirlinesWhy ?? "notShown");
+        // Another page than the choice: vAMSYS went on without showing it.
+        return look.SignIn || look.Robot ? late ? Chosen(null, "notShown") : Wait : Chosen(null, "notShown");
+    }
+
+    private ListNext Chosen(IReadOnlyList<AirlineCard>? cards, string? why)
+    {
+        (Cards, CardsWhy, At) = (cards, why, ListsAt.Ready);
+        return new ListNext.Done();
+    }
+
+    /// <summary>The "Virtual Airline Changed" page: what was read goes, and the route list is opened again, twice at most.</summary>
+    private ListNext Changed(int document)
+    {
+        // The route list asked for is still on its way.
+        if (document == _changedDocument) return Wait;
+        _changedDocument = document;
+        if (++_changes > MostChanges)
+        {
+            At = ListsAt.Unreadable;
+            return Wait;
+        }
+        _rows.Clear();
+        _seenRows.Clear();
+        (Cut, From, BookingOpen, ListName, BookedFrom, BookedTo) = (false, null, false, null, null, null);
+        (_bookingSince, _choiceSince, _choiceAsked, _turnedFrom, _same, _sized, _signedOut, _chose) = (null, null, false, null, null, false, false, false);
+        (_opened, _dispatched, Aircraft, Figures) = (false, false, [], null);
+        (Cards, CardsWhy, ChangedElsewhere, At) = (null, null, true, ListsAt.Reading);
+        return new ListNext.Reopen();
     }
 
     private ListNext FindRow(ListLook look, int document, DateTimeOffset now)

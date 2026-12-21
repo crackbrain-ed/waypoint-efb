@@ -115,6 +115,7 @@ airframe
 airframes
 airline
 airline's
+airlines
 airport
 airports
 airspace
@@ -690,6 +691,7 @@ possible
 pounds
 prefile
 prefiles
+prefix
 prepare
 press
 pressed
@@ -868,6 +870,7 @@ swipe
 switch
 switched
 switches
+switching
 table
 tablet
 tablets

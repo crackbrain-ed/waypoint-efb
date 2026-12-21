@@ -19,6 +19,14 @@ For the jumpseat (`jumpseat.html`, the box as seen on 20 December 2026): `elsewh
 `jumpseat-there`, `jumpseat-silent`, `jumpseat-refused` (the message's look is a guess), `jumpseat-lost`, `jumpseat-no-from` and
 `jumpseat-airline` (the site is open at another airline since the list was read, with the same flights and airport).
 
+For the airline switch (`airlines.html`, the choice page as seen on 20 December 2026): `airlines` (two invented airlines,
+Example Air XEXA as EXA0000 and Sample Air XEXB as EXB0001, each card with its pick button, a Star button and a wide row
+that picks too, then three partnerships with Register links), `one-airline`, `airlines-unreadable` (one card lacks its
+name), `airlines-open-booking`, `airline-changed` (the route list goes once to `airline-changed.html`, the "Virtual Airline
+Changed" page with its "Take me back to Phoenix" button) and `airlines-silent` (a pick does nothing). A pick goes to
+`phoenix.html`, the dashboard, whose header then names the picked airline's username. `choose.html` stays for
+`choose-airline`.
+
 `header.html` is the real header as seen on the same day: the pilot's username at the airline, twice, beside their name. The
 other words like a username in it and in the side menu are there to be left alone. On the real booking form the header was not looked at.
 
