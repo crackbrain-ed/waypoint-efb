@@ -89,7 +89,7 @@ public sealed class BackgroundRunTests : IDisposable
     private async Task<Run> Ready(Site site, string mode = "ok")
     {
         var pilot = new Pilot(new WebViewPageHost(_folder.Path, _ui.Post, new RecordingUrlOpener(), localOnly: true));
-        var host = await Host.Start(site == Site.SimBrief ? new QuietSource() : new PumpedSource(), folder: _folder, pages: pilot,
+        var host = await Host.Start(site == Site.SimBrief ? new QuietSource() : new PumpedSource(), folder: _folder, pages: pilot, quick: true,
             planPage: site == Site.SimBrief ? mode : "ok", bookPage: site == Site.Vamsys ? mode : "ok", booksForMe: true);
         await host.SetUp();
         if (site == Site.Vamsys)
@@ -214,7 +214,7 @@ public sealed class BackgroundRunTests : IDisposable
         var opened = run.Pilot.Opened;
         PostMessage(_ui.Run(() => run.Pilot.Window.Handle), 0x0112, 0xF060, 0);
         await run.Host.Until(s => Of(Ask(s), "line")!.Contains("page is closed"));
-        await Task.Delay(1500);
+        await QuickClock.Passes(1.5);
         Assert.Equal(opened, run.Pilot.Opened);
         await run.Host.Ok($"/api/flights/{id}/plan/open");
         await Until(() => run.Pilot.Opened == opened + 1);
