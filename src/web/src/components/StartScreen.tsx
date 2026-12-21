@@ -5,7 +5,7 @@ import type { ListCalls, StartRequest } from '../answer.ts';
 import { airlineState, passLines, rowBadges, type PassLine, type RowBadge } from '../events.ts';
 import {
   airlineMeta, airportSays, airlineName, airlineSays, chainFor, durationWords, filterGroups, fleetGroups, flownMeta, hoursWords, ownGroups,
-  planElsewhere, planMeta, pressWords, pressed, readWords, rowAirline, simAirport, type AircraftChoice, type AircraftGroup, type ChainStep,
+  planElsewhere, planMeta, pressWords, pressed, readWords, rowAirline, simAirport, simNear, simTells, type AircraftChoice, type AircraftGroup, type ChainStep,
 } from '../flyModel.ts';
 import { AirlinePicker } from './AirlinePicker.tsx';
 import { hereRow, jumpseatOver, jumpseatSays, read as readAgain, type JumpseatPress } from '../jumpseat.ts';
@@ -285,7 +285,8 @@ function HereRow({ fly, snapshot }: { fly: Fly; snapshot: Snapshot }) {
   useEffect(() => { if (at !== 'ready') shut(); }, [at]);
   const landedAt = fly.offered?.source === 'lastFlight' ? fly.offered.icao : null;
   const { offer, field, opener, cantTell, landed } = hereRow({
-    ready, unsure, here, live: simAirport(snapshot), landed: landedAt, opened: other, simOff: snapshot.sim.state === 'off', after: jumpseat?.at ?? null,
+    ready, unsure, here, live: simAirport(snapshot), near: simNear(snapshot), simFlight: simTells(snapshot), landed: landedAt, opened: other,
+    simOff: snapshot.sim.state === 'off', after: jumpseat?.at ?? null,
   });
   const target = field ? (typing ? typing.code : to) || null : offer?.icao ?? null;
   const said = jumpseat ? jumpseatSays(jumpseat, here, identity?.name ?? 'Your airline', snapshot.now) : null;

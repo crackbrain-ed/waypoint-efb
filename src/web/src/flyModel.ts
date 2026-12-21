@@ -27,10 +27,14 @@ export function durationWords(text: string | null): string | null {
  * is not in its menu. Null in every other case.
  */
 export function simAirport(snapshot: Snapshot): string | null {
-  const { sim, offer } = snapshot;
-  const known = (sim.state === 'running' || sim.state === 'paused') && sim.flightLoaded && !sim.mainMenu;
-  return known && offer?.from?.source === 'sim' ? offer.from.icao : null;
+  return simTells(snapshot) && snapshot.offer?.from?.source === 'sim' ? snapshot.offer.from.icao : null;
 }
+
+/** MSFS is linked, a flight is loaded in it and it is not in its menu: only then does it say where the aircraft is. */
+export const simTells = ({ sim }: Snapshot) => (sim.state === 'running' || sim.state === 'paused') && sim.flightLoaded && !sim.mainMenu;
+
+/** Every airport near the aircraft in MSFS, while that is really known; empty in every other case. Several are not guessed between. */
+export const simNear = (snapshot: Snapshot): string[] => (simTells(snapshot) ? snapshot.offer?.near ?? [] : []);
 
 /** When the airline's site was read, and that it may be old after half a day. */
 export function readWords(readAt: string, now: string): { words: string; old: boolean } {

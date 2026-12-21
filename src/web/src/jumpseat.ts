@@ -77,18 +77,23 @@ export interface HereRow {
  * @param ready The flights are read with an airport, no booking is open and no jumpseat is under way.
  * @param unsure The flights are read without an airport, or with a booking open.
  * @param live Where the aircraft stands in the running sim (simAirport): a position saved from an earlier session is no position.
+ * @param near Every airport near the aircraft in the running sim (simNear): several are not guessed between.
+ * @param simFlight The running sim has a flight loaded and is not in its menu: it alone tells where the aircraft is.
  * @param landed Where the logbook's last flight landed.
  * @param opened The pilot pressed the opener, or Another airport after a jumpseat that did not go.
  * @param after Where the last jumpseat ended, if one stands.
  */
-export function hereRow({ ready, unsure, here, live, landed, opened, simOff, after }: {
-  ready: boolean; unsure: boolean; here: string | null; live: string | null; landed: string | null;
+export function hereRow({ ready, unsure, here, live, near = [], simFlight = false, landed, opened, simOff, after }: {
+  ready: boolean; unsure: boolean; here: string | null; live: string | null; near?: string[]; simFlight?: boolean; landed: string | null;
   opened: boolean; simOff: boolean; after: JumpseatAt | null;
 }): HereRow {
   // Only the running sim tells where the aircraft is: neither a saved position nor the last landing is offered.
-  const offer = ready && live && live !== here ? { icao: live, source: 'sim' as const } : null;
+  // vAMSYS's airport among those near the aircraft: it is there, whichever of them it stands at.
+  const there = here !== null && (live === here || near.includes(here));
+  const offer = ready && live && !there ? { icao: live, source: 'sim' as const } : null;
   const field = (ready && opened) || (opened && !unsure && (after === 'notOffered' || after === 'refused'));
   const opener = offer ? 'Another airport' : ready && !live ? 'Jumpseat to another airport' : null;
   const cantTell = field && !live ? (simOff ? 'MSFS is not running yet.' : "wayPoint can't tell where your aircraft stands.") : null;
-  return { offer, field, opener, cantTell, landed: ready && !live && landed && landed !== here ? landed : null };
+  // While the sim has a flight loaded, the last landing is not even a hint.
+  return { offer, field, opener, cantTell, landed: ready && !live && !simFlight && landed && landed !== here ? landed : null };
 }
