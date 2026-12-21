@@ -575,6 +575,8 @@ export interface WeatherReport {
   /** The two directions the wind swings between. */
   swingFromDeg: number | null; swingToDeg: number | null;
   visibilityM: number | null; visibilityOrMore: boolean;
+  /** "NE", where the report gives the visibility to one side only. */
+  visibilitySide: string | null;
   /** Beside the prevailing one; the side is "NE", null where none is named. */
   lowestM: number | null; lowestSide: string | null;
   runwayVisibility: { runway: string; metres: number; toMetres: number | null; bound: 'more' | 'less' | null; tendency: 'rising' | 'falling' | 'steady' | null }[];
@@ -594,6 +596,8 @@ export interface WeatherReport {
   trend: WeatherTrend[];
   automatic: boolean; corrected: boolean; special: boolean; hasRemarks: boolean;
   approaches: string[]; transitionLevel: number | null;
+  /** What was not measured of a part that was read. */
+  missing: ('sides' | 'temperature' | 'dewPoint' | 'cloudKind')[];
   /** Parts the station held with slashes: it did not measure them. Text only. */
   notGiven: string[];
   /** What could not be read, in the report's own words: text only. */

@@ -38,6 +38,8 @@ public sealed record WeatherReport
     public int? VisibilityM { get; init; }
     /// <summary>The visibility is that or more.</summary>
     public bool VisibilityOrMore { get; init; }
+    /// <summary>Where the report gives the visibility to one side only: N, NE, E and so on.</summary>
+    public string? VisibilitySide { get; init; }
     /// <summary>The lowest visibility, where the report gives one beside the prevailing.</summary>
     public int? LowestM { get; init; }
     /// <summary>N, NE, E and so on; null where the report names no side.</summary>
@@ -79,6 +81,8 @@ public sealed record WeatherReport
     public IReadOnlyList<string> Approaches { get; init; } = [];
     public int? TransitionLevel { get; init; }
 
+    /// <summary>What the station did not measure of a part that was read: sides (of the visibility), temperature, dewPoint, cloudKind.</summary>
+    public IReadOnlyList<string> Missing { get; init; } = [];
     /// <summary>Parts whose place the station held with slashes, as written: "VV///". They were not measured.</summary>
     public IReadOnlyList<string> NotGiven { get; init; } = [];
     /// <summary>Parts that are there and could not be read, in the report's own words.</summary>
@@ -88,7 +92,10 @@ public sealed record WeatherReport
 
     /// <summary>Rain, storms and the like were read, or the report was read whole and names none: only then "dry" may be said.</summary>
     [JsonIgnore]
-    public bool WeatherTold => Weather.Count > 0 || WindKt is not null && Unread.Count == 0 && !NotGiven.Contains("//");
+    public bool WeatherTold => Weather.Count > 0 || WindKt is not null && WeatherRead;
+    /// <summary>The weather was measured, and nothing that may be weather was left unread.</summary>
+    [JsonIgnore]
+    public bool WeatherRead { get; init; }
 
     /// <summary>It says something of the weather, not only of runways.</summary>
     [JsonIgnore]

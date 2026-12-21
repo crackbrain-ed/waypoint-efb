@@ -8,16 +8,16 @@ import { openLeg } from './openLeg.ts';
 import { close, render } from './testing/dom.ts';
 import { frame } from './testing/skeleton.ts';
 import { load, names } from './testing/snapshots.ts';
-import { weatherCard, type WeatherRow } from './weatherWords.ts';
+import { codeWords, weatherCard, type WeatherRow } from './weatherWords.ts';
 
 after(close);
 
 const empty: WeatherReport = {
   windFromDeg: null, windVariable: false, windKt: null, gustKt: null, swingFromDeg: null, swingToDeg: null,
-  visibilityM: null, visibilityOrMore: false, lowestM: null, lowestSide: null, runwayVisibility: [], weather: [], noWeather: false, recent: [],
+  visibilityM: null, visibilityOrMore: false, visibilitySide: null, lowestM: null, lowestSide: null, runwayVisibility: [], weather: [], noWeather: false, recent: [],
   clouds: [], noClouds: false, temperatureC: null, dewPointC: null, qnhHpa: null, qnhInHg: null, windShear: [], windShearAll: false,
   noChange: false, trend: [], automatic: false, corrected: false, special: false, hasRemarks: false,
-  approaches: [], transitionLevel: null, notGiven: [], unread: [], moreUnread: false,
+  approaches: [], transitionLevel: null, missing: [], notGiven: [], unread: [], moreUnread: false,
 };
 const at = (report: Partial<WeatherReport> | null, more: Partial<AirportWeather> = {}): AirportWeather => ({
   icao: 'XEXA', source: 'activeSky', letter: null, was: null, at: '2026-01-10T16:20:00Z', readAt: '2026-01-10T16:21:00Z',
@@ -59,6 +59,9 @@ test('the lowest visibility, its side, and along a runway', () => {
   // 6000 1500SW; 6000 1500
   assert.equal(said('visibility', { visibilityM: 6000, lowestM: 1500, lowestSide: 'SW' }), '6 km. Lowest 1,500 m to the south-west');
   assert.equal(said('visibility', { visibilityM: 6000, lowestM: 1500 }), '6 km. Lowest 1,500 m');
+  // 4000NE and no other value; 4000NE 2000S
+  assert.equal(said('visibility', { visibilityM: 4000, visibilitySide: 'NE', weather: ['-RA'] }), '4,000 m to the north-east in light rain');
+  assert.equal(said('visibility', { visibilityM: 4000, visibilitySide: 'NE', lowestM: 2000, lowestSide: 'S' }), '4,000 m to the north-east. Lowest 2,000 m to the south');
   // R09L/P2000N R33/M0050D R15/0400V0900
   assert.equal(said('visibility', { visibilityM: 800, weather: ['FG'], runwayVisibility: [
     { runway: '09L', metres: 2000, toMetres: null, bound: 'more', tendency: 'steady' }, { runway: '33', metres: 50, toMetres: null, bound: 'less', tendency: 'falling' },
@@ -69,7 +72,8 @@ test('the lowest visibility, its side, and along a runway', () => {
 });
 
 test('recent weather, the dew point and both pressures', () => {
-  assert.equal(said('recent', { recent: ['RA', 'TS', 'XX'] }), 'Recent rain, a thunderstorm and XX');
+  assert.equal(said('recent', { recent: ['RA', 'TS', 'XX'] }), 'Recent rain, thunderstorm and XX');
+  assert.equal(said('recent', { recent: ['FC'] }), 'Recent funnel cloud');
   // 12/09, M02/M03
   assert.equal(said('temperature', { temperatureC: 12, dewPointC: 9, qnhHpa: 1009 }), '12 °C, dew point 9 °C · QNH 1009');
   assert.equal(said('temperature', { temperatureC: -2, dewPointC: -3 }), '-2 °C, dew point -3 °C');
@@ -89,10 +93,26 @@ test('what comes next', () => {
     trend('tempo', { visibilityM: 3000, weather: ['SHRA'] }, { until: '11:30' }),
     trend('becoming', { windFromDeg: 250, windKt: 20, visibilityM: 10000, visibilityOrMore: true, noClouds: true }, { from: '10:30' }),
     trend('chance', { visibilityM: 800, weather: ['FG'] }, { chance: 30 }),
-  ] }), 'Next two hours: at times 3,000 m in rain showers, until 11:30Z; becoming wind from the west, 250°, 20 kt, more than 10 km, no clouds that matter, from 10:30Z; 30% chance of 800 m in fog');
+  ] }), 'Expected: at times 3,000 m in rain showers, until 11:30Z; becoming wind from the west, 250°, 20 kt, more than 10 km, no clouds that matter, from 10:30Z; 30% chance of 800 m in fog');
   // PROB40 TEMPO AT1200 NSW XYZ
   assert.equal(said('trend', { trend: [trend('tempo', { noWeather: true, notGiven: ['//'], unread: ['XYZ'] }, { chance: 40, at: '12:00' })] }),
-    'Next two hours: 40% chance, at times no weather that matters, not measured: //, XYZ, at 12:00Z');
+    'Expected: 40% chance, at times no weather that matters, not measured: //, XYZ, at 12:00Z');
+});
+
+test('only a METAR without times of its own speaks of two hours', () => {
+  const next = { trend: [trend('tempo', { visibilityM: 3000, weather: ['SHRA'] })] };
+  assert.equal(said('trend', next), 'Next two hours: at times 3,000 m in rain showers');
+  // TEMPORARILY 3000 METRES IN SHOWERS; NOSIG
+  assert.equal(said('trend', next, { source: 'atis' }), 'Expected: at times 3,000 m in rain showers');
+  assert.equal(said('trend', { noChange: true }, { source: 'atis' }), 'Expected: no change that matters');
+  // TEMPO 2017/2019 3000: times nobody here reads
+  assert.match(said('trend', { trend: [trend('tempo', { unread: ['2017/2019', '3000'] })] })!, /^Expected: /);
+});
+
+test('storms of their own kind have their own words', () => {
+  assert.deepEqual(['FC', '+FC', '-FC', 'VCFC', '+SS', '+DS', 'SS', '+TSFC', '+FCRA', '-SNRA', '+SHSNRA', '-FZDZ', 'BCFG', '+SQ'].map(codeWords), [
+    'a funnel cloud', 'a tornado or waterspout', 'a funnel cloud', 'a funnel cloud nearby', 'a heavy sandstorm', 'a heavy dust storm', 'a sandstorm',
+    'a thunderstorm with a tornado or waterspout', 'a tornado or waterspout and rain', 'light snow and rain', 'heavy snow and rain showers', 'light freezing drizzle', 'patches of fog', 'heavy squalls']);
 });
 
 test('what kind of report it is, and that it has remarks', () => {
@@ -104,6 +124,9 @@ test('what kind of report it is, and that it has remarks', () => {
 
 test('what can\'t be read stands in its own words, and that there is more is said', () => {
   assert.equal(said('notGiven', { notGiven: ['VV///', '//'] }), 'Not measured: VV/// //');
+  // BKN012/// 12///, 9999NDV ///09
+  assert.equal(said('notGiven', { missing: ['dewPoint', 'cloudKind'] }), 'Not measured: dew point, type of cloud');
+  assert.equal(said('notGiven', { missing: ['sides', 'temperature'], notGiven: ['//'] }), 'Not measured: visibility by direction, temperature, //');
   assert.equal(said('unread', { unread: ['R27/190055', 'BLN020'] }), 'R27/190055 BLN020');
   assert.equal(said('unread', { unread: ['A', 'B'], moreUnread: true }), 'A B, and more in the METAR');
 });
@@ -147,7 +170,7 @@ test('outside text in any part of the box is drawn as text, with the press open'
   const bad = words as never;
   for (const source of ['atis', 'activeSky'] as const) {
     const inner: Partial<WeatherReport> = {
-      ...full, weather: evil, recent: evil, windShear: evil, notGiven: evil, unread: evil, moreUnread: true, lowestSide: words, approaches: evil,
+      ...full, weather: evil, recent: evil, windShear: evil, notGiven: evil, unread: evil, moreUnread: true, lowestSide: words, visibilitySide: words, approaches: evil,
       runwayVisibility: [{ runway: words, metres: 600, toMetres: null, bound: bad, tendency: bad }],
       clouds: evil.map((cover, i) => ({ cover, baseFt: 1000 * (i + 1), kind: words })),
     };

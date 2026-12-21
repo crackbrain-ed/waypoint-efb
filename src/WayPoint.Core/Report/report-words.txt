@@ -160,6 +160,7 @@ atis
 attached
 attitude
 attribution
+auto
 autofill
 autopilot
 available
@@ -172,6 +173,7 @@ bar
 base
 basis
 be
+becoming
 before
 being
 belongs
@@ -192,6 +194,7 @@ booking
 bookings
 books
 bool
+bound
 box
 brake
 briefing
@@ -220,6 +223,7 @@ ceiling
 celsius
 centreline
 challenge
+chance
 change
 changed
 changes
@@ -267,6 +271,7 @@ coords
 copied
 copies
 copy
+cor
 core
 correct
 corrected
@@ -351,6 +356,7 @@ facility
 fact
 failed
 fake
+falling
 false
 fcsts
 feed
@@ -595,6 +601,7 @@ named
 names
 navigraph
 navlog
+ndv
 near
 need
 needs
@@ -764,6 +771,7 @@ return
 returned
 right
 rights
+rising
 robot
 route
 routes
@@ -778,6 +786,7 @@ running
 runs
 runway
 runways
+rwy
 same
 samples
 sat
@@ -821,6 +830,8 @@ showed
 shower
 shown
 shows
+side
+sides
 sight
 sign
 signed
@@ -857,11 +868,13 @@ started
 starting
 starts
 state
+station
 stats
 status
 stay
 stayed
 stays
+steady
 step
 steps
 still
@@ -891,6 +904,8 @@ tap
 taxi
 tell
 temperature
+tempo
+tendency
 text
 than
 that
@@ -967,6 +982,7 @@ unread
 unreadable
 unticked
 until
+untyped
 unused
 up
 update
@@ -1027,6 +1043,7 @@ window's
 windows
 with
 without
+word
 words
 work
 worked

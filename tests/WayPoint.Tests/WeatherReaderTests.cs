@@ -74,13 +74,14 @@ public sealed class WeatherReaderTests
     {
         r.SwingFromDeg is null ? null : $"swing {r.SwingFromDeg}-{r.SwingToDeg}",
         r.LowestM is null ? null : $"lowest {r.LowestM}{r.LowestSide}",
+        r.VisibilitySide is null ? null : $"side {r.VisibilitySide}",
         List("rvr", r.RunwayVisibility.Select(v => $"{v.Runway} {v.Bound} {v.Metres}-{v.ToMetres} {v.Tendency}")),
         List("recent", r.Recent),
         r.WindShearAll ? "shear all" : null, List("shear", r.WindShear),
         r.Special ? "special" : null, r.Automatic ? "auto" : null, r.Corrected ? "corrected" : null,
         r.NoWeather ? "no weather" : null, r.NoChange ? "no change" : null,
         List("trend", r.Trend.Select(p => $"{p.Kind} {p.Chance} {p.From}/{p.Until}/{p.At} [{Say(p.Report)}{(More(p.Report) is { Length: > 0 } more ? " " + more : "")}]")),
-        r.HasRemarks ? "remarks" : null, List("not given", r.NotGiven), List("unread", r.Unread), r.MoreUnread ? "more" : null,
+        r.HasRemarks ? "remarks" : null, List("missing", r.Missing), List("not given", r.NotGiven), List("unread", r.Unread), r.MoreUnread ? "more" : null,
     }.OfType<string>());
 
     private static string? List(string name, IEnumerable<string> parts) => string.Join(',', parts) is { Length: > 0 } all ? $"{name} {all}" : null;
@@ -95,7 +96,10 @@ public sealed class WeatherReaderTests
     [InlineData("22012G22KT 180V240 9999 12/09 Q1009", "swing 180-240")]
     [InlineData("22012KT 6000 4000NE 12/09 Q1009", "lowest 4000NE")]
     [InlineData("22012KT 6000 1500 12/09 Q1009", "lowest 1500")]
-    [InlineData("22012KT 4000NE 12/09 Q1009", "lowest 4000NE")]
+    [InlineData("22012KT 4000NE 12/09 Q1009", "side NE")]
+    [InlineData("22012KT 4000NE 2000S 12/09 Q1009", "lowest 2000S; side NE")]
+    [InlineData("22012KT 9999NDV BKN012/// 12/09 Q1009", "missing sides,cloudKind")]
+    [InlineData("22012KT 9999 TEMPO BKN012///", "trend tempo  // [BKN1200 missing cloudKind]")]
     [InlineData("22012KT 0800 R27/0600U R09L/P2000N R33/M0050D R15/0400V0900 12/09 Q1009", "rvr 27  600- rising,09L more 2000- steady,33 less 50- falling,15  400-900 ")]
     [InlineData("22012KT 1/2SM R27/2600FT/U 12/09 A2980", "rvr 27  790- rising")]
     [InlineData("22012KT 9999 12/09 Q1009 RERA RETS", "recent RA,TS")]
@@ -110,8 +114,29 @@ public sealed class WeatherReaderTests
     [InlineData("22012KT 9999 12/09 Q1009 PROB30 TEMPO 0800 FG VV001 PROB40 -SN", "trend tempo 30 // [800 FG VV100],chance 40 // [-SN]")]
     [InlineData("22012KT 9999 12/09 Q1009 TEMPO TL2460 3000 R99/0600 XYZ", "trend tempo  // [ unread TL2460,3000,R99/0600,XYZ]")]
     [InlineData("22012KT 9999 12/09 Q1009 RMK AO2 TEMPO 0800", "remarks")]
-    [InlineData("22012KT 9999 // BKN///CB 12/// Q1009", "not given //,BKN///CB,12///")]
+    [InlineData("22012KT 9999 // BKN///CB 12/// Q1009", "missing dewPoint; not given //,BKN///CB")]
     public void Each_part_of_a_metar_has_its_field(string rest, string said) => Assert.Equal(said, More(WeatherReader.Read(Start + rest, metar: true)));
+
+    [Theory]
+    [InlineData("12///", 12, null, "dewPoint")]
+    [InlineData("M02//", -2, null, "dewPoint")]
+    [InlineData("12/", 12, null, "dewPoint")]
+    [InlineData("12/XX", 12, null, "dewPoint")]
+    [InlineData("///09", null, 9, "temperature")]
+    [InlineData("///M03", null, -3, "temperature")]
+    [InlineData("12/09", 12, 9, "")]
+    public void Of_temperature_and_dew_point_only_the_one_not_measured_is_missing(string part, int? temperature, int? dewPoint, string missing)
+    {
+        var r = WeatherReader.Read(Start + $"22012KT 9999 {part} Q1009", metar: true);
+        Assert.Equal((temperature, dewPoint, missing, 0), (r.TemperatureC, r.DewPointC, string.Join(',', r.Missing), r.NotGiven.Count + r.Unread.Count));
+    }
+
+    [Fact]
+    public void A_dew_point_that_can_not_be_one_is_not_called_unmeasured_and_a_metar_without_a_time_is_read()
+    {
+        Assert.Equal("unread 10/99", More(WeatherReader.Read(Start + "22012KT 9999 10/99 Q1009", metar: true)));
+        Assert.Equal(10000, WeatherReader.Read("XEXA 10SM CLR 10/09", metar: true).VisibilityM);
+    }
 
     [Fact]
     public void Inches_are_kept_beside_hectopascals_only_where_both_agree()
@@ -160,7 +185,7 @@ public sealed class WeatherReaderTests
         if (r.WindKt is { } kt)
             yield return $"{(r.WindVariable ? "VRB" : kt == 0 ? "000" : $"{r.WindFromDeg:000}")}{kt:00}{(r.GustKt is { } g ? $"G{g:00}" : "")}KT";
         if (r.SwingFromDeg is not null) yield return $"{r.SwingFromDeg:000}V{r.SwingToDeg:000}";
-        if (r.VisibilityM is { } m) { yield return r.VisibilityOrMore && m == 10000 ? "9999" : $"{m:0000}"; yield return "10SM"; }
+        if (r.VisibilityM is { } m) { yield return (r.VisibilityOrMore && m == 10000 ? "9999" : $"{m:0000}") + r.VisibilitySide + (r.Missing.Contains("sides") ? "NDV" : ""); yield return "10SM"; }
         if (r is { NoClouds: true, VisibilityM: 10000 }) yield return "CAVOK";
         if (r.LowestM is not null) yield return $"{r.LowestM:0000}{r.LowestSide}";
         foreach (var v in r.RunwayVisibility)
@@ -168,9 +193,16 @@ public sealed class WeatherReaderTests
         foreach (var w in r.Weather) yield return w;
         if (r.NoWeather) yield return "NSW";
         foreach (var w in r.Recent) yield return "RE" + w;
-        foreach (var c in r.Clouds) yield return $"{c.Cover}{c.BaseFt / 100:000}{c.Kind}";
+        // Which of the layers has no type is not kept: the test looks at each part's slashes too.
+        foreach (var c in r.Clouds)
+        {
+            yield return $"{c.Cover}{c.BaseFt / 100:000}{c.Kind}";
+            if (r.Missing.Contains("cloudKind")) yield return $"{c.Cover}{c.BaseFt / 100:000}///";
+        }
         if (r.NoClouds) foreach (var word in (string[])["NSC", "NCD", "SKC", "CLR"]) yield return word;
         if (r.TemperatureC is { } t && r.DewPointC is { } d) yield return $"{Two(t)}/{Two(d)}";
+        if (r.TemperatureC is { } only && r.Missing.Contains("dewPoint")) yield return $"{Two(only)}///";
+        if (r.DewPointC is { } dew && r.Missing.Contains("temperature")) yield return $"///{Two(dew)}";
         if (r.QnhHpa is not null) yield return $"Q{r.QnhHpa:0000}";
         if (r.QnhInHg is { } inches) yield return $"A{inches * 100:0000}";
         if (r.WindShearAll || r.WindShear.Count > 0) yield return "WS";
@@ -194,6 +226,7 @@ public sealed class WeatherReaderTests
     [InlineData("XEXB 201620Z 36045G60KT 9999 VCTS FEW010CB SCT025TCU BKN040 OVC100 08/07 Q0975 RETS RESHRA WS ALL RWY")]
     [InlineData("XEXA 201620Z AUTO /////KT //// // ////// ///// Q////")]
     [InlineData("XEXA 201620Z AUTO 22012KT 9999NDV // BKN012/// ///CB 08/// Q1009")]
+    [InlineData("XEXB 201620Z AUTO 22012KT 4000NE FEW020 BKN030/// ///09 Q1009 TEMPO BKN008///")]
     [InlineData("XEXB 201553Z 23015KT 10SM CLR 03/03 A2944")]
     [InlineData("XEXA 201620Z 22005KT 6000 R27/190055 R88/CLRD70 05/04 Q1000")]
     [InlineData("XEXA 201620Z E22005KT 9999 BLN020 05/04 Q1000 A3010")]
@@ -214,7 +247,11 @@ public sealed class WeatherReaderTests
         var told = Back(r).ToHashSet();
         // Its first words are the title of the box.
         var parts = text.Split(' ').SkipWhile(p => p == "METAR").Where(p => p is not ("XEXA" or "XEXB")).ToList();
-        Assert.DoesNotContain(parts, p => !told.Contains(p) && !told.Contains(p.Replace("///", "")) && !told.Contains(p.Replace("NDV", "")));
+        Assert.DoesNotContain(parts, p => !told.Contains(p));
+        // And what is said to be missing is.
+        var reports = r.Trend.Select(p => p.Report).Prepend(r).ToList();
+        Assert.Equal(parts.Any(p => p.Length == 9 && p.EndsWith("///") && char.IsAsciiDigit(p[5])), reports.Any(x => x.Missing.Contains("cloudKind")));
+        Assert.Equal(parts.Any(p => p.EndsWith("NDV")), reports.Any(x => x.Missing.Contains("sides")));
         Assert.False(r.MoreUnread);
         // And nothing is told that is not there.
         Assert.All(r.NotGiven.Concat(r.Unread), p => Assert.Contains(p, parts));
@@ -225,6 +262,13 @@ public sealed class WeatherReaderTests
     {
         Assert.True(WeatherReader.Read(Start + "22012KT 9999 NCD 12/09 Q1009", metar: true).WeatherTold);
         Assert.False(WeatherReader.Read(Start + "AUTO 22012KT 9999 // NCD 12/09 Q1009", metar: true).WeatherTold);
+        // A part that may be weather takes the word away; a runway's state, the mark for maintenance or the trend does not.
+        Assert.False(WeatherReader.Read(Start + "22012KT 9999 XXRA NSC 12/09 Q1009", metar: true).WeatherTold);
+        Assert.False(WeatherReader.Read(Start + "22012KT 9999 NSC 12/09 Q1009 -RA", metar: true).WeatherTold);
+        foreach (var more in (string[])["R27/190055", "R88/CLRD70", "$", "WS", "BLN020", "RERA RESN RETS REGR", "TEMPO SHRA XYZ", "TEMPO TEMPO"])
+            Assert.True(WeatherReader.Read(Start + "22012KT 9999 NSC 12/09 Q1009 " + more, metar: true).WeatherTold, more);
+        Assert.True(WeatherReader.Read("XEXA INFO C 22012KT 9999 NSC 12/09 Q1009. WINDSHEAR ON FINAL.").WeatherTold);
+        Assert.False(WeatherReader.Read("XEXA INFO C 22012KT 9999. CLOUDS BASE 60 METRES. T 5 DP 4 QNH 1009.").WeatherTold);
     }
 
     /// <summary>X36.</summary>
@@ -234,7 +278,7 @@ public sealed class WeatherReaderTests
         string[] texts = [.. new[]
         {
             "R27/ TEMPO ", "R27/0600 TEMPO 3000 SHRA ", "TEMPO. FOG. ", "PROB30 TEMPO ", "RERA RESN RETS REDZ ", "WS R27 WS R09 ", "WIND SHEAR RUNWAY 27 ", "BECMG X ",
-            "BKN///CB // ", "TEMPO FM1030 ", "RVR RUNWAY 27 600 M ", "180V240 ", "LOWEST 4000 M ", "R27/0600VR27/", "/", "WS ",
+            "BKN///CB // ", "TEMPO FM1030 ", "RVR RUNWAY 27 600 M ", "180V240 ", "LOWEST 4000 M ", "RECENT ", "RECENT RAIN ", "RECENT SNOW RECENT ", "R27/0600VR27/", "/", "WS ",
         }.Select(p => Start + "22012KT 9999 " + string.Concat(Enumerable.Repeat(p, 2000 / p.Length + 1))),
             Start + "22012KT 9999 " + string.Join(' ', Enumerable.Range(1, 200).Select(i => $"R{i % 36 + 1:00}/0{i:000} WS R{i % 36 + 1:00} RE{(i % 2 == 0 ? "RA" : "SN")}{(i % 3 == 0 ? "GR" : "PL")} BKN{i:000}"))];
         // The first reading compiles the patterns.
@@ -252,7 +296,7 @@ public sealed class WeatherReaderTests
                 var r = WeatherReader.Read(text, metar);
                 foreach (var report in r.Trend.Select(p => p.Report).Prepend(r))
                 {
-                    Assert.True(report is { RunwayVisibility.Count: <= 4, Recent.Count: <= 3, WindShear.Count: <= 4, Clouds.Count: <= 6, Weather.Count: <= 6, Trend.Count: <= 3, NotGiven.Count: <= 4, Unread.Count: <= 8 }, text[..60]);
+                    Assert.True(report is { RunwayVisibility.Count: <= 4, Recent.Count: <= 3, WindShear.Count: <= 4, Clouds.Count: <= 6, Weather.Count: <= 6, Trend.Count: <= 3, NotGiven.Count: <= 4, Unread.Count: <= 8, Missing.Count: <= 4 }, text[..60]);
                     Assert.All(report.Unread.Concat(report.NotGiven), p => Assert.InRange(p.Length, 1, 60));
                 }
                 Assert.All(r.Trend, p => Assert.Empty(p.Report.Trend));

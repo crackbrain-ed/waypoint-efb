@@ -370,6 +370,7 @@
           "swingToDeg": null,
           "visibilityM": 10000,
           "visibilityOrMore": true,
+          "visibilitySide": null,
           "lowestM": null,
           "lowestSide": null,
           "runwayVisibility": [],
@@ -392,6 +393,7 @@
           "hasRemarks": false,
           "approaches": [],
           "transitionLevel": null,
+          "missing": [],
           "notGiven": [],
           "unread": [],
           "moreUnread": false

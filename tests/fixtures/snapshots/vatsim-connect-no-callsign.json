@@ -489,6 +489,7 @@
           "swingToDeg": null,
           "visibilityM": 10000,
           "visibilityOrMore": true,
+          "visibilitySide": null,
           "lowestM": null,
           "lowestSide": null,
           "runwayVisibility": [],
@@ -526,6 +527,7 @@
             "ILS"
           ],
           "transitionLevel": 70,
+          "missing": [],
           "notGiven": [],
           "unread": [],
           "moreUnread": false
@@ -550,6 +552,7 @@
           "swingToDeg": null,
           "visibilityM": 10000,
           "visibilityOrMore": true,
+          "visibilitySide": null,
           "lowestM": null,
           "lowestSide": null,
           "runwayVisibility": [],
@@ -587,6 +590,7 @@
             "ILS"
           ],
           "transitionLevel": null,
+          "missing": [],
           "notGiven": [],
           "unread": [],
           "moreUnread": false

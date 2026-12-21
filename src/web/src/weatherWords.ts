@@ -30,12 +30,18 @@ export function codeWords(code: string): string | null {
   const [, sign, how, rest] = m;
   const parts = (rest.match(/../g) ?? []).map((p) => WHAT[p]);
   if (parts.some((p) => !p) || (!how && parts.length === 0)) return null;
+  // A strong funnel cloud is one that reaches the ground.
+  const tornado = sign === '+' && rest.startsWith('FC');
+  if (tornado) parts[0] = 'a tornado or waterspout';
+  const force = tornado ? '' : sign === '-' ? 'light ' : sign === '+' ? 'heavy ' : '';
+  // "a heavy sandstorm", and a light funnel cloud is just one.
+  if (parts[0]?.startsWith('a ') && force) parts[0] = rest.startsWith('FC') ? parts[0] : `a ${force}${parts[0].slice(2)}`;
+  else if (parts.length) parts[0] = `${force}${how && how !== 'TS' && how !== 'SH' ? `${HOW[how]} ` : ''}${parts[0]}`;
   const what = parts.join(' and ');
-  const force = sign === '-' ? 'light ' : sign === '+' ? 'heavy ' : '';
   const near = sign === 'VC' ? ' nearby' : '';
-  if (how === 'TS') return what ? `a thunderstorm with ${force}${what}${near}` : `${sign === '+' ? 'a heavy' : 'a'} thunderstorm${near}`;
-  if (how === 'SH') return what ? `${force}${what} showers${near}` : `${force}showers${near}`;
-  return `${force}${how ? `${HOW[how]} ` : ''}${what}${near}`;
+  if (how === 'TS') return what ? `a thunderstorm with ${what}${near}` : `${sign === '+' ? 'a heavy' : 'a'} thunderstorm${near}`;
+  if (how === 'SH') return what ? `${what} showers${near}` : `${force}showers${near}`;
+  return `${what}${near}`;
 }
 
 const list = (parts: string[]) => (parts.length < 2 ? parts.join('') : `${parts.slice(0, -1).join(', ')} and ${parts.at(-1)}`);
@@ -43,12 +49,15 @@ const capital = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 const small = (s: string) => s.charAt(0).toLowerCase() + s.slice(1);
 const metres = (m: number) => (m >= 5000 ? `${Math.floor(m / 1000)} km` : `${formatNumber(m)} m`);
 
+const SIDE: Record<string, string> = { N: 'north', NE: 'north-east', E: 'east', SE: 'south-east', S: 'south', SW: 'south-west', W: 'west', NW: 'north-west' };
+const toSide = (side: string | null) => (side === null ? '' : ` to the ${SIDE[side] ?? side}`);
+
 function distance(r: WeatherReport): string | null {
   const m = r.visibilityM;
   if (m === null) return null;
-  if (r.visibilityOrMore && m >= 10000) return 'more than 10 km';
-  const text = metres(m);
-  return r.visibilityOrMore ? `${text} or more` : text;
+  const side = toSide(r.visibilitySide);
+  if (r.visibilityOrMore && m >= 10000) return `more than 10 km${side}`;
+  return `${metres(m)}${r.visibilityOrMore ? ' or more' : ''}${side}`;
 }
 
 /** "6 km in light rain", "More than 10 km". A code nobody knows stays as it is written. */
@@ -59,15 +68,12 @@ export function visibilityWords(r: WeatherReport): string | null {
   return capital(weather ? `${far} in ${weather}` : far);
 }
 
-const SIDE: Record<string, string> = { N: 'north', NE: 'north-east', E: 'east', SE: 'south-east', S: 'south', SW: 'south-west', W: 'west', NW: 'north-west' };
-
-/** All of how far one sees: "6 km in light rain. Lowest 4,000 m to the north-east. Runway 27: 600 m along the runway, rising". */
+/** All of how far one sees: "6 km in light rain. Lowest 4,000 m to the north-east. Runway 18: 600 m along the runway, rising". */
 export function sightWords(r: WeatherReport): string | null {
-  const side = r.lowestSide === null ? '' : ` to the ${SIDE[r.lowestSide] ?? r.lowestSide}`;
   const parts = [
     visibilityWords(r),
     r.noWeather ? 'No weather that matters' : null,
-    r.lowestM === null ? null : `Lowest ${metres(r.lowestM)}${side}`,
+    r.lowestM === null ? null : `Lowest ${metres(r.lowestM)}${toSide(r.lowestSide)}`,
     ...r.runwayVisibility.map((v) => {
       const far = v.toMetres === null ? formatNumber(v.metres) : `${formatNumber(v.metres)} to ${formatNumber(v.toMetres)}`;
       return `Runway ${v.runway}: ${v.bound ? `${v.bound} than ` : ''}${far} m along the runway${v.tendency ? `, ${v.tendency}` : ''}`;
@@ -76,8 +82,8 @@ export function sightWords(r: WeatherReport): string | null {
   return parts.length ? parts.join('. ') : null;
 }
 
-/** "Recent rain". A code nobody knows stays as it is written. */
-const recentWords = (r: WeatherReport) => (r.recent.length ? `Recent ${list(r.recent.map((code) => codeWords(code) ?? code))}` : null);
+/** "Recent rain and thunderstorm". A code nobody knows stays as it is written. */
+const recentWords = (r: WeatherReport) => (r.recent.length ? `Recent ${list(r.recent.map((code) => codeWords(code)?.replace(/^a /, '') ?? code))}` : null);
 
 const COVER: Record<string, string> = { FEW: 'few clouds', SCT: 'scattered clouds', BKN: 'broken cloud', OVC: 'overcast', VV: 'sky hidden' };
 const KIND: Record<string, string> = { CB: 'storm cloud', TCU: 'towering cloud' };
@@ -106,12 +112,17 @@ function shearWords(r: WeatherReport): string | null {
   return r.windShear.length ? `Wind shear reported: ${r.windShear.length > 1 ? 'runways' : 'runway'} ${list(r.windShear)}` : null;
 }
 
-const notGivenWords = (r: WeatherReport) => (r.notGiven.length ? `Not measured: ${r.notGiven.join(' ')}` : null);
+const MISSING: Record<WeatherReport['missing'][number], string> = { sides: 'visibility by direction', temperature: 'temperature', dewPoint: 'dew point', cloudKind: 'type of cloud' };
+/** "Not measured: dew point, VV///". */
+function notGivenWords(r: WeatherReport): string | null {
+  const parts = [...r.missing.map((m) => MISSING[m]), ...(r.notGiven.length ? [r.notGiven.join(' ')] : [])];
+  return parts.length ? `Not measured: ${parts.join(', ')}` : null;
+}
 /** The report's own words for what could not be read. `name`: METAR or ATIS, where the rest of it stands. */
 const unreadWords = (r: WeatherReport, name: string) => (r.unread.length ? `${r.unread.join(' ')}${r.moreUnread ? `, and more in the ${name}` : ''}` : null);
 
-/** "Next two hours: at times 3,000 m in rain showers, until 11:30Z". */
-function trendWords(r: WeatherReport, name: string): string | null {
+/** "Next two hours: at times 3,000 m in rain showers". Only a METAR's trend without times of its own is known to be for two hours. */
+function trendWords(r: WeatherReport, name: 'METAR' | 'ATIS'): string | null {
   const parts = r.trend.map((p) => {
     const said = [windWords(p.report), sightWords(p.report), cloudWords(p.report), notGivenWords(p.report)].flatMap((s) => (s ? [small(s)] : []));
     const lead = p.kind === 'becoming' ? 'becoming' : p.kind === 'tempo' ? `${p.chance === null ? '' : `${p.chance}% chance, `}at times` : `${p.chance}% chance of`;
@@ -119,7 +130,8 @@ function trendWords(r: WeatherReport, name: string): string | null {
     return `${lead} ${[...said, unreadWords(p.report, name), times].filter(Boolean).join(', ')}`;
   });
   if (r.noChange) parts.unshift('no change that matters');
-  return parts.length ? `Next two hours: ${parts.join('; ')}` : null;
+  const twoHours = name === 'METAR' && r.trend.every((p) => !p.at && !p.from && !p.until && p.report.unread.length === 0);
+  return parts.length ? `${twoHours ? 'Next two hours' : 'Expected'}: ${parts.join('; ')}` : null;
 }
 
 /** "Automatic report. Remarks: in the METAR". The remarks differ by country and are not put into words. */
