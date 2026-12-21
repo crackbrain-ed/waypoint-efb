@@ -1544,6 +1544,12 @@
     /* A line with nothing to say or press under its words keeps one line. */
     .wp-flow-steps--lines > .wp-flow-step:has(> .wp-flow-step__state > .wp-visually-hidden):has(> .wp-flow-step__control:empty):not(:has(> .wp-flow-step__move > button)) { row-gap: 0; }
   }
+  @media (max-width: 600px) {
+    /* A narrow window with the arrows (a phone has none): a state with words takes the line under the name, the control
+       and the arrows the line under it, in the same columns. */
+    .wp-flow-steps--lines:has(> .wp-flow-step > .wp-flow-step__move > button) > .wp-flow-step:not(:has(> .wp-flow-step__state > .wp-visually-hidden)) > .wp-flow-step__state { grid-column: 3 / -1; }
+    .wp-flow-steps--lines:has(> .wp-flow-step > .wp-flow-step__move > button) > .wp-flow-step:not(:has(> .wp-flow-step__state > .wp-visually-hidden)) > :is(.wp-flow-step__control, .wp-flow-step__move) { grid-row: 3; }
+  }
 
   /* Editable flow step (flow editor) */
   .wp-flow-steps--edit { gap: var(--space-1); }
