@@ -6,7 +6,7 @@ namespace WayPoint.Core.Sim;
 /// </summary>
 public static class FlapNames
 {
-    // Seen on the Fenix: the index runs 0 to 5, with 1 and 1+F apart (integrations.md, flap lever index).
+    // Seen live on an aircraft of this family: the index runs 0 to 5, with 1 and 1+F apart (integrations.md, flap lever index).
     private static readonly string[] A320Family = ["0", "1", "1+F", "2", "3", "FULL"];
 
     private static readonly Dictionary<string, string[]> Table = new(StringComparer.OrdinalIgnoreCase)
