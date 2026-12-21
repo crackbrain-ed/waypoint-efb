@@ -8,7 +8,7 @@ export const reasons = ['ceiling', 'badKey', 'noCredits', 'rateLimited', 'dailyL
 
 /**
  * The failed look-ups the pilot can repair, in plain words. Every other reason shows no line: it stays in the flight's
- * record and in the log. `repair` is the press that leads to the fix.
+ * record and in the log. `repair` is the press that leads to the fix: Flightradar24's sheet with the field for a new key.
  */
 export const repairable: Record<string, { words: string; repair?: 'flows' }> = {
   badKey: { words: 'Real flight not looked up: Flightradar24 did not accept your key.', repair: 'flows' },

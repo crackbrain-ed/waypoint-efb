@@ -23,7 +23,8 @@ internal static class RealHttp
             using var request = make();
             using var response = await http.SendAsync(request, HttpCompletionOption.ResponseHeadersRead, limit.Token);
             var status = (int)response.StatusCode;
-            if (status != 200) log?.Invoke($"{what}: status {status}");
+            // A 429 is said once, by the caller that holds the source (RealWorldCalls), not again here.
+            if (status is not 200 and not 429) log?.Invoke($"{what}: status {status}");
             switch (status)
             {
                 case 401 or 403 when keyed: return No(RealReason.BadKey);

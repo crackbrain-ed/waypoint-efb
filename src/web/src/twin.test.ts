@@ -1,8 +1,9 @@
 import assert from 'node:assert/strict';
 import { after, test } from 'node:test';
-import type { Twin } from './state.ts';
+import type { SetupView, Twin } from './state.ts';
 import { act, close, render } from './testing/dom.ts';
-import { load, twinNames } from './testing/snapshots.ts';
+import { openFlows } from './testing/flows.ts';
+import { load, loadSetup, twinNames } from './testing/snapshots.ts';
 import { ADSB_CREDIT, reasons, repairable, twinLine } from './twin.ts';
 
 after(close);
@@ -107,17 +108,44 @@ const withTwin = (twin: Partial<Twin>) => {
   return snapshot;
 };
 
-// N4.2: the one failure with a press leads where the key is kept.
-test('a refused key says so in the header, with a press that opens Flows', async () => {
-  const page = render(withTwin({ why: 'badKey' }));
+// N4.2: the one failure with a press leads straight to the fix: Flightradar24's sheet with the field for a new key.
+test('a refused key says so in the header, and one press opens the field for a new key', async () => {
+  const setup: SetupView = { ...loadSetup('connections'), realWorld: { hasKey: true, last4: 'WXYZ', ceiling: 2000, monthUsed: null, left: null,
+    fr24Last30Days: null, usageReadAt: null, source: 'fr24' } };
+  const page = render(withTwin({ why: 'badKey' }), { setup, postSetup: async () => setup });
   await act(async () => {});
   assert.equal(page.text('.wp-flight-header__words'), 'Real flight not looked up: Flightradar24 did not accept your key.');
   // The press stands beside the words, outside what an ellipsis cuts.
-  assert.equal(page.text('.wp-flight-header__twin > a.wp-flight-header__fix'), 'Open Flows');
+  assert.equal(page.text('.wp-flight-header__twin > a.wp-flight-header__fix'), 'Enter a new key');
   assert.equal(page.all('.wp-flight-header__twin small').length, 0);
   page.click(page.find('.wp-flight-header__twin a'));
   await act(async () => {});
+  await act(async () => {});
   assert.equal(page.find('.wp-nav-rail__item[aria-current="page"]').textContent, 'Flows');
+  assert.equal(page.text('#account-title'), 'Flightradar24 account');
+  const field = page.find<HTMLInputElement>('#fr24-in');
+  assert.equal(field.type, 'password');
+  assert.equal(field.ownerDocument.activeElement, field, 'the field for the new key has the focus');
+  assert.equal(page.text('label[for="fr24-in"]'), 'New Flightradar24 API token');
+  assert.ok(page.button('Replace key'));
+  page.unmount();
+});
+
+// Opened from Flows itself, the sheet with a saved key stays as it was: no field.
+test('the sheet opened from its tile keeps no field while a key is saved', async () => {
+  const setup: SetupView = { ...loadSetup('connections'), realWorld: { hasKey: true, last4: 'WXYZ', ceiling: 2000, monthUsed: null, left: null,
+    fr24Last30Days: null, usageReadAt: null, source: 'fr24' } };
+  const page = render(withTwin({ why: 'badKey' }), { setup, postSetup: async () => setup });
+  await act(async () => {});
+  page.click(page.find('.wp-flight-header__twin a'));
+  await act(async () => {});
+  await act(async () => {});
+  page.click(page.button('Close account'));
+  await act(async () => {});
+  await openFlows(page, 'Free flight');
+  page.click(page.button('Flightradar24 account'));
+  await act(async () => {});
+  assert.equal(page.all('#fr24-in').length, 0);
   page.unmount();
 });
 

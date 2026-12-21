@@ -7,7 +7,7 @@ import { LockContext, type PhoneApi, type PinApi } from './components/LockButton
 import { LockScreen } from './components/LockScreen.tsx';
 import { ReportSheet } from './components/ReportSheet.tsx';
 import { Settings } from './components/Settings.tsx';
-import { PlacesContext, type OwnPage } from './components/NavRail.tsx';
+import { PlacesContext, type OpenOnArrival, type OwnPage } from './components/NavRail.tsx';
 import { DebriefScreen } from './components/DebriefScreen.tsx';
 import { InsightsPages, type InsightsCalls } from './components/InsightsPages.tsx';
 import type { HistoryCalls } from './useHistory.ts';
@@ -239,8 +239,10 @@ export function AppView({ snapshot: last, lost, answer, start, lists, checkSessi
   const historyCalls = { history, readHistory, bringIn, dropHistory, removeHistory };
   const book = view === 'logbook';
   // A debrief is put away by any place pressed; the Logbook opens on its own tab.
-  const go = (next: OwnPage | null) => {
+  const [then, setThen] = useState<OpenOnArrival | null>(null);
+  const go = (next: OwnPage | null, open?: OpenOnArrival) => {
     setOpened(null);
+    setThen(open ?? null);
     if (next === 'logbook') setSub({ tab: 'logbook' });
     setView(next);
   };
@@ -259,7 +261,7 @@ export function AppView({ snapshot: last, lost, answer, start, lists, checkSessi
     }
     if (snapshot && page === 'flows') {
       return <FlowsPage snapshot={snapshot} lost={lost} {...calls} {...appCalls} plan={plan} checkSessions={checkSessions} signIn={signIn}
-        draft={draft ?? draftOf(snapshot.offer)} change={change} />;
+        draft={draft ?? draftOf(snapshot.offer)} change={change} opening={then} onOpened={() => setThen(null)} />;
     }
     if (snapshot && page === 'logbook') {
       return <InsightsPages snapshot={snapshot} lost={lost} sub={sub} onSub={setSub} onOpen={setOpened} onStart={() => go(null)}
@@ -285,7 +287,7 @@ export function AppView({ snapshot: last, lost, answer, start, lists, checkSessi
     <LockContext.Provider value={{ pinSet: lock.pinSet, lockNow, pin, phone, here: lock.here ?? 'pc' }}>
       <ClosingContext.Provider value={closing}>
         <AppAnswersContext.Provider value={appAnswers}>
-          <PlacesContext.Provider value={(to) => { if (snapshot) go(to); }}>
+          <PlacesContext.Provider value={(to, open) => { if (snapshot) go(to, open); }}>
             <ToastContext.Provider value={showToast}>
               <ReportContext.Provider value={reports}>
                 <WallpaperContext.Provider value={{ preview, setPreview }}>{shownPage()}</WallpaperContext.Provider>

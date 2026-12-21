@@ -171,4 +171,34 @@ public sealed class AdsbLolDocumentTests : IDisposable
         var found = await new TwinFinder(calls, new FlakyStore(new DirectRealStore(_store)) { Closed = true }, _clock).FindAsync(Ask(), default);
         Assert.Equal(("cantTell", "storeUnavailable", (string?)null), (found.Record.Outcome, found.Record.Why, found.Attribution));
     }
+
+    // --- a 429 is logged once per look-up run
+    [Fact]
+    public async Task A_429_is_logged_once_in_a_look_up_run()
+    {
+        List<string> log = [];
+        var real = new DirectRealStore(_store);
+        var adsb = new HttpAdsbLolSource(new HttpClient(new Answers((HttpStatusCode)429, "")), "1", _clock, log.Add);
+        var free = new RealWorldCalls(new ScriptedFr24(), adsb, new MemoryKeys(null), real, () => 2000, _clock, log.Add);
+        Assert.Equal("rateLimited", (await new TwinFinder(free, real, _clock).FindAsync(Ask(), default)).Record.Why);
+        Assert.Single(log, line => line.Contains("429") || line.Contains("RateLimited"));
+        Assert.DoesNotContain(log, line => line.Contains("429"));
+
+        log.Clear();
+        var fr24 = new HttpFr24Source(new HttpClient(new Answers((HttpStatusCode)429, "")), "1", _clock, log.Add);
+        var paid = new RealWorldCalls(fr24, new ScriptedAdsb(), new MemoryKeys(Fr24Key.Parse(Token)), real, () => 2000, _clock, log.Add);
+        Assert.Equal("rateLimited", (await new TwinFinder(paid, real, _clock).FindAsync(Ask() with { FlightId = "f2" }, default)).Record.Why);
+        Assert.Single(log, line => line.Contains("429") || line.Contains("RateLimited"));
+    }
+
+    [Fact]
+    public async Task Other_statuses_are_still_logged_with_their_number()
+    {
+        List<string> log = [];
+        var real = new DirectRealStore(_store);
+        var adsb = new HttpAdsbLolSource(new HttpClient(new Answers((HttpStatusCode)503, "")), "1", _clock, log.Add);
+        var free = new RealWorldCalls(new ScriptedFr24(), adsb, new MemoryKeys(null), real, () => 2000, _clock, log.Add);
+        await new TwinFinder(free, real, _clock).FindAsync(Ask(), default);
+        Assert.Contains("adsb.lol route: status 503", log);
+    }
 }

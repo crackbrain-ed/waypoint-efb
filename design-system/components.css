@@ -2049,7 +2049,7 @@
    *   .wp-flight-header__twin       the real flight line, under __id
    *     .wp-flight-header__words    its words, cut with an ellipsis when
    *                                 a press stands beside them
-   *     .wp-link.wp-flight-header__fix  "Open Flows": never cut off
+   *     .wp-link.wp-flight-header__fix  "Enter a new key": never cut off
    *     .wp-flight-header__source   "Data: adsb.lol (ODbL)"
    *   .wp-flight-header__title      page title instead of __id
    *   .wp-flight-header__end
