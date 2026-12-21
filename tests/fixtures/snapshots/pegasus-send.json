@@ -1707,7 +1707,7 @@
         "answering": true,
         "phase": "Preparation"
       },
-      "fuelNowKg": null,
+      "fuelNowKg": 6494.285714285715,
       "cargoPercent": 100
     },
     "network": null,
