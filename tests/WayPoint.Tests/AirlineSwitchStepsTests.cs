@@ -76,6 +76,20 @@ public sealed class AirlineSwitchStepsTests
     }
 
     [Fact]
+    public void The_header_in_upper_case_confirms_a_card_in_lower_case()
+    {
+        AirlineCard[] lower = [new("901", "Example Air", "XEXA", "exa0000"), new("902", "Sample Air", "XEXB", "exb0001")];
+        var s = new Switching(lower[1]);
+        Assert.IsType<SwitchNext.Act>(s.ToThePress("EXA0000", lower));
+        Assert.IsType<SwitchNext.Nothing>(s.Steps.Acted(true));
+        Assert.Equal(AirlineSwitchAt.Done, At(s.Next(Look(Dashboard, "EXB0001", listRead: false), Dashboard, 3)));
+        // Already at the picked one, in another case: nothing is pressed.
+        var already = new Switching(lower[0]);
+        Assert.Equal(AirlineSwitchAt.Already, At(already.ToThePress("EXA0000", lower)));
+        Assert.Empty(already.Acts);
+    }
+
+    [Fact]
     public void A_switch_with_a_booking_open_is_refused_and_presses_nothing()
     {
         var s = new Switching(Sample);

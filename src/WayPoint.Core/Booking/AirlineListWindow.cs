@@ -320,7 +320,7 @@ public sealed class AirlineListWindow(IPageWindowHost host, TimeProvider clock, 
 
     private bool CardsWanted(Running running)
     {
-        lock (_gate) return _cards is null || running.Pilots.Count != 1 || !_cards.Any(c => c.Pilot == running.Pilots.Single());
+        lock (_gate) return _cards is null || running.Pilots.Count != 1 || !_cards.Any(c => string.Equals(c.Pilot, running.Pilots.Single(), StringComparison.OrdinalIgnoreCase));
     }
 
     /// <summary>Brings the window of a reading to the front.</summary>
