@@ -105,6 +105,31 @@ export function measure(phoneWidth) {
       if (r.height < 43.5) out.push(`${label(el)} is ${Math.round(r.height)} px high, under 44 on a phone`);
     });
   }
+  // The minute ticks to off blocks (1.0.12): drawn at every width, and no words or values over them. They sit in a line
+  // hidden from screen readers, so `shown` does not see them; only what is drawn counts here.
+  const drawn = (el) => {
+    for (let e = el; e; e = e.parentElement) {
+      const cs = getComputedStyle(e);
+      if (cs.display === 'none' || cs.visibility === 'hidden' || cs.opacity === '0') return false;
+    }
+    return true;
+  };
+  for (const ticks of scope.querySelectorAll('.ol-open__ticks')) {
+    const t = ticks.getBoundingClientRect();
+    if (!drawn(ticks) || t.width < 2) { out.push('the minute ticks are not drawn'); continue; }
+    const leg = ticks.closest('.ol-open') ?? scope;
+    const words = document.createTreeWalker(leg, NodeFilter.SHOW_TEXT);
+    for (let n = words.nextNode(); n; n = words.nextNode()) {
+      if (!n.textContent.trim() || !n.parentElement || !drawn(n.parentElement) || n.parentElement.closest('svg')) continue;
+      const range = document.createRange();
+      range.selectNodeContents(n);
+      for (const r of range.getClientRects()) {
+        const x = Math.min(r.right, t.right) - Math.max(r.left, t.left);
+        const y = Math.min(r.bottom, t.bottom) - Math.max(r.top, t.top);
+        if (x > 0.5 && y > 0.5) { out.push(`the minute ticks run over "${n.textContent.trim().slice(0, 32)}"`); break; }
+      }
+    }
+  }
   const walker = document.createTreeWalker(scope, NodeFilter.SHOW_TEXT);
   for (let n = walker.nextNode(); n; n = walker.nextNode()) {
     const words = n.textContent.trim().split(/\s+/).filter(Boolean);
