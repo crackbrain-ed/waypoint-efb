@@ -5,6 +5,7 @@ using System.Text.Json;
 namespace WayPoint.Tests;
 
 /// <summary>The program, the real hidden window and the invented pages: what is read of the airline's lists.</summary>
+[Collection(WebView2Tests.Name)]
 public sealed class AirlineListsWholeWayTests
 {
     /// <summary>The browser holds its profile folder for a moment after its window is closed.</summary>

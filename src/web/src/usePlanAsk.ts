@@ -245,11 +245,14 @@ export function usePlanAsk({ item, snapshot, busy, lost, post, onCopy, onBring }
     };
   }
   const canDone = ask.canDone || ask.kind === 'done';
+  // Pegasus runs with its window hidden: only the pilot opens it, from here or from the tray.
+  const hidden = ask.open === 'Open Pegasus' && /Pegasus$/.test(ask.id);
+  const openPegasus: AskAction = { words: 'Open Pegasus', primary: true, icon: 'external', disabled: busy, go: () => { setOpened(true); post({ type: 'pegasusOpen' }); } };
   return {
     ...shared,
     line: ask.line,
     close: ask.kind === 'seen' ? 'wayPoint will see it' : ask.id === 'jumpseat' ? 'Press Done, or it closes when your booking is seen' : "wayPoint can't see it: press Done",
     closeIcon: ask.kind === 'seen' ? 'eye' : 'hand',
-    actions: [skip, ...(ask.inRest && run?.canRest ? [startRest] : []), ...(canDone ? [done] : [])],
+    actions: [skip, ...(ask.inRest && run?.canRest ? [startRest] : []), ...(hidden ? [openPegasus] : []), ...(canDone ? [done] : [])],
   };
 }

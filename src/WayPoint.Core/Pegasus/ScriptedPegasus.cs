@@ -143,6 +143,25 @@ public sealed class PegasusScript(string path, Func<TimeSpan> elapsed, PegasusNa
                 Button(PegasusControl.Start, _page == "booking" ? ControlState.Enabled : ControlState.Disabled);
                 look = Flight(PegasusView.Booking, BookingMatch.Same, BookingMatch.Same);
                 break;
+            // An extra page wayPoint does not know, with one OK; its twins name another flight or hold a Cancel too.
+            case "extra" or "extraOther" or "extraCancel":
+                Button(PegasusControl.Ok, ControlState.Enabled);
+                look = look with
+                {
+                    View = PegasusView.Other, Buttons = _page == "extraCancel" ? 2 : 1, Cancels = _page == "extraCancel" ? 1 : 0,
+                    UserLine = _page == "extraOther" ? Match(BookingMatch.Differs) : BookingMatch.Unknown,
+                };
+                break;
+            // The flight view at its end (integrations.md 29), with more icons than the page first recorded; its twin
+            // shows another flight's line.
+            case "flightEnd" or "flightEndOther":
+                Button(PegasusControl.CompleteFlight, ControlState.Enabled);
+                look = look with
+                {
+                    View = PegasusView.Other, Cancels = 1, StepButtons = 4, MayEnd = true, UnnamedButtons = 9, Buttons = 6,
+                    UserLine = Match(_page == "flightEnd" ? BookingMatch.Same : BookingMatch.Differs),
+                };
+                break;
             case "summary" or "comment":
                 Button(PegasusControl.Submit, ControlState.Enabled);
                 look = look with { Cancels = 1, TextFields = 1, FieldEmpty = _page == "summary" };

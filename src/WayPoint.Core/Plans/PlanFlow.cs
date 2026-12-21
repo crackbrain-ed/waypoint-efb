@@ -683,7 +683,8 @@ public sealed partial class PlanFlow
                 Window = !ask.Open ? null : id == AskId.MakePlan ? _airline ? BookingWindowState : MakingWindowState
                     : id == AskId.SubmitFiling ? FilingWindowState : PegasusWorks(id) ? "working" : null,
                 Open = !ask.Open ? null : id == AskId.MakePlan ? _airline ? BookingOpenWords : MakingOpenWords
-                    : id == AskId.SubmitFiling ? FilingOpenWords : null,
+                    : id == AskId.SubmitFiling ? FilingOpenWords
+                    : Handling is { On: true } shown && AskIds.Pegasus(id) && shown.Of(id) is { Hidden: true } ? "Open Pegasus" : null,
                 MayBeBooked = id == AskId.MakePlan && _airline && ask.Open && MayBeBooked,
                 CanRetry = ask.Open && (id == AskId.MakePlan && _airline && MayRetry || id == AskId.SubmitFiling && FilingLimited),
                 MayBeFiled = id == AskId.SubmitFiling && ask.Open && MayBeFiled,

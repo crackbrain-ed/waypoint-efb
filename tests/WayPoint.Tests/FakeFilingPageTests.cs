@@ -7,6 +7,7 @@ using WayPoint.Core.Setup;
 namespace WayPoint.Tests;
 
 /// <summary>The script and the click in a real browser window, against the invented page: they can be proven nowhere else.</summary>
+[Collection(WebView2Tests.Name)]
 public sealed class FakeFilingPageTests
 {
     private static string Pages => Path.Combine(AppContext.BaseDirectory, "fixtures", "vatsim-page");
@@ -15,28 +16,6 @@ public sealed class FakeFilingPageTests
         "(FPL-XAMPLE1-IS\n-XTWN/M-S/S\n-XEXA1003\n-N0420F250 XAAAB DCT XAAAC\n-XEXB0035 XEXC\n-0)"));
 
     private static FilingText Text => FilingText.Parse(Link)!;
-
-    [Fact]
-    public async Task It_listens_on_127_0_0_1_and_fills_the_form_from_the_link()
-    {
-        await using var page = new FakeFilingPage(Pages, "ok", () => DateTimeOffset.UnixEpoch);
-        Assert.Null(page.Origin);
-        var origin = page.Start();
-        Assert.Equal(("127.0.0.1", "http"), (origin.Host, origin.Scheme));
-        using var http = new HttpClient { BaseAddress = origin };
-        var html = await http.GetStringAsync(Link.PathAndQuery);
-        Assert.Contains("value=\"XAAAB DCT XAAAC\"", html);
-        Assert.Contains(">File Plan (FPL)</button>", html);
-        Assert.Empty(page.Presses);
-    }
-
-    [Fact]
-    public void The_option_goes_with_the_fake_source_only_and_takes_known_cases()
-    {
-        Assert.Equal("differs-offblock", AppOptions.Parse(["--sim", "fake", "--fixture", "x", "--file-page", "differs-offblock"]).FilePage);
-        Assert.Throws<OptionsException>(() => AppOptions.Parse(["--file-page", "ok"]));
-        Assert.Throws<OptionsException>(() => AppOptions.Parse(["--sim", "fake", "--fixture", "x", "--file-page", "nope"]));
-    }
 
     private sealed class Told : IFilingJobTold
     {
@@ -152,5 +131,31 @@ public sealed class FakeFilingPageTests
         Assert.Equal("file", await real.Page.NextPress.WaitAsync(TimeSpan.FromSeconds(20)));
         Assert.Equal(["file"], real.Page.Presses);
         window.Close();
+    }
+
+    /// <summary>The tests without the real browser: they run beside all others.</summary>
+    public sealed class WithoutBrowser
+    {
+        [Fact]
+        public async Task It_listens_on_127_0_0_1_and_fills_the_form_from_the_link()
+        {
+            await using var page = new FakeFilingPage(Pages, "ok", () => DateTimeOffset.UnixEpoch);
+            Assert.Null(page.Origin);
+            var origin = page.Start();
+            Assert.Equal(("127.0.0.1", "http"), (origin.Host, origin.Scheme));
+            using var http = new HttpClient { BaseAddress = origin };
+            var html = await http.GetStringAsync(Link.PathAndQuery);
+            Assert.Contains("value=\"XAAAB DCT XAAAC\"", html);
+            Assert.Contains(">File Plan (FPL)</button>", html);
+            Assert.Empty(page.Presses);
+        }
+
+        [Fact]
+        public void The_option_goes_with_the_fake_source_only_and_takes_known_cases()
+        {
+            Assert.Equal("differs-offblock", AppOptions.Parse(["--sim", "fake", "--fixture", "x", "--file-page", "differs-offblock"]).FilePage);
+            Assert.Throws<OptionsException>(() => AppOptions.Parse(["--file-page", "ok"]));
+            Assert.Throws<OptionsException>(() => AppOptions.Parse(["--sim", "fake", "--fixture", "x", "--file-page", "nope"]));
+        }
     }
 }

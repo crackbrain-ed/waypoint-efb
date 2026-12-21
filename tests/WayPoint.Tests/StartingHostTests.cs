@@ -126,6 +126,20 @@ public sealed class StartingHostTests
         await Turn(host, s);
         Assert.Empty(s.Starter.Asked);
         Assert.StartsWith("activeSky:wasRunning", await States(host));
+        Assert.Single(host.Log, l => l == "Starting activeSky: already running.");
+    }
+
+    [Fact]
+    public async Task A_program_running_before_the_first_look_is_logged_once_and_not_started()
+    {
+        var s = new Starting();
+        await using var host = await Ready(s);
+        s.Watch.Set(ToolId.ActiveSky, true);
+        await host.Ok("/api/flights", JustFly);
+        await Turn(host, s);
+        await Turn(host, s);
+        Assert.DoesNotContain(ToolId.ActiveSky, s.Starter.Asked);
+        Assert.Single(host.Log, l => l == "Starting activeSky: already running.");
     }
 
     [Fact]

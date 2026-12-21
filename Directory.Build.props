@@ -2,7 +2,7 @@
   <!-- wayPoint's version, in one place: the program, the installer (tools/release/pack.ps1 reads it) and the page
        (src/web/src/version.ts, which a test holds to it). -->
   <PropertyGroup>
-    <Version>1.0.9</Version>
+    <Version>1.0.10</Version>
     <!-- Raised by one when a version is released again under the same number, back to 1 with a new version. It is the
          fourth part of WayPoint.App.exe's file version and BUILD in src/web/src/version.ts. -->
     <WayPointBuild>1</WayPointBuild>

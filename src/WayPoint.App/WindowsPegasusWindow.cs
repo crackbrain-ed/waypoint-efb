@@ -271,6 +271,7 @@ public sealed class WindowsPegasusWindow : IPegasusWindow
         // The buttons found by structure, and how many views of each class were met.
         var views = new Dictionary<PegasusControl, int>();
         var (other, unnamed, steps, cancels, fields, noFlight, noBookings, warns, loggedOut, sawContinue) = (0, 0, 0, 0, 0, false, false, false, false, false);
+        var (buttons, mayEnd) = (0, false);
         Within seen = Within.None;
         List<string> userTexts = [], bookingTexts = [], cardTexts = [];
         bool? empty = null;
@@ -298,6 +299,7 @@ public sealed class WindowsPegasusWindow : IPegasusWindow
             var name = now.Name ?? "";
             if (kind == ControlType.Button)
             {
+                if (!within.HasFlag(Within.Header)) buttons++;
                 var structural = box >= 0 && !within.HasFlag(Within.Header) && name.Length == 0;
                 if (structural)
                 {
@@ -328,6 +330,8 @@ public sealed class WindowsPegasusWindow : IPegasusWindow
             if (kind == ControlType.Text)
             {
                 if (name == _names.NotLoggedIn) loggedOut = true;
+                // Only Pegasus's own line, whole: the event table's other lines say nothing here.
+                if (name.Trim() == _names.MayEnd && !_calls.Offscreen(name, now.IsOffscreen)) mayEnd = true;
                 if (within.HasFlag(Within.User)) userTexts.Add(name);
                 if (within.HasFlag(Within.Booking)) bookingTexts.Add(name);
                 if (within.HasFlag(Within.List)) cardTexts.Add(name);
@@ -381,7 +385,7 @@ public sealed class WindowsPegasusWindow : IPegasusWindow
         {
             Controls = states, NoFlight = noFlight, NoBookings = noBookings, Question = warns && view != PegasusView.Notice, OtherButtons = other,
             UnnamedButtons = unnamed, Cancels = cancels, TextFields = fields, FieldEmpty = fields == 1 ? empty : null,
-            View = view, NotLoggedIn = loggedOut, StepButtons = steps, UserLine = line,
+            View = view, NotLoggedIn = loggedOut, StepButtons = steps, UserLine = line, MayEnd = mayEnd, Buttons = buttons,
             BookingFields = seen.HasFlag(Within.Booking) ? FieldsMatch(bookingTexts, flight, line) : BookingMatch.Unknown,
             Listed = view == PegasusView.Select ? CardMatch(cardTexts, flight) : BookingMatch.Unknown,
         }, known, fields == 1 ? field : null);

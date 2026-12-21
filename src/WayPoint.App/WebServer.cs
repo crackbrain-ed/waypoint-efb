@@ -816,6 +816,7 @@ public static class WebServer
         CommandResult.NoFlight => Failure(404, "no-flight", "wayPoint has no such flight."),
         CommandResult.ToolNotFound => Failure(409, "tool-not-found", "wayPoint can't find Pegasus on this PC."),
         CommandResult.ToolNotStarted => Failure(409, "tool-not-started", "wayPoint couldn't start Pegasus. Start it yourself, then press Done."),
+        CommandResult.ToolHidden => Failure(409, "tool-hidden", "Pegasus's window is hidden: open it from its tray icon."),
         CommandResult.NotCompleted => Failure(409, "not-completed", "The flight is not finished."),
         CommandResult.SetupNeeded => Failure(409, "setup-needed", "Finish setup for this scenario in Flows."),
         CommandResult.NoAsk => Failure(404, "no-ask", "wayPoint has no such ask."),

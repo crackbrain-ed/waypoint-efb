@@ -10,6 +10,7 @@ namespace WayPoint.Tests;
 /// The booking runner on the real window and the invented form, with something else changing the page: the pilot, or
 /// the site while the press is being recorded.
 /// </summary>
+[Collection(WebView2Tests.Name)]
 public sealed class BookingPilotAndPressTests
 {
     private static readonly DateTimeOffset Today = new(2026, 1, 10, 9, 0, 0, TimeSpan.Zero);

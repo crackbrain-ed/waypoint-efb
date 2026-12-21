@@ -886,7 +886,7 @@ export interface Snapshot {
   appNotices?: AppNotice[];
 }
 
-export interface PegasusCountdown { flightId: string; step: 'continue' | 'refresh' | 'next' | 'start' | 'complete' | 'submit'; round: number; secondsLeft: number }
+export interface PegasusCountdown { flightId: string; step: 'continue' | 'refresh' | 'next' | 'start' | 'forward' | 'complete' | 'submit'; round: number; secondsLeft: number }
 
 export type LeftOpen = 'notReported' | 'reportUnproven' | 'pegasusCantTell' | 'stillOpen' | 'noWindow' | 'asking' | 'otherPlace' | 'noPath'
   | 'cantRead' | 'refused' | 'cantTell' | 'declined';

@@ -293,6 +293,7 @@ const PEGASUS_TITLES: Record<string, string> = {
   refresh: 'Refreshing your bookings in Pegasus',
   next: 'Opening your booking in Pegasus',
   start: 'Starting your flight in Pegasus',
+  forward: 'Passing an extra page in Pegasus',
   complete: 'Completing your flight in Pegasus',
   submit: 'Sending your report in Pegasus',
 };

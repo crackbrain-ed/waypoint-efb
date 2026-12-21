@@ -22,6 +22,8 @@ public sealed partial class SessionWorker
     private readonly List<(string Flight, string Id, CancellationTokenSource Cancel)> _attempts = [];
     /// <summary>Asked to close and not answered yet. Used on the session's channel only.</summary>
     private readonly HashSet<ToolId> _busy = [];
+    /// <summary>The programs logged as running already, per flight. Used on the session's channel only.</summary>
+    private readonly HashSet<(string? Flight, ToolId Tool)> _runningLogged = [];
 
     private TimeSpan StartingElapsed() => _plans!.Starting!.Clock.GetElapsedTime(_startingFrom);
 
@@ -51,7 +53,8 @@ public sealed partial class SessionWorker
 
     private async Task PollToStart()
     {
-        using var timer = new PeriodicTimer(TimeSpan.FromSeconds(1));
+        // On the starting clock, as every wait of the starts is: a test that moves that clock by hand has no look come between its steps.
+        using var timer = new PeriodicTimer(TimeSpan.FromSeconds(1), _plans!.Starting!.Clock);
         try
         {
             do await PollStartingAsync(); while (await timer.WaitForNextTickAsync(_stop.Token));
@@ -77,6 +80,9 @@ public sealed partial class SessionWorker
                 {
                     plans.Setup.Reload();
                     leaving.UnionWith(_busy);
+                    // A program running before wayPoint looked is started by nobody: the log says so once.
+                    foreach (var (tool, runs) in running)
+                        if (runs == true && _runningLogged.Add((s.FlightId, tool))) _log?.Invoke($"Starting {Tools.Id(tool)}: already running.");
                     s.AppFilesThere(there);
                     foreach (var (id, runs) in apps) if (runs == true && !_busyApps.Contains(id)) _appStarts.Seen(id);
                     if (s.StartStep(running, leaving, at, StartingElapsed(), now, _busyApps, apps) is not { } give) return default;
@@ -122,7 +128,11 @@ public sealed partial class SessionWorker
         {
             // Looked at again: the pilot may have started it since.
             var again = parts.Watch.Running([tool]).GetValueOrDefault(tool);
-            if (again == true) result = StartResult.AlreadyRunning;
+            if (again == true)
+            {
+                result = StartResult.AlreadyRunning;
+                _log?.Invoke($"Starting {Tools.Id(tool)}: already running.");
+            }
             else if (again is null) result = StartResult.CantTell;
             else
             {
