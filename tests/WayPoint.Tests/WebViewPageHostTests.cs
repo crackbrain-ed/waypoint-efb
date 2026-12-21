@@ -28,6 +28,16 @@ internal sealed class RuntimeFactAttribute : FactAttribute
     }
 }
 
+/// <summary>
+/// The tests that start the real WebView2 runtime run one at a time, apart from all others: side by side, each with its own
+/// browser processes, they starve a PC of a few cores and the product's own time limits are run out by the load, not by a fault.
+/// </summary>
+[CollectionDefinition(Name, DisableParallelization = true)]
+public sealed class WebView2Tests
+{
+    public const string Name = "WebView2";
+}
+
 internal sealed class RuntimeTheoryAttribute : TheoryAttribute
 {
     public RuntimeTheoryAttribute() => Skip = new RuntimeFactAttribute().Skip;
@@ -259,8 +269,11 @@ public sealed class WebViewPageHostTests : IDisposable
         using var host = Host_();
         var window = (WebViewPageHost.Window)Open(host, pages);
         await Js(window, "window.frames_ = 0; (function f() { frames_++; requestAnimationFrame(f); })(); 1");
-        await Task.Delay(1000);
-        Assert.Contains("visible true", (await Js(window, "document.visibilityState + ' ' + (frames_ > 10)")).Json);
+        // Frames are counted until there are more than ten: a page throttled as hidden runs none at all, a busy PC only runs them later.
+        var seen = "";
+        for (var until = DateTime.UtcNow.AddSeconds(30); !seen.Contains("true") && DateTime.UtcNow < until; await Task.Delay(100))
+            seen = (await Js(window, "document.visibilityState + ' ' + (frames_ > 10)")).Json!;
+        Assert.Contains("visible true", seen);
         Assert.False(_ui.Run(() => window.Visible));
     }
 
