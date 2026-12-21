@@ -11,18 +11,6 @@ namespace WayPoint.Tests;
 [Collection(WebView2Tests.Name)]
 public sealed class AirlinePickScriptTests
 {
-    [Fact]
-    public void The_pick_command_is_plain_json_whatever_the_id_holds()
-    {
-        var odd = new AirlineCard("901\");x(\"", "Example </script> Air", "XEXA'", "EXA0000");
-        using var act = JsonDocument.Parse(BookingPageScript.Pick(odd, 3, "/select"));
-        var r = act.RootElement;
-        Assert.Equal(("pick", "901\");x(\"", "Example </script> Air", "XEXA'", 3d, "/select"),
-            (r.GetProperty("do").GetString(), r.GetProperty("id").GetString(), r.GetProperty("name").GetString(), r.GetProperty("prefix").GetString(),
-                r.GetProperty("origin").GetDouble(), r.GetProperty("path").GetString()));
-        Assert.DoesNotContain("EXA0000", BookingPageScript.Pick(odd, 3, "/select"));
-        Assert.False(AirlineCard.IsId(odd.Id));
-    }
 
     private static readonly string Header = File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "fixtures/vamsys-page/header.html")).Replace("{pilot}", "EXA0000");
 
@@ -202,5 +190,22 @@ public sealed class AirlinePickScriptTests
         var changed = await browser.Look();
         Assert.Equal((true, false, "noCards"), (changed.Changed, changed.SignIn, changed.AirlinesWhy));
         Assert.Equal("[]", await browser.Clicks());
+    }
+
+    /// <summary>The tests without the real browser: they run beside all others.</summary>
+    public sealed class WithoutBrowser
+    {
+        [Fact]
+        public void The_pick_command_is_plain_json_whatever_the_id_holds()
+        {
+            var odd = new AirlineCard("901\");x(\"", "Example </script> Air", "XEXA'", "EXA0000");
+            using var act = JsonDocument.Parse(BookingPageScript.Pick(odd, 3, "/select"));
+            var r = act.RootElement;
+            Assert.Equal(("pick", "901\");x(\"", "Example </script> Air", "XEXA'", 3d, "/select"),
+                (r.GetProperty("do").GetString(), r.GetProperty("id").GetString(), r.GetProperty("name").GetString(), r.GetProperty("prefix").GetString(),
+                    r.GetProperty("origin").GetDouble(), r.GetProperty("path").GetString()));
+            Assert.DoesNotContain("EXA0000", BookingPageScript.Pick(odd, 3, "/select"));
+            Assert.False(AirlineCard.IsId(odd.Id));
+        }
     }
 }

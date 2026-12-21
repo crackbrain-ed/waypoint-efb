@@ -8,7 +8,6 @@ using WayPoint.Core.Setup;
 namespace WayPoint.Tests;
 
 /// <summary>The one script that jumpseats, on invented boxes in the real browser: what it presses, and all it must not.</summary>
-[Collection(WebView2Tests.Name)]
 public sealed class JumpseatPageScriptTests
 {
     [Fact]
@@ -99,70 +98,75 @@ public sealed class JumpseatPageScriptTests
         ["never"] = (Box(">Submit<", " value=\"Cancel Booking\">Submit<"), false),
     };
 
-    [RuntimeFact]
-    public async Task Submit_is_pressed_in_the_known_box_alone_and_nothing_else_ever()
+    /// <summary>The tests in the real browser: they run alone, as every test on the WebView2 runtime does.</summary>
+    [Collection(WebView2Tests.Name)]
+    public sealed class InTheBrowser
     {
-        using var ui = new UiThread();
-        var folder = new TempFolder();
-        await using var pages = await LocalPages.Start(path => Boxes.GetValueOrDefault(path).Html ?? "<p>none</p>");
-        using (var host = new WebViewPageHost(folder.Path, ui.Post, new RecordingUrlOpener(), localOnly: true))
+        [RuntimeFact]
+        public async Task Submit_is_pressed_in_the_known_box_alone_and_nothing_else_ever()
         {
-            // The script itself, and the clicks the page saw.
-            var script = $"function (c) {{ return c.do === 'clicks' ? window.clicks : c.do === 'list' ? ({BookingPageScript.Source})(c) : ({JumpseatPageScript.Source})(c); }}";
-            var window = host.Open(new("Test", new Uri(pages.Origin, "/start"), new PageRules([pages.Origin]), script), _ => { });
-            async Task<string> Ask(string command, string path)
+            using var ui = new UiThread();
+            var folder = new TempFolder();
+            await using var pages = await LocalPages.Start(path => Boxes.GetValueOrDefault(path).Html ?? "<p>none</p>");
+            using (var host = new WebViewPageHost(folder.Path, ui.Post, new RecordingUrlOpener(), localOnly: true))
             {
-                for (var i = 0; i < 600; i++, await Task.Delay(50))
-                    if (await window.AskAsync(command, acts: false) is { Json: { } json } answer && answer.Address.AbsolutePath == path)
+                // The script itself, and the clicks the page saw.
+                var script = $"function (c) {{ return c.do === 'clicks' ? window.clicks : c.do === 'list' ? ({BookingPageScript.Source})(c) : ({JumpseatPageScript.Source})(c); }}";
+                var window = host.Open(new("Test", new Uri(pages.Origin, "/start"), new PageRules([pages.Origin]), script), _ => { });
+                async Task<string> Ask(string command, string path)
+                {
+                    for (var i = 0; i < 600; i++, await Task.Delay(50))
+                        if (await window.AskAsync(command, acts: false) is { Json: { } json } answer && answer.Address.AbsolutePath == path)
+                        {
+                            // The pilot's own name, and what only looks like a username, never leave the page.
+                            foreach (var never in new[] { "Personname", "Invented", "XMPA1234", "XMPB5678", "XMPC9012" }) Assert.DoesNotContain(never, json);
+                            if (!command.Contains("\"list\"")) Assert.DoesNotContain("EXA0000", json);
+                            return json;
+                        }
+                    throw new TimeoutException(path);
+                }
+                foreach (var (name, (_, presses)) in Boxes)
+                {
+                    window.Go(new Uri(pages.Origin, "/" + name));
+                    var look = JumpseatPageScript.Parse(await Ask(JumpseatPageScript.Look(JumpseatStepsTests.Ask), "/" + name))!;
+                    var read = BookingPageScript.ParseList(await Ask(BookingPageScript.LookList, "/" + name))!.Pilot;
+                    Assert.Equal((name, name switch { "another-airline" => "EXB0001", "no-header" or "names-differ" or "no-username" or "one-copy" or "two-headers" => null, _ => "EXA0000" }), (name, read));
+                    Assert.Equal((name, read == "EXA0000"), (name, look.Same));
+                    Assert.Equal((name, true, name == "two-boxes" ? 2 : 1), (name, look.Ready, look.Buttons));
+                    async Task<string> Act(string what, JumpseatLook seen, string icao = "XEXA") => await Ask(JumpseatPageScript.Act(what, JumpseatStepsTests.Ask with { Icao = icao }, seen), "/" + name);
+                    async Task Refuses(JumpseatLook seen, string icao = "XEXA")
                     {
-                        // The pilot's own name, and what only looks like a username, never leave the page.
-                        foreach (var never in new[] { "Personname", "Invented", "XMPA1234", "XMPB5678", "XMPC9012" }) Assert.DoesNotContain(never, json);
-                        if (!command.Contains("\"list\"")) Assert.DoesNotContain("EXA0000", json);
-                        return json;
+                        Assert.True(JumpseatPageScript.NotClicked(await Act("press", seen, icao)), name);
+                        Assert.Equal("[]", await Ask("""{"do":"clicks"}""", "/" + name));
                     }
-                throw new TimeoutException(path);
+                    if (name == "known")
+                    {
+                        Assert.Equal((true, "XEXB", "XEXA"), (look.Known, look.At, look.Chosen));
+                        // Another document, host or path than was looked at; another airport than was asked for.
+                        await Refuses(look with { Origin = look.Origin + 1 });
+                        await Refuses(look with { Host = "other.example" });
+                        await Refuses(look with { Path = "/other" });
+                        await Refuses(look, "XEXD");
+                        // The check itself clicks nothing.
+                        Assert.True(BookingPageScript.Done(await Act("check", look)));
+                        Assert.Equal("[]", await Ask("""{"do":"clicks"}""", "/known"));
+                    }
+                    if (!presses)
+                    {
+                        if (name != "never") Assert.False(BookingPageScript.Done(await Act("check", look)), name);
+                        await Refuses(look);
+                        continue;
+                    }
+                    Assert.True(BookingPageScript.Done(await Act("press", look)), name);
+                    Assert.Equal("""["Submit"]""", await Ask("""{"do":"clicks"}""", "/" + name));
+                }
+                ui.Run(() => { host.Dispose(); return 0; });
             }
-            foreach (var (name, (_, presses)) in Boxes)
+            for (var i = 0; i < 40; i++)
             {
-                window.Go(new Uri(pages.Origin, "/" + name));
-                var look = JumpseatPageScript.Parse(await Ask(JumpseatPageScript.Look(JumpseatStepsTests.Ask), "/" + name))!;
-                var read = BookingPageScript.ParseList(await Ask(BookingPageScript.LookList, "/" + name))!.Pilot;
-                Assert.Equal((name, name switch { "another-airline" => "EXB0001", "no-header" or "names-differ" or "no-username" or "one-copy" or "two-headers" => null, _ => "EXA0000" }), (name, read));
-                Assert.Equal((name, read == "EXA0000"), (name, look.Same));
-                Assert.Equal((name, true, name == "two-boxes" ? 2 : 1), (name, look.Ready, look.Buttons));
-                async Task<string> Act(string what, JumpseatLook seen, string icao = "XEXA") => await Ask(JumpseatPageScript.Act(what, JumpseatStepsTests.Ask with { Icao = icao }, seen), "/" + name);
-                async Task Refuses(JumpseatLook seen, string icao = "XEXA")
-                {
-                    Assert.True(JumpseatPageScript.NotClicked(await Act("press", seen, icao)), name);
-                    Assert.Equal("[]", await Ask("""{"do":"clicks"}""", "/" + name));
-                }
-                if (name == "known")
-                {
-                    Assert.Equal((true, "XEXB", "XEXA"), (look.Known, look.At, look.Chosen));
-                    // Another document, host or path than was looked at; another airport than was asked for.
-                    await Refuses(look with { Origin = look.Origin + 1 });
-                    await Refuses(look with { Host = "other.example" });
-                    await Refuses(look with { Path = "/other" });
-                    await Refuses(look, "XEXD");
-                    // The check itself clicks nothing.
-                    Assert.True(BookingPageScript.Done(await Act("check", look)));
-                    Assert.Equal("[]", await Ask("""{"do":"clicks"}""", "/known"));
-                }
-                if (!presses)
-                {
-                    if (name != "never") Assert.False(BookingPageScript.Done(await Act("check", look)), name);
-                    await Refuses(look);
-                    continue;
-                }
-                Assert.True(BookingPageScript.Done(await Act("press", look)), name);
-                Assert.Equal("""["Submit"]""", await Ask("""{"do":"clicks"}""", "/" + name));
+                try { folder.Dispose(); break; }
+                catch (Exception e) when (e is IOException or UnauthorizedAccessException) { await Task.Delay(250); }
             }
-            ui.Run(() => { host.Dispose(); return 0; });
-        }
-        for (var i = 0; i < 40; i++)
-        {
-            try { folder.Dispose(); break; }
-            catch (Exception e) when (e is IOException or UnauthorizedAccessException) { await Task.Delay(250); }
         }
     }
 }

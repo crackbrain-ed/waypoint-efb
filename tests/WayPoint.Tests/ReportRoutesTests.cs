@@ -10,7 +10,6 @@ using static WayPoint.Tests.Support;
 
 namespace WayPoint.Tests;
 
-[Collection(WebView2Tests.Name)]
 public sealed class ReportRoutesTests : IDisposable
 {
     private const string Seen = "/api/report/crash/seen";
@@ -163,25 +162,6 @@ public sealed class ReportRoutesTests : IDisposable
         Assert.False(host.Latest.CrashedLastTime);
     }
 
-    /// <summary>The program itself, on a desktop no screen shows: one start that crashes, and the next that says so.</summary>
-    [RuntimeFact]
-    public async Task The_start_after_a_crash_offers_the_report()
-    {
-        var crashed = await Run("crash", (_, _) => Task.CompletedTask);
-        Assert.Equal(unchecked((int)0xE0434352), crashed);
-        var ended = await Run("end", async (http, log) =>
-        {
-            Assert.True(await Crashed(http));
-            Assert.Contains(await Read(http, Facts("problem", last: true)), f => f.Text.Contains("Crashed: System.InvalidOperationException"));
-            Assert.DoesNotContain(await Read(http, Facts("problem")), f => f.Text.Contains("Crashed"));
-            using (var answer = await http.PostAsync(Seen, null)) Assert.Equal(HttpStatusCode.OK, answer.StatusCode);
-            Assert.False(await Crashed(http));
-        });
-        Assert.Equal(0, ended);
-        // Answered or not, the normal end is the last word.
-        Assert.Equal(0, await Run("end", async (http, _) => Assert.False(await Crashed(http))));
-    }
-
     /// <summary>Starts the program, runs the check once it answers, then has it crash or end.</summary>
     private async Task<int> Run(string order, Func<HttpClient, FileLog, Task> check)
     {
@@ -227,5 +207,33 @@ public sealed class ReportRoutesTests : IDisposable
         using var listener = new TcpListener(IPAddress.Loopback, 0);
         listener.Start();
         return ((IPEndPoint)listener.LocalEndpoint).Port;
+    }
+
+    /// <summary>The tests in the real browser: they run alone, as every test on the WebView2 runtime does.</summary>
+    [Collection(WebView2Tests.Name)]
+    public sealed class InTheBrowser : IDisposable
+    {
+        /// <summary>The class's own data folder and program start.</summary>
+        private readonly ReportRoutesTests _routes = new();
+        public void Dispose() => _routes.Dispose();
+
+        /// <summary>The program itself, on a desktop no screen shows: one start that crashes, and the next that says so.</summary>
+        [RuntimeFact]
+        public async Task The_start_after_a_crash_offers_the_report()
+        {
+            var crashed = await _routes.Run("crash", (_, _) => Task.CompletedTask);
+            Assert.Equal(unchecked((int)0xE0434352), crashed);
+            var ended = await _routes.Run("end", async (http, log) =>
+            {
+                Assert.True(await Crashed(http));
+                Assert.Contains(await Read(http, Facts("problem", last: true)), f => f.Text.Contains("Crashed: System.InvalidOperationException"));
+                Assert.DoesNotContain(await Read(http, Facts("problem")), f => f.Text.Contains("Crashed"));
+                using (var answer = await http.PostAsync(Seen, null)) Assert.Equal(HttpStatusCode.OK, answer.StatusCode);
+                Assert.False(await Crashed(http));
+            });
+            Assert.Equal(0, ended);
+            // Answered or not, the normal end is the last word.
+            Assert.Equal(0, await _routes.Run("end", async (http, _) => Assert.False(await Crashed(http))));
+        }
     }
 }

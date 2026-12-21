@@ -21,20 +21,6 @@ public sealed class ReportLinkTests : IDisposable
         JsonDocument.Parse(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "fixtures", "report", "links.json"))).RootElement.EnumerateArray()
             .Select(l => l.GetProperty("href").GetString()!).ToList();
 
-    [Fact]
-    public void Windows_is_given_the_link_as_the_page_made_it_and_only_after_a_click()
-    {
-        Assert.Contains(Links(), l => l.Length is > 1980 and <= 2000);
-        foreach (var link in Links())
-        {
-            var address = new Uri(link);
-            Assert.Equal(link, address.AbsoluteUri);
-            Assert.Equal(PageVerdict.Browser, DesktopWindow.Verdict(new Uri("http://127.0.0.1:9317/"), address));
-            var rules = new PageRules([new Uri("http://127.0.0.1:9317")]);
-            Assert.Equal((PageVerdict.Browser, PageVerdict.Refuse), (rules.Page(address, clicked: true), rules.Page(address, clicked: false)));
-        }
-    }
-
     /// <summary>As the sheet has it: the press also draws the link anew.</summary>
     [RuntimeFact]
     public async Task The_longest_link_goes_whole_from_the_window_to_the_browser()
@@ -48,5 +34,23 @@ public sealed class ReportLinkTests : IDisposable
         Assert.Equal(link, Assert.Single(_rig.Opener.Clicked).AbsoluteUri);
         Assert.Equal("true", await window.ScriptAsync("document.querySelector('a').textContent === 'Open again'"));
         Assert.Equal(0, _rig.Browser);
+    }
+
+    /// <summary>The tests without the real browser: they run beside all others.</summary>
+    public sealed class WithoutBrowser
+    {
+        [Fact]
+        public void Windows_is_given_the_link_as_the_page_made_it_and_only_after_a_click()
+        {
+            Assert.Contains(Links(), l => l.Length is > 1980 and <= 2000);
+            foreach (var link in Links())
+            {
+                var address = new Uri(link);
+                Assert.Equal(link, address.AbsoluteUri);
+                Assert.Equal(PageVerdict.Browser, DesktopWindow.Verdict(new Uri("http://127.0.0.1:9317/"), address));
+                var rules = new PageRules([new Uri("http://127.0.0.1:9317")]);
+                Assert.Equal((PageVerdict.Browser, PageVerdict.Refuse), (rules.Page(address, clicked: true), rules.Page(address, clicked: false)));
+            }
+        }
     }
 }

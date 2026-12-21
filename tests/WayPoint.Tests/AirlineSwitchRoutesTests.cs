@@ -65,107 +65,6 @@ public sealed class AirlineSwitchRoutesTests
         return (host, pages);
     }
 
-    [Fact]
-    public async Task An_id_that_is_not_in_the_list_is_refused_before_a_window_opens()
-    {
-        var (host, pages) = await Read();
-        await using var _ = host;
-        var view = await Lists(host);
-        Assert.Equal([("901", "Example Air", "XEXA", true), ("902", "Sample Air", "XEXB", false)],
-            Airline(view).GetProperty("list").EnumerateArray().Select(c => (c.GetProperty("id").GetString(), c.GetProperty("name").GetString(),
-                c.GetProperty("prefix").GetString(), c.GetProperty("current").GetBoolean())));
-        var opened = pages.Windows.Count;
-        foreach (var (body, status, code) in new (object, HttpStatusCode, string)[]
-        {
-            (new { id = "903", name = "Sample Air" }, HttpStatusCode.Conflict, "lists-changed"),
-            (new { id = "902", name = "Sample Air Two" }, HttpStatusCode.Conflict, "lists-changed"),
-            (new { id = "9 02", name = "Sample Air" }, HttpStatusCode.BadRequest, "bad-code"),
-            (new { id = "902\");x(\"", name = "Sample Air" }, HttpStatusCode.BadRequest, "bad-code"),
-            (new { id = "902" }, HttpStatusCode.BadRequest, "bad-code"),
-            (new { }, HttpStatusCode.BadRequest, "bad-code"),
-        })
-        {
-            var (said, answer) = await host.Post("/api/airline/switch", body);
-            Assert.Equal((status, code), (said, answer.Code()));
-        }
-        await host.Command((_, _) => true);
-        Assert.Equal(opened, pages.Windows.Count);
-        // A flight open: refused as every reading is.
-        await host.Ok("/api/flights", new { scenario = "vamsysOffline", from = "XEXA", to = "XEXB", registration = "X-EXMP", aircraftType = "XTWN", departureTime = "11:00" });
-        await host.Command((_, _) => true);
-        opened = pages.Windows.Count;
-        var (open, refused) = await host.Post("/api/airline/switch", new { id = "902", name = "Sample Air" });
-        Assert.Equal((HttpStatusCode.Conflict, "flight-open"), (open, refused.Code()));
-        await host.Command((_, _) => true);
-        Assert.Equal(opened, pages.Windows.Count);
-    }
-
-    [Fact]
-    public async Task A_second_pick_while_a_switch_runs_is_refused_and_opens_nothing()
-    {
-        // The window's clock stands while the picks are made, so the switch is still at work however slow the PC.
-        var (host, pages) = await Read(new ManualClock());
-        await using var _ = host;
-        var opened = pages.Windows.Count;
-        Assert.Equal(HttpStatusCode.Accepted, (await host.Post("/api/airline/switch", new { id = "902", name = "Sample Air" })).Item1);
-        foreach (var body in new[] { new { id = "902", name = "Sample Air" }, new { id = "901", name = "Example Air" } })
-        {
-            var (status, answer) = await host.Post("/api/airline/switch", body);
-            Assert.Equal((HttpStatusCode.Conflict, "switch-busy"), (status, answer.Code()));
-        }
-        await host.Command((_, _) => true);
-        // The one switch window, still at work.
-        Assert.Equal(opened + 1, pages.Windows.Count);
-        Assert.False(pages.Window.Closed);
-    }
-
-    [Fact]
-    public async Task A_switch_never_cuts_short_a_reading_whose_window_the_pilot_looks_at()
-    {
-        var (host, pages) = await Read();
-        await using var _ = host;
-        await host.Post("/api/airline/read", new { again = true });
-        await host.Command((_, _) => true);
-        var reading = pages.Window;
-        // The site's check stands before the page: the reading waits for the pilot, who is shown the window.
-        reading.Check = true;
-        Assert.Equal(HttpStatusCode.Accepted, (await host.Post("/api/airline/show", new { })).Item1);
-        var (status, answer) = await host.Post("/api/airline/switch", new { id = "902", name = "Sample Air" });
-        Assert.Equal((HttpStatusCode.Conflict, "window-open"), (status, answer.Code()));
-        await host.Command((_, _) => true);
-        Assert.Equal((reading, false), (pages.Window, reading.Closed));
-        Assert.Null(SwitchAt(await Lists(host)));
-    }
-
-    [Fact]
-    public async Task The_switch_route_refuses_a_foreign_origin_and_a_missing_token()
-    {
-        var pin = Pins.NewPin();
-        var pages = new ScriptedPages { Says = Page };
-        await using var host = await Host.Start(new PumpedSource(), pages: pages, booksForMe: true, pin: pin);
-        host.Http.DefaultRequestHeaders.Add("X-WayPoint-Token", await LockHostTests.Unlock(host, pin));
-        await host.SetUp();
-        await host.Setup("airline", new { value = "airline.example" });
-        await host.Post("/api/settings/phone", new { on = true });
-        await pages.ForgetChecks(host);
-
-        async Task Nothing(HttpClient client, HttpStatusCode status, string code, Action<HttpRequestMessage>? change = null)
-        {
-            using var request = new HttpRequestMessage(HttpMethod.Post, "/api/airline/switch") { Content = JsonContent.Create(new { id = "902", name = "Sample Air" }) };
-            change?.Invoke(request);
-            using var response = await client.SendAsync(request);
-            Assert.Equal((status, code), (response.StatusCode, (await response.Content.ReadFromJsonAsync<JsonElement>()).Code()));
-            await host.Command((_, _) => true);
-            Assert.Empty(pages.Windows);
-        }
-        await Nothing(host.Http, HttpStatusCode.Forbidden, "origin-refused", r => r.Headers.Add("Origin", "http://evil.example"));
-        await Nothing(host.Http, HttpStatusCode.Forbidden, "host-refused", r => r.Headers.Host = $"evil.example:{host.Address.Port}");
-        using var phone = host.PhoneClient();
-        await Nothing(phone, HttpStatusCode.Unauthorized, "locked");
-        // With all in order it reaches wayPoint, which holds no such airline yet.
-        await Nothing(host.Http, HttpStatusCode.Conflict, "lists-changed");
-    }
-
     // The whole way: the program, the real hidden window and the invented pages.
 
     private sealed class BrowserFolder : IDisposable
@@ -324,5 +223,110 @@ public sealed class AirlineSwitchRoutesTests
         var (status, answer) = await Switch(host);
         Assert.Equal((HttpStatusCode.Conflict, "lists-changed"), (status, answer.Code()));
         Assert.Empty(host.FakeBooking.Presses);
+    }
+
+    /// <summary>The tests without the real browser: they run beside all others.</summary>
+    public sealed class WithoutBrowser
+    {
+        [Fact]
+        public async Task An_id_that_is_not_in_the_list_is_refused_before_a_window_opens()
+        {
+            var (host, pages) = await Read();
+            await using var _ = host;
+            var view = await Lists(host);
+            Assert.Equal([("901", "Example Air", "XEXA", true), ("902", "Sample Air", "XEXB", false)],
+                Airline(view).GetProperty("list").EnumerateArray().Select(c => (c.GetProperty("id").GetString(), c.GetProperty("name").GetString(),
+                    c.GetProperty("prefix").GetString(), c.GetProperty("current").GetBoolean())));
+            var opened = pages.Windows.Count;
+            foreach (var (body, status, code) in new (object, HttpStatusCode, string)[]
+            {
+                (new { id = "903", name = "Sample Air" }, HttpStatusCode.Conflict, "lists-changed"),
+                (new { id = "902", name = "Sample Air Two" }, HttpStatusCode.Conflict, "lists-changed"),
+                (new { id = "9 02", name = "Sample Air" }, HttpStatusCode.BadRequest, "bad-code"),
+                (new { id = "902\");x(\"", name = "Sample Air" }, HttpStatusCode.BadRequest, "bad-code"),
+                (new { id = "902" }, HttpStatusCode.BadRequest, "bad-code"),
+                (new { }, HttpStatusCode.BadRequest, "bad-code"),
+            })
+            {
+                var (said, answer) = await host.Post("/api/airline/switch", body);
+                Assert.Equal((status, code), (said, answer.Code()));
+            }
+            await host.Command((_, _) => true);
+            Assert.Equal(opened, pages.Windows.Count);
+            // A flight open: refused as every reading is.
+            await host.Ok("/api/flights", new { scenario = "vamsysOffline", from = "XEXA", to = "XEXB", registration = "X-EXMP", aircraftType = "XTWN", departureTime = "11:00" });
+            await host.Command((_, _) => true);
+            opened = pages.Windows.Count;
+            var (open, refused) = await host.Post("/api/airline/switch", new { id = "902", name = "Sample Air" });
+            Assert.Equal((HttpStatusCode.Conflict, "flight-open"), (open, refused.Code()));
+            await host.Command((_, _) => true);
+            Assert.Equal(opened, pages.Windows.Count);
+        }
+
+        [Fact]
+        public async Task A_second_pick_while_a_switch_runs_is_refused_and_opens_nothing()
+        {
+            // The window's clock stands while the picks are made, so the switch is still at work however slow the PC.
+            var (host, pages) = await Read(new ManualClock());
+            await using var _ = host;
+            var opened = pages.Windows.Count;
+            Assert.Equal(HttpStatusCode.Accepted, (await host.Post("/api/airline/switch", new { id = "902", name = "Sample Air" })).Item1);
+            foreach (var body in new[] { new { id = "902", name = "Sample Air" }, new { id = "901", name = "Example Air" } })
+            {
+                var (status, answer) = await host.Post("/api/airline/switch", body);
+                Assert.Equal((HttpStatusCode.Conflict, "switch-busy"), (status, answer.Code()));
+            }
+            await host.Command((_, _) => true);
+            // The one switch window, still at work.
+            Assert.Equal(opened + 1, pages.Windows.Count);
+            Assert.False(pages.Window.Closed);
+        }
+
+        [Fact]
+        public async Task A_switch_never_cuts_short_a_reading_whose_window_the_pilot_looks_at()
+        {
+            var (host, pages) = await Read();
+            await using var _ = host;
+            await host.Post("/api/airline/read", new { again = true });
+            await host.Command((_, _) => true);
+            var reading = pages.Window;
+            // The site's check stands before the page: the reading waits for the pilot, who is shown the window.
+            reading.Check = true;
+            Assert.Equal(HttpStatusCode.Accepted, (await host.Post("/api/airline/show", new { })).Item1);
+            var (status, answer) = await host.Post("/api/airline/switch", new { id = "902", name = "Sample Air" });
+            Assert.Equal((HttpStatusCode.Conflict, "window-open"), (status, answer.Code()));
+            await host.Command((_, _) => true);
+            Assert.Equal((reading, false), (pages.Window, reading.Closed));
+            Assert.Null(SwitchAt(await Lists(host)));
+        }
+
+        [Fact]
+        public async Task The_switch_route_refuses_a_foreign_origin_and_a_missing_token()
+        {
+            var pin = Pins.NewPin();
+            var pages = new ScriptedPages { Says = Page };
+            await using var host = await Host.Start(new PumpedSource(), pages: pages, booksForMe: true, pin: pin);
+            host.Http.DefaultRequestHeaders.Add("X-WayPoint-Token", await LockHostTests.Unlock(host, pin));
+            await host.SetUp();
+            await host.Setup("airline", new { value = "airline.example" });
+            await host.Post("/api/settings/phone", new { on = true });
+            await pages.ForgetChecks(host);
+
+            async Task Nothing(HttpClient client, HttpStatusCode status, string code, Action<HttpRequestMessage>? change = null)
+            {
+                using var request = new HttpRequestMessage(HttpMethod.Post, "/api/airline/switch") { Content = JsonContent.Create(new { id = "902", name = "Sample Air" }) };
+                change?.Invoke(request);
+                using var response = await client.SendAsync(request);
+                Assert.Equal((status, code), (response.StatusCode, (await response.Content.ReadFromJsonAsync<JsonElement>()).Code()));
+                await host.Command((_, _) => true);
+                Assert.Empty(pages.Windows);
+            }
+            await Nothing(host.Http, HttpStatusCode.Forbidden, "origin-refused", r => r.Headers.Add("Origin", "http://evil.example"));
+            await Nothing(host.Http, HttpStatusCode.Forbidden, "host-refused", r => r.Headers.Host = $"evil.example:{host.Address.Port}");
+            using var phone = host.PhoneClient();
+            await Nothing(phone, HttpStatusCode.Unauthorized, "locked");
+            // With all in order it reaches wayPoint, which holds no such airline yet.
+            await Nothing(host.Http, HttpStatusCode.Conflict, "lists-changed");
+        }
     }
 }
