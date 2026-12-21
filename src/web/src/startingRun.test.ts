@@ -20,7 +20,7 @@ const tick = () => act(async () => {});
 const step = (page: Page, i: number) => {
   const li = page.all('.wp-run__step')[i];
   return [li.querySelector('.wp-run__name')!.textContent, li.querySelector('.wp-run__state')!.textContent,
-    li.getAttribute('data-status'), li.querySelector('.wp-run__state use')!.getAttribute('href')];
+    li.getAttribute('data-status'), li.querySelector('.wp-run__state use')?.getAttribute('href')];
 };
 const rows = (page: Page) => page.all('.wp-app__side .wp-tool-rack > ul > li').map((li) =>
   `${li.querySelector('.wp-status-row__name')!.textContent}: ${li.querySelector('.wp-status-row__state')!.textContent}`);
@@ -41,7 +41,7 @@ test('the run is drawn as frame 12 draws it, and a failed tile as frame 13 does'
   failed.unmount();
 });
 
-test('each program says where it is, with its own word, look and icon', () => {
+test('each program says where it is, with its own word and look, and an icon unless it runs', () => {
   const snapshot = away(load('starting-tools'));
   const states: StartingTool['state'][] = ['waiting', 'starting', 'running', 'wasRunning', 'didntStart', 'cantTell', 'left'];
   const seen = states.map((state) => {
@@ -52,8 +52,8 @@ test('each program says where it is, with its own word, look and icon', () => {
     return [words, status, icon];
   });
   assert.deepEqual(seen, [
-    ['Waiting', 'waiting', '#i-hourglass'], ['Starting', 'starting', '#i-loader'], ['Running', 'ok', '#i-ok'],
-    ['Already running', 'ok', '#i-ok'], ["Didn't start", 'failed', '#i-failed'], ['Not known', 'waiting', '#i-unknown'],
+    ['Waiting', 'waiting', '#i-hourglass'], ['Starting', 'starting', '#i-loader'], ['Running', 'ok', undefined],
+    ['Already running', 'ok', undefined], ["Didn't start", 'failed', '#i-failed'], ['Not known', 'waiting', '#i-unknown'],
     ['Closed', 'waiting', '#i-stopped'],
   ]);
 });
@@ -66,11 +66,11 @@ test('a held run says waiting, not that the programs come after the sim', () => 
   page.unmount();
 });
 
-test('MSFS has its tick once it lets wayPoint in: until then the tile and the rail say it is loading', () => {
+test('MSFS runs once it lets wayPoint in: until then the tile and the rail say it is loading', () => {
   const at = (snapshot: Snapshot) => {
     const page = render(away(snapshot));
     const i = page.all('.wp-run__step').findIndex((li) => li.textContent!.startsWith('MSFS 2024'));
-    const said = [step(page, i)[1], !!page.all('.wp-run__step')[i].querySelector('.wp-tick'), page.text('.wp-nav-rail__state')];
+    const said = [step(page, i)[1], page.all('.wp-run__step')[i].getAttribute('data-status') === 'ok', page.text('.wp-nav-rail__state')];
     page.unmount();
     return said;
   };
@@ -93,7 +93,7 @@ test('GSX and Any2GSX are one tile of the flow, never started, and the sim waits
   const up = away(load('starting-tools'));
   up.tools = up.tools.map((t) => (t.id === 'gsx' || t.id === 'any2gsx' ? { ...t, state: 'running' } : t));
   const running = render(up);
-  assert.deepEqual(step(running, 4).slice(1), ['Running', 'with-sim', '#i-ok']);
+  assert.deepEqual(step(running, 4).slice(1), ['Running', 'with-sim', undefined]);
   running.unmount();
   const justFly = render(away(load('starting-just-fly')));
   assert.deepEqual(justFly.all('.wp-run__step').map((li) => li.textContent), ['Active SkyStarting', 'MSFS 2024After Active Sky']);
@@ -249,14 +249,14 @@ test('a program the pilot started afterwards is no longer counted as not started
   assert.equal(startHeadline(load('starting-gone')), '1 of 4 running');
 });
 
-test('a starting tool breathes with an arc, a running one has a tick, a failed one has no arc', () => {
-  for (const [name, status, arc, tick] of [['starting-tools', 'starting', true, false], ['starting-one-failed', 'failed', false, false]] as const) {
+test('a starting tool breathes with an arc, a failed one has no arc, and none has a tick', () => {
+  for (const [name, status, arc] of [['starting-tools', 'starting', true], ['starting-one-failed', 'failed', false]] as const) {
     const page = render(away(load(name)));
     const li = page.all('.wp-run__step').find((s) => s.getAttribute('data-status') === status);
     if (li) {
       assert.equal(!!li.querySelector('.wp-starting svg.wp-arc'), arc, name);
-      assert.equal(!!li.querySelector('.wp-tick'), tick, name);
     }
+    assert.equal(page.all('.wp-tick').length, 0, name);
     page.unmount();
   }
 });

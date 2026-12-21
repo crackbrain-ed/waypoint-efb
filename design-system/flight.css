@@ -238,7 +238,8 @@ button.ol-chip:hover { background: var(--color-surface-raised); }
 .ol-tools b { max-width: calc(100% - var(--icon-size-sm) - var(--space-2)); color: var(--color-text); font-weight: var(--weight-medium); }
 .ol-tools span { margin-left: auto; text-align: right; }
 .ol-tools .wp-icon { flex: none; width: var(--icon-size-sm); height: var(--icon-size-sm); }
-.ol-tools li[data-status="ok"] .wp-icon { color: var(--color-status-ok-fg); }
+/* one that runs is its word alone: its name stays in line with the names beside a mark */
+.ol-tools:has(> li > .wp-icon) > li:not(:has(> .wp-icon)) > b { margin-left: calc(var(--icon-size-sm) + var(--space-2)); }
 .ol-tools li[data-status="running"] .wp-icon { color: var(--color-accent-text); }
 .ol-waits { padding: var(--space-2) var(--space-5) 0; }
 .ol-waits ul { margin: var(--space-1) 0 0; padding: 0; list-style: none; display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-2); }

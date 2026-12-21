@@ -78,10 +78,10 @@ export function RecoveryDialog({ snapshot, answering, countdown, refused, onResu
           <Group id="since" title="Known since">
             <ul className="wp-status-list">
               <StatusRow tool="msfs2024" status={running ? 'ok' : 'idle'} tint="slate" icon="sim" name={snapshot.sim.name ?? 'MSFS'}
-                stateIcon={running ? 'ok' : loading ? 'hourglass' : 'stopped'}
+                stateIcon={running ? null : loading ? 'hourglass' : 'stopped'}
                 state={running ? 'Running' : loading ? 'Not connected yet' : 'Not running'} />
               {i.recordingSince && (
-                <StatusRow status="ok" icon="record" name="Tracking again" stateIcon="ok" state={`Since ${formatTime(i.recordingSince)}`} />
+                <StatusRow status="ok" icon="record" name="Tracking again" stateIcon={null} state={`Since ${formatTime(i.recordingSince)}`} />
               )}
             </ul>
           </Group>

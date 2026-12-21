@@ -177,7 +177,7 @@ export function simComing(s: Snapshot): 'loading' | 'notReady' | 'notConnected' 
   return simNotLinkedYet(s) ? 'notConnected' : null;
 }
 
-export function navFoot(s: Snapshot): { name: string; state: string; icon: string; status: string } {
+export function navFoot(s: Snapshot): { name: string; state: string; icon: string | null; status: string } {
   const name = s.sim.name ?? 'MSFS';
   const coming = simComing(s);
   if (coming === 'loading') return { name, state: 'Loading', icon: 'loader', status: 'idle' };
@@ -187,7 +187,7 @@ export function navFoot(s: Snapshot): { name: string; state: string; icon: strin
   if (s.sim.state === 'paused') return { name, state: 'Paused', icon: 'paused', status: 'running' };
   if (waitingForFlight(s)) return { name, state: 'Waiting for a flight', icon: 'idle', status: 'idle' };
   if (s.sim.state === 'noData') return { name, state: 'No data', icon: 'stale', status: 'stale' };
-  return { name, state: 'Running', icon: 'ok', status: 'ok' };
+  return { name, state: 'Running', icon: null, status: 'ok' };
 }
 
 export function recorderLine(s: Snapshot): string | null {

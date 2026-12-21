@@ -38,7 +38,7 @@ export function NavRail({ snapshot, page = 'flight', locked }: { snapshot: Snaps
       </ul>
       {foot && (
         <div className="wp-nav-rail__foot" data-status={foot.status}>
-          <Icon name={foot.icon} />
+          {foot.icon && <Icon name={foot.icon} />}
           <span className="wp-nav-rail__sim">{foot.name}</span>
           <span className="wp-nav-rail__state">{foot.state}</span>
         </div>

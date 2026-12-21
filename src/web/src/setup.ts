@@ -99,8 +99,8 @@ export const featuredName = (view: SetupView) => scenarioName(view.scenarios[0] 
 
 export const simbriefRow = (view: SetupView) => identifierRow(view.simbrief);
 
-export function identifierRow(saved: SetupView['simbrief']): { status: string; icon: string; state: string } {
-  if (saved === 'saved') return { status: 'ok', icon: 'ok', state: 'Saved' };
+export function identifierRow(saved: SetupView['simbrief']): { status: string; icon: string | null; state: string } {
+  if (saved === 'saved') return { status: 'ok', icon: null, state: 'Saved' };
   return { status: 'needs-you', icon: 'hand', state: 'Not added yet' };
 }
 

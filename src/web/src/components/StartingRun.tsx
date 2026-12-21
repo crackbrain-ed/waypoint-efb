@@ -6,11 +6,11 @@ import { flowStates, toolWords } from './Header.tsx';
 import { Icon } from './Icon.tsx';
 import { ToolTile } from './ToolTile.tsx';
 
-const looks: Record<StartingTool['state'] | 'loading' | 'notReady', { status: string; icon: string; words: string }> = {
+const looks: Record<StartingTool['state'] | 'loading' | 'notReady', { status: string; icon: string | null; words: string }> = {
   waiting: { status: 'waiting', icon: 'hourglass', words: 'Waiting' },
   starting: { status: 'starting', icon: 'loader', words: 'Starting' },
-  running: { status: 'ok', icon: 'ok', words: 'Running' },
-  wasRunning: { status: 'ok', icon: 'ok', words: 'Already running' },
+  running: { status: 'ok', icon: null, words: 'Running' },
+  wasRunning: { status: 'ok', icon: null, words: 'Already running' },
   withSim: { status: 'waiting', icon: 'hourglass', words: 'Starts with the sim' },
   didntStart: { status: 'failed', icon: 'failed', words: "Didn't start" },
   cantTell: { status: 'waiting', icon: 'unknown', words: 'Not known' },
@@ -45,10 +45,10 @@ export function simRow(snapshot: Snapshot): 'loading' | 'notReady' | 'closed' | 
 }
 
 /** GSX and Any2GSX, which start with the sim: one line for both. Null when the flow has neither. */
-export function besideSays(snapshot: Snapshot): { ids: string[]; names: string; icon: string; words: string } | null {
+export function besideSays(snapshot: Snapshot): { ids: string[]; names: string; icon: string | null; words: string } | null {
   const beside = flowStates(snapshot).filter((t) => withSim.includes(t.id));
   if (beside.length === 0) return null;
-  const state = beside.every((t) => t.state === 'running') ? { icon: 'ok', words: 'Running' }
+  const state = beside.every((t) => t.state === 'running') ? { icon: null, words: 'Running' }
     : beside.every((t) => t.state === 'withSim' || t.state === 'running') ? { icon: 'hourglass', words: 'Starts with the sim' }
       : beside.some((t) => t.state === 'notRunning') ? { icon: 'stopped', words: 'Not running' }
         : { icon: 'unknown', words: toolWords[beside.find((t) => t.state !== 'running' && t.state !== 'withSim')!.state] };
@@ -79,16 +79,10 @@ export function StartingRun({ snapshot, disabled, press }: { snapshot: Snapshot;
           const look = tileLook(snapshot, t);
           return (
             <li key={t.id} className="wp-run__step" data-status={look.status}>
-              <ToolTile id={t.id} {...(t.name ? { group: 'own', tint: 'slate' } : {})} size="sm" starting={look.status === 'starting'}>
-                {look.status === 'ok' && (
-                  <span className="wp-tile-badge" data-status="ok">
-                    <svg className="wp-tick" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7" pathLength="24" /></svg>
-                  </span>
-                )}
-              </ToolTile>
+              <ToolTile id={t.id} {...(t.name ? { group: 'own', tint: 'slate' } : {})} size="sm" starting={look.status === 'starting'} />
               <span className="wp-run__text">
                 <span className="wp-run__name">{startName(t)}</span>
-                <span className="wp-run__state"><Icon name={look.icon} />{t.state === 'waiting' ? waitWords(run, i) : look.words}</span>
+                <span className="wp-run__state">{look.icon && <Icon name={look.icon} />}{t.state === 'waiting' ? waitWords(run, i) : look.words}</span>
               </span>
             </li>
           );
@@ -100,7 +94,7 @@ export function StartingRun({ snapshot, disabled, press }: { snapshot: Snapshot;
             </span>
             <span className="wp-run__text">
               <span className="wp-run__name">{beside.names}</span>
-              <span className="wp-run__state"><Icon name={beside.icon} />{beside.words}</span>
+              <span className="wp-run__state">{beside.icon && <Icon name={beside.icon} />}{beside.words}</span>
             </span>
           </li>
         )}

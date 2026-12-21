@@ -1,10 +1,14 @@
-// One status, said once (1.0.11, N2): a check mark is the word "done", so no check or ok mark stands beside the word
-// "Done". Shared by the page's tests (jsdom) and the responsive check (Edge, every view of scripts/views.mjs), so it runs
-// in the page and uses nothing from outside it.
+// One status, said once (1.0.11, N2 and N2b): a check mark is the word "done", so no check, ok icon or tick stands beside
+// a word that says the same: "Done", "Saved", "Found", "Signed in", "Running" and the like. Shared by the page's tests
+// (jsdom) and the responsive check (Edge, every view of scripts/views.mjs), so it runs in the page and uses nothing from
+// outside it.
 
-/** Every check or ok mark that has the visible word "Done" beside it, named for a failure message. */
+/** Every check, ok icon or tick that has a visible word beside it that says the same, named for a failure message. */
 export function doneTwice(root: ParentNode = document): string[] {
   const out: string[] = [];
+  const done = /\bDone\b/;
+  const same = new RegExp('\\b(Done|Saved|Found|Signed in|Ready|Running|Started|Loaded|Connected|Filed|Booked|Dispatched|Copied|Tracking|Plan read|To come'
+    + '|Nothing to grant|The same|(ID|Key) saved|(is|are|[Aa]lready) (saved|running))\\b');
   // What the eye reads in a row: hidden words for a screen reader, presses and the rows of a nested list are not in it.
   const words = (el: Element): string => {
     let text = '';
@@ -14,18 +18,27 @@ export function doneTwice(root: ParentNode = document): string[] {
     }
     return text;
   };
-  for (const use of Array.from(root.querySelectorAll('use'))) {
-    const href = use.getAttribute('href') ?? use.getAttribute('xlink:href') ?? '';
-    if (href !== '#i-check' && href !== '#i-ok') continue;
-    // A press named Done with a check is a press, not a status.
-    if (use.closest('button, a, [role="button"]')) continue;
+  for (const drawn of Array.from(root.querySelectorAll('use, svg.wp-tick'))) {
+    if (drawn.matches('use')) {
+      const href = drawn.getAttribute('href') ?? drawn.getAttribute('xlink:href') ?? '';
+      if (href !== '#i-check' && href !== '#i-ok') continue;
+    }
+    // A press named Done with a check is a press, and a tick box or a chosen option is a choice: neither is a status. A
+    // press that opens something ("Dispatched") says a state.
+    const press = drawn.closest('button, a, [role="button"], [role="option"], [role="checkbox"], [role="radio"]');
+    if (press && !press.hasAttribute('aria-expanded')) continue;
     // An icon is its own small svg; a mark drawn in a picture is the use itself.
-    const mark = use.parentElement?.matches('svg.wp-icon') ? use.parentElement : use;
-    const row = mark.parentElement?.closest('li, tr, [role="row"], g') ?? mark.parentElement;
+    const mark = drawn.parentElement?.matches('svg.wp-icon') ? drawn.parentElement : drawn;
+    let row = press ?? mark.parentElement?.closest('li, tr, [role="row"], g, .wp-vital') ?? mark.parentElement;
+    // Outside a list the words stand beside the mark's own box: the nearest element that has any.
+    while (row?.parentElement && row !== root && !words(row).trim()) row = row.parentElement;
     if (!row) continue;
-    if (/\bDone\b/.test(words(row))) {
+    // Steps (Dispatch's, first run's) and the closed asks (N2) keep the mark, in the place of the step's number or marker, and beside it
+    // what says more, such as "Booked" or "Seen by wayPoint". Only "Done" says it twice there.
+    const step = mark.closest('.fx-chain__mark, .ol-chip__mark, .wp-ask-queue__close, .wp-stage__marker, .wp-steps__mark, .wp-step__label');
+    if ((step ? done : same).test(words(row))) {
       const cls = typeof row.className === 'string' ? row.className : (row.getAttribute('class') ?? '');
-      out.push(`${row.tagName.toLowerCase()}${cls ? `.${cls.trim().split(/\s+/)[0]}` : ''} holds a check and "Done": ${words(row).trim().replace(/\s+/g, ' ').slice(0, 60)}`);
+      out.push(`${row.tagName.toLowerCase()}${cls ? `.${cls.trim().split(/\s+/)[0]}` : ''} holds a check and its word: ${words(row).trim().replace(/\s+/g, ' ').slice(0, 60)}`);
     }
   }
   return out;
