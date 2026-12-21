@@ -913,6 +913,9 @@
    *       [data-side="top"]  above the trigger
    *       [data-align="end"] end-aligned
    *       --fill (on .wp-anchor): block-level, popup as wide as the trigger
+   * Opened by a press, a .wp-popover leaves the anchor for the browser's
+   * top layer (.wp-popover:popover-open, below) with the same side and
+   * alignment; where the browser has no top layer it stays here.
    * ================================================================== */
   .wp-anchor { position: relative; display: inline-flex; vertical-align: middle; }
   .wp-anchor--fill { display: flex; }
@@ -1067,6 +1070,16 @@
   }
   .wp-popover[data-starting-style],
   .wp-popover[data-ending-style] { opacity: 0; transform: scale(0.98); }
+  /* Open in the browser's top layer (web/src/topLayer.ts, and screens.js for the frames): over every layer, clipped
+     by nothing, placed by the script from its trigger. The browser's own popover look (inset, margin, overflow) is
+     taken off; border and colours stay the ones above, which win over the browser's own. */
+  .wp-popover:popover-open {
+    position: fixed;
+    inset: auto;
+    margin: 0;
+    overflow: visible;
+    height: auto;
+  }
   .wp-popover__title { display: block; margin: 0 0 var(--space-1); font-size: var(--type-label-size); line-height: var(--type-label-leading); font-weight: var(--weight-semibold); }
   .wp-popover__body { margin: 0; color: var(--color-text-muted); font-size: var(--type-label-size); line-height: var(--type-label-leading); }
   .wp-popover__footer { margin-top: var(--space-2); color: var(--color-text-faint); font-size: var(--type-caption-size); line-height: var(--type-caption-leading); }

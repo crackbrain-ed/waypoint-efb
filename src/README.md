@@ -85,6 +85,12 @@ The plates check walks the same places with a wallpaper and see-through panels, 
 cmd.exe /c "npm run test:plates"
 ```
 
+The top-layer check opens every small popover of the main places (tips, How measured, a gate, the ask queue, Dispatched, the profile's caps) in turn at 1280 px and on a 375 px phone. It fails when a box is not in the browser's top layer, lies outside the window or nearer than 8 px to its edge, or has anything drawn over its middle or corners; and when, after Esc, the focus is not back on the trigger or a click where the box was does not reach what is under it. `--only` and `--shots` work as above.
+
+```
+cmd.exe /c "npm run test:ontop"
+```
+
 `node_modules` belongs to one system. Run npm through Windows as above: an install from WSL replaces the Windows native packages and breaks the `dotnet` build. To repair it, delete `src/web/node_modules` and build again.
 
 ## Run
