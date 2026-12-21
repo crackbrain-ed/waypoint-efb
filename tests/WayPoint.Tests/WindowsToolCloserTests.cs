@@ -321,7 +321,7 @@ public sealed class WindowsToolCloserTests : IDisposable
         var launcher = new Launcher(ElevatedAnswer.Declined);
         Assert.Equal(new ToolClosed(CloseResult.LeftOpen, LeftOpen.Declined), await Ask(Closer(calls: Elevated(), elevated: launcher.Close())));
         Assert.Equal(1, launcher.Launches);
-        Assert.Equal([one.Id, two.Id], launcher.Ids.Order());
+        Assert.Equal(new[] { one.Id, two.Id }.Order(), launcher.Ids.Order());
         Assert.False(one.HasExited || two.HasExited);
     }
 
