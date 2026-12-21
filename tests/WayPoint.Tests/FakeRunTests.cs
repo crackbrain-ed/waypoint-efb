@@ -576,7 +576,7 @@ public sealed class WiringTests : IDisposable
 
     [Fact]
     public void Only_Services_constructs_the_real_clients() => Only(
-        @"new (SimBriefHttpSource|HttpAny2GsxStatus|WindowsProgramDetector|ShellUrlOpener|ProcessWatch|SimLinkSource|HttpVatsimSource|HttpFr24Source|HttpAdsbLolSource|CommunityAircraft|PegasusLogFile|WindowsToolCloser|PegasusReportFile|WebViewPageHost|WindowsToolStarter|WindowsSimStart|WindowsPegasusWindow|WindowsAppSources|WindowsAppPicker|WindowsAppFront|VPilotPipe|VPilotPluginFolder|WindowsHomeNetwork|WindowsFirewallCheck)\b", "Services.cs");
+        @"new (SimBriefHttpSource|HttpAny2GsxStatus|WindowsProgramDetector|ShellUrlOpener|ProcessWatch|SimLinkSource|HttpVatsimSource|HttpFr24Source|HttpAdsbLolSource|CommunityAircraft|PegasusLogFile|WindowsToolCloser|PegasusReportFile|WebViewPageHost|WindowsToolStarter|WindowsSimStart|WindowsPegasusWindow|WindowsAppSources|WindowsAppPicker|WindowsAppFront|VPilotPipe|VPilotPluginFolder|WindowsHomeNetwork|WindowsFirewallCheck|WindowsElevatedClose)\b", "Services.cs");
 
     [Fact]
     public void Only_the_tray_ends_the_program()
@@ -597,7 +597,7 @@ public sealed class WiringTests : IDisposable
     public void Nothing_starts_or_writes_programs()
     {
         // AppRestart starts wayPoint itself again after a reset.
-        Only(@"Process\.Start", "ShellUrlOpener.cs", "TrayIcon.cs", "WindowsToolStarter.cs", "WindowsSimStart.cs", "AppRestart.cs");
+        Only(@"Process\.Start", "ShellUrlOpener.cs", "TrayIcon.cs", "WindowsToolStarter.cs", "WindowsSimStart.cs", "AppRestart.cs", "WindowsElevatedClose.cs");
         // MSFS is started by Steam's address or the Store package's own id, in one file.
         Only(@"steam://|ActivateApplication", "WindowsSimStart.cs");
         // The airline is only ever the pilot's saved address. vAMSYS's own host is named in one file, for sign-in.
@@ -626,7 +626,9 @@ public sealed class WiringTests : IDisposable
         // The firewall is only read: no rule is added or removed, and no program is run for it.
         Assert.DoesNotMatch(@"\.Rules\.(Add|Remove)|Process\.Start|\.Rules\b.*=|FirewallEnabled\[[^\]]*\]\s*=",
             Sources().Single(f => f.Name == "WindowsFirewallCheck.cs").Text);
-        Only(@"TerminateProcess|taskkill|SendKeys|SendInput|SendMessage|keybd_event|runas|EnumWindows");
+        Only(@"TerminateProcess|SendKeys|SendInput|SendMessage|keybd_event|EnumWindows");
+        // Windows' own close, for a tool that runs as administrator, in one file: taskkill asks, never forces.
+        Only(@"taskkill|runas", "WindowsElevatedClose.cs");
         Only(@"/v1/(?!status)");
         Only(@"/v1/status", "IAny2GsxStatus.cs");
         Only(@"(status|data|api)\.vatsim\.net", "HttpVatsimSource.cs", "OutsideCalls.cs");
