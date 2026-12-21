@@ -179,6 +179,107 @@ test('the line says that the report was not seen as sent, and that the press als
   page.unmount();
 });
 
+const buttons = (page: Awaited<ReturnType<typeof flown>>) => page.all('.wp-action-bar__actions button').map((b) => b.textContent);
+const report = (canSend: boolean, mayBeSent = false, afterRestart = false) => (s: ReturnType<typeof load>) => {
+  s.flight!.report = { canSend, mayBeSent, afterRestart };
+};
+
+test('Done with the report not sent asks first: Send it puts the question away while wayPoint sends it', async () => {
+  const page = await flown(report(true));
+  assert.deepEqual(buttons(page), ['Fly on from here', 'Done']);
+  page.click(page.button('Done'));
+  await act(async () => {});
+  assert.deepEqual(page.done, [], 'nothing is finished and nothing is sent by Done');
+  assert.deepEqual(page.planned, []);
+  assert.equal(bar(page), 'The Pegasus report for WPT101 is not sent yet.');
+  assert.equal(document.activeElement, page.find('.wp-action-bar__text'));
+  assert.deepEqual(buttons(page), ['Finish without it', 'Send it']);
+  assert.ok(page.find('.wp-action-bar__icon'));
+  // A double click presses once.
+  const send = page.button('Send it');
+  page.click(send);
+  page.click(send);
+  await act(async () => {});
+  assert.deepEqual([page.planned, page.done], [[{ type: 'reportSend' }], []]);
+  assert.equal(bar(page), 'wayPoint is sending the report in Pegasus. Press Done once it is sent.');
+  assert.equal(page.all('.wp-action-bar__icon').length, 0, 'no mark while it is going on');
+  assert.deepEqual(buttons(page), ['Fly on from here', 'Done']);
+  page.unmount();
+});
+
+test('Finish without it says so to the core and closes the debrief', async () => {
+  const said: (boolean | undefined)[] = [];
+  const debrief = loadDebrief('example-plan');
+  const stand = load('plan-on-stand');
+  stand.flight!.id = debrief.id;
+  report(false)(stand);
+  const page = render(stand, { debrief: async () => debrief, done: async (without) => { said.push(without); }, closed: load('start-recent') });
+  page.click(page.button('Open the debrief'));
+  await act(async () => {});
+  page.click(page.button('Done'));
+  // wayPoint may not press it: the way is Pegasus itself.
+  assert.deepEqual(buttons(page), ['Finish without it', 'Open Pegasus']);
+  page.click(page.button('Open Pegasus'));
+  await act(async () => {});
+  assert.deepEqual([page.planned, said], [[{ type: 'pegasusOpen' }], []]);
+  page.click(page.button('Finish without it'));
+  await act(async () => {});
+  assert.deepEqual(said, [true]);
+  assert.equal(page.text('h1'), 'Fly');
+  page.unmount();
+});
+
+test('a Done the core refuses for a report raised just now shows the question once the state says so', async () => {
+  const debrief = loadDebrief('example-plan');
+  const stand = load('plan-on-stand');
+  stand.flight!.id = debrief.id;
+  const refused = Object.assign(new Error('refused'), { code: 'report-open' });
+  const page = render(stand, { debrief: async () => debrief, done: () => Promise.reject(refused) });
+  page.click(page.button('Open the debrief'));
+  await act(async () => {});
+  page.click(page.button('Done'));
+  await act(async () => {});
+  assert.equal(page.text('h1'), 'Debrief');
+  const now = structuredClone(stand);
+  report(false)(now);
+  page.update(now);
+  assert.deepEqual(buttons(page), ['Finish without it', 'Open Pegasus']);
+  page.unmount();
+});
+
+test('a report seen as sent brings no question', async () => {
+  const page = await flown();
+  page.click(page.button('Done'));
+  await act(async () => {});
+  assert.equal(page.done.length, 1);
+  assert.equal(page.text('h1'), 'Fly');
+  page.unmount();
+});
+
+test('after a restart the debrief opens by itself with the question, and says when it may already be sent', async () => {
+  const debrief = loadDebrief('example-plan');
+  const stand = load('plan-on-stand');
+  stand.flight!.id = debrief.id;
+  report(false, true, true)(stand);
+  const page = render(stand, { debrief: async () => debrief });
+  await act(async () => {});
+  assert.equal(page.text('h1'), 'Debrief');
+  assert.equal(bar(page), 'Your report may already be sent. Look in Pegasus before you press anything.');
+  assert.deepEqual(buttons(page), ['Finish without it', 'Open Pegasus']);
+  assert.deepEqual([page.done, page.planned], [[], []]);
+  page.unmount();
+});
+
+test("It's sent on Fly ends the reminder of that flight", async () => {
+  const fly = load('start-recent');
+  [fly.unsentReport, fly.unsentReportFlight] = ['WPT101', 'example'];
+  const page = render(fly);
+  page.click(page.button("It's sent"));
+  await act(async () => {});
+  assert.deepEqual(page.planned, [{ type: 'reportSent' }]);
+  page.unmount();
+});
+
 test('the debrief of an earlier flight has Done alone', async () => {
   const shown = render(load('start-recent'), { debrief: async () => loadDebrief('example') });
   shown.click(shown.find('.fx-recent__item'));

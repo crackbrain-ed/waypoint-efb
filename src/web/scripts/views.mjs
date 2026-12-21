@@ -247,6 +247,9 @@ const write = (...texts) => async (page) => {
 const atEnd = async (page) => {
   await page.evaluate("(() => { const down = () => { const s = document.querySelector('.wp-sheet'); s.scrollTop = s.scrollHeight; }; down(); addEventListener('resize', () => setTimeout(down, 100)); })()");
 };
+/** The flight on its stand with its Pegasus report open. */
+const standing = (report, until = '.ol-open--parked') => fed('plan-on-stand.json', until, (s) => ({ ...s, flight: { ...s.flight, report } }),
+  { '/api/flights/': fixture('debriefs/example-vatsim.json') });
 /** The logbook with its newest flight's debrief and the last approaches, which the example logbook has no recording for. */
 const booked = (name) => (page) => {
   const view = fixture(`insights/${name}.json`);
@@ -337,7 +340,10 @@ export const views = [
     ...s.flight, disconnectsOnNext: true,
     asks: [{ ...fixture('snapshots/vamsys-complete.json').flight.asks[0], id: 'completePegasus', state: 'waiting' }],
   } }), { '/api/flights/': fixture('debriefs/example-vatsim.json') }), tab('Open the debrief'))],
-  ['fly-flown-on', fed('start-recent.json', '#fly-to', (s) => ({ ...flyAs('simbriefVatsim')(s), unsentReport: 'WPT101', stillConnected: 'WPT101' }), directory)],
+  // Done with its report open asks: wayPoint may press it, and after a restart only the pilot can.
+  ['debrief-report-send', then(standing({ canSend: true, mayBeSent: false, afterRestart: false }), tab('Open the debrief'), tab('Done'))],
+  ['debrief-report-restart', then(standing({ canSend: false, mayBeSent: true, afterRestart: true }, 'main h1'))],
+  ['fly-flown-on', fed('start-recent.json', '#fly-to', (s) => ({ ...flyAs('simbriefVatsim')(s), unsentReport: 'WPT101', unsentReportFlight: 'example', stillConnected: 'WPT101' }), directory)],
   ['dispatch-still-connected', fed('starting-held-filing.json', '.ol-step', asking('submitFiling', { window: 'waiting', open: undefined,
     line: 'You are still connected as WPT101. Disconnect in vPilot: wayPoint files after that.' }))],
   // Another pilot is online with the callsign.

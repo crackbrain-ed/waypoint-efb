@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { sameRow } from '../airlineRows.ts';
 import { airportLine, airportNames } from '../airports.ts';
-import type { ListCalls, StartRequest } from '../answer.ts';
+import type { ListCalls, PlanPost, StartRequest } from '../answer.ts';
 import { airlineState, passLines, rowBadges, type PassLine, type RowBadge } from '../events.ts';
 import {
   airlineMeta, airportSays, airlineName, airlineSays, chainFor, durationWords, filterGroups, fleetGroups, flownMeta, hoursWords, ownGroups,
@@ -583,8 +583,9 @@ function Route({ fly, dur }: { fly: Fly; dur: string | null }) {
 const stepWords = (steps: ChainStep[]) => `${steps.map((s, i) => (i ? s.name.toLowerCase() : s.name)).join(', ')}.`;
 
 /** Fly: how you fly on top, what there is to pick from on the left, and the pass with Dispatch on the right. What it does is in useFly.ts. */
-export function StartScreen({ snapshot, lost, start, signIn, checkSessions, checkPlan, lists: listCalls, onOpen, draft, change, ...calls }: SetupCalls & {
+export function StartScreen({ snapshot, lost, start, signIn, checkSessions, checkPlan, lists: listCalls, onOpen, plan: planPost, draft, change, ...calls }: SetupCalls & {
   snapshot: Snapshot; lost: boolean; start: (typed: StartRequest) => Promise<void>; onOpen: (flightId: string) => void;
+  plan: (flightId: string, what: PlanPost) => Promise<void>;
   signIn: (site: SessionSite) => Promise<void>; checkSessions: () => Promise<void>; checkPlan: () => Promise<void>; lists: ListCalls;
   draft: StartDraft; change: (next: (now: StartDraft) => StartDraft) => void;
 }) {
@@ -601,12 +602,22 @@ export function StartScreen({ snapshot, lost, start, signIn, checkSessions, chec
   const { popups } = usePopups(app, false, false, { pinned: false, hide: () => {} });
   const compact = useNarrow();
   const where = compact ? 'above' : 'on the left';
-  const { unsentReport, stillConnected } = snapshot;
+  const { unsentReport, unsentReportFlight, stillConnected } = snapshot;
+  const [notTaken, setNotTaken] = useState<string | null>(null);
+  const sent = (flightId: string) => {
+    setNotTaken(null);
+    planPost(flightId, { type: 'reportSent' }).catch((e: Error) => setNotTaken(e.message));
+  };
   const told: BannerText[] = [
-    ...(wrong ? [wrong] : []),
+    ...[wrong, notTaken].filter((title) => title != null && title !== ''),
     ...(stillConnected ? [`${stillConnected} is still connected: disconnect in vPilot.`] : []),
-    ...(unsentReport == null ? [] : [`The report${unsentReport && ` for ${unsentReport}`} was not seen as sent. Check Pegasus before you book.`]),
-  ].map((title) => ({ tone: 'needs-you', icon: 'needs-you', title, body: '' }));
+  ].map((title) => ({ tone: 'needs-you', icon: 'needs-you', title: title!, body: '' }));
+  if (unsentReport != null) {
+    told.push({
+      tone: 'needs-you', icon: 'needs-you', title: `The report${unsentReport && ` for ${unsentReport}`} was not seen as sent. Check Pegasus before you book.`, body: '',
+      action: unsentReportFlight ? { label: "It's sent", run: () => sent(unsentReportFlight) } : undefined,
+    });
+  }
   const banners = [...usePageBanners(told, snapshot, lost), ...newer, ...useCrashLine(snapshot)];
 
   // What is typed narrows the list, and the page keeps its height meanwhile: where the pass is under the list, it stays in place.
