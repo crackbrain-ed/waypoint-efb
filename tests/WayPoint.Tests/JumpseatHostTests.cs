@@ -3,6 +3,7 @@ using System.Text.Json;
 namespace WayPoint.Tests;
 
 /// <summary>The program, the real hidden window and the invented box: the whole way of a jumpseat.</summary>
+[Collection(WebView2Tests.Name)]
 public sealed class JumpseatWholeWayTests
 {
     [RuntimeTheory]

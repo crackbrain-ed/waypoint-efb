@@ -85,31 +85,6 @@ public class LockHostTests
         return socket;
     }
 
-    [RuntimeFact]
-    public async Task The_window_shows_the_lock_card_until_the_PIN_is_typed_and_again_after_a_lock()
-    {
-        await using var host = await Host.Start(new InterruptedSource(), Path.Combine(AppContext.BaseDirectory, "page"));
-        // A finished first run, so the page behind the lock is the flight's own.
-        await host.SetUp();
-        await host.Until(s => s.GetProperty("flight").ValueKind != JsonValueKind.Null);
-        Assert.Equal(PinResult.Ok, (await host.Lock.SetAsync(Pin, null, null)).Result);
-        host.Lock.LockAll();
-        using var rig = new DesktopRig();
-        var window = await rig.Opened(host.Address);
-        const string card = "!!document.querySelector('#unlock-pin')";
-        const string flight = "/Resume flight/.test(document.body.textContent)";
-        await DesktopRig.Page(window, card);
-        Assert.Equal("false", await window.ScriptAsync(flight));
-        // As typing: React reads the value from its own input event.
-        await window.ScriptAsync("var i = document.querySelector('#unlock-pin');"
-            + "Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(i, '" + Pin + "');"
-            + "i.dispatchEvent(new Event('input', { bubbles: true }))");
-        await window.ScriptAsync("document.querySelector('.wp-button--primary').click()");
-        await DesktopRig.Page(window, $"!({card}) && {flight}");
-        host.Lock.LockAll();
-        await DesktopRig.Page(window, $"{card} && !({flight})");
-    }
-
     private static bool IsLockMessage(string text) => text.StartsWith("{\"lock\"", StringComparison.Ordinal);
 
     /// <summary>What a scan of the fixture packages finds: every registration, known type, livery name and airline.</summary>
@@ -927,5 +902,35 @@ public class LockHostTests
         foreach (var secret in new[] { Pin, wrong, Fourth, Convert.ToBase64String(hash.Hash), Convert.ToHexString(hash.Hash),
                      Convert.ToHexString(hash.Hash).ToLowerInvariant(), Convert.ToBase64String(hash.Salt), Convert.ToHexString(hash.Salt) })
             Assert.DoesNotContain(secret, text.ToString());
+    }
+
+    /// <summary>The tests in the real browser: they run alone, as every test on the WebView2 runtime does.</summary>
+    [Collection(WebView2Tests.Name)]
+    public sealed class InTheBrowser
+    {
+        [RuntimeFact]
+        public async Task The_window_shows_the_lock_card_until_the_PIN_is_typed_and_again_after_a_lock()
+        {
+            await using var host = await Host.Start(new InterruptedSource(), Path.Combine(AppContext.BaseDirectory, "page"));
+            // A finished first run, so the page behind the lock is the flight's own.
+            await host.SetUp();
+            await host.Until(s => s.GetProperty("flight").ValueKind != JsonValueKind.Null);
+            Assert.Equal(PinResult.Ok, (await host.Lock.SetAsync(Pin, null, null)).Result);
+            host.Lock.LockAll();
+            using var rig = new DesktopRig();
+            var window = await rig.Opened(host.Address);
+            const string card = "!!document.querySelector('#unlock-pin')";
+            const string flight = "/Resume flight/.test(document.body.textContent)";
+            await DesktopRig.Page(window, card);
+            Assert.Equal("false", await window.ScriptAsync(flight));
+            // As typing: React reads the value from its own input event.
+            await window.ScriptAsync("var i = document.querySelector('#unlock-pin');"
+                + "Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(i, '" + Pin + "');"
+                + "i.dispatchEvent(new Event('input', { bubbles: true }))");
+            await window.ScriptAsync("document.querySelector('.wp-button--primary').click()");
+            await DesktopRig.Page(window, $"!({card}) && {flight}");
+            host.Lock.LockAll();
+            await DesktopRig.Page(window, $"{card} && !({flight})");
+        }
     }
 }

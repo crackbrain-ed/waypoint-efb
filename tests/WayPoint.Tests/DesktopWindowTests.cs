@@ -110,6 +110,7 @@ internal sealed class DesktopRig : IDisposable
     }
 }
 
+[Collection(WebView2Tests.Name)]
 public sealed class DesktopWindowTests : IDisposable
 {
     private readonly DesktopRig _rig = new();
@@ -215,33 +216,6 @@ public sealed class DesktopWindowTests : IDisposable
         await window.ScriptAsync("window.permission = ''; Notification.requestPermission().then(function (r) { permission = r; }); 1");
         await DesktopRig.Page(window, "window.permission !== ''");
         return await window.ScriptAsync("window.permission");
-    }
-
-    [Theory]
-    [InlineData(true, "copy,paste")]
-    [InlineData(false, "")]
-    public void Only_copy_and_paste_stay_in_a_field_and_nothing_elsewhere(bool editable, string kept)
-    {
-        string[] names = ["back", "undo", "copy", "separator", "paste", "pasteAndMatchStyle", "selectAll", "inspectElement"];
-        Assert.Equal(kept, string.Join(',', DesktopWindow.MenuKept(editable, names).Select(i => names[i])));
-    }
-
-    [Fact]
-    public void The_bar_colours_are_the_design_tokens()
-    {
-        var css = File.ReadAllText(Path.Combine(Root(), "design-system", "tokens.css"));
-        var primitives = Regex.Matches(css, "(--p-[a-z0-9-]+):\\s*#([0-9A-Fa-f]{6});")
-            .GroupBy(m => m.Groups[1].Value).ToDictionary(g => g.Key, g => g.First().Groups[2].Value);
-        foreach (var (theme, set) in new[] { ("dark", BarColours.Dark), ("light", BarColours.Light) })
-        {
-            var block = Regex.Match(css, "\\[data-theme=\"" + theme + "\"\\] \\{[^}]*\\}").Value;
-            int Token(string name) => int.Parse(
-                primitives[Regex.Match(block, Regex.Escape(name) + ":\\s*var\\((--p-[a-z0-9-]+)\\)").Groups[1].Value],
-                NumberStyles.HexNumber);
-            Assert.Equal(
-                new[] { Token("--color-bg-app"), Token("--color-text"), Token("--color-surface-hover"), Token("--color-border") },
-                new[] { set.Back, set.Text, set.Hover, set.Line }.Select(c => c.ToArgb() & 0xFFFFFF));
-        }
     }
 
     private static string Root()
@@ -458,22 +432,6 @@ public sealed class DesktopWindowTests : IDisposable
         Assert.Equal(0, _rig.Browser);
     }
 
-    [Theory]
-    [InlineData("http://127.0.0.1:9317/", "http://127.0.0.1:9317/x?y#z", PageVerdict.Load)]
-    [InlineData("http://localhost:9317/", "http://LOCALHOST:9317/", PageVerdict.Load)]
-    [InlineData("http://[::1]:9317/", "http://[::1]:9317/assets/a.js", PageVerdict.Load)]
-    [InlineData("http://127.0.0.1:9317/", "http://localhost:9317/", PageVerdict.Refuse)]
-    [InlineData("http://127.0.0.1:9317/", "http://127.0.0.1.example.invalid:9317/", PageVerdict.Refuse)]
-    [InlineData("http://127.0.0.1:9317/", "http://user@127.0.0.1:9317/", PageVerdict.Refuse)]
-    [InlineData("http://127.0.0.1:9317/", "http://127.0.0.1:9318/", PageVerdict.Refuse)]
-    [InlineData("http://127.0.0.1:9317/", "file:///C:/x", PageVerdict.Refuse)]
-    [InlineData("http://127.0.0.1:9317/", "about:blank", PageVerdict.Refuse)]
-    [InlineData("http://127.0.0.1:9317/", "https://example.invalid/", PageVerdict.Browser)]
-    [InlineData("http://127.0.0.1:9317/", "https://user@example.invalid/", PageVerdict.Refuse)]
-    [InlineData("http://127.0.0.1:9317/", "https://127.0.0.1:9317/", PageVerdict.Browser)]
-    public void Only_the_own_address_is_loaded(string own, string address, PageVerdict verdict) =>
-        Assert.Equal(verdict, DesktopWindow.Verdict(new Uri(own), new Uri(address)));
-
     [RuntimeFact]
     public async Task Without_the_runtime_the_page_opens_in_the_browser_and_is_said_once()
     {
@@ -552,5 +510,52 @@ public sealed class DesktopWindowTests : IDisposable
         await DesktopRig.Until(() => !DesktopRig.Topmost(handle), "not on top");
         window.KeepOnTop(true);
         await DesktopRig.Until(() => DesktopRig.Topmost(handle), "on top");
+    }
+
+    /// <summary>The tests without the real browser: they run beside all others.</summary>
+    public sealed class WithoutBrowser
+    {
+        [Theory]
+        [InlineData(true, "copy,paste")]
+        [InlineData(false, "")]
+        public void Only_copy_and_paste_stay_in_a_field_and_nothing_elsewhere(bool editable, string kept)
+        {
+            string[] names = ["back", "undo", "copy", "separator", "paste", "pasteAndMatchStyle", "selectAll", "inspectElement"];
+            Assert.Equal(kept, string.Join(',', DesktopWindow.MenuKept(editable, names).Select(i => names[i])));
+        }
+
+        [Fact]
+        public void The_bar_colours_are_the_design_tokens()
+        {
+            var css = File.ReadAllText(Path.Combine(Root(), "design-system", "tokens.css"));
+            var primitives = Regex.Matches(css, "(--p-[a-z0-9-]+):\\s*#([0-9A-Fa-f]{6});")
+                .GroupBy(m => m.Groups[1].Value).ToDictionary(g => g.Key, g => g.First().Groups[2].Value);
+            foreach (var (theme, set) in new[] { ("dark", BarColours.Dark), ("light", BarColours.Light) })
+            {
+                var block = Regex.Match(css, "\\[data-theme=\"" + theme + "\"\\] \\{[^}]*\\}").Value;
+                int Token(string name) => int.Parse(
+                    primitives[Regex.Match(block, Regex.Escape(name) + ":\\s*var\\((--p-[a-z0-9-]+)\\)").Groups[1].Value],
+                    NumberStyles.HexNumber);
+                Assert.Equal(
+                    new[] { Token("--color-bg-app"), Token("--color-text"), Token("--color-surface-hover"), Token("--color-border") },
+                    new[] { set.Back, set.Text, set.Hover, set.Line }.Select(c => c.ToArgb() & 0xFFFFFF));
+            }
+        }
+
+        [Theory]
+        [InlineData("http://127.0.0.1:9317/", "http://127.0.0.1:9317/x?y#z", PageVerdict.Load)]
+        [InlineData("http://localhost:9317/", "http://LOCALHOST:9317/", PageVerdict.Load)]
+        [InlineData("http://[::1]:9317/", "http://[::1]:9317/assets/a.js", PageVerdict.Load)]
+        [InlineData("http://127.0.0.1:9317/", "http://localhost:9317/", PageVerdict.Refuse)]
+        [InlineData("http://127.0.0.1:9317/", "http://127.0.0.1.example.invalid:9317/", PageVerdict.Refuse)]
+        [InlineData("http://127.0.0.1:9317/", "http://user@127.0.0.1:9317/", PageVerdict.Refuse)]
+        [InlineData("http://127.0.0.1:9317/", "http://127.0.0.1:9318/", PageVerdict.Refuse)]
+        [InlineData("http://127.0.0.1:9317/", "file:///C:/x", PageVerdict.Refuse)]
+        [InlineData("http://127.0.0.1:9317/", "about:blank", PageVerdict.Refuse)]
+        [InlineData("http://127.0.0.1:9317/", "https://example.invalid/", PageVerdict.Browser)]
+        [InlineData("http://127.0.0.1:9317/", "https://user@example.invalid/", PageVerdict.Refuse)]
+        [InlineData("http://127.0.0.1:9317/", "https://127.0.0.1:9317/", PageVerdict.Browser)]
+        public void Only_the_own_address_is_loaded(string own, string address, PageVerdict verdict) =>
+            Assert.Equal(verdict, DesktopWindow.Verdict(new Uri(own), new Uri(address)));
     }
 }

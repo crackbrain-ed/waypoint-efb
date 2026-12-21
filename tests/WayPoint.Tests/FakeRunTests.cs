@@ -144,13 +144,13 @@ public class FakeRunTests
     [Fact]
     public async Task After_earlier_fake_flights_the_approach_flight_has_a_landing_score()
     {
-        var source = new GatedSource(600, Flown.Fixture("example-flight-approach.jsonl"));
+        // Played at the pace the worker takes it: a replay at 600x floods its queue on a busy PC.
+        var source = new PumpedSource();
         await using var host = await Host.Start(source, history: 3);
         await host.SetUp();
         await host.Ok("/api/flights", Calls.Offline);
         var id = (await host.State()).GetProperty("flight").GetProperty("id").GetString()!;
-        source.Release();
-        var state = await host.Until(s => s.GetProperty("flight").GetProperty("status").GetString() == "completed"
+        var state = await host.Fly(source, Flown.Fixture("example-flight-approach.jsonl"), s => s.GetProperty("flight").GetProperty("status").GetString() == "completed"
             && s.GetProperty("recorder").GetProperty("state").GetString() == "idle");
 
         Assert.Contains("example-history-1", state.GetProperty("recent").GetRawText());

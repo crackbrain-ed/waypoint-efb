@@ -51,7 +51,8 @@ public sealed partial class SessionWorker
 
     private async Task PollToStart()
     {
-        using var timer = new PeriodicTimer(TimeSpan.FromSeconds(1));
+        // On the starting clock, as every wait of the starts is: a test that moves that clock by hand has no look come between its steps.
+        using var timer = new PeriodicTimer(TimeSpan.FromSeconds(1), _plans!.Starting!.Clock);
         try
         {
             do await PollStartingAsync(); while (await timer.WaitForNextTickAsync(_stop.Token));
