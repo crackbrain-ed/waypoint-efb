@@ -5,8 +5,10 @@ import { after, test } from 'node:test';
 import { runInNewContext } from 'node:vm';
 import { stamps } from './insightsHome.ts';
 import { AIRFIELD, SKYLINES, skylineOf } from './skyline.ts';
-import { act, close, render } from './testing/dom.ts';
+import { act, close, render, source } from './testing/dom.ts';
+import { airport } from './testing/airports.ts';
 import { load, loadDebrief, loadInsights } from './testing/snapshots.ts';
+import { entry, planned } from './testing/start.ts';
 import type { Snapshot } from './state.ts';
 
 after(close);
@@ -139,4 +141,37 @@ test('every picture on every page is one of the table\'s symbols, hidden from sc
     }
     page.unmount();
   }
+});
+
+test('a code typed in lower case is upper-cased where it is entered, so the typed airport draws its city', async () => {
+  // The shipped directory knows both; the page under test has only what is put into it.
+  const { airportNames } = await source('/src/airports.ts');
+  for (const icao of [cityA, cityB]) airportNames.put({ icao, iata: null, name: null, city: null, country: null });
+  const snapshot = planned({ aircraft: [entry('X-EXMP', 'XTWN')], lastFlown: 'X-EXMP', from: null });
+  snapshot.setup = { ...snapshot.setup, vatsim: 'saved' };
+  const page = render(snapshot);
+  page.click(page.button('Free flight'));
+  airport(page, '#fly-from', cityA.toLowerCase());
+  airport(page, '#fly-to', cityB.toLowerCase());
+  page.click(page.find('.fx-dispatch'));
+  await act(async () => {});
+  const posted = page.started.at(-1)!;
+  assert.deepEqual([posted.from, posted.to], [cityA, cityB]);
+  page.unmount();
+  // The flight then starts with those codes: the pass and the stand draw the cities.
+  const started = render(flight('prepare', posted.from, posted.to || null));
+  assert.deepEqual(hrefs(started.app, '.fx-route__art use'), ['#sky-sofia', '#sky-cologne']);
+  started.unmount();
+});
+
+test('V2.4: the debrief\'s arrival nobody named draws the airfield, as frame 11 draws its arrival', async () => {
+  const d = loadDebrief('cant-tell');
+  const s = load('on-stand');
+  s.flight!.id = d.id;
+  const page = render(s, { debrief: async () => d });
+  page.click(page.button('Open the debrief'));
+  await act(async () => {});
+  assert.ok(page.app.querySelector('.wp-profile__cap--arr.wp-profile__cap--empty'));
+  assert.deepEqual(hrefs(page.app, '.wp-profile__cap--arr .wp-profile__art use'), ['#sky-airfield']);
+  page.unmount();
 });
