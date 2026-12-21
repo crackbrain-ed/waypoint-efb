@@ -509,6 +509,8 @@ public sealed class AirlineListWindow(IPageWindowHost host, TimeProvider clock, 
 
     private static SessionState? SessionOf(ListLook look, Uri address) =>
         !look.Ready || look.Path != address.AbsolutePath ? null
+        // vAMSYS shows the choice page only to a pilot who is signed in: whatever its look says, it never says signed out.
+        : BookingAddress.Kind(address) == BookingPageKind.AirlineChoice ? null
         : look.SignIn ? SessionState.SignedOut
         : look.ListRead && BookingAddress.Kind(address) == BookingPageKind.Routes ? SessionState.SignedIn : null;
 

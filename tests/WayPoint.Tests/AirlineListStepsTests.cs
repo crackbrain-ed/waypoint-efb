@@ -35,6 +35,8 @@ public sealed class AirlineListStepsTests
         public Uri Address = start;
         public string Title = "";
         public bool SignIn, Robot, ListRead = true, Closed;
+        /// <summary>The choice page's own look says "sign-in", as the real one may (its search box).</summary>
+        public bool ChoiceLooksSignIn;
         public string?[] Rows = ["XEXB"];
         /// <summary>The operator of every row; the header's username; what the choice page says of the airlines; the changed page.</summary>
         public string Operator = "Example Air";
@@ -58,7 +60,7 @@ public sealed class AirlineListStepsTests
             if (acts) Acts.Add(asked.RootElement.GetProperty("do").GetString()!);
             var answer = JsonSerializer.Serialize(new
             {
-                ready = true, origin = _document, path = Address.AbsolutePath, signIn = SignIn, robot = Robot, listRead = ListRead, more = false,
+                ready = true, origin = _document, path = Address.AbsolutePath, signIn = SignIn || (ChoiceLooksSignIn && Address.AbsolutePath == "/select"), robot = Robot, listRead = ListRead, more = false,
                 pageSize = false, mark = string.Join(',', Rows),
                 rows = Rows.Select(to => new
                 {
@@ -608,6 +610,19 @@ public sealed class AirlineListStepsTests
         Assert.Equal((ListsAt.Ready, before.ReadAt, before.Flights.Count, (string?)null), (after.At, after.ReadAt, after.Flights.Count, after.Limit));
         Assert.Equal([true, false], after.Airline.List!.Select(c => c.Current));
         Assert.False(reading.Lists.Busy);
+    }
+
+    [Fact]
+    public async Task The_choice_page_never_says_signed_out()
+    {
+        var reading = new Reading();
+        reading.Lists.Read(reading.Site, again: false);
+        (reading.Window.Pilot, reading.Window.Airlines, reading.Window.ChoiceLooksSignIn) = ("EXA0000", Two, true);
+        await reading.Look(8);
+        Assert.Equal("/select", reading.Window.Address.AbsolutePath);
+        Assert.Equal(ListsAt.Ready, reading.At);
+        Assert.Contains(SessionState.SignedIn, reading.Sessions);
+        Assert.DoesNotContain(SessionState.SignedOut, reading.Sessions);
     }
 
     [Fact]
