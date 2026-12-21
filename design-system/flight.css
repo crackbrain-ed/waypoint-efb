@@ -110,6 +110,8 @@ button.ol-chip:hover { background: var(--color-surface-raised); }
 .ol-g-plane { fill: var(--color-text); stroke: var(--color-skyline-sky-bottom); stroke-width: var(--border-width); paint-order: stroke; }
 .ol-g-moon { fill: var(--color-skyline-disc); }
 .ol-g-mass { fill: var(--color-skyline-mass); }
+/* the city at the stand (skylines.js): behind the aircraft, left of the terminal, quiet, on the same ground line */
+.ol-g-sky { opacity: 0.65; pointer-events: none; }
 .ol-g-lights { stroke: var(--color-skyline-accent); stroke-width: var(--border-width-strong); stroke-dasharray: 5 6; }
 .ol-g-post { stroke: var(--color-skyline-mass); stroke-width: var(--space-1); }
 .ol-g-rwy { fill: var(--color-skyline-mass); stroke: var(--color-border-strong); stroke-width: var(--border-width); }

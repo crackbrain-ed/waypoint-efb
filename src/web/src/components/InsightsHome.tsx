@@ -9,6 +9,7 @@ import { formatNumber } from '../viewModel.ts';
 import { Focus, type CoachingCalls } from './FocusPanel.tsx';
 import { Icon } from './Icon.tsx';
 import { Panel, type Sub } from './InsightsShell.tsx';
+import { Skyline } from './Skyline.tsx';
 
 const runway = NO_RUNWAY.charAt(0).toLowerCase() + NO_RUNWAY.slice(1);
 /** One "How measured" for the whole home page. */
@@ -97,9 +98,6 @@ function FlightProfile({ debrief }: { debrief: Debrief }) {
   );
 }
 
-const Skyline = () => (
-  <svg className="wp-skyline" viewBox="0 0 400 120" preserveAspectRatio="xMaxYMax slice" aria-hidden="true" focusable="false"><use href="#sky-airfield" /></svg>
-);
 const Place = ({ code }: { code: string }) => <span className="wp-airport"><span className="wp-airport__code">{code}</span></span>;
 
 /** The newest flight, as its debrief has it. */
@@ -109,7 +107,7 @@ function LastFlight({ view, onOpen }: { view: Insights; onOpen: (flightId: strin
   const notes = debrief ? homeNotes(debrief) : [];
   return (
     <section className="wp-panel ix-hero" aria-labelledby="last-title">
-      <div className="ix-hero__art" aria-hidden="true"><Skyline /></div>
+      <div className="ix-hero__art" aria-hidden="true"><Skyline code={row.to} /></div>
       <header className="ix-hero__head">
         <div>
           <p className="ix-kicker"><Icon name="stage-on-stand" />{kicker(row, debrief, view.today)}</p>
@@ -302,7 +300,7 @@ function Passport({ view, onSub }: { view: Insights; onSub: (sub: Sub) => void }
         <ul className="ix-stamps">
           {shown.map((s) => (
             <li className="ix-stamp" key={s.code}>
-              <span className="ix-stamp__art" aria-hidden="true"><Skyline /></span><span className="ix-stamp__text"><b>{s.code}</b><i>{s.text}</i></span>
+              <span className="ix-stamp__art" aria-hidden="true"><Skyline code={s.code} /></span><span className="ix-stamp__text"><b>{s.code}</b><i>{s.text}</i></span>
             </li>
           ))}
         </ul>
