@@ -275,17 +275,24 @@ public sealed partial class FlightSession
     }
 
     /// <summary>
-    /// The airport the aircraft stands at, as last reported by the sim; else where the last flight ended; else nothing.
+    /// The airport the aircraft stands at, as last reported by the sim; else, while the sim tells nothing of a flight,
+    /// where the last flight ended; else nothing. While the sim has a flight loaded the last landing is never offered.
     /// </summary>
     private SuggestedFrom? SuggestFrom(DateTimeOffset now)
     {
         ReadLogbook();
-        if (StateAt(now) is SimState.Running or SimState.Paused)
+        var state = StateAt(now);
+        if (state is SimState.Running or SimState.Paused)
             _nearSim = _standing is { } at ? NearSim(at) : null;
-        // Two that near are not guessed between.
         if (_nearSim is [var one]) return new(one, "sim");
+        // Two that near are not guessed between, and the last landing is not where the aircraft is.
+        if (_nearSim is { Count: > 1 } || SimTells(state)) return null;
         return _arrival is { } arrival ? new(arrival, "lastFlight") : null;
     }
+
+    /// <summary>The sim runs or is paused with a flight loaded, out of its menu: what it says of the aircraft counts.</summary>
+    private bool SimTells(SimState state) =>
+        state is SimState.Running or SimState.Paused && _connected && _sample is not null && _presence.IsUsable(_sample) && !_presence.MainMenu;
 
     /// <summary>The file's airports and the plans' near the position, by code, each once.</summary>
     private IReadOnlyList<string> NearSim((double Lat, double Lon) at) =>

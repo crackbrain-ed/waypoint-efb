@@ -313,7 +313,7 @@ public sealed class StartTests : IDisposable
     private SuggestedFrom? From => _rig.Now.Offer!.From;
 
     [Fact]
-    public void From_is_where_the_aircraft_stands_else_where_the_last_flight_ended()
+    public void From_is_where_the_aircraft_stands_else_where_the_last_flight_ended_while_the_sim_has_no_flight()
     {
         Landed();
         Known();
@@ -321,8 +321,11 @@ public sealed class StartTests : IDisposable
         Assert.Equal(LastArrival, From);
         _rig.Connect().Parked();
         Assert.Equal(Standing, From);
-        // At a place wayPoint doesn't know.
+        // At a place wayPoint doesn't know: the last landing is not where the aircraft is.
         _rig.Run(1, _ => Ground(lat: -34));
+        Assert.Null(From);
+        // The sim closed: the last landing again.
+        _rig.Close();
         Assert.Equal(LastArrival, From);
     }
 
@@ -332,7 +335,8 @@ public sealed class StartTests : IDisposable
         Landed();
         Planned(("origin", "XEXC", -35, -25), ("destination", "XEXD", -35 + 4.0 / 60, -25));
         _rig.Connect().Parked();
-        Assert.Equal(LastArrival, From);
+        // Nor is the last landing offered in their place.
+        Assert.Null(From);
     }
 
     [Theory]
@@ -366,7 +370,8 @@ public sealed class StartTests : IDisposable
                 Assert.Equal(CommandResult.Ok, _rig.Session.Cancel(_rig.Id, At(_rig.T)));
                 break;
         }
-        Assert.Equal(LastArrival, From);
+        // The sim running with a flight at a place wayPoint doesn't know offers no last landing.
+        Assert.Equal(then == "elsewhere" ? null : LastArrival, From);
     }
 
     [Theory]
@@ -416,7 +421,9 @@ public sealed class StartTests : IDisposable
         }
         // An airborne sample makes the flight active, and Start is then not offered.
         if (how == "airborne") Assert.Null(_rig.Now.Offer);
-        else Assert.Equal("lastFlight", From!.Source);
+        // The sim tells of a flight: the last landing is not offered either. In its menu it tells nothing.
+        else if (how == "mainMenu") Assert.Equal(LastArrival, From);
+        else Assert.Null(From);
     }
 
     /// <summary>The rig again, with a shipped file of these invented airports.</summary>
@@ -451,14 +458,14 @@ public sealed class StartTests : IDisposable
     }
 
     [Fact]
-    public void Two_close_airports_leave_From_to_the_last_flight_and_are_both_near()
+    public void Two_close_airports_leave_From_empty_and_are_both_near()
     {
         // XEXA from the file 3 nm away, XEXC from a plan under the aircraft.
         WithFile(("XEXA", -35 + 3.0 / 60, -25));
         Landed();
         Known();
         _rig.Connect().Parked();
-        Assert.Equal(LastArrival, From);
+        Assert.Null(From);
         Assert.Equal(["XEXA", "XEXC"], Near);
     }
 

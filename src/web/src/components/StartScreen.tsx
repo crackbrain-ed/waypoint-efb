@@ -194,11 +194,13 @@ function Chain({ steps, muted }: { steps: ChainStep[]; muted?: boolean }) {
 export { Chain };
 
 /** The SimBrief plan already made, as one card: used as it is, or let go of again. */
-function PlanCard({ plan, used, otherFlight, now, offer, use, badges, waits, again }: {
+function PlanCard({ plan, used, otherFlight, now, offer, from, near, use, badges, waits, again }: {
   /** With `otherFlight` the plan in use was `before`, and this newer one is not that flight. */
-  plan: MadePlan; used: boolean; otherFlight: Fly['otherFlight']; now: string; offer: Snapshot['offer']; use: (on: boolean) => void; badges: RowBadge[]; waits: string | null; again: () => void;
+  plan: MadePlan; used: boolean; otherFlight: Fly['otherFlight']; now: string; offer: Snapshot['offer'];
+  /** Where Start puts the aircraft (never the last landing while the sim tells), and every airport near it in the sim. */
+  from: Fly['offered']; near: string[]; use: (on: boolean) => void; badges: RowBadge[]; waits: string | null; again: () => void;
 }) {
-  const elsewhere = planElsewhere(plan, offer?.from);
+  const elsewhere = planElsewhere(plan, from, near);
   const look = offer?.planLook;
   return (
     <section className="fx-group fx-plan" aria-label="Your SimBrief plan" data-used={used || undefined}>
@@ -456,7 +458,7 @@ function OwnPick({ fly, snapshot }: { fly: Fly; snapshot: Snapshot }) {
         </section>
       )}
       {madePlan && (
-        <PlanCard plan={madePlan} used={!!plan} otherFlight={fly.otherFlight} now={snapshot.now} offer={offer} use={usePlan} waits={waits.plan} again={fly.checkPlan}
+        <PlanCard plan={madePlan} used={!!plan} otherFlight={fly.otherFlight} now={snapshot.now} offer={offer} from={fly.offered} near={simNear(snapshot)} use={usePlan} waits={waits.plan} again={fly.checkPlan}
           badges={rowBadges(madePlan.from, madePlan.to, snapshot.now, events, online, served)} />
       )}
       {!plan && flown.length > 0 && (

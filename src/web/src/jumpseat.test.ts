@@ -160,7 +160,7 @@ test('a real mismatch still warns: the sim at XEXB, vAMSYS at XEXA', async () =>
 });
 
 test('several airports near the aircraft: none is guessed, and vAMSYS\'s among them is no mismatch', async () => {
-  // The core leaves the last landing as From then; it is not offered, nor even said, while the sim has a flight loaded.
+  // The core gives no From then; should a last landing come, it is not offered, nor even said, while the sim has a flight loaded.
   for (const near of [['XEXA', 'XEXB'], ['XEXB', 'XEXC']]) {
     const { page } = await fly(undefined, { from: { icao: 'XEXD', source: 'lastFlight' }, near });
     const at = near.join(' ');

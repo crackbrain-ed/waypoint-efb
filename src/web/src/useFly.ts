@@ -7,7 +7,7 @@ import type { ListCalls, StartRequest } from './answer.ts';
 import { barFor } from './barModel.ts';
 import { PlacesContext } from './components/NavRail.tsx';
 import { firstMatching, networkFor, onNow, rowBadges, servedAirports, type EventFilter, type EventsPress } from './events.ts';
-import { airportSays, callsignAirline, flownMatching, isOf, simAirport } from './flyModel.ts';
+import { airportSays, callsignAirline, flownMatching, isOf, simAirport, simTells } from './flyModel.ts';
 import type { FlightRow, FlownRoute, OfferedAircraft, ProfilesView, SessionSite, Snapshot } from './state.ts';
 import {
   callsignOk, cleanCallsign, cleanRegistration, clock, departureFor, fieldsOf, fieldsPost, normaliseDeparture,
@@ -129,7 +129,8 @@ export function useFly({ snapshot, lost, start, signIn, checkSessions, checkPlan
   const byPlan = registrationOk(planRegistration) && typeOk(planType);
 
   const route: RouteDraft = kind === 'free' ? draft.free : draft.simbrief;
-  const offered = offer?.from ?? null;
+  // The last landing is never offered while the sim says where the aircraft is.
+  const offered = offer?.from?.source === 'lastFlight' && simTells(snapshot) ? null : offer?.from ?? null;
   const listFrom = lists.view?.from ?? null;
   /** A booking open in vAMSYS when the flights were read: each of them would be an additional one, which wayPoint never makes. */
   const openBooking = (airline && listed && lists.view?.open) || null;
