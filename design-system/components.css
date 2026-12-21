@@ -2046,6 +2046,11 @@
    *       offline        grey   i-globe    "Offline flight"
    *       unknown        grey   i-unknown  "VATSIM · not read" (no data,
    *                                        e.g. the PC is down)
+   *   .wp-flight-header__twin       the real flight line, under __id
+   *     .wp-flight-header__words    its words, cut with an ellipsis when
+   *                                 a press stands beside them
+   *     .wp-link.wp-flight-header__fix  "Enter a new key": never cut off
+   *     .wp-flight-header__source   "Data: adsb.lol (ODbL)"
    *   .wp-flight-header__title      page title instead of __id
    *   .wp-flight-header__end
    *     .wp-badge data-tone="mismatch"  "1 doesn't match" (exception count)
@@ -2088,6 +2093,10 @@
   .wp-flight-header__stack { display: flex; flex-direction: column; min-width: 0; }
   .wp-flight-header__twin { margin: 0; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--color-text-muted); font-size: var(--type-label-size); line-height: var(--type-label-leading); }
   .wp-flight-header__source { margin-left: var(--space-2); font-size: var(--type-caption-size); }
+  /* A line with a press (the key Flightradar24 refused): the words give way, the press is never cut off. */
+  .wp-flight-header__twin:has(> .wp-flight-header__fix) { display: flex; align-items: baseline; gap: var(--space-2); }
+  .wp-flight-header__words { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+  .wp-flight-header__fix { flex: none; }
   .wp-flight-header__title { margin: 0; font-size: var(--type-body-lg-size); line-height: var(--type-body-lg-leading); font-weight: var(--weight-semibold); }
   .wp-flight-header__end { display: flex; align-items: center; gap: var(--space-4); margin-left: auto; white-space: nowrap; }
   .wp-clock { display: flex; flex-direction: column; align-items: flex-end; }
