@@ -54,6 +54,8 @@ public sealed class AirlinePickScriptTests
         (Page(), null, "noCards"),
         (Page(Example, Card("902", "", "", "", attributes: "data-airline-id=\"902\" data-airline-prefix=\"XEXB\" data-pilot-username=\"EXB0001\"")), null, "badCard"),
         (Page(Example, Card("902", "Sample Air", "XEXB", "Invented Personname")), null, "badCard"),
+        // The same username on two cards.
+        (Page(Example, Card("902", "Sample Air", "XEXB", "EXA0000")), null, "badCard"),
         // The star toggle is the only one that names the card: no pick wayPoint knows.
         (Page(Example, Card("902", "Sample Air", "XEXB", "EXB0001", pick: "<button type=\"button\" data-star-action=\"toggle\" wire:click=\"login(902, 'phoenix')\">Star</button>")), null, "noPick"),
         (Page(Example, Card("902", "Sample Air", "XEXB", "EXB0001", pick: "<button type=\"button\" wire:click=\"login(901, 'phoenix')\">EXB0001</button>")), null, "noPick"),

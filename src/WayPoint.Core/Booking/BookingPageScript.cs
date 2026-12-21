@@ -369,13 +369,15 @@ public static class BookingPageScript
             var cards = all(document, 'div.card[data-airline-id]');
             if (!cards.length) return { why: 'noCards' };
             if (cards.length > 50) return { why: 'badCard' };
-            var found = [], ids = {};
+            var found = [], ids = {}, users = {};
             for (var i = 0; i < cards.length; i++) {
               var card = cards[i], id = card.getAttribute('data-airline-id') || '';
               var name = plain(card.getAttribute('data-airline-name')), prefix = plain(card.getAttribute('data-airline-prefix'));
               var user = tidy(card.getAttribute('data-pilot-username'));
-              if (!/^[A-Za-z0-9-]{1,32}$/.test(id) || ids[id] === true || !name || !prefix || !username(user)) return { why: 'badCard' };
+              if (!/^[A-Za-z0-9-]{1,32}$/.test(id) || ids[id] === true || users[user] === true || !name || !prefix || !username(user)) return { why: 'badCard' };
               ids[id] = true;
+              // One username per airline: the same one twice can't tell which airline is current.
+              users[user] = true;
               var logins = all(card, 'button').filter(function (b) { return /^\s*login\(/.test(b.getAttribute('wire:click') || ''); });
               var named = logins.filter(function (b) {
                 var m = (b.getAttribute('wire:click') || '').match(/^\s*login\(\s*['"]?([A-Za-z0-9-]{1,32})['"]?\s*[,)]/);
@@ -707,7 +709,9 @@ public static class BookingPageScript
                 return (null, "badCard");
             cards.Add(new(id, name, prefix, pilot));
         }
-        return cards.Select(x => x.Id).Distinct(StringComparer.Ordinal).Count() == cards.Count ? (cards, null) : (null, "badCard");
+        // The same id twice, or the same username at two airlines: which one is current can't be told.
+        return cards.Select(x => x.Id).Distinct(StringComparer.Ordinal).Count() == cards.Count
+            && cards.Select(x => x.Pilot).Distinct(StringComparer.Ordinal).Count() == cards.Count ? (cards, null) : (null, "badCard");
     }
 
     /// <summary>The press on one airline's card: only the card with this id, and only while its name and code are these.</summary>

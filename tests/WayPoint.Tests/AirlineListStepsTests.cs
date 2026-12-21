@@ -686,6 +686,8 @@ public sealed class AirlineListStepsTests
             """{"cards":[{"id":"901","name":" ","prefix":"XEXA","pilot":"EXA0000"}]}""",
             """{"cards":[{"id":"901","name":"Example Air","prefix":"XEXA","pilot":"Example"}]}""",
             """{"cards":[{"id":"901","name":"Example Air","prefix":"XEXA","pilot":"EXA0000"},{"id":"901","name":"Sample Air","prefix":"XEXB","pilot":"EXB0001"}]}""",
+            // The same username at two airlines: neither Done nor Already could be told.
+            """{"cards":[{"id":"901","name":"Example Air","prefix":"XEXA","pilot":"EXA0000"},{"id":"902","name":"Sample Air","prefix":"XEXB","pilot":"EXA0000"}]}""",
             $$"""{"cards":[{{string.Join(',', Enumerable.Range(0, 51).Select(i => $$"""{"id":"{{i}}","name":"Example Air","prefix":"XEXA","pilot":"EXA0000"}"""))}}]}""",
             """{"why":"<b>"}""",
         })
