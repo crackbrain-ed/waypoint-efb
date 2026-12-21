@@ -5,7 +5,7 @@ import type { ListCalls, StartRequest } from '../answer.ts';
 import { airlineState, passLines, rowBadges, type PassLine, type RowBadge } from '../events.ts';
 import {
   airlineMeta, airportSays, airlineName, airlineSays, chainFor, durationWords, filterGroups, fleetGroups, flownMeta, hoursWords, ownGroups,
-  planElsewhere, planMeta, pressWords, pressed, readWords, rowAirline, type AircraftChoice, type AircraftGroup, type ChainStep,
+  planElsewhere, planMeta, pressWords, pressed, readWords, rowAirline, simAirport, type AircraftChoice, type AircraftGroup, type ChainStep,
 } from '../flyModel.ts';
 import { AirlinePicker } from './AirlinePicker.tsx';
 import { hereRow, jumpseatOver, jumpseatSays, read as readAgain, type JumpseatPress } from '../jumpseat.ts';
@@ -280,8 +280,9 @@ function HereRow({ fly, snapshot }: { fly: Fly; snapshot: Snapshot }) {
   // The press starts from the airport of the list itself: without one the list is read again first.
   const ready = fly.at === 'ready' && !!listFrom && !openBooking && jumpseatOver(jumpseat);
   const unsure = fly.at === 'ready' && (!listFrom || !!openBooking);
-  const { offer, field, opener, cantTell } = hereRow({
-    ready, unsure, here, aircraft: fly.offered, opened: other, simOff: snapshot.sim.state === 'off', after: jumpseat?.at ?? null,
+  const landedAt = fly.offered?.source === 'lastFlight' ? fly.offered.icao : null;
+  const { offer, field, opener, cantTell, landed } = hereRow({
+    ready, unsure, here, live: simAirport(snapshot), landed: landedAt, opened: other, simOff: snapshot.sim.state === 'off', after: jumpseat?.at ?? null,
   });
   const target = field ? (typing ? typing.code : to) || null : offer?.icao ?? null;
   const said = jumpseat ? jumpseatSays(jumpseat, here, identity?.name ?? 'Your airline', snapshot.now) : null;
@@ -321,8 +322,9 @@ function HereRow({ fly, snapshot }: { fly: Fly; snapshot: Snapshot }) {
       )}
       {jumpseatOver(jumpseat) && (elsewhere || offer) && (
         <p className="fx-here__warn" role="status"><Icon name="mismatch" /><span>vAMSYS has you at <b>{here}</b>. {
-          elsewhere ? 'Your aircraft stands' : 'Your aircraft last stood'} at <b>{elsewhere ?? offer!.icao}</b>.{elsewhere && none && <> No flight from <b>{elsewhere}</b> on vAMSYS.</>}</span></p>
+          'Your aircraft stands'} at <b>{elsewhere ?? offer!.icao}</b>.{elsewhere && none && <> No flight from <b>{elsewhere}</b> on vAMSYS.</>}</span></p>
       )}
+      {landed && <p className="fx-here__hint">You landed last at <b>{landed}</b>.</p>}
       {field && (
         <AirportField id="fly-jumpseat" label="Jumpseat to" value={to} typing={typing} write={setTyping} set={(code) => { setTo(code); setTyping(null); }}
           empty={cantTell} problem={target === here ? 'vAMSYS has you there already.' : null} />
