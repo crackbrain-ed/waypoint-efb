@@ -66,7 +66,7 @@ const overlaps = (selectors) => `(() => {
     const p = box(el.getBoundingClientRect());
     for (const t of texts) if (cut(p, t.r) > 1) problems.push(s + ' under "' + t.text + '"');
   }
-  const cities = [...new Set(pictures.filter(({ el }) => [el, ...el.querySelectorAll('use')].some((u) => u.localName === 'use' && u.getAttribute('href') !== '#')).map((p) => p.s))];
+  const cities = [...new Set(pictures.filter(({ el }) => [el, ...el.querySelectorAll('use')].some((u) => u.localName === 'use' && u.getAttribute('href') !== '#${AIRFIELD}')).map((p) => p.s))];
   return { found: [...new Set(pictures.map((p) => p.s))], cities, problems };
 })()`;
 
