@@ -3,20 +3,21 @@ import type { Twin } from './state.ts';
 
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
-/** Why a lookup could not be made, in words (the strings of RealWhy in TwinFinder.cs). */
-export const whyWords: Record<string, string> = {
-  ceiling: 'monthly credit ceiling reached',
-  badKey: 'Flightradar24 did not accept the key',
-  noCredits: 'Flightradar24 says the account has no credits',
-  rateLimited: 'asked too often, trying again later',
-  dailyLimit: "adsb.lol's daily limit reached",
-  unreachable: 'no answer',
-  badAnswer: 'an answer wayPoint could not read',
-  noCallsign: 'no callsign in the plan',
-  settingsUnread: 'settings not read',
-  storeUnavailable: 'the flight store is closed',
-  noKey: 'no Flightradar24 key',
+/** Every reason a look-up could not be made (the strings of RealWhy in TwinFinder.cs). */
+export const reasons = ['ceiling', 'badKey', 'noCredits', 'rateLimited', 'dailyLimit', 'unreachable', 'badAnswer', 'noCallsign', 'settingsUnread', 'storeUnavailable', 'noKey'] as const;
+
+/**
+ * The failed look-ups the pilot can repair, in plain words. Every other reason shows no line: it stays in the flight's
+ * record and in the log. `repair` is the press that leads to the fix.
+ */
+export const repairable: Record<string, { words: string; repair?: 'flows' }> = {
+  badKey: { words: 'Real flight not looked up: Flightradar24 did not accept your key.', repair: 'flows' },
+  noCredits: { words: 'Real flight not looked up: your Flightradar24 account has no credits left.' },
+  ceiling: { words: 'Real flight not looked up: your monthly Flightradar24 limit is reached.' },
 };
+
+/** The credit adsb.lol's licence (ODbL) asks for wherever its data is shown (AdsbLol.Attribution in the core). */
+export const ADSB_CREDIT = 'Data: adsb.lol (ODbL)';
 
 const dayWords = (day: string) => {
   const [, month, date] = day.split('-').map(Number);
@@ -37,10 +38,15 @@ export function known(parts: [name: string, value: string | null | undefined][])
   return [...parts.flatMap(([, value]) => value ?? []), names && `${names} ${NOT_IN_DATA}`].filter(Boolean).join(' · ');
 }
 
-/** One quiet line, never a guess: it names what the data does not give. `whole` when nothing is missing. Null while there is nothing to say. */
-export function twinLine(twin: Twin | undefined | null): { words: string; attribution: string | null; whole: boolean } | null {
+export interface TwinLine { words: string; attribution: string | null; whole: boolean; repair?: 'flows' }
+
+/**
+ * One quiet line, never a guess: it names what the data does not give. `whole` when nothing is missing. Null while there is
+ * nothing to say, and for a failed look-up the pilot cannot repair. The credit stands only where adsb.lol's data is shown.
+ */
+export function twinLine(twin: Twin | undefined | null): TwinLine | null {
   if (!twin) return null;
-  const attribution = twin.attribution ?? null;
+  const attribution = twin.source === 'adsblol' ? twin.attribution ?? ADSB_CREDIT : null;
   const seen = known([['number', twin.number], ['type', twin.type], ['off time', twin.offAt && `off ${timeWords(twin.offAt)}`]]);
   const whole = !!(twin.number && twin.type && twin.offAt);
   switch (twin.outcome) {
@@ -55,7 +61,9 @@ export function twinLine(twin: Twin | undefined | null): { words: string; attrib
         : { words: `Real flight on this route: ${known([['number', twin.number]])} · not seen today`, attribution, whole: !!twin.number };
     case 'none':
       return { words: 'No real flight on this route today', attribution, whole: true };
-    default:
-      return { words: ['Real flight not looked up', whyWords[twin.why ?? '']].filter(Boolean).join(': '), attribution, whole: false };
+    default: {
+      const said = Object.hasOwn(repairable, twin.why ?? '') ? repairable[twin.why!] : null;
+      return said && { words: said.words, attribution: null, whole: false, ...(said.repair && { repair: said.repair }) };
+    }
   }
 }

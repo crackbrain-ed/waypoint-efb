@@ -252,8 +252,8 @@ public sealed record Services(
         {
             Profiles = new(new HttpProfileSource(calls.Client(), version, log), o.DataFolder, TimeProvider.System, log, calls),
             Airframes = new(o.DataFolder, log), AirlineAirport = new(o.DataFolder, log), JumpseatPress = new(o.DataFolder, log),
-            Fr24 = new HttpFr24Source(calls.Client(), version),
-            AdsbLol = new HttpAdsbLolSource(calls.Client(), version),
+            Fr24 = new HttpFr24Source(calls.Client(), version, log: log),
+            AdsbLol = new HttpAdsbLolSource(calls.Client(), version, log: log),
             History = network,
             Front = new WindowsAppFront(Tools.ProcessName, starter),
             ClosingRound = elevated.NewRound,

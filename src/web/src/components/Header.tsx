@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import { useContext, type ReactNode } from 'react';
 import { callsignOf, headerMeta, routeOf } from '../flightPage.ts';
 import { passShown } from '../flyModel.ts';
 import type { Snapshot, ToolState as Tool } from '../state.ts';
@@ -10,6 +10,7 @@ import { ChartsButton } from './ChartsButton.tsx';
 import { NetworkMenu, type NetworkActions } from './HeaderMenus.tsx';
 import { Icon } from './Icon.tsx';
 import { ToolTile } from './ToolTile.tsx';
+import { PlacesContext } from './NavRail.tsx';
 import { LockButton } from './LockButton.tsx';
 import { places, type PlaceId } from '../tips.ts';
 import type { UpdateView } from '../state.ts';
@@ -75,6 +76,7 @@ export function Header({ snapshot, toolsOpen, onTools, ticket, more, network }: 
   /** What can be done about the network, and the word of what wayPoint does there; left out where it is only told. */
   network?: NetworkActions & { word: string | null };
 }) {
+  const go = useContext(PlacesContext);
   if (!snapshot) return <header className="wp-app__header wp-flight-header" />;
   const { flight } = snapshot;
   const { id, since } = networkOf(snapshot);
@@ -107,7 +109,12 @@ export function Header({ snapshot, toolsOpen, onTools, ticket, more, network }: 
         </div>
         {twin && (
           <p className="wp-flight-header__twin">
-            {twin.words}
+            {/* The key is kept in Flows, on Flightradar24's account sheet. The press stands beside the words, never cut off with
+                them; an in-page link: a reload would drop the token. */}
+            {twin.repair === 'flows' ? <>
+              <span className="wp-flight-header__words">{twin.words}</span>
+              <a className="wp-link wp-flight-header__fix" href="#" onClick={(e) => { e.preventDefault(); go('flows'); }}>Open Flows</a>
+            </> : twin.words}
             {twin.attribution && <small className="wp-flight-header__source">{twin.attribution}</small>}
           </p>
         )}
