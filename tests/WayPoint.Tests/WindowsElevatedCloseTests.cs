@@ -1,3 +1,5 @@
+using System.ComponentModel;
+using System.Diagnostics;
 using System.Text.RegularExpressions;
 using Microsoft.Win32.SafeHandles;
 using WayPoint.App;
@@ -25,7 +27,7 @@ public sealed class WindowsElevatedCloseTests
     private static string Said(Launcher launcher) => string.Join("|", launcher.Asked.Select(ids => string.Join(" ", ids)));
 
     private static WindowsElevatedClose Close(Launcher launcher, HashSet<nint>? ended = null, List<string>? log = null) =>
-        new(launcher.Launch, Gather, h => ended?.Contains(h.DangerousGetHandle()) ?? false, log is null ? null : line => { lock (log) log.Add(line); });
+        new(ids => launcher.Launch(ids), Gather, h => ended?.Contains(h.DangerousGetHandle()) ?? false, log is null ? null : line => { lock (log) log.Add(line); });
 
     [Fact]
     public void The_command_is_taskkill_in_the_system_folder_with_only_PID_numbers()
@@ -52,8 +54,11 @@ public sealed class WindowsElevatedCloseTests
         // No force, no tree, no name or filter: taskkill only asks the named process ids.
         Assert.DoesNotMatch(@"(?i)[/-](f|t|im|fi)\b", text);
         Assert.DoesNotMatch(@"\.Kill\(|TerminateProcess|ArgumentList|cmd\.exe|powershell", text);
-        Assert.Single(Regex.Matches(text, @"Process\.Start\("));
-        Assert.Contains("Process.Start(Command(ids))", text);
+        // One starter, Windows' own, and it is only ever given the command.
+        Assert.Single(Regex.Matches(text, @"Process\.Start\b"));
+        Assert.Contains("Launch(ids, Process.Start,", text);
+        Assert.Single(Regex.Matches(text, @"\bstart\("));
+        Assert.Contains("start(Command(ids))", text);
         Assert.Contains(@"Path.Combine(Environment.SystemDirectory, ""taskkill.exe"")", text);
         // No test builds the real launcher.
         foreach (var file in Directory.EnumerateFiles(Path.Combine(root.FullName, "tests", "WayPoint.Tests"), "*.cs"))
@@ -155,21 +160,154 @@ public sealed class WindowsElevatedCloseTests
         Assert.Equal(16, Assert.Single(launcher.Asked).Count);
     }
 
-    [Fact]
-    public async Task A_handle_given_back_while_waiting_stays_open_until_the_question_is_over()
+    private static async Task Until(Func<bool> done, double seconds = 5)
     {
-        // Stopping ends the caller's wait; the handle it gave stays valid, so the id can't pass to another program.
+        var end = DateTime.UtcNow.AddSeconds(seconds);
+        while (!done())
+        {
+            Assert.True(DateTime.UtcNow < end, "Timed out.");
+            await Task.Delay(20);
+        }
+    }
+
+    [Fact]
+    public async Task A_caller_that_stops_before_the_question_gets_no_question()
+    {
+        // wayPoint stopped closing during the gather: nothing is asked, and the handle it gave closes once the batch is over.
         var launcher = new Launcher();
         var handle = Handle(1);
-        bool? closedAtLaunch = null;
-        var close = new WindowsElevatedClose(ids => { closedAtLaunch = handle.IsClosed; return launcher.Launch(ids); }, Gather, _ => false, null);
+        var close = Close(launcher);
         using var stop = new CancellationTokenSource();
         var asked = close.AskAsync(handle, 501, stop.Token);
         await stop.CancelAsync();
         await Assert.ThrowsAnyAsync<OperationCanceledException>(() => asked);
         handle.Dispose();
+        await Until(() => handle.IsClosed);
+        await Task.Delay(Gather);
+        Assert.Empty(launcher.Asked);
+    }
+
+    [Fact]
+    public async Task Only_callers_still_waiting_join_the_question()
+    {
+        var launcher = new Launcher();
+        var close = Close(launcher);
+        using var stop = new CancellationTokenSource();
+        var stopped = close.AskAsync(Handle(1), 501, stop.Token);
+        var waiting = close.AskAsync(Handle(2), 502, default);
+        await stop.CancelAsync();
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(() => stopped);
+        Assert.Equal(ElevatedAnswer.Asked, await waiting);
+        Assert.Equal("502", Said(launcher));
+    }
+
+    [Fact]
+    public async Task An_unanswered_question_answers_declined_after_the_cap_and_keeps_the_ids_held()
+    {
+        using var answered = new ManualResetEventSlim();
+        var log = new List<string>();
+        var close = new WindowsElevatedClose(_ => { answered.Wait(TimeSpan.FromSeconds(20)); return ElevatedAnswer.Asked; }, Gather, _ => false,
+            line => { lock (log) log.Add(line); }, TimeSpan.FromMilliseconds(300));
+        var handle = Handle(1);
+        Assert.Equal(ElevatedAnswer.Declined, await close.AskAsync(handle, 501, default).WaitAsync(TimeSpan.FromSeconds(5)));
+        Assert.Contains("Windows' question was not answered in time.", log);
+        // The caller is done with its handle, but the launch is not back: the id stays held.
+        handle.Dispose();
+        await Task.Delay(300);
+        Assert.False(handle.IsClosed);
+        answered.Set();
+        await Until(() => handle.IsClosed);
+    }
+
+    [Fact]
+    public async Task A_taskkill_still_running_keeps_the_ids_held_until_it_is_over()
+    {
+        // A started program that does not end within the first wait: this test's own process, never taskkill.
+        ProcessStartInfo? given = null;
+        var close = new WindowsElevatedClose(
+            ids => WindowsElevatedClose.Launch(ids, info => { given = info; return Process.GetCurrentProcess(); },
+                TimeSpan.FromMilliseconds(50), TimeSpan.FromMilliseconds(800)),
+            Gather, _ => false, null);
+        var handle = Handle(1);
+        Assert.Equal(ElevatedAnswer.Asked, await close.AskAsync(handle, 501, default));
+        Assert.Equal("/PID 501", given!.Arguments);
+        handle.Dispose();
+        await Task.Delay(300);
+        Assert.False(handle.IsClosed);
+        await Until(() => handle.IsClosed);
+    }
+
+    [Fact]
+    public void A_taskkill_over_at_once_answers_asked()
+    {
+        var launched = WindowsElevatedClose.Launch([501], _ => null, TimeSpan.FromMilliseconds(50), TimeSpan.FromMilliseconds(50));
+        Assert.Equal(ElevatedAnswer.Asked, launched.Answer);
+        Assert.True(launched.Over.IsCompleted);
+    }
+
+    [Fact]
+    public void A_cancelled_question_is_declined_and_another_error_failed()
+    {
+        // 1223: the pilot said no to Windows' question.
+        Assert.Equal(ElevatedAnswer.Declined, WindowsElevatedClose.Launch([501], _ => throw new Win32Exception(1223),
+            TimeSpan.Zero, TimeSpan.Zero).Answer);
+        Assert.Equal(ElevatedAnswer.Failed, WindowsElevatedClose.Launch([501], _ => throw new Win32Exception(2),
+            TimeSpan.Zero, TimeSpan.Zero).Answer);
+        Assert.Equal(ElevatedAnswer.Failed, WindowsElevatedClose.Launch([501], _ => throw new InvalidOperationException(),
+            TimeSpan.Zero, TimeSpan.Zero).Answer);
+    }
+
+    [Fact]
+    public async Task A_new_round_waits_while_an_older_question_is_on_screen()
+    {
+        using var first = new ManualResetEventSlim();
+        var launches = new List<IReadOnlyList<int>>();
+        var close = new WindowsElevatedClose(ids =>
+        {
+            int count;
+            lock (launches) { launches.Add([.. ids]); count = launches.Count; }
+            if (count == 1) first.Wait(TimeSpan.FromSeconds(20));
+            return ElevatedAnswer.Asked;
+        }, Gather, _ => false, null);
+        close.NewRound(1);
+        var one = close.AskAsync(Handle(1), 501, default);
+        await Until(() => { lock (launches) return launches.Count == 1; });
+        close.NewRound(2);
+        var two = close.AskAsync(Handle(2), 502, default);
         await Task.Delay(Gather * 3);
-        Assert.Equal(false, closedAtLaunch);
-        Assert.True(handle.IsClosed);
+        lock (launches) Assert.Single(launches);
+        first.Set();
+        Assert.Equal([ElevatedAnswer.Asked, ElevatedAnswer.Asked], (await Task.WhenAll(one, two)).Select(a => a!.Value));
+        Assert.Equal(2, launches.Count);
+    }
+
+    [Fact]
+    public async Task A_round_without_a_question_shown_may_still_ask()
+    {
+        // Every program gathered had ended: no question, so a later one in the same round may still ask.
+        var launcher = new Launcher();
+        var close = Close(launcher, ended: [1]);
+        close.NewRound(1);
+        Assert.Null(await close.AskAsync(Handle(1), 501, default));
+        Assert.Equal(ElevatedAnswer.Asked, await close.AskAsync(Handle(2), 502, default));
+        Assert.Equal("502", Said(launcher));
+    }
+
+    [Fact]
+    public async Task A_failed_launch_and_a_broken_one_are_logged_apart_without_numbers()
+    {
+        var log = new List<string>();
+        Action<string> write = line => { lock (log) log.Add(line); };
+        var failed = new WindowsElevatedClose(_ => ElevatedAnswer.Failed, Gather, _ => false, write);
+        Assert.Equal(ElevatedAnswer.Failed, await failed.AskAsync(Handle(1), 501, default));
+        var broken = new WindowsElevatedClose(_ => throw new InvalidOperationException(), Gather, _ => false, write);
+        Assert.Null(await broken.AskAsync(Handle(1), 502, default));
+        Assert.Equal([
+            "Asking Windows to close 1 programs that run as administrator.",
+            "Windows' close could not be started: answered failed.",
+            "Asking Windows to close 1 programs that run as administrator.",
+            "Asking Windows to close broke: answered refused (InvalidOperationException).",
+        ], log);
+        Assert.DoesNotContain(log, line => line.Contains("50") || line.Contains('\\'));
     }
 }
