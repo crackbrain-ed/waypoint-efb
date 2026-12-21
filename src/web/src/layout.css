@@ -24,11 +24,12 @@
 
   /* Fingers: every control a thumb may press is at least as tall as the design's coarse-pointer size. */
   @media (pointer: coarse) {
-    .wp-tab, .wp-button, .wp-button--icon, .wp-nav-rail__item, .wp-segmented__item, .wp-wall__thumb, .wp-wall__swatch, .wp-select, .wp-switch,
+    .wp-tab, .wp-button, .wp-button--icon, .wp-nav-rail__item, .wp-segmented__item, .wp-wall__thumb, .wp-wall__swatch, .wp-select,
     .wp-list-row--interactive, .wp-menu__item {
       min-height: var(--hit-min);
     }
-    .wp-button--icon, .wp-wall__swatch, .wp-wall__thumb, .wp-switch { min-width: var(--hit-min); }
+    .wp-button--icon, .wp-wall__swatch, .wp-wall__thumb { min-width: var(--hit-min); }
+    /* A switch keeps its 40 by 24 track: its ::before (components.css) is the 44 px target. */
     .wp-tab { padding-block: var(--space-2); }
   }
 
@@ -193,16 +194,6 @@
 
   /* The tablet: tabs wrap rather than hide the last ones behind the edge. */
   @media (max-width: 1100px) {
-    /* A flow's line has one fixed two-line form (design review 15): the number, the app, its name and words; under them
-       the state at the start and the switch and the button at the end. app.css lays the line out for the desk, so the
-       properties it sets are marked here. */
-    .wp-flows .wp-flow-step { grid-template-columns: var(--space-6) auto minmax(0, 1fr); row-gap: var(--space-2); align-items: start; }
-    .wp-flows .wp-flow-step__text { flex-direction: column !important; }
-    .wp-flows .wp-flow-step__name { min-width: 0 !important; }
-    .wp-flows .wp-flow-step__action {
-      grid-column: 3; display: flex !important; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); min-height: var(--hit-min);
-    }
-    .wp-flows .wp-flow-step__action > .wp-flow-step__state { margin-right: auto; text-align: start !important; }
     .wp-tabs, .wp-page__tabs { flex-wrap: wrap; overflow-x: visible; }
     /* A panel's head puts its tools under the title when the two do not fit side by side; a caught item its badge under its words. */
     .wp-panel__head { flex-wrap: wrap; }
