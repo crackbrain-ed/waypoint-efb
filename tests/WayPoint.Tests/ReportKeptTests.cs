@@ -1,0 +1,367 @@
+using WayPoint.Core.Pegasus;
+using WayPoint.Core.Plans;
+using WayPoint.Core.Recording;
+using WayPoint.Core.Session;
+using WayPoint.Core.Setup;
+using WayPoint.Core.Sim;
+using WayPoint.Core.Stages;
+using static WayPoint.Tests.Support;
+
+namespace WayPoint.Tests;
+
+/// <summary>The Pegasus report of a finished flight outlives Done and a restart, and is never pressed twice or for another flight.</summary>
+public sealed class ReportKeptTests : IDisposable
+{
+    private readonly TempFolder _folder = new();
+    private FlightStore _store;
+    private FlightSession _session;
+    private int _now = 5000;
+    private int _presses;
+    private readonly List<string> _log = [];
+    private readonly SimSample _parked = Example().Signals().OfType<SimSampled>().Last().Sample;
+    private SetupSettings _setup = Plans.Setup with
+    {
+        Tools = Tools.Programs.ToDictionary(Tools.Id, _ => true), Airline = AirlineSite.Parse("airline.example"), Vatsim = VatsimId.Parse("9000001"),
+        HandlePegasus = true, SubmitReport = true,
+    };
+
+    public ReportKeptTests()
+    {
+        _store = FlightStore.Open(_folder.Db);
+        _session = Open(_store);
+    }
+
+    public void Dispose()
+    {
+        _store.Dispose();
+        _folder.Dispose();
+    }
+
+    private string Kept => Path.Combine(_folder.Path, ReportKeeperFile.FileName);
+
+    private FlightSession Open(IFlightStore store) => new(new FlightRecorder(store), new StageRules(), new SessionRules(), SimSourceKind.Real,
+        () => _setup, null, new ReportKeeperFile(_folder.Path, _log.Add));
+
+    private void Restart()
+    {
+        _session.Shutdown(At(_now));
+        _store.Dispose();
+        _store = FlightStore.Open(_folder.Db);
+        _session = Open(_store);
+    }
+
+    /// <summary>The example flight to its stand, booked and planned, with nothing of its report seen.</summary>
+    private string Fly()
+    {
+        string? id = null;
+        foreach (var signal in Example().Signals())
+        {
+            _session.Handle(signal);
+            if (signal is not SimSampled sampled) continue;
+            _session.Tick(sampled.At);
+            if (id is not null || sampled.At < At(2)) continue;
+            Assert.Equal(CommandResult.Ok, _session.Start(Plans.Start(Tools.VamsysOffline), sampled.At));
+            id = _session.FlightId!;
+            _session.PlanArrived(_session.PlanRead(id, ReadReason.MadeThePlan).Ticket!, Plans.Read("vamsys.json"), sampled.At);
+            Assert.Equal(CommandResult.Ok, _session.SkipAsk(id, AskId.LoadAtOrigin, sampled.At));
+        }
+        Assert.Equal(FlightStatus.Completed, Snap().Flight!.Status);
+        Assert.NotNull(Snap().Flight!.Report);
+        return id!;
+    }
+
+    private Snapshot Snap() => _session.Snapshot(At(_now));
+
+    private void SimAgain()
+    {
+        _session.Handle(new SimConnected(At(++_now), "MSFS 2024"));
+        _session.Handle(new SimRunning(At(_now), true));
+        Second();
+    }
+
+    private void Second()
+    {
+        _session.Handle(new SimSampled(At(++_now), _parked));
+        _session.Tick(At(_now));
+    }
+
+    private void Log(params PegasusSign[] signs) => _session.PegasusArrived(_session.PegasusWatch()!, new PegasusRead(true, signs), At(_now));
+
+    private static PegasusLook End(BookingMatch line = BookingMatch.Same) =>
+        Looks.Look(complete: ControlState.Enabled, cancels: 1, steps: 4, line: line) with { MayEnd = true };
+
+    /// <summary>Seconds of handling on one page of Pegasus, until a press is given.</summary>
+    private PegasusStep? Turns(PegasusLook look, int seconds = 30)
+    {
+        for (var i = 0; i < seconds; i++)
+        {
+            Second();
+            var at = TimeSpan.FromSeconds(_now);
+            if (_session.PegasusTurn(At(_now), at, true, true, look, _session.PegasusLogNow()) is not { } press) continue;
+            _session.PegasusAnswered(press.FlightId, press.Step, new(PressResult.Pressed), at);
+            _presses++;
+            return press.Step;
+        }
+        return null;
+    }
+
+    [Fact]
+    public void Done_with_an_open_report_is_refused_and_Finish_without_it_leaves_a_reminder_that_outlives_restarts()
+    {
+        var id = Fly();
+        var before = Snap().Flight!;
+        Assert.Equal(CommandResult.ReportOpen, _session.Done(id, At(_now)));
+        Assert.False(Snap().Flight!.Closed);
+        Assert.Equal(before.Asks.Single(a => a.Id == "completePegasus"), Snap().Flight!.Asks.Single(a => a.Id == "completePegasus"));
+        Assert.Null(Snap().UnsentReport);
+
+        Assert.Equal(CommandResult.Ok, _session.Done(id, At(_now), without: true));
+        var callsign = before.Plan!.Callsign;
+        Assert.Equal((true, callsign, id), (Snap().Flight!.Closed, Snap().UnsentReport, Snap().UnsentReportFlight));
+        for (var i = 0; i < 2; i++)
+        {
+            Restart();
+            SimAgain();
+            // The flight itself does not come back: the pilot finished it.
+            Assert.NotEqual(id, Snap().Flight?.Id);
+            Assert.Equal((callsign, id), (Snap().UnsentReport, Snap().UnsentReportFlight));
+        }
+        Assert.Equal(CommandResult.AskClosed, _session.ReportSent("other"));
+        Assert.NotNull(Snap().UnsentReport);
+        Assert.Equal(CommandResult.Ok, _session.ReportSent(id));
+        Assert.Null(Snap().UnsentReport);
+        Assert.False(File.Exists(Kept));
+        Restart();
+        Assert.Null(Snap().UnsentReport);
+        Assert.Empty(_log);
+    }
+
+    [Fact]
+    public void The_next_booking_ends_the_reminder()
+    {
+        var id = Fly();
+        Assert.Equal(CommandResult.Ok, _session.Done(id, At(_now), without: true));
+        Assert.True(File.Exists(Kept));
+        Assert.Equal(CommandResult.Ok, _session.Start(Plans.Start(Tools.VamsysOffline), At(_now)));
+        Assert.Null(Snap().UnsentReport);
+        Assert.False(File.Exists(Kept));
+    }
+
+    [Fact]
+    public void A_report_seen_as_sent_asks_nothing_and_leaves_nothing()
+    {
+        var id = Fly();
+        Assert.True(File.Exists(Kept));
+        Log(PegasusSign.ReportSending);
+        Second();
+        Assert.Null(Snap().Flight!.Report);
+        Assert.False(File.Exists(Kept));
+        Assert.Equal(CommandResult.Ok, _session.Done(id, At(_now)));
+        Assert.Null(Snap().UnsentReport);
+        Restart();
+        Assert.Null(Snap().Flight);
+    }
+
+    [Fact]
+    public void After_a_restart_the_flight_comes_back_for_its_report_only()
+    {
+        var id = Fly();
+        var saved = _store.Load(id)!;
+        Restart();
+        SimAgain();
+        var flight = Snap().Flight!;
+        Assert.Equal((id, FlightStatus.Completed, false), (flight.Id, flight.Status, flight.Closed));
+        Assert.Equal(new ReportView(false, true, true), flight.Report);
+        Assert.Null(_session.NetworkRequest());
+        for (var i = 0; i < 120; i++) Second();
+        Assert.Null(_session.NetworkRequest());
+        var after = _store.Load(id)!;
+        Assert.Equal((saved.Status, saved.EndedAt, saved.Stages.Count), (after.Status, after.EndedAt, after.Stages.Count));
+        Assert.Equal(CommandResult.ReportOpen, _session.Done(id, At(_now)));
+        // Finishing without it leaves the reminder, as before a restart.
+        Assert.Equal(CommandResult.Ok, _session.Done(id, At(_now), without: true));
+        Assert.Equal(id, Snap().UnsentReportFlight);
+    }
+
+    [Fact]
+    public void After_a_restart_nothing_is_pressed_before_Send_it_and_then_by_the_rules_of_always()
+    {
+        var id = Fly();
+        Restart();
+        SimAgain();
+        Log();
+        Assert.Null(Turns(End(), 90));
+        // Pegasus's log was not read while wayPoint was closed: it does not say completed.
+        Assert.Equal(new ReportView(false, false, true), Snap().Flight!.Report);
+        Assert.Equal(CommandResult.ReportYours, _session.SendReport(id, At(_now)));
+        Log(PegasusSign.Completed);
+        Assert.Null(Turns(End(), 90));
+        Assert.Equal(new ReportView(true, false, true), Snap().Flight!.Report);
+
+        Assert.Equal(CommandResult.Ok, _session.SendReport(id, At(_now)));
+        Assert.Equal(0, _presses);
+        Assert.Equal(PegasusStep.Complete, Turns(End()));
+        Assert.Equal(PegasusStep.Submit, Turns(Looks.Summary));
+        Log(PegasusSign.ReportSending);
+        Assert.Null(Turns(Looks.Empty));
+        Assert.Null(Snap().Flight!.Report);
+        Assert.Equal(CommandResult.Ok, _session.Done(id, At(_now)));
+    }
+
+    /// <summary>X9.</summary>
+    [Theory]
+    [InlineData(BookingMatch.Differs)]
+    [InlineData(BookingMatch.Unknown)]
+    public void Send_it_after_a_restart_never_presses_on_a_booking_not_matched_to_this_flight(BookingMatch line)
+    {
+        var id = Fly();
+        Restart();
+        SimAgain();
+        Log(PegasusSign.Completed);
+        // The page that is pressed without a line in the same run, too.
+        foreach (var page in new[] { End(line), Looks.Completed with { UserLine = line } })
+        {
+            Assert.Null(Turns(page));
+            Assert.False(Snap().Flight!.Report!.CanSend);
+            Assert.Equal(CommandResult.ReportYours, _session.SendReport(id, At(_now)));
+            Assert.Null(Turns(page));
+        }
+        // It named this flight at the press, and another one or none right after.
+        Assert.Null(Turns(End()));
+        Assert.Equal(CommandResult.Ok, _session.SendReport(id, At(_now)));
+        Assert.Null(Turns(Looks.Completed with { UserLine = line }, 120));
+        Assert.Equal(0, _presses);
+        Assert.False(Snap().Flight!.Report!.CanSend);
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void What_was_pressed_before_the_restart_is_never_pressed_again(bool submitted)
+    {
+        var id = Fly();
+        Log(PegasusSign.Completed);
+        Assert.Equal(PegasusStep.Complete, Turns(End()));
+        if (submitted) Assert.Equal(PegasusStep.Submit, Turns(Looks.Summary));
+        Restart();
+        SimAgain();
+        Log(PegasusSign.Completed);
+        foreach (var page in new[] { End(), Looks.Summary })
+        {
+            Assert.Null(Turns(page));
+            Assert.Equal(CommandResult.ReportYours, _session.SendReport(id, At(_now)));
+            Assert.Null(Turns(page));
+        }
+        Assert.False(Snap().Flight!.Report!.CanSend);
+        Assert.Equal(submitted ? 2 : 1, _presses);
+    }
+
+    [Fact]
+    public void In_the_same_run_Send_it_leaves_what_is_under_way_and_ends_with_Leave_it_to_me()
+    {
+        var id = Fly();
+        Log(PegasusSign.Completed);
+        Assert.Null(Turns(End(), 2));
+        var round = Snap().Pegasus!.Round;
+        Assert.Equal(new ReportView(true, false, false), Snap().Flight!.Report);
+        Assert.Equal(CommandResult.NoFlight, _session.SendReport("other", At(_now)));
+        Assert.Equal(CommandResult.Ok, _session.SendReport(id, At(_now)));
+        Assert.Equal((round, 0), (Snap().Pegasus!.Round, _presses));
+        Assert.Equal(CommandResult.Ok, _session.LeavePegasus(id, round));
+        Assert.False(Snap().Flight!.Report!.CanSend);
+        Assert.Equal(CommandResult.ReportYours, _session.SendReport(id, At(_now)));
+        Assert.Null(Turns(End()));
+    }
+
+    [Fact]
+    public void Without_the_handling_the_question_comes_and_the_pilot_sends_it()
+    {
+        _setup = _setup with { HandlePegasus = false };
+        var id = Fly();
+        // Its log can't be read, or was not yet: it may be sent.
+        Assert.Equal(new ReportView(false, true, false), Snap().Flight!.Report);
+        Log();
+        Assert.Equal(new ReportView(false, false, false), Snap().Flight!.Report);
+        Assert.Equal(CommandResult.ReportOpen, _session.Done(id, At(_now)));
+        Assert.Equal(CommandResult.ReportYours, _session.SendReport(id, At(_now)));
+        Restart();
+        Assert.Equal(new ReportView(false, true, true), Snap().Flight!.Report);
+    }
+
+    [Fact]
+    public void A_flight_that_can_not_be_followed_leaves_the_reminder()
+    {
+        var id = Fly();
+        // A later flight is held after the restart.
+        _session.Shutdown(At(_now));
+        _store.Save(new FlightBatch(new StoredFlight
+        {
+            Id = "later", Status = FlightStatus.Completed, Source = "real", StartedAt = At(6000), EndedAt = At(7000), LastSavedAt = At(7000),
+        }, [], [], []));
+        Restart();
+        Assert.Null(Snap().Flight);
+        Assert.Equal(id, Snap().UnsentReportFlight);
+    }
+
+    [Fact]
+    public void A_flight_begun_before_the_file_opened_is_kept_and_the_report_is_only_a_reminder()
+    {
+        var id = Fly();
+        _session.Shutdown(At(_now));
+        _store.Dispose();
+        var locked = true;
+        using var late = new ReopeningStore(() => locked ? throw new StoreException("store-unavailable", "locked") : FlightStore.Open(_folder.Db));
+        _session = Open(late);
+        for (var i = 0; i < 40; i++)
+        {
+            if (i == 20) locked = false;
+            _session.Handle(new SimSampled(At(++_now), _parked with { EnginesRunning = [true, true, null, null], GroundSpeedKt = 10, Longitude = _parked.Longitude + i * 0.0001 }));
+            _session.Tick(At(_now));
+        }
+        Assert.NotEqual(id, _session.FlightId);
+        Assert.True(Snap().Flight!.Active);
+        Assert.Equal(id, Snap().UnsentReportFlight);
+    }
+
+    [Fact]
+    public void A_flight_file_that_opens_late_brings_the_question_and_the_small_file_is_kept_until_then()
+    {
+        var id = Fly();
+        _session.Shutdown(At(_now));
+        _store.Dispose();
+        var locked = true;
+        using var late = new ReopeningStore(() => locked ? throw new StoreException("store-unavailable", "locked") : FlightStore.Open(_folder.Db));
+        _session = Open(late);
+        for (var i = 0; i < 30; i++) Second();
+        Assert.True(File.Exists(Kept));
+        locked = false;
+        for (var i = 0; i < 30; i++) Second();
+        Assert.Equal((id, true), (Snap().Flight?.Id, Snap().Flight?.Report?.AfterRestart));
+    }
+
+    [Theory]
+    [InlineData("not json", null)]
+    [InlineData("""{"flightId":"","callsign":"WPT101","left":true}""", null)]
+    [InlineData("""{"flightId":"example","callsign":"WPT101 <b>","left":true}""", "")]
+    [InlineData("""{"flightId":"example","callsign":null,"left":true}""", "")]
+    [InlineData("""{"flightId":"example","callsign":"WPT101","left":true}""", "WPT101")]
+    public void The_small_file_is_not_trusted(string text, string? callsign)
+    {
+        File.WriteAllText(Kept, text);
+        Assert.Equal(callsign, new ReportKeeperFile(_folder.Path, _log.Add).Load()?.Callsign);
+        Assert.DoesNotContain(_log, l => l.Contains(_folder.Path, StringComparison.OrdinalIgnoreCase));
+    }
+
+    [Fact]
+    public void A_small_file_that_can_not_be_written_is_said_once_and_tried_again()
+    {
+        var keeper = new ReportKeeperFile(_folder.Path, _log.Add);
+        Directory.CreateDirectory(Kept + ".tmp");
+        Assert.False(keeper.Save(new("example", "WPT101", true)));
+        Assert.False(keeper.Save(new("example", "WPT101", true)));
+        Assert.Single(_log);
+        Directory.Delete(Kept + ".tmp");
+        Assert.True(keeper.Save(new("example", "WPT101", true)));
+        Assert.Equal(new ReportKept("example", "WPT101", true), keeper.Load());
+    }
+}

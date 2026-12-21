@@ -894,6 +894,52 @@ public sealed class PegasusHandlingHostTests
     }
 
     [Fact]
+    public async Task After_a_restart_Send_it_presses_nothing_while_Pegasus_has_another_booking_open()
+    {
+        using var folder = new TempFolder();
+        string id;
+        await using (var before = await HandledRun.Start("flight-end", folder: folder))
+        {
+            // The page is closed before the stand: nobody could stop a press, so none is made.
+            var closed = false;
+            Func<double> seconds = () => 0;
+            var flown = await before.FlyTo(() =>
+            {
+                if (!closed && seconds() > 2700) { closed = true; before.CloseThePage(); }
+                return before.Host.Latest.Flight?.Report is not null;
+            }, out seconds);
+            Assert.NotNull(before.Host.Latest.Flight?.Report);
+            id = flown.Id;
+            Assert.Empty(before.Pressed);
+        }
+        await using var run = await HandledRun.Start("flight-end-other", folder: folder);
+        run.Source.Hand.Advance(TimeSpan.FromSeconds(3000));
+        await run.Run(5);
+        await run.Arrive(PegasusSign.Completed);
+        await run.Run(20);
+        Assert.Equal(BookingMatch.Differs, run.Window.LastLook!.UserLine);
+        var report = (await run.Flight()).GetProperty("report");
+        Assert.Equal((false, true, true), (report.GetProperty("canSend").GetBoolean(), report.GetProperty("mayBeSent").GetBoolean(), report.GetProperty("afterRestart").GetBoolean()));
+        Assert.Equal("report-yours", await Code(run.Host, $"/api/flights/{id}/report/send"));
+        await run.Run(70);
+        Assert.Empty(run.Script.Presses);
+
+        // Done asks; finished without it, the reminder stands until It's sent.
+        Assert.Equal("report-open", await Code(run.Host, $"/api/flights/{id}/done"));
+        var fly = await run.Host.Ok($"/api/flights/{id}/done", new { without = true });
+        Assert.Equal(id, fly.GetProperty("unsentReportFlight").GetString());
+        Assert.False((await run.Host.Ok($"/api/flights/{id}/report/sent")).TryGetProperty("unsentReport", out _));
+        Assert.Empty(run.Script.Presses);
+    }
+
+    private static async Task<string?> Code(Host host, string path)
+    {
+        using var answer = await host.Http.PostAsync(path, null);
+        Assert.Equal(HttpStatusCode.Conflict, answer.StatusCode);
+        return JsonDocument.Parse(await answer.Content.ReadAsStringAsync()).RootElement.GetProperty("error").GetProperty("code").GetString();
+    }
+
+    [Fact]
     public async Task The_shape_is_logged_with_the_reason_once_and_holds_nothing_of_the_flight()
     {
         await using var run = await HandledRun.Start("other-booking");

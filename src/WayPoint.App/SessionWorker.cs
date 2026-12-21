@@ -707,7 +707,7 @@ public sealed partial class SessionWorker : IAsyncDisposable, ISessionCommands
         catch (Exception e) { _log?.Invoke($"The aircraft file was not updated: {e.GetType().Name}"); }
     }
 
-    public Task<(CommandResult Result, Snapshot Snapshot)> DoneAsync(string id) => Command((s, now) => s.Done(id, now));
+    public Task<(CommandResult Result, Snapshot Snapshot)> DoneAsync(string id, bool without = false) => Command((s, now) => s.Done(id, now, without));
 
     public Task<(CommandResult Result, Snapshot Snapshot)> CancelAsync(string id) => Command((s, now) => s.Cancel(id, now));
 

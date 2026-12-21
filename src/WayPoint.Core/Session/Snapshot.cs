@@ -66,9 +66,12 @@ public sealed record Snapshot(
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public LookView? Look { get; init; }
 
-    /// <summary>After "Fly on from here", until the next Start: the callsign of the flight whose report was not seen as sent; empty when unknown.</summary>
+    /// <summary>Until the next Start or "It's sent": the callsign of the flight finished without its report seen as sent; empty when unknown.</summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public string? UnsentReport { get; init; }
+    /// <summary>That flight, for "It's sent".</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? UnsentReportFlight { get; init; }
     /// <summary>The callsign that "Fly on from here" could not disconnect.</summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public string? StillConnected { get; init; }
@@ -176,6 +179,11 @@ public sealed record SimView(SimState State, string? Name, DateTimeOffset Since,
 /// <param name="Reason">Set when Id is null: simOff, noFlight, notRecording or ambiguous.</param>
 public sealed record StageView(FlightStage? Id, DateTimeOffset? Since, string? Reason);
 
+/// <param name="CanSend">wayPoint presses it, or would on "Send it".</param>
+/// <param name="MayBeSent">Whether it went through can't be seen.</param>
+/// <param name="AfterRestart">The flight was finished before wayPoint started: nothing is pressed before "Send it".</param>
+public sealed record ReportView(bool CanSend, bool MayBeSent, bool AfterRestart);
+
 public sealed record FlightView(
     string Id, FlightStatus Status, DateTimeOffset StartedAt, DateTimeOffset? EndedAt,
     IReadOnlyList<StageEntry> Stages, InterruptionView? Interruption, FiguresView Figures, ProfileView Profile,
@@ -185,6 +193,9 @@ public sealed record FlightView(
     /// <summary>"Fly on from here" also disconnects this flight's callsign from VATSIM. Left out when not.</summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
     public bool DisconnectsOnNext { get; init; }
+    /// <summary>The Pegasus report of a finished flight, while it was not seen as sent; null otherwise.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public ReportView? Report { get; init; }
     /// <summary>What Open SimBrief passes on, slot by slot.</summary>
     public FlightValues Values { get; init; } = null!;
     public PlanView? Plan { get; init; }

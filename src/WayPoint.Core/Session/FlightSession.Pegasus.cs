@@ -21,7 +21,7 @@ public sealed partial class FlightSession
     {
         if (!Settings.HandlePegasus || PegasusWatch() is not { } id) return null;
         if (_handling?.FlightId != id)
-            _handling = new(id, PegasusNames, step => _flight?.Id == id && Plan?.PegasusPressed(step) == true);
+            _handling = new(id, PegasusNames, step => _flight?.Id == id && Plan?.PegasusPressed(step) == true, afterRestart: ReportOnly);
         return _handling;
     }
 

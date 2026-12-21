@@ -67,7 +67,8 @@ internal sealed class Host : IAsyncDisposable
         var setup = new SetupService(services.Settings, reader, services.Detector, source.Clock)
             { Wallpapers = new WallpaperStore(options.DataFolder, Note) };
         Vatsim = (FixtureVatsimSource)services.Vatsim;
-        var session = new FlightSession(new FlightRecorder(_store), new StageRules(), new SessionRules(), source.Kind, () => setup.Settings, Note);
+        var session = new FlightSession(new FlightRecorder(_store), new StageRules(), new SessionRules(), source.Kind, () => setup.Settings, Note,
+            new WayPoint.Core.Pegasus.ReportKeeperFile(options.DataFolder, Note));
         var appsService = apps is null ? null : new AppsService(apps, setup, services.Detector, Note);
         _worker = new SessionWorker(session, source, hub, Note,
             new WorkerPlans(reader, services.Any2Gsx, watch ?? services.Watch, services.Opener, setup)
@@ -354,7 +355,7 @@ public class WebServerTests
         await Running();
 
         var flown = await VamsysRunTests.Fly(host, source, "vamsysOffline", (asks, _) => asks.Contains("completePegasus current"));
-        await host.Ok($"/api/flights/{flown.Id}/done");
+        await host.Ok($"/api/flights/{flown.Id}/done", new { without = true });
         await Running();
 
         (await source.Sink).TryWrite(new WayPoint.Core.Sim.SimClosed(source.Hand.GetUtcNow()));
@@ -709,6 +710,8 @@ public class FlightRouteTests
     [Theory]
     [InlineData("/api/flights")]
     [InlineData("/api/flights/x/done")]
+    [InlineData("/api/flights/x/report/send")]
+    [InlineData("/api/flights/x/report/sent")]
     [InlineData("/api/flights/x/cancel")]
     public async Task The_new_posts_are_guarded(string path)
     {

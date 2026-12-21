@@ -171,7 +171,10 @@ public static class WebServer
             await Body<StartRequest>(request) is { } typed
                 ? Answer(await worker.StartFlightAsync(typed))
                 : Refusal(CommandResult.BadCode));
-        app.MapPost("/api/flights/{id}/done", async (string id) => Answer(await worker.DoneAsync(id)));
+        app.MapPost("/api/flights/{id}/done", async (string id, HttpRequest request) =>
+            Answer(await worker.DoneAsync(id, (await Body<FinishBody>(request))?.Without == true)));
+        app.MapPost("/api/flights/{id}/report/send", async (string id) => Answer(await worker.SendReportAsync(id)));
+        app.MapPost("/api/flights/{id}/report/sent", async (string id) => Answer(await worker.ReportSentAsync(id)));
         app.MapPost("/api/flights/{id}/next", async (string id, HttpRequest request) =>
             Answer(await worker.FlyOnAsync(id, (await Body<NextBody>(request))?.Disconnect == true)));
         app.MapPost("/api/flights/{id}/cancel", async (string id) => Answer(await worker.CancelAsync(id)));
@@ -344,6 +347,8 @@ public static class WebServer
     private sealed record UnmuteBody(string? Topic);
     private sealed record KeepBody(int? Round);
     private sealed record NextBody(bool? Disconnect);
+    /// <param name="Without">"Finish without it": the Pegasus report was not seen as sent.</param>
+    private sealed record FinishBody(bool? Without);
     private sealed record ScenariosBody(string[]? Scenarios, string? Version);
     private sealed record ToolsBody(string[]? Ticked, string? Version);
     private sealed record SimBriefBody(string? Value, string? From, string? Version);
@@ -838,6 +843,8 @@ public static class WebServer
             "Your goals have changed since this page showed them. Nothing was saved: check them and try again."),
         CommandResult.BadTopic => Failure(400, "bad-topic", "wayPoint doesn't know that note. Nothing was changed."),
         CommandResult.ClosingOver => Failure(409, "closing-over", "That countdown is over. Nothing was changed."),
+        CommandResult.ReportOpen => Failure(409, "report-open", "The Pegasus report was not seen as sent. Nothing was changed."),
+        CommandResult.ReportYours => Failure(409, "report-yours", "wayPoint can't press it now. Send it in Pegasus."),
         CommandResult.PegasusOver => Failure(409, "pegasus-over", "That countdown is over. Look in Pegasus."),
         CommandResult.AwayOver => Failure(409, "away-over", "That no longer applies. Look at the flight page."),
         CommandResult.VPilotOver => Failure(409, "vpilot-over", "That countdown is over. Look in vPilot."),

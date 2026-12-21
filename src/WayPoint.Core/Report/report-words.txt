@@ -758,6 +758,7 @@ rejected
 reload
 remarks
 remembered
+reminder
 remove
 removed
 rename
