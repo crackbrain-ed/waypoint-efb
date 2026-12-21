@@ -52,6 +52,61 @@ public static class PegasusShapes
     public static bool FlightShown(PegasusLook look) =>
         look.Reach == WindowReach.Open && look.View is PegasusView.Pilot or PegasusView.Booking;
 
+    /// <summary>How the log's shape line begins.</summary>
+    public const string LookLine = "Pegasus look: ";
+
+    private static readonly string[] Keys =
+    [
+        "reach", "view", .. Enum.GetValues<PegasusControl>().Select(Camel), "noFlight", "noBookings", "question", "other", "unnamed",
+        "cancels", "fields", "empty", "loggedOut", "steps", "line", "booking", "listed",
+    ];
+
+    private static readonly HashSet<string> Values =
+    [
+        "yes", "no", "none", .. Enum.GetNames<WindowReach>().Select(Camel), .. Enum.GetNames<PegasusView>().Select(Camel),
+        .. Enum.GetNames<ControlState>().Select(Camel), .. Enum.GetNames<BookingMatch>().Select(Camel),
+    ];
+
+    private static string Camel(PegasusControl c) => Camel(c.ToString());
+    private static string Camel(string name) => System.Text.Json.JsonNamingPolicy.CamelCase.ConvertName(name);
+    private static string YesNo(bool value) => value ? "yes" : "no";
+
+    /// <summary>
+    /// The look in words for the log: states, counts and matches, never a text of the window, a callsign or an airport.
+    /// </summary>
+    public static string Describe(PegasusLook look)
+    {
+        var values = new List<string>
+        {
+            Camel(look.Reach.ToString()), Camel(look.View.ToString()),
+        };
+        values.AddRange(Enum.GetValues<PegasusControl>().Select(c => Camel(look.Control(c).ToString())));
+        values.AddRange(
+        [
+            YesNo(look.NoFlight), YesNo(look.NoBookings), YesNo(look.Question), Count(look.OtherButtons), Count(look.UnnamedButtons),
+            Count(look.Cancels), Count(look.TextFields), look.FieldEmpty is { } empty ? YesNo(empty) : "none", YesNo(look.NotLoggedIn),
+            Count(look.StepButtons), Camel(look.UserLine.ToString()), Camel(look.BookingFields.ToString()), Camel(look.Listed.ToString()),
+        ]);
+        return string.Join(' ', Keys.Zip(values, (k, v) => $"{k}={v}"));
+    }
+
+    private static string Count(int n) => Math.Clamp(n, 0, 999).ToString(System.Globalization.CultureInfo.InvariantCulture);
+
+    /// <summary>Whether a text is a description <see cref="Describe"/> could have made: its keys in order, each value a known word or a short number.</summary>
+    public static bool IsDescription(string text)
+    {
+        var parts = text.Split(' ');
+        if (parts.Length != Keys.Length) return false;
+        for (var i = 0; i < parts.Length; i++)
+        {
+            var pair = parts[i].Split('=');
+            if (pair.Length != 2 || pair[0] != Keys[i]) return false;
+            var value = pair[1];
+            if (!Values.Contains(value) && !(value.Length is > 0 and <= 3 && value.All(char.IsAsciiDigit))) return false;
+        }
+        return true;
+    }
+
     /// <summary>The look with its mark: a mark of everything seen, so a changed window is known by it.</summary>
     public static PegasusLook Marked(this PegasusLook look)
     {

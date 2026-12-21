@@ -21,6 +21,8 @@ public sealed partial class SessionWorker
     private readonly long _handlingFrom;
     /// <summary>What was last logged of why nothing is pressed, and for which flight.</summary>
     private (string? FlightId, string Why)? _pegasusWhy;
+    /// <summary>The shape of the look last logged, and for which flight.</summary>
+    private (string? FlightId, string Shape)? _pegasusShape;
 
     /// <summary>Whether somebody could see a countdown and stop it: a connected page that is not locked.</summary>
     public Func<bool> ScreenSeen { get; set; } = () => false;
@@ -120,9 +122,16 @@ public sealed partial class SessionWorker
     /// <summary>One line when the reason changes; the words are fixed and hold nothing of the window.</summary>
     private void LogWhy(FlightSession session)
     {
-        if (session.PegasusWhy() is not { } why || _pegasusWhy == (session.FlightId, why)) return;
-        _pegasusWhy = (session.FlightId, why);
-        _log?.Invoke($"Pegasus: {why}");
+        if (session.PegasusWhy() is not { } why) return;
+        if (_pegasusWhy != (session.FlightId, why))
+        {
+            _pegasusWhy = (session.FlightId, why);
+            _log?.Invoke($"Pegasus: {why}");
+        }
+        // The page that held it, in states and counts only; a shape already written is not written again.
+        if (session.PegasusLastLook() is not { Shape: { } shape } look || _pegasusShape == (session.FlightId, shape)) return;
+        _pegasusShape = (session.FlightId, shape);
+        _log?.Invoke($"{PegasusShapes.LookLine}{PegasusShapes.Describe(look)}");
     }
 
     private async Task<PegasusLook> Look(HandlingParts parts, string? executable, PegasusFlight? flight)

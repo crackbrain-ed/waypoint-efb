@@ -142,6 +142,9 @@ public sealed class PegasusHandling(string flightId, PegasusNames names, Func<Pe
 
     public string FlightId => flightId;
 
+    /// <summary>The last look taken, for the log's shape line; null before the first.</summary>
+    public PegasusLook? LastLook => _facts?.Look;
+
     /// <summary>What held or ended a step at the last turn, in fixed words for the log.</summary>
     public string? Why => _why;
 

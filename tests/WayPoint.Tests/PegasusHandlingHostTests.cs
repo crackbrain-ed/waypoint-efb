@@ -852,6 +852,22 @@ public sealed class PegasusHandlingHostTests
     }
 
     [Fact]
+    public async Task The_shape_is_logged_with_the_reason_once_and_holds_nothing_of_the_flight()
+    {
+        await using var run = await HandledRun.Start("other-booking");
+        await run.Fly(() => run.Window.Prepared.Count > 0);
+        await run.Run(40);
+        var flight = run.Window.Flights.First(f => f is not null)!;
+        var shapes = run.Host.Log.Where(l => l.StartsWith(PegasusShapes.LookLine, StringComparison.Ordinal)).ToList();
+        Assert.NotEmpty(shapes);
+        Assert.All(shapes, l => Assert.True(PegasusShapes.IsDescription(l[PegasusShapes.LookLine.Length..]), l));
+        foreach (var needle in new[] { flight.Callsign!, flight.From!, flight.To! }) Assert.DoesNotContain(run.Host.Log, l => l.Contains("Pegasus", StringComparison.Ordinal) && l.Contains(needle, StringComparison.Ordinal));
+        // 40 looks of the same page: its shape is written once.
+        Assert.Equal(shapes.Count, shapes.Distinct().Count());
+        Assert.Contains(shapes, l => l.Contains("line=differs", StringComparison.Ordinal));
+    }
+
+    [Fact]
     public async Task Other_booking_stops_after_refresh_with_differs_and_presses_nothing_more()
     {
         await using var run = await HandledRun.Start("other-booking");
