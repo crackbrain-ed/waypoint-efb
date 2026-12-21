@@ -89,6 +89,42 @@ public sealed class AirlineSwitchRoutesTests
     }
 
     [Fact]
+    public async Task A_second_pick_while_a_switch_runs_is_refused_and_opens_nothing()
+    {
+        var (host, pages) = await Read();
+        await using var _ = host;
+        var opened = pages.Windows.Count;
+        Assert.Equal(HttpStatusCode.Accepted, (await host.Post("/api/airline/switch", new { id = "902", name = "Sample Air" })).Item1);
+        foreach (var body in new[] { new { id = "902", name = "Sample Air" }, new { id = "901", name = "Example Air" } })
+        {
+            var (status, answer) = await host.Post("/api/airline/switch", body);
+            Assert.Equal((HttpStatusCode.Conflict, "switch-busy"), (status, answer.Code()));
+        }
+        await host.Command((_, _) => true);
+        // The one switch window, still at work.
+        Assert.Equal(opened + 1, pages.Windows.Count);
+        Assert.False(pages.Window.Closed);
+    }
+
+    [Fact]
+    public async Task A_switch_never_cuts_short_a_reading_whose_window_the_pilot_looks_at()
+    {
+        var (host, pages) = await Read();
+        await using var _ = host;
+        await host.Post("/api/airline/read", new { again = true });
+        await host.Command((_, _) => true);
+        var reading = pages.Window;
+        // The site's check stands before the page: the reading waits for the pilot, who is shown the window.
+        reading.Check = true;
+        Assert.Equal(HttpStatusCode.Accepted, (await host.Post("/api/airline/show", new { })).Item1);
+        var (status, answer) = await host.Post("/api/airline/switch", new { id = "902", name = "Sample Air" });
+        Assert.Equal((HttpStatusCode.Conflict, "window-open"), (status, answer.Code()));
+        await host.Command((_, _) => true);
+        Assert.Equal((reading, false), (pages.Window, reading.Closed));
+        Assert.Null(SwitchAt(await Lists(host)));
+    }
+
+    [Fact]
     public async Task The_switch_route_refuses_a_foreign_origin_and_a_missing_token()
     {
         var pin = Pins.NewPin();

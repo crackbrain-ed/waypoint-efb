@@ -784,6 +784,7 @@ public static class WebServer
         ListsResult.ListsChanged => Failure(409, "lists-changed", "The list was read again. Pick the flight once more."),
         ListsResult.AirlinesChanged => Failure(409, "lists-changed", "Your airlines were read again. Pick the airline once more."),
         ListsResult.WindowOpen => Failure(409, "window-open", "The vAMSYS window is open. Close it, then press again."),
+        ListsResult.Switching => Failure(409, "switch-busy", "wayPoint is still switching the airline. Nothing was changed."),
         ListsResult.Jumpseating => Refusal(CommandResult.Jumpseating),
         ListsResult.JumpseatOpen => Failure(409, "jumpseat-open", "wayPoint does not know yet what the last jumpseat did. Press Read vAMSYS again first."),
         ListsResult.NoAirport => Failure(409, "no-airport", "wayPoint must know where vAMSYS has you first. Press Read vAMSYS again."),

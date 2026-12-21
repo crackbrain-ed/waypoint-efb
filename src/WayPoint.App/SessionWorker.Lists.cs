@@ -7,7 +7,7 @@ using WayPoint.Core.Session;
 
 namespace WayPoint.App;
 
-public enum ListsResult { Ok, SetupNeeded, FlightOpen, ListsChanged, AirlinesChanged, NothingToShow, WindowOpen, TooEarly, Jumpseating, JumpseatOpen, NoAirport }
+public enum ListsResult { Ok, SetupNeeded, FlightOpen, ListsChanged, AirlinesChanged, NothingToShow, WindowOpen, TooEarly, Jumpseating, JumpseatOpen, NoAirport, Switching }
 
 /// <summary>Wires the reading of the airline's lists to the session's channel. One window per site.</summary>
 public sealed partial class SessionWorker
@@ -94,14 +94,19 @@ public sealed partial class SessionWorker
     });
 
     /// <summary>
-    /// Switches vAMSYS to another of the pilot's airlines, as Account or Fly listed it. Refused as any reading is, and when the
-    /// airline is not held as it was shown. The window itself refuses with a booking open.
+    /// Switches vAMSYS to another of the pilot's airlines, as Account or Fly listed it. Refused as any reading is, while a switch
+    /// runs or the pilot looks at the window of a reading, and when the airline is not held as it was shown. The window itself
+    /// refuses with a booking open.
     /// </summary>
     public Task<ListsResult> SwitchAirlineAsync(string id, string name) => Command((s, _) =>
     {
         var result = MayRead(s, out var site);
         if (result != ListsResult.Ok) return result;
-        if (_plans!.Lists is not { } lists || !lists.Holds(id, name)) return ListsResult.AirlinesChanged;
+        if (_plans!.Lists is not { } lists) return ListsResult.SetupNeeded;
+        // One switch at a time, and never one that cuts short a window the pilot is looking at.
+        if (lists.Switching) return ListsResult.Switching;
+        if (lists.Shown) return ListsResult.WindowOpen;
+        if (!lists.Holds(id, name)) return ListsResult.AirlinesChanged;
         var host = site.Start.Host;
         // The window frees vAMSYS's one window; what is said of a jumpseat goes only once a press was made.
         lists.Switch(site, id, TakeVamsysWindow, at => _work.Writer.TryWrite((session, _) => Switched(session, host, at)));

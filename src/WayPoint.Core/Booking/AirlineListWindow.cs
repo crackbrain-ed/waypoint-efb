@@ -80,6 +80,12 @@ public sealed class AirlineListWindow(IPageWindowHost host, TimeProvider clock, 
         get { lock (_gate) return _running?.Told ?? ListsAt.Reading; }
     }
 
+    /// <summary>A switch of the airline is under way.</summary>
+    public bool Switching
+    {
+        get { lock (_gate) return _running is { Switching: not null }; }
+    }
+
     /// <summary>The window of the reading under way is shown to the pilot.</summary>
     public bool Shown
     {
