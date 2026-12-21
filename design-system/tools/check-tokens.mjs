@@ -110,7 +110,7 @@ add(["chart-series-1", "chart-axis"], ["chart-band-bg"], 3, "ui");
 add(["text-muted"], ["chart-land", "chart-band-bg"], 4.5, "text");
 
 // Off blocks in a gentle colour (1.0.12): the countdown is text on the open leg's panel, the five-minute ticks
-// are graphics. Colour is never the only sign (round 15): the words carry each tone, see flightLogic.test.ts.
+// are graphics. Colour is never the only sign (round 15): the words carry each tone, see flightScreen.test.ts.
 const offBlockTones = ["offblock-calm", "offblock-near", "offblock-now", "offblock-late"];
 add(offBlockTones, ["surface-card", "bg-app", "surface-overlay", "surface-raised"], 4.5, "text");
 add(offBlockTones, ["bg-sunken"], 3, "ui");
