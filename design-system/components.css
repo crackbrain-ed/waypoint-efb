@@ -1547,8 +1547,9 @@
   .wp-flow-steps--lines .wp-flow-step__state { display: inline-flex; align-items: center; gap: var(--space-1); white-space: nowrap; }
   .wp-flow-steps--lines .wp-flow-step__state > .wp-icon { flex: none; width: var(--icon-size-xs); height: var(--icon-size-xs); }
   .wp-flow-steps--lines .wp-flow-step__control { display: flex; align-items: center; justify-content: center; }
-  /* A press beside the name lines up with the name when it wraps under it; a tip in the words keeps their lines even. */
-  .wp-flow-steps--lines .wp-flow-step__head > .wp-button { padding-inline: var(--space-1); }
+  /* A press beside the name lines up with the name when it wraps under it, and like a tip in the words it keeps its
+     target without making its line taller. */
+  .wp-flow-steps--lines .wp-flow-step__head > .wp-button { margin-block: calc(var(--space-3) * -1); padding-inline: var(--space-1); }
   .wp-flow-steps--lines .wp-flow-step__note .wp-info-trigger { margin-block: calc(var(--space-3) * -1); }
   @media (max-width: 600px) {
     /* A phone: the name, its state and words take the width; the control and the arrows the line under them, in the
