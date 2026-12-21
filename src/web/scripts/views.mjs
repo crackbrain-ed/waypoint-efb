@@ -1,13 +1,13 @@
 // Every place of the page and how to get there, with the program that shows it: shared by the responsive check and the
 // check for stacked panels.
 import { spawn } from 'node:child_process';
-import { existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync, readFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, writeFileSync, readFileSync } from 'node:fs';
 import { createServer } from 'node:net';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { someApproaches } from '../src/testing/approaches.ts';
-import { sleep } from './edge.mjs';
+import { ended, gone, sleep } from './edge.mjs';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..', '..');
 
@@ -46,9 +46,8 @@ export async function startProgram({ exe: named, settings = {}, logbook = 'full'
   return {
     url,
     stop: async () => {
-      child.kill();
-      await sleep(800);
-      try { rmSync(data, { recursive: true, force: true }); } catch { /* the program may hold a file for a moment */ }
+      await ended(child);
+      gone(data);
     },
   };
 }
