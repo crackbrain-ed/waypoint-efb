@@ -394,7 +394,7 @@ public sealed class StoreBackupTests : IDisposable
         int Said() => _log.Count(l => l.Contains("can't be used"));
         Assert.Null(Backup().NewestGood(out var unsure));
         Assert.Null(Backup().NewestGood());
-        Assert.Equal((false, 1), (unsure, Said()));
+        Assert.Equal((null, 1), (unsure, Said()));
         // Another file under the name is looked at; held by another program, it is neither good nor bad.
         File.Copy(_folder.Db, path, overwrite: true);
         File.Delete(_folder.Db);
@@ -402,12 +402,72 @@ public sealed class StoreBackupTests : IDisposable
         using (new FileStream(path, FileMode.Open, FileAccess.ReadWrite, FileShare.None))
         {
             Assert.Null(Backup().NewestGood(out unsure));
-            Assert.True(unsure);
+            Assert.NotNull(unsure);
             // No new, empty file is started on that.
-            Assert.Equal("store-unavailable", Assert.Throws<StoreException>(() => FlightStore.Open(_folder.Db)).Code);
+            Assert.Equal("backups-unavailable", Assert.Throws<StoreException>(() => FlightStore.Open(_folder.Db)).Code);
             Assert.False(File.Exists(_folder.Db));
+            // And they are left alone for a minute. The open above went by the PC's own clock, so this one's minute begins here.
+            Assert.Null(Backup().NewestGood());
+            var said = Said();
+            _clock.Advance(StoreBackup.LookAgain - TimeSpan.FromSeconds(1));
+            Assert.Null(Backup().NewestGood(out unsure));
+            Assert.NotNull(unsure);
+            Assert.Equal(said, Said());
         }
+        _clock.Advance(StoreBackup.LookAgain);
         Assert.Equal(1, Backup().NewestGood()!.Flights);
+    }
+
+    [Fact]
+    public void A_folder_that_cannot_be_listed_is_not_an_empty_one_and_the_reason_is_logged_once()
+    {
+        Fill("a");
+        Assert.Equal(BackupResult.Made, Backup().Make(Go));
+        File.Move(_folder.Db, _folder.Db + ".damaged-20260110T100000Z");
+        var folder = new DirectoryInfo(Backups);
+        var rule = new System.Security.AccessControl.FileSystemAccessRule(System.Security.Principal.WindowsIdentity.GetCurrent().User!,
+            System.Security.AccessControl.FileSystemRights.ListDirectory, System.Security.AccessControl.AccessControlType.Deny);
+        var access = folder.GetAccessControl();
+        access.AddAccessRule(rule);
+        folder.SetAccessControl(access);
+        using var store = new ReopeningStore(() => FlightStore.Open(_folder.Db), _log.Add);
+        try
+        {
+            for (var at = 0; at < 60; at += 10) Assert.False(store.TryOpen(At(at)));
+            Assert.Equal("backups-unavailable", store.Problem);
+            Assert.False(File.Exists(_folder.Db));
+            Assert.Contains("UnauthorizedAccessException", Assert.Single(_log, l => l.Contains("backups-unavailable")));
+        }
+        finally
+        {
+            access.RemoveAccessRule(rule);
+            folder.SetAccessControl(access);
+        }
+        // It can be listed again: the backup is offered.
+        Assert.False(store.TryOpen(At(60)));
+        Assert.Equal("store-unreadable", store.Problem);
+    }
+
+    [Fact]
+    public async Task X13_an_open_after_the_copy_is_made_does_not_remove_it()
+    {
+        Damage();
+        Task? other = null;
+        var backup = new StoreBackup(_folder.Db, _clock, _ => _free, _log.Add)
+        {
+            MidCopy = () =>
+            {
+                using var begun = new ManualResetEventSlim();
+                other = Task.Factory.StartNew(() => { begun.Set(); StoreBackup.UndoCutOff(_folder.Db); }, TaskCreationOptions.LongRunning);
+                Assert.True(begun.Wait(TimeSpan.FromSeconds(30)));
+                Assert.False(other.Wait(TimeSpan.FromMilliseconds(500)));
+                Assert.Single(Directory.GetFiles(_folder.Path, "*.from-backup-*"));
+            },
+        };
+        Assert.Equal(RestoreResult.Restored, backup.Restore(First, out _));
+        await other!.WaitAsync(TimeSpan.FromSeconds(30));
+        using var store = FlightStore.Open(_folder.Db);
+        Assert.Equal(2, store.LoadCompleted("real").Count);
     }
 
     /// <summary>SQLite takes back what the journal says was cut off: only if the start gives the file its journal again.</summary>

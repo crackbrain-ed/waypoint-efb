@@ -114,6 +114,15 @@ test('a file that could not be put back says how to; a new one beside a damaged 
   beside.unmount();
 });
 
+test('a missing file whose backups are held says the cause and what to do, on every page', async () => {
+  const { banners } = await source('/src/viewModel.ts');
+  for (const onFlight of [true, false]) {
+    const [line] = banners({ recorder: { state: 'failed', problem: 'backups-unavailable' }, sim: { state: 'ok' }, flight: null }, false, onFlight);
+    assert.equal(line.title, "wayPoint can't read your backups");
+    assert.match(line.body, /file is missing, and nothing is being saved\. Another program may be holding the backups\. Close it, or restart wayPoint\.$/);
+  }
+});
+
 test('X14: a phone reads the line and the card, and has nothing to press', async () => {
   for (const notice of [damaged, failed('noRoom')]) {
     const line = await mount('line', view({ notice }), 'device');

@@ -265,7 +265,7 @@ public sealed class FlightStore : IFlightStore
             {
                 if (new StoreBackup(path, TimeProvider.System).NewestGood(out var unsure) is not null)
                     throw new StoreException("store-unreadable", "The flight file is missing, and there is a backup of it.");
-                if (unsure) throw new StoreException("store-unavailable", "The flight file is missing, and its backups can't be looked at.");
+                if (unsure is not null) throw new StoreException("backups-unavailable", $"The flight file is missing, and its backups can't be read ({unsure}).");
             }
             db = new SqliteConnection(new SqliteConnectionStringBuilder { DataSource = path, Pooling = false, DefaultTimeout = 2 }.ToString());
             db.Open();

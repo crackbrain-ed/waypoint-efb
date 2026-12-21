@@ -41,6 +41,9 @@ public sealed partial class StoreBackup(string store, TimeProvider clock, Func<s
     /// <summary>A test looks on here: the journal is moved aside, the file is not replaced yet.</summary>
     public Action? MidSwap { get; init; }
 
+    /// <summary>And here: the copy stands beside, nothing is moved yet.</summary>
+    public Action? MidCopy { get; init; }
+
     public const int Keep = 10;
     public const string FolderName = "backups";
     private const string Stamp = "yyyyMMdd'T'HHmmss'Z'";
@@ -69,13 +72,20 @@ public sealed partial class StoreBackup(string store, TimeProvider clock, Func<s
     /// <summary>The copies whose names wayPoint wrote, the newest first. Any other file there is left out.</summary>
     public IReadOnlyList<BackupFile> List()
     {
+        try { return Listed(); }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException) { return []; }
+    }
+
+    /// <summary>Throws when the folder is there and can't be listed: that is not the same as no backups.</summary>
+    private IReadOnlyList<BackupFile> Listed()
+    {
         try
         {
             return new DirectoryInfo(Folder).EnumerateFiles().Where(f => !f.Attributes.HasFlag(FileAttributes.ReparsePoint))
                 .Select(f => Read(f.Name)).OfType<BackupFile>()
                 .OrderByDescending(b => b.At).ThenByDescending(b => b.Version).ToList();
         }
-        catch (Exception e) when (e is IOException or UnauthorizedAccessException) { return []; }
+        catch (DirectoryNotFoundException) { return []; }
     }
 
     private static BackupFile? Read(string name) => Name().Match(name) is { Success: true } m
@@ -183,16 +193,31 @@ public sealed partial class StoreBackup(string store, TimeProvider clock, Func<s
     public GoodBackup? NewestGood() => NewestGood(out _);
 
     /// <summary>What was found for a flight file, and the names, sizes and times of the backups it was found among.</summary>
-    private static readonly ConcurrentDictionary<string, (string Among, GoodBackup? Found)> Known = new(StringComparer.OrdinalIgnoreCase);
+    private static readonly ConcurrentDictionary<string, (string Among, GoodBackup? Found, string? Unsure, DateTimeOffset At)> Known = new(StringComparer.OrdinalIgnoreCase);
 
-    /// <param name="unsure">None was found, but one could not be looked at: held by another program, say.</param>
-    public GoodBackup? NewestGood(out bool unsure)
+    /// <summary>How long backups that could not be looked at are left alone before they are tried again.</summary>
+    public static readonly TimeSpan LookAgain = TimeSpan.FromMinutes(1);
+
+    /// <param name="unsure">None was found, but the folder or a backup in it could not be looked at, held by another program say: what Windows or SQLite said.</param>
+    public GoodBackup? NewestGood(out string? unsure)
     {
-        unsure = false;
-        var files = List().Where(b => b.Version <= FlightStore.NewestVersion).ToList();
+        unsure = null;
+        List<BackupFile> files;
+        try { files = Listed().Where(b => b.Version <= FlightStore.NewestVersion).ToList(); }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+        {
+            log?.Invoke($"Backup: the folder can't be read ({e.GetType().Name}).");
+            unsure = e.GetType().Name;
+            return null;
+        }
         if (files.Count == 0) return null;
         var among = string.Join('|', files.Select(f => new FileInfo(Path.Combine(Folder, f.Name))).Select(f => f.Exists ? $"{f.Name} {f.Length} {f.LastWriteTimeUtc.Ticks}" : f.Name));
-        if (Known.TryGetValue(_store, out var known) && known.Among == among) return known.Found;
+        var now = clock.GetUtcNow();
+        if (Known.TryGetValue(_store, out var known) && known.Among == among && (known.Unsure is null || now >= known.At && now - known.At < LookAgain))
+        {
+            unsure = known.Unsure;
+            return known.Found;
+        }
         GoodBackup? found = null;
         foreach (var file in files)
             try
@@ -205,11 +230,11 @@ public sealed partial class StoreBackup(string store, TimeProvider clock, Func<s
             catch (Exception e) when (e is IOException or UnauthorizedAccessException or SqliteException)
             {
                 // 1 = no such table, 11 = corrupt, 26 = not a database: those stay as they are. Anything else may pass.
-                if (e is not BadCopyException { InnerException: null or SqliteException { SqliteErrorCode: 1 or 11 or 26 } }) unsure = true;
+                if (e is not BadCopyException { InnerException: null or SqliteException { SqliteErrorCode: 1 or 11 or 26 } }) unsure ??= (e.InnerException ?? e).GetType().Name;
                 log?.Invoke($"Backup: one can't be used ({e.GetType().Name}).");
             }
-        if (!unsure) Known[_store] = (among, found);
-        unsure &= found is null;
+        if (found is not null) unsure = null;
+        Known[_store] = (among, found, unsure, now);
         return found;
     }
 
@@ -219,6 +244,12 @@ public sealed partial class StoreBackup(string store, TimeProvider clock, Func<s
     /// </summary>
     /// <param name="kept">The name the damaged file has now, when it is not back in its place.</param>
     public RestoreResult Restore(string name, out string? kept)
+    {
+        // From before the copy is made: an open meanwhile would take that copy for one nobody used, and remove it.
+        lock (Swapping) return RestoreHeld(name, out kept);
+    }
+
+    private RestoreResult RestoreHeld(string name, out string? kept)
     {
         kept = null;
         if (List().FirstOrDefault(b => b.Name == name) is not { } picked || picked.Version > FlightStore.NewestVersion) return RestoreResult.NotThere;
@@ -243,7 +274,8 @@ public sealed partial class StoreBackup(string store, TimeProvider clock, Func<s
             };
         }
 
-        lock (Swapping) return Swap(picked, facts, aside, incoming, out kept);
+        MidCopy?.Invoke();
+        return Swap(picked, facts, aside, incoming, out kept);
     }
 
     private RestoreResult Swap(BackupFile picked, StoreFacts facts, string aside, string incoming, out string? kept)

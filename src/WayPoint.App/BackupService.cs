@@ -115,9 +115,11 @@ public sealed class BackupService(
 
     private void Look()
     {
-        var found = backups.NewestGood();
+        var found = backups.NewestGood(out var unsure);
         lock (_gate)
         {
+            // Held by another program, say: looked at again, once a minute at most.
+            if (unsure is not null) _looked = false;
             _offer = found;
             // Without one, the words about the file itself are all there is to say.
             Say(found is null ? null : new("damaged", At: found.File.At, Flights: found.Flights));

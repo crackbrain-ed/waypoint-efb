@@ -356,7 +356,7 @@ public sealed record LastSeenView(
 
 public sealed record ValueView(object? Value, ValueState State, DateTimeOffset? At, string? Reason);
 
-/// <param name="Problem">Why the flight file is not open: store-unavailable, store-newer or store-unreadable.</param>
+/// <param name="Problem">Why the flight file is not open: store-unavailable, store-newer, store-unreadable, or backups-unavailable: it is missing, and its backups can't be read.</param>
 public sealed record RecorderView(RecorderState State, DateTimeOffset? LastSavedAt, string? Problem);
 
 /// <param name="Own">One of the pilot's own pictures, not a shipped one.</param>
