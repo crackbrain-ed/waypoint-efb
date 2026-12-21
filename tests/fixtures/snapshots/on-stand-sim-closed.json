@@ -1703,6 +1703,7 @@
     "callsign": null,
     "departureTime": "2026-01-10T11:30:00\u002B00:00",
     "from": null,
+    "near": [],
     "kept": null,
     "lastFlown": "X-EXMP",
     "flown": [],

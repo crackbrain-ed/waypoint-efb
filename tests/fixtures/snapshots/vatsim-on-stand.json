@@ -2152,6 +2152,9 @@
       "icao": "XEXB",
       "source": "sim"
     },
+    "near": [
+      "XEXB"
+    ],
     "kept": null,
     "lastFlown": "X-EXMP",
     "flown": [],
