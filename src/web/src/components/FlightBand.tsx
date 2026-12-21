@@ -1,5 +1,6 @@
 import { useRef, type CSSProperties } from 'react';
 import type { Band } from '../flightBand.ts';
+import type { Ends } from '../flightPage.ts';
 import type { OpenLeg as Leg } from '../openLeg.ts';
 import { GateChip } from './GateChip.tsx';
 import { Icon } from './Icon.tsx';
@@ -12,8 +13,8 @@ const here: Record<Leg['leg'], string> = {
 };
 
 /** The whole flight in one row: what is behind as folded gates, the open leg, and the gates to come. */
-export function FlightBand({ band, leg, callsign, route, type, letterAt, onDebrief, up }: {
-  band: Band; leg: Leg; callsign: string | null; route: string | null; type: string | null; letterAt: string | null; onDebrief: (() => void) | null;
+export function FlightBand({ band, leg, callsign, route, ends, type, letterAt, onDebrief, up }: {
+  band: Band; leg: Leg; callsign: string | null; route: string | null; ends: Ends; type: string | null; letterAt: string | null; onDebrief: (() => void) | null;
   /** The boarding pass over it was just torn off. */
   up?: boolean;
 }) {
@@ -29,7 +30,7 @@ export function FlightBand({ band, leg, callsign, route, type, letterAt, onDebri
         {behind.map((g, i) => <GateChip gate={g} key={g.id} fresh={i === behind.length - 1 && first.current !== leg.leg} />)}
         <span className="ol-here"><Icon name={leg.icon} />{here[leg.leg]}</span>
         {next && <GateChip gate={next} alignEnd={behind.length > 2} />}
-        <OpenLeg key={leg.leg} leg={leg} band={band} callsign={callsign} route={route} type={type} letterAt={letterAt} onDebrief={onDebrief} />
+        <OpenLeg key={leg.leg} leg={leg} band={band} callsign={callsign} route={route} ends={ends} type={type} letterAt={letterAt} onDebrief={onDebrief} />
         {ahead.map((g, i) => <GateChip gate={g} key={g.id} alignEnd={i >= ahead.length - 3} />)}
       </div>
     </section>
