@@ -537,6 +537,8 @@ A value in the Now band is a label, the value, at most one more line, and one co
 | strip.quiet | Tool strip, all running | Word | Tools | R5. Hidden text: "Tools: all running", "Tools: {6 of 9} running" |
 | sheet.tools.meta | Tools sheet | Meta | All running · {2} stale since {20:46Z} | R5. Rows: one state word (Running, Loaded, Connected, Plan read, Read, Recording, Stale) |
 | silent.banner | Banner, sim silent | Neutral | **MSFS isn't sending data** · since {20:46Z}. Values read from the sim stopped at that moment; plan values stay. | R5 |
+| next.off.tone | Open leg, the next gate at the stand | Countdown in a tone | in {24} min · in {12} min · in {3} min · {3} min late, the time with "plan" under it | 1.0.12. The words carry the tone: calm more than 15 min before, near from 15, now from 5, late from 1 min after. The colour is gentle and only adds to them. Off blocks only; nothing blinks, sounds or notifies |
+| next.off.none | Open leg, off blocks without a time | Dash and line | No off-block time on the plan | 1.0.12. A plain dash where the countdown stands, hidden from screen readers; no colour. A page that lost the core keeps the plan time without countdown or colour |
 
 ## 23. Prepare, who does each step, the asks in time order, and Connections (rounds 6 and 11)
 

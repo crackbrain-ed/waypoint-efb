@@ -109,6 +109,12 @@ add(["text"], ["chart-heat-1", "chart-heat-2", "chart-heat-3", "chart-heat-4", "
 add(["chart-series-1", "chart-axis"], ["chart-band-bg"], 3, "ui");
 add(["text-muted"], ["chart-land", "chart-band-bg"], 4.5, "text");
 
+// Off blocks in a gentle colour (1.0.12): the countdown is text on the open leg's panel, the five-minute ticks
+// are graphics. Colour is never the only sign (round 15): the words carry each tone, see flightLogic.test.ts.
+const offBlockTones = ["offblock-calm", "offblock-near", "offblock-now", "offblock-late"];
+add(offBlockTones, ["surface-card", "bg-app", "surface-overlay", "surface-raised"], 4.5, "text");
+add(offBlockTones, ["bg-sunken"], 3, "ui");
+
 const results = {};
 for (const [name, set] of [["dark", dark], ["light", lightA]]) {
   let fails = 0;
@@ -123,6 +129,12 @@ for (const [name, set] of [["dark", dark], ["light", lightA]]) {
   console.log(`\n== ${name}: ${rows.length} pairs, ${fails} failures`);
   for (const r of rows) if (!r.ok || process.argv.includes("-v")) console.log(`${r.ok ? "ok  " : "FAIL"} ${r.ratio.toFixed(2).padStart(5)} (min ${r.min})  ${r.fg}  on  ${r.bg}`);
   if (fails) process.exitCode = 1;
+}
+// The four off-block tones are four colours in each theme: two that look the same would say one tone twice.
+for (const [name, set] of [["dark", dark], ["light", lightA]]) {
+  const seen = new Set(offBlockTones.map((t) => hex(set, T(t)).toUpperCase()));
+  if (seen.size !== offBlockTones.length) { console.error(`FAIL ${name}: the off-block tones share a colour`); process.exitCode = 1; }
+  else console.log(`ok   ${name}: ${offBlockTones.length} off-block tones, each its own colour`);
 }
 // Motion (round 16): one-shots 150 to 400 ms; a loop (breathe, arc, shimmer, working turn) never faster than 1.2 s.
 const ms = (tok) => { const v = (dark[tok] ?? prim[tok] ?? root[tok])?.match(/^var\((--[\w-]+)\)$/)?.[1]; return v ? ms(v) : parseFloat((prim[tok] ?? root[tok]) ?? "NaN"); };
