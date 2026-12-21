@@ -2,6 +2,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { after, test } from 'node:test';
+import { hereRow } from './jumpseat.ts';
 import type { AirlineLists, JumpseatAt, JumpseatView, Snapshot } from './state.ts';
 import { press, type } from './testing/airports.ts';
 import { act, close, render } from './testing/dom.ts';
@@ -27,11 +28,10 @@ type Page = Awaited<ReturnType<typeof fly>>['page'];
 const presses = (page: Page) => page.all('.fx-here__acts button').map((b) => b.textContent);
 const jumpseats = (page: Page) => page.listed.filter(([name]) => name === 'jumpseat');
 
-test('offered by name where the aircraft stands, stood or landed, and sent on the press alone', async () => {
+test('offered by name where the aircraft stands or stood, and sent on the press alone', async () => {
   for (const [from, sim, words] of [
     [{ icao: 'XEXC', source: 'sim' }, {}, 'vAMSYS has you at XEXA. Your aircraft stands at XEXC.'],
     [{ icao: 'XEXC', source: 'sim' }, { state: 'notConnected' }, 'vAMSYS has you at XEXA. Your aircraft last stood at XEXC.'],
-    [{ icao: 'XEXC', source: 'lastFlight' }, { state: 'notConnected' }, 'vAMSYS has you at XEXA. You landed last at XEXC.'],
   ] as const) {
     const { page } = await fly(undefined, { from, sim });
     assert.ok(page.text('.fx-here__warn').startsWith(words), page.text('.fx-here__warn'));
@@ -98,12 +98,62 @@ test('another airport is typed in the same row and has its own press', async () 
   page.unmount();
 });
 
-test('where the aircraft is, is not known: the field is there, empty, and the press waits for it', async () => {
-  const { page } = await fly(undefined, { from: null });
-  assert.equal(page.text('.fx-here__says'), "wayPoint doesn't know where your aircraft stands. Type the airport.");
-  assert.equal((page.find('#fly-jumpseat') as HTMLInputElement).value, '');
-  assert.equal((page.button('Jumpseat') as HTMLButtonElement).disabled, true);
+test('where the aircraft is, is not known: the airport alone, and a quiet press opens the field', async () => {
+  for (const [from, sim, why] of [
+    [null, { state: 'off' }, 'MSFS is not running yet.'],
+    [null, {}, "wayPoint can't tell where your aircraft stands."],
+    // The last landing is not where the aircraft is: never warned of, never offered.
+    [{ icao: 'XEXC', source: 'lastFlight' }, { state: 'off' }, 'MSFS is not running yet.'],
+  ] as const) {
+    const { page } = await fly(undefined, { from, sim });
+    const at = JSON.stringify(from);
+    assert.equal(page.text('.fx-here__apt').startsWith('XEXA'), true, at);
+    assert.equal(page.all('.fx-here__says').length, 0, at);
+    assert.equal(page.all('.fx-here__warn').length, 0, at);
+    assert.equal(page.all('#fly-jumpseat').length, 0, at);
+    assert.ok(!page.text('.fx-here').includes(why), at);
+    assert.deepEqual(presses(page), ['Jumpseat to another airport'], at);
+    page.click(page.button('Jumpseat to another airport'));
+    // Open: empty, the press waits for an airport, and why wayPoint can't offer one is said in the field.
+    assert.equal((page.find('#fly-jumpseat') as HTMLInputElement).value, '', at);
+    assert.equal(page.text('#fly-jumpseat-note'), why, at);
+    assert.equal((page.button('Jumpseat') as HTMLButtonElement).disabled, true, at);
+    assert.ok(!presses(page).includes('Jumpseat to XEXC'), at);
+    type(page, '#fly-jumpseat', 'XEXD');
+    press(page, '#fly-jumpseat', 'Enter');
+    assert.deepEqual(jumpseats(page), [], at);
+    page.click(page.button('Jumpseat to XEXD'));
+    assert.deepEqual(jumpseats(page), [['jumpseat', 'XEXD', false]], at);
+    page.unmount();
+  }
+});
+
+test('a real mismatch still warns: the sim at XEXB, vAMSYS at XEXA', async () => {
+  const { page } = await fly(undefined, { from: { icao: 'XEXB', source: 'sim' } });
+  assert.ok(page.text('.fx-here__warn').startsWith('vAMSYS has you at XEXA. Your aircraft stands at XEXB.'), page.text('.fx-here__warn'));
+  assert.deepEqual(presses(page), ['Jumpseat to XEXB', 'Another airport']);
+  page.click(page.button('Jumpseat to XEXB'));
+  assert.deepEqual(jumpseats(page), [['jumpseat', 'XEXB', false]]);
   page.unmount();
+});
+
+test("the row's decisions", () => {
+  const base = { ready: true, unsure: false, here: 'XEXA', opened: false, simOff: true, after: null };
+  // No position: the airport alone; the last landing is no position.
+  for (const aircraft of [null, { icao: 'XEXB', source: 'lastFlight' as const }]) {
+    assert.deepEqual(hereRow({ ...base, aircraft }), { offer: null, field: false, opener: 'Jumpseat to another airport', cantTell: null });
+    assert.deepEqual(hereRow({ ...base, aircraft, opened: true }), { offer: null, field: true, opener: 'Jumpseat to another airport', cantTell: 'MSFS is not running yet.' });
+    assert.equal(hereRow({ ...base, aircraft, opened: true, simOff: false }).cantTell, "wayPoint can't tell where your aircraft stands.");
+  }
+  // A real mismatch is offered by name.
+  assert.deepEqual(hereRow({ ...base, aircraft: { icao: 'XEXB', source: 'sim' } }), { offer: { icao: 'XEXB', source: 'sim' }, field: false, opener: 'Another airport', cantTell: null });
+  // At the same airport, nothing.
+  assert.deepEqual(hereRow({ ...base, aircraft: { icao: 'XEXA', source: 'sim' } }), { offer: null, field: false, opener: null, cantTell: null });
+  // Not read yet, or a jumpseat at work: nothing of this.
+  assert.deepEqual(hereRow({ ...base, ready: false, aircraft: null }), { offer: null, field: false, opener: null, cantTell: null });
+  // Another airport after vAMSYS did not take the jumpseat.
+  assert.equal(hereRow({ ...base, ready: false, aircraft: null, opened: true, after: 'refused' }).field, true);
+  assert.equal(hereRow({ ...base, ready: false, unsure: true, aircraft: null, opened: true, after: 'refused' }).field, false);
 });
 
 const states: Record<JumpseatAt, [words: string, presses: string[]]> = {

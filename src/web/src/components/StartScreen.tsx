@@ -8,7 +8,7 @@ import {
   planElsewhere, planMeta, pressWords, pressed, readWords, rowAirline, type AircraftChoice, type AircraftGroup, type ChainStep,
 } from '../flyModel.ts';
 import { AirlinePicker } from './AirlinePicker.tsx';
-import { jumpseatOver, jumpseatSays, read as readAgain, type JumpseatPress } from '../jumpseat.ts';
+import { hereRow, jumpseatOver, jumpseatSays, read as readAgain, type JumpseatPress } from '../jumpseat.ts';
 import { readingWords } from '../reading.ts';
 import type { ListsAt, MadePlan, ProfileChoice, ProfilesView, SessionSite, Snapshot } from '../state.ts';
 import { cleanCallsign, cleanDeparture, cleanRegistration, inWords, minutesFrom, type StartDraft, type TypedEnd } from '../startFields.ts';
@@ -277,14 +277,12 @@ function HereRow({ fly, snapshot }: { fly: Fly; snapshot: Snapshot }) {
     setTyping(null);
   };
   useEffect(() => { if (jumpseat?.at === 'working') shut(); }, [jumpseat?.at]);
-  // Where the sim stands or stood, else where the last flight landed; and whether a jumpseat there can be offered at all.
-  const place = fly.offered;
   // The press starts from the airport of the list itself: without one the list is read again first.
   const ready = fly.at === 'ready' && !!listFrom && !openBooking && jumpseatOver(jumpseat);
   const unsure = fly.at === 'ready' && (!listFrom || !!openBooking);
-  const offer = ready && place && place.icao !== here ? place : null;
-  const nowhere = ready && !place;
-  const field = (ready && (other || nowhere)) || (other && !unsure && (jumpseat?.at === 'notOffered' || jumpseat?.at === 'refused'));
+  const { offer, field, opener, cantTell } = hereRow({
+    ready, unsure, here, aircraft: fly.offered, opened: other, simOff: snapshot.sim.state === 'off', after: jumpseat?.at ?? null,
+  });
   const target = field ? (typing ? typing.code : to) || null : offer?.icao ?? null;
   const said = jumpseat ? jumpseatSays(jumpseat, here, identity?.name ?? 'Your airline', snapshot.now) : null;
   const does: Record<JumpseatPress, () => void> = {
@@ -321,22 +319,21 @@ function HereRow({ fly, snapshot }: { fly: Fly; snapshot: Snapshot }) {
         <p className="fx-here__says" role="status" id="fly-airline-says">{airlines.words}
           {airlines.window && <> <button type="button" className="wp-read-line__again" onClick={lists.choose}>Open the window</button></>}</p>
       )}
-      {nowhere && !said && <p className="fx-here__says" role="status">wayPoint doesn't know where your aircraft stands. Type the airport.</p>}
       {jumpseatOver(jumpseat) && (elsewhere || offer) && (
         <p className="fx-here__warn" role="status"><Icon name="mismatch" /><span>vAMSYS has you at <b>{here}</b>. {
-          elsewhere ? 'Your aircraft stands' : offer!.source === 'sim' ? 'Your aircraft last stood' : 'You landed last'} at <b>{elsewhere ?? offer!.icao}</b>.{elsewhere && none && <> No flight from <b>{elsewhere}</b> on vAMSYS.</>}</span></p>
+          elsewhere ? 'Your aircraft stands' : 'Your aircraft last stood'} at <b>{elsewhere ?? offer!.icao}</b>.{elsewhere && none && <> No flight from <b>{elsewhere}</b> on vAMSYS.</>}</span></p>
       )}
       {field && (
         <AirportField id="fly-jumpseat" label="Jumpseat to" value={to} typing={typing} write={setTyping} set={(code) => { setTo(code); setTyping(null); }}
-          problem={target === here ? 'vAMSYS has you there already.' : null} />
+          empty={cantTell} problem={target === here ? 'vAMSYS has you there already.' : null} />
       )}
-      {(field || offer || openBooking || presses.length > 0) && (
+      {(field || opener || openBooking || presses.length > 0) && (
         <div className="fx-here__acts">
           {(field || offer) && (
             <button type="button" className="wp-button wp-button--sm" disabled={!target || target === here}
               onClick={() => lists.jumpseat(target!)}>{target ? `Jumpseat to ${target}` : 'Jumpseat'}</button>
           )}
-          {offer && <button type="button" className="wp-button wp-button--sm wp-button--ghost" aria-expanded={other} onClick={() => (other ? shut() : setOther(true))}>Another airport</button>}
+          {opener && <button type="button" className="wp-button wp-button--sm wp-button--ghost" aria-expanded={other} onClick={() => (other ? shut() : setOther(true))}>{opener}</button>}
           {openBooking && <button type="button" className="wp-button wp-button--sm" onClick={fly.openAirline}>Open the booking</button>}
           {presses.map((p, i) => (
             <button type="button" key={p.does} className={`wp-button wp-button--sm${i > 0 || field || openBooking || p.does === 'show' && jumpseat!.at === 'working' ? ' wp-button--ghost' : ''}`}
