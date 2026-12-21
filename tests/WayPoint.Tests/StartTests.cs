@@ -419,6 +419,68 @@ public sealed class StartTests : IDisposable
         else Assert.Equal("lastFlight", From!.Source);
     }
 
+    /// <summary>The rig again, with a shipped file of these invented airports.</summary>
+    private void WithFile(params (string Icao, double Lat, double Lon)[] airports)
+    {
+        var lines = string.Join('\n', airports.Select(a => FormattableString.Invariant($"{a.Icao}\t\tExample Field\tExampleton\tXA\t{a.Lat}\t{a.Lon}\tS")));
+        var file = AirportDirectoryTests.Read($"# example\n# countries\nXA\tExampleland\n# airports\n{lines}\n");
+        _rig.Dispose();
+        _rig = new(_folder, directory: file);
+    }
+
+    private IReadOnlyList<string> Near => _rig.Now.Offer!.Near;
+
+    [Fact]
+    public void An_airport_never_planned_is_found_in_the_file()
+    {
+        WithFile(("XEXA", -35, -25));
+        Landed();
+        _rig.Connect().Parked();
+        Assert.Equal(new SuggestedFrom("XEXA", "sim"), From);
+        Assert.Equal(["XEXA"], Near);
+    }
+
+    [Fact]
+    public void An_airport_in_the_file_and_in_a_plan_is_near_once()
+    {
+        WithFile(("XEXC", -35, -25));
+        Known();
+        _rig.Connect().Parked();
+        Assert.Equal(Standing, From);
+        Assert.Equal(["XEXC"], Near);
+    }
+
+    [Fact]
+    public void Two_close_airports_leave_From_to_the_last_flight_and_are_both_near()
+    {
+        // XEXA from the file 3 nm away, XEXC from a plan under the aircraft.
+        WithFile(("XEXA", -35 + 3.0 / 60, -25));
+        Landed();
+        Known();
+        _rig.Connect().Parked();
+        Assert.Equal(LastArrival, From);
+        Assert.Equal(["XEXA", "XEXC"], Near);
+    }
+
+    [Theory]
+    [InlineData("mainMenu")]
+    [InlineData("loaded")]
+    [InlineData("onGroundUnread")]
+    public void A_position_the_sim_does_not_stand_by_gives_no_near_airports(string how)
+    {
+        WithFile(("XEXA", -35, -25));
+        _rig.Connect().Parked();
+        Assert.Equal(["XEXA"], Near);
+        switch (how)
+        {
+            case "mainMenu": _rig.Load(mainMenu: true).Run(1, _ => Ground()); break;
+            case "loaded": _rig.Load(); break;
+            case "onGroundUnread": _rig.Run(1, _ => Ground() with { OnGround = null }); break;
+        }
+        Assert.Empty(Near);
+        Assert.Null(From);
+    }
+
     [Fact]
     public void Nothing_known_gives_no_suggestion()
     {

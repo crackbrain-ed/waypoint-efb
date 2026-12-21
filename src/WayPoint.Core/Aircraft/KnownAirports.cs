@@ -6,8 +6,8 @@ using WayPoint.Core.Sim;
 namespace WayPoint.Core.Aircraft;
 
 /// <summary>
-/// Where the airports are that wayPoint has met in stored plans. There is no airport file: a place it has not met has
-/// no name.
+/// Where the airports are that wayPoint has met in stored plans. The shipped file's airports are in the directory; a plan
+/// places an airport the file lacks.
 /// </summary>
 public sealed partial class KnownAirports
 {
@@ -30,19 +30,13 @@ public sealed partial class KnownAirports
     public (double Lat, double Lon)? PositionOf(string icao) =>
         _seen.TryGetValue(icao, out var a) ? (a.Lat, a.Lon) : null;
 
+    /// <summary>The codes of the airports within the distance that counts as being at it.</summary>
+    public IEnumerable<string> Near(double lat, double lon) =>
+        _seen.Values.Where(a => Geo.DistanceNm(lat, lon, a.Lat, a.Lon) <= PlanFlow.AtOriginNm).Select(a => a.Icao);
+
     /// <summary>
     /// The airport within the distance that counts as being at it, when there is exactly one: two that near are not
     /// guessed between.
     /// </summary>
-    public string? At(double lat, double lon)
-    {
-        string? found = null;
-        foreach (var a in _seen.Values)
-        {
-            if (Geo.DistanceNm(lat, lon, a.Lat, a.Lon) > PlanFlow.AtOriginNm) continue;
-            if (found is not null) return null;
-            found = a.Icao;
-        }
-        return found;
-    }
+    public string? At(double lat, double lon) => Near(lat, lon).Take(2).ToList() is [var one] ? one : null;
 }

@@ -46,6 +46,12 @@ public sealed record StartOffer(
     /// <summary>The airport wayPoint would fill in as From; null when it knows none.</summary>
     public SuggestedFrom? From { get; init; }
 
+    /// <summary>
+    /// Every airport within reach of the aircraft standing in the running sim, the file's and the plans', by code; empty
+    /// where the sim tells none. From is filled from it only when it holds one.
+    /// </summary>
+    public IReadOnlyList<string> Near { get; init; } = [];
+
     /// <summary>Set after a cancel, until the next Start.</summary>
     public KeptStart? Kept { get; init; }
     /// <summary>The registration of the last flight, whatever its place in the list.</summary>

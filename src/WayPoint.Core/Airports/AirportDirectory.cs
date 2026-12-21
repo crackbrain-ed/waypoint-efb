@@ -131,6 +131,16 @@ public sealed class AirportDirectory
             .Take(max).Select(f => f.Airport)];
     }
 
+    /// <summary>The codes of the file's airports within that distance of the position, a plan's airport without a position left out.</summary>
+    public IEnumerable<string> Near(double lat, double lon, double nm)
+    {
+        // A degree of latitude is 60 nm: the rest are passed over before any distance is worked out.
+        var band = nm / 60;
+        foreach (var a in _file.Values)
+            if (a is { Lat: { } aLat, Lon: { } aLon } && Math.Abs(aLat - lat) <= band && Sim.Geo.DistanceNm(lat, lon, aLat, aLon) <= nm)
+                yield return a.Icao;
+    }
+
     /// <summary>A word of the field starts with what was typed: "example" finds "Example Field", "field" finds it too.</summary>
     private static bool Starts(string field, string q) =>
         field.StartsWith(q, StringComparison.Ordinal) || field.Contains(" " + q, StringComparison.Ordinal);

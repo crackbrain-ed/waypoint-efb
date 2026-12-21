@@ -97,10 +97,10 @@ public sealed partial class FlightSession
     /// <summary>Where the aircraft stood at the last usable sample, when that one was on the ground. In memory only.</summary>
     private (double Lat, double Lon)? _standing;
     /// <summary>
-    /// The airport From was last filled with from the sim. A silence or a closed sim keeps it; a flight load, a Start or
-    /// a flight under way ends it. In memory only.
+    /// The airports near where the sim last placed the aircraft; From is filled from them when there is one. A silence or
+    /// a closed sim keeps them; a flight load, a Start or a flight under way ends them. In memory only.
     /// </summary>
-    private string? _fromSim;
+    private IReadOnlyList<string>? _nearSim;
     /// <summary>A waiting Resume met its flight but can't be written yet: recording goes on until it can.</summary>
     private bool _pickingUp;
     private DateTimeOffset? _pickUpFailedAt;
@@ -160,7 +160,7 @@ public sealed partial class FlightSession
         var airframes = SavedAirframes;
         return StartOffer.Build(_aircraft, _installed, _memory, Types, now, _lastFlown, FlownFor()) with
         {
-            Kept = _kept, From = from, Airframes = airframes.Count > 0 ? airframes : null,
+            Kept = _kept, From = from, Near = _nearSim ?? [], Airframes = airframes.Count > 0 ? airframes : null,
             Flown = FlownOffer(from?.Icao), Plan = _latestPlan, PlanLook = _planLook,
         };
     }
@@ -281,10 +281,15 @@ public sealed partial class FlightSession
     {
         ReadLogbook();
         if (StateAt(now) is SimState.Running or SimState.Paused)
-            _fromSim = _standing is { } at ? _airports.At(at.Lat, at.Lon) : null;
-        if (_fromSim is not null) return new(_fromSim, "sim");
+            _nearSim = _standing is { } at ? NearSim(at) : null;
+        // Two that near are not guessed between.
+        if (_nearSim is [var one]) return new(one, "sim");
         return _arrival is { } arrival ? new(arrival, "lastFlight") : null;
     }
+
+    /// <summary>The file's airports and the plans' near the position, by code, each once.</summary>
+    private IReadOnlyList<string> NearSim((double Lat, double Lon) at) =>
+        [.. (Directory?.Near(at.Lat, at.Lon, Plans.PlanFlow.AtOriginNm) ?? []).Concat(_airports.Near(at.Lat, at.Lon)).Distinct().Order(StringComparer.Ordinal)];
 
     private static readonly Regex Code = CodePattern();
     [GeneratedRegex(@"^[A-Z]{4}\z")]
@@ -370,7 +375,7 @@ public sealed partial class FlightSession
         PlanLooked(null, null);
         DropFiling();
         ForgetTold();
-        (_typed, _kept, _fromSim, _unsentReport) = ((_flight!.Id, from, to), null, null, null);
+        (_typed, _kept, _nearSim, _unsentReport) = ((_flight!.Id, from, to), null, null, null);
         (_stillConnected, _connectsYet, _flownOff) = (null, null, null);
         (_plan, _network, _rowsUnread, _readBackTriedAt, _readBackLogged) = (null, null, false, null, false);
         if (Tools.Online(scenario))
@@ -659,7 +664,7 @@ public sealed partial class FlightSession
                 break;
             case SimFlightLoaded l:
                 _presence.Loaded(l.IsMainMenu);
-                _fromSim = null;
+                _nearSim = null;
                 if (l.Initial) break;
                 _position = null;
                 Replaced(InterruptionCause.FlightReplaced, l.At);
@@ -909,7 +914,7 @@ public sealed partial class FlightSession
         {
             flight.Active = saveNow = true;
             // Another flight is under way: what was typed for the cancelled one, and where the aircraft stood, are stale.
-            (_kept, _fromSim) = (null, null);
+            (_kept, _nearSim) = (null, null);
         }
         if (!open)
         {
