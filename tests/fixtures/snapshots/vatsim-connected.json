@@ -489,11 +489,18 @@
           "windVariable": false,
           "windKt": 8,
           "gustKt": null,
+          "swingFromDeg": null,
+          "swingToDeg": null,
           "visibilityM": 10000,
           "visibilityOrMore": true,
+          "lowestM": null,
+          "lowestSide": null,
+          "runwayVisibility": [],
           "weather": [
             "-RA"
           ],
+          "noWeather": false,
+          "recent": [],
           "clouds": [
             {
               "cover": "FEW",
@@ -511,11 +518,21 @@
           "dewPointC": 4,
           "qnhHpa": 1012,
           "qnhInHg": null,
+          "windShear": [],
+          "windShearAll": false,
+          "noChange": false,
+          "trend": [],
+          "automatic": false,
+          "corrected": false,
+          "special": false,
+          "hasRemarks": false,
           "approaches": [
             "ILS"
           ],
           "transitionLevel": 70,
-          "unread": []
+          "notGiven": [],
+          "unread": [],
+          "moreUnread": false
         },
         "text": "XEXA INFORMATION C. 0950Z. EXPECT ILS APPROACH. RUNWAY IN USE 16. TRANSITION LEVEL 70. WIND 250 DEGREES 8 KNOTS. VISIBILITY 10 KILOMETERS OR MORE. LIGHT RAIN. CLOUDS FEW 1200 FEET. BROKEN 2500 FEET. TEMPERATURE 7. DEW POINT 4. QNH 1012.",
         "why": null,
@@ -533,11 +550,18 @@
           "windVariable": false,
           "windKt": 12,
           "gustKt": 22,
+          "swingFromDeg": null,
+          "swingToDeg": null,
           "visibilityM": 10000,
           "visibilityOrMore": true,
+          "lowestM": null,
+          "lowestSide": null,
+          "runwayVisibility": [],
           "weather": [
             "-SHRA"
           ],
+          "noWeather": false,
+          "recent": [],
           "clouds": [
             {
               "cover": "SCT",
@@ -555,11 +579,21 @@
           "dewPointC": 4,
           "qnhHpa": 1012,
           "qnhInHg": null,
+          "windShear": [],
+          "windShearAll": false,
+          "noChange": false,
+          "trend": [],
+          "automatic": false,
+          "corrected": false,
+          "special": false,
+          "hasRemarks": false,
           "approaches": [
             "ILS"
           ],
           "transitionLevel": null,
-          "unread": []
+          "notGiven": [],
+          "unread": [],
+          "moreUnread": false
         },
         "text": "XEXB INFORMATION K. 0950Z. LANDING RUNWAY 34. ILS RWY 34. 22012G22KT 9999 -SHRA SCT018CB BKN030 07/04 Q1012.",
         "why": null,
