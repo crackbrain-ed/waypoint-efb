@@ -28,17 +28,19 @@ public sealed class FakeBookingPages(string folder, string mode, Func<DateTimeOf
         "jumpseat-none", "jumpseat-two", "jumpseat-slow", "jumpseat-charge", "jumpseat-field", "jumpseat-submits", "jumpseat-booked",
         "jumpseat-no-button", "jumpseat-there", "jumpseat-silent", "jumpseat-refused", "jumpseat-lost", "jumpseat-no-from", "jumpseat-airline",
         // The pilot's airlines on the choice page, as seen on 20 December 2026.
-        "airlines", "one-airline", "airlines-unreadable", "airlines-open-booking", "airline-changed", "airlines-silent"];
+        "airlines", "one-airline", "airlines-unreadable", "airlines-open-booking", "airline-changed", "airlines-silent",
+        // The pick lands on the page that says the airline was changed, as it may in a window that was open at another airline.
+        "airlines-changed-after-pick"];
 
     /// <summary>The invented airlines of the choice page: id, name, code and the pilot's username there.</summary>
     private static readonly (string Id, string Name, string Prefix, string Pilot)[] Airlines =
         [("901", "Example Air", "XEXA", "EXA0000"), ("902", "Sample Air", "XEXB", "EXB0001")];
 
     /// <summary>The choice page shows the pilot's airlines as cards.</summary>
-    private bool Cards => mode is "airlines" or "one-airline" or "airlines-unreadable" or "airlines-open-booking" or "airline-changed" or "airlines-silent";
+    private bool Cards => mode is "airlines" or "one-airline" or "airlines-unreadable" or "airlines-open-booking" or "airline-changed" or "airlines-silent" or "airlines-changed-after-pick";
 
     private bool OpenBooking => mode is "open-booking" or "airlines-open-booking";
-    private int _changed;
+    private int _changed, _back;
 
     private const string Center = "/phoenix/flight-center";
     private const string Number = "778899";
@@ -71,6 +73,9 @@ public sealed class FakeBookingPages(string folder, string mode, Func<DateTimeOf
 
     /// <summary>How often a booking was submitted.</summary>
     public int Created => Volatile.Read(ref _created);
+
+    /// <summary>How often "Take me back to Phoenix" on the changed page was pressed.</summary>
+    public int TakeMeBack => Volatile.Read(ref _back);
 
     /// <summary>How often a jumpseat was submitted.</summary>
     public int Jumpseats => Volatile.Read(ref _jumpseats);
@@ -123,7 +128,17 @@ public sealed class FakeBookingPages(string folder, string mode, Func<DateTimeOf
             web.MapGet("/sign-in", (HttpContext c) => Page(c, "sign-in.html", ("{action}", "/sign-in")));
             web.MapGet("/select", (HttpContext c) => Cards ? Choice(c) : Page(c, "choose.html", ("{action}", "/select")));
             web.MapGet("/phoenix", (HttpContext c) => Page(c, "phoenix.html"));
-            web.MapGet("/phoenix/airline-changed", (HttpContext c) => Page(c, "airline-changed.html"));
+            web.MapGet("/phoenix/airline-changed", (HttpContext c) => Page(c, "airline-changed.html", """
+                document.getElementById('take-me-back').addEventListener('click', function () {
+                  fetch('/take-me-back', { method: 'POST', keepalive: true }).then(function () { location.href = '/phoenix'; });
+                });
+                """));
+            // Its one button: told apart from every other press.
+            web.MapPost("/take-me-back", () =>
+            {
+                Interlocked.Increment(ref _back);
+                return Results.NoContent();
+            });
             // The form asks for a sign-in once: the session ran out on the way.
             web.MapGet(Center + "/dispatch/{id}/{route}", (HttpContext c) =>
                 mode == "signed-out-later" && !_signedIn ? Results.Redirect("/sign-in") : Form(c, ""));
@@ -318,11 +333,12 @@ public sealed class FakeBookingPages(string folder, string mode, Func<DateTimeOf
         }
         var script = $$"""
             var silent = {{(mode == "airlines-silent" ? "true" : "false")}};
+            var after = '{{(mode == "airlines-changed-after-pick" ? "/phoenix/airline-changed" : "/phoenix")}}';
             document.querySelectorAll('[wire\\:click]').forEach(function (el) {
               el.addEventListener('click', function () {
                 if (silent) return;
                 var id = el.getAttribute('wire:click').match(/^login\((\w+)/)[1];
-                fetch('/select?airline=' + id, { method: 'POST' }).then(function () { location.href = '/phoenix'; });
+                fetch('/select?airline=' + id, { method: 'POST' }).then(function () { location.href = after; });
               });
             });
             """;

@@ -36,6 +36,10 @@ public sealed class AirlinePickScriptTests
 
     private static readonly string Example = Card("901", "Example Air", "XEXA", "EXA0000"), Sample = Card("902", "Sample Air", "XEXB", "EXB0001");
 
+    /// <summary>The star comes before the login button in this card.</summary>
+    private static readonly string StarFirst = Card("902", "Sample Air", "XEXB", "EXB0001",
+        pick: "<button type=\"button\" data-star-action=\"toggle\" data-pilot-id=\"9020\">Star</button><button type=\"button\" wire:click=\"login(902, 'phoenix')\">EXB0001</button>");
+
     private const string Partners = """
         <h2>Virtual Airline Partnerships</h2>
         <div><h5>Invented Partner One</h5><a href="/register/xpa">Register</a></div>
@@ -122,7 +126,7 @@ public sealed class AirlinePickScriptTests
     public async Task The_pick_presses_only_the_login_button_of_the_card_with_that_id()
     {
         await using var browser = await Browser.Start();
-        browser.Show(Pages[0].Html);
+        browser.Show(Page(Example, StarFirst));
         var look = await browser.Look();
         var cards = look.Airlines!;
         Assert.Equal(["901", "902"], cards.Select(c => c.Id));

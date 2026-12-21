@@ -360,7 +360,12 @@ public sealed class BookingWholeWayTests
         var changed = await http.GetStringAsync("/phoenix/airline-changed");
         Assert.Contains("<title>Virtual Airline Changed</title>", changed);
         Assert.Contains("You have changed Virtual Airlines", changed);
-        Assert.Contains(">Take me back to Phoenix</button>", changed);
+        Assert.Contains("id=\"take-me-back\">Take me back to Phoenix</button>", changed);
+        // Its button has a handler of its own that tells the press apart.
+        Assert.Contains("fetch('/take-me-back'", changed);
+        Assert.Equal(0, pages.TakeMeBack);
+        using (await http.PostAsync("/take-me-back", null)) { }
+        Assert.Equal(1, pages.TakeMeBack);
         using var then = await http.GetAsync("/phoenix/flight-center/routes");
         Assert.Equal(HttpStatusCode.OK, then.StatusCode);
     }

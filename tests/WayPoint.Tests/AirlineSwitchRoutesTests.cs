@@ -186,7 +186,14 @@ public sealed class AirlineSwitchRoutesTests
         var said = host.Log.Append(await host.Http.GetStringAsync("/api/state")).Append(await host.Http.GetStringAsync("/api/airline/lists")).ToList();
         Assert.DoesNotContain(said, t => Usernames.Any(t.Contains) || t.Contains("Personname"));
         Assert.DoesNotContain(host.Log, l => l.Contains("Example Air") || l.Contains("Sample Air") || l.Contains("XEXB"));
-        foreach (var file in Directory.GetFiles(host.DataFolder, "*", SearchOption.TopDirectoryOnly))
+        // Every file wayPoint writes, in every folder. Not the hidden window's browser profile: the browser itself caches there the
+        // site's pages, whose header shows the username as any browser's cache would; wayPoint writes nothing into it.
+        // It is the folder of that name, wherever the program keeps it (the replay keeps its own under replay).
+        var profile = Path.DirectorySeparatorChar + WayPoint.App.WebViewPageHost.ProfileName + Path.DirectorySeparatorChar;
+        var files = Directory.GetFiles(host.DataFolder, "*", SearchOption.AllDirectories)
+            .Where(f => !f[host.DataFolder.Length..].Contains(profile, StringComparison.OrdinalIgnoreCase)).ToList();
+        Assert.NotEmpty(files);
+        foreach (var file in files)
         {
             using var open = new FileStream(file, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete);
             var text = new StreamReader(open, System.Text.Encoding.Latin1).ReadToEnd();
@@ -255,7 +262,25 @@ public sealed class AirlineSwitchRoutesTests
         // The changed page was left for the route list: the flights and the airlines are read.
         Assert.Equal((2, "Example Air"), (view.GetProperty("flights").GetArrayLength(), Airline(view).GetProperty("name").GetString()));
         Assert.Empty(host.FakeBooking.Presses);
+        Assert.Equal(0, host.FakeBooking.TakeMeBack);
         Assert.Contains(host.Log, l => l == "airline lists: changed elsewhere");
+    }
+
+    [RuntimeFact]
+    public async Task A_pick_that_lands_on_the_changed_page_goes_on_to_the_routes_and_is_done()
+    {
+        using var ui = new UiThread();
+        using var folder = new BrowserFolder();
+        await using var host = await Host.Start(new PumpedSource(), folder: folder.Folder, post: ui.Post, bookPage: "airlines-changed-after-pick", booksForMe: true);
+        await ReadAll(host);
+        Assert.Equal(HttpStatusCode.Accepted, (await Switch(host)).Item1);
+        var view = await Until(host, v => SwitchAt(v) == "done" && At(v) == "ready");
+        Assert.Equal("Sample Air", Airline(view).GetProperty("name").GetString());
+        // One press, on the card; the changed page was left for the route list and its button never pressed.
+        Assert.Equal(["EXB0001"], host.FakeBooking.Presses);
+        Assert.Equal(0, host.FakeBooking.TakeMeBack);
+        Assert.Contains(host.Log, l => l == "airline switch: Done");
+        await NothingPersonal(host);
     }
 
     [RuntimeTheory]
