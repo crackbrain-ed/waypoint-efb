@@ -51,6 +51,52 @@ public sealed class CoreValuesTests : IDisposable
     }
 
     [Fact]
+    public void A_flight_begun_by_an_engine_start_on_the_stand_forgets_the_1()
+    {
+        _rig.Connect();
+        Autopilot(true);
+        Autopilot(false);
+        _rig.Parked().Taxi().Climb();
+        var lon = _rig.T * 0.001 - 25;
+        _rig.Land(lon);
+        var ended = _rig.Id;
+        Assert.Equal(WayPoint.Core.Stages.FlightStage.OnStand, _rig.Now.Stage.Id);
+        // Still the flight that read the 1: a 0 is "off".
+        _rig.Run(2, _ => Ground(lon: lon) with { AutopilotMaster = false });
+        Assert.Equal(false, V("autopilot").Value);
+        // No load: an engine starts on the stand and the next flight begins.
+        _rig.Run(3, _ => Ground(0, true, lon: lon) with { AutopilotMaster = false });
+        Assert.NotEqual(ended, _rig.Id);
+        Assert.Equal((null, ValueState.Unavailable, "notDriven"), Of(V("autopilot")));
+    }
+
+    [Fact]
+    public void A_reconnect_alone_forgets_the_1()
+    {
+        _rig.Connect();
+        Autopilot(true);
+        Autopilot(false);
+        Assert.Equal(false, V("autopilot").Value);
+        // A second "connected" without a close: only the link is cleared.
+        _rig.Send(at => new SimConnected(at, "MSFS 2024"));
+        Autopilot(false);
+        Assert.Equal((null, ValueState.Unavailable, "notDriven"), Of(V("autopilot")));
+    }
+
+    [Theory]
+    [InlineData("ATCCOM.AC_MODEL_A320.0.text")]
+    [InlineData("ATCCOM.AC_MODEL A320.0.text")]
+    public void Both_forms_of_the_wrapped_model_give_the_A320_flap_names(string model)
+    {
+        Assert.Equal("A320", AircraftText.AircraftType(model).Value);
+        _rig.Connect();
+        Run(2, s => s with { FlapsIndex = 2, AtcModel = model });
+        Assert.Equal("1+F", V("flapName").Value);
+        Run(2, s => s with { FlapsIndex = 5, AtcModel = model });
+        Assert.Equal("FULL", V("flapName").Value);
+    }
+
+    [Fact]
     public void Without_the_sim_every_new_value_says_so()
     {
         foreach (var key in new[] { "mach", "flaps", "flapPositions", "flapName", "autopilot" })
