@@ -56,7 +56,9 @@ internal sealed class Tooling
     public NotingCloser Closer { get; } = new();
     public SaidReport Pegasus { get; } = new();
     public ManualClock Clock { get; } = new();
-    public ClosingParts Parts => new(Watch, Closer, new FixedProgramDetector().Executable, Pegasus, Clock);
+    /// <summary>The closing rounds told before anything was asked.</summary>
+    public List<int> Rounds { get; } = [];
+    public ClosingParts Parts => new(Watch, Closer, new FixedProgramDetector().Executable, Pegasus, Clock, r => { lock (Rounds) Rounds.Add(r); });
 }
 
 public sealed class ClosingHostTests
@@ -234,6 +236,25 @@ public sealed class ClosingHostTests
         foreach (var text in new[] { state, setup, sent }.Concat(host.Log))
             Assert.DoesNotContain("ExampleTools", text);
         Assert.Contains(host.Log, line => line == "activeSky is left open: OtherPlace.");
+    }
+
+    [Fact]
+    public async Task A_declined_app_is_named_on_the_page()
+    {
+        var tools = new Tooling();
+        tools.Closer.Answer = tool => tool == ToolId.ActiveSky ? new(CloseResult.LeftOpen, LeftOpen.Declined) : new(CloseResult.Closed);
+        await using var host = await Host.Start(new QuietSource(), closing: tools.Parts);
+        await On(host);
+        await Gone(host, tools);
+        var round = (await Closing(host))!.Value.GetProperty("round").GetInt32();
+        await Countdown(host, tools);
+        var closing = (await Closing(host))!.Value;
+        Assert.Equal("left", closing.GetProperty("state").GetString());
+        Assert.Equal(["activeSky:declined"], closing.GetProperty("tools").EnumerateArray()
+            .Select(t => $"{t.GetProperty("id").GetString()}:{t.GetProperty("why").GetString()}"));
+        Assert.Contains(host.Log, line => line == "activeSky is left open: Declined.");
+        // The round was told once, before its tools were asked.
+        Assert.Equal([round], tools.Rounds);
     }
 
     [Fact]

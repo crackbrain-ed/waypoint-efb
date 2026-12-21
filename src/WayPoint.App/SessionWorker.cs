@@ -77,8 +77,10 @@ public sealed record ProfilesView(string State, IReadOnlyList<ProfileChoice> Lis
 
 /// <param name="Executable">The only program file of a tool that may be asked, or null.</param>
 /// <param name="Clock">Real time, never the replay's: the 30 s are the pilot's.</param>
+/// <param name="NewRound">Told the closing round before its tools and apps are asked: Windows' question is asked once per round.</param>
 public sealed record ClosingParts(
-    IProgramWatch Watch, IToolCloser Closer, Func<ToolId, string?> Executable, WayPoint.Core.Pegasus.IPegasusReport Pegasus, TimeProvider Clock);
+    IProgramWatch Watch, IToolCloser Closer, Func<ToolId, string?> Executable, WayPoint.Core.Pegasus.IPegasusReport Pegasus, TimeProvider Clock,
+    Action<int>? NewRound = null);
 
 /// <summary>The only caller of the session: signals, the 1 s tick and commands go through one channel.</summary>
 public sealed partial class SessionWorker : IAsyncDisposable, ISessionCommands
@@ -261,6 +263,7 @@ public sealed partial class SessionWorker : IAsyncDisposable, ISessionCommands
             _busyApps.UnionWith(askApps.Select(a => a.Id));
             return (ask, askApps, _closing.View()?.Round ?? 0);
         });
+        if (ask.Count > 0 || askApps.Count > 0) parts.NewRound?.Invoke(round);
         foreach (var tool in ask) _closes.Add(Task.Run(() => Close(parts, tool, round)));
         foreach (var (id, run) in askApps) _closes.Add(Task.Run(() => CloseApp(id, run, round)));
     }

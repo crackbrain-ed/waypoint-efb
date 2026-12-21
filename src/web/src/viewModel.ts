@@ -255,6 +255,7 @@ export const leftOpenReasons: Record<LeftOpen, string> = {
   cantRead: "wayPoint can't read it; it may run as administrator",
   refused: "Windows didn't let wayPoint ask it; it may run as administrator",
   cantTell: "can't tell if it is running",
+  declined: "runs as administrator, and Windows' question wasn't answered with yes",
 };
 export const leftOpenReason = (why: LeftOpen | null) => leftOpenReasons[why ?? 'cantTell'] ?? leftOpenReasons.cantTell;
 
