@@ -31,6 +31,8 @@ public sealed record Services(
     public Action<DateTimeOffset>? VatsimStarted { get; init; }
     /// <summary>Brings Pegasus's window forward or starts it.</summary>
     public IAppFront? Front { get; init; }
+    /// <summary>Told each closing round, so Windows' question for programs that run as administrator is asked once per round.</summary>
+    public Action<int>? ClosingRound { get; init; }
 
     /// <summary>Flightradar24, official API only: the fixture fake on a fake run, the real client only on a real sim.</summary>
     public required IFr24Source Fr24 { get; init; }
@@ -229,7 +231,8 @@ public sealed record Services(
         var gated = new OutsidePages(real, calls, TimeProvider.System);
         var checks = Checks(gated, () => PlanSite.SimBrief, site => site, () => FilingAddress.Site, log);
         var network = new HttpVatsimSource(calls.Client(), version);
-        var closer = new WindowsToolCloser(o.Sim, Tools.ProcessName, ClosingRules.AnswerWait, TimeProvider.System);
+        var elevated = new WindowsElevatedClose(o.Sim, log);
+        var closer = new WindowsToolCloser(o.Sim, Tools.ProcessName, ClosingRules.AnswerWait, TimeProvider.System, elevated);
         var starter = new WindowsToolStarter(o.Sim, Tools.ProcessName, detector.Executable, new WindowsSimStart(o.Sim));
         var sources = new WindowsAppSources(o.Sim);
         return new(
@@ -253,6 +256,7 @@ public sealed record Services(
             AdsbLol = new HttpAdsbLolSource(calls.Client(), version),
             History = network,
             Front = new WindowsAppFront(Tools.ProcessName, starter),
+            ClosingRound = elevated.NewRound,
             Apps = new(sources, sources, processes, starter, closer, new WindowsAppPicker(o.Sim, post), processes, TimeProvider.System),
             VPilot = new VPilotPipe(log),
             PluginFolder = new VPilotPluginFolder(o.Sim, Path.Combine(AppContext.BaseDirectory, "vpilot-plugin", VPilotPluginFolder.FileName),

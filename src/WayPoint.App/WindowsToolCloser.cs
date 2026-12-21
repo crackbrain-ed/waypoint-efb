@@ -12,12 +12,14 @@ public enum PostOutcome { Posted, Refused, Gone }
 
 /// <summary>The calls a test stands in for.</summary>
 /// <param name="ProcessOf">The id of the process a window belongs to; 0 for a window that is gone.</param>
+/// <param name="Higher">Whether the process runs above wayPoint's own level; null when unreadable.</param>
 internal sealed record WindowCalls(
-    Func<SafeProcessHandle, string?> PathOf, Func<nint, PostOutcome> Post, Func<nint, int> ProcessOf);
+    Func<SafeProcessHandle, string?> PathOf, Func<nint, PostOutcome> Post, Func<nint, int> ProcessOf, Func<SafeProcessHandle, bool?> Higher);
 
 /// <summary>
 /// Asks a tool's windows to close, as pressing X does. It ends no process, types nothing and answers no question: a
-/// tool that stays open is left open with the reason. The only file with the window calls.
+/// tool that stays open is left open with the reason. The only file with the window calls. A tool that runs as
+/// administrator, whose close Windows refused, is handed to Windows' own close, which Windows asks the pilot about.
 /// </summary>
 public sealed class WindowsToolCloser : IToolCloser, IAppCloser
 {
@@ -29,19 +31,22 @@ public sealed class WindowsToolCloser : IToolCloser, IAppCloser
     private readonly TimeSpan _answerWait;
     private readonly TimeProvider _clock;
     private readonly WindowCalls _calls;
+    private readonly WindowsElevatedClose? _elevated;
 
-    public WindowsToolCloser(SimSourceKind kind, Func<ToolId, string?> processName, TimeSpan answerWait, TimeProvider clock)
-        : this(kind, processName, answerWait, clock, null) { }
+    public WindowsToolCloser(SimSourceKind kind, Func<ToolId, string?> processName, TimeSpan answerWait, TimeProvider clock,
+        WindowsElevatedClose elevated)
+        : this(kind, processName, answerWait, clock, null, elevated) { }
 
+    /// <param name="elevated">Windows' own close for a tool that runs as administrator; without it such a tool is left open.</param>
     internal WindowsToolCloser(SimSourceKind kind, Func<ToolId, string?> processName, TimeSpan answerWait, TimeProvider clock,
-        WindowCalls? calls)
+        WindowCalls? calls, WindowsElevatedClose? elevated = null)
     {
         if (kind != SimSourceKind.Real) throw new InvalidOperationException("Only a real run may ask a program to close.");
-        (_processName, _answerWait, _clock) = (processName, answerWait, clock);
+        (_processName, _answerWait, _clock, _elevated) = (processName, answerWait, clock, elevated);
         _calls = calls ?? RealCalls;
     }
 
-    internal static WindowCalls RealCalls { get; } = new(ToolProcess.PathOf, Send, ToolProcess.ProcessOf);
+    internal static WindowCalls RealCalls { get; } = new(ToolProcess.PathOf, Send, ToolProcess.ProcessOf, ToolProcess.Higher);
 
     public async Task<ToolClosed> CloseAsync(ToolId tool, string? executable, CancellationToken ct)
     {
@@ -106,7 +111,18 @@ public sealed class WindowsToolCloser : IToolCloser, IAppCloser
                 if (_calls.ProcessOf(window) == process.Id && _calls.Post(window) == PostOutcome.Refused)
                     why = LeftOpen.Refused;
         }
+        // Refused, and not at wayPoint's own level: Windows itself may ask it, once the pilot says yes to Windows.
+        if (why == LeftOpen.Refused && _elevated is not null && _calls.Higher(handle) != false)
+        {
+            why = await _elevated.AskAsync(handle, process.Id, ct) switch
+            {
+                ElevatedAnswer.Asked => null,
+                ElevatedAnswer.Declined => LeftOpen.Declined,
+                _ => LeftOpen.Refused,
+            };
+        }
 
+        // From the answer to Windows' question on, never while the pilot reads it.
         var from = _clock.GetTimestamp();
         while (!ToolProcess.Ended(handle))
         {

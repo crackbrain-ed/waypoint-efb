@@ -5,7 +5,7 @@ namespace WayPoint.Core.Closing;
 public enum CloseResult { NotRunning, Closed, LeftOpen }
 
 /// <summary>Why a tool stayed open.</summary>
-public enum LeftOpen { StillOpen, NoWindow, Asking, OtherPlace, NoPath, CantRead, Refused, CantTell }
+public enum LeftOpen { StillOpen, NoWindow, Asking, OtherPlace, NoPath, CantRead, Refused, CantTell, Declined }
 
 public sealed record ToolClosed(CloseResult Result, LeftOpen? Why = null);
 

@@ -883,7 +883,7 @@ export interface Snapshot {
 export interface PegasusCountdown { flightId: string; step: 'continue' | 'refresh' | 'next' | 'start' | 'complete' | 'submit'; round: number; secondsLeft: number }
 
 export type LeftOpen = 'notReported' | 'reportUnproven' | 'pegasusCantTell' | 'stillOpen' | 'noWindow' | 'asking' | 'otherPlace' | 'noPath'
-  | 'cantRead' | 'refused' | 'cantTell';
+  | 'cantRead' | 'refused' | 'cantTell' | 'declined';
 
 export interface ClosingView {
   state: 'countdown' | 'held' | 'closing' | 'left' | 'flightCantTell';
