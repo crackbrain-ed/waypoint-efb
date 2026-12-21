@@ -86,16 +86,16 @@ export const ranBefore = (t: StartingTool) => !t.why || t.why === 'gone';
 /** One with start options may have ended since, its work done: wayPoint says only that it was started. */
 export const upWords = (t: StartingTool) => (t.hasOptions ? 'Started' : 'Running');
 
-export interface RowSays { icon: string; status: 'ok' | 'starting' | 'waiting' | 'failed' | 'unknown' | 'stopped'; words: string }
+export interface RowSays { icon: string | null; status: 'ok' | 'starting' | 'waiting' | 'failed' | 'unknown' | 'stopped'; words: string }
 
-/** A program's row on the ticket: the mark on its left and the word on its right. `sim` is how far MSFS itself is. */
+/** A program's row on the ticket: the mark on its left and the word on its right. One that runs is the word alone. `sim` is how far MSFS itself is. */
 export function rowSays(run: Starting, at: number, sim: 'loading' | 'notReady' | 'closed' | null = null): RowSays {
   const t = run.tools[at];
   if (t.id === 'msfs2024' && sim === 'closed') return { icon: 'stopped', status: 'stopped', words: 'Closed' };
   if (t.id === 'msfs2024' && sim) return { icon: 'loader', status: 'starting', words: 'Loading, not ready yet' };
   switch (t.state) {
-    case 'running': return { icon: 'ok', status: 'ok', words: upWords(t) };
-    case 'wasRunning': return { icon: 'ok', status: 'ok', words: 'Already running' };
+    case 'running': return { icon: null, status: 'ok', words: upWords(t) };
+    case 'wasRunning': return { icon: null, status: 'ok', words: 'Already running' };
     case 'starting': return { icon: 'loader', status: 'starting', words: 'Starting' };
     case 'withSim': return { icon: 'hourglass', status: 'waiting', words: 'Starts with the sim' };
     case 'didntStart': return { icon: 'failed', status: 'failed', words: ["Didn't start", whyNot[t.why ?? '']].filter(Boolean).join(': ') };

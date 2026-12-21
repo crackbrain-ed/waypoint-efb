@@ -164,7 +164,7 @@ export function FlightScreen({ snapshot, lost, answer, cancel, onDebrief, plan, 
     } catch {
       return;
     }
-    showToast({ title: 'Copied', body: text, icon: 'ok' });
+    showToast({ title: 'Copied', body: text });
   };
   const copy = () => copyText(lastPosition(snapshot!)!);
 

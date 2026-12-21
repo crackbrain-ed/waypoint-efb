@@ -51,7 +51,7 @@ function LineState({ line, session, last4 }: { line: FlowLine; session?: Session
   }
   return (
     <Status reads={words === sessionWords.checking} as="span" className="wp-flow-step__state"
-      icon={line.state === 'missing' ? 'mismatch' : line.state === 'notSetUp' ? 'needs-you' : 'ok'}>{words}</Status>
+      icon={line.state === 'missing' ? 'mismatch' : line.state === 'notSetUp' ? 'needs-you' : null}>{words}</Status>
   );
 }
 

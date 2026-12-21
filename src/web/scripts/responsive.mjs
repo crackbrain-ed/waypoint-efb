@@ -1,7 +1,7 @@
 // The responsive check: every screen and sheet of the page at seven widths, in headless Edge, against the fake core.
 // It fails on a page or a card that scrolls sideways, anything drawn past the window's edge, controls drawn over each
 // other, text that wraps one word per line, and, on a phone, a control lower than 44 px. It also fails on a check mark
-// with the word "Done" beside it (1.0.11, N2.4: one status, said once).
+// with a word beside it that says the same, as "Done" or "Saved" (1.0.11, N2.4 and N2b.2: one status, said once).
 //
 //   npm run test:responsive                       starts the built program on the example flight and checks everything
 //   npm run test:responsive -- --url http://127.0.0.1:9642   checks a program that already runs (first run done)

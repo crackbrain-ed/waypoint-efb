@@ -330,7 +330,7 @@ export function DebriefScreen({ id, snapshot, lost, load, done, onClose, flyOn, 
           <p className="wp-action-bar__next">
             {debrief && (
               <>
-                <span className="wp-action-bar__icon"><Icon name={unsent ? 'needs-you' : 'ok'} /></span>
+                {unsent && <span className="wp-action-bar__icon"><Icon name="needs-you" /></span>}
                 <span className="wp-action-bar__text">
                   {unsent ? 'The report was not seen as sent. Send it in Pegasus first.' : 'The flight is saved.'}
                   {leaves && ` Fly on from here also disconnects ${leaves} from VATSIM.`}

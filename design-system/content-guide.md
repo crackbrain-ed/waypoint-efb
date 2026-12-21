@@ -117,7 +117,7 @@ Every figure has a value, a source and an age (product rule "Data responsibility
 
 ## 7. Status words
 
-Colours follow the tokens: green means ok only, violet means needs you, amber means doesn't match (and a field problem the pilot can fix), red means a failed launcher step or script and nothing else, grey is neutral. Every status also has an icon and a word; colour is never the only signal. A check mark is the word "done": beside a check there is no "Done", and one state gets one mark; a word stays beside a check only when it says more (Booked, Plan read, Found, a time). Where the word goes, the mark carries "Done" for a screen reader (hidden text or the picture's spoken name), so no state is left to colour or shape alone. Times are written 19:40Z, capital Z, without seconds.
+Colours follow the tokens: green means ok only, violet means needs you, amber means doesn't match (and a field problem the pilot can fix), red means a failed launcher step or script and nothing else, grey is neutral. Every status has a word or a mark, and one that needs the pilot, waits or failed has both; colour is never the only signal. **A word or a check, never both:** a status word (Saved, Found, Signed in, Running, Tracking, Dispatched, Copied) stands without a check, ok icon or tick. A list of steps or asks keeps its check, in the place of the step's number or marker: beside it there is no "Done", only what says more (Booked, Plan read, a time), and the mark carries "Done" for a screen reader (hidden text or the picture's spoken name). Times are written 19:40Z, capital Z, without seconds.
 
 | Status | Colour | Pill | Second line or action | Never say |
 |---|---|---|---|---|
@@ -454,7 +454,7 @@ Never a benefit line on a connected tool, and never more than one per tool.
 ## 18. Icons
 
 - Every tool has one tinted tile (`wp-icon-tile`, `data-tint`) used everywhere it appears. An app with a drawing in `app-icons/` shows that outline drawing instead, without a tile (owner statement 53). The tint is identity, never status: MSFS slate · Fenix A320 azure · Navigraph Charts azure · GSX sand · Any2GSX copper · vPilot indigo · vAMSYS Pegasus rose · vAMSYS plum · Active Sky cyan · SimBrief olive · VATSIM data teal. wayPoint's own things (recorder, flows) use the untinted tile.
-- Status keeps its own icon and word beside the name ("(ok) Running · since 19:14Z").
+- Status keeps its own word beside the name, with an icon only where the icon says more (section 7) ("Running · since 19:14Z").
 - Now card titles, instrument tiles, comparison checks and card titles start with an icon (`wp-icon-label`). The icon repeats the word; it never replaces it.
 - Instrument tiles use the same icon for the same value on every screen: Off blocks `off-blocks` (a wheel and chock), Vertical speed `vertical-speed`, Last position `map-pin`. A recorder that was interrupted uses `paused`.
 - Stage pictograms are only for stages, and never a real vendor logo. Only outline drawings based on logos are stored in this repository, never a vendor's own picture.
@@ -654,7 +654,7 @@ Source: product-spec 8 and 9, work-order items C8, E1 to E6, G1. The voice is sp
 | seed.before | Insights before the first flight | Title, body, button, preview | Start with the flying you have already done · VATSIM publishes your past sessions. wayPoint can bring them in for hours, airports and the calendar. They are marked imported and never used for landing or fuel notes. · Bring in my VATSIM history · Preview: what VATSIM has | The page's one primary button. Uses the VATSIM ID already in the VATSIM connection; nothing is asked here |
 | seed.after | After the import | Title and body | Your VATSIM history is in · Brought in at {18:04Z}. It counts for hours, airports and the calendar, and is marked imported everywhere. It is never used for landing or fuel notes. | |
 | imported.row | A logbook row from another source | Label and cells | Imported from VATSIM · {1 h 34 min} online · – | Landing is a dash, "not recorded"; no score |
-| state.data | Everywhere | State words, exactly these | Live · Plan · Computed · Stale · Not known · Checking · Matches · Doesn't match · Accepted · Saved at pushback · In another tool · Running · Starting · Didn't start · Optional · Ask open · Ask seen · Ask done · Ask skipped · Imported | Spec 9. Always an icon and the word |
+| state.data | Everywhere | State words, exactly these | Live · Plan · Computed · Stale · Not known · Checking · Matches · Doesn't match · Accepted · Saved at pushback · In another tool · Running · Starting · Didn't start · Optional · Ask open · Ask seen · Ask done · Ask skipped · Imported | Spec 9. Always the word; an icon beside it except a check (section 7) |
 | state.screen | Everywhere | Screen states | First run · Empty · Loading · Ready · Needs the pilot · Sim silent · Interrupted · Service not answering · Read only · No plan | Spec 9 |
 | state.service | A source didn't answer | Title, line, button | {VATSIM} didn't answer · Your history could not be read at {18:02Z}. Your own logbook is all here; nothing is lost. · Try again | Neutral, never red |
 | state.simoff | Insights with the sim off | InlineNote | MSFS is off. Everything here comes from your own logbook and is complete. | |
