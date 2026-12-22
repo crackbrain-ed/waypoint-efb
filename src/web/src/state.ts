@@ -157,7 +157,7 @@ export interface FlightWords { landing: string | null; stable: string | null; ti
 export type Reason =
   | 'noRunwayData' | 'noTouchdown' | 'touchdownUnseen' | 'notRecorded' | 'neverMoved' | 'noGlideSlope' | 'needleAtStop' | 'gap' | 'simRate'
   | 'slew' | 'beganBelow' | 'windowShort' | 'noPlan' | 'noPlanTimes' | 'noPlanWind' | 'noWind' | 'noTakeOff' | 'noTops' | 'online'
-  | 'noSchedule' | 'noTimes' | 'goAroundTime' | 'fuelUnproven' | 'unreadable';
+  | 'noSchedule' | 'noTimes' | 'goAroundTime' | 'fuelUnproven' | 'unreadable' | 'planUnread';
 export type PartId = 'stable' | 'rate' | 'attitude' | 'aiming' | 'centreline' | 'plan' | 'airTime' | 'onTime' | 'fuel';
 export type CheckId = 'speed' | 'sink' | 'sinkSteady' | 'flaps' | 'gear' | 'path';
 /** What a counted part could not look at. */

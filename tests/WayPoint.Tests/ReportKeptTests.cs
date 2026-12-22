@@ -1,3 +1,4 @@
+using WayPoint.Core.Plugins;
 using WayPoint.Tests.Plugins;
 using WayPoint.Core.Pegasus;
 using WayPoint.Core.Plans;
@@ -42,7 +43,9 @@ public sealed class ReportKeptTests : IDisposable
     private string Kept => Path.Combine(_folder.Path, ReportKeeperFile.FileName);
 
     private FlightSession Open(IFlightStore store) => new(new FlightRecorder(store), new StageRules(), new SessionRules(), SimSourceKind.Real,
-        () => _setup, null, new ReportKeeperFile(_folder.Path, _log.Add), _clock, plugins: SimBriefPlugged.Quiet);
+        () => _setup, null, new ReportKeeperFile(_folder.Path, _log.Add), _clock, plugins: _plugins);
+
+    private PluginRegistry _plugins = SimBriefPlugged.Quiet;
 
     private void Restart(TimeSpan later = default)
     {
@@ -184,6 +187,21 @@ public sealed class ReportKeptTests : IDisposable
         // Finishing without it leaves the reminder, as before a restart.
         Assert.Equal(CommandResult.Ok, _session.Done(id, At(_now), without: true));
         Assert.Equal(id, Snap().UnsentReportFlight);
+    }
+
+    /// <summary>Whether the ask still stands is not known before the plan is read, so the flight is not let go.</summary>
+    [Fact]
+    public void After_a_restart_without_the_planner_the_flight_is_held_for_its_report()
+    {
+        var id = Fly();
+        _plugins = PluginRegistry.Start([], _ => { });
+        Restart();
+        Assert.Equal((id, false), (Snap().Flight!.Id, Snap().Flight!.Report!.CanSend));
+        Assert.Null(Snap().Flight!.Plan);
+        Assert.True(File.Exists(Kept));
+        _plugins = SimBriefPlugged.Quiet;
+        Restart();
+        Assert.Equal(new ReportView(false, true, true), Snap().Flight!.Report);
     }
 
     [Fact]

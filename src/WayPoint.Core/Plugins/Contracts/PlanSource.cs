@@ -52,7 +52,7 @@ public sealed record PlanFix(string Ident, double Lat, double Lon, double? Altit
 /// </summary>
 /// <param name="Id">The plan's own id, a text.</param>
 /// <param name="Tag">What wayPoint gave along when the plan was made; null when it has none.</param>
-/// <param name="Document">The plan as the source gave it. It is kept with the flight and handed to <see cref="IPlanSource.KeptAsync"/> later.</param>
+/// <param name="Document">The plan as the source gave it. It is kept with the flight and handed to <see cref="IReadsKeptPlans.KeptAsync"/> later.</param>
 public sealed record SourcePlan(string Id, string? Tag, DateTimeOffset MadeAt, PlanAirport From, PlanAirport To, string Document)
 {
     public string? Alternate { get; init; }
@@ -89,8 +89,18 @@ public sealed record PlanFound(SourcePlan? Plan, bool PilotKnown = true);
 /// <param name="AircraftType">The type it stands under at the source; not always the ICAO type.</param>
 public sealed record PlanAirframe(string Key, string Name, string AircraftType, string? IcaoType);
 
+/// <summary>
+/// Reads the plan kept with a flight, long after it was made. A contract of its own: what goes wrong while plans are fetched says
+/// nothing about the ones that are here, so it is judged apart.
+/// </summary>
+public interface IReadsKeptPlans : IContract
+{
+    /// <summary>From its <see cref="SourcePlan.Document"/>. Nothing is asked outside. A document that is no plan is <see cref="Answer.Unreadable"/>; "can't tell" is asked again later.</summary>
+    Task<Answer<SourcePlan>> KeptAsync(string document, CancellationToken ct) => Answer.NoneAsync<SourcePlan>();
+}
+
 /// <summary>Where the flight plan comes from. Every part is optional. It is read on a press or a changed plan id, never by itself: the core's rule.</summary>
-public interface IPlanSource : IRole
+public interface IPlanSource : IRole, IReadsKeptPlans
 {
     PlanSourceFacts Facts { get; }
 
@@ -101,9 +111,6 @@ public interface IPlanSource : IRole
 
     /// <summary>The pilot's plans of late, the newest first. Asked of a source that keeps no tag; one that has only the latest leaves this out.</summary>
     Task<Answer<ImmutableList<SourcePlan>>> RecentAsync(string pilot, CancellationToken ct) => Answer.NoneAsync<ImmutableList<SourcePlan>>();
-
-    /// <summary>A plan kept with a flight, read again from its <see cref="SourcePlan.Document"/>. Nothing is asked outside.</summary>
-    Task<Answer<SourcePlan>> KeptAsync(string document, CancellationToken ct) => Answer.NoneAsync<SourcePlan>();
 
     /// <summary>The airframes the source has for everyone. Nothing about the pilot is asked.</summary>
     Task<Answer<ImmutableList<PlanAirframe>>> AirframesAsync(CancellationToken ct) => Answer.NoneAsync<ImmutableList<PlanAirframe>>();

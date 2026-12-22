@@ -75,7 +75,7 @@ public sealed class ProfileShelf(IProfileSource source, string folder, TimeProvi
                 else log($"The airframe list was not read, it is left as it was: {read.Why}");
                 _tries++;
             }
-            return new(_copy?.At, _copy?.Profiles ?? [], !_failed, _failed ? outside?.Until(site ?? Tools.Planner) : null);
+            return new(_copy?.At, _copy?.Profiles ?? [], !_failed, _failed ? outside?.Until(site ?? OutsideSites.NotDeclared) : null);
         }
         finally { _one.Release(); }
     }

@@ -138,7 +138,7 @@ public sealed class PluginPlansTests
         // Nor does a reason of its own reach anything.
         var tells = await Over(new(pilot => Task.FromResult(Answer.CantTell<PlanFound>(pilot)))).Plans.ReadLatestAsync(Id, default);
         Assert.DoesNotContain(Marker, tells.ToString());
-        Assert.Null(plans.Kept(Marker));
+        Assert.Equal(KeptPlan.NotNow, await plans.KeptAsync(Marker));
         Assert.DoesNotContain(Marker, string.Join('\n', [.. lines, .. log, Id.ToString()!, $"{SetupSettings.Empty with { SimBrief = Id }}"]));
     }
 
@@ -164,7 +164,7 @@ public sealed class PluginPlansTests
             Assert.Equal("No answer from your planner", (await plans.ReadLatestAsync(Id, default)).Problem(plans.Planner));
             Assert.IsType<PlanAnswer.NoAnswer>(await plans.ReadByIdAsync(Id, "tag", default));
             Assert.Null((await plans.ReadAsync(default)).All);
-            Assert.Null(plans.Kept("{}"));
+            Assert.Equal(KeptPlan.NotNow, await plans.KeptAsync("{}"));
             Assert.Equal((true, null, 0), (plans.Tags, plans.Site, plans.Types.Codes.Count));
         }
     }

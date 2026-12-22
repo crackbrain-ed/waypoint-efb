@@ -24,8 +24,10 @@ public static class FlightMetrics
     private const double AtAirportNm = 1;
     private const double SlowestKt = 100;
 
-    public static IReadOnlyList<Metric> From(StoredFlight flight, IReadOnlyList<TrackRow> rows, IReadOnlyList<EventRow> events, PlanSummary? plan)
+    /// <param name="planUnread">There is a plan, and it can't be read now.</param>
+    public static IReadOnlyList<Metric> From(StoredFlight flight, IReadOnlyList<TrackRow> rows, IReadOnlyList<EventRow> events, PlanSummary? plan, bool planUnread = false)
     {
+        var noPlan = planUnread ? Reasons.PlanUnread : Reasons.NoPlan;
         var metrics = new List<Metric>();
         // Times to the millisecond, as the file keeps them: live and from the file are then the same.
         rows = rows.Select(r => r with { At = Millisecond(r.At) }).ToList();
@@ -94,7 +96,7 @@ public static class FlightMetrics
         var times = plan?.Times;
         var planned = times is { EstOff: { } estOff, EstOn: { } estOn } && estOn > estOff ? (estOn - estOff).TotalMinutes
             : times?.EnrouteSeconds / 60;
-        var noTimes = plan is null ? Reasons.NoPlan : Reasons.NoPlanTimes;
+        var noTimes = plan is null ? noPlan : Reasons.NoPlanTimes;
         Flight("airTimePlan", "min", Plan, Confidence.Planned, planned, noTimes);
 
         var tailwind = view.TakeOffAt is { } t0 && view.LandedAt is { } t1
@@ -113,7 +115,7 @@ public static class FlightMetrics
         Flight("airTimeExpected", "min", Both, Confidence.Computed, expected, why);
         Flight("goAroundTime", "min", Track, Confidence.Computed, loop.Seconds / 60, Reasons.GoAroundTime);
         Flight("tailwind", "kt", Track, Confidence.Computed, tailwind, view.TakeOffAt is null || view.LandedAt is null ? noAirTime : Reasons.NoWind);
-        Flight("tailwindPlan", "kt", Plan, Confidence.Planned, tailwindPlan, plan is null ? Reasons.NoPlan : Reasons.NoPlanWind);
+        Flight("tailwindPlan", "kt", Plan, Confidence.Planned, tailwindPlan, plan is null ? noPlan : Reasons.NoPlanWind);
 
         var noTops = view.TakeOffAt is null ? Reasons.NoTakeOff : Reasons.NoTops;
         double? PlanTop(string ident) => plan?.Fixes.FirstOrDefault(f => f.Ident == ident)?.SecondsFromTakeOff / 60;
@@ -129,7 +131,7 @@ public static class FlightMetrics
 
         void Late(string key, DateTimeOffset? actual, DateTimeOffset? scheduled, double? takenOut)
         {
-            var reason = plan is null ? Reasons.NoPlan : scheduled is null ? Reasons.NoSchedule
+            var reason = plan is null ? noPlan : scheduled is null ? Reasons.NoSchedule
                 : takenOut is null ? Reasons.GoAroundTime : Reasons.NoTimes;
             var late = actual is { } a && scheduled is { } s ? (a - s).TotalMinutes - takenOut / 60 : null;
             Flight(key, "min", Both, Confidence.Computed, late, reason);

@@ -1,6 +1,7 @@
 using WayPoint.Core.Plans;
 using WayPoint.Core.Recording;
 using WayPoint.Core.Setup;
+using WayPoint.Tests.Plugins;
 using static WayPoint.Tests.Support;
 
 namespace WayPoint.Tests;

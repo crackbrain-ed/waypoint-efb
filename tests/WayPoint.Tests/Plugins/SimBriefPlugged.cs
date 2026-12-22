@@ -53,7 +53,7 @@ internal static class SimBriefPlugged
     }
 
     /// <summary>This document as the core has it; null when it is no plan.</summary>
-    public static PlanSummary? Parsed(string raw) { lock (OneAtATime) return Alone.Kept(raw); }
+    public static PlanSummary? Parsed(string raw) { lock (OneAtATime) return Alone.KeptAsync(raw).GetAwaiter().GetResult().Plan; }
 
     public static PlanSummary Plan(string raw) => Parsed(raw) ?? throw new InvalidOperationException("not a plan");
 }

@@ -175,6 +175,8 @@ public sealed partial class SessionWorker : IAsyncDisposable, ISessionCommands
 
     public void Start()
     {
+        // From here on the samples come in on the session's thread, and it waits for no plugin.
+        _session.KeptPlans.Behind(() => _work.Writer.TryWrite((s, now) => s.KeptPlansRead(now)));
         var signals = Channel.CreateUnbounded<SimSignal>();
         _loop = Task.Run(Loop);
         _forward = Task.Run(async () =>
@@ -732,7 +734,7 @@ public sealed partial class SessionWorker : IAsyncDisposable, ISessionCommands
     /// <summary>"End this flight", while it is open: kept as incomplete.</summary>
     public Task<(CommandResult Result, Snapshot Snapshot)> EndAsync(string id) => Command((s, now) => s.End(id, now));
 
-    public Task<(CommandResult Result, DebriefView? Debrief)> DebriefAsync(string id) => Command((s, now) => s.Debrief(id, now));
+    public Task<(CommandResult Result, DebriefView? Debrief)> DebriefAsync(string id) => WithPlans((s, now) => s.Debrief(id, now));
 
     public Task<(CommandResult Result, Snapshot Snapshot)> OpenPlanPageAsync(string id) => Command((s, _) =>
     {

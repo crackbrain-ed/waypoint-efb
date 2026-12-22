@@ -1,5 +1,6 @@
 using System.Collections.Immutable;
 using WayPoint.Core.Aircraft;
+using WayPoint.Core.Network;
 using WayPoint.Core.Plugins;
 using WayPoint.Core.Plugins.Contracts;
 using WayPoint.Core.Setup;
@@ -12,16 +13,19 @@ namespace WayPoint.Core.Plans;
 /// </summary>
 public sealed class PluginPlans : IPlanReads, IProfileSource
 {
-    /// <summary>A plan kept with a flight is read again on the session's own thread, which waits for it no longer than this. Placeholder value.</summary>
+    /// <summary>A plan kept with a flight is only read, nothing is fetched. Placeholder value.</summary>
     private static readonly TimeSpan KeptWithin = TimeSpan.FromSeconds(5);
     /// <summary>The airframe list may take the time of two answers.</summary>
     private const int ListCalls = 2;
 
     private readonly Filled<IPlanSource>? _source;
+    private readonly Filled<IReadsKeptPlans>? _kept;
     private readonly PlanSourceFacts _facts = new();
 
     private PluginPlans(PluginRegistry? plugins)
     {
+        // Also of a planner that can't say what it is: that fails apart from reading what is kept.
+        _kept = plugins?.Filling<IReadsKeptPlans>().FirstOrDefault();
         // The first there is: there is one, until a flight chooses.
         if (plugins?.Filling<IPlanSource>().FirstOrDefault() is not { } source || plugins.PlannerFactsOf(source.Plugin) is not { } facts) return;
         (_source, _facts) = (source, facts);
@@ -58,10 +62,15 @@ public sealed class PluginPlans : IPlanReads, IProfileSource
     public async Task<PlanAnswer> ReadByIdAsync(PlannerId id, string staticId, CancellationToken ct) =>
         Tags ? Of(await Ask((p, stop) => p.TaggedAsync(id.Value, staticId, stop), ct), staticId) : new PlanAnswer.NotFound();
 
-    /// <summary>A plan kept with a flight; null when its planner can't read it now.</summary>
-    public PlanSummary? Kept(string document) =>
-        _source?.AskAsync((p, stop) => p.KeptAsync(document, stop), CancellationToken.None, KeptWithin).GetAwaiter().GetResult() is { } answer
-            && answer.Is(out var plan) ? Held(plan) : null;
+    /// <summary>A plan kept with a flight. Only <see cref="KeptPlans"/> asks: it holds what comes of it.</summary>
+    public async Task<KeptPlan> KeptAsync(string document)
+    {
+        if (_kept is not { } kept) return KeptPlan.NotNow;
+        var answer = await kept.AskAsync((p, stop) => p.KeptAsync(document, stop), CancellationToken.None, KeptWithin).ConfigureAwait(false);
+        if (answer.Is(out var plan)) return Held(plan) is { } held ? KeptPlan.Of(held) : KeptPlan.Broken;
+        // A planner that has no such part will not read it later either.
+        return !answer.Given || answer.Miss is { Why: NoAnswerReason.BadAnswer } ? KeptPlan.Broken : KeptPlan.NotNow;
+    }
 
     public async Task<ProfilesRead> ReadAsync(CancellationToken ct)
     {
@@ -147,5 +156,5 @@ public sealed class PluginPlans : IPlanReads, IProfileSource
 
     /// <summary>The pilot's browser opens it, so it stays on what the plugin declared.</summary>
     private string? OwnLink(string? link) => Text(link, PlanLimits.LongestLink) is { } l && Uri.TryCreate(l, UriKind.Absolute, out var to) && to.Scheme == Uri.UriSchemeHttps
-        && to.UserInfo == "" && to.IsDefaultPort && _source!.Plugin.Manifest!.Sites.Any(s => s.Hosts.Contains(to.Host, StringComparer.OrdinalIgnoreCase)) ? l : null;
+        && to.UserInfo == "" && to.IsDefaultPort && _kept!.Plugin.Manifest!.Sites.Any(s => s.Hosts.Contains(to.Host, StringComparer.OrdinalIgnoreCase)) ? l : null;
 }

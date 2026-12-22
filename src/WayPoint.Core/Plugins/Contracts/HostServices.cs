@@ -28,7 +28,7 @@ public interface IOutsideClient : IHostService
     Task<Answer<string>> GetAsync(string address, CancellationToken ct);
 
     /// <summary>The same, for a service that says in a 400 what it does not know: that answer is given too, with its text.</summary>
-    /// <param name="within">For a long answer, up to twice the usual time. Null for the usual.</param>
+    /// <param name="within">For a long answer, up to twice the usual time, and never longer than the site declares. Null for the usual.</param>
     async Task<Answer<OutsideReply>> ReplyAsync(string address, CancellationToken ct, TimeSpan? within = null)
     {
         var answer = await GetAsync(address, ct);

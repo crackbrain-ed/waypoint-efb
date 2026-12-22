@@ -149,7 +149,10 @@ public sealed partial class FlightSession
             if (flight.Status != FlightStatus.Completed) return (CommandResult.NotCompleted, null);
             var debrief = FlightDebrief.From(flight, store.LoadTrack(id));
             var f = debrief.Figures;
-            var plan = PlanOf(store.LoadPlan(id));
+            var kept = PlanOf(id, store.LoadPlan(id));
+            // The comparison is stored for good, so it waits for the plan.
+            if (kept.Unread) return (CommandResult.PlanUnread, null);
+            var plan = kept.Plan;
             static double? Minutes(DateTimeOffset? a, DateTimeOffset? b) => a is { } x && b is { } y && y > x ? (y - x).TotalMinutes : null;
             return (CommandResult.Ok, new FlownFacts(Minutes(f.TakeOffAt, f.LandedAt), f.DistanceNm, Minutes(f.TakeOffAt, debrief.TopOfClimbAt),
                 Minutes(debrief.TopOfDescentAt, f.LandedAt), plan?.OriginRunway, plan?.DestinationRunway));

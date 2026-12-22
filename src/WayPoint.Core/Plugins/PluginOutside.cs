@@ -62,7 +62,9 @@ public sealed class PluginOutside
         if (!Uri.TryCreate(address, UriKind.Absolute, out var to) || sites.Of(to) is not { } site || site.Plugin != plugin)
             return No("not an address of a declared site", NoAnswerReason.Unreachable);
         using var limit = CancellationTokenSource.CreateLinkedTokenSource(ct);
-        limit.CancelAfter(within is { } asked ? asked < 2 * Limit ? asked : 2 * Limit : site.Limit.LongestWait ?? Limit);
+        // What the site declared is the most, whatever the plugin asks for; without that, twice the usual.
+        var longest = site.Limit.LongestWait ?? 2 * Limit;
+        limit.CancelAfter(within is not { } wanted ? site.Limit.LongestWait ?? Limit : wanted < longest ? wanted : longest);
         try
         {
             using var request = new HttpRequestMessage(HttpMethod.Get, to);

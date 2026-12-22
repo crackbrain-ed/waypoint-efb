@@ -183,6 +183,33 @@ public sealed class OutsideSiteTests : IDisposable
         Assert.Equal(3, server.Asked.Count);
     }
 
+    private sealed class Hangs : HttpMessageHandler
+    {
+        protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken ct)
+        {
+            await Task.Delay(Timeout.Infinite, ct);
+            return new(HttpStatusCode.OK);
+        }
+    }
+
+    [Fact]
+    public async Task What_a_site_declared_is_the_longest_wait_whatever_the_plugin_asks_for()
+    {
+        var one = With("one", Site("one", 1, "api.one.example") with { LongestWait = TimeSpan.FromMilliseconds(200) });
+        var client = PluginOutside.Through(new(new Hangs()), PluginRegistry.SitesDeclaredBy(Made(one)), "1.0.0").For(one);
+        foreach (var within in new TimeSpan?[] { null, TimeSpan.FromMilliseconds(50), TimeSpan.FromSeconds(30) })
+            Assert.False((await client.ReplyAsync("https://api.one.example/", default, within).WaitAsync(TimeSpan.FromSeconds(12))).Known);
+    }
+
+    [Fact]
+    public void Without_a_planner_its_site_is_plainly_not_declared()
+    {
+        Assert.Equal(OutsideSites.NotDeclared, new WayPoint.Core.Plans.PlanReader(WayPoint.Core.Plans.PluginPlans.Of(null)).Site);
+        Assert.Null(OutsideLimits.Sites.Find(OutsideSites.NotDeclared));
+        // Nor can a plugin declare it.
+        Assert.NotNull(PluginRegistry.Start(Made(With("one", Site(OutsideSites.NotDeclared, 1, "api.one.example"))), _ => { }).All[0].Failed);
+    }
+
     [Theory]
     [InlineData("https://elsewhere.example/")]
     [InlineData("https://api.two.example/")]

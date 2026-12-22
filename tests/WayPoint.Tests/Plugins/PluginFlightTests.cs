@@ -68,7 +68,7 @@ public sealed class PluginFlightTests(ITestOutputHelper output)
             Long(airline, (p, ct) => p.AircraftAsync(new(null, "XEXA", "XEXB", [], null), ct)), Long(airline, (p, ct) => p.BookingsAsync(ct)),
             Long(airline, (p, ct) => p.AirlinesAsync(ct)), Long(airline, (p, ct) => p.EventsAsync(ct)),
             Loop(plans, p => Answer.Of(p.Facts)), Long(plans, (p, ct) => p.LatestAsync("example", ct)),
-            Long(plans, (p, ct) => p.TaggedAsync("example", "tag", ct)), Long(plans, (p, ct) => p.RecentAsync("example", ct)), Long(plans, (p, ct) => p.KeptAsync("{}", ct)), Long(plans, (p, ct) => p.AirframesAsync(ct)),
+            Long(plans, (p, ct) => p.TaggedAsync("example", "tag", ct)), Long(plans, (p, ct) => p.RecentAsync("example", ct)), Long(registry.Filling<IReadsKeptPlans>().Single(), (p, ct) => p.KeptAsync("{}", ct)), Long(plans, (p, ct) => p.AirframesAsync(ct)),
             Loop(client, p => Answer.Of(p.Facts)), Loop(client, p => p.Hear("hello")),
             Act<IConnects>((p, ct) => p.ConnectAsync(new(1, "WPT101", "XTWN", null), ct)), Act<IDisconnects>((p, ct) => p.DisconnectAsync(2, ct)),
             Loop(signIn, p => p.Judge(new("https://site.example/", "https://site.example/", false, "{}"))),

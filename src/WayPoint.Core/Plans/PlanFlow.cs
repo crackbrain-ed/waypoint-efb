@@ -78,7 +78,7 @@ public sealed partial class PlanFlow
     private readonly PluginPlans _planner;
     private readonly FlightPick? _pick;
     private readonly bool _airline;
-    private readonly string? _lastArrival;
+    private string? _lastArrival;
     private readonly IReadOnlySet<string> _flown;
     private readonly IReadOnlyList<CancelledFlight> _cancelled;
     /// <summary>The request id of the picked plan, when it is an older one the pilot chose with "Use this plan".</summary>
@@ -145,10 +145,17 @@ public sealed partial class PlanFlow
         _staticId = SimBriefAddress.StaticId(flightId);
         _online = Tools.Online(start.Scenario);
         _airline = Tools.Airline(start.Scenario);
-        (_lastArrival, _flown) = (lastArrival, flown ?? new HashSet<string>());
-        if (_airline && lastArrival is not null && start.From != "" && lastArrival != start.From) _asks[AskId.Jumpseat] = new() { RaisedAt = start.At, Kind = "done" };
+        _flown = flown ?? new HashSet<string>();
+        ArrivedAt(lastArrival);
         _asks[AskId.MakePlan] = new() { RaisedAt = start.At };
         _asks[AskId.LoadAtOrigin] = new() { RaisedAt = start.At };
+    }
+
+    /// <summary>Where the flight before ended, once that is known.</summary>
+    public void ArrivedAt(string? airport)
+    {
+        _lastArrival = airport;
+        if (_airline && airport is not null && _start.From != "" && airport != _start.From) _asks.TryAdd(AskId.Jumpseat, new() { RaisedAt = _start.At, Kind = "done" });
     }
 
     /// <summary>Whether a program of the flow is in use now: its tick may go during the flight, and then nothing is asked of it.</summary>
@@ -510,12 +517,13 @@ public sealed partial class PlanFlow
     }
 
     /// <summary>Takes up what the file kept, after a restart.</summary>
+    /// <param name="kept">What the record holds; null when it is no plan.</param>
     /// <param name="connectUnraised">The file shows the connect ask was never raised: the pilot was on the network, or the filing had closed and the ask had not come up. It stays unraised.</param>
-    public void Restore(PlanRecord? record, IReadOnlyList<EventRow> events, bool connectUnraised = false)
+    public void Restore(PlanRecord? record, PlanSummary? kept, IReadOnlyList<EventRow> events, bool connectUnraised = false)
     {
         // Whether the page was opened before the restart is not stored, so the plan is asked for by id.
         _pageOpened = true;
-        if (record is not null && _planner.Kept(record.RawJson) is { } plan) (Record, _picked, _latest) = (record, plan, plan);
+        if (record is not null && kept is not null) (Record, _picked, _latest) = (record, kept, kept);
         foreach (var row in events)
         {
             if (row.Kind is not (EventKind.AskSeen or EventKind.AskDone or EventKind.AskSkipped or EventKind.PlanPicked or EventKind.AirportsChanged or EventKind.NetworkForgotten or EventKind.PlanPressed or EventKind.BookingStep or EventKind.PegasusPressed))
@@ -687,7 +695,7 @@ public sealed partial class PlanFlow
             var held = Loads?.PlanId;
             if (held is not null && held != _picked.RequestId) return new(PlanStatusView.OtherInLoader, $"{_loader!.Plugin.Name} holds another plan");
             if (_matched is { Equal: true }) return new("cantTell", $"Can't tell: two plans in {_planner.Planner} fit this flight");
-            if (Newer) return new("cantTell", "Can't tell: SimBrief has a newer plan for this flight");
+            if (Newer) return new("cantTell", $"Can't tell: {_planner.Planner} has a newer plan for this flight");
             return held is not null || _readWorked ? new("current", _planner.Tags ? "Plan is current" : $"Plan is current, matched by {PlanMatch.By(_picked, _pick)}") : new("cantTell", "Plan not read again yet");
         }
     }

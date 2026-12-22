@@ -52,7 +52,7 @@ public sealed class ExamplePlannerTests
     private static AskView Make(PlanFlow flow) => flow.Asks().Single(a => a.Id == "makePlan");
 
     [Fact]
-    public void The_plan_of_this_route_aircraft_and_time_is_taken_and_the_page_says_by_what()
+    public async Task The_plan_of_this_route_aircraft_and_time_is_taken_and_the_page_says_by_what()
     {
         var other = ExamplePlanner.Line("newer", At(90), "XEXA", "XEXD", off: At(3600));
         var (flow, _) = Pressed($"{other}\n{Good()}");
@@ -62,8 +62,9 @@ public sealed class ExamplePlannerTests
         Assert.Equal(Good(), flow.Record!.RawJson);
         Assert.Null(flow.Record.StaticId);
         var outside = new Outside(() => "");
-        var again = new PlanFlow("0123456789abcdef0123", Start, [], Pick, plugins: Registry(outside, () => new ExamplePlanner()));
-        again.Restore(flow.Record, [.. flow.Rewrite().Select((e, i) => new EventRow(i, e.At, e.Kind, e.Detail, 0))], false);
+        var registry = Registry(outside, () => new ExamplePlanner());
+        var again = new PlanFlow("0123456789abcdef0123", Start, [], Pick, plugins: registry);
+        again.Restore(flow.Record, (await PluginPlans.Of(registry).KeptAsync(flow.Record.RawJson)).Plan, [.. flow.Rewrite().Select((e, i) => new EventRow(i, e.At, e.Kind, e.Detail, 0))], false);
         Assert.Equal("a", again.Picked!.RequestId);
         Assert.Empty(outside.Asked);
         Assert.Null(flow.Picked.FilingLink);

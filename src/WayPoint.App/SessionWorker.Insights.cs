@@ -59,7 +59,21 @@ public sealed partial class SessionWorker
     /// </summary>
     private async Task<T> Booked<T>(Func<FlightSession, DateTimeOffset, T> command)
     {
-        while ((await Command((s, _) => s.FillBook(FlightsATurn))).More) { }
+        while ((await Command((s, _) => s.FillBook(FlightsATurn))).More) await PlansReadAsync();
         return await Command(command);
+    }
+
+    public async Task<T> WithPlans<T>(Func<FlightSession, DateTimeOffset, T> look)
+    {
+        var seen = await Command(look);
+        return await PlansReadAsync() ? await Command(look) : seen;
+    }
+
+    /// <summary>Waits off the channel. The planner's guard ends each reading.</summary>
+    private async Task<bool> PlansReadAsync()
+    {
+        if (_session.KeptPlans.Reading is not { } reading) return false;
+        await reading.WaitAsync(_stop.Token);
+        return true;
     }
 }

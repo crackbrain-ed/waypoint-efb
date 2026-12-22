@@ -1,3 +1,4 @@
+using WayPoint.Core.Outside;
 using WayPoint.Core.Setup;
 
 namespace WayPoint.Core.Plans;
@@ -49,7 +50,7 @@ public sealed class PlanReader(IPlanReads source, Action<string>? log = null)
     public string Planner => source.Planner;
 
     /// <summary>The site a read is counted at.</summary>
-    public string Site => source.Site ?? Tools.Planner;
+    public string Site => source.Site ?? OutsideSites.NotDeclared;
 
     private readonly object _gate = new();
 

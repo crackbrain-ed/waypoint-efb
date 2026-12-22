@@ -106,6 +106,13 @@ public sealed partial class FlightSession
             _readBackLogged = true;
             return false;
         }
+        var held = PlanOf(flight.Id, record);
+        if (held.Unread)
+        {
+            if (!_readBackLogged) _log?.Invoke($"The plan can't be read back: no answer from {_planner.Planner}");
+            _readBackLogged = true;
+            return false;
+        }
         var forgotten = events.Where(e => e.Kind == EventKind.NetworkForgotten).Select(ForgottenAt).DefaultIfEmpty().Max();
         var kept = forgotten is { } cut ? rows.External.Where(r => Millis(r.FetchedAt) >= Millis(cut)).ToList() : rows.External.ToList();
         var plan = NewFlow(flight, start, flight.State.Pick, flight.State.LastArrival, cancelled);
@@ -113,7 +120,7 @@ public sealed partial class FlightSession
         // settings of now, which may know less of the loading tools: a flow that never raised it must not raise it later.
         var filingClosed = rows.Asks.Any(a => a.Id == "submitFiling" && a.ClosedAt is not null);
         var connectRaised = rows.Asks.Any(a => a.Id == "connect");
-        plan.Restore(record, events, kept.Any(r => r.Kind == "vatsimConnected") || (filingClosed && !connectRaised));
+        plan.Restore(record, held.Plan, events, kept.Any(r => r.Kind == "vatsimConnected") || (filingClosed && !connectRaised));
         (flight.Plan, flight.External, flight.Checks, flight.Asks) = (record, rows.External, rows.Checks, rows.Asks);
         if (Network is { } network)
         {
@@ -165,6 +172,14 @@ public sealed partial class FlightSession
         _recorder.Touch();
         _recorder.Flush(now);
         Apply(PlanEffects.None, now);
+    }
+
+    /// <summary>The planner has read kept plans, or failed to: what waited for one is looked at again. A page's look comes by itself.</summary>
+    public void KeptPlansRead(DateTimeOffset now)
+    {
+        _readBackTriedAt = null;
+        RetryReadBack(now);
+        LateArrival(now);
     }
 
     private void Apply(PlanEffects effects, DateTimeOffset now)
@@ -371,9 +386,9 @@ public sealed partial class FlightSession
         };
     }
 
-    private DebriefPlan? DebriefPlanOf(PlanRecord? record)
+    private static DebriefPlan? DebriefPlanOf(PlanSummary? plan)
     {
-        if (PlanOf(record) is not { } p) return null;
+        if (plan is not { } p) return null;
         var times = PlanTimes.From(p);
         static int? Minutes(DateTimeOffset? from, DateTimeOffset? to) =>
             from is { } a && to is { } b ? (int)Math.Round((b - a).TotalMinutes) : null;
