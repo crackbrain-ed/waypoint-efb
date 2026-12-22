@@ -61,6 +61,9 @@ public sealed partial class SessionWorker
                 _session.DropMaking();
                 _session.HandOver.Stop();
             }
+            // Generate is the pilot's again: the window stays for them, and a press allowed just before is not made.
+            else if (_job is { } mine && _plans?.Setup.Settings.MakePlan == false && _session.HandOver.TakeBack())
+                _session.Making(mine, new(MakingAt.Yours));
         }
         finally { BookingJobs(); }
     }

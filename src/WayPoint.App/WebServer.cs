@@ -707,7 +707,7 @@ public static class WebServer
         app.MapPost("/api/setup/simbrief/skip", async (HttpRequest request) =>
             await Applied(await setup.SkipSimBriefAsync((await Body<SkipBody>(request))?.Version)));
         app.MapPost("/api/setup/simbrief/make", async (HttpRequest request) =>
-            await Body<WindowBody>(request) is { On: { } on } body ? Told(await setup.MakePlanAsync(on, body.Version)) : BadRequest());
+            await Body<WindowBody>(request) is { On: { } on } body ? await Applied(await setup.MakePlanAsync(on, body.Version)) : BadRequest());
         app.MapPost("/api/setup/simbrief/browser", async (HttpRequest request) =>
             await Body<WindowBody>(request) is { On: { } on } body ? await Applied(await setup.SimBriefInBrowserAsync(on, body.Version)) : BadRequest());
         // The imported history belongs to an ID: its service asks what becomes of it before the ID changes.

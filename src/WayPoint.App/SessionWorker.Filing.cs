@@ -62,7 +62,12 @@ public sealed partial class SessionWorker
             told.Fallback = s.FilingRecordOf?.PressedAt is null && !s.IsAway ? s.OpenFiling(id).Address : job.Address;
             File(window!, told, job);
         }
-        else if (address is not null) _plans?.Opener.Open(address);
+        else if (address is not null)
+        {
+            // The pilot files there: a press of wayPoint's that was allowed just before must not come as a second filing.
+            if (window?.TakeBack() == true) s.FilingTakenBack(id);
+            _plans?.Opener.Open(address);
+        }
         return result;
     });
 

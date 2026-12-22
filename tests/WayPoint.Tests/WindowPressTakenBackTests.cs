@@ -218,16 +218,44 @@ public sealed class WindowPressTakenBackTests
         Assert.Equal((1, 1, false), (run.Clicks, run.Pages.Windows.Count, run.Pages.Window.Closed));
     }
 
-    /// <summary>Risk 1 for SimBrief's Generate: the settings that take it from wayPoint's window. The commands ended it before already.</summary>
-    [Theory]
-    [InlineData("simbrief/browser")]
-    [InlineData("simbrief/skip")]
-    [InlineData("cancel")]
-    [InlineData("notNow")]
-    public async Task A_plans_press_is_taken_back_before_the_answer(string how)
+    /// <summary>
+    /// Risks 1 and 3 when the pilot takes "File it myself": the page opens for them, and wayPoint's press does not come as a second
+    /// filing. The press is in the file, so it is not said that nothing was filed.
+    /// </summary>
+    [Fact]
+    public async Task A_filing_is_taken_back_before_the_pilots_own_way_answers()
+    {
+        var (run, yes) = await Filing();
+        await using var _ = run;
+        await run.Host.Ok($"/api/flights/{run.Id}/filing/open", new { site = true });
+        Assert.Equal("my.vatsim.net", run.Host.Opener.Opened.Last().Host);
+        await yes.GoOn();
+        for (var i = 0; i < 20; i++) await run.Look();
+        Assert.Equal((0, 1), (run.Clicks, Forms(run).Count()));
+        Assert.StartsWith("Can't tell", FilingWindowHostTests.Run.Filing(await run.Host.State()).GetProperty("line").GetString());
+    }
+
+    /// <summary>Risk 1 for SimBrief's Generate, given back to the pilot: wayPoint does not press, and the window stays for them.</summary>
+    [Fact]
+    public async Task A_plans_press_is_the_pilots_once_the_setting_answers()
     {
         var pages = new ScriptedPages();
         await using var host = await Host.Start(new PumpedSource(), pages: pages, windows: pages.Clock);
+        var (window, yes, _) = await Plan(host, pages);
+        await Saved(host, "simbrief/make", version => new { on = false, version }, async () =>
+        {
+            await yes.GoOn();
+            Assert.Equal((0, false), (window.Clicks, window.Closed));
+        });
+        var ask = (await host.State()).GetProperty("flight").GetProperty("asks").EnumerateArray().Single(a => a.GetProperty("id").GetString() == "makePlan");
+        Assert.Contains("then Generate Flight there", ask.GetProperty("line").GetString());
+        await host.Pass(10);
+        Assert.Equal((0, false), (window.Clicks, window.Closed));
+    }
+
+    /// <summary>A flight whose plan was allowed its press in SimBrief's window, which is not made yet.</summary>
+    private static async Task<(ScriptedWindow Window, HeldYes Yes, string Id)> Plan(Host host, ScriptedPages pages)
+    {
         await VatsimRouteTests.SetUp(host);
         await host.Setup("simbrief/make", new { on = true });
         await pages.ForgetChecks(host);
@@ -238,6 +266,20 @@ public sealed class WindowPressTakenBackTests
         var job = Get<PlanJob>(running, "Job");
         Set(running, "Job", job with { Told = new HeldPlan(job.Told, yes) });
         await yes.Reached(pages.Clock, host.HandOver.LookAsync);
+        return (window, yes, id);
+    }
+
+    /// <summary>Risk 1 for SimBrief's Generate: the settings that take it from wayPoint's window. The commands ended it before already.</summary>
+    [Theory]
+    [InlineData("simbrief/browser")]
+    [InlineData("simbrief/skip")]
+    [InlineData("cancel")]
+    [InlineData("notNow")]
+    public async Task A_plans_press_is_taken_back_before_the_answer(string how)
+    {
+        var pages = new ScriptedPages();
+        await using var host = await Host.Start(new PumpedSource(), pages: pages, windows: pages.Clock);
+        var (window, yes, id) = await Plan(host, pages);
 
         async Task TakenBack()
         {
