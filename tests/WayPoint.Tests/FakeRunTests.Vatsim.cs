@@ -309,8 +309,10 @@ public sealed class VatsimHostRunTests
     [Fact]
     public async Task A_replay_at_60x_sees_the_filing_and_the_disconnect_and_stops_reading_at_Done()
     {
-        var source = new GatedSource(60);
-        await using var host = await Host.Start(source);
+        // The replay and the worker's rounds on one quick clock: as many seconds of the flight between two rounds as in the program at 60x.
+        var clock = new QuickClock();
+        var source = new GatedSource(60, real: clock);
+        await using var host = await Host.Start(source, rounds: clock);
         await VatsimRouteTests.SetUp(host);
         var id = (await host.Ok("/api/flights", new { scenario = "simbriefVatsim", from = "XEXA", to = "XEXB", registration = "X-EXMP", aircraftType = "XTWN", callsign = "XMP123", departureTime = "11:00" }))
             .GetProperty("flight").GetProperty("id").GetString()!;
@@ -322,9 +324,9 @@ public sealed class VatsimHostRunTests
         await host.Until(s => s.GetProperty("flight").Ask("submitFiling") == "seen");
         await host.Until(s => s.GetProperty("flight").Ask("disconnect") == "seen", 150);
         await host.Ok($"/api/flights/{id}/done");
-        await Task.Delay(500);
+        await QuickClock.Passes(0.5);
         var reads = host.Vatsim.Reads.Count;
-        await Task.Delay(2500);
+        await QuickClock.Passes(2.5);
         Assert.Equal(reads, host.Vatsim.Reads.Count);
     }
 }

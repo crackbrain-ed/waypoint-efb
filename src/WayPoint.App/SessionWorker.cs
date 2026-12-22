@@ -47,7 +47,7 @@ public sealed record WorkerPlans(PlanReader Reader, IAny2GsxStatus Any2Gsx, IPro
     public WayPoint.Core.Booking.AirlineAirportFile? AirlineAirport { get; init; }
     /// <summary>The limits of every call outside; null where none is made.</summary>
     public WayPoint.Core.Outside.OutsideCalls? Outside { get; init; }
-    /// <summary>Real time for SimBrief's page after Dispatch: never the sim's or a replay's, which can stand still.</summary>
+    /// <summary>Real time for SimBrief's page after Dispatch and for the worker's own rounds: never the sim's or a replay's, which can stand still.</summary>
     public TimeProvider Clock { get; init; } = TimeProvider.System;
     /// <summary>The longest the scan of the installed aircraft may take before it says "can't tell".</summary>
     public TimeSpan ScanCap { get; init; } = TimeSpan.FromSeconds(10);
@@ -174,7 +174,7 @@ public sealed partial class SessionWorker : IAsyncDisposable, ISessionCommands
         });
         _ticks = Task.Run(async () =>
         {
-            using var timer = new PeriodicTimer(TimeSpan.FromSeconds(1));
+            using var timer = new PeriodicTimer(TimeSpan.FromSeconds(1), Rounds);
             try
             {
                 while (await timer.WaitForNextTickAsync(_stop.Token))
@@ -193,6 +193,9 @@ public sealed partial class SessionWorker : IAsyncDisposable, ISessionCommands
         if (_plans?.VPilot is not null) _vpilotLoop = Task.Run(PollToConnect);
         if (_plans?.Apps is not null) _appsLoop = Task.Run(PollForApps);
     }
+
+    /// <summary>What the worker's own rounds are counted on: the PC's clock in the program.</summary>
+    private TimeProvider Rounds => _plans?.Clock ?? TimeProvider.System;
 
     private async Task PollToClose()
     {
@@ -327,7 +330,7 @@ public sealed partial class SessionWorker : IAsyncDisposable, ISessionCommands
     /// </summary>
     private async Task Poll()
     {
-        using var timer = new PeriodicTimer(TimeSpan.FromSeconds(1));
+        using var timer = new PeriodicTimer(TimeSpan.FromSeconds(1), Rounds);
         var second = 0;
         try
         {
@@ -365,7 +368,7 @@ public sealed partial class SessionWorker : IAsyncDisposable, ISessionCommands
 
     private async Task PollNetwork()
     {
-        using var timer = new PeriodicTimer(TimeSpan.FromSeconds(1));
+        using var timer = new PeriodicTimer(TimeSpan.FromSeconds(1), Rounds);
         try
         {
             do await PollNetworkAsync(); while (await timer.WaitForNextTickAsync(_stop.Token));
@@ -377,7 +380,7 @@ public sealed partial class SessionWorker : IAsyncDisposable, ISessionCommands
 
     private async Task PollRealWeather()
     {
-        using var timer = new PeriodicTimer(TimeSpan.FromSeconds(RealWeatherSeconds));
+        using var timer = new PeriodicTimer(TimeSpan.FromSeconds(RealWeatherSeconds), Rounds);
         try
         {
             do await PollRealWeatherAsync(); while (await timer.WaitForNextTickAsync(_stop.Token));
@@ -403,7 +406,7 @@ public sealed partial class SessionWorker : IAsyncDisposable, ISessionCommands
 
     private async Task PollSky()
     {
-        using var timer = new PeriodicTimer(TimeSpan.FromSeconds(SkySeconds));
+        using var timer = new PeriodicTimer(TimeSpan.FromSeconds(SkySeconds), Rounds);
         try
         {
             do await PollSkyAsync(); while (await timer.WaitForNextTickAsync(_stop.Token));
