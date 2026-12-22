@@ -110,10 +110,11 @@ public sealed record Services(
     /// <param name="pages">Stands in for the window host, for a test without a browser.</param>
     /// <param name="listsClock">The airline lists window's clock, for a test that moves it by hand.</param>
     /// <param name="windowsClock">The clock of vAMSYS's windows and the session checks, for a test in which it runs faster.</param>
+    /// <param name="planClock">The clock of SimBrief's window, for a test that moves it by hand.</param>
     /// <param name="pagesFaster">How many times faster the invented vAMSYS pages' own timers run: as many as that clock.</param>
     public static Services Build(AppOptions o, FixtureFlight? fixture, Action<string> log, ISimSource? source = null,
         Action<Action>? post = null, IPageWindowHost? pages = null, TimeProvider? filingClock = null,
-        TimeProvider? listsClock = null, TimeProvider? windowsClock = null, double pagesFaster = 1)
+        TimeProvider? listsClock = null, TimeProvider? windowsClock = null, double pagesFaster = 1, TimeProvider? planClock = null)
     {
         var clock = windowsClock ?? TimeProvider.System;
         var settings = new JsonSettingsStore(o.DataFolder, log);
@@ -194,7 +195,7 @@ public sealed record Services(
                 "disconnected" => (settings.Load()?.ConnectForMe == true, disconnected),
                 _ => (false, null),
             };
-            var window = new PlanWindow(host, TimeProvider.System, PlanPages, log, a => sessions.SeenAirframes(a));
+            var window = new PlanWindow(host, planClock ?? TimeProvider.System, PlanPages, log, a => sessions.SeenAirframes(a));
             var lists = new WayPoint.Core.Booking.Lists.AirlineListWindow(host, listsClock ?? clock, BookingPages, log, sim.Clock.GetUtcNow,
                 s => sessions.Seen(SessionSite.Vamsys, s));
             var booking = new BookingWindow(host, clock, BookingPages, log, sim.Clock.GetUtcNow,
@@ -245,8 +246,7 @@ public sealed record Services(
             new SimBriefHttpSource(http, version), new HttpAny2GsxStatus(http),
             detector, processes, shell, settings,
             network, new AskConnector(),
-            new CommunityAircraft(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
-                "Packages", WindowsSimStart.StorePackage, "LocalCache", "UserCfg.opt"), log),
+            new CommunityAircraft(WindowsSimStart.UserConfig(SimCopy.Store)!, log),
             new PegasusLogFile(detector.PegasusLogs, log), memory,
             processes, closer,
             new PegasusReportFile(detector.PegasusLogs, log),

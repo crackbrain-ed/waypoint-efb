@@ -7,18 +7,12 @@ using WayPoint.Core.Starting;
 
 namespace WayPoint.Tests;
 
-/// <summary>The closer's and the starter's tests both act on processes of the test program, so they never run side by side.</summary>
-public static class WindowsProgramTests
-{
-    public const string Name = "The test program";
-}
-
 /// <summary>The real starter with stand-ins, and with a small program of our own. Nothing else is ever started.</summary>
 [Collection(WindowsProgramTests.Name)]
 public sealed class WindowsToolStarterTests
 {
-    private const string Name = "WayPoint.TestWindow";
-    private static readonly string Exe = Path.Combine(AppContext.BaseDirectory, Name + ".exe");
+    private static readonly string Name = OwnTestWindow.Name;
+    private static readonly string Exe = OwnTestWindow.Exe;
 
     private sealed class Sim(StartResult result = StartResult.Started) : ISimStart
     {
@@ -27,8 +21,8 @@ public sealed class WindowsToolStarterTests
     }
 
     private static WindowsToolStarter Starter(string? path, List<ProcessStartInfo> created, Exception? fails = null,
-        DriveType drive = DriveType.Fixed, ISimStart? sim = null, string process = Name) =>
-        new(SimSourceKind.Real, _ => process, _ => path, sim ?? new Sim(), info =>
+        DriveType drive = DriveType.Fixed, ISimStart? sim = null, string? process = null) =>
+        new(SimSourceKind.Real, _ => process ?? Name, _ => path, sim ?? new Sim(), info =>
         {
             created.Add(info);
             if (fails is not null) throw fails;
@@ -47,13 +41,14 @@ public sealed class WindowsToolStarterTests
         Assert.False(info.RedirectStandardOutput || info.RedirectStandardInput || info.RedirectStandardError);
     }
 
+    // The paths are part of the tests' names, so they hold the name as built, the same in every run. Nothing is started here.
     public static TheoryData<string?> Refused => new()
     {
         null,
         Path.Combine(AppContext.BaseDirectory, "WayPoint.App.exe"),
-        @"\\server\share\" + Name + ".exe",
-        Name + ".exe",
-        Path.Combine(AppContext.BaseDirectory, "gone", Name + ".exe"),
+        @"\\server\share\" + OwnTestWindow.Built + ".exe",
+        OwnTestWindow.Built + ".exe",
+        Path.Combine(AppContext.BaseDirectory, "gone", OwnTestWindow.Built + ".exe"),
     };
 
     [Theory]
@@ -61,7 +56,7 @@ public sealed class WindowsToolStarterTests
     public async Task Nothing_is_created_for_a_path_that_is_not_the_programs_own(string? path)
     {
         List<ProcessStartInfo> created = [];
-        Assert.Equal(StartResult.NoFile, await Starter(path, created).StartAsync(ToolId.VPilot, default));
+        Assert.Equal(StartResult.NoFile, await Starter(path, created, process: OwnTestWindow.Built).StartAsync(ToolId.VPilot, default));
         Assert.Empty(created);
     }
 
@@ -317,7 +312,7 @@ public sealed class WindowsToolStarterTests
     [Fact]
     public async Task The_started_program_has_no_arguments_runs_in_its_own_folder_and_outlives_its_starter()
     {
-        foreach (var other in Process.GetProcessesByName(Name)) { other.Dispose(); Assert.Fail("A test window from elsewhere is running."); }
+        OwnTestWindow.NoneOpen();
         using var starter = Process.Start(new ProcessStartInfo(Exe, $"start \"{Exe}\"") { RedirectStandardOutput = true, UseShellExecute = false })!;
         // Not read to its end: the program it started may hold the pipe.
         Assert.Equal("Started", await starter.StandardOutput.ReadLineAsync().WaitAsync(TimeSpan.FromSeconds(20)));

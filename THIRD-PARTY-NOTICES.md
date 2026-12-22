@@ -18,6 +18,7 @@ The texts below were copied from the packages themselves or from their official 
 | scheduler | 0.28.0 | the page, `wwwroot\assets` | MIT | 7 |
 | qrcode-generator | 2.0.4 | the page, `wwwroot\assets` | MIT | 7 |
 | Geist, Geist Mono | 1.10.0 | the page in the MSFS tablet, `wwwroot\tablet\assets` | SIL Open Font License 1.1 | 7 |
+| @efb/efb-api | 1.0.3 | wayPoint's app for the MSFS tablet, `tablet-package` | MIT, as its package says; it brings no licence text | 7 |
 | OurAirports data | trimmed copy | inside `WayPoint.Core.dll` | public domain | 8 |
 | VATSpy Data Project | v2612.1, adapted | inside `WayPoint.Core.dll` (`sectors.json.gz`) | CC BY-SA 4.0 | 8 |
 | SimAware TRACON Project | v1.2.16, adapted | inside `WayPoint.Core.dll` (`sectors.json.gz`) | CC BY-SA 4.0 | 8 |
@@ -6355,6 +6356,10 @@ DAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
 FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
 OTHER DEALINGS IN THE FONT SOFTWARE.
 ````
+
+### @efb/efb-api 1.0.3
+
+The tablet's library for apps, by AsoboStudio, from the EFB template app in the samples of the MSFS 2024 SDK. Parts of it are in `WayPointApp.js`, shortened where they name parts wayPoint does not use. The whole file, unchanged, is in the repository under `tablet/vendor/efb-api`. Its `package.json` says `"author": "AsoboStudio"` and `"license": "MIT"`. The package holds no licence text and no copyright line, so none stands here.
 
 ## 8. Data
 
