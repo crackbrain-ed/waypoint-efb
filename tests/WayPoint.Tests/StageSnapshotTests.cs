@@ -634,6 +634,27 @@ public sealed class StageSnapshotTests
     };
 
     [Fact]
+    public void The_example_flight_loading_gives_fuel_cargo_and_passengers()
+    {
+        // GSX's refuel begins at 4500 kg and ends at 6500 kg; boarding runs from 45 s to 100 s with cargo read.
+        using (var loading = Flying(60))
+        {
+            var view = loading.Snapshot.Flight!.Loading!;
+            Assert.Equal(("running", "running"), (view.Refuel.State, view.Boarding.State));
+            Assert.InRange(view.FuelNowKg!.Value, 4550, 6500);
+            Assert.NotNull(view.FuelPlanKg);
+            Assert.Equal((int?)40, view.CargoPercent);
+            Assert.Equal(((int?)10, (int?)120), (view.Boarded, view.PaxPlanned));
+        }
+        using var loaded = Flying(115);
+        var done = loaded.Snapshot.Flight!.Loading!;
+        Assert.Equal(("done", "done"), (done.Refuel.State, done.Boarding.State));
+        Assert.Equal(((int?)100, (int?)120), (done.CargoPercent, done.Boarded));
+        // After the refuel the sim's figure is still the aircraft's own: the APU burns a little of it.
+        Assert.InRange(done.FuelNowKg!.Value, 6490, 6500);
+    }
+
+    [Fact]
     public void The_connect_ask_closes_after_engine_start_when_the_pilot_connects()
     {
         using var drive = State("vatsim-taxi-out-connect").Wait(5).Net("connected");
