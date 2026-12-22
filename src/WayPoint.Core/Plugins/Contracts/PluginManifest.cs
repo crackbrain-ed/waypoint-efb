@@ -9,7 +9,7 @@ public enum ClaimKind
     Host,
     /// <summary>A program's process name, without ".exe".</summary>
     Process,
-    /// <summary>The key of a sim variable.</summary>
+    /// <summary>The key of a sim variable, "plugin.key" for one a plugin declares.</summary>
     Variable,
     /// <summary>The key of a site the pilot signs in at.</summary>
     SessionSite,
@@ -19,6 +19,8 @@ public enum ClaimKind
     Route,
     /// <summary>One of the pilot's saved values. A plugin holds it by declaring a setting, never by a claim of its own.</summary>
     SavedValue,
+    /// <summary>A field of a flight written down for a replay. Held by declaring a variable, in the same way.</summary>
+    FixtureField,
 }
 
 public sealed record PluginClaim(ClaimKind Kind, string Name);
@@ -37,4 +39,5 @@ public sealed record PluginManifest(string Id, string Name, PluginKind Kind, str
     public ImmutableList<string> Capabilities { get; init; } = [];
     public ImmutableList<PluginClaim> Claims { get; init; } = [];
     public ImmutableList<PluginSetting> Settings { get; init; } = [];
+    public ImmutableList<PluginVariable> Variables { get; init; } = [];
 }

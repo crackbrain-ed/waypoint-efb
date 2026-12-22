@@ -250,8 +250,9 @@ public sealed record Services(
         var closer = new WindowsToolCloser(o.Sim, Tools.ProcessName, ClosingRules.AnswerWait, TimeProvider.System, elevated);
         var starter = new WindowsToolStarter(o.Sim, Tools.ProcessName, detector.Executable, new WindowsSimStart(o.Sim));
         var sources = new WindowsAppSources(o.Sim);
+        var plugins = PluginRegistry.Start(WayPoint.Plugins.BuiltIn.All, log);
         return new(
-            new SimLinkSource(new SimConnectLinkFactory(), TimeProvider.System, new SimLinkTiming(), log),
+            new SimLinkSource(new SimConnectLinkFactory(), new(plugins.Variables), TimeProvider.System, new SimLinkTiming(), log),
             new SimBriefHttpSource(http, version), new HttpAny2GsxStatus(http),
             detector, processes, shell, settings,
             network, new AskConnector(),
@@ -266,7 +267,7 @@ public sealed record Services(
         {
             Profiles = new(new HttpProfileSource(calls.Client(), version, log), o.DataFolder, TimeProvider.System, log, calls),
             Airframes = new(o.DataFolder, log), AirlineAirport = new(o.DataFolder, log), JumpseatPress = new(o.DataFolder, log),
-            Plugins = PluginRegistry.Start(WayPoint.Plugins.BuiltIn.All, log),
+            Plugins = plugins,
             Fr24 = new HttpFr24Source(calls.Client(), version, log: log),
             AdsbLol = new HttpAdsbLolSource(calls.Client(), version, log: log),
             History = network,

@@ -137,7 +137,6 @@ src/WayPoint.Core/Recording/FlightRecords.cs
 src/WayPoint.Core/Recording/FlightStore.cs
 src/WayPoint.Core/Recording/RealAnswers.cs
 src/WayPoint.Core/Recording/StoreCopy.cs
-src/WayPoint.Core/Replay/FixtureFlight.cs
 src/WayPoint.Core/Report/ReportFacts.cs
 src/WayPoint.Core/Report/report-words.txt
 src/WayPoint.Core/Reset/DataReset.cs
@@ -171,9 +170,6 @@ src/WayPoint.Core/Setup/SettingsStore.cs
 src/WayPoint.Core/Setup/SetupSettings.cs
 src/WayPoint.Core/Setup/Tools.cs
 src/WayPoint.Core/Setup/VatsimId.cs
-src/WayPoint.Core/Sim/SampleAssembler.cs
-src/WayPoint.Core/Sim/SimSample.cs
-src/WayPoint.Core/Sim/SimVariables.cs
 src/WayPoint.Core/Starting/ScriptedStarting.cs
 src/WayPoint.Core/Starting/StartOrder.cs
 src/WayPoint.Core/Starting/ToolStarting.cs

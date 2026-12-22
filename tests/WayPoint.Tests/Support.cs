@@ -15,18 +15,31 @@ internal static class Support
 {
     public static readonly DateTimeOffset T0 = new(2026, 1, 10, 10, 0, 0, TimeSpan.Zero);
 
+    /// <summary>The variables of the plugins the program is built with, and with them all that is asked of the sim.</summary>
+    public static IReadOnlyList<DeclaredVariable> Declared { get; } = WayPoint.Core.Plugins.PluginRegistry.DeclaredBy(WayPoint.Plugins.BuiltIn.All);
+    public static SimReadList Reads { get; } = new(Declared);
+
+    /// <summary>The sample with this value of a plugin's variable, or without one.</summary>
+    public static SimSample Own(this SimSample sample, string key, int? value)
+    {
+        Assert.Contains(Declared, v => v.Key == key);
+        var all = sample.Declared.Where(d => d.Key != key).ToDictionary();
+        if (value is { } read) all[key] = read;
+        return sample with { Declared = all };
+    }
+
     public static string ExamplePath => Path.Combine(AppContext.BaseDirectory, "fixtures", "example-flight.jsonl");
 
     public static FixtureFlight Example()
     {
         using var reader = File.OpenText(ExamplePath);
-        return FixtureFlight.Parse(reader);
+        return FixtureFlight.Parse(reader, Declared);
     }
 
     public static FixtureFlight ExampleCantTell()
     {
         using var reader = File.OpenText(Path.Combine(AppContext.BaseDirectory, "fixtures", "example-flight-cant-tell.jsonl"));
-        return FixtureFlight.Parse(reader);
+        return FixtureFlight.Parse(reader, Declared);
     }
 
     public static DateTimeOffset At(double seconds) => T0.AddSeconds(seconds);

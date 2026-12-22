@@ -146,6 +146,30 @@ public sealed class PluginRegistry
         return end == CallEnd.Ended ? failed : "it did not start in time";
     }
 
+    /// <summary>What the plugins in use declare to be read from the sim, in the order of the list.</summary>
+    public IReadOnlyList<Sim.DeclaredVariable> Variables => VariablesOf(_all.Where(p => p.Failed is null).Select(p => p.Manifest));
+
+    /// <summary>
+    /// The same of a list that is not started: a flight written down is read before anything runs. One that has the id or
+    /// claims what an earlier one holds is left out, as at the start.
+    /// </summary>
+    public static IReadOnlyList<Sim.DeclaredVariable> DeclaredBy(IEnumerable<Func<IPlugin>> builtIn)
+    {
+        var (ids, held) = (new HashSet<string>(StringComparer.OrdinalIgnoreCase), new HashSet<(ClaimKind, string)>());
+        List<PluginManifest> used = [];
+        foreach (var make in builtIn)
+        {
+            if (Read(make, new PluginLimits().Elsewhere) is not { Refused: null, Manifest: { } manifest }) continue;
+            if (!ids.Add(manifest.Id) || ManifestCheck.Holds(manifest).Any(held.Contains)) continue;
+            held.UnionWith(ManifestCheck.Holds(manifest));
+            used.Add(manifest);
+        }
+        return VariablesOf(used);
+    }
+
+    private static List<Sim.DeclaredVariable> VariablesOf(IEnumerable<PluginManifest?> manifests) =>
+        manifests.OfType<PluginManifest>().SelectMany(m => m.Variables.Select(v => new Sim.DeclaredVariable(Sim.DeclaredVariable.KeyOf(m, v), v))).ToList();
+
     /// <summary>Also one that was left out, by the id it has here.</summary>
     public PluginEntry? Find(string id) => _all.FirstOrDefault(p => p.Id == id);
 

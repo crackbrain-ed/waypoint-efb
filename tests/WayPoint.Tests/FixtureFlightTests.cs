@@ -9,7 +9,7 @@ public class FixtureFlightTests
     private const string Header = """{"type":"header","version":1,"name":"t","startUtc":"2026-01-10T10:00:00Z","sim":"Example sim"}""";
 
     private static FixtureFlight Parse(params string[] lines) =>
-        FixtureFlight.Parse(new StringReader(string.Join('\n', [Header, .. lines])));
+        FixtureFlight.Parse(new StringReader(string.Join('\n', [Header, .. lines])), Declared);
 
     private static readonly string[] Start =
     [
@@ -99,8 +99,8 @@ public class FixtureFlightTests
             """{"t":0,"type":"state","gsxRefuel":4,"gsxBoarding":4,"gsxBoarded":0,"any2gsxPort":10001}""",
             """{"t":2,"type":"state","gsxBoarded":100}"""]).Signals().OfType<SimSampled>().Select(s => s.Sample).ToList();
 
-        Assert.Equal([0, 0, 100], samples.Select(s => s.GsxBoarded!.Value));
-        Assert.All(samples, s => Assert.Equal((4, 4, 10001), (s.GsxRefuelState!.Value, s.GsxBoardingState!.Value, s.Any2GsxPort!.Value)));
+        Assert.Equal([0, 0, 100], samples.Select(s => s.Whole("gsx.boarded")!.Value));
+        Assert.All(samples, s => Assert.Equal((4, 4, 10001), (s.Whole("gsx.refuel")!.Value, s.Whole("gsx.boarding")!.Value, s.Whole("any2gsx.port")!.Value)));
     }
 
     [Fact]

@@ -21,8 +21,8 @@ public sealed class ExampleLogbookTests : IDisposable
     {
         using var store = QuickStore.Open(_folder.Db);
         List<string> log = [];
-        ExampleLogbook.Seed(store, FixturePath, set, log.Add);
-        ExampleLogbook.Seed(store, FixturePath, set, log.Add);
+        ExampleLogbook.Seed(store, FixturePath, set, Support.Declared, log.Add);
+        ExampleLogbook.Seed(store, FixturePath, set, Support.Declared, log.Add);
 
         Assert.Empty(log);
         var completed = store.LoadCompleted("replay");
@@ -37,7 +37,7 @@ public sealed class ExampleLogbookTests : IDisposable
     public void The_full_set_fills_every_page()
     {
         using var store = QuickStore.Open(_folder.Db);
-        ExampleLogbook.Seed(store, FixturePath, "full");
+        ExampleLogbook.Seed(store, FixturePath, "full", Support.Declared);
         var session = new FlightSession(new FlightRecorder(store), new StageRules(), new SessionRules(), SimSourceKind.Replay);
         var now = new DateTimeOffset(2026, 1, 10, 10, 0, 0, TimeSpan.Zero);
 
@@ -71,7 +71,7 @@ public sealed class ExampleLogbookTests : IDisposable
     {
         using var store = QuickStore.Open(_folder.Db);
         List<string> log = [];
-        ExampleLogbook.Seed(store, Path.Combine(_folder.Path, "none.jsonl"), "full", log.Add);
+        ExampleLogbook.Seed(store, Path.Combine(_folder.Path, "none.jsonl"), "full", Support.Declared, log.Add);
         Assert.Single(log);
         Assert.Empty(store.LoadNewest("replay", 10));
     }

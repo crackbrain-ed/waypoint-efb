@@ -20,7 +20,7 @@ public sealed partial class PlanFlowTests
         return flow;
     }
 
-    private static SimSample Loaded(int boarding = 6, int refuel = 6) => AtStand with { GsxBoardingState = boarding, GsxRefuelState = refuel };
+    private static SimSample Loaded(int boarding = 6, int refuel = 6) => AtStand.Own("gsx.boarding", boarding).Own("gsx.refuel", refuel);
     private static List<string> Ids(PlanFlow flow) => flow.Asks().Select(a => a.Id).ToList();
 
     /// <summary>Plan, filing, aircraft at the stand with Any2GSX holding the plan, GSX not done.</summary>

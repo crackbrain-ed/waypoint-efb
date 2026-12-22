@@ -19,12 +19,32 @@ namespace WayPoint.Tests;
 /// <summary>K1.2: the closed lists a tool's own code adds to: what is read, asked, opened, answered and kept.</summary>
 public sealed class PinnedListsTests
 {
-    [Fact]
-    public void Every_sim_variable() => PinnedFile.Check("sim-variables", new JsonArray(SimVariables.All.Select(v => (JsonNode)new JsonObject
+    /// <summary>What the six that plugins declare now were called when the pin was made.</summary>
+    private static readonly Dictionary<string, string> Before = new()
     {
-        ["name"] = v.Name, ["unit"] = v.Unit, ["read"] = v.Peak ? "every frame" : "every second", ["optional"] = v.Optional,
-        ["from"] = v.Min, ["to"] = v.Max, ["field"] = v.Field.ToString(),
-    }).ToArray()));
+        ["gsx.refuel"] = "GsxRefuelState", ["gsx.boarding"] = "GsxBoardingState", ["gsx.boarded"] = "GsxBoarded", ["gsx.cargo"] = "GsxCargoPercent",
+        ["any2gsx.port"] = "Any2GsxPort", ["aircraft.parkingBrakeSwitch"] = "ParkingBrakeSwitch",
+    };
+
+    /// <summary>K3.5: as a set, laid beside the pin in the pin's order. The declared ones are asked for after the stock ones now.</summary>
+    [Fact]
+    public void Every_sim_variable()
+    {
+        static JsonObject One(string name, string? unit, bool everyFrame, bool optional, double from, double to, string field) => new()
+        {
+            ["name"] = name, ["unit"] = unit, ["read"] = everyFrame ? "every frame" : "every second", ["optional"] = optional,
+            ["from"] = from, ["to"] = to, ["field"] = field,
+        };
+        var reads = Support.Reads;
+        var stock = SimVariables.All.Select(v => One(v.Name, v.Unit, v.Peak, v.Optional, v.Min, v.Max, v.Field.ToString()));
+        var declared = reads.Declared.Select(v => One(v.Variable.Name, v.Variable.Unit, false, true, v.Variable.Min, v.Variable.Max, Before[v.Key]));
+        var now = stock.Concat(declared).ToList();
+        // The list a link asks for is these and no other.
+        Assert.Equal(reads.All.Select(r => (r.Name, r.Unit, r.EveryFrame ? "every frame" : "every second")),
+            now.Select(v => ((string)v["name"]!, (string?)v["unit"], (string)v["read"]!)));
+        var order = JsonNode.Parse(File.ReadAllText(Path.Combine(PinnedFile.Folder, "sim-variables.json")))!.AsArray().Select(v => (string)v!["name"]!).ToList();
+        PinnedFile.Check("sim-variables", new JsonArray(now.OrderBy(v => order.IndexOf((string)v["name"]!) is >= 0 and var at ? at : int.MaxValue).ToArray<JsonNode>()));
+    }
 
     [Fact]
     public void The_limits_and_which_address_is_whose()

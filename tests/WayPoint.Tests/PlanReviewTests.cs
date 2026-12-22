@@ -79,7 +79,7 @@ public sealed class PlanReplacedTests : IDisposable
     {
         Connect(0);
         Picked();
-        Run(2, 3, _ => Ground() with { GsxBoardingState = 6, GsxRefuelState = 6 });
+        Run(2, 3, _ => Ground().Own("gsx.boarding", 6).Own("gsx.refuel", 6));
         Assert.Equal("done", Flight.Loading!.Boarding.State);
         _session.Handle(new SimFlightLoaded(At(6), false, false));
         Assert.NotEqual("done", Flight.Loading!.Boarding.State);

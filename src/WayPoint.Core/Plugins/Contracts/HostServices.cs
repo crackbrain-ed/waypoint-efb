@@ -6,7 +6,10 @@ namespace WayPoint.Core.Plugins.Contracts;
 /// </summary>
 public interface IHostService;
 
-/// <summary><c>sim.read</c>: the values of the variables the plugin declared. It never has a member that writes.</summary>
+/// <summary>
+/// <c>sim.read</c>: the plugin may declare variables (<see cref="PluginVariable"/>), and the core reads them. It never has a
+/// member that writes, sends an event or runs code in the sim.
+/// </summary>
 public interface ISimReader : IHostService;
 
 /// <summary><c>loopback.get</c>: a GET to this PC's localhost, on a port from a declared variable, at a declared path.</summary>

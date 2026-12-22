@@ -12,8 +12,8 @@ public sealed class PluginRoutesTests
 {
     private static readonly string Pin = Pins.NewPin();
 
-    /// <summary>The plugins the program was built with, and those of an answer.</summary>
-    internal static IReadOnlyList<string> BuiltInIds => WayPoint.Plugins.BuiltIn.All.Select(make => make().Manifest.Id).ToList();
+    /// <summary>The plugins the program was built with, but for the aircraft, which are not shown yet; and those of an answer.</summary>
+    internal static IReadOnlyList<string> BuiltInIds => WayPoint.Plugins.BuiltIn.All.Select(make => make().Manifest).Where(m => m.Kind != PluginKind.Aircraft).Select(m => m.Id).ToList();
 
     internal static IReadOnlyList<string> Ids(string answer) =>
         JsonDocument.Parse(answer).RootElement.GetProperty("plugins").EnumerateArray().Select(p => p.GetProperty("id").GetString()!).ToList();

@@ -209,8 +209,10 @@ public sealed class PluginSettingsTests
         var registry = PluginRegistry.Start(BuiltIn.All, log.Add);
         Assert.Empty(log);
         Assert.All(registry.All, p => Assert.Null(p.Trouble));
-        Assert.Equal(["vamsys", "simbrief", "vatsim", "fr24", "adsblol", "forecast", "charts", "gsx", "any2gsx", "activeSky", "vpilot", "pegasus"], registry.All.Select(p => p.Id));
+        Assert.Equal(["vamsys", "simbrief", "vatsim", "fr24", "adsblol", "forecast", "charts", "gsx", "any2gsx", "activeSky", "vpilot", "pegasus"], PluginCatalogue.Of(registry).Plugins.Select(p => p.Id));
         var shown = PluginCatalogue.Of(registry).Plugins;
+        // K2b.7: what is read of an aircraft's own is held by a plugin the page is not told of.
+        Assert.Equal(["aircraft"], registry.All.Select(p => p.Id).Except(shown.Select(p => p.Id)));
         Assert.Equal([.. Enumerable.Repeat(PluginGroup.Networks, 7), .. Enumerable.Repeat(PluginGroup.Apps, 5)], shown.Select(p => p.Group!.Value));
 
         var page = Regex.Matches(File.ReadAllText(Path.Combine(PluginScanTests.Root(), "src", "web", "src", "tools.ts")),
@@ -245,8 +247,9 @@ public sealed class PluginSettingsTests
         Assert.Equal(SavedSettings.Names.Order(), all.SelectMany(m => m.Settings).Select(s => s.Saved).OfType<string>().Order());
         Assert.All(all.SelectMany(m => m.Settings).Select(s => s.Link).OfType<string>().Where(l => l != "flows"),
             l => Assert.NotNull(registry.Find(l["plugins/".Length..])));
-        // Data only, until their code comes: nothing asked for, nothing claimed, no contract filled.
-        Assert.All(all, m => Assert.True(m.Capabilities.IsEmpty && m.Claims.IsEmpty));
+        // Data only, until their code comes: nothing claimed, no contract filled, and asked for only what the two read of the sim (K3.4).
+        Assert.All(all, m => Assert.True(m.Claims.IsEmpty));
+        Assert.Equal(["any2gsx: sim.read", "gsx: sim.read"], all.SelectMany(m => m.Capabilities.Select(c => $"{m.Id}: {c}")).Order());
         Assert.Empty(registry.Filling<IContract>());
     }
 

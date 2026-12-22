@@ -62,7 +62,7 @@ public sealed class StageSnapshotTests
         /// <summary>Earlier flights for the debrief to compare with, as <c>--history</c> writes them.</summary>
         public Drive History(int count)
         {
-            HistoryFlights.Seed(_store, Path.Combine(AppContext.BaseDirectory, "fixtures", Approach), count);
+            HistoryFlights.Seed(_store, Path.Combine(AppContext.BaseDirectory, "fixtures", Approach), count, Support.Declared);
             return this;
         }
 
@@ -886,7 +886,7 @@ public sealed class StageBriefTests
             File.Copy(Path.Combine(fixtures, "logbook", "plan.json"), Path.Combine(folder.Path, "logbook", "plan.json"));
             File.WriteAllLines(Path.Combine(folder.Path, "logbook", set + ".jsonl"),
                 File.ReadLines(Path.Combine(fixtures, "logbook", set + ".jsonl")).Take(lines));
-            ExampleLogbook.Seed(store, Path.Combine(folder.Path, "example-flight-approach.jsonl"), set);
+            ExampleLogbook.Seed(store, Path.Combine(folder.Path, "example-flight-approach.jsonl"), set, Support.Declared);
         }
         var session = new FlightSession(new FlightRecorder(store), new StageRules(), new SessionRules(), SimSourceKind.Replay);
         if (imported)
