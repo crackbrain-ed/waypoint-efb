@@ -1579,6 +1579,11 @@
   .wp-flow-steps--plain + .wp-flow-foot { padding-inline: 0; }
   @media (max-width: 600px) {
     .wp-flow-steps--lines.wp-flow-steps--plain .wp-flow-step__panel { grid-column: 1 / -1; margin-top: var(--space-2); }
+    /* Change or Details stands under the words of every row, not beside the name on some and below it on others. */
+    .wp-flow-steps--lines.wp-flow-steps--plain .wp-flow-step__text { flex-flow: row wrap; align-items: center; column-gap: var(--space-3); }
+    .wp-flow-steps--lines.wp-flow-steps--plain .wp-flow-step__head { display: contents; }
+    .wp-flow-steps--lines.wp-flow-steps--plain :is(.wp-flow-step__note, .wp-flow-step__left) { flex: 1 0 100%; }
+    .wp-flow-steps--lines.wp-flow-steps--plain .wp-flow-step__head > .wp-flow-step__toggle { order: 1; margin-inline-start: calc(var(--space-1) * -1); }
   }
   .wp-flow-mains { margin-top: var(--space-4); padding: var(--space-2) var(--space-3) 0; border-top: var(--border-width) solid var(--color-border-subtle); }
   /* Its icons, words and switches stand under those of the lines. */
@@ -1595,6 +1600,8 @@
     /* The "i" in the words is a full target that reaches below them: the control stands clear of it. */
     .wp-flow-steps--lines > .wp-flow-step:has(.wp-flow-step__note .wp-info-trigger) { row-gap: var(--space-3); }
     .wp-flow-steps--lines .wp-flow-step__text { grid-column: 3 / -1; }
+    /* A state in words leaves its press room on the name's line. */
+    .wp-flow-steps--lines .wp-flow-step__head:has(> .wp-flow-step__state):has(> .wp-flow-step__toggle) { column-gap: var(--space-1); }
     .wp-flow-steps--lines .wp-flow-step__control { grid-column: 4; grid-row: 2; }
     .wp-flow-steps--lines .wp-flow-step__move { grid-column: 5; grid-row: 2; }
     .wp-flow-steps--lines .wp-flow-step__panel { grid-column: 1 / -1; grid-row: 3; margin-top: 0; }
