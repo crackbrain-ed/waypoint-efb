@@ -21,7 +21,7 @@ public sealed class WindowPressTakenBackTests
     private static readonly TimeSpan Limit = TimeSpan.FromSeconds(20);
 
     /// <summary>Holds a window's press once it was allowed: the flight's yes goes on to the window only at the gate.</summary>
-    private sealed class HeldYes
+    internal sealed class HeldYes
     {
         private readonly TaskCompletionSource _allowed = new(TaskCreationOptions.RunContinuationsAsynchronously);
         private readonly TaskCompletionSource _gate = new(TaskCreationOptions.RunContinuationsAsynchronously);
@@ -76,18 +76,19 @@ public sealed class WindowPressTakenBackTests
         public void UseBrowser() => inner.UseBrowser();
     }
 
-    private sealed class HeldJumpseat(IJumpseatTold inner, HeldYes yes) : IJumpseatTold
+    internal sealed class HeldJumpseat(IJumpseatTold inner, HeldYes yes) : IJumpseatTold
     {
         public void Step(JumpseatAt at) => inner.Step(at);
         public Task<bool> MayPressAsync() => yes.Hold(inner.MayPressAsync());
         public void Over(JumpseatOver over) => inner.Over(over);
+        public bool SwitchedOn => inner.SwitchedOn;
     }
 
     /// <summary>What the window has at work. Read directly: the program has no use for it.</summary>
-    private static object Running(object window) => window.GetType().GetField("_running", Any)!.GetValue(window)!;
-    private static T Get<T>(object running, string field) => (T)running.GetType().GetField(field, Any)!.GetValue(running)!;
-    private static void Set(object running, string field, object value) => running.GetType().GetField(field, Any)!.SetValue(running, value);
-    private static WorkerPlans Plans(Host host) => Get<WorkerPlans>(host.Worker, "_plans");
+    internal static object Running(object window) => window.GetType().GetField("_running", Any)!.GetValue(window)!;
+    internal static T Get<T>(object running, string field) => (T)running.GetType().GetField(field, Any)!.GetValue(running)!;
+    internal static void Set(object running, string field, object value) => running.GetType().GetField(field, Any)!.SetValue(running, value);
+    internal static WorkerPlans Plans(Host host) => Get<WorkerPlans>(host.Worker, "_plans");
 
     /// <summary>
     /// Saves the setting while the worker is busy with something else, and judges at its answer. An answer that does not wait

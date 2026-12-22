@@ -1,0 +1,263 @@
+using System.Net;
+using System.Reflection;
+using System.Text.Json;
+using WayPoint.Core.Booking;
+using WayPoint.Core.Booking.Lists;
+using WayPoint.Core.Plugins.Contracts;
+using WayPoint.Core.Recording;
+using WayPoint.Core.Session;
+using static WayPoint.Tests.WindowPressTakenBackTests;
+
+namespace WayPoint.Tests;
+
+/// <summary>
+/// K23, risk 1, through the program: what a press on the airline's pages was allowed by is judged again after each piece of the
+/// session's work until the page has it. The press is held right after its yes.
+/// </summary>
+public sealed class AirlinePressHostTests
+{
+    private const BindingFlags Any = BindingFlags.Instance | BindingFlags.NonPublic;
+    private static StoredFlight? Flight(FlightSession s) => (StoredFlight?)typeof(FlightSession).GetField("_flight", Any)!.GetValue(s);
+    private static Task<bool> Change(Host host, Action<StoredFlight> change) => host.Command((s, _) => { change(Flight(s)!); return true; });
+
+    private sealed class HeldBooking(IBookingJobTold inner, HeldYes yes) : IBookingJobTold
+    {
+        public void Step(BookingStep step) => inner.Step(step);
+        public Task<bool> MayPressAsync(BookingValues read) => yes.Hold(inner.MayPressAsync(read));
+        public void Booked(string number) => inner.Booked(number);
+        public void At(string icao) => inner.At(icao);
+        public void NoWindow() => inner.NoWindow();
+        public void NoPart() => inner.NoPart();
+        public bool SwitchedOn => inner.SwitchedOn;
+    }
+
+    /// <summary>A flight whose form is filled in, and whose booking was allowed its press.</summary>
+    private sealed class Booking : IAsyncDisposable
+    {
+        public readonly ScriptedPages Pages = new();
+        public Host Host = null!;
+        public string Id = "";
+        public readonly HeldYes Yes = new();
+        public ScriptedWindow Window = null!;
+        public BookingWindow Of => (BookingWindow)Plans(Host).Booking!;
+        public int Presses { get { lock (Window.Commands) return Window.Commands.Count(c => c == "press!"); } }
+
+        public static async Task<Booking> Open()
+        {
+            var b = new Booking();
+            b.Pages.Says = address => Form(address);
+            b.Host = await Host.Start(new PumpedSource(), pages: b.Pages, booksForMe: true, windows: b.Pages.Clock);
+            await b.Host.SetUp();
+            await b.Host.Setup("airline", new { value = "airline.example" });
+            await b.Pages.ForgetChecks(b.Host);
+            b.Id = (await b.Host.Ok("/api/flights", new
+            {
+                scenario = "vamsysOffline", from = "XEXA", to = "XEXB", registration = "X-EXMP", aircraftType = "XTWN", departureTime = "11:00",
+            })).GetProperty("flight").GetProperty("id").GetString()!;
+            b.Window = Assert.Single(b.Pages.Windows);
+            b.Window.Load(new(b.Window.Request.Start, "/phoenix/flight-center/dispatch/12/34"));
+            var running = Running(b.Of);
+            var job = Get<BookingJob>(running, "Job");
+            Set(running, "Job", job with { Told = new HeldBooking(job.Told, b.Yes) });
+            await b.Yes.Reached(b.Pages.Clock, b.Of.LookAsync);
+            Assert.Equal(0, b.Presses);
+            return b;
+        }
+
+        private static object Form(Uri at)
+        {
+            var form = at.AbsolutePath.Contains("/dispatch/");
+            return new
+            {
+                ready = true, origin = 1, path = at.AbsolutePath, signIn = false, additionalBooking = false, listRead = false, departures = Array.Empty<string>(), matches = 0, more = false,
+                from = form ? "XEXA" : null, to = form ? "XEXB" : null, aircraft = form ? "X-EXMP" : null, aircraftOptions = 0, callsign = (string?)null, time = form ? "11:00" : null,
+                timeKind = form ? "time" : null, zones = form ? new[] { "UTC" } : [], network = form ? "Offline" : null, networkOffered = form, readyToDispatch = form, buttons = form ? 1 : 0,
+                messages = Array.Empty<string>(), robot = false, pageSizeOffered = false, pageMark = "", done = true, rows = Array.Empty<object>(),
+            };
+        }
+
+        public Task<BookingRecord?> Record() => Host.Command((s, _) => Flight(s)!.State.Booking);
+        public Task<BookingAt?> At() => Host.Command((s, _) => s.BookingStepOf(Id)?.At);
+
+        public async Task Looks(int count)
+        {
+            for (var i = 0; i < count; i++)
+            {
+                Pages.Clock.Advance(ManualClock.Look);
+                await Of.LookAsync();
+            }
+        }
+
+        public ValueTask DisposeAsync() => Host.DisposeAsync();
+    }
+
+    /// <summary>Points 2 and 3: it is in the file before it goes out, goes out once, and what has nothing to do with it does not stop it.</summary>
+    [Fact]
+    public async Task A_booking_still_wanted_is_written_down_and_pressed_once()
+    {
+        await using var b = await Booking.Open();
+        Assert.NotNull((await b.Record())!.PressedAt);
+        await b.Host.Setup("vatsim/window", new { on = false });
+        await b.Host.Worker.ClearMessagesAsync(b.Id);
+        await b.Yes.GoOn();
+        await b.Looks(20);
+        Assert.Equal((1, BookingAt.Pressed), (b.Presses, await b.At()));
+        Assert.NotNull((await b.Record())!.PressedAt);
+        // Pressed, it is not taken back by what changes after it.
+        await Change(b.Host, f => f.State.Pick = f.State.Pick! with { Registration = "X-EXMQ" });
+        Assert.NotNull((await b.Record())!.PressedAt);
+    }
+
+    /// <summary>Point 3: a fact it was judged by goes after the yes. Nothing is pressed, and since that is certain the flight has its press again, after a look for a booking.</summary>
+    [Theory]
+    [InlineData("moved", BookingAt.Moved)]
+    [InlineData("registration", BookingAt.NotPressed)]
+    [InlineData("time", BookingAt.NotPressed)]
+    [InlineData("to", BookingAt.NotPressed)]
+    [InlineData("callsign", BookingAt.NotPressed)]
+    public async Task A_booking_is_taken_back_when_a_fact_goes(string goes, BookingAt said)
+    {
+        await using var b = await Booking.Open();
+        await Change(b.Host, f =>
+        {
+            var pick = f.State.Pick!;
+            switch (goes)
+            {
+                case "moved": f.Active = true; break;
+                case "registration": f.State.Pick = pick with { Registration = "X-EXMQ" }; break;
+                case "time": f.State.Pick = pick with { DepartureTime = pick.DepartureTime.AddMinutes(5) }; break;
+                case "callsign": f.State.Pick = pick with { Callsign = "XMP999" }; break;
+                default: f.Start = f.Start! with { To = "XEXC" }; break;
+            }
+        });
+        await b.Yes.GoOn();
+        await b.Looks(20);
+        Assert.Equal((0, said), (b.Presses, await b.At()));
+        var record = (await b.Record())!;
+        Assert.Equal((null, true), (record.PressedAt, record.RetryAt is not null));
+    }
+
+    /// <summary>An earlier press may have booked. Taking back a later one says nothing of the first.</summary>
+    [Fact]
+    public async Task A_second_press_taken_back_leaves_the_first_one_standing()
+    {
+        await using var b = await Booking.Open();
+        await Change(b.Host, f =>
+        {
+            f.State.Booking = f.State.Booking! with { Again = true };
+            f.Active = true;
+        });
+        await b.Yes.GoOn();
+        await b.Looks(10);
+        Assert.Equal(0, b.Presses);
+        Assert.NotNull((await b.Record())!.PressedAt);
+    }
+
+    /// <summary>Point 3, for the ask and the pilot's switch, with the page at the form: the window goes, and it can't be told that nothing was booked.</summary>
+    [Theory]
+    [InlineData("notNow")]
+    [InlineData("switch")]
+    [InlineData("airline")]
+    public async Task A_booking_nobody_wants_any_more_is_not_pressed(string how)
+    {
+        await using var b = await Booking.Open();
+        if (how == "notNow") await b.Host.Worker.SkipAskAsync(b.Id, WayPoint.Core.Plans.AskId.MakePlan);
+        else if (how == "switch") await b.Host.Setup("airline/window", new { on = false });
+        else await b.Host.Setup("airline", new { value = "other.example" });
+        Assert.True(b.Window.Closed);
+        await b.Yes.GoOn();
+        await b.Looks(10);
+        Assert.Equal(0, b.Presses);
+        Assert.NotNull((await b.Record())!.PressedAt);
+    }
+
+    /// <summary>Risk 3, X37 and X32: the number of the booking stays between the window and the flight's own file.</summary>
+    [Fact]
+    public async Task The_booking_s_number_reaches_no_other_page_answer_or_log_line()
+    {
+        await using var b = await Booking.Open();
+        await b.Yes.GoOn();
+        await b.Looks(4);
+        b.Window.Load(new(b.Window.Request.Start, "/phoenix/flight-center/booking/778899"));
+        await b.Looks(4);
+        for (var i = 0; i < 200 && (await b.Record())?.Number is null; i++) await Task.Delay(20);
+        Assert.Equal("778899", (await b.Record())!.Number);
+        await b.Host.Http.PostAsync($"/api/flights/{b.Id}/plan/read", null);
+        var state = (await b.Host.State()).ToString();
+        foreach (var said in b.Host.Log.Append(state).Concat(b.Host.Opener.Opened.Select(u => u.AbsoluteUri)).Concat(b.Pages.Windows.Select(w => w.Request.Start.AbsoluteUri)))
+            Assert.DoesNotContain("778899", said);
+    }
+
+    // ---- The jumpseat ----
+
+    private static async Task<(JumpseatRoutesTests.Airline Airline, HeldYes Yes)> Jumpseat()
+    {
+        var a = await JumpseatRoutesTests.Airline.Open();
+        await a.Begin();
+        var window = Plans(a.Host).Jumpseat!;
+        var yes = new HeldYes();
+        var running = Running(window);
+        Set(running, "Told", new HeldJumpseat(Get<IJumpseatTold>(running, "Told"), yes));
+        await yes.Reached(a.Pages.Clock, window.LookAsync);
+        Assert.NotEqual("", a.File);
+        return (a, yes);
+    }
+
+    private static void Fly(FlightSession s) => typeof(FlightSession).GetField("_flight", Any)!.SetValue(s,
+        new StoredFlight { Id = "invented", Source = "real", Status = FlightStatus.Open, StartedAt = Support.At(0), Active = true });
+
+    /// <summary>K23.2: a flight is under way since the yes. Nothing was pressed, so the record goes too, and nothing is said.</summary>
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task A_jumpseat_is_taken_back_once_a_flight_is_under_way(bool flies)
+    {
+        var (a, yes) = await Jumpseat();
+        await using var _ = a;
+        await a.Host.Command((s, _) => { if (flies) Fly(s); return true; });
+        await yes.GoOn();
+        Assert.Equal(flies ? 0 : 1, a.Submits);
+        if (!flies) return;
+        Assert.Equal("", a.File);
+        Assert.True(a.Windows.Single().Closed);
+        Assert.False((await a.Host.State()).TryGetProperty("jumpseat", out var _));
+    }
+
+    // ---- The switch ----
+
+    /// <summary>The last press the core had for itself: judged at its yes and until the page has it, as the others are.</summary>
+    [Theory]
+    [InlineData("nothing")]
+    [InlineData("flight")]
+    [InlineData("off")]
+    [InlineData("airline")]
+    public async Task A_switch_is_taken_back_when_what_it_was_judged_by_goes(string goes)
+    {
+        await using var a = await JumpseatRoutesTests.Airline.Open(read: false);
+        a.Pilot = "EXA0000";
+        a.Airlines = new { cards = new[] { new { id = "901", name = "Example Air", prefix = "EXA", pilot = "EXA0000" }, new { id = "902", name = "Sample Air", prefix = "EXB", pilot = "EXB0001" } } };
+        await a.Host.SetUp();
+        await a.Host.Setup("airline", new { value = "airline.example" });
+        await a.Read();
+        a.Pages.Forget();
+        Assert.Equal(HttpStatusCode.Accepted, (await a.Host.Post("/api/airline/switch", new { id = "902", name = "Sample Air" })).Item1);
+        var lists = a.Host.Lists;
+        var running = Running(lists);
+        var asked = Get<Func<Task<bool>>>(running, "MayPress");
+        var yes = new HeldYes();
+        Set(running, "MayPress", new Func<Task<bool>>(() => yes.Hold(asked())));
+        await yes.Reached(a.Pages.Clock, lists.LookAsync);
+        var window = Assert.Single(a.Pages.Windows);
+        switch (goes)
+        {
+            case "flight": await a.Host.Command((s, _) => { Fly(s); return true; }); break;
+            case "off": await a.Host.Setup("airline/window", new { on = false }); break;
+            case "airline": await a.Host.Setup("airline", new { value = "other.example" }); break;
+            default: await a.Host.Command((_, _) => true); break;
+        }
+        await yes.GoOn();
+        Assert.Equal(goes == "nothing" ? 1 : 0, JumpseatRoutesTests.Airline.Count(window, "pick!"));
+        // Without a press it is not said that one may have been made.
+        if (goes == "flight") Assert.Equal(AirlineSwitchAt.NoAnswer, lists.View.Airline!.Switch!.At);
+    }
+}
