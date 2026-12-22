@@ -118,7 +118,8 @@ export function FlowsPage({ snapshot, lost, draft, change, checkSessions, appCho
       const { id } = what[1];
       forgetting.current = id;
       backTo.current = [`change-${id}`, 'flow-title'];
-      void post(...what).finally(() => { forgetting.current = null; });
+      // That save waits for a timer of its own (StartOptions): it comes before this one.
+      void post(...what).finally(() => { setTimeout(() => { forgetting.current = null; }); });
       return;
     }
     if (what[0] === 'apps/app' && what[1].on === false) backTo.current = [`change-${what[1].id}`, 'flow-title'];
