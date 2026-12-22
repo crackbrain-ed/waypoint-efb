@@ -276,7 +276,7 @@ public sealed class VatsimSetupTests : IDisposable
 
     private WayPoint.App.SetupService Service()
     {
-        var reader = new WayPoint.Core.Plans.PlanReader(new WayPoint.Core.Plans.FixturePlans(Plans.Folder, () => null), _ => { });
+        var reader = new WayPoint.Core.Plans.PlanReader(WayPoint.Tests.Plugins.SimBriefPlugged.Played(() => null), _ => { });
         return new(new JsonSettingsStore(_folder.Path, _ => { }), reader, new Found(), TimeProvider.System);
     }
 
@@ -374,7 +374,7 @@ public sealed class VatsimSetupTests : IDisposable
     [Fact]
     public async Task Setup_reads_carry_no_id()
     {
-        var source = new WayPoint.Core.Plans.FixturePlans(Plans.Folder, () => "wp-abc");
+        var source = WayPoint.Tests.Plugins.SimBriefPlugged.Played(() => "wp-abc");
         var reader = new WayPoint.Core.Plans.PlanReader(source, _ => { });
         var setup = new WayPoint.App.SetupService(new JsonSettingsStore(_folder.Path, _ => { }), reader, new Found(), TimeProvider.System);
         foreach (var reason in new[] { WayPoint.Core.Plans.ReadReason.FirstRunProof, WayPoint.Core.Plans.ReadReason.ConnectionsSave })
