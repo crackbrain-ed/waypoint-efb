@@ -2,9 +2,10 @@ using WayPoint.Core.Lock;
 
 namespace WayPoint.Tests;
 
-public class DeviceStoreTests
+public class DeviceStoreTests : IDisposable
 {
     private readonly TempFolder _folder = new();
+    public void Dispose() => _folder.Dispose();
     private readonly FakeProtector _protector = new();
     private readonly List<string> _log = [];
 

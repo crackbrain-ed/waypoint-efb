@@ -1,0 +1,29 @@
+{
+  "about": "The packages wayPoint puts into the sim's Community folder, and every file of each. The build of a package writes exactly the names under files; wayPoint has this list compiled in, and writes and removes nothing else. A name that leaves files goes into earlier, so that Remove still clears it.",
+  "packages": [
+    {
+      "folder": "waypoint-efb-tablet",
+      "files": [
+        "manifest.json",
+        "layout.json",
+        "html_ui/efb_ui/efb_apps/WayPointApp/WayPointApp.js",
+        "html_ui/efb_ui/efb_apps/WayPointApp/WayPointApp.css",
+        "html_ui/efb_ui/efb_apps/WayPointApp/Assets/app-icon.svg"
+      ],
+      "earlier": []
+    },
+    {
+      "folder": "waypoint-toolbar",
+      "files": [
+        "manifest.json",
+        "layout.json",
+        "InGamePanels/waypoint-toolbar.spb",
+        "html_ui/InGamePanels/WayPoint/WayPointPanel.html",
+        "html_ui/InGamePanels/WayPoint/WayPointPanel.css",
+        "html_ui/InGamePanels/WayPoint/WayPointPanel.js",
+        "html_ui/icons/toolbar/ICON_TOOLBAR_WAYPOINT.svg"
+      ],
+      "earlier": []
+    }
+  ]
+}

@@ -15,6 +15,7 @@ import { useSetup, type SetupCalls } from './FirstRun.tsx';
 import { StartHeader } from './Header.tsx';
 import { FindHelp } from './FindHelp.tsx';
 import { Icon } from './Icon.tsx';
+import { PcRow } from './PcOnly.tsx';
 import { NavRail, PlacesContext, type OpenOnArrival } from './NavRail.tsx';
 import { ScenarioSwitches } from './ScenarioSwitches.tsx';
 import { Reading, Status } from './Reading.tsx';
@@ -63,6 +64,9 @@ function switchPost(line: FlowLine): SetupPost {
   if (line.id === 'activeSky' || line.id === 'msfs2024' || line.id === 'vpilot') return ['starting/tool', { id: line.id, start: on }];
   return ['apps/app', { id: line.id, on }];
 }
+
+/** Whether a line's switch says what wayPoint starts: in the tablet that is changed on the PC. */
+const startsApp = (line: FlowLine) => /^(starting|apps)\//.test(switchPost(line)[0]);
 
 export function FlowsPage({ snapshot, lost, draft, change, checkSessions, appChoices, browseApp, opening, onOpened, ...calls }: SetupCalls & AppCalls & {
   snapshot: Snapshot; lost: boolean; draft: StartDraft; change: (next: (now: StartDraft) => StartDraft) => void;
@@ -148,8 +152,8 @@ export function FlowsPage({ snapshot, lost, draft, change, checkSessions, appCho
     const state = row && row.state !== 'missing' ? appStates[row.state] : undefined;
     if (row && !row.tool) return { app: row, state, edits: !!view.apps?.canChange };
     const { starts, closes } = ticksOf(view, line.id);
-    // Connecting is switched in vPilot's line, also when vPilot isn't found, so that it can be turned off.
-    return starts || closes || line.id === 'vpilot' ? { state, edits: true } : null;
+    // Connecting is switched in vPilot's line, also when vPilot isn't found, so that it can be turned off; in the tablet too.
+    return starts || closes || line.id === 'vpilot' ? { state, edits: !__TABLET__ || line.id === 'vpilot' } : null;
   };
   /** What wayPoint does for the pilot at a service, where the line's own switch says it: only once the account is there. */
   const forMe = (line: FlowLine): { on: boolean; enabled: boolean; post: (on: boolean) => SetupPost } | null => {
@@ -163,11 +167,11 @@ export function FlowsPage({ snapshot, lost, draft, change, checkSessions, appCho
   /** A line's text presses, in the order they always stood: Locate, Swap, Account. */
   const pressesOf = (line: FlowLine) => [
     // A program that is not found is found again from Add an app: Scan again, or pick it by hand.
-    line.state === 'missing' && line.control?.kind !== 'account' && (
+    !__TABLET__ && line.state === 'missing' && line.control?.kind !== 'account' && (
       <button type="button" key="locate" className="wp-button wp-button--ghost wp-button--sm" aria-label={`Locate ${line.name}`}
         disabled={!view} onClick={(e) => openAdd(e.currentTarget)}>Locate</button>
     ),
-    line.control?.kind === 'swap' && line.state !== 'missing' && (
+    !__TABLET__ && line.control?.kind === 'swap' && line.state !== 'missing' && (
       <button type="button" key="swap" className="wp-button wp-button--ghost wp-button--sm" aria-label={`Swap ${line.name}`}
         onClick={(e) => openSheet('swap', e.currentTarget)}>Swap</button>
     ),
@@ -182,7 +186,7 @@ export function FlowsPage({ snapshot, lost, draft, change, checkSessions, appCho
 
   const told: BannerText[] = problem ? [{ tone: 'needs-you', icon: 'needs-you', title: problem, body: '' }] : [];
   const banners = usePageBanners(told, snapshot, lost);
-  const addButton = (
+  const addButton = __TABLET__ ? null : (
     <button type="button" className="wp-button wp-button--lg" disabled={!view} onClick={(e) => openAdd(e.currentTarget)}>
       <Icon name="plus" />Add an app
     </button>
@@ -222,13 +226,15 @@ export function FlowsPage({ snapshot, lost, draft, change, checkSessions, appCho
                   const control = mine ? (
                     <button type="button" className="wp-switch" role="switch" aria-checked={mine.on} aria-label={line.name}
                       disabled={busy || !mine.enabled} onClick={() => void post(...mine.post(!mine.on))}><span className="wp-switch__thumb" /></button>
+                  ) : __TABLET__ && line.control?.kind === 'switch' && startsApp(line) ? (
+                    <span className="wp-flow-step__state">{line.control.on ? 'On' : 'Off'}</span>
                   ) : line.control?.kind === 'switch' ? (
                     <button type="button" className="wp-switch" role="switch" aria-checked={line.control.on} aria-label={line.name}
                       disabled={busy || !line.control.enabled || details?.edits === false} onClick={() => void post(...switchPost(line))}><span className="wp-switch__thumb" /></button>
                   ) : presses.shift();
                   const isOpen = !!details && opened === line.id;
                   const word = details?.edits ? 'Change' : 'Details';
-                  const about = [details?.state, !details?.edits && 'Changes are made on the PC'].filter(Boolean).join(' · ');
+                  const about = [details?.state, !details?.edits && (__TABLET__ ? 'On the PC.' : 'Changes are made on the PC')].filter(Boolean).join(' · ');
                   const takesOff = !!details?.app && details.edits && line.group === 'own';
                   return (
                   <Fragment key={line.id}>
@@ -269,7 +275,7 @@ export function FlowsPage({ snapshot, lost, draft, change, checkSessions, appCho
                     {isOpen && (
                       <div className="wp-flow-step__panel" id={`line-${line.id}`} role="group" aria-label={line.name}>
                         {line.id === 'vamsys' ? <BookingControls view={view!} busy={busy} post={changeApp} />
-                          : !details.app ? <ToolControls id={line.id} name={line.name} view={view!} busy={busy} post={changeApp} />
+                          : __TABLET__ ? null : !details.app ? <ToolControls id={line.id} name={line.name} view={view!} busy={busy} post={changeApp} />
                           : details.edits && <AppControls app={details.app} busy={busy} post={changeApp} start />}
                         {line.id === 'vpilot' && <ConnectControls view={view!} busy={busy} post={changeApp} />}
                         {about && <div className="wp-flow-step__about"><p>{about}</p></div>}
@@ -296,9 +302,9 @@ export function FlowsPage({ snapshot, lost, draft, change, checkSessions, appCho
                   )}
                 </div>
               )}
-              {view && !canOrder && placed.length > 1 && <div className="wp-flow-foot"><p>The start order can be changed only on the PC.</p></div>}
+              {!__TABLET__ && view && !canOrder && placed.length > 1 && <div className="wp-flow-foot"><p>The start order can be changed only on the PC.</p></div>}
               {!view && !problem && <Reading id="setup" />}
-              {view && (
+              {__TABLET__ ? <PcRow icon="app" title="Which apps wayPoint starts and closes, and in which order" /> : view && (
                 <div className="wp-flow-mains" role="group" aria-label="Starting and closing your apps">
                   <WinctrlNote view={view} />
                   <SwitchRow icon="play" title="Start my apps and MSFS" on={view.starting.on} busy={busy} toggle={(on) => void post('starting', { on })} />

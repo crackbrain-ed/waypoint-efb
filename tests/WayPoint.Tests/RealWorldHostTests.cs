@@ -94,8 +94,10 @@ public sealed class RealWorldHostTests
     [Fact]
     public async Task The_twin_line_shows_after_the_plan_is_seen_and_the_comparison_draws_the_real_line()
     {
-        var source = new GatedSource(60);
-        await using var host = await Host.Start(source);
+        // The replay and the worker's rounds on one quick clock: as many seconds of the flight between two rounds as in the program at 60x.
+        var clock = new QuickClock();
+        var source = new GatedSource(60, real: clock);
+        await using var host = await Host.Start(source, rounds: clock);
         await host.SetUp();
         await host.Ok("/api/flights", Calls.Offline);
         var state = await host.Until(Calls.ReadIdle);

@@ -6,6 +6,7 @@ import { readingWords } from '../reading.ts';
 import type { Plugin, PluginRoute, PluginSetting, SessionSite, SessionState, SetupView } from '../state.ts';
 import { FindHelp } from './FindHelp.tsx';
 import { Icon } from './Icon.tsx';
+import { PcRow } from './PcOnly.tsx';
 import { Status } from './Reading.tsx';
 import { Select } from './Select.tsx';
 import { SwitchRow } from './SwitchRow.tsx';
@@ -133,6 +134,8 @@ function SecretField(piece: Piece) {
   const [error, setError] = useState<string | null>(null);
   const has = setting.value === 'set';
   const saved = !has ? null : setting.ending ? `Saved, ends in ${setting.ending}.` : 'Saved.';
+  // The program takes the tablet for the PC: here the page itself leaves a key to the PC.
+  if (__TABLET__) return <PcRow icon="lock" title={setting.label} />;
   if (!setting.canChange) return <OnThePc setting={setting} says={saved ?? undefined} />;
   const send = async (route: PluginRoute | undefined, value: string | null) => {
     if (page.busy || !route) return;
