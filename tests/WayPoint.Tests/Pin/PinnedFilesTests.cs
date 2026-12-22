@@ -58,6 +58,34 @@ public sealed class PinnedFilesTests
             .Select(Path.GetFileName));
     }
 
+    /// <summary>Every key and every text of a pin, as it reads: with a backslash written once.</summary>
+    private static IEnumerable<string> Strings(JsonNode? node) => node switch
+    {
+        JsonObject o => o.SelectMany(p => Strings(p.Value).Prepend(p.Key)),
+        JsonArray a => a.SelectMany(Strings),
+        JsonValue v when v.TryGetValue<string>(out var text) => [text],
+        _ => [],
+    };
+
+    /// <summary>
+    /// The PC's temp folder, a folder or share with the user's or the PC's name, any path but an invented program's, an e-mail
+    /// address. A name counts as a part of a path alone: it may be a common word.
+    /// </summary>
+    private static bool OfThisPc(string text) =>
+        text.Contains(Path.GetTempPath().TrimEnd('\\'), StringComparison.OrdinalIgnoreCase) || text.Contains("waypoint-test-", StringComparison.OrdinalIgnoreCase)
+        || new[] { Environment.UserName, Environment.MachineName }.Any(own => Regex.IsMatch(text, $@"(?i)[\\/]{Regex.Escape(own)}(?:[\\/]|$)"))
+        || Regex.IsMatch(text, @"(?i)(?<![a-z])[a-z]:[\\/](?!Example|/)|[\\/]Users[\\/]|/home/|[\w.]+@[\w-]+\.\w+");
+
+    [Fact]
+    public void What_is_of_this_PC_is_found_in_a_pin_and_a_common_word_is_not()
+    {
+        string[] own = [Path.GetTempPath() + "x.json", $@"\\{Environment.MachineName}\share", $@"D:\Example\{Environment.UserName}\x", @"C:\Program Files\x.exe",
+            "it is in C:/Data", "someone@example.com"];
+        // Through JSON and back, as a pin is read.
+        Assert.All(own, text => Assert.Contains(Strings(JsonNode.Parse(new JsonObject { ["a"] = new JsonArray(text) }.ToJsonString())), OfThisPc));
+        Assert.All([Environment.UserName, $"a {Environment.UserName} b", @"C:\ExampleTools\x.exe", "https://example.com/x"], text => Assert.False(OfThisPc(text), text));
+    }
+
     /// <summary>Risk 1.</summary>
     [Fact]
     public void No_pin_file_holds_anything_of_this_PC_or_a_real_flight()
@@ -66,11 +94,7 @@ public sealed class PinnedFilesTests
         Assert.All(Files(), file =>
         {
             var text = File.ReadAllText(file);
-            foreach (var own in new[] { Environment.UserName, Environment.MachineName, Path.GetTempPath().TrimEnd('\\'), "waypoint-test-" })
-                Assert.DoesNotMatch($@"(?i)(?<![a-z0-9]){Regex.Escape(own)}(?![a-z0-9])", text);
-            // A path of an invented program only; in JSON a backslash is written twice.
-            Assert.DoesNotMatch(@"(?i)\b[a-z]:\\\\(?!Example)", text);
-            Assert.DoesNotMatch(@"(?i)\\\\Users\\\\|/home/|[\w.]+@[\w-]+\.\w+", text);
+            Assert.DoesNotContain(Strings(JsonNode.Parse(text)), OfThisPc);
             // A controller's position has an underscore; a flight's callsign has none.
             Assert.All(Regex.Matches(text, "\"callsign\": *(?:{\"value\": *)?\"([^\"_]*)\""), m => Assert.Equal("WPT101", m.Groups[1].Value));
             // Three letters and up to four digits is a callsign, unless it is an aircraft type or a cloud of a weather report.

@@ -1,9 +1,13 @@
 using System.Text;
 using System.Text.Json.Nodes;
-using WayPoint.Core.RealWorld;
+using WayPoint.Core.Aircraft;
 using WayPoint.Core.Apps;
+using WayPoint.Core.Booking;
+using WayPoint.Core.Outside;
 using WayPoint.Core.Pegasus;
+using WayPoint.Core.RealWorld;
 using WayPoint.Core.Recording;
+using WayPoint.Core.Reset;
 using WayPoint.Core.Setup;
 using WayPoint.Core.Stages;
 using static WayPoint.Tests.Support;
@@ -52,8 +56,17 @@ public sealed class PinnedFlightFileTests
         Assert.True(new JsonSettingsStore(folder.Path, _ => { }).Save(PinnedRun.Everything with { Apps = [app], SimBrief = SimBriefIdentity.Parse(Marker) }));
         Assert.True(new FileFr24KeyStore(folder.Path, new FakeProtector(), _ => { }).Save(Fr24Key.Parse(Marker + Marker)!));
         Assert.True(new ReportKeeperFile(folder.Path, _ => { }).Save(new(Marker, "WPT101", true)));
-        foreach (var other in new[] { "pin.dat", "devices.dat", "aircraft.json", "window.json" }) File.WriteAllText(Path.Combine(folder.Path, other), Marker);
-        var others = Directory.GetFiles(folder.Path);
+        // The parts of the setup as the reset knows them, a folder with a file in it, and what is kept beside them.
+        string[] parts = [.. FolderReset.SettingsParts.Select(p => Path.HasExtension(p) ? p : $"{p}/one/marked"), OutsideCalls.FileName, "vatsim-events.json", "aircraft.json",
+            ProfileShelf.FileName, SavedAirframesFile.FileName, AirlineAirportFile.FileName, JumpseatPressFile.FileName, "settings.unreadable.json", ReportKeeperFile.FileName,
+            "wallpapers/one.jpg", "wallpapers/one.thumb.jpg", "logs/waypoint.log", FolderReset.Marker];
+        foreach (var path in parts.Distinct().Select(p => Path.Combine(folder.Path, p)).Where(p => !File.Exists(p)))
+        {
+            Directory.CreateDirectory(Path.GetDirectoryName(path)!);
+            File.WriteAllText(path, Marker);
+        }
+        var others = Directory.GetFiles(folder.Path, "*", SearchOption.AllDirectories);
+        Assert.Equal(parts.Distinct().Select(p => Path.GetFullPath(Path.Combine(folder.Path, p))).Order(StringComparer.Ordinal), others.Order(StringComparer.Ordinal));
 
         JsonNode before, backedUp, cleared;
         string read;
@@ -64,9 +77,13 @@ public sealed class PinnedFlightFileTests
             before = Holds(store);
 
             // Only the flight file is read: every other file is held so that nobody can open it.
-            var held = others.Select(f => new FileStream(f, FileMode.Open, FileAccess.Read, FileShare.None)).ToList();
-            read = backup.Make(() => false) == BackupResult.Made ? "made while every other file of the data folder was shut" : "not made without the other files";
-            held.ForEach(h => h.Dispose());
+            List<FileStream> held = [];
+            try
+            {
+                foreach (var other in others) held.Add(new(other, FileMode.Open, FileAccess.Read, FileShare.None));
+                read = backup.Make(() => false) == BackupResult.Made ? "made while every other file of the data folder was shut" : "not made without the other files";
+            }
+            finally { held.ForEach(h => h.Dispose()); }
 
             store.PurgeReal(clock.GetUtcNow());
             cleared = Holds(store);
