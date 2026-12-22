@@ -251,7 +251,7 @@ public sealed class PluginRegistry
             GivesWeather = p.Plugin is ISimWeather, IsClient = p.Plugin is INetworkClient, Tracks = p.Plugin is IFlightTracker,
             WithSim = program.Start is null && p.Plugin is (IGroundHandling or ILoadingStatus),
             ByHand = [.. (manifest.Window?.Controls ?? []).Where(c => c.For.Count == 0).Select(c => c.Key)] };
-    })) { Plugins = _all, Scenarios = Scenarios };
+    })) { Plugins = _all, Scenarios = Scenarios, PlannedByPilot = [.. _airlines.Where(a => a.Value.PlanOfBooking is null).Select(a => a.Key.Id)] };
 
     /// <summary>The profiles of the aircraft in use.</summary>
     public AircraftProfiles Profiles => new(_all.Where(p => p.Failed is null).Select(p => p.Manifest?.Profile).OfType<AircraftProfile>());

@@ -17,5 +17,5 @@ public static class Scenarios
     [
         new(VamsysVatsim, OnVatsim(Booked), Lasting: true), new(VamsysOffline, Booked, Lasting: true),
         new(SimBriefVatsim, OnVatsim(Planned), Lasting: true), new(SimBriefOffline, Planned, Lasting: true), new(JustFly, Fly, Lasting: true),
-    ]);
+    ]) { RealFlights = BuiltIn.KeyedFlights.Id };
 }

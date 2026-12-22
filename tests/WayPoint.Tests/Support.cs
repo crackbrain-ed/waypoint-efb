@@ -34,7 +34,7 @@ internal static class Registries
         return new([.. WayPoint.Plugins.Scenarios.All.Ids.Select(id => (Id: id, On: WayPoint.Plugins.Scenarios.All.Of(id))).Select(s => new Scenario(s.Id, s.On with
         {
             Airline = In(s.On.Airline, airline), Planner = In(s.On.Planner, planner), Network = In(s.On.Network, network), Client = In(s.On.Client, client), Tracker = In(s.On.Tracker, tracker),
-        }))]);
+        }))]) { RealFlights = WayPoint.Plugins.Scenarios.All.RealFlights };
     }
 }
 

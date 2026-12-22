@@ -79,6 +79,63 @@ public sealed class FlowLinesTests
         Assert.Equal("You generate it in SimBrief, in your browser", Lines(Tools.SimBriefOffline, On with { SimBriefInBrowser = true })[0].Does);
     }
 
+    /// <summary>Of an airline that keeps no switch and no plans, a planner that takes no flight and a network that takes no plan, each line says what the pilot does.</summary>
+    [Fact]
+    public void Another_airline_planner_and_network_have_lines_of_their_own_by_what_they_do()
+    {
+        var programs = Registries.Start([() => new Plugins.ExampleAir(), () => new Plugins.ExamplePlanner(), () => new Plugins.ExampleNet(), .. WayPoint.Plugins.BuiltIn.All], _ => { },
+            scenarios: Registries.With("exampleair", "exampleplanner", "examplenet")).Programs;
+        var lines = FlowLines.For(programs, Tools.VamsysVatsim, On, All, AppsFacts.None, []);
+        Assert.Equal(["exampleair Example Air: You book at Example Air (account, False)", "exampleplanner Example Planner: You make the plan in Example Planner, wayPoint reads it (account, False)",
+            "examplenet Example Net: You file your plan; wayPoint checks it (notSetUp, True)"], lines.Take(3).Select(l => $"{l.Id} {l.Name}: {l.Does} ({l.State}, {l.ByWayPoint})"));
+        Assert.Equal([null, null, new("account", true)], lines.Take(3).Select(l => l.Control));
+        // The saved values of the shipped three are there and on, and no line says one of them.
+        Assert.DoesNotContain(lines, l => l.Id is "vamsys" or "simbrief" or "vatsim");
+    }
+
+    /// <summary>Risk 2, X5: the switch of a line is its own plugin's alone, whatever another one of its role has saved.</summary>
+    [Fact]
+    public void A_line_has_its_own_plugins_switch()
+    {
+        PluginManifest Like(PluginManifest shipped, string name) => shipped with
+        {
+            Id = "other", Name = "Other", Routes = [], Claims = [], Pipe = null, File = null, SignIn = null, LinkHosts = [], Sites = [], Program = shipped.Program is null ? null : shipped.Program with { Process = "OtherExample", Called = "Other", Record = new(RecordBy.UserKey, "Other-Example") },
+            Settings = [new("does", SettingKind.Info, "Does") { Saved = $"other{name}", Use = shipped.Settings.First(s => s.Use is not null && s.Under is null).Use, Link = "flows" }],
+        };
+        var vpilot = new WayPoint.Plugins.VPilot.VPilotPlugin().Manifest;
+        var client = Plugins.Whatever.Make(Like(vpilot, "Connects"), _ => null);
+        var programs = Registries.Start([.. WayPoint.Plugins.BuiltIn.All, () => client], _ => { }, scenarios: Registries.With(client: "other")).Programs;
+        Assert.Null(programs.Plugins.Single(p => p.Id == "other").Failed);
+        SetupSettings Saved(bool its, bool shipped) => On with
+        {
+            ConnectForMe = shipped, Tools = programs.All.ToDictionary(t => t, _ => true), OfPlugins = new Dictionary<string, System.Text.Json.JsonElement> { ["otherConnects"] = System.Text.Json.JsonSerializer.SerializeToElement(its) },
+        };
+        string Does(bool its, bool shipped) =>
+            FlowLines.For(programs, Tools.SimBriefVatsim, Saved(its, shipped), programs.All.ToDictionary(t => t, _ => true), AppsFacts.None, []).Single(l => l.Id == "other").Does;
+        Assert.Equal("wayPoint starts it; you press Connect", Does(its: false, shipped: true));
+        Assert.Equal("wayPoint starts it and connects it after a countdown", Does(its: true, shipped: false));
+    }
+
+    /// <summary>One that is not in use keeps its line, which says why, with nothing to switch and none of another's.</summary>
+    [Theory]
+    [InlineData("vamsys")]
+    [InlineData("simbrief")]
+    [InlineData("vatsim")]
+    public void A_service_that_is_not_in_use_says_so(string id)
+    {
+        foreach (var gone in new[] { true, false })
+        {
+            var rest = WayPoint.Plugins.BuiltIn.All.Where(p => p().Manifest.Id != id);
+            var refused = Plugins.Whatever.Make(WayPoint.Plugins.BuiltIn.All.Select(p => p().Manifest).Single(m => m.Id == id) with { Contract = 99 }, _ => null);
+            var programs = Registries.Start(gone ? rest : [.. rest, () => refused], _ => { }).Programs;
+            var lines = FlowLines.For(programs, Tools.VamsysVatsim, On, All, AppsFacts.None, []);
+            var line = lines.Single(l => l.Id == id);
+            Assert.Equal(("missing", null, false), (line.State, line.Control, line.ByWayPoint));
+            Assert.Equal(gone ? "Its plugin is missing" : programs.Plugins.Single(p => p.Id == id).Trouble, line.Does);
+            Assert.Equal(Ids(Lines(Tools.VamsysVatsim)), Ids(lines));
+        }
+    }
+
     [Fact]
     public void A_missing_program_stays_listed_without_a_switch()
     {
@@ -111,7 +168,7 @@ public sealed class FlowLinesTests
             var line = Lines(scenario)[^1];
             Assert.Equal(("fr24", "notSetUp", "account", false), (line.Id, line.State, line.Control!.Kind, line.Control.On));
             Assert.DoesNotContain("adsb", line.Does, StringComparison.OrdinalIgnoreCase);
-            var keyed = FlowLines.For(Support.Programs, scenario, On, All, AppsFacts.None, Asks, fr24Key: true)[^1];
+            var keyed = FlowLines.For(Support.Programs, scenario, On, All, AppsFacts.None, Asks, keyed: true)[^1];
             Assert.Equal(("account", true), (keyed.State, keyed.Control!.On));
         }
     }

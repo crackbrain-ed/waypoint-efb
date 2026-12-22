@@ -98,11 +98,14 @@ public sealed class ProgramList
     /// <summary>What this plugin declares; null when there is none of this id, or it was refused.</summary>
     public PluginManifest? Declared(string? id) => id is null ? null : Plugins.FirstOrDefault(p => p.Id == id)?.Manifest;
 
+    /// <summary>The airlines that said of themselves that the pilot makes the plan of a booking.</summary>
+    public IReadOnlyCollection<string> PlannedByPilot { get; init; } = [];
+
     /// <summary>The key of this plugin's sign-in; null when it has none.</summary>
     public string? SignInOf(string? id) => Declared(id)?.SignIn?.Site;
 
     /// <summary>The plugin of this id is one of these, also when it has failed.</summary>
-    public bool Fills<T>(string? id) where T : class, IRole => id is not null && Plugins.FirstOrDefault(p => p.Id == id)?.Plugin is T;
+    public bool Fills<T>(string? id) where T : class => id is not null && Plugins.FirstOrDefault(p => p.Id == id)?.Plugin is T;
 
     /// <summary>The one that gives the sim its weather: of all weather programs one is used at a time. Null when no plugin has one.</summary>
     public KnownProgram? Weather => _all.FirstOrDefault(p => p.GivesWeather);

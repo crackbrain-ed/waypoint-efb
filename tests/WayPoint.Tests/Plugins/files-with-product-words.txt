@@ -44,7 +44,6 @@ src/WayPoint.Core/Session/FlightSession.Plan.cs
 src/WayPoint.Core/Session/FlightSession.cs
 src/WayPoint.Core/Session/FlightValues.cs
 src/WayPoint.Core/Session/Snapshot.cs
-src/WayPoint.Core/Setup/FlowLines.cs
 src/WayPoint.Core/Setup/IUrlOpener.cs
 src/WayPoint.Core/Setup/NotificationSettings.cs
 src/WayPoint.Core/Setup/PcLinks.cs

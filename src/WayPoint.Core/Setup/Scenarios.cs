@@ -50,6 +50,9 @@ public sealed class ScenarioTable(IReadOnlyList<Scenario> all)
 {
     public static ScenarioTable None { get; } = new([]);
 
+    /// <summary>The plugin that finds the real flight of any flight with the pilot's key.</summary>
+    public string? RealFlights { get; init; }
+
     public IReadOnlyList<string> Ids { get; } = all.Select(s => s.Id).ToList();
 
     public bool Has(string? id) => Find(id) is not null;

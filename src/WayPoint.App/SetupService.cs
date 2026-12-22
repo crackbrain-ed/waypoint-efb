@@ -231,13 +231,12 @@ public sealed class SetupService
     public IReadOnlyDictionary<string, IReadOnlyList<FlowLine>> Flows(AppsFacts? apps = null)
     {
         var s = Settings;
-        var asks = PegasusAsks();
         return Programs.Scenarios.Ids.ToDictionary(id => id,
-            id => FlowLines.For(Programs, id, s, Found, apps ?? AppsFacts.None with { Apps = s.Apps ?? [] }, asks, RealWorld?.Invoke().HasKey == true));
+            id => FlowLines.For(Programs, id, s, Found, apps ?? AppsFacts.None with { Apps = s.Apps ?? [] }, ByHand(Programs.Scenarios.Of(id).Tracker), RealWorld?.Invoke().HasKey == true));
     }
 
-    /// <summary>The steps in Pegasus whose button is known and not pressed, which stay the pilot's.</summary>
-    private List<string> PegasusAsks() => [.. Programs.Trackers.Take(1).SelectMany(t => Programs.Find(t)!.ByHand)];
+    /// <summary>The steps in this tracker whose button is known and not pressed, which stay the pilot's.</summary>
+    private IReadOnlyList<string> ByHand(string? tracker) => tracker is null ? [] : Programs.Find(tracker)?.ByHand ?? [];
 
     /// <summary>As the Flows switch does it: ticked, not left out, and starting on.</summary>
     internal SetupSettings StartingOn(SetupSettings s, string tool)
@@ -279,7 +278,7 @@ public sealed class SetupService
             RealWorld = RealWorld?.Invoke(),
             Closing = new(s.CloseTools, Tickable(s, Programs.Closable).Select(t => new ClosingTick(t, Closes(s, t))).ToList()),
             Starting = new(s.StartTools, Tickable(s, Programs.Startable).Select(t => new StartingTick(t, Starts(s, t))).ToList()),
-            Pegasus = new(s.HandlePegasus, s.SubmitsReport, PegasusAsks()),
+            Pegasus = new(s.HandlePegasus, s.SubmitsReport, ByHand(Pilots.Tracker)),
         };
     }
 
