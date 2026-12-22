@@ -128,7 +128,8 @@ public sealed class TakenBackBeforeAnswerTests
         {
             Loop.Release();
             Window.Gate.TrySetResult();
-            await Host.DisposeAsync();
+            // A worker whose loop has ended is never done stopping: the test then fails instead of standing still.
+            await Host.DisposeAsync().AsTask().WaitAsync(Limit);
         }
     }
 
