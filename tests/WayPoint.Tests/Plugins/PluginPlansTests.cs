@@ -135,6 +135,9 @@ public sealed class PluginPlansTests
             Assert.DoesNotContain(Marker, read.ToString());
         }
         Assert.Equal((3, true), (plugin.Asked, registry.All[0].Counts["IPlanSource"].Off));
+        // Nor does a reason of its own reach anything.
+        var tells = await Over(new(pilot => Task.FromResult(Answer.CantTell<PlanFound>(pilot)))).Plans.ReadLatestAsync(Id, default);
+        Assert.DoesNotContain(Marker, tells.ToString());
         Assert.Null(plans.Kept(Marker));
         Assert.DoesNotContain(Marker, string.Join('\n', [.. lines, .. log, Id.ToString()!, $"{SetupSettings.Empty with { SimBrief = Id }}"]));
     }

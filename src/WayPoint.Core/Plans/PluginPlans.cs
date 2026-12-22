@@ -67,7 +67,7 @@ public sealed class PluginPlans : IPlanReads, IProfileSource
     {
         if (_source is not { } source) return new(null, NoPlanner);
         var answer = await source.AskAsync((p, stop) => p.AirframesAsync(stop), ct, outsideCalls: ListCalls);
-        if (!answer.Is(out var all)) return new(null, answer.CantTell);
+        if (!answer.Is(out var all)) return new(null, answer.Miss?.Why.ToString() ?? "no answer");
         return all.Count > PlanLimits.MostAirframes ? new(null, "too long")
             : new([.. all.Where(a => a is { Name.Length: > 0 and <= PlanLimits.LongestAirframe, AircraftType.Length: > 0 and <= PlanLimits.LongestCode } && FlightPick.ParseAirframe(a.Key) is not null)
                 .Select(a => new AirframeProfile(a.Key, a.Name, a.AircraftType, FlightPick.ParseType(a.IcaoType)))], null);
@@ -78,9 +78,12 @@ public sealed class PluginPlans : IPlanReads, IProfileSource
     private Task<Answer<T>> Ask<T>(Func<IPlanSource, CancellationToken, Task<Answer<T>>> call, CancellationToken ct) where T : notnull =>
         _source?.AskAsync(call, ct, outsideCalls: 1) ?? Task.FromResult(Answer.CantTell<T>(NoPlanner));
 
-    /// <summary>The words of a limit that kept it from asking; an answer that brought the limit is an answer.</summary>
+    /// <summary>
+    /// The words of a limit that kept it from asking; an answer that brought the limit is an answer. The plugin's own reason is not
+    /// taken over: it was given the pilot's id.
+    /// </summary>
     private static PlanAnswer Missed<T>(Answer<T> answer) where T : notnull =>
-        new PlanAnswer.NoAnswer(answer.CantTell!, answer.Miss is { Asked: false, Held: { } held } ? held.Words : null);
+        new PlanAnswer.NoAnswer(answer.Miss?.Why.ToString() ?? "no answer", answer.Miss is { Asked: false, Held: { } held } ? held.Words : null);
 
     private PlanAnswer Of(Answer<PlanFound> answer, string? tag)
     {
