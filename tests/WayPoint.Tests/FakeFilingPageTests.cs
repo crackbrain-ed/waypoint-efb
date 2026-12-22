@@ -7,7 +7,7 @@ using WayPoint.Core.Setup;
 namespace WayPoint.Tests;
 
 /// <summary>The script and the click in a real browser window, against the invented page: they can be proven nowhere else.</summary>
-[Collection(WebView2Tests.Name)]
+[Collection(WebView2Tests.Cases)]
 public sealed class FakeFilingPageTests
 {
     private static string Pages => Path.Combine(AppContext.BaseDirectory, "fixtures", "vatsim-page");
@@ -28,7 +28,7 @@ public sealed class FakeFilingPageTests
     private sealed class Real : IAsyncDisposable
     {
         private readonly UiThread _ui = new();
-        private readonly TempFolder _folder = new();
+        private readonly TempFolder _folder = new(browser: true);
         public FakeFilingPage Page { get; }
         public WebViewPageHost Host { get; }
         public PlanSite Site { get; }
@@ -46,12 +46,7 @@ public sealed class FakeFilingPageTests
             Host.Dispose();
             await Page.DisposeAsync();
             _ui.Dispose();
-            // The browser may hold its profile for a moment.
-            for (var i = 0; i < 40; i++)
-            {
-                try { _folder.Dispose(); return; }
-                catch (Exception e) when (e is IOException or UnauthorizedAccessException) { await Task.Delay(250); }
-            }
+            _folder.Dispose();
         }
     }
 

@@ -109,7 +109,7 @@ test('the packages are these, each with an exact version that is in the lock fil
 });
 
 test('one build makes both versions and looks at them', () => {
-  assert.equal(JSON.parse(read('package.json')).scripts.build, 'tsc --noEmit && vite build && vite build -c tablet/vite.config.ts && node tablet/built.mjs');
+  assert.equal(JSON.parse(read('package.json')).scripts.build, 'tsc --noEmit && vite build && vite build -c tablet/vite.config.ts && node tablet/built.mjs && node tablet/check.mjs');
   // A build that stopped between the two is not taken for a finished one.
   assert.match(read('../WayPoint.App/WayPoint.App.csproj'), /Outputs="\$\(WebDir\)dist\\index\.html;\$\(WebDir\)dist\\tablet\\index\.html"/);
 });

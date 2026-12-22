@@ -14,7 +14,7 @@ public sealed class JumpseatRoutesTests
     private const string Busy = "wayPoint is jumpseating in vAMSYS. It takes about a minute.";
 
     /// <summary>The airline's pages as both readers see them: the list departs from where vAMSYS has the pilot, the box is open.</summary>
-    private sealed class Airline : IAsyncDisposable
+    internal sealed class Airline : IAsyncDisposable
     {
         public Host Host = null!;
         public readonly ScriptedPages Pages = new();
@@ -35,7 +35,7 @@ public sealed class JumpseatRoutesTests
         {
             var a = new Airline();
             a.Pages.Says = a.Page;
-            a.Host = await Host.Start(new PumpedSource(), folder: folder, pages: a.Pages, booksForMe: true, outside: outside, pin: pin);
+            a.Host = await Host.Start(new PumpedSource(), folder: folder, pages: a.Pages, booksForMe: true, outside: outside, pin: pin, windows: a.Pages.Clock);
             if (pin is not null) a.Host.Http.DefaultRequestHeaders.Add("X-WayPoint-Token", await LockHostTests.Unlock(a.Host, pin));
             if (read)
             {
@@ -82,10 +82,11 @@ public sealed class JumpseatRoutesTests
         /// <summary>The reading under way, or the next one, is there.</summary>
         public Task Ready() => For(async () => (await Host.Http.GetFromJsonAsync<JsonElement>("/api/airline/lists")).GetProperty("at").GetString(), "ready");
 
+        /// <summary>The windows look only in here: between two of these their time stands, however long a test takes there.</summary>
         public async Task For(Func<Task<string?>> what, string at)
         {
             string? last = null;
-            for (var i = 0; i < 500; i++, await Task.Delay(100)) if ((last = await what()) == at) return;
+            if (await Pages.Clock.Until(async () => (last = await what()) == at, 50)) return;
             Assert.Fail($"{last} and not {at}\n{string.Join('\n', Host.Log)}");
         }
 
@@ -449,7 +450,8 @@ public sealed class JumpseatRoutesTests
         };
         await a.Begin();
         await a.For(() => Task.FromResult(a.Windows[0].Closed ? "closed" : null), "closed");
-        await Task.Delay(1500);
+        await a.Host.Pass(10);
+        await a.Host.Rounds();
         Assert.Equal((1, 0, ""), (changed, a.Submits, a.File));
         Assert.Null(await a.View());
     }

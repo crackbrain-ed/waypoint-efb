@@ -4,14 +4,18 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "tsc --noEmit && vite build && vite build -c tablet/vite.config.ts && node tablet/built.mjs",
-    "test": "node --test \"src/**/*.test.ts\" \"tablet/*.test.ts\" \"../../tools/**/*.test.mjs\"",
+    "build": "tsc --noEmit && vite build && vite build -c tablet/vite.config.ts && node tablet/built.mjs && node tablet/check.mjs",
+    "test": "node --test \"src/**/*.test.ts\" \"tablet/*.test.ts\" \"../../tablet/**/*.test.mjs\" \"../../tools/**/*.test.mjs\"",
     "test:responsive": "node scripts/responsive.mjs",
+    "test:tablet-finger": "node scripts/tabletFinger.mjs",
     "test:plates": "node scripts/plates.mjs",
     "test:skylines": "node scripts/skylines.mjs",
     "test:ontop": "node scripts/onTop.mjs",
     "test:tablet": "node scripts/tabletOld.mjs",
-    "test:tablet-look": "node scripts/tabletLook.mjs"
+    "test:tablet-look": "node scripts/tabletLook.mjs",
+    "test:tablet-hosts": "node scripts/tabletHosts.mjs",
+    "test:tablet-lock": "node scripts/tabletLock.mjs",
+    "test:tablet-whole": "node scripts/tabletWhole.mjs"
   },
   "dependencies": {
     "qrcode-generator": "2.0.4",

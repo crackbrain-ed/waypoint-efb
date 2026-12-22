@@ -208,7 +208,7 @@ public sealed class StartingHostTests
     public async Task A_start_call_that_never_returns_holds_neither_the_next_program_nor_the_exit()
     {
         var s = new Starting { Starter = { Held = new() } };
-        var folder = new TempFolder();
+        using var folder = new TempFolder();
         var host = await Host.Start(new QuietSource(), starting: s.Parts, folder: folder);
         try
         {
@@ -228,7 +228,6 @@ public sealed class StartingHostTests
         }
         using (var store = WayPoint.Core.Recording.FlightStore.Open(folder.Db))
             Assert.NotNull(store.LoadUnfinished()!.State.Starts);
-        folder.Dispose();
     }
 
     [Fact]
