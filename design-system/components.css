@@ -1531,7 +1531,11 @@
      only); a press beside a switch stands there too. Every control sits centred in one control column; a line that is
      not moved keeps the arrows' room.
        ol.wp-flow-steps.wp-flow-steps--lines > li.wp-flow-cap | li.wp-flow-step >
-         __order .wp-icon-tile __text(__head(__name __state .wp-button?) __note) __control(.wp-switch | .wp-button) __move? */
+         __order .wp-icon-tile __text(__head(__name __state .wp-button?) __note __left?) __control(.wp-switch | .wp-button) __move?
+     The line of an app or a program opens in place, one at a time: button.wp-flow-step__toggle ("Change" or "Details")
+     beside the name, and under the words
+         .wp-flow-step__panel(.wp-conn__edit-row .wp-field? .wp-flow-step__about(p .wp-button?))
+     __left says why an app stayed open. The two main switches stand at the foot of the flow: .wp-flow-mains > .wp-list-row x 2. */
   .wp-flows { min-width: 0; }
   .wp-flow-steps--lines {
     --flow-text-w: var(--p-size-640);
@@ -1552,6 +1556,15 @@
      target without making its line taller. */
   .wp-flow-steps--lines .wp-flow-step__head > .wp-button { margin-block: calc(var(--space-3) * -1); padding-inline: var(--space-1); }
   .wp-flow-steps--lines .wp-flow-step__note .wp-info-trigger { margin-block: calc(var(--space-3) * -1); }
+  .wp-flow-steps--lines .wp-flow-step__toggle > .wp-icon { width: var(--icon-size-xs); height: var(--icon-size-xs); transition: transform var(--duration-fast) var(--ease-out); }
+  .wp-flow-steps--lines .wp-flow-step__toggle[aria-expanded="true"] > .wp-icon { transform: rotate(180deg); }
+  .wp-flow-steps--lines .wp-flow-step__left { margin-top: var(--space-0-5); color: var(--color-text); font-size: var(--type-caption-size); line-height: var(--type-caption-leading); }
+  .wp-flow-steps--lines > .wp-flow-step[data-open] { border-color: var(--color-border); }
+  .wp-flow-steps--lines .wp-flow-step__panel { grid-column: 3 / -1; display: flex; flex-direction: column; gap: var(--space-2); max-width: var(--flow-text-w); margin: var(--space-2) 0 0; padding: var(--space-2) 0 0; }
+  .wp-flow-steps--lines .wp-flow-step__panel > .wp-conn__edit-row { gap: var(--space-1) var(--space-4); }
+  .wp-flow-step__about { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2); }
+  .wp-flow-step__about > p { margin: 0; color: var(--color-text-muted); font-size: var(--type-caption-size); line-height: var(--type-caption-leading); }
+  .wp-flow-mains { margin-top: var(--space-4); padding: var(--space-2) var(--space-3) 0; border-top: var(--border-width) solid var(--color-border-subtle); }
   @media (max-width: 600px) {
     /* A phone: the name, its state and words take the width; the control and the arrows the line under them, in the
        same columns. A line with neither keeps one line. */
@@ -1561,6 +1574,7 @@
     .wp-flow-steps--lines .wp-flow-step__text { grid-column: 3 / -1; }
     .wp-flow-steps--lines .wp-flow-step__control { grid-column: 4; grid-row: 2; }
     .wp-flow-steps--lines .wp-flow-step__move { grid-column: 5; grid-row: 2; }
+    .wp-flow-steps--lines .wp-flow-step__panel { grid-column: 1 / -1; grid-row: 3; margin-top: 0; }
     .wp-flow-steps--lines > .wp-flow-step:has(> .wp-flow-step__control:empty):not(:has(> .wp-flow-step__move > button)) { row-gap: 0; }
   }
 
