@@ -48,18 +48,34 @@ public sealed class KeptPlans(PluginPlans planner, TimeProvider clock)
     /// <summary>From now on no look waits for the planner. A look at a plan that is still to be read gives "not now", and this is called once the reading is over.</summary>
     public void Behind(Action answered) { lock (_gate) _answered = answered; }
 
-    /// <summary>The planner failed just now, so it is not asked.</summary>
+    /// <summary>The planner failed just now, or reads nothing more until wayPoint restarts, so it is not asked.</summary>
     public bool Resting
     {
         get { lock (_gate) return Rests; }
     }
 
-    private bool Rests => _failedAt is { } at && clock.GetElapsedTime(at) < Rest;
+    private bool Rests => planner.KeptOff || _failedAt is { } at && clock.GetElapsedTime(at) < Rest;
 
     /// <summary>The reading under way; null when there is none.</summary>
     public Task? Reading
     {
         get { lock (_gate) return _reading.IsCompleted ? null : _reading; }
+    }
+
+    private Task? _missed;
+
+    /// <summary>
+    /// The reading that a look since the last call was too early for; null when each had its answer. Taken on the thread that
+    /// looks, so a reading that is over by now is not missed.
+    /// </summary>
+    public Task? TakeMissed()
+    {
+        lock (_gate)
+        {
+            var missed = _missed;
+            _missed = null;
+            return missed;
+        }
     }
 
     /// <summary>The plan of this flight, as it was read before or live.</summary>
@@ -77,7 +93,11 @@ public sealed class KeptPlans(PluginPlans planner, TimeProvider clock)
             if (Held(key) is { } held) return held;
             if (Rests) return KeptPlan.NotNow;
             if (_asked.Add(key)) _reading = ReadAsync(_reading, key, document);
-            if (_answered is not null) return KeptPlan.NotNow;
+            if (_answered is not null)
+            {
+                _missed = _reading;
+                return KeptPlan.NotNow;
+            }
             reading = _reading;
         }
         reading.GetAwaiter().GetResult();
@@ -87,8 +107,12 @@ public sealed class KeptPlans(PluginPlans planner, TimeProvider clock)
     private async Task ReadAsync(Task before, Key key, string document)
     {
         await Task.Yield();
-        await before.ConfigureAwait(false);
-        var read = Resting ? KeptPlan.NotNow : await planner.KeptAsync(document).ConfigureAwait(false);
+        // Whatever became of the one before, this one has its turn.
+        await before.ConfigureAwait(ConfigureAwaitOptions.SuppressThrowing);
+        KeptPlan read;
+        try { read = Resting ? KeptPlan.NotNow : await planner.KeptAsync(document).ConfigureAwait(false); }
+        // What the plugin gave can throw while it is held to the limits.
+        catch (Exception) { read = KeptPlan.NotNow; }
         Action? answered = null;
         lock (_gate)
         {

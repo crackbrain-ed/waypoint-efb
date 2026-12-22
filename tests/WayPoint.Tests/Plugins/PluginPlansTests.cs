@@ -88,6 +88,24 @@ public sealed class PluginPlansTests
     public async Task The_whole_plan_to_read_is_opened_on_a_declared_host_only(string link, bool taken) =>
         Assert.Equal(taken ? link : null, (await Held(Plan with { Briefing = link }))!.Ofp);
 
+    /// <summary>Reads plans that are kept, and is no planner.</summary>
+    private sealed class Reads : IPlugin, IReadsKeptPlans
+    {
+        public PluginManifest Manifest { get; } = Manifested("reads");
+        public void Start(IPluginHost host) { }
+    }
+
+    [Fact]
+    public async Task One_planner_gives_the_plan_reads_it_back_and_says_where_it_may_be_opened()
+    {
+        const string link = "https://plans.example/a.pdf";
+        var (registry, _) = Started([new Reads(), Says(Plan with { Briefing = link })]);
+        var plans = PluginPlans.Of(registry);
+        Assert.Equal(link, (await plans.ReadLatestAsync(Id, default) as PlanAnswer.Got)!.Plan.Ofp);
+        await plans.KeptAsync("{}");
+        Assert.Equal((false, 1L), (registry.All[0].Counts.ContainsKey("IReadsKeptPlans"), registry.All[1].Counts["IReadsKeptPlans"].Calls));
+    }
+
     [Fact]
     public async Task A_long_plan_stays_whole()
     {

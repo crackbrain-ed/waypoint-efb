@@ -10,6 +10,8 @@ namespace WayPoint.Core.Session;
 public sealed partial class FlightSession
 {
     private readonly Dictionary<string, LogbookFlight> _book = [];
+    /// <summary>Counts each change: a flight whose plan was read late takes its own place.</summary>
+    private int _bookVersion;
     private readonly HashSet<string> _unreadableFlights = [];
 
     /// <summary>The held flight until Done: its rows can still change, so it is never kept.</summary>
@@ -22,13 +24,21 @@ public sealed partial class FlightSession
         {
             var ids = _recorder.Store.LoadCompleted(_source).Select(f => f.Id).ToList();
             var held = ids.ToHashSet();
-            foreach (var gone in _book.Keys.Where(k => !held.Contains(k)).ToList()) _book.Remove(gone);
+            foreach (var gone in _book.Keys.Where(k => !held.Contains(k)).ToList())
+            {
+                _book.Remove(gone);
+                _bookVersion++;
+            }
             // One in the book without its plan is read again once the planner may be asked.
             var missing = ids.Where(id => !_unreadableFlights.Contains(id) && id != OpenToChange
                 && (!_book.TryGetValue(id, out var had) || (had.PlanUnread && !_keptPlans.Resting))).ToList();
             bool? waits = false;
             foreach (var id in missing.Take(max))
-                if (ReadForBook(id, ref waits) is { } flight) _book[id] = flight;
+                if (ReadForBook(id, ref waits) is { } flight)
+                {
+                    _book[id] = flight;
+                    _bookVersion++;
+                }
             return (CommandResult.Ok, waits is true || missing.Count > max);
         }
         catch (StoreException)

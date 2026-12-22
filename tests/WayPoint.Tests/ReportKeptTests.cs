@@ -204,6 +204,37 @@ public sealed class ReportKeptTests : IDisposable
         Assert.Equal(new ReportView(false, true, true), Snap().Flight!.Report);
     }
 
+    /// <summary>The report was seen as sent just before the end, and only the read-back can tell.</summary>
+    [Fact]
+    public void A_flight_held_for_its_report_is_let_go_when_a_late_read_finds_the_report_answered()
+    {
+        var id = Fly();
+        var file = File.ReadAllText(Kept);
+        Log(PegasusSign.ReportSending);
+        Second();
+        File.WriteAllText(Kept, file);
+        // The same with the planner there from the start.
+        Restart();
+        Assert.Null(Snap().Flight);
+        _session.Tick(At(_now));
+        Assert.False(File.Exists(Kept));
+
+        File.WriteAllText(Kept, file);
+        var planner = new KeepingPlanner { Down = true };
+        _plugins = PluginRegistry.Start([() => planner], _ => { });
+        Restart();
+        Assert.Equal(id, Snap().Flight!.Id);
+        planner.Down = false;
+        _clock.Advance(TimeSpan.FromSeconds(10));
+        _now += 10;
+        _session.Tick(At(_now));
+        Assert.Null(Snap().Flight);
+        Assert.Null(Snap().UnsentReport);
+        _session.Tick(At(++_now));
+        Assert.False(File.Exists(Kept));
+        Assert.Equal(CommandResult.Ok, _session.Start(Plans.Start(Tools.VamsysOffline), At(_now)));
+    }
+
     [Fact]
     public void After_a_restart_nothing_is_pressed_before_Send_it_and_then_by_the_rules_of_always()
     {

@@ -202,6 +202,7 @@ internal sealed class Host : IAsyncDisposable
     }
     /// <summary>Cancelled once the web host is told to stop.</summary>
     public CancellationToken Stopping => _web.Lifetime.ApplicationStopping;
+    public Task<T> WithPlans<T>(Func<FlightSession, DateTimeOffset, T> look) => _worker.WithPlans(look);
     public Task PollApps() => _worker.PollAppsAsync();
     /// <summary>Every app started so far has been answered for, and the page's state says so.</summary>
     public async Task AppsAnswered()

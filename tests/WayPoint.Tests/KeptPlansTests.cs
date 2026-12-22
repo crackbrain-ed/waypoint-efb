@@ -219,6 +219,98 @@ public sealed class KeptPlansTests : IDisposable
         Assert.Equal(JsonValueKind.Object, JsonDocument.Parse(await said.Content.ReadAsStringAsync()).RootElement.GetProperty("plan").ValueKind);
     }
 
+    /// <summary>The look says "not now", and the reading is over before anyone asks for it.</summary>
+    [Fact]
+    public async Task A_plan_read_at_once_is_in_the_answer_and_the_comparison_is_made()
+    {
+        Flown("old", 2);
+        Flown("newest", 1);
+        await using var host = await Host.Start(new PumpedSource(), folder: _folder, store: _ => _store, plugins: _plugins);
+        var looks = 0;
+        var said = await host.WithPlans((s, _) =>
+        {
+            var (result, _) = s.CompareFacts("old");
+            Assert.True(SpinWait.SpinUntil(() => s.KeptPlans.Reading is null, TimeSpan.FromSeconds(10)));
+            looks++;
+            return result;
+        });
+        Assert.Equal((CommandResult.Ok, 2), (said, looks));
+        // Nothing to wait for: one look.
+        await host.WithPlans((s, _) => { looks++; return s.CompareFacts("old").Result; });
+        Assert.Equal(3, looks);
+    }
+
+    [Fact]
+    public void Fly_lists_the_routes_of_flights_whose_plan_was_read_late()
+    {
+        // No airports were typed: only the plan has them. The newest flight has none, so the suggested From stays as it is.
+        Flown("a", 1);
+        DebriefSessionTests.Store(_store, "newest", 0);
+        _planner.Down = true;
+        var session = New();
+        while (session.FillBook(5).More) { }
+        Assert.Empty(session.Snapshot(At(3000)).Offer!.Flown);
+        _planner.Down = false;
+        _clock.Advance(KeptPlans.Rest);
+        while (session.FillBook(5).More) { }
+        Assert.Equal(("XEXA", "XEXB"), session.Snapshot(At(3000)).Offer!.Flown.Select(r => (r.From, r.To)).Single());
+    }
+
+    [Fact]
+    public void A_planner_that_is_off_is_not_asked_where_the_last_flight_ended()
+    {
+        Flown("last");
+        _planner.Down = true;
+        var session = New();
+        Assert.Equal(CommandResult.Ok, session.Start(Plans.Start(Tools.VamsysOffline), At(3000)));
+        void Later(int times)
+        {
+            for (var i = 0; i < times; i++)
+            {
+                _clock.Advance(KeptPlans.Rest);
+                session.Tick(At(3001 + i));
+            }
+        }
+        Later(5);
+        Assert.True(_plugins.All[0].Counts["IReadsKeptPlans"].Off);
+        Assert.Equal(3, _planner.Looked);
+        // However long it is: nobody looks again.
+        _clock.Advance(10 * KeptPlans.Rest);
+        Assert.True(session.KeptPlans.Resting);
+        Later(5);
+        Assert.Equal(3, _planner.Looked);
+        Assert.DoesNotContain(session.Snapshot(At(3100)).Flight!.Asks, a => a.Id == "jumpseat");
+    }
+
+    /// <summary>The planner's own way to compare, which throws in the core's hands.</summary>
+    private sealed class Throws : IEqualityComparer<string>
+    {
+        public bool Equals(string? x, string? y) => x == y;
+        public int GetHashCode(string key) => key == Tools.FiledOn ? throw new InvalidOperationException() : 1;
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void A_plan_that_throws_in_the_cores_hands_is_not_now_and_the_next_one_is_read(bool behind)
+    {
+        var kept = Memory(out var plan);
+        var over = new System.Collections.Concurrent.ConcurrentQueue<int>();
+        if (behind) kept.Behind(() => over.Enqueue(1));
+        void Done(int times) => Assert.True(!behind || SpinWait.SpinUntil(() => over.Count == times && kept.Reading is null, TimeSpan.FromSeconds(10)));
+        _planner.Gives = p => p with { FilingLinks = System.Collections.Immutable.ImmutableDictionary.Create<string, string>(new Throws()).Add("x", "y") };
+        Assert.Equal(KeptPlan.NotNow, kept.Look("a", plan));
+        Done(1);
+        Assert.True(kept.Resting);
+        _planner.Gives = p => p;
+        _clock.Advance(KeptPlans.Rest);
+        kept.Look("a", plan);
+        Done(2);
+        kept.Look("b", plan);
+        Done(3);
+        Assert.Equal((KeptState.Read, KeptState.Read), (kept.Look("a", plan).State, kept.Look("b", plan).State));
+    }
+
     private KeptPlans Memory(out string document)
     {
         document = Plans.Text("matching.json");

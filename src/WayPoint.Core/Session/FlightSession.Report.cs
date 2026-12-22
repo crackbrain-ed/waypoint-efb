@@ -110,12 +110,18 @@ public sealed partial class FlightSession
         RebuildFigures();
         RestorePlan(flight);
         JudgeOnStand(saved);
-        // With its plan still unread, whether the ask stands is not known: the flight is held.
-        if (_rowsUnread || OpenReport() is not null) return;
-        // Answered, or seen as sent, just before the end.
+        // With its plan still unread, whether the ask stands is not known: the flight is held, and judged again once it is read.
+        LeaveAnswered();
+    }
+
+    /// <summary>The flight taken up for its report goes when the report was answered, or seen as sent, just before the end.</summary>
+    private bool LeaveAnswered()
+    {
+        if (!ReportOnly || OpenReport() is not null) return false;
         _recorder.Release();
         LetGo();
         _takenForReport = null;
+        return true;
     }
 
     private StoredFlight? Newest(string id)

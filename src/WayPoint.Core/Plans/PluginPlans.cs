@@ -24,10 +24,11 @@ public sealed class PluginPlans : IPlanReads, IProfileSource
 
     private PluginPlans(PluginRegistry? plugins)
     {
-        // Also of a planner that can't say what it is: that fails apart from reading what is kept.
-        _kept = plugins?.Filling<IReadsKeptPlans>().FirstOrDefault();
-        // The first there is: there is one, until a flight chooses.
-        if (plugins?.Filling<IPlanSource>().FirstOrDefault() is not { } source || plugins.PlannerFactsOf(source.Plugin) is not { } facts) return;
+        // The first there is: there is one, until a flight chooses. The same one reads back what is kept.
+        if (plugins?.Filling<IPlanSource>().FirstOrDefault() is not { } source) return;
+        _kept = plugins.Filling<IReadsKeptPlans>().First(p => p.Plugin == source.Plugin);
+        // Without them it can still read what is kept.
+        if (plugins.PlannerFactsOf(source.Plugin) is not { } facts) return;
         (_source, _facts) = (source, facts);
         Types = new([.. facts.Types.Where(t => FlightPick.ParseType(t) == t)]);
     }
@@ -61,6 +62,9 @@ public sealed class PluginPlans : IPlanReads, IProfileSource
 
     public async Task<PlanAnswer> ReadByIdAsync(PlannerId id, string staticId, CancellationToken ct) =>
         Tags ? Of(await Ask((p, stop) => p.TaggedAsync(id.Value, staticId, stop), ct), staticId) : new PlanAnswer.NotFound();
+
+    /// <summary>No kept plan is read any more until wayPoint restarts.</summary>
+    public bool KeptOff => _kept is not { Plugin: { Failed: null } plugin } || (plugin.Counts.TryGetValue(nameof(IReadsKeptPlans), out var count) && count.Off);
 
     /// <summary>A plan kept with a flight. Only <see cref="KeptPlans"/> asks: it holds what comes of it.</summary>
     public async Task<KeptPlan> KeptAsync(string document)

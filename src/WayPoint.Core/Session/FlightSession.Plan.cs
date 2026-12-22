@@ -162,6 +162,11 @@ public sealed partial class FlightSession
         if (!ReadBack(flight)) return;
         // Judged late: the pilot had closed a restored booking ask with "Not this time".
         if (DropSkipped()) return;
+        if (LeaveAnswered())
+        {
+            _generation++;
+            return;
+        }
         // A flight that has not moved waits for the aircraft afresh, as after a restart with its rows read.
         if (flight is { Status: FlightStatus.Open, Active: false })
         {

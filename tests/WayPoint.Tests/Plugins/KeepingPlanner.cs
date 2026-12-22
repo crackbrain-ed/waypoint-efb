@@ -14,6 +14,8 @@ internal sealed class KeepingPlanner : IPlugin, IPlanSource
     public bool Down;
     /// <summary>What a reading waits for.</summary>
     public Task Until = Task.CompletedTask;
+    /// <summary>What becomes of a plan it has read.</summary>
+    public Func<SourcePlan, SourcePlan> Gives = plan => plan;
     public int Looked => Volatile.Read(ref _looked);
 
     public PluginManifest Manifest { get; } = TestPlugin.Manifested("keeps");
@@ -26,7 +28,8 @@ internal sealed class KeepingPlanner : IPlugin, IPlanSource
         Interlocked.Increment(ref _looked);
         if (Down) throw new InvalidOperationException();
         await Until;
-        return await _reads.KeptAsync(document, ct);
+        var read = await _reads.KeptAsync(document, ct);
+        return read.Is(out var plan) ? Answer.Of(Gives(plan)) : read;
     }
 }
 
