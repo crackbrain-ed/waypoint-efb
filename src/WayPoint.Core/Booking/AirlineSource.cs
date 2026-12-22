@@ -60,16 +60,19 @@ public sealed class AirlineSource(Filled<IAirline> airline, Filled<IAirlinePages
 
     private static AirlineLook? Held(AirlineLook look)
     {
-        if (!double.IsFinite(look.Origin) || look is not { Path: { } path, Mark: { } mark, Rows: { Count: <= AirlineLimits.MostRows } rows, Offered: >= 0,
-            Aircraft: { Count: <= AirlineLimits.MostAircraft } aircraft } || !Enum.IsDefined(look.Page)
-            || rows.Any(r => r is not { To: not null, Zones.Count: <= AirlineLimits.MostZones } || r.Zones.Contains(null!)) || !aircraft.All(IsAircraft)) return null;
+        if (!double.IsFinite(look.Origin) || look is not { Path: { } path, Mark: { } mark, Rows: { } rows, Aircraft: { } aircraft }
+            || !Enum.IsDefined(look.Page)) return null;
+        // One that can't be read takes none of the others away; when none can, the list is not an empty one.
+        var read = rows.Take(AirlineLimits.MostRows).Where(r => r is { To: not null, Zones: not null }).ToList();
+        if (read.Count == 0 && rows.Count > 0) return null;
         var (cards, why) = Cards(look.Airlines, look.AirlinesWhy);
         return look with
         {
             Path = OutsideText.Cut(path, AirlineLimits.LongestPath), Mark = Text(mark), From = Maybe(look.From), Passengers = Maybe(look.Passengers), Level = Maybe(look.Level),
-            Alternate = Maybe(look.Alternate), Aircraft = [.. aircraft.Select(a => a with { AircraftType = Maybe(a.AircraftType) })],
-            Rows = [.. rows.Select(r => new AirlineRow(Text(r.To), Maybe(r.From), Maybe(r.Flight), Maybe(r.Operator), Maybe(r.Types), Maybe(r.Departs), Maybe(r.Arrives),
-                Maybe(r.Duration), Maybe(r.Days), [.. r.Zones.Select(Text)]))],
+            Alternate = Maybe(look.Alternate), Offered = Math.Max(look.Offered, aircraft.Count),
+            Aircraft = [.. aircraft.Where(IsAircraft).Take(AirlineLimits.MostAircraft).Select(a => a with { AircraftType = Maybe(a.AircraftType) })],
+            Rows = [.. read.Select(r => new AirlineRow(Text(r.To), Maybe(r.From), Maybe(r.Flight), Maybe(r.Operator), Maybe(r.Types), Maybe(r.Departs), Maybe(r.Arrives),
+                Maybe(r.Duration), Maybe(r.Days), [.. r.Zones.OfType<string>().Take(AirlineLimits.MostZones).Select(Text)]))],
             Airlines = cards, AirlinesWhy = why, Pilot = look.Pilot is { } pilot && AirlineCard.IsUsername(pilot) ? pilot : null,
             ListName = Maybe(look.ListName)?.Trim() is { Length: > 0 } name ? name : null, BookedFrom = Code(look.BookedFrom), BookedTo = Code(look.BookedTo),
         };
@@ -93,16 +96,26 @@ public sealed class AirlineSource(Filled<IAirline> airline, Filled<IAirlinePages
             && cards.DistinctBy(c => c.Pilot, StringComparer.Ordinal).Count() == cards.Count ? (cards, null) : (null, "badCard");
     }
 
-    private static AirlineEventsLook? Held(AirlineEventsLook look) =>
-        look is not { Path: not null, Mark: not null, Length: >= 0, Cards: { Count: <= AirlineLimits.MostCards } cards } || (look.Says is { } says && !Holds(says))
-            || !cards.All(c => c is { Id.Length: > 0 and <= AirlineLimits.LongestPath, Href.Length: <= AirlineLimits.LongestPath, Name: not null, Says: not null } && Holds(c.Says)) ? null
-            : look with { Cards = [.. cards.Select(c => c with { Name = NameOf(c.Name) })] };
+    private static AirlineEventsLook? Held(AirlineEventsLook look)
+    {
+        if (look is not { Path: not null, Mark: not null, Length: >= 0, Cards: { } cards }) return null;
+        var read = cards.Take(AirlineLimits.MostCards)
+            .Where(c => c is { Id.Length: > 0 and <= AirlineLimits.LongestPath, Href.Length: <= AirlineLimits.LongestPath, Name: not null, Says: not null }).ToList();
+        return read.Count == 0 && cards.Count > 0 ? null
+            : look with { Says = Held(look.Says), Cards = [.. read.Select(c => c with { Name = NameOf(c.Name), Says = Held(c.Says)! })] };
+    }
 
+    // Joiners in a name are part of it, such as in a flag.
     private static string NameOf(string name) => name.Length <= AirlineLimits.LongestName ? name : name[..AirlineLimits.LongestName];
 
-    private static bool Holds(AirlineEventText e) => (e.Kind is not { } kind || Enum.IsDefined(kind)) && e.FlightTime is null or { Length: <= AirlineLimits.LongestTime }
-        && new[] { e.Airports, e.Connected }.All(l => l is { Count: <= AirlineLimits.MostAirports } && l.All(IsCode))
-        && e.Networks is { Count: <= AirlineLimits.MostNetworks } networks && networks.All(n => n is { Length: > 0 and <= AirlineLimits.LongestText });
+    private static AirlineEventText? Held(AirlineEventText? e) => e is null ? null : e with
+    {
+        Kind = e.Kind is { } kind && Enum.IsDefined(kind) ? kind : null, FlightTime = e.FlightTime is { Length: <= AirlineLimits.LongestTime } time ? time : null,
+        Airports = Codes(e.Airports), Connected = Codes(e.Connected),
+        Networks = [.. (e.Networks ?? []).Where(n => n is { Length: > 0 and <= AirlineLimits.LongestText }).Take(AirlineLimits.MostNetworks)],
+    };
+
+    private static ImmutableList<string> Codes(ImmutableList<string>? codes) => [.. (codes ?? []).Where(IsCode).Take(AirlineLimits.MostAirports)];
 
     // By calls. Whatever goes wrong is said as why nothing was read; it is never an empty list.
 
@@ -121,22 +134,24 @@ public sealed class AirlineSource(Filled<IAirline> airline, Filled<IAirlinePages
     {
         var place = await Ask((p, stop) => p.PlaceAsync(stop), at => Code(at), ct);
         if (place.Value is not { } from) return new(place.At, Held: place.Held);
-        return await Ask((p, stop) => p.FlightsAsync(from, stop), flights => flights.All(f => f is { AircraftTypes.Count: <= AirlineLimits.MostRows } && IsCode(f.To) && f.From == from)
-            ? new CalledFlights(from, [.. flights.Take(ListText.MostFlights).Select(f => Row(f, day))], flights.Count > ListText.MostFlights) : null, ct);
+        return await Ask((p, stop) => p.FlightsAsync(from, stop), flights => Some(flights, f => f is { AircraftTypes: not null } && IsCode(f.To) && f.From == from) is { } read
+            ? new CalledFlights(from, [.. read.Take(ListText.MostFlights).Select(f => Row(f, day))], read.Count > ListText.MostFlights) : null, ct);
     }
 
-    private static FlightRow Row(AirlineFlight f, DateTimeOffset day) => new(f.To, f.From, Maybe(f.Callsign), null, [.. f.AircraftTypes.OfType<string>().Select(Text)],
+    /// <summary>Those that can be read; null when there are some and none can.</summary>
+    private static List<T>? Some<T>(ImmutableList<T> all, Func<T, bool> read) => all.Where(read).ToList() is { } some && (some.Count > 0 || all.Count == 0) ? some : null;
+
+    private static FlightRow Row(AirlineFlight f, DateTimeOffset day) => new(f.To, f.From, Maybe(f.Callsign), null, [.. f.AircraftTypes.OfType<string>().Take(AirlineLimits.MostTypes).Select(Text)],
         f.DepartsAt?.UtcDateTime.ToString("HH:mm", CultureInfo.InvariantCulture), null, null, null, f.DepartsAt is { } at ? at.UtcDateTime.Date == day.UtcDateTime.Date : null, f.DepartsAt?.ToUniversalTime());
 
     /// <summary>The aircraft of one of these flights.</summary>
     public Task<AirlineRead<ImmutableList<AirlineAircraft>>> AircraftAsync(FlightRow of, CancellationToken ct) =>
         Ask((p, stop) => p.AircraftAsync(new(of.Callsign, of.From ?? "", of.To, [.. of.Types], of.ScheduledAt), stop),
-            all => all.Count <= AirlineLimits.MostAircraft && all.All(IsAircraft) ? all.Select(a => a with { AircraftType = Maybe(a.AircraftType) }).ToImmutableList() : null, ct);
+            all => Some(all, IsAircraft)?.Take(AirlineLimits.MostAircraft).Select(a => a with { AircraftType = Maybe(a.AircraftType) }).ToImmutableList(), ct);
 
     /// <summary>The events, each with a link only where it leads to a host the plugin declared.</summary>
     public Task<AirlineRead<ImmutableList<AirlineEvent>>> EventsAsync(CancellationToken ct) =>
-        Ask((p, stop) => p.EventsAsync(stop), all => all.Count <= NetworkLimits.MostEvents && all.All(e => e is { Name.Length: > 0, Airports.Count: <= AirlineLimits.MostAirports })
-            ? all.Select((e, i) => new AirlineEvent($"{e.Id ?? i}", NameOf(e.Name), Enum.TryParse<AirlineEventKind>(e.Type, true, out var kind) && Enum.IsDefined(kind) ? kind : null, null,
-                e.StartsAt, e.EndsAt, [.. e.Airports.Where(IsCode)], [], e.Network is { Length: > 0 and <= AirlineLimits.LongestText } on ? [on] : [], null,
-                e.Link is { } link ? PluginLink.Of(airline.Plugin.Manifest!, link) : null)).ToImmutableList() : null, ct);
+        Ask((p, stop) => p.EventsAsync(stop), all => Some(all, e => e is { Name.Length: > 0, Airports: not null })?.Take(NetworkLimits.MostEvents).Select((e, i) => new AirlineEvent(e.Id is { } id ? $"{id}" : $"n{i}", NameOf(e.Name), Enum.TryParse<AirlineEventKind>(e.Type, true, out var kind) && Enum.IsDefined(kind) ? kind : null, null,
+                e.StartsAt, e.EndsAt, Codes(e.Airports), [], e.Network is { Length: > 0 and <= AirlineLimits.LongestText } on ? [on] : [], null,
+                e.Link is { } link ? PluginLink.Of(airline.Plugin.Manifest!, link) : null)).ToImmutableList(), ct);
 }

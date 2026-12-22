@@ -21,13 +21,13 @@ public sealed record PluginAirline(string Flights, string Events, string Script,
 
 public enum AirlinePage { Other, Flights, Aircraft, Choice }
 
-/// <summary>What is taken of an airline's pages, and no more. The core cuts a longer text; with more of anything the look is none.</summary>
+/// <summary>What is taken of an airline's pages, and no more. The core cuts a longer text and a longer list; only of an answer over <see cref="LongestAnswer"/> nothing is read.</summary>
 public static class AirlineLimits
 {
     /// <summary>Of any text of a list, and of a page's path.</summary>
     public const int LongestText = 60, LongestPath = 500;
-    /// <summary>Of one page of the list; the airlines of one account; the aircraft of one flight.</summary>
-    public const int MostRows = 200, MostZones = 6, MostAirlines = 50, MostAircraft = 300;
+    /// <summary>Of one page of the list; the airlines of one account; the aircraft of one flight, and its types.</summary>
+    public const int MostRows = 200, MostZones = 6, MostAirlines = 50, MostAircraft = 300, MostTypes = 50;
     /// <summary>Of the events: the cards of one page, the airports of one event, its name and its flight time.</summary>
     public const int MostCards = 100, MostAirports = 5_000, MostNetworks = 20, LongestName = 120, LongestTime = 80;
     /// <summary>Of what a page's script returned, in characters: a page full of events is far longer than a sign-in.</summary>

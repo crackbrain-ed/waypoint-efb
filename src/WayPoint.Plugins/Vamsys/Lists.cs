@@ -13,8 +13,8 @@ public sealed partial class VamsysPlugin : IAirline, IAirlinePages
 {
     private const string OpenBooking = "/phoenix/flight-center/booking";
 
-    /// <summary>All of it is read on the pages the pilot signs in to.</summary>
-    AirlineFacts IAirline.Facts { get; } = new();
+    /// <summary>All of it is read on the pages the pilot signs in to. A booking's plan is made by the site and carries its tag.</summary>
+    AirlineFacts IAirline.Facts { get; } = new() { PlanOfBooking = PlanMatch.Tag };
 
     [GeneratedRegex(@"^[A-Z][A-Z0-9]{3}\z", RegexOptions.CultureInvariant)]
     private static partial Regex Code();
@@ -39,11 +39,14 @@ public sealed partial class VamsysPlugin : IAirline, IAirlinePages
     private static AirlineLook List(JsonElement r, AirlinePage page)
     {
         var options = Of(r, "aircraft").EnumerateArray().Select(a => OutsideText.Cut(Said(a), AirlineLimits.LongestText)).ToList();
+        var rows = Of(r, "rows").EnumerateArray().Take(AirlineLimits.MostRows).Select(Row).ToList();
+        // Rows and no flight among them: that is no empty list.
+        if (rows.Count > 0 && rows.All(x => x is null)) throw new InvalidOperationException();
         var (cards, why) = Airlines(r);
         // The rest came later: an answer without it says nothing of it.
         return new(Of(r, "ready").GetBoolean(), Of(r, "origin").GetDouble(), Said(Of(r, "path")), Of(r, "signIn").GetBoolean(), Of(r, "robot").GetBoolean(),
             Of(r, "listRead").GetBoolean(), Of(r, "more").GetBoolean(), Of(r, "pageSize").GetBoolean(), Maybe(r, "mark") ?? "",
-            [.. Of(r, "rows").EnumerateArray().Select(Row)], Maybe(r, "from"), Maybe(r, "passengers"), Maybe(r, "level"), Maybe(r, "alternate"),
+            [.. rows.OfType<AirlineRow>()], Maybe(r, "from"), Maybe(r, "passengers"), Maybe(r, "level"), Maybe(r, "alternate"),
             [.. options.Take(AirlineLimits.MostAircraft).Select(Aircraft).OfType<AirlineAircraft>()])
         {
             Page = page, Offered = options.Count, Airlines = cards, AirlinesWhy = why, Changed = r.Bool("changed") == true, Pilot = r.Text("pilot"),
@@ -51,7 +54,8 @@ public sealed partial class VamsysPlugin : IAirline, IAirlinePages
         };
     }
 
-    private static AirlineRow Row(JsonElement x) => new(Said(Of(x, "to")), Maybe(x, "from"), Maybe(x, "flight"), Maybe(x, "operator"), Maybe(x, "types"),
+    /// <summary>Null for a row that names no destination: it is no flight, and the others are.</summary>
+    private static AirlineRow? Row(JsonElement x) => Maybe(x, "to") is not { } to ? null : new(to, Maybe(x, "from"), Maybe(x, "flight"), Maybe(x, "operator"), Maybe(x, "types"),
         Maybe(x, "departs"), Maybe(x, "arrives"), Maybe(x, "duration"), Maybe(x, "days"), [.. Of(x, "zones").EnumerateArray().Take(AirlineLimits.MostZones).Select(Said)]);
 
     /// <summary>"X-EXMP | Example type": registration and type name, split at the bar. "booked" only when the option says so.</summary>
