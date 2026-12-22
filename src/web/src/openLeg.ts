@@ -46,6 +46,8 @@ export interface OpenLeg {
   /** `ias` and `mach`: the one place the indicated airspeed and the Mach number stand. `faint`: what it rests on is old. */
   instrument: { view: Instrument; label: string; ias: number | null; mach: string | null; faint: boolean } | null;
   also: AlsoRow[];
+  /** The sim's wind and air at the aircraft, for the weather box; null where it isn't told of the way ahead. */
+  here: Vital[] | null;
 }
 
 const titles: Record<StageId | 'unknown', { title: string; icon: string }> = {
@@ -115,7 +117,7 @@ export function services(s: Snapshot): Service[] {
   ];
 }
 
-const level = (ft: number | null | undefined): string | null => {
+export const level = (ft: number | null | undefined): string | null => {
   const t = ft == null ? null : altitudeText(ft, ft);
   return t && [t.text, t.unit].filter(Boolean).join(' ');
 };
@@ -289,9 +291,13 @@ export function openLeg(s: Snapshot, lost: boolean): OpenLeg {
   const flown = () => row('flown', 'route', 'Flown', figures?.distanceNm == null ? null : `${formatNumber(figures.distanceNm)} nm`, old);
   const airborne = () => row('air', 'timer', 'In the air', figures?.takeOffAt ? running(figures.takeOffAt) : null, old);
   const trackRow = () => row('track', 'heading', 'Track', track === null ? null : degreesText(track), { note: 'true', ...old });
-  const outside = () => {
+  /** What the sim has at the aircraft, for the weather box of climb and cruise. */
+  const here = (): Vital[] => {
     const c = num('temperature');
-    row('outside', 'thermometer', 'Outside air', c === null ? null : temperatureWords(c), old);
+    return [
+      live('windHere', 'Wind here', 'wind', simWind, 'windSpeed', 'The wind the sim has at the aircraft.'),
+      live('airHere', 'Outside air here', 'thermometer', c === null ? null : [{ text: temperatureWords(c) }], 'temperature', 'The outside air the sim has at the aircraft.'),
+    ];
   };
   const arrivalRows = () => {
     planKg('landingFuel', 'Landing fuel', plan?.landingFuelKg);
@@ -339,7 +345,7 @@ export function openLeg(s: Snapshot, lost: boolean): OpenLeg {
   // What stopped the flight says more than anything of the stage.
   const stopped = interrupted ? `This flight was interrupted at ${formatTime(interrupted.at)}.`
     : silent && leg !== 'onStand' ? `${kept ? 'The flight is kept, and ' : ''}wayPoint keeps listening for the sim.` : null;
-  const base = { stage, leg, title, icon, say: stopped, warn: null, group: null, also };
+  const base = { stage, leg, title, icon, say: stopped, warn: null, group: null, also, here: null };
   const ahead = (place?.upcoming ?? []).filter((f) => !topIdents.includes(f.ident));
   const toGoIn = place?.toGoMinutes == null ? undefined : `in ${durationText(place.toGoMinutes * 60000)}`;
 
@@ -415,11 +421,10 @@ export function openLeg(s: Snapshot, lost: boolean): OpenLeg {
       if (place) row('toGo', 'route', 'To go', `${formatNumber(place.toGoNm)} nm`, { note: toGoIn, ...old });
       else flown();
       trackRow();
-      outside();
       const label = [nowFt === null ? 'Altitude tape without a reading' : `Altitude tape: at ${level(nowFt)}`, hereFt !== null && `the plan has ${level(hereFt)} here`,
         cruiseFt !== null && `the plan's cruise level is ${level(cruiseFt)}`].filter(Boolean).join(', ');
       return {
-        ...base, values: [altitude({ plan: cruiseFt === null ? undefined : `to ${level(cruiseFt)}` }), rate('Climb rate'), groundSpeed(), aloft(), ...flapsUntilUp(), autopilot()],
+        ...base, here: here(), values: [altitude({ plan: cruiseFt === null ? undefined : `to ${level(cruiseFt)}` }), rate('Climb rate'), groundSpeed(), aloft(), ...flapsUntilUp(), autopilot()],
         instrument: { view: { kind: 'climb', nowFt, hereFt, topFt: cruiseFt }, label: `${speed}${label}.`, ias, mach, faint: stale },
       };
     }
@@ -429,7 +434,6 @@ export function openLeg(s: Snapshot, lost: boolean): OpenLeg {
       airborne();
       if (!place) flown();
       trackRow();
-      outside();
       const marks = ahead.slice(0, 3).map((f): RouteMark => ({ ident: f.ident, nm: f.distanceNm, minutes: f.minutes }));
       const end = place?.todNm == null ? null : { ident: 'Top of descent', nm: place.todNm, minutes: place.todMinutes };
       const wind = simKt && simFrom !== null && track !== null ? turn(simFrom, track) : null;
@@ -440,10 +444,11 @@ export function openLeg(s: Snapshot, lost: boolean): OpenLeg {
       }, place ? { plan: toGoIn, ...(stale && { state: 'stale', flag: staleFlag }) } : { plan: unplaced });
       const landingFuel = plan?.landingFuelKg == null ? undefined : `Landing fuel ${kg(plan.landingFuelKg)}`;
       // Beside the title until it is passed; what stopped the flight comes first.
-      const warning = planless ? null : flight?.warning ?? null;
+      // Without the core nobody sees that a warning has ended.
+      const warning = planless || lost ? null : flight?.warning ?? null;
       const warned = warning && marks.length + (end ? 1 : 0) > 0 ? { fromNm: warning.fromNm, toNm: warning.toNm } : null;
       return {
-        ...base, ...(warning && !base.say && { say: warningSay(warning, gs), warn: warning.kind }),
+        ...base, here: here(), ...(warning && !base.say && { say: warningSay(warning, gs), warn: warning.kind }),
         values: [
           ...(planless ? [] : [toGo]), altitude({ label: high ? 'Level' : 'Altitude', plan: planFt === null ? undefined : `plan ${level(planFt)}` }),
           ...(planless ? [groundSpeed()] : [planned('fuelHere', 'Plan fuel here', 'fuel', kilos(place?.planFuelHereKg), `The plan's fuel at the last fix passed. ${FUEL_UNPROVEN}`, landingFuel)]),

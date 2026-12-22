@@ -6,13 +6,14 @@ import { flownType } from './wallpaperAircraft.ts';
 import { openLeg, runwayOf, type OpenLeg } from './openLeg.ts';
 import { airlineName } from './flyModel.ts';
 import type { AirportWeather, Snapshot } from './state.ts';
-import { formatTime, isAirline, isOnline, scenarioName } from './viewModel.ts';
+import { formatTime, hasPlan, isAirline, isOnline, scenarioName } from './viewModel.ts';
+import { sectorCard, type SectorCardView } from './sectorWeather.ts';
 import { weatherCard, type Told, type WeatherCardView } from './weatherWords.ts';
 
 const MOST_AHEAD = 3;
 const departing = ['prepare', 'taxiOut'], arriving = ['cruise', 'descent', 'approach', 'taxiIn'];
 
-/** The airport whose weather matters now: the departure until take-off, none in the climb, the arrival from cruise on. */
+/** The airport whose weather matters now: the departure until take-off, the arrival from cruise on. In the climb the sector's stands alone. */
 export function weatherAt(leg: OpenLeg['leg'], s: Snapshot): AirportWeather | null {
   const weather = s.flight?.weather;
   return (departing.includes(leg) ? weather?.departure : arriving.includes(leg) ? weather?.arrival : null) ?? null;
@@ -31,6 +32,13 @@ export function legWeather(leg: OpenLeg, s: Snapshot): WeatherCardView | null {
   if (shown('runway')?.plan?.includes('approach')) told.push('approach');
   const card = weatherCard(w, told, runway.from === 'atis' ? runway.runway : null);
   return drawn ? { ...card, letter: null } : card;
+}
+
+/** "On this sector", in climb and cruise: what the sim has at the aircraft, then the plan's winds and the warnings up to the next gate. */
+export function legSector(leg: OpenLeg, s: Snapshot, lost: boolean): SectorCardView | null {
+  const flight = s.flight;
+  if (!leg.here || flight?.status !== 'open') return null;
+  return sectorCard(leg.here, flight.plan && hasPlan(flight.start?.scenario) ? flight.sector ?? null : 'noPlan', lost);
 }
 
 /** Both airports' weather whole, under the ticket. */
@@ -53,6 +61,7 @@ export interface FlightPage {
   letterAt: string | null;
   /** The two ends, from the plan or as typed: the city drawn at the stand. Null where nobody named one. */
   ends: Ends;
+  sector: SectorCardView | null;
   weather: WeatherCardView | null;
   /** The next waypoints, in the climb only. */
   ahead: AheadItem[];
@@ -80,7 +89,7 @@ export function flightPage(s: Snapshot, lost: boolean): FlightPage {
     band: flightBand(s, lost), leg, callsign: callsignOf(s), route: routeOf(s), ends: endsOf(s),
     type: flownType(s.flight),
     letterAt: arrival?.source === 'atis' && arrival.at ? formatTime(arrival.at) : null,
-    weather: legWeather(leg, s),
+    sector: legSector(leg, s, lost), weather: legWeather(leg, s),
     ahead: place ? fixItems({ ...place, upcoming: place.upcoming.filter((f) => !['TOC', 'TOD'].includes(f.ident)).slice(0, MOST_AHEAD) }).map(({ min, ...item }) => (lost ? item : { ...item, min })) : [],
   };
 }

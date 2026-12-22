@@ -367,6 +367,40 @@ public sealed partial class PlanFlowTests
     }
 
     [Fact]
+    public void The_stretch_goes_to_the_next_gate_with_the_plan_s_winds()
+    {
+        var plan = Plans.Read("matching.json").Plan;
+        static string Said(RouteStretch? s) => s is null ? "none" : $"{s.Gate}: {string.Join(", ", s.Winds.Select(w => $"{w.Ident} {w.FromDeg}/{w.Kt}"))}";
+        Assert.Equal("topOfClimb: XAAAA 250/8, XEXB 260/14, TOC 270/18".Replace("XEXB", plan.Fixes[1].Ident).Replace("XAAAA", plan.Fixes[0].Ident), Said(PlanRoute.Stretch(plan, plan.Origin.Lat, plan.Origin.Lon, climbing: true)));
+        // In cruise a top of climb still ahead is no gate, and is not named.
+        Assert.Equal($"topOfDescent: {plan.Fixes[0].Ident} 250/8, {plan.Fixes[1].Ident} 260/14, XAAAC 270/18, TOD 270/18", Said(PlanRoute.Stretch(plan, plan.Origin.Lat, plan.Origin.Lon, climbing: false)));
+        Assert.Equal("topOfDescent: XAAAC 270/18, XAAAD 270/18, TOD 270/18", Said(PlanRoute.Stretch(plan, -35, -23.4, climbing: true)));
+        var end = PlanRoute.Stretch(plan, plan.Destination.Lat, plan.Destination.Lon, climbing: false)!;
+        Assert.Equal("landing", end.Gate);
+        Assert.Null(PlanRoute.Stretch(plan, -33, -23.4, climbing: false));
+        Assert.Null(PlanRoute.Stretch(plan, null, null, climbing: false));
+    }
+
+    [Fact]
+    public void Three_waypoints_with_a_wind_are_named_and_the_others_counted()
+    {
+        var plan = Plans.Read("matching.json").Plan;
+        PlanFix Fix(string ident, double lon, double? kt = 20) => plan.Fixes[0] with { Ident = ident, Lat = -35, Lon = lon, WindFromDeg = 270, WindSpeedKt = kt };
+        (string, int) Said(params PlanFix[] fixes)
+        {
+            var s = PlanRoute.Stretch(plan with { Fixes = fixes }, -35, -24.95, climbing: false)!;
+            return (string.Join(" ", s.Winds.Select(w => $"{w.Ident}{(w.Kt is null ? "?" : "")}")), s.More);
+        }
+        var start = Fix("START", -25);
+        // B has no wind and takes no slot: A, C and D stand, B and E are the two more.
+        Assert.Equal(("A C D TOD", 2), Said(start, Fix("A", -24.5), Fix("B", -24, null), Fix("C", -23.5), Fix("D", -23), Fix("E", -22.5), Fix("TOD", -22), Fix("Z", -21)));
+        Assert.Equal(("A C D TOD", 0), Said(start, Fix("A", -24.5), Fix("C", -23.5), Fix("D", -23), Fix("TOD", -22), Fix("Z", -21)));
+        // The gate keeps its place without one.
+        Assert.Equal(("A TOD?", 0), Said(start, Fix("A", -24.5), Fix("TOD", -22, null), Fix("Z", -21)));
+        Assert.Equal(("TOD?", 1), Said(start, Fix("A", -24.5, null), Fix("TOD", -22, null), Fix("Z", -21)));
+    }
+
+    [Fact]
     public void Off_the_route_is_cant_tell_and_slow_has_no_times()
     {
         var plan = Plans.Read("matching.json").Plan;

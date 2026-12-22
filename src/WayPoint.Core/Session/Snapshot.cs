@@ -216,6 +216,9 @@ public sealed record FlightView(
     /// <summary>The weather at both airports, while the flight is prepared or flown.</summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public Weather.WeatherView? Weather { get; init; }
+    /// <summary>In climb and cruise, placed on the plan route: the winds and warnings up to the next gate.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public SectorWeatherView? Sector { get; init; }
     /// <summary>The short lines of this stage: the flight brief, the arrival brief or the flight summary; null where there are none.</summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public BriefView? Brief { get; init; }
@@ -323,6 +326,18 @@ public sealed record ApproachView(IReadOnlyList<ApproachPoint> Points, double? T
 /// <summary>A point with no values marks a gap in the recording.</summary>
 /// <param name="DistanceNm">Flown from here to the touchdown point.</param>
 public sealed record ApproachPoint(double DistanceNm, double? HeightFt, double? SpeedKt, double? SinkFpm, int? Flaps, bool? GearDown);
+
+/// <summary>The weather of the part of the route being flown, from the plan and the warnings already read: nothing is asked for it.</summary>
+/// <param name="Gate">topOfClimb, topOfDescent or landing: where it ends.</param>
+/// <param name="Winds">The plan's, at the next few waypoints and at the gate; without a value where the plan gives none at the gate.</param>
+/// <param name="More">How many waypoints before the gate are not among them.</param>
+/// <param name="Warnings">Those that are not over.</param>
+/// <param name="Read">whole: only then "none" may be said; part; over: there were warnings on this stretch when they were read, and all of them have ended since; none: not read.</param>
+/// <param name="ReadAt">When the warnings were read; null without a read.</param>
+public sealed record SectorWeatherView(string Gate, IReadOnlyList<PlanWind> Winds, int More, IReadOnlyList<SectorWarningView> Warnings, string Read, DateTimeOffset? ReadAt);
+/// <param name="AheadNm">0 while the aircraft is in it.</param>
+/// <param name="From">Null once it holds.</param>
+public sealed record SectorWarningView(string Kind, string? Near, double AheadNm, DateTimeOffset? From, DateTimeOffset Until, double? TopFt, bool LevelTold);
 
 public sealed record PlanDurations(int? TaxiOutMin, int? AirMin, int? TaxiInMin, int? BlockMin);
 public sealed record DebriefFuel(double? BlockKg, double? BurnKg, double? LandingKg);
