@@ -140,6 +140,7 @@
 
     /* The tabs wrap in tight rows, each a thumb high. */
     .wp-tab { min-height: var(--hit-min); padding-inline: var(--space-2); }
+    .wp-dialog .wp-tab { padding-inline: var(--space-1); }
 
     /* A row with a state, a switch and a button: the trail keeps only the room it needs, at the row's end. */
     .wp-trail, .wp-list-row__trail:has(> .wp-switch, > .wp-button, > .wp-trail__state) {

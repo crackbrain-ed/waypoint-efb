@@ -1,6 +1,5 @@
-// The rows with a switch or a tick, used by Flows' sheets, the wallpaper card and Settings.
+// The rows with a switch, used by the foot of Flows, the wallpaper card and Settings.
 import type { ReactNode } from 'react';
-import { toolOf } from '../tools.ts';
 import { Icon } from './Icon.tsx';
 import { ToolTile } from './ToolTile.tsx';
 
@@ -27,29 +26,6 @@ export function SwitchRow({ tool, icon, title, on, note, busy, toggle, tip }: {
           onClick={() => toggle(!on)}><span className="wp-switch__thumb" /></button>
       </span>
     </div>
-  );
-}
-
-/** A tick for one program; `label` says what it ticks, as in "Close vPilot". */
-export function TickRow({ id, label, note, checked, busy, tick }: {
-  id: string; label: string; note?: string; checked: boolean; busy: boolean; tick: (checked: boolean) => void;
-}) {
-  const tool = toolOf(id);
-  return (
-    <label className="wp-list-row">
-      <span className="wp-list-row__lead"><ToolTile id={id} size="sm" /></span>
-      <span className="wp-list-row__main">
-        <span className="wp-list-row__title">{tool.name}</span>
-        {note && <span className="wp-list-row__meta">{note}</span>}
-      </span>
-      <span />
-      <span className="wp-list-row__trail">
-        <button type="button" className="wp-checkbox" role="checkbox" aria-checked={checked} aria-label={label} disabled={busy}
-          onClick={() => tick(!checked)}>
-          <Icon name="check" className="wp-checkbox__check" /><Icon name="minus" className="wp-checkbox__mixed" />
-        </button>
-      </span>
-    </label>
   );
 }
 

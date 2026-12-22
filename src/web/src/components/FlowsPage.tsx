@@ -2,15 +2,15 @@ import { Fragment, useContext, useEffect, useRef, useState, type ReactElement } 
 import { listCalls, type PlanPost, type SetupPost } from '../answer.ts';
 import { askQueue } from '../asks.ts';
 import { readingWords } from '../reading.ts';
-import type { FlowLine, SessionSite, SessionState, Snapshot } from '../state.ts';
+import type { AppRow, FlowLine, SessionSite, SessionState, Snapshot } from '../state.ts';
 import type { StartDraft } from '../startFields.ts';
 import { usePageBanners } from '../useClosing.ts';
 import { PopupsContext, usePopups } from '../usePopups.ts';
-import { scenarioName, shortDate, type BannerText, type ScenarioId } from '../viewModel.ts';
+import { leftOpenReason, scenarioName, shortDate, type BannerText, type ScenarioId } from '../viewModel.ts';
 import { AccountSheet, type Account } from './AccountSheet.tsx';
 import { NextBar } from './ActionBar.tsx';
 import { AddApp, type AppCalls } from './AddApp.tsx';
-import { AppsSheet } from './AppsSheet.tsx';
+import { AppControls, appStates, ticksOf, ToolControls, WinctrlNote } from './AppControls.tsx';
 import { Banner } from './Banner.tsx';
 import { useSetup, type SetupCalls } from './FirstRun.tsx';
 import { StartHeader } from './Header.tsx';
@@ -19,6 +19,7 @@ import { Icon } from './Icon.tsx';
 import { NavRail, PlacesContext, type OpenOnArrival } from './NavRail.tsx';
 import { ScenarioSwitches } from './ScenarioSwitches.tsx';
 import { Reading, Status } from './Reading.tsx';
+import { NoTools, SwitchRow } from './Rows.tsx';
 import { SwapSheet } from './SwapSheet.tsx';
 import { ToolTile } from './ToolTile.tsx';
 import { Tip } from './Tip.tsx';
@@ -71,17 +72,21 @@ export function FlowsPage({ snapshot, lost, draft, change, checkSessions, signIn
   checkSessions: () => Promise<void>; signIn: (site: SessionSite) => Promise<void>; plan: (flightId: string, what: PlanPost) => Promise<void>;
 }) {
   const go = useContext(PlacesContext);
-  const { view, problem, busy, post, looking, scan, question } = useSetup(calls);
+  const { view, problem, busy, post, looking, scan, readApps, question } = useSetup(calls);
   const [refusal, setRefusal] = useState<string | null>(null);
   const [adding, setAdding] = useState(false);
   const [account, setAccount] = useState<Account>('simbrief');
   // Opened to replace a key Flightradar24 refused: the field for a new one shows, with the key saved.
   const [replaceKey, setReplaceKey] = useState(false);
   const app = useRef<HTMLDivElement>(null);
-  const { popups, sheet, openSheet, closeSheet } = usePopups(app, adding, false, { pinned: false, hide: () => {} });
-  const appsFrom = useRef<HTMLElement | null>(null);
+  const { popups, sheet, openSheet, closeSheet, returnFocus } = usePopups(app, adding, false, { pinned: false, hide: () => {} });
+  const addFrom = useRef<HTMLElement | null>(null);
+  // The one line that is open on its app's own controls. Only the page knows it: opening and shutting post nothing.
+  const [opened, setOpened] = useState<string | null>(null);
   const scenario: ScenarioId = draft.picked ?? draft.scenario ?? snapshot.setup.featured as ScenarioId | null ?? 'justFly';
   const lines = view?.flows?.[scenario] ?? [];
+  // A line that left is shut: its app added again does not open by itself.
+  if (view && opened && !lines.some((l) => l.id === opened)) setOpened(null);
 
   // A refused press is not left over what a later change says.
   const send: typeof post = (...what) => {
@@ -102,18 +107,23 @@ export function FlowsPage({ snapshot, lost, draft, change, checkSessions, signIn
     return next === undefined ? null : lines[next].place === 'sim' ? 'across' : 'along';
   };
   const moveId = (id: string, up: boolean) => `move-${id}-${up ? 'up' : 'down'}`;
-  // The focus stays on the line that moved: the same button, or the other one at the end of the list.
-  const moved = useRef<{ id: string; up: boolean } | null>(null);
+  // The focus stays with the line that moved, changed its time or left: the first of these that is there and can be pressed.
+  const backTo = useRef<string[] | null>(null);
   useEffect(() => {
-    if (!moved.current || busy) return;
-    const { id, up } = moved.current;
-    moved.current = null;
-    const button = [up, !up].map((u) => document.getElementById(moveId(id, u)) as HTMLButtonElement | null).find((b) => b && !b.disabled);
-    button?.focus();
+    if (!backTo.current || busy) return;
+    const ids = backTo.current;
+    backTo.current = null;
+    ids.map((id) => document.getElementById(id)).find((el) => el && !(el as HTMLButtonElement).disabled)?.focus();
   }, [view, busy]);
   const move = (id: string, up: boolean) => {
-    moved.current = { id, up };
+    backTo.current = [moveId(id, up), moveId(id, !up)];
     return send('flows/move', { scenario, id, up });
+  };
+  /** A press on an open line's own controls. */
+  const changeApp = (...what: SetupPost) => {
+    if (what[0] === 'apps/app' && what[1].on === false) backTo.current = [`change-${what[1].id}`, 'flow-title'];
+    else if (what[0] === 'apps/app' && what[1].moment) backTo.current = [`moment-${what[1].id}`];
+    void send(...what);
   };
   const sign = (site: SessionSite) => {
     setRefusal(null);
@@ -133,20 +143,32 @@ export function FlowsPage({ snapshot, lost, draft, change, checkSessions, signIn
     const from = document.querySelector<HTMLElement>('.wp-nav-rail__item[aria-current="page"]') ?? document.body;
     openAccount('fr24', from, true);
   });
-  const openApps = (from: HTMLElement) => {
-    appsFrom.current = from;
-    openSheet('apps', from);
+  const openAdd = (from: HTMLElement) => {
+    addFrom.current = from;
+    setAdding(true);
   };
-  const added = () => {
+  const closeAdd = () => {
+    returnFocus(addFrom.current);
     setAdding(false);
-    if (appsFrom.current) openSheet('apps', appsFrom.current);
+  };
+  const appRows = new Map(view?.apps?.groups.flatMap((g) => g.apps.map((a) => [a.id, a] as const)));
+  // Why an app stayed open, on its own line; not from a page that no longer hears the core.
+  const left = new Map(lost ? [] : snapshot.closing?.tools.filter((t) => t.state !== 'closing').map((t) => [t.id, leftOpenReason(t.why)] as const));
+  /** What a line opens on; null for one with nothing of its own. An app of the pilot's is changed on the PC only. */
+  const detailsOf = (line: FlowLine): { app?: AppRow; state?: string; edits: boolean } | null => {
+    if (!view) return null;
+    const row = appRows.get(line.id);
+    const state = row && row.state !== 'missing' ? appStates[row.state] : undefined;
+    if (row && !row.tool) return { app: row, state, edits: !!view.apps?.canChange };
+    const { starts, closes } = ticksOf(view, line.id);
+    return starts || closes ? { state, edits: true } : null;
   };
   /** A line's text presses, in the order they always stood: Locate, Swap, Account, Connect. */
   const pressesOf = (line: FlowLine) => [
-    // A program that is not found is found again from Your apps: Scan again, or pick it by hand.
+    // A program that is not found is found again from Add an app: Scan again, or pick it by hand.
     line.state === 'missing' && line.control?.kind !== 'account' && (
       <button type="button" key="locate" className="wp-button wp-button--ghost wp-button--sm" aria-label={`Locate ${line.name}`}
-        disabled={!view} onClick={(e) => openApps(e.currentTarget)}>Locate</button>
+        disabled={!view} onClick={(e) => openAdd(e.currentTarget)}>Locate</button>
     ),
     line.control?.kind === 'swap' && line.state !== 'missing' && (
       <button type="button" key="swap" className="wp-button wp-button--ghost wp-button--sm" aria-label={`Swap ${line.name}`}
@@ -175,7 +197,7 @@ export function FlowsPage({ snapshot, lost, draft, change, checkSessions, signIn
   const told: BannerText[] = wrong ? [{ tone: 'needs-you', icon: 'needs-you', title: wrong, body: '' }] : [];
   const banners = usePageBanners(told, snapshot, lost);
   const addButton = (
-    <button type="button" className="wp-button wp-button--lg" disabled={!view} onClick={(e) => openApps(e.currentTarget)}>
+    <button type="button" className="wp-button wp-button--lg" disabled={!view} onClick={(e) => openAdd(e.currentTarget)}>
       <Icon name="plus" />Add an app
     </button>
   );
@@ -199,7 +221,7 @@ export function FlowsPage({ snapshot, lost, draft, change, checkSessions, signIn
             <ScenarioSwitches scenario={scenario} online={draft.online} pick={(picked, online) => change((now) => ({ ...now, picked, online }))} />
             <section className="wp-card" aria-labelledby="flow-title">
               <div className="wp-card__header">
-                <h2 className="wp-card__title" id="flow-title">{scenarioName(scenario)}</h2>
+                <h2 className="wp-card__title" id="flow-title" tabIndex={-1}>{scenarioName(scenario)}</h2>
                 <Tip id="tip-flow-actions" about="Account and Swap" align="end">{tips.actions}</Tip>
                 {snapshot.setup.featured === scenario && snapshot.setup.featuredAt && (
                   <span className="wp-card__meta"><Icon name="calendar" />Last flown {shortDate(snapshot.setup.featuredAt)}</span>
@@ -209,14 +231,19 @@ export function FlowsPage({ snapshot, lost, draft, change, checkSessions, signIn
                 {lines.map((line, i) => {
                   // One control place: the switch, or else the one press. The state, and a press beside a switch, stand beside the name.
                   const presses = pressesOf(line);
+                  const details = detailsOf(line);
                   const control = line.control?.kind === 'switch' ? (
                     <button type="button" className="wp-switch" role="switch" aria-checked={line.control.on} aria-label={line.name}
-                      disabled={busy || !line.control.enabled} onClick={() => void send(...switchPost(line))}><span className="wp-switch__thumb" /></button>
+                      disabled={busy || !line.control.enabled || details?.edits === false} onClick={() => void send(...switchPost(line))}><span className="wp-switch__thumb" /></button>
                   ) : presses.shift();
+                  const isOpen = !!details && opened === line.id;
+                  const word = details?.edits ? 'Change' : 'Details';
+                  const about = [details?.state, !details?.edits && 'Changes are made on the PC'].filter(Boolean).join(' · ');
+                  const takesOff = !!details?.app && details.edits && line.group === 'own';
                   return (
                   <Fragment key={line.id}>
                   {capOf(i) && <li className="wp-flow-cap"><h3>{capOf(i)}</h3></li>}
-                  <li className="wp-flow-step" data-state={line.state === 'missing' ? 'missing' : line.state === 'notSetUp' ? 'needs-you' : line.byWayPoint ? 'verified' : undefined}>
+                  <li className="wp-flow-step" data-open={isOpen ? '' : undefined} data-state={line.state === 'missing' ? 'missing' : line.state === 'notSetUp' ? 'needs-you' : line.byWayPoint ? 'verified' : undefined}>
                     <span className="wp-flow-step__order">{i + 1}</span>
                     {line.group ? <ToolTile id={line.id} group={line.group} tint="slate" size="sm" /> : <ToolTile id={line.id === 'report' ? 'pegasus' : line.id} size="sm" />}
                     <span className="wp-flow-step__text">
@@ -225,8 +252,14 @@ export function FlowsPage({ snapshot, lost, draft, change, checkSessions, signIn
                         <LineState line={line} last4={view?.realWorld?.last4} session={line.id === 'vamsys' ? snapshot.sessions?.vamsys : line.id === 'simbrief' ? snapshot.sessions?.simbrief
                           : line.id === 'vatsim' && snapshot.setup.fileForMe ? snapshot.sessions?.vatsim : undefined} />
                         {presses}
+                        {details && (
+                          <button type="button" className="wp-button wp-button--ghost wp-button--sm wp-flow-step__toggle" id={`change-${line.id}`}
+                            aria-label={`${word} ${line.name}`} aria-expanded={isOpen} aria-controls={isOpen ? `line-${line.id}` : undefined}
+                            onClick={() => { popups.close(); setOpened(isOpen ? null : line.id); }}>{word}<Icon name="chevron-down" /></button>
+                        )}
                       </span>
                       <span className="wp-flow-step__note">{line.does}{lineTip(line.id)}</span>
+                      {left.has(line.id) && <span className="wp-flow-step__left">Still open: {left.get(line.id)}</span>}
                       {line.id === 'pegasus' && line.state === 'missing' && <FindHelp id="pegasus" />}
                     </span>
                     <span className="wp-flow-step__control">{control}</span>
@@ -243,6 +276,21 @@ export function FlowsPage({ snapshot, lost, draft, change, checkSessions, signIn
                         })}
                       </span>
                     ) : <span className="wp-flow-step__move" aria-hidden="true" />)}
+                    {isOpen && (
+                      <div className="wp-flow-step__panel" id={`line-${line.id}`} role="group" aria-label={line.name}>
+                        {!details.app ? <ToolControls id={line.id} name={line.name} view={view!} busy={busy} post={changeApp} />
+                          : details.edits && <AppControls app={details.app} busy={busy} post={changeApp} start />}
+                        {about && <div className="wp-flow-step__about"><p>{about}</p></div>}
+                        {/* One switch serves every flow, and nothing is forgotten by it: the words say both. */}
+                        {takesOff && (
+                          <div className="wp-flow-step__about">
+                            <p id={`off-${line.id}`}>wayPoint keeps its options and the file you approved, and the app stays under Add an app.</p>
+                            <button type="button" className="wp-button wp-button--ghost wp-button--sm" aria-label={`Take off every flow: ${line.name}`} aria-describedby={`off-${line.id}`}
+                              disabled={busy} onClick={() => changeApp('apps/app', { id: line.id, on: false })}>Take off every flow</button>
+                          </div>
+                        )}
+                      </div>
+                    )}
                   </li>
                   </Fragment>
                   );
@@ -258,6 +306,15 @@ export function FlowsPage({ snapshot, lost, draft, change, checkSessions, signIn
               )}
               {view && !canOrder && placed.length > 1 && <div className="wp-flow-foot"><p>The start order can be changed only on the PC.</p></div>}
               {!view && !problem && <Reading id="setup" />}
+              {view && (
+                <div className="wp-flow-mains" role="group" aria-label="Starting and closing your apps">
+                  <WinctrlNote view={view} />
+                  <SwitchRow icon="play" title="Start my apps and MSFS" on={view.starting.on} busy={busy} toggle={(on) => void send('starting', { on })} />
+                  {view.starting.on && view.starting.tools.length === 0 && <NoTools />}
+                  <SwitchRow icon="plug" title="Close my apps when MSFS closes" on={view.closing.on} busy={busy} toggle={(on) => void send('closing', { on })} />
+                  {view.closing.on && view.closing.tools.length === 0 && <NoTools />}
+                </div>
+              )}
             </section>
           </div>
         </main>
@@ -269,16 +326,13 @@ export function FlowsPage({ snapshot, lost, draft, change, checkSessions, signIn
             save={async (which, value) => (await (which === 'simbrief' ? send('simbrief', { value, from: 'connections' })
               : send(which === 'vatsim' ? 'vatsim' : 'airline', { value }))) !== null} />
         )}
-        {view && sheet === 'apps' && (
-          <AppsSheet view={view} snapshot={snapshot} busy={busy} looking={looking} post={(...what) => void send(...what)} scan={() => void scan()}
-            onAdd={() => setAdding(true)} onClose={closeSheet} />
-        )}
         {view && sheet === 'swap' && (
           <SwapSheet view={view} busy={busy} onClose={closeSheet} swap={(to) => void send('flows/swap', { to })} />
         )}
         {adding && (
-          <AddApp appChoices={appChoices} browseApp={browseApp} onClose={added}
-            onPick={(picked) => { added(); void send('apps/app', { id: picked.id, on: true }); }} />
+          <AddApp appChoices={appChoices} browseApp={browseApp} onClose={closeAdd}
+            found={{ apps: view?.apps, looking, problem, scan: () => void scan(), readApps }}
+            onPick={(picked) => { closeAdd(); void send('apps/app', { id: picked.id, on: true }); }} />
         )}
         {question}
       </div>

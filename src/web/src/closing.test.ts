@@ -3,7 +3,7 @@ import { after, test } from 'node:test';
 import { CoreError } from './answer.ts';
 import type { ClosingView, SetupView, Snapshot } from './state.ts';
 import { act, close, render, type Options, type Page } from './testing/dom.ts';
-import { openApps } from './testing/flows.ts';
+import { lineOf, mains, openFlows } from './testing/flows.ts';
 import { load, loadDebrief, loadSetup } from './testing/snapshots.ts';
 
 after(close);
@@ -290,7 +290,7 @@ test('a refused Keep has the second place, before what the page was already told
     keepOpen,
     postSetup: async () => { throw new CoreError("wayPoint can't save your setup. Nothing was changed.", 503, 'settings-unavailable'); },
   });
-  page.click(page.find(`${card} [role="switch"]`));
+  page.click(page.find(main));
   await tick();
   await tick();
   assert.match(bannerWords(page), /can't save your setup/);
@@ -307,18 +307,19 @@ const setup = (on: boolean): SetupView => {
 
 async function apps(view: SetupView, snapshot: Snapshot = load('start-empty'), options: Options = {}): Promise<Page> {
   const page = render(snapshot, { setup: view, ...options });
-  await openApps(page);
+  await openFlows(page);
   return page;
 }
 
-const card = 'section[aria-label="Closing your apps"]';
+const main = `${mains} [aria-label="Close my apps when MSFS closes"]`;
 
-test('the setting is a switch, off, with no ticks until it is on', async () => {
+test('the setting is a switch at the foot of the flow, off, with no ticks until it is on', async () => {
   const page = await apps(setup(false));
-  assert.equal(page.text(`${card} .wp-list-row__title`), 'Close my apps when MSFS closes');
-  assert.equal(page.text(`${card} .wp-list-row__meta`), 'Off');
-  assert.equal(page.all(`${card} [role="checkbox"]`).length, 0);
-  const toggle = page.find(`${card} [role="switch"]`);
+  const row = page.find(main).closest('.wp-list-row')!;
+  assert.equal(row.querySelector('.wp-list-row__meta')!.textContent, 'Off');
+  for (const press of page.all('.wp-flow-step__toggle')) page.click(press);
+  assert.equal(page.all('[aria-label^="Close "][role="checkbox"]').length, 0);
+  const toggle = page.find(main);
   assert.equal(toggle.getAttribute('aria-checked'), 'false');
   page.click(toggle);
   await tick();
@@ -327,31 +328,42 @@ test('the setting is a switch, off, with no ticks until it is on', async () => {
   page.unmount();
 });
 
-test('on, there is a tick per tool and each posts one change', async () => {
+test('on, every tool has its tick on its own line and each posts one change', async () => {
   const view = setup(true);
   const page = await apps(view);
-  assert.equal(page.text(`${card} .wp-list-row__meta`), 'On');
-  const ticks = page.all(`${card} label.wp-list-row [role="checkbox"]`);
-  assert.equal(ticks.length, view.closing.tools.length);
-  assert.ok(ticks.length >= 4);
-  assert.equal(ticks[0].getAttribute('aria-checked'), 'true');
-  page.click(ticks[0]);
-  await tick();
-  assert.deepEqual(page.setupPosts, [['closing/tool', { id: view.closing.tools[0].id, close: false }]]);
-  assert.deepEqual(page.setupVersions, ['example-version']);
+  assert.ok(view.closing.tools.length >= 4);
+  for (const { id, close } of view.closing.tools) {
+    page.click(page.find(`#change-${id}`));
+    const ticks = page.all(`#line-${id} [aria-label^="Close "][role="checkbox"]`);
+    assert.equal(ticks.length, 1, id);
+    assert.equal(ticks[0].getAttribute('aria-checked'), String(close), id);
+    page.click(ticks[0]);
+    await tick();
+  }
+  assert.deepEqual(page.setupPosts, view.closing.tools.map(({ id, close }) => ['closing/tool', { id, close: !close }]));
   page.unmount();
 });
 
-test('no tool to tick is said, and a tool left open shows its reason in its row', async () => {
+test('no tool to tick is said, and a tool left open shows its reason on its line, opened or not', async () => {
   const none = await apps({ ...setup(true), closing: { on: true, tools: [] } });
-  assert.match(none.text(card), /None of your apps was found and ticked at first run\./);
+  assert.match(none.text(mains), /None of your apps was found and ticked at first run\./);
   none.unmount();
   const page = await apps(setup(true), told(load('start-empty'), leftOpen));
-  const metas = page.all(`${card} label.wp-list-row`).map((row) => row.textContent);
-  assert.ok(metas.some((m) => m!.startsWith('Active Sky') && m!.includes("didn't close")), metas.join());
-  assert.ok(metas.some((m) => m!.startsWith('vAMSYS Pegasus') && m!.includes("its flight isn't reported yet")), metas.join());
-  assert.equal(metas.filter((m) => m!.includes('Still open')).length, 2);
+  assert.equal(lineOf(page, 'Active Sky').querySelector('.wp-flow-step__left')!.textContent, "Still open: didn't close");
+  assert.equal(lineOf(page, 'Pegasus').querySelector('.wp-flow-step__left')!.textContent, "Still open: its flight isn't reported yet");
+  assert.equal(page.all('.wp-flow-step__left').length, 2);
   assert.match(bannerWords(page), /Still open: vAMSYS Pegasus, Active Sky/);
+  // A page that no longer hears the core says neither.
+  page.update(told(load('start-empty'), leftOpen), true);
+  assert.equal(page.all('.wp-flow-step__left').length, 0);
+  page.unmount();
+});
+
+test("one of the pilot's own apps left open says why on its line too", async () => {
+  const closing: ClosingView = { state: 'left', round: 1, secondsLeft: null, tools: [{ id: 'volanta', name: 'Volanta', state: 'leftOpen', why: 'declined' }, { id: 'gsx', state: 'closing', why: null }] };
+  const page = await apps(loadSetup('apps'), told(load('start-empty'), closing));
+  assert.match(lineOf(page, 'Volanta').textContent!, /Still open: runs as administrator, and Windows' question wasn't answered with yes/);
+  assert.equal(page.all('.wp-flow-step__left').length, 1);
   page.unmount();
 });
 
@@ -359,7 +371,7 @@ test('a refused switch is told as the core says it', async () => {
   const page = await apps(setup(false), load('start-empty'), {
     postSetup: async () => { throw new CoreError("wayPoint can't save your setup. Nothing was changed.", 503, 'settings-unavailable'); },
   });
-  page.click(page.find(`${card} [role="switch"]`));
+  page.click(page.find(main));
   await tick();
   await tick();
   assert.match(bannerWords(page), /can't save your setup/);
