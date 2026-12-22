@@ -114,11 +114,7 @@ public sealed partial class FlightSession
         if (AwayFiling(id) is { } away) return MayFileAgain(away, planId, now);
         if (FilingAsk(id) is not var (flight, plan)) return false;
         if (flight.State.Filing is not { PressedAt: null } record) return false;
-        if (Unfit(flight, plan) is { At: FilingAt.Moved }) return Held(FilingAt.Moved);
-        if (record.PlanId != planId || _filingByHand == id || Unfit(flight, plan) is not null
-            || plan.Picked is not { } picked || Network is not { } network) return Held(FilingAt.NoLongerFits);
-        if (!network.Fresh(now)) return Held(FilingAt.Unread);
-        if (network.Filed?.FiledAt > picked.MadeAt || network.StandingFor(picked) is not null) return Held(FilingAt.NoLongerFits);
+        if (WhyNoPress(flight, plan, planId, now) is { } why) return Held(why);
         if (_recorder.Store is ReopeningStore { IsOpen: false } || (_recorder.Failed && !_recorder.Flush(now))) return Held(FilingAt.NotRecorded);
         flight.State.Filing = record with { PressedAt = now };
         _clockNow = now;
@@ -131,6 +127,26 @@ public sealed partial class FlightSession
             Say(id, new(why));
             return false;
         }
+    }
+
+    /// <summary>What a press is judged by: the plan, that it fits, and what the network shows now. Null when it may be made.</summary>
+    private FilingAt? WhyNoPress(StoredFlight flight, PlanFlow plan, string planId, DateTimeOffset now)
+    {
+        var unfit = Unfit(flight, plan);
+        if (unfit is { At: FilingAt.Moved }) return FilingAt.Moved;
+        if (flight.State.Filing?.PlanId != planId || _filingByHand == flight.Id || unfit is not null
+            || plan.Picked is not { } picked || Network is not { } network) return FilingAt.NoLongerFits;
+        if (!network.Fresh(now)) return FilingAt.Unread;
+        return network.Filed?.FiledAt > picked.MadeAt || network.StandingFor(picked) is not null ? FilingAt.NoLongerFits : null;
+    }
+
+    /// <summary>The press that was allowed and is not made yet is still to be made: everything its yes was judged by, judged again.</summary>
+    /// <param name="network">The id of the network it goes to.</param>
+    public bool StillFiles(string id, string planId, string network, DateTimeOffset now)
+    {
+        if (!FilingHeld(id) || OnNetwork.Filing?.Plugin != network) return false;
+        if (AwayFiling(id) is { } away) return away.FiledAt is not null && WhyNoPressAgain(away, planId, now) is null;
+        return FilingAsk(id) is var (flight, plan) && flight.State.Filing?.PressedAt is not null && WhyNoPress(flight, plan, planId, now) is null;
     }
 
     /// <summary>A step of the window's job.</summary>

@@ -667,6 +667,7 @@ public sealed class WiringTests : IDisposable
         Only(@"/v1/(?!status)");
         Assert.Contains("class Any2GsxPlugin", Assert.Single(Sources(), s => s.Text.Contains("/v1/status")).Text);
         Only(@"(status|data|api)\.vatsim\.net", "Reading.cs");
+        // PcLinks' help link to the pilot's id goes to the plugin with K26, and its name here with it.
         Only(@"my\.vatsim\.net", "PcLinks.cs", "Manifest.cs", "Reading.cs");
         // Flightradar24's official API in one file; no other host of theirs, no scraping. The free source in one file.
         Only(@"fr24api\.flightradar24\.com", "Fr24Plugin.cs");

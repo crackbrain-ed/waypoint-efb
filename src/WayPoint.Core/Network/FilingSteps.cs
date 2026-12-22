@@ -44,9 +44,9 @@ public sealed record FilingJob(string FlightId, string PlanId, Uri Address, Fili
 public interface IFilingJobTold
 {
     void Step(FilingStep step);
-    /// <summary>True only after the press is in the file.</summary>
+    /// <summary>True only after the press is in the file. What it was judged by may go later: then <see cref="IFilingHandOver.TakeBack"/> is called.</summary>
     Task<bool> MayPressAsync();
-    /// <summary>The pilot's switch, asked once more when the press is handed on. Any thread.</summary>
+    /// <summary>The pilot's switch, asked once more before the plugin is. Any thread.</summary>
     bool SwitchedOn { get; }
     void NoWindow();
 }

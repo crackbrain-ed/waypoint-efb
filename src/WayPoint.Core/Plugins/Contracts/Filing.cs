@@ -69,14 +69,12 @@ public interface IFilingPage : IContract
 /// <summary>The form as the core has it open, for the one filing under way.</summary>
 public interface IFilingForm
 {
-    /// <summary>The <see cref="FilingLook.Origin"/> of the document the values were read in.</summary>
-    double Origin { get; }
-
     /// <summary>
-    /// Hands the script one command, once: the filing's only one. When it is no longer wanted, was asked before or comes too late,
-    /// nothing goes to the page and the answer is "can't tell".
+    /// Hands the script the filing's one press, once. When it is no longer wanted, was asked before or comes too late, nothing goes
+    /// to the page and the answer is "can't tell". The command is the core's own, a value and never a part of the script:
+    /// <c>{"do":"press","origin":…,"values":{…}}</c>, with the <see cref="FilingLook.Origin"/> of the document that was judged, and
+    /// every value it showed by <see cref="FilingField.Key"/>. The script presses only where the form still holds exactly these.
     /// </summary>
-    /// <param name="command">JSON, handed to the script as the value <c>command</c>. It is never a part of the script.</param>
     /// <returns>What the script returned, as JSON.</returns>
-    Task<Answer<string>> PressAsync(string command, CancellationToken ct);
+    Task<Answer<string>> PressAsync(CancellationToken ct);
 }

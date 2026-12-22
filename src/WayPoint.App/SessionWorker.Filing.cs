@@ -9,6 +9,8 @@ public sealed partial class SessionWorker
 {
     /// <summary>The flight being filed in the window and the VATSIM ID it was started under.</summary>
     private (string FlightId, MemberId Id)? _filingJob;
+    /// <summary>The job whose press was allowed. Until it goes to the page it is taken back once a fact it was allowed on is gone.</summary>
+    private FilingTold? _filingYes;
     /// <summary>How often a job was stopped here: what a stopped one still says is dropped.</summary>
     private int _filingStops;
 
@@ -18,9 +20,15 @@ public sealed partial class SessionWorker
     /// </summary>
     private void EndFiling()
     {
-        if (_plans is not { Filing: { } window } plans || _filingJob is not { } job
-            || (_session.FilingHeld(job.FlightId) && plans.Setup.Settings.Vatsim == job.Id)) return;
-        _filingJob = null;
+        if (_plans is not { Filing: { } window } plans || _filingJob is not { } job) return;
+        if (_session.FilingHeld(job.FlightId) && plans.Setup.Settings.Vatsim == job.Id)
+        {
+            if (_filingYes is not { } yes || yes.Still(_session, _source.Clock.GetUtcNow())) return;
+            _filingYes = null;
+            if (window.TakeBack()) _session.FilingTakenBack(job.FlightId);
+            return;
+        }
+        (_filingJob, _filingYes) = (null, null);
         _filingStops++;
         try { window.Stop(); }
         // A window stopped from here tells the flight nothing itself.
@@ -41,7 +49,7 @@ public sealed partial class SessionWorker
     private void File(IFilingHandOver window, FilingTold told, FilingJob job)
     {
         if (_plans is not { Setup.Settings.Vatsim: { } vatsim }) return;
-        told.PlanId = job.PlanId;
+        (told.PlanId, told.Network, told.Name) = (job.PlanId, job.On.Plugin, job.On.Name);
         _filingJob = (job.FlightId, vatsim);
         // One window per site: the check's or the sign-in's goes, and the step looks itself.
         _plans.Sessions?.Stop(SignInSites.Network);
@@ -74,7 +82,7 @@ public sealed partial class SessionWorker
     private sealed class FilingTold(SessionWorker worker, string id) : IFilingJobTold
     {
         /// <summary>Set before the window has the job.</summary>
-        public string PlanId = "";
+        public string PlanId = "", Network = "", Name = "";
         /// <summary>The page to open when there is no window and the pilot pressed for one.</summary>
         public Uri? Fallback;
         private readonly int _stops = worker._filingStops;
@@ -88,18 +96,27 @@ public sealed partial class SessionWorker
 
         public bool SwitchedOn => worker._plans?.Setup.Settings.FileForMe == true;
 
+        /// <summary>The ID can change before the job is stopped: no press under another one.</summary>
+        private bool Current => !Stopped && worker._filingJob is { } job && worker._plans?.Setup.Settings.Vatsim == job.Id;
+
+        /// <summary>On the session's channel.</summary>
+        public bool Still(FlightSession session, DateTimeOffset now) => Current && session.StillFiles(id, PlanId, Network, now);
+
         public async Task<bool> MayPressAsync()
         {
             try
             {
-                // The ID can change before the job is stopped: no press under another one.
-                return await worker.Command((s, now) => !Stopped && worker._filingJob is { } job
-                    && worker._plans?.Setup.Settings.Vatsim == job.Id && s.MayFile(id, PlanId, now));
+                return await worker.Command((s, now) =>
+                {
+                    if (!Current || !s.MayFile(id, PlanId, now)) return false;
+                    worker._filingYes = this;
+                    return true;
+                });
             }
             catch (Exception e)
             {
                 // No answer is a no: the window never presses on one.
-                worker._log?.Invoke($"VATSIM filing: the press could not be asked for ({e.GetType().Name})");
+                worker._log?.Invoke($"{Name} filing: the press could not be asked for ({e.GetType().Name})");
                 return false;
             }
         }

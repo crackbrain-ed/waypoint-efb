@@ -19,7 +19,7 @@ public sealed class FilingPluginTests
     private const string Message = "(FPL-XAMPLE1-IS\n-XTWN/M-S/S\n-XEXA1003\n-N0420F250 XAAAB DCT XAAAC\n-XEXB0035 XEXC\n-0)";
 
     /// <summary>A network with a filing page of its own, that reads and presses as VATSIM's plugin does unless told otherwise.</summary>
-    private sealed class Files(string id) : IPlugin, IFlyingNetwork, IFilingPage, IFilesPlans
+    internal sealed class Files(string id) : IPlugin, IFlyingNetwork, IFilingPage, IFilesPlans
     {
         private readonly VatsimPlugin _as = new();
         public int Asked;
@@ -90,11 +90,11 @@ public sealed class FilingPluginTests
         public System.Collections.Concurrent.ConcurrentQueue<string> PluginLog { get; }
         public int Clicks => Pages.Windows.Sum(w => w.Clicks);
 
-        public void File(string network)
+        public void File(string network, FilingText? text = null)
         {
             var on = NetworkFiling.Of(Registry, network)!;
             var address = new Uri(LinkOf($"{network}.example"));
-            Window.File(new("f1", "p1", address, on.TextIn(address), false, Told) { On = on });
+            Window.File(new("f1", "p1", address, text ?? on.TextIn(address), false, Told) { On = on });
         }
 
         public async Task Look(double seconds = 0.5)
@@ -146,7 +146,6 @@ public sealed class FilingPluginTests
     [InlineData("throws", 0)]
     [InlineData("can't tell", 0)]
     [InlineData("says done", 0)]
-    [InlineData("no JSON", 0)]
     [InlineData("presses twice", 1)]
     [InlineData("two at once", 1)]
     [InlineData("presses and throws", 1)]
@@ -155,6 +154,7 @@ public sealed class FilingPluginTests
     {
         var plugin = new Files("one");
         var second = new List<string?>();
+
         plugin.Does = async (plan, form, ct) =>
         {
             Answer<ActState> said;
@@ -163,9 +163,6 @@ public sealed class FilingPluginTests
                 case "throws": throw new InvalidOperationException("no");
                 case "can't tell": return Answer.CantTell<ActState>("no");
                 case "says done": return Answer.Of(ActState.Done);
-                case "no JSON":
-                    second.Add((await form.PressAsync("alert(1)", ct)).CantTell);
-                    return Answer.Of(ActState.Done);
                 case "two at once":
                     using (var go = new ManualResetEventSlim())
                     {
@@ -175,7 +172,7 @@ public sealed class FilingPluginTests
                     }
                 default:
                     said = await plugin.Press(plan, form, ct);
-                    if (mode == "presses twice") second.Add((await form.PressAsync("""{"do":"press","origin":1,"values":{}}""", ct)).CantTell);
+                    if (mode == "presses twice") second.Add((await form.PressAsync(ct)).CantTell);
                     if (mode == "presses and throws") throw new InvalidOperationException("no");
                     return mode == "presses and can't tell" ? Answer.CantTell<ActState>("no") : said;
             }
@@ -335,11 +332,8 @@ public sealed class FilingPluginTests
             ["callsign"] = "XAMPLE1", ["type"] = "XTWN", ["departure"] = "XEXA", ["destination"] = "XEXB", ["alternate"] = "", ["level"] = "F250",
             ["offBlock"] = "1003", ["route"] = route, ["speed"] = "420", ["remarks"] = route,
         };
-        var form = new Form();
-        var said = await VatsimForm.On.FileAsync(() => true, values, form, default);
-        Assert.True(said.Is(out var state) && state == ActState.Done);
-        var command = JsonNode.Parse(Assert.Single(form.Sent))!;
-        Assert.True(JsonNode.DeepEquals(JsonNode.Parse(FilingPageScript.Press(values, 1.5)), command), command.ToJsonString());
+        var command = await Sent(values, null);
+        Assert.True(JsonNode.DeepEquals(JsonNode.Parse(FilingPageScript.Press(values, 1)), command), command.ToJsonString());
         Assert.Equal(["do", "origin", "values"], command.AsObject().Select(p => p.Key).Order());
         Assert.Equal((route, route), ((string?)command["values"]!["route"], (string?)command["values"]!["remarks"]));
         Assert.DoesNotContain(route, VatsimForm.Place.Script);
@@ -357,15 +351,41 @@ public sealed class FilingPluginTests
         Assert.DoesNotMatch(@"dispatchEvent|\.submit\(|cookie|localStorage|sessionStorage|fetch\(|XMLHttp|\beval\b|new Function|innerHTML|\.value\s*=[^=]", script);
     }
 
-    private sealed class Form : IFilingForm
+    /// <summary>The one press as the page got it, on a form that shows these values besides the plan's own.</summary>
+    private static async Task<JsonNode> Sent(Dictionary<string, string> shown, Func<Files, FilingHandOver, IFilingForm, CancellationToken, Task<Answer<ActState>>>? does)
     {
-        public List<string> Sent { get; } = [];
-        public double Origin => 1.5;
-        public Task<Answer<string>> PressAsync(string command, CancellationToken ct)
+        var plugin = new Files("one");
+        if (does is not null) plugin.Does = (plan, form, ct) => does(plugin, plan, form, ct);
+        var desk = new Desk(plugin);
+        foreach (var (field, value) in shown) desk.Pages.Shown[field] = value;
+        desk.File("one", new(shown["callsign"], shown["type"], shown["departure"], shown["offBlock"], shown["level"], shown["route"], shown["destination"],
+            shown["alternate"] is { Length: > 0 } alternate ? alternate : null));
+        await desk.Looks(60);
+        Assert.Equal((1, 1), (desk.Clicks, plugin.Asked));
+        return JsonNode.Parse(Assert.Single(desk.Pages.Window.Pressed))!;
+    }
+
+    /// <summary>
+    /// What is pressed is the core's: the plugin gets no say in the document or in a value, more, fewer or other ones. Whatever it
+    /// makes of its hand-over, the page is told exactly what was judged.
+    /// </summary>
+    [Fact]
+    public async Task A_plugin_cannot_change_what_is_pressed()
+    {
+        var shown = new Dictionary<string, string>
         {
-            Sent.Add(command);
-            return Task.FromResult(Answer.Of("""{"pressed":true}"""));
+            ["callsign"] = "XAMPLE1", ["type"] = "XTWN", ["departure"] = "XEXA", ["destination"] = "XEXB", ["alternate"] = "XEXC", ["level"] = "F250",
+            ["offBlock"] = "1003", ["route"] = "XAAAB DCT XAAAC", ["speed"] = "420",
+        };
+        var judged = JsonNode.Parse(FilingPageScript.Press(shown, 1));
+        Func<FilingHandOver, FilingHandOver>[] made = [p => p, p => p with { Route = "XAAAZ" }, p => p with { Remarks = "XMORE" }, p => p with { Speed = null }];
+        foreach (var change in made)
+        {
+            var sent = await Sent(shown, (plugin, plan, form, ct) => plugin.Press(change(plan), form, ct));
+            Assert.True(JsonNode.DeepEquals(judged, sent), sent.ToJsonString());
         }
+        // The form has the one member, and it takes nothing to press with.
+        Assert.Equal([typeof(CancellationToken)], Assert.Single(typeof(IFilingForm).GetMethods()).GetParameters().Select(p => p.ParameterType));
     }
 
     /// <summary>What a page said is read by the plugin as the core read it, whatever its shape.</summary>

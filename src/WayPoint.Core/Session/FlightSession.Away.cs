@@ -509,14 +509,19 @@ public sealed partial class FlightSession
     }
 
     /// <summary>The one press of this return, with everything judged again and in the file first.</summary>
+    private FilingAt? WhyNoPressAgain(AwayRecord away, string planId, DateTimeOffset now)
+    {
+        var plan = AwayPlan.Of(Network?.OwnPlan);
+        if (!PlanKnown(away, now)) return FilingAt.Unread;
+        return Plan?.Picked?.RequestId != planId || away.ByHand || plan is not null && !(_away.Over is { } over && plan.Same(over)) || Network?.Prefiled == true
+            ? FilingAt.NoLongerFits : null;
+    }
+
     private bool MayFileAgain(AwayRecord away, string planId, DateTimeOffset now)
     {
         var flight = _flight!;
         if (away.FiledAt is not null) return false;
-        var plan = AwayPlan.Of(Network?.OwnPlan);
-        if (!PlanKnown(away, now)) return Held(FilingAt.Unread);
-        if (Plan?.Picked?.RequestId != planId || away.ByHand || plan is not null && !(_away.Over is { } over && plan.Same(over)) || Network?.Prefiled == true)
-            return Held(FilingAt.NoLongerFits);
+        if (WhyNoPressAgain(away, planId, now) is { } not) return Held(not);
         return KeepAway(flight, away with { FiledAt = now, FiledOver = _away.Over }, now) || Held(FilingAt.NotRecorded);
 
         bool Held(FilingAt why)

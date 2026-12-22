@@ -32,16 +32,8 @@ public sealed partial class VatsimPlugin : IFilingPage, IFilesPlans
 
     public async Task<Answer<ActState>> FileAsync(FilingHandOver plan, IFilingForm form, CancellationToken ct)
     {
-        var said = await form.PressAsync(JsonSerializer.Serialize(new { @do = "press", origin = form.Origin, values = Values(plan) }), ct);
+        var said = await form.PressAsync(ct);
         return said.Is(out var json) && PageJson.Read(json, r => r.Bool("pressed") == true ? "pressed" : null) is not null
             ? Answer.Of(ActState.Done) : Answer.CantTell<ActState>("the page did not say that it was pressed");
     }
-
-    /// <summary>What the form has to hold at the press. A field it does not have is not asked for.</summary>
-    private static Dictionary<string, string> Values(FilingHandOver plan) => new (string Field, string? Value)[]
-    {
-        ("callsign", plan.Callsign), ("type", plan.AircraftType), ("departure", plan.From), ("destination", plan.To), ("alternate", plan.Alternate),
-        ("level", plan.Level), ("offBlock", plan.OffBlock), ("route", plan.Route), ("equipment", plan.Equipment), ("transponder", plan.Transponder),
-        ("speed", plan.Speed), ("eet", plan.Enroute), ("endurance", plan.Endurance), ("pob", plan.PersonsOnBoard), ("remarks", plan.Remarks),
-    }.Where(v => v.Value is not null).ToDictionary(v => v.Field, v => v.Value!);
 }

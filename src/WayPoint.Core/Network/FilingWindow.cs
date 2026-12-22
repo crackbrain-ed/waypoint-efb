@@ -23,8 +23,11 @@ public sealed class FilingWindow(IPageWindowHost host, TimeProvider clock, Func<
 {
     public static readonly TimeSpan Every = TimeSpan.FromMilliseconds(500);
 
-    /// <summary>How long the flight's yes is good for: a plugin that takes longer to hand on the press makes none.</summary>
-    public static readonly TimeSpan YesLasts = TimeSpan.FromSeconds(5);
+    /// <summary>
+    /// How long the flight's yes is good for, if nothing takes it back. The plugin's part is one call without a wait, so this is for
+    /// a PC under load alone.
+    /// </summary>
+    public static readonly TimeSpan YesLasts = TimeSpan.FromSeconds(2);
 
     private sealed class Running(FilingJob job, FilingPlace to)
     {
@@ -260,21 +263,17 @@ public sealed class FilingWindow(IPageWindowHost host, TimeProvider clock, Func<
         private readonly long _yes = of.Clock.GetTimestamp();
         private bool _went, _over;
 
-        public double Origin => press.Origin;
-
-        public async Task<Answer<string>> PressAsync(string command, CancellationToken ct)
+        public async Task<Answer<string>> PressAsync(CancellationToken ct)
         {
             static Answer<string> No(string why) => Answer.CantTell<string>(why);
-            string value;
-            // Written anew, so what the page is handed is a value whatever it holds.
-            try { value = JsonSerializer.Serialize(JsonSerializer.Deserialize<JsonElement>(command)); }
-            catch (JsonException) { return No("the command is not JSON"); }
+            // The values the steps judged, and none of the plugin's.
+            var command = JsonSerializer.Serialize(new { @do = "press", origin = press.Origin, values = press.Values });
             lock (of._gate)
             {
                 if (_went || _over || of._running != running || running.TakenBack || of.Clock.GetElapsedTime(_yes) > YesLasts) return No("the press is not wanted now");
                 (_went, running.Asking) = (true, false);
             }
-            return await window.AskAsync(value, acts: true, press.Document).WaitAsync(ct) switch
+            return await window.AskAsync(command, acts: true, press.Document).WaitAsync(ct) switch
             {
                 { Json.Length: > PluginPages.LongestAnswer } => No("the page's answer is too long"),
                 { Json: { } json } => Answer.Of(json),
