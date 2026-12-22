@@ -197,7 +197,7 @@ try {
     await press('Delete');
     await press(PIN[7]);
     const heard = await p.evaluate('heard.join(" ")');
-    say(heard === '', 'the frame around it hears nothing while the PIN is pressed', [heard]);
+    say(heard === 'nofield', 'the frame around it hears the word of the page\'s start, and nothing while the PIN is pressed', [heard]);
     await press('Unlock');
     await until(opened, 'the page after the PIN');
     await sleep(1500);
