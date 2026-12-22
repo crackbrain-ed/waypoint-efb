@@ -47,7 +47,6 @@ Navigraph
 Networks
 Notifications
 PIN
-Package
 Panels
 Pegasus
 Pegasus's
@@ -287,6 +286,7 @@ count
 countdown
 counted
 cover
+creator
 credits
 crosswind
 cruise
@@ -669,6 +669,7 @@ out
 outside
 over
 own
+package
 packages
 page
 page's
