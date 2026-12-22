@@ -13,13 +13,14 @@ namespace WayPoint.App;
 /// <summary>What the plan flow needs beside the session. Without it the worker is Step 2's.</summary>
 public sealed record WorkerPlans(PlanReader Reader, Core.Plugins.ILoopback Loopback, IProgramWatch Watch, IUrlOpener Opener, SetupService Setup)
 {
-    public IVatsimSource? Vatsim { get; init; }
+    /// <summary>The flying network with this id; null for one that is not in use. Without it no network is read.</summary>
+    public Func<string, INetworkSource?>? Networks { get; init; }
     /// <summary>The program that gives the sim its weather; without one there is none to read.</summary>
     public Core.Plugins.Filled<Core.Plugins.Contracts.ISimWeather>? Sky { get; init; }
     /// <summary>The forecast and the warnings of the real world; without it there are none.</summary>
     public Core.Plugins.Filled<Core.Plugins.Contracts.IForecast>? RealWeather { get; init; }
     public INetworkConnector? Connector { get; init; }
-    public Action<DateTimeOffset>? VatsimStarted { get; init; }
+    public Action<DateTimeOffset>? NetworkStarted { get; init; }
     public IInstalledAircraft? Installed { get; init; }
     public WayPoint.Core.Pegasus.IPegasusLog? Pegasus { get; init; }
     public IPlanHandOver? HandOver { get; init; }
@@ -118,7 +119,14 @@ public sealed partial class SessionWorker : IAsyncDisposable, ISessionCommands
     private readonly System.Collections.Concurrent.ConcurrentBag<Task> _closes = [];
     private readonly long _closingFrom;
     /// <summary>The program's, not a flight's. Used on the session's channel only.</summary>
-    private readonly VatsimPace _pace = new();
+    /// <summary>By the network's id: one is not held back by another.</summary>
+    private readonly Dictionary<string, NetworkPace> _paces = [];
+
+    private NetworkPace PaceOf(string network)
+    {
+        if (!_paces.TryGetValue(network, out var pace)) _paces[network] = pace = new(_plans?.Networks?.Invoke(network)?.ReadEvery);
+        return pace;
+    }
     private Task _loop = Task.CompletedTask;
     /// <summary>Not waited for when stopping: a hung read must not hold the program.</summary>
     private Task _scan = Task.CompletedTask;
@@ -193,7 +201,7 @@ public sealed partial class SessionWorker : IAsyncDisposable, ISessionCommands
         });
         if (_plans is not null) _scan = Task.Run(ScanInstalled);
         if (_plans is not null) _polls = Task.Run(Poll);
-        if (_plans?.Vatsim is not null) _network = Task.Run(PollNetwork);
+        if (_plans?.Networks is not null) _network = Task.Run(PollNetwork);
         if (_plans?.Sky is not null) _skyLoop = Task.Run(PollSky);
         if (_plans?.RealWeather is not null) _realWeatherLoop = Task.Run(PollRealWeather);
         if (_plans?.Closing is not null) _closingLoop = Task.Run(PollToClose);
@@ -445,31 +453,31 @@ public sealed partial class SessionWorker : IAsyncDisposable, ISessionCommands
         catch (Exception e) { _log?.Invoke($"Reading the sim's weather failed: {e.GetType().Name}"); }
     }
 
-    /// <summary>One look at VATSIM, if a flight is on it and the pace allows. The read is made off the channel.</summary>
+    /// <summary>One look at the network of the flight, if it is flown on one and the pace allows. The read is made off the channel.</summary>
     public async Task PollNetworkAsync()
     {
-        if (_plans?.Vatsim is not { } source) return;
+        if (_plans?.Networks is not { } networks) return;
         try
         {
             var (ticket, round, filings, cancel) = await Command((s, now) =>
             {
                 var t = s.NetworkRequest();
                 // Given up with the flight's other reads: a cancel must not be followed by more requests for it.
-                return (t, t is not null && _pace.StartRound(now), t is { WantsFilings: true } && _pace.StartFilings(now),
+                if (t is not null && networks(t.Network) is null) t = null;
+                return (t, t is not null && PaceOf(t.Network).StartRound(now), t is { WantsFilings: true } && PaceOf(t.Network).StartFilings(now),
                     CancellationTokenSource.CreateLinkedTokenSource(_stop.Token, _flightReads.Token));
             });
             using var reads = cancel;
             if (ticket is null || !(round || filings)) return;
+            var source = networks(ticket.Network)!;
             var answer = new NetworkAnswer();
             var (roundRead, filingsRead) = (false, false);
             try
             {
                 if (round)
                 {
-                    var feed = await source.ReadFeedAsync(cancel.Token);
+                    var feed = await source.ReadFeedAsync(ticket.Id, cancel.Token);
                     answer = answer with { Feed = feed };
-                    // Here, off the session's thread: reading the outlines takes a moment the first time.
-                    _ = Sectors.Shipped();
                     cancel.Token.ThrowIfCancellationRequested();
                     // A refusal stops the reading at once, not after the round.
                     if (!feed.Refused) answer = answer with { Atis = await source.ReadAtisAsync(cancel.Token) };
@@ -488,18 +496,18 @@ public sealed partial class SessionWorker : IAsyncDisposable, ISessionCommands
                 if (!_stop.IsCancellationRequested)
                     await Command((s, now) =>
                     {
-                        var givenUp = cancel.IsCancellationRequested;
+                        var (pace, givenUp) = (PaceOf(ticket.Network), cancel.IsCancellationRequested);
                         if (round)
                         {
                             var refused = answer.Feed?.Refused == true || answer.Atis?.Refused == true;
-                            if (givenUp && !roundRead && !refused) _pace.RoundGivenUp();
-                            else _pace.RoundDone(now, refused);
+                            if (givenUp && !roundRead && !refused) pace.RoundGivenUp();
+                            else pace.RoundDone(now, refused);
                         }
                         if (filings)
                         {
                             var refused = answer.Filings?.Refused == true;
-                            if (givenUp && !filingsRead && !refused) _pace.FilingsGivenUp();
-                            else _pace.FilingsDone(now, refused);
+                            if (givenUp && !filingsRead && !refused) pace.FilingsGivenUp();
+                            else pace.FilingsDone(now, refused);
                         }
                         s.ApplyNetwork(ticket, answer, now);
                         return true;
@@ -507,17 +515,17 @@ public sealed partial class SessionWorker : IAsyncDisposable, ISessionCommands
             }
         }
         catch (OperationCanceledException) { }
-        catch (Exception e) { _log?.Invoke($"Reading VATSIM failed: {e.GetType().Name}"); }
+        catch (Exception e) { _log?.Invoke($"Reading the network failed: {e.GetType().Name}"); }
     }
 
-    /// <summary>A read of the VATSIM history by press; true when the pace lets one start.</summary>
-    internal Task<bool> StartHistoryAsync() => Command((_, now) => _pace.StartHistory(now));
+    /// <summary>A read of a network's history by press; true when the pace lets one start.</summary>
+    internal Task<bool> StartHistoryAsync(string network) => Command((_, now) => PaceOf(network).StartHistory(now));
 
     /// <param name="refused">Null for a read given up before it could say.</param>
-    internal Task HistoryOverAsync(bool? refused) => Command((_, now) =>
+    internal Task HistoryOverAsync(string network, bool? refused) => Command((_, now) =>
     {
-        if (refused is { } said) _pace.HistoryDone(now, said);
-        else _pace.HistoryGivenUp();
+        if (refused is { } said) PaceOf(network).HistoryDone(now, said);
+        else PaceOf(network).HistoryGivenUp();
         return true;
     });
 
@@ -675,7 +683,7 @@ public sealed partial class SessionWorker : IAsyncDisposable, ISessionCommands
         var answer = await Command((s, now) =>
         {
             var result = Jumpseating ? CommandResult.Jumpseating : s.Start(request with { ProfileName = ProfileName(s, request.Airframe) }, now);
-            if (result == CommandResult.Ok) _plans?.VatsimStarted?.Invoke(now);
+            if (result == CommandResult.Ok) _plans?.NetworkStarted?.Invoke(now);
             if (result == CommandResult.Ok) Started(s, now);
             // The list is for picking the flight: a reading still under way is not wanted any more.
             if (result == CommandResult.Ok) StopReading();

@@ -36,8 +36,8 @@ internal static class Support
         new(Programs.All.Where(id => id != ProgramList.Sim).Select(id => Programs.Find(id)! with { Process = process }));
 
     /// <summary>The program's own plugins, started. A busy PC never makes one of them late here.</summary>
-    public static WayPoint.Core.Plugins.PluginRegistry BuiltIns(WayPoint.Core.Plugins.ILoopback? loopback = null) =>
-        WayPoint.Core.Plugins.PluginRegistry.Start(WayPoint.Plugins.BuiltIn.All, _ => { }, loopback is null ? null : WayPoint.App.Services.HostParts(loopback, WayPoint.Core.Plugins.PluginPc.Invented(Path.Combine(AppContext.BaseDirectory, "fixtures"), _ => null), WayPoint.Core.Plugins.PluginOutside.Nothing, WayPoint.Core.Plugins.PluginPages.Nothing), limits: new() { SimLoop = TimeSpan.FromSeconds(30) });
+    public static WayPoint.Core.Plugins.PluginRegistry BuiltIns(WayPoint.Core.Plugins.ILoopback? loopback = null, WayPoint.Core.Plugins.PluginOutside? outside = null) =>
+        WayPoint.Core.Plugins.PluginRegistry.Start(WayPoint.Plugins.BuiltIn.All, _ => { }, loopback is null ? null : WayPoint.App.Services.HostParts(loopback, WayPoint.Core.Plugins.PluginPc.Invented(Path.Combine(AppContext.BaseDirectory, "fixtures"), _ => null), outside ?? WayPoint.Core.Plugins.PluginOutside.Nothing, WayPoint.Core.Plugins.PluginPages.Nothing), limits: new() { SimLoop = TimeSpan.FromSeconds(30) });
 
     /// <summary>The sample with this value of a plugin's variable, or without one.</summary>
     public static SimSample Own(this SimSample sample, string key, int? value)
@@ -50,6 +50,9 @@ internal static class Support
 
     /// <summary>What sentences call the client and the network of the flights here.</summary>
     public static WayPoint.Core.NetworkClient.ClientNames Client { get; } = new("vPilot", "VATSIM");
+
+    /// <summary>The network of the flights here.</summary>
+    public static WayPoint.Core.Network.FlownNetwork OnVatsim { get; } = new("vatsim", "VATSIM", TimeSpan.FromSeconds(15));
 
     public static string ExamplePath => Path.Combine(AppContext.BaseDirectory, "fixtures", "example-flight.jsonl");
 

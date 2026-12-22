@@ -13,7 +13,7 @@ using static WayPoint.Tests.Support;
 namespace WayPoint.Tests;
 
 /// <summary>A VATSIM that says what the test says, stamped with the run's time.</summary>
-internal sealed class ScriptedVatsim(TimeProvider clock) : IVatsimSource
+internal sealed class ScriptedVatsim(TimeProvider clock) : INetworkSource
 {
     private const string Cid = "9000001";
     /// <summary>The member's filing made at this time; and their standing prefile.</summary>
@@ -27,21 +27,21 @@ internal sealed class ScriptedVatsim(TimeProvider clock) : IVatsimSource
     public static Filing Plan(DateTimeOffset at, string route = "XAAAB XAAAC XAAAD XAAAE") =>
         new("XAMPLE1", "XEXA", "XEXB", "XEXC", "25000", "XTWN", route, at);
 
-    public Task<VatsimRead<NetworkFeed>> ReadFeedAsync(CancellationToken ct)
+    public Task<NetworkRead<NetworkFeed>> ReadFeedAsync(MemberId? id, CancellationToken ct)
     {
         var now = clock.GetUtcNow();
-        if (Silent) return Task.FromResult<VatsimRead<NetworkFeed>>(new VatsimRead<NetworkFeed>.NoAnswer(NoAnswerReason.Timeout));
+        if (Silent) return Task.FromResult<NetworkRead<NetworkFeed>>(new NetworkRead<NetworkFeed>.NoAnswer(NoAnswerReason.Timeout));
         List<NetworkPilot> pilots = Connected is { } on ? [new(Cid, Callsign, "2000", null, on)] : [];
         if (Other is { } other) pilots.Add(new("9000009", other, "2000", null, null));
         IReadOnlyList<NetworkPrefile> prefiles = Prefile is { } held ? [new(Cid, held)] : [];
-        return Task.FromResult<VatsimRead<NetworkFeed>>(new VatsimRead<NetworkFeed>.Got(new(now, pilots, [], prefiles), now));
+        return Task.FromResult<NetworkRead<NetworkFeed>>(new NetworkRead<NetworkFeed>.Got(new(now, pilots, [], prefiles), now));
     }
 
-    public Task<VatsimRead<AtisList>> ReadAtisAsync(CancellationToken ct) =>
-        Task.FromResult<VatsimRead<AtisList>>(new VatsimRead<AtisList>.Got(new([]), clock.GetUtcNow()));
+    public Task<NetworkRead<AtisList>> ReadAtisAsync(CancellationToken ct) =>
+        Task.FromResult<NetworkRead<AtisList>>(new NetworkRead<AtisList>.Got(new([]), clock.GetUtcNow()));
 
-    public Task<VatsimRead<FilingList>> ReadFilingsAsync(VatsimId id, CancellationToken ct) =>
-        Task.FromResult<VatsimRead<FilingList>>(new VatsimRead<FilingList>.Got(new(Filed is { } f ? [f] : []), clock.GetUtcNow()));
+    public Task<NetworkRead<FilingList>> ReadFilingsAsync(MemberId id, CancellationToken ct) =>
+        Task.FromResult<NetworkRead<FilingList>>(new NetworkRead<FilingList>.Got(new(Filed is { } f ? [f] : []), clock.GetUtcNow()));
 }
 
 /// <summary>The whole path through the program with the scripted window: no browser.</summary>

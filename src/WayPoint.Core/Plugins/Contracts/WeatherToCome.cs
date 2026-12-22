@@ -14,6 +14,8 @@ public sealed record ForecastSpell(ForecastKind Kind, DateTimeOffset From, DateT
 
 public sealed record AirportForecast(string Airport, DateTimeOffset? IssuedAt, ImmutableList<ForecastSpell> Spells);
 
+public sealed record MapPoint(double Lat, double Lon);
+
 public enum WarningKind { Turbulence, Storms }
 
 /// <summary>A warning of severe turbulence or thunderstorms in an area.</summary>

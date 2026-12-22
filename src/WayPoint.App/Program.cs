@@ -111,7 +111,7 @@ internal static class Program
             var worker = new SessionWorker(session, source, hub, log.Write,
                 new WorkerPlans(reader, services.Loopback, services.Watch, services.Opener, setup)
                 {
-                    Vatsim = services.Vatsim, Sky = services.Plugins.Filler<WayPoint.Core.Plugins.Contracts.ISimWeather>(), RealWeather = services.Plugins.Filler<WayPoint.Core.Plugins.Contracts.IForecast>(), Connector = services.Connector, VatsimStarted = services.VatsimStarted,
+                    Networks = services.Networks, Sky = services.Plugins.Filler<WayPoint.Core.Plugins.Contracts.ISimWeather>(), RealWeather = services.Plugins.Filler<WayPoint.Core.Plugins.Contracts.IForecast>(), Connector = services.Connector, NetworkStarted = services.NetworkStarted,
                     Installed = services.Installed, Aircraft = services.Aircraft, Profiles = services.Profiles, Airframes = services.Airframes, AirlineAirport = services.AirlineAirport, Jumpseat = services.Jumpseat, JumpseatPress = services.JumpseatPress, Outside = services.Outside, Pegasus = services.Pegasus, HandOver = services.HandOver,
                     Booking = services.Booking, Sessions = services.Sessions, OwnPages = services.OwnPages, Lists = services.Lists, Events = services.AirlineEvents, Filing = services.Filing,
                     Client = new(services.Client, TimeProvider.System) { Folder = services.PluginFolder, Name = services.Plugins.Pairs.FirstOrDefault()?.Client.Plugin.Name ?? "the client" },
@@ -120,10 +120,12 @@ internal static class Program
                     Handling = new(services.PegasusWindow, services.Detector.Executable, services.PegasusNames, TimeProvider.System),
                     Apps = apps, Front = services.Front,
                 });
-            var history = new HistoryService(services.History, worker, setup, TimeProvider.System, log.Write);
+            // The network the pilot's saved id is on.
+            var network = WayPoint.Core.NetworkClient.FlightNetwork.Flown(services.Plugins, WayPoint.Core.Setup.Tools.SimBriefVatsim);
+            var history = new HistoryService(services.History, network, worker, setup, TimeProvider.System, log.Write);
             var events = services.NetworkEvents is { } eventsSource
-                ? new EventsService(new WayPoint.Core.Events.NetworkEventsCache(eventsSource, TimeProvider.System, Path.Combine(options.DataFolder, "vatsim-events.json"), log.Write),
-                    services.Vatsim, services.Places, worker, services.Sim.Clock.GetUtcNow, TimeProvider.System, log.Write, services.Outside)
+                ? new EventsService(new WayPoint.Core.Events.NetworkEventsCache(eventsSource, TimeProvider.System, Path.Combine(options.DataFolder, "vatsim-events.json"), log.Write, network.Name),
+                    services.Networks(network.Id), services.Places, worker, services.Sim.Clock.GetUtcNow, TimeProvider.System, log.Write, services.Outside, network.Name)
                 : null;
             var realStore = new WorkerRealStore(worker, TimeProvider.System);
             var realKey = new SecretSlots(options.DataFolder, SavedSettings.SecretFiles, new DpapiProtector(), log.Write).For(WayPoint.Plugins.BuiltIn.KeyedFlights)!;

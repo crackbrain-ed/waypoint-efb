@@ -1,4 +1,4 @@
-The sector outlines of wayPoint EFB (sectors.json.gz, inside WayPoint.Core.dll)
+The sector outlines of wayPoint EFB (sectors.json.gz, inside WayPoint.Plugins.dll)
 
 This file and the data it names are not covered by wayPoint's MIT licence.
 

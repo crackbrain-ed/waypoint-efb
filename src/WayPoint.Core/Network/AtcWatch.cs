@@ -27,10 +27,11 @@ public sealed class AtcWatch(FlightAlerts alerts)
 
     /// <summary>With every fresh feed, and between feeds as the aircraft moves on.</summary>
     /// <param name="moves">In the air, or moved on this flight: an aircraft loaded elsewhere has left nothing.</param>
-    public void Look(AtcAhead ahead, bool moves, DateTimeOffset feedAt, DateTimeOffset now)
+    /// <param name="freshFor">How long a feed of the network says something.</param>
+    public void Look(AtcAhead ahead, bool moves, DateTimeOffset feedAt, DateTimeOffset now, TimeSpan freshFor)
     {
         // The first feed, and the first after a gap, is what the next ones are compared with.
-        var first = _feedAt is not { } before || feedAt - before > NetworkFlow.FreshFor;
+        var first = _feedAt is not { } before || feedAt - before > freshFor;
         if (first)
         {
             _known.Clear();

@@ -181,7 +181,7 @@ public sealed class ProgramListTests
         using var folder = new TempFolder();
         var saved = SetupSettings.Empty with
         {
-            Stored = true, StartTools = true, CloseTools = true, SimBrief = new(SimBriefIdKind.Username, "example"), Vatsim = VatsimId.Parse("9000001"),
+            Stored = true, StartTools = true, CloseTools = true, SimBrief = new(SimBriefIdKind.Username, "example"), Vatsim = MemberId.Parse("9000001"),
             Tools = Programs.All.ToDictionary(t => t, _ => true), StartOrder = ["vpilot", "activeSky", "msfs2024", "pegasus"],
         };
         Assert.True(new JsonSettingsStore(folder.Path, _ => { }).Save(saved));

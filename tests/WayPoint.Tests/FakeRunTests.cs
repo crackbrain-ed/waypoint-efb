@@ -395,15 +395,15 @@ public sealed class WiringTests : IDisposable
         var s = Services.Build(options, Example(), _ => { });
         Assert.Equal(
             [typeof(ReplaySimSource), typeof(FixtureSimBriefSource), typeof(WayPoint.Core.Plugins.FixtureLoopback), typeof(FixedProgramDetector),
-                typeof(ScriptedToolWatch), typeof(RecordingUrlOpener), typeof(JsonSettingsStore), typeof(FixtureVatsimSource), typeof(AskConnector), typeof(FixtureAircraft), typeof(FixturePegasusLog),
+                typeof(ScriptedToolWatch), typeof(RecordingUrlOpener), typeof(JsonSettingsStore), typeof(PluginNetwork), typeof(AskConnector), typeof(FixtureAircraft), typeof(FixturePegasusLog),
                 typeof(ScriptedToolWatch), typeof(ScriptedToolCloser), typeof(FixturePegasusReport),
                 typeof(WebViewPageHost), typeof(WayPoint.Core.Plans.PlanWindow), typeof(FakePlanPage),
                 typeof(ScriptedToolWatch), typeof(ScriptedToolStarter), typeof(PegasusScript), typeof(WayPoint.Core.Pages.SiteSessions), typeof(WayPoint.Core.Network.FilingWindow), typeof(ScriptedClient),
                 typeof(WindowsHomeNetwork), typeof(WindowsFirewallCheck), typeof(WayPoint.Core.RealWorld.KeyedPluginSource), typeof(WayPoint.Core.RealWorld.FreePluginSource)],
-            new object[] { s.Sim, s.SimBrief, s.Loopback, s.Detector, s.Watch, s.Opener, s.Settings, s.Vatsim, s.Connector, s.Installed, s.Pegasus,
+            new object[] { s.Sim, s.SimBrief, s.Loopback, s.Detector, s.Watch, s.Opener, s.Settings, s.Networks("vatsim")!, s.Connector, s.Installed, s.Pegasus,
                 s.ClosingWatch, s.Closer, s.PegasusReport, s.Pages, s.HandOver, s.FakePage!, s.StartingWatch, s.Starter, s.PegasusWindow, s.Sessions, s.Filing, s.Client, s.Network, s.Firewall, s.KeyedFlights, s.FreeFlights }.Select(x => x.GetType()));
         Assert.True(s.Booking is BookingWindow && s.Lists is WayPoint.Core.Booking.Lists.AirlineListWindow && s.AirlineEvents is WayPoint.Core.Events.AirlineEventsWindow);
-        Assert.Same(s.Vatsim, s.History);
+        Assert.NotNull(s.FakeNetwork);
         // One watch for all, so a started program is seen.
         Assert.Same(s.Watch, s.ClosingWatch);
         Assert.Same(s.Watch, s.StartingWatch);
@@ -422,13 +422,14 @@ public sealed class WiringTests : IDisposable
         var s = Services.Build(AppOptions.Parse(["--sim", "real", "--data", _folder.Path]), null, _ => { });
         Assert.Equal(
             [typeof(SimLinkSource), typeof(SimBriefHttpSource), typeof(WayPoint.Core.Plugins.LocalLoopback), typeof(WindowsProgramDetector),
-                typeof(ProcessWatch), typeof(ShellUrlOpener), typeof(JsonSettingsStore), typeof(HttpVatsimSource), typeof(AskConnector), typeof(CommunityAircraft), typeof(PegasusLogFile),
+                typeof(ProcessWatch), typeof(ShellUrlOpener), typeof(JsonSettingsStore), typeof(PluginNetwork), typeof(AskConnector), typeof(CommunityAircraft), typeof(PegasusLogFile),
                 typeof(ProcessWatch), typeof(WindowsToolCloser), typeof(PegasusReportFile),
                 typeof(WebViewPageHost), typeof(WayPoint.Core.Plans.PlanWindow), typeof(ProcessWatch), typeof(WindowsToolStarter), typeof(WindowsPegasusWindow), typeof(WayPoint.Core.Pages.SiteSessions), typeof(WayPoint.Core.Network.FilingWindow), typeof(ClientPipe), typeof(CompanionFolder),
                 typeof(WindowsHomeNetwork), typeof(WindowsFirewallCheck), typeof(WayPoint.Core.RealWorld.KeyedPluginSource), typeof(WayPoint.Core.RealWorld.FreePluginSource)],
-            new object[] { s.Sim, s.SimBrief, s.Loopback, s.Detector, s.Watch, s.Opener, s.Settings, s.Vatsim, s.Connector, s.Installed, s.Pegasus,
+            new object[] { s.Sim, s.SimBrief, s.Loopback, s.Detector, s.Watch, s.Opener, s.Settings, s.Networks("vatsim")!, s.Connector, s.Installed, s.Pegasus,
                 s.ClosingWatch, s.Closer, s.PegasusReport, s.Pages, s.HandOver, s.StartingWatch, s.Starter, s.PegasusWindow, s.Sessions, s.Filing, s.Client, s.PluginFolder!, s.Network, s.Firewall, s.KeyedFlights, s.FreeFlights }.Select(x => x.GetType()));
-        Assert.Same(s.Vatsim, s.History);
+        Assert.Same(s.Networks("vatsim"), s.History);
+        Assert.Null(s.FakeNetwork);
         // One process list for both.
         Assert.Same(s.Watch, s.ClosingWatch);
         Assert.Null(s.FakePage);
@@ -525,15 +526,16 @@ public sealed class WiringTests : IDisposable
         var s = Services.Build(AppOptions.Parse(["--sim", "fake", "--fixture", ExamplePath, "--data", _folder.Path, "--vpilot-drop", "60", "--drop-plan", plan]),
             Example(), _ => { }, source);
         s.Settings.Save(Plans.Off with { ConnectForMe = true });
-        s.VatsimStarted!(source.Hand.GetUtcNow());
+        s.NetworkStarted!(source.Hand.GetUtcNow());
         s.Client.Listen(true);
         source.Hand.Advance(TimeSpan.FromSeconds(50));
-        async Task<VatsimRead<NetworkFeed>> Feed()
+        async Task<NetworkRead<NetworkFeed>> Feed()
         {
-            source.Hand.Advance(TimeSpan.FromSeconds(10));
-            return await s.Vatsim.ReadFeedAsync(default);
+            // A younger one is the feed read before it.
+            source.Hand.Advance(TimeSpan.FromSeconds(15));
+            return await s.Networks("vatsim")!.ReadFeedAsync(new("9000001"), default);
         }
-        async Task<NetworkPilot?> Pilot() => (await Feed() as VatsimRead<NetworkFeed>.Got)?.Value.Pilots.FirstOrDefault(p => p.Cid == "9000001");
+        async Task<NetworkPilot?> Pilot() => (await Feed() as NetworkRead<NetworkFeed>.Got)?.Value.Pilots.FirstOrDefault(p => p.Cid == "9000001");
 
         var ask = new VPilotCommand(true, "XAMPLE1", "XTWN");
         await s.Client.SendAsync(ask, null, () => true, default);
@@ -544,7 +546,7 @@ public sealed class WiringTests : IDisposable
         Assert.Null(await Pilot());
         await s.Client.SendAsync(ask, null, () => true, default);
         await VPilotHostTests.Until(() => Task.FromResult(s.Client.State is VPilotState.Connected));
-        Assert.Equal(read, await Feed() is VatsimRead<NetworkFeed>.Got);
+        Assert.Equal(read, await Feed() is NetworkRead<NetworkFeed>.Got);
         if (read) Assert.Equal(route, (await Pilot())!.Plan?.Route);
         source.Hand.Advance(TimeSpan.FromSeconds(600));
         Assert.IsType<VPilotState.Connected>(s.Client.State);
@@ -594,7 +596,7 @@ public sealed class WiringTests : IDisposable
 
     [Fact]
     public void Only_Services_constructs_the_real_clients() => Only(
-        @"new (SimBriefHttpSource|LocalLoopback|WindowsProgramDetector|ShellUrlOpener|ProcessWatch|SimLinkSource|HttpVatsimSource|RealHttp|CommunityAircraft|PegasusLogFile|WindowsToolCloser|PegasusReportFile|WebViewPageHost|WindowsToolStarter|WindowsSimStart|WindowsPegasusWindow|WindowsAppSources|WindowsAppPicker|WindowsAppFront|ClientPipe|CompanionFolder|TabletPackage|WindowsCommunityPicker|WindowsHomeNetwork|WindowsFirewallCheck|WindowsElevatedClose)\b", "Services.cs");
+        @"new (SimBriefHttpSource|LocalLoopback|WindowsProgramDetector|ShellUrlOpener|ProcessWatch|SimLinkSource|RealHttp|CommunityAircraft|PegasusLogFile|WindowsToolCloser|PegasusReportFile|WebViewPageHost|WindowsToolStarter|WindowsSimStart|WindowsPegasusWindow|WindowsAppSources|WindowsAppPicker|WindowsAppFront|ClientPipe|CompanionFolder|TabletPackage|WindowsCommunityPicker|WindowsHomeNetwork|WindowsFirewallCheck|WindowsElevatedClose)\b", "Services.cs");
 
     /// <summary>The look for the sim is the other place.</summary>
     [Fact]
@@ -661,8 +663,8 @@ public sealed class WiringTests : IDisposable
         Only(@"taskkill|runas", "WindowsElevatedClose.cs");
         Only(@"/v1/(?!status)");
         Assert.Contains("class Any2GsxPlugin", Assert.Single(Sources(), s => s.Text.Contains("/v1/status")).Text);
-        Only(@"(status|data|api)\.vatsim\.net", "HttpVatsimSource.cs", "Manifest.cs");
-        Only(@"my\.vatsim\.net", "FilingAddress.cs", "Manifest.cs");
+        Only(@"(status|data|api)\.vatsim\.net", "Reading.cs");
+        Only(@"my\.vatsim\.net", "FilingAddress.cs", "Manifest.cs", "Reading.cs");
         // Flightradar24's official API in one file; no other host of theirs, no scraping. The free source in one file.
         Only(@"fr24api\.flightradar24\.com", "Fr24Plugin.cs");
         Only(@"(?i)(?<!fr24api\.)flightradar24\.com|data-live\.flightradar24|(?<![\w.])fr24\.com");
@@ -670,7 +672,7 @@ public sealed class WiringTests : IDisposable
         // That is its name too: the two manifests say it to the pilot.
         Only(@"adsb\.lol", "AdsbLolPlugin.cs", "Fr24Plugin.cs");
         // The pilot's apps: each new call in its one file.
-        Only(@"vatsim-radar\.com", "VatsimRadar.cs");
+        Only(@"vatsim-radar\.com", "Manifest.cs");
         // No picture of a program or a page is read any more.
         Only(@"GetFaviconAsync|ExtractAssociatedIcon|ExtractIconEx|SHGetFileInfo|IIconReader|IconService");
         Only(@"OpenFileDialog", "WindowsAppPicker.cs");

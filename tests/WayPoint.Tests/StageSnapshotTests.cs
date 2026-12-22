@@ -376,9 +376,9 @@ public sealed class StageSnapshotTests
             static string Text(string name) => File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "fixtures", "vatsim", name + ".json"));
             var answer = new NetworkAnswer();
             if (feed is not null)
-                answer = answer with { Feed = new VatsimRead<NetworkFeed>.Got(VatsimDocument.Feed(Text(feed))! with { UpdatedAt = _now }, _now) };
-            if (atis is not null) answer = answer with { Atis = new VatsimRead<AtisList>.Got(VatsimDocument.Atis(Text(atis))!, _now) };
-            if (filings is not null) answer = answer with { Filings = new VatsimRead<FilingList>.Got(VatsimDocument.Filings(Text(filings))!, _now) };
+                answer = answer with { Feed = new NetworkRead<NetworkFeed>.Got(Plugins.VatsimPlugged.Feed(Text(feed)) with { UpdatedAt = _now }, _now) };
+            if (atis is not null) answer = answer with { Atis = new NetworkRead<AtisList>.Got(Plugins.VatsimPlugged.Atis(Text(atis)), _now) };
+            if (filings is not null) answer = answer with { Filings = new NetworkRead<FilingList>.Got(Plugins.VatsimPlugged.Filings(Text(filings)), _now) };
             Session.ApplyNetwork(Session.NetworkRequest()!, answer, _now);
             return this;
         }
@@ -435,7 +435,7 @@ public sealed class StageSnapshotTests
 
     private static SetupSettings VatsimSetup => Plans.Setup with
     {
-        Tools = new Dictionary<string, bool>(Plans.Setup.Tools) { ["vpilot"] = true }, Vatsim = VatsimId.Parse("9000001"),
+        Tools = new Dictionary<string, bool>(Plans.Setup.Tools) { ["vpilot"] = true }, Vatsim = MemberId.Parse("9000001"),
     };
 
     private static SetupSettings AirlineSetup => VatsimSetup with
@@ -892,8 +892,8 @@ public sealed class StageBriefTests
         if (imported)
         {
             // The "normal" invented history, as a bring-in stores it.
-            var source = new WayPoint.Core.Network.FixtureVatsimSource(Path.Combine(fixtures, "vatsim"), TimeProvider.System);
-            var read = await new WayPoint.Core.Network.HistoryReader(source, TimeProvider.System, new() { Pause = TimeSpan.Zero })
+            var source = new WayPoint.Core.Network.FixtureNetwork(Path.Combine(fixtures, "vatsim"), TimeProvider.System);
+            var read = await new WayPoint.Core.Network.HistoryReader(source.PastOf(Plugins.VatsimPlugged.Over(WayPoint.Core.Plugins.PluginOutside.Nothing.With("vatsim", source))), TimeProvider.System, new() { Pause = TimeSpan.Zero })
                 .ReadAsync(new("9000001"), new HashSet<string>(), (_, _) => { }, CancellationToken.None);
             session.BringIn(read.Sessions, new(2026, 1, 10, 9, 0, 0, TimeSpan.Zero));
         }

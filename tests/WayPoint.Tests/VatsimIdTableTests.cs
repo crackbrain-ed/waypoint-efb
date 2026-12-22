@@ -19,8 +19,8 @@ public enum SettingsFile { Readable, Locked, Missing, Damaged }
 /// </summary>
 internal sealed class TableRig : IAsyncDisposable
 {
-    public static readonly VatsimId X = VatsimId.Parse(NetFacts.Cid)!;
-    public static readonly VatsimId Y = VatsimId.Parse("9000002")!;
+    public static readonly MemberId X = MemberId.Parse(NetFacts.Cid)!;
+    public static readonly MemberId Y = MemberId.Parse("9000002")!;
     public static readonly StartRequest OnVatsim = Plans.Start(Tools.SimBriefVatsim);
 
     private readonly TempFolder _folder;
@@ -28,7 +28,7 @@ internal sealed class TableRig : IAsyncDisposable
     private int _n;
 
     /// <summary>The tools of the flow.</summary>
-    public static SetupSettings Content(VatsimId? id) => Plans.Setup with
+    public static SetupSettings Content(MemberId? id) => Plans.Setup with
     {
         Stored = true,
         Tools = new Dictionary<string, bool> { ["msfs2024"] = true, ["vpilot"] = true, ["gsx"] = false, ["any2gsx"] = false },
@@ -155,19 +155,19 @@ internal sealed class TableRig : IAsyncDisposable
     public Task<bool> Feed(NetworkPilot? pilot) => Do((s, now) =>
     {
         if (s.NetworkRequest() is not { } ticket) return false;
-        s.ApplyNetwork(ticket, new(new VatsimRead<NetworkFeed>.Got(new(now, pilot is null ? [] : [pilot], [], []), now)), now);
+        s.ApplyNetwork(ticket, new(new NetworkRead<NetworkFeed>.Got(new(now, pilot is null ? [] : [pilot], [], []), now)), now);
         return true;
     });
 
     public Task<bool> Filings() => Do((s, now) =>
     {
         if (s.NetworkRequest() is not { } ticket) return false;
-        s.ApplyNetwork(ticket, new(Filings: new VatsimRead<FilingList>.Got(new([NetFacts.Filed]), now)), now);
+        s.ApplyNetwork(ticket, new(Filings: new NetworkRead<FilingList>.Got(new([NetFacts.Filed]), now)), now);
         return true;
     });
 
     /// <summary>Saves an ID, or removes it with null, and waits until the worker has run what that set going.</summary>
-    public async Task Save(VatsimId? id)
+    public async Task Save(MemberId? id)
     {
         var shown = Setup.View().Version;
         var result = await (id is null ? Setup.SkipVatsimAsync(shown) : Setup.VatsimAsync(id.Value, shown));
@@ -238,7 +238,7 @@ internal sealed class TableRig : IAsyncDisposable
 /// </summary>
 public sealed class VatsimIdTableTests : IAsyncLifetime
 {
-    private static readonly VatsimId X = TableRig.X, Y = TableRig.Y;
+    private static readonly MemberId X = TableRig.X, Y = TableRig.Y;
     private readonly TempFolder _folder = new();
     private readonly ManualClock _clock = new();
     private TableRig _rig = null!;
@@ -262,7 +262,7 @@ public sealed class VatsimIdTableTests : IAsyncLifetime
     }
 
     /// <summary>An online flight, filed and connected, not yet moved.</summary>
-    private async Task<string> Unmoved(VatsimId? id = null)
+    private async Task<string> Unmoved(MemberId? id = null)
     {
         await Open(content: TableRig.Content(id ?? X));
         var flight = await _rig.Start();
@@ -272,7 +272,7 @@ public sealed class VatsimIdTableTests : IAsyncLifetime
     }
 
     /// <summary>The same, taxiing: off blocks have passed and the checks are frozen.</summary>
-    private async Task<string> Moved(VatsimId? id = null)
+    private async Task<string> Moved(MemberId? id = null)
     {
         var flight = await Unmoved(id);
         await _rig.Taxi();
@@ -282,7 +282,7 @@ public sealed class VatsimIdTableTests : IAsyncLifetime
     }
 
     /// <summary>Taxiing, and the sim closed.</summary>
-    private async Task<string> Interrupted(VatsimId? id = null)
+    private async Task<string> Interrupted(MemberId? id = null)
     {
         var flight = await Moved(id);
         await _rig.Close();

@@ -1,6 +1,7 @@
-using System.IO.Compression;
 using System.Text;
 using WayPoint.Core.Network;
+using WayPoint.Core.Plugins.Contracts;
+using WayPoint.Plugins.Vatsim;
 
 namespace WayPoint.Tests;
 
@@ -23,13 +24,14 @@ public sealed class SectorsTests
                         {"id":"XEXC","name":"Alone","prefixes":["XEXC"],"suffix":"APP","polygons":{{Square(3.5, 0.25)}}}],
              "airports":{"EXB":"XEXB"} }
             """;
-        var gzip = new MemoryStream();
-        using (var to = new GZipStream(gzip, CompressionLevel.Fastest, true)) to.Write(Encoding.UTF8.GetBytes(json));
-        gzip.Position = 0;
-        return Sectors.Read(gzip);
+        return Sectors.Read(Encoding.UTF8.GetBytes(json));
     }
 
-    public static Station On(string callsign, string frequency = "134.350") => Made().Place(new(callsign, frequency))!;
+    public static Station On(string callsign, string frequency = "134.350") => Placed(Made(), callsign, frequency)!;
+
+    /// <summary>The station as the core has it: named by the plugin's reader, placed by its outlines.</summary>
+    private static Station? Placed(Sectors sectors, string callsign, string frequency, int? facility = null) =>
+        VatsimDocument.Station(callsign, frequency, facility) is var s ? Station.Of(s, sectors.Place(s), true) : null;
 
     [Theory]
     [InlineData("XEXX_CTR", "XEXX", "Example")]
@@ -68,7 +70,7 @@ public sealed class SectorsTests
     [InlineData("WPT_SUP", "134.350", 6)]
     [InlineData("WPT101", "134.350", null)]
     public void An_observer_a_supervisor_and_an_ATIS_are_not_ATC(string callsign, string frequency, int? facility) =>
-        Assert.Null(Made().Place(new(callsign, frequency, facility)));
+        Assert.Null(Placed(Made(), callsign, frequency, facility));
 
     [Fact]
     public void An_outline_holds_what_is_inside_it_and_not_in_its_hole()
@@ -85,10 +87,9 @@ public sealed class SectorsTests
     public void The_outlines_that_come_with_wayPoint_place_real_stations()
     {
         var shipped = Sectors.Shipped();
-        Assert.Contains("EDGG", shipped.FirsAt(50.03, 8.57));
-        Assert.True(shipped.Place(new("EDGG_CTR", "136.130", 6))!.Holds(50.03, 8.57));
-        Assert.Equal("Wien", shipped.Place(new("LOVV_CTR", "134.350", 6))!.Name);
-        Assert.NotEmpty(shipped.Place(new("EDDF_N_DEP", "120.155", 5))!.Outlines);
-        Assert.Equal("KJFK", shipped.Place(new("JFK_TWR", "119.100", 4))!.Airport);
+        Assert.True(Placed(shipped, "EDGG_CTR", "136.130", 6)!.Holds(50.03, 8.57));
+        Assert.Equal("Wien", Placed(shipped, "LOVV_CTR", "134.350", 6)!.Name);
+        Assert.NotEmpty(Placed(shipped, "EDDF_N_DEP", "120.155", 5)!.Outlines);
+        Assert.Equal("KJFK", Placed(shipped, "JFK_TWR", "119.100", 4)!.Airport);
     }
 }

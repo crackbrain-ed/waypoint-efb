@@ -1,7 +1,6 @@
 # The files of the program that name a product today. A task that moves a product takes its files off; no line is added.
 # Two came with the tablet, from dev: PcLinks.cs, the pages it may open in the PC's browser, by name, with their addresses; OpenRoutes.cs, which looks up what such a name leads to.
 src/WayPoint.App/AppOptions.cs
-src/WayPoint.App/EventsService.cs
 src/WayPoint.App/FakeBookingPages.cs
 src/WayPoint.App/FakeFilingPage.cs
 src/WayPoint.App/HistoryService.cs
@@ -49,27 +48,13 @@ src/WayPoint.Core/Closing/ClosingRules.cs
 src/WayPoint.Core/Closing/ToolClosing.cs
 src/WayPoint.Core/Events/AirlineEvents.cs
 src/WayPoint.Core/Events/AirlineEventsWindow.cs
-src/WayPoint.Core/Events/EventsView.cs
-src/WayPoint.Core/Events/FixtureEventsSource.cs
-src/WayPoint.Core/Events/NetworkEvents.cs
 src/WayPoint.Core/Insights/FlightScores.cs
 src/WayPoint.Core/Insights/LogbookFlight.cs
-src/WayPoint.Core/Network/AtcAhead.cs
 src/WayPoint.Core/Network/FilingAddress.cs
 src/WayPoint.Core/Network/FilingSteps.cs
 src/WayPoint.Core/Network/FilingText.cs
 src/WayPoint.Core/Network/FilingWindow.cs
-src/WayPoint.Core/Network/FixtureVatsimSource.cs
-src/WayPoint.Core/Network/HttpVatsimSource.cs
 src/WayPoint.Core/Network/NetworkFlow.cs
-src/WayPoint.Core/Network/NetworkViews.cs
-src/WayPoint.Core/Network/Sectors.cs
-src/WayPoint.Core/Network/VatsimData.cs
-src/WayPoint.Core/Network/VatsimDocument.cs
-src/WayPoint.Core/Network/VatsimHistory.cs
-src/WayPoint.Core/Network/VatsimPace.cs
-src/WayPoint.Core/Network/VatsimRadar.cs
-src/WayPoint.Core/Network/sectors.LICENSE.txt
 src/WayPoint.Core/Notifications/Toasts.cs
 src/WayPoint.Core/Pages/EmbeddedSignIn.cs
 src/WayPoint.Core/Pages/PageTitles.cs
@@ -115,7 +100,6 @@ src/WayPoint.Core/Session/FlightSession.Booking.cs
 src/WayPoint.Core/Session/FlightSession.Debrief.cs
 src/WayPoint.Core/Session/FlightSession.Filing.cs
 src/WayPoint.Core/Session/FlightSession.Making.cs
-src/WayPoint.Core/Session/FlightSession.Network.cs
 src/WayPoint.Core/Session/FlightSession.Offer.cs
 src/WayPoint.Core/Session/FlightSession.Pegasus.cs
 src/WayPoint.Core/Session/FlightSession.Plan.cs
@@ -131,5 +115,4 @@ src/WayPoint.Core/Setup/PcLinks.cs
 src/WayPoint.Core/Setup/SettingsStore.cs
 src/WayPoint.Core/Setup/SetupSettings.cs
 src/WayPoint.Core/Setup/Tools.cs
-src/WayPoint.Core/Setup/VatsimId.cs
 src/WayPoint.Core/Starting/ScriptedStarting.cs

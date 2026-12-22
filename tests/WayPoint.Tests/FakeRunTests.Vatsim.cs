@@ -13,12 +13,12 @@ public sealed class VatsimRouteTests
     private const string Cid = "9000001";
     internal static readonly object OnVatsim = new { scenario = "simbriefVatsim", from = "XEXA", to = "XEXB", registration = "X-EXMP", aircraftType = "XTWN", callsign = "XMP123", departureTime = "11:00" };
 
-    internal static async Task SetUp(Host host)
+    internal static async Task SetUp(Host host, string id = Cid)
     {
         await host.Setup("scenarios", new { scenarios = new[] { "simbriefVatsim", "justFly" } });
         await host.Setup("tools", new { ticked = new[] { "msfs2024", "gsx", "any2gsx", "activeSky", "vpilot" } });
         await host.Setup("simbrief", new { value = "example-pilot", from = "firstRun" });
-        await host.Setup("vatsim", new { value = Cid });
+        await host.Setup("vatsim", new { value = id });
         await host.Setup("done", new { later = false });
         await host.Setup("vatsim/window", new { on = false });
         await host.Setup("vpilot/connect", new { on = false });
@@ -98,30 +98,30 @@ public sealed class VatsimRouteTests
 }
 
 /// <summary>VATSIM by hand: what was asked, and a feed that answers when the test lets it.</summary>
-internal sealed class HandVatsim : IVatsimSource
+internal sealed class HandVatsim : INetworkSource
 {
     public System.Collections.Concurrent.ConcurrentQueue<string> Reads { get; } = new();
     public bool Refuse { get; set; }
     public TaskCompletionSource? Hold { get; set; }
 
-    public async Task<VatsimRead<NetworkFeed>> ReadFeedAsync(CancellationToken ct)
+    public async Task<NetworkRead<NetworkFeed>> ReadFeedAsync(Core.Setup.MemberId? id, CancellationToken ct)
     {
         Reads.Enqueue("feed");
         if (Hold is { } hold) await hold.Task.WaitAsync(ct);
-        return Refuse ? new VatsimRead<NetworkFeed>.NoAnswer(NoAnswerReason.Refused)
-            : new VatsimRead<NetworkFeed>.Got(new(DateTimeOffset.UtcNow, [new(Cid, "XAMPLE1", null, null, null)], [], []), DateTimeOffset.UtcNow);
+        return Refuse ? new NetworkRead<NetworkFeed>.NoAnswer(NoAnswerReason.Refused)
+            : new NetworkRead<NetworkFeed>.Got(new(DateTimeOffset.UtcNow, [new(Cid, "XAMPLE1", null, null, null)], [], []), DateTimeOffset.UtcNow);
     }
 
-    public Task<VatsimRead<AtisList>> ReadAtisAsync(CancellationToken ct)
+    public Task<NetworkRead<AtisList>> ReadAtisAsync(CancellationToken ct)
     {
         Reads.Enqueue("atis");
-        return Task.FromResult<VatsimRead<AtisList>>(new VatsimRead<AtisList>.Got(new([]), DateTimeOffset.UtcNow));
+        return Task.FromResult<NetworkRead<AtisList>>(new NetworkRead<AtisList>.Got(new([]), DateTimeOffset.UtcNow));
     }
 
-    public Task<VatsimRead<FilingList>> ReadFilingsAsync(Core.Setup.VatsimId id, CancellationToken ct)
+    public Task<NetworkRead<FilingList>> ReadFilingsAsync(Core.Setup.MemberId id, CancellationToken ct)
     {
         Reads.Enqueue("filings");
-        return Task.FromResult<VatsimRead<FilingList>>(new VatsimRead<FilingList>.Got(new([]), DateTimeOffset.UtcNow));
+        return Task.FromResult<NetworkRead<FilingList>>(new NetworkRead<FilingList>.Got(new([]), DateTimeOffset.UtcNow));
     }
 
     private const string Cid = "9000001";
@@ -163,7 +163,7 @@ public sealed class VatsimWorkerTests
 
         vatsim.Hold = null;
         await host.Ok("/api/flights", VatsimRouteTests.OnVatsim);
-        source.Hand.Advance(VatsimPace.Round);
+        source.Hand.Advance(NetworkPace.Round);
         for (var tries = 0; !vatsim.Reads.Contains("atis"); tries++)
         {
             Assert.True(tries < 100, "VATSIM was not read again");
@@ -333,7 +333,7 @@ public sealed class VatsimHostRunTests
         var (reads, from) = (host.Vatsim.Reads.Count, source.Clock.GetUtcNow());
         await QuickClock.Passes(2.5);
         // However few rounds of the worker's own a busy PC let through: a read is due by now, and one more round makes none.
-        Assert.True(source.Clock.GetUtcNow() - from >= VatsimPace.Round, "no read was due yet");
+        Assert.True(source.Clock.GetUtcNow() - from >= NetworkPace.Round, "no read was due yet");
         await host.PollNetwork();
         Assert.Equal(reads, host.Vatsim.Reads.Count);
     }

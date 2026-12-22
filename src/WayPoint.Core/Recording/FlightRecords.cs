@@ -145,7 +145,7 @@ public sealed record CoachingRow(string Kind, string Topic, DateTimeOffset At, D
 public sealed record ImportedSession(HistorySession Session, string Source, DateTimeOffset ImportedAt);
 
 /// <summary>Something another service holds about the flight: a time, where it came from and when it was read.</summary>
-/// <param name="Kind">vatsimFiling, vatsimConnected or vatsimDisconnected.</param>
+/// <param name="Kind">The network's id, then Filing, Connected or Disconnected.</param>
 public sealed record ExternalRecord(string Kind, DateTimeOffset At, string Source, DateTimeOffset FetchedAt, bool Imported, string Detail);
 
 /// <summary>A check as it stood at off blocks. <paramref name="Compared"/> is JSON: the two values and their sources.</summary>

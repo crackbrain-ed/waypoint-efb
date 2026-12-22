@@ -1,4 +1,5 @@
 using WayPoint.Core.Setup;
+using static WayPoint.Tests.Support;
 
 namespace WayPoint.Tests;
 
@@ -226,7 +227,29 @@ public sealed class VatsimSetupTests : IDisposable
     [InlineData("abc", null)]
     [InlineData("-1", null)]
     [InlineData("١٢٣", null)]
-    public void A_vatsim_id_is_one_to_ten_digits(string typed, string? value) => Assert.Equal(value, VatsimId.Parse(typed)?.Value);
+    public void A_vatsim_id_is_one_to_ten_digits(string typed, string? value) =>
+        Assert.Equal(value, MemberId.Parse(WayPoint.App.SetupAnswers.Checked(BuiltIns(), "vatsim", typed))?.Value);
+
+    /// <summary>Whatever a network's ids look like, none can say more in an address than who it is.</summary>
+    [Theory]
+    [InlineData(" AB-1234_x ", "AB-1234_x")]
+    [InlineData("a/b", null)]
+    [InlineData("a?b=c", null)]
+    [InlineData("a%2f", null)]
+    [InlineData("..", null)]
+    [InlineData("ä1", null)]
+    public void An_id_of_any_network_is_letters_and_digits(string typed, string? value) => Assert.Equal(value, MemberId.Parse(typed)?.Value);
+
+    [Theory]
+    [InlineData("9000001", true)]
+    [InlineData("AB1234", false)]
+    public void A_saved_id_that_the_network_would_not_take_is_not_read(string saved, bool read)
+    {
+        var plugins = BuiltIns();
+        var store = new JsonSettingsStore(_folder.Path, _ => { }, (name, value) => WayPoint.App.SetupAnswers.Fits(plugins, name, value));
+        Assert.True(store.Save(Plans.Setup with { Vatsim = new(saved) }));
+        Assert.Equal(read, store.Load()?.Vatsim?.Value == saved);
+    }
 
     [Fact]
     public void An_id_is_kept_and_a_settings_file_without_one_loads_with_neither()
@@ -238,9 +261,9 @@ public sealed class VatsimSetupTests : IDisposable
         foreach (var key in old.Select(p => p.Key).Where(k => k.Contains("atsim", StringComparison.OrdinalIgnoreCase)).ToList()) old.Remove(key);
         File.WriteAllText(path, old.ToJsonString());
         var read = store.Load()!;
-        Assert.Equal((true, (VatsimId?)null, false), (read.Stored, read.Vatsim, read.VatsimSkipped));
+        Assert.Equal((true, (MemberId?)null, false), (read.Stored, read.Vatsim, read.VatsimSkipped));
 
-        Assert.True(store.Save(read with { Vatsim = VatsimId.Parse("9000001") }));
+        Assert.True(store.Save(read with { Vatsim = MemberId.Parse("9000001") }));
         Assert.Equal("9000001", store.Load()!.Vatsim!.Value);
     }
 
@@ -262,7 +285,7 @@ public sealed class VatsimSetupTests : IDisposable
     {
         var setup = Service();
         var shown = setup.View().Version;
-        Assert.Equal(WayPoint.App.SetupResult.BadVatsimId, await setup.VatsimAsync("x", shown));
+        Assert.Equal(WayPoint.App.SetupResult.BadVatsimId, await setup.VatsimAsync("a b", shown));
         Assert.Equal(WayPoint.App.SetupResult.Ok, await setup.SkipVatsimAsync(shown));
         Assert.Equal("skipped", setup.View().Vatsim);
         Assert.Equal(WayPoint.App.SetupResult.SetupChanged, await setup.VatsimAsync("9000001", shown));

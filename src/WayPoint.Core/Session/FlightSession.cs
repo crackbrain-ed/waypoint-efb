@@ -346,7 +346,7 @@ public sealed partial class FlightSession
             return CommandResult.BadCode;
         if (planned && !Tools.Airline(scenario) && from == to) return CommandResult.SameAirports;
         if (planned && Settings.SimBrief is null) return CommandResult.SetupNeeded;
-        if (Tools.Online(scenario) && Settings.Vatsim is null) return CommandResult.SetupNeeded;
+        if (Tools.Online(scenario) && Settings.MemberOn(Tools.NetworkOf(scenario)) is null) return CommandResult.SetupNeeded;
         if (Tools.Airline(scenario) && Settings.Airline is null) return CommandResult.SetupNeeded;
         var airline = Tools.Airline(scenario);
         FlightPick? pick = null;
@@ -412,8 +412,8 @@ public sealed partial class FlightSession
         (_plan, _network, _rowsUnread, _readBackTriedAt, _readBackLogged) = (null, null, false, null, false);
         if (Tools.Online(scenario))
         {
-            _network = new NetworkFlow(_flight!.Id);
-            _network.Bind(Settings.Vatsim, false);
+            _network = new NetworkFlow(_flight!.Id, FlightNetwork.Flown(_plugins, scenario));
+            _network.Bind(Settings.MemberOn(Tools.NetworkOf(scenario)), false);
         }
         // Kept with the flight, so the jumpseat names the same place after a restart. Only when this Start asks for one:
         // a restart judges by the From of then, which "Use the plan's airport" may have changed.

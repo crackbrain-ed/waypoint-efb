@@ -422,7 +422,7 @@ public sealed class SetupService
     public Task<SetupResult> SimBriefInBrowserAsync(bool on) => FromCore(s => s with { SimBriefInBrowser = on });
 
     /// <summary>Saves the VATSIM ID. Nothing is read from VATSIM here.</summary>
-    public Task<SetupResult> VatsimAsync(string typed, string? shown) => VatsimId.Parse(typed) is not { } id
+    public Task<SetupResult> VatsimAsync(string typed, string? shown) => MemberId.Parse(typed) is not { } id
         ? Task.FromResult(SetupResult.BadVatsimId)
         : FromPage(shown, s => s with { Vatsim = id, VatsimSkipped = false });
 

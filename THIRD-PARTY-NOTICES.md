@@ -20,8 +20,8 @@ The texts below were copied from the packages themselves or from their official 
 | Geist, Geist Mono | 1.10.0 | the page in the MSFS tablet, `wwwroot\tablet\assets` | SIL Open Font License 1.1 | 7 |
 | @efb/efb-api | 1.0.3 | wayPoint's app for the MSFS tablet, `tablet-package` | MIT, as its package says; it brings no licence text | 7 |
 | OurAirports data | trimmed copy | inside `WayPoint.Core.dll` | public domain | 8 |
-| VATSpy Data Project | v2612.1, adapted | inside `WayPoint.Core.dll` (`sectors.json.gz`) | CC BY-SA 4.0 | 8 |
-| SimAware TRACON Project | v1.2.16, adapted | inside `WayPoint.Core.dll` (`sectors.json.gz`) | CC BY-SA 4.0 | 8 |
+| VATSpy Data Project | v2612.1, adapted | inside `WayPoint.Plugins.dll` (`sectors.json.gz`) | CC BY-SA 4.0 | 8 |
+| SimAware TRACON Project | v1.2.16, adapted | inside `WayPoint.Plugins.dll` (`sectors.json.gz`) | CC BY-SA 4.0 | 8 |
 
 The page uses fonts installed on the PC; only its version for the MSFS tablet brings its own, Geist and Geist Mono. vPilot's own library is not shipped: wayPoint's plugin (`vpilot-plugin\WayPoint.VPilotPlugin.dll`) only refers to the copy that comes with vPilot.
 

@@ -77,7 +77,7 @@ public sealed record FlightValues(FlightValue Departure, FlightValue Destination
 
         var network = start?.Scenario switch
         {
-            Tools.SimBriefVatsim or Tools.VamsysVatsim => FlightValue.Of("vatsim", ValueSource.Pilot),
+            Tools.SimBriefVatsim or Tools.VamsysVatsim => FlightValue.Of(Tools.NetworkOf(start.Scenario)!, ValueSource.Pilot),
             Tools.SimBriefOffline or Tools.VamsysOffline => FlightValue.Of("offline", ValueSource.Pilot),
             _ => FlightValue.None(NotChosen),
         };

@@ -16,7 +16,7 @@ public sealed class AtcAheadTests
     };
 
     private static AtcAhead Look(double? lon, string[] online, double? speed = 360, PlanSummary? plan = null, double lat = 0.5, bool ground = false) =>
-        new(SectorsTests.Made(), [.. online.Select(c => SectorsTests.On(c))], plan ?? Plan, lon is null ? null : lat, lon, speed, ground);
+        new([.. online.Select(c => SectorsTests.On(c))], plan ?? Plan, lon is null ? null : lat, lon, speed, ground);
 
     [Fact]
     public void The_station_here_and_the_ones_the_route_enters_next_nearest_first()
@@ -75,10 +75,10 @@ public sealed class AtcAheadTests
         public List<string> Titles => Alerts.View(false)?.Select(a => a.Title).ToList() ?? [];
         public string Body(string title) => Alerts.View(false)!.Single(a => a.Title == title).Body;
 
-        public void Feed(int t, double lon, params string[] online) => _watch.Look(Look(lon, online), true, At(t), At(t));
-        public void Ground(int t, params string[] online) => _watch.Look(Look(0.1, online, 0, ground: true), false, At(t), At(t));
-        public void Loaded(int t, double lon, params string[] online) => _watch.Look(Look(lon, online), false, At(t), At(t));
-        public void Moved(int feed, int t, double lon, params string[] online) => _watch.Look(Look(lon, online), true, At(feed), At(t));
+        public void Feed(int t, double lon, params string[] online) => _watch.Look(Look(lon, online), true, At(t), At(t), NetworkPace.Round * 4);
+        public void Ground(int t, params string[] online) => _watch.Look(Look(0.1, online, 0, ground: true), false, At(t), At(t), NetworkPace.Round * 4);
+        public void Loaded(int t, double lon, params string[] online) => _watch.Look(Look(lon, online), false, At(t), At(t), NetworkPace.Round * 4);
+        public void Moved(int feed, int t, double lon, params string[] online) => _watch.Look(Look(lon, online), true, At(feed), At(t), NetworkPace.Round * 4);
         /// <summary>The same every 15 s.</summary>
         public void Feeds(int from, int to, double lon, params string[] online)
         {

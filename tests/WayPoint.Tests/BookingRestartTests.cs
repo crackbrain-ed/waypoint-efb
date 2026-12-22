@@ -20,7 +20,7 @@ public sealed class BookingRestartTests : IDisposable
     private SetupSettings _setup = Plans.Setup with
     {
         Tools = Support.Programs.All.ToDictionary(t => t, _ => true), Airline = AirlineSite.Parse("airline.example"),
-        Vatsim = VatsimId.Parse("9000001"), BookForMe = true,
+        Vatsim = MemberId.Parse("9000001"), BookForMe = true,
     };
 
     public BookingRestartTests()

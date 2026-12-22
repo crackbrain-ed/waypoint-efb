@@ -51,7 +51,7 @@
     <None Include="$(SimConnectNative)" Link="SimConnect.dll" CopyToOutputDirectory="PreserveNewest" />
     <None Update="appsettings.json" CopyToOutputDirectory="PreserveNewest" />
     <!-- The outlines' own licence goes with every copy of them. -->
-    <None Include="..\WayPoint.Core\Network\sectors.LICENSE.txt" Link="sectors.LICENSE.txt" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="..\WayPoint.Plugins\Vatsim\sectors.LICENSE.txt" Link="sectors.LICENSE.txt" CopyToOutputDirectory="PreserveNewest" />
     <Using Remove="System.Net.Http.Json" />
     <!-- For the window calls a test stands in for. -->
     <InternalsVisibleTo Include="WayPoint.Tests" />

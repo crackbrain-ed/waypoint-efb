@@ -29,7 +29,7 @@ public sealed record OwnProfileOn(string File, string Sha256);
 public sealed record SetupSettings(
     bool Stored, bool FinishedLater, IReadOnlyList<string> Scenarios, IReadOnlyDictionary<string, bool> Tools,
     SimBriefIdentity? SimBrief, bool SimBriefSkipped, PlanProof? Proof, string? LastScenario, DateTimeOffset? LastScenarioAt,
-    VatsimId? Vatsim = null, bool VatsimSkipped = false, AirlineSite? Airline = null, bool AirlineSkipped = false,
+    MemberId? Vatsim = null, bool VatsimSkipped = false, AirlineSite? Airline = null, bool AirlineSkipped = false,
     bool CloseTools = false, IReadOnlyList<string>? KeepOpen = null, bool MakePlan = false, bool BookForMe = false,
     bool StartTools = true, IReadOnlyList<string>? DontStart = null,
     bool HandlePegasus = false, bool SubmitReport = false, bool KeepOnTop = false,
@@ -45,6 +45,9 @@ public sealed record SetupSettings(
     bool? SimTablet = null, string? CommunityFolder = null, string? SimTabletPc = null,
     [property: System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)] IReadOnlyList<OwnProfileOn>? OwnProfiles = null)
 {
+    /// <summary>The pilot's id on this flying network; null when none is saved, or the network is another one.</summary>
+    public MemberId? MemberOn(string? network) => network == Setup.Tools.Vatsim ? Vatsim : null;
+
     // SimTablet: wayPoint in the sim's tablet. Null until the pilot's first press, and again once a Remove is done; false while one waits.
     // CommunityFolder: chosen by the pilot where the sim's own settings name none.
     // SimTabletPc: the PC both belong to, not its name. On another PC neither counts: read them through SetupService.

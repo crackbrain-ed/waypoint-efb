@@ -24,7 +24,7 @@ public sealed class HistoryHostTests : IDisposable
         public Task RunAsync(ChannelWriter<SimSignal> sink, CancellationToken ct) => Task.Delay(Timeout.Infinite, ct);
     }
 
-    private async Task<Host> Start(IVatsimHistorySource? past = null, Func<IFlightStore, IFlightStore>? wrap = null,
+    private async Task<Host> Start(INetworkHistorySource? past = null, Func<IFlightStore, IFlightStore>? wrap = null,
         string fixture = "normal", bool id = true)
     {
         var host = await Host.Start(new StillSource(_clock), "none", folder: _folder, past: past, vatsimHistory: fixture,

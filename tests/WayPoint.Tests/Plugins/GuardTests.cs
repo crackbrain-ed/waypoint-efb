@@ -77,11 +77,11 @@ public sealed class GuardTests
     public void Only_the_contract_that_failed_is_off()
     {
         var (registry, _) = Started([Whatever.Make(Manifested("one", PluginKind.Network),
-            m => m.Name == nameof(IReadsSample.Height) ? throw new InvalidOperationException() : Answer.Of("https://one.example/map"))], Patient);
+            m => m.Name == nameof(IReadsSample.Height) ? throw new InvalidOperationException() : Answer.Of(NetworkStationKind.Tower))], Patient);
         var reads = registry.Filling<IReadsSample>().Single();
         for (var i = 0; i < 3; i++) reads.Ask(p => p.Height(Support.Ground()));
         Assert.True(registry.All[0].Counts["IReadsSample"].Off);
-        Assert.True(registry.Filling<IFlyingNetwork>().Single().Ask(n => n.MapLink("WPT101")).Known);
+        Assert.True(registry.Filling<IFlyingNetwork>().Single().Ask(n => n.KindOf("XEXA")).Known);
         var shown = Assert.Single(PluginCatalogue.Of(registry).Plugins);
         Assert.Equal((PluginState.Failed, "Example one stopped answering. It is off until wayPoint restarts."), (shown.State, shown.Reason));
     }

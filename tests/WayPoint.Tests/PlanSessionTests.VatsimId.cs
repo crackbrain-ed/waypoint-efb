@@ -10,7 +10,7 @@ namespace WayPoint.Tests;
 /// <summary>What a changed, removed or unread VATSIM ID does to the stored network rows (the table of the Step 4 follow-up).</summary>
 public sealed partial class PlanSessionTests
 {
-    private static readonly VatsimId OtherId = VatsimId.Parse("9000002")!;
+    private static readonly MemberId OtherId = MemberId.Parse("9000002")!;
 
     private IReadOnlyList<(string Kind, DateTimeOffset At, string Detail)> Rows(string id) =>
         _store.LoadNetwork(id).External.Select(r => (r.Kind, r.At, r.Detail)).ToList();
@@ -88,7 +88,7 @@ public sealed partial class PlanSessionTests
         Reopen();
         _session = New(new FailsOnce(_store) { FailNetwork = true });
         Assert.Equal(CommandResult.Ok, _session.Resume(id, At(_t + 1)));
-        _setup = _setup with { Vatsim = VatsimId.Parse(Cid) };
+        _setup = _setup with { Vatsim = MemberId.Parse(Cid) };
         _session.BindNetwork(At(_t + 2));
         // The read-back has not worked yet: nothing is deleted from the file.
         Assert.Contains(_store.LoadNetwork(id).External, r => r.Detail.Contains("XOTHER9"));

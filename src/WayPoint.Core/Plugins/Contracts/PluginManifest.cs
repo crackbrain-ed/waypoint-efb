@@ -62,6 +62,12 @@ public sealed record PluginManifest(string Id, string Name, PluginKind Kind, str
     /// <summary>Where its links lead: they open in the pilot's own browser, and wayPoint asks nothing there. No other plugin can have one of them.</summary>
     public ImmutableList<string> LinkHosts { get; init; } = [];
 
+    /// <summary>
+    /// For a flying network: how the address of a pilot's own flight on its map begins. The core puts the pilot's id behind it and
+    /// opens it in the pilot's own browser; wayPoint asks nothing there. No other plugin can have its host.
+    /// </summary>
+    public string? MapStart { get; init; }
+
     /// <summary>For <see cref="Capability.PageWindow"/>: where the pilot signs in; null when nobody does.</summary>
     public PluginSignIn? SignIn { get; init; }
 

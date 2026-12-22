@@ -15,6 +15,7 @@ using WayPoint.Core.Network;
 using WayPoint.Core.Outside;
 using WayPoint.Core.Pegasus;
 using WayPoint.Core.Plans;
+using WayPoint.Core.Plugins;
 using WayPoint.Core.RealWorld;
 using WayPoint.Core.Recording;
 using WayPoint.Core.Reset;
@@ -69,7 +70,7 @@ internal sealed class PinnedRun : IAsyncDisposable
     {
         Stored = true, Scenarios = Tools.Scenarios,
         Tools = Support.Programs.All.ToDictionary(t => t, _ => true),
-        SimBrief = SimBriefIdentity.Parse(Pilot), Vatsim = VatsimId.Parse(PinnedWeb.Member), Airline = AirlineSite.Parse(Site),
+        SimBrief = SimBriefIdentity.Parse(Pilot), Vatsim = MemberId.Parse(PinnedWeb.Member), Airline = AirlineSite.Parse(Site),
         StartTools = true, CloseTools = true, FileForMe = false, ConnectForMe = false, BackUp = false,
     };
 
@@ -88,7 +89,6 @@ internal sealed class PinnedRun : IAsyncDisposable
         const string version = "0.0.0";
         var calls = new OutsideCalls(null, Clock, Note, OutsideLimits.Sites);
         var http = Outside.Client(calls);
-        var vatsim = new HttpVatsimSource(http, version, Clock);
         var airports = AirportDirectory.Shipped();
         var reader = new PlanReader(new SimBriefHttpSource(http, version), Note)
         {
@@ -99,7 +99,7 @@ internal sealed class PinnedRun : IAsyncDisposable
             },
         };
         var setup = new SetupService(services.Settings, reader, services.Detector, Clock) { Wallpapers = new WallpaperStore(DataFolder, Note) };
-        var plugins = Support.BuiltIns(services.Loopback);
+        var plugins = Support.BuiltIns(services.Loopback, PluginOutside.Through(http, calls.Sites, version));
         var session = new FlightSession(new FlightRecorder(_store, Note), new StageRules(), new SessionRules(), _source.Kind, () => setup.Settings, Note,
             new ReportKeeperFile(DataFolder, Note), Clock, plugins) { Directory = airports, AircraftProfiles = plugins.Profiles };
         Programs.Apps = Pc;
@@ -107,7 +107,7 @@ internal sealed class PinnedRun : IAsyncDisposable
         hands?.TakeOver(Clock, fixture, calls, services.Sessions, Note);
         _worker = new(session, _source, _hub, Note, _plans = new(reader, new OnTurn(services.Loopback), new OnTurn(Programs), services.Opener, setup)
         {
-            Vatsim = vatsim, Sky = services.Plugins.Filler<WayPoint.Core.Plugins.Contracts.ISimWeather>(), RealWeather = StandIns.Forecast(http, version), Connector = services.Connector,
+            Networks = PluginNetwork.Of(plugins, Clock), Sky = services.Plugins.Filler<WayPoint.Core.Plugins.Contracts.ISimWeather>(), RealWeather = StandIns.Forecast(http, version), Connector = services.Connector,
             Installed = services.Installed, Aircraft = services.Aircraft, Profiles = services.Profiles, Airframes = services.Airframes,
             AirlineAirport = services.AirlineAirport, Jumpseat = services.Jumpseat, JumpseatPress = services.JumpseatPress, Outside = calls,
             Pegasus = hands?.Pegasus ?? services.Pegasus, HandOver = services.HandOver, Booking = services.Booking, Sessions = services.Sessions, OwnPages = services.OwnPages, Lists = services.Lists,
@@ -123,7 +123,8 @@ internal sealed class PinnedRun : IAsyncDisposable
             () => setup.Settings.Fr24Ceiling, Clock, Note);
         _real = new(realCalls, new TwinFinder(realCalls, realStore, Clock), realStore, _worker, setup, keys, Clock, Note);
         (setup.RealWorld, _worker.RealWorld) = (_real.View, _real);
-        _history = new(vatsim, _worker, setup, Clock, Note);
+        var vatsim = _plans.Networks!(Support.OnVatsim.Id)!;
+        _history = new((INetworkHistorySource)vatsim, Support.OnVatsim, _worker, setup, Clock, Note);
         _worker.Backups = _backups = new(new StoreBackup(_folder.Db, Clock, _ => hands?.FreeBytes, Note), _worker, _hub, setup, _ => { }, Note);
         var pin = new PinLock(new InMemoryPinStore(), Clock, () => OpenAsks.Count(_hub.Latest), messages: () => OpenAsks.Messages(_hub.Latest));
         _worker.ScreenSeen = () => true;
@@ -133,7 +134,7 @@ internal sealed class PinnedRun : IAsyncDisposable
         _web = WebServer.Build(options, new WebServer.WebParts(_worker, _hub, TimeSpan.FromSeconds(1), "none", pin, setup, apps, _history,
             new PhoneAccess(_phone, setup, pin, new FakeHomeNetwork(), new FakeFirewall(), () => 0, @"C:\Example\WayPoint.App.exe", Note), _real)
         {
-            Events = new(new(services.NetworkEvents!, Clock, null), vatsim, services.Places, _worker, Clock.GetUtcNow, Clock, Note, calls),
+            Events = new(new(services.NetworkEvents!, Clock, null), vatsim, services.Places, _worker, Clock.GetUtcNow, Clock, Note, calls, Support.OnVatsim.Name),
             Airports = airports, Backups = _backups, Updates = (_updater, () => { }), Report = new("0.0.0", true, new([], false), () => ""), Plugins = plugins,
             Own = new(new(DataFolder, plugins), plugins, setup, _worker, _ => { }, Note),
             Reset = new(new FolderReset(DataFolder), new NoPlace(), () => _hub.Latest.Flight is not null, () => { }, Note),
@@ -180,7 +181,7 @@ internal sealed class PinnedRun : IAsyncDisposable
     /// </summary>
     private void StartWorker()
     {
-        string[] looped = [nameof(WorkerPlans.Vatsim), nameof(WorkerPlans.Sky), nameof(WorkerPlans.RealWeather), nameof(WorkerPlans.Closing),
+        string[] looped = [nameof(WorkerPlans.Networks), nameof(WorkerPlans.Sky), nameof(WorkerPlans.RealWeather), nameof(WorkerPlans.Closing),
             nameof(WorkerPlans.Starting), nameof(WorkerPlans.Client), nameof(WorkerPlans.Apps), nameof(WorkerPlans.Handling)];
         var parts = looped.Select(name => typeof(WorkerPlans).GetProperty(name)!).Select(p => (Property: p, Part: p.GetValue(_plans))).ToList();
         foreach (var (property, _) in parts) property.SetValue(_plans, null);

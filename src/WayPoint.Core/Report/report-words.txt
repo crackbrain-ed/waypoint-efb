@@ -136,6 +136,7 @@ approaches
 approval
 apps
 are
+area
 aren't
 argument
 around
@@ -386,6 +387,7 @@ falling
 false
 fcsts
 feed
+feed's
 feet
 fetch
 fetched
@@ -525,6 +527,7 @@ interrupted
 intl
 into
 invalid
+invented
 is
 isn't
 it
@@ -684,6 +687,7 @@ of
 off
 offers
 offline
+offset
 ofp
 often
 ok
@@ -841,6 +845,7 @@ return
 returned
 right
 rights
+ring
 rising
 robot
 route
