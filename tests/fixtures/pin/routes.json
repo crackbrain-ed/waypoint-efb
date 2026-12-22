@@ -68,6 +68,7 @@
   "POST /api/lock/input",
   "POST /api/lock/now",
   "POST /api/lock/unlock (also while locked)",
+  "POST /api/pc/open (this PC only)",
   "POST /api/plan/check",
   "GET /api/plugins",
   "POST /api/report/crash/seen",
@@ -123,10 +124,15 @@
   "GET /api/simbrief/profiles",
   "POST /api/simbrief/profiles/read",
   "GET /api/state",
+  "GET /api/tablet (this PC only)",
+  "POST /api/tablet/add (this PC only)",
+  "POST /api/tablet/folder (this PC only)",
+  "POST /api/tablet/remove (this PC only)",
   "POST /api/update/check (this PC only)",
   "POST /api/update/install (this PC only)",
   "POST /api/update/later (this PC only)",
   "GET /api/wallpapers/{id}",
   "GET /api/wallpapers/{id}/thumb",
+  "GET /tablet/here (this PC only) (also while locked)",
   "ANY /ws"
 ]

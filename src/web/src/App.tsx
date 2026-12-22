@@ -5,6 +5,7 @@ import { FlowsPage } from './components/FlowsPage.tsx';
 import { FirstRun, type SetupCalls } from './components/FirstRun.tsx';
 import { LockContext, type PhoneApi, type PinApi } from './components/LockButton.tsx';
 import { LockScreen } from './components/LockScreen.tsx';
+import { OnThePc } from './components/OnThePc.tsx';
 import { ReportSheet } from './components/ReportSheet.tsx';
 import { Settings } from './components/Settings.tsx';
 import { PlacesContext, type OpenOnArrival, type OwnPage } from './components/NavRail.tsx';
@@ -16,6 +17,7 @@ import { FlightScreen, type Answer } from './components/FlightScreen.tsx';
 import { StartScreen } from './components/StartScreen.tsx';
 import { Toast } from './components/Toast.tsx';
 import { Wallpaper, WallpaperContext } from './components/Wallpaper.tsx';
+import { titleAt } from './finger.ts';
 import { withoutReads } from './lost.ts';
 import { pageFor } from './page.ts';
 import type { ReportKind } from './report.ts';
@@ -149,6 +151,18 @@ export function AppView({ snapshot: last, lost, answer, start, lists, checkSessi
     alerted.current ??= new Set();
     for (const a of fresh) alerted.current.add(a.key);
   }, [snapshot, lock.locked]);
+
+  // In the tablet nothing rests on a thing to read its title: a press tells it. Before the press opens another place.
+  if (__TABLET__) {
+    useEffect(() => {
+      const press = (e: Event) => {
+        const words = !e.defaultPrevented && titleAt(e.target as Element); // The end of a drag is no press.
+        if (words) showToast({ title: words, body: '' });
+      };
+      document.addEventListener('click', press, true);
+      return () => document.removeEventListener('click', press, true);
+    }, []);
+  }
 
   // Show tips, Reduce movement and panel solidity apply to the whole document; panels are solid without a picture.
   const look = lookOf(snapshot);
@@ -345,8 +359,9 @@ export function AppView({ snapshot: last, lost, answer, start, lists, checkSessi
     return <FlightScreen snapshot={snapshot} lost={lost} answer={answer} cancel={cancel} onDebrief={setOpened} plan={plan}
       onFigures={async (on) => { await postSetup((await setup()).version, 'briefing', { on }); }} />;
   };
+  // The tablet is another screen of this PC. What a phone leaves to the PC, it leaves too.
   return (
-    <LockContext.Provider value={{ pinSet: lock.pinSet, lockNow, pin, phone, here: lock.here ?? 'pc' }}>
+    <LockContext.Provider value={{ pinSet: lock.pinSet, lockNow, pin, phone, here: __TABLET__ ? 'device' : lock.here ?? 'pc' }}>
       <ClosingContext.Provider value={closing}>
         <AppAnswersContext.Provider value={appAnswers}>
           <PlacesContext.Provider value={(to, open) => { if (snapshot) go(to, open); }}>
@@ -357,7 +372,7 @@ export function AppView({ snapshot: last, lost, answer, start, lists, checkSessi
               {/* After the page: the styles find it as the page's next sibling. */}
               <Wallpaper shown={picture} ownUrl={ownId ? ownPictures[ownId] : undefined} aircraft={aircraftFor(picture, snapshot, lock.locked)} />
               {!lock.locked && <Toast toast={toast} onDismiss={hideToast} />}
-              {!lock.locked && reporting && (
+              {__TABLET__ ? !lock.locked && <OnThePc reporting={reporting?.kind ?? null} onClose={() => setReporting(null)} /> : !lock.locked && reporting && (
                 <ReportSheet {...reporting} draft={drafts.current[reporting.kind]} onKeep={(now) => { drafts.current[reporting.kind] = { ...now, last: reporting.last }; }} load={report.facts}
                   snapshot={snapshot} lost={lost} onClose={(done) => {
                     if (done) drafts.current[reporting.kind] = noDraft;

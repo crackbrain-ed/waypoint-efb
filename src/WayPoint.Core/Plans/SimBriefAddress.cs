@@ -19,6 +19,8 @@ public static class SimBriefAddress
     public const string BriefingPath = "/briefing";
     /// <summary>The planning page without values: where a look tells whether the pilot is signed in.</summary>
     public static Uri Planning { get; } = new("https://dispatch.simbrief.com" + PlanningPath);
+    /// <summary>The pilot's own account page, where the Pilot ID is shown.</summary>
+    public static Uri Account { get; } = new("https://dispatch.simbrief.com/account");
     /// <summary>Navigraph's sign-in. Not proven on the real site: no source in the repository names it.</summary>
     public const string SignInHost = "identity.api.navigraph.com";
 

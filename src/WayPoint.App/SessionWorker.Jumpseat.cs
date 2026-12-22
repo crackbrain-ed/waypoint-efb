@@ -59,10 +59,19 @@ public sealed partial class SessionWorker
         if (_pressed is null) Say(session, null);
     }
 
-    /// <summary>After the setup changed. A jumpseat that was pressed is left to end by itself.</summary>
+    /// <summary>
+    /// After the setup changed. A jumpseat that was pressed is left to end by itself; one that was only allowed its press, and
+    /// written down for it, is taken back with what was written.
+    /// </summary>
     private void ForgetJumpseat(bool another)
     {
         var settings = _plans!.Setup.Settings;
+        if (_pressed is not null && (another || !AirlinePages.Automatic(settings)) && _plans.Jumpseat?.StopUnpressed() == true)
+        {
+            DropPress();
+            Say(_session, null);
+            return;
+        }
         if (_pressed is { } press && settings.Airline is { } airline && !string.Equals(press.Host, airline.Host, StringComparison.OrdinalIgnoreCase))
         {
             DropPress();

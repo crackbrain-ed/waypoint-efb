@@ -50,6 +50,12 @@ public interface IFilingHandOver
     /// <summary>Nobody waits for the filing any more.</summary>
     void Stop();
 
+    /// <summary>
+    /// The press is the pilot's now, and the window stays. True: one was asked for and is not made, also when the flight said yes
+    /// to it. False: none was asked for, or it was handed to the page already.
+    /// </summary>
+    bool TakeBack();
+
     /// <summary>A job is running.</summary>
     bool Busy { get; }
 }

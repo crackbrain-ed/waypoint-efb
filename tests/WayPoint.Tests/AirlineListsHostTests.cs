@@ -5,24 +5,9 @@ using System.Text.Json;
 namespace WayPoint.Tests;
 
 /// <summary>The program, the real hidden window and the invented pages: what is read of the airline's lists.</summary>
-[Collection(WebView2Tests.Name)]
+[Collection(WebView2Tests.Lists)]
 public sealed class AirlineListsWholeWayTests
 {
-    /// <summary>The browser holds its profile folder for a moment after its window is closed.</summary>
-    private sealed class BrowserFolder : IDisposable
-    {
-        public TempFolder Folder { get; } = new();
-
-        public void Dispose()
-        {
-            for (var i = 0; i < 40; i++)
-            {
-                try { Folder.Dispose(); return; }
-                catch (Exception e) when (e is IOException or UnauthorizedAccessException) { Thread.Sleep(250); }
-            }
-        }
-    }
-
     private static async Task<JsonElement> View(Host host) => (await host.Http.GetFromJsonAsync<JsonElement>("/api/airline/lists"));
 
     private static async Task<JsonElement> Until(Host host, Func<JsonElement, bool> done, int seconds = 100)
@@ -67,8 +52,8 @@ public sealed class AirlineListsWholeWayTests
     public async Task Every_page_is_read_and_then_one_flights_aircraft()
     {
         using var ui = new UiThread();
-        using var folder = new BrowserFolder();
-        await using var host = await Host.Start(new PumpedSource(), folder: folder.Folder, post: ui.Post, quick: true, bookPage: "two-pages", booksForMe: true);
+        using var folder = new TempFolder(browser: true);
+        await using var host = await Host.Start(new PumpedSource(), folder: folder, post: ui.Post, quick: true, bookPage: "two-pages", booksForMe: true);
         var view = await ReadAll(host);
         Assert.Equal(["XAMPLE101", "XAMPLE102", "XAMPLE103"], Callsigns(view));
         Assert.Equal("XEXA", view.GetProperty("from").GetString());
@@ -96,8 +81,8 @@ public sealed class AirlineListsWholeWayTests
     public async Task A_flight_picked_from_the_list_is_booked_at_that_airline_alone(string mode, int created)
     {
         using var ui = new UiThread();
-        using var folder = new BrowserFolder();
-        await using var host = await Host.Start(new PumpedSource(), folder: folder.Folder, post: ui.Post, quick: true, bookPage: mode, booksForMe: true);
+        using var folder = new TempFolder(browser: true);
+        await using var host = await Host.Start(new PumpedSource(), folder: folder, post: ui.Post, quick: true, bookPage: mode, booksForMe: true);
         var flight = (await ReadAll(host)).GetProperty("flights")[0];
         await host.Ok("/api/flights", new
         {
@@ -116,8 +101,14 @@ public sealed class AirlineListsWholeWayTests
             t => t.Contains("EXA0000") || t.Contains("EXB0001") || t.Contains("Personname"));
         foreach (var file in Directory.GetFiles(host.DataFolder, "*", SearchOption.TopDirectoryOnly))
         {
-            using var open = new FileStream(file, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete);
-            var text = new StreamReader(open, System.Text.Encoding.Latin1).ReadToEnd();
+            string text;
+            try
+            {
+                using var open = new FileStream(file, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete);
+                text = new StreamReader(open, System.Text.Encoding.Latin1).ReadToEnd();
+            }
+            // The flight file's journal lives only while a save runs: gone since the folder was listed, it holds nothing.
+            catch (FileNotFoundException) when (file.EndsWith("-journal", StringComparison.Ordinal)) { continue; }
             Assert.False(text.Contains("EXA0000") || text.Contains("EXB0001"), file);
         }
     }
@@ -126,9 +117,9 @@ public sealed class AirlineListsWholeWayTests
     public async Task Try_again_within_the_limit_after_another_airline_says_from_when_and_goes_on_then()
     {
         using var ui = new UiThread();
-        using var folder = new BrowserFolder();
+        using var folder = new TempFolder(browser: true);
         var clock = new ManualClock();
-        await using var host = await Host.Start(new PumpedSource(), folder: folder.Folder, post: ui.Post, quick: true, bookPage: "other-airline", booksForMe: true,
+        await using var host = await Host.Start(new PumpedSource(), folder: folder, post: ui.Post, quick: true, bookPage: "other-airline", booksForMe: true,
             outside: new WayPoint.Core.Outside.OutsideCalls(null, clock, _ => { }));
         var flight = (await ReadAll(host)).GetProperty("flights")[0];
         var id = (await host.Ok("/api/flights", new
@@ -155,8 +146,8 @@ public sealed class AirlineListsWholeWayTests
     public async Task A_page_of_another_shape_is_unreadable_and_nothing_is_pressed()
     {
         using var ui = new UiThread();
-        using var folder = new BrowserFolder();
-        await using var host = await Host.Start(new PumpedSource(), folder: folder.Folder, post: ui.Post, quick: true, bookPage: "changed", booksForMe: true);
+        using var folder = new TempFolder(browser: true);
+        await using var host = await Host.Start(new PumpedSource(), folder: folder, post: ui.Post, quick: true, bookPage: "changed", booksForMe: true);
         var view = await ReadAll(host, "unreadable");
         Assert.Empty(view.GetProperty("flights").EnumerateArray());
         Assert.Empty(host.FakeBooking.Presses);
@@ -166,8 +157,8 @@ public sealed class AirlineListsWholeWayTests
     public async Task A_very_long_list_and_fleet_are_cut_at_what_is_kept()
     {
         using var ui = new UiThread();
-        using var folder = new BrowserFolder();
-        await using var host = await Host.Start(new PumpedSource(), folder: folder.Folder, post: ui.Post, quick: true, bookPage: "very-long", booksForMe: true);
+        using var folder = new TempFolder(browser: true);
+        await using var host = await Host.Start(new PumpedSource(), folder: folder, post: ui.Post, quick: true, bookPage: "very-long", booksForMe: true);
         var view = await ReadAll(host, seconds: 300);
         Assert.Equal((1000, true), (view.GetProperty("flights").GetArrayLength(), view.GetProperty("cut").GetBoolean()));
         await Aircraft(host, view);
@@ -179,8 +170,8 @@ public sealed class AirlineListsWholeWayTests
     public async Task A_flight_without_a_time_is_kept_apart_from_the_same_callsign_with_one()
     {
         using var ui = new UiThread();
-        using var folder = new BrowserFolder();
-        await using var host = await Host.Start(new PumpedSource(), folder: folder.Folder, post: ui.Post, quick: true, bookPage: "no-times", booksForMe: true);
+        using var folder = new TempFolder(browser: true);
+        await using var host = await Host.Start(new PumpedSource(), folder: folder, post: ui.Post, quick: true, bookPage: "no-times", booksForMe: true);
         var view = await ReadAll(host);
         Assert.Equal(["XAMPLE101", "XAMPLE101", "XAMPLE102"], Callsigns(view));
         Assert.Equal("XEXA", view.GetProperty("from").GetString());
@@ -196,8 +187,8 @@ public sealed class AirlineListsWholeWayTests
     public async Task An_open_booking_is_said_with_its_route_and_reading_it_presses_nothing()
     {
         using var ui = new UiThread();
-        using var folder = new BrowserFolder();
-        await using var host = await Host.Start(new PumpedSource(), folder: folder.Folder, post: ui.Post, quick: true, bookPage: "open-booking", booksForMe: true);
+        using var folder = new TempFolder(browser: true);
+        await using var host = await Host.Start(new PumpedSource(), folder: folder, post: ui.Post, quick: true, bookPage: "open-booking", booksForMe: true);
         var view = await ReadAll(host);
         Assert.Equal(2, view.GetProperty("flights").GetArrayLength());
         Assert.Equal(JsonValueKind.Null, view.GetProperty("from").ValueKind);
@@ -220,8 +211,8 @@ public sealed class AirlineListsWholeWayTests
     public async Task A_list_without_From_and_zone_says_neither()
     {
         using var ui = new UiThread();
-        using var folder = new BrowserFolder();
-        await using var host = await Host.Start(new PumpedSource(), folder: folder.Folder, post: ui.Post, quick: true, bookPage: "no-from", booksForMe: true);
+        using var folder = new TempFolder(browser: true);
+        await using var host = await Host.Start(new PumpedSource(), folder: folder, post: ui.Post, quick: true, bookPage: "no-from", booksForMe: true);
         var view = await ReadAll(host);
         Assert.Equal(["XAMPLE101", "XAMPLE102"], Callsigns(view));
         Assert.All(view.GetProperty("flights").EnumerateArray(), f => Assert.False(f.TryGetProperty("from", out var v) && v.ValueKind != JsonValueKind.Null));

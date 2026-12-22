@@ -51,11 +51,11 @@ export function PluginRow({ plugin, stale, open: wanted, toggle, tick, page, ref
         </>}
       </span>
       <span className="wp-flow-step__control">
-        {/* One that is ticked and gone from the PC can still be switched off. */}
-        {!stale && ticked !== undefined && (
+        {/* One that is ticked and gone from the PC can still be switched off. Which programs are used is chosen on the PC. */}
+        {!stale && ticked !== undefined && (__TABLET__ ? <span className="wp-flow-step__state">On the PC.</span> : (
           <button type="button" className="wp-switch" role="switch" aria-checked={ticked} aria-label={`Use ${name}`}
             disabled={page.busy || (plugin.state === 'notFound' && !ticked)} onClick={() => tick(!ticked)}><span className="wp-switch__thumb" /></button>
-        )}
+        ))}
       </span>
       {open && (
         <div className="wp-flow-step__panel" id={panelId(id)} role="group" aria-label={name}>

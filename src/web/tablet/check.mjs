@@ -32,7 +32,7 @@ function newPattern(pattern, flags, es5) {
   if ((es5 ? /[^gim]/ : /[^gimuy]/).test(flags)) return `the flags "${flags}" of a regular expression`;
 }
 /** What of a node is newer than the grammar asked for. */
-function newSyntax(n, src, es5) {
+export function newSyntax(n, src, es5) {
   if (!ES5.has(n.type) && (es5 || !ES2015.has(n.type))) return n.type;
   if (n.async || n.await) return 'async';
   if (NEWER.has(n.operator)) return n.operator;

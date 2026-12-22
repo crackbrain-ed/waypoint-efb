@@ -47,11 +47,11 @@ public class PhoneHostTests
         return answer.GetProperty("token").GetString()!;
     }
 
-    private static string WebRoot()
+    private static TempFolder WebRoot()
     {
-        var folder = Directory.CreateTempSubdirectory("waypoint-web-").FullName;
-        File.WriteAllText(Path.Combine(folder, "index.html"), "<html>wayPoint</html>");
-        File.WriteAllText(Path.Combine(folder, "manifest.webmanifest"), """{"name":"wayPoint"}""");
+        var folder = new TempFolder();
+        File.WriteAllText(Path.Combine(folder.Path, "index.html"), "<html>wayPoint</html>");
+        File.WriteAllText(Path.Combine(folder.Path, "manifest.webmanifest"), """{"name":"wayPoint"}""");
         return folder;
     }
 
@@ -78,7 +78,8 @@ public class PhoneHostTests
     [Fact]
     public async Task Turning_on_serves_the_page_on_the_chosen_address()
     {
-        var (host, pc) = await Started(webRoot: WebRoot());
+        using var web = WebRoot();
+        var (host, pc) = await Started(webRoot: web.Path);
         await using var _h = host;
         var view = await Json(await TurnOn(host, pc));
         Assert.True(view.GetProperty("on").GetBoolean());
@@ -97,7 +98,8 @@ public class PhoneHostTests
     [Fact]
     public async Task Url_is_the_bound_address_exactly()
     {
-        var (host, pc) = await Started(webRoot: WebRoot());
+        using var web = WebRoot();
+        var (host, pc) = await Started(webRoot: web.Path);
         await using var _h = host;
         var view = await Json(await TurnOn(host, pc));
         var url = view.GetProperty("url").GetString()!;
@@ -112,7 +114,8 @@ public class PhoneHostTests
     [Fact]
     public async Task Url_follows_what_is_bound_not_what_the_network_offers_now()
     {
-        var (host, pc) = await Started(webRoot: WebRoot());
+        using var web = WebRoot();
+        var (host, pc) = await Started(webRoot: web.Path);
         await using var _h = host;
         await TurnOn(host, pc);
         var bound = host.PhoneListener.Serving!;
@@ -240,7 +243,10 @@ public class PhoneHostTests
         Assert.False(status.GetProperty("locked").GetBoolean());
         // A cookie that opens nothing is cleared.
         using var bad = await Send(phone, HttpMethod.Get, "/api/lock", cookie: "wp_device=nope");
-        Assert.Contains("max-age=0", bad.Headers.GetValues("Set-Cookie").Single(), StringComparison.OrdinalIgnoreCase);
+        var cleared = bad.Headers.GetValues("Set-Cookie").Single();
+        Assert.Contains("max-age=0", cleared, StringComparison.OrdinalIgnoreCase);
+        Assert.Contains("httponly", cleared, StringComparison.OrdinalIgnoreCase);
+        Assert.Contains("samesite=strict", cleared, StringComparison.OrdinalIgnoreCase);
         // The cookie is not read on the PC's listener.
         using var onPc = await Send(host.Http, HttpMethod.Get, "/api/state", cookie: pair);
         Assert.Equal(HttpStatusCode.Unauthorized, onPc.StatusCode);
@@ -704,7 +710,8 @@ public class PhoneHostTests
     [Fact]
     public async Task The_manifest_is_served_without_a_session()
     {
-        var (host, pc) = await Started(webRoot: WebRoot());
+        using var web = WebRoot();
+        var (host, pc) = await Started(webRoot: web.Path);
         await using var _h = host;
         await TurnOn(host, pc);
         using var phone = host.PhoneClient();
