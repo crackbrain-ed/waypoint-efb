@@ -29,6 +29,7 @@ const PSEUDO = words(`active after before checked disabled empty enabled first-c
   only-child only-of-type placeholder-shown root target visited`);
 // Not known to it, or not surely: each gets a rule of its own, so that it can't take the others with it.
 const ALONE = words('autofill backdrop file-selector-button marker modal open placeholder popover-open selection');
+// What the reader prefers is not known there: such a rule never applies, so the tablet has no motion, and is dark until a theme is chosen.
 const MEDIA = words('forced-colors height hover max-height max-width min-height min-width orientation pointer prefers-color-scheme prefers-contrast prefers-reduced-motion width');
 const NO_VALUE = [[/^display$/, /\b(contents|flow-root|ruby|math)\b/], [/^(grid|--)/, /\b(subgrid|masonry)\b/], [/./, /\brevert-layer\b/], [/^(align|justify)-/, /\b(safe|unsafe|last)\b/]];
 
@@ -392,7 +393,10 @@ export function convert(css, own = '') {
       case 'align-items': case 'align-self': case 'align-content': case 'justify-content': return { [d.prop]: flexed(v) };
       case 'overflow': case 'overflow-x': case 'overflow-y': return { [d.prop]: v.replace(/\bclip\b/g, 'hidden') };
       case 'overflow-wrap': return v === 'anywhere' ? { 'overflow-wrap': 'break-word', 'word-break': 'break-word' } : { 'overflow-wrap': v };
-      case 'touch-action': if (v === 'none') still.push(...split(d.parent.selector)); return {};
+      case 'touch-action':
+        // The helper asks for these as they are written here.
+        if (v === 'none') { if (/:/.test(d.parent.selector)) no(d, 'what a finger moves itself needs a plain selector'); still.push(...split(d.parent.selector)); }
+        return {};
       case 'scrollbar-width': {
         if (v === 'none') d.parent.after(copy(d.parent.clone({ selectors: d.parent.selectors.map((s) => `${s}::-webkit-scrollbar`) }), [postcss.decl({ prop: 'display', value: 'none' })]));
         return {};

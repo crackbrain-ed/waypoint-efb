@@ -214,6 +214,9 @@
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
   window.addEventListener('resize', ask);
+  // Letters of another width break the lines elsewhere.
+  window.addEventListener('load', ask);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(ask);
   if (page.fields) ['focusin', 'focusout', 'input', 'change'].forEach(function (type) { document.addEventListener(type, ask, true); });
 
   // A finger: it scrolls the list it drags, and what it lets go of is not pressed. The page itself stands still.

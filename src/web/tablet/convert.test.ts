@@ -128,6 +128,7 @@ test('what has no conversion fails, and the message names the rule', () => {
     ['.box { width: 5cqw }', /the unit cqw has no conversion/],
     ['.box { translate: 5px }', /translate has no conversion/],
     ['.box:nth-child(2 of .a) { color: red }', /:nth-child\(2 of \.a\) has no conversion/],
+    ['.box:is(.a, .b) { touch-action: none }', /plain selector/],
     ['.box:state(on) { color: red }', /:state\(on\) has no conversion/],
     ['.box:has(> .a:hover) { color: red }', /:hover/],
     ['.p :is(.a .b) { color: red }', /write it out/],

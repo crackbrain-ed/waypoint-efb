@@ -109,8 +109,7 @@ try {
             if (by > FAR) problems.push([by, `${isNamed ? 'NAMED ' : ''}${what}: ${twin} for ${box}`]);
           });
         }
-        const bad = problems.some((p) => typeof p === 'string' || p[1].startsWith('NAMED'));
-        say(!bad, `${label}, ${today.list.length} boxes, ${problems.length} off by more than ${FAR} px`, problems.map((p) => (typeof p === 'string' ? p : p[1])).slice(0, +(opt('show') ?? 6)));
+        say(!problems.length, `${label}, ${today.list.length} boxes, ${problems.length} off by more than ${FAR} px`, problems.map((p) => (typeof p === 'string' ? p : p[1])).slice(0, +(opt('show') ?? 6)));
         if (pictures) await sideBySide(name, today.picture, there.picture, [width, height]);
       } catch (e) { say(false, label, [e.message]); }
     }
