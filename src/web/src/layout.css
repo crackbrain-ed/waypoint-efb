@@ -31,6 +31,8 @@
     .wp-button--icon, .wp-wall__swatch, .wp-wall__thumb { min-width: var(--hit-min); }
     /* A switch keeps its 40 by 24 track: its ::before (components.css) is the 44 px target. */
     .wp-tab { padding-block: var(--space-2); }
+    /* The links of an opened plugin stand on lines of their own, close under each other. */
+    .wp-conn-group .wp-linkbutton { display: inline-flex; align-items: center; min-height: var(--hit-min); }
   }
 
   /* A phone held sideways has the width of a tablet and the height of a strip: the rail stays, the header gets thin. */
