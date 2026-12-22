@@ -91,6 +91,26 @@ public sealed class ExampleNetTests
         Assert.Equal(["examplenetFiling", "examplenetConnected"], flow.Records().Select(r => r.Kind));
     }
 
+    /// <summary>K19.4: it shows no filed plans, so a plan filed and not connected with is "can't tell", never "not filed yet".</summary>
+    [Fact]
+    public async Task Filed_and_not_connected_is_cant_tell_on_a_network_that_shows_no_filings()
+    {
+        var plan = Plans.Read("matching.json").Plan;
+        foreach (var told in new[] { true, false })
+        {
+            var clock = new ManualClock();
+            var network = PluginNetwork.Of(Both(new Outside(clock), null, () => new ExampleNet(filings: told)), clock)("examplenet")!;
+            // A pilot who is not online.
+            var id = MemberId.Parse("EF9012")!;
+            var flow = new NetworkFlow("flight", new("examplenet", "Example Net", network.ReadEvery));
+            flow.Apply(new(await network.ReadFeedAsync(id, default), null, await network.ReadFilingsAsync(id, default)), id, plan, At(50));
+            Assert.Null(flow.NetworkCallsign);
+            var check = flow.FilingCheck(plan, false)!;
+            Assert.Equal(told ? ("matches", "filed 10:00Z") : ("cantTell", "Can't tell: Example Net doesn't show what is filed"), (check.State, check.Note));
+            Assert.Null(flow.FilingCheck(plan, true));
+        }
+    }
+
     [Fact]
     public async Task What_a_network_does_not_have_is_not_given_and_nothing_is_asked_for_it()
     {
