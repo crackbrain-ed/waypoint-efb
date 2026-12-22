@@ -43,16 +43,16 @@ public sealed class FramingHeaderTests
     {
         var pc = new InventedPc();
         var updater = new Updater(new NoUpdates(), new NoUpdates(), new(new Version(1, 0, 0), 1), () => false, TimeProvider.System, _ => { });
-        var reset = new ResetService(new WayPoint.Core.Reset.FolderReset(Path.Combine(Path.GetTempPath(), "wp-nothing-to-reset")), new NoPlace(), () => false, () => { }, _ => { });
+        var reset = new ResetService(new WayPoint.Core.Reset.FolderReset(Path.Combine(Path.GetTempPath(), $"wp-nothing-to-reset-{Guid.NewGuid():N}")), new NoPlace(), () => false, () => { }, _ => { });
         return Host.Start(new QuietSource(), Page, pin: pin, apps: pc.Parts, starting: pc.Starting, quick: true,
             backup: folder => new StoreBackup(folder.Db, TimeProvider.System),
             parted: p => p with { Reset = reset, Updates = (updater, () => { }) });
     }
 
-    internal static async Task<HttpClient> Phone(Host host)
+    internal static async Task<HttpClient> Phone(Host host, string? pin = null)
     {
         using var on = new HttpRequestMessage(HttpMethod.Post, "/api/settings/phone") { Content = JsonContent.Create(new { on = true }) };
-        on.Headers.Add("X-WayPoint-Token", await LockHostTests.Unlock(host, Pin));
+        on.Headers.Add("X-WayPoint-Token", await LockHostTests.Unlock(host, pin ?? Pin));
         using var answer = await host.Http.SendAsync(on);
         Assert.Equal(HttpStatusCode.OK, answer.StatusCode);
         return host.PhoneClient();
