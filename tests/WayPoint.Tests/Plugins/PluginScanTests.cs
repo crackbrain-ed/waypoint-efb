@@ -93,11 +93,20 @@ public sealed class PluginScanTests
         .Select(f => Path.GetRelativePath(folder, f).Replace('\\', '/')).Where(f => Path.GetFileName(f).StartsWith("waypoint", StringComparison.OrdinalIgnoreCase)
             && !f.StartsWith("wwwroot/", StringComparison.Ordinal)).Order(StringComparer.OrdinalIgnoreCase);
 
+    /// <summary>The packages for the sim's tablet, by the list wayPoint has compiled in: files the sim reads, and no program.</summary>
+    private static IEnumerable<string> ForTheTablet()
+    {
+        using var list = JsonDocument.Parse(File.ReadAllText(Path.Combine(Root(), "tablet", "package-files.json")));
+        return list.RootElement.GetProperty("packages").EnumerateArray()
+            .SelectMany(p => p.GetProperty("files").EnumerateArray().Select(f => $"tablet-package/{p.GetProperty("folder").GetString()}/{f.GetString()}"))
+            .Where(f => Path.GetFileName(f).StartsWith("waypoint", StringComparison.OrdinalIgnoreCase)).ToList();
+    }
+
     [Fact]
     public void The_build_holds_exactly_wayPoint_s_own_files()
     {
         var plugin = BuildOutputTests.PluginBuilt() ? new[] { "vpilot-plugin/WayPoint.VPilotPlugin.dll" } : [];
-        Assert.Equal(Shipped.Concat(plugin).Order(StringComparer.OrdinalIgnoreCase), OwnIn(BuildOutputTests.AppFolder()));
+        Assert.Equal(Shipped.Concat(plugin).Concat(ForTheTablet()).Order(StringComparer.OrdinalIgnoreCase), OwnIn(BuildOutputTests.AppFolder()));
         // The tests' own folder has a file named like a plugin, and it is seen.
         Assert.Contains(PlantedName, OwnIn(AppContext.BaseDirectory));
     }
