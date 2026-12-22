@@ -104,8 +104,6 @@ public sealed record Services(
     /// <summary>Puts wayPoint's plugin beside vPilot; none on the fake source, which writes nothing there.</summary>
     public VPilotPluginFolder? PluginFolder { get; init; }
 
-    /// <summary>The weather Active Sky flies; an invented file on the fake source.</summary>
-    public WayPoint.Core.Weather.IActiveSkyFile? Sky { get; init; }
     /// <summary>The forecast and the warnings of aviationweather.gov; saved answers on the fake source.</summary>
     public WayPoint.Core.Weather.IRealWeatherSource? RealWeather { get; init; }
 
@@ -213,7 +211,7 @@ public sealed record Services(
             var booking = new BookingWindow(host, clock, BookingPages, log, sim.Clock.GetUtcNow,
                 s => sessions.Seen(SessionSite.Vamsys, s));
             var invented = new FixtureLoopback(folder, Elapsed);
-            var inventedPc = PluginPc.Invented(folder, plugin => tools.Running([plugin.Id])[plugin.Id]);
+            var inventedPc = PluginPc.Invented(folder, plugin => tools.Running([plugin.Id])[plugin.Id], sim.Clock.GetUtcNow);
             var builtIn = PluginRegistry.Start(WayPoint.Plugins.BuiltIn.All, log, HostParts(invented, inventedPc, PluginOutside.Nothing));
             var listed = builtIn.Programs;
             return new(sim,
@@ -235,7 +233,6 @@ public sealed record Services(
                 AirlineEvents = new WayPoint.Core.Events.AirlineEventsWindow(host, clock, BookingPages, log, sim.Clock.GetUtcNow, s => sessions.Seen(SessionSite.Vamsys, s)),
                 NetworkEvents = new WayPoint.Core.Events.FixtureEventsSource(Path.Combine(folder, "vatsim", "events.json"), sim.Clock.GetUtcNow),
                 Places = WayPoint.Core.Events.AirportPlaces.WithFile(Path.Combine(folder, "vatsim", "places.json")),
-                Sky = new WayPoint.Core.Weather.ActiveSkyFile(Path.Combine(folder, "weather", "active-sky.txt"), sim.Clock.GetUtcNow),
                 RealWeather = new WayPoint.Core.Weather.FixtureRealWeather(Path.Combine(folder, "weather"), sim.Clock.GetUtcNow),
                 Front = new ScriptedAppFront(), History = vatsim, VatsimStarted = vatsim.Started, FakePage = page, Lists = lists, FakeBooking = bookingPages, Filing = filing, FakeFiling = filingPage, VPilot = vpilot,
                 Apps = new(apps, apps, apps, apps, apps, apps, tools, TimeProvider.System),
@@ -296,7 +293,6 @@ public sealed record Services(
             Jumpseat = new(gated, TimeProvider.System, site => site, log, s => checks.Seen(SessionSite.Vamsys, s)),
             AirlineEvents = new(gated, TimeProvider.System, site => site, log, session: s => checks.Seen(SessionSite.Vamsys, s)),
             NetworkEvents = network,
-            Sky = new WayPoint.Core.Weather.ActiveSkyFile(WayPoint.Core.Weather.ActiveSkyFile.Address, log: log),
             RealWeather = new WayPoint.Core.Weather.HttpRealWeather(calls.Client(), version),
             Outside = calls,
             Latest = new WayPoint.Core.Updates.LatestFile(WayPoint.Core.Updates.LatestFile.Client(calls), version, log),

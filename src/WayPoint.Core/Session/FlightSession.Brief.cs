@@ -104,7 +104,7 @@ public sealed partial class FlightSession
             if (kept.Rough is null) kept = kept with { Rough = new(rough.Near!, minute, minute.AddMinutes(1)) };
             else if (kept.Rough.Near == rough.Near) kept = kept with { Rough = kept.Rough with { To = minute.AddMinutes(1) } };
         }
-        if (Reached(flight, FlightStage.Descent, FlightStage.Approach) && WeatherOf(flight, now)?.Arrival is { Source: "atis" or "activeSky", Report: { WeatherTold: true } report } weather)
+        if (Reached(flight, FlightStage.Descent, FlightStage.Approach) && WeatherOf(flight, now)?.Arrival is { Given: true, Report: { WeatherTold: true } report } weather)
             kept = kept with
             {
                 Report = new(weather.Source!, weather.At ?? weather.ReadAt ?? now, WeatherCodes.Rain(report.Weather),
@@ -140,7 +140,7 @@ public sealed partial class FlightSession
                         : _detector.Stage == FlightStage.Approach || LandingAbout(plan, now) - now < NearLanding)) return (held, null);
                 var runway = RunwayOf(view.Network?.Arrival, plan);
                 // A report that fails leaves the last line standing, with its time in the foot.
-                if (view.Weather?.Arrival is { Report: not null, Source: "atis" or "activeSky" } weather) state.Wind = (weather, runway);
+                if (view.Weather?.Arrival is { Report: not null, Given: true } weather) state.Wind = (weather, runway);
                 return (state.Arrival = FlightBrief.Arriving(plan, pickedAt, LandingAbout(plan, now), state.Wind?.Weather, state.Wind?.Runway ?? runway, read), null);
             case FlightStage.TaxiIn:
                 // Until it is off the runway; after that it does not come back.

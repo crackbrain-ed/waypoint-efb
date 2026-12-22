@@ -31,12 +31,15 @@ public interface IOutsideClient : IHostService
 /// <summary><c>page.window</c>: a window of wayPoint's own for the declared hosts. It never gives a cookie or the profile folder.</summary>
 public interface IOwnPages : IHostService;
 
+/// <param name="WrittenAt">When the file was last written.</param>
+public sealed record FileText(string Text, DateTimeOffset WrittenAt);
+
 /// <summary><c>files.read</c>: the text of files in the folder of <see cref="ProgramAccess.Reads"/>, read only.</summary>
 public interface IRootedFiles : IHostService
 {
     /// <summary>The whole text of a file of a sensible size. Anything else is "can't tell", and never says where it was looked for.</summary>
-    /// <param name="path">Below the folder: plain names with "\" between them. No link is followed.</param>
-    Task<Answer<string>> ReadAsync(string path, CancellationToken ct);
+    /// <param name="path">Below the folder: plain names with "\" between them. No link below it is followed.</param>
+    Task<Answer<FileText>> ReadAsync(string path, CancellationToken ct);
 }
 
 /// <summary>

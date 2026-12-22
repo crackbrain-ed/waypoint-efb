@@ -67,13 +67,15 @@ internal sealed class Host : IAsyncDisposable
         var setup = new SetupService(services.Settings, reader, services.Detector, source.Clock)
             { Wallpapers = new WallpaperStore(options.DataFolder, Note) };
         Vatsim = (FixtureVatsimSource)services.Vatsim;
+        // Read only for a test that brings the plugins.
+        var weather = plugins?.Filler<WayPoint.Core.Plugins.Contracts.ISimWeather>();
         var session = new FlightSession(new FlightRecorder(_store), new StageRules(), new SessionRules(), source.Kind, () => setup.Settings, Note,
             new WayPoint.Core.Pegasus.ReportKeeperFile(options.DataFolder, Note), source.Clock, plugins ??= Support.BuiltIns(services.Loopback)) { AircraftProfiles = plugins.Profiles };
         var appsService = apps is null ? null : new AppsService(apps, setup, services.Detector, Note);
         _worker = new SessionWorker(session, source, hub, Note,
             new WorkerPlans(reader, services.Loopback, watch ?? services.Watch, services.Opener, setup)
             {
-                Vatsim = vatsim ?? services.Vatsim, Connector = services.Connector, VatsimStarted = services.VatsimStarted,
+                Vatsim = vatsim ?? services.Vatsim, Sky = weather, Connector = services.Connector, VatsimStarted = services.VatsimStarted,
                 Installed = installed ?? services.Installed, Aircraft = services.Aircraft, Profiles = profiles is null ? services.Profiles : new(profiles, options.DataFolder, TimeProvider.System, Note, outside), Airframes = services.Airframes, AirlineAirport = services.AirlineAirport, Jumpseat = services.Jumpseat, JumpseatPress = services.JumpseatPress, Outside = outside, Pegasus = pegasus ?? services.Pegasus, ScanCap = scanCap ?? TimeSpan.FromSeconds(10), HandOver = services.HandOver, Filing = services.Filing,
                 VPilot = new(services.VPilot, vpilotClock ?? TimeProvider.System),
                 Closing = closing, Starting = starting, Handling = handling, Front = services.Front, Booking = services.Booking, Sessions = services.Sessions, Lists = services.Lists, Events = services.AirlineEvents, BookedWait = TimeSpan.Zero, Apps = appsService,
@@ -209,6 +211,7 @@ internal sealed class Host : IAsyncDisposable
         await _worker.AppsAnswered();
         await _worker.Command((_, _) => true);
     }
+    public Task PollSky() => _worker.PollSkyAsync();
     public Task PollLocal() => _worker.PollLocalAsync();
     public Task PollPegasus() => _worker.PollPegasusAsync();
     /// <summary>A connected page, without a socket: dispose by <see cref="Unpage"/>.</summary>

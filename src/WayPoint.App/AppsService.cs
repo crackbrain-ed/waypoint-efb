@@ -312,8 +312,7 @@ public sealed class AppsService(AppsParts parts, SetupService setup, IProgramDet
         {
             var apps = (s.Apps ?? []).Select(a => weather.Contains(a.Id) ? a with { On = a.Id == to } : a).ToList();
             if (added is not null && apps.All(a => a.Id != added.Id)) apps.Add(added);
-            var sky = Tools.ActiveSky;
-            var next = to == sky ? setup.StartingOn(s, sky)
+            var next = detector.Programs.Weather?.Id is not { } sky ? s : to == sky ? setup.StartingOn(s, sky)
                 : s with { DontStart = [.. (s.DontStart ?? []).Where(k => k != sky), sky] };
             return next with { Apps = apps };
         }, shown));
