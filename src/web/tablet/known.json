@@ -183,11 +183,13 @@
     "exceptions": [
       {
         "name": "open",
+        "uses": 1,
         "until": "E9",
         "source": "the download page opens in a window; E9 opens it on the PC"
       },
       {
         "name": "_blank",
+        "uses": 12,
         "until": "E9",
         "source": "the links to other pages; E9 opens them on the PC"
       },

@@ -152,7 +152,8 @@ function lacking(program, added) {
     }
     const text = textOf(n), name = lack(n);
     if (TEXTS.has(text)) found.push([text, n]);
-    if (/<dialog\b/.test(text)) found.push(['<dialog>', n]);
+    if (/<dialog\b/i.test(text)) found.push(['<dialog>', n]);
+    if (/<[^>]*_blank/.test(text)) found.push(['_blank', n]);
     if (name && !looked.has(n) && (NEVER.has(name) || !sure.has(name) && !caught)) found.push([name, n]);
     switch (n.type) {
       case 'IfStatement': case 'ConditionalExpression':
@@ -194,7 +195,7 @@ function lacking(program, added) {
       case 'LabeledStatement': go(n.body); return;
       case 'BreakStatement': case 'ContinueStatement': case 'MetaProperty': return;
       case 'CallExpression': case 'NewExpression':
-        if (textOf(n.arguments[0]) === 'dialog' && (n.arguments.length > 1 || /createElement$/.test(n.callee.property?.name))) found.push(['<dialog>', n]);
+        if (textOf(n.arguments[0])?.toLowerCase() === 'dialog' && (n.arguments.length > 1 || /createElement$/.test(n.callee.property?.name))) found.push(['<dialog>', n]);
         break;
       default:
     }
@@ -221,7 +222,7 @@ export function wrongInScript(src, { es5 = false, added = new Set(), exceptions 
   };
   syntax(program);
   const found = lacking(program, added), used = (name) => found.filter(([x]) => x === name).length;
-  for (const [name, n] of found) if (!exceptions.some((e) => e.name === name)) wrong.push(`${name} is not in that browser${near(n)}`);
+  for (const [name, n] of found) if (!exceptions.some((e) => e.name === name)) wrong.push(`${name} is not listed as known to that browser${near(n)}`);
   for (const { name, uses } of exceptions) {
     if (!used(name)) wrong.push(`${name} is no longer used: take its exception out of known.json`);
     else if (uses !== undefined && used(name) !== uses) wrong.push(`${name} is used ${used(name)} times, its exception in known.json is for ${uses}`);
@@ -267,7 +268,7 @@ export function wrongInHelper(src) {
 export function wrongIn(folder) {
   const files = readdirSync(join(folder, 'assets')).filter((f) => /\.(js|css)$/.test(f)), read = (f) => readFileSync(join(folder, 'assets', f), 'utf8');
   const filler = files.find((f) => f.startsWith('filler-'));
-  if (!filler || !files.some((f) => f.startsWith('index-') && f.endsWith('.js')) || !files.some((f) => f.endsWith('.css'))) return ['the filler, the page\'s script or its styles are missing'];
+  if (!filler || !files.some((f) => f.startsWith('helper-')) || !files.some((f) => f.startsWith('index-') && f.endsWith('.js')) || !files.some((f) => f.endsWith('.css'))) return ['the filler, the helper, the page\'s script or its styles are missing'];
   const added = filled(read(filler));
   return files.flatMap((f) => {
     const src = read(f), es5 = /^(filler|helper)-/.test(f);
@@ -279,7 +280,8 @@ export function wrongIn(folder) {
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const folder = resolve(process.argv[2] ?? fileURLToPath(new URL('../dist/tablet', import.meta.url)));
-  const wrong = wrongIn(folder);
+  let wrong;
+  try { wrong = wrongIn(folder); } catch (e) { wrong = [`the check could not read it: ${e.stack}`]; }
   if (wrong.length) {
     console.error(`The tablet's browser doesn't know this. Write it another way, or show in tablet/known.json where it is known from:\n${wrong.map((w) => `  - ${w}`).join('\n')}`);
     // The .NET build takes a page that is there for a finished one.

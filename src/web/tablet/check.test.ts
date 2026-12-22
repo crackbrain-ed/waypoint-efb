@@ -43,7 +43,8 @@ test('syntax newer than ES5 fails in the filler and the helper', () => {
 test('a name the browser lacks fails', () => {
   each([
     ['new ResizeObserver(f)', 'new MutationObserver(f)', 'ResizeObserver'], ['new window.ResizeObserver(f)', 'new window.MutationObserver(f)', 'ResizeObserver'], ['new AbortController()', 'new Map()', 'AbortController'], ['structuredClone(f)', 'JSON.parse(f)', 'structuredClone'],
-    ['f.showModal()', 'f.show()', '.showModal'], ['f["showModal"]()', 'f["show"]()', '.showModal'], ['jsx("dialog", {})', 'jsx("div", { role: "dialog" })', '<dialog>'], ['document.createElement("dialog")', 'document.createElement("div")', '<dialog>'], ['f.innerHTML = "<dialog>"', 'f.innerHTML = "<div>"', '<dialog>'],
+    ['f.showModal()', 'f.show()', '.showModal'], ['f["showModal"]()', 'f["show"]()', '.showModal'], ['jsx("dialog", {})', 'jsx("div", { role: "dialog" })', '<dialog>'], ['document.createElement("dialog")', 'document.createElement("div")', '<dialog>'], ['f.innerHTML = "<dialog>"', 'f.innerHTML = "<div>"', '<dialog>'], ['document.createElement("DIALOG")', 'document.createElement("DIV")', '<dialog>'],
+    ['f.innerHTML = "<a target=\'_blank\'>"', 'f.innerHTML = "<a>"', '_blank'],
     ['window.open("x")', 'f.open("x")', 'open'], ['open("x")', 'f("x")', 'open'], ['if (window.open) window.open("x")', 'if (f.open) f.open("x")', 'open'], ['jsx("a", { target: "_blank" })', 'jsx("a", { target: f })', '_blank'], ['jsx("a", { target: `_blank` })', 'jsx("a", {})', '_blank'],
     ['f.animate([])', 'f.click()', '.animate'], ['navigator.clipboard.writeText("x")', 'navigator.vibrate(1)', '.clipboard'], ['Object.groupBy(f, f)', 'Object.keys(f)', 'Object.groupBy'], ['Promise.any([])', 'Promise.all([])', 'Promise.any'],
     // Not one of ours and in no list: not known either.
@@ -125,10 +126,10 @@ test('what the stand-in for the browser takes away is lacking here too, or added
 test('npm run build ends with the check, and what it finds fails the build', () => {
   assert.match(JSON.parse(read('../package.json')).scripts.build, / && node tablet\/check\.mjs$/);
   const folder = mkdtempSync(join(tmpdir(), 'tablet-check-'));
-  const run = (css: string, script = 'var a = 1;') => {
+  const run = (css: string, script = 'var a = 1;', broken?: string) => {
     mkdirSync(join(folder, 'assets'), { recursive: true });
     const exceptions = known.script.exceptions.flatMap((e: { name: string; uses?: number }) => Array(e.uses ?? 1).fill(e.name[0] === '_' ? `"${e.name}";` : e.name[0] === '.' ? `a${e.name}();` : `window.${e.name}();`));
-    for (const [name, text] of [['index.html', ''], ['assets/index-1.css', css], ['assets/index-1.js', script + exceptions.join('')], ['assets/filler-1.js', filler], ['assets/helper-1.js', read('helper.js').replace(/\/\*PAGE\*\/.*;/, () => '{"marks":[],"boxes":[],"still":""};')]]) writeFileSync(join(folder, name), text);
+    for (const [name, text] of [['index.html', ''], ['assets/index-1.css', css], ['assets/index-1.js', script + exceptions.join('')], ['assets/filler-1.js', filler], ['assets/helper-1.js', broken ?? read('helper.js').replace(/\/\*PAGE\*\/.*;/, () => '{"marks":[],"boxes":[],"still":""};')]]) writeFileSync(join(folder, name), text);
     const { status, stderr } = spawnSync(process.execPath, [fileURLToPath(new URL('check.mjs', import.meta.url)), folder], { encoding: 'utf8' });
     return { status, stderr, page: existsSync(join(folder, 'index.html')) };
   };
@@ -139,5 +140,9 @@ test('npm run build ends with the check, and what it finds fails the build', () 
     assert.match(script.stderr, /index-1\.js: ChainExpression is newer/);
     // A page that is left would pass for a finished one in the next .NET build.
     assert.deepEqual([styles.status, styles.page, script.status, script.page], [1, false, 1, false]);
+    // Nor may one that the check itself fails on.
+    const helper = run('p { top: 0 }', 'var a = 1;', 'var nothing = 1;');
+    assert.match(helper.stderr, /could not read it/);
+    assert.deepEqual([helper.status, helper.page], [1, false]);
   } finally { rmSync(folder, { recursive: true, force: true }); }
 });
