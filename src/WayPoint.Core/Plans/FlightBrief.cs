@@ -101,7 +101,7 @@ public static class FlightBrief
         var source = weather?.Report is null ? null : weather.Source switch
         {
             "atis" => $"ATIS{(weather.Letter is { } l ? " " + l : "")}{(weather.At is { } at ? " " + Clock(at) : "")}",
-            _ when weather.Given => $"{weather.Program ?? weather.Source}{(weather.At is { } at ? " " + Clock(at) : "")}",
+            _ when weather.Given => $"{weather.Program ?? AirportWeather.Unnamed}{(weather.At is { } at ? " " + Clock(at) : "")}",
             _ => null,
         };
         var issued = forecast?.IssuedAt is { } made ? $"real-world forecast {Clock(made)}" : null;

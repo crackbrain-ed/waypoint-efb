@@ -44,7 +44,7 @@ public sealed partial class FlightSession
             {
                 Plan = times,
                 Words = words,
-                Summary = FlightWords.Summary(words, times is not null, store.LoadBriefing(id), rows, _programs.Name),
+                Summary = FlightWords.Summary(words, times is not null, store.LoadBriefing(id), rows, id => _programs.Find(id)?.Name),
                 Method = draft.Name,
                 Metrics = metrics.ToDictionary(m => m.Key, m => new MetricView(m.Value, m.Unit, m.Confidence, m.Reason)),
                 Landing = landing,

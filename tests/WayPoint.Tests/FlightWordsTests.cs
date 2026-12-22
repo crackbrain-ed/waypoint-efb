@@ -137,6 +137,17 @@ public class FlightWordsTests
         Assert.All(summary.Lines, l => Assert.DoesNotMatch(@"(?i)\b(soft|firm|hard|normal|good|bad)\b", l.Text));
     }
 
+    /// <summary>An older flight may have its weather from a program whose plugin is gone.</summary>
+    [Theory]
+    [InlineData("Active Sky", "No thunderstorms in Active Sky's last report.", "Storms in Active Sky", "Recorded flight, plan, Active Sky")]
+    [InlineData(null, "No thunderstorms in the last report of the sim's weather program.", "Storms in the sim's weather program", "Recorded flight, plan, the sim's weather program")]
+    public void The_weather_program_is_told_by_its_name_or_in_plain_words_and_never_by_its_id(string? name, string line, string row, string foot)
+    {
+        var kept = new WayPoint.Core.Recording.BriefingRecord { Storms = new(At(0), At(60)), Report = new("activeSky", At(0), null, false, null) };
+        var summary = FlightWords.Summary(new(null, null, null, null), true, kept, [], _ => name)!;
+        Assert.Equal((line, row, foot), (summary.Lines.Single(l => l.Id == "storms").Text, summary.Rows.Single(r => r.Id == "storms").Name, summary.Foot));
+    }
+
     [Fact]
     public void Nothing_recorded_makes_no_summary() =>
         Assert.Null(FlightWords.Summary(new(null, null, null, null), true, null, []));

@@ -184,6 +184,7 @@ public static partial class ManifestCheck
         && KeyShape().IsMatch(key) && !Outside.OutsideSites.IsOwnKey(key) && new[] { s.Name, s.Did, s.Again }.All(IsName)
         && s.Gap >= ShortestGap && s.Gap <= LongestGap && s.PerHour >= 1 && s.PerDay >= s.PerHour
         && Enum.IsDefined(s.Use) && (hosts.Count > 0) == (s.Use is SiteUse.Calls or SiteUse.Pages) && hosts.All(h => IsClaim(new(ClaimKind.Host, h)))
+        && (s.LongestAnswer is not { } longest || (s.Use == SiteUse.Calls && longest is >= 1 and <= PluginOutside.MostBytes))
         && (s.PathPart is not { } part || (s.Use == SiteUse.Calls && KeyShape().IsMatch(part)))
         && (s.Use != SiteUse.PilotsPages || manifest.Settings.Any(x => x.Kind == SettingKind.Account && x.Shapes.Any(h => h.Kind == ShapeKind.Address)))
         && manifest.Capabilities.Contains(s.Use == SiteUse.Calls ? Capability.OutsideHttp : Capability.PageWindow);

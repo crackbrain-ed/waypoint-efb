@@ -10,7 +10,7 @@ namespace WayPoint.Plugins.Forecast;
 public sealed class ForecastPlugin : IPlugin, IForecast
 {
     private const string Host = "aviationweather.gov", Folder = $"https://{Host}/api/data/";
-    private const int MostAirports = 3, Longest = 4 * 1024 * 1024;
+    private const int MostAirports = 3;
 
     private IPluginHost? _host;
 
@@ -19,7 +19,7 @@ public sealed class ForecastPlugin : IPlugin, IForecast
     {
         Capabilities = [Capability.OutsideHttp],
         // Three reads a flight at its plan, and three at the top of descent.
-        Sites = [new("RealWeather", Host, TimeSpan.FromSeconds(1), 24, 96, "read the forecast", "read") { Hosts = [Host] }],
+        Sites = [new("RealWeather", Host, TimeSpan.FromSeconds(1), 24, 96, "read the forecast", "read") { Hosts = [Host], LongestAnswer = 4 * 1024 * 1024 }],
     };
 
     public void Start(IPluginHost host) => _host = host;
@@ -43,6 +43,6 @@ public sealed class ForecastPlugin : IPlugin, IForecast
         var said = await _host!.Get<IOutsideClient>().GetAsync(Folder + what, ct);
         // There is none, which is an answer.
         if (said.CantTell == IOutsideClient.NoContent) return "[]";
-        return said.Is(out var text) && text.Length <= Longest ? text : null;
+        return said.Is(out var text) ? text : null;
     }
 }

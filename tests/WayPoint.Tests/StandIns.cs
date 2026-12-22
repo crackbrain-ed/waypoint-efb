@@ -21,7 +21,7 @@ internal sealed class HttpRealWeather(HttpClient http, string version, TimeProvi
     public async Task<RealWeatherRead> ReadAsync(IReadOnlyList<string> airports, CancellationToken ct)
     {
         var now = clock.GetUtcNow();
-        return RealWeatherRead.Of(await _plugin.AskAsync((p, stop) => p.ReadAsync([.. airports], now, stop), ct, outsideCalls: IForecast.MostCalls), airports, now);
+        return RealWeatherRead.Of(await _plugin.AskAsync((p, stop) => p.ReadAsync([.. airports], now, stop), ct, outsideCalls: IForecast.MostCalls), airports, now, now);
     }
 }
 
@@ -31,7 +31,7 @@ internal sealed class FixtureRealWeather(string folder, Func<DateTimeOffset> now
     private readonly Filled<IForecast> _plugin = StandIns.Forecast(PluginOutside.Saved(folder, OutsideLimits.Sites));
 
     public async Task<RealWeatherRead> ReadAsync(IReadOnlyList<string> airports, CancellationToken ct) =>
-        RealWeatherRead.Of(await _plugin.AskAsync((p, stop) => p.ReadAsync([.. airports], now(), stop), ct), airports, now());
+        RealWeatherRead.Of(await _plugin.AskAsync((p, stop) => p.ReadAsync([.. airports], now(), stop), ct), airports, now(), now());
 }
 
 internal static class StandIns

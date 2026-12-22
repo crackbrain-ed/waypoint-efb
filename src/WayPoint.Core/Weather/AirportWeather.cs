@@ -37,6 +37,8 @@ public sealed record AtisFound(bool Read, string? Letter, string? Was, string? T
 public static class AirportWeather
 {
     /// <summary>A weather program writes its file anew every few minutes.</summary>
+    /// <summary>What a weather program is called whose name is not known: its plugin is not there any more.</summary>
+    public const string Unnamed = "the sim's weather program";
     public static readonly TimeSpan SkyFresh = TimeSpan.FromMinutes(15);
     /// <summary>A report a little ahead of this PC's clock is still of now.</summary>
     private static readonly TimeSpan Ahead = TimeSpan.FromMinutes(15);

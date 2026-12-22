@@ -1,6 +1,7 @@
 using System.Collections.Immutable;
 using System.Text.Json;
 using WayPoint.Core.Plugins.Contracts;
+using static WayPoint.Core.Plugins.Contracts.WeatherLimits;
 
 namespace WayPoint.Plugins.Forecast;
 
@@ -10,10 +11,6 @@ namespace WayPoint.Plugins.Forecast;
 /// </summary>
 internal static class WarningList
 {
-    private const int MostWarnings = 1500, MostCorners = 400, MostAreas = 12;
-    private const double HighestFt = 100_000;
-    private static readonly TimeSpan Near = TimeSpan.FromDays(2);
-
     /// <param name="whole">No storm or turbulence warning had to be left out: only then may "none" be said.</param>
     /// <returns>Null for an answer that is none.</returns>
     public static ImmutableList<WarnedArea>? Parse(string json, DateTimeOffset now, out bool whole)
@@ -28,7 +25,7 @@ internal static class WarningList
             foreach (var entry in doc.RootElement.EnumerateArray().Take(MostWarnings))
             {
                 if (entry.ValueKind != JsonValueKind.Object || Kind(entry) is not { } kind) continue;
-                if (OutsideJson.Unix(entry, "validTimeFrom", now, Near) is not { } from || OutsideJson.Unix(entry, "validTimeTo", now, Near) is not { } to || to <= from) { whole = false; continue; }
+                if (OutsideJson.Unix(entry, "validTimeFrom", now, WarningNear) is not { } from || OutsideJson.Unix(entry, "validTimeTo", now, WarningNear) is not { } to || to <= from) { whole = false; continue; }
                 var (low, high) = (Level(entry, "base") ?? Level(entry, "altitudeLow1"), Level(entry, "top") ?? Higher(Level(entry, "altitudeHi1"), Level(entry, "altitudeHi2")));
                 var (areas, all) = Areas(entry);
                 if (low > high || !all) whole = false;
@@ -63,7 +60,7 @@ internal static class WarningList
 
     private static ImmutableList<MapPoint>? Corners(JsonElement list)
     {
-        if (list.ValueKind != JsonValueKind.Array || list.GetArrayLength() is < 3 or > MostCorners) return null;
+        if (list.ValueKind != JsonValueKind.Array || list.GetArrayLength() is < FewestCorners or > MostCorners) return null;
         var corners = ImmutableList.CreateBuilder<MapPoint>();
         foreach (var corner in list.EnumerateArray())
         {

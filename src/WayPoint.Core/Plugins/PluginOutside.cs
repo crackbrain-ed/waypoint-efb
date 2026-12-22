@@ -43,7 +43,7 @@ public sealed class PluginOutside
         static Answer<string> No(string why) => Answer.CantTell<string>(why);
         if ((_through?.Sites ?? _saved?.Sites) is not { } sites) return No("nothing is asked on a fake run");
         // The site is another's when the host is: neither its allowance nor its answers are to be had.
-        if (!Uri.TryCreate(address, UriKind.Absolute, out var to) || sites.Of(to)?.Plugin != plugin) return No("not an address of a declared site");
+        if (!Uri.TryCreate(address, UriKind.Absolute, out var to) || sites.Of(to) is not { } site || site.Plugin != plugin) return No("not an address of a declared site");
         if (_through is not var (http, _, version))
         {
             var file = Path.Combine(_saved!.Value.Folder, plugin, Path.GetFileName(to.AbsolutePath) + ".json");
@@ -58,8 +58,10 @@ public sealed class PluginOutside
             using var response = await http.SendAsync(request, HttpCompletionOption.ResponseHeadersRead, limit.Token);
             if (OutsideCalls.HeldBy(request) is { } held) return No(held.Words);
             if (response.StatusCode != HttpStatusCode.OK) return No(response.StatusCode == HttpStatusCode.NoContent ? IOutsideClient.NoContent : $"status {(int)response.StatusCode}");
+            var most = site.Limit.LongestAnswer ?? MostBytes;
+            if (response.Content.Headers.ContentLength > most) return No("too long");
             using var body = await response.Content.ReadAsStreamAsync(limit.Token);
-            return await PluginPc.TextAsync(body, MostBytes, limit.Token) is { } text ? Answer.Of(text) : No("too long");
+            return await PluginPc.TextAsync(body, most, limit.Token) is { } text ? Answer.Of(text) : No("too long");
         }
         // Not asked at all: the limiter's own sentence says from when it may.
         catch (OutsideLimitException e) { return No(e.Message); }

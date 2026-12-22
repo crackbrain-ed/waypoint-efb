@@ -6,7 +6,16 @@ namespace WayPoint.Core.Weather;
 /// <param name="Asked">The airports this read looked for; null: all it holds.</param>
 public sealed record FlownWeather(DateTimeOffset WrittenAt, IReadOnlyDictionary<string, string> Metars, IReadOnlyCollection<string>? Asked = null)
 {
-    /// <summary>Of what the program's plugin gave: the airports asked for and no other, each text in one line of a length to show.</summary>
-    public static FlownWeather Of(SimWeather told, IReadOnlyCollection<string> asked) => new(told.WrittenAt,
-        asked.Distinct(StringComparer.OrdinalIgnoreCase).Where(told.Metars.ContainsKey).ToDictionary(icao => icao, icao => WeatherReader.Clean(told.Metars[icao]), StringComparer.OrdinalIgnoreCase), asked);
+    /// <summary>
+    /// Of what the program's plugin gave: the airports asked for and no other, each text in one line of a length to show. Null
+    /// when it was not read: without a list, or written at a time that is still far off, which would never grow old.
+    /// </summary>
+    public static FlownWeather? Of(SimWeather told, IReadOnlyCollection<string> asked, DateTimeOffset now)
+    {
+        if (told.Metars is not { } metars || told.WrittenAt - now > WeatherLimits.WrittenAhead) return null;
+        var read = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+        foreach (var icao in asked)
+            if (metars.TryGetValue(icao, out var metar) && metar is not null) read.TryAdd(icao, WeatherReader.Clean(metar));
+        return new(told.WrittenAt, read, asked);
+    }
 }

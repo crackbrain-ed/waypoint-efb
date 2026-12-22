@@ -81,7 +81,7 @@ public sealed class ForecastAndChartsTests
     {
         var failing = Started([Whatever.Make(Manifested("one", PluginKind.Network), _ => throw new InvalidOperationException())]).Registry.Filler<IForecast>()!;
         var said = await failing.AskAsync((p, ct) => p.ReadAsync(["XEXB"], Support.At(0), ct), default);
-        Assert.Equal(new(null, null, false, Support.At(0)), RealWeatherRead.Of(said, ["XEXB"], Support.At(0)));
+        Assert.Equal(new(null, null, false, Support.At(0)), RealWeatherRead.Of(said, ["XEXB"], Support.At(0), Support.At(0)));
     }
 
     /// <summary>What a plugin gives beside what was asked, or that is no code of weather, goes no further.</summary>
@@ -89,10 +89,65 @@ public sealed class ForecastAndChartsTests
     public void Only_airports_asked_for_and_known_codes_are_taken()
     {
         AirportForecast One(string airport) => new(airport, null, [new(ForecastKind.Main, Support.At(0), Support.At(60), ["<script>", "TS", "TS", "-RA"], null)]);
-        var read = RealWeatherRead.Of(Answer.Of(new WeatherToCome([One("XEXB"), One("XEXC")], null, true)), ["XEXB"], Support.At(0));
+        var read = RealWeatherRead.Of(Answer.Of(new WeatherToCome([One("XEXB"), One("XEXC")], null, true)), ["XEXB"], Support.At(0), Support.At(0));
         Assert.Equal(["TS", "-RA"], Assert.Single(Assert.Single(read.Forecasts!).Parts).Weather);
         // Without a list "none" is never said.
         Assert.False(read.AllWarnings);
+    }
+
+    private static readonly DateTimeOffset Now = Support.At(0);
+    private static RealWeatherRead Taken(WeatherToCome told) => RealWeatherRead.Of(Answer.Of(told), ["XEXB"], Now, Now);
+    private static WarnedArea Area(int corners = 3) => new(WarningKind.Storms, 0, 30000, Now, Now.AddHours(4), [.. Enumerable.Range(0, corners).Select(i => new MapPoint(i % 80, i % 7))]);
+    private static ForecastSpell Spell => new(ForecastKind.Main, Now, Now.AddHours(4), ["TS"], 30);
+    private static WeatherToCome With(params ForecastSpell[] spells) => new([new("XEXB", Now, [.. spells])], [], true);
+
+    [Fact]
+    public void What_is_no_number_or_out_of_range_is_dropped_and_none_is_not_said_then()
+    {
+        WarnedArea Cornered(double lat, double lon) => Area() with { Area = [new(1, 1), new(2, 2), new(lat, lon)] };
+        WarnedArea[] wrong =
+        [
+            Cornered(double.NaN, 1), Cornered(1, double.PositiveInfinity), Cornered(91, 1), Cornered(1, -181), Area(2), Area(WeatherLimits.MostCorners + 1), Area() with { Kind = (WarningKind)9 },
+            Area() with { To = Now }, Area() with { To = DateTimeOffset.MaxValue }, Area() with { From = DateTimeOffset.MinValue }, Area() with { FromFt = 40000 },
+        ];
+        Assert.All(wrong, w =>
+        {
+            var read = Taken(new([], [Area(), w], true));
+            Assert.Equal((1, false), (read.Warnings!.Count, read.AllWarnings));
+        });
+        // A level that is none is not told, as in the service's own answer.
+        Assert.All(new double?[] { double.NaN, double.NegativeInfinity, -1, 100_001 }, ft =>
+            Assert.Equal((null, null, false), Taken(new([], [Area() with { FromFt = ft, ToFt = ft }], true)).Warnings!.Select(w => (w.FromFt, w.ToFt, w.LevelTold)).Single()));
+        Assert.Equal((WeatherLimits.MostCorners, true), (Taken(new([], [Area(WeatherLimits.MostCorners)], true)) is var most ? most.Warnings![0].Area.Count : 0, most.AllWarnings));
+
+        foreach (var spell in new[] { Spell with { Kind = (ForecastKind)9 }, Spell with { To = Now }, Spell with { To = Now.AddHours(49) }, Spell with { From = DateTimeOffset.MinValue, To = DateTimeOffset.MaxValue } })
+            Assert.Single(Taken(With(Spell, spell)).Forecasts!.Single().Parts);
+        Assert.All(new[] { -1, 201, int.MinValue }, gust => Assert.Null(Taken(With(Spell with { GustKt = gust })).Forecasts!.Single().Parts.Single().GustKt));
+        Assert.Null(Taken(With(Spell with { Settled = Now.AddHours(5) })).Forecasts!.Single().Parts.Single().Settled);
+        Assert.Null(Taken(new([new("XEXB", DateTimeOffset.MaxValue, [Spell])], [], true)).Forecasts!.Single().IssuedAt);
+    }
+
+    [Fact]
+    public void No_more_is_taken_than_the_limits_say()
+    {
+        Assert.Equal(WeatherLimits.MostSpells, Taken(With([.. Enumerable.Repeat(Spell, 100)])).Forecasts!.Single().Parts.Count);
+        Assert.Equal(WeatherLimits.MostCodes, Taken(With(Spell with { Weather = ["TS", "RA", "SN", "DZ", "GR", "FG", "BR", "HZ"] })).Forecasts!.Single().Parts.Single().Weather.Count);
+        var all = WeatherLimits.MostLists * WeatherLimits.MostWarnings * WeatherLimits.MostAreas;
+        var many = Taken(new([], [.. Enumerable.Repeat(Area(), all + 1)], true));
+        Assert.Equal((all, false), (many.Warnings!.Count, many.AllWarnings));
+        // The airport asked for comes too late to be looked at.
+        Assert.Empty(Taken(new([.. Enumerable.Repeat(new AirportForecast("XEXC", null, [Spell]), WeatherLimits.MostForecasts), new("XEXB", null, [Spell])], [], true)).Forecasts!);
+    }
+
+    /// <summary>The other part stands, and nothing is thrown.</summary>
+    [Fact]
+    public void A_list_with_nothing_in_a_place_was_not_read()
+    {
+        AirportForecast?[] forecasts = [null, new(null!, null, [Spell]), new("XEXB", null, null!), new("XEXB", null, [null!]), new("XEXB", null, [Spell with { Weather = null! }])];
+        Assert.All(forecasts, f => Assert.Equal((true, 1), (Taken(new([f!], [Area()], true)) is var read && read.Forecasts is null, read.Warnings!.Count)));
+        WarnedArea?[] warnings = [null, Area() with { Area = null! }, Area() with { Area = [new(1, 1), null!, new(2, 2)] }];
+        Assert.All(warnings, w => Assert.Equal((true, false, 1), (Taken(With(Spell) with { Warnings = [w!] }) is var read && read.Warnings is null, read.AllWarnings, read.Forecasts!.Count)));
+        Assert.Equal(["TS"], Taken(With(Spell with { Weather = [null!, "TS"] })).Forecasts!.Single().Parts.Single().Weather);
     }
 
     /// <summary>Each of the three answers keeps its own time: the usual limit of a call does not end the second or third.</summary>

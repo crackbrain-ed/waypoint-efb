@@ -400,7 +400,7 @@ public sealed partial class SessionWorker : IAsyncDisposable, ISessionCommands
         {
             if (await Command((s, now) => (Ticket: s.RealWeatherRequest(now), Now: now)) is not ({ } ticket, var asked)) return;
             var said = await source.AskAsync((p, ct) => p.ReadAsync([.. ticket.Airports], asked, ct), _stop.Token, outsideCalls: Core.Plugins.Contracts.IForecast.MostCalls);
-            await Command((s, now) => { s.ApplyRealWeather(ticket, WayPoint.Core.Weather.RealWeatherRead.Of(said, ticket.Airports, now), now); return true; });
+            await Command((s, now) => { s.ApplyRealWeather(ticket, WayPoint.Core.Weather.RealWeatherRead.Of(said, ticket.Airports, asked, now), now); return true; });
         }
         catch (OperationCanceledException) { }
         catch (Exception e) { _log?.Invoke($"Reading the forecast failed: {e.GetType().Name}"); }
@@ -433,8 +433,7 @@ public sealed partial class SessionWorker : IAsyncDisposable, ISessionCommands
             if (said.CantTell is { } why and not (nameof(FileNotFoundException) or nameof(DirectoryNotFoundException)) && why != _skyUnread)
                 _log?.Invoke($"{program.Plugin.Name}'s weather file was not read: {why}");
             _skyUnread = said.CantTell;
-            var sky = said.Is(out var told) ? WayPoint.Core.Weather.FlownWeather.Of(told, airports) : null;
-            await Command((s, now) => { s.SkyRead(sky, now); return true; });
+            await Command((s, now) => { s.SkyRead(said.Is(out var told) ? WayPoint.Core.Weather.FlownWeather.Of(told, airports, now) : null, now); return true; });
         }
         catch (OperationCanceledException) { }
         catch (Exception e) { _log?.Invoke($"Reading the sim's weather failed: {e.GetType().Name}"); }

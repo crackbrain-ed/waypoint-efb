@@ -209,6 +209,58 @@ public sealed class OutsideSiteTests : IDisposable
         Assert.Single(server.Asked);
     }
 
+    /// <summary>Of a length not told beforehand, with what was read of it.</summary>
+    private sealed class Long(long length) : Stream
+    {
+        public long Given;
+        public override bool CanRead => true;
+        public override bool CanSeek => false;
+        public override bool CanWrite => false;
+        public override long Length => throw new NotSupportedException();
+        public override long Position { get => throw new NotSupportedException(); set => throw new NotSupportedException(); }
+        public override int Read(byte[] buffer, int offset, int count)
+        {
+            var now = (int)Math.Min(count, length - Given);
+            Array.Fill(buffer, (byte)'a', offset, now);
+            Given += now;
+            return now;
+        }
+        public override void Flush() { }
+        public override long Seek(long offset, SeekOrigin origin) => throw new NotSupportedException();
+        public override void SetLength(long value) => throw new NotSupportedException();
+        public override void Write(byte[] buffer, int offset, int count) => throw new NotSupportedException();
+    }
+
+    [Fact]
+    public async Task An_answer_above_its_site_s_length_is_not_taken_told_beforehand_or_found_on_the_way()
+    {
+        const int most = 100_000;
+        Long body = null!;
+        long? told = null;
+        var server = new Server(_ =>
+        {
+            var answer = new HttpResponseMessage(HttpStatusCode.OK) { Content = new StreamContent(body) };
+            answer.Content.Headers.ContentLength = told;
+            return answer;
+        });
+        var clients = Clients(server, With("one", Site("one", 1, "api.one.example") with { LongestAnswer = most }), With("two", Site("two", 1, "api.two.example")));
+        async Task<string?> Said(string plugin, long length, bool tells)
+        {
+            (body, told) = (new(length), tells ? length : null);
+            _clock.Advance(TimeSpan.FromSeconds(1));
+            return (await clients[plugin].GetAsync($"https://api.{plugin}.example/", default)).CantTell;
+        }
+        Assert.Equal("too long", await Said("one", most + 1, tells: true));
+        Assert.Equal(0, body.Given);
+        Assert.Equal("too long", await Said("one", 50 * most, tells: false));
+        Assert.InRange(body.Given, most, 2 * most);
+        Assert.Null(await Said("one", most, tells: true));
+        Assert.Null(await Said("one", most, tells: false));
+        // The others keep the shared limit.
+        Assert.Null(await Said("two", 50 * most, tells: true));
+        Assert.Equal(["forecast: 4194304"], OutsideLimits.Sites.All.Where(s => s.Limit.LongestAnswer is not null).Select(s => $"{s.Plugin}: {s.Limit.LongestAnswer}"));
+    }
+
     [Theory]
     [InlineData("https://api.two.example/")]
     [InlineData("https://api.one.example/other")]
@@ -358,6 +410,7 @@ public sealed class OutsideSiteTests : IDisposable
             good with { Hosts = [] }, good with { Hosts = null! }, good with { Hosts = [null!] }, good with { Hosts = [.. Enumerable.Range(0, 11).Select(i => $"h{i}.example")] },
             .. new[] { "", "https://feed.example", "Feed.example", "feed.example.", "feed.example:443", "user@feed.example", "feed.example/a", "*.example", "127.0.0.1", "[::1]", "localhost", "feed.example\n" }.Select(h => good with { Hosts = [h] }),
             good with { PathPart = "" }, good with { PathPart = "a/b" }, good with { Use = SiteUse.Pages, PathPart = "atis" }, good with { Use = SiteUse.Presses },
+            good with { LongestAnswer = 0 }, good with { LongestAnswer = -1 }, good with { LongestAnswer = PluginOutside.MostBytes + 1 }, good with { Use = SiteUse.Pages, LongestAnswer = 1000 },
             // The pilot's address, where the pilot is asked for none.
             good with { Use = SiteUse.PilotsPages, Hosts = [] },
         ];
