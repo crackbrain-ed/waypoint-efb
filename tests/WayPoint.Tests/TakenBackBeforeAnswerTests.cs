@@ -19,7 +19,7 @@ public sealed class TakenBackBeforeAnswerTests
     private static readonly TimeSpan Limit = TimeSpan.FromSeconds(20);
 
     /// <summary>Holds the worker's loop once a chosen command has answered: in the backups' turn, or where a failure is logged.</summary>
-    private sealed class HeldLoop : IBackupJobs
+    internal sealed class HeldLoop : IBackupJobs
     {
         private readonly ManualResetEventSlim _go = new();
         private readonly TaskCompletionSource _held = new(TaskCreationOptions.RunContinuationsAsynchronously);
