@@ -120,7 +120,7 @@ public static partial class ManifestCheck
     private static bool IsVariable(PluginVariable? v, PluginKind kind) => v is { Key: { } key, Name: { Length: <= LongestVariable } name }
         && VariableKeyShape().IsMatch(key) && VariableShape().IsMatch(name) && Units.Contains(v.Unit)
         && double.IsFinite(v.Min) && double.IsFinite(v.Max) && v.Min <= v.Max
-        && (v.FixtureField is null || VariableKeyShape().IsMatch(v.FixtureField)) && (!v.SetsParkingBrake || kind == PluginKind.Aircraft);
+        && (v.FixtureField is not { } field || (VariableKeyShape().IsMatch(field) && !Replay.FixtureFlight.Taken.Contains(field))) && (!v.SetsParkingBrake || kind == PluginKind.Aircraft);
 
     private static bool Twice(IEnumerable<string?> names) => names.OfType<string>().GroupBy(n => n, StringComparer.OrdinalIgnoreCase).Any(g => g.Count() > 1);
 

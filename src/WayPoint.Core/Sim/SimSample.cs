@@ -66,8 +66,9 @@ public sealed record SimSample
     /// </summary>
     public IReadOnlyDictionary<string, double> Declared { get; init; } = ReadOnlyDictionary<string, double>.Empty;
 
-    /// <summary>A declared variable that counts or numbers something; null when it was not read.</summary>
-    public int? Whole(string key) => Declared.TryGetValue(key, out var value) ? (int)Math.Round(value) : null;
+    /// <summary>A declared variable that counts or numbers something; null when it was not read or is no number a count can be.</summary>
+    public int? Whole(string key) =>
+        Declared.TryGetValue(key, out var value) && Math.Round(value) is >= int.MinValue and <= int.MaxValue and var whole ? (int)whole : null;
 
     /// <summary>Engines 1 to 4.</summary>
     public bool?[] EnginesRunning { get; init; } = new bool?[4];

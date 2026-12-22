@@ -79,6 +79,9 @@ public sealed class PluginVariableTests
             Good with { Unit = "" }, Good with { Unit = "Number" }, Good with { Unit = "string" }, Good with { Unit = null! },
             Good with { Min = 1, Max = 0 }, Good with { Min = double.NaN }, Good with { Max = double.PositiveInfinity },
             Good with { FixtureField = "" }, Good with { FixtureField = "two words" },
+            // The file's own fields: a number, a yes or no, a text, the engines, and what every line has.
+            Good with { FixtureField = "fuelKg" }, Good with { FixtureField = "onGround" }, Good with { FixtureField = "aircraft" }, Good with { FixtureField = "atcId" },
+            Good with { FixtureField = "engines" }, Good with { FixtureField = "t" }, Good with { FixtureField = "type" }, Good with { FixtureField = "fuelkg" },
             // What an aircraft says of itself is an aircraft's to say.
             Good with { SetsParkingBrake = true }, null!,
         ];
@@ -147,6 +150,33 @@ public sealed class PluginVariableTests
         Assert.Equal([7, 7, null], samples.Select(s => s.Whole("example.height")));
         Assert.All(samples, s => Assert.False(s.Declared.ContainsKey("example.unwritten")));
     }
+
+    [Fact]
+    public void A_field_two_plugins_declare_is_the_first_one_s_and_the_file_is_still_read()
+    {
+        var one = With(Good with { FixtureField = "height" }) with { Id = "one" };
+        IPlugin Made(PluginManifest m) => new TestPlugin(m);
+        var declared = PluginRegistry.DeclaredBy([() => Made(one), () => Made(one with { Id = "two" }), () => Made(one with { Name = "Second" }), () => throw new InvalidOperationException()]);
+        Assert.Equal(["one.height"], declared.Select(v => v.Key));
+        var flight = FixtureFlight.Parse(new StringReader("""
+            {"type":"header","version":1,"name":"t","startUtc":"2026-01-10T10:00:00Z","sim":"Example sim"}
+            {"t":0,"type":"connected"}
+            {"t":0,"type":"state","height":7}
+            """), declared);
+        Assert.Equal(7, flight.Signals().OfType<SimSampled>().First().Sample.Whole("one.height"));
+    }
+
+    [Theory]
+    [InlineData(2.6, 3)]
+    [InlineData(2147483647, int.MaxValue)]
+    [InlineData(-2147483648, int.MinValue)]
+    [InlineData(2147483648, null)]
+    [InlineData(-2147483649, null)]
+    [InlineData(1e300, null)]
+    [InlineData(double.NaN, null)]
+    [InlineData(double.NegativeInfinity, null)]
+    public void A_whole_number_too_large_for_one_is_can_t_tell(double read, int? whole) =>
+        Assert.Equal(whole, new SimSample { Declared = new Dictionary<string, double> { ["example.height"] = read } }.Whole("example.height"));
 
     // Risk 3: the number a link asks by.
 
@@ -307,5 +337,29 @@ public sealed class PluginVariableTests
         Assert.Empty(Members(typeof(ISimReader)));
         Assert.Equal(["CheckAlive", "Pump"], Members(typeof(ISimLink)));
         Assert.Equal(["Open"], Members(typeof(ISimLinkFactory)));
+    }
+
+    private const string Sim = "Microsoft.FlightSimulator.SimConnect.SimConnect";
+
+    /// <summary>All the program may use of SimConnect: it listens, asks and lets go.</summary>
+    private static readonly string[] Allowed =
+    [
+        ".ctor", "AddToDataDefinition", "Dispose", "GetLastSentPacketID", "ReceiveMessage", "RegisterDataDefineStruct", "RequestDataOnSimObject", "RequestSystemState",
+        "SIMCONNECT_OBJECT_ID_USER", "SIMCONNECT_UNUSED", // two numbers it names
+        "SubscribeToSystemEvent", "add_OnRecvEvent", "add_OnRecvEventFilename", "add_OnRecvException", "add_OnRecvOpen", "add_OnRecvQuit", "add_OnRecvSimobjectData", "add_OnRecvSystemState",
+    ];
+
+    /// <summary>From the built file, where a call names the type it is made on: what the source calls the object is nothing to it.</summary>
+    private static List<string> NotAllowed(string file) => new BuiltFile(Path.Combine(AppContext.BaseDirectory, file)).Uses
+        .Where(u => u.Type == Sim && u.From != Sim && u.Member is not null && !Allowed.Contains(u.Member)).Select(u => $"{u.From}: {u.Member}").Order(StringComparer.Ordinal).ToList();
+
+    [Fact]
+    public void The_program_calls_nothing_of_SimConnect_but_what_reads()
+    {
+        Assert.Empty(NotAllowed("WayPoint.App.dll"));
+        var app = new BuiltFile(Path.Combine(AppContext.BaseDirectory, "WayPoint.App.dll"));
+        Assert.Equal(["WayPoint.App.SimConnectLink"], app.Uses.Where(u => u.Type == Sim && u.Member is not null).Select(u => u.From).Distinct());
+        // The planted ones below, under other names, and one that is not called but handed on.
+        Assert.Equal(["WayPoint.Tests.Plugins.PlantedSimWriter: SetDataOnSimObject", "WayPoint.Tests.Plugins.PlantedSimWriter: TransmitClientEvent"], NotAllowed("WayPoint.Tests.dll"));
     }
 }

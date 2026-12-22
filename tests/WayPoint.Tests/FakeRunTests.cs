@@ -641,7 +641,9 @@ public sealed class WiringTests : IDisposable
         // Flightradar24's official API in one file; no other host of theirs, no scraping. The free source in one file.
         Only(@"fr24api\.flightradar24\.com", "HttpFr24Source.cs", "OutsideCalls.cs");
         Only(@"(?i)(?<!fr24api\.)flightradar24\.com|data-live\.flightradar24|(?<![\w.])fr24\.com");
-        Only(@"adsb\.lol", "HttpAdsbLolSource.cs", "OutsideCalls.cs");
+        Only(@"(//|api\.)[\w.]*adsb\.lol", "HttpAdsbLolSource.cs", "OutsideCalls.cs");
+        // That is its name too: a plugin's manifest says it to the pilot, and no address.
+        Only(@"adsb\.lol", "HttpAdsbLolSource.cs", "OutsideCalls.cs", "Manifest.cs");
         // The pilot's apps: each new call in its one file.
         Only(@"vatsim-radar\.com", "VatsimRadar.cs");
         // No picture of a program or a page is read any more.
@@ -661,11 +663,9 @@ public sealed class WiringTests : IDisposable
         Only(@"xml\.fetcher\.php|dispatch\.simbrief\.com/", "SimBriefAddress.cs", "ShellUrlOpener.cs");
         // Nothing is written into the sim. Package files are read in one file, never written.
         Only(@"SetDataOnSimObject|TransmitClientEvent|SetInputEvent|SetClientData|WriteClientData|MapClientEventToSimEvent|SetInputGroup|SetSystemState");
-        // X8: one file speaks to it, by these calls alone, and nothing runs calculator code or reaches a module that could.
+        // X8: one file speaks to it (by which calls, PluginVariableTests sees in the built program), and nothing runs calculator code or reaches a module that could.
         Only(@"Microsoft\.FlightSimulator", "SimConnectLink.cs");
         Only(@"(?i)calculator_?code|ClientDataDefinition|ClientDataName|RequestClientData|ExecuteAction");
-        Assert.Equal(["AddToDataDefinition", "Dispose", "GetLastSentPacketID", "ReceiveMessage", "RegisterDataDefineStruct", "RequestDataOnSimObject", "RequestSystemState", "SubscribeToSystemEvent"],
-            Regex.Matches(Sources().Single(s => s.Name == "SimConnectLink.cs").Text, @"\bsim\.(\w+)(?=[(<])").Select(m => m.Groups[1].Value).Distinct().Order(StringComparer.Ordinal));
         // The plugins are among what is looked at.
         Assert.Contains(Sources(), s => s.Text.Contains("namespace WayPoint.Plugins.Aircraft;"));
         Only(@"UserCfg|InstalledPackagesPath|SimObjects|livery\.cfg|aircraft\.cfg", "PackageScan.cs", "Services.cs");

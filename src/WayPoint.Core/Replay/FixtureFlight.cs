@@ -22,6 +22,10 @@ public sealed class FixtureFlight
 
     private static readonly string[] Booleans = ["onGround", "parkingBrake", "gearDown", "slew", "hasGlideSlope", "autopilot"];
 
+    /// <summary>The fields that are taken already, those every line has among them: no plugin's variable can have one.</summary>
+    internal static IReadOnlySet<string> Taken { get; } = new HashSet<string>(
+        [.. Numbers, .. Booleans, "aircraft", "engines", "atcModel", "atcType", "atcId", "atcAirline", "atcFlightNumber", "t", "type"], StringComparer.OrdinalIgnoreCase);
+
     private readonly List<Line> _lines;
     /// <summary>The plugins' variables a flight can hold: the field, and the key of the variable it is.</summary>
     private readonly IReadOnlyDictionary<string, string> _own;
