@@ -23,6 +23,9 @@ public interface ILoopbackReader : IHostService
 /// <summary><c>outside.http</c>: the hosts the plugin declared, https only, through the limiter.</summary>
 public interface IOutsideClient : IHostService
 {
+    /// <summary>The reason given when the answer was "there is nothing to tell" (204), which for some services is an answer.</summary>
+    const string NoContent = "status 204";
+
     /// <summary>The text of the answer. No answer, one that is not a plain 200 of a sensible size, and a turn the limiter does not give are "can't tell".</summary>
     /// <param name="address">On a host of one of <see cref="PluginManifest.Sites"/>. No redirect is followed.</param>
     Task<Answer<string>> GetAsync(string address, CancellationToken ct);

@@ -1,7 +1,7 @@
 using System.Globalization;
 using System.Text.Json;
 
-namespace WayPoint.Core.Weather;
+namespace WayPoint.Plugins.Forecast;
 
 /// <summary>Single values of an answer from outside: the right kind, a length and a range, or null.</summary>
 internal static class OutsideJson

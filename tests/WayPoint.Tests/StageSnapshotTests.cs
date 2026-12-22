@@ -177,7 +177,7 @@ public sealed class StageSnapshotTests
         public Drive Real()
         {
             if (Session.RealWeatherRequest(_now) is { } due)
-                Session.ApplyRealWeather(due, (Weather ?? new FixtureRealWeather(Path.Combine(AppContext.BaseDirectory, "fixtures", "weather"), () => _now)).ReadAsync(due.Airports, default).Result, _now);
+                Session.ApplyRealWeather(due, (Weather ?? new FixtureRealWeather(Path.Combine(AppContext.BaseDirectory, "fixtures"), () => _now)).ReadAsync(due.Airports, default).Result, _now);
             return this;
         }
 
@@ -1001,7 +1001,7 @@ public sealed class StageSnapshotTests
         {
             var what = request.RequestUri!.Segments[^1];
             Asked.Add(what);
-            var file = Path.Combine(AppContext.BaseDirectory, "fixtures", "weather", what == "taf" ? "taf.json" : "isigmet.json");
+            var file = Path.Combine(AppContext.BaseDirectory, "fixtures", "forecast", what == "taf" ? "taf.json" : "isigmet.json");
             return Task.FromResult(new HttpResponseMessage(System.Net.HttpStatusCode.OK) { Content = new StringContent(File.ReadAllText(file)) });
         }
     }
@@ -1024,7 +1024,7 @@ public sealed class StageSnapshotTests
         // And nothing else in the program asks it: one place holds its address, one reads.
         var sources = Directory.EnumerateFiles(Path.Combine(Path.GetDirectoryName(Here())!, "..", "..", "src"), "*.cs", SearchOption.AllDirectories)
             .Where(f => !f.Contains("obj", StringComparison.Ordinal) && !f.Contains("node_modules", StringComparison.Ordinal)).Select(File.ReadAllText).ToList();
-        Assert.Equal(1, sources.Sum(s => s.Split("new WayPoint.Core.Weather.HttpRealWeather(").Length - 1));
+        Assert.Equal(1, sources.Sum(s => s.Split("Folder = $\"https://{Host}/api/data/\"").Length - 1));
         Assert.Equal(1, sources.Sum(s => s.Split(".RealWeatherRequest(").Length - 1));
     }
 

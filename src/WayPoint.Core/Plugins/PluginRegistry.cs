@@ -60,8 +60,9 @@ public sealed class Filled<T> where T : class, IContract
 
     /// <summary>A call that may read the PC or the network.</summary>
     /// <param name="within">What the contract allows, where that is less than the usual limit.</param>
-    public Task<Answer<TValue>> AskAsync<TValue>(Func<T, CancellationToken, Task<Answer<TValue>>> call, CancellationToken ct, TimeSpan? within = null)
-        where TValue : notnull => Plugin.Guard(typeof(T)).AskAsync(stop => call(_part, stop), within, ct);
+    /// <param name="outsideCalls">How many answers from outside it may wait for, one after another: each has the time of one on top.</param>
+    public Task<Answer<TValue>> AskAsync<TValue>(Func<T, CancellationToken, Task<Answer<TValue>>> call, CancellationToken ct, TimeSpan? within = null, int outsideCalls = 0)
+        where TValue : notnull => Plugin.Guard(typeof(T)).AskAsync(stop => call(_part, stop), within, ct, outsideCalls);
 }
 
 public static class FilledParts

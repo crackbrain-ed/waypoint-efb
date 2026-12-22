@@ -16,13 +16,18 @@ public sealed class PluginOutside
 
     private readonly (HttpClient Http, OutsideSites Sites, string Version)? _through;
 
-    private PluginOutside((HttpClient, OutsideSites, string)? through) => _through = through;
+    private readonly (string Folder, OutsideSites Sites)? _saved;
+
+    private PluginOutside((HttpClient, OutsideSites, string)? through, (string, OutsideSites)? saved = null) => (_through, _saved) = (through, saved);
 
     /// <param name="http">Of <see cref="ClientOf"/>: it goes through the limiter, follows no redirect and keeps no cookie.</param>
     public static PluginOutside Through(HttpClient http, OutsideSites sites, string version) => new((http, sites, version));
 
     /// <summary>For a fake run: nothing is asked.</summary>
     public static PluginOutside Nothing { get; } = new(null);
+
+    /// <summary>For a fake run with answers of its own: the last step of the address is the name of a JSON file in a folder with the plugin's id.</summary>
+    public static PluginOutside Saved(string folder, OutsideSites sites) => new(null, (folder, sites));
 
     public static HttpClient ClientOf(OutsideCalls calls) => calls.Client(redirects: false, cookies: false);
 
@@ -36,9 +41,14 @@ public sealed class PluginOutside
     private async Task<Answer<string>> GetAsync(string plugin, string address, CancellationToken ct)
     {
         static Answer<string> No(string why) => Answer.CantTell<string>(why);
-        if (_through is not var (http, sites, version)) return No("nothing is asked on a fake run");
+        if ((_through?.Sites ?? _saved?.Sites) is not { } sites) return No("nothing is asked on a fake run");
         // The site is another's when the host is: neither its allowance nor its answers are to be had.
         if (!Uri.TryCreate(address, UriKind.Absolute, out var to) || sites.Of(to)?.Plugin != plugin) return No("not an address of a declared site");
+        if (_through is not var (http, _, version))
+        {
+            var file = Path.Combine(_saved!.Value.Folder, plugin, Path.GetFileName(to.AbsolutePath) + ".json");
+            return File.Exists(file) ? Answer.Of(await File.ReadAllTextAsync(file, ct)) : No("status 404");
+        }
         using var limit = CancellationTokenSource.CreateLinkedTokenSource(ct);
         limit.CancelAfter(Limit);
         try
@@ -47,7 +57,7 @@ public sealed class PluginOutside
             request.Headers.UserAgent.Add(new ProductInfoHeaderValue("wayPoint", version));
             using var response = await http.SendAsync(request, HttpCompletionOption.ResponseHeadersRead, limit.Token);
             if (OutsideCalls.HeldBy(request) is { } held) return No(held.Words);
-            if (response.StatusCode != HttpStatusCode.OK) return No($"status {(int)response.StatusCode}");
+            if (response.StatusCode != HttpStatusCode.OK) return No(response.StatusCode == HttpStatusCode.NoContent ? IOutsideClient.NoContent : $"status {(int)response.StatusCode}");
             using var body = await response.Content.ReadAsStreamAsync(limit.Token);
             return await PluginPc.TextAsync(body, MostBytes, limit.Token) is { } text ? Answer.Of(text) : No("too long");
         }

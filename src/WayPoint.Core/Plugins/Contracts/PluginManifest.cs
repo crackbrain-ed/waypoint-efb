@@ -48,6 +48,9 @@ public sealed record PluginManifest(string Id, string Name, PluginKind Kind, str
     /// <summary>For <see cref="Capability.OutsideHttp"/>, and for <see cref="Capability.PageWindow"/> where no call is made: the sites it asks or opens.</summary>
     public ImmutableList<PluginSite> Sites { get; init; } = [];
 
+    /// <summary>Where its links lead: they open in the pilot's own browser, and wayPoint asks nothing there. No other plugin can have one of them.</summary>
+    public ImmutableList<string> LinkHosts { get; init; } = [];
+
     /// <summary>For <see cref="Capability.LoopbackGet"/>; null reads nothing there.</summary>
     public LoopbackAccess? Loopback { get; init; }
 

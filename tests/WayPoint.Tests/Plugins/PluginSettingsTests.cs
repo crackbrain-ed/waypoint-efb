@@ -251,7 +251,7 @@ public sealed class PluginSettingsTests
         Assert.All(all, m => Assert.True(m.Claims.IsEmpty));
         Assert.Equal(["activeSky: files.read", "activeSky: install.read", "activeSky: process.watch", "activeSky: program.close", "activeSky: program.start", "adsblol: outside.http", "any2gsx: install.read", "any2gsx: loopback.get", "any2gsx: sim.read", "forecast: outside.http", "fr24: outside.http", "gsx: install.read", "gsx: sim.read", "pegasus: files.read",
             "pegasus: install.read", "simbrief: outside.http", "simbrief: page.window", "vamsys: page.window", "vatsim: outside.http", "vatsim: page.window", "vpilot: install.read"], all.SelectMany(m => m.Capabilities.Select(c => $"{m.Id}: {c}")).Order());
-        Assert.Equal(["gsx", "any2gsx", "activeSky"], registry.Filling<IContract>().Select(p => p.Plugin.Id));
+        Assert.Equal(["forecast", "charts", "gsx", "any2gsx", "activeSky"], registry.Filling<IContract>().Select(p => p.Plugin.Id));
     }
 
     /// <summary>The labels and the help lines are the page's own sentences. The page draws them from the catalogue, so their home is the content guide.</summary>

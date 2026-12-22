@@ -104,6 +104,7 @@ public static partial class ManifestCheck
         .Concat(manifest.Variables.Where(v => v.FixtureField is not null).Select(v => new PluginClaim(ClaimKind.FixtureField, v.FixtureField!)))
         .Concat(manifest.Program is { } program ? [new PluginClaim(ClaimKind.Process, program.Process)] : [])
         .Concat(manifest.Sites.SelectMany(s => s.Hosts).Select(h => new PluginClaim(ClaimKind.Host, h)))
+        .Concat(manifest.LinkHosts.Select(h => new PluginClaim(ClaimKind.Host, h)))
         .Concat(manifest.Sites.Select(s => new PluginClaim(ClaimKind.OutsideSite, s.Key)))
         // No key has this shape.
         .Concat(manifest.Sites.Where(s => s.Use == SiteUse.PilotsPages).Select(_ => new PluginClaim(ClaimKind.OutsideSite, "*")))
@@ -208,6 +209,7 @@ public static partial class ManifestCheck
         if (asked.Except(Capability.For(manifest.Kind)).Any()) return "it asks for something its kind may not have";
         if (manifest.Claims is not { Count: <= MostClaims } claims || !claims.All(IsClaim)) return "it claims something that is not valid";
         if (claims.Select(KeyOf).Distinct().Count() != claims.Count) return "it claims something twice";
+        if (manifest.LinkHosts is not { Count: <= MostHosts } links || !links.All(h => IsClaim(new(ClaimKind.Host, h))) || Twice(links)) return "it declares a host for its links that is not valid";
         if (manifest.Settings is not { Count: <= MostSettings } settings || !settings.All(s => IsSetting(s, manifest))) return "it declares a setting that is not valid";
         if (manifest.Variables is not { Count: <= MostVariables } variables || !variables.All(IsVariable))
             return "it declares a sim variable that is not valid";

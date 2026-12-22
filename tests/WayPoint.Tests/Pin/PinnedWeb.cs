@@ -55,8 +55,8 @@ internal sealed class PinnedWeb(TimeProvider clock) : HttpMessageHandler
         ("api.vatsim.net", _) => Vatsim("filings"),
         ("api.adsb.lol", "/api/0/routeset") => $"[{Read("adsblol", "route", "XAMPLE1.json")}]",
         ("api.adsb.lol", _) => Read("adsblol", "live", "XAMPLE1.json"),
-        ("aviationweather.gov", "/api/data/taf") => Read("weather", "taf.json"),
-        ("aviationweather.gov", "/api/data/isigmet") => Read("weather", "isigmet.json"),
+        ("aviationweather.gov", "/api/data/taf") => Read("forecast", "taf.json"),
+        ("aviationweather.gov", "/api/data/isigmet") => Read("forecast", "isigmet.json"),
         ("aviationweather.gov", _) => "[]",
         _ => throw new InvalidOperationException($"The example flight asks no such address: {to.Host}"),
     };

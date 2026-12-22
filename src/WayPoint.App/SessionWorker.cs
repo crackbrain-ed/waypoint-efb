@@ -17,7 +17,7 @@ public sealed record WorkerPlans(PlanReader Reader, Core.Plugins.ILoopback Loopb
     /// <summary>The program that gives the sim its weather; without one there is none to read.</summary>
     public Core.Plugins.Filled<Core.Plugins.Contracts.ISimWeather>? Sky { get; init; }
     /// <summary>The forecast and the warnings of the real world; without it there are none.</summary>
-    public WayPoint.Core.Weather.IRealWeatherSource? RealWeather { get; init; }
+    public Core.Plugins.Filled<Core.Plugins.Contracts.IForecast>? RealWeather { get; init; }
     public INetworkConnector? Connector { get; init; }
     public Action<DateTimeOffset>? VatsimStarted { get; init; }
     public IInstalledAircraft? Installed { get; init; }
@@ -398,9 +398,9 @@ public sealed partial class SessionWorker : IAsyncDisposable, ISessionCommands
         if (_plans?.RealWeather is not { } source) return;
         try
         {
-            if (await Command((s, now) => s.RealWeatherRequest(now)) is not { } ticket) return;
-            var read = await source.ReadAsync(ticket.Airports, _stop.Token);
-            await Command((s, now) => { s.ApplyRealWeather(ticket, read, now); return true; });
+            if (await Command((s, now) => (Ticket: s.RealWeatherRequest(now), Now: now)) is not ({ } ticket, var asked)) return;
+            var said = await source.AskAsync((p, ct) => p.ReadAsync([.. ticket.Airports], asked, ct), _stop.Token, outsideCalls: Core.Plugins.Contracts.IForecast.MostCalls);
+            await Command((s, now) => { s.ApplyRealWeather(ticket, WayPoint.Core.Weather.RealWeatherRead.Of(said, ticket.Airports, now), now); return true; });
         }
         catch (OperationCanceledException) { }
         catch (Exception e) { _log?.Invoke($"Reading the forecast failed: {e.GetType().Name}"); }

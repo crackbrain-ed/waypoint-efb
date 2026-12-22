@@ -63,7 +63,7 @@ public sealed partial class FlightSession
         if (descent && !state.Reading.AtDescent) state.Reading = (true, 0, default, false);
         if (state.Reading.Over || state.Reading.Tries >= MostTries || state.Reading.Tries > 0 && now - state.Reading.Last < ReadAgain) return null;
         // A code that can't be asked for leaves the warnings, which need none.
-        return new(flight.Id, plan.RequestId, descent, HttpRealWeather.Code(plan.Destination.Icao) ? [plan.Destination.Icao] : []);
+        return new(flight.Id, plan.RequestId, descent, RealWeatherRead.Code(plan.Destination.Icao) ? [plan.Destination.Icao] : []);
     }
 
     public void ApplyRealWeather(RealWeatherTicket ticket, RealWeatherRead read, DateTimeOffset now)

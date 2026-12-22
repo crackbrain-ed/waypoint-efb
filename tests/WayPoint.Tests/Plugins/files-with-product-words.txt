@@ -90,7 +90,6 @@ src/WayPoint.Core/Pegasus/PegasusShapes.cs
 src/WayPoint.Core/Pegasus/ReportKept.cs
 src/WayPoint.Core/Pegasus/ScriptedPegasus.cs
 src/WayPoint.Core/Plans/Airframes.cs
-src/WayPoint.Core/Plans/ChartsLink.cs
 src/WayPoint.Core/Plans/IPlanHandOver.cs
 src/WayPoint.Core/Plans/ISimBriefSource.cs
 src/WayPoint.Core/Plans/OfpLink.cs
@@ -166,6 +165,3 @@ src/WayPoint.Core/VPilot/OffVatsim.cs
 src/WayPoint.Core/VPilot/ScriptedVPilot.cs
 src/WayPoint.Core/VPilot/VPilotHandling.cs
 src/WayPoint.Core/VPilot/VPilotProtocol.cs
-src/WayPoint.Core/Weather/Forecast.cs
-src/WayPoint.Core/Weather/RealWeather.cs
-src/WayPoint.Core/Weather/Warnings.cs
