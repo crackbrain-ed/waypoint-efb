@@ -42,7 +42,7 @@ internal sealed class Host : IAsyncDisposable
         WayPoint.Core.Network.IVatsimHistorySource? past, string vatsimHistory, WayPoint.Core.Network.HistoryLimits? limits,
         TimeProvider? vpilotClock, TimeProvider? filingClock, TimeProvider? listsClock, bool quick, bool booksForMe, WayPoint.Core.Events.IVatsimEventsSource? events,
         WayPoint.Core.Outside.OutsideCalls? outside, WayPoint.Core.Aircraft.IProfileSource? profiles, Func<ISimBriefSource, ISimBriefSource>? simBrief,
-        Func<TempFolder, StoreBackup>? backup)
+        Func<TempFolder, StoreBackup>? backup, Func<WebServer.WebParts, WebServer.WebParts>? parted)
     {
         void Note(string line)
         {
@@ -114,6 +114,7 @@ internal sealed class Host : IAsyncDisposable
             Report = new("1.0.8", true, before, () => log.Tail()),
             Backups = Backups,
         };
+        parts = parted?.Invoke(parts) ?? parts;
         _web = WebServer.Build(options, parts);
     }
 
@@ -239,6 +240,7 @@ internal sealed class Host : IAsyncDisposable
     public HttpClient Http { get; private set; } = null!;
 
     /// <param name="folder">A folder the host does not own: it is still there for the next one.</param>
+    /// <param name="parted">Changes what the web server is built from, on both listeners.</param>
     /// <param name="quick">vAMSYS's windows and the invented pages run on <see cref="QuickClock"/>.</param>
     public static async Task<Host> Start(
         ISimSource? source = null, string? webRoot = null, Func<TempFolder, IFlightStore>? store = null, TempFolder? folder = null,
@@ -251,9 +253,9 @@ internal sealed class Host : IAsyncDisposable
         TimeProvider? vpilotClock = null, TimeProvider? filingClock = null, TimeProvider? listsClock = null, bool quick = false, bool booksForMe = false,
         WayPoint.Core.Events.IVatsimEventsSource? events = null, WayPoint.Core.Outside.OutsideCalls? outside = null,
         WayPoint.Core.Aircraft.IProfileSource? profiles = null, Func<ISimBriefSource, ISimBriefSource>? simBrief = null,
-        Func<TempFolder, StoreBackup>? backup = null)
+        Func<TempFolder, StoreBackup>? backup = null, Func<WebServer.WebParts, WebServer.WebParts>? parted = null)
     {
-        var host = new Host(source ?? new ReplaySimSource(Example(), 1, TimeSpan.Zero), webRoot ?? "none", store, folder, vatsim, installed, scanCap, pin, pegasus, tee, closing, pages, post, planPage, bookPage, starting, handling, watch, history, apps, past, vatsimHistory, limits, vpilotClock, filingClock, listsClock, quick, booksForMe, events, outside, profiles, simBrief, backup);
+        var host = new Host(source ?? new ReplaySimSource(Example(), 1, TimeSpan.Zero), webRoot ?? "none", store, folder, vatsim, installed, scanCap, pin, pegasus, tee, closing, pages, post, planPage, bookPage, starting, handling, watch, history, apps, past, vatsimHistory, limits, vpilotClock, filingClock, listsClock, quick, booksForMe, events, outside, profiles, simBrief, backup, parted);
         await host._web.StartAsync();
         host._worker.Start();
         host.Address = new Uri(host._web.Services.GetRequiredService<IServer>().Features.Get<IServerAddressesFeature>()!.Addresses.Single());
