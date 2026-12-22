@@ -637,7 +637,7 @@ public sealed class WiringTests : IDisposable
         // MSFS is started by Steam's address or the Store package's own id, in one file.
         Only(@"steam://|ActivateApplication", "WindowsSimStart.cs");
         // The airline is only ever the pilot's saved address. vAMSYS's own host is named in one file beside its plugin's declaration, for sign-in.
-        Only(@"(?i)vamsys\.(io|com|net|app)", "BookingAddress.cs", "Manifest.cs");
+        Only(@"(?i)vamsys\.(io|com|net|app)", "PcLinks.cs", "Manifest.cs");
         Only(@"(?i)pegasus\.vamsys");
         // The log of the airline's tracker is only read.
         Assert.DoesNotMatch(@"File\.(Write|Append|Create|Delete|Move|Copy)|FileMode\.(Create|Append|Truncate|OpenOrCreate)|FileAccess\.(Write|ReadWrite)|Directory\.(Create|Delete|Move)",

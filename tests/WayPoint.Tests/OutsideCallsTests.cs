@@ -64,6 +64,36 @@ public sealed class OutsideCallsTests : IDisposable
         Assert.Equal("wayPoint read SimBrief a moment ago. It can read again at 10:01Z.", calls.Until(OutsideSite.SimBrief, pressed: true)!.Words);
     }
 
+    /// <summary>A turn nothing was sent with is given back whole, once, and only while it is the latest. Two real presses stay 2 minutes apart.</summary>
+    [Fact]
+    public void An_unused_turn_is_given_back_once_and_a_used_one_never()
+    {
+        var calls = Calls();
+        Assert.False(calls.Take(OutsideSite.VamsysBooking).No);
+        calls.GiveBack(OutsideSite.VamsysBooking);
+        Assert.Null(calls.Until(OutsideSite.VamsysBooking));
+        // In the file too.
+        Assert.False(Calls().Take(OutsideSite.VamsysBooking).No);
+
+        var real = Calls();
+        Assert.True(real.Take(OutsideSite.VamsysBooking).No);
+        _clock.Advance(TimeSpan.FromMinutes(1));
+        // Another program's turn, or one that was refused, is not given back.
+        real.GiveBack(OutsideSite.VamsysBooking);
+        Assert.Equal(_clock.GetUtcNow().AddMinutes(1), real.Until(OutsideSite.VamsysBooking)!.At);
+        _clock.Advance(TimeSpan.FromMinutes(1));
+        Assert.False(real.Take(OutsideSite.VamsysBooking).No);
+        _clock.Advance(TimeSpan.FromSeconds(1));
+        var today = real.Today()[OutsideSite.VamsysBooking];
+        real.GiveBack(OutsideSite.VamsysBooking);
+        real.GiveBack(OutsideSite.VamsysBooking);
+        Assert.Equal(today - 1, real.Today()[OutsideSite.VamsysBooking]);
+        // The wait since the last real press is what counts again, and the count of the day is one less.
+        Assert.Null(real.Until(OutsideSite.VamsysBooking));
+        Assert.False(real.Take(OutsideSite.VamsysBooking).No);
+        Assert.Equal(_clock.GetUtcNow().AddMinutes(2), real.Until(OutsideSite.VamsysBooking)!.At);
+    }
+
     public static TheoryData<string> Sites => [.. OutsideSite.All];
 
     [Theory]
@@ -338,7 +368,7 @@ public sealed class OutsideCallsTests : IDisposable
         calls.Answered(OutsideSite.VamsysPage, 429, TimeSpan.FromMinutes(5));
         using var window = new OutsidePages(pages, calls, _clock);
         var airline = WayPoint.Core.Setup.AirlineSite.Parse("airline.example")!;
-        new BookingWindow(window, _clock, s => s).Book(new("f", BookingSite.For(airline), BookingValues.None, false, told) { ByHand = true });
+        new BookingWindow(window, _clock, VamsysPages.At).Book(new("f", BookingSite.For(airline), BookingValues.None, false, told) { ByHand = true });
         Assert.Empty(pages.Windows);
         Assert.Equal((BookingAt.Limited, "vAMSYS asked wayPoint to wait. It can ask again at 10:05Z."), (told.Steps.Single().At, told.Steps.Single().Shown));
     }

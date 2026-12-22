@@ -111,9 +111,38 @@ public sealed partial class SessionWorker
         if (!lists.Holds(id, name)) return ListsResult.AirlinesChanged;
         var host = site.Start.Host;
         // The window frees vAMSYS's one window; what is said of a jumpseat goes only once a press was made.
-        lists.Switch(site, id, TakeVamsysWindow, at => _work.Writer.TryWrite((session, _) => Switched(session, host, at)));
+        lists.Switch(site, id, TakeVamsysWindow, at => _work.Writer.TryWrite((session, _) => Switched(session, host, at)), () => MaySwitchAsync(host),
+            () => _plans is { } plans && AirlinePages.Automatic(plans.Setup.Settings));
         return result;
     });
+
+    /// <summary>The airline's address a switch was allowed its press at, until the page has it or the switch is over.</summary>
+    private string? _switchYes;
+
+    /// <summary>What the pilot's press was judged by, right before the one press on the airline's card and after each work item until it is made.</summary>
+    private bool StillSwitches(FlightSession session, string host) => MayRead(session, out var site) == ListsResult.Ok
+        && _plans!.Lists!.Switching && string.Equals(site.Start.Host, host, StringComparison.OrdinalIgnoreCase);
+
+    private async Task<bool> MaySwitchAsync(string host)
+    {
+        try
+        {
+            return await Command((s, _) =>
+            {
+                if (!StillSwitches(s, host)) return false;
+                _switchYes = host;
+                return true;
+            });
+        }
+        catch (OperationCanceledException) { return false; }
+    }
+
+    private void EndSwitch()
+    {
+        if (_switchYes is not { } host || StillSwitches(_session, host)) return;
+        _switchYes = null;
+        _plans?.Lists?.TakeBackSwitch();
+    }
 
     /// <summary>
     /// After a press: a jumpseat pressed at the old airline is no more this one's, the airport the old airline had the pilot at

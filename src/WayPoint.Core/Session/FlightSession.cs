@@ -353,7 +353,7 @@ public sealed partial class FlightSession
         if (request.Scenario is not { } scenario || !Tools.Scenarios.Contains(scenario)) return CommandResult.UnknownScenario;
         var planned = Tools.HasPlan(scenario);
         var to = string.IsNullOrEmpty(request.To) ? null : request.To;
-        // The airline's flight is picked in vAMSYS after this press: the route and the aircraft come with its plan.
+        // The airline's flight is picked on its site after this press: the route and the aircraft come with its plan.
         var open = Tools.Airline(scenario) && to is null && string.IsNullOrEmpty(request.From);
         var from = request.From ?? "";
         if (!open && (!Code.IsMatch(from) || (to is not null && !Code.IsMatch(to)) || (planned && to is null)))

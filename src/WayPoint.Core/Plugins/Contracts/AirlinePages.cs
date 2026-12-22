@@ -17,7 +17,25 @@ public sealed record PluginAirline(string Flights, string Events, string Script,
     public string? Choice { get; init; }
     /// <summary>The page of the open booking, for its route; null without one.</summary>
     public string? Booking { get; init; }
+    /// <summary>It books a flight on its pages; null: the pilot books.</summary>
+    public PluginBooks? Books { get; init; }
+    /// <summary>It moves the pilot to another airport on its pages; null: it does not.</summary>
+    public PluginJumpseats? Jumpseats { get; init; }
+    /// <summary>The file with the one press on the choice page; null: the pilot chooses there.</summary>
+    public string? SwitchScript { get; init; }
 }
+
+/// <summary>How a flight is booked: on the page of the flights, then on the flight's own form.</summary>
+/// <param name="Script">The file of the pages' looks and presses, with the commands of <see cref="IBookingPage"/>.</param>
+/// <param name="Site">The key of the <see cref="SiteUse.Presses"/> site with the limit of this press.</param>
+/// <param name="Form">The path every flight's form begins with; <paramref name="FormParts"/> more parts follow.</param>
+/// <param name="Button">What the page calls the button that books, for sentences.</param>
+/// <param name="Offline">What its form calls a flight on no network.</param>
+public sealed record PluginBooks(string Script, string Site, string Form, int FormParts, string Button, string Offline);
+
+/// <param name="Script">The same for the jumpseat, with the commands of <see cref="IJumpseatPage"/>. It works on the page of the flights.</param>
+/// <param name="Site">The key of the <see cref="SiteUse.Presses"/> site with the limit of this press: not the booking's.</param>
+public sealed record PluginJumpseats(string Script, string Site);
 
 public enum AirlinePage { Other, Flights, Aircraft, Choice }
 

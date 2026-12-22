@@ -44,7 +44,7 @@ public sealed class PluginPages(IPageWindowHost? host, Func<PluginRegistry> plug
             if (!(await page.AskAsync((p, _) => Task.FromResult(p.Judge(seen)), CancellationToken.None)).Is(out var look)) return default;
             if (look.Airframes is { Count: > 0 } airframes) listed?.Invoke(site, airframes);
             return (look.SignedIn switch { true => SessionState.SignedIn, false => SessionState.SignedOut, _ => null }, look.MoreToCome);
-        }) { Plugin = plugin.Id, StepHosts = steps };
+        }) { Plugin = plugin.Id, StepHosts = steps, Account = AccountOf(plugin.Manifest!, place.Start) };
     }
 
     /// <summary>What a plugin is told of where a page is: a sign-in carries a code of the pilot's in the rest of its address.</summary>
@@ -77,8 +77,18 @@ public sealed class PluginPages(IPageWindowHost? host, Func<PluginRegistry> plug
         if (Place(plugin, new Uri(on, declared.Flights)) is not { } place || At(declared.Events) is not { } events
             || ScriptOf(plugin, declared.Script) is not { } script || ScriptOf(plugin, declared.EventsScript) is not { } eventsScript) return null;
         var name = manifest.Sites.First(s => s.Use == SiteUse.PilotsPages).Name;
-        return new(airline, plugins().Filling<IAirlinePages>().FirstOrDefault(p => p.Plugin == plugin),
-            new(name, Titled(manifest.SignIn!.Title), place.Rules, place.Start, events, script, eventsScript, At(declared.Choice), At(declared.Booking)));
+        var roles = new FlightRoles(plugins());
+        roles.Choose<IAirline>(plugin.Id);
+        Filled<T>? Part<T>() where T : class, IContract => plugins().Filling<T>().FirstOrDefault(p => p.Plugin == plugin);
+        // A script that is missing takes its own press away and nothing else.
+        Booking.Lists.PressPlace? Presses(string? file, string title) => file is not null && ScriptOf(plugin, file) is { } its ? new(Titled(title), its) : null;
+        return new(airline, Part<IAirlinePages>(),
+            new(name, Titled(manifest.SignIn!.Title), place.Rules, place.Start, events, script, eventsScript, At(declared.Choice), At(declared.Booking))
+            {
+                Paths = Booking.AirlinePaths.Of(declared), Account = AccountOf(manifest, place.Start), Books = Presses(declared.Books?.Script, name), Jumpseats = Presses(declared.Jumpseats?.Script, $"Jumpseat in {name}"),
+                // The looks of a switch are those of the lists. A window that only reads has no script that presses.
+                Switches = Presses(declared.SwitchScript, manifest.SignIn!.Title) is { } switches ? switches with { Script = $"function (command) {{ return command.do === 'pick' ? ({switches.Script})(command) : ({script})(command); }}" } : null,
+            }) { Booking = Part<IBookingPage>(), Jumpseat = Part<IJumpseatPage>(), Roles = roles };
     }
 
     /// <summary>
@@ -91,6 +101,10 @@ public sealed class PluginPages(IPageWindowHost? host, Func<PluginRegistry> plug
             || Place(plugin, address) is not { } place || ScriptOf(plugin, name) is not { } script) return null;
         return new(Titled(plugin.Name), place.Start, place.Rules, script, made, manifest.SignIn?.Hosts ?? []);
     }
+
+    /// <summary>The plugin's own site where the pilot's address is on it: an airline's own domain has no name but the airline's.</summary>
+    private static string? AccountOf(PluginManifest manifest, Uri start) => manifest.SignIn is { } signIn && manifest.Sites.FirstOrDefault(s => s.Use == SiteUse.PilotsPages) is { } site
+        && signIn.Hosts.Any(h => start.Host == h || start.Host.EndsWith("." + h, StringComparison.Ordinal)) ? site.Name : null;
 
     private static string Titled(string words) => words + " · wayPoint";
 

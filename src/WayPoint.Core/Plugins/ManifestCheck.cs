@@ -9,7 +9,7 @@ public static partial class ManifestCheck
 {
     public const int LongestName = 40, LongestBenefit = 120, MostClaims = 100, MostSettings = 20, MostChoices = 20, LongestLabel = 60, LongestHelp = 300, LongestValue = 1024,
         MostVariables = 40, LongestVariable = 64, MostPaths = 5, LongestPath = 64, MostFolders = 5, LongestKey = 200,
-        MostControls = 20, MostSites = 10, MostHosts = 10, MostRoutes = 20, HighestRank = 1000, MostDaysKept = 365;
+        MostControls = 20, MostSites = 10, MostHosts = 10, MostRoutes = 20, HighestRank = 1000, MostDaysKept = 365, MostFormParts = 4;
 
     /// <summary>No companion may send a longer line, whatever its plugin says, in bytes.</summary>
     public const int LongestCompanionLine = 4096;
@@ -47,6 +47,16 @@ public static partial class ManifestCheck
     /// <summary>A name and nothing else: no event, no second colon, nothing the sim could take for code.</summary>
     [GeneratedRegex(@"^L:[A-Za-z0-9_]+( [A-Za-z0-9_]+)*\z", RegexOptions.CultureInvariant)]
     private static partial Regex VariableShape();
+
+    /// <summary>A booking or a jumpseat is pressed no more often than this, whatever the plugin says.</summary>
+    public static readonly TimeSpan ShortestPressGap = TimeSpan.FromMinutes(2);
+
+    /// <summary>What wayPoint never presses at an airline, so no plugin declares it as its button.</summary>
+    [GeneratedRegex("cancel|delete|remove|change|rebook", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
+    private static partial Regex NeverPressed();
+
+    [GeneratedRegex(@"^[A-Za-z][A-Za-z0-9]{0,30}-\z", RegexOptions.CultureInvariant)]
+    private static partial Regex TagShape();
 
     /// <summary>Plain steps and nothing else: no query, no dots, nothing escaped.</summary>
     [GeneratedRegex(@"^(/[A-Za-z0-9_-]+)+\z", RegexOptions.CultureInvariant)]
@@ -266,7 +276,25 @@ public static partial class ManifestCheck
     /// <summary>All of it is at the address the pilot gave, in a window whose sign-in the plugin declares too.</summary>
     private static bool IsAirline(PluginAirline a, PluginManifest manifest) => manifest.SignIn is not null && manifest.Sites.Any(s => s.Use == SiteUse.PilotsPages)
         && new[] { a.Flights, a.Events }.Concat(new[] { a.Choice, a.Booking }.OfType<string>()).All(p => p is { Length: <= LongestPath } && PathShape().IsMatch(p))
-        && IsScript(a.Script) && IsScript(a.EventsScript);
+        && IsScript(a.Script) && IsScript(a.EventsScript) && (a.Books is null || IsBooks(a.Books, a, manifest)) && (a.Jumpseats is null || IsJumpseats(a.Jumpseats, manifest))
+        // Each press keeps to a limit of its own.
+        && (a.Books is null || a.Books.Site != a.Jumpseats?.Site)
+        // And has a script of its own, so that no window can do what another is for.
+        && new[] { a.Script, a.EventsScript }.All(reads => !Twice([reads, a.Books?.Script, a.Jumpseats?.Script, a.SwitchScript]))
+        && (a.SwitchScript is null || (a.Choice is not null && IsScript(a.SwitchScript) && manifest.Capabilities.Contains(Capability.SwitchAirline)));
+
+    private static bool IsBooks(PluginBooks b, PluginAirline a, PluginManifest manifest) => manifest.Capabilities.Contains(Capability.Book) && a.Booking is not null
+        && IsScript(b.Script) && IsPresses(b.Site, manifest) && b.Form is { Length: <= LongestPath } form && PathShape().IsMatch(form) && b.FormParts is >= 1 and <= MostFormParts
+        && !new[] { a.Flights, a.Events, a.Choice, a.Booking }.Contains(form) && IsLine(b.Button, LongestLabel) && !NeverPressed().IsMatch(b.Button) && IsLine(b.Offline, LongestLabel);
+
+    private static bool IsJumpseats(PluginJumpseats j, PluginManifest manifest) => manifest.Capabilities.Contains(Capability.Jumpseat)
+        && IsScript(j.Script) && IsPresses(j.Site, manifest);
+
+    private static bool IsPresses(string? key, PluginManifest manifest) => manifest.Sites.Any(s => s.Use == SiteUse.Presses && s.Key == key && s.Gap >= ShortestPressGap);
+
+    /// <summary>A plan is known by a tag only where the plugin says how one begins, in plain letters and at its own words' end.</summary>
+    internal static bool IsAirlineFacts(AirlineFacts facts) => facts.PlanOfBooking is not { } how ? facts.PlanTag is null
+        : Enum.IsDefined(how) && (how == PlanMatch.Tag) == (facts.PlanTag is not null) && (facts.PlanTag is not { } tag || TagShape().IsMatch(tag));
 
     private static bool IsRoute(PluginRoute? r) => r is { Key: { } key, Path: { Length: <= LongestPath } path } && KeyShape().IsMatch(key) && Enum.IsDefined(r.Method)
         && IsClaim(new(ClaimKind.Route, path)) && (r.OnThePc is null || IsLine(r.OnThePc, LongestLabel));

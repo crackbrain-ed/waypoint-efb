@@ -18,7 +18,7 @@ public sealed class AirlinePlanTests
     private static readonly FlightPick Pick = new("X-EXMP", "XTWN", null, At(3600));
 
     private static PlanFlow NewFlow(StartInfo? start = null, string? lastArrival = null, IReadOnlySet<string>? flown = null) =>
-        new(Id, start ?? Online, Flow, Pick, lastArrival, flown);
+        new(Id, start ?? Online, Flow, Pick, lastArrival, flown, plugins: BuiltIns());
 
     private static PlanSummary Tagged(string file = "matching.json") => Plans.Read(file, "vamsys-900001").Plan;
     private static AskView Ask(PlanFlow flow, string id) => flow.Asks().Single(a => a.Id == id);
@@ -105,12 +105,12 @@ public sealed class AirlinePlanTests
     public void A_malformed_airline_tag_is_not_the_airlines(string? tag)
     {
         var plan = Tagged("vamsys.json") with { StaticId = tag };
-        Assert.False(TonightsPlan.IsAirlinePlan(plan));
+        Assert.False(TonightsPlan.IsAirlinePlan(plan, "vamsys-"));
         var flow = NewFlow();
         flow.Read(new PlanAnswer.Got(plan, "{}"), At(40));
         Assert.Null(flow.Plan);
         Assert.Equal("notAirline", flow.ReadView.Latest!.Verdict);
-        Assert.True(TonightsPlan.IsAirlinePlan(Tagged("vamsys.json") with { StaticId = "vamsys-12" }));
+        Assert.True(TonightsPlan.IsAirlinePlan(Tagged("vamsys.json") with { StaticId = "vamsys-12" }, "vamsys-"));
     }
 
     [Fact]

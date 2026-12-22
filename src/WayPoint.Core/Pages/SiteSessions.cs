@@ -11,6 +11,8 @@ public sealed record SessionPage(string Title, Uri Start, PageRules Rules, strin
 {
     /// <summary>The plugin whose site it is.</summary>
     public string? Plugin { get; init; }
+    /// <summary>As <see cref="PageRequest.Account"/>.</summary>
+    public string? Account { get; init; }
     /// <summary>Where every page is a step of signing in.</summary>
     public IReadOnlyList<string> StepHosts { get; init; } = [];
 }
@@ -167,7 +169,7 @@ public sealed class SiteSessions(IPageWindowHost host, TimeProvider clock, Func<
             running = Of(site).Job = new(site, to, clock.GetUtcNow()) { Signing = signing };
         }
         // Outside the gate: it may report the end at once.
-        var window = host.Open(new(to.Title, to.Start, to.Rules, to.Script, () => PilotClosed(running)) { Plugin = to.Plugin }, _ => Ended(running));
+        var window = host.Open(new(to.Title, to.Start, to.Rules, to.Script, () => PilotClosed(running)) { Plugin = to.Plugin, Account = to.Account }, _ => Ended(running));
         lock (_gate)
         {
             if (Of(site).Job != running)

@@ -17,7 +17,7 @@ namespace WayPoint.Tests.Plugins;
 public sealed class PlanningPluginTests
 {
     /// <summary>A planner with a page of its own, that reads and presses as SimBrief's plugin does unless told otherwise.</summary>
-    private sealed class Makes(string id) : IPlugin, IPlanSource, IPlanningPage, IMakesPlans
+    internal sealed class Makes(string id) : IPlugin, IPlanSource, IPlanningPage, IMakesPlans
     {
         private readonly SimBriefPlugin _as = new();
         public int Asked;

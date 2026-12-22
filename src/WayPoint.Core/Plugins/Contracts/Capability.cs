@@ -27,12 +27,12 @@ public static class Capability
     public const string ProgramStart = "program.start", ProgramClose = "program.close";
 
     /// <summary>The fixed list of what a plugin can do outside, each called by the core alone.</summary>
-    public const string Book = "action.book", Jumpseat = "action.jumpseat", MakePlan = "action.makePlan", File = "action.file",
+    public const string Book = "action.book", Jumpseat = "action.jumpseat", SwitchAirline = "action.switchAirline", MakePlan = "action.makePlan", File = "action.file",
         Connect = "action.connect", Disconnect = "action.disconnect",
         TrackerStart = "action.trackerStart", TrackerComplete = "action.trackerComplete", TrackerSubmit = "action.trackerSubmit";
 
     public static ImmutableList<string> Actions { get; } =
-        [Book, Jumpseat, MakePlan, File, Connect, Disconnect, TrackerStart, TrackerComplete, TrackerSubmit];
+        [Book, Jumpseat, SwitchAirline, MakePlan, File, Connect, Disconnect, TrackerStart, TrackerComplete, TrackerSubmit];
 
     public static ImmutableList<string> All { get; } =
     [

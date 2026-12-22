@@ -10,20 +10,24 @@ public sealed partial class SessionWorker
 {
     /// <summary>The flight being booked in the window and the airline host it was started for.</summary>
     private (string FlightId, string Host, bool ByHand)? _bookingJob;
+    /// <summary>What the flight said yes to, until the page has its press or the job is over.</summary>
+    private (string FlightId, BookingValues Values, string Site)? _bookingYes;
 
     /// <summary>On the session's channel. False when the window is not to be used: the browser is, as before.</summary>
     private bool Book(FlightSession session, string id, Uri fallback, DateTimeOffset now)
     {
-        if (_plans is not { Booking: { } window } plans) return false;
+        // An airline that wayPoint books at on no page is booked at in the pilot's browser.
+        if (_plans is not { Booking: { } window } plans || session.Site.Books is null) return false;
         var told = new BookingTold(this, id, fallback);
         if (session.BookingJobFor(id, told) is not { } job) return false;
         // Picked from the airline's list: the booking is for that airline alone. No list is read while a flight is open.
         if (job is { ByHand: false, Values.Row: not null }) job = job with { Pilot = plans.Lists?.Pilot };
         told.Site = job.Site;
+        _bookingYes = null;
         _bookingJob = (id, job.Site.Start.Host, job.ByHand);
         // Stopped at wayPoint's own limit, right before the press: that window does nothing more.
         if (session.BookingStepOf(id) is { At: BookingAt.Limited }) window.Stop();
-        // An open window keeps what it said: Open vAMSYS only brings it to the front.
+        // An open window keeps what it said: another press on Open only brings it to the front.
         if (session.BookingStepOf(id) is null or { At: BookingAt.Closed or BookingAt.NoRuntime or BookingAt.CantTell or BookingAt.Limited })
             session.Booking(id, new(job.Pressed ? BookingAt.CantTell : job.ByHand ? BookingAt.Yours : BookingAt.Opening), now);
         // One window per site: a reading of the lists, a check or a sign-in goes, and the step looks itself.
@@ -50,11 +54,12 @@ public sealed partial class SessionWorker
         StopReading();
         plans.Sessions?.Stop(SignInSites.Airline);
         var site = BookingSite.For(airline);
+        _bookingYes = null;
         // With a booking open the window opens on it, not on the list of additional flights.
-        if (AirlinePages.Automatic(plans.Setup.Settings) && plans.Lists?.View.Open is not null) site = site with { Start = BookingAddress.Open(site.Start) };
+        var open = AirlinePages.Automatic(plans.Setup.Settings) && plans.Lists?.View.Open is not null;
         var told = new BookingTold(this, "", airline.Uri) { Site = site };
         _bookingJob = ("", told.Site.Start.Host, true);
-        window.Book(new("", told.Site, BookingValues.None, false, told) { ByHand = true });
+        window.Book(new("", told.Site, BookingValues.None, false, told) { ByHand = true, OnBooking = open });
         return CommandResult.Ok;
     });
 
@@ -94,8 +99,23 @@ public sealed partial class SessionWorker
         if (_bookingJob is not { } job || _plans is not { Booking: { } window } plans) return;
         if ((job.FlightId == "" ? _session.CanStart : _session.BookingWanted(job.FlightId))
             && string.Equals(plans.Setup.Settings.Airline?.Host, job.Host, StringComparison.OrdinalIgnoreCase)
-            && (job.ByHand || plans.Setup.Settings.BookForMe)) return;
-        _bookingJob = null;
+            && (job.ByHand || plans.Setup.Settings.BookForMe))
+        {
+            // Allowed and not made yet, and it is not the flight's booking any more. A yes still to be asked for is judged when it is.
+            if (_bookingYes is not { } yes || _session.BookingOff(yes.FlightId, yes.Values) is not { } why) return;
+            _bookingYes = null;
+            if (!window.TakeBack()) return;
+            plans.Outside?.GiveBack(yes.Site);
+            _session.BookingTakenBack(yes.FlightId, why, _source.Clock.GetUtcNow());
+            return;
+        }
+        // Allowed and not made: certain only while the window can still take it back, so before it goes.
+        if (_bookingYes is { } allowed && window.TakeBack())
+        {
+            plans.Outside?.GiveBack(allowed.Site);
+            _session.BookingNotMade(allowed.FlightId, _source.Clock.GetUtcNow());
+        }
+        (_bookingJob, _bookingYes) = (null, null);
         window.Stop();
         // "Booked" stays said; anything else of a job that is over does not.
         if (_session.BookingStepOf(job.FlightId) is not { At: BookingAt.Booked or BookingAt.NoPlanYet }) _session.DropBooking();
@@ -124,6 +144,12 @@ public sealed partial class SessionWorker
 
         public void Step(BookingStep step) => worker._work.Writer.TryWrite((s, now) =>
         {
+            // The press never went to the page, so it was no turn. Said once: a later turn at the site is another press's.
+            if (step is { At: BookingAt.NotPressed, NoPart: true } && worker._bookingYes is { } yes && yes.FlightId == id)
+            {
+                worker._plans?.Outside?.GiveBack(yes.Site);
+                worker._bookingYes = null;
+            }
             s.Booking(id, step, now);
             // The booking is there already: one read for its plan, so a matching one carries the flight on.
             if (step.At == BookingAt.AlreadyBooked && s.BookingStepOf(id) is { At: BookingAt.AlreadyBooked }) worker.ReadAfterBooking(id);
@@ -137,13 +163,14 @@ public sealed partial class SessionWorker
                 {
                     // A floor between two bookings and a few a day, over all flights.
                     var calls = worker._plans?.Outside;
-                    if (calls?.Until(BookingAddress.PressSite) is { } held)
+                    if (s.Site.Books is { } books && calls?.Until(books.Site) is { } held)
                     {
                         s.Booking(id, new(BookingAt.Limited, Shown: held.Words), now);
                         return false;
                     }
-                    if (!s.MayBook(id, Site, read, now)) return false;
-                    calls?.Take(BookingAddress.PressSite);
+                    if (s.Site.Books is not { } its || !s.MayBook(id, Site, read, now)) return false;
+                    calls?.Take(its.Site);
+                    worker._bookingYes = (id, read, its.Site);
                     return true;
                 });
             }
@@ -157,7 +184,12 @@ public sealed partial class SessionWorker
 
         public void At(string icao) => worker._work.Writer.TryWrite((s, now) => worker.AirportSeen(s, icao, Site.Start.Host, now));
 
-        public void NoWindow() => worker._work.Writer.TryWrite((s, now) =>
+        public bool SwitchedOn => worker._plans?.Setup.Settings.BookForMe == true;
+
+        public void NoWindow() => InBrowser(false);
+        public void NoPart() => InBrowser(true);
+
+        private void InBrowser(bool noPart) => worker._work.Writer.TryWrite((s, now) =>
         {
             if (id == "")
             {
@@ -168,7 +200,7 @@ public sealed partial class SessionWorker
             if (!s.BookingWanted(id)
                 || !string.Equals(worker._plans?.Setup.Settings.Airline?.Host, Site.Start.Host, StringComparison.OrdinalIgnoreCase)) return;
             worker._plans?.Opener.Open(fallback);
-            s.Booking(id, new(BookingAt.NoRuntime), now);
+            s.Booking(id, new(BookingAt.NoRuntime) { NoPart = noPart }, now);
         });
     }
 }

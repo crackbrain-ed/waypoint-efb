@@ -38,7 +38,7 @@ public sealed class RecordingUrlOpener(Action<string>? log = null) : IUrlOpener
     /// <summary>The invented page made a plan, as the pilot's browser would have.</summary>
     public void PlanMade(string staticId) => (LastStaticId, LastMadeStaticId, LastWasAirline) = (staticId, staticId, false);
 
-    /// <summary>The booking the invented vAMSYS pages took, and when: vAMSYS then has a plan.</summary>
+    /// <summary>The booking the invented airline pages took, and when: the airline then has a plan.</summary>
     public (string Number, DateTimeOffset At)? Booking { get; private set; }
 
     public void BookingMade(string number, DateTimeOffset at) => Booking = (number, at);

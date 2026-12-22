@@ -7,7 +7,7 @@ public sealed partial class VamsysPlugin : IPlugin
     public PluginManifest Manifest { get; } = new("vamsys", "vAMSYS", PluginKind.Network, "1.0.13", PluginManifest.CurrentContract, "ticket", "plum",
         "Your airline's booking page.")
     {
-        Capabilities = [Capability.PageWindow],
+        Capabilities = [Capability.PageWindow, Capability.Book, Capability.Jumpseat, Capability.SwitchAirline],
         // It publishes no limit; these are wayPoint's own, modest choice (integrations.md 26).
         Sites =
         [
@@ -17,7 +17,11 @@ public sealed partial class VamsysPlugin : IPlugin
             new("VamsysJumpseat", "vAMSYS", TimeSpan.FromMinutes(2), 6, 12, "pressed Jumpseat", "press") { Use = SiteUse.Presses },
         ],
         SignIn = new("vamsys", "Sign in to vAMSYS", null, Routes, "signIn") { Hosts = ["vamsys.io"], ByPress = true },
-        Airline = new(Routes, EventsPage, "list", "events") { Choice = Choice, Booking = OpenBooking },
+        Airline = new(Routes, EventsPage, "list", "events")
+        {
+            Choice = Choice, Booking = OpenBooking, SwitchScript = "switch", Jumpseats = new("jumpseat", "VamsysJumpseat"),
+            Books = new("booking", "VamsysBooking", "/phoenix/flight-center/dispatch", 2, "Create Booking", "Offline"),
+        },
         Settings =
         [
             new("site", SettingKind.Account, "Your airline's site address")

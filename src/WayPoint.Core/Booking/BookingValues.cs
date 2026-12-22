@@ -5,13 +5,12 @@ namespace WayPoint.Core.Booking;
 
 /// <summary>What is booked: the airports of the Start and the pilot's own pick.</summary>
 /// <param name="Row">The row of the airline's list the flight was chosen from: it finds the row, and is not compared with the form.</param>
-public sealed record BookingValues(string From, string To, string Registration, string? Callsign, DateTimeOffset Departure, bool Online,
+/// <param name="Network">What the airline's form calls the network it is flown on, or flying on none.</param>
+public sealed record BookingValues(string From, string To, string Registration, string? Callsign, DateTimeOffset Departure, string Network,
     Lists.RowKey? Row = null)
 {
-    public string Network => Online ? "VATSIM" : "Offline";
-
-    /// <summary>The pilot picks the flight on vAMSYS's own page: nothing is known of it before.</summary>
-    public static BookingValues None { get; } = new("", "", "", null, default, false);
+    /// <summary>The pilot picks the flight on the airline's own page: nothing is known of it before.</summary>
+    public static BookingValues None { get; } = new("", "", "", null, default, "");
 }
 
 /// <summary>The departure time in the form's own time zone. Anything that can't be told is null, never a guess.</summary>

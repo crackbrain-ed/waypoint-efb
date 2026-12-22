@@ -124,7 +124,7 @@ internal sealed class ScriptedWindow : IPageWindow
         if (Says?.Invoke(Address) is { } says) return Task.FromResult<PageAnswer?>(Closed ? null : new(_document, Address, JsonSerializer.Serialize(says)));
         if (Filing) return Task.FromResult(AskFiling(root, press, document));
         if (Routes is { } icao)
-            return Task.FromResult<PageAnswer?>(Closed ? null : new(_document, Address, JsonSerializer.Serialize(new WayPoint.Core.Booking.BookingLook(true, 1, Address.AbsolutePath,
+            return Task.FromResult<PageAnswer?>(Closed ? null : new(_document, Address, JsonSerializer.Serialize(new WayPoint.Core.Plugins.Contracts.BookingLook(true, 1, Address.AbsolutePath,
                 false, false, true, [icao], 0, false, null, null, null, 0, null, null, null, [], null, false, false, 0, []), JsonSerializerOptions.Web)));
         if (press) BeforePress?.Invoke();
         lock (_gate)

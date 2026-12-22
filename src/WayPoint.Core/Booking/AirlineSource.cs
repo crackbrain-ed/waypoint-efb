@@ -14,7 +14,20 @@ namespace WayPoint.Core.Booking.Lists;
 /// <param name="Title">Of a window that is not for choosing the airline.</param>
 /// <param name="Choice">Null when an account has one airline.</param>
 /// <param name="Booking">The open booking's page; null without one.</param>
-public sealed record AirlinePlace(string Name, string Title, PageRules Rules, Uri Flights, Uri Events, string Script, string EventsScript, Uri? Choice, Uri? Booking);
+public sealed record AirlinePlace(string Name, string Title, PageRules Rules, Uri Flights, Uri Events, string Script, string EventsScript, Uri? Choice, Uri? Booking)
+{
+    /// <summary>Which of its pages an address is.</summary>
+    public required AirlinePaths Paths { get; init; }
+    /// <summary>How the airline books, moves the pilot and switches to another of the pilot's airlines; null for what it does not do.</summary>
+    public PressPlace? Books { get; init; }
+    public PressPlace? Jumpseats { get; init; }
+    public PressPlace? Switches { get; init; }
+    /// <summary>What the pilot calls the account signed in to there; null when the address is the airline's own.</summary>
+    public string? Account { get; init; }
+}
+
+/// <summary>A window that has a press: its title and the script it runs. Its pages and where it starts are the airline's.</summary>
+public sealed record PressPlace(string Title, string Script);
 
 /// <summary>What one reading by calls gave: the value, or why there is none.</summary>
 /// <param name="Held">With Limited: whose limit it is, and until when.</param>
@@ -26,7 +39,7 @@ public sealed record CalledFlights(string From, IReadOnlyList<FlightRow> Rows, b
 /// The airline as its plugin reads it: from pages, in a window the core opens, or by calls. The core decides what is read, when and
 /// how often, and holds every value to <see cref="AirlineLimits"/>: the plugin and the page behind it are not trusted.
 /// </summary>
-public sealed class AirlineSource(Filled<IAirline> airline, Filled<IAirlinePages>? pages, AirlinePlace? place)
+public sealed partial class AirlineSource(Filled<IAirline> airline, Filled<IAirlinePages>? pages, AirlinePlace? place)
 {
     public string Plugin => airline.Plugin.Id;
 

@@ -225,7 +225,7 @@ public sealed class AirlineEventsWindow(IPageWindowHost host, TimeProvider clock
         }
         var window = host.Open(new(place.Title, place.Events, place.Rules, place.EventsScript)
         {
-            Plugin = running.Source.Plugin, Answered = status => running.Status = status,
+            Plugin = running.Source.Plugin, Account = place.Account, Answered = status => running.Status = status,
         }, end => Ended(running, end));
         lock (_gate)
         {

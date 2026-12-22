@@ -89,6 +89,7 @@ export function airlineSays(identity: AirlineIdentity | null | undefined): Airli
       case 'signedOut': return says('vAMSYS asks you to sign in, so wayPoint did not switch. Nothing was pressed.', true);
       case 'chooseInWindow': return says('vAMSYS asks which airline. Choose it in the window.', true);
       case 'noAnswer': return says('vAMSYS did not answer, so wayPoint did not switch. Nothing was pressed.');
+      case 'notPressed': return says('wayPoint could not make the press in vAMSYS. Nothing was pressed.', true);
     }
   }
   if (identity?.changed) return says(AIRLINE_CHANGED);

@@ -195,8 +195,8 @@ public sealed class SignInTests
     {
         var plugins = typeof(BuiltIn).Assembly;
         var files = plugins.GetManifestResourceNames().Where(f => f.EndsWith(".js", StringComparison.Ordinal)).Order(StringComparer.Ordinal).ToList();
-        Assert.Equal(["WayPoint.Plugins.SimBrief.planning.js", "WayPoint.Plugins.SimBrief.signIn.js", "WayPoint.Plugins.Vamsys.events.js", "WayPoint.Plugins.Vamsys.list.js", "WayPoint.Plugins.Vamsys.signIn.js", "WayPoint.Plugins.Vatsim.filing.js", "WayPoint.Plugins.Vatsim.signIn.js"], files);
-        // The planning page's, the lists' and the filing form's own presses have their tests: PlanningPluginTests, AirlinePagesTests, and one below.
+        Assert.Equal(["WayPoint.Plugins.SimBrief.planning.js", "WayPoint.Plugins.SimBrief.signIn.js", "WayPoint.Plugins.Vamsys.booking.js", "WayPoint.Plugins.Vamsys.events.js", "WayPoint.Plugins.Vamsys.jumpseat.js", "WayPoint.Plugins.Vamsys.list.js", "WayPoint.Plugins.Vamsys.signIn.js", "WayPoint.Plugins.Vamsys.switch.js", "WayPoint.Plugins.Vatsim.filing.js", "WayPoint.Plugins.Vatsim.signIn.js"], files);
+        // The planning page's, the lists' and the filing form's own presses have their tests: PlanningPluginTests, AirlinePagesTests, AirlinePressScriptTests, and one below.
         foreach (var (site, file) in new[] { SessionSite.SimBrief, SessionSite.Vamsys, SessionSite.Vatsim }.Zip(files.Where(f => f.EndsWith(".signIn.js", StringComparison.Ordinal))))
         {
             using var text = new StreamReader(plugins.GetManifestResourceStream(file)!);
@@ -335,7 +335,7 @@ public sealed class SignInTests
             from ready in Both from signIn in Both from robot in Both from additional in Both from list in Both from text in new string?[] { null, "XEXA" }
             from path in pages.Select(p => new Uri(new("https://airline.example"), p).AbsolutePath).Distinct()
             let json = JsonSerializer.Serialize(new BookingLook(ready, 1, path, signIn, additional, list, [], 0, false, text, null, null, 0, null, null, null, [], null, false, false, 0, [], robot), JsonSerializerOptions.Web)
-            select (json, (Func<Uri, Uri, SessionState?>)((a, _) => BookingSteps.Session(BookingPageScript.Parse(json)!, a))));
+            select (json, (Func<Uri, Uri, SessionState?>)((a, _) => BookingSteps.Session(BookingPageScript.Parse(json)!, a, VamsysPages.Paths))));
     }
 
     /// <summary>A page's answer is read up to a limit; a longer one is neither parsed nor handed to a plugin.</summary>
@@ -519,7 +519,7 @@ public sealed class SignInLookTests : IDisposable
             (SimBriefPlugged.Script, "simbrief-page", PlanPageScript.Source, PlanPageScript.Look(SimBriefAddress.Names)),
             (own.SignIn(SessionSite.Vatsim)!.Script, "vatsim-page", FilingPageScript.Source, FilingPageScript.Look()),
             (own.Filing(VatsimForm.On, new("https://my.vatsim.net/pilots/flightplan"))!.Script, "vatsim-page", FilingPageScript.Source, FilingPageScript.Look()),
-            (own.SignIn(SessionSite.Vamsys)!.Script, "vamsys-page", BookingPageScript.Source, BookingPageScript.LookOnly),
+            (own.SignIn(SessionSite.Vamsys)!.Script, "vamsys-page", BookingPageScript.Source, BookingCommand.LookOnly),
         ];
         var fixtures = Path.Combine(AppContext.BaseDirectory, "fixtures");
         await using var pages = await LocalPages.Start(path => path.Split('/') is [var folder, var file]

@@ -1,4 +1,5 @@
 using WayPoint.Core.Booking;
+using WayPoint.Core.Plugins.Contracts;
 using static WayPoint.Tests.Support;
 
 namespace WayPoint.Tests;
@@ -18,7 +19,7 @@ public sealed class JumpseatStepsTests
 
     internal static readonly JumpseatAsk Ask = new("XEXA", "XEXB", "EXA0000");
 
-    private readonly JumpseatSteps _steps = new(Ask, new BookingLimits());
+    private readonly JumpseatSteps _steps = new(Ask, new BookingLimits(), VamsysPages.Paths);
     private double _now;
 
     /// <summary>The same look for so long; the first thing that follows from it.</summary>

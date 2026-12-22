@@ -38,6 +38,12 @@ public sealed class AirlineListWindow(IPageWindowHost host, TimeProvider clock, 
         public AirlineSwitchSteps? Switching;
         public BookingSite? Asked;
         public Action<AirlineSwitchAt>? Over;
+        /// <summary>Asks the session for the one press, and the press, from before it is asked.</summary>
+        public Func<Task<bool>>? MayPress;
+        public OnePress? Press;
+        public Func<bool>? SwitchedOn;
+        /// <summary>The page has the press, and it has not said itself that it did not make it.</summary>
+        public bool Pressed => Press is { } press ? press.WentToThePage : Switching?.Pressed == true;
         /// <summary>The reading that follows a switch: it keeps what the switch said.</summary>
         public bool AfterSwitch;
     }
@@ -215,7 +221,9 @@ public sealed class AirlineListWindow(IPageWindowHost host, TimeProvider clock, 
     /// page read again, one press on that airline's card and the header after it. Then the flights are read again.
     /// </summary>
     /// <param name="over">Told how it ended, once.</param>
-    public void Switch(BookingSite airline, string id, Action? opening = null, Action<AirlineSwitchAt>? over = null)
+    /// <param name="mayPress">Asked right before the press: a no ends the switch with nothing pressed. Null: nobody stands against it.</param>
+    /// <param name="switchedOn">The pilot's switch for it is on: asked once more as the press goes out, on any thread.</param>
+    public void Switch(BookingSite airline, string id, Action? opening = null, Action<AirlineSwitchAt>? over = null, Func<Task<bool>>? mayPress = null, Func<bool>? switchedOn = null)
     {
         var from = source(airline);
         AirlineCard? card;
@@ -224,7 +232,7 @@ public sealed class AirlineListWindow(IPageWindowHost host, TimeProvider clock, 
             if (_running is { Switching: not null }) return;
             card = _cards?.FirstOrDefault(c => c.Id == id);
         }
-        if (card is null || from?.Place is not { Choice: { } choice } to)
+        if (card is null || from?.Place is not { Choice: { } choice, Switches: { } switches } to)
         {
             over?.Invoke(AirlineSwitchAt.NotListed);
             return;
@@ -250,17 +258,17 @@ public sealed class AirlineListWindow(IPageWindowHost host, TimeProvider clock, 
             if (_running is { } old) CutShort(old);
             running = _running = new(new AirlineListSteps(new BookingLimits(), null), from, null, clock.GetUtcNow())
             {
-                Switching = new(card, to.Flights, choice, new BookingLimits()), Asked = airline, Over = over,
+                Switching = new(card, to.Flights, choice, new BookingLimits()), Asked = airline, Over = over, MayPress = mayPress, SwitchedOn = switchedOn,
             };
             _airline = _airline with { Switch = new(AirlineSwitchAt.Working, card.Name) };
             Bump();
         }
         log?.Invoke("airline switch: working");
         Changed();
-        var window = host.Open(new(to.Title, to.Flights, to.Rules, Picking(to.Script), () =>
+        var window = host.Open(new(switches.Title, to.Flights, to.Rules, switches.Script, () =>
         {
             lock (_gate) running.Shown = false;
-        }) { Plugin = from.Plugin }, end => WindowEnded(running, end));
+        }) { Plugin = from.Plugin, Account = to.Account }, end => WindowEnded(running, end));
         lock (_gate)
         {
             if (_running != running)
@@ -273,9 +281,14 @@ public sealed class AirlineListWindow(IPageWindowHost host, TimeProvider clock, 
         _ = Watch(running);
     }
 
-    /// <summary>The looks of a switch are the plugin's. The one press on the airline's card is still the core's (K23).</summary>
-    internal static string Picking(string script) =>
-        $"function (command) {{ return command.do === 'pick' ? ({BookingPageScript.Source})(command) : ({script})(command); }}";
+    /// <summary>
+    /// Takes back the press of a switch that was asked for. True: it is certain never to be made, and the switch ends with nothing
+    /// pressed. False: no press was asked for, or the page has it.
+    /// </summary>
+    public bool TakeBackSwitch()
+    {
+        lock (_gate) return _running?.Press?.TakeBack() == true;
+    }
 
     private void Open(BookingSite airline, RowKey? flight, string? from, Action? opening, bool choose = false)
     {
@@ -342,7 +355,7 @@ public sealed class AirlineListWindow(IPageWindowHost host, TimeProvider clock, 
         var window = host.Open(new(choose ? PageTitles.ChooseAirline : to.Title, choose ? to.Choice! : to.Flights, to.Rules, to.Script, () =>
         {
             lock (_gate) running.Shown = false;
-        }) { Plugin = running.Source.Plugin }, end => WindowEnded(running, end));
+        }) { Plugin = running.Source.Plugin, Account = to.Account }, end => WindowEnded(running, end));
         lock (_gate)
         {
             if (_running != running)
@@ -410,7 +423,7 @@ public sealed class AirlineListWindow(IPageWindowHost host, TimeProvider clock, 
     private static void End(Running? running)
     {
         if (running is null) return;
-        running.Stop.Cancel();
+        _ = running.Stop.CancelAsync();
         running.Window?.Close();
     }
 
@@ -419,8 +432,8 @@ public sealed class AirlineListWindow(IPageWindowHost host, TimeProvider clock, 
     {
         if (running.Switching is { } switching)
         {
-            // Once pressed, nobody can tell which airline is active.
-            var at = switching.Pressed ? AirlineSwitchAt.NotConfirmed : AirlineSwitchAt.NoAnswer;
+            // Once pressed, nobody can tell which airline is active. Before its press was asked for, none was tried.
+            var at = running.Pressed ? AirlineSwitchAt.NotConfirmed : running.Press is not null ? AirlineSwitchAt.NotPressed : AirlineSwitchAt.NoAnswer;
             _airline = _airline with { Switch = new(at, switching.Name) };
             Bump();
             End(running);
@@ -443,9 +456,9 @@ public sealed class AirlineListWindow(IPageWindowHost host, TimeProvider clock, 
 
     private void WindowEnded(Running running, PageEnd end)
     {
-        if (running.Switching is { } switching)
+        if (running.Switching is not null)
         {
-            SwitchOver(running, switching.Pressed ? AirlineSwitchAt.NotConfirmed : AirlineSwitchAt.NoAnswer);
+            SwitchOver(running, null);
             if (end == PageEnd.Crashed) running.Window?.Close();
             return;
         }
@@ -459,7 +472,7 @@ public sealed class AirlineListWindow(IPageWindowHost host, TimeProvider clock, 
         {
             if (_running != running) return;
             _running = null;
-            running.Stop.Cancel();
+            _ = running.Stop.CancelAsync();
             if (end == PageEnd.Limited) _limit = host.Until(running.To.Flights);
             _ended = end switch { PageEnd.NotAvailable => ListsAt.NoWindow, PageEnd.Limited => ListsAt.Limited, _ => ListsAt.NoAnswer };
             Settle(running, _ended);
@@ -580,12 +593,7 @@ public sealed class AirlineListWindow(IPageWindowHost host, TimeProvider clock, 
     private async Task SwitchLook(Running running, IPageWindow window, AirlineSwitchSteps switching, AirlineLook? look, PageAnswer? first, DateTimeOffset now)
     {
         var next = switching.Look(look, first?.Address, first?.Document ?? 0, now);
-        if (next is SwitchNext.Act act)
-        {
-            log?.Invoke("airline switch: pressed");
-            var answer = await window.AskAsync(act.Command, acts: true, act.Document);
-            next = switching.Acted(answer?.Json is { } said ? BookingPageScript.Done(said) : null);
-        }
+        if (next is SwitchNext.Act act) next = await SwitchPress(running, window, switching, act);
         switch (next)
         {
             case SwitchNext.Go go:
@@ -597,18 +605,46 @@ public sealed class AirlineListWindow(IPageWindowHost host, TimeProvider clock, 
         }
     }
 
+    private async Task<SwitchNext> SwitchPress(Running running, IPageWindow window, AirlineSwitchSteps switching, SwitchNext.Act act)
+    {
+        OnePress form = new(_gate, clock, () => _running == running, () => running.SwitchedOn?.Invoke() != false, () =>
+        {
+            log?.Invoke("airline switch: pressed");
+            return window.AskAsync(act.Command, acts: true, act.Document);
+        });
+        lock (_gate) running.Press = form;
+        if (!form.Yes(running.MayPress is null || await running.MayPress())) return switching.NotMade();
+        await running.Source.SwitchAsync(() => running.SwitchedOn?.Invoke() != false, act.Name, form, running.Stop.Token);
+        if (form.Over() != Went.ToThePage)
+        {
+            // Taken back, or the plugin asked for no press: nothing was pressed, and that is certain.
+            log?.Invoke("airline switch: no press was made");
+            return switching.NotMade();
+        }
+        var clicked = PageSaid.Done(await form.SaidAsync(running.Stop.Token));
+        lock (_gate)
+        {
+            // From here on the steps say whether it was.
+            running.Press = null;
+            return switching.Acted(clicked);
+        }
+    }
+
     /// <summary>
     /// The end of a switch. Pressed, the old airline's flights, aircraft and booking go, and the flights are read again, as they
     /// are when it was the airline already. That reading is the one under way from the moment the switch is over, before anybody
     /// is told: nothing else at the site starts between the two.
     /// </summary>
-    private void SwitchOver(Running running, AirlineSwitchAt at)
+    /// <param name="how">Null: its window went, and whether the page had the press by then says how it ended.</param>
+    private void SwitchOver(Running running, AirlineSwitchAt? how)
     {
-        var again = at is AirlineSwitchAt.Done or AirlineSwitchAt.NotConfirmed or AirlineSwitchAt.Already;
         Running? next = null;
+        AirlineSwitchAt at;
         lock (_gate)
         {
             if (_running != running) return;
+            at = how ?? (running.Pressed ? AirlineSwitchAt.NotConfirmed : AirlineSwitchAt.NoAnswer);
+            var again = at is AirlineSwitchAt.Done or AirlineSwitchAt.NotConfirmed or AirlineSwitchAt.Already;
             _running = null;
             End(running);
             _airline = _airline with { Switch = new(at, running.Switching!.Name) };

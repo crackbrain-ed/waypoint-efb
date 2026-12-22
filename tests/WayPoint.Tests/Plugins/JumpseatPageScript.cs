@@ -1,37 +1,12 @@
 using System.Text.Json;
+using WayPoint.Core.Booking;
 using WayPoint.Core.Pages;
+using WayPoint.Core.Plugins.Contracts;
 
-namespace WayPoint.Core.Booking;
+namespace WayPoint.Tests.Plugins;
 
-/// <summary>What one look at the route list and its jumpseat box said. Texts are for comparison only, never logged or stored.</summary>
-/// <param name="Booking">The menu has View Booking: a booking is open, and vAMSYS offers no jumpseat.</param>
-/// <param name="Buttons">How many buttons read exactly "Jumpseat".</param>
-/// <param name="Box">The jumpseat box is open.</param>
-/// <param name="Known">The box holds the known parts and nothing else.</param>
-/// <param name="At">The first word of its "Current Location".</param>
-/// <param name="Chosen">The first word the picker shows.</param>
-/// <param name="Options">How many airports the picker lists now; <paramref name="Mark"/> changes with them.</param>
-/// <param name="Matches">Those whose first word is the asked code.</param>
-/// <param name="Arrived">The airport of "Successfully jumpseated to".</param>
-/// <param name="Menu">The airport of the menu's "Flights From".</param>
-/// <param name="Same">The page is open at the airline it was asked for: the pilot's username there is the one given. The name itself does not leave the page.</param>
-public sealed record JumpseatLook(bool Ready, double Origin, string Host, string Path, bool SignIn, bool Robot, bool Booking, int Buttons,
-    bool Box, bool Known, string? At, string? Chosen, bool Search, bool Loading, int Options, int Matches, string Mark,
-    IReadOnlyList<string> Messages, string? Arrived, string? Menu, bool Same)
-{
-    /// <summary>The site's security check stands before the page; nothing on it is read.</summary>
-    public static JumpseatLook Checking(Uri address) =>
-        new(true, 0, address.Authority, address.AbsolutePath, false, true, false, 0, false, false, null, null, false, false, 0, 0, "", [], null, null, false);
-
-    /// <summary>vAMSYS's "Virtual Airline Changed" page: the airline was switched elsewhere. Nothing is pressed on it.</summary>
-    public bool Changed { get; init; }
-}
-
-/// <summary>
-/// The only script that jumpseats. It clicks the "Jumpseat" button of the route list, the box's airport picker, the one option
-/// that begins with the asked code and the one Submit, and nothing else. The code comes as data and is compared as a whole.
-/// </summary>
-public static class JumpseatPageScript
+/// <summary>The jumpseat's script and its strict reader as the core had them in 1.0.12, before they were the plugin's: only for the comparison with those.</summary>
+internal static class JumpseatPageScript
 {
     // The words of the real page, as seen on 20 December 2026. The one place to change when they change.
     public const string Source = """
@@ -43,7 +18,7 @@ public static class JumpseatPageScript
           var COST = /\b(costs?|charged?|charges|fees?|prices?|balance|limit(ed|s)?|remaining|per day|points)\b|[$\u20ac\u00a3%]/i;
           var NEVER = /cancel|rebook|pirep|claim|book|create|delete/i;
 
-        """ + PageSigns.Robot + PageSigns.SignIn + PageSigns.Pilot + PageSigns.Changed + """
+        """ + PageSigns.Robot + PageSigns.SignIn + AirlinePageScripts.Pilot + AirlinePageScripts.Changed + """
 
           var tidy = function (text) { return String(text || '').replace(/\s+/g, ' ').trim(); };
           var all = function (root, selector) { return Array.prototype.slice.call(root.querySelectorAll(selector)); };
@@ -222,33 +197,6 @@ public static class JumpseatPageScript
         }
         """;
 
-    public static string Look(JumpseatAsk ask) => JsonSerializer.Serialize(new { @do = "look", icao = ask.Icao, pilot = ask.Pilot });
-
-    /// <summary>An act: it does nothing once the document, the host or the path is another one than was looked at.</summary>
-    public static string Act(string what, JumpseatAsk ask, JumpseatLook seen) =>
-        JsonSerializer.Serialize(new { @do = what, icao = ask.Icao, from = ask.From, pilot = ask.Pilot, origin = seen.Origin, host = seen.Host, path = seen.Path });
-
-    /// <summary>The script says itself that it did not click. Any other answer to a press says nothing sure.</summary>
-    public static bool NotClicked(string json)
-    {
-        try
-        {
-            using var doc = JsonDocument.Parse(json);
-            return doc.RootElement.ValueKind == JsonValueKind.Object && doc.RootElement.TryGetProperty("done", out var d) && d.ValueKind == JsonValueKind.False;
-        }
-        catch (JsonException) { return false; }
-    }
-
-    /// <summary>Why a press was not made: another airline or another airport than asked for, else a page that is not the known one.</summary>
-    public static JumpseatNext.Stop WhyNot(string json, JumpseatAsk ask)
-    {
-        using var doc = JsonDocument.Parse(json);
-        if (doc.RootElement.TryGetProperty("same", out var same) && same.ValueKind == JsonValueKind.False) return new(JumpseatAt.OtherAirline);
-        return doc.RootElement.TryGetProperty("at", out var at) && at.ValueKind == JsonValueKind.String && at.GetString() is { Length: 4 } found && found != ask.From
-            ? new(JumpseatAt.Elsewhere) { Found = found } : new(JumpseatAt.UnknownPage, Show: true);
-    }
-
-    /// <summary>Strict: a wrong shape is null. Texts are cut.</summary>
     public static JumpseatLook? Parse(string json)
     {
         try
@@ -260,7 +208,7 @@ public static class JumpseatPageScript
             return new(Is("ready"), r.GetProperty("origin").GetDouble(), Text("host", 300)!, Text("path", 500)!, Is("signIn"), Is("robot"), Is("booking"),
                 r.GetProperty("buttons").GetInt32(), Is("box"), Is("known"), Text("at"), Text("chosen"), Is("search"), Is("loading"),
                 r.GetProperty("options").GetInt32(), r.GetProperty("matches").GetInt32(), Text("mark", 40)!,
-                r.GetProperty("messages").EnumerateArray().Take(3).Select(m => m.GetString()!).Select(m => m.Length <= 200 ? m : m[..200]).ToList(),
+                [.. r.GetProperty("messages").EnumerateArray().Take(3).Select(m => m.GetString()!).Select(m => m.Length <= 200 ? m : m[..200])],
                 Text("arrived"), Text("menu"), Is("same"))
             {
                 // Optional: an older answer has none.

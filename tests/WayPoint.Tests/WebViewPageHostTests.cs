@@ -608,7 +608,11 @@ public sealed class WebViewPageHostTests : IDisposable
             Assert.Equal("Facebook", EmbeddedSignIn.Refuses(new Uri("https://www.facebook.com/login.php")));
             Assert.Null(EmbeddedSignIn.Refuses(new Uri("https://www.google.com/search?q=x")));
             Assert.Null(EmbeddedSignIn.Refuses(new Uri("https://vamsys.io/login")));
-            Assert.Equal("vAMSYS", EmbeddedSignIn.Site(new Uri("https://vamsys.io/select")));
+            // The airline says its own name: its plugin declares it, and each of its windows carries it.
+            Assert.Equal("vAMSYS", VamsysPages.At(new(new Uri("https://vamsys.io/")))!.Place!.Account);
+            // At an address of the airline's own there is no such name, as before.
+            Assert.Null(VamsysPages.Place.Account);
+            Assert.Equal("airline", EmbeddedSignIn.Site(new Uri("https://airline.example/select")));
             Assert.Equal("VATSIM", EmbeddedSignIn.Site(new Uri("https://my.vatsim.net/")));
             Assert.Contains("Sign in with your VATSIM email and password instead.", EmbeddedSignIn.Page("Google", "VATSIM"));
             Assert.Contains("Back to sign-in", EmbeddedSignIn.Page("Google", "VATSIM"));
