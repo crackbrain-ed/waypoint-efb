@@ -1,10 +1,10 @@
 // Every place of the page and how to get there, with the program that shows it: shared by the responsive check and the
 // check for stacked panels.
 import { spawn } from 'node:child_process';
-import { existsSync, mkdirSync, mkdtempSync, writeFileSync, readFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { createServer } from 'node:net';
 import { tmpdir } from 'node:os';
-import { dirname, join, resolve } from 'node:path';
+import { dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { someApproaches } from '../src/testing/approaches.ts';
 import { ended, gone, sleep } from './edge.mjs';
@@ -18,14 +18,31 @@ const freePort = () => new Promise((ok) => {
   s.listen(0, '127.0.0.1', () => { const { port } = s.address(); s.close(() => ok(port)); });
 });
 
+const DRAWN = ['tokens.css', 'components.css', 'icons.js', 'skylines.js', 'wallpapers', 'fonts'].map((f) => `design-system/${f}`);
+/** The newest of the files a build is made of. The scripts of this folder and the tests are none of them. */
+const newest = (...parts) => parts.flatMap((folder) => statSync(join(root, folder)).isFile() ? [join(root, folder)] : readdirSync(join(root, folder), { recursive: true, withFileTypes: true })
+  .filter((f) => f.isFile() && !/[\\/](node_modules|dist|bin|obj|scripts|testing)([\\/]|$)/.test(f.parentPath) && !/\.(test\.m?[jt]s|md)$/.test(f.name))
+  .map((f) => join(f.parentPath, f.name))).reduce((last, file) => { const at = statSync(file).mtimeMs; return at > last.at ? { at, file } : last; }, { at: 0 });
+/** A check of an older program says nothing of today's: it stops, and names the file that is newer. */
+function current(folder) {
+  for (const [made, ...from] of [
+    ['WayPoint.App.dll', 'src/WayPoint.App'], ['WayPoint.Core.dll', 'src/WayPoint.Core'],
+    ['wwwroot/index.html', 'src/web', ...DRAWN], ['wwwroot/tablet/index.html', 'src/web', ...DRAWN], ['tablet-package/waypoint-toolbar/manifest.json', 'tablet'],
+  ]) {
+    const { at, file } = newest(...from);
+    if (!existsSync(join(folder, made)) || statSync(join(folder, made)).mtimeMs < at) throw new Error(`the built program is older than ${relative(root, file)}: run dotnet.exe build first`);
+  }
+}
+
 /**
  * Starts the built program on the example flight. `settings` is added to the pilot's, `logbook` is full, or empty without one.
- * `dress` changes every recorded snapshot the page is fed, so it shows what the settings ask for.
+ * `dress` changes every recorded snapshot the page is fed, so it shows what the settings ask for. `port` starts it where one ran before.
  */
-export async function startProgram({ exe: named, settings = {}, logbook = 'full', dress = (s) => s } = {}) {
+export async function startProgram({ exe: named, settings = {}, logbook = 'full', dress = (s) => s, port } = {}) {
   dressed = dress;
   const exe = named ?? join(root, 'src', 'WayPoint.App', 'bin', 'x64', 'Debug', 'net10.0-windows', 'win-x64', 'WayPoint.App.exe');
   if (!existsSync(exe)) throw new Error(`${exe} is not there: run dotnet.exe build first`);
+  if (!named) current(dirname(exe));
   const data = mkdtempSync(join(tmpdir(), 'wp-responsive-'));
   // First run done, with example identities only: the places are what is checked, not the wizard.
   mkdirSync(join(data, 'replay'), { recursive: true });
@@ -34,7 +51,7 @@ export async function startProgram({ exe: named, settings = {}, logbook = 'full'
     simBrief: { kind: 'username', value: 'examplepilot' }, vatsim: { value: '1000001' }, airline: { address: 'https://va.example.com' },
     defaults: 1, ...settings,
   }));
-  const port = await freePort();
+  port ??= await freePort();
   const child = spawn(exe, ['--sim', 'fake', '--fixture', join(root, 'tests', 'fixtures', 'example-flight.jsonl'), '--speed', '20',
     '--port', String(port), '--data', data, ...(logbook ? ['--logbook', logbook] : [])],
   { stdio: 'ignore', env: { ...process.env, WAYPOINT_TEST_UNSEEN_WINDOWS: '1' } });
@@ -45,6 +62,7 @@ export async function startProgram({ exe: named, settings = {}, logbook = 'full'
   }
   return {
     url,
+    folder: dirname(exe),
     stop: async () => {
       await ended(child);
       gone(data);
@@ -113,7 +131,7 @@ export const fed = (file, selector, change = (s) => s, answers = {}) => async (p
 // Fly in each scenario, with the directory's names for the example airports.
 const cities = { XEXA: 'Exampleton', XEXB: 'Sampleville', XEXC: 'Testford', XEXD: 'Demo Bay', XEXE: 'Mockham' };
 const directory = { '/api/airports/names': Object.fromEntries(Object.entries(cities).map(([icao, city]) => [icao, { icao, iata: null, name: null, city, country: null }])) };
-const flyAs = (featured, offer = {}) => (s) => ({
+export const flyAs = (featured, offer = {}) => (s) => ({
   ...s,
   setup: { ...s.setup, featured, simbrief: 'saved', vatsim: 'saved', airline: 'saved', makePlan: true },
   sessions: { vatsim: 'signedIn' },
@@ -135,7 +153,7 @@ const found = {
   },
 };
 /** "Book for me in vAMSYS" is on: the airline's lists are read and shown. */
-const listed = (s) => ({ ...s, lists: { version: '1', at: null }, setup: { ...s.setup, bookForMe: true } });
+export const listed = (s) => ({ ...s, lists: { version: '1', at: null }, setup: { ...s.setup, bookForMe: true } });
 /** SimBrief's profiles for two invented types, as the core sends them. */
 const profiles = (type) => ({ ...directory, '/api/simbrief/profiles': type === 'XTWN'
   ? { state: 'ready', remembered: null, saved: [{ id: '9_9', name: 'My twin, heavier seats' }],
@@ -180,12 +198,12 @@ const takenAsk = { ...fixture('snapshots/vatsim-connect.json').flight.asks.find(
 const filed = { copy: [['callsign', 'XMP12'], ['aircraft type', 'XTWN'], ['departure', 'XEXA'], ['off block', '1030'], ['level', 'F350'], ['route', 'EXMPL UT12 SMPLE UM34 DEMOS'], ['destination', 'XEXB']]
   .map(([name, value]) => ({ name, value })) };
 const airlineSays = { ...directory, '/api/airline/': fixture('airline/ready.json') };
-const invented = {
+export const invented = {
   id: '1', name: 'Invented Evening', kind: 'event', points: 2500, start: '2026-01-10T09:00:00Z', end: '2026-01-10T15:00:00Z',
   airports: ['XEXB'], connected: [], networks: ['VATSIM'], flightTime: null, link: null, vatsimRequired: false,
 };
 /** Fly with the airline's lists and its events in this state, and the panel open. */
-const events = (airline, networkAt = 'ready') => then(fed('start-recent.json', '#fly-to', both(flyAs('vamsysVatsim'), listed), { ...airlineSays, '/api/events': {
+export const events = (airline, networkAt = 'ready') => then(fed('start-recent.json', '#fly-to', both(flyAs('vamsysVatsim'), listed), { ...airlineSays, '/api/events': {
   now: '2026-01-10T10:05:00Z', airline, networkAt, networkReadAt: networkAt === 'ready' ? '2026-01-09T22:10:00Z' : null, network: [], atc: {}, places: { XEXA: [-35, -25], XEXB: [-30.5, -17] },
 } }), async (page) => {
   await page.evaluate(`document.querySelector('.fx-events').click()`);
@@ -197,7 +215,7 @@ const keptRoute = (scenario, more = {}) => ({
 });
 const EARLY = 'wayPoint read vAMSYS a moment ago. It can read again at 10:06Z.';
 /** The airline's lists as read, with what is changed in them. */
-const airlineWith = (change) => ({ ...directory, '/api/airline/': { ...fixture('airline/ready.json'), ...change } });
+export const airlineWith = (change) => ({ ...directory, '/api/airline/': { ...fixture('airline/ready.json'), ...change } });
 /** A pilot of several airlines, one with a long name: the pick list and its note stand inside the card, the note under the list. */
 const airlines = { name: 'Example International Virtual Airlines', from: 'select', choices: 2, list: [
   { id: '901', name: 'Example International Virtual Airlines', prefix: 'XEXA', current: true }, { id: '902', name: 'Sample Air', prefix: 'XEXB', current: false }] };
@@ -207,14 +225,26 @@ const noteUnderList = (card, list) => `(() => { const at = (q) => document.query
 const simAt = (icao) => (s) => ({
   ...s, sim: { ...s.sim, state: 'running', flightLoaded: true, mainMenu: false }, offer: { ...s.offer, from: { icao, source: 'sim' } },
 });
+/** The first run at its step `presses` along, with the pilot's values saved. */
+const firstRun = (...presses) => then(fed('start-empty.json', '.wp-wizard', (s) => ({ ...s, setup: { ...s.setup, stored: false } }),
+  { '/api/setup': { ...fixture('setup/vatsim-done.json'), apps: fixture('setup/apps.json').apps }, '/api/history': { state: 'idle', hasId: true, kept: null } }), ...presses.map(tab));
+/** Flows with every kind of line: one that can be swapped, and two whose program is not found. */
+const everyLine = () => {
+  const view = fixture('setup/apps.json');
+  for (const line of Object.values(view.flows).flat()) {
+    if (line.id === 'volanta') line.control = { kind: 'swap', on: true, enabled: true };
+    if (line.id === 'activeSky' || line.id === 'vpilot') line.state = 'missing';
+  }
+  return view;
+};
 /** Its tab has the name of a place in the rail. */
 const settingsLogbook = async (page) => {
   await page.until(press('Logbook', 'main'), 'the tab Logbook', 10000);
-  await page.until(`!!document.querySelector('[aria-label="Backup"] .wp-switch')`, 'the backup card');
+  await page.until(`!!document.querySelector('[aria-label="Backup"] .wp-list-row')`, 'the backup card');
 };
 const damaged = { state: 'damaged', at: '2026-01-09T21:52:00Z', flights: 41 };
 const backups = (notice = null) => ({ on: true, state: 'idle', last: '2026-01-09T21:52:00Z', kept: 10, upgrade: true, notice });
-const both = (...changes) => (s) => changes.reduce((now, change) => change(now), s);
+export const both = (...changes) => (s) => changes.reduce((now, change) => change(now), s);
 const without = (what) => (s) => ({ ...s, setup: { ...s.setup, [what]: 'none' } });
 const pressRow = async (page) => {
   await page.until(`!!document.querySelector('.fx-list [role="radio"]')`, "the airline's flights");
@@ -264,12 +294,19 @@ const booked = (name) => (page) => {
 /** Flows with apps of the pilot's, as the core of a PC and of a phone sends them. */
 const withApps = fed('start-recent.json', 'main h1', flyAs('vamsysVatsim'), { '/api/setup': fixture('setup/apps.json') });
 const onDevice = (view) => ({ ...view, apps: { ...view.apps, canChange: false, groups: view.apps.groups.map((g) => ({ ...g, apps: g.apps.map(({ options, ...a }) => a) })) } });
+/** Opens a line of Flows. In the tablet each has Details, as on a phone. */
 const openLine = (name, word = 'Change') => async (page) => {
-  await page.until(press(`${word} ${name}`), `the line of ${name}`, 10000);
+  await page.until(`${press(`${word} ${name}`)} || ${press(`Details ${name}`)}`, `the line of ${name}`, 10000);
   await page.until(`!!document.querySelector('.wp-flow-step__panel')`, `${name} open`);
   await sleep(300);
 };
 export const views = [
+  // Locked, with two asks waiting; and the first run where it speaks of this PC.
+  ['lock', fed('start-recent.json', '#unlock-pin', (s) => s, { '/api/lock': { locked: true, pinSet: true, waitSeconds: 0, asksWaiting: 2, here: 'pc' } })],
+  ['first-found', firstRun('Set up', 'Continue')],
+  ['first-pin', firstRun('Set up', 'Continue', 'Continue', 'Continue')],
+  ['first-done', firstRun('Set up', 'Continue', 'Continue', 'Continue', 'Continue')],
+  ['fly-app-changed', fed('app-changed-start.json', '.wp-app__banner')],
   ['flight', async () => {}],
   ['flight-tools', async (page) => {
     await page.evaluate(`document.querySelector('.wp-tool-strip')?.click()`);
@@ -333,9 +370,14 @@ export const views = [
   ['flows-row-left', then(fed('start-recent.json', 'main h1', both(flyAs('vamsysVatsim'), (s) => ({ ...s, closing: fixture('snapshots/closing-left-open.json').closing })), { '/api/setup': fixture('setup/apps.json') }),
     place('Flows'), openLine('Active Sky'))],
   ['flows-row-device', then(fed('start-recent.json', 'main h1', flyAs('vamsysVatsim'), { '/api/setup': onDevice(fixture('setup/apps.json')) }), place('Flows'), openLine('Example Tool', 'Details'))],
-  ['flows-foot', then(withApps, place('Flows'), async (page) => { await page.until(`!!document.querySelector('.wp-flow-mains')`, 'the main switches'); })],
+  ['flows-foot', then(withApps, place('Flows'), async (page) => { await page.until(`!!document.querySelector('.wp-flow-mains, .wp-flow-steps--lines ~ .wp-list-row')`, 'the main switches'); })],
+  ['flows-every-line', then(fed('start-recent.json', 'main h1', flyAs('vamsysVatsim'), { '/api/setup': everyLine() }), place('Flows'),
+    async (page) => { await page.until(`!!document.querySelector('.wp-flow-cap')`, 'the lines'); })],
+  ...[['none', { hasKey: false, last4: null, ceiling: 2000, monthUsed: null, left: null, fr24Last30Days: null, usageReadAt: null, source: 'adsblol' }],
+    ['key', { hasKey: true, last4: 'WXYZ', ceiling: 2000, monthUsed: 40, left: 1960, fr24Last30Days: 40, usageReadAt: null, source: 'fr24' }]].map(([name, realWorld]) =>
+    [`flows-fr24-${name}`, then(fed('start-recent.json', 'main h1', flyAs('vamsysVatsim'), { '/api/setup': { ...fixture('setup/apps.json'), realWorld } }), place('Flows'), sheet('Flightradar24 account'))]),
   ['flows-apps', then(withApps, place('Flows'), sheet('Add an app'))],
-  ['flight-record', then(sheet('More'), sheet('Flight record'))],
+  ['flight-record', then(fed('vatsim-cruise.json', '.ol-more'), sheet('More'), sheet('Flight record'))],
   ...['Flights', 'You', 'Aircraft', 'Airports', 'Evenings'].map((t) => [`logbook-${t.toLowerCase()}`, then(place('Logbook'), tab(t))]),
   ['logbook-insights', then(booked('full'), place('Logbook'), tab('Insights'))],
   ['logbook-insights-one', then(booked('one'), place('Logbook'), tab('Insights'))],
@@ -348,16 +390,31 @@ export const views = [
     await sleep(500);
   })],
   ...['Appearance', 'Window', 'Notifications', 'Phone and tablet'].map((t) => [`settings-${t.split(' ')[0].toLowerCase()}`, then(place('Settings'), tab(t))]),
+  // The card "In the sim's tablet": waiting for MSFS to close, added, without a folder, and refused by Windows. In the tablet's version it is a line.
+  ...[['waits', { state: 'adds', wanted: true, unsure: false }], ['added', { state: 'added', wanted: true, unsure: false }],
+    ['nofolder', { state: 'notFound', wanted: false, unsure: false, removing: true }],
+    ['failed', { state: 'failed', wanted: true, unsure: false, reason: 'Access is denied.' }]].map(([name, view]) =>
+    [`settings-sim-tablet-${name}`, then(fed('start-recent.json', 'main h1', (s) => s, { '/api/tablet': view }), place('Settings'), tab('Phone and tablet'))]),
   // The backups: how they stand, and the offer when the flights file can't be read, in Settings and as the line on Fly.
   ['settings-logbook', then(fed('start-recent.json', 'main h1', (s) => s, { '/api/backup': backups() }), place('Settings'), settingsLogbook)],
   ['settings-logbook-damaged', then(fed('start-recent.json', 'main h1', (s) => ({ ...s, backup: damaged }), { '/api/backup': backups(damaged) }), place('Settings'), settingsLogbook)],
   ['fly-backup-damaged', fed('start-recent.json', '.wp-app__banner', both(flyAs('simbriefVatsim'), (s) => ({ ...s, backup: damaged })), directory)],
   // A newer wayPoint: the line on Fly and About, for a higher version and for a newer build of the same one.
   ...[['version', out], ['build', { ...out, version: '1.0.6', build: 3, newBuild: true, inApp: false }]].flatMap(([name, update]) => [
-    [`fly-update-${name}`, fed('start-recent.json', '.wp-app__banner', both(flyAs('simbriefVatsim'), (s) => ({ ...s, update })), directory)],
+    // The tablet's version has no line for it: the PC is what is updated.
+    [`fly-update-${name}`, fed('start-recent.json', '#fly-to', both(flyAs('simbriefVatsim'), (s) => ({ ...s, update })), directory)],
     [`settings-update-${name}`, then(fed('start-recent.json', 'main h1', (s) => ({ ...s, update })), place('Settings'), tab('About'))],
   ]),
   ['settings-pin', then(place('Settings'), tab('Phone and tablet'), tab('Set'))],
+  // With a PIN on, and a phone let in.
+  ['settings-pin-on', then(fed('start-recent.json', 'main h1', (s) => s, {
+    '/api/lock': { locked: false, pinSet: true, waitSeconds: 0, asksWaiting: 0, here: 'pc' }, '/api/settings/pin': { pinSet: true, lockAfterMinutes: 5 },
+    '/api/settings/phone': { on: true, listening: true, pinSet: true, here: 'pc', port: 9318, addresses: [{ address: '192.0.2.10', name: 'Wi-Fi' }], address: '192.0.2.10',
+      url: 'http://192.0.2.10:9318/', firewall: 'open', fix: null, devices: 1, problem: null, cantTell: false },
+  }), place('Settings'), tab('Phone and tablet'))],
+  ['settings-reset', then(place('Settings'), tab('Reset'))],
+  ['flight-key-refused', fed('vatsim-cruise.json', '.wp-flight-header__fix', (s) => ({ ...s, flight: { ...s.flight,
+    twin: { ...fixture('snapshots/twin-taxi-out.json').flight.twin, outcome: 'failed', why: 'badKey', number: null, type: null, offAt: null } } }))],
   // Fly before a flight, and Dispatch with its asks and the apps starting, need states the fake core never reaches: the page is
   // fed a recorded snapshot (tests/fixtures/snapshots) in place of every snapshot.
   // The debrief of the flight just flown, its report not seen as sent and vPilot still connected; and Fly after "Fly on from here".
@@ -528,4 +585,7 @@ export const views = [
   // No plan: every figure that is missing says why, in its own tile.
   ['flight-on-stand-no-plan', fed('on-stand.json', '.wp-vital__flag', (s) => ({ ...s, flight: { ...s.flight, figures: { ...s.flight.figures, offBlocksAt: null, takeOffAt: null, fuelUsedKg: null, touchdown: null } } }))],
 ];
-export const chosen = (only) => views.filter(([name]) => !only || only.some((o) => name === o || name.startsWith(`${o}-`)));
+// Opened by a press that the tablet's version leaves to the PC, and the fields of a report, which is written on the PC.
+const PC_ONLY = ['flows-apps', 'settings-pin', 'report-problem-filled', 'report-problem-removed', 'report-problem-long', 'report-after', 'report-by-hand'];
+/** These places, or all; `tablet`: those its version has. */
+export const chosen = (only, tablet = false) => views.filter(([name]) => (!only || only.some((o) => name === o || name.startsWith(`${o}-`))) && !(tablet && PC_ONLY.includes(name)));

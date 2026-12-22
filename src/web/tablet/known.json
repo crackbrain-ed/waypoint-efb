@@ -1,0 +1,206 @@
+{
+  "about": "What the tablet's browser of 2017 knows. The conversion (convert.mjs) and the check (check.mjs) both read it. Each group says where its names are from: \"seen in the sim\" with the date, or \"likely\" with the reason.",
+  "styles": {
+    "properties": [
+      {
+        "source": "seen in the sim, 22 Dec 2026: the browser test",
+        "names": "display flex-wrap grid-gap position text-overflow stroke-dasharray"
+      },
+      {
+        "source": "likely not known: newer than that browser; it only colours the browser's own controls",
+        "names": "color-scheme"
+      },
+      {
+        "source": "likely: older than that browser (2017); the trial's page did not have it",
+        "names": "border-left-color counter-increment counter-reset grid-column-gap grid-row-gap word-break animation-delay animation-duration animation-fill-mode animation-name background-image background-repeat border-bottom-color border-bottom-left-radius border-bottom-right-radius border-bottom-style border-left-style border-left-width border-right-style border-right-width border-spacing border-top-left-radius border-top-right-radius border-top-style border-top-width clip flex-flow grid-column-end grid-column-start grid-row-end grid-row-start grid-template object-position outline-color outline-style outline-width src stroke-opacity table-layout text-anchor text-indent transition-delay transition-duration transition-property unicode-range will-change"
+      },
+      {
+        "source": "likely: the trial's page had it in the sim on 22 Dec 2026 and looked right as a whole; not looked at one by one",
+        "names": "align-content align-items align-self animation background background-color background-position background-size border border-bottom border-bottom-width border-collapse border-color border-left border-radius border-right border-right-color border-style border-top border-top-color border-width bottom box-shadow box-sizing color content cursor direction fill fill-opacity filter flex flex-basis flex-direction flex-grow flex-shrink font font-family font-size font-style font-variant-caps font-variant-numeric font-weight grid-area grid-auto-columns grid-auto-flow grid-auto-rows grid-column grid-row grid-template-areas grid-template-columns grid-template-rows height isolation justify-content justify-items justify-self left letter-spacing line-height list-style margin margin-bottom margin-left margin-right margin-top max-height max-width min-height min-width object-fit opacity order outline outline-offset overflow overflow-wrap overflow-x overflow-y padding padding-bottom padding-left padding-right padding-top paint-order pointer-events resize right stroke stroke-dashoffset stroke-linecap stroke-linejoin stroke-width text-align text-decoration text-transform top transform transform-box transform-origin transition vector-effect vertical-align visibility white-space width z-index zoom"
+      }
+    ],
+    "prefixed": [
+      {
+        "source": "likely known with -webkit- in front: older than that browser; the trial's page did not have it",
+        "names": "appearance backdrop-filter mask-position mask-repeat mask-size"
+      },
+      {
+        "source": "likely known with -webkit- in front: the trial's page had it in the sim on 22 Dec 2026 and looked right as a whole",
+        "names": "clip-path mask mask-image text-decoration-color text-decoration-line text-decoration-style text-size-adjust user-select"
+      }
+    ],
+    "dropped": [
+      {
+        "source": "likely not known: newer than that browser; no layout depends on it, so the conversion leaves it out",
+        "names": "accent-color -moz-text-size-adjust overscroll-behavior text-decoration-thickness text-underline-offset text-wrap"
+      }
+    ],
+    "functions": [
+      {
+        "source": "seen in the sim, 22 Dec 2026: the browser test",
+        "names": "calc var"
+      },
+      {
+        "source": "likely: older than that browser (2017); the trial's page did not have it",
+        "names": "rgba blur brightness circle ellipse format hsl hsla local matrix polygon rgb saturate steps translate3d translateZ url"
+      },
+      {
+        "source": "likely: the trial's page had it in the sim on 22 Dec 2026 and looked right as a whole; not looked at one by one",
+        "names": "attr cubic-bezier grayscale inset linear-gradient minmax radial-gradient repeat rotate scale scaleX scaleY translate translateX translateY"
+      }
+    ],
+    "units": [
+      {
+        "source": "likely: older than that browser (2017); the trial's page did not have it",
+        "names": "cm dpi mm pt rad vmax vmin"
+      },
+      {
+        "source": "likely: the trial's page had it in the sim on 22 Dec 2026 and looked right as a whole; not looked at one by one",
+        "names": "% ch deg em fr ms px rem s turn vh vw"
+      }
+    ],
+    "pseudo": [
+      {
+        "source": "seen in the sim, 22 Dec 2026: the browser test",
+        "names": "not nth-child"
+      },
+      {
+        "source": "likely: older than that browser (2017); the trial's page did not have it",
+        "names": "focus checked enabled first-of-type last-of-type link nth-last-child placeholder-shown target visited"
+      },
+      {
+        "source": "likely: the trial's page had it in the sim on 22 Dec 2026 and looked right as a whole; not looked at one by one",
+        "names": "active after before disabled empty first-child focus-within hover last-child nth-of-type only-child only-of-type root"
+      }
+    ],
+    "alone": [
+      {
+        "source": "likely not known, or not surely: each stands in a rule of its own, so that it can't take others with it",
+        "names": "autofill backdrop file-selector-button marker modal open placeholder popover-open selection"
+      }
+    ],
+    "media": [
+      {
+        "source": "likely not known: newer than that browser; such a rule never applies, so the tablet is dark until a theme is chosen",
+        "names": "forced-colors prefers-color-scheme prefers-contrast prefers-reduced-motion"
+      },
+      {
+        "source": "likely: older than that browser (2017); the trial's page did not have it",
+        "names": "height orientation width"
+      },
+      {
+        "source": "likely: the trial's page had it in the sim on 22 Dec 2026 and looked right as a whole; not looked at one by one",
+        "names": "hover max-height max-width min-height min-width pointer"
+      }
+    ],
+    "atRules": [
+      {
+        "source": "seen in the sim, 22 Dec 2026: the browser test",
+        "names": "media"
+      },
+      {
+        "source": "likely: the trial's page had it in the sim on 22 Dec 2026 and looked right as a whole; not looked at one by one",
+        "names": "keyframes"
+      },
+      {
+        "source": "likely: older than that browser (2017); the trial's page did not have it",
+        "names": "-webkit-keyframes font-face charset"
+      }
+    ],
+    "never": [
+      {
+        "property": "^display$",
+        "value": "\\b(contents|flow-root|ruby|math)\\b",
+        "source": "likely not known: newer than that browser (2017)"
+      },
+      {
+        "property": "^(grid|--)",
+        "value": "\\b(subgrid|masonry)\\b",
+        "source": "likely not known: newer than that browser (2017)"
+      },
+      {
+        "property": ".",
+        "value": "\\brevert-layer\\b",
+        "source": "likely not known: newer than that browser (2017)"
+      },
+      {
+        "property": "^(align|justify)-",
+        "value": "\\b(safe|unsafe|last)\\b",
+        "source": "likely not known: newer than that browser (2017)"
+      },
+      {
+        "property": "^(animation|--)",
+        "value": "\\binfinite\\b",
+        "source": "likely: known there, but nothing in the tablet moves without end (D6)"
+      }
+    ]
+  },
+  "script": {
+    "globals": [
+      {
+        "source": "seen in the sim, 22 Dec 2026: the browser test",
+        "names": "EventSource Map MessageChannel MutationObserver Promise Proxy Set Symbol WebSocket fetch history localStorage matchMedia"
+      },
+      {
+        "source": "likely: the trial's page ran in the sim with it on 22 Dec 2026 and no error was reported; not tried one by one",
+        "names": "Array Boolean DOMRect Date Error ErrorEvent Event FormData HTMLElement JSON Math NaN Node Number Object Reflect RegExp String TypeError URL WeakMap WeakSet addEventListener btoa clearInterval clearTimeout clipboardData console devicePixelRatio dispatchEvent document encodeURIComponent event getComputedStyle innerHeight isNaN location navigator performance removeEventListener requestAnimationFrame scrollTo scrollX scrollY setInterval setTimeout undefined window"
+      },
+      {
+        "source": "likely: older than that browser (2017), used by the filler and the helper",
+        "names": "CSS Document Element FileReader Function Infinity MediaQueryList MouseEvent RangeError parseFloat"
+      },
+      {
+        "source": "likely: wayPoint sets it itself",
+        "names": "tabletHelper wpAppIcons wpIcons wpSkylines"
+      }
+    ],
+    "lacks": [
+      {
+        "source": "seen in the sim, 22 Dec 2026: the browser test, does not work",
+        "names": ".animate .at .flat .flatMap .showModal Object.fromEntries"
+      },
+      {
+        "source": "likely not known: newer than that browser (2017)",
+        "names": ".checkVisibility .clipboard .findLast .findLastIndex .getAnimations .hasPointerCapture .hidePopover .inert .isWellFormed .matchAll .moveBefore .popover .releasePointerCapture .replaceAll .replaceChildren .scrollTo .setPointerCapture .showPopover .startViewTransition .toReversed .toSorted .toSpliced .toWellFormed .toggleAttribute .togglePopover .trimEnd .trimStart .with Array.fromAsync CSS.escape Map.groupBy Object.groupBy Object.hasOwn Promise.allSettled Promise.any Promise.try Promise.withResolvers"
+      },
+      {
+        "source": "likely not known: newer than that browser; the filler adds it",
+        "names": ".finally"
+      }
+    ],
+    "never": [
+      {
+        "source": "known there, but the tablet opens nothing (S2): a guard doesn't help either",
+        "names": "open"
+      }
+    ],
+    "neverText": [
+      {
+        "source": "known there, but the tablet opens nothing (S2)",
+        "names": "_blank"
+      }
+    ],
+    "exceptions": [
+      {
+        "name": "visualViewport",
+        "uses": 1,
+        "source": "read once, and looked at before it is used"
+      },
+      {
+        "name": ".animate",
+        "uses": 4,
+        "source": "React, for view transitions only, which the page does not use"
+      },
+      {
+        "name": "navigation",
+        "uses": 3,
+        "source": "React, in functions it only gives away where typeof navigation says it is there"
+      },
+      {
+        "name": "AbortSignal",
+        "uses": 1,
+        "source": "React, for listeners on a fragment only, which the page does not use"
+      }
+    ]
+  }
+}

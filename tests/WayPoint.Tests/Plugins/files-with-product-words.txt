@@ -1,10 +1,12 @@
 # The files of the program that name a product today. A task that moves a product takes its files off; no line is added.
+# Two came with the tablet, from dev: PcLinks.cs, the pages it may open in the PC's browser, by name, with their addresses; OpenRoutes.cs, which looks up what such a name leads to.
 src/WayPoint.App/AppOptions.cs
 src/WayPoint.App/AppsService.cs
 src/WayPoint.App/EventsService.cs
 src/WayPoint.App/FakeBookingPages.cs
 src/WayPoint.App/FakeFilingPage.cs
 src/WayPoint.App/HistoryService.cs
+src/WayPoint.App/OpenRoutes.cs
 src/WayPoint.App/Program.cs
 src/WayPoint.App/RealWorldService.cs
 src/WayPoint.App/Services.cs
@@ -163,6 +165,7 @@ src/WayPoint.Core/Setup/FlowLines.cs
 src/WayPoint.Core/Setup/IProgramDetector.cs
 src/WayPoint.Core/Setup/IUrlOpener.cs
 src/WayPoint.Core/Setup/NotificationSettings.cs
+src/WayPoint.Core/Setup/PcLinks.cs
 src/WayPoint.Core/Setup/SettingsStore.cs
 src/WayPoint.Core/Setup/SetupSettings.cs
 src/WayPoint.Core/Setup/Tools.cs

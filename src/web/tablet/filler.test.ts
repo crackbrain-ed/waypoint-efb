@@ -101,7 +101,7 @@ test('the packages are these, each with an exact version that is in the lock fil
   const { dependencies, devDependencies } = JSON.parse(read('package.json'));
   const { packages } = JSON.parse(read('package-lock.json'));
   const all: Record<string, string> = { ...dependencies, ...devDependencies };
-  assert.deepEqual(Object.keys(all).sort(), ['@types/react', '@types/react-dom', '@vitejs/plugin-react', 'jsdom', 'qrcode-generator', 'react', 'react-dom', 'typescript', 'vite']);
+  assert.deepEqual(Object.keys(all).sort(), ['@types/react', '@types/react-dom', '@vitejs/plugin-react', 'jsdom', 'postcss', 'qrcode-generator', 'react', 'react-dom', 'typescript', 'vite']);
   for (const [name, version] of Object.entries(all)) {
     assert.match(version, /^\d+\.\d+\.\d+$/, name);
     assert.equal(packages[`node_modules/${name}`].version, version, name);
@@ -109,7 +109,7 @@ test('the packages are these, each with an exact version that is in the lock fil
 });
 
 test('one build makes both versions and looks at them', () => {
-  assert.equal(JSON.parse(read('package.json')).scripts.build, 'tsc --noEmit && vite build && vite build -c tablet/vite.config.ts && node tablet/built.mjs');
+  assert.equal(JSON.parse(read('package.json')).scripts.build, 'tsc --noEmit && vite build && vite build -c tablet/vite.config.ts && node tablet/built.mjs && node tablet/check.mjs');
   // A build that stopped between the two is not taken for a finished one.
   assert.match(read('../WayPoint.App/WayPoint.App.csproj'), /Outputs="\$\(WebDir\)dist\\index\.html;\$\(WebDir\)dist\\tablet\\index\.html"/);
 });

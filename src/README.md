@@ -97,6 +97,60 @@ The build makes the page twice: today's version in `dist`, and the tablet's vers
 cmd.exe /c "npm run test:tablet"
 ```
 
+The tablet's styles are the page's own, converted in the build by `tablet/convert.mjs`: layers, `:is()`, `:has()`, containers, gaps, `min()` and the rest are written the way that browser knows them, right at every size of the page. What a style can't say there, such as a gap in a flex box or `:has()`, is done by `tablet/helper.js` when the page changes. A rule that can't be converted fails the build with its name. Write it another way, or put the tablet's form of it in `tablet/tablet.css`: under `@instead` with the same selector it takes the place of the page's declarations. An animation without end is left out.
+
+That browser has none of the PC's fonts, so the tablet's version brings its own: the files and their checksums are in `design-system/fonts`. A character of the page's words that the font lacks fails `npm test`.
+
+The build ends with `tablet/check.mjs`. It reads the files that ship for the tablet and fails on script or styles its browser doesn't know: syntax after ES2015 (the filler and the helper: after ES5), and names, properties, functions, units and selectors that are not in `tablet/known.json`. The conversion reads the same file. Each name there says where it is known from: "seen in the sim" with the date, or "likely" with the reason. A name of the script that browser lacks passes only behind a guard: a test that it is there, or a `try` with a `catch`. What the page still uses without one stands under `exceptions` with the reason, and an exception that is no longer needed fails the build too.
+
+The look check draws small pages for each kind of conversion, then the stages and main places, today's and the tablet's version, at 1392 x 814, 700 x 450 and 1824 x 1090. It fails when a named box differs by more than 2 px, or when a pass of the helper takes longer than 20 ms. `--only` works as above; `--pictures <folder>` leaves both versions side by side.
+
+```
+cmd.exe /c "npm run test:tablet-look"
+```
+
+In the tablet the page also does this, all of it behind `__TABLET__`:
+
+- **Put away** (`putAway.ts`). The tablet draws nothing then, but the script lives on. After 3 to 4 seconds without an animation frame the page closes its connection and holds its timers. At the first frame it asks for the lock's state, opens one connection and gets the state anew.
+- **Typing** (`finger.ts`). It tells the frame around it `field` when a text field is entered and `nofield` when it is left, and once as the page loads, in case it was loaded anew with a field open. Nothing else is ever sent.
+- **Titles** (`finger.ts`). A press on something with a `title` tells it, where a mouse would rest on it.
+- **The lock** (`LockScreen.tsx`). With a PIN set it starts locked. The PIN is pressed on the page's own keys, so the sim keeps its keyboard. The token stays in the page's memory: opened again, it asks again.
+- **On the PC** (`PcOnly.tsx`). What belongs to the PC is named with "On the PC." and not offered: reset, the PIN, phones, backups, the Flightradar24 key, which apps start and in which order, updates, pictures of your own and the window. This is the page's doing: the program can't tell the tablet from another page on this PC, and its routes answer both the same.
+
+The finger check walks every place at 1392 x 814: each control is at least `--hit-min` in both directions, each title is told by a press, and nothing moves without end. It also tries whether the page fits at 700 x 450, 1000 x 600 and 1824 x 1090. A control that stays smaller is named in the script with its reason.
+
+```
+cmd.exe /c "npm run test:tablet-finger"
+```
+
+The tablet's version is served at `http://127.0.0.1:9317/tablet/`, to this PC only: the phone's address answers "not found". Its content policy (`WebServer.cs`) lets it load nothing but wayPoint's own files, with no inline script or style, so markup put in as HTML must hold no `style`.
+
+No foreign page opens in the tablet. What is a link in today's page is a press there (`PcLink`): it sends a name, never an address, to `POST /api/pc/open`, and wayPoint opens the page in the PC's browser. The names and hosts are in `PcLinks.cs`. A route that opens a window on the PC has the mark `OpensWindow` and stands in `src/onThePc.ts`; the tablet then asks first, whoever sends the request. A test compares the two lists.
+
+This walks every place, writes down each request and fails on one to another address, on a link out of the page, and on such a press that doesn't ask:
+
+```
+cmd.exe /c "npm run test:tablet-hosts"
+```
+
+The lock check looks on every place for what belongs to the PC, and finds none of it in the tablet's version and all of it in today's. Then it sets a PIN and opens the tablet's version in a frame of another address with cookies off: nothing of the flight before the PIN, and nothing kept behind after it. A new control that belongs to the PC goes into its list.
+
+```
+cmd.exe /c "npm run test:tablet-lock"
+```
+
+The small app that shows this page in the tablet is in `tablet/app`, the panel that shows it from the sim's toolbar in `tablet/panel`, and what both share in `tablet/shared`. `tablet/build.mjs` makes a package of each, with exactly the files `tablet/package-files.json` names, and the build puts them beside the program in `tablet-package`. They go into the sim only by the card **In the sim's tablet**, below. `tablet/panel/waypoint-toolbar.spb` was made once with the sim's SDK; the build stops when it is another file, and `tablet/panel/README.md` says how to make it again. The tablet's own library is in `tablet/vendor`, unchanged, with checksums; the app takes only the parts it needs. `npm test` runs both built scripts on stand-ins for the tablet and the panel. The packages alone:
+
+```
+node tablet/build.mjs <folder> 1.0.0.1
+```
+
+The whole way, at the desk: this check builds both packages for the port it runs on and puts them on stand-ins for the tablet and for a panel of the toolbar. Each has an Edge of its own without the script functions the tablet's browser lacks, and both are open at once on one wayPoint. Both follow the example flight, a field holds the sim's keyboard once and gives it back once, closing one changes nothing in the other, each asks for the PIN itself, and wayPoint stopped and started again is seen without a press. It also compares the packages beside the program with the ones it tried. The program has no switch for this check: Edge lets the stand-ins' address in on its side (`scripts/frame.mjs`).
+
+```
+cmd.exe /c "npm run test:tablet-whole"
+```
+
 `node_modules` belongs to one system. Run npm through Windows as above: an install from WSL replaces the Windows native packages and breaks the `dotnet` build. To repair it, delete `src/web/node_modules` and build again.
 
 ## Run
@@ -216,7 +270,7 @@ The rail holds **Fly**, **Flows**, **Logbook** and **Settings**, all open with a
   **Charts** opens the plan's route in Navigraph Charts, in the browser of the PC or the phone: origin, route and destination, or the two airports when the plan has no route text. It is on the ticket beside **Stop** and, after Dispatch, in the flight's header, until the flight is done. It needs your own Navigraph account, and each press makes a new flight in your Navigraph list, so wayPoint never opens it itself and can't tell whether the route loaded. **Settings**, **Appearance** hides it (`chartsButton`).
 - **Flows.** One flight's steps in the order they happen, each saying whether wayPoint does it, with its switch, its **Account** sheet (SimBrief, vAMSYS, VATSIM) or **Swap** (weather programs, when a second one is found). **Change** on the line of an app or a program opens its own controls there: **Start it**, **When**, **Close after the flight**, and for one you added **Start options** and **Take off every flow**. **Add an app** only adds one. **Start my apps and MSFS** and **Close my apps when MSFS closes** stand at the foot.
 - **Logbook.** The Logbook and Insights, above.
-- **Settings.** Three tabs: **Look** (wallpaper), **Window** (keep on top, keep the PC awake), **Phone and tablet**.
+- **Settings.** Three tabs: **Look** (wallpaper), **Window** (keep on top, keep the PC awake), **Phone and tablet**, with the card that puts wayPoint into MSFS's own tablet.
 
 Start my tools and MSFS, Close my tools when MSFS closes, wayPoint handles Pegasus and Submit the report for me are on from the start. A settings file written by an older wayPoint gets them switched on once; what you switch off after that stays off. **Book for me** of an older settings file is read as off, and there is no switch for it.
 
@@ -716,6 +770,8 @@ One switch, **Open wayPoint on my phone or tablet** (Settings › Phone and tabl
 - **A refused turn-on** (no PIN, an address the PC no longer has, a port in use) changes nothing and says why, with the fix where there is one.
 - **iPhone and iPad.** An app added to the Home Screen keeps its own cookies: the PIN is entered once more there. Copy is hidden where the browser doesn't give a page the clipboard (plain http on a phone); the address stays selectable. HTTPS is not offered.
 - **A phone with the page open counts as a seen screen**, so vPilot's and Pegasus' countdowns run and can be stopped from it; it is never the PC's window.
+
+**In the sim's tablet**, a card on the same page of Settings and on the PC's window only, adds wayPoint to the tablet and the toolbar of MSFS 2024. **Add to the tablet** puts the folders `waypoint-efb-tablet` and `waypoint-toolbar` into the sim's Community folder; **Remove** takes both out. Nothing is written there before the first press. The press is kept in the settings (`simTablet`) for this PC only: `simTabletPc` holds a short hash of the PC's name, and in settings copied from another PC neither the press nor the chosen folder counts. While MSFS runs, or can't be told to be closed, it waits and looks again every 5 seconds until it is done. A newer package comes only with a newer wayPoint, so the next look is at the next start, and it goes in without a question (`TabletService.cs`, `TabletPackage.cs`). When the sim's own settings name no Community folder, **Choose the folder** asks for it in Windows' window; the choice is kept (`communityFolder`), and no path is ever taken from a request. After a failure wayPoint waits for **Try again** or its next start. On the fake flight the card works and nothing is written. The program can't take the folders out when it is uninstalled: use **Remove** first.
 
 The QR code is drawn by the page with the MIT-licensed `qrcode-generator`. The home-screen icons are made by `node src/web/scripts/icons.mjs`.
 

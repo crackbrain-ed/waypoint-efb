@@ -13,6 +13,12 @@ public interface IPlanHandOver
     /// <summary>Nobody waits for the plan any more.</summary>
     void Stop() { }
 
+    /// <summary>
+    /// The press is the pilot's now, and the window stays. True: one was asked for and is not made, also when the flight said yes
+    /// to it. False: none was asked for, or it was handed to the page already.
+    /// </summary>
+    bool TakeBack() => false;
+
     /// <summary>A job is running.</summary>
     bool Busy => false;
 }
