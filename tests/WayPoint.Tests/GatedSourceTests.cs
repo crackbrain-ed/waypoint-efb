@@ -48,6 +48,26 @@ public sealed class GatedSourceTests
     }
 
     [Fact]
+    public async Task A_wait_counts_from_the_time_read_before_it_and_one_without_an_end_never_ends()
+    {
+        var stand = TimeSpan.FromMilliseconds(50);
+        var clock = new StandingClock(TimeProvider.System, [stand]);
+        Assert.Equal(DateTimeOffset.UnixEpoch, clock.GetUtcNow());
+        TaskCompletionSource at = new(), past = new(), never = new();
+        // Held up between the reading and the wait, as a replay is on a busy PC.
+        Thread.Sleep(20);
+        using var first = clock.CreateTimer(_ => at.TrySetResult(), null, stand, Timeout.InfiniteTimeSpan);
+        using var second = clock.CreateTimer(_ => past.TrySetResult(), null, stand + TimeSpan.FromMilliseconds(1), Timeout.InfiniteTimeSpan);
+        using var third = clock.CreateTimer(_ => never.TrySetResult(), null, Timeout.InfiniteTimeSpan, Timeout.InfiniteTimeSpan);
+        await at.Task.WaitAsync(TimeSpan.FromSeconds(10));
+        await Task.Delay(100);
+        Assert.False(past.Task.IsCompleted, "a wait past the stand ended while the clock stood");
+        clock.GoOn();
+        await past.Task.WaitAsync(TimeSpan.FromSeconds(10));
+        Assert.False(never.Task.IsCompleted);
+    }
+
+    [Fact]
     public async Task What_never_comes_fails_with_its_name_and_the_sim_is_not_silent_meanwhile()
     {
         var source = new GatedSource(40, stands: [20]);

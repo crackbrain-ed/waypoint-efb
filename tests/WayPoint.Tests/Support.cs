@@ -242,7 +242,7 @@ internal sealed class GatedSource(double speed, FixtureFlight? flight = null, Ti
     }
 
     private readonly TaskCompletionSource _released = new(TaskCreationOptions.RunContinuationsAsynchronously);
-    private readonly StandingClock _time = new(real ?? TimeProvider.System, (stands ?? []).Select(s => TimeSpan.FromSeconds((s - from) / speed)));
+    private readonly StandingClock _time = new(real ?? TimeProvider.System, (stands ?? []).Select(s => new TimeSpan((long)Math.Ceiling((s - from) / speed * TimeSpan.TicksPerSecond))));
     private ReplaySimSource? _replay;
     private TimeProvider? _clock;
 
@@ -272,13 +272,36 @@ internal sealed class StandingClock(TimeProvider real, IEnumerable<TimeSpan> sta
     private readonly object _gate = new();
     private readonly Queue<TimeSpan> _stands = new(stands);
     private readonly List<Wait> _waiting = [];
+    /// <summary>
+    /// What this thread read last. A replay reads the time and then asks for its wait: counted from that reading, the wait ends where
+    /// the replay meant it to, however long the thread was held up in between, and the sample due at the stand itself still comes.
+    /// </summary>
+    private readonly ThreadLocal<TimeSpan?> _read = new();
     private long? _began;
     private TimeSpan _stood;
 
-    private TimeSpan Unheld => real.GetElapsedTime(_began ??= real.GetTimestamp()) - _stood;
+    /// <summary>The first reading is the start exactly, so at a stand the time is the stand's.</summary>
+    private TimeSpan Unheld
+    {
+        get
+        {
+            if (_began is { } began) return real.GetElapsedTime(began) - _stood;
+            _began = real.GetTimestamp();
+            return TimeSpan.Zero;
+        }
+    }
+
     private TimeSpan Passed => Unheld is var passed && _stands.TryPeek(out var stand) && passed > stand ? stand : passed;
 
-    public override DateTimeOffset GetUtcNow() { lock (_gate) return DateTimeOffset.UnixEpoch + Passed; }
+    public override DateTimeOffset GetUtcNow()
+    {
+        lock (_gate)
+        {
+            var passed = Passed;
+            _read.Value = passed;
+            return DateTimeOffset.UnixEpoch + passed;
+        }
+    }
 
     public void GoOn()
     {
@@ -295,10 +318,11 @@ internal sealed class StandingClock(TimeProvider real, IEnumerable<TimeSpan> sta
 
     public override ITimer CreateTimer(TimerCallback callback, object? state, TimeSpan dueTime, TimeSpan period)
     {
-        if (dueTime < TimeSpan.Zero || period != Timeout.InfiniteTimeSpan) throw new NotSupportedException("Only single waits, as a replay's.");
+        var never = dueTime == Timeout.InfiniteTimeSpan;
+        if ((dueTime < TimeSpan.Zero && !never) || period != Timeout.InfiniteTimeSpan) throw new NotSupportedException("Only single waits, as a replay's.");
         lock (_gate)
         {
-            var wait = new Wait(this, callback, state, Passed + dueTime);
+            var wait = new Wait(this, callback, state, never ? TimeSpan.MaxValue : (_read.Value ?? Passed) + dueTime);
             wait.Begin();
             return wait;
         }
@@ -311,6 +335,8 @@ internal sealed class StandingClock(TimeProvider real, IEnumerable<TimeSpan> sta
         /// <summary>Called in the clock's gate.</summary>
         public void Begin()
         {
+            // A flight that ends closed waits for ever.
+            if (due == TimeSpan.MaxValue) return;
             if (clock._stands.TryPeek(out var stand) && due > stand) clock._waiting.Add(this);
             else _timer = clock.Real.CreateTimer(callback, state, due > clock.Passed ? due - clock.Passed : TimeSpan.Zero, Timeout.InfiniteTimeSpan);
         }
