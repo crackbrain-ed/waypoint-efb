@@ -433,7 +433,7 @@ public sealed class AirlineListWindow(IPageWindowHost host, TimeProvider clock, 
         if (running.Switching is { } switching)
         {
             // Once pressed, nobody can tell which airline is active.
-            var at = running.Pressed ? AirlineSwitchAt.NotConfirmed : AirlineSwitchAt.NoAnswer;
+            var at = running.Pressed ? AirlineSwitchAt.NotConfirmed : AirlineSwitchAt.NotPressed;
             _airline = _airline with { Switch = new(at, switching.Name) };
             Bump();
             End(running);
@@ -458,7 +458,7 @@ public sealed class AirlineListWindow(IPageWindowHost host, TimeProvider clock, 
     {
         if (running.Switching is not null)
         {
-            SwitchOver(running, running.Pressed ? AirlineSwitchAt.NotConfirmed : AirlineSwitchAt.NoAnswer);
+            SwitchOver(running, null);
             if (end == PageEnd.Crashed) running.Window?.Close();
             return;
         }
@@ -635,13 +635,16 @@ public sealed class AirlineListWindow(IPageWindowHost host, TimeProvider clock, 
     /// are when it was the airline already. That reading is the one under way from the moment the switch is over, before anybody
     /// is told: nothing else at the site starts between the two.
     /// </summary>
-    private void SwitchOver(Running running, AirlineSwitchAt at)
+    /// <param name="how">Null: its window went, and whether the page had the press by then says how it ended.</param>
+    private void SwitchOver(Running running, AirlineSwitchAt? how)
     {
-        var again = at is AirlineSwitchAt.Done or AirlineSwitchAt.NotConfirmed or AirlineSwitchAt.Already;
         Running? next = null;
+        AirlineSwitchAt at;
         lock (_gate)
         {
             if (_running != running) return;
+            at = how ?? (running.Pressed ? AirlineSwitchAt.NotConfirmed : AirlineSwitchAt.NoAnswer);
+            var again = at is AirlineSwitchAt.Done or AirlineSwitchAt.NotConfirmed or AirlineSwitchAt.Already;
             _running = null;
             End(running);
             _airline = _airline with { Switch = new(at, running.Switching!.Name) };

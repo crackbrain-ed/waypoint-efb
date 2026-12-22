@@ -138,6 +138,6 @@ public sealed class PlanMaking
         var (type, airframe) = (Shown(PlanningValue.AircraftType), sent.Any(f => f.Airframe));
         var flight = new PlanningHandOver(from, to, airframe ? null : type, Shown(PlanningValue.Registration), airframe ? type : null, Shown(PlanningValue.Callsign),
             Shown(PlanningValue.AirlineCode), Shown(PlanningValue.FlightNumber), Shown(PlanningValue.DepartsHour), Shown(PlanningValue.DepartsMinute), Shown(PlanningValue.Tag));
-        return new PluginActions(action => action == Capability.MakePlan && allowed()).DoAsync<IMakesPlans>(_roles, (p, stop) => p.MakeAsync(flight, form, stop), ct);
+        return new PluginActions(action => action == Capability.MakePlan && allowed()).DoAsync<IMakesPlans>(_roles, (p, stop) => p.MakeAsync(flight, form, stop), ct, onAPage: true);
     }
 }

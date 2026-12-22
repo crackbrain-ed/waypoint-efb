@@ -51,6 +51,7 @@ export function jumpseatSays(view: JumpseatView, here: string | null, airline: s
     bookingOpen: { words: 'You have a booking open in vAMSYS, so it offers no jumpseat. Finish that flight first, then press Read vAMSYS again.', presses: [read, look] },
     noButton: { words: `vAMSYS shows no Jumpseat button. ${airline} may not offer jumpseats.`, presses: [read, look] },
     unknownPage: { words: "wayPoint doesn't know this page of vAMSYS, so it pressed nothing. Jumpseat in the window yourself, then press Read vAMSYS again.", presses: [read] },
+    notPressed: { words: 'wayPoint could not make the press in vAMSYS. Nothing was pressed.', presses: [again, look] },
     notLoaded: { words: 'vAMSYS did not answer, so wayPoint pressed nothing.', presses: [again] },
     notSaved: { words: "wayPoint can't save right now, so it pressed nothing.", presses: [again] },
     limited: { words: '', as: view.says, presses: jumpseat },

@@ -269,6 +269,7 @@ const states: Record<JumpseatAt, [words: string, presses: string[]]> = {
   bookingOpen: ['You have a booking open in vAMSYS, so it offers no jumpseat. Finish that flight first, then press Read vAMSYS again.', ['Read vAMSYS again', 'Look at vAMSYS']],
   noButton: ['vAMSYS shows no Jumpseat button. Example Air may not offer jumpseats.', ['Read vAMSYS again', 'Look at vAMSYS']],
   unknownPage: ["wayPoint doesn't know this page of vAMSYS, so it pressed nothing. Jumpseat in the window yourself, then press Read vAMSYS again.", ['Read vAMSYS again']],
+  notPressed: ['wayPoint could not make the press in vAMSYS. Nothing was pressed.', ['Try again', 'Look at vAMSYS']],
   notLoaded: ['vAMSYS did not answer, so wayPoint pressed nothing.', ['Try again']],
   notSaved: ["wayPoint can't save right now, so it pressed nothing.", ['Try again']],
   limited: ['wayPoint has asked vAMSYS as often as it may for now. Try again at 10:20Z.', []],

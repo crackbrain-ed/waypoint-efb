@@ -11,7 +11,7 @@ public sealed partial class SessionWorker
     /// <summary>The flight being booked in the window and the airline host it was started for.</summary>
     private (string FlightId, string Host, bool ByHand)? _bookingJob;
     /// <summary>What the flight said yes to, until the page has its press or the job is over.</summary>
-    private (string FlightId, BookingValues Values)? _bookingYes;
+    private (string FlightId, BookingValues Values, string Site)? _bookingYes;
 
     /// <summary>On the session's channel. False when the window is not to be used: the browser is, as before.</summary>
     private bool Book(FlightSession session, string id, Uri fallback, DateTimeOffset now)
@@ -104,8 +104,16 @@ public sealed partial class SessionWorker
             // Allowed and not made yet, and it is not the flight's booking any more. A yes still to be asked for is judged when it is.
             if (_bookingYes is not { } yes || _session.BookingOff(yes.FlightId, yes.Values) is not { } why) return;
             _bookingYes = null;
-            if (window.TakeBack()) _session.BookingTakenBack(yes.FlightId, why, _source.Clock.GetUtcNow());
+            if (!window.TakeBack()) return;
+            plans.Outside?.GiveBack(yes.Site);
+            _session.BookingTakenBack(yes.FlightId, why, _source.Clock.GetUtcNow());
             return;
+        }
+        // Allowed and not made: certain only while the window can still take it back, so before it goes.
+        if (_bookingYes is { } allowed && window.TakeBack())
+        {
+            plans.Outside?.GiveBack(allowed.Site);
+            _session.BookingNotMade(allowed.FlightId, _source.Clock.GetUtcNow());
         }
         (_bookingJob, _bookingYes) = (null, null);
         window.Stop();
@@ -136,6 +144,8 @@ public sealed partial class SessionWorker
 
         public void Step(BookingStep step) => worker._work.Writer.TryWrite((s, now) =>
         {
+            // The press never went to the page, so it was no turn.
+            if (step is { At: BookingAt.NotPressed, NoPart: true } && worker._bookingYes is { } yes && yes.FlightId == id) worker._plans?.Outside?.GiveBack(yes.Site);
             s.Booking(id, step, now);
             // The booking is there already: one read for its plan, so a matching one carries the flight on.
             if (step.At == BookingAt.AlreadyBooked && s.BookingStepOf(id) is { At: BookingAt.AlreadyBooked }) worker.ReadAfterBooking(id);
@@ -156,7 +166,7 @@ public sealed partial class SessionWorker
                     }
                     if (s.Site.Books is not { } its || !s.MayBook(id, Site, read, now)) return false;
                     calls?.Take(its.Site);
-                    worker._bookingYes = (id, read);
+                    worker._bookingYes = (id, read, its.Site);
                     return true;
                 });
             }

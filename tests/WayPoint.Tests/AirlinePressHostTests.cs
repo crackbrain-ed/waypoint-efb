@@ -20,6 +20,8 @@ public sealed class AirlinePressHostTests
     private static StoredFlight? Flight(FlightSession s) => (StoredFlight?)typeof(FlightSession).GetField("_flight", Any)!.GetValue(s);
     private static Task<bool> Change(Host host, Action<StoredFlight> change) => host.Command((s, _) => { change(Flight(s)!); return true; });
 
+    private static Core.Outside.OutsideCalls Limits(TimeProvider clock) => new(null, clock, _ => { }, OutsideLimits.Sites);
+
     private sealed class HeldBooking(IBookingJobTold inner, HeldYes yes) : IBookingJobTold
     {
         public void Step(BookingStep step) => inner.Step(step);
@@ -46,7 +48,8 @@ public sealed class AirlinePressHostTests
         {
             var b = new Booking();
             b.Pages.Says = address => Form(address);
-            b.Host = await Host.Start(new PumpedSource(), pages: b.Pages, booksForMe: true, windows: b.Pages.Clock);
+            b.Host = await Host.Start(new PumpedSource(), pages: b.Pages, booksForMe: true, windows: b.Pages.Clock,
+                outside: Limits(b.Pages.Clock));
             await b.Host.SetUp();
             await b.Host.Setup("airline", new { value = "airline.example" });
             await b.Pages.ForgetChecks(b.Host);
@@ -77,6 +80,7 @@ public sealed class AirlinePressHostTests
         }
 
         public Task<BookingRecord?> Record() => Host.Command((s, _) => Flight(s)!.State.Booking);
+        public Core.Outside.OutsideHold? BookingHold => Plans(Host).Outside!.Until(OutsideSite.VamsysBooking);
         public Task<BookingAt?> At() => Host.Command((s, _) => s.BookingStepOf(Id)?.At);
 
         public async Task Looks(int count)
@@ -135,6 +139,7 @@ public sealed class AirlinePressHostTests
         Assert.Equal((0, said), (b.Presses, await b.At()));
         var record = (await b.Record())!;
         Assert.Equal((null, true), (record.PressedAt, record.RetryAt is not null));
+        Assert.Null(b.BookingHold);
     }
 
     /// <summary>An earlier press may have booked. Taking back a later one says nothing of the first.</summary>
@@ -153,7 +158,7 @@ public sealed class AirlinePressHostTests
         Assert.NotNull((await b.Record())!.PressedAt);
     }
 
-    /// <summary>Point 3, for the ask and the pilot's switch, with the page at the form: the window goes, and it can't be told that nothing was booked.</summary>
+    /// <summary>Point 3, for the ask and the pilot's switch, with the page at the form: the window goes with the press still in hand, so it is certain that nothing was booked, and that is what is written down.</summary>
     [Theory]
     [InlineData("notNow")]
     [InlineData("switch")]
@@ -168,7 +173,23 @@ public sealed class AirlinePressHostTests
         await b.Yes.GoOn();
         await b.Looks(10);
         Assert.Equal(0, b.Presses);
+        var record = (await b.Record())!;
+        Assert.Equal((null, true), (record.PressedAt, record.RetryAt is not null));
+        // Nothing went out, so no turn was used.
+        Assert.Null(b.BookingHold);
+    }
+
+    /// <summary>Once the page has the press nothing takes it back: the record and the turn stay.</summary>
+    [Fact]
+    public async Task A_booking_ended_after_its_press_stays_pressed()
+    {
+        await using var b = await Booking.Open();
+        await b.Yes.GoOn();
+        Assert.Equal(1, b.Presses);
+        await b.Host.Setup("airline/window", new { on = false });
+        await b.Host.Command((_, _) => true);
         Assert.NotNull((await b.Record())!.PressedAt);
+        Assert.NotNull(b.BookingHold);
     }
 
     /// <summary>Risk 3, X37 and X32: the number of the booking stays between the window and the flight's own file.</summary>
@@ -192,7 +213,8 @@ public sealed class AirlinePressHostTests
 
     private static async Task<(JumpseatRoutesTests.Airline Airline, HeldYes Yes)> Jumpseat()
     {
-        var a = await JumpseatRoutesTests.Airline.Open();
+        var limits = new ManualClock();
+        var a = await JumpseatRoutesTests.Airline.Open(outside: Limits(limits));
         await a.Begin();
         var window = Plans(a.Host).Jumpseat!;
         var yes = new HeldYes();
@@ -217,6 +239,8 @@ public sealed class AirlinePressHostTests
         await a.Host.Command((s, _) => { if (flies) Fly(s); return true; });
         await yes.GoOn();
         Assert.Equal(flies ? 0 : 1, a.Submits);
+        // Two real presses stay 2 minutes apart; one that never went out is no press.
+        Assert.Equal(!flies, Plans(a.Host).Outside!.Until(OutsideSite.VamsysJumpseat) is not null);
         if (!flies) return;
         Assert.Equal("", a.File);
         Assert.True(a.Windows.Single().Closed);
@@ -258,6 +282,6 @@ public sealed class AirlinePressHostTests
         await yes.GoOn();
         Assert.Equal(goes == "nothing" ? 1 : 0, JumpseatRoutesTests.Airline.Count(window, "pick!"));
         // Without a press it is not said that one may have been made.
-        if (goes == "flight") Assert.Equal(AirlineSwitchAt.NoAnswer, lists.View.Airline!.Switch!.At);
+        if (goes == "flight") Assert.Equal(AirlineSwitchAt.NotPressed, lists.View.Airline!.Switch!.At);
     }
 }

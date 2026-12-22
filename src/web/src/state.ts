@@ -255,7 +255,7 @@ export interface PlanRead {
   at: string | null;
   /** What is known about the plan the aircraft gets. Left out while there is nothing to say. */
   status?: { state: 'current' | 'otherFlight' | 'any2GsxOther' | 'cantTell'; line: string };
-  latest: { requestId: string; madeAt: string; from: string; to: string; verdict: 'tonights' | 'differs' | 'notTonights' | 'notAirline' | 'cancelled' } | null;
+  latest: { requestId: string; madeAt: string; from: string; to: string; verdict: 'tonights' | 'differs' | 'notTonights' | 'notAirline' | 'cantTell' | 'cancelled' } | null;
 }
 
 export type SessionState = 'checking' | 'signedIn' | 'signedOut' | 'cantTell';
@@ -478,7 +478,7 @@ export interface AirlineChoice { id: string; name: string; prefix: string; curre
 /** Why the airline page could not be read: then there is no list, never a part of one. */
 export type AirlinesWhy = 'noCards' | 'badCard' | 'noPick' | 'notShown';
 export type AirlineSwitchAt = 'working' | 'done' | 'already' | 'bookingOpen' | 'bookingUnknown' | 'notListed' | 'unreadable' | 'notConfirmed'
-  | 'signedOut' | 'chooseInWindow' | 'noAnswer';
+  | 'signedOut' | 'chooseInWindow' | 'noAnswer' | 'notPressed';
 /**
  * The airline the pilot flies for, as vAMSYS showed it; `name` null is "can't tell". `list` absent: the airlines can't be told,
  * `why` says why when it is known. `switch`: the last switch, through the reading that follows it. `changed`: the airline was
@@ -499,7 +499,7 @@ export interface AirlineLists {
 
 /** The jumpseat in vAMSYS (WayPoint.Core/Booking/JumpseatSteps.cs). */
 export type JumpseatAt = 'working' | 'signedOut' | 'chooseAirline' | 'robotCheck' | 'reading' | 'noAnswer' | 'done' | 'notDone' | 'refused'
-  | 'unknown' | 'noAirport' | 'alreadyThere' | 'notOffered' | 'several' | 'bookingOpen' | 'noButton' | 'unknownPage' | 'notLoaded' | 'notSaved'
+  | 'unknown' | 'noAirport' | 'alreadyThere' | 'notOffered' | 'several' | 'bookingOpen' | 'noButton' | 'unknownPage' | 'notPressed' | 'notLoaded' | 'notSaved'
   | 'limited' | 'noWindow' | 'otherAirline' | 'openedAnew' | 'elsewhere';
 /** `says` is the limit's words, where vAMSYS has the pilot or vAMSYS's own message: text only. Before `until` wayPoint's own limit lets none out. */
 export interface JumpseatView { at: JumpseatAt; icao: string; says?: string; until?: string }

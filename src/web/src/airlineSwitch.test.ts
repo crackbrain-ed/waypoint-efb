@@ -113,6 +113,8 @@ test('a switch says how it went: a booking open, can not tell, not confirmed, no
   assert.equal(switched('bookingOpen'), 'You have an open booking in vAMSYS. wayPoint does not switch airlines while one is open.');
   assert.equal(switched('bookingUnknown'), "wayPoint can't tell whether a booking is open in vAMSYS, so it did not switch.");
   assert.equal(switched('notConfirmed'), "wayPoint pressed Sample Air, but vAMSYS did not confirm it. wayPoint can't tell which airline is active. Read again.");
+  assert.equal(switched('notPressed'), 'wayPoint could not make the press in vAMSYS. Nothing was pressed.');
+  assert.equal(airlineSays({ ...two().airline!, switch: { at: 'notPressed', name: 'Sample Air' } }).window, true);
   assert.equal(switched('notListed'), 'vAMSYS no longer lists Sample Air as it was shown. Nothing was pressed.');
   const list = two().airline!.list!.map((c) => ({ ...c, current: false }));
   assert.equal(airlineSays({ ...two().airline!, name: null, list }).words, "wayPoint can't tell which of your airlines is active.");

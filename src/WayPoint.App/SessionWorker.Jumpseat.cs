@@ -70,6 +70,7 @@ public sealed partial class SessionWorker
         var settings = _plans!.Setup.Settings;
         if (_pressed is not null && (another || !AirlinePages.Automatic(settings)) && _plans.Jumpseat?.StopUnpressed() == true)
         {
+            GiveJumpseatTurnBack();
             DropPress();
             Say(_session, null);
             return;
@@ -126,8 +127,15 @@ public sealed partial class SessionWorker
             && string.Equals(plans.Setup.Settings.Airline!.Host, host, StringComparison.OrdinalIgnoreCase)) return;
         _jumpseatYes = null;
         if (_pressed is null || !window.StopUnpressed()) return;
+        GiveJumpseatTurnBack();
         DropPress();
         Say(_session, null);
+    }
+
+    /// <summary>Its press was allowed and never went to the page.</summary>
+    private void GiveJumpseatTurnBack()
+    {
+        if (_session.Site.JumpseatSite is { } moves) _plans?.Outside?.GiveBack(moves);
     }
 
     private static JumpseatView Limited(string icao, OutsideHold held) => new(JumpseatAt.Limited, icao) { Says = held.Words, Until = held.At };
@@ -165,7 +173,8 @@ public sealed partial class SessionWorker
         var icao = ask.Icao;
         if (!over.Pressed)
         {
-            // The script said itself that it did not click.
+            if (over.At == JumpseatAt.NotPressed) GiveJumpseatTurnBack();
+            // The script said itself that it did not click, or never got the press.
             if (_pressed?.Icao == icao) DropPress();
             Say(session, over.At == JumpseatAt.Working ? null : new(over.At, icao)
             {
