@@ -17,6 +17,7 @@ public sealed class PlanMakingSessionTests : IDisposable
         public void Step(MakingStep step) { }
         public Task<bool> MayPressAsync() => Task.FromResult(false);
         public bool SwitchedOn => false;
+        public void NotPressed() { }
         public void BriefingSeen() { }
         public void NoWindow() { }
         public void NoPage() { }
@@ -108,6 +109,9 @@ public sealed class PlanMakingSessionTests : IDisposable
         Assert.False(_session.MayPress(id, At(1)));
         Assert.Equal("wayPoint can't save right now, so it did not press. Press Look at the form, then Generate Flight there.", Ask().Line);
         Assert.False(_session.MayPress(id, At(30)));
+        // It did not press, and nothing says that it did.
+        _session.Making(id, new(MakingAt.Closed));
+        Assert.EndsWith("if the plan is made.", Ask().Line);
     }
 
     [Fact]
@@ -155,10 +159,13 @@ public sealed class PlanMakingSessionTests : IDisposable
         for (var t = 7; t < 17; t++) _session.Handle(new SimSampled(At(t), Ground(10, true, lon: -25 + t * 1e-5)));
         _session.Shutdown(At(20));
         Reopen();
-        Assert.Equal((id, PressedOnce), (_session.FlightId, Ask().Line));
+        // The file has the press before it is made: whether it went out is not known any more.
+        Assert.Equal((id, MayHavePressed), (_session.FlightId, Ask().Line));
     }
 
     private const string PressedOnce = "The plan may already be in SimBrief: look there first and make it there if it is missing, then press I've generated it. wayPoint pressed Generate Flight once for this Dispatch and does not press again.";
+
+    private const string MayHavePressed = "The plan may already be in SimBrief: look there first and make it there if it is missing, then press I've generated it. wayPoint may have pressed Generate Flight for this Dispatch and does not press again.";
 
     /// <summary>A flight stored by 1.0.12 between its press and its plan: its row in the file is all there is.</summary>
     [Fact]
@@ -168,11 +175,16 @@ public sealed class PlanMakingSessionTests : IDisposable
         AskView Made() => restored.Asks().Single(a => a.Id == "makePlan");
         Assert.StartsWith("Press Fill in SimBrief", Made().Line);
         restored.Restore(null, [new EventRow(1, At(1), EventKind.PlanPressed, """{"at":"2026-01-10T09:00:01+00:00"}""", 0)]);
-        Assert.Equal((PressedOnce, null), (Made().Line, Made().Open));
+        Assert.Equal((MayHavePressed, null), (Made().Line, Made().Open));
         // A look that found nothing does not make it "not made".
         restored.PageOpened();
         restored.Read(new PlanAnswer.NotFound(), At(100));
-        Assert.EndsWith("wayPoint pressed Generate Flight once for this Dispatch and does not press again: look in SimBrief before you make another.", Made().Line);
+        Assert.EndsWith("wayPoint may have pressed Generate Flight for this Dispatch and does not press again: look in SimBrief before you make another.", Made().Line);
+        // Its page opened again.
+        restored.Making = new(MakingAt.Pressed);
+        Assert.Equal("wayPoint may have pressed Generate Flight and waits for SimBrief's plan. Nothing to press.", Made().Line);
+        restored.Making = new(MakingAt.Closed);
+        Assert.Equal("SimBrief's page is closed. Press Open SimBrief again to go on, or I've generated it if the plan is made. wayPoint may have pressed Generate Flight for this Dispatch and does not press again.", Made().Line);
         // Its plugin is not there at all.
         var alone = new PlanFlow("f1", new(Tools.SimBriefOffline, "XEXA", "XEXB", At(0)), []);
         alone.Restore(null, [new EventRow(1, At(1), EventKind.PlanPressed, "{}", 0)]);

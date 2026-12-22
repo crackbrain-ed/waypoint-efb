@@ -9,8 +9,10 @@ public sealed partial class FlightSession
 {
     /// <summary>The step of the window's job and whose it is. In memory only, and it survives the flight being held anew.</summary>
     private (string FlightId, MakingStep Step)? _making;
-    /// <summary>The flight whose one press was taken back before it went to the page: it is the pilot's from then on.</summary>
+    /// <summary>The flight whose one press never went to the page, taken back or for any other reason: it is the pilot's from then on.</summary>
     private string? _pressGivenBack;
+    /// <summary>The flight whose press was allowed in this run. Of one that is only in the file nobody knows whether it went out.</summary>
+    private string? _pressedInThisRun;
 
     /// <summary>
     /// Whether this flight still wants its plan made in the window. The flight id is compared and not the generation:
@@ -38,15 +40,15 @@ public sealed partial class FlightSession
         return new(id, making.AddressOf(sent), sent, plan.Pressed && !givenBack, told, Settings.MakePlan && !givenBack) { On = making };
     }
 
-    /// <summary>The window's form still holds this flight: everything it was filled in with, judged again.</summary>
+    /// <summary>The window's form still holds this flight: what it was filled in with, judged again.</summary>
     public bool StillPlans(PlanJob job) =>
         WindowWanted(job.FlightId) && _plan is { } plan && _flight is { } flight && _planner.Making is { } making && making.Plugin == job.On.Plugin
-        && making.Sent(ValuesOf(flight), plan.StaticId, flight.State.Pick?.Airframe).SequenceEqual(job.Fields);
+        && PlanMaking.StillHolds(job.Fields, making.Sent(ValuesOf(flight), plan.StaticId, flight.State.Pick?.Airframe));
 
     /// <summary>The one press is in the file: made, or allowed and still to go to the page.</summary>
     public bool PlanPressed(string id) => _plan is { Pressed: true } plan && plan.FlightId == id;
 
-    /// <summary>The press was allowed and is not made: it was taken back before it went to the page. It is not allowed a second time.</summary>
+    /// <summary>The press was allowed and is not made: it never went to the page, known for certain. It is not allowed a second time.</summary>
     public void PressGivenBack(string id)
     {
         if (PlanPressed(id)) _pressGivenBack = id;
@@ -74,7 +76,9 @@ public sealed partial class FlightSession
             return false;
         }
         Apply(plan.Press(now), now);
+        _pressedInThisRun = id;
         if (!_recorder.Failed) return true;
+        PressGivenBack(id);
         Making(id, new(MakingAt.NotRecorded));
         return false;
     }

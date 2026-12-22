@@ -158,6 +158,9 @@ public sealed partial class SessionWorker
             catch (OperationCanceledException) { return false; }
         }
 
+        // Also of a job that was stopped: its yes was the flight's only one.
+        public void NotPressed() => worker.Post(s => s.PressGivenBack(id));
+
         public void BriefingSeen() => worker.Post(s =>
         {
             s.Making(id, new(MakingAt.Reading));

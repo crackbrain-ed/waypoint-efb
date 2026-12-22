@@ -40,7 +40,8 @@ public class PlanFieldsTests
         foreach (var values in all)
             foreach (var airframe in new[] { null, "1000_2000" })
             {
-                Assert.Equal(SimBriefAddress.Sent(values, "wp_1", airframe), SimBriefPlugged.Making.Sent(values, "wp_1", airframe));
+                // Whose word a value is was not kept by the old one; it goes to no page.
+                Assert.Equal(SimBriefAddress.Sent(values, "wp_1", airframe), SimBriefPlugged.Making.Sent(values, "wp_1", airframe).Select(f => f with { Source = null }));
                 Assert.Equal(SimBriefAddress.Prefill(values, "wp_1", airframe).AbsoluteUri, SimBriefPlugged.Prefill(values, "wp_1", airframe).AbsoluteUri);
             }
         Assert.Equal(SimBriefAddress.StaticId("0e8a8522-d191-4760-9d0a-123456789abc"), PlanTag.Of("0e8a8522-d191-4760-9d0a-123456789abc"));

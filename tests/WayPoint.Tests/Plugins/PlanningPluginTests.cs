@@ -53,7 +53,7 @@ public sealed class PlanningPluginTests
     private sealed class Told : IPlanJobTold
     {
         public readonly List<MakingStep> Steps = [];
-        public int Asked, NoWindows, NoPages, Briefings;
+        public int Asked, NoWindows, NoPages, Briefings, NotMade;
         public bool Switch = true;
         public Action? Asking;
         public readonly TaskCompletionSource WasAsked = new(TaskCreationOptions.RunContinuationsAsynchronously);
@@ -67,6 +67,7 @@ public sealed class PlanningPluginTests
             Asking?.Invoke();
             return Task.FromResult(true);
         }
+        public void NotPressed() => NotMade++;
         public void BriefingSeen() => Briefings++;
         public void NoWindow() => NoWindows++;
         public void NoPage() => NoPages++;
@@ -196,7 +197,7 @@ public sealed class PlanningPluginTests
         var desk = new Desk(plugin);
         desk.Make("one");
         await desk.Looks(60);
-        Assert.Equal((clicks, 1, 1), (desk.Clicks, desk.Told.Asked, plugin.Asked));
+        Assert.Equal((clicks, 1, 1, 1 - clicks), (desk.Clicks, desk.Told.Asked, plugin.Asked, desk.Told.NotMade));
         Assert.Equal(clicks, desk.Pages.Window.Commands.Count(c => c == "press!"));
         // It is told as used, so nothing invites a second press of wayPoint's.
         if (clicks == 0) Assert.Equal(MakingAt.NoAnswer, desk.Told.At);
@@ -290,6 +291,20 @@ public sealed class PlanningPluginTests
         wait.SetResult();
         await look.WaitAsync(TimeSpan.FromSeconds(30));
         Assert.Equal((0, false, said), (desk.Clicks, desk.Window.Busy, desk.Told.Steps.Count));
+    }
+
+    /// <summary>The window goes, or the press is taken back, while the flight says yes: the plugin is not asked, and the flight hears that nothing went out.</summary>
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task A_yes_that_comes_too_late_for_the_window_is_told_as_not_pressed(bool takenBack)
+    {
+        var plugin = new Makes("one");
+        var desk = new Desk(plugin);
+        desk.Told.Asking = () => { if (takenBack) desk.Window.TakeBack(); else desk.Window.Stop(); };
+        desk.Make("one");
+        await desk.Looks(20);
+        Assert.Equal((0, 0, 1, 1), (desk.Clicks, plugin.Asked, desk.Told.Asked, desk.Told.NotMade));
     }
 
     /// <summary>The form is settled by when the page was read, not by how long the plugin took over it.</summary>
@@ -398,15 +413,21 @@ public sealed class PlanningPluginTests
         public string Id = "";
         public ScriptedWindow Window = null!;
 
-        public static async Task<Held> Start()
+        private readonly PumpedSource _sim = new();
+        private bool _simRuns;
+
+        /// <param name="flight">What Start is pressed with; the example on VATSIM without it.</param>
+        /// <param name="sim">What the sim has loaded by then.</param>
+        public static async Task<Held> Start(object? flight = null, Loaded? sim = null)
         {
             var held = new Held();
             held.Plugin.Does = async (flight, form, _) => { held._there.TrySetResult(); await held._wait.Task; return await held.Plugin.Press(flight, form, default); };
-            held.Host = await Host.Start(new PumpedSource(), pages: held.Pages, plugins: InPlaceOfSimBrief(() => held.Plugin), windows: held.Pages.Clock);
+            held.Host = await Host.Start(held._sim, pages: held.Pages, plugins: InPlaceOfSimBrief(() => held.Plugin), windows: held.Pages.Clock);
             await VatsimRouteTests.SetUp(held.Host);
             await held.Host.Setup("simbrief/make", new { on = true });
             await held.Pages.ForgetChecks(held.Host);
-            held.Id = (await held.Host.Ok("/api/flights", VatsimRouteTests.OnVatsim)).GetProperty("flight").GetProperty("id").GetString()!;
+            if (sim is not null) await held.Sim(sim);
+            held.Id = (await held.Host.Ok("/api/flights", flight ?? VatsimRouteTests.OnVatsim)).GetProperty("flight").GetProperty("id").GetString()!;
             held.Window = Assert.Single(held.Pages.Windows);
             return held;
         }
@@ -441,6 +462,39 @@ public sealed class PlanningPluginTests
         {
             var ask = (await Host.State()).GetProperty("flight").GetProperty("asks").EnumerateArray().Single(a => a.GetProperty("id").GetString() == "makePlan");
             return (ask.GetProperty("line").GetString(), ask.TryGetProperty("open", out var open) ? open.GetString() : null);
+        }
+
+        /// <summary>One sample of the sim's, standing still.</summary>
+        public async Task Sim(Loaded has)
+        {
+            var sink = await _sim.Sink;
+            _sim.Hand.Advance(TimeSpan.FromSeconds(1));
+            var at = _sim.Hand.GetUtcNow();
+            if (!_simRuns)
+            {
+                sink.TryWrite(new Core.Sim.SimConnected(at, "MSFS 2024"));
+                sink.TryWrite(new Core.Sim.SimRunning(at, true));
+                _simRuns = true;
+            }
+            sink.TryWrite(new Core.Sim.SimSampled(at, Support.Ground() with
+            {
+                AtcModel = "ATCCOM.AC_MODEL_XTWN.0.text", AtcType = "EXAMPLE", AtcId = has.Registration, AtcAirline = has.Airline, AtcFlightNumber = has.Number,
+            }));
+            await Host.SampleIn(at);
+        }
+
+        /// <summary>The flight without what was picked on Start, so that the sim's values are its own; its form is filled in anew with them. No Start of the program's leaves it out.</summary>
+        public async Task Unpicked()
+        {
+            await Host.Command((s, _) =>
+            {
+                const System.Reflection.BindingFlags any = System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic;
+                ((Core.Recording.StoredFlight)typeof(FlightSession).GetField("_flight", any)!.GetValue(s)!).State.Pick = null;
+                typeof(FlightSession).GetMethod("SyncValues", any)!.Invoke(s, null);
+                return true;
+            });
+            await Host.Ok($"/api/flights/{Id}/plan/open");
+            Window = Pages.Window;
         }
 
         /// <summary>One value of the flight becomes another, as a piece of the session's work. No route of the program does it while a flight is open.</summary>
@@ -542,6 +596,113 @@ public sealed class PlanningPluginTests
         if (what == "browser") Assert.StartsWith("SimBrief is open in your browser", (await held.Ask()).Line);
     }
 
+    /// <summary>What the sim says of the aircraft loaded in it.</summary>
+    private sealed record Loaded(string? Registration, string? Airline, string? Number);
+
+    private static readonly Loaded X = new("X-EXMP", "XMP", "123"), Y = new("Y-OTHR", "ABC", "9"), Nothing = new("", "", "");
+    private static readonly object NoCallsign = new { scenario = "simbriefVatsim", from = "XEXA", to = "XEXB", registration = "X-EXMP", aircraftType = "XTWN", callsign = "", departureTime = "11:00" };
+
+    /// <summary>The pilot changed nothing: a value the form went without is there now, or one of the sim's is not said for a moment.</summary>
+    [Theory]
+    [InlineData("the picked aircraft loads", false)]
+    [InlineData("the picked aircraft loads", true)]
+    [InlineData("one sample without a number", false)]
+    [InlineData("one sample without a number", true)]
+    [InlineData("one sample without anything", false)]
+    [InlineData("one sample without anything", true)]
+    [InlineData("no pick, one sample without a registration", false)]
+    [InlineData("no pick, one sample without a registration", true)]
+    [InlineData("no pick, one sample without a registration, and it is back", true)]
+    public async Task What_the_sim_adds_or_leaves_out_does_not_take_the_press_back(string what, bool afterTheYes)
+    {
+        var loads = what == "the picked aircraft loads";
+        await using var held = await Held.Start(NoCallsign, loads ? Y : X);
+        if (what.StartsWith("no pick")) await held.Unpicked();
+        // The form is one that this would change.
+        Assert.Equal(!loads, held.Window.Address.Query.Contains("callsign=XMP123"));
+        if (afterTheYes) await held.AtThePlugin();
+        await held.Sim(loads ? X : what.EndsWith("number") ? X with { Number = "" } : what.EndsWith("anything") ? Nothing : X with { Registration = "" });
+        if (what.EndsWith("back")) await held.Sim(X);
+        Assert.False(held.Window.Closed);
+        if (!afterTheYes) await held.AtThePlugin();
+        await held.LetGo();
+        Assert.Equal((1, 1, false), (held.Window.Clicks, held.Plugin.Asked, held.Window.Closed));
+        Assert.StartsWith("wayPoint pressed Generate Flight and waits", (await held.Ask()).Line);
+    }
+
+    [Theory]
+    [InlineData("another number", false)]
+    [InlineData("another number", true)]
+    [InlineData("no pick, another registration", false)]
+    [InlineData("no pick, another registration", true)]
+    [InlineData("no pick, another registration after a sample without one", true)]
+    public async Task What_the_sim_says_otherwise_than_the_form_takes_the_press_back(string what, bool afterTheYes)
+    {
+        await using var held = await Held.Start(NoCallsign, X);
+        if (what.StartsWith("no pick")) await held.Unpicked();
+        Assert.Contains("reg=X-EXMP", held.Window.Address.Query);
+        if (afterTheYes) await held.AtThePlugin();
+        if (what.EndsWith("without one")) await held.Sim(X with { Registration = "" });
+        Assert.False(held.Window.Closed);
+        await held.Sim(what == "another number" ? X with { Number = "124" } : X with { Registration = "Y-OTHR" });
+        if (afterTheYes) await held.LetGo();
+        else await held.Looks(40);
+        Assert.Equal((0, afterTheYes ? 1 : 0, true), (held.Window.Clicks, held.Plugin.Asked, held.Window.Closed));
+        Assert.StartsWith("This flight or your SimBrief ID changed", (await held.Ask()).Line);
+    }
+
+    [Theory]
+    [InlineData(null, null, null, null, true)]
+    [InlineData("XMP1", ValueSource.Sim, "XMP1", ValueSource.Sim, true)]
+    [InlineData("XMP1", ValueSource.Sim, "XMP1", ValueSource.Pilot, true)]
+    [InlineData(null, null, "XMP1", ValueSource.Sim, true)]
+    [InlineData(null, null, "XMP1", ValueSource.Pilot, false)]
+    [InlineData(null, null, "XMP1", ValueSource.Booking, false)]
+    [InlineData("XMP1", ValueSource.Sim, null, null, true)]
+    [InlineData("XMP1", ValueSource.Pilot, null, null, false)]
+    [InlineData("XMP1", ValueSource.Booking, null, null, false)]
+    [InlineData("XMP1", ValueSource.Sim, "XMP2", ValueSource.Sim, false)]
+    [InlineData("XMP1", ValueSource.Pilot, "XMP2", ValueSource.Sim, false)]
+    public void A_form_holds_the_flight_unless_a_value_is_another_or_the_pilot_or_the_booking_changed_it(string? was, ValueSource? wasBy, string? now, ValueSource? nowBy, bool holds)
+    {
+        static IReadOnlyList<PlanField> Sent(string? value, ValueSource? by) => SimBriefPlugged.Making.Sent(Flown with { Callsign = new(value, by, value is null ? "notRead" : null) }, "wp_1");
+        Assert.Equal(holds, PlanMaking.StillHolds(Sent(was, wasBy), Sent(now, nowBy)));
+    }
+
+    /// <summary>The yes is in the file and the page got no press: known for certain, so nothing says that wayPoint pressed.</summary>
+    [Theory]
+    [InlineData("too late")]
+    [InlineData("throws")]
+    [InlineData("can't tell")]
+    [InlineData("locked away")]
+    [InlineData("closed")]
+    public async Task A_press_that_never_went_to_the_page_is_not_said_to_be_made(string what)
+    {
+        await using var held = await Held.Start();
+        if (what == "throws") held.Plugin.Does = (_, _, _) => throw new InvalidOperationException();
+        if (what == "can't tell") held.Plugin.Does = (_, _, _) => Task.FromResult(Answer.CantTell<ActState>("no"));
+        if (what is "throws" or "can't tell") await held.Looks(20);
+        else await held.AtThePlugin();
+        if (what == "too late") held.Pages.Clock.Advance(PlanWindow.YesLasts + TimeSpan.FromSeconds(1));
+        if (what == "locked away") held.Pages.MayShow = () => false;
+        if (what != "closed")
+        {
+            await held.LetGo();
+            held.Pages.MayShow = () => true;
+            await held.Looks(2);
+            Assert.Equal("SimBrief has not answered in time. Press Look at SimBrief: make the plan there if it is missing, then press I've generated it.", (await held.Ask()).Line);
+        }
+        held.Window.Request.Hidden!();
+        await held.LetGo();
+        Assert.Equal((0, 1), (held.Window.Clicks, held.Plugin.Asked));
+        Assert.Equal("SimBrief's page is closed. Press Open SimBrief again to go on, or I've generated it if the plan is made.", (await held.Ask()).Line);
+        // The one yes is used all the same: the press is the pilot's.
+        await held.Host.Ok($"/api/flights/{held.Id}/plan/open");
+        await held.Looks(40);
+        Assert.Equal((0, 1), (held.Pages.Windows.Sum(w => w.Clicks), held.Plugin.Asked));
+        Assert.StartsWith("SimBrief is filled in. Press Generate it in SimBrief", (await held.Ask()).Line);
+    }
+
     [Fact]
     public async Task A_yes_whose_flight_stays_as_it_was_goes_out_once()
     {
@@ -594,6 +755,10 @@ public sealed class PlanningPluginTests
         Assert.StartsWith("The plan may already be in SimBrief: look there first", (await held.Ask()).Line);
         Assert.Empty(held.Host.Opener.Opened);
         Assert.Single(held.Pages.Windows);
+        // The page's "Open SimBrief again" opens it, on the pilot's press alone.
+        await held.Host.Ok($"/api/flights/{held.Id}/plan/open");
+        Assert.Single(held.Host.Opener.Opened);
+        Assert.Equal(1, held.Window.Clicks);
     }
 
     // Risk 1, X16: the flight's values run as script in the page.

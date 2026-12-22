@@ -1,4 +1,5 @@
 using WayPoint.Core.Plugins.Contracts;
+using WayPoint.Core.Session;
 
 namespace WayPoint.Core.Plans;
 
@@ -7,6 +8,9 @@ public sealed record PlanField(string Name, string Label, string Sent, PlanningV
 {
     /// <summary>The type's field holds the pilot's airframe instead.</summary>
     public bool Airframe { get; init; }
+
+    /// <summary>Whose word the value is; null for wayPoint's own id.</summary>
+    public ValueSource? Source { get; init; }
 
     /// <summary>Whether what the page shows is what was sent.</summary>
     public bool Matches(string shown) => Holds switch

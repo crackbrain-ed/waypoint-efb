@@ -33,6 +33,8 @@ public interface IPlanJobTold
     void Step(MakingStep step);
     /// <summary>True only after the press is in the file.</summary>
     Task<bool> MayPressAsync();
+    /// <summary>It said yes, and nothing went to the page. Told only where that is certain.</summary>
+    void NotPressed();
     /// <summary>The pilot's switch, as it is now: asked again when the press goes to the plugin and to the page.</summary>
     bool SwitchedOn { get; }
     void BriefingSeen();

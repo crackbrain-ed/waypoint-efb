@@ -232,12 +232,15 @@ public sealed class PlanWindow(IPageWindowHost host, TimeProvider clock, Func<Pl
     {
         // The flight records the press before the click, and says no once it no longer wants the plan.
         lock (_gate) (running.Asking, running.TakenBack) = (true, false);
-        var may = await running.Job.Told.MayPressAsync();
+        var told = running.Job.Told;
+        var yes = await told.MayPressAsync();
+        var may = yes;
         lock (_gate)
         {
             may &= !running.TakenBack;
             if (!may) running.Asking = false;
         }
+        if (yes && (!may || !Current(running))) told.NotPressed();
         if (!may)
         {
             Refused();
@@ -251,6 +254,7 @@ public sealed class PlanWindow(IPageWindowHost host, TimeProvider clock, Func<Pl
         // Given up with its window, or a fault of the core's own: what went to the page is told below.
         catch (Exception) { }
         var went = form.Over();
+        if (went != Went.ToThePage) told.NotPressed();
         if (!Current(running)) return;
         if (went == Went.TakenBack) Refused();
         else if (went == Went.Nowhere && !job.Told.SwitchedOn)

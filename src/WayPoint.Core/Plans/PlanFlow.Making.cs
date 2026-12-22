@@ -8,8 +8,11 @@ public sealed partial class PlanFlow
     /// <summary>The one press of this Start is used.</summary>
     public bool Pressed { get; private set; }
 
-    /// <summary>That press was taken back before it went to the page: nothing was pressed. Known in the run it was taken back in only.</summary>
+    /// <summary>That press never went to the page: nothing was pressed. Known in the run it was allowed in only.</summary>
     public bool GivenBack { get; set; }
+
+    /// <summary>It was allowed in this run, and what came of it is known here. One that is only in the file may have been pressed or not.</summary>
+    public bool PressedInThisRun { get; set; }
 
     /// <summary>The button was pressed, as far as wayPoint can tell: a plan may be there.</summary>
     private bool PressMade => Pressed && !GivenBack;
@@ -23,7 +26,7 @@ public sealed partial class PlanFlow
     public PlanEffects Press(DateTimeOffset now)
     {
         List<PlanEvent> events = [];
-        Pressed = true;
+        Pressed = PressedInThisRun = true;
         Add(events, now, EventKind.PlanPressed, new { at = now });
         return new(events);
     }
@@ -69,10 +72,13 @@ public sealed partial class PlanFlow
     private string PressedWords(string line)
     {
         if (_read == "checking" && NoPlanWindow) return line;
-        var once = $"wayPoint pressed {_planner.Making?.Button ?? "it"} once for this Dispatch and does not press again";
+        var button = _planner.Making?.Button ?? "it";
+        var once = PressedInThisRun ? $"wayPoint pressed {button} once for this Dispatch and does not press again" : MayHavePressed(button);
         return NotThere && NoPlanWindow ? $"{line} {once}: look in {_planner.Planner} before you make another."
             : $"The plan may already be in {_planner.Planner}: look there first and make it there if it is missing, then press I've generated it. {once}.";
     }
+
+    private static string MayHavePressed(string button) => $"wayPoint may have pressed {button} for this Dispatch and does not press again";
 
     private (string Title, string Line) MakingWords(bool open, string title, string line)
     {
@@ -84,7 +90,7 @@ public sealed partial class PlanFlow
         {
             MakingAt.Working => $"wayPoint fills in {planner}'s form, checks it and presses {button} once. Nothing to press.",
             MakingAt.Yours => $"{planner} is filled in. Press {GenerateWords}, then {button} there; wayPoint reads the plan after that.",
-            MakingAt.Pressed => $"wayPoint pressed {button} and waits for {planner}'s plan. Nothing to press.",
+            MakingAt.Pressed => $"wayPoint {(PressedInThisRun ? "" : "may have ")}pressed {button} and waits for {planner}'s plan. Nothing to press.",
             MakingAt.SignedOut => $"You are not signed in to {planner}. Press {MakingSignInWords}: wayPoint goes on by itself after that.",
             MakingAt.RobotCheck => $"{planner} asks for a security check. Press {CheckWords}: wayPoint goes on by itself after that.",
             MakingAt.Differs => $"{step.Label} is {Or(step.Shown)} on {planner}'s page, and wayPoint sent {Or(step.Sent)}. Press {FormWords}, correct it, then press {button} there.",
@@ -102,7 +108,7 @@ public sealed partial class PlanFlow
             _ => line,
         };
         if (PressMade && step.At is not (MakingAt.Working or MakingAt.Yours or MakingAt.Pressed or MakingAt.Reading or MakingAt.NotRecorded))
-            line += " wayPoint pressed it once for this Dispatch and does not press again.";
+            line += PressedInThisRun ? " wayPoint pressed it once for this Dispatch and does not press again." : $" {MayHavePressed(button ?? "it")}.";
         return (title, line);
 
         static string Or(string? value) => string.IsNullOrEmpty(value) ? "empty" : value;

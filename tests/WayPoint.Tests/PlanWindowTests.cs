@@ -200,6 +200,7 @@ public class PlanWindowTests
             Asking?.Invoke();
             return Task.FromResult(May);
         }
+        public void NotPressed() { }
         public void BriefingSeen() => Briefings++;
         public void NoWindow() => NoWindows++;
         public void NoPage() => NoWindows++;

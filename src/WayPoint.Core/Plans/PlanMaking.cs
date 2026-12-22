@@ -68,24 +68,32 @@ public sealed class PlanMaking
         // Hour and minute go together or not at all.
         DateTimeOffset? off = values.DepartureTime.Value is { } time && DateTimeOffset.TryParse(time, CultureInfo.InvariantCulture,
             DateTimeStyles.AssumeUniversal | DateTimeStyles.AdjustToUniversal, out var at) ? at : null;
-        return [.. _page.Fields.Select(f => Of(f.Holds) is (var label, { } sent)
-            ? new PlanField(f.Name, label, sent, f.Holds) { Airframe = f.Holds == PlanningValue.AircraftType && airframe is not null } : null).OfType<PlanField>()];
+        return [.. _page.Fields.Select(f => Of(f.Holds) is (var label, { } sent, var source)
+            ? new PlanField(f.Name, label, sent, f.Holds) { Airframe = f.Holds == PlanningValue.AircraftType && airframe is not null, Source = source } : null).OfType<PlanField>()];
 
-        (string Label, string? Sent) Of(PlanningValue holds) => holds switch
+        (string Label, string? Sent, ValueSource? Source) Of(PlanningValue holds) => holds switch
         {
-            PlanningValue.From => ("From", values.Departure.Value),
-            PlanningValue.To => ("To", values.Destination.Value),
-            PlanningValue.AircraftType => ("Type", airframe ?? values.AircraftType.Value),
-            PlanningValue.Registration => ("Reg", values.Registration.Value),
-            PlanningValue.AirlineCode => ("Airline", values.Airline.Value),
-            PlanningValue.FlightNumber => ("Flight number", values.FlightNumber.Value),
-            PlanningValue.Callsign => ("Callsign", values.Callsign.Value),
-            PlanningValue.DepartsHour => ("Off blocks hour", off?.Hour.ToString("00", CultureInfo.InvariantCulture)),
-            PlanningValue.DepartsMinute => ("Off blocks minute", off?.Minute.ToString("00", CultureInfo.InvariantCulture)),
-            PlanningValue.Tag => ("wayPoint's plan id", tag),
-            _ => ("", null),
+            PlanningValue.From => ("From", values.Departure.Value, values.Departure.Source),
+            PlanningValue.To => ("To", values.Destination.Value, values.Destination.Source),
+            PlanningValue.AircraftType => ("Type", airframe ?? values.AircraftType.Value, airframe is null ? values.AircraftType.Source : ValueSource.Pilot),
+            PlanningValue.Registration => ("Reg", values.Registration.Value, values.Registration.Source),
+            PlanningValue.AirlineCode => ("Airline", values.Airline.Value, values.Airline.Source),
+            PlanningValue.FlightNumber => ("Flight number", values.FlightNumber.Value, values.FlightNumber.Source),
+            PlanningValue.Callsign => ("Callsign", values.Callsign.Value, values.Callsign.Source),
+            PlanningValue.DepartsHour => ("Off blocks hour", off?.Hour.ToString("00", CultureInfo.InvariantCulture), values.DepartureTime.Source),
+            PlanningValue.DepartsMinute => ("Off blocks minute", off?.Minute.ToString("00", CultureInfo.InvariantCulture), values.DepartureTime.Source),
+            PlanningValue.Tag => ("wayPoint's plan id", tag, null),
+            _ => ("", null, null),
         };
     }
+
+    /// <summary>
+    /// Whether a form filled in with the first values still holds the flight of the second. Another value never does. A value that is
+    /// there on one side only does when it is the sim's: it comes as the aircraft loads, and may be missing for a moment.
+    /// </summary>
+    public static bool StillHolds(IReadOnlyList<PlanField> filled, IReadOnlyList<PlanField> now) =>
+        filled.All(f => now.FirstOrDefault(n => n.Name == f.Name) is { } n ? n.Sent == f.Sent : f.Source == ValueSource.Sim)
+        && now.All(n => n.Source == ValueSource.Sim || filled.Any(f => f.Name == n.Name));
 
     /// <summary>The planner's page with the values in its address.</summary>
     public Uri AddressOf(IReadOnlyList<PlanField> sent) =>
