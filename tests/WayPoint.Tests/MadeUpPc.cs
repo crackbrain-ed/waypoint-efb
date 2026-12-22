@@ -66,7 +66,7 @@ internal sealed class MadeUpPc : IDisposable
     public string Home => Path.Combine(_folder.Path, User);
     public string Roaming => Path.Combine(Home, "Roaming");
     public string Local => Path.Combine(Home, "Local");
-    public Dictionary<ToolId, string> InstallFolders { get; } = [];
+    public Dictionary<string, string> InstallFolders { get; } = [];
 
     public MadeUpPc()
     {
@@ -96,22 +96,22 @@ internal sealed class MadeUpPc : IDisposable
     /// <summary>Everything wayPoint looks for. Each program file is where its folder says; only vPilot's record has an icon that is one.</summary>
     public void InstallAll()
     {
-        string Install(ToolId tool, params string[] below)
+        string Install(string tool, params string[] below)
         {
-            var folder = InstallFolders[tool] = Folder(Home, "Programs", Tools.Id(tool));
-            File([folder, .. below, Tools.ProcessName(tool) + ".exe"]);
+            var folder = InstallFolders[tool] = Folder(Home, "Programs", tool);
+            File([folder, .. below, Support.Programs.ProcessName(tool) + ".exe"]);
             return folder;
         }
         Registry.Add(RegistryRoot.User, SteamKey, ("Installed", 1));
         Registry.Add(RegistryRoot.Machine, GsxKey);
         Registry.Add(RegistryRoot.Machine, $@"{MachineLists[0]}\Example-Other", ("DisplayName", "Example Other"), ("DisplayIcon", @"C:\Example\other.ico"));
         Registry.Add(RegistryRoot.Machine, $@"{MachineLists[1]}\Example-Nameless");
-        Registry.Add(RegistryRoot.Machine, GsxRecord, ("DisplayName", "FSDreamTeam Universal Installer 1.0"), ("InstallLocation", Install(ToolId.Gsx, "couatl64")));
-        Registry.Add(RegistryRoot.Machine, SkyKey, ("DisplayName", "Active Sky FS"), ("DisplayIcon", @"C:\Example\sky.ico"), ("InstallLocation", Install(ToolId.ActiveSky)));
-        Registry.Add(RegistryRoot.User, VPilotKey, ("DisplayIcon", Path.Combine(Install(ToolId.VPilot), "vPilot.exe") + ",0"));
-        Registry.Add(RegistryRoot.User, PegasusKey, ("InstallLocation", Install(ToolId.Pegasus, "current")));
-        Folder(InstallFolders[ToolId.Pegasus], "Logs");
-        InstallFolders[ToolId.Any2Gsx] = Path.Combine(Roaming, "Any2GSX");
+        Registry.Add(RegistryRoot.Machine, GsxRecord, ("DisplayName", "FSDreamTeam Universal Installer 1.0"), ("InstallLocation", Install(ProgramId.Gsx, "couatl64")));
+        Registry.Add(RegistryRoot.Machine, SkyKey, ("DisplayName", "Active Sky FS"), ("DisplayIcon", @"C:\Example\sky.ico"), ("InstallLocation", Install(ProgramId.ActiveSky)));
+        Registry.Add(RegistryRoot.User, VPilotKey, ("DisplayIcon", Path.Combine(Install(ProgramId.VPilot), "vPilot.exe") + ",0"));
+        Registry.Add(RegistryRoot.User, PegasusKey, ("InstallLocation", Install(ProgramId.Pegasus, "current")));
+        Folder(InstallFolders[ProgramId.Pegasus], "Logs");
+        InstallFolders[ProgramId.Any2Gsx] = Path.Combine(Roaming, "Any2GSX");
         File(Roaming, "Any2GSX", "bin", "Any2GSX.exe");
     }
 }

@@ -14,7 +14,7 @@ public sealed class AppScanTests
     private const string Volanta = @"C:\Invented\Volanta\Volanta.exe";
 
     private ScanResult Scan(params string?[] toolPaths) =>
-        AppScan.Join(AppScan.Read(_pc), KnownApps.Shipped, _pc, new OwnRules(toolPaths));
+        AppScan.Join(AppScan.Read(_pc), KnownApps.Shipped, _pc, new OwnRules(Support.Programs, toolPaths));
 
     private void Has(params string[] paths)
     {
@@ -31,7 +31,7 @@ public sealed class AppScanTests
         Assert.Equal(52, known.Apps.Count);
         Assert.Equal(known.Apps.Count, known.Apps.Select(a => a.Id).Distinct().Count());
         Assert.All(known.Apps.Where(a => a.Tool is null), a => Assert.Matches("^[a-z0-9-]+$", a.Id));
-        Assert.All(known.Apps.Where(a => a.Tool is not null), a => Assert.Equal(Tools.Id(a.Tool!.Value), a.Id));
+        Assert.All(known.Apps.Where(a => a.Tool is not null), a => Assert.Equal(a.Tool, a.Id));
         Assert.Equal(5, known.Apps.Count(a => a.Tool is not null));
         Assert.Equal("weathercreator.exe", Assert.Single(known.Apps, a => a.Exe is not null).Exe);
         Assert.DoesNotContain(known.Apps, a => a.Moment == AppMoment.BeforeSim);

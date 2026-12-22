@@ -634,7 +634,7 @@ public sealed class VPilotHostTests
     {
         // Nothing can be told, so nothing is started, and the run ends with all of it missing.
         var (watch, clock) = (new SteppedWatch(), new ManualClock());
-        foreach (var tool in WayPoint.Core.Setup.Tools.Programs) watch.Set(tool, null);
+        foreach (var tool in Support.Programs.All) watch.Set(tool, null);
         await using var run = await Run.Start(starting: new(watch, new NotingStarter(), clock));
         await run.Host.Setup("tools", new { ticked = new[] { "activeSky", "msfs2024", "vpilot" } });
         await run.Host.Setup("starting", new { on = true });

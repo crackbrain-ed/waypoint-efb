@@ -142,7 +142,7 @@ internal sealed class HandledRun : IAsyncDisposable
     {
         var run = new HandledRun(script);
         run.Host = await Host.Start(run.Source, folder: folder, pegasus: run.Log, closing: closing, store: store, watch: run.Watch,
-            handling: new(run.Window, new FixedProgramDetector().Executable, PegasusNames.Shipped, run.Source.Hand));
+            handling: new(run.Window, new FixedProgramDetector(Support.Programs).Executable, PegasusNames.Shipped, run.Source.Hand));
         await VamsysRunTests.SetUp(run.Host);
         if (on) await run.Host.Setup("pegasus", new { on = true });
         if (on && submit) await run.Host.Setup("pegasus/submit", new { on = true });
@@ -320,7 +320,7 @@ public sealed class PegasusHandlingHostTests
         await ClosingHostTests.Countdown(run.Host, tools, 5);
         await run.Turn();
         await ClosingHostTests.Countdown(run.Host, tools, 25);
-        Assert.Contains(tools.Closer.Asked, a => a.Tool == ToolId.Pegasus);
+        Assert.Contains(tools.Closer.Asked, a => a.Tool == ProgramId.Pegasus);
         // One countdown at a time, in every state seen, the closing one among them.
         Assert.Contains(run.Countdowns, c => c.Closing);
         Assert.Contains(run.Countdowns, c => c.Pegasus);
@@ -439,10 +439,10 @@ public sealed class PegasusHandlingHostTests
         for (var i = 0; i < 500; i++)
         {
             // The tools are asked side by side, so another one may come first.
-            lock (tools.Closer.Asked) if (tools.Closer.Asked.Any(a => a.Tool == ToolId.Pegasus)) break;
+            lock (tools.Closer.Asked) if (tools.Closer.Asked.Any(a => a.Tool == ProgramId.Pegasus)) break;
             await Task.Delay(10);
         }
-        lock (tools.Closer.Asked) Assert.Contains(tools.Closer.Asked, a => a.Tool == ToolId.Pegasus);
+        lock (tools.Closer.Asked) Assert.Contains(tools.Closer.Asked, a => a.Tool == ProgramId.Pegasus);
         run.Window.Gate.SetResult();
         await run.Finish();
         Assert.Empty(run.Pressed);
@@ -664,7 +664,7 @@ public sealed class PegasusOnePressHostTests
         for (var i = 0; i < 500; i++)
         {
             // The tools are asked side by side, so another one may come first.
-            lock (tools.Closer.Asked) if (tools.Closer.Asked.Any(a => a.Tool == ToolId.Pegasus)) break;
+            lock (tools.Closer.Asked) if (tools.Closer.Asked.Any(a => a.Tool == ProgramId.Pegasus)) break;
             await Task.Delay(10);
         }
         run.Log.Gate = new();

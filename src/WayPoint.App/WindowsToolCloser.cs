@@ -27,30 +27,30 @@ public sealed class WindowsToolCloser : IToolCloser, IAppCloser
     private const int ErrorInvalidWindow = 1400;
     private static readonly TimeSpan Look = TimeSpan.FromMilliseconds(100);
 
-    private readonly Func<ToolId, string?> _processName;
+    private readonly ProgramList _programs;
     private readonly TimeSpan _answerWait;
     private readonly TimeProvider _clock;
     private readonly WindowCalls _calls;
     private readonly WindowsElevatedClose? _elevated;
 
-    public WindowsToolCloser(SimSourceKind kind, Func<ToolId, string?> processName, TimeSpan answerWait, TimeProvider clock,
+    public WindowsToolCloser(SimSourceKind kind, ProgramList programs, TimeSpan answerWait, TimeProvider clock,
         WindowsElevatedClose elevated)
-        : this(kind, processName, answerWait, clock, null, elevated) { }
+        : this(kind, programs, answerWait, clock, null, elevated) { }
 
     /// <param name="elevated">Windows' own close for a tool that runs as administrator; without it such a tool is left open.</param>
-    internal WindowsToolCloser(SimSourceKind kind, Func<ToolId, string?> processName, TimeSpan answerWait, TimeProvider clock,
+    internal WindowsToolCloser(SimSourceKind kind, ProgramList programs, TimeSpan answerWait, TimeProvider clock,
         WindowCalls? calls, WindowsElevatedClose? elevated = null)
     {
         if (kind != SimSourceKind.Real) throw new InvalidOperationException("Only a real run may ask a program to close.");
-        (_processName, _answerWait, _clock, _elevated) = (processName, answerWait, clock, elevated);
+        (_programs, _answerWait, _clock, _elevated) = (programs, answerWait, clock, elevated);
         _calls = calls ?? RealCalls;
     }
 
     internal static WindowCalls RealCalls { get; } = new(ToolProcess.PathOf, Send, ToolProcess.ProcessOf, ToolProcess.Higher);
 
-    public async Task<ToolClosed> CloseAsync(ToolId tool, string? executable, CancellationToken ct)
+    public async Task<ToolClosed> CloseAsync(string tool, string? executable, CancellationToken ct)
     {
-        if (_processName(tool) is not { } name) return new(CloseResult.NotRunning);
+        if (!_programs.Closable.Contains(tool) || _programs.ProcessName(tool) is not { } name) return new(CloseResult.NotRunning);
         var processes = Process.GetProcessesByName(name);
         try
         {

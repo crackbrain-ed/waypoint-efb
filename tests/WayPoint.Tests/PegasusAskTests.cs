@@ -12,14 +12,14 @@ public sealed class PegasusAskTests
 {
     private const string Id = "0123456789abcdef0123";
     private static readonly StartInfo Online = new(Tools.VamsysVatsim, "XEXA", "XEXB", At(0));
-    private static readonly ToolId[] WithPegasus = [ToolId.SimBrief, ToolId.Msfs2024, ToolId.Gsx, ToolId.Any2Gsx, ToolId.Pegasus];
+    private static readonly string[] WithPegasus = [ProgramId.SimBrief, ProgramId.Msfs2024, ProgramId.Gsx, ProgramId.Any2Gsx, ProgramId.Pegasus];
     private static readonly FlightPick Pick = new("X-EXMP", "XTWN", null, At(3600));
 
     private static PegasusRead Read(bool readable, params PegasusSign[] signs) => new(readable, signs);
     private static AskView Ask(PlanFlow flow, string id, bool off = false) => flow.Asks(off).Single(a => a.Id == id);
 
     /// <summary>Booked, and the aircraft loaded: "Start the flight in Pegasus" is open.</summary>
-    private static PlanFlow Ready(IReadOnlyList<ToolId>? tools = null)
+    private static PlanFlow Ready(IReadOnlyList<string>? tools = null)
     {
         var flow = new PlanFlow(Id, Online, tools ?? WithPegasus, Pick);
         flow.Read(Plans.Read("vamsys.json", "unused"), At(40));
@@ -111,7 +111,7 @@ public sealed class PegasusAskTests
     [Fact]
     public void Without_pegasus_there_are_none()
     {
-        var flow = Ready([ToolId.SimBrief, ToolId.Msfs2024]);
+        var flow = Ready([ProgramId.SimBrief, ProgramId.Msfs2024]);
         Assert.DoesNotContain(flow.Asks(), a => a.Id.EndsWith("Pegasus"));
         flow.Pegasus(Read(true, PegasusSign.TrackingStarted), false, At(50));
         flow.OnStand(At(60));

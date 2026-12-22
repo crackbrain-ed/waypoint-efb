@@ -58,7 +58,7 @@ public sealed partial class FlightSession
     /// <summary>The flight to follow in Pegasus's log, or null while there is nothing to look for.</summary>
     public string? PegasusWatch() =>
         !_rowsUnread && _flight is { Start: { } start } flight && Tools.Airline(start.Scenario) && Plan is not null
-        && Flow(start.Scenario).Contains(ToolId.Pegasus)
+        && Flow(start.Scenario).Contains(Tools.Pegasus)
         && (flight.Status == FlightStatus.Open || (flight.Status == FlightStatus.Completed && flight.Id != _doneId))
             ? flight.Id : null;
 

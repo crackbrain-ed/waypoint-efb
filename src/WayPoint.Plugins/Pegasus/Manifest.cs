@@ -10,6 +10,7 @@ public sealed class PegasusPlugin : IPlugin
         Capabilities = [Capability.InstallRead, Capability.FilesRead],
         Program = new("Pegasus")
         {
+            Called = "Pegasus", Start = new(AfterSim: true, 20), Close = 50,
             Record = new(RecordBy.UserKey, "vAMSYS-Pegasus"), IconIsFile = true,
             // Never the file of the same name in the install folder itself: that one is only a launcher.
             Files = [new(FolderRoot.Install, ["current"])],

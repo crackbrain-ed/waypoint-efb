@@ -59,6 +59,7 @@ public sealed partial class FlightSession
     private readonly SessionRules _rules;
     /// <summary>Null where no plugin is known: then nothing fills a role.</summary>
     private readonly Plugins.PluginRegistry? _plugins;
+    private readonly ProgramList _programs;
     private readonly string _source;
     private readonly SimSourceKind _kind;
     private readonly FlightPresence _presence = new();
@@ -116,6 +117,7 @@ public sealed partial class FlightSession
         Plugins.PluginRegistry? plugins = null)
     {
         _plugins = plugins;
+        _programs = plugins?.Programs ?? ProgramList.SimOnly;
         (_recorder, _stageRules, _rules, _kind, _setup, _log, _reports) = (recorder, stageRules, rules, kind, setup, log, reports);
         _source = kind == SimSourceKind.Real ? "real" : "replay";
         _own = new(log);
@@ -1408,7 +1410,7 @@ public sealed partial class FlightSession
 
         return new Snapshot(now, _kind,
             new SimView(state, _connected ? _simName : null, since, _lastSampleAt, loaded, _connected && _presence.MainMenu, _simName)
-                { Loading = !_connected && !_simLeft && Known(ToolId.Msfs2024) == true },
+                { Loading = !_connected && !_simLeft && Known(ProgramList.Sim) == true },
             StageOf(state, loaded),
             _flight is null ? null : View(_flight, now),
             Values(state),
@@ -1503,7 +1505,7 @@ public sealed partial class FlightSession
             figures.View(flight), figures.Profile(), flight.Active, StartOf(flight.Start), flight.Id == _doneId)
         {
             Values = ValuesOf(flight),
-            Flow = flight.Start is { } s ? Flow(s.Scenario).Select(Tools.Id).ToList() : [],
+            Flow = flight.Start is { } s ? Flow(s.Scenario) : [],
             CanCancel = CanCancel(StateAt(now)),
             DisconnectsOnNext = ToDisconnect(_link) is not null,
             Report = ReportViewOf(now),

@@ -7,7 +7,7 @@ namespace WayPoint.App;
 
 /// <summary>What pressing Pegasus's buttons needs. Without it nothing is ever pressed.</summary>
 /// <param name="Clock">Real time, never the replay's: the countdown is the pilot's.</param>
-public sealed record HandlingParts(IPegasusWindow Window, Func<ToolId, string?> Executable, PegasusNames Names, TimeProvider Clock);
+public sealed record HandlingParts(IPegasusWindow Window, Func<string, string?> Executable, PegasusNames Names, TimeProvider Clock);
 
 public sealed partial class SessionWorker
 {
@@ -69,21 +69,21 @@ public sealed partial class SessionWorker
         TimeSpan Elapsed() => parts.Clock.GetElapsedTime(_handlingFrom);
         var taken = _pegasusTaken;
         var (watch, leaving, flight) = await Command((s, now) =>
-            (s.PegasusWants(now, Elapsed()) ? s.PegasusWatch() : null, _busy.Contains(ToolId.Pegasus), s.PegasusFlight()));
+            (s.PegasusWants(now, Elapsed()) ? s.PegasusWatch() : null, _busy.Contains(Tools.Pegasus), s.PegasusFlight()));
         // No setting, no flight, nothing left to do: no process, log or window call.
         if (watch is null) return;
 
         if (plans.Pegasus is { } log) await ReadPegasusLogAsync(log, watch);
         var logAtLook = await Command((s, _) => s.PegasusLogNow());
         var running = leaving ? false
-            : (await Task.Run(() => plans.Watch.Running([ToolId.Pegasus]), _stop.Token)).GetValueOrDefault(ToolId.Pegasus);
-        var executable = parts.Executable(ToolId.Pegasus);
+            : (await Task.Run(() => plans.Watch.Running([Tools.Pegasus]), _stop.Token)).GetValueOrDefault(Tools.Pegasus);
+        var executable = parts.Executable(Tools.Pegasus);
         var look = running == false ? new(WindowReach.NotRunning) : await Look(parts, executable, flight);
 
         var press = await Command((s, now) =>
         {
             // Asked to close meanwhile: a program on its way out reads as not running.
-            var gone = leaving || _busy.Contains(ToolId.Pegasus);
+            var gone = leaving || _busy.Contains(Tools.Pegasus);
             // The picked plan changed meanwhile: the look was matched against another flight and counts for nothing.
             var changed = !Equals(s.PegasusFlight(), flight);
             var given = changed ? null : s.PegasusTurn(now, Elapsed(), ScreenSeen(), gone ? false : running,
@@ -155,7 +155,7 @@ public sealed partial class SessionWorker
     {
         if (_pressing is not { } press || press.Cancel.IsCancellationRequested) return;
         // The booking the press was matched against must still be the picked plan's.
-        if (!_session.StillHandling(press.FlightId, press.Step, _source.Clock.GetUtcNow()) || _busy.Contains(ToolId.Pegasus)
+        if (!_session.StillHandling(press.FlightId, press.Step, _source.Clock.GetUtcNow()) || _busy.Contains(Tools.Pegasus)
             || !Equals(_session.PegasusFlight(), press.Expected))
             press.Cancel.Cancel();
     }
@@ -169,7 +169,7 @@ public sealed partial class SessionWorker
         if (!held) return await Command((_, _) => CommandResult.NoFlight);
         if (_plans?.Front is not { } front) return await Command((_, _) => CommandResult.ToolNotFound);
         FrontResult result;
-        try { result = await front.BringAsync(ToolId.Pegasus, _stop.Token); }
+        try { result = await front.BringAsync(Tools.Pegasus, _stop.Token); }
         catch (OperationCanceledException) when (_stop.IsCancellationRequested) { throw; }
         catch (Exception e)
         {

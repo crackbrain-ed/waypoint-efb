@@ -11,7 +11,7 @@ public sealed class NotificationSettingsTests : IDisposable
     public void Dispose() => _folder.Dispose();
 
     private SetupService Service() =>
-        new(new JsonSettingsStore(_folder.Path, _ => { }), new PlanReader(new NoSimBrief(), _ => { }), new FixedProgramDetector());
+        new(new JsonSettingsStore(_folder.Path, _ => { }), new PlanReader(new NoSimBrief(), _ => { }), new FixedProgramDetector(Support.Programs));
 
     [Fact]
     public void A_file_without_notifications_reads_all_on()

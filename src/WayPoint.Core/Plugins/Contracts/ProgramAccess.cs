@@ -35,6 +35,11 @@ public enum FolderRoot
 /// <param name="Parts">The folders below the root, one by one. None is the install folder itself.</param>
 public sealed record RootedFolder(FolderRoot Root, ImmutableList<string> Parts);
 
+/// <summary>Where a program stands in the suggested start order.</summary>
+/// <param name="AfterSim">It is started once the sim is ready, else before it.</param>
+/// <param name="Rank">Its place among the declared programs of that side, the lowest first.</param>
+public sealed record StartPlace(bool AfterSim, int Rank);
+
 /// <summary>
 /// The plugin's own program and where it is on this PC. It is data: the core checks it, does the reading and never writes.
 /// It is found by its <see cref="Key"/>, else by its <see cref="Folder"/>, else by its <see cref="Record"/>.
@@ -45,6 +50,15 @@ public sealed record ProgramAccess(string Process)
     public RegistryPlace? Key { get; init; }
     public RootedFolder? Folder { get; init; }
     public InstallRecord? Record { get; init; }
+
+    /// <summary>What sentences call it, where that is not the plugin's name.</summary>
+    public string? Called { get; init; }
+
+    /// <summary>wayPoint may start it, and this is its suggested place; null when wayPoint never starts it. The core starts its file, with nothing added.</summary>
+    public StartPlace? Start { get; init; }
+
+    /// <summary>wayPoint may ask it to close once the sim has gone, the lowest first; null when it never does.</summary>
+    public int? Close { get; init; }
 
     /// <summary>What is said beside it once it is found; null for nothing.</summary>
     public string? Via { get; init; }

@@ -136,7 +136,7 @@ public sealed class PlanReplacedTests : IDisposable
     [Fact]
     public void A_corrected_plan_replaces_one_with_other_airports_and_survives_a_restore()
     {
-        var flow = new PlanFlow("0123456789abcdef0123", new(Tools.SimBriefOffline, "XEXA", "XEXB", At(0)), [ToolId.Any2Gsx], plugins: BuiltIns());
+        var flow = new PlanFlow("0123456789abcdef0123", new(Tools.SimBriefOffline, "XEXA", "XEXB", At(0)), [ProgramId.Any2Gsx], plugins: BuiltIns());
         flow.Read(Plans.Read("differs.json", flow.StaticId), At(1));
         flow.Skip(AskId.LoadAtOrigin, At(2));
         flow.Read(Plans.Read("matching.json", flow.StaticId), At(4));
@@ -145,7 +145,7 @@ public sealed class PlanReplacedTests : IDisposable
         string[] Asks(PlanFlow f) => f.Asks().Select(a => $"{a.Id}:{a.State}").ToArray();
         Assert.Equal(["makePlan:seen", "loadAtOrigin:skipped"], Asks(flow));
 
-        var restored = new PlanFlow("0123456789abcdef0123", flow.Start, [ToolId.Any2Gsx], plugins: BuiltIns());
+        var restored = new PlanFlow("0123456789abcdef0123", flow.Start, [ProgramId.Any2Gsx], plugins: BuiltIns());
         restored.Restore(flow.Record, flow.Rewrite().Select((e, i) => new EventRow(i, e.At, e.Kind, e.Detail, 0)).ToList());
         Assert.Equal(Asks(flow), Asks(restored));
     }
@@ -454,7 +454,7 @@ public sealed class PlanRaceTests : IDisposable
         var held = Plans.Setup with { MakePlan = handOver is not null, SimBriefInBrowser = !simBriefWindow };
         if (booking is not null) held = held with { Airline = AirlineSite.Parse("airline.example"), BookForMe = true };
         var settings = new Memory { Held = held };
-        var setup = new SetupService(settings, reader, new FixedProgramDetector());
+        var setup = new SetupService(settings, reader, new FixedProgramDetector(Support.Programs));
         var store = FlightStore.Open(_folder.Db);
         sim ??= new QuietSource();
         var loopback = new WayPoint.Core.Plugins.FixtureLoopback(Path.Combine(AppContext.BaseDirectory, "fixtures"), () => TimeSpan.Zero);
@@ -509,7 +509,7 @@ public sealed class PlanRaceTests : IDisposable
     public async Task The_latest_saved_identifier_gets_its_proof_after_a_busy_gate(bool firstKnown)
     {
         var source = new Gated();
-        var setup = new SetupService(new Memory(), new PlanReader(source), new FixedProgramDetector());
+        var setup = new SetupService(new Memory(), new PlanReader(source), new FixedProgramDetector(Support.Programs));
         var first = setup.SimBriefAsync("first-pilot", setup.View().Version, ReadReason.ConnectionsSave, default);
         var second = setup.SimBriefAsync("second-pilot", setup.View().Version, ReadReason.ConnectionsSave, default);
         Assert.Equal("Checking…", setup.View().ProofProblem);
@@ -529,7 +529,7 @@ public sealed class PlanRaceTests : IDisposable
     {
         var store = new Memory { Saves = 1 };
         var source = new Gated();
-        var setup = new SetupService(store, new PlanReader(source), new FixedProgramDetector());
+        var setup = new SetupService(store, new PlanReader(source), new FixedProgramDetector(Support.Programs));
         var saving = setup.SimBriefAsync("example-pilot", setup.View().Version, ReadReason.ConnectionsSave, default);
         source.Asked[0].Answer.SetResult(Plans.Read("matching.json"));
         Assert.Equal(SetupResult.Ok, await saving);
@@ -579,7 +579,7 @@ public sealed class PlanRaceTests : IDisposable
         var written = File.ReadAllText(file);
         SetupService setup;
         using (new FileStream(file, FileMode.Open, FileAccess.Read, FileShare.None))
-            setup = new SetupService(store, new PlanReader(new Gated()), new FixedProgramDetector());
+            setup = new SetupService(store, new PlanReader(new Gated()), new FixedProgramDetector(Support.Programs));
         var changes = 0;
         setup.Changed = () => changes++;
         var shown = setup.View().Version;
@@ -600,7 +600,7 @@ public sealed class PlanRaceTests : IDisposable
     public async Task One_page_looking_again_does_not_let_another_write_what_it_never_saw(bool stored)
     {
         var store = new Memory { Held = null };
-        var setup = new SetupService(store, new PlanReader(new Gated()), new FixedProgramDetector());
+        var setup = new SetupService(store, new PlanReader(new Gated()), new FixedProgramDetector(Support.Programs));
         var a = setup.View().Version;
         var b = setup.View().Version;
         string[] picks = [Tools.SimBriefOffline, Tools.JustFly];
@@ -621,9 +621,9 @@ public sealed class PlanRaceTests : IDisposable
     public async Task A_view_from_before_a_restart_is_refused(bool firstCouldRead)
     {
         var store = new Memory { Held = firstCouldRead ? Plans.Setup : null };
-        var shown = new SetupService(store, new PlanReader(new Gated()), new FixedProgramDetector()).View().Version;
+        var shown = new SetupService(store, new PlanReader(new Gated()), new FixedProgramDetector(Support.Programs)).View().Version;
         var stored = store.Held = Plans.Setup;
-        var restarted = new SetupService(store, new PlanReader(new Gated()), new FixedProgramDetector());
+        var restarted = new SetupService(store, new PlanReader(new Gated()), new FixedProgramDetector(Support.Programs));
         Assert.Equal(SetupResult.SetupChanged, await restarted.DoneAsync(true, shown));
         Assert.Same(stored, store.Held);
     }
@@ -632,7 +632,7 @@ public sealed class PlanRaceTests : IDisposable
     public async Task The_settings_version_is_new_per_save_and_per_process()
     {
         var store = new Memory { Saves = 2 };
-        SetupService Start() => new(store, new PlanReader(new Gated()), new FixedProgramDetector());
+        SetupService Start() => new(store, new PlanReader(new Gated()), new FixedProgramDetector(Support.Programs));
         var setup = Start();
         var seen = new List<string> { setup.View().Version };
         Assert.Equal(seen[0], setup.Look().Version);
@@ -649,7 +649,7 @@ public sealed class PlanRaceTests : IDisposable
     [Fact]
     public async Task Unticking_every_tool_is_not_the_same_as_never_choosing()
     {
-        var setup = new SetupService(new Memory(), new PlanReader(new Gated()), new FixedProgramDetector());
+        var setup = new SetupService(new Memory(), new PlanReader(new Gated()), new FixedProgramDetector(Support.Programs));
         Assert.False(setup.View().ToolsChosen);
         Assert.Equal(SetupResult.Ok, await setup.ToolsAsync([], setup.View().Version));
         Assert.True(setup.View().ToolsChosen);
@@ -695,7 +695,7 @@ public sealed class PlanRaceTests : IDisposable
         using (new FileStream(file, FileMode.Open, FileAccess.Read, FileShare.None))
         {
             Assert.Null(store.Load());
-            setup = new SetupService(store, new PlanReader(new Gated()), new FixedProgramDetector());
+            setup = new SetupService(store, new PlanReader(new Gated()), new FixedProgramDetector(Support.Programs));
             Assert.Equal(SetupResult.Unavailable, await setup.DoneAsync(true, setup.View().Version));
         }
         Assert.Equal(written, File.ReadAllText(file));
@@ -707,9 +707,9 @@ public sealed class PlanRaceTests : IDisposable
     [Fact]
     public async Task Finish_later_keeps_what_was_found()
     {
-        var setup = new SetupService(new Memory(), new PlanReader(new Gated()), new FixedProgramDetector());
+        var setup = new SetupService(new Memory(), new PlanReader(new Gated()), new FixedProgramDetector(Support.Programs));
         await setup.DoneAsync(true, setup.View().Version);
-        Assert.Contains(ToolId.Gsx, Tools.Flow(Tools.SimBriefOffline, setup.Settings));
+        Assert.Contains(ProgramId.Gsx, Tools.Flow(Tools.SimBriefOffline, setup.Settings));
     }
 
     [Fact]

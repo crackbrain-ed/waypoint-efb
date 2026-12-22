@@ -20,6 +20,7 @@ Description
 Details
 Discarding
 Disconnecting
+Each
 Enter
 Estimated
 Exception
@@ -48,12 +49,10 @@ PIN
 Panels
 Pegasus
 Pegasus's
-Phase
 Plugins
 Points
 Pressing
 Reconnect
-Refuel
 Refuelling
 Registrations
 Restrictions
@@ -66,7 +65,6 @@ Simulator
 Sky
 Sky's
 Store
-Submit
 Surveillance
 Takeoff
 Telemetry
@@ -96,6 +94,7 @@ adds
 administrator
 adsblol
 advfirewall
+affected
 after
 again
 against
@@ -136,6 +135,7 @@ app
 applies
 approach
 approaches
+approval
 apps
 are
 aren't
@@ -160,6 +160,7 @@ attitude
 attribution
 auto
 autofill
+automated
 automatic
 autopilot
 available
@@ -247,6 +248,7 @@ claims
 cleanly
 cleared
 click
+client
 climb
 close
 closed
@@ -292,6 +294,7 @@ counted
 counts
 cover
 creator
+credit
 credits
 crosswind
 cruise
@@ -329,6 +332,7 @@ digits
 disabled
 disconnect
 disconnected
+disconnects
 disk
 dispatch
 distance
@@ -724,6 +728,7 @@ pegasus
 pellets
 per
 persons
+phase
 phone
 phones
 pick
@@ -741,6 +746,7 @@ plan
 plan's
 plane
 planned
+planning
 plans
 plausible
 plugin
@@ -753,6 +759,7 @@ possible
 pounds
 prefile
 prefiles
+prefilled
 prefix
 prepare
 press
@@ -769,8 +776,10 @@ profiles
 program
 program's
 programs
+progress
 proven
 provider
+public
 published
 pulse
 pushback
@@ -796,6 +805,7 @@ recorded
 recording
 refresh
 refreshes
+refuel
 refused
 refuses
 registered
@@ -882,6 +892,7 @@ set
 setting
 settings
 setup
+several
 severe
 share
 show
@@ -920,6 +931,7 @@ source's
 sources
 space
 speed
+squawk
 ss
 stable
 stage
@@ -948,6 +960,7 @@ storm
 storms
 streak
 stuck
+submit
 submits
 such
 summary
@@ -1013,6 +1026,7 @@ topic
 tour
 trace
 track
+tracker
 tracking
 tracks
 transponder
@@ -1034,6 +1048,7 @@ type
 typed
 types
 unable
+unauthorised
 unavailable
 under
 understand
@@ -1063,6 +1078,7 @@ usable
 usage
 use
 used
+username
 uses
 vAMSYS
 vAMSYS's
@@ -1096,6 +1112,7 @@ way
 wayPoint
 wayPoint's
 waypoint
+waypoints
 weather
 wed
 weights
@@ -1108,6 +1125,7 @@ where
 whether
 which
 while
+who
 whole
 why
 will

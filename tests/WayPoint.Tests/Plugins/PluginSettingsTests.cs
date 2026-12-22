@@ -240,7 +240,7 @@ public sealed class PluginSettingsTests
             "vpilot.startClose Info see Flows > flows", "vpilot.connectForMe Info connectForMe > flows", "pegasus.startClose Info see Flows > flows", "pegasus.handle Info handlePegasus > flows", "pegasus.submit Info submitReport > flows",
         ], all.SelectMany(m => m.Settings.Select(s => $"{m.Id}.{s.Key} {s.Kind} {s.Saved ?? s.Site ?? s.Words}{(s.Link is null ? "" : $" > {s.Link}")}")));
         // Started and closed: what wayPoint can do of each program. GSX and Any2GSX it closes and never starts.
-        Assert.Equal(Tools.Startable.Intersect(Tools.Closable).Select(Tools.Id).Order(), all.Where(m => m.Settings.Any(s => s.Key == "startClose")).Select(m => m.Id).Order());
+        Assert.Equal(Support.Programs.Startable.Intersect(Support.Programs.Closable).Order(), all.Where(m => m.Settings.Any(s => s.Key == "startClose")).Select(m => m.Id).Order());
         // X25: the ending of one secret alone is shown, the one the page has always shown.
         Assert.Equal(["fr24.key"], all.SelectMany(m => m.Settings.Where(s => s.ShowsEnding).Select(s => $"{m.Id}.{s.Key}")));
         // The adapter knows every one of them, and nothing beside them.

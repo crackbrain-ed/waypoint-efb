@@ -13,7 +13,7 @@ public sealed class AirlinePlanTests
     private const string Id = "0123456789abcdef0123";
     private static readonly StartInfo Online = new(Tools.VamsysVatsim, "XEXA", "XEXB", At(0));
     private static readonly StartInfo Offline = Online with { Scenario = Tools.VamsysOffline };
-    private static readonly ToolId[] Flow = [ToolId.SimBrief, ToolId.ActiveSky, ToolId.Msfs2024, ToolId.Gsx, ToolId.Any2Gsx, ToolId.Pegasus];
+    private static readonly string[] Flow = [ProgramId.SimBrief, ProgramId.ActiveSky, ProgramId.Msfs2024, ProgramId.Gsx, ProgramId.Any2Gsx, ProgramId.Pegasus];
     private static readonly FlightPick Pick = new("X-EXMP", "XTWN", null, At(3600));
 
     private static PlanFlow NewFlow(StartInfo? start = null, string? lastArrival = null, IReadOnlySet<string>? flown = null) =>

@@ -36,7 +36,7 @@ public sealed partial class PlanFlowTests
     [InlineData(false)]
     public void A_plan_just_read_is_current_until_any2gsx_holds_another(bool ticked)
     {
-        var flow = ticked ? Picked() : Picked(ToolId.SimBrief, ToolId.Msfs2024);
+        var flow = ticked ? Picked() : Picked(ProgramId.SimBrief, ProgramId.Msfs2024);
         Assert.Equal(Current, Line(flow));
         foreach (var silent in new[] { WayPoint.Core.Plugins.Contracts.Answer.CantTell<WayPoint.Core.Plugins.Contracts.LoadingStatus>("off"), Status(0), Status(900000002) })
         {

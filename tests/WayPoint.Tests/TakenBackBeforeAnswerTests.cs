@@ -105,7 +105,7 @@ public sealed class TakenBackBeforeAnswerTests
             run.Window.CancelThrows = cancelThrows;
             if (submit) run.Window.Only = PegasusControl.Submit;
             run.Host = await Host.Start(run.Source, pegasus: run.Script, tee: run.Loop.Logged, watch: new FixedProgramWatch(),
-                handling: new(run.Window, new FixedProgramDetector().Executable, PegasusNames.Shipped, run.Source.Hand));
+                handling: new(run.Window, new FixedProgramDetector(Support.Programs).Executable, PegasusNames.Shipped, run.Source.Hand));
             await VamsysRunTests.SetUp(run.Host);
             await run.Host.Setup("pegasus", new { on = true });
             if (submit) await run.Host.Setup("pegasus/submit", new { on = true });
@@ -239,7 +239,7 @@ public sealed class TakenBackBeforeAnswerTests
             await loop.Answered(host, () => cancel ? host.Cancel(id) : host.Command((_, _) => true));
             release.Set();
             await host.Worker.StartsAnswered().WaitAsync(Limit);
-            Assert.Equal(cancel ? [] : [ToolId.ActiveSky], starter.Asked);
+            Assert.Equal(cancel ? [] : [ProgramId.ActiveSky], starter.Asked);
         }
         finally
         {

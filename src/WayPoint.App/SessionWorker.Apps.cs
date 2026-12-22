@@ -79,7 +79,7 @@ public sealed partial class SessionWorker
         var parts = apps.Parts;
         try
         {
-            if (apps.Stored.FirstOrDefault(a => a.Id == id) is not { On: true } app || Tools.Parse(app.Id) is not null
+            if (apps.Stored.FirstOrDefault(a => a.Id == id) is not { On: true } app || _plans.Setup.Programs.Has(app.Id)
                 || apps.Rules().Covers(app.Path))
             {
                 AppDropped(flight, ct, id);

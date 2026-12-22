@@ -12,7 +12,7 @@ public sealed partial class FlightSession
 {
     private ToolStarting? _starting;
     /// <summary>The newest look the run made at each program, and when it was read.</summary>
-    private readonly Dictionary<ToolId, (bool? Running, TimeSpan At)> _runSeen = [];
+    private readonly Dictionary<string, (bool? Running, TimeSpan At)> _runSeen = [];
 
     /// <summary>The sim let go of wayPoint and its program has not been seen gone since: it is closing, not loading.</summary>
     private bool _simLeft;
@@ -35,18 +35,18 @@ public sealed partial class FlightSession
     private string? Refusal(string id)
     {
         var s = Settings;
-        if (Tools.Parse(id) is not { } tool)
-            return s.Apps?.Any(a => a.Id == id && a.On && StartOrder.InFlight(a)) == true ? null : "off";
+        if (!_programs.Has(id))
+            return s.Apps?.Any(a => a.Id == id && a.On && _programs.Order.InFlight(a)) == true ? null : "off";
         if (!s.StartTools) return "off";
         if (s.DontStart?.Contains(id) == true || !s.Tools.GetValueOrDefault(id)) return "unticked";
-        return _found.GetValueOrDefault(tool) ? null : "noFile";
+        return _found.GetValueOrDefault(id) ? null : "noFile";
     }
 
     /// <summary>What the flight's run starts, in the pilot's order, by the settings of now.</summary>
     private IReadOnlyList<StartEntry> StartEntries(StartInfo start)
     {
         var flow = Flow(start.Scenario);
-        return StartOrder.For(Settings, tool => Tools.Startable.Contains(tool) && flow.Contains(tool));
+        return _programs.Order.For(Settings, tool => _programs.Startable.Contains(tool) && flow.Contains(tool));
     }
 
     /// <summary>
@@ -152,7 +152,7 @@ public sealed partial class FlightSession
     private void RestoreStarts(StoredFlight flight, DateTimeOffset now, bool carryOn)
     {
         _runSeen.Clear();
-        _starting = flight.State.Starts is { } stored ? ToolStarting.Restore(flight.Id, stored, now, carryOn) : null;
+        _starting = flight.State.Starts is { } stored ? ToolStarting.Restore(_programs, flight.Id, stored, now, carryOn) : null;
         SaveStarts();
     }
 
@@ -164,7 +164,7 @@ public sealed partial class FlightSession
     }
 
     /// <summary>The programs to look for now; none while nothing is to be started or asked.</summary>
-    public IReadOnlyList<ToolId> StartLook(TimeSpan elapsed) =>
+    public IReadOnlyList<string> StartLook(TimeSpan elapsed) =>
         _flight is { Status: FlightStatus.Open } && Run is { } run ? run.Look(elapsed) : [];
 
     /// <summary>The pilot's apps to look for by their path now.</summary>
@@ -188,7 +188,7 @@ public sealed partial class FlightSession
     /// <param name="at">When the look was read, on the run's clock.</param>
     /// <param name="busyApps">Apps of the pilot's still on their way out.</param>
     /// <param name="apps">The look at <see cref="StartLookApps"/>.</param>
-    public (string FlightId, StartEntry Entry)? StartStep(IReadOnlyDictionary<ToolId, bool?> running, IReadOnlySet<ToolId> busy,
+    public (string FlightId, StartEntry Entry)? StartStep(IReadOnlyDictionary<string, bool?> running, IReadOnlySet<string> busy,
         TimeSpan at, TimeSpan elapsed, DateTimeOffset now, IReadOnlySet<string>? busyApps = null, IReadOnlyDictionary<string, bool?>? apps = null)
     {
         if (_flight is not { Status: FlightStatus.Open } flight || Run is not { } run) return null;
@@ -196,11 +196,11 @@ public sealed partial class FlightSession
         {
             if (busy.Contains(tool)) continue;
             _runSeen[tool] = (value, at);
-            if (tool == ToolId.Msfs2024) SimProgram(value);
+            if (tool == ProgramList.Sim) SimProgram(value);
         }
         // wayPoint was left open: an MSFS opened a day later is not for this flight.
         if (run.Pending && !(now - run.PressedAt <= Overdue) && Old(flight, now) is { } old) StopStarts(now, old);
-        var start = run.Step(running, Refusal, busy.Select(Tools.Id).Concat(busyApps ?? new HashSet<string>()).ToHashSet(), SimLinked, elapsed, now, apps);
+        var start = run.Step(running, Refusal, busy.Concat(busyApps ?? new HashSet<string>()).ToHashSet(), SimLinked, elapsed, now, apps);
         SaveStarts();
         var saved = _recorder.Store is not ReopeningStore { IsOpen: false } && _recorder.Flush(now);
         if (start is not { } give) return null;
@@ -210,12 +210,12 @@ public sealed partial class FlightSession
         return null;
     }
 
-    public void StartAnswered(string flightId, ToolId tool, StartResult result, TimeSpan at, DateTimeOffset now)
+    public void StartAnswered(string flightId, string tool, StartResult result, TimeSpan at, DateTimeOffset now)
     {
         if (flightId != _flight?.Id || _flight.Status != FlightStatus.Open || Run is not { } run) return;
         run.Answered(tool, result, now);
         // Not found at its start: it may be tried again once the next look at this PC finds it.
-        if (result == StartResult.NoFile) _found = new Dictionary<ToolId, bool>(_found) { [tool] = false };
+        if (result == StartResult.NoFile) _found = new Dictionary<string, bool>(_found) { [tool] = false };
         // The second look is the newest one there is: the row and the sim ask follow it.
         if (result is StartResult.AlreadyRunning or StartResult.CantTell)
             _runSeen[tool] = (result == StartResult.AlreadyRunning ? true : null, at);
@@ -266,7 +266,7 @@ public sealed partial class FlightSession
         return result;
     }
 
-    private CommandResult AnswerStart(string id, ToolId tool, bool done, DateTimeOffset now)
+    private CommandResult AnswerStart(string id, string tool, bool done, DateTimeOffset now)
     {
         if (_flight?.Id != id || Run is not { } run || run.Asks(StartsKnown ? Refusal : null).All(a => a.Tool != tool)) return CommandResult.NoAsk;
         if (_flight.Status != FlightStatus.Open) return CommandResult.AskClosed;
@@ -278,7 +278,7 @@ public sealed partial class FlightSession
     }
 
     /// <summary>The newest look at a program, from the run or from the poll of the local tools.</summary>
-    private bool? Known(ToolId tool) =>
+    private bool? Known(string tool) =>
         _runSeen.TryGetValue(tool, out var seen) && (!_running.ContainsKey(tool) || seen.At >= _runningAt)
             ? seen.Running : _running.GetValueOrDefault(tool);
 
@@ -294,7 +294,7 @@ public sealed partial class FlightSession
         if (refusal is not null && run.RestAsk(refusal) is { } rest)
         {
             // One ask for all of it; the single ones stand behind it.
-            var ids = said.Missing.Select(Tools.Parse).OfType<ToolId>().Select(AskWord).ToHashSet();
+            var ids = said.Missing.Where(_programs.Has).Select(AskWord).ToHashSet();
             starts = [new(Word(AskId.StartRest), "waiting", "seen", rest.Title, rest.Line, rest.RaisedAt, null, null) { CanDone = true },
                 .. starts.Select(a => a.State == "waiting" && ids.Contains(a.Id) ? a with { InRest = true } : a)];
         }
@@ -314,16 +314,16 @@ public sealed partial class FlightSession
         };
     }
 
-    private static string AskWord(ToolId tool) => Word(AskIds.Start(tool));
+    private static string AskWord(string tool) => Word(AskIds.Start(tool));
 
     private static string Word(AskId id) => JsonNamingPolicy.CamelCase.ConvertName(id.ToString());
 
     /// <summary>What a tool's row says: the run's word while it is the better one, else the newest look.</summary>
-    private string ToolWord(ToolId tool)
+    private string ToolWord(string tool)
     {
         var known = Known(tool);
         var open = _flight is { Status: FlightStatus.Open } ? Run : null;
-        if (open is not null && tool is ToolId.Gsx or ToolId.Any2Gsx && known == false && _flight!.Start is not null && !_flight.Active)
+        if (open is not null && tool is Tools.Gsx or Tools.Any2Gsx && known == false && _flight!.Start is not null && !_flight.Active)
             return "withSim";
         var state = open?.StateOf(tool);
         if (known != true && state is "waiting" or "starting" or "didntStart") return state;

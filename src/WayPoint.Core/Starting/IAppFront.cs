@@ -11,5 +11,5 @@ public enum FrontResult { Brought, Started, NotFound, Failed, Hidden }
 /// </summary>
 public interface IAppFront
 {
-    Task<FrontResult> BringAsync(ToolId tool, CancellationToken ct);
+    Task<FrontResult> BringAsync(string tool, CancellationToken ct);
 }

@@ -65,7 +65,7 @@ public sealed record SetupSettings(
 
     /// <summary>A first start: everything wayPoint can do is on.</summary>
     public static SetupSettings Empty { get; } =
-        new SetupSettings(false, false, [], new Dictionary<string, bool>(), null, false, null, null, null).WithDefaults();
+        new SetupSettings(false, false, [], new Dictionary<string, bool>(), null, false, null, null, null).WithDefaults(ProgramList.SimOnly);
 
     /// <summary>Stands while a settings file is there but can't be read: the pilot's choices aren't known, so nothing is switched on.</summary>
     public static SetupSettings Unread { get; } = new(false, false, [], new Dictionary<string, bool>(), null, false, null, null, null);
@@ -77,7 +77,7 @@ public sealed record SetupSettings(
     /// whatever the pilot had, under the same number as 1.0.1: it is switched on once for both. Closing the apps after MSFS
     /// is on since 1.0.6, switched on once for everyone; nothing else of 1.0.3 to 1.0.5 changes.
     /// </summary>
-    public SetupSettings WithDefaults()
+    public SetupSettings WithDefaults(ProgramList programs)
     {
         if (Defaults >= DefaultsNow) return this;
         if (Defaults == 3) return this with { CloseTools = true, Defaults = DefaultsNow };
@@ -87,6 +87,6 @@ public sealed record SetupSettings(
         };
         on = on with { CloseTools = true };
         if (Defaults != 1) on = on with { BookForMe = true };
-        return (Defaults < 2 ? WayPoint.Core.Starting.StartOrder.Migrate(on) : on) with { Defaults = DefaultsNow };
+        return (Defaults < 2 ? programs.Order.Migrate(on) : on) with { Defaults = DefaultsNow };
     }
 }

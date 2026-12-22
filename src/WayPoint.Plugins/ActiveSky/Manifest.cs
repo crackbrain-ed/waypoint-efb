@@ -8,7 +8,7 @@ public sealed class ActiveSkyPlugin : IPlugin
         "Started for you before MSFS, so the weather is ready.")
     {
         Capabilities = [Capability.InstallRead],
-        Program = new("AS_FS") { Record = new(RecordBy.Name, "Active Sky FS"), IconIsFile = true, Files = [new(FolderRoot.Install, [])] },
+        Program = new("AS_FS") { Start = new(AfterSim: false, 10), Close = 30, Record = new(RecordBy.Name, "Active Sky FS"), IconIsFile = true, Files = [new(FolderRoot.Install, [])] },
         Settings = [new("startClose", SettingKind.Info, "Started and closed by wayPoint") { Words = "see Flows", Link = "flows" }],
     };
 }

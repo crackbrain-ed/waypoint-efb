@@ -15,7 +15,7 @@ public sealed class Any2GsxPlugin : IPlugin, ILoadingStatus
         "The loading phase, and which plan it holds.")
     {
         Capabilities = [Capability.SimRead, Capability.LoopbackGet, Capability.InstallRead],
-        Program = new("Any2GSX") { Folder = new(FolderRoot.RoamingData, ["Any2GSX"]), Files = [new(FolderRoot.RoamingData, ["Any2GSX", "bin"])] },
+        Program = new("Any2GSX") { Close = 10, Folder = new(FolderRoot.RoamingData, ["Any2GSX"]), Files = [new(FolderRoot.RoamingData, ["Any2GSX", "bin"])] },
         Variables = [new("port", "L:ANY2GSX_API_PORT", "number", 0, 65535) { FixtureField = "any2gsxPort" }],
         Loopback = new("port", [Status]),
     };

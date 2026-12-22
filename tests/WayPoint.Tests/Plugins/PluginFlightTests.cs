@@ -45,6 +45,7 @@ public sealed class PluginFlightTests(ITestOutputHelper output)
         flight.Choose<IPlanSource>(id);
         var (samples, network, airline, plans) = (registry.Filling<IReadsSample>().Single(), flight.Of<IFlyingNetwork>()!, flight.Of<IAirline>()!, flight.Of<IPlanSource>()!);
         var (ground, loader) = (registry.Filling<IGroundHandling>().Single(), registry.Filling<ILoadingStatus>().Single());
+        var guard = registry.Filling<IClosingGuard>().Single();
         var actions = new PluginActions(_ => true);
 
         (string, Func<Task<string?>>) Loop<T, TValue>(Filled<T> part, Func<T, Answer<TValue>> call) where T : class, IContract where TValue : notnull =>
@@ -57,6 +58,7 @@ public sealed class PluginFlightTests(ITestOutputHelper output)
         return sample =>
         [
             Loop(samples, p => p.Height(sample)), Loop(ground, p => p.Read(new(id, sample))), Long(loader, (p, ct) => p.ReadAsync(ct)),
+            Long(guard, (p, ct) => p.WaitAsync(false, ct)),
             Loop(network, p => Answer.Of(p.Facts)), Long(network, (p, ct) => p.OnlineAsync(ct)), Long(network, (p, ct) => p.MineAsync("1", ct)),
             Long(network, (p, ct) => p.FiledAsync("1", ct)), Long(network, (p, ct) => p.StationsAsync(ct)), Loop(network, p => p.KindOf("XEXA")),
             Long(network, (p, ct) => p.OutlinesAsync(ct)), Long(network, (p, ct) => p.AtisAsync("XEXA", ct)), Long(network, (p, ct) => p.HistoryAsync("1", ct)),

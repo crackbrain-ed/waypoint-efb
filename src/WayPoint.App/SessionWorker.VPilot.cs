@@ -56,7 +56,7 @@ public sealed partial class SessionWorker
         if (_installedAt is { } at && parts.Clock.GetElapsedTime(at) < InstallPace) return;
         _installedAt = parts.Clock.GetTimestamp();
         var settings = plans.Setup.Settings;
-        var on = settings.ConnectForMe && settings.Stored && settings.Tools.GetValueOrDefault(Tools.Id(ToolId.VPilot));
+        var on = settings.ConnectForMe && settings.Stored && settings.Tools.GetValueOrDefault(Tools.VPilot);
         plans.Setup.Plugin = await Task.Run(() => folder.Apply(on), _stop.Token);
     }
 
