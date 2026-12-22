@@ -20,9 +20,9 @@ const freePort = () => new Promise((ok) => {
 
 /**
  * Starts the built program on the example flight. `settings` is added to the pilot's, `logbook` is full, or empty without one.
- * `dress` changes every recorded snapshot the page is fed, so it shows what the settings ask for.
+ * `dress` changes every recorded snapshot the page is fed, so it shows what the settings ask for. `port` starts it where one ran before.
  */
-export async function startProgram({ exe: named, settings = {}, logbook = 'full', dress = (s) => s } = {}) {
+export async function startProgram({ exe: named, settings = {}, logbook = 'full', dress = (s) => s, port } = {}) {
   dressed = dress;
   const exe = named ?? join(root, 'src', 'WayPoint.App', 'bin', 'x64', 'Debug', 'net10.0-windows', 'win-x64', 'WayPoint.App.exe');
   if (!existsSync(exe)) throw new Error(`${exe} is not there: run dotnet.exe build first`);
@@ -34,7 +34,7 @@ export async function startProgram({ exe: named, settings = {}, logbook = 'full'
     simBrief: { kind: 'username', value: 'examplepilot' }, vatsim: { value: '1000001' }, airline: { address: 'https://va.example.com' },
     defaults: 1, ...settings,
   }));
-  const port = await freePort();
+  port ??= await freePort();
   const child = spawn(exe, ['--sim', 'fake', '--fixture', join(root, 'tests', 'fixtures', 'example-flight.jsonl'), '--speed', '20',
     '--port', String(port), '--data', data, ...(logbook ? ['--logbook', logbook] : [])],
   { stdio: 'ignore', env: { ...process.env, WAYPOINT_TEST_UNSEEN_WINDOWS: '1' } });
@@ -45,6 +45,7 @@ export async function startProgram({ exe: named, settings = {}, logbook = 'full'
   }
   return {
     url,
+    folder: dirname(exe),
     stop: async () => {
       await ended(child);
       gone(data);

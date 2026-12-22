@@ -822,7 +822,7 @@ public class LockHostTests
     [Fact]
     public async Task Work_goes_on_while_locked_and_the_asks_are_counted_without_titles()
     {
-        await using var host = await Host.Start(new ReplaySimSource(Example(), 300, TimeSpan.Zero));
+        await using var host = await Host.Start(new ReplaySimSource(Example(), 120, TimeSpan.Zero));
         var made = await host.Lock.SetAsync(Pin, null, null);
         host.Lock.LockAll();
         for (var i = 0; i < 400; i++, await Task.Delay(25))
