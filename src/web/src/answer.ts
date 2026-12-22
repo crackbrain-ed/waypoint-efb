@@ -1,4 +1,4 @@
-import type { ProfilesView, AirlineLists, AppMoment, AskId, Coaching, Debrief, GoalChoice, HistoryState, ApproachesView, Insights, Interruption, MuteTopic, SessionSite, SetupView, Snapshot, UpdateView, Wallpaper, WallpaperTint } from './state.ts';
+import type { BackupNotice, ProfilesView, AirlineLists, AppMoment, AskId, Coaching, Debrief, GoalChoice, HistoryState, ApproachesView, Insights, Interruption, MuteTopic, SessionSite, SetupView, Snapshot, UpdateView, Wallpaper, WallpaperTint } from './state.ts';
 import type { ScenarioId } from './viewModel.ts';
 import type { EventsView } from './events.ts';
 import type { ReportCalls } from './useReport.ts';
@@ -115,7 +115,8 @@ export const listCalls: ListCalls = {
 
 export const postStart = (typed: StartRequest) => post<Snapshot>('/api/flights', typed);
 export const postCancel = (flightId: string) => post<Snapshot>(`/api/flights/${flightId}/cancel`);
-export const postDone = (flightId: string) => post<Snapshot>(`/api/flights/${flightId}/done`);
+/** `without`: "Finish without it", after the core refused Done with `report-open`. */
+export const postDone = (flightId: string, without = false) => post<Snapshot>(`/api/flights/${flightId}/done`, without ? { without } : undefined);
 /** "Fly on from here". `disconnect`: the page said that this press also disconnects. */
 export const postNext = (flightId: string, disconnect: boolean) => post<Snapshot>(`/api/flights/${flightId}/next`, { disconnect });
 export const getDebrief = (flightId: string) => request<Debrief>(`/api/flights/${flightId}/debrief`);
@@ -234,6 +235,9 @@ export type PlanPost =
   | { type: 'away'; press: 'leave' | 'now' | 'stay' | 'back' | 'connect' | 'file' | 'keep' | 'cancel' | 'end' }
   // Brings Pegasus's window forward, or starts it; nothing is written into it.
   | { type: 'pegasusOpen' }
+  // The report of a finished flight: "Send it", where wayPoint presses it, and "It's sent", which ends Fly's reminder.
+  | { type: 'reportSend' }
+  | { type: 'reportSent' }
   // A run held by a step that was skipped; and one that gave MSFS up, or saw it close.
   | { type: 'startAnyway' }
   // Everything of the run that is missing, in the flow's order.
@@ -248,6 +252,8 @@ export function postPlan(flightId: string, what: PlanPost): Promise<Snapshot> {
   if (what.type === 'filingOpen') return post<Snapshot>(`${flight}/filing/open`, what.site ? { site: true } : undefined);
   if (what.type === 'filingRead') return post<Snapshot>(`${flight}/filing/read`);
   if (what.type === 'pegasusOpen') return post<Snapshot>(`${flight}/pegasus/open`);
+  if (what.type === 'reportSend') return post<Snapshot>(`${flight}/report/send`);
+  if (what.type === 'reportSent') return post<Snapshot>(`${flight}/report/sent`);
   if (what.type === 'startAnyway') return post<Snapshot>(`${flight}/starting/anyway`);
   if (what.type === 'startRest') return post<Snapshot>(`${flight}/starting/rest`);
   if (what.type === 'connectAgain') return post<Snapshot>(`${flight}/vpilot/again`);
@@ -328,6 +334,31 @@ export interface ResetCalls {
 export const resetCalls: ResetCalls = {
   get: () => request<ResetView>('/api/reset'),
   reset: (kind, word, copy) => post('/api/reset', { kind, word, copy }),
+};
+
+/** Settings › Logbook: how the backups stand. `waiting`: for the flight under way to end. */
+export interface BackupView {
+  on: boolean; state: 'idle' | 'making' | 'waiting'; last: string | null; kept: number;
+  /** The copy from before a format upgrade is there. */
+  upgrade: boolean; notice: BackupNotice | null;
+}
+export interface BackupCalls {
+  get: () => Promise<BackupView>;
+  turn: (on: boolean) => Promise<BackupView>;
+  again: () => Promise<BackupView>;
+  /** "Leave it" and "Not now". */
+  leave: () => Promise<BackupView>;
+  /** The backup the page showed, by when it was made. */
+  use: (at: string) => Promise<BackupView>;
+  folder: () => Promise<BackupView>;
+}
+export const backupCalls: BackupCalls = {
+  get: () => request<BackupView>('/api/backup'),
+  turn: (on) => post('/api/backup/switch', { on }),
+  again: () => post('/api/backup/again'),
+  leave: () => post('/api/backup/leave'),
+  use: (at) => post('/api/backup/use', { at }),
+  folder: () => post('/api/backup/folder'),
 };
 
 /** Check now, Later, and Update and restart: the last fetches the new version, closes wayPoint and starts it again. Refused during a flight. */

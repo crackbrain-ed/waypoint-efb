@@ -447,7 +447,7 @@ public sealed class AirlineSessionTests : IDisposable
         Assert.Equal("current", AskState("completePegasus"));
         Assert.Equal(id, _session.PegasusWatch());
         Assert.Equal(CommandResult.AskClosed, _session.DoneAsk(id, AskId.RefreshPegasus, At(5001)));
-        if (flightDone) Assert.Equal(CommandResult.Ok, _session.Done(id, At(5002)));
+        if (flightDone) Assert.Equal(CommandResult.Ok, _session.Done(id, At(5002), without: true));
         Assert.Equal(flightDone ? CommandResult.AskClosed : CommandResult.Ok, _session.DoneAsk(id, AskId.CompletePegasus, At(5003)));
         if (flightDone) Assert.Null(_session.PegasusWatch());
     }
@@ -472,14 +472,6 @@ public sealed class AirlineSessionTests : IDisposable
         Assert.NotNull(after.Offer!.From);
         Assert.Equal(CommandResult.Ok, _session.Start(Airline(), At(5003)));
         Assert.Null(_session.Snapshot(At(5003)).UnsentReport);
-    }
-
-    [Fact]
-    public void Done_says_nothing_of_the_report()
-    {
-        var id = FlyExample();
-        Assert.Equal(CommandResult.Ok, _session.Done(id, At(5002)));
-        Assert.Null(_session.Snapshot(At(5002)).UnsentReport);
     }
 
     [Fact]

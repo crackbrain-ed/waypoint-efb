@@ -24,7 +24,7 @@ public sealed partial class FlightSession
     /// <summary>The held flight's connect and disconnect, or null while wayPoint is to make neither.</summary>
     private VPilotHandling? Connecting()
     {
-        if (_rowsUnread || !Settings.ConnectForMe || _flight is not { } flight || Plan is not { } plan || plan.FlightId != flight.Id
+        if (_rowsUnread || ReportOnly || !Settings.ConnectForMe || _flight is not { } flight || Plan is not { } plan || plan.FlightId != flight.Id
             || !Tools.Online(plan.Start.Scenario)) return null;
         // Off VATSIM, with the pilot asked: no countdown beside that.
         if (flight.Status == FlightStatus.Open && AwayOf(flight) is { Unasked: true }) return null;
@@ -159,8 +159,7 @@ public sealed partial class FlightSession
             }
             else _flownOff = (id, callsign!);
         }
-        _unsentReport = Plan?.StateOf(AskId.CompletePegasus) == "open" ? Plan.Picked?.Callsign ?? "" : null;
-        return (Done(id, now), command);
+        return (Done(id, now, without: true), command);
     }
 
     public void VPilotAnswered(string flightId, bool connect, VPilotAnswer answer)

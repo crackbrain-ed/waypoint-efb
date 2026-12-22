@@ -72,14 +72,14 @@ test('while wayPoint is not answering, the ask for the plan does not say that it
     const ask = s.flight!.asks!.find((a) => a.id === 'makePlan')!;
     if (!window) {
       s.flight!.planRead = { ...s.flight!.planRead!, state: 'checking', message: null };
-      Object.assign(ask, { title: 'Reading your plan', line: 'wayPoint asks SimBrief once.' });
+      Object.assign(ask, { title: 'Reading your plan', line: "wayPoint waits for SimBrief's answer. Nothing to press." });
     }
     assert.equal(ask.window ?? undefined, window);
     const page = render(s);
     assert.doesNotMatch(page.text(), /isn't answering\./);
     page.update(withoutReads(s), true);
     assert.match(page.text(), /Can't tell: wayPoint isn't answering\./, name);
-    assert.doesNotMatch(page.text(), /Reading your plan|asks SimBrief/, name);
+    assert.doesNotMatch(page.text(), /Reading your plan|waits for SimBrief/, name);
     page.unmount();
   }
 });

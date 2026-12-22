@@ -15,7 +15,7 @@ public enum CommandResult
     Ok, NotInterrupted, QuestionChanged, StoreUnavailable, BadCode, SameAirports, UnknownScenario, FlightOpen, NoFlight, NotCompleted,
     SetupNeeded, NoAsk, AskClosed, ReadRefused, NotPlanFlight, NoFilingLink, NotOnlineFlight,
     BadRegistration, BadType, BadCallsign, BadDeparture, NotCancellable, NotOpen, ClosingOver, PegasusOver, VPilotOver, UnknownSite, SwitchOff,
-    BadGoal, GoalsNotYet, CoachingChanged, BadTopic, NotOnline, NoticeOver, BookingBusy, FilingBusy, Jumpseating, ToolNotFound, ToolNotStarted, ToolHidden, NothingHeld, AwayOver,
+    BadGoal, GoalsNotYet, CoachingChanged, BadTopic, NotOnline, NoticeOver, ReportOpen, ReportYours, BookingBusy, FilingBusy, Jumpseating, ToolNotFound, ToolNotStarted, ToolHidden, NothingHeld, AwayOver,
 }
 
 /// <summary>Start as the page sends it. Codes are taken as they are: nothing is repaired.</summary>
@@ -107,11 +107,12 @@ public sealed partial class FlightSession
     private static readonly TimeSpan PickUpRetry = TimeSpan.FromSeconds(5);
 
     public FlightSession(FlightRecorder recorder, StageRules stageRules, SessionRules rules,
-        SimSourceKind kind = SimSourceKind.Real, Func<SetupSettings>? setup = null, Action<string>? log = null)
+        SimSourceKind kind = SimSourceKind.Real, Func<SetupSettings>? setup = null, Action<string>? log = null, Pegasus.IReportKeeper? reports = null, TimeProvider? clock = null)
     {
-        (_recorder, _stageRules, _rules, _kind, _setup, _log) = (recorder, stageRules, rules, kind, setup, log);
+        (_recorder, _stageRules, _rules, _kind, _setup, _log, _reports) = (recorder, stageRules, rules, kind, setup, log, reports);
         _source = kind == SimSourceKind.Real ? "real" : "replay";
         Restart(_recorder.Store.LoadUnfinished(), heldActive: false);
+        TakeUpReport((clock ?? TimeProvider.System).GetUtcNow());
         // The first sample is compared with where the flight was last seen, so another aircraft is not a landing.
         if (_flight?.State.Detector is { Latitude: { } lat, Longitude: { } lon, LastAt: { } at }) _position = (lat, lon, at);
     }
@@ -170,8 +171,6 @@ public sealed partial class FlightSession
     /// <summary>A flight finished, or the file opened: the list is read at the next snapshot with nothing failing.</summary>
     private bool _recentDue = true;
     private string? _doneId;
-    /// <summary>The flight flown on from whose report was not seen as sent: its callsign, or empty. In memory only, until the next Start.</summary>
-    private string? _unsentReport;
     /// <summary>The callsign vPilot stays connected as, although "Fly on from here" said it disconnects. Gone once vPilot is off.</summary>
     private string? _stillConnected;
     /// <summary>The callsign of a flight ended while vPilot was connecting for it.</summary>
@@ -427,6 +426,7 @@ public sealed partial class FlightSession
         SyncValues();
         // So the typed values are in the file at once. A failure here shows as "can't save" and is tried again.
         _recorder.Flush(now);
+        KeepReport();
         return CommandResult.Ok;
     }
 
@@ -462,11 +462,17 @@ public sealed partial class FlightSession
         _figures = new FlightFigures();
     }
 
-    /// <summary>The way back from a completed flight. Nothing stored changes.</summary>
-    public CommandResult Done(string id, DateTimeOffset now)
+    /// <summary>The way back from a completed flight. Nothing stored changes, and nothing is sent.</summary>
+    /// <param name="without">"Finish without it": the report is not seen as sent, and the pilot leaves it to the reminder on Fly.</param>
+    public CommandResult Done(string id, DateTimeOffset now, bool without = false)
     {
         if (_flight is not { Status: FlightStatus.Completed } flight || flight.Id != id) return CommandResult.NotCompleted;
+        // A flight completed a moment ago may not have been judged yet.
+        JudgeOnStand(now);
+        if (!without && OpenReport() is not null) return CommandResult.ReportOpen;
+        LeaveReport();
         _doneId = id;
+        KeepReport();
         ForgetTold();
         _generation++;
         return CommandResult.Ok;
@@ -848,7 +854,7 @@ public sealed partial class FlightSession
         else if (Finished)
         {
             // How long it has stood parked, whether or not the sample would begin anything.
-            if (_flight.Id != _doneId)
+            if (_flight.Id != _doneId && !ReportOnly)
             {
                 if (FlightPresence.ParkedEnginesOff(sample, _enginesRead)) Network?.Parked(true, at);
                 else if (FlightPresence.EngineRuns(sample) || FlightPresence.Moves(sample)) Network?.Parked(false, at);
@@ -907,6 +913,7 @@ public sealed partial class FlightSession
 
     private void Begin(DateTimeOffset at, SimSample sample, FlightStage? start)
     {
+        LeaveReport();
         // A 1 from the flight before says nothing about this one; this sample's own is counted after.
         _autopilotDriven = false;
         Hold(new StoredFlight
@@ -972,6 +979,7 @@ public sealed partial class FlightSession
                 flight.EndedAt = changes.LastOrDefault()?.At ?? at;
                 StopStarts(at);
                 LogbookChanged(flight.Id);
+                FlightCompleted(flight);
                 _loadedSinceEnd = false;
                 Network?.Parked(true, at);
                 JudgeOnStand(at);
@@ -1012,6 +1020,7 @@ public sealed partial class FlightSession
         JudgeOnStand(now);
         LookAtAtc(now);
         KeepBriefing(now);
+        KeepReport();
         // A flight that has landed needs no sim to be finished.
         if (_pickingUp && (_sample is not null || _flight!.State.Stopped)
             && (_pickUpFailedAt is not { } failed || now < failed || now - failed >= PickUpRetry))
@@ -1028,6 +1037,7 @@ public sealed partial class FlightSession
         if (_recorder.Store.LoadUnfinished() is not { } unfinished)
         {
             _recorder.Flush(now);
+            TakeUpReport(now);
             return;
         }
         var replaced = _replacedUnsaved || _flight is { Status: FlightStatus.Completed };
@@ -1066,6 +1076,7 @@ public sealed partial class FlightSession
             RebuildFigures();
         }
         _recorder.Flush(now);
+        TakeUpReport(now);
     }
 
     /// <summary>
@@ -1116,7 +1127,11 @@ public sealed partial class FlightSession
         foreach (var r in rows.Events) _recorder.AddEvent(r.At, r.Kind, r.Segment + shift, r.Detail);
     }
 
-    public void Shutdown(DateTimeOffset now) => _recorder.Flush(now);
+    public void Shutdown(DateTimeOffset now)
+    {
+        _recorder.Flush(now);
+        KeepReport();
+    }
 
     private static FlightStage? ConfirmedStage(StoredFlight flight) =>
         flight.Stages.LastOrDefault(s => s.Segment == 0 && s.Stage is not null)?.Stage;
@@ -1209,6 +1224,8 @@ public sealed partial class FlightSession
         try { _recorder.Store.Resume(batch); }
         catch (StoreException) { return false; }
         if (done || later.Count > 0) LogbookChanged([flight.Id, .. later.Select(l => l.Flight.Id)]);
+        if (done) FlightCompleted(flight);
+        else if (later.Any(l => l.Flight.Status == FlightStatus.Completed)) FlightCompleted(null);
 
         if (landed is not null)
         {
@@ -1312,6 +1329,7 @@ public sealed partial class FlightSession
         try { _recorder.Store.EndAsIncomplete(flight.Id, kept); }
         catch (StoreException) { return CommandResult.StoreUnavailable; }
         LogbookChanged([flight.Id, .. kept.Select(k => k.Flight.Id)]);
+        if (kept.Any(k => k.Flight.Status == FlightStatus.Completed)) FlightCompleted(null);
         _generation++;
 
         if (kept.Count == 0)
@@ -1389,7 +1407,7 @@ public sealed partial class FlightSession
         {
             Setup = SetupBriefOf(), Tools = ToolStates(), Offer = OfferAt(now), Closing = _closing, Pegasus = PegasusView(), Sessions = _sessions, AppNotices = _appNotices, Lists = WayPoint.Core.Booking.AirlinePages.Automatic(Settings) ? _lists : null, AirlineAirport = _airlineAirport,
             Jumpseat = WayPoint.Core.Booking.AirlinePages.Automatic(Settings) ? _jumpseat : null,
-            Wallpaper = WallpaperNow(), Look = LookNow(), UnsentReport = _unsentReport, StillConnected = _stillConnected,
+            Wallpaper = WallpaperNow(), Look = LookNow(), UnsentReport = _unsentReport?.Callsign, UnsentReportFlight = _unsentReport?.FlightId, StillConnected = _stillConnected,
         };
     }
 
@@ -1478,6 +1496,7 @@ public sealed partial class FlightSession
             Flow = flight.Start is { } s ? Flow(s.Scenario).Select(Tools.Id).ToList() : [],
             CanCancel = CanCancel(StateAt(now)),
             DisconnectsOnNext = ToDisconnect(_link) is not null,
+            Report = ReportViewOf(now),
             Quiet = quiet,
             Alerts = Alerts.View(quiet),
             Messages = _messages.View(quiet),

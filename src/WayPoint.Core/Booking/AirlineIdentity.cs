@@ -39,7 +39,7 @@ public sealed record AirlineIdentity(string? Name, string? From, int? Choices)
     /// </summary>
     public static AirlineIdentity Judge(IReadOnlyList<AirlineCard>? cards, string? why, string? pilot, IReadOnlyList<FlightRow>? rows)
     {
-        var mine = pilot is null || cards is null ? [] : cards.Where(c => c.Pilot == pilot).ToList();
+        var mine = pilot is null || cards is null ? [] : cards.Where(c => string.Equals(c.Pilot, pilot, StringComparison.OrdinalIgnoreCase)).ToList();
         var current = mine is [var only] ? only : null;
         var list = cards?.Select(c => new AirlineChoice(c.Id, c.Name, c.Prefix, c == current)).ToList();
         var said = current is not null ? new AirlineIdentity(current.Name, "select", cards!.Count) : Operator(rows) with { Choices = cards?.Count };

@@ -10,7 +10,7 @@ export function formatTime(iso: string): string {
 
 export function formatAge(at: string, now: string): string {
   const seconds = Math.max(0, Math.floor((Date.parse(now) - Date.parse(at)) / 1000));
-  if (seconds < 60) return `${seconds} s ago`;
+  if (seconds < 60) return 'just now';
   if (seconds < 3600) return `${Math.floor(seconds / 60)} min ago`;
   if (seconds < 86400) return `${Math.floor(seconds / 3600)} h ago`;
   const date = new Date(at);
@@ -85,8 +85,8 @@ export function durationParts(ms: number): { text: string; unit: string }[] {
 
 export const durationText = (ms: number) => durationParts(ms).map((p) => `${p.text} ${p.unit}`).join(' ');
 
-export const staleFor = (seconds: number) =>
-  seconds < 60 ? `${Math.max(0, Math.floor(seconds))} s` : durationText(seconds * 1000);
+/** Under a minute the word stands alone: nothing counts up in seconds. */
+export const staleWords = (word: string, seconds: number) => (seconds < 60 ? word : `${word}, ${durationText(seconds * 1000)}`);
 
 /** Degrees and minutes to one decimal, hemisphere first. */
 export function positionText(latitude: number, longitude: number): string {
@@ -177,7 +177,7 @@ export function simComing(s: Snapshot): 'loading' | 'notReady' | 'notConnected' 
   return simNotLinkedYet(s) ? 'notConnected' : null;
 }
 
-export function navFoot(s: Snapshot): { name: string; state: string; icon: string; status: string } {
+export function navFoot(s: Snapshot): { name: string; state: string; icon: string | null; status: string } {
   const name = s.sim.name ?? 'MSFS';
   const coming = simComing(s);
   if (coming === 'loading') return { name, state: 'Loading', icon: 'loader', status: 'idle' };
@@ -187,7 +187,7 @@ export function navFoot(s: Snapshot): { name: string; state: string; icon: strin
   if (s.sim.state === 'paused') return { name, state: 'Paused', icon: 'paused', status: 'running' };
   if (waitingForFlight(s)) return { name, state: 'Waiting for a flight', icon: 'idle', status: 'idle' };
   if (s.sim.state === 'noData') return { name, state: 'No data', icon: 'stale', status: 'stale' };
-  return { name, state: 'Running', icon: 'ok', status: 'ok' };
+  return { name, state: 'Running', icon: null, status: 'ok' };
 }
 
 export function recorderLine(s: Snapshot): string | null {
@@ -204,7 +204,7 @@ export interface BannerText {
   title: string;
   body: string;
   /** Set on the line about closing the tools, on the countdown to a press in Pegasus and on an app's notice. */
-  id?: 'closing' | 'pegasus' | 'vpilot' | 'app';
+  id?: 'closing' | 'pegasus' | 'vpilot' | 'app' | 'backup';
   /** Words that tick: shown after the title and not read out. */
   count?: string;
   action?: { label: string; run: () => void; primary?: true };
@@ -218,9 +218,12 @@ const afterClimb: StageId[] = ['cruise', 'descent', 'approach', 'taxiIn', 'onSta
 export function banners(s: Snapshot | null, socketLost: boolean, onFlight = true): BannerText[] {
   const out: BannerText[] = [];
   if (socketLost) out.push(needsYou("wayPoint isn't answering", onFlight ? 'The values below may be old.' : 'What you see may be old.'));
-  if (s?.recorder.state === 'failed') {
+  // The line that offers a backup says it already.
+  if (s?.recorder.state === 'failed' && !(s.backup && s.backup.state !== 'failed' && s.backup.state !== 'beside' && !socketLost && !onFlight)) {
     const unusable = s.recorder.problem === 'store-newer' || s.recorder.problem === 'store-unreadable';
-    out.push(unusable
+    out.push(s.recorder.problem === 'backups-unavailable'
+      ? needsYou("wayPoint can't read your backups", 'Your flights file is missing, and nothing is being saved. Another program may be holding the backups. Close it, or restart wayPoint.')
+      : unusable
       ? needsYou("wayPoint can't use the flight file", 'Nothing is being saved.')
       : needsYou("wayPoint can't save the flight", 'It keeps trying.'));
   }

@@ -420,7 +420,9 @@ public sealed class BookingStepsTests
         { Form, "unread", null },
         { Booking, "unread", SessionState.SignedIn },
         { Base + "home", "open", SessionState.SignedIn },
-        { "https://airline.example/select", "unread", SessionState.SignedIn },
+        // The choice page never says signed out, nor anything else.
+        { "https://airline.example/select", "unread", null },
+        { "https://airline.example/select", "signIn", null },
         { Base + "home", "unread", null },
         // A challenge needs the pilot: sign-in needed, never "can't tell".
         { Base + "home", "robot", SessionState.SignedOut },

@@ -1672,7 +1672,7 @@ public sealed class PegasusHandlingFactsTests : IDisposable
             _ => s,
         });
         if (what == "paused") _session.Handle(new SimPaused(_now, 1));
-        if (what == "done") Assert.Equal(CommandResult.Ok, _session.Done(_session.FlightId!, _now));
+        if (what == "done") Assert.Equal(CommandResult.Ok, _session.Done(_session.FlightId!, _now, without: true));
         Assert.Equal(what == "good", Turns(15));
         if (what != "good") Assert.Null(_session.Snapshot(_now).Pegasus);
         if (why is not null) Assert.Equal(why, _why);

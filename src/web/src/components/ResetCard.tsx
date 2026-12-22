@@ -57,7 +57,7 @@ export function ResetSheet({ kind, view, calls, onClose }: { kind: Kind; view: R
             onClick={() => setCopy(!copy)}>
             <Icon name="check" className="wp-checkbox__check" /><Icon name="minus" className="wp-checkbox__mixed" />
           </button>
-          <span className="wp-choice__label" id="reset-copy">Save a copy first<small className="wp-reset__hint">A zip of wayPoint's data folder, in a place you choose. Window sign-ins are left out.</small></span>
+          <span className="wp-choice__label" id="reset-copy">Save a copy first<small className="wp-reset__hint">A zip of wayPoint's data folder, in a place you choose. Window sign-ins and the logbook's backups are left out.</small></span>
         </label>
         {erase && (
           <div className="wp-field">
@@ -106,7 +106,7 @@ export function ResetCard({ calls = resetCalls }: { calls?: ResetCalls }) {
     <section className="wp-card wp-card--compact wp-reset-card" aria-labelledby="reset-title">
       <div className="wp-card__header"><h2 className="wp-card__title" id="reset-title">Reset wayPoint</h2></div>
       {row('settings', 'undo', 'Back to the first start: settings, flows, accounts and sign-ins go. The logbook stays.')}
-      {row('everything', 'trash', 'The same, plus the logbook, recorded flights and logs.')}
+      {row('everything', 'trash', 'The same, plus the logbook, its backups, recorded flights and logs.')}
       <p className="wp-inline-note"><Icon name="info" />
         {onDevice ? 'wayPoint is reset on the PC.' : view && !view.allowed && view.reason ? view.reason
           : 'Nothing on vAMSYS, SimBrief or VATSIM is cancelled. The sim, your tools and the vPilot plugin stay.'}

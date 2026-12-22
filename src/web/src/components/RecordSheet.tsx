@@ -11,14 +11,16 @@ const causes = { simClosed: 'MSFS stopped', coreRestart: 'wayPoint was closed', 
 
 function Ask({ ask }: { ask: PlanAsk }) {
   const closed = ask.state === 'seen' || ask.state === 'done' || ask.state === 'skipped';
-  const fact = ask.state === 'skipped' ? 'Skipped' : ask.state === 'seen' ? `Seen by wayPoint: ${ask.fact ?? ''}` : ask.state === 'done' ? 'Done' : 'Waiting';
+  // The check is the word "done": beside it only the time; a screen reader hears "Done" from the mark.
+  const said = ask.state === 'skipped' ? 'Skipped' : ask.state === 'seen' ? `Seen by wayPoint: ${ask.fact ?? ''}` : ask.state === 'done' ? null : 'Waiting';
+  const fact = [said, ask.closedAt && formatTime(ask.closedAt)].filter(Boolean).join(' · ');
   return (
     <li className="wp-stage wp-stage--sub wp-stage--ask" data-state={closed ? 'done' : 'upcoming'} data-ask={closed ? ask.state : undefined}>
       <div className="wp-stage__row">
-        <span className="wp-stage__marker"><Icon name={closed ? (ask.state === 'skipped' ? 'skipped' : 'ok') : 'hand'} /></span>
+        <span className="wp-stage__marker"><Icon name={closed ? (ask.state === 'skipped' ? 'skipped' : 'ok') : 'hand'} />{ask.state === 'done' && <span className="wp-visually-hidden">Done</span>}</span>
         <span className="wp-stage__text">
           <span className="wp-stage__name">Ask · {ask.title}</span>
-          <span className="wp-stage__fact">{fact}{ask.closedAt ? ` · ${formatTime(ask.closedAt)}` : ''}</span>
+          {fact && <span className="wp-stage__fact">{fact}</span>}
         </span>
       </div>
     </li>

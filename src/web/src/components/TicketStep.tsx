@@ -122,10 +122,10 @@ function Apps({ snapshot }: { snapshot: Snapshot }) {
     <ul className="ol-tools" aria-label="Your apps">
       {shown.map((t, i) => {
         const says = rowSays(run, i, sim);
-        return <li key={t.id} data-status={looks[says.status] ?? (says.status === 'failed' ? 'failed' : 'idle')}><Icon name={says.icon} /><b>{startName(t)}</b><span>{says.words}</span></li>;
+        return <li key={t.id} data-status={looks[says.status] ?? (says.status === 'failed' ? 'failed' : 'idle')}>{says.icon && <Icon name={says.icon} />}<b>{startName(t)}</b><span>{says.words}</span></li>;
       })}
       {shown !== run.tools ? <li><button type="button" className="ol-ask__more" onClick={() => setAll(true)}>{run.tools.length - 6} more</button></li>
-        : beside && <li data-status={beside.icon === 'ok' ? 'ok' : 'idle'}><Icon name={beside.icon} /><b>{beside.names}</b><span>{beside.words}</span></li>}
+        : beside && <li data-status={beside.icon ? 'idle' : 'ok'}>{beside.icon && <Icon name={beside.icon} />}<b>{beside.names}</b><span>{beside.words}</span></li>}
     </ul>
   );
 }

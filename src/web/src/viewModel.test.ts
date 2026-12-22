@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import type { Interruption, Snapshot, StageId, Value } from './state.ts';
 import {
   closingBanner,
-  altitudeText, ask, banners, cantTell, durationText, formatAge, formatTime, navFoot, positionText, recorderLine, stageRail, staleFor,
+  altitudeText, ask, banners, cantTell, durationText, formatAge, formatTime, navFoot, positionText, recorderLine, stageRail, staleWords,
   verticalSpeedText, windText, stageName } from './viewModel.ts';
 
 const now = '2026-01-10T11:00:00+00:00';
@@ -100,7 +100,9 @@ test('formats', () => {
   assert.equal(formatAge('2026-01-10T10:20:00Z', now), '40 min ago');
   assert.equal(formatAge('2026-01-10T08:30:00Z', now), '2 h ago');
   assert.equal(formatAge('2026-01-08T21:14:00Z', now), '8 Jan, 21:14Z');
-  assert.equal(formatAge('2026-01-10T11:00:30Z', now), '0 s ago');
+  assert.equal(formatAge('2026-01-10T11:00:30Z', now), 'just now');
+  // N3.1: under a minute nothing counts up.
+  assert.deepEqual(['2026-01-10T10:59:01Z', '2026-01-10T10:59:00Z'].map((at) => formatAge(at, now)), ['just now', '1 min ago']);
   assert.deepEqual(altitudeText(35000, 35210), { text: 'FL350', unit: '' });
   assert.deepEqual(altitudeText(17999, 17999), { text: '17,999', unit: 'ft' });
   assert.deepEqual(altitudeText(null, -50), { text: '50', unit: 'ft below sea level' });
@@ -108,7 +110,7 @@ test('formats', () => {
   assert.equal(verticalSpeedText(99).word, 'Level');
   assert.equal(windText(250, 8), '250° 8 kt');
   assert.deepEqual([durationText(42 * 60000), durationText(65 * 60000)], ['42 min', '1 h 05 min']);
-  assert.deepEqual([staleFor(20), staleFor(360)], ['20 s', '6 min']);
+  assert.deepEqual([staleWords('Stale', 59), staleWords('Stale', 60), staleWords('Paused', 360)], ['Stale', 'Stale, 1 min', 'Paused, 6 min']);
   assert.equal(positionText(48.2067, 14.085), 'N48°12.4′ E014°05.1′');
   assert.equal(positionText(-35, -25.99999), 'S35°00.0′ W026°00.0′');
 });
@@ -121,7 +123,7 @@ test('sim foot and recorder line', () => {
   assert.deepEqual([sim({ flightLoaded: false, mainMenu: true }).state, sim({ mainMenu: true }).status], ['Main menu', 'idle']);
   assert.equal(sim({ state: 'noData' }).status, 'stale');
   assert.equal(navFoot(snapshot({ sim: { ...snapshot().sim, state: 'paused' } })).state, 'Paused');
-  assert.equal(recorderLine(snapshot()), 'Tracking · saved 3 s ago');
+  assert.equal(recorderLine(snapshot()), 'Tracking · saved just now');
   assert.equal(recorderLine(snapshot({ recorder: { state: 'waiting', lastSavedAt: '2026-01-10T10:46:00Z', problem: null } })),
     'Waiting for sim data · saved to 10:46Z');
   assert.equal(recorderLine(snapshot({ recorder: { state: 'failed', lastSavedAt: null, problem: null } })), 'Not saving');

@@ -10,33 +10,29 @@ import { Failed, type Closing } from './RecoveryDialog.tsx';
 
 export function StatusRow({ tool, status, tint, icon, name, stateIcon, state, starting }: {
   /** Set on a tool's own row. */
-  tool?: string; status: string; tint?: string; icon: string; name: string; stateIcon: string; state: string;
+  tool?: string; status: string; tint?: string; icon: string; name: string; state: string;
+  /** Null for a good state: its word says it, and no check stands beside it. */
+  stateIcon: string | null;
   /** The tool is being started: its tile breathes. */
   starting?: boolean;
 }) {
   return (
     <li className="wp-status-row wp-status-row--dense" data-status={status}>
       {tool ? (
-        <ToolTile id={tool} icon={icon} tint={tint} size="sm" starting={starting}>
-          {status === 'ok' && (
-            <span className="wp-tile-badge" data-status="ok">
-              <svg className="wp-tick" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7" pathLength="24" /></svg>
-            </span>
-          )}
-        </ToolTile>
+        <ToolTile id={tool} icon={icon} tint={tint} size="sm" starting={starting} />
       ) : <span className="wp-icon-tile wp-icon-tile--sm" data-tint={tint}><Icon name={icon} /></span>}
       <span className="wp-status-row__text">
         <span className="wp-status-row__name">{name}</span>
-        <span className="wp-status-row__state"><Icon name={stateIcon} />{state}</span>
+        <span className="wp-status-row__state">{stateIcon && <Icon name={stateIcon} />}{state}</span>
       </span>
     </li>
   );
 }
 
 const looks = {
-  running: { status: 'ok', icon: 'ok' }, planRead: { status: 'ok', icon: 'ok' }, notRunning: { status: 'idle', icon: 'stopped' },
+  running: { status: 'ok', icon: null }, planRead: { status: 'ok', icon: null }, notRunning: { status: 'idle', icon: 'stopped' },
   cantTell: { status: 'idle', icon: 'unknown' }, noPlan: { status: 'idle', icon: 'hourglass' },
-  starting: { status: 'running', icon: 'loader' }, waiting: { status: 'idle', icon: 'hourglass' }, wasRunning: { status: 'ok', icon: 'ok' },
+  starting: { status: 'running', icon: 'loader' }, waiting: { status: 'idle', icon: 'hourglass' }, wasRunning: { status: 'ok', icon: null },
   didntStart: { status: 'failed', icon: 'failed' }, withSim: { status: 'idle', icon: 'hourglass' },
   loading: { status: 'running', icon: 'loader' }, notReady: { status: 'idle', icon: 'hourglass' },
 };
@@ -51,11 +47,11 @@ function ToolRow({ tool: t }: { tool: ReturnType<typeof toolRows>[number] }) {
 function recorderRow(s: Snapshot) {
   const interruption = s.flight?.interruption;
   if (recorderLine(s) === 'Not saving') return { status: 'needs-you', stateIcon: 'needs-you', state: 'Not saving' };
-  if (s.recorder.state === 'recording') return { status: 'ok', stateIcon: 'ok', state: recorderLine(s) ?? 'Tracking' };
+  if (s.recorder.state === 'recording') return { status: 'ok', stateIcon: null, state: recorderLine(s) ?? 'Tracking' };
   if (interruption) return { status: 'idle', stateIcon: 'paused', state: `Kept, up to ${formatTime(interruption.at)}` };
   if (s.recorder.state === 'waiting') return { status: 'idle', stateIcon: 'hourglass', state: 'Waiting' };
   return s.flight?.status === 'completed'
-    ? { status: 'idle', stateIcon: 'ok', state: 'Saved' }
+    ? { status: 'idle', stateIcon: null, state: 'Saved' }
     : { status: 'idle', stateIcon: 'hourglass', state: 'Waiting' };
 }
 

@@ -342,7 +342,7 @@ public class ToolStartingTests
         Assert.Equal("activeSky msfs2024", w.Order);
         w.Until(31);
         Assert.Equal(("didntStart", "notSeen"), (w.State(Sky), w.Why(Sky)));
-        Assert.Contains("within 30 s", w.Ask(Sky)!.Line);
+        Assert.Contains("wayPoint started it, but didn't see it running.", w.Ask(Sky)!.Line);
     }
 
     [Fact]
@@ -847,6 +847,7 @@ public class ToolStartingTests
         w.Until(1000);
         Assert.Equal((false, "notReady"), (w.Run.Live, w.Run.View().Sim!));
         Assert.True(w.Run.RestAsk(_ => null)!.Value.CanStart);
+        Assert.Contains("MSFS was not ready in time.", w.Run.RestAsk(_ => null)!.Value.Line);
     }
 
     [Theory]
@@ -870,7 +871,7 @@ public class ToolStartingTests
         w.Running[Sky] = true;
         w.Until(190);
         Assert.Equal((false, "1/4 [msfs2024 vpilot pegasus] rest"), (w.Run.Live, w.Count));
-        Assert.Equal("Still to start: MSFS 2024, vPilot and Pegasus. MSFS 2024: wayPoint started it, but didn't see it running within 180 s.",
+        Assert.Equal("Still to start: MSFS 2024, vPilot and Pegasus. MSFS 2024: wayPoint started it, but didn't see it running.",
             w.Run.RestAsk(_ => null)!.Value.Line);
         // It came up just before the press: looked for first.
         w.Running[Msfs] = true;

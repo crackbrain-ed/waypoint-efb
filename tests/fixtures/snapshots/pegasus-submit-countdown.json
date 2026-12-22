@@ -1435,6 +1435,11 @@
     },
     "closed": false,
     "staticId": "wp-example",
+    "report": {
+      "canSend": true,
+      "mayBeSent": false,
+      "afterRestart": false
+    },
     "values": {
       "departure": {
         "value": "XEXA",

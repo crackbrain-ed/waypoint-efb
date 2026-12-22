@@ -576,15 +576,43 @@ export interface AirportNetwork {
 /** One weather report in fields (WayPoint.Core/Weather/WeatherReport.cs). Null or empty: not in it, or not readable. */
 export interface WeatherReport {
   windFromDeg: number | null; windVariable: boolean; windKt: number | null; gustKt: number | null;
+  /** The two directions the wind swings between. */
+  swingFromDeg: number | null; swingToDeg: number | null;
   visibilityM: number | null; visibilityOrMore: boolean;
+  /** "NE", where the report gives the visibility to one side only. */
+  visibilitySide: string | null;
+  /** Beside the prevailing one; the side is "NE", null where none is named. */
+  lowestM: number | null; lowestSide: string | null;
+  runwayVisibility: { runway: string; metres: number; toMetres: number | null; bound: 'more' | 'less' | null; tendency: 'rising' | 'falling' | 'steady' | null }[];
   /** "-SHRA", "BR", "TS". */
   weather: string[];
+  /** The report says that no weather matters. */
+  noWeather: boolean;
+  /** Codes of what has passed. */
+  recent: string[];
   clouds: { cover: string; baseFt: number | null; kind: string | null }[];
   noClouds: boolean;
   temperatureC: number | null; dewPointC: number | null; qnhHpa: number | null; qnhInHg: number | null;
+  /** Runways; or all of them. */
+  windShear: string[]; windShearAll: boolean;
+  /** The report expects no change that matters. */
+  noChange: boolean;
+  trend: WeatherTrend[];
+  automatic: boolean; corrected: boolean; special: boolean; hasRemarks: boolean;
   approaches: string[]; transitionLevel: number | null;
+  /** What was not measured of a part that was read. */
+  missing: ('sides' | 'temperature' | 'dewPoint' | 'cloudKind')[];
+  /** Parts the station held with slashes: it did not measure them. Text only. */
+  notGiven: string[];
   /** What could not be read, in the report's own words: text only. */
   unread: string[];
+  moreUnread: boolean;
+}
+
+/** A part of what a report expects next. The times are "10:30", UTC; its report has no trend of its own. */
+export interface WeatherTrend {
+  kind: 'tempo' | 'becoming' | 'chance'; chance: number | null;
+  from: string | null; until: string | null; at: string | null; report: WeatherReport;
 }
 
 /** The report chosen for an airport (WayPoint.Core/Weather/AirportWeather.cs). `source` null: none, and `why` says what was looked for. */
@@ -787,14 +815,30 @@ export interface UpdateView {
   checkedAt: string | null; couldNotCheck: boolean;
 }
 
+export interface BackupNotice {
+  state: 'failed' | 'damaged' | 'replacing' | 'stuck' | 'beside';
+  /** Of a failed one. */
+  why?: 'noRoom' | 'notWhole' | 'cantWrite' | null;
+  /** The flight a failed one was made after; '' when that can't be told. */
+  flight?: string | null;
+  /** When the backup on offer was made, and how many flights it holds. */
+  at?: string | null; flights?: number | null;
+  /** Of stuck, and of beside (a new file was started, a damaged one is still there): the name the pilot's own file has now. */
+  file?: string | null;
+}
+
 export interface Snapshot {
   now: string;
-  /** After "Fly on from here", until the next Dispatch: whose report was not seen as sent; '' when the callsign is unknown. */
+  /** Until the next Dispatch or "It's sent", of a flight finished without its report: whose report was not seen as sent; '' when the callsign is unknown. */
   unsentReport?: string;
+  /** That flight, for "It's sent". */
+  unsentReportFlight?: string;
   /** After "Fly on from here" could not disconnect vPilot: the callsign it is still connected as. */
   stillConnected?: string;
   /** Whether a newer wayPoint is out; absent where no updater runs. */
   update?: UpdateView;
+  /** A backup that failed, or one to put in the place of a damaged flights file; absent when there is nothing to say. */
+  backup?: BackupNotice;
   /** wayPoint crashed last time and the pilot has not answered yet; absent when not. */
   crashedLastTime?: boolean;
   source: 'real' | 'replay';
@@ -832,6 +876,9 @@ export interface Snapshot {
     closed: boolean;
     /** "Fly on from here" also disconnects this flight's callsign from VATSIM. */
     disconnectsOnNext?: boolean;
+    /** The Pegasus report of a finished flight, while it was not seen as sent. `canSend`: wayPoint presses it, or would on
+     *  "Send it". `mayBeSent`: whether it went through can't be seen. `afterRestart`: nothing is pressed before "Send it". */
+    report?: { canSend: boolean; mayBeSent: boolean; afterRestart: boolean };
     staticId?: string | null;
     /** What Open SimBrief passes on, slot by slot. */
     values?: FlightValues;

@@ -17,10 +17,10 @@ import { ToolTile } from './ToolTile.tsx';
 export type Account = 'simbrief' | 'vamsys' | 'vatsim' | 'vpilot' | 'fr24';
 const titles: Record<Account, string> = { simbrief: 'SimBrief', vamsys: 'vAMSYS', vatsim: 'VATSIM', vpilot: 'vPilot', fr24: 'Flightradar24' };
 
-/** What a row says while its switch is on: whether the pilot is signed in there. Without an icon it is being read. */
-const sessionRows: Record<SessionState, { status: string; icon: string | null; state: string }> = {
-  checking: { status: 'waiting', icon: null, state: readingWords('session') },
-  signedIn: { status: 'ok', icon: 'ok', state: 'Signed in' },
+/** What a row says while its switch is on: whether the pilot is signed in there. A good state is its word alone. */
+const sessionRows: Record<SessionState, { status: string; icon: string | null; state: string; reads?: boolean }> = {
+  checking: { status: 'waiting', icon: null, state: readingWords('session'), reads: true },
+  signedIn: { status: 'ok', icon: null, state: 'Signed in' },
   signedOut: { status: 'needs-you', icon: 'hand', state: 'Not signed in' },
   cantTell: { status: 'waiting', icon: 'info', state: 'Sign-in not checked' },
 };
@@ -29,8 +29,10 @@ const SignIn = ({ site, name, signIn, words = 'Sign in' }: { site: SessionSite; 
   <button type="button" className="wp-button wp-button--primary wp-button--sm" aria-label={`${words} to ${name}`} onClick={() => signIn(site)}>{words}</button>
 );
 
-function Row({ id, name, status, value, flows, state, stateIcon, children }: {
+function Row({ id, name, status, value, flows, state, stateIcon, reads, children }: {
   id: string; name?: string; status: string; value?: string; flows: string; state: string; stateIcon: string | null; children?: React.ReactNode;
+  /** The state is being read: the reading sign stands before its words. */
+  reads?: boolean;
 }) {
   const tool = toolOf(id);
   return (
@@ -44,7 +46,7 @@ function Row({ id, name, status, value, flows, state, stateIcon, children }: {
         {tool.benefit && <span className="wp-benefit"><Icon name="plus" />{tool.benefit}</span>}
         <span className="wp-conn__flows"><Icon name="flows" />{flows}</span>
       </div>
-      <Status reads={!stateIcon} icon={stateIcon} as="span" className="wp-conn__state">{state}</Status>
+      <Status reads={reads} icon={stateIcon} as="span" className="wp-conn__state">{state}</Status>
       {children ?? <div className="wp-conn__action" />}
     </li>
   );
@@ -111,7 +113,7 @@ function VatsimRow({ view, busy, save, track, file, session, signIn }: {
   // Null while the field is closed: what was typed is not kept for the next opening.
   const [typed, setTyped] = useState<string | null>(null);
   const [bad, setBad] = useState(false);
-  const row = view.fileForMe && session ? sessionRows[session] : identifierRow(view.vatsim);
+  const row: (typeof sessionRows)[SessionState] = view.fileForMe && session ? sessionRows[session] : identifierRow(view.vatsim);
   const missing = view.vatsim !== 'saved';
   const value = typed ?? view.vatsimId ?? '';
   const send = async () => {
@@ -124,7 +126,7 @@ function VatsimRow({ view, busy, save, track, file, session, signIn }: {
   };
   return (
     <Row id="vatsim" status={row.status} value={view.vatsimId ?? undefined}
-      flows={toolOf('vatsim').flows} state={row.state} stateIcon={row.icon}>
+      flows={toolOf('vatsim').flows} state={row.state} stateIcon={row.icon} reads={row.reads}>
       <div className="wp-conn__action">
         {view.fileForMe && session === 'signedOut' && <SignIn site="vatsim" name="VATSIM" signIn={signIn} />}
         {/* The same window: it closes by itself where the pilot is signed in. */}
@@ -180,7 +182,7 @@ function VpilotRow({ view, busy, connect }: { view: SetupView; busy: boolean; co
   const { on, state, older } = view.vPilot;
   const there = view.detected.some((d) => d.id === 'vpilot' && d.found);
   return (
-    <Row id="vpilot" status={there ? 'ok' : 'waiting'} flows={toolOf('vpilot').flows} state={there ? 'Found' : 'Not found'} stateIcon={there ? 'ok' : 'info'}>
+    <Row id="vpilot" status={there ? 'ok' : 'waiting'} flows={toolOf('vpilot').flows} state={there ? 'Found' : 'Not found'} stateIcon={there ? null : 'info'}>
       <div className="wp-conn__action" />
       <div className="wp-conn__edit" id="vpilot-connect">
         <SwitchRow id="connect-for-me" label="Connect vPilot for me" on={on} busy={busy} set={connect}
@@ -299,7 +301,7 @@ function Fr24Row({ view, busy, send, replace }: { view: SetupView; busy: boolean
   const credits = (n: number | null) => (n === null ? 'not known' : n.toLocaleString('en-GB'));
   return (
     <Row id="fr24" status={has ? 'ok' : 'waiting'} value={has ? `…${account!.last4}` : undefined} flows={toolOf('fr24').flows}
-      state={has ? 'Key saved' : 'Not added'} stateIcon={has ? 'ok' : 'info'}>
+      state={has ? 'Key saved' : 'Not added'} stateIcon={has ? null : 'info'}>
       <div className="wp-conn__action">
         {has && (
           <button type="button" className="wp-button wp-button--ghost wp-button--sm" disabled={busy} aria-label="Remove the Flightradar24 key"

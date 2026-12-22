@@ -278,7 +278,7 @@ public sealed class BookingWholeWayTests
         {
             using var ui = new UiThread();
             using var folder = new ProfileFolder();
-            await using var host = await Host.Start(new PumpedSource(), folder: folder.Folder, post: ui.Post);
+            await using var host = await Host.Start(new PumpedSource(), folder: folder.Folder, post: ui.Post, quick: true);
             await host.SetUp();
             await host.Setup("airline", new { value = "airline.example" });
             var state = await host.Ok("/api/flights", new
@@ -288,7 +288,7 @@ public sealed class BookingWholeWayTests
             // Off is left out of what the page is sent.
             Assert.False(state.GetProperty("setup").TryGetProperty("bookForMe", out var on) && on.GetBoolean());
             await Waited(() => host.Log.Any(l => l.StartsWith("vAMSYS window: page ", StringComparison.Ordinal)));
-            await Task.Delay(5000);
+            await QuickClock.Passes(5);
             Assert.Empty(host.Opener.Opened);
             Assert.Empty(host.FakeBooking.Presses);
             Assert.Equal(0, host.FakeBooking.Created);
@@ -300,7 +300,7 @@ public sealed class BookingWholeWayTests
             using var ui = new UiThread();
             using var folder = new ProfileFolder();
             string id;
-            await using (var host = await Host.Start(new PumpedSource(), folder: folder.Folder, post: ui.Post, bookPage: "silent", booksForMe: true))
+            await using (var host = await Host.Start(new PumpedSource(), folder: folder.Folder, post: ui.Post, quick: true, bookPage: "silent", booksForMe: true))
             {
                 id = await Start(host, "vamsysOffline");
                 await host.Until(s => Line(s).Contains("pressed Create Booking"), 60);
@@ -309,7 +309,7 @@ public sealed class BookingWholeWayTests
                 Assert.Single(host.FakeBooking.Presses, p => p == "Create Booking");
             }
 
-            await using var again = await Host.Start(new PumpedSource(), folder: folder.Folder, post: ui.Post, booksForMe: true);
+            await using var again = await Host.Start(new PumpedSource(), folder: folder.Folder, post: ui.Post, quick: true, booksForMe: true);
             var state = await again.Until(s => s.GetProperty("flight").ValueKind == JsonValueKind.Object);
             Assert.Equal(id, state.GetProperty("flight").GetProperty("id").GetString());
             Assert.Equal("Can't tell if the booking was made. Press Look at vAMSYS to see.", Line(state));
@@ -322,7 +322,7 @@ public sealed class BookingWholeWayTests
             await again.Ok($"/api/flights/{id}/plan/open");
             // The second window did load: without this a window that never opens would pass.
             await Waited(() => again.Log.Contains("vAMSYS window: page /phoenix/flight-center/routes"));
-            await Task.Delay(8000);
+            await QuickClock.Passes(8);
             Assert.Empty(again.FakeBooking.Presses);
             Assert.Equal(0, again.FakeBooking.Created);
         }
@@ -335,7 +335,7 @@ public sealed class BookingWholeWayTests
         {
             using var ui = new UiThread();
             using var folder = new ProfileFolder();
-            await using var host = await Host.Start(new PumpedSource(), folder: folder.Folder, post: ui.Post, bookPage: mode, booksForMe: true);
+            await using var host = await Host.Start(new PumpedSource(), folder: folder.Folder, post: ui.Post, quick: true, bookPage: mode, booksForMe: true);
             var id = await Start(host, scenario);
             var state = await host.Until(s => s.GetProperty("flight").GetProperty("plan").ValueKind != JsonValueKind.Null, 90);
             Assert.Equal("seen", state.GetProperty("flight").Ask("makePlan"));
@@ -378,7 +378,7 @@ public sealed class BookingWholeWayTests
         {
             using var ui = new UiThread();
             using var folder = new ProfileFolder();
-            await using var host = await Host.Start(new PumpedSource(), folder: folder.Folder, post: ui.Post, bookPage: mode, booksForMe: true);
+            await using var host = await Host.Start(new PumpedSource(), folder: folder.Folder, post: ui.Post, quick: true, bookPage: mode, booksForMe: true);
             await Start(host, mode == "no-network" ? "vamsysVatsim" : "vamsysOffline");
             JsonElement state = default;
             try { state = await host.Until(s => Line(s).Contains(line), 100); }

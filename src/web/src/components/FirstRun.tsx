@@ -292,7 +292,7 @@ export function FirstRun({ appChoices, browseApp, history, readHistory, bringIn,
                 <span className="wp-benefit"><Icon name="plus" />{toolOf('msfs2024').benefit}</span>
               </span>
               <span />
-              <span className="wp-list-row__trail"><span className="wp-state" data-state="running"><Icon name="ok" />Found</span></span>
+              <span className="wp-list-row__trail"><span className="wp-state" data-state="running">Found</span></span>
             </div>
           </section>
         )}
@@ -340,7 +340,7 @@ export function FirstRun({ appChoices, browseApp, history, readHistory, bringIn,
         <p className="wp-wizard__lead">Nothing to grant and nothing to type. Untick what you don't use.</p>
         <section className="wp-card wp-card--compact wp-list--dense">
           <header className="wp-card__header">
-            <h2 className="wp-card__title wp-icon-label" id="found-title"><Icon name="ok" />Nothing to grant ({present.length})</h2>
+            <h2 className="wp-card__title" id="found-title">Nothing to grant ({present.length})</h2>
           </header>
           <div role="group" aria-labelledby="found-title">
             {found(view).map((d) => {
