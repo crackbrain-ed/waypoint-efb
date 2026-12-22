@@ -97,6 +97,14 @@ The build makes the page twice: today's version in `dist`, and the tablet's vers
 cmd.exe /c "npm run test:tablet"
 ```
 
+The tablet's styles are the page's own, converted in the build by `tablet/convert.mjs`: layers, `:is()`, `:has()`, containers, gaps, `min()` and the rest are written the way that browser knows them, right at every size of the page. What a style can't say there, such as a gap in a flex box or `:has()`, is done by `tablet/helper.js` when the page changes. A rule that can't be converted fails the build with its name. Write it another way, or put the tablet's form of it in `tablet/tablet.css`: under `@instead` with the same selector it takes the place of the page's declarations.
+
+The look check draws small pages for each kind of conversion, then the stages and main places, today's and the tablet's version, at 1392 x 814, 700 x 450 and 1824 x 1090. It fails when a named box differs by more than 2 px, or when a pass of the helper takes longer than 20 ms. `--only` works as above; `--pictures <folder>` leaves both versions side by side.
+
+```
+cmd.exe /c "npm run test:tablet-look"
+```
+
 `node_modules` belongs to one system. Run npm through Windows as above: an install from WSL replaces the Windows native packages and breaks the `dotnet` build. To repair it, delete `src/web/node_modules` and build again.
 
 ## Run

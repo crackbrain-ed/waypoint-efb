@@ -63,7 +63,7 @@ async function sideBySide(name, today, tablet, [width, height]) {
 }
 
 const worst = [];
-let pass = { last: 0 };
+let pass = { last: 0 }, first = { longest: 0 };
 try {
   await page.send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'reduce' }] });
 
@@ -80,6 +80,7 @@ try {
         const today = await as(touch, program.url), there = await as(noFlexGap, `${program.url}tablet/`);
         const time = await page.evaluate('({ ...tabletHelper, nodes: document.getElementsByTagName("*").length })');
         if (time.last > pass.last) pass = { ...time, label };
+        if (time.longest > first.longest) first = { ...time, label };
         const problems = [], other = there.list.findIndex((b, i) => b[0] !== today.list[i]?.[0]);
         if (other >= 0 || there.list.length !== today.list.length) problems.push(`another page: ${there.list[other]?.[0]} for ${today.list[other]?.[0]}`);
         else {
@@ -100,6 +101,7 @@ try {
   const largest = worst.filter(([by]) => by > 0.5).sort((a, b) => b[0] - a[0]);
   console.log(`${worst.length} named boxes; the largest differences:`);
   for (const [by, what, label] of largest.slice(0, 8)) console.log(`  ${by.toFixed(2)} px ${what} in ${label}`);
+  console.log(`the longest pass of all, the first of a page included: ${first.longest.toFixed(1)} ms, ${first.nodes} elements, ${first.label}`);
   say(pass.last <= 20, `the longest last pass of the helper: ${pass.last.toFixed(1)} ms, ${pass.nodes} elements, ${pass.label}`);
 } finally {
   await stop();
