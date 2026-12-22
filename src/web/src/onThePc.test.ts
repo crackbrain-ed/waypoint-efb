@@ -206,12 +206,12 @@ test('an event is named by its id, on the pass and in the panel', async () => {
 });
 
 const newer = { state: 'newer', version: '9.9.9', build: 1, newBuild: false, inApp: false, prompt: true, failed: false, checkedAt: null, couldNotCheck: false };
-test('About, the help, the update and the report name fixed pages, and the program knows each name', async () => {
+test('About, the help and the report name fixed pages, and the program knows each name', async () => {
   const names: string[] = [];
   const about = drawn(createElement(AboutCard, { key: 'a', update: newer }));
   leadsNowhere('About');
-  for (const words of ['Open the download page', ...[...about.host.querySelectorAll('.wp-about__links button')].map((b) => b.textContent!)]) names.push((await opens(words, about.host) as { name: string }).name);
-  assert.equal(names.length, 8);
+  for (const words of [...about.host.querySelectorAll('.wp-about__links button')].map((b) => b.textContent!)) names.push((await opens(words, about.host) as { name: string }).name);
+  assert.equal(names.length, 7);
   // The names in the note's sentence are plain words there and presses in the list.
   assert.match(about.host.querySelector('.wp-about__note')!.textContent!, /VATSpy Data Project and the SimAware TRACON Project, under CC BY-SA 4\.0\.$/);
   about.done();
@@ -222,8 +222,9 @@ test('About, the help, the update and the report name fixed pages, and the progr
     done();
   }
   const Prompt = () => createElement(Banner, { banners: useUpdatePrompt({ ...load('start-empty'), update: newer, flight: null } as Snapshot) });
+  // A newer wayPoint is got on the PC.
   const prompt = drawn(createElement(Prompt, { key: 'u' }));
-  assert.deepEqual(await opens('Open the download page', prompt.host), { name: 'download' });
+  assert.doesNotMatch(prompt.host.textContent! + about.host.textContent!, /download page/);
   prompt.done();
   for (const [kind, words] of [['problem', 'Report a problem'], ['idea', 'Suggest an improvement']]) {
     const page = render(load('start-empty'), { setup: loadSetup('connections') });

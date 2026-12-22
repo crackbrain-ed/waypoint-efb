@@ -57,7 +57,6 @@ function UpdateRow({ update, flying, onDevice, press }: { update: UpdateView; fl
     <div className="wp-about__update" role="status">
       {says && <p>{says}</p>}
       {!flying && state === 'newer' && (update.inApp ? install('Update and restart')
-        : __TABLET__ ? <PcLink page={['download']}><Icon name="external" />Open the download page</PcLink>
         : <a href={DOWNLOAD} target="_blank" rel="noreferrer"><Icon name="external" />Open the download page</a>)}
       {!flying && state === 'ready' && install('Restart')}
       {update.couldNotCheck && <p>{waits ? "Couldn't check." : "Couldn't check. Try again later."}</p>}

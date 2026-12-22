@@ -21,7 +21,6 @@ public static class PcLinks
     /// <summary>The same addresses as today's page has as links.</summary>
     public static readonly IReadOnlyDictionary<string, string> Fixed = new Dictionary<string, string>
     {
-        ["download"] = Repo + "/releases/latest",
         ["about-code"] = Repo,
         ["about-releases"] = Repo + "/releases",
         ["about-licences"] = Repo + "/blob/main/THIRD-PARTY-NOTICES.md",
