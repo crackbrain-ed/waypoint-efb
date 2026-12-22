@@ -59,7 +59,10 @@ public static class FilingFields
 public sealed record FilingLook(bool Ready, bool SignIn, bool Robot, double Origin, int Errors, int Buttons, int Usable,
     ImmutableDictionary<string, string?> Fields);
 
-/// <summary>Reads the form of <see cref="PluginFiling.Script"/>.</summary>
+/// <summary>
+/// Reads the form of <see cref="PluginFiling.Script"/>. The page's script and <see cref="Read"/> are the plugin's, and the core trusts
+/// what they say of the page. The core itself holds which values are pressed, that it is once, and which page it is.
+/// </summary>
 public interface IFilingPage : IContract
 {
     /// <summary>A pure function of what the look returned. An answer of the page with a wrong shape is "can't tell".</summary>

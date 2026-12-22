@@ -120,19 +120,26 @@ public sealed class WindowPressTakenBackTests
     }
 
     /// <summary>A flight whose filing was allowed its press, which is not made yet.</summary>
-    private static async Task<(FilingWindowHostTests.Run Run, HeldYes Yes)> Filing(bool inThePlugin = false)
+    private static async Task<(FilingWindowHostTests.Run Run, HeldYes Yes)> Filing(bool inThePlugin = false, TempFolder? folder = null)
     {
-        var run = await FilingWindowHostTests.Run.Start(clock: new ManualClock());
+        var run = await FilingWindowHostTests.Run.Start(clock: new ManualClock(), folder: folder);
         await run.Planned();
         await run.Feed();
         await run.Until(() => run.Pages.Windows.Count == 1);
-        var yes = new HeldYes();
-        var running = Running(run.Host.Filing);
-        var job = Get<FilingJob>(running, "Job");
-        Set(running, "Job", inThePlugin ? job with { On = Held(yes) } : job with { Told = new HeldFiling(job.Told, yes) });
-        await yes.Reached(run.Clock!, run.Host.Filing.LookAsync);
+        var yes = await Held(run.Host, run.Clock!, inThePlugin);
         Assert.Equal(0, run.Clicks);
         return (run, yes);
+    }
+
+    /// <summary>The open window's press, allowed and held.</summary>
+    private static async Task<HeldYes> Held(Host host, ManualClock clock, bool inThePlugin)
+    {
+        var yes = new HeldYes();
+        var running = Running(host.Filing);
+        var job = Get<FilingJob>(running, "Job");
+        Set(running, "Job", inThePlugin ? job with { On = Held(yes) } : job with { Told = new HeldFiling(job.Told, yes) });
+        await yes.Reached(clock, host.Filing.LookAsync);
+        return yes;
     }
 
     /// <summary>The windows with the filled form. The switch turned on opens one more, which only looks whether the pilot is signed in.</summary>
@@ -217,10 +224,14 @@ public sealed class WindowPressTakenBackTests
     [Theory]
     [InlineData("nothing")]
     [InlineData("plan")]
+    [InlineData("callsign")]
     [InlineData("filed")]
     [InlineData("standing")]
     [InlineData("stale")]
     [InlineData("switch")]
+    [InlineData("id")]
+    [InlineData("ask")]
+    [InlineData("end")]
     public async Task A_fact_that_goes_while_the_plugin_has_the_press_takes_it_back(string goes)
     {
         var (run, yes) = await Filing(inThePlugin: true);
@@ -230,8 +241,9 @@ public sealed class WindowPressTakenBackTests
         var now = run.Source.Hand.GetUtcNow();
         switch (goes)
         {
-            case "plan":
-                await run.Read(id => Tests.Plans.Read("made-again.json", id) is var made ? made with { Plan = made.Plan with { MadeAt = now } } : null!);
+            case "plan" or "callsign":
+                await run.Read(id => Tests.Plans.Read("made-again.json", id) is var made
+                    ? made with { Plan = made.Plan with { MadeAt = now, Callsign = goes == "plan" ? made.Plan.Callsign : "XAMPLE2" } } : null!);
                 await run.Host.Until(s => s.GetProperty("flight").GetProperty("planRead").TryGetProperty("latest", out var latest)
                     && latest.GetProperty("requestId").GetString() == "900000004");
                 break;
@@ -251,14 +263,165 @@ public sealed class WindowPressTakenBackTests
             case "switch":
                 await run.Host.Setup("vatsim/window", new { on = false });
                 break;
+            case "id":
+                await run.Host.Setup("vatsim", new { value = "9000002", history = "keep" });
+                break;
+            case "ask":
+                Assert.Equal(CommandResult.Ok, (await run.Host.Worker.SkipAskAsync(run.Id, AskId.SubmitFiling)).Result);
+                break;
+            case "end":
+                Assert.Equal(CommandResult.Ok, (await run.Host.Worker.EndAsync(run.Id)).Result);
+                break;
         }
         await yes.GoOn();
         for (var i = 0; i < 20; i++) await run.Look();
         Assert.Equal(goes == "nothing" ? 1 : 0, window.Clicks);
         Assert.Equal(goes == "nothing" ? 1 : 0, window.Commands.Count(c => c == "press!"));
         Assert.Single(Forms(run));
+        if (goes == "end") return;
         Assert.NotNull(run.Record!.PressedAt);
-        if (goes is "standing" or "stale" or "plan") Assert.StartsWith("Can't tell", FilingWindowHostTests.Run.Filing(await run.Host.State()).GetProperty("line").GetString());
+        if (goes is "standing" or "stale" or "plan" or "callsign") Assert.StartsWith("Can't tell", FilingWindowHostTests.Run.Filing(await run.Host.State()).GetProperty("line").GetString());
+    }
+
+    /// <summary>
+    /// The page's button between the yes and the click hands the window one more job, which only looks. The press under way is still
+    /// watched: a fact that goes takes it back.
+    /// </summary>
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task A_look_at_the_form_leaves_the_press_that_is_under_way_watched(bool goes)
+    {
+        var (run, yes) = await Filing(inThePlugin: true);
+        await using var _ = run;
+        await run.Host.Ok($"/api/flights/{run.Id}/filing/open");
+        if (goes)
+        {
+            run.Vatsim.Connected = ScriptedVatsim.Plan(run.Source.Hand.GetUtcNow().AddHours(-2));
+            await run.Feed();
+        }
+        await yes.GoOn();
+        for (var i = 0; i < 20; i++) await run.Look();
+        Assert.Equal((goes ? 0 : 1, 1), (run.Clicks, Forms(run).Count()));
+    }
+
+    /// <summary>The ID is saved, and the button's command comes before the word of it: the press asked for under the old ID is not made.</summary>
+    [Fact]
+    public async Task A_look_at_the_form_under_another_id_does_not_carry_the_old_ids_press()
+    {
+        var (run, yes) = await Filing(inThePlugin: true);
+        await using var _ = run;
+        var window = run.Pages.Window;
+        using var go = new ManualResetEventSlim();
+        var busy = run.Host.Command((_, _) => go.Wait(Limit));
+        var opened = run.Host.Worker.OpenFilingAsync(run.Id);
+        Task saved;
+        try
+        {
+            saved = run.Host.Setup("vatsim", new { value = "9000002", history = "keep" });
+            Assert.True(SpinWait.SpinUntil(() => Plans(run.Host).Setup.Settings.Vatsim?.Value == "9000002", Limit));
+        }
+        finally { go.Set(); }
+        await busy;
+        await opened;
+        await saved;
+        await yes.GoOn();
+        for (var i = 0; i < 20; i++) await run.Look();
+        Assert.Equal((0, 0), (window.Clicks, run.Clicks));
+    }
+
+    /// <summary>The program ends between the press being written down and the click: the next start can't tell, and presses nothing.</summary>
+    [Fact]
+    public async Task A_restart_between_the_yes_and_the_click_cant_tell_and_presses_nothing()
+    {
+        using var folder = new TempFolder();
+        var (first, yes) = await Filing(inThePlugin: true, folder);
+        var id = first.Id;
+        await first.DisposeAsync();
+        await yes.GoOn();
+        Assert.Equal(0, first.Clicks);
+        await using var run = await FilingWindowHostTests.Run.Start(folder: folder);
+        run.Id = id;
+        for (var i = 0; i < 3; i++) await run.Feed();
+        await run.Quiet();
+        Assert.NotNull(run.Record!.PressedAt);
+        Assert.StartsWith("Can't tell", FilingWindowHostTests.Run.Filing(await run.Host.State()).GetProperty("line").GetString());
+        Assert.Equal((0, 0), (run.Clicks, Forms(run).Count()));
+    }
+
+    /// <summary>The one filing of a return to the network: what its yes was given on goes while the plugin has the press.</summary>
+    [Theory]
+    [InlineData("nothing")]
+    [InlineData("shows")]
+    [InlineData("prefiled")]
+    [InlineData("plan")]
+    [InlineData("end")]
+    public async Task A_filing_after_a_time_away_is_taken_back_when_a_fact_goes(string goes)
+    {
+        var pages = new ScriptedPages();
+        var clock = new ManualClock();
+        await using var run = await VPilotHostTests.Run.Start(rounds: new ManualClock(), pages: pages, filing: clock);
+        await run.Host.Setup("vatsim/window", new { on = true });
+        await run.Filed();
+        await run.Turns(1);
+        await run.Counting("connect");
+        await run.Host.Ok($"/api/flights/{run.Id}/vpilot/stop", new { round = (await run.Round("connect"))!.Value });
+        run.VPilot.Say(new VPilotState.Connected("XAMPLE1", "XTWN"));
+        run.Vatsim.Connected = run.Vatsim.Filed;
+        await run.Sim(1450);
+        await run.Host.PollNetwork();
+        await run.Turns(1);
+        Task Says(string step) => VPilotHostTests.Until(async () =>
+            (await run.Host.State()).GetProperty("flight").TryGetProperty("away", out var away) && away.GetProperty("step").GetString() == step);
+        run.VPilot.Say(new VPilotState.Disconnected());
+        await Says("away");
+        run.Vatsim.Connected = null;
+        await run.Host.Ok($"/api/flights/{run.Id}/away/back");
+        await run.Sim(1500);
+        await run.Host.PollNetwork();
+        await run.Turns(1);
+        await VPilotHostTests.Until(() => Task.FromResult(run.VPilot.State is VPilotState.Connected));
+        await run.Turns(1);
+        await Says("lookingForPlan");
+        pages.Forget();
+        run.Vatsim.Planless = true;
+        var at = 1500;
+        for (; pages.Windows.Count == 0; at += 20)
+        {
+            Assert.True(at < 2200, "the return's filing never started: " + (await run.Host.State()).GetProperty("flight").GetProperty("away"));
+            await run.Sim(at + 20);
+            await run.Host.PollNetwork();
+            await run.Turns(1);
+        }
+        await run.Host.Round();
+        var yes = await Held(run.Host, clock, inThePlugin: true);
+        switch (goes)
+        {
+            case "shows":
+                run.Vatsim.Connected = ScriptedVatsim.Plan(run.Source.Hand.GetUtcNow(), "XAAAB XZZZZ");
+                break;
+            case "prefiled":
+                run.Vatsim.Prefile = ScriptedVatsim.Plan(run.Source.Hand.GetUtcNow());
+                break;
+            case "plan":
+                await run.Host.Command((s, _) => ConnectTakenBackTests.ReplacePlan(s));
+                break;
+            case "end":
+                Assert.Equal(CommandResult.Ok, await run.Host.Command((s, now) => s.PressAway(run.Id, AwayPress.End, now)));
+                break;
+        }
+        if (goes is "shows" or "prefiled")
+        {
+            await run.Sim(at + 31);
+            await run.Host.PollNetwork();
+        }
+        await yes.GoOn();
+        for (var i = 0; i < 20; i++)
+        {
+            clock.Advance(FilingWindow.Every);
+            await run.Host.Filing.LookAsync();
+        }
+        Assert.Equal(goes == "nothing" ? 1 : 0, pages.Windows.Sum(w => w.Clicks));
     }
 
     /// <summary>Risk 2: commands about something else neither end the job nor start it again, before the press and after it.</summary>

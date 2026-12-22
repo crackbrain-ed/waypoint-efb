@@ -29,13 +29,15 @@ public sealed class VPilotHostTests
 
         public static async Task<Run> Start(bool on = true, bool watched = true, TempFolder? folder = null,
             Func<TempFolder, WayPoint.Core.Recording.IFlightStore>? store = null, StartingParts? starting = null,
-            WayPoint.Core.Plugins.PluginRegistry? plugins = null, IClientLink? client = null, TimeProvider? rounds = null)
+            WayPoint.Core.Plugins.PluginRegistry? plugins = null, IClientLink? client = null, TimeProvider? rounds = null,
+            ScriptedPages? pages = null, TimeProvider? filing = null)
         {
             var source = new PumpedSource();
             source.Hand.Advance(Example().StartUtc - source.Hand.GetUtcNow());
             var vatsim = new ScriptedVatsim(source.Hand);
             var countdown = new ManualClock();
-            var host = await Host.Start(source, vatsim: vatsim, folder: folder, vpilotClock: countdown, store: store, starting: starting, plugins: plugins, client: client, rounds: rounds);
+            var host = await Host.Start(source, vatsim: vatsim, folder: folder, vpilotClock: countdown, store: store, starting: starting, plugins: plugins, client: client, rounds: rounds,
+                pages: pages, filingClock: filing, windows: pages?.Clock);
             Run run = new() { Host = host, Source = source, Vatsim = vatsim, Sink = await source.Sink };
             run._clock = countdown;
             await VatsimRouteTests.SetUp(host);

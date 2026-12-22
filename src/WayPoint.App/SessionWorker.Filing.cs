@@ -51,6 +51,8 @@ public sealed partial class SessionWorker
         if (_plans is not { Setup.Settings.Vatsim: { } vatsim }) return;
         (told.PlanId, told.Network, told.Name) = (job.PlanId, job.On.Plugin, job.On.Name);
         _filingJob = (job.FlightId, vatsim);
+        // A yes belongs to its own job. A job that only looks can leave the window as it is, with the press still under way.
+        if (!job.LookOnly) _filingYes = null;
         // One window per site: the check's or the sign-in's goes, and the step looks itself.
         _plans.Sessions?.Stop(SignInSites.Network);
         window.File(job);
