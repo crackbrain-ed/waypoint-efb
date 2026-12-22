@@ -10,10 +10,11 @@ using WayPoint.Core.Tracking;
 namespace WayPoint.App;
 
 /// <summary>The calls a test stands in for.</summary>
+/// <param name="Asks">Told of each call into the window while it is read, by what is asked.</param>
 /// <param name="Offscreen">Given an element's name and what Windows says of it.</param>
 /// <param name="BeforePress">Runs between the second look and the press.</param>
 internal sealed record OwnWindowCalls(
-    Func<SafeProcessHandle, string?> PathOf, Func<SafeProcessHandle, bool?> Higher, Func<string, bool, bool> Offscreen, Action BeforePress);
+    Func<SafeProcessHandle, string?> PathOf, Func<SafeProcessHandle, bool?> Higher, Func<string, bool, bool> Offscreen, Action BeforePress, Action<string> Asks);
 
 /// <summary>
 /// Where the <c>window.read</c> and <c>window.press</c> of each plugin come from. All of it is about the one window of the one
@@ -40,7 +41,7 @@ public sealed class OwnWindows
         (_presses, _executable, _calls) = (presses, executable, calls ?? RealCalls);
     }
 
-    internal static OwnWindowCalls RealCalls { get; } = new(ToolProcess.PathOf, ToolProcess.Higher, (_, off) => off, () => { });
+    internal static OwnWindowCalls RealCalls { get; } = new(ToolProcess.PathOf, ToolProcess.Higher, (_, off) => off, () => { }, _ => { });
 
     /// <summary>The service of this type for this plugin alone; null for one that is not from here. Reading does not lead to pressing.</summary>
     public IHostService? For(PluginManifest plugin, Type service)
@@ -58,7 +59,7 @@ public sealed class OwnWindows
 
     private sealed class Presser(OwnPlace place) : IOwnWindowPresser
     {
-        public Task<Answer<bool>> PressAsync(int press, Func<WindowSeen, string?> choose, CancellationToken ct) => place.PressAsync(press, choose, ct);
+        public Task<Answer<bool>> PressAsync(int press, Func<WindowSeen, TrackerLook> look, CancellationToken ct) => place.PressAsync(press, look, ct);
     }
 
     private sealed record Seen(WindowSeen Told, nint Window = 0, int Process = 0,
@@ -84,13 +85,13 @@ public sealed class OwnWindows
             catch (Exception) { return none; }
         }
 
-        public async Task<Answer<bool>> PressAsync(int number, Func<WindowSeen, string?> choose, CancellationToken ct)
+        public async Task<Answer<bool>> PressAsync(int number, Func<WindowSeen, TrackerLook> look, CancellationToken ct)
         {
             // Only the press the core decided on, and only for the plugin it asked.
             if (of._presses.UnderWay is not { } way || way.Number != number || way.Plugin != plugin) return Answer.CantTell<bool>("no press is under way");
             try
             {
-                if (Run(() => Press(way, choose)) is { } pressing) return await pressing.WaitAsync(ct) ? Answer.Of(true) : Answer.CantTell<bool>("not pressed");
+                if (Run(() => Press(way, look)) is { } pressing) return await pressing.WaitAsync(ct) ? Answer.Of(true) : Answer.CantTell<bool>("not pressed");
                 way.Not("busy");
                 return Answer.CantTell<bool>("busy");
             }
@@ -122,7 +123,7 @@ public sealed class OwnWindows
             }
         }
 
-        private bool Press(WindowPress way, Func<WindowSeen, string?> choose)
+        private bool Press(WindowPress way, Func<WindowSeen, TrackerLook> look)
         {
             bool Not(string why)
             {
@@ -130,10 +131,11 @@ public sealed class OwnWindows
                 return false;
             }
             var now = Read();
-            if (now.Told.Reach != WindowReach.Open || choose(now.Told) is not { } key) return Not("changed");
-            // Whatever the plugin says: a button it declared, and declared for this very step.
-            if (declared.Controls.FirstOrDefault(c => c.Key == key) is not { } control || !control.For.Contains(way.Step)) return Not("unproven");
-            var found = now.Known!.Where(b => b.Told.Control == key).ToList();
+            // The plugin says what it sees, and the core compares: with anything else than it decided on nothing is pressed.
+            if (now.Told.Reach != WindowReach.Open || !way.Holds(now.Told.Window, look(now.Told))) return Not("changed");
+            // The core's button, declared for this very step.
+            if (declared.Controls.FirstOrDefault(c => c.Key == way.Control) is not { } control || !control.For.Contains(way.Step)) return Not("unproven");
+            var found = now.Known!.Where(b => b.Told.Control == control.Key).ToList();
             if (control.OnlyIn is { } view && now.Told.Elements.Count(e => e.Class == view) != 1) return Not("control");
             if (found is not [({ Enabled: true, Shown: true }, var button)]) return Not("control");
             // Read live, not from the look.
@@ -239,6 +241,8 @@ public sealed class OwnWindows
             }
         }
 
+        private bool IsDeclared(string text) => declared.Texts.Any(t => t.Begins ? text.StartsWith(t.Text, StringComparison.Ordinal) : text.Trim() == t.Text);
+
         /// <summary>What the checked window holds, without its title and menu bars.</summary>
         private (ImmutableList<WindowElement>, IReadOnlyList<(WindowElement, AutomationElement)>, AutomationElement?) Elements(nint window)
         {
@@ -256,33 +260,48 @@ public sealed class OwnWindows
                     if (next.Count > MaxElements) throw new InvalidOperationException("The window holds too much.");
                 }
             }
+            bool Shown(string name, AutomationElement.AutomationElementInformation now)
+            {
+                _calls.Asks("offscreen");
+                return !_calls.Offscreen(name, now.IsOffscreen);
+            }
             Children(AutomationElement.FromHandle(window), -1, false, null);
             for (var taken = 0; next.TryPop(out var entry); taken++)
             {
                 if (taken > MaxElements) throw new InvalidOperationException("The window holds too much.");
                 var (element, place, header, onlyOne) = entry;
                 var now = element.Current;
+                _calls.Asks("type");
                 var kind = now.ControlType;
                 if (kind == ControlType.TitleBar || kind == ControlType.MenuBar) continue;
+                _calls.Asks("name");
                 var name = now.Name ?? "";
                 if (kind == ControlType.Button)
                 {
                     var control = name.Length > 0 ? declared.Controls.FirstOrDefault(c => c.Name == name)?.Key : header ? null : onlyOne;
-                    var button = new WindowElement(ElementKind.Button, name, "", place, now.IsEnabled, !_calls.Offscreen(name, now.IsOffscreen)) { Control = control };
+                    var button = new WindowElement(ElementKind.Button, name, "", place) { Control = control };
+                    // Each is a call into the program, so only what is declared is asked: its lists are long.
+                    if (control is not null)
+                    {
+                        _calls.Asks("enabled");
+                        var enabled = now.IsEnabled;
+                        button = button with { Enabled = enabled, Shown = enabled ? Shown(name, now) : null };
+                        known.Add((button, element));
+                    }
                     seen.Add(button);
-                    if (control is not null) known.Add((button, element));
                     continue;
                 }
                 if (kind == ControlType.Edit)
                 {
                     fields.Add(element);
-                    seen.Add(new(ElementKind.Field, "", "", place, true, true) { Empty = Empty(element) });
+                    seen.Add(new(ElementKind.Field, "", "", place) { Empty = Empty(element) });
                     continue;
                 }
                 var text = kind == ControlType.Text;
+                _calls.Asks("class");
                 var cls = now.ClassName ?? "";
-                seen.Add(new(text ? ElementKind.Text : kind == ControlType.List ? ElementKind.List : ElementKind.Other, text ? name : "", cls, place, true,
-                    !text || !_calls.Offscreen(name, now.IsOffscreen)));
+                seen.Add(new(text ? ElementKind.Text : kind == ControlType.List ? ElementKind.List : ElementKind.Other, text ? name : "", cls, place,
+                    Shown: text && IsDeclared(name) ? Shown(name, now) : null));
                 Children(element, seen.Count - 1, header || (declared.Header is not null && cls == declared.Header),
                     declared.Controls.FirstOrDefault(c => c.OnlyIn is not null && c.OnlyIn == cls)?.Key ?? onlyOne);
             }

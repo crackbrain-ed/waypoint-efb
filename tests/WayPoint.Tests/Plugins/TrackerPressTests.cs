@@ -1,6 +1,7 @@
 using System.Collections.Concurrent;
 using System.Collections.Immutable;
 using System.Diagnostics;
+using Microsoft.Extensions.DependencyInjection;
 using WayPoint.App;
 using WayPoint.Core.Plans;
 using WayPoint.Core.Plugins;
@@ -22,6 +23,9 @@ internal sealed class CountedWindow : IOwnWindowReader, IOwnWindowPresser
 {
     public WindowPresses Presses { get; } = new();
     public ConcurrentQueue<TrackerStep> Made { get; } = [];
+    public ConcurrentQueue<string> Buttons { get; } = [];
+    /// <summary>The window as the service itself reads it before a press.</summary>
+    public string Shows { get; set; } = "w";
     /// <summary>Holds the button's own action after the core gave its word.</summary>
     public Action Invoking { get; set; } = () => { };
 
@@ -30,12 +34,14 @@ internal sealed class CountedWindow : IOwnWindowReader, IOwnWindowPresser
 
     public Task<Answer<WindowSeen>> ReadAsync(CancellationToken ct) => Task.FromResult(Answer.Of(new WindowSeen(WindowReach.CantRead)));
 
-    public async Task<Answer<bool>> PressAsync(int press, Func<WindowSeen, string?> choose, CancellationToken ct)
+    public async Task<Answer<bool>> PressAsync(int press, Func<WindowSeen, TrackerLook> look, CancellationToken ct)
     {
-        if (Presses.UnderWay is not { } way || way.Number != press || way.Plugin != "pegasus" || !way.GoesOut()) return Answer.CantTell<bool>("not pressed");
+        if (Presses.UnderWay is not { } way || way.Number != press || way.Plugin != "pegasus"
+            || !way.Holds(Shows, look(new(WindowReach.Open) { Window = Shows })) || way.Control is not { } button || !way.GoesOut()) return Answer.CantTell<bool>("not pressed");
         await Task.Run(() =>
         {
             Made.Enqueue(way.Step);
+            Buttons.Enqueue(button);
             Invoking();
             way.Made();
         }, CancellationToken.None).WaitAsync(ct);
@@ -54,8 +60,11 @@ internal sealed class PressingPegasus : IPlugin, IFlightTracker, IStartsFlights,
     public Func<TrackerPress, CancellationToken, Task<Answer<ActState>>>? Acts { get; set; }
     public ConcurrentQueue<(string Action, TrackerPress Press)> Asked { get; } = [];
 
+    public bool StartFails { get; set; }
+
     public void Start(IPluginHost host)
     {
+        if (StartFails) throw new InvalidOperationException();
         _inner.Start(host);
         Presser = host.Get<IOwnWindowPresser>();
     }
@@ -75,7 +84,12 @@ internal sealed class PressingPegasus : IPlugin, IFlightTracker, IStartsFlights,
         return Answer.Of(ActState.Done);
     }
 
-    public Task<Answer<bool>> Once(TrackerPress press, CancellationToken ct = default) => Presser.PressAsync(press.Number, _ => "submit", ct);
+    /// <summary>What it says of the window right before a press.</summary>
+    public TrackerLook Now { get; set; } = Good;
+    public static TrackerLook Good { get; } = new(WindowReach.Open) { Window = "w", Shape = "s", Forward = "ok" };
+
+    public Task<Answer<bool>> Once(TrackerPress press, CancellationToken ct = default) => Presser.PressAsync(press.Number, _ => Reads?.Invoke() ?? Now, ct);
+    public Func<TrackerLook>? Reads { get; set; }
 }
 
 /// <summary>K17: a press in the tracker's window goes through its plugin, and the core alone says whether and that it was made.</summary>
@@ -100,8 +114,8 @@ public sealed class TrackerPressTests
             Core = new(Window.Presses, limit) { Allowed = _ => true };
         }
 
-        public Task<PressAnswer> Press(TrackerStep step = TrackerStep.Submit, Func<bool>? goesOut = null, CancellationToken ct = default, FlightRoles? roles = null) =>
-            Core.PressAsync(step, new(WindowReach.Open) { Window = "w", Shape = "s" }, roles ?? Roles, Flight, goesOut ?? (() => true), ct);
+        public Task<PressAnswer> Press(TrackerStep step = TrackerStep.Submit, Func<bool>? goesOut = null, CancellationToken ct = default, FlightRoles? roles = null, TrackerLook? seen = null) =>
+            Core.PressAsync(step, seen ?? PressingPegasus.Good, roles ?? Roles, Flight, goesOut ?? (() => true), ct);
     }
 
     // Risk 3: the names.
@@ -117,13 +131,14 @@ public sealed class TrackerPressTests
             "submit = Submit: Submit, field empty", "continue = Continue: Continue Forward", "next = Next: Next Forward", "ok = OK: Forward",
         ], window.Controls.Select(c => $"{c.Key} = {c.Name ?? $"only button in {c.OnlyIn}"}: {string.Join(' ', c.For)}{(c.FieldEmpty ? ", field empty" : "")}"));
         Assert.Equal("HeaderControl", window.Header);
+        Assert.Equal([new("No Flight"), new("No bookings found", Begins: true), new("The flight may now be ended")], window.Texts);
         // What the core takes from it: every step can be pressed.
         Assert.Equal(Enum.GetValues<TrackerStep>(), TrackerSteps.Of(new PegasusPlugin().Manifest).Order());
         Assert.Empty(TrackerSteps.Of(null));
     }
 
     public static TheoryData<string> WrongWindows =>
-        ["no button", "no way to find it", "two ways", "the same name", "the same key", "the header", "an action it does not have", "two actions", "a step there is not", "no read", "no press", "no program", "twenty-one"];
+        ["no button", "no way to find it", "two ways", "the same name", "the same key", "the header", "an action it does not have", "two actions", "a step there is not", "no read", "no press", "no program", "twenty-one", "two buttons for a step", "a text of two lines"];
 
     [Theory]
     [MemberData(nameof(WrongWindows))]
@@ -142,6 +157,8 @@ public sealed class TrackerPressTests
             "an action it does not have" => Without(Capability.TrackerSubmit),
             "two actions" => With(submit with { For = [TrackerStep.Next, TrackerStep.Submit] }), "a step there is not" => With(submit with { For = [(TrackerStep)77] }),
             "no read" => Without(Capability.WindowRead), "no press" => Without(Capability.WindowPress), "no program" => With(submit) with { Program = null, ReportFile = null },
+            "two buttons for a step" => With(submit, new OwnControl("also", [TrackerStep.Submit]) { Name = "Also" }),
+            "a text of two lines" => good with { Window = good.Window! with { Texts = [new("Two\nlines")] } },
             _ => With([.. Enumerable.Range(0, 21).Select(i => new OwnControl($"b{i}", []) { Name = $"B{i}" })]),
         };
         Assert.NotNull(ManifestCheck.Refuse(wrong));
@@ -167,10 +184,10 @@ public sealed class TrackerPressTests
         rig.Core.Allowed = a => a == action;
         Assert.Equal(new PressAnswer(PressResult.Pressed), await rig.Press(step));
         var (called, press) = Assert.Single(rig.Plugin.Asked);
-        Assert.Equal((action, step, "w", "s", Flight), (called, press.Step, press.Window, press.Shape, press.Flight));
+        Assert.Equal((action, step, Flight), (called, press.Step, press.Flight));
         Assert.Equal([step], rig.Window.Made);
         // Nobody said yet how the switches stand.
-        Assert.Equal(PressResult.NotPressed, (await new PluginTrackerWindow(rig.Window.Presses).PressAsync(step, new(WindowReach.Open), rig.Roles, null, () => true, default)).Result);
+        Assert.Equal(PressResult.NotPressed, (await new PluginTrackerWindow(rig.Window.Presses).PressAsync(step, PressingPegasus.Good, rig.Roles, null, () => true, default)).Result);
         Assert.Single(rig.Window.Made);
     }
 
@@ -281,7 +298,7 @@ public sealed class TrackerPressTests
     {
         for (var i = 0; i < 2000; i++)
         {
-            var way = new WindowPress("pegasus", i, TrackerStep.Submit, () => true);
+            var way = new WindowPress("pegasus", i, TrackerStep.Submit, "submit", PressingPegasus.Good, () => true);
             using var both = new Barrier(2);
             var goes = Task.Run(() => { both.SignalAndWait(); return way.GoesOut(); });
             both.SignalAndWait();
@@ -289,6 +306,48 @@ public sealed class TrackerPressTests
             Assert.Equal(await goes ? PressResult.CantTell : PressResult.NotPressed, end.Result);
             Assert.False(way.GoesOut());
         }
+    }
+
+    public static TheoryData<string> Changed => ["started again", "started again and not said", "the page", "another flight", "another booking", "a question", "another forward button", "nothing said"];
+
+    /// <summary>The plugin compares nothing itself: the core holds the press against the look it was decided on, and has its own button.</summary>
+    [Theory]
+    [MemberData(nameof(Changed))]
+    public async Task A_window_that_is_no_longer_what_the_press_was_decided_on_is_not_pressed(string what)
+    {
+        var rig = new Rig();
+        var seen = PressingPegasus.Good with { Line = FlightMatch.Same, Booking = FlightMatch.Same };
+        if (what.StartsWith("started again", StringComparison.Ordinal)) rig.Window.Shows = "another";
+        rig.Plugin.Now = what switch
+        {
+            "started again" => seen with { Window = "another" }, "the page" => seen with { Shape = "other" }, "another flight" => seen with { Line = FlightMatch.Differs },
+            "another booking" => seen with { Booking = FlightMatch.Unknown }, "a question" => seen with { Question = true },
+            "another forward button" => seen with { Forward = "next" }, "nothing said" => null!, _ => seen,
+        };
+        Assert.Equal(PressResult.NotPressed, (await rig.Press(TrackerStep.Forward, seen: seen)).Result);
+        Assert.Empty(rig.Window.Made);
+        // With the window as it was the same press is made, with the button of the look.
+        (rig.Window.Shows, rig.Plugin.Now) = ("w", seen);
+        Assert.Equal(PressResult.Pressed, (await rig.Press(TrackerStep.Forward, seen: seen)).Result);
+        Assert.Equal(["ok"], rig.Window.Buttons);
+    }
+
+    /// <summary>The button is the look's or the step's, and no plugin names another one at the press.</summary>
+    [Theory]
+    [InlineData("continue")]
+    [InlineData("next")]
+    [InlineData("ok")]
+    [InlineData("submit")]
+    [InlineData("nowhere")]
+    [InlineData(null)]
+    public async Task A_forward_press_has_the_button_of_its_look_or_none(string? forward)
+    {
+        var rig = new Rig();
+        var seen = PressingPegasus.Good with { Forward = forward };
+        rig.Plugin.Now = seen;
+        var pressed = (await rig.Press(TrackerStep.Forward, seen: seen)).Result == PressResult.Pressed;
+        Assert.Equal(forward is "continue" or "next" or "ok", pressed);
+        Assert.Equal(pressed ? [forward!] : [], rig.Window.Buttons);
     }
 
     [Fact]
@@ -324,6 +383,7 @@ public sealed class TrackerPressTests
     [InlineData("no buttons")]
     [InlineData("a button there is not")]
     [InlineData("a long mark")]
+    [InlineData("long words")]
     public async Task A_look_without_a_proper_answer_is_a_window_that_can_t_be_read(string how)
     {
         var rig = new Rig();
@@ -337,7 +397,7 @@ public sealed class TrackerPressTests
                 "a page there is not" => good with { Page = (TrackerPage)77 }, "a step there is not" => good with { Step = (TrackerStep)77 },
                 "submit as a page to prepare" => good with { Step = TrackerStep.Submit }, "no buttons" => good with { Buttons = null! },
                 "a button there is not" => good with { Buttons = good.Buttons.Add((TrackerStep)77, ControlState.Enabled) },
-                _ => good with { Shape = new('x', 3000) },
+                "long words" => good with { Words = new('x', 3000) }, _ => good with { Shape = new('x', 3000) },
             })),
         };
         Assert.Equal(new TrackerLook(WindowReach.CantRead), await rig.Core.LookAsync(rig.Roles, Flight, default));
@@ -391,8 +451,12 @@ public sealed class TrackerPressTests
             Plugin.Looks = async (flight, ct) =>
             {
                 _flight = flight;
-                return Answer.Of(_seen = await script.LookAsync(null, flight, ct));
+                return Answer.Of(_seen = await Look(flight, ct));
             };
+            Window.Shows = "script";
+            async Task<TrackerLook> Look(TrackedFlight? flight, CancellationToken ct) =>
+                await script.LookAsync(null, flight, ct) is var said && said.Step == TrackerStep.Forward ? said with { Forward = "ok" } : said;
+            Plugin.Reads = () => Look(_flight, default).Result;
             // The core gave its word already: the script only shows what the press leads to.
             Window.Invoking = () => script.PressAsync(Window.Made.Last(), _seen, null, _flight, () => true, default).Wait();
             return new PluginTrackerWindow(Window.Presses);
@@ -440,6 +504,41 @@ public sealed class TrackerPressTests
         await run.Run(15);
         Assert.Equal([TrackerStep.Complete], run.Pressed);
         Assert.Equal("open", await run.Host.Command((s, _) => s.Snapshot(run.Source.Hand.GetUtcNow()).Flight!.Report is null ? "gone" : "open"));
+    }
+
+    /// <summary>K17.7: the refusals have the tracker's name from the catalogue and read as they did; without a tracker they stay true.</summary>
+    [Fact]
+    public async Task The_refusals_say_the_tracker_s_name_and_the_code_stays()
+    {
+        async Task<string> Said(CommandResult result, string? tracker)
+        {
+            var http = new Microsoft.AspNetCore.Http.DefaultHttpContext { RequestServices = new Microsoft.Extensions.DependencyInjection.ServiceCollection().AddLogging().BuildServiceProvider() };
+            http.Response.Body = new MemoryStream();
+            await CommandAnswers.Refusal(result, tracker).ExecuteAsync(http);
+            var error = System.Text.Json.JsonDocument.Parse(((MemoryStream)http.Response.Body).ToArray()).RootElement.GetProperty("error");
+            return $"{http.Response.StatusCode} {error.GetProperty("code").GetString()}: {error.GetProperty("message").GetString()}";
+        }
+        Assert.Equal("409 report-open: The Pegasus report was not seen as sent. Nothing was changed.", await Said(CommandResult.ReportOpen, "Pegasus"));
+        Assert.Equal("409 report-yours: wayPoint can't press it now. Send it in Pegasus.", await Said(CommandResult.ReportYours, "Pegasus"));
+        Assert.Equal("409 pegasus-over: That countdown is over. Look in Pegasus.", await Said(CommandResult.TrackerOver, "Pegasus"));
+        Assert.Equal("409 tool-not-found: wayPoint can't find Pegasus on this PC.", await Said(CommandResult.ToolNotFound, "Pegasus"));
+        Assert.Equal("409 tool-not-started: wayPoint couldn't start Pegasus. Start it yourself, then press Done.", await Said(CommandResult.ToolNotStarted, "Pegasus"));
+        Assert.Equal("409 tool-hidden: Pegasus's window is hidden: open it from its tray icon.", await Said(CommandResult.ToolHidden, "Pegasus"));
+        Assert.Equal("409 report-open: The flight report was not seen as sent. Nothing was changed.", await Said(CommandResult.ReportOpen, null));
+        Assert.Equal("409 report-yours: wayPoint can't press it now. Send it in your tracker.", await Said(CommandResult.ReportYours, null));
+    }
+
+    /// <summary>"It's sent" is the pilot's word on wayPoint's own reminder: its path stands without the plugin, and no other of its paths acts.</summary>
+    [Fact]
+    public async Task Its_sent_is_taken_while_the_tracker_is_refused()
+    {
+        var refused = Whatever.Make(new PegasusPlugin().Manifest with { Version = "" }, _ => null);
+        var plugins = PluginRegistry.Start([.. WayPoint.Plugins.BuiltIn.All.Where(make => make() is not PegasusPlugin), () => refused], _ => { }, new CountedWindow().For(new SaidReport()));
+        await using var host = await Host.Start(new QuietSource(), plugins: plugins);
+        var sent = await host.Post("/api/flights/example/report/sent", new { });
+        Assert.Equal("ask-closed", sent.Body.GetProperty("error").GetProperty("code").GetString());
+        var send = await host.Post("/api/flights/example/report/send", new { });
+        Assert.NotEqual("ask-closed", send.Body.GetProperty("error").GetProperty("code").GetString());
     }
 
     /// <summary>The plugin's words for the log are not the core's: the line is left out, and the flight goes on.</summary>

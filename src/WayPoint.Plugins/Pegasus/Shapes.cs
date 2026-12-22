@@ -153,6 +153,7 @@ public static class PegasusShapes
             },
             Step = PageOf(look),
             Buttons = Steps.Where(s => ControlOf(s, look) is not null).ToImmutableDictionary(s => s, s => look.Control(ControlOf(s, look)!.Value)),
+            Forward = ForwardOf(look) is { } forward ? PegasusNames.Key(forward) : null,
             Question = look.Question, SignedOut = look.NotLoggedIn, NoFlight = look.NoFlight, NoneListed = look.NoBookings,
             Line = look.UserLine, Booking = look.BookingFields,
             // The page recorded first, or Pegasus's flight view at its end with this flight's line.

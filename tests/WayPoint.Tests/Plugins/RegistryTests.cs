@@ -125,7 +125,7 @@ public sealed class RegistryTests
         public Answer<IOwnWindow> Open(string address, string script) => throw new NotSupportedException();
         public Task<Answer<bool>> SendAsync(string line, CancellationToken ct) => throw new NotSupportedException();
         public Task<Answer<WindowSeen>> ReadAsync(CancellationToken ct) => throw new NotSupportedException();
-        public Task<Answer<bool>> PressAsync(int press, Func<WindowSeen, string?> choose, CancellationToken ct) => throw new NotSupportedException();
+        public Task<Answer<bool>> PressAsync(int press, Func<WindowSeen, TrackerLook> look, CancellationToken ct) => throw new NotSupportedException();
         public Answer<bool> Found() => throw new NotSupportedException();
         public Answer<bool> Running() => throw new NotSupportedException();
     }

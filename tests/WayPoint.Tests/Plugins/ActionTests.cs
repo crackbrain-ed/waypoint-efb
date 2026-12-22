@@ -30,7 +30,7 @@ public sealed class ActionTests
         return flight;
     }
 
-    private static TrackerPress Press(TrackerStep step) => new(1, step, "window", "shape", null);
+    private static TrackerPress Press(TrackerStep step) => new(1, step, null);
 
     private static readonly (string Action, string Member, Func<PluginActions, FlightRoles?, Task<Answer<ActState>>> Do)[] Each =
     [

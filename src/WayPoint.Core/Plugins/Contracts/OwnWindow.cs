@@ -17,9 +17,16 @@ public sealed record OwnControl(string Key, ImmutableList<TrackerStep> For)
     public bool FieldEmpty { get; init; }
 }
 
+/// <summary>A text of the window, whole but for spaces around it.</summary>
+/// <param name="Begins">It is enough that the window's text begins with it.</param>
+public sealed record OwnText(string Text, bool Begins = false);
+
 /// <summary>For <see cref="Capability.WindowRead"/> and <see cref="Capability.WindowPress"/>: the buttons wayPoint may know in the window of <see cref="PluginManifest.Program"/>.</summary>
 public sealed record OwnWindow(ImmutableList<OwnControl> Controls)
 {
+    /// <summary>The texts of which <see cref="WindowElement.Shown"/> is asked. Every other is given without it.</summary>
+    public ImmutableList<OwnText> Texts { get; init; } = [];
+
     /// <summary>The class of the element whose nameless buttons are never one of <see cref="OwnControl.OnlyIn"/>.</summary>
     public string? Header { get; init; }
 }
@@ -33,8 +40,9 @@ public enum ElementKind { Other, Button, Text, List, Field }
 /// <param name="Name">Of a button or a text: text from outside, which may hold names.</param>
 /// <param name="Class">Not given for a button and a field.</param>
 /// <param name="In">The place in the list of the element that holds it, always before it; -1 for the window itself.</param>
-/// <param name="Shown">On the screen. Told of buttons and texts.</param>
-public sealed record WindowElement(ElementKind Kind, string Name, string Class, int In, bool Enabled, bool Shown)
+/// <param name="Enabled">Of a declared control; null for every other element, which is not asked.</param>
+/// <param name="Shown">On the screen. Of a declared control that is enabled and of a declared text; null where it is not asked.</param>
+public sealed record WindowElement(ElementKind Kind, string Name, string Class, int In, bool? Enabled = null, bool? Shown = null)
 {
     /// <summary>The declared control this button is; null for every other.</summary>
     public string? Control { get; init; }
@@ -66,10 +74,10 @@ public interface IOwnWindowReader : IHostService
 public interface IOwnWindowPresser : IHostService
 {
     /// <summary>
-    /// The press of the action under way, once at most. The window is read again, and the core asks once more, right before it.
-    /// The answer is true once it is made. "Can't tell" says nothing of whether it was: the core knows that by itself.
+    /// The press of the action under way, once at most. The window is read again. The core compares what it comes to with the look it
+    /// decided on, presses the button of that look and no other, and asks itself once more right before it. The answer is true once it is made. "Can't tell" says nothing of whether it was: the core knows that by itself.
     /// </summary>
     /// <param name="press">The number the action was given. That of an action that is over presses nothing.</param>
-    /// <param name="choose">The key of the control to press, by the window as it is now; null when it is not as it was. It reads and answers at once.</param>
-    Task<Answer<bool>> PressAsync(int press, Func<WindowSeen, string?> choose, CancellationToken ct);
+    /// <param name="look">What the window comes to now, as <see cref="IFlightTracker.LookAsync"/> says it. It reads and answers at once.</param>
+    Task<Answer<bool>> PressAsync(int press, Func<WindowSeen, TrackerLook> look, CancellationToken ct);
 }

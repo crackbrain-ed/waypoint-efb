@@ -108,9 +108,10 @@ public sealed class WindowsPegasusWindowTests : IDisposable
 
     /// <summary>The test window stands off the screen, so what Windows says of that is stood in for.</summary>
     private static OwnWindowCalls Calls(string? offscreen = null, bool higher = false, Action? before = null,
-        Func<Microsoft.Win32.SafeHandles.SafeProcessHandle, string?>? path = null) =>
+        Func<Microsoft.Win32.SafeHandles.SafeProcessHandle, string?>? path = null, Action<string>? asks = null) =>
         OwnWindows.RealCalls with
         {
+            Asks = asks ?? (_ => { }),
             Offscreen = (name, _) => name == offscreen, Higher = _ => higher, BeforePress = before ?? (() => { }),
             PathOf = path ?? OwnWindows.RealCalls.PathOf,
         };
@@ -476,6 +477,46 @@ public sealed class WindowsPegasusWindowTests : IDisposable
         Assert.StartsWith("state ", await window.State());
     }
 
+    /// <summary>
+    /// Each call into the window costs, and the view of a flight under way holds a long list of events. As in 1.0.12 a text costs its
+    /// kind, its name and its class; whether it is enabled or on the screen is asked of what is declared alone.
+    /// </summary>
+    [Fact]
+    public async Task A_long_list_of_events_costs_no_more_calls_than_it_did()
+    {
+        async Task<Dictionary<string, int>> Calls1(int events)
+        {
+            var asked = new Dictionary<string, int> { ["type"] = 0, ["name"] = 0, ["class"] = 0, ["enabled"] = 0, ["offscreen"] = 0 };
+            string[] page = ["button:", "button:Finish Example", "button:Stop Example", "button:Else Example", "text:No Example", "text:No examples found today",
+                .. Enumerable.Range(0, events).Select(i => $"text:Example event {i}")];
+            var window = await Start(page);
+            Assert.Equal(WindowReach.Open, (await Look(Real(Calls(asks: what => { lock (asked) asked[what]++; })))).Reach);
+            _started[^1].Kill();
+            await _started[^1].WaitForExitAsync();
+            return asked;
+        }
+        var (few, many) = (await Calls1(10), await Calls1(210));
+        // The one known button, and the two known texts beside it: what 1.0.12 asked, however long the list.
+        Assert.Equal((1, 3), (few["enabled"], few["offscreen"]));
+        Assert.Equal((1, 3), (many["enabled"], many["offscreen"]));
+        Assert.Equal((200, 200, 200), (many["type"] - few["type"], many["name"] - few["name"], many["class"] - few["class"]));
+    }
+
+    /// <summary>The press was decided on the window of a run that has ended since.</summary>
+    [Fact]
+    public async Task A_program_that_was_closed_and_started_again_is_not_pressed()
+    {
+        await Start();
+        var real = Real();
+        var look = await Look(real);
+        _started[^1].Kill();
+        await _started[^1].WaitForExitAsync();
+        var again = await Start();
+        Assert.Equal(look.Controls.Order(), (await Look(real)).Controls.Order());
+        Assert.Equal(new PressAnswer(PressResult.NotPressed, "changed"), await Press(real, PegasusControl.CompleteFlight, look));
+        Assert.StartsWith("state ", await again.State());
+    }
+
     /// <summary>Risk 1: whatever the plugin chooses, only its own button for the step the core decided on, by the press under way.</summary>
     [Fact]
     public async Task The_service_presses_nothing_the_core_did_not_decide_and_the_plugin_did_not_declare()
@@ -487,24 +528,30 @@ public sealed class WindowsPegasusWindowTests : IDisposable
         var mine = its with { Program = its.Program! with { Process = Name }, Window = Names.Window };
         var windows = new OwnWindows(SimSourceKind.Real, presses, _ => Exe, Calls());
         var presser = (IOwnWindowPresser)windows.For(mine, typeof(IOwnWindowPresser))!;
-        async Task<PressAnswer> Press(TrackerStep step, string? key, int number = 1, string plugin = "pegasus", IOwnWindowPresser? by = null)
+        var reader = (IOwnWindowReader)windows.For(mine, typeof(IOwnWindowReader))!;
+        Assert.True((await reader.ReadAsync(default)).Is(out var stands));
+        var seen = new TrackerLook(WindowReach.Open) { Window = stands!.Window, Shape = "example" };
+        async Task<PressAnswer> Press(TrackerStep step, string? key, int number = 1, string plugin = "pegasus", IOwnWindowPresser? by = null, TrackerLook? decided = null)
         {
-            var way = new WindowPress(plugin, 1, step, () => true);
+            var way = new WindowPress(plugin, 1, step, key, decided ?? seen, () => true);
             presses.UnderWay = way;
-            await (by ?? presser).PressAsync(number, _ => key, default);
+            // It says what it was asked with, whatever the window holds.
+            await (by ?? presser).PressAsync(number, _ => decided ?? seen, default);
             presses.UnderWay = null;
             return way.End("nothing");
         }
         Assert.Equal(new PressAnswer(PressResult.NotPressed, "unproven"), await Press(TrackerStep.Complete, "submit"));
         Assert.Equal(new PressAnswer(PressResult.NotPressed, "unproven"), await Press(TrackerStep.Submit, "Stop Example"));
-        Assert.Equal(new PressAnswer(PressResult.NotPressed, "changed"), await Press(TrackerStep.Submit, null));
+        Assert.Equal(new PressAnswer(PressResult.NotPressed, "unproven"), await Press(TrackerStep.Submit, null));
+        // The program was started again: the service's own reading says so, though the plugin does not.
+        Assert.Equal(new PressAnswer(PressResult.NotPressed, "changed"), await Press(TrackerStep.Submit, "submit", decided: seen with { Window = "1-1" }));
         Assert.Equal(new PressAnswer(PressResult.NotPressed, "nothing"), await Press(TrackerStep.Submit, "submit", number: 2));
         Assert.Equal(new PressAnswer(PressResult.NotPressed, "nothing"), await Press(TrackerStep.Submit, "submit", plugin: "other"));
         // Another plugin with a window of its own: its program does not run, so there is nothing to press in.
         var other = (IOwnWindowPresser)windows.For(mine with { Id = "other", Program = its.Program! with { Process = "WayPointNoSuchExample" } }, typeof(IOwnWindowPresser))!;
         Assert.Equal(new PressAnswer(PressResult.NotPressed, "changed"), await Press(TrackerStep.Submit, "submit", plugin: "other", by: other));
         // With no press under way there is none at all.
-        Assert.False((await presser.PressAsync(1, _ => "submit", default)).Known);
+        Assert.False((await presser.PressAsync(1, _ => seen, default)).Known);
         // The first line of the window is that of the one press that was right.
         Assert.Equal(PressResult.Pressed, (await Press(TrackerStep.Submit, "submit")).Result);
         Assert.Equal("pressed Send Example", await window.Line());

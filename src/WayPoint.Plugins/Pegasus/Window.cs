@@ -5,7 +5,7 @@ using WayPoint.Core.Plugins.Contracts;
 namespace WayPoint.Plugins.Pegasus;
 
 /// <summary>
-/// Reads the page of Pegasus's window from its elements, and says which button a press is for. No text of the window goes any
+/// Reads the page of Pegasus's window from its elements, for a look and again right before a press. No text of the window goes any
 /// further than this class.
 /// </summary>
 public sealed class PegasusWindow(PegasusNames names, IOwnWindowReader reader, IOwnWindowPresser presser)
@@ -18,14 +18,8 @@ public sealed class PegasusWindow(PegasusNames names, IOwnWindowReader reader, I
         return read.Is(out var seen) ? Answer.Of(Read(seen, flight)) : Answer.CantTell<PegasusLook>(read.CantTell ?? "no answer");
     }
 
-    /// <summary>The window as it is right before the press must be as it was when the press was decided, down to the match with the flight.</summary>
-    public Task<Answer<bool>> PressAsync(TrackerPress press, CancellationToken ct) => presser.PressAsync(press.Number, seen =>
-    {
-        var now = Read(seen, press.Flight);
-        var told = PegasusShapes.Told(now);
-        return press.Shape is null || told.Window != press.Window || told.Shape != press.Shape ? null
-            : PegasusShapes.ControlOf(press.Step, now) is { } control ? PegasusNames.Key(control) : null;
-    }, ct);
+    /// <summary>Says what the window is right before the press. Whether that is still what the press was decided on, and which button it is, the core knows.</summary>
+    public Task<Answer<bool>> PressAsync(TrackerPress press, CancellationToken ct) => presser.PressAsync(press.Number, seen => PegasusShapes.Told(Read(seen, press.Flight)), ct);
 
     private static readonly Regex UserLine = new(@"^\s*(\S+)\s+[—-]\s+([A-Z0-9]{3,4})-([A-Z0-9]{3,4})\s*$",
         RegexOptions.CultureInvariant | RegexOptions.IgnoreCase);
@@ -113,7 +107,7 @@ public sealed class PegasusWindow(PegasusNames names, IOwnWindowReader reader, I
                     {
                         if (!known.TryGetValue(button.Control, out var mine)) known[button.Control] = mine = [];
                         // Off the screen it counts, but is never pressed.
-                        mine.Add(e.Enabled && e.Shown);
+                        mine.Add(e is { Enabled: true, Shown: true });
                     }
                     else if (names.StepBar.Contains(e.Name)) steps++;
                     else if (e.Name == names.Cancel) cancels++;
@@ -127,12 +121,12 @@ public sealed class PegasusWindow(PegasusNames names, IOwnWindowReader reader, I
                 case ElementKind.Text:
                     if (e.Name == names.NotLoggedIn) loggedOut = true;
                     // Only Pegasus's own line, whole: the event table's other lines say nothing here.
-                    if (e.Name.Trim() == names.MayEnd && e.Shown) mayEnd = true;
+                    if (e.Name.Trim() == names.MayEnd && e.Shown == true) mayEnd = true;
                     if (within.HasFlag(Within.User)) userTexts.Add(e.Name);
                     if (within.HasFlag(Within.Booking)) bookingTexts.Add(e.Name);
                     if (within.HasFlag(Within.List)) cardTexts.Add(e.Name);
-                    noFlight |= e.Shown && e.Name == names.NoFlight;
-                    noBookings |= e.Shown && e.Name.StartsWith(names.NoBookings, StringComparison.Ordinal);
+                    noFlight |= e.Shown == true && e.Name == names.NoFlight;
+                    noBookings |= e.Shown == true && e.Name.StartsWith(names.NoBookings, StringComparison.Ordinal);
                     // The airline's news titles in the pilot view are no warnings of Pegasus's.
                     warns |= !within.HasFlag(Within.News) && Warnings.Any(w => e.Name.Contains(w, StringComparison.OrdinalIgnoreCase));
                     break;

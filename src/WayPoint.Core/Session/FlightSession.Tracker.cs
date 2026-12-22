@@ -18,7 +18,7 @@ public sealed partial class FlightSession
     private TrackerHandling? _handling;
 
     /// <summary>A test's own steps that can be pressed; null for those of the buttons the flight's tracker declares.</summary>
-    public IReadOnlySet<TrackerStep>? TrackerPresses { get; set; }
+    internal IReadOnlySet<TrackerStep>? TrackerPresses { get; set; }
 
     /// <summary>The programs of this wayPoint that follow an airline's flight.</summary>
     public IReadOnlyList<string> Trackers => _trackers ??= [.. (_plugins?.Filling<IFlightTracker>() ?? []).Select(t => t.Plugin.Id)];

@@ -60,7 +60,9 @@ public sealed partial class FlightSession
     {
         if (_unsentReport?.FlightId != id) return CommandResult.AskClosed;
         _unsentReport = null;
-        KeepReport();
+        // The pilot's own word: the one thing that ends a reminder whose tracker is not here.
+        if (_reports is { Away: true } && _reports.Save(null)) _reportWritten = null;
+        else KeepReport();
         return CommandResult.Ok;
     }
 
@@ -73,7 +75,7 @@ public sealed partial class FlightSession
     /// <summary>The small file says what is still to be remembered. One that can't be written is tried again on the tick.</summary>
     private void KeepReport()
     {
-        if (_reports is null || _reportUnread) return;
+        if (_reports is null or { Away: true } || _reportUnread) return;
         var kept = OpenReport() is { } open ? new ReportKept(open.FlightId, open.Callsign, false)
             : _unsentReport is { } left ? new ReportKept(left.FlightId, left.Callsign, true) : null;
         if (kept != _reportWritten && _reports.Save(kept)) _reportWritten = kept;
@@ -91,6 +93,12 @@ public sealed partial class FlightSession
         _reportWritten = kept;
         // Held after all, as its end never reached the flight file: its own ask speaks of the report.
         if (kept.FlightId == _flight?.Id) return;
+        if (_reports.Away)
+        {
+            // Without its tracker there is no question to ask and nothing to press: Fly's line alone is true.
+            _unsentReport ??= (kept.FlightId, kept.Callsign);
+            return;
+        }
         // An aircraft that only stands in the sim is no flight yet.
         if (kept.Left || _flight is not (null or { Status: FlightStatus.Open, Active: false, Start: null }) || Newest(kept.FlightId) is not { } flight
             || now - (flight.EndedAt ?? flight.LastSavedAt ?? flight.StartedAt) > ReportAskedFor)

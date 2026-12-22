@@ -49,7 +49,7 @@ public sealed record PegasusNames(IReadOnlyList<PegasusName> Controls, string Ca
         Name = c.Find == PegasusFind.ByName ? c.Name : null, OnlyIn = c.Find == PegasusFind.OnlyButtonIn ? c.InClass : null,
         // A comment in the report is the pilot's: it is not sent with one half written.
         FieldEmpty = c.Control == PegasusControl.Submit,
-    }).ToImmutableList()) { Header = Header };
+    }).ToImmutableList()) { Header = Header, Texts = [new(NoFlight), new(NoBookings, Begins: true), new(MayEnd)] };
 
     public static string Key(PegasusControl control) => control switch
     {

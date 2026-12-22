@@ -40,6 +40,9 @@ public sealed record TrackerLook(WindowReach Reach)
     /// <summary>The state of each step's button. One that is not named is missing.</summary>
     public ImmutableDictionary<TrackerStep, ControlState> Buttons { get; init; } = ImmutableDictionary<TrackerStep, ControlState>.Empty;
 
+    /// <summary>The key of the one declared control that <see cref="TrackerStep.Forward"/> stands for on this page; null without one.</summary>
+    public string? Forward { get; init; }
+
     /// <summary>A second window, one that asks, or a text that warns.</summary>
     public bool Question { get; init; }
     public bool SignedOut { get; init; }
@@ -71,9 +74,8 @@ public sealed record TrackerLook(WindowReach Reach)
 }
 
 /// <param name="Number">The press, for <see cref="IOwnWindowPresser.PressAsync"/>.</param>
-/// <param name="Window">What it was decided on, as in <see cref="TrackerLook"/>: with another window or another shape nothing is pressed.</param>
-/// <param name="Flight">What the window was compared with then.</param>
-public sealed record TrackerPress(int Number, TrackerStep Step, string? Window, string? Shape, TrackedFlight? Flight);
+/// <param name="Flight">What the window was compared with when the press was decided, and is compared with again.</param>
+public sealed record TrackerPress(int Number, TrackerStep Step, TrackedFlight? Flight);
 
 /// <summary>
 /// The program that follows an airline's flight and sends its report. The core reads the end of its log

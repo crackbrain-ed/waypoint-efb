@@ -24,7 +24,9 @@ public interface ITrackerWindow
 /// The press under way, from the core's decision on. The window's service presses only by it, so what the plugin says or does can
 /// neither make a press nor tell of one: this object knows whether it was made.
 /// </summary>
-public sealed class WindowPress(string plugin, int number, TrackerStep step, Func<bool> goesOut)
+/// <param name="seen">The look it was decided on.</param>
+/// <param name="control">The declared control of that look; null when there is none, and then nothing is pressed.</param>
+public sealed class WindowPress(string plugin, int number, TrackerStep step, string? control, TrackerLook seen, Func<bool> goesOut)
 {
     private const int Open = 0, Out = 1, Over = 2;
     private int _at;
@@ -34,6 +36,19 @@ public sealed class WindowPress(string plugin, int number, TrackerStep step, Fun
     public string Plugin => plugin;
     public int Number => number;
     public TrackerStep Step => step;
+    /// <summary>The one button this press may be.</summary>
+    public string? Control => control;
+
+    /// <summary>
+    /// The window is still what the press was decided on: the same window of the same run of the program, by the service's own
+    /// reading, and the same page with the same match with the flight. Asked before every press.
+    /// </summary>
+    /// <param name="window">The window as the service read it now.</param>
+    /// <param name="now">What the plugin says of it now.</param>
+    public bool Holds(string? window, TrackerLook? now) => now is not null && window is not null && window == seen.Window && now.Window == window
+        && now.Reach == seen.Reach && seen.Shape is not null && now.Shape == seen.Shape && now.Page == seen.Page && now.Step == seen.Step
+        && now.Line == seen.Line && now.Booking == seen.Booking && now.Question == seen.Question && now.Forward == seen.Forward
+        && now.Completes == seen.Completes && now.ReportReady == seen.ReportReady && now.Buttons is not null && now.Button(step) == seen.Button(step);
 
     /// <summary>Why it was not made, in one of the service's fixed words. The first that is said counts.</summary>
     public void Not(string why) => _why ??= why;
@@ -75,6 +90,10 @@ public static class TrackerSteps
 {
     /// <summary>The steps whose button the plugin has declared: no other can be pressed.</summary>
     public static IReadOnlySet<TrackerStep> Of(PluginManifest? tracker) => (tracker?.Window?.Controls ?? []).SelectMany(c => c.For).ToHashSet();
+
+    /// <summary>The button this step means on this page: the declared one of the step, and for a forward step the one the look names. Null without it.</summary>
+    public static string? ControlOf(PluginManifest? tracker, TrackerStep step, TrackerLook seen) => (tracker?.Window?.Controls ?? [])
+        .Where(c => c.For.Contains(step) && (step != TrackerStep.Forward || c.Key == seen.Forward)).Select(c => c.Key).ToList() is [var one] ? one : null;
 }
 
 /// <summary>The real window: the tracker's plugin looks and presses, through its guard and the core's actions.</summary>
@@ -82,7 +101,7 @@ public sealed class PluginTrackerWindow : ITrackerWindow
 {
     /// <summary>Less than any call into a plugin may take, so a press given up for its time is no fault of the plugin.</summary>
     private static readonly TimeSpan PressLimit = TimeSpan.FromSeconds(9);
-    private const int LongestMark = 2000;
+    private const int LongestMark = 2000, LongestKey = 60;
 
     private readonly WindowPresses _presses;
     private readonly TimeSpan _limit;
@@ -107,14 +126,15 @@ public sealed class PluginTrackerWindow : ITrackerWindow
     private static bool InOrder(TrackerLook look) => Enum.IsDefined(look.Reach) && Enum.IsDefined(look.Page) && Enum.IsDefined(look.Line) && Enum.IsDefined(look.Booking)
         && (look.Step is not { } step || (Enum.IsDefined(step) && step is not (TrackerStep.Complete or TrackerStep.Submit)))
         && look.Buttons is { } buttons && buttons.All(b => Enum.IsDefined(b.Key) && Enum.IsDefined(b.Value))
-        && look.Window is null or { Length: <= LongestMark } && look.Shape is null or { Length: <= LongestMark };
+        && look.Window is null or { Length: <= LongestMark } && look.Shape is null or { Length: <= LongestMark }
+        && look.Words is null or { Length: <= LongestMark } && look.Forward is null or { Length: <= LongestKey };
 
     public async Task<PressAnswer> PressAsync(TrackerStep step, TrackerLook seen, FlightRoles? flight, TrackedFlight? expected, Func<bool> goesOut, CancellationToken ct)
     {
-        if (flight?.Of<IFlightTracker>() is not { Plugin.Id: var plugin }) return new(PressResult.NotPressed, "no tracker");
+        if (flight?.Of<IFlightTracker>() is not { Plugin: var plugin }) return new(PressResult.NotPressed, "no tracker");
         if (ct.IsCancellationRequested) return new(PressResult.NotPressed, "given up");
-        var way = new WindowPress(plugin, Interlocked.Increment(ref _number), step, goesOut);
-        var press = new TrackerPress(way.Number, step, seen.Window, seen.Shape, expected);
+        var way = new WindowPress(plugin.Id, Interlocked.Increment(ref _number), step, TrackerSteps.ControlOf(plugin.Manifest, step, seen), seen, goesOut);
+        var press = new TrackerPress(way.Number, step, expected);
         // Not linked to ct: whoever takes the press back is the session's thread, and nothing of the plugin's runs on that.
         // Not disposed either, as it may still be cancelling when the press is over.
         var limit = new CancellationTokenSource();

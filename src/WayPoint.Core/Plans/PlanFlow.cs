@@ -671,13 +671,13 @@ public sealed partial class PlanFlow
         if (!_asks.ContainsKey(AskId.RefreshPegasus)) _asks[AskId.RefreshPegasus] = new() { RaisedAt = now, Kind = "done" };
         // Tracking says the booking shows: closed here, whichever loop read the line.
         if (_trackedLines > 0 && Handling is { On: true } && IsOpen(AskId.RefreshPegasus))
-            Close(events, AskId.RefreshPegasus, "seen", "Your booking shows in Pegasus", now);
+            Close(events, AskId.RefreshPegasus, "seen", $"Your booking shows in {TheTracker}", now);
         if (!_asks.ContainsKey(AskId.StartPegasus) && StateOf(AskId.LoadAtOrigin) is not (null or "open"))
             _asks[AskId.StartPegasus] = new() { RaisedAt = now };
         if (_asks.TryGetValue(AskId.StartPegasus, out var start) && start.Open)
         {
             start.Kind = _readable ? "seen" : "done";
-            if (_tracking) Close(events, AskId.StartPegasus, "seen", "Tracking started in Pegasus", now);
+            if (_tracking) Close(events, AskId.StartPegasus, "seen", $"Tracking started in {TheTracker}", now);
         }
         if (_onStand && StateOf(AskId.StartPegasus) is not (null or "skipped") && !_asks.ContainsKey(AskId.CompletePegasus))
             _asks[AskId.CompletePegasus] = new() { RaisedAt = now };
@@ -685,7 +685,7 @@ public sealed partial class PlanFlow
         {
             complete.Kind = _readable ? "seen" : "done";
             // wayPoint's own Submit waits for its proof, which the line alone is not.
-            if (_sending && Handling is not { HoldsReport: true }) Close(events, AskId.CompletePegasus, "seen", "Pegasus started sending your report", now);
+            if (_sending && Handling is not { HoldsReport: true }) Close(events, AskId.CompletePegasus, "seen", $"{TrackerName} started sending your report", now);
         }
     }
 
@@ -758,7 +758,7 @@ public sealed partial class PlanFlow
                     : id == AskId.SubmitFiling ? FilingWindowState : TrackerWorks(id) ? "working" : null,
                 Open = !ask.Open ? null : id == AskId.MakePlan ? _airline ? BookingOpenWords : MakingOpenWords
                     : id == AskId.SubmitFiling ? FilingOpenWords
-                    : Handling is { On: true } shown && AskIds.Tracker(id) && shown.Of(id) is { Hidden: true } ? "Open Pegasus" : null,
+                    : Handling is { On: true } shown && AskIds.Tracker(id) && shown.Of(id) is { Hidden: true } ? $"Open {TheTracker}" : null,
                 MayBeBooked = id == AskId.MakePlan && _airline && ask.Open && MayBeBooked,
                 CanRetry = ask.Open && (id == AskId.MakePlan && _airline && MayRetry || id == AskId.SubmitFiling && FilingLimited),
                 MayBeFiled = id == AskId.SubmitFiling && ask.Open && MayBeFiled,
@@ -810,11 +810,11 @@ public sealed partial class PlanFlow
                 $"Network {(_online ? "VATSIM" : "Offline")}, SimBrief on, set the departure time, then Create Booking."),
             AskId.MakePlan => ("Generate the plan", "SimBrief is open in your browser with this flight filled in. Press Generate there, then come back and press I've generated it."),
             AskId.SubmitFiling => ("Submit the filing", _airline ? FileAtAirline : FileAtVatsim),
-            AskId.RefreshPegasus => ("Refresh Pegasus, your booking is ready", "In Pegasus press refresh, so your booking shows."),
-            AskId.StartPegasus => ("Start the flight in Pegasus", amber
-                ? "wayPoint needs you: start the flight in Pegasus now, or tap Done if it already tracks."
-                : "In Pegasus press Next, then Start Flight."),
-            AskId.CompletePegasus => ("Complete the flight in Pegasus", "In Pegasus press Complete Flight, then Submit. wayPoint never files it for you."),
+            AskId.RefreshPegasus => ($"Refresh {TheTracker}, your booking is ready", $"In {TheTracker} press refresh, so your booking shows."),
+            AskId.StartPegasus => ($"Start the flight in {TheTracker}", amber
+                ? $"wayPoint needs you: start the flight in {TheTracker} now, or tap Done if it already tracks."
+                : $"In {TheTracker} press Next, then Start Flight."),
+            AskId.CompletePegasus => ($"Complete the flight in {TheTracker}", $"In {TheTracker} press Complete Flight, then Submit. wayPoint never files it for you."),
             AskId.Connect => ($"Connect to {_names.Network} in {_names.Client}", $"Paste the callsign and the type in {_names.Client}, then press Connect."),
             AskId.Disconnect => ($"Disconnect from {_names.Network}", $"You are parked and still connected: disconnect in {_names.Client}."),
             AskId.LoadAtOrigin => ($"Load the {_picked?.AircraftIcao ?? "aircraft"} at {origin}",

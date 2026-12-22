@@ -213,7 +213,11 @@ internal static class CommandAnswers
         held is not null ? TooEarly(held)
         : result == ListsResult.FlightOpen ? Failure(409, "flight-open", "vAMSYS is read again after this flight.") : ListsAnswer(result, worker);
 
-    internal static IResult Refusal(CommandResult result) => result switch
+    /// <param name="tracker">What the flight's tracker is called, where the answer may be about it.</param>
+    internal static IResult Told((CommandResult Result, Snapshot Snapshot) answer, string? tracker) =>
+        answer.Result == CommandResult.Ok ? Answer(answer) : Refusal(answer.Result, tracker);
+
+    internal static IResult Refusal(CommandResult result, string? tracker = null) => result switch
     {
         CommandResult.BadCode => Failure(400, "bad-code", "Type a four-letter airport code."),
         CommandResult.SameAirports => Failure(400, "same-airports", "From and To are the same airport. SimBrief needs two."),
@@ -227,9 +231,9 @@ internal static class CommandAnswers
         CommandResult.FilingBusy => Failure(409, "filing-busy", "wayPoint is still filing your plan. Nothing was changed."),
         CommandResult.Jumpseating => Failure(409, "jumpseating", "wayPoint is jumpseating in vAMSYS. It takes about a minute."),
         CommandResult.NoFlight => Failure(404, "no-flight", "wayPoint has no such flight."),
-        CommandResult.ToolNotFound => Failure(409, "tool-not-found", "wayPoint can't find Pegasus on this PC."),
-        CommandResult.ToolNotStarted => Failure(409, "tool-not-started", "wayPoint couldn't start Pegasus. Start it yourself, then press Done."),
-        CommandResult.ToolHidden => Failure(409, "tool-hidden", "Pegasus's window is hidden: open it from its tray icon."),
+        CommandResult.ToolNotFound => Failure(409, "tool-not-found", $"wayPoint can't find {tracker ?? "your tracker"} on this PC."),
+        CommandResult.ToolNotStarted => Failure(409, "tool-not-started", $"wayPoint couldn't start {tracker ?? "your tracker"}. Start it yourself, then press Done."),
+        CommandResult.ToolHidden => Failure(409, "tool-hidden", $"{tracker ?? "Your tracker"}'s window is hidden: open it from its tray icon."),
         CommandResult.NotCompleted => Failure(409, "not-completed", "The flight is not finished."),
         CommandResult.SetupNeeded => Failure(409, "setup-needed", "Finish setup for this scenario in Settings, Plugins."),
         CommandResult.NoAsk => Failure(404, "no-ask", "wayPoint has no such ask."),
@@ -247,9 +251,9 @@ internal static class CommandAnswers
             "Your goals have changed since this page showed them. Nothing was saved: check them and try again."),
         CommandResult.BadTopic => Failure(400, "bad-topic", "wayPoint doesn't know that note. Nothing was changed."),
         CommandResult.ClosingOver => Failure(409, "closing-over", "That countdown is over. Nothing was changed."),
-        CommandResult.ReportOpen => Failure(409, "report-open", "The Pegasus report was not seen as sent. Nothing was changed."),
-        CommandResult.ReportYours => Failure(409, "report-yours", "wayPoint can't press it now. Send it in Pegasus."),
-        CommandResult.TrackerOver => Failure(409, "pegasus-over", "That countdown is over. Look in Pegasus."),
+        CommandResult.ReportOpen => Failure(409, "report-open", $"The {tracker ?? "flight"} report was not seen as sent. Nothing was changed."),
+        CommandResult.ReportYours => Failure(409, "report-yours", $"wayPoint can't press it now. Send it in {tracker ?? "your tracker"}."),
+        CommandResult.TrackerOver => Failure(409, "pegasus-over", $"That countdown is over. Look in {tracker ?? "your tracker"}."),
         CommandResult.AwayOver => Failure(409, "away-over", "That no longer applies. Look at the flight page."),
         CommandResult.NotOnline => Failure(409, "not-online", "VATSIM doesn't show you online now."),
         CommandResult.NothingHeld => Failure(409, "nothing-held", "No app is waiting for that any more. Nothing was started."),

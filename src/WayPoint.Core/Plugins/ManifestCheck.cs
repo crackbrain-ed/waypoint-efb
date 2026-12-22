@@ -181,6 +181,9 @@ public static partial class ManifestCheck
     /// <summary>A path below a folder a plugin may read in: a few plain names.</summary>
     internal static bool IsOwnPath(string? path) => path?.Split('\\') is { Length: <= MostFolders } parts && parts.All(PartShape().IsMatch);
 
+    /// <summary>The name of a file for a tracker's report, whoever's it is.</summary>
+    internal static bool IsReportFile(string name) => ReportShape().IsMatch(name);
+
     /// <summary>Only the install folder may stand for itself: a whole folder of the pilot's data belongs to no program.</summary>
     private static bool IsFolder(RootedFolder? f, bool recorded) => f is { Parts: { Count: <= MostFolders } parts } && Enum.IsDefined(f.Root)
         && (f.Root == FolderRoot.Install ? recorded : parts.Count > 0) && parts.All(p => p is not null && PartShape().IsMatch(p));
@@ -214,6 +217,9 @@ public static partial class ManifestCheck
             && controls.All(c => c is { Key: { } key, For: { } steps } && KeyShape().IsMatch(key) && (c.Name is null) != (c.OnlyIn is null)
                 && (c.Name is null || IsLine(c.Name, LongestLabel)) && (c.OnlyIn is null || (KeyShape().IsMatch(c.OnlyIn) && c.OnlyIn != w.Header))
                 && steps.All(s => Enum.IsDefined(s) && may.Contains(PluginActions.Of(s).Action)) && steps.Select(s => PluginActions.Of(s).Action).Distinct().Count() <= 1 && (steps.Count == 0 || may.Contains(Capability.WindowPress)))
+            // One button a step, so the core knows it by the step. Which one a forward step means is said with the look.
+            && !Twice(controls.SelectMany(c => c.For).Where(s => s != TrackerStep.Forward).Select(s => s.ToString()))
+            && w.Texts is { Count: <= MostControls } texts && texts.All(t => t is not null && IsLine(t.Text, LongestLabel)) && !Twice(texts.Select(t => t.Text))
             && controls.Select(c => c.Key).Distinct().Count() == controls.Count
             && !Twice(controls.Select(c => c.Name)) && !Twice(controls.Select(c => c.OnlyIn));
     }
@@ -299,7 +305,7 @@ public static partial class ManifestCheck
         if (manifest.Pipe is { } pipe && !IsPipe(pipe, manifest)) return "it declares a pipe that is not valid";
         if (manifest.File is { } file && !IsFile(file, manifest)) return "it declares a file beside its program that is not valid";
         if (manifest.Window is { } window && !IsWindow(window, manifest)) return "it declares a window that is not valid";
-        if (manifest.ReportFile is { } reminder && !(manifest.Program is not null && ReportShape().IsMatch(reminder))) return "it declares a file for its report that is not valid";
+        if (manifest.ReportFile is { } reminder && !(manifest.Program is not null && IsReportFile(reminder))) return "it declares a file for its report that is not valid";
         if (manifest.Sites is not { Count: <= MostSites } sites || !sites.All(s => IsSite(s, manifest))) return "it declares an outside site that is not valid";
         if (SitesTwice(sites)) return "it declares an outside site twice";
         if (manifest.SignIn is { } signIn && !IsSignIn(signIn, manifest)) return "it declares a sign-in that is not valid";

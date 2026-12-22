@@ -45,7 +45,8 @@ public sealed class PegasusHandlingRestartTests : IDisposable
         _folder.Dispose();
     }
 
-    private FlightSession Open() => new(new FlightRecorder(_store), new StageRules(), new SessionRules(), SimSourceKind.Real, () => _setup, plugins: SimBriefPlugged.QuietWithTracker)
+    private WayPoint.Core.Plugins.PluginRegistry _plugins = SimBriefPlugged.QuietWithTracker;
+    private FlightSession Open() => new(new FlightRecorder(_store), new StageRules(), new SessionRules(), SimSourceKind.Real, () => _setup, plugins: _plugins)
     {
         TrackerPresses = Proven.Steps(),
     };
@@ -161,6 +162,30 @@ public sealed class PegasusHandlingRestartTests : IDisposable
         Assert.Equal(id, _session.FlightId);
         for (var i = 0; i < 5; i++) Assert.Null(Turn());
         Assert.Equal("wayPoint needs you: press refresh in Pegasus.", Line());
+    }
+
+    /// <summary>What was pressed stands beside the plan: while that can't be read, no page is pressed on.</summary>
+    [Fact]
+    public void With_a_plan_that_can_t_be_read_now_nothing_is_pressed()
+    {
+        Booked();
+        _session.Shutdown(At(40));
+        _store.Dispose();
+        _store = FlightStore.Open(_folder.Db);
+        _plugins = WayPoint.Core.Plugins.PluginRegistry.Start([() => new WayPoint.Plugins.Pegasus.PegasusPlugin()], _ => { });
+        _session = Open();
+        Parked(41);
+        Assert.Null(_session.TrackedFlight());
+        foreach (var page in new[] { Looks.Empty, Looks.Notice, Looks.Pilot(), Looks.Booking, Looks.Completed, Looks.Summary })
+            Assert.Null(Pressed(page));
+        // The same page is pressed on once it is read.
+        _session.Shutdown(At(60));
+        _store.Dispose();
+        _store = FlightStore.Open(_folder.Db);
+        _plugins = SimBriefPlugged.QuietWithTracker;
+        _session = Open();
+        Parked(61);
+        Assert.Equal(TrackerStep.Refresh, Pressed());
     }
 
     [Theory]

@@ -242,19 +242,24 @@ internal static class TrackerRoutes
 {
     public static IEnumerable<CoreRoute> Of(WebServer.WebParts parts)
     {
-        foreach (var tracker in parts.Plugins?.Filling<IFlightTracker>() ?? [])
-            foreach (var route in Of(parts, tracker.Plugin.Id)) yield return route;
+        var trackers = (parts.Plugins?.Filling<IFlightTracker>() ?? []).Select(t => t.Plugin).ToList();
+        foreach (var tracker in trackers)
+            foreach (var route in Of(parts, tracker.Id, tracker.Called)) yield return route;
+        // The reminder is wayPoint's own and outlives its tracker: the pilot's word that it was sent is taken without it too.
+        foreach (var id in trackers.Select(t => t.Id).DefaultIfEmpty(""))
+            yield return new(id, "reportSent", RouteMethod.Post, async (string id) => CommandAnswers.Told(await parts.Worker.ReportSentAsync(id), null),
+                Always: new("reportSent", RouteMethod.Post, "/api/flights/{id}/report/sent"));
     }
 
-    private static IEnumerable<CoreRoute> Of(WebServer.WebParts parts, string plugin)
+    private static IEnumerable<CoreRoute> Of(WebServer.WebParts parts, string plugin, string called)
     {
         var worker = parts.Worker;
+        IResult Answer((CommandResult Result, Snapshot Snapshot) done) => Told(done, called);
         yield return new(plugin, "leave", RouteMethod.Post, async (string id, HttpRequest request) =>
             (await Body<KeepBody>(request))?.Round is { } round
-                ? Answer(await worker.LeaveTrackerAsync(id, round)) : Refusal(CommandResult.TrackerOver));
+                ? Answer(await worker.LeaveTrackerAsync(id, round)) : Refusal(CommandResult.TrackerOver, called));
         yield return new(plugin, "open", RouteMethod.Post, async (string id) => Answer(await worker.OpenTrackerAsync(id)), OpensWindow: true);
         yield return new(plugin, "sendReport", RouteMethod.Post, async (string id) => Answer(await worker.SendReportAsync(id)));
-        yield return new(plugin, "reportSent", RouteMethod.Post, async (string id) => Answer(await worker.ReportSentAsync(id)));
         if (parts.Setup is not { } setup) yield break;
         yield return new(plugin, "handle", RouteMethod.Post, SetupAnswers.Switch(parts, setup, setup.TrackerAsync));
         yield return new(plugin, "submit", RouteMethod.Post, SetupAnswers.Switch(parts, setup, setup.TrackerSubmitAsync));

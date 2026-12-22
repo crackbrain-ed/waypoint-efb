@@ -14,6 +14,11 @@ public interface IReportKeeper
 {
     /// <summary>The tracker whose reports these are. No other answers for one.</summary>
     string Tracker { get; }
+    /// <summary>
+    /// What is kept is of a tracker that is not here in this run: it is told and stays as it is. Over once <see cref="Save"/> was
+    /// given null, as it is by the pilot's own word that the report was sent.
+    /// </summary>
+    bool Away { get; }
     ReportKept? Load();
     /// <summary>Null: there is no report to remember. False when nothing was changed.</summary>
     bool Save(ReportKept? kept);
@@ -23,11 +28,30 @@ public interface IReportKeeper
 /// <param name="name">As the tracker's plugin declared it, and as its manifest was checked.</param>
 public sealed class ReportKeeperFile(string folder, string tracker, string name, Action<string> log) : IReportKeeper
 {
-    /// <summary>For the tracker there is; null without one, or when it declares no such file.</summary>
-    public static ReportKeeperFile? For(PluginRegistry plugins, string folder, Action<string> log) =>
-        plugins.Filler<IFlightTracker>()?.Plugin is { Id: var tracker, Manifest.ReportFile: { } name } ? new(folder, tracker, name, log) : null;
+    /// <summary>
+    /// For the tracker there is; away when it failed at its start and left something. Without a tracker that has such a file, as when
+    /// its plugin was refused, the one file of the shape every such file has; null when there is none, or more than one.
+    /// </summary>
+    public static ReportKeeperFile? For(PluginRegistry plugins, string folder, Action<string> log)
+    {
+        if (plugins.Filler<IFlightTracker>()?.Plugin is { Id: var tracker, Manifest.ReportFile: { } name } its)
+            return new(folder, tracker, name, log) { Away = its.Failed is not null && File.Exists(Path.Combine(folder, name)) };
+        try
+        {
+            if (!Directory.Exists(folder)
+                || Directory.EnumerateFiles(folder).Select(Path.GetFileName).OfType<string>().Where(ManifestCheck.IsReportFile).ToList() is not [var left]) return null;
+            log("A report reminder is kept for a tracker that is not in use.");
+            return new(folder, "", left, log) { Away = true };
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+        {
+            log($"The report reminder can't be read: {e.GetType().Name}");
+            return null;
+        }
+    }
 
     public string Tracker => tracker;
+    public bool Away { get; private set; }
 
     private const int MaxId = 64, MaxCallsign = 12;
     private static readonly JsonSerializerOptions Json = new(JsonSerializerDefaults.Web);
@@ -58,6 +82,7 @@ public sealed class ReportKeeperFile(string folder, string tracker, string name,
         {
             if (kept is null)
             {
+                Away = false;
                 if (File.Exists(Path_)) File.Delete(Path_);
             }
             else

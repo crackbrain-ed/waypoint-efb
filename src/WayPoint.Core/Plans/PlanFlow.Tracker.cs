@@ -78,6 +78,8 @@ public sealed partial class PlanFlow
     private readonly PluginEntry? _tracker;
 
     private string TrackerName => _tracker?.Called ?? "Your tracker";
+    /// <summary>The same inside a sentence.</summary>
+    private string TheTracker => _tracker?.Called ?? "your tracker";
 
     private string NotStarted => $"{TrackerName} hasn't started the flight.";
 
@@ -95,7 +97,7 @@ public sealed partial class PlanFlow
         var open = asks.Where(a => (a.Id == AskIds.Shown(AskIds.Of(TrackerStep.Refresh)) || a.Id == AskIds.Shown(AskIds.Of(TrackerStep.Start))) && a.State is "current" or "waiting").OrderByDescending(a => a.Amber).FirstOrDefault();
         var line = open is not null ? open.Line
             // Not raised yet: the aircraft is still to be loaded, which has an ask of its own.
-            : start is null ? "" : TrackerPressed(TrackerStep.Start) ? $"Look in {TrackerName} first." : $"wayPoint needs you: start the flight in {TrackerName}.";
+            : start is null ? "" : TrackerPressed(TrackerStep.Start) ? $"Look in {TheTracker} first." : $"wayPoint needs you: start the flight in {TheTracker}.";
         return line.StartsWith(NotStarted, StringComparison.Ordinal) ? line : $"{NotStarted} {line}".TrimEnd();
     }
 }
