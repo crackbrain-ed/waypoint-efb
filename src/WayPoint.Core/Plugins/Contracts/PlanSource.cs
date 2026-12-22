@@ -1,3 +1,5 @@
+using System.Collections.Immutable;
+
 namespace WayPoint.Core.Plugins.Contracts;
 
 /// <summary>What a plan source says of itself once.</summary>
@@ -16,7 +18,7 @@ public sealed record SourcePlan(string Id, string? Tag, string? Callsign, string
     DateTimeOffset? DepartsAt)
 {
     /// <summary>Filing links by the key a flying network declares. Text from outside: opened only on that network's hosts.</summary>
-    public IReadOnlyDictionary<string, string> FilingLinks { get; init; } = new Dictionary<string, string>();
+    public ImmutableDictionary<string, string> FilingLinks { get; init; } = ImmutableDictionary<string, string>.Empty;
     /// <summary>The whole plan to read, as a link.</summary>
     public string? Briefing { get; init; }
 }
@@ -38,10 +40,10 @@ public interface IPlanSource : IRole
 
     Task<Answer<SourcePlan>> TaggedAsync(string pilot, string tag, CancellationToken ct) => Answer.NoneAsync<SourcePlan>();
 
-    Task<Answer<IReadOnlyList<PlanAircraftType>>> TypesAsync(CancellationToken ct) => Answer.NoneAsync<IReadOnlyList<PlanAircraftType>>();
+    Task<Answer<ImmutableList<PlanAircraftType>>> TypesAsync(CancellationToken ct) => Answer.NoneAsync<ImmutableList<PlanAircraftType>>();
 
-    Task<Answer<IReadOnlyList<PlanAirframe>>> AirframesAsync(string aircraftType, CancellationToken ct) =>
-        Answer.NoneAsync<IReadOnlyList<PlanAirframe>>();
+    Task<Answer<ImmutableList<PlanAirframe>>> AirframesAsync(string aircraftType, CancellationToken ct) =>
+        Answer.NoneAsync<ImmutableList<PlanAirframe>>();
 }
 
 /// <summary><c>action.makePlan</c>, by the plan source.</summary>

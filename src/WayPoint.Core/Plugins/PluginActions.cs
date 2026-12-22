@@ -1,3 +1,4 @@
+using System.Collections.Concurrent;
 using WayPoint.Core.Plugins.Contracts;
 
 namespace WayPoint.Core.Plugins;
@@ -13,10 +14,10 @@ public enum RoleChoice
     Taken,
 }
 
-/// <summary>Which plugin fills each role on one flight: at most one each.</summary>
+/// <summary>Which plugin fills each role on one flight: at most one each, also when two are chosen at once from different threads.</summary>
 public sealed class FlightRoles(PluginRegistry plugins)
 {
-    private readonly Dictionary<Type, PluginEntry> _chosen = [];
+    private readonly ConcurrentDictionary<Type, PluginEntry> _chosen = [];
 
     public RoleChoice Choose<T>(string pluginId) where T : class, IRole
     {

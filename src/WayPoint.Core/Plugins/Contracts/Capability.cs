@@ -1,3 +1,5 @@
+using System.Collections.Immutable;
+
 namespace WayPoint.Core.Plugins.Contracts;
 
 /// <summary>What a plugin is. The kind decides its group in the Plugins section and what it may ask for.</summary>
@@ -29,17 +31,17 @@ public static class Capability
         Connect = "action.connect", Disconnect = "action.disconnect",
         TrackerStart = "action.trackerStart", TrackerComplete = "action.trackerComplete", TrackerSubmit = "action.trackerSubmit";
 
-    public static IReadOnlyList<string> Actions { get; } =
+    public static ImmutableList<string> Actions { get; } =
         [Book, Jumpseat, MakePlan, File, Connect, Disconnect, TrackerStart, TrackerComplete, TrackerSubmit];
 
-    public static IReadOnlyList<string> All { get; } =
+    public static ImmutableList<string> All { get; } =
     [
         SimRead, LoopbackGet, OutsideHttp, PageWindow, FilesRead, InstallRead, ProcessWatch, WindowRead, WindowPress, Secret, PluginFile, PipeOwn,
         ProgramStart, ProgramClose, .. Actions,
     ];
 
     /// <summary>What a plugin of this kind may ask for.</summary>
-    public static IReadOnlyList<string> For(PluginKind kind) => kind switch
+    public static ImmutableList<string> For(PluginKind kind) => kind switch
     {
         PluginKind.App => All,
         // Nothing of this PC's programs, files or the sim.

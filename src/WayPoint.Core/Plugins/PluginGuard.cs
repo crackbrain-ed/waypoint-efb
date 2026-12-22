@@ -9,12 +9,14 @@ public sealed record PluginLimits
     public TimeSpan SimLoop { get; init; } = TimeSpan.FromMilliseconds(50);
     public TimeSpan Elsewhere { get; init; } = TimeSpan.FromSeconds(10);
     public int FailuresInARow { get; init; } = 3;
+    /// <summary>Calls into one contract at the same time. One more is not made.</summary>
+    public int AtOnce { get; init; } = 4;
 }
 
 /// <summary>What the guard counted of one contract of one plugin since wayPoint started.</summary>
 /// <param name="Calls">Calls that reached the plugin.</param>
 /// <param name="Failures">Calls that threw, answered nothing or were given up, and those not made while an earlier one still ran.</param>
-/// <param name="Longest">The longest anyone waited for one.</param>
+/// <param name="Longest">The longest one took, or was waited for.</param>
 public sealed record GuardCount(long Calls, long Failures, TimeSpan Longest, bool Off);
 
 /// <summary>
@@ -24,26 +26,29 @@ public sealed record GuardCount(long Calls, long Failures, TimeSpan Longest, boo
 /// </summary>
 internal sealed class PluginGuard(PluginEntry plugin, string contract, PluginLimits limits, TimeProvider clock, Action<string> log)
 {
-    /// <summary>A call nobody waits for any more, which may still run.</summary>
-    private sealed class Left
+    /// <summary>A call that has not come back.</summary>
+    private sealed class Running
     {
-        public volatile bool Over;
-        /// <summary>The time it had: until then its running on is no failure, as when the core changed its mind.</summary>
-        public (long Began, TimeSpan Limit) Had;
+        /// <summary>Nobody waits for it: it had its time.</summary>
+        public bool GivenUp;
+        /// <summary>The core changed its mind, and it still has the time it was given: running on until then is no failure.</summary>
+        public (long Began, TimeSpan Limit)? Cancelled;
     }
 
     private sealed class Reply<T> where T : notnull
     {
         public Answer<T>? Said;
         public string? Threw;
+        public TimeSpan Took;
     }
 
+    private readonly PluginLimits _limits = limits;
     private readonly object _gate = new();
     private long _calls, _failures;
     private int _inARow;
     private TimeSpan _longest;
     private bool _off;
-    private Left? _left;
+    private readonly List<Running> _running = [];
     private string? _logged;
 
     public GuardCount Count
@@ -51,25 +56,54 @@ internal sealed class PluginGuard(PluginEntry plugin, string contract, PluginLim
         get { lock (_gate) return new(_calls, _failures, _longest, _off); }
     }
 
-    /// <summary>A short call on the sim loop: the caller waits for it, never longer than the limit.</summary>
-    public Answer<T> Ask<T>(Func<Answer<T>> call) where T : notnull
+    /// <summary>
+    /// Short calls on the sim loop, each into its own guard: the caller waits for them, for each never longer than the limit.
+    /// They go to the spare thread together. One that hangs is given up alone; those behind it are still made.
+    /// </summary>
+    /// <returns>An answer for each, in their order.</returns>
+    public static Answer<T>[] AskEach<T>(IReadOnlyList<(PluginGuard Guard, Func<Answer<T>> Call)> asked) where T : notnull
     {
-        if (Closed<T>() is { } closed) return closed;
-        var (reply, left, began) = (new Reply<T>(), new Left(), Stopwatch.GetTimestamp());
-        var end = CallLane.Run(() =>
+        var answers = new Answer<T>[asked.Count];
+        List<(int Of, PluginGuard Guard, Running Running, Reply<T> Reply)> turns = [];
+        List<Action> calls = [];
+        for (var i = 0; i < asked.Count; i++)
         {
-            try { reply.Said = call(); }
-            catch (Exception e) { reply.Threw = e.GetType().Name; }
-            left.Over = true;
-        }, limits.SimLoop);
-        var took = Stopwatch.GetElapsedTime(began);
-        return end switch
+            var (guard, call) = asked[i];
+            if (guard.Closed<T>(out var running) is { } closed)
+            {
+                answers[i] = closed;
+                continue;
+            }
+            var reply = new Reply<T>();
+            turns.Add((i, guard, running, reply));
+            calls.Add(() =>
+            {
+                var began = Stopwatch.GetTimestamp();
+                try { reply.Said = call(); }
+                catch (Exception e) { reply.Threw = e.GetType().Name; }
+                reply.Took = Stopwatch.GetElapsedTime(began);
+                guard.Back(running);
+            });
+        }
+        for (var next = 0; next < turns.Count;)
         {
-            CallEnd.Ended => Judge(reply, took),
-            CallEnd.StillRuns => GivenUp<T>(left, took),
-            // Not the plugin's doing, so it is not counted against it.
-            _ => Answer.CantTell<T>("This PC was too busy to ask."),
-        };
+            var limit = turns[next].Guard._limits.SimLoop;
+            var (at, end) = CallLane.Run(calls, next, limit);
+            for (; next < at; next++) answers[turns[next].Of] = turns[next].Guard.Judge(turns[next].Reply, turns[next].Reply.Took);
+            if (end == CallEnd.StillRuns)
+            {
+                answers[turns[next].Of] = turns[next].Guard.GivenUp<T>(turns[next].Running, limit);
+                next++;
+            }
+            // Not the plugins' doing, so it is not counted against them.
+            else if (end == CallEnd.NeverBegan)
+                for (; next < turns.Count; next++)
+                {
+                    turns[next].Guard.Back(turns[next].Running);
+                    answers[turns[next].Of] = Answer.CantTell<T>("This PC was too busy to ask.");
+                }
+        }
+        return answers;
     }
 
     /// <summary>A call that reads the PC or the network, or an action. It is never made a second time by itself.</summary>
@@ -77,10 +111,9 @@ internal sealed class PluginGuard(PluginEntry plugin, string contract, PluginLim
     public async Task<Answer<T>> AskAsync<T>(Func<CancellationToken, Task<Answer<T>>> call, TimeSpan? within, CancellationToken ct) where T : notnull
     {
         ct.ThrowIfCancellationRequested();
-        if (Closed<T>() is { } closed) return closed;
-        var limit = within is { } less && less < limits.Elsewhere ? less : limits.Elsewhere;
+        if (Closed<T>(out var running) is { } closed) return closed;
+        var limit = within is { } less && less < _limits.Elsewhere ? less : _limits.Elsewhere;
         var began = clock.GetTimestamp();
-        var left = new Left { Had = (began, limit) };
         // Not linked to ct: what the plugin does on a cancel must not run on the thread that cancels.
         var stop = new CancellationTokenSource();
         var token = stop.Token;
@@ -89,7 +122,7 @@ internal sealed class PluginGuard(PluginEntry plugin, string contract, PluginLim
             var reply = new Reply<T>();
             try { reply.Said = await call(token).ConfigureAwait(false); }
             catch (Exception e) { reply.Threw = e.GetType().Name; }
-            left.Over = true;
+            Back(running);
             return reply;
         }, CancellationToken.None);
         try
@@ -102,31 +135,49 @@ internal sealed class PluginGuard(PluginEntry plugin, string contract, PluginLim
         catch (TimeoutException)
         {
             Stop(stop);
-            return GivenUp<T>(left, clock.GetElapsedTime(began));
+            return GivenUp<T>(running, clock.GetElapsedTime(began));
         }
         catch (OperationCanceledException)
         {
             Stop(stop);
-            lock (_gate) (_calls, _left) = (_calls + 1, left);
+            lock (_gate) (_calls, running.Cancelled) = (_calls + 1, (began, limit));
             throw;
         }
     }
 
-    /// <summary>Tells the plugin, and waits for nothing: its own callbacks may hang or throw.</summary>
+    /// <summary>Tells the plugin, and waits for nothing: what a host service does on a cancel may take its time or throw.</summary>
     private static void Stop(CancellationTokenSource stop) =>
-        stop.CancelAsync().ContinueWith(t => _ = t.Exception, CancellationToken.None, TaskContinuationOptions.ExecuteSynchronously, TaskScheduler.Default);
+        stop.CancelAsync().ContinueWith(t =>
+        {
+            _ = t.Exception;
+            stop.Dispose();
+        }, CancellationToken.None, TaskContinuationOptions.ExecuteSynchronously, TaskScheduler.Default);
 
-    private Answer<T>? Closed<T>() where T : notnull
+    /// <summary>
+    /// Why the plugin is not called now; null when it is, and then <paramref name="running"/> is the call to come. A contract
+    /// holds as many threads at most as calls are allowed at once, and once one was given up none is added until it is back.
+    /// </summary>
+    private Answer<T>? Closed<T>(out Running running) where T : notnull
     {
+        running = new();
         if (plugin.Failed is not null) return Answer.CantTell<T>($"{plugin.Name} is not working.");
         lock (_gate)
         {
             if (_off) return Answer.CantTell<T>(plugin.StoppedWords);
-            if (_left is not { Over: false } left) return null;
-            if (left.Had is { Limit: var limit, Began: var began } && clock.GetElapsedTime(began) < limit) return Answer.CantTell<T>($"{plugin.Name} is busy.");
+            if (!_running.Any(r => r.GivenUp || (r.Cancelled is { } had && clock.GetElapsedTime(had.Began) >= had.Limit)))
+            {
+                // The core asked too much at once: that is not the plugin's failure.
+                if (_running.Count >= _limits.AtOnce) return Answer.CantTell<T>($"{plugin.Name} is busy.");
+                _running.Add(running);
+                return null;
+            }
         }
-        // One thread at most hangs in a contract: the plugin is not asked again before it has come back.
         return Fail<T>("still busy", $"{plugin.Name} did not answer in time.");
+    }
+
+    private void Back(Running running)
+    {
+        lock (_gate) _running.Remove(running);
     }
 
     private Answer<T> Judge<T>(Reply<T> reply, TimeSpan took) where T : notnull
@@ -140,13 +191,13 @@ internal sealed class PluginGuard(PluginEntry plugin, string contract, PluginLim
         return reply.Said ?? Fail<T>(reply.Threw ?? "no answer", $"{plugin.Name} could not answer.");
     }
 
-    private Answer<T> GivenUp<T>(Left left, TimeSpan took) where T : notnull
+    private Answer<T> GivenUp<T>(Running running, TimeSpan took) where T : notnull
     {
         lock (_gate)
         {
             _calls++;
             if (took > _longest) _longest = took;
-            _left = left;
+            running.GivenUp = true;
         }
         return Fail<T>("no answer in time", $"{plugin.Name} did not answer in time.");
     }
@@ -158,7 +209,7 @@ internal sealed class PluginGuard(PluginEntry plugin, string contract, PluginLim
         lock (_gate)
         {
             _failures++;
-            var now = ++_inARow >= limits.FailuresInARow && !_off;
+            var now = ++_inARow >= _limits.FailuresInARow && !_off;
             _off |= now;
             // One line for a kind of failure, not one a second; and one when it is over with it.
             if (now) line = $"Plugin {plugin.Id}: {contract} is off until wayPoint restarts, after {_inARow} failures in a row ({kind}).";

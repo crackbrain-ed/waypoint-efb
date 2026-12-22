@@ -1,3 +1,5 @@
+using System.Collections.Immutable;
+
 namespace WayPoint.Core.Plugins.Contracts;
 
 /// <summary>How the plan that comes with a booking is told from another.</summary>
@@ -11,7 +13,7 @@ public sealed record AirlineFacts
 }
 
 /// <summary>One flight the airline offers. A value its list does not have is null.</summary>
-public sealed record AirlineFlight(string? Callsign, string From, string To, IReadOnlyList<string> AircraftTypes, DateTimeOffset? DepartsAt);
+public sealed record AirlineFlight(string? Callsign, string From, string To, ImmutableList<string> AircraftTypes, DateTimeOffset? DepartsAt);
 
 public sealed record AirlineAircraft(string Registration, string? AircraftType, bool Taken);
 
@@ -27,18 +29,18 @@ public interface IAirline : IRole
     /// <summary>The airport the airline has the pilot at.</summary>
     Task<Answer<string>> PlaceAsync(CancellationToken ct) => Answer.NoneAsync<string>();
 
-    Task<Answer<IReadOnlyList<AirlineFlight>>> FlightsAsync(string from, CancellationToken ct) => Answer.NoneAsync<IReadOnlyList<AirlineFlight>>();
+    Task<Answer<ImmutableList<AirlineFlight>>> FlightsAsync(string from, CancellationToken ct) => Answer.NoneAsync<ImmutableList<AirlineFlight>>();
 
-    Task<Answer<IReadOnlyList<AirlineAircraft>>> AircraftAsync(AirlineFlight flight, CancellationToken ct) =>
-        Answer.NoneAsync<IReadOnlyList<AirlineAircraft>>();
+    Task<Answer<ImmutableList<AirlineAircraft>>> AircraftAsync(AirlineFlight flight, CancellationToken ct) =>
+        Answer.NoneAsync<ImmutableList<AirlineAircraft>>();
 
     /// <summary>The pilot's open bookings; empty when there are none.</summary>
-    Task<Answer<IReadOnlyList<AirlineBooking>>> BookingsAsync(CancellationToken ct) => Answer.NoneAsync<IReadOnlyList<AirlineBooking>>();
+    Task<Answer<ImmutableList<AirlineBooking>>> BookingsAsync(CancellationToken ct) => Answer.NoneAsync<ImmutableList<AirlineBooking>>();
 
     /// <summary>The names of the airlines in the pilot's one account.</summary>
-    Task<Answer<IReadOnlyList<string>>> AirlinesAsync(CancellationToken ct) => Answer.NoneAsync<IReadOnlyList<string>>();
+    Task<Answer<ImmutableList<string>>> AirlinesAsync(CancellationToken ct) => Answer.NoneAsync<ImmutableList<string>>();
 
-    Task<Answer<IReadOnlyList<ServiceEvent>>> EventsAsync(CancellationToken ct) => Answer.NoneAsync<IReadOnlyList<ServiceEvent>>();
+    Task<Answer<ImmutableList<ServiceEvent>>> EventsAsync(CancellationToken ct) => Answer.NoneAsync<ImmutableList<ServiceEvent>>();
 }
 
 /// <summary><c>action.book</c>, by the airline.</summary>

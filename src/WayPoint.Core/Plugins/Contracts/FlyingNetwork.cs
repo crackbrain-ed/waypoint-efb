@@ -1,3 +1,5 @@
+using System.Collections.Immutable;
+
 namespace WayPoint.Core.Plugins.Contracts;
 
 public enum NetworkStationKind { Delivery, Ground, Tower, Departure, Approach, Centre, FlightService, Atis, Supervisor, Other }
@@ -6,14 +8,14 @@ public enum NetworkStationKind { Delivery, Ground, Tower, Departure, Approach, C
 public sealed record FlyingNetworkFacts
 {
     /// <summary>The names others know it by, such as an airline's list of events.</summary>
-    public IReadOnlyList<string> Names { get; init; } = [];
+    public ImmutableList<string> Names { get; init; } = [];
     public DoneBy Filing { get; init; } = DoneBy.None;
     /// <summary>The key under which a plan carries its filing link for this network.</summary>
     public string? FilingLinkKey { get; init; }
     /// <summary>Null: leaving and rejoining in a flight is not allowed there, or it is not known to be.</summary>
     public StepAway? StepAway { get; init; }
     /// <summary>The plugin ids of the client programs it is flown with. The client names the network too, or they are no pair.</summary>
-    public IReadOnlyList<string> Clients { get; init; } = [];
+    public ImmutableList<string> Clients { get; init; } = [];
 }
 
 /// <param name="Longest">How long a flight may be away; null when the network sets no limit.</param>
@@ -33,7 +35,7 @@ public sealed record NetworkStation(string Name, NetworkStationKind Kind, string
 public sealed record MapPoint(double Lat, double Lon);
 
 /// <param name="Rings">Each a closed line round an area.</param>
-public sealed record StationOutline(string Station, IReadOnlyList<IReadOnlyList<MapPoint>> Rings);
+public sealed record StationOutline(string Station, ImmutableList<ImmutableList<MapPoint>> Rings);
 
 public sealed record NetworkFlight(string? Callsign, string? From, string? To, DateTimeOffset? StartedAt, DateTimeOffset? EndedAt);
 
@@ -45,29 +47,29 @@ public interface IFlyingNetwork : IRole
 {
     FlyingNetworkFacts Facts { get; }
 
-    Task<Answer<IReadOnlyList<NetworkConnection>>> OnlineAsync(CancellationToken ct) => Answer.NoneAsync<IReadOnlyList<NetworkConnection>>();
+    Task<Answer<ImmutableList<NetworkConnection>>> OnlineAsync(CancellationToken ct) => Answer.NoneAsync<ImmutableList<NetworkConnection>>();
 
     /// <summary>The pilot's own connections; empty when there are none.</summary>
     /// <param name="memberId">The flight's network id.</param>
-    Task<Answer<IReadOnlyList<NetworkConnection>>> MineAsync(string memberId, CancellationToken ct) =>
-        Answer.NoneAsync<IReadOnlyList<NetworkConnection>>();
+    Task<Answer<ImmutableList<NetworkConnection>>> MineAsync(string memberId, CancellationToken ct) =>
+        Answer.NoneAsync<ImmutableList<NetworkConnection>>();
 
     /// <summary>The pilot's own plans; empty when none is filed.</summary>
-    Task<Answer<IReadOnlyList<FiledPlan>>> FiledAsync(string memberId, CancellationToken ct) => Answer.NoneAsync<IReadOnlyList<FiledPlan>>();
+    Task<Answer<ImmutableList<FiledPlan>>> FiledAsync(string memberId, CancellationToken ct) => Answer.NoneAsync<ImmutableList<FiledPlan>>();
 
-    Task<Answer<IReadOnlyList<NetworkStation>>> StationsAsync(CancellationToken ct) => Answer.NoneAsync<IReadOnlyList<NetworkStation>>();
+    Task<Answer<ImmutableList<NetworkStation>>> StationsAsync(CancellationToken ct) => Answer.NoneAsync<ImmutableList<NetworkStation>>();
 
     /// <summary>The kind of a station by its name alone, as a message's sender. One it can't place is <see cref="NetworkStationKind.Other"/>.</summary>
     Answer<NetworkStationKind> KindOf(string station) => Answer.NotGiven<NetworkStationKind>();
 
-    Task<Answer<IReadOnlyList<StationOutline>>> OutlinesAsync(CancellationToken ct) => Answer.NoneAsync<IReadOnlyList<StationOutline>>();
+    Task<Answer<ImmutableList<StationOutline>>> OutlinesAsync(CancellationToken ct) => Answer.NoneAsync<ImmutableList<StationOutline>>();
 
     /// <summary>The ATIS texts of an airport; empty when none is on.</summary>
-    Task<Answer<IReadOnlyList<string>>> AtisAsync(string airport, CancellationToken ct) => Answer.NoneAsync<IReadOnlyList<string>>();
+    Task<Answer<ImmutableList<string>>> AtisAsync(string airport, CancellationToken ct) => Answer.NoneAsync<ImmutableList<string>>();
 
-    Task<Answer<IReadOnlyList<NetworkFlight>>> HistoryAsync(string memberId, CancellationToken ct) => Answer.NoneAsync<IReadOnlyList<NetworkFlight>>();
+    Task<Answer<ImmutableList<NetworkFlight>>> HistoryAsync(string memberId, CancellationToken ct) => Answer.NoneAsync<ImmutableList<NetworkFlight>>();
 
-    Task<Answer<IReadOnlyList<ServiceEvent>>> EventsAsync(CancellationToken ct) => Answer.NoneAsync<IReadOnlyList<ServiceEvent>>();
+    Task<Answer<ImmutableList<ServiceEvent>>> EventsAsync(CancellationToken ct) => Answer.NoneAsync<ImmutableList<ServiceEvent>>();
 
     /// <summary>The pilot's flight on a map, on one of the plugin's declared hosts.</summary>
     Answer<Uri> MapLink(string callsign) => Answer.NotGiven<Uri>();

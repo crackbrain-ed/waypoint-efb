@@ -4,7 +4,8 @@ namespace WayPoint.Core.Plugins.Contracts;
 
 /// <summary>
 /// What a plugin answers: a value, or "can't tell" with the plain reason. Never both, never neither, and nothing stands in
-/// for a value that is not there. A value is finished data: nothing of the plugin runs when it is read.
+/// for a value that is not there. A value is finished data: its lists are immutable types, so the plugin can't change what the
+/// core has checked, and nothing of the plugin runs when it is read.
 /// </summary>
 public sealed class Answer<T> where T : notnull
 {

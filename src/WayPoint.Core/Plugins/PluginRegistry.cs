@@ -54,12 +54,25 @@ public sealed class Filled<T> where T : class, IContract
     public PluginEntry Plugin { get; }
 
     /// <summary>A call on the sim loop: a pure function of what it is given.</summary>
-    public Answer<TValue> Ask<TValue>(Func<T, Answer<TValue>> call) where TValue : notnull => Plugin.Guard(typeof(T)).Ask(() => call(_part));
+    public Answer<TValue> Ask<TValue>(Func<T, Answer<TValue>> call) where TValue : notnull => new[] { this }.AskEach(call)[0];
+
+    internal (PluginGuard, Func<Answer<TValue>>) Asked<TValue>(Func<T, Answer<TValue>> call) where TValue : notnull => (Plugin.Guard(typeof(T)), () => call(_part));
 
     /// <summary>A call that may read the PC or the network.</summary>
     /// <param name="within">What the contract allows, where that is less than the usual limit.</param>
     public Task<Answer<TValue>> AskAsync<TValue>(Func<T, CancellationToken, Task<Answer<TValue>>> call, CancellationToken ct, TimeSpan? within = null)
         where TValue : notnull => Plugin.Guard(typeof(T)).AskAsync(stop => call(_part, stop), within, ct);
+}
+
+public static class FilledParts
+{
+    /// <summary>
+    /// Asks every one of them the same on the sim loop, as at each sample. It costs the loop about what asking one does, where
+    /// asking each by itself costs it a change of threads for each.
+    /// </summary>
+    /// <returns>An answer from each, in their order.</returns>
+    public static IReadOnlyList<Answer<TValue>> AskEach<T, TValue>(this IReadOnlyList<Filled<T>> parts, Func<T, Answer<TValue>> call)
+        where T : class, IContract where TValue : notnull => PluginGuard.AskEach(parts.Select(p => p.Asked(call)).ToList());
 }
 
 /// <summary>
@@ -87,8 +100,10 @@ public sealed class PluginRegistry
         foreach (var make in builtIn)
         {
             var (plugin, manifest, refused) = Read(make, bounds.Elsewhere);
-            // What was refused may not be shown as it came: only an id and a name in order, and an id nobody has.
-            var id = ManifestCheck.IsId(manifest?.Id) && registry.Find(manifest!.Id) is null ? manifest.Id : $"plugin-{registry._all.Count + 1}";
+            // What was refused may not be shown as it came: only an id and a name in order. One without an id of its own gets
+            // one by its place in the list, of a shape no plugin's id has.
+            var id = ManifestCheck.IsId(manifest?.Id) && !registry._all.Any(p => p.Id.Equals(manifest!.Id, StringComparison.OrdinalIgnoreCase))
+                ? manifest!.Id : $"refused.{registry._all.Count + 1}";
             if (refused is null && id != manifest!.Id) refused = "another one has its id";
             if (refused is null && manifest!.Claims.Any(c => held.Contains(ManifestCheck.KeyOf(c)))) refused = "it claims what another one holds";
             var entry = refused is null ? Entry(id, manifest!.Name, manifest, plugin)
@@ -105,7 +120,7 @@ public sealed class PluginRegistry
         return registry;
     }
 
-    /// <summary>The manifest is copied as it is checked, so what was checked is what counts from then on.</summary>
+    /// <summary>The manifest is read once and can't change, so what was checked is what counts from then on.</summary>
     private static (IPlugin? Plugin, PluginManifest? Manifest, string? Refused) Read(Func<IPlugin> make, TimeSpan limit)
     {
         (IPlugin?, PluginManifest?, string?) read = default;
@@ -113,8 +128,6 @@ public sealed class PluginRegistry
         {
             var plugin = make();
             var manifest = plugin.Manifest;
-            if (manifest is { Capabilities: { } asked, Claims: { } claims })
-                manifest = manifest with { Capabilities = Array.AsReadOnly(asked.ToArray()), Claims = Array.AsReadOnly(claims.ToArray()) };
             read = (plugin, manifest, ManifestCheck.Refuse(manifest));
         }, limit);
         return failed is null ? read : (null, null, failed);
@@ -124,11 +137,11 @@ public sealed class PluginRegistry
     private static string? InTime(Action step, TimeSpan limit)
     {
         string? failed = null;
-        var end = CallLane.Run(() =>
+        var (_, end) = CallLane.Run([() =>
         {
             try { step(); }
             catch (Exception e) { failed = $"it failed at the start ({e.GetType().Name})"; }
-        }, limit);
+        }], 0, limit);
         return end == CallEnd.Ended ? failed : "it did not start in time";
     }
 

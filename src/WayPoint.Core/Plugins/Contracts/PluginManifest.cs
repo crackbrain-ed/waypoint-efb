@@ -1,3 +1,5 @@
+using System.Collections.Immutable;
+
 namespace WayPoint.Core.Plugins.Contracts;
 
 /// <summary>What only one plugin may hold: a second claim on the same name is refused.</summary>
@@ -30,6 +32,6 @@ public sealed record PluginManifest(string Id, string Name, PluginKind Kind, str
 {
     public const int CurrentContract = 1;
 
-    public IReadOnlyList<string> Capabilities { get; init; } = [];
-    public IReadOnlyList<PluginClaim> Claims { get; init; } = [];
+    public ImmutableList<string> Capabilities { get; init; } = [];
+    public ImmutableList<PluginClaim> Claims { get; init; } = [];
 }

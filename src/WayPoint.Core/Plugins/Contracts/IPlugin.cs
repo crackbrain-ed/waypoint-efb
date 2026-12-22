@@ -1,3 +1,5 @@
+using System.Collections.Immutable;
+
 namespace WayPoint.Core.Plugins.Contracts;
 
 /// <summary>
@@ -46,7 +48,7 @@ public enum ActState { Working, Done, NeedsPilot }
 
 /// <summary>Something a service announces.</summary>
 /// <param name="Network">The flying network it is on, in the service's own words. The core compares it with the names that network goes by.</param>
-public sealed record ServiceEvent(string Name, DateTimeOffset? StartsAt, DateTimeOffset? EndsAt, IReadOnlyList<string> Airports)
+public sealed record ServiceEvent(string Name, DateTimeOffset? StartsAt, DateTimeOffset? EndsAt, ImmutableList<string> Airports)
 {
     public string? Network { get; init; }
     public Uri? Link { get; init; }
