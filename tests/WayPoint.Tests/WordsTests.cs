@@ -23,7 +23,7 @@ public sealed partial class WordsTests
 
     /// <summary>The countdown with its Stop and the PIN wait are the pilot's to act on, and a log line is not the page.</summary>
     private static readonly (string File, string Words)[] Kept =
-        [("Toasts.cs", "vPilot in {count.SecondsLeft} s"), ("LockRoutes.cs", "Wait {answer.WaitSeconds} s, then try again."), ("SimLinkSource.cs", "trying again every 5 s.")];
+        [("Toasts.cs", "{count.Names.Client} in {count.SecondsLeft} s"), ("LockRoutes.cs", "Wait {answer.WaitSeconds} s, then try again."), ("SimLinkSource.cs", "trying again every 5 s.")];
 
     [Theory]
     [InlineData("\"wayPoint looks again every 15 s.\"", true)]
