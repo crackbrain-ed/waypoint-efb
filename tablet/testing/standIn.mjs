@@ -83,5 +83,9 @@ export async function tablet(script, { answers = () => true, sdk = msfssdk } = {
     say(data, { source = this.frame?.contentWindow, origin = 'http://127.0.0.1:9317' } = {}) {
       window.dispatchEvent(new window.MessageEvent('message', { data, source, origin }));
     },
+    /** A message of the frame from a browser that names no sender. */
+    sayBare(data) {
+      window.dispatchEvent(Object.assign(new window.Event('message'), { data, source: this.frame.contentWindow }));
+    },
   };
 }

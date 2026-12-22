@@ -91,24 +91,44 @@ for (const away of ['onPause', 'onClose', 'destroy']) {
   });
 }
 
-test('risk 1: only the two words, from the frame\'s own window and address, reach the sim', async () => {
+test('risk 1: only the two words, from the frame\'s own window, reach the sim', async () => {
   const t = await tablet(built);
   await t.open();
   const other = t.document.createElement('iframe');
   t.document.body.append(other);
   for (const word of ['field', 'nofield']) {
     for (const source of [t.window, other.contentWindow, null]) t.say(word, { source });
-    for (const origin of ['http://127.0.0.1:9318', 'http://localhost:9317', 'https://127.0.0.1:9317', 'http://127.0.0.1:9317.example.com', 'coui://html_ui', 'null', '']) t.say(word, { origin });
+    for (const origin of ['http://127.0.0.1:9318', 'http://localhost:9317', 'https://127.0.0.1:9317', 'http://127.0.0.1:9317.example.com', 'HTTP://EXAMPLE.COM']) t.say(word, { origin });
   }
   for (const data of ['FIELD', 'field ', 'NoField', 'open', '', null, undefined, true, 1, {}, ['field'], { data: 'field' }, { toString: () => 'field' }, 'FOCUS_INPUT_FIELD']) t.say(data);
   assert.deepEqual(t.sim, []);
   t.say('field');
   assert.deepEqual(t.sim, [HOLD]);
-  for (const origin of ['http://127.0.0.1:9318', 'null']) t.say('nofield', { origin });
-  t.say('nofield', { source: other.contentWindow });
+  for (const source of [t.window, other.contentWindow, null]) t.say('nofield', { source });
   assert.deepEqual(t.sim, [HOLD]);
   t.say('nofield');
   assert.deepEqual(t.sim, [HOLD, RELEASE]);
+});
+
+test('risk 1: whatever the browser calls the frame, a field holds the keyboard; a plain other web address gives it back', async () => {
+  const t = await tablet(built);
+  await t.open();
+  for (const origin of ['http://127.0.0.1:9317', 'http://127.0.0.1:9317/', '', 'null', 'file://', 'coui://', 'coui://html_ui', 'odd']) {
+    t.say('field', { origin });
+    assert.deepEqual(t.sim.splice(0), [HOLD], origin);
+    t.say('nofield', { origin });
+    assert.deepEqual(t.sim.splice(0), [RELEASE], origin);
+  }
+  // No name at all.
+  t.sayBare('field');
+  t.sayBare('nofield');
+  assert.deepEqual(t.sim.splice(0), [HOLD, RELEASE]);
+  for (const data of ['field', 'nofield', 'other']) {
+    t.say('field');
+    t.say(data, { origin: 'http://example.com' });
+    t.say(data, { origin: 'http://example.com' });
+    assert.deepEqual(t.sim.splice(0), [HOLD, RELEASE], data);
+  }
 });
 
 test('risk 2: the keyboard is given back once, whichever way the frame goes, and "field" twice holds it once', async () => {

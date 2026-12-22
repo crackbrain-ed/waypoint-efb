@@ -92,9 +92,12 @@ class WayPointView extends AppView {
     this.line.instance.style.display = '';
   }
 
-  // Two words, from wayPoint's page in this frame only. Another program on wayPoint's port gets no more than these.
+  // Two words, from this frame only. Another program on wayPoint's port gets no more than these. What the sim's browser
+  // calls the sender is not known, and a word missed lets the letters typed reach the aircraft: so only a plain other web
+  // address is refused. Then the frame has left wayPoint, and the keys are given back.
   hear(e) {
-    if (!this.frame || e.source !== this.frame.contentWindow || e.origin !== WAYPOINT) return;
+    if (!this.frame || e.source !== this.frame.contentWindow) return;
+    if (/^https?:/i.test(e.origin) && e.origin !== WAYPOINT && e.origin !== `${WAYPOINT}/`) { this.keys(false); return; }
     if (e.data === 'field') this.keys(true);
     else if (e.data === 'nofield') this.keys(false);
   }
