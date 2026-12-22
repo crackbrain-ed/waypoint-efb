@@ -340,12 +340,20 @@ public sealed class TabletCardTests : IDisposable
     [Fact]
     public async Task Risk_3_in_an_example_run_a_press_writes_nothing()
     {
+        // Both stand in the folder this PC's settings name: the installer would find them there, and take them out.
+        await using (var real = await Start())
+        {
+            await Press(real, "add");
+            Assert.Equal(SetupResult.Ok, await real.Setup.CommunityFolderAsync(_community));
+        }
+        string[] Disk() => [.. new[] { _sim.Path, _data.Path }.SelectMany(at => Directory.GetFileSystemEntries(at, "*", SearchOption.AllDirectories)).Order()];
         await using var host = await Host.Start(new QuietSource(), folder: _data);
-        Assert.Equal(("off", false, false), await View(host));
-        var before = Directory.GetFiles(_data.Path, "*", SearchOption.AllDirectories).Order().ToList();
-        Assert.Equal(("added", true, false), await Press(host, "add"));
-        Assert.Equal(before, Directory.GetFiles(_data.Path, "*", SearchOption.AllDirectories).Order());
-        Assert.Equal(("off", false, false), await Press(host, "remove"));
-        Assert.Empty(In(_community));
+        Assert.Equal(_community, host.Setup.CommunityFolder);
+        var before = Disk();
+        var added = await Press(host, "add");
+        Assert.Equal(before, Disk());
+        var removed = await Press(host, "remove");
+        Assert.Equal(before, Disk());
+        Assert.Equal((("added", true, false), ("off", false, false)), (added, removed));
     }
 }
