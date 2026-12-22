@@ -117,9 +117,34 @@ public sealed class OutsideSiteTests : IDisposable
         Calls(both).Take("two");
         var without = Calls(one);
         without.Take("one");
-        // There is no limit to keep to, so there is no turn.
-        Assert.Throws<KeyNotFoundException>(() => without.Take("two"));
+        Assert.True(without.Take("two").No);
+        Assert.Null(without.Answered("two", 429));
         Assert.Equal(1, Calls(both).Today()["two"]);
+    }
+
+    /// <summary>The program as it is built, with the manifests of two services refused: what the core still asks by their keys.</summary>
+    [Fact]
+    public async Task With_a_refused_manifest_its_calls_are_refused_and_nothing_goes_out()
+    {
+        const string words = "wayPoint did not ask this service: its plugin is not in use.";
+        var plugins = BuiltIn.All.Select(make => make().Manifest).Select(m => m.Id is "vamsys" or "simbrief" ? m with { Icon = "none" } : m).ToArray();
+        var log = new ConcurrentQueue<string>();
+        var calls = new OutsideCalls(null, _clock, log.Enqueue, PluginRegistry.SitesDeclaredBy(Made(plugins)));
+        string[] keys = [SimBriefAddress.Site, BookingAddress.PressSite, BookingAddress.JumpseatSite];
+        for (var i = 0; i < 2; i++)
+            foreach (var key in keys)
+                Assert.Equal((words, words, OutsideWhy.NotDeclared), (calls.Until(key, pressed: true)!.Words, calls.Take(key).Hold!.Words, calls.Until(key)!.Why));
+        Assert.Equal(keys.Select(k => $"{k}: not asked, no plugin in use declares it"), log);
+        Assert.Empty(calls.Today());
+        // The readers that stand on it: the plan and the airframes.
+        var server = new Server();
+        using var http = new HttpClient(new OutsideHandler(calls, _clock, server));
+        Assert.IsType<SimBriefRead.NoAnswer>(await new SimBriefHttpSource(http, "1.0.0").ReadLatestAsync(WayPoint.Core.Setup.SimBriefIdentity.Parse("example-pilot")!, default));
+        var shelf = new WayPoint.Core.Aircraft.ProfileShelf(new WayPoint.Core.Aircraft.HttpProfileSource(http, "1.0.0", _ => { }), _folder.Path, _clock, _ => { }, calls);
+        Assert.Equal((false, words), ((await shelf.ReadAsync(default)).Answered, (await shelf.ReadAsync(default)).Held?.Words));
+        Assert.Empty(server.Asked);
+        // The others go on.
+        Assert.False(calls.Take(OutsideSite.VatsimFeed).No);
     }
 
     // X10, risk 1.
@@ -357,6 +382,9 @@ public sealed class OutsideSiteTests : IDisposable
         Open("https://elsewhere.example/").Go(new("https://elsewhere.example/again"));
         Assert.Empty(pages.Windows);
         Assert.Equal([PageEnd.Limited], ends);
+        // Who looks first is told the same.
+        Assert.Equal("wayPoint did not ask this service: its plugin is not in use.", gated.Until(new("https://elsewhere.example/"))?.Words);
+        Assert.Null(gated.Until(new("http://127.0.0.1:1/")));
         Open("https://one.example/");
         Assert.Single(pages.Windows);
         Assert.Equal(1, calls.Today()["one"]);

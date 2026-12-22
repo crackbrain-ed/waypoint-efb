@@ -11,18 +11,18 @@ public sealed class OutsidePages(IPageWindowHost inner, OutsideCalls calls, Time
     public IPageWindowHost Inner => inner;
     public Func<bool> MayShow { get => inner.MayShow; set => inner.MayShow = value; }
 
-    private string? SiteOf(Uri address) => calls.Sites.OfPage(address)?.Limit.Key;
+    /// <summary>A page that is nobody's gets a name no site has, so the gate refuses it.</summary>
+    private string SiteOf(Uri address) => calls.Sites.OfPage(address)?.Limit.Key ?? "a page";
 
-    public OutsideHold? Until(Uri start, int keep = 0) => !start.IsLoopback && SiteOf(start) is { } site ? calls.Until(site, keep) : null;
+    public OutsideHold? Until(Uri start, int keep = 0) => start.IsLoopback ? null : calls.Until(SiteOf(start), keep);
 
     public IPageWindow Open(PageRequest request, Action<PageEnd> ended)
     {
         if (request.Start.IsLoopback) return inner.Open(request, ended);
-        // A page that is nobody's has no limit to keep to, so it does not open.
         var site = SiteOf(request.Start);
-        var turn = site is null ? default : calls.Take(site);
+        var turn = calls.Take(site);
         var window = new Gated(calls, clock, site);
-        if (site is null || turn.No)
+        if (turn.No)
         {
             // Whoever opens looks at Until first; this is the last check, so nothing gets past it.
             ended(PageEnd.Limited);
@@ -44,7 +44,7 @@ public sealed class OutsidePages(IPageWindowHost inner, OutsideCalls calls, Time
     public void Dispose() => inner.Dispose();
 
     /// <summary>The window as its job holds it. Its page comes when the gap is over.</summary>
-    private sealed class Gated(OutsideCalls calls, TimeProvider clock, string? site) : IPageWindow
+    private sealed class Gated(OutsideCalls calls, TimeProvider clock, string site) : IPageWindow
     {
         private readonly object _gate = new();
         private IPageWindow? _window;
@@ -76,7 +76,6 @@ public sealed class OutsidePages(IPageWindowHost inner, OutsideCalls calls, Time
 
         public void Go(Uri address)
         {
-            if (site is null) return;
             var turn = calls.Take(site);
             // Not let out: the page stays, and the job stops on its own time limit.
             if (turn.No) return;

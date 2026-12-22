@@ -4,8 +4,8 @@ using WayPoint.Core.RealWorld;
 
 namespace WayPoint.Core.Outside;
 
-/// <summary>Why the gate holds a call back: wayPoint's own gap, its own count, or the service told it to slow down.</summary>
-public enum OutsideWhy { Gap, Count, Refused }
+/// <summary>Why the gate holds a call back: wayPoint's own gap, its own count, the service told it to slow down, or no plugin in use declares it.</summary>
+public enum OutsideWhy { Gap, Count, Refused, NotDeclared }
 
 /// <summary>A service is not to be asked now: whose limit that is, from when it may be, and the sentence that says so.</summary>
 /// <param name="In">How long that was when it was judged.</param>
@@ -25,6 +25,10 @@ public sealed record OutsideHold(OutsideWhy Why, DateTimeOffset At, TimeSpan In,
     /// <param name="tries">wayPoint asks again by itself; else it waits for a flight or a press.</param>
     public static OutsideHold Refused(string name, DateTimeOffset at, DateTimeOffset now, bool tries = false) => new(OutsideWhy.Refused, at, at - now,
         $"{name} asked wayPoint to wait. It {(tries ? "tries" : "can ask")} again at {OutsideCalls.Clock(at, now)}.");
+
+    /// <summary>No plugin in use declares the site, so there is no limit to keep to. That lasts until wayPoint restarts; the hour is only for those who look again.</summary>
+    internal static OutsideHold NotDeclared(DateTimeOffset now) => new(OutsideWhy.NotDeclared, now.AddHours(1), TimeSpan.FromHours(1),
+        "wayPoint did not ask this service: its plugin is not in use.");
 
     /// <summary>How long it still is, never too short.</summary>
     public int Seconds(DateTimeOffset now) => Math.Max(0, (int)Math.Ceiling((At - now).TotalSeconds));
@@ -58,6 +62,7 @@ public sealed class OutsideCalls(string? file, TimeProvider clock, Action<string
 
     private readonly object _gate = new();
     private Dictionary<string, Count>? _counts;
+    private readonly HashSet<string> _notDeclared = [];
 
     private static DateTimeOffset HourOf(DateTimeOffset now) => new(now.UtcDateTime.Date.AddHours(now.UtcDateTime.Hour), TimeSpan.Zero);
 
@@ -96,9 +101,16 @@ public sealed class OutsideCalls(string? file, TimeProvider clock, Action<string
         return c.Day != day ? c with { Day = day, InDay = 0 } : c;
     }
 
-    private OutsideTurn Judge(string site, Count c, DateTimeOffset now, int keep = 0, bool pressed = false)
+    /// <summary>The refusal of a site nobody declares, logged once; null for one that is. Its count is left as it is.</summary>
+    private OutsideHold? NotDeclared(string site, DateTimeOffset now)
     {
-        var limit = sites[site].Limit;
+        if (sites.Find(site) is not null) return null;
+        if (_notDeclared.Add(site)) log($"{site}: not asked, no plugin in use declares it");
+        return OutsideHold.NotDeclared(now);
+    }
+
+    private static OutsideTurn Judge(PluginSite limit, Count c, DateTimeOffset now, int keep = 0, bool pressed = false)
+    {
         OutsideTurn No(OutsideWhy why, DateTimeOffset at, int? inHour = null) => new(default, OutsideHold.Of(limit, why, at, now, inHour, c.InDay));
         if (c.Held is { } held && now < held) return No(OutsideWhy.Refused, held);
         if (c.InDay >= limit.PerDay - keep) return No(OutsideWhy.Count, c.Day.AddDays(1));
@@ -116,7 +128,7 @@ public sealed class OutsideCalls(string? file, TimeProvider clock, Action<string
         lock (_gate)
         {
             var now = clock.GetUtcNow();
-            return Judge(site, Now(site, now), now, keep, pressed).Hold;
+            return NotDeclared(site, now) ?? Judge(sites[site].Limit, Now(site, now), now, keep, pressed).Hold;
         }
     }
 
@@ -126,8 +138,9 @@ public sealed class OutsideCalls(string? file, TimeProvider clock, Action<string
         lock (_gate)
         {
             var now = clock.GetUtcNow();
+            if (NotDeclared(site, now) is { } no) return new(default, no);
             var c = Now(site, now);
-            var turn = Judge(site, c, now);
+            var turn = Judge(sites[site].Limit, c, now);
             if (turn.No) log($"{site}: not asked, the next turn is at {turn.Until:HH:mm}Z");
             else Keep(site, c with { Last = now + turn.Wait, InHour = c.InHour + 1, InDay = c.InDay + 1 });
             return turn;
@@ -141,6 +154,7 @@ public sealed class OutsideCalls(string? file, TimeProvider clock, Action<string
         lock (_gate)
         {
             var now = clock.GetUtcNow();
+            if (NotDeclared(site, now) is not null) return null;
             var c = Now(site, now);
             if (status is 429 or 403 or 503)
             {

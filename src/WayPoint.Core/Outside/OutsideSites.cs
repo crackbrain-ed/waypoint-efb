@@ -28,8 +28,10 @@ public sealed class OutsideSites
 
     public IReadOnlyCollection<OutsideSite> All => _all.Values;
 
-    /// <summary>Throws for a key nobody declared: there is no limit to keep to, so nothing is asked.</summary>
     public OutsideSite this[string key] => _all[key];
+
+    /// <summary>Null for a key nobody declared.</summary>
+    public OutsideSite? Find(string key) => _all.GetValueOrDefault(key);
 
     /// <summary>The site a call to this address belongs to; null for one wayPoint has no business with. Https and nothing else.</summary>
     public OutsideSite? Of(Uri address)
