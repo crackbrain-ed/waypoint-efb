@@ -42,7 +42,7 @@ internal sealed class Host : IAsyncDisposable
         WayPoint.Core.Network.IVatsimHistorySource? past, string vatsimHistory, WayPoint.Core.Network.HistoryLimits? limits,
         TimeProvider? vpilotClock, TimeProvider? filingClock, TimeProvider? listsClock, bool quick, bool booksForMe, WayPoint.Core.Events.IVatsimEventsSource? events,
         WayPoint.Core.Outside.OutsideCalls? outside, WayPoint.Core.Aircraft.IProfileSource? profiles, Func<ISimBriefSource, ISimBriefSource>? simBrief,
-        Func<TempFolder, StoreBackup>? backup, Func<WebServer.WebParts, WebServer.WebParts>? parted)
+        Func<TempFolder, StoreBackup>? backup, Func<WebServer.WebParts, WebServer.WebParts>? parted, TimeProvider? windows, TimeProvider? rounds)
     {
         void Note(string line)
         {
@@ -57,7 +57,7 @@ internal sealed class Host : IAsyncDisposable
         var before = WayPoint.Core.Report.LastRun.Parse(log.Tail());
         var hub = new SnapshotHub { CrashedLastTime = before.Crashed };
         var options = new AppOptions { Port = 0, Sim = SimSourceKind.Replay, Fixture = ExamplePath, Data = _folder.Path, PlanPage = planPage, BookPage = bookPage, VatsimHistory = vatsimHistory };
-        var services = Services.Build(options, Example(), Note, source, post, pages, filingClock, listsClock, quick ? new QuickClock() : null, quick ? QuickClock.Times : 1);
+        var services = Services.Build(options, Example(), Note, source, post, pages, filingClock ?? windows, listsClock, quick ? new QuickClock() : windows, quick ? QuickClock.Times : 1, windows);
         // A test turns on what it is about; a test with its own settings file keeps it.
         if (!File.Exists(Path.Combine(options.DataFolder, "settings.json"))) services.Settings.Save(Plans.Off with { StartTools = true, BookForMe = booksForMe });
         (Pages, FakePage, HandOver) = (services.Pages, services.FakePage!, (WayPoint.Core.Plans.PlanWindow)services.HandOver);
@@ -73,6 +73,7 @@ internal sealed class Host : IAsyncDisposable
         _worker = new SessionWorker(session, source, hub, Note,
             new WorkerPlans(reader, services.Any2Gsx, watch ?? services.Watch, services.Opener, setup)
             {
+                Clock = rounds ?? TimeProvider.System,
                 Vatsim = vatsim ?? services.Vatsim, Connector = services.Connector, VatsimStarted = services.VatsimStarted,
                 Installed = installed ?? services.Installed, Aircraft = services.Aircraft, Profiles = profiles is null ? services.Profiles : new(profiles, options.DataFolder, TimeProvider.System, Note, outside), Airframes = services.Airframes, AirlineAirport = services.AirlineAirport, Jumpseat = services.Jumpseat, JumpseatPress = services.JumpseatPress, Outside = outside, Pegasus = pegasus ?? services.Pegasus, ScanCap = scanCap ?? TimeSpan.FromSeconds(10), HandOver = services.HandOver, Filing = services.Filing,
                 VPilot = new(services.VPilot, vpilotClock ?? TimeProvider.System),
@@ -221,6 +222,13 @@ internal sealed class Host : IAsyncDisposable
         await _worker.ClosingAnswered();
         await _worker.Command((_, _) => true);
     }
+    /// <summary>One turn of each of the worker's rounds, as they come by themselves in the program.</summary>
+    public async Task Rounds()
+    {
+        await PollLocal();
+        await PollNetwork();
+        await _worker.Command((s, now) => { s.Tick(now); return true; });
+    }
     public Task PollStarting() => _worker.PollStartingAsync();
     /// <summary>Every program started so far has been answered for, and the page's state says so.</summary>
     public async Task StartsAnswered()
@@ -241,6 +249,8 @@ internal sealed class Host : IAsyncDisposable
 
     /// <param name="folder">A folder the host does not own: it is still there for the next one.</param>
     /// <param name="parted">Changes what the web server is built from, on both listeners.</param>
+    /// <param name="windows">The clock of all of wayPoint's windows, for scripted pages: a test moves it, and nothing waits for the PC's.</param>
+    /// <param name="rounds">What the worker counts its own rounds on; the PC's clock without one.</param>
     /// <param name="quick">vAMSYS's windows and the invented pages run on <see cref="QuickClock"/>.</param>
     public static async Task<Host> Start(
         ISimSource? source = null, string? webRoot = null, Func<TempFolder, IFlightStore>? store = null, TempFolder? folder = null,
@@ -253,9 +263,10 @@ internal sealed class Host : IAsyncDisposable
         TimeProvider? vpilotClock = null, TimeProvider? filingClock = null, TimeProvider? listsClock = null, bool quick = false, bool booksForMe = false,
         WayPoint.Core.Events.IVatsimEventsSource? events = null, WayPoint.Core.Outside.OutsideCalls? outside = null,
         WayPoint.Core.Aircraft.IProfileSource? profiles = null, Func<ISimBriefSource, ISimBriefSource>? simBrief = null,
-        Func<TempFolder, StoreBackup>? backup = null, Func<WebServer.WebParts, WebServer.WebParts>? parted = null)
+        Func<TempFolder, StoreBackup>? backup = null, Func<WebServer.WebParts, WebServer.WebParts>? parted = null,
+        TimeProvider? windows = null, TimeProvider? rounds = null)
     {
-        var host = new Host(source ?? new ReplaySimSource(Example(), 1, TimeSpan.Zero), webRoot ?? "none", store, folder, vatsim, installed, scanCap, pin, pegasus, tee, closing, pages, post, planPage, bookPage, starting, handling, watch, history, apps, past, vatsimHistory, limits, vpilotClock, filingClock, listsClock, quick, booksForMe, events, outside, profiles, simBrief, backup, parted);
+        var host = new Host(source ?? new ReplaySimSource(Example(), 1, TimeSpan.Zero), webRoot ?? "none", store, folder, vatsim, installed, scanCap, pin, pegasus, tee, closing, pages, post, planPage, bookPage, starting, handling, watch, history, apps, past, vatsimHistory, limits, vpilotClock, filingClock, listsClock, quick, booksForMe, events, outside, profiles, simBrief, backup, parted, windows, rounds);
         await host._web.StartAsync();
         host._worker.Start();
         host.Address = new Uri(host._web.Services.GetRequiredService<IServer>().Features.Get<IServerAddressesFeature>()!.Addresses.Single());

@@ -42,17 +42,17 @@ public sealed class AirlineSwitchRoutesTests
     private static string? SwitchAt(JsonElement view) =>
         Airline(view).TryGetProperty("switch", out var s) && s.ValueKind == JsonValueKind.Object ? s.GetProperty("at").GetString() : null;
 
-    /// <param name="clock">The lists window's clock, moved by the test alone: the window looks only when it is moved.</param>
+    /// <param name="clock">The lists window's clock, moved by the test alone: the window looks only when it is moved. Without one it is moved until the lists are read.</param>
     private static async Task<(Host Host, ScriptedPages Pages)> Read(ManualClock? clock = null)
     {
         var pages = new ScriptedPages { Says = Page };
-        var host = await Host.Start(new PumpedSource(), pages: pages, booksForMe: true, listsClock: clock);
+        var host = await Host.Start(new PumpedSource(), pages: pages, booksForMe: true, listsClock: clock, windows: pages.Clock);
         await host.SetUp();
         await host.Setup("airline", new { value = "airline.example" });
         await pages.ForgetChecks(host);
         await host.Post("/api/airline/read", new { again = false });
         static bool Ready(JsonElement v) => At(v) == "ready" && Airline(v).TryGetProperty("list", out _);
-        if (clock is null) await Until(host, Ready, 30);
+        if (clock is null) Assert.True(await pages.Clock.Until(async () => Ready(await Lists(host)), 30), $"not read: {await Lists(host)}");
         else
             for (var looks = 0; !Ready(await Lists(host)); looks++)
             {

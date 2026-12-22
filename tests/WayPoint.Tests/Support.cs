@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using System.Threading.Channels;
 using WayPoint.Core.Network;
 using WayPoint.Core.Plans;
@@ -231,7 +232,8 @@ internal sealed class QuietSource : ISimSource
 }
 
 /// <summary>The example flight, held back until released. Until then the time is its first moment.</summary>
-internal sealed class GatedSource(double speed, FixtureFlight? flight = null) : ISimSource
+/// <param name="real">What the replay's seconds are counted on; the PC's clock without one.</param>
+internal sealed class GatedSource(double speed, FixtureFlight? flight = null, TimeProvider? real = null) : ISimSource
 {
     private sealed class Held(Func<ReplaySimSource?> source) : TimeProvider
     {
@@ -250,7 +252,7 @@ internal sealed class GatedSource(double speed, FixtureFlight? flight = null) : 
     {
         await _released.Task.WaitAsync(ct);
         // Built now, so its clock starts now.
-        var replay = new ReplaySimSource(flight ?? Support.Example(), speed, TimeSpan.Zero);
+        var replay = new ReplaySimSource(flight ?? Support.Example(), speed, TimeSpan.Zero, real);
         Volatile.Write(ref _replay, replay);
         await replay.RunAsync(sink, ct);
     }
@@ -385,6 +387,46 @@ internal sealed class ManualClock : TimeProvider
                 else _timers.Remove(t);
         }
         foreach (var t in due) t.Fire();
+    }
+
+    /// <summary>
+    /// Something waits for a moment of this clock, as a window does between two looks. Not while its look is still at work, nor for
+    /// a round that comes again and again.
+    /// </summary>
+    private bool Awaited { get { lock (_gate) return _timers.Any(t => t.Period == Timeout.InfiniteTimeSpan); } }
+
+    /// <summary>How long the windows wait between two looks; all of them the same.</summary>
+    private static readonly TimeSpan Look = WayPoint.Core.Booking.JumpseatWindow.Every;
+
+    /// <summary>
+    /// Moves look by look until <paramref name="done"/>. The time stands while a look is still at work, so a busy PC makes no limit
+    /// of the program run out early. This clock and the PC's have <paramref name="seconds"/> each.
+    /// </summary>
+    /// <returns>Whether it was done in that time.</returns>
+    public async Task<bool> Until(Func<Task<bool>> done, int seconds)
+    {
+        var (from, real) = (GetTimestamp(), Stopwatch.StartNew());
+        var most = TimeSpan.FromSeconds(seconds);
+        while (!await done())
+        {
+            if (real.Elapsed >= most || GetElapsedTime(from) >= most) return false;
+            if (Awaited) Advance(Look);
+            await Task.Delay(5);
+        }
+        return true;
+    }
+
+    /// <summary>Lets that much of this clock pass, look by look, to show that nothing more happens.</summary>
+    public async Task Pass(double seconds)
+    {
+        for (var passed = TimeSpan.Zero; passed < TimeSpan.FromSeconds(seconds); passed += Look)
+        {
+            var open = Awaited;
+            Advance(Look);
+            // A look that began is waited for; a window that closed in it asks for no other.
+            var real = Stopwatch.StartNew();
+            do await Task.Delay(5); while (open && !Awaited && real.Elapsed < TimeSpan.FromSeconds(1));
+        }
     }
 
     private sealed class Timer(ManualClock clock, TimerCallback callback, object? state) : ITimer

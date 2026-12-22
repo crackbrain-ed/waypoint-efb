@@ -109,12 +109,13 @@ public sealed class SiteSessionsHostTests
     public async Task With_the_switch_off_the_window_opens_and_nothing_is_pressed()
     {
         var pages = new ScriptedPages();
-        await using var host = await Host.Start(new QuietSource(), pages: pages);
+        await using var host = await Host.Start(new QuietSource(), pages: pages, windows: pages.Clock);
         await host.SetUp();
         await host.Setup("simbrief/make", new { on = false });
         var state = await host.Ok("/api/flights", Calls.Offline);
         Assert.StartsWith("SimBrief is filled in. Press Generate it in SimBrief, then Generate Flight there", MakeAsk(state).GetProperty("line").GetString());
-        await Task.Delay(TimeSpan.FromSeconds(5));
+        await pages.Clock.Pass(10);
+        await host.Rounds();
         Assert.Equal(0, pages.Window.Clicks);
         Assert.DoesNotContain(pages.Window.Commands, c => c.EndsWith('!'));
     }

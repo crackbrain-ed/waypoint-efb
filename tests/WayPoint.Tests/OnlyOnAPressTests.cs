@@ -34,7 +34,7 @@ public sealed class OnlyOnAPressTests
         public static async Task<Evening> Open(TempFolder? folder = null, bool set = true)
         {
             var e = new Evening();
-            e.Host = await Host.Start(e.Source, folder: folder, pages: e.Pages, starting: new(e.Watch, e.Starter, e.Clock));
+            e.Host = await Host.Start(e.Source, folder: folder, pages: e.Pages, starting: new(e.Watch, e.Starter, e.Clock), windows: e.Pages.Clock);
             if (set)
             {
                 await e.Host.Setup("scenarios", new { scenarios = new[] { "vamsysVatsim", "vamsysOffline", "simbriefVatsim", "simbriefOffline", "justFly" } });
@@ -65,12 +65,26 @@ public sealed class OnlyOnAPressTests
             {
                 Source.Hand.Advance(TimeSpan.FromMinutes(1));
                 Clock.Advance(TimeSpan.FromMinutes(1));
+                // An open window looks too. Only once: these minutes are not to run out its own time for the page.
+                Pages.Clock.Advance(PlanWindow.Every);
                 await Host.PollLocal();
                 await Host.PollNetwork();
                 await Host.PollStarting();
                 await Host.StartsAnswered();
                 await Host.State();
             }
+        }
+
+        /// <summary>As the host's own, and the windows look meanwhile.</summary>
+        public async Task Until(Func<JsonElement, bool> done, int seconds = 90) =>
+            Assert.True(await Pages.Clock.Until(async () => done(await Host.State()), seconds), (await Host.State()).ToString());
+
+        /// <summary>The windows had time for more than a whole press, and the worker its rounds.</summary>
+        public async Task Quiet()
+        {
+            await Host.Rounds();
+            await Pages.Clock.Pass(10);
+            await Host.Rounds();
         }
 
         public async Task<JsonElement> Flight() => (await Host.State()).GetProperty("flight");
@@ -123,11 +137,7 @@ public sealed class OnlyOnAPressTests
             passengers = (string?)null, level = (string?)null, alternate = (string?)null, aircraft = Array.Empty<string>(), chosen = (string?)null, choices = (int?)null,
         };
         await e.Host.Post("/api/airline/read", new { again = true });
-        for (var i = 0; (await e.Host.Http.GetFromJsonAsync<JsonElement>("/api/airline/lists")).GetProperty("at").GetString() != "ready"; i++)
-        {
-            Assert.True(i < 300);
-            await Task.Delay(100);
-        }
+        Assert.True(await e.Pages.Clock.Until(async () => (await e.Host.Http.GetFromJsonAsync<JsonElement>("/api/airline/lists")).GetProperty("at").GetString() == "ready", 30));
         await e.Pass(30);
         Assert.Equal("XEXB", (await e.Host.State()).GetProperty("airlineAirport").GetProperty("icao").GetString());
         Assert.DoesNotContain(e.Pages.Windows, w => w.Request.Title.StartsWith("Jumpseat", StringComparison.Ordinal));
@@ -165,7 +175,7 @@ public sealed class OnlyOnAPressTests
         e.Clock.Advance(TimeSpan.FromHours(9));
         await e.Pass(5);
         await Looked();
-        await Task.Delay(1200);
+        await e.Quiet();
         e.NoAirlinePage();
         // The flights read and vAMSYS elsewhere than the aircraft: no jumpseat comes of it, for as long as it stays so.
         await e.Host.Command((s, now) => { s.AirlineAirportSeen(new("XEXC", now)); return true; });
@@ -323,7 +333,7 @@ public sealed class OnlyOnAPressTests
         Assert.Equal(before, e.Requests);
         Assert.Empty(e.Starter.Asked);
         Finished(e, window);
-        await e.Host.Until(s => s.GetProperty("flight").Ask("makePlan") == "seen", 20);
+        await e.Until(s => s.GetProperty("flight").Ask("makePlan") == "seen", 20);
         Assert.True(window.Closed);
         Assert.InRange(e.Requests - before, 1, 2);
         var after = e.Requests;
@@ -350,7 +360,7 @@ public sealed class OnlyOnAPressTests
         Assert.True(window.Closed);
         var (requests, clicks) = (e.Requests, window.Clicks);
         await e.Pass(10);
-        await Task.Delay(1500);
+        await e.Quiet();
         Assert.Equal((requests, clicks), (e.Requests, window.Clicks));
         Assert.Empty(e.Starter.Asked);
     }
@@ -377,7 +387,7 @@ public sealed class OnlyOnAPressTests
         // Open SimBrief opens it again; a press made before the window closed is never made again.
         await e.Host.Ok($"/api/flights/{e.Id}/plan/open");
         Assert.Equal(2, e.Pages.Windows.Count);
-        await Task.Delay(5000);
+        await e.Quiet();
         Assert.Equal(1, window.Clicks + e.Pages.Window.Clicks);
         // And so does the pilot's own word for a plan made elsewhere.
         e.Host.Opener.PlanMade(StaticId(window));
@@ -390,11 +400,11 @@ public sealed class OnlyOnAPressTests
         if (at == "signIn") window.SignIn = true;
         if (at is "pressed" or "briefing")
         {
-            for (var i = 0; window.Clicks == 0 && i < 200; i++) await Task.Delay(50);
+            await e.Pages.Clock.Until(() => Task.FromResult(window.Clicks > 0), 10);
             Assert.Equal(1, window.Clicks);
         }
         if (at == "briefing") Finished(e, window);
-        if (at == "signIn") await e.Host.Until(s => s.GetProperty("flight").GetProperty("asks").EnumerateArray()
+        if (at == "signIn") await e.Until(s => s.GetProperty("flight").GetProperty("asks").EnumerateArray()
             .Any(a => a.GetProperty("line").GetString()!.StartsWith("You are not signed in to SimBrief.")));
     }
 
