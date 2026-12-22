@@ -148,8 +148,15 @@ public sealed class TabletCardTests : IDisposable
         await _tablet.PollAsync();
         Assert.Equal(("added", true, false), await View(host));
 
+    }
+
+    [Fact]
+    public async Task An_update_and_a_Remove_wait_for_MSFS_too()
+    {
+        await using (var first = await Start()) await Press(first, "add");
         Build("1.1");
         _running = true;
+        await using var host = await Start();
         await _tablet.PollAsync();
         Assert.Equal(("updates", true, false), await View(host));
         Assert.Equal("1.0", Version());
@@ -183,6 +190,47 @@ public sealed class TabletCardTests : IDisposable
         Assert.Equal("1.0", Version());
         Assert.Equal(("added", true, false), await Press(host, "add"));
         Assert.Equal("1.1", Version());
+    }
+
+    [Fact]
+    public async Task An_unexpected_failure_is_logged_once_and_what_is_in_place_is_not_looked_at_again()
+    {
+        var package = new Counted();
+        await using var host = await Host.Start(new QuietSource(), folder: _data, parted: p => p with
+        {
+            Tablet = _tablet = new(new(package, () => false, _picker), p.Setup!, _log.Add),
+        });
+        await _tablet.PollAsync();
+        Assert.Equal(0, package.Applied);
+        await host.Setup.SimTabletAsync(true);
+        for (var i = 0; i < 3; i++) await _tablet.PollAsync();
+        Assert.Equal(3, package.Applied);
+        Assert.Equal(["The app for the sim's tablet: InvalidOperationException"], _log);
+
+        package.Broken = false;
+        for (var i = 0; i < 3; i++) await _tablet.PollAsync();
+        Assert.Equal(4, package.Applied);
+        Assert.Equal(("added", true, false), await View(host));
+        // Taken away by hand: the card says so, and the loop leaves it at that.
+        package.There = false;
+        Assert.Equal(("off", true, false), await View(host));
+        await _tablet.PollAsync();
+        Assert.Equal(4, package.Applied);
+    }
+
+    private sealed class Counted : ITabletPackage
+    {
+        public bool Broken { get; set; } = true;
+        public bool There { get; set; }
+        public int Applied { get; private set; }
+        public TabletStatus Look() => new(There ? TabletState.Added : TabletState.Off);
+        public TabletStatus Apply(bool on)
+        {
+            Applied++;
+            if (Broken) throw new InvalidOperationException();
+            There = on;
+            return Look();
+        }
     }
 
     [Fact]
