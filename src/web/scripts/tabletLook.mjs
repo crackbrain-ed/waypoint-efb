@@ -7,7 +7,7 @@
 //   npm run test:tablet-look -- --pictures <folder>  and a picture of each, today's and the tablet's side by side
 //
 // The program is the one `dotnet.exe build` made (bin\x64\Debug); --exe names another.
-import { mkdirSync, writeFileSync } from 'node:fs';
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { behaviour, kinds, noFlexGap } from '../tablet/kinds.mjs';
 import { sleep, startEdge } from './edge.mjs';
@@ -20,11 +20,12 @@ const sizes = (opt('sizes') ?? '1392x814,700x450,1824x1090').split(',').map((s) 
 const pictures = opt('pictures');
 const NAMED = '.wp-nav-rail, .wp-flight-header, .wp-app__main, .wp-app__bar, .wp-app__side, .wp-action-bar, .wp-ask, .wp-card, .wp-list-row, .wp-button, h1, h2, h3, .ol-open, .ol-band, .ol-rest > *, .ol-instr, .fx-pass, .fx-card';
 const FAR = 2;
-// Today's page with the tablet's density and its typeface.
+// Today's page with the tablet's density, its typeface and what tablet.css changes on purpose for a finger.
+const finger = readFileSync(new URL('../tablet/tablet.css', import.meta.url), 'utf8').split('/* --- For a finger.')[1].replace(/^.*\n/, '');
 const touch = (faces) => `new MutationObserver((_, all) => {
   if (!document.documentElement) return;
   document.documentElement.setAttribute('data-density', 'touch');
-  document.documentElement.appendChild(document.createElement('style')).textContent = ${JSON.stringify(faces)};
+  document.documentElement.appendChild(document.createElement('style')).textContent = ${JSON.stringify(faces + finger)};
   all.disconnect();
 }).observe(document, { childList: true });`;
 const loaded = `document.fonts.ready.then(() => [...document.fonts].filter((f) => f.status === 'loaded').map((f) => \`\${f.family.replaceAll('"', '')} \${f.weight}\`).sort().join(', '))`;
