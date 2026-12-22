@@ -36,6 +36,7 @@ internal class Wrapped(IFlightStore inner) : IFlightStore
     public virtual void SaveReal(string flightId, string provider, string kind, string body, string? attribution, DateTimeOffset receivedAt) => inner.SaveReal(flightId, provider, kind, body, attribution, receivedAt);
     public virtual WayPoint.Core.Recording.RealRow? LoadReal(string flightId, string kind) => inner.LoadReal(flightId, kind);
     public virtual int PurgeReal(DateTimeOffset now) => inner.PurgeReal(now);
+    public virtual bool RebuildOnce() => inner.RebuildOnce();
     public virtual void SaveTwin(string flightId, WayPoint.Core.Recording.TwinRecord twin) => inner.SaveTwin(flightId, twin);
     public virtual WayPoint.Core.Recording.TwinRecord? LoadTwin(string flightId) => inner.LoadTwin(flightId);
     public virtual WayPoint.Core.Recording.ApproachRecord? LoadApproach(string flightId) => inner.LoadApproach(flightId);

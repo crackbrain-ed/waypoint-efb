@@ -69,11 +69,20 @@ public interface IFlightStore : IDisposable
     int SaveImported(string origin, IReadOnlyList<HistorySession> sessions, DateTimeOffset at);
     /// <summary>Returns how many went.</summary>
     int RemoveImported(string origin);
-    /// <summary>Replaces the flight's row of the kind; it is purged 30 days after <paramref name="receivedAt"/>.</summary>
+    /// <summary>Replaces the flight's row of the kind; it is purged 30 days after <paramref name="receivedAt"/> at the latest.</summary>
     void SaveReal(string flightId, string provider, string kind, string body, string? attribution, DateTimeOffset receivedAt);
     RealRow? LoadReal(string flightId, string kind);
-    /// <summary>Deletes the rows whose time has come; returns how many.</summary>
+    /// <summary>
+    /// Deletes the raw rows whose time has come, and clears what the twins hold of Flightradar24's answers of that age, all
+    /// or nothing; returns how many rows and twins. Nothing of them is left in the tables' pages.
+    /// </summary>
     int PurgeReal(DateTimeOffset now);
+    /// <summary>
+    /// Builds the file anew, once in its life: an older wayPoint left dropped answers in the file's free space. It takes a
+    /// moment, so never during a flight. True when the file is clean of them, now or since before; false when the disk has
+    /// no room for it.
+    /// </summary>
+    bool RebuildOnce();
     void SaveTwin(string flightId, TwinRecord twin);
     TwinRecord? LoadTwin(string flightId);
     /// <summary>The kept points of a flight's approach, or null: none kept yet, or a file that can't keep them.</summary>
@@ -128,7 +137,14 @@ public sealed class FlightStore : IFlightStore
             flight_id TEXT NOT NULL REFERENCES flights(id), seq INTEGER NOT NULL, at INTEGER NOT NULL,
             kind TEXT NOT NULL, detail TEXT, segment INTEGER NOT NULL,
             PRIMARY KEY (flight_id, seq));
-        """ + "\n" + PlansTable + "\n" + NetworkTables + "\n" + CancelledTable + "\n" + MetricsTable + "\n" + CoachingTable + "\n" + ImportedTable + "\n" + RealWorldTables + "\n" + ViewTables + "\nPRAGMA user_version = 10;";
+        """ + "\n" + PlansTable + "\n" + NetworkTables + "\n" + CancelledTable + "\n" + MetricsTable + "\n" + CoachingTable + "\n" + ImportedTable + "\n" + RealWorldTables + "\n" + ViewTables + "\n" + MarkClean + "\nPRAGMA user_version = 10;";
+
+    /// <summary>
+    /// Stands in the file's header once nothing dropped can be in its free space: from the start in a new file, after
+    /// <see cref="RebuildOnce"/> in an older one. SQLite carries it along into copies.
+    /// </summary>
+    private const int Clean = 0x57504546;
+    private static readonly string MarkClean = $"PRAGMA application_id = {Clean};";
 
     private const string NetworkTables = """
         CREATE TABLE external_records (
@@ -274,7 +290,7 @@ public sealed class FlightStore : IFlightStore
             if (version > Version) throw new StoreException("store-newer", "The flight file was written by a newer wayPoint.");
             if (version == 0 && Convert.ToInt64(store.Scalar("SELECT count(*) FROM sqlite_master"), CultureInfo.InvariantCulture) != 0)
                 throw new StoreException("store-unreadable", "The file is not a wayPoint flight file.");
-            store.Run("PRAGMA journal_mode=DELETE; PRAGMA synchronous=FULL; PRAGMA foreign_keys=ON;");
+            store.Run("PRAGMA journal_mode=DELETE; PRAGMA synchronous=FULL; PRAGMA foreign_keys=ON; PRAGMA secure_delete=ON;");
             void BringTo(int to)
             {
                 if (version < to)
@@ -833,7 +849,6 @@ public sealed class FlightStore : IFlightStore
             Run($"DELETE FROM {table} WHERE flight_id = $id", tx, ("$id", id));
     }
 
-    private static readonly TimeSpan RealKept = TimeSpan.FromDays(30);
     private static readonly TimeSpan CallsKept = TimeSpan.FromDays(400);
 
     public void SaveReal(string flightId, string provider, string kind, string body, string? attribution, DateTimeOffset receivedAt) => Guard(() =>
@@ -842,7 +857,7 @@ public sealed class FlightStore : IFlightStore
             VALUES ($f,$p,$k,$a,$r,$u,$b)
             ON CONFLICT(flight_id, kind) DO UPDATE SET provider=$p, attribution=$a, received_at=$r, purge_after=$u, body=$b
             """, null, ("$f", flightId), ("$p", provider), ("$k", kind), ("$a", attribution), ("$r", Ms(receivedAt)),
-            ("$u", Ms(receivedAt + RealKept)), ("$b", body)));
+            ("$u", Ms(receivedAt + RealAnswers.Kept)), ("$b", body)));
 
     public RealRow? LoadReal(string flightId, string kind) => Flights(() =>
     {
@@ -856,13 +871,56 @@ public sealed class FlightStore : IFlightStore
 
     public int PurgeReal(DateTimeOffset now) => Guard(() =>
     {
-        using var command = Command("DELETE FROM real_world WHERE purge_after <= $now", null, ("$now", Ms(now)));
-        return command.ExecuteNonQuery();
+        var gone = 0;
+        InTransaction(tx =>
+        {
+            int Do(string sql)
+            {
+                using var command = Command(sql, tx, ("$due", Ms(now - RealAnswers.Kept)), ("$ahead", Ms(now + RealAnswers.ClockSlack)));
+                return command.ExecuteNonQuery();
+            }
+            gone = Do(RealAnswers.DropBrokenTwins) + Do(RealAnswers.ClearDueTwins) + Do(RealAnswers.DropDueRows);
+            if (gone == 0) return;
+            WriteAnew("real_twins", tx);
+            WriteAnew("real_world", tx);
+        });
+        return gone;
+    });
+
+    /// <summary>
+    /// SQLite writes zeros over what is deleted (secure_delete), but moving rows between pages may leave a copy of one in a
+    /// page's unused part. Emptying the table zeroes its pages whole. Both tables are small: no rebuild of the file.
+    /// </summary>
+    private void WriteAnew(string table, SqliteTransaction tx)
+    {
+        List<object?[]> rows = [];
+        using (var command = Command($"SELECT * FROM {table} ORDER BY rowid", tx))
+        using (var row = command.ExecuteReader())
+            while (row.Read())
+            {
+                var values = new object[row.FieldCount];
+                row.GetValues(values);
+                rows.Add(values);
+            }
+        Run($"DELETE FROM {table}", tx);
+        foreach (var values in rows) Insert(tx, table, values);
+    }
+
+    public bool RebuildOnce() => Guard(() =>
+    {
+        if (Scalar("PRAGMA application_id") is (long)Clean) return true;
+        if (StoreCopy.NeedsRebuild(_db))
+        {
+            // The new file is built in SQLite's temporary folder, and the old one stands in the journal until it is done.
+            if (StoreBackup.FreeSpace(_db.DataSource) is { } free && free < 2 * new FileInfo(_db.DataSource).Length + StoreBackup.Spare) return false;
+            Run("VACUUM");
+        }
+        Run(MarkClean);
+        return true;
     });
 
     public void SaveTwin(string flightId, TwinRecord twin) => Guard(() =>
-        Run("INSERT INTO real_twins VALUES ($f,$b) ON CONFLICT(flight_id) DO UPDATE SET body=$b", null,
-            ("$f", flightId), ("$b", JsonSerializer.Serialize(twin))));
+        Run(RealAnswers.SaveTwin, null, ("$f", flightId), ("$b", JsonSerializer.Serialize(twin))));
 
     public TwinRecord? LoadTwin(string flightId) => Flights(() =>
         Scalar("SELECT body FROM real_twins WHERE flight_id = $f", ("$f", flightId)) is string body

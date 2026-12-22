@@ -41,12 +41,12 @@ public sealed class WorkerRealStore(ISessionCommands worker, TimeProvider clock)
 
 /// <summary>
 /// The real-world twin's side service: lookups and full summaries for the session, the account, the comparison, and the
-/// purge of raw rows at start-up and daily. It runs beside the session and reaches the store only through the worker.
+/// purge of what may be kept for 30 days only, at start-up and hourly. It runs beside the session and reaches the store only through the worker.
 /// </summary>
 public sealed class RealWorldService(RealWorldCalls calls, TwinFinder finder, IRealStore store, ISessionCommands worker, SetupService setup,
     IFr24KeyStore keys, TimeProvider system, Action<string> log) : IRealWorldJobs, IAsyncDisposable
 {
-    private static readonly TimeSpan PurgeEvery = TimeSpan.FromHours(24);
+    private static readonly TimeSpan RebuildAgain = TimeSpan.FromHours(24);
     private static readonly TimeSpan UsageFresh = TimeSpan.FromMinutes(10);
     private static readonly TimeSpan SweepWindow = TimeSpan.FromDays(29);
 
@@ -56,12 +56,12 @@ public sealed class RealWorldService(RealWorldCalls calls, TwinFinder finder, IR
     private readonly HashSet<string> _comparing = [];
     private readonly List<Task> _jobs = [];
     private Task _loop = Task.CompletedTask;
-    private DateTimeOffset? _lastPurge;
+    private DateTimeOffset? _rebuildFailed;
     private bool _swept;
     private Fr24Usage? _usage;
     private int? _ledger;
 
-    /// <summary>Purges once now, then checks every hour; a closed store is tried again on the next hour.</summary>
+    /// <summary>Purges once now, then every hour; a closed store or a purge that failed is tried again on the next hour.</summary>
     public void Start()
     {
         _loop = Task.Run(async () =>
@@ -69,28 +69,45 @@ public sealed class RealWorldService(RealWorldCalls calls, TwinFinder finder, IR
             using var timer = new PeriodicTimer(TimeSpan.FromHours(1));
             try
             {
-                await TickAsync();
-                while (await timer.WaitForNextTickAsync(_stop.Token)) await TickAsync();
+                do
+                    try { await TickAsync(); }
+                    // One bad hour must not end the clearing.
+                    catch (Exception e) when (e is not OperationCanceledException) { log($"The hourly real-world step failed: {e.GetType().Name}"); }
+                while (await timer.WaitForNextTickAsync(_stop.Token));
             }
             catch (OperationCanceledException) { }
         });
     }
 
-    /// <summary>One hourly step: the purge when a day has passed, and the sweep of full summaries once.</summary>
+    /// <summary>One hourly step: the purge, the flight file built anew if it still must be, and the sweep of full summaries once.</summary>
     public async Task TickAsync()
     {
-        if (_lastPurge is not { } last || system.GetUtcNow() - last >= PurgeEvery) await PurgeOnceAsync();
+        if (await PurgeOnceAsync() is not null) await RebuildOnceAsync();
         if (!_swept && await SweepFullAsync()) _swept = true;
     }
 
-    /// <summary>How many raw rows went; null while the store is unavailable (the next tick tries again).</summary>
+    /// <summary>How many raw rows and twins were cleared; null when the store could not do it (the next tick tries again).</summary>
     public async Task<int?> PurgeOnceAsync()
     {
         var now = system.GetUtcNow();
-        if (await store.Use(s => s.PurgeReal(now)) is not RealRead<int>.Got got) return null;
-        _lastPurge = now;
-        log($"Real-world rows older than 30 days purged: {got.Value}.");
+        if (await store.Use(s => s.PurgeReal(now)) is not RealRead<int>.Got got)
+        {
+            log("Real-world answers older than 30 days could not be cleared; tried again in an hour.");
+            return null;
+        }
+        if (got.Value == 0) return 0;
+        await worker.Command((s, _) => { s.RealCleared(); return true; });
+        log($"Real-world answers older than 30 days cleared: {got.Value}.");
         return got.Value;
+    }
+
+    /// <summary>A flight file of an older wayPoint is built anew once, not during a flight; one that could not be is tried again a day later.</summary>
+    private async Task RebuildOnceAsync()
+    {
+        var now = system.GetUtcNow();
+        if (_rebuildFailed is { } failed && now >= failed && now - failed < RebuildAgain) return;
+        _rebuildFailed = await worker.Command((s, _) => s.RebuildStore()) is false ? now : null;
+        if (_rebuildFailed is not null) log("The flight file could not be built anew; it is as it was, and tried again tomorrow.");
     }
 
     /// <summary>Full summaries of flights found 29 days back or less whose summary is still due. False while the store is closed.</summary>

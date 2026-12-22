@@ -94,6 +94,7 @@ public sealed class ReopeningStore(Func<IFlightStore> open, Action<string>? log 
     public void SaveReal(string flightId, string provider, string kind, string body, string? attribution, DateTimeOffset receivedAt) => Inner.SaveReal(flightId, provider, kind, body, attribution, receivedAt);
     public RealRow? LoadReal(string flightId, string kind) => Inner.LoadReal(flightId, kind);
     public int PurgeReal(DateTimeOffset now) => Inner.PurgeReal(now);
+    public bool RebuildOnce() => Inner.RebuildOnce();
     public void SaveTwin(string flightId, TwinRecord twin) => Inner.SaveTwin(flightId, twin);
     public TwinRecord? LoadTwin(string flightId) => Inner.LoadTwin(flightId);
     public ApproachRecord? LoadApproach(string flightId) => Inner.LoadApproach(flightId);
