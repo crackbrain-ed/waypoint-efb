@@ -11,7 +11,8 @@ public sealed record SimLinkTiming
 }
 
 /// <summary>Owns the life of the link to the sim on one background thread.</summary>
-public sealed class SimLinkSource(ISimLinkFactory factory, TimeProvider clock, SimLinkTiming timing, Action<string>? log = null) : ISimSource
+/// <param name="variables">All that is asked of the sim.</param>
+public sealed class SimLinkSource(ISimLinkFactory factory, SimReadList variables, TimeProvider clock, SimLinkTiming timing, Action<string>? log = null) : ISimSource
 {
     private string? _lastFailure;
 
@@ -39,7 +40,7 @@ public sealed class SimLinkSource(ISimLinkFactory factory, TimeProvider clock, S
             ISimLink? link = null;
             try
             {
-                link = factory.Open();
+                link = factory.Open(variables);
                 Report(null);
                 Serve(link, sink, ct);
             }
@@ -70,7 +71,7 @@ public sealed class SimLinkSource(ISimLinkFactory factory, TimeProvider clock, S
     /// <summary>Returns when the sim quits or the caller cancels.</summary>
     private void Serve(ISimLink link, ChannelWriter<SimSignal> sink, CancellationToken ct)
     {
-        var assembler = new SampleAssembler();
+        var assembler = new SampleAssembler(variables.Declared);
         var lastSample = clock.GetUtcNow();
         var lastCheck = lastSample;
         var quit = false;
@@ -89,6 +90,11 @@ public sealed class SimLinkSource(ISimLinkFactory factory, TimeProvider clock, S
                 case LinkRejected m:
                     log?.Invoke($"The sim rejected '{SimVariables.Get(m.Field).Name}'.");
                     assembler.Reject(m.Field);
+                    break;
+                case LinkDeclared m: assembler.SetDeclared(m.Key, m.Value, now); break;
+                case LinkDeclaredRejected m:
+                    log?.Invoke($"The sim rejected '{variables.Declared.First(v => v.Key == m.Key).Variable.Name}'.");
+                    assembler.RejectDeclared(m.Key);
                     break;
                 case LinkPause m: signal = new SimPaused(now, m.Flags); break;
                 case LinkRunning m: signal = new SimRunning(now, m.Running); break;

@@ -5,6 +5,7 @@ using WayPoint.App;
 using WayPoint.Core.Airports;
 using WayPoint.Core.Lock;
 using WayPoint.Core.Plans;
+using WayPoint.Core.Plugins;
 using WayPoint.Core.RealWorld;
 using WayPoint.Core.Recording;
 using WayPoint.Core.Replay;
@@ -37,7 +38,7 @@ internal static class Program
             if (options.Sim == SimSourceKind.Replay)
             {
                 using var reader = File.OpenText(options.Fixture!);
-                fixture = FixtureFlight.Parse(reader);
+                fixture = FixtureFlight.Parse(reader, PluginRegistry.DeclaredBy(WayPoint.Plugins.BuiltIn.All));
             }
         }
         catch (Exception e) when (e is OptionsException or FixtureFormatException or IOException or UnauthorizedAccessException)
@@ -84,8 +85,8 @@ internal static class Program
             var source = services.Sim;
             store.TryOpen(source.Clock.GetUtcNow());
             // Before the session, which reads the logbook. Refused with the real sim, whose flights stay the pilot's own.
-            if (options.History > 0) HistoryFlights.Seed(store, options.Fixture!, options.History, log.Write);
-            if (options.Logbook is { } book) ExampleLogbook.Seed(store, options.Fixture!, book, log.Write);
+            if (options.History > 0) HistoryFlights.Seed(store, options.Fixture!, options.History, services.Plugins.Variables, log.Write);
+            if (options.Logbook is { } book) ExampleLogbook.Seed(store, options.Fixture!, book, services.Plugins.Variables, log.Write);
             // The airport file, read once; the plans add their own names to it.
             var airports = AirportDirectory.Shipped();
             log.Write($"Airports: {airports.Count} from {airports.Source}");

@@ -7,7 +7,8 @@ namespace WayPoint.Core.Plugins;
 /// <summary>What a manifest must be before anything of its plugin is used.</summary>
 public static partial class ManifestCheck
 {
-    public const int LongestName = 40, LongestBenefit = 120, MostClaims = 100, MostSettings = 20, MostChoices = 20, LongestLabel = 60, LongestHelp = 300, LongestValue = 1024;
+    public const int LongestName = 40, LongestBenefit = 120, MostClaims = 100, MostSettings = 20, MostChoices = 20, LongestLabel = 60, LongestHelp = 300, LongestValue = 1024,
+        MostVariables = 40, LongestVariable = 64;
 
     /// <summary>The tool icons of the design system's set. A test holds this list to it.</summary>
     public static IReadOnlySet<string> Icons { get; } = new HashSet<string>(StringComparer.Ordinal)
@@ -34,6 +35,15 @@ public static partial class ManifestCheck
 
     [GeneratedRegex(@"^[A-Za-z][A-Za-z0-9._-]{0,63}\z", RegexOptions.CultureInvariant)]
     private static partial Regex KeyShape();
+
+    [GeneratedRegex(@"^[a-z][A-Za-z0-9]{0,31}\z", RegexOptions.CultureInvariant)]
+    private static partial Regex VariableKeyShape();
+
+    /// <summary>A name and nothing else: no event, no second colon, nothing the sim could take for code.</summary>
+    [GeneratedRegex(@"^L:[A-Za-z0-9_]+( [A-Za-z0-9_]+)*\z", RegexOptions.CultureInvariant)]
+    private static partial Regex VariableShape();
+
+    private static readonly string[] Units = ["number", "bool"];
 
     [GeneratedRegex(@"^/api(/[a-z0-9-]+|/\{[a-z]+\})+\z", RegexOptions.CultureInvariant)]
     private static partial Regex RouteShape();
@@ -73,6 +83,8 @@ public static partial class ManifestCheck
     internal static IEnumerable<(ClaimKind Kind, string Name)> Holds(PluginManifest manifest) => manifest.Claims
         .Concat(manifest.Settings.Where(s => s.Saved is not null).Select(s => new PluginClaim(ClaimKind.SavedValue, s.Saved!)))
         .Concat(manifest.Settings.Where(s => s.Site is not null).Select(s => new PluginClaim(ClaimKind.SessionSite, s.Site!)))
+        .Concat(manifest.Variables.Select(v => new PluginClaim(ClaimKind.Variable, Sim.DeclaredVariable.KeyOf(manifest, v))))
+        .Concat(manifest.Variables.Where(v => v.FixtureField is not null).Select(v => new PluginClaim(ClaimKind.FixtureField, v.FixtureField!)))
         .Select(KeyOf).Distinct();
 
     private static bool IsShape(ValueShape? shape, PluginManifest manifest) => shape is not null && Enum.IsDefined(shape.Kind)
@@ -105,6 +117,11 @@ public static partial class ManifestCheck
         };
     }
 
+    private static bool IsVariable(PluginVariable? v, PluginKind kind) => v is { Key: { } key, Name: { Length: <= LongestVariable } name }
+        && VariableKeyShape().IsMatch(key) && VariableShape().IsMatch(name) && Units.Contains(v.Unit)
+        && double.IsFinite(v.Min) && double.IsFinite(v.Max) && v.Min <= v.Max
+        && (v.FixtureField is null || VariableKeyShape().IsMatch(v.FixtureField)) && (!v.SetsParkingBrake || kind == PluginKind.Aircraft);
+
     private static bool Twice(IEnumerable<string?> names) => names.OfType<string>().GroupBy(n => n, StringComparer.OrdinalIgnoreCase).Any(g => g.Count() > 1);
 
     /// <summary>Why the manifest is refused, in words that hold nothing of it; null when it is in order.</summary>
@@ -125,6 +142,11 @@ public static partial class ManifestCheck
         if (manifest.Claims is not { Count: <= MostClaims } claims || !claims.All(IsClaim)) return "it claims something that is not valid";
         if (claims.Select(KeyOf).Distinct().Count() != claims.Count) return "it claims something twice";
         if (manifest.Settings is not { Count: <= MostSettings } settings || !settings.All(s => IsSetting(s, manifest))) return "it declares a setting that is not valid";
+        if (manifest.Variables is not { Count: <= MostVariables } variables || !variables.All(v => IsVariable(v, manifest.Kind)))
+            return "it declares a sim variable that is not valid";
+        if (Twice(variables.Select(v => v.Key)) || Twice(variables.Select(v => v.FixtureField))) return "it declares a sim variable twice";
+        // An aircraft is data and asks for nothing.
+        if (variables.Count > 0 && manifest.Kind != PluginKind.Aircraft && !asked.Contains(Capability.SimRead)) return "it declares a sim variable and does not ask to read the sim";
         return Twice(settings.Select(s => s.Key)) || Twice(settings.Select(s => s.Saved)) || Twice(settings.Select(s => s.Site)) ? "it declares a setting twice" : null;
     }
 }

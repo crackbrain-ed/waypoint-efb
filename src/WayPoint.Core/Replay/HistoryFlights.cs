@@ -17,14 +17,15 @@ public static class HistoryFlights
     /// the next. The newest is flown from the fixture itself, the others from the steady one beside it, where there
     /// is one. A flight already there is left as it is.
     /// </summary>
-    public static void Seed(IFlightStore store, string fixturePath, int count, Action<string>? log = null)
+    /// <param name="declared">As <see cref="FixtureFlight.Parse"/> takes them.</param>
+    public static void Seed(IFlightStore store, string fixturePath, int count, IReadOnlyList<DeclaredVariable> declared, Action<string>? log = null)
     {
         if (count <= 0) return;
         try
         {
-            var chosen = Parse(fixturePath);
+            var chosen = Parse(fixturePath, declared);
             var steadyPath = Path.Combine(Path.GetDirectoryName(Path.GetFullPath(fixturePath))!, Steady);
-            var steady = File.Exists(steadyPath) ? Parse(steadyPath) : chosen;
+            var steady = File.Exists(steadyPath) ? Parse(steadyPath, declared) : chosen;
             // The oldest first, as flights are flown.
             for (var n = count; n >= 1; n--)
             {
@@ -43,10 +44,10 @@ public static class HistoryFlights
         }
     }
 
-    internal static FixtureFlight Parse(string path)
+    internal static FixtureFlight Parse(string path, IReadOnlyList<DeclaredVariable> declared)
     {
         using var reader = File.OpenText(path);
-        return FixtureFlight.Parse(reader);
+        return FixtureFlight.Parse(reader, declared);
     }
 
     /// <summary>The signals as one completed flight, up to On stand.</summary>

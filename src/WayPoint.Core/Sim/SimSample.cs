@@ -1,3 +1,5 @@
+using System.Collections.ObjectModel;
+
 namespace WayPoint.Core.Sim;
 
 /// <summary>One second of the aircraft. Every field is nullable: null means it could not be read.</summary>
@@ -58,13 +60,14 @@ public sealed record SimSample
     public double? GlideSlopeNeedle { get; init; }
     public bool? HasGlideSlope { get; init; }
 
-    /// <summary>GSX's and Any2GSX's own variables. Not stored with the track; an absent one reads 0.</summary>
-    public int? GsxRefuelState { get; init; }
-    public int? GsxBoardingState { get; init; }
-    public int? GsxBoarded { get; init; }
-    public int? Any2GsxPort { get; init; }
-    /// <summary>GSX's cargo loaded, 0 to 100, as read: the flow judges what a 0 means.</summary>
-    public int? GsxCargoPercent { get; init; }
+    /// <summary>
+    /// What the plugins' variables read, by key ("plugin.key"). One that was not read is not in it; one that is absent in the
+    /// sim may read 0, and its plugin knows what a 0 means. Not stored with the track.
+    /// </summary>
+    public IReadOnlyDictionary<string, double> Declared { get; init; } = ReadOnlyDictionary<string, double>.Empty;
+
+    /// <summary>A declared variable that counts or numbers something; null when it was not read.</summary>
+    public int? Whole(string key) => Declared.TryGetValue(key, out var value) ? (int)Math.Round(value) : null;
 
     /// <summary>Engines 1 to 4.</summary>
     public bool?[] EnginesRunning { get; init; } = new bool?[4];

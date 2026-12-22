@@ -51,7 +51,7 @@ internal sealed class Host : IAsyncDisposable
         }
         (_folder, _ownsFolder) = (folder ?? new TempFolder(), folder is null);
         _store = store?.Invoke(_folder) ?? FlightStore.Open(_folder.Db);
-        HistoryFlights.Seed(_store, Path.Combine(AppContext.BaseDirectory, "fixtures", "example-flight-approach.jsonl"), history, Note);
+        HistoryFlights.Seed(_store, Path.Combine(AppContext.BaseDirectory, "fixtures", "example-flight-approach.jsonl"), history, Support.Declared, Note);
         // As the program does: the run before is read from the log's end as it was before this start.
         var log = new FileLog(_folder.Path);
         var before = WayPoint.Core.Report.LastRun.Parse(log.Tail());

@@ -122,9 +122,9 @@ public class SampleAssemblerTests
     [InlineData(null, null, null)]
     public void Either_parking_brake_variable_reading_1_is_set_and_nothing_is_released(double? stock, double? own, bool? set)
     {
-        var a = new SampleAssembler();
+        var a = new SampleAssembler(Support.Declared);
         if (stock is { } s) a.Set(SimField.ParkingBrake, s, DateTimeOffset.UnixEpoch);
-        if (own is { } o) a.Set(SimField.ParkingBrakeSwitch, o, DateTimeOffset.UnixEpoch);
+        if (own is { } o) a.SetDeclared("aircraft.parkingBrakeSwitch", o, DateTimeOffset.UnixEpoch);
         // Optional: the round is complete without them.
         Assert.Equal(set, RoundAt(a, 1).ParkingBrakeSet);
     }
@@ -132,8 +132,8 @@ public class SampleAssemblerTests
     [Fact]
     public void A_brake_value_is_kept_over_one_late_delivery_and_dropped_once_older_than_5_s()
     {
-        var a = new SampleAssembler();
-        a.Set(SimField.ParkingBrakeSwitch, 1, DateTimeOffset.UnixEpoch);
+        var a = new SampleAssembler(Support.Declared);
+        a.SetDeclared("aircraft.parkingBrakeSwitch", 1, DateTimeOffset.UnixEpoch);
         Assert.Equal(true, RoundAt(a, 2).ParkingBrakeSet);
         Assert.Equal(true, RoundAt(a, 5).ParkingBrakeSet);
         Assert.Null(RoundAt(a, 5.5).ParkingBrakeSet);
@@ -223,15 +223,15 @@ public class SimVariablesTests
     [Fact]
     public void Dead_variables_are_not_read()
     {
-        var names = SimVariables.All.Select(v => v.Name).ToList();
+        var names = Support.Reads.All.Select(v => v.Name).ToList();
         foreach (var dead in new[] { "APU PCT RPM", "SPOILERS ARMED" })
             Assert.DoesNotContain(dead, names);
         Assert.Equal(47, names.Count);
         // The stock brake variable read 0 all flight on the owner's aircraft: a 0 is never "released".
-        var assembler = new SampleAssembler();
+        var assembler = new SampleAssembler(Support.Declared);
         var at = DateTimeOffset.UnixEpoch;
         assembler.Set(SimField.ParkingBrake, 0, at);
-        assembler.Set(SimField.ParkingBrakeSwitch, 0, at);
+        assembler.SetDeclared("aircraft.parkingBrakeSwitch", 0, at);
         SimSample? sample = null;
         foreach (var v in SimVariables.All.Where(v => v is { Unit: not null, Optional: false }))
             sample ??= assembler.Set(v.Field, 0, at);
@@ -285,14 +285,13 @@ public class SimVariablesTests
         Assert.Equal(
             [(SimField.Mach, "AIRSPEED MACH", "mach", 0d, 3d, false), (SimField.Autopilot, "AUTOPILOT MASTER", "bool", 0d, 1d, true),
              (SimField.FlapPositions, "FLAPS NUM HANDLE POSITIONS", "number", 0d, 50d, false)],
-            SimVariables.All.SkipLast(1).TakeLast(3).Select(v => (v.Field, v.Name, v.Unit!, v.Min, v.Max, v.Optional)));
-        Assert.Equal((SimField.GsxCargoPercent, "L:FSDT_GSX_BOARDING_CARGO_PERCENT", "number", 0d, 100d, true, false),
-            SimVariables.All[^1] is var cargo ? (cargo.Field, cargo.Name, cargo.Unit!, cargo.Min, cargo.Max, cargo.Optional, cargo.Peak) : default);
-        Assert.Equal(
-            [SimField.GsxRefuelState, SimField.GsxBoardingState, SimField.GsxBoarded, SimField.Any2GsxPort, SimField.ParkingBrake,
-             SimField.ParkingBrakeSwitch, SimField.Temperature, SimField.Visibility, SimField.SeaLevelPressure, SimField.Autopilot,
-             SimField.GsxCargoPercent],
+            SimVariables.All.TakeLast(3).Select(v => (v.Field, v.Name, v.Unit!, v.Min, v.Max, v.Optional)));
+        Assert.Equal(("L:FSDT_GSX_BOARDING_CARGO_PERCENT", "number", 0d, 100d),
+            Support.Declared.Single(v => v.Key == "gsx.cargo").Variable is var cargo ? (cargo.Name, cargo.Unit, cargo.Min, cargo.Max) : default);
+        // No round waits for a declared one: they come after these.
+        Assert.Equal([SimField.ParkingBrake, SimField.Temperature, SimField.Visibility, SimField.SeaLevelPressure, SimField.Autopilot],
             SimVariables.All.Where(v => v.Optional).Select(v => v.Field));
+        Assert.Equal(["gsx.refuel", "gsx.boarding", "gsx.boarded", "gsx.cargo", "any2gsx.port", "aircraft.parkingBrakeSwitch"], Support.Declared.Select(v => v.Key));
         Assert.DoesNotContain(SimVariables.All, v => v.Peak && v.Field is SimField.Mach or SimField.Autopilot or SimField.FlapPositions);
     }
 }
@@ -328,10 +327,10 @@ public class CoreValuesSampleTests
     public void GSX_cargo_is_carried_as_read_within_0_to_100_and_the_round_does_not_wait_for_it(double read, int? expected)
     {
         // Risk 2: a value out of range never reaches the flow; a 0 is passed on and judged there.
-        Assert.Null(Round(new SampleAssembler(), Usual).GsxCargoPercent);
-        var a = new SampleAssembler();
-        a.Set(SimField.GsxCargoPercent, read, Support.T0);
-        Assert.Equal(expected, Round(a, Usual).GsxCargoPercent);
+        Assert.Null(Round(new SampleAssembler(Support.Declared), Usual).Whole("gsx.cargo"));
+        var a = new SampleAssembler(Support.Declared);
+        a.SetDeclared("gsx.cargo", read, Support.T0);
+        Assert.Equal(expected, Round(a, Usual).Whole("gsx.cargo"));
     }
 
     [Fact]
@@ -416,7 +415,7 @@ public sealed class SimLinkSourceTests : IAsyncDisposable
     {
         public readonly ConcurrentQueue<Link> Links = new();
         public int Attempts;
-        public ISimLink Open()
+        public ISimLink Open(SimReadList variables)
         {
             Interlocked.Increment(ref Attempts);
             return Links.TryDequeue(out var link) ? link : throw new SimNotRunningException();
@@ -430,7 +429,7 @@ public sealed class SimLinkSourceTests : IAsyncDisposable
     private readonly ConcurrentQueue<string> _log = new();
     private Task? _run;
 
-    private void Start() => _run = new SimLinkSource(_factory, _clock, new SimLinkTiming(), _log.Enqueue).RunAsync(_signals.Writer, _stop.Token);
+    private void Start() => _run = new SimLinkSource(_factory, Support.Reads, _clock, new SimLinkTiming(), _log.Enqueue).RunAsync(_signals.Writer, _stop.Token);
 
     public async ValueTask DisposeAsync()
     {
@@ -524,7 +523,7 @@ public sealed class SimLinkSourceTests : IAsyncDisposable
         using (var store = FlightStore.Open(folder.Db))
         {
             var session = new FlightSession(new FlightRecorder(store), new StageRules(), new SessionRules());
-            var worker = new SessionWorker(session, new SimLinkSource(_factory, TimeProvider.System, new SimLinkTiming()), new SnapshotHub());
+            var worker = new SessionWorker(session, new SimLinkSource(_factory, Support.Reads, TimeProvider.System, new SimLinkTiming()), new SnapshotHub());
             worker.Start();
             Until(() => link.Script.IsEmpty);
             await SampleIn(worker);
@@ -551,7 +550,7 @@ public sealed class SimLinkSourceTests : IAsyncDisposable
         using (var store = FlightStore.Open(folder.Db))
         {
             var session = new FlightSession(new FlightRecorder(store), new StageRules(), new SessionRules());
-            var worker = new SessionWorker(session, new SimLinkSource(_factory, TimeProvider.System, new SimLinkTiming()), new SnapshotHub());
+            var worker = new SessionWorker(session, new SimLinkSource(_factory, Support.Reads, TimeProvider.System, new SimLinkTiming()), new SnapshotHub());
             worker.Start();
             Until(() => link.Script.IsEmpty);
             await SampleIn(worker);
@@ -654,12 +653,12 @@ public sealed class SimLinkSourceTests : IAsyncDisposable
     [Fact]
     public void A_tools_variables_do_not_hold_a_round_and_go_with_the_sample()
     {
-        var assembler = new SampleAssembler();
-        assembler.Set(SimField.GsxBoardingState, 5, Support.T0);
+        var assembler = new SampleAssembler(Support.Declared);
+        assembler.SetDeclared("gsx.boarding", 5, Support.T0);
         SimSample? done = null;
         foreach (var v in SimVariables.All.Where(v => v is { Unit: not null, Optional: false }))
             done = assembler.Set(v.Field, 0, Support.T0);
-        Assert.Equal(((int?)5, (int?)null), (done!.GsxBoardingState, done.GsxRefuelState));
+        Assert.Equal(((int?)5, (int?)null), (done!.Whole("gsx.boarding"), done.Whole("gsx.refuel")));
     }
 
 }

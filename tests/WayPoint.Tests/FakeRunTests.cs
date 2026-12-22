@@ -661,6 +661,13 @@ public sealed class WiringTests : IDisposable
         Only(@"xml\.fetcher\.php|dispatch\.simbrief\.com/", "SimBriefAddress.cs", "ShellUrlOpener.cs");
         // Nothing is written into the sim. Package files are read in one file, never written.
         Only(@"SetDataOnSimObject|TransmitClientEvent|SetInputEvent|SetClientData|WriteClientData|MapClientEventToSimEvent|SetInputGroup|SetSystemState");
+        // X8: one file speaks to it, by these calls alone, and nothing runs calculator code or reaches a module that could.
+        Only(@"Microsoft\.FlightSimulator", "SimConnectLink.cs");
+        Only(@"(?i)calculator_?code|ClientDataDefinition|ClientDataName|RequestClientData|ExecuteAction");
+        Assert.Equal(["AddToDataDefinition", "Dispose", "GetLastSentPacketID", "ReceiveMessage", "RegisterDataDefineStruct", "RequestDataOnSimObject", "RequestSystemState", "SubscribeToSystemEvent"],
+            Regex.Matches(Sources().Single(s => s.Name == "SimConnectLink.cs").Text, @"\bsim\.(\w+)(?=[(<])").Select(m => m.Groups[1].Value).Distinct().Order(StringComparer.Ordinal));
+        // The plugins are among what is looked at.
+        Assert.Contains(Sources(), s => s.Text.Contains("namespace WayPoint.Plugins.Aircraft;"));
         Only(@"UserCfg|InstalledPackagesPath|SimObjects|livery\.cfg|aircraft\.cfg", "PackageScan.cs", "Services.cs");
         Assert.DoesNotMatch(@"File\.(Write|Append|Create|Delete|Move|Copy)|FileMode\.(Create|Append|Truncate|OpenOrCreate)|FileAccess\.(Write|ReadWrite)|Directory\.(Create|Delete|Move)",
             Sources().Single(s => s.Name == "PackageScan.cs").Text);

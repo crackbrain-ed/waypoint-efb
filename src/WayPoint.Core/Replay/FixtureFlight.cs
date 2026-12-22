@@ -16,18 +16,20 @@ public sealed class FixtureFlight
     [
         "lat", "lon", "altitudeFt", "pressureAltitudeFt", "heightAboveGroundFt", "indicatedSpeedKt", "groundSpeedKt",
         "verticalSpeedFpm", "headingMagneticDeg", "windFromDeg", "windSpeedKt", "fuelKg", "touchdownVelocityFps", "touchdownPitchDeg", "touchdownBankDeg",
-        "temperatureC", "visibilityM", "seaLevelPressureHpa", "gsxRefuel", "gsxBoarding", "gsxBoarded", "any2gsxPort",
-        "peakG", "flapsIndex", "simRate", "localiser", "glideSlope", "mach", "flapPositions", "gsxCargo",
+        "temperatureC", "visibilityM", "seaLevelPressureHpa",
+        "peakG", "flapsIndex", "simRate", "localiser", "glideSlope", "mach", "flapPositions",
     ];
 
     private static readonly string[] Booleans = ["onGround", "parkingBrake", "gearDown", "slew", "hasGlideSlope", "autopilot"];
 
     private readonly List<Line> _lines;
+    /// <summary>The plugins' variables a flight can hold: the field, and the key of the variable it is.</summary>
+    private readonly IReadOnlyDictionary<string, string> _own;
     private readonly Dictionary<string, List<(int T, object? Value)>> _fields = [];
 
-    private FixtureFlight(string name, DateTimeOffset startUtc, string sim, List<Line> lines)
+    private FixtureFlight(string name, DateTimeOffset startUtc, string sim, List<Line> lines, IReadOnlyDictionary<string, string> own)
     {
-        (Name, StartUtc, SimName, _lines) = (name, startUtc, sim, lines);
+        (Name, StartUtc, SimName, _lines, _own) = (name, startUtc, sim, lines, own);
         foreach (var line in lines.Where(l => l.Type == "state"))
         foreach (var (key, value) in line.State!)
         {
@@ -43,8 +45,10 @@ public sealed class FixtureFlight
 
     private sealed record Line(int T, string Type, bool Flag = false, uint Flags = 0, int Seconds = 0, Dictionary<string, object?>? State = null);
 
-    public static FixtureFlight Parse(TextReader reader)
+    /// <param name="declared">The plugins' variables: each says which field of the file is its own.</param>
+    public static FixtureFlight Parse(TextReader reader, IReadOnlyList<DeclaredVariable> declared)
     {
+        var own = declared.Where(v => v.Variable.FixtureField is not null).ToDictionary(v => v.Variable.FixtureField!, v => v.Key);
         (string Name, DateTimeOffset Start, string Sim)? header = null;
         var lines = new List<Line>();
         var number = 0;
@@ -91,7 +95,7 @@ public sealed class FixtureFlight
                         line = new(t, type, Seconds: Take(fields, "seconds").GetInt32());
                         break;
                     case "state":
-                        line = new(t, type, State: fields.ToDictionary(f => f.Key, f => Value(f.Key, f.Value)));
+                        line = new(t, type, State: fields.ToDictionary(f => f.Key, f => Value(f.Key, f.Value, own)));
                         fields.Clear();
                         break;
                     default:
@@ -106,7 +110,7 @@ public sealed class FixtureFlight
             }
         }
         if (header is not { } h) throw new FixtureFormatException(number, "no header");
-        return new FixtureFlight(h.Name, h.Start, h.Sim, lines);
+        return new FixtureFlight(h.Name, h.Start, h.Sim, lines, own);
     }
 
     private static JsonElement Take(Dictionary<string, JsonElement> fields, string name) =>
@@ -117,9 +121,9 @@ public sealed class FixtureFlight
         if (fields.Count > 0) throw new FormatException($"unknown field '{fields.Keys.First()}'");
     }
 
-    private static object? Value(string key, JsonElement value)
+    private static object? Value(string key, JsonElement value, IReadOnlyDictionary<string, string> own)
     {
-        if (!Numbers.Contains(key) && !Booleans.Contains(key) && key is not ("aircraft" or "engines" or "atcModel" or "atcType" or "atcId" or "atcAirline" or "atcFlightNumber"))
+        if (!Numbers.Contains(key) && !own.ContainsKey(key) && !Booleans.Contains(key) && key is not ("aircraft" or "engines" or "atcModel" or "atcType" or "atcId" or "atcAirline" or "atcFlightNumber"))
             throw new FormatException($"unknown field '{key}'");
         if (value.ValueKind == JsonValueKind.Null) return null;
         if (key is "aircraft" or "atcModel" or "atcType" or "atcId" or "atcAirline" or "atcFlightNumber") return value.GetString();
@@ -173,12 +177,8 @@ public sealed class FixtureFlight
             SeaLevelPressureHpa = Interpolate("seaLevelPressureHpa", t),
             OnGround = Step("onGround", t) as bool?,
             ParkingBrakeSet = Step("parkingBrake", t) is true ? true : null,
+            Declared = _own.Select(o => (o.Value, Read: Step(o.Key, t) as double?)).Where(o => o.Read is not null).ToDictionary(o => o.Value, o => o.Read!.Value),
             // Stepped: the sim holds them until the next contact.
-            GsxRefuelState = (int?)(Step("gsxRefuel", t) as double?),
-            GsxBoardingState = (int?)(Step("gsxBoarding", t) as double?),
-            GsxBoarded = (int?)(Step("gsxBoarded", t) as double?),
-            Any2GsxPort = (int?)(Step("any2gsxPort", t) as double?),
-            GsxCargoPercent = (int?)(Step("gsxCargo", t) as double?),
             TouchdownVelocityFps = Step("touchdownVelocityFps", t) as double?,
             TouchdownPitchDeg = Step("touchdownPitchDeg", t) as double?,
             TouchdownBankDeg = Step("touchdownBankDeg", t) as double?,
