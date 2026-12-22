@@ -19,6 +19,7 @@ export const WINDOW_ROUTES = [
   '/api/sessions/{site}/sign-in',
   '/api/apps/browse',
   '/api/backup/folder',
+  '/api/tablet/folder',
   '/api/reset',
 ];
 

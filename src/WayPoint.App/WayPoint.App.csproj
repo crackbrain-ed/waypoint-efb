@@ -110,7 +110,7 @@
     <Copy SourceFiles="@(WebDist)" DestinationFiles="@(WebDist->'$(OutDir)wwwroot\%(RecursiveDir)%(Filename)%(Extension)')" />
   </Target>
 
-  <!-- The small app for the MSFS tablet: made by tablet/build.mjs with the page's own bundler, beside the program in tablet-package. -->
+  <!-- The small app for the MSFS tablet and the panel for the sim's toolbar: made by tablet/build.mjs with the page's own bundler, beside the program in tablet-package. -->
   <PropertyGroup>
     <TabletDir>$(MSBuildThisFileDirectory)..\..\tablet\</TabletDir>
     <TabletMade>$(MSBuildThisFileDirectory)$(BaseIntermediateOutputPath)tablet-package</TabletMade>
@@ -120,7 +120,7 @@
     <TabletSource Include="$(TabletDir)**\*;$(MSBuildThisFileDirectory)..\..\Directory.Build.props;$(WebDir)package-lock.json" />
   </ItemGroup>
 
-  <Target Name="BuildTabletPackage" DependsOnTargets="NpmCi" BeforeTargets="BeforeBuild" Inputs="@(TabletSource)" Outputs="$(TabletMade)\waypoint-efb-tablet\manifest.json">
+  <Target Name="BuildTabletPackage" DependsOnTargets="NpmCi" BeforeTargets="BeforeBuild" Inputs="@(TabletSource)" Outputs="$(TabletMade)\waypoint-efb-tablet\manifest.json;$(TabletMade)\waypoint-toolbar\manifest.json">
     <Exec Command="&quot;$(NodeDir)\node.exe&quot; &quot;$(TabletDir)build.mjs&quot; &quot;$(TabletMade)&quot; $(FileVersion)" />
   </Target>
 

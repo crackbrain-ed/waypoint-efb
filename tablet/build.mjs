@@ -1,5 +1,6 @@
-// node build.mjs <folder> <version>: makes the package for the sim's Community folder, <folder>/waypoint-efb-tablet, with
-// exactly the files that package-files.json names. The bundler is the page's own, from src/web/node_modules.
+// node build.mjs <folder> <version>: makes the packages for the sim's Community folder, <folder>/waypoint-efb-tablet and
+// <folder>/waypoint-toolbar, with exactly the files that package-files.json names. The bundler is the page's own, from src/web/node_modules.
+import { createHash } from 'node:crypto';
 import { copyFileSync, mkdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { dirname, join } from 'node:path';
@@ -8,8 +9,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 const here = (path) => fileURLToPath(new URL(path, import.meta.url));
 const { build, parseSync } = await import(pathToFileURL(createRequire(here('../src/web/package.json')).resolve('vite')).href);
 
-export const FOLDER = 'waypoint-efb-tablet';
-const APP = 'html_ui/efb_ui/efb_apps/WayPointApp';
+const APP = 'html_ui/efb_ui/efb_apps/WayPointApp', PANEL = 'html_ui/InGamePanels/WayPoint/WayPointPanel';
 const WAYPOINT = 'http://127.0.0.1:9317';
 
 /** The parts of the tablet's library the app needs. The rest talks to the sim (settings, controls, timers) and stays out. */
@@ -36,8 +36,16 @@ export function needed(library) {
   }, `${parts.join('\n')}\nexport { ${NEEDED.join(', ')} };`);
 }
 
-/** The app's script. The address is the program's own; only a test gives another. */
-export async function script(waypoint = WAYPOINT) {
+/** The panel's definition as the sim's own tool made it: only that one file. See panel/README.md. */
+const SPB = 'f877adb7ac8fee57f68d586b021da733be198e40ef378f8f29ef826ada79af4a';
+export function definition(file = here('panel/waypoint-toolbar.spb')) {
+  const bytes = readFileSync(file);
+  if (createHash('sha256').update(bytes).digest('hex') !== SPB) throw new Error('waypoint-toolbar.spb is not the file that was looked at in the sim.');
+  return bytes;
+}
+
+/** The app's script, or the panel's. The address is the program's own; only a test gives another. */
+export async function script(waypoint = WAYPOINT, of = 'app/WayPointApp.js') {
   const library = here('vendor/efb-api/dist/index.js');
   const { output } = await build({
     root: here('.'), configFile: false, envDir: false, publicDir: false, logLevel: 'warn',
@@ -47,7 +55,7 @@ export async function script(waypoint = WAYPOINT) {
     build: {
       write: false, target: 'es2017', minify: false, modulePreload: false,
       rolldownOptions: {
-        input: here('app/WayPointApp.js'), external: ['@microsoft/msfs-sdk'],
+        input: here(of), external: ['@microsoft/msfs-sdk'],
         output: { format: 'iife', globals: { '@microsoft/msfs-sdk': 'msfssdk' } },
       },
     },
@@ -55,14 +63,32 @@ export async function script(waypoint = WAYPOINT) {
   return output[0].code;
 }
 
-export async function buildPackage(to, version, waypoint = WAYPOINT) {
-  const root = join(to, FOLDER), at = (name) => join(root, name);
-  const made = {
+/** Both packages: what each file is made from. */
+const PACKAGES = (waypoint) => ({
+  'waypoint-efb-tablet': {
     [`${APP}/WayPointApp.js`]: async (file) => writeFileSync(file, await script(waypoint)),
     [`${APP}/WayPointApp.css`]: (file) => copyFileSync(here('app/WayPointApp.css'), file),
     [`${APP}/Assets/app-icon.svg`]: (file) => copyFileSync(here('app/app-icon.svg'), file),
-  };
-  const { files } = JSON.parse(readFileSync(here('package-files.json'), 'utf8')).packages.find((p) => p.folder === FOLDER);
+  },
+  'waypoint-toolbar': {
+    'InGamePanels/waypoint-toolbar.spb': (file) => writeFileSync(file, definition()),
+    [`${PANEL}.html`]: (file) => copyFileSync(here('panel/WayPointPanel.html'), file),
+    [`${PANEL}.css`]: (file) => copyFileSync(here('panel/WayPointPanel.css'), file),
+    [`${PANEL}.js`]: async (file) => writeFileSync(file, await script(waypoint, 'panel/WayPointPanel.js')),
+    'html_ui/icons/toolbar/ICON_TOOLBAR_WAYPOINT.svg': (file) => copyFileSync(here('panel/ICON_TOOLBAR_WAYPOINT.svg'), file),
+  },
+});
+
+/** Makes both, and gives their folders. */
+export async function buildPackages(to, version, waypoint = WAYPOINT) {
+  const roots = [];
+  for (const [folder, made] of Object.entries(PACKAGES(waypoint))) roots.push(await buildPackage(join(to, folder), folder, made, version));
+  return roots;
+}
+
+async function buildPackage(root, folder, made, version) {
+  const at = (name) => join(root, name);
+  const { files } = JSON.parse(readFileSync(here('package-files.json'), 'utf8')).packages.find((p) => p.folder === folder);
   const names = Object.keys(made);
   if ([...files].sort().join() !== ['manifest.json', 'layout.json', ...names].sort().join()) throw new Error(`package-files.json names other files than this build makes: ${files}`);
 
@@ -87,5 +113,5 @@ export async function buildPackage(to, version, waypoint = WAYPOINT) {
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   const [to, version] = process.argv.slice(2);
   if (!/^\d+(\.\d+){3}$/.test(version ?? '')) throw new Error('Usage: node build.mjs <folder> <version and build, such as 1.2.3.4>');
-  console.log(await buildPackage(to, version));
+  for (const root of await buildPackages(to, version)) console.log(root);
 }

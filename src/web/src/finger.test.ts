@@ -12,6 +12,7 @@ function framed(body: string) {
   const told: unknown[][] = [];
   Object.defineProperty(dom.window, 'parent', { value: { postMessage: (...all: unknown[]) => { told.push(all); } } });
   tellFields(dom.window as never);
+  assert.deepEqual(told.splice(0), [['nofield', '*']], 'its first word, as it loads');
   const at = (selector: string) => dom.window.document.querySelector<HTMLInputElement>(selector)!;
   return { told, at, window: dom.window, words: () => told.map(([word]) => word), settle: () => new Promise((ok) => setTimeout(ok)) };
 }

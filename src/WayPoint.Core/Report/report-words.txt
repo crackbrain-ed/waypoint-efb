@@ -770,6 +770,7 @@ remembered
 reminder
 remove
 removed
+removes
 rename
 renamed
 reopen
