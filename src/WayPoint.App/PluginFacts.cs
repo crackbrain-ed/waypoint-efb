@@ -18,7 +18,9 @@ internal sealed class PluginFacts(SetupService setup, Func<IReadOnlyDictionary<s
         if (setting.Saved is not { } name || !PluginNames.May(plugin, name)) return null;
         var save = RouteOf(plugin, setting.SavedBy, routes) ?? new(PluginCatalogue.SettingsRoute, "value") { With = ImmutableDictionary<string, string>.Empty.Add("key", setting.Key) };
         if (setting.Kind != SettingKind.Secret) return new(setup.Settings.Of(plugin).Shown(setting), save);
-        // The key itself never comes this way: only that there is one, and its last four.
+        // The key itself never comes this way: only that there is one.
+        if (!setting.ShowsEnding) return new(setup.HasKey(plugin) ? true : null, save) { Remove = RouteOf(plugin, setting.RemovedBy, routes) ?? (setup.HasKey(plugin) ? save with { Field = null } : null) };
+        // Of the one that shows it, its last four too.
         var account = setup.RealWorld?.Invoke();
         return new(account is { HasKey: true } ? true : null, save) { Remove = RouteOf(plugin, setting.RemovedBy, routes), Ending = account is { HasKey: true } ? account.Last4 : null };
     }

@@ -259,8 +259,9 @@ public sealed record Services(
         var windows = new OwnWindows(o.Sim, presses, id => installed?.Executable(id));
         var own = PagesOf(gated, () => plugins, airframes, log);
         var pc = PluginPc.Local(finder, ProcessWatch.Runs, log);
+        var keys = new SecretSlots(o.DataFolder, new DpapiProtector(), log);
         plugins = PluginRegistry.Start(WayPoint.Plugins.BuiltIn.All, log, HostParts(loopback, pc,
-            PluginOutside.Through(PluginOutside.ClientOf(calls), calls.Sites, version), own, pipe, windows), scenarios: ways);
+            PluginOutside.Through(PluginOutside.ClientOf(calls), calls.Sites, version).WithKeys(m => keys.OfAirline(plugins, m)), own, pipe, windows), scenarios: ways);
         var flights = new RealHttp(PluginOutside.ClientOf(calls), version, log: log);
         var programs = plugins.Programs;
         var processes = new ProcessWatch(programs.ProcessName);

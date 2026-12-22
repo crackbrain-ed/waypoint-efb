@@ -1,6 +1,7 @@
 using System.Security.Cryptography;
 using System.Text;
 using WayPoint.Core.Plans;
+using WayPoint.Core.Plugins;
 using WayPoint.Core.Plugins.Contracts;
 using WayPoint.Core.Setup;
 
@@ -397,6 +398,30 @@ public sealed class SetupService
     /// <summary>One setting of a plugin, as its page sent it. Refused as <paramref name="bad"/> when it is not what the plugin declares.</summary>
     internal Task<SetupResult> SaveAsync(PluginManifest? plugin, PluginSetting? setting, object? value, string? shown, SetupResult bad = SetupResult.BadValue) =>
         setting is null || Settings.Of(plugin).With(setting, value) is null ? Task.FromResult(bad) : FromPage(shown, s => s.Of(plugin).With(setting, value)!);
+
+    /// <summary>Where each plugin's secret is kept; without it none can be saved.</summary>
+    internal Func<PluginManifest, ISecretSlot?>? Keys { get; set; }
+
+    /// <summary>A secret of this plugin is saved. What it is, is told to nobody.</summary>
+    internal bool HasKey(PluginManifest plugin) => Keys?.Invoke(plugin)?.Load() is not null;
+
+    /// <summary>Saves a plugin's secret, or takes it away with null. It is in no setting and no view: the version stays.</summary>
+    internal async Task<SetupResult> KeyAsync(PluginManifest plugin, PluginSetting setting, string? key, string? shown)
+    {
+        // The one with an ending is the real flights': it is saved and taken away by the routes that also count.
+        if (setting is not { Kind: SettingKind.Secret, ShowsEnding: false } || Keys?.Invoke(plugin) is not { } slot) return SetupResult.BadValue;
+        var typed = SecretKey.Parse(key);
+        if (key is not null && (typed is null || !SettingCheck.Fits(plugin, setting, key))) return SetupResult.BadValue;
+        await _writing.WaitAsync();
+        try
+        {
+            if (shown != _held.Version) return SetupResult.SetupChanged;
+            if (!(typed is null ? slot.Remove() : slot.Save(typed))) return SetupResult.Unavailable;
+        }
+        finally { _writing.Release(); }
+        Changed();
+        return SetupResult.Ok;
+    }
 
     /// <summary>The plugin's switch for this use. One that stands under another does nothing without it, and keeps its value while that is off.</summary>
     internal Task<SetupResult> SwitchAsync(PluginManifest? plugin, SettingUse use, bool on, string? shown) =>

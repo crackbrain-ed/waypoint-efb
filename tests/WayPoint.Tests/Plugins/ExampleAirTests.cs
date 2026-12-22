@@ -51,7 +51,7 @@ public sealed class ExampleAirTests
             var pages = new PluginPages(Windows, () => registry) { PilotsHost = _ => "airline.example" };
             Func<IPlugin>[] all = [() => new ExampleAir()];
             registry = Plugins = Registries.Start(all, Log.Enqueue, Services.HostParts(new FixtureLoopback("none", () => TimeSpan.Zero), PluginPc.Invented("none", _ => null),
-                PluginOutside.Through(new HttpClient(Outside), new(all.Select(p => p().Manifest)), "1.2"), pages), scenarios: Registries.With(airline: "exampleair"));
+                PluginOutside.Through(new HttpClient(Outside), new(all.Select(p => p().Manifest)), "1.2").WithKeys(_ => SecretKey.Parse(AirlineKeyTests.Token)), pages), scenarios: Registries.With(airline: "exampleair"));
             Lists = new(Windows, TimeProvider.System, at => pages.Airline(at.Start), Log.Enqueue, () => new(2020, 1, 2, 8, 0, 0, TimeSpan.Zero));
             Events = new(Windows, TimeProvider.System, at => pages.Airline(at.Start), Log.Enqueue, network: network ?? (() => ["Example Net"]));
         }

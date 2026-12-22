@@ -159,7 +159,7 @@ public sealed class OutsideSiteTests : IDisposable
         Assert.Equal("an answer", text);
         Assert.Equal(["GET https://api.one.example/a?b=c wayPoint/1.0.0"], server.Asked);
         // An address and how long, and no more: nothing that names a method or a header, or that changes a gap or a count.
-        Assert.Equal([nameof(IOutsideClient.GetAsync), nameof(IOutsideClient.ReplyAsync), "get_CalledAs"], typeof(IOutsideClient).GetMethods().Select(m => m.Name));
+        Assert.Equal([nameof(IOutsideClient.GetAsync), nameof(IOutsideClient.GetWithKeyAsync), nameof(IOutsideClient.ReplyAsync), "get_CalledAs"], typeof(IOutsideClient).GetMethods().Select(m => m.Name));
         Assert.All(typeof(IOutsideClient).GetMethods().SelectMany(m => m.GetParameters()), p => Assert.Contains(p.ParameterType, new[] { typeof(string), typeof(CancellationToken), typeof(TimeSpan?) }));
         Assert.Equal("wayPoint-1.0.0", client.CalledAs);
         // On a fake run nothing is asked.

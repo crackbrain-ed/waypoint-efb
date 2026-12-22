@@ -24,6 +24,12 @@ public sealed class SecretSlots(string folder, IProtector protector, Action<stri
     /// <summary>The folder of the data folder with one file for each. A reset takes it away whole.</summary>
     public const string Folder = "keys";
 
+    /// <summary>
+    /// The key the questions of this plugin may carry: an airline's alone. The real flights are asked by a client of their own, which counts
+    /// what each question costs, and no other kind of plugin has a key put on what it asks.
+    /// </summary>
+    public SecretKey? OfAirline(PluginRegistry? plugins, PluginManifest plugin) => plugins?.Programs.Fills<IAirline>(plugin.Id) == true ? For(plugin)?.Load() : null;
+
     /// <summary>The slot of the secret this plugin declares; null when it declares none, may not have one or its name is not its own.</summary>
     public ISecretSlot? For(PluginManifest plugin)
     {

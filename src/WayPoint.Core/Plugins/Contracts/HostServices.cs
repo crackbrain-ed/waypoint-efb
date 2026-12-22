@@ -30,6 +30,12 @@ public interface IOutsideClient : IHostService
     /// <param name="address">On a host of one of <see cref="PluginManifest.Sites"/>. No redirect is followed.</param>
     Task<Answer<string>> GetAsync(string address, CancellationToken ct);
 
+    /// <summary>
+    /// The same with the pilot's saved key, for an airline that declares one: wayPoint puts it on the request, on a declared host of this
+    /// very plugin alone, and the plugin never sees it. "Can't tell" while none is saved, and then nothing is asked.
+    /// </summary>
+    Task<Answer<string>> GetWithKeyAsync(string address, CancellationToken ct) => Answer.NoneAsync<string>();
+
     /// <summary>The same, for a service that says in a 400 what it does not know: that answer is given too, with its text.</summary>
     /// <param name="within">For a long answer, up to twice the usual time, and never longer than the site declares. Null for the usual.</param>
     async Task<Answer<OutsideReply>> ReplyAsync(string address, CancellationToken ct, TimeSpan? within = null)
