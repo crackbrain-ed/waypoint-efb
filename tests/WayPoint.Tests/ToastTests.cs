@@ -39,7 +39,10 @@ public class ToastTests
 
     private static Snapshot Quiet() => Connect(a => a["state"] = "seen");
 
-    private static Snapshot Done(double? rate = 182.4) => Connect(a => a["state"] = "seen", f =>
+    // What the tracker is called is not sent to the page either.
+    private static Snapshot Done(double? rate = 182.4) => Arrived(rate) is var shown ? shown with { Flight = shown.Flight! with { TrackedIn = "Pegasus" } } : null!;
+
+    private static Snapshot Arrived(double? rate) => Connect(a => a["state"] = "seen", f =>
     {
         f["asks"]!.AsArray().Add(new JsonObject
         {

@@ -61,7 +61,7 @@ public sealed class PinnedFlightFileTests
         Assert.True(ReportKeeperFile.For(Support.BuiltIns(), folder.Path, _ => { })!.Save(new(Marker, "WPT101", true)));
         // The parts of the setup as the reset knows them, a folder with a file in it, and what is kept beside them.
         string[] parts = [.. FolderReset.SettingsParts.Select(p => Path.HasExtension(p) ? p : $"{p}/one/marked"), OutsideCalls.FileName, "vatsim-events.json", "aircraft.json",
-            ProfileShelf.FileName, SavedAirframesFile.FileName, AirlineAirportFile.FileName, JumpseatPressFile.FileName, "settings.unreadable.json", "pegasus-report.json",
+            "simbrief-profiles.json", "simbrief-airframes.json", AirlineAirportFile.FileName, JumpseatPressFile.FileName, "settings.unreadable.json", "pegasus-report.json",
             "wallpapers/one.jpg", "wallpapers/one.thumb.jpg", "logs/waypoint.log", "logs/waypoint.log.old",
             // The example flights' own folder stands in the data folder itself.
             "replay/settings.json", FolderReset.Marker];

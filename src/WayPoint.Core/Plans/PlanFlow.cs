@@ -21,17 +21,18 @@ public static class AskIds
 
     public static bool OnStand(string id) => id is "completePegasus" or "disconnect";
 
-    /// <summary>The program a start ask is for; null for every other ask.</summary>
-    public static string? Starts(AskId id) => id switch
+    /// <summary>The ask to start one program of a flight.</summary>
+    public static bool Starts(AskId id) => id is AskId.StartActiveSky or AskId.StartMsfs or AskId.StartVpilot or AskId.StartPegasusApp;
+
+    /// <summary>Which of them is this program's, by what it is on a flight. Null for one that is none of it: it is asked for with the rest alone.</summary>
+    public static AskId? Start(KnownProgram? program) => program switch
     {
-        AskId.StartActiveSky => Tools.ActiveSky,
-        AskId.StartMsfs => ProgramList.Sim,
-        AskId.StartVpilot => Tools.VPilot,
-        AskId.StartPegasusApp => Tools.Pegasus,
+        { Id: ProgramList.Sim } => AskId.StartMsfs,
+        { IsClient: true } => AskId.StartVpilot,
+        { Tracks: true } => AskId.StartPegasusApp,
+        { GivesWeather: true } => AskId.StartActiveSky,
         _ => null,
     };
-
-    public static AskId Start(string tool) => Enum.GetValues<AskId>().First(id => Starts(id) == tool);
 
     /// <summary>The ask a step in the tracker's window answers; null for every other ask and every step on the way.</summary>
     public static TrackerStep? TrackerAsk(AskId id) => id switch

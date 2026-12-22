@@ -36,7 +36,7 @@ public sealed class ForecastAndChartsTests
         PlanView View(PluginRegistry? registry)
         {
             const string id = "0123456789abcdef0123";
-            var flow = new PlanFlow(id, new(WayPoint.Core.Setup.Tools.SimBriefOffline, "XEXA", "XEXB", Support.At(0)), [], plugins: registry);
+            var flow = new PlanFlow(id, new(Tools.SimBriefOffline, "XEXA", "XEXB", Support.At(0)), [], plugins: registry);
             flow.Read(WayPoint.Tests.Plans.Read("matching.json", SimBriefAddress.StaticId(id)), Support.At(40));
             for (var i = 0; i < 5; i++) _ = flow.Plan;
             return flow.Plan!;

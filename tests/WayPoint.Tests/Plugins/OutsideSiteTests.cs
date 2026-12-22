@@ -77,7 +77,7 @@ public sealed class OutsideSiteTests : IDisposable
         ], said);
         // The names the core still asks by.
         Assert.Equal((OutsideSite.SimBrief, OutsideSite.VatsimEvents, OutsideSite.VamsysBooking, OutsideSite.VamsysJumpseat),
-            (SimBriefPlugged.Over(PluginOutside.Nothing).Site, SignInSites.NetworkEvents, "VamsysBooking", "VamsysJumpseat"));
+            (SimBriefPlugged.Over(PluginOutside.Nothing).Site, "VatsimEvents", "VamsysBooking", "VamsysJumpseat"));
         Assert.Equal((RealWorldBudget.FreePerDay, NetworkPace.Round), (OutsideLimits.Of(OutsideSite.AdsbLol).PerDay, OutsideLimits.Of(OutsideSite.VatsimFeed).Gap));
         Assert.Equal(OutsideSite.RealWeather, OutsideLimits.Of(new Uri("https://aviationweather.gov/")));
         Assert.Equal(OutsideSite.VatsimEvents, OutsideLimits.Of(new Uri("https://my.vatsim.net/")));
@@ -141,7 +141,7 @@ public sealed class OutsideSiteTests : IDisposable
         using var http = new HttpClient(new OutsideHandler(calls, _clock, server));
         var plans = SimBriefPlugged.Over(http, sites: calls.Sites);
         Assert.IsType<PlanAnswer.NoAnswer>(await plans.ReadLatestAsync(WayPoint.Core.Setup.PlannerId.Parse("example-pilot")!, default));
-        var shelf = new WayPoint.Core.Aircraft.ProfileShelf(plans, _folder.Path, _clock, _ => { }, calls, plans.Site);
+        var shelf = new WayPoint.Core.Aircraft.ProfileShelf(plans, _folder.Path, "simbrief", _clock, _ => { }, calls, plans.Site);
         Assert.Equal((false, words), ((await shelf.ReadAsync(default)).Answered, (await shelf.ReadAsync(default)).Held?.Words));
         Assert.Empty(server.Asked);
         // The others go on.

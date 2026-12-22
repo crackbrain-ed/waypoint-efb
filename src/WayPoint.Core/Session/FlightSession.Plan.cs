@@ -71,7 +71,7 @@ public sealed partial class FlightSession
         _plan = NewFlow(flight, start, flight.State.Pick, flight.State.LastArrival);
         if (on.Network is { } network)
         {
-            _network = new NetworkFlow(flight.Id, FlightNetwork.Flown(_plugins, network));
+            _network = new NetworkFlow(flight.Id, FlightNetwork.Flown(_plugins, network), NameOf(on.Planner));
             // Before the read-back: a later change of the ID is then seen as one, even when the read-back failed.
             _network.Bind(Its(network).Member, false);
         }
@@ -122,7 +122,7 @@ public sealed partial class FlightSession
         // settings of now, which may know less of the loading tools: a flow that never raised it must not raise it later.
         var filingClosed = rows.Asks.Any(a => a.Id == "submitFiling" && a.ClosedAt is not null);
         var connectRaised = rows.Asks.Any(a => a.Id == "connect");
-        plan.Restore(record, held.Plan, events, kept.Any(r => r.Kind == "vatsimConnected") || (filingClosed && !connectRaised));
+        plan.Restore(record, held.Plan, events, kept.Any(NetworkFlow.IsConnection) || (filingClosed && !connectRaised));
         (flight.Plan, flight.External, flight.Checks, flight.Asks) = (record, rows.External, rows.Checks, rows.Asks);
         if (Network is { } network)
         {
@@ -306,11 +306,11 @@ public sealed partial class FlightSession
     }
 
     // The start asks are the run's, not the plan's: they work on a free flight too.
-    public CommandResult SkipAsk(string id, AskId ask, DateTimeOffset now) => ask == AskId.StartRest ? AnswerRest(id, done: false, now) : AskIds.Starts(ask) is { } tool
-        ? AnswerStart(id, tool, done: false, now) : Answer(id, ask, plan => plan.Skip(ask, now), now);
+    public CommandResult SkipAsk(string id, AskId ask, DateTimeOffset now) => ask == AskId.StartRest ? AnswerRest(id, done: false, now) : AskIds.Starts(ask)
+        ? AnswerStart(id, AskedFor(ask), done: false, now) : Answer(id, ask, plan => plan.Skip(ask, now), now);
 
-    public CommandResult DoneAsk(string id, AskId ask, DateTimeOffset now) => ask == AskId.StartRest ? AnswerRest(id, done: true, now) : AskIds.Starts(ask) is { } tool
-        ? AnswerStart(id, tool, done: true, now) : Answer(id, ask, plan => plan.Done(ask, now), now);
+    public CommandResult DoneAsk(string id, AskId ask, DateTimeOffset now) => ask == AskId.StartRest ? AnswerRest(id, done: true, now) : AskIds.Starts(ask)
+        ? AnswerStart(id, AskedFor(ask), done: true, now) : Answer(id, ask, plan => plan.Done(ask, now), now);
 
     private CommandResult Answer(string id, AskId ask, Func<PlanFlow, (CommandResult, PlanEffects)> answer, DateTimeOffset now)
     {
@@ -369,8 +369,8 @@ public sealed partial class FlightSession
         List<ToolStateView> states = _programs.All.Where(t => s.Tools.GetValueOrDefault(t))
             .Select(t => new ToolStateView(t, ToolWord(t)))
             .ToList();
-        if (s.SimBrief is not null)
-            states.Add(new("simbrief", Plan is not { } plan ? "noPlan"
+        if (PlannerId is { } planner && !Lacks(planner))
+            states.Add(new(planner, _programs.Declared(planner) is null ? "cantTell" : Plan is not { } plan ? "noPlan"
                 : plan.Plan is not null ? "planRead" : plan.ReadView.State == "failed" ? "cantTell" : "noPlan"));
         return states;
     }
@@ -392,6 +392,7 @@ public sealed partial class FlightSession
             PlanRead = flight is { Status: FlightStatus.Open, Active: false } ? read : read with { Status = null },
             Place = place, Asks = asks, Checks = flight.Checks.Count > 0 ? Stored(flight.Checks) : LiveChecks(plan, flight, now), Loading = plan.Loading(),
             Network = NetworkViewOf(flight, plan, now),
+            TrackedIn = TrackerName,
             OfPlugins = flight.Status == FlightStatus.Open ? plan.OfTracker(asks) : null,
         };
     }

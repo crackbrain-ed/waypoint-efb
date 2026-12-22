@@ -107,6 +107,10 @@ public sealed class PluginRegistry
     /// <summary>What a flying network said of itself at the start; null when it said nothing, or is not in use.</summary>
     public FlyingNetworkFacts? FactsOf(PluginEntry network) => network.Failed is null ? _networks.GetValueOrDefault(network) : null;
 
+    /// <summary>Where a flying network's events are counted: a site of its own, or none.</summary>
+    public string? EventsSiteOf(string network) =>
+        Find(network) is { } entry && FactsOf(entry)?.EventsSite is { } site && entry.Manifest!.Sites.Any(s => s.Key == site) ? site : null;
+
     private readonly Dictionary<PluginEntry, PlanSourceFacts> _planners = [];
 
     /// <summary>What a plan source said of itself at the start; null when it said nothing, or is not in use.</summary>

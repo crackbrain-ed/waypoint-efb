@@ -37,7 +37,7 @@ public sealed class FolderReset(string folder) : IDataReset
     public static readonly IReadOnlyList<string> SettingsParts =
     [
         "settings.json", "settings.unreadable.json", "fr24.dat", "pin.dat", "devices.dat", "window.json",
-        "wallpapers", Plugins.SecretSlots.Folder, "window-profile", "app-profile", Aircraft.ProfileShelf.FileName, Aircraft.SavedAirframesFile.FileName, Booking.AirlineAirportFile.FileName,
+        "wallpapers", Plugins.SecretSlots.Folder, "window-profile", "app-profile", "simbrief-profiles.json", "simbrief-airframes.json", Booking.AirlineAirportFile.FileName,
         Booking.JumpseatPressFile.FileName,
     ];
 
@@ -101,13 +101,17 @@ public sealed class FolderReset(string folder) : IDataReset
         return done;
     }
 
+    /// <summary>What a planner's list and page left here is the setup's, whichever planner it is.</summary>
+    private List<string> OfPlanners() => Directory.EnumerateFiles(folder).Select(Path.GetFileName).OfType<string>()
+        .Where(n => n.EndsWith(Aircraft.ProfileShelf.FileEnd, StringComparison.Ordinal) || n.EndsWith(Aircraft.SavedAirframesFile.FileEnd, StringComparison.Ordinal)).ToList();
+
     public ResetDone Run(ResetKind kind)
     {
         var removed = new List<string>();
         var failed = new List<string>();
         if (!Directory.Exists(folder)) return new(kind, removed, failed);
         IEnumerable<string> parts = kind == ResetKind.Settings
-            ? SettingsParts
+            ? [.. SettingsParts, .. OfPlanners().Except(SettingsParts, StringComparer.OrdinalIgnoreCase)]
             : Directory.EnumerateFileSystemEntries(folder).Select(Path.GetFileName).OfType<string>()
                 .Where(n => !n.Equals(ReplayFolder, StringComparison.OrdinalIgnoreCase) && n != Marker).ToList();
         foreach (var name in parts)

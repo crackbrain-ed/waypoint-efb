@@ -59,9 +59,9 @@ public sealed class HistoryFixtureTests
     public void The_history_is_named_on_the_command_line_of_the_fake_source_only()
     {
         string[] fake = ["--sim", "fake", "--fixture", "f.jsonl"];
-        Assert.Equal("normal", AppOptions.Parse(fake).VatsimHistory);
+        Assert.Equal("normal", AppOptions.Parse(fake).NetworkHistory);
         foreach (var name in new[] { "normal", "empty", "refused", "slow", "wrong-shape", "very-long" })
-            Assert.Equal(name, AppOptions.Parse([.. fake, "--vatsim-history", name.ToUpperInvariant()]).VatsimHistory);
+            Assert.Equal(name, AppOptions.Parse([.. fake, "--vatsim-history", name.ToUpperInvariant()]).NetworkHistory);
         Assert.Contains("--vatsim-history is one of",
             Assert.Throws<OptionsException>(() => AppOptions.Parse([.. fake, "--vatsim-history", "other"])).Message);
         Assert.Contains("--sim fake", Assert.Throws<OptionsException>(() => AppOptions.Parse(["--vatsim-history", "empty"])).Message);

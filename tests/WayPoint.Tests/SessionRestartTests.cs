@@ -48,7 +48,7 @@ public sealed class SessionRestartTests : IDisposable
         using (var first = new Rig(_folder, Plans.Setup))
         {
             first.Connect();
-            Assert.Equal(CommandResult.Ok, first.Session.Start(Plans.Start(Core.Setup.Tools.SimBriefOffline), At(first.T)));
+            Assert.Equal(CommandResult.Ok, first.Session.Start(Plans.Start(Tools.SimBriefOffline), At(first.T)));
             first.Session.BeginStarts(At(first.T), TimeSpan.Zero);
             first.Parked();
             if (moved) first.Taxi();

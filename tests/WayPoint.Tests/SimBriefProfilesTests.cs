@@ -28,8 +28,8 @@ public sealed class SimBriefProfilesTests : IDisposable
 
     public void Dispose() => _folder.Dispose();
 
-    private ProfileShelf Shelf() => new(_source, _folder.Path, _clock, _log.Add);
-    private string Cache => Path.Combine(_folder.Path, ProfileShelf.FileName);
+    private ProfileShelf Shelf() => new(_source, _folder.Path, "simbrief", _clock, _log.Add);
+    private string Cache => Path.Combine(_folder.Path, "simbrief-profiles.json");
 
     private static IReadOnlyList<AirframeProfile> Example => SimBriefPlugged.Listed(File.ReadAllText(ExampleList)).GetAwaiter().GetResult().All!;
 
@@ -164,7 +164,7 @@ public sealed class SimBriefProfilesTests : IDisposable
         var file = new AircraftMemoryFile(_folder.Path, _log.Add);
         file.Update(Sent("X-EXMP", "XTWN", "10_1001"));
         await Shelf().ReadAsync(default);
-        new SavedAirframesFile(_folder.Path, _log.Add).Save("example-pilot", [new("9_9", "My twin")]);
+        new SavedAirframesFile(_folder.Path, "simbrief", _log.Add).Save("example-pilot", [new("9_9", "My twin")]);
         Assert.Empty(new FolderReset(_folder.Path).Run(ResetKind.Settings).Failed);
         Assert.Null(file.Load()!.ProfileFor("X-EXMP", "XTWN"));
         Assert.Equal("XTWN", file.Load()!.TypeByRegistration["X-EXMP"]);
@@ -174,13 +174,13 @@ public sealed class SimBriefProfilesTests : IDisposable
     [Fact]
     public void Saved_airframes_belong_to_one_pilot()
     {
-        var file = new SavedAirframesFile(_folder.Path, _log.Add);
+        var file = new SavedAirframesFile(_folder.Path, "simbrief", _log.Add);
         file.Save("example-pilot", [new("9_9", "My twin")]);
         Assert.Equal("9_9", Assert.Single(file.Load("example-pilot")).Value);
         Assert.Empty(file.Load("another-pilot"));
         Assert.Empty(file.Load(null));
         file.Save("example-pilot", []);
-        Assert.False(File.Exists(Path.Combine(_folder.Path, SavedAirframesFile.FileName)));
+        Assert.False(File.Exists(Path.Combine(_folder.Path, "simbrief-airframes.json")));
     }
 
     // In the program.
@@ -233,7 +233,7 @@ public sealed class SimBriefProfilesTests : IDisposable
             await host.Ok("/api/flights", Request("X-EXMP", null));
             // SimBrief's page lists the public ones among them.
             pages.Window.Airframes.AddRange([("10_1001", "Example Works Twin (MSFS) - Passenger"), ("77_7", "My own twin X-SAVD XTWN")]);
-            await host.Until(_ => File.Exists(Path.Combine(folder.Path, "replay", SavedAirframesFile.FileName)));
+            await host.Until(_ => File.Exists(Path.Combine(folder.Path, "replay", "simbrief-airframes.json")));
             var saved = Assert.Single((await Offered(host, "XTWN", "X-EXMP")).GetProperty("saved").EnumerateArray());
             Assert.Equal("77_7", saved.GetProperty("id").GetString());
         }
@@ -241,7 +241,7 @@ public sealed class SimBriefProfilesTests : IDisposable
         Assert.Single((await Offered(again, "XTWN", "X-EXMP")).GetProperty("saved").EnumerateArray());
         await again.Setup("simbrief", new { value = "another-pilot", from = "connections" });
         Assert.Empty((await Offered(again, "XTWN", "X-EXMP")).GetProperty("saved").EnumerateArray());
-        Assert.False(File.Exists(Path.Combine(folder.Path, "replay", SavedAirframesFile.FileName)));
+        Assert.False(File.Exists(Path.Combine(folder.Path, "replay", "simbrief-airframes.json")));
     }
 
     [Fact]

@@ -26,11 +26,11 @@ public sealed record AppOptions
     /// <summary>Which script starting the tools plays, on the fake source only.</summary>
     public string Starting { get; init; } = "all-start";
     /// <summary>Which script Pegasus plays, on the fake source only.</summary>
-    public string Pegasus { get; init; } = "example";
+    public string TrackerScript { get; init; } = "example";
     /// <summary>Which invented VATSIM history is served, on the fake source only.</summary>
-    public string VatsimHistory { get; init; } = "normal";
+    public string NetworkHistory { get; init; } = "normal";
     /// <summary>So many seconds after it first connected, the scripted client drops the connection; 0 for never. On the fake source only.</summary>
-    public double VPilotDrop { get; init; }
+    public double ClientDrop { get; init; }
     /// <summary>What VATSIM shows of the plan once connected again after that drop, on the fake source only.</summary>
     public string DropPlan { get; init; } = "kept";
     public static readonly IReadOnlyList<string> DropPlans = ["kept", "gone", "other", "unreadable"];
@@ -126,9 +126,9 @@ public sealed record AppOptions
             BookPage = values.GetValueOrDefault("book-page", "ok").ToLowerInvariant(),
             FilePage = values.GetValueOrDefault("file-page", "ok").ToLowerInvariant(),
             Starting = values.GetValueOrDefault("starting", "all-start").ToLowerInvariant(),
-            Pegasus = values.GetValueOrDefault("pegasus", "example").ToLowerInvariant(),
-            VatsimHistory = values.GetValueOrDefault("vatsim-history", "normal").ToLowerInvariant(),
-            VPilotDrop = Number(values, "vpilot-drop", 0, 0, 1e5),
+            TrackerScript = values.GetValueOrDefault("pegasus", "example").ToLowerInvariant(),
+            NetworkHistory = values.GetValueOrDefault("vatsim-history", "normal").ToLowerInvariant(),
+            ClientDrop = Number(values, "vpilot-drop", 0, 0, 1e5),
             DropPlan = values.GetValueOrDefault("drop-plan", "kept").ToLowerInvariant(),
             History = (int)Number(values, "history", 0, 0, 20),
             Logbook = values.GetValueOrDefault("logbook")?.ToLowerInvariant(),
@@ -171,13 +171,13 @@ public sealed record AppOptions
             throw new OptionsException($"--starting is one of {string.Join(", ", WayPoint.Core.Starting.StartingScript.Names)}, not '{options.Starting}'.");
         if (options.Sim != SimSourceKind.Replay && values.ContainsKey("pegasus"))
             throw new OptionsException("--pegasus goes with --sim fake only.");
-        if (!WayPoint.Core.Tracking.ScriptedTracker.Names.Contains(options.Pegasus))
-            throw new OptionsException($"--pegasus is one of {string.Join(", ", WayPoint.Core.Tracking.ScriptedTracker.Names)}, not '{options.Pegasus}'.");
+        if (!WayPoint.Core.Tracking.ScriptedTracker.Names.Contains(options.TrackerScript))
+            throw new OptionsException($"--pegasus is one of {string.Join(", ", WayPoint.Core.Tracking.ScriptedTracker.Names)}, not '{options.TrackerScript}'.");
         if (options.Sim != SimSourceKind.Replay && values.ContainsKey("vatsim-history"))
             throw new OptionsException("--vatsim-history goes with --sim fake only.");
         var histories = WayPoint.Core.Network.FixtureNetwork.Histories;
-        if (!histories.Contains(options.VatsimHistory))
-            throw new OptionsException($"--vatsim-history is one of {string.Join(", ", histories)}, not '{options.VatsimHistory}'.");
+        if (!histories.Contains(options.NetworkHistory))
+            throw new OptionsException($"--vatsim-history is one of {string.Join(", ", histories)}, not '{options.NetworkHistory}'.");
         foreach (var name in new[] { "vpilot-drop", "drop-plan" })
             if (options.Sim != SimSourceKind.Replay && values.ContainsKey(name)) throw new OptionsException($"--{name} goes with --sim fake only.");
         if (!DropPlans.Contains(options.DropPlan))

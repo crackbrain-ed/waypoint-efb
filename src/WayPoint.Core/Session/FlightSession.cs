@@ -428,7 +428,7 @@ public sealed partial class FlightSession
         (_plan, _network, _rowsUnread, _readBackTriedAt, _readBackLogged) = (null, null, false, null, false);
         if (on.Network is { } network)
         {
-            _network = new NetworkFlow(_flight!.Id, FlightNetwork.Flown(_plugins, network));
+            _network = new NetworkFlow(_flight!.Id, FlightNetwork.Flown(_plugins, network), NameOf(on.Planner));
             _network.Bind(Member, false);
         }
         // Kept with the flight, so the jumpseat names the same place after a restart. Only when this Start asks for one:

@@ -14,7 +14,7 @@ public sealed class NetworkFlowTests
     private static readonly StartInfo Start = new(Tools.SimBriefVatsim, "XEXA", "XEXB", At(0));
     private static readonly Filing Attached = new("XAMPLE1", "XEXA", "XEXB", "XEXC", "25000", "XTWN", "XAAAB XAAAC XAAAD XAAAE", At(40));
 
-    private readonly NetworkFlow _flow = new("flight", OnVatsim);
+    private readonly NetworkFlow _flow = new("flight", OnVatsim, "SimBrief");
 
     private static NetworkPilot Pilot(string callsign = "XAMPLE1", string? squawk = "4021", Filing? plan = null) =>
         new(Id.Value, callsign, "2000", squawk, plan);
@@ -246,7 +246,7 @@ public sealed class NetworkFlowTests
         Assert.Equal([At(40), At(100), At(200)], records.Select(r => r.At));
         Assert.All(records, r => Assert.DoesNotContain(Id.Value, r.Detail));
 
-        var again = new NetworkFlow("flight", OnVatsim);
+        var again = new NetworkFlow("flight", OnVatsim, "SimBrief");
         again.Restore(records);
         Assert.Equal(_flow.Filed, again.Filed);
         Assert.Equal(records, again.Records());
@@ -260,7 +260,7 @@ public sealed class NetworkFlowTests
         Feed(200, null);
         var records = _flow.Records();
 
-        var again = new NetworkFlow("flight", OnVatsim);
+        var again = new NetworkFlow("flight", OnVatsim, "SimBrief");
         again.Apply(new(new NetworkRead<NetworkFeed>.Got(new(At(300), [Pilot(plan: Attached)], [], []), At(300))), Id, Plan, At(300));
         again.Restore(records);
         again.Apply(new(new NetworkRead<NetworkFeed>.Got(new(At(400), [], [], []), At(400))), Id, Plan, At(400));

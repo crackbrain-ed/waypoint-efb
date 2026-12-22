@@ -289,7 +289,7 @@ public sealed partial class FlightSession
         Func<string, string?>? refusal = StartsKnown ? Refusal : null;
         var said = run.View(refusal);
         // While wayPoint is at it nothing is asked: what failed is asked for with the rest, at the end.
-        List<AskView> starts = run.Asks(refusal).Where(a => a.Closed is not null || !run.Live).Select(a => new AskView(AskWord(a.Tool),
+        List<AskView> starts = run.Asks(refusal).Where(a => (a.Closed is not null || !run.Live) && AskWord(a.Tool) is not null).Select(a => new AskView(AskWord(a.Tool)!,
             a.Closed ?? "waiting", "seen", a.Title, a.Line, a.RaisedAt, a.ClosedAt, a.Fact) { CanDone = true }).ToList();
         if (refusal is not null && run.RestAsk(refusal) is { } rest)
         {
@@ -314,7 +314,10 @@ public sealed partial class FlightSession
         };
     }
 
-    private static string AskWord(string tool) => Word(AskIds.Start(tool));
+    private string? AskWord(string tool) => AskIds.Start(_programs.Find(tool)) is { } id ? Word(id) : null;
+
+    /// <summary>The program this ask is for: one of the flight's own.</summary>
+    private string AskedFor(AskId ask) => Run?.Asks(StartsKnown ? Refusal : null).Select(a => a.Tool).FirstOrDefault(t => AskIds.Start(_programs.Find(t)) == ask) ?? "";
 
     private static string Word(AskId id) => JsonNamingPolicy.CamelCase.ConvertName(id.ToString());
 

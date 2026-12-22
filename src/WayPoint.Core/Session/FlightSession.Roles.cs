@@ -21,6 +21,9 @@ public sealed partial class FlightSession
     /// <summary>What is saved of one of them.</summary>
     private PluginValues Its(string? plugin) => Settings.Of(_programs.Declared(plugin));
 
+    /// <summary>What a plugin is called, also one that is not in use.</summary>
+    private string NameOf(string? plugin) => _programs.Plugins.FirstOrDefault(p => p.Id == plugin)?.Called ?? plugin ?? "The plan";
+
     /// <summary>It is here and asks who the pilot is, and that is not saved. Of one that is not here nothing is asked.</summary>
     private bool Lacks(string? plugin) => plugin is not null && Its(plugin).Lacks;
 

@@ -141,7 +141,7 @@ public sealed partial class FlightSession
         }
         var there = plan?.Destination is { Lat: { } dLat, Lon: { } dLon } destination && lat is { } y && lon is { } x
             && Geo.DistanceNm(y, x, dLat, dLon) <= ArrivedNm ? destination.Icao : null;
-        return new(there, AircraftOf.Registration(flight, plan), _recorder.Store.LoadNetwork(flight.Id).External.Any(r => r.Kind == "vatsimConnected"));
+        return new(there, AircraftOf.Registration(flight, plan), _recorder.Store.LoadNetwork(flight.Id).External.Any(Core.Network.NetworkFlow.IsConnection));
     }
 
     /// <summary>The final approach as recorded, thinned for drawing; the gates' samples are kept.</summary>

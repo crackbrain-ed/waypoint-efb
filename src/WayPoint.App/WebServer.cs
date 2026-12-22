@@ -389,7 +389,7 @@ public static class WebServer
         if (parts.Phone is { } phone) PhoneRoutes.Map(app, phone, pin, where);
         if (parts.Reset is { } reset) ResetRoutes(app, reset);
         if (parts.Updates is { } updates) UpdateRoutes(app, updates.Updater, updates.Exit);
-        if (parts.Report is { } report) ReportRoutes.Map(app, report, hub);
+        if (parts.Report is { } report) ReportRoutes.Map(app, report, hub, setup?.Programs ?? WayPoint.Core.Setup.ProgramList.SimOnly);
         if (parts.Backups is { } backups) BackupRoutes.Map(app, backups);
         if (parts.Tablet is { } tablet) TabletRoutes.Map(app, tablet);
         if (parts.Opening is { } opening) OpenRoutes.Map(app, opening, hub, setup, parts.Events, parts.Plugins);

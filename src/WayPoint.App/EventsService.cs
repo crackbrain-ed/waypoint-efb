@@ -11,9 +11,10 @@ namespace WayPoint.App;
 /// view starts no reading of its own: what is due is decided here, however often it asks, and a page that goes away ends none.
 /// </summary>
 /// <param name="name">The network's.</param>
+/// <param name="site">Where its events are counted; null when it says no place of its own.</param>
 /// <param name="now">The flight's own time, which a replay has apart from the PC's clock.</param>
 public sealed class EventsService(NetworkEventsCache network, INetworkSource? feed, AirportPlaces places, SessionWorker worker,
-    Func<DateTimeOffset> now, TimeProvider system, Action<string> log, OutsideCalls? outside = null, string name = "The network")
+    Func<DateTimeOffset> now, TimeProvider system, Action<string> log, OutsideCalls? outside = null, string name = "The network", string? site = null)
 {
     internal string NotRead => $"{ClientNames.First(name)}'s events could not be read.";
 
@@ -35,8 +36,8 @@ public sealed class EventsService(NetworkEventsCache network, INetworkSource? fe
     /// <returns>Whether they were read, and why they can't be read before a time.</returns>
     public async Task<(bool Read, OutsideHold? Held)> ReadNetworkAsync()
     {
-        if (outside?.Until(SignInSites.NetworkEvents, pressed: true) is { } held) return (false, held);
-        return await network.ReadAsync(CancellationToken.None) ? (true, null) : (false, outside?.Until(SignInSites.NetworkEvents));
+        if (site is not null && outside?.Until(site, pressed: true) is { } held) return (false, held);
+        return await network.ReadAsync(CancellationToken.None) ? (true, null) : (false, site is null ? null : outside?.Until(site));
     }
 
     private async Task<IReadOnlyDictionary<string, IReadOnlyList<string>>?> Atc()

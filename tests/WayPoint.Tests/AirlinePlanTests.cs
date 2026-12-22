@@ -290,7 +290,7 @@ public sealed class AirlinePlanTests
     public void The_same_filing_counts_for_the_replacement_only_once_it_is_filed_again()
     {
         var flow = HandTaken(Online with { At = At(3600) });
-        var network = new NetworkFlow("flight", OnVatsim);
+        var network = new NetworkFlow("flight", OnVatsim, "SimBrief");
         var id = MemberId.Parse("9000001")!;
         void Apply(NetworkAnswer answer, double at)
         {
