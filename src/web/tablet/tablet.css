@@ -64,3 +64,41 @@ body { position: fixed; top: 0; left: 0; width: 100%; }
   .wp-flow-steps--lines > .wp-flow-step { grid-template-columns: calc(var(--space-6) - var(--flow-pad)) auto minmax(0, 1fr) calc(var(--flow-control-w) - var(--flow-pad)); column-gap: var(--space-3); }
   .wp-flow-steps--lines:has(> .wp-flow-step > .wp-flow-step__move) > .wp-flow-step { grid-template-columns: calc(var(--space-6) - var(--flow-pad)) auto minmax(0, 1fr) var(--flow-control-w) auto; }
 }
+
+/* A bar at work slides without end; still, it is the whole bar, half as strong. */
+.ol-a-run { opacity: 0.5; }
+
+/* --- For a finger. The look check gives everything from here on to today's page too, so nothing here may need converting to work there. --- */
+
+/* The network badge and what an ask copies as on a phone, and more room around the airport to pick, a word in a sentence. */
+.ol-net { min-height: var(--hit-min); }
+.ol-ask__copy button { min-height: var(--hit-min); align-items: center; }
+.fx-go__sub button { position: relative; }
+.fx-go__sub button::after { content: ""; position: absolute; top: 50%; left: 50%; width: 100%; min-width: var(--hit-min); height: var(--hit-min); transform: translate(-50%, -50%); }
+
+/* A narrow panel in the sim: a logbook row as on a phone. Beside the rail its columns ran over each other. */
+@media (max-width: 960px) {
+  .wp-logbook__head { display: none; }
+  .wp-logbook__row, .wp-logbook__row[data-state='imported'] {
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas: "date score" "route route" "ac ac" "time landing";
+    row-gap: var(--space-1);
+  }
+  .wp-logbook__row > :nth-child(1) { grid-area: date; }
+  .wp-logbook__row > :nth-child(2) { grid-area: route; }
+  .wp-logbook__row > :nth-child(3) { grid-area: ac; }
+  .wp-logbook__row > :nth-child(4) { grid-area: time; text-align: start; }
+  .wp-logbook__row > :nth-child(5) { grid-area: landing; }
+  .wp-logbook__row > :nth-child(6) { grid-area: score; }
+  .wp-logbook__row > :nth-child(7) { display: none; }
+  .wp-logbook__row[data-state='imported'] > .wp-logbook__ac { grid-area: ac; }
+}
+
+/* A dash for a value that is not there tells its cause by a press: room for a finger, without moving anything. */
+span[title] > span:first-child { padding: var(--space-3) var(--space-4); margin: 0 calc(var(--space-4) * -1); }
+
+/* In a narrow panel the bar at the top has room for one: that a newer wayPoint is out, not what the place is for. */
+@media (max-width: 780px) {
+  .wp-place__line:has(> .wp-place__update) { font-size: 0; }
+  .wp-place__line > .wp-place__update { font-size: var(--type-label-size); }
+}

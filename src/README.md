@@ -109,6 +109,24 @@ The look check draws small pages for each kind of conversion, then the stages an
 cmd.exe /c "npm run test:tablet-look"
 ```
 
+In the tablet the page also does this, all of it behind `__TABLET__`:
+
+- **Put away** (`putAway.ts`). The tablet draws nothing then, but the script lives on. After 3 to 4 seconds without an animation frame the page closes its connection and holds its timers. At the first frame it asks for the lock's state, opens one connection and gets the state anew.
+- **Typing** (`finger.ts`). It tells the frame around it `field` when a text field is entered and `nofield` when it is left. Nothing else is ever sent.
+- **Titles** (`finger.ts`). A press on something with a `title` tells it, where a mouse would rest on it.
+
+The finger check walks every place at 1392 x 814: each control is at least `--hit-min` in both directions, each title is told by a press, and nothing moves without end. It also tries whether the page fits at 700 x 450, 1000 x 600 and 1824 x 1090. A control that stays smaller is named in the script with its reason.
+
+```
+cmd.exe /c "npm run test:tablet-finger"
+```
+
+The tablet's version is served at `http://127.0.0.1:9317/tablet/`, to this PC only: the phone's address answers "not found". Its content policy (`WebServer.cs`) lets it load nothing but wayPoint's own files, with no inline script or style, so markup put in as HTML must hold no `style`. This walks every place, writes down each request and fails on one to another address:
+
+```
+cmd.exe /c "npm run test:tablet-hosts"
+```
+
 `node_modules` belongs to one system. Run npm through Windows as above: an install from WSL replaces the Windows native packages and breaks the `dotnet` build. To repair it, delete `src/web/node_modules` and build again.
 
 ## Run

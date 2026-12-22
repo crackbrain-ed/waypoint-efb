@@ -6,6 +6,7 @@ using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Http.Features;
+using Microsoft.AspNetCore.StaticFiles;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.FileProviders;
 using Microsoft.Extensions.Hosting;
@@ -88,8 +89,14 @@ public static class WebServer
     /// <summary>Who may show an answer in a frame: wayPoint's own pages.</summary>
     private const string FramedByItself = "frame-ancestors 'self'";
 
-    /// <summary>The tablet's version: the sim's pages too. X-Frame-Options can't name the sim, so it stays away there.</summary>
-    private const string FramedByTheSimToo = "frame-ancestors 'self' coui:";
+    /// <summary>
+    /// The tablet's version: the sim's pages may show it too, and it loads nothing but wayPoint's own files, on this PC.
+    /// data: is for pictures only: the page draws the booked aircraft into the wallpaper itself. The socket is named
+    /// because an old browser doesn't count it as 'self'.
+    /// </summary>
+    private static string TabletPolicy(int port) =>
+        "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; "
+        + $"connect-src 'self' ws://127.0.0.1:{port}; base-uri 'none'; form-action 'none'; frame-ancestors 'self' coui:";
 
     /// <summary>
     /// Whether the address, as it was sent, is plainly one under /tablet. Other letter case, dots that lead elsewhere, a
@@ -101,11 +108,66 @@ public static class WebServer
         return sent == context.Request.Path.Value && Regex.IsMatch(sent, @"^/tablet(/[A-Za-z0-9._-]+)*/?\z");
     }
 
+    /// <summary>The one place that sets it. X-Frame-Options can't name the sim, so it stays away from the tablet's answers.</summary>
     private static void SayWhoMayFrame(HttpContext context, Where where)
     {
         var tablet = where == Where.Pc && ForTheTablet(context);
-        context.Response.Headers.ContentSecurityPolicy = tablet ? FramedByTheSimToo : FramedByItself;
+        context.Response.Headers.ContentSecurityPolicy = tablet ? TabletPolicy(context.Connection.LocalPort) : FramedByItself;
         if (!tablet) context.Response.Headers.XFrameOptions = "SAMEORIGIN";
+    }
+
+    /// <summary>
+    /// The files of today's page. What lies in the folder tablet is not one of them, however the address was written:
+    /// it has its own policy.
+    /// </summary>
+    private sealed class NotTheTablets(string root) : IFileProvider
+    {
+        private readonly PhysicalFileProvider _files = new(root);
+        private readonly string _tablet = Path.Combine(root, "tablet") + Path.DirectorySeparatorChar;
+
+        public IFileInfo GetFileInfo(string path) =>
+            _files.GetFileInfo(path) is var file && file.PhysicalPath?.StartsWith(_tablet, StringComparison.OrdinalIgnoreCase) == true ? new NotFoundFileInfo(file.Name) : file;
+        public IDirectoryContents GetDirectoryContents(string path) => _files.GetDirectoryContents(path);
+        public Microsoft.Extensions.Primitives.IChangeToken Watch(string filter) => _files.Watch(filter);
+    }
+
+    /// <summary>The tablet's version of the page: on this PC only, and open while locked, as the start page is.</summary>
+    private static void TabletFiles(WebApplication app, Where where, string folder)
+    {
+        if (where == Where.Device)
+        {
+            app.UseWhen(c => c.Request.Path.StartsWithSegments("/tablet"), phone => phone.Run(NotFound));
+            return;
+        }
+        // The small app in the sim asks this to learn whether wayPoint runs. It reads nothing.
+        PcOnlyRoute(app.MapGet("/tablet/here", (HttpContext context) =>
+        {
+            context.Response.Headers.CacheControl = "no-store";
+            return Results.NoContent();
+        }).WithMetadata(new OpenWhileLocked()), "The tablet in the sim is on the PC.");
+        app.UseWhen(c => c.GetEndpoint() is null && ForTheTablet(c), tablet =>
+        {
+            if (Directory.Exists(folder))
+            {
+                var files = new PhysicalFileProvider(folder);
+                var types = new FileExtensionContentTypeProvider();
+                types.Mappings[".ttf"] = "font/ttf";
+                tablet.UseDefaultFiles(new DefaultFilesOptions { FileProvider = files, RequestPath = "/tablet" });
+                tablet.UseStaticFiles(new StaticFileOptions
+                {
+                    FileProvider = files, RequestPath = "/tablet", ContentTypeProvider = types,
+                    // The other files have a hash in their names.
+                    OnPrepareResponse = c => { if (c.File.Name == "index.html") c.Context.Response.Headers.CacheControl = "no-store"; },
+                });
+            }
+            tablet.Run(NotFound);
+        });
+
+        static Task NotFound(HttpContext context)
+        {
+            context.Response.StatusCode = 404;
+            return Task.CompletedTask;
+        }
     }
 
     private static void Configure(WebApplication app, Where where, WebParts parts)
@@ -169,10 +231,12 @@ public static class WebServer
         app.UseWebSockets();
         if (Directory.Exists(webRoot))
         {
-            var files = new PhysicalFileProvider(Path.GetFullPath(webRoot));
+            var files = new NotTheTablets(Path.GetFullPath(webRoot));
             app.UseDefaultFiles(new DefaultFilesOptions { FileProvider = files });
             app.UseStaticFiles(new StaticFileOptions { FileProvider = files });
         }
+
+        TabletFiles(app, where, Path.GetFullPath(Path.Combine(webRoot, "tablet")));
 
         // Everything from here on is behind the gate: it refuses by default, and only marked endpoints are open.
         LockRoutes.Gate(app, pin, where);
