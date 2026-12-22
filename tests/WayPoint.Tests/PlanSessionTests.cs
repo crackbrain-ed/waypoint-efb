@@ -47,8 +47,10 @@ public sealed partial class PlanSessionTests : IDisposable
         _folder.Dispose();
     }
 
-    private FlightSession New(IFlightStore store, Action<string>? log = null) =>
-        new(new FlightRecorder(store), new StageRules(), new SessionRules(), SimSourceKind.Real, () => _setup, log);
+    private static readonly WayPoint.Core.Plugins.PluginRegistry BuiltIn = BuiltIns();
+
+    private FlightSession New(IFlightStore store, Action<string>? log = null, WayPoint.Core.Plugins.PluginRegistry? plugins = null) =>
+        new(new FlightRecorder(store), new StageRules(), new SessionRules(), SimSourceKind.Real, () => _setup, log, plugins: plugins ?? BuiltIn);
 
     private void Reopen()
     {

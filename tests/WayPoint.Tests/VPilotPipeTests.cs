@@ -5,7 +5,8 @@ using System.Reflection.PortableExecutable;
 using System.Security.Principal;
 using System.Text;
 using WayPoint.App;
-using WayPoint.Core.VPilot;
+using WayPoint.Core.NetworkClient;
+using WayPoint.Plugins.VPilot;
 using WayPoint.VPilotPlugin;
 
 namespace WayPoint.Tests;

@@ -4,7 +4,7 @@ using WayPoint.Core.Pages;
 using WayPoint.Core.Pegasus;
 using WayPoint.Core.Plans;
 using WayPoint.Core.Replay;
-using WayPoint.Core.VPilot;
+using WayPoint.Core.NetworkClient;
 
 namespace WayPoint.Tests;
 

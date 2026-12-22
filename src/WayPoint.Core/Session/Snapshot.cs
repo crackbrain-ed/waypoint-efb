@@ -145,7 +145,7 @@ public record SetupBrief(
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
     public bool FileForMe { get; init; }
 
-    /// <summary>wayPoint connects and disconnects vPilot through its plugin. Left out when off.</summary>
+    /// <summary>wayPoint connects and disconnects the client through its plugin. Left out when off.</summary>
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
     public bool ConnectForMe { get; init; }
 
@@ -241,7 +241,7 @@ public sealed record FlightView(
     /// unlocked page and nowhere else. Never write one to a log or a file, nor take a fixture from a real session.
     /// </summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
-    public IReadOnlyList<VPilot.AtcMessageView>? Messages { get; init; }
+    public IReadOnlyList<NetworkClient.AtcMessageView>? Messages { get; init; }
     /// <summary>When the connection to VATSIM ended in flight without wayPoint's doing, while it lasts.</summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public DateTimeOffset? OffSince { get; init; }

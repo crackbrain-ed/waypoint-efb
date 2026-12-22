@@ -42,7 +42,7 @@ public sealed partial class FlightSession
             (p.BookPressed, p.BookedAlready) = (booking?.PressedAt is not null, booking?.Number is not null);
             p.PressedBefore = booking is { Again: true } or { PressedAt: not null, RetryAt: not null };
             p.Handling = PegasusSaid(p.FlightId);
-            p.VPilot = VPilotSaid(p.FlightId);
+            p.Client = ClientSaid(p.FlightId);
             (p.Filing, p.FilingPressed) = (FilingStepOf(p.FlightId, p), FilingPressedNow);
             return p;
         }

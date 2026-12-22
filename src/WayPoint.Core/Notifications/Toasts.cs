@@ -142,8 +142,8 @@ public sealed class ToastRules
                 var connect = ask.Id != "disconnect";
                 var who = callsign ?? "Your flight";
                 yield return new($"countdown-{flight.Id}-{ask.Id}-{count.Round}", ToastKind.Countdown,
-                    Clip($"{(connect ? "Connecting" : "Disconnecting")} vPilot in {count.SecondsLeft} s", TitleLength),
-                    Clip($"{who} {(connect ? "goes on" : "leaves")} VATSIM unless you stop it.", BodyLength),
+                    Clip($"{(connect ? "Connecting" : "Disconnecting")} {count.Names.Client} in {count.SecondsLeft} s", TitleLength),
+                    Clip($"{who} {(connect ? "goes on" : "leaves")} {count.Names.Network} unless you stop it.", BodyLength),
                     [new("Stop", ToastPress.StopAction(flight.Id, count.Round)), new("Open wayPoint", ToastPress.OpenAction)]);
             }
             // wayPoint working in its own window is not the pilot's to do.

@@ -3,9 +3,9 @@ using WayPoint.Core.Network;
 using WayPoint.Core.Plans;
 using WayPoint.Core.Stages;
 
-namespace WayPoint.Core.VPilot;
+namespace WayPoint.Core.NetworkClient;
 
-/// <summary>A flight plan as VATSIM showed it. No remarks.</summary>
+/// <summary>A flight plan as the network showed it. No remarks.</summary>
 public sealed record AwayPlan(string? From, string? To, string? Alternate, string? Level, string? Aircraft, string? Route)
 {
     public static AwayPlan? Of(Filing? f) => f is null ? null : new(f.Departure, f.Arrival, f.Alternate, f.Altitude, f.Aircraft, f.Route);
@@ -30,10 +30,10 @@ public sealed record AwayPlan(string? From, string? To, string? Alternate, strin
     }
 }
 
-/// <summary>One time away from VATSIM, in the flight's file. Each time is written before what it stands for is done.</summary>
+/// <summary>One time away from the network, in the flight's file. Each time is written before what it stands for is done.</summary>
 /// <param name="LeftAt">The pilot's press, or when the connection ended by itself.</param>
 /// <param name="Seen">The plan on the pilot's connection at the press; null when none could be read.</param>
-/// <param name="SeenDiffered">It was not SimBrief's plan any more: somebody had changed it.</param>
+/// <param name="SeenDiffered">It was not the planner's plan any more: somebody had changed it.</param>
 public sealed record AwayRecord(
     DateTimeOffset LeftAt, string Callsign, string? Type, string? Selcal, string? Squawk, AwayPlan? Seen, bool SeenDiffered)
 {
@@ -42,7 +42,7 @@ public sealed record AwayRecord(
     /// <summary>On the way back: the connect is asked for, or the pilot was seen connected.</summary>
     public DateTimeOffset? BackAt { get; init; }
     public DateTimeOffset? ConnectSentAt { get; init; }
-    /// <summary>"Stay away" after the connect went out: if vPilot connects all the same, the pilot is told and nothing is filed.</summary>
+    /// <summary>"Stay away" after the connect went out: if the client connects all the same, the pilot is told and nothing is filed.</summary>
     public bool Stayed { get; init; }
     /// <summary>The one press of File Plan of this return.</summary>
     public DateTimeOffset? FiledAt { get; init; }
@@ -99,7 +99,7 @@ public static class AwayRule
 {
     public static readonly TimeSpan CheckLimit = TimeSpan.FromSeconds(60);
     public static readonly TimeSpan BackShown = TimeSpan.FromMinutes(2);
-    /// <summary>VATSIM's data still shows a pilot for a while after they left. Placeholder value.</summary>
+    /// <summary>the network's data still shows a pilot for a while after they left. Placeholder value.</summary>
     public static readonly TimeSpan FeedLag = TimeSpan.FromMinutes(2);
 
     /// <param name="online">Connected under this flight's callsign.</param>
@@ -112,7 +112,7 @@ public static class AwayRule
 
     /// <summary>What stops the return before the connect; null when nothing does.</summary>
     /// <param name="read">A feed was read since the press.</param>
-    /// <param name="other">vPilot is connected as another flight, which the pilot has not said may end.</param>
+    /// <param name="other">The client is connected as another flight, which the pilot has not said may end.</param>
     public static AwayStep? BeforeConnect(bool read, TimeSpan sincePress, CallsignUse use, bool anyway, bool other, bool observer, AwayCover cover)
     {
         if (!read && sincePress < CheckLimit) return AwayStep.Checking;

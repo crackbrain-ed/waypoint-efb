@@ -5,7 +5,7 @@ using WayPoint.Core.Recording;
 using WayPoint.Core.Session;
 using WayPoint.Core.Setup;
 using WayPoint.Core.Sim;
-using WayPoint.Core.VPilot;
+using WayPoint.Core.NetworkClient;
 using static WayPoint.Tests.Support;
 using S = WayPoint.Core.Stages.FlightStage;
 
@@ -103,7 +103,7 @@ public sealed class MsfsLoadingTests : IDisposable
             new(new VatsimRead<NetworkFeed>.Got(new(At(_rig.T), [], [], []), At(_rig.T)),
                 Filings: new VatsimRead<FilingList>.Got(new([NetFacts.Filed]), At(_rig.T))), At(_rig.T));
 
-        _rig.Session.VPilotTurn(At(_rig.T), TimeSpan.Zero, true, new VPilotState.Disconnected());
+        _rig.Session.ClientTurn(At(_rig.T), TimeSpan.Zero, true, new VPilotState.Disconnected());
 
         Assert.Equal("connect", _rig.Now.Flight!.Asks.Single(a => a.Countdown is not null).Id);
     }
@@ -121,10 +121,10 @@ public sealed class MsfsLoadingTests : IDisposable
         var commands = 0;
         void Turn(int second, VPilotState link)
         {
-            if (_rig.Session.VPilotTurn(At(_rig.T), TimeSpan.FromSeconds(second), true, link) is { } given)
+            if (_rig.Session.ClientTurn(At(_rig.T), TimeSpan.FromSeconds(second), true, link) is { } given)
             {
                 commands++;
-                _rig.Session.VPilotAnswered(given.FlightId, true, VPilotAnswer.Taken);
+                _rig.Session.ClientAnswered(given.FlightId, true, VPilotAnswer.Taken);
             }
         }
         for (var i = 0; i < (sent ? 12 : 5); i++) Turn(i, new VPilotState.Disconnected());
@@ -166,10 +166,10 @@ public sealed class MsfsLoadingTests : IDisposable
                 rig.Session.PegasusAnswered(press.FlightId, press.Step, new(PressResult.Pressed), at);
                 Page++;
             }
-            if (rig.Session.VPilotTurn(now, at, true, _link) is { } given)
+            if (rig.Session.ClientTurn(now, at, true, _link) is { } given)
             {
                 Commands.Add(given.Command);
-                rig.Session.VPilotAnswered(given.FlightId, given.Command.Connect, VPilotAnswer.Taken);
+                rig.Session.ClientAnswered(given.FlightId, given.Command.Connect, VPilotAnswer.Taken);
                 _link = new VPilotState.Connected(given.Command.Callsign!, given.Command.Type);
             }
             if (rig.Now.Pegasus is { SecondsLeft: 10 } counting) Counted.Add(counting.Step);

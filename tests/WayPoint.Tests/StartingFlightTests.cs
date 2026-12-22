@@ -402,7 +402,7 @@ public sealed class StartingFlightTests : IDisposable
         Fly(60, i => Air(500 + i * 35, i));
         Fly(10, _ => Ground(30, true, lon: -25));
         Fly(10, _ => Ground(0, false, lon: -25));
-        Assert.Equal(CommandResult.Ok, _session.FlyOn(first, false, At(_t), TimeSpan.Zero, new WayPoint.Core.VPilot.VPilotState.None()).Result);
+        Assert.Equal(CommandResult.Ok, _session.FlyOn(first, false, At(_t), TimeSpan.Zero, new VPilotState.None()).Result);
         Assert.NotEqual(first, Start());
         // Nothing of the first leg's run is carried over: a program the pilot closed is started again, the others are not.
         string? started = null;

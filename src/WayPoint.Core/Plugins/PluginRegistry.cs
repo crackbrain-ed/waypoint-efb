@@ -77,6 +77,9 @@ public static class FilledParts
         where T : class, IContract where TValue : notnull => PluginGuard.AskEach(parts.Select(p => p.Asked(call)).ToList());
 }
 
+/// <summary>A flying network and a client program that name each other.</summary>
+public sealed record NetworkPair(Filled<IFlyingNetwork> Network, Filled<INetworkClient> Client);
+
 /// <summary>
 /// The plugins of this wayPoint, from the one list it was built with. A plugin that is not in order, or that claims what
 /// another one holds, is left out; wayPoint starts without it.
@@ -89,6 +92,14 @@ public sealed class PluginRegistry
 
     /// <summary>In the order of the list, with those that were left out.</summary>
     public IReadOnlyList<PluginEntry> All => _all;
+
+    /// <summary>Found at the start: a client is used with the network that names it and that it names, and with no other.</summary>
+    public IReadOnlyList<NetworkPair> Pairs { get; private set; } = [];
+
+    private readonly Dictionary<PluginEntry, FlyingNetworkFacts> _networks = [];
+
+    /// <summary>What a flying network said of itself at the start; null when it said nothing, or is not in use.</summary>
+    public FlyingNetworkFacts? FactsOf(PluginEntry network) => network.Failed is null ? _networks.GetValueOrDefault(network) : null;
 
     /// <param name="builtIn">Makes each plugin. One that throws is left out.</param>
     /// <param name="services">The host service of this type, for this plugin alone; null when wayPoint has none.</param>
@@ -119,7 +130,34 @@ public sealed class PluginRegistry
             if (refused is not null) entry.Fail(refused);
             else held.UnionWith(ManifestCheck.Holds(manifest!));
         }
+        registry.Pair(bounds.Elsewhere, log);
         return registry;
+    }
+
+    /// <summary>One that names the other in vain is said in the log, and the two are not used together.</summary>
+    private void Pair(TimeSpan limit, Action<string> log)
+    {
+        List<(PluginEntry Plugin, NetworkClientFacts Facts)> clients = [];
+        foreach (var entry in _all.Where(p => p.Failed is null))
+        {
+            if (entry.Plugin is IFlyingNetwork network && Said(() => network.Facts) is { Clients: not null } facts) _networks[entry] = facts;
+            if (entry.Plugin is INetworkClient client && Said(() => client.Facts) is { } served) clients.Add((entry, served));
+        }
+        List<NetworkPair> pairs = [];
+        foreach (var (network, facts) in _networks)
+            foreach (var (client, served) in clients)
+            {
+                var (names, named) = (served.Network == network.Id, facts.Clients.Contains(client.Id));
+                if (names && named) pairs.Add(new(new(network, (IFlyingNetwork)network.Plugin!), new(client, (INetworkClient)client.Plugin!)));
+                else if (names || named) log($"Plugin {client.Id} is not used with {network.Id}: only one of the two names the other.");
+            }
+        Pairs = pairs;
+
+        T? Said<T>(Func<T> ask) where T : class
+        {
+            T? said = null;
+            return InTime(() => said = ask(), limit) is null ? said : null;
+        }
     }
 
     /// <summary>The manifest is read once and can't change, so what was checked is what counts from then on.</summary>
@@ -187,7 +225,8 @@ public sealed class PluginRegistry
     public Setup.ProgramList Programs => new(_all.Where(p => p.Manifest?.Program is not null).Select(p =>
     {
         var (manifest, program) = (p.Manifest!, p.Manifest!.Program!);
-        return new Setup.KnownProgram(p.Id, program.Called ?? manifest.Name, program.Process) { Via = program.Via, Start = program.Start, Close = program.Close, GivesWeather = p.Plugin is ISimWeather };
+        return new Setup.KnownProgram(p.Id, program.Called ?? manifest.Name, program.Process) { Via = program.Via, Start = program.Start, Close = program.Close,
+            GivesWeather = p.Plugin is ISimWeather, IsClient = p.Plugin is INetworkClient };
     }));
 
     /// <summary>The profiles of the aircraft in use.</summary>

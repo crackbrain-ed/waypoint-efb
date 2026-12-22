@@ -778,7 +778,7 @@ export interface AwayView {
   filed?: boolean;
 }
 
-/** One message of a controller (WayPoint.Core/VPilot/AtcMessages.cs). */
+/** One message of a controller (WayPoint.Core/NetworkClient/AtcMessages.cs). */
 export interface AtcMessage { n: number; kind: 'private' | 'radio' | 'selcal'; from: string; frequency?: string; at: string; text?: string }
 
 export interface FlightValue { value: string | null; source: 'pilot' | 'sim' | 'booking' | 'plan' | null; reason: string | null }

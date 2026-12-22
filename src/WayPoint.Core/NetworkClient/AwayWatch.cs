@@ -3,13 +3,14 @@ using WayPoint.Core.Notifications;
 using WayPoint.Core.Session;
 using WayPoint.Core.Stages;
 
-namespace WayPoint.Core.VPilot;
+namespace WayPoint.Core.NetworkClient;
 
 /// <summary>Calls the pilot back while they are away. In memory only; loud, because nobody is flying.</summary>
+/// <param name="network">What sentences call the network the pilot left.</param>
 /// <param name="restarted">Taken up from the file: what is true already was told before.</param>
-public sealed class AwayWatch(FlightAlerts alerts, DateTimeOffset leftAt, bool restarted)
+public sealed class AwayWatch(FlightAlerts alerts, DateTimeOffset leftAt, bool restarted, string network)
 {
-    private const string Off = "You are away and off VATSIM.";
+    private string Off => $"You are away and off {network}.";
     private readonly HashSet<string> _told = [];
     private readonly HashSet<string> _stations = [];
     private bool _looked, _atcLooked, _todLooked, _placed;
@@ -60,5 +61,5 @@ public sealed class AwayWatch(FlightAlerts alerts, DateTimeOffset leftAt, bool r
     /// <summary>A second time away tells its own.</summary>
     private string Id(string what) => $"away:{leftAt.ToUnixTimeSeconds()}:{what}";
 
-    private static string Where(AtcRow row) => $"{row.Callsign} · {row.Frequency}. {Off}";
+    private string Where(AtcRow row) => $"{row.Callsign} · {row.Frequency}. {Off}";
 }

@@ -5,7 +5,7 @@ using WayPoint.Core.Recording;
 using WayPoint.Core.Session;
 using WayPoint.Core.Sim;
 using WayPoint.Core.Stages;
-using WayPoint.Core.VPilot;
+using WayPoint.Core.NetworkClient;
 using static WayPoint.Tests.Support;
 
 namespace WayPoint.Tests;
@@ -41,7 +41,7 @@ public sealed partial class PlanSessionTests
 
     private void Turn()
     {
-        if (_session.VPilotTurn(At(_t), TimeSpan.FromSeconds(_t), true, _plugin)?.Command is { } command) _asked.Add(command);
+        if (_session.ClientTurn(At(_t), TimeSpan.FromSeconds(_t), true, _plugin)?.Command is { } command) _asked.Add(command);
         if (_session.FilingDue(new NotTold(), At(_t)) is { } job) _jobs.Add(job);
     }
 
@@ -172,7 +172,7 @@ public sealed partial class PlanSessionTests
         Cruise();
         Press(AwayPress.Leave);
         Turn();
-        _session.VPilotAnswered(_session.FlightId!, false, VPilotAnswer.Failed);
+        _session.ClientAnswered(_session.FlightId!, false, VPilotAnswer.Failed);
         Assert.Equal("leaveByHand", Step);
         Second(60);
         Assert.Single(_asked);
@@ -285,7 +285,7 @@ public sealed partial class PlanSessionTests
         Press(AwayPress.Back);
         Feed(null);
         Second();
-        _session.VPilotAnswered(_session.FlightId!, true, VPilotAnswer.SimNotReady);
+        _session.ClientAnswered(_session.FlightId!, true, VPilotAnswer.SimNotReady);
         Second(15);
         Feed(null, "SUEO_FSS");
         Second();
@@ -478,7 +478,7 @@ public sealed partial class PlanSessionTests
         Press(AwayPress.Back);
         Feed(null);
         Second();
-        _session.VPilotAnswered(_session.FlightId!, true, VPilotAnswer.SimNotReady);
+        _session.ClientAnswered(_session.FlightId!, true, VPilotAnswer.SimNotReady);
         Assert.Equal(("connectByHand", "vPilot says the sim isn't ready: connect in vPilot."), (Step, Flight(_t).Away!.Line));
         Second(40);
         Assert.Single(_asked);
@@ -667,7 +667,7 @@ public sealed partial class PlanSessionTests
         var id = _session.FlightId!;
         var (result, command) = _session.FlyOn(id, true, At(_t), TimeSpan.FromSeconds(_t), Connected);
         Assert.Equal((CommandResult.Ok, what != "not saved"), (result, command is not null));
-        if (command is not null) _session.VPilotAnswered(id, false, what == "taken" ? VPilotAnswer.Taken : VPilotAnswer.Failed);
+        if (command is not null) _session.ClientAnswered(id, false, what == "taken" ? VPilotAnswer.Taken : VPilotAnswer.Failed);
         VPilot(Connected);
         Assert.Equal(what == "taken" ? null : "XAMPLE1", _session.Snapshot(At(_t)).StillConnected);
         VPilot(what == "refused" ? new VPilotState.None() : Off);

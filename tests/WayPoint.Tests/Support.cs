@@ -48,6 +48,9 @@ internal static class Support
         return sample with { Declared = all };
     }
 
+    /// <summary>What sentences call the client and the network of the flights here.</summary>
+    public static WayPoint.Core.NetworkClient.ClientNames Client { get; } = new("vPilot", "VATSIM");
+
     public static string ExamplePath => Path.Combine(AppContext.BaseDirectory, "fixtures", "example-flight.jsonl");
 
     public static FixtureFlight Example()

@@ -87,8 +87,19 @@ public interface IOwnWindowPresser : IHostService;
 /// <summary><c>secret</c>: the plugin's own secrets. The slot is keyed by the core; nothing lists them.</summary>
 public interface IOwnSecrets : IHostService;
 
-/// <summary><c>plugin.file</c>: puts the plugin's one companion file beside its program.</summary>
+/// <summary>
+/// <c>plugin.file</c>: the plugin may declare its one companion file (<see cref="OwnFile"/>), and the core puts it beside the
+/// program. No member takes a path.
+/// </summary>
 public interface ICompanionFile : IHostService;
 
-/// <summary><c>pipe.own</c>: the one declared pipe to the plugin's own companion.</summary>
-public interface ICompanionPipe : IHostService;
+/// <summary><c>pipe.own</c>: the one declared pipe to the plugin's own companion (<see cref="OwnPipe"/>). What comes over it, the core reads and hands on line by line.</summary>
+public interface ICompanionPipe : IHostService
+{
+    /// <summary>
+    /// The one line of plain characters of the action under way, to the companion it is for: "connect" or "disconnect", then the
+    /// number the action was given, then what else the companion needs, with a space between them. Anything else, and a line that
+    /// comes after its action had its time, is "can't tell".
+    /// </summary>
+    Task<Answer<bool>> SendAsync(string line, CancellationToken ct);
+}

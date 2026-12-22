@@ -81,7 +81,7 @@ internal sealed class Host : IAsyncDisposable
                 Clock = rounds ?? TimeProvider.System,
                 Vatsim = vatsim ?? services.Vatsim, Sky = weather, Connector = services.Connector, VatsimStarted = services.VatsimStarted,
                 Installed = installed ?? services.Installed, Aircraft = services.Aircraft, Profiles = profiles is null ? services.Profiles : new(profiles, options.DataFolder, TimeProvider.System, Note, outside), Airframes = services.Airframes, AirlineAirport = services.AirlineAirport, Jumpseat = services.Jumpseat, JumpseatPress = services.JumpseatPress, Outside = outside, Pegasus = pegasus ?? services.Pegasus, ScanCap = scanCap ?? TimeSpan.FromSeconds(10), HandOver = services.HandOver, Filing = services.Filing,
-                VPilot = new(services.VPilot, vpilotClock ?? TimeProvider.System),
+                Client = new(services.Client, vpilotClock ?? TimeProvider.System),
                 Closing = closing, Starting = starting, Handling = handling, Front = services.Front, Booking = services.Booking, Sessions = services.Sessions, OwnPages = services.OwnPages, Lists = services.Lists, Events = services.AirlineEvents, BookedWait = TimeSpan.Zero, Apps = appsService,
             });
         _windows = windows as ManualClock;
@@ -96,7 +96,7 @@ internal sealed class Host : IAsyncDisposable
         FakeFiling = services.FakeFiling!;
         Filing = (WayPoint.Core.Network.FilingWindow)services.Filing;
         Lists = services.Lists!;
-        VPilot = (WayPoint.Core.VPilot.ScriptedVPilot)services.VPilot;
+        VPilot = (ScriptedVPilot)services.Client;
         if (pin is not null) { PinStore.Record = Pins.Cheap(pin); PinStore.State = PinFile.Held; }
         Lock = new PinLock(PinStore, LockClock, () => OpenAsks.Count(hub.Latest), messages: () => OpenAsks.Messages(hub.Latest));
         services.Pages.MayShow = () => Lock.AnyUnlocked;
@@ -179,9 +179,9 @@ internal sealed class Host : IAsyncDisposable
     public FakeFilingPage FakeFiling { get; private set; } = null!;
     public WayPoint.Core.Network.FilingWindow Filing { get; private set; } = null!;
     public WayPoint.Core.Booking.Lists.AirlineListWindow Lists { get; private set; } = null!;
-    public WayPoint.Core.VPilot.ScriptedVPilot VPilot { get; private set; } = null!;
+    public ScriptedVPilot VPilot { get; private set; } = null!;
     /// <summary>One turn of the connecting, as the 1 s poll takes it.</summary>
-    public Task ConnectTurn() => _worker.PollVPilotAsync();
+    public Task ConnectTurn() => _worker.PollClientAsync();
     public WayPoint.Core.Plans.PlanWindow HandOver { get; private set; } = null!;
 
     /// <summary>The lock runs on its own clock and an in-memory store: tests never reach DPAPI.</summary>

@@ -22,7 +22,7 @@ internal static class Program
     {
         // Velopack first: an install, update or uninstall hook is handled here and the process ends. The shortcuts carry
         // the same app id (vpk pack --aumid), so Windows heads the notifications with "wayPoint" and the diamond. On
-        // uninstall wayPoint's notification key goes; the data folder and the vPilot plugin stay.
+        // uninstall wayPoint's notification key goes; the data folder and the client's companion stay.
         // A fetched update goes in only by the pilot's press, never by itself at a start; it is offered again.
         Velopack.VelopackApp.Build()
             .SetAutoApplyOnStartup(false)
@@ -112,7 +112,7 @@ internal static class Program
                     Vatsim = services.Vatsim, Sky = services.Plugins.Filler<WayPoint.Core.Plugins.Contracts.ISimWeather>(), RealWeather = services.Plugins.Filler<WayPoint.Core.Plugins.Contracts.IForecast>(), Connector = services.Connector, VatsimStarted = services.VatsimStarted,
                     Installed = services.Installed, Aircraft = services.Aircraft, Profiles = services.Profiles, Airframes = services.Airframes, AirlineAirport = services.AirlineAirport, Jumpseat = services.Jumpseat, JumpseatPress = services.JumpseatPress, Outside = services.Outside, Pegasus = services.Pegasus, HandOver = services.HandOver,
                     Booking = services.Booking, Sessions = services.Sessions, OwnPages = services.OwnPages, Lists = services.Lists, Events = services.AirlineEvents, Filing = services.Filing,
-                    VPilot = new(services.VPilot, TimeProvider.System) { Folder = services.PluginFolder },
+                    Client = new(services.Client, TimeProvider.System) { Folder = services.PluginFolder, Name = services.Plugins.Pairs.FirstOrDefault()?.Client.Plugin.Name ?? "the client" },
                     Closing = new(services.ClosingWatch, services.Closer, services.Detector.Executable, services.PegasusReport, TimeProvider.System, services.ClosingRound),
                     Starting = new(services.StartingWatch, services.Starter, TimeProvider.System),
                     Handling = new(services.PegasusWindow, services.Detector.Executable, services.PegasusNames, TimeProvider.System),
@@ -209,7 +209,7 @@ internal static class Program
                 services.Sessions.SignedInByPilot += _ => shown.Open();
                 // The Windows notifications, while the window is not in front. A test run only writes them to the log.
                 var toasts = new ToastService(hub, () => setup.Loaded ? setup.Settings.Notifications ?? new() : new(), Foreground.IsOurs, () => !pin.AnyUnlocked, log.Write,
-                    async (id, round) => await worker.StopVPilotAsync(id, round),
+                    async (id, round) => await worker.StopClientAsync(id, round),
                     told =>
                     {
                         shown.Open();
