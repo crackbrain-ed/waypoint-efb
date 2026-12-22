@@ -300,7 +300,7 @@ public sealed partial class FlightSession
     /// <summary>The port to ask Any2GSX on, while it is worth asking; null otherwise.</summary>
     public int? Any2GsxPort() =>
         _flight is { Status: FlightStatus.Open, Active: false } && Plan is { } plan && Flow(plan.Start.Scenario).Contains(ToolId.Any2Gsx)
-            ? _sample?.Any2GsxPort ?? 0
+            ? _sample?.Whole("any2gsx.port") ?? 0
             : null;
 
     public bool Any2GsxUnread => Plan is { Any2GsxUnread: true };

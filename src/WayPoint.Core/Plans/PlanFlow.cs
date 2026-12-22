@@ -260,17 +260,17 @@ public sealed partial class PlanFlow
         (_sample, _flightLoaded) = (sample, flightLoaded);
         if (sample is not null)
         {
-            _boardingState = sample.GsxBoardingState;
-            _refuelState = sample.GsxRefuelState;
-            _boarded = sample.GsxBoarded;
+            _boardingState = sample.Whole("gsx.boarding");
+            _refuelState = sample.Whole("gsx.refuel");
+            _boarded = sample.Whole("gsx.boarded");
             // Done is latched: boarding goes back to 1 at pushback.
-            _boardingDone |= sample.GsxBoardingState == 6;
-            _refuelDone |= sample.GsxRefuelState == 6;
+            _boardingDone |= _boardingState == 6;
+            _refuelDone |= _refuelState == 6;
             // Fuel says what was loaded only measured against the fuel when the refuel began (or was first seen going).
             _fuelNow = sample.FuelKg;
             // A refuel called off and called again begins again: the old start point says nothing about it.
-            if (!_refuelDone && sample.GsxRefuelState is not (4 or 5 or 6)) _fuelAtRefuel = null;
-            if (_fuelAtRefuel is null && !_refuelDone && sample.GsxRefuelState is 4 or 5) _fuelAtRefuel = sample.FuelKg;
+            if (!_refuelDone && _refuelState is not (4 or 5 or 6)) _fuelAtRefuel = null;
+            if (_fuelAtRefuel is null && !_refuelDone && _refuelState is 4 or 5) _fuelAtRefuel = sample.FuelKg;
             // Loading ends once boarding is done and the aircraft moves on: off the ground, an engine running or the
             // brake released after it was seen set. The fuel is then held as it was, never followed into the flight.
             _brakeSeenSet |= sample.ParkingBrakeSet == true;
@@ -278,7 +278,7 @@ public sealed partial class PlanFlow
                 && (sample.OnGround == false || sample.EnginesRunning.Any(e => e == true) || (_brakeSeenSet && sample.ParkingBrakeSet != true)))
                 (_loadingEnded, _fuelFrozen) = (true, FuelNow(_refuelDone ? "done" : _refuelState == 5 ? "running" : ""));
             // An absent variable reads 0, so only 1 to 100 while boarding runs is a percent.
-            _cargo = sample.GsxBoardingState == 5 && sample.GsxCargoPercent is >= 1 and <= 100 ? sample.GsxCargoPercent : null;
+            _cargo = _boardingState == 5 && sample.Whole("gsx.cargo") is >= 1 and <= 100 and var cargo ? cargo : null;
             _cargoSeen |= _cargo is not null;
         }
         List<PlanEvent> events = [];

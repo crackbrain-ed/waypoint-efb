@@ -42,7 +42,8 @@ public static class ExampleLogbook
     /// Writes the flights of <paramref name="set"/>, read from <c>logbook</c> beside the fixture. A flight already
     /// there is left as it is.
     /// </summary>
-    public static void Seed(IFlightStore store, string fixturePath, string set, Action<string>? log = null)
+    /// <param name="declared">As <see cref="FixtureFlight.Parse"/> takes them.</param>
+    public static void Seed(IFlightStore store, string fixturePath, string set, IReadOnlyList<DeclaredVariable> declared, Action<string>? log = null)
     {
         try
         {
@@ -51,8 +52,8 @@ public static class ExampleLogbook
             var lines = File.ReadLines(Path.Combine(folder, "logbook", set + ".jsonl"))
                 .Where(l => !string.IsNullOrWhiteSpace(l)).Select(l => JsonSerializer.Deserialize<Line>(l, options)!).ToList();
             var plan = File.ReadAllText(Path.Combine(folder, "logbook", "plan.json"));
-            var approach = HistoryFlights.Parse(Path.Combine(folder, Approach));
-            var steady = HistoryFlights.Parse(Path.Combine(folder, Steady));
+            var approach = HistoryFlights.Parse(Path.Combine(folder, Approach), declared);
+            var steady = HistoryFlights.Parse(Path.Combine(folder, Steady), declared);
             for (var i = 0; i < lines.Count; i++)
             {
                 var id = $"example-logbook-{i + 1:00}";

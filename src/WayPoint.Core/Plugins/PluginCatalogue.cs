@@ -61,7 +61,8 @@ public sealed record PluginCatalogue(IReadOnlyList<CataloguePlugin> Plugins)
     /// <param name="facts">Null where nothing is known but the plugins: then there are no settings.</param>
     /// <param name="mayUse">Whether the page that asked may use this route. Without it nothing may be changed.</param>
     public static PluginCatalogue Of(PluginRegistry registry, IPluginFacts? facts = null, Func<string, bool>? mayUse = null) =>
-        new(registry.All.Select(p => One(p, facts, mayUse ?? (_ => false))).ToList());
+        // The aircraft are not shown yet: their group comes with their profiles.
+        new(registry.All.Where(p => p.Manifest?.Kind != PluginKind.Aircraft).Select(p => One(p, facts, mayUse ?? (_ => false))).ToList());
 
     private static CataloguePlugin One(PluginEntry plugin, IPluginFacts? facts, Func<string, bool> mayUse)
     {

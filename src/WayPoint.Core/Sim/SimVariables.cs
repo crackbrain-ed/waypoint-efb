@@ -5,21 +5,18 @@ public enum SimField
     Title, Latitude, Longitude, Altitude, PressureAltitude, HeightAboveGround, IndicatedSpeed, GroundSpeed,
     VerticalSpeed, HeadingMagnetic, WindFrom, WindSpeed, FuelWeight, OnGround, Engine1, Engine2, Engine3, Engine4,
     TouchdownVelocity, TouchdownPitch, TouchdownBank,
-    GsxRefuelState, GsxBoardingState, GsxBoarded, Any2GsxPort,
+    ParkingBrake, Temperature, Visibility, SeaLevelPressure,
     GForce, FlapsIndex, GearHandle, SimRate, Slew, Localiser, GlideSlope, HasGlideSlope,
     AtcModel, AtcType, AtcId, AtcAirline, AtcFlightNumber,
-    ParkingBrake, ParkingBrakeSwitch,
-    Temperature, Visibility, SeaLevelPressure,
     Mach, Autopilot, FlapPositions,
-    GsxCargoPercent,
 }
 
 /// <param name="Unit">Null for a text variable.</param>
-/// <param name="Optional">Belongs to a tool that may not be there: a round doesn't wait for it.</param>
+/// <param name="Optional">May not be there: a round doesn't wait for it.</param>
 /// <param name="Peak">Asked for at every sim frame: a sample carries the highest value since the one before.</param>
 public sealed record SimVariable(SimField Field, string Name, string? Unit, double Min, double Max, bool Optional = false, bool Peak = false);
 
-/// <summary>The only list of variables read from the sim.</summary>
+/// <summary>The sim's own variables that are read. What a plugin declares is read after them (<see cref="SimReadList"/>).</summary>
 public static class SimVariables
 {
     public static IReadOnlyList<SimVariable> All { get; } =
@@ -45,10 +42,11 @@ public static class SimVariables
         new(SimField.TouchdownVelocity, "PLANE TOUCHDOWN NORMAL VELOCITY", "feet per second", -50, 50),
         new(SimField.TouchdownPitch, "PLANE TOUCHDOWN PITCH DEGREES", "degrees", -90, 90),
         new(SimField.TouchdownBank, "PLANE TOUCHDOWN BANK DEGREES", "degrees", -90, 90),
-        new(SimField.GsxRefuelState, "L:FSDT_GSX_REFUELING_STATE", "number", 0, 65535, true),
-        new(SimField.GsxBoardingState, "L:FSDT_GSX_BOARDING_STATE", "number", 0, 65535, true),
-        new(SimField.GsxBoarded, "L:FSDT_GSX_NUMPASSENGERS_BOARDING_TOTAL", "number", 0, 65535, true),
-        new(SimField.Any2GsxPort, "L:ANY2GSX_API_PORT", "number", 0, 65535, true),
+        // Only a 1 says anything: it stays 0 on some aircraft.
+        new(SimField.ParkingBrake, "BRAKE PARKING POSITION", "bool", 0, 1, true),
+        new(SimField.Temperature, "AMBIENT TEMPERATURE", "celsius", -100, 70, true),
+        new(SimField.Visibility, "AMBIENT VISIBILITY", "meters", 0, 1_000_000, true),
+        new(SimField.SeaLevelPressure, "SEA LEVEL PRESSURE", "millibars", 850, 1090, true),
         new(SimField.GForce, "G FORCE", "gforce", -20, 20, Peak: true),
         new(SimField.FlapsIndex, "FLAPS HANDLE INDEX", "number", 0, 50),
         new(SimField.GearHandle, "GEAR HANDLE POSITION", "bool", 0, 1),
@@ -63,20 +61,12 @@ public static class SimVariables
         new(SimField.AtcId, "ATC ID", null, 0, 0),
         new(SimField.AtcAirline, "ATC AIRLINE", null, 0, 0),
         new(SimField.AtcFlightNumber, "ATC FLIGHT NUMBER", null, 0, 0),
-        // Only a 1 says anything: the stock one stays 0 on some aircraft, and the aircraft's own is not seen yet.
-        new(SimField.ParkingBrake, "BRAKE PARKING POSITION", "bool", 0, 1, true),
-        new(SimField.ParkingBrakeSwitch, "L:S_MIP_PARKING_BRAKE", "number", 0, 1, true),
-        new(SimField.Temperature, "AMBIENT TEMPERATURE", "celsius", -100, 70, true),
-        new(SimField.Visibility, "AMBIENT VISIBILITY", "meters", 0, 1_000_000, true),
-        new(SimField.SeaLevelPressure, "SEA LEVEL PRESSURE", "millibars", 850, 1090, true),
         // Documented, not seen live yet.
         new(SimField.Mach, "AIRSPEED MACH", "mach", 0, 3),
         // Optional and only a 1 says anything: one aircraft read 0 all through a flight flown on autopilot.
         new(SimField.Autopilot, "AUTOPILOT MASTER", "bool", 0, 1, true),
         // Documented, not seen live yet.
         new(SimField.FlapPositions, "FLAPS NUM HANDLE POSITIONS", "number", 0, 50),
-        // GSX's cargo while boarding runs: expected, not seen live yet. Optional; an absent one reads 0, so a 0 says nothing.
-        new(SimField.GsxCargoPercent, "L:FSDT_GSX_BOARDING_CARGO_PERCENT", "number", 0, 100, true),
     ];
 
     /// <summary>
