@@ -270,6 +270,32 @@ public sealed class RealAnswersTests : IDisposable
         Assert.Equal("XF972", store.LoadTwin("a")!.Number);
     }
 
+    [Fact]
+    public void Risk1_the_copy_from_before_a_format_upgrade_holds_no_answer_of_any_age_and_opens_as_the_older_version()
+    {
+        string version;
+        using (var store = FlightStore.Open(_folder.Db)) Add(store, "a", Now.AddDays(-1));
+        Sql("DROP TABLE approaches; DROP TABLE briefings; PRAGMA user_version = 9; PRAGMA application_id = 0;");
+        // The step itself takes nothing from the flight file: this answer is a day old.
+        using (var store = FlightStore.Open(_folder.Db)) Assert.Equal(Number, store.LoadTwin("a")!.Number);
+        var copy = FlightStore.CopyOf(_folder.Db, 9);
+        var bytes = Encoding.Latin1.GetString(Raw(copy));
+        Assert.DoesNotContain(Number, bytes);
+        Assert.DoesNotContain(Type, bytes);
+        using (var db = StoreCopy.OpenReadOnly(copy))
+        {
+            using var command = db.CreateCommand();
+            command.CommandText = "PRAGMA user_version";
+            version = Convert.ToString(command.ExecuteScalar(), System.Globalization.CultureInfo.InvariantCulture)!;
+        }
+        Assert.Equal("9", version);
+        // Everything a way back needs is there.
+        using var back = FlightStore.Open(copy, copyFirst: false);
+        var twin = back.LoadTwin("a")!;
+        Assert.Equal(("found", "XEXA-XEXB", Words), (twin.Outcome, twin.Route, twin.Comparison!.Lines.Single().Words));
+        Assert.Equal((FlightStatus.Completed, 3), (back.Load("a")!.Status, back.LoadTrack("a").Count));
+    }
+
     [Theory]
     [InlineData(true)]
     [InlineData(false)]

@@ -109,6 +109,57 @@ public sealed class RealWorldServiceTests : IDisposable
     }
 
     [Fact]
+    public async Task Risk3_a_PC_clock_moved_months_ahead_or_an_hour_back_only_makes_the_real_flights_number_type_day_and_raw_rows_go_early()
+    {
+        var comparison = new RealComparisonRecord([new("airTime", "In the air: yours 92 min, the real flight 88 min.")], T0);
+        void Received(string id)
+        {
+            DebriefSessionTests.Store(_store, id, 1);
+            Twin(Found(full: true) with { LookedAt = _clock.GetUtcNow(), Comparison = comparison }, id);
+        }
+        bool Held(string id) => _store.LoadReal(id, "light") is not null && _store.LoadTwin(id) is { Number: "XA101", Type: "A320", Day: not null };
+        bool Gone(string id) => _store.LoadReal(id, "light") is null && _store.LoadTwin(id) is { Number: null, Type: null, Day: null };
+
+        var service = Service();
+        var right = _clock.GetUtcNow();
+        Received("before");
+        await service.TickAsync();
+        Assert.True(Held("before"));
+
+        // Months ahead: what was received today looks old. What is received meanwhile bears the wrong date.
+        _clock.SetWall(right.AddMonths(5));
+        await service.TickAsync();
+        Assert.True(Gone("before"));
+        Received("ahead");
+        await service.TickAsync();
+        Assert.True(Held("ahead"));
+
+        // Set right again: a date still to come can't be trusted.
+        _clock.SetWall(right);
+        await service.TickAsync();
+        Assert.True(Gone("ahead"));
+
+        // An hour back: only what was received within that hour.
+        Received("earlier");
+        _clock.SetWall(right.AddHours(2));
+        Received("late");
+        await service.TickAsync();
+        Assert.True(Held("earlier") && Held("late"));
+        _clock.SetWall(right.AddHours(1));
+        await service.TickAsync();
+        Assert.True(Held("earlier"));
+        Assert.True(Gone("late"));
+
+        foreach (var id in new[] { "before", "ahead", "earlier", "late" })
+        {
+            Assert.NotEmpty(_store.LoadTrack(id));
+            var real = _session.Debrief(id, At(3000)).Debrief!.Real!;
+            Assert.Equal(("found", "done", comparison.Lines.Single().Words), (real.Outcome, real.Compare.State, real.Lines.Single().Words));
+        }
+        Assert.DoesNotContain(_log, l => l.Contains("fail") || l.Contains("could not"));
+    }
+
+    [Fact]
     public async Task A_purge_that_fails_is_logged_without_the_flight_and_done_at_the_next_hour()
     {
         Twin(Found() with { LookedAt = _clock.GetUtcNow().AddDays(-31) });

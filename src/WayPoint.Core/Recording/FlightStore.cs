@@ -336,13 +336,14 @@ public sealed class FlightStore : IFlightStore
     public string? StartedBeside { get; private init; }
 
     /// <summary>
-    /// The copy before a format upgrade. False when it can't be made, a full disk say. A locked file throws: it is tried again.
+    /// The copy before a format upgrade. It is never removed, so like a backup it holds none of Flightradar24's answers: an
+    /// older wayPoint opens it without them. False when it can't be made, a full disk say. A locked file throws: it is tried again.
     /// </summary>
     private bool Copied(string copy, Action<string>? log)
     {
         try
         {
-            StoreCopy.Make(_db, copy, overwrite: true);
+            StoreCopy.Make(_db, copy, overwrite: true, withoutRaw: true);
             log?.Invoke($"The flight file was copied to {Path.GetFileName(copy)} before it is brought up to date.");
             return true;
         }
