@@ -45,7 +45,7 @@ public sealed class ExampleAirTests
         public readonly AirlineListWindow Lists;
         public readonly AirlineEventsWindow Events;
 
-        public Air()
+        public Air(Func<IReadOnlyCollection<string>>? network = null)
         {
             PluginRegistry registry = null!;
             var pages = new PluginPages(Windows, () => registry) { PilotsHost = () => "airline.example" };
@@ -53,7 +53,7 @@ public sealed class ExampleAirTests
             registry = Plugins = PluginRegistry.Start(all, Log.Enqueue, Services.HostParts(new FixtureLoopback("none", () => TimeSpan.Zero), PluginPc.Invented("none", _ => null),
                 PluginOutside.Through(new HttpClient(Outside), new(all.Select(p => p().Manifest)), "1.2"), pages));
             Lists = new(Windows, TimeProvider.System, at => pages.Airline(at.Start), Log.Enqueue, () => new(2020, 1, 2, 8, 0, 0, TimeSpan.Zero));
-            Events = new(Windows, TimeProvider.System, at => pages.Airline(at.Start), Log.Enqueue, network: () => ["Example Net"]);
+            Events = new(Windows, TimeProvider.System, at => pages.Airline(at.Start), Log.Enqueue, network: network ?? (() => ["Example Net"]));
         }
 
         public static async Task Until(Func<bool> over)
@@ -143,6 +143,40 @@ public sealed class ExampleAirTests
         air.Outside.Says["/flights/XEXA"] = "XAMPLE1|XEXA|<b>|XTWN|\nXAMPLE2|XEXA|XEXC|XTWN|";
         view = await air.Read();
         Assert.Equal((ListsAt.Ready, "XAMPLE2"), (view.At, Assert.Single(view.Flights).Callsign));
+    }
+
+    /// <summary>What the airline says is kept as it is: an event read while the network could not say its names is not one for every network.</summary>
+    [Fact]
+    public async Task The_network_of_an_event_is_compared_when_it_is_shown()
+    {
+        IReadOnlyCollection<string> names = [];
+        var air = new Air(() => names);
+        air.Events.Read(Site);
+        await Air.Until(() => !air.Events.Busy);
+        (bool, string) First() => (air.Events.View.Events[0].VatsimRequired, air.Events.View.Events[0].Networks.Single());
+        Assert.Equal((false, "example net"), First());
+        names = ["Example Net"];
+        Assert.Equal((true, "example net"), First());
+        Assert.False(air.Events.View.Events[1].VatsimRequired);
+    }
+
+    [Fact]
+    public async Task An_event_s_name_holds_no_control_characters_and_one_that_ends_before_it_starts_is_left_out()
+    {
+        var air = new Air();
+        const string flag = "\ud83c\udff4\u200d\u2620\ufe0f";
+        air.Outside.Says["/events"] = $"1|In\u0007ven\u001b[31mted\u0085 {flag}|||XEXA|||\n2|Back in time|2020-01-02T21:00Z|2020-01-02T18:00Z|XEXA|||\n3|\u0007\u0001|||XEXA|||\n"
+            + "4|A moment|2020-01-02T21:00Z|2020-01-02T21:00Z|XEXA|||\n5|No start||2020-01-02T21:00Z|XEXA|||";
+        air.Events.Read(Site);
+        await Air.Until(() => !air.Events.Busy);
+        Assert.Equal([$"Inven[31mted {flag}", "A moment", "No start"], air.Events.View.Events.Select(e => e.Name));
+
+        // When none is left there is no empty list.
+        air = new Air();
+        air.Outside.Says["/events"] = "2|Back in time|2020-01-02T21:00Z|2020-01-02T18:00Z|XEXA|||";
+        air.Events.Read(Site);
+        await Air.Until(() => !air.Events.Busy);
+        Assert.Equal((EventsAt.Unreadable, null), (air.Events.View.At, air.Events.View.ReadAt));
     }
 
     [Fact]

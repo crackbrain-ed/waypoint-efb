@@ -27,6 +27,7 @@ public sealed record PluginSignIn(string Site, string Title, string? Host, strin
     public bool ByPress { get; init; }
 }
 
+/// <param name="Address">Its scheme, host and path. That there was more, such as a code, is not told.</param>
 /// <param name="Start">Where the window began.</param>
 /// <param name="SignInStep">The address is a step of signing in: a second factor, a forgotten password.</param>
 /// <param name="Json">What the look returned, as the page said it: nothing in it is to be trusted.</param>

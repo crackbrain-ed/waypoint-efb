@@ -27,6 +27,7 @@ public sealed class AirlinePagesTests
     {
         private int _asked;
         public int Asked => Volatile.Read(ref _asked);
+        public List<string> Addresses { get; } = [];
         public PluginManifest Manifest { get; init; } = Declared;
         public AirlineFacts Facts { get; } = new();
         public void Start(IPluginHost host) { }
@@ -34,12 +35,14 @@ public sealed class AirlinePagesTests
         public Answer<AirlineLook> Read(string address, string json)
         {
             Interlocked.Increment(ref _asked);
+            Addresses.Add(address);
             return list(json);
         }
 
         public Answer<AirlineEventsLook> ReadEvents(string address, string json)
         {
             Interlocked.Increment(ref _asked);
+            Addresses.Add(address);
             return events!(json);
         }
     }
@@ -267,6 +270,30 @@ public sealed class AirlinePagesTests
         Assert.Null(await source.ReadAsync(null));
         Assert.Equal(1, plugin.Asked);
     }
+
+    /// <summary>What a sign-in carries in its address, such as a code, is the pilot's session: the plugin gets the page and no more.</summary>
+    [Fact]
+    public async Task The_plugin_gets_the_page_s_address_without_its_query()
+    {
+        var plugin = new Reads(_ => Answer.Of(Look()), _ => Answer.CantTell<AirlineEventsLook>("nothing"));
+        var source = Source(plugin);
+        var at = new Uri($"https://{Saved}/list?code=made-up-code&state=x#made-up-code");
+        await source.ReadAsync(new(1, at, "{}"));
+        await source.ReadEventsAsync(new(1, at, "{}"));
+        Assert.Equal([$"https://{Saved}/list", $"https://{Saved}/list"], plugin.Addresses);
+    }
+
+    /// <summary>No look at the page is had then: the path tells which it is, as it does in the plugin, with or without a slash at the end.</summary>
+    [Theory]
+    [InlineData("/phoenix/flight-center/routes", AirlinePage.Flights)]
+    [InlineData("/phoenix/flight-center/routes/", AirlinePage.Flights)]
+    [InlineData("/select", AirlinePage.Choice)]
+    [InlineData("/select/", AirlinePage.Choice)]
+    [InlineData("/select//", AirlinePage.Other)]
+    [InlineData("/selected", AirlinePage.Other)]
+    [InlineData("/", AirlinePage.Other)]
+    public async Task A_security_check_is_known_by_its_page(string path, AirlinePage page) =>
+        Assert.Equal(page, (await VamsysPages.At(Site)!.ReadAsync(new(1, new(Site.Start, path), null) { Check = true }))!.Page);
 
     // A plugin that fails: no list, no "no flights", and nobody waits for it.
 

@@ -274,7 +274,7 @@ public sealed class AirlineListWindow(IPageWindowHost host, TimeProvider clock, 
     }
 
     /// <summary>The looks of a switch are the plugin's. The one press on the airline's card is still the core's (K23).</summary>
-    private static string Picking(string script) =>
+    internal static string Picking(string script) =>
         $"function (command) {{ return command.do === 'pick' ? ({BookingPageScript.Source})(command) : ({script})(command); }}";
 
     private void Open(BookingSite airline, RowKey? flight, string? from, Action? opening, bool choose = false)

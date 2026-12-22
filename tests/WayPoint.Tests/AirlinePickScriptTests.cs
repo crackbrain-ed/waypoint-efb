@@ -72,7 +72,7 @@ public sealed class AirlinePickScriptTests
             var browser = new Browser();
             browser._pages = await LocalPages.Start(_ => browser.Html);
             browser._host = new WebViewPageHost(browser._folder.Path, browser._ui.Post, new RecordingUrlOpener(), localOnly: true);
-            var script = $"function (c) {{ return c.do === 'clicks' ? window.clicks : c.do === 'list' ? ({VamsysPages.Place.Script})(c) : ({BookingPageScript.Source})(c); }}";
+            var script = $"function (c) {{ return c.do === 'clicks' ? window.clicks : ({AirlineListWindow.Picking(VamsysPages.Place.Script)})(c); }}";
             browser._window = browser._host.Open(new("Test", new Uri(browser._pages.Origin, "/start"), new PageRules([browser._pages.Origin]), script), _ => { });
             return browser;
         }

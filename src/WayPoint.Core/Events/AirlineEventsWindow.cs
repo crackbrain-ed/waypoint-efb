@@ -183,7 +183,8 @@ public sealed class AirlineEventsWindow(IPageWindowHost host, TimeProvider clock
 
     public AirlineEventsView View
     {
-        get { lock (_gate) return new(_at, _readShown, _events) { Limit = _limit?.Words, LimitSeconds = _limit?.Seconds(clock.GetUtcNow()) }; }
+        // The network's names are asked for each time: while it can't say them, nothing is said of it.
+        get { lock (_gate) return new(_at, _readShown, _events.Count == 0 ? _events : [.. _events.Select(e => e.For(network?.Invoke() ?? []))]) { Limit = _limit?.Words, LimitSeconds = _limit?.Seconds(clock.GetUtcNow()) }; }
     }
 
     /// <summary>What is held was read in the last hour, and all of it.</summary>
@@ -336,7 +337,7 @@ public sealed class AirlineEventsWindow(IPageWindowHost host, TimeProvider clock
             _running = null;
             var now = clock.GetUtcNow();
             if (read.Value is { } events)
-                (_at, _readAt, _readShown, _events, _serves, _failed) = (EventsAt.Ready, now, today?.Invoke() ?? now, [.. events.Select(e => e.For(network?.Invoke() ?? []))], now + Kept, null);
+                (_at, _readAt, _readShown, _events, _serves, _failed) = (EventsAt.Ready, now, today?.Invoke() ?? now, events, now + Kept, null);
             else if (read.At == ListsAt.Limited) (_at, _limit) = (EventsAt.Limited, read.Held);
             else Failed(read.At == ListsAt.Unreadable ? EventsAt.Unreadable : EventsAt.NoAnswer);
         }
@@ -401,7 +402,7 @@ public sealed class AirlineEventsWindow(IPageWindowHost host, TimeProvider clock
             if (at == EventsAt.Ready)
             {
                 var now = clock.GetUtcNow();
-                (_at, _readAt, _readShown, _events) = (at, now, today?.Invoke() ?? now, [.. steps.Events.Select(e => e.For(network?.Invoke() ?? []))]);
+                (_at, _readAt, _readShown, _events) = (at, now, today?.Invoke() ?? now, [.. steps.Events]);
                 (_serves, _failed, _limit) = (stopped?.At ?? now + Kept, null, stopped);
             }
             else Failed(at);
