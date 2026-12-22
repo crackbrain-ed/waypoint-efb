@@ -1566,6 +1566,20 @@
   .wp-flow-steps--lines .wp-flow-step__panel > .wp-conn__edit-row { gap: var(--space-1) var(--space-4); }
   .wp-flow-step__about { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2); }
   .wp-flow-step__about > p { flex: 1 1 var(--width-popover); margin: 0; color: var(--color-text-muted); font-size: var(--type-caption-size); line-height: var(--type-caption-leading); }
+  /* The rows of Settings, Plugins (1.0.13): the same line without a number, on a surface of its own (.wp-conn-group). Lines
+     set the rows apart, no row has a box or a tint, and the control ends at the row's end at every width.
+       ul.wp-flow-steps.wp-flow-steps--lines.wp-flow-steps--plain > li.wp-flow-step > .wp-icon-tile __text __control __panel? */
+  .wp-flow-steps--lines.wp-flow-steps--plain { grid-template-columns: auto minmax(0, 1fr) auto; row-gap: 0; }
+  .wp-flow-steps--lines.wp-flow-steps--plain > .wp-flow-step { padding-inline: 0; border-width: var(--border-width) 0 0; border-color: var(--color-border-subtle); border-radius: 0; background: none; }
+  .wp-flow-steps--lines.wp-flow-steps--plain > .wp-flow-step:first-child { border-top: 0; }
+  .wp-flow-steps--lines.wp-flow-steps--plain > .wp-flow-step .wp-flow-step__state > .wp-icon { color: var(--step-fg); }
+  .wp-flow-steps--lines.wp-flow-steps--plain .wp-flow-step__text { grid-column: 2; max-width: var(--flow-text-w); }
+  .wp-flow-steps--lines.wp-flow-steps--plain .wp-flow-step__control { grid-column: 3; grid-row: 1; }
+  .wp-flow-steps--lines.wp-flow-steps--plain .wp-flow-step__panel { grid-column: 2 / -1; grid-row: 2; }
+  .wp-flow-steps--plain + .wp-flow-foot { padding-inline: 0; }
+  @media (max-width: 600px) {
+    .wp-flow-steps--lines.wp-flow-steps--plain .wp-flow-step__panel { grid-column: 1 / -1; margin-top: var(--space-2); }
+  }
   .wp-flow-mains { margin-top: var(--space-4); padding: var(--space-2) var(--space-3) 0; border-top: var(--border-width) solid var(--color-border-subtle); }
   /* Its icons, words and switches stand under those of the lines. */
   .wp-flows .wp-card > .wp-flow-mains > .wp-list-row:has(> .wp-list-row__lead) { grid-template-columns: auto minmax(0, var(--flow-text-w)) var(--flow-control-w); justify-content: start; column-gap: var(--space-4); padding-inline-start: calc(var(--space-6) + var(--space-1)); }
