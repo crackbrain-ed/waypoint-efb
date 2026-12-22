@@ -1,9 +1,11 @@
 // Looks at what the build made for the tablet; the build fails with it.
 import assert from 'node:assert/strict';
-import { readdirSync, readFileSync } from 'node:fs';
+import { readdirSync, readFileSync, rmSync } from 'node:fs';
 
 const at = new URL('../dist/tablet/', import.meta.url);
 const read = (path) => readFileSync(new URL(path, at), 'utf8');
+// The .NET build takes a page that is there for a finished one.
+process.on('exit', (code) => { if (code) rmSync(new URL('index.html', at), { force: true }); });
 
 const html = read('index.html');
 const files = readdirSync(new URL('assets/', at));
