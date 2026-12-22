@@ -28,7 +28,7 @@ const PC = [
   ['the switch for backups', '[aria-label="Backup"] [role="switch"]', /^/],
   ['the folder of the backups', 'button', /^Open the folder$/],
   ['use a backup', 'button', /^Use it$/],
-  ['the Flightradar24 key', '#plugin-fr24-key, input[type="password"]', /^/],
+  ['the Flightradar24 key', '#plugin-fr24-key, input[type="password"]:not(#unlock-pin)', /^/],
   ['remove the Flightradar24 key', 'button', /^Remove: Flightradar24 API token$/],
   ['the way to a new Flightradar24 key', 'a', /^Enter a new key$/],
   ['add an app', 'button', /^(Add an app|Scan again|Open the file window)$/],
