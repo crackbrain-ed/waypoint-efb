@@ -85,6 +85,8 @@ export function FlowsPage({ snapshot, lost, draft, change, checkSessions, signIn
   const [opened, setOpened] = useState<string | null>(null);
   const scenario: ScenarioId = draft.picked ?? draft.scenario ?? snapshot.setup.featured as ScenarioId | null ?? 'justFly';
   const lines = view?.flows?.[scenario] ?? [];
+  // A line that left is shut: its app added again does not open by itself.
+  if (view && opened && !lines.some((l) => l.id === opened)) setOpened(null);
 
   // A refused press is not left over what a later change says.
   const send: typeof post = (...what) => {
@@ -237,7 +239,7 @@ export function FlowsPage({ snapshot, lost, draft, change, checkSessions, signIn
                   const isOpen = !!details && opened === line.id;
                   const word = details?.edits ? 'Change' : 'Details';
                   const about = [details?.state, !details?.edits && 'Changes are made on the PC'].filter(Boolean).join(' · ');
-                  const removes = !!details?.app && details.edits && line.group === 'own';
+                  const takesOff = !!details?.app && details.edits && line.group === 'own';
                   return (
                   <Fragment key={line.id}>
                   {capOf(i) && <li className="wp-flow-cap"><h3>{capOf(i)}</h3></li>}
@@ -278,14 +280,13 @@ export function FlowsPage({ snapshot, lost, draft, change, checkSessions, signIn
                       <div className="wp-flow-step__panel" id={`line-${line.id}`} role="group" aria-label={line.name}>
                         {!details.app ? <ToolControls id={line.id} name={line.name} view={view!} busy={busy} post={changeApp} />
                           : details.edits && <AppControls app={details.app} busy={busy} post={changeApp} start />}
-                        {(about || removes) && (
+                        {about && <div className="wp-flow-step__about"><p>{about}</p></div>}
+                        {/* One switch serves every flow, and nothing is forgotten by it: the words say both. */}
+                        {takesOff && (
                           <div className="wp-flow-step__about">
-                            {about && <p>{about}</p>}
-                            {/* Off the flow: it stands under Add an app again, with the file the pilot approved. */}
-                            {removes && (
-                              <button type="button" className="wp-button wp-button--ghost wp-button--sm" aria-label={`Remove ${line.name}`} disabled={busy}
-                                onClick={() => changeApp('apps/app', { id: line.id, on: false })}>Remove</button>
-                            )}
+                            <p id={`off-${line.id}`}>wayPoint keeps its options and the file you approved, and the app stays under Add an app.</p>
+                            <button type="button" className="wp-button wp-button--ghost wp-button--sm" aria-label={`Take off every flow: ${line.name}`} aria-describedby={`off-${line.id}`}
+                              disabled={busy} onClick={() => changeApp('apps/app', { id: line.id, on: false })}>Take off every flow</button>
                           </div>
                         )}
                       </div>

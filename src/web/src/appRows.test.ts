@@ -31,7 +31,7 @@ test('a line opens in place on its own controls alone, one line at a time', asyn
   assert.equal(page.all('.wp-flow-step__panel').length, 0);
   const wanted: [string, string, string[]][] = [
     ['volanta', 'Volanta', ['Start Volanta', 'When', 'Close Volanta after the flight']],
-    [OWN, 'Example Tool', ['Start Example Tool', 'When', 'Close Example Tool after the flight', 'Start options (optional)', 'Remove Example Tool']],
+    [OWN, 'Example Tool', ['Start Example Tool', 'When', 'Close Example Tool after the flight', 'Start options (optional)', 'Take off every flow: Example Tool']],
     ['activeSky', 'Active Sky', ['Start Active Sky', 'Close Active Sky after the flight']],
     ['msfs2024', 'MSFS 2024', ['Start MSFS 2024']],
     ['gsx', 'GSX', ['Close GSX after the flight']],
@@ -73,7 +73,12 @@ test("each control posts its app's one change, by the routes there were", async 
   page.click(page.button('Start Volanta'));
   await tick();
   page.click(page.button('Change Example Tool'));
-  page.click(page.button('Remove Example Tool'));
+  // What it says is what it does: off in every flow, and nothing of it forgotten.
+  const off = page.button('Take off every flow: Example Tool');
+  assert.equal(off.textContent, 'Take off every flow');
+  assert.equal(page.text(`#${off.getAttribute('aria-describedby')}`), 'wayPoint keeps its options and the file you approved, and the app stays under Add an app.');
+  assert.doesNotMatch(page.text('.wp-flow-step__panel'), /remove|delete/i);
+  page.click(off);
   await tick();
   page.click(page.button('Change Any2GSX'));
   page.click(page.button('Close Any2GSX after the flight'));
@@ -106,6 +111,25 @@ test('the focus stays on the page when an app leaves the flow or changes its tim
   await tick();
   assert.equal(page.all('#line-volanta').length, 0);
   assert.equal(document.activeElement!.id, 'flow-title');
+  page.unmount();
+});
+
+test('an open line whose app left the flow is shut when the app is added again', async () => {
+  const full = loadSetup('apps');
+  const without = structuredClone(full);
+  for (const lines of Object.values(without.flows!)) lines.splice(lines.findIndex((l) => l.id === OWN), 1);
+  Object.assign(appOf(without, OWN), { on: false });
+  const page = await flows(full, { postSetup: async ([, body]) => ((body as { on: boolean }).on ? full : without) });
+  page.click(page.button('Change Example Tool'));
+  page.click(page.button('Take off every flow: Example Tool'));
+  await tick();
+  assert.equal(page.all(`#change-${OWN}`).length, 0);
+  page.click(page.button('Add an app'));
+  await tick();
+  page.click(inDialog(page, 'Example Tool'));
+  await tick();
+  assert.equal(page.button('Change Example Tool').getAttribute('aria-expanded'), 'false');
+  assert.equal(page.all('.wp-flow-step__panel').length, 0);
   page.unmount();
 });
 
