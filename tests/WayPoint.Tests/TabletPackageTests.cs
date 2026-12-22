@@ -302,9 +302,6 @@ public sealed class TabletPackageTests : IDisposable
         Kept();
         Assert.Equal([App], Ours());
         Assert.All(PackageFiles.Shipped[0].Files, f => Assert.False(File.Exists(In(App, f))));
-        // Without its manifest the folder is no longer known as wayPoint's.
-        Assert.Equal(State(TabletState.Foreign, App), Package().Apply(true));
-        Kept();
     }
 
     [Fact]
@@ -479,13 +476,14 @@ public sealed class TabletPackageTests : IDisposable
         File.WriteAllText(Work, "in the way");
         List<string> given = [];
         Assert.Equal(State(TabletState.Added), Package(Calls(moves: (_, to) => { given.Add(Path.GetRelativePath(_community, to)); return true; })).Apply(true));
-        Assert.Equal([App + @"\manifest.json", Bar + @"\manifest.json"], [given[4], given[^1]]);
-        Assert.Equal(12, given.Count);
+        // Its first move gives the manifest, whole, the name it waits under.
+        Assert.Equal([App + @"\manifest.json.waypoint-new", App + @"\manifest.json", Bar + @"\manifest.json"], [given[0], given[5], given[^1]]);
+        Assert.Equal(12 + 2, given.Count);
 
         Write(In(App), ("mine.txt", "the pilot's"));
         Build("1.1");
         // Each single step fails once.
-        for (var fails = 1; fails <= 10; fails++)
+        for (var fails = 1; fails <= 11; fails++)
         {
             var step = 0;
             Assert.Equal(TabletState.Failed, Package(Calls(moves: (_, _) => ++step != fails)).Apply(true).State);
@@ -507,6 +505,193 @@ public sealed class TabletPackageTests : IDisposable
             Assert.Equal(TabletState.Failed, Package().Apply(false).State);
         // Still known as wayPoint's: its manifest goes last.
         Assert.Equal(State(TabletState.Added), Package().Look());
+        Assert.Equal(State(TabletState.Off), Package().Apply(false));
+        Assert.Empty(Ours());
+    }
+
+    // ---- 2b. The PC goes off after any single step
+
+    /// <summary>What stands on the drive after each single step, half-written files too: a copy of the packages folder each time.</summary>
+    private List<string> EachStep(Func<PackageCalls, TabletPackage> made, bool on)
+    {
+        List<string> kept = [];
+        void Keep()
+        {
+            var to = Path.Combine(_folder.Path, "off", kept.Count.ToString());
+            Tree(_packages, to);
+            kept.Add(to);
+        }
+        var calls = new PackageCalls((from, to) =>
+        {
+            var bytes = File.ReadAllBytes(from);
+            File.WriteAllBytes(to, bytes[..(bytes.Length / 2)]);
+            Keep();
+            File.WriteAllBytes(to, bytes);
+        }, Directory.Move, Keep);
+        Keep();
+        made(calls).Apply(on);
+        return kept;
+    }
+
+    private static void Tree(string from, string to)
+    {
+        Directory.CreateDirectory(to);
+        foreach (var file in Directory.GetFiles(from)) File.Copy(file, Path.Combine(to, Path.GetFileName(file)));
+        foreach (var folder in Directory.GetDirectories(from)) Tree(folder, Path.Combine(to, Path.GetFileName(folder)));
+    }
+
+    /// <summary>Both packages: added, updated to another shape, added beside somebody's files, and removed; each with and without
+    /// the folder beside Community, and with and without somebody's files in the package's own folders.</summary>
+    [Theory]
+    [MemberData(nameof(PowerOffs))]
+    public void After_a_power_off_at_any_step_the_next_try_ends_well(string what, bool without, bool others)
+    {
+        // Fewer files than the real ones, of each kind: kept, gone and new, and one deep down. Each step is tried many times.
+        PackageFiles[] before = [.. PackageFiles.Shipped.Select(p => new PackageFiles(p.Folder, ["manifest.json", p.Files[^1], "gone/old.js"], []))];
+        PackageFiles[] now = [.. PackageFiles.Shipped.Select(p => new PackageFiles(p.Folder, ["manifest.json", p.Files[^1], "fresh/new.js"], ["gone/old.js"]))];
+        (string, string)[] theirs = others ? [("mine.txt", "the pilot's"), ("html_ui/notes.txt", "deep")] : [];
+        if (without) File.WriteAllText(Work, "in the way");
+        if (what != "add")
+        {
+            Build("1.0", before);
+            Assert.Equal(State(TabletState.Added), Package(packages: before).Apply(true));
+        }
+        foreach (var package in now) Write(In(package.Folder), theirs);
+        Directory.Delete(_source, true);
+        Build("1.1", now);
+
+        var steps = EachStep(calls => Package(calls, now), what != "remove");
+        Assert.True(steps.Count > 12, steps.Count.ToString());
+        Parallel.ForEach(steps, step =>
+        {
+            TabletPackage On(string root, PackageCalls? calls = null) => new(SimSourceKind.Real, _source, () => Path.Combine(root, "Community"),
+                () => null, () => false, null, now, calls);
+            string At(string root, string name) => Path.Combine(root, "Community", name);
+            string Copy(string name) { var to = step + name; Tree(step, to); return to; }
+            string[] Left(string root) => [.. now.SelectMany(p => Files(At(root, p.Folder)).Select(f => p.Folder + "/" + f))];
+            string[] kept = [.. now.SelectMany(p => theirs.Select(t => p.Folder + "/" + t.Item1))];
+            void Others(string root)
+            {
+                Assert.All(now, p => Assert.All(theirs, t => Assert.Equal(t.Item2, File.ReadAllText(Path.Combine(At(root, p.Folder), t.Item1)))));
+                Assert.Equal(_neighbours.Values.Select(v => v.Split(' ')[1]).Order(), Neighbours().Select(f => Path.Combine(root, Path.GetRelativePath(_packages, f)))
+                    .Select(f => Convert.ToHexString(File.ReadAllBytes(f))).Order());
+                Assert.Equal(without ? ["Community", TabletPackage.WorkFolder] : ["Community"], Directory.GetFileSystemEntries(root).Select(f => Path.GetFileName(f)!).Order());
+            }
+
+            Assert.Contains(On(step).Look().State, new[] { TabletState.Off, TabletState.Added });
+
+            var added = Copy("-on");
+            Assert.Equal(State(TabletState.Added), On(added).Apply(true));
+            Assert.Equal(now.SelectMany(p => p.Files.Select(f => p.Folder + "/" + f)).Concat(kept).Order(StringComparer.Ordinal), Left(added).Order(StringComparer.Ordinal));
+            Assert.All(now, p => Assert.All(p.Files, f => Assert.Equal(Content(f, "1.1"), File.ReadAllText(Path.Combine(At(added, p.Folder), f)))));
+            Others(added);
+
+            var removed = Copy("-out");
+            Assert.Contains(On(removed).Apply(false).State, others ? new[] { TabletState.Off, TabletState.SomeLeft } : [TabletState.Off]);
+            Assert.Equal(kept.Order(StringComparer.Ordinal), Left(removed).Order(StringComparer.Ordinal));
+            if (!others) Assert.All(now, p => Assert.False(Directory.Exists(At(removed, p.Folder))));
+            Others(removed);
+
+            // The new one can't be finished now: each package is a whole one still, the older or the newer.
+            if (what != "update") return;
+            var full = Copy("-full");
+            On(full, Calls((_, _) => false)).Apply(true);
+            foreach (var (p, old) in now.Zip(before))
+            {
+                var newer = File.ReadAllText(Path.Combine(At(full, p.Folder), "manifest.json")) == Manifest("1.1");
+                var (files, version) = newer ? (p.Files, "1.1") : (old.Files, "1.0");
+                Assert.Equal(files.Concat(theirs.Select(t => t.Item1)).Order(StringComparer.Ordinal), Files(At(full, p.Folder)));
+                Assert.All(files, f => Assert.Equal(Content(f, version), File.ReadAllText(Path.Combine(At(full, p.Folder), f))));
+            }
+            Others(full);
+        });
+    }
+
+    /// <summary>Broken off, and broken off once more while that is put right: the older package or the newer is whole at the end.</summary>
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void A_second_power_off_while_the_first_is_put_right_loses_nothing(bool without)
+    {
+        PackageFiles[] before = [new(App, ["manifest.json", "layout.json", "gone/old.js"], [])];
+        PackageFiles[] now = [new(App, ["manifest.json", "layout.json", "fresh/new.js"], ["gone/old.js"])];
+        if (without) File.WriteAllText(Work, "in the way");
+        Build("1.0", before);
+        Package(packages: before).Apply(true);
+        Directory.Delete(_source, true);
+        Build("1.1", now);
+        // The new one can't be copied any more, so only the putting right is seen.
+        TabletPackage Full(string root, Action? after = null) => new(SimSourceKind.Real, _source, () => Path.Combine(root, "Community"), () => null,
+            () => false, null, now, new((_, _) => throw new IOException("Disk full"), Directory.Move, after));
+        var twice = 0;
+        foreach (var first in EachStep(calls => Package(calls, now), true))
+        {
+            List<string> again = [];
+            Full(first, () => { again.Add(first + "-" + again.Count); Tree(first, again[^1]); }).Apply(true);
+            foreach (var second in again)
+            {
+                Assert.NotEqual(TabletState.Foreign, Full(second).Apply(true).State);
+                var folder = Path.Combine(second, "Community", App);
+                var newer = File.ReadAllText(Path.Combine(folder, "manifest.json")) == Manifest("1.1");
+                var (files, version) = newer ? (now[0].Files, "1.1") : (before[0].Files, "1.0");
+                Assert.Equal(files.Order(StringComparer.Ordinal), Files(folder));
+                Assert.All(files, f => Assert.Equal(Content(f, version), File.ReadAllText(Path.Combine(folder, f))));
+                twice++;
+            }
+        }
+        Assert.True(twice > 20, twice.ToString());
+    }
+
+    public static TheoryData<string, bool, bool> PowerOffs()
+    {
+        TheoryData<string, bool, bool> all = [];
+        foreach (var what in new[] { "add", "update", "remove" })
+            foreach (var without in new[] { false, true })
+                foreach (var others in new[] { false, true }) all.Add(what, without, others);
+        return all;
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void After_a_remove_that_left_files_it_can_be_added_again(bool without)
+    {
+        if (without) File.WriteAllText(Work, "in the way");
+        Package().Apply(true);
+        foreach (var folder in new[] { App, Bar }) Write(In(folder), ("mine.txt", "the pilot's"), ("html_ui/notes.txt", "deep"));
+        Assert.Equal(State(TabletState.SomeLeft, App), Package().Apply(false));
+        Assert.Equal(State(TabletState.Off), Package().Look());
+        _running = true;
+        Assert.Equal(State(TabletState.Off), Package().Apply(false));
+        _running = false;
+        Assert.Equal(State(TabletState.Off), Package(Calls((_, _) => false, (_, _) => false)).Apply(false));
+        void Kept()
+        {
+            foreach (var folder in new[] { App, Bar })
+                Assert.Equal(("the pilot's", "deep"), (File.ReadAllText(In(folder, "mine.txt")), File.ReadAllText(In(folder, "html_ui/notes.txt"))));
+        }
+        Kept();
+        // A try that fails leaves them too.
+        Assert.Equal(TabletState.Failed, Package(Calls((from, _) => !from.EndsWith(".css"))).Apply(true).State);
+        Assert.Equal(["html_ui/notes.txt", "mine.txt"], Files(In(App)));
+        Kept();
+        Assert.Equal(State(TabletState.Added), Package().Apply(true));
+        Assert.All(PackageFiles.Shipped, p => Assert.All(p.Files, f => Assert.Equal(Content(f, "1.0"), File.ReadAllText(In(p.Folder, f)))));
+        Kept();
+        Assert.Equal(State(TabletState.SomeLeft, App), Package().Apply(false));
+        Kept();
+        Assert.Equal(4, Files(In(App)).Length + Files(In(Bar)).Length);
+    }
+
+    [Fact]
+    public void MSFS_started_between_the_two_packages_of_a_remove_keeps_the_second()
+    {
+        Package().Apply(true);
+        var calls = new PackageCalls(File.Copy, Directory.Move, () => _running = !Directory.Exists(In(App)));
+        Assert.Equal(State(TabletState.Waits), Package(calls).Apply(false));
+        Assert.Equal([Bar], Ours());
+        Assert.Equal(7, Files(In(Bar)).Length);
+        _running = false;
         Assert.Equal(State(TabletState.Off), Package().Apply(false));
         Assert.Empty(Ours());
     }
