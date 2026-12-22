@@ -312,6 +312,9 @@ export const views = [
       here: null, online: null, observer: null, squawk: null, mine: null, theirs: null, line: null, button: null, fileByHand: false, notSaved: false, byHand: false, ...more } } }))]),
   ['flight-online-twin', fed('vatsim-cruise.json', '.wp-flight-header__twin', (s) => ({ ...s, flight: { ...s.flight, twin: fixture('snapshots/twin-taxi-out.json').flight.twin } }))],
   ['flight-pass', fed('vatsim-ready.json', '.ol-tk')],
+  // The minute ticks to off blocks at the stand, at their most (an hour) and near: drawn at every width, nothing over them.
+  ...[['hour', 75], ['near', 12]].map(([name, minutes]) => [`flight-ticks-${name}`, fed('plan-ready.json', '.ol-open__ticks',
+    (s) => ({ ...s, now: new Date(Date.parse(s.flight.plan.times.offBlocks) - minutes * 60000).toISOString() }))]),
   ['flows', place('Flows')],
   ...['vAMSYS account', 'SimBrief account', 'VATSIM account', 'vPilot connect', 'Flightradar24 account']
     .map((a) => [`flows-${a.split(' ')[0].toLowerCase()}`, then(place('Flows'), sheet(a))]),
