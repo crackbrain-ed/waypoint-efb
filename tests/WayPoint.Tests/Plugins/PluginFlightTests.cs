@@ -44,7 +44,7 @@ public sealed class PluginFlightTests(ITestOutputHelper output)
         flight.Choose<IPlanSource>(id);
         var (samples, network, airline, plans) = (registry.Filling<IReadsSample>().Single(), flight.Of<IFlyingNetwork>()!, flight.Of<IAirline>()!, flight.Of<IPlanSource>()!);
         var (ground, loader) = (registry.Filling<IGroundHandling>().Single(), registry.Filling<ILoadingStatus>().Single());
-        var (signIn, filing) = (registry.Filling<ISignInPage>().Single(), registry.Filling<IFilingPage>().Single());
+        var (signIn, planning, filing) = (registry.Filling<ISignInPage>().Single(), registry.Filling<IPlanningPage>().Single(), registry.Filling<IFilingPage>().Single());
         var (guard, tracker) = (registry.Filling<IClosingGuard>().Single(), registry.Filler<IFlightTracker>()!);
         var (sky, forecast, charts) = (registry.Filler<ISimWeather>()!, registry.Filler<IForecast>()!, registry.Filler<ICharts>()!);
         var (real, finds, knows) = (registry.Filling<IRealFlights>().Single(), registry.Filling<IFindsFlights>().Single(), registry.Filling<IKnowsRoutes>().Single());
@@ -78,11 +78,12 @@ public sealed class PluginFlightTests(ITestOutputHelper output)
             Loop(client, p => Answer.Of(p.Facts)), Loop(client, p => p.Hear("hello")),
             Act<IConnects>((p, ct) => p.ConnectAsync(new(1, "WPT101", "XTWN", null), ct)), Act<IDisconnects>((p, ct) => p.DisconnectAsync(2, ct)),
             Loop(signIn, p => p.Judge(new("https://site.example/", "https://site.example/", false, "{}"))),
+            Loop(planning, p => p.Read("{}")),
             Act<IFilesPlans>((p, ct) => p.FileAsync(new("WPT101", "XTWN", "XEXA", "XEXB", "", "F250", "1003", "DCT", null, null, null, null, null, null, null), null!, ct)),
             Loop(filing, p => p.Read("{}")),
             Act<IBooksFlights>((p, ct) => p.BookAsync(new("XEXA", "XEXB", "X-EXMP", null, null, null), ct)), Act<IJumpseats>((p, ct) => p.JumpseatAsync("XEXA", ct)),
             Act<ISendsPlans>((p, ct) => p.SendAsync(new("1", "example"), ct)),
-            Act<IMakesPlans>((p, ct) => p.MakeAsync(new("XEXA", "XEXB", null, null, null, null, null, null, null, "tag"), ct)),
+            Act<IMakesPlans>((p, ct) => p.MakeAsync(new("XEXA", "XEXB", null, null, null, null, null, null, null, null, "tag"), null!, ct)),
         ];
     }
 

@@ -68,16 +68,3 @@ public interface IFilingPage : IContract
     /// <summary>A pure function of what the look returned. An answer of the page with a wrong shape is "can't tell".</summary>
     Answer<FilingLook> Read(string json);
 }
-
-/// <summary>The form as the core has it open, for the one filing under way.</summary>
-public interface IFilingForm
-{
-    /// <summary>
-    /// Hands the script the filing's one press, once. When it is no longer wanted, was asked before or comes too late, nothing goes
-    /// to the page and the answer is "can't tell". The command is the core's own, a value and never a part of the script:
-    /// <c>{"do":"press","origin":…,"values":{…}}</c>, with the <see cref="FilingLook.Origin"/> of the document that was judged, and
-    /// every value it showed by <see cref="FilingField.Key"/>. The script presses only where the form still holds exactly these.
-    /// </summary>
-    /// <returns>What the script returned, as JSON.</returns>
-    Task<Answer<string>> PressAsync(CancellationToken ct);
-}

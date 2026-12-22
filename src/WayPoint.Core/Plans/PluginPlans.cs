@@ -30,6 +30,7 @@ public sealed class PluginPlans : IPlanReads, IProfileSource
         // Without them it can still read what is kept.
         if (plugins.PlannerFactsOf(source.Plugin) is not { } facts) return;
         (_source, _facts) = (source, facts);
+        Making = PlanMaking.Of(plugins, source.Plugin.Id);
         Types = new([.. facts.Types.Where(t => FlightPick.ParseType(t) == t)]);
     }
 
@@ -42,6 +43,9 @@ public sealed class PluginPlans : IPlanReads, IProfileSource
 
     /// <summary>A plan is known by the tag wayPoint gave it. True also without a planner: a tag is then never found, and no other plan is taken for the flight's.</summary>
     public bool Tags => _source is null || _facts.Tags;
+
+    /// <summary>How the planner takes a flight to plan; null when it takes none, and the pilot makes the plan there alone.</summary>
+    public PlanMaking? Making { get; }
 
     /// <summary>The types the planner can plan for.</summary>
     public AircraftTypes Types { get; } = AircraftTypes.None;

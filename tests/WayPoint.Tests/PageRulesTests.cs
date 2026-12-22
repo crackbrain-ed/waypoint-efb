@@ -5,7 +5,7 @@ namespace WayPoint.Tests;
 
 public class PageRulesTests
 {
-    private static readonly PageRules Real = new(SimBriefAddress.Origins);
+    private static readonly PageRules Real = Plugins.SimBriefPlugged.Place(new("f1", SimBriefAddress.Planning, [], false, null!) { On = Plugins.SimBriefPlugged.Making })!.Rules;
     private static readonly PageRules Local = new([new Uri("http://127.0.0.1:5123")]);
 
     [Theory]

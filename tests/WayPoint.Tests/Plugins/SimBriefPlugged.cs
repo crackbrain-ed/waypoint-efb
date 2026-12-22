@@ -4,6 +4,7 @@ using WayPoint.Core.Outside;
 using WayPoint.Core.Plans;
 using WayPoint.Core.Plugins;
 using WayPoint.Core.Plugins.Contracts;
+using WayPoint.Core.Session;
 using WayPoint.Plugins.SimBrief;
 
 namespace WayPoint.Tests.Plugins;
@@ -39,6 +40,34 @@ internal static class SimBriefPlugged
         var plans = new FixturePlans(WayPoint.Tests.Plans.Folder, staticId, booked: booked, bookedFlight: bookedFlight, airlineScript: "script-vamsys.json");
         plans.Plans = Over(PluginOutside.Nothing.With("simbrief", plans));
         return plans;
+    }
+
+    private static readonly PluginRegistry Still = Registry(PluginOutside.Nothing);
+
+    /// <summary>How SimBrief takes a flight to plan, and the window for it on its real address.</summary>
+    public static PlanMaking Making { get; } = PlanMaking.Of(Still, "simbrief")!;
+    public static PlanPlace? Place(PlanJob job) => new PluginPages(null, () => Still).Planning(job.On, job.Address);
+
+    public static Uri Prefill(FlightValues values, string tag, string? airframe = null) => Making.AddressOf(Making.Sent(values, tag, airframe));
+    public static string Script => Place(new("f1", SimBriefAddress.Planning, [], false, null!) { On = Making })!.Script;
+
+    /// <summary>A look at the page with every field asked for, as the core has it; null when it says nothing.</summary>
+    public static PageLook? Read(string json)
+    {
+        var all = SimBriefAddress.Names.Select(n => new PlanField(n, n, "", default)).ToList();
+        lock (OneAtATime) return Making.ReadAsync(json, all, default).GetAwaiter().GetResult();
+    }
+
+    /// <summary>A page that takes one press and says this.</summary>
+    public sealed class Form : IOpenForm
+    {
+        public string Says = """{"pressed":true}""";
+        public int Pressed;
+        public Task<Answer<string>> PressAsync(CancellationToken ct)
+        {
+            Pressed++;
+            return Task.FromResult(Answer.Of(Says));
+        }
     }
 
     /// <summary>The types SimBrief plans for.</summary>

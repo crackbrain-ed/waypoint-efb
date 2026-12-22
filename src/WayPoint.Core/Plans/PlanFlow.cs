@@ -94,7 +94,7 @@ public sealed partial class PlanFlow
     private StartInfo _start;
     private PlanSummary? _picked;
     private PlanSummary? _latest;
-    /// <summary>The last answer of this run, with its text: "Use this plan" takes it without asking SimBrief again.</summary>
+    /// <summary>The last answer of this run, with its text: "Use this plan" takes it without asking the planner again.</summary>
     private PlanAnswer.Got? _got;
     /// <summary>A press was answered, and the plan is still not there.</summary>
     private bool _asked;
@@ -103,7 +103,7 @@ public sealed partial class PlanFlow
     private string _read = "idle";
     private string? _message;
     private DateTimeOffset? _readAt;
-    /// <summary>The last SimBrief read of this run gave a plan. A plan taken up from the file is no reading.</summary>
+    /// <summary>The last read of this run gave a plan. A plan taken up from the file is no reading.</summary>
     private bool _readWorked;
     /// <summary>The program of this flow that loads by a plan of its own; null when it has none.</summary>
     private readonly Filled<ILoadingStatus>? _loader;
@@ -158,7 +158,7 @@ public sealed partial class PlanFlow
         (_names, _filesOn) = (network.Names, network.Filing);
         _cancelled = cancelled ?? [];
         (FlightId, _start, _tools, _pick) = (flightId, start, tools, pick);
-        _staticId = SimBriefAddress.StaticId(flightId);
+        _staticId = PlanTag.Of(flightId);
         _online = Tools.Online(start.Scenario);
         _airline = Tools.Airline(start.Scenario);
         _flown = flown ?? new HashSet<string>();
@@ -203,7 +203,7 @@ public sealed partial class PlanFlow
         catch (JsonException) { return null; }
     }
 
-    /// <summary>SimBrief's planning page was opened for this flight.</summary>
+    /// <summary>The planner's page was opened for this flight.</summary>
     public void PageOpened() => _pageOpened = true;
 
     /// <summary>The booking ask without a window of wayPoint's: the pilot books in their own browser.</summary>
@@ -238,7 +238,7 @@ public sealed partial class PlanFlow
         if (_read == "checking") (_read, _message, _asked) = ("failed", "The reading was cut off when your aircraft changed.", true);
     }
 
-    /// <summary>"Use this plan" on the older plan the last press found. SimBrief is not asked again.</summary>
+    /// <summary>"Use this plan" on the older plan the last press found. The planner is not asked again.</summary>
     public (CommandResult Result, PlanEffects Effects) UseOffered(string? shown, DateTimeOffset now)
     {
         if (Offered is not { } plan || plan.RequestId != shown || MakePlanSkipped) return (CommandResult.QuestionChanged, PlanEffects.None);
@@ -707,7 +707,7 @@ public sealed partial class PlanFlow
             if (_picked is null || IsOpen(AskId.MakePlan) || MakePlanSkipped) return null;
             if (_matched is { Plan: null, Equal: false }) return new("otherFlight", $"No plan in {_planner.Planner} fits this flight now");
             if (_matched is null && Newer && TonightsPlan.Judge(_latest!, _start, _staticId, _cancelled, Accepted, _planner.Tags) is not Verdict.Tonights)
-                return new("otherFlight", "SimBrief's latest plan is another flight");
+                return new("otherFlight", $"{_planner.Planner}'s latest plan is another flight");
             var held = Loads?.PlanId;
             if (held is not null && held != _picked.RequestId) return new(PlanStatusView.OtherInLoader, $"{_loader!.Plugin.Name} holds another plan");
             if (_matched is { Equal: true }) return new("cantTell", $"Can't tell: two plans in {_planner.Planner} fit this flight");
@@ -764,7 +764,7 @@ public sealed partial class PlanFlow
         return views;
     }
 
-    /// <summary>The pilot pressed, SimBrief was read, and the new plan was not there.</summary>
+    /// <summary>The pilot pressed, the planner was read, and the new plan was not there.</summary>
     private bool NotThere => _asked && _picked is null && _read != "checking";
 
     /// <summary>What the last press found instead of the new plan, and that the press may be made again.</summary>
@@ -778,11 +778,11 @@ public sealed partial class PlanFlow
         return _latest is null ? ("The new plan isn't there yet", again)
             : TonightsPlan.Judge(_latest, _start, _staticId, _cancelled, Accepted, _planner.Tags) switch
             {
-                Verdict.NoAirlineTag => ("The new plan isn't there yet", $"SimBrief's latest plan was not made by vAMSYS. {again}"),
-                Verdict.Cancelled => ("The new plan isn't there yet", $"SimBrief's latest plan belongs to a flight you cancelled. {again}"),
+                Verdict.NoAirlineTag => ("The new plan isn't there yet", $"{_planner.Planner}'s latest plan was not made by vAMSYS. {again}"),
+                Verdict.Cancelled => ("The new plan isn't there yet", $"{_planner.Planner}'s latest plan belongs to a flight you cancelled. {again}"),
                 _ when _pick?.PlanId is not null && !_pageOpened => ("The plan you chose isn't the latest any more",
-                    "Open SimBrief and generate a new one, then press I've generated it."),
-                _ => ("The new plan isn't there yet", $"SimBrief's latest was made {_latest.MadeAt.UtcDateTime:HH:mm}Z, before you pressed Dispatch. {again}"),
+                    $"Open {_planner.Planner} and generate a new one, then press I've generated it."),
+                _ => ("The new plan isn't there yet", $"{_planner.Planner}'s latest was made {_latest.MadeAt.UtcDateTime:HH:mm}Z, before you pressed Dispatch. {again}"),
             };
     }
 
@@ -792,13 +792,15 @@ public sealed partial class PlanFlow
         return id switch
         {
             AskId.Jumpseat => ($"Jumpseat to {_start.From} first", (_lastArrival is null ? "" : $"wayPoint last saw you arrive at {_lastArrival}. ") + $"This flight starts at {_start.From}."),
-            AskId.MakePlan when _read == "checking" && !BooksInWindow && Making is null => ("Reading your plan", "wayPoint waits for SimBrief's answer. Nothing to press."),
-            AskId.MakePlan when NotThere && !BooksInWindow && Making is null => NotThereWords(),
+            AskId.MakePlan when _read == "checking" && !BooksInWindow && NoPlanWindow => ("Reading your plan", $"wayPoint waits for {_planner.Planner}'s answer. Nothing to press."),
+            AskId.MakePlan when NotThere && !BooksInWindow && NoPlanWindow => NotThereWords(),
             AskId.MakePlan when BooksInBrowser => ("Book your flight in vAMSYS",
                 $"Pick your flight in your browser, set network {(_online ? "VATSIM" : "Offline")} and SimBrief on, then press Create Booking. Come back and press I've booked it: wayPoint then reads the plan."),
             AskId.MakePlan when _airline => ($"Book {_start.From} to {_start.To} in vAMSYS",
                 $"Network {(_online ? "VATSIM" : "Offline")}, SimBrief on, set the departure time, then Create Booking."),
-            AskId.MakePlan => ("Generate the plan", "SimBrief is open in your browser with this flight filled in. Press Generate there, then come back and press I've generated it."),
+            // It takes no flight from wayPoint: no page was filled in.
+            AskId.MakePlan when _planner.Making is null => ("Generate the plan", $"Make the plan in {_planner.Planner} for this flight, then come back and press I've generated it."),
+            AskId.MakePlan => ("Generate the plan", $"{_planner.Planner} is open in your browser with this flight filled in. Press Generate there, then come back and press I've generated it."),
             AskId.SubmitFiling => ("Submit the filing", FileYourself),
             AskId.RefreshPegasus => ("Refresh Pegasus, your booking is ready", "In Pegasus press refresh, so your booking shows."),
             AskId.StartPegasus => ("Start the flight in Pegasus", amber

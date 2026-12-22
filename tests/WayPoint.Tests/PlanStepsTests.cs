@@ -1,5 +1,6 @@
 using WayPoint.Core.Pages;
 using WayPoint.Core.Plans;
+using WayPoint.Core.Plugins.Contracts;
 
 namespace WayPoint.Tests;
 
@@ -8,11 +9,11 @@ public class PlanStepsTests
     private static readonly Uri Start = new("https://dispatch.simbrief.com/options/custom?orig=XEXA");
     private static readonly Uri Briefing = new("https://dispatch.simbrief.com/briefing/latest");
     private static readonly Uri SignIn = new("https://identity.api.navigraph.com/login");
-    private static readonly PlanField[] Fields = [new("orig", "From", "XEXA"), new("dest", "To", "XEXB")];
+    private static readonly PlanField[] Fields = [new("orig", "From", "XEXA", PlanningValue.From), new("dest", "To", "XEXB", PlanningValue.To)];
 
     private sealed class Run(bool pressed = false)
     {
-        public readonly PlanSteps Steps = new(Start, Fields, pressed);
+        public readonly PlanSteps Steps = new(Start, Fields, pressed, "/briefing", [SignIn.Host]);
         private DateTimeOffset _now = Support.T0;
 
         /// <summary>Looks once a second; the first thing that is to be done ends it.</summary>
@@ -280,7 +281,7 @@ public class PlanStepsTests
             "loading" => (Look(ready: false), Start),
             _ => (Look(), Start),
         };
-        Assert.Equal(session, PlanSteps.Session(look, address, Start));
+        Assert.Equal(session, PlanPageScript.Session(look, address, Start));
     }
 
     [Fact]

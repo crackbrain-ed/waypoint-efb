@@ -195,7 +195,7 @@ public sealed class SetupTests : IDisposable
     {
         List<string> log = [];
         var opener = new RecordingUrlOpener(log.Add);
-        opener.Open(WayPoint.Core.Plans.SimBriefAddress.Prefill(WayPoint.Core.Session.FlightValues.Resolve(new(Tools.SimBriefOffline, "XEXA", "XEXB", Support.T0), null, null), "wp-abc"));
+        opener.Open(Plugins.SimBriefPlugged.Prefill(WayPoint.Core.Session.FlightValues.Resolve(new(Tools.SimBriefOffline, "XEXA", "XEXB", Support.T0), null, null), "wp-abc"));
         Assert.Equal("wp-abc", opener.LastStaticId);
         var line = Assert.Single(log);
         Assert.Contains("orig=XEXA", line);
@@ -207,9 +207,15 @@ public sealed class SetupTests : IDisposable
     [InlineData("https://dispatch.simbrief.com/options/custom?orig=XEXA", true)]
     [InlineData("http://dispatch.simbrief.com/options/custom", false)]
     [InlineData("https://dispatch.simbrief.com.example.com/", false)]
+    [InlineData("https://dispatch.simbrief.com:8443/options/custom", false)]
+    [InlineData("https://x@dispatch.simbrief.com/options/custom", false)]
+    [InlineData("https://dispatch.simbrief.com/account", false)]
     [InlineData("file:///C:/Windows/System32/calc.exe", false)]
-    public void Only_the_planning_page_may_be_opened(string address, bool allowed) =>
-        Assert.Equal(allowed, WayPoint.App.ShellUrlOpener.Allowed(new Uri(address)));
+    public void Only_the_planning_page_may_be_opened(string address, bool allowed)
+    {
+        Assert.Equal(allowed, WayPoint.App.ShellUrlOpener.Allowed(new Uri(address), null, Support.BuiltIns()));
+        Assert.False(WayPoint.App.ShellUrlOpener.Allowed(new Uri(address)));
+    }
 }
 
 public sealed class VatsimSetupTests : IDisposable
