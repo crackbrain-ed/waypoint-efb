@@ -1,0 +1,94 @@
+[
+  {
+    "second": 60,
+    "values": {
+      "aircraft": {"value":"Example Twinjet","state":"ok","at":"2026-01-10T10:01:00+00:00","reason":null},
+      "pressureAltitude": {"value":500,"state":"ok","at":"2026-01-10T10:01:00+00:00","reason":null},
+      "altitude": {"value":500,"state":"ok","at":"2026-01-10T10:01:00+00:00","reason":null},
+      "heightAboveGround": {"value":0,"state":"ok","at":"2026-01-10T10:01:00+00:00","reason":null},
+      "indicatedSpeed": {"value":0,"state":"ok","at":"2026-01-10T10:01:00+00:00","reason":null},
+      "groundSpeed": {"value":0,"state":"ok","at":"2026-01-10T10:01:00+00:00","reason":null},
+      "verticalSpeed": {"value":0,"state":"ok","at":"2026-01-10T10:01:00+00:00","reason":null},
+      "heading": {"value":90,"state":"ok","at":"2026-01-10T10:01:00+00:00","reason":null},
+      "windFrom": {"value":250.91666666666666,"state":"ok","at":"2026-01-10T10:01:00+00:00","reason":null},
+      "windSpeed": {"value":9.2375,"state":"ok","at":"2026-01-10T10:01:00+00:00","reason":null},
+      "temperature": {"value":5.120833333333334,"state":"ok","at":"2026-01-10T10:01:00+00:00","reason":null},
+      "fuel": {"value":5357.142857142857,"state":"ok","at":"2026-01-10T10:01:00+00:00","reason":null},
+      "enginesRunning": {"value":false,"state":"ok","at":"2026-01-10T10:01:00+00:00","reason":null},
+      "mach": {"value":0,"state":"ok","at":"2026-01-10T10:01:00+00:00","reason":null},
+      "flaps": {"value":0,"state":"ok","at":"2026-01-10T10:01:00+00:00","reason":null},
+      "flapPositions": {"value":5,"state":"ok","at":"2026-01-10T10:01:00+00:00","reason":null},
+      "flapName": {"value":"0","state":"ok","at":"2026-01-10T10:01:00+00:00","reason":null},
+      "autopilot": {"value":null,"state":"unavailable","at":"2026-01-10T10:01:00+00:00","reason":"notDriven"}
+    }
+  },
+  {
+    "second": 300,
+    "values": {
+      "aircraft": {"value":"Example Twinjet","state":"ok","at":"2026-01-10T10:05:00+00:00","reason":null},
+      "pressureAltitude": {"value":500,"state":"ok","at":"2026-01-10T10:05:00+00:00","reason":null},
+      "altitude": {"value":500,"state":"ok","at":"2026-01-10T10:05:00+00:00","reason":null},
+      "heightAboveGround": {"value":0,"state":"ok","at":"2026-01-10T10:05:00+00:00","reason":null},
+      "indicatedSpeed": {"value":0,"state":"ok","at":"2026-01-10T10:05:00+00:00","reason":null},
+      "groundSpeed": {"value":15,"state":"ok","at":"2026-01-10T10:05:00+00:00","reason":null},
+      "verticalSpeed": {"value":0,"state":"ok","at":"2026-01-10T10:05:00+00:00","reason":null},
+      "heading": {"value":90,"state":"ok","at":"2026-01-10T10:05:00+00:00","reason":null},
+      "windFrom": {"value":254.91666666666666,"state":"ok","at":"2026-01-10T10:05:00+00:00","reason":null},
+      "windSpeed": {"value":14.6375,"state":"ok","at":"2026-01-10T10:05:00+00:00","reason":null},
+      "temperature": {"value":-3.0791666666666675,"state":"ok","at":"2026-01-10T10:05:00+00:00","reason":null},
+      "fuel": {"value":6192.307692307692,"state":"ok","at":"2026-01-10T10:05:00+00:00","reason":null},
+      "enginesRunning": {"value":true,"state":"ok","at":"2026-01-10T10:05:00+00:00","reason":null},
+      "mach": {"value":0,"state":"ok","at":"2026-01-10T10:05:00+00:00","reason":null},
+      "flaps": {"value":2,"state":"ok","at":"2026-01-10T10:05:00+00:00","reason":null},
+      "flapPositions": {"value":5,"state":"ok","at":"2026-01-10T10:05:00+00:00","reason":null},
+      "flapName": {"value":"1+F","state":"ok","at":"2026-01-10T10:05:00+00:00","reason":null},
+      "autopilot": {"value":null,"state":"unavailable","at":"2026-01-10T10:05:00+00:00","reason":"notDriven"}
+    }
+  },
+  {
+    "second": 700,
+    "values": {
+      "aircraft": {"value":"Example Twinjet","state":"ok","at":"2026-01-10T10:11:40+00:00","reason":null},
+      "pressureAltitude": {"value":8166.666666666667,"state":"ok","at":"2026-01-10T10:11:40+00:00","reason":null},
+      "altitude": {"value":8166.666666666667,"state":"ok","at":"2026-01-10T10:11:40+00:00","reason":null},
+      "heightAboveGround": {"value":7666.666666666667,"state":"ok","at":"2026-01-10T10:11:40+00:00","reason":null},
+      "indicatedSpeed": {"value":246.06060606060606,"state":"ok","at":"2026-01-10T10:11:40+00:00","reason":null},
+      "groundSpeed": {"value":280.9090909090909,"state":"ok","at":"2026-01-10T10:11:40+00:00","reason":null},
+      "verticalSpeed": {"value":2000,"state":"ok","at":"2026-01-10T10:11:40+00:00","reason":null},
+      "heading": {"value":90,"state":"ok","at":"2026-01-10T10:11:40+00:00","reason":null},
+      "windFrom": {"value":261.5833333333333,"state":"ok","at":"2026-01-10T10:11:40+00:00","reason":null},
+      "windSpeed": {"value":23.6375,"state":"ok","at":"2026-01-10T10:11:40+00:00","reason":null},
+      "temperature": {"value":-16.745833333333334,"state":"ok","at":"2026-01-10T10:11:40+00:00","reason":null},
+      "fuel": {"value":5398.461538461539,"state":"ok","at":"2026-01-10T10:11:40+00:00","reason":null},
+      "enginesRunning": {"value":true,"state":"ok","at":"2026-01-10T10:11:40+00:00","reason":null},
+      "mach": {"value":0.48484848484848486,"state":"ok","at":"2026-01-10T10:11:40+00:00","reason":null},
+      "flaps": {"value":0,"state":"ok","at":"2026-01-10T10:11:40+00:00","reason":null},
+      "flapPositions": {"value":5,"state":"ok","at":"2026-01-10T10:11:40+00:00","reason":null},
+      "flapName": {"value":"0","state":"ok","at":"2026-01-10T10:11:40+00:00","reason":null},
+      "autopilot": {"value":null,"state":"unavailable","at":"2026-01-10T10:11:40+00:00","reason":"notDriven"}
+    }
+  },
+  {
+    "second": 900,
+    "values": {
+      "aircraft": {"value":"Example Twinjet","state":"ok","at":"2026-01-10T10:15:00+00:00","reason":null},
+      "pressureAltitude": {"value":14833.333333333334,"state":"ok","at":"2026-01-10T10:15:00+00:00","reason":null},
+      "altitude": {"value":14833.333333333334,"state":"ok","at":"2026-01-10T10:15:00+00:00","reason":null},
+      "heightAboveGround": {"value":14333.333333333334,"state":"ok","at":"2026-01-10T10:15:00+00:00","reason":null},
+      "indicatedSpeed": {"value":287.5308641975309,"state":"ok","at":"2026-01-10T10:15:00+00:00","reason":null},
+      "groundSpeed": {"value":359.75308641975306,"state":"ok","at":"2026-01-10T10:15:00+00:00","reason":null},
+      "verticalSpeed": {"value":2000,"state":"ok","at":"2026-01-10T10:15:00+00:00","reason":null},
+      "heading": {"value":90,"state":"ok","at":"2026-01-10T10:15:00+00:00","reason":null},
+      "windFrom": {"value":264.9166666666667,"state":"ok","at":"2026-01-10T10:15:00+00:00","reason":null},
+      "windSpeed": {"value":28.1375,"state":"ok","at":"2026-01-10T10:15:00+00:00","reason":null},
+      "temperature": {"value":-23.579166666666666,"state":"ok","at":"2026-01-10T10:15:00+00:00","reason":null},
+      "fuel": {"value":5044.444444444444,"state":"ok","at":"2026-01-10T10:15:00+00:00","reason":null},
+      "enginesRunning": {"value":true,"state":"ok","at":"2026-01-10T10:15:00+00:00","reason":null},
+      "mach": {"value":0.6345679012345679,"state":"ok","at":"2026-01-10T10:15:00+00:00","reason":null},
+      "flaps": {"value":0,"state":"ok","at":"2026-01-10T10:15:00+00:00","reason":null},
+      "flapPositions": {"value":5,"state":"ok","at":"2026-01-10T10:15:00+00:00","reason":null},
+      "flapName": {"value":"0","state":"ok","at":"2026-01-10T10:15:00+00:00","reason":null},
+      "autopilot": {"value":true,"state":"ok","at":"2026-01-10T10:15:00+00:00","reason":null}
+    }
+  }
+]
