@@ -701,7 +701,10 @@ public class LockHostTests
     [InlineData("approach")]
     public async Task The_lock_runs_on_its_own_clock_in_every_stage(string stage)
     {
-        await using var host = await Host.Start(new ReplaySimSource(Example(), 120, TimeSpan.FromSeconds(stage == "approach" ? 2400 : 0)));
+        // The flight stands in the stage, at 10:10 or 10:43, until the test is over: at this speed the approach alone lasts under 2 s.
+        var source = stage == "approach" ? new GatedSource(120, from: 2400, stands: [2580]) : new GatedSource(120, stands: [600]);
+        source.Release();
+        await using var host = await Host.Start(source);
         var made = await host.Lock.SetAsync(Pin, null, null);
         var token = made.Token!;
         using var socket = await Open(host, token);
@@ -719,6 +722,7 @@ public class LockHostTests
         var (texts, close) = await Drain(socket);
         Assert.Equal((WebSocketCloseStatus)4401, close);
         Assert.Contains(texts, IsLockMessage);
+        Assert.Equal(stage, host.Latest.Flight!.Stages[^1].Id.ToString(), ignoreCase: true);
     }
 
     [Fact]
