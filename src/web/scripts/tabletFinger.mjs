@@ -206,7 +206,7 @@ try {
   await page.until(drawn, 'the page');
   await page.evaluate(`(() => {
     window.heard = [];
-    addEventListener('message', (e) => heard.push(e.data));
+    addEventListener('message', (e) => heard.push(e.source === document.querySelector('iframe').contentWindow ? e.data : 'from elsewhere'));
     document.body.innerHTML = '<iframe style="position:fixed;left:0;top:0;width:100%;height:100%;border:0"></iframe>';
     document.querySelector('iframe').src = '/tablet/';
   })()`);
@@ -229,7 +229,16 @@ try {
   await go('Close account');
   await sleep(500);
   const all = await heard();
-  say(typing === 'field' && all === 'field nofield', 'the parent hears "field" and "nofield" and nothing else', [typing, all]);
+  say(typing === 'nofield field' && all === 'nofield field nofield', 'the parent hears "field" and "nofield" and nothing else', [typing, all]);
+
+  // The page loads anew with a field open: its last word comes without a sender, its first one from the frame.
+  await go('VATSIM account');
+  await go('Change VATSIM');
+  await type('#vatsim-in', '7');
+  await page.evaluate(`document.querySelector('iframe').contentWindow.location.reload()`);
+  await sleep(1500);
+  const reloaded = await heard();
+  say(/^nofield field nofield field (from elsewhere )?nofield$/.test(reloaded), 'a page that loads anew gives the keyboard back', [reloaded]);
 } finally {
   await stop();
   await program.stop();

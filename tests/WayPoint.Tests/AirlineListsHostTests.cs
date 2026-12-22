@@ -5,7 +5,7 @@ using System.Text.Json;
 namespace WayPoint.Tests;
 
 /// <summary>The program, the real hidden window and the invented pages: what is read of the airline's lists.</summary>
-[Collection(WebView2Tests.Name)]
+[Collection(WebView2Tests.Lists)]
 public sealed class AirlineListsWholeWayTests
 {
     /// <summary>The browser holds its profile folder for a moment after its window is closed.</summary>
@@ -116,8 +116,14 @@ public sealed class AirlineListsWholeWayTests
             t => t.Contains("EXA0000") || t.Contains("EXB0001") || t.Contains("Personname"));
         foreach (var file in Directory.GetFiles(host.DataFolder, "*", SearchOption.TopDirectoryOnly))
         {
-            using var open = new FileStream(file, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete);
-            var text = new StreamReader(open, System.Text.Encoding.Latin1).ReadToEnd();
+            string text;
+            try
+            {
+                using var open = new FileStream(file, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete);
+                text = new StreamReader(open, System.Text.Encoding.Latin1).ReadToEnd();
+            }
+            // The flight file's journal lives only while a save runs: gone since the folder was listed, it holds nothing.
+            catch (FileNotFoundException) when (file.EndsWith("-journal", StringComparison.Ordinal)) { continue; }
             Assert.False(text.Contains("EXA0000") || text.Contains("EXB0001"), file);
         }
     }

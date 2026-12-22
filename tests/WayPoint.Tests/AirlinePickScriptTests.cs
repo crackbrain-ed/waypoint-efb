@@ -8,7 +8,7 @@ using WayPoint.Core.Setup;
 namespace WayPoint.Tests;
 
 /// <summary>The choice page's airlines and the one press on a card, on invented pages in the real browser.</summary>
-[Collection(WebView2Tests.Name)]
+[Collection(WebView2Tests.Jumpseat)]
 public sealed class AirlinePickScriptTests
 {
 

@@ -59,7 +59,7 @@ internal sealed record PackageCalls(Action<string, string> Copy, Action<string, 
 /// and removes only the names of the compiled list, only in folders whose manifest names wayPoint, and only while MSFS is
 /// known to be closed. A link is never followed.
 /// </summary>
-public sealed class TabletPackage
+public sealed class TabletPackage : ITabletPackage
 {
     /// <summary>Beside the program: the built packages, each in a folder of its own name.</summary>
     public const string SourceFolder = "tablet-package";

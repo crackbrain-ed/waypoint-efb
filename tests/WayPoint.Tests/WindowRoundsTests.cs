@@ -14,7 +14,7 @@ internal sealed class LongRoundsTheoryAttribute : TheoryAttribute
 /// The real window host opened and closed many times, in a process of its own, to reproduce the CLR crash that ended
 /// a test run once. The windows stay hidden, but for those of the desktop window, which show for a moment.
 /// </summary>
-[Collection(WebView2Tests.Name)]
+[Collection(WebView2Tests.Shown)]
 public sealed class WindowRoundsTests(ITestOutputHelper output)
 {
     internal static int? Long => int.TryParse(Environment.GetEnvironmentVariable("WAYPOINT_WINDOW_ROUNDS"), out var n) && n > 0 ? n : null;

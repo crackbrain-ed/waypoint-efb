@@ -98,8 +98,8 @@ public sealed class JumpseatPageScriptTests
         ["never"] = (Box(">Submit<", " value=\"Cancel Booking\">Submit<"), false),
     };
 
-    /// <summary>The tests in the real browser: they run alone, as every test on the WebView2 runtime does.</summary>
-    [Collection(WebView2Tests.Name)]
+    /// <summary>The tests in the real browser: they run in one of the lanes, as every test on the WebView2 runtime does.</summary>
+    [Collection(WebView2Tests.Jumpseat)]
     public sealed class InTheBrowser
     {
         [RuntimeFact]

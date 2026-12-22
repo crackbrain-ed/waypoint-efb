@@ -369,6 +369,34 @@ export const backupCalls: BackupCalls = {
   folder: () => post('/api/backup/folder'),
 };
 
+/** Settings › Phone and tablet, "In the sim's tablet". `adds`, `updates` and `removes` wait for MSFS to close. */
+export interface TabletView {
+  state: 'off' | 'adds' | 'updates' | 'removes' | 'added' | 'notFound' | 'foreign' | 'failed' | 'someLeft' | 'leftOut';
+  /** Add was pressed, and not Remove since. */
+  wanted: boolean;
+  /** It waits because nothing says whether MSFS runs. */
+  unsure: boolean;
+  /** With `notFound`: Remove was pressed, and waits for the folder. */
+  removing?: boolean;
+  /** Windows' own words. */
+  reason?: string | null;
+  /** The package folder's name. */
+  folder?: string | null;
+}
+export interface TabletCalls {
+  get: () => Promise<TabletView>;
+  add: () => Promise<TabletView>;
+  remove: () => Promise<TabletView>;
+  /** Opens Windows' folder window on the PC, and answers when it is closed. */
+  folder: () => Promise<TabletView>;
+}
+export const tabletCalls: TabletCalls = {
+  get: () => request<TabletView>('/api/tablet'),
+  add: () => post('/api/tablet/add'),
+  remove: () => post('/api/tablet/remove'),
+  folder: () => post('/api/tablet/folder'),
+};
+
 /** Check now, Later, and Update and restart: the last fetches the new version, closes wayPoint and starts it again. Refused during a flight. */
 export type UpdatePress = 'check' | 'later' | 'install';
 export const postUpdate = (what: UpdatePress) => post<UpdateView>(`/api/update/${what}`);

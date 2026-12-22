@@ -82,7 +82,7 @@ test('without a PIN the switch offers to set one and then turns on', async () =>
 });
 
 test('on shows the address, its QR code and Copy', async () => {
-  const fetched: unknown[] = [];
+  const fetched: unknown[][] = [];
   const real = globalThis.fetch;
   globalThis.fetch = ((...args: unknown[]) => { fetched.push(args); return real(...(args as Parameters<typeof fetch>)); }) as typeof fetch;
   const page = await open({ phone: { get: async () => listening() } });
@@ -91,7 +91,8 @@ test('on shows the address, its QR code and Copy', async () => {
   page.click(page.button('Copy the address'));
   await tick();
   assert.equal(clipboard.text, 'http://192.168.0.20:9317/');
-  assert.deepEqual(fetched, []);
+  // The card below it asks wayPoint once how the sim's tablet stands; the QR code asks nobody.
+  assert.deepEqual(fetched, [['/api/tablet', undefined]]);
   globalThis.fetch = real;
   page.unmount();
 });
