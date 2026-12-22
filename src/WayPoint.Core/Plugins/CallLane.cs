@@ -25,10 +25,19 @@ internal sealed class CallLane
     private readonly ManualResetEventSlim _go = new(), _done = new();
     private Batch? _batch;
 
-    private CallLane() => new Thread(Loop) { IsBackground = true, Name = "wayPoint plugin calls" }.Start();
+    private readonly Thread _thread;
+
+    internal CallLane()
+    {
+        _thread = new Thread(Loop) { IsBackground = true, Name = "wayPoint plugin calls" };
+        _thread.Start();
+    }
+
+    /// <summary>Its thread has ended.</summary>
+    internal bool Ended => !_thread.IsAlive;
 
     /// <summary>What was handed over, and how far it is. The caller and the thread both look at it, under its lock.</summary>
-    private sealed class Batch(IReadOnlyList<Action> calls, int first)
+    internal sealed class Batch(IReadOnlyList<Action> calls, int first)
     {
         private int _at = first;
         private bool _began, _stopped;
@@ -75,21 +84,39 @@ internal sealed class CallLane
     {
         var lane = Free.TryTake(out var free) ? free : new CallLane();
         var batch = new Batch(calls, first);
-        Volatile.Write(ref lane._batch, batch);
-        lane._go.Set();
+        lane.Give(batch);
         while (true)
         {
             var left = batch.Left(limit);
-            if (lane._done.Wait(left > TimeSpan.Zero ? (int)Math.Ceiling(left.TotalMilliseconds) : 0))
+            if (lane.Done(left > TimeSpan.Zero ? (int)Math.Ceiling(left.TotalMilliseconds) : 0))
             {
-                lane._done.Reset();
                 Free.Add(lane);
                 return (calls.Count, CallEnd.Ended);
             }
-            // The lane is not used again: its thread ends once the call does.
-            if (batch.Stop(limit) is { } stopped) return stopped;
+            if (batch.Stop(limit) is not { } stopped) continue;
+            lane.Retire(batch);
+            return stopped;
         }
     }
+
+    internal void Give(Batch batch)
+    {
+        Volatile.Write(ref _batch, batch);
+        _go.Set();
+    }
+
+    internal bool Done(int milliseconds)
+    {
+        if (!_done.Wait(milliseconds)) return false;
+        _done.Reset();
+        return true;
+    }
+
+    /// <summary>
+    /// The lane is not used again, and its thread ends once the call does. It may have come back in the very moment it was
+    /// given up, and wait for more: so it is woken once more, to find what was stopped.
+    /// </summary>
+    internal void Retire(Batch stopped) => Give(stopped);
 
     private void Loop()
     {
@@ -97,10 +124,11 @@ internal sealed class CallLane
         {
             _go.Wait();
             _go.Reset();
-            if (!Volatile.Read(ref _batch)!.Run()) return;
-            // The calls are not held on to while the lane waits.
-            _batch = null;
+            if (!Next()) return;
             _done.Set();
         }
     }
+
+    /// <summary>Taken out before it is run, so the calls are not held on to while the lane waits, and none given since is lost.</summary>
+    private bool Next() => Interlocked.Exchange(ref _batch, null)!.Run();
 }

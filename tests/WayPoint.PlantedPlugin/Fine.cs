@@ -28,13 +28,18 @@ public sealed partial class FinePlugin : IPlugin, IFlyingNetwork, IFilesPlans
 
     public async Task<Answer<IReadOnlyList<NetworkConnection>>> OnlineAsync(CancellationToken ct)
     {
-        await Task.Yield();
         ct.ThrowIfCancellationRequested();
-        if (_outside is null) return Answer.CantTell<IReadOnlyList<NetworkConnection>>("Not started.");
+        if (!await ReadyAsync().ConfigureAwait(false)) return Answer.CantTell<IReadOnlyList<NetworkConnection>>("Not started.");
         using var read = JsonDocument.Parse("[{\"name\":\"WPT101\",\"count\":1}]");
         var rows = JsonSerializer.Deserialize<List<Row>>(read.RootElement.GetRawText()) ?? [];
         lock (_gate) _seen.AddRange(rows.Select(r => r.Name).Where(n => Shape().IsMatch(n)));
         return Answer.Of<IReadOnlyList<NetworkConnection>>([.. rows.Select(r => new NetworkConnection(r.Name, r.Count, null, null, null))]);
+    }
+
+    private async ValueTask<bool> ReadyAsync()
+    {
+        var all = await Task.WhenAll(Task.FromResult(_outside is not null), Task.FromResult(true));
+        return all.All(r => r);
     }
 
     public Answer<NetworkStationKind> KindOf(string station) => station.Split('_') switch

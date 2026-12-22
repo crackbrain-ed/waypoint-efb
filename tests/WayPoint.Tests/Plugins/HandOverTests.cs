@@ -14,7 +14,7 @@ public sealed class HandOverTests
         (typeof(SendingHandOver), ["Booking", "NetworkKey"]),
     ];
 
-    private static readonly Type[] PlainTypes = [typeof(string), typeof(int?), typeof(DateTimeOffset?), typeof(TimeSpan?), typeof(Uri)];
+    private static readonly Type[] PlainTypes = [typeof(string), typeof(int?), typeof(DateTimeOffset?), typeof(TimeSpan?)];
 
     private static readonly Regex OfThePilot = new("member|pilot|user|account|name|mail|secret|token|key|password|cookie|session|position|lat|lon", RegexOptions.IgnoreCase);
 

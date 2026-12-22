@@ -68,7 +68,8 @@ public static class FilledParts
 {
     /// <summary>
     /// Asks every one of them the same on the sim loop, as at each sample. It costs the loop about what asking one does, where
-    /// asking each by itself costs it a change of threads for each.
+    /// asking each by itself costs it a change of threads for each. One that hangs holds the loop for its limit, once: it is not
+    /// called again while it hangs. Several that hang at the same sample hold it one after the other.
     /// </summary>
     /// <returns>An answer from each, in their order.</returns>
     public static IReadOnlyList<Answer<TValue>> AskEach<T, TValue>(this IReadOnlyList<Filled<T>> parts, Func<T, Answer<TValue>> call)

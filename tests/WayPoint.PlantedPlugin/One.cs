@@ -137,9 +137,9 @@ public sealed class MarkAttribute : Attribute;
 
 public static class ThrowsWhereNobodyCatches
 {
-    public static async void Run()
+    public static async void Run(Task first)
     {
-        await Task.Yield();
+        await first;
         throw new InvalidOperationException();
     }
 }
@@ -167,4 +167,56 @@ public static class MakesItsOwnCancel
 public sealed class RunsWhenCollected
 {
     ~RunsWhenCollected() { }
+}
+
+public static class TellsLater
+{
+    public static void Run(IProgress<int> to) => (to ?? new Progress<int>(_ => { })).Report(1);
+}
+
+public static class YieldsForEver
+{
+    public static async Task Run()
+    {
+        while (true) await Task.Yield();
+    }
+}
+
+public static class YieldsByHand
+{
+    public static async Task Run() => await default(YieldAwaitable);
+}
+
+public static class WaitsWithLimit
+{
+    public static Task Run(Task<int> first) => first.WaitAsync(TimeSpan.FromSeconds(1));
+}
+
+public static class AwaitsElsewhere
+{
+    public static async Task Run(Task first) => await first.ConfigureAwait(ConfigureAwaitOptions.ForceYielding);
+}
+
+public static class FinishesLater
+{
+    public static object Run() => new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+}
+
+public static class MakesItsOwnTask
+{
+    public static object Run() => new Task(() => { });
+}
+
+public static class AsksManyAtOnce
+{
+    public static int Run(int[] all) => all.AsParallel().Sum();
+}
+
+public static class GivesOneByOne
+{
+    public static async IAsyncEnumerable<int> Run(Task first)
+    {
+        await first;
+        yield return 1;
+    }
 }

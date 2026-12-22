@@ -118,7 +118,7 @@ public sealed class ManifestTests
     }
 
     private static readonly Type[] Unchangeable =
-        [typeof(string), typeof(int), typeof(bool), typeof(double), typeof(DateTimeOffset), typeof(TimeSpan), typeof(Uri), typeof(CancellationToken), typeof(void)];
+        [typeof(string), typeof(int), typeof(bool), typeof(double), typeof(DateTimeOffset), typeof(TimeSpan), typeof(CancellationToken), typeof(void)];
 
     private static bool CanChange(Type type) => type switch
     {
@@ -129,11 +129,16 @@ public sealed class ManifestTests
         _ => type.Namespace != typeof(IPlugin).Namespace && !Unchangeable.Contains(type),
     };
 
-    private sealed record Loose(IReadOnlyList<string> List, List<string> Own, string[] Array, IReadOnlyDictionary<string, string> Map);
+    private sealed record Loose(IReadOnlyList<string> List, List<string> Own, string[] Array, IReadOnlyDictionary<string, string> Map, Uri Link)
+    {
+        public string Field = "";
+        public readonly List<string> Kept = [];
+    }
 
     /// <summary>
     /// What the core checked can't change afterwards: every list in what a plugin gives, its manifest too, is of a type that
-    /// can't, whichever record it is in. No record has a value that can be set later.
+    /// can't, whichever record it is in. No record has a value or a field that can be set later. An address is a text: a Uri can
+    /// be a plugin's own kind of one.
     /// </summary>
     [Fact]
     public void Nothing_a_plugin_gives_can_change_afterwards()
@@ -141,12 +146,14 @@ public sealed class ManifestTests
         static IEnumerable<string> Changing(Type type) => type.GetProperties().Where(p => CanChange(p.PropertyType)
                 || p.SetMethod is { } set && !set.ReturnParameter.GetRequiredCustomModifiers().Contains(typeof(System.Runtime.CompilerServices.IsExternalInit)))
             .Select(p => $"{type.Name}.{p.Name}")
+            // The one field of an enum is its value.
+            .Concat(type.IsEnum ? [] : type.GetFields().Where(f => CanChange(f.FieldType) || f is { IsInitOnly: false, IsLiteral: false }).Select(f => $"{type.Name}.{f.Name}"))
             .Concat(type.IsInterface ? type.GetMethods().Where(m => CanChange(m.ReturnType)).Select(m => $"{type.Name}.{m.Name}") : []);
         var given = typeof(IPlugin).Assembly.GetTypes().Where(t => t.Namespace == typeof(IPlugin).Namespace && t.IsPublic && t != typeof(ServiceRefusedException)).ToList();
         Assert.Contains(typeof(PluginManifest), given);
         Assert.Empty(given.SelectMany(Changing));
         // Nor can a plugin give a record of its own making in place of one of these.
         Assert.All(given.Where(t => t.IsClass), t => Assert.True(t.IsSealed, t.Name));
-        Assert.Equal(["Loose.List", "Loose.Own", "Loose.Array", "Loose.Map"], Changing(typeof(Loose)));
+        Assert.Equal(["Loose.List", "Loose.Own", "Loose.Array", "Loose.Map", "Loose.Link", "Loose.Field", "Loose.Kept"], Changing(typeof(Loose)));
     }
 }

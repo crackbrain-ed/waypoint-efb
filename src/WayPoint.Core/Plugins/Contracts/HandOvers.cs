@@ -12,7 +12,7 @@ public sealed record PlanningHandOver(string From, string To, string? AircraftTy
 /// <summary>To the flying network: the plan to file.</summary>
 /// <param name="Link">The plan's own filing link for this network, checked by the core to be on one of its hosts.</param>
 public sealed record FilingHandOver(string Callsign, string From, string To, string? Alternate, string? AircraftType, string? Level, string? Route,
-    string? Remarks, DateTimeOffset? DepartsAt, TimeSpan? Enroute, TimeSpan? Endurance, int? PersonsOnBoard, Uri? Link);
+    string? Remarks, DateTimeOffset? DepartsAt, TimeSpan? Enroute, TimeSpan? Endurance, int? PersonsOnBoard, string? Link);
 
 /// <summary>To the airline: the flight to book.</summary>
 /// <param name="Network">A name of the flying network it is flown on; null when it is flown on none.</param>

@@ -51,5 +51,6 @@ public enum ActState { Working, Done, NeedsPilot }
 public sealed record ServiceEvent(string Name, DateTimeOffset? StartsAt, DateTimeOffset? EndsAt, ImmutableList<string> Airports)
 {
     public string? Network { get; init; }
-    public Uri? Link { get; init; }
+    /// <summary>Text from outside: opened only on one of the plugin's declared hosts.</summary>
+    public string? Link { get; init; }
 }

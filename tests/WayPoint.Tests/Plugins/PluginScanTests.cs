@@ -158,14 +158,15 @@ public sealed class PluginScanTests
     [
         "WayPoint.Core.Plugins.Contracts", "System", "System.Collections", "System.Collections.Generic", "System.Collections.Immutable",
         "System.Diagnostics.CodeAnalysis", "System.Globalization", "System.Linq", "System.Runtime.CompilerServices", "System.Text", "System.Text.Json",
-        "System.Text.Json.Nodes", "System.Text.Json.Serialization", "System.Text.RegularExpressions", "System.Threading.Tasks",
+        "System.Text.Json.Nodes", "System.Text.Json.Serialization", "System.Text.RegularExpressions",
     ];
 
     /// <summary>Of a namespace that is not allowed as a whole.</summary>
     private static readonly string[] AllowedTypes =
     [
         "System.CodeDom.Compiler.GeneratedCodeAttribute", "System.Threading.CancellationToken", "System.Threading.Interlocked", "System.Threading.Lock",
-        "System.Threading.Monitor", "System.Threading.Volatile", "System.Reflection.DefaultMemberAttribute", "System.Runtime.Versioning.TargetFrameworkAttribute",
+        "System.Threading.Monitor", "System.Threading.Tasks.Task", "System.Threading.Tasks.TaskCanceledException", "System.Threading.Tasks.ValueTask",
+        "System.Threading.Volatile", "System.Reflection.DefaultMemberAttribute", "System.Runtime.Versioning.TargetFrameworkAttribute",
         "System.Runtime.InteropServices.CollectionsMarshal", "System.Runtime.InteropServices.InAttribute",
     ];
 
@@ -176,7 +177,11 @@ public sealed class PluginScanTests
         // An exception in an async void ends the program: no guard sees it.
         "System.Runtime.CompilerServices.AsyncVoidMethodBuilder", "System.Runtime.CompilerServices.ModuleInitializerAttribute", "System.Runtime.CompilerServices.Unsafe",
         "System.Runtime.CompilerServices.UnsafeAccessorAttribute", "System.Runtime.CompilerServices.UnsafeAccessorTypeAttribute",
-        "System.Threading.Tasks.Parallel", "System.Threading.Tasks.TaskFactory", "System.Threading.Tasks.TaskScheduler",
+        "System.Runtime.CompilerServices.YieldAwaitable",
+        // They post to the thread pool.
+        "System.Progress", "System.Linq.ParallelEnumerable", "System.Linq.ParallelQuery",
+        // It makes code of an expression.
+        "System.Linq.Queryable",
     ];
 
     private static readonly string[] RefusedMembers =
@@ -184,9 +189,18 @@ public sealed class PluginScanTests
         "System.IntPtr.calli", "System.Delegate.CreateDelegate", "System.Delegate.DynamicInvoke", "System.Delegate.get_Method",
         "System.TimeProvider.CreateTimer", "System.Object.Finalize",
         // What is put off to run later runs outside the guarded call. A plugin hands its token on and awaits.
-        "System.Threading.CancellationToken.Register", "System.Threading.CancellationToken.UnsafeRegister", "System.Threading.Tasks.Task.ContinueWith",
+        "System.Threading.CancellationToken.Register", "System.Threading.CancellationToken.UnsafeRegister",
         "System.Runtime.CompilerServices.RuntimeHelpers.GetUninitializedObject", "System.Runtime.CompilerServices.RuntimeHelpers.RunClassConstructor",
-        "System.Threading.Tasks.Task.Delay", "System.Threading.Tasks.Task.Run", "System.Threading.Tasks.Task.Start", "System.Threading.Tasks.Task.get_Factory",
+    ];
+
+    /// <summary>
+    /// What async and await need, and what joins or answers. Every other member of a task is refused: those that start, wait,
+    /// yield, set a time or go on later run a plugin's code on a thread of their own, beside the guarded call.
+    /// </summary>
+    private static readonly string[] MembersOfTask =
+    [
+        "AsTask", "ConfigureAwait", "FromCanceled", "FromException", "FromResult", "GetAwaiter", "WhenAll", "WhenAny", "get_CompletedTask", "get_IsCanceled",
+        "get_IsCompleted", "get_IsCompletedSuccessfully", "get_IsFaulted", "get_Result",
     ];
 
     /// <summary>Two types are compared and named; nothing else is asked of one.</summary>
@@ -199,6 +213,8 @@ public sealed class PluginScanTests
     {
         if (use.Own || Generated(use.From)) return true;
         if (use.Member is "OnCompleted" or "UnsafeOnCompleted") return false;
+        if (use.Type.Split('`')[0] is "System.Threading.Tasks.Task" or "System.Threading.Tasks.ValueTask" && use.Member is { } did
+            && !MembersOfTask.Contains(did) && !(did == ".ctor" && use.Name.StartsWith("ValueTask"))) return false;
         if (use.Type == "System.Type" && use.Member is { } asked) return MembersOfType.Contains(asked);
         // What the compiler says of the file itself, and how a debugger shows a type.
         if (use.Namespace == "System.Reflection" && use.Name.StartsWith("Assembly") && use.Name.EndsWith("Attribute")) return true;
@@ -216,9 +232,9 @@ public sealed class PluginScanTests
         var found = Planted.Value.Uses.Where(u => !Plain(u)).ToList();
         string[] wrong =
         [
-            "CallsOutside", "GoesOnBeside", "GoesOnByHand", "LoadsAssembly", "LoadsContext", "LoadsFile", "LoadsFrom", "LoadsNative", "MakesItsOwnCancel", "MakesTypeOfText", "ReachesPrivate", "ReadsEnvironment",
+            "AsksManyAtOnce", "AwaitsElsewhere", "CallsOutside", "FinishesLater", "GivesOneByOne", "GoesOnBeside", "GoesOnByHand", "LoadsAssembly", "LoadsContext", "LoadsFile", "LoadsFrom", "LoadsNative", "MakesItsOwnCancel", "MakesItsOwnTask", "MakesTypeOfText", "ReachesPrivate", "ReadsEnvironment",
             "ReadsFile", "ReadsRegistry", "Reflects", "RunsBeside", "RunsOnCancel", "RunsWhenCollected", "RunsWhenLoaded", "StartsClockTimer", "StartsProgram", "StartsThread", "StartsTimer",
-            "ThrowsWhereNobodyCatches", "UsesTheCore", "Waits", "Writes",
+            "TellsLater", "ThrowsWhereNobodyCatches", "UsesTheCore", "Waits", "WaitsWithLimit", "Writes", "YieldsByHand", "YieldsForEver",
         ];
         Assert.Empty(wrong.Except(found.Select(u => u.From.Split('.')[^1])));
         // An honest plugin of records, lists, JSON, patterns and waits is let through.

@@ -77,7 +77,7 @@ public sealed class GuardTests
     public void Only_the_contract_that_failed_is_off()
     {
         var (registry, _) = Started([Whatever.Make(Manifested("one", PluginKind.Network),
-            m => m.Name == nameof(IReadsSample.Height) ? throw new InvalidOperationException() : Answer.Of(new Uri("https://one.example")))], Patient);
+            m => m.Name == nameof(IReadsSample.Height) ? throw new InvalidOperationException() : Answer.Of("https://one.example/map"))], Patient);
         var reads = registry.Filling<IReadsSample>().Single();
         for (var i = 0; i < 3; i++) reads.Ask(p => p.Height(Support.Ground()));
         Assert.True(registry.All[0].Counts["IReadsSample"].Off);
@@ -108,6 +108,50 @@ public sealed class GuardTests
         Assert.Equal((1, 1L), (Volatile.Read(ref asked), part.Plugin.Counts["IReadsSample"].Calls));
         Assert.Contains(log, l => l.Contains("off until wayPoint restarts"));
         never.Set();
+    }
+
+    /// <summary>
+    /// The moment a call's time is over and the call comes back all the same, made by hand: the thread has reported back and
+    /// waits for more, when the caller, who has not looked yet, gives it up.
+    /// </summary>
+    [Fact]
+    public void A_thread_given_up_in_the_moment_it_came_back_ends()
+    {
+        var called = 0;
+        var lane = new CallLane();
+        var batch = new CallLane.Batch([() => called++], 0);
+        lane.Give(batch);
+        Assert.True(lane.Done(30_000));
+        Assert.False(lane.Ended);
+        Assert.Equal((1, CallEnd.Ended), batch.Stop(TimeSpan.Zero));
+        lane.Retire(batch);
+        Assert.True(SpinWait.SpinUntil(() => lane.Ended, 30_000), "its thread waits for good");
+        Assert.Equal(1, called);
+    }
+
+    [Fact]
+    public void A_thread_given_up_before_or_in_a_call_ends_and_makes_no_other_call()
+    {
+        using var inside = new ManualResetEventSlim();
+        using var gate = new ManualResetEventSlim();
+        var second = false;
+        var lane = new CallLane();
+        var batch = new CallLane.Batch([() => { inside.Set(); gate.Wait(); }, () => second = true], 0);
+        lane.Give(batch);
+        Assert.True(inside.Wait(30_000));
+        Assert.Equal((0, CallEnd.StillRuns), batch.Stop(TimeSpan.Zero));
+        lane.Retire(batch);
+        Assert.False(lane.Ended);
+        gate.Set();
+        Assert.True(SpinWait.SpinUntil(() => lane.Ended, 30_000));
+
+        var never = new CallLane();
+        var unbegun = new CallLane.Batch([() => second = true], 0);
+        Assert.Equal((0, CallEnd.NeverBegan), unbegun.Stop(TimeSpan.Zero));
+        never.Give(unbegun);
+        never.Retire(unbegun);
+        Assert.True(SpinWait.SpinUntil(() => never.Ended, 30_000));
+        Assert.False(second);
     }
 
     /// <summary>Asked together: whatever one does, each of the others has its own answer.</summary>

@@ -71,8 +71,8 @@ public interface IFlyingNetwork : IRole
 
     Task<Answer<ImmutableList<ServiceEvent>>> EventsAsync(CancellationToken ct) => Answer.NoneAsync<ImmutableList<ServiceEvent>>();
 
-    /// <summary>The pilot's flight on a map, on one of the plugin's declared hosts.</summary>
-    Answer<Uri> MapLink(string callsign) => Answer.NotGiven<Uri>();
+    /// <summary>The pilot's flight on a map. Text from outside: opened only on one of the plugin's declared hosts.</summary>
+    Answer<string> MapLink(string callsign) => Answer.NotGiven<string>();
 }
 
 /// <summary><c>action.file</c>, by the flying network.</summary>
