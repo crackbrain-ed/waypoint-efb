@@ -109,7 +109,7 @@ internal sealed class HeadlessEdge : IAsyncDisposable
 }
 
 /// <summary>What a real browser makes of the headers.</summary>
-[Collection(WebView2Tests.Name)]
+[Collection(WebView2Tests.Changes)]
 public sealed class FramingBrowserTests
 {
     private static readonly string Pin = Pins.NewPin();

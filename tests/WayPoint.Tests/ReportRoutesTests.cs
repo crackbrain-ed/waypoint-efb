@@ -209,8 +209,8 @@ public sealed class ReportRoutesTests : IDisposable
         return ((IPEndPoint)listener.LocalEndpoint).Port;
     }
 
-    /// <summary>The tests in the real browser: they run alone, as every test on the WebView2 runtime does.</summary>
-    [Collection(WebView2Tests.Name)]
+    /// <summary>The tests in the real browser: they run in one of the lanes, as every test on the WebView2 runtime does.</summary>
+    [Collection(WebView2Tests.Shown)]
     public sealed class InTheBrowser : IDisposable
     {
         /// <summary>The class's own data folder and program start.</summary>

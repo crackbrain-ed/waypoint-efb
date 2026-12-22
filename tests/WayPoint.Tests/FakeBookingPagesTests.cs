@@ -269,8 +269,8 @@ public sealed class BookingWholeWayTests
         Assert.Equal(("XAMPLE", "101", "vamsys-778899"), (plan.Airline, plan.FlightNumber, plan.StaticId));
     }
 
-    /// <summary>The tests in the real browser: they run alone, as every test on the WebView2 runtime does.</summary>
-    [Collection(WebView2Tests.Name)]
+    /// <summary>The tests in the real browser: they run in one of the lanes, as every test on the WebView2 runtime does.</summary>
+    [Collection(WebView2Tests.Changes)]
     public sealed class InTheBrowser
     {
         [RuntimeFact]
@@ -354,7 +354,12 @@ public sealed class BookingWholeWayTests
                 || l.Contains("127.0.0.1:" + host.FakeBooking.Origin!.Port));
             Assert.Contains(host.Log, l => l == "vAMSYS window: page /phoenix/flight-center/booking/…");
         }
+    }
 
+    /// <summary>The cases that stop: a class of their own, so they run in another lane.</summary>
+    [Collection(WebView2Tests.Cases)]
+    public sealed class StopsInTheBrowser
+    {
         [RuntimeTheory]
         [InlineData("signed-out", "not signed in to vAMSYS")]
         [InlineData("choose-airline", "asks which airline")]
