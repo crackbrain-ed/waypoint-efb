@@ -32,6 +32,9 @@ public sealed partial class FlightSession
         public string? RequestId;
         public RealWeatherRead? Read;
         public IReadOnlyList<RouteWarning>? Route;
+        /// <summary>The warnings read that lie on the route, and what of them still holds: <see cref="HoldingOn"/>.</summary>
+        public IReadOnlyList<AreaWarning> Touching = [];
+        public HoldingWarnings? Holding;
         public (bool AtDescent, int Tries, DateTimeOffset Last, bool Over) Reading;
         /// <summary>The last arrival brief, and the report its wind came from.</summary>
         public BriefView? Arrival;
@@ -54,7 +57,7 @@ public sealed partial class FlightSession
     {
         if (_flight is not { Status: FlightStatus.Open } flight || Plan?.Picked is not { } plan || HasLanded(flight)) return null;
         var state = BriefOf(flight);
-        if (state.RequestId != plan.RequestId) (state.RequestId, state.Read, state.Route, state.Reading, state.Arrival) = (plan.RequestId, null, null, default, null);
+        if (state.RequestId != plan.RequestId) (state.RequestId, state.Read, state.Route, state.Touching, state.Holding, state.Reading, state.Arrival) = (plan.RequestId, null, null, [], null, default, null);
         var descent = Reached(flight, FlightStage.Descent, FlightStage.Approach);
         if (descent && !state.Reading.AtDescent) state.Reading = (true, 0, default, false);
         if (state.Reading.Over || state.Reading.Tries >= MostTries || state.Reading.Tries > 0 && now - state.Reading.Last < ReadAgain) return null;
@@ -73,6 +76,7 @@ public sealed partial class FlightSession
             read.Forecasts ?? before.Forecasts, read.AllWarnings || before.Warnings is null ? read.Warnings : before.Warnings,
             read.AllWarnings || before.AllWarnings, read.AllWarnings || before.Warnings is null ? read.At : before.At);
         state.Route = state.Read.Warnings is { } warnings ? RouteWarnings.On(plan, warnings) : null;
+        (state.Touching, state.Holding) = (RouteWarnings.Touching(plan, state.Read.Warnings ?? []), null);
     }
 
     /// <summary>With every tick of a flight in the air: what the briefing said is kept with it, as values.</summary>
@@ -125,7 +129,7 @@ public sealed partial class FlightSession
             case null or FlightStage.Prepare:
                 return flight.Active && _detector?.Stage is null ? default : (FlightBrief.Flight(plan, pickedAt, view.Weather?.Departure, read), null);
             case FlightStage.Cruise:
-                return (null, read is not null && state.Route is { } route && PlanRoute.Along(plan, _sample?.Latitude, _sample?.Longitude) is { } nm ? FlightBrief.Ahead(route, nm) : null);
+                return (null, read is not null && HoldingOn(state, plan, now).Planned is { } route && PlanRoute.Along(plan, _sample?.Latitude, _sample?.Longitude) is { } nm ? FlightBrief.Ahead(route, nm) : null);
             case FlightStage.Descent or FlightStage.Approach:
                 // Close to the ground nothing changes under the pilot's eyes; a height that can't be read holds the whole approach.
                 // A box made before the first answer was in is no box to hold.

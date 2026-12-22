@@ -367,6 +367,24 @@ public sealed partial class PlanFlowTests
     }
 
     [Fact]
+    public void The_stretch_goes_to_the_next_gate_with_the_plan_s_winds()
+    {
+        var plan = Plans.Read("matching.json").Plan;
+        static string Said(RouteStretch? s) => s is null ? "none" : $"{s.Gate}: {string.Join(", ", s.Winds.Select(w => $"{w.Ident} {w.FromDeg}/{w.Kt}"))}";
+        Assert.Equal("topOfClimb: XAAAA 250/8, XEXB 260/14, TOC 270/18".Replace("XEXB", plan.Fixes[1].Ident).Replace("XAAAA", plan.Fixes[0].Ident), Said(PlanRoute.Stretch(plan, plan.Origin.Lat, plan.Origin.Lon, climbing: true)));
+        // In cruise a top of climb still ahead is no gate, and is not named.
+        Assert.Equal($"topOfDescent: {plan.Fixes[0].Ident} 250/8, {plan.Fixes[1].Ident} 260/14, XAAAC 270/18, TOD 270/18", Said(PlanRoute.Stretch(plan, plan.Origin.Lat, plan.Origin.Lon, climbing: false)));
+        Assert.Equal("topOfDescent: XAAAC 270/18, XAAAD 270/18, TOD 270/18", Said(PlanRoute.Stretch(plan, -35, -23.4, climbing: true)));
+        var end = PlanRoute.Stretch(plan, plan.Destination.Lat, plan.Destination.Lon, climbing: false)!;
+        Assert.Equal("landing", end.Gate);
+        Assert.Null(PlanRoute.Stretch(plan, -33, -23.4, climbing: false));
+        Assert.Null(PlanRoute.Stretch(plan, null, null, climbing: false));
+        // A fix the plan gives no wind for is left out, not made up.
+        var still = plan with { Fixes = [.. plan.Fixes.Select(f => f with { WindSpeedKt = null })] };
+        Assert.Empty(PlanRoute.Stretch(still, -35, -23.4, climbing: false)!.Winds);
+    }
+
+    [Fact]
     public void Off_the_route_is_cant_tell_and_slow_has_no_times()
     {
         var plan = Plans.Read("matching.json").Plan;

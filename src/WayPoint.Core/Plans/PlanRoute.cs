@@ -13,6 +13,14 @@ public sealed record RoutePlace(
 
 public sealed record CantTellPlace(string CantTell);
 
+/// <summary>The wind the plan expects at a fix, from true north.</summary>
+/// <param name="Ident">TOC and TOD for the two tops.</param>
+public sealed record PlanWind(string Ident, double FromDeg, double Kt);
+
+/// <summary>The part of the route being flown: from the aircraft to the next gate, in the miles of <see cref="PlanRoute.Planned"/>.</summary>
+/// <param name="Gate">topOfClimb, topOfDescent or landing.</param>
+public sealed record RouteStretch(string Gate, double FromNm, double ToNm, IReadOnlyList<PlanWind> Winds);
+
 /// <param name="Nm">How far ahead of the aircraft along the route.</param>
 public sealed record RoutePoint(double Lat, double Lon, double Nm);
 
@@ -81,6 +89,25 @@ public static class PlanRoute
 
     /// <summary>How far along the route the aircraft is, in the same miles as <see cref="Planned"/>; null when it can't be placed.</summary>
     public static double? Along(PlanSummary plan, double? lat, double? lon) => Locate(plan, lat, lon) is Located at ? at.Here : null;
+
+    /// <summary>How many fixes are named before the gate itself.</summary>
+    private const int NextFixes = 3;
+
+    /// <summary>
+    /// To the top of climb in the climb, else to the top of descent. A top that is behind or not on the plan gives way to
+    /// the next gate. Null when the aircraft can't be placed.
+    /// </summary>
+    public static RouteStretch? Stretch(PlanSummary plan, double? lat, double? lon, bool climbing)
+    {
+        if (Locate(plan, lat, lon) is not Located at) return null;
+        var (fixes, along) = (at.Fixes, at.Along);
+        int? Ahead(string ident) => fixes.FindIndex(f => f.Ident == ident) is >= 0 and var i && along[i] > at.Here ? i : null;
+        var (gate, end) = climbing && Ahead("TOC") is { } toc ? ("topOfClimb", toc) : Ahead("TOD") is { } tod ? ("topOfDescent", tod) : ("landing", fixes.Count - 1);
+        static PlanWind? Wind(PlanFix f) => f is { WindFromDeg: { } from, WindSpeedKt: { } kt } ? new(f.Ident, from, kt) : null;
+        // The top of climb already passed or the like is no gate of this stretch.
+        var winds = fixes.Take(end).Skip(at.Leg + 1).Where(f => f.Ident is not ("TOC" or "TOD")).Take(NextFixes).Append(fixes[end]).Select(Wind).OfType<PlanWind>().ToList();
+        return new(gate, at.Here, along[end], winds);
+    }
 
     /// <summary>The navlog starts after take-off and need not reach the airport, so both airports end the route.</summary>
     private static List<PlanFix> WithAirports(PlanSummary plan)

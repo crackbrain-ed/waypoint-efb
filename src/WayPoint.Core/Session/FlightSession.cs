@@ -1510,7 +1510,7 @@ public sealed partial class FlightSession
         view = view with { Weather = WeatherOf(flight, now) };
         if (Plan is { } plan) view = WithPlan(view, plan, flight, now);
         var (brief, warning) = BriefView(view, flight, Plan, now);
-        return WithStarts(view with { Brief = brief, Warning = warning }, flight);
+        return WithStarts(view with { Brief = brief, Warning = warning, Sector = SectorOf(flight, now) }, flight);
     }
 
     internal static StartView? StartOf(StartInfo? s) => s is null ? null : new(s.Scenario, s.From, s.To, s.At);
