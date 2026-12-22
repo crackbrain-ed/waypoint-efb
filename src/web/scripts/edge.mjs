@@ -103,7 +103,9 @@ async function connect(url) {
     }
     throw new Error(`timed out: ${label}`);
   };
-  return { send, evaluate, size, go, shot, until, close: () => ws.close() };
+  /** Hands every event of Edge to this function. */
+  const on = (listener) => listeners.add(listener);
+  return { send, on, evaluate, size, go, shot, until, close: () => ws.close() };
 }
 
 export { ended, gone, sleep };

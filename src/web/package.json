@@ -11,7 +11,8 @@
     "test:skylines": "node scripts/skylines.mjs",
     "test:ontop": "node scripts/onTop.mjs",
     "test:tablet": "node scripts/tabletOld.mjs",
-    "test:tablet-look": "node scripts/tabletLook.mjs"
+    "test:tablet-look": "node scripts/tabletLook.mjs",
+    "test:tablet-hosts": "node scripts/tabletHosts.mjs"
   },
   "dependencies": {
     "qrcode-generator": "2.0.4",

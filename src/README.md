@@ -109,6 +109,12 @@ The look check draws small pages for each kind of conversion, then the stages an
 cmd.exe /c "npm run test:tablet-look"
 ```
 
+The tablet's version is served at `http://127.0.0.1:9317/tablet/`, to this PC only: the phone's address answers "not found". Its content policy (`WebServer.cs`) lets it load nothing but wayPoint's own files, with no inline script or style, so markup put in as HTML must hold no `style`. This walks every place, writes down each request and fails on one to another address:
+
+```
+cmd.exe /c "npm run test:tablet-hosts"
+```
+
 `node_modules` belongs to one system. Run npm through Windows as above: an install from WSL replaces the Windows native packages and breaks the `dotnet` build. To repair it, delete `src/web/node_modules` and build again.
 
 ## Run

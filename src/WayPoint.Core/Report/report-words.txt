@@ -279,6 +279,7 @@ cor
 core
 correct
 corrected
+coui
 could
 couldn't
 count
@@ -823,6 +824,7 @@ segment
 selcal
 select
 selected
+self
 sending
 sent
 seq
@@ -969,6 +971,7 @@ tries
 true
 try
 trying
+ttf
 tue
 turbulence
 turn
