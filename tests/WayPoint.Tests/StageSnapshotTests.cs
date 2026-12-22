@@ -1022,13 +1022,21 @@ public sealed class StageSnapshotTests
         Assert.Equal([FlightStage.Climb, FlightStage.Cruise], told.Order());
         Assert.Equal(["taf", "isigmet", "airsigmet", "taf", "isigmet", "airsigmet"], server.Asked);
         // And nothing else in the program asks it: one place holds its address, one reads.
-        var sources = Directory.EnumerateFiles(Path.Combine(Path.GetDirectoryName(Here())!, "..", "..", "src"), "*.cs", SearchOption.AllDirectories)
+        var sources = Directory.EnumerateFiles(Path.Combine(Root(), "src"), "*.cs", SearchOption.AllDirectories)
             .Where(f => !f.Contains("obj", StringComparison.Ordinal) && !f.Contains("node_modules", StringComparison.Ordinal)).Select(File.ReadAllText).ToList();
+        Assert.NotEmpty(sources);
         Assert.Equal(1, sources.Sum(s => s.Split("new WayPoint.Core.Weather.HttpRealWeather(").Length - 1));
         Assert.Equal(1, sources.Sum(s => s.Split(".RealWeatherRequest(").Length - 1));
     }
 
-    private static string Here([CallerFilePath] string here = "") => here;
+    /// <summary>The repository, found from the test's own folder: a Release build writes no real path into the program.</summary>
+    private static string Root()
+    {
+        var root = new DirectoryInfo(AppContext.BaseDirectory);
+        while (root is not null && !File.Exists(Path.Combine(root.FullName, "WayPoint.slnx"))) root = root.Parent;
+        Assert.NotNull(root);
+        return root.FullName;
+    }
 
     internal static void Matches(string folder, string name, JsonNode node)
     {

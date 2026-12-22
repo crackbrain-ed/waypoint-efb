@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="Windows-1252"?>
+<SimBase.Document Type="InGamePanels" version="1,0">
+  <Descr>wayPoint toolbar trial</Descr>
+  <Filename>waypoint-toolbar.spb</Filename>
+  <InGamePanels.InGamePanelDefinition id="PANEL_WAYPOINT_EFB" Name="wayPoint" url="html_UI/InGamePanels/WayPoint/WayPointPanel.html" resizeDirections="Both" minWidth="50" minHeight="35" defaultWidth="85" defaultHeight="55" defaultTop="15" defaultRight="2" icon="ICON_TOOLBAR_WAYPOINT" buttonVisible="true" />
+</SimBase.Document>

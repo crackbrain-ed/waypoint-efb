@@ -5,7 +5,7 @@ using System.Text.Json;
 namespace WayPoint.Tests;
 
 /// <summary>The airline switch through the program: its route, and the whole way with the real hidden window on invented pages.</summary>
-[Collection(WebView2Tests.Name)]
+[Collection(WebView2Tests.Pilot)]
 public sealed class AirlineSwitchRoutesTests
 {
     private static readonly string[] Usernames = ["EXA0000", "EXB0001"];
@@ -42,17 +42,21 @@ public sealed class AirlineSwitchRoutesTests
     private static string? SwitchAt(JsonElement view) =>
         Airline(view).TryGetProperty("switch", out var s) && s.ValueKind == JsonValueKind.Object ? s.GetProperty("at").GetString() : null;
 
-    /// <param name="clock">The lists window's clock, moved by the test alone: the window looks only when it is moved.</param>
+    /// <param name="clock">The lists window's clock, moved by the test alone: the window looks only when it is moved. Without one it is moved until the lists are read.</param>
     private static async Task<(Host Host, ScriptedPages Pages)> Read(ManualClock? clock = null)
     {
         var pages = new ScriptedPages { Says = Page };
-        var host = await Host.Start(new PumpedSource(), pages: pages, booksForMe: true, listsClock: clock);
+        var host = await Host.Start(new PumpedSource(), pages: pages, booksForMe: true, listsClock: clock, windows: pages.Clock);
         await host.SetUp();
         await host.Setup("airline", new { value = "airline.example" });
         await pages.ForgetChecks(host);
         await host.Post("/api/airline/read", new { again = false });
         static bool Ready(JsonElement v) => At(v) == "ready" && Airline(v).TryGetProperty("list", out _);
-        if (clock is null) await Until(host, Ready, 30);
+        if (clock is null)
+        {
+            JsonElement lists = default;
+            if (!await pages.Clock.Until(async () => Ready(lists = await Lists(host)), 30)) Assert.Fail($"not read: {lists}");
+        }
         else
             for (var looks = 0; !Ready(await Lists(host)); looks++)
             {
@@ -107,8 +111,14 @@ public sealed class AirlineSwitchRoutesTests
         Assert.NotEmpty(files);
         foreach (var file in files)
         {
-            using var open = new FileStream(file, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete);
-            var text = new StreamReader(open, System.Text.Encoding.Latin1).ReadToEnd();
+            string text;
+            try
+            {
+                using var open = new FileStream(file, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete);
+                text = new StreamReader(open, System.Text.Encoding.Latin1).ReadToEnd();
+            }
+            // The flight file's journal lives only while a save runs: gone since the folder was listed, it holds nothing.
+            catch (FileNotFoundException) when (file.EndsWith("-journal", StringComparison.Ordinal)) { continue; }
             Assert.False(Usernames.Any(text.Contains), file);
         }
     }
@@ -294,6 +304,11 @@ public sealed class AirlineSwitchRoutesTests
             // The site's check stands before the page: the reading waits for the pilot, who is shown the window.
             reading.Check = true;
             Assert.Equal(HttpStatusCode.Accepted, (await host.Post("/api/airline/show", new { })).Item1);
+            // The reading sees the check before the switch is asked for.
+            int Looks() { lock (reading.Commands) return reading.Commands.Count; }
+            var before = Looks();
+            await host.Pass(1);
+            Assert.True(Looks() > before, "no look saw the check");
             var (status, answer) = await host.Post("/api/airline/switch", new { id = "902", name = "Sample Air" });
             Assert.Equal((HttpStatusCode.Conflict, "window-open"), (status, answer.Code()));
             await host.Command((_, _) => true);

@@ -6,8 +6,9 @@ public interface IUrlOpener
 {
     void Open(Uri address);
 
-    /// <summary>A link the pilot clicked in wayPoint's own window: any https address without user info.</summary>
-    void OpenClicked(Uri address);
+    /// <summary>A link the pilot clicked in wayPoint's own window, or pressed in the tablet: any https address without user info.</summary>
+    /// <returns>Whether Windows took it.</returns>
+    bool OpenClicked(Uri address);
 
     /// <summary>The pilot's saved airline site, read when an address is to be opened. Set once by the worker.</summary>
     Func<AirlineSite?> Airline { get; set; }
@@ -44,9 +45,10 @@ public sealed class RecordingUrlOpener(Action<string>? log = null) : IUrlOpener
     public IReadOnlyList<Uri> Clicked { get { lock (_clicked) return _clicked.ToList(); } }
 
     // Neither the address nor its host is logged.
-    public void OpenClicked(Uri address)
+    public bool OpenClicked(Uri address)
     {
         lock (_clicked) _clicked.Add(address);
+        return true;
     }
 
     public void Open(Uri address)

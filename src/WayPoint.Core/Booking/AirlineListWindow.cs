@@ -170,6 +170,13 @@ public sealed class AirlineListWindow(IPageWindowHost host, TimeProvider clock, 
                 Bump();
                 served = true;
             }
+            // The flights come first after a switch: none of these are read meanwhile, and they are offered again after it.
+            else if (_running is { AfterSwitch: true, Window: null })
+            {
+                _fleet = new(flight, ListsAt.None, null, null, [], null);
+                Bump();
+                served = true;
+            }
             from = _flights.FirstOrDefault(f => Key(f) == flight)?.From;
         }
         if (served)
@@ -263,7 +270,7 @@ public sealed class AirlineListWindow(IPageWindowHost host, TimeProvider clock, 
         _ = Watch(running);
     }
 
-    private void Open(BookingSite airline, RowKey? flight, string? from, Action? opening, bool choose = false, bool afterSwitch = false)
+    private void Open(BookingSite airline, RowKey? flight, string? from, Action? opening, bool choose = false)
     {
         var to = site(airline);
         Running running;
@@ -283,18 +290,31 @@ public sealed class AirlineListWindow(IPageWindowHost host, TimeProvider clock, 
         lock (_gate)
         {
             if (_running is { } old) CutShort(old);
-            Running? made = null;
-            // Only for the flights: when no airlines are held, after a switch, or when the header names none of them.
-            Func<bool>? wanted = flight is null ? () => afterSwitch || CardsWanted(made!) : null;
-            running = _running = made = new(new AirlineListSteps(new BookingLimits(), flight, from, wanted), to, flight, clock.GetUtcNow())
-            {
-                Asked = airline, AfterSwitch = afterSwitch,
-            };
-            if (flight is null) _at = ListsAt.Reading;
-            else _fleet = new(flight, ListsAt.Reading, null, null, [], null);
-            Bump();
+            running = Begin(airline, to, flight, from);
         }
         Changed();
+        OpenWindow(running, choose);
+    }
+
+    // Callers hold _gate. From here on the reading is the one under way; its window is still to be opened.
+    private Running Begin(BookingSite airline, BookingSite to, RowKey? flight, string? from, bool afterSwitch = false)
+    {
+        Running? made = null;
+        // Only for the flights: when no airlines are held, after a switch, or when the header names none of them.
+        Func<bool>? wanted = flight is null ? () => afterSwitch || CardsWanted(made!) : null;
+        _running = made = new(new AirlineListSteps(new BookingLimits(), flight, from, wanted), to, flight, clock.GetUtcNow())
+        {
+            Asked = airline, AfterSwitch = afterSwitch,
+        };
+        if (flight is null) _at = ListsAt.Reading;
+        else _fleet = new(flight, ListsAt.Reading, null, null, [], null);
+        Bump();
+        return made;
+    }
+
+    private void OpenWindow(Running running, bool choose = false)
+    {
+        var to = running.To;
         // Outside the gate: it may report the end at once.
         var window = host.Open(new(choose ? PageTitles.ChooseAirline : PageTitles.SignInVamsys, choose ? BookingAddress.Choice(to.Start) : to.Start, to.Rules, BookingPageScript.Source, () =>
         {
@@ -309,11 +329,9 @@ public sealed class AirlineListWindow(IPageWindowHost host, TimeProvider clock, 
             }
             running.Window = window;
             // The pilot asked to choose the airline: the window is for them.
-            if (choose)
-            {
-                running.Shown = true;
-                window.Front();
-            }
+            if (choose) running.Shown = true;
+            // Or they asked to see it before it was open.
+            if (running.Shown) window.Front();
         }
         _ = Watch(running);
     }
@@ -553,11 +571,13 @@ public sealed class AirlineListWindow(IPageWindowHost host, TimeProvider clock, 
 
     /// <summary>
     /// The end of a switch. Pressed, the old airline's flights, aircraft and booking go, and the flights are read again, as they
-    /// are when it was the airline already.
+    /// are when it was the airline already. That reading is the one under way from the moment the switch is over, before anybody
+    /// is told: nothing else at vAMSYS starts between the two.
     /// </summary>
     private void SwitchOver(Running running, AirlineSwitchAt at)
     {
         var again = at is AirlineSwitchAt.Done or AirlineSwitchAt.NotConfirmed or AirlineSwitchAt.Already;
+        Running? next = null;
         lock (_gate)
         {
             if (_running != running) return;
@@ -571,12 +591,43 @@ public sealed class AirlineListWindow(IPageWindowHost host, TimeProvider clock, 
                 _airline = _airline with { List = _airline.List?.Select(c => c with { Current = false }).ToList() };
             }
             Bump();
+            if (again) next = Begin(running.Asked!, running.To, null, null, afterSwitch: true);
             // Told before the view says it: the caller's answer only queues.
             running.Over?.Invoke(at);
         }
         log?.Invoke($"airline switch: {at}");
-        Changed();
-        if (again) Open(running.Asked!, null, null, null, afterSwitch: true);
+        try
+        {
+            Changed();
+            if (next is not null) OpenNext(next);
+        }
+        catch when (next is not null)
+        {
+            // Its window never came: it must not stay the one under way.
+            if (NotOpened(next, ListsAt.NoAnswer)) Changed();
+            throw;
+        }
+    }
+
+    /// <summary>Opens the window of the reading that follows a switch, unless it was stopped or another took its place meanwhile.</summary>
+    private void OpenNext(Running next)
+    {
+        if (!Current(next)) return;
+        if (host.Until(next.To.Start) is not { } limited) OpenWindow(next);
+        else if (NotOpened(next, ListsAt.Limited, limited)) Changed();
+    }
+
+    /// <returns>False: it was over already.</returns>
+    private bool NotOpened(Running next, ListsAt at, OutsideHold? limit = null)
+    {
+        lock (_gate)
+        {
+            if (_running != next) return false;
+            (_running, _ended, _limit) = (null, at, limit ?? _limit);
+            End(next);
+            Settle(next, at);
+            return true;
+        }
     }
 
     private void Finish(Running running)

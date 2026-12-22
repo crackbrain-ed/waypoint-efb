@@ -147,7 +147,10 @@ export function RateChart({ points, band, goal, label, caption }: {
         <g key={p.id}>
           <circle className="wp-chart__dot" data-kind={p.inBand ? 'hollow' : 'solid'} cx={pc(at(i, p.rate).x)} cy={pc(at(i, p.rate).y)} r="4" />
           {p.latest && <circle className="wp-chart__dot" data-kind="now" cx={pc(at(i, p.rate).x)} cy={pc(at(i, p.rate).y)} r="8" />}
-          {p.best && <text className="wp-chart__best" x={pc(at(i, p.rate).x)} y={pc(at(i, p.rate).y - 4)} textAnchor="middle">★</text>}
+          {/* The tablet's font has no star: there it is the drawing of the legend. */}
+          {p.best && (__TABLET__
+            ? <svg x={pc(at(i, p.rate).x)} y={pc(at(i, p.rate).y - 4)} overflow="visible"><path className="wp-chart__best" transform="translate(0 -5)" d="M0-6.5 1.9-2.1 6.6-1.7 3 1.4 4.1 6 0 3.5-4.1 6-3 1.4-6.6-1.7-1.9-2.1Z" /></svg>
+            : <text className="wp-chart__best" x={pc(at(i, p.rate).x)} y={pc(at(i, p.rate).y - 4)} textAnchor="middle">★</text>)}
         </g>
       ))}
     </Figure>

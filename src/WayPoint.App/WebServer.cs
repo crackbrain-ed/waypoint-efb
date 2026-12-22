@@ -1,10 +1,12 @@
 using System.Net;
 using System.Net.WebSockets;
 using System.Text.Json;
+using System.Text.RegularExpressions;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Http.Features;
+using Microsoft.AspNetCore.StaticFiles;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.FileProviders;
 using Microsoft.Extensions.Hosting;
@@ -46,8 +48,14 @@ public static class WebServer
         /// <summary>The backups of the flight file; none in a test that leaves it out.</summary>
         public BackupService? Backups { get; init; }
 
+        /// <summary>The card "In the sim's tablet"; none in a test that leaves it out.</summary>
+        public TabletService? Tablet { get; init; }
+
         /// <summary>What a report to GitHub is made of; none in a test that leaves it out.</summary>
         public ReportSource? Report { get; init; }
+
+        /// <summary>A link pressed in the tablet opens in the PC's browser; none in a test that leaves it out.</summary>
+        public PcOpening? Opening { get; init; }
     }
 
     internal const string WhereItem = "wp-where";
@@ -84,14 +92,108 @@ public static class WebServer
     private static string Peer(HttpContext context) =>
         context.Connection.RemoteIpAddress is { } from ? (from.IsIPv4MappedToIPv6 ? from.MapToIPv4() : from).ToString() : "unknown";
 
+    /// <summary>Who may show an answer in a frame: wayPoint's own pages.</summary>
+    private const string FramedByItself = "frame-ancestors 'self'";
+
+    /// <summary>
+    /// The tablet's version: the sim's pages may show it too, and it loads nothing but wayPoint's own files, on this PC.
+    /// data: is for pictures only: the page draws the booked aircraft into the wallpaper itself. The socket is named
+    /// because an old browser doesn't count it as 'self'.
+    /// </summary>
+    private static string TabletPolicy(int port) =>
+        "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; "
+        + $"connect-src 'self' ws://127.0.0.1:{port}; base-uri 'none'; form-action 'none'; frame-ancestors 'self' coui:";
+
+    /// <summary>
+    /// Whether the address, as it was sent, is plainly one under /tablet. Other letter case, dots that lead elsewhere, a
+    /// backslash or anything encoded is not: Windows could read such a name as a file of today's page.
+    /// </summary>
+    private static bool ForTheTablet(HttpContext context)
+    {
+        var sent = (context.Features.Get<IHttpRequestFeature>()?.RawTarget ?? "").Split('?')[0];
+        return sent == context.Request.Path.Value && Regex.IsMatch(sent, @"^/tablet(/[A-Za-z0-9._-]+)*/?\z");
+    }
+
+    /// <summary>The one place that sets it. X-Frame-Options can't name the sim, so it stays away from the tablet's answers.</summary>
+    private static void SayWhoMayFrame(HttpContext context, Where where)
+    {
+        var tablet = where == Where.Pc && ForTheTablet(context);
+        context.Response.Headers.ContentSecurityPolicy = tablet ? TabletPolicy(context.Connection.LocalPort) : FramedByItself;
+        if (!tablet) context.Response.Headers.XFrameOptions = "SAMEORIGIN";
+    }
+
+    /// <summary>
+    /// The files of today's page. What lies in the folder tablet is not one of them, however the address was written:
+    /// it has its own policy.
+    /// </summary>
+    private sealed class NotTheTablets(string root) : IFileProvider
+    {
+        private readonly PhysicalFileProvider _files = new(root);
+        private readonly string _tablet = Path.Combine(root, "tablet") + Path.DirectorySeparatorChar;
+
+        public IFileInfo GetFileInfo(string path) =>
+            _files.GetFileInfo(path) is var file && file.PhysicalPath?.StartsWith(_tablet, StringComparison.OrdinalIgnoreCase) == true ? new NotFoundFileInfo(file.Name) : file;
+        public IDirectoryContents GetDirectoryContents(string path) => _files.GetDirectoryContents(path);
+        public Microsoft.Extensions.Primitives.IChangeToken Watch(string filter) => _files.Watch(filter);
+    }
+
+    /// <summary>The tablet's version of the page: on this PC only, and open while locked, as the start page is.</summary>
+    private static void TabletFiles(WebApplication app, Where where, string folder)
+    {
+        if (where == Where.Device)
+        {
+            app.UseWhen(c => c.Request.Path.StartsWithSegments("/tablet"), phone => phone.Run(NotFound));
+            return;
+        }
+        // The small app in the sim asks this to learn whether wayPoint runs. It reads nothing.
+        PcOnlyRoute(app.MapGet("/tablet/here", (HttpContext context) =>
+        {
+            context.Response.Headers.CacheControl = "no-store";
+            return Results.NoContent();
+        }).WithMetadata(new OpenWhileLocked()), "The tablet in the sim is on the PC.");
+        app.UseWhen(c => c.GetEndpoint() is null && ForTheTablet(c), tablet =>
+        {
+            if (Directory.Exists(folder))
+            {
+                var files = new PhysicalFileProvider(folder);
+                var types = new FileExtensionContentTypeProvider();
+                types.Mappings[".ttf"] = "font/ttf";
+                tablet.UseDefaultFiles(new DefaultFilesOptions { FileProvider = files, RequestPath = "/tablet" });
+                tablet.UseStaticFiles(new StaticFileOptions
+                {
+                    FileProvider = files, RequestPath = "/tablet", ContentTypeProvider = types,
+                    // The other files have a hash in their names.
+                    OnPrepareResponse = c => { if (c.File.Name == "index.html") c.Context.Response.Headers.CacheControl = "no-store"; },
+                });
+            }
+            tablet.Run(NotFound);
+        });
+
+        static Task NotFound(HttpContext context)
+        {
+            context.Response.StatusCode = 404;
+            return Task.CompletedTask;
+        }
+    }
+
     private static void Configure(WebApplication app, Where where, WebParts parts)
     {
         var (worker, hub, broadcastInterval, webRoot, pin, setup, apps, history) =
             (parts.Worker, parts.Hub, parts.BroadcastInterval, parts.WebRoot, parts.Pin, parts.Setup, parts.Apps, parts.History);
-        app.Use((context, next) =>
+        app.Use(async (context, next) =>
         {
             context.Items[WhereItem] = where;
-            return next();
+            SayWhoMayFrame(context, where);
+            // Kestrel drops every header when a route throws, so the error is answered here, as Kestrel answers it.
+            try { await next(); }
+            catch (Exception e) when (!context.Response.HasStarted)
+            {
+                context.Response.Clear();
+                context.Response.StatusCode = (e as BadHttpRequestException)?.StatusCode ?? 500;
+                if (e is BadHttpRequestException) context.Response.Headers.Connection = "close";
+                context.Response.ContentLength = 0;
+                SayWhoMayFrame(context, where);
+            }
         });
 
         // A page on any website can reach a localhost port, so Host and Origin are checked.
@@ -135,10 +237,12 @@ public static class WebServer
         app.UseWebSockets();
         if (Directory.Exists(webRoot))
         {
-            var files = new PhysicalFileProvider(Path.GetFullPath(webRoot));
+            var files = new NotTheTablets(Path.GetFullPath(webRoot));
             app.UseDefaultFiles(new DefaultFilesOptions { FileProvider = files });
             app.UseStaticFiles(new StaticFileOptions { FileProvider = files });
         }
+
+        TabletFiles(app, where, Path.GetFullPath(Path.Combine(webRoot, "tablet")));
 
         // Everything from here on is behind the gate: it refuses by default, and only marked endpoints are open.
         LockRoutes.Gate(app, pin, where);
@@ -170,7 +274,7 @@ public static class WebServer
         app.MapPost("/api/flights", async (HttpRequest request) =>
             await Body<StartRequest>(request) is { } typed
                 ? Answer(await worker.StartFlightAsync(typed))
-                : Refusal(CommandResult.BadCode));
+                : Refusal(CommandResult.BadCode)).WithMetadata(new OpensWindow());
         app.MapPost("/api/flights/{id}/done", async (string id, HttpRequest request) =>
             Answer(await worker.DoneAsync(id, (await Body<FinishBody>(request))?.Without == true)));
         app.MapPost("/api/flights/{id}/report/send", async (string id) => Answer(await worker.SendReportAsync(id)));
@@ -187,7 +291,7 @@ public static class WebServer
                 ? Failure(503, "store-unavailable", "wayPoint can't read the flight file.")
                 : Refusal(result);
         });
-        app.MapPost("/api/flights/{id}/plan/open", async (string id) => Answer(await worker.OpenPlanPageAsync(id)));
+        app.MapPost("/api/flights/{id}/plan/open", async (string id) => Answer(await worker.OpenPlanPageAsync(id))).WithMetadata(new OpensWindow());
         app.MapGet("/api/events", async (HttpContext c) => parts.Events is { } events
             ? Results.Json(await events.ViewAsync(), WayPoint.Core.Session.Snapshot.Json) : Results.NoContent());
         app.MapPost("/api/events/read", async (HttpContext c) =>
@@ -212,26 +316,26 @@ public static class WebServer
         });
         app.MapPost("/api/airline/aircraft", async (FleetBody? body) => body?.To is not { } to ? Refusal(CommandResult.BadCode)
             : ListsAnswer(await worker.ReadFleetAsync(new(to, body.Callsign, body.Departs), body.Version), worker));
-        app.MapPost("/api/airline/show", async () => ListsAnswer(await worker.ShowListsAsync(), worker));
-        app.MapPost("/api/airline/open", async () => Answer(await worker.OpenAirlineAsync()));
-        app.MapPost("/api/airline/choose", async () => ListsAnswer(await worker.ChooseAirlineAsync(), worker));
+        app.MapPost("/api/airline/show", async () => ListsAnswer(await worker.ShowListsAsync(), worker)).WithMetadata(new OpensWindow());
+        app.MapPost("/api/airline/open", async () => Answer(await worker.OpenAirlineAsync())).WithMetadata(new OpensWindow());
+        app.MapPost("/api/airline/choose", async () => ListsAnswer(await worker.ChooseAirlineAsync(), worker)).WithMetadata(new OpensWindow());
         // An id as the choice page gives it, and the name it was shown with: anything else is refused before a window opens.
         app.MapPost("/api/airline/switch", async (HttpRequest request) =>
             await Body<SwitchBody>(request) is not { Id: { } id, Name: { Length: > 0 } name } || !WayPoint.Core.Booking.Lists.AirlineCard.IsId(id)
-                ? Refusal(CommandResult.BadCode) : ListsAnswer(await worker.SwitchAirlineAsync(id, name), worker));
+                ? Refusal(CommandResult.BadCode) : ListsAnswer(await worker.SwitchAirlineAsync(id, name), worker)).WithMetadata(new OpensWindow());
         // Four letters and nothing else, before anything is opened. NotThrough: the pilot looked, and the last one did nothing.
         app.MapPost("/api/airline/jumpseat", async (HttpRequest request) =>
             await Body<JumpseatBody>(request) is not { Icao: { } icao } body || !WayPoint.Core.Aircraft.KnownAirports.IsCode(icao) ? Refusal(CommandResult.BadCode)
-                : ListsAnswer(await worker.JumpseatAsync(icao, body.NotThrough == true), worker));
-        app.MapPost("/api/flights/{id}/booking/retry", async (string id) => Answer(await worker.RetryBookingAsync(id)));
+                : ListsAnswer(await worker.JumpseatAsync(icao, body.NotThrough == true), worker)).WithMetadata(new OpensWindow());
+        app.MapPost("/api/flights/{id}/booking/retry", async (string id) => Answer(await worker.RetryBookingAsync(id))).WithMetadata(new OpensWindow());
         app.MapPost("/api/flights/{id}/filing/open", async (string id, HttpRequest request) =>
-            Answer(await worker.OpenFilingAsync(id, (await Body<FilingOpenBody>(request))?.Site == true)));
+            Answer(await worker.OpenFilingAsync(id, (await Body<FilingOpenBody>(request))?.Site == true))).WithMetadata(new OpensWindow());
         app.MapPost("/api/flights/{id}/filing/read", async (string id) =>
         {
             var (result, snapshot) = await worker.CheckFilingAsync(id);
             return result == CommandResult.Ok ? Results.Json(snapshot, Snapshot.Json, statusCode: 202) : Refusal(result);
         });
-        app.MapPost("/api/flights/{id}/plan/browser", async (string id) => Answer(await worker.UseBrowserAsync(id)));
+        app.MapPost("/api/flights/{id}/plan/browser", async (string id) => Answer(await worker.UseBrowserAsync(id))).WithMetadata(new OpensWindow());
         app.MapPost("/api/flights/{id}/plan/read", async (string id, HttpRequest request) =>
             (await Body<ReadBody>(request))?.Reason switch
             {
@@ -265,7 +369,7 @@ public static class WebServer
         app.MapPost("/api/flights/{id}/pegasus/leave", async (string id, HttpRequest request) =>
             (await Body<KeepBody>(request))?.Round is { } round
                 ? Answer(await worker.LeavePegasusAsync(id, round)) : Refusal(CommandResult.PegasusOver));
-        app.MapPost("/api/flights/{id}/pegasus/open", async (string id) => Answer(await worker.OpenPegasusAsync(id)));
+        app.MapPost("/api/flights/{id}/pegasus/open", async (string id) => Answer(await worker.OpenPegasusAsync(id))).WithMetadata(new OpensWindow());
         app.MapPost("/api/flights/{id}/vpilot/stop", async (string id, HttpRequest request) =>
             (await Body<KeepBody>(request))?.Round is { } round
                 ? Answer(await worker.StopVPilotAsync(id, round)) : Refusal(CommandResult.VPilotOver));
@@ -275,7 +379,7 @@ public static class WebServer
             press.All(char.IsAsciiLetterLower) && Enum.TryParse<AwayPress>(press, true, out var named)
                 ? Answer(await worker.AwayAsync(id, named)) : Refusal(CommandResult.AwayOver));
         app.MapPost("/api/flights/{id}/messages/clear", async (string id) => Answer(await worker.ClearMessagesAsync(id)));
-        app.MapPost("/api/flights/{id}/network/track", async (string id) => Answer(await worker.TrackAsync(id)));
+        app.MapPost("/api/flights/{id}/network/track", async (string id) => Answer(await worker.TrackAsync(id))).WithMetadata(new OpensWindow());
         InsightsRoutes(app, worker);
         app.MapPost("/api/sessions/check", async () => Answer(await worker.CheckSessionsAsync()));
         app.MapPost("/api/sessions/{site}/sign-in", async (string site) => site switch
@@ -283,7 +387,7 @@ public static class WebServer
             "vamsys" => Answer(await worker.SignInAsync(SessionSite.Vamsys)),
             "vatsim" => Answer(await worker.SignInAsync(SessionSite.Vatsim)),
             _ => Refusal(CommandResult.UnknownSite),
-        });
+        }).WithMetadata(new OpensWindow());
         if (setup is not null) SetupRoutes(app, setup, worker, apps, history, parts.RealWorld);
         if (setup is not null && parts.RealWorld is { } realWorld) RealRoutes(app, realWorld, setup, apps);
         if (history is not null) HistoryRoutes(app, history);
@@ -293,6 +397,8 @@ public static class WebServer
         if (parts.Updates is { } updates) UpdateRoutes(app, updates.Updater, updates.Exit);
         if (parts.Report is { } report) ReportRoutes.Map(app, report, hub);
         if (parts.Backups is { } backups) BackupRoutes.Map(app, backups);
+        if (parts.Tablet is { } tablet) TabletRoutes.Map(app, tablet);
+        if (parts.Opening is { } opening) OpenRoutes.Map(app, opening, hub, setup, parts.Events);
         app.Map("/ws", context => Socket(context, hub, pin, where, broadcastInterval, app.Lifetime.ApplicationStopping));
     }
 
@@ -316,7 +422,7 @@ public static class WebServer
                 ResetService.Result.CopyClosed => Failure(409, "copy-closed", "No place was chosen for the copy. Nothing was reset."),
                 _ => Failure(503, "copy-failed", "The copy could not be saved there. Nothing was reset."),
             };
-        }), OnThePc);
+        }).WithMetadata(new OpensWindow()), OnThePc);
     }
 
     /// <summary>Check now, Later, and Update and restart: only on the PC; the last never during a flight. Each answers with what the updater says.</summary>
@@ -437,7 +543,7 @@ public static class WebServer
         {
             var (result, picked) = await apps.BrowseAsync();
             return result == AppResult.Ok ? Results.Json(new { app = picked }, Snapshot.Json) : AppRefusal(result);
-        }));
+        }).WithMetadata(new OpensWindow()));
         PcOnlyRoute(app.MapPost("/api/apps/notices/{key}", async (string key, HttpRequest request) =>
             await Body<NoticeBody>(request) is { Start: { } start } ? Answer(await worker.AnswerAppAsync(key, start)) : BadRequest()));
     }
@@ -556,6 +662,12 @@ public static class WebServer
             return Told(result);
         }
 
+        // For the settings that can take back a press in Pegasus: answered once it is ended.
+        async Task<IResult> Applied(SetupResult result)
+        {
+            if (result == SetupResult.Ok) await worker.SettingAppliedAsync();
+            return Told(result);
+        }
         IResult Told(SetupResult result) => result switch
         {
             SetupResult.Ok => new SetupAnswer(setup, apps),
@@ -583,7 +695,7 @@ public static class WebServer
                 ? Told(await setup.ScenariosAsync(picked, body.Version)) : Told(SetupResult.UnknownScenario));
         app.MapPost("/api/setup/tools", async (HttpRequest request) =>
             await Body<ToolsBody>(request) is { Ticked: { } ticked } body
-                ? Told(await setup.ToolsAsync(ticked, body.Version)) : Told(SetupResult.UnknownTool));
+                ? await Applied(await setup.ToolsAsync(ticked, body.Version)) : Told(SetupResult.UnknownTool));
         app.MapPost("/api/setup/simbrief", async (HttpRequest request) =>
         {
             var body = await Body<SimBriefBody>(request);
@@ -650,10 +762,10 @@ public static class WebServer
                 ? Told(await setup.ClosingToolAsync(body.Id!, close, body.Version)) : BadRequest());
         app.MapPost("/api/setup/pegasus", async (HttpRequest request) =>
             await Body<PegasusBody>(request) is { On: { } on } body
-                ? Told(await setup.PegasusAsync(on, body.Version)) : BadRequest());
+                ? await Applied(await setup.PegasusAsync(on, body.Version)) : BadRequest());
         app.MapPost("/api/setup/pegasus/submit", async (HttpRequest request) =>
             await Body<PegasusBody>(request) is { On: { } on } body
-                ? Told(await setup.PegasusSubmitAsync(on, body.Version)) : BadRequest());
+                ? await Applied(await setup.PegasusSubmitAsync(on, body.Version)) : BadRequest());
         app.MapPost("/api/setup/starting", async (HttpRequest request) =>
             await Body<StartingBody>(request) is { On: { } on } body
                 ? Told(await setup.StartingAsync(on, body.Version)) : BadRequest());

@@ -398,6 +398,9 @@ public sealed class WiringTests : IDisposable
         Assert.All(new object[] { s.Apps.Sources, s.Apps.Files, s.Apps.Watch, s.Apps.Starter, s.Apps.Closer, s.Apps.Picker },
             x => Assert.IsType<WayPoint.Core.Apps.FixedApps>(x));
         Assert.Same(s.Watch, s.Apps.Programs);
+        // The package for the sim's tablet is held in memory, and no window asks for a folder.
+        var tablet = s.Tablet(() => null);
+        Assert.All(new object[] { tablet.Package, tablet.Picker }, x => Assert.IsType<HeldTabletPackage>(x));
     }
 
     [Fact]
@@ -416,6 +419,8 @@ public sealed class WiringTests : IDisposable
         // One process list for both.
         Assert.Same(s.Watch, s.ClosingWatch);
         Assert.Null(s.FakePage);
+        var tablet = s.Tablet(() => null);
+        Assert.Equal([typeof(TabletPackage), typeof(WindowsCommunityPicker)], new object[] { tablet.Package, tablet.Picker }.Select(x => x.GetType()));
         Assert.True(s.Booking is BookingWindow && s.Lists is WayPoint.Core.Booking.Lists.AirlineListWindow && s.AirlineEvents is WayPoint.Core.Events.AirlineEventsWindow);
         Assert.Null(s.FakeBooking);
         Assert.Equal(
@@ -576,7 +581,7 @@ public sealed class WiringTests : IDisposable
 
     [Fact]
     public void Only_Services_constructs_the_real_clients() => Only(
-        @"new (SimBriefHttpSource|HttpAny2GsxStatus|WindowsProgramDetector|ShellUrlOpener|ProcessWatch|SimLinkSource|HttpVatsimSource|HttpFr24Source|HttpAdsbLolSource|CommunityAircraft|PegasusLogFile|WindowsToolCloser|PegasusReportFile|WebViewPageHost|WindowsToolStarter|WindowsSimStart|WindowsPegasusWindow|WindowsAppSources|WindowsAppPicker|WindowsAppFront|VPilotPipe|VPilotPluginFolder|WindowsHomeNetwork|WindowsFirewallCheck|WindowsElevatedClose)\b", "Services.cs");
+        @"new (SimBriefHttpSource|HttpAny2GsxStatus|WindowsProgramDetector|ShellUrlOpener|ProcessWatch|SimLinkSource|HttpVatsimSource|HttpFr24Source|HttpAdsbLolSource|CommunityAircraft|PegasusLogFile|WindowsToolCloser|PegasusReportFile|WebViewPageHost|WindowsToolStarter|WindowsSimStart|WindowsPegasusWindow|WindowsAppSources|WindowsAppPicker|WindowsAppFront|VPilotPipe|VPilotPluginFolder|TabletPackage|WindowsCommunityPicker|WindowsHomeNetwork|WindowsFirewallCheck|WindowsElevatedClose)\b", "Services.cs");
 
     [Fact]
     public void Only_the_tray_ends_the_program()
@@ -614,7 +619,10 @@ public sealed class WiringTests : IDisposable
         Assert.DoesNotMatch(@"File\.(Write|Append|Create|Delete|Move|Copy)|FileMode\.(Create|Append|Truncate|OpenOrCreate)|FileAccess\.(Write|ReadWrite)|Directory\.(Create|Delete|Move)",
             Sources().Single(s => s.Name == "PegasusReport.cs").Text);
         // Erase everything removes wayPoint's own app id, and nothing else.
-        Only(@"DeleteSubKey|DeleteValue|\.Kill\(|ws://", "WindowsToasts.cs");
+        Only(@"DeleteSubKey|DeleteValue|\.Kill\(", "WindowsToasts.cs");
+        // The tablet's content policy names wayPoint's own live connection, and nothing else does.
+        Only(@"ws://", "WebServer.cs");
+        Assert.Equal(["ws://127.0.0.1:{port}"], Regex.Matches(Sources().Single(f => f.Name == "WebServer.cs").Text, @"ws://[^\s;""]*").Select(m => m.Value));
         // The one registry write: wayPoint's own app id for its notifications (name and diamond), for this user only.
         Only(@"CreateSubKey|SetValue\(", "WindowsToasts.cs");
         var toasts = Sources().Single(f => f.Name == "WindowsToasts.cs").Text;
@@ -647,6 +655,9 @@ public sealed class WiringTests : IDisposable
         // No picture of a program or a page is read any more.
         Only(@"GetFaviconAsync|ExtractAssociatedIcon|ExtractIconEx|SHGetFileInfo|IIconReader|IconService");
         Only(@"OpenFileDialog", "WindowsAppPicker.cs");
+        Only(@"FolderBrowserDialog", "TabletService.cs");
+        // The wish and the folder count on the PC they were made on: nobody reads them past that.
+        Assert.DoesNotContain(Sources(), s => System.Text.RegularExpressions.Regex.IsMatch(s.Text, @"Settings\.(SimTablet|CommunityFolder)\b"));
         Assert.DoesNotMatch(@"File\.(Write|Append|Create|Delete|Move|Copy)|FileMode\.(Create|Append|Truncate|OpenOrCreate)|FileAccess\.(Write|ReadWrite)|Directory\.(Create|Delete|Move)",
             Sources().Single(f => f.Name == "WindowsAppSources.cs").Text);
         // vPilot's API is named in the one file of the plugin that uses it, and only the plugin's project references it.
@@ -661,7 +672,14 @@ public sealed class WiringTests : IDisposable
         Only(@"xml\.fetcher\.php|dispatch\.simbrief\.com/", "SimBriefAddress.cs", "ShellUrlOpener.cs");
         // Nothing is written into the sim. Package files are read in one file, never written.
         Only(@"SetDataOnSimObject|TransmitClientEvent|SetInputEvent|SetClientData|WriteClientData|MapClientEventToSimEvent|SetInputGroup|SetSystemState");
-        Only(@"UserCfg|InstalledPackagesPath|SimObjects|livery\.cfg|aircraft\.cfg", "PackageScan.cs", "Services.cs");
+        Only(@"SimObjects|livery\.cfg|aircraft\.cfg", "PackageScan.cs");
+        Only(@"InstalledPackagesPath", "SimUserConfig.cs");
+        Only(@"UserCfg", "SimUserConfig.cs", "PackageScan.cs", "WindowsSimStart.cs", "TabletPackage.cs");
+        // wayPoint's own packages go into the Community folder through one file, which knows no path of this PC by itself.
+        Only(@"""Community""", "PackageScan.cs", "TabletPackage.cs");
+        Assert.DoesNotMatch(@"SpecialFolder|GetEnvironmentVariable|Registry", Sources().Single(s => s.Name == "TabletPackage.cs").Text);
+        Assert.DoesNotMatch(@"File\.(Write|Append|Create|Delete|Move|Copy)|FileMode\.(Create|Append|Truncate|OpenOrCreate)|FileAccess\.(Write|ReadWrite)|Directory\.(Create|Delete|Move)",
+            Sources().Single(s => s.Name == "SimUserConfig.cs").Text);
         Assert.DoesNotMatch(@"File\.(Write|Append|Create|Delete|Move|Copy)|FileMode\.(Create|Append|Truncate|OpenOrCreate)|FileAccess\.(Write|ReadWrite)|Directory\.(Create|Delete|Move)",
             Sources().Single(s => s.Name == "PackageScan.cs").Text);
     }
