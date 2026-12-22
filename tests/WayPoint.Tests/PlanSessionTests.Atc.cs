@@ -23,8 +23,8 @@ public sealed partial class PlanSessionTests
     private void Feed(NetworkPilot? pilot, params string[] online)
     {
         var ticket = _session.NetworkRequest()!;
-        _session.ApplyNetwork(ticket, new(new VatsimRead<NetworkFeed>.Got(
-            new(At(_t), pilot is null ? [] : [pilot], [.. online.Select(c => new NetworkController(c, "134.350", 6))], []), At(_t))), At(_t));
+        _session.ApplyNetwork(ticket, new(new NetworkRead<NetworkFeed>.Got(
+            Plugins.VatsimPlugged.Online(At(_t), pilot, online), At(_t))), At(_t));
     }
 
     [Fact]

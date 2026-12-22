@@ -1,5 +1,6 @@
 using WayPoint.App;
 using WayPoint.Core.Network;
+using WayPoint.Core.Plugins;
 using WayPoint.Core.Session;
 using WayPoint.Core.Setup;
 using static WayPoint.Tests.Support;
@@ -15,6 +16,10 @@ public sealed class VatsimRadarTests
         return rig;
     }
 
+    private static readonly PluginRegistry Plugins = BuiltIns();
+
+    private static Uri For(MemberId id) => Core.NetworkClient.FlightNetwork.Of(Plugins, Tools.SimBriefVatsim).MapLink(id)!;
+
     private static Task<NetworkView> View(TableRig rig) => rig.Do((s, now) => (NetworkView)s.Snapshot(now).Flight!.Network!);
 
     private static Task<(CommandResult Result, Uri? Address)> Track(TableRig rig) => rig.Do((s, now) => s.Track(s.FlightId!, now));
@@ -22,15 +27,17 @@ public sealed class VatsimRadarTests
     [Fact]
     public void The_address_is_the_one_the_sites_copy_link_makes_and_only_that_is_allowed()
     {
-        var address = VatsimRadar.For(VatsimId.Parse("9000001")!);
+        var address = For(MemberId.Parse("9000001")!);
+        // No plugin, no link.
+        Assert.False(ShellUrlOpener.Allowed(address));
         Assert.Equal("https://vatsim-radar.com/?pilot=9000001", address.OriginalString);
-        Assert.True(ShellUrlOpener.Allowed(address));
+        Assert.True(ShellUrlOpener.Allowed(address, null, Plugins));
         foreach (var other in new[]
         {
-            "http://vatsim-radar.com/?pilot=9000001", "https://vatsim-radar.com/?pilot=9000001&x=1", "https://vatsim-radar.com/?pilot=abc",
-            "https://vatsim-radar.com/other?pilot=9000001", "https://vatsim-radar.com.example/?pilot=9000001", "https://vatsim-radar.com/",
+            "http://vatsim-radar.com/?pilot=9000001", "https://user@vatsim-radar.com/?pilot=9000001", "https://vatsim-radar.com:444/?pilot=9000001",
+            "https://www.vatsim-radar.com/?pilot=9000001", "https://vatsim-radar.com.example/?pilot=9000001", "https://vatsim.net/",
         })
-            Assert.False(ShellUrlOpener.Allowed(new Uri(other)), other);
+            Assert.False(ShellUrlOpener.Allowed(new Uri(other), null, Plugins), other);
     }
 
     [Fact]
@@ -44,7 +51,7 @@ public sealed class VatsimRadarTests
         await rig.Feed(NetFacts.Pilot());
         Assert.True((await View(rig)).CanTrack);
         var (result, address) = await Track(rig);
-        Assert.Equal((CommandResult.Ok, VatsimRadar.For(TableRig.X)), (result, address));
+        Assert.Equal((CommandResult.Ok, For(TableRig.X)), (result, address));
         Assert.Equal(CommandResult.NoFlight, (await rig.Do((s, now) => s.Track("other", now))).Result);
 
         // The feed goes stale.

@@ -1,4 +1,5 @@
 using System.Diagnostics;
+using WayPoint.Core.Network;
 using WayPoint.Core.Plugins.Contracts;
 
 namespace WayPoint.Core.Plugins;
@@ -108,11 +109,12 @@ internal sealed class PluginGuard(PluginEntry plugin, string contract, PluginLim
 
     /// <summary>A call that reads the PC or the network, or an action. It is never made a second time by itself.</summary>
     /// <param name="within">What the contract allows, where that is less than the usual.</param>
-    public async Task<Answer<T>> AskAsync<T>(Func<CancellationToken, Task<Answer<T>>> call, TimeSpan? within, CancellationToken ct) where T : notnull
+    /// <param name="outsideCalls">How many answers from outside the contract lets it wait for, one after another. Each has its own limit, which comes on top.</param>
+    public async Task<Answer<T>> AskAsync<T>(Func<CancellationToken, Task<Answer<T>>> call, TimeSpan? within, CancellationToken ct, int outsideCalls = 0) where T : notnull
     {
         ct.ThrowIfCancellationRequested();
         if (Closed<T>(out var running) is { } closed) return closed;
-        var limit = within is { } less && less < _limits.Elsewhere ? less : _limits.Elsewhere;
+        var limit = (within is { } less && less < _limits.Elsewhere ? less : _limits.Elsewhere) + outsideCalls * PluginOutside.Limit;
         var began = clock.GetTimestamp();
         // Not linked to ct: what the plugin does on a cancel must not run on the thread that cancels.
         var stop = new CancellationTokenSource();
@@ -172,7 +174,7 @@ internal sealed class PluginGuard(PluginEntry plugin, string contract, PluginLim
                 return null;
             }
         }
-        return Fail<T>("still busy", $"{plugin.Name} did not answer in time.");
+        return Fail<T>("still busy", $"{plugin.Name} did not answer in time.", new(NoAnswerReason.Timeout));
     }
 
     private void Back(Running running)
@@ -199,11 +201,11 @@ internal sealed class PluginGuard(PluginEntry plugin, string contract, PluginLim
             if (took > _longest) _longest = took;
             running.GivenUp = true;
         }
-        return Fail<T>("no answer in time", $"{plugin.Name} did not answer in time.");
+        return Fail<T>("no answer in time", $"{plugin.Name} did not answer in time.", new(NoAnswerReason.Timeout));
     }
 
     /// <param name="kind">For the log: an exception's type, never its text, which may hold a path or a key.</param>
-    private Answer<T> Fail<T>(string kind, string reason) where T : notnull
+    private Answer<T> Fail<T>(string kind, string reason, OutsideMiss? miss = null) where T : notnull
     {
         string? line = null;
         lock (_gate)
@@ -217,6 +219,6 @@ internal sealed class PluginGuard(PluginEntry plugin, string contract, PluginLim
             _logged = kind;
         }
         if (line is not null) log(line);
-        return Answer.CantTell<T>(reason);
+        return miss is null ? Answer.CantTell<T>(reason) : Answer.Missed<T>(reason, miss);
     }
 }

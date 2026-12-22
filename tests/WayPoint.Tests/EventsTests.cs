@@ -3,7 +3,9 @@ using WayPoint.Core.Events;
 using WayPoint.Core.Network;
 using WayPoint.Core.Outside;
 using WayPoint.Core.Pages;
+using WayPoint.Core.Plugins.Contracts;
 using WayPoint.Core.Setup;
+using WayPoint.Plugins.Vatsim;
 
 namespace WayPoint.Tests;
 
@@ -19,19 +21,19 @@ public sealed class EventsTests
     [Fact]
     public void The_invented_feed_is_read_and_an_entry_that_cant_be_read_is_dropped()
     {
-        var events = EventsDocument.Parse(File.ReadAllText(Fixture("events.json")))!;
+        var events = VatsimEvents.Parse(File.ReadAllText(Fixture("events.json")))!;
         Assert.Equal([9001, 9002, 9003, 9004], events.Select(e => e.Id));
         var first = events[0];
-        Assert.Equal(("Example Harbour Fly-In", new EventRoute("XEXA", "XEXB")), (first.Name, first.Routes.Single()));
+        Assert.Equal(("Example Harbour Fly-In", new ServiceRoute("XEXA", "XEXB")), (first.Name, first.Routes.Single()));
         Assert.Equal(["XEXB"], first.Airports);
         Assert.Equal("An invented fly-in at Example Harbour.", first.Description);
-        Assert.Equal(new DateTimeOffset(2026, 1, 10, 9, 0, 0, TimeSpan.Zero), first.Start);
+        Assert.Equal(new DateTimeOffset(2026, 1, 10, 9, 0, 0, TimeSpan.Zero), first.StartsAt);
     }
 
     [Theory]
     [InlineData("not json")]
     [InlineData("{\"data\": 3}")]
-    public void A_feed_that_is_not_one_is_nothing(string json) => Assert.Null(EventsDocument.Parse(json));
+    public void A_feed_that_is_not_one_is_nothing(string json) => Assert.Null(VatsimEvents.Parse(json));
 
     [Theory]
     [InlineData(0, 60, true)]        // on now
@@ -46,8 +48,7 @@ public sealed class EventsTests
     public void Atc_is_told_by_the_callsigns_prefix_only()
     {
         var atc = EventRules.AtcOnline([
-            new("EDDF_TWR", "119.900"), new("EDDF_N_APP", "120.800"), new("EDDF_DEL", "121.900"), new("EDDF_ATIS", "118.020"),
-            new("LON_CTR", "127.100"), new("EGLL_OBS", "199.998"), new("XEXA_GND", "121.700"),
+            .. new[] { "EDDF_TWR", "EDDF_N_APP", "EDDF_DEL", "EDDF_ATIS", "LON_CTR", "EGLL_OBS", "XEXA_GND" }.Select(c => VatsimDocument.Station(c, "119.900")),
         ]);
         Assert.Equal(["DEL", "TWR", "APP"], atc["EDDF"]);
         Assert.Equal(["GND"], atc["XEXA"]);
@@ -151,15 +152,15 @@ public sealed class EventsTests
         Assert.False(e.VatsimRequired);
     }
 
-    private sealed class Answers(params VatsimRead<NetworkEventsRead>[] answers) : IVatsimEventsSource
+    private sealed class Answers(params NetworkRead<NetworkEventsRead>[] answers) : INetworkEventsSource
     {
         public int Reads;
-        public Task<VatsimRead<NetworkEventsRead>> ReadEventsAsync(CancellationToken ct) =>
+        public Task<NetworkRead<NetworkEventsRead>> ReadEventsAsync(CancellationToken ct) =>
             Task.FromResult(answers[Math.Min(Reads++, answers.Length - 1)]);
     }
 
-    private static VatsimRead<NetworkEventsRead> Got(DateTimeOffset at, params NetworkEvent[] events) => new VatsimRead<NetworkEventsRead>.Got(new(events, at), at);
-    private static readonly VatsimRead<NetworkEventsRead> None = new VatsimRead<NetworkEventsRead>.NoAnswer(NoAnswerReason.Timeout);
+    private static NetworkRead<NetworkEventsRead> Got(DateTimeOffset at, params NetworkEvent[] events) => new NetworkRead<NetworkEventsRead>.Got(new(events, at), at);
+    private static readonly NetworkRead<NetworkEventsRead> None = new NetworkRead<NetworkEventsRead>.NoAnswer(NoAnswerReason.Timeout);
 
     [Fact]
     public async Task The_feed_is_read_at_most_once_an_hour_and_keeps_its_age()
@@ -214,7 +215,7 @@ public sealed class EventsTests
     [Fact]
     public void The_view_holds_only_the_events_that_count_now_and_the_places_it_knows()
     {
-        var events = EventsDocument.Parse(File.ReadAllText(Fixture("events.json")))!;
+        var events = Assert.IsType<NetworkRead<NetworkEventsRead>.Got>(Plugins.VatsimPlugged.Over(_ => File.ReadAllText(Fixture("events.json"))).ReadEventsAsync(default).Result).Value.Events;
         var places = AirportPlaces.WithFile(Fixture("places.json"));
         var view = EventsView.Make(Now, new(EventsAt.None, null, []), EventsAt.Ready, new(events, Now), null, places);
         Assert.Equal([9001, 9003, 9002], view.Network.Select(e => e.Id));
@@ -559,7 +560,7 @@ public sealed class EventsTests
         Assert.Null(EventText.Card(new("42", href, "Invented", []), Origin).Link);
         Assert.NotNull(EventText.Card(Card(), Origin).Link);
         if (href.StartsWith("https://elsewhere")) return;
-        Assert.Null(EventsDocument.Parse($$"""[{"id":1,"name":"Invented","link":"{{href}}","start_time":"2026-01-10T09:00:00Z","end_time":"2026-01-10T12:00:00Z"}]""")!.Single().Link);
+        Assert.Null(VatsimEvents.Parse($$"""[{"id":1,"name":"Invented","link":"{{href}}","start_time":"2026-01-10T09:00:00Z","end_time":"2026-01-10T12:00:00Z"}]""")!.Single().Link);
     }
 
     // The pages, look by look.

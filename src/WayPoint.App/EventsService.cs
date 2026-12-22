@@ -5,15 +5,16 @@ using WayPoint.Core.Outside;
 namespace WayPoint.App;
 
 /// <summary>
-/// Events for Fly: VATSIM's public events feed (at most once an hour, with a stored copy), ATC from VATSIM's data
+/// Events for Fly: the network's public events (at most once an hour, with a stored copy), ATC from the network's data
 /// feed (at most every 2 minutes), and the airline's own events, which the worker reads. Read only. A page that asks for the
 /// view starts no reading of its own: what is due is decided here, however often it asks, and a page that goes away ends none.
 /// </summary>
+/// <param name="name">The network's.</param>
 /// <param name="now">The flight's own time, which a replay has apart from the PC's clock.</param>
-public sealed class EventsService(NetworkEventsCache network, IVatsimSource? feed, AirportPlaces places, SessionWorker worker,
-    Func<DateTimeOffset> now, TimeProvider system, Action<string> log, OutsideCalls? outside = null)
+public sealed class EventsService(NetworkEventsCache network, INetworkSource? feed, AirportPlaces places, SessionWorker worker,
+    Func<DateTimeOffset> now, TimeProvider system, Action<string> log, OutsideCalls? outside = null, string name = "The network")
 {
-    internal const string NotRead = "VATSIM's events could not be read.";
+    internal string NotRead => $"{name}'s events could not be read.";
 
     public static readonly TimeSpan AtcEvery = TimeSpan.FromMinutes(2);
 
@@ -29,7 +30,7 @@ public sealed class EventsService(NetworkEventsCache network, IVatsimSource? fee
         return EventsView.Make(now(), airline, at, read, atc, places);
     }
 
-    /// <summary>The pilot's press: VATSIM's events now, as far as wayPoint's own limit lets it.</summary>
+    /// <summary>The pilot's press: the network's events now, as far as wayPoint's own limit lets it.</summary>
     /// <returns>Whether they were read, and why they can't be read before a time.</returns>
     public async Task<(bool Read, OutsideHold? Held)> ReadNetworkAsync()
     {
@@ -46,9 +47,9 @@ public sealed class EventsService(NetworkEventsCache network, IVatsimSource? fee
             var time = system.GetUtcNow();
             if (_atcTried is { } tried && time - tried < AtcEvery) return Fresh(time);
             _atcTried = time;
-            if (await feed.ReadFeedAsync(CancellationToken.None) is VatsimRead<NetworkFeed>.Got got)
+            if (await feed.ReadFeedAsync(null, CancellationToken.None) is NetworkRead<NetworkFeed>.Got got)
                 (_atc, _atcRead) = (EventRules.AtcOnline(got.Value.Controllers), time);
-            else log("VATSIM data: no answer for ATC");
+            else log($"{name} data: no answer for ATC");
             return Fresh(time);
         }
         finally { _one.Release(); }

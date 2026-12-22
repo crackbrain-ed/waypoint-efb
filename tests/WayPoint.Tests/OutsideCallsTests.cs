@@ -106,9 +106,9 @@ public sealed class OutsideCallsTests : IDisposable
         var calls = Calls();
         var status = HttpStatusCode.OK;
         var server = new Server(r => r.RequestUri!.Host == "status.vatsim.net" ? Says(HttpStatusCode.OK, """{"data":{"v3":["https://data.vatsim.net/v3/vatsim-data.json"]}}""") : Says(status));
-        var source = new HttpVatsimSource(Through(server, calls), "1.0.0", _clock);
-        async Task<VatsimRead<HistoryFilings>.NoAnswer> Read() =>
-            Assert.IsType<VatsimRead<HistoryFilings>.NoAnswer>(await source.ReadHistoryFilingsAsync(WayPoint.Core.Setup.VatsimId.Parse("9000001")!, default));
+        var source = Plugins.VatsimPlugged.Over(Through(server, calls), _clock, calls.Sites);
+        async Task<NetworkRead<HistoryFilings>.NoAnswer> Read() =>
+            Assert.IsType<NetworkRead<HistoryFilings>.NoAnswer>(await source.ReadHistoryFilingsAsync(WayPoint.Core.Setup.MemberId.Parse("9000001")!, default));
         status = HttpStatusCode.ServiceUnavailable;
         var refused = await Read();
         Assert.Equal((NoAnswerReason.Refused, "VATSIM asked wayPoint to wait. It can ask again at 10:01Z."), (refused.Why, refused.Held?.Words));
@@ -233,10 +233,10 @@ public sealed class OutsideCallsTests : IDisposable
         var feed = File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "fixtures", "vatsim", "feed-none.json"));
         var server = new Server(r => Says(HttpStatusCode.OK, r.RequestUri!.Host == "status.vatsim.net"
             ? """{"data":{"v3":["https://data.vatsim.net/v3/vatsim-data.json"]}}""" : feed));
-        var source = new HttpVatsimSource(new HttpClient(new OutsideHandler(Calls(), _clock, server)), "1.0.0", _clock);
+        var source = Plugins.VatsimPlugged.Over(new HttpClient(new OutsideHandler(Calls(), _clock, server)), _clock);
         for (var second = 0; second < 60; second++)
         {
-            Assert.IsType<VatsimRead<NetworkFeed>.Got>(await source.ReadFeedAsync(default));
+            Assert.IsType<NetworkRead<NetworkFeed>.Got>(await source.ReadFeedAsync(null, default));
             _clock.Advance(TimeSpan.FromSeconds(1));
         }
         // The feed's address once, then the feed at 0, 15, 30 and 45.

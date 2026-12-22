@@ -175,7 +175,7 @@ public sealed record AppOptions
             throw new OptionsException($"--pegasus is one of {string.Join(", ", WayPoint.Core.Pegasus.PegasusScript.Names)}, not '{options.Pegasus}'.");
         if (options.Sim != SimSourceKind.Replay && values.ContainsKey("vatsim-history"))
             throw new OptionsException("--vatsim-history goes with --sim fake only.");
-        var histories = WayPoint.Core.Network.FixtureVatsimSource.Histories;
+        var histories = WayPoint.Core.Network.FixtureNetwork.Histories;
         if (!histories.Contains(options.VatsimHistory))
             throw new OptionsException($"--vatsim-history is one of {string.Join(", ", histories)}, not '{options.VatsimHistory}'.");
         foreach (var name in new[] { "vpilot-drop", "drop-plan" })

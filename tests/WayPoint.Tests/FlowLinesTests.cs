@@ -13,7 +13,7 @@ public sealed class FlowLinesTests
     private static SetupSettings On => SetupSettings.Empty with
     {
         Tools = Support.Programs.All.ToDictionary(t => t, _ => true),
-        SimBrief = SimBriefIdentity.Parse("example-pilot"), Vatsim = VatsimId.Parse("9000001"),
+        SimBrief = SimBriefIdentity.Parse("example-pilot"), Vatsim = MemberId.Parse("9000001"),
         Airline = AirlineSite.Parse("airline.example"),
     };
 

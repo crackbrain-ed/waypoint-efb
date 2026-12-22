@@ -1,13 +1,22 @@
+using WayPoint.Core.Plugins.Contracts;
+
 namespace WayPoint.Core.Network;
 
 /// <summary>
-/// The only place with the limits of reading VATSIM. It is the program's, not a flight's: Done followed by Start
+/// How often one flying network is read. It is the program's, not a flight's: Done followed by Start
 /// can't read sooner. Pure: the time is passed in.
 /// </summary>
-public sealed class VatsimPace
+/// <param name="every">The network's own round, of <see cref="Of"/>.</param>
+public sealed class NetworkPace(TimeSpan? every = null)
 {
-    /// <summary>The feed and the ATIS list go in one round.</summary>
+    /// <summary>The feed and the ATIS list go in one round. No network is read more often than this.</summary>
     public static readonly TimeSpan Round = TimeSpan.FromSeconds(15);
+
+    /// <summary>The round of the network with this manifest: as long as the longest gap of what it reads again.</summary>
+    public static TimeSpan Of(PluginManifest? network) => (network?.Sites ?? []).Where(s => s is { Use: SiteUse.Calls, ReadsAgain: true }).Select(s => s.Gap)
+        .Append(Round).Max();
+
+    private readonly TimeSpan _every = every is { } own && own > Round ? own : Round;
     public static readonly TimeSpan Filings = TimeSpan.FromSeconds(30);
     /// <summary>Between two reads of the history by press.</summary>
     public static readonly TimeSpan History = TimeSpan.FromSeconds(30);
@@ -26,7 +35,7 @@ public sealed class VatsimPace
     /// <summary>True when a round may start now; it then counts as started.</summary>
     public bool StartRound(DateTimeOffset now)
     {
-        if (_roundRunning || Blocked(now) || !Due(_round, Round, now)) return false;
+        if (_roundRunning || Blocked(now) || !Due(_round, _every, now)) return false;
         (_round, _roundRunning) = (now, true);
         return true;
     }

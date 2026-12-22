@@ -9,10 +9,13 @@ namespace WayPoint.Tests;
 public sealed class HistoryFixtureTests
 {
     private static readonly string Folder = Path.Combine(AppContext.BaseDirectory, "fixtures", "vatsim");
-    private static readonly VatsimId Id = new("9000001");
+    private static readonly MemberId Id = new("9000001");
 
-    private static FixtureVatsimSource Source(string name, TimeProvider? delays = null) =>
-        new(Folder, new ManualClock(), history: name, delays: delays);
+    private static INetworkHistorySource Source(string name, TimeProvider? delays = null)
+    {
+        var fixture = new FixtureNetwork(Folder, new ManualClock(), history: name, delays: delays);
+        return fixture.PastOf(Plugins.VatsimPlugged.Over(Core.Plugins.PluginOutside.Nothing.With("vatsim", fixture)));
+    }
 
     private static async Task<HistoryRead> Read(string name)
     {
@@ -45,7 +48,7 @@ public sealed class HistoryFixtureTests
     public async Task The_refused_fixture_refuses_from_offset_100_and_a_repeat_has_new_ids_a_day_apart()
     {
         var source = Source("refused");
-        var first = Assert.IsType<VatsimRead<HistoryPage>.Got>(await source.ReadHistoryAsync(Id, 0, 8, default)).Value;
+        var first = Assert.IsType<NetworkRead<HistoryPage>.Got>(await source.ReadHistoryAsync(Id, 0, 8, default)).Value;
         Assert.Equal((8, (int?)240), (first.Rows, first.Total));
         Assert.Equal(8, first.Entries.Select(e => e.Id).Distinct().Count());
         Assert.Equal(first.Entries[0].Start!.Value.AddDays(-1), first.Entries[4].Start);

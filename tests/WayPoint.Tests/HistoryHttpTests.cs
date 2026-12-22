@@ -6,14 +6,16 @@ using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using WayPoint.Core.Network;
+using WayPoint.Core.Outside;
 using WayPoint.Core.Setup;
+using WayPoint.Tests.Plugins;
 
 namespace WayPoint.Tests;
 
 /// <summary>The real client's history reads against a server on loopback. Nothing leaves this PC.</summary>
 public sealed class HistoryHttpTests
 {
-    private static readonly VatsimId Id = new("9000001");
+    private static readonly MemberId Id = new("9000001");
 
     /// <summary>Sends VATSIM's API address to the local server; anything else fails the test.</summary>
     private sealed class ToLoopback(Uri server) : DelegatingHandler(new HttpClientHandler { AllowAutoRedirect = false })
@@ -26,7 +28,7 @@ public sealed class HistoryHttpTests
         }
     }
 
-    private static async Task With(RequestDelegate serve, Func<HttpVatsimSource, Task> test)
+    private static async Task With(RequestDelegate serve, Func<PluginNetwork, Task> test)
     {
         var builder = WebApplication.CreateSlimBuilder();
         builder.Logging.ClearProviders();
@@ -36,10 +38,10 @@ public sealed class HistoryHttpTests
         await app.StartAsync();
         var address = new Uri(app.Services.GetRequiredService<IServer>().Features.Get<IServerAddressesFeature>()!.Addresses.Single());
         using var http = new HttpClient(new ToLoopback(address));
-        await test(new HttpVatsimSource(http, "1.2") { Timeout = TimeSpan.FromSeconds(2) });
+        await test(VatsimPlugged.Over(http, sites: VatsimPlugged.Within(TimeSpan.FromSeconds(2))));
     }
 
-    private static NoAnswerReason Why<T>(VatsimRead<T> read) => Assert.IsType<VatsimRead<T>.NoAnswer>(read).Why;
+    private static NoAnswerReason Why<T>(NetworkRead<T> read) => Assert.IsType<NetworkRead<T>.NoAnswer>(read).Why;
 
     [Fact]
     public async Task The_three_reads_ask_their_own_paths_without_anything_personal_in_the_agent()
@@ -52,9 +54,9 @@ public sealed class HistoryHttpTests
             return context.Response.WriteAsync(context.Request.Path.Value!.EndsWith("stats") ? """{"pilot":1}""" : "[]");
         }, async source =>
         {
-            Assert.IsType<VatsimRead<HistoryFilings>.Got>(await source.ReadHistoryFilingsAsync(Id, default));
-            Assert.IsType<VatsimRead<MemberStats>.Got>(await source.ReadStatsAsync(Id, default));
-            Assert.IsType<VatsimRead<HistoryPage>.Got>(await source.ReadHistoryAsync(Id, 200, 100, default));
+            Assert.IsType<NetworkRead<HistoryFilings>.Got>(await source.ReadHistoryFilingsAsync(Id, default));
+            Assert.IsType<NetworkRead<MemberStats>.Got>(await source.ReadStatsAsync(Id, default));
+            Assert.IsType<NetworkRead<HistoryPage>.Got>(await source.ReadHistoryAsync(Id, 200, 100, default));
         });
         Assert.Equal(["/v2/members/9000001/flightplans", "/v2/members/9000001/stats", "/v2/members/9000001/history?limit=100&offset=200"], asked);
         Assert.All(agents, a => Assert.Equal("wayPoint/1.2", a));

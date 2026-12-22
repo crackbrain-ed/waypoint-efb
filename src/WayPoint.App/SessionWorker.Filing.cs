@@ -8,7 +8,7 @@ namespace WayPoint.App;
 public sealed partial class SessionWorker
 {
     /// <summary>The flight being filed in the window and the VATSIM ID it was started under.</summary>
-    private (string FlightId, VatsimId Id)? _filingJob;
+    private (string FlightId, MemberId Id)? _filingJob;
     /// <summary>How often a job was stopped here: what a stopped one still says is dropped.</summary>
     private int _filingStops;
 

@@ -17,7 +17,8 @@ public interface ISettingsStore
 }
 
 /// <summary>settings.json in the data folder, replaced whole.</summary>
-public sealed partial class JsonSettingsStore(string folder, Action<string> log) : ISettingsStore
+/// <param name="fits">Whether a saved value, by its name, has the form its plugin declares. Without it every form counts.</param>
+public sealed partial class JsonSettingsStore(string folder, Action<string> log, Func<string, string, bool>? fits = null) : ISettingsStore
 {
     private static readonly JsonSerializerOptions Json = new(JsonSerializerDefaults.Web)
     {
@@ -52,7 +53,7 @@ public sealed partial class JsonSettingsStore(string folder, Action<string> log)
                 };
             if (read is { Scenarios: not null, Tools: not null }
                 && (read.SimBrief is null || !string.IsNullOrEmpty(read.SimBrief.Value))
-                && (read.Vatsim is null || VatsimId.Parse(read.Vatsim.Value) == read.Vatsim)) return read;
+                && (read.Vatsim is null || MemberId.Parse(read.Vatsim.Value) == read.Vatsim && fits?.Invoke(Tools.Vatsim, read.Vatsim.Value) != false)) return read;
             SetAside("it is incomplete");
         }
         catch (JsonException e) { SetAside(e.GetType().Name); }

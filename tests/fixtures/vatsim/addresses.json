@@ -1,0 +1,9 @@
+{
+  "status.json": "status",
+  "vatsim-data.json": "feed",
+  "afv-atis-data.json": "atis",
+  "flightplans": "filings",
+  "stats": "stats",
+  "history": "history",
+  "latest": "events"
+}

@@ -12,6 +12,10 @@
     <EmbeddedResource Include="**/*.js" Exclude="bin/**;obj/**" />
   </ItemGroup>
   <ItemGroup>
+    <!-- Built by tools/sectors/build-sectors.mjs from two VATSIM projects; the file stays under CC BY-SA 4.0. -->
+    <EmbeddedResource Include="Vatsim\sectors.json.gz" LogicalName="Vatsim/sectors.json.gz" />
+  </ItemGroup>
+  <ItemGroup>
     <ProjectReference Include="..\WayPoint.Core\WayPoint.Core.csproj" />
   </ItemGroup>
   <!-- Each aircraft is a data file, built in: none is read from beside the program. -->

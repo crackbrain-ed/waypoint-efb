@@ -1,29 +1,37 @@
 using System.Globalization;
 using System.Text.Json;
 using WayPoint.Core.Plans;
+using WayPoint.Core.Plugins.Contracts;
 using WayPoint.Core.Recording;
 using WayPoint.Core.Setup;
 
 namespace WayPoint.Core.Network;
 
-/// <summary>Who has a callsign on VATSIM: nobody, another pilot, this one, or it can't be told.</summary>
+/// <summary>Who has a callsign on the network: nobody, another pilot, this one, or it can't be told.</summary>
 public enum CallsignUse { Free, Taken, Own, CantTell }
+
+/// <summary>The network of one flight.</summary>
+/// <param name="Id">Its plugin's, which the kinds of the flight's stored rows begin with.</param>
+/// <param name="Name">As it is said to the pilot and stored as the source.</param>
+/// <param name="ReadEvery">How often its feed is read.</param>
+public sealed record FlownNetwork(string Id, string Name, TimeSpan ReadEvery);
 
 /// <summary>
 /// What one flight knows of the network, and what follows from it: the badge, the filing, its two checks and what
 /// the airports' ATIS say. Pure: no IO, no clock. The asks are <see cref="PlanFlow"/>'s.
 /// </summary>
-public sealed class NetworkFlow(string flightId)
+/// <param name="on">The network it is flown on.</param>
+public sealed class NetworkFlow(string flightId, FlownNetwork on)
 {
-    /// <summary>A feed or ATIS list older than this says nothing. Placeholder value.</summary>
-    public static readonly TimeSpan FreshFor = TimeSpan.FromSeconds(60);
+    /// <summary>A feed or ATIS list older than four rounds says nothing. Placeholder value.</summary>
+    public TimeSpan FreshFor { get; } = 4 * on.ReadEvery;
 
     private DateTimeOffset? _feedAt, _feedStamp, _atisAt;
     private NoAnswerReason? _why;
     private Outside.OutsideHold? _held;
     private NetworkPilot? _pilot;
     private Filing? _prefile;
-    private IReadOnlyList<NetworkController> _controllers = [];
+    private IReadOnlyList<NetworkStation> _controllers = [];
     private IReadOnlyList<NetworkAtis> _atis = [];
     private IReadOnlyList<Filing> _members = [];
     private DateTimeOffset? _seenAt, _connectedAt, _disconnectedAt;
@@ -41,13 +49,15 @@ public sealed class NetworkFlow(string flightId)
     public bool CheckPending { get; private set; }
     public DateTimeOffset? ParkedSince { get; private set; }
 
-    /// <summary>When the newest feed was read. One that VATSIM had not made anew does not count.</summary>
+    /// <summary>When the newest feed was read. One that the network had not made anew does not count.</summary>
     public DateTimeOffset? FeedAt => _feedAt;
 
     public bool Fresh(DateTimeOffset now) => _feedAt is { } at && now - at <= FreshFor;
     public bool OnlineNow(DateTimeOffset now) => Fresh(now) && _pilot is not null;
     public string? NetworkCallsign => _pilot?.Callsign;
-    public IReadOnlyList<NetworkController> Controllers => _controllers;
+    /// <summary>The ATC online by the last feed, and whether it is known where they are.</summary>
+    public IReadOnlyList<Station> Atc { get; private set; } = [];
+    public PlacesTold Places { get; private set; }
     /// <summary>The plan on the pilot's connection, by the last feed.</summary>
     public Filing? OwnPlan => _pilot?.Plan;
     /// <summary>The squawk last assigned to the pilot; null for none.</summary>
@@ -72,7 +82,7 @@ public sealed class NetworkFlow(string flightId)
     public bool ReadSince(DateTimeOffset since, DateTimeOffset now) => Fresh(now) && _feedAt >= since;
 
     /// <summary>
-    /// A plan of the pilot's that already stands on VATSIM for this plan's airports and is no filing made after it: a
+    /// A plan of the pilot's that already stands on the network for this plan's airports and is no filing made after it: a
     /// prefile not newer than the plan, or any plan on their connection. Filing over it could replace it.
     /// </summary>
     public Filing? StandingFor(PlanSummary plan)
@@ -93,7 +103,7 @@ public sealed class NetworkFlow(string flightId)
     /// the binding becomes the ID saved (null when none is known), and the data is dropped only when a known ID is
     /// replaced directly by a different known one. True when something was dropped.
     /// </summary>
-    public bool Bind(VatsimId? id, bool finished)
+    public bool Bind(MemberId? id, bool finished)
     {
         if (finished) return false;
         var was = _forId;
@@ -106,19 +116,19 @@ public sealed class NetworkFlow(string flightId)
     }
 
     /// <summary>The held data was read for this ID.</summary>
-    public bool BoundTo(VatsimId id) => _forId == id.Value;
+    public bool BoundTo(MemberId id) => _forId == id.Value;
 
     /// <summary>
     /// The connection held is this member's own. Stricter than <see cref="BoundTo"/>: an ID removed and another saved
     /// binds the held data to the new one until the next read.
     /// </summary>
-    public bool ConnectionOf(VatsimId id) => _pilot?.Cid == id.Value;
+    public bool ConnectionOf(MemberId id) => _pilot?.Cid == id.Value;
 
-    public void Apply(NetworkAnswer answer, VatsimId id, PlanSummary? plan, DateTimeOffset now)
+    public void Apply(NetworkAnswer answer, MemberId id, PlanSummary? plan, DateTimeOffset now)
     {
         switch (answer.Feed)
         {
-            case VatsimRead<NetworkFeed>.Got got:
+            case NetworkRead<NetworkFeed>.Got got:
                 (_why, _held) = (null, null);
                 // A feed whose stamp stands still ages, whatever it holds.
                 if (got.Value.UpdatedAt is { } stamp && stamp == _feedStamp) break;
@@ -127,7 +137,7 @@ public sealed class NetworkFlow(string flightId)
                 _absent = _pilot is null;
                 _prefile = got.Value.Prefiles.FirstOrDefault(p => p.Cid == id.Value)?.Plan;
                 _others = (plan?.Callsign, got.Value.Pilots.Any(p => p.Cid != id.Value && p.Callsign.Equals(plan?.Callsign, StringComparison.OrdinalIgnoreCase)));
-                _controllers = got.Value.Controllers;
+                (_controllers, Atc, Places) = (got.Value.Controllers, got.Value.Atc, got.Value.Places);
                 if (_pilot is not null)
                 {
                     (_connectedAt, _disconnectedAt) = (_connectedAt ?? now, null);
@@ -135,11 +145,11 @@ public sealed class NetworkFlow(string flightId)
                 }
                 else if (_connectedAt is not null) _disconnectedAt ??= now;
                 break;
-            case VatsimRead<NetworkFeed>.NoAnswer no:
+            case NetworkRead<NetworkFeed>.NoAnswer no:
                 (_why, _held) = (no.Why, no.Held);
                 break;
         }
-        if (answer.Atis is VatsimRead<AtisList>.Got atis)
+        if (answer.Atis is NetworkRead<AtisList>.Got atis)
         {
             FollowLetters(atis.Value.Stations, now);
             (_atis, _atisAt) = (atis.Value.Stations, atis.ReceivedAt);
@@ -147,7 +157,7 @@ public sealed class NetworkFlow(string flightId)
         if (answer.Filings is { } filings)
         {
             CheckPending = false;
-            if (filings is VatsimRead<FilingList>.Got list) _members = list.Value.Filings;
+            if (filings is NetworkRead<FilingList>.Got list) _members = list.Value.Filings;
         }
         Take(plan, now);
     }
@@ -159,14 +169,14 @@ public sealed class NetworkFlow(string flightId)
     private void FollowLetters(IReadOnlyList<NetworkAtis> stations, DateTimeOffset now)
     {
         foreach (var was in _atis)
-            if (was.Letter is { } letter && stations.FirstOrDefault(a => a.Callsign.Equals(was.Callsign, StringComparison.OrdinalIgnoreCase)) is { Letter: { } next }
-                && next != letter) _letters[was.Callsign] = (letter, now);
+            if (was.Letter is { } letter && stations.FirstOrDefault(a => a.Station.Equals(was.Station, StringComparison.OrdinalIgnoreCase)) is { Letter: { } next }
+                && next != letter) _letters[was.Station] = (letter, now);
     }
 
     private NetworkAtis? Station(string icao, bool departing)
     {
-        NetworkAtis? By(string callsign) => _atis.FirstOrDefault(a => a.Callsign.Equals(callsign, StringComparison.OrdinalIgnoreCase));
-        return By($"{icao}_{(departing ? "D" : "A")}_ATIS") ?? By($"{icao}_ATIS");
+        NetworkAtis? By(AtisFor who) => _atis.FirstOrDefault(a => a.For == who && a.Airport.Equals(icao, StringComparison.OrdinalIgnoreCase));
+        return By(departing ? AtisFor.Departure : AtisFor.Arrival) ?? By(AtisFor.Both);
     }
 
     /// <summary>The ATIS of an airport with its words, for the weather.</summary>
@@ -174,7 +184,7 @@ public sealed class NetworkFlow(string flightId)
     {
         if (_atisAt is not { } at || now - at > FreshFor) return new(false, null, null, null, _atisAt);
         return Station(icao, departing) is not { } station ? new(true, null, null, null, at)
-            : new(true, Short(station.Letter), _letters.TryGetValue(station.Callsign, out var was) && now - was.At <= NewLetter ? was.Was : null, station.Text, at);
+            : new(true, Short(station.Letter), _letters.TryGetValue(station.Station, out var was) && now - was.At <= NewLetter ? was.Was : null, station.Text, at);
     }
 
     /// <summary>A letter from outside: one or two, as it is drawn.</summary>
@@ -248,8 +258,8 @@ public sealed class NetworkFlow(string flightId)
         if (_absent || _connectedAs is null) return Before();
         if (Expected(plan) is not { } expected) return new("callsign", "cantTell", "Can't tell: no callsign to compare with");
         if (!_connectedAs.Equals(expected, StringComparison.OrdinalIgnoreCase))
-            return new("callsign", "differs", $"{_connectedAs} on VATSIM, {(FiledFor(plan)?.Callsign is null ? "planned" : "filed")} {expected}");
-        return _planAttached ? new("callsign", "matches", _connectedAs) : new("callsign", "differs", $"{_connectedAs} on VATSIM with no flight plan");
+            return new("callsign", "differs", $"{_connectedAs} on {on.Name}, {(FiledFor(plan)?.Callsign is null ? "planned" : "filed")} {expected}");
+        return _planAttached ? new("callsign", "matches", _connectedAs) : new("callsign", "differs", $"{_connectedAs} on {on.Name} with no flight plan");
     }
 
     private sealed record Compared(
@@ -261,7 +271,7 @@ public sealed class NetworkFlow(string flightId)
     public string? ComparedFor(string check, PlanSummary plan, DateTimeOffset planReadAt)
     {
         Compared Pair(string field, string? a, string? b, DateTimeOffset? readAtA) =>
-            new(field, a, "VATSIM", readAtA, b, "SimBrief", planReadAt);
+            new(field, a, on.Name, readAtA, b, "SimBrief", planReadAt);
         var filed = FiledFor(plan);
         Compared[]? pairs = check switch
         {
@@ -272,12 +282,18 @@ public sealed class NetworkFlow(string flightId)
                 Pair("level", filed?.Altitude, plan.InitialAltitudeFt?.ToString(CultureInfo.InvariantCulture), _seenAt),
                 Pair("aircraft", filed?.Aircraft, plan.AircraftIcao, _seenAt), Pair("route", filed?.Route, plan.Route, _seenAt),
             ],
-            "callsign" => [new("callsign", _connectedAs, "VATSIM", _feedAt, Expected(plan),
-                filed?.Callsign is null ? "SimBrief" : "VATSIM filing", filed?.Callsign is null ? planReadAt : _seenAt)],
+            "callsign" => [new("callsign", _connectedAs, on.Name, _feedAt, Expected(plan),
+                filed?.Callsign is null ? "SimBrief" : $"{on.Name} filing", filed?.Callsign is null ? planReadAt : _seenAt)],
             _ => null,
         };
         return pairs is null ? null : JsonSerializer.Serialize(pairs, Json);
     }
+
+    /// <summary>What the kind of a row ends with, after the network's id.</summary>
+    private const string FilingRow = "Filing", ConnectedRow = "Connected", DisconnectedRow = "Disconnected";
+
+    /// <summary>The flight's records say that a connection to its network ended.</summary>
+    public static bool Ended(IReadOnlyList<ExternalRecord> records) => records.Any(r => r.Kind.EndsWith(DisconnectedRow, StringComparison.Ordinal));
 
     private sealed record FilingDetail(
         string? Callsign, string? Departure, string? Arrival, string? Alternate, string? Level, string? Aircraft, string? Route);
@@ -286,7 +302,7 @@ public sealed class NetworkFlow(string flightId)
     /// <summary>The callsign a flight's records say it was connected with, or null.</summary>
     public static string? ConnectedAs(IReadOnlyList<ExternalRecord> records)
     {
-        foreach (var record in records.Where(r => r.Kind == "vatsimConnected"))
+        foreach (var record in records.Where(r => r.Kind.EndsWith(ConnectedRow, StringComparison.Ordinal)))
             try
             {
                 if (JsonSerializer.Deserialize<CallsignDetail>(record.Detail, Json)?.Callsign is { } callsign) return callsign;
@@ -300,11 +316,11 @@ public sealed class NetworkFlow(string flightId)
     {
         List<ExternalRecord> records = [];
         if (Filed is { FiledAt: { } filed } f)
-            records.Add(new("vatsimFiling", filed, "VATSIM", _seenAt ?? filed, false, JsonSerializer.Serialize(
+            records.Add(new(on.Id + FilingRow, filed, on.Name, _seenAt ?? filed, false, JsonSerializer.Serialize(
                 new FilingDetail(f.Callsign, f.Departure, f.Arrival, f.Alternate, f.Altitude, f.Aircraft, f.Route), Json)));
         var callsign = JsonSerializer.Serialize(new CallsignDetail(_connectedAs, _planAttached), Json);
-        if (_connectedAt is { } connected) records.Add(new("vatsimConnected", connected, "VATSIM", connected, false, callsign));
-        if (_disconnectedAt is { } gone) records.Add(new("vatsimDisconnected", gone, "VATSIM", gone, false, callsign));
+        if (_connectedAt is { } connected) records.Add(new(on.Id + ConnectedRow, connected, on.Name, connected, false, callsign));
+        if (_disconnectedAt is { } gone) records.Add(new(on.Id + DisconnectedRow, gone, on.Name, gone, false, callsign));
         return records;
     }
 
@@ -317,20 +333,20 @@ public sealed class NetworkFlow(string flightId)
         {
             try
             {
-                switch (record.Kind)
+                switch (record.Kind.StartsWith(on.Id, StringComparison.Ordinal) ? record.Kind[on.Id.Length..] : "")
                 {
-                    case "vatsimFiling" when JsonSerializer.Deserialize<FilingDetail>(record.Detail, Json) is { } f:
+                    case FilingRow when JsonSerializer.Deserialize<FilingDetail>(record.Detail, Json) is { } f:
                         // This run may have read since (a read-back tried again): the file fills only what is missing.
                         if (Filed is not null) break;
                         Filed = new(f.Callsign, f.Departure, f.Arrival, f.Alternate, f.Level, f.Aircraft, f.Route, record.At);
                         _seenAt = record.FetchedAt;
                         break;
-                    case "vatsimConnected" when JsonSerializer.Deserialize<CallsignDetail>(record.Detail, Json) is { } c:
+                    case ConnectedRow when JsonSerializer.Deserialize<CallsignDetail>(record.Detail, Json) is { } c:
                         // The file's connect time is the earlier one; its callsign only when this run saw no connection.
                         if (_connectedAt is null) (_connectedAs, _planAttached) = (c.Callsign, c.PlanAttached);
                         _connectedAt = record.At;
                         break;
-                    case "vatsimDisconnected" when _disconnectedAt is null && !seenConnection:
+                    case DisconnectedRow when _disconnectedAt is null && !seenConnection:
                         _disconnectedAt = record.At;
                         break;
                 }
@@ -339,15 +355,16 @@ public sealed class NetworkFlow(string flightId)
         }
     }
 
-    private static readonly (string Suffix, string Name)[] Positions =
-        [("_TWR", "Tower"), ("_APP", "Approach"), ("_GND", "Ground"), ("_DEL", "Delivery"), ("_DEP", "Departure")];
+    /// <summary>What a position at an airport is called; null for one that is not at an airport, and for a kind the network can't tell.</summary>
+    private static string? Position(NetworkStationKind kind) => kind switch
+    {
+        NetworkStationKind.Tower => "Tower", NetworkStationKind.Approach => "Approach", NetworkStationKind.Ground => "Ground",
+        NetworkStationKind.Delivery => "Delivery", NetworkStationKind.Departure => "Departure", _ => null,
+    };
 
     private IReadOnlyList<OnlineView> Online(string icao) => _controllers
-        .Where(c => c.Callsign.StartsWith(icao + "_", StringComparison.OrdinalIgnoreCase)
-            && !c.Callsign.EndsWith("_ATIS", StringComparison.OrdinalIgnoreCase))
-        .Select(c => new OnlineView(
-            Positions.FirstOrDefault(p => c.Callsign.EndsWith(p.Suffix, StringComparison.OrdinalIgnoreCase)) is { Name: { } name }
-                ? $"{icao} {name}" : c.Callsign, c.Frequency))
+        .Where(c => icao.Equals(c.Airport, StringComparison.OrdinalIgnoreCase) && c.Kind != NetworkStationKind.Atis)
+        .Select(c => new OnlineView(Position(c.Kind) is { } name ? $"{icao} {name}" : c.Name, c.Frequency))
         .ToList();
 
     private AtisView Atis(string icao, bool departing, DateTimeOffset now)
@@ -368,11 +385,11 @@ public sealed class NetworkFlow(string flightId)
 
     private string Why() => _why switch
     {
-        NoAnswerReason.Timeout => "VATSIM didn't answer in time.",
-        NoAnswerReason.Refused => _held?.Words ?? "VATSIM refused the read.",
-        NoAnswerReason.BadAnswer => "VATSIM answered with something wayPoint can't read.",
-        NoAnswerReason.Unreachable => "VATSIM can't be reached.",
-        _ => "No fresh answer from VATSIM.",
+        NoAnswerReason.Timeout => $"{on.Name} didn't answer in time.",
+        NoAnswerReason.Refused => _held?.Words ?? $"{on.Name} refused the read.",
+        NoAnswerReason.BadAnswer => $"{on.Name} answered with something wayPoint can't read.",
+        NoAnswerReason.Unreachable => $"{on.Name} can't be reached.",
+        _ => $"No fresh answer from {on.Name}.",
     };
 
     /// <param name="closed">Done was pressed: nothing is read any more, so nothing is said about now.</param>

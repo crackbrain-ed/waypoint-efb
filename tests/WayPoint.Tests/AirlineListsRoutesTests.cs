@@ -307,20 +307,20 @@ public sealed class AirlineListsRoutesTests
         Assert.Single(EventWindows(others));
     }
 
-    private sealed class CountedEvents(OutsideCalls calls) : IVatsimEventsSource
+    private sealed class CountedEvents(OutsideCalls calls) : INetworkEventsSource
     {
         public int Asked;
         public bool Silent;
         /// <summary>The site takes until then to answer.</summary>
         public Task Slow = Task.CompletedTask;
 
-        public async Task<VatsimRead<NetworkEventsRead>> ReadEventsAsync(CancellationToken ct)
+        public async Task<NetworkRead<NetworkEventsRead>> ReadEventsAsync(CancellationToken ct)
         {
-            if (calls.Take(OutsideSite.VatsimEvents).No) return new VatsimRead<NetworkEventsRead>.NoAnswer(NoAnswerReason.Refused);
+            if (calls.Take(OutsideSite.VatsimEvents).No) return new NetworkRead<NetworkEventsRead>.NoAnswer(NoAnswerReason.Refused);
             Asked++;
             await Slow.WaitAsync(ct);
-            return Silent ? new VatsimRead<NetworkEventsRead>.NoAnswer(NoAnswerReason.Timeout)
-                : new VatsimRead<NetworkEventsRead>.Got(new([], DateTimeOffset.UtcNow), DateTimeOffset.UtcNow);
+            return Silent ? new NetworkRead<NetworkEventsRead>.NoAnswer(NoAnswerReason.Timeout)
+                : new NetworkRead<NetworkEventsRead>.Got(new([], DateTimeOffset.UtcNow), DateTimeOffset.UtcNow);
         }
     }
 

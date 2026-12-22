@@ -17,7 +17,7 @@ public sealed partial class PlanSessionTests
 
     private void WithVatsim() => _setup = Plans.Setup with
     {
-        Tools = new Dictionary<string, bool>(Plans.Setup.Tools) { ["vpilot"] = true }, Vatsim = VatsimId.Parse(Cid),
+        Tools = new Dictionary<string, bool>(Plans.Setup.Tools) { ["vpilot"] = true }, Vatsim = MemberId.Parse(Cid),
     };
 
     private string Online()
@@ -57,11 +57,11 @@ public sealed partial class PlanSessionTests
     {
         var time = At(at ?? _t);
         var ticket = _session.NetworkRequest()!;
-        _session.ApplyNetwork(ticket, new(new VatsimRead<NetworkFeed>.Got(new(time, pilot is null ? [] : [pilot], [], []), time)), time);
+        _session.ApplyNetwork(ticket, new(new NetworkRead<NetworkFeed>.Got(new(time, pilot is null ? [] : [pilot], [], []), time)), time);
     }
 
     private void Filings(params Filing[] filings) => _session.ApplyNetwork(_session.NetworkRequest()!,
-        new(Filings: new VatsimRead<FilingList>.Got(new(filings), At(_t))), At(_t));
+        new(Filings: new NetworkRead<FilingList>.Got(new(filings), At(_t))), At(_t));
 
     private static NetworkPilot Pilot(Filing? plan = null) => NetFacts.Pilot(plan);
 
@@ -86,13 +86,13 @@ public sealed partial class PlanSessionTests
     public void A_corrected_id_leaves_nothing_of_the_other_member_in_the_file_after_a_restart()
     {
         var id = Online();
-        var other = VatsimId.Parse("9000002")!;
+        var other = MemberId.Parse("9000002")!;
         _setup = _setup with { Vatsim = other };
         Filings(Filed with { Callsign = "XOTHER9" });
         Feed(new(other.Value, "XOTHER9", "2000", "4021", Filed with { Callsign = "XOTHER9", FiledAt = null }));
         Assert.Contains(_store.LoadNetwork(id).External, r => r.Kind == "vatsimConnected");
 
-        _setup = _setup with { Vatsim = VatsimId.Parse(Cid) };
+        _setup = _setup with { Vatsim = MemberId.Parse(Cid) };
         Go(1, _ => Ground());
         Feed(null);
         var rows = _store.LoadNetwork(id);
@@ -113,7 +113,7 @@ public sealed partial class PlanSessionTests
         WithVatsim();
         _setup = _setup with { Vatsim = null };
         Assert.Equal(CommandResult.SetupNeeded, _session.Start(OnVatsim, At(0)));
-        _setup = _setup with { Vatsim = VatsimId.Parse(Cid), SimBrief = null };
+        _setup = _setup with { Vatsim = MemberId.Parse(Cid), SimBrief = null };
         Assert.Equal(CommandResult.SetupNeeded, _session.Start(OnVatsim, At(0)));
         Assert.Null(At_(0).Flight);
         Assert.Null(_session.NetworkRequest());
@@ -199,7 +199,7 @@ public sealed partial class PlanSessionTests
         _session.Handle(new SimFlightLoaded(At(_t), false, false));
         Assert.Equal("seen", AskState("submitFiling"));
         Assert.Equal("XAMPLE1", Flight(_t).Network!.Filing.Callsign);
-        _session.ApplyNetwork(stale, new(Filings: new VatsimRead<FilingList>.Got(new([]), At(_t))), At(_t));
+        _session.ApplyNetwork(stale, new(Filings: new NetworkRead<FilingList>.Got(new([]), At(_t))), At(_t));
 
         _session.Shutdown(At(_t));
         _store.Dispose();
@@ -348,10 +348,10 @@ public sealed partial class PlanSessionTests
     {
         var id = Online();
         var late = _session.NetworkRequest()!;
-        _setup = _setup with { Vatsim = VatsimId.Parse("9000002") };
-        _session.ApplyNetwork(late, new(Filings: new VatsimRead<FilingList>.Got(new([Filed]), At(_t))), At(_t));
+        _setup = _setup with { Vatsim = MemberId.Parse("9000002") };
+        _session.ApplyNetwork(late, new(Filings: new NetworkRead<FilingList>.Got(new([Filed]), At(_t))), At(_t));
         Assert.Equal("current", AskState("submitFiling"));
-        _setup = _setup with { Vatsim = VatsimId.Parse(Cid) };
+        _setup = _setup with { Vatsim = MemberId.Parse(Cid) };
 
         Feed(Pilot());
         Taxi();
@@ -360,13 +360,13 @@ public sealed partial class PlanSessionTests
         late = _session.NetworkRequest()!;
         _session.Done(id, At(_t));
         Assert.Null(_session.NetworkRequest());
-        _session.ApplyNetwork(late, new(Filings: new VatsimRead<FilingList>.Got(new([Filed]), At(_t))), At(_t));
+        _session.ApplyNetwork(late, new(Filings: new NetworkRead<FilingList>.Got(new([Filed]), At(_t))), At(_t));
         Assert.DoesNotContain(_store.LoadNetwork(id).External, r => r.Kind == "vatsimFiling");
 
         Assert.Equal(CommandResult.Ok, _session.Start(OnVatsim, At(_t)));
         var next = _session.FlightId!;
         Assert.NotEqual(id, next);
-        _session.ApplyNetwork(late, new(Filings: new VatsimRead<FilingList>.Got(new([Filed]), At(_t))), At(_t));
+        _session.ApplyNetwork(late, new(Filings: new NetworkRead<FilingList>.Got(new([Filed]), At(_t))), At(_t));
         Assert.Null(Flight(_t).Network!.Filing.Callsign);
     }
 
@@ -419,7 +419,7 @@ public sealed partial class PlanSessionTests
     public void An_id_corrected_after_a_restart_drops_the_other_members_filing_at_the_first_answer()
     {
         var id = Online();
-        var other = VatsimId.Parse("9000002")!;
+        var other = MemberId.Parse("9000002")!;
         _setup = _setup with { Vatsim = other };
         Filings(Filed with { Callsign = "XOTHER9" });
         Feed(new(other.Value, "XOTHER9", "2000", "4021", Filed with { Callsign = "XOTHER9", FiledAt = null }));
@@ -428,7 +428,7 @@ public sealed partial class PlanSessionTests
         _session.Shutdown(At(_t));
 
         Reopen();
-        _setup = _setup with { Vatsim = VatsimId.Parse(Cid) };
+        _setup = _setup with { Vatsim = MemberId.Parse(Cid) };
         Assert.Equal(CommandResult.Ok, _session.Resume(id, At(_t + 1)));
         Connect(_t + 2);
         _t += 3;
@@ -442,7 +442,7 @@ public sealed partial class PlanSessionTests
     public void An_id_corrected_while_interrupted_leaves_nothing_of_the_other_member_in_the_file_at_once()
     {
         var id = Online();
-        var other = VatsimId.Parse("9000002")!;
+        var other = MemberId.Parse("9000002")!;
         _setup = _setup with { Vatsim = other };
         Filings(Filed with { Callsign = "XOTHER9" });
         Feed(new(other.Value, "XOTHER9", "2000", "4021", Filed with { Callsign = "XOTHER9", FiledAt = null }));
@@ -450,7 +450,7 @@ public sealed partial class PlanSessionTests
         _session.Handle(new SimClosed(At(_t)));
         Assert.Contains(_store.LoadNetwork(id).External, r => r.Detail.Contains("XOTHER9"));
 
-        _setup = _setup with { Vatsim = VatsimId.Parse(Cid) };
+        _setup = _setup with { Vatsim = MemberId.Parse(Cid) };
         _session.BindNetwork(At(_t + 1));
         Assert.DoesNotContain(_store.LoadNetwork(id).External, r => r.Detail.Contains("XOTHER9"));
 

@@ -4,11 +4,12 @@ using WayPoint.Core.Setup;
 
 namespace WayPoint.Core.Network;
 
-/// <summary>One entry of the member's history as VATSIM sends it; what could not be read is null.</summary>
-public sealed record HistoryEntry(string? Id, string? Callsign, DateTimeOffset? Start, DateTimeOffset? End);
+/// <summary>One entry of the member's history as the network sends it; what could not be read is null.</summary>
+/// <param name="Controlled">It was a controller's, not a flight.</param>
+public sealed record HistoryEntry(string? Id, string? Callsign, DateTimeOffset? Start, DateTimeOffset? End, bool Controlled = false);
 
 /// <param name="Rows">Entries as received, also unreadable ones: the next offset.</param>
-/// <param name="Total">VATSIM's "count", or null.</param>
+/// <param name="Total">The network's own count, or null.</param>
 /// <param name="Size">Characters of the answer.</param>
 public sealed record HistoryPage(IReadOnlyList<HistoryEntry> Entries, int Rows, int? Total, int Size);
 
@@ -16,32 +17,32 @@ public sealed record HistoryFiling(string? ConnectionId, string? Callsign, strin
 public sealed record HistoryFilings(IReadOnlyList<HistoryFiling> Filings, int Size);
 public sealed record MemberStats(double? PilotHours, int Size);
 
-/// <summary>What VATSIM publishes about the member's past, read and nothing else. It throws only when cancelled.</summary>
-public interface IVatsimHistorySource
+/// <summary>What a network publishes about the member's past, read and nothing else. It throws only when cancelled.</summary>
+public interface INetworkHistorySource
 {
-    Task<VatsimRead<HistoryFilings>> ReadHistoryFilingsAsync(VatsimId id, CancellationToken ct);
-    Task<VatsimRead<MemberStats>> ReadStatsAsync(VatsimId id, CancellationToken ct);
-    Task<VatsimRead<HistoryPage>> ReadHistoryAsync(VatsimId id, int offset, int limit, CancellationToken ct);
+    Task<NetworkRead<HistoryFilings>> ReadHistoryFilingsAsync(MemberId id, CancellationToken ct);
+    Task<NetworkRead<MemberStats>> ReadStatsAsync(MemberId id, CancellationToken ct);
+    Task<NetworkRead<HistoryPage>> ReadHistoryAsync(MemberId id, int offset, int limit, CancellationToken ct);
 }
 
 /// <summary>A finished pilot session. The airports are the filed ones.</summary>
 public sealed record HistorySession(string Key, string? Callsign, DateTimeOffset Start, DateTimeOffset End, string? From, string? To);
 
 /// <summary>Why a read is not the whole history.</summary>
-public enum HistoryStop { Refused, NoAnswer, Unreadable, Unreachable, Pages, Size, Time }
+public enum HistoryStop { Refused, NoAnswer, Unreadable, Unreachable, Pages, Size, Time, NotGiven }
 
 public sealed record HistoryRead(
     IReadOnlyList<HistorySession> Sessions, int Controllers, int Unfinished, int Unreadable, int Rows, int? Total,
     double? PilotHours, bool FilingsTold, HistoryStop? Stop)
 {
-    /// <summary>With Refused: whose limit it is, and from when VATSIM is asked again.</summary>
+    /// <summary>With Refused: whose limit it is, and from when the network is asked again.</summary>
     public Outside.OutsideHold? Held { get; init; }
 }
 
 public sealed record HistoryLimits
 {
     public int PageSize { get; init; } = 100;
-    /// <summary>Between any two requests: VATSIM states no rate, so it is slow.</summary>
+    /// <summary>Between any two requests: a network that states no rate is read slowly.</summary>
     public TimeSpan Pause { get; init; } = TimeSpan.FromSeconds(2);
     /// <summary>Pages that bring something new: those already stored don't count, so a later read gets further.</summary>
     public int NewPages { get; init; } = 50;
@@ -51,14 +52,14 @@ public sealed record HistoryLimits
 }
 
 /// <summary>One read of the whole history: the filings, the total, then the pages. A refusal ends it at once.</summary>
-public sealed class HistoryReader(IVatsimHistorySource source, TimeProvider clock, HistoryLimits limits)
+public sealed class HistoryReader(INetworkHistorySource source, TimeProvider clock, HistoryLimits limits)
 {
     /// <summary>A filing without a connection counts from this long before the session.</summary>
     private static readonly TimeSpan FiledBefore = TimeSpan.FromHours(2);
 
     /// <param name="stored">The keys of the sessions already brought in.</param>
-    /// <param name="progress">Told the rows received so far, and VATSIM's total.</param>
-    public async Task<HistoryRead> ReadAsync(VatsimId id, IReadOnlySet<string> stored, Action<int, int?> progress, CancellationToken ct)
+    /// <param name="progress">Told the rows received so far, and the network's total.</param>
+    public async Task<HistoryRead> ReadAsync(MemberId id, IReadOnlySet<string> stored, Action<int, int?> progress, CancellationToken ct)
     {
         using var whole = new CancellationTokenSource(limits.Whole, clock);
         using var either = CancellationTokenSource.CreateLinkedTokenSource(ct, whole.Token);
@@ -92,13 +93,13 @@ public sealed class HistoryReader(IVatsimHistorySource source, TimeProvider cloc
         {
             long size = 0;
             var filed = await source.ReadHistoryFilingsAsync(id, token);
-            if (filed is VatsimRead<HistoryFilings>.NoAnswer { Why: NoAnswerReason.Refused } first) return Refused(first.Held);
-            if (filed is VatsimRead<HistoryFilings>.Got got) (filings, told, size) = (got.Value.Filings, true, got.Value.Size);
+            if (filed is NetworkRead<HistoryFilings>.NoAnswer { Why: NoAnswerReason.Refused } first) return Refused(first.Held);
+            if (filed is NetworkRead<HistoryFilings>.Got got) (filings, told, size) = (got.Value.Filings, true, got.Value.Size);
 
             await Pause();
             var stats = await source.ReadStatsAsync(id, token);
-            if (stats is VatsimRead<MemberStats>.NoAnswer { Why: NoAnswerReason.Refused } second) return Refused(second.Held);
-            if (stats is VatsimRead<MemberStats>.Got member) (hours, size) = (member.Value.PilotHours, size + member.Value.Size);
+            if (stats is NetworkRead<MemberStats>.NoAnswer { Why: NoAnswerReason.Refused } second) return Refused(second.Held);
+            if (stats is NetworkRead<MemberStats>.Got member) (hours, size) = (member.Value.PilotHours, size + member.Value.Size);
 
             HashSet<HistoryEntry> seen = [];
             HashSet<string> keys = [];
@@ -107,15 +108,16 @@ public sealed class HistoryReader(IVatsimHistorySource source, TimeProvider cloc
             {
                 await Pause();
                 var answer = await source.ReadHistoryAsync(id, rows, limits.PageSize, token);
-                if (answer is VatsimRead<HistoryPage>.NoAnswer no)
+                if (answer is NetworkRead<HistoryPage>.NoAnswer no)
                     return no.Why switch
                     {
                         NoAnswerReason.Refused => Refused(no.Held),
-                        NoAnswerReason.Timeout => HistoryStop.NoAnswer,
+                        NoAnswerReason.Timeout or NoAnswerReason.Failed => HistoryStop.NoAnswer,
+                        NoAnswerReason.NotGiven => HistoryStop.NotGiven,
                         NoAnswerReason.BadAnswer => HistoryStop.Unreadable,
                         _ => HistoryStop.Unreachable,
                     };
-                var page = ((VatsimRead<HistoryPage>.Got)answer).Value;
+                var page = ((NetworkRead<HistoryPage>.Got)answer).Value;
                 total = page.Total ?? total;
                 if (page.Rows == 0) return total is { } count && rows < count ? HistoryStop.Unreadable : null;
                 // A server that ignores the offset sends the same again.
@@ -128,7 +130,7 @@ public sealed class HistoryReader(IVatsimHistorySource source, TimeProvider cloc
                 {
                     var key = entry.Id ?? (entry.Start is { } at ? string.Create(CultureInfo.InvariantCulture, $"{at:O}|{entry.Callsign}") : null);
                     if (key is not null && !keys.Add(key)) continue;
-                    if (entry.Callsign?.Contains('_') == true) controllers++;
+                    if (entry.Controlled) controllers++;
                     else if (entry.Start is not { } start) unreadable++;
                     else if (entry.End is not { } end) unfinished++;
                     else if (end <= start) unreadable++;

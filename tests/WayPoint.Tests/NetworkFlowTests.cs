@@ -1,5 +1,6 @@
 using WayPoint.Core.Network;
 using WayPoint.Core.Plans;
+using WayPoint.Core.Plugins.Contracts;
 using WayPoint.Core.Recording;
 using WayPoint.Core.Setup;
 using static WayPoint.Tests.Support;
@@ -9,21 +10,21 @@ namespace WayPoint.Tests;
 public sealed class NetworkFlowTests
 {
     private static readonly PlanSummary Plan = Plans.Read("matching.json").Plan;
-    private static readonly VatsimId Id = VatsimId.Parse("9000001")!;
+    private static readonly MemberId Id = MemberId.Parse("9000001")!;
     private static readonly StartInfo Start = new(Tools.SimBriefVatsim, "XEXA", "XEXB", At(0));
     private static readonly Filing Attached = new("XAMPLE1", "XEXA", "XEXB", "XEXC", "25000", "XTWN", "XAAAB XAAAC XAAAD XAAAE", At(40));
 
-    private readonly NetworkFlow _flow = new("flight");
+    private readonly NetworkFlow _flow = new("flight", OnVatsim);
 
     private static NetworkPilot Pilot(string callsign = "XAMPLE1", string? squawk = "4021", Filing? plan = null) =>
         new(Id.Value, callsign, "2000", squawk, plan);
 
-    private void Feed(double at, NetworkPilot? pilot, double? stamp = null, params NetworkController[] controllers) =>
-        _flow.Apply(new(new VatsimRead<NetworkFeed>.Got(new(At(stamp ?? at), pilot is null ? [] : [pilot], controllers, []), At(at))),
+    private void Feed(double at, NetworkPilot? pilot, double? stamp = null, params NetworkStation[] controllers) =>
+        _flow.Apply(new(new NetworkRead<NetworkFeed>.Got(new(At(stamp ?? at), pilot is null ? [] : [pilot], controllers, []), At(at))),
             Id, Plan, At(at));
 
     private void Filings(double at, params Filing[] filings) =>
-        _flow.Apply(new(Filings: new VatsimRead<FilingList>.Got(new(filings), At(at))), Id, Plan, At(at));
+        _flow.Apply(new(Filings: new NetworkRead<FilingList>.Got(new(filings), At(at))), Id, Plan, At(at));
 
     private NetworkView View(double at, string? filingAsk = "open", bool closed = false) =>
         _flow.View(Plan, Start, filingAsk, false, closed, new(Plan.Callsign, Plan.AircraftIcao), At(at));
@@ -47,7 +48,7 @@ public sealed class NetworkFlowTests
         Feed(10, Pilot(), stamp: 10);
         Feed(60, Pilot(), stamp: 10);
         Assert.Equal("unknown", View(71).State);
-        _flow.Apply(new(new VatsimRead<NetworkFeed>.NoAnswer(NoAnswerReason.Timeout)), Id, Plan, At(72));
+        _flow.Apply(new(new NetworkRead<NetworkFeed>.NoAnswer(NoAnswerReason.Timeout)), Id, Plan, At(72));
         Assert.Equal("VATSIM didn't answer in time.", View(72).Why);
     }
 
@@ -80,7 +81,7 @@ public sealed class NetworkFlowTests
     public void The_plans_callsign_is_free_taken_own_or_cannot_be_told()
     {
         void Pilots(double at, params NetworkPilot[] pilots) =>
-            _flow.Apply(new(new VatsimRead<NetworkFeed>.Got(new(At(at), pilots, [], []), At(at))), Id, Plan, At(at));
+            _flow.Apply(new(new NetworkRead<NetworkFeed>.Got(new(At(at), pilots, [], []), At(at))), Id, Plan, At(at));
         CallsignUse Use(double at) => _flow.Use("XAMPLE1", At(at));
 
         Assert.Equal(CallsignUse.CantTell, Use(0));
@@ -108,17 +109,17 @@ public sealed class NetworkFlowTests
         Assert.Equal("matches", _flow.CallsignCheck(Plan, false)!.State);
         Feed(20, null);
         Assert.Equal(("waiting", "once connected"), (_flow.CallsignCheck(Plan, false)!.State, _flow.CallsignCheck(Plan, false)!.Note));
-        _flow.Apply(new(new VatsimRead<NetworkFeed>.NoAnswer(NoAnswerReason.Timeout)), Id, Plan, At(30));
+        _flow.Apply(new(new NetworkRead<NetworkFeed>.NoAnswer(NoAnswerReason.Timeout)), Id, Plan, At(30));
         Assert.Equal("waiting", _flow.CallsignCheck(Plan, false)!.State);
     }
 
     [Fact]
     public void A_corrected_id_drops_what_the_old_one_gave()
     {
-        var other = VatsimId.Parse("9000002")!;
+        var other = MemberId.Parse("9000002")!;
         Assert.False(_flow.Bind(other, false));
-        _flow.Apply(new(new VatsimRead<NetworkFeed>.Got(new(At(10), [new(other.Value, "XOTHER9", "2000", "1000", Attached with { Callsign = "XOTHER9" })], [], []), At(10)),
-            Filings: new VatsimRead<FilingList>.Got(new([Attached with { Callsign = "XOTHER9" }]), At(10))), other, Plan, At(10));
+        _flow.Apply(new(new NetworkRead<NetworkFeed>.Got(new(At(10), [new(other.Value, "XOTHER9", "2000", "1000", Attached with { Callsign = "XOTHER9" })], [], []), At(10)),
+            Filings: new NetworkRead<FilingList>.Got(new([Attached with { Callsign = "XOTHER9" }]), At(10))), other, Plan, At(10));
         Assert.Equal("XOTHER9", _flow.Filed!.Callsign);
         Assert.True(_flow.Bind(Id, false));
         Assert.Null(_flow.Filed);
@@ -132,7 +133,7 @@ public sealed class NetworkFlowTests
     [Fact]
     public void Binding_drops_only_a_known_id_replaced_by_another_known_one()
     {
-        var other = VatsimId.Parse("9000002")!;
+        var other = MemberId.Parse("9000002")!;
         Feed(10, Pilot(plan: Attached));
         Assert.False(_flow.Bind(null, false));
         Assert.False(_flow.BoundTo(Id));
@@ -147,7 +148,7 @@ public sealed class NetworkFlowTests
     {
         Assert.False(_flow.Bind(Id, false));
         Feed(10, Pilot(plan: Attached));
-        Assert.False(_flow.Bind(VatsimId.Parse("9000002")!, true));
+        Assert.False(_flow.Bind(MemberId.Parse("9000002")!, true));
         Assert.True(_flow.BoundTo(Id));
         Assert.NotEmpty(_flow.Records());
     }
@@ -211,17 +212,18 @@ public sealed class NetworkFlowTests
         _flow.CheckAgain();
         Feed(10, null);
         Assert.True(View(10).Filing.Reading);
-        _flow.Apply(new(Filings: new VatsimRead<FilingList>.NoAnswer(NoAnswerReason.Refused)), Id, Plan, At(11));
+        _flow.Apply(new(Filings: new NetworkRead<FilingList>.NoAnswer(NoAnswerReason.Refused)), Id, Plan, At(11));
         Assert.False(View(11).Filing.Reading);
     }
 
     [Fact]
     public void The_airports_say_their_atis_runway_and_who_is_online()
     {
-        Feed(10, null, controllers: [new("XEXA_TWR", "120.500"), new("XEXA_ATIS", "127.000"), new("XEXA_X_CTR", "128.000"), new("XEXB_APP", "124.200")]);
-        _flow.Apply(new(Atis: new VatsimRead<AtisList>.Got(new(
+        Feed(10, null, controllers: [new("XEXA_TWR", NetworkStationKind.Tower, "XEXA", "120.500"), new("XEXA_ATIS", NetworkStationKind.Atis, "XEXA", "127.000"),
+            new("XEXA_X_CTR", NetworkStationKind.Centre, "XEXA", "128.000"), new("XEXB_APP", NetworkStationKind.Approach, "XEXB", "124.200")]);
+        _flow.Apply(new(Atis: new NetworkRead<AtisList>.Got(new(
         [
-            new("XEXA_ATIS", "B", "RUNWAY IN USE 27."), new("XEXA_D_ATIS", "C", "DEPARTURE RUNWAY 16."),
+            new("XEXA_ATIS", "XEXA", AtisFor.Both, "B", "RUNWAY IN USE 27."), new("XEXA_D_ATIS", "XEXA", AtisFor.Departure, "C", "DEPARTURE RUNWAY 16."),
         ]), At(10))), Id, Plan, At(10));
 
         var view = View(10);
@@ -244,7 +246,7 @@ public sealed class NetworkFlowTests
         Assert.Equal([At(40), At(100), At(200)], records.Select(r => r.At));
         Assert.All(records, r => Assert.DoesNotContain(Id.Value, r.Detail));
 
-        var again = new NetworkFlow("flight");
+        var again = new NetworkFlow("flight", OnVatsim);
         again.Restore(records);
         Assert.Equal(_flow.Filed, again.Filed);
         Assert.Equal(records, again.Records());
@@ -258,10 +260,10 @@ public sealed class NetworkFlowTests
         Feed(200, null);
         var records = _flow.Records();
 
-        var again = new NetworkFlow("flight");
-        again.Apply(new(new VatsimRead<NetworkFeed>.Got(new(At(300), [Pilot(plan: Attached)], [], []), At(300))), Id, Plan, At(300));
+        var again = new NetworkFlow("flight", OnVatsim);
+        again.Apply(new(new NetworkRead<NetworkFeed>.Got(new(At(300), [Pilot(plan: Attached)], [], []), At(300))), Id, Plan, At(300));
         again.Restore(records);
-        again.Apply(new(new VatsimRead<NetworkFeed>.Got(new(At(400), [], [], []), At(400))), Id, Plan, At(400));
+        again.Apply(new(new NetworkRead<NetworkFeed>.Got(new(At(400), [], [], []), At(400))), Id, Plan, At(400));
 
         Assert.DoesNotContain(again.Records(), r => r.Kind == "vatsimDisconnected" && r.At == At(200));
     }

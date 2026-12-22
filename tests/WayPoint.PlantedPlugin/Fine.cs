@@ -1,3 +1,4 @@
+using System.Collections.Immutable;
 using System.Globalization;
 using System.Text.Json;
 using System.Text.RegularExpressions;
@@ -26,14 +27,14 @@ public sealed partial class FinePlugin : IPlugin, IFlyingNetwork, IFilesPlans
 
     public void Start(IPluginHost host) => _outside = host.Get<IOutsideClient>();
 
-    public async Task<Answer<IReadOnlyList<NetworkConnection>>> OnlineAsync(CancellationToken ct)
+    public async Task<Answer<NetworkLook>> LookAsync(string? memberId, DateTimeOffset now, CancellationToken ct)
     {
         ct.ThrowIfCancellationRequested();
-        if (!await ReadyAsync().ConfigureAwait(false)) return Answer.CantTell<IReadOnlyList<NetworkConnection>>("Not started.");
+        if (!await ReadyAsync().ConfigureAwait(false)) return Answer.CantTell<NetworkLook>("Not started.");
         using var read = JsonDocument.Parse("[{\"name\":\"WPT101\",\"count\":1}]");
         var rows = JsonSerializer.Deserialize<List<Row>>(read.RootElement.GetRawText()) ?? [];
         lock (_gate) _seen.AddRange(rows.Select(r => r.Name).Where(n => Shape().IsMatch(n)));
-        return Answer.Of<IReadOnlyList<NetworkConnection>>([.. rows.Select(r => new NetworkConnection(r.Name, r.Count, null, null, null))]);
+        return Answer.Of(new NetworkLook(now, null, null, rows.Select(r => r.Name).ToImmutableList(), []));
     }
 
     private async ValueTask<bool> ReadyAsync()

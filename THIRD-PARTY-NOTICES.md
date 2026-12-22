@@ -18,8 +18,8 @@ The texts below were copied from the packages themselves or from their official 
 | scheduler | 0.28.0 | the page, `wwwroot\assets` | MIT | 7 |
 | qrcode-generator | 2.0.4 | the page, `wwwroot\assets` | MIT | 7 |
 | OurAirports data | trimmed copy | inside `WayPoint.Core.dll` | public domain | 8 |
-| VATSpy Data Project | v2612.1, adapted | inside `WayPoint.Core.dll` (`sectors.json.gz`) | CC BY-SA 4.0 | 8 |
-| SimAware TRACON Project | v1.2.16, adapted | inside `WayPoint.Core.dll` (`sectors.json.gz`) | CC BY-SA 4.0 | 8 |
+| VATSpy Data Project | v2612.1, adapted | inside `WayPoint.Plugins.dll` (`sectors.json.gz`) | CC BY-SA 4.0 | 8 |
+| SimAware TRACON Project | v1.2.16, adapted | inside `WayPoint.Plugins.dll` (`sectors.json.gz`) | CC BY-SA 4.0 | 8 |
 
 No fonts are shipped: the page uses fonts installed on the PC. vPilot's own library is not shipped: wayPoint's plugin (`vpilot-plugin\WayPoint.VPilotPlugin.dll`) only refers to the copy that comes with vPilot.
 

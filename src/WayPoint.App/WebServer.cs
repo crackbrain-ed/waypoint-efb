@@ -235,7 +235,7 @@ public static class WebServer
             if (await worker.AtWorkAsync() is var busy and not CommandResult.Ok) return Refusal(busy);
             var (read, held) = await events.ReadNetworkAsync();
             return read ? Results.Json(await events.ViewAsync(), Snapshot.Json)
-                : held is not null ? TooEarly(held) : Failure(409, "events-not-read", EventsService.NotRead);
+                : held is not null ? TooEarly(held) : Failure(409, "events-not-read", events.NotRead);
         });
         // The body says only whether it was pressed: the airline is the one in the settings.
         app.MapPost("/api/airline/events/read", async (ReadListsBody? body) => await worker.ReadEventsAsync(body?.Again == true) switch

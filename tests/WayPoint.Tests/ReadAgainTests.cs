@@ -36,7 +36,7 @@ public sealed class ReadAgainTests
     }
 
     /// <summary>The services behind the limiter, as the real sources stand behind it.</summary>
-    private sealed class Services : IProfileSource, IVatsimEventsSource, ISimBriefSource
+    private sealed class Services : IProfileSource, INetworkEventsSource, ISimBriefSource
     {
         public readonly ManualClock Clock = new();
         public readonly OutsideCalls Calls;
@@ -58,8 +58,8 @@ public sealed class ReadAgainTests
         public async Task<string?> ReadAsync(CancellationToken ct) =>
             await Ask(Profiles, OutsideSite.SimBrief) ? File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "fixtures", "simbrief", "airframes.json")) : null;
 
-        public async Task<VatsimRead<NetworkEventsRead>> ReadEventsAsync(CancellationToken ct) => await Ask(Network, OutsideSite.VatsimEvents)
-            ? new VatsimRead<NetworkEventsRead>.Got(new([], DateTimeOffset.UtcNow), DateTimeOffset.UtcNow) : new VatsimRead<NetworkEventsRead>.NoAnswer(NoAnswerReason.Refused);
+        public async Task<NetworkRead<NetworkEventsRead>> ReadEventsAsync(CancellationToken ct) => await Ask(Network, OutsideSite.VatsimEvents)
+            ? new NetworkRead<NetworkEventsRead>.Got(new([], DateTimeOffset.UtcNow), DateTimeOffset.UtcNow) : new NetworkRead<NetworkEventsRead>.NoAnswer(NoAnswerReason.Refused);
 
         public Task<SimBriefRead> ReadLatestAsync(SimBriefIdentity id, CancellationToken ct) => Inner.ReadLatestAsync(id, ct);
         public Task<SimBriefRead> ReadByIdAsync(SimBriefIdentity id, string staticId, CancellationToken ct) => Inner.ReadByIdAsync(id, staticId, ct);

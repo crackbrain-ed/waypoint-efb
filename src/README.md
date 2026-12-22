@@ -30,7 +30,7 @@ Each account sheet in **Flows** and the first run has a **Where do I find it?** 
 
 **Reset wayPoint** is in **Settings › Reset**: Reset settings (back to the first run, the logbook stays) or Erase everything; `WayPoint.App.exe --reset` does Reset settings without the page.
 
-Where ATC sectors are comes from two community projects, trimmed and merged into `src/WayPoint.Core/Network/sectors.json.gz` by `node tools/sectors/build-sectors.mjs <VATSpy.dat> <Boundaries.geojson> <TRACONBoundaries.geojson> --vatspy <tag> --tracon <tag>`; the script says where the files are. The file stays under CC BY-SA 4.0. `src/web/src/atcAhead.ts` names the same releases, and a test fails while they differ.
+Where ATC sectors are comes from two community projects, trimmed and merged into `src/WayPoint.Plugins/Vatsim/sectors.json.gz` by `node tools/sectors/build-sectors.mjs <VATSpy.dat> <Boundaries.geojson> <TRACONBoundaries.geojson> --vatspy <tag> --tracon <tag>`; the script says where the files are. The file stays under CC BY-SA 4.0. `src/web/src/atcAhead.ts` names the same releases, and a test fails while they differ.
 
 Airport names and search use a trimmed copy of the OurAirports data (https://ourairports.com/data, Public Domain), rebuilt by `node tools/airports/build-airports.mjs <airports.csv> <countries.csv> --date <day>`.
 

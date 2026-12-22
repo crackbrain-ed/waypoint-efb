@@ -123,6 +123,7 @@ public static partial class ManifestCheck
             ? signIn.Hosts.Select(h => new PluginClaim(ClaimKind.Host, h)).Append(new PluginClaim(ClaimKind.SessionSite, signIn.Site)) : [])
         .Concat(manifest.Routes.Select(r => new PluginClaim(ClaimKind.Route, r.Path)))
         .Concat(manifest.Sites.SelectMany(s => s.Hosts).Select(h => new PluginClaim(ClaimKind.Host, h)))
+        .Concat(manifest.LinkHosts.Select(h => new PluginClaim(ClaimKind.Host, h)))
         .Concat(manifest.Sites.Select(s => new PluginClaim(ClaimKind.OutsideSite, s.Key)))
         // No key has this shape.
         .Concat(manifest.Sites.Where(s => s.Use == SiteUse.PilotsPages).Select(_ => new PluginClaim(ClaimKind.OutsideSite, "*")))
@@ -202,6 +203,8 @@ public static partial class ManifestCheck
         && KeyShape().IsMatch(key) && !Outside.OutsideSites.IsOwnKey(key) && new[] { s.Name, s.Did, s.Again }.All(IsName)
         && s.Gap >= ShortestGap && s.Gap <= LongestGap && s.PerHour >= 1 && s.PerDay >= s.PerHour
         && Enum.IsDefined(s.Use) && (hosts.Count > 0) == (s.Use is SiteUse.Calls or SiteUse.Pages) && hosts.All(h => IsClaim(new(ClaimKind.Host, h)))
+        && (s.LongestAnswer is not { } longest || (s.Use == SiteUse.Calls && longest is >= 1 and <= PluginOutside.MostBytes))
+        && (s.LongestWait is not { } wait || (s.Use == SiteUse.Calls && wait > TimeSpan.Zero && wait <= PluginOutside.Limit))
         && (s.PathPart is not { } part || (s.Use == SiteUse.Calls && KeyShape().IsMatch(part)))
         && (s.Use != SiteUse.PilotsPages || manifest.Settings.Any(x => x.Kind == SettingKind.Account && x.Shapes.Any(h => h.Kind == ShapeKind.Address)))
         && manifest.Capabilities.Contains(s.Use == SiteUse.Calls ? Capability.OutsideHttp : Capability.PageWindow);
@@ -244,6 +247,7 @@ public static partial class ManifestCheck
         if (asked.Except(Capability.For(manifest.Kind)).Any()) return "it asks for something its kind may not have";
         if (manifest.Claims is not { Count: <= MostClaims } claims || !claims.All(IsClaim)) return "it claims something that is not valid";
         if (claims.Select(KeyOf).Distinct().Count() != claims.Count) return "it claims something twice";
+        if (manifest.LinkHosts is not { Count: <= MostHosts } links || !links.All(h => IsClaim(new(ClaimKind.Host, h))) || Twice(links)) return "it declares a host for its links that is not valid";
         if (manifest.Settings is not { Count: <= MostSettings } settings || !settings.All(s => IsSetting(s, manifest))) return "it declares a setting that is not valid";
         if (manifest.Variables is not { Count: <= MostVariables } variables || !variables.All(IsVariable))
             return "it declares a sim variable that is not valid";

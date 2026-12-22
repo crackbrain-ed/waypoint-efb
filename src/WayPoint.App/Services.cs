@@ -23,14 +23,14 @@ namespace WayPoint.App;
 /// <summary>The one place that chooses between the real world and fixtures. Real clients only with --sim real.</summary>
 public sealed record Services(
     ISimSource Sim, ISimBriefSource SimBrief, ILoopback Loopback, IProgramDetector Detector, IProgramWatch Watch,
-    IUrlOpener Opener, ISettingsStore Settings, IVatsimSource Vatsim, INetworkConnector Connector,
+    IUrlOpener Opener, ISettingsStore Settings, Func<string, INetworkSource?> Networks, INetworkConnector Connector,
     IInstalledAircraft Installed, IPegasusLog Pegasus, AircraftMemoryFile Aircraft,
     IProgramWatch ClosingWatch, IToolCloser Closer, IPegasusReport PegasusReport,
     IPageWindowHost Pages, IPlanHandOver HandOver, IBookingHandOver? Booking, IProgramWatch StartingWatch, IToolStarter Starter,
     IPegasusWindow PegasusWindow, PegasusNames PegasusNames, SiteSessions Sessions)
 {
     /// <summary>Told of each accepted Start; only the fixture source's script cares.</summary>
-    public Action<DateTimeOffset>? VatsimStarted { get; init; }
+    public Action<DateTimeOffset>? NetworkStarted { get; init; }
     /// <summary>Brings Pegasus's window forward or starts it.</summary>
     public IAppFront? Front { get; init; }
     /// <summary>Told each closing round, so Windows' question for programs that run as administrator is asked once per round.</summary>
@@ -70,8 +70,8 @@ public sealed record Services(
     /// <summary>The free ADS-B source; the same rule.</summary>
     public required IAdsbLolSource AdsbLol { get; init; }
 
-    /// <summary>What VATSIM publishes about the member's past: the same object as <see cref="Vatsim"/>.</summary>
-    public required IVatsimHistorySource History { get; init; }
+    /// <summary>What the pilot's network publishes about the member's past.</summary>
+    public required INetworkHistorySource History { get; init; }
 
     /// <summary>The Windows parts of the pilot's apps; on the fake source, invented ones held in memory.</summary>
     public required AppsParts Apps { get; init; }
@@ -85,8 +85,8 @@ public sealed record Services(
     /// <summary>Reads the airline's events and focus airports in wayPoint's own hidden window.</summary>
     public WayPoint.Core.Events.AirlineEventsWindow? AirlineEvents { get; init; }
 
-    /// <summary>VATSIM's public events feed; invented events on the fake source.</summary>
-    public WayPoint.Core.Events.IVatsimEventsSource? NetworkEvents { get; init; }
+    /// <summary>The public events of the pilot's network; invented events on the fake source.</summary>
+    public WayPoint.Core.Events.INetworkEventsSource? NetworkEvents { get; init; }
 
     /// <summary>Where airports lie, for the events map.</summary>
     public WayPoint.Core.Events.AirportPlaces Places { get; init; } = new();
@@ -114,6 +114,9 @@ public sealed record Services(
     /// <summary>The forecast and the warnings of aviationweather.gov; saved answers on the fake source.</summary>
     public WayPoint.Core.Weather.IRealWeatherSource? RealWeather { get; init; }
 
+    /// <summary>What stands for the network's sites: on the fake source only.</summary>
+    public FixtureNetwork? FakeNetwork { get; init; }
+
     /// <summary>The invented myVATSIM page: on the fake source only.</summary>
     public FakeFilingPage? FakeFiling { get; init; }
 
@@ -134,17 +137,17 @@ public sealed record Services(
         TimeProvider? listsClock = null, TimeProvider? windowsClock = null, double pagesFaster = 1)
     {
         var clock = windowsClock ?? TimeProvider.System;
-        var settings = new JsonSettingsStore(o.DataFolder, log);
         var memory = new AircraftMemoryFile(o.DataFolder, log);
         var airframes = new SavedAirframesFile(o.DataFolder, log);
         // The windows stand before the plugins start, and ask for them only when one opens.
         PluginRegistry plugins = null!;
+        var settings = new JsonSettingsStore(o.DataFolder, log, (saved, value) => SetupAnswers.Fits(plugins, saved, value));
         if (o.Sim == SimSourceKind.Replay)
         {
             var folder = Path.GetDirectoryName(Path.GetFullPath(o.Fixture!))!;
             var sim = source ?? new ReplaySimSource(fixture!, o.Speed, TimeSpan.FromSeconds(o.From));
             var opener = new RecordingUrlOpener(log);
-            var vatsim = new FixtureVatsimSource(Path.Combine(folder, "vatsim"), sim.Clock, history: o.VatsimHistory);
+            var vatsim = new FixtureNetwork(Path.Combine(folder, "vatsim"), sim.Clock, history: o.VatsimHistory);
             TimeSpan Elapsed() => sim.Clock.GetUtcNow() - fixture!.StartUtc;
             // The handled flight needs room for two countdowns before MSFS goes.
             var closing = new ClosingScript(Path.Combine(folder, "closing", (o.Pegasus == "handled" ? "handled" : "example") + ".jsonl"), Elapsed);
@@ -209,7 +212,7 @@ public sealed record Services(
             {
                 "gone" => "connected-no-plan.json",
                 "other" => "connected-other-plan.json",
-                "unreadable" => FixtureVatsimSource.NoFeed,
+                "unreadable" => FixtureNetwork.NoFeed,
                 _ => null,
             };
             // With a switch on, the script's line waits for wayPoint's own press or command.
@@ -227,13 +230,15 @@ public sealed record Services(
                 s => sessions.Seen(SignInSites.Airline, s));
             var invented = new FixtureLoopback(folder, Elapsed);
             var inventedPc = PluginPc.Invented(folder, plugin => tools.Running([plugin.Id])[plugin.Id]);
-            plugins = PluginRegistry.Start(WayPoint.Plugins.BuiltIn.All, log, HostParts(invented, inventedPc, PluginOutside.Nothing, standIns));
+            plugins = PluginRegistry.Start(WayPoint.Plugins.BuiltIn.All, log, HostParts(invented, inventedPc, PluginOutside.Nothing.With(SignInSites.Network, vatsim), standIns));
+            var invents = PluginNetwork.Of(plugins, sim.Clock);
+            var played = invents(SignInSites.Network);
             var listed = plugins.Programs;
             return new(sim,
                 new FixtureSimBriefSource(Path.Combine(folder, "simbrief"), () => opener.LastStaticId, airline: () => opener.LastWasAirline,
                     unmade: () => window.Making is { } id && opener.LastMadeStaticId != id, booked: () => opener.Booking,
                     bookedFlight: () => bookingPages.BookedFlight),
-                invented, new FixedProgramDetector(listed), tools, opener, settings, vatsim, new AskConnector(),
+                invented, new FixedProgramDetector(listed), tools, opener, settings, invents, new AskConnector(),
                 new FixtureAircraft(Path.Combine(folder, "packages")),
                 o.Pegasus == "example" ? new FixturePegasusLog(pegasus, Elapsed) : script, memory,
                 tools, new ScriptedToolCloser(closing),
@@ -246,11 +251,11 @@ public sealed record Services(
                 Fr24 = new FixtureFr24Source(Path.Combine(folder, "fr24")), AdsbLol = new FixtureAdsbLolSource(Path.Combine(folder, "adsblol")),
                 Jumpseat = new(host, clock, BookingPages, log, s => sessions.Seen(SignInSites.Airline, s)),
                 AirlineEvents = new WayPoint.Core.Events.AirlineEventsWindow(host, clock, BookingPages, log, sim.Clock.GetUtcNow, s => sessions.Seen(SignInSites.Airline, s)),
-                NetworkEvents = new WayPoint.Core.Events.FixtureEventsSource(Path.Combine(folder, "vatsim", "events.json"), sim.Clock.GetUtcNow),
+                NetworkEvents = played is null ? new NoNetwork() : played,
                 Places = WayPoint.Core.Events.AirportPlaces.WithFile(Path.Combine(folder, "vatsim", "places.json")),
                 Sky = new WayPoint.Core.Weather.ActiveSkyFile(Path.Combine(folder, "weather", "active-sky.txt"), sim.Clock.GetUtcNow),
                 RealWeather = new WayPoint.Core.Weather.FixtureRealWeather(Path.Combine(folder, "weather"), sim.Clock.GetUtcNow),
-                Front = new ScriptedAppFront(), History = vatsim, VatsimStarted = vatsim.Started, FakePage = page, Lists = lists, FakeBooking = bookingPages, Filing = filing, FakeFiling = filingPage, Client = vpilot,
+                Front = new ScriptedAppFront(), History = played is null ? new NoNetwork() : vatsim.PastOf(played), FakeNetwork = vatsim, NetworkStarted = vatsim.Started, FakePage = page, Lists = lists, FakeBooking = bookingPages, Filing = filing, FakeFiling = filingPage, Client = vpilot,
                 Apps = new(apps, apps, apps, apps, apps, apps, tools, TimeProvider.System),
             };
         }
@@ -259,7 +264,7 @@ public sealed record Services(
         var http = calls.Client(redirects: true);
         var finder = new ProgramFinder(new WindowsRegistry());
         var loopback = new LocalLoopback(LocalLoopback.ClientOf(calls));
-        var shell = new ShellUrlOpener(log);
+        var shell = new ShellUrlOpener(log) { Plugins = () => plugins };
         var real = pages ?? new WebViewPageHost(o.DataFolder, post, shell, localOnly: false, log);
         // Every page opened by wayPoint takes its turn here; only the gated host is handed to the windows.
         var gated = new OutsidePages(real, calls, TimeProvider.System);
@@ -272,7 +277,8 @@ public sealed record Services(
         var detector = new WindowsProgramDetector(plugins, finder, WindowsProgramDetector.Sim);
         string? PegasusLogs() => plugins.Find(Tools.Pegasus)?.Manifest?.Program is { } program ? finder.ReadFolder(program) : null;
         var checks = new SiteSessions(gated, TimeProvider.System, own.SignIn, log);
-        var network = new HttpVatsimSource(calls.Client(), version);
+        var networks = PluginNetwork.Of(plugins, TimeProvider.System);
+        var member = networks(SignInSites.Network);
         var elevated = new WindowsElevatedClose(o.Sim, log);
         var closer = new WindowsToolCloser(o.Sim, programs, ClosingRules.AnswerWait, TimeProvider.System, elevated);
         var starter = new WindowsToolStarter(o.Sim, programs, detector.Executable, new WindowsSimStart(o.Sim));
@@ -282,7 +288,7 @@ public sealed record Services(
             new SimLinkSource(new SimConnectLinkFactory(), () => new([.. plugins.Variables, .. ownProfiles.Variables]), TimeProvider.System, new SimLinkTiming(), log),
             new SimBriefHttpSource(http, version), loopback,
             detector, processes, shell, settings,
-            network, new AskConnector(),
+            networks, new AskConnector(),
             new CommunityAircraft(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
                 "Packages", WindowsSimStart.StorePackage, "LocalCache", "UserCfg.opt"), log),
             new PegasusLogFile(PegasusLogs, log), memory,
@@ -298,7 +304,7 @@ public sealed record Services(
             Plugins = plugins, OwnPages = own, Own = ownProfiles,
             Fr24 = new HttpFr24Source(calls.Client(), version, log: log),
             AdsbLol = new HttpAdsbLolSource(calls.Client(), version, log: log),
-            History = network,
+            History = member is null ? new NoNetwork() : member,
             Front = new WindowsAppFront(programs.ProcessName, starter),
             ClosingRound = elevated.NewRound,
             Apps = new(sources, sources, processes, starter, closer, new WindowsAppPicker(o.Sim, post), processes, TimeProvider.System),
@@ -308,7 +314,7 @@ public sealed record Services(
             Lists = new(gated, TimeProvider.System, site => site, log, session: s => checks.Seen(SignInSites.Airline, s)),
             Jumpseat = new(gated, TimeProvider.System, site => site, log, s => checks.Seen(SignInSites.Airline, s)),
             AirlineEvents = new(gated, TimeProvider.System, site => site, log, session: s => checks.Seen(SignInSites.Airline, s)),
-            NetworkEvents = network,
+            NetworkEvents = member is null ? new NoNetwork() : member,
             Sky = new WayPoint.Core.Weather.ActiveSkyFile(WayPoint.Core.Weather.ActiveSkyFile.Address, log: log),
             RealWeather = new WayPoint.Core.Weather.HttpRealWeather(calls.Client(), version),
             Outside = calls,

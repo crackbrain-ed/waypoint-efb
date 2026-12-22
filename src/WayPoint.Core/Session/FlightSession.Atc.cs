@@ -46,18 +46,19 @@ public sealed partial class FlightSession
     /// <summary>With each feed, and as often between them: the aircraft moves on.</summary>
     private void LookAtAtc(DateTimeOffset now)
     {
-        if (now - _atcLookedAt < VatsimPace.Round) return;
+        if (now - _atcLookedAt < NetworkPace.Round) return;
         _atcLookedAt = now;
         if (FlownOnNetwork is not { } flight || Network is not { } network || !network.Fresh(now)) return;
-        var sectors = Sectors.Shipped();
         var sample = LoadedSample(now);
         var times = FlightFigures.Times(flight.Stages);
-        var ahead = new AtcAhead(sectors, [.. network.Controllers.Select(sectors.Place).OfType<Station>()], Plan?.Picked,
+        var ahead = new AtcAhead(network.Atc, Plan?.Picked,
             sample?.Latitude, sample?.Longitude, sample?.GroundSpeedKt, times.TakeOff is null);
-        _atc = ahead.View;
+        // Without places the ATC ahead can't be told: the line says so, or is not there when the network never gives them.
+        _atc = network.Places == PlacesTold.Known ? ahead.View : null;
+        if (network.Places == PlacesTold.CantTell) return;
         // Away has its own alerts: a station is not told twice. Nobody went away when the connection ended by itself.
         if (OffNetworkAway && AwayOf(flight) is { Unasked: false }) _atcWatch = null;
-        else (_atcWatch ??= new(Alerts)).Look(ahead, times.OffBlocks is not null || (sample is not null && FlightPresence.InAir(sample)), network.FeedAt!.Value, now);
+        else (_atcWatch ??= new(Alerts)).Look(ahead, times.OffBlocks is not null || (sample is not null && FlightPresence.InAir(sample)), network.FeedAt!.Value, now, network.FreshFor);
     }
 
     /// <summary>On a time away, and not connected again: the plan may still be looked for after that.</summary>
@@ -65,10 +66,11 @@ public sealed partial class FlightSession
 
     /// <summary>Shown once the aircraft has moved.</summary>
     private AtcAheadView? AtcView(DateTimeOffset now) =>
-        FlownOnNetwork is not { Active: true } ? null : Network?.Fresh(now) == true && _atc is { } atc ? atc : AtcAheadView.Unread;
+        FlownOnNetwork is not { Active: true } ? null : Network is not { } network ? AtcAheadView.Unread(OnNetwork.Names.Network)
+            : network.Places == PlacesTold.NotGiven ? null : network.Fresh(now) && _atc is { } atc ? atc : AtcAheadView.Unread(OnNetwork.Names.Network);
 
     private StoredFlight? FlownOnNetwork =>
-        _flight is { Status: FlightStatus.Open, Start: { } start } flight && Tools.Online(start.Scenario) && Settings.Vatsim is not null ? flight : null;
+        _flight is { Status: FlightStatus.Open, Start: { } start } flight && Settings.MemberOn(Tools.NetworkOf(start.Scenario)) is not null ? flight : null;
 
     private static bool BeforeOffBlocks(StoredFlight flight) => flight.Stages.All(s => s.Stage is null or FlightStage.Prepare);
 
@@ -136,7 +138,7 @@ public sealed partial class FlightSession
     {
         if (_takenUp != flight.Id || _rowsUnread) return;
         _takenUp = null;
-        if (AwayOf(flight) is null && !HasLanded(flight) && flight.External.All(r => r.Kind != "vatsimDisconnected")
+        if (AwayOf(flight) is null && !HasLanded(flight) && !NetworkFlow.Ended(flight.External)
             && NetworkFlow.ConnectedAs(flight.External) is { } callsign && callsign.Equals(Plan?.Picked?.Callsign, StringComparison.OrdinalIgnoreCase)) _off.Assume();
     }
 

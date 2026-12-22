@@ -1,3 +1,4 @@
+using WayPoint.Core.Network;
 using WayPoint.Core.Plugins;
 using WayPoint.Core.Plugins.Contracts;
 using WayPoint.Core.Setup;
@@ -66,6 +67,21 @@ public sealed class FlightNetwork
             MayStepAway = plugins.FactsOf(network)?.StepAway == true,
         };
     }
+
+    /// <summary>What the flight's own rows are kept under, also when the network's plugin is not in use.</summary>
+    public static FlownNetwork Flown(PluginRegistry? plugins, string scenario)
+    {
+        var id = Tools.NetworkOf(scenario) ?? throw new ArgumentException("not flown on a network", nameof(scenario));
+        var network = plugins?.Find(id);
+        return new(id, network?.Name ?? ClientNames.Unknown.Network, NetworkPace.Of(network?.Manifest));
+    }
+
+    /// <summary>The network has a map, on which the pilot's own flight can be shown.</summary>
+    public bool HasMap => Network?.Plugin.Manifest is { LinkHosts.IsEmpty: false };
+
+    /// <summary>The pilot's own flight on the network's map; null when it gives none, or one that is not on a host it declared.</summary>
+    public Uri? MapLink(MemberId id) => Network is { Plugin.Manifest: { } manifest } network && network.Ask(n => n.MapLink(id.Value)).Is(out var link)
+        && PluginLink.Of(manifest, link) is { } own ? new(own) : null;
 
     /// <summary>A form every client takes; what else it refuses, it says itself.</summary>
     public static bool IsCallsign(string? text) => text is { Length: >= 2 and <= 20 } && text.All(c => c is >= 'A' and <= 'Z' or >= '0' and <= '9' or '_' or '-');

@@ -5,7 +5,7 @@ namespace WayPoint.Tests;
 
 public sealed class VatsimPaceTests
 {
-    private readonly VatsimPace _pace = new();
+    private readonly NetworkPace _pace = new();
 
     private bool Round(double at, bool refused = false)
     {
