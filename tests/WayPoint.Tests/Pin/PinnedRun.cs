@@ -1,0 +1,360 @@
+using System.Net.Http.Json;
+using System.Text.Json;
+using System.Text.Json.Nodes;
+using Microsoft.AspNetCore.Builder;
+using Microsoft.AspNetCore.Hosting.Server;
+using Microsoft.AspNetCore.Hosting.Server.Features;
+using Microsoft.AspNetCore.Routing;
+using Microsoft.Extensions.DependencyInjection;
+using WayPoint.App;
+using WayPoint.Core.Airports;
+using WayPoint.Core.Apps;
+using WayPoint.Core.Closing;
+using WayPoint.Core.Lock;
+using WayPoint.Core.Network;
+using WayPoint.Core.Outside;
+using WayPoint.Core.Pegasus;
+using WayPoint.Core.Plans;
+using WayPoint.Core.RealWorld;
+using WayPoint.Core.Recording;
+using WayPoint.Core.Reset;
+using WayPoint.Core.Session;
+using WayPoint.Core.Setup;
+using WayPoint.Core.Sim;
+using WayPoint.Core.Stages;
+using WayPoint.Core.Starting;
+using WayPoint.Core.Updates;
+using WayPoint.Core.Weather;
+
+namespace WayPoint.Tests;
+
+/// <summary>
+/// The program put together as <c>Program</c> does, with its real HTTP clients on <see cref="PinnedWeb"/> and one clock for
+/// everything: the example flight's, moved by hand. What the program does by itself every second it does here once per second
+/// of the flight and at no other time, so two runs say the same.
+/// </summary>
+internal sealed class PinnedRun : IAsyncDisposable
+{
+    public const string Site = "airline.example", Pilot = "example-pilot", Options = "--marker-options";
+
+    private readonly TempFolder _folder = new();
+    private readonly PumpedSource _source = new();
+    private readonly SessionWorker _worker;
+    private readonly SnapshotHub _hub = new();
+    private readonly FlightStore _store;
+    private readonly WebApplication _web;
+    private readonly RealWorldService _real;
+    private readonly HistoryService _history;
+    private readonly BackupService _backups;
+    private readonly Updater _updater;
+    private readonly PhoneListener _phone;
+    private readonly WorkerPlans _plans;
+    private HttpClient _http = null!;
+
+    private ManualClock Clock => _source.Hand;
+    public PinnedWeb Outside { get; }
+    public PinnedTools Programs { get; } = new();
+    public FixedApps Pc { get; } = new();
+    public string DataFolder { get; }
+    /// <summary>What the program wrote in its log, for a test that fails.</summary>
+    public System.Collections.Concurrent.ConcurrentQueue<string> Log { get; } = new();
+
+    /// <summary>All five scenarios, all tools and every account; what wayPoint does in its own windows is the pilot's.</summary>
+    public static SetupSettings Everything => Plans.Off with
+    {
+        Stored = true, Scenarios = Tools.Scenarios,
+        Tools = Tools.Programs.ToDictionary(Tools.Id, _ => true),
+        SimBrief = SimBriefIdentity.Parse(Pilot), Vatsim = VatsimId.Parse(PinnedWeb.Member), Airline = AirlineSite.Parse(Site),
+        StartTools = true, CloseTools = true, FileForMe = false, ConnectForMe = false, BackUp = false,
+    };
+
+    private PinnedRun(SetupSettings? settings, MemoryKeys keys)
+    {
+        var fixture = Support.Example();
+        Clock.Advance(fixture.StartUtc - Clock.GetUtcNow());
+        Outside = new(Clock);
+        void Note(string line) => Log.Enqueue(line);
+        var options = new AppOptions { Port = 0, Sim = SimSourceKind.Replay, Fixture = Support.ExamplePath, Data = _folder.Path };
+        DataFolder = options.DataFolder;
+        var services = Services.Build(options, fixture, Note, _source, pages: new ScriptedPages(), filingClock: Clock, listsClock: Clock, windowsClock: Clock);
+        if (settings is not null) services.Settings.Save(settings);
+        _store = FlightStore.Open(_folder.Db);
+
+        const string version = "0.0.0";
+        var calls = new OutsideCalls(null, Clock, Note);
+        var http = Outside.Client(calls);
+        var vatsim = new HttpVatsimSource(http, version, Clock);
+        var airports = AirportDirectory.Shipped();
+        var reader = new PlanReader(new SimBriefHttpSource(http, version), Note)
+        {
+            Seen = plan =>
+            {
+                airports.Learn(plan.Origin.Icao, plan.Origin.Name);
+                airports.Learn(plan.Destination.Icao, plan.Destination.Name);
+            },
+        };
+        var setup = new SetupService(services.Settings, reader, services.Detector, Clock) { Wallpapers = new WallpaperStore(DataFolder, Note) };
+        var session = new FlightSession(new FlightRecorder(_store, Note), new StageRules(), new SessionRules(), _source.Kind, () => setup.Settings, Note,
+            new ReportKeeperFile(DataFolder, Note), Clock) { Directory = airports };
+        Programs.Apps = Pc;
+        var apps = new AppsService(new(Pc, Pc, Pc, Programs, Programs, Pc, Programs, Clock), setup, services.Detector, Note);
+        _worker = new(session, _source, _hub, Note, _plans = new(reader, new OnTurn(services.Any2Gsx), new OnTurn(Programs), services.Opener, setup)
+        {
+            Vatsim = vatsim, Sky = services.Sky, RealWeather = new HttpRealWeather(http, version, Clock), Connector = services.Connector,
+            Installed = services.Installed, Aircraft = services.Aircraft, Profiles = services.Profiles, Airframes = services.Airframes,
+            AirlineAirport = services.AirlineAirport, Jumpseat = services.Jumpseat, JumpseatPress = services.JumpseatPress, Outside = calls,
+            Pegasus = services.Pegasus, HandOver = services.HandOver, Booking = services.Booking, Sessions = services.Sessions, Lists = services.Lists,
+            Events = services.AirlineEvents, Filing = services.Filing, VPilot = new(services.VPilot, Clock), Clock = Clock, BookedWait = TimeSpan.Zero,
+            Closing = new(Programs, Programs, services.Detector.Executable, services.PegasusReport, Clock),
+            Starting = new(Programs, Programs, Clock),
+            Apps = apps, Front = services.Front,
+        });
+
+        var realStore = new WorkerRealStore(_worker, Clock);
+        var realCalls = new RealWorldCalls(services.Fr24, new HttpAdsbLolSource(http, version, Clock, Note), keys, realStore,
+            () => setup.Settings.Fr24Ceiling, Clock, Note);
+        _real = new(realCalls, new TwinFinder(realCalls, realStore, Clock), realStore, _worker, setup, keys, Clock, Note);
+        (setup.RealWorld, _worker.RealWorld) = (_real.View, _real);
+        _history = new(vatsim, _worker, setup, Clock, Note);
+        _worker.Backups = _backups = new(new StoreBackup(_folder.Db, Clock, _ => null, Note), _worker, _hub, setup, _ => { }, Note);
+        var pin = new PinLock(new InMemoryPinStore(), Clock, () => OpenAsks.Count(_hub.Latest), messages: () => OpenAsks.Messages(_hub.Latest));
+        _worker.ScreenSeen = () => true;
+        _phone = new(_ => throw new InvalidOperationException("No phone here."), Note);
+        _updater = new(new NoUpdate(), null, new(new(1, 0, 0), 0), () => false, Clock, Note);
+        _web = WebServer.Build(options, new WebServer.WebParts(_worker, _hub, TimeSpan.FromSeconds(1), "none", pin, setup, apps, _history,
+            new PhoneAccess(_phone, setup, pin, new FakeHomeNetwork(), new FakeFirewall(), () => 0, @"C:\Example\WayPoint.App.exe", Note), _real)
+        {
+            Events = new(new(services.NetworkEvents!, Clock, null), vatsim, services.Places, _worker, Clock.GetUtcNow, Clock, Note, calls),
+            Airports = airports, Backups = _backups, Updates = (_updater, () => { }), Report = new("0.0.0", true, new([], false), () => ""),
+            Reset = new(new FolderReset(DataFolder), new NoPlace(), () => _hub.Latest.Flight is not null, () => { }, Note),
+        });
+    }
+
+    public static async Task<PinnedRun> Start(SetupSettings? settings, MemoryKeys? keys = null)
+    {
+        var run = new PinnedRun(settings, keys ?? new(null));
+        await run._web.StartAsync();
+        run.StartWorker();
+        run._http = new() { BaseAddress = new(run._web.Services.GetRequiredService<IServer>().Features.Get<IServerAddressesFeature>()!.Addresses.Single()) };
+        // One scan of the installed aircraft, made at the start.
+        await run._worker.Command((_, _) => true);
+        return run;
+    }
+
+    /// <summary>
+    /// Without the loops that look every second of the PC's own clock: each is started only for a part that is there, and
+    /// <see cref="Second"/> takes their turns. The one loop left, of the running programs, finds <see cref="OnTurn"/> closed.
+    /// </summary>
+    private void StartWorker()
+    {
+        string[] looped = [nameof(WorkerPlans.Vatsim), nameof(WorkerPlans.Sky), nameof(WorkerPlans.RealWeather), nameof(WorkerPlans.Closing),
+            nameof(WorkerPlans.Starting), nameof(WorkerPlans.VPilot), nameof(WorkerPlans.Apps)];
+        var parts = looped.Select(name => typeof(WorkerPlans).GetProperty(name)!).Select(p => (Property: p, Part: p.GetValue(_plans))).ToList();
+        foreach (var (property, _) in parts) property.SetValue(_plans, null);
+        _worker.Start();
+        foreach (var (property, part) in parts) property.SetValue(_plans, part);
+    }
+
+    public async Task<JsonNode> Get(string path) => JsonNode.Parse(await _http.GetStringAsync(path))!;
+
+    public async Task<JsonNode> State()
+    {
+        await _worker.Command((_, _) => true);
+        return await Get("/api/state");
+    }
+
+    public async Task<JsonNode> Post(string path, object? body = null)
+    {
+        using var answer = await _http.PostAsync(path, JsonContent.Create(body ?? new { }));
+        var text = await answer.Content.ReadAsStringAsync();
+        Assert.True(answer.IsSuccessStatusCode, $"{path}: {text}");
+        return JsonNode.Parse(text)!;
+    }
+
+    /// <summary>A setup step as a page sends it: with the version of the setup it has just read.</summary>
+    public async Task<JsonNode> Setup(string step, object body)
+    {
+        var sent = JsonSerializer.SerializeToNode(body)!;
+        sent["version"] = (await Get("/api/setup"))["version"]!.GetValue<string>();
+        return await Post($"/api/setup/{step}", sent);
+    }
+
+    /// <summary>One app wayPoint knows, before the sim, and one the pilot adds, once it runs, with start options and closed again.</summary>
+    public async Task AddApps()
+    {
+        await Post("/api/setup/apps/scan");
+        await Setup("apps/app", new { id = "volanta", on = true, moment = "beforeSim" });
+        var added = (await Get("/api/apps/choices?from=installed"))["apps"]!.AsArray().Single(a => a!["name"]!.GetValue<string>() == "Example Tool")!["id"]!.GetValue<string>();
+        await Setup("apps/app", new { id = added, on = true, moment = "simRuns", close = true, options = Options });
+    }
+
+    /// <summary>Waits while the flight's time stands still, so when it comes within this wait makes no difference.</summary>
+    public async Task<JsonNode> Until(Func<JsonNode, bool> done, string what)
+    {
+        var until = DateTime.UtcNow.AddSeconds(60);
+        while (true)
+        {
+            var state = await State();
+            if (done(state)) return state;
+            Assert.True(DateTime.UtcNow < until, $"{what} never came: {state["flight"]?.ToJsonString()}\n{string.Join("\n", Log)}");
+            await Task.Delay(10);
+        }
+    }
+
+    /// <summary>Every signal up to and with the sample of <paramref name="at"/>, or one second without the sim.</summary>
+    public async Task Feed(IEnumerable<SimSignal> signals, DateTimeOffset at)
+    {
+        Clock.Advance(at - Clock.GetUtcNow());
+        var sink = await _source.Sink;
+        var sampled = false;
+        foreach (var signal in signals)
+        {
+            sink.TryWrite(signal);
+            sampled |= signal is SimSampled;
+        }
+        // The state is made after each piece of work: a sample that is in, is in it.
+        for (var tries = 0; sampled && !(_hub.Latest.Sim.LastSampleAt >= at); await Task.Yield())
+            Assert.True(++tries < 5_000_000, $"The sample of {at:o} never arrived.");
+    }
+
+    /// <summary>SimConnect accepts wayPoint, now.</summary>
+    public Task Connect() => Feed([new SimConnected(Clock.GetUtcNow(), "Example sim")], Clock.GetUtcNow());
+
+    /// <summary>The turns of one second of the flight, one after the other.</summary>
+    public async Task Second(int second)
+    {
+        await _worker.Command((s, now) => { s.Tick(now); return true; });
+        using (OnTurn.Open()) await _worker.PollLocalAsync(second % 5 == 0);
+        await _worker.PollNetworkAsync();
+        if (second % 15 == 0) await _worker.PollRealWeatherAsync();
+        if (second % 30 == 0) await _worker.PollSkyAsync();
+        await _worker.PollStartingAsync();
+        await _worker.StartsAnswered();
+        await _worker.PollAppsAsync();
+        await _worker.AppsAnswered();
+        await _worker.PollVPilotAsync();
+        await _worker.PollClosingAsync();
+        await _worker.ClosingAnswered();
+        await _worker.Command((_, _) => true);
+    }
+
+    /// <summary>Seconds in which the sim says nothing.</summary>
+    public async Task Pass(int seconds, Func<Task>? each = null)
+    {
+        for (var i = 0; i < seconds; i++)
+        {
+            await Feed([], Clock.GetUtcNow().AddSeconds(1));
+            await Second((int)(Clock.GetUtcNow() - Support.Example().StartUtc).TotalSeconds);
+            if (each is not null) await each();
+        }
+    }
+
+    public IEnumerable<RouteEndpoint> Routes() => _web.Services.GetRequiredService<EndpointDataSource>().Endpoints.OfType<RouteEndpoint>();
+
+    public async ValueTask DisposeAsync()
+    {
+        _http.Dispose();
+        await _updater.DisposeAsync();
+        await _history.DisposeAsync();
+        await _real.DisposeAsync();
+        await _backups.DisposeAsync();
+        await _worker.DisposeAsync();
+        await _phone.DisposeAsync();
+        await _web.DisposeAsync();
+        _store.Dispose();
+        _folder.Dispose();
+        Assert.False(Directory.Exists(_folder.Path), "The run's folder is still there.");
+    }
+
+    private sealed class NoPlace : IResetCopyPlace
+    {
+        public Task<string?> PickAsync() => Task.FromResult<string?>(null);
+    }
+}
+
+/// <summary>The programs of an invented PC: they start and close when asked, and what was asked is kept in order.</summary>
+internal sealed class PinnedTools : IProgramWatch, IToolStarter, IToolCloser, IAppStarter, IAppCloser
+{
+    private readonly object _gate = new();
+    private readonly HashSet<ToolId> _running = [];
+    private readonly List<string> _started = [], _closed = [];
+
+    public FixedApps Apps { private get; set; } = null!;
+    /// <summary>The program that stays open when it is asked to close.</summary>
+    public ToolId? Stays { get; set; }
+
+    public IReadOnlyList<string> Started { get { lock (_gate) return _started.ToList(); } }
+    /// <summary>By name: all are asked at once, so their order says nothing.</summary>
+    public IReadOnlyList<string> Closed { get { lock (_gate) return _closed.Order(StringComparer.Ordinal).ToList(); } }
+
+    public void Runs(ToolId tool, bool running)
+    {
+        lock (_gate) if (running) _running.Add(tool); else _running.Remove(tool);
+    }
+
+    public IReadOnlyDictionary<ToolId, bool?> Running(IEnumerable<ToolId> tools)
+    {
+        lock (_gate) return tools.ToDictionary(t => t, t => (bool?)_running.Contains(t));
+    }
+
+    public Task<StartResult> StartAsync(ToolId tool, CancellationToken ct)
+    {
+        lock (_gate) (_, _) = (_running.Add(tool), Add(_started, Tools.Id(tool)));
+        return Task.FromResult(StartResult.Started);
+    }
+
+    public Task<AppStarted> StartAsync(string path, string options, CancellationToken ct)
+    {
+        lock (_gate) Add(_started, Path.GetFileName(path));
+        return Apps.StartAsync(path, options, ct);
+    }
+
+    public Task<ToolClosed> CloseAsync(ToolId tool, string? executable, CancellationToken ct)
+    {
+        lock (_gate)
+        {
+            Add(_closed, $"{Tools.Id(tool)} {executable}");
+            if (tool == Stays) return Task.FromResult(new ToolClosed(CloseResult.LeftOpen, LeftOpen.StillOpen));
+            _running.Remove(tool);
+            return Task.FromResult(new ToolClosed(CloseResult.Closed));
+        }
+    }
+
+    public Task<ToolClosed> CloseAsync(AppRun run, CancellationToken ct)
+    {
+        lock (_gate) Add(_closed, Path.GetFileName(run.Path));
+        return ((IAppCloser)Apps).CloseAsync(run, ct);
+    }
+
+    private static bool Add(List<string> list, string what) { list.Add(what); return true; }
+}
+
+/// <summary>A source that answers in the flight's own turns alone; the look of the PC's clock finds it closed and changes nothing.</summary>
+internal sealed class OnTurn(object of) : IAny2GsxStatus, IProgramWatch
+{
+    private static readonly AsyncLocal<bool> Now = new();
+
+    public static IDisposable Open()
+    {
+        Now.Value = true;
+        return new Closing();
+    }
+
+    private sealed class Closing : IDisposable
+    {
+        public void Dispose() => Now.Value = false;
+    }
+
+    private T Part<T>() => Now.Value ? (T)of : throw new InvalidOperationException("Not on the flight's turn.");
+
+    public Task<Any2GsxRead> ReadAsync(int port, CancellationToken ct) => Part<IAny2GsxStatus>().ReadAsync(port, ct);
+    public IReadOnlyDictionary<ToolId, bool?> Running(IEnumerable<ToolId> tools) => Part<IProgramWatch>().Running(tools);
+}
+
+internal sealed class NoUpdate : IUpdateSource
+{
+    public bool Installed => false;
+    public Task<string?> FindAsync(CancellationToken ct) => Task.FromResult<string?>(null);
+    public Task DownloadAsync(CancellationToken ct) => Task.CompletedTask;
+    public void Apply() { }
+}

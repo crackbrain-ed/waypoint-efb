@@ -1,0 +1,53 @@
+[
+  {
+    "site": "SimBrief",
+    "title": "Sign in to SimBrief · wayPoint",
+    "start": "https://dispatch.simbrief.com/options/custom",
+    "pages": {
+      "https://dispatch.simbrief.com/": "Load",
+      "https://www.simbrief.com/": "Load",
+      "https://identity.api.navigraph.com/": "Load",
+      "https://airline.example/": "Browser",
+      "https://vamsys.io/": "Browser",
+      "https://my.vatsim.net/": "Browser",
+      "https://auth.vatsim.net/": "Browser",
+      "https://example.com/": "Browser",
+      "http://my.vatsim.net/": "Refuse",
+      "https://my.vatsim.net.example.com/": "Browser"
+    }
+  },
+  {
+    "site": "Vamsys",
+    "title": "Sign in to vAMSYS · wayPoint",
+    "start": "https://airline.example/phoenix/flight-center/routes",
+    "pages": {
+      "https://dispatch.simbrief.com/": "Browser",
+      "https://www.simbrief.com/": "Browser",
+      "https://identity.api.navigraph.com/": "Browser",
+      "https://airline.example/": "Load",
+      "https://vamsys.io/": "Load",
+      "https://my.vatsim.net/": "Browser",
+      "https://auth.vatsim.net/": "Browser",
+      "https://example.com/": "Browser",
+      "http://my.vatsim.net/": "Refuse",
+      "https://my.vatsim.net.example.com/": "Browser"
+    }
+  },
+  {
+    "site": "Vatsim",
+    "title": "Sign in to VATSIM · wayPoint",
+    "start": "https://my.vatsim.net/pilots/flightplan",
+    "pages": {
+      "https://dispatch.simbrief.com/": "Browser",
+      "https://www.simbrief.com/": "Browser",
+      "https://identity.api.navigraph.com/": "Browser",
+      "https://airline.example/": "Browser",
+      "https://vamsys.io/": "Browser",
+      "https://my.vatsim.net/": "Load",
+      "https://auth.vatsim.net/": "Load",
+      "https://example.com/": "Browser",
+      "http://my.vatsim.net/": "Refuse",
+      "https://my.vatsim.net.example.com/": "Refuse"
+    }
+  }
+]

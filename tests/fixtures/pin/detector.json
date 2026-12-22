@@ -1,0 +1,51 @@
+{
+  "Candidates": [
+    ".exe",
+    "registry: CurrentUser",
+    "Software\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\vPilot",
+    "DisplayIcon",
+    "registry: CurrentUser",
+    "Software\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\vAMSYS-Pegasus",
+    "DisplayIcon",
+    "registry: CurrentUser",
+    "Software\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\vAMSYS-Pegasus",
+    "InstallLocation",
+    "current",
+    "couatl64",
+    "folder: ApplicationData",
+    "Any2GSX",
+    "bin",
+    "Active Sky FS",
+    "FSDreamTeam Universal Installer"
+  ],
+  "Detect": [
+    "registry: LocalMachine",
+    "SOFTWARE\\WOW6432Node\\Fsdreamteam\\GSX Pro",
+    "folder: ApplicationData",
+    "Any2GSX",
+    "Microsoft Store",
+    "Steam",
+    "starts with the sim",
+    "Active Sky FS",
+    "registry: CurrentUser",
+    "Software\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\vPilot",
+    "registry: CurrentUser",
+    "Software\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\vAMSYS-Pegasus"
+  ],
+  "Installed": ["DisplayName","registry: LocalMachine"],
+  "PegasusLogs": [
+    "registry: CurrentUser",
+    "Software\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\vAMSYS-Pegasus",
+    "registry: CurrentUser",
+    "Software\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\vAMSYS-Pegasus",
+    "InstallLocation",
+    "\\\\",
+    "Logs",
+    "folder: LocalApplicationData",
+    "vAMSYS-Pegasus",
+    "Logs"
+  ],
+  "Record": ["DisplayName","DisplayIcon","InstallLocation","registry: LocalMachine"],
+  "Sim": ["registry: CurrentUser","Software\\Valve\\Steam\\Apps\\2537590","Installed","folder: LocalApplicationData","Packages","Microsoft.Limitless*"],
+  "lists": ["SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Uninstall","SOFTWARE\\WOW6432Node\\Microsoft\\Windows\\CurrentVersion\\Uninstall"]
+}
