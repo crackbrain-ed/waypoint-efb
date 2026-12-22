@@ -28,13 +28,14 @@ public sealed class VPilotHostTests
         public ScriptedVPilot VPilot => Host.VPilot;
 
         public static async Task<Run> Start(bool on = true, bool watched = true, TempFolder? folder = null,
-            Func<TempFolder, WayPoint.Core.Recording.IFlightStore>? store = null, StartingParts? starting = null)
+            Func<TempFolder, WayPoint.Core.Recording.IFlightStore>? store = null, StartingParts? starting = null,
+            WayPoint.Core.Plugins.PluginRegistry? plugins = null, IClientLink? client = null, TimeProvider? rounds = null)
         {
             var source = new PumpedSource();
             source.Hand.Advance(Example().StartUtc - source.Hand.GetUtcNow());
             var vatsim = new ScriptedVatsim(source.Hand);
             var countdown = new ManualClock();
-            var host = await Host.Start(source, vatsim: vatsim, folder: folder, vpilotClock: countdown, store: store, starting: starting);
+            var host = await Host.Start(source, vatsim: vatsim, folder: folder, vpilotClock: countdown, store: store, starting: starting, plugins: plugins, client: client, rounds: rounds);
             Run run = new() { Host = host, Source = source, Vatsim = vatsim, Sink = await source.Sink };
             run._clock = countdown;
             await VatsimRouteTests.SetUp(host);
@@ -522,7 +523,7 @@ public sealed class VPilotHostTests
     }
 
     /// <summary>On the stand, with vPilot connected under this callsign and the countdown not begun.</summary>
-    private static async Task<Run> Landed(string callsign = "XAMPLE1", Func<TempFolder, WayPoint.Core.Recording.IFlightStore>? store = null)
+    internal static async Task<Run> Landed(string callsign = "XAMPLE1", Func<TempFolder, WayPoint.Core.Recording.IFlightStore>? store = null)
     {
         // Nobody looks, so no countdown runs.
         var run = await Run.Start(watched: false, store: store);

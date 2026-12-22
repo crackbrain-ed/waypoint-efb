@@ -536,13 +536,13 @@ public sealed class WiringTests : IDisposable
         async Task<NetworkPilot?> Pilot() => (await Feed() as VatsimRead<NetworkFeed>.Got)?.Value.Pilots.FirstOrDefault(p => p.Cid == "9000001");
 
         var ask = new VPilotCommand(true, "XAMPLE1", "XTWN");
-        await s.Client.SendAsync(ask, null, default);
+        await s.Client.SendAsync(ask, null, () => true, default);
         await VPilotHostTests.Until(() => Task.FromResult(s.Client.State is VPilotState.Connected));
         Assert.Equal("XAAAB XAAAC XAAAD XAAAE", (await Pilot())?.Plan?.Route);
         source.Hand.Advance(TimeSpan.FromSeconds(60));
         Assert.IsType<VPilotState.Disconnected>(s.Client.State);
         Assert.Null(await Pilot());
-        await s.Client.SendAsync(ask, null, default);
+        await s.Client.SendAsync(ask, null, () => true, default);
         await VPilotHostTests.Until(() => Task.FromResult(s.Client.State is VPilotState.Connected));
         Assert.Equal(read, await Feed() is VatsimRead<NetworkFeed>.Got);
         if (read) Assert.Equal(route, (await Pilot())!.Plan?.Route);

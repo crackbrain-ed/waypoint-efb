@@ -15,6 +15,9 @@ public sealed record ClientNames(string Client, string Network)
 
     public string NoEventLine => $"{Client} did not say it connected: look in {Client}.";
 
+    /// <summary>The connect is the pilot's again, and the client was not asked.</summary>
+    public string StoppedLine => $"Stopped. Connect in {Client} with this callsign and type.";
+
     /// <summary>Why a connect did not happen, by the client's answer.</summary>
     public string AnswerLine(ClientAnswer answer) => answer switch
     {

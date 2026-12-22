@@ -52,9 +52,9 @@ public sealed class ScriptedClient(TimeSpan? after = null) : IClientLink
         if (Speaks >= 2) Said(message);
     }
 
-    public Task<ClientAnswer> SendAsync(ClientCommand command, FlightRoles? flight, CancellationToken ct)
+    public Task<ClientAnswer> SendAsync(ClientCommand command, FlightRoles? flight, Func<bool> goesOut, CancellationToken ct)
     {
-        if (!Allowed(command.Connect ? Capability.Connect : Capability.Disconnect)) return Task.FromResult(ClientAnswer.NoAnswer);
+        if (!Allowed(command.Connect ? Capability.Connect : Capability.Disconnect) || !goesOut()) return Task.FromResult(ClientAnswer.NoAnswer);
         lock (_gate) _sent.Add(command);
         if (Answer == ClientAnswer.Taken && !Silent)
             _ = Task.Delay(_after, CancellationToken.None).ContinueWith(_ => Say(command.Connect

@@ -560,7 +560,11 @@ public sealed partial class SessionWorker : IAsyncDisposable, ISessionCommands
             finally
             {
                 try { EndWindows(); }
-                finally { EndFiling(); }
+                finally
+                {
+                    try { EndFiling(); }
+                    finally { EndSending(); }
+                }
             }
         }
     }
@@ -804,14 +808,21 @@ public sealed partial class SessionWorker : IAsyncDisposable, ISessionCommands
             Reads();
             ReleaseHeld(s, now);
             SeeApps();
+            EndSending();
             return (result, s.Snapshot(now));
-        });
+        }, (s, now, answer) => (answer.Item1, s.Snapshot(now)));
 
     /// <summary>
     /// Runs on the session's own channel, in order with the sim's signals. What it no longer wants is ended before it
     /// answers: a pilot who is told "yes" must not see the press come after it.
     /// </summary>
-    public Task<T> Command<T>(Func<FlightSession, DateTimeOffset, T> run)
+    public Task<T> Command<T>(Func<FlightSession, DateTimeOffset, T> run) => Command(run, null);
+
+    /// <param name="later">
+    /// For what a pilot pressed: a command to the client that is no longer wanted and can't be taken back is waited for, and this
+    /// is the answer then. Null for work that does not wait.
+    /// </param>
+    private Task<T> Command<T>(Func<FlightSession, DateTimeOffset, T> run, Func<FlightSession, DateTimeOffset, T, T>? later)
     {
         var done = new TaskCompletionSource<T>(TaskCreationOptions.RunContinuationsAsynchronously);
         var queued = _work.Writer.TryWrite((s, now) =>
@@ -824,7 +835,8 @@ public sealed partial class SessionWorker : IAsyncDisposable, ISessionCommands
                 finally { EndUnwanted(); }
             }
             catch (Exception e) { done.SetException(e); throw; }
-            done.SetResult(result);
+            if (later is not null && _sending is { Unwanted: true, Over.Task: { IsCompleted: false } over }) _ = AnswerAfter(over, result, later, done);
+            else done.SetResult(result);
         });
         if (!queued) done.SetCanceled();
         return done.Task;
@@ -836,7 +848,7 @@ public sealed partial class SessionWorker : IAsyncDisposable, ISessionCommands
     /// </summary>
     public async Task SettingAppliedAsync()
     {
-        try { await Command((_, _) => true); }
+        try { await Command((_, _) => true, (_, _, applied) => applied); }
         // Stopping: nothing is pressed any more.
         catch (OperationCanceledException) { }
     }

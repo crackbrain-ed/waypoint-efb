@@ -29,6 +29,63 @@ public sealed partial class SessionWorker
     /// <summary>How often the plugin's file is looked at.</summary>
     private static readonly TimeSpan InstallPace = TimeSpan.FromSeconds(5);
 
+    /// <summary>The command under way to the client, from the flight's last yes to its answer. Used on the session's channel only.</summary>
+    private Sending? _sending;
+
+    /// <summary>One command from its decision on. Taking it back and its going out exclude each other.</summary>
+    /// <param name="plan">What it was decided on.</param>
+    private sealed class Sending(string flightId, ClientCommand command, (string? Id, string? Callsign, string? Type) plan)
+    {
+        public string FlightId => flightId;
+        public ClientCommand Command => command;
+        public (string? Id, string? Callsign, string? Type) Plan => plan;
+        private const int Out = 1, Back = 2;
+        private int _at;
+        /// <summary>No longer wanted, and it can't be taken back: who said so is answered once it is over.</summary>
+        public bool Unwanted { get; set; }
+        /// <summary>Cancelled when it was taken back: what still runs of it is not waited for.</summary>
+        public CancellationTokenSource TakenBack { get; } = new();
+        /// <summary>Its answer is in, or none comes.</summary>
+        public TaskCompletionSource Over { get; } = new(TaskCreationOptions.RunContinuationsAsynchronously);
+        /// <summary>Asked right before it is written: from true on it can't be taken back.</summary>
+        public bool GoesOut() => Interlocked.CompareExchange(ref _at, Out, 0) == 0;
+        /// <summary>False when it went out already.</summary>
+        public bool TakeBack() => Interlocked.CompareExchange(ref _at, Back, 0) != Out;
+    }
+
+    /// <summary>
+    /// Before a command answers and after each work item: a connect no longer wanted is taken back before it goes out. A
+    /// disconnect is not, as it may be the pilot's own press: it goes out, and the answer comes after it.
+    /// </summary>
+    private void EndSending()
+    {
+        if (_sending is not { Unwanted: false } sending || _session.StillWants(sending.FlightId, sending.Command.Connect, sending.Plan)) return;
+        if (sending.Command.Connect && sending.TakeBack())
+        {
+            _sending = null;
+            // What waits for it goes on elsewhere, not here on the channel.
+            _ = sending.TakenBack.CancelAsync();
+            _log?.Invoke("The connect was taken back before it was sent.");
+            _session.NotSent(sending.FlightId, true, _source.Clock.GetUtcNow());
+        }
+        else sending.Unwanted = true;
+    }
+
+    /// <summary>Off the channel, and never longer than a command may take.</summary>
+    private async Task AnswerAfter<T>(Task over, T answer, Func<FlightSession, DateTimeOffset, T, T> later, TaskCompletionSource<T> done)
+    {
+        try
+        {
+            try { await over.WaitAsync(ClientHandling.AnswerLimit); }
+            catch (TimeoutException) { }
+            var now = answer;
+            answer = await Command((s, at) => later(s, at, now));
+        }
+        // Stopping: the answer is the one there was.
+        catch (Exception) { }
+        finally { done.SetResult(answer); }
+    }
+
     private async Task PollToConnect()
     {
         using var timer = new PeriodicTimer(TimeSpan.FromSeconds(1));
@@ -74,29 +131,41 @@ public sealed partial class SessionWorker
         {
             // The pipe is there only while the switch is on.
             parts.Link.Listen(s.ConnectsForMe);
-            return s.ClientTurn(now, parts.Clock.GetElapsedTime(_clientFrom), ScreenSeen(), parts.Link.State);
+            return s.ClientTurn(now, parts.Clock.GetElapsedTime(_clientFrom), ScreenSeen(), parts.Link.State) is var (flightId, command)
+                ? new Sending(flightId, command, s.PlanNow) : null;
         });
-        if (due is var (flightId, command)) await SendToClient(parts, flightId, command);
+        if (due is null) return;
+        try { await SendToClient(parts, due); }
+        finally { due.Over.TrySetResult(); }
     }
 
-    private async Task SendToClient(ClientParts parts, string flightId, ClientCommand command)
+    private async Task SendToClient(ClientParts parts, Sending sending)
     {
-        // The tick or the switch may have gone since it was decided.
+        var (flightId, command) = (sending.FlightId, sending.Command);
+        // The tick, the switch, the flight or its plan may have gone since it was decided.
         FlightRoles? flight = null;
         if (!await Command((s, now) =>
         {
             flight = s.RolesOf(flightId);
-            return s.StillSends(flightId, command.Connect, now);
+            if (!s.StillSends(flightId, command.Connect, sending.Plan, now)) return false;
+            _sending = sending;
+            return true;
         })) return;
         var name = command.Connect ? "connect" : "disconnect";
         _log?.Invoke($"Asking {parts.Name} to {name}.");
-        using var limit = CancellationTokenSource.CreateLinkedTokenSource(_stop.Token);
+        using var limit = CancellationTokenSource.CreateLinkedTokenSource(_stop.Token, sending.TakenBack.Token);
         limit.CancelAfter(ClientHandling.AnswerLimit);
-        var answer = await parts.Link.SendAsync(command, flight, limit.Token);
+        ClientAnswer answer;
+        try { answer = await parts.Link.SendAsync(command, flight, sending.GoesOut, limit.Token); }
+        // Whatever of it still runs sends nothing from here on.
+        finally { sending.TakeBack(); }
         if (_stop.IsCancellationRequested) return;
-        _log?.Invoke($"{parts.Name}: {answer}");
         await Command((s, _) =>
         {
+            // Taken back: nobody was asked, so there is no answer.
+            if (_sending != sending) return true;
+            _sending = null;
+            _log?.Invoke($"{parts.Name}: {answer}");
             s.ClientAnswered(flightId, command.Connect, answer);
             return true;
         });
@@ -123,8 +192,14 @@ public sealed partial class SessionWorker
         try
         {
             await _clientTurn.WaitAsync(_stop.Token);
-            try { await SendToClient(parts, id, command); }
-            finally { _clientTurn.Release(); }
+            // A disconnect is about what is connected, not about a plan.
+            var sending = new Sending(id, command, default);
+            try { await SendToClient(parts, sending); }
+            finally
+            {
+                sending.Over.TrySetResult();
+                _clientTurn.Release();
+            }
         }
         catch (OperationCanceledException) { }
         catch (Exception e) { _log?.Invoke($"Disconnecting {parts.Name} failed: {e.GetType().Name}"); }
@@ -182,6 +257,6 @@ internal static class ClientRoutes
                 ? Said(await worker.StopClientAsync(id, round)) : Over());
         yield return new(plugin, "anyway", RouteMethod.Post, async (string id) => Said(await worker.ConnectAnywayAsync(id)));
         yield return new(plugin, "again", RouteMethod.Post, async (string id) => Said(await worker.ConnectAgainAsync(id)));
-        if (parts.Setup is { } setup) yield return new(plugin, "connectForMe", RouteMethod.Post, SetupAnswers.Switch(parts, setup, setup.ConnectForMeAsync, waits: false));
+        if (parts.Setup is { } setup) yield return new(plugin, "connectForMe", RouteMethod.Post, SetupAnswers.Switch(parts, setup, setup.ConnectForMeAsync));
     }
 }

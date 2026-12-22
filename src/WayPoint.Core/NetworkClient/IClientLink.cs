@@ -22,5 +22,6 @@ public interface IClientLink
     void Listen(bool on);
     /// <summary>Returns once the companion answered, or the token ended. It never throws.</summary>
     /// <param name="flight">Whom the flight chose: its client is asked and no other.</param>
-    Task<ClientAnswer> SendAsync(ClientCommand command, FlightRoles? flight, CancellationToken ct);
+    /// <param name="goesOut">Asked once, right before the command goes out: false when it was taken back, and then it does not.</param>
+    Task<ClientAnswer> SendAsync(ClientCommand command, FlightRoles? flight, Func<bool> goesOut, CancellationToken ct);
 }
