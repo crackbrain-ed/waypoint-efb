@@ -5,7 +5,7 @@ using WayPoint.Core.Recording;
 using WayPoint.Core.Session;
 using WayPoint.Core.Setup;
 using WayPoint.Core.Sim;
-using WayPoint.Core.VPilot;
+using WayPoint.Core.NetworkClient;
 using static WayPoint.Tests.Support;
 
 namespace WayPoint.Tests;
@@ -17,7 +17,7 @@ public sealed partial class PlanSessionTests
     private static readonly VPilotState Off = new VPilotState.Disconnected();
     private static readonly AtcSaid Hello = new(MessageKind.Private, "EDDF_APP", null, "WPT101, hello");
 
-    private void VPilot(VPilotState link) => _session.VPilotTurn(At(_t), TimeSpan.FromSeconds(_t), true, link);
+    private void VPilot(VPilotState link) => _session.ClientTurn(At(_t), TimeSpan.FromSeconds(_t), true, link);
 
     /// <summary>A feed with ATC. SUEO_FSS is the outline over the invented airports.</summary>
     private void Feed(NetworkPilot? pilot, params string[] online)
@@ -279,7 +279,7 @@ public sealed partial class PlanSessionTests
         for (var i = 0; i < 30 && command is null; i++)
         {
             Go(1, _ => Ground());
-            command = _session.VPilotTurn(At(_t), TimeSpan.FromSeconds(_t), true, Off)?.Command;
+            command = _session.ClientTurn(At(_t), TimeSpan.FromSeconds(_t), true, Off)?.Command;
         }
         Assert.Equal((true, "XAMPLE1", sent), (command!.Connect, command.Callsign, command.Selcal));
     }

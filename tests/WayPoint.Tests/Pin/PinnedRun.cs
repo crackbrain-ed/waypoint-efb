@@ -24,7 +24,7 @@ using WayPoint.Core.Sim;
 using WayPoint.Core.Stages;
 using WayPoint.Core.Starting;
 using WayPoint.Core.Updates;
-using WayPoint.Core.VPilot;
+using WayPoint.Core.NetworkClient;
 using WayPoint.Core.Weather;
 
 namespace WayPoint.Tests;
@@ -111,7 +111,7 @@ internal sealed class PinnedRun : IAsyncDisposable
             Installed = services.Installed, Aircraft = services.Aircraft, Profiles = services.Profiles, Airframes = services.Airframes,
             AirlineAirport = services.AirlineAirport, Jumpseat = services.Jumpseat, JumpseatPress = services.JumpseatPress, Outside = calls,
             Pegasus = hands?.Pegasus ?? services.Pegasus, HandOver = services.HandOver, Booking = services.Booking, Sessions = services.Sessions, OwnPages = services.OwnPages, Lists = services.Lists,
-            Events = services.AirlineEvents, Filing = hands?.Filing ?? services.Filing, VPilot = new(hands?.VPilot ?? services.VPilot, Clock), Clock = Clock, BookedWait = TimeSpan.Zero,
+            Events = services.AirlineEvents, Filing = hands?.Filing ?? services.Filing, Client = new(hands?.VPilot ?? services.Client, Clock), Clock = Clock, BookedWait = TimeSpan.Zero,
             Closing = new(Programs, Programs, services.Detector.Executable, hands?.Pegasus ?? services.PegasusReport, Clock),
             Starting = new(Programs, Programs, Clock),
             Handling = hands is null ? null : new(hands.Pegasus, services.Detector.Executable, PegasusNames.Shipped, Clock),
@@ -179,7 +179,7 @@ internal sealed class PinnedRun : IAsyncDisposable
     private void StartWorker()
     {
         string[] looped = [nameof(WorkerPlans.Vatsim), nameof(WorkerPlans.Sky), nameof(WorkerPlans.RealWeather), nameof(WorkerPlans.Closing),
-            nameof(WorkerPlans.Starting), nameof(WorkerPlans.VPilot), nameof(WorkerPlans.Apps), nameof(WorkerPlans.Handling)];
+            nameof(WorkerPlans.Starting), nameof(WorkerPlans.Client), nameof(WorkerPlans.Apps), nameof(WorkerPlans.Handling)];
         var parts = looped.Select(name => typeof(WorkerPlans).GetProperty(name)!).Select(p => (Property: p, Part: p.GetValue(_plans))).ToList();
         foreach (var (property, _) in parts) property.SetValue(_plans, null);
         _worker.Start();
@@ -263,7 +263,7 @@ internal sealed class PinnedRun : IAsyncDisposable
         await _worker.StartsAnswered();
         await _worker.PollAppsAsync();
         await _worker.AppsAnswered();
-        await _worker.PollVPilotAsync();
+        await _worker.PollClientAsync();
         await _worker.PollClosingAsync();
         await _worker.ClosingAnswered();
         if (_hands is not null) await Hands();

@@ -250,8 +250,8 @@ public sealed class PluginSettingsTests
         // Data only, until their code comes: nothing claimed, no other contract filled, and asked for only what the two read of the sim (K3.4) what finds each program and its logs (K6.1, K6.2), the sites each asks or opens (K7.1), and who judges their own sign-in page (K8.1).
         Assert.All(all, m => Assert.True(m.Claims.IsEmpty));
         Assert.Equal(["activeSky: install.read", "adsblol: outside.http", "any2gsx: install.read", "any2gsx: loopback.get", "any2gsx: sim.read", "forecast: outside.http", "fr24: outside.http", "gsx: install.read", "gsx: sim.read", "pegasus: files.read",
-            "pegasus: install.read", "simbrief: outside.http", "simbrief: page.window", "vamsys: page.window", "vatsim: outside.http", "vatsim: page.window", "vpilot: install.read"], all.SelectMany(m => m.Capabilities.Select(c => $"{m.Id}: {c}")).Order());
-        Assert.Equal(["vamsys", "simbrief", "vatsim", "gsx", "any2gsx"], registry.Filling<IContract>().Select(p => p.Plugin.Id));
+            "pegasus: install.read", "simbrief: outside.http", "simbrief: page.window", "vamsys: page.window", "vatsim: outside.http", "vatsim: page.window", "vpilot: action.connect", "vpilot: action.disconnect", "vpilot: install.read", "vpilot: pipe.own", "vpilot: plugin.file", "vpilot: program.close", "vpilot: program.start"], all.SelectMany(m => m.Capabilities.Select(c => $"{m.Id}: {c}")).Order());
+        Assert.Equal(["vamsys", "simbrief", "vatsim", "gsx", "any2gsx", "vpilot"], registry.Filling<IContract>().Select(p => p.Plugin.Id));
     }
 
     /// <summary>The labels and the help lines are the page's own sentences. The page draws them from the catalogue, so their home is the content guide.</summary>

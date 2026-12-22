@@ -16,14 +16,11 @@ src/WayPoint.App/SessionWorker.Lists.cs
 src/WayPoint.App/SessionWorker.Offer.cs
 src/WayPoint.App/SessionWorker.Pegasus.cs
 src/WayPoint.App/SessionWorker.Sessions.cs
-src/WayPoint.App/SessionWorker.VPilot.cs
 src/WayPoint.App/SessionWorker.Window.cs
 src/WayPoint.App/SessionWorker.cs
 src/WayPoint.App/SetupService.cs
 src/WayPoint.App/ShellUrlOpener.cs
 src/WayPoint.App/ToolProcess.cs
-src/WayPoint.App/VPilotPipe.cs
-src/WayPoint.App/VPilotPluginFolder.cs
 src/WayPoint.App/WindowsPegasusWindow.cs
 src/WayPoint.App/appsettings.json
 src/WayPoint.Core/Aircraft/AircraftMemory.cs
@@ -101,7 +98,6 @@ src/WayPoint.Core/Plans/PlanFlow.Booking.cs
 src/WayPoint.Core/Plans/PlanFlow.Filing.cs
 src/WayPoint.Core/Plans/PlanFlow.Making.cs
 src/WayPoint.Core/Plans/PlanFlow.Pegasus.cs
-src/WayPoint.Core/Plans/PlanFlow.VPilot.cs
 src/WayPoint.Core/Plans/PlanFlow.cs
 src/WayPoint.Core/Plans/PlanPageScript.cs
 src/WayPoint.Core/Plans/PlanReader.cs
@@ -147,7 +143,6 @@ src/WayPoint.Core/Session/FlightSession.Plan.cs
 src/WayPoint.Core/Session/FlightSession.RealWorld.cs
 src/WayPoint.Core/Session/FlightSession.Report.cs
 src/WayPoint.Core/Session/FlightSession.Starting.cs
-src/WayPoint.Core/Session/FlightSession.VPilot.cs
 src/WayPoint.Core/Session/FlightSession.Weather.cs
 src/WayPoint.Core/Session/FlightSession.cs
 src/WayPoint.Core/Session/FlightValues.cs
@@ -161,14 +156,6 @@ src/WayPoint.Core/Setup/SetupSettings.cs
 src/WayPoint.Core/Setup/Tools.cs
 src/WayPoint.Core/Setup/VatsimId.cs
 src/WayPoint.Core/Starting/ScriptedStarting.cs
-src/WayPoint.Core/VPilot/AtcMessages.cs
-src/WayPoint.Core/VPilot/AwayRule.cs
-src/WayPoint.Core/VPilot/AwayWatch.cs
-src/WayPoint.Core/VPilot/IVPilotLink.cs
-src/WayPoint.Core/VPilot/OffVatsim.cs
-src/WayPoint.Core/VPilot/ScriptedVPilot.cs
-src/WayPoint.Core/VPilot/VPilotHandling.cs
-src/WayPoint.Core/VPilot/VPilotProtocol.cs
 src/WayPoint.Core/Weather/ActiveSkyFile.cs
 src/WayPoint.Core/Weather/AirportWeather.cs
 src/WayPoint.Core/Weather/Forecast.cs

@@ -10,6 +10,9 @@ public static partial class ManifestCheck
     public const int LongestName = 40, LongestBenefit = 120, MostClaims = 100, MostSettings = 20, MostChoices = 20, LongestLabel = 60, LongestHelp = 300, LongestValue = 1024,
         MostVariables = 40, LongestVariable = 64, MostPaths = 5, LongestPath = 64, MostFolders = 5, LongestKey = 200,
         MostSites = 10, MostHosts = 10, MostRoutes = 20, HighestRank = 1000;
+
+    /// <summary>No companion may send a longer line, whatever its plugin says, in bytes.</summary>
+    public const int LongestCompanionLine = 4096;
     public static readonly TimeSpan ShortestGap = TimeSpan.FromSeconds(1), LongestGap = TimeSpan.FromDays(1);
 
     /// <summary>The tool icons of the design system's set. A test holds this list to it.</summary>
@@ -55,6 +58,12 @@ public static partial class ManifestCheck
 
     [GeneratedRegex(@"^(SOFTWARE|Software)(\\[A-Za-z0-9_][A-Za-z0-9_. -]*)+\z", RegexOptions.CultureInvariant)]
     private static partial Regex RegistryShape();
+
+    [GeneratedRegex(@"^wayPoint-[a-z0-9]([a-z0-9-]{0,38}[a-z0-9])?\z", RegexOptions.CultureInvariant)]
+    private static partial Regex PipeShape();
+
+    [GeneratedRegex(@"^WayPoint\.[A-Za-z0-9]{1,40}\.dll\z", RegexOptions.CultureInvariant)]
+    private static partial Regex CompanionShape();
 
     private static readonly string[] Units = ["number", "bool"];
 
@@ -109,6 +118,7 @@ public static partial class ManifestCheck
         .Concat(manifest.Variables.Select(v => new PluginClaim(ClaimKind.Variable, Sim.DeclaredVariable.KeyOf(manifest.Id, v.Key))))
         .Concat(manifest.Variables.Where(v => v.FixtureField is not null).Select(v => new PluginClaim(ClaimKind.FixtureField, v.FixtureField!)))
         .Concat(manifest.Program is { } program ? [new PluginClaim(ClaimKind.Process, program.Process)] : [])
+        .Concat(new[] { manifest.Pipe?.Name, manifest.File?.File }.OfType<string>().Select(n => new PluginClaim(ClaimKind.Companion, n)))
         .Concat(manifest.SignIn is { } signIn
             ? signIn.Hosts.Select(h => new PluginClaim(ClaimKind.Host, h)).Append(new PluginClaim(ClaimKind.SessionSite, signIn.Site)) : [])
         .Concat(manifest.Routes.Select(r => new PluginClaim(ClaimKind.Route, r.Path)))
@@ -205,6 +215,14 @@ public static partial class ManifestCheck
     private static bool IsRoute(PluginRoute? r) => r is { Key: { } key, Path: { Length: <= LongestPath } path } && KeyShape().IsMatch(key) && Enum.IsDefined(r.Method)
         && IsClaim(new(ClaimKind.Route, path)) && (r.OnThePc is null || IsLine(r.OnThePc, LongestLabel));
 
+    private static bool IsPipe(OwnPipe pipe, PluginManifest manifest) => manifest.Capabilities.Contains(Capability.PipeOwn)
+        && pipe.Name is not null && PipeShape().IsMatch(pipe.Name) && pipe.FirstLine is >= 1 and <= LongestCompanionLine;
+
+    /// <summary>It goes beside the plugin's own program, so there must be one.</summary>
+    private static bool IsFile(OwnFile file, PluginManifest manifest) => manifest.Capabilities.Contains(Capability.PluginFile) && manifest.Program is not null
+        && file.File is not null && CompanionShape().IsMatch(file.File)
+        && new[] { file.ShippedIn, file.Folder }.All(p => p is not null && PartShape().IsMatch(p));
+
     /// <summary>Two sites of one plugin never stand for the same call or page.</summary>
     private static bool SitesTwice(IReadOnlyList<PluginSite> sites) => Twice(sites.Select(s => s.Key)) || sites.Count(s => s.Use == SiteUse.PilotsPages) > 1
         || Twice(sites.SelectMany(s => s.Hosts.Select(h => $"{s.Use} {h} {s.PathPart}")));
@@ -235,6 +253,8 @@ public static partial class ManifestCheck
         if (variables.Count > 0 && manifest.Kind != PluginKind.Aircraft && !asked.Contains(Capability.SimRead)) return "it declares a sim variable and does not ask to read the sim";
         if (manifest.Loopback is { } loopback && !IsLoopback(loopback, manifest)) return "it declares something to read on this PC that is not valid";
         if (manifest.Program is { } program && !IsProgram(program, manifest)) return "it declares a program that is not valid";
+        if (manifest.Pipe is { } pipe && !IsPipe(pipe, manifest)) return "it declares a pipe that is not valid";
+        if (manifest.File is { } file && !IsFile(file, manifest)) return "it declares a file beside its program that is not valid";
         if (manifest.Sites is not { Count: <= MostSites } sites || !sites.All(s => IsSite(s, manifest))) return "it declares an outside site that is not valid";
         if (SitesTwice(sites)) return "it declares an outside site twice";
         if (manifest.SignIn is { } signIn && !IsSignIn(signIn, manifest)) return "it declares a sign-in that is not valid";

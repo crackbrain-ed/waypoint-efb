@@ -1,7 +1,8 @@
 using System.Globalization;
 using System.Text.Json.Serialization;
+using WayPoint.Core.Plugins.Contracts;
 
-namespace WayPoint.Core.VPilot;
+namespace WayPoint.Core.NetworkClient;
 
 /// <summary>One row of "ATC is calling you".</summary>
 /// <param name="Frequency">As "120.805"; null for a private message, and when it can't be read.</param>
@@ -55,7 +56,7 @@ public sealed class AtcMessages
         return shown.Count > 0 ? shown : null;
     }
 
-    /// <summary>vPilot's number as it is tuned: 20805 is 120.805. Null for what is no VHF air band frequency.</summary>
+    /// <summary>The client's number as it is tuned: 20805 is 120.805. Null for what is no VHF air band frequency.</summary>
     public static string? Words(int? frequency) =>
         frequency is >= 18000 and <= 36975 and var f ? string.Create(CultureInfo.InvariantCulture, $"1{f / 1000:00}.{f % 1000:000}") : null;
 

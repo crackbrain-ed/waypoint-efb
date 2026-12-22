@@ -16,7 +16,7 @@ using WayPoint.Core.Replay;
 using WayPoint.Core.Setup;
 using WayPoint.Core.Sim;
 using WayPoint.Core.Starting;
-using WayPoint.Core.VPilot;
+using WayPoint.Core.NetworkClient;
 
 namespace WayPoint.App;
 
@@ -37,9 +37,11 @@ public sealed record Services(
     public Action<int>? ClosingRound { get; init; }
 
     /// <summary>The host service of this type for this plugin alone; null for one wayPoint does not have yet.</summary>
-    public static Func<PluginManifest, Type, IHostService?> HostParts(ILoopback loopback, PluginPc pc, PluginOutside outside, PluginPages pages) =>
+    public static Func<PluginManifest, Type, IHostService?> HostParts(ILoopback loopback, PluginPc pc, PluginOutside outside, PluginPages pages,
+        ClientPipe? pipe = null) =>
         (plugin, service) => service == typeof(ILoopbackReader) ? loopback.For(plugin)
-            : service == typeof(IOutsideClient) ? outside.For(plugin) : service == typeof(IOwnPages) ? pages.For(plugin) : pc.For(plugin, service);
+            : service == typeof(IOutsideClient) ? outside.For(plugin)
+            : service == typeof(IOwnPages) ? pages.For(plugin) : service == typeof(ICompanionPipe) ? pipe?.For(plugin) : pc.For(plugin, service);
 
     /// <summary>The windows of the plugins. The worker gives them the airline's address of the settings it holds.</summary>
     public required PluginPages OwnPages { get; init; }
@@ -101,11 +103,11 @@ public sealed record Services(
     /// <summary>A read-only look at Windows Firewall's rules.</summary>
     public IFirewallCheck Firewall { get; init; } = new WindowsFirewallCheck();
 
-    /// <summary>vPilot through wayPoint's plugin; a scripted one on the fake source.</summary>
-    public required IVPilotLink VPilot { get; init; }
+    /// <summary>The client through wayPoint's plugin; a scripted one on the fake source.</summary>
+    public required IClientLink Client { get; init; }
 
-    /// <summary>Puts wayPoint's plugin beside vPilot; none on the fake source, which writes nothing there.</summary>
-    public VPilotPluginFolder? PluginFolder { get; init; }
+    /// <summary>Puts wayPoint's plugin beside the client; none on the fake source, which writes nothing there.</summary>
+    public CompanionFolder? PluginFolder { get; init; }
 
     /// <summary>The weather Active Sky flies; an invented file on the fake source.</summary>
     public WayPoint.Core.Weather.IActiveSkyFile? Sky { get; init; }
@@ -183,24 +185,24 @@ public sealed record Services(
             });
             var sessions = new SiteSessions(host, clock, standIns.SignIn, log);
             var filing = new FilingWindow(host, filingClock ?? TimeProvider.System, FilingPages, log, s => sessions.Seen(SignInSites.Network, s));
-            var vpilot = new ScriptedVPilot();
+            var vpilot = new ScriptedClient();
             DateTimeOffset? connected = null, disconnected = null, back = null;
             ITimer? drop = null;
             var dropped = false;
             vpilot.Changed = () =>
             {
-                if (vpilot.State is VPilotState.Connected)
+                if (vpilot.State is ClientState.Connected)
                 {
                     (connected, disconnected) = (connected ?? sim.Clock.GetUtcNow(), null);
                     if (dropped) back ??= sim.Clock.GetUtcNow();
                     if (o.VPilotDrop > 0) drop ??= sim.Clock.CreateTimer(_ =>
                     {
-                        if (vpilot.State is not VPilotState.Connected) return;
+                        if (vpilot.State is not ClientState.Connected) return;
                         dropped = true;
-                        vpilot.Say(new VPilotState.Disconnected());
+                        vpilot.Say(new ClientState.Disconnected());
                     }, null, TimeSpan.FromSeconds(o.VPilotDrop / o.Speed), Timeout.InfiniteTimeSpan);
                 }
-                else if (connected is not null && vpilot.State is VPilotState.Disconnected) disconnected ??= sim.Clock.GetUtcNow();
+                else if (connected is not null && vpilot.State is ClientState.Disconnected) disconnected ??= sim.Clock.GetUtcNow();
             };
             // The plan asked for with --drop-plan, until wayPoint files again.
             vatsim.FeedInstead = () => back is not { } at || disconnected is not null || filingPage.PressedAt >= at ? null : o.DropPlan switch
@@ -248,7 +250,7 @@ public sealed record Services(
                 Places = WayPoint.Core.Events.AirportPlaces.WithFile(Path.Combine(folder, "vatsim", "places.json")),
                 Sky = new WayPoint.Core.Weather.ActiveSkyFile(Path.Combine(folder, "weather", "active-sky.txt"), sim.Clock.GetUtcNow),
                 RealWeather = new WayPoint.Core.Weather.FixtureRealWeather(Path.Combine(folder, "weather"), sim.Clock.GetUtcNow),
-                Front = new ScriptedAppFront(), History = vatsim, VatsimStarted = vatsim.Started, FakePage = page, Lists = lists, FakeBooking = bookingPages, Filing = filing, FakeFiling = filingPage, VPilot = vpilot,
+                Front = new ScriptedAppFront(), History = vatsim, VatsimStarted = vatsim.Started, FakePage = page, Lists = lists, FakeBooking = bookingPages, Filing = filing, FakeFiling = filingPage, Client = vpilot,
                 Apps = new(apps, apps, apps, apps, apps, apps, tools, TimeProvider.System),
             };
         }
@@ -261,9 +263,10 @@ public sealed record Services(
         var real = pages ?? new WebViewPageHost(o.DataFolder, post, shell, localOnly: false, log);
         // Every page opened by wayPoint takes its turn here; only the gated host is handed to the windows.
         var gated = new OutsidePages(real, calls, TimeProvider.System);
+        var pipe = new ClientPipe(() => plugins, log);
         var own = PagesOf(gated, () => plugins, airframes, log);
         plugins = PluginRegistry.Start(WayPoint.Plugins.BuiltIn.All, log, HostParts(loopback, PluginPc.Local(finder, ProcessWatch.Runs),
-            PluginOutside.Through(PluginOutside.ClientOf(calls), calls.Sites, version), own));
+            PluginOutside.Through(PluginOutside.ClientOf(calls), calls.Sites, version), own, pipe));
         var programs = plugins.Programs;
         var processes = new ProcessWatch(programs.ProcessName);
         var detector = new WindowsProgramDetector(plugins, finder, WindowsProgramDetector.Sim);
@@ -299,10 +302,8 @@ public sealed record Services(
             Front = new WindowsAppFront(programs.ProcessName, starter),
             ClosingRound = elevated.NewRound,
             Apps = new(sources, sources, processes, starter, closer, new WindowsAppPicker(o.Sim, post), processes, TimeProvider.System),
-            VPilot = new VPilotPipe(log),
-            PluginFolder = new VPilotPluginFolder(o.Sim, Path.Combine(AppContext.BaseDirectory, "vpilot-plugin", VPilotPluginFolder.FileName),
-                () => Path.GetDirectoryName(detector.Executable(Tools.VPilot)),
-                () => processes.Running([Tools.VPilot]).GetValueOrDefault(Tools.VPilot), log: log),
+            Client = pipe,
+            PluginFolder = CompanionOf(o.Sim, plugins, detector, processes, log),
             Filing = new FilingWindow(gated, TimeProvider.System, () => FilingAddress.Site, log, s => checks.Seen(SignInSites.Network, s)),
             Lists = new(gated, TimeProvider.System, site => site, log, session: s => checks.Seen(SignInSites.Airline, s)),
             Jumpseat = new(gated, TimeProvider.System, site => site, log, s => checks.Seen(SignInSites.Airline, s)),
@@ -314,6 +315,15 @@ public sealed record Services(
             Latest = new WayPoint.Core.Updates.LatestFile(WayPoint.Core.Updates.LatestFile.Client(calls), version, log),
             KeepAwake = new WindowsKeepAwake(),
         };
+    }
+
+    /// <summary>For the client in use that declares a file beside its program; null without one.</summary>
+    private static CompanionFolder? CompanionOf(SimSourceKind sim, PluginRegistry plugins, IProgramDetector detector, IProgramWatch processes, Action<string> log)
+    {
+        if (plugins.Pairs.Select(p => p.Client.Plugin).FirstOrDefault(c => c.Manifest?.File is not null) is not { Manifest.File: { } file } client
+            || plugins.Programs.Find(client.Id) is not { } program) return null;
+        return new(sim, program, file, Path.Combine(AppContext.BaseDirectory, file.ShippedIn, file.File), () => Path.GetDirectoryName(detector.Executable(client.Id)),
+            () => processes.Running([client.Id]).GetValueOrDefault(client.Id), log: log);
     }
 
     /// <summary>The windows of the plugins, among them those the pilot signs in at.</summary>

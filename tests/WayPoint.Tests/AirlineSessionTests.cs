@@ -459,8 +459,8 @@ public sealed class AirlineSessionTests : IDisposable
     {
         var id = FlyExample();
         if (sent) _session.PegasusArrived(id, new PegasusRead(true, [PegasusSign.ReportSending]), At(5001));
-        (CommandResult Result, WayPoint.Core.VPilot.VPilotCommand? Command) On(string which) =>
-            _session.FlyOn(which, true, At(5002), TimeSpan.Zero, new WayPoint.Core.VPilot.VPilotState.None());
+        (CommandResult Result, VPilotCommand? Command) On(string which) =>
+            _session.FlyOn(which, true, At(5002), TimeSpan.Zero, new VPilotState.None());
         Assert.Equal((CommandResult.NotCompleted, null), On("other"));
         Assert.False(Flight(5002).Closed);
         Assert.Equal((CommandResult.Ok, null), On(id));

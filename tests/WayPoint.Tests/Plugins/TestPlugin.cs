@@ -13,7 +13,8 @@ public interface IReadsSample : IContract
 }
 
 /// <summary>Every contract and every action there is, for a plugin that does one thing whatever it is asked.</summary>
-public interface IEverything : IPlugin, IReadsSample, IGroundHandling, ILoadingStatus, IFlyingNetwork, IAirline, IPlanSource, ISignInPage, IFilesPlans, IBooksFlights, IJumpseats, ISendsPlans, IMakesPlans, IClosingGuard;
+public interface IEverything : IPlugin, IReadsSample, IGroundHandling, ILoadingStatus, IFlyingNetwork, IAirline, IPlanSource, ISignInPage, IFilesPlans, IBooksFlights, IJumpseats, ISendsPlans, IMakesPlans, IClosingGuard,
+    INetworkClient, IConnects, IDisconnects;
 
 /// <summary>A plugin whose every member but the manifest and the start does <see cref="Do"/>.</summary>
 public class Whatever : DispatchProxy
@@ -33,6 +34,9 @@ public class Whatever : DispatchProxy
     {
         "get_Manifest" => _manifest,
         nameof(IPlugin.Start) => null,
+        // Read once at the start: as a network it is flown with itself.
+        "get_Facts" when method.ReturnType == typeof(NetworkClientFacts) => new NetworkClientFacts(_manifest.Id),
+        "get_Facts" => new FlyingNetworkFacts { Clients = [_manifest.Id] },
         _ => _do(method),
     };
 }

@@ -122,6 +122,7 @@ public sealed class RegistryTests
         Task<Answer<string>> IOutsideClient.GetAsync(string address, CancellationToken ct) => throw new NotSupportedException();
         public Task<Answer<string>> ReadAsync(string path, CancellationToken ct) => throw new NotSupportedException();
         public Answer<IOwnWindow> Open(string address, string script) => throw new NotSupportedException();
+        public Task<Answer<bool>> SendAsync(string line, CancellationToken ct) => throw new NotSupportedException();
         public Answer<bool> Found() => throw new NotSupportedException();
         public Answer<bool> Running() => throw new NotSupportedException();
     }

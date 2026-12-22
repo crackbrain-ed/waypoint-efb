@@ -6,7 +6,7 @@ using System.IO.Pipes;
 using System.Security.Principal;
 using System.Text;
 using System.Threading;
-using WayPoint.Core.VPilot;
+using WayPoint.Plugins.VPilot;
 
 namespace WayPoint.VPilotPlugin
 {

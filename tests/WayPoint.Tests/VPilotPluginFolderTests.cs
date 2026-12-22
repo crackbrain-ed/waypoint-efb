@@ -1,11 +1,15 @@
 using WayPoint.App;
 using WayPoint.Core.Sim;
+using PluginState = WayPoint.App.CompanionState;
 
 namespace WayPoint.Tests;
 
 /// <summary>Temporary folders only: no real vPilot folder is looked at or written.</summary>
 public sealed class VPilotPluginFolderTests : IDisposable
 {
+    private static readonly WayPoint.Core.Plugins.PluginEntry Client = Support.BuiltIns().Find(ProgramId.VPilot)!;
+    private static readonly WayPoint.Core.Setup.KnownProgram Program = Support.Programs.Find(ProgramId.VPilot)!;
+    private static readonly WayPoint.Core.Plugins.Contracts.OwnFile Declared = Client.Manifest!.File!;
     private readonly TempFolder _folder = new();
     private readonly string _source, _vPilot, _target;
     private bool? _running = false;
@@ -17,13 +21,13 @@ public sealed class VPilotPluginFolderTests : IDisposable
         Directory.CreateDirectory(_vPilot);
         _source = Path.Combine(_folder.Path, "built.dll");
         File.WriteAllText(_source, "ours, new");
-        _target = Path.Combine(_vPilot, "Plugins", VPilotPluginFolder.FileName);
+        _target = Path.Combine(_vPilot, "Plugins", Declared.File);
     }
 
     public void Dispose() => _folder.Dispose();
 
     // Stands for the version data: a file that begins "ours" is wayPoint's.
-    private VPilotPluginFolder Plugin(string? source = "built") => new(SimSourceKind.Real, source == "built" ? _source : source,
+    private VPilotPluginFolder Plugin(string? source = "built") => new(SimSourceKind.Real, Program, Declared, source == "built" ? _source : source,
         () => _found ? _vPilot : null, () => _running, path => File.ReadAllText(path).StartsWith("ours") ? "wayPoint" : "another");
 
     private void There(string content)
@@ -104,7 +108,24 @@ public sealed class VPilotPluginFolderTests : IDisposable
             Assert.Equal(PluginState.Failed, Plugin().Apply(true));
     }
 
+    [Theory]
+    [InlineData(@"\\nowhere.invalid\share\vPilot")]
+    [InlineData(@"\\?\C:\vPilot")]
+    [InlineData(@"vPilot")]
+    [InlineData(@"C:vPilot")]
+    [InlineData(null)]
+    public void A_folder_on_the_network_or_not_written_out_is_not_used(string? folder)
+    {
+        // Null stands for the test's own folder reached by a way back up.
+        var way = folder ?? Path.Combine(_vPilot, "..", "vPilot");
+        var plugin = new VPilotPluginFolder(SimSourceKind.Real, Program, Declared, _source, () => way, () => false, _ => "wayPoint");
+        Assert.Equal(PluginState.NotFound, plugin.Apply(true));
+        There("ours, old");
+        Assert.Equal(PluginState.Ready, plugin.Apply(false));
+        Assert.True(File.Exists(_target));
+    }
+
     [Fact]
     public void A_replay_never_writes_beside_vPilot() => Assert.Throws<InvalidOperationException>(() =>
-        new VPilotPluginFolder(SimSourceKind.Replay, _source, () => _vPilot, () => false));
+        new VPilotPluginFolder(SimSourceKind.Replay, Program, Declared, _source, () => _vPilot, () => false));
 }

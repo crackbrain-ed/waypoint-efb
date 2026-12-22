@@ -1,4 +1,4 @@
-using WayPoint.Core.VPilot;
+using WayPoint.Plugins.VPilot;
 
 namespace WayPoint.Tests;
 

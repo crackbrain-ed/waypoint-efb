@@ -4,7 +4,8 @@ using WayPoint.Core.Plans;
 using WayPoint.Core.Recording;
 using WayPoint.Core.Sim;
 using WayPoint.Core.Stages;
-using WayPoint.Core.VPilot;
+using WayPoint.Core.NetworkClient;
+using WayPoint.Core.Plugins.Contracts;
 
 namespace WayPoint.Core.Session;
 
@@ -13,11 +14,11 @@ public enum AwayPress { Leave, Now, Stay, Back, Connect, File, Keep, Cancel, End
 
 public sealed record AwayAtc(string Callsign, string Frequency);
 
-/// <summary>Where a time away stands. The page has the words; a line that is there is the shipped one of the filing or of vPilot.</summary>
-/// <param name="Offline">Off VATSIM since <paramref name="Since"/>, as the header says it.</param>
+/// <summary>Where a time away stands. The page has the words; a line that is there is the shipped one of the filing or of the client.</summary>
+/// <param name="Offline">Off the network since <paramref name="Since"/>, as the header says it.</param>
 /// <param name="Here">A controller online where the aircraft is.</param>
 /// <param name="Online">Everybody online there, at the end; null when it can't be told.</param>
-/// <param name="Observer">What vPilot is connected as, when that is not the flight.</param>
+/// <param name="Observer">What the client is connected as, when that is not the flight.</param>
 /// <param name="ByHand">The pilot files it themselves: their page can be opened again.</param>
 /// <param name="Mine">The plan as it reads now, or as it was when the pilot left, beside <paramref name="Theirs"/>.</param>
 public sealed record AwayView(string Step, DateTimeOffset Since, bool Offline, string Callsign, string? Type)
@@ -38,7 +39,7 @@ public sealed record AwayView(string Step, DateTimeOffset Since, bool Offline, s
     public bool Unasked { get; init; }
     /// <summary>The pilot stays off: one line, and the way back.</summary>
     public bool Quiet { get; init; }
-    /// <summary>Nothing can be asked of vPilot, and <see cref="Why"/>.</summary>
+    /// <summary>Nothing can be asked of the client, and <see cref="Why"/>.</summary>
     public bool NoPlugin { get; init; }
     public string? Why { get; init; }
     public bool SinceUnknown { get; init; }
@@ -51,7 +52,7 @@ public sealed record AwayView(string Step, DateTimeOffset Since, bool Offline, s
 }
 
 /// <summary>
-/// "Step away": the pilot leaves VATSIM in cruise and comes back. wayPoint disconnects and connects only on a press, each
+/// "Step away": the pilot leaves the network in cruise and comes back. wayPoint disconnects and connects only on a press, each
 /// once and each in the file first; after the connect it looks for the plan, and files again at most once. A connection that
 /// ended by itself is the same with the pilot gone already: Reconnect is "I'm back", and Stay off leaves it.
 /// </summary>
@@ -62,11 +63,11 @@ public sealed partial class FlightSession
     {
         public bool Asking, NotSaved;
         /// <summary>To be sent at the next look, once.</summary>
-        public VPilotCommand? Send;
+        public ClientCommand? Send;
         public DateTimeOffset? SentAt;
-        /// <summary>vPilot did not do it, or there is no plugin: the pilot does it there.</summary>
+        /// <summary>The client did not do it, or there is no plugin: the pilot does it there.</summary>
         public bool Failed, ObserverEnded;
-        /// <summary>The pilot said that vPilot's connection as another flight may end.</summary>
+        /// <summary>The pilot said that the client's connection as another flight may end.</summary>
         public bool EndsOther;
         /// <summary>Connected since the return, as last seen: an end now is an end like any other.</summary>
         public bool On;
@@ -114,19 +115,19 @@ public sealed partial class FlightSession
         && (since is not { } at || n.FeedAt - at >= AwayRule.FeedLag);
 
     private bool MayLeave(DateTimeOffset now) =>
-        !_rowsUnread && FlownOnVatsim is { } flight && Plan?.Picked?.Callsign is { } callsign
+        !_rowsUnread && FlownOnNetwork is { } flight && OnNetwork.MayStepAway && Plan?.Picked?.Callsign is { } callsign
         && AwayRule.CanLeave(_detector?.Stage, Online(callsign, null, now), flight.State.Away);
 
     /// <summary>The plugin's word where there is one, else the feed's.</summary>
     private bool Online(string callsign, DateTimeOffset? since, DateTimeOffset now) =>
-        OffVatsim.Knows(_link) ? VPilotHandling.Ours(_link, callsign) : FeedShows(callsign, since, now);
+        OffNetwork.Knows(_link) ? ClientHandling.Ours(_link, callsign) : FeedShows(callsign, since, now);
 
     private AwayCover CoverNow(DateTimeOffset now) => AwayRule.Cover(AtcView(now));
 
     /// <summary>One press. Each moves the bar one step: pressed again, or on another device, it no longer applies.</summary>
     public CommandResult PressAway(string id, AwayPress press, DateTimeOffset now)
     {
-        if (FlownOnVatsim is not { } flight || flight.Id != id) return CommandResult.NoFlight;
+        if (FlownOnNetwork is not { } flight || flight.Id != id) return CommandResult.NoFlight;
         var away = AwayOf(flight);
         var step = away is null ? (AwayStep?)null : AwayStepNow(flight, away, now);
         switch (press)
@@ -166,7 +167,7 @@ public sealed partial class FlightSession
                 return CommandResult.Ok;
             // The next "I'm back" connects again. What was filed in this return stays the one filing.
             case AwayPress.Cancel when step is AwayStep.Connecting or AwayStep.ConnectByHand:
-                // vPilot can't be told to forget a connect: it may still come, with nobody there.
+                // The client can't be told to forget a connect: it may still come, with nobody there.
                 NoteAway(flight, away! with { BackAt = null, ConnectSentAt = null, Stayed = away.Stayed || _away.SentAt is not null });
                 _away = new() { Watch = _away.Watch };
                 _off = new();
@@ -246,32 +247,32 @@ public sealed partial class FlightSession
     private void Leave(StoredFlight flight, DateTimeOffset now)
     {
         var online = Network?.OnlineNow(now) == true ? Network : null;
-        var record = NewAway(now, (_link as VPilotState.Connected)?.Type, AwayPlan.Of(online?.OwnPlan), online?.AssignedSquawk, Differs(online?.OwnPlan));
+        var record = NewAway(now, (_link as ClientState.Connected)?.Type, AwayPlan.Of(online?.OwnPlan), online?.AssignedSquawk, Differs(online?.OwnPlan));
         if (!KeepAway(flight, record, now))
         {
             _away = new() { Asking = true, NotSaved = true };
             return;
         }
-        var plugin = VPilotHandling.Ours(_link, record.Callsign);
+        var plugin = ClientHandling.Ours(_link, record.Callsign);
         _away = new() { Send = plugin ? new(false) : null, Failed = !plugin };
     }
 
     private bool Connect(StoredFlight flight, AwayRecord away, DateTimeOffset now)
     {
         if (!KeepAway(flight, away with { BackAt = now, ConnectSentAt = now, Stayed = false }, now)) return false;
-        var able = OffVatsim.Knows(_link) && VPilotProtocol.IsCallsign(away.Callsign) && VPilotProtocol.IsType(away.Type);
+        var able = OffNetwork.Knows(_link) && FlightNetwork.IsCallsign(away.Callsign) && FlightNetwork.IsType(away.Type);
         _away = new()
         {
             Send = able ? new(true, away.Callsign, away.Type, PassSelcal ? away.Selcal : null) : null,
             Failed = !able, WaitsSince = now, EndsOther = _away.EndsOther, Watch = _away.Watch,
-            Reason = VPilotHandling.LinkLine(_link) ?? (able ? null : VPilotProtocol.IsCallsign(away.Callsign)
-                ? "wayPoint can't tell the aircraft type: connect in vPilot." : "vPilot does not take this callsign: connect in vPilot."),
+            Reason = OnNetwork.Names.LinkLine(_link) ?? (able ? null : FlightNetwork.IsCallsign(away.Callsign)
+                ? $"wayPoint can't tell the aircraft type: connect in {OnNetwork.Names.Client}." : $"{OnNetwork.Names.Client} does not take this callsign: connect in {OnNetwork.Names.Client}."),
         };
         return true;
     }
 
-    /// <summary>Once a second, with vPilot as it stands. Gives a command that a press has asked for, once.</summary>
-    private VPilotCommand? AwayTurn(VPilotState link, DateTimeOffset now)
+    /// <summary>Once a second, with the client as it stands. Gives a command that a press has asked for, once.</summary>
+    private ClientCommand? AwayTurn(ClientState link, DateTimeOffset now)
     {
         if (_flight is { Status: FlightStatus.Completed } landed && AwayOf(landed) is { } last)
         {
@@ -279,11 +280,11 @@ public sealed partial class FlightSession
             _away = new();
             Alerts.DropAll(ToastKind.Away);
         }
-        if (FlownOnVatsim is { } flown) Replan(flown);
-        if (FlownOnVatsim is not { } flight || AwayOf(flight) is not { } away)
+        if (FlownOnNetwork is { } flown) Replan(flown);
+        if (FlownOnNetwork is not { } flight || AwayOf(flight) is not { } away)
         {
             // Asked, and no longer connected or in cruise: there is nothing to leave any more.
-            if (_away.Asking && !MayLeave(now) || FlownOnVatsim is null) _away = new();
+            if (_away.Asking && !MayLeave(now) || FlownOnNetwork is null) _away = new();
             return null;
         }
         if (away.GoneAt is null) return Leaving(flight, away, link, now);
@@ -302,7 +303,7 @@ public sealed partial class FlightSession
         else if (_away.On && Dropped(link, now))
         {
             NoteAway(flight, away = away with { GoneAt = now });
-            _away = new() { Failed = true, Reason = VPilotHandling.LinkLine(link), Watch = _away.Watch };
+            _away = new() { Failed = true, Reason = OnNetwork.Names.LinkLine(link), Watch = _away.Watch };
         }
         if (_away.On)
         {
@@ -314,22 +315,22 @@ public sealed partial class FlightSession
         return ConnectTurn(link, now);
     }
 
-    /// <summary>As vPilot says it; without its word, two feeds in a row.</summary>
-    private bool Dropped(VPilotState link, DateTimeOffset now)
+    /// <summary>As the client says it; without its word, two feeds in a row.</summary>
+    private bool Dropped(ClientState link, DateTimeOffset now)
     {
-        if (OffVatsim.Knows(link)) return true;
+        if (OffNetwork.Knows(link)) return true;
         if (Network is not { } n || !n.Fresh(now) || n.OnlineNow(now)) return false;
         _away.AbsentSince ??= n.FeedAt;
         return n.FeedAt > _away.AbsentSince;
     }
 
     private void WatchAway(AwayRecord away, DateTimeOffset now) =>
-        (_away.Watch ??= new(Alerts, away.LeftAt, now - away.GoneAt > TimeSpan.FromSeconds(5)))
+        (_away.Watch ??= new(Alerts, away.LeftAt, now - away.GoneAt > TimeSpan.FromSeconds(5), OnNetwork.Names.Network))
             .Look(LoadedSample(now) is not null, TopOfDescentMinutes(now), AtcView(now), _detector?.Stage, now);
 
     private bool Online(AwayRecord away, DateTimeOffset now) => Online(away.Callsign, away.GoneAt, now);
 
-    private VPilotCommand? Leaving(StoredFlight flight, AwayRecord away, VPilotState link, DateTimeOffset now)
+    private ClientCommand? Leaving(StoredFlight flight, AwayRecord away, ClientState link, DateTimeOffset now)
     {
         if (_away.Send is { } command)
         {
@@ -339,18 +340,18 @@ public sealed partial class FlightSession
         var absent = Network is { } n && n.Fresh(now) && !n.OnlineNow(now) && n.FeedAt >= away.LeftAt;
         if (!absent) _away.AbsentSince = null;
         else _away.AbsentSince ??= Network!.FeedAt;
-        if (link is VPilotState.Disconnected || !OffVatsim.Knows(link) && _away.AbsentSince is { } first && Network!.FeedAt > first)
+        if (link is ClientState.Disconnected || !OffNetwork.Knows(link) && _away.AbsentSince is { } first && Network!.FeedAt > first)
         {
             NoteAway(flight, away with { GoneAt = now });
             _away = new();
         }
         // Taken up after a restart: nothing is sent again.
-        else if (_away.SentAt is not { } sent || now - sent >= VPilotHandling.EventLimit) _away.Failed = true;
+        else if (_away.SentAt is not { } sent || now - sent >= ClientHandling.EventLimit) _away.Failed = true;
         return null;
     }
 
     /// <summary>True once the pilot is on the way back for good: connected by hand, or the connect asked for.</summary>
-    private bool Returned(StoredFlight flight, AwayRecord away, VPilotState link, DateTimeOffset now)
+    private bool Returned(StoredFlight flight, AwayRecord away, ClientState link, DateTimeOffset now)
     {
         if (Online(away, now))
         {
@@ -359,8 +360,8 @@ public sealed partial class FlightSession
             NoteAway(flight, away with { BackAt = now, Stayed = stayed && !away.Unasked, ConnectMayCome = false });
             // After "Stay off" alone it is the pilot who connected.
             if (stayed && (!away.Unasked || away.ConnectMayCome))
-                Alerts.Raise(new($"late:{now.ToUnixTimeMilliseconds()}", ToastKind.OffVatsim, "You are on VATSIM again",
-                    $"vPilot connected as {away.Callsign} after you chose {(away.Unasked ? "Stay off" : "Stay away")}.", now, Loud: true));
+                Alerts.Raise(new($"late:{now.ToUnixTimeMilliseconds()}", ToastKind.OffVatsim, $"You are on {OnNetwork.Names.Network} again",
+                    $"{OnNetwork.Names.Client} connected as {away.Callsign} after you chose {(away.Unasked ? "Stay off" : "Stay away")}.", now, Loud: true));
             _away = new() { WaitsSince = now, Watch = _away.Watch };
             return true;
         }
@@ -371,8 +372,8 @@ public sealed partial class FlightSession
         var cover = away.Unasked && BeforeOffBlocks(flight) ? AwayCover.None : AwayRule.Cover(atc);
         var stop = AwayRule.BeforeConnect(Network?.ReadSince(pressed, now) == true, now - pressed,
             Network?.Use(away.Callsign, now) ?? CallsignUse.CantTell, _away.Anyway,
-            link is VPilotState.Connected { Type: not null } && !_away.EndsOther, link is VPilotState.Connected { Type: null }, cover);
-        (_away.StopHere, _away.StopAs) = (FirstHere(atc), (link as VPilotState.Connected)?.Callsign);
+            link is ClientState.Connected { Type: not null } && !_away.EndsOther, link is ClientState.Connected { Type: null }, cover);
+        (_away.StopHere, _away.StopAs) = (FirstHere(atc), (link as ClientState.Connected)?.Callsign);
         // Nothing in the way: the press connects. What once stopped it needs the pilot again, who may have gone.
         if (stop is null && _away.Stop == AwayStep.Checking)
         {
@@ -390,33 +391,33 @@ public sealed partial class FlightSession
         ? (PlanRoute.Place(plan, sample.Latitude, sample.Longitude, sample.GroundSpeedKt, now) as RoutePlace)?.TodMinutes : null;
 
     /// <summary>The command of the connect press, after the observer connection ended if there is one.</summary>
-    private VPilotCommand? ConnectTurn(VPilotState link, DateTimeOffset now)
+    private ClientCommand? ConnectTurn(ClientState link, DateTimeOffset now)
     {
         if (_away.Send is not { } command)
         {
-            if (!_away.Failed && now - (_away.SentAt ?? _flight!.State.Away!.BackAt) >= VPilotHandling.EventLimit)
-                (_away.Failed, _away.Reason) = (true, _away.Reason ?? VPilotHandling.LinkLine(link) ?? VPilotHandling.NoEventLine);
+            if (!_away.Failed && now - (_away.SentAt ?? _flight!.State.Away!.BackAt) >= ClientHandling.EventLimit)
+                (_away.Failed, _away.Reason) = (true, _away.Reason ?? OnNetwork.Names.LinkLine(link) ?? OnNetwork.Names.NoEventLine);
             return null;
         }
         switch (link)
         {
-            case VPilotState.Connected c when !_away.ObserverEnded && (c.Type is null || _away.EndsOther):
+            case ClientState.Connected c when !_away.ObserverEnded && (c.Type is null || _away.EndsOther):
                 _away.ObserverEnded = true;
                 return new(false);
-            case VPilotState.Disconnected:
+            case ClientState.Disconnected:
                 (_away.Send, _away.SentAt) = (null, now);
                 return command;
-            case VPilotState.Connected when now - _away.WaitsSince < VPilotHandling.EventLimit:
+            case ClientState.Connected when now - _away.WaitsSince < ClientHandling.EventLimit:
                 return null;
             default:
-                (_away.Send, _away.Failed, _away.Reason) = (null, true, VPilotHandling.LinkLine(link) ?? VPilotHandling.AnswerLine(VPilotAnswer.Failed));
+                (_away.Send, _away.Failed, _away.Reason) = (null, true, OnNetwork.Names.LinkLine(link) ?? OnNetwork.Names.AnswerLine(ClientAnswer.Failed));
                 return null;
         }
     }
 
-    /// <summary>What a press asked of vPilot is not sent: the pilot does it there, and is told so at once.</summary>
+    /// <summary>What a press asked of the client is not sent: the pilot does it there, and is told so at once.</summary>
     private void AwayByHand() =>
-        (_away.Send, _away.SentAt, _away.Failed, _away.Reason) = (null, null, true, VPilotHandling.LinkLine(new VPilotState.None()));
+        (_away.Send, _away.SentAt, _away.Failed, _away.Reason) = (null, null, true, OnNetwork.Names.LinkLine(new ClientState.None()));
 
     private void FollowPlan(StoredFlight flight, AwayRecord away, DateTimeOffset now)
     {
@@ -460,31 +461,31 @@ public sealed partial class FlightSession
     private string IfGone(AwayRecord away) => away.FiledAt is not null ? "filed" : away.ByHand || !CanFileAgain ? "byHand"
         : away.SeenDiffered || NeverFiled(away) ? "asks" : "files";
 
-    /// <summary>What vPilot is connected as in this flight's place, or VATSIM's data without its word; null for nobody.</summary>
+    /// <summary>What the client is connected as in this flight's place, or the network's data without its word; null for nobody.</summary>
     private string? OtherCallsign(AwayRecord away, DateTimeOffset now)
     {
-        var other = OffVatsim.Knows(_link) ? _link is VPilotState.Connected { Type: not null } c ? c.Callsign : null
+        var other = OffNetwork.Knows(_link) ? _link is ClientState.Connected { Type: not null } c ? c.Callsign : null
             : Network?.OnlineNow(now) == true ? Network.NetworkCallsign : null;
         if (other is null || other.Equals(away.Callsign, StringComparison.OrdinalIgnoreCase)) return null;
-        return VPilotProtocol.IsCallsign(other) ? other : "another callsign";
+        return FlightNetwork.IsCallsign(other) ? other : "another callsign";
     }
 
-    /// <summary>Not when vPilot connected after "Stay away": nothing is filed for a pilot who is not there.</summary>
+    /// <summary>Not when the client connected after "Stay away": nothing is filed for a pilot who is not there.</summary>
     private bool CanFileAgain => FilesForMe && AwayOf(_flight) is not { Stayed: true } && Plan?.Picked is { } picked && FilingAddress.Parse(picked.FilingLink) is not null;
 
     /// <summary>The plugin's answer to a command of a time away. False when there is none.</summary>
-    private bool AwayAnswered(bool connect, VPilotAnswer answer)
+    private bool AwayAnswered(bool connect, ClientAnswer answer)
     {
         if (AwayOf(_flight) is not { } away || _away.SentAt is null || connect != (away.BackAt is not null)) return false;
-        // Asked to disconnect while not connected: that is what was wanted, and vPilot's state says it.
-        if (answer is VPilotAnswer.Taken || !connect && answer is VPilotAnswer.NotConnected) return true;
-        (_away.Failed, _away.Reason) = (true, VPilotHandling.AnswerLine(answer));
+        // Asked to disconnect while not connected: that is what was wanted, and the client's state says it.
+        if (answer is ClientAnswer.Taken || !connect && answer is ClientAnswer.NotConnected) return true;
+        (_away.Failed, _away.Reason) = (true, OnNetwork.Names.AnswerLine(answer));
         return true;
     }
 
     /// <summary>This return's filing is wayPoint's to make or to prove.</summary>
     private AwayRecord? AwayFiling(string id) =>
-        FlownOnVatsim is { } flight && flight.Id == id && AwayOf(flight) is { BackAt: not null } away && (_away.File || away.FiledAt is not null) ? away : null;
+        FlownOnNetwork is { } flight && flight.Id == id && AwayOf(flight) is { BackAt: not null } away && (_away.File || away.FiledAt is not null) ? away : null;
 
     private FilingJob? AwayFilingDue(IFilingJobTold told, DateTimeOffset now)
     {
@@ -525,7 +526,7 @@ public sealed partial class FlightSession
     /// <summary>The form of this return's filing: wayPoint's window, or the page itself for the pilot to file on.</summary>
     private (CommandResult, Uri?, FilingJob?)? OpenAwayFiling(string id, bool site, IFilingJobTold told)
     {
-        if (FlownOnVatsim is not { } flight || flight.Id != id || AwayOf(flight) is not { } away) return null;
+        if (FlownOnNetwork is not { } flight || flight.Id != id || AwayOf(flight) is not { } away) return null;
         var step = AwayStepNow(flight, away, _clockNow);
         // While wayPoint looks for the plan there is nothing to file, unless the pilot is at it themselves.
         if (step is < AwayStep.LookingForPlan or AwayStep.Back
@@ -555,7 +556,7 @@ public sealed partial class FlightSession
     /// <param name="quiet">A critical phase: an end shows only when it was shown before it.</param>
     private AwayView? AwayViewOf(StoredFlight flight, bool quiet, DateTimeOffset now)
     {
-        if (FlownOnVatsim is null || _rowsUnread) return null;
+        if (FlownOnNetwork is null || _rowsUnread) return null;
         var atc = AtcView(now);
         var here = FirstHere(atc);
         if (_away.Asking) return new(Named(AwayStep.AskLeave), now, false, Plan?.Picked?.Callsign ?? "", null) { Here = here, NotSaved = _away.NotSaved };
@@ -585,12 +586,12 @@ public sealed partial class FlightSession
         return new(Named(step), away.GoneAt ?? away.LeftAt, away.Offline && !_away.On && !Online(away, now), away.Callsign, away.Type)
         {
             Here = step is AwayStep.Coordinate or AwayStep.Observer ? _away.StopHere : here, Mine = mine, Theirs = theirs, NotSaved = _away.NotSaved,
-            Observer = step is AwayStep.Observer or AwayStep.ConnectedAs ? VPilotProtocol.IsCallsign(_away.StopAs) ? _away.StopAs : null
+            Observer = step is AwayStep.Observer or AwayStep.ConnectedAs ? FlightNetwork.IsCallsign(_away.StopAs) ? _away.StopAs : null
                 : step is >= AwayStep.Away and < AwayStep.Connecting && away.Unasked ? OtherCallsign(away, now) : null,
             SeenFiled = away.SeenFiled, IfGone = away.Unasked && step == AwayStep.Away ? IfGone(away) : null,
             Unasked = away.Unasked, Quiet = away is { Unasked: true, Stayed: true } && step == AwayStep.Away, SinceUnknown = away.SinceUnknown,
-            NoPlugin = away.Unasked && !OffVatsim.Knows(_link),
-            Why = !away.Unasked ? null : _link is VPilotState.None ? "wayPoint's plugin is not attached to vPilot." : VPilotHandling.LinkLine(_link),
+            NoPlugin = away.Unasked && !OffNetwork.Knows(_link),
+            Why = !away.Unasked ? null : _link is ClientState.None ? $"wayPoint's plugin is not attached to {OnNetwork.Names.Client}." : OnNetwork.Names.LinkLine(_link),
             Line = step switch
             {
                 AwayStep.ConnectByHand => _away.Reason,

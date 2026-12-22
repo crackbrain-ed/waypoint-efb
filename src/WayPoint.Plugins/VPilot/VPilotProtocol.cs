@@ -4,7 +4,7 @@ using System.Globalization;
 using System.Text;
 using System.Text.RegularExpressions;
 
-namespace WayPoint.Core.VPilot
+namespace WayPoint.Plugins.VPilot
 {
     /// <summary>One line of the pipe between wayPoint and its plugin, read.</summary>
     public sealed class VPilotMessage

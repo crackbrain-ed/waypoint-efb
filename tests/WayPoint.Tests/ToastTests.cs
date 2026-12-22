@@ -30,7 +30,13 @@ public class ToastTests
         return JsonSerializer.Deserialize<Snapshot>(node.ToJsonString(), Snapshot.Json)!;
     }
 
-    private static Snapshot Counting(int round, int left) => Connect(a => a["countdown"] = new JsonObject { ["round"] = round, ["secondsLeft"] = left });
+    private static Snapshot Counting(int round, int left)
+    {
+        var shown = Connect(a => a["countdown"] = new JsonObject { ["round"] = round, ["secondsLeft"] = left });
+        // What the client is called is not sent to the page, so the fixture has no name.
+        return shown with { Flight = shown.Flight! with { Asks = [.. shown.Flight.Asks.Select(a => a.Countdown is { } c ? a with { Countdown = c with { Names = Support.Client } } : a)] } };
+    }
+
     private static Snapshot Quiet() => Connect(a => a["state"] = "seen");
 
     private static Snapshot Done(double? rate = 182.4) => Connect(a => a["state"] = "seen", f =>

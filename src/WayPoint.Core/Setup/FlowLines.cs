@@ -75,7 +75,7 @@ public static class FlowLines
                             found.GetValueOrDefault(tool) ? "found" : "missing", null));
                     break;
                 case Tools.VPilot:
-                    lines.Add(VPilot(found.GetValueOrDefault(Tools.VPilot), On(Tools.VPilot), s.ConnectForMe) with { Place = place });
+                    lines.Add(Client(programs, entry.Tool, found.GetValueOrDefault(Tools.VPilot), On(Tools.VPilot), s.ConnectForMe) with { Place = place });
                     break;
                 case Tools.Pegasus:
                     var handles = !s.HandlePegasus ? "You handle it"
@@ -103,9 +103,9 @@ public static class FlowLines
         new("vatsim", "VATSIM", s.FileForMe ? "wayPoint files the plan once every value matches" : "wayPoint checks your filing; you press Submit",
             true, s.Vatsim is null ? "notSetUp" : "account", new("account", true));
 
-    /// <summary>The vPilot line, on its own: connecting for the pilot changes here alone.</summary>
-    private static FlowLine VPilot(bool there, bool on, bool connect) =>
-        new("vpilot", "vPilot", (on, connect) switch
+    /// <summary>The line of the flying network's client, on its own: connecting for the pilot changes here alone.</summary>
+    private static FlowLine Client(ProgramList programs, string id, bool there, bool on, bool connect) =>
+        new(id, programs.Name(id), (on, connect) switch
         {
             (true, true) => "wayPoint starts it and connects it after a countdown",
             (true, false) => "wayPoint starts it; you press Connect",

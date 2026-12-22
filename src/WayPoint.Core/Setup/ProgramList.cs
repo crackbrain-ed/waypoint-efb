@@ -12,6 +12,9 @@ public sealed record KnownProgram(string Id, string Name, string Process)
     /// <summary>What is said beside it once it is found.</summary>
     public string? Via { get; init; }
 
+    /// <summary>It connects the pilot to a flying network.</summary>
+    public bool IsClient { get; init; }
+
     /// <summary>Its suggested place in the start order; null when wayPoint never starts it.</summary>
     public StartPlace? Start { get; init; }
 
@@ -43,6 +46,7 @@ public sealed class ProgramList
     {
         _all = [new(Sim, "MSFS 2024", SimProcess), .. declared];
         All = _all.Select(p => p.Id).ToList();
+        Clients = _all.Where(p => p.IsClient).Select(p => p.Id).ToList();
         Closable = _all.Where(p => p.Close is not null).OrderBy(p => p.Close).Select(p => p.Id).ToList();
         var starts = _all.Where(p => p.Start is not null).OrderBy(p => p.Start!.Rank).ToLookup(p => p.Start!.AfterSim, p => p.Id);
         (BeforeSim, AfterSim) = (starts[false].ToList(), starts[true].ToList());
@@ -52,6 +56,9 @@ public sealed class ProgramList
 
     /// <summary>The programs a detector looks for, the sim first.</summary>
     public IReadOnlyList<string> All { get; }
+
+    /// <summary>The programs that connect the pilot to a flying network.</summary>
+    public IReadOnlyList<string> Clients { get; }
 
     /// <summary>The programs wayPoint may ask to close when the sim has gone: never the sim, never wayPoint.</summary>
     public IReadOnlyList<string> Closable { get; }

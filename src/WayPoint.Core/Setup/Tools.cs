@@ -4,7 +4,7 @@ namespace WayPoint.Core.Setup;
 public static class Tools
 {
     /// <summary>The ids that parts of the core still name.</summary>
-    public const string Gsx = "gsx", Any2Gsx = "any2gsx", ActiveSky = "activeSky", SimBrief = "simbrief", VPilot = "vpilot", Pegasus = "pegasus";
+    public const string Gsx = "gsx", Any2Gsx = "any2gsx", ActiveSky = "activeSky", SimBrief = "simbrief", VPilot = "vpilot", Pegasus = "pegasus", Vatsim = "vatsim";
 
     public const string JustFly = "justFly";
     public const string SimBriefOffline = "simbriefOffline";
@@ -21,6 +21,9 @@ public static class Tools
 
     /// <summary>The flight is flown on the network.</summary>
     public static bool Online(string scenario) => scenario is SimBriefVatsim or VamsysVatsim;
+
+    /// <summary>The flying network of the flight; null when it is flown on none.</summary>
+    public static string? NetworkOf(string scenario) => Online(scenario) ? Vatsim : null;
 
     /// <summary>The flight is booked and planned through the pilot's airline.</summary>
     public static bool Airline(string scenario) => scenario is VamsysOffline or VamsysVatsim;

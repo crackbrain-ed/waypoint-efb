@@ -90,7 +90,7 @@ public sealed partial class PlanFlow
             _ when FilingPressed => cantTell,
             FilingAt.SignedOut => $"You are not signed in to VATSIM. Press {FilingSignInWords}: wayPoint goes on by itself after that.",
             FilingAt.RobotCheck => $"VATSIM asks for a security check. Press {CheckWords}: wayPoint goes on by itself after that.",
-            FilingAt.StillConnected => $"You are still connected as {step.Label}. Disconnect in vPilot: wayPoint files after that.",
+            FilingAt.StillConnected => $"You are still connected as {step.Label}. Disconnect in {_names.Client}: wayPoint files after that.",
             FilingAt.OtherFiling => "VATSIM already shows a plan of yours for these airports, so wayPoint filed nothing.",
             FilingAt.ChecksDiffer when step.Label is { } field =>
                 $"wayPoint did not file: the plan has {Field(field)} {step.Sent}, the booking {step.Shown}.",

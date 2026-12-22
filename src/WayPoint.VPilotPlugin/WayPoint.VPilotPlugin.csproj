@@ -11,7 +11,7 @@
   </PropertyGroup>
   <ItemGroup>
     <PackageReference Include="Microsoft.NETFramework.ReferenceAssemblies" Version="1.0.3" PrivateAssets="all" />
-    <Compile Include="..\WayPoint.Core\VPilot\VPilotProtocol.cs" Link="VPilotProtocol.cs" />
+    <Compile Include="..\WayPoint.Plugins\VPilot\VPilotProtocol.cs" Link="VPilotProtocol.cs" />
   </ItemGroup>
   <ItemGroup Condition="'$(VPilotPluginIncluded)' == 'true'">
     <Reference Include="RossCarlson.Vatsim.Vpilot.Plugins">
