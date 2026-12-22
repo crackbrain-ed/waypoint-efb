@@ -285,11 +285,18 @@ public sealed class OwnProfilesTests : IDisposable
         var settings = new JsonSettingsStore(_data.Path, _ => { });
         Look();
         Assert.True(settings.Save(SetupSettings.Empty with { OwnProfiles = All }));
-        Assert.Equal(All, new JsonSettingsStore(_data.Path, _ => { }).Load().OwnProfiles);
+        Assert.Equal(All, new JsonSettingsStore(_data.Path, _ => { }).Load()!.OwnProfiles);
+        using (var away = new TempFolder())
+        {
+            var zip = Path.Combine(away.Path, "copy.zip");
+            new FolderReset(_data.Path).SaveCopy(zip);
+            using var copy = System.IO.Compression.ZipFile.OpenRead(zip);
+            Assert.NotNull(copy.GetEntry("profiles/example.json"));
+        }
         new FolderReset(_data.Path).Run(ResetKind.Settings);
         Look();
         Assert.Single(All);
-        Assert.False(_own.Use(new JsonSettingsStore(_data.Path, _ => { }).Load().OwnProfiles));
+        Assert.False(_own.Use(new JsonSettingsStore(_data.Path, _ => { }).Load()!.OwnProfiles));
         new FolderReset(_data.Path).Run(ResetKind.Everything);
         Assert.False(Directory.Exists(_own.Folder));
     }

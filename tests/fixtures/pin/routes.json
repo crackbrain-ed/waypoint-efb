@@ -70,6 +70,7 @@
   "POST /api/lock/unlock (also while locked)",
   "POST /api/plan/check",
   "GET /api/plugins",
+  "POST /api/plugins/{id}/settings (this PC only)",
   "POST /api/report/crash/seen",
   "GET /api/report/facts",
   "GET /api/reset (this PC only)",
