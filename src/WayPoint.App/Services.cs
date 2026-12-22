@@ -37,8 +37,8 @@ public sealed record Services(
     public Action<int>? ClosingRound { get; init; }
 
     /// <summary>The host service of this type for this plugin alone; null for one wayPoint does not have yet.</summary>
-    public static Func<PluginManifest, Type, IHostService?> HostParts(ILoopback loopback) =>
-        (plugin, service) => service == typeof(ILoopbackReader) ? loopback.For(plugin) : null;
+    public static Func<PluginManifest, Type, IHostService?> HostParts(ILoopback loopback, PluginPc pc) =>
+        (plugin, service) => service == typeof(ILoopbackReader) ? loopback.For(plugin) : pc.For(plugin, service);
 
     /// <summary>The plugins this wayPoint was built with, the same on every source.</summary>
     public required PluginRegistry Plugins { get; init; }
@@ -216,7 +216,8 @@ public sealed record Services(
             var booking = new BookingWindow(host, clock, BookingPages, log, sim.Clock.GetUtcNow,
                 s => sessions.Seen(SessionSite.Vamsys, s));
             var invented = new FixtureLoopback(folder, Elapsed);
-            var builtIn = PluginRegistry.Start(WayPoint.Plugins.BuiltIn.All, log, HostParts(invented));
+            var inventedPc = PluginPc.Invented(folder, process => Tools.Programs.Where(t => Tools.ProcessName(t) == process).Select(t => tools.Running([t])[t]).FirstOrDefault());
+            var builtIn = PluginRegistry.Start(WayPoint.Plugins.BuiltIn.All, log, HostParts(invented, inventedPc));
             return new(sim,
                 new FixtureSimBriefSource(Path.Combine(folder, "simbrief"), () => opener.LastStaticId, airline: () => opener.LastWasAirline,
                     unmade: () => window.Making is { } id && opener.LastMadeStaticId != id, booked: () => opener.Booking,
@@ -246,8 +247,12 @@ public sealed record Services(
         var version = Assembly.GetExecutingAssembly().GetName().Version?.ToString(3) ?? "0";
         var calls = new OutsideCalls(Path.Combine(o.DataFolder, OutsideCalls.FileName), TimeProvider.System, log);
         var http = calls.Client(redirects: true);
-        var detector = new WindowsProgramDetector();
         var processes = new ProcessWatch();
+        var finder = new ProgramFinder(new WindowsRegistry());
+        var loopback = new LocalLoopback(LocalLoopback.ClientOf(calls));
+        var plugins = PluginRegistry.Start(WayPoint.Plugins.BuiltIn.All, log, HostParts(loopback, PluginPc.Local(finder, processes.Runs)));
+        var detector = new WindowsProgramDetector(plugins, finder, WindowsProgramDetector.Sim);
+        string? PegasusLogs() => plugins.Find(Tools.Id(ToolId.Pegasus))?.Manifest?.Program is { } program ? finder.ReadFolder(program) : null;
         var shell = new ShellUrlOpener(log);
         var real = pages ?? new WebViewPageHost(o.DataFolder, post, shell, localOnly: false, log);
         // Every page opened by wayPoint takes its turn here; only the gated host is handed to the windows.
@@ -258,8 +263,6 @@ public sealed record Services(
         var closer = new WindowsToolCloser(o.Sim, Tools.ProcessName, ClosingRules.AnswerWait, TimeProvider.System, elevated);
         var starter = new WindowsToolStarter(o.Sim, Tools.ProcessName, detector.Executable, new WindowsSimStart(o.Sim));
         var sources = new WindowsAppSources(o.Sim);
-        var loopback = new LocalLoopback(LocalLoopback.ClientOf(calls));
-        var plugins = PluginRegistry.Start(WayPoint.Plugins.BuiltIn.All, log, HostParts(loopback));
         var own = new OwnProfiles(o.DataFolder, plugins);
         return new(
             new SimLinkSource(new SimConnectLinkFactory(), () => new([.. plugins.Variables, .. own.Variables]), TimeProvider.System, new SimLinkTiming(), log),
@@ -267,9 +270,9 @@ public sealed record Services(
             detector, processes, shell, settings,
             network, new AskConnector(),
             new CommunityAircraft(WindowsSimStart.UserConfig(SimCopy.Store)!, log),
-            new PegasusLogFile(detector.PegasusLogs, log), memory,
+            new PegasusLogFile(PegasusLogs, log), memory,
             processes, closer,
-            new PegasusReportFile(detector.PegasusLogs, log),
+            new PegasusReportFile(PegasusLogs, log),
             real, new PlanWindow(gated, TimeProvider.System, () => PlanSite.SimBrief, log, a => checks.SeenAirframes(a)),
             new BookingWindow(gated, TimeProvider.System, site => site, log, session: s => checks.Seen(SessionSite.Vamsys, s)),
             processes, starter,

@@ -111,30 +111,69 @@ public sealed class PinnedListsTests
     }
 
     /// <summary>
-    /// The detector calls Windows itself and takes no stand-in, and a test must not read this PC's registry. So this is
-    /// read from the built program: every place its methods name, with the hive or folder named right before it, as one set
-    /// without the methods. A method that is split or moved within it changes nothing.
+    /// The pin was read from the built detector, when that called Windows itself. The plugins declare the places now, so the same
+    /// list is made of what the detector asks a made-up PC for and of where it finds a file there: each name with the hive or
+    /// folder it is right under. The PC's lists of installed programs and what lies deeper in a folder stand alone, as pinned.
     /// </summary>
     [Fact]
     public void What_the_detector_reads()
     {
-        var type = typeof(WindowsProgramDetector);
-        var places = new[] { type }.Concat(type.GetNestedTypes(BindingFlags.NonPublic))
-            .SelectMany(t => t.GetMembers(BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Static | BindingFlags.Instance | BindingFlags.DeclaredOnly))
-            .OfType<MethodBase>().SelectMany(m => Under(Places(m))).Distinct().OrderBy(p => p.Under, StringComparer.Ordinal).ThenBy(p => p.Name, StringComparer.Ordinal);
-        PinnedFile.Check("detector", new JsonArray(places.Select(p => (JsonNode)new JsonObject { ["under"] = p.Under, ["name"] = p.Name }).ToArray()));
-
-        // A hive or folder belongs to the name that follows it at once; one without a name stands alone.
-        static IEnumerable<(string? Under, string? Name)> Under(List<string> said)
+        HashSet<(string? Under, string? Name)> places = [];
+        void Say(params string?[] names) => places.UnionWith(names.Where(n => n is not null).Select(n => ((string?)null, n)));
+        void Below(string root, string file, Environment.SpecialFolder? folder = null)
         {
-            foreach (var view in said.Where(s => s.StartsWith(View))) yield return (null, view);
-            said = said.Where(s => !s.StartsWith(View)).ToList();
-            static bool Root(string text) => text.StartsWith("registry: ") || text.StartsWith("folder: ");
-            for (var i = 0; i < said.Count; i++)
-                if (!Root(said[i])) yield return (null, said[i]);
-                else if (i + 1 < said.Count && !Root(said[i + 1])) yield return (said[i], said[++i]);
-                else yield return (said[i], null);
+            var parts = Path.GetRelativePath(root, file).Split('\\').Select(p => p.EndsWith(".exe", StringComparison.Ordinal) ? ".exe" : p).ToList();
+            if (folder is not null) places.Add(($"folder: {folder}", parts[0]));
+            Say([.. folder is null ? parts : parts.Skip(1)]);
         }
+        using var pc = new MadeUpPc();
+        pc.InstallAll();
+        var plugins = Support.BuiltIns();
+        var detector = pc.Detector(plugins);
+        WayPoint.Core.Plugins.Contracts.ProgramAccess Of(ToolId tool) => plugins.Find(Tools.Id(tool))!.Manifest!.Program!;
+
+        Assert.All(detector.Detect(), t => Assert.True(t.Found, t.Id.ToString()));
+        Say([.. detector.Detect().Select(t => t.Via)]);
+        Assert.NotNull(detector.Executable(ToolId.ActiveSky));
+        Below(pc.InstallFolders[ToolId.Gsx], detector.Executable(ToolId.Gsx)!);
+        Below(pc.InstallFolders[ToolId.Pegasus], detector.Executable(ToolId.Pegasus)!);
+        Below(pc.Roaming, detector.Executable(ToolId.Any2Gsx)!, Environment.SpecialFolder.ApplicationData);
+        // The two that are known by a name in the lists.
+        Say(Of(ToolId.Gsx).Record!.Text, Of(ToolId.ActiveSky).Record!.Text);
+
+        Below(pc.InstallFolders[ToolId.Pegasus], pc.Finder.ReadFolder(Of(ToolId.Pegasus))!);
+        // An install folder on the network is not looked in: the documented place.
+        const string network = @"\\";
+        pc.Registry.Set(MadeUpPc.PegasusKey, "InstallLocation", network + @"server\share");
+        Below(pc.Local, pc.Finder.ReadFolder(Of(ToolId.Pegasus))!, Environment.SpecialFolder.LocalApplicationData);
+        Say(network);
+
+        // The other copy of the sim, by the beginning of its folder's name.
+        const string store = "Microsoft.Limitless";
+        pc.Registry.Remove(MadeUpPc.SteamKey);
+        pc.Folder(pc.Local, "Packages", store[..^1]);
+        Assert.False(detector.Detect()[0].Found);
+        pc.Folder(pc.Local, "Packages", store + "_example");
+        Assert.True(detector.Detect()[0].Found);
+        Say(detector.Detect()[0].Via, store + "*");
+        places.Add(("folder: LocalApplicationData", "Packages"));
+
+        foreach (var (root, key, name) in pc.Registry.Asked)
+        {
+            var hive = $"registry: {(root == WayPoint.Core.Plugins.Contracts.RegistryRoot.User ? "CurrentUser" : "LocalMachine")}";
+            var list = MadeUpPc.MachineLists.FirstOrDefault(l => key.StartsWith(l, StringComparison.Ordinal));
+            places.Add((hive, list is null ? key : null));
+            Say(list, name);
+        }
+        // Which hive is whose, and which half of the registry: of the one class that opens it. What opens a key names no hive itself.
+        Assert.Equal(Microsoft.Win32.RegistryHive.CurrentUser, WindowsRegistry.HiveOf(WayPoint.Core.Plugins.Contracts.RegistryRoot.User));
+        Assert.Equal(Microsoft.Win32.RegistryHive.LocalMachine, WindowsRegistry.HiveOf(WayPoint.Core.Plugins.Contracts.RegistryRoot.Machine));
+        Assert.Equal([View + "Registry64"], typeof(WindowsRegistry).GetMethods(BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Static | BindingFlags.Instance | BindingFlags.DeclaredOnly)
+            .Where(m => m.Name != nameof(WindowsRegistry.HiveOf)).SelectMany(Places));
+        Say(View + "Registry64");
+
+        PinnedFile.Check("detector", new JsonArray(places.OrderBy(p => p.Under, StringComparer.Ordinal).ThenBy(p => p.Name, StringComparer.Ordinal)
+            .Select(p => (JsonNode)new JsonObject { ["under"] = p.Under, ["name"] = p.Name }).ToArray()));
     }
 
     private const string View = "registry view: ";
@@ -151,7 +190,7 @@ public sealed class PinnedListsTests
     private static readonly Dictionary<short, OpCode> Codes = typeof(OpCodes).GetFields(BindingFlags.Public | BindingFlags.Static)
         .Select(f => (OpCode)f.GetValue(null)!).ToDictionary(c => c.Value);
 
-    /// <summary>The texts, registry hives and special folders a method names.</summary>
+    /// <summary>The registry hives and views a method names.</summary>
     private static List<string> Places(MethodBase method)
     {
         List<string> said = [];
@@ -160,15 +199,11 @@ public sealed class PinnedListsTests
         {
             var code = il[at] == 0xFE ? Codes[(short)(0xFE00 | il[at + 1])] : Codes[il[at]];
             at += code.Size;
-            if (code == OpCodes.Ldstr) said.Add(method.Module.ResolveString(BitConverter.ToInt32(il, at)));
             var number = code == OpCodes.Ldc_I4 ? BitConverter.ToInt32(il, at) : code == OpCodes.Ldc_I4_S ? (sbyte)il[at] : 0;
             if (number is unchecked((int)0x80000001) or unchecked((int)0x80000002)) said.Add($"registry: {(Microsoft.Win32.RegistryHive)number}");
             // Which half of the registry is read: an entry of its own.
             if (number is (int)Microsoft.Win32.RegistryView.Registry64 or (int)Microsoft.Win32.RegistryView.Registry32)
                 said.Add($"{View}{(Microsoft.Win32.RegistryView)number}");
-            // The two folders of the pilot's own data; a small number of another kind reads the same and is pinned with them.
-            if (number is (int)Environment.SpecialFolder.ApplicationData or (int)Environment.SpecialFolder.LocalApplicationData)
-                said.Add($"folder: {(Environment.SpecialFolder)number}");
             at += code.OperandType switch
             {
                 OperandType.InlineNone => 0,

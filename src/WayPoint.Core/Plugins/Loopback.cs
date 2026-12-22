@@ -1,4 +1,3 @@
-using System.Text;
 using WayPoint.Core.Plugins.Contracts;
 using WayPoint.Core.Sim;
 
@@ -53,16 +52,7 @@ public sealed class LocalLoopback(HttpClient http) : ILoopback
             using var response = await http.GetAsync($"http://localhost:{port}{path}", HttpCompletionOption.ResponseHeadersRead, limit.Token);
             if (response.StatusCode != System.Net.HttpStatusCode.OK) return No($"status {(int)response.StatusCode}");
             using var body = await response.Content.ReadAsStreamAsync(limit.Token);
-            using var held = new MemoryStream();
-            var buffer = new byte[16384];
-            for (int read; (read = await body.ReadAsync(buffer, limit.Token)) > 0;)
-            {
-                if (held.Length + read > MostBytes) return No("too long");
-                held.Write(buffer, 0, read);
-            }
-            held.Position = 0;
-            using var text = new StreamReader(held, Encoding.UTF8);
-            return Answer.Of(text.ReadToEnd());
+            return await PluginPc.TextAsync(body, MostBytes, limit.Token) is { } text ? Answer.Of(text) : No("too long");
         }
         catch (Exception e) when (e is HttpRequestException or IOException || (e is OperationCanceledException && !ct.IsCancellationRequested))
         {

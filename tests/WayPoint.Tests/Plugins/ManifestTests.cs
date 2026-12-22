@@ -47,6 +47,44 @@ public sealed class ManifestTests
         }.Concat(new[] { "", "/", "example", "//one.example", "/a/../b", "/a?b=c", "/a#b", "/a%2fb", "/a\n", "/a/", ":80/a", "@one.example/a", "/" + new string('a', 64), null! }
             .Select(p => reads with { Loopback = new("port", [p]) })))
             all.Add("it declares something to read on this PC that is not valid", bad);
+        // K6: each part of a program's declaration has its check.
+        var program = new ProgramAccess("ExampleApp")
+        {
+            Record = new(RecordBy.UserKey, "Example App"), IconIsFile = true, Via = "example",
+            Files = [new(FolderRoot.Install, []), new(FolderRoot.LocalData, ["Example App", "bin"])], Reads = [new(FolderRoot.Install, ["Logs"])],
+        };
+        var bare = new ProgramAccess("ExampleApp");
+        var installed = Good with { Capabilities = [Capability.InstallRead, Capability.FilesRead], Program = program };
+        Assert.Null(ManifestCheck.Refuse(installed));
+        Assert.Null(ManifestCheck.Refuse(installed with { Program = program with { Key = new(RegistryRoot.Machine, @"SOFTWARE\Example\Example App") } }));
+        Assert.Null(ManifestCheck.Refuse(installed with { Program = bare with { Folder = new(FolderRoot.RoamingData, ["Example"]) } }));
+        RegistryPlace[] keys =
+        [
+            new(RegistryRoot.User, ""), new(RegistryRoot.User, "SOFTWARE"), new(RegistryRoot.Machine, @"SYSTEM\Example"), new(RegistryRoot.Machine, @"SAM\SAM"), new(RegistryRoot.User, @"\SOFTWARE\Example"),
+            new(RegistryRoot.User, @"SOFTWARE\Example\"), new(RegistryRoot.User, @"SOFTWARE\..\SYSTEM"), new((RegistryRoot)9, @"SOFTWARE\Example"), new(RegistryRoot.User, @"SOFTWARE\" + new string('e', 200)), new(RegistryRoot.User, null!),
+        ];
+        InstallRecord[] records =
+        [
+            new(RecordBy.UserKey, ""), new(RecordBy.UserKey, @"..\Run"), new(RecordBy.UserKey, @"Example\App"), new(RecordBy.UserKey, null!), new(RecordBy.Name, ""), new(RecordBy.NameStart, ""),
+            new(RecordBy.Name, "Exam\nple"), new(RecordBy.Name, null!), new((RecordBy)9, "Example"),
+        ];
+        RootedFolder[] folders =
+        [
+            .. new[] { "", ".", "..", @"..\Example", @"a\b", "a/b", @"C:\Example", "C:", @"\\server\share", "CON", "con.txt", "nul", "COM1", "LPT9.log", "file.txt:stream", "Example.", "Example ", "%APPDATA%", "*", null! }
+                .Select(part => new RootedFolder(FolderRoot.LocalData, [part])),
+            new(FolderRoot.LocalData, []), new(FolderRoot.RoamingData, []), new((FolderRoot)9, ["Example"]), new(FolderRoot.LocalData, null!), new(FolderRoot.LocalData, ["a", "b", "c", "d", "e", "f"]),
+        ];
+        ProgramAccess[] programs =
+        [
+            program with { Process = "ExampleApp.exe" }, program with { Process = @"..\ExampleApp" }, program with { Process = "NUL" }, program with { Process = null! }, program with { Via = "two\nlines" },
+            bare, program with { Record = null }, bare with { Folder = new(FolderRoot.LocalData, ["Example"]), IconIsFile = true }, bare with { Folder = new(FolderRoot.LocalData, ["Example"]), Files = [new(FolderRoot.Install, [])] },
+            program with { Folder = new(FolderRoot.Install, ["Example"]) }, program with { Key = new(RegistryRoot.User, @"SOFTWARE\Example"), Folder = new(FolderRoot.LocalData, ["Example"]) },
+            program with { Files = null! }, program with { Reads = null! }, program with { Files = [null!] }, program with { Reads = [.. Enumerable.Repeat(new RootedFolder(FolderRoot.Install, []), 6)] },
+            .. keys.Select(k => program with { Key = k }), .. records.Select(r => program with { Record = r }),
+            .. folders.SelectMany(f => new[] { program with { Files = [f] }, program with { Reads = [f] }, program with { Folder = f } }),
+        ];
+        foreach (var bad in new[] { installed with { Capabilities = [Capability.FilesRead] }, installed with { Capabilities = [Capability.InstallRead] } }.Concat(programs.Select(p => installed with { Program = p })))
+            all.Add("it declares a program that is not valid", bad);
         all.Add("it claims something twice", Good with { Claims = [new(ClaimKind.Process, "Example"), new(ClaimKind.Process, "example")] });
         return all;
     }

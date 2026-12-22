@@ -26,14 +26,30 @@ public interface IOutsideClient : IHostService;
 /// <summary><c>page.window</c>: a window of wayPoint's own for the declared hosts. It never gives a cookie or the profile folder.</summary>
 public interface IOwnPages : IHostService;
 
-/// <summary><c>files.read</c>: the text of files under a declared root, read only.</summary>
-public interface IRootedFiles : IHostService;
+/// <summary><c>files.read</c>: the text of files in the folder of <see cref="ProgramAccess.Reads"/>, read only.</summary>
+public interface IRootedFiles : IHostService
+{
+    /// <summary>The whole text of a file of a sensible size. Anything else is "can't tell", and never says where it was looked for.</summary>
+    /// <param name="path">Below the folder: plain names with "\" between them. No link is followed.</param>
+    Task<Answer<string>> ReadAsync(string path, CancellationToken ct);
+}
 
-/// <summary><c>install.read</c>: the uninstall records and registry values the plugin declared, read only.</summary>
-public interface IInstallReader : IHostService;
+/// <summary>
+/// <c>install.read</c>: the plugin may declare its program (<see cref="ProgramAccess"/>), and the core reads the install records
+/// and the key named there, read only. No member takes a key or gives what a record holds.
+/// </summary>
+public interface IInstallReader : IHostService
+{
+    /// <summary>Whether the declared program is on this PC. Not for the sim loop.</summary>
+    Answer<bool> Found();
+}
 
 /// <summary><c>process.watch</c>: whether the plugin's own program runs.</summary>
-public interface IOwnProcess : IHostService;
+public interface IOwnProcess : IHostService
+{
+    /// <summary>By the declared process name. Not for the sim loop.</summary>
+    Answer<bool> Running();
+}
 
 /// <summary><c>window.read</c>: the declared controls in the window of the plugin's own program.</summary>
 public interface IOwnWindowReader : IHostService;

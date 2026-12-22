@@ -7,7 +7,7 @@ public enum ClaimKind
 {
     /// <summary>A host as in an address, in lower case.</summary>
     Host,
-    /// <summary>A program's process name, without ".exe".</summary>
+    /// <summary>A program's process name, without ".exe". Also held by declaring the program.</summary>
     Process,
     /// <summary>The key of a sim variable, "plugin.key" for one a plugin declares.</summary>
     Variable,
@@ -43,6 +43,9 @@ public sealed record PluginManifest(string Id, string Name, PluginKind Kind, str
 
     /// <summary>For <see cref="Capability.LoopbackGet"/>; null reads nothing there.</summary>
     public LoopbackAccess? Loopback { get; init; }
+
+    /// <summary>For <see cref="Capability.InstallRead"/>: the plugin's own program; null when it has none.</summary>
+    public ProgramAccess? Program { get; init; }
 
     /// <summary>For an aircraft: what its variables mean and which aircraft it is for. Its variables are the manifest's.</summary>
     public AircraftProfile? Profile { get; init; }
