@@ -981,8 +981,8 @@ public class LockHostTests
         }
     }
 
-    /// <summary>The tests in the real browser: they run alone, as every test on the WebView2 runtime does.</summary>
-    [Collection(WebView2Tests.Name)]
+    /// <summary>The tests in the real browser: they run in one of the lanes, as every test on the WebView2 runtime does.</summary>
+    [Collection(WebView2Tests.Shown)]
     public sealed class InTheBrowser
     {
         [RuntimeFact]

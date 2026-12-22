@@ -42,6 +42,7 @@ const PC = [
   ['your apps', '[aria-label="Your apps"] :is(button, [role="switch"])', /^/],
   ['update wayPoint', 'button, a', /^(Update and restart|Restart|Check now|Open the download page)$/],
   ['the window', '[aria-label="The window"] [role="switch"]', /^/],
+  ['the app in the sim\'s tablet', '[aria-label="In the sim\'s tablet"] button', /^/],
   ['a file window', 'input[type="file"]', /^/],
 ];
 /** In the page: which of them are there. Hidden ones count. */

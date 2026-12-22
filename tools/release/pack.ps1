@@ -52,7 +52,9 @@ if (Test-Path $plugin) {
     Write-Warning 'This build holds no vPilot plugin (vPilot was not found at build time); the release goes without it.'
 }
 $tablet = Join-Path $built 'tablet-package'
-if (-not (Test-Path (Join-Path $tablet 'waypoint-efb-tablet\manifest.json'))) { throw "The app for the MSFS tablet is missing: $tablet" }
+foreach ($name in 'waypoint-efb-tablet', 'waypoint-toolbar') {
+    if (-not (Test-Path (Join-Path $tablet "$name\manifest.json"))) { throw "The package for MSFS is missing: $(Join-Path $tablet $name)" }
+}
 if (Test-Path (Join-Path $publish 'tablet-package')) { Remove-Item -Recurse -Force (Join-Path $publish 'tablet-package') }
 Copy-Item -Recurse $tablet (Join-Path $publish 'tablet-package')
 $fixtures = Join-Path $publish 'tests\fixtures'
