@@ -128,6 +128,8 @@ public sealed class TabletService(TabletParts parts, SetupService setup, Action<
     private async Task Follow()
     {
         if (setup.SimTablet is not { } on) return;
+        // A failure on the way leaves it to the loop to try again.
+        _settled = false;
         var status = parts.Package.Apply(on);
         var ended = !on && status.State is not (TabletState.Waits or TabletState.Failed or TabletState.NotFound);
         _settled = ended || status.State is TabletState.Added or TabletState.Failed;
