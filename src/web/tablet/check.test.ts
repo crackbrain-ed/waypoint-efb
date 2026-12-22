@@ -72,13 +72,13 @@ test('a name behind a guard passes, and only there', () => {
 });
 
 test('an exception is for its name only, and fails once the script no longer needs it', () => {
-  const link = 'var jsx; jsx("a", { target: "_blank" });', exceptions = [{ name: '_blank', until: 'E9' }];
+  const link = 'var jsx; jsx("a", { target: "_blank" });', exceptions = [{ name: '_blank' }];
   assert.deepEqual(wrongInScript(link, { exceptions }), []);
   assert.match(wrongInScript(`${link} window.open("x")`, { exceptions })[0], /^open is not/);
   assert.match(wrongInScript('var jsx; jsx("a", {});', { exceptions })[0], /_blank is no longer used: take its exception out/);
   assert.match(wrongInScript(`${link} ${link}`, { exceptions: [{ name: '_blank', uses: 1 }] })[0], /_blank is used 2 times/);
-  // Open windows and links are there until E9 only, and with nothing else about them.
-  for (const name of [...names(known.script.never), ...names(known.script.neverText)]) for (const e of known.script.exceptions.filter((x: { name: string }) => x.name === name)) assert.equal(e.until, 'E9');
+  // What must never be there, such as a window or a link to one, has no exception.
+  for (const name of [...names(known.script.never), ...names(known.script.neverText)]) assert.ok(!known.script.exceptions.some((e: { name: string }) => e.name === name), name);
 });
 
 test('styles the browser doesn\'t know fail', () => {

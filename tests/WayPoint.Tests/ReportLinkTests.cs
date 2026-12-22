@@ -9,7 +9,7 @@ namespace WayPoint.Tests;
 /// The page's link to GitHub, up to the press of it in wayPoint's own window. Nothing is opened: what would go to the
 /// browser is only written down.
 /// </summary>
-[Collection(WebView2Tests.Name)]
+[Collection(WebView2Tests.Shown)]
 public sealed class ReportLinkTests : IDisposable
 {
     private readonly DesktopRig _rig = new();

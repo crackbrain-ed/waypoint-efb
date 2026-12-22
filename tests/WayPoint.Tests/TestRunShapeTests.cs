@@ -10,7 +10,7 @@ using Xunit.Sdk;
 
 namespace WayPoint.Tests;
 
-/// <summary>How the full run is laid out: the browser tests one at a time, first, and everything else beside them.</summary>
+/// <summary>How the full run is laid out: the browser tests in a few lanes, first, and everything else beside them.</summary>
 public sealed class TestRunShapeTests
 {
     private static readonly Assembly Tests = typeof(TestRunShapeTests).Assembly;
@@ -18,47 +18,70 @@ public sealed class TestRunShapeTests
     private static IEnumerable<Type> RuntimeClasses() => Tests.GetTypes().Where(t => t.GetMethods()
         .Any(m => m.GetCustomAttribute<RuntimeFactAttribute>() is not null || m.GetCustomAttribute<RuntimeTheoryAttribute>() is not null));
 
+    private static string? Lane(Type type) => type.GetCustomAttributesData()
+        .SingleOrDefault(a => a.AttributeType == typeof(CollectionAttribute))?.ConstructorArguments[0].Value as string;
+
+    /// <summary>Whether a test of the class has one of these in hand: in a field, or in a method that waits, whose locals are fields too.</summary>
+    private static bool Holds(Type type, Type held) =>
+        type.GetNestedTypes(BindingFlags.NonPublic).Where(n => n.IsDefined(typeof(System.Runtime.CompilerServices.CompilerGeneratedAttribute), false)).Append(type)
+            .Any(t => t.GetFields(BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic).Any(f => f.FieldType == held));
+
+    /// <summary>
+    /// One lane made the browser tests the longest chain of the run, most of it waiting. The
+    /// number is fixed on purpose: a class outside the lanes would be one more browser beside them, and nobody would see it.
+    /// </summary>
     [Fact]
-    public void Every_class_with_tests_on_the_real_browser_is_in_the_one_browser_collection()
+    public void Every_class_with_tests_on_the_real_browser_is_in_one_of_the_six_lanes()
     {
+        Assert.Equal(6, WebView2Tests.Lanes.Distinct().Count());
+        Assert.Equal(6, WebView2Tests.Lanes.Length);
         var classes = RuntimeClasses().ToList();
-        Assert.NotEmpty(classes);
-        Assert.All(classes, c => Assert.Equal(WebView2Tests.Name,
-            c.GetCustomAttributesData().SingleOrDefault(a => a.AttributeType == typeof(CollectionAttribute))?.ConstructorArguments[0].Value));
+        Assert.All(classes, c => Assert.Contains(Lane(c), WebView2Tests.Lanes));
+        Assert.All(WebView2Tests.Lanes, lane => Assert.Contains(classes, c => Lane(c) == lane));
+        // Edge started by the test itself is a browser as well.
+        var edge = Tests.GetTypes().Where(t => t.GetMethods().Any(m => m.IsDefined(typeof(FactAttribute), true)) && Holds(t, typeof(HeadlessEdge))).ToList();
+        Assert.Contains(typeof(FramingBrowserTests), edge);
+        Assert.All(edge, c => Assert.Contains(Lane(c), WebView2Tests.Lanes));
     }
 
     [Fact]
-    public void Only_classes_with_tests_on_the_real_browser_wait_in_the_browser_collection()
+    public void Only_classes_with_tests_on_the_real_browser_wait_in_the_lanes() =>
+        Assert.Empty(Tests.GetTypes().Where(t => WebView2Tests.Lanes.Contains(Lane(t))).Except(RuntimeClasses()));
+
+    /// <summary>Two of them side by side could cover, minimise or activate over each other while one asks what is on the screen.</summary>
+    [Fact]
+    public void The_classes_that_ask_what_is_on_the_screen_are_in_one_lane()
     {
-        var waiting = Tests.GetTypes().Where(t => t.GetCustomAttribute<CollectionAttribute>() is not null && t.GetCustomAttributesData()
-            .Single(a => a.AttributeType == typeof(CollectionAttribute)).ConstructorArguments[0].Value as string == WebView2Tests.Name);
-        Assert.Empty(waiting.Except(RuntimeClasses()));
+        var rigs = RuntimeClasses().Where(c => Holds(c, typeof(DesktopRig))).ToList();
+        Assert.Contains(typeof(DesktopWindowTests), rigs);
+        Assert.Contains(typeof(WindowWatchingTests), rigs);
+        Assert.All(rigs.Concat([typeof(WebViewPageHostTests), typeof(DesktopRunTests), typeof(WindowRoundsTests), typeof(BackgroundRunTests)]),
+            c => Assert.Equal(WebView2Tests.Shown, Lane(c)));
     }
 
     [Fact]
-    public void The_browser_collection_runs_beside_the_others_and_nothing_makes_the_whole_run_serial()
+    public void The_lanes_run_beside_each_other_and_the_others_and_nothing_makes_the_whole_run_serial()
     {
-        Assert.False(typeof(WebView2Tests).GetCustomAttribute<CollectionDefinitionAttribute>()!.DisableParallelization);
         var behaviour = Tests.GetCustomAttribute<CollectionBehaviorAttribute>();
         Assert.True(behaviour is null || (!behaviour.DisableTestParallelization && behaviour.MaxParallelThreads is 0 or < 0 or > 1));
-        // No other collection of its own holds tests back.
+        // No collection of its own holds tests back.
         Assert.DoesNotContain(Tests.GetTypes(), t => t.GetCustomAttribute<CollectionDefinitionAttribute>() is { DisableParallelization: true });
     }
 
     [Fact]
-    public void The_browser_collection_starts_first_and_the_others_keep_their_order()
+    public void The_lanes_start_first_and_the_others_keep_their_order()
     {
         var named = Tests.GetCustomAttributesData().Single(a => a.AttributeType == typeof(TestCollectionOrdererAttribute));
         Assert.Equal(typeof(BrowserTestsFirst).FullName, named.ConstructorArguments[0].Value);
         var assembly = new TestAssembly(Reflector.Wrap(Tests));
-        var collections = new[] { "a", "b", WebView2Tests.Name, "c", "d" }
+        var collections = new[] { "a", "b" }.Concat(WebView2Tests.Lanes).Concat(["c", "d"])
             .Select((name, i) => (ITestCollection)new TestCollection(assembly, null, name, new Guid(i + 1, 0, 0, new byte[8]))).ToList();
         var plain = new DefaultTestCollectionOrderer().OrderTestCollections(collections).Select(c => c.DisplayName).ToList();
 
         var ordered = new BrowserTestsFirst().OrderTestCollections(collections).Select(c => c.DisplayName).ToList();
 
-        Assert.Equal(WebView2Tests.Name, ordered[0]);
-        Assert.Equal(plain.Where(n => n != WebView2Tests.Name), ordered.Skip(1));
+        Assert.Equal(WebView2Tests.Lanes.Order(), ordered.Take(6).Order());
+        Assert.Equal(plain.Except(WebView2Tests.Lanes), ordered.Skip(6));
     }
 
     /// <summary>The whole ways run faster as one: the window's clock and timers, and the pages' timers. The program's own replay does not.</summary>
@@ -83,6 +106,20 @@ public sealed class TestRunShapeTests
         }
         Assert.Contains($"wait(f, ms / {QuickClock.Times})", await Form(QuickClock.Times));
         Assert.DoesNotContain("window.setTimeout =", await Form(1));
+    }
+
+    /// <summary>The tests that move the windows' clock go one look at a time, and take it to be the same for every window.</summary>
+    [Fact]
+    public void All_windows_look_as_often()
+    {
+        Type[] windows =
+        [
+            typeof(WayPoint.Core.Plans.PlanWindow), typeof(WayPoint.Core.Network.FilingWindow), typeof(WayPoint.Core.Booking.BookingWindow),
+            typeof(WayPoint.Core.Booking.JumpseatWindow), typeof(WayPoint.Core.Booking.Lists.AirlineListWindow),
+            typeof(WayPoint.Core.Events.AirlineEventsWindow), typeof(WayPoint.Core.Pages.SiteSessions),
+        ];
+        Assert.All(windows, w => Assert.Equal(ManualClock.Look, w.GetField("Every",
+            System.Reflection.BindingFlags.Static | System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.NonPublic)?.GetValue(null)));
     }
 
     /// <summary>X0.2: tests that run side by side take a free port each and a temp folder of their own.</summary>
@@ -119,7 +156,7 @@ public sealed class TestRunShapeTests
 }
 
 /// <summary>X0.1: a browser test leaves nothing behind for the next one.</summary>
-[Collection(WebView2Tests.Name)]
+[Collection(WebView2Tests.Jumpseat)]
 public sealed class BrowserStartsCleanTests
 {
     private const string Eval = "function (command) { return eval(command.js); }";

@@ -33,6 +33,8 @@ internal sealed class Host : IAsyncDisposable
     private readonly HistoryService _past;
     private readonly SnapshotHub _hub;
     private readonly WebApplication _web;
+    private readonly ManualClock? _windows;
+    private readonly Func<Task>[] _looks;
 
     private Host(ISimSource source, string webRoot, Func<TempFolder, IFlightStore>? store, TempFolder? folder,
         WayPoint.Core.Network.IVatsimSource? vatsim, WayPoint.Core.Aircraft.IInstalledAircraft? installed, TimeSpan? scanCap, string? pin,
@@ -42,7 +44,7 @@ internal sealed class Host : IAsyncDisposable
         WayPoint.Core.Network.IVatsimHistorySource? past, string vatsimHistory, WayPoint.Core.Network.HistoryLimits? limits,
         TimeProvider? vpilotClock, TimeProvider? filingClock, TimeProvider? listsClock, bool quick, bool booksForMe, WayPoint.Core.Events.IVatsimEventsSource? events,
         WayPoint.Core.Outside.OutsideCalls? outside, WayPoint.Core.Aircraft.IProfileSource? profiles, Func<ISimBriefSource, ISimBriefSource>? simBrief,
-        Func<TempFolder, StoreBackup>? backup, Func<WebServer.WebParts, WebServer.WebParts>? parted)
+        Func<TempFolder, StoreBackup>? backup, Func<WebServer.WebParts, WebServer.WebParts>? parted, TimeProvider? windows, TimeProvider? rounds)
     {
         void Note(string line)
         {
@@ -57,7 +59,7 @@ internal sealed class Host : IAsyncDisposable
         var before = WayPoint.Core.Report.LastRun.Parse(log.Tail());
         var hub = new SnapshotHub { CrashedLastTime = before.Crashed };
         var options = new AppOptions { Port = 0, Sim = SimSourceKind.Replay, Fixture = ExamplePath, Data = _folder.Path, PlanPage = planPage, BookPage = bookPage, VatsimHistory = vatsimHistory };
-        var services = Services.Build(options, Example(), Note, source, post, pages, filingClock, listsClock, quick ? new QuickClock() : null, quick ? QuickClock.Times : 1);
+        var services = Services.Build(options, Example(), Note, source, post, pages, filingClock ?? windows, listsClock, quick ? new QuickClock() : windows, quick ? QuickClock.Times : 1, windows);
         // A test turns on what it is about; a test with its own settings file keeps it.
         if (!File.Exists(Path.Combine(options.DataFolder, "settings.json"))) services.Settings.Save(Plans.Off with { StartTools = true, BookForMe = booksForMe });
         (Pages, FakePage, HandOver) = (services.Pages, services.FakePage!, (WayPoint.Core.Plans.PlanWindow)services.HandOver);
@@ -73,11 +75,19 @@ internal sealed class Host : IAsyncDisposable
         _worker = new SessionWorker(session, source, hub, Note,
             new WorkerPlans(reader, services.Any2Gsx, watch ?? services.Watch, services.Opener, setup)
             {
+                Clock = rounds ?? TimeProvider.System,
                 Vatsim = vatsim ?? services.Vatsim, Connector = services.Connector, VatsimStarted = services.VatsimStarted,
                 Installed = installed ?? services.Installed, Aircraft = services.Aircraft, Profiles = profiles is null ? services.Profiles : new(profiles, options.DataFolder, TimeProvider.System, Note, outside), Airframes = services.Airframes, AirlineAirport = services.AirlineAirport, Jumpseat = services.Jumpseat, JumpseatPress = services.JumpseatPress, Outside = outside, Pegasus = pegasus ?? services.Pegasus, ScanCap = scanCap ?? TimeSpan.FromSeconds(10), HandOver = services.HandOver, Filing = services.Filing,
                 VPilot = new(services.VPilot, vpilotClock ?? TimeProvider.System),
                 Closing = closing, Starting = starting, Handling = handling, Front = services.Front, Booking = services.Booking, Sessions = services.Sessions, Lists = services.Lists, Events = services.AirlineEvents, BookedWait = TimeSpan.Zero, Apps = appsService,
             });
+        _windows = windows as ManualClock;
+        _looks =
+        [
+            ((WayPoint.Core.Plans.PlanWindow)services.HandOver).LookAsync, ((WayPoint.Core.Network.FilingWindow)services.Filing).LookAsync,
+            services.Lists!.LookAsync, ((WayPoint.Core.Booking.BookingWindow)services.Booking!).LookAsync, services.Jumpseat!.LookAsync, services.AirlineEvents!.LookAsync,
+            .. Enum.GetValues<WayPoint.Core.Pages.SessionSite>().Select(site => (Func<Task>)(() => services.Sessions!.LookAsync(site))),
+        ];
         FakeBooking = services.FakeBooking!;
         Front = (WayPoint.Core.Starting.ScriptedAppFront)services.Front!;
         FakeFiling = services.FakeFiling!;
@@ -113,6 +123,7 @@ internal sealed class Host : IAsyncDisposable
                 source.Clock.GetUtcNow, TimeProvider.System, Note, outside),
             Report = new("1.0.8", true, before, () => log.Tail()),
             Backups = Backups,
+            Opening = new(Opener, Note, TimeProvider.System),
         };
         parts = parted?.Invoke(parts) ?? parts;
         _web = WebServer.Build(options, parts);
@@ -188,6 +199,13 @@ internal sealed class Host : IAsyncDisposable
             .OfType<Microsoft.AspNetCore.Routing.RouteEndpoint>()
             .Where(e => e.Metadata.Any(m => m.GetType().Name == "PcOnly"))
             .Select(e => e.RoutePattern.RawText!).ToList();
+    /// <summary>The routes with the mark that a window opens on the PC.</summary>
+    public IReadOnlyList<string> WindowRoutes() =>
+        _web.Services.GetRequiredService<Microsoft.AspNetCore.Routing.EndpointDataSource>().Endpoints
+            .OfType<Microsoft.AspNetCore.Routing.RouteEndpoint>()
+            .Where(e => e.Metadata.GetMetadata<OpensWindow>() is not null)
+            .SelectMany(e => (e.Metadata.GetMetadata<Microsoft.AspNetCore.Routing.HttpMethodMetadata>()?.HttpMethods ?? ["ANY"]).Select(m => $"{m} {e.RoutePattern.RawText}"))
+            .ToList();
     public System.Collections.Concurrent.ConcurrentQueue<string> Log { get; } = new();
     public string DataFolder => _folder.Path;
 
@@ -221,6 +239,26 @@ internal sealed class Host : IAsyncDisposable
         await _worker.ClosingAnswered();
         await _worker.Command((_, _) => true);
     }
+    /// <summary>
+    /// Lets that much of the windows' time pass, to show that nothing more happens. In each step every open window has looked, and
+    /// a look still at work is waited for, so no step goes by unseen on a busy PC. A closed window has nothing to look at.
+    /// </summary>
+    public async Task Pass(double seconds)
+    {
+        var clock = _windows ?? throw new InvalidOperationException("The host was not started with a clock for its windows.");
+        for (var passed = TimeSpan.Zero; passed < TimeSpan.FromSeconds(seconds); passed += ManualClock.Look)
+        {
+            clock.Advance(ManualClock.Look);
+            foreach (var look in _looks) await look();
+        }
+    }
+    /// <summary>One turn of each of the worker's rounds, as they come by themselves in the program.</summary>
+    public async Task Rounds()
+    {
+        await PollLocal();
+        await PollNetwork();
+        await _worker.Command((s, now) => { s.Tick(now); return true; });
+    }
     public Task PollStarting() => _worker.PollStartingAsync();
     /// <summary>Every program started so far has been answered for, and the page's state says so.</summary>
     public async Task StartsAnswered()
@@ -242,6 +280,8 @@ internal sealed class Host : IAsyncDisposable
 
     /// <param name="folder">A folder the host does not own: it is still there for the next one.</param>
     /// <param name="parted">Changes what the web server is built from, on both listeners.</param>
+    /// <param name="windows">The clock of all of wayPoint's windows, for scripted pages: a test moves it, and nothing waits for the PC's.</param>
+    /// <param name="rounds">What the worker counts its own rounds on; the PC's clock without one.</param>
     /// <param name="quick">vAMSYS's windows and the invented pages run on <see cref="QuickClock"/>.</param>
     public static async Task<Host> Start(
         ISimSource? source = null, string? webRoot = null, Func<TempFolder, IFlightStore>? store = null, TempFolder? folder = null,
@@ -254,9 +294,10 @@ internal sealed class Host : IAsyncDisposable
         TimeProvider? vpilotClock = null, TimeProvider? filingClock = null, TimeProvider? listsClock = null, bool quick = false, bool booksForMe = false,
         WayPoint.Core.Events.IVatsimEventsSource? events = null, WayPoint.Core.Outside.OutsideCalls? outside = null,
         WayPoint.Core.Aircraft.IProfileSource? profiles = null, Func<ISimBriefSource, ISimBriefSource>? simBrief = null,
-        Func<TempFolder, StoreBackup>? backup = null, Func<WebServer.WebParts, WebServer.WebParts>? parted = null)
+        Func<TempFolder, StoreBackup>? backup = null, Func<WebServer.WebParts, WebServer.WebParts>? parted = null,
+        TimeProvider? windows = null, TimeProvider? rounds = null)
     {
-        var host = new Host(source ?? new ReplaySimSource(Example(), 1, TimeSpan.Zero), webRoot ?? "none", store, folder, vatsim, installed, scanCap, pin, pegasus, tee, closing, pages, post, planPage, bookPage, starting, handling, watch, history, apps, past, vatsimHistory, limits, vpilotClock, filingClock, listsClock, quick, booksForMe, events, outside, profiles, simBrief, backup, parted);
+        var host = new Host(source ?? new ReplaySimSource(Example(), 1, TimeSpan.Zero), webRoot ?? "none", store, folder, vatsim, installed, scanCap, pin, pegasus, tee, closing, pages, post, planPage, bookPage, starting, handling, watch, history, apps, past, vatsimHistory, limits, vpilotClock, filingClock, listsClock, quick, booksForMe, events, outside, profiles, simBrief, backup, parted, windows, rounds);
         await host._web.StartAsync();
         host._worker.Start();
         host.Address = new Uri(host._web.Services.GetRequiredService<IServer>().Features.Get<IServerAddressesFeature>()!.Addresses.Single());
@@ -786,7 +827,7 @@ public class FlightRouteTests
     }
 }
 
-[Collection(WebView2Tests.Name)]
+[Collection(WebView2Tests.Shown)]
 public class WindowWatchingTests
 {
     [RuntimeFact]
