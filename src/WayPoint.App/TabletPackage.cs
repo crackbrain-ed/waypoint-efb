@@ -333,6 +333,8 @@ public sealed class TabletPackage
         {
             if (_running() != false) return false;
             var (target, old) = (Path.Combine(community, package.Folder), Path.Combine(work, "old", package.Folder));
+            // Someone else's folder that came while the files were made ready: the next look says so.
+            if (Stands(community, package) == Place.Foreign) throw new IOException("The folder is no longer wayPoint's.");
             var replaces = Kind(target) is not null;
             if (replaces) Move(target, old);
             try { Move(Path.Combine(work, "new", package.Folder), target); }

@@ -614,7 +614,10 @@ public sealed class WiringTests : IDisposable
         Assert.DoesNotMatch(@"File\.(Write|Append|Create|Delete|Move|Copy)|FileMode\.(Create|Append|Truncate|OpenOrCreate)|FileAccess\.(Write|ReadWrite)|Directory\.(Create|Delete|Move)",
             Sources().Single(s => s.Name == "PegasusReport.cs").Text);
         // Erase everything removes wayPoint's own app id, and nothing else.
-        Only(@"DeleteSubKey|DeleteValue|\.Kill\(|ws://", "WindowsToasts.cs");
+        Only(@"DeleteSubKey|DeleteValue|\.Kill\(", "WindowsToasts.cs");
+        // The tablet's content policy names wayPoint's own live connection, and nothing else does.
+        Only(@"ws://", "WebServer.cs");
+        Assert.Equal(["ws://127.0.0.1:{port}"], Regex.Matches(Sources().Single(f => f.Name == "WebServer.cs").Text, @"ws://[^\s;""]*").Select(m => m.Value));
         // The one registry write: wayPoint's own app id for its notifications (name and diamond), for this user only.
         Only(@"CreateSubKey|SetValue\(", "WindowsToasts.cs");
         var toasts = Sources().Single(f => f.Name == "WindowsToasts.cs").Text;
