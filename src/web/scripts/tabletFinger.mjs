@@ -229,15 +229,16 @@ try {
   await go('Close account');
   await sleep(500);
   const all = await heard();
-  say(typing === 'field' && all === 'field nofield', 'the parent hears "field" and "nofield" and nothing else', [typing, all]);
+  say(typing === 'nofield field' && all === 'nofield field nofield', 'the parent hears "field" and "nofield" and nothing else', [typing, all]);
 
-  // The page loads anew with a field open: its last word still comes, and from the frame.
+  // The page loads anew with a field open: its last word comes without a sender, its first one from the frame.
+  await go('VATSIM account');
   await go('Change VATSIM');
   await type('#vatsim-in', '7');
   await page.evaluate(`document.querySelector('iframe').contentWindow.location.reload()`);
   await sleep(1500);
   const reloaded = await heard();
-  say(reloaded === 'field nofield field nofield', 'a page that loads anew gives the keyboard back', [reloaded]);
+  say(/^nofield field nofield field (from elsewhere )?nofield$/.test(reloaded), 'a page that loads anew gives the keyboard back', [reloaded]);
 } finally {
   await stop();
   await program.stop();

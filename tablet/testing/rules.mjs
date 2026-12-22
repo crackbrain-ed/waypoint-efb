@@ -169,12 +169,14 @@ export function rules({ built, make, HOLD, RELEASE, ways, installed, plain }) {
     assert.doesNotMatch(built, /SimVar|RegisterViewListener|ViewListener|DataStore|localStorage|\bengine\b|eval\(|KEY_|SET_/);
   });
 
-  test('the framed page loads anew with a field held: its own last word gives the keyboard back, and a new field may take it before the load ends', async () => {
+  test('the framed page loads anew with a field held: its first word gives the keyboard back, and a new field may take it before the load ends', async () => {
     const t = await make();
     await t.open();
     const loaded = () => t.frame.dispatchEvent(new t.window.Event('load'));
     t.say('field');
-    // The page's pagehide (src/web/src/finger.ts).
+    // The old page's word at pagehide comes without a sender, as Edge gives it; the new page's first word has one (finger.ts).
+    t.say('nofield', { source: null });
+    assert.deepEqual(t.sim, [HOLD]);
     t.say('nofield');
     assert.deepEqual(t.sim, [HOLD, RELEASE]);
     // The PIN's field has the focus while the page still loads.
