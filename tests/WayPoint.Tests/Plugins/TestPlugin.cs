@@ -21,6 +21,7 @@ public class Whatever : DispatchProxy
 {
     private PluginManifest _manifest = null!;
     private Func<MethodInfo, object?> _do = null!;
+    private readonly ConcurrentDictionary<Type, bool> _paired = [];
 
     public static IEverything Make(PluginManifest manifest, Func<MethodInfo, object?> does)
     {
@@ -34,9 +35,9 @@ public class Whatever : DispatchProxy
     {
         "get_Manifest" => _manifest,
         nameof(IPlugin.Start) => null,
-        // Read once at the start: as a network it is flown with itself.
-        "get_Facts" when method.ReturnType == typeof(NetworkClientFacts) => new NetworkClientFacts(_manifest.Id),
-        "get_Facts" => new FlyingNetworkFacts { Clients = [_manifest.Id] },
+        // Read once at the start: as a network it is flown with itself. Asked again, it does as with the others.
+        "get_Facts" when method.ReturnType == typeof(NetworkClientFacts) && _paired.TryAdd(method.ReturnType, true) => new NetworkClientFacts(_manifest.Id),
+        "get_Facts" when method.ReturnType == typeof(FlyingNetworkFacts) && _paired.TryAdd(method.ReturnType, true) => new FlyingNetworkFacts { Clients = [_manifest.Id] },
         _ => _do(method),
     };
 }
