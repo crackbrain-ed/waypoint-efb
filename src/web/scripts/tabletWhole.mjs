@@ -198,7 +198,8 @@ try {
     await other.away();
     await sleep(1000);
     const still = [await one.sim(), await one.inside(`[window.kept, ${field} === document.activeElement, ${field}.value]`), one.asked.filter((u) => u.startsWith('ws')).length - live];
-    say(same(still, [[], [true, true, 'example'], 0]) && await other.box() === null && same(await other.sim(), []), `closing ${other.name} meanwhile changes nothing in ${one.name}`, [JSON.stringify(still)]);
+    still.push(await other.box(), await other.sim());
+    say(same(still, [[], [true, true, 'example'], 0, null, []]), `closing ${other.name} meanwhile changes nothing in ${one.name}`, [JSON.stringify(still)]);
 
     // Words from anyone but the frame: the page itself, and another frame in it.
     await one.page.evaluate(`(async () => {
