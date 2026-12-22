@@ -117,8 +117,7 @@ public sealed partial class FlightSession
         }
     }
 
-    private static PlanSummary? PlanOf(PlanRecord? record) =>
-        record is not null && PlanDocument.Parse(record.RawJson) is PlanParse.Ok ok ? ok.Plan : null;
+    private PlanSummary? PlanOf(PlanRecord? record) => record is null ? null : _planner.Kept(record.RawJson);
 
     private FirstFlightView FirstOf(StoredFlight flight, IReadOnlyList<TrackRow> rows, PlanSummary? plan)
     {

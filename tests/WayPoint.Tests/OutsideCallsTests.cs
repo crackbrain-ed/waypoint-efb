@@ -1,3 +1,4 @@
+using WayPoint.Tests.Plugins;
 using System.Net;
 using System.Text.RegularExpressions;
 using WayPoint.Core.Booking;
@@ -202,11 +203,11 @@ public sealed class OutsideCallsTests : IDisposable
     public async Task A_refused_read_asks_no_more_and_says_from_when_it_may()
     {
         var server = new Server(_ => Says(HttpStatusCode.TooManyRequests, after: TimeSpan.FromMinutes(40)));
-        var source = new SimBriefHttpSource(new HttpClient(new OutsideHandler(Calls(), _clock, server)), "test");
-        var id = WayPoint.Core.Setup.SimBriefIdentity.Parse("example-pilot")!;
-        Assert.Equal(SimBriefRead.NoAnswer.Message, (await source.ReadLatestAsync(id, default)).Problem);
+        var source = SimBriefPlugged.Over(new HttpClient(new OutsideHandler(Calls(), _clock, server)), "test");
+        var id = WayPoint.Core.Setup.PlannerId.Parse("example-pilot")!;
+        Assert.Equal("No answer from SimBrief", (await source.ReadLatestAsync(id, default)).Problem(source.Planner));
         for (var i = 0; i < 3; i++)
-            Assert.Equal("SimBrief asked wayPoint to wait. It can ask again at 10:40Z.", (await source.ReadLatestAsync(id, default)).Problem);
+            Assert.Equal("SimBrief asked wayPoint to wait. It can ask again at 10:40Z.", (await source.ReadLatestAsync(id, default)).Problem(source.Planner));
         Assert.Equal(1, server.Asked);
     }
 

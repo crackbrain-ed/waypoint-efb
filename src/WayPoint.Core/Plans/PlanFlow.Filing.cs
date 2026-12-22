@@ -14,8 +14,8 @@ public sealed partial class PlanFlow
     /// The checks a filing rests on: the plan is tonight's and the pick's aircraft, nothing newer was read, and it is no
     /// older plan taken by hand, which the airline's own may still replace.
     /// </summary>
-    public bool FilingChecksPass => _picked is not null && !Newer && _accepted is null
-        && TonightsPlan.Judge(_picked, _start, _staticId, _cancelled, Accepted) is Verdict.Tonights
+    public bool FilingChecksPass => _picked is not null && _matched is not { Plan: null } && !Newer && _accepted is null
+        && TonightsPlan.Judge(_picked, _start, _staticId, _cancelled, Accepted, _planner.Tags) is Verdict.Tonights
         && !(_airline && AircraftCheck().State == "differs") && BookingDifference is null;
 
     /// <summary>

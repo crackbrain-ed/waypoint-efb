@@ -392,7 +392,7 @@ public sealed class FlightStore : IFlightStore
         {
             var made = DateTimeOffset.FromUnixTimeMilliseconds((long)row[3]);
             for (var i = 0; i < 3; i++)
-                if (Plans.PlanDocument.ReadAirport(row[i] as string) is { Lat: { } lat, Lon: { } lon } airport
+                if (SavedAirport.Read(row[i] as string) is { Lat: { } lat, Lon: { } lon } airport
                     && Aircraft.KnownAirports.IsCode(airport.Icao))
                     seen.Add(new(airport.Icao, lat, lon, made, airport.Name));
         }

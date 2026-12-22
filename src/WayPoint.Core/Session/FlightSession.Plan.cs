@@ -7,7 +7,7 @@ using WayPoint.Core.Setup;
 namespace WayPoint.Core.Session;
 
 /// <summary>A read the session asks for, with what decides whether it may be made and whose it is.</summary>
-public sealed record ReadTicket(string FlightId, int Generation, ReadReason Reason, ReadContext Context, SimBriefIdentity Identity, string? StaticId = null)
+public sealed record ReadTicket(string FlightId, int Generation, ReadReason Reason, ReadContext Context, PlannerId Identity, string? StaticId = null)
 {
     public string Owner => $"{FlightId} {Generation}";
 }
@@ -232,11 +232,11 @@ public sealed partial class FlightSession
     private bool Current(ReadTicket ticket) => ticket.FlightId == _flight?.Id && ticket.Generation == _generation
         && _flight.Status == FlightStatus.Open && Plan is not null;
 
-    public void PlanArrived(ReadTicket ticket, SimBriefRead read, DateTimeOffset now)
+    public void PlanArrived(ReadTicket ticket, PlanAnswer read, DateTimeOffset now)
     {
         if (!Current(ticket))
         {
-            _log?.Invoke($"A SimBrief answer for an earlier state of the flight was dropped ({ticket.Reason}).");
+            _log?.Invoke($"An answer of {_planner.Planner} for an earlier state of the flight was dropped ({ticket.Reason}).");
             if (ticket.FlightId == _flight?.Id && ticket.Generation == _generation) Plan?.Idle();
             return;
         }
@@ -371,9 +371,9 @@ public sealed partial class FlightSession
         };
     }
 
-    private static DebriefPlan? DebriefPlanOf(PlanRecord? record)
+    private DebriefPlan? DebriefPlanOf(PlanRecord? record)
     {
-        if (record is null || PlanDocument.Parse(record.RawJson) is not PlanParse.Ok { Plan: var p }) return null;
+        if (PlanOf(record) is not { } p) return null;
         var times = PlanTimes.From(p);
         static int? Minutes(DateTimeOffset? from, DateTimeOffset? to) =>
             from is { } a && to is { } b ? (int)Math.Round((b - a).TotalMinutes) : null;

@@ -17,7 +17,7 @@ public sealed partial class PlanFlowTests
     private static readonly (string, string)? OtherInAny2Gsx = ("any2GsxOther", "Any2GSX holds another plan");
     private static readonly (string, string)? NewerForThis = ("cantTell", "Can't tell: SimBrief has a newer plan for this flight");
 
-    private static SimBriefRead NewerTonight(PlanFlow flow) => new SimBriefRead.Got(flow.Picked! with { RequestId = "900000077" }, "{}");
+    private static PlanAnswer NewerTonight(PlanFlow flow) => new PlanAnswer.Got(flow.Picked! with { RequestId = "900000077" }, "{}");
 
     [Fact]
     public void There_is_no_status_without_a_plan_while_the_plan_is_asked_for_or_after_not_this_time()
@@ -77,11 +77,11 @@ public sealed partial class PlanFlowTests
 
         var flow = Restored();
         Assert.Equal(CantTell, Line(flow));
-        flow.Read(new SimBriefRead.Got(flow.Picked!, "{}"), At(60));
+        flow.Read(new PlanAnswer.Got(flow.Picked!, "{}"), At(60));
         Assert.Equal(Current, Line(flow));
         flow.Checking();
         Assert.Equal(Current, Line(flow));
-        flow.Read(new SimBriefRead.NoAnswer("No answer from SimBrief"), At(70));
+        flow.Read(new PlanAnswer.NoAnswer("No answer from SimBrief"), At(70));
         Assert.Equal(CantTell, Line(flow));
         flow.Checking();
         Assert.Equal(CantTell, Line(flow));

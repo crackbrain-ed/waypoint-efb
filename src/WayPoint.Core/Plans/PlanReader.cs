@@ -3,9 +3,9 @@ using WayPoint.Core.Setup;
 namespace WayPoint.Core.Plans;
 
 /// <summary>
-/// Why SimBrief is read: always a press of the pilot's. SimBrief asks that its plans are fetched only in response to a user
-/// action and never polled for a new one (https://forum.navigraph.com/raw/5297), so there is no timed read, none at wayPoint's
-/// start and none when a page comes back into focus. Start is the Dispatch press on a plan chosen on Fly. BriefingSeen and
+/// Why the planner is read: always a press of the pilot's. A plan is fetched only in response to a user action and never polled
+/// for a new one, whichever planner it is, so there is no timed read, none at wayPoint's start and none when a page comes back
+/// into focus. Start is the Dispatch press on a plan chosen on Fly. BriefingSeen and
 /// BookingSeen belong to the earlier windows, which no program builds any more; their tests do.
 /// </summary>
 public enum ReadReason { Start, MadeThePlan, ConnectionsSave, FirstRunProof, BriefingSeen, BookingSeen }
@@ -25,7 +25,7 @@ public sealed class ReadGate
 {
     public string? Running { get; set; }
 
-    private static Decision Refuse() => new Decision.Refused("read-refused", "wayPoint reads SimBrief only when you ask.");
+    private static Decision Refuse() => new Decision.Refused("read-refused", "wayPoint reads your plan only when you ask.");
 
     /// <summary>Asks, and when allowed counts the read as made.</summary>
     public Decision Ask(ReadReason reason, ReadContext c, DateTimeOffset now)
@@ -42,17 +42,23 @@ public sealed class ReadGate
     }
 }
 
-/// <summary>The one caller of <see cref="ISimBriefSource"/>: a read is claimed at the gate, then made.</summary>
-public sealed class PlanReader(ISimBriefSource source, Action<string>? log = null)
+/// <summary>The one caller of <see cref="IPlanReads"/>: a read is claimed at the gate, then made.</summary>
+public sealed class PlanReader(IPlanReads source, Action<string>? log = null)
 {
+    /// <summary>What the pilot calls the planner.</summary>
+    public string Planner => source.Planner;
+
+    /// <summary>The site a read is counted at.</summary>
+    public string Site => source.Site ?? Tools.Planner;
+
     private readonly object _gate = new();
 
     /// <summary>Told of each plan read, for the names of its airports.</summary>
     public Action<PlanSummary>? Seen { get; init; }
 
-    private SimBriefRead Saw(SimBriefRead read)
+    private PlanAnswer Saw(PlanAnswer read)
     {
-        if (read is SimBriefRead.Got got) Seen?.Invoke(got.Plan);
+        if (read is PlanAnswer.Got got) Seen?.Invoke(got.Plan);
         return read;
     }
     private readonly ReadGate _rules = new();
@@ -98,28 +104,28 @@ public sealed class PlanReader(ISimBriefSource source, Action<string>? log = nul
     }
 
     /// <summary>The pilot's press on Fly: the latest plan, outside the gate, as it decides nothing for a flight.</summary>
-    public async Task<SimBriefRead> LookAsync(SimBriefIdentity id, CancellationToken ct)
+    public async Task<PlanAnswer> LookAsync(PlannerId id, CancellationToken ct)
     {
         try { return Saw(await source.PeekLatestAsync(id, ct)); }
         catch (OperationCanceledException) { throw; }
         catch (Exception e)
         {
-            log?.Invoke($"SimBrief look failed: {e.GetType().Name}");
-            return new SimBriefRead.NoAnswer(e.GetType().Name);
+            log?.Invoke($"{source.Planner} look failed: {e.GetType().Name}");
+            return new PlanAnswer.NoAnswer(e.GetType().Name);
         }
     }
 
     /// <summary>Makes a claimed read and releases the claim.</summary>
     /// <param name="staticId">The flight's id, when its plan is asked for by it first and the latest only if it is not there.</param>
-    public async Task<SimBriefRead> ReadAsync(ReadReason reason, SimBriefIdentity id, string owner, CancellationToken ct, string? staticId = null)
+    public async Task<PlanAnswer> ReadAsync(ReadReason reason, PlannerId id, string owner, CancellationToken ct, string? staticId = null)
     {
-        log?.Invoke($"SimBrief read: {reason}, {id.Masked}");
+        log?.Invoke($"{source.Planner} read: {reason}, {id.Masked}");
         try
         {
             if (staticId is not null)
             {
                 var found = await source.ReadByIdAsync(id, staticId, ct);
-                if (found is not SimBriefRead.NotFound) return Saw(found);
+                if (found is not PlanAnswer.NotFound) return Saw(found);
                 // A cancelled read makes no second request.
                 ct.ThrowIfCancellationRequested();
                 log?.Invoke("No plan by wayPoint's id: the latest plan is read.");
@@ -129,8 +135,8 @@ public sealed class PlanReader(ISimBriefSource source, Action<string>? log = nul
         catch (OperationCanceledException) { throw; }
         catch (Exception e)
         {
-            log?.Invoke($"SimBrief read failed: {e.GetType().Name}");
-            return new SimBriefRead.NoAnswer(e.GetType().Name);
+            log?.Invoke($"{source.Planner} read failed: {e.GetType().Name}");
+            return new PlanAnswer.NoAnswer(e.GetType().Name);
         }
         finally { Release(owner); }
     }

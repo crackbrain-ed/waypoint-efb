@@ -1,3 +1,4 @@
+using WayPoint.Tests.Plugins;
 using WayPoint.Core.Pegasus;
 using WayPoint.Core.Plans;
 using WayPoint.Core.Recording;
@@ -41,7 +42,7 @@ public sealed class ReportKeptTests : IDisposable
     private string Kept => Path.Combine(_folder.Path, ReportKeeperFile.FileName);
 
     private FlightSession Open(IFlightStore store) => new(new FlightRecorder(store), new StageRules(), new SessionRules(), SimSourceKind.Real,
-        () => _setup, null, new ReportKeeperFile(_folder.Path, _log.Add), _clock);
+        () => _setup, null, new ReportKeeperFile(_folder.Path, _log.Add), _clock, plugins: SimBriefPlugged.Quiet);
 
     private void Restart(TimeSpan later = default)
     {

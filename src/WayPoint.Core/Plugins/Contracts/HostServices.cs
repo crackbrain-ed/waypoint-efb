@@ -26,7 +26,21 @@ public interface IOutsideClient : IHostService
     /// <summary>The text of the answer. No answer, one that is not a plain 200 of a sensible size, and a turn the limiter does not give are "can't tell".</summary>
     /// <param name="address">On a host of one of <see cref="PluginManifest.Sites"/>. No redirect is followed.</param>
     Task<Answer<string>> GetAsync(string address, CancellationToken ct);
+
+    /// <summary>The same, for a service that says in a 400 what it does not know: that answer is given too, with its text.</summary>
+    /// <param name="within">For a long answer, up to twice the usual time. Null for the usual.</param>
+    async Task<Answer<OutsideReply>> ReplyAsync(string address, CancellationToken ct, TimeSpan? within = null)
+    {
+        var answer = await GetAsync(address, ct);
+        return answer.Is(out var text) ? Answer.Of(new OutsideReply(false, text)) : answer.As<OutsideReply>();
+    }
+
+    /// <summary>What wayPoint calls itself, for a service that wants to know in the address who asks.</summary>
+    string CalledAs => "wayPoint";
 }
+
+/// <param name="Refused">It came as a 400: the service did not take the question.</param>
+public sealed record OutsideReply(bool Refused, string Text);
 
 /// <summary><c>page.window</c>: a window of wayPoint's own for the declared hosts. It never gives a cookie or the profile folder.</summary>
 public interface IOwnPages : IHostService

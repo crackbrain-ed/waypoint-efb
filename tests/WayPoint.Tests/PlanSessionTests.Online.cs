@@ -1,3 +1,4 @@
+using WayPoint.Tests.Plugins;
 using WayPoint.Core.Network;
 using WayPoint.Core.Plans;
 using WayPoint.Core.Recording;
@@ -294,7 +295,7 @@ public sealed partial class PlanSessionTests
         var json = System.Text.Json.Nodes.JsonNode.Parse(Plans.Read("matching.json", SimBriefAddress.StaticId(ticket.FlightId)).Raw)!;
         json.AsObject().Remove("prefile");
         var raw = json.ToJsonString();
-        _session.PlanArrived(ticket, new SimBriefRead.Got(((PlanParse.Ok)PlanDocument.Parse(raw)).Plan, raw), At(1));
+        _session.PlanArrived(ticket, new PlanAnswer.Got(SimBriefPlugged.Plan(raw), raw), At(1));
         Assert.Equal(CommandResult.NoFilingLink, _session.OpenFiling(ticket.FlightId).Result);
     }
 

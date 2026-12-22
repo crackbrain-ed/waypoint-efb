@@ -42,7 +42,7 @@ public sealed record WorkerPlans(PlanReader Reader, Core.Plugins.ILoopback Loopb
     /// <summary>How long after the booking page the plan is read: vAMSYS made it within about 15 s, seen once.</summary>
     public TimeSpan BookedWait { get; init; } = TimeSpan.FromSeconds(20);
     public AircraftMemoryFile? Aircraft { get; init; }
-    /// <summary>SimBrief's public airframe list; without it only its default is offered.</summary>
+    /// <summary>The planner's public airframe list; without it only its default is offered.</summary>
     public ProfileShelf? Profiles { get; init; }
     /// <summary>The pilot's saved airframes, from one start to the next.</summary>
     public SavedAirframesFile? Airframes { get; init; }
@@ -692,14 +692,14 @@ public sealed partial class SessionWorker : IAsyncDisposable, ISessionCommands
     {
         if (_plans?.Profiles is not { } shelf) return (null, CommandResult.SetupNeeded, null);
         if (await AtWorkAsync() is var busy and not CommandResult.Ok) return (null, busy, null);
-        if (_plans.Outside?.Until(SimBriefAddress.Site, pressed: true) is { } held) return (null, CommandResult.ReadRefused, held);
+        if (_plans.Outside?.Until(_plans.Reader.Site, pressed: true) is { } held) return (null, CommandResult.ReadRefused, held);
         var kept = await shelf.ReadAsync(_stop.Token, again: true);
         return kept.Answered ? (await ProfilesAsync(kept, type, registration), CommandResult.Ok, null) : (null, CommandResult.ReadRefused, kept.Held);
     }
 
     private async Task<ProfilesView> ProfilesAsync(ProfilesKept kept, string type, string? registration)
     {
-        var listed = ProfileCatalogue.For(kept.All, type).Select(p => new ProfileChoice(p.Id, p.Name)).ToList();
+        var listed = AirframeProfile.For(kept.All, type).Select(p => new ProfileChoice(p.Id, p.Name)).ToList();
         return await Command((s, _) =>
         {
             // SimBrief's page lists the public ones too: only what they don't hold is the pilot's own.

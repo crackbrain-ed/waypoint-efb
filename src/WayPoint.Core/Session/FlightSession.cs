@@ -59,6 +59,7 @@ public sealed partial class FlightSession
     private readonly SessionRules _rules;
     /// <summary>Null where no plugin is known: then nothing fills a role.</summary>
     private readonly Plugins.PluginRegistry? _plugins;
+    private readonly Plans.PluginPlans _planner;
     private readonly ProgramList _programs;
     private readonly string _source;
     private readonly SimSourceKind _kind;
@@ -120,6 +121,8 @@ public sealed partial class FlightSession
         _programs = plugins?.Programs ?? ProgramList.SimOnly;
         (_recorder, _stageRules, _rules, _kind, _setup, _log, _reports) = (recorder, stageRules, rules, kind, setup, log, reports);
         _source = kind == SimSourceKind.Real ? "real" : "replay";
+        _planner = Plans.PluginPlans.Of(plugins);
+        Types = _planner.Types;
         _own = new(log);
         Restart(_recorder.Store.LoadUnfinished(), heldActive: false);
         TakeUpReport((clock ?? TimeProvider.System).GetUtcNow());
@@ -137,7 +140,8 @@ public sealed partial class FlightSession
     /// <summary>What was read from, or kept for, aircraft.json.</summary>
     public void Remember(AircraftMemory memory) => _memory = memory;
 
-    public ISimBriefTypes Types { get; set; } = new SimBriefTypes();
+    /// <summary>The types the planner can plan for.</summary>
+    public AircraftTypes Types { get; set; }
 
     /// <summary>
     /// What the last accepted planned Start adds to the memory, given once; null after a free flight. Called on the session's
@@ -272,7 +276,7 @@ public sealed partial class FlightSession
             stop = (last.Sample.Latitude!.Value, last.Sample.Longitude!.Value);
         else return null;
 
-        var plan = _recorder.Store.LoadPlan(flight.Id) is { } record && PlanDocument.Parse(record.RawJson) is PlanParse.Ok ok ? ok.Plan : null;
+        var plan = PlanOf(_recorder.Store.LoadPlan(flight.Id));
         var destination = plan?.Destination;
         if (destination is { Lat: { } dLat, Lon: { } dLon } && Geo.DistanceNm(stop.Lat, stop.Lon, dLat, dLon) <= ArrivedNm
             && KnownAirports.IsCode(destination.Icao)) return destination.Icao;

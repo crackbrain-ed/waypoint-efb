@@ -1,25 +1,5 @@
 namespace WayPoint.Core.Setup;
 
-public enum SimBriefIdKind { Username, UserId }
-
-/// <summary>The pilot's SimBrief name or pilot ID. It is never logged in full.</summary>
-public sealed record SimBriefIdentity(SimBriefIdKind Kind, string Value)
-{
-    public static SimBriefIdentity? Parse(string typed)
-    {
-        var value = (typed ?? "").Trim();
-        if (value.Length is 0 or > 64 || value.Any(c => char.IsWhiteSpace(c) || char.IsControl(c))) return null;
-        return value.Length <= 7 && value.All(char.IsAsciiDigit)
-            ? new(SimBriefIdKind.UserId, value)
-            : new(SimBriefIdKind.Username, value);
-    }
-
-    /// <summary>What may stand in a log line.</summary>
-    public string Masked => $"{Value[0]}…{Value.Length}";
-
-    public override string ToString() => Masked;
-}
-
 /// <summary>The latest plan seen there when the identifier was saved.</summary>
 public sealed record PlanProof(string From, string To, DateTimeOffset MadeAt);
 
@@ -28,7 +8,7 @@ public sealed record OwnProfileOn(string File, string Sha256);
 
 public sealed record SetupSettings(
     bool Stored, bool FinishedLater, IReadOnlyList<string> Scenarios, IReadOnlyDictionary<string, bool> Tools,
-    SimBriefIdentity? SimBrief, bool SimBriefSkipped, PlanProof? Proof, string? LastScenario, DateTimeOffset? LastScenarioAt,
+    PlannerId? SimBrief, bool SimBriefSkipped, PlanProof? Proof, string? LastScenario, DateTimeOffset? LastScenarioAt,
     MemberId? Vatsim = null, bool VatsimSkipped = false, AirlineSite? Airline = null, bool AirlineSkipped = false,
     bool CloseTools = false, IReadOnlyList<string>? KeepOpen = null, bool MakePlan = false, bool BookForMe = false,
     bool StartTools = true, IReadOnlyList<string>? DontStart = null,

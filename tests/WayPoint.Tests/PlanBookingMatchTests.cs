@@ -10,7 +10,7 @@ public sealed class PlanBookingMatchTests
     private static readonly DateTimeOffset Now = DateTimeOffset.Parse("2026-01-10T10:00:00Z");
 
     private static PlanSummary Plan(string? callsign = "XAMPLE101", string to = "XEXB", string? type = "XTWN", string? reg = "X-EXMP") => new(
-        "1", null, Now, "kgs", new("XEXA", null, null), new(to, null, null), null, callsign, type, reg, null,
+        "1", null, Now, false, new("XEXA", null, null), new(to, null, null), null, callsign, type, reg, null,
         new(null, null, null, null, null, null), new(null, null, null), null, []);
 
     private static FlightPick Pick(string callsign = "XAMPLE101", string reg = "X-EXMP", string? type = "XTWN") =>

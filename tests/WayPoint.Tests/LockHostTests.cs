@@ -1,3 +1,4 @@
+using WayPoint.Tests.Plugins;
 using System.Net;
 using System.Net.Http.Json;
 using System.Net.WebSockets;
@@ -91,7 +92,7 @@ public class LockHostTests
     private static List<string> Scanned()
     {
         var read = new WayPoint.Core.Aircraft.FixtureAircraft(Path.Combine(AppContext.BaseDirectory, "fixtures", "packages")).Read(CancellationToken.None);
-        var table = new WayPoint.Core.Aircraft.SimBriefTypes();
+        var table = Plugins.SimBriefPlugged.Types;
         var registrations = read.Liveries.Select(l => l.Registration).ToList();
         Assert.Equal(["X-EXMP", "X-EXMQ", "X-EXMR"], registrations.Order());
         var types = read.Liveries.Select(l => table.CodeFor(l.Model)).OfType<string>().Distinct().ToList();

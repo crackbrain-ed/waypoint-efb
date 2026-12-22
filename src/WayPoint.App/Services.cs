@@ -22,7 +22,7 @@ namespace WayPoint.App;
 
 /// <summary>The one place that chooses between the real world and fixtures. Real clients only with --sim real.</summary>
 public sealed record Services(
-    ISimSource Sim, ISimBriefSource SimBrief, ILoopback Loopback, IProgramDetector Detector, IProgramWatch Watch,
+    ISimSource Sim, IPlanReads Plans, ILoopback Loopback, IProgramDetector Detector, IProgramWatch Watch,
     IUrlOpener Opener, ISettingsStore Settings, Func<string, INetworkSource?> Networks, INetworkConnector Connector,
     IInstalledAircraft Installed, IPegasusLog Pegasus, AircraftMemoryFile Aircraft,
     IProgramWatch ClosingWatch, IToolCloser Closer, IPegasusReport PegasusReport,
@@ -55,7 +55,7 @@ public sealed record Services(
     /// <summary>Flightradar24, official API only: the fixture fake on a fake run, the real client only on a real sim.</summary>
     public required IFr24Source Fr24 { get; init; }
 
-    /// <summary>SimBrief's public airframe list and its copy, and the pilot's own airframes.</summary>
+    /// <summary>The planner's public airframe list and its copy, and the pilot's own airframes.</summary>
     public required ProfileShelf Profiles { get; init; }
     public required SavedAirframesFile Airframes { get; init; }
     public required WayPoint.Core.Booking.AirlineAirportFile AirlineAirport { get; init; }
@@ -228,24 +228,26 @@ public sealed record Services(
                 s => sessions.Seen(SignInSites.Airline, s));
             var booking = new BookingWindow(host, clock, BookingPages, log, sim.Clock.GetUtcNow,
                 s => sessions.Seen(SignInSites.Airline, s));
+            var plans = new FixturePlans(Path.Combine(folder, "simbrief"), () => opener.LastStaticId, airline: () => opener.LastWasAirline,
+                unmade: () => window.Making is { } id && opener.LastMadeStaticId != id, booked: () => opener.Booking,
+                bookedFlight: () => bookingPages.BookedFlight, airlineScript: "script-vamsys.json");
             var invented = new FixtureLoopback(folder, Elapsed);
             var inventedPc = PluginPc.Invented(folder, plugin => tools.Running([plugin.Id])[plugin.Id]);
-            plugins = PluginRegistry.Start(WayPoint.Plugins.BuiltIn.All, log, HostParts(invented, inventedPc, PluginOutside.Nothing.With(SignInSites.Network, vatsim), standIns));
+            plugins = PluginRegistry.Start(WayPoint.Plugins.BuiltIn.All, log, HostParts(invented, inventedPc, PluginOutside.Nothing.With(SignInSites.Network, vatsim).With(SignInSites.Plan, plans), standIns));
+            var planned = PluginPlans.Of(plugins);
+            plans.Plans = planned;
             var invents = PluginNetwork.Of(plugins, sim.Clock);
             var played = invents(SignInSites.Network);
             var listed = plugins.Programs;
             return new(sim,
-                new FixtureSimBriefSource(Path.Combine(folder, "simbrief"), () => opener.LastStaticId, airline: () => opener.LastWasAirline,
-                    unmade: () => window.Making is { } id && opener.LastMadeStaticId != id, booked: () => opener.Booking,
-                    bookedFlight: () => bookingPages.BookedFlight),
-                invented, new FixedProgramDetector(listed), tools, opener, settings, invents, new AskConnector(),
+                plans, invented, new FixedProgramDetector(listed), tools, opener, settings, invents, new AskConnector(),
                 new FixtureAircraft(Path.Combine(folder, "packages")),
                 o.Pegasus == "example" ? new FixturePegasusLog(pegasus, Elapsed) : script, memory,
                 tools, new ScriptedToolCloser(closing),
                 o.Pegasus == "example" ? new FixturePegasusReport(pegasus, Elapsed) : script,
                 host, window, booking, tools, new ScriptedToolStarter(starting, closing, listed), script, names, sessions)
             {
-                Profiles = new(new FixtureProfileSource(Path.Combine(folder, "simbrief", "airframes.json")), o.DataFolder, TimeProvider.System, log),
+                Profiles = new(planned, o.DataFolder, TimeProvider.System, log),
                 Airframes = airframes, AirlineAirport = new(o.DataFolder, log), JumpseatPress = new(o.DataFolder, log),
                 Plugins = plugins, OwnPages = standIns, Own = new(o.DataFolder, plugins),
                 Fr24 = new FixtureFr24Source(Path.Combine(folder, "fr24")), AdsbLol = new FixtureAdsbLolSource(Path.Combine(folder, "adsblol")),
@@ -261,7 +263,6 @@ public sealed record Services(
         }
         var version = Assembly.GetExecutingAssembly().GetName().Version?.ToString(3) ?? "0";
         var calls = new OutsideCalls(Path.Combine(o.DataFolder, OutsideCalls.FileName), TimeProvider.System, log, PluginRegistry.SitesDeclaredBy(WayPoint.Plugins.BuiltIn.All));
-        var http = calls.Client(redirects: true);
         var finder = new ProgramFinder(new WindowsRegistry());
         var loopback = new LocalLoopback(LocalLoopback.ClientOf(calls));
         var shell = new ShellUrlOpener(log) { Plugins = () => plugins };
@@ -278,6 +279,7 @@ public sealed record Services(
         string? PegasusLogs() => plugins.Find(Tools.Pegasus)?.Manifest?.Program is { } program ? finder.ReadFolder(program) : null;
         var checks = new SiteSessions(gated, TimeProvider.System, own.SignIn, log);
         var networks = PluginNetwork.Of(plugins, TimeProvider.System);
+        var planner = PluginPlans.Of(plugins);
         var member = networks(SignInSites.Network);
         var elevated = new WindowsElevatedClose(o.Sim, log);
         var closer = new WindowsToolCloser(o.Sim, programs, ClosingRules.AnswerWait, TimeProvider.System, elevated);
@@ -286,7 +288,7 @@ public sealed record Services(
         var ownProfiles = new OwnProfiles(o.DataFolder, plugins);
         return new(
             new SimLinkSource(new SimConnectLinkFactory(), () => new([.. plugins.Variables, .. ownProfiles.Variables]), TimeProvider.System, new SimLinkTiming(), log),
-            new SimBriefHttpSource(http, version), loopback,
+            planner, loopback,
             detector, processes, shell, settings,
             networks, new AskConnector(),
             new CommunityAircraft(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
@@ -299,7 +301,7 @@ public sealed record Services(
             processes, starter,
             new WindowsPegasusWindow(o.Sim, PegasusNames.Shipped, () => programs.ProcessName(Tools.Pegasus)), PegasusNames.Shipped, checks)
         {
-            Profiles = new(new HttpProfileSource(calls.Client(), version, log), o.DataFolder, TimeProvider.System, log, calls),
+            Profiles = new(planner, o.DataFolder, TimeProvider.System, log, calls, planner.Site),
             Airframes = airframes, AirlineAirport = new(o.DataFolder, log), JumpseatPress = new(o.DataFolder, log),
             Plugins = plugins, OwnPages = own, Own = ownProfiles,
             Fr24 = new HttpFr24Source(calls.Client(), version, log: log),

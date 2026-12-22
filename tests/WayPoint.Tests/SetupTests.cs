@@ -65,26 +65,26 @@ public sealed class SetupTests : IDisposable
     public void Dispose() => _folder.Dispose();
 
     [Theory]
-    [InlineData(" 0000000 ", SimBriefIdKind.UserId, "0000000")]
-    [InlineData("example-pilot", SimBriefIdKind.Username, "example-pilot")]
-    [InlineData("12345678", SimBriefIdKind.Username, "12345678")]
-    public void Identifier_digits_are_a_user_id_else_a_username(string typed, SimBriefIdKind kind, string value) =>
-        Assert.Equal((kind, value), (SimBriefIdentity.Parse(typed)!.Kind, SimBriefIdentity.Parse(typed)!.Value));
+    [InlineData(" 0000000 ", PlannerIdKind.UserId, "0000000")]
+    [InlineData("example-pilot", PlannerIdKind.Username, "example-pilot")]
+    [InlineData("12345678", PlannerIdKind.Username, "12345678")]
+    public void Identifier_digits_are_a_user_id_else_a_username(string typed, PlannerIdKind kind, string value) =>
+        Assert.Equal((kind, value), (PlannerId.Parse(typed)!.Kind, PlannerId.Parse(typed)!.Value));
 
     [Theory]
     [InlineData("")]
     [InlineData("   ")]
     [InlineData("two words")]
     [InlineData("tab\there")]
-    public void Identifier_refuses_blank_space_and_control(string typed) => Assert.Null(SimBriefIdentity.Parse(typed));
+    public void Identifier_refuses_blank_space_and_control(string typed) => Assert.Null(PlannerId.Parse(typed));
 
     [Fact]
-    public void Identifier_refuses_the_overlong() => Assert.Null(SimBriefIdentity.Parse(new string('a', 65)));
+    public void Identifier_refuses_the_overlong() => Assert.Null(PlannerId.Parse(new string('a', 65)));
 
     [Fact]
     public void Masked_identifier_never_contains_the_value()
     {
-        var id = SimBriefIdentity.Parse("example-pilot")!;
+        var id = PlannerId.Parse("example-pilot")!;
         Assert.Equal("e…13", id.Masked);
         Assert.DoesNotContain("example", $"{id}");
     }
@@ -276,7 +276,7 @@ public sealed class VatsimSetupTests : IDisposable
 
     private WayPoint.App.SetupService Service()
     {
-        var reader = new WayPoint.Core.Plans.PlanReader(new WayPoint.Core.Plans.FixtureSimBriefSource(Plans.Folder, () => null), _ => { });
+        var reader = new WayPoint.Core.Plans.PlanReader(new WayPoint.Core.Plans.FixturePlans(Plans.Folder, () => null), _ => { });
         return new(new JsonSettingsStore(_folder.Path, _ => { }), reader, new Found(), TimeProvider.System);
     }
 
@@ -374,7 +374,7 @@ public sealed class VatsimSetupTests : IDisposable
     [Fact]
     public async Task Setup_reads_carry_no_id()
     {
-        var source = new WayPoint.Core.Plans.FixtureSimBriefSource(Plans.Folder, () => "wp-abc");
+        var source = new WayPoint.Core.Plans.FixturePlans(Plans.Folder, () => "wp-abc");
         var reader = new WayPoint.Core.Plans.PlanReader(source, _ => { });
         var setup = new WayPoint.App.SetupService(new JsonSettingsStore(_folder.Path, _ => { }), reader, new Found(), TimeProvider.System);
         foreach (var reason in new[] { WayPoint.Core.Plans.ReadReason.FirstRunProof, WayPoint.Core.Plans.ReadReason.ConnectionsSave })

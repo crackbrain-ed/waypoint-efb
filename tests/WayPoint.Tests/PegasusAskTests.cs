@@ -1,3 +1,4 @@
+using WayPoint.Tests.Plugins;
 using WayPoint.Core.Aircraft;
 using WayPoint.Core.Pegasus;
 using WayPoint.Core.Plans;
@@ -21,7 +22,7 @@ public sealed class PegasusAskTests
     /// <summary>Booked, and the aircraft loaded: "Start the flight in Pegasus" is open.</summary>
     private static PlanFlow Ready(IReadOnlyList<string>? tools = null)
     {
-        var flow = new PlanFlow(Id, Online, tools ?? WithPegasus, Pick);
+        var flow = new PlanFlow(Id, Online, tools ?? WithPegasus, Pick, plugins: SimBriefPlugged.Quiet);
         flow.Read(Plans.Read("vamsys.json", "unused"), At(40));
         flow.Skip(AskId.LoadAtOrigin, At(41));
         return flow;
@@ -30,7 +31,7 @@ public sealed class PegasusAskTests
     [Fact]
     public void Booking_raises_refresh_and_loading_raises_start()
     {
-        var flow = new PlanFlow(Id, Online, WithPegasus, Pick);
+        var flow = new PlanFlow(Id, Online, WithPegasus, Pick, plugins: SimBriefPlugged.Quiet);
         flow.Read(Plans.Read("vamsys.json", "unused"), At(40));
         Assert.Equal(("open", "done", true), (flow.StateOf(AskId.RefreshPegasus), Ask(flow, "refreshPegasus").Kind, Ask(flow, "refreshPegasus").CanDone));
         Assert.Null(flow.StateOf(AskId.StartPegasus));
@@ -102,7 +103,7 @@ public sealed class PegasusAskTests
         var effects = flow.PressPegasus(PegasusStep.Refresh, At(50));
         Assert.Equal(EventKind.PegasusPressed, Assert.Single(effects.Events).Kind);
         Assert.Contains("\"step\":\"refresh\"", effects.Events[0].Detail);
-        var restored = new PlanFlow(Id, Online, WithPegasus, Pick);
+        var restored = new PlanFlow(Id, Online, WithPegasus, Pick, plugins: SimBriefPlugged.Quiet);
         restored.Restore(null, effects.Events.Select((e, i) => new EventRow(i, e.At, e.Kind, e.Detail, 0)).ToList());
         Assert.Equal((true, false), (restored.PegasusPressed(PegasusStep.Refresh), restored.PegasusPressed(PegasusStep.Start)));
         Assert.Contains(restored.Rewrite(), e => e.Kind == EventKind.PegasusPressed);
@@ -155,7 +156,7 @@ public sealed class PegasusAskTests
     [Fact]
     public void A_sign_before_its_ask_is_latched_and_closes_it_when_raised()
     {
-        var flow = new PlanFlow(Id, Online, WithPegasus, Pick);
+        var flow = new PlanFlow(Id, Online, WithPegasus, Pick, plugins: SimBriefPlugged.Quiet);
         flow.Read(Plans.Read("vamsys.json", "unused"), At(40));
         flow.Pegasus(Read(true, PegasusSign.TrackingStarted), false, At(45));
         flow.Skip(AskId.LoadAtOrigin, At(46));
@@ -167,13 +168,13 @@ public sealed class PegasusAskTests
     {
         var flow = Ready();
         flow.Pegasus(Read(true, PegasusSign.TrackingStarted), false, At(50));
-        var other = new PlanFlow(Id, Online, WithPegasus, Pick);
+        var other = new PlanFlow(Id, Online, WithPegasus, Pick, plugins: SimBriefPlugged.Quiet);
         other.Pegasus(Read(true, PegasusSign.TrackingStarted, PegasusSign.Completed), false, At(30));
         other.Read(Plans.Read("vamsys.json", "unused"), At(40));
         other.Skip(AskId.LoadAtOrigin, At(41));
         Assert.Equal("open", other.StateOf(AskId.StartPegasus));
         // A report line of the flight before is dropped too, and clears a tracking line seen before it.
-        var third = new PlanFlow(Id, Online, WithPegasus, Pick);
+        var third = new PlanFlow(Id, Online, WithPegasus, Pick, plugins: SimBriefPlugged.Quiet);
         third.Pegasus(Read(true, PegasusSign.TrackingStarted, PegasusSign.ReportSending), false, At(30));
         third.Read(Plans.Read("vamsys.json", "unused"), At(40));
         third.Skip(AskId.LoadAtOrigin, At(41));
@@ -185,7 +186,7 @@ public sealed class PegasusAskTests
     [Fact]
     public void A_gone_sim_clears_a_latched_tracking_sign_but_never_reopens()
     {
-        var flow = new PlanFlow(Id, Online, WithPegasus, Pick);
+        var flow = new PlanFlow(Id, Online, WithPegasus, Pick, plugins: SimBriefPlugged.Quiet);
         flow.Read(Plans.Read("vamsys.json", "unused"), At(40));
         flow.Pegasus(Read(true, PegasusSign.TrackingStarted), false, At(45));
         flow.SimGone();
@@ -217,7 +218,7 @@ public sealed class PegasusAskTests
         skipped.Skip(AskId.StartPegasus, At(60));
         skipped.OnStand(At(3000));
         Assert.Null(skipped.StateOf(AskId.CompletePegasus));
-        var never = new PlanFlow(Id, Online, WithPegasus, Pick);
+        var never = new PlanFlow(Id, Online, WithPegasus, Pick, plugins: SimBriefPlugged.Quiet);
         never.OnStand(At(3000));
         Assert.Null(never.StateOf(AskId.CompletePegasus));
         var done = Ready();
@@ -229,7 +230,7 @@ public sealed class PegasusAskTests
     [Fact]
     public void Amber_takes_the_bar_off_blocks()
     {
-        var later = new PlanFlow(Id, Online with { Scenario = Tools.VamsysOffline }, WithPegasus, Pick);
+        var later = new PlanFlow(Id, Online with { Scenario = Tools.VamsysOffline }, WithPegasus, Pick, plugins: SimBriefPlugged.Quiet);
         later.Read(Plans.Read("vamsys.json", "unused"), At(40));
         later.Skip(AskId.LoadAtOrigin, At(41));
         // The refresh ask is first in line before off blocks; off blocks the amber one passes it.

@@ -1,3 +1,4 @@
+using WayPoint.Tests.Plugins;
 using System.Net;
 using System.Text.Json;
 using Microsoft.Data.Sqlite;
@@ -262,10 +263,10 @@ public sealed class BookingWholeWayTests
     [Fact]
     public async Task The_plan_vamsys_makes_for_a_booking_carries_the_booked_flight()
     {
-        var source = new FixtureSimBriefSource(Path.Combine(AppContext.BaseDirectory, "fixtures", "simbrief"), () => null,
+        var source = SimBriefPlugged.Played(() => null,
             booked: () => ("778899", Support.T0), bookedFlight: () => "XAMPLE101");
-        var id = new WayPoint.Core.Setup.SimBriefIdentity(WayPoint.Core.Setup.SimBriefIdKind.Username, "example-pilot");
-        var plan = Assert.IsType<SimBriefRead.Got>(await source.ReadLatestAsync(id, default)).Plan;
+        var id = new WayPoint.Core.Setup.PlannerId(WayPoint.Core.Setup.PlannerIdKind.Username, "example-pilot");
+        var plan = Assert.IsType<PlanAnswer.Got>(await source.ReadLatestAsync(id, default)).Plan;
         Assert.Equal(("XAMPLE", "101", "vamsys-778899"), (plan.Airline, plan.FlightNumber, plan.StaticId));
     }
 

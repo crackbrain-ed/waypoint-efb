@@ -369,7 +369,7 @@ public sealed class SetupService
     /// <summary>Saves the identifier, then reads once for the proof line. A failed read keeps the identifier.</summary>
     public async Task<SetupResult> SimBriefAsync(string typed, string? shown, ReadReason reason, CancellationToken ct)
     {
-        if (SimBriefIdentity.Parse(typed) is not { } identity) return SetupResult.BadIdentifier;
+        if (PlannerId.Parse(typed) is not { } identity) return SetupResult.BadIdentifier;
         var saved = await FromPage(shown, s => s with
         {
             SimBrief = identity, SimBriefSkipped = false, Proof = s.SimBrief == identity ? s.Proof : null,
@@ -387,7 +387,7 @@ public sealed class SetupService
         var read = await _reader.ReadAsync(reason, identity, owner, ct);
         // Another identifier saved meanwhile must not get this one's plan, or its error.
         if (_held.Settings.SimBrief != identity) return SetupResult.Ok;
-        if (read is SimBriefRead.Got got)
+        if (read is PlanAnswer.Got got)
         {
             var proof = new PlanProof(got.Plan.Origin.Icao, got.Plan.Destination.Icao, got.Plan.MadeAt);
             _problem = null;
@@ -395,7 +395,7 @@ public sealed class SetupService
             if (await FromCore(s => s.SimBrief == identity ? s with { Proof = proof } : s) == SetupResult.Ok) return SetupResult.Ok;
             _problem = "Saved, but wayPoint can't keep the latest plan's route.";
         }
-        else _problem = read.Problem;
+        else _problem = read.Problem(_reader.Planner);
         Changed();
         return SetupResult.Ok;
     }

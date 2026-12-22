@@ -101,7 +101,7 @@ public sealed class PinnedFilesTests
             Assert.All(Regex.Matches(text, "\"callsign\": *(?:{\"value\": *)?\"([^\"_]*)\""), m => Assert.Equal("WPT101", m.Groups[1].Value));
             // Three letters and up to four digits is a callsign, unless it is an aircraft type or a cloud of a weather report.
             var shaped = Regex.Matches(text, @"(?<![\w{/-])(?!(?:FEW|SCT|BKN|OVC)[0-9]{3})[A-Z]{3}[0-9]{1,4}[A-Z]{0,2}(?!\w)").Select(m => m.Value);
-            Assert.All(shaped.Except(new SimBriefTypes().Codes), said => Assert.Equal("WPT101", said));
+            Assert.All(shaped.Except(WayPoint.Tests.Plugins.SimBriefPlugged.Types.Codes), said => Assert.Equal("WPT101", said));
         });
     }
 

@@ -1,3 +1,4 @@
+using WayPoint.Tests.Plugins;
 using System.Net.Http.Json;
 using System.Text.Json.Nodes;
 using System.Text.Json;
@@ -216,15 +217,15 @@ public sealed class PlanBoundsTests
         var raw = node.ToJsonString();
         Assert.Equal(("1e300", "1e300"),
             ((string?)JsonNode.Parse(raw)!["times"]!["est_time_enroute"], (string?)JsonNode.Parse(raw)!["navlog"]![2]!["time_total"]));
-        var plan = Assert.IsType<PlanParse.Ok>(PlanDocument.Parse(raw)).Plan;
+        var plan = SimBriefPlugged.Plan(raw);
         Assert.Null(plan.Times.EstOff);
         Assert.Null(plan.Times.EnrouteSeconds);
         Assert.Null(plan.Fuel.RampKg);
         Assert.Null(plan.Origin.Lat);
         Assert.Empty(plan.Fixes);
 
-        var flow = new PlanFlow("0123456789abcdef0123", new(Tools.SimBriefOffline, "XEXA", "XEXB", At(0)), []);
-        flow.Read(new SimBriefRead.Got(plan, raw), At(40));
+        var flow = new PlanFlow("0123456789abcdef0123", new(Tools.SimBriefOffline, "XEXA", "XEXB", At(0)), [], plugins: SimBriefPlugged.Quiet);
+        flow.Read(new PlanAnswer.Got(plan, raw), At(40));
         JsonSerializer.Serialize(flow.Plan, Snapshot.Json);
     }
 }
@@ -235,15 +236,17 @@ public sealed class PlanRaceTests : IDisposable
     private readonly TempFolder _folder = new();
     public void Dispose() => _folder.Dispose();
 
-    private sealed class Gated : ISimBriefSource
+    private sealed class Gated : IPlanReads
     {
-        public Task<SimBriefRead> ReadByIdAsync(SimBriefIdentity id, string staticId, CancellationToken ct) => ReadLatestAsync(id, ct);
+        public string Planner => "SimBrief";
 
-        public List<(SimBriefIdentity Id, TaskCompletionSource<SimBriefRead> Answer)> Asked { get; } = [];
+        public Task<PlanAnswer> ReadByIdAsync(PlannerId id, string staticId, CancellationToken ct) => ReadLatestAsync(id, ct);
 
-        public Task<SimBriefRead> ReadLatestAsync(SimBriefIdentity id, CancellationToken ct)
+        public List<(PlannerId Id, TaskCompletionSource<PlanAnswer> Answer)> Asked { get; } = [];
+
+        public Task<PlanAnswer> ReadLatestAsync(PlannerId id, CancellationToken ct)
         {
-            var answer = new TaskCompletionSource<SimBriefRead>(TaskCreationOptions.RunContinuationsAsynchronously);
+            var answer = new TaskCompletionSource<PlanAnswer>(TaskCreationOptions.RunContinuationsAsynchronously);
             lock (Asked) Asked.Add((id, answer));
             return answer.Task.WaitAsync(ct);
         }
@@ -292,7 +295,7 @@ public sealed class PlanRaceTests : IDisposable
         async Task NoAnswer(int read)
         {
             await Until(() => w.Source.Count == read);
-            w.Source.Asked[read - 1].Answer.SetResult(new SimBriefRead.NoAnswer("x"));
+            w.Source.Asked[read - 1].Answer.SetResult(new PlanAnswer.NoAnswer("x"));
             await Until(() => w.Reader.WhenFree().IsCompleted);
         }
         var (_, booked) = await w.Worker.StartFlightAsync(Plans.Start(Tools.VamsysOffline));
@@ -321,7 +324,7 @@ public sealed class PlanRaceTests : IDisposable
         await Until(() => w.Source.Count == 1);
 
         cancelled.Told.BriefingSeen();
-        w.Source.Asked[0].Answer.SetResult(new SimBriefRead.NoAnswer("x"));
+        w.Source.Asked[0].Answer.SetResult(new PlanAnswer.NoAnswer("x"));
         await Until(() => MakeAsk(w).GetAwaiter().GetResult().Line.StartsWith("SimBrief showed a plan, but"));
     }
 
@@ -340,12 +343,12 @@ public sealed class PlanRaceTests : IDisposable
 
         held.Job!.Told.BriefingSeen();
         Assert.Equal("SimBrief made the plan. wayPoint is reading it. Nothing to press.", (await MakeAsk(w)).Line);
-        w.Source.Asked[0].Answer.SetResult(new SimBriefRead.NoAnswer("x"));
+        w.Source.Asked[0].Answer.SetResult(new PlanAnswer.NoAnswer("x"));
         await Until(() => w.Source.Count == 2);
         // The earlier read's answer says nothing about the plan just made.
         Assert.Equal("SimBrief made the plan. wayPoint is reading it. Nothing to press.", (await MakeAsk(w)).Line);
 
-        w.Source.Asked[1].Answer.SetResult(new SimBriefRead.NoAnswer("x"));
+        w.Source.Asked[1].Answer.SetResult(new PlanAnswer.NoAnswer("x"));
         await Until(() => MakeAsk(w).GetAwaiter().GetResult().Line.StartsWith("SimBrief showed a plan, but"));
         await w.Worker.Command((_, _) => true);
         Assert.Equal(2, w.Source.Count);
@@ -379,7 +382,7 @@ public sealed class PlanRaceTests : IDisposable
 
         await w.Worker.OpenPlanPageAsync(started.Flight!.Id);
         Assert.Equal(2, held.Makes);
-        w.Source.Asked[0].Answer.SetResult(new SimBriefRead.NoAnswer("x"));
+        w.Source.Asked[0].Answer.SetResult(new PlanAnswer.NoAnswer("x"));
         await Until(() => w.Reader.WhenFree().IsCompleted);
         await Task.Delay(200);
         Assert.StartsWith("wayPoint fills in SimBrief's form", (await MakeAsk(w)).Line);
@@ -498,7 +501,7 @@ public sealed class PlanRaceTests : IDisposable
         // The wait names what it waits for and who acts next (1.0.11, N3.4).
         var ask = answer.Flight.Asks.Single(x => x.Id == "makePlan");
         Assert.Equal(("Reading your plan", "wayPoint waits for SimBrief's answer. Nothing to press."), (ask.Title, ask.Line));
-        w.Source.Asked[0].Answer.SetResult(new SimBriefRead.NoAnswer("x"));
+        w.Source.Asked[0].Answer.SetResult(new PlanAnswer.NoAnswer("x"));
         await saving;
         await Until(() => w.Source.Count == 2);
     }
@@ -513,7 +516,7 @@ public sealed class PlanRaceTests : IDisposable
         var first = setup.SimBriefAsync("first-pilot", setup.View().Version, ReadReason.ConnectionsSave, default);
         var second = setup.SimBriefAsync("second-pilot", setup.View().Version, ReadReason.ConnectionsSave, default);
         Assert.Equal("Checking…", setup.View().ProofProblem);
-        source.Asked[0].Answer.SetResult(firstKnown ? Plans.Read("matching.json") : new SimBriefRead.UnknownUser());
+        source.Asked[0].Answer.SetResult(firstKnown ? Plans.Read("matching.json") : new PlanAnswer.UnknownPilot());
         await first;
         await Until(() => source.Count == 2);
         Assert.Equal(("Checking…", null), (setup.View().ProofProblem, setup.View().Proof));
@@ -723,7 +726,7 @@ public sealed class PlanRaceTests : IDisposable
         await Until(() => (first = Sample().Result) is not null);
         await Until(() => Sample().Result > first);
         Assert.False(saving.IsCompleted);
-        w.Source.Asked[0].Answer.SetResult(new SimBriefRead.NoAnswer("x"));
+        w.Source.Asked[0].Answer.SetResult(new PlanAnswer.NoAnswer("x"));
         await saving;
     }
 }

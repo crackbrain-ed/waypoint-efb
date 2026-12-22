@@ -31,7 +31,7 @@ public sealed partial class FlightSession
                     || (flight.State.Booking is null && flight.State.Filing?.PressedAt is null && flight.State.Client is null)) break;
             }
             if (newest is not { Status: FlightStatus.Completed } || flight is null || flight.Source != _source) return null;
-            if (_recorder.Store.LoadPlan(newest.Id) is not { } record || PlanDocument.Parse(record.RawJson) is not PlanParse.Ok { Plan: var plan }) return null;
+            if (_recorder.Store.LoadPlan(newest.Id) is not { } record || PlanOf(record) is not { } plan) return null;
             if (flight.State.Detector is not { Latitude: { } lat, Longitude: { } lon }
                 || plan.Destination is not { Lat: { } dLat, Lon: { } dLon }) return null;
             return Geo.DistanceNm(lat, lon, dLat, dLon) <= ArrivedNm ? plan.Destination.Icao : null;

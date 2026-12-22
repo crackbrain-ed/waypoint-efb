@@ -70,7 +70,7 @@ internal sealed class PinnedRun : IAsyncDisposable
     {
         Stored = true, Scenarios = Tools.Scenarios,
         Tools = Support.Programs.All.ToDictionary(t => t, _ => true),
-        SimBrief = SimBriefIdentity.Parse(Pilot), Vatsim = MemberId.Parse(PinnedWeb.Member), Airline = AirlineSite.Parse(Site),
+        SimBrief = PlannerId.Parse(Pilot), Vatsim = MemberId.Parse(PinnedWeb.Member), Airline = AirlineSite.Parse(Site),
         StartTools = true, CloseTools = true, FileForMe = false, ConnectForMe = false, BackUp = false,
     };
 
@@ -90,7 +90,8 @@ internal sealed class PinnedRun : IAsyncDisposable
         var calls = new OutsideCalls(null, Clock, Note, OutsideLimits.Sites);
         var http = Outside.Client(calls);
         var airports = AirportDirectory.Shipped();
-        var reader = new PlanReader(new SimBriefHttpSource(http, version), Note)
+        var plugins = Support.BuiltIns(services.Loopback, PluginOutside.Through(http, calls.Sites, version));
+        var reader = new PlanReader(PluginPlans.Of(plugins), Note)
         {
             Seen = plan =>
             {
@@ -99,7 +100,6 @@ internal sealed class PinnedRun : IAsyncDisposable
             },
         };
         var setup = new SetupService(services.Settings, reader, services.Detector, Clock) { Wallpapers = new WallpaperStore(DataFolder, Note) };
-        var plugins = Support.BuiltIns(services.Loopback, PluginOutside.Through(http, calls.Sites, version));
         var session = new FlightSession(new FlightRecorder(_store, Note), new StageRules(), new SessionRules(), _source.Kind, () => setup.Settings, Note,
             new ReportKeeperFile(DataFolder, Note), Clock, plugins) { Directory = airports, AircraftProfiles = plugins.Profiles };
         Programs.Apps = Pc;

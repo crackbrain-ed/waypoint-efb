@@ -1,3 +1,4 @@
+using WayPoint.Tests.Plugins;
 using WayPoint.Core.Plans;
 using WayPoint.Core.Recording;
 using WayPoint.Core.Session;
@@ -113,7 +114,7 @@ public sealed class SessionRestartTests : IDisposable
     {
         using var store = FlightStore.Open(_folder.Db);
         var broken = new Breakable(store) { DiscardFails = true };
-        var session = new FlightSession(new FlightRecorder(broken), new StageRules(), new SessionRules());
+        var session = new FlightSession(new FlightRecorder(broken), new StageRules(), new SessionRules(), plugins: SimBriefPlugged.Quiet);
         Assert.Equal(CommandResult.Ok, session.Start(new StartRequest("justFly", "XEXA", "XEXB"), At(0)));
         var id = session.FlightId!;
         var before = System.Text.Json.JsonSerializer.Serialize(session.Snapshot(At(1)), Snapshot.Json);
@@ -334,7 +335,7 @@ public sealed class SessionRestartTests : IDisposable
         using var copy = new TempFolder();
         rig.Recorder.Flush(At(rig.T));
         var store = new CrashAfterResume(rig.Store, () => File.Copy(_folder.Db, copy.Db, true));
-        var session = new FlightSession(new FlightRecorder(store), new WayPoint.Core.Stages.StageRules(), new SessionRules());
+        var session = new FlightSession(new FlightRecorder(store), new WayPoint.Core.Stages.StageRules(), new SessionRules(), plugins: SimBriefPlugged.Quiet);
         session.Handle(new SimConnected(At(rig.T), "MSFS 2024"));
         session.Handle(new SimSampled(At(rig.T), Air(7500, rig.T)));
         Assert.Equal(CommandResult.Ok, session.Resume(id, At(rig.T)));
@@ -422,7 +423,7 @@ public sealed class SessionRestartTests : IDisposable
         using var store = new ReopeningStore(() => FlightStore.Open(_folder.Db));
         var t = first.T + 60;
         Assert.False(store.TryOpen(At(t)));
-        var session = new FlightSession(new FlightRecorder(store), new WayPoint.Core.Stages.StageRules(), new SessionRules());
+        var session = new FlightSession(new FlightRecorder(store), new WayPoint.Core.Stages.StageRules(), new SessionRules(), plugins: SimBriefPlugged.Quiet);
         session.Handle(new SimConnected(At(t), "MSFS 2024"));
         session.Handle(new SimRunning(At(t), true));
         if (flyMeanwhile)
@@ -508,7 +509,7 @@ public sealed class SessionRestartTests : IDisposable
         using var locker = Lock(_folder.Db);
         var store = new ReopeningStore(() => wrap is null ? FlightStore.Open(_folder.Db) : wrap(FlightStore.Open(_folder.Db)));
         store.TryOpen(At(t));
-        var session = new FlightSession(new FlightRecorder(store), new WayPoint.Core.Stages.StageRules(), new SessionRules());
+        var session = new FlightSession(new FlightRecorder(store), new WayPoint.Core.Stages.StageRules(), new SessionRules(), plugins: SimBriefPlugged.Quiet);
         session.Handle(new SimConnected(At(t), "MSFS 2024"));
         session.Handle(new SimRunning(At(t), true));
         for (var i = 0; i < 30; i++, t++) session.Handle(new SimSampled(At(t), Ground(10, true, 10, 10 + i * 1e-5)));
@@ -649,7 +650,7 @@ public sealed class SessionRestartTests : IDisposable
         using var locker = Lock(_folder.Db);
         using var store = new ReopeningStore(() => FlightStore.Open(_folder.Db));
         store.TryOpen(At(t));
-        var session = new FlightSession(new FlightRecorder(store), new WayPoint.Core.Stages.StageRules(), new SessionRules());
+        var session = new FlightSession(new FlightRecorder(store), new WayPoint.Core.Stages.StageRules(), new SessionRules(), plugins: SimBriefPlugged.Quiet);
         void Feed(int seconds, Func<int, SimSample> sample)
         {
             for (var i = 0; i < seconds; i++, t++) session.Handle(new SimSampled(At(t), sample(t)));
@@ -694,7 +695,7 @@ public sealed class SessionRestartTests : IDisposable
         using var locker = Lock(_folder.Db);
         using var store = new ReopeningStore(() => FlightStore.Open(_folder.Db));
         store.TryOpen(At(t));
-        var session = new FlightSession(new FlightRecorder(store), new WayPoint.Core.Stages.StageRules(), new SessionRules());
+        var session = new FlightSession(new FlightRecorder(store), new WayPoint.Core.Stages.StageRules(), new SessionRules(), plugins: SimBriefPlugged.Quiet);
         session.Handle(new SimConnected(At(t), "MSFS 2024"));
         session.Handle(new SimRunning(At(t), true));
         for (var i = 0; i < 10; i++, t++) session.Handle(new SimSampled(At(t), Ground(lat: 10, lon: 10)));
@@ -862,7 +863,7 @@ public sealed class SessionRestartTests : IDisposable
     {
         var rig = StopInCruise();
         var store = new Breakable(rig.Store);
-        var session = new FlightSession(new FlightRecorder(store), new WayPoint.Core.Stages.StageRules(), new SessionRules());
+        var session = new FlightSession(new FlightRecorder(store), new WayPoint.Core.Stages.StageRules(), new SessionRules(), plugins: SimBriefPlugged.Quiet);
         var id = session.Snapshot(At(rig.T)).Flight!.Id;
         Assert.Equal(CommandResult.Ok, session.Resume(id, At(rig.T)));
         session.Handle(new SimConnected(At(rig.T), "MSFS 2024"));
@@ -1035,7 +1036,7 @@ public sealed class SessionRestartTests : IDisposable
         _rig = null;
         using var inner = FlightStore.Open(_folder.Db);
         var store = new Breakable(inner) { TrackFails = true };
-        var session = new FlightSession(new FlightRecorder(store), new WayPoint.Core.Stages.StageRules(), new SessionRules());
+        var session = new FlightSession(new FlightRecorder(store), new WayPoint.Core.Stages.StageRules(), new SessionRules(), plugins: SimBriefPlugged.Quiet);
         const int t = 100_000;
         var flight = session.Snapshot(At(t)).Flight!;
         Assert.False(flight.Figures.Readable);
@@ -1067,7 +1068,7 @@ public sealed class SessionRestartTests : IDisposable
         using var store = new ReopeningStore(() => FlightStore.Open(_folder.Db));
         var t = first.T + 60;
         store.TryOpen(At(t));
-        var session = new FlightSession(new FlightRecorder(store), new WayPoint.Core.Stages.StageRules(), new SessionRules());
+        var session = new FlightSession(new FlightRecorder(store), new WayPoint.Core.Stages.StageRules(), new SessionRules(), plugins: SimBriefPlugged.Quiet);
         session.Handle(new SimConnected(At(t), "MSFS 2024"));
         session.Handle(new SimRunning(At(t), true));
         for (var i = 0; i < 20; i++) session.Handle(new SimSampled(At(t + i), Ground(10, true, lon: -25 + i * 1e-4)));

@@ -14,6 +14,8 @@
   <ItemGroup>
     <!-- Built by tools/sectors/build-sectors.mjs from two VATSIM projects; the file stays under CC BY-SA 4.0. -->
     <EmbeddedResource Include="Vatsim\sectors.json.gz" LogicalName="Vatsim/sectors.json.gz" />
+    <!-- The type codes of SimBrief's own public list. -->
+    <EmbeddedResource Include="SimBrief\types.txt" LogicalName="SimBrief/types.txt" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\WayPoint.Core\WayPoint.Core.csproj" />

@@ -1,3 +1,4 @@
+using WayPoint.Tests.Plugins;
 using WayPoint.App;
 using WayPoint.Core.Recording;
 using WayPoint.Core.Replay;
@@ -29,7 +30,7 @@ public sealed class ExampleLogbookTests : IDisposable
         var all = store.LoadNewest("replay", 100);
         Assert.Equal((counted, incomplete), (completed.Count, all.Count(f => f.Status == FlightStatus.Incomplete)));
         Assert.All(all, f => Assert.StartsWith("example-logbook-", f.Id));
-        var session = new FlightSession(new FlightRecorder(store), new StageRules(), new SessionRules(), SimSourceKind.Replay);
+        var session = new FlightSession(new FlightRecorder(store), new StageRules(), new SessionRules(), SimSourceKind.Replay, plugins: SimBriefPlugged.Quiet);
         Assert.All(completed, f => Assert.Equal((f.Id, CommandResult.Ok), (f.Id, session.Debrief(f.Id, DateTimeOffset.UnixEpoch).Result)));
     }
 
@@ -38,7 +39,7 @@ public sealed class ExampleLogbookTests : IDisposable
     {
         using var store = FlightStore.Open(_folder.Db);
         ExampleLogbook.Seed(store, FixturePath, "full", Support.Declared);
-        var session = new FlightSession(new FlightRecorder(store), new StageRules(), new SessionRules(), SimSourceKind.Replay);
+        var session = new FlightSession(new FlightRecorder(store), new StageRules(), new SessionRules(), SimSourceKind.Replay, plugins: SimBriefPlugged.Quiet);
         var now = new DateTimeOffset(2026, 1, 10, 10, 0, 0, TimeSpan.Zero);
 
         var view = session.Insights(now, TimeZoneInfo.Utc).View!;

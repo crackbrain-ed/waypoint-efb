@@ -1,3 +1,4 @@
+using WayPoint.Tests.Plugins;
 using System.Text.Json;
 using WayPoint.App;
 using WayPoint.Core.Plans;
@@ -35,17 +36,17 @@ public sealed class RealWorldServiceTests : IDisposable
         public bool Save(SetupSettings settings) => true;
     }
 
-    private sealed class NoSource : ISimBriefSource
+    private sealed class NoSource : IPlanReads
     {
-        public Task<SimBriefRead> ReadByIdAsync(SimBriefIdentity id, string staticId, CancellationToken ct) => throw new NotSupportedException();
-        public Task<SimBriefRead> ReadLatestAsync(SimBriefIdentity id, CancellationToken ct) => throw new NotSupportedException();
+        public Task<PlanAnswer> ReadByIdAsync(PlannerId id, string staticId, CancellationToken ct) => throw new NotSupportedException();
+        public Task<PlanAnswer> ReadLatestAsync(PlannerId id, CancellationToken ct) => throw new NotSupportedException();
     }
 
     public RealWorldServiceTests()
     {
         _store = FlightStore.Open(_folder.Db);
         _clock.SetWall(new DateTimeOffset(2026, 1, 11, 12, 0, 0, TimeSpan.Zero));
-        _session = new FlightSession(new FlightRecorder(_store), new StageRules(), new SessionRules(), setup: () => Plans.Setup);
+        _session = new FlightSession(new FlightRecorder(_store), new StageRules(), new SessionRules(), setup: () => Plans.Setup, plugins: SimBriefPlugged.Quiet);
         _flaky = new FlakyStore(new DirectRealStore(_store));
         _setup = new SetupService(new Memory(), new PlanReader(new NoSource()), new FixedProgramDetector(Support.Programs));
     }

@@ -1,3 +1,4 @@
+using WayPoint.Tests.Plugins;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using WayPoint.Core.Plans;
@@ -128,7 +129,7 @@ public sealed partial class PlanFlowTests
         Assert.True(origin.Remove("pos_long"));
         var raw = json.ToJsonString(new JsonSerializerOptions { WriteIndented = true }).ReplaceLineEndings(lineEnd);
         var flow = Flow();
-        flow.Read(new SimBriefRead.Got(((PlanParse.Ok)PlanDocument.Parse(raw)).Plan, raw), At(40));
+        flow.Read(new PlanAnswer.Got(SimBriefPlugged.Plan(raw), raw), At(40));
         flow.Sample(AtStand, true, At(41));
         Assert.Equal(("current", "done"), (Ask(flow, "loadAtOrigin").State, Ask(flow, "loadAtOrigin").Kind));
         Assert.Equal("cantTell", flow.Checks().Single(c => c.Id == "atOrigin").State);

@@ -1,3 +1,4 @@
+using WayPoint.Tests.Plugins;
 using System.Text.Json;
 using WayPoint.Core.Insights;
 using WayPoint.Core.Recording;
@@ -46,7 +47,7 @@ public sealed class DebriefSessionTests : IDisposable
     }
 
     private static FlightSession Session(IFlightStore store, Action<string>? log = null) =>
-        new(new FlightRecorder(store), new StageRules(), new SessionRules(), log: log);
+        new(new FlightRecorder(store), new StageRules(), new SessionRules(), log: log, plugins: SimBriefPlugged.Quiet);
 
     [Fact]
     public void The_metrics_are_stored_when_a_flight_completes_and_are_the_same_from_the_file()
@@ -135,7 +136,7 @@ public sealed class DebriefSessionTests : IDisposable
     {
         using var store = FlightStore.Open(_folder.Db);
         List<string> log = [];
-        var session = new FlightSession(new FlightRecorder(new NoMetrics(store)), new StageRules(), new SessionRules(), log: log.Add);
+        var session = new FlightSession(new FlightRecorder(new NoMetrics(store)), new StageRules(), new SessionRules(), log: log.Add, plugins: SimBriefPlugged.Quiet);
         foreach (var signal in Flown.Fixture(Approach).Signals())
         {
             session.Handle(signal);

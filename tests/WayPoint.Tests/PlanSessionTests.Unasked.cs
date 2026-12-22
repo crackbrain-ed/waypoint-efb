@@ -850,7 +850,7 @@ public sealed partial class PlanSessionTests
         return _session.PlanRead(ticket.FlightId, ReadReason.MadeThePlan).Ticket!;
     }
 
-    private SimBriefRead.Got Corrected(string callsign)
+    private PlanAnswer.Got Corrected(string callsign)
     {
         var read = Plans.Read("matching.json", SimBriefAddress.StaticId(_session.FlightId!));
         return read with { Plan = read.Plan with { Callsign = callsign, MadeAt = At(_t) } };
@@ -887,7 +887,7 @@ public sealed partial class PlanSessionTests
         Assert.Equal(CommandResult.Ok, _session.Start(Plans.Start(Tools.VamsysVatsim), At(0)));
         var id = _session.FlightId!;
         ReadTicket Ticket() => new(id, _session.Generation, ReadReason.Start, new ReadContext(true), _setup.SimBrief!);
-        SimBriefRead.Got Made(string request, double at)
+        PlanAnswer.Got Made(string request, double at)
         {
             var read = Plans.Read("vamsys.json");
             return read with { Plan = read.Plan with { RequestId = request, MadeAt = At(at) } };

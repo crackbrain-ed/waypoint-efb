@@ -189,7 +189,7 @@ public sealed class GuardTests
         return (registry.Filling<IPlanSource>().Single(), clock, log);
     }
 
-    private static Task<Answer<SourcePlan>> Latest(Filled<IPlanSource> part, TimeSpan? within = null, CancellationToken ct = default) =>
+    private static Task<Answer<PlanFound>> Latest(Filled<IPlanSource> part, TimeSpan? within = null, CancellationToken ct = default) =>
         part.AskAsync((p, stop) => p.LatestAsync("example", stop), ct, within);
 
     /// <summary>The wait is on the clock before it is moved.</summary>
@@ -204,7 +204,7 @@ public sealed class GuardTests
     [InlineData(60, 10)] // a contract may allow less, never more
     public async Task A_long_call_is_given_up_at_its_limit(int? within, int limit)
     {
-        var never = new TaskCompletionSource<Answer<SourcePlan>>();
+        var never = new TaskCompletionSource<Answer<PlanFound>>();
         var (part, clock, log) = Plans(() => never.Task);
         var asked = Latest(part, within is { } s ? TimeSpan.FromSeconds(s) : null);
         await Waiting(clock, 1);
@@ -216,7 +216,7 @@ public sealed class GuardTests
         // Until it came back it is not asked again; then it is.
         Assert.False((await Latest(part)).Known);
         Assert.Equal(1, part.Plugin.Counts["IPlanSource"].Calls);
-        never.SetResult(Answer.CantTell<SourcePlan>("There is no plan."));
+        never.SetResult(Answer.CantTell<PlanFound>("There is no plan."));
         while ((await Latest(part)).CantTell != "There is no plan.") Assert.False(part.Plugin.Counts["IPlanSource"].Off);
     }
 
@@ -225,8 +225,8 @@ public sealed class GuardTests
     {
         foreach (var does in new Func<object?>[]
         {
-            () => throw new InvalidOperationException(Marker), () => Task.FromException<Answer<SourcePlan>>(new InvalidOperationException(Marker)),
-            () => null, () => Task.FromResult<Answer<SourcePlan>>(null!), () => Task.FromCanceled<Answer<SourcePlan>>(new CancellationToken(true)),
+            () => throw new InvalidOperationException(Marker), () => Task.FromException<Answer<PlanFound>>(new InvalidOperationException(Marker)),
+            () => null, () => Task.FromResult<Answer<PlanFound>>(null!), () => Task.FromCanceled<Answer<PlanFound>>(new CancellationToken(true)),
         })
         {
             var (part, _, log) = Plans(does);
@@ -242,7 +242,7 @@ public sealed class GuardTests
     public async Task The_core_changing_its_mind_is_not_the_plugin_s_failure()
     {
         CancellationToken told = default;
-        var never = new TaskCompletionSource<Answer<SourcePlan>>();
+        var never = new TaskCompletionSource<Answer<PlanFound>>();
         var clock = new ManualClock();
         var (registry, log) = Started([new Cancelled(ct => { told = ct; return never.Task; })], Patient, clock);
         using var mind = new CancellationTokenSource();
@@ -274,7 +274,7 @@ public sealed class GuardTests
             // It holds its thread, as a plugin that waits in the wrong way does.
             gate.Wait();
             Interlocked.Decrement(ref inside);
-            return Task.FromResult(Answer.CantTell<SourcePlan>("There is no plan."));
+            return Task.FromResult(Answer.CantTell<PlanFound>("There is no plan."));
         });
         var atOnce = new PluginLimits().AtOnce;
         var many = await Task.WhenAll(Enumerable.Range(0, 60).Select(_ => Task.Run(() => (Asked: Latest(part), 0))));
@@ -295,10 +295,10 @@ public sealed class GuardTests
     [Fact]
     public async Task One_of_several_that_does_not_come_back_keeps_the_others_from_adding_to_it()
     {
-        var calls = new ConcurrentQueue<TaskCompletionSource<Answer<SourcePlan>>>();
+        var calls = new ConcurrentQueue<TaskCompletionSource<Answer<PlanFound>>>();
         var (part, clock, _) = Plans(() =>
         {
-            var call = new TaskCompletionSource<Answer<SourcePlan>>();
+            var call = new TaskCompletionSource<Answer<PlanFound>>();
             calls.Enqueue(call);
             return call.Task;
         });
@@ -310,19 +310,19 @@ public sealed class GuardTests
         clock.Advance(TimeSpan.FromSeconds(1));
         Assert.Equal("Example one did not answer in time.", (await first).CantTell);
         // The other one coming back does not make the first forgotten.
-        Assert.True(calls.TryDequeue(out var hanging) && calls.TryDequeue(out var fine) && fine.TrySetResult(Answer.CantTell<SourcePlan>("There is no plan.")));
+        Assert.True(calls.TryDequeue(out var hanging) && calls.TryDequeue(out var fine) && fine.TrySetResult(Answer.CantTell<PlanFound>("There is no plan.")));
         Assert.Equal("There is no plan.", (await second).CantTell);
         Assert.Equal("Example one did not answer in time.", (await Latest(part)).CantTell);
         Assert.Equal(2, part.Plugin.Counts["IPlanSource"].Calls);
         Assert.Empty(calls);
-        hanging.SetResult(Answer.CantTell<SourcePlan>("Late."));
+        hanging.SetResult(Answer.CantTell<PlanFound>("Late."));
     }
 
-    private sealed class Cancelled(Func<CancellationToken, Task<Answer<SourcePlan>>> latest) : IPlugin, IPlanSource
+    private sealed class Cancelled(Func<CancellationToken, Task<Answer<PlanFound>>> latest) : IPlugin, IPlanSource
     {
         public PluginManifest Manifest { get; } = Manifested("one", PluginKind.Network);
         public PlanSourceFacts Facts { get; } = new();
-        public Task<Answer<SourcePlan>> LatestAsync(string pilot, CancellationToken ct) => latest(ct);
+        public Task<Answer<PlanFound>> LatestAsync(string pilot, CancellationToken ct) => latest(ct);
     }
 
     [Fact]
@@ -332,7 +332,7 @@ public sealed class GuardTests
         var part = registry.Filling<IPlanSource>().Single();
         for (var i = 0; i < 4; i++)
         {
-            var none = await part.AskAsync((p, ct) => p.TypesAsync(ct), default);
+            var none = await part.AskAsync((p, ct) => p.AirframesAsync(ct), default);
             Assert.Equal((false, false), (none.Known, none.Given));
         }
         Assert.False(registry.All[0].Counts["IPlanSource"].Off);

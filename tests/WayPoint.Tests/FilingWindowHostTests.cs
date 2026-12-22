@@ -1,3 +1,4 @@
+using WayPoint.Tests.Plugins;
 using System.Text.Json;
 using WayPoint.Core.Lock;
 using WayPoint.Core.Network;
@@ -157,7 +158,7 @@ public sealed class FilingWindowHostTests
         }
 
         /// <summary>A plan read with another answer than the fake SimBrief's script gives.</summary>
-        public async Task Read(Func<string, SimBriefRead.Got> read)
+        public async Task Read(Func<string, PlanAnswer.Got> read)
         {
             var id = (await Host.State()).GetProperty("flight").GetProperty("staticId").GetString()!;
             await Host.Command((s, now) =>
@@ -795,7 +796,7 @@ public sealed class FilingWindowHostTests
             var raw = Plans.Text("matching.json", id);
             var changed = raw.Replace(was, is_).Replace(was.Replace("/", "\\/"), is_.Replace("/", "\\/"));
             Assert.NotEqual(raw, changed);
-            return new(((PlanParse.Ok)PlanDocument.Parse(changed)).Plan, changed);
+            return new(SimBriefPlugged.Plan(changed), changed);
         });
         await run.Feed();
         var ask = await run.Ask(a => Line(a).StartsWith(line));
