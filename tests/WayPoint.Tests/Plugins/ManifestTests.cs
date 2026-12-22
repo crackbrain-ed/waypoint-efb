@@ -38,6 +38,15 @@ public sealed class ManifestTests
         }) all.Add(claim, Good with { Claims = [bad] });
         all.Add(claim, Good with { Claims = null! });
         all.Add(claim, Good with { Claims = [.. Enumerable.Range(0, 101).Select(i => new PluginClaim(ClaimKind.Variable, $"v{i}"))] });
+        var reads = Good with { Capabilities = [Capability.SimRead, Capability.LoopbackGet], Variables = [new("port", "L:EXAMPLE_PORT", "number", 0, 65535)], Loopback = new("port", ["/example"]) };
+        Assert.Null(ManifestCheck.Refuse(reads));
+        foreach (var bad in new[]
+        {
+            reads with { Capabilities = [Capability.SimRead] }, reads with { Loopback = new("other", ["/example"]) }, reads with { Loopback = new("port", []) },
+            reads with { Loopback = new("port", null!) }, reads with { Loopback = new("port", [.. Enumerable.Range(0, 6).Select(i => $"/p{i}")]) },
+        }.Concat(new[] { "", "/", "example", "//one.example", "/a/../b", "/a?b=c", "/a#b", "/a%2fb", "/a\n", "/a/", ":80/a", "@one.example/a", "/" + new string('a', 64), null! }
+            .Select(p => reads with { Loopback = new("port", [p]) })))
+            all.Add("it declares something to read on this PC that is not valid", bad);
         all.Add("it claims something twice", Good with { Claims = [new(ClaimKind.Process, "Example"), new(ClaimKind.Process, "example")] });
         return all;
     }

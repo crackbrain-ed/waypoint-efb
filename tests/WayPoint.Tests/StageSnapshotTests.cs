@@ -69,7 +69,7 @@ public sealed class StageSnapshotTests
         public FlightSession Session { get; private set; }
         private FlightSession Open() => new(
             new FlightRecorder(_noStore ? new ReopeningStore(() => throw new StoreException("store-newer", "From a newer version.")) : _store),
-            new StageRules(), new SessionRules(), SimSourceKind.Replay, _setup)
+            new StageRules(), new SessionRules(), SimSourceKind.Replay, _setup, plugins: BuiltIns())
             // A short list: the files are about the flight, not about every type SimBrief has.
             { Types = new WayPoint.Core.Aircraft.SimBriefTypes(["A319", "A320", "A321", "A20N"]) };
         private DateTimeOffset At(int seconds) => _flight.StartUtc.AddSeconds(seconds);
@@ -216,7 +216,7 @@ public sealed class StageSnapshotTests
 
         public Drive Any2Gsx(long ofpId, string phase = "Preparation")
         {
-            Session.Any2GsxArrived(Session.Generation, new Any2GsxRead.Answer("Active", phase, ofpId), _now);
+            Session.LoaderArrived(Session.Generation, WayPoint.Core.Plugins.Contracts.Answer.Of(new WayPoint.Core.Plugins.Contracts.LoadingStatus(phase, ofpId == 0 ? null : $"{ofpId}")), _now);
             return this;
         }
 

@@ -11,7 +11,7 @@ using WayPoint.Core.Sim;
 namespace WayPoint.App;
 
 /// <summary>What the plan flow needs beside the session. Without it the worker is Step 2's.</summary>
-public sealed record WorkerPlans(PlanReader Reader, IAny2GsxStatus Any2Gsx, IProgramWatch Watch, IUrlOpener Opener, SetupService Setup)
+public sealed record WorkerPlans(PlanReader Reader, Core.Plugins.ILoopback Loopback, IProgramWatch Watch, IUrlOpener Opener, SetupService Setup)
 {
     public IVatsimSource? Vatsim { get; init; }
     /// <summary>Active Sky's weather file; without it there is none.</summary>
@@ -331,7 +331,7 @@ public sealed partial class SessionWorker : IAsyncDisposable, ISessionCommands
     }
 
     /// <summary>
-    /// The local sources, every 5 s; Any2GSX also at once when it has not been asked for this flight yet.
+    /// The local sources, every 5 s; the loading program also at once when it has not been asked for this flight yet.
     /// SimBrief is not one of them.
     /// </summary>
     private async Task Poll()
@@ -345,7 +345,7 @@ public sealed partial class SessionWorker : IAsyncDisposable, ISessionCommands
         catch (OperationCanceledException) { }
     }
 
-    /// <summary>One look at the running programs and, while a plan flight waits in Prepare, at Any2GSX.</summary>
+    /// <summary>One look at the running programs and, while a plan flight waits in Prepare, at what the loading program says.</summary>
     public async Task PollLocalAsync(bool due = true)
     {
         if (_plans is not { } plans) return;
@@ -359,14 +359,15 @@ public sealed partial class SessionWorker : IAsyncDisposable, ISessionCommands
                 var at = plans.Starting is null ? default : StartingElapsed();
                 var running = ticked.Count > 0 ? plans.Watch.Running(ticked) : new Dictionary<ToolId, bool?>();
                 await Command((s, now) => { s.ToolsSeen(running, at, now); return true; });
-                // Before the early return for Any2GSX: an airline flight follows Pegasus's log whatever else is read.
+                // Before the early return for the loading program: an airline flight follows Pegasus's log whatever else is read.
                 if (plans.Pegasus is { } pegasus && await Command((s, _) => s.PegasusWatch()) is { } watch)
                     await ReadPegasusLogAsync(pegasus, watch);
             }
-            var (port, generation) = await Command((s, _) => (due || s.Any2GsxUnread ? s.Any2GsxPort() : null, s.Generation));
-            if (port is not { } p) return;
-            var read = await plans.Any2Gsx.ReadAsync(p, _stop.Token);
-            await Command((s, now) => { s.Any2GsxArrived(generation, read, now); return true; });
+            var (ask, generation) = await Command((s, _) => (due || s.LoaderUnread ? s.LoaderToAsk() : null, s.Generation));
+            if (ask is not { } to) return;
+            plans.Loopback.Take(to.Sample);
+            var said = await to.Loader.AskAsync((p, ct) => p.ReadAsync(ct), _stop.Token);
+            await Command((s, now) => { s.LoaderArrived(generation, said, now); return true; });
         }
         catch (OperationCanceledException) { }
         catch (Exception e) { _log?.Invoke($"Reading the local tools failed: {e.GetType().Name}"); }

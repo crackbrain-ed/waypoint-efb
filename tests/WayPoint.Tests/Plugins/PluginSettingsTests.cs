@@ -247,10 +247,10 @@ public sealed class PluginSettingsTests
         Assert.Equal(SavedSettings.Names.Order(), all.SelectMany(m => m.Settings).Select(s => s.Saved).OfType<string>().Order());
         Assert.All(all.SelectMany(m => m.Settings).Select(s => s.Link).OfType<string>().Where(l => l != "flows"),
             l => Assert.NotNull(registry.Find(l["plugins/".Length..])));
-        // Data only, until their code comes: nothing claimed, no contract filled, and asked for only what the two read of the sim (K3.4).
+        // Data only, until their code comes: nothing claimed, no other contract filled, and asked for only what the two read of the sim (K3.4).
         Assert.All(all, m => Assert.True(m.Claims.IsEmpty));
-        Assert.Equal(["any2gsx: sim.read", "gsx: sim.read"], all.SelectMany(m => m.Capabilities.Select(c => $"{m.Id}: {c}")).Order());
-        Assert.Empty(registry.Filling<IContract>());
+        Assert.Equal(["any2gsx: loopback.get", "any2gsx: sim.read", "gsx: sim.read"], all.SelectMany(m => m.Capabilities.Select(c => $"{m.Id}: {c}")).Order());
+        Assert.Equal(["gsx", "any2gsx"], registry.Filling<IContract>().Select(p => p.Plugin.Id));
     }
 
     /// <summary>The labels and the help lines are the page's own sentences. The page draws them from the catalogue, so their home is the content guide.</summary>

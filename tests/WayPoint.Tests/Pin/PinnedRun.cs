@@ -100,12 +100,13 @@ internal sealed class PinnedRun : IAsyncDisposable
             },
         };
         var setup = new SetupService(services.Settings, reader, services.Detector, Clock) { Wallpapers = new WallpaperStore(DataFolder, Note) };
+        var plugins = Support.BuiltIns(services.Loopback);
         var session = new FlightSession(new FlightRecorder(_store, Note), new StageRules(), new SessionRules(), _source.Kind, () => setup.Settings, Note,
-            new ReportKeeperFile(DataFolder, Note), Clock) { Directory = airports, AircraftProfiles = services.Plugins.Profiles };
+            new ReportKeeperFile(DataFolder, Note), Clock, plugins) { Directory = airports, AircraftProfiles = plugins.Profiles };
         Programs.Apps = Pc;
         var apps = new AppsService(new(Pc, Pc, Pc, Programs, Programs, Pc, Programs, Clock), setup, services.Detector, Note);
         hands?.TakeOver(Clock, fixture, calls, services.Sessions, Note);
-        _worker = new(session, _source, _hub, Note, _plans = new(reader, new OnTurn(services.Any2Gsx), new OnTurn(Programs), services.Opener, setup)
+        _worker = new(session, _source, _hub, Note, _plans = new(reader, new OnTurn(services.Loopback), new OnTurn(Programs), services.Opener, setup)
         {
             Vatsim = vatsim, Sky = services.Sky, RealWeather = new HttpRealWeather(http, version, Clock), Connector = services.Connector,
             Installed = services.Installed, Aircraft = services.Aircraft, Profiles = services.Profiles, Airframes = services.Airframes,
@@ -134,8 +135,8 @@ internal sealed class PinnedRun : IAsyncDisposable
             new PhoneAccess(_phone, setup, pin, new FakeHomeNetwork(), new FakeFirewall(), () => 0, @"C:\Example\WayPoint.App.exe", Note), _real)
         {
             Events = new(new(services.NetworkEvents!, Clock, null), vatsim, services.Places, _worker, Clock.GetUtcNow, Clock, Note, calls),
-            Airports = airports, Backups = _backups, Updates = (_updater, () => { }), Report = new("0.0.0", true, new([], false), () => ""), Plugins = services.Plugins,
-            Own = new(services.Own, services.Plugins, setup, _worker, _ => { }, Note),
+            Airports = airports, Backups = _backups, Updates = (_updater, () => { }), Report = new("0.0.0", true, new([], false), () => ""), Plugins = plugins,
+            Own = new(new(DataFolder, plugins), plugins, setup, _worker, _ => { }, Note),
             Reset = new(new FolderReset(DataFolder), new NoPlace(), () => _hub.Latest.Flight is not null, () => { }, Note),
             Tablet = _tablet, Opening = new(services.Opener, Note, Clock),
         });
@@ -397,7 +398,7 @@ internal sealed class PinnedTools : IProgramWatch, IToolStarter, IToolCloser, IA
 }
 
 /// <summary>A source that answers in the flight's own turns alone; the look of the PC's clock finds it closed and changes nothing.</summary>
-internal sealed class OnTurn(object of) : IAny2GsxStatus, IProgramWatch
+internal sealed class OnTurn(object of) : WayPoint.Core.Plugins.ILoopback, IProgramWatch
 {
     private static readonly AsyncLocal<bool> Now = new();
 
@@ -414,7 +415,8 @@ internal sealed class OnTurn(object of) : IAny2GsxStatus, IProgramWatch
 
     private T Part<T>() => Now.Value ? (T)of : throw new InvalidOperationException("Not on the flight's turn.");
 
-    public Task<Any2GsxRead> ReadAsync(int port, CancellationToken ct) => Part<IAny2GsxStatus>().ReadAsync(port, ct);
+    public void Take(WayPoint.Core.Sim.SimSample? sample) => Part<WayPoint.Core.Plugins.ILoopback>().Take(sample);
+    public WayPoint.Core.Plugins.Contracts.ILoopbackReader For(WayPoint.Core.Plugins.Contracts.PluginManifest plugin) => Part<WayPoint.Core.Plugins.ILoopback>().For(plugin);
     public IReadOnlyDictionary<ToolId, bool?> Running(IEnumerable<ToolId> tools) => Part<IProgramWatch>().Running(tools);
 }
 

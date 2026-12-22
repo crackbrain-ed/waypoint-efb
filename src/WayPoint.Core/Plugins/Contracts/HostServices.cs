@@ -13,7 +13,12 @@ public interface IHostService;
 public interface ISimReader : IHostService;
 
 /// <summary><c>loopback.get</c>: a GET to this PC's localhost, on a port from a declared variable, at a declared path.</summary>
-public interface ILoopbackReader : IHostService;
+public interface ILoopbackReader : IHostService
+{
+    /// <summary>The text of the answer. No answer, and one that is not a plain 200 of a sensible size, is "can't tell".</summary>
+    /// <param name="path">One of <see cref="LoopbackAccess.Paths"/>.</param>
+    Task<Answer<string>> GetAsync(string path, CancellationToken ct);
+}
 
 /// <summary><c>outside.http</c>: the hosts the plugin declared, https only, through the limiter.</summary>
 public interface IOutsideClient : IHostService;

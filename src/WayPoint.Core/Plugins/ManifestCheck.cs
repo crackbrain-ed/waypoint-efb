@@ -8,7 +8,7 @@ namespace WayPoint.Core.Plugins;
 public static partial class ManifestCheck
 {
     public const int LongestName = 40, LongestBenefit = 120, MostClaims = 100, MostSettings = 20, MostChoices = 20, LongestLabel = 60, LongestHelp = 300, LongestValue = 1024,
-        MostVariables = 40, LongestVariable = 64;
+        MostVariables = 40, LongestVariable = 64, MostPaths = 5, LongestPath = 64;
 
     /// <summary>The tool icons of the design system's set. A test holds this list to it.</summary>
     public static IReadOnlySet<string> Icons { get; } = new HashSet<string>(StringComparer.Ordinal)
@@ -42,6 +42,10 @@ public static partial class ManifestCheck
     /// <summary>A name and nothing else: no event, no second colon, nothing the sim could take for code.</summary>
     [GeneratedRegex(@"^L:[A-Za-z0-9_]+( [A-Za-z0-9_]+)*\z", RegexOptions.CultureInvariant)]
     private static partial Regex VariableShape();
+
+    /// <summary>Plain steps and nothing else: no query, no dots, nothing escaped.</summary>
+    [GeneratedRegex(@"^(/[A-Za-z0-9_-]+)+\z", RegexOptions.CultureInvariant)]
+    private static partial Regex PathShape();
 
     private static readonly string[] Units = ["number", "bool"];
 
@@ -123,6 +127,10 @@ public static partial class ManifestCheck
         && double.IsFinite(v.Min) && double.IsFinite(v.Max) && v.Min <= v.Max
         && (v.FixtureField is not { } field || (VariableKeyShape().IsMatch(field) && !Replay.FixtureFlight.Taken.Contains(field)));
 
+    private static bool IsLoopback(LoopbackAccess l, PluginManifest manifest) => manifest.Capabilities.Contains(Capability.LoopbackGet)
+        && manifest.Variables.Any(v => v.Key == l.Port) && l.Paths is { Count: > 0 and <= MostPaths } paths
+        && paths.All(p => p is { Length: <= LongestPath } && PathShape().IsMatch(p));
+
     /// <summary>An aircraft may bring none; what it brings is whole, and reads what the manifest declares.</summary>
     private static bool IsProfile(PluginManifest manifest) => manifest.Profile is not { } profile
         || (manifest.Kind == PluginKind.Aircraft && AircraftCheck.Refuse(profile) is null && profile.Id == manifest.Id && profile.Variables.SequenceEqual(manifest.Variables));
@@ -153,6 +161,7 @@ public static partial class ManifestCheck
         if (!IsProfile(manifest)) return "its aircraft profile is not valid";
         // An aircraft is data and asks for nothing.
         if (variables.Count > 0 && manifest.Kind != PluginKind.Aircraft && !asked.Contains(Capability.SimRead)) return "it declares a sim variable and does not ask to read the sim";
+        if (manifest.Loopback is { } loopback && !IsLoopback(loopback, manifest)) return "it declares something to read on this PC that is not valid";
         return Twice(settings.Select(s => s.Key)) || Twice(settings.Select(s => s.Saved)) || Twice(settings.Select(s => s.Site)) ? "it declares a setting twice" : null;
     }
 }

@@ -24,7 +24,7 @@ public sealed class AirlineSessionTests : IDisposable
     public AirlineSessionTests()
     {
         _store = QuickStore.Open(_folder.Db);
-        _session = new(new FlightRecorder(_store), new StageRules(), new SessionRules(), SimSourceKind.Real, () => _setup);
+        _session = new(new FlightRecorder(_store), new StageRules(), new SessionRules(), SimSourceKind.Real, () => _setup, plugins: BuiltIns());
     }
 
     public void Dispose()
@@ -323,7 +323,7 @@ public sealed class AirlineSessionTests : IDisposable
         BookThenCancel();
         var session = _session;
         if (how == "after a restart")
-            session = new(new FlightRecorder(_store), new StageRules(), new SessionRules(), SimSourceKind.Real, () => _setup);
+            session = new(new FlightRecorder(_store), new StageRules(), new SessionRules(), SimSourceKind.Real, () => _setup, plugins: BuiltIns());
         Assert.Equal(CommandResult.Ok, session.Start(Airline(), At(3700)));
         var next = session.FlightId!;
         session.PlanArrived(session.PlanRead(next, ReadReason.MadeThePlan).Ticket!, Older(), At(3702));
@@ -352,7 +352,7 @@ public sealed class AirlineSessionTests : IDisposable
     public void A_Start_is_refused_and_changes_nothing_when_the_cancelled_plans_cannot_be_read()
     {
         var store = new FailsOnce(_store) { FailCancelled = true };
-        var session = new FlightSession(new FlightRecorder(store), new StageRules(), new SessionRules(), SimSourceKind.Real, () => _setup);
+        var session = new FlightSession(new FlightRecorder(store), new StageRules(), new SessionRules(), SimSourceKind.Real, () => _setup, plugins: BuiltIns());
         Assert.Equal(CommandResult.StoreUnavailable, session.Start(Airline(), At(1)));
         Assert.Null(session.Snapshot(At(2)).Flight);
         Assert.Equal(CommandResult.Ok, session.Start(Airline(), At(3)));
@@ -533,7 +533,7 @@ public sealed class AirlineSessionTests : IDisposable
         _session.Shutdown(At(9));
 
         var store = new FailsOnce(_store) { FailNetworkAlways = true };
-        var again = new FlightSession(new FlightRecorder(store), new StageRules(), new SessionRules(), SimSourceKind.Real, () => _setup);
+        var again = new FlightSession(new FlightRecorder(store), new StageRules(), new SessionRules(), SimSourceKind.Real, () => _setup, plugins: BuiltIns());
         Assert.Equal(CommandResult.Ok, again.Resume(id, At(20)));
         Connect(again, 21);
         Run(again, 22, 5);

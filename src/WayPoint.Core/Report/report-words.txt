@@ -48,6 +48,7 @@ PIN
 Panels
 Pegasus
 Pegasus's
+Phase
 Plugins
 Points
 Pressing
@@ -306,6 +307,7 @@ days
 debrief
 debriefs
 declare
+declared
 declares
 default
 degrees
@@ -724,7 +726,6 @@ pegasus
 pellets
 per
 persons
-phase
 phone
 phones
 pick
