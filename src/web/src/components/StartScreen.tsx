@@ -312,7 +312,7 @@ function HereRow({ fly, snapshot }: { fly: Fly; snapshot: Snapshot }) {
           : here ? <><span className="fx-here__cap">{identity?.name ?? 'Your airline'} has you at</span><span className="fx-here__apt"><b>{here}</b><AirportName code={here} /></span></>
           : <span className="fx-here__apt">{lists.view?.readAt ? 'vAMSYS does not say where you are.' : "vAMSYS has not been read yet, so wayPoint doesn't know where you are."}</span>}
         {airlines.list && (
-          <div className="fx-here__apt"><span className="fx-here__cap" id="fly-airline-label">Airline</span>
+          <div className="fx-here__airline"><span className="fx-here__cap" id="fly-airline-label">Airline</span>
             <AirlinePicker id="fly-airline" labelId="fly-airline-label" identity={identity} busy={at === 'reading'} pick={lists.switchAirline} /></div>
         )}
         {(read || again) && (
