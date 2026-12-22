@@ -1,0 +1,83 @@
+using System.Text.Json.Serialization;
+using Microsoft.AspNetCore.Builder;
+using Microsoft.AspNetCore.Http;
+using WayPoint.Core.Session;
+using WayPoint.Core.Setup;
+
+namespace WayPoint.App;
+
+/// <summary>
+/// The mark of a route whose press makes wayPoint open a window on the PC, or bring one forward: it can cover the sim, so the
+/// tablet's version asks first. Its list is in src/web/src/onThePc.ts; a test compares the two.
+/// </summary>
+internal sealed class OpensWindow;
+
+public sealed record PcOpening(IUrlOpener Opener, Action<string> Log, TimeProvider Clock);
+
+/// <summary>
+/// A link pressed in the tablet's version: its page opens in the PC's browser. The body names it and never holds an address;
+/// what it leads to is looked up here and then checked (<see cref="PcLinks"/>).
+/// </summary>
+internal static class OpenRoutes
+{
+    public static readonly TimeSpan Every = TimeSpan.FromSeconds(2);
+
+    /// <summary>Anything more in the body, such as an address, and it is not read at all.</summary>
+    [JsonUnmappedMemberHandling(JsonUnmappedMemberHandling.Disallow)]
+    private sealed record OpenBody(string? Name, string? Id);
+
+    public static void Map(WebApplication app, PcOpening opening, SnapshotHub hub, SetupService? setup, EventsService? events)
+    {
+        var gate = new Lock();
+        long? last = null;
+        bool Early()
+        {
+            lock (gate)
+            {
+                if (last is { } then && opening.Clock.GetElapsedTime(then) < Every) return true;
+                last = opening.Clock.GetTimestamp();
+                return false;
+            }
+        }
+
+        async Task<string?> Held(string name, string id)
+        {
+            var flight = hub.Latest.Flight is { } open && open.Id == id ? open : null;
+            return name switch
+            {
+                PcLinks.Ofp => flight?.Plan?.Ofp,
+                PcLinks.Charts => flight?.Plan?.Charts,
+                PcLinks.VatsimEvent => events is null ? null : (await events.ViewAsync()).Network.FirstOrDefault(e => $"{e.Id}" == id)?.Link,
+                PcLinks.AirlineEvent => events is null ? null : (await events.ViewAsync()).Airline.Events.FirstOrDefault(e => e.Id == id)?.Link,
+                _ => null,
+            };
+        }
+
+        WebServer.PcOnlyRoute(app.MapPost("/api/pc/open", async (HttpRequest request) =>
+        {
+            var body = await WebServer.Body<OpenBody>(request);
+            // A name that is not known is not logged: it could be any text.
+            if (body?.Name is not { } name || !(PcLinks.IsKind(name) ? body.Id is not null : PcLinks.Fixed.ContainsKey(name) && body.Id is null))
+            {
+                opening.Log("Open on the PC: refused, not a page wayPoint knows.");
+                return WebServer.Refused(400, "unknown-page", "wayPoint doesn't know that page. Nothing was opened.");
+            }
+            var address = PcLinks.IsKind(name) ? await Held(name, body.Id!) : PcLinks.Fixed[name];
+            if (PcLinks.Check(name, address, setup?.Settings.Airline) is not { } checkedAddress)
+            {
+                opening.Log($"Open on the PC: {name}, {(address is null ? "not there" : "refused, not one of its hosts")}.");
+                return address is null ? WebServer.Refused(404, "no-page", "That page is no longer there. Nothing was opened.")
+                    : WebServer.Refused(409, "page-refused", "That link leads somewhere wayPoint doesn't know. Nothing was opened.");
+            }
+            if (Early())
+            {
+                opening.Log($"Open on the PC: {name}, refused, too soon after the last.");
+                return WebServer.Refused(429, "open-too-soon", "wayPoint opened a page on the PC a moment ago. Press again in 2 seconds.");
+            }
+            var opened = opening.Opener.OpenClicked(checkedAddress);
+            opening.Log($"Open on the PC: {name}, {(opened ? "opened" : "not opened")}.");
+            return opened ? Results.Json(new { opened = true }, Snapshot.Json)
+                : WebServer.Refused(503, "not-opened", "The PC's browser could not be opened.");
+        }).WithMetadata(new OpensWindow()), "This opens pages on the PC only.");
+    }
+}

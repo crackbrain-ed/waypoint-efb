@@ -113,6 +113,7 @@ internal sealed class Host : IAsyncDisposable
                 source.Clock.GetUtcNow, TimeProvider.System, Note, outside),
             Report = new("1.0.8", true, before, () => log.Tail()),
             Backups = Backups,
+            Opening = new(Opener, Note, TimeProvider.System),
         };
         parts = parted?.Invoke(parts) ?? parts;
         _web = WebServer.Build(options, parts);

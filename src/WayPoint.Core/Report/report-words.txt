@@ -231,6 +231,7 @@ change
 changed
 changes
 characters
+charts
 check
 checked
 checking
@@ -328,6 +329,7 @@ doesn't
 don't
 done
 down
+download
 draft
 dropped
 dry
@@ -462,6 +464,7 @@ history
 hold
 holds
 host
+hosts
 hour
 hourly
 hours
@@ -529,6 +532,7 @@ later
 latest
 latitude
 lbs
+leads
 leave
 leaves
 led
@@ -640,6 +644,7 @@ of
 off
 offers
 offline
+ofp
 often
 ok
 old
@@ -814,6 +819,7 @@ screen
 script
 search
 second
+seconds
 sector
 sectors
 security
@@ -867,6 +873,8 @@ snow
 so
 someone
 something
+somewhere
+soon
 source
 source's
 sources
