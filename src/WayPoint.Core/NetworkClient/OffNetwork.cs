@@ -1,12 +1,14 @@
-namespace WayPoint.Core.VPilot;
+using WayPoint.Core.Plugins.Contracts;
+
+namespace WayPoint.Core.NetworkClient;
 
 /// <summary>
-/// Whether one flight's connection to VATSIM ended, as the plugin says or, without one, as two feeds in a row show it.
+/// Whether one flight's connection to the network ended, as the plugin says or, without one, as two feeds in a row show it.
 /// An end that may not be told (parked after landing, wayPoint's own disconnect) is passed over for good.
 /// </summary>
-public sealed class OffVatsim
+public sealed class OffNetwork
 {
-    /// <summary>VATSIM's data still shows a pilot for a while after the connection ended.</summary>
+    /// <summary>The network's data still shows a pilot for a while after the connection ended.</summary>
     private static readonly TimeSpan FeedLag = TimeSpan.FromSeconds(60);
 
     private bool _connected, _shown, _absentMay;
@@ -24,20 +26,20 @@ public sealed class OffVatsim
     public void Assume() => (_connected, Assumed) = (true, true);
 
     /// <summary>A plugin is attached: its word counts, not the feed's.</summary>
-    public static bool Knows(VPilotState link) => link is VPilotState.Connected or VPilotState.Disconnected;
+    public static bool Knows(ClientState link) => link is ClientState.Connected or ClientState.Disconnected;
 
     /// <param name="may">An end now is the pilot's to be told.</param>
-    public void Look(VPilotState link, string? callsign, bool may, DateTimeOffset now)
+    public void Look(ClientState link, string? callsign, bool may, DateTimeOffset now)
     {
         if (Knows(link)) _absent = null;
         switch (link)
         {
             // An observer connection flies nothing.
-            case VPilotState.Connected { Type: not null }:
+            case ClientState.Connected { Type: not null }:
                 (Since, _ended, Assumed) = (null, null, false);
-                _connected = VPilotHandling.Ours(link, callsign);
+                _connected = ClientHandling.Ours(link, callsign);
                 break;
-            case VPilotState.Disconnected when _connected:
+            case ClientState.Disconnected when _connected:
                 _connected = false;
                 End(now, may);
                 break;

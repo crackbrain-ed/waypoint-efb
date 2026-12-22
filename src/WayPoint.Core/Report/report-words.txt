@@ -59,7 +59,6 @@ Registrations
 Restrictions
 Saving
 Selection
-Send
 SimBrief
 SimBrief's
 Simulator
@@ -262,6 +261,7 @@ come
 command
 comment
 common
+companion
 compare
 compared
 comparison
@@ -582,6 +582,7 @@ list
 listed
 listen
 listener
+listens
 lists
 live
 liveries
@@ -879,6 +880,7 @@ selcal
 select
 selected
 self
+send
 sending
 sent
 seq
@@ -1081,7 +1083,6 @@ uses
 vAMSYS
 vAMSYS's
 vPilot
-vPilot's
 valid
 value
 values

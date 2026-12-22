@@ -6,7 +6,7 @@ using WayPoint.Core.Session;
 using WayPoint.Core.Setup;
 using WayPoint.Core.Sim;
 using WayPoint.Core.Stages;
-using WayPoint.Core.VPilot;
+using WayPoint.Core.NetworkClient;
 using static WayPoint.Tests.Support;
 
 namespace WayPoint.Tests;
@@ -329,7 +329,7 @@ public sealed partial class PlanSessionTests
         Press(AwayPress.Back);
         Feed(null);
         Second();
-        if (why == "refused") _session.VPilotAnswered(_session.FlightId!, true, VPilotAnswer.Failed);
+        if (why == "refused") _session.ClientAnswered(_session.FlightId!, true, VPilotAnswer.Failed);
         if (why == "silent") Second(31);
         Assert.Equal("connectByHand", Step);
         Assert.NotNull(Away!.Line);
@@ -716,7 +716,7 @@ public sealed partial class PlanSessionTests
         Cruise();
         Press(AwayPress.Leave);
         Turn();
-        _session.VPilotAnswered(_session.FlightId!, false, VPilotAnswer.Failed);
+        _session.ClientAnswered(_session.FlightId!, false, VPilotAnswer.Failed);
         Assert.Equal(CommandResult.Ok, Press(AwayPress.Stay));
         Second(5);
         Assert.Null(Away);
@@ -731,7 +731,7 @@ public sealed partial class PlanSessionTests
         Cruise();
         Press(AwayPress.Leave);
         Turn();
-        _session.VPilotAnswered(_session.FlightId!, false, VPilotAnswer.Failed);
+        _session.ClientAnswered(_session.FlightId!, false, VPilotAnswer.Failed);
         Second(90);
         Assert.Equal("leaveByHand", Step);
         _plugin = Off;

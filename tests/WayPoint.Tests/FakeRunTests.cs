@@ -13,7 +13,7 @@ using WayPoint.Core.Replay;
 using WayPoint.Core.Setup;
 using WayPoint.Core.Sim;
 using WayPoint.Core.Starting;
-using WayPoint.Core.VPilot;
+using WayPoint.Core.NetworkClient;
 using static WayPoint.Tests.Support;
 
 namespace WayPoint.Tests;
@@ -385,10 +385,10 @@ public sealed class WiringTests : IDisposable
                 typeof(ScriptedToolWatch), typeof(RecordingUrlOpener), typeof(JsonSettingsStore), typeof(FixtureVatsimSource), typeof(AskConnector), typeof(FixtureAircraft), typeof(FixturePegasusLog),
                 typeof(ScriptedToolWatch), typeof(ScriptedToolCloser), typeof(FixturePegasusReport),
                 typeof(WebViewPageHost), typeof(WayPoint.Core.Plans.PlanWindow), typeof(FakePlanPage),
-                typeof(ScriptedToolWatch), typeof(ScriptedToolStarter), typeof(PegasusScript), typeof(WayPoint.Core.Pages.SiteSessions), typeof(WayPoint.Core.Network.FilingWindow), typeof(WayPoint.Core.VPilot.ScriptedVPilot),
+                typeof(ScriptedToolWatch), typeof(ScriptedToolStarter), typeof(PegasusScript), typeof(WayPoint.Core.Pages.SiteSessions), typeof(WayPoint.Core.Network.FilingWindow), typeof(ScriptedClient),
                 typeof(WindowsHomeNetwork), typeof(WindowsFirewallCheck), typeof(WayPoint.Core.RealWorld.KeyedPluginSource), typeof(WayPoint.Core.RealWorld.FreePluginSource)],
             new object[] { s.Sim, s.SimBrief, s.Loopback, s.Detector, s.Watch, s.Opener, s.Settings, s.Vatsim, s.Connector, s.Installed, s.Pegasus,
-                s.ClosingWatch, s.Closer, s.PegasusReport, s.Pages, s.HandOver, s.FakePage!, s.StartingWatch, s.Starter, s.PegasusWindow, s.Sessions, s.Filing, s.VPilot, s.Network, s.Firewall, s.KeyedFlights, s.FreeFlights }.Select(x => x.GetType()));
+                s.ClosingWatch, s.Closer, s.PegasusReport, s.Pages, s.HandOver, s.FakePage!, s.StartingWatch, s.Starter, s.PegasusWindow, s.Sessions, s.Filing, s.Client, s.Network, s.Firewall, s.KeyedFlights, s.FreeFlights }.Select(x => x.GetType()));
         Assert.True(s.Booking is BookingWindow && s.Lists is WayPoint.Core.Booking.Lists.AirlineListWindow && s.AirlineEvents is WayPoint.Core.Events.AirlineEventsWindow);
         Assert.Same(s.Vatsim, s.History);
         // One watch for all, so a started program is seen.
@@ -408,10 +408,10 @@ public sealed class WiringTests : IDisposable
             [typeof(SimLinkSource), typeof(SimBriefHttpSource), typeof(WayPoint.Core.Plugins.LocalLoopback), typeof(WindowsProgramDetector),
                 typeof(ProcessWatch), typeof(ShellUrlOpener), typeof(JsonSettingsStore), typeof(HttpVatsimSource), typeof(AskConnector), typeof(CommunityAircraft), typeof(PegasusLogFile),
                 typeof(ProcessWatch), typeof(WindowsToolCloser), typeof(PegasusReportFile),
-                typeof(WebViewPageHost), typeof(WayPoint.Core.Plans.PlanWindow), typeof(ProcessWatch), typeof(WindowsToolStarter), typeof(WindowsPegasusWindow), typeof(WayPoint.Core.Pages.SiteSessions), typeof(WayPoint.Core.Network.FilingWindow), typeof(VPilotPipe), typeof(VPilotPluginFolder),
+                typeof(WebViewPageHost), typeof(WayPoint.Core.Plans.PlanWindow), typeof(ProcessWatch), typeof(WindowsToolStarter), typeof(WindowsPegasusWindow), typeof(WayPoint.Core.Pages.SiteSessions), typeof(WayPoint.Core.Network.FilingWindow), typeof(ClientPipe), typeof(CompanionFolder),
                 typeof(WindowsHomeNetwork), typeof(WindowsFirewallCheck), typeof(WayPoint.Core.RealWorld.KeyedPluginSource), typeof(WayPoint.Core.RealWorld.FreePluginSource)],
             new object[] { s.Sim, s.SimBrief, s.Loopback, s.Detector, s.Watch, s.Opener, s.Settings, s.Vatsim, s.Connector, s.Installed, s.Pegasus,
-                s.ClosingWatch, s.Closer, s.PegasusReport, s.Pages, s.HandOver, s.StartingWatch, s.Starter, s.PegasusWindow, s.Sessions, s.Filing, s.VPilot, s.PluginFolder!, s.Network, s.Firewall, s.KeyedFlights, s.FreeFlights }.Select(x => x.GetType()));
+                s.ClosingWatch, s.Closer, s.PegasusReport, s.Pages, s.HandOver, s.StartingWatch, s.Starter, s.PegasusWindow, s.Sessions, s.Filing, s.Client, s.PluginFolder!, s.Network, s.Firewall, s.KeyedFlights, s.FreeFlights }.Select(x => x.GetType()));
         Assert.Same(s.Vatsim, s.History);
         // One process list for both.
         Assert.Same(s.Watch, s.ClosingWatch);
@@ -508,7 +508,7 @@ public sealed class WiringTests : IDisposable
             Example(), _ => { }, source);
         s.Settings.Save(Plans.Off with { ConnectForMe = true });
         s.VatsimStarted!(source.Hand.GetUtcNow());
-        s.VPilot.Listen(true);
+        s.Client.Listen(true);
         source.Hand.Advance(TimeSpan.FromSeconds(50));
         async Task<VatsimRead<NetworkFeed>> Feed()
         {
@@ -518,18 +518,18 @@ public sealed class WiringTests : IDisposable
         async Task<NetworkPilot?> Pilot() => (await Feed() as VatsimRead<NetworkFeed>.Got)?.Value.Pilots.FirstOrDefault(p => p.Cid == "9000001");
 
         var ask = new VPilotCommand(true, "XAMPLE1", "XTWN");
-        await s.VPilot.SendAsync(ask, default);
-        await VPilotHostTests.Until(() => Task.FromResult(s.VPilot.State is VPilotState.Connected));
+        await s.Client.SendAsync(ask, null, default);
+        await VPilotHostTests.Until(() => Task.FromResult(s.Client.State is VPilotState.Connected));
         Assert.Equal("XAAAB XAAAC XAAAD XAAAE", (await Pilot())?.Plan?.Route);
         source.Hand.Advance(TimeSpan.FromSeconds(60));
-        Assert.IsType<VPilotState.Disconnected>(s.VPilot.State);
+        Assert.IsType<VPilotState.Disconnected>(s.Client.State);
         Assert.Null(await Pilot());
-        await s.VPilot.SendAsync(ask, default);
-        await VPilotHostTests.Until(() => Task.FromResult(s.VPilot.State is VPilotState.Connected));
+        await s.Client.SendAsync(ask, null, default);
+        await VPilotHostTests.Until(() => Task.FromResult(s.Client.State is VPilotState.Connected));
         Assert.Equal(read, await Feed() is VatsimRead<NetworkFeed>.Got);
         if (read) Assert.Equal(route, (await Pilot())!.Plan?.Route);
         source.Hand.Advance(TimeSpan.FromSeconds(600));
-        Assert.IsType<VPilotState.Connected>(s.VPilot.State);
+        Assert.IsType<VPilotState.Connected>(s.Client.State);
     }
 
     /// <summary>A tool's picture is its maker's: it is read on the pilot's PC and never stored here.</summary>
@@ -576,7 +576,7 @@ public sealed class WiringTests : IDisposable
 
     [Fact]
     public void Only_Services_constructs_the_real_clients() => Only(
-        @"new (SimBriefHttpSource|LocalLoopback|WindowsProgramDetector|ShellUrlOpener|ProcessWatch|SimLinkSource|HttpVatsimSource|RealHttp|CommunityAircraft|PegasusLogFile|WindowsToolCloser|PegasusReportFile|WebViewPageHost|WindowsToolStarter|WindowsSimStart|WindowsPegasusWindow|WindowsAppSources|WindowsAppPicker|WindowsAppFront|VPilotPipe|VPilotPluginFolder|WindowsHomeNetwork|WindowsFirewallCheck|WindowsElevatedClose)\b", "Services.cs");
+        @"new (SimBriefHttpSource|LocalLoopback|WindowsProgramDetector|ShellUrlOpener|ProcessWatch|SimLinkSource|HttpVatsimSource|RealHttp|CommunityAircraft|PegasusLogFile|WindowsToolCloser|PegasusReportFile|WebViewPageHost|WindowsToolStarter|WindowsSimStart|WindowsPegasusWindow|WindowsAppSources|WindowsAppPicker|WindowsAppFront|ClientPipe|CompanionFolder|WindowsHomeNetwork|WindowsFirewallCheck|WindowsElevatedClose)\b", "Services.cs");
 
     /// <summary>The look for the sim is the other place.</summary>
     [Fact]
@@ -663,7 +663,7 @@ public sealed class WiringTests : IDisposable
             .Select(f => Path.GetFileName(f)!).Order().ToArray();
         Assert.Equal(["WayPoint.App.csproj", "WayPoint.VPilotPlugin.csproj"], naming);
         // One pipe server, and the plugin is only ever its client.
-        Only(@"NamedPipeServerStream", "VPilotPipe.cs");
+        Only(@"NamedPipeServerStream", "ClientPipe.cs");
         Only(@"xml\.fetcher\.php|dispatch\.simbrief\.com/", "SimBriefAddress.cs", "ShellUrlOpener.cs");
         // Nothing is written into the sim. Package files are read in one file, never written.
         Only(@"SetDataOnSimObject|TransmitClientEvent|SetInputEvent|SetClientData|WriteClientData|MapClientEventToSimEvent|SetInputGroup|SetSystemState");

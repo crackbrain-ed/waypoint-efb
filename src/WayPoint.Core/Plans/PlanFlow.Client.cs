@@ -1,17 +1,20 @@
 using WayPoint.Core.Network;
-using WayPoint.Core.VPilot;
+using WayPoint.Core.NetworkClient;
 
 namespace WayPoint.Core.Plans;
 
-/// <summary>What "Connect vPilot for me" shows on the connect and disconnect asks.</summary>
+/// <summary>What "Connect for me" shows on the connect and disconnect asks.</summary>
 /// <param name="Held">"Connect anyway" would start the countdown.</param>
-/// <param name="Again">"Try again" would ask vPilot once more.</param>
-public sealed record VPilotShown(VPilotCountdown? Counting, VPilotWords Words, bool HoldsDisconnect, bool Held = false, bool Again = false);
+/// <param name="Again">"Try again" would ask the client once more.</param>
+public sealed record ClientShown(ClientCountdown? Counting, ClientWords Words, bool HoldsDisconnect, bool Held = false, bool Again = false);
 
 public sealed partial class PlanFlow
 {
+    /// <summary>What this flight's client and network are called.</summary>
+    private readonly ClientNames _names;
+
     /// <summary>Set by the session before the asks are read; null while wayPoint connects nothing.</summary>
-    public VPilotShown? VPilot { get; set; }
+    public ClientShown? Client { get; set; }
 
     /// <summary>The callsign, while another pilot is online with it. Set by the session before the asks are read.</summary>
     public string? Taken { get; set; }
@@ -19,10 +22,10 @@ public sealed partial class PlanFlow
     /// <summary>The asks raised for a countdown or a stop, before their usual time.</summary>
     private bool _connectEarly, _disconnectEarly;
 
-    private AskId? CountingAsk => VPilot?.Counting is { } c ? c.Connect ? AskId.Connect : AskId.Disconnect : null;
+    private AskId? CountingAsk => Client?.Counting is { } c ? c.Connect ? AskId.Connect : AskId.Disconnect : null;
 
     /// <summary>Raises the ask when there is none. It never says loading is done: the briefing waits for that.</summary>
-    public void RaiseVPilot(bool connect, DateTimeOffset now)
+    public void RaiseClient(bool connect, DateTimeOffset now)
     {
         var id = connect ? AskId.Connect : AskId.Disconnect;
         if (_asks.ContainsKey(id)) return;
@@ -32,7 +35,7 @@ public sealed partial class PlanFlow
     }
 
     /// <summary>A countdown was withdrawn with nothing used: an ask raised only for it goes again.</summary>
-    public void WithdrawVPilot(bool connect, bool disconnect)
+    public void WithdrawClient(bool connect, bool disconnect)
     {
         if (connect && _connectEarly && _connectDue is null && IsOpen(AskId.Connect))
             (_, _connectEarly) = (_asks.Remove(AskId.Connect), false);
@@ -40,27 +43,27 @@ public sealed partial class PlanFlow
             (_, _disconnectEarly) = (_asks.Remove(AskId.Disconnect), false);
     }
 
-    /// <summary>vPilot said it disconnected, as wayPoint asked.</summary>
-    public PlanEffects VPilotDisconnected(DateTimeOffset now)
+    /// <summary>The client said it disconnected, as wayPoint asked.</summary>
+    public PlanEffects ClientDisconnected(DateTimeOffset now)
     {
         if (!IsOpen(AskId.Disconnect)) return PlanEffects.None;
         List<PlanEvent> events = [];
-        Close(events, AskId.Disconnect, "seen", "Off VATSIM", now);
+        Close(events, AskId.Disconnect, "seen", _names.OffFact, now);
         return new(events);
     }
 
-    private AskView VPilotAsk(AskId id, AskView view)
+    private AskView ClientAsk(AskId id, AskView view)
     {
-        if (id == AskId.Connect && view.ClosedAt is null && Taken is { } callsign && VPilot?.Counting is null)
+        if (id == AskId.Connect && view.ClosedAt is null && Taken is { } callsign && Client?.Counting is null)
         {
-            var held = VPilot?.Held == true;
+            var held = Client?.Held == true;
             return view with
             {
                 Title = NetworkFlow.TakenWords(callsign), Anyway = held,
                 Line = held ? "wayPoint keeps looking and connects when the callsign is free. Or press Connect anyway." : "wayPoint keeps looking. Nothing to press.",
             };
         }
-        if (VPilot is not { } shown || id is not (AskId.Connect or AskId.Disconnect)) return view;
+        if (Client is not { } shown || id is not (AskId.Connect or AskId.Disconnect)) return view;
         var connect = id == AskId.Connect;
         if (view.ClosedAt is not null) return view;
         if ((connect ? shown.Words.Connect : shown.Words.Disconnect) is { } line) view = view with { Line = line, Said = true };
@@ -72,7 +75,7 @@ public sealed partial class PlanFlow
         return view with
         {
             Title = connect ? $"Connecting as {c.Callsign}" : $"Disconnecting {c.Callsign}",
-            Countdown = new(c.Round, c.SecondsLeft),
+            Countdown = new(c.Round, c.SecondsLeft) { Names = _names },
         };
     }
 }

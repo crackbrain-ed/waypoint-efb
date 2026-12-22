@@ -25,6 +25,7 @@ public sealed class ActionTests
         Assert.Equal(RoleChoice.Chosen, flight.Choose<IFlyingNetwork>(id));
         Assert.Equal(RoleChoice.Chosen, flight.Choose<IAirline>(id));
         Assert.Equal(RoleChoice.Chosen, flight.Choose<IPlanSource>(id));
+        Assert.Equal(RoleChoice.Chosen, flight.Choose<INetworkClient>(id));
         return flight;
     }
 
@@ -36,6 +37,8 @@ public sealed class ActionTests
         (Capability.File, "FileAsync", (a, f) => a.DoAsync<IFilesPlans>(f, (p, ct) => p.FileAsync(Plan, ct), default)),
         (Capability.MakePlan, "MakeAsync", (a, f) => a.DoAsync<IMakesPlans>(f,
             (p, ct) => p.MakeAsync(new("XEXA", "XEXB", null, null, null, null, null, null, null, "tag"), ct), default)),
+        (Capability.Connect, "ConnectAsync", (a, f) => a.DoAsync<IConnects>(f, (p, ct) => p.ConnectAsync(new(1, "WPT101", "XTWN", null), ct), default)),
+        (Capability.Disconnect, "DisconnectAsync", (a, f) => a.DoAsync<IDisconnects>(f, (p, ct) => p.DisconnectAsync(1, ct), default)),
     ];
 
     [Fact]

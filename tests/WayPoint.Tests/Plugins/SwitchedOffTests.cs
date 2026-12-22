@@ -4,7 +4,7 @@ using WayPoint.Core.Pegasus;
 using WayPoint.Core.Recording;
 using WayPoint.Core.Session;
 using WayPoint.Core.Setup;
-using WayPoint.Core.VPilot;
+using WayPoint.Core.NetworkClient;
 
 namespace WayPoint.Tests.Plugins;
 
@@ -154,7 +154,7 @@ public sealed class SwitchedOffTests
         {
             if (Fail) throw new StoreException("store-unavailable", "no");
             base.Save(batch);
-            if (batch.Flight.State.VPilot?.ConnectUsedAt is not null) Interlocked.Exchange(ref Used, null)?.Invoke();
+            if (batch.Flight.State.Client?.ConnectUsedAt is not null) Interlocked.Exchange(ref Used, null)?.Invoke();
         }
     }
 
@@ -276,7 +276,7 @@ public sealed class SwitchedOffTests
     public void A_countdown_that_was_cut_is_given_up_while_it_could_come_back(bool onStand, bool? given)
     {
         var ready = new VPilotFacts(true, new VPilotState.Disconnected(), true, "WPT101", "XTWN", false, true, true, true, true, false, false, true, false);
-        var handling = new VPilotHandling("f", false, false);
+        var handling = new VPilotHandling("f", false, false, Support.Client);
         handling.Step(ready, TimeSpan.FromSeconds(1));
         Assert.NotNull(handling.Counting);
         handling.Step(ready with { SimRunning = false }, TimeSpan.FromSeconds(2));

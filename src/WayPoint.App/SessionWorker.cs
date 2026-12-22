@@ -61,8 +61,8 @@ public sealed record WorkerPlans(PlanReader Reader, Core.Plugins.ILoopback Loopb
     public HandlingParts? Handling { get; init; }
     /// <summary>Bringing a tool's window forward. Without it Open Pegasus finds nothing.</summary>
     public WayPoint.Core.Starting.IAppFront? Front { get; init; }
-    /// <summary>Connecting vPilot through wayPoint's plugin. Without it nothing is ever sent.</summary>
-    public VPilotParts? VPilot { get; init; }
+    /// <summary>Connecting the client through wayPoint's plugin. Without it nothing is ever sent.</summary>
+    public ClientParts? Client { get; init; }
     /// <summary>The pilot's apps. Without it none is ever scanned for, started or closed.</summary>
     public AppsService? Apps { get; init; }
 }
@@ -130,7 +130,7 @@ public sealed partial class SessionWorker : IAsyncDisposable, ISessionCommands
         _closingFrom = plans?.Closing?.Clock.GetTimestamp() ?? 0;
         _startingFrom = plans?.Starting?.Clock.GetTimestamp() ?? 0;
         _handlingFrom = plans?.Handling?.Clock.GetTimestamp() ?? 0;
-        _vpilotFrom = plans?.VPilot?.Clock.GetTimestamp() ?? 0;
+        _clientFrom = plans?.Client?.Clock.GetTimestamp() ?? 0;
         if (plans?.Apps is not null) _appStarts.WayPointStarted();
         if (plans?.Handling is { } handling) session.PegasusNames = handling.Names;
         if (plans is not null)
@@ -139,10 +139,11 @@ public sealed partial class SessionWorker : IAsyncDisposable, ISessionCommands
             session.ToolsFound(plans.Setup.Found);
             session.Remember(plans.Aircraft?.Load() ?? AircraftMemory.Empty);
             if (plans.Connector is not null) session.Connector = plans.Connector;
-            if (plans.VPilot is { } vpilot)
+            if (plans.Client is { } client)
             {
-                plans.Setup.PluginSpeaks = () => vpilot.Link.Speaks;
-                WireMessages(vpilot);
+                plans.Setup.PluginSpeaks = () => client.Link.Speaks;
+                client.Link.Allowed = _ => plans.Setup.Settings.ConnectForMe;
+                WireMessages(client);
             }
             if (plans.HandOver is not null) session.HandOver = plans.HandOver;
             plans.Setup.Changed = () => _work.Writer.TryWrite((s, now) =>
@@ -198,7 +199,7 @@ public sealed partial class SessionWorker : IAsyncDisposable, ISessionCommands
         if (_plans?.Closing is not null) _closingLoop = Task.Run(PollToClose);
         if (_plans?.Starting is not null) _startingLoop = Task.Run(PollToStart);
         if (_plans?.Handling is not null) _handlingLoop = Task.Run(PollToHandle);
-        if (_plans?.VPilot is not null) _vpilotLoop = Task.Run(PollToConnect);
+        if (_plans?.Client is not null) _clientLoop = Task.Run(PollToConnect);
         if (_plans?.Apps is not null) _appsLoop = Task.Run(PollForApps);
     }
 
@@ -811,9 +812,9 @@ public sealed partial class SessionWorker : IAsyncDisposable, ISessionCommands
         _plans?.Jumpseat?.Stop();
         _plans?.Sessions?.Stop(SignInSites.Plan);
         _plans?.Sessions?.Stop(SignInSites.Airline);
-        await Task.WhenAll(_sourceTask, _forward, _ticks, _polls, _network, _skyLoop, _realWeatherLoop, _closingLoop, _startingLoop, _handlingLoop, _vpilotLoop, _appsLoop);
-        // The pipe closes and nothing is sent: vPilot stays as it is.
-        _plans?.VPilot?.Link.Listen(false);
+        await Task.WhenAll(_sourceTask, _forward, _ticks, _polls, _network, _skyLoop, _realWeatherLoop, _closingLoop, _startingLoop, _handlingLoop, _clientLoop, _appsLoop);
+        // The pipe closes and nothing is sent: the client stays as it is.
+        _plans?.Client?.Link.Listen(false);
         await ClosingAnswered();
         // A Windows call can't be cancelled and must never hold the last save or the exit.
         await Task.WhenAny(Task.WhenAll(StartsAnswered(), AppsAnswered()), Task.Delay(StartsWaitedFor));

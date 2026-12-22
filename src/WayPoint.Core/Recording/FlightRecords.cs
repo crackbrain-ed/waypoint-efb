@@ -52,7 +52,7 @@ public sealed record SavedState
     public string? LastArrival { get; set; }
 
     /// <summary>The last time the pilot stepped away from VATSIM. Null in older files and for a flight without one.</summary>
-    public VPilot.AwayRecord? Away { get; set; }
+    public NetworkClient.AwayRecord? Away { get; set; }
 
     /// <summary>wayPoint's press of Create Booking, and the booking seen. Null in older files and for a flight without either.</summary>
     public BookingRecord? Booking { get; set; }
@@ -70,7 +70,8 @@ public sealed record SavedState
     public FilingRecord? Filing { get; set; }
 
     /// <summary>The connect and disconnect wayPoint used up. Null in older files and while neither was.</summary>
-    public VPilotRecord? VPilot { get; set; }
+    [System.Text.Json.Serialization.JsonPropertyName("vPilot")]
+    public ClientRecord? Client { get; set; }
 
     /// <summary>The programs whose tick the pilot took away during this flight: their steps are the pilot's until it is over. Not in the file while there are none.</summary>
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
@@ -82,7 +83,7 @@ public sealed record SavedState
 public sealed record FilingRecord(string PlanId, DateTimeOffset? PressedAt);
 
 /// <summary>A step is used when its command was sent or the pilot stopped it. Written before the command.</summary>
-public sealed record VPilotRecord(DateTimeOffset? ConnectUsedAt, DateTimeOffset? DisconnectUsedAt);
+public sealed record ClientRecord(DateTimeOffset? ConnectUsedAt, DateTimeOffset? DisconnectUsedAt);
 
 /// <param name="PressedAt">Written before the click. Null when the pilot booked alone.</param>
 /// <param name="RetryAt">Not null: the pilot asked to try again, and one more press is allowed after a look that finds no booking.</param>

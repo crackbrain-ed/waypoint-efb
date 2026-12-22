@@ -6,7 +6,7 @@ using WayPoint.Core.Lock;
 using WayPoint.Core.Network;
 using WayPoint.Core.Session;
 using WayPoint.Core.Sim;
-using WayPoint.Core.VPilot;
+using WayPoint.Core.NetworkClient;
 using static WayPoint.Tests.Support;
 
 namespace WayPoint.Tests;
@@ -138,7 +138,7 @@ public sealed class VPilotHostTests
 
         public async Task Counting(string ask) => await Until(async () => await Round(ask) is not null);
 
-        public VPilotRecordView Used() => new(Host.Command((s, _) => s.VPilotRecordOf).GetAwaiter().GetResult());
+        public VPilotRecordView Used() => new(Host.Command((s, _) => s.ClientRecordOf).GetAwaiter().GetResult());
 
         public ValueTask DisposeAsync() => Host.DisposeAsync();
     }
@@ -308,7 +308,7 @@ public sealed class VPilotHostTests
         Assert.True(await briefing());
     }
 
-    internal sealed record VPilotRecordView(WayPoint.Core.Recording.VPilotRecord? Record)
+    internal sealed record VPilotRecordView(WayPoint.Core.Recording.ClientRecord? Record)
     {
         public bool Connect => Record?.ConnectUsedAt is not null;
     }

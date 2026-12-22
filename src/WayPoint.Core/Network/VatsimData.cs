@@ -44,7 +44,7 @@ public interface IVatsimSource
 
 public sealed record ConnectOffer(string? Callsign, string? Type);
 
-/// <summary>How the pilot gets connected. Only the ask is built: the pilot copies the two values into vPilot.</summary>
+/// <summary>How the pilot gets connected. Only the ask is built: the pilot copies the two values into the client.</summary>
 public interface INetworkConnector
 {
     ConnectOffer Offer(Plans.PlanSummary? plan);

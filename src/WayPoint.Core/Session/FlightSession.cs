@@ -6,7 +6,7 @@ using WayPoint.Core.Recording;
 using WayPoint.Core.Setup;
 using WayPoint.Core.Sim;
 using WayPoint.Core.Stages;
-using WayPoint.Core.VPilot;
+using WayPoint.Core.NetworkClient;
 
 namespace WayPoint.Core.Session;
 
@@ -14,7 +14,7 @@ public enum CommandResult
 {
     Ok, NotInterrupted, QuestionChanged, StoreUnavailable, BadCode, SameAirports, UnknownScenario, FlightOpen, NoFlight, NotCompleted,
     SetupNeeded, NoAsk, AskClosed, ReadRefused, NotPlanFlight, NoFilingLink, NotOnlineFlight,
-    BadRegistration, BadType, BadCallsign, BadDeparture, NotCancellable, NotOpen, ClosingOver, PegasusOver, VPilotOver, UnknownSite, SwitchOff,
+    BadRegistration, BadType, BadCallsign, BadDeparture, NotCancellable, NotOpen, ClosingOver, PegasusOver, ClientOver, UnknownSite, SwitchOff,
     BadGoal, GoalsNotYet, CoachingChanged, BadTopic, NotOnline, NoticeOver, ReportOpen, ReportYours, BookingBusy, FilingBusy, Jumpseating, ToolNotFound, ToolNotStarted, ToolHidden, NothingHeld, AwayOver,
 }
 
@@ -181,11 +181,11 @@ public sealed partial class FlightSession
     /// <summary>A flight finished, or the file opened: the list is read at the next snapshot with nothing failing.</summary>
     private bool _recentDue = true;
     private string? _doneId;
-    /// <summary>The callsign vPilot stays connected as, although "Fly on from here" said it disconnects. Gone once vPilot is off.</summary>
+    /// <summary>The callsign the client stays connected as, although "Fly on from here" said it disconnects. Gone once the client is off.</summary>
     private string? _stillConnected;
-    /// <summary>The callsign of a flight ended while vPilot was connecting for it.</summary>
+    /// <summary>The callsign of a flight ended while the client was connecting for it.</summary>
     private string? _connectsYet;
-    private (string FlightId, string Callsign)? _flownOff;
+    private (string FlightId, string Callsign, Plugins.FlightRoles? Roles)? _flownOff;
 
     /// <summary>What the flight on screen has to tell the pilot. Gone with it.</summary>
     public FlightAlerts Alerts { get; } = new();
@@ -527,7 +527,7 @@ public sealed partial class FlightSession
 
     /// <summary>
     /// An open flight ended by the pilot, wherever it is: kept as incomplete with what was recorded. Nothing is sent to the
-    /// sim, vPilot or Pegasus; a countdown or a program still to be started goes with the flight.
+    /// sim, the client or Pegasus; a countdown or a program still to be started goes with the flight.
     /// </summary>
     public CommandResult End(string id, DateTimeOffset now)
     {
@@ -554,9 +554,9 @@ public sealed partial class FlightSession
         }
         var callsign = Plan?.Picked?.Callsign?.ToUpperInvariant();
         LetGo();
-        // wayPoint disconnects nothing here, so Fly says that vPilot is still connected, also when it connects only now.
-        if (VPilotHandling.Ours(_link, callsign)) _stillConnected = callsign;
-        else if (_vpilot is { MayStillConnect: true } asked && asked.FlightId == id) _connectsYet = callsign;
+        // wayPoint disconnects nothing here, so Fly says that the client is still connected, also when it connects only now.
+        if (ClientHandling.Ours(_link, callsign)) _stillConnected = callsign;
+        else if (_client is { MayStillConnect: true } asked && asked.FlightId == id) _connectsYet = callsign;
         _generation++;
         (_holdAfterEnd, _loadedSinceEnd, _preparedBefore) = (true, false, false);
         return CommandResult.Ok;
@@ -611,7 +611,7 @@ public sealed partial class FlightSession
             var booked = flight.State.Booking is not null;
             var started = flight.State.Starts is not null && !heldActive;
             // The same for a filing pressed and a connect used: neither is ever done twice.
-            var used = flight.State.Filing?.PressedAt is not null || flight.State.VPilot?.ConnectUsedAt is not null;
+            var used = flight.State.Filing?.PressedAt is not null || flight.State.Client?.ConnectUsedAt is not null;
             if (flight.Start is null || !(booked || started || used))
             {
                 DropRestored();
@@ -801,7 +801,7 @@ public sealed partial class FlightSession
             State = new SavedState
             {
                 Pick = flight.State.Pick, LastArrival = flight.State.LastArrival, Booking = flight.State.Booking,
-                Starts = flight.State.Starts, Filing = flight.State.Filing, VPilot = flight.State.VPilot, TakenOff = flight.State.TakenOff,
+                Starts = flight.State.Starts, Filing = flight.State.Filing, Client = flight.State.Client, TakenOff = flight.State.TakenOff,
             },
             Plan = flight.Plan, External = flight.External, Checks = flight.Checks, Asks = flight.Asks,
         };
@@ -1229,7 +1229,7 @@ public sealed partial class FlightSession
             {
                 Detector = state, Values = flight.State.Values, Pick = flight.State.Pick, LastArrival = flight.State.LastArrival,
                 Booking = flight.State.Booking, MovedUnseen = flight.State.MovedUnseen, Starts = flight.State.Starts,
-                Filing = flight.State.Filing, VPilot = flight.State.VPilot, Away = flight.State.Away, TakenOff = flight.State.TakenOff,
+                Filing = flight.State.Filing, Client = flight.State.Client, Away = flight.State.Away, TakenOff = flight.State.TakenOff,
             },
         };
         var batch = new ResumeBatch(confirmed, events) { DroppedStages = dropped, LastSegment = landed, Later = later };
