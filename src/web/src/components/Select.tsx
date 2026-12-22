@@ -15,9 +15,11 @@ export interface Search { label: string; none: string; filter: (text: string) =>
  * Home, End and Space belong to the text. The highlight is held by value, so a list that changes under it never makes
  * Enter pick something else.
  */
-export function Select({ id, labelId, choices, value, placeholder, describedBy, onPick, search, last, disabled }: {
+export function Select({ id, labelId, choices, value, placeholder, describedBy, onPick, search, last, disabled, fill }: {
   id: string; labelId: string; choices: Choice[]; value: string | null; placeholder: string; describedBy?: string;
   onPick: (value: string) => void; search?: Search; last?: Choice; disabled?: boolean;
+  /** As wide as its field, a long name cut. */
+  fill?: boolean;
 }) {
   const popups = usePopup();
   const menu = `${id}-pop`;
@@ -100,7 +102,7 @@ export function Select({ id, labelId, choices, value, placeholder, describedBy, 
   );
 
   return (
-    <div className="wp-anchor">
+    <div className={fill ? 'wp-anchor wp-anchor--fill' : 'wp-anchor'}>
       <button type="button" className="wp-select" id={id} ref={button} aria-haspopup="listbox" aria-expanded={open} aria-controls={menu}
         aria-labelledby={`${labelId} ${id}-v`} aria-describedby={describedBy} disabled={disabled} aria-activedescendant={search ? undefined : active}
         onClick={() => popups.toggle(menu)} onKeyDown={keys}>

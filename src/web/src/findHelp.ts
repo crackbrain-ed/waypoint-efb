@@ -1,4 +1,4 @@
-// "Where do I find it?": for each value an account sheet or the first run asks for, one or two plain steps, the official
+// "Where do I find it?": for each value Settings, Plugins or the first run asks for, one or two plain steps, the official
 // page (it opens in the pilot's own browser) and a line for when it isn't there. Checked against the public pages without
 // signing in, in December 2026; where a page shows its labels only after sign-in, the help says so instead of guessing.
 
@@ -31,7 +31,7 @@ export const findHelp: Record<FindId, FindHelpText> = {
   vamsys: {
     steps: [
       'Sign in at vAMSYS, choose your airline, then copy the address in the browser\'s address bar.',
-      'Fly for several airlines? Paste any one of them. Once you are signed in, wayPoint lists them on Account and Fly to switch between.',
+      'Fly for several airlines? Paste any one of them. Once you are signed in, wayPoint lists them in Settings, Plugins, and on Fly to switch between.',
     ],
     link: { url: 'https://vamsys.io/select', words: 'vamsys.io/select' },
     cant: "Can't find it? The airline list shows only after sign-in, so wayPoint couldn't check it from outside. Your airline's Discord or website links its vAMSYS page.",
@@ -68,3 +68,14 @@ export const findHelp: Record<FindId, FindHelpText> = {
 
 /** The hosts the links may go to: the official pages, over https, and nothing else. */
 export const findHosts = ['my.vatsim.net', 'dispatch.simbrief.com', 'vamsys.io', 'fr24api.flightradar24.com', 'vpilot.rosscarlson.dev'];
+
+/** The link of a help, or null for one that leads anywhere else. */
+export function findLink({ link }: FindHelpText): FindHelpText['link'] {
+  if (!link) return null;
+  try {
+    const { protocol, hostname } = new URL(link.url);
+    return protocol === 'https:' && findHosts.includes(hostname) ? link : null;
+  } catch {
+    return null;
+  }
+}

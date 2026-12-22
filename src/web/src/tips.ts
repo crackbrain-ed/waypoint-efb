@@ -34,6 +34,7 @@ export const hints = {
 /** The "i" beside a control whose effect is not obvious. */
 export const tips = {
   vatsim: 'On: when you press Dispatch, wayPoint files your plan on VATSIM. Off: wayPoint does not file, and you file on VATSIM yourself.',
+  simbrief: 'On: wayPoint fills in SimBrief, checks the values and presses Generate Flight once. Off: you press it there.',
   vpilot: "On: once the sim is ready, wayPoint connects vPilot with your callsign through vPilot's plugin. Off: you press Connect in vPilot.",
   pegasus: 'On: wayPoint starts the flight in Pegasus, completes it on stand and submits the report. Off: you do these in Pegasus.',
   actions: 'Account signs in to a service or changes its account. Swap picks another app for the same job; wayPoint keeps the change in your own copy of this flow.',

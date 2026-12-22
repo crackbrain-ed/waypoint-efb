@@ -1,3 +1,5 @@
+using System.Security.Cryptography;
+using System.Text;
 using WayPoint.Core.Pegasus;
 using WayPoint.Core.Plans;
 using WayPoint.Core.Setup;
@@ -295,7 +297,8 @@ public sealed class SetupService
     /// <summary>The core's own write is made from the current settings, so no version is asked of it.</summary>
     private Task<SetupResult> FromCore(Func<SetupSettings, SetupSettings> change) => Write(change, _ => true);
 
-    private async Task<SetupResult> Write(Func<SetupSettings, SetupSettings> change, Func<string, bool> allowed)
+    /// <param name="save">How the store keeps them; as ever without one.</param>
+    private async Task<SetupResult> Write(Func<SetupSettings, SetupSettings> change, Func<string, bool> allowed, Func<SetupSettings, bool>? save = null)
     {
         await _writing.WaitAsync();
         var refused = false;
@@ -305,7 +308,7 @@ public sealed class SetupService
             refused = !allowed(_held.Version);
             if (refused) return SetupResult.SetupChanged;
             var next = change(_held.Settings);
-            if (!_store.Save(next)) return SetupResult.Unavailable;
+            if (!(save ?? _store.Save)(next)) return SetupResult.Unavailable;
             // One that is only no longer found has no tick in the new list, and was not taken away.
             var taken = Tools.Programs.Where(t => _held.Settings.Tools.GetValueOrDefault(Tools.Id(t)) && next.Tools.TryGetValue(Tools.Id(t), out var on) && !on).ToList();
             if (taken.Count > 0) TicksTaken(taken);
@@ -326,6 +329,17 @@ public sealed class SetupService
 
     /// <summary>A page's change to the pilot's apps or to the start order, with the same version check as any other.</summary>
     internal Task<SetupResult> AppsAsync(Func<SetupSettings, SetupSettings> change, string? shown) => FromPage(shown, change);
+
+    /// <summary>An app's entry and its place in the start order go, from every file the store keeps. The other lists hold wayPoint's own programs alone.</summary>
+    internal Task<SetupResult> ForgetAppAsync(string id, string? shown)
+    {
+        List<WayPoint.Core.Apps.PilotApp> gone = [];
+        return Write(s =>
+        {
+            gone = (s.Apps ?? []).Where(a => a.Id == id).ToList();
+            return s with { Apps = (s.Apps ?? []).Where(a => a.Id != id).ToList(), StartOrder = s.StartOrder?.Where(k => k != id).ToList() };
+        }, held => shown == held, next => _store.SaveWithout(next, gone));
+    }
 
     /// <summary>The pilot approved another file of an app: its path and hash are kept.</summary>
     internal Task<SetupResult> ApproveAppAsync(string id, string path, string sha256) =>
@@ -426,6 +440,22 @@ public sealed class SetupService
 
     /// <summary>A copy of the flight file after every completed flight.</summary>
     public Task<SetupResult> BackUpAsync(bool on) => FromCore(s => s with { BackUp = on });
+
+    /// <summary>The pilot's press on the card "In the sim's tablet"; null once a Remove is done.</summary>
+    internal Task<SetupResult> SimTabletAsync(bool? on) => FromCore(s => OfThisPc(s) with { SimTablet = on });
+    /// <summary>From Windows' folder window only, never from a page.</summary>
+    internal Task<SetupResult> CommunityFolderAsync(string folder) => FromCore(s => OfThisPc(s) with { CommunityFolder = folder });
+
+    /// <summary>The pilot's press on this PC. One that came with another PC's settings is none: nothing is written without a press here.</summary>
+    internal bool? SimTablet => OfThisPc(Settings).SimTablet;
+    internal string? CommunityFolder => OfThisPc(Settings).CommunityFolder;
+
+    /// <summary>Tells one PC from another without naming it.</summary>
+    internal static string PcMark(string name) => Convert.ToHexStringLower(SHA256.HashData(Encoding.UTF8.GetBytes("wayPoint " + name.ToUpperInvariant())))[..16];
+    private static readonly string ThisPc = PcMark(Environment.MachineName);
+
+    private static SetupSettings OfThisPc(SetupSettings s) =>
+        s.SimTabletPc == ThisPc ? s : s with { SimTablet = null, CommunityFolder = null, SimTabletPc = ThisPc };
 
     /// <summary>The briefing as lines or as figures, for every device and every later flight.</summary>
     public Task<SetupResult> BriefingAsync(bool figures, string? shown) => FromPage(shown, s => s with { BriefFigures = figures });

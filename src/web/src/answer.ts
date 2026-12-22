@@ -1,8 +1,9 @@
-import type { BackupNotice, ProfilesView, AirlineLists, AppMoment, AskId, Coaching, Debrief, GoalChoice, HistoryState, ApproachesView, Insights, Interruption, MuteTopic, SessionSite, SetupView, Snapshot, UpdateView, Wallpaper, WallpaperTint } from './state.ts';
+import type { BackupNotice, PluginCatalogue, ProfilesView, AirlineLists, AppMoment, AskId, Coaching, Debrief, GoalChoice, HistoryState, ApproachesView, Insights, Interruption, MuteTopic, SessionSite, SetupView, Snapshot, UpdateView, Wallpaper, WallpaperTint } from './state.ts';
 import type { ScenarioId } from './viewModel.ts';
 import type { EventsView } from './events.ts';
 import type { ReportCalls } from './useReport.ts';
 import type { ReportFact } from './report.ts';
+import { mayOpen, NOT_NOW, opensWindow } from './onThePc.ts';
 
 /** The core refused or didn't answer. `code` is the core's own (`locked`, `wrong-pin` ...), empty without an answer. */
 export class CoreError extends Error {
@@ -30,11 +31,18 @@ export const credentials = {
 
 const notAnswering = "wayPoint isn't answering";
 
+/** In the tablet a press that opens a window on the PC asks first. Here, so that none can go out without. */
+async function askFirst(url: string, init?: RequestInit): Promise<void> {
+  if (init?.method !== 'POST' || !opensWindow(url, typeof init.body === 'string' ? JSON.parse(init.body) : null)) return;
+  if (!await mayOpen()) throw new CoreError('', 0, NOT_NOW);
+}
+
 /**
  * The core's answer, or an error with the words to show for it. An answer that arrives after the page locked is
  * rejected whatever it was, so no caller goes on after its `await` with data of the earlier screen.
  */
 export async function request<T>(url: string, init?: RequestInit, across = false): Promise<T> {
+  if (__TABLET__) await askFirst(url, init);
   const sent = credentials.token;
   const generation = credentials.generation;
   const headers = sent ? { ...(init?.headers as Record<string, string> | undefined), 'X-WayPoint-Token': sent } : init?.headers;
@@ -136,6 +144,7 @@ export const postMute = (topic: MuteTopic, forGood: boolean) => post<Coaching>('
 export const postUnmute = (topic: MuteTopic) => post<Coaching>('/api/insights/mutes/remove', { topic });
 
 export const getSetup = () => request<SetupView>('/api/setup');
+export const getPlugins = () => request<PluginCatalogue>('/api/plugins');
 
 export type HistoryChoice = 'keep' | 'remove';
 
@@ -172,7 +181,8 @@ export type SetupPost =
   | ['flows/move', { scenario: string; id: string; up: boolean }]
   | ['flows/suggested']
   | ['apps/scan', Record<string, never>?]
-  | ['apps/app', { id: string; on?: boolean; moment?: AppMoment; close?: boolean; options?: string }]
+  /** One change of one app. `forget` goes alone, and only for an app the pilot added. */
+  | ['apps/app', { id: string; on?: boolean; moment?: AppMoment; close?: boolean; options?: string; forget?: true }]
   | ['wallpaper', { picture?: string; strength?: number; tint?: WallpaperTint; plainInFlight?: boolean; showAircraft?: boolean; panelOpacity?: number; showTips?: boolean; reduceMotion?: boolean }]
   | ['notifications', Partial<SetupView['notifications']>]
   | ['wallpapers/add', { picture: Blob; thumb: Blob }]
@@ -359,6 +369,34 @@ export const backupCalls: BackupCalls = {
   leave: () => post('/api/backup/leave'),
   use: (at) => post('/api/backup/use', { at }),
   folder: () => post('/api/backup/folder'),
+};
+
+/** Settings › Phone and tablet, "In the sim's tablet". `adds`, `updates` and `removes` wait for MSFS to close. */
+export interface TabletView {
+  state: 'off' | 'adds' | 'updates' | 'removes' | 'added' | 'notFound' | 'foreign' | 'failed' | 'someLeft' | 'leftOut';
+  /** Add was pressed, and not Remove since. */
+  wanted: boolean;
+  /** It waits because nothing says whether MSFS runs. */
+  unsure: boolean;
+  /** With `notFound`: Remove was pressed, and waits for the folder. */
+  removing?: boolean;
+  /** Windows' own words. */
+  reason?: string | null;
+  /** The package folder's name. */
+  folder?: string | null;
+}
+export interface TabletCalls {
+  get: () => Promise<TabletView>;
+  add: () => Promise<TabletView>;
+  remove: () => Promise<TabletView>;
+  /** Opens Windows' folder window on the PC, and answers when it is closed. */
+  folder: () => Promise<TabletView>;
+}
+export const tabletCalls: TabletCalls = {
+  get: () => request<TabletView>('/api/tablet'),
+  add: () => post('/api/tablet/add'),
+  remove: () => post('/api/tablet/remove'),
+  folder: () => post('/api/tablet/folder'),
 };
 
 /** Check now, Later, and Update and restart: the last fetches the new version, closes wayPoint and starts it again. Refused during a flight. */

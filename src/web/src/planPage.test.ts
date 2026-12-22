@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { after, test } from 'node:test';
 import { airport } from './testing/airports.ts';
 import { act, close, document, render, window } from './testing/dom.ts';
-import { openAccount } from './testing/flows.ts';
+import { input, openAccount, rowOf, type } from './testing/flows.ts';
 import { load, loadDebrief, loadSetup } from './testing/snapshots.ts';
 
 after(close);
@@ -108,15 +108,16 @@ test('the debrief sets the plan beside what was recorded, and never in its place
   page.unmount();
 });
 
-test('SimBrief offline without a name says so in the bar, which leads to Flows, and Dispatch is off', async () => {
+test('SimBrief offline without a name says so in the bar, which leads to its row in Settings, and Dispatch is off', async () => {
   const snapshot = load('start-empty');
   snapshot.setup = { ...snapshot.setup, simbrief: 'skipped', featured: 'simbriefOffline' };
   const page = render(snapshot, { setup: loadSetup('connections-skipped') });
   assert.equal(page.button('Dispatch').getAttribute('aria-disabled'), 'true');
-  assert.match(page.text('.fx-connect'), /Add your SimBrief name in Flows\./);
+  assert.match(page.text('.fx-connect'), /Add your SimBrief name in Settings, Plugins\./);
   page.click(page.button('Connect SimBrief'));
   await tick();
-  assert.equal(page.text('h1'), 'Flows');
+  assert.equal(page.text('h1'), 'Settings');
+  assert.equal(document.activeElement, rowOf(page, 'SimBrief').querySelector('.wp-flow-step__name'));
   page.unmount();
 });
 
@@ -182,26 +183,19 @@ test('Finish later posts it, and Skip says what waits', async () => {
 test('the SimBrief account saves the name from where it is', async () => {
   const page = render(load('start-empty'), { setup: loadSetup('connections') });
   await openAccount(page, 'SimBrief');
-  assert.equal(page.all('.wp-conn').length, 1);
-  assert.equal(page.find<HTMLElement>('.wp-conn__edit').hidden, true);
-  page.click(page.button('Change SimBrief'));
-  const field = page.find<HTMLInputElement>('#simbrief-in');
-  act(() => {
-    Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype, 'value')!.set!.call(field, 'example-other');
-    field.dispatchEvent(new window.Event('input', { bubbles: true }));
-  });
-  page.click(page.button('Save'));
+  type(input(page, 'SimBrief Pilot ID or username'), 'example-other');
+  page.click(page.button('Save: SimBrief Pilot ID or username'));
   await tick();
   assert.deepEqual(page.setupPosts, [['simbrief', { value: 'example-other', from: 'connections' }]]);
   assert.equal(document.querySelectorAll('[data-tone="error"]').length, 0);
   page.unmount();
 });
 
-test('a missing identifier is the row that needs you', async () => {
+test('a missing identifier is said on its row, with Save as the press', async () => {
   const page = render(load('start-empty'), { setup: loadSetup('connections-skipped') });
   await openAccount(page, 'SimBrief');
-  const row = page.find('.wp-conn[data-status="needs-you"]');
-  assert.match(row.textContent!, /Not added yet/);
+  const row = rowOf(page, 'SimBrief');
+  assert.match(row.textContent!, /Not set up/);
   assert.ok(row.querySelector('.wp-button--primary'));
   page.unmount();
 });

@@ -6,8 +6,13 @@ import { Mark } from './Mark.tsx';
 import { Icon } from './Icon.tsx';
 
 export type { OwnPage };
-/** What a place opens on arrival: in Flows, Flightradar24's sheet with the field for a new key. */
-export type OpenOnArrival = 'fr24Key';
+/** What a place opens on arrival. */
+export interface OpenOnArrival {
+  /** In Settings: this plugin's row in Plugins, and whether its service refused the key saved for it. */
+  plugin?: string; refused?: boolean;
+  /** In Flows: the line that takes the focus; `back` where the pilot comes back to the press they left by. */
+  line?: string; back?: boolean;
+}
 /** Goes to one of the four places from any page's nav rail; null is Fly. */
 export const PlacesContext = createContext<(page: OwnPage | null, then?: OpenOnArrival) => void>(() => {});
 

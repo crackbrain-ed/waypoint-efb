@@ -203,7 +203,13 @@ test('the main switch off leaves no line a Start tick, and with no program found
   for (const [starting, note] of [[{ on: false, tools: view.starting.tools }, 0], [{ on: true, tools: [] }, 1]] as const) {
     const page = render(load('start-empty'), { setup: { ...view, closing: { on: false, tools: [] }, starting: { ...starting, tools: [...starting.tools] } } });
     await openFlows(page);
-    assert.equal(page.all('.wp-flow-step__toggle').length, 0);
+    // vAMSYS and vPilot still open: each holds a switch of its own, and neither a Start tick.
+    const toggles = page.all('.wp-flow-step__toggle');
+    assert.deepEqual(toggles.map((t) => t.getAttribute('aria-label')), ['Change vAMSYS', 'Change vPilot']);
+    for (const press of toggles) {
+      page.click(press);
+      assert.equal(page.all('.wp-flow-step__panel [aria-label^="Start "]').length, 0);
+    }
     assert.equal(page.all(`${mains} .wp-inline-note`).length, note);
     page.unmount();
   }

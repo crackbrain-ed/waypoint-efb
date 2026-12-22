@@ -116,7 +116,7 @@ public sealed class HistoryService(
         HistoryStop.Refused when held is not null => held.Words,
         HistoryStop.Refused => "VATSIM refused the reading. Try again later.",
         HistoryStop.NoAnswer => "VATSIM didn't answer. Try again later.",
-        HistoryStop.Unreadable => "wayPoint can't read what VATSIM sent. Check the ID in Flows, on the VATSIM account.",
+        HistoryStop.Unreadable => "wayPoint can't read what VATSIM sent. Check your VATSIM ID in Settings, Plugins.",
         HistoryStop.Unreachable => "VATSIM couldn't be reached. Check your connection and try again.",
         _ => "wayPoint stopped at its limit before it found a session. Try again later.",
     };

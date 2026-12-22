@@ -13,12 +13,27 @@ public sealed class InsightsHostTests : IDisposable
     private readonly TempFolder _folder = new();
     public void Dispose() => _folder.Dispose();
 
-    private Task<Host> Start(int flights, Func<IFlightStore, IFlightStore>? wrap = null)
+    /// <summary>The file with so many flights, written once: twenty whole flights take a while.</summary>
+    private static readonly Dictionary<int, byte[]> Written = [];
+
+    private void Flights(int flights)
     {
-        using (var store = FlightStore.Open(_folder.Db))
+        var fresh = !File.Exists(_folder.Db);
+        if (fresh && Written.TryGetValue(flights, out var held))
+        {
+            File.WriteAllBytes(_folder.Db, held);
+            return;
+        }
+        using (var store = QuickStore.Open(_folder.Db))
             for (var day = flights; day >= 1; day--)
                 if (store.Load("f" + day) is null) DebriefSessionTests.Store(store, "f" + day, day, source: "replay");
-        return Host.Start(new QuietSource(), "none", folder: new TempFolder(),
+        if (fresh) Written[flights] = File.ReadAllBytes(_folder.Db);
+    }
+
+    private Task<Host> Start(int flights, Func<IFlightStore, IFlightStore>? wrap = null)
+    {
+        Flights(flights);
+        return Host.Start(new QuietSource(), "none",
             store: _ => wrap?.Invoke(FlightStore.Open(_folder.Db)) ?? FlightStore.Open(_folder.Db));
     }
 
@@ -71,7 +86,7 @@ public sealed class InsightsHostTests : IDisposable
     [Fact]
     public async Task An_incomplete_flight_and_an_imported_session_are_not_the_latest()
     {
-        using (var store = FlightStore.Open(_folder.Db))
+        using (var store = QuickStore.Open(_folder.Db))
         {
             DebriefSessionTests.Store(store, "incomplete", 0, source: "replay", status: FlightStatus.Incomplete);
             store.SaveImported("replay", [new("s1", "XMP12", At(90000), At(93600), "XEXA", "XEXB")], At(99999));
@@ -121,7 +136,8 @@ public sealed class InsightsHostTests : IDisposable
     [MemberData(nameof(Refusals))]
     public async Task A_refused_goal_changes_nothing(string path, object? body, int flights, int status, string code, string message)
     {
-        using (var store = FlightStore.Open(_folder.Db))
+        Flights(flights);
+        using (var store = QuickStore.Open(_folder.Db))
         {
             store.SaveCoaching("goal", [new("goal", "pushback", At(0), null, null, null)]);
             store.SaveCoaching("mute", [new("mute", "descentLate", At(0), null, null, null)]);
