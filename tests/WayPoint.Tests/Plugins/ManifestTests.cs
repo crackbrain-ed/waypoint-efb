@@ -58,6 +58,14 @@ public sealed class ManifestTests
         Assert.Null(ManifestCheck.Refuse(installed));
         Assert.Null(ManifestCheck.Refuse(installed with { Program = program with { Key = new(RegistryRoot.Machine, @"SOFTWARE\Example\Example App") } }));
         Assert.Null(ManifestCheck.Refuse(installed with { Program = bare with { Folder = new(FolderRoot.RoamingData, ["Example"]) } }));
+        Assert.Null(ManifestCheck.Refuse(installed with { Program = program with { DailyLog = "example" } }));
+        // What wayPoint starts and closes, it asks for.
+        var closed = installed with { Capabilities = [.. installed.Capabilities, Capability.ProgramClose], Program = program with { Close = 1 } };
+        var started = installed with { Capabilities = [.. installed.Capabilities, Capability.ProgramStart], Program = program with { Start = new(true, 1) } };
+        Assert.Null(ManifestCheck.Refuse(closed));
+        Assert.Null(ManifestCheck.Refuse(started));
+        all.Add("it declares a program that is not valid", closed with { Program = started.Program });
+        all.Add("it declares a program that is not valid", started with { Program = closed.Program });
         RegistryPlace[] keys =
         [
             new(RegistryRoot.User, ""), new(RegistryRoot.User, "SOFTWARE"), new(RegistryRoot.Machine, @"SYSTEM\Example"), new(RegistryRoot.Machine, @"SAM\SAM"), new(RegistryRoot.User, @"\SOFTWARE\Example"),
@@ -79,6 +87,8 @@ public sealed class ManifestTests
             program with { Process = "ExampleApp.exe" }, program with { Process = @"..\ExampleApp" }, program with { Process = "NUL" }, program with { Process = null! }, program with { Via = "two\nlines" },
             bare, program with { Record = null }, bare with { Folder = new(FolderRoot.LocalData, ["Example"]), IconIsFile = true }, bare with { Folder = new(FolderRoot.LocalData, ["Example"]), Files = [new(FolderRoot.Install, [])] },
             program with { Folder = new(FolderRoot.Install, ["Example"]) }, program with { Key = new(RegistryRoot.User, @"SOFTWARE\Example"), Folder = new(FolderRoot.LocalData, ["Example"]) },
+            .. new[] { "", "*", @"..\example", "example?", "a/b", @"C:\example" }.Select(name => program with { DailyLog = name }), program with { DailyLog = "example", Reads = [] },
+            program with { Start = new(true, 1) }, program with { Close = 1 },
             program with { Files = null! }, program with { Reads = null! }, program with { Files = [null!] }, program with { Reads = [.. Enumerable.Repeat(new RootedFolder(FolderRoot.Install, []), 6)] },
             .. keys.Select(k => program with { Key = k }), .. records.Select(r => program with { Record = r }),
             .. folders.SelectMany(f => new[] { program with { Files = [f] }, program with { Reads = [f] }, program with { Folder = f } }),

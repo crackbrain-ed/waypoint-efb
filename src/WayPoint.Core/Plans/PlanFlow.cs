@@ -8,6 +8,7 @@ using WayPoint.Core.Recording;
 using WayPoint.Core.Session;
 using WayPoint.Core.Setup;
 using WayPoint.Core.Sim;
+using WayPoint.Core.Tracking;
 
 namespace WayPoint.Core.Plans;
 
@@ -148,6 +149,7 @@ public sealed partial class PlanFlow
         _ground = plugins?.Filler<IGroundHandling>(tools);
         _loader = plugins?.Filler<ILoadingStatus>(tools);
         _charts = plugins?.Filler<ICharts>();
+        _tracker = plugins?.Filler<IFlightTracker>(tools)?.Plugin;
         _names = NetworkClient.FlightNetwork.Of(plugins, start.Scenario).Names;
         _cancelled = cancelled ?? [];
         (FlightId, _start, _tools, _pick) = (flightId, start, tools, pick);
@@ -362,7 +364,7 @@ public sealed partial class PlanFlow
     /// What Pegasus's log said since the last look. <paramref name="moved"/> is whether tonight's flight has moved: before that,
     /// lines from the flight before may still be arriving.
     /// </summary>
-    public PlanEffects Pegasus(PegasusRead read, bool moved, DateTimeOffset now)
+    public PlanEffects Pegasus(TrackerRead read, bool moved, DateTimeOffset now)
     {
         if (!WithPegasus) return PlanEffects.None;
         _readable = read.Readable;
@@ -371,17 +373,17 @@ public sealed partial class PlanFlow
             Count(sign, moved);
             switch (sign)
             {
-                case PegasusSign.TrackingStarted or PegasusSign.OnGround:
-                case PegasusSign.Flying when moved:
+                case TrackerSign.TrackingStarted or TrackerSign.OnGround:
+                case TrackerSign.Flying when moved:
                     _tracking = true;
                     // Tracking again before the stand: a report seen earlier was the flight before's. On stand it stays,
                     // so a report and the next flight's line in one read still close the ask.
                     if (!_onStand) _sending = false;
                     break;
-                case PegasusSign.ReportSending when moved:
+                case TrackerSign.ReportSending when moved:
                     _sending = true;
                     break;
-                case PegasusSign.Completed or PegasusSign.ReportSending:
+                case TrackerSign.Completed or TrackerSign.ReportSending:
                     // Lines of the flight before, or the log's own end of a flight: no longer tracking.
                     _tracking = false;
                     break;
@@ -710,7 +712,7 @@ public sealed partial class PlanFlow
             var (title, line) = Words(id, amber);
             if (Handling is { On: true } handled && AskIds.Pegasus(id)) (title, line) = Handled(handled, id, ask.Open, title, line);
             if (id == AskId.StartPegasus && ask is { Open: true, Doubted: true } && _readable
-                && !(Handling is { On: true, Start: { } own } && (own.Works || own.LookFirst))) line = DoubtedLine;
+                && !(Handling is { On: true, Start: { } own } && (own.Works || own.LookFirst))) line = $"{NotStarted} Start it there, or tap Done again to close this.";
             if (id == AskId.MakePlan) (title, line) = _airline ? BookingWords(ask.Open, title, line) : MakingWords(ask.Open, title, line);
             if (id == AskId.SubmitFiling) line = FilingLine(ask.Open, line);
             AskView view = new(JsonNamingPolicy.CamelCase.ConvertName(id.ToString()), state, ask.Kind, title, line, ask.RaisedAt, ask.ClosedAt, ask.Fact)

@@ -17,6 +17,7 @@ using WayPoint.Core.Setup;
 using WayPoint.Core.Sim;
 using WayPoint.Core.Starting;
 using WayPoint.Core.NetworkClient;
+using WayPoint.Core.Tracking;
 
 namespace WayPoint.App;
 
@@ -24,8 +25,8 @@ namespace WayPoint.App;
 public sealed record Services(
     ISimSource Sim, ISimBriefSource SimBrief, ILoopback Loopback, IProgramDetector Detector, IProgramWatch Watch,
     IUrlOpener Opener, ISettingsStore Settings, IVatsimSource Vatsim, INetworkConnector Connector,
-    IInstalledAircraft Installed, IPegasusLog Pegasus, AircraftMemoryFile Aircraft,
-    IProgramWatch ClosingWatch, IToolCloser Closer, IPegasusReport PegasusReport,
+    IInstalledAircraft Installed, FlightTracking? Tracking, AircraftMemoryFile Aircraft,
+    IProgramWatch ClosingWatch, IToolCloser Closer,
     IPageWindowHost Pages, IPlanHandOver HandOver, IBookingHandOver? Booking, IProgramWatch StartingWatch, IToolStarter Starter,
     IPegasusWindow PegasusWindow, PegasusNames PegasusNames, SiteSessions Sessions)
 {
@@ -146,6 +147,7 @@ public sealed record Services(
             var names = PegasusNames.Shipped;
             var pegasus = Path.Combine(folder, "pegasus", o.Pegasus + ".jsonl");
             var script = new PegasusScript(pegasus, Elapsed, names);
+            IProgramLog trackerLog = o.Pegasus == "example" ? new FixtureProgramLog(pegasus, Elapsed) : script;
             var began = TimeProvider.System.GetTimestamp();
             var starting = new StartingScript(Path.Combine(folder, "starting", o.Starting + ".jsonl"),
                 () => TimeProvider.System.GetElapsedTime(began));
@@ -221,7 +223,7 @@ public sealed record Services(
             var booking = new BookingWindow(host, clock, BookingPages, log, sim.Clock.GetUtcNow,
                 s => sessions.Seen(SignInSites.Airline, s));
             var invented = new FixtureLoopback(folder, Elapsed);
-            var inventedPc = PluginPc.Invented(folder, plugin => tools.Running([plugin.Id])[plugin.Id], sim.Clock.GetUtcNow);
+            var inventedPc = PluginPc.Invented(folder, plugin => tools.Running([plugin.Id])[plugin.Id], sim.Clock.GetUtcNow, _ => trackerLog);
             plugins = PluginRegistry.Start(WayPoint.Plugins.BuiltIn.All, log, HostParts(invented, inventedPc, PluginOutside.Saved(folder, PluginRegistry.SitesDeclaredBy(WayPoint.Plugins.BuiltIn.All)), standIns));
             var listed = plugins.Programs;
             var savedFlights = new SavedAnswers(folder);
@@ -231,9 +233,8 @@ public sealed record Services(
                     bookedFlight: () => bookingPages.BookedFlight),
                 invented, new FixedProgramDetector(listed), tools, opener, settings, vatsim, new AskConnector(),
                 new FixtureAircraft(Path.Combine(folder, "packages")),
-                o.Pegasus == "example" ? new FixturePegasusLog(pegasus, Elapsed) : script, memory,
+                TrackingOf(plugins, inventedPc), memory,
                 tools, new ScriptedToolCloser(closing),
-                o.Pegasus == "example" ? new FixturePegasusReport(pegasus, Elapsed) : script,
                 host, window, booking, tools, new ScriptedToolStarter(starting, closing, listed), script, names, sessions)
             {
                 Profiles = new(new FixtureProfileSource(Path.Combine(folder, "simbrief", "airframes.json")), o.DataFolder, TimeProvider.System, log),
@@ -260,13 +261,13 @@ public sealed record Services(
         var gated = new OutsidePages(real, calls, TimeProvider.System);
         var pipe = new ClientPipe(() => plugins, log);
         var own = PagesOf(gated, () => plugins, airframes, log);
-        plugins = PluginRegistry.Start(WayPoint.Plugins.BuiltIn.All, log, HostParts(loopback, PluginPc.Local(finder, ProcessWatch.Runs),
+        var pc = PluginPc.Local(finder, ProcessWatch.Runs, log);
+        plugins = PluginRegistry.Start(WayPoint.Plugins.BuiltIn.All, log, HostParts(loopback, pc,
             PluginOutside.Through(PluginOutside.ClientOf(calls), calls.Sites, version), own, pipe));
         var flights = new RealHttp(PluginOutside.ClientOf(calls), version, log: log);
         var programs = plugins.Programs;
         var processes = new ProcessWatch(programs.ProcessName);
         var detector = new WindowsProgramDetector(plugins, finder, WindowsProgramDetector.Sim);
-        string? PegasusLogs() => plugins.Find(Tools.Pegasus)?.Manifest?.Program is { } program ? finder.ReadFolder(program) : null;
         var checks = new SiteSessions(gated, TimeProvider.System, own.SignIn, log);
         var network = new HttpVatsimSource(calls.Client(), version);
         var elevated = new WindowsElevatedClose(o.Sim, log);
@@ -281,9 +282,8 @@ public sealed record Services(
             network, new AskConnector(),
             new CommunityAircraft(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
                 "Packages", WindowsSimStart.StorePackage, "LocalCache", "UserCfg.opt"), log),
-            new PegasusLogFile(PegasusLogs, log), memory,
+            TrackingOf(plugins, pc), memory,
             processes, closer,
-            new PegasusReportFile(PegasusLogs, log),
             real, new PlanWindow(gated, TimeProvider.System, () => PlanSite.SimBrief, log, airframes.Seen),
             new BookingWindow(gated, TimeProvider.System, site => site, log, session: s => checks.Seen(SignInSites.Airline, s)),
             processes, starter,
@@ -310,6 +310,10 @@ public sealed record Services(
             KeepAwake = new WindowsKeepAwake(),
         };
     }
+
+    /// <summary>The flight tracker with the log it declares; null when no plugin is one.</summary>
+    private static FlightTracking? TrackingOf(PluginRegistry plugins, PluginPc pc) =>
+        plugins.Filler<IFlightTracker>() is { Plugin.Manifest: { } manifest } tracker && pc.LogOf(manifest) is { } log ? new(log, tracker) : null;
 
     /// <summary>For the client in use that declares a file beside its program; null without one.</summary>
     private static CompanionFolder? CompanionOf(SimSourceKind sim, PluginRegistry plugins, IProgramDetector detector, IProgramWatch processes, Action<string> log)

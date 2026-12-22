@@ -47,7 +47,7 @@ public sealed class PluginFlightTests(ITestOutputHelper output)
         var (samples, network, airline, plans) = (registry.Filling<IReadsSample>().Single(), flight.Of<IFlyingNetwork>()!, flight.Of<IAirline>()!, flight.Of<IPlanSource>()!);
         var (ground, loader) = (registry.Filling<IGroundHandling>().Single(), registry.Filling<ILoadingStatus>().Single());
         var signIn = registry.Filling<ISignInPage>().Single();
-        var guard = registry.Filling<IClosingGuard>().Single();
+        var (guard, tracker) = (registry.Filling<IClosingGuard>().Single(), registry.Filler<IFlightTracker>()!);
         var (sky, forecast, charts) = (registry.Filler<ISimWeather>()!, registry.Filler<IForecast>()!, registry.Filler<ICharts>()!);
         var (real, finds, knows) = (registry.Filling<IRealFlights>().Single(), registry.Filling<IFindsFlights>().Single(), registry.Filling<IKnowsRoutes>().Single());
         var client = flight.Of<INetworkClient>()!;
@@ -63,7 +63,7 @@ public sealed class PluginFlightTests(ITestOutputHelper output)
         return sample =>
         [
             Loop(samples, p => p.Height(sample)), Loop(ground, p => p.Read(new(id, sample))), Long(loader, (p, ct) => p.ReadAsync(ct)),
-            Long(guard, (p, ct) => p.WaitAsync(false, ct)),
+            Long(guard, (p, ct) => p.WaitAsync(false, ct)), Long(tracker, (p, _) => Task.FromResult(p.Hear(["a line"]))),
             Long(sky, (p, ct) => p.ReadAsync(["XEXA"], ct)), Long(forecast, (p, ct) => p.ReadAsync(["XEXA"], Support.At(0), ct)), Loop(charts, p => p.Link(new("XEXA", "XEXB", null))),
             Loop(real, p => p.AskTrack("example")), Loop(real, p => p.ReadTrack("{}")), Loop(finds, p => p.AskUsage()), Loop(finds, p => p.ReadUsage("{}")),
             Loop(finds, p => p.AskFlights("XEXA", "XEXB", Support.At(0), Support.At(1), 10)), Loop(finds, p => p.ReadFlights("{}")), Loop(finds, p => p.AskSummary("example")), Loop(finds, p => p.ReadSummary("{}")),

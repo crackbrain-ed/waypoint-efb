@@ -43,8 +43,6 @@ src/WayPoint.Core/Booking/BookingWindow.cs
 src/WayPoint.Core/Booking/JumpseatPageScript.cs
 src/WayPoint.Core/Booking/JumpseatSteps.cs
 src/WayPoint.Core/Booking/JumpseatWindow.cs
-src/WayPoint.Core/Closing/ClosingRules.cs
-src/WayPoint.Core/Closing/ToolClosing.cs
 src/WayPoint.Core/Events/AirlineEvents.cs
 src/WayPoint.Core/Events/AirlineEventsWindow.cs
 src/WayPoint.Core/Events/EventsView.cs
@@ -75,10 +73,7 @@ src/WayPoint.Core/Pages/SessionState.cs
 src/WayPoint.Core/Pages/SignInPages.cs
 src/WayPoint.Core/Pegasus/IPegasusWindow.cs
 src/WayPoint.Core/Pegasus/PegasusHandling.cs
-src/WayPoint.Core/Pegasus/PegasusLog.cs
-src/WayPoint.Core/Pegasus/PegasusLogFile.cs
 src/WayPoint.Core/Pegasus/PegasusNames.cs
-src/WayPoint.Core/Pegasus/PegasusReport.cs
 src/WayPoint.Core/Pegasus/PegasusRules.cs
 src/WayPoint.Core/Pegasus/PegasusShapes.cs
 src/WayPoint.Core/Pegasus/ReportKept.cs

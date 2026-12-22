@@ -1,4 +1,6 @@
 using WayPoint.Core.Pegasus;
+using WayPoint.Core.Plugins;
+using WayPoint.Core.Plugins.Contracts;
 using static WayPoint.Tests.Support;
 
 namespace WayPoint.Tests;
@@ -20,8 +22,7 @@ public sealed class PegasusScriptTests
         var replay = TimeSpan.Zero;
         var clock = new ManualClock();
         var script = new PegasusScript(Path_("handled"), () => replay, PegasusNames.Shipped, clock);
-        var log = (IPegasusLog)script;
-        var report = (IPegasusReport)script;
+        var log = new PegasusReader(script);
         Assert.True(PegasusShapes.NoticePage(Look(script)));
         Assert.Equal(PressResult.Pressed, Press(script, PegasusControl.Continue));
         clock.Advance(TimeSpan.FromSeconds(1));
@@ -29,15 +30,15 @@ public sealed class PegasusScriptTests
         replay = TimeSpan.FromSeconds(10);
         log.Read("f");
         replay = TimeSpan.FromSeconds(2840);
-        Assert.Contains(PegasusSign.Completed, log.Read("f").Signs);
+        Assert.Contains(TrackerSign.Completed, log.Read("f").Signs);
         Assert.True(PegasusShapes.CompletePage(Look(script)));
         Assert.Equal(PressResult.NotPressed, Press(script, PegasusControl.Submit));
         Assert.Equal(PressResult.Pressed, Press(script, PegasusControl.CompleteFlight));
         clock.Advance(TimeSpan.FromSeconds(1));
         Assert.True(PegasusShapes.SummaryPage(Look(script)));
         Assert.Equal(PressResult.Pressed, Press(script, PegasusControl.Submit));
-        Assert.Equal([PegasusSign.ReportSending], log.Read("f").Signs);
-        Assert.Equal(PegasusVerdict.SendUnproven, report.Read());
+        Assert.Equal([TrackerSign.ReportSending], log.Read("f").Signs);
+        Assert.Equal(PegasusVerdict.SendUnproven, PegasusOn.Verdict(script));
         clock.Advance(TimeSpan.FromSeconds(3));
         Assert.True(PegasusShapes.EmptyPage(Look(script)));
         Assert.Equal([PegasusControl.Continue, PegasusControl.CompleteFlight, PegasusControl.Submit], script.Presses);
@@ -47,12 +48,12 @@ public sealed class PegasusScriptTests
     public void The_fixture_readers_take_no_line_that_a_press_writes()
     {
         var now = TimeSpan.Zero;
-        var log = new FixturePegasusLog(Path_("handled"), () => now);
+        var log = new PegasusReader(new FixtureProgramLog(Path_("handled"), () => now));
         log.Read("f");
         now = TimeSpan.FromSeconds(5000);
-        Assert.DoesNotContain(PegasusSign.ReportSending, log.Read("f").Signs);
+        Assert.DoesNotContain(TrackerSign.ReportSending, log.Read("f").Signs);
         // The fixture has no tracking line any more (a press writes it), so the report is not told; above all it is not "sent".
-        Assert.NotEqual(PegasusVerdict.SendUnproven, new FixturePegasusReport(Path_("handled"), () => now).Read());
+        Assert.NotEqual(PegasusVerdict.SendUnproven, PegasusOn.Verdict(new FixtureProgramLog(Path_("handled"), () => now)));
     }
 
     public static TheoryData<string> Scripts => new(PegasusScript.Names.ToArray());

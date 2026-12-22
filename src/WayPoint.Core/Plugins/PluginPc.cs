@@ -1,3 +1,4 @@
+using System.Collections.Concurrent;
 using System.Text;
 using WayPoint.Core.Plugins.Contracts;
 
@@ -16,19 +17,27 @@ public sealed class PluginPc
     private readonly Func<PluginManifest, (string Root, string Folder)?> _reads;
 
     private readonly Func<DateTimeOffset>? _written;
+    private readonly Func<PluginManifest, IProgramLog?> _makeLog;
+    private readonly ConcurrentDictionary<string, IProgramLog?> _logs = new(StringComparer.Ordinal);
 
-    private PluginPc(Func<ProgramAccess, bool> found, Func<PluginManifest, bool?> runs, Func<PluginManifest, (string, string)?> reads, Func<DateTimeOffset>? written = null) =>
-        (_found, _runs, _reads, _written) = (found, runs, reads, written);
+    private PluginPc(Func<ProgramAccess, bool> found, Func<PluginManifest, bool?> runs, Func<PluginManifest, (string, string)?> reads, Func<PluginManifest, IProgramLog?> logs,
+        Func<DateTimeOffset>? written = null) => (_found, _runs, _reads, _makeLog, _written) = (found, runs, reads, logs, written);
 
     /// <param name="runs">Whether a process of this name runs; null for "can't tell".</param>
-    public static PluginPc Local(ProgramFinder finder, Func<string, bool?> runs) =>
-        new(finder.Found, p => runs(p.Program!.Process), p => p.Program is { } program ? finder.ReadPlace(program) : null);
+    /// <param name="log">Where it is said that a program's log could not be read.</param>
+    public static PluginPc Local(ProgramFinder finder, Func<string, bool?> runs, Action<string>? log = null) =>
+        new(finder.Found, p => runs(p.Program!.Process), p => p.Program is { } program ? finder.ReadPlace(program) : null,
+            p => new DailyLogFiles(p.Program!.DailyLog!, p.Program.Called ?? p.Name, () => finder.ReadFolder(p.Program), log ?? (_ => { })));
 
     /// <summary>Every program is there, and its files are in the folder with the plugin's id. Nothing is asked of this PC.</summary>
     /// <param name="runs">Whether this plugin's program runs; null for "can't tell".</param>
     /// <param name="written">When every file was written, in place of its own time.</param>
-    public static PluginPc Invented(string folder, Func<PluginManifest, bool?> runs, Func<DateTimeOffset>? written = null) =>
-        new(_ => true, runs, p => p.Program is { Reads.Count: > 0 } ? (folder, Path.Combine(folder, p.Id)) : null, written);
+    /// <param name="logs">What stands for a plugin's daily log; without it none can be read.</param>
+    public static PluginPc Invented(string folder, Func<PluginManifest, bool?> runs, Func<DateTimeOffset>? written = null, Func<PluginManifest, IProgramLog?>? logs = null) =>
+        new(_ => true, runs, p => p.Program is { Reads.Count: > 0 } ? (folder, Path.Combine(folder, p.Id)) : null, logs ?? (_ => null), written);
+
+    /// <summary>The daily log this plugin declares, the same object each time; null when it declares none.</summary>
+    public IProgramLog? LogOf(PluginManifest plugin) => plugin.Program?.DailyLog is null ? null : _logs.GetOrAdd(plugin.Id, _ => _makeLog(plugin));
 
     /// <summary>The service of this type for this plugin alone; null for one that is not from here. Each is an object of its own, so none leads to another.</summary>
     public IHostService? For(PluginManifest plugin, Type service) =>
@@ -68,6 +77,10 @@ public sealed class PluginPc
                 return No(e.GetType().Name);
             }
         }
+
+        /// <summary>On the thread of the plugin's own call, which the guard gives up when it takes too long.</summary>
+        public Task<Answer<bool>> LinesBackAsync(Func<string, bool> found, CancellationToken ct) =>
+            Task.FromResult(of.LogOf(plugin)?.Back(found, ct) is { } did ? Answer.Of(did) : Answer.CantTell<bool>("the log was not read"));
     }
 
     /// <summary>Whether anything below the root, on the way to the file or the file itself, stands for another place.</summary>

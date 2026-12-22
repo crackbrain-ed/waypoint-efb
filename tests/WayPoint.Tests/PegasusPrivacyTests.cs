@@ -4,7 +4,7 @@ using System.Text;
 using System.Text.Json;
 using System.Text.RegularExpressions;
 using WayPoint.App;
-using WayPoint.Core.Pegasus;
+using WayPoint.Core.Plugins;
 using static WayPoint.Tests.Support;
 
 namespace WayPoint.Tests;
@@ -29,7 +29,7 @@ public sealed class PegasusPrivacyTests
         var found = new StringBuilder();
         {
             var pumped = VamsysRunTests.AtTheStart();
-            await using var host = await Host.Start(pumped, folder: folder, pegasus: new PegasusLogFile(() => pegasus.Path, fileLog.Write), tee: fileLog.Write);
+            await using var host = await Host.Start(pumped, folder: folder, pegasus: new DailyLogFiles("pegasus", "Pegasus", () => pegasus.Path, fileLog.Write), tee: fileLog.Write);
             await VamsysRunTests.SetUp(host);
             var id = (await host.Ok("/api/flights", VamsysRunTests.Booking())).GetProperty("flight").GetProperty("id").GetString()!;
             await host.Until(Calls.ReadIdle);

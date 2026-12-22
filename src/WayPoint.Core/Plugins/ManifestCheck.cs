@@ -195,7 +195,9 @@ public static partial class ManifestCheck
             && (p.Via is null || IsLine(p.Via, LongestLabel)) && (!p.IconIsFile || recorded)
             && p.Files is { Count: <= MostFolders } files && files.All(f => IsFolder(f, recorded))
             && p.Reads is { Count: <= MostFolders } reads && reads.All(f => IsFolder(f, recorded))
-            && (reads.Count == 0 ? !p.ReadsAsItStands && !p.ReadsLatin1 : manifest.Capabilities.Contains(Capability.FilesRead));
+            && (reads.Count == 0 ? !p.ReadsAsItStands && !p.ReadsLatin1 && p.DailyLog is null : manifest.Capabilities.Contains(Capability.FilesRead))
+            && (p.DailyLog is null || PartShape().IsMatch(p.DailyLog))
+            && (p.Start is null || manifest.Capabilities.Contains(Capability.ProgramStart)) && (p.Close is null || manifest.Capabilities.Contains(Capability.ProgramClose));
     }
 
     /// <summary>Every site has a gap, and its limits are such that they can be kept.</summary>

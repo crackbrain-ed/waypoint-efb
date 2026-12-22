@@ -12,6 +12,22 @@ public static class ClosingRules
     /// <summary>How long an asked tool is waited for.</summary>
     public static readonly TimeSpan AnswerWait = TimeSpan.FromSeconds(15);
 
-    /// <summary>How often the sim is looked for while it runs, and Pegasus's log while it is waited for.</summary>
+    /// <summary>How often the sim is looked for while it runs, and whether a program may go while it is waited for.</summary>
     public static readonly TimeSpan RunningEvery = TimeSpan.FromSeconds(5);
+
+    /// <summary>How long one look waits for what the programs' plugins say. With the second between two looks it is no more than <see cref="MaxStep"/>, so no countdown gets longer.</summary>
+    public static readonly TimeSpan GuardWait = TimeSpan.FromSeconds(1);
+
+    /// <summary>Why a program may not be asked to close yet: the words the page has a sentence for.</summary>
+    private static readonly string[] Reasons = ["notReported", "reportUnproven"];
+
+    /// <summary>What stands for the answer of a plugin that was asked and gave none.</summary>
+    public static readonly Plugins.Contracts.ClosingWait NoAnswer = new("");
+
+    /// <summary>
+    /// Why the program stays open on this answer of its plugin, or null when it may close. Without an answer, and with a reason
+    /// nobody knows, it can't be told, and the program stays.
+    /// </summary>
+    public static string? Because(string program, Plugins.Contracts.ClosingWait? said) =>
+        said is { Because: null } ? null : said is { Because: { } why } && Reasons.Contains(why) ? why : $"{program}CantTell";
 }
