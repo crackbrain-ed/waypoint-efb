@@ -227,29 +227,107 @@ internal sealed class QuietSource : ISimSource
 
 /// <summary>The example flight, held back until released. Until then the time is its first moment.</summary>
 /// <param name="real">What the replay's seconds are counted on; the PC's clock without one.</param>
-internal sealed class GatedSource(double speed, FixtureFlight? flight = null, TimeProvider? real = null) : ISimSource
+/// <param name="from">Where in the flight it begins, in seconds of its clock.</param>
+/// <param name="stands">
+/// Where the flight stands until <see cref="GoOn"/>, in seconds of its clock, one after the other. For what is only there for a
+/// while: placed before its end, a test sees it however slow the PC is. The time stands with it, so no sample is missed, nothing is
+/// silent and nothing jumps. The worker's own rounds go on: a stand is to come longer after the thing begins than the pace between
+/// two reads, so that what was not read by then is due.
+/// </param>
+internal sealed class GatedSource(double speed, FixtureFlight? flight = null, TimeProvider? real = null, double from = 0, double[]? stands = null) : ISimSource
 {
-    private sealed class Held(Func<ReplaySimSource?> source) : TimeProvider
+    private sealed class Held(Func<ReplaySimSource?> source, DateTimeOffset first) : TimeProvider
     {
-        public override DateTimeOffset GetUtcNow() => source()?.Clock.GetUtcNow() ?? Support.T0;
+        public override DateTimeOffset GetUtcNow() => source()?.Clock.GetUtcNow() ?? first;
     }
 
     private readonly TaskCompletionSource _released = new(TaskCreationOptions.RunContinuationsAsynchronously);
+    private readonly StandingClock _time = new(real ?? TimeProvider.System, (stands ?? []).Select(s => TimeSpan.FromSeconds((s - from) / speed)));
     private ReplaySimSource? _replay;
     private TimeProvider? _clock;
 
     public SimSourceKind Kind => SimSourceKind.Replay;
-    public TimeProvider Clock => _clock ??= new Held(() => Volatile.Read(ref _replay));
+    public TimeProvider Clock => _clock ??= new Held(() => Volatile.Read(ref _replay), Support.At(from));
     public void Release() => _released.TrySetResult();
+    /// <summary>Past the next stand, also when the flight has not come to it yet.</summary>
+    public void GoOn() => _time.GoOn();
 
     public async Task RunAsync(ChannelWriter<SimSignal> sink, CancellationToken ct)
     {
         await _released.Task.WaitAsync(ct);
         // Built now, so its clock starts now.
-        var replay = new ReplaySimSource(flight ?? Support.Example(), speed, TimeSpan.Zero, real);
+        var replay = new ReplaySimSource(flight ?? Support.Example(), speed, TimeSpan.FromSeconds(from), _time);
         Volatile.Write(ref _replay, replay);
         await replay.RunAsync(sink, ct);
     }
+}
+
+/// <summary>
+/// Another clock that begins as it is first read and stands at set moments until told to go on, from where it stood. A wait for a
+/// moment past the stand does not end before that: a replay counts its waits ahead, and would play on while its time stands.
+/// </summary>
+/// <param name="stands">As time passed since the first reading.</param>
+internal sealed class StandingClock(TimeProvider real, IEnumerable<TimeSpan> stands) : TimeProvider
+{
+    private readonly object _gate = new();
+    private readonly Queue<TimeSpan> _stands = new(stands);
+    private readonly List<Wait> _waiting = [];
+    private long? _began;
+    private TimeSpan _stood;
+
+    private TimeSpan Unheld => real.GetElapsedTime(_began ??= real.GetTimestamp()) - _stood;
+    private TimeSpan Passed => Unheld is var passed && _stands.TryPeek(out var stand) && passed > stand ? stand : passed;
+
+    public override DateTimeOffset GetUtcNow() { lock (_gate) return DateTimeOffset.UnixEpoch + Passed; }
+
+    public void GoOn()
+    {
+        lock (_gate)
+        {
+            if (!_stands.TryPeek(out var stand)) throw new InvalidOperationException("There is no stand left to go on from.");
+            if (Unheld > stand) _stood += Unheld - stand;
+            _stands.Dequeue();
+            Wait[] waits = [.. _waiting];
+            _waiting.Clear();
+            foreach (var wait in waits) wait.Begin();
+        }
+    }
+
+    public override ITimer CreateTimer(TimerCallback callback, object? state, TimeSpan dueTime, TimeSpan period)
+    {
+        if (dueTime < TimeSpan.Zero || period != Timeout.InfiniteTimeSpan) throw new NotSupportedException("Only single waits, as a replay's.");
+        lock (_gate)
+        {
+            var wait = new Wait(this, callback, state, Passed + dueTime);
+            wait.Begin();
+            return wait;
+        }
+    }
+
+    private sealed class Wait(StandingClock clock, TimerCallback callback, object? state, TimeSpan due) : ITimer
+    {
+        private ITimer? _timer;
+
+        /// <summary>Called in the clock's gate.</summary>
+        public void Begin()
+        {
+            if (clock._stands.TryPeek(out var stand) && due > stand) clock._waiting.Add(this);
+            else _timer = clock.Real.CreateTimer(callback, state, due > clock.Passed ? due - clock.Passed : TimeSpan.Zero, Timeout.InfiniteTimeSpan);
+        }
+
+        public bool Change(TimeSpan dueTime, TimeSpan period) => throw new NotSupportedException();
+        public void Dispose()
+        {
+            lock (clock._gate)
+            {
+                clock._waiting.Remove(this);
+                _timer?.Dispose();
+            }
+        }
+        public ValueTask DisposeAsync() { Dispose(); return ValueTask.CompletedTask; }
+    }
+
+    private TimeProvider Real => real;
 }
 
 internal static class Pumped

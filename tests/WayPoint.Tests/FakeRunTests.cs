@@ -45,6 +45,19 @@ internal static class Calls
         throw new TimeoutException((await host.State()).ToString());
     }
 
+    /// <summary>
+    /// Waits for what is only there for a while in the flight: it stands at its next stand at the latest and goes on only once this
+    /// was seen. What never comes fails here, and the flight does not go on.
+    /// </summary>
+    public static async Task<JsonElement> SeenBeforeGoingOn(this Host host, GatedSource source, string what, Func<JsonElement, bool> done, int seconds = 90)
+    {
+        JsonElement state;
+        try { state = await host.Until(done, seconds); }
+        catch (TimeoutException e) { throw new TimeoutException($"Not seen within {seconds} s, with the flight at {source.Clock.GetUtcNow():HH:mm:ss}: {what}. {e.Message}", e); }
+        source.GoOn();
+        return state;
+    }
+
     public static string Code(this JsonElement body) => body.GetProperty("error").GetProperty("code").GetString()!;
 
     public static string Ask(this JsonElement flight, string id) => flight.GetProperty("asks").EnumerateArray()
