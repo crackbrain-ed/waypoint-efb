@@ -85,6 +85,19 @@ public sealed class ManifestTests
         ];
         foreach (var bad in new[] { installed with { Capabilities = [Capability.FilesRead] }, installed with { Capabilities = [Capability.InstallRead] } }.Concat(programs.Select(p => installed with { Program = p })))
             all.Add("it declares a program that is not valid", bad);
+        var companion = installed with { Capabilities = [.. installed.Capabilities, Capability.PipeOwn, Capability.PluginFile], Pipe = new("wayPoint-example-1", 800), File = new("WayPoint.Example.dll", "example-plugin", "Plugins") };
+        Assert.Null(ManifestCheck.Refuse(companion));
+        foreach (var bad in new OwnPipe[] { new("example", 800), new("wayPoint-", 800), new("wayPoint-Example", 800), new(@"wayPoint-a\b", 800), new("wayPoint-a\n", 800), new(null!, 800), new("wayPoint-example", 0), new("wayPoint-example", 5000) })
+            all.Add("it declares a pipe that is not valid", companion with { Pipe = bad });
+        all.Add("it declares a pipe that is not valid", companion with { Capabilities = [.. companion.Capabilities.Remove(Capability.PipeOwn)] });
+        foreach (var bad in new OwnFile[]
+        {
+            new("Example.dll", "example-plugin", "Plugins"), new("WayPoint.Example.exe", "example-plugin", "Plugins"), new(@"..\WayPoint.Example.dll", "example-plugin", "Plugins"), new(null!, "example-plugin", "Plugins"),
+            new("WayPoint.Example.dll", "..", "Plugins"), new("WayPoint.Example.dll", @"a\b", "Plugins"), new("WayPoint.Example.dll", "example-plugin", ".."), new("WayPoint.Example.dll", "example-plugin", @"C:\"),
+            new("WayPoint.Example.dll", "example-plugin", @"\\server"), new("WayPoint.Example.dll", "example-plugin", null!),
+        }) all.Add("it declares a file beside its program that is not valid", companion with { File = bad });
+        all.Add("it declares a file beside its program that is not valid", companion with { Capabilities = [.. companion.Capabilities.Remove(Capability.PluginFile)] });
+        all.Add("it declares a file beside its program that is not valid", Good with { Capabilities = [Capability.PluginFile], File = companion.File });
         all.Add("it claims something twice", Good with { Claims = [new(ClaimKind.Process, "Example"), new(ClaimKind.Process, "example")] });
         return all;
     }
@@ -200,7 +213,10 @@ public sealed class ManifestTests
         Assert.Contains(typeof(PluginManifest), given);
         Assert.Empty(given.SelectMany(Changing));
         // Nor can a plugin give a record of its own making in place of one of these.
-        Assert.All(given.Where(t => t.IsClass), t => Assert.True(t.IsSealed, t.Name));
+        Assert.All(given.Where(t => t.IsClass), t => Assert.True(t.IsSealed || IsClosed(t), t.Name));
+        // One of a few kinds, each of them its own, sealed and inside it.
+        static bool IsClosed(Type t) => t.IsAbstract && typeof(IPlugin).Assembly.GetTypes().Where(c => c != t && c.IsAssignableTo(t)).All(c => c.IsSealed && c.DeclaringType == t) && t.GetConstructors(System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.NonPublic)
+            .All(c => c.IsPrivate || c.GetParameters() is [var copied] && copied.ParameterType == t);
         Assert.Equal(["Loose.List", "Loose.Own", "Loose.Array", "Loose.Map", "Loose.Link", "Loose.Field", "Loose.Kept"], Changing(typeof(Loose)));
     }
 }

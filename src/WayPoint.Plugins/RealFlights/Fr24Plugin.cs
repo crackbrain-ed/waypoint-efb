@@ -10,6 +10,7 @@ namespace WayPoint.Plugins.RealFlights;
 /// </summary>
 public sealed class Fr24Plugin : IPlugin, IFindsFlights
 {
+    private const string Host = "fr24api.flightradar24.com";
     private const string KeyOnThePc = "The Flightradar24 key is changed on the PC.";
 
     internal static PluginManifest Declared { get; } = new("fr24", "Flightradar24", PluginKind.Network, "1.0.13", PluginManifest.CurrentContract, "plane", "azure",
@@ -20,8 +21,10 @@ public sealed class Fr24Plugin : IPlugin, IFindsFlights
         Sites =
         [
             new("Flightradar24", "Flightradar24", TimeSpan.FromSeconds(1), 600, 4000, "asked Flightradar24", "ask")
-                { Hosts = ["fr24api.flightradar24.com"], LongestAnswer = 8 * 1024 * 1024 },
+                { Hosts = [Host], LongestAnswer = 8 * 1024 * 1024 },
         ],
+        // Where the pilot finds the key.
+        LinkHosts = [Host],
         // "Should not be stored for more than 30 days from the date it was first received" (integrations.md, "Storage"). Of its
         // answer a look-up keeps the number, the type and the day.
         Keeps = new(30) { Cleared = ["number", "type", "day"] },

@@ -185,7 +185,7 @@ public sealed partial class PlanFlowTests
     public void Disconnect_is_asked_after_ten_minutes_parked_still_connected_and_closed_by_leaving()
     {
         // No plan is needed: ask 8 is judged apart.
-        var flow = new PlanFlow(Id, OnVatsim, All);
+        var flow = new PlanFlow(Id, OnVatsim, All, plugins: BuiltIns());
         flow.Parked(At(1000), true, At(1599));
         Assert.Null(flow.StateOf(AskId.Disconnect));
         flow.Parked(At(1000), false, At(1600));
@@ -204,6 +204,31 @@ public sealed partial class PlanFlowTests
         var offline = new PlanFlow(Id, Typed, All);
         offline.Parked(At(0), true, At(900));
         Assert.Null(offline.StateOf(AskId.Disconnect));
+    }
+
+    [Fact]
+    public void An_older_flight_reads_as_it_was_written_also_without_the_networks_plugin()
+    {
+        PlanFlow Parked(WayPoint.Core.Plugins.PluginRegistry? plugins)
+        {
+            var flow = new PlanFlow(Id, OnVatsim, All, plugins: plugins);
+            flow.Parked(At(1000), true, At(1600));
+            flow.Network(null, false, null, At(1620));
+            return flow;
+        }
+        var written = Parked(BuiltIns());
+        var rows = written.Rewrite().Select((e, i) => new EventRow(i, e.At, e.Kind, e.Detail, 0)).ToList();
+        Assert.Contains(rows, r => r.Detail!.Contains("Off VATSIM"));
+        var again = new PlanFlow(Id, OnVatsim, All);
+        again.Restore(written.Record, rows);
+        // Parked and off the network, as at each feed after it.
+        again.Parked(At(1000), true, At(1700));
+        again.Network(null, false, null, At(1720));
+        Assert.Equal("Off VATSIM", again.Asks().Single(a => a.Id == "disconnect").Fact);
+        // A network that can't be named gets no name of its own in the file.
+        var without = Parked(null);
+        Assert.Equal(("seen", null), (without.StateOf(AskId.Disconnect)!, without.Asks().Single(a => a.Id == "disconnect").Fact));
+        Assert.DoesNotContain(without.Rewrite(), e => e.Detail?.Contains("your network") == true);
     }
 
     [Fact]

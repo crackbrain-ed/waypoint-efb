@@ -29,7 +29,7 @@ public sealed record AppOptions
     public string Pegasus { get; init; } = "example";
     /// <summary>Which invented VATSIM history is served, on the fake source only.</summary>
     public string VatsimHistory { get; init; } = "normal";
-    /// <summary>So many seconds after it first connected, the scripted vPilot drops the connection; 0 for never. On the fake source only.</summary>
+    /// <summary>So many seconds after it first connected, the scripted client drops the connection; 0 for never. On the fake source only.</summary>
     public double VPilotDrop { get; init; }
     /// <summary>What VATSIM shows of the plan once connected again after that drop, on the fake source only.</summary>
     public string DropPlan { get; init; } = "kept";
@@ -37,7 +37,7 @@ public sealed record AppOptions
     /// <summary>How many earlier example flights to write into the replay's store, on the fake source only.</summary>
     public int History { get; init; }
 
-    /// <summary>VPilot:PassSelcal: connect with the SELCAL code of the plan. Off until vPilot's form for it is proven.</summary>
+    /// <summary>VPilot:PassSelcal: connect with the SELCAL code of the plan. Off until the client's form for it is proven.</summary>
     public bool PassSelcal { get; init; }
 
     /// <summary>--reset: Reset settings before starting, for a start that breaks. The logbook stays.</summary>

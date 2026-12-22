@@ -18,8 +18,27 @@ public sealed partial class PlanSessionTests : IDisposable
 
     public PlanSessionTests()
     {
+        _store = QuickStore.Open(_folder.Db);
+        _session = New(_store);
+    }
+
+    private bool _asTheProgram;
+
+    /// <summary>First in every test that opens the file again: what is found then has to be written as the program writes it.</summary>
+    private void OnTheProgramsFile()
+    {
+        _store.Dispose();
         _store = FlightStore.Open(_folder.Db);
         _session = New(_store);
+        _asTheProgram = true;
+    }
+
+    /// <summary>The file is opened again; the session stays as it is.</summary>
+    private void ReopenFile()
+    {
+        Assert.True(_asTheProgram, $"A test that opens the file again starts with {nameof(OnTheProgramsFile)}.");
+        _store.Dispose();
+        _store = FlightStore.Open(_folder.Db);
     }
 
     public void Dispose()
@@ -28,13 +47,14 @@ public sealed partial class PlanSessionTests : IDisposable
         _folder.Dispose();
     }
 
-    private FlightSession New(IFlightStore store, Action<string>? log = null) =>
-        new(new FlightRecorder(store), new StageRules(), new SessionRules(), SimSourceKind.Real, () => _setup, log);
+    private static readonly WayPoint.Core.Plugins.PluginRegistry BuiltIn = BuiltIns();
+
+    private FlightSession New(IFlightStore store, Action<string>? log = null, WayPoint.Core.Plugins.PluginRegistry? plugins = null) =>
+        new(new FlightRecorder(store), new StageRules(), new SessionRules(), SimSourceKind.Real, () => _setup, log, plugins: plugins ?? BuiltIn);
 
     private void Reopen()
     {
-        _store.Dispose();
-        _store = FlightStore.Open(_folder.Db);
+        ReopenFile();
         _session = New(_store);
     }
 
@@ -80,6 +100,7 @@ public sealed partial class PlanSessionTests : IDisposable
     [Fact]
     public void Alerts_are_gone_with_the_flight_and_after_a_restart()
     {
+        OnTheProgramsFile();
         void Raise() => _session.Alerts.Raise(new("off", WayPoint.Core.Notifications.ToastKind.OffVatsim, "Title", "Body", At(0)));
         _session.Start(Offline, At(0));
         Assert.Null(Flight().Alerts);
@@ -109,8 +130,7 @@ public sealed partial class PlanSessionTests : IDisposable
     private void AssertKept(string id)
     {
         // The file alone is reopened: a new session would discard the unmoved flight.
-        _store.Dispose();
-        _store = FlightStore.Open(_folder.Db);
+        ReopenFile();
         Assert.Equal("900000002", _store.LoadPlan(id)!.RequestId);
         var kinds = _store.LoadEvents(id).Select(e => e.Kind).ToList();
         Assert.Contains(EventKind.PlanPicked, kinds);
@@ -120,6 +140,7 @@ public sealed partial class PlanSessionTests : IDisposable
     [Fact]
     public void The_plan_and_asks_survive_a_flight_load_before_moving()
     {
+        OnTheProgramsFile();
         Connect(0);
         var id = Picked();
         _session.Handle(new SimFlightLoaded(At(5), false, false));
@@ -145,6 +166,7 @@ public sealed partial class PlanSessionTests : IDisposable
     [Fact]
     public void A_failed_write_after_the_load_keeps_the_plan_for_the_next_one()
     {
+        OnTheProgramsFile();
         var store = new FailsOnce(_store);
         _session = New(store);
         Connect(0);
@@ -158,6 +180,7 @@ public sealed partial class PlanSessionTests : IDisposable
     [Fact]
     public void An_unmoved_flight_with_a_plan_is_discarded_on_restart()
     {
+        OnTheProgramsFile();
         var id = Picked();
         Reopen();
         Assert.Null(At_(10).Flight);
@@ -167,6 +190,7 @@ public sealed partial class PlanSessionTests : IDisposable
     [Fact]
     public void A_moved_flight_reloads_its_plan_and_asks_on_restart()
     {
+        OnTheProgramsFile();
         Connect(0);
         var id = Picked();
         Run(2, 5, _ => Ground());
@@ -249,6 +273,7 @@ public sealed partial class PlanSessionTests : IDisposable
     [Fact]
     public void After_a_restart_a_SimBrief_flight_asks_by_id()
     {
+        OnTheProgramsFile();
         Connect(0);
         var id = Picked();
         Run(2, 5, _ => Ground());

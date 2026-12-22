@@ -1,3 +1,5 @@
+using System.Security.Cryptography;
+using System.Text;
 using WayPoint.Core.Pegasus;
 using WayPoint.Core.Plans;
 using WayPoint.Core.Setup;
@@ -23,10 +25,10 @@ public sealed record StartingTick(string Id, bool Start);
 /// <param name="Asks">The steps whose control has no proven name, which stay asks.</param>
 public sealed record PegasusSetup(bool On, bool Submit, IReadOnlyList<string> Asks);
 
-/// <param name="On">"Connect vPilot for me".</param>
+/// <param name="On">"Connect for me".</param>
 /// <param name="State">ready, nextStart, waits, leftOut, notFound, foreign or failed: where the plugin stands.</param>
-/// <param name="Older">vPilot still runs the plugin of an earlier wayPoint, which passes no messages on.</param>
-public sealed record VPilotSetup(bool On, string State,
+/// <param name="Older">The client still runs the plugin of an earlier wayPoint, which passes no messages on.</param>
+public sealed record ClientSetup(bool On, string State,
     [property: System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)] bool Older = false);
 
 /// <summary>The settings "Keep wayPoint on top" and "Keep the PC awake during a flight".</summary>
@@ -67,7 +69,7 @@ public sealed record SetupView : WayPoint.Core.Session.SetupBrief
     public required ClosingSetup Closing { get; init; }
     public required StartingSetup Starting { get; init; }
     public required PegasusSetup Pegasus { get; init; }
-    public required VPilotSetup VPilot { get; init; }
+    public required ClientSetup VPilot { get; init; }
     public required WindowSetup Window { get; init; }
     public required WallpaperSetup Wallpaper { get; init; }
     public required NotificationSetup Notifications { get; init; }
@@ -131,8 +133,8 @@ public sealed class SetupService
     /// <summary>Set once the real-world service exists (it needs the settings first): the account as last read, never blocking.</summary>
     public Func<RealAccountView>? RealWorld { get; set; }
 
-    /// <summary>Where wayPoint's vPilot plugin stands, as last looked. A run that installs nothing says ready.</summary>
-    public PluginState Plugin { get; set; }
+    /// <summary>Where wayPoint's companion of the client stands, as last looked. A run that installs nothing says ready.</summary>
+    public CompanionState Plugin { get; set; }
 
     /// <summary>The protocol of the plugin attached now.</summary>
     public Func<int> PluginSpeaks { get; set; } = () => 0;
@@ -179,13 +181,13 @@ public sealed class SetupService
     }
 
     /// <summary>
-    /// vPilot and Pegasus have no tick of their own: tools chosen before wayPoint looked for them would leave them out for good.
+    /// The client and Pegasus have no tick of their own: tools chosen before wayPoint looked for them would leave them out for good.
     /// </summary>
     private SetupSettings WithNewTools(SetupSettings s)
     {
         if (s.Tools.Count == 0) return s;
         var tools = new Dictionary<string, bool>(s.Tools);
-        foreach (var tool in new[] { Tools.VPilot, Tools.Pegasus })
+        foreach (var tool in Programs.Clients.Append(Tools.Pegasus))
             if (!tools.ContainsKey(tool) && Found.GetValueOrDefault(tool)) tools[tool] = true;
         return tools.Count == s.Tools.Count ? s : s with { Tools = tools };
     }
@@ -455,6 +457,22 @@ public sealed class SetupService
 
     /// <summary>A copy of the flight file after every completed flight.</summary>
     public Task<SetupResult> BackUpAsync(bool on) => FromCore(s => s with { BackUp = on });
+
+    /// <summary>The pilot's press on the card "In the sim's tablet"; null once a Remove is done.</summary>
+    internal Task<SetupResult> SimTabletAsync(bool? on) => FromCore(s => OfThisPc(s) with { SimTablet = on });
+    /// <summary>From Windows' folder window only, never from a page.</summary>
+    internal Task<SetupResult> CommunityFolderAsync(string folder) => FromCore(s => OfThisPc(s) with { CommunityFolder = folder });
+
+    /// <summary>The pilot's press on this PC. One that came with another PC's settings is none: nothing is written without a press here.</summary>
+    internal bool? SimTablet => OfThisPc(Settings).SimTablet;
+    internal string? CommunityFolder => OfThisPc(Settings).CommunityFolder;
+
+    /// <summary>Tells one PC from another without naming it.</summary>
+    internal static string PcMark(string name) => Convert.ToHexStringLower(SHA256.HashData(Encoding.UTF8.GetBytes("wayPoint " + name.ToUpperInvariant())))[..16];
+    private static readonly string ThisPc = PcMark(Environment.MachineName);
+
+    private static SetupSettings OfThisPc(SetupSettings s) =>
+        s.SimTabletPc == ThisPc ? s : s with { SimTablet = null, CommunityFolder = null, SimTabletPc = ThisPc };
 
     /// <summary>The briefing as lines or as figures, for every device and every later flight.</summary>
     public Task<SetupResult> BriefingAsync(bool figures, string? shown) => FromPage(shown, s => s with { BriefFigures = figures });

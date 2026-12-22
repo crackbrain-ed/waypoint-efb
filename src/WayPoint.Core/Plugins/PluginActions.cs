@@ -12,6 +12,8 @@ public enum RoleChoice
     NotItsRole,
     /// <summary>The flight has one for this role already.</summary>
     Taken,
+    /// <summary>A client that serves another network than the flight's, or that the flight's network does not name.</summary>
+    NotItsNetwork,
 }
 
 /// <summary>Which plugin fills each role on one flight: at most one each, also when two are chosen at once from different threads.</summary>
@@ -23,6 +25,8 @@ public sealed class FlightRoles(PluginRegistry plugins)
     {
         if (plugins.Find(pluginId) is not { Failed: null, Plugin: { } plugin } entry) return RoleChoice.NoSuchPlugin;
         if (plugin is not T) return RoleChoice.NotItsRole;
+        if (typeof(T) == typeof(INetworkClient) && !(Of(typeof(IFlyingNetwork)) is { } network && plugins.Pairs.Any(p => p.Network.Plugin == network && p.Client.Plugin == entry)))
+            return RoleChoice.NotItsNetwork;
         return _chosen.TryAdd(typeof(T), entry) ? RoleChoice.Chosen : RoleChoice.Taken;
     }
 
@@ -45,6 +49,7 @@ public sealed class PluginActions(Func<string, bool> allowed)
         [typeof(IBooksFlights)] = (Capability.Book, typeof(IAirline)), [typeof(IJumpseats)] = (Capability.Jumpseat, typeof(IAirline)),
         [typeof(ISendsPlans)] = (Capability.File, typeof(IAirline)), [typeof(IFilesPlans)] = (Capability.File, typeof(IFlyingNetwork)),
         [typeof(IMakesPlans)] = (Capability.MakePlan, typeof(IPlanSource)),
+        [typeof(IConnects)] = (Capability.Connect, typeof(INetworkClient)), [typeof(IDisconnects)] = (Capability.Disconnect, typeof(INetworkClient)),
     };
 
     /// <summary>Calls it once. Without an answer the pilot is asked; it is never tried again by itself.</summary>

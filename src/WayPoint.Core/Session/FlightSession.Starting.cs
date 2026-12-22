@@ -330,4 +330,29 @@ public sealed partial class FlightSession
         if (known != false && state == "wasRunning") return state;
         return known switch { true => "running", false => "notRunning", _ => "cantTell" };
     }
+
+    /// <summary>
+    /// The pilot took these ticks away. During a flight that ends what the client's or Pegasus's step was doing, as the pilot's Stop
+    /// does, and the steps are the pilot's for the rest of the flight: also after a restart, and with the tick back. Outside a
+    /// flight it changes nothing here. Nothing is started or closed.
+    /// </summary>
+    public void TicksTaken(IReadOnlyList<string> tools, DateTimeOffset now)
+    {
+        Plan?.TicksTaken(tools);
+        if (_flight is not { Start: not null, Status: not FlightStatus.Incomplete } flight || flight.Id == _doneId) return;
+        var taken = tools.Where(t => t == Tools.Pegasus || Clients.Contains(t)).Except(flight.State.TakenOff ?? []).ToList();
+        if (taken.Count == 0) return;
+        flight.State.TakenOff = [.. flight.State.TakenOff ?? [], .. taken];
+        var plan = Plan?.FlightId == flight.Id ? Plan : null;
+        if (tools.Any(Clients.Contains) && _client is { } client && client.FlightId == flight.Id && client.GiveUp() is { } connect)
+        {
+            MarkClientUsed(flight, connect, now);
+            plan?.RaiseClient(connect, now);
+        }
+        if (plan is not null) plan.Client = ClientSaid(flight.Id);
+        if (tools.Contains(Tools.Pegasus) && _handling is { } pegasus && pegasus.FlightId == flight.Id) pegasus.GiveUp();
+        // As for the pilot's Stop: a save that fails is no reason to forget it. It stays marked, and is saved when it can be.
+        _recorder.Touch();
+        _recorder.Flush(now);
+    }
 }

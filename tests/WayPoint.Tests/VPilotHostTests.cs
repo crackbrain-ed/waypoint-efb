@@ -6,7 +6,7 @@ using WayPoint.Core.Lock;
 using WayPoint.Core.Network;
 using WayPoint.Core.Session;
 using WayPoint.Core.Sim;
-using WayPoint.Core.VPilot;
+using WayPoint.Core.NetworkClient;
 using static WayPoint.Tests.Support;
 
 namespace WayPoint.Tests;
@@ -63,10 +63,7 @@ public sealed class VPilotHostTests
             Sink.TryWrite(signal);
             if (signal is not SimSampled) return;
             // The sample has to be in before anything else is asked of the worker.
-            var state = await Host.State();
-            for (var tries = 0; !(state.GetProperty("sim").GetProperty("lastSampleAt") is { ValueKind: JsonValueKind.String } at
-                && at.GetDateTimeOffset() >= signal.At); state = await Host.State())
-                Assert.True(++tries < 5000, "the sample never arrived");
+            await Host.SampleIn(signal.At);
         }
 
         /// <summary>The fixture's signals up to this time into the flight.</summary>
@@ -138,7 +135,7 @@ public sealed class VPilotHostTests
 
         public async Task Counting(string ask) => await Until(async () => await Round(ask) is not null);
 
-        public VPilotRecordView Used() => new(Host.Command((s, _) => s.VPilotRecordOf).GetAwaiter().GetResult());
+        public VPilotRecordView Used() => new(Host.Command((s, _) => s.ClientRecordOf).GetAwaiter().GetResult());
 
         public ValueTask DisposeAsync() => Host.DisposeAsync();
     }
@@ -308,7 +305,7 @@ public sealed class VPilotHostTests
         Assert.True(await briefing());
     }
 
-    internal sealed record VPilotRecordView(WayPoint.Core.Recording.VPilotRecord? Record)
+    internal sealed record VPilotRecordView(WayPoint.Core.Recording.ClientRecord? Record)
     {
         public bool Connect => Record?.ConnectUsedAt is not null;
     }
@@ -483,7 +480,7 @@ public sealed class VPilotHostTests
     public async Task A_stop_that_cannot_be_saved_is_still_marked_to_be_saved_later()
     {
         Failing? failing = null;
-        await using var run = await Run.Start(store: f => failing = new Failing(WayPoint.Core.Recording.FlightStore.Open(f.Db)));
+        await using var run = await Run.Start(store: f => failing = new Failing(QuickStore.Open(f.Db)));
         await run.Filed();
         failing!.Fail = true;
         // The first stop's save fails, so the recorder knows of it when the second is pressed.
@@ -577,7 +574,7 @@ public sealed class VPilotHostTests
     public async Task Fly_on_sends_no_disconnect_it_cannot_save()
     {
         Failing? failing = null;
-        await using var run = await Landed(store: f => failing = new Failing(WayPoint.Core.Recording.FlightStore.Open(f.Db)));
+        await using var run = await Landed(store: f => failing = new Failing(QuickStore.Open(f.Db)));
         failing!.Fail = true;
         await run.Host.Ok($"/api/flights/{run.Id}/next", new { disconnect = true });
         await run.Turns(8);

@@ -81,13 +81,13 @@ public sealed record AskView(
     /// <summary>On the booking ask: an older plan the pilot may take with "Use this plan". It never counts by itself.</summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public OfferedPlan? Offers { get; init; }
-    /// <summary>wayPoint is about to connect or disconnect vPilot: the ask has one button, Stop.</summary>
+    /// <summary>wayPoint is about to connect or disconnect the client: the ask has one button, Stop.</summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public AskCountdown? Countdown { get; init; }
     /// <summary>On the connect ask, only while another pilot is online with the callsign: whether "Connect anyway" may be pressed.</summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public bool? Anyway { get; init; }
-    /// <summary>The line is wayPoint's own about vPilot, shown in place of the page's. Left out when false.</summary>
+    /// <summary>The line is wayPoint's own about the client, shown in place of the page's. Left out when false.</summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
     public bool Said { get; init; }
     /// <summary>"Start the rest" covers this start ask, which stands behind it. Left out when false.</summary>
@@ -104,7 +104,11 @@ public sealed record AskDifference(string Said, string Then, AskDifferenceSide H
 /// <param name="Value">Null or empty: the field is empty there.</param>
 public sealed record AskDifferenceSide(string Name, string? Value);
 
-public sealed record AskCountdown(int Round, int SecondsLeft);
+public sealed record AskCountdown(int Round, int SecondsLeft)
+{
+    /// <summary>For a notification's words; the page has them in the ask.</summary>
+    [JsonIgnore] public NetworkClient.ClientNames Names { get; init; } = NetworkClient.ClientNames.Unknown;
+}
 
 /// <param name="State">waiting, matches, differs or cantTell.</param>
 /// <param name="DistanceNm">From the plan's origin, when the aircraft is elsewhere.</param>

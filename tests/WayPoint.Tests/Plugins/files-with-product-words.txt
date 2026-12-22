@@ -1,9 +1,11 @@
 # The files of the program that name a product today. A task that moves a product takes its files off; no line is added.
+# Two came with the tablet, from dev: PcLinks.cs, the pages it may open in the PC's browser, by name, with their addresses; OpenRoutes.cs, which looks up what such a name leads to.
 src/WayPoint.App/AppOptions.cs
 src/WayPoint.App/EventsService.cs
 src/WayPoint.App/FakeBookingPages.cs
 src/WayPoint.App/FakeFilingPage.cs
 src/WayPoint.App/HistoryService.cs
+src/WayPoint.App/OpenRoutes.cs
 src/WayPoint.App/Program.cs
 src/WayPoint.App/SavedSettings.cs
 src/WayPoint.App/Services.cs
@@ -14,14 +16,11 @@ src/WayPoint.App/SessionWorker.Lists.cs
 src/WayPoint.App/SessionWorker.Offer.cs
 src/WayPoint.App/SessionWorker.Pegasus.cs
 src/WayPoint.App/SessionWorker.Sessions.cs
-src/WayPoint.App/SessionWorker.VPilot.cs
 src/WayPoint.App/SessionWorker.Window.cs
 src/WayPoint.App/SessionWorker.cs
 src/WayPoint.App/SetupService.cs
 src/WayPoint.App/ShellUrlOpener.cs
 src/WayPoint.App/ToolProcess.cs
-src/WayPoint.App/VPilotPipe.cs
-src/WayPoint.App/VPilotPluginFolder.cs
 src/WayPoint.App/WindowsPegasusWindow.cs
 src/WayPoint.App/appsettings.json
 src/WayPoint.Core/Aircraft/AircraftMemory.cs
@@ -96,7 +95,6 @@ src/WayPoint.Core/Plans/PlanFlow.Booking.cs
 src/WayPoint.Core/Plans/PlanFlow.Filing.cs
 src/WayPoint.Core/Plans/PlanFlow.Making.cs
 src/WayPoint.Core/Plans/PlanFlow.Pegasus.cs
-src/WayPoint.Core/Plans/PlanFlow.VPilot.cs
 src/WayPoint.Core/Plans/PlanFlow.cs
 src/WayPoint.Core/Plans/PlanPageScript.cs
 src/WayPoint.Core/Plans/PlanReader.cs
@@ -123,23 +121,15 @@ src/WayPoint.Core/Session/FlightSession.Pegasus.cs
 src/WayPoint.Core/Session/FlightSession.Plan.cs
 src/WayPoint.Core/Session/FlightSession.Report.cs
 src/WayPoint.Core/Session/FlightSession.Starting.cs
-src/WayPoint.Core/Session/FlightSession.VPilot.cs
 src/WayPoint.Core/Session/FlightSession.cs
 src/WayPoint.Core/Session/FlightValues.cs
 src/WayPoint.Core/Session/Snapshot.cs
 src/WayPoint.Core/Setup/FlowLines.cs
 src/WayPoint.Core/Setup/IUrlOpener.cs
 src/WayPoint.Core/Setup/NotificationSettings.cs
+src/WayPoint.Core/Setup/PcLinks.cs
 src/WayPoint.Core/Setup/SettingsStore.cs
 src/WayPoint.Core/Setup/SetupSettings.cs
 src/WayPoint.Core/Setup/Tools.cs
 src/WayPoint.Core/Setup/VatsimId.cs
 src/WayPoint.Core/Starting/ScriptedStarting.cs
-src/WayPoint.Core/VPilot/AtcMessages.cs
-src/WayPoint.Core/VPilot/AwayRule.cs
-src/WayPoint.Core/VPilot/AwayWatch.cs
-src/WayPoint.Core/VPilot/IVPilotLink.cs
-src/WayPoint.Core/VPilot/OffVatsim.cs
-src/WayPoint.Core/VPilot/ScriptedVPilot.cs
-src/WayPoint.Core/VPilot/VPilotHandling.cs
-src/WayPoint.Core/VPilot/VPilotProtocol.cs

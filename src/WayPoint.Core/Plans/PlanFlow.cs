@@ -148,6 +148,7 @@ public sealed partial class PlanFlow
         _ground = plugins?.Filler<IGroundHandling>(tools);
         _loader = plugins?.Filler<ILoadingStatus>(tools);
         _charts = plugins?.Filler<ICharts>();
+        _names = NetworkClient.FlightNetwork.Of(plugins, start.Scenario).Names;
         _cancelled = cancelled ?? [];
         (FlightId, _start, _tools, _pick) = (flightId, start, tools, pick);
         _staticId = SimBriefAddress.StaticId(flightId);
@@ -411,7 +412,7 @@ public sealed partial class PlanFlow
         if (connected is { } there) (_connected, _callsign) = (there, there ? callsign : null);
         List<PlanEvent> events = [];
         // While wayPoint's own disconnect counts or waits, the plugin's word decides.
-        if (connected == false && IsOpen(AskId.Disconnect) && VPilot?.HoldsDisconnect != true) Close(events, AskId.Disconnect, "seen", "Off VATSIM", now);
+        if (connected == false && IsOpen(AskId.Disconnect) && Client?.HoldsDisconnect != true) Close(events, AskId.Disconnect, "seen", _names.OffFact, now);
         Advance(now, events);
         return new(events);
     }
@@ -730,7 +731,7 @@ public sealed partial class PlanFlow
                 Stalled = id == AskId.MakePlan && ask.Open && NotThere,
                 Offers = id == AskId.MakePlan && ask.Open && Offered is { } plan ? new(plan.RequestId, plan.Origin.Icao, plan.Destination.Icao, plan.MadeAt) : null,
             };
-            views.Add(VPilotAsk(id, view));
+            views.Add(ClientAsk(id, view));
         }
         return views;
     }
@@ -773,8 +774,8 @@ public sealed partial class PlanFlow
                 ? "wayPoint needs you: start the flight in Pegasus now, or tap Done if it already tracks."
                 : "In Pegasus press Next, then Start Flight."),
             AskId.CompletePegasus => ("Complete the flight in Pegasus", "In Pegasus press Complete Flight, then Submit. wayPoint never files it for you."),
-            AskId.Connect => ("Connect to VATSIM in vPilot", "Paste the callsign and the type in vPilot, then press Connect."),
-            AskId.Disconnect => ("Disconnect from VATSIM", "You are parked and still connected: disconnect in vPilot."),
+            AskId.Connect => ($"Connect to {_names.Network} in {_names.Client}", $"Paste the callsign and the type in {_names.Client}, then press Connect."),
+            AskId.Disconnect => ($"Disconnect from {_names.Network}", $"You are parked and still connected: disconnect in {_names.Client}."),
             AskId.LoadAtOrigin => ($"Load the {_picked?.AircraftIcao ?? "aircraft"} at {origin}",
                 $"In the World Map pick {origin}, a gate and the {_picked?.AircraftIcao ?? "aircraft"}, then Fly."),
             _ => throw new ArgumentOutOfRangeException(nameof(id)),

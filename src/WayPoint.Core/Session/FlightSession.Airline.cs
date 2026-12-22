@@ -28,7 +28,7 @@ public sealed partial class FlightSession
                 (newest, flight) = (recent, _recorder.Store.Load(recent.Id));
                 // A booked flight that was never flown ends as incomplete: it says nothing of where the pilot is.
                 if (flight is not { Status: FlightStatus.Incomplete, Active: false }
-                    || (flight.State.Booking is null && flight.State.Filing?.PressedAt is null && flight.State.VPilot is null)) break;
+                    || (flight.State.Booking is null && flight.State.Filing?.PressedAt is null && flight.State.Client is null)) break;
             }
             if (newest is not { Status: FlightStatus.Completed } || flight is null || flight.Source != _source) return null;
             if (_recorder.Store.LoadPlan(newest.Id) is not { } record || PlanDocument.Parse(record.RawJson) is not PlanParse.Ok { Plan: var plan }) return null;

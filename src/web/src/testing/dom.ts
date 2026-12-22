@@ -16,7 +16,9 @@ export const document = window.document;
 for (const name of ['window', 'document', 'navigator', 'Node', 'Element', 'HTMLElement', 'SVGElement', 'Event', 'MouseEvent', 'KeyboardEvent']) {
   Object.defineProperty(globalThis, name, { value: (window as unknown as Record<string, unknown>)[name] ?? window, configurable: true, writable: true });
 }
-Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true });
+/** Today's version of the page, or the tablet's: a test file of that one sets WAYPOINT_PAGE before it loads this. */
+const tablet = process.env.WAYPOINT_PAGE === 'tablet';
+Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true, __TABLET__: tablet });
 
 export const clipboard = { text: null as string | null, refuse: false };
 Object.defineProperty(window.navigator, 'clipboard', {
@@ -41,6 +43,7 @@ const { createRoot } = await import('react-dom/client');
 const server = await createServer({
   root: fileURLToPath(new URL('../..', import.meta.url)),
   server: { middlewareMode: true, hmr: false, watch: null }, appType: 'custom', logLevel: 'silent',
+  define: { __TABLET__: String(tablet) },
 });
 const { AppView } = await server.ssrLoadModule('/src/App.tsx');
 /** A module of the page, for a test that renders one component by itself. */

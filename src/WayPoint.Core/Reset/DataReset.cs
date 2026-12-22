@@ -12,7 +12,7 @@ public sealed record ResetOutline(ResetKind Kind, IReadOnlyList<string> Goes, IR
 public sealed record ResetDone(ResetKind Kind, IReadOnlyList<string> Removed, IReadOnlyList<string> Failed);
 
 /// <summary>
-/// wayPoint's reset of its own data folder. Nothing outside it is touched: not the sim, the tools, their files, the vPilot
+/// wayPoint's reset of its own data folder. Nothing outside it is touched: not the sim, the tools, their files, the client's
 /// plugin, nor anything on vAMSYS, SimBrief or VATSIM. A reset asked from the page is done at the next start, before any
 /// store or window holds a file.
 /// </summary>

@@ -16,10 +16,12 @@ namespace WayPoint.Tests;
 public sealed class FramingHeaderTests
 {
     private const string Itself = "frame-ancestors 'self'";
-    private const string AndTheSim = "frame-ancestors 'self' coui:";
+    /// <summary>The tablet's: the sim's pages too, and nothing loaded but from this PC's wayPoint.</summary>
+    internal static string TabletPolicy(Uri at) => "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; "
+        + $"connect-src 'self' ws://127.0.0.1:{at.Port}; base-uri 'none'; form-action 'none'; frame-ancestors 'self' coui:";
     private const string TheSim = "coui://html_ui";
-    private static readonly string Pin = Pins.NewPin();
-    private static string Page => Path.Combine(AppContext.BaseDirectory, "page");
+    internal static readonly string Pin = Pins.NewPin();
+    internal static string Page => Path.Combine(AppContext.BaseDirectory, "page");
 
     /// <summary>An updater that finds nothing and installs nothing.</summary>
     private sealed class NoUpdates : IUpdateSource, ILatestSource
@@ -37,26 +39,26 @@ public sealed class FramingHeaderTests
     }
 
     /// <summary>A host with every part the program has, so it has every route.</summary>
-    private static Task<Host> Whole(string? pin = null)
+    internal static Task<Host> Whole(string? pin = null)
     {
         var pc = new InventedPc();
         var updater = new Updater(new NoUpdates(), new NoUpdates(), new(new Version(1, 0, 0), 1), () => false, TimeProvider.System, _ => { });
-        var reset = new ResetService(new WayPoint.Core.Reset.FolderReset(Path.Combine(Path.GetTempPath(), "wp-nothing-to-reset")), new NoPlace(), () => false, () => { }, _ => { });
+        var reset = new ResetService(new WayPoint.Core.Reset.FolderReset(Path.Combine(Path.GetTempPath(), $"wp-nothing-to-reset-{Guid.NewGuid():N}")), new NoPlace(), () => false, () => { }, _ => { });
         return Host.Start(new QuietSource(), Page, pin: pin, apps: pc.Parts, starting: pc.Starting, quick: true,
             backup: folder => new StoreBackup(folder.Db, TimeProvider.System),
             parted: p => p with { Reset = reset, Updates = (updater, () => { }) });
     }
 
-    private static async Task<HttpClient> Phone(Host host)
+    internal static async Task<HttpClient> Phone(Host host, string? pin = null)
     {
         using var on = new HttpRequestMessage(HttpMethod.Post, "/api/settings/phone") { Content = JsonContent.Create(new { on = true }) };
-        on.Headers.Add("X-WayPoint-Token", await LockHostTests.Unlock(host, Pin));
+        on.Headers.Add("X-WayPoint-Token", await LockHostTests.Unlock(host, pin ?? Pin));
         using var answer = await host.Http.SendAsync(on);
         Assert.Equal(HttpStatusCode.OK, answer.StatusCode);
         return host.PhoneClient();
     }
 
-    private static async Task Unlock(HttpClient phone)
+    internal static async Task Unlock(HttpClient phone)
     {
         using var answer = await phone.PostAsJsonAsync("/api/lock/unlock", new { pin = Pin });
         var token = (await answer.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("token").GetString();
@@ -65,17 +67,22 @@ public sealed class FramingHeaderTests
         phone.DefaultRequestHeaders.Add("Cookie", $"wp_device={token}");
     }
 
-    private static string[] Values(HttpResponseMessage answer, string name) => answer.Headers.TryGetValues(name, out var values) ? values.ToArray() : [];
+    internal static string[] Values(HttpResponseMessage answer, string name) => answer.Headers.TryGetValues(name, out var values) ? values.ToArray() : [];
     private static bool Strict(HttpResponseMessage answer) =>
         Values(answer, "Content-Security-Policy") is [Itself] && Values(answer, "X-Frame-Options") is ["SAMEORIGIN"];
+    internal static bool ForTheTablet(HttpResponseMessage answer) =>
+        Values(answer, "Content-Security-Policy") is [var policy] && policy == TabletPolicy(answer.RequestMessage!.RequestUri!) && Values(answer, "X-Frame-Options") is [];
 
     /// <summary>Each route with its method, the one that locks last: it ends the session the others need.</summary>
-    private static List<(string Method, string Path)> Routes(Host host) =>
+    internal static List<(string Method, string Path)> Routes(Host host) =>
         host.Routes().SelectMany(r => r.Methods.DefaultIfEmpty("GET").Select(m => (m, Regex.Replace(r.Pattern, @"\{[^}]+\}", "x"))))
             .OrderBy(r => r.Item2 == "/api/lock/now").ToList();
 
-    /// <summary>Calls every route. Gives those without the two headers, and how many the lock refused.</summary>
-    private static async Task<(List<string> Without, int Locked)> CallAll(HttpClient client, List<(string Method, string Path)> routes)
+    /// <summary>The lock's own state, the unlocking, and the small app's question.</summary>
+    private const int Open = 3;
+
+    /// <summary>Calls every route. Gives those without the two headers, or the tablet's one on the PC, and how many the lock refused.</summary>
+    private static async Task<(List<string> Without, int Locked)> CallAll(HttpClient client, List<(string Method, string Path)> routes, bool pc = false)
     {
         var without = new List<string>();
         var locked = 0;
@@ -85,7 +92,7 @@ public sealed class FramingHeaderTests
             if (method == "POST") request.Content = JsonContent.Create(new { });
             using var answer = await client.SendAsync(request);
             if (answer.StatusCode == HttpStatusCode.Unauthorized) locked++;
-            if (!Strict(answer)) without.Add($"{method} {path} {(int)answer.StatusCode}");
+            if (!(pc && path == "/tablet/here" ? ForTheTablet(answer) : Strict(answer))) without.Add($"{method} {path} {(int)answer.StatusCode}");
         }
         return (without, locked);
     }
@@ -105,16 +112,15 @@ public sealed class FramingHeaderTests
     {
         await using (var open = await Whole())
         {
-            var (without, locked) = await CallAll(open.Http, Routes(open));
+            var (without, locked) = await CallAll(open.Http, Routes(open), pc: true);
             Assert.Equal([], without);
             Assert.Equal(0, locked);
         }
         await using var shut = await Whole(Pin);
         var routes = Routes(shut);
-        var (missing, refused) = await CallAll(shut.Http, routes);
+        var (missing, refused) = await CallAll(shut.Http, routes, pc: true);
         Assert.Equal([], missing);
-        // All but the lock's own state and the unlocking.
-        Assert.Equal(routes.Count - 2, refused);
+        Assert.Equal(routes.Count - Open, refused);
     }
 
     [Fact]
@@ -125,7 +131,7 @@ public sealed class FramingHeaderTests
         var routes = Routes(host);
         var (without, locked) = await CallAll(phone, routes);
         Assert.Equal([], without);
-        Assert.Equal(routes.Count - 2, locked);
+        Assert.Equal(routes.Count - Open, locked);
         await Unlock(phone);
         (without, locked) = await CallAll(phone, routes);
         Assert.Equal([], without);
@@ -179,7 +185,7 @@ public sealed class FramingHeaderTests
     }
 
     /// <summary>One call as it goes over the line: HttpClient would tidy the address first.</summary>
-    private static async Task<(string Status, Dictionary<string, string> Headers)> Raw(Uri at, string target, string more = "", string method = "GET")
+    internal static async Task<(string Status, Dictionary<string, string> Headers)> Raw(Uri at, string target, string more = "", string method = "GET")
     {
         using var client = new TcpClient();
         await client.ConnectAsync(at.Host, at.Port);
@@ -255,7 +261,7 @@ public sealed class FramingHeaderTests
         using var phone = await Phone(host);
         var (status, headers) = await Raw(host.Address, target);
         Assert.DoesNotContain(" 500 ", status);
-        Assert.Equal((tablet ? AndTheSim : Itself, tablet ? null : "SAMEORIGIN"),
+        Assert.Equal((tablet ? TabletPolicy(host.Address) : Itself, tablet ? null : "SAMEORIGIN"),
             (headers.GetValueOrDefault("Content-Security-Policy"), headers.GetValueOrDefault("X-Frame-Options")));
         (_, headers) = await Raw(phone.BaseAddress!, target);
         Assert.Equal((Itself, "SAMEORIGIN"), (headers.GetValueOrDefault("Content-Security-Policy"), headers.GetValueOrDefault("X-Frame-Options")));

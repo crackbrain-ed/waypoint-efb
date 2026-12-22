@@ -42,7 +42,7 @@ public sealed partial class FlightSession
         }
         var (network, plan) = (Network!, Plan!);
         BindNetwork(ticket.Id, now);
-        if (FlownOnVatsim is { } flown) TakeUp(flown);
+        if (FlownOnNetwork is { } flown) TakeUp(flown);
         network.Apply(answer, ticket.Id, plan.Picked, now);
         // A feed that did not answer says nothing about who is connected.
         bool? connected = answer.Feed is VatsimRead<NetworkFeed>.Got && network.Fresh(now) ? network.OnlineNow(now) : null;

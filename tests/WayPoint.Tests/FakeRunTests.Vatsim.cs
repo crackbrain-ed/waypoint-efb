@@ -231,6 +231,7 @@ public sealed class VatsimFlightTests
         var seen = new HashSet<string>();
         JsonElement flight = default;
         string? id = null;
+        string? asked = null;
         var seconds = 0;
         foreach (var signal in signals)
         {
@@ -240,10 +241,7 @@ public sealed class VatsimFlightTests
             if (signal is not SimSampled) continue;
             // The sample has to be in before anything else is asked of the worker.
             // Not Calls.Until: its pause between looks would make an hour of flight take minutes.
-            var state = await host.State();
-            for (var tries = 0; !(state.GetProperty("sim").GetProperty("lastSampleAt") is { ValueKind: JsonValueKind.String } at
-                && at.GetDateTimeOffset() >= signal.At); state = await host.State())
-                Assert.True(++tries < 5000, $"the sample at {signal.At:o} never arrived");
+            await host.SampleIn(signal.At);
             seconds++;
 
             if (id is null)
@@ -263,8 +261,13 @@ public sealed class VatsimFlightTests
 
             if (seconds % 5 == 0) await host.PollLocal();
             await host.PollNetwork();
-            state = await host.State();
-            flight = state.GetProperty("flight");
+            await host.Round();
+            // Read as a page reads it whenever something of what is noted here changed, and twice a minute whatever changed.
+            var latest = host.Latest.Flight!;
+            var now = $"{string.Join(' ', latest.Asks!.Select(a => $"{a.Id} {a.State}"))} {latest.Network!.State} {latest.Network.Briefing} {latest.Network.Arrival?.Atis.State} {latest.Stages.Count > 0}";
+            if (now == asked && seconds % 30 != 0) continue;
+            asked = now;
+            flight = (await host.State()).GetProperty("flight");
             foreach (var ask in flight.GetProperty("asks").EnumerateArray())
                 seen.Add($"{ask.GetProperty("id").GetString()} {ask.GetProperty("state").GetString()}");
             var network = flight.GetProperty("network");
@@ -306,22 +309,32 @@ public sealed class VatsimHostRunTests
     [Fact]
     public async Task A_replay_at_60x_sees_the_filing_and_the_disconnect_and_stops_reading_at_Done()
     {
-        var source = new GatedSource(60);
-        await using var host = await Host.Start(source);
+        // The replay and the worker's rounds on one quick clock: as many seconds of the flight between two rounds as in the program at 60x.
+        var clock = new QuickClock();
+        // It stands twice until the test has seen what the rounds are to find: the filing, made at 10:00:40 and no longer read for once the
+        // first engine runs at 10:02:00, and the ask to disconnect, raised 10 min after parking while VATSIM still has the pilot, until 11:00:00.
+        var source = new GatedSource(60, real: clock, stands: [110, 3590]);
+        await using var host = await Host.Start(source, rounds: clock);
         await VatsimRouteTests.SetUp(host);
         var id = (await host.Ok("/api/flights", new { scenario = "simbriefVatsim", from = "XEXA", to = "XEXB", registration = "X-EXMP", aircraftType = "XTWN", callsign = "XMP123", departureTime = "11:00" }))
             .GetProperty("flight").GetProperty("id").GetString()!;
         await host.Until(Calls.ReadIdle);
         await host.PlanMade(id);
         await host.Ok($"/api/flights/{id}/plan/read", new { reason = "made" });
+        // The replay loads its flight 2 s in, which gives up a read still under way: the plan has to be there before.
+        await host.Until(s => s.GetProperty("flight").GetProperty("plan").ValueKind != JsonValueKind.Null);
         source.Release();
 
-        await host.Until(s => s.GetProperty("flight").Ask("submitFiling") == "seen");
+        await host.SeenBeforeGoingOn(source, "the filing", s => s.GetProperty("flight").Ask("submitFiling") == "seen");
+        await host.SeenBeforeGoingOn(source, "the ask to disconnect", s => s.GetProperty("flight").Ask("disconnect") != "none", 150);
         await host.Until(s => s.GetProperty("flight").Ask("disconnect") == "seen", 150);
         await host.Ok($"/api/flights/{id}/done");
-        await Task.Delay(500);
-        var reads = host.Vatsim.Reads.Count;
-        await Task.Delay(2500);
+        await QuickClock.Passes(0.5);
+        var (reads, from) = (host.Vatsim.Reads.Count, source.Clock.GetUtcNow());
+        await QuickClock.Passes(2.5);
+        // However few rounds of the worker's own a busy PC let through: a read is due by now, and one more round makes none.
+        Assert.True(source.Clock.GetUtcNow() - from >= VatsimPace.Round, "no read was due yet");
+        await host.PollNetwork();
         Assert.Equal(reads, host.Vatsim.Reads.Count);
     }
 }

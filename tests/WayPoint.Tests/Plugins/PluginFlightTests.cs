@@ -41,6 +41,7 @@ public sealed class PluginFlightTests(ITestOutputHelper output)
         var flight = new FlightRoles(registry);
         var id = registry.All.Single().Id;
         flight.Choose<IFlyingNetwork>(id);
+        flight.Choose<INetworkClient>(id);
         flight.Choose<IAirline>(id);
         flight.Choose<IPlanSource>(id);
         var (samples, network, airline, plans) = (registry.Filling<IReadsSample>().Single(), flight.Of<IFlyingNetwork>()!, flight.Of<IAirline>()!, flight.Of<IPlanSource>()!);
@@ -49,6 +50,7 @@ public sealed class PluginFlightTests(ITestOutputHelper output)
         var guard = registry.Filling<IClosingGuard>().Single();
         var (sky, forecast, charts) = (registry.Filler<ISimWeather>()!, registry.Filler<IForecast>()!, registry.Filler<ICharts>()!);
         var (real, finds, knows) = (registry.Filling<IRealFlights>().Single(), registry.Filling<IFindsFlights>().Single(), registry.Filling<IKnowsRoutes>().Single());
+        var client = flight.Of<INetworkClient>()!;
         var actions = new PluginActions(_ => true);
 
         (string, Func<Task<string?>>) Loop<T, TValue>(Filled<T> part, Func<T, Answer<TValue>> call) where T : class, IContract where TValue : notnull =>
@@ -75,6 +77,8 @@ public sealed class PluginFlightTests(ITestOutputHelper output)
             Long(airline, (p, ct) => p.AirlinesAsync(ct)), Long(airline, (p, ct) => p.EventsAsync(ct)),
             Loop(plans, p => Answer.Of(p.Facts)), Long(plans, (p, ct) => p.ProveAsync("example", ct)), Long(plans, (p, ct) => p.LatestAsync("example", ct)),
             Long(plans, (p, ct) => p.TaggedAsync("example", "tag", ct)), Long(plans, (p, ct) => p.TypesAsync(ct)), Long(plans, (p, ct) => p.AirframesAsync("XTWN", ct)),
+            Loop(client, p => Answer.Of(p.Facts)), Loop(client, p => p.Hear("hello")),
+            Act<IConnects>((p, ct) => p.ConnectAsync(new(1, "WPT101", "XTWN", null), ct)), Act<IDisconnects>((p, ct) => p.DisconnectAsync(2, ct)),
             Loop(signIn, p => p.Judge(new("https://site.example/", "https://site.example/", false, "{}"))),
             Act<IFilesPlans>((p, ct) => p.FileAsync(new("WPT101", "XEXA", "XEXB", null, null, null, null, null, null, null, null, null, null), ct)),
             Act<IBooksFlights>((p, ct) => p.BookAsync(new("XEXA", "XEXB", "X-EXMP", null, null, null), ct)), Act<IJumpseats>((p, ct) => p.JumpseatAsync("XEXA", ct)),

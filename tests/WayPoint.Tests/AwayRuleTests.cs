@@ -1,7 +1,7 @@
 using WayPoint.Core.Network;
 using WayPoint.Core.Session;
 using WayPoint.Core.Stages;
-using WayPoint.Core.VPilot;
+using WayPoint.Core.NetworkClient;
 using static WayPoint.Tests.Support;
 
 namespace WayPoint.Tests;
@@ -62,7 +62,7 @@ public sealed class AwayRuleTests
         private readonly FlightAlerts _alerts = new();
         private AwayWatch? _watch;
         public void Look(double? tod, AtcAheadView? atc, FlightStage stage = FlightStage.Cruise, bool placed = true) =>
-            (_watch ??= new(_alerts, At(0), restarted)).Look(placed, tod, atc, stage, At(1));
+            (_watch ??= new(_alerts, At(0), restarted, "VATSIM")).Look(placed, tod, atc, stage, At(1));
         public string[] Titles => [.. (_alerts.View(false) ?? []).Select(a => a.Title)];
     }
 

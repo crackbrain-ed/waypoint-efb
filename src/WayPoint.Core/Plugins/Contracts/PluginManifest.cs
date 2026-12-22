@@ -23,6 +23,8 @@ public enum ClaimKind
     FixtureField,
     /// <summary>The key of an outside site, and the pages at the address the pilot gave. Held by declaring the site, in the same way.</summary>
     OutsideSite,
+    /// <summary>The name of a companion's pipe or file. Held by declaring it, in the same way.</summary>
+    Companion,
 }
 
 public sealed record PluginClaim(ClaimKind Kind, string Name);
@@ -53,8 +55,6 @@ public sealed record PluginManifest(string Id, string Name, PluginKind Kind, str
     public ImmutableList<PluginClaim> Claims { get; init; } = [];
     public ImmutableList<PluginSetting> Settings { get; init; } = [];
     public ImmutableList<PluginVariable> Variables { get; init; } = [];
-    /// <summary>For an aircraft: what its variables mean and which aircraft it is for. Its variables are the manifest's.</summary>
-    public AircraftProfile? Profile { get; init; }
 
     /// <summary>For <see cref="Capability.OutsideHttp"/>, and for <see cref="Capability.PageWindow"/> where no call is made: the sites it asks or opens.</summary>
     public ImmutableList<PluginSite> Sites { get; init; } = [];
@@ -76,4 +76,13 @@ public sealed record PluginManifest(string Id, string Name, PluginKind Kind, str
 
     /// <summary>For <see cref="Capability.InstallRead"/>: the plugin's own program; null when it has none.</summary>
     public ProgramAccess? Program { get; init; }
+
+    /// <summary>For <see cref="Capability.PipeOwn"/>; null when it has no companion to talk to.</summary>
+    public OwnPipe? Pipe { get; init; }
+
+    /// <summary>For <see cref="Capability.PluginFile"/>; null puts nothing beside the program.</summary>
+    public OwnFile? File { get; init; }
+
+    /// <summary>For an aircraft: what its variables mean and which aircraft it is for. Its variables are the manifest's.</summary>
+    public AircraftProfile? Profile { get; init; }
 }

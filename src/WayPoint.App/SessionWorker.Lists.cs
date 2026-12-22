@@ -251,7 +251,6 @@ internal static class CommandAnswers
         CommandResult.ReportYours => Failure(409, "report-yours", "wayPoint can't press it now. Send it in Pegasus."),
         CommandResult.PegasusOver => Failure(409, "pegasus-over", "That countdown is over. Look in Pegasus."),
         CommandResult.AwayOver => Failure(409, "away-over", "That no longer applies. Look at the flight page."),
-        CommandResult.VPilotOver => Failure(409, "vpilot-over", "That countdown is over. Look in vPilot."),
         CommandResult.NotOnline => Failure(409, "not-online", "VATSIM doesn't show you online now."),
         CommandResult.NothingHeld => Failure(409, "nothing-held", "No app is waiting for that any more. Nothing was started."),
         CommandResult.NoticeOver => Failure(409, "notice-over", "That question is over. Nothing was started."),

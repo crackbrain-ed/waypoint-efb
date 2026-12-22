@@ -13,13 +13,15 @@ public interface IReadsSample : IContract
 }
 
 /// <summary>Every contract and every action there is, for a plugin that does one thing whatever it is asked.</summary>
-public interface IEverything : IPlugin, IReadsSample, IGroundHandling, ILoadingStatus, ISimWeather, IForecast, ICharts, IFlyingNetwork, IAirline, IPlanSource, ISignInPage, IFilesPlans, IBooksFlights, IJumpseats, ISendsPlans, IMakesPlans, IClosingGuard, IFindsFlights, IKnowsRoutes;
+public interface IEverything : IPlugin, IReadsSample, IGroundHandling, ILoadingStatus, ISimWeather, IForecast, ICharts, IFlyingNetwork, IAirline, IPlanSource, ISignInPage, IFilesPlans, IBooksFlights, IJumpseats, ISendsPlans, IMakesPlans, IClosingGuard, IFindsFlights, IKnowsRoutes,
+    INetworkClient, IConnects, IDisconnects;
 
 /// <summary>A plugin whose every member but the manifest and the start does <see cref="Do"/>.</summary>
 public class Whatever : DispatchProxy
 {
     private PluginManifest _manifest = null!;
     private Func<MethodInfo, object?> _do = null!;
+    private readonly ConcurrentDictionary<Type, bool> _paired = [];
 
     public static IEverything Make(PluginManifest manifest, Func<MethodInfo, object?> does)
     {
@@ -33,6 +35,9 @@ public class Whatever : DispatchProxy
     {
         "get_Manifest" => _manifest,
         nameof(IPlugin.Start) => null,
+        // Read once at the start: as a network it is flown with itself. Asked again, it does as with the others.
+        "get_Facts" when method.ReturnType == typeof(NetworkClientFacts) && _paired.TryAdd(method.ReturnType, true) => new NetworkClientFacts(_manifest.Id),
+        "get_Facts" when method.ReturnType == typeof(FlyingNetworkFacts) && _paired.TryAdd(method.ReturnType, true) => new FlyingNetworkFacts { Clients = [_manifest.Id] },
         _ => _do(method),
     };
 }

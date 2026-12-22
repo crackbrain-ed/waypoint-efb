@@ -22,7 +22,7 @@ internal static class Program
     {
         // Velopack first: an install, update or uninstall hook is handled here and the process ends. The shortcuts carry
         // the same app id (vpk pack --aumid), so Windows heads the notifications with "wayPoint" and the diamond. On
-        // uninstall wayPoint's notification key goes; the data folder and the vPilot plugin stay.
+        // uninstall wayPoint's notification key goes; the data folder and the client's companion stay.
         // A fetched update goes in only by the pilot's press, never by itself at a start; it is offered again.
         Velopack.VelopackApp.Build()
             .SetAutoApplyOnStartup(false)
@@ -114,7 +114,7 @@ internal static class Program
                     Vatsim = services.Vatsim, Sky = services.Plugins.Filler<WayPoint.Core.Plugins.Contracts.ISimWeather>(), RealWeather = services.Plugins.Filler<WayPoint.Core.Plugins.Contracts.IForecast>(), Connector = services.Connector, VatsimStarted = services.VatsimStarted,
                     Installed = services.Installed, Aircraft = services.Aircraft, Profiles = services.Profiles, Airframes = services.Airframes, AirlineAirport = services.AirlineAirport, Jumpseat = services.Jumpseat, JumpseatPress = services.JumpseatPress, Outside = services.Outside, Pegasus = services.Pegasus, HandOver = services.HandOver,
                     Booking = services.Booking, Sessions = services.Sessions, OwnPages = services.OwnPages, Lists = services.Lists, Events = services.AirlineEvents, Filing = services.Filing,
-                    VPilot = new(services.VPilot, TimeProvider.System) { Folder = services.PluginFolder },
+                    Client = new(services.Client, TimeProvider.System) { Folder = services.PluginFolder, Name = services.Plugins.Pairs.FirstOrDefault()?.Client.Plugin.Name ?? "the client" },
                     Closing = new(services.ClosingWatch, services.Closer, services.Detector.Executable, services.PegasusReport, TimeProvider.System, services.ClosingRound),
                     Starting = new(services.StartingWatch, services.Starter, TimeProvider.System),
                     Handling = new(services.PegasusWindow, services.Detector.Executable, services.PegasusNames, TimeProvider.System),
@@ -140,6 +140,8 @@ internal static class Program
             worker.Backups = backups;
             var ownAircraft = new OwnAircraft(services.Own, services.Plugins, setup, worker, options.Sim == SimSourceKind.Real && !UnseenWindows.On
                 ? BackupService.OpenInExplorer : _ => log.Write("Would open the folder of the aircraft profiles."), log.Write);
+            var tabletParts = services.Tablet(() => setup.CommunityFolder);
+            var tablet = new TabletService(tabletParts, setup, log.Write);
             // After the worker: its constructor publishes the first snapshot, which the ask count reads.
             var pin = new PinLock(new FilePinStore(options.DataFolder, new DpapiProtector(), log.Write), TimeProvider.System,
                 () => OpenAsks.Count(hub.Latest), new FileDeviceStore(options.DataFolder, new DpapiProtector(), log.Write),
@@ -166,8 +168,9 @@ internal static class Program
                 () => AppRestart.Restart(args, post, log.Write), log.Write);
             parts = new WebServer.WebParts(worker, hub, TimeSpan.FromMilliseconds(250),
                 Path.Combine(AppContext.BaseDirectory, "wwwroot"), pin, setup, apps, history, phone, realWorld)
-                { Events = events, Airports = airports, Reset = resetting, Backups = backups, Updates = (updater, () => post(TrayIcon.End)),
-                    Report = new(VelopackUpdates.ThisBuild().Number.ToString(3), installer.Installed, lastRun, () => log.Tail()), Plugins = services.Plugins, Log = log.Write, Own = ownAircraft };
+                { Events = events, Airports = airports, Reset = resetting, Backups = backups, Tablet = tablet, Updates = (updater, () => post(TrayIcon.End)),
+                    Report = new(VelopackUpdates.ThisBuild().Number.ToString(3), installer.Installed, lastRun, () => log.Tail()),
+                    Opening = new(services.Opener, log.Write, TimeProvider.System), Plugins = services.Plugins, Log = log.Write, Own = ownAircraft };
             var web = WebServer.Build(options, parts);
             try { web.StartAsync().GetAwaiter().GetResult(); }
             catch (IOException e)
@@ -180,6 +183,7 @@ internal static class Program
             worker.Start();
             realWorld.Start();
             updater.Start();
+            tablet.Start();
             var awake = new KeepAwakeService(hub, () => setup.Settings.KeepAwake, services.KeepAwake, log.Write);
             awake.Start();
             log.Write($"Started at {url}");
@@ -193,6 +197,8 @@ internal static class Program
                 var shown = window;
                 if (services.Apps.Picker is WindowsAppPicker picker)
                     picker.Owner = () => shown.OnScreen && shown.Handle != 0 ? new Owned(shown.Handle) : null;
+                if (tabletParts.Picker is WindowsCommunityPicker folderPicker)
+                    folderPicker.Owner = () => shown.OnScreen && shown.Handle != 0 ? new Owned(shown.Handle) : null;
                 if (copyPlace is WindowsResetCopyPlace copyWindow)
                     copyWindow.Owner = () => shown.OnScreen && shown.Handle != 0 ? new Owned(shown.Handle) : null;
                 hub.WindowShown = () => shown.OnScreen;
@@ -205,7 +211,7 @@ internal static class Program
                 services.Sessions.SignedInByPilot += _ => shown.Open();
                 // The Windows notifications, while the window is not in front. A test run only writes them to the log.
                 var toasts = new ToastService(hub, () => setup.Loaded ? setup.Settings.Notifications ?? new() : new(), Foreground.IsOurs, () => !pin.AnyUnlocked, log.Write,
-                    async (id, round) => await worker.StopVPilotAsync(id, round),
+                    async (id, round) => await worker.StopClientAsync(id, round),
                     told =>
                     {
                         shown.Open();
@@ -230,6 +236,7 @@ internal static class Program
             awake.DisposeAsync().AsTask().GetAwaiter().GetResult();
             // Before the worker, whose channel a stopping read still posts to.
             updater.DisposeAsync().AsTask().GetAwaiter().GetResult();
+            tablet.DisposeAsync().AsTask().GetAwaiter().GetResult();
             history.DisposeAsync().AsTask().GetAwaiter().GetResult();
             realWorld.DisposeAsync().AsTask().GetAwaiter().GetResult();
             backups.DisposeAsync().AsTask().GetAwaiter().GetResult();
