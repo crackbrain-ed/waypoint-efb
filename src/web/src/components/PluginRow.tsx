@@ -28,7 +28,7 @@ export function PluginRow({ plugin, stale, open: wanted, toggle, tick, page, ref
   refused?: boolean; onSaved: () => void;
 }) {
   const { id, name, ticked } = plugin;
-  const state = (stale ? undefined : states[plugin.state]) ?? { words: "Can't tell" };
+  const state = (stale ? undefined : states[plugin.state]) ?? { words: "Can't tell: not read again" };
   const settings = stale ? [] : shownOf(plugin);
   const open = wanted && settings.length > 0;
   const word = settings.some((s) => s.canChange) ? 'Change' : 'Details';

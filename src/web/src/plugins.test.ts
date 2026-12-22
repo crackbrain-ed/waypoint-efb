@@ -368,7 +368,7 @@ test('a list that is read again and fails is told on the page, and no row keeps 
   await tick();
   assert.equal(page.setupPosts.length, 1);
   assert.equal(page.text('[role="alert"]'), "wayPoint isn't answering. Until the plugins are read again, their rows can't tell.");
-  assert.ok(page.all('.wp-conn-group .wp-flow-step__state').every((s) => s.textContent === "Can't tell"));
+  assert.ok(page.all('.wp-conn-group .wp-flow-step__state').every((s) => s.textContent === "Can't tell: not read again"));
   assert.equal(page.all('.wp-conn-group :is(input, [role="switch"], .wp-flow-step__toggle, .wp-flow-step__panel)').length, 0);
   fails = false;
   page.click(page.button('Read again'));
@@ -547,7 +547,7 @@ test('the sign-in line follows the live session, and a failed plugin can\'t tell
   broken.plugins.find((p) => p.id === 'vatsim')!.state = 'failed';
   const failed = render(snapshot, { setup: full(), plugins: async () => broken });
   await openPlugin(failed, 'VATSIM');
-  assert.match(failed.text('.wp-flow-step__panel'), /VATSIM sign-in: Can't tell/);
+  assert.match(failed.text('.wp-flow-step__panel'), /VATSIM sign-in: Can't tell while it has failed/);
   assert.throws(() => failed.button('Sign in to VATSIM'));
   failed.unmount();
 });

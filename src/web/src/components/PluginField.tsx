@@ -196,7 +196,7 @@ function SignInLine({ plugin, setting, page }: Piece) {
   const session = page.lost && seen === 'checking' ? 'cantTell' : seen;
   // Nothing is looked for there: nothing is said.
   if (!failed && !session) return null;
-  const words = failed ? "Can't tell" : signedWords[session!];
+  const words = failed ? "Can't tell while it has failed" : signedWords[session!];
   const site = setting.canChange && !failed ? at : null;
   const press = session === 'signedOut' ? 'Sign in' : session === 'cantTell' ? 'Check sign-in' : null;
   // One box in every state, so that what came of a look is told where the look was.
