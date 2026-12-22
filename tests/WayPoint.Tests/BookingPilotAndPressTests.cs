@@ -77,7 +77,7 @@ public sealed class BookingPilotAndPressTests
     private static async Task Book(string mode, Func<Meddling, Told, FakeBookingPages, Task> run, string to = "XEXB", RowKey? row = null, string? pilot = null, Action<string>? log = null)
     {
         using var ui = new UiThread();
-        var folder = new TempFolder();
+        var folder = new TempFolder(browser: true);
         try
         {
             await using var pages = new FakeBookingPages(Path.Combine(AppContext.BaseDirectory, "fixtures", "vamsys-page"), mode, () => Today, (_, _) => { }, QuickClock.Times);
@@ -98,17 +98,7 @@ public sealed class BookingPilotAndPressTests
                 ui.Stop();
             }
         }
-        finally { Remove(folder); }
-    }
-
-    /// <summary>The browser holds its profile folder for a moment after its window is closed.</summary>
-    private static void Remove(TempFolder folder)
-    {
-        for (var i = 0; i < 40; i++)
-        {
-            try { folder.Dispose(); return; }
-            catch (Exception e) when (e is IOException or UnauthorizedAccessException) { Thread.Sleep(250); }
-        }
+        finally { folder.Dispose(); }
     }
 
     private static async Task Until(Func<bool> done, Told told)

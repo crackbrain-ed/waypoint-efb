@@ -9,7 +9,7 @@ namespace WayPoint.Tests;
 /// <summary>Edge without a window, with a profile of its own, driven as src/web/scripts/edge.mjs does.</summary>
 internal sealed class HeadlessEdge : IAsyncDisposable
 {
-    private readonly TempFolder _profile = new();
+    private readonly TempFolder _profile = new(browser: true);
     private readonly ClientWebSocket _socket = new();
     private Process _edge = null!;
     private int _asked;
@@ -99,12 +99,7 @@ internal sealed class HeadlessEdge : IAsyncDisposable
         _edge.Kill(entireProcessTree: true);
         await _edge.WaitForExitAsync();
         _edge.Dispose();
-        // The profile may still be held for a moment.
-        for (var i = 0; i < 20; i++, await Task.Delay(250))
-        {
-            try { _profile.Dispose(); return; }
-            catch (Exception e) when (e is IOException or UnauthorizedAccessException) { }
-        }
+        _profile.Dispose();
     }
 }
 
