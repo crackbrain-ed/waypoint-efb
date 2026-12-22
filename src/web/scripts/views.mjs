@@ -375,6 +375,9 @@ export const views = [
   ['settings-plugin-fr24', pluginRow('Flightradar24', { realWorld: key() })],
   ['settings-plugin-fr24-phone', pluginRow('Flightradar24', { realWorld: key() }, {}, true)],
   ['settings-plugin-vpilot', pluginRow('vPilot')],
+  // One that failed, with its reason on the row.
+  ['settings-plugin-failed', then(fed('start-recent.json', 'main h1', flyAs('vamsysVatsim'), { '/api/setup': accounts, '/api/plugins': { plugins: catalogueFor(accounts).plugins.map((p) => (p.id === 'simbrief'
+    ? { ...p, state: 'failed', reason: 'SimBrief stopped answering. It is off until wayPoint restarts.' } : p)) } }), place('Settings'), settingsPlugins, openRow('SimBrief'))],
   // The list read once and not again since, and one with nothing in it.
   ['settings-plugins-unread', then(plugins({ realWorld: key() }), place('Settings'), settingsPlugins, async (page) => {
     await page.evaluate(`(() => { const real = window.fetch; window.fetch = (url, ...rest) => (String(url).startsWith('/api/plugins') ? Promise.reject(new Error()) : real(url, ...rest)); })()`);
