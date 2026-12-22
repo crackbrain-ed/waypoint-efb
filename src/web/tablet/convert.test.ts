@@ -35,6 +35,8 @@ test('declarations in the words of the old browser', () => {
     'padding: 0 env(safe-area-inset-left, 4px) env(other, 3px)': 'padding:0 0px 3px',
     'overflow-wrap: anywhere': 'overflow-wrap:break-word;word-break:break-word',
     'text-decoration: line-through 1px red': 'text-decoration:line-through;-webkit-text-decoration-color:red;text-decoration-color:red',
+    'animation: a 1s infinite': 'animation:none',
+    'animation: a 1s infinite alternate, b 2s both': 'animation:b 2s both',
     'width: min(100%, 44px)': 'max-width:44px;width:100%',
     'min-height: max(44px, 2rem)': 'min-height:44px',
     'width: 1px; accent-color: red; text-wrap: balance; touch-action: none; scrollbar-width: auto': 'width:1px',
