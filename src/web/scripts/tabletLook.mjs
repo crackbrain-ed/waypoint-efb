@@ -21,7 +21,7 @@ const pictures = opt('pictures');
 const NAMED = '.wp-nav-rail, .wp-flight-header, .wp-app__main, .wp-app__bar, .wp-app__side, .wp-action-bar, .wp-ask, .wp-card, .wp-list-row, .wp-button, h1, h2, h3, .ol-open, .ol-band, .ol-rest > *, .ol-instr, .fx-pass, .fx-card';
 const FAR = 2;
 // Not alike on purpose: here the tablet's version says "On the PC." where today's has the controls. tabletLock.mjs looks at them.
-const PC = /^(lock|first|start-order|flows|settings-(appearance|window|phone|logbook|update|about))(-|$)/;
+const PC = /^(lock|first|start-order|flows|settings-(appearance|window|phone|logbook|update|about|pin|reset|sim-tablet))(-|$)/;
 // Today's page with the tablet's density, its typeface and what tablet.css changes on purpose for a finger.
 const finger = readFileSync(new URL('../tablet/tablet.css', import.meta.url), 'utf8').split('/* --- For a finger.')[1].replace(/^.*\n/, '');
 const touch = (faces) => `new MutationObserver((_, all) => {
@@ -100,6 +100,7 @@ try {
 
   const tablet = `${program.url}tablet/`;
   const style = await fetch(tablet).then((r) => r.text()).then((html) => fetch(new URL(/href="([^"]*\.css)"/.exec(html)[1], tablet))).then((r) => r.text());
+  // Its width isn't compared: a link has none of a press's space at its sides.
   // A link counts its border on top of its height, a press within it: 2 px that are no fault.
   const faces = style.match(/@font-face \{[^}]*\}/g).join('') + 'a.wp-button { box-sizing: border-box; }';
   for (const [, url] of faces.matchAll(/url\("([^"]*)"\)/g)) {
@@ -129,7 +130,7 @@ try {
           today.list.forEach(([what, box, isNamed], i) => {
             const twin = there.list[i][1];
             if (!box && !twin) return;
-            const by = box && twin ? Math.max(...box.map((n, k) => Math.abs(n - twin[k]))) : Infinity;
+            const by = box && twin ? Math.max(...box.map((n, k) => (what === 'link' && k === 2 ? 0 : Math.abs(n - twin[k])))) : Infinity;
             if (isNamed) worst.push([by, what, label]);
             if (by > FAR) problems.push([by, `${isNamed ? 'NAMED ' : ''}${what}: ${twin} for ${box}`]);
           });
