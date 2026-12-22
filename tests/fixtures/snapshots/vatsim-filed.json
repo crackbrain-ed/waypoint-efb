@@ -281,7 +281,9 @@
       "any2Gsx": {
         "answering": false,
         "phase": null
-      }
+      },
+      "fuelNowKg": null,
+      "cargoPercent": null
     },
     "network": {
       "state": "notConnected",

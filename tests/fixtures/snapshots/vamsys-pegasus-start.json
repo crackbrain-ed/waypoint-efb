@@ -350,7 +350,9 @@
       "any2Gsx": {
         "answering": true,
         "phase": "Preparation"
-      }
+      },
+      "fuelNowKg": null,
+      "cargoPercent": null
     },
     "network": null,
     "weather": {
@@ -557,7 +559,7 @@
       "reason": null
     },
     "fuel": {
-      "value": 6498.275862068966,
+      "value": 4500,
       "state": "ok",
       "at": "2026-01-10T10:00:30\u002B00:00",
       "reason": null

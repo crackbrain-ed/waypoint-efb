@@ -63,6 +63,8 @@ public sealed record SimSample
     public int? GsxBoardingState { get; init; }
     public int? GsxBoarded { get; init; }
     public int? Any2GsxPort { get; init; }
+    /// <summary>GSX's cargo loaded, 0 to 100, as read: the flow judges what a 0 means.</summary>
+    public int? GsxCargoPercent { get; init; }
 
     /// <summary>Engines 1 to 4.</summary>
     public bool?[] EnginesRunning { get; init; } = new bool?[4];
