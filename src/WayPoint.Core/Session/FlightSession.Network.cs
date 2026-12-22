@@ -25,7 +25,7 @@ public sealed partial class FlightSession
     /// interrupted, and not once the next flight has begun.
     /// </summary>
     public NetworkTicket? NetworkRequest() =>
-        _flight is { Status: FlightStatus.Open or FlightStatus.Completed } flight && flight.Id != _doneId
+        _flight is { Status: FlightStatus.Open or FlightStatus.Completed } flight && flight.Id != _doneId && !ReportOnly
         && Network is { } network && Plan is { } plan && Settings.Vatsim is { } id
         && (flight.Status != FlightStatus.Completed || network.BoundTo(id))
             ? new(flight.Id, _generation, id,
@@ -84,7 +84,7 @@ public sealed partial class FlightSession
 
     private void JudgeDisconnect(DateTimeOffset now)
     {
-        if (_flight is not { Status: FlightStatus.Completed } flight || flight.Id == _doneId
+        if (_flight is not { Status: FlightStatus.Completed } flight || flight.Id == _doneId || ReportOnly
             || Network is not { } network || Plan is not { } plan) return;
         Apply(plan.Parked(network.ParkedSince, network.OnlineNow(now), now), now);
     }

@@ -1,0 +1,719 @@
+using Microsoft.Data.Sqlite;
+using WayPoint.Core.Recording;
+using WayPoint.Core.Session;
+using WayPoint.Core.Stages;
+using static WayPoint.Tests.Support;
+
+namespace WayPoint.Tests;
+
+/// <summary>The copies of the flight file (B1 to B8) and the way back from one (X12, X13). All on temp folders.</summary>
+public sealed class StoreBackupTests : IDisposable
+{
+    private const string First = "waypoint-20260110T100000Z-v10.sqlite";
+    private readonly TempFolder _folder = new();
+    private readonly ManualClock _clock = new();
+    private readonly List<string> _log = [];
+    private long? _free = 10_000_000_000;
+
+    public void Dispose() => _folder.Dispose();
+
+    private string Backups => Path.Combine(_folder.Path, "backups");
+    private StoreBackup Backup(Func<string, IFlightStore>? open = null) => new(_folder.Db, _clock, _ => _free, _log.Add, open);
+    private static bool Go() => false;
+    private string[] Kept() => Directory.Exists(Backups) ? Directory.GetFiles(Backups).Select(f => Path.GetFileName(f)!).Order().ToArray() : [];
+
+    private static void Add(IFlightStore store, string id, int samples = 3, FlightStatus status = FlightStatus.Completed) => store.Save(new(
+        new StoredFlight { Id = id, Source = "real", StartedAt = At(0), EndedAt = At(samples), Status = status },
+        Enumerable.Range(0, samples).Select(s => new TrackRow(s, At(s), false, 0, Ground())).ToList(),
+        [new StageRow(0, FlightStage.OnStand, At(0), StageBasis.Observed, At(0), 0)], []));
+
+    private void Fill(params string[] ids)
+    {
+        using var store = FlightStore.Open(_folder.Db);
+        foreach (var id in ids) Add(store, id);
+    }
+
+    private static void Sql(string path, string sql)
+    {
+        using var db = new SqliteConnection($"Data Source={path};Pooling=False");
+        db.Open();
+        using var command = db.CreateCommand();
+        command.CommandText = sql;
+        command.ExecuteNonQuery();
+    }
+
+    /// <summary>Every row of every table, as text.</summary>
+    private static List<string> Content(string path)
+    {
+        using var db = new SqliteConnection($"Data Source={path};Mode=ReadOnly;Pooling=False");
+        db.Open();
+        List<string> All(string sql)
+        {
+            using var command = db.CreateCommand();
+            command.CommandText = sql;
+            using var row = command.ExecuteReader();
+            List<string> rows = [];
+            while (row.Read()) rows.Add(string.Join('|', Enumerable.Range(0, row.FieldCount).Select(i => Convert.ToString(row[i], System.Globalization.CultureInfo.InvariantCulture))));
+            return rows;
+        }
+        return [.. All("PRAGMA user_version"), .. All("SELECT name FROM sqlite_master WHERE type = 'table' ORDER BY name").SelectMany(t => All($"SELECT '{t}', * FROM {t}"))];
+    }
+
+    /// <summary>Every file under the data folder with its bytes.</summary>
+    private Dictionary<string, string> Files() => Directory.GetFiles(_folder.Path, "*", SearchOption.AllDirectories)
+        .ToDictionary(f => Path.GetRelativePath(_folder.Path, f), f => Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(File.ReadAllBytes(f))));
+
+    /// <summary>A flight file that is no database any more, with a journal beside it, and one good backup of two flights.</summary>
+    private byte[] Damage()
+    {
+        Fill("a", "b");
+        Assert.Equal(BackupResult.Made, Backup().Make(Go));
+        var bytes = File.ReadAllBytes(_folder.Db);
+        new Random(1).NextBytes(bytes.AsSpan(0, 200));
+        File.WriteAllBytes(_folder.Db, bytes);
+        Assert.Equal("store-unreadable", Assert.Throws<StoreException>(() => FlightStore.Open(_folder.Db)).Code);
+        // After that look: SQLite clears away a journal it can't use when it opens the file.
+        File.WriteAllText(_folder.Db + "-journal", "a journal of the damaged file");
+        return bytes;
+    }
+
+    [Fact]
+    public void B1_a_copy_of_the_open_file_is_named_with_the_UTC_time_and_the_format()
+    {
+        using var store = FlightStore.Open(_folder.Db);
+        Add(store, "a", 500);
+        Assert.Equal(BackupResult.Made, Backup().Make(Go));
+        Assert.Equal([First], Kept());
+        Assert.Equal(Content(_folder.Db), Content(Path.Combine(Backups, First)));
+        // The file is still the store's: it goes on being written.
+        Add(store, "b");
+        Assert.NotNull(store.Load("b"));
+        Assert.Equal((At(0), 10), (Backup().List().Single().At, Backup().List().Single().Version));
+    }
+
+    [Fact]
+    public void B2_a_copy_that_fails_its_check_is_deleted_and_the_earlier_ones_stay()
+    {
+        using (var store = FlightStore.Open(_folder.Db)) Add(store, "a", 20_000);
+        Assert.Equal(BackupResult.Made, Backup().Make(Go));
+        // A page in the middle of the track is lost; the file still opens and counts its flights.
+        using (var file = File.OpenWrite(_folder.Db))
+        {
+            file.Position = file.Length / 2 / 4096 * 4096;
+            file.Write(Enumerable.Repeat((byte)0xAA, 4096).ToArray());
+        }
+        using (FlightStore.Open(_folder.Db)) { }
+        _clock.Advance(TimeSpan.FromHours(1));
+        Assert.Equal(BackupResult.NotWhole, Backup().Make(Go));
+        Assert.Equal([First], Kept());
+        Assert.NotEmpty(_log);
+    }
+
+    [Fact]
+    public void B3_the_newest_ten_are_kept_and_the_copy_from_before_an_upgrade_survives_twenty()
+    {
+        Fill("a");
+        var upgrade = FlightStore.CopyOf(_folder.Db, 9);
+        File.WriteAllText(upgrade, "the copy from before the upgrade");
+        Directory.CreateDirectory(Backups);
+        File.WriteAllText(Path.Combine(Backups, "mine.sqlite"), "the pilot's own");
+        var backup = Backup();
+        for (var i = 0; i < 20; i++)
+        {
+            Assert.Equal(BackupResult.Made, backup.Make(Go));
+            _clock.Advance(TimeSpan.FromHours(1));
+        }
+        Assert.Equal(Enumerable.Range(10, 10).Select(h => At(h * 3600)), backup.List().Select(b => b.At).Order());
+        Assert.Equal("the copy from before the upgrade", File.ReadAllText(upgrade));
+        Assert.True(backup.UpgradeKept);
+        Assert.Contains("mine.sqlite", Kept());
+
+        // The one just made stays, also when the PC's clock went back; and one that fails takes none away.
+        var early = new ManualClock();
+        early.Advance(TimeSpan.FromDays(-30));
+        Assert.Equal(BackupResult.Made, new StoreBackup(_folder.Db, early, _ => _free).Make(Go));
+        Assert.Equal(10, backup.List().Count);
+        Assert.Contains(backup.List(), b => b.At == At(0).AddDays(-30));
+        var before = Kept();
+        _free = 1;
+        Assert.Equal(BackupResult.NoRoom, backup.Make(Go));
+        Assert.Equal(before, Kept());
+    }
+
+    [Fact]
+    public void B4_one_function_copies_the_flight_file()
+    {
+        var root = new DirectoryInfo(AppContext.BaseDirectory);
+        while (root is not null && !Directory.Exists(Path.Combine(root.FullName, "src", "WayPoint.Core"))) root = root.Parent;
+        var recording = Path.Combine(root!.FullName, "src", "WayPoint.Core", "Recording");
+        string[] With(string words) => Directory.GetFiles(recording, "*.cs").Where(f => File.ReadAllText(f).Contains(words)).Select(f => Path.GetFileName(f)!).Order().ToArray();
+        Assert.Equal(["StoreCopy.cs"], With("sqlite3_backup_init"));
+        Assert.Empty(With("BackupDatabase"));
+        Assert.Empty(With("File.Copy"));
+        // The step to a newer format and the backup both call it.
+        Assert.Equal(["FlightStore.cs", "StoreBackup.cs"], With("StoreCopy.Make("));
+    }
+
+    [Fact]
+    public void B5_a_flight_that_begins_gives_the_copy_up_and_leaves_nothing_of_it()
+    {
+        Fill("a");
+        Assert.Equal(BackupResult.Stopped, Backup().Make(() => true));
+        Assert.Empty(Kept());
+        // It begins once the copy is under way.
+        var looks = 0;
+        Assert.Equal(BackupResult.Stopped, Backup().Make(() => ++looks > 1));
+        Assert.Empty(Kept());
+    }
+
+    [Fact]
+    public void B5_a_save_while_a_copy_is_made_does_not_fail_and_the_copy_is_whole()
+    {
+        using var store = FlightStore.Open(_folder.Db);
+        Add(store, "a", 150_000);
+        var saves = 0;
+        var result = Backup().Make(() =>
+        {
+            // Between two pieces of the copy, on the store's own connection.
+            if (saves < 3) Add(store, $"late-{saves++}");
+            return false;
+        });
+        Assert.Equal((BackupResult.Made, 3), (result, saves));
+        Assert.Equal(4, StoreCopy.Check(Path.Combine(Backups, First)).Flights);
+    }
+
+    [Fact]
+    public void B6_with_too_little_free_space_none_is_made()
+    {
+        Fill("a");
+        _free = new FileInfo(_folder.Db).Length + StoreBackup.Spare - 1;
+        Assert.Equal(BackupResult.NoRoom, Backup().Make(Go));
+        Assert.Empty(Kept());
+        _free++;
+        Assert.Equal(BackupResult.Made, Backup().Make(Go));
+        // A disk that does not say is tried.
+        _free = null;
+        _clock.Advance(TimeSpan.FromHours(1));
+        Assert.Equal(BackupResult.Made, Backup().Make(Go));
+        Assert.Equal(2, Kept().Length);
+    }
+
+    [Fact]
+    public void B7_and_X13_a_backup_takes_the_place_of_the_damaged_file_whose_journal_goes_with_it()
+    {
+        var damaged = Damage();
+        var backup = Path.Combine(Backups, First);
+        var was = File.ReadAllBytes(backup);
+        Assert.Equal(RestoreResult.Restored, Backup().Restore(First, out _));
+        Assert.Equal(Content(backup), Content(_folder.Db));
+        // Copied, not moved; and the damaged file and its journal stand beside, as they were.
+        Assert.Equal(was, File.ReadAllBytes(backup));
+        var aside = _folder.Db + ".damaged-20260110T100000Z";
+        Assert.Equal(damaged, File.ReadAllBytes(aside));
+        Assert.Equal("a journal of the damaged file", File.ReadAllText(aside + "-journal"));
+        Assert.False(File.Exists(_folder.Db + "-journal"));
+        using var store = FlightStore.Open(_folder.Db);
+        Assert.Equal(2, store.LoadCompleted("real").Count);
+    }
+
+    /// <summary>open: it throws at once. half: it wrote a journal first. empty: it opens without its flights.</summary>
+    [Theory]
+    [InlineData("open")]
+    [InlineData("half")]
+    [InlineData("empty")]
+    public void X13_when_the_copy_does_not_open_the_main_file_is_back_byte_for_byte(string how)
+    {
+        var damaged = Damage();
+        var before = Files();
+        var opened = 0;
+        var backup = Backup(path =>
+        {
+            opened++;
+            // The copy is in the file's place by now.
+            Assert.NotEqual(damaged, File.ReadAllBytes(path));
+            if (how == "empty")
+            {
+                Sql(path, "DELETE FROM track_samples; DELETE FROM stage_changes; DELETE FROM flights;");
+                return FlightStore.Open(path);
+            }
+            if (how == "half") File.WriteAllText(path + "-journal", "a journal of the copy");
+            throw new StoreException("store-unreadable", "example");
+        });
+        for (var press = 1; press <= 2; press++)
+        {
+            Assert.Equal((RestoreResult.PutBack, (string?)null), (backup.Restore(First, out var kept), kept));
+            Assert.Equal(press, opened);
+            Assert.Equal(damaged, File.ReadAllBytes(_folder.Db));
+            Assert.Equal("a journal of the damaged file", File.ReadAllText(_folder.Db + "-journal"));
+            // Nothing that was there is gone or changed.
+            var after = Files();
+            Assert.All(before, f => Assert.Equal(f.Value, after[f.Key]));
+            Assert.DoesNotContain(after.Keys, k => k.Contains(".damaged-"));
+        }
+        // And the next one that opens is taken.
+        Assert.Equal(RestoreResult.Restored, Backup().Restore(First, out _));
+    }
+
+    [Fact]
+    public void X13_a_file_another_program_holds_is_left_as_it_is()
+    {
+        var damaged = Damage();
+        using (new FileStream(_folder.Db, FileMode.Open, FileAccess.Read, FileShare.Read))
+            Assert.NotEqual(RestoreResult.Restored, Backup().Restore(First, out _));
+        Assert.Equal(damaged, File.ReadAllBytes(_folder.Db));
+        Assert.Equal("a journal of the damaged file", File.ReadAllText(_folder.Db + "-journal"));
+    }
+
+    [Fact]
+    public void X13_without_room_or_with_a_bad_backup_nothing_is_touched()
+    {
+        Damage();
+        var before = Files();
+        _free = 1;
+        Assert.Equal(RestoreResult.NoRoom, Backup().Restore(First, out _));
+        Assert.Equal(before, Files());
+        _free = null;
+        File.WriteAllText(Path.Combine(Backups, First), "not a database");
+        before = Files();
+        Assert.Equal(RestoreResult.NotWhole, Backup().Restore(First, out _));
+        Assert.Equal(before, Files());
+    }
+
+    /// <summary>journal: the PC stopped with only the journal moved aside. both: in the middle of Windows' own two renames.</summary>
+    [Theory]
+    [InlineData("journal")]
+    [InlineData("both")]
+    public void X13_a_swap_cut_off_by_a_crash_is_undone_at_the_next_start(string at)
+    {
+        var damaged = Damage();
+        const string end = "20260110T100000Z";
+        File.Copy(Path.Combine(Backups, First), _folder.Db + ".from-backup-" + end);
+        File.Move(_folder.Db + "-journal", _folder.Db + ".damaged-" + end + "-journal");
+        if (at == "both") File.Move(_folder.Db, _folder.Db + ".damaged-" + end);
+        StoreBackup.UndoCutOff(_folder.Db);
+        Assert.Equal(damaged, File.ReadAllBytes(_folder.Db));
+        Assert.Equal("a journal of the damaged file", File.ReadAllText(_folder.Db + "-journal"));
+        Assert.Empty(Directory.GetFiles(_folder.Path, "*.damaged-*"));
+        // The start itself does it too, and the backup is offered as before.
+        File.Copy(Path.Combine(Backups, First), _folder.Db + ".from-backup-" + end);
+        File.Move(_folder.Db, _folder.Db + ".damaged-" + end);
+        Assert.Equal("store-unreadable", Assert.Throws<StoreException>(() => FlightStore.Open(_folder.Db)).Code);
+        Assert.Equal(damaged, File.ReadAllBytes(_folder.Db));
+        Assert.Equal(RestoreResult.Restored, Backup().Restore(First, out _));
+    }
+
+    [Fact]
+    public async Task X13_an_open_from_another_thread_in_the_middle_of_the_swap_waits_and_undoes_nothing()
+    {
+        var damaged = Damage();
+        Task<FlightStore>? other = null;
+        var backup = new StoreBackup(_folder.Db, _clock, _ => _free, _log.Add)
+        {
+            MidSwap = () =>
+            {
+                Assert.False(File.Exists(_folder.Db + "-journal"));
+                using var begun = new ManualResetEventSlim();
+                other = Task.Factory.StartNew(() => { begun.Set(); return FlightStore.Open(_folder.Db); }, TaskCreationOptions.LongRunning);
+                Assert.True(begun.Wait(TimeSpan.FromSeconds(30)));
+                // Long enough for an open that does not wait to have done its harm.
+                Assert.False(other.Wait(TimeSpan.FromMilliseconds(500)));
+                Assert.False(File.Exists(_folder.Db + "-journal"));
+                Assert.Equal(damaged, File.ReadAllBytes(_folder.Db));
+            },
+        };
+        Assert.Equal(RestoreResult.Restored, backup.Restore(First, out _));
+        using var store = await other!.WaitAsync(TimeSpan.FromSeconds(30));
+        Assert.Equal(2, store.LoadCompleted("real").Count);
+        var aside = _folder.Db + ".damaged-20260110T100000Z";
+        Assert.Equal(damaged, File.ReadAllBytes(aside));
+        Assert.Equal("a journal of the damaged file", File.ReadAllText(aside + "-journal"));
+    }
+
+    [Fact]
+    public void X13_a_finished_swap_is_not_undone_and_with_all_three_there_nothing_moves()
+    {
+        var damaged = Damage();
+        Assert.Equal(RestoreResult.Restored, Backup().Restore(First, out _));
+        var before = Files();
+        StoreBackup.UndoCutOff(_folder.Db);
+        Assert.Equal(before, Files());
+        File.WriteAllBytes(_folder.Db + ".from-backup-20260110T100000Z", damaged);
+        before = Files();
+        StoreBackup.UndoCutOff(_folder.Db);
+        Assert.Equal(before, Files());
+    }
+
+    [Fact]
+    public void X13_an_undo_that_is_interrupted_is_finished_by_the_next_and_a_second_one_changes_nothing()
+    {
+        var damaged = Damage();
+        const string end = "20260110T100000Z";
+        var aside = _folder.Db + ".damaged-" + end;
+        File.Copy(Path.Combine(Backups, First), _folder.Db + ".from-backup-" + end);
+        File.Move(_folder.Db + "-journal", aside + "-journal");
+        File.Move(_folder.Db, aside);
+        // The file goes back, and its journal is held by another program: it is not opened without it.
+        using (new FileStream(aside + "-journal", FileMode.Open, FileAccess.Read, FileShare.Read))
+            Assert.Equal("store-unavailable", Assert.Throws<StoreException>(() => FlightStore.Open(_folder.Db)).Code);
+        Assert.Equal(damaged, File.ReadAllBytes(_folder.Db));
+        Assert.True(File.Exists(aside + "-journal"));
+        Assert.True(File.Exists(_folder.Db + ".from-backup-" + end));
+        StoreBackup.UndoCutOff(_folder.Db);
+        Assert.Equal("a journal of the damaged file", File.ReadAllText(_folder.Db + "-journal"));
+        Assert.Empty(Directory.GetFiles(_folder.Path, "*.from-backup-*"));
+        var before = Files();
+        StoreBackup.UndoCutOff(_folder.Db);
+        Assert.Equal(before, Files());
+    }
+
+    [Fact]
+    public void A_copy_that_was_not_used_goes_once_the_file_is_back_but_not_while_it_is_the_only_good_one()
+    {
+        Damage();
+        var left = _folder.Db + ".from-backup-20260110T100000Z";
+        var good = File.ReadAllBytes(Path.Combine(Backups, First));
+        File.WriteAllBytes(left, good);
+        File.WriteAllText(Path.Combine(Backups, First), "not a database");
+        StoreBackup.UndoCutOff(_folder.Db);
+        Assert.Equal(good, File.ReadAllBytes(left));
+        File.WriteAllBytes(Path.Combine(Backups, First), good);
+        StoreBackup.UndoCutOff(_folder.Db);
+        Assert.False(File.Exists(left));
+        // The same after a way back that failed.
+        Assert.Equal(RestoreResult.PutBack, Backup(_ => throw new StoreException("store-unreadable", "example")).Restore(First, out _));
+        Assert.Empty(Directory.GetFiles(_folder.Path, "*.from-backup-*"));
+    }
+
+    [Fact]
+    public void The_backups_are_not_checked_again_until_one_changes_and_one_that_is_held_is_not_called_bad()
+    {
+        Fill("a");
+        Assert.Equal(BackupResult.Made, Backup().Make(Go));
+        var path = Path.Combine(Backups, First);
+        File.WriteAllText(path, "not a database");
+        int Said() => _log.Count(l => l.Contains("can't be used"));
+        Assert.Null(Backup().NewestGood(out var unsure));
+        Assert.Null(Backup().NewestGood());
+        Assert.Equal((null, 1), (unsure, Said()));
+        // Another file under the name is looked at; held by another program, it is neither good nor bad.
+        File.Copy(_folder.Db, path, overwrite: true);
+        File.Delete(_folder.Db);
+        File.WriteAllText(_folder.Db + ".damaged-20260110T100000Z", "damaged");
+        using (new FileStream(path, FileMode.Open, FileAccess.ReadWrite, FileShare.None))
+        {
+            Assert.Null(Backup().NewestGood(out unsure));
+            Assert.NotNull(unsure);
+            // No new, empty file is started on that.
+            Assert.Equal("backups-unavailable", Assert.Throws<StoreException>(() => FlightStore.Open(_folder.Db)).Code);
+            Assert.False(File.Exists(_folder.Db));
+            // And they are left alone for a minute. The open above went by the PC's own clock, so this one's minute begins here.
+            Assert.Null(Backup().NewestGood());
+            var said = Said();
+            _clock.Advance(StoreBackup.LookAgain - TimeSpan.FromSeconds(1));
+            Assert.Null(Backup().NewestGood(out unsure));
+            Assert.NotNull(unsure);
+            Assert.Equal(said, Said());
+        }
+        _clock.Advance(StoreBackup.LookAgain);
+        Assert.Equal(1, Backup().NewestGood()!.Flights);
+    }
+
+    [Fact]
+    public void A_folder_that_cannot_be_listed_is_not_an_empty_one_and_the_reason_is_logged_once()
+    {
+        Fill("a");
+        Assert.Equal(BackupResult.Made, Backup().Make(Go));
+        File.Move(_folder.Db, _folder.Db + ".damaged-20260110T100000Z");
+        var folder = new DirectoryInfo(Backups);
+        var rule = new System.Security.AccessControl.FileSystemAccessRule(System.Security.Principal.WindowsIdentity.GetCurrent().User!,
+            System.Security.AccessControl.FileSystemRights.ListDirectory, System.Security.AccessControl.AccessControlType.Deny);
+        var access = folder.GetAccessControl();
+        access.AddAccessRule(rule);
+        folder.SetAccessControl(access);
+        using var store = new ReopeningStore(() => FlightStore.Open(_folder.Db), _log.Add);
+        try
+        {
+            for (var at = 0; at < 60; at += 10) Assert.False(store.TryOpen(At(at)));
+            Assert.Equal("backups-unavailable", store.Problem);
+            Assert.False(File.Exists(_folder.Db));
+            Assert.Contains("UnauthorizedAccessException", Assert.Single(_log, l => l.Contains("backups-unavailable")));
+        }
+        finally
+        {
+            access.RemoveAccessRule(rule);
+            folder.SetAccessControl(access);
+        }
+        // It can be listed again: the backup is offered.
+        Assert.False(store.TryOpen(At(60)));
+        Assert.Equal("store-unreadable", store.Problem);
+    }
+
+    [Fact]
+    public async Task X13_an_open_after_the_copy_is_made_does_not_remove_it()
+    {
+        Damage();
+        Task? other = null;
+        var backup = new StoreBackup(_folder.Db, _clock, _ => _free, _log.Add)
+        {
+            MidCopy = () =>
+            {
+                using var begun = new ManualResetEventSlim();
+                other = Task.Factory.StartNew(() => { begun.Set(); StoreBackup.UndoCutOff(_folder.Db); }, TaskCreationOptions.LongRunning);
+                Assert.True(begun.Wait(TimeSpan.FromSeconds(30)));
+                Assert.False(other.Wait(TimeSpan.FromMilliseconds(500)));
+                Assert.Single(Directory.GetFiles(_folder.Path, "*.from-backup-*"));
+            },
+        };
+        Assert.Equal(RestoreResult.Restored, backup.Restore(First, out _));
+        await other!.WaitAsync(TimeSpan.FromSeconds(30));
+        using var store = FlightStore.Open(_folder.Db);
+        Assert.Equal(2, store.LoadCompleted("real").Count);
+    }
+
+    /// <summary>SQLite takes back what the journal says was cut off: only if the start gives the file its journal again.</summary>
+    [Fact]
+    public void X13_a_real_journal_moved_aside_is_used_again_at_the_next_start()
+    {
+        using (var store = FlightStore.Open(_folder.Db)) foreach (var id in new[] { "a", "b" }) Add(store, id, 5000);
+        var whole = File.ReadAllBytes(_folder.Db);
+        // A save cut off by a crash: half of it is in the file, and the journal knows what stood there.
+        string copy = _folder.Db + ".crashed", end = "20260110T100000Z";
+        using (var db = new SqliteConnection($"Data Source={_folder.Db};Pooling=False"))
+        {
+            db.Open();
+            using var command = db.CreateCommand();
+            command.CommandText = "PRAGMA cache_size = 1; PRAGMA cache_spill = 1; BEGIN IMMEDIATE; DELETE FROM stage_changes; DELETE FROM track_samples; DELETE FROM flights;";
+            command.ExecuteNonQuery();
+            foreach (var side in new[] { "", "-journal" })
+            {
+                using var from = new FileStream(_folder.Db + side, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete);
+                using var to = File.Create(copy + side);
+                from.CopyTo(to);
+            }
+        }
+        Assert.NotEqual(whole, File.ReadAllBytes(copy));
+        File.Move(copy, _folder.Db, overwrite: true);
+        File.WriteAllText(_folder.Db + ".from-backup-" + end, "the copy that was to take its place");
+        File.Move(copy + "-journal", _folder.Db + ".damaged-" + end + "-journal");
+        using var again = FlightStore.Open(_folder.Db);
+        Assert.Equal(2, again.LoadCompleted("real").Count);
+        Assert.Equal(5000, again.LoadTrack("a").Count);
+        Assert.False(File.Exists(_folder.Db + ".damaged-" + end + "-journal"));
+    }
+
+    [Fact]
+    public void X13_when_the_file_cannot_be_put_back_its_name_is_told_and_the_next_start_puts_it_back()
+    {
+        var damaged = Damage();
+        FileStream? held = null;
+        var backup = Backup(_ =>
+        {
+            // Another program takes hold of the damaged file, so it can't be renamed back.
+            held = new FileStream(_folder.Db + ".damaged-20260110T100000Z", FileMode.Open, FileAccess.Read, FileShare.Read);
+            throw new StoreException("store-unreadable", "example");
+        });
+        Assert.Equal(RestoreResult.Stuck, backup.Restore(First, out var kept));
+        held!.Dispose();
+        Assert.Equal("waypoint.sqlite.damaged-20260110T100000Z", kept);
+        Assert.Equal(damaged, File.ReadAllBytes(Path.Combine(_folder.Path, kept!)));
+        Assert.Equal("store-unreadable", Assert.Throws<StoreException>(() => FlightStore.Open(_folder.Db)).Code);
+        Assert.Equal(damaged, File.ReadAllBytes(_folder.Db));
+    }
+
+    [Fact]
+    public void A_damaged_file_of_long_ago_does_not_stop_a_new_one_when_no_backup_can_be_offered()
+    {
+        Damage();
+        Assert.Equal(RestoreResult.Restored, Backup().Restore(First, out _));
+        using (var store = FlightStore.Open(_folder.Db)) Assert.Null(store.StartedBeside);
+        // Later the flight file goes missing. While there is a backup it is offered.
+        File.Delete(_folder.Db);
+        Assert.Equal("store-unreadable", Assert.Throws<StoreException>(() => FlightStore.Open(_folder.Db)).Code);
+        Assert.False(File.Exists(_folder.Db));
+        Directory.Delete(Backups, true);
+        using (var store = FlightStore.Open(_folder.Db)) Assert.Equal("waypoint.sqlite.damaged-20260110T100000Z", store.StartedBeside);
+        using (var store = FlightStore.Open(_folder.Db)) Assert.Null(store.StartedBeside);
+    }
+
+    [Fact]
+    public void A_backup_holds_no_real_world_rows_nor_their_traces_and_the_way_back_works_without_them()
+    {
+        const string old = "TRACE-OF-AN-OLD-ANSWER", raw = "TRACE-OF-AN-ANSWER", number = "TRACE-NUMBER";
+        var comparison = new WayPoint.Core.RealWorld.RealComparisonRecord([new("airTime", "4 min shorter")], At(9));
+        using (var store = FlightStore.Open(_folder.Db))
+        {
+            foreach (var id in new[] { "a", "b" }) Add(store, id);
+            // One the flight file has dropped already, and one it still holds.
+            store.SaveReal("a", "fr24", "track", string.Concat(Enumerable.Repeat(old, 2000)), null, At(0).AddDays(-40));
+            store.SaveReal("a", "fr24", "light", raw, null, At(0));
+            Assert.Equal(1, store.PurgeReal(At(0)));
+            store.SaveCall("fr24", "light", 1, At(0));
+            store.SaveTwin("a", new(At(0), "fr24", "found", null, number, "XTWN", new(2026, 1, 9), "XEXA-XEXB", false, false, true, 1, comparison));
+            store.SaveTwin("b", new(At(0), "adsblol", "route", null, "WPT101", "XTWN", null, "XEXA-XEXB", false, true, false, 0, null));
+        }
+        var main = File.ReadAllBytes(_folder.Db);
+        Assert.Equal(BackupResult.Made, Backup().Make(Go));
+        Assert.Equal(main, File.ReadAllBytes(_folder.Db));
+        var bytes = System.Text.Encoding.Latin1.GetString(File.ReadAllBytes(Path.Combine(Backups, First)));
+        Assert.All(new[] { old, raw, number }, trace => Assert.DoesNotContain(trace, bytes));
+        Assert.Single(Kept());
+
+        File.WriteAllText(_folder.Db, "damaged beyond reading");
+        Assert.Equal(RestoreResult.Restored, Backup().Restore(First, out _));
+        using var again = FlightStore.Open(_folder.Db);
+        Assert.Null(again.LoadReal("a", "light"));
+        var twin = again.LoadTwin("a")!;
+        Assert.Equal((null, null, null, "XEXA-XEXB", "4 min shorter"), (twin.Number, twin.Type, twin.Day, twin.Route, twin.Comparison!.Lines.Single().Words));
+        Assert.Equal("WPT101", again.LoadTwin("b")!.Number);
+        Assert.Equal(2, again.LoadCompleted("real").Count);
+    }
+
+    [Fact]
+    public void Rows_the_flight_file_dropped_before_leave_no_trace_in_a_backup()
+    {
+        const string old = "TRACE-OF-AN-OLD-ANSWER";
+        using (var store = FlightStore.Open(_folder.Db))
+        {
+            Add(store, "a");
+            store.SaveReal("a", "fr24", "track", string.Concat(Enumerable.Repeat(old, 2000)), null, At(0).AddDays(-40));
+            Assert.Equal(1, store.PurgeReal(At(0)));
+        }
+        // Every table is empty: only the free pages may tell of it. Plant it there, whatever this SQLite clears by itself.
+        Sql(_folder.Db, $"PRAGMA secure_delete = OFF; CREATE TABLE gone (body TEXT); INSERT INTO gone VALUES (replace(hex(zeroblob(4000)), '00', '{old}')); DROP TABLE gone;");
+        static string Text(string path) => System.Text.Encoding.Latin1.GetString(File.ReadAllBytes(path));
+        Assert.Contains(old, Text(_folder.Db));
+        Assert.Equal(BackupResult.Made, Backup().Make(Go));
+        Assert.DoesNotContain(old, Text(Path.Combine(Backups, First)));
+    }
+
+    [Fact]
+    public void B5_a_flight_that_begins_while_the_copy_is_rebuilt_gives_it_up()
+    {
+        using (var store = FlightStore.Open(_folder.Db))
+        {
+            Add(store, "a", 100_000);
+            store.SaveCall("fr24", "light", 1, At(0));
+        }
+        // Only what is asked while the copy is rebuilt counts.
+        var during = 0;
+        Assert.Equal(BackupResult.Stopped, Backup().Make(() => new System.Diagnostics.StackTrace().ToString().Contains("DropRaw") && ++during > 3));
+        // SQLite may ask once more on its way out, but does not go on.
+        Assert.InRange(during, 4, 8);
+        Assert.Empty(Kept());
+    }
+
+    [Fact]
+    public void B6_a_copy_that_is_rebuilt_needs_its_size_once_more_where_SQLite_builds_it()
+    {
+        using (var store = FlightStore.Open(_folder.Db))
+        {
+            Add(store, "a");
+            store.SaveCall("fr24", "light", 1, At(0));
+        }
+        var size = new FileInfo(_folder.Db).Length;
+        _free = 2 * size + StoreBackup.Spare - 1;
+        Assert.Equal(BackupResult.NoRoom, Backup().Make(Go));
+        _free++;
+        Assert.Equal(BackupResult.Made, Backup().Make(Go));
+        // On another disk each needs its own.
+        var elsewhere = Path.GetPathRoot(_folder.Db) == @"Q:\" ? @"R:\Temp" : @"Q:\Temp";
+        long there = size + StoreBackup.Spare - 1;
+        StoreBackup Two() => new(_folder.Db, _clock, p => p.StartsWith(elsewhere) ? there : size + StoreBackup.Spare, temp: elsewhere);
+        _clock.Advance(TimeSpan.FromHours(1));
+        Assert.Equal(BackupResult.NoRoom, Two().Make(Go));
+        there++;
+        Assert.Equal(BackupResult.Made, Two().Make(Go));
+    }
+
+    [Fact]
+    public void X13_without_a_flight_file_a_backup_that_fails_leaves_the_place_empty()
+    {
+        Damage();
+        File.Move(_folder.Db, _folder.Db + ".damaged-20260109T100000Z");
+        File.Delete(_folder.Db + "-journal");
+        // One that fails now leaves the place empty again, and one that opens fills it.
+        Assert.Equal(RestoreResult.PutBack, Backup(_ => throw new StoreException("store-unreadable", "example")).Restore(First, out _));
+        Assert.False(File.Exists(_folder.Db));
+        Assert.Equal(RestoreResult.Restored, Backup().Restore(First, out _));
+        using var store = FlightStore.Open(_folder.Db);
+        Assert.Equal(2, store.LoadCompleted("real").Count);
+    }
+
+    [Fact]
+    public void B7_a_backup_of_an_older_format_is_brought_up_to_date_and_leaves_the_upgrade_copy_alone()
+    {
+        Fill("a");
+        Sql(_folder.Db, "DROP TABLE approaches; DROP TABLE briefings; PRAGMA user_version = 9;");
+        Assert.Equal(BackupResult.Made, Backup().Make(Go));
+        var name = Backup().List().Single().Name;
+        Assert.EndsWith("-v9.sqlite", name);
+        var upgrade = FlightStore.CopyOf(_folder.Db, 9);
+        File.WriteAllText(upgrade, "the copy from the real upgrade");
+        File.WriteAllText(_folder.Db, "damaged beyond reading");
+        Assert.Equal(RestoreResult.Restored, Backup().Restore(name, out _));
+        Assert.Equal("10", Content(_folder.Db)[0]);
+        Assert.Equal("the copy from the real upgrade", File.ReadAllText(upgrade));
+        Assert.Equal("9", Content(Path.Combine(Backups, name))[0]);
+    }
+
+    [Fact]
+    public void B8_and_X12_only_a_checked_file_that_wayPoint_named_and_can_read_is_offered()
+    {
+        Fill("a", "b");
+        Assert.Equal(BackupResult.Made, Backup().Make(Go));
+        var good = Path.Combine(Backups, First);
+        string Put(string name)
+        {
+            File.Copy(good, Path.Combine(Backups, name));
+            return name;
+        }
+        // Not wayPoint's names, a newer format by its name, one by its content, one that is no database, and one cut short.
+        var wrong = new List<string>
+        {
+            Put("waypoint-20270101T000000Z-v10.sqlite.old"), Put("other-20270101T000000Z-v10.sqlite"), Put("waypoint-20271301T000000Z-v10.sqlite"),
+            Put("waypoint-20270101T000000Z-v11.sqlite"), Put("waypoint-20270102T000000Z-v10.sqlite"),
+        };
+        Sql(Path.Combine(Backups, wrong[4]), "PRAGMA user_version = 11;");
+        wrong.Add("waypoint-20270103T000000Z-v10.sqlite");
+        File.WriteAllText(Path.Combine(Backups, wrong[5]), "not a database");
+        wrong.Add("waypoint-20270104T000000Z-v10.sqlite");
+        File.WriteAllBytes(Path.Combine(Backups, wrong[6]), File.ReadAllBytes(good)[..20_000]);
+
+        var offered = Backup().NewestGood()!;
+        Assert.Equal((First, 2), (offered.File.Name, offered.Flights));
+        var before = Files();
+        foreach (var name in wrong.Concat([@"..\waypoint.sqlite", @"..\backups\" + First, "", First + "\n"]))
+            Assert.NotEqual(RestoreResult.Restored, Backup().Restore(name, out _));
+        Assert.Equal(before, Files());
+        File.Delete(good);
+        Assert.Null(Backup().NewestGood());
+    }
+
+    [Fact]
+    public void X11_the_folder_holds_only_whole_copies_and_no_secret()
+    {
+        Fill("a");
+        foreach (var secret in new[] { "pin.dat", "devices.dat", "fr24.dat", "settings.json" }) File.WriteAllText(Path.Combine(_folder.Path, secret), "example");
+        Directory.CreateDirectory(Backups);
+        // What a crash left of an earlier one.
+        File.WriteAllText(Path.Combine(Backups, "waypoint-20260109T100000Z-v10.sqlite.part"), "half");
+        File.WriteAllText(Path.Combine(Backups, "waypoint-20260109T100000Z-v10.sqlite.part-journal"), "half");
+        Assert.Equal(BackupResult.Made, Backup().Make(Go));
+        Assert.Equal([First], Kept());
+    }
+
+    [Fact]
+    public void A_flight_that_ended_incomplete_asks_for_no_copy_and_none_is_made_during_one()
+    {
+        using var rig = new Rig();
+        Assert.True(rig.Session.NothingRecorded);
+        rig.Connect().Parked().Taxi();
+        Assert.False(rig.Session.NothingRecorded);
+        Assert.Null(rig.Session.TakeCompleted());
+        rig.Climb().Level(5);
+        Assert.Equal(CommandResult.Ok, rig.Session.End(rig.Id, At(rig.T)));
+        // It is in the main file, and gets into the next copy.
+        Assert.Null(rig.Session.TakeCompleted());
+        Assert.True(rig.Session.NothingRecorded);
+    }
+}

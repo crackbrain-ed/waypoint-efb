@@ -159,7 +159,7 @@ export function BoardingPass({ snapshot, queue, busy, planWait, post, top, child
         <Head snapshot={snapshot}>
           {!free && (
             <span className="wp-anchor">
-              <button type="button" className="wp-button wp-button--ghost wp-button--sm ol-pass__done" aria-expanded={open} aria-controls="dispatched" onClick={() => popups.toggle('dispatched')}><Icon name="check" />Dispatched</button>
+              <button type="button" className="wp-button wp-button--ghost wp-button--sm ol-pass__done" aria-expanded={open} aria-controls="dispatched" onClick={() => popups.toggle('dispatched')}>Dispatched</button>
               <span className="wp-popover ol-pass__steps" role="dialog" aria-label="Dispatched" id="dispatched" data-align="end" hidden={!open}>
                 <span className="wp-popover__title">{done || 'Dispatched'}</span>
                 <dl className="wp-measure__rows">

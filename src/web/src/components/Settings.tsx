@@ -16,6 +16,7 @@ import { waitWords } from './LockScreen.tsx';
 import { PhoneCard } from './PhoneCard.tsx';
 import { ResetCard } from './ResetCard.tsx';
 import { AboutCard } from './AboutCard.tsx';
+import { BackupCard } from './BackupCard.tsx';
 import { WallpaperCard } from './WallpaperCard.tsx';
 import { NotificationsCard } from './NotificationsCard.tsx';
 import { Tip } from './Tip.tsx';
@@ -45,12 +46,13 @@ function WindowCard({ view, busy, post }: { view: SetupView; busy: boolean; post
 }
 
 // In the order a pilot sets wayPoint up: how it looks, how its window behaves, what it tells you, the phone; Reset last, apart.
-const tabs = [['look', 'Appearance', 'sun'], ['window', 'Window', 'monitor'], ['notifications', 'Notifications', 'bell'], ['pin', 'Phone and tablet', 'lock'], ['general', 'Reset', 'settings'], ['about', 'About', 'info']] as const;
+const tabs = [['look', 'Appearance', 'sun'], ['window', 'Window', 'monitor'], ['notifications', 'Notifications', 'bell'], ['pin', 'Phone and tablet', 'lock'], ['logbook', 'Logbook', 'logbook'], ['general', 'Reset', 'settings'], ['about', 'About', 'info']] as const;
 const about: Record<(typeof tabs)[number][0], string> = {
   look: 'Wallpaper, transparency, tips and movement.',
   window: 'How the wayPoint window opens and closes.',
   notifications: 'Which Windows notifications wayPoint sends.',
   pin: 'Open wayPoint on a phone or tablet on your Wi-Fi.',
+  logbook: 'A copy of your flights after every flight, in case the file breaks.',
   general: 'Start wayPoint again from the beginning.',
   about: 'The version, the source code, whose data wayPoint uses, and where to report a problem.',
 };
@@ -244,6 +246,7 @@ export function Settings({ snapshot, lost, wallpaperThumb, ...calls }: SetupCall
           )}
           {tab === 'look' && setup.view && <WallpaperCard view={setup.view} snapshot={snapshot} busy={setup.busy} post={setup.post} thumb={wallpaperThumb} />}
           {tab === 'notifications' && setup.view && <NotificationsCard view={setup.view} busy={setup.busy} post={setup.post} />}
+          {tab === 'logbook' && <BackupCard notice={snapshot.backup} />}
           {tab === 'general' && <ResetCard calls={calls.reset} />}
           {tab === 'about' && <AboutCard update={snapshot.update} flying={!!snapshot.flight} onDevice={onDevice} />}
           {tab === 'window' && setup.view && <WindowCard view={setup.view} busy={setup.busy} post={(...what) => void setup.post(...what)} />}

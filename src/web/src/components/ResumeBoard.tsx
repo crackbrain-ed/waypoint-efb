@@ -53,7 +53,7 @@ export function ResumeBoard({ snapshot }: { snapshot: Snapshot }) {
         <Seen icon="heading" label="Heading" value={seen?.headingMagneticDeg == null ? null : { text: degreesText(seen.headingMagneticDeg) }} />
       </section>
       <ol className="wp-flow-steps" aria-label="Resume, in order">
-        <Step order={1} state={running ? 'verified' : 'needs-you'} icon={running ? 'ok' : loading ? 'hourglass' : 'hand'}
+        <Step order={1} state={running ? 'verified' : 'needs-you'} icon={running ? 'sim' : loading ? 'hourglass' : 'hand'}
           name={running ? `${name} is running` : loading ? `${name} isn't connected yet` : `Start ${name}`}
           note={running ? `Since ${formatTime(sim.since)}` : 'wayPoint keeps listening for it.'} />
         <Step order={2} state={running ? 'needs-you' : 'pending'} icon="hand" name="Load your aircraft at the last position"

@@ -679,6 +679,7 @@
     box-shadow: var(--shadow-overlay);
     transition: opacity var(--duration-base) var(--ease-out), transform var(--duration-base) var(--ease-out);
   }
+  .wp-toast:not(:has(> .wp-toast__icon)) { grid-template-columns: 1fr auto; } /* the title says it all: no icon */
   .wp-toast[data-starting-style],
   .wp-toast[data-ending-style] { opacity: 0; transform: translateY(var(--space-2)); }
   .wp-toast[data-tone="ok"] { --toast-tone: var(--color-status-ok-fg); }
@@ -4190,7 +4191,7 @@
      section.wp-run [aria-labelledby]
        .wp-run__head > h2.wp-run__title + p.wp-run__note
        ol.wp-run__steps > li.wp-run__step [data-status="ok|starting|waiting|with-sim|failed"]
-         .wp-icon-tile--sm  .wp-run__text > .wp-run__name + .wp-run__state (icon + word) */
+         .wp-icon-tile--sm  .wp-run__text > .wp-run__name + .wp-run__state (icon + word; ok: the word alone) */
   .wp-run { display: flex; flex-direction: column; gap: var(--space-3); padding: var(--space-3) var(--space-4) var(--space-4); border: var(--border-width) solid var(--color-border-subtle); border-radius: var(--radius-xl); background: var(--color-surface-card); }
   .wp-run__head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: var(--space-1) var(--space-4); }
   .wp-run__title { display: flex; align-items: center; gap: var(--space-1); margin: 0; color: var(--color-text-muted); font-size: var(--type-label-size); line-height: var(--type-label-leading); font-weight: var(--weight-medium); }
@@ -4379,7 +4380,7 @@
    *       ul.wp-conn-group__list > li.wp-conn [data-status="ok|needs-you|optional"]
    *         .wp-icon-tile
    *         .wp-conn__main > .wp-conn__name (+ .wp-conn__value) + .wp-benefit + .wp-conn__flows
-   *         .wp-conn__state (icon + word)
+   *         .wp-conn__state (icon + word; a good state: the word alone)
    *         .wp-conn__action (Change)
    *         .wp-conn__edit [hidden]  label, input, Save, Cancel, a proof line
    * ================================================================== */
@@ -5941,8 +5942,6 @@
   .wp-steps__item[data-state="done"] .wp-steps__link { border-inline-start-color: var(--color-status-ok-border); }
   .wp-run__step { position: relative; }
   .wp-run__step[data-status="ok"]::after { content: ""; position: absolute; inset-inline: var(--space-2); bottom: 0; border-block-end: var(--border-width) solid var(--color-status-ok-border); transform-origin: left; pointer-events: none; }
-  .wp-status-row .wp-tile-badge { color: var(--color-status-ok-fg); }
-  .wp-status-row .wp-icon-tile:has(> .wp-tile-badge) { position: relative; } /* the tick sits on its own tile, not at the sheet's edge */
   .wp-steps__item[data-state="failed"] { color: var(--color-danger-fg); font-weight: var(--weight-semibold); }
   .wp-steps__item[data-state="failed"] .wp-steps__mark,
   .wp-run__step[data-status="failed"] .wp-icon-tile { border: var(--border-width) solid var(--color-danger-solid); background: var(--color-danger-solid); color: var(--color-text-on-danger); }
@@ -6005,8 +6004,6 @@
       & .wp-starting > .wp-arc { animation: wp-turn var(--motion-arc-turn) var(--ease-linear) infinite; transform-origin: center; }
       & .wp-steps__item[data-state="done"] .wp-tick { animation: wp-draw var(--motion-tick-draw) var(--ease-out) both; }
       & .wp-steps__item[data-state="done"] .wp-steps__link { animation: wp-fill-x var(--motion-line-fill) var(--ease-out) both; }
-      & .wp-run__step[data-status="ok"] .wp-tick,
-      & .wp-status-row[data-status="ok"] .wp-tick { animation: wp-draw var(--motion-tick-draw) var(--ease-out) both; }
       & .wp-run__step[data-status="ok"]::after { animation: wp-fill-x var(--motion-line-fill) var(--ease-out) both; }
       & .wp-steps__item[data-state="failed"] .wp-steps__mark,
       & .wp-run__step[data-status="failed"] .wp-icon-tile { animation: wp-shake var(--motion-shake) var(--ease-out) 1; }
@@ -6027,7 +6024,7 @@
 
 /* ======================================================================
  * Round 16 · Loudness by fill in the tool rows (review 5, 6 and 12). A
- * running tool is quiet: a muted word with its green tick. A tool that
+ * running tool is quiet: its muted word alone. A tool that
  * didn't start stands alone as a solid red fill with its icon, and one
  * waiting for the pilot as a solid needs-you fill: never colour alone, the
  * icon and the word stay.
@@ -6035,8 +6032,6 @@
 @layer components {
   .wp-run__step[data-status="ok"] .wp-run__state,
   .wp-status-row[data-status="ok"] .wp-status-row__state { color: var(--color-text-muted); }
-  .wp-run__step[data-status="ok"] .wp-run__state > .wp-icon,
-  .wp-status-row[data-status="ok"] .wp-status-row__state > .wp-icon { color: var(--color-status-ok-fg); }
   .wp-run__step[data-status="failed"] .wp-run__state,
   .wp-status-row[data-status="failed"] .wp-status-row__state,
   .wp-status-row[data-status="needs-you"] .wp-status-row__state { display: inline-flex; align-items: center; width: fit-content; padding: 0 var(--space-2); border-radius: var(--radius-pill); background: var(--color-danger-solid); color: var(--color-text-on-danger); }

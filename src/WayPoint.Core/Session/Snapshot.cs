@@ -66,9 +66,12 @@ public sealed record Snapshot(
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public LookView? Look { get; init; }
 
-    /// <summary>After "Fly on from here", until the next Start: the callsign of the flight whose report was not seen as sent; empty when unknown.</summary>
+    /// <summary>Until the next Start or "It's sent": the callsign of the flight finished without its report seen as sent; empty when unknown.</summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public string? UnsentReport { get; init; }
+    /// <summary>That flight, for "It's sent".</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? UnsentReportFlight { get; init; }
     /// <summary>The callsign that "Fly on from here" could not disconnect.</summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public string? StillConnected { get; init; }
@@ -85,10 +88,22 @@ public sealed record Snapshot(
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public Updates.UpdateView? Update { get; init; }
 
+    /// <summary>A backup that failed, or one to put in the place of a damaged flight file; null when there is nothing to say.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public BackupNotice? Backup { get; init; }
+
     /// <summary>wayPoint ended in a crash last time and the pilot has not answered yet; left out when not.</summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
     public bool CrashedLastTime { get; init; }
 }
+
+/// <param name="State">failed, damaged, replacing, stuck, or beside: a new flight file was started, and a damaged one is still there.</param>
+/// <param name="Why">For failed: noRoom, notWhole or cantWrite.</param>
+/// <param name="Flight">For failed: the flight it was made after; empty when that can't be told.</param>
+/// <param name="At">For damaged and replacing: when the backup was made.</param>
+/// <param name="Flights">For damaged and replacing: how many flights it holds.</param>
+/// <param name="File">For stuck and beside: the name the pilot's own file has now.</param>
+public sealed record BackupNotice(string State, string? Why = null, string? Flight = null, DateTimeOffset? At = null, int? Flights = null, string? File = null);
 
 public sealed record SetupTool(string Id, bool Found, bool Ticked);
 
@@ -164,6 +179,11 @@ public sealed record SimView(SimState State, string? Name, DateTimeOffset Since,
 /// <param name="Reason">Set when Id is null: simOff, noFlight, notRecording or ambiguous.</param>
 public sealed record StageView(FlightStage? Id, DateTimeOffset? Since, string? Reason);
 
+/// <param name="CanSend">wayPoint presses it, or would on "Send it".</param>
+/// <param name="MayBeSent">Whether it went through can't be seen.</param>
+/// <param name="AfterRestart">The flight was finished before wayPoint started: nothing is pressed before "Send it".</param>
+public sealed record ReportView(bool CanSend, bool MayBeSent, bool AfterRestart);
+
 public sealed record FlightView(
     string Id, FlightStatus Status, DateTimeOffset StartedAt, DateTimeOffset? EndedAt,
     IReadOnlyList<StageEntry> Stages, InterruptionView? Interruption, FiguresView Figures, ProfileView Profile,
@@ -173,6 +193,9 @@ public sealed record FlightView(
     /// <summary>"Fly on from here" also disconnects this flight's callsign from VATSIM. Left out when not.</summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
     public bool DisconnectsOnNext { get; init; }
+    /// <summary>The Pegasus report of a finished flight, while it was not seen as sent; null otherwise.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public ReportView? Report { get; init; }
     /// <summary>What Open SimBrief passes on, slot by slot.</summary>
     public FlightValues Values { get; init; } = null!;
     public PlanView? Plan { get; init; }
@@ -344,7 +367,7 @@ public sealed record LastSeenView(
 
 public sealed record ValueView(object? Value, ValueState State, DateTimeOffset? At, string? Reason);
 
-/// <param name="Problem">Why the flight file is not open: store-unavailable, store-newer or store-unreadable.</param>
+/// <param name="Problem">Why the flight file is not open: store-unavailable, store-newer, store-unreadable, or backups-unavailable: it is missing, and its backups can't be read.</param>
 public sealed record RecorderView(RecorderState State, DateTimeOffset? LastSavedAt, string? Problem);
 
 /// <param name="Own">One of the pilot's own pictures, not a shipped one.</param>

@@ -145,7 +145,7 @@ public sealed class ReportFactsTests : IDisposable
         var node = Node(fixture);
         foreach (var name in new[] { "name", "lastName" }) node["sim"]![name] = "Zephyrjet X-QZVB";
         node["recorder"]!["problem"] = UserPath;
-        foreach (var name in new[] { "unsentReport", "stillConnected" }) node[name] = "QZK482V";
+        foreach (var name in new[] { "unsentReport", "unsentReportFlight", "stillConnected" }) node[name] = "QZK482V";
         node["airlineAirport"] = JsonNode.Parse("""{ "icao": "XQZB", "at": "2026-01-10T10:00:00Z" }""");
         node["appNotices"] = JsonNode.Parse("""[{ "key": "quorbex", "id": "quorbex", "name": "Quorbex", "kind": "failed", "why": "drummolek" }]""");
         node["setup"]!["featured"] = "Quandrel Vexnacht";

@@ -311,14 +311,14 @@ test('the tool strip is quiet while all is well and says what is wrong when the 
   const page = render(load('cruise'));
   assert.equal(page.text('.wp-tool-strip'), 'Apps: Apps: all running');
   page.update(load('sim-silent'));
-  assert.match(page.text('.wp-tool-strip__forward'), /sim.*No data, /);
+  assert.match(page.text('.wp-tool-strip__forward'), /simNo data$/);
   assert.equal(page.find('.wp-tool-strip__forward').dataset.status, 'stale');
   page.update(load('interrupted-sim-closed'));
   assert.match(page.text('.wp-tool-strip__forward'), /Stopped \d\d:\d\dZ/);
   const paused = load('cruise');
   paused.sim.state = 'paused';
   page.update(paused);
-  assert.match(page.text('.wp-tool-strip__forward'), /Paused, /);
+  assert.match(page.text('.wp-tool-strip__forward'), /Paused(, \d|$)/);
   page.unmount();
 });
 

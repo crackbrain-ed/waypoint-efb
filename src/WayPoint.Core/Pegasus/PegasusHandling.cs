@@ -56,7 +56,11 @@ public sealed record PegasusCountdownView(string FlightId, string Step, int Roun
 /// Decides when wayPoint presses one of Pegasus's known buttons for one flight, each at most once. Before the flight moves
 /// a window in doubt is waited out; on stand it ends the step. Single-threaded, with no clock and no IO of its own.
 /// </summary>
-public sealed class PegasusHandling(string flightId, PegasusNames names, Func<PegasusStep, bool> pressed)
+/// <param name="afterRestart">
+/// The flight was finished before this run: Pegasus is only looked at until the pilot presses "Send it", and pressed only
+/// while its window names this flight.
+/// </param>
+public sealed class PegasusHandling(string flightId, PegasusNames names, Func<PegasusStep, bool> pressed, bool afterRestart = false)
 {
     private enum State { Waiting, Held, Counting, Pressed, Done, Stopped }
 
@@ -131,6 +135,9 @@ public sealed class PegasusHandling(string flightId, PegasusNames names, Func<Pe
     private PegasusLogFacts? _atPress;
     private PegasusFacts? _facts;
     private bool _holds;
+    /// <summary>The pilot has not pressed "Send it" yet, for a flight finished before this run.</summary>
+    private bool AwaitsSend => afterRestart && !_sendPressed;
+    private bool _sendPressed;
 
     private Outcome Of(PegasusStep step) => _steps[(int)step];
 
@@ -279,8 +286,11 @@ public sealed class PegasusHandling(string flightId, PegasusNames names, Func<Pe
         if (_facts is not { OnStand: true } f) return null;
         var (complete, submit) = (Of(PegasusStep.Complete), Of(PegasusStep.Submit));
         if (submit is { State: State.Stopped, Made: true })
-            return new(null, "Your report may already be sent. Look in Pegasus before you press anything.");
+            return new(null, MayBeSent);
         if (PressedNote([PegasusStep.Complete, PegasusStep.Submit]) is { } at) return new(null, at) { Works = true };
+        if (AwaitsSend && complete.Open)
+            return f.Look is { UserLine: BookingMatch.Differs } ? new(null, OtherFlight) { LookFirst = true }
+                : new(null, ShowsThisFlight ? Needs + "press Complete Flight, then Submit in Pegasus." : MayBeSent);
         // The pilot opened the summary.
         if (complete is { State: State.Waiting or State.Held or State.Stopped, Made: false } && f.Look is { } shown && PegasusShapes.SummaryOpen(shown))
             return new(null, Needs + "press Submit in Pegasus.");
@@ -297,6 +307,39 @@ public sealed class PegasusHandling(string flightId, PegasusNames names, Func<Pe
         }
         return complete.State == State.Stopped || submit.State == State.Stopped
             ? new(null, "wayPoint may have pressed Complete Flight. Look in Pegasus before you press anything.") : null;
+    }
+
+    private const string MayBeSent = "Your report may already be sent. Look in Pegasus before you press anything.";
+
+    /// <summary>The last look showed this flight's line in Pegasus: its report is still there to be sent.</summary>
+    private bool ShowsThisFlight => _facts?.Look is { Reach: WindowReach.Open, UserLine: BookingMatch.Same, NoFlight: false };
+
+    /// <summary>Nothing says whether the report went through: a Submit without its proof, or a restart since.</summary>
+    public bool ReportMayBeSent => Of(PegasusStep.Submit) is { State: State.Stopped, Made: true }
+        || (afterRestart && !ShowsThisFlight && Of(PegasusStep.Complete).State is not (State.Pressed or State.Done));
+
+    /// <summary>
+    /// wayPoint still presses the report's buttons by its own rules, or would at once on "Send it". After a restart that is
+    /// only so while every rule holds and the window names this flight.
+    /// </summary>
+    public bool MaySend(PegasusFacts now)
+    {
+        if (now is not { OnStand: true, CompleteAsk: true, Submits: true }) return false;
+        if (!names.Proven(PegasusControl.CompleteFlight) || !names.Proven(PegasusControl.Submit)) return false;
+        var (complete, submit) = (Of(PegasusStep.Complete), Of(PegasusStep.Submit));
+        if (!AwaitsSend)
+            return !OtherBooking(_facts?.Look) && !(submit.State == State.Stopped)
+                && (complete.Open || complete.State is State.Pressed or State.Done);
+        return complete.Open && submit.Open && Unfit(now) is null && NotYet(now) is null && ShowsThisFlight
+            && _facts!.Look is { } look && (PegasusShapes.CompletePage(look) || PegasusShapes.EndPage(look));
+    }
+
+    /// <summary>"Send it". It presses nothing itself: the steps go on, each with its own guards and countdown.</summary>
+    public bool Send(PegasusFacts now)
+    {
+        if (!MaySend(now)) return false;
+        _sendPressed = true;
+        return true;
     }
 
     private static string HeldWords(PegasusStep step) => $"{Needs}open wayPoint, or press {ButtonOf(step)} in Pegasus yourself.";
@@ -355,7 +398,7 @@ public sealed class PegasusHandling(string flightId, PegasusNames names, Func<Pe
             _waitSince = null;
             return false;
         }
-        var every = busy || (facts.OnStand && Of(PegasusStep.Complete).State != State.Stopped) ? PegasusRules.LiveEvery : PegasusRules.QuietEvery;
+        var every = busy || (facts.OnStand && !AwaitsSend && Of(PegasusStep.Complete).State != State.Stopped) ? PegasusRules.LiveEvery : PegasusRules.QuietEvery;
         if (_lastLook is { } last && at - last < every - TimeSpan.FromMilliseconds(500)) return false;
         _lastLook = at;
         return true;
@@ -378,12 +421,13 @@ public sealed class PegasusHandling(string flightId, PegasusNames names, Func<Pe
     public (PegasusStep Step, PegasusLook Seen)? Step(PegasusFacts facts, TimeSpan at)
     {
         (_facts, _at, _why) = (facts, at, null);
-        if (facts.OnStand) _standAt ??= at;
+        if (facts.OnStand && !AwaitsSend) _standAt ??= at;
         Booking(facts);
         Recorded();
         Results(facts, at);
         if (facts.OnStand)
         {
+            if (AwaitsSend) return null;
             if (Of(PegasusStep.Complete).Open) return Complete(facts, at);
             return Of(PegasusStep.Complete).State == State.Done && Of(PegasusStep.Submit).Open ? Submit(facts, at) : null;
         }
@@ -703,6 +747,8 @@ public sealed class PegasusHandling(string flightId, PegasusNames names, Func<Pe
         var known = PegasusShapes.CompletePage(enabled) || PegasusShapes.EndPage(enabled);
         // Another flight's line: Complete Flight would end that flight, so it is never pressed.
         var shape = Unreached(look.Reach) ?? (look.UserLine == BookingMatch.Differs ? Differs
+            // What was matched before the restart is not known any more: the window has to name this flight again.
+            : afterRestart && look.UserLine != BookingMatch.Same ? NotTold
             : known && (s.State != State.Counting || look.Window == _window) ? null : NotAsKnown);
         var wait = shape ?? NotYet(facts) ?? (control == ControlState.Disabled ? Disabled : null);
         if (wait is not null)

@@ -226,7 +226,7 @@ test('in flight VATSIM has its time and no press', () => {
   s.flight!.network!.readAt = READ;
   const page = render(s);
   const line = page.all('.ol-read').find((l) => l.textContent!.startsWith('VATSIM'))!;
-  assert.equal(line.textContent, 'VATSIM read 10:02Z, every 15 s');
+  assert.equal(line.textContent, 'VATSIM read 10:02Z');
   assert.equal(line.querySelector('button'), null);
   page.unmount();
 });

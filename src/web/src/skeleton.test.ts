@@ -217,7 +217,7 @@ test('the flight page draws the parts of screen 17, and nothing else of its own'
     const weather = s.flight?.weather?.departure;
     if (weather?.source === 'atis') Object.assign(weather, { was: 'A', differs: { windDegrees: 230, windKt: null, pressureHpa: 1009 } });
     const page = render(s);
-    for (const b of page.all('.ol-ask__more')) page.click(b);
+    for (const b of page.all('.ol-ask__more, .ol-wx__foot button')) page.click(b);
     for (const c of classes(page.app)) drawn.add(c);
     page.unmount();
     if (s.flight?.brief?.kind !== 'arrival') continue;
