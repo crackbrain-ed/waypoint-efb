@@ -45,7 +45,7 @@ public sealed class WindowsToolCloserTests : IDisposable
     }
 
     private static WindowsToolCloser Closer(TimeSpan? wait = null, WindowCalls? calls = null, WindowsElevatedClose? elevated = null) =>
-        new(SimSourceKind.Real, _ => Name, wait ?? TimeSpan.FromSeconds(2), TimeProvider.System, calls, elevated);
+        new(SimSourceKind.Real, Support.ProgramsRunningAs(Name), wait ?? TimeSpan.FromSeconds(2), TimeProvider.System, calls, elevated);
 
     /// <summary>Windows' own close with a launcher of ours: it notes the ids and answers, and never runs anything.</summary>
     private sealed class Launcher(ElevatedAnswer answer = ElevatedAnswer.Asked, TimeSpan? reading = null)
@@ -68,7 +68,7 @@ public sealed class WindowsToolCloserTests : IDisposable
     }
 
     private static Task<ToolClosed> Ask(WindowsToolCloser closer, string? executable = null, bool noPath = false) =>
-        closer.CloseAsync(ToolId.VPilot, noPath ? null : executable ?? Exe, default);
+        closer.CloseAsync(ProgramId.VPilot, noPath ? null : executable ?? Exe, default);
 
     [Theory]
     [InlineData("normal")]
@@ -132,6 +132,20 @@ public sealed class WindowsToolCloserTests : IDisposable
         Assert.Equal((0, false), (posts, process.HasExited));
     }
 
+    [Theory]
+    [InlineData(ProgramList.Sim)]
+    [InlineData("notClosed")]
+    [InlineData("unknown")]
+    public async Task What_is_not_declared_as_closable_is_not_asked(string id)
+    {
+        var process = await Start("normal");
+        var posts = 0;
+        var closer = new WindowsToolCloser(SimSourceKind.Real, new ProgramList([new("notClosed", "Example", Name) { Start = new(true, 1) }]),
+            TimeSpan.FromSeconds(2), TimeProvider.System, WindowsToolCloser.RealCalls with { Post = _ => { posts++; return PostOutcome.Refused; } });
+        Assert.Equal(new ToolClosed(CloseResult.NotRunning), await closer.CloseAsync(id, Exe, default));
+        Assert.Equal((0, false), (posts, process.HasExited));
+    }
+
     [Fact]
     public async Task An_unreadable_path_is_left_open()
     {
@@ -155,7 +169,7 @@ public sealed class WindowsToolCloserTests : IDisposable
     {
         var ours = await Start("normal");
         var theirs = await Start("normal");
-        var watch = new ProcessWatch();
+        var watch = new ProcessWatch(Support.Programs.ProcessName);
         WayPoint.Core.Apps.AppRun run;
         using (var handle = ToolProcess.Open(ours.Id, out _)) run = new(ours.Id, ToolProcess.MadeAt(handle)!.Value, Exe);
         Assert.True(watch.Alive(run));
@@ -198,7 +212,7 @@ public sealed class WindowsToolCloserTests : IDisposable
         await Start("refuse");
         using var stop = new CancellationTokenSource(TimeSpan.FromMilliseconds(500));
         await Assert.ThrowsAnyAsync<OperationCanceledException>(() =>
-            Closer(TimeSpan.FromMinutes(1)).CloseAsync(ToolId.VPilot, Exe, stop.Token).WaitAsync(TimeSpan.FromSeconds(20)));
+            Closer(TimeSpan.FromMinutes(1)).CloseAsync(ProgramId.VPilot, Exe, stop.Token).WaitAsync(TimeSpan.FromSeconds(20)));
     }
 
     [Fact]
@@ -206,7 +220,7 @@ public sealed class WindowsToolCloserTests : IDisposable
 
     [Fact]
     public void The_real_closer_cannot_be_built_for_the_fake_source() => Assert.Throws<InvalidOperationException>(
-        () => new WindowsToolCloser(SimSourceKind.Replay, _ => Name, TimeSpan.Zero, TimeProvider.System, calls: null));
+        () => new WindowsToolCloser(SimSourceKind.Replay, Support.ProgramsRunningAs(Name), TimeSpan.Zero, TimeProvider.System, calls: null));
 
     [Fact]
     public void No_other_test_builds_the_real_closer_and_none_here_names_a_real_tool()
@@ -370,7 +384,7 @@ public sealed class WindowsToolCloserTests : IDisposable
     /// </summary>
     private static async Task<WayPoint.Core.Apps.AppRun> StartedThroughWindows(Process window)
     {
-        WayPoint.Core.Apps.IAppStarter starter = new WindowsToolStarter(SimSourceKind.Real, _ => null, _ => null, new NoSim(), info =>
+        WayPoint.Core.Apps.IAppStarter starter = new WindowsToolStarter(SimSourceKind.Real, Support.Programs, _ => null, new NoSim(), info =>
         {
             if (!info.UseShellExecute) throw new System.ComponentModel.Win32Exception(740);
             return Process.GetProcessById(window.Id);

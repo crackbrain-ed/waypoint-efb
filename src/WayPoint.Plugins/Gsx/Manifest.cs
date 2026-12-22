@@ -10,6 +10,7 @@ public sealed class GsxPlugin : IPlugin, IGroundHandling
         Capabilities = [Capability.SimRead, Capability.InstallRead],
         Program = new("couatl64_MSFS2024")
         {
+            Close = 20,
             Key = new(RegistryRoot.Machine, @"SOFTWARE\WOW6432Node\Fsdreamteam\GSX Pro"), Via = "starts with the sim",
             // Its record is its maker's installer's, which has other add-ons too: it says where the file is, not that GSX is there.
             Record = new(RecordBy.NameStart, "FSDreamTeam Universal Installer"), Files = [new(FolderRoot.Install, ["couatl64"])],

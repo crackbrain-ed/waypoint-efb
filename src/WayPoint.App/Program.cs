@@ -102,7 +102,7 @@ internal static class Program
             var setup = new SetupService(services.Settings, reader, services.Detector)
                 { Wallpapers = new WallpaperStore(options.DataFolder, log.Write) };
             var session = new FlightSession(new FlightRecorder(store, log.Write), new StageRules(), new SessionRules(), source.Kind,
-                () => setup.Settings, log.Write, new WayPoint.Core.Pegasus.ReportKeeperFile(options.DataFolder, log.Write), source.Clock, services.Plugins) { Directory = airports, PassSelcal = options.PassSelcal };
+                () => setup.Settings, log.Write, new WayPoint.Core.Pegasus.ReportKeeperFile(options.DataFolder, log.Write), source.Clock, services.Plugins) { Directory = airports, PassSelcal = options.PassSelcal, AircraftProfiles = services.Plugins.Profiles };
 
             var apps = new AppsService(services.Apps, setup, services.Detector, log.Write);
             var hub = new SnapshotHub { CrashedLastTime = lastRun.Crashed };
@@ -136,6 +136,8 @@ internal static class Program
                 ? BackupService.OpenInExplorer : _ => log.Write("Would open the folder of the backups.");
             var backups = new BackupService(new StoreBackup(options.Database, TimeProvider.System, log: log.Write), worker, hub, setup, openFolder, log.Write);
             worker.Backups = backups;
+            var ownAircraft = new OwnAircraft(services.Own, services.Plugins, setup, worker, options.Sim == SimSourceKind.Real && !UnseenWindows.On
+                ? BackupService.OpenInExplorer : _ => log.Write("Would open the folder of the aircraft profiles."), log.Write);
             // After the worker: its constructor publishes the first snapshot, which the ask count reads.
             var pin = new PinLock(new FilePinStore(options.DataFolder, new DpapiProtector(), log.Write), TimeProvider.System,
                 () => OpenAsks.Count(hub.Latest), new FileDeviceStore(options.DataFolder, new DpapiProtector(), log.Write),
@@ -163,7 +165,7 @@ internal static class Program
             parts = new WebServer.WebParts(worker, hub, TimeSpan.FromMilliseconds(250),
                 Path.Combine(AppContext.BaseDirectory, "wwwroot"), pin, setup, apps, history, phone, realWorld)
                 { Events = events, Airports = airports, Reset = resetting, Backups = backups, Updates = (updater, () => post(TrayIcon.End)),
-                    Report = new(VelopackUpdates.ThisBuild().Number.ToString(3), installer.Installed, lastRun, () => log.Tail()), Plugins = services.Plugins, Log = log.Write };
+                    Report = new(VelopackUpdates.ThisBuild().Number.ToString(3), installer.Installed, lastRun, () => log.Tail()), Plugins = services.Plugins, Log = log.Write, Own = ownAircraft };
             var web = WebServer.Build(options, parts);
             try { web.StartAsync().GetAwaiter().GetResult(); }
             catch (IOException e)

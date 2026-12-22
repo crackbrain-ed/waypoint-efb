@@ -25,6 +25,8 @@ public static class ReportFacts
 
     private static readonly string[] Asks = [.. Enum.GetNames<AskId>().Select(JsonNamingPolicy.CamelCase.ConvertName)];
     private static readonly string[] Windows = ["working", "waiting", "stopped", "booked", "limited"];
+    private static readonly string[] Programs =
+        [ProgramList.Sim, Tools.Gsx, Tools.Any2Gsx, Tools.ActiveSky, Tools.SimBrief, Tools.VPilot, Tools.Pegasus];
     private static readonly string[] ToolStates =
         ["running", "notRunning", "cantTell", "starting", "waiting", "wasRunning", "didntStart", "withSim", "planRead", "noPlan"];
     private static readonly string[] StartStates = ["waiting", "starting", "running", "wasRunning", "withSim", "didntStart", "cantTell", "left"];
@@ -54,7 +56,7 @@ public static class ReportFacts
         Add("shown", "Shown", ask is null or { Id: "startRest" } ? null : Said(ReportWords.Clean($"{ask.Title} | {ask.Line}", numbers: false)));
         var sim = snapshot.Sim;
         Add("sim", "Sim", $"{Word(sim.State)}, flight loaded {YesNo(sim.FlightLoaded)}, main menu {YesNo(sim.MainMenu)}, loading {YesNo(sim.Loading)}");
-        Add("tools", "Tools", string.Join(", ", snapshot.Tools.Where(t => Tools.Parse(t.Id) is not null && ToolStates.Contains(t.State)).Select(t => $"{t.Id} {t.State}")));
+        Add("tools", "Tools", string.Join(", ", snapshot.Tools.Where(t => Programs.Contains(t.Id) && ToolStates.Contains(t.State)).Select(t => $"{t.Id} {t.State}")));
         Add("starting", "Starting", snapshot.Flight?.Starting is { } starting ? Starting(starting) : null);
         Add("signIns", "Sign-ins", snapshot.Sessions is { } s ? Listed(SignIns, [.. s.Select(x => (x.Key, x.Value))]) : null);
         Add("recording", "Recording", Word(snapshot.Recorder.State));
@@ -115,7 +117,7 @@ public static class ReportFacts
             .Concat(own.Count == 0 ? [] : [$"own apps {string.Join(" and ", own)}"]));
     }
 
-    private static bool IsTool(StartingToolView started) => started.Name is null && Tools.Parse(started.Id) is not null;
+    private static bool IsTool(StartingToolView started) => started.Name is null && Programs.Contains(started.Id);
 
     private static string Listed(string[] words, params (string Id, string? State)[] states) =>
         string.Join(", ", states.Where(s => words.Contains(s.State)).Select(s => $"{s.Id} {s.State}"));

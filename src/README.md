@@ -768,6 +768,7 @@ The last step of the first run has a card "Your apps": the simmer programs wayPo
 - An app you switch on starts **with wayPoint**, or with a flight: **before MSFS** or **after MSFS is ready**, in the one order shown on **Flows**. Those of a flight wait for its booking, plan and filing, as the programs do. Nothing is started that already runs, or that the sim starts itself.
 - **Close after the flight** asks an app wayPoint started to close, with the tools, after MSFS closed. It is never forced.
 - **Take off every flow** switches one you added off, in every flow. wayPoint keeps its options and the file you approved in `settings.json`, and the app stays under **Add an app**.
+- **Forget this app** asks once and then takes one you added out of `settings.json` and out of the start order: its options, its path and the hash of the file you approved. `settings.unreadable.json` is deleted if it holds any of them. The app itself is not touched, flights already flown keep its name, and a copy saved with Reset stays as it is. Added again, it is a new app.
 - The first switch-on keeps the file's hash. A changed file is not started until you say Start on the notice.
 - A program you added has **Start options (optional)**: the words it needs after its name, up to 200 characters on one line, passed on as typed. Example: ReShade's `inject64.exe` needs `FlightSimulator2024.exe` there, and starts **Before MSFS**. It waits for MSFS and then ends. An app with options that starts before MSFS and is gone while MSFS runs has done its work: it stays "Started" and is not started again until MSFS has closed too.
 - Start options can be read by any program on the PC while the app runs, so a password does not belong there.
@@ -800,6 +801,48 @@ No automated run does these: they act on the real PC.
 4. Close after the flight: close MSFS after a landed flight and see the app asked to close.
 5. Online on VATSIM, press Track on VATSIM Radar: it opens your flight.
 
+## Your own aircraft profile
+
+wayPoint knows some aircraft by itself: the names of their flap steps, and switches the sim's own values don't show. For another aircraft you can write a profile. It is one small file with data and nothing that runs.
+
+1. Settings, Plugins, Aircraft, **Open the folder** (on the PC). It is the folder `profiles` in wayPoint's data folder.
+2. Save the profile there as a `.json` file, then press **Read again**. It is listed with the badge **Yours**.
+3. Switch it on. Until then nothing of it counts, and after every change of the file it is off again.
+
+An invented aircraft with everything a profile can hold:
+
+```json
+{
+  "id": "example-xtwn",
+  "name": "Example XTWN",
+  "contract": 1,
+  "match": { "icaoTypes": ["XTWN"], "titleContains": ["Example Twin"] },
+  "flapNames": ["0", "1", "2", "FULL"],
+  "variables": [
+    { "key": "brake", "name": "L:EXAMPLE_PARK_BRAKE", "unit": "number", "min": 0, "max": 3 },
+    { "key": "pilot", "name": "L:EXAMPLE Pilot", "unit": "bool", "min": 0, "max": 1 }
+  ],
+  "readings": {
+    "parkingBrake": { "from": "brake", "onWhen": 1, "zeroCountsAfterOne": true },
+    "autopilot": { "from": "pilot", "onWhen": 1 }
+  },
+  "sources": { "flapNames": "the aircraft's manual" }
+}
+```
+
+- `id`: small letters, digits and hyphens, and none that wayPoint has already. `name`: up to 40 characters, and not the name of one of wayPoint's own. `contract`: 1.
+- `match`: the ICAO types it is for, up to 15. With `titleContains` it is only for those whose title in the sim holds one of these texts; leave it out for every aircraft of the type.
+- `flapNames`: a name for each step of the flap lever, from up to full, up to 12 characters each. Leave it out if you don't know them.
+- `variables`: what the sim is asked for, read only, each with the range its value can have. `readings` says what it means: `parkingBrake` or `autopilot` is on when the variable has the value `onWhen`. With `zeroCountsAfterOne` a 0 says off only once it has been on in this flight.
+- `sources`: where you read it, for yourself.
+- Not taken from your file: `atcModelEquals`, `notDriven`, `noteChanges` and `onEveryAircraft`. They reach past your one aircraft, or are for wayPoint's own notes.
+
+What wayPoint knows itself always comes first: your profile adds what is missing and changes nothing. Flap names count at once. What is read from the sim counts from the next time the sim connects, because the sim is told what to read only then.
+
+No automatic step of wayPoint's ever goes by your profile: presses, stages and the end of loading go by the sim's own values and wayPoint's own profiles alone. An autopilot reading shows on the page; a parking brake reading shows nowhere yet.
+
+A file wayPoint can't take is listed as **Not used**, with the reason. At most 20 files are read, the first ones by name, each up to 64 KB, with plain letters, digits, spaces and `_ . - ( )` in its name. Links and sub-folders are not followed. All profiles that are on, wayPoint's own included, may ask for 40 values together.
+
 ## Data and logs
 
 - Real flights: `%LOCALAPPDATA%\wayPoint\waypoint.sqlite`
@@ -812,6 +855,7 @@ No automated run does these: they act on the real PC.
 - The window's place: `window.json` beside `settings.json`. Its browser profile: the folder `app-profile` there.
 - The PIN: `pin.dat` beside `settings.json`. It is protected for your Windows account and holds a salted hash, never the PIN.
 - Your own wallpapers: the folder `wallpapers` in the data folder, two files per picture.
+- Your own aircraft profiles: the folder `profiles` in the data folder. **Reset settings** leaves the files and switches them off; **Erase everything** removes them. "Save a copy" holds them, but nothing behind a link there; a backup of the flights does not.
 
 ## Stop
 

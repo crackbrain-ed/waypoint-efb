@@ -18,7 +18,7 @@ public sealed class AirlineSessionTests : IDisposable
     private readonly FlightSession _session;
     private SetupSettings _setup = Plans.Setup with
     {
-        Tools = Tools.Programs.ToDictionary(Tools.Id, _ => true), Airline = AirlineSite.Parse("airline.example"), Vatsim = VatsimId.Parse("9000001"),
+        Tools = Support.Programs.All.ToDictionary(t => t, _ => true), Airline = AirlineSite.Parse("airline.example"), Vatsim = VatsimId.Parse("9000001"),
     };
 
     public AirlineSessionTests()
@@ -377,7 +377,7 @@ public sealed class AirlineSessionTests : IDisposable
     [Fact]
     public void An_amber_Pegasus_ask_keeps_the_bar_before_the_asks_to_start_programs()
     {
-        _session.ToolsFound(Tools.Programs.ToDictionary(t => t, _ => true));
+        _session.ToolsFound(Support.Programs.All.ToDictionary(t => t, _ => true));
         string? id = null;
         foreach (var signal in Example().Signals())
         {
@@ -398,7 +398,7 @@ public sealed class AirlineSessionTests : IDisposable
         for (var t = 300; t < 600; t += 35)
         {
             var at = TimeSpan.FromSeconds(t);
-            _session.StartStep(_session.StartLook(at).ToDictionary(x => x, _ => (bool?)null), new HashSet<ToolId>(), at, at, At(300));
+            _session.StartStep(_session.StartLook(at).ToDictionary(x => x, _ => (bool?)null), new HashSet<string>(), at, at, At(300));
         }
         var asks = Flight(300).Asks;
         Assert.Equal("startPegasus", Assert.Single(asks, a => a.State == "current").Id);

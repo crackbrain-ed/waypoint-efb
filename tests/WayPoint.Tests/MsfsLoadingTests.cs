@@ -16,7 +16,7 @@ public sealed class MsfsLoadingTests : IDisposable
 {
     private readonly Rig _rig = new(setup: Plans.Setup with
     {
-        Tools = Tools.Programs.ToDictionary(Tools.Id, _ => true), Airline = AirlineSite.Parse("airline.example"),
+        Tools = Support.Programs.All.ToDictionary(t => t, _ => true), Airline = AirlineSite.Parse("airline.example"),
         Vatsim = VatsimId.Parse(NetFacts.Cid), HandlePegasus = true, ConnectForMe = true,
     });
 

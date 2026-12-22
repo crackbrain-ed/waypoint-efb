@@ -20,11 +20,12 @@ namespace WayPoint.Tests;
 /// <summary>K1.2: the closed lists a tool's own code adds to: what is read, asked, opened, answered and kept.</summary>
 public sealed class PinnedListsTests
 {
-    /// <summary>What the six that plugins declare now were called when the pin was made.</summary>
+    /// <summary>What the six that plugins declare now were called when the pin was made, and the two that came since.</summary>
     private static readonly Dictionary<string, string> Before = new()
     {
         ["gsx.refuel"] = "GsxRefuelState", ["gsx.boarding"] = "GsxBoardingState", ["gsx.boarded"] = "GsxBoarded", ["gsx.cargo"] = "GsxCargoPercent",
-        ["any2gsx.port"] = "Any2GsxPort", ["aircraft.parkingBrakeSwitch"] = "ParkingBrakeSwitch",
+        ["any2gsx.port"] = "Any2GsxPort", ["fenix-a320.parkingBrakeSwitch"] = "ParkingBrakeSwitch",
+        ["a220-300.parkingBrakeSwitch"] = "a220-300.parkingBrakeSwitch", ["a220-300.autopilotMaster"] = "a220-300.autopilotMaster",
     };
 
     /// <summary>K3.5: as a set, laid beside the pin in the pin's order. The declared ones are asked for after the stock ones now.</summary>
@@ -128,22 +129,22 @@ public sealed class PinnedListsTests
         pc.InstallAll();
         var plugins = Support.BuiltIns();
         var detector = pc.Detector(plugins);
-        WayPoint.Core.Plugins.Contracts.ProgramAccess Of(ToolId tool) => plugins.Find(Tools.Id(tool))!.Manifest!.Program!;
+        WayPoint.Core.Plugins.Contracts.ProgramAccess Of(string tool) => plugins.Find(tool)!.Manifest!.Program!;
 
         Assert.All(detector.Detect(), t => Assert.True(t.Found, t.Id.ToString()));
         Say([.. detector.Detect().Select(t => t.Via)]);
-        Assert.NotNull(detector.Executable(ToolId.ActiveSky));
-        Below(pc.InstallFolders[ToolId.Gsx], detector.Executable(ToolId.Gsx)!);
-        Below(pc.InstallFolders[ToolId.Pegasus], detector.Executable(ToolId.Pegasus)!);
-        Below(pc.Roaming, detector.Executable(ToolId.Any2Gsx)!, Environment.SpecialFolder.ApplicationData);
+        Assert.NotNull(detector.Executable(ProgramId.ActiveSky));
+        Below(pc.InstallFolders[ProgramId.Gsx], detector.Executable(ProgramId.Gsx)!);
+        Below(pc.InstallFolders[ProgramId.Pegasus], detector.Executable(ProgramId.Pegasus)!);
+        Below(pc.Roaming, detector.Executable(ProgramId.Any2Gsx)!, Environment.SpecialFolder.ApplicationData);
         // The two that are known by a name in the lists.
-        Say(Of(ToolId.Gsx).Record!.Text, Of(ToolId.ActiveSky).Record!.Text);
+        Say(Of(ProgramId.Gsx).Record!.Text, Of(ProgramId.ActiveSky).Record!.Text);
 
-        Below(pc.InstallFolders[ToolId.Pegasus], pc.Finder.ReadFolder(Of(ToolId.Pegasus))!);
+        Below(pc.InstallFolders[ProgramId.Pegasus], pc.Finder.ReadFolder(Of(ProgramId.Pegasus))!);
         // An install folder on the network is not looked in: the documented place.
         const string network = @"\\";
         pc.Registry.Set(MadeUpPc.PegasusKey, "InstallLocation", network + @"server\share");
-        Below(pc.Local, pc.Finder.ReadFolder(Of(ToolId.Pegasus))!, Environment.SpecialFolder.LocalApplicationData);
+        Below(pc.Local, pc.Finder.ReadFolder(Of(ProgramId.Pegasus))!, Environment.SpecialFolder.LocalApplicationData);
         Say(network);
 
         // The other copy of the sim, by the beginning of its folder's name.

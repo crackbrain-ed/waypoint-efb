@@ -1,44 +1,47 @@
 namespace WayPoint.Core.Setup;
 
 /// <param name="Via">How it was found, or null.</param>
-public sealed record DetectedTool(ToolId Id, bool Found, string? Via);
+public sealed record DetectedTool(string Id, bool Found, string? Via);
 
 /// <summary>Read-only: which tools are on this PC.</summary>
 public interface IProgramDetector
 {
+    /// <summary>The programs that are looked for.</summary>
+    ProgramList Programs { get; }
+
     IReadOnlyList<DetectedTool> Detect();
 
     /// <summary>
     /// The full path of a closable tool's program file, read afresh, or null when it can't be derived. It can hold the
     /// Windows user name, so it is never put in a view or a log.
     /// </summary>
-    string? Executable(ToolId tool);
+    string? Executable(string tool);
 }
 
 /// <summary>Read-only: which tools are running. Null means can't tell.</summary>
 public interface IProgramWatch
 {
-    IReadOnlyDictionary<ToolId, bool?> Running(IEnumerable<ToolId> tools);
+    IReadOnlyDictionary<string, bool?> Running(IEnumerable<string> tools);
 }
 
-public sealed class FixedProgramDetector : IProgramDetector
+public sealed class FixedProgramDetector(ProgramList programs) : IProgramDetector
 {
-    /// <summary>Invented places: nothing is ever there.</summary>
-    public string? Executable(ToolId tool) =>
-        Tools.Closable.Contains(tool) ? $@"C:\ExampleTools\{Tools.Id(tool)}\{Tools.ProcessName(tool)}.exe" : null;
+    public ProgramList Programs => programs;
 
+    /// <summary>Invented places: nothing is ever there.</summary>
+    public string? Executable(string tool) =>
+        programs.Closable.Contains(tool) ? $@"C:\ExampleTools\{tool}\{programs.ProcessName(tool)}.exe" : null;
+
+    /// <summary>All of them, the sim as one of its two copies.</summary>
     public IReadOnlyList<DetectedTool> Detect() =>
-    [
-        new(ToolId.Msfs2024, true, "Steam"), new(ToolId.Gsx, true, "starts with the sim"),
-        new(ToolId.Any2Gsx, true, null), new(ToolId.ActiveSky, true, null), new(ToolId.VPilot, true, null), new(ToolId.Pegasus, true, null),
-    ];
+        programs.All.Select(p => new DetectedTool(p, true, p == ProgramList.Sim ? "Steam" : programs.Find(p)!.Via)).ToList();
 }
 
 /// <summary>All running, unless a test says otherwise.</summary>
 public sealed class FixedProgramWatch : IProgramWatch
 {
-    public Dictionary<ToolId, bool?> States { get; } = [];
+    public Dictionary<string, bool?> States { get; } = [];
 
-    public IReadOnlyDictionary<ToolId, bool?> Running(IEnumerable<ToolId> tools) =>
+    public IReadOnlyDictionary<string, bool?> Running(IEnumerable<string> tools) =>
         tools.ToDictionary(t => t, t => States.TryGetValue(t, out var state) ? state : true);
 }

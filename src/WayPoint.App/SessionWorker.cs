@@ -81,7 +81,7 @@ public sealed record ProfilesView(string State, IReadOnlyList<ProfileChoice> Lis
 /// <param name="Clock">Real time, never the replay's: the 30 s are the pilot's.</param>
 /// <param name="NewRound">Told the closing round before its tools and apps are asked: Windows' question is asked once per round.</param>
 public sealed record ClosingParts(
-    IProgramWatch Watch, IToolCloser Closer, Func<ToolId, string?> Executable, WayPoint.Core.Pegasus.IPegasusReport Pegasus, TimeProvider Clock,
+    IProgramWatch Watch, IToolCloser Closer, Func<string, string?> Executable, WayPoint.Core.Pegasus.IPegasusReport Pegasus, TimeProvider Clock,
     Action<int>? NewRound = null);
 
 /// <summary>The only caller of the session: signals, the 1 s tick and commands go through one channel.</summary>
@@ -154,7 +154,7 @@ public sealed partial class SessionWorker : IAsyncDisposable, ISessionCommands
             // One save at a time, so this is counted by one thread.
             plans.Setup.TicksTaken = tools =>
             {
-                if (tools.Contains(ToolId.Pegasus)) _pegasusTaken++;
+                if (tools.Contains(Tools.Pegasus)) _pegasusTaken++;
                 _work.Writer.TryWrite((s, now) => s.TicksTaken(tools, now));
             };
             WireSessions();
@@ -243,19 +243,19 @@ public sealed partial class SessionWorker : IAsyncDisposable, ISessionCommands
             SeeClosing(s);
             // The ticked tools, and those still named on the page.
             var tools = needs is ClosingNeeds.Nothing or ClosingNeeds.Msfs ? [] : setup.ToClose
-                .Concat(view?.Tools.Where(t => !t.App).Select(t => Tools.Parse(t.Id)!.Value) ?? []).Distinct().ToList();
+                .Concat(view?.Tools.Where(t => !t.App).Select(t => t.Id) ?? []).Distinct().ToList();
             return (needs, tools, apps);
         });
         // Off, or not yet time: no process and no log is read.
         if (needs == ClosingNeeds.Nothing) return;
 
-        var running = await Task.Run(() => parts.Watch.Running([ToolId.Msfs2024, .. look]), _stop.Token);
+        var running = await Task.Run(() => parts.Watch.Running([ProgramList.Sim, .. look]), _stop.Token);
         var report = needs == ClosingNeeds.MsfsToolsAndPegasus ? await Task.Run(parts.Pegasus.Read, _stop.Token) : (WayPoint.Core.Pegasus.PegasusVerdict?)null;
         var alive = apps.Count == 0 ? [] : await Task.Run(
             () => apps.ToDictionary(a => a.Id, a => _plans!.Apps!.Parts.Watch.Alive(a.Run)), _stop.Token);
         var (ask, askApps, round) = await Command((s, _) =>
         {
-            var facts = new ClosingFacts(setup.ToClose, setup.Settings.CloseTools || apps.Count > 0, running.GetValueOrDefault(ToolId.Msfs2024),
+            var facts = new ClosingFacts(setup.ToClose, setup.Settings.CloseTools || apps.Count > 0, running.GetValueOrDefault(ProgramList.Sim),
                 s.OffBlocksUnfinished(), running, report)
             {
                 SimLinked = s.SimLinked, ReportProven = s.PegasusReportProven,
@@ -276,22 +276,22 @@ public sealed partial class SessionWorker : IAsyncDisposable, ISessionCommands
         foreach (var (id, run) in askApps) _closes.Add(Task.Run(() => CloseApp(id, run, round)));
     }
 
-    private async Task Close(ClosingParts parts, ToolId tool, int round)
+    private async Task Close(ClosingParts parts, string tool, int round)
     {
         ToolClosed answer;
         try
         {
-            _log?.Invoke($"Asking {Tools.Id(tool)} to close.");
+            _log?.Invoke($"Asking {tool} to close.");
             answer = await parts.Closer.CloseAsync(tool, parts.Executable(tool), _stop.Token);
         }
         // Stopping: what was asked stays asked.
         catch (OperationCanceledException) when (_stop.IsCancellationRequested) { return; }
         catch (Exception e)
         {
-            _log?.Invoke($"Closing {Tools.Id(tool)} failed: {e.GetType().Name}");
+            _log?.Invoke($"Closing {tool} failed: {e.GetType().Name}");
             answer = new(CloseResult.LeftOpen, LeftOpen.CantTell);
         }
-        if (answer.Result == CloseResult.LeftOpen) _log?.Invoke($"{Tools.Id(tool)} is left open: {answer.Why}.");
+        if (answer.Result == CloseResult.LeftOpen) _log?.Invoke($"{tool} is left open: {answer.Why}.");
         _work.Writer.TryWrite((s, _) =>
         {
             _busy.Remove(tool);
@@ -354,9 +354,9 @@ public sealed partial class SessionWorker : IAsyncDisposable, ISessionCommands
             {
                 plans.Setup.Reload();
                 var setup = plans.Setup.Settings;
-                var ticked = Tools.Programs.Where(t => setup.Tools.GetValueOrDefault(Tools.Id(t))).ToList();
+                var ticked = plans.Setup.Programs.All.Where(t => setup.Tools.GetValueOrDefault(t)).ToList();
                 var at = plans.Starting is null ? default : StartingElapsed();
-                var running = ticked.Count > 0 ? plans.Watch.Running(ticked) : new Dictionary<ToolId, bool?>();
+                var running = ticked.Count > 0 ? plans.Watch.Running(ticked) : new Dictionary<string, bool?>();
                 await Command((s, now) => { s.ToolsSeen(running, at, now); return true; });
                 // Before the early return for the loading program: an airline flight follows Pegasus's log whatever else is read.
                 if (plans.Pegasus is { } pegasus && await Command((s, _) => s.PegasusWatch()) is { } watch)

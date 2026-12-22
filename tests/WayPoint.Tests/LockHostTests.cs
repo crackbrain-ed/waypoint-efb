@@ -172,7 +172,7 @@ public class LockHostTests
         clock.Advance(TimeSpan.FromSeconds(1));
         await host.PollStarting();
         await host.StartsAnswered();
-        Assert.Equal([ToolId.ActiveSky], starter.Asked);
+        Assert.Equal([ProgramId.ActiveSky], starter.Asked);
         using var state = await Send(host, HttpMethod.Get, "/api/state", null);
         Assert.Equal(HttpStatusCode.Unauthorized, state.StatusCode);
         Assert.DoesNotContain("starting", await state.Content.ReadAsStringAsync());

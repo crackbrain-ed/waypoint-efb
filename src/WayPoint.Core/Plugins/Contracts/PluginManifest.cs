@@ -53,6 +53,8 @@ public sealed record PluginManifest(string Id, string Name, PluginKind Kind, str
     public ImmutableList<PluginClaim> Claims { get; init; } = [];
     public ImmutableList<PluginSetting> Settings { get; init; } = [];
     public ImmutableList<PluginVariable> Variables { get; init; } = [];
+    /// <summary>For an aircraft: what its variables mean and which aircraft it is for. Its variables are the manifest's.</summary>
+    public AircraftProfile? Profile { get; init; }
 
     /// <summary>For <see cref="Capability.OutsideHttp"/>, and for <see cref="Capability.PageWindow"/> where no call is made: the sites it asks or opens.</summary>
     public ImmutableList<PluginSite> Sites { get; init; } = [];

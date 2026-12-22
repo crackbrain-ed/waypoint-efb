@@ -13,5 +13,5 @@ public sealed record ToolClosed(CloseResult Result, LeftOpen? Why = null);
 public interface IToolCloser
 {
     /// <param name="executable">The only program file that may be asked, or null when none could be derived.</param>
-    Task<ToolClosed> CloseAsync(ToolId tool, string? executable, CancellationToken ct);
+    Task<ToolClosed> CloseAsync(string tool, string? executable, CancellationToken ct);
 }

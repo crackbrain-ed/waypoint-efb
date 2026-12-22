@@ -454,12 +454,12 @@ public sealed class WiringTests : IDisposable
         var path = Path.Combine(Path.GetDirectoryName(Path.GetFullPath(ExamplePath))!, "starting", name + ".jsonl");
         Assert.True(File.Exists(path));
         var lines = File.ReadAllLines(path).Where(l => l.Length > 0).Select(l => JsonDocument.Parse(l).RootElement).ToList();
-        var running = s.StartingWatch.Running([ToolId.ActiveSky, ToolId.Msfs2024, ToolId.VPilot, ToolId.Pegasus, ToolId.Gsx]);
-        foreach (var tool in new[] { ToolId.ActiveSky, ToolId.Msfs2024, ToolId.VPilot, ToolId.Pegasus })
-            Assert.Equal(lines.Any(l => l.GetProperty("tool").GetString() == Tools.Id(tool) && l.TryGetProperty("running", out _)), running[tool]);
-        Assert.Equal(running[ToolId.Msfs2024], running[ToolId.Gsx]);
+        var running = s.StartingWatch.Running([ProgramId.ActiveSky, ProgramId.Msfs2024, ProgramId.VPilot, ProgramId.Pegasus, ProgramId.Gsx]);
+        foreach (var tool in new[] { ProgramId.ActiveSky, ProgramId.Msfs2024, ProgramId.VPilot, ProgramId.Pegasus })
+            Assert.Equal(lines.Any(l => l.GetProperty("tool").GetString() == tool && l.TryGetProperty("running", out _)), running[tool]);
+        Assert.Equal(running[ProgramId.Msfs2024], running[ProgramId.Gsx]);
         var needsAdmin = lines.Any(l => l.GetProperty("tool").GetString() == "vpilot" && l.TryGetProperty("needsAdmin", out _));
-        Assert.Equal(needsAdmin ? StartResult.NeedsAdmin : StartResult.Started, await s.Starter.StartAsync(ToolId.VPilot, default));
+        Assert.Equal(needsAdmin ? StartResult.NeedsAdmin : StartResult.Started, await s.Starter.StartAsync(ProgramId.VPilot, default));
     }
 
     [Theory]

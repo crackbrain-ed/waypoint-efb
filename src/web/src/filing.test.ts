@@ -2,8 +2,8 @@
 import assert from 'node:assert/strict';
 import { after, test } from 'node:test';
 import { askQueue } from './asks.ts';
-import { act, close, render, type Options, type Page } from './testing/dom.ts';
-import { openAccount, openFlows } from './testing/flows.ts';
+import { act, close, render, type Page } from './testing/dom.ts';
+import { lineOf, openAccount, openFlows } from './testing/flows.ts';
 import { load, loadSetup } from './testing/snapshots.ts';
 import type { PlanAsk, SetupView, Snapshot } from './state.ts';
 
@@ -13,22 +13,21 @@ const tick = () => act(async () => {});
 const nav = (page: Page, name: string) => page.click([...page.app.querySelectorAll('a')].find((a) => a.textContent === name)!);
 const labels = (page: Page) => page.all('.ol-ask__actions button:not([aria-controls])').map((b) => b.textContent);
 
-/** Flows with the airline flight on VATSIM picked, and the sheet of VATSIM's account or of vPilot open. */
-async function sheet(setup: SetupView, which: 'VATSIM' | 'vPilot' = 'VATSIM', snapshot = load('start-empty'), options: Options = {}): Promise<Page> {
-  const page = render(snapshot, { setup, ...options });
-  if (which === 'VATSIM') await openAccount(page, 'VATSIM');
-  else {
-    await openFlows(page);
-    page.click(page.button('vPilot connect'));
-    await tick();
-  }
+/** Flows with the airline flight on VATSIM picked, and vPilot's line open. */
+async function vPilotLine(setup: SetupView): Promise<Page> {
+  const page = render(load('start-empty'), { setup });
+  await openFlows(page);
+  page.click(page.button('Change vPilot'));
+  await tick();
   return page;
 }
+const pluginSays = (page: Page) => page.text('.wp-flow-step__panel > .wp-conn__quiet');
 
 test('both switches post to their own routes', async () => {
-  for (const [which, where, route] of [['VATSIM', '#vatsim-window', 'vatsim/window'], ['vPilot', '#vpilot-connect', 'vpilot/connect']] as const) {
-    const page = await sheet({ ...loadSetup('connections'), vatsim: 'saved', vatsimId: '9000001', fileForMe: true }, which);
-    const toggle = page.find<HTMLButtonElement>(`${where} [role="switch"]`);
+  // VATSIM's is the line's own; vPilot's own switch starts it, so connecting is in the opened line.
+  for (const [which, where, route] of [['VATSIM', '.wp-flow-step__control', 'vatsim/window'], ['vPilot', '.wp-flow-step__panel', 'vpilot/connect']] as const) {
+    const page = await vPilotLine({ ...loadSetup('connections'), vatsim: 'saved', vatsimId: '9000001', fileForMe: true });
+    const toggle = lineOf(page, which).querySelector(`${where} [role="switch"]`)!;
     assert.equal(toggle.getAttribute('aria-checked'), 'true');
     page.click(toggle);
     await tick();
@@ -37,29 +36,30 @@ test('both switches post to their own routes', async () => {
   }
 });
 
-test("the vPilot row says where its plugin stands, also when vPilot isn't found", async () => {
+test("the vPilot line says where its plugin stands, also when vPilot isn't found", async () => {
   for (const [state, said] of [
     ['ready', /plugin is in vPilot/], ['nextStart', /from vPilot's next start/], ['waits', /once vPilot has closed/],
     ['leftOut', /holds no vPilot plugin/], ['notFound', /can't find vPilot/], ['foreign', /leaves it alone/], ['failed', /couldn't change/],
   ] as const) {
     const view = loadSetup('connections');
-    const page = await sheet({ ...view, vPilot: { on: true, state }, detected: view.detected.filter((d) => d.id !== 'vpilot') }, 'vPilot');
-    assert.match(page.text('#vpilot-connect .wp-conn__proof'), said);
+    const page = await vPilotLine({ ...view, vPilot: { on: true, state }, detected: view.detected.filter((d) => d.id !== 'vpilot') });
+    assert.match(pluginSays(page), said);
     page.unmount();
   }
 });
 
-test('the vPilot row says that vPilot still runs the older plugin, in place of where the new one stands', async () => {
+test('the vPilot line says that vPilot still runs the older plugin, in place of where the new one stands', async () => {
   const view = loadSetup('connections');
-  const page = await sheet({ ...view, vPilot: { on: true, state: 'waits', older: true } }, 'vPilot');
-  assert.equal(page.text('#vpilot-connect .wp-conn__proof'), "vPilot still runs wayPoint's older plugin. ATC messages start after vPilot's next start.");
+  const page = await vPilotLine({ ...view, vPilot: { on: true, state: 'waits', older: true } });
+  assert.equal(pluginSays(page), "vPilot still runs wayPoint's older plugin. ATC messages start after vPilot's next start.");
   page.unmount();
 });
 
 test('a signed-out VATSIM shows on its row with a Sign in', async () => {
   const snapshot = load('start-empty');
   snapshot.sessions = { vatsim: 'signedOut' };
-  const page = await sheet(loadSetup('connections'), 'VATSIM', snapshot);
+  const page = render(snapshot, { setup: { ...loadSetup('connections'), vatsim: 'saved', vatsimId: '9000001' } });
+  await openAccount(page, 'VATSIM');
   page.click(page.button('Sign in to VATSIM'));
   assert.deepEqual(page.signIns, ['vatsim']);
   page.unmount();

@@ -27,6 +27,8 @@ const DROP = [
   'discord', 'little', 'navmap', 'volanta',
   // The names of the plugins' tints: colours, some of them first names, surnames or an airline.
   'azure', 'copper', 'cyan', 'indigo', 'olive', 'plum', 'rose', 'sand', 'slate', 'teal',
+  // In the plugins' manifests these are parts of folders and names of settings and variables, and no sentence has them.
+  'bin', 'boarded', 'cargo', 'identity', 'pro',
 ];
 
 /** Stands where a value goes into a sentence: a word it touches is no word. */
@@ -101,7 +103,7 @@ const root = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
 
 /** The program's own sources. The example flights, the invented pages and the list of airports are no sentences of wayPoint's. */
 export function sources() {
-  return ['src/WayPoint.Core', 'src/WayPoint.App'].flatMap((folder) => readdirSync(join(root, folder), { recursive: true })
+  return ['src/WayPoint.Core', 'src/WayPoint.App', 'src/WayPoint.Plugins'].flatMap((folder) => readdirSync(join(root, folder), { recursive: true })
     .filter((file) => file.endsWith('.cs') && !/^(bin|obj|Replay)[\\/]/.test(file) && !/^Fake|^KnownAirports\.cs$/.test(basename(file)))
     .map((file) => readFileSync(join(root, folder, file), 'utf8')));
 }

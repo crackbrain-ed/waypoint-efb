@@ -111,7 +111,7 @@ public sealed class SetupService
     public Action Changed { get; set; } = () => { };
 
     /// <summary>Set by the worker: told of the programs whose tick a save takes away, before anyone can read the new settings.</summary>
-    public Action<IReadOnlyList<ToolId>> TicksTaken { get; set; } = _ => { };
+    public Action<IReadOnlyList<string>> TicksTaken { get; set; } = _ => { };
 
     /// <summary>The pilot's own pictures; without a store there are none and none can be added.</summary>
     public WallpaperStore? Wallpapers { get; init; }
@@ -133,38 +133,41 @@ public sealed class SetupService
     /// <summary>False while there is a file that could not be read: the settings are not known yet.</summary>
     public bool Loaded => _loaded;
 
-    public IReadOnlyDictionary<ToolId, bool> Found => _detected.ToDictionary(d => d.Id, d => d.Found);
+    /// <summary>The sim and the programs the plugins declared.</summary>
+    public ProgramList Programs => _detector.Programs;
+
+    public IReadOnlyDictionary<string, bool> Found => _detected.ToDictionary(d => d.Id, d => d.Found);
 
     private void Detect() => _detected = _detector.Detect();
 
     /// <summary>The tools a setting's tick is shown for: those of the setting's list that are found and ticked.</summary>
-    private IEnumerable<ToolId> Tickable(SetupSettings s, IReadOnlyList<ToolId> of)
+    private IEnumerable<string> Tickable(SetupSettings s, IReadOnlyList<string> of)
     {
         var found = Found;
-        return of.Where(t => found.GetValueOrDefault(t) && s.Tools.GetValueOrDefault(Tools.Id(t)));
+        return of.Where(t => found.GetValueOrDefault(t) && s.Tools.GetValueOrDefault(t));
     }
 
-    private static bool Starts(SetupSettings s, ToolId tool) => s.DontStart?.Contains(Tools.Id(tool)) != true;
+    private static bool Starts(SetupSettings s, string tool) => s.DontStart?.Contains(tool) != true;
 
     /// <summary>The programs Start would start; none while the setting is off.</summary>
-    public IReadOnlyList<ToolId> ToStart
+    public IReadOnlyList<string> ToStart
     {
         get
         {
             var s = Settings;
-            return s.StartTools ? Tickable(s, Tools.Startable).Where(t => Starts(s, t)).ToList() : [];
+            return s.StartTools ? Tickable(s, Programs.Startable).Where(t => Starts(s, t)).ToList() : [];
         }
     }
 
-    private static bool Closes(SetupSettings s, ToolId tool) => s.KeepOpen?.Contains(Tools.Id(tool)) != true;
+    private static bool Closes(SetupSettings s, string tool) => s.KeepOpen?.Contains(tool) != true;
 
     /// <summary>The tools to close once the sim has gone; none while the setting is off.</summary>
-    public IReadOnlyList<ToolId> ToClose
+    public IReadOnlyList<string> ToClose
     {
         get
         {
             var s = Settings;
-            return s.CloseTools ? Tickable(s, Tools.Closable).Where(t => Closes(s, t)).ToList() : [];
+            return s.CloseTools ? Tickable(s, Programs.Closable).Where(t => Closes(s, t)).ToList() : [];
         }
     }
 
@@ -175,8 +178,8 @@ public sealed class SetupService
     {
         if (s.Tools.Count == 0) return s;
         var tools = new Dictionary<string, bool>(s.Tools);
-        foreach (var tool in new[] { ToolId.VPilot, ToolId.Pegasus })
-            if (!tools.ContainsKey(Tools.Id(tool)) && Found.GetValueOrDefault(tool)) tools[Tools.Id(tool)] = true;
+        foreach (var tool in new[] { Tools.VPilot, Tools.Pegasus })
+            if (!tools.ContainsKey(tool) && Found.GetValueOrDefault(tool)) tools[tool] = true;
         return tools.Count == s.Tools.Count ? s : s with { Tools = tools };
     }
 
@@ -184,7 +187,7 @@ public sealed class SetupService
     {
         if (_loaded) return true;
         if (_store.Load() is not { } read) return false;
-        (_held, _loaded) = (Fresh(WithNewTools(read.WithDefaults())), true);
+        (_held, _loaded) = (Fresh(WithNewTools(read.WithDefaults(Programs))), true);
         return true;
     }
 
@@ -204,7 +207,7 @@ public sealed class SetupService
         var s = Settings;
         var asks = PegasusAsks();
         return Tools.Scenarios.ToDictionary(id => id,
-            id => FlowLines.For(id, s, Found, apps ?? AppsFacts.None with { Apps = s.Apps ?? [] }, asks, RealWorld?.Invoke().HasKey == true));
+            id => FlowLines.For(Programs, id, s, Found, apps ?? AppsFacts.None with { Apps = s.Apps ?? [] }, asks, RealWorld?.Invoke().HasKey == true));
     }
 
     /// <summary>The steps in Pegasus whose control has no proven name, which stay the pilot's.</summary>
@@ -213,17 +216,16 @@ public sealed class SetupService
         .Select(c => System.Text.Json.JsonNamingPolicy.CamelCase.ConvertName(c.Control.ToString())).ToList();
 
     /// <summary>As the Flows switch does it: ticked, not left out, and starting on.</summary>
-    internal SetupSettings StartingOn(SetupSettings s, ToolId tool)
+    internal SetupSettings StartingOn(SetupSettings s, string tool)
     {
-        var id = Tools.Id(tool);
         var found = Found;
-        var dont = (s.DontStart ?? []).Where(k => k != id).ToList();
+        var dont = (s.DontStart ?? []).Where(k => k != tool).ToList();
         // With all of them off, the one pressed is the only one that starts.
-        if (!s.StartTools) dont = Tools.Startable.Where(t => t != tool).Select(Tools.Id).ToList();
+        if (!s.StartTools) dont = Programs.Startable.Where(t => t != tool).ToList();
         var ticked = s.Tools;
-        if (found.GetValueOrDefault(tool) && !s.Tools.GetValueOrDefault(id))
-            ticked = Tools.Programs.Where(t => found.GetValueOrDefault(t))
-                .ToDictionary(Tools.Id, t => t == tool || s.Tools.GetValueOrDefault(Tools.Id(t)));
+        if (found.GetValueOrDefault(tool) && !s.Tools.GetValueOrDefault(tool))
+            ticked = Programs.All.Where(t => found.GetValueOrDefault(t))
+                .ToDictionary(t => t, t => t == tool || s.Tools.GetValueOrDefault(t));
         return s with { StartTools = true, DontStart = dont, Tools = ticked };
     }
 
@@ -235,7 +237,7 @@ public sealed class SetupService
         var brief = new WayPoint.Core.Session.SetupBrief(
             s.Stored, s.Scenarios, featured, s.LastScenario is null ? null : s.LastScenarioAt,
             s.SimBrief is not null ? "saved" : s.SimBriefSkipped ? "skipped" : "none",
-            _detected.Select(d => new WayPoint.Core.Session.SetupTool(Tools.Id(d.Id), d.Found, s.Tools.GetValueOrDefault(Tools.Id(d.Id)))).ToList())
+            _detected.Select(d => new WayPoint.Core.Session.SetupTool(d.Id, d.Found, s.Tools.GetValueOrDefault(d.Id))).ToList())
         {
             Vatsim = s.Vatsim is not null ? "saved" : s.VatsimSkipped ? "skipped" : "none",
             Airline = s.Airline is not null ? "saved" : s.AirlineSkipped ? "skipped" : "none",
@@ -243,17 +245,17 @@ public sealed class SetupService
         };
         return new SetupView(brief)
         {
-            Detected = _detected.Select(d => new SetupDetected(Tools.Id(d.Id), d.Found, d.Via)).ToList(),
+            Detected = _detected.Select(d => new SetupDetected(d.Id, d.Found, d.Via)).ToList(),
             Flows = Flows(),
-            SuggestedOrder = WayPoint.Core.Starting.StartOrder.IsSuggested(Settings),
+            SuggestedOrder = Programs.Order.IsSuggested(Settings),
             Version = held.Version, ToolsChosen = s.Tools.Count > 0, FinishedLater = s.FinishedLater, Identifier = s.SimBrief?.Value, VatsimId = s.Vatsim?.Value, AirlineSite = s.Airline?.Address, Proof = s.Proof, ProofProblem = _problem,
             VPilot = new(s.ConnectForMe, System.Text.Json.JsonNamingPolicy.CamelCase.ConvertName(Plugin.ToString()), PluginSpeaks() == 1),
             Window = new(s.KeepOnTop, s.KeepAwake),
             Wallpaper = WallpaperOf(s),
             Notifications = NotificationsOf(s),
             RealWorld = RealWorld?.Invoke(),
-            Closing = new(s.CloseTools, Tickable(s, Tools.Closable).Select(t => new ClosingTick(Tools.Id(t), Closes(s, t))).ToList()),
-            Starting = new(s.StartTools, Tickable(s, Tools.Startable).Select(t => new StartingTick(Tools.Id(t), Starts(s, t))).ToList()),
+            Closing = new(s.CloseTools, Tickable(s, Programs.Closable).Select(t => new ClosingTick(t, Closes(s, t))).ToList()),
+            Starting = new(s.StartTools, Tickable(s, Programs.Startable).Select(t => new StartingTick(t, Starts(s, t))).ToList()),
             Pegasus = new(s.HandlePegasus, s.SubmitsReport, PegasusAsks()),
         };
     }
@@ -295,7 +297,13 @@ public sealed class SetupService
     /// <summary>The core's own write is made from the current settings, so no version is asked of it.</summary>
     private Task<SetupResult> FromCore(Func<SetupSettings, SetupSettings> change) => Write(change, _ => true);
 
-    private async Task<SetupResult> Write(Func<SetupSettings, SetupSettings> change, Func<string, bool> allowed)
+    /// <summary>The list of the pilot's own aircraft profiles that are on. No setup view shows it, so a page that holds one is not out of date by it.</summary>
+    internal Task<SetupResult> OwnProfilesAsync(Func<IReadOnlyList<OwnProfileOn>, IEnumerable<OwnProfileOn>> change) =>
+        Write(s => s with { OwnProfiles = change(s.OwnProfiles ?? []).ToList() is { Count: > 0 } on ? on : null }, _ => true, unseen: true);
+
+    /// <param name="save">How the store keeps them; as ever without one.</param>
+    /// <param name="unseen">No page shows what is changed: the version stays.</param>
+    private async Task<SetupResult> Write(Func<SetupSettings, SetupSettings> change, Func<string, bool> allowed, Func<SetupSettings, bool>? save = null, bool unseen = false)
     {
         await _writing.WaitAsync();
         var refused = false;
@@ -305,11 +313,11 @@ public sealed class SetupService
             refused = !allowed(_held.Version);
             if (refused) return SetupResult.SetupChanged;
             var next = change(_held.Settings);
-            if (!_store.Save(next)) return SetupResult.Unavailable;
+            if (!(save ?? _store.Save)(next)) return SetupResult.Unavailable;
             // One that is only no longer found has no tick in the new list, and was not taken away.
-            var taken = Tools.Programs.Where(t => _held.Settings.Tools.GetValueOrDefault(Tools.Id(t)) && next.Tools.TryGetValue(Tools.Id(t), out var on) && !on).ToList();
+            var taken = Programs.All.Where(t => _held.Settings.Tools.GetValueOrDefault(t) && next.Tools.TryGetValue(t, out var on) && !on).ToList();
             if (taken.Count > 0) TicksTaken(taken);
-            _held = Fresh(next);
+            _held = unseen ? _held with { Settings = next } : Fresh(next);
         }
         finally
         {
@@ -327,6 +335,17 @@ public sealed class SetupService
     /// <summary>A page's change to the pilot's apps or to the start order, with the same version check as any other.</summary>
     internal Task<SetupResult> AppsAsync(Func<SetupSettings, SetupSettings> change, string? shown) => FromPage(shown, change);
 
+    /// <summary>An app's entry and its place in the start order go, from every file the store keeps. The other lists hold wayPoint's own programs alone.</summary>
+    internal Task<SetupResult> ForgetAppAsync(string id, string? shown)
+    {
+        List<WayPoint.Core.Apps.PilotApp> gone = [];
+        return Write(s =>
+        {
+            gone = (s.Apps ?? []).Where(a => a.Id == id).ToList();
+            return s with { Apps = (s.Apps ?? []).Where(a => a.Id != id).ToList(), StartOrder = s.StartOrder?.Where(k => k != id).ToList() };
+        }, held => shown == held, next => _store.SaveWithout(next, gone));
+    }
+
     /// <summary>The pilot approved another file of an app: its path and hash are kept.</summary>
     internal Task<SetupResult> ApproveAppAsync(string id, string path, string sha256) =>
         FromCore(s => s with { Apps = (s.Apps ?? []).Select(a => a.Id == id ? a with { Path = path, Sha256 = sha256 } : a).ToList() });
@@ -339,11 +358,11 @@ public sealed class SetupService
 
     public Task<SetupResult> ToolsAsync(IReadOnlyList<string> ticked, string? shown)
     {
-        if (ticked.Any(t => Tools.Parse(t) is not { } tool || !Tools.Programs.Contains(tool))) return Task.FromResult(SetupResult.UnknownTool);
+        if (ticked.Any(t => !Programs.Has(t))) return Task.FromResult(SetupResult.UnknownTool);
         var found = Found;
         return FromPage(shown, s => s with
         {
-            Tools = Tools.Programs.Where(t => found.GetValueOrDefault(t)).ToDictionary(Tools.Id, t => ticked.Contains(Tools.Id(t))),
+            Tools = Programs.All.Where(t => found.GetValueOrDefault(t)).ToDictionary(t => t, t => ticked.Contains(t)),
         });
     }
 
@@ -505,7 +524,7 @@ public sealed class SetupService
     /// <summary>One tick per post, so a page never overwrites a tick it did not show. Only the exceptions are stored.</summary>
     public Task<SetupResult> ClosingToolAsync(string id, bool close, string? shown)
     {
-        if (id is null || Tools.Parse(id) is not { } tool || !Tools.Closable.Contains(tool)) return Task.FromResult(SetupResult.UnknownTool);
+        if (id is null || !Programs.Closable.Contains(id)) return Task.FromResult(SetupResult.UnknownTool);
         return FromPage(shown, s =>
         {
             var keep = (s.KeepOpen ?? []).Where(k => k != id).ToList();
@@ -525,8 +544,8 @@ public sealed class SetupService
     /// <summary>As <see cref="ClosingToolAsync"/>: one tick per post, only the exceptions stored.</summary>
     public Task<SetupResult> StartingToolAsync(string id, bool start, string? shown)
     {
-        if (id is null || Tools.Parse(id) is not { } tool || !Tools.Startable.Contains(tool)) return Task.FromResult(SetupResult.UnknownTool);
-        return FromPage(shown, s => start ? StartingOn(s, tool)
+        if (id is null || !Programs.Startable.Contains(id)) return Task.FromResult(SetupResult.UnknownTool);
+        return FromPage(shown, s => start ? StartingOn(s, id)
             : s with { DontStart = [.. (s.DontStart ?? []).Where(k => k != id), id] });
     }
 
@@ -534,7 +553,7 @@ public sealed class SetupService
     {
         Stored = true, FinishedLater = later,
         // Never ticked by hand means what was found is taken, as the page showed it.
-        Tools = s.Tools.Count > 0 ? s.Tools : _detected.Where(d => d.Found).ToDictionary(d => Tools.Id(d.Id), _ => true),
+        Tools = s.Tools.Count > 0 ? s.Tools : _detected.Where(d => d.Found).ToDictionary(d => d.Id, _ => true),
     });
 
     public Task<SetupResult> UsedAsync(string scenario) => FromCore(s => s with { LastScenario = scenario, LastScenarioAt = _clock.GetUtcNow() });

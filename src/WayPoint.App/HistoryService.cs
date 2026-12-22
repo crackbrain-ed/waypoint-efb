@@ -120,7 +120,7 @@ public sealed class HistoryService(
         HistoryStop.Refused when held is not null => held.Words,
         HistoryStop.Refused => "VATSIM refused the reading. Try again later.",
         HistoryStop.NoAnswer => "VATSIM didn't answer. Try again later.",
-        HistoryStop.Unreadable => "wayPoint can't read what VATSIM sent. Check the ID in Flows, on the VATSIM account.",
+        HistoryStop.Unreadable => "wayPoint can't read what VATSIM sent. Check your VATSIM ID in Settings, Plugins.",
         HistoryStop.Unreachable => "VATSIM couldn't be reached. Check your connection and try again.",
         _ => "wayPoint stopped at its limit before it found a session. Try again later.",
     };
@@ -292,7 +292,7 @@ internal static class HistoryRoutes
 
     internal static IResult Refusal(HistoryResult result) => result switch
     {
-        HistoryResult.NoId => Failure(409, "history-no-id", "Save your VATSIM ID in Flows first."),
+        HistoryResult.NoId => Failure(409, "history-no-id", "Save your VATSIM ID in Settings, Plugins first."),
         HistoryResult.Running => Failure(409, "history-running", "wayPoint is already reading your VATSIM history."),
         HistoryResult.Wait => Failure(409, "history-wait", "wayPoint waits between two reads of VATSIM. Try again in a few minutes."),
         HistoryResult.Changed => Failure(409, "history-changed", "That preview is no longer current. Nothing was brought in: look again."),

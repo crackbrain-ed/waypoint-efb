@@ -30,8 +30,8 @@ public sealed class GroundHandlingTests
         return status!;
     }
 
-    private static PlanFlow Flow(IPlugin plugin, params ToolId[] tools) =>
-        new(Id, Typed, tools.Length == 0 ? [ToolId.Msfs2024, ToolId.Gsx] : tools, plugins: Started([plugin], new() { SimLoop = TimeSpan.FromSeconds(30) }).Registry);
+    private static PlanFlow Flow(IPlugin plugin, params string[] tools) =>
+        new(Id, Typed, tools.Length == 0 ? [ProgramId.Msfs2024, ProgramId.Gsx] : tools, plugins: Started([plugin], new() { SimLoop = TimeSpan.FromSeconds(30) }).Registry);
 
     /// <summary>K4.3: of the sim it reads, and there is nothing else it could ask for. What K6 added finds the program and gives no way to it.</summary>
     [Fact]
@@ -97,8 +97,8 @@ public sealed class GroundHandlingTests
     [Fact]
     public void Without_a_ground_handling_there_is_no_loading()
     {
-        Assert.Null(new PlanFlow(Id, Typed, [ToolId.Msfs2024, ToolId.Gsx]).Loading());
-        Assert.Null(Flow(new GsxPlugin(), ToolId.Msfs2024).Loading());
+        Assert.Null(new PlanFlow(Id, Typed, [ProgramId.Msfs2024, ProgramId.Gsx]).Loading());
+        Assert.Null(Flow(new GsxPlugin(), ProgramId.Msfs2024).Loading());
         Assert.NotNull(Flow(new GsxPlugin()).Loading());
     }
 
@@ -137,7 +137,7 @@ public sealed class GroundHandlingTests
     {
         var (asked, on) = (0, true);
         var plugin = new Handler(_ => { asked++; return Answer.Of(new HandlingStatus(HandlingState.Called, HandlingState.Called)); });
-        var flow = new PlanFlow(Id, Typed, [ToolId.Gsx], plugins: Started([plugin], new() { SimLoop = TimeSpan.FromSeconds(30) }).Registry) { InUse = _ => on };
+        var flow = new PlanFlow(Id, Typed, [ProgramId.Gsx], plugins: Started([plugin], new() { SimLoop = TimeSpan.FromSeconds(30) }).Registry) { InUse = _ => on };
         flow.Sample(Ground(), true, At(1));
         on = false;
         flow.Sample(Ground(), true, At(2));

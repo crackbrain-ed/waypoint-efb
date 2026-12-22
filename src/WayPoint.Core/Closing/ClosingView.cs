@@ -8,7 +8,7 @@ public sealed record ClosingView(string State, int Round, int? SecondsLeft, IRea
 /// <param name="State">closing, waiting or leftOpen.</param>
 public sealed record ClosingToolView(string Id, string State, string? Why)
 {
-    /// <summary>An app of the pilot's, not a tool: its id is no <see cref="Setup.ToolId"/>.</summary>
+    /// <summary>An app of the pilot's, not a tool: its id is not on the <see cref="Setup.ProgramList"/>.</summary>
     [System.Text.Json.Serialization.JsonIgnore]
     public bool App { get; init; }
 

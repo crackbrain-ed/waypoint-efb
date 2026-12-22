@@ -390,7 +390,7 @@ internal static class RealFlightRoutes
         RealResult.NoFlight => Failure(404, "no-flight", "wayPoint has no such flight."),
         RealResult.NotCompleted => Failure(409, "not-completed", "This flight is not finished yet."),
         RealResult.NoTwin => Failure(409, "real-no-twin", "There is no real flight to compare with."),
-        RealResult.NoKey => Failure(409, "real-no-key", "Add a Flightradar24 key in Flows to compare with the real flight."),
+        RealResult.NoKey => Failure(409, "real-no-key", "Add a Flightradar24 key in Settings, Plugins to compare with the real flight."),
         RealResult.SettingsUnread => Failure(409, "real-settings-unread", "wayPoint has not read your settings yet. Nothing was fetched."),
         RealResult.Ceiling => Failure(409, "real-ceiling", $"This would pass your monthly ceiling of {ceiling:N0} credits."),
         RealResult.Busy => Failure(409, "real-busy", "The comparison is being fetched already."),

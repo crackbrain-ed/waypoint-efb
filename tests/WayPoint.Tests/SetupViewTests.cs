@@ -34,7 +34,7 @@ public sealed class SetupViewTests
         pc.Put(atmos, "REX Atmos Core");
         pc.Listed.Add(new("REX Atmos Core", atmos, ""));
         var parts = new AppsParts(pc, pc, pc, pc, pc, pc, new FixedProgramWatch(), clock);
-        var apps = new AppsService(parts, setup, new FixedProgramDetector());
+        var apps = new AppsService(parts, setup, new FixedProgramDetector(Support.Programs));
         await apps.ScanAsync();
         await setup.ClosingAsync(true, setup.View().Version);
         await setup.StartingAsync(true, setup.View().Version);
@@ -81,7 +81,7 @@ public sealed class SetupViewTests
         var vatsim = airline || file.StartsWith("vatsim-", StringComparison.Ordinal);
         var name = airline ? file["vamsys-".Length..] : vatsim ? file["vatsim-".Length..] : file;
         var clock = new ManualClock();
-        var setup = new SetupService(new Memory(), new PlanReader(new Source()), new FixedProgramDetector(), clock);
+        var setup = new SetupService(new Memory(), new PlanReader(new Source()), new FixedProgramDetector(Support.Programs), clock);
         var skipped = name.EndsWith("skipped", StringComparison.Ordinal);
         if (name is not "welcome") await setup.ScenariosAsync(
             airline ? [Tools.VamsysVatsim, Tools.VamsysOffline, Tools.JustFly] : vatsim ? [Tools.SimBriefVatsim, Tools.SimBriefOffline, Tools.JustFly] : [Tools.SimBriefOffline, Tools.JustFly], setup.View().Version);

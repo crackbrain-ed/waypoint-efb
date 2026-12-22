@@ -6,7 +6,7 @@ namespace WayPoint.Core.Starting;
 
 /// <summary>An ask to start a program by hand. <paramref name="Closed"/> is seen, skipped or done; null while open.</summary>
 public sealed record StartAsk(
-    ToolId Tool, string Title, string Line, DateTimeOffset RaisedAt, DateTimeOffset? ClosedAt, string? Closed, string? Fact);
+    string Tool, string Title, string Line, DateTimeOffset RaisedAt, DateTimeOffset? ClosedAt, string? Closed, string? Fact);
 
 /// <summary>
 /// The one ordered run of a flight: the tools and the pilot's apps, one after the other, and those after MSFS only once it
@@ -23,7 +23,7 @@ public sealed class ToolStarting
     {
         public required string Id;
         public required string Name;
-        public ToolId? Tool;
+        public string? Tool;
         public bool AfterSim;
         public bool HasOptions;
         public required string State;
@@ -74,6 +74,11 @@ public sealed class ToolStarting
     private const string SimClosed = "closed", SimNotReady = "notReady", SimFailed = "failed";
 
     private List<Entry> _entries;
+    /// <summary>
+    /// Stored marks of programs that are not known now, as their plugin is missing, each with the id before it. Nothing is done
+    /// with them; they are stored again as they were.
+    /// </summary>
+    private IReadOnlyList<(string? After, StartMark Mark)> _unknown = [];
     private bool _stopped;
     private TimeSpan? _looked, _lookedApps;
 
@@ -142,24 +147,29 @@ public sealed class ToolStarting
     /// started. Any other has stopped, until the pilot's word, and what ran is looked for before it counts.
     /// </summary>
     /// <param name="carryOn">False for a flight that was interrupted: nothing of it starts by itself.</param>
-    public static ToolStarting Restore(string flightId, StartRun run, DateTimeOffset now, bool carryOn = true)
+    public static ToolStarting Restore(ProgramList programs, string flightId, StartRun run, DateTimeOffset now, bool carryOn = true)
     {
         List<Entry> entries = [];
+        List<(string?, StartMark Mark)> unknown = [];
+        string? before = null;
         foreach (var mark in run.Tools)
         {
-            var tool = Setup.Tools.Parse(mark.Tool);
-            if (tool is { } t ? !Setup.Tools.Startable.Contains(t) : mark.Name is null) continue;
+            var tool = programs.Has(mark.Tool) ? mark.Tool : null;
+            if (tool is null && mark.Name is null) unknown.Add((before, mark));
+            before = mark.Tool;
+            if (tool is not null ? !programs.Startable.Contains(tool) : mark.Name is null) continue;
             var known = mark.State is Waiting or StartingNow or Running or WasRunning or WithSim or DidntStart or CantTell or Left;
             entries.Add(new()
             {
-                Id = mark.Tool, Name = tool is { } named ? Name(named) : mark.Name!, Tool = tool, AfterSim = mark.AfterSim, HasOptions = mark.HasOptions,
+                Id = mark.Tool, Name = tool is not null ? programs.Name(tool) : mark.Name!, Tool = tool, AfterSim = mark.AfterSim, HasOptions = mark.HasOptions,
                 State = known ? mark.State : Left, Why = known ? mark.Why : "stopped", TriedAt = mark.TriedAt,
                 RaisedAt = mark.RaisedAt, ClosedAt = mark.ClosedAt, ClosedHow = mark.ClosedHow, Fact = mark.Fact,
             });
         }
-        var restored = new ToolStarting(flightId, entries);
+        var restored = new ToolStarting(flightId, entries) { _unknown = unknown };
         var untouched = entries.Count > 0 && entries.All(e => e.TriedAt is null && e.ClosedHow is null
-            && (e.State == Waiting || e is { State: Left, Why: "off" or "unticked" or "noFile" }));
+            && (e.State == Waiting || e is { State: Left, Why: "off" or "unticked" or "noFile" }))
+            && unknown.All(u => u.Mark is { TriedAt: null, ClosedHow: null });
         if (carryOn && (run.Held || untouched))
         {
             restored.Held = true;
@@ -173,8 +183,6 @@ public sealed class ToolStarting
 
     public bool Live => !_stopped && _entries.Any(e => e.State == StartingNow || (e.State == Waiting && !(_halt is not null && e.AfterSim)));
 
-    public string? StateOf(ToolId tool) => _entries.FirstOrDefault(e => e.Tool == tool)?.State;
-
     public string? StateOf(string id) => Find(id)?.State;
 
     /// <summary>An attempt at this program is still wanted.</summary>
@@ -182,7 +190,7 @@ public sealed class ToolStarting
 
     private Entry? Find(string id) => _entries.FirstOrDefault(e => e.Id == id);
 
-    private Entry? Sim => _entries.FirstOrDefault(e => e.Tool == ToolId.Msfs2024);
+    private Entry? Sim => _entries.FirstOrDefault(e => e.Tool == ProgramList.Sim);
 
     /// <summary>MSFS is gone: what ran beside it may have been closed with it, so it is looked for again.</summary>
     private bool SimGone => Sim is { State: Left, Why: "gone", Closed: false };
@@ -190,16 +198,16 @@ public sealed class ToolStarting
     private bool WaitsForSim => !_stopped && _halt is null && _entries.Any(e => e.AfterSim && e.State == Waiting);
 
     /// <summary>The tools to look for now; none while it is not time, or nothing is left to watch.</summary>
-    public IReadOnlyList<ToolId> Look(TimeSpan elapsed)
+    public IReadOnlyList<string> Look(TimeSpan elapsed)
     {
         if (Held) return [];
         var live = Live;
         var watched = _entries.Where(e => e.Tool is not null && (live || e.Unseen || (e.Ran && SimGone) || (_halt is not null && e.State == Waiting) || (e.Asks && (e.ClosedHow is null || !e.Looked))))
-            .Select(e => e.Tool!.Value).ToList();
+            .Select(e => e.Tool!).ToList();
         // Looked for also when it is not in the run: what comes after it waits for it all the same.
-        if ((WaitsForSim || _halt is SimClosed or SimFailed || _entries.Any(e => e.ForSim && e.Unseen)) && !watched.Contains(ToolId.Msfs2024)) watched.Add(ToolId.Msfs2024);
+        if ((WaitsForSim || _halt is SimClosed or SimFailed || _entries.Any(e => e.ForSim && e.Unseen)) && !watched.Contains(ProgramList.Sim)) watched.Add(ProgramList.Sim);
         // A run of apps alone is stepped with the same look.
-        if (live && watched.Count == 0) watched.Add(ToolId.Msfs2024);
+        if (live && watched.Count == 0) watched.Add(ProgramList.Sim);
         if (watched.Count == 0) return [];
         var every = live ? StartingRules.LiveEvery : StartingRules.OpenAskEvery;
         // A turn is about a second apart, so a pace is met a little early rather than a turn late.
@@ -226,7 +234,7 @@ public sealed class ToolStarting
     /// <param name="busy">Programs still on their way out: neither looked at nor started.</param>
     /// <param name="simLinked">SimConnect has accepted wayPoint.</param>
     /// <param name="apps">What became of <see cref="LookApps"/>.</param>
-    public StartEntry? Step(IReadOnlyDictionary<ToolId, bool?> running, Func<string, string?> refusal, IReadOnlySet<string> busy,
+    public StartEntry? Step(IReadOnlyDictionary<string, bool?> running, Func<string, string?> refusal, IReadOnlySet<string> busy,
         bool simLinked, TimeSpan elapsed, DateTimeOffset now, IReadOnlyDictionary<string, bool?>? apps = null)
     {
         if (Held) return null;
@@ -251,7 +259,7 @@ public sealed class ToolStarting
                 e.Looked = true;
             }
             // Only MSFS is started again unasked, as the others wait for it, and what works for it. What else is gone is asked for first.
-            else if (still == false && kept && (e.Tool == ToolId.Msfs2024 || e.ForSim))
+            else if (still == false && kept && (e.Tool == ProgramList.Sim || e.ForSim))
             {
                 Anew(e);
                 // It starts before MSFS again: a turn given while it counted as running is given out anew.
@@ -270,7 +278,7 @@ public sealed class ToolStarting
         // MSFS was opened again without it: beside a running MSFS it is neither asked for nor started.
         if (simRuns == true)
             foreach (var e in _entries.Where(e => e is { ForSim: true, State: Left, Why: "gone", ClosedHow: null })) (e.State, e.Why) = (Running, null);
-        if (running.TryGetValue(ToolId.Msfs2024, out var sim) && !busy.Contains(StartOrder.Sim)) SeeSim(sim, simLinked, elapsed, now);
+        if (running.TryGetValue(ProgramList.Sim, out var sim) && !busy.Contains(ProgramList.Sim)) SeeSim(sim, simLinked, elapsed, now);
         StartEntry? start = null;
         for (var i = 0; i < _entries.Count; i++)
         {
@@ -292,7 +300,7 @@ public sealed class ToolStarting
             {
                 (e.State, e.TriedAt, e.Tried) = (StartingNow, now, elapsed);
                 // One that ran before is gone: while this one comes up it is not taken for closed.
-                if (e.Tool == ToolId.Msfs2024) (_simFrom, _simSeen, _simGone) = (elapsed, false, 0);
+                if (e.Tool == ProgramList.Sim) (_simFrom, _simSeen, _simGone) = (elapsed, false, 0);
                 start = new(e.Id, e.Name, e.Tool, e.AfterSim, e.HasOptions);
             }
         }
@@ -304,9 +312,9 @@ public sealed class ToolStarting
     /// Whether MSFS runs, for what works for it: by this look, else by what is known of it. One the pilot answered for counts
     /// as running: nothing is started for it any more. Null while it can't be told.
     /// </summary>
-    private bool? SimRuns(IReadOnlyDictionary<ToolId, bool?> running, bool linked)
+    private bool? SimRuns(IReadOnlyDictionary<string, bool?> running, bool linked)
     {
-        var looked = running.TryGetValue(ToolId.Msfs2024, out var now);
+        var looked = running.TryGetValue(ProgramList.Sim, out var now);
         if (now == true || (linked && now != false) || Sim is { Closed: true }) return true;
         return looked ? now : Sim is { Up: true } ? true : SimGone ? false : null;
     }
@@ -341,7 +349,7 @@ public sealed class ToolStarting
     }
 
     private bool BeforeIsSettled(TimeSpan elapsed) =>
-        _entries.Where(e => !e.AfterSim && e.Tool != ToolId.Msfs2024).All(e => Settled(e, elapsed));
+        _entries.Where(e => !e.AfterSim && e.Tool != ProgramList.Sim).All(e => Settled(e, elapsed));
 
     /// <summary>MSFS as the poll of the local tools sees it, once the run has nothing left to look for: it may be closed again.</summary>
     /// <returns>Whether it is gone now.</returns>
@@ -404,6 +412,7 @@ public sealed class ToolStarting
             }
             return copy;
         }).ToList());
+        next._unknown = _unknown;
         // Its time counts from the press, also when this run does not start MSFS itself.
         next.PressedAt = now;
         (next._simFrom, next._simSeen) = (elapsed, next.Sim is { Ran: true });
@@ -454,7 +463,7 @@ public sealed class ToolStarting
         if (Find(app) is { Tool: null, State: DidntStart, Why: "changed" } e) (e.ClosedAt, e.ClosedHow) = (now, "skipped");
     }
 
-    public void Answered(ToolId tool, StartResult result, DateTimeOffset now)
+    public void Answered(string tool, StartResult result, DateTimeOffset now)
     {
         if (_entries.FirstOrDefault(e => e.Tool == tool) is not { State: StartingNow } e) return;
         switch (result)
@@ -523,18 +532,18 @@ public sealed class ToolStarting
         }
     }
 
-    public Session.CommandResult Skip(ToolId tool, DateTimeOffset now) => Close(tool, "skipped", now);
+    public Session.CommandResult Skip(string tool, DateTimeOffset now) => Close(tool, "skipped", now);
 
-    public Session.CommandResult Done(ToolId tool, DateTimeOffset now) => Close(tool, "done", now);
+    public Session.CommandResult Done(string tool, DateTimeOffset now) => Close(tool, "done", now);
 
-    private Session.CommandResult Close(ToolId tool, string how, DateTimeOffset now)
+    private Session.CommandResult Close(string tool, string how, DateTimeOffset now)
     {
         if (_entries.FirstOrDefault(e => e.Tool == tool) is not { Raised: true } e) return Session.CommandResult.NoAsk;
         if (e.ClosedHow is not null) return Session.CommandResult.AskClosed;
         if (!e.Looked) return Session.CommandResult.NoAsk;
         (e.ClosedAt, e.ClosedHow) = (now, how);
         // The same answer as to the one ask: what follows MSFS waits for it, or is left out with it.
-        if (tool == ToolId.Msfs2024 && _halt == SimFailed)
+        if (tool == ProgramList.Sim && _halt == SimFailed)
         {
             if (how == "skipped")
                 foreach (var f in _entries.Where(f => f.AfterSim && f.State == Waiting))
@@ -551,7 +560,7 @@ public sealed class ToolStarting
     /// <param name="refusal">From the settings of now: one switched off is not asked for.</param>
     public IReadOnlyList<StartAsk> Asks(Func<string, string?>? refusal = null) => _entries
         .Where(e => !Held && e.Raised && (e.ClosedHow is not null || (e.Looked && !Off(e, refusal))))
-        .Select(e => new StartAsk(e.Tool!.Value, $"Start {e.Name}", $"{Reason(e)} Start it {(e.State == CantTell ? "if it isn't" : "yourself")}.", e.RaisedAt, e.ClosedAt, e.ClosedHow, e.Fact)).ToList();
+        .Select(e => new StartAsk(e.Tool!, $"Start {e.Name}", $"{Reason(e)} Start it {(e.State == CantTell ? "if it isn't" : "yourself")}.", e.RaisedAt, e.ClosedAt, e.ClosedHow, e.Fact)).ToList();
 
     /// <summary>The one ask for all that is missing, once the run has ended: what it is and why. Null when nothing is.</summary>
     public (string Title, string Line, bool CanStart, DateTimeOffset RaisedAt)? RestAsk(Func<string, string?> refusal)
@@ -593,7 +602,7 @@ public sealed class ToolStarting
     {
         // Switched off in Flows, MSFS is the pilot's to start: the page asks for it.
         var covers = Sim is { } sim && (sim.Ran || (!Off(sim, refusal) && (sim.State is Waiting or StartingNow || sim.Raised)));
-        var pending = Held || _stopped ? null : _entries.FirstOrDefault(e => e.State is Waiting or StartingNow && e.Tool != ToolId.Msfs2024);
+        var pending = Held || _stopped ? null : _entries.FirstOrDefault(e => e.State is Waiting or StartingNow && e.Tool != ProgramList.Sim);
         var next = pending is { AfterSim: true, State: Waiting } && !_simReady ? pending : null;
         var should = _entries.Where(e => !Off(e, refusal) && !e.Closed).ToList();
         return new(Live, covers, _entries.Select(e => new StartingToolView(e.Id, e is { Unseen: true, Kept: false } ? CantTell : e.State, e.Why, e.Tool is null ? e.Name : null, e.AfterSim, e.HasOptions)).ToList(), Held)
@@ -608,17 +617,18 @@ public sealed class ToolStarting
         };
     }
 
-    public StartRun Save() => new(_entries.Select(e =>
-        new StartMark(e.Id, e.State, e.Why, e.TriedAt, e.RaisedAt, e.ClosedAt, e.ClosedHow, e.Fact, e.Tool is null ? e.Name : null, e.AfterSim, e.HasOptions)).ToList(), Held);
-
-    public static string Name(ToolId tool) => tool switch
+    public StartRun Save()
     {
-        ToolId.ActiveSky => "Active Sky",
-        ToolId.Msfs2024 => "MSFS 2024",
-        ToolId.VPilot => "vPilot",
-        ToolId.Pegasus => "Pegasus",
-        _ => Setup.Tools.Id(tool),
-    };
+        var marks = _entries.Select(e =>
+            new StartMark(e.Id, e.State, e.Why, e.TriedAt, e.RaisedAt, e.ClosedAt, e.ClosedHow, e.Fact, e.Tool is null ? e.Name : null, e.AfterSim, e.HasOptions)).ToList();
+        foreach (var (after, mark) in _unknown)
+        {
+            if (marks.Any(m => m.Tool == mark.Tool)) continue;
+            var at = marks.FindIndex(m => m.Tool == after);
+            marks.Insert(after is null ? 0 : at < 0 ? marks.Count : at + 1, mark);
+        }
+        return new(marks, Held);
+    }
 
     private static string Reason(Entry e) => e.State == CantTell || (e.ClosedHow is not null && e.Why is null)
         ? "wayPoint can't tell if it is running, so it started nothing."
@@ -630,7 +640,8 @@ public sealed class ToolStarting
             "refused" => "Windows didn't start it.",
             "badOptions" => StartOptions.Refused,
             "notRecorded" => "wayPoint can't save the flight, so it started nothing.",
-            "off" or "unticked" => "It was switched off in Flows when the others started.",
+            // In Flows its start, or in Settings, Plugins its use.
+            "off" or "unticked" => "It was switched off when the others started.",
             "interrupted" => "The flight was interrupted before wayPoint started this.",
             "late" => "The off-block time was more than 12 hours ago.",
             "old" => "This flight was started more than 12 hours ago.",
@@ -673,7 +684,7 @@ public sealed class ToolStarting
                 if (e.AfterSim && (_halt is not null || !_simReady)) return;
                 e.Turn = elapsed;
             }
-            if (e.Tool == ToolId.Msfs2024 || Settled(e, elapsed)) continue;
+            if (e.Tool == ProgramList.Sim || Settled(e, elapsed)) continue;
             return;
         }
     }

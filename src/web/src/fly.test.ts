@@ -309,7 +309,7 @@ test("the events presses post wayPoint's own fixed routes, without an address", 
   assert.equal(posted[0][1], '{"again":true}');
 });
 
-test('Connect vAMSYS: signed out it signs in, without a site it leads to Flows, and the other scenarios go on', async () => {
+test('Connect vAMSYS: signed out it signs in, without a site it leads to Settings, and the other scenarios go on', async () => {
   let page = await airline(airlineView('signed-out'), (s) => { s.sessions = { vamsys: 'signedOut' }; });
   assert.match(page.text(), /Connect vAMSYS/);
   assert.equal(title(page), 'One thing missing: vAMSYS is not connected');
@@ -327,7 +327,7 @@ test('Connect vAMSYS: signed out it signs in, without a site it leads to Flows, 
   assert.ok(ready(page));
   page.click(page.button('vAMSYS'));
   page.click(page.button('Connect vAMSYS'));
-  assert.ok(page.app.querySelector('.wp-flows'));
+  assert.equal(page.text('h1'), 'Settings');
   page.unmount();
 });
 

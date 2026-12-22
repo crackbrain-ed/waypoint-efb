@@ -18,7 +18,7 @@ public sealed partial class FlightSession
     public PegasusNames PegasusNames { get; set; } = PegasusNames.Shipped;
 
     /// <summary>"wayPoint handles it" is on, and the pilot did not take Pegasus's tick away in this flight.</summary>
-    private bool HandlesPegasus => Settings.HandlePegasus && !TakenOff(ToolId.Pegasus);
+    private bool HandlesPegasus => Settings.HandlePegasus && !TakenOff(Tools.Pegasus);
 
     /// <summary>The held flight's sequence, or null while it is not to be used.</summary>
     private PegasusHandling? Handled()

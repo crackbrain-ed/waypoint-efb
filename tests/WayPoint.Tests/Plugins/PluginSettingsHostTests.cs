@@ -121,14 +121,14 @@ public sealed class PluginSettingsHostTests
             .SelectMany(p => (p!["settings"]?.AsArray() ?? []).Select(s => ($"{p["id"]}.{s!["key"]}", s))).ToList();
         var onPc = All((await Send(host.Http, HttpMethod.Get, "/api/plugins", token: pc)).Body);
         var onPhone = All((await Send(phone, HttpMethod.Get, "/api/plugins", token: device)).Body).ToDictionary(s => s.Key, s => s.Setting);
-        Assert.Equal(20, onPc.Count);
+        Assert.Equal(20 + Support.Aircraft.All.Count, onPc.Count);
         var seen = new List<string>();
         foreach (var (key, setting) in onPc)
         {
             if (Text(setting, "kind") == "info")
             {
-                // Words with a link: nothing to post.
-                Assert.True(setting["save"] is null && setting["canChange"] is null && setting["link"] is not null, key);
+                // Words, with a link where they are a plugin's that has something to change: nothing to post.
+                Assert.True(setting["save"] is null && setting["canChange"] is null && setting["link"] is null == key.EndsWith(".reads"), key);
                 continue;
             }
             // SimBrief has no press of its own to sign in.

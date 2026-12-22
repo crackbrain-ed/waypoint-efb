@@ -16,13 +16,13 @@ public sealed class PinnedHandledTests
     {
         var hands = new PinnedHands("handled");
         await using var run = await PinnedRun.Start(ByItself, hands: hands);
-        foreach (var tool in Tools.Programs) run.Programs.Runs(tool, true);
+        foreach (var tool in Support.Programs.All) run.Programs.Runs(tool, true);
         var (told, asked) = await Handled(run, hands, 3000);
 
         var debrief = Masked(await run.Get($"/api/flights/{run.FlightId}/debrief"), run.FlightId!);
         // The line of points is in flight-vamsysVatsim.json already.
         debrief["profile"] = "there";
-        run.Programs.Runs(ToolId.Msfs2024, false);
+        run.Programs.Runs(ProgramId.Msfs2024, false);
         await run.Pass(90);
         PinnedFile.Check("handled-vamsysVatsim", new JsonObject
         {
@@ -38,7 +38,7 @@ public sealed class PinnedHandledTests
     {
         var hands = new PinnedHands("send-fails", freeBytes: 1);
         await using var run = await PinnedRun.Start(ByItself, hands: hands);
-        foreach (var tool in Tools.Programs) run.Programs.Runs(tool, true);
+        foreach (var tool in Support.Programs.All) run.Programs.Runs(tool, true);
         var (told, _) = await Handled(run, hands, 3000);
         async Task<JsonNode> Said()
         {

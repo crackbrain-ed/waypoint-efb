@@ -50,8 +50,8 @@ internal sealed class SavedSettings(SetupService setup, Func<IReadOnlyDictionary
 
     private static SavedSetting Key(object? set) => new(set, new("/api/setup/fr24", "token")) { Remove = new("/api/setup/fr24/remove") };
 
-    public ProgramFacts? Program(string id) => Tools.Parse(id) is { } tool && Tools.Programs.Contains(tool)
-        ? new(setup.Found.GetValueOrDefault(tool), setup.Settings.Tools.GetValueOrDefault(id)) : null;
+    public ProgramFacts? Program(string id) => setup.Programs.Has(id)
+        ? new(setup.Found.GetValueOrDefault(id), setup.Settings.Tools.GetValueOrDefault(id)) : null;
 
     public string? Session(string site) => sessions()?.GetValueOrDefault(site);
 

@@ -12,12 +12,12 @@ namespace WayPoint.Tests;
 /// <summary>Notes what it was asked to start. Nothing real is ever started.</summary>
 internal sealed class NotingStarter : IToolStarter
 {
-    public List<ToolId> Asked { get; } = [];
-    public Func<ToolId, StartResult> Answer { get; set; } = _ => StartResult.Started;
+    public List<string> Asked { get; } = [];
+    public Func<string, StartResult> Answer { get; set; } = _ => StartResult.Started;
     /// <summary>While set, a start has not returned; the call ignores its token, as a Windows call would.</summary>
     public TaskCompletionSource? Held { get; set; }
 
-    public async Task<StartResult> StartAsync(ToolId tool, CancellationToken ct)
+    public async Task<StartResult> StartAsync(string tool, CancellationToken ct)
     {
         lock (Asked) Asked.Add(tool);
         if (Held is { } held) await held.Task;
@@ -28,17 +28,17 @@ internal sealed class NotingStarter : IToolStarter
 /// <summary>Nothing runs unless a test says so. A test may step in before a look is answered.</summary>
 internal sealed class SteppedWatch : IProgramWatch
 {
-    private readonly Dictionary<ToolId, bool?> _states = Tools.Programs.ToDictionary(t => t, _ => (bool?)false);
+    private readonly Dictionary<string, bool?> _states = Support.Programs.All.ToDictionary(t => t, _ => (bool?)false);
     /// <summary>Called with the number of the look, before it is answered.</summary>
     public Action<int> Before { get; set; } = _ => { };
     private int _looks;
 
-    public void Set(ToolId tool, bool? running)
+    public void Set(string tool, bool? running)
     {
         lock (_states) _states[tool] = running;
     }
 
-    public IReadOnlyDictionary<ToolId, bool?> Running(IEnumerable<ToolId> tools)
+    public IReadOnlyDictionary<string, bool?> Running(IEnumerable<string> tools)
     {
         Before(Interlocked.Increment(ref _looks));
         lock (_states) return tools.ToDictionary(t => t, t => _states[t]);
@@ -89,7 +89,7 @@ public sealed class StartingHostTests
             await Turn(host, s);
             foreach (var tool in s.Starter.Asked) s.Watch.Set(tool, true);
         }
-        Assert.Equal([ToolId.ActiveSky, ToolId.Msfs2024], s.Starter.Asked);
+        Assert.Equal([ProgramId.ActiveSky, ProgramId.Msfs2024], s.Starter.Asked);
         Assert.Equal("activeSky:running msfs2024:running", await States(host));
         Assert.Contains(host.Log, l => l == "Starting activeSky: Started.");
         // No path reaches the log or the page.
@@ -107,11 +107,11 @@ public sealed class StartingHostTests
         var (status, answer) = await host.Post("/api/flights", JustFly);
         Assert.Equal((HttpStatusCode.Conflict, "flight-open"), (status, answer.Code()));
         await Turn(host, s);
-        Assert.Equal([ToolId.ActiveSky], s.Starter.Asked);
+        Assert.Equal([ProgramId.ActiveSky], s.Starter.Asked);
         await host.Ok($"/api/flights/{await Id(host)}/cancel");
         await host.Ok("/api/flights", JustFly);
         await Turn(host, s);
-        Assert.Equal([ToolId.ActiveSky, ToolId.ActiveSky], s.Starter.Asked);
+        Assert.Equal([ProgramId.ActiveSky, ProgramId.ActiveSky], s.Starter.Asked);
     }
 
     [Fact]
@@ -122,7 +122,7 @@ public sealed class StartingHostTests
         await host.Ok("/api/flights", JustFly);
         // The first look is the run's, the second the one just before starting.
         var seen = 0;
-        s.Watch.Before = _ => { if (++seen == 2) s.Watch.Set(ToolId.ActiveSky, true); };
+        s.Watch.Before = _ => { if (++seen == 2) s.Watch.Set(ProgramId.ActiveSky, true); };
         await Turn(host, s);
         Assert.Empty(s.Starter.Asked);
         Assert.StartsWith("activeSky:wasRunning", await States(host));
@@ -134,11 +134,11 @@ public sealed class StartingHostTests
     {
         var s = new Starting();
         await using var host = await Ready(s);
-        s.Watch.Set(ToolId.ActiveSky, true);
+        s.Watch.Set(ProgramId.ActiveSky, true);
         await host.Ok("/api/flights", JustFly);
         await Turn(host, s);
         await Turn(host, s);
-        Assert.DoesNotContain(ToolId.ActiveSky, s.Starter.Asked);
+        Assert.DoesNotContain(ProgramId.ActiveSky, s.Starter.Asked);
         Assert.Single(host.Log, l => l == "Starting activeSky: already running.");
     }
 
@@ -169,7 +169,7 @@ public sealed class StartingHostTests
         await Turn(host, s);
         await host.Ok($"/api/flights/{await Id(host)}/cancel");
         for (var i = 0; i < 5; i++) await Turn(host, s, 60);
-        Assert.Equal([ToolId.ActiveSky], s.Starter.Asked);
+        Assert.Equal([ProgramId.ActiveSky], s.Starter.Asked);
     }
 
     [Theory]
@@ -201,7 +201,7 @@ public sealed class StartingHostTests
         await host.Command((_, _) => true);
         release.Set();
         await host.StartsAnswered();
-        Assert.DoesNotContain(ToolId.ActiveSky, s.Starter.Asked);
+        Assert.DoesNotContain(ProgramId.ActiveSky, s.Starter.Asked);
     }
 
     [Fact]
@@ -317,7 +317,7 @@ public sealed class StartingHostTests
         await ClosingHostTests.Gone(host, tools);
         await ClosingHostTests.Countdown(host, tools);
         // Asked to close and still there.
-        s.Watch.Set(ToolId.ActiveSky, true);
+        s.Watch.Set(ProgramId.ActiveSky, true);
         await host.Ok("/api/flights", JustFly);
         using var release = new ManualResetEventSlim();
         using var looking = new ManualResetEventSlim();
@@ -331,9 +331,9 @@ public sealed class StartingHostTests
         release.Set();
         await poll;
         Assert.StartsWith("activeSky:waiting", await States(host));
-        s.Watch.Set(ToolId.ActiveSky, false);
+        s.Watch.Set(ProgramId.ActiveSky, false);
         await Turn(host, s);
-        Assert.Equal([ToolId.ActiveSky], s.Starter.Asked);
+        Assert.Equal([ProgramId.ActiveSky], s.Starter.Asked);
     }
 
     private static async Task WaitUntil(Func<bool> done)
@@ -368,7 +368,7 @@ public sealed class StartingHostTests
         await host.Setup("starting", new { on = false });
         await Turn(host, s, 31);
         await Turn(host, s);
-        Assert.Equal([ToolId.ActiveSky], s.Starter.Asked);
+        Assert.Equal([ProgramId.ActiveSky], s.Starter.Asked);
         Assert.EndsWith("msfs2024:left", await States(host));
     }
 
@@ -380,10 +380,10 @@ public sealed class StartingHostTests
         await host.Setup("starting/tool", new { id = "activeSky", start = false });
         await host.Ok("/api/flights", JustFly);
         await Turn(host, s);
-        s.Watch.Set(ToolId.Msfs2024, true);
+        s.Watch.Set(ProgramId.Msfs2024, true);
         await Turn(host, s);
         var flight = await Flight(host);
-        Assert.Equal([ToolId.Msfs2024], s.Starter.Asked);
+        Assert.Equal([ProgramId.Msfs2024], s.Starter.Asked);
         Assert.Equal(("none", "none"), (flight.Ask("startActiveSky"), flight.Ask("startRest")));
         var starting = flight.GetProperty("starting");
         Assert.Equal((1, 1, 1), (starting.GetProperty("up").GetInt32(), starting.GetProperty("of").GetInt32(), starting.GetProperty("leftOut").GetInt32()));

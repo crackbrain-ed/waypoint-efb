@@ -20,6 +20,7 @@ Description
 Details
 Discarding
 Disconnecting
+Each
 Enter
 Estimated
 Exception
@@ -49,12 +50,10 @@ Package
 Panels
 Pegasus
 Pegasus's
-Phase
 Plugins
 Points
 Pressing
 Reconnect
-Refuel
 Refuelling
 Registrations
 Restrictions
@@ -96,6 +95,7 @@ adds
 administrator
 adsblol
 advfirewall
+affected
 after
 again
 against
@@ -136,6 +136,7 @@ app
 applies
 approach
 approaches
+approval
 apps
 are
 aren't
@@ -147,6 +148,7 @@ arrive
 arrived
 arrives
 as
+aside
 ask
 asked
 asking
@@ -159,6 +161,8 @@ attitude
 attribution
 auto
 autofill
+automated
+automatic
 autopilot
 available
 average
@@ -230,6 +234,7 @@ change
 changed
 changes
 characters
+charts
 check
 checked
 checking
@@ -244,6 +249,7 @@ claims
 cleanly
 cleared
 click
+client
 climb
 close
 closed
@@ -286,7 +292,9 @@ couldn't
 count
 countdown
 counted
+counts
 cover
+credit
 credits
 crosswind
 cruise
@@ -324,6 +332,7 @@ digits
 disabled
 disconnect
 disconnected
+disconnects
 disk
 dispatch
 distance
@@ -351,6 +360,8 @@ endurance
 engine
 engines
 enroute
+entries
+equally
 equipment
 erase
 error
@@ -380,6 +391,7 @@ fetch
 fetched
 fetching
 few
+field
 fields
 file
 filed
@@ -396,6 +408,7 @@ firewall
 first
 fix
 fixture
+flap
 flaps
 flight
 flight's
@@ -409,10 +422,12 @@ fly
 focus
 fog
 folder
+follow
 followed
 follows
 for
 forecast
+forgotten
 form
 forward
 found
@@ -491,7 +506,6 @@ icon
 id
 idea
 ident
-identity
 idle
 if
 ignored
@@ -518,6 +532,7 @@ itself
 job
 jpg
 js
+json
 jsonl
 jumpseat
 jumpseating
@@ -583,6 +598,7 @@ long
 longer
 longitude
 look
+looked
 looking
 looks
 lost
@@ -593,7 +609,9 @@ make
 makes
 making
 manifest
+many
 map
+match
 matches
 may
 me
@@ -610,6 +628,7 @@ min
 minute
 minutes
 missing
+model
 models
 moderate
 moment
@@ -655,6 +674,7 @@ null
 number
 object
 observer
+odd
 of
 off
 offers
@@ -667,6 +687,7 @@ oldest
 on
 once
 one
+ones
 online
 only
 open
@@ -705,6 +726,7 @@ pegasus
 pellets
 per
 persons
+phase
 phone
 phones
 pick
@@ -722,6 +744,7 @@ plan
 plan's
 plane
 planned
+planning
 plans
 plausible
 plugin
@@ -734,6 +757,7 @@ possible
 pounds
 prefile
 prefiles
+prefilled
 prefix
 prepare
 press
@@ -745,12 +769,15 @@ probability
 problem
 process
 processes
+profile
 profiles
 program
 program's
 programs
+progress
 proven
 provider
+public
 published
 pulse
 pushback
@@ -766,6 +793,7 @@ reach
 reached
 read
 reading
+readings
 reads
 ready
 real
@@ -775,6 +803,7 @@ recorded
 recording
 refresh
 refreshes
+refuel
 refused
 refuses
 registered
@@ -860,7 +889,9 @@ set
 setting
 settings
 setup
+several
 severe
+shape
 share
 show
 showed
@@ -897,6 +928,7 @@ source's
 sources
 space
 speed
+squawk
 ss
 stable
 stage
@@ -949,6 +981,7 @@ temperature
 tempo
 tendency
 text
+texts
 than
 that
 the
@@ -971,6 +1004,7 @@ times
 timestamp
 tint
 title
+titles
 tmp
 to
 today
@@ -989,6 +1023,7 @@ topic
 tour
 trace
 track
+tracker
 tracking
 tracks
 transponder
@@ -1009,6 +1044,7 @@ type
 typed
 types
 unable
+unauthorised
 unavailable
 under
 understand
@@ -1038,6 +1074,7 @@ usable
 usage
 use
 used
+username
 uses
 vAMSYS
 vAMSYS's
@@ -1045,9 +1082,11 @@ vPilot
 vPilot's
 valid
 value
+values
 vamsys
 var
 variable
+variables
 varied
 vatsim
 version
@@ -1069,6 +1108,7 @@ way
 wayPoint
 wayPoint's
 waypoint
+waypoints
 weather
 wed
 weights
@@ -1081,6 +1121,7 @@ where
 whether
 which
 while
+who
 whole
 why
 will

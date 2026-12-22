@@ -25,7 +25,7 @@ public sealed record AppsFacts(IReadOnlyList<PilotApp> Apps, IReadOnlySet<string
 /// <summary>A flow is what wayPoint does, in the order it does it: booking, plan and filing first, then the programs.</summary>
 public static class FlowLines
 {
-    public static IReadOnlyList<FlowLine> For(string scenario, SetupSettings s, IReadOnlyDictionary<ToolId, bool> found, AppsFacts apps,
+    public static IReadOnlyList<FlowLine> For(ProgramList programs, string scenario, SetupSettings s, IReadOnlyDictionary<string, bool> found, AppsFacts apps,
         IReadOnlyList<string> pegasusAsks, bool fr24Key = false)
     {
         var (airline, online) = (Tools.Airline(scenario), Tools.Online(scenario));
@@ -39,13 +39,13 @@ public static class FlowLines
                 apps.Missing.Contains(a.Id) ? null : new("switch", true), GroupOf(a.Id), place));
 
         // On only when nothing but a missing file stops it.
-        bool On(ToolId tool) => s.StartTools && s.DontStart?.Contains(Tools.Id(tool)) != true && s.Tools.GetValueOrDefault(Tools.Id(tool));
+        bool On(string tool) => s.StartTools && s.DontStart?.Contains(tool) != true && s.Tools.GetValueOrDefault(tool);
 
-        void Program(ToolId tool, string name, string does, string place, FlowControl? other = null)
+        void Program(string tool, string does, string place, FlowControl? other = null)
         {
             var (there, on) = (found.GetValueOrDefault(tool), On(tool));
             var control = !there ? null : other ?? new FlowControl("switch", on);
-            lines.Add(new(Tools.Id(tool), name, on ? does : "You start it", on && there, there ? "found" : "missing", control, Place: place));
+            lines.Add(new(tool, programs.Name(tool), on ? does : "You start it", on && there, there ? "found" : "missing", control, Place: place));
         }
 
         foreach (var app in apps.Apps.Where(a => a.On && a.Moment == AppMoment.WithWayPoint)) App(app, "wayPoint starts it with itself");
@@ -59,29 +59,29 @@ public static class FlowLines
                 airline || s is { MakePlan: true, SimBriefInBrowser: false }, s.SimBrief is null ? "notSetUp" : "account", new("account", s.MakePlan)));
         if (online) lines.Add(Vatsim(s));
         var own = apps.Apps.ToDictionary(a => a.Id);
-        foreach (var entry in StartOrder.Shown(s with { Apps = apps.Apps }, scenario))
+        foreach (var entry in programs.Order.Shown(s with { Apps = apps.Apps }, scenario))
         {
             var place = entry.AfterSim ? "after" : "before";
             switch (entry.Tool)
             {
-                case ToolId.ActiveSky:
-                    var swap = apps.OtherWeather.Count > 0 && found.GetValueOrDefault(ToolId.ActiveSky);
-                    Program(ToolId.ActiveSky, "Active Sky", "wayPoint starts it", place, swap ? new("swap", On(ToolId.ActiveSky)) : null);
+                case Tools.ActiveSky:
+                    var swap = apps.OtherWeather.Count > 0 && found.GetValueOrDefault(Tools.ActiveSky);
+                    Program(Tools.ActiveSky, "wayPoint starts it", place, swap ? new("swap", On(Tools.ActiveSky)) : null);
                     break;
-                case ToolId.Msfs2024:
-                    Program(ToolId.Msfs2024, "MSFS 2024", "wayPoint starts it and waits until it is ready", "sim");
-                    foreach (var tool in new[] { ToolId.Gsx, ToolId.Any2Gsx }.Where(flow.Contains))
-                        lines.Add(new(Tools.Id(tool), tool == ToolId.Gsx ? "GSX" : "Any2GSX", "Starts with the sim; wayPoint follows boarding", false,
+                case ProgramList.Sim:
+                    Program(ProgramList.Sim, "wayPoint starts it and waits until it is ready", "sim");
+                    foreach (var tool in new[] { Tools.Gsx, Tools.Any2Gsx }.Where(flow.Contains))
+                        lines.Add(new(tool, programs.Name(tool), "Starts with the sim; wayPoint follows boarding", false,
                             found.GetValueOrDefault(tool) ? "found" : "missing", null));
                     break;
-                case ToolId.VPilot:
-                    lines.Add(VPilot(found.GetValueOrDefault(ToolId.VPilot), On(ToolId.VPilot), s.ConnectForMe) with { Place = place });
+                case Tools.VPilot:
+                    lines.Add(VPilot(found.GetValueOrDefault(Tools.VPilot), On(Tools.VPilot), s.ConnectForMe) with { Place = place });
                     break;
-                case ToolId.Pegasus:
+                case Tools.Pegasus:
                     var handles = !s.HandlePegasus ? "You handle it"
                         : pegasusAsks.Contains("refresh") || pegasusAsks.Contains("start") ? "wayPoint completes the flight; you press Refresh and Start"
                         : "wayPoint handles it";
-                    lines.Add(new("pegasus", "Pegasus", handles, s.HandlePegasus, found.GetValueOrDefault(ToolId.Pegasus) ? "found" : "missing",
+                    lines.Add(new(entry.Id, entry.Name, handles, s.HandlePegasus, found.GetValueOrDefault(Tools.Pegasus) ? "found" : "missing",
                         new("switch", s.HandlePegasus), Place: place));
                     break;
                 default:
@@ -92,7 +92,7 @@ public static class FlowLines
         }
         if (airline)
             lines.Add(new("report", "Flight report", s.SubmitsReport ? "wayPoint submits it in Pegasus" : "You press Submit", s.SubmitsReport,
-                found.GetValueOrDefault(ToolId.Pegasus) ? "found" : "missing", new("switch", s.SubmitsReport, s.HandlePegasus)));
+                found.GetValueOrDefault(Tools.Pegasus) ? "found" : "missing", new("switch", s.SubmitsReport, s.HandlePegasus)));
         lines.Add(new("fr24", "Flightradar24", "Finds the real flight on your route for the debrief; without a key a free source is used", true,
             fr24Key ? "account" : "notSetUp", new("account", fr24Key)));
         return lines;

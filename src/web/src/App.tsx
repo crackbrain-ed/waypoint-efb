@@ -20,7 +20,7 @@ import { withoutReads } from './lost.ts';
 import { pageFor } from './page.ts';
 import type { ReportKind } from './report.ts';
 import { draftOf, type StartDraft } from './startFields.ts';
-import type { Debrief, SessionSite, Snapshot } from './state.ts';
+import type { Debrief, PluginCatalogue, SessionSite, Snapshot } from './state.ts';
 import { AppAnswersContext, ClosingContext } from './useClosing.ts';
 import { useOwnPictures } from './useOwnPictures.ts';
 import { useInputReports } from './useInputReports.ts';
@@ -61,6 +61,8 @@ export interface Core extends InsightsCalls, AppCalls, HistoryCalls {
   debrief: (flightId: string) => Promise<Debrief>;
   plan: (flightId: string, what: PlanPost) => Promise<void>;
   setup: SetupCalls['setup'];
+  /** The plugins, how each stands and what is set. */
+  plugins: () => Promise<PluginCatalogue>;
   postSetup: SetupCalls['postSetup'];
   report?: ReportCalls;
 }
@@ -76,9 +78,11 @@ export interface LockCalls {
 }
 
 const noInput = () => {};
+/** The mark of wayPoint's own step in the browser's history. */
+const HOP = 'waypoint-plugin';
 
 /** The page for a snapshot. Which debrief is open is all it remembers between pages. */
-export function AppView({ snapshot: last, lost, answer, start, lists, checkSessions, checkPlan, signIn, keepOpen, leave, stopVPilot, done, flyOn, cancel, debrief, plan, setup, postSetup, appChoices, browseApp, answerApp, wallpaper, wallpaperThumb, insights, approaches, saveGoals, mute, unmute, compare, history, readHistory, bringIn, dropHistory, removeHistory, lock, unlock, lockNow, pin, phone, input = noInput, report = reportCalls }:
+export function AppView({ snapshot: last, lost, answer, start, lists, checkSessions, checkPlan, signIn, keepOpen, leave, stopVPilot, done, flyOn, cancel, debrief, plan, setup, plugins, postSetup, appChoices, browseApp, answerApp, wallpaper, wallpaperThumb, insights, approaches, saveGoals, mute, unmute, compare, history, readHistory, bringIn, dropHistory, removeHistory, lock, unlock, lockNow, pin, phone, input = noInput, report = reportCalls }:
   Core & LockCalls & { snapshot: Snapshot | null; lost: boolean }) {
   const snapshot = useMemo(() => (last && lost ? withoutReads(last) : last), [last, lost]);
   const [opened, setOpened] = useState<string | null>(null);
@@ -248,16 +252,65 @@ export function AppView({ snapshot: last, lost, answer, start, lists, checkSessi
   const book = view === 'logbook';
   // A debrief is put away by any place pressed; the Logbook opens on its own tab.
   const [then, setThen] = useState<OpenOnArrival | null>(null);
+  // Where a plugin's row was opened from: Back returns there, to the line whose press it was. The browser's own history has a
+  // step for it, on the same address, only as long as Back has somewhere to go: a step left behind would be a dead press.
+  const cameFrom = useRef<{ view: OwnPage | null; line: string } | null>(null);
+  // The browser takes a step off a little later, and tells it as it tells the pilot's Back.
+  const takingOff = useRef(false);
+  const takeOff = () => {
+    if (window.history.state !== HOP || takingOff.current) return;
+    takingOff.current = true;
+    window.history.back();
+  };
   const go = (next: OwnPage | null, open?: OpenOnArrival) => {
+    if (next === 'settings' && open?.plugin && page !== 'settings') {
+      cameFrom.current = { view, line: open.plugin };
+      if (!takingOff.current && window.history.state !== HOP) window.history.pushState(HOP, '');
+    }
     setOpened(null);
     setThen(open ?? null);
     if (next === 'logbook') setSub({ tab: 'logbook' });
     setView(next);
   };
+  // Left by any other way than Back: the rail, a link, a Windows notification, a flight that takes the page.
+  useEffect(() => {
+    if (page === 'settings') return;
+    cameFrom.current = null;
+    takeOff();
+  }, [page]);
+  useEffect(() => {
+    const back = () => {
+      if (takingOff.current) {
+        takingOff.current = false;
+        // An account was opened again meanwhile.
+        if (cameFrom.current) window.history.pushState(HOP, '');
+        return;
+      }
+      const from = cameFrom.current;
+      // Forward onto a step that leads nowhere any more.
+      if (!from) return takeOff();
+      cameFrom.current = null;
+      setThen({ line: from.line, back: true });
+      setView(from.view);
+    };
+    // wayPoint's own window leaves the browser's keys out.
+    const key = (e: KeyboardEvent) => {
+      if (e.key !== 'ArrowLeft' || !e.altKey || !cameFrom.current) return;
+      e.preventDefault();
+      window.history.back();
+    };
+    window.addEventListener('popstate', back);
+    window.addEventListener('keydown', key);
+    return () => {
+      window.removeEventListener('popstate', back);
+      window.removeEventListener('keydown', key);
+    };
+  }, []);
   const change = (next: (now: StartDraft) => StartDraft) => setDraft((now) => next(now ?? draftOf(snapshot?.offer)));
   // A Windows notification pressed: the flight at its ask, or the debrief. The setters never change, so once is enough.
   useEffect(() => listenToWindow((told) => {
     setView(null);
+    setThen(null);
     setOpened(told.open === 'debrief' ? told.id : null);
   }), []);
 
@@ -265,10 +318,11 @@ export function AppView({ snapshot: last, lost, answer, start, lists, checkSessi
     // After all the hooks: an early return above them would crash React at the first lock.
     if (lock.locked) return <LockScreen lock={lock} unlock={unlock} />;
     if (snapshot && page === 'settings') {
-      return <Settings snapshot={snapshot} lost={lost} wallpaperThumb={wallpaperThumb} {...calls} />;
+      return <Settings snapshot={snapshot} lost={lost} wallpaperThumb={wallpaperThumb} {...calls} plugins={plugins} lists={lists} signIn={signIn}
+        opening={then} onOpened={() => setThen(null)} />;
     }
     if (snapshot && page === 'flows') {
-      return <FlowsPage snapshot={snapshot} lost={lost} {...calls} {...appCalls} plan={plan} checkSessions={checkSessions} signIn={signIn}
+      return <FlowsPage snapshot={snapshot} lost={lost} {...calls} {...appCalls} checkSessions={checkSessions}
         draft={draft ?? draftOf(snapshot.offer)} change={change} opening={then} onOpened={() => setThen(null)} />;
     }
     if (snapshot && page === 'logbook') {

@@ -33,8 +33,10 @@ internal static class Program
     /// <summary>Starts the named copy of this program with the real starter, says what came of it and ends.</summary>
     private static void StartOther(string executable)
     {
-        var starter = new WindowsToolStarter(SimSourceKind.Real, _ => Path.GetFileNameWithoutExtension(executable), _ => executable, new NoSim());
-        Console.Out.WriteLine(starter.StartAsync(ToolId.VPilot, CancellationToken.None).GetAwaiter().GetResult());
+        const string Id = "example";
+        var programs = new ProgramList([new(Id, "Example", Path.GetFileNameWithoutExtension(executable)) { Start = new(AfterSim: true, 1) }]);
+        var starter = new WindowsToolStarter(SimSourceKind.Real, programs, _ => executable, new NoSim());
+        Console.Out.WriteLine(starter.StartAsync(Id, CancellationToken.None).GetAwaiter().GetResult());
         Console.Out.Flush();
     }
 

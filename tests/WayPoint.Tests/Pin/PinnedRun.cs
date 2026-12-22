@@ -68,7 +68,7 @@ internal sealed class PinnedRun : IAsyncDisposable
     public static SetupSettings Everything => Plans.Off with
     {
         Stored = true, Scenarios = Tools.Scenarios,
-        Tools = Tools.Programs.ToDictionary(Tools.Id, _ => true),
+        Tools = Support.Programs.All.ToDictionary(t => t, _ => true),
         SimBrief = SimBriefIdentity.Parse(Pilot), Vatsim = VatsimId.Parse(PinnedWeb.Member), Airline = AirlineSite.Parse(Site),
         StartTools = true, CloseTools = true, FileForMe = false, ConnectForMe = false, BackUp = false,
     };
@@ -101,7 +101,7 @@ internal sealed class PinnedRun : IAsyncDisposable
         var setup = new SetupService(services.Settings, reader, services.Detector, Clock) { Wallpapers = new WallpaperStore(DataFolder, Note) };
         var plugins = Support.BuiltIns(services.Loopback);
         var session = new FlightSession(new FlightRecorder(_store, Note), new StageRules(), new SessionRules(), _source.Kind, () => setup.Settings, Note,
-            new ReportKeeperFile(DataFolder, Note), Clock, plugins) { Directory = airports };
+            new ReportKeeperFile(DataFolder, Note), Clock, plugins) { Directory = airports, AircraftProfiles = plugins.Profiles };
         Programs.Apps = Pc;
         var apps = new AppsService(new(Pc, Pc, Pc, Programs, Programs, Pc, Programs, Clock), setup, services.Detector, Note);
         hands?.TakeOver(Clock, fixture, calls, services.Sessions, Note);
@@ -134,6 +134,7 @@ internal sealed class PinnedRun : IAsyncDisposable
         {
             Events = new(new(services.NetworkEvents!, Clock, null), vatsim, services.Places, _worker, Clock.GetUtcNow, Clock, Note, calls),
             Airports = airports, Backups = _backups, Updates = (_updater, () => { }), Report = new("0.0.0", true, new([], false), () => ""), Plugins = plugins,
+            Own = new(new(DataFolder, plugins), plugins, setup, _worker, _ => { }, Note),
             Reset = new(new FolderReset(DataFolder), new NoPlace(), () => _hub.Latest.Flight is not null, () => { }, Note),
         });
     }
@@ -339,30 +340,30 @@ internal sealed class PinnedRun : IAsyncDisposable
 internal sealed class PinnedTools : IProgramWatch, IToolStarter, IToolCloser, IAppStarter, IAppCloser
 {
     private readonly object _gate = new();
-    private readonly HashSet<ToolId> _running = [];
+    private readonly HashSet<string> _running = [];
     private readonly List<string> _started = [], _closed = [];
 
     public FixedApps Apps { private get; set; } = null!;
     /// <summary>The program that stays open when it is asked to close.</summary>
-    public ToolId? Stays { get; set; }
+    public string? Stays { get; set; }
 
     public IReadOnlyList<string> Started { get { lock (_gate) return _started.ToList(); } }
     /// <summary>By name: all are asked at once, so their order says nothing.</summary>
     public IReadOnlyList<string> Closed { get { lock (_gate) return _closed.Order(StringComparer.Ordinal).ToList(); } }
 
-    public void Runs(ToolId tool, bool running)
+    public void Runs(string tool, bool running)
     {
         lock (_gate) if (running) _running.Add(tool); else _running.Remove(tool);
     }
 
-    public IReadOnlyDictionary<ToolId, bool?> Running(IEnumerable<ToolId> tools)
+    public IReadOnlyDictionary<string, bool?> Running(IEnumerable<string> tools)
     {
         lock (_gate) return tools.ToDictionary(t => t, t => (bool?)_running.Contains(t));
     }
 
-    public Task<StartResult> StartAsync(ToolId tool, CancellationToken ct)
+    public Task<StartResult> StartAsync(string tool, CancellationToken ct)
     {
-        lock (_gate) (_, _) = (_running.Add(tool), Add(_started, Tools.Id(tool)));
+        lock (_gate) (_, _) = (_running.Add(tool), Add(_started, tool));
         return Task.FromResult(StartResult.Started);
     }
 
@@ -372,11 +373,11 @@ internal sealed class PinnedTools : IProgramWatch, IToolStarter, IToolCloser, IA
         return Apps.StartAsync(path, options, ct);
     }
 
-    public Task<ToolClosed> CloseAsync(ToolId tool, string? executable, CancellationToken ct)
+    public Task<ToolClosed> CloseAsync(string tool, string? executable, CancellationToken ct)
     {
         lock (_gate)
         {
-            Add(_closed, $"{Tools.Id(tool)} {executable}");
+            Add(_closed, $"{tool} {executable}");
             if (tool == Stays) return Task.FromResult(new ToolClosed(CloseResult.LeftOpen, LeftOpen.StillOpen));
             _running.Remove(tool);
             return Task.FromResult(new ToolClosed(CloseResult.Closed));
@@ -412,7 +413,7 @@ internal sealed class OnTurn(object of) : WayPoint.Core.Plugins.ILoopback, IProg
 
     public void Take(WayPoint.Core.Sim.SimSample? sample) => Part<WayPoint.Core.Plugins.ILoopback>().Take(sample);
     public WayPoint.Core.Plugins.Contracts.ILoopbackReader For(WayPoint.Core.Plugins.Contracts.PluginManifest plugin) => Part<WayPoint.Core.Plugins.ILoopback>().For(plugin);
-    public IReadOnlyDictionary<ToolId, bool?> Running(IEnumerable<ToolId> tools) => Part<IProgramWatch>().Running(tools);
+    public IReadOnlyDictionary<string, bool?> Running(IEnumerable<string> tools) => Part<IProgramWatch>().Running(tools);
 }
 
 internal sealed class NoUpdate : IUpdateSource

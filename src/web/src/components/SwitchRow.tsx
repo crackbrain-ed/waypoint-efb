@@ -1,13 +1,13 @@
 /** One thing wayPoint does for the pilot, and its switch. */
-export function SwitchRow({ id, label, help, on, busy, set }: { id: string; label: string; help: string; on: boolean; busy: boolean; set: (on: boolean) => void }) {
+export function SwitchRow({ id, label, help, on, busy, set }: { id: string; label: string; help?: string; on: boolean; busy: boolean; set: (on: boolean) => void }) {
   return (
     <label className="wp-choice wp-choice--spread" data-disabled={busy || undefined}>
       <span className="wp-choice__text">
         <span className="wp-choice__label" id={`${id}-label`}>{label}</span>
-        <span className="wp-choice__help" id={`${id}-help`}>{help}</span>
+        {help && <span className="wp-choice__help" id={`${id}-help`}>{help}</span>}
       </span>
       <button type="button" className="wp-switch" role="switch" aria-checked={on} aria-labelledby={`${id}-label`}
-        aria-describedby={`${id}-help`} disabled={busy} onClick={() => set(!on)}><span className="wp-switch__thumb" /></button>
+        aria-describedby={help ? `${id}-help` : undefined} disabled={busy} onClick={() => set(!on)}><span className="wp-switch__thumb" /></button>
     </label>
   );
 }

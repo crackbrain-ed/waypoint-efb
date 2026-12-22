@@ -10,6 +10,14 @@ using WayPoint.Core.Stages;
 
 namespace WayPoint.Tests;
 
+/// <summary>The ids of the programs, as the pilots' settings hold them.</summary>
+internal static class ProgramId
+{
+    public const string Msfs2024 = "msfs2024", Gsx = "gsx", Any2Gsx = "any2gsx", ActiveSky = "activeSky", SimBrief = "simbrief", VPilot = "vpilot", Pegasus = "pegasus";
+
+    public static IReadOnlyList<string> All { get; } = [Msfs2024, Gsx, Any2Gsx, ActiveSky, SimBrief, VPilot, Pegasus];
+}
+
 internal static class Support
 {
     public static readonly DateTimeOffset T0 = new(2026, 1, 10, 10, 0, 0, TimeSpan.Zero);
@@ -17,6 +25,14 @@ internal static class Support
     /// <summary>The variables of the plugins the program is built with, and with them all that is asked of the sim.</summary>
     public static IReadOnlyList<DeclaredVariable> Declared { get; } = WayPoint.Core.Plugins.PluginRegistry.DeclaredBy(WayPoint.Plugins.BuiltIn.All);
     public static SimReadList Reads { get; } = new(Declared);
+    public static WayPoint.Core.Plugins.AircraftProfiles Aircraft { get; } = WayPoint.Core.Plugins.PluginRegistry.Start(WayPoint.Plugins.BuiltIn.All, _ => { }).Profiles;
+
+    /// <summary>The sim and the programs of the built-in plugins.</summary>
+    public static ProgramList Programs { get; } = WayPoint.Core.Plugins.PluginRegistry.Start(WayPoint.Plugins.BuiltIn.All, _ => { }).Programs;
+
+    /// <summary>The same programs, each with this process: a stand-in's.</summary>
+    public static ProgramList ProgramsRunningAs(string process) =>
+        new(Programs.All.Where(id => id != ProgramList.Sim).Select(id => Programs.Find(id)! with { Process = process }));
 
     /// <summary>The program's own plugins, started. A busy PC never makes one of them late here.</summary>
     public static WayPoint.Core.Plugins.PluginRegistry BuiltIns(WayPoint.Core.Plugins.ILoopback? loopback = null) =>
@@ -148,7 +164,8 @@ internal sealed class Rig : IDisposable
         Store = FlightStore.Open(_folder.Db);
         Recorder = new FlightRecorder(Store);
         // The session tests still cover the SimBrief window, which the program itself no longer opens.
-        Session = new FlightSession(Recorder, new StageRules(), new SessionRules(), SimSourceKind.Real, setup is null ? null : () => setup, plugins: Support.BuiltIns()) { Directory = directory };
+        var plugins = Support.BuiltIns();
+        Session = new FlightSession(Recorder, new StageRules(), new SessionRules(), SimSourceKind.Real, setup is null ? null : () => setup, plugins: plugins) { Directory = directory, AircraftProfiles = plugins.Profiles };
     }
 
     public FlightStore Store { get; }

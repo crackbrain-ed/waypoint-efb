@@ -1,6 +1,6 @@
 import { useCallback, useContext, useEffect, useRef, useState } from 'react';
-import type { PinSettings, ResetCalls, SetupPost } from '../answer.ts';
-import type { SetupView, Snapshot } from '../state.ts';
+import type { ListCalls, PinSettings, ResetCalls, SetupPost } from '../answer.ts';
+import type { PluginCatalogue, SessionSite, SetupView, Snapshot } from '../state.ts';
 import { SwitchRow } from './Rows.tsx';
 import { usePageBanners } from '../useClosing.ts';
 import type { BannerText } from '../viewModel.ts';
@@ -11,13 +11,15 @@ import { StartHeader } from './Header.tsx';
 import { FindHelp } from './FindHelp.tsx';
 import { Icon } from './Icon.tsx';
 import { LockContext } from './LockButton.tsx';
-import { NavRail } from './NavRail.tsx';
+import { NavRail, PlacesContext, type OpenOnArrival } from './NavRail.tsx';
 import { waitWords } from './LockScreen.tsx';
 import { PhoneCard } from './PhoneCard.tsx';
 import { ResetCard } from './ResetCard.tsx';
 import { AboutCard } from './AboutCard.tsx';
 import { BackupCard } from './BackupCard.tsx';
 import { WallpaperCard } from './WallpaperCard.tsx';
+import { AirlineLines } from './AirlineLines.tsx';
+import { PluginsPage } from './PluginsPage.tsx';
 import { NotificationsCard } from './NotificationsCard.tsx';
 import { Tip } from './Tip.tsx';
 import { tips } from '../tips.ts';
@@ -45,12 +47,13 @@ function WindowCard({ view, busy, post }: { view: SetupView; busy: boolean; post
   );
 }
 
-// In the order a pilot sets wayPoint up: how it looks, how its window behaves, what it tells you, the phone; Reset last, apart.
-const tabs = [['look', 'Appearance', 'sun'], ['window', 'Window', 'monitor'], ['notifications', 'Notifications', 'bell'], ['pin', 'Phone and tablet', 'lock'], ['logbook', 'Logbook', 'logbook'], ['general', 'Reset', 'settings'], ['about', 'About', 'info']] as const;
+// In the order a pilot sets wayPoint up: how it looks, how its window behaves, what it tells you, what it works with, the phone; Reset last, apart.
+const tabs = [['look', 'Appearance', 'sun'], ['window', 'Window', 'monitor'], ['notifications', 'Notifications', 'bell'], ['plugins', 'Plugins', 'box'], ['pin', 'Phone and tablet', 'lock'], ['logbook', 'Logbook', 'logbook'], ['general', 'Reset', 'settings'], ['about', 'About', 'info']] as const;
 const about: Record<(typeof tabs)[number][0], string> = {
   look: 'Wallpaper, transparency, tips and movement.',
   window: 'How the wayPoint window opens and closes.',
   notifications: 'Which Windows notifications wayPoint sends.',
+  plugins: 'Your accounts, the apps wayPoint uses and the aircraft it knows.',
   pin: 'Open wayPoint on a phone or tablet on your Wi-Fi.',
   logbook: 'A copy of your flights after every flight, in case the file breaks.',
   general: 'Start wayPoint again from the beginning.',
@@ -58,13 +61,17 @@ const about: Record<(typeof tabs)[number][0], string> = {
 };
 type Tab = (typeof tabs)[number][0];
 
-export function Settings({ snapshot, lost, wallpaperThumb, ...calls }: SetupCalls & {
+export function Settings({ snapshot, lost, wallpaperThumb, plugins, lists, signIn, opening, onOpened, ...calls }: SetupCalls & {
+  plugins: () => Promise<PluginCatalogue>; lists: ListCalls; signIn: (site: SessionSite) => Promise<void>;
+  /** A plugin's row to open: a press elsewhere that leads straight to it. */
+  opening?: OpenOnArrival | null; onOpened: () => void;
   wallpaperThumb: (id: string) => Promise<Blob | null>; snapshot: Snapshot; lost: boolean; reset?: ResetCalls;
 }) {
+  const go = useContext(PlacesContext);
   const setup = useSetup(calls);
-  const [tab, setTab] = useState<Tab>('look');
+  const [tab, setTab] = useState<Tab>(opening?.plugin ? 'plugins' : 'look');
   const app = useRef<HTMLDivElement>(null);
-  const { popups } = usePopups(app, false, false, { pinned: false, hide: () => {} });
+  const { popups } = usePopups(app, !!setup.question, false, { pinned: false, hide: () => {} });
   const { pin: api, pinSet, here } = useContext(LockContext);
   const onDevice = here === 'device';
   const [settings, setSettings] = useState<PinSettings | null>(null);
@@ -75,6 +82,15 @@ export function Settings({ snapshot, lost, wallpaperThumb, ...calls }: SetupCall
   const [wait, setWait] = useState(0);
   const [busy, setBusy] = useState(false);
   const [minutes, setMinutes] = useState(15);
+
+  // On a phone the pages are a row that scrolls: the current one is brought into sight, and nothing else moves.
+  const nav = useRef<HTMLElement>(null);
+  useEffect(() => {
+    const row = nav.current, now = row?.querySelector<HTMLElement>('[aria-current="page"]');
+    if (!row || !now || row.scrollWidth <= row.clientWidth) return;
+    const { left, right } = now.getBoundingClientRect(), box = row.getBoundingClientRect();
+    if (left < box.left || right > box.right) row.scrollLeft += left - box.left - (box.width - (right - left)) / 2;
+  }, [tab]);
 
   const reread = useCallback(() => api.get().then(setSettings, (e) => setProblem(wordsOf(e))), [api]);
   // Also when the PIN is set or removed from another screen or the tray.
@@ -165,9 +181,14 @@ export function Settings({ snapshot, lost, wallpaperThumb, ...calls }: SetupCall
             <p className="wp-connections__sub">How wayPoint looks, opens and tells you things. What it does for you is in Flows.</p>
           </div>
           <div className="wp-settings">
-          <nav className="wp-tabs wp-tabs--side wp-settings__nav" aria-label="Settings pages">
+          <nav ref={nav} className="wp-tabs wp-tabs--side wp-settings__nav" aria-label="Settings pages">
             {tabs.map(([id, name, icon]) => (
-              <a className={id === 'general' ? 'wp-tab wp-tab--apart' : 'wp-tab'} href="#" key={id} aria-current={id === tab ? 'page' : undefined} onClick={(e) => { e.preventDefault(); setTab(id); }}>
+              <a className={id === 'general' ? 'wp-tab wp-tab--apart' : 'wp-tab'} href="#" key={id} aria-current={id === tab ? 'page' : undefined} onClick={(e) => {
+                e.preventDefault();
+                // A row that was to open and has not yet is not opened on a later visit.
+                if (id !== tab) onOpened();
+                setTab(id);
+              }}>
                 <Icon name={icon} />{name}
               </a>
             ))}
@@ -246,6 +267,15 @@ export function Settings({ snapshot, lost, wallpaperThumb, ...calls }: SetupCall
           )}
           {tab === 'look' && setup.view && <WallpaperCard view={setup.view} snapshot={snapshot} busy={setup.busy} post={setup.post} thumb={wallpaperThumb} />}
           {tab === 'notifications' && setup.view && <NotificationsCard view={setup.view} busy={setup.busy} post={setup.post} />}
+          {tab === 'plugins' && (
+            <PluginsPage get={plugins} sessions={snapshot.sessions} lost={lost} setup={setup} arrival={opening} onArrived={onOpened}
+              signIn={(site) => { setProblem(null); signIn(site).catch((e: Error) => setProblem(e.message)); }}
+              toFlows={(line) => go('flows', { line })}
+              under={{ airline: snapshot.lists && (
+                <AirlineLines airline={snapshot.lists.airline ?? null} busy={snapshot.lists.at === 'reading'} choose={() => void lists.choose().catch(() => {})}
+                  switchTo={lists.switchAirline && ((id, name) => void lists.switchAirline!(id, name).catch(() => {}))} />
+              ) }} />
+          )}
           {tab === 'logbook' && <BackupCard notice={snapshot.backup} />}
           {tab === 'general' && <ResetCard calls={calls.reset} />}
           {tab === 'about' && <AboutCard update={snapshot.update} flying={!!snapshot.flight} onDevice={onDevice} />}
@@ -254,6 +284,7 @@ export function Settings({ snapshot, lost, wallpaperThumb, ...calls }: SetupCall
           </div>
         </div>
       </main>
+      {setup.question}
     </div>
     </PopupsContext.Provider>
   );

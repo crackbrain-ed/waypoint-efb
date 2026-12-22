@@ -13,7 +13,7 @@ public sealed class SetupDefaultsTests : IDisposable
 
     private string File_ => Path.Combine(_folder.Path, "settings.json");
     private JsonSettingsStore Store() => new(_folder.Path, _ => { });
-    private SetupService Service() => new(Store(), new PlanReader(null!), new FixedProgramDetector());
+    private SetupService Service() => new(Store(), new PlanReader(null!), new FixedProgramDetector(Support.Programs));
 
     [Theory]
     [InlineData(0, false)]
@@ -110,11 +110,11 @@ public sealed class SetupDefaultsTests : IDisposable
     {
         PilotApp rex = new("rex-atmos-core", "REX Atmos Core", @"C:\ExampleApps\REX\REX.exe", "h", true, AppMoment.OnStart, false);
         var set = SetupSettings.Empty with { Stored = true, Apps = [rex], Defaults = 2 };
-        var now = set.WithDefaults();
+        var now = set.WithDefaults(Support.Programs);
         Assert.Null(now.StartOrder);
-        Assert.True(WayPoint.Core.Starting.StartOrder.After(now, rex.Id));
+        Assert.True(Support.Programs.Order.After(now, rex.Id));
         string[] own = ["activeSky", "rex-atmos-core", "msfs2024", "vpilot", "pegasus"];
-        Assert.Equal(own, (set with { StartOrder = own }).WithDefaults().StartOrder);
+        Assert.Equal(own, (set with { StartOrder = own }).WithDefaults(Support.Programs).StartOrder);
     }
 
     [Theory]
@@ -177,7 +177,7 @@ public sealed class SetupDefaultsTests : IDisposable
         await service.StartingAsync(false, service.View().Version);
         Assert.Equal(SetupResult.Ok, await service.StartingToolAsync("vpilot", true, service.View().Version));
         Assert.True(service.Settings.StartTools);
-        Assert.Equal([ToolId.VPilot], service.ToStart);
+        Assert.Equal([ProgramId.VPilot], service.ToStart);
     }
 
     [Fact]
@@ -185,9 +185,9 @@ public sealed class SetupDefaultsTests : IDisposable
     {
         var service = Service();
         await service.ToolsAsync(["gsx"], service.View().Version);
-        Assert.DoesNotContain(ToolId.ActiveSky, service.ToStart);
+        Assert.DoesNotContain(ProgramId.ActiveSky, service.ToStart);
         await service.StartingToolAsync("activeSky", true, service.View().Version);
-        Assert.Contains(ToolId.ActiveSky, service.ToStart);
+        Assert.Contains(ProgramId.ActiveSky, service.ToStart);
         Assert.False(service.Settings.Tools["vpilot"]);
     }
 
@@ -196,6 +196,6 @@ public sealed class SetupDefaultsTests : IDisposable
     {
         var service = Service();
         await service.StartingToolAsync("activeSky", true, service.View().Version);
-        Assert.Equal([ToolId.ActiveSky], service.ToStart);
+        Assert.Equal([ProgramId.ActiveSky], service.ToStart);
     }
 }

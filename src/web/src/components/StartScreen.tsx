@@ -639,16 +639,16 @@ export function StartScreen({ snapshot, lost, start, signIn, checkSessions, chec
     </div>
   );
   const gains = ['Dispatch opens your airline’s page for you', 'The plan of your booking, read once it is made', 'Your apps started once it is there'];
-  const toFlows = (words: string) => ({ words, go: () => go('flows') });
+  const toAccount = (plugin: string, words: string) => ({ words, go: () => go('settings', { plugin }) });
   const connect = missingAccount && {
-    vamsys: <ConnectCard title="Add your airline's vAMSYS site" line="Add its address in Flows. You sign in and book there, in wayPoint's window."
-      gains={gains} press={toFlows('Connect vAMSYS')} others={without} />,
+    vamsys: <ConnectCard title="Add your airline's vAMSYS site" line="Add its address in Settings, Plugins. You sign in and book there, in wayPoint's window."
+      gains={gains} press={toAccount('vamsys', 'Connect vAMSYS')} others={without} />,
     signedOut: <ConnectCard title="Connect vAMSYS to see your airline's flights" line="A window opens to sign in and choose your airline. wayPoint reads your flights after that."
       gains={['Your airport and the flights from it', 'The flight you pick, booked for you', 'Its plan, read once']} press={{ words: 'Connect vAMSYS', go: () => sign('vamsys') }} others={without} />,
-    simbrief: <ConnectCard title="Connect SimBrief to plan your route" line="Add your SimBrief name in Flows. wayPoint reads your plan with it, when you press."
-      gains={['The plan you already made', 'A new plan, filled in for you']} press={toFlows('Connect SimBrief')} others={without} />,
-    vatsim: <ConnectCard title="Connect VATSIM to fly online" line="Add your VATSIM ID in Flows, or choose Offline above."
-      gains={['Your plan filed on VATSIM', 'vPilot connected with your callsign']} press={toFlows('Connect VATSIM')} />,
+    simbrief: <ConnectCard title="Connect SimBrief to plan your route" line="Add your SimBrief name in Settings, Plugins. wayPoint reads your plan with it, when you press."
+      gains={['The plan you already made', 'A new plan, filled in for you']} press={toAccount('simbrief', 'Connect SimBrief')} others={without} />,
+    vatsim: <ConnectCard title="Connect VATSIM to fly online" line="Add your VATSIM ID in Settings, Plugins, or choose Offline above."
+      gains={['Your plan filed on VATSIM', 'vPilot connected with your callsign']} press={toAccount('vatsim', 'Connect VATSIM')} />,
   }[missingAccount];
 
   // The pass.

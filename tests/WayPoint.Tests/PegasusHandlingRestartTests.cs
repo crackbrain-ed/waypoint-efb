@@ -27,7 +27,7 @@ public sealed class PegasusHandlingRestartTests : IDisposable
     private int _turns;
     private SetupSettings _setup = Plans.Setup with
     {
-        Tools = Tools.Programs.ToDictionary(Tools.Id, _ => true), Airline = AirlineSite.Parse("airline.example"), HandlePegasus = true,
+        Tools = Support.Programs.All.ToDictionary(t => t, _ => true), Airline = AirlineSite.Parse("airline.example"), HandlePegasus = true,
     };
 
     public PegasusHandlingRestartTests()
@@ -61,7 +61,7 @@ public sealed class PegasusHandlingRestartTests : IDisposable
     /// <summary>A booked flight in Prepare whose tools wayPoint started, so it outlives a restart before it moved.</summary>
     private void Booked()
     {
-        var found = Tools.Programs.ToDictionary(t => t, _ => true);
+        var found = Support.Programs.All.ToDictionary(t => t, _ => true);
         _session.ToolsFound(found);
         _session.ToolsSeen(found.ToDictionary(t => t.Key, _ => (bool?)false));
         Assert.Equal(CommandResult.Ok, _session.Start(Plans.Start(Tools.VamsysOffline), At(10)));

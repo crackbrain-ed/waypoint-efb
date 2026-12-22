@@ -1,0 +1,76 @@
+using WayPoint.Core.Plugins.Contracts;
+using WayPoint.Core.Starting;
+
+namespace WayPoint.Core.Setup;
+
+/// <summary>One program wayPoint knows: the sim, or the one a plugin declared.</summary>
+/// <param name="Id">Its plugin's id, as the pilot's saved settings hold it.</param>
+/// <param name="Name">What sentences call it.</param>
+/// <param name="Process">Its process name, without ".exe".</param>
+public sealed record KnownProgram(string Id, string Name, string Process)
+{
+    /// <summary>What is said beside it once it is found.</summary>
+    public string? Via { get; init; }
+
+    /// <summary>Its suggested place in the start order; null when wayPoint never starts it.</summary>
+    public StartPlace? Start { get; init; }
+
+    /// <summary>When it is asked to close, the lowest first; null when wayPoint never closes it.</summary>
+    public int? Close { get; init; }
+}
+
+/// <summary>
+/// The programs wayPoint works with. The sim is the core's own; every other is there because its plugin declared it, under the
+/// plugin's id. What is not on this list is not looked for, started or closed.
+/// </summary>
+public sealed class ProgramList
+{
+    /// <summary>The sim's id. No plugin may have it.</summary>
+    public const string Sim = "msfs2024";
+
+    private const string SimProcess = "FlightSimulator2024", OwnProcess = "WayPoint.App";
+
+    /// <summary>The processes no plugin may name as its program's: the sim's and wayPoint's own.</summary>
+    public static IReadOnlyList<string> Reserved { get; } = [SimProcess, OwnProcess];
+
+    /// <summary>For a core without plugins.</summary>
+    public static ProgramList SimOnly { get; } = new([]);
+
+    private readonly IReadOnlyList<KnownProgram> _all;
+
+    /// <param name="declared">In the order of the plugins, without the sim.</param>
+    public ProgramList(IEnumerable<KnownProgram> declared)
+    {
+        _all = [new(Sim, "MSFS 2024", SimProcess), .. declared];
+        All = _all.Select(p => p.Id).ToList();
+        Closable = _all.Where(p => p.Close is not null).OrderBy(p => p.Close).Select(p => p.Id).ToList();
+        var starts = _all.Where(p => p.Start is not null).OrderBy(p => p.Start!.Rank).ToLookup(p => p.Start!.AfterSim, p => p.Id);
+        (BeforeSim, AfterSim) = (starts[false].ToList(), starts[true].ToList());
+        Startable = [.. BeforeSim, Sim, .. AfterSim];
+        Order = new(this);
+    }
+
+    /// <summary>The programs a detector looks for, the sim first.</summary>
+    public IReadOnlyList<string> All { get; }
+
+    /// <summary>The programs wayPoint may ask to close when the sim has gone: never the sim, never wayPoint.</summary>
+    public IReadOnlyList<string> Closable { get; }
+
+    /// <summary>The programs wayPoint may start after Start, in start order.</summary>
+    public IReadOnlyList<string> Startable { get; }
+
+    /// <summary>Those of them that are suggested on this side of the sim.</summary>
+    public IReadOnlyList<string> BeforeSim { get; }
+    public IReadOnlyList<string> AfterSim { get; }
+
+    public StartOrder Order { get; }
+
+    public bool Has(string id) => Find(id) is not null;
+
+    public KnownProgram? Find(string id) => _all.FirstOrDefault(p => p.Id == id);
+
+    /// <summary>Null for what is no program.</summary>
+    public string? ProcessName(string id) => Find(id)?.Process;
+
+    public string Name(string id) => Find(id)?.Name ?? id;
+}

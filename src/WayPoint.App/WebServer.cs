@@ -59,6 +59,9 @@ public static class WebServer
 
         /// <summary>Where a plugin's path that is not used is written down; none in a test that leaves it out.</summary>
         public Action<string>? Log { get; init; }
+
+        /// <summary>The pilot's own aircraft profiles; none in a test that leaves it out.</summary>
+        public OwnAircraft? Own { get; init; }
     }
 
     internal const string WhereItem = "wp-where";
@@ -320,7 +323,7 @@ public static class WebServer
         if (parts.Backups is { } backups) BackupRoutes.Map(app, backups);
         app.Map("/ws", context => Socket(context, hub, pin, where, broadcastInterval, app.Lifetime.ApplicationStopping));
         if (parts.Plugins is not { } plugins) return;
-        PluginRoutes.Map(app, plugins, setup is null ? null : new SavedSettings(setup, () => hub.Latest.Sessions, plugins));
+        PluginRoutes.Map(app, plugins, setup is null ? null : new SavedSettings(setup, () => hub.Latest.Sessions, plugins), parts.Own);
         // Last: a path wayPoint has itself is never a plugin's.
         PluginRoutes.MapDeclared(app, plugins, SetupAnswers.Routes(parts), parts.Log);
     }
@@ -432,7 +435,8 @@ public static class WebServer
     private sealed record SwapBody(string? To, string? Version);
     /// <param name="Up">Towards the first; null is refused.</param>
     private sealed record MoveBody(string? Scenario, string? Id, bool? Up, string? Version);
-    private sealed record AppBody(string? Id, bool? On, AppMoment? Moment, bool? Close, string? Options, string? Version);
+    /// <param name="Forget">Forget the app; nothing else may be asked with it.</param>
+    private sealed record AppBody(string? Id, bool? On, AppMoment? Moment, bool? Close, string? Options, string? Version, bool? Forget = null);
     private sealed record NoticeBody(bool? Start);
 
     private static IResult AppRefusal(AppResult result) => result switch
@@ -495,7 +499,9 @@ public static class WebServer
             {
                 if (await Body<AppBody>(request) is not { Id: { } id } body || (body.Moment is { } m && !Enum.IsDefined(m)))
                     return BadRequest();
-                var result = await apps.ChangeAsync(id, new(body.On, body.Moment, body.Close, body.Options), body.Version);
+                var change = new AppChange(body.On, body.Moment, body.Close, body.Options);
+                if (body.Forget == true && change != new AppChange(null, null, null)) return BadRequest();
+                var result = body.Forget == true ? await apps.ForgetAsync(id, body.Version) : await apps.ChangeAsync(id, change, body.Version);
                 return result == AppResult.Ok ? new SetupAnswer(setup, apps) : AppRefusal(result);
             }));
         }
