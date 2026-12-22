@@ -1,0 +1,251 @@
+{
+  "asWritten": {
+    "fr24-29-days": {
+      "track": 3,
+      "rows": ["light","full","track"],
+      "twin": {
+        "LookedAt": "2027-01-16T10:00:00+00:00",
+        "Source": "fr24",
+        "Outcome": "found",
+        "Why": null,
+        "Number": "WPT101",
+        "Type": "XTWN",
+        "Day": "2026-01-09",
+        "Route": "XEXA-XEXB",
+        "RetryUsed": true,
+        "LiveLooked": true,
+        "FullFetched": true,
+        "FullTries": 1,
+        "Comparison": {"Lines":[{"Topic":"airTime","Words":"In the air: yours 92 min, the real flight 88 min."}],"MadeAt":"2026-01-10T10:00:09+00:00"},
+        "PlannedDay": "2026-01-10"
+      }
+    },
+    "fr24-31-days": {
+      "track": 3,
+      "rows": ["light","full","track"],
+      "twin": {
+        "LookedAt": "2027-01-14T10:00:00+00:00",
+        "Source": "fr24",
+        "Outcome": "found",
+        "Why": null,
+        "Number": "WPT101",
+        "Type": "XTWN",
+        "Day": "2026-01-09",
+        "Route": "XEXA-XEXB",
+        "RetryUsed": true,
+        "LiveLooked": true,
+        "FullFetched": true,
+        "FullTries": 1,
+        "Comparison": {"Lines":[{"Topic":"airTime","Words":"In the air: yours 92 min, the real flight 88 min."}],"MadeAt":"2026-01-10T10:00:09+00:00"},
+        "PlannedDay": "2026-01-10"
+      }
+    },
+    "adsblol-29-days": {
+      "track": 3,
+      "rows": ["adsblol-route","adsblol-live","adsblol-trace"],
+      "twin": {
+        "LookedAt": "2027-01-16T10:00:00+00:00",
+        "Source": "adsblol",
+        "Outcome": "route",
+        "Why": null,
+        "Number": "WPT101",
+        "Type": "XTWN",
+        "Day": "2026-01-09",
+        "Route": "XEXA-XEXB",
+        "RetryUsed": true,
+        "LiveLooked": true,
+        "FullFetched": true,
+        "FullTries": 1,
+        "Comparison": {"Lines":[{"Topic":"airTime","Words":"In the air: yours 92 min, the real flight 88 min."}],"MadeAt":"2026-01-10T10:00:09+00:00"},
+        "PlannedDay": "2026-01-10"
+      }
+    },
+    "adsblol-31-days": {
+      "track": 3,
+      "rows": ["adsblol-route","adsblol-live","adsblol-trace"],
+      "twin": {
+        "LookedAt": "2027-01-14T10:00:00+00:00",
+        "Source": "adsblol",
+        "Outcome": "route",
+        "Why": null,
+        "Number": "WPT101",
+        "Type": "XTWN",
+        "Day": "2026-01-09",
+        "Route": "XEXA-XEXB",
+        "RetryUsed": true,
+        "LiveLooked": true,
+        "FullFetched": true,
+        "FullTries": 1,
+        "Comparison": {"Lines":[{"Topic":"airTime","Words":"In the air: yours 92 min, the real flight 88 min."}],"MadeAt":"2026-01-10T10:00:09+00:00"},
+        "PlannedDay": "2026-01-10"
+      }
+    }
+  },
+  "afterClearing": {
+    "fr24-29-days": {
+      "track": 3,
+      "rows": ["light","full","track"],
+      "twin": {
+        "LookedAt": "2027-01-16T10:00:00+00:00",
+        "Source": "fr24",
+        "Outcome": "found",
+        "Why": null,
+        "Number": "WPT101",
+        "Type": "XTWN",
+        "Day": "2026-01-09",
+        "Route": "XEXA-XEXB",
+        "RetryUsed": true,
+        "LiveLooked": true,
+        "FullFetched": true,
+        "FullTries": 1,
+        "Comparison": {"Lines":[{"Topic":"airTime","Words":"In the air: yours 92 min, the real flight 88 min."}],"MadeAt":"2026-01-10T10:00:09+00:00"},
+        "PlannedDay": "2026-01-10"
+      }
+    },
+    "fr24-31-days": {
+      "track": 3,
+      "rows": [],
+      "twin": {
+        "LookedAt": "2027-01-14T10:00:00+00:00",
+        "Source": "fr24",
+        "Outcome": "found",
+        "Why": null,
+        "Number": null,
+        "Type": null,
+        "Day": null,
+        "Route": "XEXA-XEXB",
+        "RetryUsed": true,
+        "LiveLooked": true,
+        "FullFetched": true,
+        "FullTries": 1,
+        "Comparison": {"Lines":[{"Topic":"airTime","Words":"In the air: yours 92 min, the real flight 88 min."}],"MadeAt":"2026-01-10T10:00:09+00:00"},
+        "PlannedDay": "2026-01-10"
+      }
+    },
+    "adsblol-29-days": {
+      "track": 3,
+      "rows": ["adsblol-route","adsblol-live","adsblol-trace"],
+      "twin": {
+        "LookedAt": "2027-01-16T10:00:00+00:00",
+        "Source": "adsblol",
+        "Outcome": "route",
+        "Why": null,
+        "Number": "WPT101",
+        "Type": "XTWN",
+        "Day": "2026-01-09",
+        "Route": "XEXA-XEXB",
+        "RetryUsed": true,
+        "LiveLooked": true,
+        "FullFetched": true,
+        "FullTries": 1,
+        "Comparison": {"Lines":[{"Topic":"airTime","Words":"In the air: yours 92 min, the real flight 88 min."}],"MadeAt":"2026-01-10T10:00:09+00:00"},
+        "PlannedDay": "2026-01-10"
+      }
+    },
+    "adsblol-31-days": {
+      "track": 3,
+      "rows": [],
+      "twin": {
+        "LookedAt": "2027-01-14T10:00:00+00:00",
+        "Source": "adsblol",
+        "Outcome": "route",
+        "Why": null,
+        "Number": "WPT101",
+        "Type": "XTWN",
+        "Day": "2026-01-09",
+        "Route": "XEXA-XEXB",
+        "RetryUsed": true,
+        "LiveLooked": true,
+        "FullFetched": true,
+        "FullTries": 1,
+        "Comparison": {"Lines":[{"Topic":"airTime","Words":"In the air: yours 92 min, the real flight 88 min."}],"MadeAt":"2026-01-10T10:00:09+00:00"},
+        "PlannedDay": "2026-01-10"
+      }
+    }
+  },
+  "inABackup": {
+    "fr24-29-days": {
+      "track": 3,
+      "rows": [],
+      "twin": {
+        "LookedAt": "2027-01-16T10:00:00+00:00",
+        "Source": "fr24",
+        "Outcome": "found",
+        "Why": null,
+        "Number": null,
+        "Type": null,
+        "Day": null,
+        "Route": "XEXA-XEXB",
+        "RetryUsed": true,
+        "LiveLooked": true,
+        "FullFetched": true,
+        "FullTries": 1,
+        "Comparison": {"Lines":[{"Topic":"airTime","Words":"In the air: yours 92 min, the real flight 88 min."}],"MadeAt":"2026-01-10T10:00:09+00:00"},
+        "PlannedDay": "2026-01-10"
+      }
+    },
+    "fr24-31-days": {
+      "track": 3,
+      "rows": [],
+      "twin": {
+        "LookedAt": "2027-01-14T10:00:00+00:00",
+        "Source": "fr24",
+        "Outcome": "found",
+        "Why": null,
+        "Number": null,
+        "Type": null,
+        "Day": null,
+        "Route": "XEXA-XEXB",
+        "RetryUsed": true,
+        "LiveLooked": true,
+        "FullFetched": true,
+        "FullTries": 1,
+        "Comparison": {"Lines":[{"Topic":"airTime","Words":"In the air: yours 92 min, the real flight 88 min."}],"MadeAt":"2026-01-10T10:00:09+00:00"},
+        "PlannedDay": "2026-01-10"
+      }
+    },
+    "adsblol-29-days": {
+      "track": 3,
+      "rows": [],
+      "twin": {
+        "LookedAt": "2027-01-16T10:00:00+00:00",
+        "Source": "adsblol",
+        "Outcome": "route",
+        "Why": null,
+        "Number": "WPT101",
+        "Type": "XTWN",
+        "Day": "2026-01-09",
+        "Route": "XEXA-XEXB",
+        "RetryUsed": true,
+        "LiveLooked": true,
+        "FullFetched": true,
+        "FullTries": 1,
+        "Comparison": {"Lines":[{"Topic":"airTime","Words":"In the air: yours 92 min, the real flight 88 min."}],"MadeAt":"2026-01-10T10:00:09+00:00"},
+        "PlannedDay": "2026-01-10"
+      }
+    },
+    "adsblol-31-days": {
+      "track": 3,
+      "rows": [],
+      "twin": {
+        "LookedAt": "2027-01-14T10:00:00+00:00",
+        "Source": "adsblol",
+        "Outcome": "route",
+        "Why": null,
+        "Number": "WPT101",
+        "Type": "XTWN",
+        "Day": "2026-01-09",
+        "Route": "XEXA-XEXB",
+        "RetryUsed": true,
+        "LiveLooked": true,
+        "FullFetched": true,
+        "FullTries": 1,
+        "Comparison": {"Lines":[{"Topic":"airTime","Words":"In the air: yours 92 min, the real flight 88 min."}],"MadeAt":"2026-01-10T10:00:09+00:00"},
+        "PlannedDay": "2026-01-10"
+      }
+    }
+  },
+  "backup": "made while every other file of the data folder was shut",
+  "backupName": "waypoint-20270214T100000Z-v10.sqlite",
+  "backupsFolder": ["waypoint-20270214T100000Z-v10.sqlite"]
+}
