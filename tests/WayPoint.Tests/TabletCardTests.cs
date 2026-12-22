@@ -245,6 +245,43 @@ public sealed class TabletCardTests : IDisposable
     }
 
     [Fact]
+    public async Task A_Remove_without_the_folder_waits_until_it_is_there_again()
+    {
+        var gone = _community + "-gone";
+        await using (var host = await Start())
+        {
+            await Press(host, "add");
+            Directory.Move(_community, gone);
+            var view = await host.Ok("/api/tablet/remove");
+            Assert.Equal(("notFound", true), (Text(view, "state"), view.GetProperty("removing").GetBoolean()));
+            Assert.False(host.Setup.Settings.SimTablet);
+        }
+        await using (var host = await Start())
+        {
+            await _tablet.PollAsync();
+            Assert.True((await host.Http.GetFromJsonAsync<JsonElement>("/api/tablet")).GetProperty("removing").GetBoolean());
+            Directory.Move(gone, _community);
+            await _tablet.PollAsync();
+            Assert.Empty(In(_community));
+            Assert.Equal(("off", false, false), await View(host));
+            Assert.Null(host.Setup.Settings.SimTablet);
+        }
+    }
+
+    [Fact]
+    public async Task Choosing_the_folder_before_any_press_only_keeps_it()
+    {
+        Config(Path.Combine(_sim.Path, "gone"));
+        await using var host = await Start();
+        _picker.Answer = () => Task.FromResult<string?>(_community);
+        Assert.Equal(("off", false, false), await Press(host, "folder"));
+        await _tablet.PollAsync();
+        Assert.Equal(_community, host.Setup.Settings.CommunityFolder);
+        Assert.Null(host.Setup.Settings.SimTablet);
+        Assert.Empty(In(_community));
+    }
+
+    [Fact]
     public async Task Risk_1_no_web_page_and_no_other_device_adds_or_removes_it()
     {
         var pin = Pins.NewPin();

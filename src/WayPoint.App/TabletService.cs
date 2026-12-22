@@ -68,9 +68,10 @@ public sealed class WindowsCommunityPicker : ICommunityPicker
 /// fourth wait for MSFS to close.</param>
 /// <param name="Wanted">The pilot pressed Add and not Remove since.</param>
 /// <param name="Unsure">It waits because nothing says whether MSFS runs.</param>
+/// <param name="Removing">With notFound only: Remove was pressed, and is done once the folder is known again.</param>
 /// <param name="Reason">Windows' own words, with failed only.</param>
 /// <param name="Folder">The package folder's name, never a path; with foreign and someLeft only.</param>
-public sealed record TabletView(string State, bool Wanted, bool Unsure = false, string? Reason = null, string? Folder = null);
+public sealed record TabletView(string State, bool Wanted, bool Unsure = false, string? Reason = null, string? Folder = null, bool Removing = false);
 
 public enum TabletAnswer { Ok, NotSaved, Changed, DialogOpen, NoDialog, NotCommunity }
 
@@ -110,12 +111,12 @@ public sealed class TabletService(TabletParts parts, SetupService setup, Action<
     }
 
     /// <summary>In a turn: does what the pilot last pressed. A Remove that has come to its end is forgotten, so that a package put
-    /// there later is not taken out.</summary>
+    /// there later is not taken out. Without the folder it has not: the package may still be in it.</summary>
     private async Task Follow()
     {
         if (setup.SimTablet is not { } on) return;
         var status = parts.Package.Apply(on);
-        var ended = !on && status.State is not (TabletState.Waits or TabletState.Failed);
+        var ended = !on && status.State is not (TabletState.Waits or TabletState.Failed or TabletState.NotFound);
         if (ended) await setup.SimTabletAsync(null);
         _status = ended && status.State != TabletState.SomeLeft ? null : status;
     }
@@ -129,7 +130,8 @@ public sealed class TabletService(TabletParts parts, SetupService setup, Action<
             TabletState.Waits => parts.Package.Look().State == TabletState.Added ? "updates" : "adds",
             var s => System.Text.Json.JsonNamingPolicy.CamelCase.ConvertName(s.ToString()),
         };
-        return new(state, wish == true, status.State == TabletState.Waits && parts.Running() is null, status.Reason, status.Folder);
+        return new(state, wish == true, status.State == TabletState.Waits && parts.Running() is null, status.Reason, status.Folder,
+            status.State == TabletState.NotFound && wish == false);
     }
 
     /// <summary>Add (true) or Remove (false), and "Try again" of either.</summary>

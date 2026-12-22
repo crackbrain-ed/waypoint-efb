@@ -376,6 +376,8 @@ export interface TabletView {
   wanted: boolean;
   /** It waits because nothing says whether MSFS runs. */
   unsure: boolean;
+  /** With `notFound`: Remove was pressed, and waits for the folder. */
+  removing?: boolean;
   /** Windows' own words. */
   reason?: string | null;
   /** The package folder's name. */

@@ -372,8 +372,9 @@ export const views = [
     await sleep(500);
   })],
   ...['Appearance', 'Window', 'Notifications', 'Phone and tablet'].map((t) => [`settings-${t.split(' ')[0].toLowerCase()}`, then(place('Settings'), tab(t))]),
-  // The card "In the sim's tablet": waiting for MSFS to close, added, and refused by Windows. In the tablet's version it is a line.
+  // The card "In the sim's tablet": waiting for MSFS to close, added, without a folder, and refused by Windows. In the tablet's version it is a line.
   ...[['waits', { state: 'adds', wanted: true, unsure: false }], ['added', { state: 'added', wanted: true, unsure: false }],
+    ['nofolder', { state: 'notFound', wanted: false, unsure: false, removing: true }],
     ['failed', { state: 'failed', wanted: true, unsure: false, reason: 'Access is denied.' }]].map(([name, view]) =>
     [`settings-sim-tablet-${name}`, then(fed('start-recent.json', 'main h1', (s) => s, { '/api/tablet': view }), place('Settings'), tab('Phone and tablet'))]),
   // The backups: how they stand, and the offer when the flights file can't be read, in Settings and as the line on Fly.
