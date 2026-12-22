@@ -375,6 +375,13 @@ export const views = [
   ['settings-plugin-fr24', pluginRow('Flightradar24', { realWorld: key() })],
   ['settings-plugin-fr24-phone', pluginRow('Flightradar24', { realWorld: key() }, {}, true)],
   ['settings-plugin-vpilot', pluginRow('vPilot')],
+  // The list read once and not again since, and one with nothing in it.
+  ['settings-plugins-unread', then(plugins({ realWorld: key() }), place('Settings'), settingsPlugins, async (page) => {
+    await page.evaluate(`(() => { const real = window.fetch; window.fetch = (url, ...rest) => (String(url).startsWith('/api/plugins') ? Promise.reject(new Error()) : real(url, ...rest)); })()`);
+    await page.evaluate("document.querySelector('.wp-conn-group .wp-flow-step__toggle').click()");
+    await page.until("!!document.querySelector('.wp-settings__panel [role=\"alert\"]')", 'the line that it is not read');
+  })],
+  ['settings-plugins-empty', then(fed('start-recent.json', 'main h1', flyAs('vamsysVatsim'), { '/api/setup': accounts, '/api/plugins': { plugins: [] } }), place('Settings'), tab('Plugins'))],
   // The backups: how they stand, and the offer when the flights file can't be read, in Settings and as the line on Fly.
   ['settings-logbook', then(fed('start-recent.json', 'main h1', (s) => s, { '/api/backup': backups() }), place('Settings'), settingsLogbook)],
   ['settings-logbook-damaged', then(fed('start-recent.json', 'main h1', (s) => ({ ...s, backup: damaged }), { '/api/backup': backups(damaged) }), place('Settings'), settingsLogbook)],

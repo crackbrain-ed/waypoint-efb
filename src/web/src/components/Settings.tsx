@@ -91,14 +91,6 @@ export function Settings({ snapshot, lost, wallpaperThumb, plugins, lists, signI
     const { left, right } = now.getBoundingClientRect(), box = row.getBoundingClientRect();
     if (left < box.left || right > box.right) row.scrollLeft += left - box.left - (box.width - (right - left)) / 2;
   }, [tab]);
-  // What the press that led here always asked for, once. Opening the page or a row asks for nothing.
-  const look = useRef(opening?.look);
-  useEffect(() => {
-    if (!setup.view || !look.current) return;
-    const what = look.current;
-    look.current = undefined;
-    void setup.post(...what);
-  }, [setup.view]);
 
   const reread = useCallback(() => api.get().then(setSettings, (e) => setProblem(wordsOf(e))), [api]);
   // Also when the PIN is set or removed from another screen or the tray.
@@ -191,7 +183,12 @@ export function Settings({ snapshot, lost, wallpaperThumb, plugins, lists, signI
           <div className="wp-settings">
           <nav ref={nav} className="wp-tabs wp-tabs--side wp-settings__nav" aria-label="Settings pages">
             {tabs.map(([id, name, icon]) => (
-              <a className={id === 'general' ? 'wp-tab wp-tab--apart' : 'wp-tab'} href="#" key={id} aria-current={id === tab ? 'page' : undefined} onClick={(e) => { e.preventDefault(); setTab(id); }}>
+              <a className={id === 'general' ? 'wp-tab wp-tab--apart' : 'wp-tab'} href="#" key={id} aria-current={id === tab ? 'page' : undefined} onClick={(e) => {
+                e.preventDefault();
+                // A row that was to open and has not yet is not opened on a later visit.
+                if (id !== tab) onOpened();
+                setTab(id);
+              }}>
                 <Icon name={icon} />{name}
               </a>
             ))}

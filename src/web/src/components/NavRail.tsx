@@ -1,5 +1,4 @@
 import { createContext, useContext, type MouseEvent } from 'react';
-import type { SetupPost } from '../answer.ts';
 import type { OwnPage, PageId } from '../page.ts';
 import type { Snapshot } from '../state.ts';
 import { navFoot } from '../viewModel.ts';
@@ -11,8 +10,6 @@ export type { OwnPage };
 export interface OpenOnArrival {
   /** In Settings: this plugin's row in Plugins, and whether its service refused the key saved for it. */
   plugin?: string; refused?: boolean;
-  /** Asked once with it: a look the press that led here always made. */
-  look?: SetupPost;
   /** In Flows: the line that takes the focus; `back` where the pilot comes back to the press they left by. */
   line?: string; back?: boolean;
 }

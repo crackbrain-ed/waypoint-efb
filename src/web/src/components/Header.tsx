@@ -113,7 +113,7 @@ export function Header({ snapshot, toolsOpen, onTools, ticket, more, network }: 
                 off with them; an in-page link: a reload would drop the token. */}
             {twin.repair === 'flows' ? <>
               <span className="wp-flight-header__words">{twin.words}</span>
-              <a className="wp-link wp-flight-header__fix" href="#" onClick={(e) => { e.preventDefault(); go('settings', { plugin: 'fr24', refused: true, look: ['fr24/usage'] }); }}>Enter a new key</a>
+              <a className="wp-link wp-flight-header__fix" href="#" onClick={(e) => { e.preventDefault(); go('settings', { plugin: 'fr24', refused: true }); }}>Enter a new key</a>
             </> : twin.words}
             {twin.attribution && <small className="wp-flight-header__source">{twin.attribution}</small>}
           </p>

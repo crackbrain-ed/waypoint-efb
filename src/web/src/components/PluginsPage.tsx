@@ -1,8 +1,8 @@
 // Settings, Plugins: the groups, the rows and what is in them come from the catalogue, in its order. Opening it, a row or a link
-// in it reads and posts nothing but the catalogue itself; no plugin is named here.
+// in it saves nothing: it reads the catalogue, and asks what the notes of a row's own fields ask. No plugin is named here.
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import type { SetupPost } from '../answer.ts';
-import { stepOf } from '../pluginNotes.ts';
+import { looksOf, stepOf } from '../pluginNotes.ts';
 import type { Plugin, PluginCatalogue, PluginRoute, SessionSite, SessionState, SetupView } from '../state.ts';
 import { usePlugins } from '../usePlugins.ts';
 import { Icon } from './Icon.tsx';
@@ -36,13 +36,18 @@ export function PluginsPage({ get, sessions, lost, setup, arrival, onArrived, si
   under: Record<string, ReactNode>;
 }) {
   const { view, busy } = setup;
-  const { plugins, problem, read } = usePlugins(get, JSON.stringify([sessions, lost]));
+  const { plugins, problem, read } = usePlugins(get, JSON.stringify(sessions ?? null), lost);
   // One row is open at a time. Only the page knows which: opening and shutting post nothing.
   const [open, setOpen] = useState<string | null>(null);
   const [refused, setRefused] = useState<string | null>(null);
   const focus = useRef<{ plugin: string; key?: boolean } | null>(null);
+  const show = (plugin: Plugin) => {
+    setOpen(plugin.id);
+    for (const look of looksOf(plugin.settings)) void setup.post(...look);
+  };
   const goTo = (plugin: string, key?: boolean) => {
-    setOpen(plugin);
+    const row = plugins!.find((p) => p.id === plugin);
+    if (row && open !== plugin) show(row);
     setRefused(key ? plugin : null);
     focus.current = { plugin, key };
   };
@@ -59,9 +64,17 @@ export function PluginsPage({ get, sessions, lost, setup, arrival, onArrived, si
     to?.focus();
   });
 
-  if (!plugins || !view) {
-    return problem && !setup.problem ? <p className="wp-field__error" role="alert"><Icon name="mismatch" />{problem}</p> : setup.problem ? null : <Reading id="setup" />;
-  }
+  // Read once, and not again since: what the rows said then is not today's, so they say they can't tell.
+  const stale = !!plugins && problem !== null;
+  const unread = problem !== null && (
+    <div className="wp-conn__more">
+      <p className="wp-field__error" role="alert"><Icon name="mismatch" />{problem}{stale && " Until the plugins are read again, their rows can't tell."}</p>
+      <button type="button" className="wp-button wp-button--sm" onClick={() => void read()}>Read again</button>
+    </div>
+  );
+  if (!view) return setup.problem ? null : <Reading id="setup" />;
+  if (!plugins) return unread || <Reading id="setup" />;
+  if (plugins.length === 0) return unread || <p className="wp-conn__quiet">wayPoint has no plugins to show.</p>;
   const page: PluginPage = {
     view, busy, lost, sessions, signIn, under,
     save: async (route: PluginRoute, value, told) => {
@@ -89,6 +102,7 @@ export function PluginsPage({ get, sessions, lost, setup, arrival, onArrived, si
   };
   return (
     <>
+      {unread}
       {groupsOf(plugins).map(([group, rows]) => {
         const words = Object.prototype.hasOwnProperty.call(titles, group) ? titles[group] : null;
         return (
@@ -101,13 +115,14 @@ export function PluginsPage({ get, sessions, lost, setup, arrival, onArrived, si
             )}
             <ul className="wp-flow-steps wp-flow-steps--lines wp-flow-steps--plain">
               {rows.map((plugin) => (
-                <PluginRow key={plugin.id} plugin={plugin} page={page} open={open === plugin.id} refused={refused === plugin.id} onSaved={() => setRefused(null)}
+                <PluginRow key={plugin.id} plugin={plugin} page={page} stale={stale} open={open === plugin.id} refused={refused === plugin.id} onSaved={() => setRefused(null)}
                   tick={(on) => void tick(plugin, on)}
                   toggle={() => {
                     setRefused(null);
-                    setOpen(open === plugin.id ? null : plugin.id);
+                    if (open === plugin.id) return setOpen(null);
+                    show(plugin);
                     // What changed elsewhere since: read again, never written.
-                    if (open !== plugin.id) void read();
+                    void read();
                   }} />
               ))}
             </ul>

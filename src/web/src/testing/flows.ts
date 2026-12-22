@@ -61,7 +61,7 @@ export async function openAccount(page: Page, name: 'SimBrief' | 'vAMSYS' | 'VAT
   await tick();
 }
 export const accountOf = (page: Page, name: string) => {
-  const found = page.all('a').find((a) => a.getAttribute('aria-label') === `${name} account, in Settings`);
+  const found = page.all('button').find((a) => a.getAttribute('aria-label') === `${name} account, in Settings`);
   if (!found) throw new Error(`no account press on ${name}`);
   return found;
 };

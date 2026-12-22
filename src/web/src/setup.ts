@@ -68,7 +68,7 @@ export function doneRows(view: SetupView): DoneRow[] {
     rows.push({
       key: 'simbrief', tool: 'simbrief', icon: toolOf('simbrief').icon, tint: toolOf('simbrief').tint, title: 'SimBrief', change: 'identifiers', skipped: !saved,
       meta: saved ? `Saved${proof ? ` · ${proof.ok ? proof.text.replace(/^L/, 'l').replace(/\.$/, '') : proof.text}` : ''}`
-        : `· ${waiting} ${view.scenarios.filter(hasPlan).length > 1 ? 'say' : 'says'} Finish setup for this scenario until you add it in Flows`,
+        : `· ${waiting} ${view.scenarios.filter(hasPlan).length > 1 ? 'say' : 'says'} Finish setup for this scenario until you add it in Settings, Plugins`,
     });
   }
   if (view.scenarios.some(isOnline)) {
@@ -77,7 +77,7 @@ export function doneRows(view: SetupView): DoneRow[] {
     rows.push({
       key: 'vatsim', tool: 'vatsim', icon: toolOf('vatsim').icon, tint: toolOf('vatsim').tint, title: 'VATSIM', change: 'identifiers', skipped: !saved,
       mono: saved ? view.vatsimId ?? undefined : undefined,
-      meta: saved ? 'Saved · ID ' : `· ${online} ${view.scenarios.filter(isOnline).length > 1 ? 'say' : 'says'} Finish setup for this scenario until you add it in Flows`,
+      meta: saved ? 'Saved · ID ' : `· ${online} ${view.scenarios.filter(isOnline).length > 1 ? 'say' : 'says'} Finish setup for this scenario until you add it in Settings, Plugins`,
     });
   }
   if (view.scenarios.some(isAirline)) {
@@ -86,7 +86,7 @@ export function doneRows(view: SetupView): DoneRow[] {
     rows.push({
       key: 'airline', tool: 'vamsys', icon: toolOf('vamsys').icon, tint: toolOf('vamsys').tint, title: 'vAMSYS airline site', change: 'identifiers', skipped: !saved,
       mono: saved ? siteHost(view.airlineSite) : undefined,
-      meta: saved ? 'Saved · ' : `· ${airline} ${view.scenarios.filter(isAirline).length > 1 ? 'say' : 'says'} Finish setup for this scenario until you add it in Flows`,
+      meta: saved ? 'Saved · ' : `· ${airline} ${view.scenarios.filter(isAirline).length > 1 ? 'say' : 'says'} Finish setup for this scenario until you add it in Settings, Plugins`,
     });
   }
   if (ticked.includes('gsx') && ticked.includes('any2gsx')) {

@@ -64,9 +64,6 @@ function switchPost(line: FlowLine): SetupPost {
   return ['apps/app', { id: line.id, on }];
 }
 
-/** What a service is asked for once as its row is opened from here: Flightradar24's own count of credits used, which costs nothing. */
-const LOOKS: Record<string, SetupPost> = { fr24: ['fr24/usage'] };
-
 export function FlowsPage({ snapshot, lost, draft, change, checkSessions, appChoices, browseApp, opening, onOpened, ...calls }: SetupCalls & AppCalls & {
   snapshot: Snapshot; lost: boolean; draft: StartDraft; change: (next: (now: StartDraft) => StartDraft) => void;
   /** The line to take the focus to once the page has read its view: a press elsewhere, or Back, that leads to it. */
@@ -122,7 +119,7 @@ export function FlowsPage({ snapshot, lost, draft, change, checkSessions, appCho
   const openAccount = (which: string) => {
     // A look, in the background, whether the pilot is still signed in there.
     checkSessions().catch(() => {});
-    go('settings', { plugin: which, look: LOOKS[which] });
+    go('settings', { plugin: which });
   };
   // Back from there, or sent here from there: the focus goes to the line's own press, or to the flow where it has no such line.
   useEffect(() => {
@@ -175,8 +172,8 @@ export function FlowsPage({ snapshot, lost, draft, change, checkSessions, appCho
         onClick={(e) => openSheet('swap', e.currentTarget)}>Swap</button>
     ),
     line.control?.kind === 'account' && (
-      <a key="account" id={`account-${line.id}`} className="wp-button wp-button--ghost wp-button--sm" href="#" aria-label={`${line.name} account, in Settings`}
-        onClick={(e) => { e.preventDefault(); openAccount(line.id); }}>Account</a>
+      <button type="button" key="account" id={`account-${line.id}`} className="wp-button wp-button--ghost wp-button--sm" aria-label={`${line.name} account, in Settings`}
+        onClick={() => openAccount(line.id)}>Account</button>
     ),
   ].filter((press): press is ReactElement => !!press);
   const flight = snapshot.flight;

@@ -1,6 +1,7 @@
 // What the catalogue does not hold of a field, by the setup step it posts to: its placeholder, the check before it is sent, and
 // the words that come from the setup view. A step that is not here gets what the catalogue says of it.
 import { findHelp, type FindId } from './findHelp.ts';
+import type { SetupPost } from './answer.ts';
 import { proofLine } from './setup.ts';
 import type { PluginRoute, PluginSetting, SessionSite, SetupView } from './state.ts';
 import { BAD_VATSIM_ID, isVatsimId } from './vatsimId.ts';
@@ -18,6 +19,8 @@ export interface FieldNote {
   help?: (view: SetupView) => string | undefined;
   /** In the place of the help once the service refused what is saved. */
   refused?: string;
+  /** What is asked each time its row opens. It saves nothing. */
+  look?: SetupPost;
   /** A quiet line under the field. */
   after?: (view: SetupView) => string | undefined;
 }
@@ -26,7 +29,8 @@ const notes: Record<string, FieldNote> = {
   simbrief: { placeholder: 'Pilot ID or username', help: (view) => proofLine(view)?.text },
   vatsim: { placeholder: 'VATSIM ID', numeric: true, bad: (typed) => (isVatsimId(typed) ? null : BAD_VATSIM_ID) },
   airline: { placeholder: 'https://' },
-  fr24: { refused: 'Flightradar24 did not accept the saved key. A new one is checked with Flightradar24 before it replaces it. The token stays on this PC.' },
+  // Flightradar24's own count of credits used, which costs nothing.
+  fr24: { look: ['fr24/usage'], refused: 'Flightradar24 did not accept the saved key. A new one is checked with Flightradar24 before it replaces it. The token stays on this PC.' },
   'fr24-ceiling': {
     bad: (typed) => (/^\d{1,6}$/.test(typed) && Number(typed) <= 100000 ? null : BAD_CEILING),
     help: ({ realWorld: r }) => (r?.hasKey ? `Credits left this month: ${credits(r.left)} of your ${credits(r.ceiling)}` : undefined),
@@ -47,6 +51,9 @@ const inRange = ({ min = 0, max = Infinity }: PluginSetting) => (typed: string) 
   : `Choose a whole number${max === Infinity ? '' : ` from ${min} to ${max}`}.`);
 
 export const noteOf = (setting: PluginSetting): FieldNote => own(notes, stepOf(setting.save) ?? '') ?? (setting.kind === 'number' ? { bad: inRange(setting) } : {});
+
+/** What is asked as a row with these settings opens. */
+export const looksOf = (settings: PluginSetting[] = []) => settings.flatMap((s) => noteOf(s).look ? [noteOf(s).look!] : []);
 
 /** A plugin's "Where do I find it?", where wayPoint has one. */
 export const findOf = (plugin: string): FindId | null => (own(findHelp, plugin) ? (plugin as FindId) : null);

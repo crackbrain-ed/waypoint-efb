@@ -18,16 +18,19 @@ const shownOf = ({ settings = [] }: Plugin) => {
   return empty.length > 0 ? empty : settings;
 };
 
-export function PluginRow({ plugin, open, toggle, tick, page, refused, onSaved }: {
-  plugin: Plugin; open: boolean; toggle: () => void;
+export function PluginRow({ plugin, stale, open: wanted, toggle, tick, page, refused, onSaved }: {
+  plugin: Plugin;
+  /** What the core said of it is from before: only its name and what it is for still stand. */
+  stale: boolean; open: boolean; toggle: () => void;
   /** Switches the use of a program on or off. */
   tick: (on: boolean) => void; page: PluginPage;
   /** Its service refused the saved key: the field says so until a new one is saved. */
   refused?: boolean; onSaved: () => void;
 }) {
   const { id, name, ticked } = plugin;
-  const state = states[plugin.state] ?? { words: "Can't tell" };
-  const settings = shownOf(plugin);
+  const state = (stale ? undefined : states[plugin.state]) ?? { words: "Can't tell" };
+  const settings = stale ? [] : shownOf(plugin);
+  const open = wanted && settings.length > 0;
   const word = settings.some((s) => s.canChange) ? 'Change' : 'Details';
   return (
     <li className="wp-flow-step" data-state={state.mark} data-open={open ? '' : undefined}>
@@ -42,19 +45,19 @@ export function PluginRow({ plugin, open, toggle, tick, page, refused, onSaved }
           )}
         </span>
         {plugin.benefit && <span className="wp-flow-step__note">{plugin.benefit}</span>}
-        {plugin.state === 'failed' && <>
+        {!stale && plugin.state === 'failed' && <>
           {plugin.reason && <span className="wp-flow-step__left">{plugin.reason}</span>}
           <span className="wp-flow-step__note">Its values say can't tell; its step asks you.</span>
         </>}
       </span>
       <span className="wp-flow-step__control">
         {/* One that is ticked and gone from the PC can still be switched off. */}
-        {ticked !== undefined && (
+        {!stale && ticked !== undefined && (
           <button type="button" className="wp-switch" role="switch" aria-checked={ticked} aria-label={`Use ${name}`}
             disabled={page.busy || (plugin.state === 'notFound' && !ticked)} onClick={() => tick(!ticked)}><span className="wp-switch__thumb" /></button>
         )}
       </span>
-      {open && settings.length > 0 && (
+      {open && (
         <div className="wp-flow-step__panel" id={panelId(id)} role="group" aria-label={name}>
           {settings.map((setting) => <PluginField key={setting.key} plugin={plugin} setting={setting} page={page} refused={refused} onSaved={onSaved} />)}
         </div>

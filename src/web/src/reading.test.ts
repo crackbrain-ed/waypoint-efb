@@ -443,7 +443,7 @@ test('a place that lives on after the read keeps its one status line, so what ca
     page.click(page.all('.wp-app__nav a').find((a) => a.textContent === 'Flows')!);
     await tick();
     if (sheet) {
-      page.click(page.find('a[aria-label="VATSIM account, in Settings"]'));
+      page.click(page.find('button[aria-label="VATSIM account, in Settings"]'));
       await tick();
       await tick();
     }

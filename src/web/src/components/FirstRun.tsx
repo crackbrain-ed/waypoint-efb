@@ -623,7 +623,7 @@ export function FirstRun({ appChoices, browseApp, history, readHistory, bringIn,
       {doneRows(view).some((row) => (row.key === 'vatsim' || row.key === 'airline') && row.skipped) && (
         <p className="wp-wizard__note">
           <Icon name="info" />
-          <span>Nothing is missing for wayPoint itself. A scenario that needs the VATSIM ID or your airline's site says so on Fly and sends you to Flows; it never asks for it there.</span>
+          <span>Nothing is missing for wayPoint itself. A scenario that needs the VATSIM ID or your airline's site says so on Fly and sends you to Settings, Plugins; it never asks for it there.</span>
         </p>
       )}
     </Page>

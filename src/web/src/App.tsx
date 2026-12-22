@@ -252,21 +252,43 @@ export function AppView({ snapshot: last, lost, answer, start, lists, checkSessi
   const book = view === 'logbook';
   // A debrief is put away by any place pressed; the Logbook opens on its own tab.
   const [then, setThen] = useState<OpenOnArrival | null>(null);
-  // Where a plugin's row was opened from: Back returns there, to the line whose press it was.
+  // Where a plugin's row was opened from: Back returns there, to the line whose press it was. The browser's own history has a
+  // step for it, on the same address, only as long as Back has somewhere to go: a step left behind would be a dead press.
   const cameFrom = useRef<{ view: OwnPage | null; line: string } | null>(null);
+  // The browser takes a step off a little later, and tells it as it tells the pilot's Back.
+  const takingOff = useRef(false);
+  const takeOff = () => {
+    if (window.history.state !== HOP || takingOff.current) return;
+    takingOff.current = true;
+    window.history.back();
+  };
   const go = (next: OwnPage | null, open?: OpenOnArrival) => {
-    cameFrom.current = next === 'settings' && open?.plugin ? { view, line: open.plugin } : null;
-    // A step of the browser's own history for Back to take, on the same address; one that is still there serves again.
-    if (cameFrom.current && window.history.state !== HOP) window.history.pushState(HOP, '');
+    if (next === 'settings' && open?.plugin && page !== 'settings') {
+      cameFrom.current = { view, line: open.plugin };
+      if (!takingOff.current && window.history.state !== HOP) window.history.pushState(HOP, '');
+    }
     setOpened(null);
     setThen(open ?? null);
     if (next === 'logbook') setSub({ tab: 'logbook' });
     setView(next);
   };
+  // Left by any other way than Back: the rail, a link, a Windows notification, a flight that takes the page.
+  useEffect(() => {
+    if (page === 'settings') return;
+    cameFrom.current = null;
+    takeOff();
+  }, [page]);
   useEffect(() => {
     const back = () => {
+      if (takingOff.current) {
+        takingOff.current = false;
+        // An account was opened again meanwhile.
+        if (cameFrom.current) window.history.pushState(HOP, '');
+        return;
+      }
       const from = cameFrom.current;
-      if (!from) return;
+      // Forward onto a step that leads nowhere any more.
+      if (!from) return takeOff();
       cameFrom.current = null;
       setThen({ line: from.line, back: true });
       setView(from.view);
@@ -288,6 +310,7 @@ export function AppView({ snapshot: last, lost, answer, start, lists, checkSessi
   // A Windows notification pressed: the flight at its ask, or the debrief. The setters never change, so once is enough.
   useEffect(() => listenToWindow((told) => {
     setView(null);
+    setThen(null);
     setOpened(told.open === 'debrief' ? told.id : null);
   }), []);
 

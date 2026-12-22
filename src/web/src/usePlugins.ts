@@ -1,8 +1,12 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { Plugin, PluginCatalogue } from './state.ts';
 
-/** The plugins as the core has them now: read on opening the page, whenever `watch` changes, and on `read`. Only the newest answer is shown. */
-export function usePlugins(get: () => Promise<PluginCatalogue>, watch: string) {
+/**
+ * The plugins as the core has them now: read on opening the page, whenever `watch` changes, and on `read`. Only the newest answer
+ * is shown. With `problem` the last read failed, and what `plugins` holds is what an earlier one said. While wayPoint is `lost`
+ * nothing is asked: the page says that already, and it is read as soon as wayPoint answers again.
+ */
+export function usePlugins(get: () => Promise<PluginCatalogue>, watch: string, lost: boolean) {
   const [plugins, setPlugins] = useState<Plugin[] | null>(null);
   const [problem, setProblem] = useState<string | null>(null);
   const asked = useRef(0);
@@ -17,6 +21,8 @@ export function usePlugins(get: () => Promise<PluginCatalogue>, watch: string) {
       if (mine === asked.current) setProblem((e as Error).message);
     }
   }, [get]);
-  useEffect(() => { void read(); }, [read, watch]);
+  useEffect(() => { if (!lost) void read(); }, [read, watch, lost]);
+  // An answer that comes after the page is left is nobody's.
+  useEffect(() => () => { asked.current++; }, []);
   return { plugins, problem, read };
 }

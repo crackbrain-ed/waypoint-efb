@@ -98,10 +98,20 @@ test('X29: a help link is drawn only over https to an official page', () => {
   assert.ok(findHosts.every((h) => to(`https://${h}/`)));
 });
 
+// The words that are a plugin's id too and may stand there, each with how often and why.
+const allowed: Record<string, Record<string, [times: number, why: string]>> = {
+  'pluginNotes.ts': {
+    simbrief: [1, 'the setup step /api/setup/simbrief, whose field has a placeholder and the proof line'],
+    vatsim: [1, 'the setup step /api/setup/vatsim, whose field has a placeholder and a check'],
+    fr24: [3, 'the setup steps fr24, fr24-ceiling and fr24/usage: the refused key, the credits and the question asked on opening'],
+  },
+};
 test('no plugin is named in the components of the section', () => {
-  for (const f of ['PluginsPage', 'PluginRow', 'PluginField', 'AirlineLines']) {
-    const source = readFileSync(new URL(`components/${f}.tsx`, import.meta.url), 'utf8');
-    for (const { id } of catalogue().plugins) assert.ok(!new RegExp(`['"\`]${id}['"\`]`).test(source), `${f}: ${id}`);
+  for (const f of ['components/PluginsPage.tsx', 'components/PluginRow.tsx', 'components/PluginField.tsx', 'components/AirlineLines.tsx', 'components/Settings.tsx', 'pluginNotes.ts', 'usePlugins.ts']) {
+    const code = readFileSync(new URL(f, import.meta.url), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
+    for (const { id } of catalogue().plugins) {
+      assert.equal(code.match(new RegExp(`(?<![\\w.])${id}(?!\\w)`, 'g'))?.length ?? 0, allowed[f]?.[id]?.[0] ?? 0, `${f}: ${id}`);
+    }
   }
 });
 
@@ -156,6 +166,8 @@ test('every control of the old account sheet has one home: each route is posted 
     for (let i = 0; i < count; i++) {
       const page = fresh();
       await openPlugin(page, name);
+      // What opening the row asks is no control's.
+      assert.deepEqual(page.setupPosts.splice(0), name === 'Flightradar24' ? [['fr24/usage']] : [], name);
       const button = pressesOf(page, name)[i];
       if (button.disabled) type(button.closest('.wp-field')!.querySelector('input')!, 'invented-token');
       page.click(button);
@@ -206,7 +218,7 @@ test('what is saved is posted with the names the catalogue gives, and nothing mo
   type(input(page, 'Monthly credit ceiling'), '500');
   page.click(page.button('Save: Monthly credit ceiling'));
   await tick();
-  assert.deepEqual(page.setupPosts, [['simbrief', { from: 'connections', value: 'other-pilot' }], ['fr24-ceiling', { ceiling: 500 }]]);
+  assert.deepEqual(page.setupPosts, [['simbrief', { from: 'connections', value: 'other-pilot' }], ['fr24/usage'], ['fr24-ceiling', { ceiling: 500 }]]);
   page.unmount();
 });
 
@@ -281,17 +293,149 @@ test('Account on each line of Flows opens that plugin\'s row with the focus on i
   }
 });
 
-test('Back after another place was chosen changes nothing, and Alt with the left arrow goes back where the browser\'s keys are out', async () => {
+test('no Back press is dead: a step is in the history only while Back has somewhere to go, on a phone too', async () => {
+  const place = (page: Page) => page.text('.wp-nav-rail__item[aria-current="page"]');
+  // Where the pilot was before wayPoint's own step: a Back from here leaves the page, as it always did.
+  window.history.replaceState('before', '');
+  for (const phone of [false, true]) {
+    media.phone = phone;
+    try {
+      const page = render(load('start-empty'), { setup: full() });
+      for (let i = 0; i < 3; i++) {
+        await openAccount(page, 'VATSIM');
+        assert.notEqual(window.history.state, 'before');
+        await goBack(() => window.history.back());
+        assert.deepEqual([place(page), focused(), window.history.state], ['Flows', accountOf(page, 'VATSIM'), 'before']);
+      }
+      // Left by the rail, or by a link to Flows: the step goes with it, and nothing moves.
+      for (const leave of [() => page.click(link(page, 'Logbook')), () => page.click(link(page, 'Fly')), () => page.click(page.find('a[aria-label="Book for me in vAMSYS: see Flows"]'))]) {
+        await openAccount(page, 'vAMSYS');
+        const length = window.history.length;
+        await goBack(leave);
+        const at = place(page);
+        assert.notEqual(at, 'Settings');
+        assert.deepEqual([window.history.state, window.history.length], ['before', length]);
+        assert.equal(place(page), at);
+      }
+      // Opened again before the browser took the old step off: Back still leads to Flows.
+      await openAccount(page, 'vAMSYS');
+      const real = window.history.back;
+      window.history.back = () => { setTimeout(() => real.call(window.history), 40); };
+      const told = new Promise((done) => { window.addEventListener('popstate', done, { once: true }); });
+      page.click(link(page, 'Flows'));
+      await tick();
+      page.click(accountOf(page, 'VATSIM'));
+      assert.equal(place(page), 'Settings', 'before the step is off');
+      await act(async () => { await told; });
+      window.history.back = real;
+      assert.equal(place(page), 'Settings');
+      await goBack(() => window.history.back());
+      assert.deepEqual([place(page), window.history.state], ['Flows', 'before']);
+      // Forward onto the step that is used up: it is taken off again.
+      await goBack(() => window.history.forward());
+      if (window.history.state !== 'before') await goBack(() => {});
+      assert.deepEqual([place(page), window.history.state], ['Flows', 'before']);
+      page.unmount();
+    } finally { media.phone = false; }
+  }
+});
+
+test('Alt with the left arrow goes back where the browser\'s keys are out', async () => {
   const page = render(load('start-empty'), { setup: full() });
-  await openAccount(page, 'vAMSYS');
-  page.click(link(page, 'Logbook'));
-  await tick();
-  await goBack(() => window.history.back());
-  assert.equal(page.text('.wp-nav-rail__item[aria-current="page"]'), 'Logbook');
   await openAccount(page, 'VATSIM');
   await goBack(() => page.key('ArrowLeft', { altKey: true }));
   assert.equal(focused(), accountOf(page, 'VATSIM'));
   page.unmount();
+});
+
+test('Account is a button, so Space presses it as Enter does', async () => {
+  const page = render(load('start-empty'), { setup: full() });
+  await openFlows(page);
+  for (const line of ['vAMSYS', 'SimBrief', 'VATSIM', 'Flightradar24']) assert.deepEqual([accountOf(page, line).tagName, accountOf(page, line).getAttribute('type')], ['BUTTON', 'button'], line);
+  page.unmount();
+});
+
+const says = (page: Page) => page.text('.wp-settings__panel');
+test('a list that is read again and fails is told on the page, and no row keeps what it said before', async () => {
+  let fails = false;
+  const view = full();
+  const page = render(load('start-empty'), { setup: view, plugins: async () => { if (fails) throw new Error('wayPoint is not answering.'); return catalogueFor(view); } });
+  await openPlugin(page, 'SimBrief');
+  const NAME = 'SimBrief Pilot ID or username';
+  fails = true;
+  type(input(page, NAME), 'other-pilot');
+  page.click(page.button(`Save: ${NAME}`));
+  await tick();
+  assert.equal(page.setupPosts.length, 1);
+  assert.equal(page.text('[role="alert"]'), "wayPoint is not answering. Until the plugins are read again, their rows can't tell.");
+  assert.ok(page.all('.wp-conn-group .wp-flow-step__state').every((s) => s.textContent === "Can't tell"));
+  assert.equal(page.all('.wp-conn-group :is(input, [role="switch"], .wp-flow-step__toggle, .wp-flow-step__panel)').length, 0);
+  fails = false;
+  page.click(page.button('Read again'));
+  await tick();
+  assert.equal(page.all('[role="alert"]').length, 0);
+  assert.equal(rowOf(page, 'SimBrief').querySelector('.wp-flow-step__state')!.textContent, 'On');
+  assert.deepEqual(opened(page), ['plugin-name-simbrief']);
+  page.unmount();
+});
+
+test('a lost connection asks nothing and keeps the rows under its own line; the list is read when it is back', async () => {
+  let reads = 0;
+  const page = render(load('start-empty'), { setup: full(), plugins: async () => { reads++; return catalogueFor(full()); } });
+  await openPlugins(page);
+  assert.equal(reads, 1);
+  page.update(load('start-empty'), true);
+  await tick();
+  assert.deepEqual([reads, page.all('[role="alert"]').length], [1, 0]);
+  page.update(load('start-empty'));
+  await tick();
+  assert.equal(reads, 2);
+  page.unmount();
+});
+
+test('an empty list, one that fails and one that is slow each say so', async () => {
+  const empty = render(load('start-empty'), { setup: full(), plugins: only() });
+  await openPlugins(empty);
+  assert.match(says(empty), /wayPoint has no plugins to show\.$/);
+  empty.unmount();
+
+  let answer: () => Promise<PluginCatalogue> = async () => { throw new Error('wayPoint is not answering.'); };
+  const failing = render(load('start-empty'), { setup: full(), plugins: () => answer() });
+  await openPlugins(failing);
+  assert.match(says(failing), /wayPoint is not answering\.Read again$/);
+  assert.equal(names(failing).length, 0);
+  answer = only(plugin());
+  failing.click(failing.button('Read again'));
+  await tick();
+  assert.deepEqual([names(failing), failing.all('[role="alert"]').length], [['Example Tool'], 0]);
+  failing.unmount();
+
+  let done: (list: PluginCatalogue) => void = () => {};
+  const slow = render(load('start-empty'), { setup: full(), plugins: () => new Promise((ok) => { done = ok; }) });
+  await openPlugins(slow);
+  assert.equal(slow.all('.wp-settings__panel .wp-reading__ring').length, 1);
+  await act(async () => done({ plugins: [plugin()] }));
+  assert.deepEqual(names(slow), ['Example Tool']);
+  slow.unmount();
+});
+
+test('an answer that comes after the page is left changes nothing, and its row does not open on a later visit', async () => {
+  const view = full();
+  for (const leave of ['Appearance', 'Logbook'] as const) {
+    const waiting: ((list: PluginCatalogue) => void)[] = [];
+    const page = render(load('start-empty'), { setup: view, plugins: () => new Promise((ok) => { waiting.push(ok); }) });
+    await openAccount(page, 'Flightradar24');
+    page.click(link(page, leave));
+    await tick();
+    const before = page.app.innerHTML;
+    await act(async () => waiting[0](catalogueFor(view)));
+    assert.equal(page.app.innerHTML, before, leave);
+    await openPlugins(page);
+    await act(async () => waiting.at(-1)!(catalogueFor(view)));
+    assert.equal(names(page).length > 0, true);
+    assert.deepEqual([opened(page), page.setupPosts], [[], []], leave);
+    page.unmount();
+  }
 });
 
 test('see Flows leads to the line there, and Tracker and Client to that row', async () => {
@@ -313,7 +457,7 @@ test('see Flows leads to the line there, and Tracker and Client to that row', as
   page.unmount();
 });
 
-test('X31: opening and closing the section and every row posts nothing', async () => {
+test('X31: opening the section and every other row posts nothing, and the Flightradar24 row only its question for the credits used, each time', async () => {
   const page = render(load('start-empty'), { setup: full() });
   await openPlugins(page);
   let rows = 0;
@@ -329,7 +473,11 @@ test('X31: opening and closing the section and every row posts nothing', async (
   assert.equal(rows, 7, 'each opened once');
   page.click(link(page, 'Appearance'));
   await tick();
-  assert.deepEqual([page.setupPosts, page.signIns, page.planned, page.listed, page.started, page.checks], [[], [], [], [], [], 0]);
+  assert.deepEqual([page.setupPosts, page.signIns, page.planned, page.listed, page.started, page.checks], [[['fr24/usage']], [], [], [], [], 0]);
+  await openPlugin(page, 'SimBrief');
+  assert.equal(page.setupPosts.length, 1);
+  await openPlugin(page, 'Flightradar24');
+  assert.deepEqual(page.setupPosts, [['fr24/usage'], ['fr24/usage']]);
   page.unmount();
 });
 
