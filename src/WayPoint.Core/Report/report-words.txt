@@ -371,6 +371,7 @@ every
 everything
 example
 exe
+exists
 exit
 expected
 extra
@@ -529,6 +530,7 @@ its
 itself
 job
 jpg
+js
 json
 jsonl
 jumpseat
@@ -889,6 +891,7 @@ settings
 setup
 several
 severe
+shape
 share
 show
 showed
@@ -911,6 +914,7 @@ sink
 sinking
 site
 six
+skip
 skipped
 slew
 slow

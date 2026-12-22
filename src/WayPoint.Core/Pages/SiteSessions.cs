@@ -1,28 +1,23 @@
 namespace WayPoint.Core.Pages;
 
-public enum SessionSite { SimBrief, Vamsys, Vatsim }
-
 /// <summary>Where one site's session is looked at.</summary>
 /// <param name="Look">The one command ever sent: a look, which does nothing on the page.</param>
-/// <param name="Judge">What a look says about the session; null when it says nothing.</param>
+/// <param name="Judge">
+/// What a look says about the session, null when it says nothing; and whether a signed-in page has not yet shown all it can: the
+/// window stays a few seconds for it.
+/// </param>
 public sealed record SessionPage(string Title, Uri Start, PageRules Rules, string Script, string Look,
-    Func<PageAnswer, SessionState?> Judge)
+    Func<PageAnswer, Task<(SessionState? State, bool MoreToCome)>> Judge)
 {
-    /// <summary>A signed-in page that has not yet shown all it can: the window stays a few seconds for it.</summary>
-    public Func<PageAnswer, bool>? Lacks { get; init; }
+    /// <summary>The plugin whose site it is.</summary>
+    public string? Plugin { get; init; }
 }
 
-/// <summary>checking, signedIn, signedOut or cantTell; a site nothing is known of is left out.</summary>
-public sealed record SessionsView(
-    [property: System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)] string? Simbrief,
-    [property: System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)] string? Vamsys,
-    [property: System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)] string? Vatsim = null);
-
 /// <summary>
-/// Whether the pilot is signed in, per site, and the window in which to sign in. A check is hidden and looks only; the
+/// Whether the pilot is signed in, per site by its key, and the window in which to sign in. A check is hidden and looks only; the
 /// sign-in shows its window and closes it once the site knows the pilot. In memory only.
 /// </summary>
-public sealed class SiteSessions(IPageWindowHost host, TimeProvider clock, Func<SessionSite, SessionPage?> page, Action<string>? log = null)
+public sealed class SiteSessions(IPageWindowHost host, TimeProvider clock, Func<string, SessionPage?> page, Action<string>? log = null)
 {
     private static readonly TimeSpan Every = TimeSpan.FromMilliseconds(500);
     private static readonly TimeSpan CheckLimit = TimeSpan.FromSeconds(30);
@@ -30,12 +25,12 @@ public sealed class SiteSessions(IPageWindowHost host, TimeProvider clock, Func<
     private static readonly TimeSpan LostAfterSignIn = TimeSpan.FromSeconds(5);
 
     /// <summary>The pilot signed in, and the sign-in window has closed: wayPoint's own window comes to the front.</summary>
-    public event Action<SessionSite>? SignedInByPilot;
+    public event Action<string>? SignedInByPilot;
     private static readonly TimeSpan MoreWithin = TimeSpan.FromSeconds(5);
 
-    private sealed class Running(SessionSite site, SessionPage page, DateTimeOffset started)
+    private sealed class Running(string site, SessionPage page, DateTimeOffset started)
     {
-        public readonly SessionSite Site = site;
+        public readonly string Site = site;
         public readonly SessionPage Page = page;
         public readonly DateTimeOffset Started = started;
         public readonly CancellationTokenSource Stop = new();
@@ -57,70 +52,41 @@ public sealed class SiteSessions(IPageWindowHost host, TimeProvider clock, Func<
     }
 
     private readonly object _gate = new();
-    private readonly Known _simBrief = new(), _vamsys = new(), _vatsim = new();
-    private IReadOnlyList<Plans.RawAirframe> _airframes = [];
-
-    /// <summary>The pilot's saved airframes as SimBrief's page listed them last. In memory only.</summary>
-    public IReadOnlyList<Plans.RawAirframe> Airframes
-    {
-        get { lock (_gate) return _airframes; }
-    }
-
-    /// <summary>What a look at the planning page listed. A page that lists none takes nothing back.</summary>
-    public void SeenAirframes(IReadOnlyList<Plans.RawAirframe> seen)
-    {
-        lock (_gate)
-        {
-            if (seen.Count == 0 || seen.SequenceEqual(_airframes)) return;
-            _airframes = seen;
-        }
-        Changed();
-    }
-
-    public void ForgetAirframes()
-    {
-        lock (_gate)
-        {
-            if (_airframes.Count == 0) return;
-            _airframes = [];
-        }
-        Changed();
-    }
+    /// <summary>By key, in the order the view says them.</summary>
+    private readonly SortedDictionary<string, Known> _sites = new(StringComparer.Ordinal);
 
     /// <summary>Told when what <see cref="View"/> says may have changed.</summary>
     public Action Changed { get; set; } = () => { };
 
-    /// <summary>The saved airline, for the vAMSYS page.</summary>
-    public Func<Setup.AirlineSite?> Airline { get; set; } = () => null;
-
     /// <summary>A window is open on the site: a check, or the pilot signing in.</summary>
-    public bool Busy(SessionSite site)
+    public bool Busy(string site)
     {
         lock (_gate) return Of(site).Job is not null;
     }
 
-    private Known Of(SessionSite site) => site switch
+    // Callers hold _gate.
+    private Known Of(string site)
     {
-        SessionSite.SimBrief => _simBrief,
-        SessionSite.Vamsys => _vamsys,
-        SessionSite.Vatsim => _vatsim,
-        _ => throw new ArgumentOutOfRangeException(nameof(site)),
-    };
+        if (!_sites.TryGetValue(site, out var known)) _sites[site] = known = new();
+        return known;
+    }
 
-    public SessionsView? View()
+    /// <summary>checking, signedIn, signedOut or cantTell by the site's key; a site nothing is known of is left out, and with none of them it is null.</summary>
+    public IReadOnlyDictionary<string, string>? View()
     {
         lock (_gate)
         {
             static string? Word(Known k) => k.Job is { Signing: false } ? Name(SessionState.Checking) : k.Last is { } s ? Name(s) : null;
-            var (simBrief, vamsys, vatsim) = (Word(_simBrief), Word(_vamsys), Word(_vatsim));
-            return simBrief is null && vamsys is null && vatsim is null ? null : new(simBrief, vamsys, vatsim);
+            var said = new SortedDictionary<string, string>(StringComparer.Ordinal);
+            foreach (var (site, known) in _sites) if (Word(known) is { } word) said[site] = word;
+            return said.Count == 0 ? null : said;
         }
     }
 
     private static string Name(SessionState state) => System.Text.Json.JsonNamingPolicy.CamelCase.ConvertName(state.ToString());
 
     /// <param name="now">The switch was turned on; else at most once in 10 minutes.</param>
-    public void Check(SessionSite site, bool now)
+    public void Check(string site, bool now)
     {
         lock (_gate)
         {
@@ -130,7 +96,7 @@ public sealed class SiteSessions(IPageWindowHost host, TimeProvider clock, Func<
         Open(site, signing: false);
     }
 
-    public void SignIn(SessionSite site)
+    public void SignIn(string site)
     {
         lock (_gate)
         {
@@ -146,14 +112,14 @@ public sealed class SiteSessions(IPageWindowHost host, TimeProvider clock, Func<
     }
 
     /// <summary>What a step's look saw.</summary>
-    public void Seen(SessionSite site, SessionState state)
+    public void Seen(string site, SessionState state)
     {
         lock (_gate) (Of(site).Last, Of(site).At) = (state, clock.GetUtcNow());
         Changed();
     }
 
     /// <summary>Closes the site's window and keeps the last verdict.</summary>
-    public void Stop(SessionSite site)
+    public void Stop(string site)
     {
         lock (_gate)
         {
@@ -163,7 +129,7 @@ public sealed class SiteSessions(IPageWindowHost host, TimeProvider clock, Func<
         Changed();
     }
 
-    public void Forget(SessionSite site)
+    public void Forget(string site)
     {
         lock (_gate)
         {
@@ -184,9 +150,14 @@ public sealed class SiteSessions(IPageWindowHost host, TimeProvider clock, Func<
         job.Window?.Close();
     }
 
-    private void Open(SessionSite site, bool signing)
+    private void Open(string site, bool signing)
     {
-        if (page(site) is not { } to) return;
+        if (page(site) is not { } to)
+        {
+            log?.Invoke($"Session of {site}: there is no page to open");
+            Seen(site, SessionState.CantTell);
+            return;
+        }
         Running running;
         lock (_gate)
         {
@@ -194,7 +165,7 @@ public sealed class SiteSessions(IPageWindowHost host, TimeProvider clock, Func<
             running = Of(site).Job = new(site, to, clock.GetUtcNow()) { Signing = signing };
         }
         // Outside the gate: it may report the end at once.
-        var window = host.Open(new(to.Title, to.Start, to.Rules, to.Script, () => PilotClosed(running)), _ => Ended(running));
+        var window = host.Open(new(to.Title, to.Start, to.Rules, to.Script, () => PilotClosed(running)) { Plugin = to.Plugin }, _ => Ended(running));
         lock (_gate)
         {
             if (Of(site).Job != running)
@@ -255,7 +226,7 @@ public sealed class SiteSessions(IPageWindowHost host, TimeProvider clock, Func<
     }
 
     /// <summary>One look at the site's page, and what follows from it.</summary>
-    public async Task LookAsync(SessionSite site)
+    public async Task LookAsync(string site)
     {
         Running? running;
         lock (_gate) running = Of(site).Job;
@@ -266,11 +237,12 @@ public sealed class SiteSessions(IPageWindowHost host, TimeProvider clock, Func<
             if (!Current(running)) return;
             var answer = await window.AskAsync(running.Page.Look, acts: false);
             if (!Current(running)) return;
-            var now = clock.GetUtcNow();
             // A security check mostly passes by itself: a hidden look waits for it, and only then says the pilot is needed.
+            var now = clock.GetUtcNow();
             if (answer is { Check: true } && !running.Signing && now - running.Started < CheckLimit) return;
-            var state = answer is null ? null : answer.Check ? SessionState.SignedOut : running.Page.Judge(answer);
-            if (state == SessionState.SignedIn && running.Page.Lacks?.Invoke(answer!) == true)
+            var (state, moreToCome) = answer is null ? default : answer.Check ? (SessionState.SignedOut, false) : await running.Page.Judge(answer);
+            if (!Current(running)) return;
+            if (state == SessionState.SignedIn && moreToCome)
             {
                 running.SignedInSince ??= now;
                 if (now - running.SignedInSince < MoreWithin) return;
@@ -311,7 +283,7 @@ public sealed class SiteSessions(IPageWindowHost host, TimeProvider clock, Func<
         finally { running.One.Release(); }
     }
 
-    private bool Said(SessionSite site, SessionState state)
+    private bool Said(string site, SessionState state)
     {
         lock (_gate)
         {

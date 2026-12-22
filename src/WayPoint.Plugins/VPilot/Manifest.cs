@@ -9,6 +9,13 @@ public sealed class VPilotPlugin : IPlugin
     {
         Capabilities = [Capability.InstallRead],
         Program = new("vPilot") { Start = new(AfterSim: true, 10), Close = 40, Record = new(RecordBy.UserKey, "vPilot"), IconIsFile = true },
+        Routes =
+        [
+            new("connectForMe", RouteMethod.Post, "/api/setup/vpilot/connect"),
+            new("stop", RouteMethod.Post, "/api/flights/{id}/vpilot/stop"),
+            new("anyway", RouteMethod.Post, "/api/flights/{id}/vpilot/anyway"),
+            new("again", RouteMethod.Post, "/api/flights/{id}/vpilot/again"),
+        ],
         Settings =
         [
             new("startClose", SettingKind.Info, "Started and closed by wayPoint") { Words = "see Flows", Link = "flows" },

@@ -9,7 +9,7 @@ public static partial class ManifestCheck
 {
     public const int LongestName = 40, LongestBenefit = 120, MostClaims = 100, MostSettings = 20, MostChoices = 20, LongestLabel = 60, LongestHelp = 300, LongestValue = 1024,
         MostVariables = 40, LongestVariable = 64, MostPaths = 5, LongestPath = 64, MostFolders = 5, LongestKey = 200,
-        MostSites = 10, MostHosts = 10, HighestRank = 1000;
+        MostSites = 10, MostHosts = 10, MostRoutes = 20, HighestRank = 1000;
     public static readonly TimeSpan ShortestGap = TimeSpan.FromSeconds(1), LongestGap = TimeSpan.FromDays(1);
 
     /// <summary>The tool icons of the design system's set. A test holds this list to it.</summary>
@@ -64,6 +64,10 @@ public static partial class ManifestCheck
     [GeneratedRegex(@"\{[a-z]+\}", RegexOptions.CultureInvariant)]
     private static partial Regex RouteValue();
 
+    /// <summary>The name of a script in the plugin's own folder: no dot, so it leads to no other folder.</summary>
+    [GeneratedRegex(@"^[a-z][A-Za-z0-9]{0,31}\z", RegexOptions.CultureInvariant)]
+    private static partial Regex ScriptShape();
+
     [GeneratedRegex(@"^(flows|plugins/[a-z][A-Za-z0-9-]{1,31})\z", RegexOptions.CultureInvariant)]
     private static partial Regex LinkShape();
 
@@ -80,6 +84,8 @@ public static partial class ManifestCheck
         && !text.EnumerateRunes().Any(r => r == System.Text.Rune.ReplacementChar || System.Text.Rune.GetUnicodeCategory(r)
             is UnicodeCategory.Control or UnicodeCategory.Format or UnicodeCategory.LineSeparator or UnicodeCategory.ParagraphSeparator
             or UnicodeCategory.PrivateUse or UnicodeCategory.OtherNotAssigned);
+
+    internal static bool IsScript(string? name) => name is not null && ScriptShape().IsMatch(name);
 
     /// <summary>A claim is written in one way only, so the same thing can't be claimed twice under two spellings.</summary>
     private static bool IsClaim(PluginClaim? claim) => claim is { Name: { } name } && claim.Kind switch
@@ -103,6 +109,9 @@ public static partial class ManifestCheck
         .Concat(manifest.Variables.Select(v => new PluginClaim(ClaimKind.Variable, Sim.DeclaredVariable.KeyOf(manifest.Id, v.Key))))
         .Concat(manifest.Variables.Where(v => v.FixtureField is not null).Select(v => new PluginClaim(ClaimKind.FixtureField, v.FixtureField!)))
         .Concat(manifest.Program is { } program ? [new PluginClaim(ClaimKind.Process, program.Process)] : [])
+        .Concat(manifest.SignIn is { } signIn
+            ? signIn.Hosts.Select(h => new PluginClaim(ClaimKind.Host, h)).Append(new PluginClaim(ClaimKind.SessionSite, signIn.Site)) : [])
+        .Concat(manifest.Routes.Select(r => new PluginClaim(ClaimKind.Route, r.Path)))
         .Concat(manifest.Sites.SelectMany(s => s.Hosts).Select(h => new PluginClaim(ClaimKind.Host, h)))
         .Concat(manifest.LinkHosts.Select(h => new PluginClaim(ClaimKind.Host, h)))
         .Concat(manifest.Sites.Select(s => new PluginClaim(ClaimKind.OutsideSite, s.Key)))
@@ -189,6 +198,15 @@ public static partial class ManifestCheck
         && (s.Use != SiteUse.PilotsPages || manifest.Settings.Any(x => x.Kind == SettingKind.Account && x.Shapes.Any(h => h.Kind == ShapeKind.Address)))
         && manifest.Capabilities.Contains(s.Use == SiteUse.Calls ? Capability.OutsideHttp : Capability.PageWindow);
 
+    /// <summary>It starts on a page of the plugin's own, or at the pilot's address where the plugin has those pages.</summary>
+    private static bool IsSignIn(PluginSignIn s, PluginManifest manifest) => manifest.Capabilities.Contains(Capability.PageWindow)
+        && s.Site is not null && KeyShape().IsMatch(s.Site) && IsLine(s.Title, LongestLabel) && s.Path is { Length: <= LongestPath } && PathShape().IsMatch(s.Path) && IsScript(s.Script)
+        && (s.Host is null ? manifest.Sites.Any(x => x.Use == SiteUse.PilotsPages) : manifest.Sites.Any(x => x.Use == SiteUse.Pages && x.Hosts.Contains(s.Host)))
+        && s.Hosts is { Count: <= MostHosts } hosts && hosts.All(h => IsClaim(new(ClaimKind.Host, h)));
+
+    private static bool IsRoute(PluginRoute? r) => r is { Key: { } key, Path: { Length: <= LongestPath } path } && KeyShape().IsMatch(key) && Enum.IsDefined(r.Method)
+        && IsClaim(new(ClaimKind.Route, path)) && (r.OnThePc is null || IsLine(r.OnThePc, LongestLabel));
+
     /// <summary>Two sites of one plugin never stand for the same call or page.</summary>
     private static bool SitesTwice(IReadOnlyList<PluginSite> sites) => Twice(sites.Select(s => s.Key)) || sites.Count(s => s.Use == SiteUse.PilotsPages) > 1
         || Twice(sites.SelectMany(s => s.Hosts.Select(h => $"{s.Use} {h} {s.PathPart}")));
@@ -222,6 +240,9 @@ public static partial class ManifestCheck
         if (manifest.Program is { } program && !IsProgram(program, manifest)) return "it declares a program that is not valid";
         if (manifest.Sites is not { Count: <= MostSites } sites || !sites.All(s => IsSite(s, manifest))) return "it declares an outside site that is not valid";
         if (SitesTwice(sites)) return "it declares an outside site twice";
+        if (manifest.SignIn is { } signIn && !IsSignIn(signIn, manifest)) return "it declares a sign-in that is not valid";
+        if (manifest.Routes is not { Count: <= MostRoutes } routes || !routes.All(IsRoute)) return "it declares a route that is not valid";
+        if (Twice(routes.Select(r => r.Key)) || Twice(routes.Select(r => KeyOf(new(ClaimKind.Route, r.Path)).Name))) return "it declares a route twice";
         return Twice(settings.Select(s => s.Key)) || Twice(settings.Select(s => s.Saved)) || Twice(settings.Select(s => s.Site)) ? "it declares a setting twice" : null;
     }
 }

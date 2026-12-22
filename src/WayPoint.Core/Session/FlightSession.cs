@@ -1447,9 +1447,9 @@ public sealed partial class FlightSession
             ? stage is not (FlightStage.Prepare or FlightStage.OnStand)
             : flight.State.Detector.Grounded == false);
 
-    private Pages.SessionsView? _sessions;
+    private IReadOnlyDictionary<string, string>? _sessions;
 
-    public void SessionsSeen(Pages.SessionsView? sessions) => _sessions = sessions;
+    public void SessionsSeen(IReadOnlyDictionary<string, string>? sessions) => _sessions = sessions;
 
     private RecorderState Recording(SimState state)
     {

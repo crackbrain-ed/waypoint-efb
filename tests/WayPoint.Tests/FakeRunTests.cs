@@ -432,7 +432,7 @@ public sealed class WiringTests : IDisposable
         // Each window keeps its own browser profile, and neither is ever committed.
         var ignored = File.ReadAllText(Path.Combine(Root(), ".gitignore"));
         Assert.Contains(DesktopWindow.ProfileName + "/", ignored);
-        Only(@"identity\.api\.navigraph\.com", "SimBriefAddress.cs");
+        Only(@"identity\.api\.navigraph\.com", "SimBriefAddress.cs", "Manifest.cs");
         var generic = Sources().Where(f => f.Name is "WebViewPageHost.cs" or "PageRules.cs" or "IPageWindowHost.cs").ToList();
         Assert.Equal(3, generic.Count);
         Assert.All(generic, f => Assert.DoesNotMatch("(?i)simbrief|navigraph", f.Text));
@@ -609,8 +609,8 @@ public sealed class WiringTests : IDisposable
             Regex.Matches(backups, @"new ProcessStartInfo\([^;]*\)").Select(m => m.Value));
         // MSFS is started by Steam's address or the Store package's own id, in one file.
         Only(@"steam://|ActivateApplication", "WindowsSimStart.cs");
-        // The airline is only ever the pilot's saved address. vAMSYS's own host is named in one file, for sign-in.
-        Only(@"(?i)vamsys\.(io|com|net|app)", "BookingAddress.cs");
+        // The airline is only ever the pilot's saved address. vAMSYS's own host is named in one file beside its plugin's declaration, for sign-in.
+        Only(@"(?i)vamsys\.(io|com|net|app)", "BookingAddress.cs", "Manifest.cs");
         Only(@"(?i)pegasus\.vamsys");
         // The Pegasus log is only read.
         Assert.DoesNotMatch(@"File\.(Write|Append|Create|Delete|Move|Copy)|FileMode\.(Create|Append|Truncate|OpenOrCreate)|FileAccess\.(Write|ReadWrite)|Directory\.(Create|Delete|Move)",

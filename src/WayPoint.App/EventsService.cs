@@ -13,6 +13,8 @@ namespace WayPoint.App;
 public sealed class EventsService(NetworkEventsCache network, IVatsimSource? feed, AirportPlaces places, SessionWorker worker,
     Func<DateTimeOffset> now, TimeProvider system, Action<string> log, OutsideCalls? outside = null)
 {
+    internal const string NotRead = "VATSIM's events could not be read.";
+
     public static readonly TimeSpan AtcEvery = TimeSpan.FromMinutes(2);
 
     private readonly SemaphoreSlim _one = new(1, 1);
