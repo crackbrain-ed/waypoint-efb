@@ -432,8 +432,8 @@ public sealed class AirlineListWindow(IPageWindowHost host, TimeProvider clock, 
     {
         if (running.Switching is { } switching)
         {
-            // Once pressed, nobody can tell which airline is active.
-            var at = running.Pressed ? AirlineSwitchAt.NotConfirmed : AirlineSwitchAt.NotPressed;
+            // Once pressed, nobody can tell which airline is active. Before its press was asked for, none was tried.
+            var at = running.Pressed ? AirlineSwitchAt.NotConfirmed : running.Press is not null ? AirlineSwitchAt.NotPressed : AirlineSwitchAt.NoAnswer;
             _airline = _airline with { Switch = new(at, switching.Name) };
             Bump();
             End(running);

@@ -144,8 +144,12 @@ public sealed partial class SessionWorker
 
         public void Step(BookingStep step) => worker._work.Writer.TryWrite((s, now) =>
         {
-            // The press never went to the page, so it was no turn.
-            if (step is { At: BookingAt.NotPressed, NoPart: true } && worker._bookingYes is { } yes && yes.FlightId == id) worker._plans?.Outside?.GiveBack(yes.Site);
+            // The press never went to the page, so it was no turn. Said once: a later turn at the site is another press's.
+            if (step is { At: BookingAt.NotPressed, NoPart: true } && worker._bookingYes is { } yes && yes.FlightId == id)
+            {
+                worker._plans?.Outside?.GiveBack(yes.Site);
+                worker._bookingYes = null;
+            }
             s.Booking(id, step, now);
             // The booking is there already: one read for its plan, so a matching one carries the flight on.
             if (step.At == BookingAt.AlreadyBooked && s.BookingStepOf(id) is { At: BookingAt.AlreadyBooked }) worker.ReadAfterBooking(id);

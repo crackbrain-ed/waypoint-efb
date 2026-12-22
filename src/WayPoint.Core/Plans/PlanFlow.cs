@@ -809,7 +809,7 @@ public sealed partial class PlanFlow
             : Judged(_latest) switch
             {
                 Verdict.NoAirlineTag => ("The new plan isn't there yet", $"{_planner.Planner}'s latest plan was not made by {_site.Name}. {again}"),
-                Verdict.Unsure => ("wayPoint can't tell which plan is yours", $"The airline's plugin is not in use, so wayPoint can't tell whether {_planner.Planner}'s latest plan, {_latest.Origin.Icao} to {_latest.Destination.Icao}, is your booking's. "
+                Verdict.Unsure => ("wayPoint can't tell which plan is yours", $"wayPoint doesn't know how this airline marks its plans, so it can't tell whether {_planner.Planner}'s latest plan, {_latest.Origin.Icao} to {_latest.Destination.Icao}, is your booking's. "
                     + (Offered is null ? "It does not fit this flight. " + again : "If it is, press Use this plan.")),
                 Verdict.Cancelled => ("The new plan isn't there yet", $"{_planner.Planner}'s latest plan belongs to a flight you cancelled. {again}"),
                 _ when _pick?.PlanId is not null && !_pageOpened => ("The plan you chose isn't the latest any more",

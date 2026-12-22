@@ -192,6 +192,33 @@ public sealed class AirlinePressHostTests
         Assert.NotNull(b.BookingHold);
     }
 
+    /// <summary>Its turn is given back once: told a second time, the step takes no other press's turn, neither a booking's nor a jumpseat's.</summary>
+    [Fact]
+    public async Task The_same_step_told_twice_gives_back_no_other_press_s_turn()
+    {
+        await using var b = await Booking.Open();
+        var calls = Plans(b.Host).Outside!;
+        var told = Get<BookingJob>(Running(b.Of), "Job").Told;
+        BookingStep step = new(BookingAt.NotPressed) { NoPart = true };
+        Assert.NotNull(b.BookingHold);
+        // The step is told of a press that is over.
+        Assert.True(b.Of.TakeBack());
+        told.Step(step);
+        await b.Host.Command((_, _) => true);
+        Assert.Null(b.BookingHold);
+        Assert.False(calls.Take(OutsideSite.VamsysJumpseat).No);
+        Assert.False(calls.Take(OutsideSite.VamsysBooking).No);
+        told.Step(step);
+        await b.Host.Command((_, _) => true);
+        Assert.NotNull(calls.Until(OutsideSite.VamsysJumpseat));
+        Assert.NotNull(b.BookingHold);
+        // And once more by the window itself.
+        await b.Yes.GoOn();
+        await b.Host.Command((_, _) => true);
+        Assert.Equal(0, b.Presses);
+        Assert.NotNull(b.BookingHold);
+    }
+
     /// <summary>Risk 3, X37 and X32: the number of the booking stays between the window and the flight's own file.</summary>
     [Fact]
     public async Task The_booking_s_number_reaches_no_other_page_answer_or_log_line()
@@ -249,6 +276,42 @@ public sealed class AirlinePressHostTests
 
     // ---- The switch ----
 
+    /// <summary>The pilot pressed another of their airlines, and its window has not looked yet.</summary>
+    private static async Task<JumpseatRoutesTests.Airline> Switching()
+    {
+        var a = await JumpseatRoutesTests.Airline.Open(read: false);
+        a.Pilot = "EXA0000";
+        a.Airlines = new { cards = new[] { new { id = "901", name = "Example Air", prefix = "EXA", pilot = "EXA0000" }, new { id = "902", name = "Sample Air", prefix = "EXB", pilot = "EXB0001" } } };
+        await a.Host.SetUp();
+        await a.Host.Setup("airline", new { value = "airline.example" });
+        await a.Read();
+        a.Pages.Forget();
+        Assert.Equal(HttpStatusCode.Accepted, (await a.Host.Post("/api/airline/switch", new { id = "902", name = "Sample Air" })).Item1);
+        return a;
+    }
+
+    /// <summary>Cut short by wayPoint's own work: only one whose press was asked for says that the press could not be made.</summary>
+    [Theory]
+    [InlineData(false, AirlineSwitchAt.NoAnswer)]
+    [InlineData(true, AirlineSwitchAt.NotPressed)]
+    public async Task A_switch_cut_short_claims_a_press_only_once_it_was_asked_for(bool asked, AirlineSwitchAt said)
+    {
+        await using var a = await Switching();
+        var lists = a.Host.Lists;
+        var yes = new HeldYes();
+        if (asked)
+        {
+            var running = Running(lists);
+            var may = Get<Func<Task<bool>>>(running, "MayPress");
+            Set(running, "MayPress", new Func<Task<bool>>(() => yes.Hold(may())));
+            await yes.Reached(a.Pages.Clock, lists.LookAsync);
+        }
+        lists.Stop();
+        Assert.Equal(said, lists.View.Airline!.Switch!.At);
+        if (asked) await yes.GoOn();
+        Assert.All(a.Pages.Windows, w => Assert.Equal(0, JumpseatRoutesTests.Airline.Count(w, "pick!")));
+    }
+
     /// <summary>The last press the core had for itself: judged at its yes and until the page has it, as the others are.</summary>
     [Theory]
     [InlineData("nothing")]
@@ -257,14 +320,7 @@ public sealed class AirlinePressHostTests
     [InlineData("airline")]
     public async Task A_switch_is_taken_back_when_what_it_was_judged_by_goes(string goes)
     {
-        await using var a = await JumpseatRoutesTests.Airline.Open(read: false);
-        a.Pilot = "EXA0000";
-        a.Airlines = new { cards = new[] { new { id = "901", name = "Example Air", prefix = "EXA", pilot = "EXA0000" }, new { id = "902", name = "Sample Air", prefix = "EXB", pilot = "EXB0001" } } };
-        await a.Host.SetUp();
-        await a.Host.Setup("airline", new { value = "airline.example" });
-        await a.Read();
-        a.Pages.Forget();
-        Assert.Equal(HttpStatusCode.Accepted, (await a.Host.Post("/api/airline/switch", new { id = "902", name = "Sample Air" })).Item1);
+        await using var a = await Switching();
         var lists = a.Host.Lists;
         var running = Running(lists);
         var asked = Get<Func<Task<bool>>>(running, "MayPress");

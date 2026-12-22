@@ -90,7 +90,7 @@ public sealed class AirlinePartsTests
         Assert.DoesNotContain("make its plan", flow.Asks().Single(a => a.Id == "makePlan").Line);
         var ask = flow.Asks().Single(a => a.Id == "makePlan");
         Assert.Equal((null, "wayPoint can't tell which plan is yours",
-            "The airline's plugin is not in use, so wayPoint can't tell whether SimBrief's latest plan, XEXA to XEXB, is your booking's. If it is, press Use this plan."), (flow.Plan, ask.Title, ask.Line));
+            "wayPoint doesn't know how this airline marks its plans, so it can't tell whether SimBrief's latest plan, XEXA to XEXB, is your booking's. If it is, press Use this plan."), (flow.Plan, ask.Title, ask.Line));
         var offer = ask.Offers!;
         Assert.Equal(("XEXA", "XEXB"), (offer.From, offer.To));
         flow.UseOffered(offer.RequestId, Support.At(43));
