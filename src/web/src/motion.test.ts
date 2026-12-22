@@ -64,7 +64,9 @@ test('V9 risk 2: a digit flips once and only without less motion, for the system
     assert.doesNotMatch(rule[2], /infinite|alternate/);
   }
   assert.match(flight, /\.ol-flip__was \{ display: none; \}/, 'with less motion the digit before is not there');
-  assert.match(flight, /\.ol-instr\[data-faint\] \.ol-a-run \{[^}]*animation: none/, 'the bar of an old reading stands still');
+  // Short of room the count wraps under its clipped edge from the end: the tag, then the plan's part, never a digit.
+  assert.match(flight, /\.ol-count \{[^}]*flex-wrap: wrap/);
+  assert.match(flight, /\.ol-flip \{ flex: none;/);
 });
 
 test('no round 16 animation runs outside a no-preference guard', () => {

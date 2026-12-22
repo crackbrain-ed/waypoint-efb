@@ -505,13 +505,12 @@ button.ol-chip:hover { background: var(--color-surface-raised); }
 }
 @media (prefers-reduced-motion: reduce) { .ol-a-run { width: 248px; opacity: 0.5; } }
 :root[data-motion="reduced"] .ol-a-run { width: 248px; opacity: 0.5; }
-/* an old reading stands still */
-.ol-instr[data-faint] .ol-a-run { width: 248px; opacity: 0.5; animation: none; }
-/* how much of how much: `.ol-count` > `b.ol-flip` + the plan's part with its tag */
-.ol-count { display: flex; align-items: baseline; justify-content: flex-end; gap: var(--space-1); color: var(--color-text-muted); font-size: var(--type-caption-size); line-height: var(--type-caption-leading); white-space: nowrap; }
+/* how much of how much: `.ol-count` > `b.ol-flip` + the plan's part with its tag. Short of room, the tag goes first and then
+   the plan's part, under the line's clipped edge; the number itself is never cut */
+.ol-count { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: flex-end; gap: var(--space-2) var(--space-1); color: var(--color-text-muted); font-size: var(--type-caption-size); line-height: var(--type-caption-leading); white-space: nowrap; }
 /* without the tag's border the line starts where the others do */
 .ol-count:not(:has(.wp-vital__flag)) { padding-top: var(--border-width); }
-.ol-flip { display: inline-flex; color: var(--color-text); font-family: var(--font-mono); font-weight: var(--weight-semibold); }
+.ol-flip { flex: none; display: inline-flex; color: var(--color-text); font-family: var(--font-mono); font-weight: var(--weight-semibold); }
 .ol-flip__place { position: relative; display: inline-block; }
 .ol-flip__now { display: inline-block; }
 /* the digit before is there only while it folds away */
