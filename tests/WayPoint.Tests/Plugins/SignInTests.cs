@@ -175,8 +175,9 @@ public sealed class SignInTests
     {
         var plugins = typeof(BuiltIn).Assembly;
         var files = plugins.GetManifestResourceNames().Where(f => f.EndsWith(".js", StringComparison.Ordinal)).Order(StringComparer.Ordinal).ToList();
-        Assert.Equal(["WayPoint.Plugins.SimBrief.signIn.js", "WayPoint.Plugins.Vamsys.signIn.js", "WayPoint.Plugins.Vatsim.signIn.js"], files);
-        foreach (var (site, file) in new[] { SessionSite.SimBrief, SessionSite.Vamsys, SessionSite.Vatsim }.Zip(files))
+        Assert.Equal(["WayPoint.Plugins.SimBrief.planning.js", "WayPoint.Plugins.SimBrief.signIn.js", "WayPoint.Plugins.Vamsys.signIn.js", "WayPoint.Plugins.Vatsim.signIn.js"], files);
+        // The planning page's own presses: PlanningPluginTests has it.
+        foreach (var (site, file) in new[] { SessionSite.SimBrief, SessionSite.Vamsys, SessionSite.Vatsim }.Zip(files.Where(f => f.EndsWith(".signIn.js", StringComparison.Ordinal))))
         {
             using var text = new StreamReader(plugins.GetManifestResourceStream(file)!);
             var script = text.ReadToEnd();
@@ -295,7 +296,7 @@ public sealed class SignInTests
         ["/options/custom", "/options/custom?orig=XEXA", "/briefing/latest", "https://www.simbrief.com/options/custom", "https://identity.api.navigraph.com/login", .. Steps],
         from ready in Both from signIn in Both from robot in Both from buttons in new[] { 0, 1, 2 }
         let json = JsonSerializer.Serialize(new { ready, signIn, robot, buttons, origin = 1.5, fields = new { }, airframes = Array.Empty<object>() })
-        select (json, (Func<Uri, Uri, SessionState?>)((a, start) => PlanSteps.Session(PlanPageScript.Parse(json)!, a, start))));
+        select (json, (Func<Uri, Uri, SessionState?>)((a, start) => PlanPageScript.Session(PlanPageScript.Parse(json)!, a, start))));
 
     [Fact]
     public Task VATSIM_s_page_is_judged_as_before() => Same(SessionSite.Vatsim,
@@ -494,7 +495,7 @@ public sealed class SignInLookTests : IDisposable
         var own = new PluginPages(null, () => registry) { PilotsHost = () => "airline.example" };
         (string Site, string Folder, string Core, string Command)[] all =
         [
-            (SessionSite.SimBrief, "simbrief-page", PlanPageScript.Source, PlanPageScript.Look([])),
+            (SessionSite.SimBrief, "simbrief-page", PlanPageScript.Source, PlanPageScript.Look(SimBriefAddress.Names)),
             (SessionSite.Vatsim, "vatsim-page", FilingPageScript.Source, FilingPageScript.Look()),
             (SessionSite.Vamsys, "vamsys-page", BookingPageScript.Source, BookingPageScript.LookOnly),
         ];
@@ -504,7 +505,7 @@ public sealed class SignInLookTests : IDisposable
         using var host = new WebViewPageHost(_folder.Path, _ui.Post, new RecordingUrlOpener(), localOnly: true);
         foreach (var (site, folder, core, command) in all)
         {
-            var script = $"function (command) {{ return {{ own: ({own.SignIn(site)!.Script})({{ do: 'look' }}), core: ({core})(command) }}; }}";
+            var script = $"function (command) {{ return {{ own: ({own.SignIn(site)!.Script})({{ do: 'look' }}), core: ({core})(command), planning: ({(site == SessionSite.SimBrief ? SimBriefPlugged.Script : "function () { return null; }")})(command) }}; }}";
             var files = Directory.GetFiles(Path.Combine(fixtures, folder), "*.html").Select(f => Path.GetFileNameWithoutExtension(f)!).Concat(More.Keys).ToList();
             foreach (var file in files)
             {
@@ -520,6 +521,9 @@ public sealed class SignInLookTests : IDisposable
                 var said = JsonNode.Parse(answer.Json)!;
                 foreach (var (name, value) in said["own"]!.AsObject())
                     Assert.True(JsonNode.DeepEquals(value, said["core"]![name]), $"{folder}/{file}: {name} is {value?.ToJsonString()} and was {said["core"]![name]?.ToJsonString()}");
+                // The whole look of the planning page, its fields among it (K21).
+                if (site == SessionSite.SimBrief)
+                    Assert.True(JsonNode.DeepEquals(said["planning"], said["core"]), $"{folder}/{file}: {said["planning"]?.ToJsonString()} and was {said["core"]?.ToJsonString()}");
                 window.Close();
             }
         }

@@ -1119,6 +1119,7 @@ waits
 wallpaper
 wallpapers
 want
+wanted
 warning
 warnings
 was

@@ -16,11 +16,11 @@ public sealed partial class FlightSession
     /// </summary>
     public bool WindowWanted(string id) =>
         _flight is { Status: FlightStatus.Open } flight && flight.Id == id && !_rowsUnread && _plan is { } plan && plan.FlightId == id
-        && plan.StateOf(AskId.MakePlan) == "open" && !Tools.Airline(plan.Start.Scenario) && Settings.SimBriefInWindow && Settings.SimBrief is not null;
+        && plan.StateOf(AskId.MakePlan) == "open" && !Tools.Airline(plan.Start.Scenario) && _planner.Making is { InWindow: true } && Settings.SimBriefInWindow && Settings.SimBrief is not null;
 
     /// <summary>
-    /// An open flight whose plan is still to come from the pilot's browser: generated in SimBrief, or made by vAMSYS with the
-    /// booking the pilot makes there.
+    /// An open flight whose plan is still to come from the pilot's browser: generated at the planner, or made by the airline with
+    /// the booking the pilot makes there.
     /// </summary>
     public bool PlanInBrowser(string id) =>
         _flight is { Status: FlightStatus.Open } flight && flight.Id == id && _plan is { } plan && plan.FlightId == id
@@ -29,11 +29,10 @@ public sealed partial class FlightSession
     /// <summary>The job for the window; null when the pilot chose their browser, the plan is the airline's or none is wanted.</summary>
     public PlanJob? PlanJobFor(string id, IPlanJobTold told)
     {
-        if (!WindowWanted(id) || _plan is not { } plan || _flight is not { } flight) return null;
-        var values = ValuesOf(flight);
+        if (!WindowWanted(id) || _plan is not { } plan || _flight is not { } flight || _planner.Making is not { } making) return null;
         plan.PageOpened();
-        var airframe = _flight?.State.Pick?.Airframe;
-        return new(id, SimBriefAddress.Prefill(values, plan.StaticId, airframe), SimBriefAddress.Sent(values, plan.StaticId, airframe), plan.Pressed, told, Settings.MakePlan);
+        var sent = making.Sent(ValuesOf(flight), plan.StaticId, flight.State.Pick?.Airframe);
+        return new(id, making.AddressOf(sent), sent, plan.Pressed, told, Settings.MakePlan) { On = making };
     }
 
     /// <summary>

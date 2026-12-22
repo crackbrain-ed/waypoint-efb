@@ -273,7 +273,6 @@ public sealed class PlanRaceTests : IDisposable
     {
         public PlanJob? Job;
         public int Makes, Stops;
-        public Uri Page(FlightValues values, string staticId, string? airframe) => SimBriefAddress.Prefill(values, staticId, airframe);
         public void Make(PlanJob job) => (Job, Makes) = (job, Makes + 1);
         public void Stop() => Stops++;
     }

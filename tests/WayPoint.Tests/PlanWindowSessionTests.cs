@@ -16,6 +16,7 @@ public sealed class PlanMakingSessionTests : IDisposable
     {
         public void Step(MakingStep step) { }
         public Task<bool> MayPressAsync() => Task.FromResult(false);
+        public bool SwitchedOn => false;
         public void BriefingSeen() { }
         public void NoWindow() { }
     }

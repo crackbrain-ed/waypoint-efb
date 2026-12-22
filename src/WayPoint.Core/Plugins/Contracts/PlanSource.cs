@@ -5,6 +5,7 @@ namespace WayPoint.Core.Plugins.Contracts;
 /// <summary>What a plan source says of itself once.</summary>
 public sealed record PlanSourceFacts
 {
+    /// <summary>A link or a page is declared with <see cref="PluginManifest.Planning"/>; without it the pilot makes the plan there alone.</summary>
     public DoneBy Making { get; init; } = DoneBy.None;
 
     /// <summary>
@@ -116,8 +117,10 @@ public interface IPlanSource : IRole, IReadsKeptPlans
     Task<Answer<ImmutableList<PlanAirframe>>> AirframesAsync(CancellationToken ct) => Answer.NoneAsync<ImmutableList<PlanAirframe>>();
 }
 
-/// <summary><c>action.makePlan</c>, by the plan source.</summary>
+/// <summary><c>action.makePlan</c>, by a plan source whose <see cref="PlanSourceFacts.Making"/> is <see cref="DoneBy.Page"/>.</summary>
 public interface IMakesPlans : IAct
 {
-    Task<Answer<ActState>> MakeAsync(PlanningHandOver flight, CancellationToken ct);
+    /// <summary>Presses the button that makes the plan, on a page that holds the flight. The core allowed this one press and calls it once.</summary>
+    /// <returns>Done when the page said that it was pressed. Whether there is a plan, only what the site shows after it tells.</returns>
+    Task<Answer<ActState>> MakeAsync(PlanningHandOver flight, IOpenForm form, CancellationToken ct);
 }

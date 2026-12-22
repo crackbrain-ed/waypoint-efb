@@ -2,6 +2,8 @@ using System.Text.Json;
 using WayPoint.Core.Outside;
 using WayPoint.Core.Pages;
 using WayPoint.Core.Plans;
+using WayPoint.Core.Plugins.Contracts;
+using WayPoint.Tests.Plugins;
 
 namespace WayPoint.Tests;
 
@@ -184,6 +186,7 @@ public class PlanWindowTests
         public bool May = true;
         public Action? Asking;
 
+        public bool SwitchedOn { get; set; } = true;
         public void Step(MakingStep step) { lock (Steps) Steps.Add(step.At); }
         public Task<bool> MayPressAsync()
         {
@@ -196,7 +199,7 @@ public class PlanWindowTests
         public void UseBrowser() => Browsers++;
     }
 
-    private static readonly Uri Address = new("https://dispatch.simbrief.com/options/custom?orig=XEXA&static_id=wp-1");
+    private static readonly Uri Address = new("https://dispatch.simbrief.com/options/custom?orig=XEXA&dest=XEXB&static_id=wp-1");
     private static readonly Uri Briefing = new("https://dispatch.simbrief.com/briefing/latest");
 
     private readonly ScriptedPages _pages = new();
@@ -205,10 +208,10 @@ public class PlanWindowTests
     private readonly List<string> _log = [];
     private readonly PlanWindow _window;
 
-    public PlanWindowTests() => _window = new(_pages, _clock, () => PlanSite.SimBrief, _log.Add);
+    public PlanWindowTests() => _window = new(_pages, _clock, SimBriefPlugged.Place, _log.Add);
 
     private PlanJob Job(string flight = "f1", bool pressed = false, bool presses = true) =>
-        new(flight, Address, [new("orig", "From", "XEXA"), new("static_id", "wayPoint's plan id", "wp-1")], pressed, _told, presses);
+        new(flight, Address, [new("orig", "From", "XEXA", PlanningValue.From), new("dest", "To", "XEXB", PlanningValue.To), new("static_id", "wayPoint's plan id", "wp-1", PlanningValue.Tag)], pressed, _told, presses) { On = SimBriefPlugged.Making };
 
     private async Task Pass(double seconds)
     {

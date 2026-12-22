@@ -1,6 +1,5 @@
 using WayPoint.Core.Booking;
 using WayPoint.Core.Network;
-using WayPoint.Core.Plans;
 using WayPoint.Core.Plugins;
 using WayPoint.Core.Plugins.Contracts;
 
@@ -17,6 +16,9 @@ public static class PcLinks
     /// <summary>An event's page, by the event's id.</summary>
     public const string VatsimEvent = "vatsim-event", AirlineEvent = "airline-event";
 
+    /// <summary>Where the pilot finds the id the planner knows them by: the account page there. Its plugin declares the same host for its pages.</summary>
+    private const string PlannerHost = "dispatch.simbrief.com";
+
     private const string Repo = "https://github.com/crackbrain-ed/waypoint-efb";
 
     /// <summary>The same addresses as today's page has as links.</summary>
@@ -30,7 +32,7 @@ public static class PcLinks
         ["about-tracon"] = "https://github.com/vatsimnetwork/simaware-tracon-project",
         ["about-cc"] = "https://creativecommons.org/licenses/by-sa/4.0/",
         ["help-vatsim"] = "https://" + FilingAddress.Host,
-        ["help-simbrief"] = SimBriefAddress.Account.AbsoluteUri,
+        ["help-simbrief"] = "https://" + PlannerHost + "/account",
         ["help-vamsys"] = "https://" + BookingAddress.SignInHost + "/select",
         ["help-vpilot"] = "https://vpilot.rosscarlson.dev",
         // The empty form: what the pilot typed stays in the page, as no text may come with a name.
@@ -39,7 +41,7 @@ public static class PcLinks
     };
 
     private static readonly string[] FixedHosts =
-        ["github.com", "crackbrain-ed.github.io", "creativecommons.org", FilingAddress.Host, SimBriefAddress.Account.Host,
+        ["github.com", "crackbrain-ed.github.io", "creativecommons.org", FilingAddress.Host, PlannerHost,
             BookingAddress.SignInHost, "vpilot.rosscarlson.dev"];
 
     /// <summary>The fixed pages, and one for each plugin with a key of the pilot's: where the key is found, which is the first host it declares for its links.</summary>

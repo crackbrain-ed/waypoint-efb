@@ -65,6 +65,7 @@ public sealed class WindowPressTakenBackTests
 
     private sealed class HeldPlan(IPlanJobTold inner, HeldYes yes) : IPlanJobTold
     {
+        public bool SwitchedOn => inner.SwitchedOn;
         public void Step(MakingStep step) => inner.Step(step);
         public Task<bool> MayPressAsync() => yes.Hold(inner.MayPressAsync());
         public void BriefingSeen() => inner.BriefingSeen();

@@ -25,7 +25,7 @@ public sealed partial class SessionWorker
         if (session.PlanJobFor(id, told) is not { } job) return false;
         told.Address = job.Address;
         _job = id;
-        // An open window keeps what it said: Open SimBrief only brings it to the front.
+        // An open window keeps what it said: another press only brings it to the front.
         if (!session.WindowUp(id)) session.Making(id, new(job.Pressed ? MakingAt.Pressed : job.Presses ? MakingAt.Working : MakingAt.Yours));
         // One window per site: the check's or the sign-in's goes, and the step looks itself.
         _plans?.Sessions?.Stop(SignInSites.Plan);
@@ -99,6 +99,8 @@ public sealed partial class SessionWorker
         public Uri? Address;
 
         public void Step(MakingStep step) => worker.Post(s => s.Making(id, step));
+
+        public bool SwitchedOn => worker._plans?.Setup.Settings.MakePlan == true;
 
         public async Task<bool> MayPressAsync()
         {

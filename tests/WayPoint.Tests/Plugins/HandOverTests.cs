@@ -8,7 +8,7 @@ public sealed class HandOverTests
 {
     private static readonly (Type Record, string[] Fields)[] HandOvers =
     [
-        (typeof(PlanningHandOver), ["From", "To", "AircraftType", "Registration", "Airframe", "Callsign", "AirlineCode", "FlightNumber", "DepartsAt", "Tag"]),
+        (typeof(PlanningHandOver), ["From", "To", "AircraftType", "Registration", "Airframe", "Callsign", "AirlineCode", "FlightNumber", "DepartsHour", "DepartsMinute", "Tag"]),
         (typeof(FilingHandOver), ["Callsign", "From", "To", "Alternate", "AircraftType", "Level", "Route", "Remarks", "DepartsAt", "Enroute", "Endurance", "PersonsOnBoard", "Link"]),
         (typeof(BookingHandOver), ["From", "To", "Registration", "Callsign", "DepartsAt", "Network"]),
         (typeof(SendingHandOver), ["Booking", "NetworkKey"]),

@@ -1,12 +1,8 @@
-using WayPoint.Core.Session;
-
 namespace WayPoint.Core.Plans;
 
 /// <summary>Where the flight's values go when a plan is to be made with them.</summary>
 public interface IPlanHandOver
 {
-    Uri Page(FlightValues values, string staticId, string? airframe = null);
-
     /// <summary>Makes the plan in a window of wayPoint's own. Returns at once.</summary>
     void Make(PlanJob job) => job.Told.NoWindow();
 
@@ -24,8 +20,12 @@ public interface IPlanHandOver
 }
 
 /// <param name="Pressed">The one press of this Start is used already.</param>
-/// <param name="Presses">wayPoint presses Generate Flight itself; without it the pilot does, and wayPoint only watches the page.</param>
-public sealed record PlanJob(string FlightId, Uri Address, IReadOnlyList<PlanField> Fields, bool Pressed, IPlanJobTold Told, bool Presses = true);
+/// <param name="Presses">wayPoint makes the press itself; without it the pilot does, and wayPoint only watches the page.</param>
+public sealed record PlanJob(string FlightId, Uri Address, IReadOnlyList<PlanField> Fields, bool Pressed, IPlanJobTold Told, bool Presses = true)
+{
+    /// <summary>The flight's planner, whose page it is.</summary>
+    public required PlanMaking On { get; init; }
+}
 
 /// <summary>What a job tells its flight. Every call returns at once.</summary>
 public interface IPlanJobTold
@@ -33,6 +33,8 @@ public interface IPlanJobTold
     void Step(MakingStep step);
     /// <summary>True only after the press is in the file.</summary>
     Task<bool> MayPressAsync();
+    /// <summary>The pilot's switch, as it is now: asked again when the press goes to the plugin and to the page.</summary>
+    bool SwitchedOn { get; }
     void BriefingSeen();
     void NoWindow();
     /// <summary>The pilot chose their own browser in the window's notice.</summary>
@@ -53,8 +55,5 @@ public sealed record MakingStep(MakingAt At, string? Label = null, string? Sent 
     public bool Waits => At is MakingAt.SignedOut or MakingAt.RobotCheck or MakingAt.Yours;
 }
 
-/// <summary>SimBrief's planning page, with the values in its address.</summary>
-public sealed class PrefilledPage : IPlanHandOver
-{
-    public Uri Page(FlightValues values, string staticId, string? airframe = null) => SimBriefAddress.Prefill(values, staticId, airframe);
-}
+/// <summary>No window of wayPoint's own: the page opens in the pilot's browser.</summary>
+public sealed class NoPlanWindow : IPlanHandOver;

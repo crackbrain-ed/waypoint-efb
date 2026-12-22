@@ -441,11 +441,11 @@ public sealed class WebViewPageHostTests : IDisposable
             """;
         await using var pages = await LocalPages.Start(_ => html);
         using var host = Host_();
-        var both = "function (command) { return command.js ? eval(command.js) : (" + PlanPageScript.Source + ")(command); }";
+        var both = "function (command) { return command.js ? eval(command.js) : (" + Plugins.SimBriefPlugged.Script + ")(command); }";
         var window = Open(host, pages, script: both);
         PageAnswer? answer = null;
         for (var i = 0; i < 200 && (answer = await window.AskAsync(PlanPageScript.Look(["orig"]), false))?.Json is null; i++) await Task.Delay(50);
-        var look = PlanPageScript.Parse(answer!.Json!)!;
+        var look = Plugins.SimBriefPlugged.Read(answer!.Json!)!;
         Assert.Equal((1, "XEXA", false), (look.Buttons, look.Fields["orig"], look.SignIn));
 
         var wrong = await window.AskAsync(PlanPageScript.Press(new Dictionary<string, string> { ["orig"] = "XZZZ" }, look.Origin), true);
