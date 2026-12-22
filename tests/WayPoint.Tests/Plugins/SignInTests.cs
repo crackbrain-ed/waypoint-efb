@@ -195,8 +195,8 @@ public sealed class SignInTests
     {
         var plugins = typeof(BuiltIn).Assembly;
         var files = plugins.GetManifestResourceNames().Where(f => f.EndsWith(".js", StringComparison.Ordinal)).Order(StringComparer.Ordinal).ToList();
-        Assert.Equal(["WayPoint.Plugins.SimBrief.planning.js", "WayPoint.Plugins.SimBrief.signIn.js", "WayPoint.Plugins.Vamsys.events.js", "WayPoint.Plugins.Vamsys.list.js", "WayPoint.Plugins.Vamsys.signIn.js", "WayPoint.Plugins.Vatsim.filing.js", "WayPoint.Plugins.Vatsim.signIn.js"], files);
-        // The planning page's, the lists' and the filing form's own presses have their tests: PlanningPluginTests, AirlinePagesTests, and one below.
+        Assert.Equal(["WayPoint.Plugins.SimBrief.planning.js", "WayPoint.Plugins.SimBrief.signIn.js", "WayPoint.Plugins.Vamsys.booking.js", "WayPoint.Plugins.Vamsys.events.js", "WayPoint.Plugins.Vamsys.jumpseat.js", "WayPoint.Plugins.Vamsys.list.js", "WayPoint.Plugins.Vamsys.signIn.js", "WayPoint.Plugins.Vamsys.switch.js", "WayPoint.Plugins.Vatsim.filing.js", "WayPoint.Plugins.Vatsim.signIn.js"], files);
+        // The planning page's, the lists' and the filing form's own presses have their tests: PlanningPluginTests, AirlinePagesTests, AirlinePressScriptTests, and one below.
         foreach (var (site, file) in new[] { SessionSite.SimBrief, SessionSite.Vamsys, SessionSite.Vatsim }.Zip(files.Where(f => f.EndsWith(".signIn.js", StringComparison.Ordinal))))
         {
             using var text = new StreamReader(plugins.GetManifestResourceStream(file)!);

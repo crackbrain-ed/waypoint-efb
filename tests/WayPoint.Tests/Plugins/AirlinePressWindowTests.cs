@@ -76,17 +76,22 @@ public sealed class AirlinePressWindowTests : IDisposable
         new { @do = what, from = "XEXA", to = "XEXB", reg = "X-EXMP", value, seen, pilot };
     private static object JumpseatLook => new { @do = "look", icao = "XEXA", pilot = "EXA0000" };
     private static object JumpseatAct(string what) => new { @do = what, icao = "XEXA", from = "XEXC", pilot = "EXA0000" };
-    private static object Pick => new { @do = "pick", id = "902", name = "Sample Air", prefix = "EXB" };
+    private static object Pick => new { @do = "pick", id = "902", name = "Sample Air", prefix = "XEXB" };
+
+    /// <summary>How long after a step the invented site shows what it brought.</summary>
+    private static int Follows(string step) => step is "search" or "open" ? 1000 : step is "box" ? 500 : 60;
 
     /// <summary>All the steps of one window by one of the two scripts, each with what it said, and what the page heard of them.</summary>
-    private static async Task<List<string>> Steps(Shown page, Uri at, string which, string who, string? pilot, int wait)
+    private static async Task<List<string>> Steps(Shown page, Uri at, string which, string who, string? pilot, bool lives)
     {
         List<string> all = [];
         await page.Go(at);
         async Task Do(string name, object command, bool hold = false)
         {
-            all.Add($"{name}: {(await page.Ask(who, command, hold))?.ToJsonString()}");
-            await Task.Delay(wait);
+            var said = await page.Ask(who, command, hold);
+            all.Add($"{name}: {said?.ToJsonString()}");
+            // The invented site shows what follows a while after a step.
+            if (lives && !hold && said?["done"]?.GetValue<bool>() == true) await Task.Delay(Follows(name));
         }
         JsonNode? Bare(JsonNode? look)
         {
@@ -101,7 +106,8 @@ public sealed class AirlinePressWindowTests : IDisposable
                 await Do("network", BookingAct("network", "Offline"));
                 await Do("network", BookingAct("network", "Offline"));
                 await Do("another network", BookingAct("network", "Other"));
-                await Do("time", BookingAct("time", "11:00"));
+                await Do("a time without its day", BookingAct("time", "11:00"));
+                await Do("time", BookingAct("time", "2026-12-22T11:00"));
                 var form = await page.Ask(who, BookingLook);
                 await Do("press after a change", BookingAct("press", null, JsonNode.Parse("""{"from":"XEXA","to":"XEXD","aircraft":"X-EXMP","callsign":null,"time":"11:00","network":"Offline","timeKind":"time","zones":["UTC"]}"""), pilot), hold: true);
                 await Do("press at another airline", BookingAct("press", null, form?.DeepClone(), "EXC0009"), hold: true);
@@ -115,7 +121,7 @@ public sealed class AirlinePressWindowTests : IDisposable
                 await Do("unknown", JumpseatAct("cancel"), hold: true);
                 break;
             default:
-                await Do("pick of another name", new { @do = "pick", id = "902", name = "Example Air", prefix = "EXB" }, hold: true);
+                await Do("pick of another name", new { @do = "pick", id = "902", name = "Example Air", prefix = "XEXB" }, hold: true);
                 await Do("pick", Pick, hold: true);
                 break;
         }
@@ -136,10 +142,9 @@ public sealed class AirlinePressWindowTests : IDisposable
             foreach (var which in new[] { "booking", "jumpseat", "switch" })
             {
                 // The pages of the invented site answer after a while; each window's steps there on its own pages, and on every page in one of them.
-                if (lives && where != "ok" && (which == "switch" ? path != Paths[3] : which == "jumpseat" ? path != Paths[0] : path == Paths[3])) continue;
-                var wait = lives ? 100 : 1;
-                var own = await Steps(page, new(origin, path), which, which, "EXA0000", wait);
-                var was = await Steps(page, new(origin, path), which, which + "Was", "EXA0000", wait);
+                if (lives && where != "ok" && (which == "switch" ? path != Paths[3] : which == "jumpseat" ? path != Paths[0] : path != Paths[0] && path != Paths[1])) continue;
+                var own = await Steps(page, new(origin, path), which, which, "EXA0000", lives);
+                var was = await Steps(page, new(origin, path), which, which + "Was", "EXA0000", lives);
                 Assert.True(own.SequenceEqual(was), $"{where} at {path}, {which}:\n{string.Join('\n', own)}\nand was\n{string.Join('\n', was)}");
                 foreach (var step in own.Where(s => s.Contains("\"done\":true"))) done.Add($"{which} {step.Split(':')[0]}");
                 Assert.DoesNotContain(own, s => (s.StartsWith("unknown") || s.StartsWith("another") || s.StartsWith("press after") || s.StartsWith("press at") || s.StartsWith("pick of")) && s.Contains("\"done\":true"));
@@ -201,10 +206,10 @@ public sealed class AirlinePressWindowTests : IDisposable
             JsonNode? form = null;
             if (right == "booking")
             {
-                foreach (var (act, value) in new[] { ("search", null), ("aircraft", null), ("network", "Offline"), ("network", "Offline"), ("time", (string?)"11:00") })
+                foreach (var (act, value) in new[] { ("search", null), ("aircraft", null), ("network", "Offline"), ("network", "Offline"), ("time", (string?)"2026-12-22T11:00") })
                 {
                     await page.Ask("booking", BookingAct(act, value));
-                    await Task.Delay(300);
+                    await Task.Delay(Follows(act));
                 }
                 form = await page.Ask("booking", BookingLook);
             }
@@ -212,7 +217,7 @@ public sealed class AirlinePressWindowTests : IDisposable
                 foreach (var act in new[] { "box", "open", "search", "choose" })
                 {
                     await page.Ask("jumpseat", JumpseatAct(act));
-                    await Task.Delay(400);
+                    await Task.Delay(Follows(act));
                 }
             var presses = new Dictionary<string, object> { ["booking"] = BookingAct("press", null, form, "EXA0000"), ["jumpseat"] = JumpseatAct("press"), ["switch"] = Pick };
             var before = await page.Did();
@@ -221,11 +226,11 @@ public sealed class AirlinePressWindowTests : IDisposable
                 {
                     if (script == right && command == right) continue;
                     var said = await page.Ask(script, press, hold: true);
-                    Assert.False(said?["done"]?.GetValue<bool>() == true, $"{script} did the {command}'s press on the {right}'s page");
+                    Assert.False(said?["done"]?.GetValue<bool>() == true, $"never done: {script} did the {command}'s press on the {right}'s page");
                 }
             Assert.Equal(before, await page.Did());
             // The page was ready for its own.
-            Assert.True((await page.Ask(right, presses[right], hold: true))?["done"]?.GetValue<bool>(), right);
+            Assert.True((await page.Ask(right, presses[right], hold: true))?["done"]?.GetValue<bool>(), $"never done: {right}: {form?.ToJsonString()}");
             Assert.NotEqual(before, await page.Did());
             Assert.Equal((0, 0), (site.Created, site.Jumpseats));
             window.Close();
