@@ -139,7 +139,7 @@ for (const [name, set] of [["dark", dark], ["light", lightA]]) {
 // Motion (round 16): one-shots 150 to 400 ms; a loop (breathe, arc, shimmer, working turn) never faster than 1.2 s.
 const ms = (tok) => { const v = (dark[tok] ?? prim[tok] ?? root[tok])?.match(/^var\((--[\w-]+)\)$/)?.[1]; return v ? ms(v) : parseFloat((prim[tok] ?? root[tok]) ?? "NaN"); };
 const loops = ["--motion-breathe", "--motion-arc-turn", "--motion-shimmer", "--motion-working-turn"];
-const oneShots = ["--motion-tick-draw", "--motion-line-fill", "--motion-shake", "--motion-print", "--motion-tear", "--motion-tick-in", "--motion-bar-slide"];
+const oneShots = ["--motion-tick-draw", "--motion-line-fill", "--motion-shake", "--motion-print", "--motion-tear", "--motion-tick-in", "--motion-bar-slide", "--motion-flip"];
 let motionFails = 0;
 for (const t of loops) if (!(ms(t) >= 1200)) { motionFails++; console.error(`FAIL ${t} is a loop of ${ms(t)} ms, faster than 1200 ms`); }
 for (const t of oneShots) if (!(ms(t) >= 150 && ms(t) <= 400)) { motionFails++; console.error(`FAIL ${t} is a one-shot of ${ms(t)} ms, outside 150 to 400 ms`); }

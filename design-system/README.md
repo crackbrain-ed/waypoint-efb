@@ -27,7 +27,7 @@ Mentions of product-spec, integrations, owner statements and work orders point t
 | `gallery-states.css` | Written by the tool above. Gallery only; no screen loads it. |
 | `screens/11-debrief.html` | The debrief (C8): header and times strip, the two scores with their parts, coaching notes, touchdown card, approach ribbon, the flown profile over the plan, fuel by phase (wayPoint doesn't read fuel yet), Done. Drawn as five stacked viewports, then the first flight ever, a go-around with a firm landing in a gusty crosswind, and the tablet. |
 | `screens/12-insights.html` | Insights (E1 to E6): Home, You, Aircraft, Airports and routes, Your evenings, Logbook, and the states after one flight, before the first flight and seeded from VATSIM history. |
-| `screens/17-flight.html` | The flight screen of 1.0.9, 40 frames: the band of six gates with the open leg, the boarding pass until off blocks, the instruments, the weather card, the ask card, the menus, Dispatch's five steps; 34 to 38 the off-block time in its tones (1.0.12); 39 the real flight line; 40 the weather box in full (1.0.11). Takes the place of the strip, the bar and the now band of 04 and 05. |
+| `screens/17-flight.html` | The flight screen of 1.0.9, 49 frames: the band of six gates with the open leg, the boarding pass until off blocks, the instruments, the weather card, the ask card, the menus, Dispatch's five steps; 34 to 38 the off-block time in its tones (1.0.12); 39 the real flight line; 40 the weather box in full (1.0.11); 41 to 45 flaps, autopilot and Mach, 2, 3 and 46 to 49 the loading in numbers (1.0.12). Takes the place of the strip, the bar and the now band of 04 and 05. |
 | `screens/18-insights.html` | Insights of 1.0.9: the home page and "Approach, in depth". Takes the place of the home frames of 12. |
 | `screens/13-fly.html` to `screens/16-settings.html` | Round 12, the new organisation: Fly (redrawn in 1.0.2, 17 frames), Flows (4), Logbook (4), Settings (7). `screens/13-organisation/` holds the owner's target pictures they are checked against. |
 | `archive/` | Superseded: the round 1 explorations, the round 2 review, the old first-run wizard notes. Kept for the record; nothing there is current. |
@@ -396,6 +396,11 @@ Settings in a column (app commit a114e74). Gallery: Tabs, "Side tabs" and "Setti
 - **Settings layout** (`div.wp-settings`): `nav.wp-settings__nav` (sticky) on the left, 180 to 220 px; `div.wp-settings__panel` on the right starts with `div.wp-settings__head` (`h2.wp-settings__title`, the page name, and `p.wp-settings__sub`, one line on what it holds), then the page's cards. Below 760 px the column becomes a scrolling row and the rule before the apart item turns upright.
 - **The pages, in setup order**: Appearance (was Look), Window, Notifications, Phone and tablet (the tablet and the PIN together), then Reset apart (was General; the Reset wayPoint card). The place line is "Appearance, window, notifications, phone and reset." Words in content-guide `set.bar`, `set.page` and `set.reset`.
 - **Gallery catch-up**: the whole events panel (`section.wp-events`, drawn in place) joins the badges and items of step 6m. Airport suggestions, "Where do I find it?", the sign-in refused in a window and the Reset sheet were already in "Airports, help and reset (round 17)".
+
+## Added in 1.0.12: the loading in numbers that flip
+
+- **Services at the stand** (`17-flight.html` frames 1 to 3 and 46 to 49, gallery "Loading in flipping numbers"): `g.ol-sv` a service, always Fuel, Cargo, Passengers: name, then `div.ol-count` or the state's word, over a bar of the whole width. A count fills the bar; at work without a count a short bar moves, and an old reading leaves the track empty; done is the full bar and the check; not known is the dotted line.
+- **The number** (`b.ol-flip` > `span.ol-flip__place`): a digit that changed holds `.ol-flip__was` and `.ol-flip__now` and flips once in `--motion-flip` (300 ms). The other digits stand, nothing repeats, no script keeps time. Reduced motion and an old reading (`data-faint`): the number just changes.
 
 ## Added in 1.0.12: off-block time in a gentle colour
 
