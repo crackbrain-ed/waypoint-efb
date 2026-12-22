@@ -226,6 +226,12 @@ test('the flight page draws the parts of screen 17, and nothing else of its own'
     for (const c of classes(figures.app)) drawn.add(c);
     figures.unmount();
   }
+  // The recorded loading counts; one GSX gives no numbers for has the moving bar.
+  const uncounted = load('plan-loading');
+  Object.assign(uncounted.flight!.loading!, { fuelNowKg: null, cargoPercent: null, boarded: null });
+  const moving = render(uncounted);
+  for (const c of classes(moving.app)) drawn.add(c);
+  moving.unmount();
   const designed = classes(frame('17 f1').ownerDocument);
   // What opens on a press (a folded gate, "Dispatched"), the figures in the brief's place and "Read the plan again" have no frame.
   const own = ['ol-gate', 'ol-gate--next', 'ol-gate__told', 'ol-pass__steps', 'ol-swap', 'ol-tk__again'];

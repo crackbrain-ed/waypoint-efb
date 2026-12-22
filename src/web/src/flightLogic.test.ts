@@ -132,11 +132,38 @@ test('the descent says how far from the plan the aircraft is', () => {
 
 test('services only as GSX says them: a bar where it counts, none without it', () => {
   const s = load('plan-loading');
-  const [fuel, boarding] = services(s);
-  assert.deepEqual([fuel.word, fuel.share, boarding.word], ['Refuelling', null, '10 of 120']);
+  const [fuel, cargo, passengers] = services(s);
+  assert.deepEqual([fuel, cargo, passengers].map((l) => [l.name, l.word, l.count]), [
+    ['Fuel', 'Refuelling', { now: '5,350', unit: 'kg', plan: '6,500' }], ['Cargo', 'Loading', { now: '40', unit: '%', plan: null }],
+    ['Passengers', 'Boarding', { now: '10', unit: null, plan: '120' }]]);
+  assert.deepEqual([fuel.share, cargo.share, passengers.share], [s.flight!.loading!.fuelNowKg! / 6500, 0.4, 10 / 120]);
+  Object.assign(s.flight!.loading!, { fuelNowKg: null, cargoPercent: null, boarded: null });
+  assert.deepEqual(services(s).map((l) => [l.word, l.count, l.share]), [['Refuelling', null, null], ['Loading', null, null], ['Boarding', null, null]]);
+  // More than planned is shown as it is, the bar is full; without a plan the number stands alone, a part of nothing.
+  Object.assign(s.flight!.loading!, { fuelNowKg: 7000, boarded: 12, paxPlanned: null });
+  assert.deepEqual(services(s).map((l) => [l.spoken, l.share]), [['Fuel: 7,000 of the 6,500 kg on the plan.', 1], ['Cargo: Loading.', null], ['Passengers: 12.', null]]);
   assert.equal(openLeg(s, false).title, 'Loading at the stand');
   s.flight!.loading = null;
   assert.deepEqual(services(s), []);
+});
+
+test('the fuel never says more than is loaded, and its bar is full only once the plan is reached', () => {
+  const s = load('plan-loading');
+  const fuel = (now: number, plan: number) => { Object.assign(s.flight!.loading!, { fuelNowKg: now, fuelPlanKg: plan }); const [f] = services(s); return [f.count!.now, f.share === 1]; };
+  assert.deepEqual([fuel(6499, 6500), fuel(6500, 6500), fuel(6509, 6500), fuel(6519, 6500)], [['6,490', false], ['6,500', true], ['6,500', true], ['6,510', true]]);
+  assert.deepEqual([fuel(6494, 6495), fuel(6495, 6495), fuel(6499, 6495)], [['6,490', false], ['6,495', true], ['6,495', true]]);
+});
+
+test('the cargo goes with the boarding, and is done only when a percent was read', () => {
+  const s = load('plan-loading');
+  const loading = s.flight!.loading!;
+  const cargo = () => services(s).find((l) => l.id === 'cargo')!.word;
+  Object.assign(loading, { boarding: { state: 'done', words: 'Boarding done in GSX' }, cargoPercent: null });
+  assert.equal(cargo(), 'Not known');
+  loading.cargoPercent = 100;
+  assert.equal(cargo(), 'Done');
+  Object.assign(loading, { boarding: { state: 'unavailable', words: 'Bypassed in GSX' }, cargoPercent: null });
+  assert.equal(cargo(), 'Skipped');
 });
 
 test('a flight that stopped keeps its stage and says when; no aircraft is an empty stand', () => {

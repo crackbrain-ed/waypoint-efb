@@ -444,6 +444,8 @@
     --motion-print: var(--p-duration-400);
     --motion-tear: var(--p-duration-400);
     --motion-shimmer: var(--p-duration-1600);
+    /* A digit that changed flips over once (1.0.12), as on a departure board */
+    --motion-flip: var(--p-duration-300);
     --ease-linear: var(--p-ease-linear);
 
     /* Layers */
@@ -510,6 +512,7 @@
       --motion-print: var(--p-duration-0);
       --motion-tear: var(--p-duration-0);
       --motion-shimmer: var(--p-duration-0);
+      --motion-flip: var(--p-duration-0);
     }
   }
 
@@ -529,6 +532,7 @@
       --motion-print: var(--p-duration-0);
       --motion-tear: var(--p-duration-0);
       --motion-shimmer: var(--p-duration-0);
+      --motion-flip: var(--p-duration-0);
   }
 
   /* ================================================================
