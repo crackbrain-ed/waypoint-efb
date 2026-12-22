@@ -656,6 +656,8 @@ public sealed class WiringTests : IDisposable
         Only(@"GetFaviconAsync|ExtractAssociatedIcon|ExtractIconEx|SHGetFileInfo|IIconReader|IconService");
         Only(@"OpenFileDialog", "WindowsAppPicker.cs");
         Only(@"FolderBrowserDialog", "TabletService.cs");
+        // The wish and the folder count on the PC they were made on: nobody reads them past that.
+        Assert.DoesNotContain(Sources(), s => System.Text.RegularExpressions.Regex.IsMatch(s.Text, @"Settings\.(SimTablet|CommunityFolder)\b"));
         Assert.DoesNotMatch(@"File\.(Write|Append|Create|Delete|Move|Copy)|FileMode\.(Create|Append|Truncate|OpenOrCreate)|FileAccess\.(Write|ReadWrite)|Directory\.(Create|Delete|Move)",
             Sources().Single(f => f.Name == "WindowsAppSources.cs").Text);
         // vPilot's API is named in the one file of the plugin that uses it, and only the plugin's project references it.

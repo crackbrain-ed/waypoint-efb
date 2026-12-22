@@ -135,7 +135,7 @@ internal static class Program
                 ? BackupService.OpenInExplorer : _ => log.Write("Would open the folder of the backups.");
             var backups = new BackupService(new StoreBackup(options.Database, TimeProvider.System, log: log.Write), worker, hub, setup, openFolder, log.Write);
             worker.Backups = backups;
-            var tabletParts = services.Tablet(() => setup.Settings.CommunityFolder);
+            var tabletParts = services.Tablet(() => setup.CommunityFolder);
             var tablet = new TabletService(tabletParts, setup, log.Write);
             // After the worker: its constructor publishes the first snapshot, which the ask count reads.
             var pin = new PinLock(new FilePinStore(options.DataFolder, new DpapiProtector(), log.Write), TimeProvider.System,

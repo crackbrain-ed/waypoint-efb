@@ -113,7 +113,7 @@ public sealed class TabletService(TabletParts parts, SetupService setup, Action<
     /// there later is not taken out.</summary>
     private async Task Follow()
     {
-        if (setup.Settings.SimTablet is not { } on) return;
+        if (setup.SimTablet is not { } on) return;
         var status = parts.Package.Apply(on);
         var ended = !on && status.State is not (TabletState.Waits or TabletState.Failed);
         if (ended) await setup.SimTabletAsync(null);
@@ -122,7 +122,7 @@ public sealed class TabletService(TabletParts parts, SetupService setup, Action<
 
     public TabletView View()
     {
-        var (wish, status) = (setup.Settings.SimTablet, _status ?? parts.Package.Look());
+        var (wish, status) = (setup.SimTablet, _status ?? parts.Package.Look());
         var state = status.State switch
         {
             TabletState.Waits when wish != true => "removes",
