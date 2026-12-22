@@ -280,7 +280,7 @@ public static partial class ManifestCheck
         // Each press keeps to a limit of its own.
         && (a.Books is null || a.Books.Site != a.Jumpseats?.Site)
         // And has a script of its own, so that no window can do what another is for.
-        && !Twice([a.Script, a.Books?.Script, a.Jumpseats?.Script, a.SwitchScript])
+        && new[] { a.Script, a.EventsScript }.All(reads => !Twice([reads, a.Books?.Script, a.Jumpseats?.Script, a.SwitchScript]))
         && (a.SwitchScript is null || (a.Choice is not null && IsScript(a.SwitchScript) && manifest.Capabilities.Contains(Capability.SwitchAirline)));
 
     private static bool IsBooks(PluginBooks b, PluginAirline a, PluginManifest manifest) => manifest.Capabilities.Contains(Capability.Book) && a.Booking is not null

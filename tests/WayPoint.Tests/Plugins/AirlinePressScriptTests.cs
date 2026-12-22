@@ -103,6 +103,7 @@ public sealed class AirlinePressScriptTests
             ("one script for booking and jumpseat", With(air with { Jumpseats = air.Jumpseats! with { Script = books.Script } })),
             ("one script for booking and switch", With(air with { SwitchScript = books.Script })),
             ("the reading script for the press", With(air with { SwitchScript = air.Script })),
+            ("the events' script for the press", With(air with { Jumpseats = air.Jumpseats! with { Script = air.EventsScript } })),
             ("one limit for two presses", With(air with { Jumpseats = air.Jumpseats! with { Site = books.Site } })),
             ("no limit", With(air with { Books = books with { Site = "Nowhere" } })),
             ("the pages' limit", With(air with { Books = books with { Site = "VamsysPage" } })),
