@@ -166,6 +166,54 @@ public sealed partial class PlanSessionTests
         Assert.Equal(("back", true), (Step, Away!.Filed));
     }
 
+    /// <summary>
+    /// K19 with K20: a kept plan that can't be read now files nothing. Read again, a press that was used stays "can't
+    /// tell".
+    /// </summary>
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void With_a_kept_plan_that_cant_be_read_nothing_is_filed(bool pressed)
+    {
+        OnTheProgramsFile();
+        Online();
+        _setup = _setup with { FileForMe = true };
+        Second();
+        Feed((NetworkPilot?)null);
+        Second();
+        Feed((NetworkPilot?)null);
+        Second();
+        var job = Assert.Single(_jobs);
+        var id = _session.FlightId!;
+        if (pressed) Assert.True(_session.MayFile(id, job.PlanId, At(_t)));
+        Assert.Equal(pressed, _session.StillFiles(id, job.PlanId, "vatsim", At(_t)));
+        Assert.False(_session.StillFiles(id, job.PlanId, "examplenet", At(_t)));
+        Assert.False(_session.StillFiles(id, "other", "vatsim", At(_t)));
+        _session.Shutdown(At(_t));
+        _jobs.Clear();
+
+        ReopenFile();
+        _session = New(_store, plugins: Plugins.TestPlugin.Started([new WayPoint.Plugins.Vatsim.VatsimPlugin()]).Registry);
+        // The flight goes on, but for its plan.
+        Connect(_t);
+        Second(3);
+        Assert.Equal(CommandResult.Ok, _session.Resume(id, At(_t)));
+        Second(5);
+        Assert.Equal((FlightStatus.Open, null), (Flight(_t).Status, Flight(_t).Plan));
+        Assert.Empty(_jobs);
+        Assert.Equal((false, false, false), (_session.FilingHeld(id), _session.MayFile(id, job.PlanId, At(_t)), _session.StillFiles(id, job.PlanId, "vatsim", At(_t))));
+
+        RestartNow();
+        Second();
+        Feed((NetworkPilot?)null);
+        Second();
+        Feed((NetworkPilot?)null);
+        Second();
+        Assert.Empty(_jobs);
+        // Not pressed, it says so: wayPoint lost sight of the aircraft with the restart, so it files no more.
+        Assert.StartsWith(pressed ? "Can't tell" : "wayPoint did not file", Flight(_t).Asks.Single(a => a.Id == "submitFiling").Line);
+    }
+
     [Fact]
     public void Reconnect_with_another_plan_there_lets_the_pilot_choose()
     {

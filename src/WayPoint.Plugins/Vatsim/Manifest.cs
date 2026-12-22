@@ -4,13 +4,16 @@ namespace WayPoint.Plugins.Vatsim;
 
 public sealed partial class VatsimPlugin : IPlugin
 {
+    /// <summary>myVATSIM and its filing page: what a plan's filing link leads to.</summary>
+    private const string PageHost = "my.vatsim.net", FilingPath = "/pilots/flightplan";
+
     /// <summary>Where VATSIM signs the member in. An assumption: not seen on the real site.</summary>
     private const string SignInHost = "auth.vatsim.net";
 
     public PluginManifest Manifest { get; } = new("vatsim", "VATSIM", PluginKind.Network, "1.0.13", PluginManifest.CurrentContract, "globe", "teal",
         "Filing check, connect check, ATIS, who is online, your squawk.")
     {
-        Capabilities = [Capability.OutsideHttp, Capability.PageWindow],
+        Capabilities = [Capability.OutsideHttp, Capability.PageWindow, Capability.File],
         // As the site's "copy link" gives it.
         MapStart = "https://vatsim-radar.com/?pilot=",
         // VATSIM says its feed is made anew every 15 seconds. The rest is wayPoint's own, modest choice (integrations.md 26).
@@ -22,9 +25,11 @@ public sealed partial class VatsimPlugin : IPlugin
             new("VatsimMember", "VATSIM", TimeSpan.FromSeconds(1), 300, 1500, "read VATSIM", "read") { Hosts = [ApiHost], LongestWait = Wait },
             // The public events live on myVATSIM, the filing page's host.
             new("VatsimEvents", "VATSIM", TimeSpan.FromSeconds(1), 4, 24, "read VATSIM's events", "read") { Hosts = [EventsHost], LongestWait = Wait },
-            new("VatsimPage", "myVATSIM", TimeSpan.FromSeconds(2), 20, 80, "opened myVATSIM", "open it") { Use = SiteUse.Pages, Hosts = ["my.vatsim.net"] },
+            new("VatsimPage", "myVATSIM", TimeSpan.FromSeconds(2), 20, 80, "opened myVATSIM", "open it") { Use = SiteUse.Pages, Hosts = [PageHost] },
         ],
-        SignIn = new("vatsim", "Sign in to VATSIM", "my.vatsim.net", "/pilots/flightplan", "signIn") { Hosts = [SignInHost], ByPress = true },
+        SignIn = new("vatsim", "Sign in to VATSIM", PageHost, FilingPath, "signIn") { Hosts = [SignInHost], HostsAreSteps = true, ByPress = true },
+        // The endurance is what myVATSIM reads beside the message, which has no place for it.
+        Filing = new(PageHost, FilingPath, "raw") { Endurance = "fuel_time", Script = "filing", Button = "File Plan" },
         Routes =
         [
             new("id", RouteMethod.Post, "/api/setup/vatsim"),

@@ -5,9 +5,6 @@ using WayPoint.Core.Plugins.Contracts;
 
 namespace WayPoint.Core.Plans;
 
-/// <summary>Where the window goes: its allow-list, and what stands for the planning address.</summary>
-public sealed record PlanSite(PageRules Rules, Func<Uri, Uri> At);
-
 /// <summary>Where a job's window starts, all it may show and the script it runs there, for the plugin of the flight's planner.</summary>
 /// <param name="Made">How the path begins on which the site shows the plan that was made.</param>
 /// <param name="SignInHosts">Where the site's sign-in leads.</param>

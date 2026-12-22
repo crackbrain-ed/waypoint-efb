@@ -1,3 +1,4 @@
+using System.Collections.Immutable;
 using WayPoint.App;
 using WayPoint.Core.Setup;
 using System.Text.Json;
@@ -5,6 +6,7 @@ using WayPoint.Core.Booking;
 using WayPoint.Core.Network;
 using WayPoint.Core.Pages;
 using WayPoint.Core.Plans;
+using WayPoint.Core.Plugins.Contracts;
 
 namespace WayPoint.Tests;
 
@@ -21,7 +23,7 @@ public sealed class SignInStepsTests
     [InlineData("https://vamsys.io/phoenix/flight-center/routes", false)]
     [InlineData("https://my.vatsim.net/pilots/flightplan", false)]
     public void Sign_in_steps_are_known_by_address(string address, bool step) =>
-        Assert.Equal(step, SignInPages.Is(new Uri(address)));
+        Assert.Equal(step, SignInPages.Is(new Uri(address), hosts: VatsimForm.SignInHosts));
 
     [Fact]
     public void A_filing_window_waits_on_a_two_factor_page_and_never_reopens_from_it()
@@ -29,7 +31,7 @@ public sealed class SignInStepsTests
         var text = new FilingText("XAMPLE1", "XTWN", "XEXA", "1003", "F250", "XAAAB DCT XAAAC", "XEXB", "XEXC");
         var steps = new FilingSteps(Flightplan, text);
         var t = DateTimeOffset.Parse("2026-01-10T10:00:00Z");
-        FilingLook Page(bool signIn) => new(true, signIn, false, 1, 0, 0, 0, new Dictionary<string, string?>());
+        FilingLook Page(bool signIn) => new(true, signIn, false, 1, 0, 0, 0, ImmutableDictionary<string, string?>.Empty);
         steps.Look(Page(signIn: true), Flightplan, 1, t);
         Assert.Equal(FilingAt.SignedOut, steps.Step.At);
         var code = new Uri("https://my.vatsim.net/two-factor-challenge");
@@ -40,7 +42,7 @@ public sealed class SignInStepsTests
     [Fact]
     public void A_challenge_page_is_sign_in_needed_never_cant_tell()
     {
-        var look = new FilingLook(true, false, true, 1, 0, 0, 0, new Dictionary<string, string?>());
+        var look = new FilingLook(true, false, true, 1, 0, 0, 0, ImmutableDictionary<string, string?>.Empty);
         Assert.Equal(SessionState.SignedOut, FilingSteps.Session(look, Flightplan, Flightplan));
         Assert.Equal(SessionState.SignedOut, PlanPageScript.Session(new PageLook(true, false, 0, 1, new Dictionary<string, string?>(), Robot: true),
             SimBriefAddress.Planning, SimBriefAddress.Planning));

@@ -9,7 +9,7 @@ using WayPoint.Core.Setup;
 namespace WayPoint.App;
 
 /// <summary>
-/// Opens the page a planner takes a flight on, the VATSIM filing page, the pilot's own flight on the map of a flying network and the saved
+/// Opens the page a planner takes a flight on, the filing page and the map of a flying network, and the saved
 /// airline site in the default browser, and besides
 /// those only an https link the pilot clicked in wayPoint's own window.
 /// </summary>
@@ -17,12 +17,12 @@ public sealed class ShellUrlOpener(Action<string> log) : IUrlOpener
 {
     public Func<AirlineSite?> Airline { get; set; } = () => null;
 
-    /// <summary>The plugins: the planners declare their planning pages, the networks how the links to their maps begin.</summary>
+    /// <summary>The plugins: the planners declare their planning pages, the networks their filing pages and how the links to their maps begin.</summary>
     public Func<PluginRegistry?> Plugins { get; init; } = () => null;
 
     public static bool Allowed(Uri address, AirlineSite? site = null, PluginRegistry? plugins = null) =>
         PlanMaking.Is(plugins, address)
-        || FilingAddress.Parse(address.AbsoluteUri) is not null
+        || FilingLink.Is(plugins, address)
         || plugins?.Filling<IFlyingNetwork>().Any(n => MapLink.Is(n.Plugin.Manifest, address)) == true
         || site?.Covers(address) == true;
 

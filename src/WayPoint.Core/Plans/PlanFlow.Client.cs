@@ -12,6 +12,8 @@ public sealed partial class PlanFlow
 {
     /// <summary>What this flight's client and network are called.</summary>
     private readonly ClientNames _names;
+    /// <summary>How the flight's network takes a plan; null when wayPoint can file none there.</summary>
+    private readonly NetworkFiling? _filesOn;
 
     /// <summary>Set by the session before the asks are read; null while wayPoint connects nothing.</summary>
     public ClientShown? Client { get; set; }

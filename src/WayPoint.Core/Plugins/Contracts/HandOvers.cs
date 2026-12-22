@@ -12,10 +12,14 @@ namespace WayPoint.Core.Plugins.Contracts;
 public sealed record PlanningHandOver(string From, string To, string? AircraftType, string? Registration, string? Airframe, string? Callsign,
     string? AirlineCode, string? FlightNumber, string? DepartsHour, string? DepartsMinute, string? Tag);
 
-/// <summary>To the flying network: the plan to file.</summary>
-/// <param name="Link">The plan's own filing link for this network, checked by the core to be on one of its hosts.</param>
-public sealed record FilingHandOver(string Callsign, string From, string To, string? Alternate, string? AircraftType, string? Level, string? Route,
-    string? Remarks, DateTimeOffset? DepartsAt, TimeSpan? Enroute, TimeSpan? Endurance, int? PersonsOnBoard, string? Link);
+/// <summary>
+/// To the flying network: the plan to file, each value as its own form shows it, after the core found it to agree with the plan.
+/// The form is to hold these at the press, and no others.
+/// </summary>
+/// <param name="Alternate">Empty for a plan without one.</param>
+/// <param name="Equipment">This and those after it are null where the form has no such field.</param>
+public sealed record FilingHandOver(string Callsign, string AircraftType, string From, string To, string Alternate, string Level, string OffBlock,
+    string Route, string? Equipment, string? Transponder, string? Speed, string? Enroute, string? Endurance, string? PersonsOnBoard, string? Remarks);
 
 /// <summary>To the airline: the flight to book.</summary>
 /// <param name="Network">A name of the flying network it is flown on; null when it is flown on none.</param>

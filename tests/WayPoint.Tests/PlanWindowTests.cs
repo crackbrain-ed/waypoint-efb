@@ -77,6 +77,8 @@ internal sealed class ScriptedWindow : IPageWindow
     public List<(string Value, string Text)> Airframes { get; } = [];
     /// <summary>Every command's name, with a mark for one that acts.</summary>
     public List<string> Commands { get; } = [];
+    /// <summary>Every press as it was sent.</summary>
+    public List<string> Pressed { get; } = [];
     public bool Closed;
     /// <summary>Run when a press arrives, before it is judged: the page changing under it.</summary>
     public Action? BeforePress;
@@ -89,7 +91,7 @@ internal sealed class ScriptedWindow : IPageWindow
             lock (_gate)
             {
                 (Address, _document) = (address, _document + 1);
-                var text = WayPoint.Core.Network.FilingText.Parse(new Uri("https://my.vatsim.net/pilots/flightplan" + address.Query));
+                var text = VatsimForm.Text(new Uri("https://my.vatsim.net/pilots/flightplan" + address.Query));
                 Fields = new()
                 {
                     ["callsign"] = text?.Callsign ?? "", ["type"] = text?.Type ?? "", ["departure"] = text?.Departure ?? "",
@@ -113,7 +115,11 @@ internal sealed class ScriptedWindow : IPageWindow
         using var asked = JsonDocument.Parse(command);
         var root = asked.RootElement;
         var press = root.GetProperty("do").GetString() == "press";
-        lock (Commands) Commands.Add(root.GetProperty("do").GetString() + (acts ? "!" : ""));
+        lock (Commands)
+        {
+            Commands.Add(root.GetProperty("do").GetString() + (acts ? "!" : ""));
+            if (press) Pressed.Add(command);
+        }
         if (Check) return Task.FromResult<PageAnswer?>(Closed ? null : new(_document, Address, null) { Check = true });
         if (Says?.Invoke(Address) is { } says) return Task.FromResult<PageAnswer?>(Closed ? null : new(_document, Address, JsonSerializer.Serialize(says)));
         if (Filing) return Task.FromResult(AskFiling(root, press, document));

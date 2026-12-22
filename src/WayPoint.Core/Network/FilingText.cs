@@ -8,7 +8,7 @@ namespace WayPoint.Core.Network;
 /// <param name="CantCompare">Neither side can be judged: it is not said to differ.</param>
 public sealed record TextDifference(string Field, string Filed, string Planned, bool CantCompare = false);
 
-/// <summary>The ICAO flight plan inside SimBrief's filing link: the eight things the form is checked against.</summary>
+/// <summary>The ICAO flight plan inside a plan's filing link: the eight things the form is checked against.</summary>
 public sealed partial record FilingText(
     string Callsign, string Type, string Departure, string OffBlock, string Level, string Route, string Destination, string? Alternate)
 {
@@ -24,7 +24,7 @@ public sealed partial record FilingText(
     public string Eet { get; init; } = "";
     /// <summary>All of item 18 with its spaces tidied; null when the plan has none.</summary>
     public string? Remarks { get; init; }
-    /// <summary>The link's own <c>fuel_time=HHMM</c>: what myVATSIM reads for endurance. The FPL text has no place for it.</summary>
+    /// <summary>The link's own value for the endurance, HHMM. The FPL text has no place for it.</summary>
     public string? Endurance { get; init; }
 
     /// <summary>The SELCAL code in the remarks, such as ABCD of "SEL/ABCD"; null without one.</summary>
@@ -46,10 +46,12 @@ public sealed partial record FilingText(
     private static partial Regex TypeAndWake();
 
     /// <summary>Null when anything is missing or malformed.</summary>
-    public static FilingText? Parse(Uri address)
+    /// <param name="message">The name of the link's value that holds the plan.</param>
+    /// <param name="fuelTime">The one that holds the endurance; null when it has none.</param>
+    public static FilingText? Parse(Uri address, string message, string? fuelTime)
     {
         var raw = address.Query.TrimStart('?').Split('&')
-            .Where(p => p.Split('=')[0] == "raw").Select(p => p.Length > 4 ? p[4..] : "").ToList();
+            .Where(p => p.Split('=')[0] == message).Select(p => p.Length > message.Length + 1 ? p[(message.Length + 1)..] : "").ToList();
         if (raw.Count != 1) return null;
         var text = Uri.UnescapeDataString(raw[0].Replace('+', ' ')).Trim();
         if (!text.StartsWith("(FPL-", StringComparison.Ordinal) || !text.EndsWith(')')) return null;
@@ -63,8 +65,8 @@ public sealed partial record FilingText(
             || arrival.Skip(1).Any(a => a.Length != 4)) return null;
         var equipment = parts[4].Split('/');
         var eet = destination.Groups[2].Value;
-        var fuelTime = address.Query.TrimStart('?').Split('&').Select(p => p.Split('=', 2))
-            .Where(p => p[0] == "fuel_time" && p.Length == 2).Select(p => p[1]).FirstOrDefault();
+        var endurance = address.Query.TrimStart('?').Split('&').Select(p => p.Split('=', 2))
+            .Where(p => p[0] == fuelTime && p.Length == 2).Select(p => p[1]).FirstOrDefault();
         return new(parts[1], type.Groups[1].Value, departure.Groups[1].Value, departure.Groups[2].Value, route.Groups[1].Value,
             Spaced(route.Groups[2].Value), destination.Groups[1].Value, arrival.Length > 1 ? arrival[1] : null)
         {
@@ -74,7 +76,7 @@ public sealed partial record FilingText(
             Speed = SpeedOf().Match(parts[6]) is { Success: true } speed ? speed.Groups[1].Value : "",
             Eet = eet,
             Remarks = parts.Length > 8 && Spaced(parts[8]) is { Length: > 0 } remarks ? remarks : null,
-            Endurance = fuelTime is not null && FourDigits().IsMatch(fuelTime) ? fuelTime : null,
+            Endurance = endurance is not null && FourDigits().IsMatch(endurance) ? endurance : null,
         };
     }
 

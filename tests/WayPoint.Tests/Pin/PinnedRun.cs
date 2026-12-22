@@ -105,7 +105,7 @@ internal sealed class PinnedRun : IAsyncDisposable
             new ReportKeeperFile(DataFolder, Note), Clock, plugins) { Directory = airports, AircraftProfiles = plugins.Profiles };
         Programs.Apps = Pc;
         var apps = new AppsService(new(Pc, Pc, Pc, Programs, Programs, Pc, Programs, Clock), setup, services.Detector, Note);
-        hands?.TakeOver(Clock, fixture, calls, services.Sessions, Note);
+        hands?.TakeOver(Clock, fixture, calls, services.Sessions, Note, plugins);
         _worker = new(session, _source, _hub, Note, _plans = new(reader, new OnTurn(services.Loopback), new OnTurn(Programs), services.Opener, setup)
         {
             Networks = PluginNetwork.Of(plugins, Clock), Sky = services.Plugins.Filler<WayPoint.Core.Plugins.Contracts.ISimWeather>(), RealWeather = StandIns.Forecast(http, version), Connector = services.Connector,

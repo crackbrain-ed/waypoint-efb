@@ -175,8 +175,8 @@ public sealed class SignInTests
     {
         var plugins = typeof(BuiltIn).Assembly;
         var files = plugins.GetManifestResourceNames().Where(f => f.EndsWith(".js", StringComparison.Ordinal)).Order(StringComparer.Ordinal).ToList();
-        Assert.Equal(["WayPoint.Plugins.SimBrief.planning.js", "WayPoint.Plugins.SimBrief.signIn.js", "WayPoint.Plugins.Vamsys.signIn.js", "WayPoint.Plugins.Vatsim.signIn.js"], files);
-        // The planning page's own presses: PlanningPluginTests has it.
+        Assert.Equal(["WayPoint.Plugins.SimBrief.planning.js", "WayPoint.Plugins.SimBrief.signIn.js", "WayPoint.Plugins.Vamsys.signIn.js", "WayPoint.Plugins.Vatsim.filing.js", "WayPoint.Plugins.Vatsim.signIn.js"], files);
+        // The planning page's and the filing form's own presses have their tests: PlanningPluginTests, and one below.
         foreach (var (site, file) in new[] { SessionSite.SimBrief, SessionSite.Vamsys, SessionSite.Vatsim }.Zip(files.Where(f => f.EndsWith(".signIn.js", StringComparison.Ordinal))))
         {
             using var text = new StreamReader(plugins.GetManifestResourceStream(file)!);
@@ -303,7 +303,7 @@ public sealed class SignInTests
         ["/pilots/flightplan", "/pilots/flightplan?raw=x", "/pilots", "https://auth.vatsim.net/pilots/flightplan", .. Steps],
         from ready in Both from signIn in Both from robot in Both from buttons in new[] { 0, 1, 2 }
         let json = JsonSerializer.Serialize(new { ready, signIn, robot, buttons, origin = 1.5, errors = 0, usable = 0, fields = new { } })
-        select (json, (Func<Uri, Uri, SessionState?>)((a, start) => FilingSteps.Session(FilingPageScript.Parse(json)!, a, start))));
+        select (json, (Func<Uri, Uri, SessionState?>)((a, start) => FilingSteps.Session(FilingPageScript.Parse(json)!, a, start, VatsimForm.SignInHosts))));
 
     [Fact]
     public Task VAMSYS_s_pages_are_judged_as_before()
@@ -493,19 +493,21 @@ public sealed class SignInLookTests : IDisposable
     {
         var registry = Support.BuiltIns();
         var own = new PluginPages(null, () => registry) { PilotsHost = () => "airline.example" };
-        (string Site, string Folder, string Core, string Command)[] all =
+        (string Script, string Folder, string Core, string Command)[] all =
         [
-            (SessionSite.SimBrief, "simbrief-page", PlanPageScript.Source, PlanPageScript.Look(SimBriefAddress.Names)),
-            (SessionSite.Vatsim, "vatsim-page", FilingPageScript.Source, FilingPageScript.Look()),
-            (SessionSite.Vamsys, "vamsys-page", BookingPageScript.Source, BookingPageScript.LookOnly),
+            (own.SignIn(SessionSite.SimBrief)!.Script, "simbrief-page", PlanPageScript.Source, PlanPageScript.Look([])),
+            (SimBriefPlugged.Script, "simbrief-page", PlanPageScript.Source, PlanPageScript.Look(SimBriefAddress.Names)),
+            (own.SignIn(SessionSite.Vatsim)!.Script, "vatsim-page", FilingPageScript.Source, FilingPageScript.Look()),
+            (own.Filing(VatsimForm.On, new("https://my.vatsim.net/pilots/flightplan"))!.Script, "vatsim-page", FilingPageScript.Source, FilingPageScript.Look()),
+            (own.SignIn(SessionSite.Vamsys)!.Script, "vamsys-page", BookingPageScript.Source, BookingPageScript.LookOnly),
         ];
         var fixtures = Path.Combine(AppContext.BaseDirectory, "fixtures");
         await using var pages = await LocalPages.Start(path => path.Split('/') is [var folder, var file]
             ? More.GetValueOrDefault(file) ?? File.ReadAllText(Path.Combine(fixtures, folder, file + ".html")) : "<!doctype html>");
         using var host = new WebViewPageHost(_folder.Path, _ui.Post, new RecordingUrlOpener(), localOnly: true);
-        foreach (var (site, folder, core, command) in all)
+        foreach (var (looks, folder, core, command) in all)
         {
-            var script = $"function (command) {{ return {{ own: ({own.SignIn(site)!.Script})({{ do: 'look' }}), core: ({core})(command), planning: ({(site == SessionSite.SimBrief ? SimBriefPlugged.Script : "function () { return null; }")})(command) }}; }}";
+            var script = $"function (command) {{ return {{ own: ({looks})(command), core: ({core})(command) }}; }}";
             var files = Directory.GetFiles(Path.Combine(fixtures, folder), "*.html").Select(f => Path.GetFileNameWithoutExtension(f)!).Concat(More.Keys).ToList();
             foreach (var file in files)
             {
@@ -521,9 +523,6 @@ public sealed class SignInLookTests : IDisposable
                 var said = JsonNode.Parse(answer.Json)!;
                 foreach (var (name, value) in said["own"]!.AsObject())
                     Assert.True(JsonNode.DeepEquals(value, said["core"]![name]), $"{folder}/{file}: {name} is {value?.ToJsonString()} and was {said["core"]![name]?.ToJsonString()}");
-                // The whole look of the planning page, its fields among it (K21).
-                if (site == SessionSite.SimBrief)
-                    Assert.True(JsonNode.DeepEquals(said["planning"], said["core"]), $"{folder}/{file}: {said["planning"]?.ToJsonString()} and was {said["core"]?.ToJsonString()}");
                 window.Close();
             }
         }

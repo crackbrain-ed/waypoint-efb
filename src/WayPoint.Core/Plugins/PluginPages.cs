@@ -36,14 +36,29 @@ public sealed class PluginPages(IPageWindowHost? host, Func<PluginRegistry> plug
         var (plugin, signIn) = (page.Plugin, page.Plugin.Manifest!.SignIn!);
         if ((signIn.Host ?? PilotsHost()) is not { } at || Place(plugin, new Uri($"https://{at}{signIn.Path}")) is not { } place
             || ScriptOf(plugin, signIn.Script) is not { } script) return null;
+        var steps = StepsOf(plugin);
         return new(Titled(signIn.Title), place.Start, place.Rules, script, Look, async answer =>
         {
             if (answer.Json is not { Length: <= LongestAnswer } json) return default;
-            var seen = new SeenPage(answer.Address.AbsoluteUri, place.Start.AbsoluteUri, SignInPages.Is(answer.Address), json);
+            var seen = new SeenPage(answer.Address.AbsoluteUri, place.Start.AbsoluteUri, SignInPages.Is(answer.Address, hosts: steps), json);
             if (!(await page.AskAsync((p, _) => Task.FromResult(p.Judge(seen)), CancellationToken.None)).Is(out var look)) return default;
             if (look.Airframes is { Count: > 0 } airframes) listed?.Invoke(site, airframes);
             return (look.SignedIn switch { true => SessionState.SignedIn, false => SessionState.SignedOut, _ => null }, look.MoreToCome);
-        }) { Plugin = plugin.Id };
+        }) { Plugin = plugin.Id, StepHosts = steps };
+    }
+
+    private static IReadOnlyList<string> StepsOf(PluginEntry plugin) => plugin.Manifest!.SignIn is { HostsAreSteps: true } signIn ? signIn.Hosts : [];
+
+    /// <summary>
+    /// The window for the filing form of a network; null for an address that is not its own, and without its script. Nothing is
+    /// asked of the plugin.
+    /// </summary>
+    /// <param name="address">The plan's filing link, checked by <see cref="Network.NetworkFiling.AddressOf"/>.</param>
+    public Network.FilingPlace? Filing(Network.NetworkFiling on, Uri address)
+    {
+        if (plugins().Find(on.Plugin) is not { Manifest: { } manifest } plugin || Place(plugin, address) is not { } place
+            || on.Script is not { } name || ScriptOf(plugin, name) is not { } script) return null;
+        return new(Titled(manifest.SignIn?.Title ?? on.Site), Titled(on.Site), place.Start, place.Rules, script, StepsOf(plugin));
     }
 
     /// <summary>

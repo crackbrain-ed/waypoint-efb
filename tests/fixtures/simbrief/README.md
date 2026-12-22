@@ -45,6 +45,6 @@ A field that is absent or in another form is null, never 0. Durations above 48 h
 | `navlog[].altitude_feet`, `fuel_totalused` | number or numeric text |
 | `navlog[].time_total` | seconds or `H:MM:SS` |
 | `navlog[].wind_dir`, `wind_spd` | number or numeric text, 0 to 360 and 0 to 500 |
-| `prefile.vatsim.link` | text, checked by `FilingAddress` |
+| `prefile.vatsim.link` | text, checked by `FilingLink` |
 
 The filing link of each plan carries an invented flight plan (`raw=`) that agrees with that plan; a test reads every one.

@@ -7,7 +7,7 @@ public sealed partial class PlanFlow
 {
     /// <summary>Where the filing stands; null while wayPoint does not file, and the ask then reads as ever.</summary>
     public FilingStep? Filing { get; set; }
-    /// <summary>The one press is used: no line may tell the pilot to press File Plan.</summary>
+    /// <summary>The one press is used: no line may tell the pilot to press the button that files.</summary>
     public bool FilingPressed { get; set; }
 
     /// <summary>
@@ -36,7 +36,7 @@ public sealed partial class PlanFlow
     private AskDifference? FilingDifference => FilingPressed || Filing is not { Label: { } label } step || label.StartsWith('?') ? null
         : step.At switch
         {
-            FilingAt.Differs => Filed(label, "Your plan", "The VATSIM form"),
+            FilingAt.Differs => Filed(label, "Your plan", $"The {_names.Network} form"),
             FilingAt.TextDiffers => Filed(label, "Your plan", "The filing link"),
             FilingAt.ChecksDiffer => Filed(Field(label), "Your plan", "Your booking"),
             _ => null,
@@ -46,8 +46,13 @@ public sealed partial class PlanFlow
         $"wayPoint did not file: the {field} is not the same.", "wayPoint can't tell which is right. Check the form and file it there.",
         new(here, Filing!.Sent), new(there, Filing!.Shown));
 
-    private const string CheckWords = "Do the security check", FormWords = "Look at the form";
-    private const string FilingSignInWords = "Sign in to VATSIM", FilingLookWords = "Look at myVATSIM", FileItMyselfWords = "File it myself";
+    private const string CheckWords = "Do the security check", FormWords = "Look at the form", FileItMyselfWords = "File it myself";
+    private string FilingSignInWords => $"Sign in to {_names.Network}";
+    private string FilingLookWords => $"Look at {FilingSite}";
+
+    /// <summary>What the site of the network's filing page is called, and the button there that files.</summary>
+    private string FilingSite => _filesOn?.Site ?? _names.Network;
+    private string FilingPress => _filesOn?.Button ?? "filing";
 
     /// <summary>The one filled button, by what it does; null while wayPoint works and nothing is to be pressed.</summary>
     private string? FilingOpenWords => Filing is not { } step || step.Works || FilingUntil is not null || step.At == FilingAt.StillConnected ? null
@@ -67,31 +72,34 @@ public sealed partial class PlanFlow
     /// <summary>The press was made, and whether it filed is not known: nothing invites a second filing.</summary>
     private bool MayBeFiled => Filing is { Works: false } step && step.At != FilingAt.NotRecorded && (FilingPressed || step.At == FilingAt.CantTell);
 
-    private const string FileAtAirline = $"Press {FileItMyselfWords}: your airline's site opens, and Send to VATSIM on your booking files the plan.";
-    private const string FileAtVatsim = $"Press {FileItMyselfWords}: myVATSIM opens, filled in from your plan, and Submit there files it.";
+    /// <summary>How the pilot files it. A network without a filing page wayPoint knows is only named.</summary>
+    private string FileYourself => _airline ? $"Press {FileItMyselfWords}: your airline's site opens, and Send to {_names.Network} on your booking files the plan."
+        : _filesOn is not null ? $"Press {FileItMyselfWords}: {FilingSite} opens, filled in from your plan, and Submit there files it."
+        : $"File your plan on {_names.Network} yourself.";
 
     private static string Field(string field) => field switch { "from" => "departure", "to" => "destination", _ => field };
 
     /// <summary>The line and the button of a filing made again in flight, where no ask stands for it.</summary>
-    public string FilingSays => FilingLine(true, "wayPoint is filing your plan on VATSIM. Nothing to press.");
+    public string FilingSays => FilingLine(true, $"wayPoint is filing your plan on {_names.Network}. Nothing to press.");
     public string? FilingButton => FilingOpenWords;
 
     private string FilingLine(bool open, string usual)
     {
         if (!open || Filing is not { } step) return usual;
-        const string cantTell = $"Can't tell if the plan was filed. Press {FilingLookWords} to see.";
+        var (network, first) = (_names.Network, NetworkClient.ClientNames.First(_names.Network));
+        var cantTell = $"Can't tell if the plan was filed. Press {FilingLookWords} to see.";
         var said = step.At switch
         {
-            FilingAt.Checking => "wayPoint is checking your plan and VATSIM before it files. Nothing to press.",
-            FilingAt.Working => "wayPoint is filing your plan on VATSIM. Nothing to press.",
-            FilingAt.Pressed => "wayPoint pressed File Plan and waits for VATSIM to show the filing. Nothing to press.",
+            FilingAt.Checking => $"wayPoint is checking your plan and {network} before it files. Nothing to press.",
+            FilingAt.Working => $"wayPoint is filing your plan on {network}. Nothing to press.",
+            FilingAt.Pressed => $"wayPoint pressed {FilingPress} and waits for {network} to show the filing. Nothing to press.",
             FilingAt.CantTell => cantTell,
             FilingAt.NotRecorded => $"wayPoint can't save the press, so it did not press. Press {FilingLookWords} to see the site.",
             _ when FilingPressed => cantTell,
-            FilingAt.SignedOut => $"You are not signed in to VATSIM. Press {FilingSignInWords}: wayPoint goes on by itself after that.",
-            FilingAt.RobotCheck => $"VATSIM asks for a security check. Press {CheckWords}: wayPoint goes on by itself after that.",
+            FilingAt.SignedOut => $"You are not signed in to {network}. Press {FilingSignInWords}: wayPoint goes on by itself after that.",
+            FilingAt.RobotCheck => $"{first} asks for a security check. Press {CheckWords}: wayPoint goes on by itself after that.",
             FilingAt.StillConnected => $"You are still connected as {step.Label}. Disconnect in {_names.Client}: wayPoint files after that.",
-            FilingAt.OtherFiling => "VATSIM already shows a plan of yours for these airports, so wayPoint filed nothing.",
+            FilingAt.OtherFiling => $"{first} already shows a plan of yours for these airports, so wayPoint filed nothing.",
             FilingAt.ChecksDiffer when step.Label is { } field =>
                 $"wayPoint did not file: the plan has {Field(field)} {step.Sent}, the booking {step.Shown}.",
             FilingAt.ChecksDiffer => "wayPoint did not file: the plan's checks don't all pass.",
@@ -100,12 +108,12 @@ public sealed partial class PlanFlow
             FilingAt.TextDiffers when step.Label?.StartsWith("?", StringComparison.Ordinal) == true =>
                 $"wayPoint did not file: it can't compare the {step.Label[1..]}, {step.Shown} in the link and {step.Sent} in the plan.",
             FilingAt.TextDiffers => $"wayPoint did not file: the link has {step.Label} {step.Shown}, the plan {step.Sent}.",
-            FilingAt.Unread => "wayPoint did not file: VATSIM can't be read right now.",
+            FilingAt.Unread => $"wayPoint did not file: {network} can't be read right now.",
             FilingAt.Differs => $"wayPoint did not file: the form shows {step.Label} {step.Shown}, not {step.Sent}.",
             FilingAt.Missing => $"wayPoint did not file: it can't find the {step.Label} on the page.",
             FilingAt.PageError => "wayPoint did not file: the page reports an error.",
-            FilingAt.NoButton => "wayPoint did not file: it can't find one File Plan button.",
-            FilingAt.ButtonOff => "wayPoint did not file: the File Plan button is off.",
+            FilingAt.NoButton => $"wayPoint did not file: it can't find one {FilingPress} button.",
+            FilingAt.ButtonOff => $"wayPoint did not file: the {FilingPress} button is off.",
             FilingAt.PageChanged => "wayPoint did not file: the page is not the form it knows.",
             FilingAt.NoAnswer => "wayPoint did not file: the page doesn't answer.",
             FilingAt.NoLongerFits => "wayPoint did not file: the flight or its plan changed.",
@@ -113,7 +121,7 @@ public sealed partial class PlanFlow
             FilingAt.Limited when FilingUntil is not null => $"{step.Shown} Then wayPoint files by itself.",
             FilingAt.Limited => $"wayPoint did not file. {step.Shown} Press {FileItMyselfWords} to file it now, or {FormWords} after that time.",
             FilingAt.Closed => "The window was closed before wayPoint filed.",
-            FilingAt.NoRuntime => $"wayPoint can't open its own window on this PC. {(_airline ? FileAtAirline : FileAtVatsim)}",
+            FilingAt.NoRuntime => $"wayPoint can't open its own window on this PC. {FileYourself}",
             _ => usual,
         };
         // Every other stop has the form to look at.

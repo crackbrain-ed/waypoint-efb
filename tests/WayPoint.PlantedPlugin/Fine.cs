@@ -50,5 +50,5 @@ public sealed partial class FinePlugin : IPlugin, IFlyingNetwork, IFilesPlans
         _ => Answer.Of(NetworkStationKind.Other),
     };
 
-    public Task<Answer<ActState>> FileAsync(FilingHandOver plan, CancellationToken ct) => Task.FromResult(Answer.Of(ActState.Working));
+    public Task<Answer<ActState>> FileAsync(FilingHandOver plan, IOpenForm form, CancellationToken ct) => Task.FromResult(Answer.Of(ActState.Working));
 }
