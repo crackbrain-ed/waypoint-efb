@@ -66,4 +66,30 @@ body { position: fixed; top: 0; left: 0; width: 100%; }
 }
 
 /* A bar at work slides without end; still, it is the whole bar, half as strong. */
-.ol-a-run { width: 248px; opacity: 0.5; }
+.ol-a-run { opacity: 0.5; }
+
+/* For a finger: the network badge as on a phone, and more room around the airport to pick, a word in a sentence. */
+.ol-net { min-height: var(--hit-min); }
+.fx-go__sub button { position: relative; }
+.fx-go__sub button::after { content: ""; position: absolute; top: 50%; left: 50%; width: 100%; min-width: var(--hit-min); height: var(--hit-min); transform: translate(-50%, -50%); }
+
+/* A narrow panel in the sim: a logbook row as on a phone. Beside the rail its columns ran over each other. */
+@media (max-width: 960px) {
+  .wp-logbook__head { display: none; }
+  .wp-logbook__row, .wp-logbook__row[data-state='imported'] {
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas: "date score" "route route" "ac ac" "time landing";
+    row-gap: var(--space-1);
+  }
+  .wp-logbook__row > :nth-child(1) { grid-area: date; }
+  .wp-logbook__row > :nth-child(2) { grid-area: route; }
+  .wp-logbook__row > :nth-child(3) { grid-area: ac; }
+  .wp-logbook__row > :nth-child(4) { grid-area: time; text-align: start; }
+  .wp-logbook__row > :nth-child(5) { grid-area: landing; }
+  .wp-logbook__row > :nth-child(6) { grid-area: score; }
+  .wp-logbook__row > :nth-child(7) { display: none; }
+  .wp-logbook__row[data-state='imported'] > .wp-logbook__ac { grid-area: ac; }
+}
+
+/* A dash for a value that is not there tells its cause by a press: room for a finger, without moving anything. */
+span[title] > [aria-hidden="true"]:first-child { padding: var(--space-3) var(--space-4); margin: 0 calc(var(--space-4) * -1); }

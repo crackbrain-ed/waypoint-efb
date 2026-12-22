@@ -112,8 +112,13 @@ const open = async (reach) => {
 };
 const mouse = (type, x, y) => page.send('Input.dispatchMouseEvent', { type, x, y, ...(type !== 'mouseMoved' && { button: 'left', buttons: type === 'mousePressed' ? 1 : 0, clickCount: 1 }) });
 const pressAt = async (at) => { for (const type of ['mouseMoved', 'mousePressed', 'mouseReleased']) await mouse(type, ...at); await sleep(100); };
-/** The middle of the first one, brought into sight. */
-const middle = (selector) => page.evaluate(`(() => { const e = document.querySelector(${JSON.stringify(selector)}); e.scrollIntoView({ block: 'center', inline: 'center' }); const r = e.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; })()`);
+/** The middle of the first one, brought into sight; read once the page stands still. */
+const middle = async (selector) => {
+  const el = `document.querySelector(${JSON.stringify(selector)})`;
+  await page.evaluate(`${el}.scrollIntoView({ block: 'center', inline: 'center' })`);
+  await sleep(200);
+  return page.evaluate(`(() => { const r = ${el}.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; })()`);
+};
 
 const excused = new Set(), told = new Map();
 try {
@@ -137,7 +142,15 @@ try {
       for (const [w, h] of [OWN, ...OTHERS]) {
         await page.size(w, h, false);
         await sleep(150);
-        for (const p of [...await page.evaluate(`(${measure})(600)`), ...await page.evaluate(`(${lost})()`)]) problems.push(`${w} x ${h}: ${p}`);
+        let found = await page.evaluate(`(${measure})(600)`);
+        // The ask floats over a page that scrolls: what comes clear of it at the end is not covered.
+        if (found.some((p) => p.includes(' overlaps '))) {
+          await page.evaluate(`(() => { const m = document.querySelector('.wp-app__main'); m.scrollTop = m.scrollHeight; })()`);
+          const end = await page.evaluate(`(${measure})(600)`);
+          found = [...found.filter((p) => !p.includes(' overlaps ')), ...end.filter((p) => p.includes(' overlaps '))];
+          await page.evaluate(`document.querySelector('.wp-app__main').scrollTop = 0`);
+        }
+        for (const p of [...found, ...await page.evaluate(`(${lost})()`)]) problems.push(`${w} x ${h}: ${p}`);
         if (shots && w === 700) writeFileSync(join(shots, `${name}-700.png`), await page.shot());
       }
       await page.size(...OWN, false);

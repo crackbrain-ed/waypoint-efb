@@ -147,15 +147,15 @@ export function AppView({ snapshot: last, lost, answer, start, lists, checkSessi
     for (const a of fresh) alerted.current.add(a.key);
   }, [snapshot, lock.locked]);
 
-  // In the tablet nothing rests on a thing to read its title: a press tells it.
+  // In the tablet nothing rests on a thing to read its title: a press tells it. Before the press opens another place.
   if (__TABLET__) {
     useEffect(() => {
       const press = (e: Event) => {
-        const words = titleAt(e.target as Element);
+        const words = !e.defaultPrevented && titleAt(e.target as Element); // The end of a drag is no press.
         if (words) showToast({ title: words, body: '' });
       };
-      document.addEventListener('click', press);
-      return () => document.removeEventListener('click', press);
+      document.addEventListener('click', press, true);
+      return () => document.removeEventListener('click', press, true);
     }, []);
   }
 
