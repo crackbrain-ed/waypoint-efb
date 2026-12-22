@@ -23,7 +23,7 @@ public sealed class PinnedListsTests
     private static readonly Dictionary<string, string> Before = new()
     {
         ["gsx.refuel"] = "GsxRefuelState", ["gsx.boarding"] = "GsxBoardingState", ["gsx.boarded"] = "GsxBoarded", ["gsx.cargo"] = "GsxCargoPercent",
-        ["any2gsx.port"] = "Any2GsxPort", ["aircraft.parkingBrakeSwitch"] = "ParkingBrakeSwitch",
+        ["any2gsx.port"] = "Any2GsxPort", ["fenix-a320.parkingBrakeSwitch"] = "ParkingBrakeSwitch",
     };
 
     /// <summary>K3.5: as a set, laid beside the pin in the pin's order. The declared ones are asked for after the stock ones now.</summary>

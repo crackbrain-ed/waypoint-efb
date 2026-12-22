@@ -43,11 +43,11 @@ public sealed class SampleAssembler(IReadOnlyList<DeclaredVariable>? declared = 
     /// <summary>A flight load: the old aircraft's strings must not reach the next flight. The title stays.</summary>
     public void ClearAtc() => _atc.Clear();
 
-    /// <summary>A flight load: the old aircraft's brake says nothing about the next.</summary>
+    /// <summary>A flight load: the old aircraft's brake, and all that was read of its own, says nothing about the next.</summary>
     public void ClearBrake()
     {
         _brake = null;
-        foreach (var own in _known.Values.Where(v => v.Variable.SetsParkingBrake)) _declared.Remove(own.Key);
+        foreach (var own in _known.Values.Where(v => v.OfAircraft)) _declared.Remove(own.Key);
     }
 
     /// <summary>It marks this one only, and nothing it sends later counts.</summary>
@@ -115,8 +115,8 @@ public sealed class SampleAssembler(IReadOnlyList<DeclaredVariable>? declared = 
         double? Peak(SimField f) => _peaks.TryGetValue(f, out var p) && at >= p.First && at - p.First <= RoundLimit ? p.Value : null;
         double? N(SimField f) => _round.GetValueOrDefault(f);
         bool? B(SimField f) => N(f) switch { 0 => false, 1 => true, _ => null };
-        // An aircraft's own brake is as old as the sim's may be, and no older.
-        var own = _declared.Where(d => !_known[d.Key].Variable.SetsParkingBrake || at - d.Value.At <= BrakeFresh).ToDictionary(d => d.Key, d => d.Value.Value);
+        // What is an aircraft's own is as old as the sim's brake may be, and no older.
+        var own = _declared.Where(d => !_known[d.Key].OfAircraft || at - d.Value.At <= BrakeFresh).ToDictionary(d => d.Key, d => d.Value.Value);
         var sample = new SimSample
         {
             Declared = own,
@@ -142,7 +142,7 @@ public sealed class SampleAssembler(IReadOnlyList<DeclaredVariable>? declared = 
             VisibilityM = SimVariables.WeatherProven ? _optional.GetValueOrDefault(SimField.Visibility) : null,
             SeaLevelPressureHpa = SimVariables.WeatherProven ? _optional.GetValueOrDefault(SimField.SeaLevelPressure) : null,
             OnGround = B(SimField.OnGround),
-            ParkingBrakeSet = (_brake is { } stock && stock.Value == 1 && at - stock.At <= BrakeFresh) || own.Any(d => d.Value == 1 && _known[d.Key].Variable.SetsParkingBrake) ? true : null,
+            ParkingBrakeSet = (_brake is { } stock && stock.Value == 1 && at - stock.At <= BrakeFresh) || own.Any(d => d.Value == _known[d.Key].SetsBrakeAt) ? true : null,
             TouchdownVelocityFps = N(SimField.TouchdownVelocity),
             TouchdownPitchDeg = N(SimField.TouchdownPitch),
             TouchdownBankDeg = N(SimField.TouchdownBank),

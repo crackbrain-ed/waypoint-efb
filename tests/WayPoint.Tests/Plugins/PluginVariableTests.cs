@@ -82,8 +82,7 @@ public sealed class PluginVariableTests
             // The file's own fields: a number, a yes or no, a text, the engines, and what every line has.
             Good with { FixtureField = "fuelKg" }, Good with { FixtureField = "onGround" }, Good with { FixtureField = "aircraft" }, Good with { FixtureField = "atcId" },
             Good with { FixtureField = "engines" }, Good with { FixtureField = "t" }, Good with { FixtureField = "type" }, Good with { FixtureField = "fuelkg" },
-            // What an aircraft says of itself is an aircraft's to say.
-            Good with { SetsParkingBrake = true }, null!,
+            null!,
         ];
         Assert.All(wrong, v => Assert.Equal("it declares a sim variable that is not valid", ManifestCheck.Refuse(With(v))));
         Assert.Equal("it declares a sim variable that is not valid", ManifestCheck.Refuse(With() with { Variables = null! }));
@@ -98,7 +97,7 @@ public sealed class PluginVariableTests
         const string silent = "it declares a sim variable and does not ask to read the sim";
         Assert.Null(ManifestCheck.Refuse(Of(PluginKind.App, Capability.SimRead)));
         Assert.Equal(silent, ManifestCheck.Refuse(Of(PluginKind.App)));
-        Assert.Null(ManifestCheck.Refuse(Of(PluginKind.Aircraft) with { Variables = [Good with { SetsParkingBrake = true }] }));
+        Assert.Null(ManifestCheck.Refuse(Of(PluginKind.Aircraft)));
         Assert.Equal(silent, ManifestCheck.Refuse(Of(PluginKind.Network)));
         Assert.Equal("it asks for something its kind may not have", ManifestCheck.Refuse(Of(PluginKind.Network, Capability.SimRead)));
     }
@@ -258,7 +257,7 @@ public sealed class PluginVariableTests
 
     private static readonly Dictionary<string, double> Expected = new()
     {
-        ["gsx.refuel"] = 11, ["gsx.boarding"] = 12, ["gsx.boarded"] = 13, ["gsx.cargo"] = 14, ["any2gsx.port"] = 15, ["aircraft.parkingBrakeSwitch"] = 1, ["example.spaced"] = 17,
+        ["gsx.refuel"] = 11, ["gsx.boarding"] = 12, ["gsx.boarded"] = 13, ["gsx.cargo"] = 14, ["any2gsx.port"] = 15, ["fenix-a320.parkingBrakeSwitch"] = 1, ["example.spaced"] = 17,
     };
 
     /// <summary>The first sample too: none has to wait for the next second.</summary>
@@ -278,7 +277,7 @@ public sealed class PluginVariableTests
     [Theory]
     [InlineData("L:EXAMPLE Two Words", "example.spaced")]
     [InlineData("L:FSDT_GSX_BOARDING_STATE", "gsx.boarding")]
-    [InlineData("L:S_MIP_PARKING_BRAKE", "aircraft.parkingBrakeSwitch")]
+    [InlineData("L:S_MIP_PARKING_BRAKE", "fenix-a320.parkingBrakeSwitch")]
     [InlineData("BRAKE PARKING POSITION", null)]
     public async Task One_the_sim_rejects_is_lost_alone(string name, string? key)
     {
@@ -288,7 +287,7 @@ public sealed class PluginVariableTests
         Assert.All(samples, s =>
         {
             Assert.Equal(Expected.Where(d => d.Key != key).OrderBy(d => d.Key), s.Declared.OrderBy(d => d.Key));
-            Assert.Equal((12.5, 0.5, key == "aircraft.parkingBrakeSwitch" ? (bool?)null : true), (s.Latitude, s.Mach, s.ParkingBrakeSet));
+            Assert.Equal((12.5, 0.5, key == "fenix-a320.parkingBrakeSwitch" ? (bool?)null : true), (s.Latitude, s.Mach, s.ParkingBrakeSet));
         });
         Assert.Equal([$"The sim rejected '{name}'."], log.Where(l => l.Contains("rejected")));
     }
@@ -314,11 +313,11 @@ public sealed class PluginVariableTests
             foreach (var v in SimVariables.All.Where(v => v is { Unit: not null, Optional: false, Peak: false })) done = a.Set(v.Field, 0, Support.At(seconds)) ?? done;
             return done!;
         }
-        a.SetDeclared("aircraft.parkingBrakeSwitch", 1, Support.At(0));
+        a.SetDeclared("fenix-a320.parkingBrakeSwitch", 1, Support.At(0));
         a.SetDeclared("gsx.boarding", 5, Support.At(0));
         Assert.Equal((true, 2), (At(1).ParkingBrakeSet, At(2).Declared.Count));
         Assert.Equal((null, "gsx.boarding"), (At(6).ParkingBrakeSet, Assert.Single(At(7).Declared).Key));
-        a.SetDeclared("aircraft.parkingBrakeSwitch", 1, Support.At(8));
+        a.SetDeclared("fenix-a320.parkingBrakeSwitch", 1, Support.At(8));
         a.ClearBrake();
         Assert.Equal((null, "gsx.boarding"), (At(9).ParkingBrakeSet, Assert.Single(At(10).Declared).Key));
         // Out of its range it is not read, and what was read before does not stand in for it.

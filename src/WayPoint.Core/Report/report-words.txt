@@ -353,6 +353,8 @@ endurance
 engine
 engines
 enroute
+entries
+equally
 equipment
 erase
 error
@@ -381,6 +383,7 @@ fetch
 fetched
 fetching
 few
+field
 fields
 file
 filed
@@ -397,6 +400,7 @@ firewall
 first
 fix
 fixture
+flap
 flaps
 flight
 flight's
@@ -594,7 +598,9 @@ make
 makes
 making
 manifest
+many
 map
+match
 matches
 may
 me
@@ -611,6 +617,7 @@ min
 minute
 minutes
 missing
+model
 models
 moderate
 moment
@@ -746,6 +753,7 @@ private
 probability
 problem
 process
+profile
 profiles
 program
 program's
@@ -767,6 +775,7 @@ reach
 reached
 read
 reading
+readings
 reads
 ready
 real
@@ -948,6 +957,7 @@ temperature
 tempo
 tendency
 text
+texts
 than
 that
 the
@@ -970,6 +980,7 @@ times
 timestamp
 tint
 title
+titles
 tmp
 to
 today
@@ -1047,6 +1058,7 @@ value
 vamsys
 var
 variable
+variables
 varied
 vatsim
 version

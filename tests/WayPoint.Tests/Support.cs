@@ -17,6 +17,7 @@ internal static class Support
     /// <summary>The variables of the plugins the program is built with, and with them all that is asked of the sim.</summary>
     public static IReadOnlyList<DeclaredVariable> Declared { get; } = WayPoint.Core.Plugins.PluginRegistry.DeclaredBy(WayPoint.Plugins.BuiltIn.All);
     public static SimReadList Reads { get; } = new(Declared);
+    public static WayPoint.Core.Plugins.AircraftProfiles Aircraft { get; } = WayPoint.Core.Plugins.PluginRegistry.Start(WayPoint.Plugins.BuiltIn.All, _ => { }).Profiles;
 
     /// <summary>The sample with this value of a plugin's variable, or without one.</summary>
     public static SimSample Own(this SimSample sample, string key, int? value)
@@ -144,7 +145,7 @@ internal sealed class Rig : IDisposable
         Store = FlightStore.Open(_folder.Db);
         Recorder = new FlightRecorder(Store);
         // The session tests still cover the SimBrief window, which the program itself no longer opens.
-        Session = new FlightSession(Recorder, new StageRules(), new SessionRules(), SimSourceKind.Real, setup is null ? null : () => setup) { Directory = directory };
+        Session = new FlightSession(Recorder, new StageRules(), new SessionRules(), SimSourceKind.Real, setup is null ? null : () => setup) { Directory = directory, AircraftProfiles = Support.Aircraft };
     }
 
     public FlightStore Store { get; }

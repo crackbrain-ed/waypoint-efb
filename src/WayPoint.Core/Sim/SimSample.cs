@@ -32,7 +32,10 @@ public sealed record SimSample
     public double? SeaLevelPressureHpa { get; init; }
     public bool? OnGround { get; init; }
 
-    /// <summary>True when a brake variable reads 1, else null: never "released". Not stored with the track.</summary>
+    /// <summary>
+    /// True when a brake variable says "set". False only from the aircraft's own that said "set" before in this flight; the
+    /// sim's own never says "released". Not stored with the track.
+    /// </summary>
     public bool? ParkingBrakeSet { get; init; }
 
     /// <summary>The sim's own values for the last main wheel contact, held until the next one. Stored as read.</summary>

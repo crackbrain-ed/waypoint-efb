@@ -1,0 +1,15 @@
+{
+  "id": "fenix-a320",
+  "name": "Fenix A320",
+  "contract": 1,
+  "match": { "icaoTypes": ["A320"] },
+  "variables": [{ "key": "parkingBrakeSwitch", "name": "L:S_MIP_PARKING_BRAKE", "unit": "number", "min": 0, "max": 1 }],
+  "readings": { "parkingBrake": { "from": "parkingBrakeSwitch", "onWhen": 1, "onEveryAircraft": true } },
+  "notDriven": ["AUTOPILOT MASTER", "BRAKE PARKING POSITION"],
+  "sources": {
+    "icaoTypes": "integrations.md, section 8. By type only: how this aircraft names itself is in no source.",
+    "variables.parkingBrakeSwitch": "integrations.md, section 8.",
+    "readings.parkingBrake": "integrations.md, section 8.",
+    "notDriven": "integrations.md, section 15: each read 0 for a whole flight."
+  }
+}

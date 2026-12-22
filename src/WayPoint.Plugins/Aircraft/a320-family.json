@@ -1,0 +1,11 @@
+{
+  "id": "a320-family",
+  "name": "A320 family",
+  "contract": 1,
+  "match": { "icaoTypes": ["A318", "A319", "A320", "A321", "A19N", "A20N", "A21N"] },
+  "flapNames": ["0", "1", "1+F", "2", "3", "FULL"],
+  "sources": {
+    "icaoTypes": "integrations.md, section 15: seen on an A320; the other types as wayPoint 1.0.12 had them.",
+    "flapNames": "integrations.md, section 15: the index runs 0 to 5, with 1 and 1+F apart."
+  }
+}

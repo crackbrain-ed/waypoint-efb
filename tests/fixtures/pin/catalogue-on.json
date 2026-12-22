@@ -223,6 +223,28 @@
         },
         {"key":"submit","kind":"info","label":"Flight report","value":true,"link":"flows"}
       ]
+    },
+    {
+      "id": "a320-family",
+      "name": "A320 family",
+      "group": "aircraft",
+      "icon": "plane",
+      "tint": "slate",
+      "benefit": "Types: A318, A319, A320, A321, A19N, A20N, A21N",
+      "state": "on",
+      "reason": null,
+      "settings": [{"key":"reads","kind":"info","label":"Reads","words":"flap names."}]
+    },
+    {
+      "id": "fenix-a320",
+      "name": "Fenix A320",
+      "group": "aircraft",
+      "icon": "plane",
+      "tint": "slate",
+      "benefit": "Types: A320",
+      "state": "on",
+      "reason": null,
+      "settings": [{"key":"reads","kind":"info","label":"Reads","words":"parking brake from the aircraft's own switch."}]
     }
   ]
 }
