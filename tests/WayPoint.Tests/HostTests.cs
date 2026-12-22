@@ -123,6 +123,8 @@ internal sealed class Host : IAsyncDisposable
                 source.Clock.GetUtcNow, TimeProvider.System, Note, outside),
             Report = new("1.0.8", true, before, () => log.Tail()),
             Backups = Backups,
+            // As in every example run: held in memory.
+            Tablet = new TabletService(services.Tablet(() => setup.CommunityFolder), setup, Note),
             Opening = new(Opener, Note, TimeProvider.System),
         };
         parts = parted?.Invoke(parts) ?? parts;

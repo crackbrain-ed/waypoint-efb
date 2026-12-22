@@ -175,6 +175,20 @@ public sealed class TabletPackageTests : IDisposable
     }
 
     [Fact]
+    public void The_toolbars_package_joins_a_tablet_package_that_came_without_it()
+    {
+        IReadOnlyList<PackageFiles> before = [PackageFiles.Shipped.Single(p => p.Folder == App)];
+        Build("1.0", before);
+        Package(packages: before).Apply(true);
+        Assert.Equal([App], Ours());
+        Build("1.1");
+        Assert.Equal(State(TabletState.Added), Package().Apply(true));
+        Stands("1.1");
+        Assert.Equal(State(TabletState.Off), Package().Apply(false));
+        Assert.Empty(Ours());
+    }
+
+    [Fact]
     public void A_build_without_the_packages_or_with_a_broken_one_writes_nothing_and_still_removes()
     {
         Package().Apply(true);

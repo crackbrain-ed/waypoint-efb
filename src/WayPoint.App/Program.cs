@@ -135,6 +135,8 @@ internal static class Program
                 ? BackupService.OpenInExplorer : _ => log.Write("Would open the folder of the backups.");
             var backups = new BackupService(new StoreBackup(options.Database, TimeProvider.System, log: log.Write), worker, hub, setup, openFolder, log.Write);
             worker.Backups = backups;
+            var tabletParts = services.Tablet(() => setup.CommunityFolder);
+            var tablet = new TabletService(tabletParts, setup, log.Write);
             // After the worker: its constructor publishes the first snapshot, which the ask count reads.
             var pin = new PinLock(new FilePinStore(options.DataFolder, new DpapiProtector(), log.Write), TimeProvider.System,
                 () => OpenAsks.Count(hub.Latest), new FileDeviceStore(options.DataFolder, new DpapiProtector(), log.Write),
@@ -161,7 +163,7 @@ internal static class Program
                 () => AppRestart.Restart(args, post, log.Write), log.Write);
             parts = new WebServer.WebParts(worker, hub, TimeSpan.FromMilliseconds(250),
                 Path.Combine(AppContext.BaseDirectory, "wwwroot"), pin, setup, apps, history, phone, realWorld)
-                { Events = events, Airports = airports, Reset = resetting, Backups = backups, Updates = (updater, () => post(TrayIcon.End)),
+                { Events = events, Airports = airports, Reset = resetting, Backups = backups, Tablet = tablet, Updates = (updater, () => post(TrayIcon.End)),
                     Report = new(VelopackUpdates.ThisBuild().Number.ToString(3), installer.Installed, lastRun, () => log.Tail()),
                     Opening = new(services.Opener, log.Write, TimeProvider.System) };
             var web = WebServer.Build(options, parts);
@@ -175,6 +177,7 @@ internal static class Program
             worker.Start();
             realWorld.Start();
             updater.Start();
+            tablet.Start();
             var awake = new KeepAwakeService(hub, () => setup.Settings.KeepAwake, services.KeepAwake, log.Write);
             awake.Start();
             log.Write($"Started at {url}");
@@ -188,6 +191,8 @@ internal static class Program
                 var shown = window;
                 if (services.Apps.Picker is WindowsAppPicker picker)
                     picker.Owner = () => shown.OnScreen && shown.Handle != 0 ? new Owned(shown.Handle) : null;
+                if (tabletParts.Picker is WindowsCommunityPicker folderPicker)
+                    folderPicker.Owner = () => shown.OnScreen && shown.Handle != 0 ? new Owned(shown.Handle) : null;
                 if (copyPlace is WindowsResetCopyPlace copyWindow)
                     copyWindow.Owner = () => shown.OnScreen && shown.Handle != 0 ? new Owned(shown.Handle) : null;
                 hub.WindowShown = () => shown.OnScreen;
@@ -225,6 +230,7 @@ internal static class Program
             awake.DisposeAsync().AsTask().GetAwaiter().GetResult();
             // Before the worker, whose channel a stopping read still posts to.
             updater.DisposeAsync().AsTask().GetAwaiter().GetResult();
+            tablet.DisposeAsync().AsTask().GetAwaiter().GetResult();
             history.DisposeAsync().AsTask().GetAwaiter().GetResult();
             realWorld.DisposeAsync().AsTask().GetAwaiter().GetResult();
             backups.DisposeAsync().AsTask().GetAwaiter().GetResult();

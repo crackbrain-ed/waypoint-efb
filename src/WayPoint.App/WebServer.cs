@@ -48,6 +48,9 @@ public static class WebServer
         /// <summary>The backups of the flight file; none in a test that leaves it out.</summary>
         public BackupService? Backups { get; init; }
 
+        /// <summary>The card "In the sim's tablet"; none in a test that leaves it out.</summary>
+        public TabletService? Tablet { get; init; }
+
         /// <summary>What a report to GitHub is made of; none in a test that leaves it out.</summary>
         public ReportSource? Report { get; init; }
 
@@ -394,6 +397,7 @@ public static class WebServer
         if (parts.Updates is { } updates) UpdateRoutes(app, updates.Updater, updates.Exit);
         if (parts.Report is { } report) ReportRoutes.Map(app, report, hub);
         if (parts.Backups is { } backups) BackupRoutes.Map(app, backups);
+        if (parts.Tablet is { } tablet) TabletRoutes.Map(app, tablet);
         if (parts.Opening is { } opening) OpenRoutes.Map(app, opening, hub, setup, parts.Events);
         app.Map("/ws", context => Socket(context, hub, pin, where, broadcastInterval, app.Lifetime.ApplicationStopping));
     }
