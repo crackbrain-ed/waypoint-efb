@@ -7,6 +7,7 @@ import { tmpdir } from 'node:os';
 import { dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { someApproaches } from '../src/testing/approaches.ts';
+import { catalogueFor } from '../src/testing/plugins.ts';
 import { ended, gone, sleep } from './edge.mjs';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..', '..');
@@ -300,6 +301,25 @@ const openLine = (name, word = 'Change') => async (page) => {
   await page.until(`!!document.querySelector('.wp-flow-step__panel')`, `${name} open`);
   await sleep(300);
 };
+/** wayPoint with this setup, and the catalogue the core makes of it. */
+const accounts = { ...fixture('setup/vamsys-connections.json'), vatsim: 'saved', vatsimId: '9000001', fileForMe: true, bookForMe: true, makePlan: true };
+const plugins = (view = {}, sessions = {}, device = false, featured = 'vamsysVatsim') => {
+  const setup = { ...accounts, ...view }, signedIn = { vamsys: 'signedIn', vatsim: 'signedIn', simbrief: 'signedIn', ...sessions };
+  return fed('start-recent.json', 'main h1', both(flyAs(featured), (s) => ({ ...s, sessions: signedIn, lists: { ...s.lists, version: '1', at: null, airline: airlines } })),
+    { '/api/setup': setup, '/api/plugins': catalogueFor(setup, signedIn, device) });
+};
+/** Settings, Plugins, with this row open. */
+const settingsPlugins = async (page) => {
+  await page.until(press('Plugins', 'main'), 'the tab Plugins', 10000);
+  await page.until(`!!document.querySelector('.wp-conn-group .wp-flow-step')`, 'the plugins');
+};
+const openRow = (name) => async (page) => {
+  await page.until(`(() => { const b = [...document.querySelectorAll('.wp-conn-group .wp-flow-step__toggle')].find((e) => e.getAttribute('aria-label')?.endsWith(${JSON.stringify(name)})); b?.click(); return !!b; })()`, `the row of ${name}`);
+  await page.until(`!!document.querySelector('.wp-conn-group .wp-flow-step__panel')`, `${name} open`);
+  await sleep(300);
+};
+const pluginRow = (name, ...how) => then(plugins(...how), place('Settings'), settingsPlugins, openRow(name));
+const key = (more = {}) => ({ hasKey: true, last4: 'WXYZ', ceiling: 2000, monthUsed: 60, left: 1940, fr24Last30Days: 60, usageReadAt: null, source: 'fr24', ...more });
 export const views = [
   // Locked, with two asks waiting; and the first run where it speaks of this PC.
   ['lock', fed('start-recent.json', '#unlock-pin', (s) => s, { '/api/lock': { locked: true, pinSet: true, waitSeconds: 0, asksWaiting: 2, here: 'pc' } })],
@@ -358,13 +378,15 @@ export const views = [
   ...[['hour', 75], ['near', 12]].map(([name, minutes]) => [`flight-ticks-${name}`, fed('plan-ready.json', '.ol-open__ticks',
     (s) => ({ ...s, now: new Date(Date.parse(s.flight.plan.times.offBlocks) - minutes * 60000).toISOString() }))]),
   ['flows', place('Flows')],
-  ...['vAMSYS account', 'SimBrief account', 'VATSIM account', 'vPilot connect', 'Flightradar24 account']
-    .map((a) => [`flows-${a.split(' ')[0].toLowerCase()}`, then(place('Flows'), sheet(a))]),
-  ['flows-vamsys-several', then(fed('start-recent.json', 'main h1', both(flyAs('vamsysVatsim'), (s) => ({ ...s, lists: { ...s.lists, version: '1', at: null, airline: airlines } })),
-    { '/api/setup': fixture('setup/vamsys-connections.json') }), place('Flows'), sheet('vAMSYS account'),
-    (page) => page.until(noteUnderList('.wp-sheet--wide .wp-conn', 'vamsys-airline-pick'), 'the note under the pick list, inside the sheet'))],
-  ['flows-vpilot-older', then(fed('start-recent.json', 'main h1', flyAs('vamsysVatsim'), { '/api/setup': { ...fixture('setup/vamsys-connections.json'), vPilot: { on: true, state: 'waits', older: true } } }),
-    place('Flows'), sheet('vPilot connect'))],
+  // The accounts' switches on their lines, SimBrief's off an airline flight, and what connects vPilot, with an older plugin too.
+  ['flows-accounts', then(plugins(), place('Flows'), openLine('vAMSYS'))],
+  ['flows-simbrief', then(plugins({}, {}, false, 'simbriefVatsim'), place('Flows'))],
+  ['flows-vpilot', then(plugins(), place('Flows'), openLine('vPilot'))],
+  ['flows-pegasus', then(plugins({ pegasus: { ...accounts.pegasus, on: true } }), place('Flows'), openLine('Pegasus'), async (page) => {
+    await page.evaluate("document.querySelector('.wp-flow-step__panel').scrollIntoView({ block: 'center', behavior: 'instant' })");
+    await sleep(300);
+  })],
+  ['flows-vpilot-older', then(plugins({ vPilot: { on: true, state: 'waits', older: true } }), place('Flows'), openLine('vPilot'))],
   // With apps of the pilot's: the lines, one open on its controls, the foot, and what "Add an app" found.
   ['flows-row', then(withApps, place('Flows'), openLine('Example Tool'))],
   ['flows-row-left', then(fed('start-recent.json', 'main h1', both(flyAs('vamsysVatsim'), (s) => ({ ...s, closing: fixture('snapshots/closing-left-open.json').closing })), { '/api/setup': fixture('setup/apps.json') }),
@@ -373,9 +395,6 @@ export const views = [
   ['flows-foot', then(withApps, place('Flows'), async (page) => { await page.until(`!!document.querySelector('.wp-flow-mains, .wp-flow-steps--lines ~ .wp-list-row')`, 'the main switches'); })],
   ['flows-every-line', then(fed('start-recent.json', 'main h1', flyAs('vamsysVatsim'), { '/api/setup': everyLine() }), place('Flows'),
     async (page) => { await page.until(`!!document.querySelector('.wp-flow-cap')`, 'the lines'); })],
-  ...[['none', { hasKey: false, last4: null, ceiling: 2000, monthUsed: null, left: null, fr24Last30Days: null, usageReadAt: null, source: 'adsblol' }],
-    ['key', { hasKey: true, last4: 'WXYZ', ceiling: 2000, monthUsed: 40, left: 1960, fr24Last30Days: 40, usageReadAt: null, source: 'fr24' }]].map(([name, realWorld]) =>
-    [`flows-fr24-${name}`, then(fed('start-recent.json', 'main h1', flyAs('vamsysVatsim'), { '/api/setup': { ...fixture('setup/apps.json'), realWorld } }), place('Flows'), sheet('Flightradar24 account'))]),
   ['flows-apps', then(withApps, place('Flows'), sheet('Add an app'))],
   ['flight-record', then(fed('vatsim-cruise.json', '.ol-more'), sheet('More'), sheet('Flight record'))],
   ...['Flights', 'You', 'Aircraft', 'Airports', 'Evenings'].map((t) => [`logbook-${t.toLowerCase()}`, then(place('Logbook'), tab(t))]),
@@ -390,6 +409,26 @@ export const views = [
     await sleep(500);
   })],
   ...['Appearance', 'Window', 'Notifications', 'Phone and tablet'].map((t) => [`settings-${t.split(' ')[0].toLowerCase()}`, then(place('Settings'), tab(t))]),
+  // The page Plugins: as it opens, a row of each kind, and what needs the pilot.
+  ['settings-plugins', then(plugins({ realWorld: key() }), place('Settings'), settingsPlugins)],
+  ['settings-plugins-unset', then(plugins({ simbrief: 'none', identifier: null, proof: null, airline: 'none', airlineSite: null, vatsim: 'none', vatsimId: null }), place('Settings'), settingsPlugins, openRow('SimBrief'))],
+  ['settings-plugin-vamsys', then(pluginRow('vAMSYS'), (page) => page.until(noteUnderList('.wp-conn-group .wp-flow-step__panel', 'airline-pick'), 'the note under the pick list, inside the row'))],
+  ['settings-plugin-vatsim', pluginRow('VATSIM', {}, { vatsim: 'signedOut' })],
+  ['settings-plugin-simbrief', pluginRow('SimBrief')],
+  ['settings-plugin-fr24', pluginRow('Flightradar24', { realWorld: key() })],
+  ['settings-plugin-fr24-none', pluginRow('Flightradar24', { realWorld: key({ hasKey: false, last4: null, monthUsed: null, left: null, fr24Last30Days: null, source: 'adsblol' }) })],
+  ['settings-plugin-fr24-phone', pluginRow('Flightradar24', { realWorld: key() }, {}, true)],
+  ['settings-plugin-vpilot', pluginRow('vPilot')],
+  // One that failed, with its reason on the row.
+  ['settings-plugin-failed', then(fed('start-recent.json', 'main h1', flyAs('vamsysVatsim'), { '/api/setup': accounts, '/api/plugins': { plugins: catalogueFor(accounts).plugins.map((p) => (p.id === 'simbrief'
+    ? { ...p, state: 'failed', reason: 'SimBrief stopped answering. It is off until wayPoint restarts.' } : p)) } }), place('Settings'), settingsPlugins, openRow('SimBrief'))],
+  // The list read once and not again since, and one with nothing in it.
+  ['settings-plugins-unread', then(plugins({ realWorld: key() }), place('Settings'), settingsPlugins, async (page) => {
+    await page.evaluate(`(() => { const real = window.fetch; window.fetch = (url, ...rest) => (String(url).startsWith('/api/plugins') ? Promise.reject(new Error()) : real(url, ...rest)); })()`);
+    await page.evaluate("document.querySelector('.wp-conn-group .wp-flow-step__toggle').click()");
+    await page.until("!!document.querySelector('.wp-settings__panel [role=\"alert\"]')", 'the line that it is not read');
+  })],
+  ['settings-plugins-empty', then(fed('start-recent.json', 'main h1', flyAs('vamsysVatsim'), { '/api/setup': accounts, '/api/plugins': { plugins: [] } }), place('Settings'), tab('Plugins'))],
   // The card "In the sim's tablet": waiting for MSFS to close, added, without a folder, and refused by Windows. In the tablet's version it is a line.
   ...[['waits', { state: 'adds', wanted: true, unsure: false }], ['added', { state: 'added', wanted: true, unsure: false }],
     ['nofolder', { state: 'notFound', wanted: false, unsure: false, removing: true }],

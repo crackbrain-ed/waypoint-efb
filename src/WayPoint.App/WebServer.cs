@@ -571,7 +571,7 @@ public static class WebServer
         RealResult.NoFlight => Failure(404, "no-flight", "wayPoint has no such flight."),
         RealResult.NotCompleted => Failure(409, "not-completed", "This flight is not finished yet."),
         RealResult.NoTwin => Failure(409, "real-no-twin", "There is no real flight to compare with."),
-        RealResult.NoKey => Failure(409, "real-no-key", "Add a Flightradar24 key in Flows to compare with the real flight."),
+        RealResult.NoKey => Failure(409, "real-no-key", "Add a Flightradar24 key in Settings, Plugins to compare with the real flight."),
         RealResult.SettingsUnread => Failure(409, "real-settings-unread", "wayPoint has not read your settings yet. Nothing was fetched."),
         RealResult.Ceiling => Failure(409, "real-ceiling", $"This would pass your monthly ceiling of {ceiling:N0} credits."),
         RealResult.Busy => Failure(409, "real-busy", "The comparison is being fetched already."),
@@ -840,7 +840,7 @@ public static class WebServer
 
     private static IResult HistoryRefusal(HistoryResult result) => result switch
     {
-        HistoryResult.NoId => Failure(409, "history-no-id", "Save your VATSIM ID in Flows first."),
+        HistoryResult.NoId => Failure(409, "history-no-id", "Save your VATSIM ID in Settings, Plugins first."),
         HistoryResult.Running => Failure(409, "history-running", "wayPoint is already reading your VATSIM history."),
         HistoryResult.Wait => Failure(409, "history-wait", "wayPoint waits between two reads of VATSIM. Try again in a few minutes."),
         HistoryResult.Changed => Failure(409, "history-changed", "That preview is no longer current. Nothing was brought in: look again."),
@@ -953,7 +953,7 @@ public static class WebServer
         CommandResult.ToolNotStarted => Failure(409, "tool-not-started", "wayPoint couldn't start Pegasus. Start it yourself, then press Done."),
         CommandResult.ToolHidden => Failure(409, "tool-hidden", "Pegasus's window is hidden: open it from its tray icon."),
         CommandResult.NotCompleted => Failure(409, "not-completed", "The flight is not finished."),
-        CommandResult.SetupNeeded => Failure(409, "setup-needed", "Finish setup for this scenario in Flows."),
+        CommandResult.SetupNeeded => Failure(409, "setup-needed", "Finish setup for this scenario in Settings, Plugins."),
         CommandResult.NoAsk => Failure(404, "no-ask", "wayPoint has no such ask."),
         CommandResult.AskClosed => Failure(409, "ask-closed", "That ask is already closed."),
         CommandResult.ReadRefused => Failure(409, "read-refused", "wayPoint reads SimBrief only when you ask."),
@@ -978,7 +978,7 @@ public static class WebServer
         CommandResult.NothingHeld => Failure(409, "nothing-held", "No app is waiting for that any more. Nothing was started."),
         CommandResult.NoticeOver => Failure(409, "notice-over", "That question is over. Nothing was started."),
         CommandResult.UnknownSite => Failure(400, "unknown-site", "wayPoint doesn't know that site."),
-        CommandResult.SwitchOff => Failure(409, "switch-off", "Add it in Flows first."),
+        CommandResult.SwitchOff => Failure(409, "switch-off", "Add it in Settings, Plugins first."),
         CommandResult.NotInterrupted => Failure(409, "not-interrupted", "This flight is no longer waiting for an answer."),
         CommandResult.QuestionChanged => Failure(409, "question-changed",
             "What this answer does has changed. Nothing was done: read it again."),

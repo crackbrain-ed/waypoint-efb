@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import { after, test } from 'node:test';
 import { CoreError, type LockState } from './answer.ts';
 import { newPin } from './testing/pins.ts';
+import { catalogue } from './testing/plugins.ts';
 import { load, loadSetup } from './testing/snapshots.ts';
 import type { Page } from './testing/dom.ts';
 
@@ -72,18 +73,45 @@ test('Settings names what belongs to the PC and offers none of it', async () => 
   page.unmount();
 });
 
-test('Flows shows what starts, and leaves changing it to the PC; the accounts and the key to nothing else', async () => {
+test('Flows shows what starts, and leaves changing it to the PC; of the plugins the key and which programs are used', async () => {
   const view = loadSetup('apps');
   const page = render(load('start-recent'), { lock: lock({ locked: false }), setup: view, postSetup: async () => view });
   await at(page, 'Flows');
   assert.deepEqual(pcLines(page), ['Which apps wayPoint starts and closes, and in which order']);
   assert.equal(page.all('.wp-flow-step__move, .wp-flow-mains, .wp-flow-step__panel').length, 0);
   assert.ok(page.all('.wp-flow-step__state').some((s) => /^(On|Off)$/.test(s.textContent!)));
-  page.click(page.button('Flightradar24 account'));
+  page.click(page.button('Flightradar24 account, in Settings'));
   await tick();
-  assert.ok(pcLines(page).includes('Flightradar24 API token'));
-  assert.equal(page.all('#fr24-in, input[type="password"]').length, 0);
-  assert.equal(page.all('#fr24-ceiling-in').length, 1, 'the limit is no secret');
+  assert.deepEqual(pcLines(page), ['Flightradar24 API token']);
+  assert.equal(page.all('input[type="password"]').length, 0);
+  assert.equal(page.all('#plugin-fr24-ceiling').length, 1, 'the limit is no secret');
+  assert.deepEqual(page.all('.wp-conn-group [role="switch"]').map((b) => b.getAttribute('aria-label')).filter((name) => name?.startsWith('Use ')), []);
+  const programs = catalogue().plugins.filter((p) => p.ticked !== undefined).length;
+  assert.equal(page.all('.wp-conn-group .wp-flow-step__control').filter((c) => c.textContent === 'On the PC.').length, programs);
+  page.unmount();
+});
+
+test('the accounts are changed in the plugins, and what wayPoint does for the pilot in Flows', async () => {
+  const view = { ...loadSetup('vamsys-connections'), vatsim: 'saved' as const, vatsimId: '9000001', fileForMe: false };
+  const snapshot = load('start-recent');
+  snapshot.setup.featured = 'vamsysVatsim';
+  const page = render(snapshot, { lock: lock({ locked: false }), setup: view, postSetup: async () => view });
+  await at(page, 'Settings', 'Plugins');
+  page.click(page.button('Change VATSIM'));
+  await tick();
+  const field = page.find<HTMLInputElement>('#plugin-vatsim-id');
+  assert.equal(field.value, '9000001');
+  page.click(page.button('Save: VATSIM ID'));
+  await tick();
+  assert.deepEqual(page.setupPosts.at(-1), ['vatsim', { value: '9000001' }]);
+  assert.equal(page.all('a[target]').length, 0, 'the help opens its page on the PC');
+  await at(page, 'Flows');
+  page.click(page.button('Change vPilot'));
+  await tick();
+  assert.equal(page.all('.wp-flow-step__panel [role="checkbox"]').length, 0, 'starting and closing it is the PC\'s');
+  page.click(page.find('.wp-flow-step__panel [role="switch"]'));
+  await tick();
+  assert.deepEqual(page.setupPosts.at(-1), ['vpilot/connect', { on: !view.vPilot.on }]);
   page.unmount();
 });
 

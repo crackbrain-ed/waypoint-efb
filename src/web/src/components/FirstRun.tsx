@@ -69,7 +69,7 @@ export function useSetup({ setup, postSetup }: SetupCalls, onAnswer?: (before: S
     const [step, body] = what;
     return postSetup(version, ...([step, { ...body, history: choice }] as SetupPost));
   };
-  const write = async (...what: SetupPost): Promise<SetupView | null> => {
+  const write = async (refused: (words: string) => void, what: SetupPost): Promise<SetupView | null> => {
     const version = held.current?.version;
     if (version === undefined) return null;
     const answered = (next: SetupView, refused: boolean) => {
@@ -83,7 +83,7 @@ export function useSetup({ setup, postSetup }: SetupCalls, onAnswer?: (before: S
       if (next) answered(next, false);
       return next;
     } catch (e) {
-      setProblem((e as Error).message);
+      refused((e as Error).message);
       // A refused write can mean the page shows a setup the core has since read: it asks again.
       await setup().then((v) => answered(v, true), () => {});
       return null;
@@ -91,8 +91,8 @@ export function useSetup({ setup, postSetup }: SetupCalls, onAnswer?: (before: S
   };
   // One change at a time: one made while another is saved waits for it, and is sent with the version that one gave.
   const last = useRef<Promise<SetupView | null> | null>(null);
-  const post = (...what: SetupPost): Promise<SetupView | null> => {
-    const next = () => write(...what);
+  const queue = (refused: (words: string) => void, what: SetupPost): Promise<SetupView | null> => {
+    const next = () => write(refused, what);
     const mine = last.current ? last.current.then(next, next) : next();
     last.current = mine;
     void mine.finally(() => {
@@ -102,6 +102,9 @@ export function useSetup({ setup, postSetup }: SetupCalls, onAnswer?: (before: S
     });
     return mine;
   };
+  const post = (...what: SetupPost) => queue(setProblem, what);
+  /** The same post, whose refusal is told where the press stands and not as the page's problem. */
+  const postTelling = (refused: (words: string) => void, ...what: SetupPost) => queue(refused, what);
   // A look for apps takes a while and writes nothing: the page stays usable, and only the apps are taken from its answer.
   const [looking, setLooking] = useState(false);
   const scan = async () => {
@@ -123,7 +126,7 @@ export function useSetup({ setup, postSetup }: SetupCalls, onAnswer?: (before: S
     if (held.current) show({ ...held.current, apps: next.apps });
   };
   const question = asking && <HistoryQuestion answer={asking} />;
-  return { view, problem, busy, post, looking, scan, readApps, question, turnedDown };
+  return { view, problem, busy, post, postTelling, looking, scan, readApps, question, turnedDown };
 }
 
 function Tiles({ ids }: { ids: string[] }) {
@@ -624,7 +627,7 @@ export function FirstRun({ appChoices, browseApp, history, readHistory, bringIn,
       {doneRows(view).some((row) => (row.key === 'vatsim' || row.key === 'airline') && row.skipped) && (
         <p className="wp-wizard__note">
           <Icon name="info" />
-          <span>Nothing is missing for wayPoint itself. A scenario that needs the VATSIM ID or your airline's site says so on Fly and sends you to Flows; it never asks for it there.</span>
+          <span>Nothing is missing for wayPoint itself. A scenario that needs the VATSIM ID or your airline's site says so on Fly and sends you to Settings, Plugins; it never asks for it there.</span>
         </p>
       )}
     </Page>

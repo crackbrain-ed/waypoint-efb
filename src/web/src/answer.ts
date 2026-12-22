@@ -1,4 +1,4 @@
-import type { BackupNotice, ProfilesView, AirlineLists, AppMoment, AskId, Coaching, Debrief, GoalChoice, HistoryState, ApproachesView, Insights, Interruption, MuteTopic, SessionSite, SetupView, Snapshot, UpdateView, Wallpaper, WallpaperTint } from './state.ts';
+import type { BackupNotice, PluginCatalogue, ProfilesView, AirlineLists, AppMoment, AskId, Coaching, Debrief, GoalChoice, HistoryState, ApproachesView, Insights, Interruption, MuteTopic, SessionSite, SetupView, Snapshot, UpdateView, Wallpaper, WallpaperTint } from './state.ts';
 import type { ScenarioId } from './viewModel.ts';
 import type { EventsView } from './events.ts';
 import type { ReportCalls } from './useReport.ts';
@@ -144,6 +144,7 @@ export const postMute = (topic: MuteTopic, forGood: boolean) => post<Coaching>('
 export const postUnmute = (topic: MuteTopic) => post<Coaching>('/api/insights/mutes/remove', { topic });
 
 export const getSetup = () => request<SetupView>('/api/setup');
+export const getPlugins = () => request<PluginCatalogue>('/api/plugins');
 
 export type HistoryChoice = 'keep' | 'remove';
 

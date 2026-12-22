@@ -193,7 +193,7 @@ export function useFly({ snapshot, lost, start, signIn, checkSessions, checkPlan
   };
   const same = kind === 'simbrief' && from !== '' && from === to ? 'From and To are the same airport. SimBrief needs two.' : null;
   const waitingFrom = airline && row && from.length < 4 ? "Waiting for the flight's departure airport." : null;
-  const needs = lacks && { vamsys: "Add your airline's site in Flows.", simbrief: 'Add your SimBrief name in Flows.', vatsim: 'Add your VATSIM ID in Flows.' }[lacks];
+  const needs = lacks && { vamsys: "Add your airline's site in Settings, Plugins.", simbrief: 'Add your SimBrief name in Settings, Plugins.', vatsim: 'Add your VATSIM ID in Settings, Plugins.' }[lacks];
   const sites: (SessionSite | false | undefined)[] = [
     airline ? listed && 'vamsys' : planned && setup.makePlan && 'simbrief',
     online && setup.fileForMe && 'vatsim',
@@ -353,7 +353,8 @@ export function useFly({ snapshot, lost, start, signIn, checkSessions, checkPlan
   useEffect(() => { if (vamsysIn && eventsOpen && reads) readEvents(false); }, [vamsysIn]);
   const pressEvents = (press: EventsPress) => {
     const refused = (e: Error) => refuse('airline', e);
-    if (press === 'connect' || press === 'flows') go('flows');
+    if (press === 'connect') go('settings', { plugin: 'vamsys' });
+    else if (press === 'flows') go('flows');
     else if (press === 'signIn') signIn('vamsys').catch(refused);
     else if (press === 'open') listCalls.open?.().catch(refused);
     else if (press === 'window') lists.show();

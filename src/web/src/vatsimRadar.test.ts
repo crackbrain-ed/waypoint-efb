@@ -1,6 +1,5 @@
 import assert from 'node:assert/strict';
 import { after, test } from 'node:test';
-import { CoreError } from './answer.ts';
 import type { Snapshot } from './state.ts';
 import { act, close, render, type Page } from './testing/dom.ts';
 import { openAccount } from './testing/flows.ts';
@@ -23,20 +22,10 @@ test('the network mark has the link in its menu, and asks the core to open it', 
   page.unmount();
 });
 
-test('the VATSIM account has it in its row, and tells a refusal', async () => {
-  const page = render(online, { setup: loadSetup('vatsim-connections'), plan: async () => { throw new CoreError("VATSIM doesn't show you online now.", 409, 'not-online'); } });
-  await openAccount(page, 'VATSIM');
-  page.click(page.button(link));
-  await tick();
-  assert.deepEqual(page.planned, [{ type: 'track' }]);
-  assert.match(page.text('.wp-app__banner'), /doesn't show you online/);
-  page.unmount();
-});
-
-test('neither place has it without canTrack, or once the core is not heard', async () => {
-  for (const [snapshot, lost] of [[offline, false], [online, true]] as const) {
+test('the header has it not without canTrack, or once the core is not heard, and the account never', async () => {
+  for (const [snapshot, lost] of [[offline, false], [online, true], [online, false]] as const) {
     const page = render(snapshot, { lost, setup: loadSetup('vatsim-connections') });
-    assert.equal(links(page).length, 0);
+    assert.equal(links(page).length, snapshot === online && !lost ? 1 : 0);
     await openAccount(page, 'VATSIM');
     assert.equal(links(page).length, 0);
     page.unmount();

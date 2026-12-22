@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
 import { after, test } from 'node:test';
 import type { FlowLine, SetupView } from './state.ts';
-import { act, close, render, window, type Page } from './testing/dom.ts';
-import { link, openFlows } from './testing/flows.ts';
+import { act, close, render, type Page } from './testing/dom.ts';
+import { field, input, link, openAccount, openFlows, type } from './testing/flows.ts';
 import { load, loadSetup } from './testing/snapshots.ts';
 
 after(close);
@@ -54,13 +54,9 @@ test('with a flight open the bar leads back to it', async () => {
   page.unmount();
 });
 
-function type(page: Page, selector: string, value: string) {
-  const input = page.find<HTMLInputElement>(selector);
-  act(() => {
-    Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype, 'value')!.set!.call(input, value);
-    input.dispatchEvent(new window.Event('input', { bubbles: true }));
-  });
-}
+const KEY = 'Flightradar24 API token', CEILING = 'Monthly credit ceiling';
+const under = (kind: string) => (page: Page, label: string) => field(page, label).querySelector(`.wp-field__${kind}`)!.textContent!;
+const help = under('help'), wrong = under('error');
 
 const account = (over: Partial<NonNullable<SetupView['realWorld']>> = {}): NonNullable<SetupView['realWorld']> => ({
   hasKey: false, last4: null, ceiling: 2000, monthUsed: null, left: null, fr24Last30Days: null, usageReadAt: null, source: 'adsblol', ...over,
@@ -68,11 +64,7 @@ const account = (over: Partial<NonNullable<SetupView['realWorld']>> = {}): NonNu
 
 const withAccount = (real?: NonNullable<SetupView['realWorld']>): SetupView => ({ ...loadSetup('connections'), realWorld: real });
 
-async function openFr24(page: Page) {
-  await openFlows(page, 'Free flight');
-  page.click(page.button('Flightradar24 account'));
-  await tick();
-}
+const openFr24 = (page: Page) => openAccount(page, 'Flightradar24');
 
 test('the Flightradar24 line is the last of every flow and reads Not added while there is no key', async () => {
   const view = loadSetup('connections');
@@ -84,15 +76,17 @@ test('the Flightradar24 line is the last of every flow and reads Not added while
   page.unmount();
 });
 
-test('with a key the line reads the last four and the sheet shows the credits left and the 30-day count', async () => {
+test('with a key the line reads the last four and the row shows the credits left and the 30-day count', async () => {
   const view = withAccount(account({ hasKey: true, last4: 'WXYZ', monthUsed: 60, left: 1940, fr24Last30Days: 60 }));
   view.flows!.justFly.find((l) => l.id === 'fr24')!.state = 'account';
   const page = render(load('start-empty'), { setup: view, postSetup: async () => view });
-  await openFr24(page);
+  await openFlows(page, 'Free flight');
   assert.equal(page.all('.wp-flow-step__state').at(-1)!.textContent, 'Key …WXYZ');
-  assert.match(page.text('#fr24-left'), /Credits left this month: 1,940 of your 2,000/);
-  assert.match(page.text('#fr24-last30'), /Flightradar24 counts 60 credits used in the last 30 days/);
-  assert.equal(page.all('#fr24-in').length, 0, 'no field to type a token while one is saved');
+  await openAccount(page, 'Flightradar24');
+  assert.match(help(page, CEILING), /Credits left this month: 1,940 of your 2,000/);
+  assert.match(page.text('.wp-flow-step__panel'), /Flightradar24 counts 60 credits used in the last 30 days/);
+  assert.equal(input(page, KEY).value, '');
+  assert.match(help(page, KEY), /^Saved, ends in WXYZ\. Without a key/);
   page.unmount();
 });
 
@@ -100,21 +94,21 @@ test('an unread usage count says so', async () => {
   const view = withAccount(account({ hasKey: true, last4: 'WXYZ' }));
   const page = render(load('start-empty'), { setup: view, postSetup: async () => view });
   await openFr24(page);
-  assert.match(page.text('#fr24-last30'), /Credits used in the last 30 days: not read from Flightradar24$/);
+  assert.match(page.text('.wp-flow-step__panel'), /Credits used in the last 30 days: not read from Flightradar24$/);
   page.unmount();
 });
 
-test('the sheet reads the usage when it opens, and adding a key posts the token once and clears the field', async () => {
+test('the press on the line reads the usage once, and adding a key posts the token once and clears the field', async () => {
   const view = withAccount(account());
   const page = render(load('start-empty'), { setup: view, postSetup: async () => view });
   await openFr24(page);
   assert.deepEqual(page.setupPosts.map((p) => p[0]), ['fr24/usage']);
-  assert.equal(page.find<HTMLInputElement>('#fr24-in').type, 'password');
-  type(page, '#fr24-in', 'tok-abcdefghijklmnop-WXYZ');
-  page.click(page.button('Add key'));
+  assert.equal(input(page, KEY).type, 'password');
+  type(input(page, KEY), 'tok-abcdefghijklmnop-WXYZ');
+  page.click(page.button(`Save: ${KEY}`));
   await tick();
   assert.deepEqual(page.setupPosts.at(-1), ['fr24', { token: 'tok-abcdefghijklmnop-WXYZ' }]);
-  assert.equal(page.find<HTMLInputElement>('#fr24-in').value, '');
+  assert.equal(input(page, KEY).value, '');
   page.unmount();
 });
 
@@ -128,11 +122,11 @@ test('a refused key shows the core\'s sentence and the field is clear', async ()
     },
   });
   await openFr24(page);
-  type(page, '#fr24-in', 'tok-abcdefghijklmnop-BAD1');
-  page.click(page.button('Add key'));
+  type(input(page, KEY), 'tok-abcdefghijklmnop-BAD1');
+  page.click(page.button(`Save: ${KEY}`));
   await tick();
-  assert.match(page.text('.wp-banner'), /did not accept this token\. Nothing was saved\./);
-  assert.equal(page.find<HTMLInputElement>('#fr24-in').value, '');
+  assert.match(wrong(page, KEY), /did not accept this token\. Nothing was saved\./);
+  assert.equal(input(page, KEY).value, '');
   page.unmount();
 });
 
@@ -140,7 +134,7 @@ test('Remove key posts the removal', async () => {
   const view = withAccount(account({ hasKey: true, last4: 'WXYZ' }));
   const page = render(load('start-empty'), { setup: view, postSetup: async () => view });
   await openFr24(page);
-  page.click(page.button('Remove the Flightradar24 key'));
+  page.click(page.button(`Remove: ${KEY}`));
   await tick();
   assert.deepEqual(page.setupPosts.at(-1), ['fr24/remove']);
   page.unmount();
@@ -150,16 +144,16 @@ test('the ceiling is saved as a whole number, and one outside the range is not e
   const view = withAccount(account());
   const page = render(load('start-empty'), { setup: view, postSetup: async () => view });
   await openFr24(page);
-  type(page, '#fr24-ceiling-in', '2.5');
-  page.click(page.find('#fr24-ceiling .wp-button'));
+  type(input(page, CEILING), '2.5');
+  page.click(page.button(`Save: ${CEILING}`));
   await tick();
-  assert.match(page.text('#fr24-ceiling-bad'), /Choose a whole number of credits from 0 to 100,000\./);
-  type(page, '#fr24-ceiling-in', '100001');
-  page.click(page.find('#fr24-ceiling .wp-button'));
+  assert.match(wrong(page, CEILING), /Choose a whole number of credits from 0 to 100,000\./);
+  type(input(page, CEILING), '100001');
+  page.click(page.button(`Save: ${CEILING}`));
   await tick();
   assert.ok(!page.setupPosts.some((p) => p[0] === 'fr24-ceiling'));
-  type(page, '#fr24-ceiling-in', '500');
-  page.click(page.find('#fr24-ceiling .wp-button'));
+  type(input(page, CEILING), '500');
+  page.click(page.button(`Save: ${CEILING}`));
   await tick();
   assert.deepEqual(page.setupPosts.at(-1), ['fr24-ceiling', { ceiling: 500 }]);
   page.unmount();
@@ -175,10 +169,10 @@ test('a refusal of the ceiling by the core is shown as it says it', async () => 
     },
   });
   await openFr24(page);
-  type(page, '#fr24-ceiling-in', '500');
-  page.click(page.find('#fr24-ceiling .wp-button'));
+  type(input(page, CEILING), '500');
+  page.click(page.button(`Save: ${CEILING}`));
   await tick();
-  assert.match(page.text('.wp-banner'), /setup has changed/);
+  assert.match(wrong(page, CEILING), /setup has changed/);
   page.unmount();
 });
 
@@ -193,7 +187,7 @@ const nameOf = (row: Element) => row.querySelector('.wp-flow-step__name')!.textC
 const spoken = (el: Element) => el.getAttribute('aria-label') ?? el.textContent!;
 
 test('every control of a line is inside its row and its spoken name holds the line\'s name; a row has one control place', async () => {
-  // Every kind of line: switches, accounts, a swap, a missing program with a switch, and vPilot missing with its Connect.
+  // Every kind of line: switches, accounts, a swap, a missing program with a switch, and vPilot missing with what connects it.
   const view = withLines((l) => {
     if (l.id === 'volanta') l.control = { kind: 'swap', on: true, enabled: true };
     if (l.id === 'activeSky' || l.id === 'vpilot' || l.id === 'gsx') l.state = 'missing';
@@ -219,7 +213,7 @@ test('every control of a line is inside its row and its spoken name holds the li
     }
   }
   const row = (name: string) => rows(page).find((r) => nameOf(r) === name)!;
-  assert.deepEqual([...row('vPilot').querySelectorAll('.wp-flow-step__head .wp-button')].map(spoken), ['Locate vPilot', 'vPilot connect']);
+  assert.deepEqual([...row('vPilot').querySelectorAll('.wp-flow-step__head .wp-button')].map(spoken), ['Locate vPilot', 'Change vPilot']);
   assert.equal(spoken(row('Active Sky').querySelector('.wp-flow-step__head .wp-button')!), 'Locate Active Sky');
   assert.equal(spoken(row('GSX').querySelector('.wp-flow-step__control .wp-button')!), 'Locate GSX');
   assert.equal(spoken(row('Volanta').querySelector('.wp-flow-step__control .wp-button')!), 'Swap Volanta');

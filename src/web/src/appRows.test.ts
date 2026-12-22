@@ -43,8 +43,8 @@ test('a line opens in place on its own controls alone, one line at a time', asyn
     assert.deepEqual(page.all('.wp-flow-step__panel').map((p) => [p.id, p.closest('li') === lineOf(page, name)]), [[`line-${id}`, true]], name);
     assert.deepEqual(controls(page), has, name);
   }
-  // The accounts, the report and the programs with nothing to change have none.
-  assert.equal(page.all('.wp-flow-step__toggle').length, 7);
+  // The accounts, the report and the programs with nothing to change have none. vPilot's opens on what connects it.
+  assert.equal(page.all('.wp-flow-step__toggle').length, 8);
   for (const name of ['vAMSYS', 'SimBrief', 'VATSIM', 'Flight report', 'Flightradar24']) assert.equal(lineOf(page, name).querySelectorAll('.wp-flow-step__toggle').length, 0, name);
   page.unmount();
 });

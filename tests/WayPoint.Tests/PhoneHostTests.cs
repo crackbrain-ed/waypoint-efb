@@ -340,6 +340,8 @@ public class PhoneHostTests
             ["/api/settings/phone"] = "Phone and tablet access is turned on and off on the PC.",
             ["/api/settings/phone/sign-out"] = "Phone and tablet access is turned on and off on the PC.",
             ["/api/setup/window"] = "Window settings are changed on the PC.",
+            ["/api/setup/fr24"] = "The Flightradar24 key is changed on the PC.",
+            ["/api/setup/fr24/remove"] = "The Flightradar24 key is changed on the PC.",
         };
         foreach (var (path, message) in routes)
         {

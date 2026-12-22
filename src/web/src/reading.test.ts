@@ -443,11 +443,12 @@ test('a place that lives on after the read keeps its one status line, so what ca
     page.click(page.all('.wp-app__nav a').find((a) => a.textContent === 'Flows')!);
     await tick();
     if (sheet) {
-      page.click(page.find('button[aria-label="VATSIM account"]'));
+      page.click(page.find('button[aria-label="VATSIM account, in Settings"]'));
+      await tick();
       await tick();
     }
-    const at = { ...page, all: (selector: string) => page.all(selector).filter((e) => !sheet || e.closest('.wp-sheet')) };
-    same(at, sheet ? 'the Account sheet' : 'Flows', () => page.update({ ...structuredClone(snapshot), sessions: { vatsim: 'signedOut' } }), /Checking…/, /Not signed in/);
+    const at = { ...page, all: (selector: string) => page.all(selector).filter((e) => !sheet || e.closest('.wp-flow-step__panel')) };
+    same(at, sheet ? 'the account in Settings' : 'Flows', () => page.update({ ...structuredClone(snapshot), sessions: { vatsim: 'signedOut' } }), /Checking…/, /Not signed in/);
     page.unmount();
   }
 });
