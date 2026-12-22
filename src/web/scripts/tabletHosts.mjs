@@ -55,9 +55,13 @@ const waysOut = () => page.evaluate(`[...document.querySelectorAll('a[href], are
   .map((e) => 'leads out: ' + e.outerHTML.slice(0, 200))`);
 let pressed = 0, agreed = 0;
 const question = `document.querySelector('#pc-question')`;
+/** Of these, the ones a finger can't hit well. */
+const small = (what) => page.evaluate(`(() => { const least = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--hit-min'));
+  return [...${what}].filter((e) => e.checkVisibility()).map((e) => [e, e.getBoundingClientRect()]).filter(([, r]) => !(r.width >= least - 0.5 && r.height >= least - 0.5))
+    .map(([e, r]) => 'too small: ' + e.textContent + ' ' + r.width.toFixed(1) + 'x' + r.height.toFixed(1) + ', ' + least); })()`);
 /** Presses everything that is a link in today's page: asked first each time. The first is agreed to, the others are not. */
 async function pressAll() {
-  const problems = [];
+  const problems = await small("document.querySelectorAll('[data-pc]')");
   const names = await page.evaluate(`[...document.querySelectorAll('[data-pc]')].map((e) => e.dataset.pc)`);
   for (const [i, name] of names.entries()) {
     const there = await page.evaluate(`(() => { const e = document.querySelectorAll('[data-pc]')[${i}]; e?.click(); return !!e; })()`);
@@ -65,6 +69,7 @@ async function pressAll() {
     pressed++;
     await sleep(100);
     if (!await page.evaluate(`${question}?.closest('[role="dialog"]').textContent.includes("This opens on your PC's screen. It can cover the sim.")`)) { problems.push(`${name} doesn't ask first`); continue; }
+    if (!i) problems.push(...await small(`${question}.closest('[role="dialog"]').querySelectorAll('button')`));
     const yes = i === 0;
     await page.evaluate(`[...${question}.closest('[role="dialog"]').querySelectorAll('button')].find((b) => b.textContent === ${JSON.stringify(yes ? 'Open on the PC' : 'Not now')}).click()`);
     await sleep(yes ? 400 : 50);
@@ -142,7 +147,7 @@ try {
   for (const [name, reach] of chosenInTablet(opt('only')?.split(','))) await walk(name, reach);
 
   // Links that no recorded place has open: an event's page in the panel and on the pass, and the help of an account.
-  await walk('links: an event', events({ at: 'ready', readAt: '2026-01-10T10:02:00Z', events: [{ ...invented, link: 'https://va.example.com/events/1' }] }),
+  await walk('links: an event', events({ at: 'noAnswer', readAt: '2026-01-10T09:02:00Z', events: [{ ...invented, link: 'https://va.example.com/events/1' }] }),
     async () => (await page.evaluate(`document.querySelectorAll('[data-pc="airline-event"]').length`) ? [] : ['no press for the event']));
   await walk('links: the help of an account', async () => {
     await chosen(['flows-connections', 'flows'])[0][1](page);
