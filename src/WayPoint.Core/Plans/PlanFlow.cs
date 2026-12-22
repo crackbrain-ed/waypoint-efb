@@ -76,9 +76,10 @@ public sealed partial class PlanFlow
     private readonly Dictionary<AskId, Ask> _asks = [];
     private readonly IReadOnlyList<string> _tools;
     private readonly string _staticId;
+    private readonly PluginPlans _planner;
     private readonly FlightPick? _pick;
     private readonly bool _airline;
-    private readonly string? _lastArrival;
+    private string? _lastArrival;
     private readonly IReadOnlySet<string> _flown;
     private readonly IReadOnlyList<CancelledFlight> _cancelled;
     /// <summary>The request id of the picked plan, when it is an older one the pilot chose with "Use this plan".</summary>
@@ -94,9 +95,11 @@ public sealed partial class PlanFlow
     private PlanSummary? _picked;
     private PlanSummary? _latest;
     /// <summary>The last answer of this run, with its text: "Use this plan" takes it without asking SimBrief again.</summary>
-    private SimBriefRead.Got? _got;
+    private PlanAnswer.Got? _got;
     /// <summary>A press was answered, and the plan is still not there.</summary>
     private bool _asked;
+    /// <summary>What the last answer of a planner without tags held for this flight; null with one that keeps them.</summary>
+    private MatchedPlan? _matched;
     private string _read = "idle";
     private string? _message;
     private DateTimeOffset? _readAt;
@@ -148,6 +151,7 @@ public sealed partial class PlanFlow
     {
         _ground = plugins?.Filler<IGroundHandling>(tools);
         _loader = plugins?.Filler<ILoadingStatus>(tools);
+        _planner = PluginPlans.Of(plugins);
         _charts = plugins?.Filler<ICharts>();
         _tracker = plugins?.Filler<IFlightTracker>(tools)?.Plugin;
         var network = NetworkClient.FlightNetwork.Of(plugins, start.Scenario);
@@ -157,10 +161,17 @@ public sealed partial class PlanFlow
         _staticId = SimBriefAddress.StaticId(flightId);
         _online = Tools.Online(start.Scenario);
         _airline = Tools.Airline(start.Scenario);
-        (_lastArrival, _flown) = (lastArrival, flown ?? new HashSet<string>());
-        if (_airline && lastArrival is not null && start.From != "" && lastArrival != start.From) _asks[AskId.Jumpseat] = new() { RaisedAt = start.At, Kind = "done" };
+        _flown = flown ?? new HashSet<string>();
+        ArrivedAt(lastArrival);
         _asks[AskId.MakePlan] = new() { RaisedAt = start.At };
         _asks[AskId.LoadAtOrigin] = new() { RaisedAt = start.At };
+    }
+
+    /// <summary>Where the flight before ended, once that is known.</summary>
+    public void ArrivedAt(string? airport)
+    {
+        _lastArrival = airport;
+        if (_airline && airport is not null && _start.From != "" && airport != _start.From) _asks.TryAdd(AskId.Jumpseat, new() { RaisedAt = _start.At, Kind = "done" });
     }
 
     /// <summary>Whether a program of the flow is in use now: its tick may go during the flight, and then nothing is asked of it.</summary>
@@ -174,9 +185,9 @@ public sealed partial class PlanFlow
     public PlanSummary? Picked => _picked;
     public string StaticId => _staticId;
 
-    /// <summary>The id a read asks SimBrief for, once a plan may have been made with it; null to ask for the latest, which
+    /// <summary>The id a read asks the planner for, once a plan may have been made with it; null to ask for the latest, which
     /// is also how a plan chosen on Fly is found.</summary>
-    public string? ReadId => _pageOpened && !_airline ? _staticId : null;
+    public string? ReadId => _pageOpened && !_airline && _planner.Tags ? _staticId : null;
 
     /// <summary>Every plan this flight picked, the last one and those it replaced.</summary>
     public IReadOnlyList<string> PickedIds => _recorded.Where(e => e.Kind == EventKind.PlanPicked)
@@ -200,7 +211,7 @@ public sealed partial class PlanFlow
 
     /// <summary>The latest plan there was made before Dispatch. It never counts by itself; the pilot may take it by name.</summary>
     private PlanSummary? Offered => _picked is null && _got is { Plan: var plan } && plan.MadeAt <= _start.At
-        && TonightsPlan.Acceptable(plan, _start, _flown, _cancelled) ? plan : null;
+        && TonightsPlan.Acceptable(plan, _start, _flown, _cancelled, _planner.Tags) ? plan : null;
 
     public bool MakePlanSkipped => _asks[AskId.MakePlan] is { Done: true, Close: "skipped" };
     private bool Newer => _picked is not null && _latest is not null && _latest.RequestId != _picked.RequestId;
@@ -246,7 +257,7 @@ public sealed partial class PlanFlow
     }
 
     /// <param name="chosen">The pilot took this older plan by name.</param>
-    public PlanEffects Read(SimBriefRead read, DateTimeOffset now, bool chosen = false)
+    public PlanEffects Read(PlanAnswer read, DateTimeOffset now, bool chosen = false)
     {
         List<PlanEvent> events = [];
         _readAt = now;
@@ -256,18 +267,30 @@ public sealed partial class PlanFlow
             _read = "idle";
             return PlanEffects.None;
         }
-        _readWorked = read is SimBriefRead.Got;
-        if (read is not SimBriefRead.Got got)
+        _readWorked = read is PlanAnswer.Got;
+        if (read is not PlanAnswer.Got got)
         {
-            (_read, _message) = ("failed", read.Problem);
+            (_read, _message) = ("failed", read.Problem(_planner.Planner));
             return PlanEffects.None;
         }
+        if (!_planner.Tags)
+        {
+            _matched = PlanMatch.Of(got, _start, _pick, chosen ? got.Plan.RequestId : Accepted,
+                p => !_flown.Contains(p.RequestId) && !TonightsPlan.OfCancelled(p, _airline, _cancelled));
+            // None is taken for the flight's, not even as one that differs.
+            if (_matched.Plan is not { } matched)
+            {
+                (_read, _message, _latest, _got) = ("idle", null, got.Plan, null);
+                return PlanEffects.None;
+            }
+            got = matched;
+        }
         (_read, _message, _latest, _got) = ("idle", null, got.Plan, got);
-        var take = chosen && _picked is null && TonightsPlan.Acceptable(got.Plan, _start, _flown, _cancelled);
-        var verdict = TonightsPlan.Judge(got.Plan, _start, _staticId, _cancelled, take ? got.Plan.RequestId : Accepted);
+        var take = chosen && _picked is null && TonightsPlan.Acceptable(got.Plan, _start, _flown, _cancelled, _planner.Tags);
+        var verdict = TonightsPlan.Judge(got.Plan, _start, _staticId, _cancelled, take ? got.Plan.RequestId : Accepted, _planner.Tags);
         // A plan with other airports is not tonight's yet: the corrected one takes its place.
         var corrected = _picked is not null && verdict is Verdict.Tonights
-            && TonightsPlan.Judge(_picked, _start, _staticId, _cancelled, Accepted) is Verdict.Differs;
+            && TonightsPlan.Judge(_picked, _start, _staticId, _cancelled, Accepted, _planner.Tags) is Verdict.Differs;
         // A plan taken by hand may be an earlier one: the plan vAMSYS makes after Start is tonight's.
         var replaces = _airline && _picked is not null && _picked.RequestId == _accepted && got.Plan.RequestId != _picked.RequestId
             && got.Plan.MadeAt > _start.At && verdict is Verdict.Tonights;
@@ -510,13 +533,13 @@ public sealed partial class PlanFlow
     }
 
     /// <summary>Takes up what the file kept, after a restart.</summary>
+    /// <param name="kept">What the record holds; null when it is no plan.</param>
     /// <param name="connectUnraised">The file shows the connect ask was never raised: the pilot was on the network, or the filing had closed and the ask had not come up. It stays unraised.</param>
-    public void Restore(PlanRecord? record, IReadOnlyList<EventRow> events, bool connectUnraised = false)
+    public void Restore(PlanRecord? record, PlanSummary? kept, IReadOnlyList<EventRow> events, bool connectUnraised = false)
     {
         // Whether the page was opened before the restart is not stored, so the plan is asked for by id.
         _pageOpened = true;
-        if (record is not null && PlanDocument.Parse(record.RawJson) is PlanParse.Ok ok)
-            (Record, _picked, _latest) = (record, ok.Plan, ok.Plan);
+        if (record is not null && kept is not null) (Record, _picked, _latest) = (record, kept, kept);
         foreach (var row in events)
         {
             if (row.Kind is not (EventKind.AskSeen or EventKind.AskDone or EventKind.AskSkipped or EventKind.PlanPicked or EventKind.AirportsChanged or EventKind.NetworkForgotten or EventKind.PlanPressed or EventKind.BookingStep or EventKind.PegasusPressed))
@@ -614,7 +637,7 @@ public sealed partial class PlanFlow
     private void Advance(DateTimeOffset now, List<PlanEvent> events)
     {
         if (MakePlanSkipped || _picked is null) return;
-        if (_asks[AskId.MakePlan].Open && TonightsPlan.Judge(_picked, _start, _staticId, _cancelled, Accepted) is Verdict.Tonights)
+        if (_asks[AskId.MakePlan].Open && TonightsPlan.Judge(_picked, _start, _staticId, _cancelled, Accepted, _planner.Tags) is Verdict.Tonights)
             Close(events, AskId.MakePlan, "seen",
                 $"Plan made {_picked.MadeAt.UtcDateTime:HH:mm}Z, {_picked.Origin.Icao} to {_picked.Destination.Icao}.", now);
 
@@ -660,7 +683,7 @@ public sealed partial class PlanFlow
         _picked.RequestId, _picked.MadeAt, Record.PickedAt, _picked.Origin.Icao, _picked.Destination.Icao,
         _picked.Origin is { Lat: not null, Lon: not null }, _picked.Alternate, _picked.Callsign, _picked.AircraftIcao,
         _picked.Registration, _picked.InitialAltitudeFt, _picked.Fuel.RampKg, _picked.Fuel.TakeoffKg, _picked.Fuel.LandingKg,
-        _picked.PaxCount, _picked.Units.Equals("lbs", StringComparison.OrdinalIgnoreCase), PlanTimes.From(_picked),
+        _picked.PaxCount, _picked.InPounds, PlanTimes.From(_picked),
         Fixes(_picked))
     {
         Charts = ChartsOf(_picked), Ofp = _picked.Ofp, OriginRunway = _picked.OriginRunway, DestinationRunway = _picked.DestinationRunway,
@@ -671,7 +694,7 @@ public sealed partial class PlanFlow
 
     public PlanReadView ReadView => new(_read, _message, _readAt, _latest is null ? null : new(
         _latest.RequestId, _latest.MadeAt, _latest.Origin.Icao, _latest.Destination.Icao,
-        TonightsPlan.Judge(_latest, _start, _staticId, _cancelled, Accepted).Word))
+        _matched is { Plan: null } ? new Verdict.NotTonights(default).Word : TonightsPlan.Judge(_latest, _start, _staticId, _cancelled, Accepted, _planner.Tags).Word))
     {
         Status = Status,
     };
@@ -682,12 +705,14 @@ public sealed partial class PlanFlow
         get
         {
             if (_picked is null || IsOpen(AskId.MakePlan) || MakePlanSkipped) return null;
-            if (Newer && TonightsPlan.Judge(_latest!, _start, _staticId, _cancelled, Accepted) is not Verdict.Tonights)
+            if (_matched is { Plan: null, Equal: false }) return new("otherFlight", $"No plan in {_planner.Planner} fits this flight now");
+            if (_matched is null && Newer && TonightsPlan.Judge(_latest!, _start, _staticId, _cancelled, Accepted, _planner.Tags) is not Verdict.Tonights)
                 return new("otherFlight", "SimBrief's latest plan is another flight");
             var held = Loads?.PlanId;
             if (held is not null && held != _picked.RequestId) return new(PlanStatusView.OtherInLoader, $"{_loader!.Plugin.Name} holds another plan");
-            if (Newer) return new("cantTell", "Can't tell: SimBrief has a newer plan for this flight");
-            return held is not null || _readWorked ? new("current", "Plan is current") : new("cantTell", "Plan not read again yet");
+            if (_matched is { Equal: true }) return new("cantTell", $"Can't tell: two plans in {_planner.Planner} fit this flight");
+            if (Newer) return new("cantTell", $"Can't tell: {_planner.Planner} has a newer plan for this flight");
+            return held is not null || _readWorked ? new("current", _planner.Tags ? "Plan is current" : $"Plan is current, matched by {PlanMatch.By(_picked, _pick)}") : new("cantTell", "Plan not read again yet");
         }
     }
 
@@ -747,8 +772,11 @@ public sealed partial class PlanFlow
     {
         var again = _airline ? "Press I've booked it again in a moment." : "Press I've generated it again once it is made.";
         if (_read == "failed") return ("wayPoint couldn't read the plan", $"{_message} {again}");
+        if (_matched is { Plan: null }) return _matched.Equal
+            ? ("wayPoint can't tell which plan is yours", $"Two plans in {_planner.Planner} fit this flight equally well. Keep only the one you fly there. {again}")
+            : ("The new plan isn't there yet", $"No plan in {_planner.Planner} fits this flight's route, aircraft and time. {again}");
         return _latest is null ? ("The new plan isn't there yet", again)
-            : TonightsPlan.Judge(_latest, _start, _staticId, _cancelled, Accepted) switch
+            : TonightsPlan.Judge(_latest, _start, _staticId, _cancelled, Accepted, _planner.Tags) switch
             {
                 Verdict.NoAirlineTag => ("The new plan isn't there yet", $"SimBrief's latest plan was not made by vAMSYS. {again}"),
                 Verdict.Cancelled => ("The new plan isn't there yet", $"SimBrief's latest plan belongs to a flight you cancelled. {again}"),
@@ -790,7 +818,7 @@ public sealed partial class PlanFlow
     {
         CheckView tonights = _picked is null
             ? _latest is null ? new("tonights", "waiting", "no plan yet") : new("tonights", "waiting", "not tonight's")
-            : TonightsPlan.Judge(_picked, _start, _staticId, _cancelled, Accepted) is Verdict.Differs d
+            : TonightsPlan.Judge(_picked, _start, _staticId, _cancelled, Accepted, _planner.Tags) is Verdict.Differs d
                 ? new("tonights", "differs", string.Join(", ", new[]
                 {
                     d.From is null ? null : $"plan from {d.From}, you typed {_start.From}",

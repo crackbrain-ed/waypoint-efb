@@ -16,6 +16,7 @@ public enum CommandResult
     SetupNeeded, NoAsk, AskClosed, ReadRefused, NotPlanFlight, NoFilingLink, NotOnlineFlight,
     BadRegistration, BadType, BadCallsign, BadDeparture, NotCancellable, NotOpen, ClosingOver, PegasusOver, ClientOver, UnknownSite, SwitchOff,
     BadGoal, GoalsNotYet, CoachingChanged, BadTopic, NotOnline, NoticeOver, ReportOpen, ReportYours, BookingBusy, FilingBusy, Jumpseating, ToolNotFound, ToolNotStarted, ToolHidden, NothingHeld, AwayOver,
+    PlanUnread,
 }
 
 /// <summary>Start as the page sends it. Codes are taken as they are: nothing is repaired.</summary>
@@ -59,6 +60,9 @@ public sealed partial class FlightSession
     private readonly SessionRules _rules;
     /// <summary>Null where no plugin is known: then nothing fills a role.</summary>
     private readonly Plugins.PluginRegistry? _plugins;
+    private readonly Plans.PluginPlans _planner;
+    private readonly Plans.KeptPlans _keptPlans;
+    public Plans.KeptPlans KeptPlans => _keptPlans;
     private readonly ProgramList _programs;
     private readonly string _source;
     private readonly SimSourceKind _kind;
@@ -120,6 +124,9 @@ public sealed partial class FlightSession
         _programs = plugins?.Programs ?? ProgramList.SimOnly;
         (_recorder, _stageRules, _rules, _kind, _setup, _log, _reports) = (recorder, stageRules, rules, kind, setup, log, reports);
         _source = kind == SimSourceKind.Real ? "real" : "replay";
+        _planner = Plans.PluginPlans.Of(plugins);
+        _keptPlans = new(_planner, clock ?? TimeProvider.System);
+        Types = _planner.Types;
         _own = new(log);
         Restart(_recorder.Store.LoadUnfinished(), heldActive: false);
         TakeUpReport((clock ?? TimeProvider.System).GetUtcNow());
@@ -137,7 +144,8 @@ public sealed partial class FlightSession
     /// <summary>What was read from, or kept for, aircraft.json.</summary>
     public void Remember(AircraftMemory memory) => _memory = memory;
 
-    public ISimBriefTypes Types { get; set; } = new SimBriefTypes();
+    /// <summary>The types the planner can plan for.</summary>
+    public AircraftTypes Types { get; set; }
 
     /// <summary>
     /// What the last accepted planned Start adds to the memory, given once; null after a free flight. Called on the session's
@@ -197,6 +205,7 @@ public sealed partial class FlightSession
     public Airports.AirportDirectory? Directory { get; init; }
     private LastFlown? _lastFlown;
     private string? _arrival;
+    private bool _arrivalUnread;
     private bool _lastFlownDue = true, _arrivalDue = true, _airportsDue = true;
     /// <summary>Until one full read worked; after that only the finished flights are added.</summary>
     private bool _airportsAll = true;
@@ -234,6 +243,8 @@ public sealed partial class FlightSession
             try { _lastFlown = LastFlownInLogbook(); }
             catch (StoreException) { _lastFlown = null; }
         }
+        // Its plan could not be read, and the planner may be asked again.
+        if (_arrivalUnread && !_keptPlans.Resting && _keptPlans.Reading is null) _arrivalDue = true;
         if (_arrivalDue)
         {
             _arrivalDue = false;
@@ -264,6 +275,7 @@ public sealed partial class FlightSession
     /// </summary>
     private string? ArrivalOfLastCompleted()
     {
+        _arrivalUnread = false;
         if (_recorder.Store.LoadNewest(_source, 1, completedOnly: true) is not [{ } flight]) return null;
         (double Lat, double Lon) stop;
         if (flight.State.Detector is { Latitude: { } lat, Longitude: { } lon }) stop = (lat, lon);
@@ -272,8 +284,10 @@ public sealed partial class FlightSession
             stop = (last.Sample.Latitude!.Value, last.Sample.Longitude!.Value);
         else return null;
 
-        var plan = _recorder.Store.LoadPlan(flight.Id) is { } record && PlanDocument.Parse(record.RawJson) is PlanParse.Ok ok ? ok.Plan : null;
-        var destination = plan?.Destination;
+        var held = PlanOf(flight.Id, _recorder.Store.LoadPlan(flight.Id));
+        _arrivalUnread = held.Unread;
+        if (held.Unread) return null;
+        var destination = held.Plan?.Destination;
         if (destination is { Lat: { } dLat, Lon: { } dLon } && Geo.DistanceNm(stop.Lat, stop.Lon, dLat, dLon) <= ArrivedNm
             && KnownAirports.IsCode(destination.Icao)) return destination.Icao;
         if (_airports.At(stop.Lat, stop.Lon) is { } near) return near;
@@ -418,7 +432,9 @@ public sealed partial class FlightSession
         // Kept with the flight, so the jumpseat names the same place after a restart. Only when this Start asks for one:
         // a restart judges by the From of then, which "Use the plan's airport" may have changed.
         // A flight chosen from the airline's own list: the airline itself said where the pilot is.
-        var arrived = airline && !open && request.Row is null ? LastArrival() : null;
+        var unread = false;
+        var arrived = airline && !open && request.Row is null ? LastArrival(out unread) : null;
+        _arrivalLateFor = unread ? _flight!.Id : null;
         _flight!.State.LastArrival = arrived == from ? null : arrived;
         _recorder.Touch();
         if (planned)
@@ -1027,6 +1043,7 @@ public sealed partial class FlightSession
         if (_recorder.Store is ReopeningStore store && store.TryOpen(now)) Adopt(now);
         _recorder.SaveIfDue(now);
         RetryReadBack(now);
+        LateArrival(now);
         EndOverdue(now);
         JudgeDisconnect(now);
         JudgeOnStand(now);

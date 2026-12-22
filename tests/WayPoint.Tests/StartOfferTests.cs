@@ -1,3 +1,4 @@
+using WayPoint.Tests.Plugins;
 using WayPoint.Core.Aircraft;
 using WayPoint.Core.Sim;
 
@@ -6,7 +7,7 @@ namespace WayPoint.Tests;
 public sealed class StartOfferTests
 {
     private static readonly DateTimeOffset Now = new(2026, 1, 10, 10, 0, 0, TimeSpan.Zero);
-    private static readonly SimBriefTypes Table = new();
+    private static readonly AircraftTypes Table = Plugins.SimBriefPlugged.Types;
     private static readonly AircraftModel Neo = new("XTW_NEO", null, "XTWN");
     private static readonly AircraftModel Tagged = new("XTW_2X", "XTW", null);
 

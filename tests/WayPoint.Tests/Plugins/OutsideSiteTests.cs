@@ -77,7 +77,7 @@ public sealed class OutsideSiteTests : IDisposable
         ], said);
         // The names the core still asks by.
         Assert.Equal((OutsideSite.SimBrief, OutsideSite.VatsimEvents, OutsideSite.VamsysBooking, OutsideSite.VamsysJumpseat),
-            (SimBriefAddress.Site, SignInSites.NetworkEvents, BookingAddress.PressSite, BookingAddress.JumpseatSite));
+            (SimBriefPlugged.Over(PluginOutside.Nothing).Site, SignInSites.NetworkEvents, BookingAddress.PressSite, BookingAddress.JumpseatSite));
         Assert.Equal((RealWorldBudget.FreePerDay, NetworkPace.Round), (OutsideLimits.Of(OutsideSite.AdsbLol).PerDay, OutsideLimits.Of(OutsideSite.VatsimFeed).Gap));
         Assert.Equal(OutsideSite.RealWeather, OutsideLimits.Of(new Uri("https://aviationweather.gov/")));
         Assert.Equal(OutsideSite.VatsimEvents, OutsideLimits.Of(new Uri("https://my.vatsim.net/")));
@@ -130,7 +130,7 @@ public sealed class OutsideSiteTests : IDisposable
         var plugins = BuiltIn.All.Select(make => make().Manifest).Select(m => m.Id is "vamsys" or "simbrief" ? m with { Icon = "none" } : m).ToArray();
         var log = new ConcurrentQueue<string>();
         var calls = new OutsideCalls(null, _clock, log.Enqueue, PluginRegistry.SitesDeclaredBy(Made(plugins)));
-        string[] keys = [SimBriefAddress.Site, BookingAddress.PressSite, BookingAddress.JumpseatSite];
+        string[] keys = [OutsideSite.SimBrief, BookingAddress.PressSite, BookingAddress.JumpseatSite];
         for (var i = 0; i < 2; i++)
             foreach (var key in keys)
                 Assert.Equal((words, words, OutsideWhy.NotDeclared), (calls.Until(key, pressed: true)!.Words, calls.Take(key).Hold!.Words, calls.Until(key)!.Why));
@@ -139,8 +139,9 @@ public sealed class OutsideSiteTests : IDisposable
         // The readers that stand on it: the plan and the airframes.
         var server = new Server();
         using var http = new HttpClient(new OutsideHandler(calls, _clock, server));
-        Assert.IsType<SimBriefRead.NoAnswer>(await new SimBriefHttpSource(http, "1.0.0").ReadLatestAsync(WayPoint.Core.Setup.SimBriefIdentity.Parse("example-pilot")!, default));
-        var shelf = new WayPoint.Core.Aircraft.ProfileShelf(new WayPoint.Core.Aircraft.HttpProfileSource(http, "1.0.0", _ => { }), _folder.Path, _clock, _ => { }, calls);
+        var plans = SimBriefPlugged.Over(http, sites: calls.Sites);
+        Assert.IsType<PlanAnswer.NoAnswer>(await plans.ReadLatestAsync(WayPoint.Core.Setup.PlannerId.Parse("example-pilot")!, default));
+        var shelf = new WayPoint.Core.Aircraft.ProfileShelf(plans, _folder.Path, _clock, _ => { }, calls, plans.Site);
         Assert.Equal((false, words), ((await shelf.ReadAsync(default)).Answered, (await shelf.ReadAsync(default)).Held?.Words));
         Assert.Empty(server.Asked);
         // The others go on.
@@ -157,11 +158,56 @@ public sealed class OutsideSiteTests : IDisposable
         Assert.True((await client.GetAsync("https://api.one.example/a?b=c", default)).Is(out var text));
         Assert.Equal("an answer", text);
         Assert.Equal(["GET https://api.one.example/a?b=c wayPoint/1.0.0"], server.Asked);
-        // One call and no other: none that names a method or a header, or that changes a gap or a count.
-        var call = Assert.Single(typeof(IOutsideClient).GetMethods());
-        Assert.Equal([typeof(string), typeof(CancellationToken)], call.GetParameters().Select(p => p.ParameterType));
+        // An address and how long, and no more: nothing that names a method or a header, or that changes a gap or a count.
+        Assert.Equal([nameof(IOutsideClient.GetAsync), nameof(IOutsideClient.ReplyAsync), "get_CalledAs"], typeof(IOutsideClient).GetMethods().Select(m => m.Name));
+        Assert.All(typeof(IOutsideClient).GetMethods().SelectMany(m => m.GetParameters()), p => Assert.Contains(p.ParameterType, new[] { typeof(string), typeof(CancellationToken), typeof(TimeSpan?) }));
+        Assert.Equal("wayPoint-1.0.0", client.CalledAs);
         // On a fake run nothing is asked.
         Assert.Equal("nothing is asked on a fake run", (await PluginOutside.Nothing.For(With("one")).GetAsync("https://api.one.example/", default)).CantTell);
+    }
+
+    [Fact]
+    public async Task A_400_is_an_answer_where_it_is_asked_for_and_no_other_refusal_is()
+    {
+        var status = HttpStatusCode.BadRequest;
+        var server = new Server(_ => new(status) { Content = new StringContent("who?") });
+        var client = Clients(server, With("one", Site("one", 1, "api.one.example")))["one"];
+        Assert.True((await client.ReplyAsync("https://api.one.example/", default)).Is(out var reply));
+        Assert.Equal(new OutsideReply(true, "who?"), reply);
+        _clock.Advance(TimeSpan.FromSeconds(2));
+        Assert.False((await client.GetAsync("https://api.one.example/", default)).Known);
+        _clock.Advance(TimeSpan.FromSeconds(2));
+        status = HttpStatusCode.NotFound;
+        Assert.False((await client.ReplyAsync("https://api.one.example/", default)).Known);
+        Assert.False((await client.ReplyAsync("https://elsewhere.example/", default)).Known);
+        Assert.Equal(3, server.Asked.Count);
+    }
+
+    private sealed class Hangs : HttpMessageHandler
+    {
+        protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken ct)
+        {
+            await Task.Delay(Timeout.Infinite, ct);
+            return new(HttpStatusCode.OK);
+        }
+    }
+
+    [Fact]
+    public async Task What_a_site_declared_is_the_longest_wait_whatever_the_plugin_asks_for()
+    {
+        var one = With("one", Site("one", 1, "api.one.example") with { LongestWait = TimeSpan.FromMilliseconds(200) });
+        var client = PluginOutside.Through(new(new Hangs()), PluginRegistry.SitesDeclaredBy(Made(one)), "1.0.0").For(one);
+        foreach (var within in new TimeSpan?[] { null, TimeSpan.FromMilliseconds(50), TimeSpan.FromSeconds(30) })
+            Assert.False((await client.ReplyAsync("https://api.one.example/", default, within).WaitAsync(TimeSpan.FromSeconds(12))).Known);
+    }
+
+    [Fact]
+    public void Without_a_planner_its_site_is_plainly_not_declared()
+    {
+        Assert.Equal(OutsideSites.NotDeclared, new WayPoint.Core.Plans.PlanReader(WayPoint.Core.Plans.PluginPlans.Of(null)).Site);
+        Assert.Null(OutsideLimits.Sites.Find(OutsideSites.NotDeclared));
+        // Nor can a plugin declare it.
+        Assert.NotNull(PluginRegistry.Start(Made(With("one", Site(OutsideSites.NotDeclared, 1, "api.one.example"))), _ => { }).All[0].Failed);
     }
 
     [Theory]

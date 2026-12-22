@@ -1,21 +1,23 @@
+using WayPoint.Tests.Plugins;
 using System.Net;
 using System.Text.Json.Nodes;
 using WayPoint.Core.Plans;
 using WayPoint.Core.Session;
 using WayPoint.Core.Setup;
+using WayPoint.Plugins.SimBrief;
 using static WayPoint.Tests.Support;
 
 namespace WayPoint.Tests;
 
 public sealed class SimBriefTests
 {
-    private static readonly SimBriefIdentity Name = SimBriefIdentity.Parse("example-pilot")!;
+    private static readonly PlannerId Name = PlannerId.Parse("example-pilot")!;
 
     [Fact]
     public void Fetcher_address_has_json_v2_and_client()
     {
-        Assert.Equal("?username=example-pilot&json=v2&client=wayPoint-1.0.0", SimBriefAddress.Fetcher(Name, "1.0.0").Query);
-        Assert.StartsWith("?userid=0000000&", SimBriefAddress.Fetcher(SimBriefIdentity.Parse("0000000")!, "1").Query);
+        Assert.Equal("?username=example-pilot&json=v2&client=wayPoint-1.0.0", new Uri(FetchAddress.Of(Name.Value, "wayPoint-1.0.0")).Query);
+        Assert.StartsWith("?userid=0000000&", new Uri(FetchAddress.Of("0000000", "wayPoint-1")).Query);
     }
 
     private static FlightValues Full(string? type = "XTWN", string? reg = "X-EXMP", string? airline = "XMP", string? number = "123",
@@ -71,9 +73,9 @@ public sealed class SimBriefTests
     [Fact]
     public void Parse_missing_fields_are_null_not_zero()
     {
-        var parsed = (PlanParse.Ok)PlanDocument.Parse(
+        var parsed = SimBriefPlugged.Plan(
             """{"params":{"request_id":1,"time_generated":"1767950000"},"origin":{"icao_code":"XEXA"},"destination":{"icao_code":"XEXB"},"fuel":{"plan_ramp":"x"}}""");
-        var p = parsed.Plan;
+        var p = parsed;
         Assert.Null(p.Fuel.RampKg);
         Assert.Null(p.Origin.Lat);
         Assert.Null(p.Times.EstOut);
@@ -85,18 +87,18 @@ public sealed class SimBriefTests
     [Fact]
     public void Parse_pounds_to_kg_and_a_navlog_object()
     {
-        var p = ((PlanParse.Ok)PlanDocument.Parse("""
+        var p = SimBriefPlugged.Plan("""
             {"params":{"request_id":"1","time_generated":"2026-01-10T10:00:00Z","units":"lbs"},"origin":{"icao_code":"XEXA"},
              "destination":{"icao_code":"XEXB"},"fuel":{"plan_ramp":1000},"navlog":{"fix":[{"ident":"TOC","pos_lat":"1","pos_long":"2","fuel_totalused":"100"}]}}
-            """)).Plan;
+            """);
         Assert.Equal(453.59237, p.Fuel.RampKg!.Value, 3);
         Assert.Equal(45.359237, Assert.Single(p.Fixes).FuelUsedKg!.Value, 3);
     }
 
-    private static PlanSummary WithDurations(string enroute, string taxi, string total) => ((PlanParse.Ok)PlanDocument.Parse(
+    private static PlanSummary WithDurations(string enroute, string taxi, string total) => SimBriefPlugged.Plan(
         "{\"params\":{\"request_id\":1,\"time_generated\":\"2026-01-10T10:00:00Z\"},\"origin\":{\"icao_code\":\"XEXA\"},\"destination\":{\"icao_code\":\"XEXB\"},"
         + $"\"times\":{{\"est_time_enroute\":{enroute},\"taxi_out\":{taxi}}},"
-        + $"\"navlog\":[{{\"ident\":\"TOC\",\"pos_lat\":\"1\",\"pos_long\":\"2\",\"time_total\":{total}}}]}}")).Plan;
+        + $"\"navlog\":[{{\"ident\":\"TOC\",\"pos_lat\":\"1\",\"pos_long\":\"2\",\"time_total\":{total}}}]}}");
 
     [Theory]
     [InlineData("2100", 2100)]
@@ -154,19 +156,19 @@ public sealed class SimBriefTests
     [InlineData("north", "")]
     public void A_wind_out_of_range_is_null(string from, string speed)
     {
-        var p = Assert.IsType<PlanParse.Ok>(Changed(n =>
+        var p = Changed(n =>
         {
             var fix = n["navlog"]![0]!;
             (fix["wind_dir"], fix["wind_spd"]) = (from, speed);
-        })).Plan;
+        });
         Assert.Equal((null, null), (p.Fixes[0].WindFromDeg, p.Fixes[0].WindSpeedKt));
     }
 
-    private static PlanParse Changed(Action<JsonNode> change)
+    private static PlanSummary Changed(Action<JsonNode> change)
     {
         var node = JsonNode.Parse(Plans.Text("matching.json"))!;
         change(node);
-        return PlanDocument.Parse(node.ToJsonString());
+        return SimBriefPlugged.Plan(node.ToJsonString());
     }
 
     [Theory]
@@ -174,7 +176,7 @@ public sealed class SimBriefTests
     [InlineData("2026-01-10")]
     [InlineData("10/01/2026 10:08")]
     public void A_time_without_its_date_and_clock_is_null(string text) =>
-        Assert.Null(((PlanParse.Ok)Changed(n => n["times"]!["est_out"] = text)).Plan.Times.EstOut);
+        Assert.Null(Changed(n => n["times"]!["est_out"] = text).Times.EstOut);
 
     [Theory]
     [InlineData("2026-01-10 10:08")]
@@ -182,12 +184,12 @@ public sealed class SimBriefTests
     [InlineData("2026-01-10T10:08:00.000+00:00")]
     [InlineData("2026-01-10T10:08:00")]
     public void A_dated_time_is_read(string text) => Assert.Equal(DateTimeOffset.Parse("2026-01-10T10:08:00Z"),
-        ((PlanParse.Ok)Changed(n => n["times"]!["est_out"] = text)).Plan.Times.EstOut);
+        Changed(n => n["times"]!["est_out"] = text).Times.EstOut);
 
     [Fact]
     public void The_alternate_is_a_list_or_one_object_and_an_empty_list_is_none()
     {
-        string? Alternate(string json) => ((PlanParse.Ok)Changed(n => n["alternate"] = JsonNode.Parse(json))).Plan.Alternate;
+        string? Alternate(string json) => Changed(n => n["alternate"] = JsonNode.Parse(json)).Alternate;
         Assert.Equal("XEXC", Alternate("""[{"icao_code":"XEXC"},{"icao_code":"XEXD"}]"""));
         Assert.Equal("XEXC", Alternate("""{"icao_code":"XEXC"}"""));
         Assert.Null(Alternate("[]"));
@@ -197,7 +199,7 @@ public sealed class SimBriefTests
     [InlineData("nonsense")]
     [InlineData("[]")]
     [InlineData("{}")]
-    public void Parse_never_throws(string text) => Assert.IsType<PlanParse.Bad>(PlanDocument.Parse(text));
+    public void Parse_never_throws(string text) => Assert.Null(SimBriefPlugged.Parsed(text));
 
     private sealed class Handler(Func<CancellationToken, Task<HttpResponseMessage>> answer) : HttpMessageHandler
     {
@@ -216,22 +218,22 @@ public sealed class SimBriefTests
     public async Task Http_source_makes_one_get()
     {
         var handler = Answers(HttpStatusCode.OK, "matching.json");
-        var read = await new SimBriefHttpSource(new HttpClient(handler), "1").ReadLatestAsync(Name, default);
-        Assert.IsType<SimBriefRead.Got>(read);
+        var read = await SimBriefPlugged.Over(new HttpClient(handler), "1").ReadLatestAsync(Name, default);
+        Assert.IsType<PlanAnswer.Got>(read);
         Assert.Equal(HttpMethod.Get, Assert.Single(handler.Asked).Method);
     }
 
     [Fact]
-    public async Task Http_source_400_is_an_unknown_user() => Assert.IsType<SimBriefRead.UnknownUser>(
-        await new SimBriefHttpSource(new HttpClient(Answers(HttpStatusCode.BadRequest, "unknown-user.json")), "1").ReadLatestAsync(Name, default));
+    public async Task Http_source_400_is_an_unknown_user() => Assert.IsType<PlanAnswer.UnknownPilot>(
+        await SimBriefPlugged.Over(new HttpClient(Answers(HttpStatusCode.BadRequest, "unknown-user.json")), "1").ReadLatestAsync(Name, default));
 
     [Fact]
     public async Task Http_source_timeout_is_no_answer()
     {
         var handler = new Handler(async ct => { await Task.Delay(Timeout.Infinite, ct); return new(); });
-        var source = new SimBriefHttpSource(new HttpClient(handler), "1") { Timeout = TimeSpan.FromMilliseconds(50) };
+        var source = SimBriefPlugged.Over(new HttpClient(handler), sites: SimBriefPlugged.Within(TimeSpan.FromMilliseconds(50)));
         var read = await source.ReadLatestAsync(Name, default);
-        Assert.Equal("No answer from SimBrief", read.Problem);
+        Assert.Equal("No answer from SimBrief", read.Problem("SimBrief"));
     }
 
     private static readonly ReadContext Waiting = new(HasPlan: true);
@@ -263,7 +265,7 @@ public sealed class SimBriefTests
     [Fact]
     public async Task A_read_under_way_makes_the_next_one_busy_until_it_is_over()
     {
-        var reader = new PlanReader(new FixtureSimBriefSource(Plans.Folder, () => null));
+        var reader = new PlanReader(SimBriefPlugged.Played(() => null));
         Assert.IsType<Decision.Allowed>(reader.Claim(ReadReason.MadeThePlan, Waiting, At(0), "a"));
         Assert.IsType<Decision.Busy>(reader.Claim(ReadReason.MadeThePlan, Waiting, At(0), "b"));
         await reader.ReadAsync(ReadReason.MadeThePlan, Name, "a", default);
@@ -275,9 +277,9 @@ public sealed class SimBriefTests
     {
         List<string> log = [];
         string? prefill = null;
-        var source = new FixtureSimBriefSource(Plans.Folder, () => prefill);
+        var source = SimBriefPlugged.Played(() => prefill);
         var reader = new PlanReader(source, log.Add);
-        async Task<PlanSummary> Next() => ((SimBriefRead.Got)await reader.ReadAsync(ReadReason.Start, Name, "a", default)).Plan;
+        async Task<PlanSummary> Next() => ((PlanAnswer.Got)await reader.ReadAsync(ReadReason.Start, Name, "a", default)).Plan;
 
         Assert.Equal("example-older", (await Next()).StaticId);
         await Next();
@@ -290,12 +292,12 @@ public sealed class SimBriefTests
     [Fact]
     public void Fetcher_address_with_an_id_is_escaped() => Assert.Equal(
         "?username=a%26b%20c&static_id=wp%261%3D2&json=v2&client=wayPoint-1.0.0",
-        new Uri(SimBriefAddress.Fetcher(new SimBriefIdentity(SimBriefIdKind.Username, "a&b c"), "1.0.0", "wp&1=2").AbsoluteUri).Query);
+        new Uri(FetchAddress.Of("a&b c", "wayPoint-1.0.0", "wp&1=2")).Query);
 
     [Fact]
     public void Fetcher_address_without_an_id_is_unchanged() => Assert.Equal(
         "https://www.simbrief.com/api/xml.fetcher.php?username=example-pilot&json=v2&client=wayPoint-1.0.0",
-        SimBriefAddress.Fetcher(Name, "1.0.0", null).AbsoluteUri);
+        new Uri(FetchAddress.Of(Name.Value, "wayPoint-1.0.0")).AbsoluteUri);
 
     private const string Mine = "wp-mine";
     private const string Unknown = """{"fetch":{"status":"Error: no flight plan has that id"}}""";
@@ -308,17 +310,17 @@ public sealed class SimBriefTests
         Handler handler = null!;
         handler = new Handler(_ => Task.FromResult(handler.Asked[^1].RequestUri!.Query.Contains("static_id=")
             ? byId() : latest?.Invoke() ?? Reply(HttpStatusCode.OK, Plans.Text("older.json"))));
-        return (new PlanReader(new SimBriefHttpSource(new HttpClient(handler), "1")), handler);
+        return (new PlanReader(SimBriefPlugged.Over(new HttpClient(handler), "1")), handler);
     }
 
-    private static Task<SimBriefRead> ById(PlanReader reader, CancellationToken ct = default) =>
+    private static Task<PlanAnswer> ById(PlanReader reader, CancellationToken ct = default) =>
         reader.ReadAsync(ReadReason.MadeThePlan, Name, "a", ct, Mine);
 
     [Fact]
     public async Task Found_by_id_is_one_get()
     {
         var (reader, handler) = Reading(() => Reply(HttpStatusCode.OK, Plans.Text("matching.json", Mine)));
-        Assert.Equal(Mine, Assert.IsType<SimBriefRead.Got>(await ById(reader)).Plan.StaticId);
+        Assert.Equal(Mine, Assert.IsType<PlanAnswer.Got>(await ById(reader)).Plan.StaticId);
         Assert.Contains($"static_id={Mine}", Assert.Single(handler.Asked).RequestUri!.Query);
     }
 
@@ -327,8 +329,8 @@ public sealed class SimBriefTests
     {
         List<string> log = [];
         var (_, handler) = Reading(() => Reply(HttpStatusCode.BadRequest, Unknown));
-        var reader = new PlanReader(new SimBriefHttpSource(new HttpClient(handler), "1"), log.Add);
-        Assert.Equal("example-older", Assert.IsType<SimBriefRead.Got>(await ById(reader)).Plan.StaticId);
+        var reader = new PlanReader(SimBriefPlugged.Over(new HttpClient(handler), "1"), log.Add);
+        Assert.Equal("example-older", Assert.IsType<PlanAnswer.Got>(await ById(reader)).Plan.StaticId);
         Assert.Equal(2, handler.Asked.Count);
         Assert.DoesNotContain("static_id", handler.Asked[1].RequestUri!.Query);
         Assert.Equal(["SimBrief read: MadeThePlan, " + Name.Masked, "No plan by wayPoint's id: the latest plan is read."], log);
@@ -345,7 +347,7 @@ public sealed class SimBriefTests
         if (answered is null) body["params"]!.AsObject().Remove("static_id");
         else body["params"]!["static_id"] = answered;
         var (reader, handler) = Reading(() => Reply(HttpStatusCode.OK, body.ToJsonString()));
-        Assert.Equal("example-older", Assert.IsType<SimBriefRead.Got>(await ById(reader)).Plan.StaticId);
+        Assert.Equal("example-older", Assert.IsType<PlanAnswer.Got>(await ById(reader)).Plan.StaticId);
         Assert.Equal(2, handler.Asked.Count);
     }
 
@@ -365,7 +367,7 @@ public sealed class SimBriefTests
             "no plan" => Reply(HttpStatusCode.OK, "{}"),
             _ => Reply((HttpStatusCode)int.Parse(how), Unknown),
         });
-        Assert.Equal("No answer from SimBrief", (await ById(reader)).Problem);
+        Assert.Equal("No answer from SimBrief", (await ById(reader)).Problem(reader.Planner));
         Assert.Single(handler.Asked);
     }
 
@@ -374,8 +376,8 @@ public sealed class SimBriefTests
     {
         var (reader, handler) = Reading(() => Reply(HttpStatusCode.BadRequest, Plans.Text("unknown-user.json")));
         var read = await ById(reader);
-        Assert.IsType<SimBriefRead.UnknownUser>(read);
-        Assert.Equal("SimBrief doesn't know that name or pilot ID.", read.Problem);
+        Assert.IsType<PlanAnswer.UnknownPilot>(read);
+        Assert.Equal("SimBrief doesn't know that name or pilot ID.", read.Problem("SimBrief"));
         Assert.Single(handler.Asked);
     }
 
@@ -407,12 +409,12 @@ public sealed class SimBriefTests
     [Fact]
     public async Task The_fake_source_answers_by_id_and_not_for_another()
     {
-        var source = new FixtureSimBriefSource(Plans.Folder, () => Mine);
-        Assert.Equal(Mine, Assert.IsType<SimBriefRead.Got>(await source.ReadByIdAsync(Name, Mine, default)).Plan.StaticId);
-        Assert.IsType<SimBriefRead.NotFound>(await source.ReadByIdAsync(Name, "wp-other", default));
+        var source = SimBriefPlugged.Played(() => Mine);
+        Assert.Equal(Mine, Assert.IsType<PlanAnswer.Got>(await source.ReadByIdAsync(Name, Mine, default)).Plan.StaticId);
+        Assert.IsType<PlanAnswer.NotFound>(await source.ReadByIdAsync(Name, "wp-other", default));
         Assert.Equal((2, 2), (source.IdReads, source.Reads));
         // The script has not moved: the first latest read still gets its first file.
-        Assert.Equal("example-older", Assert.IsType<SimBriefRead.Got>(await source.ReadLatestAsync(Name, default)).Plan.StaticId);
+        Assert.Equal("example-older", Assert.IsType<PlanAnswer.Got>(await source.ReadLatestAsync(Name, default)).Plan.StaticId);
         Assert.Equal((2, 3), (source.IdReads, source.Reads));
         Assert.Equal(["matching.json", "unknown-id.json", "older.json"], source.Log);
     }

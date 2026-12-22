@@ -10,23 +10,36 @@ namespace WayPoint.Core.Session;
 public sealed partial class FlightSession
 {
     private readonly Dictionary<string, LogbookFlight> _book = [];
+    /// <summary>Counts each change: a flight whose plan was read late takes its own place.</summary>
+    private int _bookVersion;
     private readonly HashSet<string> _unreadableFlights = [];
 
     /// <summary>The held flight until Done: its rows can still change, so it is never kept.</summary>
     private string? OpenToChange => _flight is { Status: FlightStatus.Completed } f && f.Id != _doneId ? f.Id : null;
 
-    /// <summary>Reads up to <paramref name="max"/> flights the book does not have yet. More: there are others.</summary>
+    /// <summary>Reads up to <paramref name="max"/> flights the book does not have yet. More: there are others, or a plan is still being read.</summary>
     public (CommandResult Result, bool More) FillBook(int max)
     {
         try
         {
             var ids = _recorder.Store.LoadCompleted(_source).Select(f => f.Id).ToList();
             var held = ids.ToHashSet();
-            foreach (var gone in _book.Keys.Where(k => !held.Contains(k)).ToList()) _book.Remove(gone);
-            var missing = ids.Where(id => !_book.ContainsKey(id) && !_unreadableFlights.Contains(id) && id != OpenToChange).ToList();
+            foreach (var gone in _book.Keys.Where(k => !held.Contains(k)).ToList())
+            {
+                _book.Remove(gone);
+                _bookVersion++;
+            }
+            // One in the book without its plan is read again once the planner may be asked.
+            var missing = ids.Where(id => !_unreadableFlights.Contains(id) && id != OpenToChange
+                && (!_book.TryGetValue(id, out var had) || (had.PlanUnread && !_keptPlans.Resting))).ToList();
+            bool? waits = false;
             foreach (var id in missing.Take(max))
-                if (ReadForBook(id) is { } flight) _book[id] = flight;
-            return (CommandResult.Ok, missing.Count > max);
+                if (ReadForBook(id, ref waits) is { } flight)
+                {
+                    _book[id] = flight;
+                    _bookVersion++;
+                }
+            return (CommandResult.Ok, waits is true || missing.Count > max);
         }
         catch (StoreException)
         {
@@ -37,12 +50,24 @@ public sealed partial class FlightSession
     /// <summary>Null, and remembered, for a flight whose own rows can't be read.</summary>
     private LogbookFlight? ReadForBook(string id)
     {
+        bool? waits = null;
+        return ReadForBook(id, ref waits);
+    }
+
+    /// <param name="waits">Set, and nothing is read, when the flight's plan is being read. Null: it is read without its plan then.</param>
+    private LogbookFlight? ReadForBook(string id, ref bool? waits)
+    {
         try
         {
             var store = _recorder.Store;
             if (store.Load(id) is not { } flight) return null;
-            var plan = PlanOf(store.LoadPlan(id));
-            return LogbookFlight.From(flight, plan, store.LoadEnds(id), MetricsOf(flight), store.LoadEvents(id), store.LoadNetwork(id));
+            var plan = PlanOf(id, store.LoadPlan(id));
+            if (plan.Unread && waits is not null && !_keptPlans.Resting)
+            {
+                waits = true;
+                return null;
+            }
+            return LogbookFlight.From(flight, plan.Plan, store.LoadEnds(id), MetricsOf(flight, kept: plan), store.LoadEvents(id), store.LoadNetwork(id)) with { PlanUnread = plan.Unread };
         }
         catch (StoreException e) when (e.Code == "store-unreadable")
         {

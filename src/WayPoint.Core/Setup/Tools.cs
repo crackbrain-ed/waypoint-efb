@@ -6,8 +6,8 @@ public static class Tools
     /// <summary>The ids that parts of the core still name.</summary>
     public const string Gsx = "gsx", Any2Gsx = "any2gsx", ActiveSky = "activeSky", SimBrief = "simbrief", VPilot = "vpilot", Pegasus = "pegasus", Vatsim = "vatsim";
 
-    /// <summary>Until a plan carries its links by their keys: which network its one filing link is for.</summary>
-    public const string FiledOn = Vatsim;
+    /// <summary>Until a flight names its own planner and network: whose files these are, and which network the plan's filing link is for.</summary>
+    public const string Planner = SimBrief, FiledOn = Vatsim;
 
     public const string JustFly = "justFly";
     public const string SimBriefOffline = "simbriefOffline";

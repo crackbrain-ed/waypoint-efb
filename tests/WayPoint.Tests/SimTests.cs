@@ -1,3 +1,4 @@
+using WayPoint.Tests.Plugins;
 using System.Collections.Concurrent;
 using System.Threading.Channels;
 using WayPoint.App;
@@ -524,7 +525,7 @@ public sealed class SimLinkSourceTests : IAsyncDisposable
         _factory.Links.Enqueue(link);
         using (var store = FlightStore.Open(folder.Db))
         {
-            var session = new FlightSession(new FlightRecorder(store), new StageRules(), new SessionRules());
+            var session = new FlightSession(new FlightRecorder(store), new StageRules(), new SessionRules(), plugins: SimBriefPlugged.Quiet);
             var worker = new SessionWorker(session, new SimLinkSource(_factory, Support.Reads, TimeProvider.System, new SimLinkTiming()), new SnapshotHub());
             worker.Start();
             Until(() => link.Script.IsEmpty);
@@ -551,7 +552,7 @@ public sealed class SimLinkSourceTests : IAsyncDisposable
         _factory.Links.Enqueue(link);
         using (var store = FlightStore.Open(folder.Db))
         {
-            var session = new FlightSession(new FlightRecorder(store), new StageRules(), new SessionRules());
+            var session = new FlightSession(new FlightRecorder(store), new StageRules(), new SessionRules(), plugins: SimBriefPlugged.Quiet);
             var worker = new SessionWorker(session, new SimLinkSource(_factory, Support.Reads, TimeProvider.System, new SimLinkTiming()), new SnapshotHub());
             worker.Start();
             Until(() => link.Script.IsEmpty);

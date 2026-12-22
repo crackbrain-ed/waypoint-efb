@@ -42,7 +42,8 @@ public sealed class Answer<T> where T : notnull
 
 /// <summary>Why nothing came from outside.</summary>
 /// <param name="Held">With Refused: whose limit it is, and from when the site is asked again.</param>
-internal sealed record OutsideMiss(NoAnswerReason Why, OutsideHold? Held = null);
+/// <param name="Asked">The service was asked, and its answer is what brought the limit.</param>
+internal sealed record OutsideMiss(NoAnswerReason Why, OutsideHold? Held = null, bool Asked = false);
 
 public static class Answer
 {

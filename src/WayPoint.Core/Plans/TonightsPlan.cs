@@ -17,7 +17,7 @@ public abstract record Verdict
     public string Word => this switch { Tonights => "tonights", Differs => "differs", NoAirlineTag => "notAirline", Cancelled => "cancelled", _ => "notTonights" };
 }
 
-/// <summary>Tonight's plan: made after Start or carrying this flight's static_id, with the typed airports.</summary>
+/// <summary>Tonight's plan: made after Start or carrying this flight's static_id, with the typed airports. Of a planner that keeps no tag, <see cref="PlanMatch"/> found it first.</summary>
 public static partial class TonightsPlan
 {
     /// <summary>An older plan "Use this plan" may take, up to this long before Start.</summary>
@@ -30,7 +30,7 @@ public static partial class TonightsPlan
     /// A booking can't be told from the one a cancelled flight never read, so on an airline flight only a plan made after
     /// the newest cancel of an airline flight counts.
     /// </summary>
-    private static bool OfCancelled(PlanSummary plan, bool airline, IReadOnlyList<CancelledFlight> cancelled) =>
+    public static bool OfCancelled(PlanSummary plan, bool airline, IReadOnlyList<CancelledFlight> cancelled) =>
         cancelled.Any(c => c.StaticId == plan.StaticId || c.RequestIds.Contains(plan.RequestId)
             || (airline && c.Airline && plan.MadeAt <= c.At));
 
@@ -39,11 +39,12 @@ public static partial class TonightsPlan
 
     /// <param name="accepted">The request id of an older plan the pilot chose with "Use this plan". On a SimBrief flight it
     /// counts even when it was a cancelled flight's: choosing it again says so.</param>
+    /// <param name="tags">False for a planner that keeps no tag: an airline's plan can then show none.</param>
     public static Verdict Judge(PlanSummary plan, StartInfo start, string staticId, IReadOnlyList<CancelledFlight> cancelled,
-        string? accepted = null)
+        string? accepted = null, bool tags = true)
     {
         var airline = Setup.Tools.Airline(start.Scenario);
-        if (airline && !IsAirlinePlan(plan)) return new Verdict.NoAirlineTag();
+        if (airline && tags && !IsAirlinePlan(plan)) return new Verdict.NoAirlineTag();
         var chosen = plan.RequestId == accepted;
         if (!(chosen && !airline) && OfCancelled(plan, airline, cancelled)) return new Verdict.Cancelled();
         var own = chosen || (!airline && plan.StaticId == staticId);
@@ -59,8 +60,8 @@ public static partial class TonightsPlan
     /// A plan "Use this plan" may take though it was made before Start: vAMSYS's own on an airline flight, with the flight's
     /// airports if it has any, under 12 h older than Start, and not one a completed or cancelled flight already used.
     /// </summary>
-    public static bool Acceptable(PlanSummary plan, StartInfo start, IReadOnlySet<string> flown, IReadOnlyList<CancelledFlight> cancelled) =>
-        (!Setup.Tools.Airline(start.Scenario) || IsAirlinePlan(plan)) && !OfCancelled(plan, Setup.Tools.Airline(start.Scenario), cancelled)
+    public static bool Acceptable(PlanSummary plan, StartInfo start, IReadOnlySet<string> flown, IReadOnlyList<CancelledFlight> cancelled, bool tags = true) =>
+        (!Setup.Tools.Airline(start.Scenario) || !tags || IsAirlinePlan(plan)) && !OfCancelled(plan, Setup.Tools.Airline(start.Scenario), cancelled)
         && (start.From == "" || (plan.Origin.Icao == start.From && plan.Destination.Icao == start.To))
         && start.At - plan.MadeAt < OlderThanStart && !flown.Contains(plan.RequestId);
 }

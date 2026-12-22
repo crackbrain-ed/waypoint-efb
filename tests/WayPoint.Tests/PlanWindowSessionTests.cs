@@ -1,3 +1,4 @@
+using WayPoint.Tests.Plugins;
 using WayPoint.Core.Plans;
 using WayPoint.Core.Recording;
 using WayPoint.Core.Session;
@@ -39,7 +40,7 @@ public sealed class PlanMakingSessionTests : IDisposable
         _folder.Dispose();
     }
 
-    private FlightSession New() => new(new FlightRecorder(_fails), new StageRules(), new SessionRules(), SimSourceKind.Real, () => _setup);
+    private FlightSession New() => new(new FlightRecorder(_fails), new StageRules(), new SessionRules(), SimSourceKind.Real, () => _setup, plugins: SimBriefPlugged.Quiet);
 
     private void Reopen()
     {
@@ -92,7 +93,7 @@ public sealed class PlanMakingSessionTests : IDisposable
         Assert.False(_session.MayPress(id, At(10)));
 
         // A flow built from the file, as after a restart of a flight that had moved, has the press used.
-        var restored = new PlanFlow(id, new(Tools.SimBriefOffline, "XEXA", "XEXB", At(0)), []);
+        var restored = new PlanFlow(id, new(Tools.SimBriefOffline, "XEXA", "XEXB", At(0)), [], plugins: SimBriefPlugged.Quiet);
         restored.Restore(null, [new EventRow(1, At(1), EventKind.PlanPressed, "{}", 0)]);
         Assert.True(restored.Pressed);
     }

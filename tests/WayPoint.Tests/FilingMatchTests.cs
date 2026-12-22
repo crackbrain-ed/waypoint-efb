@@ -27,7 +27,7 @@ public sealed class FilingMatchTests
     private static PlanFlow Read(PlanSummary plan)
     {
         var flow = new PlanFlow(Id, Online, Flow, Pick, null, null, plugins: BuiltIns());
-        flow.Read(new SimBriefRead.Got(plan, "{}"), At(40));
+        flow.Read(new PlanAnswer.Got(plan, "{}"), At(40));
         flow.Skip(AskId.LoadAtOrigin, At(41));
         return flow;
     }
@@ -128,10 +128,10 @@ public sealed class FilingMatchTests
         Assert.NotNull(number);
 
         // 2. The plan vAMSYS makes for it, as SimBrief gives it back.
-        var simbrief = new FixtureSimBriefSource(Path.Combine(AppContext.BaseDirectory, "fixtures", "simbrief"), () => null,
+        var simbrief = SimBriefPlugged.Played(() => null,
             booked: () => (number!, T0.AddSeconds(30)), bookedFlight: () => vamsys.BookedFlight);
-        var id = new SimBriefIdentity(SimBriefIdKind.Username, "example-pilot");
-        var plan = Assert.IsType<SimBriefRead.Got>(await simbrief.ReadLatestAsync(id, default)).Plan;
+        var id = new PlannerId(PlannerIdKind.Username, "example-pilot");
+        var plan = Assert.IsType<PlanAnswer.Got>(await simbrief.ReadLatestAsync(id, default)).Plan;
         Assert.Equal("vamsys-" + number, plan.StaticId);
 
         // 3. The match check against the booking the pilot made from the list's first row.

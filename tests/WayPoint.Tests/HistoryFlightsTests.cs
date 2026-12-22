@@ -1,3 +1,4 @@
+using WayPoint.Tests.Plugins;
 using WayPoint.App;
 using WayPoint.Core.Recording;
 using WayPoint.Core.Replay;
@@ -37,7 +38,7 @@ public sealed class HistoryFlightsTests : IDisposable
     {
         using var store = FlightStore.Open(_folder.Db);
         HistoryFlights.Seed(store, FixturePath(), 5, Support.Declared);
-        var session = new FlightSession(new FlightRecorder(store), new StageRules(), new SessionRules());
+        var session = new FlightSession(new FlightRecorder(store), new StageRules(), new SessionRules(), plugins: SimBriefPlugged.Quiet);
 
         var debrief = session.Debrief("example-history-1", DateTimeOffset.UnixEpoch).Debrief!;
 

@@ -1,3 +1,4 @@
+using WayPoint.Tests.Plugins;
 using WayPoint.Core.Plans;
 using WayPoint.Core.Recording;
 using WayPoint.Core.Session;
@@ -32,7 +33,7 @@ public sealed class AirlineRestartTests : IDisposable
     }
 
     private FlightSession New(IFlightStore store) =>
-        new(new FlightRecorder(store), new StageRules(), new SessionRules(), SimSourceKind.Real, () => _setup);
+        new(new FlightRecorder(store), new StageRules(), new SessionRules(), SimSourceKind.Real, () => _setup, plugins: SimBriefPlugged.Quiet);
 
     private void Reopen()
     {
@@ -133,7 +134,7 @@ public sealed class AirlineRestartTests : IDisposable
         Assert.Equal(CommandResult.Ok, _session.Start(Plans.Start(Tools.VamsysOffline, from: from, to: "XEXD"), At(10)));
         var id = Flight().Id;
         var raw = Plans.Text("matching.json", "vamsys-900001");
-        Read(id, new(((PlanParse.Ok)PlanDocument.Parse(raw)).Plan, raw), 40);
+        Read(id, new(SimBriefPlugged.Plan(raw), raw), 40);
         var plan = Flight().Plan!;
         Assert.Equal(CommandResult.Ok, _session.UsePlanAirports(id, new(plan.RequestId, from, "XEXD"), At(41)));
         Run(42, 5, _ => Ground(engines: true));
@@ -192,7 +193,7 @@ public sealed class AirlineRestartTests : IDisposable
         Assert.Null(ticket!.StaticId);
     }
 
-    private void Read(string id, SimBriefRead.Got read, int t)
+    private void Read(string id, PlanAnswer.Got read, int t)
     {
         var (result, ticket) = _session.PlanRead(id, ReadReason.MadeThePlan);
         Assert.Equal(CommandResult.Ok, result);

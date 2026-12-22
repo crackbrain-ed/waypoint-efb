@@ -93,7 +93,7 @@ internal static class Program
             var airports = AirportDirectory.Shipped();
             log.Write($"Airports: {airports.Count} from {airports.Source}");
             if (services.Lists is { } airlineLists) airlineLists.Airports = airports;
-            var reader = new PlanReader(services.SimBrief, log.Write)
+            var reader = new PlanReader(services.Plans, log.Write)
             {
                 Seen = plan =>
                 {

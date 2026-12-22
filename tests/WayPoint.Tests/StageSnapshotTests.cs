@@ -1,3 +1,4 @@
+using WayPoint.Tests.Plugins;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using WayPoint.Core.Booking;
@@ -73,7 +74,7 @@ public sealed class StageSnapshotTests
             new FlightRecorder(_noStore ? new ReopeningStore(() => throw new StoreException("store-newer", "From a newer version.")) : _store),
             new StageRules(), new SessionRules(), SimSourceKind.Replay, _setup, plugins: BuiltIns())
             // A short list: the files are about the flight, not about every type SimBrief has.
-            { Types = new WayPoint.Core.Aircraft.SimBriefTypes(["A319", "A320", "A321", "A20N"]) };
+            { Types = new WayPoint.Core.Aircraft.AircraftTypes(["A319", "A320", "A321", "A20N"]) };
         private DateTimeOffset At(int seconds) => _flight.StartUtc.AddSeconds(seconds);
 
         /// <summary>Plays the flight up to and including the second given; the pause moves later seconds on.</summary>
@@ -368,7 +369,7 @@ public sealed class StageSnapshotTests
             var json = JsonNode.Parse(Plans.Read("matching.json", SimBriefAddress.StaticId(ticket.FlightId)).Raw)!;
             change(json);
             var raw = json.ToJsonString();
-            Session.PlanArrived(ticket, new SimBriefRead.Got(((PlanParse.Ok)PlanDocument.Parse(raw)).Plan, raw), _now);
+            Session.PlanArrived(ticket, new PlanAnswer.Got(SimBriefPlugged.Plan(raw), raw), _now);
             return this;
         }
 
@@ -890,7 +891,7 @@ public sealed class StageBriefTests
                 File.ReadLines(Path.Combine(fixtures, "logbook", set + ".jsonl")).Take(lines));
             ExampleLogbook.Seed(store, Path.Combine(folder.Path, "example-flight-approach.jsonl"), set, Support.Declared);
         }
-        var session = new FlightSession(new FlightRecorder(store), new StageRules(), new SessionRules(), SimSourceKind.Replay);
+        var session = new FlightSession(new FlightRecorder(store), new StageRules(), new SessionRules(), SimSourceKind.Replay, plugins: SimBriefPlugged.Quiet);
         if (imported)
         {
             // The "normal" invented history, as a bring-in stores it.

@@ -17,7 +17,7 @@ internal static class PlanPresses
     }
 
     /// <summary>The read, then "Use this plan" on what it found.</summary>
-    public static void ReadAndUse(this PlanFlow flow, SimBriefRead.Got got, DateTimeOffset at)
+    public static void ReadAndUse(this PlanFlow flow, PlanAnswer.Got got, DateTimeOffset at)
     {
         flow.Read(got, at);
         flow.UseOffered(got.Plan.RequestId, at);

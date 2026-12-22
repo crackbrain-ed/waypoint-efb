@@ -1,3 +1,4 @@
+using WayPoint.Tests.Plugins;
 using System.Net;
 using System.Net.Http.Json;
 using System.Text.Json;
@@ -36,12 +37,12 @@ public sealed class ReadAgainTests
     }
 
     /// <summary>The services behind the limiter, as the real sources stand behind it.</summary>
-    private sealed class Services : IProfileSource, INetworkEventsSource, ISimBriefSource
+    private sealed class Services : IProfileSource, INetworkEventsSource, IPlanReads
     {
         public readonly ManualClock Clock = new();
         public readonly OutsideCalls Calls;
         public readonly Dictionary<string, int> Asked = new() { [Profiles] = 0, [Plan] = 0, [Network] = 0 };
-        public ISimBriefSource Inner = null!;
+        public IPlanReads Inner = null!;
         /// <summary>The services take until then to answer.</summary>
         public Task Slow = Task.CompletedTask;
 
@@ -55,16 +56,19 @@ public sealed class ReadAgainTests
             return true;
         }
 
-        public async Task<string?> ReadAsync(CancellationToken ct) =>
-            await Ask(Profiles, OutsideSite.SimBrief) ? File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "fixtures", "simbrief", "airframes.json")) : null;
+        public string Planner => Inner.Planner;
+        public string? Site => Inner.Site;
+
+        public async Task<ProfilesRead> ReadAsync(CancellationToken ct) =>
+            await Ask(Profiles, OutsideSite.SimBrief) ? await Plugins.SimBriefPlugged.Listed(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "fixtures", "simbrief", "airframes.json"))) : new(null, "held");
 
         public async Task<NetworkRead<NetworkEventsRead>> ReadEventsAsync(CancellationToken ct) => await Ask(Network, OutsideSite.VatsimEvents)
             ? new NetworkRead<NetworkEventsRead>.Got(new([], DateTimeOffset.UtcNow), DateTimeOffset.UtcNow) : new NetworkRead<NetworkEventsRead>.NoAnswer(NoAnswerReason.Refused);
 
-        public Task<SimBriefRead> ReadLatestAsync(SimBriefIdentity id, CancellationToken ct) => Inner.ReadLatestAsync(id, ct);
-        public Task<SimBriefRead> ReadByIdAsync(SimBriefIdentity id, string staticId, CancellationToken ct) => Inner.ReadByIdAsync(id, staticId, ct);
-        public async Task<SimBriefRead> PeekLatestAsync(SimBriefIdentity id, CancellationToken ct) =>
-            await Ask(Plan, OutsideSite.SimBrief) ? await Inner.PeekLatestAsync(id, ct) : new SimBriefRead.NoAnswer("held");
+        public Task<PlanAnswer> ReadLatestAsync(PlannerId id, CancellationToken ct) => Inner.ReadLatestAsync(id, ct);
+        public Task<PlanAnswer> ReadByIdAsync(PlannerId id, string staticId, CancellationToken ct) => Inner.ReadByIdAsync(id, staticId, ct);
+        public async Task<PlanAnswer> PeekLatestAsync(PlannerId id, CancellationToken ct) =>
+            await Ask(Plan, OutsideSite.SimBrief) ? await Inner.PeekLatestAsync(id, ct) : new PlanAnswer.NoAnswer("held");
 
         public async Task<Host> Host(string? pin = null)
         {

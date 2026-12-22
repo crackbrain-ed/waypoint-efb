@@ -13,6 +13,14 @@ public static class BuiltInFile
         return Unpacked(stream);
     }
 
+    /// <param name="name">The name the text was built in under. It is not packed.</param>
+    public static string Text(Type beside, string name)
+    {
+        using var stream = beside.Assembly.GetManifestResourceStream(name) ?? throw new InvalidOperationException($"{name} is not in the build");
+        using var text = new StreamReader(stream);
+        return text.ReadToEnd();
+    }
+
     internal static byte[] Unpacked(Stream packed)
     {
         using var unzip = new GZipStream(packed, CompressionMode.Decompress);
