@@ -244,14 +244,14 @@ internal static class TrackerRoutes
     {
         var trackers = (parts.Plugins?.Filling<IFlightTracker>() ?? []).Select(t => t.Plugin).ToList();
         foreach (var tracker in trackers)
-            foreach (var route in Of(parts, tracker.Id, tracker.Called)) yield return route;
+            foreach (var route in Of(parts, tracker.Manifest!, tracker.Id, tracker.Called)) yield return route;
         // The reminder is wayPoint's own and outlives its tracker: the pilot's word that it was sent is taken without it too.
         foreach (var id in trackers.Select(t => t.Id).DefaultIfEmpty(""))
             yield return new(id, "reportSent", RouteMethod.Post, async (string id) => CommandAnswers.Told(await parts.Worker.ReportSentAsync(id), null),
                 Always: new("reportSent", RouteMethod.Post, "/api/flights/{id}/report/sent"));
     }
 
-    private static IEnumerable<CoreRoute> Of(WebServer.WebParts parts, string plugin, string called)
+    private static IEnumerable<CoreRoute> Of(WebServer.WebParts parts, PluginManifest declared, string plugin, string called)
     {
         var worker = parts.Worker;
         IResult Answer((CommandResult Result, Snapshot Snapshot) done) => Told(done, called);
@@ -261,7 +261,7 @@ internal static class TrackerRoutes
         yield return new(plugin, "open", RouteMethod.Post, async (string id) => Answer(await worker.OpenTrackerAsync(id)), OpensWindow: true);
         yield return new(plugin, "sendReport", RouteMethod.Post, async (string id) => Answer(await worker.SendReportAsync(id)));
         if (parts.Setup is not { } setup) yield break;
-        yield return new(plugin, "handle", RouteMethod.Post, SetupAnswers.Switch(parts, setup, setup.TrackerAsync));
-        yield return new(plugin, "submit", RouteMethod.Post, SetupAnswers.Switch(parts, setup, setup.TrackerSubmitAsync));
+        yield return new(plugin, "handle", RouteMethod.Post, SetupAnswers.Switch(parts, setup, (on, shown) => setup.SwitchAsync(declared, SettingUse.Handle, on, shown))) { Field = "on" };
+        yield return new(plugin, "submit", RouteMethod.Post, SetupAnswers.Switch(parts, setup, (on, shown) => setup.SwitchAsync(declared, SettingUse.Submit, on, shown))) { Field = "on" };
     }
 }

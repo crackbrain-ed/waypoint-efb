@@ -46,7 +46,7 @@ public sealed partial class SessionWorker
     public async Task<(CommandResult Result, Snapshot Snapshot)> UseBrowserAsync(string id)
     {
         if (_plans is not { } plans) return await Command((_, _) => CommandResult.NotPlanFlight);
-        if (await plans.Setup.SimBriefInBrowserAsync(true) != SetupResult.Ok) return await Command((_, _) => CommandResult.StoreUnavailable);
+        if (await plans.Setup.InBrowserAsync(plans.Setup.Programs.Plugins.FirstOrDefault(p => p.Manifest?.Planning is not null)?.Manifest) != SetupResult.Ok) return await Command((_, _) => CommandResult.StoreUnavailable);
         return await Command((s, _) =>
         {
             if (!s.PlanInBrowser(id)) return CommandResult.NotPlanFlight;

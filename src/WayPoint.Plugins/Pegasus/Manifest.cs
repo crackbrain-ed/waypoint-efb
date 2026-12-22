@@ -44,9 +44,9 @@ public sealed class PegasusPlugin : IPlugin, IFlightTracker, IStartsFlights, ICo
             new("handle", SettingKind.Info, "wayPoint handles it")
             {
                 Help = "On: wayPoint starts the flight in Pegasus, completes it on stand and submits the report. Off: you do these in Pegasus.",
-                Saved = "handlePegasus", Link = "flows",
+                Saved = "handlePegasus", SavedBy = "handle", Use = SettingUse.Handle, Link = "flows",
             },
-            new("submit", SettingKind.Info, "Flight report") { Saved = "submitReport", Link = "flows" },
+            new("submit", SettingKind.Info, "Flight report") { Saved = "submitReport", SavedBy = "submit", Use = SettingUse.Submit, Under = "handle", Link = "flows" },
         ],
     };
 

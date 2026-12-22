@@ -76,20 +76,25 @@ public sealed partial class SessionWorker
 /// <summary>Behind the paths the planner's plugin declares.</summary>
 internal static class PlannerRoutes
 {
-    private const string Id = "simbrief";
-
     private sealed record ProfilesBody(string? Type, string? Registration);
     private sealed record IdentityBody(string? Value, string? From, string? Version);
 
     public static IEnumerable<CoreRoute> Of(WebServer.WebParts parts)
     {
+        foreach (var planner in parts.Plugins?.Filling<IPlanSource>() ?? [])
+            foreach (var route in Of(parts, planner.Plugin.Manifest!)) yield return route;
+    }
+
+    private static IEnumerable<CoreRoute> Of(WebServer.WebParts parts, PluginManifest planner)
+    {
+        var id = planner.Id;
         var worker = parts.Worker;
-        yield return new(Id, "profiles", RouteMethod.Get, async (string? type, string? registration) =>
+        yield return new(id, "profiles", RouteMethod.Get, async (string? type, string? registration) =>
             FlightPick.ParseType(type) is { } known
                 ? Results.Json(await worker.ProfilesAsync(known, FlightPick.ParseRegistration(registration)), Snapshot.Json)
                 : Refusal(CommandResult.BadType));
         // The same, read again in SimBrief because the pilot pressed.
-        yield return new(Id, "readProfiles", RouteMethod.Post, async (ProfilesBody? body) =>
+        yield return new(id, "readProfiles", RouteMethod.Post, async (ProfilesBody? body) =>
             FlightPick.ParseType(body?.Type) is not { } known ? Refusal(CommandResult.BadType)
                 : await worker.ReadProfilesAsync(known, FlightPick.ParseRegistration(body!.Registration)) switch
                 {
@@ -99,17 +104,17 @@ internal static class PlannerRoutes
                     var (_, refused, _) => Refusal(refused),
                 });
         if (parts.Setup is not { } setup) yield break;
-        IResult Told(SetupResult result) => SetupAnswers.Told(setup, parts.Apps, result);
-        yield return new(Id, "identity", RouteMethod.Post, async (HttpRequest request) =>
+        IResult Told(SetupResult result) => SetupAnswers.Told(setup, parts.Apps, result, planner);
+        yield return new(id, "identity", RouteMethod.Post, async (HttpRequest request) =>
         {
             var body = await Body<IdentityBody>(request);
             if (body?.Value is not { } value || body.From is not ("firstRun" or "connections")) return Told(SetupResult.BadIdentifier);
             var reason = body.From == "firstRun" ? ReadReason.FirstRunProof : ReadReason.ConnectionsSave;
-            return Told(await setup.SimBriefAsync(SetupAnswers.Checked(parts.Plugins, SavedSettings.SimBrief, value), body.Version, reason, CancellationToken.None));
-        });
-        yield return new(Id, "skip", RouteMethod.Post, async (HttpRequest request) => 
-            await SetupAnswers.Applied(parts, setup, await setup.SkipSimBriefAsync((await Body<SkipBody>(request))?.Version)));
-        yield return new(Id, "makePlan", RouteMethod.Post, SetupAnswers.Switch(parts, setup, setup.MakePlanAsync));
-        yield return new(Id, "browser", RouteMethod.Post, SetupAnswers.Switch(parts, setup, setup.SimBriefInBrowserAsync));
+            return Told(await setup.PilotAsync(planner, value, body.Version, reason, CancellationToken.None));
+        }) { Field = "value", With = System.Collections.Immutable.ImmutableDictionary<string, string>.Empty.Add("from", "connections") };
+        yield return new(id, "skip", RouteMethod.Post, async (HttpRequest request) =>
+            await SetupAnswers.Applied(parts, setup, await setup.SkipPilotAsync(planner, (await Body<SkipBody>(request))?.Version)));
+        yield return new(id, "makePlan", RouteMethod.Post, SetupAnswers.Switch(parts, setup, (on, shown) => setup.SwitchAsync(planner, SettingUse.MakePlan, on, shown))) { Field = "on" };
+        yield return new(id, "browser", RouteMethod.Post, SetupAnswers.Switch(parts, setup, (on, shown) => setup.SwitchAsync(planner, SettingUse.InBrowser, on, shown))) { Field = "on" };
     }
 }

@@ -33,13 +33,17 @@ public sealed partial class JsonSettingsStore(string folder, Action<string> log,
 
     public SetupSettings? Load()
     {
+        // The switches this file says are off stay off, also when the rest of it can't be read and setup starts over.
+        IReadOnlyList<string> whenAside = [];
         try
         {
             // Not File.Exists: it answers "no" for a file it may not look at.
             string text;
             try { text = File.ReadAllText(File_); }
             catch (Exception e) when (e is FileNotFoundException or DirectoryNotFoundException) { return SetupSettings.Empty; }
-            var read = JsonSerializer.Deserialize<SetupSettings>(text, Json);
+            var (mended, off) = Mended(text);
+            whenAside = off;
+            var read = JsonSerializer.Deserialize<SetupSettings>(mended, Json);
             // An address string that no longer parses reads as none; it must not set the whole file aside
             // (a value of the wrong type is damage and does).
             if (read?.Airline is { } saved) read = read with { Airline = AirlineSite.Parse(saved.Address) };
@@ -53,7 +57,7 @@ public sealed partial class JsonSettingsStore(string folder, Action<string> log,
                 };
             if (read is { Scenarios: not null, Tools: not null }
                 && (read.SimBrief is null || !string.IsNullOrEmpty(read.SimBrief.Value))
-                && (read.Vatsim is null || MemberId.Parse(read.Vatsim.Value) == read.Vatsim && fits?.Invoke(Tools.Vatsim, read.Vatsim.Value) != false)) return read;
+                && (read.Vatsim is null || MemberId.Parse(read.Vatsim.Value) == read.Vatsim && fits?.Invoke(JsonNamingPolicy.CamelCase.ConvertName(nameof(read.Vatsim)), read.Vatsim.Value) != false)) return read;
             SetAside("it is incomplete");
         }
         catch (JsonException e) { SetAside(e.GetType().Name); }
@@ -62,7 +66,52 @@ public sealed partial class JsonSettingsStore(string folder, Action<string> log,
             log($"The settings file can't be read: {e.GetType().Name}");
             return null;
         }
-        return SetupSettings.Empty;
+        return whenAside.Aggregate(SetupSettings.Empty, (s, name) => PluginNames.With(s, name, false)!);
+    }
+
+    /// <summary>
+    /// The file's text with what is wrong about a plugin's value put right, so that it takes nothing else down and turns nothing on: a
+    /// switch that is no yes or no is off, and so is one that is missing where every file of that age has it. Then the switches that are off.
+    /// </summary>
+    private static (byte[] Text, IReadOnlyList<string> Off) Mended(string text)
+    {
+        using var file = JsonDocument.Parse(text);
+        if (file.RootElement.ValueKind != JsonValueKind.Object) throw new JsonException();
+        // As the reader below does it: names without their case, and the last of two.
+        Dictionary<string, (string Name, JsonElement Value)> all = new(StringComparer.OrdinalIgnoreCase);
+        foreach (var p in file.RootElement.EnumerateObject()) all[p.Name] = (p.Name, p.Value);
+        JsonElement? Of(string name) => all.TryGetValue(name, out var p) ? p.Value : null;
+        static string Named(string property) => JsonNamingPolicy.CamelCase.ConvertName(property);
+
+        // The two came with the count of defaults: a file that has one of the three had them all.
+        string[] together = [Named(nameof(SetupSettings.FileForMe)), Named(nameof(SetupSettings.ConnectForMe))];
+        var (count, ceiling) = (Named(nameof(SetupSettings.Defaults)), Named(nameof(SetupSettings.Fr24Ceiling)));
+        var counted = Of(count) is { ValueKind: JsonValueKind.Number } n && n.TryGetInt32(out var defaults) ? defaults : (int?)null;
+        var keepsCount = counted is not null || (Of(count) is null && !together.Any(all.ContainsKey));
+        var switches = PluginNames.Switches.ToHashSet(StringComparer.OrdinalIgnoreCase);
+        List<string> off = [.. switches.Where(s => Of(s) is { ValueKind: not JsonValueKind.True })];
+        if (!keepsCount || counted >= 1) off.AddRange(together.Where(t => Of(t) is null));
+
+        using var into = new MemoryStream();
+        using (var writer = new Utf8JsonWriter(into))
+        {
+            writer.WriteStartObject();
+            foreach (var (name, value) in all.Values)
+            {
+                if (switches.Contains(name) || (name.Equals(count, StringComparison.OrdinalIgnoreCase) && !keepsCount)) continue;
+                // What wayPoint may spend is not guessed.
+                if (name.Equals(ceiling, StringComparison.OrdinalIgnoreCase) && !(value.ValueKind == JsonValueKind.Number && value.TryGetInt32(out _))) writer.WriteNumber(ceiling, 0);
+                else if (!name.Equals(nameof(SetupSettings.OfPlugins), StringComparison.OrdinalIgnoreCase) || value.ValueKind == JsonValueKind.Object)
+                {
+                    writer.WritePropertyName(name);
+                    value.WriteTo(writer);
+                }
+            }
+            foreach (var name in switches.Where(s => all.ContainsKey(s) || off.Contains(s))) writer.WriteBoolean(name, !off.Contains(name));
+            if (!keepsCount) writer.WriteNumber(count, SetupSettings.DefaultsNow);
+            writer.WriteEndObject();
+        }
+        return (into.ToArray(), off);
     }
 
     /// <summary>The reason never quotes the file: it may hold the identifier.</summary>

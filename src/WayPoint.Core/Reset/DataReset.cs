@@ -37,7 +37,7 @@ public sealed class FolderReset(string folder) : IDataReset
     public static readonly IReadOnlyList<string> SettingsParts =
     [
         "settings.json", "settings.unreadable.json", "fr24.dat", "pin.dat", "devices.dat", "window.json",
-        "wallpapers", "window-profile", "app-profile", Aircraft.ProfileShelf.FileName, Aircraft.SavedAirframesFile.FileName, Booking.AirlineAirportFile.FileName,
+        "wallpapers", Plugins.SecretSlots.Folder, "window-profile", "app-profile", Aircraft.ProfileShelf.FileName, Aircraft.SavedAirframesFile.FileName, Booking.AirlineAirportFile.FileName,
         Booking.JumpseatPressFile.FileName,
     ];
 

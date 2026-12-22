@@ -234,7 +234,7 @@ public sealed class VatsimSetupTests : IDisposable
     [InlineData("-1", null)]
     [InlineData("١٢٣", null)]
     public void A_vatsim_id_is_one_to_ten_digits(string typed, string? value) =>
-        Assert.Equal(value, MemberId.Parse(WayPoint.App.SetupAnswers.Checked(BuiltIns(), "vatsim", typed))?.Value);
+        Assert.Equal(value, BuiltIns().Fits("vatsim", typed) ? MemberId.Parse(typed)?.Value : null);
 
     /// <summary>Whatever a network's ids look like, none can say more in an address than who it is.</summary>
     [Theory]
@@ -252,7 +252,7 @@ public sealed class VatsimSetupTests : IDisposable
     public void A_saved_id_that_the_network_would_not_take_is_not_read(string saved, bool read)
     {
         var plugins = BuiltIns();
-        var store = new JsonSettingsStore(_folder.Path, _ => { }, (name, value) => WayPoint.App.SetupAnswers.Fits(plugins, name, value));
+        var store = new JsonSettingsStore(_folder.Path, _ => { }, (name, value) => plugins.Fits(name, value));
         Assert.True(store.Save(Plans.Setup with { Vatsim = new(saved) }));
         Assert.Equal(read, store.Load()?.Vatsim?.Value == saved);
     }
@@ -291,7 +291,7 @@ public sealed class VatsimSetupTests : IDisposable
     {
         var setup = Service();
         var shown = setup.View().Version;
-        Assert.Equal(WayPoint.App.SetupResult.BadVatsimId, await setup.VatsimAsync("a b", shown));
+        Assert.Equal(WayPoint.App.SetupResult.BadMemberId, await setup.VatsimAsync("a b", shown));
         Assert.Equal(WayPoint.App.SetupResult.Ok, await setup.SkipVatsimAsync(shown));
         Assert.Equal("skipped", setup.View().Vatsim);
         Assert.Equal(WayPoint.App.SetupResult.SetupChanged, await setup.VatsimAsync("9000001", shown));

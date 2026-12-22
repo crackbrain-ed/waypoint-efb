@@ -242,9 +242,9 @@ public sealed class PluginRegistry
     {
         var (manifest, program) = (p.Manifest!, p.Manifest!.Program!);
         return new Setup.KnownProgram(p.Id, program.Called ?? manifest.Name, program.Process) { Via = program.Via, Start = program.Start, Close = program.Close,
-            GivesWeather = p.Plugin is ISimWeather, IsClient = p.Plugin is INetworkClient,
+            GivesWeather = p.Plugin is ISimWeather, IsClient = p.Plugin is INetworkClient, Tracks = p.Plugin is IFlightTracker,
             ByHand = [.. (manifest.Window?.Controls ?? []).Where(c => c.For.Count == 0).Select(c => c.Key)] };
-    }));
+    })) { Plugins = _all };
 
     /// <summary>The profiles of the aircraft in use.</summary>
     public AircraftProfiles Profiles => new(_all.Where(p => p.Failed is null).Select(p => p.Manifest?.Profile).OfType<AircraftProfile>());
@@ -258,6 +258,9 @@ public sealed class PluginRegistry
     /// <summary>The setting that is this saved value, with its plugin; null when no plugin that wayPoint took declares it.</summary>
     public (PluginManifest Manifest, PluginSetting Setting)? Declared(string saved) => _all.Select(p => p.Manifest).OfType<PluginManifest>()
         .SelectMany(m => m.Settings.Where(s => s.Saved == saved && s.Kind != SettingKind.Info).Select(s => ((PluginManifest, PluginSetting)?)(m, s))).FirstOrDefault();
+
+    /// <summary>What is saved under this name is what its plugin declares; also when no plugin that wayPoint took declares it.</summary>
+    public bool Fits(string saved, object value) => Declared(saved) is not { } declared || SettingCheck.Fits(declared.Manifest, declared.Setting, value);
 
     /// <summary>Those that fill a contract or a role, in the order of the list. One that has failed is still among them, and says so when asked.</summary>
     public IReadOnlyList<Filled<T>> Filling<T>() where T : class, IContract =>

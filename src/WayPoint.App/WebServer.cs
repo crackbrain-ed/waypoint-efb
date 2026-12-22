@@ -395,9 +395,10 @@ public static class WebServer
         if (parts.Opening is { } opening) OpenRoutes.Map(app, opening, hub, setup, parts.Events, parts.Plugins);
         app.Map("/ws", context => Socket(context, hub, pin, where, broadcastInterval, app.Lifetime.ApplicationStopping));
         if (parts.Plugins is not { } plugins) return;
-        PluginRoutes.Map(app, plugins, setup is null ? null : new SavedSettings(setup, () => hub.Latest.Sessions, plugins), parts.Own);
+        var routes = SetupAnswers.Routes(parts);
+        PluginRoutes.Map(app, plugins, setup is null ? null : new PluginFacts(setup, () => hub.Latest.Sessions, plugins, routes), parts.Own, parts, routes);
         // Last: a path wayPoint has itself is never a plugin's.
-        PluginRoutes.MapDeclared(app, plugins, SetupAnswers.Routes(parts), parts.Log);
+        PluginRoutes.MapDeclared(app, plugins, routes, parts.Log);
     }
 
     private sealed record ResetBody(string? Kind, string? Word, bool? Copy);
@@ -455,7 +456,7 @@ public static class WebServer
     private sealed record ScenariosBody(string[]? Scenarios, string? Version);
     private sealed record ToolsBody(string[]? Ticked, string? Version);
     internal sealed record SkipBody(string? Version);
-    private sealed record ValueBody(string? Value, string? Version);
+    internal sealed record ValueBody(string? Value, string? Version);
     private sealed record DoneBody(bool? Later, string? Version);
     private sealed record ClosingBody(bool? On, string? Version);
     private sealed record ClosingToolBody(string? Id, bool? Close, string? Version);
@@ -541,7 +542,7 @@ public static class WebServer
 
     private static void SetupRoutes(WebApplication app, WebParts parts, SetupService setup)
     {
-        var (apps, plugins) = (parts.Apps, parts.Plugins);
+        var apps = parts.Apps;
         if (apps is not null)
         {
             PcOnlyRoute(app.MapPost("/api/setup/apps/scan", async () =>
@@ -587,15 +588,6 @@ public static class WebServer
         app.MapPost("/api/setup/tools", async (HttpRequest request) =>
             await Body<ToolsBody>(request) is { Ticked: { } ticked } body
                 ? await Applied(await setup.ToolsAsync(ticked, body.Version)) : Told(SetupResult.UnknownTool));
-        app.MapPost("/api/setup/airline", async (HttpRequest request) =>
-            await Body<ValueBody>(request) is { Value: { } value } body
-                ? await Applied(await setup.AirlineAsync(SetupAnswers.Checked(plugins, SavedSettings.Airline, value), body.Version)) : Told(SetupResult.BadAirlineSite));
-        app.MapPost("/api/setup/airline/skip", async (HttpRequest request) =>
-            await Applied(await setup.SkipAirlineAsync((await Body<SkipBody>(request))?.Version)));
-        app.MapPost("/api/setup/airline/window", async (HttpRequest request) =>
-            await Body<WindowBody>(request) is { On: { } on } body
-                ? await Applied(await setup.BookForMeAsync(on, body.Version))
-                : Failure(400, "bad-request", "wayPoint didn't understand that. Nothing was changed."));
         app.MapPost("/api/setup/done", async (HttpRequest request) =>
             await Body<DoneBody>(request) is { Later: { } later } body
                 ? Told(await setup.DoneAsync(later, body.Version)) : BadRequest());

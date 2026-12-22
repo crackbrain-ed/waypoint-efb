@@ -244,10 +244,10 @@ internal static class ClientRoutes
     public static IEnumerable<CoreRoute> Of(WebServer.WebParts parts)
     {
         foreach (var client in parts.Plugins?.Filling<INetworkClient>() ?? [])
-            foreach (var route in Of(parts, client.Plugin.Id, client.Plugin.Name)) yield return route;
+            foreach (var route in Of(parts, client.Plugin.Manifest!, client.Plugin.Id, client.Plugin.Name)) yield return route;
     }
 
-    private static IEnumerable<CoreRoute> Of(WebServer.WebParts parts, string plugin, string name)
+    private static IEnumerable<CoreRoute> Of(WebServer.WebParts parts, PluginManifest declared, string plugin, string name)
     {
         var worker = parts.Worker;
         IResult Said((CommandResult Result, Snapshot Snapshot) done) => done.Result == CommandResult.ClientOver ? Over() : Answer(done);
@@ -257,6 +257,6 @@ internal static class ClientRoutes
                 ? Said(await worker.StopClientAsync(id, round)) : Over());
         yield return new(plugin, "anyway", RouteMethod.Post, async (string id) => Said(await worker.ConnectAnywayAsync(id)));
         yield return new(plugin, "again", RouteMethod.Post, async (string id) => Said(await worker.ConnectAgainAsync(id)));
-        if (parts.Setup is { } setup) yield return new(plugin, "connectForMe", RouteMethod.Post, SetupAnswers.Switch(parts, setup, setup.ConnectForMeAsync));
+        if (parts.Setup is { } setup) yield return new(plugin, "connectForMe", RouteMethod.Post, SetupAnswers.Switch(parts, setup, (on, shown) => setup.SwitchAsync(declared, SettingUse.Connect, on, shown))) { Field = "on" };
     }
 }

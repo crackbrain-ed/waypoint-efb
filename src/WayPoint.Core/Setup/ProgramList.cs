@@ -1,3 +1,4 @@
+using WayPoint.Core.Plugins;
 using WayPoint.Core.Plugins.Contracts;
 using WayPoint.Core.Starting;
 
@@ -20,6 +21,9 @@ public sealed record KnownProgram(string Id, string Name, string Process)
 
     /// <summary>When it is asked to close, the lowest first; null when wayPoint never closes it.</summary>
     public int? Close { get; init; }
+
+    /// <summary>It tracks a flight for the airline.</summary>
+    public bool Tracks { get; init; }
 
     /// <summary>It gives the sim its weather.</summary>
     public bool GivesWeather { get; init; }
@@ -53,6 +57,7 @@ public sealed class ProgramList
         _all = [new(Sim, "MSFS 2024", SimProcess), .. declared];
         All = _all.Select(p => p.Id).ToList();
         Clients = _all.Where(p => p.IsClient).Select(p => p.Id).ToList();
+        Trackers = _all.Where(p => p.Tracks).Select(p => p.Id).ToList();
         Closable = _all.Where(p => p.Close is not null).OrderBy(p => p.Close).Select(p => p.Id).ToList();
         var starts = _all.Where(p => p.Start is not null).OrderBy(p => p.Start!.Rank).ToLookup(p => p.Start!.AfterSim, p => p.Id);
         (BeforeSim, AfterSim) = (starts[false].ToList(), starts[true].ToList());
@@ -66,6 +71,9 @@ public sealed class ProgramList
     /// <summary>The programs that connect the pilot to a flying network.</summary>
     public IReadOnlyList<string> Clients { get; }
 
+    /// <summary>The programs that track a flight for an airline.</summary>
+    public IReadOnlyList<string> Trackers { get; }
+
     /// <summary>The programs wayPoint may ask to close when the sim has gone: never the sim, never wayPoint.</summary>
     public IReadOnlyList<string> Closable { get; }
 
@@ -77,6 +85,12 @@ public sealed class ProgramList
     public IReadOnlyList<string> AfterSim { get; }
 
     public StartOrder Order { get; }
+
+    /// <summary>All the plugins there are, those without a program and those that are not in use among them.</summary>
+    public IReadOnlyList<PluginEntry> Plugins { get; init; } = [];
+
+    /// <summary>What this plugin declares; null when there is none of this id, or it was refused.</summary>
+    public PluginManifest? Declared(string? id) => id is null ? null : Plugins.FirstOrDefault(p => p.Id == id)?.Manifest;
 
     /// <summary>The one that gives the sim its weather: of all weather programs one is used at a time. Null when no plugin has one.</summary>
     public KnownProgram? Weather => _all.FirstOrDefault(p => p.GivesWeather);

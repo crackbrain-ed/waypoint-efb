@@ -147,6 +147,8 @@ public sealed class DeclaredRouteTests
     [
         "simbrief GET /api/simbrief/profiles", "simbrief POST /api/simbrief/profiles/read", "simbrief POST /api/setup/simbrief", "simbrief POST /api/setup/simbrief/skip",
         "simbrief POST /api/setup/simbrief/make", "simbrief POST /api/setup/simbrief/browser",
+        // Theirs since K24; before it they were wayPoint's own paths.
+        "vamsys POST /api/setup/airline", "vamsys POST /api/setup/airline/skip", "vamsys POST /api/setup/airline/window",
         "vatsim POST /api/setup/vatsim", "vatsim POST /api/setup/vatsim/skip", "vatsim POST /api/setup/vatsim/window",
         "vpilot POST /api/setup/vpilot/connect", "vpilot POST /api/flights/{id}/vpilot/stop", "vpilot POST /api/flights/{id}/vpilot/anyway", "vpilot POST /api/flights/{id}/vpilot/again",
         "pegasus POST /api/setup/pegasus", "pegasus POST /api/setup/pegasus/submit", "pegasus POST /api/flights/{id}/pegasus/leave", "pegasus POST /api/flights/{id}/pegasus/open",

@@ -34,5 +34,5 @@ internal static class RealSources
     }
 
     public static ISecretSlot Slot(string folder, IProtector protector, Action<string> log) =>
-        new SecretSlots(folder, SavedSettings.SecretFiles, protector, log).For(BuiltIn.KeyedFlights)!;
+        new SecretSlots(folder, protector, log).For(BuiltIn.KeyedFlights)!;
 }

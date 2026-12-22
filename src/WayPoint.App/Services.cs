@@ -141,7 +141,7 @@ public sealed record Services(
         var airframes = new SavedAirframesFile(o.DataFolder, log);
         // The windows stand before the plugins start, and ask for them only when one opens.
         PluginRegistry plugins = null!;
-        var settings = new JsonSettingsStore(o.DataFolder, log, (saved, value) => SetupAnswers.Fits(plugins, saved, value));
+        var settings = new JsonSettingsStore(o.DataFolder, log, (saved, value) => plugins.Fits(saved, value));
         if (o.Sim == SimSourceKind.Replay)
         {
             var folder = Path.GetDirectoryName(Path.GetFullPath(o.Fixture!))!;

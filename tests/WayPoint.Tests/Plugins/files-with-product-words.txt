@@ -6,7 +6,6 @@ src/WayPoint.App/FakeFilingPage.cs
 src/WayPoint.App/HistoryService.cs
 src/WayPoint.App/OpenRoutes.cs
 src/WayPoint.App/Program.cs
-src/WayPoint.App/SavedSettings.cs
 src/WayPoint.App/Services.cs
 src/WayPoint.App/SessionWorker.Booking.cs
 src/WayPoint.App/SessionWorker.Filing.cs

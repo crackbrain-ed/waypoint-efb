@@ -32,7 +32,7 @@ public sealed partial class VPilotPlugin : IPlugin
             new("connectForMe", SettingKind.Info, "Connect vPilot for me")
             {
                 Help = "wayPoint connects vPilot when your filing is on VATSIM and you are at the gate, and disconnects it once you are parked. Each after a countdown you can stop.",
-                Saved = "connectForMe", Link = "flows",
+                Saved = "connectForMe", SavedBy = "connectForMe", Use = SettingUse.Connect, Link = "flows",
             },
         ],
     };

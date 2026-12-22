@@ -128,7 +128,7 @@ internal static class Program
                     services.Networks(network.Id), services.Places, worker, services.Sim.Clock.GetUtcNow, TimeProvider.System, log.Write, services.Outside, network.Name)
                 : null;
             var realStore = new WorkerRealStore(worker, TimeProvider.System);
-            var realKey = new SecretSlots(options.DataFolder, SavedSettings.SecretFiles, new DpapiProtector(), log.Write).For(WayPoint.Plugins.BuiltIn.KeyedFlights)!;
+            var realKey = new SecretSlots(options.DataFolder, new DpapiProtector(), log.Write).For(WayPoint.Plugins.BuiltIn.KeyedFlights)!;
             var realCalls = new RealWorldCalls(services.KeyedFlights, services.FreeFlights, realKey, realStore,
                 () => setup.Loaded ? setup.CreditCeiling : null, TimeProvider.System, log.Write);
             var realWorld = new RealWorldService(realCalls, new TwinFinder(realCalls, realStore, TimeProvider.System), realStore, worker, setup,

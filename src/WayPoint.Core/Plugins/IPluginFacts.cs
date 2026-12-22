@@ -8,8 +8,8 @@ public interface IPluginFacts
     /// <summary>The program with this id; null when it is none wayPoint looks for.</summary>
     ProgramFacts? Program(string id);
 
-    /// <summary>The saved value a setting is; null when no plugin may have the value of this name.</summary>
-    SavedSetting? Saved(string name);
+    /// <summary>The saved value a setting is; null when the plugin may not have the value of this name.</summary>
+    SavedSetting? Saved(Contracts.PluginManifest plugin, Contracts.PluginSetting setting);
 
     /// <summary>checking, signedIn, signedOut or cantTell; null when nothing is known.</summary>
     string? Session(string site);
