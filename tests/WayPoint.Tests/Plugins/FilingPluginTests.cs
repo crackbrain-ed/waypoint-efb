@@ -253,15 +253,18 @@ public sealed class FilingPluginTests
     {
         TaskCompletionSource there = new(), wait = new();
         var plugin = new Files("one");
-        plugin.Does = async (plan, form, ct) => { there.SetResult(); await wait.Task; return await plugin.Press(plan, form, default); };
+        var late = new TaskCompletionSource<Answer<ActState>>();
+        plugin.Does = async (plan, form, _) => { there.SetResult(); await wait.Task; late.SetResult(await plugin.Press(plan, form, default)); return await late.Task; };
         var desk = new Desk(plugin);
         desk.File("one");
         var look = await desk.UntilAsked();
         await there.Task.WaitAsync(TimeSpan.FromSeconds(30));
         desk.Window.Stop();
         wait.SetResult();
+        Assert.False((await late.Task.WaitAsync(TimeSpan.FromSeconds(30))).Known);
         await look.WaitAsync(TimeSpan.FromSeconds(30));
         Assert.Equal((0, false), (desk.Clicks, desk.Window.Busy));
+        Assert.DoesNotContain("press!", desk.Pages.Window.Commands);
     }
 
     /// <summary>The form is settled by when the page was read, not by how long the plugin took over it.</summary>
