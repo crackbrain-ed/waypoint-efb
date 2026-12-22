@@ -21,6 +21,8 @@ internal sealed class VPilotPipe : IDisposable
     }
 
     public PluginRegistry Plugins { get; }
+    /// <summary>For a whole program on it.</summary>
+    public IClientLink Link => _pipe;
     public FlightRoles? Flight { get; set; }
     public Func<string, bool> Allowed { set => _pipe.Allowed = value; }
     public Action Changed { set => _pipe.Changed = value; }
@@ -29,6 +31,6 @@ internal sealed class VPilotPipe : IDisposable
     public int Speaks => _pipe.Speaks;
     public void Listen(bool on) => _pipe.Listen(on);
     public ICompanionPipe? For(PluginManifest plugin) => _pipe.For(plugin);
-    public Task<ClientAnswer> SendAsync(ClientCommand command, CancellationToken ct) => _pipe.SendAsync(command, Flight, ct);
+    public Task<ClientAnswer> SendAsync(ClientCommand command, CancellationToken ct) => _pipe.SendAsync(command, Flight, () => true, ct);
     public void Dispose() => _pipe.Dispose();
 }

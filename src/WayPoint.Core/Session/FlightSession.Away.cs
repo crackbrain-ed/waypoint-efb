@@ -417,7 +417,7 @@ public sealed partial class FlightSession
 
     /// <summary>What a press asked of the client is not sent: the pilot does it there, and is told so at once.</summary>
     private void AwayByHand() =>
-        (_away.Send, _away.SentAt, _away.Failed, _away.Reason) = (null, null, true, OnNetwork.Names.LinkLine(new ClientState.None()));
+        (_away.Send, _away.SentAt, _away.Failed, _away.Reason) = (null, null, true, OnNetwork.Names.LinkLine(ConnectsForMe ? _link : new ClientState.None()) ?? OnNetwork.Names.NoEventLine);
 
     private void FollowPlan(StoredFlight flight, AwayRecord away, DateTimeOffset now)
     {

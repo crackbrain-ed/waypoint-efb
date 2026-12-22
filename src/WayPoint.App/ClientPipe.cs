@@ -33,8 +33,9 @@ public sealed class ClientPipe : IClientLink, IDisposable
     private Commanded? _commanded;
 
     /// <param name="Begins">The verb and the number its line begins with, and no other command's does.</param>
+    /// <param name="GoesOut">False once it was taken back.</param>
     /// <param name="Over">Cancelled when the command is, and when its call is over.</param>
-    private sealed record Commanded(NamedPipeServerStream To, string Begins, CancellationToken Over);
+    private sealed record Commanded(NamedPipeServerStream To, string Begins, Func<bool> GoesOut, CancellationToken Over);
 
     private int _number;
 
@@ -229,10 +230,16 @@ public sealed class ClientPipe : IClientLink, IDisposable
 
     private static bool IsLine(string? line) => line is { Length: >= 1 and <= LongestSent } && line.All(c => c is >= ' ' and <= '~');
 
-    private async Task WriteAsync(NamedPipeServerStream pipe, string line, CancellationToken ct)
+    /// <param name="goesOut">Asked once nothing else is being written: false, and the line is not either.</param>
+    private async Task<bool> WriteAsync(NamedPipeServerStream pipe, string line, CancellationToken ct, Func<bool>? goesOut = null)
     {
         await _writing.WaitAsync(ct);
-        try { await pipe.WriteAsync(Encoding.UTF8.GetBytes(line + "\n"), ct); }
+        try
+        {
+            if (goesOut?.Invoke() == false) return false;
+            await pipe.WriteAsync(Encoding.UTF8.GetBytes(line + "\n"), ct);
+            return true;
+        }
         finally { _writing.Release(); }
     }
 
@@ -259,8 +266,7 @@ public sealed class ClientPipe : IClientLink, IDisposable
         try
         {
             using var stop = CancellationTokenSource.CreateLinkedTokenSource(ct, command.Over);
-            await WriteAsync(command.To, line, stop.Token);
-            return Answer.Of(true);
+            return await WriteAsync(command.To, line, stop.Token, command.GoesOut) ? Answer.Of(true) : Answer.CantTell<bool>("It was taken back.");
         }
         catch (OperationCanceledException) { return Answer.CantTell<bool>("It was no longer to be sent."); }
         catch (Exception e) when (e is IOException or ObjectDisposedException or InvalidOperationException)
@@ -269,7 +275,7 @@ public sealed class ClientPipe : IClientLink, IDisposable
         }
     }
 
-    public async Task<ClientAnswer> SendAsync(ClientCommand command, FlightRoles? flight, CancellationToken ct)
+    public async Task<ClientAnswer> SendAsync(ClientCommand command, FlightRoles? flight, Func<bool> goesOut, CancellationToken ct)
     {
         var answer = new TaskCompletionSource<ClientAnswer>(TaskCreationOptions.RunContinuationsAsynchronously);
         var n = 0;
@@ -287,7 +293,7 @@ public sealed class ClientPipe : IClientLink, IDisposable
                     if (_attached is null || _state is ClientState.None or ClientState.Old || flight?.Of<INetworkClient>()?.Plugin != _client!.Plugin)
                         return ClientAnswer.NoAnswer;
                     (n, speaks) = (++_number, _speaks);
-                    _commanded = new(_attached, $"{(command.Connect ? "connect" : "disconnect")} {n} ", over.Token);
+                    _commanded = new(_attached, $"{(command.Connect ? "connect" : "disconnect")} {n} ", goesOut, over.Token);
                     _waiting[n] = answer;
                 }
                 var actions = new PluginActions(action => Allowed(action));

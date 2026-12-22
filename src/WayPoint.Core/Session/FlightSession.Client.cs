@@ -60,7 +60,7 @@ public sealed partial class FlightSession
         return _client;
     }
 
-    private ClientShown? ClientSaid(string flightId) => ConnectsForMe && _client is { } h && h.FlightId == flightId
+    private ClientShown? ClientSaid(string flightId) => _client is { } h && h.FlightId == flightId && (ConnectsForMe || h is { Unfollowed: true, MayStillConnect: true })
         ? new(h.Counting, h.Words, h.HoldsDisconnect, h.Held, h.CanAgain) : null;
 
     /// <summary>The plan's callsign while another pilot is online with it, and wayPoint has not asked the client yet.</summary>
@@ -150,21 +150,43 @@ public sealed partial class FlightSession
         Apply(handling.Disconnected ? plan.ClientDisconnected(now) : PlanEffects.None, now);
     }
 
+    /// <summary>The plan a connect is decided on. Another one, or the same one read with other values, takes it back.</summary>
+    public (string? Id, string? Callsign, string? Type) PlanNow => Plan?.Picked is { } p ? (p.RequestId, p.Callsign, p.AircraftIcao) : default;
+
     /// <summary>Asked once more just before a command goes out. Where it no longer holds, the step is the pilot's and its ask stays.</summary>
-    public bool StillSends(string flightId, bool connect, DateTimeOffset now)
+    /// <param name="of"><see cref="PlanNow"/> as the command was decided.</param>
+    public bool StillSends(string flightId, bool connect, (string? Id, string? Callsign, string? Type) of, DateTimeOffset now)
     {
-        if (ConnectsForMe) return true;
+        if (StillWants(flightId, connect, of)) return true;
+        NotSent(flightId, connect, now);
+        return false;
+    }
+
+    /// <summary>A disconnect ends only with the switch or the tick; a connect also with the flight, its plan, and the pilot's answer to its ask.</summary>
+    public bool StillWants(string flightId, bool connect, (string? Id, string? Callsign, string? Type) of)
+    {
+        if (!ConnectsForMe || !connect) return ConnectsForMe;
+        if (_flight is not { Status: FlightStatus.Open } flight || flight.Id != flightId || PlanNow != of) return false;
+        return AwayOf(flight) is { } away ? away.BackAt is not null : Plan?.StateOf(AskId.Connect) is null or "open";
+    }
+
+    /// <summary>A command that was decided did not go out, and will not.</summary>
+    public void NotSent(string flightId, bool connect, DateTimeOffset now)
+    {
         if (!connect && _flownOff is { } off && off.FlightId == flightId) (_flownOff, _stillConnected) = (null, off.Callsign);
         else if (_flight is { } flight && flight.Id == flightId)
         {
-            if (AwayOf(flight) is not null) AwayByHand();
+            if (AwayOf(flight) is { } away)
+            {
+                // A return the pilot took back is over: there is nothing to do by hand.
+                if (!connect || away.BackAt is not null) AwayByHand();
+            }
             else if (_client?.FlightId == flightId)
             {
                 _client.NotSent(connect);
                 if (Plan?.FlightId == flightId) Plan.RaiseClient(connect, now);
             }
         }
-        return false;
     }
 
     private bool ClientUsed(StoredFlight flight, bool connect, DateTimeOffset now)
@@ -217,7 +239,9 @@ public sealed partial class FlightSession
             if (answer is not (ClientAnswer.Taken or ClientAnswer.NotConnected) && !Ended(_link, off.Callsign)) _stillConnected = off.Callsign;
         }
         if (_flight?.Id == flightId && AwayAnswered(connect, answer)) return;
-        if (_client?.FlightId == flightId) _client.Answered(connect, answer);
+        if (_client?.FlightId != flightId) return;
+        _client.Answered(connect, answer);
+        if (connect && !ConnectsForMe) _client.Unfollow();
     }
 
     /// <summary>"Connect anyway": the countdown starts although another pilot has the callsign. Not kept across a restart.</summary>
