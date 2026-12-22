@@ -14,6 +14,7 @@ using WayPoint.Core.Sim;
 using WayPoint.Core.Starting;
 using WayPoint.Core.Stages;
 using WayPoint.Core.Weather;
+using static WayPoint.Tests.StageSnapshotTests;
 using static WayPoint.Tests.Support;
 
 namespace WayPoint.Tests;
@@ -24,7 +25,7 @@ namespace WayPoint.Tests;
 /// </summary>
 public sealed class StageSnapshotTests
 {
-    private sealed class Drive : IDisposable
+    internal sealed class Drive : IDisposable
     {
         private readonly TempFolder _folder;
         private FlightStore _store;
@@ -400,16 +401,16 @@ public sealed class StageSnapshotTests
         }
     }
 
-    private const string Approach = "example-flight-approach.jsonl";
+    internal const string Approach = "example-flight-approach.jsonl";
 
-    private static Drive Started() => new Drive().Start();
+    internal static Drive Started() => new Drive().Start();
 
     private static Drive Offline() => new Drive(() => Plans.Setup).StartOffline();
     private static Drive Planned() => Offline().Read("older.json").Read("matching.json").Any2Gsx(0);
-    private static Drive Flying(int to) => Planned().Play(30).Any2Gsx(900000002).Play(to, from: 31);
+    internal static Drive Flying(int to) => Planned().Play(30).Any2Gsx(900000002).Play(to, from: 31);
 
     /// <summary>A finished flight as the list shows it, in made-up data.</summary>
-    private static StoredFlight Held(string id, FlightStatus status, int day, StartInfo? start, FlightStage lastStage)
+    internal static StoredFlight Held(string id, FlightStatus status, int day, StartInfo? start, FlightStage lastStage)
     {
         var at = new DateTimeOffset(2026, 1, day, 18, 0, 0, TimeSpan.Zero);
         var flight = new StoredFlight
@@ -480,7 +481,7 @@ public sealed class StageSnapshotTests
         return flight;
     }
 
-    private static Drive Vatsim() => new Drive(() => VatsimSetup).StartVatsim();
+    internal static Drive Vatsim() => new Drive(() => VatsimSetup).StartVatsim();
     private static Drive Submit() => Vatsim().Read("matching.json").Net("feed-none", filings: "none");
     private static Drive Filed(string filing = "filed") => Submit().Net("feed-filed", filings: filing);
     /// <summary>Filed, imported and loaded: the connect ask is open.</summary>
@@ -490,7 +491,7 @@ public sealed class StageSnapshotTests
     private static Drive Connected(string feed = "connected") => Loaded().Wait(5).Net(feed);
     // A minute after connecting the briefing gives way to the checks. The sim keeps sampling: a silent one ages every value.
     private static Drive Ready(string feed = "connected") => Connected(feed).On(182).Net(feed);
-    private static Drive Airborne(int to) => Ready().On(to).Net("connected");
+    internal static Drive Airborne(int to) => Ready().On(to).Net("connected");
     private static Drive Disconnecting() => Airborne(2860).Wait(620).Net("connected");
 
     /// <summary>A landed flight with something said about closing the tools, as the worker puts it there.</summary>
@@ -501,7 +502,7 @@ public sealed class StageSnapshotTests
         return drive;
     }
 
-    private static Drive State(string name) => name switch
+    internal static Drive State(string name) => name switch
     {
         "prepare" => Started().Play(60),
         "taxi-out" => Started().Play(300),
@@ -809,6 +810,36 @@ public sealed class StageSnapshotTests
         Matches("snapshots", name, node);
     }
 
+    internal static void Matches(string folder, string name, JsonNode node)
+    {
+        if (Environment.GetEnvironmentVariable("WAYPOINT_UPDATE_FIXTURES") == "1")
+        {
+            Directory.CreateDirectory(Source(folder));
+            File.WriteAllText(Path.Combine(Source(folder), name + ".json"),
+                node.ToJsonString(new JsonSerializerOptions { WriteIndented = true }).ReplaceLineEndings("\n") + "\n");
+            return;
+        }
+        var file = Path.Combine(AppContext.BaseDirectory, "fixtures", folder, name + ".json");
+        Assert.True(File.Exists(file), $"{name}.json is missing: run with WAYPOINT_UPDATE_FIXTURES=1.");
+        Assert.True(JsonNode.DeepEquals(JsonNode.Parse(File.ReadAllText(file)), node),
+            $"{name}.json differs from what the core sends now:\n{node.ToJsonString()}");
+    }
+
+    private static string Source(string folder) => Path.Combine(Root(), "tests", "fixtures", folder);
+
+    /// <summary>The repository, found from the test's own folder: a Release build writes no real path into the program.</summary>
+    internal static string Root()
+    {
+        var root = new DirectoryInfo(AppContext.BaseDirectory);
+        while (root is not null && !File.Exists(Path.Combine(root.FullName, "WayPoint.slnx"))) root = root.Parent;
+        Assert.NotNull(root);
+        return root.FullName;
+    }
+}
+
+/// <summary>The debrief, the insights and what is told on the way, of the same flights: in a class of their own, so they run beside the snapshots.</summary>
+public sealed class StageBriefTests
+{
     [Theory]
     [InlineData("example")]
     [InlineData("cant-tell")]
@@ -1027,30 +1058,4 @@ public sealed class StageSnapshotTests
         Assert.Equal(1, sources.Sum(s => s.Split("new WayPoint.Core.Weather.HttpRealWeather(").Length - 1));
         Assert.Equal(1, sources.Sum(s => s.Split(".RealWeatherRequest(").Length - 1));
     }
-
-    /// <summary>The repository, found from the test's own folder: a Release build writes no real path into the program.</summary>
-    private static string Root()
-    {
-        var root = new DirectoryInfo(AppContext.BaseDirectory);
-        while (root is not null && !File.Exists(Path.Combine(root.FullName, "WayPoint.slnx"))) root = root.Parent;
-        Assert.NotNull(root);
-        return root.FullName;
-    }
-
-    internal static void Matches(string folder, string name, JsonNode node)
-    {
-        if (Environment.GetEnvironmentVariable("WAYPOINT_UPDATE_FIXTURES") == "1")
-        {
-            Directory.CreateDirectory(Source(folder));
-            File.WriteAllText(Path.Combine(Source(folder), name + ".json"),
-                node.ToJsonString(new JsonSerializerOptions { WriteIndented = true }).ReplaceLineEndings("\n") + "\n");
-            return;
-        }
-        var file = Path.Combine(AppContext.BaseDirectory, "fixtures", folder, name + ".json");
-        Assert.True(File.Exists(file), $"{name}.json is missing: run with WAYPOINT_UPDATE_FIXTURES=1.");
-        Assert.True(JsonNode.DeepEquals(JsonNode.Parse(File.ReadAllText(file)), node),
-            $"{name}.json differs from what the core sends now:\n{node.ToJsonString()}");
-    }
-
-    private static string Source(string folder) => Path.Combine(Root(), "tests", "fixtures", folder);
 }

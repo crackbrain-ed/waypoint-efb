@@ -5,6 +5,8 @@ using WayPoint.Core.Closing;
 using WayPoint.Core.Pegasus;
 using WayPoint.Core.Recording;
 using WayPoint.Core.Setup;
+using static WayPoint.Tests.PegasusHandlingHostTests;
+using static WayPoint.Tests.PegasusTakenBackHostTests;
 using static WayPoint.Tests.Support;
 
 namespace WayPoint.Tests;
@@ -234,15 +236,19 @@ internal sealed class HandledRun : IAsyncDisposable
     public ValueTask DisposeAsync() => Host.DisposeAsync();
 }
 
+/// <summary>
+/// Handling Pegasus through the whole program. Every test flies a flight, and the tests of a class run one after another, so they
+/// are in four classes: what is pressed and asked here, then a press taken back, one never made twice, and the window's pages.
+/// </summary>
 public sealed class PegasusHandlingHostTests
 {
     /// <summary>The four Prepare presses take rounds 1 to 4, so Complete Flight is the fifth countdown and Submit the sixth.</summary>
-    private const int CompleteRound = 5, SubmitRound = 6;
+    internal const int CompleteRound = 5, SubmitRound = 6;
 
-    private const string MayBeSent = "Your report may already be sent. Look in Pegasus before you press anything.";
-    private const string MayBeCompleted = "wayPoint may have pressed Complete Flight. Look in Pegasus before you press anything.";
-    private const string PressComplete = "wayPoint needs you: press Complete Flight, then Submit in Pegasus.";
-    private const string Unseen = "wayPoint needs you: open wayPoint, or press Continue in Pegasus yourself.";
+    internal const string MayBeSent = "Your report may already be sent. Look in Pegasus before you press anything.";
+    internal const string MayBeCompleted = "wayPoint may have pressed Complete Flight. Look in Pegasus before you press anything.";
+    internal const string PressComplete = "wayPoint needs you: press Complete Flight, then Submit in Pegasus.";
+    internal const string Unseen = "wayPoint needs you: open wayPoint, or press Continue in Pegasus yourself.";
 
     [Fact]
     public async Task Off_makes_no_window_call_and_on_makes_them()
@@ -442,7 +448,11 @@ public sealed class PegasusHandlingHostTests
         Assert.Empty(run.Pressed);
         tools.Closer.Held.SetResult();
     }
+}
 
+/// <summary>A press taken back or left to the pilot at the last moment.</summary>
+public sealed class PegasusTakenBackHostTests
+{
     [Theory]
     [InlineData("leave")]
     [InlineData("off")]
@@ -494,7 +504,7 @@ public sealed class PegasusHandlingHostTests
         Assert.Equal([PressResult.NotPressed], run.Window.Results);
     }
 
-    private static async Task ReadPlan(HandledRun run)
+    internal static async Task ReadPlan(HandledRun run)
     {
         await run.Host.Until(Calls.ReadIdle);
         var id = (await run.Flight()).GetProperty("id").GetString();
@@ -532,7 +542,11 @@ public sealed class PegasusHandlingHostTests
         Assert.Equal(line, (await run.Ask("completePegasus")).GetProperty("line").GetString());
         Assert.Equal(press, run.Pressed.Count);
     }
+}
 
+/// <summary>No press is made twice, after a restart neither, and the proof of one flight is never another's.</summary>
+public sealed class PegasusOnePressHostTests
+{
     [Theory]
     [InlineData("poll", true)]
     [InlineData("turn", true)]
@@ -700,7 +714,11 @@ public sealed class PegasusHandlingHostTests
         Assert.Contains(run.Countdowns, c => c.Closing);
         Assert.DoesNotContain(run.Countdowns, c => c.Pegasus && c.Closing);
     }
+}
 
+/// <summary>What the window shows or fails to show, page by page.</summary>
+public sealed class PegasusPagesHostTests
+{
     [Fact]
     public async Task A_window_that_throws_cant_be_read()
     {
