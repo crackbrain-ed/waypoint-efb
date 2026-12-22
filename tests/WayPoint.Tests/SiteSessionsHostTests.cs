@@ -114,7 +114,7 @@ public sealed class SiteSessionsHostTests
         await host.Setup("simbrief/make", new { on = false });
         var state = await host.Ok("/api/flights", Calls.Offline);
         Assert.StartsWith("SimBrief is filled in. Press Generate it in SimBrief, then Generate Flight there", MakeAsk(state).GetProperty("line").GetString());
-        await pages.Clock.Pass(10);
+        await host.Pass(10);
         await host.Rounds();
         Assert.Equal(0, pages.Window.Clicks);
         Assert.DoesNotContain(pages.Window.Commands, c => c.EndsWith('!'));

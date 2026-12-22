@@ -76,14 +76,17 @@ public sealed class OnlyOnAPressTests
         }
 
         /// <summary>As the host's own, and the windows look meanwhile.</summary>
-        public async Task Until(Func<JsonElement, bool> done, int seconds = 90) =>
-            Assert.True(await Pages.Clock.Until(async () => done(await Host.State()), seconds), (await Host.State()).ToString());
+        public async Task Until(Func<JsonElement, bool> done, int seconds = 90)
+        {
+            JsonElement state = default;
+            if (!await Pages.Clock.Until(async () => done(state = await Host.State()), seconds)) Assert.Fail($"timed out: {state}");
+        }
 
         /// <summary>The windows had time for more than a whole press, and the worker its rounds.</summary>
         public async Task Quiet()
         {
             await Host.Rounds();
-            await Pages.Clock.Pass(10);
+            await Host.Pass(10);
             await Host.Rounds();
         }
 

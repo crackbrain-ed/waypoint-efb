@@ -119,7 +119,7 @@ public sealed class FilingWindowHostTests
         public async Task<JsonElement> Ask(Func<JsonElement, bool> done)
         {
             JsonElement ask = default;
-            Assert.True(await Pages.Clock.Until(async () => done(ask = Filing(await Host.State())), 30), $"timed out: {ask}");
+            if (!await Pages.Clock.Until(async () => done(ask = Filing(await Host.State())), 30)) Assert.Fail($"timed out: {ask}");
             return ask;
         }
 
@@ -129,7 +129,7 @@ public sealed class FilingWindowHostTests
         public async Task Quiet()
         {
             await Host.Rounds();
-            await Pages.Clock.Pass(10);
+            await Host.Pass(10);
             await Host.Rounds();
         }
 

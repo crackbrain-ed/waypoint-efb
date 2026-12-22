@@ -390,13 +390,13 @@ internal sealed class ManualClock : TimeProvider
     }
 
     /// <summary>
-    /// Something waits for a moment of this clock, as a window does between two looks. Not while its look is still at work, nor for
-    /// a round that comes again and again.
+    /// A window waits for its next look. Not while a look is still at work: a longer wait or a round that comes again and again
+    /// does not count, or the time would go on during that look.
     /// </summary>
-    private bool Awaited { get { lock (_gate) return _timers.Any(t => t.Period == Timeout.InfiniteTimeSpan); } }
+    private bool Awaited { get { lock (_gate) return _timers.Any(t => t.Period == Timeout.InfiniteTimeSpan && t.Due <= _now + Look); } }
 
-    /// <summary>How long the windows wait between two looks; all of them the same.</summary>
-    private static readonly TimeSpan Look = WayPoint.Core.Booking.JumpseatWindow.Every;
+    /// <summary>How long the windows wait between two looks; all of them the same, which TestRunShapeTests checks.</summary>
+    internal static readonly TimeSpan Look = WayPoint.Core.Booking.JumpseatWindow.Every;
 
     /// <summary>
     /// Moves look by look until <paramref name="done"/>. The time stands while a look is still at work, so a busy PC makes no limit
@@ -414,19 +414,6 @@ internal sealed class ManualClock : TimeProvider
             await Task.Delay(5);
         }
         return true;
-    }
-
-    /// <summary>Lets that much of this clock pass, look by look, to show that nothing more happens.</summary>
-    public async Task Pass(double seconds)
-    {
-        for (var passed = TimeSpan.Zero; passed < TimeSpan.FromSeconds(seconds); passed += Look)
-        {
-            var open = Awaited;
-            Advance(Look);
-            // A look that began is waited for; a window that closed in it asks for no other.
-            var real = Stopwatch.StartNew();
-            do await Task.Delay(5); while (open && !Awaited && real.Elapsed < TimeSpan.FromSeconds(1));
-        }
     }
 
     private sealed class Timer(ManualClock clock, TimerCallback callback, object? state) : ITimer

@@ -33,6 +33,8 @@ internal sealed class Host : IAsyncDisposable
     private readonly HistoryService _past;
     private readonly SnapshotHub _hub;
     private readonly WebApplication _web;
+    private readonly ManualClock? _windows;
+    private readonly Func<Task>[] _looks;
 
     private Host(ISimSource source, string webRoot, Func<TempFolder, IFlightStore>? store, TempFolder? folder,
         WayPoint.Core.Network.IVatsimSource? vatsim, WayPoint.Core.Aircraft.IInstalledAircraft? installed, TimeSpan? scanCap, string? pin,
@@ -79,6 +81,13 @@ internal sealed class Host : IAsyncDisposable
                 VPilot = new(services.VPilot, vpilotClock ?? TimeProvider.System),
                 Closing = closing, Starting = starting, Handling = handling, Front = services.Front, Booking = services.Booking, Sessions = services.Sessions, Lists = services.Lists, Events = services.AirlineEvents, BookedWait = TimeSpan.Zero, Apps = appsService,
             });
+        _windows = windows as ManualClock;
+        _looks =
+        [
+            ((WayPoint.Core.Plans.PlanWindow)services.HandOver).LookAsync, ((WayPoint.Core.Network.FilingWindow)services.Filing).LookAsync,
+            services.Lists!.LookAsync, services.Booking!.LookAsync, services.Jumpseat!.LookAsync, services.AirlineEvents!.LookAsync,
+            .. Enum.GetValues<WayPoint.Core.Pages.SessionSite>().Select(site => (Func<Task>)(() => services.Sessions!.LookAsync(site))),
+        ];
         FakeBooking = services.FakeBooking!;
         Front = (WayPoint.Core.Starting.ScriptedAppFront)services.Front!;
         FakeFiling = services.FakeFiling!;
@@ -221,6 +230,19 @@ internal sealed class Host : IAsyncDisposable
     {
         await _worker.ClosingAnswered();
         await _worker.Command((_, _) => true);
+    }
+    /// <summary>
+    /// Lets that much of the windows' time pass, to show that nothing more happens. In each step every open window has looked, and
+    /// a look still at work is waited for, so no step goes by unseen on a busy PC. A closed window has nothing to look at.
+    /// </summary>
+    public async Task Pass(double seconds)
+    {
+        var clock = _windows ?? throw new InvalidOperationException("The host was not started with a clock for its windows.");
+        for (var passed = TimeSpan.Zero; passed < TimeSpan.FromSeconds(seconds); passed += ManualClock.Look)
+        {
+            clock.Advance(ManualClock.Look);
+            foreach (var look in _looks) await look();
+        }
     }
     /// <summary>One turn of each of the worker's rounds, as they come by themselves in the program.</summary>
     public async Task Rounds()

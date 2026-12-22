@@ -52,7 +52,11 @@ public sealed class AirlineSwitchRoutesTests
         await pages.ForgetChecks(host);
         await host.Post("/api/airline/read", new { again = false });
         static bool Ready(JsonElement v) => At(v) == "ready" && Airline(v).TryGetProperty("list", out _);
-        if (clock is null) Assert.True(await pages.Clock.Until(async () => Ready(await Lists(host)), 30), $"not read: {await Lists(host)}");
+        if (clock is null)
+        {
+            JsonElement lists = default;
+            if (!await pages.Clock.Until(async () => Ready(lists = await Lists(host)), 30)) Assert.Fail($"not read: {lists}");
+        }
         else
             for (var looks = 0; !Ready(await Lists(host)); looks++)
             {
@@ -294,6 +298,11 @@ public sealed class AirlineSwitchRoutesTests
             // The site's check stands before the page: the reading waits for the pilot, who is shown the window.
             reading.Check = true;
             Assert.Equal(HttpStatusCode.Accepted, (await host.Post("/api/airline/show", new { })).Item1);
+            // The reading sees the check before the switch is asked for.
+            int Looks() { lock (reading.Commands) return reading.Commands.Count; }
+            var before = Looks();
+            await host.Pass(1);
+            Assert.True(Looks() > before, "no look saw the check");
             var (status, answer) = await host.Post("/api/airline/switch", new { id = "902", name = "Sample Air" });
             Assert.Equal((HttpStatusCode.Conflict, "window-open"), (status, answer.Code()));
             await host.Command((_, _) => true);

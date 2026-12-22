@@ -450,7 +450,7 @@ public sealed class JumpseatRoutesTests
         };
         await a.Begin();
         await a.For(() => Task.FromResult(a.Windows[0].Closed ? "closed" : null), "closed");
-        await a.Pages.Clock.Pass(10);
+        await a.Host.Pass(10);
         await a.Host.Rounds();
         Assert.Equal((1, 0, ""), (changed, a.Submits, a.File));
         Assert.Null(await a.View());
