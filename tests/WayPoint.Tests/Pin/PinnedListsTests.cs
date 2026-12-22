@@ -91,20 +91,27 @@ public sealed class PinnedListsTests
 
     /// <summary>
     /// The detector calls Windows itself and takes no stand-in, and a test must not read this PC's registry. So this is
-    /// read from the built program: the places named in each of its methods, in order, with the hive or folder they are under.
+    /// read from the built program: every place its methods name, with the hive or folder named right before it, as one set
+    /// without the methods. A method that is split or moved within it changes nothing.
     /// </summary>
     [Fact]
     public void What_the_detector_reads()
     {
         var type = typeof(WindowsProgramDetector);
-        var methods = new[] { type }.Concat(type.GetNestedTypes(BindingFlags.NonPublic))
+        var places = new[] { type }.Concat(type.GetNestedTypes(BindingFlags.NonPublic))
             .SelectMany(t => t.GetMembers(BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Static | BindingFlags.Instance | BindingFlags.DeclaredOnly))
-            .OfType<MethodBase>().Select(m => (m.Name, Said: Places(m))).Where(m => m.Said.Count > 0)
-            // A lambda's name is the compiler's: it is counted to the method it stands in.
-            .GroupBy(m => m.Name == ".cctor" ? "lists" : m.Name.StartsWith('<') ? m.Name[1..m.Name.IndexOf('>')] : m.Name)
-            .OrderBy(g => g.Key, StringComparer.Ordinal);
-        PinnedFile.Check("detector", new JsonObject(methods.Select(g => KeyValuePair.Create(g.Key,
-            (JsonNode?)PinnedFile.Of(g.OrderBy(m => string.Join('|', m.Said), StringComparer.Ordinal).SelectMany(m => m.Said))))));
+            .OfType<MethodBase>().SelectMany(m => Under(Places(m))).Distinct().OrderBy(p => p.Under, StringComparer.Ordinal).ThenBy(p => p.Name, StringComparer.Ordinal);
+        PinnedFile.Check("detector", new JsonArray(places.Select(p => (JsonNode)new JsonObject { ["under"] = p.Under, ["name"] = p.Name }).ToArray()));
+
+        // A hive or folder belongs to the name that follows it at once; one without a name stands alone.
+        static IEnumerable<(string? Under, string? Name)> Under(List<string> said)
+        {
+            static bool Root(string text) => text.StartsWith("registry: ") || text.StartsWith("folder: ");
+            for (var i = 0; i < said.Count; i++)
+                if (!Root(said[i])) yield return (null, said[i]);
+                else if (i + 1 < said.Count && !Root(said[i + 1])) yield return (said[i], said[++i]);
+                else yield return (said[i], null);
+        }
     }
 
     private static readonly Dictionary<short, OpCode> Codes = typeof(OpCodes).GetFields(BindingFlags.Public | BindingFlags.Static)
@@ -198,6 +205,6 @@ public sealed class PinnedListsTests
             else names.Add($"{at}: {node.GetValueKind() switch { System.Text.Json.JsonValueKind.True or System.Text.Json.JsonValueKind.False => "yes or no", var k => k.ToString().ToLowerInvariant() }}");
         }
         Walk(written, "");
-        PinnedFile.Check("settings-names", PinnedFile.Of(names));
+        PinnedFile.Check("settings-names", PinnedFile.Of(names.Order(StringComparer.Ordinal)));
     }
 }
