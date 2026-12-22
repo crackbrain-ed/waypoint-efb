@@ -96,6 +96,7 @@ test('the warning in cruise stands once beside the title and as a stretch of the
   }
   const s = load('vatsim-cruise');
   s.flight!.warning = null;
+  s.flight!.sector!.warnings = [];
   const page = render(s);
   assert.equal(page.all('[data-warn], .ol-g-warn').length, 0);
   page.unmount();

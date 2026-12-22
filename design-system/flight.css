@@ -22,6 +22,8 @@
 .ol-box__title { margin: 0 0 var(--space-2); display: flex; align-items: center; gap: var(--space-2); color: var(--color-text-muted); font-size: var(--type-label-size); line-height: var(--type-label-leading); font-weight: var(--weight-medium); }
 .ol-box .wp-also { margin: 0; }
 .ol-box .wp-ahead { border: 0; padding: 0; background: none; }
+/* the old board left them out on a phone; in this box they are all there is */
+.ol-box .wp-ahead__item { display: grid; }
 .ol-rows { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; }
 .ol-rows > li { display: flex; align-items: baseline; justify-content: space-between; gap: var(--space-3); padding: var(--space-2) 0; border-top: var(--border-width) solid var(--color-border-subtle); font-size: var(--type-label-size); line-height: var(--type-label-leading); }
 .ol-rows > li:first-child { border-top: 0; }
