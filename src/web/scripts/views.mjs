@@ -377,10 +377,20 @@ export const views = [
   ['fly-backup-damaged', fed('start-recent.json', '.wp-app__banner', both(flyAs('simbriefVatsim'), (s) => ({ ...s, backup: damaged })), directory)],
   // A newer wayPoint: the line on Fly and About, for a higher version and for a newer build of the same one.
   ...[['version', out], ['build', { ...out, version: '1.0.6', build: 3, newBuild: true, inApp: false }]].flatMap(([name, update]) => [
-    [`fly-update-${name}`, fed('start-recent.json', '.wp-app__banner', both(flyAs('simbriefVatsim'), (s) => ({ ...s, update })), directory)],
+    // The tablet's version has no line for it: the PC is what is updated.
+    [`fly-update-${name}`, fed('start-recent.json', '#fly-to', both(flyAs('simbriefVatsim'), (s) => ({ ...s, update })), directory)],
     [`settings-update-${name}`, then(fed('start-recent.json', 'main h1', (s) => ({ ...s, update })), place('Settings'), tab('About'))],
   ]),
   ['settings-pin', then(place('Settings'), tab('Phone and tablet'), tab('Set'))],
+  // With a PIN on, and a phone let in.
+  ['settings-pin-on', then(fed('start-recent.json', 'main h1', (s) => s, {
+    '/api/lock': { locked: false, pinSet: true, waitSeconds: 0, asksWaiting: 0, here: 'pc' }, '/api/settings/pin': { pinSet: true, lockAfterMinutes: 5 },
+    '/api/settings/phone': { on: true, listening: true, pinSet: true, here: 'pc', port: 9318, addresses: [{ address: '192.0.2.10', name: 'Wi-Fi' }], address: '192.0.2.10',
+      url: 'http://192.0.2.10:9318/', firewall: 'open', fix: null, devices: 1, problem: null, cantTell: false },
+  }), place('Settings'), tab('Phone and tablet'))],
+  ['settings-reset', then(place('Settings'), tab('Reset'))],
+  ['flight-key-refused', fed('vatsim-cruise.json', '.wp-flight-header__fix', (s) => ({ ...s, flight: { ...s.flight,
+    twin: { ...fixture('snapshots/twin-taxi-out.json').flight.twin, outcome: 'failed', why: 'badKey', number: null, type: null, offAt: null } } }))],
   // Fly before a flight, and Dispatch with its asks and the apps starting, need states the fake core never reaches: the page is
   // fed a recorded snapshot (tests/fixtures/snapshots) in place of every snapshot.
   // The debrief of the flight just flown, its report not seen as sent and vPilot still connected; and Fly after "Fly on from here".

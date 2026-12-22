@@ -1,0 +1,253 @@
+// The tablet's version and the lock, in headless Edge: what belongs to the PC is on none of its places, and all of it is in
+// today's version; no answer it reads holds a key; with a PIN it starts locked and tells nothing of the flight, opens by its own
+// keys in a frame of another address without cookies, and keeps nothing behind.
+//
+//   npm run test:tablet-lock                             every place, then the lock
+//   npm run test:tablet-lock -- --only flows,settings    these places (the names of scripts/views.mjs), then the lock
+//   npm run test:tablet-lock -- --only none              the lock alone
+//
+// The program is the one `dotnet.exe build` made (bin\x64\Debug); --exe names another.
+import { randomInt } from 'node:crypto';
+import { createServer } from 'node:http';
+import { sleep, startEdge } from './edge.mjs';
+import { chosen, startProgram } from './views.mjs';
+
+const args = process.argv.slice(2);
+const opt = (name) => { const i = args.indexOf(`--${name}`); return i >= 0 ? args[i + 1] : undefined; };
+const only = opt('only')?.split(',');
+
+// What belongs to the PC: what it is, the elements it can be, and what they say.
+const PC = [
+  ['reset', 'button', /^(Reset settings|Erase everything)$/],
+  ['set, change or remove the PIN', '[aria-label="PIN"] button', /^(Set|Change|Remove)$/],
+  ['a field for a new PIN', '#pin-new, #pin-repeat, #pin-current, #first-pin, #first-pin-repeat, #phone-pin-new', /^/],
+  ['the minutes until it locks', 'button', /^Change lock after$/],
+  ['the switch for phones', '[aria-label="Phone and tablet"] [role="switch"]', /^/],
+  ['sign out the phones', 'button', /^Sign out all$/],
+  ['the switch for backups', '[aria-label="Backup"] [role="switch"]', /^/],
+  ['the folder of the backups', 'button', /^Open the folder$/],
+  ['use a backup', 'button', /^Use it$/],
+  ['the Flightradar24 key', '#fr24-in', /^/],
+  ['remove the Flightradar24 key', 'button', /^Remove the Flightradar24 key$/],
+  ['the way to a new Flightradar24 key', 'a', /^Enter a new key$/],
+  ['add an app', 'button', /^(Add an app|Scan again|Open the file window)$/],
+  ['find an app', 'button', /^Locate /],
+  ['swap an app', 'button', /^Swap /],
+  ['the order of the apps', 'button', /^(Move .+|Use the suggested order)$/],
+  ['which apps start', '.wp-flow-steps [role="switch"]', /^(vPilot|Volanta|Active Sky|Microsoft Flight Simulator 2024|Example Tool)$/],
+  ['when an app starts and closes', '.wp-flow-step__panel :is(button, [role="checkbox"], input)', /^/],
+  ['start and close the apps', '.wp-flow-mains [role="switch"]', /^/],
+  ['which tools are used', '[role="checkbox"]', /^Use /],
+  ['start an app that has changed', 'button', /^(Start|Don't start)$/],
+  ['your apps', '[aria-label="Your apps"] :is(button, [role="switch"])', /^/],
+  ['update wayPoint', 'button, a', /^(Update and restart|Restart|Check now|Open the download page)$/],
+  ['the window', '[aria-label="The window"] [role="switch"]', /^/],
+  ['a file window', 'input[type="file"]', /^/],
+];
+/** In the page: which of them are there. Hidden ones count. */
+const seen = `(${JSON.stringify(PC.map(([name, where, says]) => [name, where, says.source]))}).filter(([, where, says]) => [...document.querySelectorAll(where)]
+  .some((e) => new RegExp(says).test((e.getAttribute('aria-label') || e.textContent).trim().replace(/\\s+/g, ' ')))).map(([name]) => name)`;
+// The places of today's version that hold them.
+const HOLDS = /^(first|flows|start-order|settings|flight-key-refused|fly-(app-changed|backup-damaged|update))(-|$)/;
+
+const KEY = 'example-fr24-key-good-0001';
+const digits = () => Array.from({ length: 8 }, () => randomInt(10)).join('');
+const PIN = digits();
+let WRONG = digits();
+while (WRONG === PIN) WRONG = digits();
+
+let passed = 0, failed = 0;
+const say = (ok, name, problems = []) => {
+  if (ok) passed++; else failed++;
+  console.log(`${ok ? 'ok  ' : 'FAIL'} ${name}`);
+  for (const p of problems.slice(0, 12)) console.log(`  ${String(p).slice(0, 300)}`);
+};
+
+const program = await startProgram({ exe: opt('exe') });
+const tablet = `${program.url}tablet/`;
+const post = async (path, body, token) => {
+  const answer = await fetch(`${program.url}${path}`, { method: 'POST', headers: { 'Content-Type': 'application/json', ...(token && { 'X-WayPoint-Token': token }) }, body: JSON.stringify(body) });
+  if (!answer.ok) throw new Error(`${path}: ${answer.status} ${await answer.text()}`);
+  return answer.json();
+};
+const read = async (path, token) => (await fetch(`${program.url}${path}`, { headers: token ? { 'X-WayPoint-Token': token } : {} })).text();
+
+/** Every answer the page is given: the addresses under /api with their status and text, and what the live connection says. */
+async function listen(page) {
+  const answers = [], asked = new Map(), reads = new Set();
+  await page.send('Network.enable', { maxTotalBufferSize: 50000000 });
+  page.on(({ method, params }) => {
+    if (method === 'Network.requestWillBeSent') asked.set(params.requestId, { path: params.request.url.replace(program.url, '/'), url: params.request.url });
+    if (method === 'Network.responseReceived' && asked.has(params.requestId)) asked.get(params.requestId).status = params.response.status;
+    if (method === 'Network.loadingFinished' && asked.has(params.requestId)) {
+      const one = asked.get(params.requestId);
+      if (!one.url.startsWith(`${program.url}api/`)) { answers.push(one); return; }
+      const body = page.send('Network.getResponseBody', { requestId: params.requestId })
+        .then((r) => { one.text = r.body; }, () => { one.text = null; }).then(() => { answers.push(one); reads.delete(body); });
+      reads.add(body);
+    }
+    if (method === 'Network.webSocketCreated') asked.set(params.requestId, { path: '/ws', url: params.url });
+    if (method === 'Network.webSocketHandshakeResponseReceived') answers.push({ path: '/ws', url: '/ws', status: params.response.status });
+    if (method === 'Network.webSocketFrameReceived') answers.push({ path: '/ws', url: '/ws', status: 101, text: params.response.payloadData });
+  });
+  return { answers, all: async () => { await Promise.all(reads); return answers; } };
+}
+
+const drawn = `!!document.querySelector('main h1')`;
+const pin = `!!document.querySelector('#unlock-pin')`;
+
+try {
+  // --- What belongs to the PC. The program holds a key by now, and no answer may.
+  const { version } = JSON.parse(await read('api/setup'));
+  await post('api/setup/fr24', { token: KEY, version });
+  const { page, stop } = await startEdge();
+  try {
+    const { answers, all } = await listen(page);
+    await page.size(1392, 814, false);
+    let told = 0, unread = 0;
+    const holding = [];
+    const walk = async (address, reach) => {
+      page.url = address;
+      await page.go(address);
+      await page.until(drawn, 'the page');
+      await sleep(200);
+      await reach(page);
+      await sleep(300);
+      return page.evaluate(seen);
+    };
+    for (const [name, reach] of chosen(only, true)) {
+      try {
+        const there = await walk(tablet, reach);
+        say(!there.length, `${name}: nothing that belongs to the PC`, there);
+        for (const { path, text } of (await all()).splice(0)) {
+          if (text === null) unread++;
+          if (!text) continue;
+          told++;
+          if (text.includes(KEY)) holding.push(`${path} at ${name}`);
+        }
+      } catch (e) { say(false, name, [e.message]); }
+    }
+    if (told) say(!holding.length, `no answer the tablet's page read holds the Flightradar24 key: ${told} answers, ${unread} that Edge no longer had`, [...new Set(holding)]);
+    const today = new Set();
+    for (const [name, reach] of chosen(only).filter(([n]) => HOLDS.test(n))) {
+      try { (await walk(program.url, reach)).forEach((w) => today.add(w)); } catch (e) { say(false, `today's ${name}`, [e.message]); }
+    }
+    if (!only) say(today.size === PC.length, `the same look finds all ${PC.length} in today's version`, PC.map(([n]) => n).filter((n) => !today.has(n)).map((n) => `not found: ${n}`));
+    else console.log(`today's version has there: ${[...today].join(', ') || 'none'}`);
+    answers.length = 0;
+  } finally { await stop(); }
+
+  // --- The lock. Set on the PC; this script's own token reads what the flight is.
+  const { token: own } = await post('api/settings/pin', { pin: PIN });
+  const { flight } = JSON.parse(await read('api/state', own));
+  const values = Object.values(flight.values).map((v) => v.value).filter((v) => typeof v === 'string' && v.length > 3 && !['vatsim', 'offline'].includes(v));
+  const secrets = [...new Set([flight.start?.from, flight.start?.to, ...values.map((v) => /T(\d\d:\d\d):/.exec(v)?.[1] ?? v)].filter(Boolean))];
+
+  // Another address, with the tablet's version in a frame, as the sim's toolbar has it.
+  const parent = createServer((_, answer) => answer.writeHead(200, { 'Content-Type': 'text/html' }).end(`<!doctype html><title>frame</title>
+    <script>window.heard = []; addEventListener('message', (e) => heard.push(e.data));</script>
+    <iframe src="${tablet}" style="position:fixed;left:0;top:0;width:100%;height:100%;border:0"></iframe>`));
+  await new Promise((ok) => parent.listen(0, '127.0.0.1', ok));
+  const outer = `http://localhost:${parent.address().port}`;
+
+  // One process for both, so that this script can look into the frame. For the page they are two addresses all the same.
+  const shut = await startEdge({ cookies: false, args: ['--disable-site-isolation-trials', '--disable-features=IsolateOrigins,site-per-process'] });
+  try {
+    const { page: p } = shut;
+    let context;
+    p.on(({ method, params }) => {
+      if (method === 'Runtime.executionContextCreated' && params.context.origin === program.url.slice(0, -1)) context = params.context.id;
+      // The policy names the sim's pages alone. Here this one address is let in too, and the rest of the policy stays.
+      if (method === 'Fetch.requestPaused') void (async () => {
+        const { body, base64Encoded } = await p.send('Fetch.getResponseBody', { requestId: params.requestId });
+        await p.send('Fetch.fulfillRequest', { requestId: params.requestId, responseCode: params.responseStatusCode,
+          responseHeaders: params.responseHeaders.map((h) => (/^content-security-policy$/i.test(h.name) ? { ...h, value: h.value.replace('coui:', `coui: ${outer}`) } : h)),
+          body: base64Encoded ? body : Buffer.from(body).toString('base64') });
+      })().catch((e) => console.log(`the frame's page: ${e.message}`));
+    });
+    const { all } = await listen(p);
+    await p.send('Fetch.enable', { patterns: [{ urlPattern: tablet, requestStage: 'Response' }] });
+    await p.size(1392, 814, false);
+    const inside = async (expression) => {
+      if (context === undefined) return undefined;
+      const r = await p.send('Runtime.evaluate', { expression, contextId: context, awaitPromise: true, returnByValue: true });
+      if (r.exceptionDetails) throw new Error(r.exceptionDetails.exception?.description ?? r.exceptionDetails.text);
+      return r.result.value;
+    };
+    const until = async (expression, what) => {
+      for (let t = 0; t < 15000; t += 100) { if (await inside(expression).catch(() => false)) return; await sleep(100); }
+      throw new Error(`timed out: ${what}; the frame shows "${await inside('document.body.innerText').catch((e) => e.message)}"`);
+    };
+    /** A press of the mouse on the button with these words. */
+    const press = async (words) => {
+      const at = await inside(`(() => { const b = [...document.querySelectorAll('button')].find((e) => e.textContent.trim() === ${JSON.stringify(words)} && !e.disabled); if (!b) return null; const r = b.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; })()`);
+      if (!at) throw new Error(`no button ${words}`);
+      for (const type of ['mousePressed', 'mouseReleased']) await p.send('Input.dispatchMouseEvent', { type, x: at[0], y: at[1], button: 'left', buttons: type === 'mousePressed' ? 1 : 0, clickCount: 1 });
+    };
+    const typed = `document.querySelector('#unlock-pin').value.length`;
+
+    await p.go(outer);
+    await until(pin, 'the lock in the frame');
+    const state = await inside(`(() => { let kept; try { localStorage.setItem('x', 'x'); kept = true; } catch { kept = false; } return { framed: window !== parent, cookies: navigator.cookieEnabled, kept }; })()`);
+    say(state.framed && !state.cookies && !state.kept, 'the page is in a frame of another address, which keeps no cookies and no storage', [JSON.stringify(state)]);
+
+    // It asks again and again whether it is still locked.
+    await sleep(3000);
+    const before = (await all()).splice(0);
+    const free = (a) => a.status === 401 || a.path === '/api/lock' || a.url.startsWith(tablet);
+    const open = before.filter((a) => !free(a)).map((a) => `${a.path} answered ${a.status}`);
+    say(before.length > 0 && !open.length, `locked: each of ${before.length} answers says "locked" or is one that is open`, open);
+    const page = await inside('document.documentElement.outerHTML + document.body.innerText');
+    const leaks = secrets.filter((s) => page.includes(s) || before.some((a) => a.text?.includes(s)));
+    say(secrets.length > 2 && !leaks.length, `locked: none of the flight's ${secrets.length} values is on the page or in an answer`, leaks);
+
+    for (const d of WRONG) await press(d);
+    const eight = await inside(typed);
+    await press('9');
+    const still = await inside(typed);
+    await press('Unlock');
+    await until(`document.querySelector('#unlock-error').textContent !== ''`, 'the word on a wrong PIN');
+    say(eight === 8 && still === 8 && await inside(pin), 'eight digits fit, and a wrong PIN opens nothing', [`${eight}, ${still}`]);
+    await until(`[...document.querySelectorAll('.tablet-keys button')].every((b) => !b.disabled)`, 'the keys');
+    await press('Clear');
+    for (const d of `${PIN.slice(0, 7)}`) await press(d);
+    await press('0');
+    await press('Delete');
+    await press(PIN[7]);
+    const heard = await p.evaluate('heard.join(" ")');
+    say(heard === '', 'the frame around it hears nothing while the PIN is pressed', [heard]);
+    await press('Unlock');
+    await until(drawn, 'the page after the PIN');
+    await sleep(1500);
+    const after = (await all()).splice(0);
+    const live = after.filter((a) => a.path === '/ws');
+    say(live.some((a) => a.status === 101 && !a.text) && live.some((a) => a.text?.includes('"stage"')), 'the PIN by its own keys opens the page and the live connection');
+    const shown = await inside('document.body.innerText');
+    say(secrets.some((s) => shown.includes(s)), 'the flight is on the page now, so the look above can find it', secrets);
+    const lines = after.filter((a) => a.text?.includes(PIN) || a.text?.includes(KEY) || a.text?.includes(own)).map((a) => a.path);
+    say(!lines.length, 'no answer holds the PIN, the key or another screen\'s token', lines);
+  } catch (e) { say(false, 'the lock in a frame without cookies', [e.message]); } finally { await shut.stop(); parent.close(); }
+
+  // --- Nothing is kept behind, in an Edge that would keep it.
+  const last = await startEdge();
+  try {
+    const { page: p } = last;
+    await p.send('Network.enable');
+    await p.size(1392, 814, false);
+    await p.go(tablet);
+    await p.until(pin, 'the lock');
+    for (const d of PIN) await p.evaluate(`[...document.querySelectorAll('.tablet-keys button')].find((b) => b.textContent === '${d}').click()`);
+    await p.evaluate(`[...document.querySelectorAll('button')].find((b) => b.textContent.trim() === 'Unlock').click()`);
+    await p.until(drawn, 'the page');
+    await sleep(1000);
+    const kept = await p.evaluate(`(async () => ({ local: Object.keys(localStorage), session: Object.keys(sessionStorage), cookie: document.cookie, name: window.name, address: location.search + location.hash, bases: (await indexedDB.databases()).length }))()`);
+    const { cookies } = await p.send('Network.getCookies', { urls: [program.url] });
+    say(JSON.stringify(kept) === '{"local":[],"session":[],"cookie":"","name":"","address":"","bases":0}' && !cookies.length, 'unlocked, the page keeps nothing: no storage, no cookie', [JSON.stringify(kept), ...cookies.map((c) => c.name)]);
+    await p.go(tablet);
+    await p.until(`${pin} || ${drawn}`, 'the page again');
+    await sleep(500);
+    say(await p.evaluate(pin), 'opened again it asks for the PIN again');
+  } catch (e) { say(false, 'what is kept behind', [e.message]); } finally { await last.stop(); }
+} finally { await program.stop(); }
+console.log(`${passed} passed, ${failed} failed`);
+process.exit(failed ? 1 : 0);
