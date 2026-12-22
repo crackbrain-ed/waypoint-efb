@@ -121,6 +121,12 @@ The finger check walks every place at 1392 x 814: each control is at least `--hi
 cmd.exe /c "npm run test:tablet-finger"
 ```
 
+The tablet's version is served at `http://127.0.0.1:9317/tablet/`, to this PC only: the phone's address answers "not found". Its content policy (`WebServer.cs`) lets it load nothing but wayPoint's own files, with no inline script or style, so markup put in as HTML must hold no `style`. This walks every place, writes down each request and fails on one to another address:
+
+```
+cmd.exe /c "npm run test:tablet-hosts"
+```
+
 `node_modules` belongs to one system. Run npm through Windows as above: an install from WSL replaces the Windows native packages and breaks the `dotnet` build. To repair it, delete `src/web/node_modules` and build again.
 
 ## Run
