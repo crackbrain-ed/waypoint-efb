@@ -905,13 +905,26 @@ public sealed class StageBriefTests
         Matches("insights", name, JsonSerializer.SerializeToNode(view, Snapshot.Json)!);
     }
 
+    /// <summary>What a state shows, when nothing more is done with it.</summary>
+    private static Snapshot Seen(string name)
+    {
+        using var drive = State(name);
+        return drive.Snapshot;
+    }
+
+    private static string[] BriefOf(string name)
+    {
+        using var drive = State(name);
+        return Brief(drive);
+    }
+
     private static string[] Brief(Drive drive) => drive.Snapshot.Flight!.Brief is not { } brief ? [] : [brief.Kind, .. brief.Lines.Select(l => $"{l.Before}{l.Strong}{l.Text}")];
 
     [Fact]
     public void Each_stage_has_its_brief_and_taxi_out_climb_and_cruise_have_none()
     {
-        Assert.Equal(["flight", "arrival", "arrival", "summary"], new[] { "vatsim-ready", "vatsim-descent", "vatsim-approach", "vatsim-on-stand" }.Select(n => Brief(State(n))[0]));
-        foreach (var none in new[] { "vatsim-taxi-out", "vatsim-climb", "vatsim-cruise", "vatsim-taxi-in", "taxi-out" }) Assert.Empty(Brief(State(none)));
+        Assert.Equal(["flight", "arrival", "arrival", "summary"], new[] { "vatsim-ready", "vatsim-descent", "vatsim-approach", "vatsim-on-stand" }.Select(n => BriefOf(n)[0]));
+        foreach (var none in new[] { "vatsim-taxi-out", "vatsim-climb", "vatsim-cruise", "vatsim-taxi-in", "taxi-out" }) Assert.Empty(BriefOf(none));
     }
 
     [Fact]
@@ -1018,10 +1031,10 @@ public sealed class StageBriefTests
         string Read(RealWeatherRead read) { using var d = Cruising(new Given(read)); return d.Snapshot.Flight!.Sector!.Read; }
         Assert.Equal(["none", "whole", "part"], new[] { new RealWeatherRead(null, null, false, At(0)), new(null, [], true, At(0)), new(null, [], false, At(0)) }.Select(Read));
         // Storms lie on the way down: they belong to the next stretch.
-        var sector = State("plan-cruise").Snapshot.Flight!.Sector!;
+        var sector = Seen("plan-cruise").Flight!.Sector!;
         Assert.Equal(("topOfDescent", "turbulence"), (sector.Gate, Assert.Single(sector.Warnings).Kind));
-        Assert.Equal("topOfClimb", State("plan-climb").Snapshot.Flight!.Sector!.Gate);
-        foreach (var other in new[] { "plan-taxi-out", "plan-descent", "cruise", "interrupted-restart" }) Assert.Null(State(other).Snapshot.Flight!.Sector);
+        Assert.Equal("topOfClimb", Seen("plan-climb").Flight!.Sector!.Gate);
+        foreach (var other in new[] { "plan-taxi-out", "plan-descent", "cruise", "interrupted-restart" }) Assert.Null(Seen(other).Flight!.Sector);
     }
 
     private sealed class Counted : HttpMessageHandler

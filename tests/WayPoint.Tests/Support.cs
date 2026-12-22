@@ -80,13 +80,6 @@ internal static class Support
     }
 }
 
-internal sealed class TempFolder : IDisposable
-{
-    public string Path { get; } = Directory.CreateTempSubdirectory("waypoint-test-").FullName;
-    public string Db => System.IO.Path.Combine(Path, "waypoint.sqlite");
-    public void Dispose() => Directory.Delete(Path, true);
-}
-
 /// <summary>Feeds a detector one sample a second from a script.</summary>
 internal sealed class Flyer(StageDetector? detector = null)
 {

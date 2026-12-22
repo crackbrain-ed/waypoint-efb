@@ -283,7 +283,7 @@ public class LockHostTests
             DebriefSessionTests.Store(store, "a", 1, source: "replay");
             store.SavePlan("a", new("1", null, At(0), At(0), Plans.Text("matching.json")));
         }
-        await using var host = await Host.Start(new QuietSource(), folder: new TempFolder(), store: _ => QuickStore.Open(folder.Db));
+        await using var host = await Host.Start(new QuietSource(), store: _ => QuickStore.Open(folder.Db));
         Assert.Equal(PinResult.Ok, (await host.Lock.SetAsync(Pin, null, null)).Result);
         string[] secrets = ["XEXA", "XX-EXA", "insights 1"];
         var token = await Unlock(host);
@@ -302,7 +302,7 @@ public class LockHostTests
         using var folder = new TempFolder();
         using (var store = QuickStore.Open(folder.Db))
             store.SaveImported("replay", [new("s1", "XKHIS77", At(0), At(3600), "XKHA", "XKHB")], At(4000));
-        await using var host = await Host.Start(new QuietSource(), folder: new TempFolder(), store: _ => QuickStore.Open(folder.Db));
+        await using var host = await Host.Start(new QuietSource(), store: _ => QuickStore.Open(folder.Db));
         await host.Setup("vatsim", new { value = NetFacts.Cid });
         Assert.Equal(PinResult.Ok, (await host.Lock.SetAsync(Pin, null, null)).Result);
         string[] secrets = ["XKHA", "XKHB"];

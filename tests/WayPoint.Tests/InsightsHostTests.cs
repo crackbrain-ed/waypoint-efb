@@ -33,7 +33,7 @@ public sealed class InsightsHostTests : IDisposable
     private Task<Host> Start(int flights, Func<IFlightStore, IFlightStore>? wrap = null)
     {
         Flights(flights);
-        return Host.Start(new QuietSource(), "none", folder: new TempFolder(),
+        return Host.Start(new QuietSource(), "none",
             store: _ => wrap?.Invoke(FlightStore.Open(_folder.Db)) ?? FlightStore.Open(_folder.Db));
     }
 

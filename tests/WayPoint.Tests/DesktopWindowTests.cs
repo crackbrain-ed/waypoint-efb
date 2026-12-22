@@ -15,7 +15,7 @@ namespace WayPoint.Tests;
 /// <summary>A real window of the program on a UI thread of its own, and what it told and opened.</summary>
 internal sealed class DesktopRig : IDisposable
 {
-    private readonly TempFolder _folder = new();
+    private readonly TempFolder _folder = new(browser: true);
     public UiThread Ui { get; } = new();
     public RecordingUrlOpener Opener { get; } = new();
     public List<string> Log { get; } = [];
@@ -104,9 +104,7 @@ internal sealed class DesktopRig : IDisposable
     {
         On(() => { foreach (var window in _windows) window.Dispose(); });
         Ui.Dispose();
-        try { _folder.Dispose(); }
-        // The browser may still hold its profile for a moment.
-        catch (Exception e) when (e is IOException or UnauthorizedAccessException) { }
+        _folder.Dispose();
     }
 }
 

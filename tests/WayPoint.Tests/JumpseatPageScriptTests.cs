@@ -106,7 +106,7 @@ public sealed class JumpseatPageScriptTests
         public async Task Submit_is_pressed_in_the_known_box_alone_and_nothing_else_ever()
         {
             using var ui = new UiThread();
-            var folder = new TempFolder();
+            using var folder = new TempFolder(browser: true);
             await using var pages = await LocalPages.Start(path => Boxes.GetValueOrDefault(path).Html ?? "<p>none</p>");
             using (var host = new WebViewPageHost(folder.Path, ui.Post, new RecordingUrlOpener(), localOnly: true))
             {
@@ -161,11 +161,6 @@ public sealed class JumpseatPageScriptTests
                     Assert.Equal("""["Submit"]""", await Ask("""{"do":"clicks"}""", "/" + name));
                 }
                 ui.Run(() => { host.Dispose(); return 0; });
-            }
-            for (var i = 0; i < 40; i++)
-            {
-                try { folder.Dispose(); break; }
-                catch (Exception e) when (e is IOException or UnauthorizedAccessException) { await Task.Delay(250); }
             }
         }
     }

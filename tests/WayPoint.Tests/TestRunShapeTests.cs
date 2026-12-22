@@ -181,7 +181,7 @@ public sealed class BrowserStartsCleanTests
         for (var test = 0; test < 2; test++)
         {
             // What each browser test has of its own: a temp folder, a UI thread and a host on that folder.
-            var folder = new TempFolder();
+            var folder = new TempFolder(browser: true);
             var ui = new UiThread();
             try
             {
@@ -199,9 +199,7 @@ public sealed class BrowserStartsCleanTests
             finally
             {
                 ui.Dispose();
-                try { folder.Dispose(); }
-                // The browser may still hold its profile for a moment.
-                catch (Exception e) when (e is IOException or UnauthorizedAccessException) { }
+                folder.Dispose();
             }
         }
     }

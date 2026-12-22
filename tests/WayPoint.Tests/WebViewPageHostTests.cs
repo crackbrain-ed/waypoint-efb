@@ -138,16 +138,14 @@ internal sealed class LocalPages : IAsyncDisposable
 public sealed class WebViewPageHostTests : IDisposable
 {
     private const string Eval = "function (command) { return eval(command.js); }";
-    private readonly TempFolder _folder = new();
+    private readonly TempFolder _folder = new(browser: true);
     private readonly UiThread _ui = new();
     private readonly RecordingUrlOpener _opener = new();
 
     public void Dispose()
     {
         _ui.Dispose();
-        try { _folder.Dispose(); }
-        // The browser may still hold its profile for a moment.
-        catch (Exception e) when (e is IOException or UnauthorizedAccessException) { }
+        _folder.Dispose();
     }
 
     private WebViewPageHost Host_(bool localOnly = true) => new(_folder.Path, _ui.Post, _opener, localOnly);
