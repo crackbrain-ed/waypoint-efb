@@ -39,9 +39,9 @@ public sealed record NetworkStation(string Name, NetworkStationKind Kind, string
 /// <summary>Who is online, from one reading of the network's feed.</summary>
 /// <param name="MadeAt">The feed's own stamp: one that stands still is old.</param>
 /// <param name="Mine">Null when the pilot is not connected, or no id was given.</param>
-/// <param name="Prefiled">A plan of the pilot's that is on no connection.</param>
+/// <param name="FiledAhead">A plan of the pilot's that is on no connection.</param>
 /// <param name="Others">The callsigns of everybody else who flies. Whose they are is never said.</param>
-public sealed record NetworkLook(DateTimeOffset? MadeAt, OwnConnection? Mine, FiledPlan? Prefiled, ImmutableList<string> Others,
+public sealed record NetworkLook(DateTimeOffset? MadeAt, OwnConnection? Mine, FiledPlan? FiledAhead, ImmutableList<string> Others,
     ImmutableList<NetworkStation> Stations)
 {
     /// <summary>For an answer from a reading made before: the time that one was asked at. Null when it was read just now.</summary>

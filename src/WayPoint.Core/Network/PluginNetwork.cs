@@ -39,7 +39,7 @@ public sealed class PluginNetwork(Filled<IFlyingNetwork> network, TimeProvider c
                 ? new NetworkFeed(look.MadeAt,
                     [.. Own(id, look.Mine), .. others.Where(IsName).Select(c => new NetworkPilot("", c, null, null, null))],
                     [.. stations.Where(IsStation)],
-                    id is not null && look.Prefiled is { } prefiled ? [new(id.Value, FilingOf(prefiled))] : [])
+                    id is not null && look.FiledAhead is { } ahead ? [new(id.Value, FilingOf(ahead))] : [])
                 : null;
         }, ct, IFlyingNetwork.MostCalls);
         if (read is not NetworkRead<NetworkFeed>.Got got) return read;
