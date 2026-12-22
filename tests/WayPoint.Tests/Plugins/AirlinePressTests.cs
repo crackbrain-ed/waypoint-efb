@@ -36,6 +36,8 @@ public sealed class AirlinePressTests
         public int Yeses;
         public bool SwitchedOn { get; set; } = true;
         public Action Asking = () => { };
+        /// <summary>After each look, before any time goes by.</summary>
+        public Func<Task> Looked = () => Task.CompletedTask;
         public JumpseatOver? Over;
         public AirlineSwitchAt? Switched;
         /// <summary>Takes the press back, as the session does.</summary>
@@ -92,6 +94,7 @@ public sealed class AirlinePressTests
             for (var i = 0; i < 30 && !(Pages.Pressed.Count > 0 && which != "book") && Over is null && Switched is null; i++)
             {
                 await look();
+                await Looked();
                 Clock.Advance(TimeSpan.FromMilliseconds(500));
             }
             return this;
@@ -157,6 +160,8 @@ public sealed class AirlinePressTests
             }
             return Answer.CantTell<ActState>("no");
         };
+        // At once after its call, while the yes would still be good, and later.
+        one.Looked = async () => { if (kept is not null) await kept.PressAsync(default); };
         await one.Made();
         await kept!.PressAsync(default);
         Assert.Empty(one.Pages.Pressed);
