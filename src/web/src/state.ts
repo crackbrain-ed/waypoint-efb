@@ -377,6 +377,41 @@ export interface ProfilesView {
 
 export interface SetupTool { id: string; found: boolean; ticked: boolean }
 
+export type PluginState = 'on' | 'off' | 'notFound' | 'notSetUp' | 'signInNeeded' | 'failed' | 'notUsed';
+/** A route a control posts to: `field` names its value in the body, `with` what the body holds besides. */
+export interface PluginRoute { route: string; field?: string; with?: Record<string, string> }
+/** One setting of a plugin, as declared, with what is set (WayPoint.Core/Plugins/PluginCatalogue.cs). What its kind has no use for is left out. */
+export interface PluginSetting {
+  key: string;
+  /** Switch, number, choice, account, secret, signIn or info; a later core may know more. */
+  kind: string;
+  label: string; help?: string;
+  /** For a secret "set" or "not set", never the secret. */
+  value?: string | number | boolean;
+  /** A secret's last four, where wayPoint may show them. */
+  ending?: string;
+  min?: number; max?: number; choices?: { value: string; label: string }[];
+  session?: SessionState; words?: string; link?: string;
+  save?: PluginRoute; remove?: PluginRoute;
+  /** Whether this page may change it from where it is. Absent where there is nothing to change. */
+  canChange?: boolean;
+}
+export interface Plugin {
+  id: string; name: string;
+  /** All four null for one whose own description could not be used. */
+  group: string | null; icon: string | null; tint: string | null; benefit: string | null;
+  state: PluginState; reason: string | null;
+  /** Whether the pilot uses this program; absent where there is no such tick. */
+  ticked?: boolean;
+  /** A file of the pilot's own; absent for all that is built in. */
+  yours?: boolean;
+  /** What switches it on and off, where this page may; else absent. */
+  use?: PluginRoute;
+  settings?: PluginSetting[];
+}
+/** GET /api/plugins. */
+export interface PluginCatalogue { plugins: Plugin[] }
+
 export interface SetupBrief {
   stored: boolean;
   scenarios: string[];

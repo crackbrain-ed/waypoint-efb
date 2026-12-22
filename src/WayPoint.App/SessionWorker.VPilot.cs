@@ -60,7 +60,7 @@ public sealed partial class SessionWorker
         if (_installedAt is { } at && parts.Clock.GetElapsedTime(at) < InstallPace) return;
         _installedAt = parts.Clock.GetTimestamp();
         var settings = plans.Setup.Settings;
-        var on = settings.ConnectForMe && settings.Stored && settings.Tools.GetValueOrDefault(Tools.Id(ToolId.VPilot));
+        var on = settings.ConnectForMe && settings.Stored && settings.Tools.GetValueOrDefault(Tools.VPilot);
         plans.Setup.Plugin = await Task.Run(() => folder.Apply(on), _stop.Token);
     }
 
@@ -168,6 +168,6 @@ internal static class ClientRoutes
                 ? Answer(await worker.StopVPilotAsync(id, round)) : Refusal(CommandResult.VPilotOver));
         yield return new(Id, "anyway", RouteMethod.Post, async (string id) => Answer(await worker.ConnectAnywayAsync(id)));
         yield return new(Id, "again", RouteMethod.Post, async (string id) => Answer(await worker.ConnectAgainAsync(id)));
-        if (parts.Setup is { } setup) yield return new(Id, "connectForMe", RouteMethod.Post, SetupAnswers.Switch(parts, setup, setup.ConnectForMeAsync));
+        if (parts.Setup is { } setup) yield return new(Id, "connectForMe", RouteMethod.Post, SetupAnswers.Switch(parts, setup, setup.ConnectForMeAsync, waits: false));
     }
 }

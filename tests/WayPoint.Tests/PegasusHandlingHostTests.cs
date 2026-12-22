@@ -5,6 +5,8 @@ using WayPoint.Core.Closing;
 using WayPoint.Core.Pegasus;
 using WayPoint.Core.Recording;
 using WayPoint.Core.Setup;
+using static WayPoint.Tests.PegasusHandlingHostTests;
+using static WayPoint.Tests.PegasusTakenBackHostTests;
 using static WayPoint.Tests.Support;
 
 namespace WayPoint.Tests;
@@ -122,10 +124,14 @@ internal sealed class HandledRun : IAsyncDisposable
     private System.Threading.Channels.Channel<WayPoint.Core.Session.Snapshot>? _page;
     private Task _turn = Task.CompletedTask;
 
+    /// <summary>Read once: the script asks for the start at every look, and a run repeats the last sample every second.</summary>
+    private static readonly DateTimeOffset ExampleStart = Example().StartUtc;
+    private static readonly WayPoint.Core.Sim.SimSampled LastSample = Example().Signals().OfType<WayPoint.Core.Sim.SimSampled>().Last();
+
     private HandledRun(string script)
     {
         var path = Path.Combine(Path.GetDirectoryName(ExamplePath)!, "pegasus", script + ".jsonl");
-        Script = new(path, () => Source.Hand.GetUtcNow() - Example().StartUtc, PegasusNames.Shipped, Source.Hand);
+        Script = new(path, () => Source.Hand.GetUtcNow() - ExampleStart, PegasusNames.Shipped, Source.Hand);
         Window = new(Script);
         Log = new(Script);
     }
@@ -136,7 +142,7 @@ internal sealed class HandledRun : IAsyncDisposable
     {
         var run = new HandledRun(script);
         run.Host = await Host.Start(run.Source, folder: folder, pegasus: run.Log, closing: closing, store: store, watch: run.Watch,
-            handling: new(run.Window, new FixedProgramDetector().Executable, PegasusNames.Shipped, run.Source.Hand));
+            handling: new(run.Window, new FixedProgramDetector(Support.Programs).Executable, PegasusNames.Shipped, run.Source.Hand));
         await VamsysRunTests.SetUp(run.Host);
         if (on) await run.Host.Setup("pegasus", new { on = true });
         if (on && submit) await run.Host.Setup("pegasus/submit", new { on = true });
@@ -190,8 +196,7 @@ internal sealed class HandledRun : IAsyncDisposable
         {
             Source.Hand.Advance(TimeSpan.FromSeconds(1));
             var sink = await Source.Sink;
-            var sample = Example().Signals().OfType<WayPoint.Core.Sim.SimSampled>().Last();
-            sink.TryWrite(sample with { At = Source.Hand.GetUtcNow() });
+            sink.TryWrite(LastSample with { At = Source.Hand.GetUtcNow() });
             await Host.Command((_, _) => true);
             await Host.PollLocal();
             await Turn();
@@ -202,8 +207,7 @@ internal sealed class HandledRun : IAsyncDisposable
     public async Task Sample(Func<WayPoint.Core.Sim.SimSample, WayPoint.Core.Sim.SimSample> change)
     {
         Source.Hand.Advance(TimeSpan.FromSeconds(1));
-        var last = Example().Signals().OfType<WayPoint.Core.Sim.SimSampled>().Last();
-        (await Source.Sink).TryWrite(last with { At = Source.Hand.GetUtcNow(), Sample = change(last.Sample) });
+        (await Source.Sink).TryWrite(LastSample with { At = Source.Hand.GetUtcNow(), Sample = change(LastSample.Sample) });
         var until = DateTime.UtcNow.AddSeconds(30);
         // The sample has to be in before anything else is asked of the worker.
         while (!((await Host.State()).GetProperty("sim").GetProperty("lastSampleAt") is { ValueKind: JsonValueKind.String } at
@@ -232,15 +236,19 @@ internal sealed class HandledRun : IAsyncDisposable
     public ValueTask DisposeAsync() => Host.DisposeAsync();
 }
 
+/// <summary>
+/// Handling Pegasus through the whole program. Every test flies a flight, and the tests of a class run one after another, so they
+/// are in four classes: what is pressed and asked here, then a press taken back, one never made twice, and the window's pages.
+/// </summary>
 public sealed class PegasusHandlingHostTests
 {
     /// <summary>The four Prepare presses take rounds 1 to 4, so Complete Flight is the fifth countdown and Submit the sixth.</summary>
-    private const int CompleteRound = 5, SubmitRound = 6;
+    internal const int CompleteRound = 5, SubmitRound = 6;
 
-    private const string MayBeSent = "Your report may already be sent. Look in Pegasus before you press anything.";
-    private const string MayBeCompleted = "wayPoint may have pressed Complete Flight. Look in Pegasus before you press anything.";
-    private const string PressComplete = "wayPoint needs you: press Complete Flight, then Submit in Pegasus.";
-    private const string Unseen = "wayPoint needs you: open wayPoint, or press Continue in Pegasus yourself.";
+    internal const string MayBeSent = "Your report may already be sent. Look in Pegasus before you press anything.";
+    internal const string MayBeCompleted = "wayPoint may have pressed Complete Flight. Look in Pegasus before you press anything.";
+    internal const string PressComplete = "wayPoint needs you: press Complete Flight, then Submit in Pegasus.";
+    internal const string Unseen = "wayPoint needs you: open wayPoint, or press Continue in Pegasus yourself.";
 
     [Fact]
     public async Task Off_makes_no_window_call_and_on_makes_them()
@@ -312,7 +320,7 @@ public sealed class PegasusHandlingHostTests
         await ClosingHostTests.Countdown(run.Host, tools, 5);
         await run.Turn();
         await ClosingHostTests.Countdown(run.Host, tools, 25);
-        Assert.Contains(tools.Closer.Asked, a => a.Tool == ToolId.Pegasus);
+        Assert.Contains(tools.Closer.Asked, a => a.Tool == ProgramId.Pegasus);
         // One countdown at a time, in every state seen, the closing one among them.
         Assert.Contains(run.Countdowns, c => c.Closing);
         Assert.Contains(run.Countdowns, c => c.Pegasus);
@@ -431,16 +439,20 @@ public sealed class PegasusHandlingHostTests
         for (var i = 0; i < 500; i++)
         {
             // The tools are asked side by side, so another one may come first.
-            lock (tools.Closer.Asked) if (tools.Closer.Asked.Any(a => a.Tool == ToolId.Pegasus)) break;
+            lock (tools.Closer.Asked) if (tools.Closer.Asked.Any(a => a.Tool == ProgramId.Pegasus)) break;
             await Task.Delay(10);
         }
-        lock (tools.Closer.Asked) Assert.Contains(tools.Closer.Asked, a => a.Tool == ToolId.Pegasus);
+        lock (tools.Closer.Asked) Assert.Contains(tools.Closer.Asked, a => a.Tool == ProgramId.Pegasus);
         run.Window.Gate.SetResult();
         await run.Finish();
         Assert.Empty(run.Pressed);
         tools.Closer.Held.SetResult();
     }
+}
 
+/// <summary>A press taken back or left to the pilot at the last moment.</summary>
+public sealed class PegasusTakenBackHostTests
+{
     [Theory]
     [InlineData("leave")]
     [InlineData("off")]
@@ -452,7 +464,8 @@ public sealed class PegasusHandlingHostTests
     [InlineData("silent")]
     public async Task Taken_back_between_record_and_press_presses_nothing(string how)
     {
-        await using var run = await HandledRun.Start();
+        // The press is written down before it is made: with the file as the program opens it.
+        await using var run = await HandledRun.Start(store: f => FlightStore.Open(f.Db));
         run.Window.Gate = new();
         var recorded = 0L;
         run.Window.Pressing = () =>
@@ -491,7 +504,7 @@ public sealed class PegasusHandlingHostTests
         Assert.Equal([PressResult.NotPressed], run.Window.Results);
     }
 
-    private static async Task ReadPlan(HandledRun run)
+    internal static async Task ReadPlan(HandledRun run)
     {
         await run.Host.Until(Calls.ReadIdle);
         var id = (await run.Flight()).GetProperty("id").GetString();
@@ -529,7 +542,11 @@ public sealed class PegasusHandlingHostTests
         Assert.Equal(line, (await run.Ask("completePegasus")).GetProperty("line").GetString());
         Assert.Equal(press, run.Pressed.Count);
     }
+}
 
+/// <summary>No press is made twice, after a restart neither, and the proof of one flight is never another's.</summary>
+public sealed class PegasusOnePressHostTests
+{
     [Theory]
     [InlineData("poll", true)]
     [InlineData("turn", true)]
@@ -647,7 +664,7 @@ public sealed class PegasusHandlingHostTests
         for (var i = 0; i < 500; i++)
         {
             // The tools are asked side by side, so another one may come first.
-            lock (tools.Closer.Asked) if (tools.Closer.Asked.Any(a => a.Tool == ToolId.Pegasus)) break;
+            lock (tools.Closer.Asked) if (tools.Closer.Asked.Any(a => a.Tool == ProgramId.Pegasus)) break;
             await Task.Delay(10);
         }
         run.Log.Gate = new();
@@ -667,7 +684,7 @@ public sealed class PegasusHandlingHostTests
     {
         SessionRestartTests.Breakable? store = null;
         FlightStore? inner = null;
-        await using var run = await HandledRun.Start(store: f => store = new(inner = FlightStore.Open(f.Db)));
+        await using var run = await HandledRun.Start(store: f => store = new(inner = QuickStore.Open(f.Db)));
         await run.Fly(() => run.StandCountdown);
         store!.SaveFails = true;
         await run.Run(15);
@@ -697,7 +714,11 @@ public sealed class PegasusHandlingHostTests
         Assert.Contains(run.Countdowns, c => c.Closing);
         Assert.DoesNotContain(run.Countdowns, c => c.Pegasus && c.Closing);
     }
+}
 
+/// <summary>What the window shows or fails to show, page by page.</summary>
+public sealed class PegasusPagesHostTests
+{
     [Fact]
     public async Task A_window_that_throws_cant_be_read()
     {

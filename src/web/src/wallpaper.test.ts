@@ -1,4 +1,4 @@
-import { openFlows } from './testing/flows.ts';
+import { openAccount, openFlows } from './testing/flows.ts';
 import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
 import { after, test } from 'node:test';
@@ -78,10 +78,10 @@ async function everyPage(wallpaper: Wallpaper | undefined, check: (page: Page, n
   await openFlows(flows);
   check(flows, 'Flows');
   for (const name of ['SimBrief', 'vAMSYS', 'VATSIM'] as const) {
-    flows.click(flows.button(`${name} account`));
-    await tick();
-    check(flows, `Flows ${name} account`);
+    await openAccount(flows, name);
+    check(flows, `${name} account`);
   }
+  await openFlows(flows);
   flows.click(flows.button('Add an app'));
   await tick();
   check(flows, 'Flows apps');

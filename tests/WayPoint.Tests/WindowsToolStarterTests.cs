@@ -7,18 +7,12 @@ using WayPoint.Core.Starting;
 
 namespace WayPoint.Tests;
 
-/// <summary>The closer's and the starter's tests both act on processes of the test program, so they never run side by side.</summary>
-public static class WindowsProgramTests
-{
-    public const string Name = "The test program";
-}
-
 /// <summary>The real starter with stand-ins, and with a small program of our own. Nothing else is ever started.</summary>
 [Collection(WindowsProgramTests.Name)]
 public sealed class WindowsToolStarterTests
 {
-    private const string Name = "WayPoint.TestWindow";
-    private static readonly string Exe = Path.Combine(AppContext.BaseDirectory, Name + ".exe");
+    private static readonly string Name = OwnTestWindow.Name;
+    private static readonly string Exe = OwnTestWindow.Exe;
 
     private sealed class Sim(StartResult result = StartResult.Started) : ISimStart
     {
@@ -27,8 +21,8 @@ public sealed class WindowsToolStarterTests
     }
 
     private static WindowsToolStarter Starter(string? path, List<ProcessStartInfo> created, Exception? fails = null,
-        DriveType drive = DriveType.Fixed, ISimStart? sim = null, string process = Name) =>
-        new(SimSourceKind.Real, _ => process, _ => path, sim ?? new Sim(), info =>
+        DriveType drive = DriveType.Fixed, ISimStart? sim = null, string? process = null) =>
+        new(SimSourceKind.Real, Support.ProgramsRunningAs(process ?? Name), _ => path, sim ?? new Sim(), info =>
         {
             created.Add(info);
             if (fails is not null) throw fails;
@@ -39,7 +33,7 @@ public sealed class WindowsToolStarterTests
     public async Task The_program_file_is_created_without_arguments_in_its_own_folder()
     {
         List<ProcessStartInfo> created = [];
-        Assert.Equal(StartResult.Started, await Starter(Exe, created).StartAsync(ToolId.VPilot, default));
+        Assert.Equal(StartResult.Started, await Starter(Exe, created).StartAsync(ProgramId.VPilot, default));
         var info = Assert.Single(created);
         Assert.Equal((Exe, "", false, AppContext.BaseDirectory.TrimEnd('\\'), ""),
             (info.FileName, info.Arguments, info.UseShellExecute, info.WorkingDirectory, info.Verb));
@@ -47,13 +41,14 @@ public sealed class WindowsToolStarterTests
         Assert.False(info.RedirectStandardOutput || info.RedirectStandardInput || info.RedirectStandardError);
     }
 
+    // The paths are part of the tests' names, so they hold the name as built, the same in every run. Nothing is started here.
     public static TheoryData<string?> Refused => new()
     {
         null,
         Path.Combine(AppContext.BaseDirectory, "WayPoint.App.exe"),
-        @"\\server\share\" + Name + ".exe",
-        Name + ".exe",
-        Path.Combine(AppContext.BaseDirectory, "gone", Name + ".exe"),
+        @"\\server\share\" + OwnTestWindow.Built + ".exe",
+        OwnTestWindow.Built + ".exe",
+        Path.Combine(AppContext.BaseDirectory, "gone", OwnTestWindow.Built + ".exe"),
     };
 
     [Theory]
@@ -61,7 +56,7 @@ public sealed class WindowsToolStarterTests
     public async Task Nothing_is_created_for_a_path_that_is_not_the_programs_own(string? path)
     {
         List<ProcessStartInfo> created = [];
-        Assert.Equal(StartResult.NoFile, await Starter(path, created).StartAsync(ToolId.VPilot, default));
+        Assert.Equal(StartResult.NoFile, await Starter(path, created, process: OwnTestWindow.Built).StartAsync(ProgramId.VPilot, default));
         Assert.Empty(created);
     }
 
@@ -70,8 +65,8 @@ public sealed class WindowsToolStarterTests
     {
         List<ProcessStartInfo> created = [];
         var sim = new Sim();
-        Assert.Equal(StartResult.NoFile, await Starter(Exe, created, drive: DriveType.Network, sim: sim).StartAsync(ToolId.VPilot, default));
-        foreach (var tool in new[] { ToolId.Gsx, ToolId.Any2Gsx, ToolId.SimBrief })
+        Assert.Equal(StartResult.NoFile, await Starter(Exe, created, drive: DriveType.Network, sim: sim).StartAsync(ProgramId.VPilot, default));
+        foreach (var tool in new[] { ProgramId.Gsx, ProgramId.Any2Gsx, ProgramId.SimBrief })
             Assert.Equal(StartResult.NoFile, await Starter(Exe, created, sim: sim).StartAsync(tool, default));
         Assert.Empty(created);
         Assert.Equal(0, sim.Calls);
@@ -104,13 +99,13 @@ public sealed class WindowsToolStarterTests
     public async Task A_program_that_asks_for_admin_rights_is_handed_to_Windows_which_shows_its_own_prompt()
     {
         List<ProcessStartInfo> created = [];
-        var starter = new WindowsToolStarter(SimSourceKind.Real, _ => Name, _ => Exe, new Sim(), info =>
+        var starter = new WindowsToolStarter(SimSourceKind.Real, Support.ProgramsRunningAs(Name), _ => Exe, new Sim(), info =>
         {
             created.Add(info);
             if (!info.UseShellExecute) throw new Win32Exception(740);
             return null;
         }, _ => DriveType.Fixed);
-        Assert.Equal(StartResult.Started, await starter.StartAsync(ToolId.VPilot, default));
+        Assert.Equal(StartResult.Started, await starter.StartAsync(ProgramId.VPilot, default));
         Assert.Equal([false, true], created.Select(c => c.UseShellExecute));
         // Windows asks, not wayPoint: no "runas" verb, no arguments.
         Assert.All(created, c => Assert.Equal(("", ""), (c.Verb, c.Arguments)));
@@ -120,7 +115,7 @@ public sealed class WindowsToolStarterTests
 
     /// <summary>A starter whose plain start meets error 740, and whose start through Windows is the given one.</summary>
     private static WindowsToolStarter ThroughWindows(Func<ProcessStartInfo, Process?> shell, List<ProcessStartInfo>? created = null) =>
-        new(SimSourceKind.Real, _ => Name, _ => Exe, new Sim(), info =>
+        new(SimSourceKind.Real, Support.ProgramsRunningAs(Name), _ => Exe, new Sim(), info =>
         {
             created?.Add(info);
             if (!info.UseShellExecute) throw new Win32Exception(740);
@@ -206,7 +201,7 @@ public sealed class WindowsToolStarterTests
         try
         {
             var compared = 0;
-            WayPoint.Core.Apps.IAppStarter starter = new WindowsToolStarter(SimSourceKind.Real, _ => Name, _ => Exe, new Sim(), info =>
+            WayPoint.Core.Apps.IAppStarter starter = new WindowsToolStarter(SimSourceKind.Real, Support.ProgramsRunningAs(Name), _ => Exe, new Sim(), info =>
             {
                 if (!info.UseShellExecute) throw new Win32Exception(740);
                 return Process.GetProcessById(window.Id);
@@ -226,9 +221,9 @@ public sealed class WindowsToolStarterTests
         var window = await Window();
         try
         {
-            Assert.Equal(StartResult.Started, await ThroughWindows(_ => Process.GetProcessById(window.Id)).StartAsync(ToolId.VPilot, default));
-            Assert.Equal(StartResult.Started, await ThroughWindows(_ => Process.GetCurrentProcess()).StartAsync(ToolId.VPilot, default));
-            Assert.Equal(StartResult.NeedsAdmin, await ThroughWindows(_ => throw new Win32Exception(1223)).StartAsync(ToolId.VPilot, default));
+            Assert.Equal(StartResult.Started, await ThroughWindows(_ => Process.GetProcessById(window.Id)).StartAsync(ProgramId.VPilot, default));
+            Assert.Equal(StartResult.Started, await ThroughWindows(_ => Process.GetCurrentProcess()).StartAsync(ProgramId.VPilot, default));
+            Assert.Equal(StartResult.NeedsAdmin, await ThroughWindows(_ => throw new Win32Exception(1223)).StartAsync(ProgramId.VPilot, default));
             Assert.False(window.HasExited);
         }
         finally { End(window); }
@@ -245,7 +240,7 @@ public sealed class WindowsToolStarterTests
         foreach (var admin in new[] { false, true })
         {
             List<ProcessStartInfo> created = [];
-            WayPoint.Core.Apps.IAppStarter starter = new WindowsToolStarter(SimSourceKind.Real, _ => null, _ => null, new Sim(), info =>
+            WayPoint.Core.Apps.IAppStarter starter = new WindowsToolStarter(SimSourceKind.Real, Support.Programs, _ => null, new Sim(), info =>
             {
                 if (admin && !info.UseShellExecute) throw new Win32Exception(740);
                 created.Add(info);
@@ -277,21 +272,21 @@ public sealed class WindowsToolStarterTests
     [InlineData(740, StartResult.NeedsAdmin)]
     [InlineData(5, StartResult.Refused)]
     public async Task A_start_Windows_refuses_is_told_apart(int error, StartResult result) =>
-        Assert.Equal(result, await Starter(Exe, [], new Win32Exception(error)).StartAsync(ToolId.VPilot, default));
+        Assert.Equal(result, await Starter(Exe, [], new Win32Exception(error)).StartAsync(ProgramId.VPilot, default));
 
     [Fact]
     public async Task MSFS_goes_to_the_sim_start_alone()
     {
         List<ProcessStartInfo> created = [];
         var sim = new Sim(StartResult.NoFile);
-        Assert.Equal(StartResult.NoFile, await Starter(Exe, created, sim: sim).StartAsync(ToolId.Msfs2024, default));
+        Assert.Equal(StartResult.NoFile, await Starter(Exe, created, sim: sim).StartAsync(ProgramId.Msfs2024, default));
         Assert.Equal((1, 0), (sim.Calls, created.Count));
     }
 
     [Fact]
     public void Neither_real_starter_can_be_built_for_the_fake_source()
     {
-        Assert.Throws<InvalidOperationException>(() => new WindowsToolStarter(SimSourceKind.Replay, _ => null, _ => null, new Sim()));
+        Assert.Throws<InvalidOperationException>(() => new WindowsToolStarter(SimSourceKind.Replay, Support.Programs, _ => null, new Sim()));
         Assert.Throws<InvalidOperationException>(() => new WindowsSimStart(SimSourceKind.Replay));
     }
 
@@ -317,7 +312,7 @@ public sealed class WindowsToolStarterTests
     [Fact]
     public async Task The_started_program_has_no_arguments_runs_in_its_own_folder_and_outlives_its_starter()
     {
-        foreach (var other in Process.GetProcessesByName(Name)) { other.Dispose(); Assert.Fail("A test window from elsewhere is running."); }
+        OwnTestWindow.NoneOpen();
         using var starter = Process.Start(new ProcessStartInfo(Exe, $"start \"{Exe}\"") { RedirectStandardOutput = true, UseShellExecute = false })!;
         // Not read to its end: the program it started may hold the pipe.
         Assert.Equal("Started", await starter.StandardOutput.ReadLineAsync().WaitAsync(TimeSpan.FromSeconds(20)));

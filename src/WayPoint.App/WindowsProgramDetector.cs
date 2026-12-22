@@ -13,11 +13,14 @@ public sealed class WindowsProgramDetector : IProgramDetector
     private readonly ProgramFinder _finder;
     private readonly Func<SimCopy> _sim;
 
-    internal WindowsProgramDetector(PluginRegistry plugins, ProgramFinder finder, Func<SimCopy> sim) => (_plugins, _finder, _sim) = (plugins, finder, sim);
+    internal WindowsProgramDetector(PluginRegistry plugins, ProgramFinder finder, Func<SimCopy> sim) =>
+        (_plugins, _finder, _sim, Programs) = (plugins, finder, sim, plugins.Programs);
 
-    public IReadOnlyList<DetectedTool> Detect() => Tools.Programs.Select(tool =>
+    public ProgramList Programs { get; }
+
+    public IReadOnlyList<DetectedTool> Detect() => Programs.All.Select(tool =>
     {
-        if (tool == ToolId.Msfs2024)
+        if (tool == ProgramList.Sim)
         {
             var copy = _sim();
             return new DetectedTool(tool, copy != SimCopy.None, copy switch { SimCopy.Steam => "Steam", SimCopy.Store => "Microsoft Store", _ => null });
@@ -28,10 +31,10 @@ public sealed class WindowsProgramDetector : IProgramDetector
     }).ToList();
 
     /// <summary>What was declared is data and was checked: it counts also when the plugin's code has failed.</summary>
-    private ProgramAccess? Declared(ToolId tool) => _plugins.Find(Tools.Id(tool))?.Manifest?.Program;
+    private ProgramAccess? Declared(string tool) => _plugins.Find(tool)?.Manifest?.Program;
 
     /// <summary>From the places the tool's plugin declared, only reading. Null when they give no such file.</summary>
-    public string? Executable(ToolId tool) => Declared(tool) is { } program ? _finder.ProgramFile(program) : null;
+    public string? Executable(string tool) => Declared(tool) is { } program ? _finder.ProgramFile(program) : null;
 
     /// <summary>Which copy of MSFS 2024 is on this PC: Steam first. The one rule for first run and for starting it.</summary>
     internal static SimCopy Sim() => Sim(new WindowsRegistry(), Environment.GetFolderPath);

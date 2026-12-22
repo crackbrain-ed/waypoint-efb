@@ -13,7 +13,7 @@ public sealed class OpenPegasusTests
         var flown = await run.Fly(() => run.Host.Latest.Pegasus is not null);
         var (status, _) = await run.Host.Post($"/api/flights/{flown.Id}/pegasus/open");
         Assert.Equal(HttpStatusCode.OK, status);
-        Assert.Equal([ToolId.Pegasus], run.Host.Front.Asked);
+        Assert.Equal([ProgramId.Pegasus], run.Host.Front.Asked);
 
         run.Host.Front.Result = FrontResult.NotFound;
         var (refused, body) = await run.Host.Post($"/api/flights/{flown.Id}/pegasus/open");

@@ -25,8 +25,8 @@ public sealed partial class FlightSession
     private bool _rowsUnread;
     private DateTimeOffset? _readBackTriedAt;
     private bool _readBackLogged;
-    private IReadOnlyDictionary<ToolId, bool?> _running = new Dictionary<ToolId, bool?>();
-    private IReadOnlyDictionary<ToolId, bool> _found = new Dictionary<ToolId, bool>();
+    private IReadOnlyDictionary<string, bool?> _running = new Dictionary<string, bool?>();
+    private IReadOnlyDictionary<string, bool> _found = new Dictionary<string, bool>();
     private bool _foundRead;
 
     /// <summary>The plan flow of the flight held; another flight never sees it.</summary>
@@ -50,7 +50,7 @@ public sealed partial class FlightSession
 
     private SetupSettings Settings => _setup?.Invoke() ?? SetupSettings.Empty;
 
-    private IReadOnlyList<ToolId> Flow(string scenario) => Tools.Flow(scenario, Settings);
+    private IReadOnlyList<string> Flow(string scenario) => Tools.Flow(scenario, Settings);
 
     private PlanFlow NewFlow(StoredFlight flight, StartInfo start, Aircraft.FlightPick? pick, string? lastArrival, IReadOnlyList<CancelledFlight>? cancelled = null) =>
         new(flight.Id, start, Flow(start.Scenario), pick, lastArrival, FlownPlans(), cancelled, _plugins) { InUse = id => Settings.Tools.GetValueOrDefault(id) };
@@ -313,14 +313,14 @@ public sealed partial class FlightSession
 
     /// <param name="at">When the look was read, on the run's clock, so an older one can't undo a newer.</param>
     /// <param name="now">Given by the poll itself, which may find MSFS closed again.</param>
-    public void ToolsSeen(IReadOnlyDictionary<ToolId, bool?> running, TimeSpan at = default, DateTimeOffset? now = null)
+    public void ToolsSeen(IReadOnlyDictionary<string, bool?> running, TimeSpan at = default, DateTimeOffset? now = null)
     {
         (_running, _runningAt) = (running, at);
-        SimProgram(running.GetValueOrDefault(ToolId.Msfs2024));
-        if (now is { } moment) SimPolled(running.GetValueOrDefault(ToolId.Msfs2024), moment);
+        SimProgram(running.GetValueOrDefault(ProgramList.Sim));
+        if (now is { } moment) SimPolled(running.GetValueOrDefault(ProgramList.Sim), moment);
     }
 
-    public void ToolsFound(IReadOnlyDictionary<ToolId, bool> found) => (_found, _foundRead) = (found, true);
+    public void ToolsFound(IReadOnlyDictionary<string, bool> found) => (_found, _foundRead) = (found, true);
 
     private SetupBrief SetupBriefOf()
     {
@@ -328,7 +328,7 @@ public sealed partial class FlightSession
         var featured = s.LastScenario ?? s.Scenarios.FirstOrDefault() ?? Tools.JustFly;
         return new(s.Stored, s.Scenarios, featured, s.LastScenario is null ? null : s.LastScenarioAt,
             s.SimBrief is not null ? "saved" : s.SimBriefSkipped ? "skipped" : "none",
-            Tools.Programs.Select(t => new SetupTool(Tools.Id(t), _found.GetValueOrDefault(t), s.Tools.GetValueOrDefault(Tools.Id(t)))).ToList())
+            _programs.All.Select(t => new SetupTool(t, _found.GetValueOrDefault(t), s.Tools.GetValueOrDefault(t))).ToList())
         {
             Vatsim = s.Vatsim is not null ? "saved" : s.VatsimSkipped ? "skipped" : "none",
             Airline = s.Airline is not null ? "saved" : s.AirlineSkipped ? "skipped" : "none",
@@ -340,8 +340,8 @@ public sealed partial class FlightSession
     private List<ToolStateView> ToolStates()
     {
         var s = Settings;
-        List<ToolStateView> states = Tools.Programs.Where(t => s.Tools.GetValueOrDefault(Tools.Id(t)))
-            .Select(t => new ToolStateView(Tools.Id(t), ToolWord(t)))
+        List<ToolStateView> states = _programs.All.Where(t => s.Tools.GetValueOrDefault(t))
+            .Select(t => new ToolStateView(t, ToolWord(t)))
             .ToList();
         if (s.SimBrief is not null)
             states.Add(new("simbrief", Plan is not { } plan ? "noPlan"

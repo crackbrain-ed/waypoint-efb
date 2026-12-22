@@ -11,8 +11,8 @@ public enum ClosingNeeds { Nothing, Msfs, MsfsAndTools, MsfsToolsAndPegasus }
 /// <param name="ToClose">The found and ticked tools; empty while the setting is off.</param>
 /// <param name="OffBlocks">Is a flight under way.</param>
 public sealed record ClosingFacts(
-    IReadOnlyList<ToolId> ToClose, bool On, bool? Msfs, bool? OffBlocks,
-    IReadOnlyDictionary<ToolId, bool?> Running, PegasusVerdict? Pegasus)
+    IReadOnlyList<string> ToClose, bool On, bool? Msfs, bool? OffBlocks,
+    IReadOnlyDictionary<string, bool?> Running, PegasusVerdict? Pegasus)
 {
     /// <summary>The sim link is up.</summary>
     public bool SimLinked { get; init; }
@@ -53,8 +53,8 @@ public sealed class ToolClosing
     private PegasusVerdict? _verdict;
     private bool _reportProven;
     private string? _waitingWhy;
-    private readonly List<ToolId> _pending = [];
-    private readonly List<(ToolId Tool, LeftOpen Why)> _left = [];
+    private readonly List<string> _pending = [];
+    private readonly List<(string Tool, LeftOpen Why)> _left = [];
     private readonly List<string> _pendingApps = [];
     private readonly List<(string App, LeftOpen Why)> _leftApps = [];
     private readonly List<string> _askApps = [];
@@ -81,7 +81,7 @@ public sealed class ToolClosing
     }
 
     /// <summary>Takes one look at the world and gives the tools to ask now, each at most once per exit.</summary>
-    public IReadOnlyList<ToolId> Step(ClosingFacts facts, TimeSpan at)
+    public IReadOnlyList<string> Step(ClosingFacts facts, TimeSpan at)
     {
         if (!facts.On)
         {
@@ -102,7 +102,7 @@ public sealed class ToolClosing
             Reset(Phase.Running);
             return [];
         }
-        _pegasusCandidate = facts.ToClose.Contains(ToolId.Pegasus) && facts.Running.GetValueOrDefault(ToolId.Pegasus) != false;
+        _pegasusCandidate = facts.ToClose.Contains(Tools.Pegasus) && facts.Running.GetValueOrDefault(Tools.Pegasus) != false;
         switch (_phase)
         {
             case Phase.Running:
@@ -174,7 +174,7 @@ public sealed class ToolClosing
     }
 
     /// <summary>What became of an asked tool. A late round's answer is ignored.</summary>
-    public void Answered(int round, ToolId tool, ToolClosed answer)
+    public void Answered(int round, string tool, ToolClosed answer)
     {
         if (_phase != Phase.Closing || round != _round || !_pending.Remove(tool)) return;
         if (answer.Result == CloseResult.LeftOpen) _left.Add((tool, answer.Why ?? LeftOpen.CantTell));
@@ -208,10 +208,10 @@ public sealed class ToolClosing
                 return _flightCantTell ? new("flightCantTell", _round, null, []) : null;
             case Phase.Closing:
             case Phase.Used:
-                List<ClosingToolView> tools = [.. _pending.Select(t => new ClosingToolView(Tools.Id(t), "closing", null))];
-                if (_waitingWhy is not null) tools.Add(new(Tools.Id(ToolId.Pegasus), "waiting", _waitingWhy));
+                List<ClosingToolView> tools = [.. _pending.Select(t => new ClosingToolView(t, "closing", null))];
+                if (_waitingWhy is not null) tools.Add(new(Tools.Pegasus, "waiting", _waitingWhy));
                 tools.AddRange(_pendingApps.Select(a => new ClosingToolView(a, "closing", null) { App = true }));
-                tools.AddRange(_left.Select(l => new ClosingToolView(Tools.Id(l.Tool), "leftOpen", JsonNamingPolicy.CamelCase.ConvertName(l.Why.ToString()))));
+                tools.AddRange(_left.Select(l => new ClosingToolView(l.Tool, "leftOpen", JsonNamingPolicy.CamelCase.ConvertName(l.Why.ToString()))));
                 tools.AddRange(_leftApps.Select(l => new ClosingToolView(l.App, "leftOpen", JsonNamingPolicy.CamelCase.ConvertName(l.Why.ToString())) { App = true }));
                 return tools.Count == 0 ? null : new(_pending.Count + _pendingApps.Count > 0 ? "closing" : "left", _round, null, tools);
             default:
@@ -261,18 +261,18 @@ public sealed class ToolClosing
         _ => "pegasusCantTell",
     };
 
-    private List<ToolId> Commit(ClosingFacts facts, TimeSpan at)
+    private List<string> Commit(ClosingFacts facts, TimeSpan at)
     {
         _phase = Phase.Closing;
         _lastReportRead = at;
-        List<ToolId> ask = [];
+        List<string> ask = [];
         foreach (var tool in facts.ToClose)
         {
             var running = facts.Running.GetValueOrDefault(tool);
             if (running == false) continue;
             if (running is null) _left.Add((tool, LeftOpen.CantTell));
             // Only on a verdict read in this very look.
-            else if (tool == ToolId.Pegasus && (facts.Pegasus is null || Waits() is not null))
+            else if (tool == Tools.Pegasus && (facts.Pegasus is null || Waits() is not null))
                 _waitingWhy = facts.Pegasus is null ? "pegasusCantTell" : Waits();
             else ask.Add(tool);
         }
@@ -293,12 +293,12 @@ public sealed class ToolClosing
         return ask;
     }
 
-    private List<ToolId> Waited(ClosingFacts facts, TimeSpan at)
+    private List<string> Waited(ClosingFacts facts, TimeSpan at)
     {
-        List<ToolId> ask = [];
+        List<string> ask = [];
         if (_waitingWhy is null) return ask;
-        var running = facts.Running.GetValueOrDefault(ToolId.Pegasus);
-        if (!facts.ToClose.Contains(ToolId.Pegasus) || running == false) _waitingWhy = null;
+        var running = facts.Running.GetValueOrDefault(Tools.Pegasus);
+        if (!facts.ToClose.Contains(Tools.Pegasus) || running == false) _waitingWhy = null;
         else if (facts.Pegasus is not null)
         {
             _waitingWhy = Waits();
@@ -306,8 +306,8 @@ public sealed class ToolClosing
             {
                 if (running == true)
                 {
-                    ask.Add(ToolId.Pegasus);
-                    _pending.Add(ToolId.Pegasus);
+                    ask.Add(Tools.Pegasus);
+                    _pending.Add(Tools.Pegasus);
                 }
                 // Clear to close, but whether it runs can't be told: it is looked at again.
                 else _waitingWhy = "pegasusCantTell";

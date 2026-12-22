@@ -10,6 +10,16 @@ export const waitWords = (seconds: number) => `Wait ${seconds > 120 ? `${Math.ce
 
 const waits = (n: number, what: string) => `${n} ${what}${n === 1 ? ' is' : 's are'} waiting`;
 
+/** The tablet's keys for the PIN. A press that comes before the last one is drawn still counts. */
+const PinKeys = ({ disabled, press }: { disabled: boolean; press: (next: (pin: string) => string) => void }) => (
+  <div className="tablet-keys" role="group" aria-label="Keys for the PIN">
+    {['1', '2', '3', '4', '5', '6', '7', '8', '9', 'Clear', '0', 'Delete'].map((key) => (
+      <button type="button" className="wp-button" key={key} disabled={disabled}
+        onClick={() => press((pin) => (key === 'Clear' ? '' : key === 'Delete' ? pin.slice(0, -1) : (pin + key).slice(0, 8)))}>{key}</button>
+    ))}
+  </div>
+);
+
 /** The page while it is locked: the card and nothing of the flight. The PIN lives in this component's state only. */
 export function LockScreen({ lock, unlock }: { lock: LockState; unlock: (pin: string) => Promise<void> }) {
   const [pin, setPin] = useState('');
@@ -23,7 +33,8 @@ export function LockScreen({ lock, unlock }: { lock: LockState; unlock: (pin: st
   }, []);
   const waiting = lock.waitSeconds > 0;
   // A disabled field loses the focus: it takes it again when the wait ends and after each try.
-  useEffect(() => { if (!waiting && !busy) input.current?.focus(); }, [waiting, busy]);
+  // Not in the tablet: with the focus here the sim's keys would leave the aircraft. The PIN is pressed on the page's own keys.
+  useEffect(() => { if (!__TABLET__ && !waiting && !busy) input.current?.focus(); }, [waiting, busy]);
 
   const submit = async () => {
     if (busy || waiting || pin === '') return;
@@ -59,7 +70,12 @@ export function LockScreen({ lock, unlock }: { lock: LockState; unlock: (pin: st
                 value={pin} disabled={waiting} aria-invalid={message ? true : undefined} aria-describedby={message ? 'unlock-error' : undefined}
                 onChange={(e) => { setError(null); setPin(e.target.value); }}
                 onKeyDown={(e) => { if (e.key === 'Enter') void submit(); }} />
-              <p className="wp-field__error" id="unlock-error">{message}</p>
+              {__TABLET__ ? (
+                <>
+                  <p className="wp-field__error" id="unlock-error">{message}</p>
+                  <PinKeys disabled={waiting || busy} press={(next) => { setError(null); setPin(next); }} />
+                </>
+              ) : <p className="wp-field__error" id="unlock-error">{message}</p>}
             </div>
             <button type="button" className="wp-button wp-button--primary" disabled={waiting || busy} onClick={() => void submit()}>Unlock</button>
             {lock.asksWaiting > 0 && <p className="wp-field__help">{waits(lock.asksWaiting, 'ask')}</p>}

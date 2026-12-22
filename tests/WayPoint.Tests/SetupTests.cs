@@ -157,7 +157,7 @@ public sealed class SetupTests : IDisposable
     {
         var store = new JsonSettingsStore(_folder.Path, _ => { });
         store.Save(Plans.Off);
-        var setup = new WayPoint.App.SetupService(new JsonSettingsStore(_folder.Path, _ => { }), new WayPoint.Core.Plans.PlanReader(null!), new FixedProgramDetector());
+        var setup = new WayPoint.App.SetupService(new JsonSettingsStore(_folder.Path, _ => { }), new WayPoint.Core.Plans.PlanReader(null!), new FixedProgramDetector(Support.Programs));
         (bool, bool) Now() => (setup.View().Pegasus.On, setup.View().Pegasus.Submit);
 
         Assert.Equal((false, false), Now());
@@ -185,8 +185,8 @@ public sealed class SetupTests : IDisposable
     public void A_flow_has_only_ticked_tools_and_SimBrief_only_with_an_identifier()
     {
         var setup = Plans.Setup with { Tools = new Dictionary<string, bool> { ["msfs2024"] = true, ["gsx"] = false } };
-        Assert.Equal([ToolId.SimBrief, ToolId.Msfs2024], Tools.Flow(Tools.SimBriefOffline, setup));
-        Assert.Equal([ToolId.Msfs2024], Tools.Flow(Tools.JustFly, setup with { SimBrief = null }));
+        Assert.Equal([ProgramId.SimBrief, ProgramId.Msfs2024], Tools.Flow(Tools.SimBriefOffline, setup));
+        Assert.Equal([ProgramId.Msfs2024], Tools.Flow(Tools.JustFly, setup with { SimBrief = null }));
     }
 
     [Fact]
@@ -246,8 +246,9 @@ public sealed class VatsimSetupTests : IDisposable
 
     private sealed class Found : IProgramDetector
     {
-        public IReadOnlyList<DetectedTool> Detect() => [new(ToolId.Msfs2024, true, null), new(ToolId.VPilot, true, null), new(ToolId.Pegasus, true, null)];
-        public string? Executable(ToolId tool) => null;
+        public ProgramList Programs => Support.Programs;
+        public IReadOnlyList<DetectedTool> Detect() => [new(ProgramId.Msfs2024, true, null), new(ProgramId.VPilot, true, null), new(ProgramId.Pegasus, true, null)];
+        public string? Executable(string tool) => null;
     }
 
     private WayPoint.App.SetupService Service()
@@ -368,9 +369,10 @@ public sealed class ClosingSetupTests : IDisposable
     private sealed class Finder : IProgramDetector
     {
         public bool Pegasus;
+        public ProgramList Programs => Support.Programs;
         public IReadOnlyList<DetectedTool> Detect() =>
-            new FixedProgramDetector().Detect().Select(d => d.Id == ToolId.Pegasus ? d with { Found = Pegasus } : d).ToList();
-        public string? Executable(ToolId tool) => null;
+            new FixedProgramDetector(Support.Programs).Detect().Select(d => d.Id == ProgramId.Pegasus ? d with { Found = Pegasus } : d).ToList();
+        public string? Executable(string tool) => null;
     }
 
     private readonly Finder _finder = new();
@@ -416,10 +418,10 @@ public sealed class ClosingSetupTests : IDisposable
         var setup = Service();
         await Tick(setup, All);
         Assert.Equal([("activeSky", true), ("msfs2024", true), ("vpilot", true)], Starts(setup));
-        Assert.Equal([ToolId.ActiveSky, ToolId.Msfs2024, ToolId.VPilot], setup.ToStart);
+        Assert.Equal([ProgramId.ActiveSky, ProgramId.Msfs2024, ProgramId.VPilot], setup.ToStart);
         Assert.Equal(WayPoint.App.SetupResult.Ok, await setup.StartingToolAsync("vpilot", false, setup.View().Version));
         Assert.Equal(["vpilot"], Service().Settings.DontStart!);
-        Assert.Equal([ToolId.ActiveSky, ToolId.Msfs2024], setup.ToStart);
+        Assert.Equal([ProgramId.ActiveSky, ProgramId.Msfs2024], setup.ToStart);
         var shown = setup.View().Version;
         foreach (var id in new[] { "gsx", "any2gsx", "simbrief", "x", null })
             Assert.Equal(WayPoint.App.SetupResult.UnknownTool, await setup.StartingToolAsync(id!, false, shown));
@@ -450,7 +452,7 @@ public sealed class ClosingSetupTests : IDisposable
     {
         var setup = Service();
         await Tick(setup, "msfs2024", "gsx", "activeSky", "vpilot", "pegasus");
-        Assert.Equal([ToolId.Gsx, ToolId.ActiveSky, ToolId.VPilot], setup.ToClose);
+        Assert.Equal([ProgramId.Gsx, ProgramId.ActiveSky, ProgramId.VPilot], setup.ToClose);
         Assert.Equal([("gsx", true), ("activeSky", true), ("vpilot", true)], Ticks(setup));
     }
 
@@ -466,16 +468,16 @@ public sealed class ClosingSetupTests : IDisposable
         await On(setup);
 
         var again = Service();
-        Assert.Equal([ToolId.Any2Gsx, ToolId.Gsx, ToolId.VPilot], again.ToClose);
+        Assert.Equal([ProgramId.Any2Gsx, ProgramId.Gsx, ProgramId.VPilot], again.ToClose);
         Assert.Contains(("activeSky", false), Ticks(again));
         Assert.Equal(["activeSky"], again.Settings.KeepOpen!);
 
         _finder.Pegasus = true;
         again.Look();
-        Assert.Contains(ToolId.Pegasus, again.ToClose);
+        Assert.Contains(ProgramId.Pegasus, again.ToClose);
 
         Assert.Equal(WayPoint.App.SetupResult.Ok, await Keep(again, "activeSky", true));
-        Assert.Contains(ToolId.ActiveSky, again.ToClose);
+        Assert.Contains(ProgramId.ActiveSky, again.ToClose);
         Assert.Empty(again.Settings.KeepOpen!);
     }
 
@@ -484,7 +486,7 @@ public sealed class ClosingSetupTests : IDisposable
     {
         Assert.True(new JsonSettingsStore(_folder.Path, _ => { }).Save(Plans.Setup with { CloseTools = true, KeepOpen = ["other", "msfs2024", "gsx"] }));
         var setup = Service();
-        Assert.Equal([ToolId.Any2Gsx, ToolId.ActiveSky, ToolId.VPilot], setup.ToClose);
+        Assert.Equal([ProgramId.Any2Gsx, ProgramId.ActiveSky, ProgramId.VPilot], setup.ToClose);
         await Task.CompletedTask;
     }
 
@@ -511,7 +513,7 @@ public sealed class ClosingSetupTests : IDisposable
         Assert.Equal(WayPoint.App.SetupResult.SetupChanged, await setup.ClosingAsync(false, shown));
         Assert.Equal(WayPoint.App.SetupResult.SetupChanged, await setup.ClosingToolAsync("gsx", false, shown));
         Assert.True(setup.Settings.CloseTools);
-        Assert.Contains(ToolId.Gsx, setup.ToClose);
+        Assert.Contains(ProgramId.Gsx, setup.ToClose);
     }
 
     private sealed class Unreadable : ISettingsStore

@@ -21,9 +21,9 @@ public sealed partial class SessionWorker
     /// <summary>Used on the session's channel only.</summary>
     private readonly List<(string Flight, string Id, CancellationTokenSource Cancel)> _attempts = [];
     /// <summary>Asked to close and not answered yet. Used on the session's channel only.</summary>
-    private readonly HashSet<ToolId> _busy = [];
+    private readonly HashSet<string> _busy = [];
     /// <summary>The programs logged as running already, per flight. Used on the session's channel only.</summary>
-    private readonly HashSet<(string? Flight, ToolId Tool)> _runningLogged = [];
+    private readonly HashSet<(string? Flight, string Tool)> _runningLogged = [];
 
     private TimeSpan StartingElapsed() => _plans!.Starting!.Clock.GetElapsedTime(_startingFrom);
 
@@ -82,7 +82,7 @@ public sealed partial class SessionWorker
                     leaving.UnionWith(_busy);
                     // A program running before wayPoint looked is started by nobody: the log says so once.
                     foreach (var (tool, runs) in running)
-                        if (runs == true && _runningLogged.Add((s.FlightId, tool))) _log?.Invoke($"Starting {Tools.Id(tool)}: already running.");
+                        if (runs == true && _runningLogged.Add((s.FlightId, tool))) _log?.Invoke($"Starting {tool}: already running.");
                     s.AppFilesThere(there);
                     foreach (var (id, runs) in apps) if (runs == true && !_busyApps.Contains(id)) _appStarts.Seen(id);
                     if (s.StartStep(running, leaving, at, StartingElapsed(), now, _busyApps, apps) is not { } give) return default;
@@ -121,7 +121,7 @@ public sealed partial class SessionWorker
     /// <summary>The attempts made so far.</summary>
     public Task StartsAnswered() => Task.WhenAll(_starts);
 
-    private async Task Attempt(StartingParts parts, string flight, ToolId tool, CancellationToken ct)
+    private async Task Attempt(StartingParts parts, string flight, string tool, CancellationToken ct)
     {
         StartResult result;
         try
@@ -131,21 +131,21 @@ public sealed partial class SessionWorker
             if (again == true)
             {
                 result = StartResult.AlreadyRunning;
-                _log?.Invoke($"Starting {Tools.Id(tool)}: already running.");
+                _log?.Invoke($"Starting {tool}: already running.");
             }
             else if (again is null) result = StartResult.CantTell;
             else
             {
                 ct.ThrowIfCancellationRequested();
-                _log?.Invoke($"Starting {Tools.Id(tool)}.");
+                _log?.Invoke($"Starting {tool}.");
                 result = await parts.Starter.StartAsync(tool, ct);
-                _log?.Invoke($"Starting {Tools.Id(tool)}: {result}.");
+                _log?.Invoke($"Starting {tool}: {result}.");
             }
         }
         catch (OperationCanceledException) { return; }
         catch (Exception e)
         {
-            _log?.Invoke($"Starting {Tools.Id(tool)} failed: {e.GetType().Name}");
+            _log?.Invoke($"Starting {tool} failed: {e.GetType().Name}");
             result = StartResult.Refused;
         }
         _work.Writer.TryWrite((s, now) =>
@@ -154,7 +154,7 @@ public sealed partial class SessionWorker
         });
     }
 
-    /// <summary>After each work item: an attempt no longer wanted must not start anything.</summary>
+    /// <summary>Before a command answers and after each work item: an attempt no longer wanted must not start anything.</summary>
     private void EndAttempts()
     {
         for (var i = _attempts.Count - 1; i >= 0; i--)

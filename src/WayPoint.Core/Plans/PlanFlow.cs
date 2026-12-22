@@ -22,16 +22,16 @@ public static class AskIds
     public static bool OnStand(string id) => id is "completePegasus" or "disconnect";
 
     /// <summary>The program a start ask is for; null for every other ask.</summary>
-    public static Setup.ToolId? Starts(AskId id) => id switch
+    public static string? Starts(AskId id) => id switch
     {
-        AskId.StartActiveSky => Setup.ToolId.ActiveSky,
-        AskId.StartMsfs => Setup.ToolId.Msfs2024,
-        AskId.StartVpilot => Setup.ToolId.VPilot,
-        AskId.StartPegasusApp => Setup.ToolId.Pegasus,
+        AskId.StartActiveSky => Tools.ActiveSky,
+        AskId.StartMsfs => ProgramList.Sim,
+        AskId.StartVpilot => Tools.VPilot,
+        AskId.StartPegasusApp => Tools.Pegasus,
         _ => null,
     };
 
-    public static AskId Start(Setup.ToolId tool) => Enum.GetValues<AskId>().First(id => Starts(id) == tool);
+    public static AskId Start(string tool) => Enum.GetValues<AskId>().First(id => Starts(id) == tool);
 
     public static bool Pegasus(AskId id) => id is AskId.RefreshPegasus or AskId.StartPegasus or AskId.CompletePegasus;
 
@@ -73,7 +73,7 @@ public sealed partial class PlanFlow
 
     private readonly List<PlanEvent> _recorded = [];
     private readonly Dictionary<AskId, Ask> _asks = [];
-    private readonly IReadOnlyList<ToolId> _tools;
+    private readonly IReadOnlyList<string> _tools;
     private readonly string _staticId;
     private readonly FlightPick? _pick;
     private readonly bool _airline;
@@ -130,11 +130,11 @@ public sealed partial class PlanFlow
     /// <summary>When the connect ask fell due: it is raised then, or never.</summary>
     private DateTimeOffset? _connectDue;
 
-    public PlanFlow(string flightId, StartInfo start, IReadOnlyList<ToolId> tools, FlightPick? pick = null,
+    public PlanFlow(string flightId, StartInfo start, IReadOnlyList<string> tools, FlightPick? pick = null,
         string? lastArrival = null, IReadOnlySet<string>? flown = null, IReadOnlyList<CancelledFlight>? cancelled = null, PluginRegistry? plugins = null)
     {
-        _ground = plugins?.Filler<IGroundHandling>(tools.Select(Tools.Id));
-        _loader = plugins?.Filler<ILoadingStatus>(tools.Select(Tools.Id));
+        _ground = plugins?.Filler<IGroundHandling>(tools);
+        _loader = plugins?.Filler<ILoadingStatus>(tools);
         _cancelled = cancelled ?? [];
         (FlightId, _start, _tools, _pick) = (flightId, start, tools, pick);
         _staticId = SimBriefAddress.StaticId(flightId);
@@ -149,7 +149,7 @@ public sealed partial class PlanFlow
     /// <summary>Whether a program of the flow is in use now: its tick may go during the flight, and then nothing is asked of it.</summary>
     public Func<string, bool> InUse { get; init; } = _ => true;
 
-    private bool WithPegasus => _airline && _tools.Contains(ToolId.Pegasus);
+    private bool WithPegasus => _airline && _tools.Contains(Tools.Pegasus);
 
     public string FlightId { get; }
     public StartInfo Start => _start;
@@ -304,9 +304,9 @@ public sealed partial class PlanFlow
     }
 
     /// <summary>What the loading program said goes with its tick. With the tick back it is asked anew.</summary>
-    public void TicksTaken(IEnumerable<ToolId> tools)
+    public void TicksTaken(IEnumerable<string> tools)
     {
-        if (tools.Select(Tools.Id).Contains(_loader?.Plugin.Id)) _loaderSaid = null;
+        if (_loader is { } loader && tools.Contains(loader.Plugin.Id)) _loaderSaid = null;
     }
 
     public PlanEffects LoaderSaid(Answer<LoadingStatus> said, DateTimeOffset now)

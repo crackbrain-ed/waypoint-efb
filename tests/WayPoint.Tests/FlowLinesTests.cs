@@ -7,18 +7,18 @@ namespace WayPoint.Tests;
 /// <summary>What happens in a flow, in which order, and which words and controls say it.</summary>
 public sealed class FlowLinesTests
 {
-    private static readonly IReadOnlyDictionary<ToolId, bool> All = Tools.Programs.ToDictionary(t => t, _ => true);
+    private static readonly IReadOnlyDictionary<string, bool> All = Support.Programs.All.ToDictionary(t => t, _ => true);
     private static readonly string[] Asks = ["refresh", "start"];
 
     private static SetupSettings On => SetupSettings.Empty with
     {
-        Tools = Tools.Programs.ToDictionary(Tools.Id, _ => true),
+        Tools = Support.Programs.All.ToDictionary(t => t, _ => true),
         SimBrief = SimBriefIdentity.Parse("example-pilot"), Vatsim = VatsimId.Parse("9000001"),
         Airline = AirlineSite.Parse("airline.example"),
     };
 
-    private static IReadOnlyList<FlowLine> Lines(string scenario, SetupSettings? s = null, IReadOnlyDictionary<ToolId, bool>? found = null,
-        AppsFacts? apps = null) => FlowLines.For(scenario, s ?? On, found ?? All, apps ?? AppsFacts.None, Asks);
+    private static IReadOnlyList<FlowLine> Lines(string scenario, SetupSettings? s = null, IReadOnlyDictionary<string, bool>? found = null,
+        AppsFacts? apps = null) => FlowLines.For(Support.Programs, scenario, s ?? On, found ?? All, apps ?? AppsFacts.None, Asks);
 
     private static string Ids(IReadOnlyList<FlowLine> lines) => string.Join(' ', lines.Select(l => l.Id));
 
@@ -48,10 +48,10 @@ public sealed class FlowLinesTests
         // Every shipped button is proven, so none stays with the pilot.
         var unproven = PegasusNames.Shipped.Controls.Where(c => !PegasusNames.Shipped.Proven(c.Control)).ToList();
         Assert.Empty(unproven);
-        var lines = FlowLines.For(Tools.VamsysVatsim, On, All, AppsFacts.None, []);
+        var lines = FlowLines.For(Support.Programs, Tools.VamsysVatsim, On, All, AppsFacts.None, []);
         Assert.Equal("wayPoint handles it", lines.Single(l => l.Id == "pegasus").Does);
         Assert.Equal("wayPoint completes the flight; you press Refresh and Start",
-            FlowLines.For(Tools.VamsysVatsim, On, All, AppsFacts.None, ["refresh", "start"]).Single(l => l.Id == "pegasus").Does);
+            FlowLines.For(Support.Programs, Tools.VamsysVatsim, On, All, AppsFacts.None, ["refresh", "start"]).Single(l => l.Id == "pegasus").Does);
     }
 
     [Fact]
@@ -80,7 +80,7 @@ public sealed class FlowLinesTests
     [Fact]
     public void A_missing_program_stays_listed_without_a_switch()
     {
-        var found = All.ToDictionary(p => p.Key, p => p.Key != ToolId.ActiveSky);
+        var found = All.ToDictionary(p => p.Key, p => p.Key != ProgramId.ActiveSky);
         var line = Lines(Tools.JustFly, found: found)[0];
         Assert.Equal(("activeSky", "missing", null), (line.Id, line.State, line.Control));
     }
@@ -109,7 +109,7 @@ public sealed class FlowLinesTests
             var line = Lines(scenario)[^1];
             Assert.Equal(("fr24", "notSetUp", "account", false), (line.Id, line.State, line.Control!.Kind, line.Control.On));
             Assert.DoesNotContain("adsb", line.Does, StringComparison.OrdinalIgnoreCase);
-            var keyed = FlowLines.For(scenario, On, All, AppsFacts.None, Asks, fr24Key: true)[^1];
+            var keyed = FlowLines.For(Support.Programs, scenario, On, All, AppsFacts.None, Asks, fr24Key: true)[^1];
             Assert.Equal(("account", true), (keyed.State, keyed.Control!.On));
         }
     }

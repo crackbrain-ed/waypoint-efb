@@ -8,7 +8,7 @@ public sealed class VPilotPlugin : IPlugin
         "Started for you after MSFS is ready.")
     {
         Capabilities = [Capability.InstallRead],
-        Program = new("vPilot") { Record = new(RecordBy.UserKey, "vPilot"), IconIsFile = true },
+        Program = new("vPilot") { Start = new(AfterSim: true, 10), Close = 40, Record = new(RecordBy.UserKey, "vPilot"), IconIsFile = true },
         Routes =
         [
             new("connectForMe", RouteMethod.Post, "/api/setup/vpilot/connect"),

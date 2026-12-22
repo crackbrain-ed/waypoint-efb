@@ -9,7 +9,7 @@ public static partial class ManifestCheck
 {
     public const int LongestName = 40, LongestBenefit = 120, MostClaims = 100, MostSettings = 20, MostChoices = 20, LongestLabel = 60, LongestHelp = 300, LongestValue = 1024,
         MostVariables = 40, LongestVariable = 64, MostPaths = 5, LongestPath = 64, MostFolders = 5, LongestKey = 200,
-        MostSites = 10, MostHosts = 10, MostRoutes = 20;
+        MostSites = 10, MostHosts = 10, MostRoutes = 20, HighestRank = 1000;
     public static readonly TimeSpan ShortestGap = TimeSpan.FromSeconds(1), LongestGap = TimeSpan.FromDays(1);
 
     /// <summary>The tool icons of the design system's set. A test holds this list to it.</summary>
@@ -73,10 +73,13 @@ public static partial class ManifestCheck
 
     public static bool IsId(string? id) => id is not null && IdShape().IsMatch(id);
 
+    /// <summary>An id in order that is not the core's own.</summary>
+    internal static bool MayHave(string? id) => IsId(id) && !id!.Equals(Setup.ProgramList.Sim, StringComparison.OrdinalIgnoreCase);
+
     public static bool IsName(string? name) => IsLine(name, LongestName);
 
     /// <summary>One line of plain text: nothing that is not seen, or that turns the text round.</summary>
-    private static bool IsLine(string? text, int longest) =>
+    internal static bool IsLine(string? text, int longest) =>
         text is { Length: > 0 } && text.Length <= longest && text.Trim().Length == text.Length
         && !text.EnumerateRunes().Any(r => r == System.Text.Rune.ReplacementChar || System.Text.Rune.GetUnicodeCategory(r)
             is UnicodeCategory.Control or UnicodeCategory.Format or UnicodeCategory.LineSeparator or UnicodeCategory.ParagraphSeparator
@@ -88,7 +91,8 @@ public static partial class ManifestCheck
     private static bool IsClaim(PluginClaim? claim) => claim is { Name: { } name } && claim.Kind switch
     {
         ClaimKind.Host => HostShape().IsMatch(name) && !Outside.OutsideSites.IsOwnHost(name),
-        ClaimKind.Process => ProcessShape().IsMatch(name) && !name.EndsWith(".exe", StringComparison.OrdinalIgnoreCase),
+        ClaimKind.Process => ProcessShape().IsMatch(name) && !name.EndsWith(".exe", StringComparison.OrdinalIgnoreCase)
+            && !Setup.ProgramList.Reserved.Contains(name, StringComparer.OrdinalIgnoreCase),
         ClaimKind.Variable or ClaimKind.SessionSite or ClaimKind.SecretSlot => KeyShape().IsMatch(name),
         ClaimKind.Route => RouteShape().IsMatch(name),
         _ => false,
@@ -102,7 +106,7 @@ public static partial class ManifestCheck
     internal static IEnumerable<(ClaimKind Kind, string Name)> Holds(PluginManifest manifest) => manifest.Claims
         .Concat(manifest.Settings.Where(s => s.Saved is not null).Select(s => new PluginClaim(ClaimKind.SavedValue, s.Saved!)))
         .Concat(manifest.Settings.Where(s => s.Site is not null).Select(s => new PluginClaim(ClaimKind.SessionSite, s.Site!)))
-        .Concat(manifest.Variables.Select(v => new PluginClaim(ClaimKind.Variable, Sim.DeclaredVariable.KeyOf(manifest, v))))
+        .Concat(manifest.Variables.Select(v => new PluginClaim(ClaimKind.Variable, Sim.DeclaredVariable.KeyOf(manifest.Id, v.Key))))
         .Concat(manifest.Variables.Where(v => v.FixtureField is not null).Select(v => new PluginClaim(ClaimKind.FixtureField, v.FixtureField!)))
         .Concat(manifest.Program is { } program ? [new PluginClaim(ClaimKind.Process, program.Process)] : [])
         .Concat(manifest.SignIn is { } signIn
@@ -137,17 +141,18 @@ public static partial class ManifestCheck
             SettingKind.Account or SettingKind.Secret => s.Saved is not null && shapes.Count > 0 && shapes.All(x => IsShape(x, manifest))
                 && !(number || choice || site || info),
             SettingKind.SignIn => s.Site is not null && KeyShape().IsMatch(s.Site) && s.Saved is null && !(number || choice || text || info),
-            // It says a fixed word or a saved value, and always leads somewhere.
+            // It says a fixed word or a saved value and leads somewhere. An aircraft's says what is read, which is changed nowhere.
+            SettingKind.Info when manifest.Kind == PluginKind.Aircraft => s is { Words: { } says, Saved: null, Link: null } && IsLine(says, LongestBenefit) && !(number || choice || text || site),
             SettingKind.Info => (s.Words is null) != (s.Saved is null) && (s.Words is null || IsLine(s.Words, LongestLabel))
                 && s.Link is not null && LinkShape().IsMatch(s.Link) && !(number || choice || text || site),
             _ => false,
         };
     }
 
-    private static bool IsVariable(PluginVariable? v, PluginKind kind) => v is { Key: { } key, Name: { Length: <= LongestVariable } name }
+    internal static bool IsVariable(PluginVariable? v) => v is { Key: { } key, Name: { Length: <= LongestVariable } name }
         && VariableKeyShape().IsMatch(key) && VariableShape().IsMatch(name) && Units.Contains(v.Unit)
         && double.IsFinite(v.Min) && double.IsFinite(v.Max) && v.Min <= v.Max
-        && (v.FixtureField is not { } field || (VariableKeyShape().IsMatch(field) && !Replay.FixtureFlight.Taken.Contains(field))) && (!v.SetsParkingBrake || kind == PluginKind.Aircraft);
+        && (v.FixtureField is not { } field || (VariableKeyShape().IsMatch(field) && !Replay.FixtureFlight.Taken.Contains(field)));
 
     private static bool IsLoopback(LoopbackAccess l, PluginManifest manifest) => manifest.Capabilities.Contains(Capability.LoopbackGet)
         && manifest.Variables.Any(v => v.Key == l.Port) && l.Paths is { Count: > 0 and <= MostPaths } paths
@@ -169,6 +174,7 @@ public static partial class ManifestCheck
             && (p.Key is null || (Enum.IsDefined(p.Key.Root) && p.Key.Key is { Length: <= LongestKey } key && RegistryShape().IsMatch(key)))
             && (p.Folder is null || (p.Folder.Root != FolderRoot.Install && IsFolder(p.Folder, recorded)))
             && (p.Record is not { } r || (r.By == RecordBy.UserKey ? r.Text is not null && PartShape().IsMatch(r.Text) : Enum.IsDefined(r.By) && IsLine(r.Text, LongestLabel)))
+            && (p.Called is null || IsName(p.Called)) && (p.Start is null || p.Start.Rank is >= 0 and <= HighestRank) && p.Close is null or (>= 0 and <= HighestRank)
             && (p.Via is null || IsLine(p.Via, LongestLabel)) && (!p.IconIsFile || recorded)
             && p.Files is { Count: <= MostFolders } files && files.All(f => IsFolder(f, recorded))
             && p.Reads is { Count: <= MostFolders } reads && reads.All(f => IsFolder(f, recorded))
@@ -197,13 +203,17 @@ public static partial class ManifestCheck
     private static bool SitesTwice(IReadOnlyList<PluginSite> sites) => Twice(sites.Select(s => s.Key)) || sites.Count(s => s.Use == SiteUse.PilotsPages) > 1
         || Twice(sites.SelectMany(s => s.Hosts.Select(h => $"{s.Use} {h} {s.PathPart}")));
 
-    private static bool Twice(IEnumerable<string?> names) => names.OfType<string>().GroupBy(n => n, StringComparer.OrdinalIgnoreCase).Any(g => g.Count() > 1);
+    /// <summary>An aircraft may bring none; what it brings is whole, and reads what the manifest declares.</summary>
+    private static bool IsProfile(PluginManifest manifest) => manifest.Profile is not { } profile
+        || (manifest.Kind == PluginKind.Aircraft && AircraftCheck.Refuse(profile) is null && profile.Id == manifest.Id && profile.Variables.SequenceEqual(manifest.Variables));
+
+    internal static bool Twice(IEnumerable<string?> names) => names.OfType<string>().GroupBy(n => n, StringComparer.OrdinalIgnoreCase).Any(g => g.Count() > 1);
 
     /// <summary>Why the manifest is refused, in words that hold nothing of it; null when it is in order.</summary>
     public static string? Refuse(PluginManifest? manifest)
     {
         if (manifest is null) return "it has no manifest";
-        if (!IsId(manifest.Id)) return "its id is not valid";
+        if (!MayHave(manifest.Id)) return "its id is not valid";
         if (!IsName(manifest.Name)) return "its name is not valid";
         if (!Enum.IsDefined(manifest.Kind)) return "its kind is not known";
         if (manifest.Version is null || !VersionShape().IsMatch(manifest.Version)) return "its version is not valid";
@@ -217,9 +227,10 @@ public static partial class ManifestCheck
         if (manifest.Claims is not { Count: <= MostClaims } claims || !claims.All(IsClaim)) return "it claims something that is not valid";
         if (claims.Select(KeyOf).Distinct().Count() != claims.Count) return "it claims something twice";
         if (manifest.Settings is not { Count: <= MostSettings } settings || !settings.All(s => IsSetting(s, manifest))) return "it declares a setting that is not valid";
-        if (manifest.Variables is not { Count: <= MostVariables } variables || !variables.All(v => IsVariable(v, manifest.Kind)))
+        if (manifest.Variables is not { Count: <= MostVariables } variables || !variables.All(IsVariable))
             return "it declares a sim variable that is not valid";
         if (Twice(variables.Select(v => v.Key)) || Twice(variables.Select(v => v.FixtureField))) return "it declares a sim variable twice";
+        if (!IsProfile(manifest)) return "its aircraft profile is not valid";
         // An aircraft is data and asks for nothing.
         if (variables.Count > 0 && manifest.Kind != PluginKind.Aircraft && !asked.Contains(Capability.SimRead)) return "it declares a sim variable and does not ask to read the sim";
         if (manifest.Loopback is { } loopback && !IsLoopback(loopback, manifest)) return "it declares something to read on this PC that is not valid";

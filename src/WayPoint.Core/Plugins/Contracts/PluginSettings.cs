@@ -65,6 +65,6 @@ public sealed record PluginSetting(string Key, SettingKind Kind, string Label)
     public string? Site { get; init; }
     /// <summary>What an <see cref="SettingKind.Info"/> says, where it is no saved value.</summary>
     public string? Words { get; init; }
-    /// <summary>Where an <see cref="SettingKind.Info"/> leads: "flows", or "plugins/" and a plugin's id.</summary>
+    /// <summary>Where an <see cref="SettingKind.Info"/> leads: "flows", or "plugins/" and a plugin's id. Only an aircraft's leads nowhere.</summary>
     public string? Link { get; init; }
 }

@@ -180,7 +180,7 @@ public sealed class HistoryHostTests : IDisposable
 
     [Theory]
     [InlineData(NoAnswerReason.Refused, "VATSIM refused the reading. Try again later.")]
-    [InlineData(NoAnswerReason.BadAnswer, "wayPoint can't read what VATSIM sent. Check the ID in Flows, on the VATSIM account.")]
+    [InlineData(NoAnswerReason.BadAnswer, "wayPoint can't read what VATSIM sent. Check your VATSIM ID in Settings, Plugins.")]
     public async Task A_read_with_no_session_fails_with_a_sentence(NoAnswerReason why, string sentence)
     {
         var past = new HandHistory().With(3);
@@ -228,7 +228,7 @@ public sealed class HistoryHostTests : IDisposable
     {
         var past = new HandHistory().With(1);
         await using var host = await Start(past, id: false);
-        Assert.Equal((HttpStatusCode.Conflict, "history-no-id", "Save your VATSIM ID in Flows first."),
+        Assert.Equal((HttpStatusCode.Conflict, "history-no-id", "Save your VATSIM ID in Settings, Plugins first."),
             Refusal(await Post(host, "/api/history/read")));
         await host.Setup("vatsim", new { value = NetFacts.Cid });
         Assert.Equal((HttpStatusCode.Conflict, "history-changed", "That preview is no longer current. Nothing was brought in: look again."),

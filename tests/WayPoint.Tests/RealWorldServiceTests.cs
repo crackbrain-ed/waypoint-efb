@@ -47,7 +47,7 @@ public sealed class RealWorldServiceTests : IDisposable
         _clock.SetWall(new DateTimeOffset(2026, 1, 11, 12, 0, 0, TimeSpan.Zero));
         _session = new FlightSession(new FlightRecorder(_store), new StageRules(), new SessionRules(), setup: () => Plans.Setup);
         _flaky = new FlakyStore(new DirectRealStore(_store));
-        _setup = new SetupService(new Memory(), new PlanReader(new NoSource()), new FixedProgramDetector());
+        _setup = new SetupService(new Memory(), new PlanReader(new NoSource()), new FixedProgramDetector(Support.Programs));
     }
 
     public void Dispose() { _store.Dispose(); _folder.Dispose(); }

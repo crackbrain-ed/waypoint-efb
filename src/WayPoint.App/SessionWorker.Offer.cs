@@ -107,7 +107,8 @@ internal static class PlannerRoutes
             var reason = body.From == "firstRun" ? ReadReason.FirstRunProof : ReadReason.ConnectionsSave;
             return Told(await setup.SimBriefAsync(SetupAnswers.Checked(parts.Plugins, SavedSettings.SimBrief, value), body.Version, reason, CancellationToken.None));
         });
-        yield return new(Id, "skip", RouteMethod.Post, async (HttpRequest request) => Told(await setup.SkipSimBriefAsync((await Body<SkipBody>(request))?.Version)));
+        yield return new(Id, "skip", RouteMethod.Post, async (HttpRequest request) => 
+            await SetupAnswers.Applied(parts, setup, await setup.SkipSimBriefAsync((await Body<SkipBody>(request))?.Version)));
         yield return new(Id, "makePlan", RouteMethod.Post, SetupAnswers.Switch(parts, setup, setup.MakePlanAsync));
         yield return new(Id, "browser", RouteMethod.Post, SetupAnswers.Switch(parts, setup, setup.SimBriefInBrowserAsync));
     }

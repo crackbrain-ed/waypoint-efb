@@ -31,6 +31,8 @@
     .wp-button--icon, .wp-wall__swatch, .wp-wall__thumb { min-width: var(--hit-min); }
     /* A switch keeps its 40 by 24 track: its ::before (components.css) is the 44 px target. */
     .wp-tab { padding-block: var(--space-2); }
+    /* The links of an opened plugin stand on lines of their own, close under each other. */
+    .wp-conn-group .wp-linkbutton { display: inline-flex; align-items: center; min-height: var(--hit-min); }
   }
 
   /* A phone held sideways has the width of a tablet and the height of a strip: the rail stays, the header gets thin. */
@@ -196,6 +198,8 @@
   /* The tablet: tabs wrap rather than hide the last ones behind the edge. */
   @media (max-width: 1100px) {
     .wp-tabs, .wp-page__tabs { flex-wrap: wrap; overflow-x: visible; }
+    /* The pages of Settings stay one row, which scrolls to the current one (content guide, set.bar). */
+    @media (max-width: 760px) { .wp-settings__nav { flex-wrap: nowrap; overflow-x: auto; } }
     /* A panel's head puts its tools under the title when the two do not fit side by side; a caught item its badge under its words. */
     .wp-panel__head { flex-wrap: wrap; }
     .wp-panel__head > div:first-child { flex: 1 1 12rem; min-width: 0; }

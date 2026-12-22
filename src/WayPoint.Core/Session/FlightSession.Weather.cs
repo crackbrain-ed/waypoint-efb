@@ -24,7 +24,7 @@ public sealed partial class FlightSession
     /// <summary>The airports to look up in Active Sky's file now; empty while it is not to be read.</summary>
     public IReadOnlyList<string> SkyAirports()
     {
-        if (_flight is not { } flight || !HasWeather(flight) || flight.Id == _doneId || Ends(flight) is not var (from, to) || Known(ToolId.ActiveSky) != true)
+        if (_flight is not { } flight || !HasWeather(flight) || flight.Id == _doneId || Ends(flight) is not var (from, to) || Known(Tools.ActiveSky) != true)
         {
             _sky = null;
             return [];
@@ -71,7 +71,7 @@ public sealed partial class FlightSession
     private WeatherView? WeatherOf(StoredFlight flight, DateTimeOffset now)
     {
         if (!HasWeather(flight) || flight.Id == _doneId || Ends(flight) is not var (from, to)) return null;
-        var runs = Known(ToolId.ActiveSky);
+        var runs = Known(Tools.ActiveSky);
         // The sim tells the weather where the aircraft is: at the departure, while it stands or rolls there.
         var here = LoadedSample(now) is { OnGround: true } sample && AtDeparture(sample) ? sample : null;
         return new(

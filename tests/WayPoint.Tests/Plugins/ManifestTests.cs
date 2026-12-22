@@ -130,7 +130,7 @@ public sealed class ManifestTests
     [Fact]
     public void Every_id_a_pilot_s_settings_hold_today_passes()
     {
-        var ids = Enum.GetValues<Core.Setup.ToolId>().Select(Core.Setup.Tools.Id).ToList();
+        var ids = ProgramId.All;
         Assert.Contains(ids, i => i.Any(char.IsAsciiLetterUpper));
         Assert.All(ids, i => Assert.True(ManifestCheck.IsId(i), i));
     }

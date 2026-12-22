@@ -174,7 +174,7 @@ public sealed class SignInTests
     public void Every_script_is_the_core_s_own_words_and_a_file_built_into_the_plugins()
     {
         var plugins = typeof(BuiltIn).Assembly;
-        var files = plugins.GetManifestResourceNames().Order(StringComparer.Ordinal).ToList();
+        var files = plugins.GetManifestResourceNames().Where(f => f.EndsWith(".js", StringComparison.Ordinal)).Order(StringComparer.Ordinal).ToList();
         Assert.Equal(["WayPoint.Plugins.SimBrief.signIn.js", "WayPoint.Plugins.Vamsys.signIn.js", "WayPoint.Plugins.Vatsim.signIn.js"], files);
         foreach (var (site, file) in new[] { SessionSite.SimBrief, SessionSite.Vamsys, SessionSite.Vatsim }.Zip(files))
         {
@@ -467,17 +467,16 @@ public sealed class SignInTests
 }
 
 /// <summary>The looks of the plugins beside the core's own scripts, on the made-up pages, in a real window.</summary>
-[Collection(WebView2Tests.Name)]
+[Collection(WebView2Tests.Lists)]
 public sealed class SignInLookTests : IDisposable
 {
-    private readonly TempFolder _folder = new();
+    private readonly TempFolder _folder = new(browser: true);
     private readonly UiThread _ui = new();
 
     public void Dispose()
     {
         _ui.Dispose();
-        try { _folder.Dispose(); }
-        catch (Exception e) when (e is IOException or UnauthorizedAccessException) { }
+        _folder.Dispose();
     }
 
     /// <summary>A list whose rows name their fields themselves, an empty one with a form's route, and a page with neither.</summary>

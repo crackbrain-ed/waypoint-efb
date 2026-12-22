@@ -24,14 +24,14 @@ internal sealed class InventedPc
         get
         {
             var watch = new SteppedWatch();
-            watch.Set(ToolId.ActiveSky, true);
+            watch.Set(ProgramId.ActiveSky, true);
             return new(watch, new NotingStarter(), Clock);
         }
     }
 
     public const string Volanta = @"C:\ExampleApps\Volanta\Volanta.exe";
 
-    public InventedPc() => Programs.Set(ToolId.Msfs2024, false);
+    public InventedPc() => Programs.Set(ProgramId.Msfs2024, false);
 }
 
 public sealed class AppsHostTests
@@ -174,8 +174,9 @@ public sealed class AppsHostTests
         var pc = new InventedPc();
         await using var host = await Host.Start(apps: pc.Parts, starting: pc.Starting);
         Assert.Equal(
-            new[] { "/api/apps/browse", "/api/apps/choices", "/api/apps/notices/{key}", "/api/setup/apps/app", "/api/setup/apps/scan", "/api/setup/flows/swap",
-                "/api/setup/flows/move", "/api/setup/flows/suggested", "/api/setup/window", "/api/setup/fr24", "/api/setup/fr24/remove", "/api/settings/lock-after", "/api/settings/phone", "/api/settings/phone/sign-out", "/api/settings/pin", "/api/settings/pin/remove" }
+            new[] { "/api/plugins/{id}/settings", "/api/apps/browse", "/api/apps/choices", "/api/apps/notices/{key}", "/api/setup/apps/app", "/api/setup/apps/scan", "/api/setup/flows/swap",
+                "/api/setup/flows/move", "/api/setup/flows/suggested", "/api/setup/window", "/api/setup/fr24", "/api/setup/fr24/remove", "/api/settings/lock-after", "/api/settings/phone", "/api/settings/phone/sign-out", "/api/settings/pin", "/api/settings/pin/remove", "/api/pc/open", "/tablet/here",
+                "/api/tablet", "/api/tablet/add", "/api/tablet/remove", "/api/tablet/folder" }
                 .Order().ToList(),
             host.PcOnlyRoutes().Order().ToList());
     }
@@ -490,7 +491,7 @@ public sealed class AppsHostTests
         }
         pc.Pc.End(ExamplePath);
         var watch = new SteppedWatch();
-        foreach (var tool in Tools.Programs) watch.Set(tool, true);
+        foreach (var tool in Support.Programs.All) watch.Set(tool, true);
         await using var host = await Host.Start(folder: folder, apps: pc.Parts, starting: new(watch, new NotingStarter(), pc.Clock));
         for (var i = 0; i < 3; i++) await Turn(host, pc);
         var state = await host.State();
@@ -634,7 +635,7 @@ public sealed class AppsHostTests
         var starter = new NotingStarter();
         var watch = new SteppedWatch();
         // Active Sky runs already, so MSFS is next in the start order.
-        foreach (var tool in Tools.Programs) watch.Set(tool, tool == ToolId.ActiveSky);
+        foreach (var tool in Support.Programs.All) watch.Set(tool, tool == ProgramId.ActiveSky);
         await using var host = await Host.Start(apps: pc.Parts, starting: new StartingParts(watch, starter, clock));
         await host.SetUp();
         await Scan(host);
@@ -647,13 +648,13 @@ public sealed class AppsHostTests
             await host.PollStarting();
             await host.StartsAnswered();
         }
-        for (var i = 0; i < 6 && !starter.Asked.Contains(ToolId.Msfs2024); i++)
+        for (var i = 0; i < 6 && !starter.Asked.Contains(ProgramId.Msfs2024); i++)
         {
             await Starting();
-            if (pc.Pc.Started.Count == 0) Assert.DoesNotContain(ToolId.Msfs2024, starter.Asked);
+            if (pc.Pc.Started.Count == 0) Assert.DoesNotContain(ProgramId.Msfs2024, starter.Asked);
         }
         Assert.Equal([InventedPc.Volanta], pc.Pc.Started);
-        Assert.Contains(ToolId.Msfs2024, starter.Asked);
+        Assert.Contains(ProgramId.Msfs2024, starter.Asked);
     }
 
     [Fact]

@@ -46,7 +46,7 @@ internal sealed class TableRig : IAsyncDisposable
         if (mode == SettingsFile.Locked) _lock = new FileStream(path, FileMode.Open, FileAccess.ReadWrite, FileShare.None);
 
         Store = FlightStore.Open(folder.Db);
-        Setup = new SetupService(settings, new PlanReader(new NoSimBrief()), new FixedProgramDetector(), clock);
+        Setup = new SetupService(settings, new PlanReader(new NoSimBrief()), new FixedProgramDetector(Support.Programs), clock);
         var session = new FlightSession(new FlightRecorder(Store), new StageRules(), new SessionRules(), SimSourceKind.Real, () => Setup.Settings, plugins: BuiltIns());
         Worker = new SessionWorker(session, new TableSource(clock), new SnapshotHub(), null, new WorkerPlans(
             new PlanReader(new NoSimBrief()), new WayPoint.Core.Plugins.FixtureLoopback(folder.Path, () => TimeSpan.Zero), new FixedProgramWatch(), new RecordingUrlOpener(_ => { }), Setup));

@@ -14,4 +14,8 @@
   <ItemGroup>
     <ProjectReference Include="..\WayPoint.Core\WayPoint.Core.csproj" />
   </ItemGroup>
+  <!-- Each aircraft is a data file, built in: none is read from beside the program. -->
+  <ItemGroup>
+    <EmbeddedResource Include="Aircraft\*.json" LogicalName="Aircraft/%(Filename)%(Extension)" />
+  </ItemGroup>
 </Project>

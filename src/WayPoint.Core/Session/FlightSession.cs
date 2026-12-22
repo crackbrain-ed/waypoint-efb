@@ -59,6 +59,7 @@ public sealed partial class FlightSession
     private readonly SessionRules _rules;
     /// <summary>Null where no plugin is known: then nothing fills a role.</summary>
     private readonly Plugins.PluginRegistry? _plugins;
+    private readonly ProgramList _programs;
     private readonly string _source;
     private readonly SimSourceKind _kind;
     private readonly FlightPresence _presence = new();
@@ -83,6 +84,9 @@ public sealed partial class FlightSession
     private int _enginesRead;
     /// <summary>The autopilot master read 1 in this flight: only then does a 0 mean "off". In memory only.</summary>
     private bool _autopilotDriven;
+    private readonly Plugins.AircraftReader _own;
+    /// <summary>What wayPoint knows of the aircraft it has a profile of.</summary>
+    public Plugins.AircraftProfiles AircraftProfiles { get => _own.Profiles; set => _own.Profiles = value; }
     /// <summary>The sim closed or loaded another flight since the flight held was interrupted or ended.</summary>
     private bool _loadedSinceEnd;
     private bool _holdAfterEnd;
@@ -113,8 +117,10 @@ public sealed partial class FlightSession
         Plugins.PluginRegistry? plugins = null)
     {
         _plugins = plugins;
+        _programs = plugins?.Programs ?? ProgramList.SimOnly;
         (_recorder, _stageRules, _rules, _kind, _setup, _log, _reports) = (recorder, stageRules, rules, kind, setup, log, reports);
         _source = kind == SimSourceKind.Real ? "real" : "replay";
+        _own = new(log);
         Restart(_recorder.Store.LoadUnfinished(), heldActive: false);
         TakeUpReport((clock ?? TimeProvider.System).GetUtcNow());
         // The first sample is compared with where the flight was last seen, so another aircraft is not a landing.
@@ -715,6 +721,7 @@ public sealed partial class FlightSession
         (_pause, _lastSampleAt, _sample, _position, _aircraft, _preparedBefore) = (0, null, null, null, null, false);
         _standing = null;
         _autopilotDriven = false;
+        _own.Forget();
         _verticalSpeeds.Clear();
     }
 
@@ -725,6 +732,7 @@ public sealed partial class FlightSession
         _handling?.StopCountdown(Unflown(_flight));
         _enginesRead = 0;
         _autopilotDriven = false;
+        _own.Forget();
         _seenParked = false;
         _preparedBefore = false;
         _aircraft = null;
@@ -873,13 +881,14 @@ public sealed partial class FlightSession
             if (usable && !_pickingUp) PickUp(at, sample);
         }
 
+        _sample = sample = _own.Read(sample);
         if (usable)
         {
-            _aircraft = new(sample.AtcModel, sample.AtcType, sample.AtcId, sample.AtcAirline, sample.AtcFlightNumber);
+            _aircraft = new(AircraftProfiles.Model(sample.AtcModel), sample.AtcType, sample.AtcId, sample.AtcAirline, sample.AtcFlightNumber);
             // In the sim's menu a position means nothing.
             _standing = sample.OnGround == true && !_presence.MainMenu ? (sample.Latitude!.Value, sample.Longitude!.Value) : null;
         }
-        if (sample.AutopilotMaster == true) _autopilotDriven = true;
+        if (ShownAutopilot(sample) == true) _autopilotDriven = true;
         SyncValues();
         if (_flight is { Status: FlightStatus.Open } && Plan is { } flow)
             Apply(flow.Sample(sample, usable && !_presence.MainMenu, at), at);
@@ -918,6 +927,7 @@ public sealed partial class FlightSession
         LeaveReport();
         // A 1 from the flight before says nothing about this one; this sample's own is counted after.
         _autopilotDriven = false;
+        _own.Forget();
         Hold(new StoredFlight
         {
             Id = Guid.NewGuid().ToString(), Status = FlightStatus.Open, Source = _source,
@@ -1400,7 +1410,7 @@ public sealed partial class FlightSession
 
         return new Snapshot(now, _kind,
             new SimView(state, _connected ? _simName : null, since, _lastSampleAt, loaded, _connected && _presence.MainMenu, _simName)
-                { Loading = !_connected && !_simLeft && Known(ToolId.Msfs2024) == true },
+                { Loading = !_connected && !_simLeft && Known(ProgramList.Sim) == true },
             StageOf(state, loaded),
             _flight is null ? null : View(_flight, now),
             Values(state),
@@ -1495,7 +1505,7 @@ public sealed partial class FlightSession
             figures.View(flight), figures.Profile(), flight.Active, StartOf(flight.Start), flight.Id == _doneId)
         {
             Values = ValuesOf(flight),
-            Flow = flight.Start is { } s ? Flow(s.Scenario).Select(Tools.Id).ToList() : [],
+            Flow = flight.Start is { } s ? Flow(s.Scenario) : [],
             CanCancel = CanCancel(StateAt(now)),
             DisconnectsOnNext = ToDisconnect(_link) is not null,
             Report = ReportViewOf(now),
@@ -1548,6 +1558,9 @@ public sealed partial class FlightSession
     /// <summary>Without a flight in the sim there is nothing to carry on with yet.</summary>
     private bool NoSimFlight => !_connected || _sample is null || !_presence.IsUsable(_sample);
 
+    /// <summary>For the page alone, so what the pilot's own file reads counts too.</summary>
+    private static bool? ShownAutopilot(SimSample? s) => s?.PilotsFile.AutopilotMaster == true ? true : s?.AutopilotMaster ?? s?.PilotsFile.AutopilotMaster;
+
     private IReadOnlyDictionary<string, ValueView> Values(SimState state)
     {
         ValueView View(object? value)
@@ -1560,10 +1573,10 @@ public sealed partial class FlightSession
         var s = _sample;
         // Out of range is not read: a replayed or odd value never reaches the page.
         var flaps = SimVariables.Within(SimField.FlapsIndex, s?.FlapsIndex) is { } f ? (int?)f : null;
-        var type = AircraftText.AircraftType(s?.AtcModel).Value;
-        var flapName = FlapNames.Name(type, flaps) is { } name ? View(name)
-            : flaps is not null && !FlapNames.Knows(type) ? Unread("noNames") : View(null);
-        var autopilot = s?.AutopilotMaster switch
+        var names = _own.FlapNames(s);
+        var flapName = names is not null && flaps < names.Count ? View(names[flaps.Value])
+            : flaps is not null && names is null ? Unread("noNames") : View(null);
+        var autopilot = ShownAutopilot(s) switch
         {
             true => View(true),
             false when _autopilotDriven => View(false),

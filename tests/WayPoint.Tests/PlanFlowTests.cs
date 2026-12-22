@@ -15,14 +15,14 @@ public sealed partial class PlanFlowTests
     private const string Id = "0123456789abcdef0123";
     private static readonly string Static = SimBriefAddress.StaticId(Id);
     private static readonly StartInfo Typed = new(Tools.SimBriefOffline, "XEXA", "XEXB", At(0));
-    private static readonly ToolId[] All = [ToolId.SimBrief, ToolId.ActiveSky, ToolId.Msfs2024, ToolId.Gsx, ToolId.Any2Gsx];
+    private static readonly string[] All = [ProgramId.SimBrief, ProgramId.ActiveSky, ProgramId.Msfs2024, ProgramId.Gsx, ProgramId.Any2Gsx];
 
-    private static PlanFlow Flow(params ToolId[] tools) => new(Id, Typed, tools.Length == 0 ? All : tools, plugins: BuiltIns());
+    private static PlanFlow Flow(params string[] tools) => new(Id, Typed, tools.Length == 0 ? All : tools, plugins: BuiltIns());
     private static AskView Ask(PlanFlow flow, string id) => flow.Asks().Single(a => a.Id == id);
     private static SimSample AtStand => Ground();
     private static Answer<LoadingStatus> Status(long ofp) => Answer.Of(new LoadingStatus("Preparation", ofp == 0 ? null : $"{ofp}"));
 
-    private static PlanFlow Picked(params ToolId[] tools)
+    private static PlanFlow Picked(params string[] tools)
     {
         var flow = Flow(tools);
         flow.Read(Plans.Read("matching.json", Static), At(40));
@@ -169,8 +169,8 @@ public sealed partial class PlanFlowTests
         var flow = Picked();
         flow.Sample(AtStand.Own("gsx.boarding", 0).Own("gsx.refuel", 0), true, At(50));
         Assert.Equal("cantTell", flow.Loading()!.Boarding.State);
-        Assert.Equal("absent", Picked(ToolId.Any2Gsx).Loading()!.Boarding.State);
-        Assert.Null(Picked(ToolId.SimBrief).Loading());
+        Assert.Equal("absent", Picked(ProgramId.Any2Gsx).Loading()!.Boarding.State);
+        Assert.Null(Picked(ProgramId.SimBrief).Loading());
     }
 
     [Fact]
@@ -212,7 +212,7 @@ public sealed partial class PlanFlowTests
         var late = Picked();
         Assert.Null(Fuel(late, 6, 5200, 50));
         // Without GSX there is no refuel to prove it.
-        var any2Only = Picked(ToolId.Any2Gsx);
+        var any2Only = Picked(ProgramId.Any2Gsx);
         any2Only.Sample(AtStand.Own("gsx.refuel", 5) with { FuelKg = 3000 }, true, At(50));
         any2Only.Sample(AtStand.Own("gsx.refuel", 5) with { FuelKg = 5000 }, true, At(51));
         Assert.Null(any2Only.Loading()!.FuelNowKg);
@@ -265,6 +265,25 @@ public sealed partial class PlanFlowTests
         flow.Sample(parked.Own("gsx.refuel", 5) with { FuelKg = 3000 }, true, At(60));
         flow.Sample(parked.Own("gsx.refuel", 5) with { FuelKg = 3200 }, true, At(61));
         Assert.Equal(3200, flow.Loading()!.FuelNowKg);
+    }
+
+    /// <summary>K28.4: a brake the pilot's own file says was set and released ends no loading; the built-in's does.</summary>
+    [Theory]
+    [InlineData(true, 4600d)]
+    [InlineData(false, 5000d)]
+    public void The_pilots_own_file_ends_no_loading(bool own, double fuel)
+    {
+        var made = Plugins.AircraftProfileTests.Profile();
+        var profile = own ? made with { Own = "0A" } : made;
+        var reader = new WayPoint.Core.Plugins.AircraftReader(null) { Profiles = new([profile]) };
+        var flow = Picked();
+        void Feed(int t, int brake, double kg) => flow.Sample(reader.Read((AtStand with { AtcModel = "XTWN", AircraftTitle = "Example Twin", FuelKg = kg })
+            .Own("gsx.refuel", 6).Own("gsx.boarding", 6) is var s ? s with { Declared = new Dictionary<string, double>(s.Declared) { [profile.KeyOf("brake")] = brake } } : s), true, At(t));
+        flow.Sample(AtStand.Own("gsx.refuel", 5).Own("gsx.boarding", 5) with { FuelKg = 3000 }, true, At(50));
+        Feed(51, 1, 5000);
+        Feed(52, 0, 5000);
+        Feed(53, 0, 4600);
+        Assert.Equal(fuel, flow.Loading()!.FuelNowKg);
     }
 
     [Fact]

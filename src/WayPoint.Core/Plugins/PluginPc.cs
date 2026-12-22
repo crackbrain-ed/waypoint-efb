@@ -12,24 +12,25 @@ public sealed class PluginPc
     public const int MostBytes = 16 * 1024 * 1024;
 
     private readonly Func<ProgramAccess, bool> _found;
-    private readonly Func<string, bool?> _runs;
+    private readonly Func<PluginManifest, bool?> _runs;
     private readonly Func<PluginManifest, (string Root, string Folder)?> _reads;
 
-    private PluginPc(Func<ProgramAccess, bool> found, Func<string, bool?> runs, Func<PluginManifest, (string, string)?> reads) =>
+    private PluginPc(Func<ProgramAccess, bool> found, Func<PluginManifest, bool?> runs, Func<PluginManifest, (string, string)?> reads) =>
         (_found, _runs, _reads) = (found, runs, reads);
 
     /// <param name="runs">Whether a process of this name runs; null for "can't tell".</param>
     public static PluginPc Local(ProgramFinder finder, Func<string, bool?> runs) =>
-        new(finder.Found, runs, p => p.Program is { } program ? finder.ReadPlace(program) : null);
+        new(finder.Found, p => runs(p.Program!.Process), p => p.Program is { } program ? finder.ReadPlace(program) : null);
 
     /// <summary>Every program is there, and its files are in the folder with the plugin's id. Nothing is asked of this PC.</summary>
-    public static PluginPc Invented(string folder, Func<string, bool?> runs) =>
+    /// <param name="runs">Whether this plugin's program runs; null for "can't tell".</param>
+    public static PluginPc Invented(string folder, Func<PluginManifest, bool?> runs) =>
         new(_ => true, runs, p => p.Program is { Reads.Count: > 0 } ? (folder, Path.Combine(folder, p.Id)) : null);
 
     /// <summary>The service of this type for this plugin alone; null for one that is not from here. Each is an object of its own, so none leads to another.</summary>
     public IHostService? For(PluginManifest plugin, Type service) =>
         service == typeof(IInstallReader) ? new Install(this, plugin.Program)
-        : service == typeof(IOwnProcess) ? new Watch(this, plugin.Program)
+        : service == typeof(IOwnProcess) ? new Watch(this, plugin)
         : service == typeof(IRootedFiles) ? new Files(this, plugin) : null;
 
     private sealed class Install(PluginPc of, ProgramAccess? program) : IInstallReader
@@ -37,10 +38,10 @@ public sealed class PluginPc
         public Answer<bool> Found() => program is null ? Answer.CantTell<bool>("no program declared") : Answer.Of(of._found(program));
     }
 
-    private sealed class Watch(PluginPc of, ProgramAccess? program) : IOwnProcess
+    private sealed class Watch(PluginPc of, PluginManifest plugin) : IOwnProcess
     {
-        public Answer<bool> Running() => program is not null && of._runs(program.Process) is { } runs ? Answer.Of(runs)
-            : Answer.CantTell<bool>(program is null ? "no program declared" : "the processes were not read");
+        public Answer<bool> Running() => plugin.Program is not null && of._runs(plugin) is { } runs ? Answer.Of(runs)
+            : Answer.CantTell<bool>(plugin.Program is null ? "no program declared" : "the processes were not read");
     }
 
     private sealed class Files(PluginPc of, PluginManifest plugin) : IRootedFiles
