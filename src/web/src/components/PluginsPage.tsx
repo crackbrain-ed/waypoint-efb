@@ -142,7 +142,7 @@ export function PluginsPage({ get, sessions, lost, setup, arrival, onArrived, si
             </ul>
             {group === 'aircraft' && !stale && <>
               <div className="wp-flow-foot">
-                <p>Your own profiles are files in one folder.</p>
+                <p>Your own profiles are files in one folder.{onDevice && ' Change this on the PC.'}</p>
                 {!onDevice && <button type="button" className="wp-button wp-button--sm" disabled={own.busy} onClick={() => void press(ownFolder, { key: 'open' })}>Open the folder</button>}
                 <button type="button" className="wp-button wp-button--sm" onClick={() => { setOwn({ busy: false }); void read(); }}>Read again</button>
               </div>

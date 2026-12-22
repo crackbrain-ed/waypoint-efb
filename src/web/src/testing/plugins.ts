@@ -15,7 +15,7 @@ export function ownProfiles(onDevice = false): Plugin[] {
     id, name, group: 'aircraft', icon: 'plane', tint: 'slate', benefit: `Types: ${name.split(' ')[1]}`, state, reason: null, yours: true,
     settings: [
       { key: 'reads', kind: 'info', label: 'Reads', words: "flap names; parking brake from the aircraft's own switch." },
-      { key: 'counts', kind: 'info', label: 'Once switched on', words: 'the flap names count at once, the rest from the next start of the sim.' },
+      { key: 'counts', kind: 'info', label: 'Once switched on', words: 'the flap names count at once, the rest from the next start of the sim. No automatic step goes by it.' },
     ],
     ...(onDevice ? {} : { use: { route: `/api/plugins/${id}/settings`, field: 'value', with: { key: 'use', version } } }),
   });

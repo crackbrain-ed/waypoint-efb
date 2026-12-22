@@ -541,7 +541,7 @@ test('K28: the pilot\'s own profiles are listed with Yours, a switch each and th
   assert.equal(page.text('.wp-flow-foot'), 'Your own profiles are files in one folder.Open the folderRead again');
   await openPlugin(page, 'Example XTWN');
   assert.deepEqual([...rowOf(page, 'Example XTWN').querySelectorAll('.wp-conn__quiet')].map((l) => l.textContent),
-    ['Reads: flap names; parking brake from the aircraft\'s own switch.', 'Once switched on: the flap names count at once, the rest from the next start of the sim.']);
+    ['Reads: flap names; parking brake from the aircraft\'s own switch.', 'Once switched on: the flap names count at once, the rest from the next start of the sim. No automatic step goes by it.']);
 
   const core = presses();
   try {
@@ -592,7 +592,7 @@ test('K28, X26: a phone sees the pilot\'s own profiles without a switch and with
   await openPlugins(page);
   assert.deepEqual(names(page), ['Example XTWN', 'Example XJET', 'broken.json']);
   assert.equal(page.all('.wp-conn-group [role="switch"]').length, 0);
-  assert.equal(page.text('.wp-flow-foot'), 'Your own profiles are files in one folder.Read again');
+  assert.equal(page.text('.wp-flow-foot'), 'Your own profiles are files in one folder. Change this on the PC.Read again');
   page.unmount();
 });
 
