@@ -74,6 +74,11 @@ public sealed class ToolStarting
     private const string SimClosed = "closed", SimNotReady = "notReady", SimFailed = "failed";
 
     private List<Entry> _entries;
+    /// <summary>
+    /// Stored marks of programs that are not known now, as their plugin is missing, each with the id before it. Nothing is done
+    /// with them; they are stored again as they were.
+    /// </summary>
+    private IReadOnlyList<(string? After, StartMark Mark)> _unknown = [];
     private bool _stopped;
     private TimeSpan? _looked, _lookedApps;
 
@@ -145,9 +150,13 @@ public sealed class ToolStarting
     public static ToolStarting Restore(ProgramList programs, string flightId, StartRun run, DateTimeOffset now, bool carryOn = true)
     {
         List<Entry> entries = [];
+        List<(string?, StartMark Mark)> unknown = [];
+        string? before = null;
         foreach (var mark in run.Tools)
         {
             var tool = programs.Has(mark.Tool) ? mark.Tool : null;
+            if (tool is null && mark.Name is null) unknown.Add((before, mark));
+            before = mark.Tool;
             if (tool is not null ? !programs.Startable.Contains(tool) : mark.Name is null) continue;
             var known = mark.State is Waiting or StartingNow or Running or WasRunning or WithSim or DidntStart or CantTell or Left;
             entries.Add(new()
@@ -157,9 +166,10 @@ public sealed class ToolStarting
                 RaisedAt = mark.RaisedAt, ClosedAt = mark.ClosedAt, ClosedHow = mark.ClosedHow, Fact = mark.Fact,
             });
         }
-        var restored = new ToolStarting(flightId, entries);
+        var restored = new ToolStarting(flightId, entries) { _unknown = unknown };
         var untouched = entries.Count > 0 && entries.All(e => e.TriedAt is null && e.ClosedHow is null
-            && (e.State == Waiting || e is { State: Left, Why: "off" or "unticked" or "noFile" }));
+            && (e.State == Waiting || e is { State: Left, Why: "off" or "unticked" or "noFile" }))
+            && unknown.All(u => u.Mark is { TriedAt: null, ClosedHow: null });
         if (carryOn && (run.Held || untouched))
         {
             restored.Held = true;
@@ -402,6 +412,7 @@ public sealed class ToolStarting
             }
             return copy;
         }).ToList());
+        next._unknown = _unknown;
         // Its time counts from the press, also when this run does not start MSFS itself.
         next.PressedAt = now;
         (next._simFrom, next._simSeen) = (elapsed, next.Sim is { Ran: true });
@@ -606,8 +617,18 @@ public sealed class ToolStarting
         };
     }
 
-    public StartRun Save() => new(_entries.Select(e =>
-        new StartMark(e.Id, e.State, e.Why, e.TriedAt, e.RaisedAt, e.ClosedAt, e.ClosedHow, e.Fact, e.Tool is null ? e.Name : null, e.AfterSim, e.HasOptions)).ToList(), Held);
+    public StartRun Save()
+    {
+        var marks = _entries.Select(e =>
+            new StartMark(e.Id, e.State, e.Why, e.TriedAt, e.RaisedAt, e.ClosedAt, e.ClosedHow, e.Fact, e.Tool is null ? e.Name : null, e.AfterSim, e.HasOptions)).ToList();
+        foreach (var (after, mark) in _unknown)
+        {
+            if (marks.Any(m => m.Tool == mark.Tool)) continue;
+            var at = marks.FindIndex(m => m.Tool == after);
+            marks.Insert(after is null ? 0 : at < 0 ? marks.Count : at + 1, mark);
+        }
+        return new(marks, Held);
+    }
 
     private static string Reason(Entry e) => e.State == CantTell || (e.ClosedHow is not null && e.Why is null)
         ? "wayPoint can't tell if it is running, so it started nothing."

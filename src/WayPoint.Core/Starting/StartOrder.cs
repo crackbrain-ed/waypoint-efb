@@ -46,9 +46,24 @@ public sealed class StartOrder(ProgramList programs)
     /// <summary>The order as it stands: the pilot's, with what it doesn't name yet at the end of its suggested side.</summary>
     public IReadOnlyList<string> Of(SetupSettings s)
     {
+        var unknown = Unknown(s);
+        return Whole(s).Where(id => !unknown.Contains(id)).ToList();
+    }
+
+    /// <summary>
+    /// What the pilot's order names and nothing here has: the program of a plugin that is missing today. It is neither shown nor
+    /// started, but the order is saved with it, so it stands where it stood once the plugin is back.
+    /// </summary>
+    private HashSet<string> Unknown(SetupSettings s) =>
+        (s.StartOrder ?? []).Where(id => !programs.Has(id) && s.Apps?.Any(a => a.Id == id) != true).ToHashSet();
+
+    /// <summary>The order to save: <see cref="Of"/>, and what is unknown at its place.</summary>
+    private List<string> Whole(SetupSettings s)
+    {
         var suggested = Suggested(s);
-        if (s.StartOrder is not { } own || !own.Contains(Sim)) return suggested;
-        var order = own.Distinct().Where(suggested.Contains).ToList();
+        if (s.StartOrder is not { } own || !own.Contains(Sim)) return suggested.ToList();
+        var unknown = Unknown(s);
+        var order = own.Distinct().Where(id => suggested.Contains(id) || unknown.Contains(id)).ToList();
         var sim = suggested.ToList().IndexOf(Sim);
         for (var i = 0; i < suggested.Count; i++)
         {
@@ -96,14 +111,14 @@ public sealed class StartOrder(ProgramList programs)
         var at = shown.IndexOf(id);
         var next = up ? at - 1 : at + 1;
         if (id == Sim || at < 0 || next < 0 || next >= shown.Count) return null;
-        return s with { StartOrder = Moved(Of(s), id, shown[next], up) };
+        return s with { StartOrder = Moved(Whole(s), id, shown[next], up) };
     }
 
     /// <summary>Puts an app at the end of one side of MSFS; where it is there already, nothing changes.</summary>
     public SetupSettings ToSide(SetupSettings s, string id, bool after)
     {
         if (After(s, id) == after) return s;
-        var order = Of(s).Where(x => x != id).ToList();
+        var order = Whole(s).Where(x => x != id).ToList();
         if (after) order.Add(id);
         else order.Insert(order.IndexOf(Sim), id);
         return s with { StartOrder = order };

@@ -108,6 +108,35 @@ public sealed class StartOrderTests
         Assert.Equal("activeSky volanta rex-atmos msfs2024 vpilot pegasus", Order(read));
     }
 
+    /// <summary>The programs while the plugin of vPilot is missing.</summary>
+    private static ProgramList WithoutVPilot { get; } =
+        new(Support.Programs.All.Where(id => id is not (ProgramList.Sim or ProgramId.VPilot)).Select(id => Support.Programs.Find(id)!));
+
+    [Fact]
+    public void A_program_whose_plugin_is_missing_keeps_its_place_over_a_move_and_a_save()
+    {
+        using var folder = new TempFolder();
+        var s = With(App("volanta")) with { StartOrder = ["vpilot", "activeSky", "volanta", "msfs2024", "pegasus"] };
+        var less = WithoutVPilot.Order;
+        // Not shown and not started, and the rows move as if it were not there.
+        Assert.Equal("activeSky volanta msfs2024 pegasus", string.Join(" ", less.Of(s)));
+        Assert.DoesNotContain(less.For(s, _ => true), e => e.Id == "vpilot");
+        Assert.DoesNotContain(less.Shown(s, Tools.VamsysVatsim), e => e.Id == "vpilot");
+        s = less.Move(s, Tools.VamsysVatsim, "volanta", up: true)!;
+        s = less.ToSide(s, "activeSky", after: true);
+        Assert.True(new JsonSettingsStore(folder.Path, _ => { }).Save(s));
+
+        var read = new JsonSettingsStore(folder.Path, _ => { }).Load()!.WithDefaults(Support.Programs);
+        Assert.Equal("vpilot volanta msfs2024 pegasus activeSky", Order(read));
+    }
+
+    [Fact]
+    public void An_app_that_starts_with_wayPoint_is_no_missing_program()
+    {
+        var s = With(App("volanta", AppMoment.WithWayPoint), App("x-own")) with { StartOrder = ["volanta", "x-own", "activeSky", "msfs2024", "vpilot", "pegasus"] };
+        Assert.Equal(["activeSky", "x-own", "msfs2024", "vpilot", "pegasus"], StartOrder.Move(s, Tools.VamsysVatsim, "activeSky", up: true)!.StartOrder);
+    }
+
     [Fact]
     public void An_order_without_MSFS_in_it_is_not_an_order() =>
         Assert.Equal("activeSky msfs2024 vpilot pegasus", Order(SetupSettings.Empty with { StartOrder = ["pegasus", "activeSky"] }));

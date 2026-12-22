@@ -17,6 +17,44 @@ public class ToolStartingTests
 
     private static Func<string, string?> By(Func<string, string?> refusal) => id => Support.Programs.Has(id) ? refusal(id) : null;
 
+    /// <summary>The programs while the plugin of vPilot is missing.</summary>
+    private static readonly ProgramList Less =
+        new(Support.Programs.All.Where(id => id is not (Msfs or Pilot)).Select(id => Support.Programs.Find(id)!));
+
+    [Fact]
+    public void A_stored_run_keeps_the_mark_of_a_program_whose_plugin_is_missing()
+    {
+        var w = new World();
+        w.Until(5);
+        var stored = w.Run.Save();
+        Assert.Equal([Sky, Msfs, Pilot, Pega], stored.Tools.Select(t => t.Tool));
+
+        var less = ToolStarting.Restore(Less, "flight", stored, T0.AddSeconds(10));
+        Assert.Null(less.StateOf(Pilot));
+        Assert.DoesNotContain(less.View().Tools, t => t.Id == Pilot);
+        var kept = less.Save();
+        Assert.Equal([Sky, Msfs, Pilot, Pega], kept.Tools.Select(t => t.Tool));
+        Assert.Equal(stored.Tools[2], kept.Tools[2]);
+        // What it had started is looked for first; it does not run.
+        less.Step(new Dictionary<string, bool?> { [Sky] = false, [Msfs] = false, [Pega] = false }, _ => null, NoneBusy, false, TimeSpan.FromSeconds(12), T0.AddSeconds(12));
+        // "Start the rest" makes a run of its own: the mark goes along.
+        var rest = less.Rest(All.Where(e => e.Id != Pilot).ToList(), _ => null, TimeSpan.FromSeconds(20), T0.AddSeconds(20));
+        Assert.Equal(stored.Tools[2], rest!.Save().Tools[2]);
+
+        var back = ToolStarting.Restore(Support.Programs, "flight", kept, T0.AddSeconds(30));
+        Assert.Equal("left", back.StateOf(Pilot));
+    }
+
+    /// <summary>What was tried counts, also while its plugin is missing: the run does not begin again by itself.</summary>
+    [Fact]
+    public void A_run_that_had_started_only_the_missing_program_stays_stopped()
+    {
+        WayPoint.Core.Recording.StartMark Mark(string id, string state, DateTimeOffset? tried) => new(id, state, null, tried, T0, null, null, null, AfterSim: true);
+        var run = new WayPoint.Core.Recording.StartRun([Mark(Pilot, "running", T0), Mark(Pega, "waiting", null)]);
+        Assert.False(ToolStarting.Restore(Less, "flight", run, T0).Held);
+        Assert.True(ToolStarting.Restore(Less, "flight", run with { Tools = [Mark(Pilot, "waiting", null), Mark(Pega, "waiting", null)] }, T0).Held);
+    }
+
     /// <summary>One run and a world that answers its looks.</summary>
     private sealed class World
     {
