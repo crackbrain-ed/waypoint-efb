@@ -251,8 +251,10 @@ public sealed record RealRow(string Provider, string Kind, string Body, string? 
 
 /// <summary>
 /// What the real-world lookup of a flight came to. Only derived values: number, type, day, route and the comparison
-/// words. Times of day, registrations, runways, ids and positions stay in the raw rows and go with them.
+/// words. Times of day, registrations, runways, ids and positions stay in the raw rows and go with them. Flightradar24's
+/// number, type and day are cleared 30 days after <paramref name="LookedAt"/> (<see cref="RealAnswers"/>).
 /// </summary>
+/// <param name="LookedAt">When the answer was received; when it was asked for, if there was none.</param>
 /// <param name="Source">fr24 or adsblol.</param>
 /// <param name="Outcome">found, route, none or cantTell.</param>
 /// <param name="Why">ceiling, badKey, noCredits, rateLimited, dailyLimit, unreachable, badAnswer, noKey, noCallsign, settingsUnread,

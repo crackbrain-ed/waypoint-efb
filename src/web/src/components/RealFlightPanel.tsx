@@ -1,15 +1,16 @@
 import { compareButton, summaryFacts } from '../realFlight.ts';
 import type { RealDebrief } from '../state.ts';
-import { known, NOT_IN_DATA } from '../twin.ts';
+import { cleared, known, NOT_IN_DATA, NOT_KEPT } from '../twin.ts';
 import { Dash } from './Dash.tsx';
 import { DistanceProfile } from './DistanceProfile.tsx';
 import { Icon } from './Icon.tsx';
 
 /** The real flight of the booked route: its summary while it is kept, the cost of the comparison, and what it says. */
 export function RealFlightPanel({ real, busy, onCompare }: { real: RealDebrief; busy: boolean; onCompare: () => void }) {
-  const button = compareButton(real);
+  const gone = cleared(real);
+  const button = gone ? null : compareButton(real);
   const facts = summaryFacts(real.summary);
-  const who = known([['number', real.number], ['type', real.type]]);
+  const who = gone ? NOT_KEPT : known([['number', real.number], ['type', real.type]]);
   return (
     <section className="wp-panel" aria-labelledby="real-title">
       <header className="wp-panel__head">

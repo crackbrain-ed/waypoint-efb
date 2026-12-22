@@ -31,6 +31,12 @@ const timeWords = (at: string) => {
 
 export const NOT_IN_DATA = "not in the real flight's data";
 
+export const NOT_KEPT = "The real flight's details are no longer kept.";
+
+/** Flightradar24's answer was cleared after its 30 days (RealAnswers.cs): a flight it found always had a day. */
+export const cleared = (real: { source: string; outcome: string; number?: string | null; type?: string | null; day?: string | null }) =>
+  real.source === 'fr24' && real.outcome === 'found' && !real.number && !real.type && !real.day;
+
 /** The parts that are known, then the names of those the real flight's data does not give. */
 export function known(parts: [name: string, value: string | null | undefined][]): string {
   const missing = parts.filter(([, value]) => !value).map(([name]) => name);
@@ -51,6 +57,7 @@ export function twinLine(twin: Twin | undefined | null): TwinLine | null {
   const whole = !!(twin.number && twin.type && twin.offAt);
   switch (twin.outcome) {
     case 'found': {
+      if (cleared(twin)) return { words: NOT_KEPT, attribution, whole: true };
       // "today" for an earlier day would be a guess: the date is said instead.
       const when = twin.day && twin.plannedDay && twin.day !== twin.plannedDay ? dayWords(twin.day) : 'today';
       return { words: `Real flight ${when}: ${seen}`, attribution, whole };
