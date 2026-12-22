@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { asksAgain, askPlace, awayPlace } from './askPlace.ts';
 import { flightBand, gateRows } from './flightBand.ts';
-import { atcBox, openLeg, runwayDeg, runwayOf, services } from './openLeg.ts';
+import { atcBox, flapsText, machText, openLeg, runwayDeg, runwayOf, services } from './openLeg.ts';
 import type { AskId, AwayView, Snapshot, WeatherReport } from './state.ts';
 import { load, names, planNames, twinNames, vamsysNames, vatsimNames, type Name } from './testing/snapshots.ts';
 import { codeWords, noseWords, roughly, weatherCard } from './weatherWords.ts';
@@ -231,4 +231,100 @@ test("off the network the plan's runway stands in its place, as the plan's", () 
   s.flight!.plan!.originRunway = '16';
   const runway = tile(s, 'runway')!;
   assert.deepEqual([runway.value![0].text, runway.state, runway.flag], ['16', 'plan', 'plan']);
+});
+
+/** The snapshot with these readings in place of its own; null is one the aircraft doesn't tell, with its reason. */
+const reads = (name: Name, given: Record<string, number | string | boolean | null>, reason = 'notReported'): Snapshot => {
+  const s = load(name);
+  for (const [key, value] of Object.entries(given)) {
+    s.values[key] = { value, state: value === null ? 'unavailable' : 'ok', at: s.sim.lastSampleAt, reason: value === null ? reason : null };
+  }
+  return s;
+};
+
+test('V8.1: the flap lever stands from taxi out to taxi in, in the climb until it is up, and never in the cruise', () => {
+  const at = (name: Name, flaps: number | null) => shown(reads(name, { flaps, flapName: null, flapPositions: 5 }), 'flaps');
+  for (const name of ['vatsim-taxi-out', 'vatsim-descent', 'vatsim-approach', 'vatsim-taxi-in'] as Name[]) {
+    assert.deepEqual([at(name, 0), at(name, 2)], ['Up', 'Position 2 of 5'], name);
+  }
+  assert.equal(at('vatsim-climb', 2), 'Position 2 of 5');
+  assert.equal(tile(reads('vatsim-climb', { flaps: 0 }), 'flaps'), undefined, 'up: the climb has nothing more to say of it');
+  for (const name of ['vatsim-cruise', 'vatsim-ready', 'plan-on-stand'] as Name[]) assert.equal(tile(reads(name, { flaps: 2 }), 'flaps'), undefined, name);
+});
+
+test('V8.1: the name of the lever comes from the core, and one that can\'t be read says so, in the climb too', () => {
+  assert.equal(shown(reads('vatsim-approach', { flaps: 2, flapName: '1+F', flapPositions: 5 }), 'flaps'), '1+F');
+  // An A320's table calls the first position "0": the page says Up.
+  assert.equal(shown(reads('vatsim-approach', { flaps: 0, flapName: '0', flapPositions: 5 }), 'flaps'), 'Up');
+  for (const name of ['vatsim-taxi-out', 'vatsim-climb', 'vatsim-descent', 'vatsim-approach', 'vatsim-taxi-in'] as Name[]) {
+    const none = tile(reads(name, { flaps: null, flapName: null }), 'flaps')!;
+    assert.deepEqual([none.value, none.state, none.flag, none.plan], [null, 'unknown', 'Not known', "The aircraft doesn't report it."], name);
+  }
+});
+
+test('V8.1: a count of positions that is missing or too small is left out, and a broken lever has no place', () => {
+  assert.equal(flapsText(3, null, null), 'Position 3');
+  assert.equal(flapsText(3, null, 2), 'Position 3');
+  assert.equal(flapsText(3, '', 5), 'Position 3 of 5');
+  for (const odd of [-1, 1.5, Number.NaN, Infinity, '2', true, null, undefined]) assert.equal(flapsText(odd, '1+F', 5), null, String(odd));
+});
+
+test('V8, risk 1: an autopilot the aircraft has not shown is "not reported", never "Off"', () => {
+  for (const name of ['vatsim-climb', 'vatsim-cruise', 'vatsim-descent', 'vatsim-approach'] as Name[]) {
+    for (const reason of ['notDriven', 'notReported']) {
+      const none = tile(reads(name, { autopilot: null }, reason), 'autopilot')!;
+      assert.deepEqual([none.value, none.state, none.flag, none.plan], [null, 'unknown', 'Not known', "This aircraft doesn't report its autopilot."], `${name} ${reason}`);
+    }
+    assert.equal(shown(reads(name, { autopilot: true }), 'autopilot'), 'On', name);
+    assert.equal(shown(reads(name, { autopilot: false }), 'autopilot'), 'Off', name);
+    // Only what the core gives as on or off is a word: a bare 0 is not.
+    assert.equal(tile(reads(name, { autopilot: 0 }), 'autopilot')!.value, null, name);
+    const without = load(name);
+    delete without.values.autopilot;
+    assert.equal(tile(without, 'autopilot')!.value, null, name);
+  }
+  for (const name of ['vatsim-taxi-out', 'vatsim-taxi-in', 'plan-on-stand'] as Name[]) assert.equal(tile(reads(name, { autopilot: true }), 'autopilot'), undefined, name);
+});
+
+test('V8.3: Mach stands with the airspeed in climb, cruise and descent from FL250 up, once', () => {
+  const at = (name: Name, pressureAltitude: number | null, mach: number | null = 0.78) => openLeg(reads(name, { pressureAltitude, mach, indicatedSpeed: 280 }), false).instrument!;
+  for (const name of ['vatsim-climb', 'vatsim-cruise', 'vatsim-descent'] as Name[]) {
+    const high = at(name, 25000);
+    assert.equal(high.mach, 'M .78', name);
+    assert.match(high.label, /^Indicated airspeed 280 knots, Mach 0\.78\. /, name);
+    // By the level as the page shows it: a cruise at FL250 a few feet low keeps it.
+    assert.deepEqual([at(name, 24960).mach, at(name, 24900).mach, at(name, null).mach], ['M .78', null, null], name);
+    assert.match(at(name, 24900).label, /^Indicated airspeed 280 knots\. /, name);
+    // Not read: the airspeed alone.
+    assert.deepEqual([at(name, 36000, null).mach, at(name, 36000, null).ias], [null, 280], name);
+  }
+  assert.equal(at('vatsim-approach', 30000).mach, null);
+});
+
+test('V8, risk 3: what is no Mach number is not drawn', () => {
+  for (const odd of [null, undefined, -0.5, 0, 0.004, 3.5, Number.NaN, Infinity, '0.78', true]) assert.equal(machText(odd), null, String(odd));
+  assert.deepEqual([machText(0.784), machText(0.8), machText(1.02), machText(0.997)], ['M .78', 'M .80', 'M 1.02', 'M 1.00']);
+});
+
+test('V8.4: old flaps and autopilot look old, and the Mach number goes with the airspeed', () => {
+  const s = reads('vatsim-descent', { flaps: 2, flapName: '1+F', autopilot: true, pressureAltitude: 30000, mach: 0.78 });
+  for (const key of ['flaps', 'autopilot']) {
+    const old = tile(s, key, true)!;
+    assert.deepEqual([old.state, old.flag, old.measure.stale], ['stale', 'Stale', true], key);
+    assert.match(old.measure.age!, /^Stale: last read/, key);
+  }
+  const { ias, mach, label } = openLeg(s, true).instrument!;
+  assert.deepEqual([ias, mach], [null, null]);
+  assert.doesNotMatch(label, /Mach|airspeed/);
+});
+
+test('V8, risk 4: the lever and the autopilot each name the sim and how they are read', () => {
+  const s = reads('vatsim-approach', { flaps: 2, flapName: '1+F', autopilot: true });
+  const [flaps, autopilot] = [tile(s, 'flaps')!.measure, tile(s, 'autopilot')!.measure];
+  assert.deepEqual([flaps.source, autopilot.source], ['MSFS', 'MSFS']);
+  assert.ok(flaps.age && autopilot.age);
+  assert.match(flaps.method, /flap lever, read from the sim/);
+  assert.match(autopilot.method, /sim's autopilot switch\. Off is said only once it was on/);
+  const none = reads('vatsim-approach', { flaps: null, autopilot: null });
+  for (const key of ['flaps', 'autopilot']) assert.deepEqual([tile(none, key)!.measure.source, tile(none, key)!.measure.age], ['None', 'no reading'], key);
 });
