@@ -1536,7 +1536,7 @@
          __order .wp-icon-tile __text(__head(__name __state .wp-button?) __note __left?) __control(.wp-switch | .wp-button) __move?
      The line of an app or a program opens in place, one at a time: button.wp-flow-step__toggle ("Change" or "Details")
      beside the name, and under the words
-         .wp-flow-step__panel(.wp-conn__edit-row .wp-field? .wp-flow-step__about(p .wp-button?))
+         .wp-flow-step__panel(.wp-conn__edit-row .wp-field? .wp-flow-step__about(p .wp-button*))
      __left says why an app stayed open. The two main switches stand at the foot of the flow: .wp-flow-mains > .wp-list-row x 2. */
   .wp-flows { min-width: 0; }
   .wp-flow-steps--lines, .wp-flow-mains { --flow-text-w: var(--p-size-640); --flow-control-w: var(--p-size-88); }
