@@ -595,9 +595,8 @@ button.ol-chip--step { cursor: pointer; }
   .ol-page[data-ask] { padding-bottom: 0; }
 }
 
-/* a fifth and a sixth value (the flap lever, the autopilot; 1.0.12) are a third row of the open leg: at the PC's width,
-   where the legs have a fixed height, they get the room; a sentence of two rows under one of them fits */
-.ol-band:has(.ol-values__grid > :nth-child(5)) { --ol-legs: calc(var(--space-12) * 8.75); }
-@container olpage (max-width: 1119px) {
-  .ol-band:has(.ol-values__grid > :nth-child(5)) { --ol-legs: calc(var(--space-12) * 7.25); }
+/* a fifth and a sixth value (the flap lever, the autopilot; 1.0.12) are a third row of the open leg: at the PC's width the
+   legs, else of one height, get the room and grow where a value needs a second row of words */
+@container olpage (min-width: 1120px) {
+  .ol-legs:has(.ol-values__grid > :nth-child(5)) { height: auto; min-height: calc(var(--space-12) * 9); }
 }
