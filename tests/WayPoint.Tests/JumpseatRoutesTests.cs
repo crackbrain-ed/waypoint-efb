@@ -14,7 +14,7 @@ public sealed class JumpseatRoutesTests
     private const string Busy = "wayPoint is jumpseating in vAMSYS. It takes about a minute.";
 
     /// <summary>The airline's pages as both readers see them: the list departs from where vAMSYS has the pilot, the box is open.</summary>
-    private sealed class Airline : IAsyncDisposable
+    internal sealed class Airline : IAsyncDisposable
     {
         public Host Host = null!;
         public readonly ScriptedPages Pages = new();

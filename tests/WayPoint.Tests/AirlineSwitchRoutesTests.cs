@@ -293,6 +293,30 @@ public sealed class AirlineSwitchRoutesTests
             Assert.False(pages.Window.Closed);
         }
 
+        /// <summary>The switch has no question before its press, so it has to be over by the answer.</summary>
+        [Theory]
+        [InlineData("airline/window")]
+        [InlineData("airline")]
+        [InlineData("airline/skip")]
+        public async Task A_switch_is_over_before_the_setting_that_ends_it_answers(string step)
+        {
+            var (host, pages) = await Read(new ManualClock());
+            await using var _ = host;
+            Assert.Equal(HttpStatusCode.Accepted, (await Switch(host)).Item1);
+            var window = pages.Window;
+            Assert.True(host.Lists.Switching);
+            await WindowPressTakenBackTests.Saved(host, step, version => step switch
+            {
+                "airline/window" => new { on = false, version },
+                "airline" => new { value = "other.example", version },
+                _ => new { version },
+            }, () =>
+            {
+                Assert.Equal((false, true), (host.Lists.Switching, window.Closed));
+                return Task.CompletedTask;
+            });
+        }
+
         [Fact]
         public async Task A_switch_never_cuts_short_a_reading_whose_window_the_pilot_looks_at()
         {

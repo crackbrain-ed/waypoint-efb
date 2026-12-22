@@ -57,7 +57,7 @@ public sealed class FilingWindowHostTests
         }
     }
 
-    private sealed class Run : IAsyncDisposable
+    internal sealed class Run : IAsyncDisposable
     {
         public required Host Host;
         public required ScriptedPages Pages;

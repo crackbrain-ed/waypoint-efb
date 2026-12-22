@@ -656,13 +656,14 @@ public static class WebServer
         }
         // The switch turned on is looked into at once; the answer does not wait for it. Not from the service's Changed:
         // a settings file read late fires that too.
-        IResult Switched(SetupResult result, bool on, SessionSite site)
+        // Turned off, it is answered once what it takes back has ended.
+        async Task<IResult> Switched(SetupResult result, bool on, SessionSite site)
         {
             if (result == SetupResult.Ok && on) worker.CheckSessions(site);
-            return Told(result);
+            return await Applied(result);
         }
 
-        // For the settings that can take back a press in Pegasus: answered once it is ended.
+        // For the settings that can take back a press, in Pegasus or in one of wayPoint's windows: answered once it is ended.
         async Task<IResult> Applied(SetupResult result)
         {
             if (result == SetupResult.Ok) await worker.SettingAppliedAsync();
@@ -704,17 +705,19 @@ public static class WebServer
             return Told(await setup.SimBriefAsync(value, body.Version, reason, CancellationToken.None));
         });
         app.MapPost("/api/setup/simbrief/skip", async (HttpRequest request) =>
-            Told(await setup.SkipSimBriefAsync((await Body<SkipBody>(request))?.Version)));
+            await Applied(await setup.SkipSimBriefAsync((await Body<SkipBody>(request))?.Version)));
         app.MapPost("/api/setup/simbrief/make", async (HttpRequest request) =>
-            await Body<WindowBody>(request) is { On: { } on } body ? Told(await setup.MakePlanAsync(on, body.Version)) : BadRequest());
+            await Body<WindowBody>(request) is { On: { } on } body ? await Applied(await setup.MakePlanAsync(on, body.Version)) : BadRequest());
         app.MapPost("/api/setup/simbrief/browser", async (HttpRequest request) =>
-            await Body<WindowBody>(request) is { On: { } on } body ? Told(await setup.SimBriefInBrowserAsync(on, body.Version)) : BadRequest());
+            await Body<WindowBody>(request) is { On: { } on } body ? await Applied(await setup.SimBriefInBrowserAsync(on, body.Version)) : BadRequest());
         // The imported history belongs to an ID: its service asks what becomes of it before the ID changes.
         async Task<IResult> VatsimId(string? typed, string? shown, string? choice)
         {
             if (history is null)
-                return Told(typed is null ? await setup.SkipVatsimAsync(shown) : await setup.VatsimAsync(typed, shown));
+                return await Applied(typed is null ? await setup.SkipVatsimAsync(shown) : await setup.VatsimAsync(typed, shown));
             var (result, saved) = await history.ChangeIdAsync(typed, shown, choice);
+            // Also when the history could not be removed: the ID is saved by then.
+            if (saved == SetupResult.Ok) await worker.SettingAppliedAsync();
             return result == HistoryResult.Ok ? Told(saved) : HistoryRefusal(result);
         }
         app.MapPost("/api/setup/vatsim", async (HttpRequest request) =>
@@ -727,7 +730,7 @@ public static class WebServer
         });
         app.MapPost("/api/setup/vatsim/window", async (HttpRequest request) =>
             await Body<WindowBody>(request) is { On: { } on } body
-                ? Switched(await setup.FileForMeAsync(on, body.Version), on, SessionSite.Vatsim)
+                ? await Switched(await setup.FileForMeAsync(on, body.Version), on, SessionSite.Vatsim)
                 : Failure(400, "bad-request", "wayPoint didn't understand that. Nothing was changed."));
         app.MapPost("/api/setup/vpilot/connect", async (HttpRequest request) =>
             await Body<WindowBody>(request) is { On: { } on } body
@@ -735,12 +738,12 @@ public static class WebServer
                 : Failure(400, "bad-request", "wayPoint didn't understand that. Nothing was changed."));
         app.MapPost("/api/setup/airline", async (HttpRequest request) =>
             await Body<VatsimBody>(request) is { Value: { } value } body
-                ? Told(await setup.AirlineAsync(value, body.Version)) : Told(SetupResult.BadAirlineSite));
+                ? await Applied(await setup.AirlineAsync(value, body.Version)) : Told(SetupResult.BadAirlineSite));
         app.MapPost("/api/setup/airline/skip", async (HttpRequest request) =>
-            Told(await setup.SkipAirlineAsync((await Body<SkipBody>(request))?.Version)));
+            await Applied(await setup.SkipAirlineAsync((await Body<SkipBody>(request))?.Version)));
         app.MapPost("/api/setup/airline/window", async (HttpRequest request) =>
             await Body<WindowBody>(request) is { On: { } on } body
-                ? Switched(await setup.BookForMeAsync(on, body.Version), false, SessionSite.Vamsys)
+                ? await Switched(await setup.BookForMeAsync(on, body.Version), false, SessionSite.Vamsys)
                 : Failure(400, "bad-request", "wayPoint didn't understand that. Nothing was changed."));
         app.MapPost("/api/setup/done", async (HttpRequest request) =>
             await Body<DoneBody>(request) is { Later: { } later } body

@@ -535,8 +535,17 @@ public sealed partial class SessionWorker : IAsyncDisposable, ISessionCommands
     /// <summary>What the flight no longer wants is taken back. It may run more than once in one work item.</summary>
     private void EndUnwanted()
     {
+        // Each one also when another fails.
         try { EndAttempts(); }
-        finally { EndPresses(); }
+        finally
+        {
+            try { EndPresses(); }
+            finally
+            {
+                try { EndWindows(); }
+                finally { EndFiling(); }
+            }
+        }
     }
 
     /// <summary>The real-world service, set before Start: the lookups and fetches the session asks for run there.</summary>
