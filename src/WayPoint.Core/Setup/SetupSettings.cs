@@ -38,8 +38,12 @@ public sealed record SetupSettings(
     IReadOnlyList<string>? StartOrder = null,
     bool SimBriefInBrowser = false,
     bool KeepAwake = true, bool ChartsButton = true, bool BriefFigures = false,
-    bool BackUp = true)
+    bool BackUp = true,
+    bool? SimTablet = null, string? CommunityFolder = null)
 {
+    // SimTablet: wayPoint in the sim's tablet. Null until the pilot's first press, and again once a Remove is done; false while one waits.
+    // CommunityFolder: chosen by the pilot where the sim's own settings name none.
+
     /// <summary>SimBrief's page opens in wayPoint's own window, unless the pilot chose their browser.</summary>
     [System.Text.Json.Serialization.JsonIgnore]
     public bool SimBriefInWindow => !SimBriefInBrowser;

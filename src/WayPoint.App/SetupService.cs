@@ -421,6 +421,11 @@ public sealed class SetupService
     /// <summary>A copy of the flight file after every completed flight.</summary>
     public Task<SetupResult> BackUpAsync(bool on) => FromCore(s => s with { BackUp = on });
 
+    /// <summary>The pilot's press on the card "In the sim's tablet"; null once a Remove is done.</summary>
+    internal Task<SetupResult> SimTabletAsync(bool? on) => FromCore(s => s with { SimTablet = on });
+    /// <summary>From Windows' folder window only, never from a page.</summary>
+    internal Task<SetupResult> CommunityFolderAsync(string folder) => FromCore(s => s with { CommunityFolder = folder });
+
     /// <summary>The briefing as lines or as figures, for every device and every later flight.</summary>
     public Task<SetupResult> BriefingAsync(bool figures, string? shown) => FromPage(shown, s => s with { BriefFigures = figures });
     public Task<SetupResult> ChartsButtonAsync(bool on, string? shown) => FromPage(shown, s => s with { ChartsButton = on });
