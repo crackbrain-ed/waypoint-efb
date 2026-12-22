@@ -42,7 +42,7 @@ internal static class PluginRoutes
                 OwnAnswer.TooMuch => WebServer.Refused(409, "too-many-variables", "Your profiles together ask for more values than wayPoint reads from the sim. Nothing was switched."),
                 _ => WebServer.Refused(503, "settings-unavailable", "wayPoint can't save your setup. Nothing was changed."),
             };
-        }), "Your own aircraft profiles are changed on the PC.");
+        }).WithMetadata(new OpensWindow()), "Your own aircraft profiles are changed on the PC.");
     }
 
     private static IResult BadRequest() => WebServer.Refused(400, "bad-request", "wayPoint didn't understand that. Nothing was changed.");

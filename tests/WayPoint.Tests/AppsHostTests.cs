@@ -175,7 +175,8 @@ public sealed class AppsHostTests
         await using var host = await Host.Start(apps: pc.Parts, starting: pc.Starting);
         Assert.Equal(
             new[] { "/api/plugins/{id}/settings", "/api/apps/browse", "/api/apps/choices", "/api/apps/notices/{key}", "/api/setup/apps/app", "/api/setup/apps/scan", "/api/setup/flows/swap",
-                "/api/setup/flows/move", "/api/setup/flows/suggested", "/api/setup/window", "/api/setup/fr24", "/api/setup/fr24/remove", "/api/settings/lock-after", "/api/settings/phone", "/api/settings/phone/sign-out", "/api/settings/pin", "/api/settings/pin/remove" }
+                "/api/setup/flows/move", "/api/setup/flows/suggested", "/api/setup/window", "/api/setup/fr24", "/api/setup/fr24/remove", "/api/settings/lock-after", "/api/settings/phone", "/api/settings/phone/sign-out", "/api/settings/pin", "/api/settings/pin/remove", "/api/pc/open", "/tablet/here",
+                "/api/tablet", "/api/tablet/add", "/api/tablet/remove", "/api/tablet/folder" }
                 .Order().ToList(),
             host.PcOnlyRoutes().Order().ToList());
     }

@@ -20,6 +20,8 @@
   <ItemGroup>
     <!-- The wayPoint diamond: the program file, the window and the tray. -->
     <EmbeddedResource Include="wayPoint.ico" LogicalName="wayPoint.ico" />
+    <!-- Every file wayPoint may put into the sim's Community folder or take out of it. -->
+    <EmbeddedResource Include="..\..\tablet\package-files.json" LogicalName="package-files.json" />
     <!-- The diamond Windows draws at the head of each notification (WindowsToasts.Register). -->
     <None Include="..\..\design-system\brand\mark-256.png" Link="wayPoint.png" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
@@ -94,7 +96,7 @@
 
   <ItemGroup>
     <WebSource Include="$(WebDir)**\*" Exclude="$(WebDir)node_modules\**;$(WebDir)dist\**" />
-    <WebSource Include="$(MSBuildThisFileDirectory)..\..\design-system\tokens.css;$(MSBuildThisFileDirectory)..\..\design-system\components.css;$(MSBuildThisFileDirectory)..\..\design-system\icons.js;$(MSBuildThisFileDirectory)..\..\design-system\skylines.js;$(MSBuildThisFileDirectory)..\..\design-system\wallpapers\**\*.svg;$(MSBuildThisFileDirectory)..\..\design-system\wallpapers\**\*.json" />
+    <WebSource Include="$(MSBuildThisFileDirectory)..\..\design-system\tokens.css;$(MSBuildThisFileDirectory)..\..\design-system\components.css;$(MSBuildThisFileDirectory)..\..\design-system\icons.js;$(MSBuildThisFileDirectory)..\..\design-system\skylines.js;$(MSBuildThisFileDirectory)..\..\design-system\wallpapers\**\*.svg;$(MSBuildThisFileDirectory)..\..\design-system\wallpapers\**\*.json;$(MSBuildThisFileDirectory)..\..\design-system\fonts\**" />
   </ItemGroup>
 
   <Target Name="BuildWeb" DependsOnTargets="NpmCi" BeforeTargets="BeforeBuild" Inputs="@(WebSource)" Outputs="$(WebDir)dist\index.html;$(WebDir)dist\tablet\index.html">
@@ -107,6 +109,28 @@
     </ItemGroup>
     <RemoveDir Directories="$(OutDir)wwwroot" />
     <Copy SourceFiles="@(WebDist)" DestinationFiles="@(WebDist->'$(OutDir)wwwroot\%(RecursiveDir)%(Filename)%(Extension)')" />
+  </Target>
+
+  <!-- The small app for the MSFS tablet and the panel for the sim's toolbar: made by tablet/build.mjs with the page's own bundler, beside the program in tablet-package. -->
+  <PropertyGroup>
+    <TabletDir>$(MSBuildThisFileDirectory)..\..\tablet\</TabletDir>
+    <TabletMade>$(MSBuildThisFileDirectory)$(BaseIntermediateOutputPath)tablet-package</TabletMade>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <TabletSource Include="$(TabletDir)**\*;$(MSBuildThisFileDirectory)..\..\Directory.Build.props;$(WebDir)package-lock.json" />
+  </ItemGroup>
+
+  <Target Name="BuildTabletPackage" DependsOnTargets="NpmCi" BeforeTargets="BeforeBuild" Inputs="@(TabletSource)" Outputs="$(TabletMade)\waypoint-efb-tablet\manifest.json;$(TabletMade)\waypoint-toolbar\manifest.json">
+    <Exec Command="&quot;$(NodeDir)\node.exe&quot; &quot;$(TabletDir)build.mjs&quot; &quot;$(TabletMade)&quot; $(FileVersion)" />
+  </Target>
+
+  <Target Name="CopyTabletPackage" AfterTargets="Build">
+    <ItemGroup>
+      <TabletFile Include="$(TabletMade)\**\*" />
+    </ItemGroup>
+    <RemoveDir Directories="$(OutDir)tablet-package" />
+    <Copy SourceFiles="@(TabletFile)" DestinationFiles="@(TabletFile->'$(OutDir)tablet-package\%(RecursiveDir)%(Filename)%(Extension)')" />
   </Target>
 
 </Project>

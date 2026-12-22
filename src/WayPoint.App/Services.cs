@@ -98,6 +98,9 @@ public sealed record Services(
     /// <summary>Puts wayPoint's plugin beside vPilot; none on the fake source, which writes nothing there.</summary>
     public VPilotPluginFolder? PluginFolder { get; init; }
 
+    /// <summary>wayPoint's packages for the sim's tablet, given what names the folder the pilot chose; held in memory on the fake source.</summary>
+    public required Func<Func<string?>, TabletParts> Tablet { get; init; }
+
     /// <summary>The weather Active Sky flies; an invented file on the fake source.</summary>
     public WayPoint.Core.Weather.IActiveSkyFile? Sky { get; init; }
     /// <summary>The forecast and the warnings of aviationweather.gov; saved answers on the fake source.</summary>
@@ -117,10 +120,11 @@ public sealed record Services(
     /// <param name="pages">Stands in for the window host, for a test without a browser.</param>
     /// <param name="listsClock">The airline lists window's clock, for a test that moves it by hand.</param>
     /// <param name="windowsClock">The clock of vAMSYS's windows and the session checks, for a test in which it runs faster.</param>
+    /// <param name="planClock">The clock of SimBrief's window, for a test that moves it by hand.</param>
     /// <param name="pagesFaster">How many times faster the invented vAMSYS pages' own timers run: as many as that clock.</param>
     public static Services Build(AppOptions o, FixtureFlight? fixture, Action<string> log, ISimSource? source = null,
         Action<Action>? post = null, IPageWindowHost? pages = null, TimeProvider? filingClock = null,
-        TimeProvider? listsClock = null, TimeProvider? windowsClock = null, double pagesFaster = 1)
+        TimeProvider? listsClock = null, TimeProvider? windowsClock = null, double pagesFaster = 1, TimeProvider? planClock = null)
     {
         var clock = windowsClock ?? TimeProvider.System;
         var settings = new JsonSettingsStore(o.DataFolder, log);
@@ -201,7 +205,7 @@ public sealed record Services(
                 "disconnected" => (settings.Load()?.ConnectForMe == true, disconnected),
                 _ => (false, null),
             };
-            var window = new PlanWindow(host, TimeProvider.System, PlanPages, log, a => sessions.SeenAirframes(a));
+            var window = new PlanWindow(host, planClock ?? TimeProvider.System, PlanPages, log, a => sessions.SeenAirframes(a));
             var lists = new WayPoint.Core.Booking.Lists.AirlineListWindow(host, listsClock ?? clock, BookingPages, log, sim.Clock.GetUtcNow,
                 s => sessions.Seen(SessionSite.Vamsys, s));
             var booking = new BookingWindow(host, clock, BookingPages, log, sim.Clock.GetUtcNow,
@@ -232,6 +236,7 @@ public sealed record Services(
                 RealWeather = new WayPoint.Core.Weather.FixtureRealWeather(Path.Combine(folder, "weather"), sim.Clock.GetUtcNow),
                 Front = new ScriptedAppFront(), History = vatsim, VatsimStarted = vatsim.Started, FakePage = page, Lists = lists, FakeBooking = bookingPages, Filing = filing, FakeFiling = filingPage, VPilot = vpilot,
                 Apps = new(apps, apps, apps, apps, apps, apps, tools, TimeProvider.System),
+                Tablet = _ => { var held = new HeldTabletPackage(); return new(held, () => false, held); },
             };
         }
         var version = Assembly.GetExecutingAssembly().GetName().Version?.ToString(3) ?? "0";
@@ -256,8 +261,7 @@ public sealed record Services(
             new SimBriefHttpSource(http, version), new HttpAny2GsxStatus(http),
             detector, processes, shell, settings,
             network, new AskConnector(),
-            new CommunityAircraft(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
-                "Packages", WindowsSimStart.StorePackage, "LocalCache", "UserCfg.opt"), log),
+            new CommunityAircraft(WindowsSimStart.UserConfig(SimCopy.Store)!, log),
             new PegasusLogFile(detector.PegasusLogs, log), memory,
             processes, closer,
             new PegasusReportFile(detector.PegasusLogs, log),
@@ -279,6 +283,12 @@ public sealed record Services(
             PluginFolder = new VPilotPluginFolder(o.Sim, Path.Combine(AppContext.BaseDirectory, "vpilot-plugin", VPilotPluginFolder.FileName),
                 () => Path.GetDirectoryName(detector.Executable(ToolId.VPilot)),
                 () => processes.Running([ToolId.VPilot]).GetValueOrDefault(ToolId.VPilot), log: log),
+            Tablet = chosen =>
+            {
+                bool? Msfs() => processes.Running([ToolId.Msfs2024]).GetValueOrDefault(ToolId.Msfs2024);
+                return new(new TabletPackage(o.Sim, Path.Combine(AppContext.BaseDirectory, TabletPackage.SourceFolder), chosen,
+                    () => WindowsSimStart.UserConfig(WindowsProgramDetector.Sim()), Msfs, log), Msfs, new WindowsCommunityPicker(o.Sim, post));
+            },
             Filing = new FilingWindow(gated, TimeProvider.System, () => FilingAddress.Site, log, s => checks.Seen(SessionSite.Vatsim, s)),
             Lists = new(gated, TimeProvider.System, site => site, log, session: s => checks.Seen(SessionSite.Vamsys, s)),
             Jumpseat = new(gated, TimeProvider.System, site => site, log, s => checks.Seen(SessionSite.Vamsys, s)),

@@ -32,7 +32,7 @@ internal static class BackupRoutes
         WebServer.PcOnlyRoute(app.MapPost("/api/backup/use", async (HttpRequest request) =>
             Answer(await backups.UseAsync((await WebServer.Body<UseBody>(request))?.At), Now)), OnThePc);
         WebServer.PcOnlyRoute(app.MapPost("/api/backup/folder", () => backups.OpenFolder() ? Now()
-            : WebServer.Refused(503, "folder-not-opened", "Windows could not open the folder.")), OnThePc);
+            : WebServer.Refused(503, "folder-not-opened", "Windows could not open the folder.")).WithMetadata(new OpensWindow()), OnThePc);
     }
 
     private static IResult Answer(BackupAnswer answer, Func<IResult> now) => answer switch
