@@ -325,6 +325,25 @@ public sealed class ForgetAppTests
         Assert.Equal(goes ? ["settings.json"] : new[] { "settings.json", "settings.unreadable.json" }, Directory.GetFiles(folder.Path).Select(Path.GetFileName).Order());
     }
 
+    // It may be the pilot's only copy of their settings: a chance match does not cost them it.
+    [Theory]
+    [InlineData("-w", """{ "note": "two-way", "options": "-window" """, false)]
+    [InlineData("a", """{ "name": "Example Air" """, false)]
+    [InlineData("-", """{ "id": "x-1" """, false)]
+    [InlineData("-w", """{ "options": "-w" """, true)]
+    [InlineData("\"a\"", """{ "options": "\"a\"" """, true)]
+    [InlineData("-abcd", """{ "options": "-abcde" """, false)]
+    [InlineData("-abcde", """{ "options": "--first -abcde" """, true)]
+    public void Short_options_count_only_as_a_whole_quoted_value(string options, string aside, bool goes)
+    {
+        using var folder = new TempFolder();
+        var path = Path.Combine(folder.Path, "settings.unreadable.json");
+        File.WriteAllText(path, aside);
+        Assert.True(new JsonSettingsStore(folder.Path, _ => { }).SaveWithout(SetupSettings.Empty,
+            [new(ExampleTool, "Example Tool", ExamplePath, "abcdef0123", true, AppMoment.OnStart, false, options)]));
+        Assert.Equal(!goes, File.Exists(path));
+    }
+
     [Fact]
     public void An_app_without_options_takes_no_other_file_with_it_and_an_empty_folder_is_no_trouble()
     {

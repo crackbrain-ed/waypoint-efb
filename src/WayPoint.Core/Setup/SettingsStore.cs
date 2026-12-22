@@ -94,7 +94,8 @@ public sealed partial class JsonSettingsStore(string folder, Action<string> log)
 
     public bool SaveWithout(SetupSettings settings, IReadOnlyList<PilotApp> forgotten)
     {
-        // First: a file that can't be looked at or deleted refuses the whole, and nothing is forgotten by half.
+        // The file set aside goes first. One that can't be looked at or deleted refuses the whole; and should the save fail
+        // after it is gone, the settings still hold the app.
         try
         {
             if (forgotten.Any(new Text(File.ReadAllText(Aside)).Holds)) File.Delete(Aside);
@@ -119,9 +120,14 @@ public sealed partial class JsonSettingsStore(string folder, Action<string> log)
 
         private static string Slashes(string text) => text.Replace('/', '\\');
 
+        /// <summary>Options this short stand in other words too: they count only as a whole quoted value.</summary>
+        private const int TellsAlone = 6;
+
         /// <summary>The app's path, hash or start options are in it. Options there are none of are in no file.</summary>
-        public bool Holds(PilotApp app) => new[] { app.Path, app.Sha256, app.Options }
-            .Any(value => value is { Length: > 0 } && _read.Any(t => t.Contains(Slashes(value), StringComparison.OrdinalIgnoreCase)));
+        public bool Holds(PilotApp app) => Has(app.Path) || Has(app.Sha256)
+            || (app.Options.Length > 0 && Has(app.Options.Length < TellsAlone ? $"\"{app.Options}\"" : app.Options));
+
+        private bool Has(string value) => _read.Any(t => t.Contains(Slashes(value), StringComparison.OrdinalIgnoreCase));
     }
 
     [GeneratedRegex(@"\\(?:u([0-9a-fA-F]{4})|(.))", RegexOptions.Singleline)]
