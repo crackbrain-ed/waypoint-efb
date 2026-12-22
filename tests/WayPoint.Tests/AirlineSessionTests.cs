@@ -1,5 +1,7 @@
 using WayPoint.Tests.Plugins;
 using WayPoint.Core.Pegasus;
+using WayPoint.Core.Plugins.Contracts;
+using WayPoint.Core.Tracking;
 using WayPoint.Core.Plans;
 using WayPoint.Core.Aircraft;
 using WayPoint.Core.Recording;
@@ -24,7 +26,7 @@ public sealed class AirlineSessionTests : IDisposable
 
     public AirlineSessionTests()
     {
-        _store = FlightStore.Open(_folder.Db);
+        _store = QuickStore.Open(_folder.Db);
         _session = new(new FlightRecorder(_store), new StageRules(), new SessionRules(), SimSourceKind.Real, () => _setup, plugins: BuiltIns());
     }
 
@@ -243,14 +245,14 @@ public sealed class AirlineSessionTests : IDisposable
         _session.SkipAsk(id, AskId.LoadAtOrigin, At(3));
         // The aircraft is loaded between the read and its arrival: the generation moves on, the sign still counts.
         _session.Handle(new SimConnected(At(4), "MSFS 2024"));
-        _session.PegasusArrived("another", new PegasusRead(true, [PegasusSign.TrackingStarted]), At(5));
+        _session.PegasusArrived("another", new TrackerRead(true, [TrackerSign.TrackingStarted]), At(5));
         Assert.NotEqual("seen", Flight().Asks.Single(a => a.Id == "startPegasus").State);
         var generation = _session.Generation;
         _session.Handle(new SimFlightLoaded(At(6), false, false));
         Assert.NotEqual(generation, _session.Generation);
         Assert.Equal(id, _session.PegasusWatch());
         // Read before the load, applied after it.
-        _session.PegasusArrived(id, new PegasusRead(true, [PegasusSign.TrackingStarted]), At(7));
+        _session.PegasusArrived(id, new TrackerRead(true, [TrackerSign.TrackingStarted]), At(7));
         Assert.Equal("seen", Flight().Asks.Single(a => a.Id == "startPegasus").State);
     }
 
@@ -394,7 +396,7 @@ public sealed class AirlineSessionTests : IDisposable
             Assert.Equal(CommandResult.Ok, _session.DoneAsk(id, AskId.RefreshPegasus, sampled.At));
             Assert.Equal(CommandResult.Ok, _session.SkipAsk(id, AskId.LoadAtOrigin, sampled.At));
         }
-        _session.PegasusArrived(id!, new PegasusRead(true, []), At(300));
+        _session.PegasusArrived(id!, new TrackerRead(true, []), At(300));
         // Nothing can be told, so nothing is started, and the run ends with all of it missing.
         for (var t = 300; t < 600; t += 35)
         {
@@ -459,7 +461,7 @@ public sealed class AirlineSessionTests : IDisposable
     public void Flying_on_tells_of_a_report_not_seen_as_sent_until_the_next_Start(bool sent)
     {
         var id = FlyExample();
-        if (sent) _session.PegasusArrived(id, new PegasusRead(true, [PegasusSign.ReportSending]), At(5001));
+        if (sent) _session.PegasusArrived(id, new TrackerRead(true, [TrackerSign.ReportSending]), At(5001));
         (CommandResult Result, VPilotCommand? Command) On(string which) =>
             _session.FlyOn(which, true, At(5002), TimeSpan.Zero, new VPilotState.None());
         Assert.Equal((CommandResult.NotCompleted, null), On("other"));
@@ -494,7 +496,7 @@ public sealed class AirlineSessionTests : IDisposable
         Assert.Equal(CommandResult.Ok, _session.Resume(id, At(5001)));
         Assert.Equal(FlightStatus.Completed, Flight(5002).Status);
         // No Tick in between: the log's poll can come first.
-        _session.PegasusArrived(id, new PegasusRead(true, [PegasusSign.ReportSending, PegasusSign.TrackingStarted]), At(5002));
+        _session.PegasusArrived(id, new TrackerRead(true, [TrackerSign.ReportSending, TrackerSign.TrackingStarted]), At(5002));
         Assert.Equal("seen", AskState("completePegasus"));
     }
 

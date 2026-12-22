@@ -1,9 +1,9 @@
 using WayPoint.Core.Insights;
-using WayPoint.Core.Pegasus;
 using WayPoint.Core.Plans;
 using WayPoint.Core.Recording;
 using WayPoint.Core.Setup;
 using WayPoint.Core.Sim;
+using WayPoint.Core.Tracking;
 
 namespace WayPoint.Core.Session;
 
@@ -94,7 +94,7 @@ public sealed partial class FlightSession
     /// A read of the log. It is matched on the flight, not the generation: loading the aircraft raises the generation, and a
     /// sign is read only once.
     /// </summary>
-    public void PegasusArrived(string flightId, PegasusRead read, DateTimeOffset now)
+    public void PegasusArrived(string flightId, TrackerRead read, DateTimeOffset now)
     {
         // A flight just completed (a Resume) may not have been judged yet: a tracking line of the next one must not clear
         // the report first.

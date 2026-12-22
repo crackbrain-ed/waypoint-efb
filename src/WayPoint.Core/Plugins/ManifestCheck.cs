@@ -9,7 +9,7 @@ public static partial class ManifestCheck
 {
     public const int LongestName = 40, LongestBenefit = 120, MostClaims = 100, MostSettings = 20, MostChoices = 20, LongestLabel = 60, LongestHelp = 300, LongestValue = 1024,
         MostVariables = 40, LongestVariable = 64, MostPaths = 5, LongestPath = 64, MostFolders = 5, LongestKey = 200,
-        MostSites = 10, MostHosts = 10, MostRoutes = 20, HighestRank = 1000;
+        MostSites = 10, MostHosts = 10, MostRoutes = 20, HighestRank = 1000, MostDaysKept = 365;
 
     /// <summary>No companion may send a longer line, whatever its plugin says, in bytes.</summary>
     public const int LongestCompanionLine = 4096;
@@ -127,6 +127,7 @@ public static partial class ManifestCheck
             ? signIn.Hosts.Select(h => new PluginClaim(ClaimKind.Host, h)).Append(new PluginClaim(ClaimKind.SessionSite, signIn.Site)) : [])
         .Concat(manifest.Routes.Select(r => new PluginClaim(ClaimKind.Route, r.Path)))
         .Concat(manifest.Sites.SelectMany(s => s.Hosts).Select(h => new PluginClaim(ClaimKind.Host, h)))
+        .Concat(manifest.LinkHosts.Select(h => new PluginClaim(ClaimKind.Host, h)))
         .Concat(manifest.MapStart is { } map ? [new PluginClaim(ClaimKind.Host, new Uri(map).Host)] : [])
         .Concat(manifest.Sites.Select(s => new PluginClaim(ClaimKind.OutsideSite, s.Key)))
         // No key has this shape.
@@ -169,12 +170,6 @@ public static partial class ManifestCheck
         && double.IsFinite(v.Min) && double.IsFinite(v.Max) && v.Min <= v.Max
         && (v.FixtureField is not { } field || (VariableKeyShape().IsMatch(field) && !Replay.FixtureFlight.Taken.Contains(field)));
 
-    /// <summary>An aircraft may bring none; what it brings is whole, and reads what the manifest declares.</summary>
-    private static bool IsProfile(PluginManifest manifest) => manifest.Profile is not { } profile
-        || (manifest.Kind == PluginKind.Aircraft && AircraftCheck.Refuse(profile) is null && profile.Id == manifest.Id && profile.Variables.SequenceEqual(manifest.Variables));
-
-    internal static bool Twice(IEnumerable<string?> names) => names.OfType<string>().GroupBy(n => n, StringComparer.OrdinalIgnoreCase).Any(g => g.Count() > 1);
-
     private static bool IsLoopback(LoopbackAccess l, PluginManifest manifest) => manifest.Capabilities.Contains(Capability.LoopbackGet)
         && manifest.Variables.Any(v => v.Key == l.Port) && l.Paths is { Count: > 0 and <= MostPaths } paths
         && paths.All(p => p is { Length: <= LongestPath } && PathShape().IsMatch(p));
@@ -199,7 +194,9 @@ public static partial class ManifestCheck
             && (p.Via is null || IsLine(p.Via, LongestLabel)) && (!p.IconIsFile || recorded)
             && p.Files is { Count: <= MostFolders } files && files.All(f => IsFolder(f, recorded))
             && p.Reads is { Count: <= MostFolders } reads && reads.All(f => IsFolder(f, recorded))
-            && (reads.Count == 0 || manifest.Capabilities.Contains(Capability.FilesRead));
+            && (reads.Count == 0 ? !p.ReadsAsItStands && !p.ReadsLatin1 && p.DailyLog is null : manifest.Capabilities.Contains(Capability.FilesRead))
+            && (p.DailyLog is null || PartShape().IsMatch(p.DailyLog))
+            && (p.Start is null || manifest.Capabilities.Contains(Capability.ProgramStart)) && (p.Close is null || manifest.Capabilities.Contains(Capability.ProgramClose));
     }
 
     /// <summary>The host is complete, so that what is put behind it can't change it.</summary>
@@ -226,6 +223,14 @@ public static partial class ManifestCheck
     private static bool IsRoute(PluginRoute? r) => r is { Key: { } key, Path: { Length: <= LongestPath } path } && KeyShape().IsMatch(key) && Enum.IsDefined(r.Method)
         && IsClaim(new(ClaimKind.Route, path)) && (r.OnThePc is null || IsLine(r.OnThePc, LongestLabel));
 
+    /// <summary>
+    /// Which days, and which of the fields wayPoint keeps. With any of them goes the day: a flight that was found always had one,
+    /// so without it a look-up is known as cleared, and saving it again brings nothing back.
+    /// </summary>
+    internal static bool IsKept(AnswersKept k) => k.Days is >= 1 and <= MostDaysKept
+        && k.Cleared is { } fields && fields.All(Recording.RealAnswers.Fields.Contains) && !Twice(fields) && (fields.Count == 0 || fields.Contains(Recording.RealAnswers.Day))
+        && (k.Credit is null || IsLine(k.Credit, LongestLabel));
+
     private static bool IsPipe(OwnPipe pipe, PluginManifest manifest) => manifest.Capabilities.Contains(Capability.PipeOwn)
         && pipe.Name is not null && PipeShape().IsMatch(pipe.Name) && pipe.FirstLine is >= 1 and <= LongestCompanionLine;
 
@@ -237,6 +242,12 @@ public static partial class ManifestCheck
     /// <summary>Two sites of one plugin never stand for the same call or page.</summary>
     private static bool SitesTwice(IReadOnlyList<PluginSite> sites) => Twice(sites.Select(s => s.Key)) || sites.Count(s => s.Use == SiteUse.PilotsPages) > 1
         || Twice(sites.SelectMany(s => s.Hosts.Select(h => $"{s.Use} {h} {s.PathPart}")));
+
+    /// <summary>An aircraft may bring none; what it brings is whole, and reads what the manifest declares.</summary>
+    private static bool IsProfile(PluginManifest manifest) => manifest.Profile is not { } profile
+        || (manifest.Kind == PluginKind.Aircraft && AircraftCheck.Refuse(profile) is null && profile.Id == manifest.Id && profile.Variables.SequenceEqual(manifest.Variables));
+
+    internal static bool Twice(IEnumerable<string?> names) => names.OfType<string>().GroupBy(n => n, StringComparer.OrdinalIgnoreCase).Any(g => g.Count() > 1);
 
     /// <summary>Why the manifest is refused, in words that hold nothing of it; null when it is in order.</summary>
     public static string? Refuse(PluginManifest? manifest)
@@ -255,6 +266,7 @@ public static partial class ManifestCheck
         if (asked.Except(Capability.For(manifest.Kind)).Any()) return "it asks for something its kind may not have";
         if (manifest.Claims is not { Count: <= MostClaims } claims || !claims.All(IsClaim)) return "it claims something that is not valid";
         if (claims.Select(KeyOf).Distinct().Count() != claims.Count) return "it claims something twice";
+        if (manifest.LinkHosts is not { Count: <= MostHosts } links || !links.All(h => IsClaim(new(ClaimKind.Host, h))) || Twice(links)) return "it declares a host for its links that is not valid";
         if (manifest.MapStart is { } map && !(manifest.Kind == PluginKind.Network && IsMapStart(map))) return "it declares a map that is not valid";
         if (manifest.Settings is not { Count: <= MostSettings } settings || !settings.All(s => IsSetting(s, manifest))) return "it declares a setting that is not valid";
         if (manifest.Variables is not { Count: <= MostVariables } variables || !variables.All(IsVariable))
@@ -272,6 +284,7 @@ public static partial class ManifestCheck
         if (manifest.SignIn is { } signIn && !IsSignIn(signIn, manifest)) return "it declares a sign-in that is not valid";
         if (manifest.Routes is not { Count: <= MostRoutes } routes || !routes.All(IsRoute)) return "it declares a route that is not valid";
         if (Twice(routes.Select(r => r.Key)) || Twice(routes.Select(r => KeyOf(new(ClaimKind.Route, r.Path)).Name))) return "it declares a route twice";
+        if (manifest.Keeps is { } keeps && !IsKept(keeps)) return "it declares how long its answers are kept in a way that is not valid";
         return Twice(settings.Select(s => s.Key)) || Twice(settings.Select(s => s.Saved)) || Twice(settings.Select(s => s.Site)) ? "it declares a setting twice" : null;
     }
 }

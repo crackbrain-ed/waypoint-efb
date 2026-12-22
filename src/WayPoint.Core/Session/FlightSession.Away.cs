@@ -415,9 +415,12 @@ public sealed partial class FlightSession
         }
     }
 
-    /// <summary>What a press asked of the client is not sent: the pilot does it there, and is told so at once.</summary>
+    /// <summary>
+    /// What a press asked of the client is not sent: the pilot does it there, and is told so at once. With the switch or the tick
+    /// gone nothing can be asked any more; with them on, another plan took a connect back.
+    /// </summary>
     private void AwayByHand() =>
-        (_away.Send, _away.SentAt, _away.Failed, _away.Reason) = (null, null, true, OnNetwork.Names.LinkLine(new ClientState.None()));
+        (_away.Send, _away.SentAt, _away.Failed, _away.Reason) = (null, null, true, ConnectsForMe ? OnNetwork.Names.StoppedLine : OnNetwork.Names.LinkLine(new ClientState.None()));
 
     private void FollowPlan(StoredFlight flight, AwayRecord away, DateTimeOffset now)
     {

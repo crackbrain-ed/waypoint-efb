@@ -7,7 +7,7 @@ public sealed class GsxPlugin : IPlugin, IGroundHandling
     public PluginManifest Manifest { get; } = new("gsx", "GSX", PluginKind.App, "1.0.13", PluginManifest.CurrentContract, "truck", "sand",
         "Boarding, refuel and pushback progress.")
     {
-        Capabilities = [Capability.SimRead, Capability.InstallRead],
+        Capabilities = [Capability.SimRead, Capability.InstallRead, Capability.ProgramClose],
         Program = new("couatl64_MSFS2024")
         {
             Close = 20,

@@ -1,3 +1,4 @@
+using WayPoint.Core.Plugins;
 using System.Text;
 using System.Text.Json.Nodes;
 using WayPoint.Core.Aircraft;
@@ -34,7 +35,7 @@ public sealed class PinnedFlightFileTests
             store.SaveTwin(id, new(received, source, source == "fr24" ? "found" : "route", null, "WPT101", "XTWN", new(2026, 1, 9), "XEXA-XEXB",
                 true, true, true, 1, new([new("airTime", "In the air: yours 92 min, the real flight 88 min.")], At(9)), new(2026, 1, 10)));
             foreach (var kind in Kinds.Where(k => k.StartsWith("adsblol") == (source == "adsblol")))
-                store.SaveReal(id, source, kind, """{"Flight":"WPT101"}""", source == "adsblol" ? AdsbLol.Attribution : null, received);
+                store.SaveReal(id, source, kind, """{"Flight":"WPT101"}""", source == "adsblol" ? RealSources.Credit : null, received);
         }
     }
 
@@ -54,7 +55,7 @@ public sealed class PinnedFlightFileTests
         // Everything else in the data folder carries the marker.
         var app = new PilotApp("own", "Example Tool", $@"C:\ExampleApps\{Marker}.exe", Marker, true, AppMoment.BeforeSim, true, $"--key {Marker}");
         Assert.True(new JsonSettingsStore(folder.Path, _ => { }).Save(PinnedRun.Everything with { Apps = [app], SimBrief = PlannerId.Parse(Marker) }));
-        Assert.True(new FileFr24KeyStore(folder.Path, new FakeProtector(), _ => { }).Save(Fr24Key.Parse(Marker + Marker)!));
+        Assert.True(RealSources.Slot(folder.Path, new FakeProtector(), _ => { }).Save(SecretKey.Parse(Marker + Marker)!));
         Assert.True(new ReportKeeperFile(folder.Path, _ => { }).Save(new(Marker, "WPT101", true)));
         // The parts of the setup as the reset knows them, a folder with a file in it, and what is kept beside them.
         string[] parts = [.. FolderReset.SettingsParts.Select(p => Path.HasExtension(p) ? p : $"{p}/one/marked"), OutsideCalls.FileName, "vatsim-events.json", "aircraft.json",
@@ -72,8 +73,8 @@ public sealed class PinnedFlightFileTests
 
         JsonNode before, backedUp, cleared;
         string read;
-        var backup = new StoreBackup(folder.Db, clock, _ => null);
-        using (var store = FlightStore.Open(folder.Db))
+        var backup = new StoreBackup(folder.Db, clock, _ => null, rules: RealSources.Rules);
+        using (var store = FlightStore.Open(folder.Db, rules: RealSources.Rules))
         {
             Fill(store, clock.GetUtcNow());
             before = Holds(store);

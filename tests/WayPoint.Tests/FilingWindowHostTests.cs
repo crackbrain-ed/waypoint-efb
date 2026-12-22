@@ -58,14 +58,14 @@ public sealed class FilingWindowHostTests
         }
     }
 
-    private sealed class Run : IAsyncDisposable
+    internal sealed class Run : IAsyncDisposable
     {
         public required Host Host;
         public required ScriptedPages Pages;
         public required PumpedSource Source;
         public required ScriptedVatsim Vatsim;
         public string Id = "";
-        /// <summary>The window's own clock, when the test gives one.</summary>
+        /// <summary>The window's own clock, when the test gives one; else it is on <see cref="ScriptedPages.Clock"/>, moved by the waits here.</summary>
         public ManualClock? Clock;
 
         public static async Task<Run> Start(bool on = true, Func<TempFolder, IFlightStore>? store = null, TempFolder? folder = null,
@@ -75,7 +75,7 @@ public sealed class FilingWindowHostTests
             source.Hand.Advance(Example().StartUtc - source.Hand.GetUtcNow());
             var pages = new ScriptedPages();
             var vatsim = new ScriptedVatsim(source.Hand);
-            var host = await Host.Start(source, pages: pages, vatsim: vatsim, store: store, folder: folder, filingClock: clock);
+            var host = await Host.Start(source, pages: pages, vatsim: vatsim, store: store, folder: folder, filingClock: clock, windows: pages.Clock);
             await VatsimRouteTests.SetUp(host);
             if (on) await host.Setup("vatsim/window", new { on = true });
             await pages.ForgetChecks(host);
@@ -117,7 +117,22 @@ public sealed class FilingWindowHostTests
             await Host.PollNetwork();
         }
 
-        public async Task<JsonElement> Ask(Func<JsonElement, bool> done) => (await Host.Until(s => done(Filing(s)), 30)) is var state ? Filing(state) : default;
+        public async Task<JsonElement> Ask(Func<JsonElement, bool> done)
+        {
+            JsonElement ask = default;
+            if (!await Pages.Clock.Until(async () => done(ask = Filing(await Host.State())), 30)) Assert.Fail($"timed out: {ask}");
+            return ask;
+        }
+
+        public async Task Until(Func<bool> done) => Assert.True(await Pages.Clock.Until(() => Task.FromResult(done()), 30), "timed out");
+
+        /// <summary>The windows had time for more than a whole press, and the worker its rounds.</summary>
+        public async Task Quiet()
+        {
+            await Host.Rounds();
+            await Host.Pass(10);
+            await Host.Rounds();
+        }
 
         public static JsonElement Filing(JsonElement state) => state.GetProperty("flight").GetProperty("asks").EnumerateArray()
             .Single(a => a.GetProperty("id").GetString() == "submitFiling");
@@ -198,16 +213,6 @@ public sealed class FilingWindowHostTests
     private static bool Is(JsonElement ask, string state) => ask.GetProperty("state").GetString() == state;
     private static string? Window(JsonElement ask) => ask.TryGetProperty("window", out var w) ? w.GetString() : null;
 
-    private static async Task Until(Func<bool> done, int seconds = 30)
-    {
-        var until = DateTime.UtcNow.AddSeconds(seconds);
-        while (!done())
-        {
-            Assert.True(DateTime.UtcNow < until, "timed out");
-            await Task.Delay(20);
-        }
-    }
-
     [Fact]
     public void Both_switches_are_on_in_a_new_and_in_an_older_settings_file()
     {
@@ -239,10 +244,10 @@ public sealed class FilingWindowHostTests
         await run.Planned();
         Assert.Empty(run.Pages.Windows);
         await run.Feed();
-        await Until(() => run.Pages.Windows.Count == 1);
+        await run.Until(() => run.Pages.Windows.Count == 1);
         var window = run.Pages.Window;
         Assert.Equal(("127.0.0.1", "/pilots/flightplan"), (window.Request.Start.Host, window.Request.Start.AbsolutePath));
-        await Until(() => window.Clicks == 1);
+        await run.Until(() => window.Clicks == 1);
         var ask = await run.Ask(a => Line(a).Contains("pressed"));
         Assert.Equal(("current", "working"), (ask.GetProperty("state").GetString(), Window(ask)));
         Assert.False(ask.TryGetProperty("open", out _));
@@ -253,7 +258,7 @@ public sealed class FilingWindowHostTests
         run.Vatsim.Filed = ScriptedVatsim.Plan(run.Source.Hand.GetUtcNow());
         await run.Feed();
         await run.Ask(a => Is(a, "seen"));
-        await Until(() => window.Closed);
+        await run.Until(() => window.Closed);
         Assert.Equal(1, window.Clicks);
         Assert.Single(run.Pages.Windows);
     }
@@ -302,7 +307,7 @@ public sealed class FilingWindowHostTests
         // The pilot's from here on: the plan no longer standing changes nothing.
         (run.Vatsim.Connected, run.Vatsim.Prefile) = (null, null);
         await run.Feed();
-        await Task.Delay(1500);
+        await run.Quiet();
         Assert.Empty(window.Commands);
         Assert.Null(run.Record!.PressedAt);
     }
@@ -314,7 +319,7 @@ public sealed class FilingWindowHostTests
         await run.Planned();
         run.Pages.Shown["route"] = null;
         await run.Feed();
-        await Until(() => run.Pages.Windows.Count == 1);
+        await run.Until(() => run.Pages.Windows.Count == 1);
         var window = run.Pages.Window;
         window.SignIn = true;
         var ask = await run.Ask(a => Window(a) == "waiting");
@@ -324,7 +329,7 @@ public sealed class FilingWindowHostTests
         window.SignIn = false;
         window.Shown.Clear();
         window.Load(window.Address);
-        await Until(() => window.Clicks == 1);
+        await run.Until(() => window.Clicks == 1);
         Assert.Equal(1, window.Hides);
         Assert.Single(run.Pages.Windows);
     }
@@ -368,7 +373,7 @@ public sealed class FilingWindowHostTests
         await using var run = await Run.Start(clock: new ManualClock());
         await run.Planned();
         await run.Feed();
-        await Until(() => run.Pages.Windows.Count == 1);
+        await run.Until(() => run.Pages.Windows.Count == 1);
         Assert.True(run.Host.Filing.Busy);
         await ReadAgainTests.Refused(run.Host, "filing-busy", vamsys: "setup-needed");
         Assert.False(Assert.Single(run.Pages.Windows).Closed);
@@ -393,8 +398,8 @@ public sealed class FilingWindowHostTests
         Assert.Empty(run.Pages.Windows);
         await run.Feed(181);
         await run.Feed();
-        await Until(() => run.Pages.Windows.Count == 1);
-        await Until(() => run.Pages.Window.Clicks == 1);
+        await run.Until(() => run.Pages.Windows.Count == 1);
+        await run.Until(() => run.Pages.Window.Clicks == 1);
     }
 
     [Fact]
@@ -411,7 +416,7 @@ public sealed class FilingWindowHostTests
         run.Pages.Limit = null;
         await run.Feed(400);
         await run.Feed();
-        await Task.Delay(1500);
+        await run.Quiet();
         Assert.Empty(run.Pages.Windows);
     }
 
@@ -422,12 +427,12 @@ public sealed class FilingWindowHostTests
         await run.Planned();
         run.Pages.Shown["route"] = "XAAAF";
         await run.Feed();
-        await Until(() => run.Pages.Windows.Count == 1);
+        await run.Until(() => run.Pages.Windows.Count == 1);
         run.Source.Hand.Advance(TimeSpan.FromSeconds(1));
         run.Vatsim.Filed = ScriptedVatsim.Plan(run.Source.Hand.GetUtcNow());
         await run.Feed();
         await run.Ask(a => Is(a, "seen"));
-        await Until(() => run.Pages.Window.Closed);
+        await run.Until(() => run.Pages.Window.Closed);
         Assert.Equal(0, run.Pages.Window.Clicks);
     }
 
@@ -484,7 +489,7 @@ public sealed class FilingWindowHostTests
         {
             await run.Planned();
             await run.Feed();
-            await Until(() => run.Pages.Windows.Count == 1 && run.Pages.Window.Clicks == 1);
+            await run.Until(() => run.Pages.Windows.Count == 1 && run.Pages.Window.Clicks == 1);
             id = run.Id;
         }
         await using var again = await Run.Start(folder: folder);
@@ -499,7 +504,7 @@ public sealed class FilingWindowHostTests
         var window = Assert.Single(again.Pages.Windows);
         // Without the values, so nothing invites a second filing.
         Assert.Equal("", window.Request.Start.Query);
-        await Task.Delay(1500);
+        await again.Quiet();
         Assert.Empty(window.Commands);
     }
 
@@ -516,7 +521,7 @@ public sealed class FilingWindowHostTests
         Assert.Empty(run.Pages.Windows);
         run.Vatsim.Silent = false;
         await run.Feed();
-        await Until(() => run.Pages.Windows.Count == 1);
+        await run.Until(() => run.Pages.Windows.Count == 1);
     }
 
     [Fact]
@@ -533,11 +538,11 @@ public sealed class FilingWindowHostTests
         // No fresh feed is no proof that the pilot is off.
         run.Vatsim.Silent = true;
         await run.Feed(61);
-        await Task.Delay(300);
+        await run.Quiet();
         Assert.Empty(run.Pages.Windows);
         (run.Vatsim.Silent, run.Vatsim.Connected) = (false, null);
         await run.Feed();
-        await Until(() => run.Pages.Windows.Count == 1);
+        await run.Until(() => run.Pages.Windows.Count == 1);
     }
 
     private static string? Words(JsonElement ask) => ask.TryGetProperty("open", out var w) ? w.GetString() : null;
@@ -554,7 +559,7 @@ public sealed class FilingWindowHostTests
         await run.Planned();
         run.Pages.Shown["route"] = null;
         await run.Feed();
-        await Until(() => run.Pages.Windows.Count == 1);
+        await run.Until(() => run.Pages.Windows.Count == 1);
         await run.Ask(a => Window(a) == "working");
         var window = run.Pages.Window;
         // Signed out: the job waits, so the stop comes before any press.
@@ -565,20 +570,20 @@ public sealed class FilingWindowHostTests
             await run.Host.Setup("vatsim/window", new { on = false });
             // The jobs are looked at after the session's next piece of work.
             await run.Host.Command((_, _) => true);
-            await Until(() => window.Closed);
+            await run.Until(() => window.Closed);
             await run.Host.Setup("vatsim/window", new { on = true });
             // Switching on checks the sign-in in a window of its own.
             await run.Pages.ForgetChecks(run.Host);
         }
         else await run.Host.Setup("vatsim", new { value = OtherId });
-        await Until(() => window.Closed);
+        await run.Until(() => window.Closed);
         var ask = await run.Ask(a => Window(a) == "stopped");
         Assert.Equal("The window was closed before wayPoint filed. Press Look at the form to check it and file it there.", Line(ask));
         Assert.Equal("Look at the form", Words(ask));
         var before = run.Pages.Windows.Count;
         await run.Host.Ok($"/api/flights/{run.Id}/filing/open");
-        await Until(() => run.Pages.Windows.Count == before + 1);
-        await Task.Delay(1500);
+        await run.Until(() => run.Pages.Windows.Count == before + 1);
+        await run.Quiet();
         Assert.Equal(0, window.Clicks);
         Assert.All(run.Pages.Windows, w => Assert.Equal(0, w.Clicks));
         Assert.Null(run.Record!.PressedAt);
@@ -592,7 +597,7 @@ public sealed class FilingWindowHostTests
         await using var run = await Run.Start();
         await run.Planned();
         await run.Feed();
-        await Until(() => run.Pages.Windows.Count == 1 && run.Pages.Window.Clicks == 1);
+        await run.Until(() => run.Pages.Windows.Count == 1 && run.Pages.Window.Clicks == 1);
         await run.Ask(a => Line(a).Contains("pressed"));
         var window = run.Pages.Window;
         if (what == "switch")
@@ -600,21 +605,21 @@ public sealed class FilingWindowHostTests
             await run.Host.Setup("vatsim/window", new { on = false });
             // The jobs are looked at after the session's next piece of work.
             await run.Host.Command((_, _) => true);
-            await Until(() => window.Closed);
+            await run.Until(() => window.Closed);
             await run.Host.Setup("vatsim/window", new { on = true });
             // Switching on checks the sign-in in a window of its own.
             await run.Pages.ForgetChecks(run.Host);
         }
         else await run.Host.Setup("vatsim", new { value = OtherId });
-        await Until(() => window.Closed);
+        await run.Until(() => window.Closed);
         var ask = await run.Ask(a => Window(a) == "stopped");
         Assert.Equal("Can't tell if the plan was filed. Press Look at myVATSIM to see.", Line(ask));
         Assert.Equal("Look at myVATSIM", Words(ask));
         var before = run.Pages.Windows.Count;
         await run.Host.Ok($"/api/flights/{run.Id}/filing/open");
-        await Until(() => run.Pages.Windows.Count == before + 1);
+        await run.Until(() => run.Pages.Windows.Count == before + 1);
         Assert.Equal("", run.Pages.Window.Request.Start.Query);
-        await Task.Delay(1500);
+        await run.Quiet();
         Assert.Equal(1, window.Clicks);
         Assert.Equal(0, run.Pages.Window.Clicks);
     }
@@ -624,7 +629,7 @@ public sealed class FilingWindowHostTests
     {
         run.Pages.Shown["route"] = null;
         await run.Feed();
-        await Until(() => run.Pages.Windows.Count == 1);
+        await run.Until(() => run.Pages.Windows.Count == 1);
         var window = run.Pages.Window;
         window.SignIn = true;
         await run.Ask(a => Window(a) == "waiting");
@@ -632,12 +637,12 @@ public sealed class FilingWindowHostTests
     }
 
     /// <summary>The page is signed in and shows the link's values: a job still running presses now.</summary>
-    private static async Task SignInDone(ScriptedWindow window)
+    private static async Task SignInDone(Run run, ScriptedWindow window)
     {
         window.Shown.Clear();
         window.SignIn = false;
         window.Load(window.Address);
-        await Task.Delay(2500);
+        await run.Quiet();
     }
 
     [Fact]
@@ -647,7 +652,7 @@ public sealed class FilingWindowHostTests
         await run.Planned();
         var window = await Held(run);
         await run.OffBlocks();
-        await SignInDone(window);
+        await SignInDone(run, window);
         Assert.Equal(0, run.Clicks);
         Assert.Null(run.Record!.PressedAt);
     }
@@ -659,8 +664,8 @@ public sealed class FilingWindowHostTests
         await run.Planned();
         var window = await Held(run);
         await run.Host.Ok($"/api/flights/{run.Id}/cancel");
-        await Until(() => window.Closed);
-        await SignInDone(window);
+        await run.Until(() => window.Closed);
+        await SignInDone(run, window);
         Assert.Equal(0, run.Clicks);
         Assert.Single(run.Pages.Windows);
     }
@@ -732,16 +737,16 @@ public sealed class FilingWindowHostTests
         await run.Planned();
         await run.AtOrigin();
         await run.Feed();
-        await Until(() => run.Clicks == 1);
+        await run.Until(() => run.Clicks == 1);
         var window = run.Pages.Window;
 
         window.Load(window.Address);
-        await Task.Delay(1500);
+        await run.Quiet();
         await run.Host.Ok($"/api/flights/{run.Id}/filing/open");
         await run.Send(at => new SimFlightLoaded(at, false, false));
         await run.AtOrigin();
         await run.Feed();
-        await Task.Delay(1500);
+        await run.Quiet();
         Assert.Equal(1, run.Clicks);
 
         await run.OffBlocks();
@@ -751,7 +756,7 @@ public sealed class FilingWindowHostTests
         await run.Host.Ok($"/api/flights/{run.Id}/resume", question);
         await run.AtOrigin();
         await run.Feed();
-        await Task.Delay(1500);
+        await run.Quiet();
         Assert.Equal(1, run.Clicks);
         Assert.NotNull(run.Record!.PressedAt);
     }
@@ -801,7 +806,7 @@ public sealed class FilingWindowHostTests
         await run.Feed();
         var ask = await run.Ask(a => Line(a).StartsWith(line));
         Assert.Equal("stopped", Window(ask));
-        await Task.Delay(1000);
+        await run.Quiet();
         Assert.DoesNotContain(run.Pages.Windows, w => w.Request.Title.Contains("VATSIM"));
     }
 
@@ -814,13 +819,13 @@ public sealed class FilingWindowHostTests
         {
             await run.Planned();
             await run.Feed();
-            await Until(() => run.Clicks == 1);
+            await run.Until(() => run.Clicks == 1);
             id = run.Id;
         }
         await using var again = await Run.Start(folder: folder);
         again.Pages.Unavailable = true;
         await again.Host.Ok($"/api/flights/{id}/filing/open");
-        await Until(() => again.Host.Opener.Opened.Any(u => u.AbsolutePath == "/pilots/flightplan"));
+        await again.Until(() => again.Host.Opener.Opened.Any(u => u.AbsolutePath == "/pilots/flightplan"));
         Assert.Equal("", again.Host.Opener.Opened.Last().Query);
     }
 
@@ -853,7 +858,7 @@ public sealed class FilingWindowHostTests
         await run.Pages.ForgetChecks(run.Host);
         await run.Host.Ok("/api/flights", Calls.Offline);
         await run.Feed();
-        await Task.Delay(1000);
+        await run.Quiet();
         Assert.DoesNotContain(run.Pages.Windows, w => w.Request.Title.Contains("VATSIM"));
     }
 }

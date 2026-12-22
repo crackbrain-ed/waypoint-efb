@@ -29,13 +29,25 @@ internal sealed class RuntimeFactAttribute : FactAttribute
 }
 
 /// <summary>
-/// The tests that start the real WebView2 runtime run one at a time, beside the other tests: several at once, each with its own
-/// browser processes, they starve a PC of a few cores and the product's own time limits are run out by the load, not by a fault.
+/// The tests that start a real browser run in a fixed number of lanes: one at a time in each, the lanes beside each other and
+/// beside the other tests. Mostly they wait, for the pages and for the product's own times. Without a limit, each with its
+/// own browser processes, they would starve a PC of a few cores, and the product's time limits would be run out by the load,
+/// not by a fault. Each test has a profile folder, a UI thread, a host and ports of its own. Balance the lanes by time.
 /// </summary>
-[CollectionDefinition(Name)]
-public sealed class WebView2Tests
+internal static class WebView2Tests
 {
-    public const string Name = "WebView2";
+    /// <summary>
+    /// The one lane of the tests that ask what is on the screen: visible, on top, minimised, full screen. A window that some
+    /// other lane opens for the pilot can take the focus, which none of these asks for.
+    /// </summary>
+    public const string Shown = "WebView2 shown windows";
+    public const string Cases = "WebView2 booking cases";
+    public const string Changes = "WebView2 booking and changing pages";
+    public const string Pilot = "WebView2 pilot's part and switches";
+    public const string Lists = "WebView2 airline lists";
+    public const string Jumpseat = "WebView2 jumpseats";
+
+    public static readonly string[] Lanes = [Shown, Cases, Changes, Pilot, Lists, Jumpseat];
 }
 
 internal sealed class RuntimeTheoryAttribute : TheoryAttribute
@@ -122,20 +134,18 @@ internal sealed class LocalPages : IAsyncDisposable
     public ValueTask DisposeAsync() => _web.DisposeAsync();
 }
 
-[Collection(WebView2Tests.Name)]
+[Collection(WebView2Tests.Shown)]
 public sealed class WebViewPageHostTests : IDisposable
 {
     private const string Eval = "function (command) { return eval(command.js); }";
-    private readonly TempFolder _folder = new();
+    private readonly TempFolder _folder = new(browser: true);
     private readonly UiThread _ui = new();
     private readonly RecordingUrlOpener _opener = new();
 
     public void Dispose()
     {
         _ui.Dispose();
-        try { _folder.Dispose(); }
-        // The browser may still hold its profile for a moment.
-        catch (Exception e) when (e is IOException or UnauthorizedAccessException) { }
+        _folder.Dispose();
     }
 
     private WebViewPageHost Host_(bool localOnly = true) => new(_folder.Path, _ui.Post, _opener, localOnly);

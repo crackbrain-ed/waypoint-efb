@@ -16,7 +16,7 @@ export const repairable: Record<string, { words: string; repair?: 'flows' }> = {
   ceiling: { words: 'Real flight not looked up: your monthly Flightradar24 limit is reached.' },
 };
 
-/** The credit adsb.lol's licence (ODbL) asks for wherever its data is shown (AdsbLol.Attribution in the core). */
+/** The credit adsb.lol's licence (ODbL) asks for wherever its data is shown (AdsbLolPlugin.Credit). */
 export const ADSB_CREDIT = 'Data: adsb.lol (ODbL)';
 
 const dayWords = (day: string) => {

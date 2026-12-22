@@ -92,7 +92,7 @@ public sealed class PluginSettingsHostTests
         await Post("/api/setup/fr24", new { token = Token + " MarkerKeyThat" });
         Assert.Null(host.Keys.Key);
         await Post("/api/setup/fr24", new { token = Token });
-        Assert.Equal(Fr24Key.Parse(Token), host.Keys.Key);
+        Assert.Equal(SecretKey.Parse(Token), host.Keys.Key);
         // Sent where it does not belong, it is not said back either.
         foreach (var route in new[] { "simbrief", "vatsim", "airline" }) await Post($"/api/setup/{route}", new { value = Token + " x", from = "connections" });
         await Post("/api/setup/fr24-ceiling", new { ceiling = Token });
@@ -100,6 +100,7 @@ public sealed class PluginSettingsHostTests
         await Post("/api/setup/fr24/usage", new { });
         said.Add(await host.Http.GetStringAsync("/api/setup"));
         said.Add(await host.Http.GetStringAsync("/api/plugins"));
+        said.Add(await host.Http.GetStringAsync("/api/state"));
         var key = await Setting(host, "fr24", "key");
         Assert.Equal(("set", "WXYZ"), (Text(key, "value"), Text(key, "ending")));
         await Post(Text(key["remove"], "route")!, new { });
@@ -203,8 +204,8 @@ public sealed class PluginSettingsHostTests
             new("name", SettingKind.Account, "Name") { Saved = SavedSettings.SimBrief, Shapes = [new(ShapeKind.Digits, 7, 7)] },
             new("id", SettingKind.Account, "ID") { Saved = SavedSettings.Vatsim, Shapes = [new(ShapeKind.Digits, 7, 7)] },
             new("site", SettingKind.Account, "Site") { Saved = SavedSettings.Airline, Shapes = [new(ShapeKind.Address, 1, 20)] },
-            new("key", SettingKind.Secret, "Key") { Saved = SavedSettings.Fr24Key, Shapes = [new(ShapeKind.Token, 100, 100)] },
-            new("limit", SettingKind.Number, "Limit") { Saved = SavedSettings.Fr24Ceiling, Min = 0, Max = 10 },
+            new("key", SettingKind.Secret, "Key") { Saved = SavedSettings.RealFlightKey, Shapes = [new(ShapeKind.Token, 100, 100)] },
+            new("limit", SettingKind.Number, "Limit") { Saved = SavedSettings.CreditCeiling, Min = 0, Max = 10 },
         ];
         var plugins = BuiltIn.All.Select(make => make().Manifest)
             .Select(m => new TestPlugin(m with { Settings = [.. m.Settings.Select(s => narrow.FirstOrDefault(n => n.Saved == s.Saved) ?? s)] }));

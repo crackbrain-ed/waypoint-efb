@@ -8,7 +8,7 @@ using WayPoint.Core.Setup;
 namespace WayPoint.Tests;
 
 /// <summary>The choice page's airlines and the one press on a card, on invented pages in the real browser.</summary>
-[Collection(WebView2Tests.Name)]
+[Collection(WebView2Tests.Jumpseat)]
 public sealed class AirlinePickScriptTests
 {
 
@@ -59,7 +59,7 @@ public sealed class AirlinePickScriptTests
     private sealed class Browser : IAsyncDisposable
     {
         private readonly UiThread _ui = new();
-        private readonly TempFolder _folder = new();
+        private readonly TempFolder _folder = new(browser: true);
         private LocalPages _pages = null!;
         private WebViewPageHost _host = null!;
         private IPageWindow _window = null!;
@@ -103,11 +103,7 @@ public sealed class AirlinePickScriptTests
             _ui.Run(() => { _host.Dispose(); return 0; });
             await _pages.DisposeAsync();
             _ui.Dispose();
-            for (var i = 0; i < 40; i++)
-            {
-                try { _folder.Dispose(); break; }
-                catch (Exception e) when (e is IOException or UnauthorizedAccessException) { await Task.Delay(250); }
-            }
+            _folder.Dispose();
         }
     }
 

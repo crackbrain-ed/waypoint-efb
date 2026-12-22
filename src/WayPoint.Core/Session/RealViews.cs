@@ -3,7 +3,7 @@ using WayPoint.Core.Recording;
 namespace WayPoint.Core.Session;
 
 /// <summary>The real flight of the booked route, as the header says it. The page builds the words.</summary>
-/// <param name="Source">fr24 or adsblol.</param>
+/// <param name="Source">The source's key.</param>
 /// <param name="Outcome">found, route, none or cantTell.</param>
 /// <param name="Why">Set for cantTell.</param>
 /// <param name="Day">The real flight's day; for the free source only when it was seen live now.</param>
@@ -14,7 +14,7 @@ public sealed record TwinView(
     DateTimeOffset? OffAt, bool SeenLive, string? Attribution);
 
 /// <param name="State">available, done, noTrack or cantTell.</param>
-/// <param name="Credits">40 for Flightradar24, 0 for the free source.</param>
+/// <param name="Credits">40 for the source with a key, 0 for the free source.</param>
 public sealed record CompareOffer(string State, int Credits);
 
 /// <summary>From the raw full-summary row while it is kept. A null is a value that can't be told.</summary>

@@ -1,4 +1,7 @@
-using WayPoint.Core.Pegasus;
+using WayPoint.Core.Plugins;
+using WayPoint.Core.Plugins.Contracts;
+using WayPoint.Core.Tracking;
+using WayPoint.Plugins.Pegasus;
 
 namespace WayPoint.Tests;
 
@@ -10,42 +13,44 @@ public sealed class PegasusLogTests : IDisposable
     public void Dispose() => _folder.Dispose();
 
     private string Day(string name) => Path.Combine(_folder.Path, name);
-    private PegasusLogFile Reader(string? folder = null) => new(() => folder ?? _folder.Path, _log.Add);
-    private static IReadOnlyList<PegasusSign> Signs(PegasusRead read) => read.Signs;
+    private PegasusReader Reader(string? folder = null) => new(Files(() => folder ?? _folder.Path));
+    private DailyLogFiles Files(Func<string?> folder, Action<string>? log = null) => new("pegasus", "Pegasus", folder, log ?? _log.Add);
+    private static TrackerSign? Sign(string line) => new PegasusPlugin().Hear([line]).Is(out var signs) && signs.Count > 0 ? signs.Single() : null;
+    private static IReadOnlyList<TrackerSign> Signs(TrackerRead read) => read.Signs;
 
     [Theory]
-    [InlineData("2026-01-10 [INF] Telemetry recording started for booking #1", PegasusSign.TrackingStarted)]
-    [InlineData("Sending PIREP", PegasusSign.ReportSending)]
-    [InlineData("Flight Phase: CockpitPreparation", PegasusSign.OnGround)]
-    [InlineData("Flight Phase: Pushback", PegasusSign.OnGround)]
-    [InlineData("Flight Phase: TaxiOut", PegasusSign.OnGround)]
-    [InlineData("Flight Phase: Takeoff", PegasusSign.Flying)]
-    [InlineData("Flight Phase: Climb", PegasusSign.Flying)]
-    [InlineData("Flight Phase: Cruise", PegasusSign.Flying)]
-    [InlineData("Flight Phase: Descent", PegasusSign.Flying)]
-    [InlineData("Flight Phase: Approach", PegasusSign.Flying)]
-    [InlineData("Flight Phase: Final Approach", PegasusSign.Flying)]
-    [InlineData("Flight Phase: Landing", PegasusSign.Flying)]
-    [InlineData("Flight Phase: TaxiIn", PegasusSign.Flying)]
-    [InlineData("Flight Phase: Completed", PegasusSign.Completed)]
-    [InlineData("12:00 Flight could not be started", PegasusSign.StartFailed)]
-    public void The_phrases_of_the_log_are_signs(string line, PegasusSign sign) => Assert.Equal(sign, PegasusLines.Sign(line));
+    [InlineData("2026-01-10 [INF] Telemetry recording started for booking #1", TrackerSign.TrackingStarted)]
+    [InlineData("Sending PIREP", TrackerSign.ReportSending)]
+    [InlineData("Flight Phase: CockpitPreparation", TrackerSign.OnGround)]
+    [InlineData("Flight Phase: Pushback", TrackerSign.OnGround)]
+    [InlineData("Flight Phase: TaxiOut", TrackerSign.OnGround)]
+    [InlineData("Flight Phase: Takeoff", TrackerSign.Flying)]
+    [InlineData("Flight Phase: Climb", TrackerSign.Flying)]
+    [InlineData("Flight Phase: Cruise", TrackerSign.Flying)]
+    [InlineData("Flight Phase: Descent", TrackerSign.Flying)]
+    [InlineData("Flight Phase: Approach", TrackerSign.Flying)]
+    [InlineData("Flight Phase: Final Approach", TrackerSign.Flying)]
+    [InlineData("Flight Phase: Landing", TrackerSign.Flying)]
+    [InlineData("Flight Phase: TaxiIn", TrackerSign.Flying)]
+    [InlineData("Flight Phase: Completed", TrackerSign.Completed)]
+    [InlineData("12:00 Flight could not be started", TrackerSign.StartFailed)]
+    public void The_phrases_of_the_log_are_signs(string line, TrackerSign sign) => Assert.Equal(sign, Sign(line));
 
     [Theory]
     [InlineData("Flight Phase: Shutdown")]
     [InlineData("Flight Phase: Something New")]
     [InlineData("SimConnect open")]
     [InlineData("")]
-    public void Other_lines_say_nothing(string line) => Assert.Null(PegasusLines.Sign(line));
+    public void Other_lines_say_nothing(string line) => Assert.Null(Sign(line));
 
     [Fact]
     public void A_new_flight_starts_at_the_end()
     {
         File.WriteAllText(Day("pegasus20260110.log"), "Telemetry recording started\nFlight Phase: Climb\n");
         var reader = Reader();
-        Assert.Equal(new PegasusRead(true, []), reader.Read("flight-1"));
+        Assert.Equal(new TrackerRead(true, []), reader.Read("flight-1"));
         File.AppendAllText(Day("pegasus20260110.log"), "Flight Phase: Cruise\n");
-        Assert.Equal([PegasusSign.Flying], Signs(reader.Read("flight-1")));
+        Assert.Equal([TrackerSign.Flying], Signs(reader.Read("flight-1")));
         Assert.Empty(reader.Read("flight-1").Signs);
         File.AppendAllText(Day("pegasus20260110.log"), "Sending PIREP\n");
         // Another flight starts at the end again: the line before it is not counted.
@@ -61,9 +66,9 @@ public sealed class PegasusLogTests : IDisposable
         File.AppendAllText(Day("pegasus20260110.log"), "Telemetry recording");
         Assert.Empty(reader.Read("f").Signs);
         File.AppendAllText(Day("pegasus20260110.log"), " started\n");
-        Assert.Equal([PegasusSign.TrackingStarted], Signs(reader.Read("f")));
+        Assert.Equal([TrackerSign.TrackingStarted], Signs(reader.Read("f")));
         File.AppendAllText(Day("pegasus20260110.log"), new string('x', 70_000) + " Sending PIREP\nSending PIREP\n");
-        Assert.Equal([PegasusSign.ReportSending], Signs(reader.Read("f")));
+        Assert.Equal([TrackerSign.ReportSending], Signs(reader.Read("f")));
     }
 
     [Fact]
@@ -73,7 +78,7 @@ public sealed class PegasusLogTests : IDisposable
         var reader = Reader();
         reader.Read("f");
         File.WriteAllText(Day("pegasus20260110.log"), "Sending PIREP\n");
-        Assert.Equal([PegasusSign.ReportSending], Signs(reader.Read("f")));
+        Assert.Equal([TrackerSign.ReportSending], Signs(reader.Read("f")));
     }
 
     [Fact]
@@ -84,7 +89,7 @@ public sealed class PegasusLogTests : IDisposable
         reader.Read("f");
         File.AppendAllText(Day("pegasus20260110.log"), "Telemetry recording started\n");
         File.WriteAllText(Day("pegasus20260111.log"), "Flight Phase: Pushback\nSending PIREP\n");
-        Assert.Equal([PegasusSign.TrackingStarted, PegasusSign.OnGround, PegasusSign.ReportSending], Signs(reader.Read("f")));
+        Assert.Equal([TrackerSign.TrackingStarted, TrackerSign.OnGround, TrackerSign.ReportSending], Signs(reader.Read("f")));
     }
 
     [Fact]
@@ -96,11 +101,11 @@ public sealed class PegasusLogTests : IDisposable
         reader.Read("f");
         File.AppendAllText(old, "Telemetry recording started\n");
         File.WriteAllText(Day("pegasus20260111.log"), "Sending PIREP\n");
-        PegasusRead held;
+        TrackerRead held;
         using (new FileStream(old, FileMode.Open, FileAccess.Read, FileShare.None)) held = reader.Read("f");
         Assert.False(held.Readable);
         Assert.Empty(held.Signs);
-        Assert.Equal([PegasusSign.TrackingStarted, PegasusSign.ReportSending], Signs(reader.Read("f")));
+        Assert.Equal([TrackerSign.TrackingStarted, TrackerSign.ReportSending], Signs(reader.Read("f")));
         Assert.Empty(reader.Read("f").Signs);
     }
 
@@ -115,9 +120,9 @@ public sealed class PegasusLogTests : IDisposable
         Assert.True(filler.Length > 1_000_000);
         File.AppendAllText(old, filler + "Telemetry recording started\n");
         File.WriteAllText(Day("pegasus20260111.log"), "Sending PIREP\n");
-        var all = new List<PegasusSign>();
+        var all = new List<TrackerSign>();
         for (var i = 0; i < 10; i++) all.AddRange(Signs(reader.Read("f")));
-        Assert.Equal([PegasusSign.TrackingStarted, PegasusSign.ReportSending], all);
+        Assert.Equal([TrackerSign.TrackingStarted, TrackerSign.ReportSending], all);
     }
 
     [Fact]
@@ -145,7 +150,7 @@ public sealed class PegasusLogTests : IDisposable
             reader.Read("f");
             writer.Write("Sending PIREP\n"u8);
             writer.Flush();
-            Assert.Equal([PegasusSign.ReportSending], Signs(reader.Read("f")));
+            Assert.Equal([TrackerSign.ReportSending], Signs(reader.Read("f")));
             // Between reads nothing is held: Pegasus may rename or delete the file.
             File.Move(path, Day("renamed.txt"));
             File.Delete(Day("renamed.txt"));
@@ -161,9 +166,9 @@ public sealed class PegasusLogTests : IDisposable
         Assert.False(reader.Read("f").Readable);
         Directory.CreateDirectory(folder);
         File.WriteAllText(Path.Combine(folder, "pegasus20260110.log"), "Sending PIREP\n");
-        Assert.Equal(new PegasusRead(true, []), reader.Read("f"));
+        Assert.Equal(new TrackerRead(true, []), reader.Read("f"));
         File.AppendAllText(Path.Combine(folder, "pegasus20260110.log"), "Flight Phase: Climb\n");
-        Assert.Equal([PegasusSign.Flying], Signs(reader.Read("f")));
+        Assert.Equal([TrackerSign.Flying], Signs(reader.Read("f")));
     }
 
     [Fact]
@@ -172,7 +177,7 @@ public sealed class PegasusLogTests : IDisposable
         var reader = Reader();
         Assert.True(reader.Read("f").Readable);
         File.WriteAllText(Day("pegasus20260110.log"), "Telemetry recording started\n");
-        Assert.Equal([PegasusSign.TrackingStarted], Signs(reader.Read("f")));
+        Assert.Equal([TrackerSign.TrackingStarted], Signs(reader.Read("f")));
     }
 
     [Fact]
@@ -180,7 +185,7 @@ public sealed class PegasusLogTests : IDisposable
     {
         var log = new List<string>();
         File.WriteAllText(Day("pegasus20260110.log"), "");
-        var reader = new PegasusLogFile(() => _folder.Path, log.Add);
+        var reader = new PegasusReader(Files(() => _folder.Path, log.Add));
         reader.Read("f");
         File.AppendAllText(Day("pegasus20260110.log"), File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "fixtures", "pegasus", "pegasus20260110.log")));
         var read = reader.Read("f");
@@ -199,16 +204,16 @@ public sealed class PegasusLogTests : IDisposable
     {
         var path = Path.Combine(AppContext.BaseDirectory, "fixtures", "pegasus", "example.jsonl");
         var elapsed = TimeSpan.FromSeconds(10);
-        var log = new FixturePegasusLog(path, () => elapsed);
+        var log = new PegasusReader(new FixtureProgramLog(path, () => elapsed));
         Assert.Empty(log.Read("f").Signs);
         elapsed = TimeSpan.FromSeconds(150);
-        Assert.Equal([PegasusSign.OnGround, PegasusSign.TrackingStarted, PegasusSign.OnGround], Signs(log.Read("f")));
+        Assert.Equal([TrackerSign.OnGround, TrackerSign.TrackingStarted, TrackerSign.OnGround], Signs(log.Read("f")));
         elapsed = TimeSpan.FromSeconds(2850);
         var shutdown = Signs(log.Read("f"));
-        Assert.Contains(PegasusSign.Completed, shutdown);
-        Assert.DoesNotContain(PegasusSign.ReportSending, shutdown);
+        Assert.Contains(TrackerSign.Completed, shutdown);
+        Assert.DoesNotContain(TrackerSign.ReportSending, shutdown);
         elapsed = TimeSpan.FromSeconds(3100);
-        Assert.Equal([PegasusSign.ReportSending], Signs(log.Read("f")));
+        Assert.Equal([TrackerSign.ReportSending], Signs(log.Read("f")));
         elapsed = TimeSpan.FromSeconds(3200);
         Assert.Empty(log.Read("g").Signs);
     }
@@ -234,12 +239,12 @@ public sealed class PegasusLogTests : IDisposable
         File.WriteAllText(Path.Combine(folder, "pegasus20260110.log"), "");
         File.WriteAllText(Path.Combine(other, "pegasus20260111.log"), "Sending PIREP\n");
         var current = folder;
-        var reader = new PegasusLogFile(() => current, _log.Add);
+        var reader = new PegasusReader(Files(() => current));
         reader.Read("f");
         current = other;
         Assert.Empty(reader.Read("f").Signs);
         File.AppendAllText(Path.Combine(other, "pegasus20260111.log"), "Flight Phase: Climb\n");
-        Assert.Equal([PegasusSign.Flying], Signs(reader.Read("f")));
+        Assert.Equal([TrackerSign.Flying], Signs(reader.Read("f")));
     }
 
     [Fact]

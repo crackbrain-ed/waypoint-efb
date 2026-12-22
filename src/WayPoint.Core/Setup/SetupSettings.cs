@@ -22,10 +22,15 @@ public sealed record SetupSettings(
     bool SimBriefInBrowser = false,
     bool KeepAwake = true, bool ChartsButton = true, bool BriefFigures = false,
     bool BackUp = true,
+    bool? SimTablet = null, string? CommunityFolder = null, string? SimTabletPc = null,
     [property: System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)] IReadOnlyList<OwnProfileOn>? OwnProfiles = null)
 {
     /// <summary>The pilot's id on this flying network; null when none is saved, or the network is another one.</summary>
     public MemberId? MemberOn(string? network) => network == Setup.Tools.Vatsim ? Vatsim : null;
+
+    // SimTablet: wayPoint in the sim's tablet. Null until the pilot's first press, and again once a Remove is done; false while one waits.
+    // CommunityFolder: chosen by the pilot where the sim's own settings name none.
+    // SimTabletPc: the PC both belong to, not its name. On another PC neither counts: read them through SetupService.
 
     /// <summary>SimBrief's page opens in wayPoint's own window, unless the pilot chose their browser.</summary>
     [System.Text.Json.Serialization.JsonIgnore]

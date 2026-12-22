@@ -18,6 +18,7 @@ import { FindHelp } from './FindHelp.tsx';
 import { BookForMe } from './SwitchRow.tsx';
 import { Icon } from './Icon.tsx';
 import { LockContext } from './LockButton.tsx';
+import { PcCard } from './PcOnly.tsx';
 import { PinField, checkNew, wordsOf } from './PinFields.tsx';
 
 type Step = 'welcome' | StepId | 'done';
@@ -36,6 +37,8 @@ export function useSetup({ setup, postSetup }: SetupCalls, onAnswer?: (before: S
   // The latest answer, not the rendered one: one press can post twice.
   const held = useRef<SetupView | null>(null);
   const show = useCallback((next: SetupView) => {
+    // The program takes the tablet for the PC: here the page itself leaves the pilot's apps to the PC.
+    if (__TABLET__ && next.apps) next = { ...next, apps: { ...next.apps, canChange: false } };
     held.current = next;
     setView(next);
   }, []);
@@ -345,7 +348,8 @@ export function FirstRun({ appChoices, browseApp, history, readHistory, bringIn,
       <Page {...common} tight back={() => setStep(before('found'))} next={{ label: 'Continue', go: () => void go(), disabled: busy }}>
         <Progress picked={chosen} current="found" />
         <h1 className="wp-wizard__title" tabIndex={-1}>Found on this PC</h1>
-        <p className="wp-wizard__lead">Nothing to grant and nothing to type. Untick what you don't use.</p>
+        {__TABLET__ ? <PcCard label="Which of them you use" rows={[['app', 'Which of them you use']]} />
+          : <p className="wp-wizard__lead">Nothing to grant and nothing to type. Untick what you don't use.</p>}
         <section className="wp-card wp-card--compact wp-list--dense">
           <header className="wp-card__header">
             <h2 className="wp-card__title" id="found-title">Nothing to grant ({present.length})</h2>
@@ -363,10 +367,10 @@ export function FirstRun({ appChoices, browseApp, history, readHistory, bringIn,
                   </span>
                   <span />
                   <span className="wp-list-row__trail">
-                    <button type="button" className="wp-checkbox" role="checkbox" aria-checked={on} aria-label={`Use ${tool.name}`}
+                    {!__TABLET__ && <button type="button" className="wp-checkbox" role="checkbox" aria-checked={on} aria-label={`Use ${tool.name}`}
                       onClick={() => setTicked(on ? used.filter((x) => x !== d.id) : [...used, d.id])}>
                       <Icon name="check" className="wp-checkbox__check" /><Icon name="minus" className="wp-checkbox__mixed" />
-                    </button>
+                    </button>}
                   </span>
                 </label>
               );
@@ -561,7 +565,7 @@ export function FirstRun({ appChoices, browseApp, history, readHistory, bringIn,
       <Page {...common} tight wide back={() => setStep(before('pin'))} next={{ label: 'Continue', go: () => void go(), disabled: busy || pinBusy }}>
         <Progress picked={chosen} current="pin" />
         <h1 className="wp-wizard__title" tabIndex={-1}>Protect wayPoint with a PIN</h1>
-        {pinSet ? (
+        {__TABLET__ ? <PcCard label="PIN" rows={[['lock', 'PIN']]} /> : pinSet ? (
           <p className="wp-wizard__lead">The PIN is on. Change it any time in Settings, under Phone and tablet.</p>
         ) : (
           <>
@@ -619,7 +623,7 @@ export function FirstRun({ appChoices, browseApp, history, readHistory, bringIn,
       <p className="wp-wizard__note" data-note="flows">
         <Icon name="info" /><span>wayPoint books in vAMSYS and makes SimBrief plans when you press Dispatch, in windows of its own. You sign in there once. It then files the plan, starts your apps and connects. Switch any of it off in Flows.</span>
       </p>
-      <YourApps view={view} busy={busy} looking={looking} post={(...sent) => void post(...sent)} scan={() => void scan()} onAdd={() => setAdding(true)} />
+      {__TABLET__ ? <PcCard label="Your apps" rows={[['app', 'Your apps']]} /> : <YourApps view={view} busy={busy} looking={looking} post={(...sent) => void post(...sent)} scan={() => void scan()} onAdd={() => setAdding(true)} />}
       {doneRows(view).some((row) => (row.key === 'vatsim' || row.key === 'airline') && row.skipped) && (
         <p className="wp-wizard__note">
           <Icon name="info" />

@@ -30,7 +30,11 @@ public sealed class ProgramTests : IDisposable
     private static ProgramAccess Of(string id) => Ours.Find(id)!.Manifest!.Program!;
     private string? FileOf(string tool) => _pc.Detector(Ours).Executable(tool);
     private T Service<T>(PluginManifest plugin) where T : class, IHostService => (T)PluginPc.Local(_pc.Finder, _ => true).For(plugin, typeof(T))!;
-    private Task<Answer<string>> Read(string path) => Service<IRootedFiles>(Reads).ReadAsync(path, default);
+    private async Task<Answer<string>> Read(string path)
+    {
+        var said = await Service<IRootedFiles>(Reads).ReadAsync(path, default);
+        return said.Is(out var file) ? Answer.Of(file.Text) : Answer.CantTell<string>(said.CantTell!);
+    }
 
     // K6.1 and K6.2: found, and the program file, as declared.
 
@@ -55,7 +59,7 @@ public sealed class ProgramTests : IDisposable
     [Fact]
     public void A_program_is_still_found_when_its_plugin_s_code_has_failed()
     {
-        var plugin = Manifested("vpilot", PluginKind.App, Capability.InstallRead) with { Program = Of("vpilot") };
+        var plugin = Manifested("vpilot", PluginKind.App, Capability.InstallRead, Capability.ProgramStart, Capability.ProgramClose) with { Program = Of("vpilot") };
         var (registry, _) = Started([new TestPlugin(plugin, start: _ => throw new InvalidOperationException())]);
         Assert.NotNull(registry.All[0].Failed);
         _pc.InstallAll();
@@ -192,7 +196,8 @@ public sealed class ProgramTests : IDisposable
             Assert.Equal(typeof(Answer<bool>), only.ReturnType);
             Assert.Empty(only.GetParameters());
         }
-        Assert.Equal([typeof(string), typeof(CancellationToken)], Assert.Single(typeof(IRootedFiles).GetMethods()).GetParameters().Select(p => p.ParameterType));
+        // Of the log it names nothing: the core knows which files those are.
+        Assert.Equal(["LinesBackAsync(Func`2, CancellationToken)", "ReadAsync(String, CancellationToken)"], typeof(IRootedFiles).GetMethods().Select(m => $"{m.Name}({string.Join(", ", m.GetParameters().Select(p => p.ParameterType.Name))})").Order());
     }
 
     private static string Said(Answer<bool> answer) => answer.Is(out var value) ? value.ToString() : answer.CantTell!;
@@ -204,7 +209,7 @@ public sealed class ProgramTests : IDisposable
         var registry = Source("WayPoint.App", "WindowsRegistry.cs");
         Assert.Equal(1, Regex.Count(registry, @"OpenSubKey\(key, writable: false\)"));
         Assert.Equal(1, Regex.Count(registry, "OpenSubKey"));
-        var all = registry + Source("WayPoint.App", "WindowsProgramDetector.cs") + Source("WayPoint.Core", "Plugins", "ProgramFinder.cs") + Source("WayPoint.Core", "Plugins", "PluginPc.cs");
+        var all = registry + Source("WayPoint.App", "WindowsProgramDetector.cs") + Source("WayPoint.Core", "Plugins", "ProgramFinder.cs") + Source("WayPoint.Core", "Plugins", "PluginPc.cs") + Source("WayPoint.Core", "Plugins", "ProgramLog.cs");
         Assert.DoesNotMatch(@"SetValue|CreateSubKey|DeleteSubKey|DeleteValue|SetAccessControl|File\.(Write|Append|Create|Delete|Move|Copy)|Directory\.(Create|Delete|Move)|FileAccess\.(ReadWrite|Write)|FileMode\.(?!Open\b)", all);
         Assert.Equal(["Below", "Has", "Value"], typeof(IPcRegistry).GetMethods().Select(m => m.Name).Order());
     }
@@ -318,6 +323,57 @@ public sealed class ProgramTests : IDisposable
         Assert.True(File.Exists(Path.Combine(away, "secret.txt")));
     }
 
+    /// <summary>K12.2: only where the manifest says so. The folder may be the pilot's own link; below it none is followed.</summary>
+    [Fact]
+    public async Task A_folder_read_as_it_stands_needs_no_record_and_may_be_a_link_itself()
+    {
+        var moved = _pc.Folder(_pc.Outside, "moved");
+        File.WriteAllBytes(_pc.File(moved, "one.txt"), [0x31, 0xB0]);
+        File.SetLastWriteTimeUtc(Path.Combine(moved, "one.txt"), new(2026, 1, 10, 9, 58, 0, DateTimeKind.Utc));
+        var link = Path.Combine(_pc.Local, "Example Weather");
+        Directory.CreateDirectory(_pc.Local);
+        Junction(link, moved);
+        var plugin = Reads with { Program = Reads.Program! with { Reads = [new(FolderRoot.LocalData, ["Example Weather"])], ReadsAsItStands = true, ReadsLatin1 = true } };
+        Assert.True((await Service<IRootedFiles>(plugin).ReadAsync("one.txt", default)).Is(out var file));
+        Assert.Equal(new FileText("1°", new(2026, 1, 10, 9, 58, 0, TimeSpan.Zero)), file);
+        Assert.Equal("no folder", (await Service<IRootedFiles>(plugin with { Program = plugin.Program with { ReadsAsItStands = false } }).ReadAsync("one.txt", default)).CantTell);
+        Junction(Path.Combine(moved, "further"), _pc.Folder(_pc.Outside, "away"));
+        _pc.File(_pc.Outside, "away", "two.txt");
+        Assert.Equal("a link", (await Service<IRootedFiles>(plugin).ReadAsync(@"further\two.txt", default)).CantTell);
+        Directory.Delete(Path.Combine(moved, "further"));
+        Directory.Delete(link);
+        // Said of files that are not read, it is no manifest.
+        Assert.Null(ManifestCheck.Refuse(plugin));
+        Assert.NotNull(ManifestCheck.Refuse(plugin with { Program = plugin.Program with { Reads = [] } }));
+    }
+
+    /// <summary>K6's note for K16: the pilot may have moved the log folder and left a link. It was read then, and is.</summary>
+    [Fact]
+    public async Task The_daily_log_is_read_through_a_folder_that_is_a_link()
+    {
+        var plugin = Reads with { Program = Reads.Program! with { DailyLog = "example" } };
+        var logs = Path.Combine(InstallExample(), "Logs");
+        var moved = _pc.Folder(_pc.Outside, "moved");
+        Directory.Delete(logs, recursive: true);
+        Junction(logs, moved);
+        var pc = PluginPc.Local(_pc.Finder, _ => true);
+        var log = pc.LogOf(plugin)!;
+        Assert.Same(log, pc.LogOf(plugin));
+        Assert.True(log.Since("one").Readable);
+        File.WriteAllText(Path.Combine(moved, "example20260110.log"), "first\r\nsecond\r\nhalf");
+        File.WriteAllText(Path.Combine(moved, "example.log"), "another\n");
+        Assert.Equal(["first", "second"], log.Since("one").Lines);
+        List<string> back = [];
+        var files = (IRootedFiles)pc.For(plugin, typeof(IRootedFiles))!;
+        Assert.True((await files.LinesBackAsync(line => { back.Add(line); return line == "first"; }, default)).Is(out var found) && found);
+        Assert.Equal(["second", "first"], back);
+        Assert.True((await files.LinesBackAsync(_ => false, default)).Is(out found) && !found);
+        // One that declares no log has none.
+        Assert.Null(pc.LogOf(Reads));
+        Assert.Equal("the log was not read", (await Service<IRootedFiles>(Reads).LinesBackAsync(_ => true, default)).CantTell);
+        Directory.Delete(logs);
+    }
+
     [Fact]
     public async Task A_file_that_is_too_long_is_can_t_tell()
     {
@@ -353,12 +409,14 @@ public sealed class ProgramTests : IDisposable
         var setup = new SetupService(new JsonSettingsStore(data.Path, log.Enqueue), new PlanReader(null!), _pc.Detector(registry));
         var view = JsonSerializer.Serialize(setup.View());
         Assert.Contains("starts with the sim", view);
-        var reader = new PegasusLogFile(() => _pc.Finder.ReadFolder(Of("pegasus")), log.Enqueue);
+        var pc = PluginPc.Local(_pc.Finder, _ => null, log.Enqueue);
+        var reader = pc.LogOf(registry.Find("pegasus")!.Manifest!)!;
         var daily = Path.Combine(_pc.InstallFolders[ProgramId.Pegasus], "Logs", "pegasus20260110.log");
-        reader.Read("one");
+        reader.Since("one");
         using var heldLog = new FileStream(daily, FileMode.Create, FileAccess.Write, FileShare.None);
-        reader.Read("one");
-        Assert.Contains(log, l => l.Contains("was not read"));
+        reader.Since("one");
+        Assert.Null(reader.Back(_ => true));
+        Assert.Equal(["The Pegasus log was not read: IOException", "The Pegasus log was not read: IOException"], log.Where(l => l.Contains("was not read")));
         await using var host = await Host.Start(new QuietSource(), plugins: registry, pegasus: reader, tee: log.Enqueue);
         string[] shown = [view, .. said, (await host.State()).GetRawText(), await host.Http.GetStringAsync("/api/plugins"), await host.Http.GetStringAsync("/api/setup"), .. log];
         Assert.All(shown, s =>

@@ -1,6 +1,8 @@
 using WayPoint.Core.Plugins;
 using WayPoint.Tests.Plugins;
 using WayPoint.Core.Pegasus;
+using WayPoint.Core.Plugins.Contracts;
+using WayPoint.Core.Tracking;
 using WayPoint.Core.Plans;
 using WayPoint.Core.Recording;
 using WayPoint.Core.Session;
@@ -91,7 +93,7 @@ public sealed class ReportKeptTests : IDisposable
         _session.Tick(At(_now));
     }
 
-    private void Log(params PegasusSign[] signs) => _session.PegasusArrived(_session.PegasusWatch()!, new PegasusRead(true, signs), At(_now));
+    private void Log(params TrackerSign[] signs) => _session.PegasusArrived(_session.PegasusWatch()!, new TrackerRead(true, signs), At(_now));
 
     private static PegasusLook End(BookingMatch line = BookingMatch.Same) =>
         Looks.Look(complete: ControlState.Enabled, cancels: 1, steps: 4, line: line) with { MayEnd = true };
@@ -158,7 +160,7 @@ public sealed class ReportKeptTests : IDisposable
     {
         var id = Fly();
         Assert.True(File.Exists(Kept));
-        Log(PegasusSign.ReportSending);
+        Log(TrackerSign.ReportSending);
         Second();
         Assert.Null(Snap().Flight!.Report);
         Assert.False(File.Exists(Kept));
@@ -210,7 +212,7 @@ public sealed class ReportKeptTests : IDisposable
     {
         var id = Fly();
         var file = File.ReadAllText(Kept);
-        Log(PegasusSign.ReportSending);
+        Log(TrackerSign.ReportSending);
         Second();
         File.WriteAllText(Kept, file);
         // The same with the planner there from the start.
@@ -246,7 +248,7 @@ public sealed class ReportKeptTests : IDisposable
         // Pegasus's log was not read while wayPoint was closed: it does not say completed.
         Assert.Equal(new ReportView(false, false, true), Snap().Flight!.Report);
         Assert.Equal(CommandResult.ReportYours, _session.SendReport(id, At(_now)));
-        Log(PegasusSign.Completed);
+        Log(TrackerSign.Completed);
         Assert.Null(Turns(End(), 90));
         Assert.Equal(new ReportView(true, false, true), Snap().Flight!.Report);
 
@@ -254,7 +256,7 @@ public sealed class ReportKeptTests : IDisposable
         Assert.Equal(0, _presses);
         Assert.Equal(PegasusStep.Complete, Turns(End()));
         Assert.Equal(PegasusStep.Submit, Turns(Looks.Summary));
-        Log(PegasusSign.ReportSending);
+        Log(TrackerSign.ReportSending);
         Assert.Null(Turns(Looks.Empty));
         Assert.Null(Snap().Flight!.Report);
         Assert.Equal(CommandResult.Ok, _session.Done(id, At(_now)));
@@ -269,7 +271,7 @@ public sealed class ReportKeptTests : IDisposable
         var id = Fly();
         Restart();
         SimAgain();
-        Log(PegasusSign.Completed);
+        Log(TrackerSign.Completed);
         // The page that is pressed without a line in the same run, too.
         foreach (var page in new[] { End(line), Looks.Completed with { UserLine = line } })
         {
@@ -292,12 +294,12 @@ public sealed class ReportKeptTests : IDisposable
     public void What_was_pressed_before_the_restart_is_never_pressed_again(bool submitted)
     {
         var id = Fly();
-        Log(PegasusSign.Completed);
+        Log(TrackerSign.Completed);
         Assert.Equal(PegasusStep.Complete, Turns(End()));
         if (submitted) Assert.Equal(PegasusStep.Submit, Turns(Looks.Summary));
         Restart();
         SimAgain();
-        Log(PegasusSign.Completed);
+        Log(TrackerSign.Completed);
         foreach (var page in new[] { End(), Looks.Summary })
         {
             Assert.Null(Turns(page));
@@ -312,7 +314,7 @@ public sealed class ReportKeptTests : IDisposable
     public void In_the_same_run_Send_it_leaves_what_is_under_way_and_ends_with_Leave_it_to_me()
     {
         var id = Fly();
-        Log(PegasusSign.Completed);
+        Log(TrackerSign.Completed);
         Assert.Null(Turns(End(), 2));
         var round = Snap().Pegasus!.Round;
         Assert.Equal(new ReportView(true, false, false), Snap().Flight!.Report);

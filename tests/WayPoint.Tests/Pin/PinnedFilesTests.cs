@@ -72,7 +72,7 @@ public sealed class PinnedFilesTests
     /// address. A name counts as a part of a path alone, and the PC's as a host too: it may be a common word.
     /// </summary>
     private static bool OfThisPc(string text) =>
-        text.Contains(Path.GetTempPath().TrimEnd('\\'), StringComparison.OrdinalIgnoreCase) || text.Contains("waypoint-test-", StringComparison.OrdinalIgnoreCase)
+        text.Contains(Path.GetTempPath().TrimEnd('\\'), StringComparison.OrdinalIgnoreCase) || text.Contains("waypoint-testrun-", StringComparison.OrdinalIgnoreCase)
         || new[] { Environment.UserName, Environment.MachineName }.Any(own => Regex.IsMatch(text, $@"(?i)[\\/]{Regex.Escape(own)}(?:[\\/]|$)"))
         || Regex.IsMatch(text, $@"(?i)//(?:[^/\s@]*@)?{Regex.Escape(Environment.MachineName)}(?![\w-])|(?<![\w.-]){Regex.Escape(Environment.MachineName)}:[0-9]{{2,5}}(?![0-9])")
         || Regex.IsMatch(text, @"(?i)(?<![a-z])[a-z]:[\\/](?!Example|/)|[\\/]Users[\\/]|/home/|[\w.]+@[\w-]+\.\w+");

@@ -387,7 +387,7 @@ public sealed partial class FlightSession
             PlanRead = flight is { Status: FlightStatus.Open, Active: false } ? read : read with { Status = null },
             Place = place, Asks = asks, Checks = flight.Checks.Count > 0 ? Stored(flight.Checks) : LiveChecks(plan, flight, now), Loading = plan.Loading(),
             Network = NetworkViewOf(flight, plan, now),
-            PegasusNotStarted = flight.Status == FlightStatus.Open ? plan.PegasusNotStarted(asks) : null,
+            OfPlugins = flight.Status == FlightStatus.Open ? plan.OfTracker(asks) : null,
         };
     }
 

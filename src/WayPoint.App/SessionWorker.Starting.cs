@@ -154,7 +154,7 @@ public sealed partial class SessionWorker
         });
     }
 
-    /// <summary>After each work item: an attempt no longer wanted must not start anything.</summary>
+    /// <summary>Before a command answers and after each work item: an attempt no longer wanted must not start anything.</summary>
     private void EndAttempts()
     {
         for (var i = _attempts.Count - 1; i >= 0; i--)

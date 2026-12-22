@@ -174,7 +174,8 @@ public sealed class PluginRegistry
         {
             var plugin = make();
             var manifest = plugin.Manifest;
-            read = (plugin, manifest, ManifestCheck.Refuse(manifest));
+            // What a source of real flights answers is stored, so it says for how long.
+            read = (plugin, manifest, ManifestCheck.Refuse(manifest) ?? (plugin is IRealFlights && manifest.Keeps is null ? "it does not say how long its answers are kept" : null));
         }, limit);
         return failed is null ? read : (null, null, failed);
     }
@@ -232,7 +233,7 @@ public sealed class PluginRegistry
     {
         var (manifest, program) = (p.Manifest!, p.Manifest!.Program!);
         return new Setup.KnownProgram(p.Id, program.Called ?? manifest.Name, program.Process) { Via = program.Via, Start = program.Start, Close = program.Close,
-            IsClient = p.Plugin is INetworkClient };
+            GivesWeather = p.Plugin is ISimWeather, IsClient = p.Plugin is INetworkClient };
     }));
 
     /// <summary>The profiles of the aircraft in use.</summary>
@@ -254,6 +255,9 @@ public sealed class PluginRegistry
 
     /// <summary>The one that fills a role where these programs are in use; null when none of them does.</summary>
     public Filled<T>? Filler<T>(IEnumerable<string> programs) where T : class, IRole => Filling<T>().FirstOrDefault(p => programs.Contains(p.Plugin.Id));
+
+    /// <summary>The first that fills a role no choice of programs decides; null when none does.</summary>
+    public Filled<T>? Filler<T>() where T : class, IRole => Filling<T>().FirstOrDefault();
 
     private sealed class Host(PluginEntry plugin, Func<PluginManifest, Type, IHostService?>? services) : IPluginHost
     {

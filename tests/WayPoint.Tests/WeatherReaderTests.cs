@@ -347,17 +347,18 @@ public sealed class WeatherReaderTests
 
     private static readonly DateTimeOffset Now = new(2026, 1, 10, 10, 5, 0, TimeSpan.Zero);
     private static AtisFound Atis(string? text, string? letter = "K") => new(true, letter, null, text, Now);
-    private static ActiveSkyWeather Sky(string metar, int minutesOld = 2) => new(Now.AddMinutes(-minutesOld), new Dictionary<string, string> { ["XEXB"] = metar });
+    private static FlownWeather Sky(string metar, int minutesOld = 2) => new(Now.AddMinutes(-minutesOld), new Dictionary<string, string> { ["XEXB"] = metar });
+    private static readonly WayPoint.Core.Setup.KnownProgram Program = Support.Programs.Weather!;
     private const string Report = "XEXB 100950Z 23014KT 9999 06/04 Q1009";
 
     [Fact]
     public void The_atis_comes_first_then_active_sky_then_the_sim()
     {
-        var atis = AirportWeather.At("XEXB", Atis("XEXB INFORMATION K. 0950Z. 23012KT 9999 07/04 Q1010."), Sky(Report), true, new() { WindSpeedKt = 3 }, Now);
+        var atis = AirportWeather.At("XEXB", Atis("XEXB INFORMATION K. 0950Z. 23012KT 9999 07/04 Q1010."), Program, Sky(Report), true, new() { WindSpeedKt = 3 }, Now);
         Assert.Equal(("atis", "K", Now.AddMinutes(-15), 12, null), (atis.Source, atis.Letter, atis.At, atis.Report!.WindKt, atis.Differs));
-        var sky = AirportWeather.At("XEXB", Atis("XEXB INFORMATION K. LANDING RUNWAY 34."), Sky(Report), true, null, Now);
+        var sky = AirportWeather.At("XEXB", Atis("XEXB INFORMATION K. LANDING RUNWAY 34."), Program, Sky(Report), true, null, Now);
         Assert.Equal(("activeSky", 1009, Report), (sky.Source, sky.Report!.QnhHpa, sky.Text));
-        var sim = AirportWeather.At("XEXB", null, null, false, new() { WindSpeedKt = 7.6, WindFromDeg = 0.2, VisibilityM = 20000, TemperatureC = -1.4, SeaLevelPressureHpa = 1012.6 }, Now);
+        var sim = AirportWeather.At("XEXB", null, Program, null, false, new() { WindSpeedKt = 7.6, WindFromDeg = 0.2, VisibilityM = 20000, TemperatureC = -1.4, SeaLevelPressureHpa = 1012.6 }, Now);
         Assert.Equal(("sim", 8, 360, 10000, true, -1, 1013), (sim.Source, sim.Report!.WindKt, sim.Report.WindFromDeg, sim.Report.VisibilityM,
             sim.Report.VisibilityOrMore, sim.Report.TemperatureC, sim.Report.QnhHpa));
     }
@@ -368,7 +369,7 @@ public sealed class WeatherReaderTests
     [InlineData(null, 2, "No ATIS online. wayPoint can't tell if Active Sky runs.")]
     public void Without_a_report_it_says_what_was_looked_for(bool? runs, int old, string why)
     {
-        var none = AirportWeather.At("XEXB", Atis(null, null), Sky(Report, old), runs, null, Now);
+        var none = AirportWeather.At("XEXB", Atis(null, null), Program, Sky(Report, old), runs, null, Now);
         Assert.Equal((null, null, why), (none.Source, none.Report, none.Why));
     }
 
@@ -379,36 +380,31 @@ public sealed class WeatherReaderTests
     [InlineData("VRB03KT 9999 06/04 Q1009", "/3/")]
     public void Other_weather_in_active_sky_is_told(string flown, string? said)
     {
-        var d = AirportWeather.At("XEXB", Atis("XEXB INFO K 0950Z 23012KT 9999 07/04 Q1010"), Sky("XEXB 100950Z " + flown), true, null, Now).Differs;
+        var d = AirportWeather.At("XEXB", Atis("XEXB INFO K 0950Z 23012KT 9999 07/04 Q1010"), Program, Sky("XEXB 100950Z " + flown), true, null, Now).Differs;
         Assert.Equal(said, d is null ? null : $"{d.WindFromDeg}/{d.WindKt}/{d.QnhHpa}");
     }
 
     [Fact]
     public void Active_sky_is_not_read_yet_until_it_was_and_an_old_report_keeps_no_time()
     {
-        Assert.EndsWith("Active Sky's file is not read yet.", AirportWeather.At("XEXB", Atis(null, null), null, true, null, Now).Why);
-        Assert.EndsWith("Active Sky's file is not read yet.", AirportWeather.At("XEXC", Atis(null, null), Sky(Report) with { Asked = ["XEXB"] }, true, null, Now).Why);
-        Assert.EndsWith("Active Sky has no report for it.", AirportWeather.At("XEXC", Atis(null, null), Sky(Report) with { Asked = ["XEXC"] }, true, null, Now).Why);
-        Assert.Null(AirportWeather.At("XEXB", null, Sky("XEXB 020950Z 23014KT 9999 06/04 Q1009"), true, null, Now).At);
+        Assert.EndsWith("Active Sky's file is not read yet.", AirportWeather.At("XEXB", Atis(null, null), Program, null, true, null, Now).Why);
+        Assert.EndsWith("Active Sky's file is not read yet.", AirportWeather.At("XEXC", Atis(null, null), Program, Sky(Report) with { Asked = ["XEXB"] }, true, null, Now).Why);
+        Assert.EndsWith("Active Sky has no report for it.", AirportWeather.At("XEXC", Atis(null, null), Program, Sky(Report) with { Asked = ["XEXC"] }, true, null, Now).Why);
+        Assert.Null(AirportWeather.At("XEXB", null, Program, Sky("XEXB 020950Z 23014KT 9999 06/04 Q1009"), true, null, Now).At);
     }
 
     [Fact]
     public void A_report_of_before_midnight_is_of_yesterday()
     {
-        var at = AirportWeather.At("XEXB", Atis("XEXB INFO K 2350Z 23012KT 9999 07/04 Q1010"), null, false, null, new(2026, 1, 10, 0, 10, 0, TimeSpan.Zero)).At;
+        var at = AirportWeather.At("XEXB", Atis("XEXB INFO K 2350Z 23012KT 9999 07/04 Q1010"), Program, null, false, null, new(2026, 1, 10, 0, 10, 0, TimeSpan.Zero)).At;
         Assert.Equal(new(2026, 1, 9, 23, 50, 0, TimeSpan.Zero), at);
     }
 
     [Fact]
-    public void Active_skys_file_is_read_while_it_is_written_and_broken_lines_are_skipped()
+    public void Without_a_weather_program_nothing_is_said_of_one()
     {
-        using var folder = new TempFolder();
-        var path = Path.Combine(Path.GetDirectoryName(folder.Db)!, "wx.txt");
-        File.WriteAllText(path, "XEXB\r\n::::\r\nXEXB::nothing of its own\r\nXEXB::XEXB 100950Z 23014KT 9999 06/04 Q1009::*::1\r\nXEXA::XEXA 100950Z 00000KT::*\r\nXEXC::XEXC 100950Z 230");
-        using var writer = new FileStream(path, FileMode.Open, FileAccess.ReadWrite, FileShare.ReadWrite | FileShare.Delete);
-        var read = new ActiveSkyFile(path).Read(["XEXA", "xexb", "XEXC"])!;
-        Assert.Equal(("XEXA 100950Z 00000KT", "XEXB 100950Z 23014KT 9999 06/04 Q1009", 2), (read.Metars["XEXA"], read.Metars["XEXB"], read.Metars.Count));
-        Assert.Null(new ActiveSkyFile(path + ".not").Read(["XEXA"]));
-        Assert.EndsWith(@"\HiFi\AS_FS\Weather\current_wx_snapshot.txt", ActiveSkyFile.Address);
+        var none = AirportWeather.At("XEXB", Atis(null, null), null, Sky(Report), true, null, Now);
+        Assert.Equal((null, "No ATIS online. wayPoint has nothing to read the sim's weather with."), (none.Source, none.Why));
+        Assert.Equal("sim", AirportWeather.At("XEXB", null, null, null, null, new() { WindSpeedKt = 3 }, Now).Source);
     }
 }

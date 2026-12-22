@@ -20,6 +20,9 @@ public sealed record KnownProgram(string Id, string Name, string Process)
 
     /// <summary>When it is asked to close, the lowest first; null when wayPoint never closes it.</summary>
     public int? Close { get; init; }
+
+    /// <summary>It gives the sim its weather.</summary>
+    public bool GivesWeather { get; init; }
 }
 
 /// <summary>
@@ -71,6 +74,9 @@ public sealed class ProgramList
     public IReadOnlyList<string> AfterSim { get; }
 
     public StartOrder Order { get; }
+
+    /// <summary>The one that gives the sim its weather: of all weather programs one is used at a time. Null when no plugin has one.</summary>
+    public KnownProgram? Weather => _all.FirstOrDefault(p => p.GivesWeather);
 
     public bool Has(string id) => Find(id) is not null;
 

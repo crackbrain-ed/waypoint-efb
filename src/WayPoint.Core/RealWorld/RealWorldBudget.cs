@@ -1,28 +1,29 @@
 namespace WayPoint.Core.RealWorld;
 
-public enum Fr24Call { Usage, Light, Full, Track }
+/// <summary>The calls to the source that is asked with the pilot's key.</summary>
+public enum KeyedCall { Usage, Light, Full, Track }
 
-/// <summary>What a Flightradar24 call costs in credits (integrations.md 17.3).</summary>
-public static class Fr24Costs
+/// <summary>What a call with the pilot's key costs in credits (integrations.md 17.3).</summary>
+public static class CreditCosts
 {
     /// <summary>Flights asked for in one day's query.</summary>
     public const int Limit = 10;
 
     /// <summary>The most a call can cost; the check before the call uses it.</summary>
-    public static int WorstCase(Fr24Call call) => call switch
+    public static int WorstCase(KeyedCall call) => call switch
     {
-        Fr24Call.Usage => 0,
-        Fr24Call.Light => Limit * 3,
-        Fr24Call.Full => 3,
+        KeyedCall.Usage => 0,
+        KeyedCall.Light => Limit * 3,
+        KeyedCall.Full => 3,
         _ => 40,
     };
 
     /// <summary>What an answered call cost. An empty result costs 1.</summary>
-    public static int Actual(Fr24Call call, int rows, bool olderThan30Days) => call switch
+    public static int Actual(KeyedCall call, int rows, bool olderThan30Days) => call switch
     {
-        Fr24Call.Usage => 0,
-        Fr24Call.Light => rows == 0 ? 1 : rows * (olderThan30Days ? 3 : 2),
-        Fr24Call.Full => rows == 0 ? 1 : rows * 3,
+        KeyedCall.Usage => 0,
+        KeyedCall.Light => rows == 0 ? 1 : rows * (olderThan30Days ? 3 : 2),
+        KeyedCall.Full => rows == 0 ? 1 : rows * 3,
         _ => 40,
     };
 }
@@ -32,7 +33,8 @@ public sealed record Refusal(string Why, DateTimeOffset? Until);
 /// <summary>The rules for asking: pure, every method takes the time.</summary>
 public static class RealWorldBudget
 {
-    public const int AdsbLolPerDay = 500;
+    /// <summary>Calls to the free source. Its plugin declares the same for its site.</summary>
+    public const int FreePerDay = 500;
 
     public static DateTimeOffset Month(DateTimeOffset now)
     {
@@ -42,19 +44,19 @@ public static class RealWorldBudget
 
     public static DateTimeOffset Day(DateTimeOffset now) => new(now.UtcDateTime.Date, TimeSpan.Zero);
 
-    public static Refusal? Fr24(int monthUsed, int ceiling, Fr24Call call, DateTimeOffset? heldUntil, DateTimeOffset now)
+    public static Refusal? Keyed(int monthUsed, int ceiling, KeyedCall call, DateTimeOffset? heldUntil, DateTimeOffset now)
     {
         if (heldUntil is { } until && now < until) return new("rateLimited", until);
-        var worst = Fr24Costs.WorstCase(call);
+        var worst = CreditCosts.WorstCase(call);
         return worst > 0 && monthUsed + worst > ceiling ? new("ceiling", null) : null;
     }
 
-    public static Refusal? AdsbLol(int callsToday, DateTimeOffset? heldUntil, DateTimeOffset now)
+    public static Refusal? Free(int callsToday, DateTimeOffset? heldUntil, DateTimeOffset now)
     {
         if (heldUntil is { } until && now < until) return new("rateLimited", until);
-        return callsToday >= AdsbLolPerDay ? new("dailyLimit", Day(now).AddDays(1)) : null;
+        return callsToday >= FreePerDay ? new("dailyLimit", Day(now).AddDays(1)) : null;
     }
 
     public static bool CeilingReached(int monthUsed, int ceiling) =>
-        Fr24(monthUsed, ceiling, Fr24Call.Light, null, DateTimeOffset.MinValue) is { Why: "ceiling" };
+        Keyed(monthUsed, ceiling, KeyedCall.Light, null, DateTimeOffset.MinValue) is { Why: "ceiling" };
 }

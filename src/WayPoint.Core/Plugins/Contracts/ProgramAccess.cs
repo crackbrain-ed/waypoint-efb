@@ -74,4 +74,19 @@ public sealed record ProgramAccess(string Process)
     /// counts, else the last.
     /// </summary>
     public ImmutableList<RootedFolder> Reads { get; init; } = [];
+
+    /// <summary>
+    /// The folder of <see cref="Reads"/> is read as it stands: also when the program has no record here, and when the pilot has
+    /// moved it and left a link in its place. A link below it is still not followed.
+    /// </summary>
+    public bool ReadsAsItStands { get; init; }
+
+    /// <summary>
+    /// It writes a log in the folder of <see cref="Reads"/>, a file a day, named with this, the day in eight digits and ".log".
+    /// It is text in UTF-8. The core reads its end; a link in the way is followed, as the pilot may have moved the folder.
+    /// </summary>
+    public string? DailyLog { get; init; }
+
+    /// <summary>Its files hold one byte a character; else they are UTF-8.</summary>
+    public bool ReadsLatin1 { get; init; }
 }

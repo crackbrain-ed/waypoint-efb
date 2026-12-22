@@ -1,5 +1,7 @@
 using WayPoint.Tests.Plugins;
 using WayPoint.Core.Pegasus;
+using WayPoint.Core.Plugins.Contracts;
+using WayPoint.Core.Tracking;
 using WayPoint.Core.Plans;
 using WayPoint.Core.Recording;
 using WayPoint.Core.Session;
@@ -1586,7 +1588,7 @@ public sealed class PegasusHandlingFactsTests : IDisposable
 
     public PegasusHandlingFactsTests()
     {
-        _store = FlightStore.Open(_folder.Db);
+        _store = QuickStore.Open(_folder.Db);
         _session = new(new FlightRecorder(_store), new StageRules(), new SessionRules(), SimSourceKind.Real, () => _setup, plugins: SimBriefPlugged.Quiet);
     }
 
@@ -1629,7 +1631,7 @@ public sealed class PegasusHandlingFactsTests : IDisposable
             _session.Tick(signal.At);
             (_now, last) = (signal.At, signal as SimSampled ?? last);
         }
-        _session.PegasusArrived(_session.PegasusWatch()!, new(true, [PegasusSign.TrackingStarted, PegasusSign.Completed]), _now);
+        _session.PegasusArrived(_session.PegasusWatch()!, new(true, [TrackerSign.TrackingStarted, TrackerSign.Completed]), _now);
         return last!;
     }
 

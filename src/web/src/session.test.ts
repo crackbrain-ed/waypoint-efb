@@ -4,6 +4,8 @@ import { CoreError, credentials, request, type LockState } from './answer.ts';
 import { createSession, type Deps, type SocketLike } from './session.ts';
 import { load } from './testing/snapshots.ts';
 import { differentPin, newPin } from './testing/pins.ts';
+// These tests are of today's version; putAway.test.ts has the tablet's.
+Object.assign(globalThis, { __TABLET__: false });
 const PIN = newPin();
 const OTHER = differentPin(PIN);
 

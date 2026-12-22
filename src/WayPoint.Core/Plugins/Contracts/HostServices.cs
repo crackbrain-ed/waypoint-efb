@@ -23,6 +23,9 @@ public interface ILoopbackReader : IHostService
 /// <summary><c>outside.http</c>: the hosts the plugin declared, https only, through the limiter.</summary>
 public interface IOutsideClient : IHostService
 {
+    /// <summary>The reason given when the answer was "there is nothing to tell" (204), which for some services is an answer.</summary>
+    const string NoContent = "status 204";
+
     /// <summary>The text of the answer. No answer, one that is not a plain 200 of a sensible size, and a turn the limiter does not give are "can't tell".</summary>
     /// <param name="address">On a host of one of <see cref="PluginManifest.Sites"/>. No redirect is followed.</param>
     Task<Answer<string>> GetAsync(string address, CancellationToken ct);
@@ -61,12 +64,22 @@ public interface IOwnWindow
     void Close();
 }
 
+/// <param name="WrittenAt">When the file was last written.</param>
+public sealed record FileText(string Text, DateTimeOffset WrittenAt);
+
 /// <summary><c>files.read</c>: the text of files in the folder of <see cref="ProgramAccess.Reads"/>, read only.</summary>
 public interface IRootedFiles : IHostService
 {
     /// <summary>The whole text of a file of a sensible size. Anything else is "can't tell", and never says where it was looked for.</summary>
-    /// <param name="path">Below the folder: plain names with "\" between them. No link is followed.</param>
-    Task<Answer<string>> ReadAsync(string path, CancellationToken ct);
+    /// <param name="path">Below the folder: plain names with "\" between them. No link below it is followed.</param>
+    Task<Answer<FileText>> ReadAsync(string path, CancellationToken ct);
+
+    /// <summary>
+    /// The lines of <see cref="ProgramAccess.DailyLog"/>, one by one from the newest back, until <paramref name="found"/> says that
+    /// it has what it looks for. Whether it did, or "can't tell" when the log could not be read. It goes back a few files and a
+    /// sensible size, and a line without its end is left out. The lines are text from outside and may hold names.
+    /// </summary>
+    Task<Answer<bool>> LinesBackAsync(Func<string, bool> found, CancellationToken ct);
 }
 
 /// <summary>
@@ -92,7 +105,10 @@ public interface IOwnWindowReader : IHostService;
 /// <summary><c>window.press</c>: a press on a declared control in the window of the plugin's own program.</summary>
 public interface IOwnWindowPresser : IHostService;
 
-/// <summary><c>secret</c>: the plugin's own secrets. The slot is keyed by the core; nothing lists them.</summary>
+/// <summary>
+/// <c>secret</c>: one secret of the plugin's own, which it declares as a setting. There is nothing to call: the text never reaches
+/// the plugin. wayPoint keeps it, and puts it on the questions marked <see cref="OutsideQuestion.WithKey"/>.
+/// </summary>
 public interface IOwnSecrets : IHostService;
 
 /// <summary>

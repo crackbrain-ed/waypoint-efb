@@ -20,7 +20,7 @@ public sealed class ExampleLogbookTests : IDisposable
     [InlineData("one", 1, 0)]
     public void Both_sets_seed_once_and_every_flight_opens(string set, int counted, int incomplete)
     {
-        using var store = FlightStore.Open(_folder.Db);
+        using var store = QuickStore.Open(_folder.Db);
         List<string> log = [];
         ExampleLogbook.Seed(store, FixturePath, set, Support.Declared, log.Add);
         ExampleLogbook.Seed(store, FixturePath, set, Support.Declared, log.Add);
@@ -37,7 +37,7 @@ public sealed class ExampleLogbookTests : IDisposable
     [Fact]
     public void The_full_set_fills_every_page()
     {
-        using var store = FlightStore.Open(_folder.Db);
+        using var store = QuickStore.Open(_folder.Db);
         ExampleLogbook.Seed(store, FixturePath, "full", Support.Declared);
         var session = new FlightSession(new FlightRecorder(store), new StageRules(), new SessionRules(), SimSourceKind.Replay, plugins: SimBriefPlugged.Quiet);
         var now = new DateTimeOffset(2026, 1, 10, 10, 0, 0, TimeSpan.Zero);
@@ -70,7 +70,7 @@ public sealed class ExampleLogbookTests : IDisposable
     [Fact]
     public void A_missing_set_is_logged_and_nothing_is_written()
     {
-        using var store = FlightStore.Open(_folder.Db);
+        using var store = QuickStore.Open(_folder.Db);
         List<string> log = [];
         ExampleLogbook.Seed(store, Path.Combine(_folder.Path, "none.jsonl"), "full", Support.Declared, log.Add);
         Assert.Single(log);

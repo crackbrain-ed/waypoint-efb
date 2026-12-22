@@ -1,5 +1,6 @@
 using System.Globalization;
 using WayPoint.Core.Sim;
+using WayPoint.Core.Weather;
 using WayPoint.Core.Recording;
 using WayPoint.Core.Plans;
 
@@ -58,10 +59,12 @@ public static class FlightWords
     /// the turbulence the briefing told of. Null when nothing was recorded to say.
     /// </summary>
     /// <param name="briefing">Null for a flight from before it was kept: then the two lines are left out.</param>
-    public static BriefView? Summary(WordsView words, bool planned, BriefingRecord? briefing, IReadOnlyList<TrackRow> track)
+    /// <param name="nameOf">What the weather program with this id is called; null when it is not known.</param>
+    public static BriefView? Summary(WordsView words, bool planned, BriefingRecord? briefing, IReadOnlyList<TrackRow> track, Func<string, string?>? nameOf = null)
     {
         List<BriefLine> lines = [];
         List<BriefRow> rows = [];
+        string? Name(string id) => nameOf?.Invoke(id);
         if (words.Landing is { } landing) lines.Add(new("landing", landing));
         if (words.Stable is { } stable) lines.Add(new("stable", stable));
         if (briefing?.Rough is { } rough && Rough(rough, track) is { } peak)
@@ -73,14 +76,14 @@ public static class FlightWords
         }
         if (briefing is { Storms: not null, Report: { } report })
         {
-            lines.Add(new("storms", Storms(report)));
-            rows.Add(new("storms", report.Source == "atis" ? "Storms in the last ATIS" : "Storms in Active Sky", report.Storms ? "Thunderstorms" : "None"));
+            lines.Add(new("storms", Storms(report, Name)));
+            rows.Add(new("storms", report.Source == "atis" ? "Storms in the last ATIS" : $"Storms in {Name(report.Source) ?? AirportWeather.Unnamed}", report.Storms ? "Thunderstorms" : "None"));
         }
         if (words.Times is { } times) lines.Add(new("times", times));
         if (lines.Count == 0) return null;
         return new("summary", lines, rows, string.Join(", ", new[]
         {
-            "Recorded flight", planned ? "plan" : null, briefing is { Storms: not null, Report: { } r } ? r.Source == "atis" ? "last ATIS" : "Active Sky" : null,
+            "Recorded flight", planned ? "plan" : null, briefing is { Storms: not null, Report: { } r } ? r.Source == "atis" ? "last ATIS" : Name(r.Source) ?? AirportWeather.Unnamed : null,
         }.OfType<string>()));
     }
 
@@ -91,9 +94,9 @@ public static class FlightWords
         return within.MaxBy(r => r.Sample.PeakG);
     }
 
-    private static string Storms(LastReport report)
+    private static string Storms(LastReport report, Func<string, string?> name)
     {
-        var from = report.Source == "atis" ? "in the last ATIS" : "in Active Sky's last report";
+        var from = report.Source == "atis" ? "in the last ATIS" : name(report.Source) is { } program ? $"in {program}'s last report" : $"in the last report of {AirportWeather.Unnamed}";
         List<string> also = [];
         if (report.Rain is { } rain) also.Add(rain switch { "light" => "Light rain", "heavy" => "Heavy rain", _ => "Rain" });
         if (report.GustKt is { } gust && Sane(gust)) also.Add(also.Count == 0 ? $"Gusts {Whole(gust)} kt" : $"gusts {Whole(gust)} kt");

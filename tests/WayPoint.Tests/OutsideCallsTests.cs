@@ -1,4 +1,5 @@
 using WayPoint.Tests.Plugins;
+using WayPoint.Core.Plugins;
 using System.Net;
 using System.Text.RegularExpressions;
 using WayPoint.Core.Booking;
@@ -130,11 +131,11 @@ public sealed class OutsideCallsTests : IDisposable
     {
         var calls = Calls();
         var server = new Server(_ => Says(HttpStatusCode.TooManyRequests, after: TimeSpan.FromMinutes(7)));
-        var source = new WayPoint.Core.RealWorld.HttpFr24Source(Through(server, calls), "1", _clock);
-        var key = WayPoint.Core.RealWorld.Fr24Key.Parse("tok-abcdefghijklmnop-WXYZ")!;
+        var source = RealSources.Keyed(Through(server, calls), _clock);
+        var key = WayPoint.Core.Plugins.SecretKey.Parse("tok-abcdefghijklmnop-WXYZ")!;
         for (var i = 0; i < 2; i++)
         {
-            var no = Assert.IsType<WayPoint.Core.RealWorld.RealRead<WayPoint.Core.RealWorld.Fr24Usage>.NoAnswer>(await source.UsageAsync(key, default));
+            var no = Assert.IsType<WayPoint.Core.RealWorld.RealRead<WayPoint.Core.RealWorld.CreditUsage>.NoAnswer>(await source.UsageAsync(key, default));
             Assert.Equal((WayPoint.Core.RealWorld.RealReason.RateLimited, "Flightradar24 asked wayPoint to wait. It can ask again at 10:07Z."), (no.Why, no.Held?.Words));
         }
         Assert.Equal(1, server.Asked);

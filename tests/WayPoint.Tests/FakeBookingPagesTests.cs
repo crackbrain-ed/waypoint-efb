@@ -115,21 +115,6 @@ public sealed class FakeBookingPagesTests
 /// <summary>The program, the real window and the invented pages together, hidden or not.</summary>
 public sealed class BookingWholeWayTests
 {
-    /// <summary>The browser holds its profile folder for a moment after its window is closed.</summary>
-    private sealed class ProfileFolder : IDisposable
-    {
-        public TempFolder Folder { get; } = new();
-
-        public void Dispose()
-        {
-            for (var i = 0; i < 40; i++)
-            {
-                try { Folder.Dispose(); return; }
-                catch (Exception e) when (e is IOException or UnauthorizedAccessException) { Thread.Sleep(250); }
-            }
-        }
-    }
-
     private static async Task<string> Start(Host host, string scenario)
     {
         await host.SetUp();
@@ -270,16 +255,16 @@ public sealed class BookingWholeWayTests
         Assert.Equal(("XAMPLE", "101", "vamsys-778899"), (plan.Airline, plan.FlightNumber, plan.StaticId));
     }
 
-    /// <summary>The tests in the real browser: they run alone, as every test on the WebView2 runtime does.</summary>
-    [Collection(WebView2Tests.Name)]
+    /// <summary>The tests in the real browser: they run in one of the lanes, as every test on the WebView2 runtime does.</summary>
+    [Collection(WebView2Tests.Changes)]
     public sealed class InTheBrowser
     {
         [RuntimeFact]
         public async Task With_the_switch_off_the_window_opens_for_the_pilot_and_presses_nothing()
         {
             using var ui = new UiThread();
-            using var folder = new ProfileFolder();
-            await using var host = await Host.Start(new PumpedSource(), folder: folder.Folder, post: ui.Post, quick: true);
+            using var folder = new TempFolder(browser: true);
+            await using var host = await Host.Start(new PumpedSource(), folder: folder, post: ui.Post, quick: true);
             await host.SetUp();
             await host.Setup("airline", new { value = "airline.example" });
             var state = await host.Ok("/api/flights", new
@@ -299,9 +284,9 @@ public sealed class BookingWholeWayTests
         public async Task One_press_across_a_restart_and_a_repeated_Start()
         {
             using var ui = new UiThread();
-            using var folder = new ProfileFolder();
+            using var folder = new TempFolder(browser: true);
             string id;
-            await using (var host = await Host.Start(new PumpedSource(), folder: folder.Folder, post: ui.Post, quick: true, bookPage: "silent", booksForMe: true))
+            await using (var host = await Host.Start(new PumpedSource(), folder: folder, post: ui.Post, quick: true, bookPage: "silent", booksForMe: true))
             {
                 id = await Start(host, "vamsysOffline");
                 await host.Until(s => Line(s).Contains("pressed Create Booking"), 60);
@@ -310,7 +295,7 @@ public sealed class BookingWholeWayTests
                 Assert.Single(host.FakeBooking.Presses, p => p == "Create Booking");
             }
 
-            await using var again = await Host.Start(new PumpedSource(), folder: folder.Folder, post: ui.Post, quick: true, booksForMe: true);
+            await using var again = await Host.Start(new PumpedSource(), folder: folder, post: ui.Post, quick: true, booksForMe: true);
             var state = await again.Until(s => s.GetProperty("flight").ValueKind == JsonValueKind.Object);
             Assert.Equal(id, state.GetProperty("flight").GetProperty("id").GetString());
             Assert.Equal("Can't tell if the booking was made. Press Look at vAMSYS to see.", Line(state));
@@ -335,8 +320,8 @@ public sealed class BookingWholeWayTests
         public async Task The_whole_way(string scenario, string mode)
         {
             using var ui = new UiThread();
-            using var folder = new ProfileFolder();
-            await using var host = await Host.Start(new PumpedSource(), folder: folder.Folder, post: ui.Post, quick: true, bookPage: mode, booksForMe: true);
+            using var folder = new TempFolder(browser: true);
+            await using var host = await Host.Start(new PumpedSource(), folder: folder, post: ui.Post, quick: true, bookPage: mode, booksForMe: true);
             var id = await Start(host, scenario);
             var state = await host.Until(s => s.GetProperty("flight").GetProperty("plan").ValueKind != JsonValueKind.Null, 90);
             Assert.Equal("seen", state.GetProperty("flight").Ask("makePlan"));
@@ -355,7 +340,12 @@ public sealed class BookingWholeWayTests
                 || l.Contains("127.0.0.1:" + host.FakeBooking.Origin!.Port));
             Assert.Contains(host.Log, l => l == "vAMSYS window: page /phoenix/flight-center/booking/…");
         }
+    }
 
+    /// <summary>The cases that stop: a class of their own, so they run in another lane.</summary>
+    [Collection(WebView2Tests.Cases)]
+    public sealed class StopsInTheBrowser
+    {
         [RuntimeTheory]
         [InlineData("signed-out", "not signed in to vAMSYS")]
         [InlineData("choose-airline", "asks which airline")]
@@ -378,8 +368,8 @@ public sealed class BookingWholeWayTests
         public async Task Each_case_stops_with_its_line_and_presses_nothing_else(string mode, string line)
         {
             using var ui = new UiThread();
-            using var folder = new ProfileFolder();
-            await using var host = await Host.Start(new PumpedSource(), folder: folder.Folder, post: ui.Post, quick: true, bookPage: mode, booksForMe: true);
+            using var folder = new TempFolder(browser: true);
+            await using var host = await Host.Start(new PumpedSource(), folder: folder, post: ui.Post, quick: true, bookPage: mode, booksForMe: true);
             await Start(host, mode == "no-network" ? "vamsysVatsim" : "vamsysOffline");
             JsonElement state = default;
             try { state = await host.Until(s => Line(s).Contains(line), 100); }
