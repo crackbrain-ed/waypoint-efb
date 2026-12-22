@@ -295,6 +295,12 @@ const booked = (name) => (page) => {
 /** Flows with apps of the pilot's, as the core of a PC and of a phone sends them. */
 const withApps = fed('start-recent.json', 'main h1', flyAs('vamsysVatsim'), { '/api/setup': fixture('setup/apps.json') });
 const onDevice = (view) => ({ ...view, apps: { ...view.apps, canChange: false, groups: view.apps.groups.map((g) => ({ ...g, apps: g.apps.map(({ options, ...a }) => a) })) } });
+/** The app the pilot added, taken off every flow. */
+const takenOff = (view) => ({
+  ...view, apps: { ...view.apps, groups: view.apps.groups.map((g) => (g.id === 'own' ? { ...g, apps: g.apps.map((a) => ({ ...a, on: false })) } : g)) },
+  flows: Object.fromEntries(Object.entries(view.flows).map(([id, lines]) => [id, lines.filter((l) => l.group !== 'own')])),
+});
+const ownTakenOff = fed('start-recent.json', 'main h1', flyAs('vamsysVatsim'), { '/api/setup': takenOff(fixture('setup/apps.json')) });
 /** Opens a line of Flows. In the tablet each has Details, as on a phone. */
 const openLine = (name, word = 'Change') => async (page) => {
   await page.until(`${press(`${word} ${name}`)} || ${press(`Details ${name}`)}`, `the line of ${name}`, 10000);
@@ -389,6 +395,7 @@ export const views = [
   ['flows-vpilot-older', then(plugins({ vPilot: { on: true, state: 'waits', older: true } }), place('Flows'), openLine('vPilot'))],
   // With apps of the pilot's: the lines, one open on its controls, the foot, and what "Add an app" found.
   ['flows-row', then(withApps, place('Flows'), openLine('Example Tool'))],
+  ['flows-row-forget', then(withApps, place('Flows'), openLine('Example Tool'), tab('Forget this app'))],
   ['flows-row-left', then(fed('start-recent.json', 'main h1', both(flyAs('vamsysVatsim'), (s) => ({ ...s, closing: fixture('snapshots/closing-left-open.json').closing })), { '/api/setup': fixture('setup/apps.json') }),
     place('Flows'), openLine('Active Sky'))],
   ['flows-row-device', then(fed('start-recent.json', 'main h1', flyAs('vamsysVatsim'), { '/api/setup': onDevice(fixture('setup/apps.json')) }), place('Flows'), openLine('Example Tool', 'Details'))],
@@ -396,6 +403,8 @@ export const views = [
   ['flows-every-line', then(fed('start-recent.json', 'main h1', flyAs('vamsysVatsim'), { '/api/setup': everyLine() }), place('Flows'),
     async (page) => { await page.until(`!!document.querySelector('.wp-flow-cap')`, 'the lines'); })],
   ['flows-apps', then(withApps, place('Flows'), sheet('Add an app'))],
+  ['flows-apps-own', then(ownTakenOff, place('Flows'), sheet('Add an app'))],
+  ['flows-apps-own-forget', then(ownTakenOff, place('Flows'), sheet('Add an app'), tab('Forget this app'))],
   ['flight-record', then(fed('vatsim-cruise.json', '.ol-more'), sheet('More'), sheet('Flight record'))],
   ...['Flights', 'You', 'Aircraft', 'Airports', 'Evenings'].map((t) => [`logbook-${t.toLowerCase()}`, then(place('Logbook'), tab(t))]),
   ['logbook-insights', then(booked('full'), place('Logbook'), tab('Insights'))],
@@ -625,6 +634,6 @@ export const views = [
   ['flight-on-stand-no-plan', fed('on-stand.json', '.wp-vital__flag', (s) => ({ ...s, flight: { ...s.flight, figures: { ...s.flight.figures, offBlocksAt: null, takeOffAt: null, fuelUsedKg: null, touchdown: null } } }))],
 ];
 // Opened by a press that the tablet's version leaves to the PC, and the fields of a report, which is written on the PC.
-const PC_ONLY = ['flows-apps', 'settings-pin', 'report-problem-filled', 'report-problem-removed', 'report-problem-long', 'report-after', 'report-by-hand'];
+const PC_ONLY = ['flows-apps', 'flows-apps-own', 'flows-apps-own-forget', 'flows-row-forget', 'settings-pin', 'report-problem-filled', 'report-problem-removed', 'report-problem-long', 'report-after', 'report-by-hand'];
 /** These places, or all; `tablet`: those its version has. */
 export const chosen = (only, tablet = false) => views.filter(([name]) => (!only || only.some((o) => name === o || name.startsWith(`${o}-`))) && !(tablet && PC_ONLY.includes(name)));

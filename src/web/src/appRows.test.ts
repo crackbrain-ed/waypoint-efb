@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 import { after, test } from 'node:test';
 import { CoreError } from './answer.ts';
 import type { AppRow, SetupView } from './state.ts';
-import { act, close, document, render, type Options, type Page } from './testing/dom.ts';
+import { act, close, document, render, window, type Options, type Page } from './testing/dom.ts';
 import { type } from './testing/airports.ts';
 import { lineOf, openFlows } from './testing/flows.ts';
 import { load, loadSetup } from './testing/snapshots.ts';
@@ -31,7 +31,7 @@ test('a line opens in place on its own controls alone, one line at a time', asyn
   assert.equal(page.all('.wp-flow-step__panel').length, 0);
   const wanted: [string, string, string[]][] = [
     ['volanta', 'Volanta', ['Start Volanta', 'When', 'Close Volanta after the flight']],
-    [OWN, 'Example Tool', ['Start Example Tool', 'When', 'Close Example Tool after the flight', 'Start options (optional)', 'Take off every flow: Example Tool']],
+    [OWN, 'Example Tool', ['Start Example Tool', 'When', 'Close Example Tool after the flight', 'Start options (optional)', 'Take off every flow: Example Tool', 'Forget this app: Example Tool']],
     ['activeSky', 'Active Sky', ['Start Active Sky', 'Close Active Sky after the flight']],
     ['msfs2024', 'MSFS 2024', ['Start MSFS 2024']],
     ['gsx', 'GSX', ['Close GSX after the flight']],
@@ -375,5 +375,162 @@ test('what was typed in the options is saved when the line is shut, once', async
   page.click(page.button('Change Example Tool'));
   await tick();
   assert.deepEqual(page.setupPosts, [['apps/app', { id: OWN, options: '-quiet' }]]);
+  page.unmount();
+});
+
+// Forget this app (1.0.13, K2e). The words are the content guide's.
+const guide = readFileSync(new URL('../../../design-system/content-guide.md', import.meta.url), 'utf8').split('\n').find((l) => l.startsWith('| flows.line.forget |'))!;
+const askForget = (page: Page, name = 'Example Tool') => page.click(page.button(`Forget this app: ${name}`));
+const question = (page: Page) => page.all('.wp-flow-step__about[role="group"]');
+const answer = (page: Page, words: string) => question(page)[0].querySelectorAll('button')[words === 'Keep it' ? 0 : 1];
+
+test('Forget this app asks once in the line, in the words of the content guide, and says what stays', async () => {
+  const page = await flows();
+  page.click(page.button('Change Example Tool'));
+  const press = page.button('Forget this app: Example Tool');
+  assert.equal(press.textContent, 'Forget this app');
+  const line = page.text(`#${press.getAttribute('aria-describedby')}`);
+  page.click(press);
+  assert.equal(question(page).length, 1);
+  assert.deepEqual([...question(page)[0].querySelectorAll('button')].map((b) => b.textContent), ['Keep it', 'Forget it']);
+  assert.equal(document.activeElement, answer(page, 'Keep it'), 'the focus is on the press that changes nothing');
+  const words = question(page)[0].querySelector('p')!.textContent!;
+  for (const said of [line, words.replace('Example Tool', '{Example Tool}'), 'Forget this app', 'Keep it', 'Forget it']) assert.ok(guide.includes(said), said);
+  for (const stays of ['The app itself is not removed or closed', 'Flights you have flown keep its name', 'a copy you saved earlier with Reset still holds its options']) assert.ok(words.includes(stays), stays);
+  assert.deepEqual(page.setupPosts, []);
+  page.unmount();
+});
+
+test('Keep it, Esc and shutting the line send nothing, and the next opening asks nothing', async () => {
+  const page = await flows();
+  page.click(page.button('Change Example Tool'));
+  askForget(page);
+  page.click(answer(page, 'Keep it'));
+  assert.equal(document.activeElement, page.button('Forget this app: Example Tool'));
+  askForget(page);
+  act(() => { answer(page, 'Keep it').dispatchEvent(new window.KeyboardEvent('keydown', { key: 'Escape', bubbles: true })); });
+  assert.equal(question(page).length, 0);
+  askForget(page);
+  page.click(page.button('Change Example Tool'));
+  page.click(page.button('Change Example Tool'));
+  await tick();
+  assert.equal(question(page).length, 0);
+  assert.deepEqual(page.setupPosts, []);
+  page.unmount();
+});
+
+test('Forget it sends one post, also pressed twice, and the row is gone with the focus on the flow', async () => {
+  const full = loadSetup('apps');
+  const without = structuredClone(full);
+  for (const lines of Object.values(without.flows!)) lines.splice(lines.findIndex((l) => l.id === OWN), 1);
+  without.apps!.groups = without.apps!.groups.filter((g) => g.id !== 'own');
+  let done!: () => void;
+  const page = await flows(full, { postSetup: () => new Promise((ok) => { done = () => ok(without); }) });
+  page.click(page.button('Change Example Tool'));
+  askForget(page);
+  const forget = answer(page, 'Forget it');
+  // Twice before the page is drawn anew.
+  act(() => { forget.click(); forget.click(); });
+  await tick();
+  assert.ok(page.button('Forget this app: Example Tool').disabled);
+  await act(async () => done());
+  await tick();
+  assert.deepEqual(page.setupPosts, [['apps/app', { id: OWN, forget: true }]]);
+  assert.equal(page.all(`#change-${OWN}`).length, 0);
+  assert.equal(document.activeElement!.id, 'flow-title');
+  page.unmount();
+});
+
+test('options typed and not saved yet are not sent after Forget it', async () => {
+  const page = await flows();
+  page.click(page.button('Change Example Tool'));
+  askForget(page);
+  const field = page.find<HTMLInputElement>(`#options-${OWN}`);
+  const forget = answer(page, 'Forget it');
+  act(() => field.focus());
+  type(page, `#options-${OWN}`, 'secret-word');
+  // As a mouse does it: down, the field is left, up, and the click; the field's save comes behind it.
+  act(() => { forget.dispatchEvent(new window.MouseEvent('mousedown', { bubbles: true })); field.blur(); forget.dispatchEvent(new window.MouseEvent('mouseup', { bubbles: true })); forget.click(); });
+  await act(() => new Promise((ok) => { setTimeout(ok, 20); }));
+  assert.deepEqual(page.setupPosts, [['apps/app', { id: OWN, forget: true }]]);
+  page.unmount();
+});
+
+test('a refused forget is told on the page and the line stays', async () => {
+  const page = await flows(loadSetup('apps'), { postSetup: async () => { throw new CoreError('Your setup has changed since this page showed it.', 409, 'setup-changed'); } });
+  page.click(page.button('Change Example Tool'));
+  askForget(page);
+  page.click(answer(page, 'Forget it'));
+  await tick();
+  await tick();
+  assert.match(page.text('.wp-app__banner'), /Your setup has changed/);
+  assert.ok(lineOf(page, 'Example Tool'));
+  assert.equal(question(page).length, 0);
+  page.unmount();
+});
+
+test('only an app the pilot added can be forgotten, and only on the PC; its name is never markup', async () => {
+  const page = await flows();
+  for (const press of page.all('.wp-flow-step__toggle')) {
+    page.click(press);
+    const own = press.id === `change-${OWN}`;
+    assert.equal(/Forget this app/.test(page.text('.wp-flow-step__panel')), own, press.id);
+  }
+  page.unmount();
+  const view = loadSetup('apps');
+  const markup = '<img src=x onerror=alert(1)>';
+  appOf(view, OWN).name = markup;
+  for (const lines of Object.values(view.flows!)) lines.find((l) => l.id === OWN)!.name = markup;
+  const typed = await flows(view);
+  typed.click(typed.find(`#change-${OWN}`));
+  askForget(typed, markup);
+  assert.ok(question(typed)[0].textContent!.startsWith(`Forget ${markup}? `));
+  assert.equal(typed.all('img').length, 0);
+  typed.unmount();
+  const device = loadSetup('apps');
+  device.apps!.canChange = false;
+  const away = await flows(device);
+  away.click(away.button('Details Example Tool'));
+  assert.doesNotMatch(away.text('.wp-flow-step__panel'), /Forget|Take off every flow/);
+  away.unmount();
+});
+
+test('Add an app forgets one added before and taken off every flow: asked once, sent once, and told there when refused', async () => {
+  const off = loadSetup('apps');
+  Object.assign(appOf(off, OWN), { on: false });
+  for (const lines of Object.values(off.flows!)) lines.splice(lines.findIndex((l) => l.id === OWN), 1);
+  const without = structuredClone(off);
+  without.apps!.groups = without.apps!.groups.filter((g) => g.id !== 'own');
+  let refuse = true;
+  const page = await flows(off, { postSetup: async () => { if (refuse) throw new CoreError('Your setup has changed since this page showed it.', 409, 'setup-changed'); return without; } });
+  page.click(page.button('Add an app'));
+  await tick();
+  // The found apps that were never added have no such press.
+  assert.ok(inDialog(page, 'Discord') && inDialog(page, 'Little Navmap'));
+  assert.deepEqual(page.all(`${dialog} button`).filter((b) => b.textContent === 'Forget this app').map(spoken), ['Forget this app: Example Tool']);
+  askForget(page);
+  assert.ok(guide.includes(question(page)[0].querySelector('p')!.textContent!.replace('Example Tool', '{Example Tool}')));
+  page.click(answer(page, 'Keep it'));
+  askForget(page);
+  act(() => { answer(page, 'Keep it').dispatchEvent(new window.KeyboardEvent('keydown', { key: 'Escape', bubbles: true })); });
+  assert.equal(question(page).length, 0);
+  assert.equal(page.all(dialog).length, 1);
+  assert.deepEqual(page.setupPosts, []);
+  askForget(page);
+  page.click(answer(page, 'Forget it'));
+  await tick();
+  await tick();
+  assert.match(page.text(`${dialog} [role="alert"]`), /Your setup has changed/);
+  assert.equal(document.activeElement, page.button('Forget this app: Example Tool'));
+  refuse = false;
+  askForget(page);
+  const forget = answer(page, 'Forget it');
+  act(() => { forget.click(); forget.click(); });
+  await tick();
+  await tick();
+  assert.deepEqual(page.setupPosts, [1, 2].map(() => ['apps/app', { id: OWN, forget: true }]), 'the refused one, and one more');
+  assert.equal(page.all(`${dialog} [role="alert"]`).length, 0);
+  assert.equal(inDialog(page, 'Example Tool'), undefined);
+  assert.equal(document.activeElement!.id, 'dialog-title');
   page.unmount();
 });

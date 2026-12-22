@@ -147,6 +147,7 @@ arrive
 arrived
 arrives
 as
+aside
 ask
 asked
 asking
@@ -414,6 +415,7 @@ followed
 follows
 for
 forecast
+forgotten
 form
 forward
 found
@@ -584,6 +586,7 @@ long
 longer
 longitude
 look
+looked
 looking
 looks
 lost

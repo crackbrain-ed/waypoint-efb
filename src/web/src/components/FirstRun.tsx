@@ -438,7 +438,7 @@ export function FirstRun({ appChoices, browseApp, history, readHistory, bringIn,
                 <>
                   <p className="wp-setup-id__skipped">
                     <Icon name="skipped" />
-                    <span>Skipped. {waiting(hasPlan)} say Finish setup for this scenario. Add it any time in Flows.</span>
+                    <span>Skipped. {waiting(hasPlan)} say Finish setup for this scenario. Add it any time in Settings, Plugins.</span>
                   </p>
                   <a className="wp-button wp-button--sm" href="#" onClick={(e) => { e.preventDefault(); setTyped(''); }}>Add it now</a>
                 </>
@@ -475,7 +475,7 @@ export function FirstRun({ appChoices, browseApp, history, readHistory, bringIn,
                   <>
                     <p className="wp-setup-id__skipped">
                       <Icon name="skipped" />
-                      <span>Skipped. {waiting(isOnline)} say Finish setup for this scenario. Add it any time in Flows.</span>
+                      <span>Skipped. {waiting(isOnline)} say Finish setup for this scenario. Add it any time in Settings, Plugins.</span>
                     </p>
                     <a className="wp-button wp-button--sm" href="#" onClick={(e) => { e.preventDefault(); setCid(''); }}>Add it now</a>
                   </>
@@ -514,7 +514,7 @@ export function FirstRun({ appChoices, browseApp, history, readHistory, bringIn,
                   <>
                     <p className="wp-setup-id__skipped">
                       <Icon name="skipped" />
-                      <span>Skipped. {waiting(isAirline)} say Finish setup for this scenario. Add it any time in Flows.</span>
+                      <span>Skipped. {waiting(isAirline)} say Finish setup for this scenario. Add it any time in Settings, Plugins.</span>
                     </p>
                     <a className="wp-button wp-button--sm" href="#" onClick={(e) => { e.preventDefault(); setSite(''); }}>Add it now</a>
                   </>

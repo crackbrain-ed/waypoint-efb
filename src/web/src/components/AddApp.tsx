@@ -1,7 +1,7 @@
-import { useContext, useEffect, useRef, useState } from 'react';
+import { Fragment, useContext, useEffect, useRef, useState } from 'react';
 import type { AppChoice } from '../answer.ts';
 import type { AppsView } from '../state.ts';
-import { appStates, SimListNote } from './AppControls.tsx';
+import { appStates, ForgetApp, SimListNote } from './AppControls.tsx';
 import { LockContext } from './LockButton.tsx';
 import { Dialog } from './Modal.tsx';
 import { Reading } from './Reading.tsx';
@@ -14,7 +14,9 @@ export interface AppCalls {
 }
 
 /** What Flows knows of the apps on this PC. `readApps` reads it again and changes nothing. */
-export interface FoundApps { apps?: AppsView; looking: boolean; problem: string | null; scan: () => void; readApps: () => Promise<void> }
+export interface FoundApps { apps?: AppsView; looking: boolean; problem: string | null; scan: () => void; readApps: () => Promise<void>;
+  /** Forgets an app the pilot added before; a refusal is told here, not on the page behind. */
+  forget: (id: string, refused: (words: string) => void) => void; busy: boolean }
 
 type From = 'found' | 'installed' | 'running' | 'browse';
 const ways: [From, string][] = [['installed', 'Installed'], ['running', 'Running now'], ['browse', 'Browse']];
@@ -86,13 +88,17 @@ export function AddApp({ appChoices, browseApp, found, onPick, onClose }: AppCal
             {off.length > 0 ? (
               <div>
                 {off.map((app) => (
-                  <button type="button" className="wp-list-row wp-list-row--interactive" key={app.id} onClick={() => onPick({ id: app.id, name: app.name })}>
-                    <span className="wp-list-row__lead"><ToolTile id={app.id} group={app.group} tint="slate" size="sm" /></span>
-                    <span className="wp-list-row__main">
-                      <span className="wp-list-row__title">{app.name}</span>
-                      <span className="wp-list-row__meta">{appStates[app.state]}</span>
-                    </span>
-                  </button>
+                  <Fragment key={app.id}>
+                    <button type="button" className="wp-list-row wp-list-row--interactive" onClick={() => onPick({ id: app.id, name: app.name })}>
+                      <span className="wp-list-row__lead"><ToolTile id={app.id} group={app.group} tint="slate" size="sm" /></span>
+                      <span className="wp-list-row__main">
+                        <span className="wp-list-row__title">{app.name}</span>
+                        <span className="wp-list-row__meta">{appStates[app.state]}</span>
+                      </span>
+                    </button>
+                    {/* Added before and taken off every flow: what wayPoint keeps of it is seen nowhere else. */}
+                    {app.group === 'own' && <ForgetApp app={app} busy={found!.busy} post={() => { setProblem(null); found!.forget(app.id, setProblem); }} />}
+                  </Fragment>
                 ))}
               </div>
             ) : !looking && !wrong && <p>No other app was found. Look under Installed, Running now or Browse.</p>}

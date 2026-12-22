@@ -181,7 +181,8 @@ export type SetupPost =
   | ['flows/move', { scenario: string; id: string; up: boolean }]
   | ['flows/suggested']
   | ['apps/scan', Record<string, never>?]
-  | ['apps/app', { id: string; on?: boolean; moment?: AppMoment; close?: boolean; options?: string }]
+  /** One change of one app. `forget` goes alone, and only for an app the pilot added. */
+  | ['apps/app', { id: string; on?: boolean; moment?: AppMoment; close?: boolean; options?: string; forget?: true }]
   | ['wallpaper', { picture?: string; strength?: number; tint?: WallpaperTint; plainInFlight?: boolean; showAircraft?: boolean; panelOpacity?: number; showTips?: boolean; reduceMotion?: boolean }]
   | ['notifications', Partial<SetupView['notifications']>]
   | ['wallpapers/add', { picture: Blob; thumb: Blob }]

@@ -32,6 +32,7 @@ const PC = [
   ['remove the Flightradar24 key', 'button', /^Remove: Flightradar24 API token$/],
   ['the way to a new Flightradar24 key', 'a', /^Enter a new key$/],
   ['add an app', 'button', /^(Add an app|Scan again|Open the file window)$/],
+  ['forget an app', 'button', /^Forget (this app|it)/],
   ['find an app', 'button', /^Locate /],
   ['swap an app', '.wp-flow-steps button', /^Swap /],
   ['the order of the apps', 'button', /^(Move .+|Use the suggested order)$/],
