@@ -2,10 +2,11 @@ using System.Diagnostics;
 using System.Text.Json;
 using System.Text.RegularExpressions;
 using WayPoint.App;
-using WayPoint.Core.Pegasus;
+using WayPoint.Core.Tracking;
+using WayPoint.Plugins.Pegasus;
+using WayPoint.Core.Plugins.Contracts;
 using WayPoint.Core.Plans;
 using WayPoint.Core.Plugins;
-using WayPoint.Core.Plugins.Contracts;
 using WayPoint.Core.Setup;
 using static WayPoint.Tests.Plugins.TestPlugin;
 

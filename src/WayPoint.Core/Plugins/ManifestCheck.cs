@@ -9,7 +9,7 @@ public static partial class ManifestCheck
 {
     public const int LongestName = 40, LongestBenefit = 120, MostClaims = 100, MostSettings = 20, MostChoices = 20, LongestLabel = 60, LongestHelp = 300, LongestValue = 1024,
         MostVariables = 40, LongestVariable = 64, MostPaths = 5, LongestPath = 64, MostFolders = 5, LongestKey = 200,
-        MostSites = 10, MostHosts = 10, MostRoutes = 20, HighestRank = 1000, MostDaysKept = 365;
+        MostControls = 20, MostSites = 10, MostHosts = 10, MostRoutes = 20, HighestRank = 1000, MostDaysKept = 365;
 
     /// <summary>No companion may send a longer line, whatever its plugin says, in bytes.</summary>
     public const int LongestCompanionLine = 4096;
@@ -64,6 +64,9 @@ public static partial class ManifestCheck
 
     [GeneratedRegex(@"^WayPoint\.[A-Za-z0-9]{1,40}\.dll\z", RegexOptions.CultureInvariant)]
     private static partial Regex CompanionShape();
+
+    [GeneratedRegex(@"^[a-z]{2,20}-report\.json\z", RegexOptions.CultureInvariant)]
+    private static partial Regex ReportShape();
 
     private static readonly string[] Units = ["number", "bool"];
 
@@ -123,6 +126,7 @@ public static partial class ManifestCheck
         .Concat(manifest.Variables.Where(v => v.FixtureField is not null).Select(v => new PluginClaim(ClaimKind.FixtureField, v.FixtureField!)))
         .Concat(manifest.Program is { } program ? [new PluginClaim(ClaimKind.Process, program.Process)] : [])
         .Concat(new[] { manifest.Pipe?.Name, manifest.File?.File }.OfType<string>().Select(n => new PluginClaim(ClaimKind.Companion, n)))
+        .Concat(manifest.ReportFile is { } reminder ? [new PluginClaim(ClaimKind.ReportFile, reminder)] : [])
         .Concat(manifest.SignIn is { } signIn
             ? signIn.Hosts.Select(h => new PluginClaim(ClaimKind.Host, h)).Append(new PluginClaim(ClaimKind.SessionSite, signIn.Site)) : [])
         .Concat(manifest.Routes.Select(r => new PluginClaim(ClaimKind.Route, r.Path)))
@@ -177,6 +181,9 @@ public static partial class ManifestCheck
     /// <summary>A path below a folder a plugin may read in: a few plain names.</summary>
     internal static bool IsOwnPath(string? path) => path?.Split('\\') is { Length: <= MostFolders } parts && parts.All(PartShape().IsMatch);
 
+    /// <summary>The name of a file for a tracker's report, whoever's it is.</summary>
+    internal static bool IsReportFile(string name) => ReportShape().IsMatch(name);
+
     /// <summary>Only the install folder may stand for itself: a whole folder of the pilot's data belongs to no program.</summary>
     private static bool IsFolder(RootedFolder? f, bool recorded) => f is { Parts: { Count: <= MostFolders } parts } && Enum.IsDefined(f.Root)
         && (f.Root == FolderRoot.Install ? recorded : parts.Count > 0) && parts.All(p => p is not null && PartShape().IsMatch(p));
@@ -197,6 +204,24 @@ public static partial class ManifestCheck
             && (reads.Count == 0 ? !p.ReadsAsItStands && !p.ReadsLatin1 && p.DailyLog is null : manifest.Capabilities.Contains(Capability.FilesRead))
             && (p.DailyLog is null || PartShape().IsMatch(p.DailyLog))
             && (p.Start is null || manifest.Capabilities.Contains(Capability.ProgramStart)) && (p.Close is null || manifest.Capabilities.Contains(Capability.ProgramClose));
+    }
+
+    /// <summary>
+    /// Each button is found in one way, no two in the same way, and one that may be pressed belongs to an action the plugin has.
+    /// </summary>
+    private static bool IsWindow(OwnWindow w, PluginManifest manifest)
+    {
+        var may = manifest.Capabilities;
+        return may.Contains(Capability.WindowRead) && manifest.Program is not null && w.Controls is { Count: > 0 and <= MostControls } controls
+            && (w.Header is null || KeyShape().IsMatch(w.Header))
+            && controls.All(c => c is { Key: { } key, For: { } steps } && KeyShape().IsMatch(key) && (c.Name is null) != (c.OnlyIn is null)
+                && (c.Name is null || IsLine(c.Name, LongestLabel)) && (c.OnlyIn is null || (KeyShape().IsMatch(c.OnlyIn) && c.OnlyIn != w.Header))
+                && steps.All(s => Enum.IsDefined(s) && may.Contains(PluginActions.Of(s).Action)) && steps.Select(s => PluginActions.Of(s).Action).Distinct().Count() <= 1 && (steps.Count == 0 || may.Contains(Capability.WindowPress)))
+            // One button a step, so the core knows it by the step. Which one a forward step means is said with the look.
+            && !Twice(controls.SelectMany(c => c.For).Where(s => s != TrackerStep.Forward).Select(s => s.ToString()))
+            && w.Texts is { Count: <= MostControls } texts && texts.All(t => t is not null && IsLine(t.Text, LongestLabel)) && !Twice(texts.Select(t => t.Text))
+            && controls.Select(c => c.Key).Distinct().Count() == controls.Count
+            && !Twice(controls.Select(c => c.Name)) && !Twice(controls.Select(c => c.OnlyIn));
     }
 
     /// <summary>The host is complete, so that what is put behind it can't change it.</summary>
@@ -297,6 +322,8 @@ public static partial class ManifestCheck
         if (manifest.Program is { } program && !IsProgram(program, manifest)) return "it declares a program that is not valid";
         if (manifest.Pipe is { } pipe && !IsPipe(pipe, manifest)) return "it declares a pipe that is not valid";
         if (manifest.File is { } file && !IsFile(file, manifest)) return "it declares a file beside its program that is not valid";
+        if (manifest.Window is { } window && !IsWindow(window, manifest)) return "it declares a window that is not valid";
+        if (manifest.ReportFile is { } reminder && !(manifest.Program is not null && IsReportFile(reminder))) return "it declares a file for its report that is not valid";
         if (manifest.Sites is not { Count: <= MostSites } sites || !sites.All(s => IsSite(s, manifest))) return "it declares an outside site that is not valid";
         if (SitesTwice(sites)) return "it declares an outside site twice";
         if (manifest.SignIn is { } signIn && !IsSignIn(signIn, manifest)) return "it declares a sign-in that is not valid";

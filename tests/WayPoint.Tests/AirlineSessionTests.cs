@@ -1,7 +1,7 @@
 using WayPoint.Tests.Plugins;
-using WayPoint.Core.Pegasus;
 using WayPoint.Core.Plugins.Contracts;
 using WayPoint.Core.Tracking;
+using WayPoint.Plugins.Pegasus;
 using WayPoint.Core.Plans;
 using WayPoint.Core.Aircraft;
 using WayPoint.Core.Recording;
@@ -118,9 +118,9 @@ public sealed class AirlineSessionTests : IDisposable
         _session.PlanArrived(new ReadTicket(id, _session.Generation, ReadReason.Start, new ReadContext(true), _setup.SimBrief!),
             Plans.Read("vamsys.json"), At(2));
         _setup = _setup with { Tools = new Dictionary<string, bool>(_setup.Tools) { ["pegasus"] = true } };
-        Assert.Equal(id, _session.PegasusWatch());
+        Assert.Equal(id, _session.TrackerWatch());
         Assert.Equal(CommandResult.Ok, _session.Cancel(id, At(3)));
-        Assert.Null(_session.PegasusWatch());
+        Assert.Null(_session.TrackerWatch());
         Assert.Empty(_session.Snapshot(At(4)).Recent!);
     }
 
@@ -236,23 +236,23 @@ public sealed class AirlineSessionTests : IDisposable
     [Fact]
     public void Pegasus_is_watched_only_on_an_airline_flight_and_a_sign_survives_a_flight_load()
     {
-        Assert.Null(_session.PegasusWatch());
+        Assert.Null(_session.TrackerWatch());
         Assert.Equal(CommandResult.Ok, _session.Start(Airline(), At(1)));
         var id = Flight().Id;
-        Assert.Equal(id, _session.PegasusWatch());
+        Assert.Equal(id, _session.TrackerWatch());
         _session.PlanArrived(new ReadTicket(id, _session.Generation, ReadReason.Start, new ReadContext(true), _setup.SimBrief!),
             Plans.Read("vamsys.json"), At(2));
         _session.SkipAsk(id, AskId.LoadAtOrigin, At(3));
         // The aircraft is loaded between the read and its arrival: the generation moves on, the sign still counts.
         _session.Handle(new SimConnected(At(4), "MSFS 2024"));
-        _session.PegasusArrived("another", new TrackerRead(true, [TrackerSign.TrackingStarted]), At(5));
+        _session.TrackerArrived("another", new TrackerRead(true, [TrackerSign.TrackingStarted]), At(5));
         Assert.NotEqual("seen", Flight().Asks.Single(a => a.Id == "startPegasus").State);
         var generation = _session.Generation;
         _session.Handle(new SimFlightLoaded(At(6), false, false));
         Assert.NotEqual(generation, _session.Generation);
-        Assert.Equal(id, _session.PegasusWatch());
+        Assert.Equal(id, _session.TrackerWatch());
         // Read before the load, applied after it.
-        _session.PegasusArrived(id, new TrackerRead(true, [TrackerSign.TrackingStarted]), At(7));
+        _session.TrackerArrived(id, new TrackerRead(true, [TrackerSign.TrackingStarted]), At(7));
         Assert.Equal("seen", Flight().Asks.Single(a => a.Id == "startPegasus").State);
     }
 
@@ -396,7 +396,7 @@ public sealed class AirlineSessionTests : IDisposable
             Assert.Equal(CommandResult.Ok, _session.DoneAsk(id, AskId.RefreshPegasus, sampled.At));
             Assert.Equal(CommandResult.Ok, _session.SkipAsk(id, AskId.LoadAtOrigin, sampled.At));
         }
-        _session.PegasusArrived(id!, new TrackerRead(true, []), At(300));
+        _session.TrackerArrived(id!, new TrackerRead(true, []), At(300));
         // Nothing can be told, so nothing is started, and the run ends with all of it missing.
         for (var t = 300; t < 600; t += 35)
         {
@@ -448,11 +448,11 @@ public sealed class AirlineSessionTests : IDisposable
         var id = FlyExample();
         Assert.Equal(FlightStatus.Completed, Flight(5000).Status);
         Assert.Equal("current", AskState("completePegasus"));
-        Assert.Equal(id, _session.PegasusWatch());
+        Assert.Equal(id, _session.TrackerWatch());
         Assert.Equal(CommandResult.AskClosed, _session.DoneAsk(id, AskId.RefreshPegasus, At(5001)));
         if (flightDone) Assert.Equal(CommandResult.Ok, _session.Done(id, At(5002), without: true));
         Assert.Equal(flightDone ? CommandResult.AskClosed : CommandResult.Ok, _session.DoneAsk(id, AskId.CompletePegasus, At(5003)));
-        if (flightDone) Assert.Null(_session.PegasusWatch());
+        if (flightDone) Assert.Null(_session.TrackerWatch());
     }
 
     [Theory]
@@ -461,7 +461,7 @@ public sealed class AirlineSessionTests : IDisposable
     public void Flying_on_tells_of_a_report_not_seen_as_sent_until_the_next_Start(bool sent)
     {
         var id = FlyExample();
-        if (sent) _session.PegasusArrived(id, new TrackerRead(true, [TrackerSign.ReportSending]), At(5001));
+        if (sent) _session.TrackerArrived(id, new TrackerRead(true, [TrackerSign.ReportSending]), At(5001));
         (CommandResult Result, VPilotCommand? Command) On(string which) =>
             _session.FlyOn(which, true, At(5002), TimeSpan.Zero, new VPilotState.None());
         Assert.Equal((CommandResult.NotCompleted, null), On("other"));
@@ -496,7 +496,7 @@ public sealed class AirlineSessionTests : IDisposable
         Assert.Equal(CommandResult.Ok, _session.Resume(id, At(5001)));
         Assert.Equal(FlightStatus.Completed, Flight(5002).Status);
         // No Tick in between: the log's poll can come first.
-        _session.PegasusArrived(id, new TrackerRead(true, [TrackerSign.ReportSending, TrackerSign.TrackingStarted]), At(5002));
+        _session.TrackerArrived(id, new TrackerRead(true, [TrackerSign.ReportSending, TrackerSign.TrackingStarted]), At(5002));
         Assert.Equal("seen", AskState("completePegasus"));
     }
 
@@ -507,7 +507,7 @@ public sealed class AirlineSessionTests : IDisposable
     {
         _setup = _setup with { Tools = _setup.Tools.ToDictionary(t => t.Key, t => t.Key == "pegasus" ? ticked : t.Value) };
         Assert.Equal(CommandResult.Ok, _session.Start(Plans.Start(scenario), At(1)));
-        Assert.Null(_session.PegasusWatch());
+        Assert.Null(_session.TrackerWatch());
     }
 
     [Fact]
@@ -532,7 +532,7 @@ public sealed class AirlineSessionTests : IDisposable
         Run(_session, 2, 5);
         _session.Handle(new SimClosed(At(8)));
         Assert.Equal(FlightStatus.Interrupted, Flight().Status);
-        Assert.Null(_session.PegasusWatch());
+        Assert.Null(_session.TrackerWatch());
         _session.Shutdown(At(9));
 
         var store = new FailsOnce(_store) { FailNetworkAlways = true };
@@ -541,10 +541,10 @@ public sealed class AirlineSessionTests : IDisposable
         Connect(again, 21);
         Run(again, 22, 5);
         Assert.Equal(FlightStatus.Open, again.Snapshot(At(27)).Flight!.Status);
-        Assert.Null(again.PegasusWatch());
+        Assert.Null(again.TrackerWatch());
         store.FailNetworkAlways = false;
         Run(again, 100, 5);
-        Assert.Equal(id, again.PegasusWatch());
+        Assert.Equal(id, again.TrackerWatch());
     }
 
     [Fact]

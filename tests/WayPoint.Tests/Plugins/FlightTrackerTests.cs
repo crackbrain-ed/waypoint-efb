@@ -12,7 +12,7 @@ using WayPoint.Plugins.Pegasus;
 namespace WayPoint.Tests.Plugins;
 
 /// <summary>The Pegasus plugin with a fault in what it hears, what it says of closing, or its start.</summary>
-internal sealed class FaultyPegasus : IPlugin, IFlightTracker, IClosingGuard
+internal sealed class FaultyPegasus : IPlugin, IFlightTracker, IStartsFlights, ICompletesFlights, ISubmitsReports, IClosingGuard
 {
     private readonly PegasusPlugin _inner = new();
 
@@ -30,6 +30,11 @@ internal sealed class FaultyPegasus : IPlugin, IFlightTracker, IClosingGuard
     }
 
     public Answer<ImmutableList<TrackerSign>> Hear(ImmutableList<string> lines) => Hears is { } hears ? hears() : _inner.Hear(lines);
+
+    public Task<Answer<TrackerLook>> LookAsync(TrackedFlight? flight, CancellationToken ct) => _inner.LookAsync(flight, ct);
+    public Task<Answer<ActState>> StartAsync(TrackerPress press, CancellationToken ct) => _inner.StartAsync(press, ct);
+    public Task<Answer<ActState>> CompleteAsync(TrackerPress press, CancellationToken ct) => _inner.CompleteAsync(press, ct);
+    public Task<Answer<ActState>> SubmitAsync(TrackerPress press, CancellationToken ct) => _inner.SubmitAsync(press, ct);
 
     public Task<Answer<ClosingWait>> WaitAsync(bool reportProven, CancellationToken ct)
     {
@@ -168,8 +173,9 @@ public sealed class FlightTrackerTests
     }
 
     [Fact]
-    public void The_plugin_asks_to_find_read_start_and_close_its_program_and_for_nothing_else() => Assert.Equal(
-        [Capability.InstallRead, Capability.FilesRead, Capability.ProgramStart, Capability.ProgramClose], new PegasusPlugin().Manifest.Capabilities);
+    public void The_plugin_asks_to_find_read_start_and_close_its_program_to_look_and_press_in_its_window_and_for_nothing_else() => Assert.Equal(
+        [Capability.InstallRead, Capability.FilesRead, Capability.ProgramStart, Capability.ProgramClose, Capability.WindowRead, Capability.WindowPress,
+            Capability.TrackerStart, Capability.TrackerComplete, Capability.TrackerSubmit], new PegasusPlugin().Manifest.Capabilities);
 
     // K16.2, risks 2 and 3: what it says of closing.
 
@@ -324,7 +330,7 @@ public sealed class FlightTrackerTests
         await run.Host.Setup("closing", new { on = true });
         await run.Fly(() => run.Pressed.Count == 2);
         await run.Run(15);
-        Assert.True(await run.Host.Command((s, _) => s.PegasusReportProven));
+        Assert.True(await run.Host.Command((s, _) => s.TrackerReportProven));
 
         // Another line came, and nobody can say what it means.
         plugin.Hears = () => Fault(off ? "throws" : "can't tell");
@@ -332,7 +338,7 @@ public sealed class FlightTrackerTests
         for (var i = 0; i < 3; i++) await run.Host.PollLocal();
         await ClosingHostTests.Gone(run.Host, tools);
         await ClosingHostTests.Countdown(run.Host, tools);
-        Assert.True(await run.Host.Command((s, _) => s.PegasusReportProven));
+        Assert.True(await run.Host.Command((s, _) => s.TrackerReportProven));
         Assert.All(plugin.Proven, Assert.False);
         Assert.NotEmpty(plugin.Proven);
         Assert.DoesNotContain(tools.Closer.Asked, a => a.Tool == ProgramId.Pegasus);

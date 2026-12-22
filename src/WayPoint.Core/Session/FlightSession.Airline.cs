@@ -7,7 +7,7 @@ using WayPoint.Core.Tracking;
 
 namespace WayPoint.Core.Session;
 
-/// <summary>The airline flights: where the pilot was last seen, and the Pegasus log.</summary>
+/// <summary>The airline flights: where the pilot was last seen, and the tracker's log.</summary>
 public sealed partial class FlightSession
 {
     /// <summary>"Within this distance of the plan's destination" counts as having arrived there.</summary>
@@ -83,10 +83,9 @@ public sealed partial class FlightSession
         return used;
     }
 
-    /// <summary>The flight to follow in Pegasus's log, or null while there is nothing to look for.</summary>
-    public string? PegasusWatch() =>
-        !_rowsUnread && _flight is { Start: { } start } flight && Tools.Airline(start.Scenario) && Plan is not null
-        && Flow(start.Scenario).Contains(Tools.Pegasus)
+    /// <summary>The flight to follow in the tracker's log, or null while there is nothing to look for.</summary>
+    public string? TrackerWatch() =>
+        !_rowsUnread && _flight is { Start: not null } flight && Plan is not null && Tracker is not null
         && (flight.Status == FlightStatus.Open || (flight.Status == FlightStatus.Completed && flight.Id != _doneId))
             ? flight.Id : null;
 
@@ -94,13 +93,13 @@ public sealed partial class FlightSession
     /// A read of the log. It is matched on the flight, not the generation: loading the aircraft raises the generation, and a
     /// sign is read only once.
     /// </summary>
-    public void PegasusArrived(string flightId, TrackerRead read, DateTimeOffset now)
+    public void TrackerArrived(string flightId, TrackerRead read, DateTimeOffset now)
     {
         // A flight just completed (a Resume) may not have been judged yet: a tracking line of the next one must not clear
         // the report first.
         JudgeOnStand(now);
-        if (PegasusWatch() != flightId || Plan is not { } plan || _flight is not { } flight) return;
-        Apply(plan.Pegasus(read, Moved(flight), now), now);
+        if (TrackerWatch() != flightId || Plan is not { } plan || _flight is not { } flight) return;
+        Apply(plan.Tracker(read, Moved(flight), now), now);
     }
 
     /// <summary>A completed flight not yet Done: the asks of the stand are judged.</summary>

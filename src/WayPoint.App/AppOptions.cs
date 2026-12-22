@@ -171,8 +171,8 @@ public sealed record AppOptions
             throw new OptionsException($"--starting is one of {string.Join(", ", WayPoint.Core.Starting.StartingScript.Names)}, not '{options.Starting}'.");
         if (options.Sim != SimSourceKind.Replay && values.ContainsKey("pegasus"))
             throw new OptionsException("--pegasus goes with --sim fake only.");
-        if (!WayPoint.Core.Pegasus.PegasusScript.Names.Contains(options.Pegasus))
-            throw new OptionsException($"--pegasus is one of {string.Join(", ", WayPoint.Core.Pegasus.PegasusScript.Names)}, not '{options.Pegasus}'.");
+        if (!WayPoint.Core.Tracking.ScriptedTracker.Names.Contains(options.Pegasus))
+            throw new OptionsException($"--pegasus is one of {string.Join(", ", WayPoint.Core.Tracking.ScriptedTracker.Names)}, not '{options.Pegasus}'.");
         if (options.Sim != SimSourceKind.Replay && values.ContainsKey("vatsim-history"))
             throw new OptionsException("--vatsim-history goes with --sim fake only.");
         var histories = WayPoint.Core.Network.FixtureNetwork.Histories;

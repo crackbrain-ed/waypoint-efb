@@ -1,6 +1,9 @@
 using System.Diagnostics;
 using WayPoint.App;
-using WayPoint.Core.Pegasus;
+using WayPoint.Core.Tracking;
+using WayPoint.Plugins.Pegasus;
+using WayPoint.Core.Plugins.Contracts;
+using WayPoint.Core.Plugins;
 using WayPoint.Core.Sim;
 
 namespace WayPoint.Tests;
@@ -40,7 +43,7 @@ public sealed class WindowsPegasusWindowTests : IDisposable
         BookingView = "ExampleBookingView", SelectView = "ExampleSelectView",
     };
 
-    private static readonly PegasusFlight Flight = new("EXA001", "XEXA", "XEXB");
+    private static readonly TrackedFlight Flight = new("EXA001", "XEXA", "XEXB");
     private const string Line = "text:EXA001 — XEXA-XEXB";
     private static readonly string[] HeaderButtons = ["view:ExampleHeader", "button:~h1", "button:~h2", "button:~h3", "end"];
     private static readonly string[] SelectPage =
@@ -104,25 +107,82 @@ public sealed class WindowsPegasusWindowTests : IDisposable
     }
 
     /// <summary>The test window stands off the screen, so what Windows says of that is stood in for.</summary>
-    private static PegasusCalls Calls(string? offscreen = null, bool higher = false, Action? before = null,
-        Func<Microsoft.Win32.SafeHandles.SafeProcessHandle, string?>? path = null) =>
-        WindowsPegasusWindow.RealCalls with
+    private static OwnWindowCalls Calls(string? offscreen = null, bool higher = false, Action? before = null,
+        Func<Microsoft.Win32.SafeHandles.SafeProcessHandle, string?>? path = null, Action<string>? asks = null) =>
+        OwnWindows.RealCalls with
         {
+            Asks = asks ?? (_ => { }),
             Offscreen = (name, _) => name == offscreen, Higher = _ => higher, BeforePress = before ?? (() => { }),
-            PathOf = path ?? WindowsPegasusWindow.RealCalls.PathOf,
+            PathOf = path ?? OwnWindows.RealCalls.PathOf,
         };
 
-    private static WindowsPegasusWindow Real(PegasusCalls? calls = null) =>
-        new(SimSourceKind.Real, Names, () => Name, calls ?? Calls());
+    /// <summary>
+    /// All that stands between the core and the window, for a plugin with this test's names and program: the core's press, its
+    /// guard, Pegasus's reading, and the service that looks and presses.
+    /// </summary>
+    private sealed class RealWindow : IPlugin, IFlightTracker, IStartsFlights, ICompletesFlights, ISubmitsReports
+    {
+        private readonly WindowPresses _presses = new();
+        private readonly PluginTrackerWindow _core;
+        private readonly FlightRoles _roles;
+        private PegasusWindow _window = null!;
+        private string? _exe = Exe;
 
-    private static Task<PegasusLook> Look(WindowsPegasusWindow real) => real.LookAsync(Exe, null, default);
+        public RealWindow(PegasusNames names, OwnWindowCalls calls)
+        {
+            var its = new PegasusPlugin().Manifest;
+            Manifest = its with { Program = its.Program! with { Process = Name }, Window = names.Window };
+            var windows = new OwnWindows(SimSourceKind.Real, _presses, _ => _exe, calls);
+            var registry = PluginRegistry.Start([() => this], _ => { }, windows.For);
+            Assert.Null(registry.Find("pegasus")!.Failed);
+            (_core, _roles) = (new(_presses) { Allowed = _ => true }, new(registry));
+            Assert.Equal(RoleChoice.Chosen, _roles.Choose<IFlightTracker>("pegasus"));
+            _names = names;
+        }
+
+        private readonly PegasusNames _names;
+        public PluginManifest Manifest { get; }
+        public void Start(IPluginHost host) => (_reader, _presser) = (host.Get<IOwnWindowReader>(), host.Get<IOwnWindowPresser>());
+        private IOwnWindowReader _reader = null!;
+        private IOwnWindowPresser _presser = null!;
+        private PegasusWindow Window => _window ??= new(_names, _reader, _presser);
+
+        public Answer<System.Collections.Immutable.ImmutableList<TrackerSign>> Hear(System.Collections.Immutable.ImmutableList<string> lines) => throw new NotSupportedException();
+        public Task<Answer<TrackerLook>> LookAsync(TrackedFlight? flight, CancellationToken ct) => throw new NotSupportedException();
+        public Task<Answer<ActState>> StartAsync(TrackerPress press, CancellationToken ct) => Press(press, ct);
+        public Task<Answer<ActState>> CompleteAsync(TrackerPress press, CancellationToken ct) => Press(press, ct);
+        public Task<Answer<ActState>> SubmitAsync(TrackerPress press, CancellationToken ct) => Press(press, ct);
+        private async Task<Answer<ActState>> Press(TrackerPress press, CancellationToken ct)
+        {
+            await Window.PressAsync(press, ct);
+            // What it says of the press counts for nothing.
+            return Answer.Of(ActState.Done);
+        }
+
+        public async Task<PegasusLook> LookAsync(string? executable, TrackedFlight? flight, CancellationToken ct)
+        {
+            _exe = executable;
+            Assert.True((await Window.LookAsync(flight, ct)).Is(out var look));
+            return look!;
+        }
+
+        public Task<PressAnswer> PressAsync(PegasusControl control, PegasusLook seen, string? executable, TrackedFlight? flight, Func<bool> may, CancellationToken ct)
+        {
+            _exe = executable;
+            var step = Enum.GetValues<TrackerStep>().Single(s => s != TrackerStep.Forward && PegasusShapes.ControlOf(s, seen) == control);
+            return _core.PressAsync(step, seen.Told(), _roles, flight, may, ct);
+        }
+    }
+
+    private static RealWindow Real(OwnWindowCalls? calls = null) => new(Names, calls ?? Calls());
+
+    private static Task<PegasusLook> Look(RealWindow real) => real.LookAsync(Exe, null, default);
 
     private static async Task<PressAnswer> Press(
-        WindowsPegasusWindow real, PegasusControl control, PegasusLook? seen = null, Func<bool>? may = null) =>
+        RealWindow real, PegasusControl control, PegasusLook? seen = null, Func<bool>? may = null) =>
         await real.PressAsync(control, seen ?? await Look(real), Exe, null, may ?? (() => true), default);
 
-    private static WindowsPegasusWindow RealViews(PegasusCalls? calls = null) =>
-        new(SimSourceKind.Real, ViewNames, () => Name, calls ?? Calls());
+    private static RealWindow RealViews(OwnWindowCalls? calls = null) => new(ViewNames, calls ?? Calls());
 
     private static string[] Pages(string[] first, string[] second) => [.. first, "--", .. second];
 
@@ -212,19 +272,19 @@ public sealed class WindowsPegasusWindowTests : IDisposable
     {
         var window = await StartIn("views", Pages(PilotPage, BookingPage));
         var real = RealViews();
-        var other = new PegasusFlight("EXA002", "XEXA", "XEXB");
-        Assert.Equal(BookingMatch.Differs, (await real.LookAsync(Exe, other, default)).UserLine);
-        Assert.Equal(BookingMatch.Unknown, (await real.LookAsync(Exe, null, default)).UserLine);
-        Assert.Equal(BookingMatch.Unknown, (await real.LookAsync(Exe, Flight with { To = null }, default)).UserLine);
+        var other = new TrackedFlight("EXA002", "XEXA", "XEXB");
+        Assert.Equal(FlightMatch.Differs, (await real.LookAsync(Exe, other, default)).UserLine);
+        Assert.Equal(FlightMatch.Unknown, (await real.LookAsync(Exe, null, default)).UserLine);
+        Assert.Equal(FlightMatch.Unknown, (await real.LookAsync(Exe, Flight with { To = null }, default)).UserLine);
         var look = await real.LookAsync(Exe, Flight, default);
-        Assert.Equal((BookingMatch.Same, ControlState.Enabled), (look.UserLine, look.Control(PegasusControl.Next)));
+        Assert.Equal((FlightMatch.Same, ControlState.Enabled), (look.UserLine, look.Control(PegasusControl.Next)));
         // The page changes between the look and the press.
         await window.Order("next");
         Assert.Equal(new PressAnswer(PressResult.NotPressed, "changed"),
             await real.PressAsync(PegasusControl.Next, look, Exe, Flight, () => true, default));
         // The flight changes between them: the same page now reads differently.
         var booking = await real.LookAsync(Exe, Flight, default);
-        Assert.Equal((BookingMatch.Same, BookingMatch.Same), (booking.UserLine, booking.BookingFields));
+        Assert.Equal((FlightMatch.Same, FlightMatch.Same), (booking.UserLine, booking.BookingFields));
         Assert.Equal(new PressAnswer(PressResult.NotPressed, "changed"),
             await real.PressAsync(PegasusControl.Start, booking, Exe, other, () => true, default));
         Assert.Equal(PressResult.Pressed, (await real.PressAsync(PegasusControl.Start, booking, Exe, Flight, () => true, default)).Result);
@@ -246,15 +306,15 @@ public sealed class WindowsPegasusWindowTests : IDisposable
     }
 
     [Theory]
-    [InlineData("same", BookingMatch.Same)]
-    [InlineData("callsign", BookingMatch.Differs)]
-    [InlineData("from", BookingMatch.Differs)]
-    [InlineData("to", BookingMatch.Differs)]
-    [InlineData("hyphen", BookingMatch.Same)]
-    [InlineData("none", BookingMatch.Unknown)]
-    [InlineData("two", BookingMatch.Unknown)]
-    [InlineData("noLine", BookingMatch.Unknown)]
-    public void LineMatch_compares_the_user_line_with_the_flight(string what, BookingMatch expected)
+    [InlineData("same", FlightMatch.Same)]
+    [InlineData("callsign", FlightMatch.Differs)]
+    [InlineData("from", FlightMatch.Differs)]
+    [InlineData("to", FlightMatch.Differs)]
+    [InlineData("hyphen", FlightMatch.Same)]
+    [InlineData("none", FlightMatch.Unknown)]
+    [InlineData("two", FlightMatch.Unknown)]
+    [InlineData("noLine", FlightMatch.Unknown)]
+    public void LineMatch_compares_the_user_line_with_the_flight(string what, FlightMatch expected)
     {
         string[] texts = what switch
         {
@@ -262,35 +322,35 @@ public sealed class WindowsPegasusWindowTests : IDisposable
             "hyphen" => [" exa001 - xexa-xexb "], "two" => ["EXA001 — XEXA-XEXB", "EXA001 — XEXA-XEXB"],
             "noLine" => ["No Flight"], _ => ["EXA001 — XEXA-XEXB"],
         };
-        Assert.Equal(expected, WindowsPegasusWindow.LineMatch(texts, what == "none" ? new("EXA001", "XEXA", null) : Flight));
-        if (what == "same") Assert.Equal(BookingMatch.Unknown, WindowsPegasusWindow.LineMatch(texts, null));
+        Assert.Equal(expected, PegasusWindow.LineMatch(texts, what == "none" ? new("EXA001", "XEXA", null) : Flight));
+        if (what == "same") Assert.Equal(FlightMatch.Unknown, PegasusWindow.LineMatch(texts, null));
     }
 
     [Theory]
-    [InlineData("all", BookingMatch.Same, BookingMatch.Same)]
-    [InlineData("noCallsign", BookingMatch.Same, BookingMatch.Unknown)]
-    [InlineData("noArrival", BookingMatch.Same, BookingMatch.Unknown)]
-    [InlineData("all", BookingMatch.Differs, BookingMatch.Differs)]
-    [InlineData("all", BookingMatch.Unknown, BookingMatch.Same)]
-    [InlineData("sameAirport", BookingMatch.Same, BookingMatch.Unknown)]
-    public void FieldsMatch_looks_for_the_flights_values_and_only_the_line_says_differs(string what, BookingMatch line, BookingMatch expected)
+    [InlineData("all", FlightMatch.Same, FlightMatch.Same)]
+    [InlineData("noCallsign", FlightMatch.Same, FlightMatch.Unknown)]
+    [InlineData("noArrival", FlightMatch.Same, FlightMatch.Unknown)]
+    [InlineData("all", FlightMatch.Differs, FlightMatch.Differs)]
+    [InlineData("all", FlightMatch.Unknown, FlightMatch.Same)]
+    [InlineData("sameAirport", FlightMatch.Same, FlightMatch.Unknown)]
+    public void FieldsMatch_looks_for_the_flights_values_and_only_the_line_says_differs(string what, FlightMatch line, FlightMatch expected)
     {
         string[] texts = what switch
         {
             "noCallsign" => ["XEXA Airport", "XEXB Airport"], "noArrival" => ["EXA001", "XEXA Airport"],
             "sameAirport" => ["EXA001", "XEXA Airport"], _ => ["EXA001", "XEXA - Airport", "XEXB"],
         };
-        var flight = what == "sameAirport" ? new PegasusFlight("EXA001", "XEXA", "XEXA") : Flight;
-        Assert.Equal(expected, WindowsPegasusWindow.FieldsMatch(texts, flight, line));
+        var flight = what == "sameAirport" ? new TrackedFlight("EXA001", "XEXA", "XEXA") : Flight;
+        Assert.Equal(expected, PegasusWindow.FieldsMatch(texts, flight, line));
     }
 
     [Theory]
-    [InlineData("card", BookingMatch.Same)]
-    [InlineData("other", BookingMatch.Differs)]
-    [InlineData("two", BookingMatch.Unknown)]
-    [InlineData("route", BookingMatch.Unknown)]
-    [InlineData("nothing", BookingMatch.Unknown)]
-    public void CardMatch_knows_only_a_single_card_with_each_value_once(string what, BookingMatch expected)
+    [InlineData("card", FlightMatch.Same)]
+    [InlineData("other", FlightMatch.Differs)]
+    [InlineData("two", FlightMatch.Unknown)]
+    [InlineData("route", FlightMatch.Unknown)]
+    [InlineData("nothing", FlightMatch.Unknown)]
+    public void CardMatch_knows_only_a_single_card_with_each_value_once(string what, FlightMatch expected)
     {
         string[] card = ["XEXA", "Example Airport", "EXA001", "XA1", "", "XEXB", "Another Airport"];
         string[] texts = what switch
@@ -298,10 +358,10 @@ public sealed class WindowsPegasusWindowTests : IDisposable
             "other" => [.. card.Select(t => t == "EXA001" ? "EXA002" : t)], "two" => [.. card, .. card.Select(t => t == "EXA001" ? "EXA002" : t)],
             "route" => [.. card.Select(t => t == "XEXB" ? "XEXC" : t)], "nothing" => [], _ => card,
         };
-        Assert.Equal(expected, WindowsPegasusWindow.CardMatch(texts, Flight));
-        Assert.Equal(BookingMatch.Unknown, WindowsPegasusWindow.CardMatch(texts, Flight with { To = null }));
+        Assert.Equal(expected, PegasusWindow.CardMatch(texts, Flight));
+        Assert.Equal(FlightMatch.Unknown, PegasusWindow.CardMatch(texts, Flight with { To = null }));
         // There and back to one airport: its code stands twice.
-        Assert.NotEqual(BookingMatch.Same, WindowsPegasusWindow.CardMatch([.. texts.Select(t => t == "XEXB" ? "XEXA" : t)], Flight with { To = "XEXA" }));
+        Assert.NotEqual(FlightMatch.Same, PegasusWindow.CardMatch([.. texts.Select(t => t == "XEXB" ? "XEXA" : t)], Flight with { To = "XEXA" }));
     }
 
     [Fact]
@@ -311,8 +371,8 @@ public sealed class WindowsPegasusWindowTests : IDisposable
             "list:XEXA|Example Airport|EXA001|XA1|XEXB|Another Airport", "end"];
         await StartIn("views", page);
         var look = await RealViews().LookAsync(Exe, Flight, default);
-        Assert.Equal((BookingMatch.Same, ControlState.Enabled, PegasusView.Select, false), (look.Listed, look.Control(PegasusControl.Refresh), look.View, look.NoBookings));
-        Assert.Equal(BookingMatch.Differs, (await RealViews().LookAsync(Exe, Flight with { Callsign = "EXA002" }, default)).Listed);
+        Assert.Equal((FlightMatch.Same, ControlState.Enabled, PegasusView.Select, false), (look.Listed, look.Control(PegasusControl.Refresh), look.View, look.NoBookings));
+        Assert.Equal(FlightMatch.Differs, (await RealViews().LookAsync(Exe, Flight with { Callsign = "EXA002" }, default)).Listed);
     }
 
     [Fact]
@@ -417,6 +477,87 @@ public sealed class WindowsPegasusWindowTests : IDisposable
         Assert.StartsWith("state ", await window.State());
     }
 
+    /// <summary>
+    /// Each call into the window costs, and the view of a flight under way holds a long list of events. As in 1.0.12 a text costs its
+    /// kind, its name and its class; whether it is enabled or on the screen is asked of what is declared alone.
+    /// </summary>
+    [Fact]
+    public async Task A_long_list_of_events_costs_no_more_calls_than_it_did()
+    {
+        async Task<Dictionary<string, int>> Calls1(int events)
+        {
+            var asked = new Dictionary<string, int> { ["type"] = 0, ["name"] = 0, ["class"] = 0, ["enabled"] = 0, ["offscreen"] = 0 };
+            string[] page = ["button:", "button:Finish Example", "button:Stop Example", "button:Else Example", "text:No Example", "text:No examples found today",
+                .. Enumerable.Range(0, events).Select(i => $"text:Example event {i}")];
+            var window = await Start(page);
+            Assert.Equal(WindowReach.Open, (await Look(Real(Calls(asks: what => { lock (asked) asked[what]++; })))).Reach);
+            _started[^1].Kill();
+            await _started[^1].WaitForExitAsync();
+            return asked;
+        }
+        var (few, many) = (await Calls1(10), await Calls1(210));
+        // The one known button, and the two known texts beside it: what 1.0.12 asked, however long the list.
+        Assert.Equal((1, 3), (few["enabled"], few["offscreen"]));
+        Assert.Equal((1, 3), (many["enabled"], many["offscreen"]));
+        Assert.Equal((200, 200, 200), (many["type"] - few["type"], many["name"] - few["name"], many["class"] - few["class"]));
+    }
+
+    /// <summary>The press was decided on the window of a run that has ended since.</summary>
+    [Fact]
+    public async Task A_program_that_was_closed_and_started_again_is_not_pressed()
+    {
+        await Start();
+        var real = Real();
+        var look = await Look(real);
+        _started[^1].Kill();
+        await _started[^1].WaitForExitAsync();
+        var again = await Start();
+        Assert.Equal(look.Controls.Order(), (await Look(real)).Controls.Order());
+        Assert.Equal(new PressAnswer(PressResult.NotPressed, "changed"), await Press(real, PegasusControl.CompleteFlight, look));
+        Assert.StartsWith("state ", await again.State());
+    }
+
+    /// <summary>Risk 1: whatever the plugin chooses, only its own button for the step the core decided on, by the press under way.</summary>
+    [Fact]
+    public async Task The_service_presses_nothing_the_core_did_not_decide_and_the_plugin_did_not_declare()
+    {
+        var window = await Start();
+        await window.Order("next");
+        var presses = new WindowPresses();
+        var its = new PegasusPlugin().Manifest;
+        var mine = its with { Program = its.Program! with { Process = Name }, Window = Names.Window };
+        var windows = new OwnWindows(SimSourceKind.Real, presses, _ => Exe, Calls());
+        var presser = (IOwnWindowPresser)windows.For(mine, typeof(IOwnWindowPresser))!;
+        var reader = (IOwnWindowReader)windows.For(mine, typeof(IOwnWindowReader))!;
+        Assert.True((await reader.ReadAsync(default)).Is(out var stands));
+        var seen = new TrackerLook(WindowReach.Open) { Window = stands!.Window, Shape = "example" };
+        async Task<PressAnswer> Press(TrackerStep step, string? key, int number = 1, string plugin = "pegasus", IOwnWindowPresser? by = null, TrackerLook? decided = null)
+        {
+            var way = new WindowPress(plugin, 1, step, key, decided ?? seen, () => true);
+            presses.UnderWay = way;
+            // It says what it was asked with, whatever the window holds.
+            await (by ?? presser).PressAsync(number, _ => decided ?? seen, default);
+            presses.UnderWay = null;
+            return way.End("nothing");
+        }
+        Assert.Equal(new PressAnswer(PressResult.NotPressed, "unproven"), await Press(TrackerStep.Complete, "submit"));
+        Assert.Equal(new PressAnswer(PressResult.NotPressed, "unproven"), await Press(TrackerStep.Submit, "Stop Example"));
+        Assert.Equal(new PressAnswer(PressResult.NotPressed, "unproven"), await Press(TrackerStep.Submit, null));
+        // The program was started again: the service's own reading says so, though the plugin does not.
+        Assert.Equal(new PressAnswer(PressResult.NotPressed, "changed"), await Press(TrackerStep.Submit, "submit", decided: seen with { Window = "1-1" }));
+        Assert.Equal(new PressAnswer(PressResult.NotPressed, "nothing"), await Press(TrackerStep.Submit, "submit", number: 2));
+        Assert.Equal(new PressAnswer(PressResult.NotPressed, "nothing"), await Press(TrackerStep.Submit, "submit", plugin: "other"));
+        // Another plugin with a window of its own: its program does not run, so there is nothing to press in.
+        var other = (IOwnWindowPresser)windows.For(mine with { Id = "other", Program = its.Program! with { Process = "WayPointNoSuchExample" } }, typeof(IOwnWindowPresser))!;
+        Assert.Equal(new PressAnswer(PressResult.NotPressed, "changed"), await Press(TrackerStep.Submit, "submit", plugin: "other", by: other));
+        // With no press under way there is none at all.
+        Assert.False((await presser.PressAsync(1, _ => seen, default)).Known);
+        // The first line of the window is that of the one press that was right.
+        Assert.Equal(PressResult.Pressed, (await Press(TrackerStep.Submit, "submit")).Result);
+        Assert.Equal("pressed Send Example", await window.Line());
+        Assert.Null(windows.For(mine with { Window = null }, typeof(IOwnWindowPresser)));
+    }
+
     [Fact]
     public async Task A_press_given_up_before_it_is_made_is_never_made_later()
     {
@@ -471,7 +612,7 @@ public sealed class WindowsPegasusWindowTests : IDisposable
         Assert.Equal(WindowReach.NoPath, (await Real().LookAsync(null, null, default)).Reach);
         Assert.Equal(WindowReach.CantRead, (await Look(Real(Calls(path: _ => null)))).Reach);
         Assert.Equal(WindowReach.Elevated, (await Look(Real(Calls(higher: true)))).Reach);
-        Assert.False(WindowsPegasusWindow.RealCalls.Higher(Process.GetCurrentProcess().SafeHandle));
+        Assert.False(OwnWindows.RealCalls.Higher(Process.GetCurrentProcess().SafeHandle));
         await Start();
         Assert.Equal(WindowReach.SeveralPrograms, (await Look(Real())).Reach);
     }
@@ -479,12 +620,12 @@ public sealed class WindowsPegasusWindowTests : IDisposable
     [Fact]
     public void The_real_class_is_built_only_for_a_real_run()
     {
-        Assert.Throws<InvalidOperationException>(() => new WindowsPegasusWindow(SimSourceKind.Replay, Names, () => Name));
+        Assert.Throws<InvalidOperationException>(() => new OwnWindows(SimSourceKind.Replay, new(), _ => Exe));
         var tests = new DirectoryInfo(AppContext.BaseDirectory);
         while (tests is not null && !File.Exists(Path.Combine(tests.FullName, "WayPoint.slnx"))) tests = tests.Parent;
         var others = Directory.EnumerateFiles(Path.Combine(tests!.FullName, "tests"), "*.cs", SearchOption.AllDirectories)
             .Where(f => Path.GetFileName(f) != nameof(WindowsPegasusWindowTests) + ".cs" && !f.Contains($"{Path.DirectorySeparatorChar}obj{Path.DirectorySeparatorChar}"))
-            .Where(f => File.ReadAllText(f).Contains("new " + nameof(WindowsPegasusWindow) + "(", StringComparison.Ordinal));
+            .Where(f => File.ReadAllText(f).Contains("new " + nameof(OwnWindows) + "(", StringComparison.Ordinal));
         Assert.Empty(others);
     }
 }

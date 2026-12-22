@@ -18,6 +18,9 @@ public sealed class PluginEntry
     public string Id { get; }
     public string Name { get; }
 
+    /// <summary>What sentences call its program.</summary>
+    public string Called => Manifest?.Program?.Called ?? Name;
+
     /// <summary>Null when there was none, or it was refused.</summary>
     public PluginManifest? Manifest { get; }
 
@@ -233,7 +236,8 @@ public sealed class PluginRegistry
     {
         var (manifest, program) = (p.Manifest!, p.Manifest!.Program!);
         return new Setup.KnownProgram(p.Id, program.Called ?? manifest.Name, program.Process) { Via = program.Via, Start = program.Start, Close = program.Close,
-            GivesWeather = p.Plugin is ISimWeather, IsClient = p.Plugin is INetworkClient };
+            GivesWeather = p.Plugin is ISimWeather, IsClient = p.Plugin is INetworkClient,
+            ByHand = [.. (manifest.Window?.Controls ?? []).Where(c => c.For.Count == 0).Select(c => c.Key)] };
     }));
 
     /// <summary>The profiles of the aircraft in use.</summary>

@@ -1,4 +1,7 @@
-namespace WayPoint.Core.Pegasus;
+using System.Collections.Immutable;
+using WayPoint.Core.Plugins.Contracts;
+
+namespace WayPoint.Plugins.Pegasus;
 
 /// <summary>How a button is found: by its name, or as the only button inside the element of one class.</summary>
 public enum PegasusFind { ByName, OnlyButtonIn }
@@ -37,14 +40,34 @@ public sealed record PegasusNames(IReadOnlyList<PegasusName> Controls, string Ca
 
     public PegasusName? Of(PegasusControl control) => Controls.FirstOrDefault(c => c.Control == control);
 
-    /// <summary>The name of a control found by name; null for one found by structure.</summary>
-    public string? NameOf(PegasusControl control) => Of(control) is { Find: PegasusFind.ByName } c ? c.Name : null;
-
-    /// <summary>A locator is present, proven or not.</summary>
-    public bool Knows(PegasusControl control) => Of(control) is { } c && Complete(c);
-
     /// <summary>False for a control without a complete locator, whatever the mark says.</summary>
     public bool Proven(PegasusControl control) => Of(control) is { Proven: true } c && Complete(c);
+
+    /// <summary>What the core is told of the window: it presses none of the plugin's buttons but these, each only for what stands beside it.</summary>
+    public OwnWindow Window => new(Controls.Where(Complete).Select(c => new OwnControl(Key(c.Control), c.Proven ? For(c.Control) : [])
+    {
+        Name = c.Find == PegasusFind.ByName ? c.Name : null, OnlyIn = c.Find == PegasusFind.OnlyButtonIn ? c.InClass : null,
+        // A comment in the report is the pilot's: it is not sent with one half written.
+        FieldEmpty = c.Control == PegasusControl.Submit,
+    }).ToImmutableList()) { Header = Header, Texts = [new(NoFlight), new(NoBookings, Begins: true), new(MayEnd)] };
+
+    public static string Key(PegasusControl control) => control switch
+    {
+        PegasusControl.Refresh => "refresh", PegasusControl.Start => "start", PegasusControl.CompleteFlight => "completeFlight",
+        PegasusControl.Submit => "submit", PegasusControl.Continue => "continue", PegasusControl.Next => "next", _ => "ok",
+    };
+
+    private static ImmutableList<TrackerStep> For(PegasusControl control) => control switch
+    {
+        PegasusControl.Refresh => [TrackerStep.Refresh],
+        PegasusControl.Start => [TrackerStep.Start],
+        PegasusControl.CompleteFlight => [TrackerStep.Complete],
+        PegasusControl.Submit => [TrackerStep.Submit],
+        PegasusControl.Continue => [TrackerStep.Continue, TrackerStep.Forward],
+        PegasusControl.Next => [TrackerStep.Next, TrackerStep.Forward],
+        PegasusControl.Ok => [TrackerStep.Forward],
+        _ => [],
+    };
 
     private static bool Complete(PegasusName c) =>
         c.Find == PegasusFind.OnlyButtonIn ? c.InClass is { Length: > 0 } : c.Name is { Length: > 0 };

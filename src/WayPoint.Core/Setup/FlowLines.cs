@@ -94,7 +94,7 @@ public static class FlowLines
             }
         }
         if (airline)
-            lines.Add(new("report", "Flight report", s.SubmitsReport ? "wayPoint submits it in Pegasus" : "You press Submit", s.SubmitsReport,
+            lines.Add(new("report", "Flight report", s.SubmitsReport ? $"wayPoint submits it in {programs.Name(Tools.Pegasus)}" : "You press Submit", s.SubmitsReport,
                 found.GetValueOrDefault(Tools.Pegasus) ? "found" : "missing", new("switch", s.SubmitsReport, s.HandlePegasus)));
         lines.Add(new("fr24", "Flightradar24", "Finds the real flight on your route for the debrief; without a key a free source is used", true,
             fr24Key ? "account" : "notSetUp", new("account", fr24Key)));

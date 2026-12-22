@@ -21,6 +21,10 @@ internal static class SimBriefPlugged
     /// <summary>With nothing outside: for a flight that has only its kept plan to read.</summary>
     public static PluginRegistry Quiet => Registry(PluginOutside.Nothing);
 
+    /// <summary>The same with the flight tracker beside it.</summary>
+    public static PluginRegistry QuietWithTracker => PluginRegistry.Start([() => new SimBriefPlugin(), () => new WayPoint.Plugins.Pegasus.PegasusPlugin()], _ => { },
+        Services.HostParts(new FixtureLoopback("none", () => TimeSpan.Zero), PluginPc.Invented("none", _ => null), PluginOutside.Nothing, PluginPages.Nothing));
+
     public static PluginPlans Over(PluginOutside outside) => PluginPlans.Of(Registry(outside));
 
     /// <param name="http">As <see cref="PluginOutside.Through"/> takes it.</param>

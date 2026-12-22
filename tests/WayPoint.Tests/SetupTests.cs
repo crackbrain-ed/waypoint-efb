@@ -163,19 +163,19 @@ public sealed class SetupTests : IDisposable
 
         Assert.Equal((false, false), Now());
         // While the first is off the second stays off.
-        Assert.Equal(WayPoint.App.SetupResult.Ok, await setup.PegasusSubmitAsync(true, setup.View().Version));
+        Assert.Equal(WayPoint.App.SetupResult.Ok, await setup.TrackerSubmitAsync(true, setup.View().Version));
         Assert.Equal((false, false), Now());
         Assert.False(setup.Settings.SubmitReport);
         var old = setup.View().Version;
-        await setup.PegasusAsync(true, old);
+        await setup.TrackerAsync(true, old);
         Assert.Equal((true, false), Now());
-        Assert.Equal(WayPoint.App.SetupResult.SetupChanged, await setup.PegasusSubmitAsync(true, old));
+        Assert.Equal(WayPoint.App.SetupResult.SetupChanged, await setup.TrackerSubmitAsync(true, old));
         Assert.Equal((true, false), Now());
-        await setup.PegasusSubmitAsync(true, setup.View().Version);
+        await setup.TrackerSubmitAsync(true, setup.View().Version);
         Assert.Equal((true, true), Now());
-        await setup.PegasusAsync(false, setup.View().Version);
+        await setup.TrackerAsync(false, setup.View().Version);
         Assert.Equal((false, false), Now());
-        await setup.PegasusAsync(true, setup.View().Version);
+        await setup.TrackerAsync(true, setup.View().Version);
         // Off and on again restores what the pilot had.
         Assert.Equal((true, true), Now());
         // Which controls have no proven name: the page words them from this. All are proven.

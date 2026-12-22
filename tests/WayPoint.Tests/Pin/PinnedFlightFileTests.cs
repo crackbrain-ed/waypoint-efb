@@ -5,7 +5,9 @@ using WayPoint.Core.Aircraft;
 using WayPoint.Core.Apps;
 using WayPoint.Core.Booking;
 using WayPoint.Core.Outside;
-using WayPoint.Core.Pegasus;
+using WayPoint.Core.Tracking;
+using WayPoint.Plugins.Pegasus;
+using WayPoint.Core.Plugins.Contracts;
 using WayPoint.Core.RealWorld;
 using WayPoint.Core.Recording;
 using WayPoint.Core.Reset;
@@ -56,10 +58,10 @@ public sealed class PinnedFlightFileTests
         var app = new PilotApp("own", "Example Tool", $@"C:\ExampleApps\{Marker}.exe", Marker, true, AppMoment.BeforeSim, true, $"--key {Marker}");
         Assert.True(new JsonSettingsStore(folder.Path, _ => { }).Save(PinnedRun.Everything with { Apps = [app], SimBrief = PlannerId.Parse(Marker) }));
         Assert.True(RealSources.Slot(folder.Path, new FakeProtector(), _ => { }).Save(SecretKey.Parse(Marker + Marker)!));
-        Assert.True(new ReportKeeperFile(folder.Path, _ => { }).Save(new(Marker, "WPT101", true)));
+        Assert.True(ReportKeeperFile.For(Support.BuiltIns(), folder.Path, _ => { })!.Save(new(Marker, "WPT101", true)));
         // The parts of the setup as the reset knows them, a folder with a file in it, and what is kept beside them.
         string[] parts = [.. FolderReset.SettingsParts.Select(p => Path.HasExtension(p) ? p : $"{p}/one/marked"), OutsideCalls.FileName, "vatsim-events.json", "aircraft.json",
-            ProfileShelf.FileName, SavedAirframesFile.FileName, AirlineAirportFile.FileName, JumpseatPressFile.FileName, "settings.unreadable.json", ReportKeeperFile.FileName,
+            ProfileShelf.FileName, SavedAirframesFile.FileName, AirlineAirportFile.FileName, JumpseatPressFile.FileName, "settings.unreadable.json", "pegasus-report.json",
             "wallpapers/one.jpg", "wallpapers/one.thumb.jpg", "logs/waypoint.log", "logs/waypoint.log.old",
             // The example flights' own folder stands in the data folder itself.
             "replay/settings.json", FolderReset.Marker];

@@ -49,7 +49,17 @@ public sealed class PluginActions(Func<string, bool> allowed)
         [typeof(IBooksFlights)] = (Capability.Book, typeof(IAirline)), [typeof(IJumpseats)] = (Capability.Jumpseat, typeof(IAirline)),
         [typeof(ISendsPlans)] = (Capability.File, typeof(IAirline)), [typeof(IFilesPlans)] = (Capability.File, typeof(IFlyingNetwork)),
         [typeof(IMakesPlans)] = (Capability.MakePlan, typeof(IPlanSource)),
+        [typeof(IStartsFlights)] = (Capability.TrackerStart, typeof(IFlightTracker)), [typeof(ICompletesFlights)] = (Capability.TrackerComplete, typeof(IFlightTracker)),
+        [typeof(ISubmitsReports)] = (Capability.TrackerSubmit, typeof(IFlightTracker)),
         [typeof(IConnects)] = (Capability.Connect, typeof(INetworkClient)), [typeof(IDisconnects)] = (Capability.Disconnect, typeof(INetworkClient)),
+    };
+
+    /// <summary>The action each step in a tracker's window is a part of, and its contract.</summary>
+    public static (string Action, Type Contract) Of(TrackerStep step) => step switch
+    {
+        TrackerStep.Complete => (Capability.TrackerComplete, typeof(ICompletesFlights)),
+        TrackerStep.Submit => (Capability.TrackerSubmit, typeof(ISubmitsReports)),
+        _ => (Capability.TrackerStart, typeof(IStartsFlights)),
     };
 
     /// <summary>Calls it once. Without an answer the pilot is asked; it is never tried again by itself.</summary>

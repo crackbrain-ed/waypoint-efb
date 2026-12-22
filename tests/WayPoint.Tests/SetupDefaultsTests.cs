@@ -159,13 +159,13 @@ public sealed class SetupDefaultsTests : IDisposable
     public async Task Pegasus_off_and_on_keeps_the_submit_choice()
     {
         var service = Service();
-        await service.PegasusAsync(false, service.View().Version);
+        await service.TrackerAsync(false, service.View().Version);
         Assert.False(service.Settings.SubmitsReport);
-        await service.PegasusAsync(true, service.View().Version);
+        await service.TrackerAsync(true, service.View().Version);
         Assert.True(service.Settings.SubmitsReport);
-        await service.PegasusSubmitAsync(false, service.View().Version);
-        await service.PegasusAsync(false, service.View().Version);
-        await service.PegasusAsync(true, service.View().Version);
+        await service.TrackerSubmitAsync(false, service.View().Version);
+        await service.TrackerAsync(false, service.View().Version);
+        await service.TrackerAsync(true, service.View().Version);
         Assert.False(service.Settings.SubmitsReport);
     }
 

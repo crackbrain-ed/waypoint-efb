@@ -59,7 +59,7 @@ public sealed record WorkerPlans(PlanReader Reader, Core.Plugins.ILoopback Loopb
     public ClosingParts? Closing { get; init; }
     /// <summary>Starting the tools after Start. Without it nothing is ever started.</summary>
     public StartingParts? Starting { get; init; }
-    /// <summary>Pressing Pegasus's buttons. Without it nothing is ever pressed.</summary>
+    /// <summary>Pressing in the tracker's window. Without it nothing is ever pressed.</summary>
     public HandlingParts? Handling { get; init; }
     /// <summary>Bringing a tool's window forward. Without it Open Pegasus finds nothing.</summary>
     public WayPoint.Core.Starting.IAppFront? Front { get; init; }
@@ -144,7 +144,6 @@ public sealed partial class SessionWorker : IAsyncDisposable, ISessionCommands
         _handlingFrom = plans?.Handling?.Clock.GetTimestamp() ?? 0;
         _clientFrom = plans?.Client?.Clock.GetTimestamp() ?? 0;
         if (plans?.Apps is not null) _appStarts.WayPointStarted();
-        if (plans?.Handling is { } handling) session.PegasusNames = handling.Names;
         if (plans is not null)
         {
             plans.Opener.Airline = () => plans.Setup.Settings.Airline;
@@ -157,6 +156,7 @@ public sealed partial class SessionWorker : IAsyncDisposable, ISessionCommands
                 client.Link.Allowed = _ => plans.Setup.Settings.ConnectForMe;
                 WireMessages(client);
             }
+            if (plans.Handling is { } handling) handling.Window.Allowed = action => SwitchedOn(plans, action);
             if (plans.HandOver is not null) session.HandOver = plans.HandOver;
             plans.Setup.Changed = () => _work.Writer.TryWrite((s, now) =>
             {
@@ -167,7 +167,7 @@ public sealed partial class SessionWorker : IAsyncDisposable, ISessionCommands
             // One save at a time, so this is counted by one thread.
             plans.Setup.TicksTaken = tools =>
             {
-                if (tools.Contains(Tools.Pegasus)) _pegasusTaken++;
+                if (tools.Any(session.Trackers.Contains)) _trackerTaken++;
                 _work.Writer.TryWrite((s, now) => s.TicksTaken(tools, now));
             };
             WireSessions();
@@ -254,7 +254,7 @@ public sealed partial class SessionWorker : IAsyncDisposable, ISessionCommands
     {
         TimeSpan Elapsed() => parts.Clock.GetElapsedTime(_closingFrom);
         // Lines of the tracker that nobody understood may say that another report is open.
-        bool Proven(FlightSession s) => s.PegasusReportProven && _plans?.Tracking?.Behind != true;
+        bool Proven(FlightSession s) => s.TrackerReportProven && _plans?.Tracking?.Behind != true;
         var (needs, look, apps, proven) = await Command((s, _) =>
         {
             var apps = AppsToClose();
@@ -408,7 +408,7 @@ public sealed partial class SessionWorker : IAsyncDisposable, ISessionCommands
                 var running = ticked.Count > 0 ? plans.Watch.Running(ticked) : new Dictionary<string, bool?>();
                 await Command((s, now) => { s.ToolsSeen(running, at, now); return true; });
                 // Before the early return for the loading program: an airline flight follows its tracker whatever else is read.
-                if (plans.Tracking is { } tracking && await Command((s, _) => s.PegasusWatch()) is { } watch)
+                if (plans.Tracking is { } tracking && await Command((s, _) => s.TrackerId == tracking.Program ? s.TrackerWatch() : null) is { } watch)
                     await ReadTrackerAsync(tracking, watch);
             }
             var (ask, generation) = await Command((s, _) => (due || s.LoaderUnread ? s.LoaderToAsk() : null, s.Generation));
