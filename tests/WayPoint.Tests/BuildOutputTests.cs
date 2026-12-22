@@ -1,4 +1,5 @@
 using System.Reflection;
+using System.Security.Cryptography;
 
 namespace WayPoint.Tests;
 
@@ -39,5 +40,16 @@ public class BuildOutputTests
         Assert.True(File.Exists(Path.Combine(root, "manifest.webmanifest")));
         foreach (var icon in new[] { "waypoint-192.png", "waypoint-512.png", "waypoint-maskable-512.png", "apple-touch-icon.png" })
             Assert.True(File.Exists(Path.Combine(root, "icons", icon)), icon);
+    }
+
+    [Fact]
+    public void The_tablets_page_has_its_typeface_and_the_licence()
+    {
+        var made = new DirectoryInfo(Path.Combine(AppContext.BaseDirectory, "wwwroot", "tablet", "assets")).GetFiles()
+            .Select(f => Convert.ToHexString(SHA256.HashData(File.ReadAllBytes(f.FullName)))).ToHashSet();
+        var files = Directory.GetFiles(Path.Combine(Root(), "design-system", "fonts")).Where(f => Path.GetExtension(f) is ".woff2" or ".ttf" or ".txt").ToList();
+        Assert.Equal(13, files.Count);
+        foreach (var file in files)
+            Assert.True(made.Contains(Convert.ToHexString(SHA256.HashData(File.ReadAllBytes(file)))), Path.GetFileName(file));
     }
 }
