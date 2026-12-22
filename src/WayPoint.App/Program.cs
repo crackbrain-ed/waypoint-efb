@@ -162,7 +162,8 @@ internal static class Program
             parts = new WebServer.WebParts(worker, hub, TimeSpan.FromMilliseconds(250),
                 Path.Combine(AppContext.BaseDirectory, "wwwroot"), pin, setup, apps, history, phone, realWorld)
                 { Events = events, Airports = airports, Reset = resetting, Backups = backups, Updates = (updater, () => post(TrayIcon.End)),
-                    Report = new(VelopackUpdates.ThisBuild().Number.ToString(3), installer.Installed, lastRun, () => log.Tail()) };
+                    Report = new(VelopackUpdates.ThisBuild().Number.ToString(3), installer.Installed, lastRun, () => log.Tail()),
+                    Opening = new(services.Opener, log.Write, TimeProvider.System) };
             var web = WebServer.Build(options, parts);
             try { web.StartAsync().GetAwaiter().GetResult(); }
             catch (IOException e)

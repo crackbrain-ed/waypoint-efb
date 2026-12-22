@@ -6,6 +6,7 @@ import { readingWords } from '../reading.ts';
 import { frameFor, landPath, project } from '../worldMap.ts';
 import { Icon } from './Icon.tsx';
 import { CloseButton } from './Modal.tsx';
+import { PcLink } from './OnThePc.tsx';
 import { AirportName } from './AirportSuggest.tsx';
 import { Status } from './Reading.tsx';
 import { ReadLine } from './ReadLine.tsx';
@@ -95,7 +96,8 @@ export function EventsPanel({
     <li className="wp-event-item" key={key}>
       <span className="wp-event-dot" data-kind={dot} aria-hidden="true" />
       <div className="wp-event-item__main">
-        {link ? <a className="wp-event-item__name" href={link} target="_blank" rel="noreferrer">{name}<Icon name="external" /></a>
+        {__TABLET__ && link ? <PcLink page={[dot === 'vatsim' ? 'vatsim-event' : 'airline-event', key.slice(1)]}>{name}<Icon name="external" /></PcLink>
+          : !__TABLET__ && link ? <a className="wp-event-item__name" href={link} target="_blank" rel="noreferrer">{name}<Icon name="external" /></a>
           : <span className="wp-event-item__name">{name}</span>}
         <span className="wp-event-item__meta">{meta}</span>
         {airports.length > 0 && (

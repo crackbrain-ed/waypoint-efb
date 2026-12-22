@@ -3,6 +3,7 @@ import type { ScenarioId } from './viewModel.ts';
 import type { EventsView } from './events.ts';
 import type { ReportCalls } from './useReport.ts';
 import type { ReportFact } from './report.ts';
+import { mayOpen, NOT_NOW, opensWindow } from './onThePc.ts';
 
 /** The core refused or didn't answer. `code` is the core's own (`locked`, `wrong-pin` ...), empty without an answer. */
 export class CoreError extends Error {
@@ -30,11 +31,18 @@ export const credentials = {
 
 const notAnswering = "wayPoint isn't answering";
 
+/** In the tablet a press that opens a window on the PC asks first. Here, so that none can go out without. */
+async function askFirst(url: string, init?: RequestInit): Promise<void> {
+  if (init?.method !== 'POST' || !opensWindow(url, typeof init.body === 'string' ? JSON.parse(init.body) : null)) return;
+  if (!await mayOpen()) throw new CoreError('', 0, NOT_NOW);
+}
+
 /**
  * The core's answer, or an error with the words to show for it. An answer that arrives after the page locked is
  * rejected whatever it was, so no caller goes on after its `await` with data of the earlier screen.
  */
 export async function request<T>(url: string, init?: RequestInit, across = false): Promise<T> {
+  if (__TABLET__) await askFirst(url, init);
   const sent = credentials.token;
   const generation = credentials.generation;
   const headers = sent ? { ...(init?.headers as Record<string, string> | undefined), 'X-WayPoint-Token': sent } : init?.headers;

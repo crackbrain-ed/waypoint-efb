@@ -123,6 +123,7 @@ internal sealed class Host : IAsyncDisposable
                 source.Clock.GetUtcNow, TimeProvider.System, Note, outside),
             Report = new("1.0.8", true, before, () => log.Tail()),
             Backups = Backups,
+            Opening = new(Opener, Note, TimeProvider.System),
         };
         parts = parted?.Invoke(parts) ?? parts;
         _web = WebServer.Build(options, parts);
@@ -198,6 +199,13 @@ internal sealed class Host : IAsyncDisposable
             .OfType<Microsoft.AspNetCore.Routing.RouteEndpoint>()
             .Where(e => e.Metadata.Any(m => m.GetType().Name == "PcOnly"))
             .Select(e => e.RoutePattern.RawText!).ToList();
+    /// <summary>The routes with the mark that a window opens on the PC.</summary>
+    public IReadOnlyList<string> WindowRoutes() =>
+        _web.Services.GetRequiredService<Microsoft.AspNetCore.Routing.EndpointDataSource>().Endpoints
+            .OfType<Microsoft.AspNetCore.Routing.RouteEndpoint>()
+            .Where(e => e.Metadata.GetMetadata<OpensWindow>() is not null)
+            .SelectMany(e => (e.Metadata.GetMetadata<Microsoft.AspNetCore.Routing.HttpMethodMetadata>()?.HttpMethods ?? ["ANY"]).Select(m => $"{m} {e.RoutePattern.RawText}"))
+            .ToList();
     public System.Collections.Concurrent.ConcurrentQueue<string> Log { get; } = new();
     public string DataFolder => _folder.Path;
 

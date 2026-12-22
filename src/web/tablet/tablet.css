@@ -21,6 +21,10 @@ body { position: fixed; top: 0; left: 0; width: 100%; }
 [data-gap-before]::before { margin-inline-end: var(--gap-text); }
 [data-gap-after]::after { margin-inline-start: var(--gap-text); }
 
+/* What is a link in today's page: a press here, whose words may take two lines. */
+.tablet-link { justify-content: flex-start; text-align: start; white-space: normal; }
+/* The question before a window opens on the PC: over an open sheet, dialog or small box too. */
+.tablet-over { position: relative; z-index: var(--z-popover); }
 /* The keys for the PIN on the lock screen: large, for a hand in the cockpit. */
 .tablet-keys { display: grid; grid-template-columns: repeat(3, minmax(var(--hit-min), 1fr)); gap: var(--space-2); }
 .tablet-keys > .wp-button { min-height: calc(var(--hit-min) + var(--space-2)); font-variant-numeric: tabular-nums; }
