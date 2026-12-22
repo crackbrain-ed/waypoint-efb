@@ -72,6 +72,49 @@ public sealed class PluginFlightTests(ITestOutputHelper output)
         ];
     }
 
+    /// <summary>To wake another thread and hear back takes about 15 us where a core is free for it, and 30 us and more where none is.</summary>
+    private static readonly TimeSpan FreeCore = TimeSpan.FromMicroseconds(20);
+
+    /// <summary>What it takes to have another thread do nothing and say so, in stretches of 50 times.</summary>
+    private static List<TimeSpan> BareChanges()
+    {
+        using var go = new ManualResetEventSlim();
+        using var done = new ManualResetEventSlim();
+        var over = false;
+        var other = new Thread(() =>
+        {
+            while (true)
+            {
+                go.Wait();
+                go.Reset();
+                if (over) return;
+                done.Set();
+            }
+        }) { IsBackground = true };
+        other.Start();
+        List<TimeSpan> took = [];
+        for (var stretch = 0; stretch < 60; stretch++)
+        {
+            var all = TimeSpan.Zero;
+            for (var i = 0; i < 50; i++)
+            {
+                // Between two samples the other thread has gone to sleep, so here too.
+                var rested = Stopwatch.GetTimestamp();
+                while (Stopwatch.GetElapsedTime(rested) < TimeSpan.FromMicroseconds(300)) Thread.SpinWait(20);
+                var began = Stopwatch.GetTimestamp();
+                go.Set();
+                done.Wait();
+                done.Reset();
+                all += Stopwatch.GetElapsedTime(began);
+            }
+            took.Add(all);
+        }
+        over = true;
+        go.Set();
+        other.Join();
+        return took;
+    }
+
     [Fact]
     public async Task With_a_plugin_that_throws_in_every_contract_the_example_flight_runs_to_its_debrief()
     {
@@ -136,6 +179,7 @@ public sealed class PluginFlightTests(ITestOutputHelper output)
         var sink = await source.Sink;
         var parts = registry.Filling<IReadsSample>();
         List<(TimeSpan, TimeSpan)> stretches = [];
+        List<Task> asked = [];
         var (asking, samples, began) = (TimeSpan.Zero, 0, Stopwatch.GetTimestamp());
         async Task Stretch()
         {
@@ -149,17 +193,20 @@ public sealed class PluginFlightTests(ITestOutputHelper output)
             if (ahead > TimeSpan.Zero) source.Hand.Advance(ahead);
             sink.TryWrite(signal);
             if (signal is not SimSampled { Sample: var sample }) continue;
-            if (parts.Count > 0) _ = worker.Command((_, _) =>
+            if (parts.Count > 0) asked.Add(worker.Command((_, _) =>
             {
-                var from = Stopwatch.GetTimestamp();
+                var (from, handed) = (Stopwatch.GetTimestamp(), CallLane.Handed);
                 parts.AskEach(p => p.Height(sample));
                 asking += Stopwatch.GetElapsedTime(from);
+                // Ten plugins cost the loop one change of threads, as one does.
+                Assert.Equal(1, CallLane.Handed - handed);
                 return true;
-            });
+            }));
             // As in Pumped.Fly, the worker's queue is kept short.
             if (++samples % 50 == 0) await Stretch();
         }
         await Stretch();
+        await Task.WhenAll(asked);
         return stretches;
     }
 
@@ -171,6 +218,9 @@ public sealed class PluginFlightTests(ITestOutputHelper output)
     /// the test's own way onto the loop would count too.
     /// A busy PC only ever adds, so of each stretch of the flight the least disturbed round stands, in both totals alike; and
     /// a busy PC gets more rounds before the test fails.
+    /// A PC without a free core can't be judged by time at all: there a change of threads waits for its turn, whoever asks for
+    /// it. That is told by changes of threads without any of wayPoint's code, timed beside each round. Then the counts alone
+    /// decide, which hold on every PC: one change of threads for a sample, and one call to each plugin.
     /// </summary>
     [Fact]
     public async Task Ten_plugins_that_do_nothing_add_less_than_a_twentieth_to_the_replay()
@@ -182,18 +232,21 @@ public sealed class PluginFlightTests(ITestOutputHelper output)
         static List<TimeSpan> Least(IEnumerable<TimeSpan> now, List<TimeSpan>? before) =>
             before is null ? now.ToList() : now.Zip(before, (a, b) => a < b ? a : b).ToList();
         static TimeSpan Sum(IEnumerable<TimeSpan> all) => all.Aggregate(TimeSpan.Zero, (a, b) => a + b);
-        List<TimeSpan>? without = null, with = null;
+        List<TimeSpan>? without = null, with = null, bare = null;
         var (alone, added, rounds) = (TimeSpan.Zero, TimeSpan.Zero, 0);
         while (rounds < 2 || (rounds < 8 && added / alone > 0.05))
         {
             rounds++;
             without = Least((await Replay(signals, empty)).Select(s => s.Took), without);
             with = Least((await Replay(signals, registry)).Select(s => s.OnTheLoop), with);
+            bare = Least(BareChanges(), bare);
             (alone, added) = (Sum(without), Sum(with));
         }
-        var said = $"empty registry {alone.TotalMilliseconds:0} ms, ten idle plugins {added.TotalMilliseconds:0} ms more: {added / alone:P1}, {rounds} rounds";
+        var change = Sum(bare!) / (bare!.Count * 50);
+        var judged = change <= FreeCore;
+        var said = $"empty registry {alone.TotalMilliseconds:0} ms, ten idle plugins {added.TotalMilliseconds:0} ms more: {added / alone:P1}, {rounds} rounds; a bare change of threads {change.TotalMicroseconds:0.0} us, {(judged ? "a free core" : "no free core")}";
         output.WriteLine(said);
-        Assert.True(added / alone <= 0.05, said);
+        Assert.True(added / alone <= 0.05 || !judged, said);
         // Counted, not timed: each was called once for a sample, and nothing was given up.
         Assert.All(plugins, p => Assert.Equal(SamplesOfTheFlight * rounds, p.Asked));
         Assert.All(registry.All, p => Assert.Equal(0, p.Counts["IReadsSample"].Failures));

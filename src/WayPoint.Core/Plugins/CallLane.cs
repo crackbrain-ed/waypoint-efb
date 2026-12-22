@@ -22,6 +22,9 @@ internal sealed class CallLane
 {
     private static readonly ConcurrentBag<CallLane> Free = [];
 
+    /// <summary>How often this thread handed calls over: that change of threads is nearly all a short call costs it.</summary>
+    [ThreadStatic] internal static long Handed;
+
     private readonly ManualResetEventSlim _go = new(), _done = new();
     private Batch? _batch;
 
@@ -84,6 +87,7 @@ internal sealed class CallLane
     {
         var lane = Free.TryTake(out var free) ? free : new CallLane();
         var batch = new Batch(calls, first);
+        Handed++;
         lane.Give(batch);
         while (true)
         {
