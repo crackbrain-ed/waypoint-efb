@@ -256,7 +256,9 @@
       "any2Gsx": {
         "answering": true,
         "phase": "Preparation"
-      }
+      },
+      "fuelNowKg": null,
+      "cargoPercent": null
     },
     "network": null,
     "weather": {

@@ -11,6 +11,7 @@ public enum SimField
     ParkingBrake, ParkingBrakeSwitch,
     Temperature, Visibility, SeaLevelPressure,
     Mach, Autopilot, FlapPositions,
+    GsxCargoPercent,
 }
 
 /// <param name="Unit">Null for a text variable.</param>
@@ -74,6 +75,8 @@ public static class SimVariables
         new(SimField.Autopilot, "AUTOPILOT MASTER", "bool", 0, 1, true),
         // Documented, not seen live yet.
         new(SimField.FlapPositions, "FLAPS NUM HANDLE POSITIONS", "number", 0, 50),
+        // GSX's cargo while boarding runs: expected, not seen live yet. Optional; an absent one reads 0, so a 0 says nothing.
+        new(SimField.GsxCargoPercent, "L:FSDT_GSX_BOARDING_CARGO_PERCENT", "number", 0, 100, true),
     ];
 
     /// <summary>

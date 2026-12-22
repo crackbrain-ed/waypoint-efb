@@ -227,8 +227,8 @@ test('the flight page draws the parts of screen 17, and nothing else of its own'
     figures.unmount();
   }
   const designed = classes(frame('17 f1').ownerDocument);
-  // What opens on a press (a folded gate, "Dispatched"), the figures in the brief's place, the report's narrow leg and "Read the plan again" have no frame.
-  const own = ['ol-gate', 'ol-gate--next', 'ol-gate__told', 'ol-open--report', 'ol-pass__steps', 'ol-swap', 'ol-tk__again'];
+  // What opens on a press (a folded gate, "Dispatched"), the figures in the brief's place and "Read the plan again" have no frame.
+  const own = ['ol-gate', 'ol-gate--next', 'ol-gate__told', 'ol-pass__steps', 'ol-swap', 'ol-tk__again'];
   assert.deepEqual([...drawn].filter((c) => !designed.has(c)).sort(), own, 'only on the page');
   // Two names the drawing holds its parts by, without a rule.
   const bare = ['ol-ias', 'ol-pass__top'];

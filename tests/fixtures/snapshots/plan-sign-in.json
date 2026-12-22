@@ -160,7 +160,9 @@
       "any2Gsx": {
         "answering": false,
         "phase": null
-      }
+      },
+      "fuelNowKg": null,
+      "cargoPercent": null
     },
     "network": null,
     "weather": {

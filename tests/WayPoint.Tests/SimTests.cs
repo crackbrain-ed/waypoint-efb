@@ -226,7 +226,7 @@ public class SimVariablesTests
         var names = SimVariables.All.Select(v => v.Name).ToList();
         foreach (var dead in new[] { "APU PCT RPM", "SPOILERS ARMED" })
             Assert.DoesNotContain(dead, names);
-        Assert.Equal(46, names.Count);
+        Assert.Equal(47, names.Count);
         // The stock brake variable read 0 all flight on the owner's aircraft: a 0 is never "released".
         var assembler = new SampleAssembler();
         var at = DateTimeOffset.UnixEpoch;
@@ -285,10 +285,13 @@ public class SimVariablesTests
         Assert.Equal(
             [(SimField.Mach, "AIRSPEED MACH", "mach", 0d, 3d, false), (SimField.Autopilot, "AUTOPILOT MASTER", "bool", 0d, 1d, true),
              (SimField.FlapPositions, "FLAPS NUM HANDLE POSITIONS", "number", 0d, 50d, false)],
-            SimVariables.All.TakeLast(3).Select(v => (v.Field, v.Name, v.Unit!, v.Min, v.Max, v.Optional)));
+            SimVariables.All.SkipLast(1).TakeLast(3).Select(v => (v.Field, v.Name, v.Unit!, v.Min, v.Max, v.Optional)));
+        Assert.Equal((SimField.GsxCargoPercent, "L:FSDT_GSX_BOARDING_CARGO_PERCENT", "number", 0d, 100d, true, false),
+            SimVariables.All[^1] is var cargo ? (cargo.Field, cargo.Name, cargo.Unit!, cargo.Min, cargo.Max, cargo.Optional, cargo.Peak) : default);
         Assert.Equal(
             [SimField.GsxRefuelState, SimField.GsxBoardingState, SimField.GsxBoarded, SimField.Any2GsxPort, SimField.ParkingBrake,
-             SimField.ParkingBrakeSwitch, SimField.Temperature, SimField.Visibility, SimField.SeaLevelPressure, SimField.Autopilot],
+             SimField.ParkingBrakeSwitch, SimField.Temperature, SimField.Visibility, SimField.SeaLevelPressure, SimField.Autopilot,
+             SimField.GsxCargoPercent],
             SimVariables.All.Where(v => v.Optional).Select(v => v.Field));
         Assert.DoesNotContain(SimVariables.All, v => v.Peak && v.Field is SimField.Mach or SimField.Autopilot or SimField.FlapPositions);
     }
@@ -315,6 +318,20 @@ public class CoreValuesSampleTests
         Assert.Equal((0.78, 5, 2, true), (s.Mach, s.FlapPositions, s.FlapsIndex, s.AutopilotMaster));
         a.Set(SimField.Autopilot, 0, Support.T0);
         Assert.False(Round(a, Usual).AutopilotMaster);
+    }
+
+    [Theory]
+    [InlineData(40, 40)]
+    [InlineData(0, 0)]
+    [InlineData(101, null)]
+    [InlineData(-1, null)]
+    public void GSX_cargo_is_carried_as_read_within_0_to_100_and_the_round_does_not_wait_for_it(double read, int? expected)
+    {
+        // Risk 2: a value out of range never reaches the flow; a 0 is passed on and judged there.
+        Assert.Null(Round(new SampleAssembler(), Usual).GsxCargoPercent);
+        var a = new SampleAssembler();
+        a.Set(SimField.GsxCargoPercent, read, Support.T0);
+        Assert.Equal(expected, Round(a, Usual).GsxCargoPercent);
     }
 
     [Fact]

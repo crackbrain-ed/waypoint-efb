@@ -1712,7 +1712,9 @@
       "any2Gsx": {
         "answering": true,
         "phase": "Preparation"
-      }
+      },
+      "fuelNowKg": 6494.142857142857,
+      "cargoPercent": 100
     },
     "network": {
       "state": "online",
@@ -2050,10 +2052,10 @@
       "reason": null
     },
     "flaps": {
-      "value": null,
-      "state": "unavailable",
+      "value": 0,
+      "state": "stale",
       "at": "2026-01-10T10:47:40\u002B00:00",
-      "reason": "notReported"
+      "reason": null
     },
     "flapPositions": {
       "value": 5,
@@ -2065,7 +2067,7 @@
       "value": null,
       "state": "unavailable",
       "at": "2026-01-10T10:47:40\u002B00:00",
-      "reason": "notReported"
+      "reason": "noNames"
     },
     "autopilot": {
       "value": false,
