@@ -109,7 +109,7 @@ public static class FlowLines
             else if (tool == ProgramList.Sim)
             {
                 Program(tool, "wayPoint starts it and waits until it is ready", "sim");
-                foreach (var with in new[] { on.Handling, on.Loading }.OfType<string>().Where(flow.Contains))
+                foreach (var with in new[] { on.Handling, on.Loading }.OfType<string>().Where(id => flow.Contains(id) && programs.Declared(id) is not null))
                     lines.Add(new(with, programs.Name(with), "Starts with the sim; wayPoint follows boarding", false,
                         found.GetValueOrDefault(with) ? "found" : "missing", null));
             }
