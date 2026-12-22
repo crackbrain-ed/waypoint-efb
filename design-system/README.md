@@ -29,7 +29,7 @@ Mentions of product-spec, integrations, owner statements and work orders point t
 | `screens/12-insights.html` | Insights (E1 to E6): Home, You, Aircraft, Airports and routes, Your evenings, Logbook, and the states after one flight, before the first flight and seeded from VATSIM history. |
 | `screens/17-flight.html` | The flight screen of 1.0.9, 51 frames: the band of six gates with the open leg, the boarding pass until off blocks, the instruments, the weather card, the ask card, the menus, Dispatch's five steps; 34 to 38 the off-block time in its tones (1.0.12); 39 the real flight line; 40 the weather box in full (1.0.11); 41 to 45 flaps, autopilot and Mach, 2, 3 and 46 to 49 the loading in numbers, 6, 7, 43, 50 and 51 the weather of the sector being flown (1.0.12). Takes the place of the strip, the bar and the now band of 04 and 05. |
 | `screens/18-insights.html` | Insights of 1.0.9: the home page and "Approach, in depth". Takes the place of the home frames of 12. |
-| `screens/13-fly.html` to `screens/16-settings.html` | Round 12, the new organisation: Fly (redrawn in 1.0.2, 17 frames), Flows (10), Logbook (4), Settings (15). `screens/13-organisation/` holds the owner's target pictures they are checked against. |
+| `screens/13-fly.html` to `screens/16-settings.html` | Round 12, the new organisation: Fly (redrawn in 1.0.2, 17 frames), Flows (10), Logbook (4), Settings (17). `screens/13-organisation/` holds the owner's target pictures they are checked against. |
 | `archive/` | Superseded: the round 1 explorations, the round 2 review, the old first-run wizard notes. Kept for the record; nothing there is current. |
 
 ## Rules (the merged direction)
@@ -410,6 +410,6 @@ Settings in a column (app commit a114e74). Gallery: Tabs, "Side tabs" and "Setti
 
 ## Added in 1.0.13: the Plugins page
 
-- **Settings, Plugins** (`16-settings.html` frames 8 to 15): three groups, `section.wp-conn-group` each, with the rows of Flows in a plain form: `ul.wp-flow-steps.wp-flow-steps--lines.wp-flow-steps--plain`. No number, no box or tint, lines between the rows, the control at the row's end at every width. A row opens in place (`.wp-flow-step__panel`) with the fields, switches and lines the design system already has.
+- **Settings, Plugins** (`16-settings.html` frames 8 to 17; 17 holds variants, not a page): three groups, `section.wp-conn-group` each, with the rows of Flows in a plain form: `ul.wp-flow-steps.wp-flow-steps--lines.wp-flow-steps--plain`. No number, no box or tint, lines between the rows, the control at the row's end at every width. A row opens in place (`.wp-flow-step__panel`) with the fields, switches and lines the design system already has.
 - **Flows** (`14-flows.html` frames 8 to 10): Account is a link to that service's row in Settings; "Book for me in vAMSYS" and "Connect vPilot for me" are in their opened lines, the other "for me" switches are the lines' own.
 - **One home per control**: a setting is changed in one place. The other place says it in words with a link ("see Flows").
