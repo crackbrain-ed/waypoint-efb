@@ -140,8 +140,8 @@ public sealed class FramingBrowserTests
         Assert.False(host.Hub.Watched);
 
         // The same frame in a page of wayPoint's own shows it, so the look above would have seen it.
-        await edge.Go(new Uri(host.Address, "icons/"));
-        await edge.Sees($"location.origin === '{address.GetLeftPart(UriPartial.Authority)}' && !!document.body");
+        await edge.Go(host.Address);
+        await edge.Sees(Drawn);
         await edge.Js(Frame(address));
         await HeadlessEdge.Until(async () => await edge.Framed(address) is { Length: > 0 }, "wayPoint in its own frame");
     }

@@ -1,6 +1,7 @@
 using System.Net;
 using System.Net.WebSockets;
 using System.Text.Json;
+using System.Text.RegularExpressions;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Http;
@@ -84,14 +85,47 @@ public static class WebServer
     private static string Peer(HttpContext context) =>
         context.Connection.RemoteIpAddress is { } from ? (from.IsIPv4MappedToIPv6 ? from.MapToIPv4() : from).ToString() : "unknown";
 
+    /// <summary>Who may show an answer in a frame: wayPoint's own pages.</summary>
+    private const string FramedByItself = "frame-ancestors 'self'";
+
+    /// <summary>The tablet's version: the sim's pages too. X-Frame-Options can't name the sim, so it stays away there.</summary>
+    private const string FramedByTheSimToo = "frame-ancestors 'self' coui:";
+
+    /// <summary>
+    /// The tablet's version is known by its address as it was sent, in plain letters. One in other letter case, with dots
+    /// that lead elsewhere, a backslash or anything encoded is not the tablet's: a file's name may be read more freely than this.
+    /// </summary>
+    private static bool ForTheTablet(HttpContext context)
+    {
+        var sent = (context.Features.Get<IHttpRequestFeature>()?.RawTarget ?? "").Split('?')[0];
+        return sent == context.Request.Path.Value && Regex.IsMatch(sent, @"^/tablet(/[A-Za-z0-9._-]+)*/?\z");
+    }
+
+    private static void SayWhoMayFrame(HttpContext context, Where where)
+    {
+        var tablet = where == Where.Pc && ForTheTablet(context);
+        context.Response.Headers.ContentSecurityPolicy = tablet ? FramedByTheSimToo : FramedByItself;
+        if (!tablet) context.Response.Headers.XFrameOptions = "SAMEORIGIN";
+    }
+
     private static void Configure(WebApplication app, Where where, WebParts parts)
     {
         var (worker, hub, broadcastInterval, webRoot, pin, setup, apps, history) =
             (parts.Worker, parts.Hub, parts.BroadcastInterval, parts.WebRoot, parts.Pin, parts.Setup, parts.Apps, parts.History);
-        app.Use((context, next) =>
+        app.Use(async (context, next) =>
         {
             context.Items[WhereItem] = where;
-            return next();
+            SayWhoMayFrame(context, where);
+            // Kestrel drops every header when a route throws, so the error is answered here, as Kestrel answers it.
+            try { await next(); }
+            catch (Exception e) when (!context.Response.HasStarted)
+            {
+                context.Response.Clear();
+                context.Response.StatusCode = (e as BadHttpRequestException)?.StatusCode ?? 500;
+                if (e is BadHttpRequestException) context.Response.Headers.Connection = "close";
+                context.Response.ContentLength = 0;
+                SayWhoMayFrame(context, where);
+            }
         });
 
         // A page on any website can reach a localhost port, so Host and Origin are checked.

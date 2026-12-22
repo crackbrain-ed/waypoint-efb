@@ -59,7 +59,10 @@ public sealed class FramingHeaderTests
     private static async Task Unlock(HttpClient phone)
     {
         using var answer = await phone.PostAsJsonAsync("/api/lock/unlock", new { pin = Pin });
-        phone.DefaultRequestHeaders.Add("X-WayPoint-Token", (await answer.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("token").GetString());
+        var token = (await answer.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("token").GetString();
+        phone.DefaultRequestHeaders.Add("X-WayPoint-Token", token);
+        // The socket's address reads the cookie, not the header.
+        phone.DefaultRequestHeaders.Add("Cookie", $"wp_device={token}");
     }
 
     private static string[] Values(HttpResponseMessage answer, string name) => answer.Headers.TryGetValues(name, out var values) ? values.ToArray() : [];
@@ -161,7 +164,12 @@ public sealed class FramingHeaderTests
         (await Is(HttpStatusCode.Unauthorized, HttpMethod.Get, "/api/state")).Dispose();
 
         if (onPhone) await Unlock(phone);
-        else host.Http.DefaultRequestHeaders.Add("X-WayPoint-Token", await LockHostTests.Unlock(host, Pin));
+        else
+        {
+            var token = await LockHostTests.Unlock(host, Pin);
+            host.Http.DefaultRequestHeaders.Add("X-WayPoint-Token", token);
+            host.Http.DefaultRequestHeaders.Add("Sec-WebSocket-Protocol", $"waypoint, {token}");
+        }
         (await Is(onPhone ? HttpStatusCode.Forbidden : HttpStatusCode.OK, HttpMethod.Get, "/api/reset")).Dispose();
         (await Is(HttpStatusCode.NotFound, HttpMethod.Get, "/nothing-here")).Dispose();
         (await Is(HttpStatusCode.MethodNotAllowed, HttpMethod.Get, "/api/plan/check")).Dispose();
