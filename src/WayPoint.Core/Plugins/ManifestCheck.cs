@@ -7,7 +7,7 @@ namespace WayPoint.Core.Plugins;
 /// <summary>What a manifest must be before anything of its plugin is used.</summary>
 public static partial class ManifestCheck
 {
-    public const int LongestName = 40, LongestBenefit = 120, MostClaims = 100;
+    public const int LongestName = 40, LongestBenefit = 120, MostClaims = 100, MostSettings = 20, MostChoices = 20, LongestLabel = 60, LongestHelp = 300, LongestValue = 1024;
 
     /// <summary>The tool icons of the design system's set. A test holds this list to it.</summary>
     public static IReadOnlySet<string> Icons { get; } = new HashSet<string>(StringComparer.Ordinal)
@@ -41,6 +41,9 @@ public static partial class ManifestCheck
     [GeneratedRegex(@"\{[a-z]+\}", RegexOptions.CultureInvariant)]
     private static partial Regex RouteValue();
 
+    [GeneratedRegex(@"^(flows|plugins/[a-z][A-Za-z0-9-]{1,31})\z", RegexOptions.CultureInvariant)]
+    private static partial Regex LinkShape();
+
     public static bool IsId(string? id) => id is not null && IdShape().IsMatch(id);
 
     public static bool IsName(string? name) => IsLine(name, LongestName);
@@ -66,6 +69,44 @@ public static partial class ManifestCheck
     internal static (ClaimKind Kind, string Name) KeyOf(PluginClaim claim) =>
         (claim.Kind, (claim.Kind == ClaimKind.Route ? RouteValue().Replace(claim.Name, "{}") : claim.Name).ToUpperInvariant());
 
+    /// <summary>All that only this plugin may hold: what it claims, and the saved values and sites of its settings.</summary>
+    internal static IEnumerable<(ClaimKind Kind, string Name)> Holds(PluginManifest manifest) => manifest.Claims
+        .Concat(manifest.Settings.Where(s => s.Saved is not null).Select(s => new PluginClaim(ClaimKind.SavedValue, s.Saved!)))
+        .Concat(manifest.Settings.Where(s => s.Site is not null).Select(s => new PluginClaim(ClaimKind.SessionSite, s.Site!)))
+        .Select(KeyOf).Distinct();
+
+    private static bool IsShape(ValueShape? shape, PluginManifest manifest) => shape is not null && Enum.IsDefined(shape.Kind)
+        && shape.From >= 1 && shape.From <= shape.To && shape.To <= LongestValue
+        && (shape.Kind != ShapeKind.HostAddress || manifest.Claims.Any(c => c.Kind == ClaimKind.Host));
+
+    private static bool IsChoice(SettingChoice? choice) => choice is { Value: { } value } && KeyShape().IsMatch(value) && IsLine(choice.Label, LongestLabel);
+
+    /// <summary>A setting has what its kind needs, and nothing that belongs to another kind.</summary>
+    private static bool IsSetting(PluginSetting? s, PluginManifest manifest)
+    {
+        if (s is not { Key: { } key, Choices: { } choices, Shapes: { } shapes } || !KeyShape().IsMatch(key) || !IsLine(s.Label, LongestLabel)
+            || (s.Help is not null && !IsLine(s.Help, LongestHelp)) || (s.Saved is not null && !KeyShape().IsMatch(s.Saved))
+            || (s.ShowsEnding && s.Kind != SettingKind.Secret)) return false;
+        var (number, choice, text, site, info) = (s.Min is not null || s.Max is not null, choices.Count > 0, shapes.Count > 0, s.Site is not null,
+            s.Words is not null || s.Link is not null);
+        return s.Kind switch
+        {
+            SettingKind.Switch => s.Saved is not null && !(number || choice || text || site || info),
+            SettingKind.Number => s.Saved is not null && s.Min <= s.Max && !(choice || text || site || info),
+            SettingKind.Choice => s.Saved is not null && choices.Count is > 0 and <= MostChoices && choices.All(IsChoice)
+                && choices.Select(c => c.Value).Distinct().Count() == choices.Count && !(number || text || site || info),
+            SettingKind.Account or SettingKind.Secret => s.Saved is not null && shapes.Count > 0 && shapes.All(x => IsShape(x, manifest))
+                && !(number || choice || site || info),
+            SettingKind.SignIn => s.Site is not null && KeyShape().IsMatch(s.Site) && s.Saved is null && !(number || choice || text || info),
+            // It says a fixed word or a saved value, and always leads somewhere.
+            SettingKind.Info => (s.Words is null) != (s.Saved is null) && (s.Words is null || IsLine(s.Words, LongestLabel))
+                && s.Link is not null && LinkShape().IsMatch(s.Link) && !(number || choice || text || site),
+            _ => false,
+        };
+    }
+
+    private static bool Twice(IEnumerable<string?> names) => names.OfType<string>().GroupBy(n => n, StringComparer.OrdinalIgnoreCase).Any(g => g.Count() > 1);
+
     /// <summary>Why the manifest is refused, in words that hold nothing of it; null when it is in order.</summary>
     public static string? Refuse(PluginManifest? manifest)
     {
@@ -82,6 +123,8 @@ public static partial class ManifestCheck
         if (asked.Distinct(StringComparer.Ordinal).Count() != asked.Count) return "it asks for something twice";
         if (asked.Except(Capability.For(manifest.Kind)).Any()) return "it asks for something its kind may not have";
         if (manifest.Claims is not { Count: <= MostClaims } claims || !claims.All(IsClaim)) return "it claims something that is not valid";
-        return claims.Select(KeyOf).Distinct().Count() == claims.Count ? null : "it claims something twice";
+        if (claims.Select(KeyOf).Distinct().Count() != claims.Count) return "it claims something twice";
+        if (manifest.Settings is not { Count: <= MostSettings } settings || !settings.All(s => IsSetting(s, manifest))) return "it declares a setting that is not valid";
+        return Twice(settings.Select(s => s.Key)) || Twice(settings.Select(s => s.Saved)) || Twice(settings.Select(s => s.Site)) ? "it declares a setting twice" : null;
     }
 }

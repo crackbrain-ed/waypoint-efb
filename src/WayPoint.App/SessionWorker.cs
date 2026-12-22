@@ -149,6 +149,12 @@ public sealed partial class SessionWorker : IAsyncDisposable, ISessionCommands
                 s.BindNetwork(now);
                 ForgetSessions();
             });
+            // One save at a time, so this is counted by one thread.
+            plans.Setup.TicksTaken = tools =>
+            {
+                if (tools.Contains(ToolId.Pegasus)) _pegasusTaken++;
+                _work.Writer.TryWrite((s, now) => s.TicksTaken(tools, now));
+            };
             WireSessions();
             WireLists();
             WireJumpseat();

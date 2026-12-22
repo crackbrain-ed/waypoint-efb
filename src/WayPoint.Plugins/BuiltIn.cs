@@ -5,5 +5,13 @@ namespace WayPoint.Plugins;
 /// <summary>The plugins this wayPoint was built with. A plugin comes with a new wayPoint and in no other way: nothing is looked for or loaded.</summary>
 public static class BuiltIn
 {
-    public static IReadOnlyList<Func<IPlugin>> All { get; } = [];
+    /// <summary>In the order the pilot sees them in, group by group.</summary>
+    public static IReadOnlyList<Func<IPlugin>> All { get; } =
+    [
+        () => new Vamsys.VamsysPlugin(), () => new SimBrief.SimBriefPlugin(), () => new Vatsim.VatsimPlugin(),
+        () => new RealFlights.Fr24Plugin(), () => new RealFlights.AdsbLolPlugin(),
+        () => new Forecast.ForecastPlugin(), () => new Charts.ChartsPlugin(),
+        () => new Gsx.GsxPlugin(), () => new Any2Gsx.Any2GsxPlugin(), () => new ActiveSky.ActiveSkyPlugin(),
+        () => new VPilot.VPilotPlugin(), () => new Pegasus.PegasusPlugin(),
+    ];
 }

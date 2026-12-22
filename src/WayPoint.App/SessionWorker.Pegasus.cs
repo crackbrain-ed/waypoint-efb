@@ -19,6 +19,8 @@ public sealed partial class SessionWorker
     /// <summary>The press decided on and not answered yet. Used on the session's channel only.</summary>
     private (string FlightId, PegasusStep Step, PegasusFlight? Expected, CancellationTokenSource Cancel)? _pressing;
     private readonly long _handlingFrom;
+    /// <summary>How often the pilot has taken Pegasus's tick away.</summary>
+    private volatile int _pegasusTaken;
     /// <summary>What was last logged of why nothing is pressed, and for which flight.</summary>
     private (string? FlightId, string Why)? _pegasusWhy;
     /// <summary>The shape of the look last logged, and for which flight.</summary>
@@ -65,6 +67,7 @@ public sealed partial class SessionWorker
     private async Task HandlingTurn(WorkerPlans plans, HandlingParts parts)
     {
         TimeSpan Elapsed() => parts.Clock.GetElapsedTime(_handlingFrom);
+        var taken = _pegasusTaken;
         var (watch, leaving, flight) = await Command((s, now) =>
             (s.PegasusWants(now, Elapsed()) ? s.PegasusWatch() : null, _busy.Contains(ToolId.Pegasus), s.PegasusFlight()));
         // No setting, no flight, nothing left to do: no process, log or window call.
@@ -95,8 +98,10 @@ public sealed partial class SessionWorker
 
         var name = made.Step.ToString().ToLowerInvariant();
         _log?.Invoke($"Pressing {name} in Pegasus.");
-        // Every press has a countdown, so every press needs a screen that could have stopped it.
-        bool May() => !_stop.IsCancellationRequested && !made.Token.IsCancellationRequested && ScreenSeen();
+        // Every press has a countdown, so every press needs a screen that could have stopped it. A switch or a tick that went off
+        // counts from its save on: the channel takes the press back only when it comes to it.
+        bool May() => !_stop.IsCancellationRequested && !made.Token.IsCancellationRequested && ScreenSeen()
+            && plans.Setup.Settings is { HandlePegasus: true } saved && (made.Step != PegasusStep.Submit || saved.SubmitReport) && _pegasusTaken == taken;
         var control = PegasusHandling.ControlOf(made.Step, made.Seen);
         PressAnswer answer;
         try

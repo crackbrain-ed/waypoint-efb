@@ -74,6 +74,8 @@ public sealed partial class SessionWorker
 
     private async Task SendVPilot(VPilotParts parts, string flightId, VPilotCommand command)
     {
+        // The tick or the switch may have gone since it was decided.
+        if (!await Command((s, now) => s.StillSends(flightId, command.Connect, now))) return;
         var name = command.Connect ? "connect" : "disconnect";
         _log?.Invoke($"Asking vPilot to {name}.");
         using var limit = CancellationTokenSource.CreateLinkedTokenSource(_stop.Token);

@@ -18,13 +18,15 @@ public sealed partial class FlightSession
     /// <summary>The held flight's stored connect and disconnect.</summary>
     public VPilotRecord? VPilotRecordOf => _flight?.State.VPilot;
 
-    /// <summary>"Connect vPilot for me" is on: the pipe listens.</summary>
-    public bool ConnectsForMe => Settings.ConnectForMe;
+    /// <summary>"Connect vPilot for me" is on, and the pilot did not take vPilot's tick away in this flight: the pipe listens.</summary>
+    public bool ConnectsForMe => Settings.ConnectForMe && !TakenOff(ToolId.VPilot);
+
+    private bool TakenOff(ToolId tool) => _flight?.State.TakenOff?.Contains(Tools.Id(tool)) == true;
 
     /// <summary>The held flight's connect and disconnect, or null while wayPoint is to make neither.</summary>
     private VPilotHandling? Connecting()
     {
-        if (_rowsUnread || ReportOnly || !Settings.ConnectForMe || _flight is not { } flight || Plan is not { } plan || plan.FlightId != flight.Id
+        if (_rowsUnread || ReportOnly || !ConnectsForMe || _flight is not { } flight || Plan is not { } plan || plan.FlightId != flight.Id
             || !Tools.Online(plan.Start.Scenario)) return null;
         // Off VATSIM, with the pilot asked: no countdown beside that.
         if (flight.Status == FlightStatus.Open && AwayOf(flight) is { Unasked: true }) return null;
@@ -33,7 +35,7 @@ public sealed partial class FlightSession
         return _vpilot;
     }
 
-    private VPilotShown? VPilotSaid(string flightId) => Settings.ConnectForMe && _vpilot is { } h && h.FlightId == flightId
+    private VPilotShown? VPilotSaid(string flightId) => ConnectsForMe && _vpilot is { } h && h.FlightId == flightId
         ? new(h.Counting, h.Words, h.HoldsDisconnect, h.Held, h.CanAgain) : null;
 
     /// <summary>The plan's callsign while another pilot is online with it, and wayPoint has not asked vPilot yet.</summary>
@@ -59,7 +61,7 @@ public sealed partial class FlightSession
         var agrees = filed is not null && FilingComparison.Judge(picked!, filed).State == "matches"
             && (filed.Callsign is null || filed.Callsign.Equals(picked!.Callsign, StringComparison.OrdinalIgnoreCase));
         return new(
-            Settings.ConnectForMe, link, agrees, picked?.Callsign?.ToUpperInvariant(), picked?.AircraftIcao?.ToUpperInvariant(),
+            ConnectsForMe, link, agrees, picked?.Callsign?.ToUpperInvariant(), picked?.AircraftIcao?.ToUpperInvariant(),
             Network?.OnlineNow(now) == true, StateAt(now) == SimState.Running, atOrigin, loaded && sample!.OnGround == true,
             flight is { Status: FlightStatus.Open } && !flight.State.MovedUnseen
                 && !flight.Stages.Any(s => s.Stage is not (null or Stages.FlightStage.Prepare)),
@@ -78,11 +80,14 @@ public sealed partial class FlightSession
     /// </summary>
     public (string FlightId, VPilotCommand Command)? VPilotTurn(DateTimeOffset now, TimeSpan at, bool screenSeen, VPilotState link)
     {
+        // The pipe closes a moment after the tick is gone: what it still says is not used.
+        if (TakenOff(ToolId.VPilot)) link = new VPilotState.None();
         _link = link;
         // vPilot closed ends the connection too.
         if (_stillConnected is { } still && (link is VPilotState.None || Ended(link, still))) _stillConnected = null;
         if (_connectsYet is { } late && VPilotHandling.Ours(link, late)) (_stillConnected, _connectsYet) = (late, null);
         FollowAtc(link, now);
+        if (TakenOff(ToolId.VPilot) && _away.Send is not null) AwayByHand();
         if (AwayTurn(link, now) is { } asked) return (_flight!.Id, asked);
         if (Connecting() is not { } handling || Plan is not { } plan || _flight is not { } flight)
         {
@@ -118,6 +123,47 @@ public sealed partial class FlightSession
         else if (handling.ConnectUsed && !connected && facts.BeforeOffBlocks) plan.RaiseVPilot(true, now);
         else plan.WithdrawVPilot(!handling.ConnectUsed, !handling.DisconnectUsed);
         Apply(handling.Disconnected ? plan.VPilotDisconnected(now) : PlanEffects.None, now);
+    }
+
+    /// <summary>
+    /// The pilot took these ticks away. During a flight that ends what vPilot's or Pegasus's step was doing, as the pilot's Stop
+    /// does, and the steps are the pilot's for the rest of the flight: also after a restart, and with the tick back. Outside a
+    /// flight it changes nothing here. Nothing is started or closed.
+    /// </summary>
+    public void TicksTaken(IReadOnlyList<ToolId> tools, DateTimeOffset now)
+    {
+        if (_flight is not { Start: not null, Status: not FlightStatus.Incomplete } flight || flight.Id == _doneId) return;
+        var taken = tools.Where(t => t is ToolId.VPilot or ToolId.Pegasus).Select(Tools.Id).Except(flight.State.TakenOff ?? []).ToList();
+        if (taken.Count == 0) return;
+        flight.State.TakenOff = [.. flight.State.TakenOff ?? [], .. taken];
+        var plan = Plan?.FlightId == flight.Id ? Plan : null;
+        if (tools.Contains(ToolId.VPilot) && _vpilot is { } vpilot && vpilot.FlightId == flight.Id && vpilot.GiveUp() is { } connect)
+        {
+            MarkVPilotUsed(flight, connect, now);
+            plan?.RaiseVPilot(connect, now);
+        }
+        if (plan is not null) plan.VPilot = VPilotSaid(flight.Id);
+        if (tools.Contains(ToolId.Pegasus) && _handling is { } pegasus && pegasus.FlightId == flight.Id) pegasus.GiveUp();
+        // As for the pilot's Stop: a save that fails is no reason to forget it. It stays marked, and is saved when it can be.
+        _recorder.Touch();
+        _recorder.Flush(now);
+    }
+
+    /// <summary>Asked once more just before a command goes out. Where it no longer holds, the step is the pilot's and its ask stays.</summary>
+    public bool StillSends(string flightId, bool connect, DateTimeOffset now)
+    {
+        if (ConnectsForMe) return true;
+        if (!connect && _flownOff is { } off && off.FlightId == flightId) (_flownOff, _stillConnected) = (null, off.Callsign);
+        else if (_flight is { } flight && flight.Id == flightId)
+        {
+            if (AwayOf(flight) is not null) AwayByHand();
+            else if (_vpilot?.FlightId == flightId)
+            {
+                _vpilot.NotSent(connect);
+                if (Plan?.FlightId == flightId) Plan.RaiseVPilot(connect, now);
+            }
+        }
+        return false;
     }
 
     private bool VPilotUsed(StoredFlight flight, bool connect, DateTimeOffset now)

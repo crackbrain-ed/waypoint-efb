@@ -874,6 +874,13 @@ public sealed class PegasusHandling(string flightId, PegasusNames names, Func<Pe
         if (step == PegasusStep.Submit) _holds = false;
     }
 
+    /// <summary>Pegasus's tick was taken away: a countdown, or a press not made yet, is the pilot's, as after "Leave it to me".</summary>
+    public void GiveUp()
+    {
+        foreach (var step in Enum.GetValues<PegasusStep>())
+            if (Of(step).State == State.Counting || Awaiting(step)) Leave(Of(step).Round);
+    }
+
     /// <summary>"Leave it to me" for the countdown the page showed, also while its press has not been made.</summary>
     public bool Leave(int round)
     {

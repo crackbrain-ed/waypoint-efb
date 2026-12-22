@@ -71,6 +71,10 @@ public sealed record SavedState
 
     /// <summary>The connect and disconnect wayPoint used up. Null in older files and while neither was.</summary>
     public VPilotRecord? VPilot { get; set; }
+
+    /// <summary>The programs whose tick the pilot took away during this flight: their steps are the pilot's until it is over. Not in the file while there are none.</summary>
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public List<string>? TakenOff { get; set; }
 }
 
 /// <param name="PlanId">The plan the filing ask was first raised for: only that one can ever be filed by itself.</param>

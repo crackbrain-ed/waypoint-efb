@@ -238,6 +238,22 @@ public sealed class VPilotHandling(string flightId, bool connectUsed, bool disco
         return true;
     }
 
+    /// <summary>A command that was due and is not sent after all: the step is the pilot's, as after Stop.</summary>
+    public void NotSent(bool connect) => (connect ? _connect : _disconnect).End = End.Stopped;
+
+    /// <summary>
+    /// vPilot's tick was taken away: what counts down, waits to, or would ask again by itself is the pilot's, for good.
+    /// </summary>
+    /// <returns>Whether it was the connect; null when there was nothing to give up.</returns>
+    public bool? GiveUp()
+    {
+        if (_counting is { } c) return Stop(_round) ? c.Connect : null;
+        // Off the stand no connect starts by itself any more, so there is nothing to ask the pilot for.
+        if (_facts is not { BeforeOffBlocks: true } || (!_cut && !AsksAgain && !Held)) return null;
+        (_connect.Used, _connect.End, _cut, _again) = (true, End.Stopped, false, false);
+        return true;
+    }
+
     public VPilotWords Words => _facts is { On: true } f ? new(ConnectLine(f), DisconnectLine(f))
         {
             ConnectTitle = _counting is null && (Waits || (Refused && AsksAgain && MayConnect(f))) ? "wayPoint connects vPilot" : null,

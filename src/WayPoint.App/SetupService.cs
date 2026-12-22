@@ -112,6 +112,9 @@ public sealed class SetupService
     /// <summary>Set by the worker: the snapshot is published again after a change.</summary>
     public Action Changed { get; set; } = () => { };
 
+    /// <summary>Set by the worker: told of the programs whose tick a save takes away, before anyone can read the new settings.</summary>
+    public Action<IReadOnlyList<ToolId>> TicksTaken { get; set; } = _ => { };
+
     /// <summary>The pilot's own pictures; without a store there are none and none can be added.</summary>
     public WallpaperStore? Wallpapers { get; init; }
 
@@ -305,6 +308,9 @@ public sealed class SetupService
             if (refused) return SetupResult.SetupChanged;
             var next = change(_held.Settings);
             if (!_store.Save(next)) return SetupResult.Unavailable;
+            // One that is only no longer found has no tick in the new list, and was not taken away.
+            var taken = Tools.Programs.Where(t => _held.Settings.Tools.GetValueOrDefault(Tools.Id(t)) && next.Tools.TryGetValue(Tools.Id(t), out var on) && !on).ToList();
+            if (taken.Count > 0) TicksTaken(taken);
             _held = Fresh(next);
         }
         finally

@@ -12,6 +12,12 @@ public sealed class PluginRoutesTests
 {
     private static readonly string Pin = Pins.NewPin();
 
+    /// <summary>The plugins the program was built with, and those of an answer.</summary>
+    internal static IReadOnlyList<string> BuiltInIds => WayPoint.Plugins.BuiltIn.All.Select(make => make().Manifest.Id).ToList();
+
+    internal static IReadOnlyList<string> Ids(string answer) =>
+        JsonDocument.Parse(answer).RootElement.GetProperty("plugins").EnumerateArray().Select(p => p.GetProperty("id").GetString()!).ToList();
+
     private static async Task<(HttpStatusCode Status, string? Code, string Body)> Get(HttpClient http, string path, string? token = null, Action<HttpRequestMessage>? change = null)
     {
         using var request = new HttpRequestMessage(HttpMethod.Get, path);
@@ -77,6 +83,6 @@ public sealed class PluginRoutesTests
         Assert.Equal((HttpStatusCode.Unauthorized, "locked"), (plugins.Status, plugins.Code));
         Assert.Equal(setup, plugins);
         Assert.NotEmpty(pc);
-        Assert.Equal("""{"plugins":[]}""", (await Get(phone, "/api/plugins", device)).Body);
+        Assert.Equal(BuiltInIds, Ids((await Get(phone, "/api/plugins", device)).Body));
     }
 }

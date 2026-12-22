@@ -130,7 +130,7 @@ public sealed class PluginScanTests
         Assert.True(File.Exists(planted));
         static bool Loaded() => AppDomain.CurrentDomain.GetAssemblies().Any(a => a.GetName().Name == Path.GetFileNameWithoutExtension(PlantedName));
         await using var host = await Host.Start(new QuietSource());
-        Assert.Equal("""{"plugins":[]}""", await host.Http.GetStringAsync("/api/plugins"));
+        Assert.Equal(PluginRoutesTests.BuiltInIds, PluginRoutesTests.Ids(await host.Http.GetStringAsync("/api/plugins")));
         // The program's own parts were made and its list of plugins was read, with the file beside it.
         Assert.Contains(AppDomain.CurrentDomain.GetAssemblies(), a => a.GetName().Name == "WayPoint.Plugins");
         Assert.False(Loaded());
