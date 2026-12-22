@@ -95,6 +95,7 @@ async function listen(page) {
 
 const drawn = `!!document.querySelector('main h1')`;
 const pin = `!!document.querySelector('#unlock-pin')`;
+const opened = `${drawn} && !${pin}`;
 
 try {
   // --- What belongs to the PC. The program holds a key by now, and no answer may.
@@ -151,7 +152,8 @@ try {
   const outer = `http://localhost:${parent.address().port}`;
 
   // One process for both, so that this script can look into the frame. For the page they are two addresses all the same.
-  const shut = await startEdge({ cookies: false, args: ['--disable-site-isolation-trials', '--disable-features=IsolateOrigins,site-per-process'] });
+  // The frame's page comes from this script, so Edge takes it for one from outside this PC and would refuse it the live connection: that check of its own is off.
+  const shut = await startEdge({ cookies: false, args: ['--disable-site-isolation-trials', '--disable-features=IsolateOrigins,site-per-process,LocalNetworkAccessChecks,LocalNetworkAccessChecksWebSockets'] });
   try {
     const { page: p } = shut;
     let context;
@@ -164,8 +166,11 @@ try {
           responseHeaders: params.responseHeaders.map((h) => (/^content-security-policy$/i.test(h.name) ? { ...h, value: h.value.replace('coui:', `coui: ${outer}`) } : h)),
           body: base64Encoded ? body : Buffer.from(body).toString('base64') });
       })().catch((e) => console.log(`the frame's page: ${e.message}`));
+      if (method === 'Network.webSocketFrameError') console.log(`the live connection: ${params.errorMessage}`);
+      if (method === 'Log.entryAdded' && params.entry.level === 'error' && !/401/.test(params.entry.text)) console.log(`Edge: ${params.entry.text.slice(0, 300)}`);
     });
     const { all } = await listen(p);
+    await p.send('Log.enable');
     await p.send('Fetch.enable', { patterns: [{ urlPattern: tablet, requestStage: 'Response' }] });
     await p.size(1392, 814, false);
     const inside = async (expression) => {
@@ -188,13 +193,13 @@ try {
 
     await p.go(outer);
     await until(pin, 'the lock in the frame');
-    const state = await inside(`(() => { let kept; try { localStorage.setItem('x', 'x'); kept = true; } catch { kept = false; } return { framed: window !== parent, cookies: navigator.cookieEnabled, kept }; })()`);
+    const state = await inside(`(() => { let kept; try { localStorage.setItem('x', 'x'); kept = true; } catch { kept = false; } document.cookie = 'x=x'; return { framed: window !== parent, cookies: document.cookie !== '', kept }; })()`);
     say(state.framed && !state.cookies && !state.kept, 'the page is in a frame of another address, which keeps no cookies and no storage', [JSON.stringify(state)]);
 
     // It asks again and again whether it is still locked.
     await sleep(3000);
     const before = (await all()).splice(0);
-    const free = (a) => a.status === 401 || a.path === '/api/lock' || a.url.startsWith(tablet);
+    const free = (a) => a.status === 401 || a.url.startsWith(outer) || a.path === '/api/lock' || a.url.startsWith(tablet);
     const open = before.filter((a) => !free(a)).map((a) => `${a.path} answered ${a.status}`);
     say(before.length > 0 && !open.length, `locked: each of ${before.length} answers says "locked" or is one that is open`, open);
     const page = await inside('document.documentElement.outerHTML + document.body.innerText');
@@ -217,7 +222,7 @@ try {
     const heard = await p.evaluate('heard.join(" ")');
     say(heard === '', 'the frame around it hears nothing while the PIN is pressed', [heard]);
     await press('Unlock');
-    await until(drawn, 'the page after the PIN');
+    await until(opened, 'the page after the PIN');
     await sleep(1500);
     const after = (await all()).splice(0);
     const live = after.filter((a) => a.path === '/ws');
@@ -238,7 +243,7 @@ try {
     await p.until(pin, 'the lock');
     for (const d of PIN) await p.evaluate(`[...document.querySelectorAll('.tablet-keys button')].find((b) => b.textContent === '${d}').click()`);
     await p.evaluate(`[...document.querySelectorAll('button')].find((b) => b.textContent.trim() === 'Unlock').click()`);
-    await p.until(drawn, 'the page');
+    await p.until(opened, 'the page');
     await sleep(1000);
     const kept = await p.evaluate(`(async () => ({ local: Object.keys(localStorage), session: Object.keys(sessionStorage), cookie: document.cookie, name: window.name, address: location.search + location.hash, bases: (await indexedDB.databases()).length }))()`);
     const { cookies } = await p.send('Network.getCookies', { urls: [program.url] });

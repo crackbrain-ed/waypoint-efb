@@ -951,8 +951,11 @@ public class LockHostTests
         await using var host = await FramingHeaderTests.Whole(Pin);
         // Marks for every secret the program keeps: the PIN, the key, the token of another screen and of a phone.
         var key = "tok-marker-abcdefghijklmnop-WXYZ";
-        host.Keys.Save(WayPoint.Core.RealWorld.Fr24Key.Parse(key)!);
         var other = await Unlock(host);
+        using var setup = await Send(host, HttpMethod.Get, "/api/setup", other);
+        var version = (await setup.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("version").GetString();
+        using var saved = await Send(host, HttpMethod.Post, "/api/setup/fr24", other, new { token = key, version });
+        Assert.Equal(HttpStatusCode.OK, saved.StatusCode);
         using var phone = await FramingHeaderTests.Phone(host, Pin);
         using var let = await phone.PostAsJsonAsync("/api/lock/unlock", new { pin = Pin });
         var device = (await let.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("token").GetString()!;
@@ -968,6 +971,7 @@ public class LockHostTests
             text.Append(said);
             held.AddRange(secrets.Select((secret, i) => (secret, i)).Where(s => said.Contains(s.secret)).Select(s => $"{what}: secret {s.i}"));
         });
+        held.AddRange(secrets.Where((await saved.Content.ReadAsStringAsync()).Contains).Select(_ => "saving the key"));
         // The key was really there: its last four are told.
         Assert.Contains("\"last4\":\"WXYZ\"", text.ToString());
         Assert.Equal([], held);
