@@ -18,6 +18,7 @@ export interface PluginPage {
   busy: boolean;
   /** wayPoint isn't answering: nobody knows whether a look still runs. */
   lost: boolean;
+  sessions?: Partial<Record<SessionSite, SessionState>>;
   /** Posts to a catalogue's route. True once it is saved and the page shows it; `refused` gets the words of a refusal. */
   save: (route: PluginRoute, value: string | number | boolean | null, refused?: (words: string) => void) => Promise<boolean>;
   signIn: (site: SessionSite) => void;
@@ -187,24 +188,22 @@ const signedWords: Record<SessionState, string> = { checking: readingWords('sess
 /** Whether the pilot is signed in there, and the press where one is needed and there is one. */
 function SignInLine({ plugin, setting, page }: Piece) {
   const failed = plugin.state === 'failed';
-  const session = page.lost && setting.session === 'checking' ? 'cantTell' : setting.session;
+  const at = siteOf(setting.save);
+  // The live session is ahead of the catalogue, which is read again after it.
+  const seen = (at && page.sessions?.[at]) || setting.session;
+  const session = page.lost && seen === 'checking' ? 'cantTell' : seen;
   // Nothing is looked for there: nothing is said.
   if (!failed && !session) return null;
   const words = failed ? "Can't tell" : signedWords[session!];
-  const site = setting.canChange && !failed ? siteOf(setting.save) : null;
+  const site = setting.canChange && !failed ? at : null;
   const press = session === 'signedOut' ? 'Sign in' : session === 'cantTell' ? 'Check sign-in' : null;
-  if (!press || !site || failed) {
-    return (
-      <>
-        <Status className="wp-conn__quiet" reads={!failed && session === 'checking'}>{setting.label}: {words}</Status>
-        {press && setting.save && !setting.canChange && <p className="wp-conn__quiet">{ON_THE_PC}</p>}
-      </>
-    );
-  }
+  // One box in every state, so that what came of a look is told where the look was.
   return (
-    <div className="wp-conn__more">
-      <span role="status">{setting.label}: {words}</span>
-      <button type="button" className="wp-button wp-button--primary wp-button--sm" aria-label={`${press} to ${plugin.name}`} onClick={() => page.signIn(site)}>{press}</button>
+    <div className={press && site ? 'wp-conn__more' : 'wp-conn__quiet'}>
+      <Status as="span" reads={!failed && session === 'checking'}>{setting.label}: {words}{press && setting.save && !setting.canChange && !failed && ` · ${ON_THE_PC}`}</Status>
+      {press && site && (
+        <button type="button" className="wp-button wp-button--primary wp-button--sm" aria-label={`${press} to ${plugin.name}`} onClick={() => page.signIn(site)}>{press}</button>
+      )}
     </div>
   );
 }

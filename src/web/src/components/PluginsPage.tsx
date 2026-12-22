@@ -63,11 +63,12 @@ export function PluginsPage({ get, sessions, lost, setup, arrival, onArrived, si
     return problem && !setup.problem ? <p className="wp-field__error" role="alert"><Icon name="mismatch" />{problem}</p> : setup.problem ? null : <Reading id="setup" />;
   }
   const page: PluginPage = {
-    view, busy, lost, signIn, under,
+    view, busy, lost, sessions, signIn, under,
     save: async (route: PluginRoute, value, told) => {
       const step = stepOf(route);
       if (!step) return false;
-      const what = [step, { ...route.with, ...(value !== null && route.field ? { [route.field]: value } : {}) }] as SetupPost;
+      const body = { ...route.with, ...(value !== null && route.field ? { [route.field]: value } : {}) };
+      const what = (Object.keys(body).length > 0 ? [step, body] : [step]) as SetupPost;
       const next = await (told ? setup.postTelling(told, ...what) : setup.post(...what));
       // The row changes in one go: what was typed stays until the saved value is there.
       await read();

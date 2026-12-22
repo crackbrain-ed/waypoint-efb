@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { after, test } from 'node:test';
 import { act, close, render, type Options, type Page } from './testing/dom.ts';
-import { openAccount } from './testing/flows.ts';
+import { input, openAccount, type as typeInto } from './testing/flows.ts';
 import { load, loadSetup } from './testing/snapshots.ts';
 import { CoreError, type SetupPost } from './answer.ts';
 import type { HistoryState, SetupView } from './state.ts';
@@ -40,14 +40,12 @@ async function connections(options: Options = {}) {
   const view = loadSetup('vamsys-connections');
   const page = render(load('start-empty'), { setup: view, postSetup: asking(view), ...options });
   await openAccount(page, 'VATSIM');
-  await press(page, 'Change VATSIM');
-  type(page, '#vatsim-in', '7654321');
-  page.click(page.find('#vatsim-edit button'));
-  await settle();
+  typeInto(input(page, 'VATSIM ID'), '7654321');
+  await press(page, 'Save: VATSIM ID');
   return page;
 }
 
-test('the VATSIM account in Flows asks what happens to the history, and posts the answer with the ID', async () => {
+test('the VATSIM account asks what happens to the history, and posts the answer with the ID', async () => {
   for (const [button, history] of [['Keep it', 'keep'], ['Remove the imported history', 'remove']]) {
     const page = await connections();
     assert.match(dialog(page).textContent!, /You have imported VATSIM history/);
@@ -55,7 +53,7 @@ test('the VATSIM account in Flows asks what happens to the history, and posts th
     await press(page, button);
     assert.equal(dialog(page), undefined);
     assert.deepEqual(vatsimPosts(page), [['vatsim', { value: '7654321' }], ['vatsim', { value: '7654321', history }]]);
-    assert.ok(page.find('#vatsim-edit').hasAttribute('hidden'), 'the field closes');
+    assert.equal(input(page, 'VATSIM ID').value, '7654321', 'the field holds what is saved');
     page.unmount();
   }
 });
@@ -65,7 +63,7 @@ test('turned down, the typed ID stays and no problem is shown', async () => {
   await press(page, "Don't change the ID");
   assert.equal(dialog(page), undefined);
   assert.equal(vatsimPosts(page).length, 1);
-  assert.equal(page.find<HTMLInputElement>('#vatsim-in').value, '7654321');
+  assert.equal(input(page, 'VATSIM ID').value, '7654321');
   assert.doesNotMatch(page.app.textContent!, /still here/);
   page.unmount();
 });
