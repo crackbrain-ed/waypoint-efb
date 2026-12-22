@@ -1,0 +1,58 @@
+/*
+ * The tablet's own styles, only in the tablet's version of the page. They are converted with the others and come after them.
+ *
+ * @instead holds the tablet's form of rules that can't be converted, under the same selector and the same @media as there. A
+ * declaration replaces the page's one of the same property; "gone" takes it away. A rule that replaces nothing fails the build.
+ */
+
+/* Only lists scroll: without this the whole page slides away under the finger. */
+html, body { height: 100%; overflow: hidden; }
+body { position: fixed; top: 0; left: 0; width: 100%; }
+
+/* A gap between bare text and what a style puts before or after it: the helper can give a margin to neither. */
+[data-gap-before]::before { margin-inline-end: var(--gap-text); }
+[data-gap-after]::after { margin-inline-start: var(--gap-text); }
+
+@instead {
+  /* The places these stand in are never narrower than one of their columns, down to a page of 700 px. */
+  .wp-run__steps { grid-template-columns: repeat(auto-fill, minmax(var(--width-run-step), 1fr)); }
+  .wp-answer__band { grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr)); }
+  .wp-fly { grid-template-columns: repeat(auto-fit, minmax(420px, 1fr)); }
+
+  /* The slider goes from 70 to 100 %, so the limits are kept already. */
+  .wp-app:has(> .wp-app__wallpaper), .wp-panel-preview { --color-surface-card: rgba(var(--color-surface-card-base-rgb), var(--panel-opacity-part)); }
+
+  /* Boxes with a shape: a width that is known, or a padding, which is measured by the width. */
+  .ix-ring { aspect-ratio: gone; height: calc(var(--space-12) * 2 + var(--space-2)); }
+  .wp-panel-preview { aspect-ratio: gone; box-sizing: border-box; height: calc(var(--width-wallpaper-thumb, 200px) * 0.625); }
+  .wp-wizard__hero { aspect-ratio: gone; height: 0; padding-top: 27.5%; }
+  .wp-wallpaper-pick__thumb { aspect-ratio: gone; height: 0; padding-top: 62.5%; }
+  .wp-wall__picture { aspect-ratio: gone; position: relative; height: 0; padding-top: 62.5%; }
+  /* The drawing's own shape is the same. */
+  .wp-events__map > svg { aspect-ratio: gone; height: auto; }
+
+  /* The columns of the list, again in each line; its first and last one hold the line's padding. */
+  .wp-flow-steps--lines > .wp-flow-step {
+    --flow-pad: calc(var(--space-3) + var(--border-width));
+    grid-template-columns: calc(var(--space-6) - var(--flow-pad)) auto minmax(0, var(--flow-text-w)) var(--flow-control-w) 1fr;
+    column-gap: var(--space-4);
+  }
+  .wp-pick-list__items > li:has(> .wp-pick) { grid-template-columns: minmax(0, 1fr); }
+  .wp-pick-list__items > li > .wp-pick { grid-template-columns: gone; }
+
+  /* Below the smallest size of the panel in the sim. */
+  @media (max-width: 600px) {
+    .wp-board__aside:has(> .wp-atc) { display: gone; }
+    .wp-pick__main { display: gone; }
+    .wp-app--strip .wp-flight-header > .wp-flight-header__id { display: gone; }
+  }
+}
+
+.wp-wall__picture > img { position: absolute; top: 0; left: 0; }
+.wp-flow-steps--lines:has(> .wp-flow-step > .wp-flow-step__move) > .wp-flow-step {
+  grid-template-columns: calc(var(--space-6) - var(--flow-pad)) auto minmax(0, var(--flow-text-w)) var(--flow-control-w) auto 1fr;
+}
+@media (max-width: 600px) {
+  .wp-flow-steps--lines > .wp-flow-step { grid-template-columns: calc(var(--space-6) - var(--flow-pad)) auto minmax(0, 1fr) calc(var(--flow-control-w) - var(--flow-pad)); column-gap: var(--space-3); }
+  .wp-flow-steps--lines:has(> .wp-flow-step > .wp-flow-step__move) > .wp-flow-step { grid-template-columns: calc(var(--space-6) - var(--flow-pad)) auto minmax(0, 1fr) var(--flow-control-w) auto; }
+}

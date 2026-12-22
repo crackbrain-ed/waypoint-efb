@@ -10,7 +10,8 @@
     "test:plates": "node scripts/plates.mjs",
     "test:skylines": "node scripts/skylines.mjs",
     "test:ontop": "node scripts/onTop.mjs",
-    "test:tablet": "node scripts/tabletOld.mjs"
+    "test:tablet": "node scripts/tabletOld.mjs",
+    "test:tablet-look": "node scripts/tabletLook.mjs"
   },
   "dependencies": {
     "qrcode-generator": "2.0.4",
@@ -22,6 +23,7 @@
     "@types/react-dom": "19.3.0",
     "@vitejs/plugin-react": "6.3.1",
     "jsdom": "31.3.0",
+    "postcss": "8.5.35",
     "typescript": "7.0.2",
     "vite": "8.4.3"
   }

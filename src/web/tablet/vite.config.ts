@@ -4,21 +4,33 @@ import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import react from '@vitejs/plugin-react';
 import { defineConfig, type Plugin } from 'vite';
+import { convert } from './convert.mjs';
 
-const filler = readFileSync(new URL('filler.js', import.meta.url), 'utf8');
-const fillerName = `assets/filler-${createHash('sha256').update(filler).digest('base64url').slice(0, 8)}.js`;
+const read = (name: string) => readFileSync(new URL(name, import.meta.url), 'utf8');
+const named = (name: string, type: string, text: string) => `assets/${name}-${createHash('sha256').update(text).digest('base64url').slice(0, 8)}.${type}`;
 
-/** Plain scripts in the tablet's index.html, the filler first; no manifest and no icons, which the tablet has no use for. */
+/**
+ * The tablet's index.html: plain scripts, the filler first, then the helper; the styles converted; no manifest and no
+ * icons, which the tablet has no use for.
+ */
 const tabletPage = (): Plugin => ({
   name: 'tablet-page',
-  generateBundle() { this.emitFile({ type: 'asset', fileName: fillerName, source: filler }); },
   transformIndexHtml: {
     order: 'post',
-    handler: (html) => html
-      .replace('<html lang="en">', '<html lang="en" data-tablet data-density="touch">')
-      .replace(/\s*<link rel="(?:manifest|icon|apple-touch-icon)"[^>]*>/g, '')
-      .replace(/ crossorigin/g, '')
-      .replace('<script type="module"', `<script src="/tablet/${fillerName}"></script>\n    <script defer`),
+    handler(html, { bundle }) {
+      const style = Object.values(bundle!).find((f) => f.type === 'asset' && f.fileName.endsWith('.css'))!;
+      const { css, page } = convert(String(style.type === 'asset' && style.source), read('tablet.css'));
+      const filler = read('filler.js'), helper = read('helper.js').replace(/\/\*PAGE\*\/.*;/, () => `${JSON.stringify(page)};`);
+      const names = { css: named('index', 'css', css), filler: named('filler', 'js', filler), helper: named('helper', 'js', helper) };
+      delete bundle![style.fileName];
+      for (const [fileName, source] of [[names.css, css], [names.filler, filler], [names.helper, helper]]) this.emitFile({ type: 'asset', fileName, source });
+      return html
+        .replace(style.fileName, names.css)
+        .replace('<html lang="en">', '<html lang="en" data-tablet data-density="touch">')
+        .replace(/\s*<link rel="(?:manifest|icon|apple-touch-icon)"[^>]*>/g, '')
+        .replace(/ crossorigin/g, '')
+        .replace('<script type="module"', `<script src="/tablet/${names.filler}"></script>\n    <script defer src="/tablet/${names.helper}"></script>\n    <script defer`);
+    },
   },
 });
 
@@ -29,8 +41,8 @@ export default defineConfig({
   define: { __TABLET__: 'true' },
   build: {
     outDir: 'dist/tablet', copyPublicDir: false,
-    // The styles are not lowered here.
-    target: 'es2015', cssTarget: 'esnext', modulePreload: false, cssCodeSplit: false, chunkSizeWarningLimit: Infinity,
+    // The styles are converted above, from the source as it is written: an error then names the rule as it stands there.
+    target: 'es2015', cssTarget: 'esnext', cssMinify: false, modulePreload: false, cssCodeSplit: false, chunkSizeWarningLimit: Infinity,
     rolldownOptions: { output: { format: 'iife', codeSplitting: false, strict: true } },
   },
 });
