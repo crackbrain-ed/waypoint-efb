@@ -1536,7 +1536,7 @@
          __order .wp-icon-tile __text(__head(__name __state .wp-button?) __note __left?) __control(.wp-switch | .wp-button) __move?
      The line of an app or a program opens in place, one at a time: button.wp-flow-step__toggle ("Change" or "Details")
      beside the name, and under the words
-         .wp-flow-step__panel(.wp-conn__edit-row .wp-field? .wp-flow-step__about(p .wp-button*))
+         .wp-flow-step__panel(.wp-conn__edit-row .wp-field? .wp-flow-step__about(p .wp-button? | span(.wp-button x 2)))
      __left says why an app stayed open. The two main switches stand at the foot of the flow: .wp-flow-mains > .wp-list-row x 2. */
   .wp-flows { min-width: 0; }
   .wp-flow-steps--lines, .wp-flow-mains { --flow-text-w: var(--p-size-640); --flow-control-w: var(--p-size-88); }
@@ -1565,6 +1565,8 @@
   .wp-flow-steps--lines .wp-flow-step__panel { grid-column: 3 / -1; display: flex; flex-direction: column; gap: var(--space-2); max-width: var(--flow-text-w); margin: var(--space-2) 0 0; padding: var(--space-2) 0 0; }
   .wp-flow-steps--lines .wp-flow-step__panel > .wp-conn__edit-row { gap: var(--space-1) var(--space-4); }
   .wp-flow-step__about { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2); }
+  /* Two presses that answer one question stay together. */
+  .wp-flow-step__about > span { display: flex; align-items: center; gap: var(--space-2); margin-inline-start: auto; }
   .wp-flow-step__about > p { flex: 1 1 var(--width-popover); margin: 0; color: var(--color-text-muted); font-size: var(--type-caption-size); line-height: var(--type-caption-leading); }
   /* The rows of Settings, Plugins (1.0.13): the same line without a number, on a surface of its own (.wp-conn-group). Lines
      set the rows apart, no row has a box or a tint, and the control ends at the row's end at every width.

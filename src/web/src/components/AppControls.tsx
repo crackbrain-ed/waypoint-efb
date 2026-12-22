@@ -111,8 +111,10 @@ export function ForgetApp({ app, busy, post }: { app: AppRow; busy: boolean; pos
       <p id={`forget-${app.id}`}>
         Forget {app.name}? wayPoint forgets its start options, where its file is and the file you approved, on this PC. The app itself is not removed or closed. Flights you have flown keep its name, and a copy you saved earlier with Reset still holds its options.
       </p>
-      <button type="button" ref={keep} className="wp-button wp-button--ghost wp-button--sm" onClick={() => setAsks(false)}>Keep it</button>
-      <button type="button" className="wp-button wp-button--sm" disabled={busy} onClick={forget}>Forget it</button>
+      <span>
+        <button type="button" ref={keep} className="wp-button wp-button--ghost wp-button--sm" onClick={() => setAsks(false)}>Keep it</button>
+        <button type="button" className="wp-button wp-button--sm" disabled={busy} onClick={forget}>Forget it</button>
+      </span>
     </div>
   );
 }
