@@ -164,9 +164,11 @@ public sealed class PinnedListsTests
             places.Add((hive, list is null ? key : null));
             Say(list, name);
         }
-        // Both hives and which half of the registry: from the one class that opens it.
-        Assert.Equal([View + "Registry64", "registry: CurrentUser", "registry: LocalMachine"], typeof(WindowsRegistry)
-            .GetMethods(BindingFlags.NonPublic | BindingFlags.Static | BindingFlags.DeclaredOnly).SelectMany(Places).Order(StringComparer.Ordinal));
+        // Which hive is whose, and which half of the registry: of the one class that opens it. What opens a key names no hive itself.
+        Assert.Equal(Microsoft.Win32.RegistryHive.CurrentUser, WindowsRegistry.HiveOf(WayPoint.Core.Plugins.Contracts.RegistryRoot.User));
+        Assert.Equal(Microsoft.Win32.RegistryHive.LocalMachine, WindowsRegistry.HiveOf(WayPoint.Core.Plugins.Contracts.RegistryRoot.Machine));
+        Assert.Equal([View + "Registry64"], typeof(WindowsRegistry).GetMethods(BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Static | BindingFlags.Instance | BindingFlags.DeclaredOnly)
+            .Where(m => m.Name != nameof(WindowsRegistry.HiveOf)).SelectMany(Places));
         Say(View + "Registry64");
 
         PinnedFile.Check("detector", new JsonArray(places.OrderBy(p => p.Under, StringComparer.Ordinal).ThenBy(p => p.Name, StringComparer.Ordinal)

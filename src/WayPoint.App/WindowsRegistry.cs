@@ -7,9 +7,11 @@ namespace WayPoint.App;
 /// <summary>This PC's registry, opened for reading only.</summary>
 public sealed class WindowsRegistry : IPcRegistry
 {
+    internal static RegistryHive HiveOf(RegistryRoot root) => root == RegistryRoot.User ? RegistryHive.CurrentUser : RegistryHive.LocalMachine;
+
     private static T Open<T>(RegistryRoot root, string key, Func<RegistryKey, T> read, T absent)
     {
-        using var hive = RegistryKey.OpenBaseKey(root == RegistryRoot.User ? RegistryHive.CurrentUser : RegistryHive.LocalMachine, RegistryView.Registry64);
+        using var hive = RegistryKey.OpenBaseKey(HiveOf(root), RegistryView.Registry64);
         using var at = hive.OpenSubKey(key, writable: false);
         return at is null ? absent : read(at);
     }
