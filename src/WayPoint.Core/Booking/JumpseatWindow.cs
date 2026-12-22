@@ -117,6 +117,21 @@ public sealed class JumpseatWindow(IPageWindowHost host, TimeProvider clock, Fun
         }
     }
 
+    /// <summary>
+    /// Stops the one at work if its press was not handed to the page, and tells nothing. True: it was stopped, and the press is
+    /// certain never to come. False: there is none, or it may have been pressed.
+    /// </summary>
+    public bool StopUnpressed()
+    {
+        lock (_gate)
+        {
+            // Under the gate that the press is marked under, so it is one or the other.
+            if (_running is not { Pressed: false }) return false;
+            Stop();
+            return true;
+        }
+    }
+
     private void PilotClosed(Running running)
     {
         lock (_gate)

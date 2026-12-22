@@ -47,7 +47,7 @@ public sealed record WorkerPlans(PlanReader Reader, IAny2GsxStatus Any2Gsx, IPro
     public WayPoint.Core.Booking.AirlineAirportFile? AirlineAirport { get; init; }
     /// <summary>The limits of every call outside; null where none is made.</summary>
     public WayPoint.Core.Outside.OutsideCalls? Outside { get; init; }
-    /// <summary>Real time for SimBrief's page after Dispatch: never the sim's or a replay's, which can stand still.</summary>
+    /// <summary>Real time for SimBrief's page after Dispatch and for the worker's own rounds: never the sim's or a replay's, which can stand still.</summary>
     public TimeProvider Clock { get; init; } = TimeProvider.System;
     /// <summary>The longest the scan of the installed aircraft may take before it says "can't tell".</summary>
     public TimeSpan ScanCap { get; init; } = TimeSpan.FromSeconds(10);
@@ -180,7 +180,7 @@ public sealed partial class SessionWorker : IAsyncDisposable, ISessionCommands
         });
         _ticks = Task.Run(async () =>
         {
-            using var timer = new PeriodicTimer(TimeSpan.FromSeconds(1));
+            using var timer = new PeriodicTimer(TimeSpan.FromSeconds(1), Rounds);
             try
             {
                 while (await timer.WaitForNextTickAsync(_stop.Token))
@@ -199,6 +199,9 @@ public sealed partial class SessionWorker : IAsyncDisposable, ISessionCommands
         if (_plans?.VPilot is not null) _vpilotLoop = Task.Run(PollToConnect);
         if (_plans?.Apps is not null) _appsLoop = Task.Run(PollForApps);
     }
+
+    /// <summary>What the worker's own rounds are counted on: the PC's clock in the program.</summary>
+    private TimeProvider Rounds => _plans?.Clock ?? TimeProvider.System;
 
     private async Task PollToClose()
     {
@@ -333,7 +336,7 @@ public sealed partial class SessionWorker : IAsyncDisposable, ISessionCommands
     /// </summary>
     private async Task Poll()
     {
-        using var timer = new PeriodicTimer(TimeSpan.FromSeconds(1));
+        using var timer = new PeriodicTimer(TimeSpan.FromSeconds(1), Rounds);
         var second = 0;
         try
         {
@@ -371,7 +374,7 @@ public sealed partial class SessionWorker : IAsyncDisposable, ISessionCommands
 
     private async Task PollNetwork()
     {
-        using var timer = new PeriodicTimer(TimeSpan.FromSeconds(1));
+        using var timer = new PeriodicTimer(TimeSpan.FromSeconds(1), Rounds);
         try
         {
             do await PollNetworkAsync(); while (await timer.WaitForNextTickAsync(_stop.Token));
@@ -383,7 +386,7 @@ public sealed partial class SessionWorker : IAsyncDisposable, ISessionCommands
 
     private async Task PollRealWeather()
     {
-        using var timer = new PeriodicTimer(TimeSpan.FromSeconds(RealWeatherSeconds));
+        using var timer = new PeriodicTimer(TimeSpan.FromSeconds(RealWeatherSeconds), Rounds);
         try
         {
             do await PollRealWeatherAsync(); while (await timer.WaitForNextTickAsync(_stop.Token));
@@ -409,7 +412,7 @@ public sealed partial class SessionWorker : IAsyncDisposable, ISessionCommands
 
     private async Task PollSky()
     {
-        using var timer = new PeriodicTimer(TimeSpan.FromSeconds(SkySeconds));
+        using var timer = new PeriodicTimer(TimeSpan.FromSeconds(SkySeconds), Rounds);
         try
         {
             do await PollSkyAsync(); while (await timer.WaitForNextTickAsync(_stop.Token));
@@ -524,11 +527,29 @@ public sealed partial class SessionWorker : IAsyncDisposable, ISessionCommands
                 _hub.Publish(_session.Snapshot(_source.Clock.GetUtcNow()));
             }
             catch (Exception e) { _log?.Invoke($"Session error: {e}"); }
-            // Outside the try above: an early return or a failure must not leave an attempt wanted.
+            // Outside the try above: an early return or a failure must not leave an attempt wanted. A command has done it
+            // already, before it answered; this is for all other work, and for what the steps after the work changed.
             finally
             {
-                EndAttempts();
-                EndPresses();
+                // A throw from here would end the loop, and every later caller would wait for ever.
+                try { EndUnwanted(); }
+                catch (Exception e) { _log?.Invoke($"Session error: {e}"); }
+            }
+        }
+    }
+
+    /// <summary>What the flight no longer wants is taken back. It may run more than once in one work item.</summary>
+    private void EndUnwanted()
+    {
+        // Each one also when another fails.
+        try { EndAttempts(); }
+        finally
+        {
+            try { EndPresses(); }
+            finally
+            {
+                try { EndWindows(); }
+                finally { EndFiling(); }
             }
         }
     }
@@ -775,17 +796,38 @@ public sealed partial class SessionWorker : IAsyncDisposable, ISessionCommands
             return (result, s.Snapshot(now));
         });
 
-    /// <summary>Runs on the session's own channel, in order with the sim's signals.</summary>
+    /// <summary>
+    /// Runs on the session's own channel, in order with the sim's signals. What it no longer wants is ended before it
+    /// answers: a pilot who is told "yes" must not see the press come after it.
+    /// </summary>
     public Task<T> Command<T>(Func<FlightSession, DateTimeOffset, T> run)
     {
         var done = new TaskCompletionSource<T>(TaskCreationOptions.RunContinuationsAsynchronously);
         var queued = _work.Writer.TryWrite((s, now) =>
         {
-            try { done.SetResult(run(s, now)); }
+            T result;
+            try
+            {
+                try { result = run(s, now); }
+                // Also when it throws: it may have changed the flight before that.
+                finally { EndUnwanted(); }
+            }
             catch (Exception e) { done.SetException(e); throw; }
+            done.SetResult(result);
         });
         if (!queued) done.SetCanceled();
         return done.Task;
+    }
+
+    /// <summary>
+    /// After a saved setting: once this is over, a press the setting takes back has been ended. A setting is saved off the
+    /// channel, so the page would be answered before that.
+    /// </summary>
+    public async Task SettingAppliedAsync()
+    {
+        try { await Command((_, _) => true); }
+        // Stopping: nothing is pressed any more.
+        catch (OperationCanceledException) { }
     }
 
     /// <summary>Stops the source and the reads, then saves. The flight stays unfinished.</summary>

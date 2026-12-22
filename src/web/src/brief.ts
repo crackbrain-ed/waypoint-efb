@@ -1,5 +1,6 @@
 // The flight in words before and after it: the lines come from the core whole, the page only dresses them. Pure.
 import type { AlsoRow } from './flightScreen.ts';
+import type { PcPage } from './onThePc.ts';
 import type { Brief, BriefLine, Snapshot, WarningAhead } from './state.ts';
 
 const titles: Record<Brief['kind'], string> = { flight: 'Flight brief', arrival: 'Arrival brief', summary: 'Flight summary' };
@@ -12,7 +13,7 @@ const icons: Record<string, string> = {
 export const lineIcon = (line: BriefLine): string =>
   (line.warn && (line.id === 'arrival' || /^thunderstorms/i.test(line.strong ?? '')) ? 'storm' : icons[line.id] ?? 'unknown');
 
-export interface BriefBoxView { title: string; lines: BriefLine[] | null; rows: AlsoRow[]; foot: string | null; ofp: string | null }
+export interface BriefBoxView { title: string; lines: BriefLine[] | null; rows: AlsoRow[]; foot: string | null; ofp: string | null; ofpPage?: PcPage }
 
 /** What doesn't match stands first, in its own words: with the lines the figures that said it are gone. */
 const amiss = (also: AlsoRow[]): BriefLine[] => also.flatMap((r) => {
@@ -35,6 +36,7 @@ export function briefBox(s: Snapshot, also: AlsoRow[]): BriefBoxView | null {
     title: titles[brief.kind], lines: figures ? null : brief.kind === 'flight' ? [...amiss(also), ...brief.lines] : brief.lines, rows: figures ? rows : [],
     // The stand's and the parked figures are the sim's and the plan's: alone, the lines' sources are not theirs.
     foot: figures && !told.length ? null : brief.foot, ofp: brief.kind === 'flight' ? s.flight?.plan?.ofp ?? null : null,
+    ...(__TABLET__ ? { ofpPage: ['ofp', s.flight!.id] as PcPage } : {}),
   };
 }
 

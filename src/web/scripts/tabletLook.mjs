@@ -1,13 +1,13 @@
 // Does the tablet's version look like today's? Edge draws both at the same size and every box is held against its twin.
 // Edge knows gaps in flex boxes, the tablet's browser does not: they are taken from Edge here, so that the helper's margins
-// (tablet/helper.js) are what is seen. The rest of what that browser lacks is not tried: it is a stand-in.
+// (tablet/helper.js) are what is seen. Today's page gets the tablet's typeface here, so that the widths of the words are the same. The rest of what that browser lacks is not tried: it is a stand-in.
 //
 //   npm run test:tablet-look                         the stages of the example flight and the main places, at three sizes
 //   npm run test:tablet-look -- --only stage-cruise  these places (the names of scripts/views.mjs)
 //   npm run test:tablet-look -- --pictures <folder>  and a picture of each, today's and the tablet's side by side
 //
 // The program is the one `dotnet.exe build` made (bin\x64\Debug); --exe names another.
-import { mkdirSync, writeFileSync } from 'node:fs';
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { behaviour, kinds, noFlexGap } from '../tablet/kinds.mjs';
 import { sleep, startEdge } from './edge.mjs';
@@ -20,14 +20,37 @@ const sizes = (opt('sizes') ?? '1392x814,700x450,1824x1090').split(',').map((s) 
 const pictures = opt('pictures');
 const NAMED = '.wp-nav-rail, .wp-flight-header, .wp-app__main, .wp-app__bar, .wp-app__side, .wp-action-bar, .wp-ask, .wp-card, .wp-list-row, .wp-button, h1, h2, h3, .ol-open, .ol-band, .ol-rest > *, .ol-instr, .fx-pass, .fx-card';
 const FAR = 2;
-// Today's page with the tablet's density.
-const touch = `new MutationObserver((_, all) => { if (document.documentElement) { document.documentElement.setAttribute('data-density', 'touch'); all.disconnect(); } }).observe(document, { childList: true });`;
+// Not alike on purpose, each by its name and with the reason. A place that is alike after all fails: then it goes from here.
+// Where it says "On the PC." instead of controls, tabletLock.mjs looks at the place.
+const SWAP = 'swapping and adding programs is on the PC', KEY = 'the Flightradar24 key is changed on the PC', CARD = 'the card is not in the tablet';
+const APART = {
+  flows: SWAP, 'flows-vamsys': SWAP, 'flows-simbrief': SWAP, 'flows-vatsim': SWAP, 'flows-vpilot': SWAP, 'flows-flightradar24': KEY, 'flows-vamsys-several': SWAP,
+  'flows-vpilot-older': SWAP, 'flows-row': SWAP, 'flows-row-left': SWAP, 'flows-row-device': SWAP, 'flows-foot': SWAP, 'flows-every-line': SWAP, 'flows-fr24-none': KEY, 'flows-fr24-key': KEY,
+  'settings-appearance': 'own pictures are added on the PC', 'settings-window': 'the window is the PC\'s',
+  'settings-phone': 'phones and the PIN are set on the PC', 'settings-pin-on': 'the PIN is set on the PC',
+  'settings-sim-tablet-waits': CARD, 'settings-sim-tablet-added': CARD, 'settings-sim-tablet-nofolder': CARD, 'settings-sim-tablet-failed': CARD,
+  'settings-logbook': 'backups are on the PC', 'settings-logbook-damaged': 'backups are on the PC', 'settings-reset': 'a reset is on the PC',
+  'settings-update-version': 'updates are on the PC', 'settings-update-build': 'updates are on the PC', 'settings-about': 'updates are on the PC, and its links stand in another order',
+};
+/** An event's link on the pass is a press there, wider by its space at the two sides. Nothing else of it may differ. */
+const PRESS = 'link on the pass', SIDES = 34;
+// Today's page with the tablet's density, its typeface and what tablet.css changes on purpose for a finger.
+const finger = readFileSync(new URL('../tablet/tablet.css', import.meta.url), 'utf8').split('/* --- For a finger.')[1].replace(/^.*\n/, '');
+const touch = (faces) => `new MutationObserver((_, all) => {
+  if (!document.documentElement) return;
+  document.documentElement.setAttribute('data-density', 'touch');
+  document.documentElement.appendChild(document.createElement('style')).textContent = ${JSON.stringify(faces + finger)};
+  all.disconnect();
+}).observe(document, { childList: true });`;
+const loaded = `document.fonts.ready.then(() => [...document.fonts].filter((f) => f.status === 'loaded').map((f) => \`\${f.family.replaceAll('"', '')} \${f.weight}\`).sort().join(', '))`;
 
-// Every element with its box, in the order of the page. What stands in a drawing goes with the drawing.
+// Every element with its box, in the order of the page. What stands in a drawing goes with the drawing. A link out of the
+// page and the tablet's press in its place are the same thing here.
 const boxes = `(() => {
   const named = new Set(document.querySelectorAll(${JSON.stringify(NAMED)}));
   return [...document.querySelectorAll('#root *')].filter((e) => !e.ownerSVGElement).map((e) => {
     const r = e.getBoundingClientRect(), shown = e.checkVisibility();
+    if (e.matches('[data-pc], a[target="_blank"]')) return [e.closest('.wp-pass-events__line') ? 'link on the pass' : 'link', shown ? [r.left, r.top, r.width, r.height].map((n) => +n.toFixed(2)) : null, named.has(e)];
     return [e.tagName.toLowerCase() + [...e.classList].map((c) => '.' + c).join(''), shown ? [r.left, r.top, r.width, r.height].map((n) => +n.toFixed(2)) : null, named.has(e)];
   });
 })()`;
@@ -60,8 +83,9 @@ async function drawn(address, reach) {
   await page.until(`!!document.querySelector('main h1')`, 'the page');
   await sleep(200);
   await reach(page);
+  const fonts = await page.evaluate(loaded);
   await sleep(500);
-  return { list: await page.evaluate(boxes), words: await page.evaluate(`document.querySelector('#root').innerText`), picture: pictures && await page.shot() };
+  return { fonts, list: await page.evaluate(boxes), words: await page.evaluate(`document.querySelector('#root').innerText`), picture: pictures && await page.shot() };
 }
 /** Two pictures in one, today's on the left. */
 async function sideBySide(name, today, tablet, [width, height]) {
@@ -79,36 +103,50 @@ let slowest = { pass: 0 }, first = { longest: 0 };
 try {
   await page.send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'reduce' }] });
 
+  // noFlexGap puts the styles in as an inline style, which the tablet's policy refuses.
+  await page.send('Page.setBypassCSP', { enabled: true });
+
   // Each kind of conversion on a small page of its own, then what the helper does and doesn't.
   await page.size(1392, 814, false);
   for (const check of [kinds, behaviour]) for await (const [ok, name, problems] of check(page)) say(ok, name, problems);
 
+  const tablet = `${program.url}tablet/`;
+  const style = await fetch(tablet).then((r) => r.text()).then((html) => fetch(new URL(/href="([^"]*\.css)"/.exec(html)[1], tablet))).then((r) => r.text());
+  // A link counts its border on top of its height, a press within it: 2 px that are no fault.
+  const faces = style.match(/@font-face \{[^}]*\}/g).join('') + 'a.wp-button { box-sizing: border-box; }';
+  for (const [, url] of faces.matchAll(/url\("([^"]*)"\)/g)) {
+    const type = (await fetch(new URL(url, tablet), { method: 'HEAD' })).headers.get('content-type');
+    say(/font/.test(type), `${url} is served as ${type}`);
+  }
+
   for (const [width, height] of sizes) {
     await page.size(width, height, false);
-    for (const [name, reach] of chosen(only)) {
+    for (const [name, reach] of chosen(only, true).filter(([n]) => !APART[n] || width === sizes[0][0])) {
       const label = `${name} ${width}x${height}`;
       try {
         const as = async (source, address) => { const script = await before(source); try { return await drawn(address, reach); } finally { await no(script); } };
         // The example flight goes on: when it moved between the two, both are drawn again.
         let today, there;
         for (let turn = 0; turn < 4 && (!turn || today.words !== there.words || same(today) !== same(there)); turn++) {
-          today = await as(touch, program.url);
-          there = await as(noFlexGap, `${program.url}tablet/`);
+          today = await as(touch(faces), program.url);
+          there = await as(noFlexGap, tablet);
         }
         const time = await page.evaluate(timed);
         if (time.pass > slowest.pass) slowest = { ...time, label };
         if (time.longest > first.longest) first = { ...time, label };
         const problems = [], other = there.list.findIndex((b, i) => b[0] !== today.list[i]?.[0]);
+        for (const [which, { fonts }] of [['today\'s', today], ['the tablet\'s', there]]) if (!/Geist 400.*Geist Mono/.test(fonts)) problems.push(`the typeface of ${which}: ${fonts || 'none'}`);
         if (other >= 0 || there.list.length !== today.list.length) problems.push(`another page: ${there.list[other]?.[0]} for ${today.list[other]?.[0]}`);
         else {
           today.list.forEach(([what, box, isNamed], i) => {
             const twin = there.list[i][1];
             if (!box && !twin) return;
-            const by = box && twin ? Math.max(...box.map((n, k) => Math.abs(n - twin[k]))) : Infinity;
+            const by = box && twin ? Math.max(...box.map((n, k) => (what === PRESS && k === 2 && twin[k] > n && twin[k] - n < SIDES ? 0 : Math.abs(n - twin[k])))) : Infinity;
             if (isNamed) worst.push([by, what, label]);
             if (by > FAR) problems.push([by, `${isNamed ? 'NAMED ' : ''}${what}: ${twin} for ${box}`]);
           });
         }
+        if (APART[name]) { say(problems.length > 0, `${label} differs: ${APART[name]}`, problems.length ? [] : ['it is alike']); continue; }
         say(!problems.length, `${label}, ${today.list.length} boxes, ${problems.length} off by more than ${FAR} px`, problems.map((p) => (typeof p === 'string' ? p : p[1])).slice(0, +(opt('show') ?? 6)));
         if (pictures) await sideBySide(name, today.picture, there.picture, [width, height]);
       } catch (e) { say(false, label, [e.message]); }

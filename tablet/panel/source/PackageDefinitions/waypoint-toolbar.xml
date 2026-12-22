@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<AssetPackage Version="0.1.0">
+  <ItemSettings>
+    <ContentType>MISC</ContentType>
+    <Title>wayPoint toolbar trial</Title>
+    <Manufacturer>wayPoint</Manufacturer>
+    <Creator>wayPoint</Creator>
+  </ItemSettings>
+  <Flags>
+    <VisibleInStore>false</VisibleInStore>
+    <CanBeReferenced>false</CanBeReferenced>
+  </Flags>
+  <AssetGroups>
+    <AssetGroup Name="waypoint-toolbar">
+      <Type>SPB</Type>
+      <Flags>
+        <FSXCompatibility>false</FSXCompatibility>
+      </Flags>
+      <AssetDir>PackageSources\</AssetDir>
+      <OutputDir>InGamePanels\</OutputDir>
+    </AssetGroup>
+  </AssetGroups>
+</AssetPackage>

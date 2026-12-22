@@ -27,6 +27,14 @@ public sealed class WindowsSimStart : ISimStart
     internal const string SteamAddress = "steam://rungameid/2537590";
     public const string StorePackage = "Microsoft.Limitless_8wekyb3d8bbwe";
 
+    /// <summary>Where that copy keeps its own <c>UserCfg.opt</c>; null without a copy. The Steam copy's place is assumed, not tried.</summary>
+    internal static string? UserConfig(SimCopy copy) => copy switch
+    {
+        SimCopy.Store => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Packages", StorePackage, "LocalCache", "UserCfg.opt"),
+        SimCopy.Steam => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "Microsoft Flight Simulator 2024", "UserCfg.opt"),
+        _ => null,
+    };
+
     private readonly SimCalls _calls;
 
     public WindowsSimStart(SimSourceKind kind) : this(kind, null) { }
