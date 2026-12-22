@@ -84,8 +84,10 @@ public sealed class OutsideCallsTests : IDisposable
         _clock.Advance(TimeSpan.FromMinutes(1));
         Assert.False(real.Take(OutsideSite.VamsysBooking).No);
         _clock.Advance(TimeSpan.FromSeconds(1));
+        var today = real.Today()[OutsideSite.VamsysBooking];
         real.GiveBack(OutsideSite.VamsysBooking);
         real.GiveBack(OutsideSite.VamsysBooking);
+        Assert.Equal(today - 1, real.Today()[OutsideSite.VamsysBooking]);
         // The wait since the last real press is what counts again, and the count of the day is one less.
         Assert.Null(real.Until(OutsideSite.VamsysBooking));
         Assert.False(real.Take(OutsideSite.VamsysBooking).No);
