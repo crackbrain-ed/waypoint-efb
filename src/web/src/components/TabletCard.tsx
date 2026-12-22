@@ -76,9 +76,16 @@ export function TabletCard() {
           {(state === 'off' || state === 'someLeft') && button('Add to the tablet', calls.add)}
           {state === 'adds' && button('Cancel', calls.remove, true)}
           {state === 'notFound' && button('Choose the folder', calls.folder)}
-          {state === 'failed' && button('Try again', wanted ? calls.add : calls.remove)}
-          {remove && button('Remove', calls.remove, true)}
+          {remove && state !== 'failed' && button('Remove', calls.remove, true)}
         </span>
+        {state === 'failed' && (
+          <div className="wp-conn__edit">
+            <div className="wp-conn__edit-row">
+              {button('Try again', wanted ? calls.add : calls.remove)}
+              {remove && button('Remove', calls.remove, true)}
+            </div>
+          </div>
+        )}
       </div>
       {remove && <p className="wp-inline-note"><Icon name="info" />Remove it here before you uninstall wayPoint.</p>}
       {problem && <p className="wp-field__error" role="alert">{problem}</p>}
