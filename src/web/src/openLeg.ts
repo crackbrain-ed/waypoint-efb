@@ -88,11 +88,11 @@ const figure = (n: unknown, least: number, most = Infinity) => (typeof n === 'nu
 export function services(s: Snapshot): Service[] {
   const loading = s.flight?.loading;
   if (!loading) return [];
-  const of = (id: Service['id'], icon: string, name: string, item: LoadItem, running: string, now: number | null, plan: number | null, unit: string | null): Service[] => {
+  const of = (id: Service['id'], icon: string, name: string, item: LoadItem, running: string, now: number | null, plan: number | null, unit: string | null, shown = now): Service[] => {
     const state = loadStates[item.state];
     if (!state) return [];
     const word = { notYet: 'Not yet', called: 'Called', running, done: 'Done', none: item.words.startsWith('Bypassed') ? 'Skipped' : 'Not available', cantTell: 'Not known' }[state];
-    const count = state === 'running' && now !== null ? { now: formatNumber(now), unit, plan: plan === null ? null : formatNumber(plan) } : null;
+    const count = state === 'running' && now !== null ? { now: formatNumber(shown!), unit, plan: plan === null ? null : formatNumber(plan) } : null;
     const [whole, tail] = [id === 'cargo' ? 100 : plan, unit ? ` ${unit}` : ''];
     return [{
       id, icon, name, state, word, count,
@@ -102,10 +102,13 @@ export function services(s: Snapshot): Service[] {
   };
   const { boarding, refuel } = loading;
   const fuel = figure(loading.fuelNowKg, 1);
+  const target = figure(loading.fuelPlanKg, 1);
   const cargo = figure(loading.cargoPercent, 1, 100);
   return [
-    // Fuel to the nearest 10 kg: the last digit would flip with every reading and tell nothing.
-    ...of('fuel', 'fuel', 'Fuel', refuel, 'Refuelling', fuel === null ? null : Math.round(fuel / 10) * 10, figure(loading.fuelPlanKg, 1), 'kg'),
+    // Fuel in whole 10 kg, rounded down so it never says more than is loaded: the last digit would flip with every reading
+    // and tell nothing. Once the plan's fuel is there, no less than that is said. The bar goes by the reading itself.
+    ...of('fuel', 'fuel', 'Fuel', refuel, 'Refuelling', fuel, target, 'kg',
+      fuel === null ? null : Math.max(Math.floor(fuel / 10) * 10, target !== null && fuel >= target ? target : 0)),
     // GSX loads the cargo with the boarding and has no state for it: done without a percent ever read is not known.
     ...of('cargo', 'briefcase', 'Cargo', boarding.state === 'done' && cargo === null ? { ...boarding, state: 'cantTell' } : boarding, 'Loading', cargo, null, '%'),
     ...of('boarding', 'passengers', 'Passengers', boarding, 'Boarding', figure(loading.boarded, 0), figure(loading.paxPlanned, 1), null),

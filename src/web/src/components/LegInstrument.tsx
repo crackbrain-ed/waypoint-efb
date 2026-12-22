@@ -44,11 +44,13 @@ const working: Record<Service['id'], ReactNode> = {
   boarding: <Sign name="passengers" x={171} y={28} size={18} />,
 };
 
-/** One service: how much of how much, or its state in a word, over its bar. Only a count fills the bar; one at work without a count moves. */
+/** One service: how much of how much, or its state in a word, over its bar. Only a count fills the bar; one at work without a count moves, and its track is empty once the reading is old. */
 function ServiceLine({ s, at, still }: { s: Service; at: number; still: boolean }) {
   const y = 100 + 37 * at;
   const busy = s.state === 'running' || s.state === 'called';
   const bar = { x: 32, y: y + 21, height: 6 };
+  // The count gets all the room its name leaves.
+  const left = s.id === 'boarding' ? 104 : 72;
   return (
     <g className="ol-sv" data-state={s.state}>
       {s.state === 'running' && working[s.id]}
@@ -58,14 +60,14 @@ function ServiceLine({ s, at, still }: { s: Service; at: number; still: boolean 
         : !busy ? <line className="ol-g-tocome" x1="32" y1={y + 24} x2="280" y2={y + 24} /> : (
           <>
             <rect className="ol-g-tape" {...bar} width="248" rx="3" />
-            {s.share !== null ? <rect className="ol-g-fill ol-a-grow" {...bar} width={Math.round(s.share * 2480) / 10} rx="3" />
-              : s.state === 'running' && <svg {...bar} width="248"><rect className="ol-g-fill ol-a-run" width="64" height="6" rx="3" /></svg>}
+            {s.share !== null ? <rect className="ol-g-fill ol-a-grow" {...bar} width={Math.floor(s.share * 2480) / 10} rx="3" />
+              : s.state === 'running' && !still && <svg {...bar} width="248"><rect className="ol-g-fill ol-a-run" width="64" height="6" rx="3" /></svg>}
           </>
         )}
       {/* The check is the word: a done service shows no 'Done' beside it. The picture's label still says it. */}
       {s.state === 'done' ? <Sign name="check" x={266} y={y + 2} size={14} />
         : !s.count ? <T x={280} y={y + 14} strong={busy} end>{s.word}</T> : (
-          <foreignObject x="100" y={y} width="180" height="20">
+          <foreignObject x={left} y={y} width={280 - left} height="20">
             <div className="ol-count">
               <FlipNumber text={s.count.now} still={still} />
               {s.count.plan === null ? s.count.unit && <span>{s.count.unit}</span>

@@ -156,6 +156,13 @@ test('V9.2: only a digit that changed flips, and a place the number grows by', (
   page.update(loadingWith({ fuelNowKg: 4860, boarded: 100 }));
   assert.deepEqual(flips(page).slice(-3), ['>1', '6>0', '4>0']);
   page.unmount();
+  // A place lost and gained again flips in again, also one the page opened with.
+  const back = render(loadingWith({ fuelNowKg: null, boarded: 100 }));
+  back.update(loadingWith({ fuelNowKg: null, boarded: 99 }));
+  assert.deepEqual(flips(back), ['0>9', '0>9']);
+  back.update(loadingWith({ fuelNowKg: null, boarded: 100 }));
+  assert.deepEqual(flips(back), ['>1', '9>0', '9>0']);
+  back.unmount();
 });
 
 test('V9.3, V9.4: no number is the word and a moving bar; done is the full bar and the check; not known moves nothing', () => {
@@ -233,6 +240,19 @@ test('V9 risk 3: a paused, stopped or lost flight shows its last numbers faint a
     assert.deepEqual(flips(page), [], name);
     page.unmount();
   }
+});
+
+test('V9 risk 3: old and without a count, the track is empty: no bar moves and none reads as full', () => {
+  const none = { fuelNowKg: null, cargoPercent: null, boarded: null };
+  const page = render(loadingWith(none));
+  assert.equal(page.all('.ol-a-run').length, 3);
+  const s = loadingWith(none);
+  s.sim.state = 'paused';
+  for (const [snapshot, lost] of [[s, false], [loadingWith(none), true]] as const) {
+    page.update(snapshot, lost);
+    assert.deepEqual([page.all('.ol-sv .ol-g-tape').length, page.all('.ol-sv .ol-g-fill').length], [3, 0]);
+  }
+  page.unmount();
 });
 
 test('V9 risk 4: the part from the plan carries its tag in the words and in the sentence; a reading never does', () => {

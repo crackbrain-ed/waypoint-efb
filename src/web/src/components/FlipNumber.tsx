@@ -21,14 +21,15 @@ function Place({ sign, before, still }: { sign: string; before: string | null; s
  * Its words are the picture's label.
  */
 export function FlipNumber({ text, still }: { text: string; still: boolean }) {
-  // The number the page opened with is there at once; a place it grows by later flips in from nothing.
-  const [first] = useState(text.length);
+  // The number the page opened with is there at once; a place it grows by later, again or for the first time, flips in from nothing.
+  const [seen, setSeen] = useState({ length: text.length, opening: true });
+  if (seen.length !== text.length) setSeen({ length: text.length, opening: false });
   const signs = [...text];
   return (
     <b className="ol-flip">
       {signs.map((sign, i) => {
         const place = signs.length - i;
-        return <Place sign={sign} before={place > first ? '' : null} still={still} key={place} />;
+        return <Place sign={sign} before={seen.opening ? null : ''} still={still} key={place} />;
       })}
     </b>
   );
