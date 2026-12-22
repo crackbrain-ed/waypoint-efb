@@ -203,7 +203,14 @@ export function openLeg(s: Snapshot, lost: boolean): OpenLeg {
   /** In the climb the lever stands until it is up; one that can't be read says so. */
   const flapsUntilUp = () => (value('flaps').value === 0 ? [] : [flaps()]);
   const autopilot = () => {
-    const on = value('autopilot').value;
+    const { value: on, reason, at } = value('autopilot');
+    // A 0 was read, and nothing in this flight showed that the aircraft drives it: the reading is real, its meaning is not known.
+    if (on === null && reason === 'notDriven') {
+      return tile('autopilot', 'Autopilot', 'autopilot', null, {
+        source: 'MSFS', age: !at ? undefined : stale ? `Stale: last read ${formatTime(at)}` : formatAge(at, s.now), stale,
+        method: "The sim's autopilot switch reads 0. That can mean off, or that this aircraft doesn't report it.",
+      }, { plan: "Not seen on yet, so wayPoint can't tell." });
+    }
     return live('autopilot', 'Autopilot', 'autopilot', typeof on === 'boolean' ? [{ text: on ? 'On' : 'Off' }] : null, 'autopilot',
       "The sim's autopilot switch. Off is said only once it was on in this flight.", { words: true }, "This aircraft doesn't report its autopilot.");
   };

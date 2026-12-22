@@ -294,7 +294,7 @@ test('V8: the frames say flaps, autopilot and Mach as the page does', () => {
   const label = (v: Element) => v.querySelector('.wp-vital__label')!.textContent!;
   const said = (v: Element) => [v.querySelector('.wp-vital__value')!.textContent, v.querySelector('.wp-vital__plan')?.textContent ?? null, v.getAttribute('data-state')];
   const of = (root: Element, name: string) => [...root.querySelectorAll('.ol-values .wp-vital')].filter((v) => label(v) === name).map(said)[0];
-  const reading = (s: Snapshot, key: string, value: string | number | boolean | null) => { s.values[key] = { value, state: value === null ? 'unavailable' : 'ok', at: s.values.altitude.at, reason: value === null ? 'notDriven' : null }; };
+  const reading = (s: Snapshot, key: string, value: string | number | boolean | null, reason = 'notReported') => { s.values[key] = { value, state: value === null ? 'unavailable' : 'ok', at: s.values.altitude.at, reason: value === null ? reason : null }; };
   const cases: [string, PlanStage | 'vatsim-climb', Record<string, string | number | boolean | null>][] = [
     ['17 f10', 'plan-approach', { flaps: 3, flapName: '2', flapPositions: 5, autopilot: true }],
     ['17 f41', 'plan-approach', { flaps: 3, flapName: null, flapPositions: 5, autopilot: null }],
@@ -308,6 +308,12 @@ test('V8: the frames say flaps, autopilot and Mach as the page does', () => {
     for (const tile of ['Flaps', 'Autopilot']) assert.deepEqual(of(page.app, tile), of(frame(id), tile), `${id} ${tile}`);
     page.unmount();
   }
+  // Flown by hand so far: a 0 nobody proved, in the climb.
+  const s = load('plan-climb');
+  reading(s, 'autopilot', null, 'notDriven');
+  const page = render(s);
+  assert.deepEqual(of(page.app, 'Autopilot'), of(frame('17 f45'), 'Autopilot'));
+  page.unmount();
   assert.ok(frame('17 f7').querySelector('.ol-instr')!.textContent!.includes('M .78'));
   assert.doesNotMatch(frame('17 f42').querySelector('.ol-instr')!.textContent!, /M \./);
 });

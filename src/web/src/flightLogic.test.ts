@@ -271,10 +271,19 @@ test('V8.1: a count of positions that is missing or too small is left out, and a
 
 test('V8, risk 1: an autopilot the aircraft has not shown is "not reported", never "Off"', () => {
   for (const name of ['vatsim-climb', 'vatsim-cruise', 'vatsim-descent', 'vatsim-approach'] as Name[]) {
-    for (const reason of ['notDriven', 'notReported']) {
-      const none = tile(reads(name, { autopilot: null }, reason), 'autopilot')!;
-      assert.deepEqual([none.value, none.state, none.flag, none.plan], [null, 'unknown', 'Not known', "This aircraft doesn't report its autopilot."], `${name} ${reason}`);
-    }
+    // No reading at all, and a 0 nobody proved: two different things, neither of them "Off".
+    const none = tile(reads(name, { autopilot: null }, 'notReported'), 'autopilot')!;
+    assert.deepEqual([none.value, none.state, none.flag, none.plan], [null, 'unknown', 'Not known', "This aircraft doesn't report its autopilot."], name);
+    assert.deepEqual([none.measure.source, none.measure.age], ['None', 'no reading'], name);
+    const unseen = reads(name, { autopilot: null }, 'notDriven');
+    const zero = tile(unseen, 'autopilot')!;
+    assert.deepEqual([zero.value, zero.state, zero.flag, zero.plan], [null, 'unknown', 'Not known', "Not seen on yet, so wayPoint can't tell."], name);
+    assert.deepEqual([zero.measure.source, zero.measure.age, zero.measure.stale], ['MSFS', tile(unseen, 'altitude')!.measure.age, false], name);
+    assert.match(zero.measure.method, /reads 0\. That can mean off, or that this aircraft doesn't report it\./);
+    const old = tile(unseen, 'autopilot', true)!;
+    assert.deepEqual([old.value, old.flag, old.measure.stale], [null, 'Not known', true], name);
+    assert.match(old.measure.age!, /^Stale: last read/, name);
+    for (const t of [none, zero, old]) assert.doesNotMatch(JSON.stringify([t.value, t.flag, t.plan]), /Off/, name);
     assert.equal(shown(reads(name, { autopilot: true }), 'autopilot'), 'On', name);
     assert.equal(shown(reads(name, { autopilot: false }), 'autopilot'), 'Off', name);
     // Only what the core gives as on or off is a word: a bare 0 is not.

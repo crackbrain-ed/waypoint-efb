@@ -311,6 +311,10 @@ export interface Loading {
   paxPlanned: number | null;
   fuelPlanKg: number | null;
   any2Gsx: { answering: boolean; phase: string | null } | null;
+  /** The sim's fuel, only once a GSX refuel proved it rising; null: can't tell. */
+  fuelNowKg: number | null;
+  /** GSX's cargo, 1 to 100 while boarding runs, 100 once done; null: can't tell. */
+  cargoPercent: number | null;
 }
 
 export interface UpcomingFix { ident: string; distanceNm: number; minutes: number | null; altitudeFt: number | null }
