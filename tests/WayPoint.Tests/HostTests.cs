@@ -85,7 +85,7 @@ internal sealed class Host : IAsyncDisposable
         _looks =
         [
             ((WayPoint.Core.Plans.PlanWindow)services.HandOver).LookAsync, ((WayPoint.Core.Network.FilingWindow)services.Filing).LookAsync,
-            services.Lists!.LookAsync, services.Booking!.LookAsync, services.Jumpseat!.LookAsync, services.AirlineEvents!.LookAsync,
+            services.Lists!.LookAsync, ((WayPoint.Core.Booking.BookingWindow)services.Booking!).LookAsync, services.Jumpseat!.LookAsync, services.AirlineEvents!.LookAsync,
             .. Enum.GetValues<WayPoint.Core.Pages.SessionSite>().Select(site => (Func<Task>)(() => services.Sessions!.LookAsync(site))),
         ];
         FakeBooking = services.FakeBooking!;
