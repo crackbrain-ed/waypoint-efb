@@ -16,7 +16,7 @@ public sealed record PluginLimits
 
 /// <summary>What the guard counted of one contract of one plugin since wayPoint started.</summary>
 /// <param name="Calls">Calls that reached the plugin.</param>
-/// <param name="Failures">Calls that threw, answered nothing or were given up, and those not made while an earlier one still ran.</param>
+/// <param name="Failures">Calls that threw, answered nothing or were given up, and one more for each further limit a call stayed out while the plugin was asked again.</param>
 /// <param name="Longest">The longest one took, or was waited for.</param>
 public sealed record GuardCount(long Calls, long Failures, TimeSpan Longest, bool Off);
 
@@ -32,8 +32,12 @@ internal sealed class PluginGuard(PluginEntry plugin, string contract, PluginLim
     {
         /// <summary>Nobody waits for it: it had its time.</summary>
         public bool GivenUp;
-        /// <summary>The core changed its mind, and it still has the time it was given: running on until then is no failure.</summary>
-        public (long Began, TimeSpan Limit)? Cancelled;
+        /// <summary>
+        /// From when its next limit runs: its latest failure, or its beginning when the core changed its mind and it still has the
+        /// time it was given. Once that is over it is a failure, one for each limit however many callers find it still out. Null on the
+        /// sim loop: a sample is many of those limits after the one before, so each that finds it out counts.
+        /// </summary>
+        public (long From, TimeSpan Limit)? Next;
     }
 
     private sealed class Reply<T> where T : notnull
@@ -137,12 +141,12 @@ internal sealed class PluginGuard(PluginEntry plugin, string contract, PluginLim
         catch (TimeoutException)
         {
             Stop(stop);
-            return GivenUp<T>(running, clock.GetElapsedTime(began));
+            return GivenUp<T>(running, clock.GetElapsedTime(began), (clock.GetTimestamp(), limit));
         }
         catch (OperationCanceledException)
         {
             Stop(stop);
-            lock (_gate) (_calls, running.Cancelled) = (_calls + 1, (began, limit));
+            lock (_gate) (_calls, running.Next) = (_calls + 1, (began, limit));
             throw;
         }
     }
@@ -166,16 +170,22 @@ internal sealed class PluginGuard(PluginEntry plugin, string contract, PluginLim
         lock (_gate)
         {
             if (_off) return Answer.CantTell<T>(plugin.StoppedWords);
-            if (!_running.Any(r => r.GivenUp || (r.Cancelled is { } had && clock.GetElapsedTime(had.Began) >= had.Limit)))
+            var over = _running.Where(r => r.Next is { } next ? clock.GetElapsedTime(next.From) >= next.Limit : r.GivenUp).ToList();
+            foreach (var late in over) (late.GivenUp, late.Next) = (true, late.Next is { } next ? (clock.GetTimestamp(), next.Limit) : null);
+            if (over.Count == 0)
             {
+                if (_running.Any(r => r.GivenUp)) return LateAnswer<T>();
                 // The core asked too much at once: that is not the plugin's failure.
                 if (_running.Count >= _limits.AtOnce) return Answer.CantTell<T>($"{plugin.Name} is busy.");
                 _running.Add(running);
                 return null;
             }
         }
-        return Fail<T>("still busy", $"{plugin.Name} did not answer in time.", new(NoAnswerReason.Timeout));
+        Failed("still busy");
+        return LateAnswer<T>();
     }
+
+    private Answer<T> LateAnswer<T>() where T : notnull => Answer.Missed<T>($"{plugin.Name} did not answer in time.", new(NoAnswerReason.Timeout));
 
     private void Back(Running running)
     {
@@ -190,22 +200,25 @@ internal sealed class PluginGuard(PluginEntry plugin, string contract, PluginLim
             if (took > _longest) _longest = took;
             if (reply.Said is not null) _inARow = 0;
         }
-        return reply.Said ?? Fail<T>(reply.Threw ?? "no answer", $"{plugin.Name} could not answer.");
+        if (reply.Said is { } said) return said;
+        Failed(reply.Threw ?? "no answer");
+        return Answer.CantTell<T>($"{plugin.Name} could not answer.");
     }
 
-    private Answer<T> GivenUp<T>(Running running, TimeSpan took) where T : notnull
+    private Answer<T> GivenUp<T>(Running running, TimeSpan took, (long From, TimeSpan Limit)? next = null) where T : notnull
     {
         lock (_gate)
         {
             _calls++;
             if (took > _longest) _longest = took;
-            running.GivenUp = true;
+            (running.GivenUp, running.Next) = (true, next);
         }
-        return Fail<T>("no answer in time", $"{plugin.Name} did not answer in time.", new(NoAnswerReason.Timeout));
+        Failed("no answer in time");
+        return LateAnswer<T>();
     }
 
     /// <param name="kind">For the log: an exception's type, never its text, which may hold a path or a key.</param>
-    private Answer<T> Fail<T>(string kind, string reason, OutsideMiss? miss = null) where T : notnull
+    private void Failed(string kind)
     {
         string? line = null;
         lock (_gate)
@@ -219,6 +232,5 @@ internal sealed class PluginGuard(PluginEntry plugin, string contract, PluginLim
             _logged = kind;
         }
         if (line is not null) log(line);
-        return miss is null ? Answer.CantTell<T>(reason) : Answer.Missed<T>(reason, miss);
     }
 }
