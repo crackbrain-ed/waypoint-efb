@@ -38,6 +38,9 @@ public sealed record Services(
     /// <summary>The plugins this wayPoint was built with, the same on every source.</summary>
     public required PluginRegistry Plugins { get; init; }
 
+    /// <summary>The pilot's own aircraft profiles, from the folder in the data folder.</summary>
+    public required OwnProfiles Own { get; init; }
+
     /// <summary>Flightradar24, official API only: the fixture fake on a fake run, the real client only on a real sim.</summary>
     public required IFr24Source Fr24 { get; init; }
 
@@ -203,6 +206,7 @@ public sealed record Services(
                 s => sessions.Seen(SessionSite.Vamsys, s));
             var booking = new BookingWindow(host, clock, BookingPages, log, sim.Clock.GetUtcNow,
                 s => sessions.Seen(SessionSite.Vamsys, s));
+            var builtIn = PluginRegistry.Start(WayPoint.Plugins.BuiltIn.All, log);
             return new(sim,
                 new FixtureSimBriefSource(Path.Combine(folder, "simbrief"), () => opener.LastStaticId, airline: () => opener.LastWasAirline,
                     unmade: () => window.Making is { } id && opener.LastMadeStaticId != id, booked: () => opener.Booking,
@@ -218,7 +222,7 @@ public sealed record Services(
             {
                 Profiles = new(new FixtureProfileSource(Path.Combine(folder, "simbrief", "airframes.json")), o.DataFolder, TimeProvider.System, log),
                 Airframes = new(o.DataFolder, log), AirlineAirport = new(o.DataFolder, log), JumpseatPress = new(o.DataFolder, log),
-                Plugins = PluginRegistry.Start(WayPoint.Plugins.BuiltIn.All, log),
+                Plugins = builtIn, Own = new(o.DataFolder, builtIn),
                 Fr24 = new FixtureFr24Source(Path.Combine(folder, "fr24")), AdsbLol = new FixtureAdsbLolSource(Path.Combine(folder, "adsblol")),
                 Jumpseat = new(host, clock, BookingPages, log, s => sessions.Seen(SessionSite.Vamsys, s)),
                 AirlineEvents = new WayPoint.Core.Events.AirlineEventsWindow(host, clock, BookingPages, log, sim.Clock.GetUtcNow, s => sessions.Seen(SessionSite.Vamsys, s)),
@@ -246,8 +250,9 @@ public sealed record Services(
         var starter = new WindowsToolStarter(o.Sim, Tools.ProcessName, detector.Executable, new WindowsSimStart(o.Sim));
         var sources = new WindowsAppSources(o.Sim);
         var plugins = PluginRegistry.Start(WayPoint.Plugins.BuiltIn.All, log);
+        var own = new OwnProfiles(o.DataFolder, plugins);
         return new(
-            new SimLinkSource(new SimConnectLinkFactory(), new(plugins.Variables), TimeProvider.System, new SimLinkTiming(), log),
+            new SimLinkSource(new SimConnectLinkFactory(), () => new([.. plugins.Variables, .. own.Variables]), TimeProvider.System, new SimLinkTiming(), log),
             new SimBriefHttpSource(http, version), new HttpAny2GsxStatus(http),
             detector, processes, shell, settings,
             network, new AskConnector(),
@@ -263,7 +268,7 @@ public sealed record Services(
         {
             Profiles = new(new HttpProfileSource(calls.Client(), version, log), o.DataFolder, TimeProvider.System, log, calls),
             Airframes = new(o.DataFolder, log), AirlineAirport = new(o.DataFolder, log), JumpseatPress = new(o.DataFolder, log),
-            Plugins = plugins,
+            Plugins = plugins, Own = own,
             Fr24 = new HttpFr24Source(calls.Client(), version, log: log),
             AdsbLol = new HttpAdsbLolSource(calls.Client(), version, log: log),
             History = network,

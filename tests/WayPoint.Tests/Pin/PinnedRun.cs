@@ -133,6 +133,7 @@ internal sealed class PinnedRun : IAsyncDisposable
         {
             Events = new(new(services.NetworkEvents!, Clock, null), vatsim, services.Places, _worker, Clock.GetUtcNow, Clock, Note, calls),
             Airports = airports, Backups = _backups, Updates = (_updater, () => { }), Report = new("0.0.0", true, new([], false), () => ""), Plugins = services.Plugins,
+            Own = new(services.Own, services.Plugins, setup, _worker, _ => { }, Note),
             Reset = new(new FolderReset(DataFolder), new NoPlace(), () => _hub.Latest.Flight is not null, () => { }, Note),
         });
     }

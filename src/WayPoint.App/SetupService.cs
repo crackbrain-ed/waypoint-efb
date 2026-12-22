@@ -295,8 +295,13 @@ public sealed class SetupService
     /// <summary>The core's own write is made from the current settings, so no version is asked of it.</summary>
     private Task<SetupResult> FromCore(Func<SetupSettings, SetupSettings> change) => Write(change, _ => true);
 
+    /// <summary>The list of the pilot's own aircraft profiles that are on. No setup view shows it, so a page that holds one is not out of date by it.</summary>
+    internal Task<SetupResult> OwnProfilesAsync(Func<IReadOnlyList<OwnProfileOn>, IEnumerable<OwnProfileOn>> change) =>
+        Write(s => s with { OwnProfiles = change(s.OwnProfiles ?? []).ToList() is { Count: > 0 } on ? on : null }, _ => true, unseen: true);
+
     /// <param name="save">How the store keeps them; as ever without one.</param>
-    private async Task<SetupResult> Write(Func<SetupSettings, SetupSettings> change, Func<string, bool> allowed, Func<SetupSettings, bool>? save = null)
+    /// <param name="unseen">No page shows what is changed: the version stays.</param>
+    private async Task<SetupResult> Write(Func<SetupSettings, SetupSettings> change, Func<string, bool> allowed, Func<SetupSettings, bool>? save = null, bool unseen = false)
     {
         await _writing.WaitAsync();
         var refused = false;
@@ -310,7 +315,7 @@ public sealed class SetupService
             // One that is only no longer found has no tick in the new list, and was not taken away.
             var taken = Tools.Programs.Where(t => _held.Settings.Tools.GetValueOrDefault(Tools.Id(t)) && next.Tools.TryGetValue(Tools.Id(t), out var on) && !on).ToList();
             if (taken.Count > 0) TicksTaken(taken);
-            _held = Fresh(next);
+            _held = unseen ? _held with { Settings = next } : Fresh(next);
         }
         finally
         {

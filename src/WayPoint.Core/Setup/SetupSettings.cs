@@ -23,6 +23,9 @@ public sealed record SimBriefIdentity(SimBriefIdKind Kind, string Value)
 /// <summary>The latest plan seen there when the identifier was saved.</summary>
 public sealed record PlanProof(string From, string To, DateTimeOffset MadeAt);
 
+/// <summary>An aircraft profile of the pilot's that is switched on: the file's name in its folder, and what it held then.</summary>
+public sealed record OwnProfileOn(string File, string Sha256);
+
 public sealed record SetupSettings(
     bool Stored, bool FinishedLater, IReadOnlyList<string> Scenarios, IReadOnlyDictionary<string, bool> Tools,
     SimBriefIdentity? SimBrief, bool SimBriefSkipped, PlanProof? Proof, string? LastScenario, DateTimeOffset? LastScenarioAt,
@@ -38,7 +41,8 @@ public sealed record SetupSettings(
     IReadOnlyList<string>? StartOrder = null,
     bool SimBriefInBrowser = false,
     bool KeepAwake = true, bool ChartsButton = true, bool BriefFigures = false,
-    bool BackUp = true)
+    bool BackUp = true,
+    [property: System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)] IReadOnlyList<OwnProfileOn>? OwnProfiles = null)
 {
     /// <summary>SimBrief's page opens in wayPoint's own window, unless the pilot chose their browser.</summary>
     [System.Text.Json.Serialization.JsonIgnore]

@@ -16,6 +16,8 @@ public enum PluginState
     NotSetUp,
     SignInNeeded,
     Failed,
+    /// <summary>A file of the pilot's that did not pass its checks.</summary>
+    NotUsed,
 }
 
 /// <summary>A declared setting with its value. What its kind has no use for is left out.</summary>
@@ -43,12 +45,20 @@ public sealed record CatalogueRoute(string Route,
     [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] ImmutableDictionary<string, string>? With);
 
 /// <summary>One plugin as the page gets it. All of it is text the page draws as text.</summary>
-/// <param name="Reason">Why it failed, in plain words; null while it has not.</param>
+/// <param name="Reason">Why it failed or is not used, in plain words; else null.</param>
 public sealed record CataloguePlugin(string Id, string Name, PluginGroup? Group, string? Icon, string? Tint, string? Benefit, PluginState State, string? Reason)
 {
     /// <summary>Whether the pilot uses this program; left out where there is no such tick.</summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public bool? Ticked { get; init; }
+
+    /// <summary>True for a file of the pilot's own; left out for all that is built in.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public bool? Yours { get; init; }
+
+    /// <summary>What switches it on and off, where the page that asked may do that; else left out.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public CatalogueRoute? Use { get; init; }
 
     /// <summary>Left out when it has none.</summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
@@ -60,8 +70,29 @@ public sealed record PluginCatalogue(IReadOnlyList<CataloguePlugin> Plugins)
 {
     /// <param name="facts">Null where nothing is known but the plugins: then there are no settings.</param>
     /// <param name="mayUse">Whether the page that asked may use this route. Without it nothing may be changed.</param>
-    public static PluginCatalogue Of(PluginRegistry registry, IPluginFacts? facts = null, Func<string, bool>? mayUse = null) =>
-        new(registry.All.Select(p => One(p, facts, mayUse ?? (_ => false))).ToList());
+    /// <param name="own">The pilot's own aircraft profiles, each with whether it is in use.</param>
+    public static PluginCatalogue Of(PluginRegistry registry, IPluginFacts? facts = null, Func<string, bool>? mayUse = null, IEnumerable<(OwnProfile File, bool On)>? own = null) =>
+        new([.. registry.All.Select(p => One(p, facts, mayUse ?? (_ => false))), .. (own ?? []).Select(o => Yours(o.File, o.On, mayUse?.Invoke(SettingsRoute) == true))]);
+
+    /// <summary>The one route for what a plugin can have set and has no route of its own for.</summary>
+    public const string SettingsRoute = "/api/plugins/{id}/settings";
+
+    /// <summary>The key of the switch that says whether a plugin is used.</summary>
+    public const string UseKey = "use";
+
+    private static CataloguePlugin Yours(OwnProfile file, bool on, bool maySwitch)
+    {
+        if (file.Profile is not { } profile)
+            return new(file.Id, file.Name, PluginGroup.Aircraft, "plane", "slate", null, PluginState.NotUsed, $"{char.ToUpperInvariant(file.Refused![0])}{file.Refused[1..]}.") { Yours = true };
+        var shown = AircraftCheck.ManifestOf(profile);
+        var says = shown.Settings.Select(s => new CatalogueSetting(s.Key, s.Kind, s.Label, null, null, null, null, null, null, null, s.Words, null, null, null, null)).ToList();
+        return new(shown.Id, shown.Name, PluginGroup.Aircraft, shown.Icon, shown.Tint, shown.Benefit, on ? PluginState.On : PluginState.Off, null)
+        {
+            Yours = true, Settings = says.Count > 0 ? says : null,
+            // The file as it was shown goes along: what is switched on is what the pilot saw.
+            Use = maySwitch ? new(SettingsRoute.Replace("{id}", shown.Id), "value", ImmutableDictionary<string, string>.Empty.Add("key", UseKey).Add("version", profile.Own!)) : null,
+        };
+    }
 
     private static CataloguePlugin One(PluginEntry plugin, IPluginFacts? facts, Func<string, bool> mayUse)
     {

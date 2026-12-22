@@ -70,7 +70,7 @@ public sealed class FolderReset(string folder) : IDataReset
         ];
         return kind == ResetKind.Settings
             ? new(kind, settings, book, untouched)
-            : new(kind, [.. settings, .. book], [], untouched);
+            : new(kind, [.. settings, .. book, "The aircraft profiles you added"], [], untouched);
     }
 
     public ResetKind? Pending

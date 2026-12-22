@@ -114,6 +114,7 @@ internal sealed class Host : IAsyncDisposable
             Report = new("1.0.8", true, before, () => log.Tail()),
             Backups = Backups,
             Plugins = plugins ?? services.Plugins,
+            Own = new(services.Own, plugins ?? services.Plugins, setup, _worker, FoldersOpened.Enqueue, Note),
         };
         parts = parted?.Invoke(parts) ?? parts;
         _web = WebServer.Build(options, parts);

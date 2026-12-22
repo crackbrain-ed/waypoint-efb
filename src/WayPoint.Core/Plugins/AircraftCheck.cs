@@ -16,8 +16,9 @@ public static class AircraftCheck
 
     private const string NotWritten = "it is not written as a profile is";
 
+    /// <param name="own">It is the pilot's own file, which may hold less than one built in.</param>
     /// <returns>The profile, or why it is refused in words that hold nothing of it.</returns>
-    public static (AircraftProfile? Profile, string? Refused) Read(ReadOnlySpan<byte> file)
+    public static (AircraftProfile? Profile, string? Refused) Read(ReadOnlySpan<byte> file, bool own = false)
     {
         if (file.Length > LargestFile) return (null, "it is too large");
         if (file.StartsWith("\uFEFF"u8)) file = file[3..];
@@ -30,7 +31,22 @@ public static class AircraftCheck
             catch (JsonException) { return (null, NotWritten); }
             return (null, "it has a field wayPoint doesn't know");
         }
+        if (own && Reserved(file) is { } field) return (null, $"it has {field}, which only wayPoint's own profiles may have");
         return Refuse(profile) is { } why ? (null, why) : (profile, null);
+    }
+
+    /// <summary>A field that reaches past the pilot's one aircraft, or is for wayPoint's own notes: refused also where it says nothing.</summary>
+    private static string? Reserved(ReadOnlySpan<byte> file)
+    {
+        using var read = JsonDocument.Parse(file.ToArray());
+        var profile = read.RootElement;
+        static bool Has(JsonElement at, string field) => at.ValueKind == JsonValueKind.Object && at.TryGetProperty(field, out _);
+        return Has(profile, "match") && Has(profile.GetProperty("match"), "atcModelEquals") ? "atcModelEquals"
+            : Has(profile, "notDriven") ? "notDriven"
+            : Has(profile, "noteChanges") ? "noteChanges"
+            : Has(profile, "readings") && profile.GetProperty("readings") is { ValueKind: JsonValueKind.Object } readings
+                && readings.EnumerateObject().Any(r => Has(r.Value, "onEveryAircraft")) ? "onEveryAircraft"
+            : null;
     }
 
     /// <summary>Null when it is in order.</summary>
@@ -68,10 +84,14 @@ public static class AircraftCheck
     public static PluginManifest ManifestOf(AircraftProfile p)
     {
         List<string> reads = [.. p.FlapNames.IsEmpty ? [] : (string[])["flap names"], .. AircraftReading.Known.Where(p.Readings.ContainsKey).Select(r => Words[r])];
+        List<PluginSetting> says = reads.Count == 0 ? [] : [new("reads", SettingKind.Info, "Reads") { Words = $"{string.Join("; ", reads)}." }];
+        // The sim is told what to read when it connects, and not again.
+        if (p is { Own: not null, Variables.IsEmpty: false })
+            says.Add(new("counts", SettingKind.Info, "Once switched on") { Words = p.FlapNames.IsEmpty ? "it counts from the next start of the sim." : "the flap names count at once, the rest from the next start of the sim." });
         return new(p.Id, p.Name, PluginKind.Aircraft, "1.0.13", p.Contract, "plane", "slate", $"Types: {string.Join(", ", p.Match.IcaoTypes)}")
         {
             Variables = p.Variables, Profile = p,
-            Settings = reads.Count == 0 ? [] : [new("reads", SettingKind.Info, "Reads") { Words = $"{string.Join("; ", reads)}." }],
+            Settings = [.. says],
         };
     }
 }

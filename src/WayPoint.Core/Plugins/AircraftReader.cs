@@ -45,7 +45,7 @@ public sealed class AircraftReader(Action<string>? log)
     {
         if (_last is { } last && last.Model == model && last.Title == title) return last;
         var facts = _profiles.Facts(model, title);
-        var others = _profiles.All.Except(facts.Matched.Select(m => m.Profile)).SelectMany(p => p.Variables.Select(v => DeclaredVariable.KeyOf(p.Id, v.Key))).ToHashSet();
+        var others = _profiles.All.Except(facts.Matched.Select(m => m.Profile)).SelectMany(p => p.Variables.Select(v => p.KeyOf(v.Key))).ToHashSet();
         var says = facts.Matched.IsEmpty ? "" : $"Aircraft profiles: {string.Join(", ", facts.Matched.Select(m => $"{m.Profile.Id} (by type{(m.ByTitle ? " and title" : " only")})"))}."
             + (facts.Tied.IsEmpty ? "" : $" Not used, as two match equally: {string.Join(", ", facts.Tied)}.");
         return _last = new(model, title, facts, others, says);
@@ -91,7 +91,7 @@ public sealed class AircraftReader(Action<string>? log)
         // While the profile matches, this is one of the few texts it matches by: a type as the core reads it, or a whole text of the profile's own, short and in one line.
         Changed("ATC MODEL", $"\"{sample.AtcModel?.Trim()}\"");
         foreach (var variable in profile.Variables)
-            if (sample.Declared.TryGetValue(DeclaredVariable.KeyOf(profile.Id, variable.Key), out var value)) Changed(variable.Name, value.ToString(CultureInfo.InvariantCulture));
+            if (sample.Declared.TryGetValue(profile.KeyOf(variable.Key), out var value)) Changed(variable.Name, value.ToString(CultureInfo.InvariantCulture));
         if (sample.FlapsIndex is { } flaps) Changed(SimVariables.Get(SimField.FlapsIndex).Name, flaps.ToString(CultureInfo.InvariantCulture));
 
         void Changed(string name, string value)
