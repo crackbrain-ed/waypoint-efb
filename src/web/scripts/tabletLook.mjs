@@ -1,6 +1,6 @@
 // Does the tablet's version look like today's? Edge draws both at the same size and every box is held against its twin.
 // Edge knows gaps in flex boxes, the tablet's browser does not: they are taken from Edge here, so that the helper's margins
-// (tablet/helper.js) are what is seen. The rest of what that browser lacks is not tried: it is a stand-in.
+// (tablet/helper.js) are what is seen. Today's page gets the tablet's typeface here, so that the widths of the words are the same. The rest of what that browser lacks is not tried: it is a stand-in.
 //
 //   npm run test:tablet-look                         the stages of the example flight and the main places, at three sizes
 //   npm run test:tablet-look -- --only stage-cruise  these places (the names of scripts/views.mjs)
@@ -20,8 +20,14 @@ const sizes = (opt('sizes') ?? '1392x814,700x450,1824x1090').split(',').map((s) 
 const pictures = opt('pictures');
 const NAMED = '.wp-nav-rail, .wp-flight-header, .wp-app__main, .wp-app__bar, .wp-app__side, .wp-action-bar, .wp-ask, .wp-card, .wp-list-row, .wp-button, h1, h2, h3, .ol-open, .ol-band, .ol-rest > *, .ol-instr, .fx-pass, .fx-card';
 const FAR = 2;
-// Today's page with the tablet's density.
-const touch = `new MutationObserver((_, all) => { if (document.documentElement) { document.documentElement.setAttribute('data-density', 'touch'); all.disconnect(); } }).observe(document, { childList: true });`;
+// Today's page with the tablet's density and its typeface.
+const touch = (faces) => `new MutationObserver((_, all) => {
+  if (!document.documentElement) return;
+  document.documentElement.setAttribute('data-density', 'touch');
+  document.documentElement.appendChild(document.createElement('style')).textContent = ${JSON.stringify(faces)};
+  all.disconnect();
+}).observe(document, { childList: true });`;
+const loaded = `document.fonts.ready.then(() => [...document.fonts].filter((f) => f.status === 'loaded').map((f) => \`\${f.family.replaceAll('"', '')} \${f.weight}\`).sort().join(', '))`;
 
 // Every element with its box, in the order of the page. What stands in a drawing goes with the drawing.
 const boxes = `(() => {
@@ -60,8 +66,9 @@ async function drawn(address, reach) {
   await page.until(`!!document.querySelector('main h1')`, 'the page');
   await sleep(200);
   await reach(page);
+  const fonts = await page.evaluate(loaded);
   await sleep(500);
-  return { list: await page.evaluate(boxes), words: await page.evaluate(`document.querySelector('#root').innerText`), picture: pictures && await page.shot() };
+  return { fonts, list: await page.evaluate(boxes), words: await page.evaluate(`document.querySelector('#root').innerText`), picture: pictures && await page.shot() };
 }
 /** Two pictures in one, today's on the left. */
 async function sideBySide(name, today, tablet, [width, height]) {
@@ -83,6 +90,14 @@ try {
   await page.size(1392, 814, false);
   for (const check of [kinds, behaviour]) for await (const [ok, name, problems] of check(page)) say(ok, name, problems);
 
+  const tablet = `${program.url}tablet/`;
+  const style = await fetch(tablet).then((r) => r.text()).then((html) => fetch(new URL(/href="([^"]*\.css)"/.exec(html)[1], tablet))).then((r) => r.text());
+  const faces = style.match(/@font-face \{[^}]*\}/g).join('');
+  for (const [, url] of faces.matchAll(/url\("([^"]*)"\)/g)) {
+    const type = (await fetch(new URL(url, tablet), { method: 'HEAD' })).headers.get('content-type');
+    say(/font/.test(type), `${url} is served as ${type}`);
+  }
+
   for (const [width, height] of sizes) {
     await page.size(width, height, false);
     for (const [name, reach] of chosen(only)) {
@@ -92,13 +107,14 @@ try {
         // The example flight goes on: when it moved between the two, both are drawn again.
         let today, there;
         for (let turn = 0; turn < 4 && (!turn || today.words !== there.words || same(today) !== same(there)); turn++) {
-          today = await as(touch, program.url);
-          there = await as(noFlexGap, `${program.url}tablet/`);
+          today = await as(touch(faces), program.url);
+          there = await as(noFlexGap, tablet);
         }
         const time = await page.evaluate(timed);
         if (time.pass > slowest.pass) slowest = { ...time, label };
         if (time.longest > first.longest) first = { ...time, label };
         const problems = [], other = there.list.findIndex((b, i) => b[0] !== today.list[i]?.[0]);
+        for (const [which, { fonts }] of [['today\'s', today], ['the tablet\'s', there]]) if (!/Geist 400.*Geist Mono/.test(fonts)) problems.push(`the typeface of ${which}: ${fonts || 'none'}`);
         if (other >= 0 || there.list.length !== today.list.length) problems.push(`another page: ${there.list[other]?.[0]} for ${today.list[other]?.[0]}`);
         else {
           today.list.forEach(([what, box, isNamed], i) => {

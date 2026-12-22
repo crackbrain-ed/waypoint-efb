@@ -5,6 +5,14 @@
  * declaration replaces the page's one of the same property; "gone" takes it away. A rule that replaces nothing fails the build.
  */
 
+/* The page's typeface: that browser has none of the PC's fonts. The build puts the files beside the styles. */
+@font-face { font-family: "Geist"; font-weight: 400; src: url("../../../design-system/fonts/Geist-Regular.woff2") format("woff2"), url("../../../design-system/fonts/Geist-Regular.ttf") format("truetype"); }
+@font-face { font-family: "Geist"; font-weight: 500; src: url("../../../design-system/fonts/Geist-Medium.woff2") format("woff2"), url("../../../design-system/fonts/Geist-Medium.ttf") format("truetype"); }
+@font-face { font-family: "Geist"; font-weight: 600; src: url("../../../design-system/fonts/Geist-SemiBold.woff2") format("woff2"), url("../../../design-system/fonts/Geist-SemiBold.ttf") format("truetype"); }
+@font-face { font-family: "Geist Mono"; font-weight: 400; src: url("../../../design-system/fonts/GeistMono-Regular.woff2") format("woff2"), url("../../../design-system/fonts/GeistMono-Regular.ttf") format("truetype"); }
+@font-face { font-family: "Geist Mono"; font-weight: 500; src: url("../../../design-system/fonts/GeistMono-Medium.woff2") format("woff2"), url("../../../design-system/fonts/GeistMono-Medium.ttf") format("truetype"); }
+@font-face { font-family: "Geist Mono"; font-weight: 600; src: url("../../../design-system/fonts/GeistMono-SemiBold.woff2") format("woff2"), url("../../../design-system/fonts/GeistMono-SemiBold.ttf") format("truetype"); }
+
 /* Only lists scroll: without this the whole page slides away under the finger. */
 html, body { height: 100%; overflow: hidden; }
 body { position: fixed; top: 0; left: 0; width: 100%; }

@@ -93,7 +93,7 @@
 
   <ItemGroup>
     <WebSource Include="$(WebDir)**\*" Exclude="$(WebDir)node_modules\**;$(WebDir)dist\**" />
-    <WebSource Include="$(MSBuildThisFileDirectory)..\..\design-system\tokens.css;$(MSBuildThisFileDirectory)..\..\design-system\components.css;$(MSBuildThisFileDirectory)..\..\design-system\icons.js;$(MSBuildThisFileDirectory)..\..\design-system\skylines.js;$(MSBuildThisFileDirectory)..\..\design-system\wallpapers\**\*.svg;$(MSBuildThisFileDirectory)..\..\design-system\wallpapers\**\*.json" />
+    <WebSource Include="$(MSBuildThisFileDirectory)..\..\design-system\tokens.css;$(MSBuildThisFileDirectory)..\..\design-system\components.css;$(MSBuildThisFileDirectory)..\..\design-system\icons.js;$(MSBuildThisFileDirectory)..\..\design-system\skylines.js;$(MSBuildThisFileDirectory)..\..\design-system\wallpapers\**\*.svg;$(MSBuildThisFileDirectory)..\..\design-system\wallpapers\**\*.json;$(MSBuildThisFileDirectory)..\..\design-system\fonts\**" />
   </ItemGroup>
 
   <Target Name="BuildWeb" DependsOnTargets="NpmCi" BeforeTargets="BeforeBuild" Inputs="@(WebSource)" Outputs="$(WebDir)dist\index.html;$(WebDir)dist\tablet\index.html">

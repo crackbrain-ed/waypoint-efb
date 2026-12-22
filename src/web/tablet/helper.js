@@ -217,6 +217,8 @@
   // Letters of another width break the lines elsewhere.
   window.addEventListener('load', ask);
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(ask);
+  // A weight that a later screen is the first to use.
+  if (document.fonts && document.fonts.addEventListener) document.fonts.addEventListener('loadingdone', ask);
   if (page.fields) ['focusin', 'focusout', 'input', 'change'].forEach(function (type) { document.addEventListener(type, ask, true); });
 
   // A finger: it scrolls the list it drags, and what it lets go of is not pressed. The page itself stands still.
