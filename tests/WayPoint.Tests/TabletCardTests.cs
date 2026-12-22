@@ -50,9 +50,11 @@ public sealed class TabletCardTests : IDisposable
 
     private Task<Host> Start(string? pin = null) => Host.Start(new QuietSource(), folder: _data, pin: pin, parted: p => p with
     {
-        Tablet = _tablet = new(new(new TabletPackage(SimSourceKind.Real, Path.Combine(_sim.Path, "built"), () => p.Setup!.Settings.CommunityFolder,
+        Tablet = _tablet = new(new(new TabletPackage(SimSourceKind.Real, Path.Combine(_sim.Path, "built"), () => p.Setup!.CommunityFolder,
             () => Path.Combine(_sim.Path, "UserCfg.opt"), () => _running, _log.Add), () => _running, _picker), p.Setup!, _log.Add),
     });
+
+    private JsonSettingsStore Store => new(Path.Combine(_data.Path, "replay"), _ => { });
 
     private static string[] In(string folder) => Directory.GetFileSystemEntries(folder).Select(f => Path.GetFileName(f)!).Order().ToArray();
     private static readonly string[] Both = ["waypoint-efb-tablet", "waypoint-toolbar"];
@@ -94,6 +96,42 @@ public sealed class TabletCardTests : IDisposable
         }
     }
 
+    [Theory]
+    [InlineData("OTHER-PC")]
+    [InlineData(null)]
+    public async Task Settings_of_another_PC_write_nothing_and_name_no_folder(string? name)
+    {
+        var other = Path.Combine(_sim.Path, "other", "Community");
+        Directory.CreateDirectory(other);
+        Assert.True(Store.Save(SetupSettings.Empty with { Stored = true, SimTablet = true, CommunityFolder = other, SimTabletPc = name is null ? null : SetupService.PcMark(name) }));
+        await using var host = await Start();
+        Assert.True(host.Setup.Settings.SimTablet);
+        await _tablet.PollAsync();
+        Assert.Empty(In(_community));
+        Assert.Empty(In(other));
+        Assert.Equal(("off", false, false), await View(host));
+        // A press here is this PC's own, and goes where this PC's sim says.
+        Assert.Equal(("added", true, false), await Press(host, "add"));
+        Assert.Equal(Both, In(_community));
+        Assert.Empty(In(other));
+        Assert.Null(host.Setup.Settings.CommunityFolder);
+    }
+
+    [Fact]
+    public async Task A_press_made_here_while_MSFS_was_open_holds_over_a_restart()
+    {
+        _running = true;
+        await using (var host = await Start()) Assert.Equal(("adds", true, false), await Press(host, "add"));
+        Assert.Matches("^[0-9a-f]{16}$", Store.Load()!.SimTabletPc);
+        _running = false;
+        await using (var host = await Start())
+        {
+            await _tablet.PollAsync();
+            Assert.Equal(("added", true, false), await View(host));
+            Assert.Equal(Both, In(_community));
+        }
+    }
+
     [Fact]
     public async Task While_MSFS_runs_a_press_waits_and_is_done_once_it_is_closed()
     {
@@ -110,8 +148,15 @@ public sealed class TabletCardTests : IDisposable
         await _tablet.PollAsync();
         Assert.Equal(("added", true, false), await View(host));
 
+    }
+
+    [Fact]
+    public async Task An_update_and_a_Remove_wait_for_MSFS_too()
+    {
+        await using (var first = await Start()) await Press(first, "add");
         Build("1.1");
         _running = true;
+        await using var host = await Start();
         await _tablet.PollAsync();
         Assert.Equal(("updates", true, false), await View(host));
         Assert.Equal("1.0", Version());
@@ -119,7 +164,7 @@ public sealed class TabletCardTests : IDisposable
         Assert.Equal(("removes", false, false), await Press(host, "remove"));
         Assert.Equal(Both, In(_community));
         // It is kept over a restart.
-        Assert.False(new JsonSettingsStore(Path.Combine(_data.Path, "replay"), _ => { }).Load()!.SimTablet);
+        Assert.False(Store.Load()!.SimTablet);
         _running = false;
         await _tablet.PollAsync();
         Assert.Equal(("off", false, false), await View(host));
@@ -145,6 +190,47 @@ public sealed class TabletCardTests : IDisposable
         Assert.Equal("1.0", Version());
         Assert.Equal(("added", true, false), await Press(host, "add"));
         Assert.Equal("1.1", Version());
+    }
+
+    [Fact]
+    public async Task An_unexpected_failure_is_logged_once_and_what_is_in_place_is_not_looked_at_again()
+    {
+        var package = new Counted();
+        await using var host = await Host.Start(new QuietSource(), folder: _data, parted: p => p with
+        {
+            Tablet = _tablet = new(new(package, () => false, _picker), p.Setup!, _log.Add),
+        });
+        await _tablet.PollAsync();
+        Assert.Equal(0, package.Applied);
+        await host.Setup.SimTabletAsync(true);
+        for (var i = 0; i < 3; i++) await _tablet.PollAsync();
+        Assert.Equal(3, package.Applied);
+        Assert.Equal(["The app for the sim's tablet: InvalidOperationException"], _log);
+
+        package.Broken = false;
+        for (var i = 0; i < 3; i++) await _tablet.PollAsync();
+        Assert.Equal(4, package.Applied);
+        Assert.Equal(("added", true, false), await View(host));
+        // Taken away by hand: the card says so, and the loop leaves it at that.
+        package.There = false;
+        Assert.Equal(("off", true, false), await View(host));
+        await _tablet.PollAsync();
+        Assert.Equal(4, package.Applied);
+    }
+
+    private sealed class Counted : ITabletPackage
+    {
+        public bool Broken { get; set; } = true;
+        public bool There { get; set; }
+        public int Applied { get; private set; }
+        public TabletStatus Look() => new(There ? TabletState.Added : TabletState.Off);
+        public TabletStatus Apply(bool on)
+        {
+            Applied++;
+            if (Broken) throw new InvalidOperationException();
+            There = on;
+            return Look();
+        }
     }
 
     [Fact]
@@ -207,6 +293,43 @@ public sealed class TabletCardTests : IDisposable
     }
 
     [Fact]
+    public async Task A_Remove_without_the_folder_waits_until_it_is_there_again()
+    {
+        var gone = _community + "-gone";
+        await using (var host = await Start())
+        {
+            await Press(host, "add");
+            Directory.Move(_community, gone);
+            var view = await host.Ok("/api/tablet/remove");
+            Assert.Equal(("notFound", true), (Text(view, "state"), view.GetProperty("removing").GetBoolean()));
+            Assert.False(host.Setup.Settings.SimTablet);
+        }
+        await using (var host = await Start())
+        {
+            await _tablet.PollAsync();
+            Assert.True((await host.Http.GetFromJsonAsync<JsonElement>("/api/tablet")).GetProperty("removing").GetBoolean());
+            Directory.Move(gone, _community);
+            await _tablet.PollAsync();
+            Assert.Empty(In(_community));
+            Assert.Equal(("off", false, false), await View(host));
+            Assert.Null(host.Setup.Settings.SimTablet);
+        }
+    }
+
+    [Fact]
+    public async Task Choosing_the_folder_before_any_press_only_keeps_it()
+    {
+        Config(Path.Combine(_sim.Path, "gone"));
+        await using var host = await Start();
+        _picker.Answer = () => Task.FromResult<string?>(_community);
+        Assert.Equal(("off", false, false), await Press(host, "folder"));
+        await _tablet.PollAsync();
+        Assert.Equal(_community, host.Setup.Settings.CommunityFolder);
+        Assert.Null(host.Setup.Settings.SimTablet);
+        Assert.Empty(In(_community));
+    }
+
+    [Fact]
     public async Task Risk_1_no_web_page_and_no_other_device_adds_or_removes_it()
     {
         var pin = Pins.NewPin();
@@ -265,12 +388,20 @@ public sealed class TabletCardTests : IDisposable
     [Fact]
     public async Task Risk_3_in_an_example_run_a_press_writes_nothing()
     {
+        // Both stand in the folder this PC's settings name: the installer would find them there, and take them out.
+        await using (var real = await Start())
+        {
+            await Press(real, "add");
+            Assert.Equal(SetupResult.Ok, await real.Setup.CommunityFolderAsync(_community));
+        }
+        string[] Disk() => [.. new[] { _sim.Path, _data.Path }.SelectMany(at => Directory.GetFileSystemEntries(at, "*", SearchOption.AllDirectories)).Order()];
         await using var host = await Host.Start(new QuietSource(), folder: _data);
-        Assert.Equal(("off", false, false), await View(host));
-        var before = Directory.GetFiles(_data.Path, "*", SearchOption.AllDirectories).Order().ToList();
-        Assert.Equal(("added", true, false), await Press(host, "add"));
-        Assert.Equal(before, Directory.GetFiles(_data.Path, "*", SearchOption.AllDirectories).Order());
-        Assert.Equal(("off", false, false), await Press(host, "remove"));
-        Assert.Empty(In(_community));
+        Assert.Equal(_community, host.Setup.CommunityFolder);
+        var before = Disk();
+        var added = await Press(host, "add");
+        Assert.Equal(before, Disk());
+        var removed = await Press(host, "remove");
+        Assert.Equal(before, Disk());
+        Assert.Equal((("added", true, false), ("off", false, false)), (added, removed));
     }
 }

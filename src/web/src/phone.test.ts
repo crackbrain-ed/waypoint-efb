@@ -91,8 +91,8 @@ test('on shows the address, its QR code and Copy', async () => {
   page.click(page.button('Copy the address'));
   await tick();
   assert.equal(clipboard.text, 'http://192.168.0.20:9317/');
-  // The card below it asks wayPoint about the sim's tablet; the QR code asks nobody.
-  assert.deepEqual(fetched.filter(([address]) => address !== '/api/tablet'), []);
+  // The card below it asks wayPoint once how the sim's tablet stands; the QR code asks nobody.
+  assert.deepEqual(fetched, [['/api/tablet', undefined]]);
   globalThis.fetch = real;
   page.unmount();
 });

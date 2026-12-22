@@ -68,16 +68,17 @@ public sealed class WindowsCommunityPicker : ICommunityPicker
 /// fourth wait for MSFS to close.</param>
 /// <param name="Wanted">The pilot pressed Add and not Remove since.</param>
 /// <param name="Unsure">It waits because nothing says whether MSFS runs.</param>
+/// <param name="Removing">With notFound only: Remove was pressed, and is done once the folder is known again.</param>
 /// <param name="Reason">Windows' own words, with failed only.</param>
 /// <param name="Folder">The package folder's name, never a path; with foreign and someLeft only.</param>
-public sealed record TabletView(string State, bool Wanted, bool Unsure = false, string? Reason = null, string? Folder = null);
+public sealed record TabletView(string State, bool Wanted, bool Unsure = false, string? Reason = null, string? Folder = null, bool Removing = false);
 
 public enum TabletAnswer { Ok, NotSaved, Changed, DialogOpen, NoDialog, NotCommunity }
 
 /// <summary>
 /// The card "In the sim's tablet": the pilot's press, kept in the settings, and what follows from it. Nothing is written into
-/// Community before the first press. After it the package is looked at again and again: it goes in, is updated or goes out as
-/// soon as MSFS is closed.
+/// Community before the first press. After it the package goes in, is updated or goes out as soon as MSFS is closed; the look
+/// for that is taken every 5 seconds and ends when it is done.
 /// </summary>
 public sealed class TabletService(TabletParts parts, SetupService setup, Action<string> log) : IAsyncDisposable
 {
@@ -89,6 +90,11 @@ public sealed class TabletService(TabletParts parts, SetupService setup, Action<
     /// <summary>What the last press or look led to; null when only looking tells how it stands.</summary>
     private volatile TabletStatus? _status;
     private int _choosing;
+    /// <summary>All is in place, a Remove is done, or Windows refused: the loop looks no more. A newer package comes only with a newer
+    /// wayPoint, and so with its next start.</summary>
+    private bool _settled;
+    /// <summary>The unexpected failure the log has already.</summary>
+    private string? _fault;
 
     public void Start() => _loop = Task.Run(async () =>
     {
@@ -100,36 +106,49 @@ public sealed class TabletService(TabletParts parts, SetupService setup, Action<
         catch (OperationCanceledException) { }
     });
 
-    /// <summary>One look. After a failure it waits for the pilot's "Try again", or for the next start.</summary>
+    /// <summary>One look, until it has come to an end. From then on only a press or the next start looks again.</summary>
     internal async Task PollAsync()
     {
         await _turn.WaitAsync(_stop.Token);
-        try { if (_status?.State != TabletState.Failed) await Follow(); }
-        catch (Exception e) when (e is not OperationCanceledException) { log($"The app for the sim's tablet: {e.GetType().Name}"); }
+        try
+        {
+            if (!_settled) await Follow();
+            _fault = null;
+        }
+        catch (Exception e) when (e is not OperationCanceledException)
+        {
+            // Tried again every time, said once.
+            if (_fault != e.GetType().Name) log($"The app for the sim's tablet: {_fault = e.GetType().Name}");
+        }
         finally { _turn.Release(); }
     }
 
     /// <summary>In a turn: does what the pilot last pressed. A Remove that has come to its end is forgotten, so that a package put
-    /// there later is not taken out.</summary>
+    /// there later is not taken out. Without the folder it has not: the package may still be in it.</summary>
     private async Task Follow()
     {
-        if (setup.Settings.SimTablet is not { } on) return;
+        if (setup.SimTablet is not { } on) return;
+        // A failure on the way leaves it to the loop to try again.
+        _settled = false;
         var status = parts.Package.Apply(on);
-        var ended = !on && status.State is not (TabletState.Waits or TabletState.Failed);
+        var ended = !on && status.State is not (TabletState.Waits or TabletState.Failed or TabletState.NotFound);
+        _settled = ended || status.State is TabletState.Added or TabletState.Failed;
         if (ended) await setup.SimTabletAsync(null);
         _status = ended && status.State != TabletState.SomeLeft ? null : status;
     }
 
     public TabletView View()
     {
-        var (wish, status) = (setup.Settings.SimTablet, _status ?? parts.Package.Look());
+        // The loop no longer looks at what is in place: the card does.
+        var (wish, status) = (setup.SimTablet, _status is { State: not TabletState.Added } known ? known : parts.Package.Look());
         var state = status.State switch
         {
             TabletState.Waits when wish != true => "removes",
             TabletState.Waits => parts.Package.Look().State == TabletState.Added ? "updates" : "adds",
             var s => System.Text.Json.JsonNamingPolicy.CamelCase.ConvertName(s.ToString()),
         };
-        return new(state, wish == true, status.State == TabletState.Waits && parts.Running() is null, status.Reason, status.Folder);
+        return new(state, wish == true, status.State == TabletState.Waits && parts.Running() is null, status.Reason, status.Folder,
+            status.State == TabletState.NotFound && wish == false);
     }
 
     /// <summary>Add (true) or Remove (false), and "Try again" of either.</summary>

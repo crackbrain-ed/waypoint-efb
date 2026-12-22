@@ -17,7 +17,7 @@ function words(view: TabletView): string {
     case 'off': return 'Show wayPoint in the tablet inside MSFS 2024. wayPoint adds one small app to your Community folder. An icon in the sim\'s toolbar comes with it.';
     case 'adds': case 'updates': case 'removes': return waits(view, view.state);
     case 'added': return 'Added. MSFS shows it after its next start.';
-    case 'notFound': return "wayPoint can't find your Community folder.";
+    case 'notFound': return `wayPoint can't find your Community folder.${view.removing ? ' It removes the app once the folder is there.' : ''}`;
     case 'foreign': return `A folder named ${view.folder} is there and is not wayPoint's. wayPoint leaves it alone.`;
     case 'failed': return `Windows did not let wayPoint write there: ${(view.reason ?? '').replace(/\.$/, '')}.`;
     case 'someLeft': return "Removed. Some files in that folder are not wayPoint's. They were left.";

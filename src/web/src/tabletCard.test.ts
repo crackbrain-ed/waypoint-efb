@@ -43,6 +43,7 @@ test('each state has its words and its ways on', async () => {
     [view('added', { wanted: true }), 'Added. MSFS shows it after its next start.', ['Remove']],
     [view('added'), 'Added. MSFS shows it after its next start.', ['Remove']],
     [view('notFound'), "wayPoint can't find your Community folder.", ['Choose the folder']],
+    [view('notFound', { removing: true }), "wayPoint can't find your Community folder. It removes the app once the folder is there.", ['Choose the folder']],
     [view('foreign', { folder: 'waypoint-efb-tablet' }), "A folder named waypoint-efb-tablet is there and is not wayPoint's. wayPoint leaves it alone.", []],
     [view('foreign', { folder: 'waypoint-efb-tablet', wanted: true }), "A folder named waypoint-efb-tablet is there and is not wayPoint's. wayPoint leaves it alone.", ['Remove']],
     [view('failed', { wanted: true, reason: 'Access is denied.' }), 'Windows did not let wayPoint write there: Access is denied.', ['Try again', 'Remove']],
