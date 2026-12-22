@@ -566,7 +566,7 @@ export const views = [
   // No plan: every figure that is missing says why, in its own tile.
   ['flight-on-stand-no-plan', fed('on-stand.json', '.wp-vital__flag', (s) => ({ ...s, flight: { ...s.flight, figures: { ...s.flight.figures, offBlocksAt: null, takeOffAt: null, fuelUsedKg: null, touchdown: null } } }))],
 ];
-// Opened by a press that the tablet's version leaves to the PC.
-const PC_ONLY = ['flows-apps', 'settings-pin'];
+// Opened by a press that the tablet's version leaves to the PC, and the fields of a report, which is written on the PC.
+const PC_ONLY = ['flows-apps', 'settings-pin', 'report-problem-filled', 'report-problem-removed', 'report-problem-long', 'report-after', 'report-by-hand'];
 /** These places, or all; `tablet`: those its version has. */
 export const chosen = (only, tablet = false) => views.filter(([name]) => (!only || only.some((o) => name === o || name.startsWith(`${o}-`))) && !(tablet && PC_ONLY.includes(name)));

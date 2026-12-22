@@ -1,6 +1,7 @@
 import { Children, useContext, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { flightScreen, simAsk } from '../flightScreen.ts';
-import type { PlanPost } from '../answer.ts';
+import type { CoreError, PlanPost } from '../answer.ts';
+import { NOT_NOW } from '../onThePc.ts';
 import { askQueue, type AskItem } from '../asks.ts';
 import type { AskId, Interruption, PlanAsk, Snapshot } from '../state.ts';
 import { useCountdown, usePageBanners } from '../useClosing.ts';
@@ -201,7 +202,7 @@ export function FlightScreen({ snapshot, lost, answer, cancel, onDebrief, plan, 
     } catch (e) {
       const wait = what.type === 'read' && !inBar && snapshot!.flight!.plan ? tooEarly(e) : null;
       if (wait) setPlanEarly(wait);
-      else setRefused({ flightId, words: (e as Error).message });
+      else if (!__TABLET__ || (e as CoreError).code !== NOT_NOW) setRefused({ flightId, words: (e as Error).message });
     }
     setPressing(false);
   };

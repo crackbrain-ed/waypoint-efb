@@ -26,6 +26,6 @@ internal static class TabletRoutes
         WebServer.PcOnlyRoute(app.MapGet("/api/tablet", () => Answer(TabletAnswer.Ok)), OnThePc);
         WebServer.PcOnlyRoute(app.MapPost("/api/tablet/add", async () => Answer(await tablet.PressAsync(true))), OnThePc);
         WebServer.PcOnlyRoute(app.MapPost("/api/tablet/remove", async () => Answer(await tablet.PressAsync(false))), OnThePc);
-        WebServer.PcOnlyRoute(app.MapPost("/api/tablet/folder", async () => Answer(await tablet.ChooseAsync())), OnThePc);
+        WebServer.PcOnlyRoute(app.MapPost("/api/tablet/folder", async () => Answer(await tablet.ChooseAsync())).WithMetadata(new OpensWindow()), OnThePc);
     }
 }

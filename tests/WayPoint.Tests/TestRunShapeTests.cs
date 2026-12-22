@@ -85,6 +85,20 @@ public sealed class TestRunShapeTests
         Assert.DoesNotContain("window.setTimeout =", await Form(1));
     }
 
+    /// <summary>The tests that move the windows' clock go one look at a time, and take it to be the same for every window.</summary>
+    [Fact]
+    public void All_windows_look_as_often()
+    {
+        Type[] windows =
+        [
+            typeof(WayPoint.Core.Plans.PlanWindow), typeof(WayPoint.Core.Network.FilingWindow), typeof(WayPoint.Core.Booking.BookingWindow),
+            typeof(WayPoint.Core.Booking.JumpseatWindow), typeof(WayPoint.Core.Booking.Lists.AirlineListWindow),
+            typeof(WayPoint.Core.Events.AirlineEventsWindow), typeof(WayPoint.Core.Pages.SiteSessions),
+        ];
+        Assert.All(windows, w => Assert.Equal(ManualClock.Look, w.GetField("Every",
+            System.Reflection.BindingFlags.Static | System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.NonPublic)?.GetValue(null)));
+    }
+
     /// <summary>X0.2: tests that run side by side take a free port each and a temp folder of their own.</summary>
     [Fact]
     public async Task Tests_side_by_side_share_no_port_and_no_data_folder()
