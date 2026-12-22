@@ -175,9 +175,9 @@ public sealed class VamsysRunTests
             await host.PollNetwork();
             if (each is not null) await each();
             await host.Round();
-            // The asks are read as a page reads them whenever one of them changed.
+            // The asks are read as a page reads them whenever one of them changed, and twice a minute whatever changed.
             var asks = string.Join(' ', host.Latest.Flight!.Asks!.Select(a => $"{a.Id} {a.State} {a.Window}"));
-            if (asks == asked)
+            if (asks == asked && seconds % 30 != 0)
             {
                 if (stop(seen, (signal.At - fixture.StartUtc).TotalSeconds)) break;
                 continue;

@@ -262,10 +262,10 @@ public sealed class VatsimFlightTests
             if (seconds % 5 == 0) await host.PollLocal();
             await host.PollNetwork();
             await host.Round();
-            // Read as a page reads it whenever something of what is noted here changed.
+            // Read as a page reads it whenever something of what is noted here changed, and twice a minute whatever changed.
             var latest = host.Latest.Flight!;
             var now = $"{string.Join(' ', latest.Asks!.Select(a => $"{a.Id} {a.State}"))} {latest.Network!.State} {latest.Network.Briefing} {latest.Network.Arrival?.Atis.State} {latest.Stages.Count > 0}";
-            if (now == asked) continue;
+            if (now == asked && seconds % 30 != 0) continue;
             asked = now;
             flight = (await host.State()).GetProperty("flight");
             foreach (var ask in flight.GetProperty("asks").EnumerateArray())
