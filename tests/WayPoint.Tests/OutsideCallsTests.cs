@@ -291,7 +291,7 @@ public sealed class OutsideCallsTests : IDisposable
     {
         var (calls, pages) = (Calls(), new ScriptedPages());
         var gated = new OutsidePages(pages, calls, _clock);
-        var rules = PlanSite.SimBrief.Rules;
+        var rules = new PageRules(SimBriefAddress.Origins);
         PageRequest Request(string address) => new("A page", new Uri(address), rules, "");
         var ends = new List<PageEnd>();
         gated.Open(Request("https://dispatch.simbrief.com/options/custom"), ends.Add);

@@ -33,10 +33,10 @@ public sealed class AirframesTests
     public void A_look_gives_the_options_cut_and_a_wrong_shape_is_no_look()
     {
         const string start = """{"ready":true,"signIn":false,"robot":false,"buttons":1,"origin":1,"fields":{}""";
-        var look = PlanPageScript.Parse(start + $$""","airframes":[{"value":"1000_2000","text":"{{new string('a', 90)}}"}]}""")!;
+        var look = Plugins.SimBriefPlugged.Read(start + $$""","airframes":[{"value":"1000_2000","text":"{{new string('a', 90)}}"}]}""")!;
         Assert.Equal(60, Assert.Single(look.Airframes).Text.Length);
-        Assert.Empty(PlanPageScript.Parse(start + "}")!.Airframes);
-        Assert.Null(PlanPageScript.Parse(start + ""","airframes":[{"value":1}]}"""));
-        Assert.Null(PlanPageScript.Parse(start + ""","airframes":"none"}"""));
+        Assert.Empty(Plugins.SimBriefPlugged.Read(start + "}")!.Airframes);
+        Assert.Null(Plugins.SimBriefPlugged.Read(start + ""","airframes":[{"value":1}]}"""));
+        Assert.Null(Plugins.SimBriefPlugged.Read(start + ""","airframes":"none"}"""));
     }
 }

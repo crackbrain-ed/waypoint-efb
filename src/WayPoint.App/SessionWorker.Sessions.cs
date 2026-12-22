@@ -102,7 +102,7 @@ public sealed partial class SessionWorker
         }
         else if (StepRunning(site))
         {
-            if (s.FlightId is { } id && s.OpenPlanPage(id) is { Address: { } address } && !MakePlan(s, id)) Book(s, id, address, now);
+            if (s.FlightId is { } id && s.OpenPlanPage(id) is { Address: { } address } && !MakePlan(s, id, asked: true)) Book(s, id, address, now);
         }
         else
         {

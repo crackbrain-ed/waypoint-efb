@@ -19,7 +19,7 @@ public sealed partial class FlightSession
     private PlanFlow? _plan;
 
     /// <summary>The one way the flight's values reach the planner.</summary>
-    public IPlanHandOver HandOver { get; set; } = new PrefilledPage();
+    public IPlanHandOver HandOver { get; set; } = new NoPlanWindow();
     private int _generation;
     private ReadReason? _wanted;
     /// <summary>The flight's ask and network rows could not be read back, so none is written this run.</summary>
@@ -38,6 +38,7 @@ public sealed partial class FlightSession
             if (_plan is not { } p || p.FlightId != _flight?.Id) return null;
             // Set on the way out, so a flow built anew shows the same step, and none once it is not wanted.
             (p.Making, p.OpensWindow) = (MakingOf(p.FlightId), WindowWanted(p.FlightId));
+            (p.GivenBack, p.PressedInThisRun) = (_pressGivenBack == p.FlightId, _pressedInThisRun == p.FlightId);
             var booking = _flight!.State.Booking;
             (p.Booking, p.BooksInWindow) = (BookingStepOf(p.FlightId), Settings.BookForMe && ValuesToBook() is not null);
             (p.BookPressed, p.BookedAlready) = (booking?.PressedAt is not null, booking?.Number is not null);
@@ -279,8 +280,10 @@ public sealed partial class FlightSession
         if (Tools.Airline(plan.Start.Scenario))
             return Settings.Airline is { } site ? (CommandResult.Ok, site.Uri) : (CommandResult.SetupNeeded, null);
         if (plan.Start.To is null) return (CommandResult.NotPlanFlight, null);
+        // The planner takes no flight: there is no page to fill in.
+        if (_planner.Making is not { } making) return (CommandResult.NotPlanFlight, null);
         plan.PageOpened();
-        return (CommandResult.Ok, HandOver.Page(ValuesOf(_flight), plan.StaticId, _flight.State.Pick?.Airframe));
+        return (CommandResult.Ok, making.AddressOf(making.Sent(ValuesOf(_flight), plan.StaticId, _flight.State.Pick?.Airframe)));
     }
 
     public CommandResult UsePlanAirports(string id, ShownPlan shown, DateTimeOffset now)

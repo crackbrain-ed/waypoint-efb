@@ -127,5 +127,5 @@ public interface IFilesPlans : IAct
 {
     /// <summary>Presses the button that files, on a form that holds the plan. The core allowed this one press and calls it once.</summary>
     /// <returns>Done when the page said that it was pressed. Whether it was filed, only the network's feed tells.</returns>
-    Task<Answer<ActState>> FileAsync(FilingHandOver plan, IFilingForm form, CancellationToken ct);
+    Task<Answer<ActState>> FileAsync(FilingHandOver plan, IOpenForm form, CancellationToken ct);
 }

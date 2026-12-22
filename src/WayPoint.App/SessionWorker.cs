@@ -733,7 +733,7 @@ public sealed partial class SessionWorker : IAsyncDisposable, ISessionCommands
             }
             // SimBrief's filled planning page opens in wayPoint's own window, or in the pilot's browser when they chose that. With a
             // plan chosen on Fly there is none to make: it is read, and SimBrief opens only on a press.
-            else if (result == CommandResult.Ok && string.IsNullOrEmpty(request.PlanId) && s.FlightId is { } started && !MakePlan(s, started)
+            else if (result == CommandResult.Ok && string.IsNullOrEmpty(request.PlanId) && s.FlightId is { } started && !MakePlan(s, started, asked: false)
                 && s.PlanInBrowser(started) && s.OpenPlanPage(started) is { Address: { } page })
                 _plans?.Opener.Open(page);
             // Taken here, on the channel; the immutable result is what leaves it.
@@ -806,7 +806,7 @@ public sealed partial class SessionWorker : IAsyncDisposable, ISessionCommands
     public Task<(CommandResult Result, Snapshot Snapshot)> OpenPlanPageAsync(string id) => Command((s, _) =>
     {
         var (result, address) = s.OpenPlanPage(id);
-        if (address is not null && !MakePlan(s, id) && !Book(s, id, address, _source.Clock.GetUtcNow()))
+        if (address is not null && !MakePlan(s, id, asked: true) && !Book(s, id, address, _source.Clock.GetUtcNow()))
             _plans?.Opener.Open(address);
         return result;
     });

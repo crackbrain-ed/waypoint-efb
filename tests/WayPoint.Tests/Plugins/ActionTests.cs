@@ -39,7 +39,7 @@ public sealed class ActionTests
         (Capability.File, "SendAsync", (a, f) => a.DoAsync<ISendsPlans>(f, (p, ct) => p.SendAsync(Booking, ct), default)),
         (Capability.File, "FileAsync", (a, f) => a.DoAsync<IFilesPlans>(f, (p, ct) => p.FileAsync(Plan, null!, ct), default)),
         (Capability.MakePlan, "MakeAsync", (a, f) => a.DoAsync<IMakesPlans>(f,
-            (p, ct) => p.MakeAsync(new("XEXA", "XEXB", null, null, null, null, null, null, null, "tag"), ct), default)),
+            (p, ct) => p.MakeAsync(new("XEXA", "XEXB", null, null, null, null, null, null, null, null, "tag"), null!, ct), default)),
         (Capability.Connect, "ConnectAsync", (a, f) => a.DoAsync<IConnects>(f, (p, ct) => p.ConnectAsync(new(1, "WPT101", "XTWN", null), ct), default)),
         (Capability.Disconnect, "DisconnectAsync", (a, f) => a.DoAsync<IDisconnects>(f, (p, ct) => p.DisconnectAsync(1, ct), default)),
         (Capability.TrackerStart, "StartAsync", (a, f) => a.DoAsync<IStartsFlights>(f, (p, ct) => p.StartAsync(Press(TrackerStep.Start), ct), default)),

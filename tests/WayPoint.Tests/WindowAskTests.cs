@@ -37,6 +37,8 @@ public sealed class WindowAskTests
     [InlineData(MakingAt.NotRecorded, "stopped", "Look at the form")]
     [InlineData(MakingAt.Closed, "stopped", "Open SimBrief again")]
     [InlineData(MakingAt.NoRuntime, "stopped", null)]
+    [InlineData(MakingAt.InBrowser, null, null)]
+    [InlineData(MakingAt.Changed, "stopped", "Fill in SimBrief")]
     [InlineData(MakingAt.NotFound, "stopped", null)]
     [InlineData(null, null, "Fill in SimBrief")]
     public void The_SimBrief_asks_window_and_button(MakingAt? at, string? window, string? open) =>

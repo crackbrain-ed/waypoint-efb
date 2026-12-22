@@ -24,16 +24,16 @@ public sealed class FilingPluginTests
         private readonly VatsimPlugin _as = new();
         public int Asked;
         public Func<string, Answer<FilingLook>>? Reads;
-        public Func<FilingHandOver, IFilingForm, CancellationToken, Task<Answer<ActState>>>? Does;
+        public Func<FilingHandOver, IOpenForm, CancellationToken, Task<Answer<ActState>>>? Does;
 
         public PluginManifest Manifest { get; init; } = Declared(id);
         public FlyingNetworkFacts Facts { get; init; } = new() { Names = [$"Example {id}"], Filing = DoneBy.Page, FilingLinkKey = Tools.FiledOn };
         public void Start(IPluginHost host) { }
         public Answer<FilingLook> Read(string json) => Reads is { } reads ? reads(json) : Own(json);
         public Answer<FilingLook> Own(string json) => ((IFilingPage)_as).Read(json);
-        public Task<Answer<ActState>> Press(FilingHandOver plan, IFilingForm form, CancellationToken ct) => _as.FileAsync(plan, form, ct);
+        public Task<Answer<ActState>> Press(FilingHandOver plan, IOpenForm form, CancellationToken ct) => _as.FileAsync(plan, form, ct);
 
-        public Task<Answer<ActState>> FileAsync(FilingHandOver plan, IFilingForm form, CancellationToken ct)
+        public Task<Answer<ActState>> FileAsync(FilingHandOver plan, IOpenForm form, CancellationToken ct)
         {
             Interlocked.Increment(ref Asked);
             return Does is { } does ? does(plan, form, ct) : Press(plan, form, ct);
@@ -207,7 +207,7 @@ public sealed class FilingPluginTests
     [Fact]
     public async Task A_form_kept_past_the_call_presses_nothing()
     {
-        IFilingForm? kept = null;
+        IOpenForm? kept = null;
         FilingHandOver? had = null;
         var plugin = new Files("one") { Does = (plan, form, _) => { (kept, had) = (form, plan); return Task.FromResult(Answer.CantTell<ActState>("later")); } };
         var desk = new Desk(plugin);
@@ -352,7 +352,7 @@ public sealed class FilingPluginTests
     }
 
     /// <summary>The one press as the page got it, on a form that shows these values besides the plan's own.</summary>
-    private static async Task<JsonNode> Sent(Dictionary<string, string> shown, Func<Files, FilingHandOver, IFilingForm, CancellationToken, Task<Answer<ActState>>>? does)
+    private static async Task<JsonNode> Sent(Dictionary<string, string> shown, Func<Files, FilingHandOver, IOpenForm, CancellationToken, Task<Answer<ActState>>>? does)
     {
         var plugin = new Files("one");
         if (does is not null) plugin.Does = (plan, form, ct) => does(plugin, plan, form, ct);
@@ -385,7 +385,7 @@ public sealed class FilingPluginTests
             Assert.True(JsonNode.DeepEquals(judged, sent), sent.ToJsonString());
         }
         // The form has the one member, and it takes nothing to press with.
-        Assert.Equal([typeof(CancellationToken)], Assert.Single(typeof(IFilingForm).GetMethods()).GetParameters().Select(p => p.ParameterType));
+        Assert.Equal([typeof(CancellationToken)], Assert.Single(typeof(IOpenForm).GetMethods()).GetParameters().Select(p => p.ParameterType));
     }
 
     /// <summary>What a page said is read by the plugin as the core read it, whatever its shape.</summary>

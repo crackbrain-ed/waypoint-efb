@@ -526,7 +526,7 @@ public sealed partial class FlightSession
         var (start, pick) = (flight.Start!, flight.State.Pick);
         var (from, to) = _typed is { } typed && typed.Id == id ? (typed.From, typed.To) : (start.From, start.To);
         var cancelled = Tools.HasPlan(start.Scenario)
-            ? new CancelledFlight(now, SimBriefAddress.StaticId(id), Tools.Airline(start.Scenario), Plan?.PickedIds ?? [])
+            ? new CancelledFlight(now, PlanTag.Of(id), Tools.Airline(start.Scenario), Plan?.PickedIds ?? [])
             : null;
         if (!_recorder.TryDiscard(cancelled)) return CommandResult.StoreUnavailable;
 

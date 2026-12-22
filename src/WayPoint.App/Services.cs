@@ -161,12 +161,6 @@ public sealed record Services(
             var tools = new ScriptedToolWatch(starting, closing);
             var page = new FakePlanPage(Path.Combine(folder, "simbrief-page"), o.PlanPage, opener.PlanMade);
             var host = pages ?? new WebViewPageHost(o.DataFolder, post, opener, localOnly: true, log);
-            PlanSite PlanPages()
-            {
-                var origin = page.Start();
-                // The real host is dropped before the window sees an address.
-                return new(new PageRules([origin]), address => new Uri(origin, address.PathAndQuery));
-            }
             var apps = new FixedApps();
             var bookingPages = new FakeBookingPages(Path.Combine(folder, "vamsys-page"), o.BookPage, sim.Clock.GetUtcNow, opener.BookingMade, pagesFaster);
             BookingSite BookingPages(BookingSite real)
@@ -217,7 +211,7 @@ public sealed record Services(
                 "disconnected" => (settings.Load()?.ConnectForMe == true, disconnected),
                 _ => (false, null),
             };
-            var window = new PlanWindow(host, planClock ?? TimeProvider.System, PlanPages, log, airframes.Seen);
+            var window = new PlanWindow(host, planClock ?? TimeProvider.System, job => standIns.Planning(job.On, job.Address), log, airframes.Seen);
             var lists = new WayPoint.Core.Booking.Lists.AirlineListWindow(host, listsClock ?? clock, BookingPages, log, sim.Clock.GetUtcNow,
                 s => sessions.Seen(SignInSites.Airline, s));
             var booking = new BookingWindow(host, clock, BookingPages, log, sim.Clock.GetUtcNow,
@@ -293,7 +287,7 @@ public sealed record Services(
             new CommunityAircraft(WindowsSimStart.UserConfig(SimCopy.Store)!, log),
             TrackingOf(plugins, pc), memory,
             processes, closer,
-            real, new PlanWindow(gated, TimeProvider.System, () => PlanSite.SimBrief, log, airframes.Seen),
+            real, new PlanWindow(gated, TimeProvider.System, job => own.Planning(job.On, job.Address), log, airframes.Seen),
             new BookingWindow(gated, TimeProvider.System, site => site, log, session: s => checks.Seen(SignInSites.Airline, s)),
             processes, starter,
             new PluginTrackerWindow(presses), checks)

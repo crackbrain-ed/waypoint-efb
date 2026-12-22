@@ -1,20 +1,12 @@
 using System.Text.Json;
 using WayPoint.Core.Pages;
+using WayPoint.Core.Plans;
 
-namespace WayPoint.Core.Plans;
-
-/// <summary>What the planning page said about itself. Values are for display and comparison only.</summary>
-public sealed record PageLook(bool Ready, bool SignIn, int Buttons, double Origin, IReadOnlyDictionary<string, string?> Fields, bool Robot = false)
-{
-    /// <summary>The site's security check stands before the page; nothing on it is read.</summary>
-    public static PageLook Checking { get; } = new(true, false, 0, 0, new Dictionary<string, string?>(), Robot: true);
-
-    /// <summary>The options of the type field that are not a plain type; empty where the field is no list.</summary>
-    public IReadOnlyList<RawAirframe> Airframes { get; init; } = [];
-}
+namespace WayPoint.Tests;
 
 /// <summary>
-/// The only script wayPoint runs on a page. It reads the named fields, whether there is a password field and how many
+/// The core's own script for SimBrief's page, its look and its press as they were in 1.0.12: the yardstick for what the plugin
+/// does now (planning.js). It reads the named fields, whether there is a password field and how many
 /// "Generate Flight" buttons there are, what the type list offers, and whether a robot check waits, and it clicks nothing
 /// but that one button.
 /// </summary>
@@ -108,7 +100,7 @@ public static class PlanPageScript
             if (root.TryGetProperty("airframes", out var list))
             {
                 if (list.ValueKind != JsonValueKind.Array) return null;
-                foreach (var a in list.EnumerateArray().Take(Plans.Airframes.Most))
+                foreach (var a in list.EnumerateArray().Take(Airframes.Most))
                 {
                     if (a.ValueKind != JsonValueKind.Object || Text(a, "value") is not { } value || Text(a, "text") is not { } text) return null;
                     airframes.Add(new(value, Cut(text, LongestName)));
@@ -127,6 +119,14 @@ public static class PlanPageScript
             return doc.RootElement.ValueKind == JsonValueKind.Object && Bool(doc.RootElement, "pressed") == true;
         }
         catch (JsonException) { return false; }
+    }
+
+    /// <summary>What a look said about the pilot's session; null when it said nothing.</summary>
+    public static SessionState? Session(PageLook look, Uri address, Uri start)
+    {
+        if (!look.Ready) return null;
+        if (look.SignIn || look.Robot || address.Host == SimBriefAddress.SignInHost) return SessionState.SignedOut;
+        return address.GetLeftPart(UriPartial.Path) == start.GetLeftPart(UriPartial.Path) && look.Buttons == 1 ? SessionState.SignedIn : null;
     }
 
     private static bool? Bool(JsonElement root, string name) => root.TryGetProperty(name, out var v)
