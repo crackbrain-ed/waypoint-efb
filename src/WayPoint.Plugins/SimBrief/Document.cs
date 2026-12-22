@@ -123,7 +123,7 @@ public static partial class SimBriefDocument
     {
         if (Text(node, name) is not { } text) return null;
         if (text.All(char.IsAsciiDigit))
-            return long.TryParse(text, out var seconds) && seconds is > 0 and < PlanLimits.LastUnixSecond ? DateTimeOffset.FromUnixTimeSeconds(seconds) : null;
+            return long.TryParse(text, out var seconds) && PlanLimits.IsTime(seconds) ? DateTimeOffset.FromUnixTimeSeconds(seconds) : null;
         return DatedTime().IsMatch(text) && DateTimeOffset.TryParse(text, CultureInfo.InvariantCulture,
             DateTimeStyles.AssumeUniversal | DateTimeStyles.AdjustToUniversal, out var t)
             && PlanLimits.IsTime(t) ? t : null;

@@ -16,10 +16,11 @@ public static class PlanLimits
     public const double MostSeconds = 172_800, MostMass = 5_000_000, LeastAltitude = -2_000, MostAltitude = 100_000, MostWind = 500;
     /// <summary>Less than this many.</summary>
     public const int Passengers = 10_000;
-    public const long LastUnixSecond = 32_503_680_000;
+    private const long LastUnixSecond = 32_503_680_000;
 
     /// <summary>The value itself; null for one that is out of bounds, and for what is no number.</summary>
     public static double? Within(double? value, double least, double most) => value >= least && value <= most ? value : null;
 
-    public static bool IsTime(DateTimeOffset at) => at.ToUnixTimeSeconds() is > 0 and < LastUnixSecond;
+    public static bool IsTime(long unixSeconds) => unixSeconds is > 0 and < LastUnixSecond;
+    public static bool IsTime(DateTimeOffset at) => IsTime(at.ToUnixTimeSeconds());
 }
