@@ -84,6 +84,10 @@ public sealed class PluginPc
             if (held.Length + read > most) return null;
             held.Write(buffer, 0, read);
         }
+        var bytes = held.GetBuffer().AsMemory(0, (int)held.Length);
+        // At once: a network's feed is some megabytes, every 15 seconds. A reader is only for what says it is no UTF-8.
+        if (bytes.Span is not ([0xFE or 0xFF, 0xFE or 0xFF, ..] or [0, 0, 0xFE, 0xFF, ..]))
+            return Encoding.UTF8.GetString((bytes.Span is [0xEF, 0xBB, 0xBF, ..] ? bytes[3..] : bytes).Span);
         held.Position = 0;
         using var text = new StreamReader(held, Encoding.UTF8);
         return text.ReadToEnd();

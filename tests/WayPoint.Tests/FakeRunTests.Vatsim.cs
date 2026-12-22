@@ -13,12 +13,12 @@ public sealed class VatsimRouteTests
     private const string Cid = "9000001";
     internal static readonly object OnVatsim = new { scenario = "simbriefVatsim", from = "XEXA", to = "XEXB", registration = "X-EXMP", aircraftType = "XTWN", callsign = "XMP123", departureTime = "11:00" };
 
-    internal static async Task SetUp(Host host)
+    internal static async Task SetUp(Host host, string id = Cid)
     {
         await host.Setup("scenarios", new { scenarios = new[] { "simbriefVatsim", "justFly" } });
         await host.Setup("tools", new { ticked = new[] { "msfs2024", "gsx", "any2gsx", "activeSky", "vpilot" } });
         await host.Setup("simbrief", new { value = "example-pilot", from = "firstRun" });
-        await host.Setup("vatsim", new { value = Cid });
+        await host.Setup("vatsim", new { value = id });
         await host.Setup("done", new { later = false });
         await host.Setup("vatsim/window", new { on = false });
         await host.Setup("vpilot/connect", new { on = false });
