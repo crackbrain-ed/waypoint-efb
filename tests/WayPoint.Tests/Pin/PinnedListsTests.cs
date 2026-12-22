@@ -19,11 +19,12 @@ namespace WayPoint.Tests;
 /// <summary>K1.2: the closed lists a tool's own code adds to: what is read, asked, opened, answered and kept.</summary>
 public sealed class PinnedListsTests
 {
-    /// <summary>What the six that plugins declare now were called when the pin was made.</summary>
+    /// <summary>What the six that plugins declare now were called when the pin was made, and the two that came since.</summary>
     private static readonly Dictionary<string, string> Before = new()
     {
         ["gsx.refuel"] = "GsxRefuelState", ["gsx.boarding"] = "GsxBoardingState", ["gsx.boarded"] = "GsxBoarded", ["gsx.cargo"] = "GsxCargoPercent",
         ["any2gsx.port"] = "Any2GsxPort", ["fenix-a320.parkingBrakeSwitch"] = "ParkingBrakeSwitch",
+        ["a220-300.parkingBrakeSwitch"] = "a220-300.parkingBrakeSwitch", ["a220-300.autopilotMaster"] = "a220-300.autopilotMaster",
     };
 
     /// <summary>K3.5: as a set, laid beside the pin in the pin's order. The declared ones are asked for after the stock ones now.</summary>

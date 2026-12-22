@@ -13,6 +13,8 @@ public sealed record AircraftProfile(string Id, string Name, int Contract, Aircr
     public ImmutableDictionary<string, AircraftReading> Readings { get; init; } = ImmutableDictionary<string, AircraftReading>.Empty;
     /// <summary>The sim's own variables this aircraft does not move. Recorded only: no value goes by it.</summary>
     public ImmutableList<string> NotDriven { get; init; } = [];
+    /// <summary>For an aircraft not seen in the sim yet: wayPoint's log on this PC gets a line at each change of its variables and of the flap lever.</summary>
+    public bool NoteChanges { get; init; }
     /// <summary>Where each entry was read: by the entry's name, a variable's as "variables.key".</summary>
     public ImmutableDictionary<string, string> Sources { get; init; } = ImmutableDictionary<string, string>.Empty;
 }

@@ -225,6 +225,17 @@
       ]
     },
     {
+      "id": "a220-300",
+      "name": "Synaptic A220-300",
+      "group": "aircraft",
+      "icon": "plane",
+      "tint": "slate",
+      "benefit": "Types: BCS3",
+      "state": "on",
+      "reason": null,
+      "settings": [{"key":"reads","kind":"info","label":"Reads","words":"flap names; parking brake from the aircraft's own switch."}]
+    },
+    {
       "id": "a320-family",
       "name": "A320 family",
       "group": "aircraft",
