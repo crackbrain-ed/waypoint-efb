@@ -54,8 +54,9 @@ public sealed class RoleMissingTests
             if (second == 10)
             {
                 run.Outside.Made = true;
-                // Refused for a planner that is not in use, as before.
-                if (role != "planner") await run.Post($"/api/flights/{run.FlightId}/plan/read", new { reason = "made" });
+                Task Read() => run.Post($"/api/flights/{run.FlightId}/plan/read", new { reason = "made" });
+                if (role != "planner") await Read();
+                else Assert.Contains("its plugin is not in use", (await Assert.ThrowsAnyAsync<Exception>(Read)).Message);
             }
             if ((await run.State())["flight"] is not { } flight) return;
             asks.UnionWith(flight["asks"]!.AsArray().Where(a => a!["state"]!.GetValue<string>() == "current").Select(a => $"{a!["id"]} {a["title"]}"));

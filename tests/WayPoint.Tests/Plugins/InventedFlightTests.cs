@@ -62,6 +62,9 @@ public sealed class InventedFlightTests
 
         foreach (var other in new[] { "vamsys", "simbrief", "vatsim", "vpilot", "pegasus", "gsx", "active sky" })
             Assert.All(new[] { state.ToJsonString(), debrief.ToJsonString() }, text => Assert.DoesNotContain(other, text, StringComparison.OrdinalIgnoreCase));
+        // A press refused now says so of this flight's network.
+        var refused = await Assert.ThrowsAnyAsync<Exception>(() => run.Post($"/api/flights/{run.FlightId}/filing/read"));
+        Assert.Contains("only for a flight on Example Net.", refused.Message);
         // Only the services of this flight were asked, and nothing was started, sent or pressed anywhere else.
         Assert.Equal([ExampleNet.Host, ExamplePlanner.Host], run.Outside.Asked.Select(a => a.Split(' ')[^1].Split('/')[0]).Distinct().Order());
         Assert.DoesNotContain(run.Log, l => l.Contains("is not used") || l.Contains("stopped answering"));
