@@ -113,7 +113,7 @@ export const fed = (file, selector, change = (s) => s, answers = {}) => async (p
 // Fly in each scenario, with the directory's names for the example airports.
 const cities = { XEXA: 'Exampleton', XEXB: 'Sampleville', XEXC: 'Testford', XEXD: 'Demo Bay', XEXE: 'Mockham' };
 const directory = { '/api/airports/names': Object.fromEntries(Object.entries(cities).map(([icao, city]) => [icao, { icao, iata: null, name: null, city, country: null }])) };
-const flyAs = (featured, offer = {}) => (s) => ({
+export const flyAs = (featured, offer = {}) => (s) => ({
   ...s,
   setup: { ...s.setup, featured, simbrief: 'saved', vatsim: 'saved', airline: 'saved', makePlan: true },
   sessions: { vatsim: 'signedIn' },
@@ -135,7 +135,7 @@ const found = {
   },
 };
 /** "Book for me in vAMSYS" is on: the airline's lists are read and shown. */
-const listed = (s) => ({ ...s, lists: { version: '1', at: null }, setup: { ...s.setup, bookForMe: true } });
+export const listed = (s) => ({ ...s, lists: { version: '1', at: null }, setup: { ...s.setup, bookForMe: true } });
 /** SimBrief's profiles for two invented types, as the core sends them. */
 const profiles = (type) => ({ ...directory, '/api/simbrief/profiles': type === 'XTWN'
   ? { state: 'ready', remembered: null, saved: [{ id: '9_9', name: 'My twin, heavier seats' }],
@@ -180,12 +180,12 @@ const takenAsk = { ...fixture('snapshots/vatsim-connect.json').flight.asks.find(
 const filed = { copy: [['callsign', 'XMP12'], ['aircraft type', 'XTWN'], ['departure', 'XEXA'], ['off block', '1030'], ['level', 'F350'], ['route', 'EXMPL UT12 SMPLE UM34 DEMOS'], ['destination', 'XEXB']]
   .map(([name, value]) => ({ name, value })) };
 const airlineSays = { ...directory, '/api/airline/': fixture('airline/ready.json') };
-const invented = {
+export const invented = {
   id: '1', name: 'Invented Evening', kind: 'event', points: 2500, start: '2026-01-10T09:00:00Z', end: '2026-01-10T15:00:00Z',
   airports: ['XEXB'], connected: [], networks: ['VATSIM'], flightTime: null, link: null, vatsimRequired: false,
 };
 /** Fly with the airline's lists and its events in this state, and the panel open. */
-const events = (airline, networkAt = 'ready') => then(fed('start-recent.json', '#fly-to', both(flyAs('vamsysVatsim'), listed), { ...airlineSays, '/api/events': {
+export const events = (airline, networkAt = 'ready') => then(fed('start-recent.json', '#fly-to', both(flyAs('vamsysVatsim'), listed), { ...airlineSays, '/api/events': {
   now: '2026-01-10T10:05:00Z', airline, networkAt, networkReadAt: networkAt === 'ready' ? '2026-01-09T22:10:00Z' : null, network: [], atc: {}, places: { XEXA: [-35, -25], XEXB: [-30.5, -17] },
 } }), async (page) => {
   await page.evaluate(`document.querySelector('.fx-events').click()`);
@@ -197,7 +197,7 @@ const keptRoute = (scenario, more = {}) => ({
 });
 const EARLY = 'wayPoint read vAMSYS a moment ago. It can read again at 10:06Z.';
 /** The airline's lists as read, with what is changed in them. */
-const airlineWith = (change) => ({ ...directory, '/api/airline/': { ...fixture('airline/ready.json'), ...change } });
+export const airlineWith = (change) => ({ ...directory, '/api/airline/': { ...fixture('airline/ready.json'), ...change } });
 /** A pilot of several airlines, one with a long name: the pick list and its note stand inside the card, the note under the list. */
 const airlines = { name: 'Example International Virtual Airlines', from: 'select', choices: 2, list: [
   { id: '901', name: 'Example International Virtual Airlines', prefix: 'XEXA', current: true }, { id: '902', name: 'Sample Air', prefix: 'XEXB', current: false }] };
@@ -214,7 +214,7 @@ const settingsLogbook = async (page) => {
 };
 const damaged = { state: 'damaged', at: '2026-01-09T21:52:00Z', flights: 41 };
 const backups = (notice = null) => ({ on: true, state: 'idle', last: '2026-01-09T21:52:00Z', kept: 10, upgrade: true, notice });
-const both = (...changes) => (s) => changes.reduce((now, change) => change(now), s);
+export const both = (...changes) => (s) => changes.reduce((now, change) => change(now), s);
 const without = (what) => (s) => ({ ...s, setup: { ...s.setup, [what]: 'none' } });
 const pressRow = async (page) => {
   await page.until(`!!document.querySelector('.fx-list [role="radio"]')`, "the airline's flights");
