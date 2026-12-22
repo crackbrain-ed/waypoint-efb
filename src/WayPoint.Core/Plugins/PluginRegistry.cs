@@ -1,0 +1,184 @@
+using System.Collections.Concurrent;
+using WayPoint.Core.Plugins.Contracts;
+
+namespace WayPoint.Core.Plugins;
+
+/// <summary>One plugin as the core knows it. The plugin itself is not to be had from here: only what it answers.</summary>
+public sealed class PluginEntry
+{
+    private readonly PluginLimits _limits;
+    private readonly TimeProvider _clock;
+    private readonly Action<string> _log;
+    private readonly ConcurrentDictionary<string, PluginGuard> _guards = new(StringComparer.Ordinal);
+    private volatile string? _failed;
+
+    internal PluginEntry(string id, string name, PluginManifest? manifest, PluginLimits limits, TimeProvider clock, Action<string> log) =>
+        (Id, Name, Manifest, _limits, _clock, _log) = (id, name, manifest, limits, clock, log);
+
+    public string Id { get; }
+    public string Name { get; }
+
+    /// <summary>Null when there was none, or it was refused.</summary>
+    public PluginManifest? Manifest { get; }
+
+    internal IPlugin? Plugin { get; init; }
+
+    /// <summary>Why the whole plugin is out until wayPoint restarts; null while it is not.</summary>
+    public string? Failed => _failed;
+
+    internal string StoppedWords => $"{Name} stopped answering. It is off until wayPoint restarts.";
+
+    /// <summary>What went wrong in the plain words of the Plugins section; null while nothing is off.</summary>
+    public string? Trouble => _failed is { } why ? $"{Name} is not used: {why}." : _guards.Values.Any(g => g.Count.Off) ? StoppedWords : null;
+
+    /// <summary>By contract, for those that were asked.</summary>
+    public IReadOnlyDictionary<string, GuardCount> Counts => _guards.ToDictionary(g => g.Key, g => g.Value.Count);
+
+    internal PluginGuard Guard(Type contract) =>
+        _guards.GetOrAdd(contract.Name, name => new(this, name, _limits, _clock, _log));
+
+    /// <param name="why">Holds nothing the plugin said.</param>
+    internal void Fail(string why)
+    {
+        if (Interlocked.CompareExchange(ref _failed, why, null) is null) _log($"Plugin {Id} is not used: {why}.");
+    }
+}
+
+/// <summary>A plugin that fills <typeparamref name="T"/>. Every call goes through the guard.</summary>
+public sealed class Filled<T> where T : class, IContract
+{
+    private readonly T _part;
+
+    internal Filled(PluginEntry plugin, T part) => (Plugin, _part) = (plugin, part);
+
+    public PluginEntry Plugin { get; }
+
+    /// <summary>A call on the sim loop: a pure function of what it is given.</summary>
+    public Answer<TValue> Ask<TValue>(Func<T, Answer<TValue>> call) where TValue : notnull => new[] { this }.AskEach(call)[0];
+
+    internal (PluginGuard, Func<Answer<TValue>>) Asked<TValue>(Func<T, Answer<TValue>> call) where TValue : notnull => (Plugin.Guard(typeof(T)), () => call(_part));
+
+    /// <summary>A call that may read the PC or the network.</summary>
+    /// <param name="within">What the contract allows, where that is less than the usual limit.</param>
+    public Task<Answer<TValue>> AskAsync<TValue>(Func<T, CancellationToken, Task<Answer<TValue>>> call, CancellationToken ct, TimeSpan? within = null)
+        where TValue : notnull => Plugin.Guard(typeof(T)).AskAsync(stop => call(_part, stop), within, ct);
+}
+
+public static class FilledParts
+{
+    /// <summary>
+    /// Asks every one of them the same on the sim loop, as at each sample. It costs the loop about what asking one does, where
+    /// asking each by itself costs it a change of threads for each. One that hangs holds the loop for its limit, once: it is not
+    /// called again while it hangs. Several that hang at the same sample hold it one after the other.
+    /// </summary>
+    /// <returns>An answer from each, in their order.</returns>
+    public static IReadOnlyList<Answer<TValue>> AskEach<T, TValue>(this IReadOnlyList<Filled<T>> parts, Func<T, Answer<TValue>> call)
+        where T : class, IContract where TValue : notnull => PluginGuard.AskEach(parts.Select(p => p.Asked(call)).ToList());
+}
+
+/// <summary>
+/// The plugins of this wayPoint, from the one list it was built with. A plugin that is not in order, or that claims what
+/// another one holds, is left out; wayPoint starts without it.
+/// </summary>
+public sealed class PluginRegistry
+{
+    private readonly List<PluginEntry> _all = [];
+
+    private PluginRegistry() { }
+
+    /// <summary>In the order of the list, with those that were left out.</summary>
+    public IReadOnlyList<PluginEntry> All => _all;
+
+    /// <param name="builtIn">Makes each plugin. One that throws is left out.</param>
+    /// <param name="services">The host service of this type, for this plugin alone; null when wayPoint has none.</param>
+    public static PluginRegistry Start(IEnumerable<Func<IPlugin>> builtIn, Action<string> log, Func<PluginManifest, Type, IHostService?>? services = null,
+        PluginLimits? limits = null, TimeProvider? clock = null)
+    {
+        var registry = new PluginRegistry();
+        var (held, bounds) = (new HashSet<(ClaimKind, string)>(), limits ?? new());
+        PluginEntry Entry(string id, string name, PluginManifest? manifest = null, IPlugin? plugin = null) =>
+            new(id, name, manifest, bounds, clock ?? TimeProvider.System, log) { Plugin = plugin };
+        foreach (var make in builtIn)
+        {
+            var (plugin, manifest, refused) = Read(make, bounds.Elsewhere);
+            // What was refused may not be shown as it came: only an id and a name in order. One without an id of its own gets
+            // one by its place in the list, of a shape no plugin's id has.
+            var id = ManifestCheck.IsId(manifest?.Id) && !registry._all.Any(p => p.Id.Equals(manifest!.Id, StringComparison.OrdinalIgnoreCase))
+                ? manifest!.Id : $"refused.{registry._all.Count + 1}";
+            if (refused is null && id != manifest!.Id) refused = "another one has its id";
+            if (refused is null && manifest!.Claims.Any(c => held.Contains(ManifestCheck.KeyOf(c)))) refused = "it claims what another one holds";
+            var entry = refused is null ? Entry(id, manifest!.Name, manifest, plugin)
+                : Entry(id, ManifestCheck.IsName(manifest?.Name) ? manifest!.Name : id);
+            registry._all.Add(entry);
+            if (refused is null)
+            {
+                var host = new Host(entry, services);
+                refused = InTime(() => plugin!.Start(host), bounds.Elsewhere);
+            }
+            if (refused is not null) entry.Fail(refused);
+            else held.UnionWith(manifest!.Claims.Select(ManifestCheck.KeyOf));
+        }
+        return registry;
+    }
+
+    /// <summary>The manifest is read once and can't change, so what was checked is what counts from then on.</summary>
+    private static (IPlugin? Plugin, PluginManifest? Manifest, string? Refused) Read(Func<IPlugin> make, TimeSpan limit)
+    {
+        (IPlugin?, PluginManifest?, string?) read = default;
+        var failed = InTime(() =>
+        {
+            var plugin = make();
+            var manifest = plugin.Manifest;
+            read = (plugin, manifest, ManifestCheck.Refuse(manifest));
+        }, limit);
+        return failed is null ? read : (null, null, failed);
+    }
+
+    /// <summary>One step of the start; null when it went well.</summary>
+    private static string? InTime(Action step, TimeSpan limit)
+    {
+        string? failed = null;
+        var (_, end) = CallLane.Run([() =>
+        {
+            try { step(); }
+            catch (Exception e) { failed = $"it failed at the start ({e.GetType().Name})"; }
+        }], 0, limit);
+        return end == CallEnd.Ended ? failed : "it did not start in time";
+    }
+
+    /// <summary>Also one that was left out, by the id it has here.</summary>
+    public PluginEntry? Find(string id) => _all.FirstOrDefault(p => p.Id == id);
+
+    /// <summary>Those that fill a contract or a role, in the order of the list. One that has failed is still among them, and says so when asked.</summary>
+    public IReadOnlyList<Filled<T>> Filling<T>() where T : class, IContract =>
+        _all.Where(p => p.Manifest is not null).Select(p => (p, Part: p.Plugin as T)).Where(p => p.Part is not null).Select(p => new Filled<T>(p.p, p.Part!)).ToList();
+
+    private sealed class Host(PluginEntry plugin, Func<PluginManifest, Type, IHostService?>? services) : IPluginHost
+    {
+        public T Get<T>() where T : class, IHostService
+        {
+            if (HostServices.CapabilityOf(typeof(T)) is not { } capability || !plugin.Manifest!.Capabilities.Contains(capability))
+            {
+                // Said to the core at once: the plugin may keep the exception to itself.
+                plugin.Fail("it asked for something it did not declare");
+                throw new ServiceRefusedException();
+            }
+            return services?.Invoke(plugin.Manifest, typeof(T)) as T ?? throw new NotSupportedException("wayPoint has no such service.");
+        }
+    }
+}
+
+/// <summary>Which capability hands out which service. Those of the core's own work hand out none.</summary>
+public static class HostServices
+{
+    public static IReadOnlyDictionary<string, Type> ByCapability { get; } = new Dictionary<string, Type>
+    {
+        [Capability.SimRead] = typeof(ISimReader), [Capability.LoopbackGet] = typeof(ILoopbackReader), [Capability.OutsideHttp] = typeof(IOutsideClient),
+        [Capability.PageWindow] = typeof(IOwnPages), [Capability.FilesRead] = typeof(IRootedFiles), [Capability.InstallRead] = typeof(IInstallReader),
+        [Capability.ProcessWatch] = typeof(IOwnProcess), [Capability.WindowRead] = typeof(IOwnWindowReader), [Capability.WindowPress] = typeof(IOwnWindowPresser),
+        [Capability.Secret] = typeof(IOwnSecrets), [Capability.PluginFile] = typeof(ICompanionFile), [Capability.PipeOwn] = typeof(ICompanionPipe),
+    };
+
+    /// <summary>Null for a type that is no host service.</summary>
+    public static string? CapabilityOf(Type service) => ByCapability.Where(s => s.Value == service).Select(s => s.Key).FirstOrDefault();
+}

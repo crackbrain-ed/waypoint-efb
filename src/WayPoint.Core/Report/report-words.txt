@@ -20,7 +20,6 @@ Description
 Details
 Discarding
 Disconnecting
-Do
 Enter
 Estimated
 Exception
@@ -40,7 +39,6 @@ Load
 Lock
 Logged
 MSFS
-Map
 Microsoft
 Minimise
 Navigraph
@@ -179,6 +177,7 @@ before
 being
 belongs
 below
+benefit
 beside
 beta
 between
@@ -198,6 +197,7 @@ bool
 bound
 box
 brake
+briefcase
 briefing
 briefings
 broke
@@ -220,6 +220,7 @@ can
 can't
 cancelled
 cancels
+capability
 cards
 ceiling
 celsius
@@ -241,6 +242,7 @@ choosing
 chose
 chosen
 cid
+claims
 cleanly
 cleared
 click
@@ -249,6 +251,7 @@ close
 closed
 closes
 closing
+cloud
 coaching
 code
 colours
@@ -299,6 +302,7 @@ day
 days
 debrief
 debriefs
+declare
 default
 degrees
 delete
@@ -324,6 +328,7 @@ disconnected
 disk
 dispatch
 distance
+do
 does
 doesn't
 don't
@@ -360,9 +365,11 @@ exe
 exit
 expected
 extra
+eye
 facility
 fact
 failed
+failures
 fake
 falling
 false
@@ -421,14 +428,17 @@ full
 function
 gap
 gate
+gauge
 gear
 general
 generate
 generated
 gforce
+give
 given
 gives
 glide
+globe
 go
 goal
 goals
@@ -444,6 +454,7 @@ hail
 handle
 handled
 handles
+hangar
 happens
 hardly
 has
@@ -451,6 +462,7 @@ hasn't
 have
 hazard
 heading
+headset
 headwind
 heavy
 heights
@@ -513,6 +525,7 @@ keeping
 keeps
 kept
 key
+keyboard
 kg
 kgs
 kind
@@ -579,6 +592,8 @@ main
 make
 makes
 making
+manifest
+map
 matches
 may
 me
@@ -617,6 +632,7 @@ navlog
 ndv
 near
 need
+needed
 needs
 netsh
 network
@@ -707,6 +723,7 @@ pitch
 place
 plan
 plan's
+plane
 planned
 plans
 plausible
@@ -737,6 +754,7 @@ programs
 proven
 provider
 published
+pulse
 pushback
 put
 qualifier
@@ -794,6 +812,7 @@ robot
 route
 routes
 routeset
+row
 rowid
 rows
 rule
@@ -820,6 +839,7 @@ screen
 script
 search
 second
+secret
 sector
 sectors
 security
@@ -835,6 +855,7 @@ sending
 sent
 seq
 served
+service
 services
 session
 sessions
@@ -946,6 +967,7 @@ through
 thu
 thumb
 thunderstorms
+ticket
 time
 timeout
 times
@@ -976,6 +998,7 @@ transponder
 tray
 tried
 tries
+truck
 true
 try
 trying
@@ -984,6 +1007,7 @@ tue
 turbulence
 turn
 turned
+twice
 two
 type
 typed

@@ -43,6 +43,7 @@
     <PackageReference Include="Microsoft.Web.WebView2" Version="1.0.4402.50" />
     <PackageReference Include="Velopack" Version="1.2.161" />
     <ProjectReference Include="..\WayPoint.Core\WayPoint.Core.csproj" />
+    <ProjectReference Include="..\WayPoint.Plugins\WayPoint.Plugins.csproj" />
     <ProjectReference Include="..\WayPoint.VPilotPlugin\WayPoint.VPilotPlugin.csproj" ReferenceOutputAssembly="false" SkipGetTargetFrameworkProperties="true" OutputItemType="VPilotPluginBuild" GlobalPropertiesToRemove="Platform;RuntimeIdentifier;SelfContained" />
     <Reference Include="Microsoft.FlightSimulator.SimConnect">
       <HintPath>$(SimConnectManaged)\Microsoft.FlightSimulator.SimConnect.dll</HintPath>

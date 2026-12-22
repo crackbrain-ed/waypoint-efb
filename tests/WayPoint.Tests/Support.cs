@@ -362,10 +362,11 @@ internal static class Pumped
     /// Plays <paramref name="flight"/> into <paramref name="source"/>, moving its clock to each signal, at the pace the worker takes it:
     /// every <paramref name="every"/> samples the last one written has to be in before more are written. After the flight its last
     /// sample keeps coming, a second apart, as a replay's does, until <paramref name="done"/> holds for the state.
+    /// <paramref name="sent"/> is told of each sample once it is written.
     /// No wall-clock time is waited for and the worker's queue never holds more than a few dozen samples.
     /// </summary>
     public static async Task<System.Text.Json.JsonElement> Fly(this Host host, PumpedSource source, FixtureFlight flight,
-        Func<System.Text.Json.JsonElement, bool> done, int every = 50, int tailSeconds = 7200)
+        Func<System.Text.Json.JsonElement, bool> done, int every = 50, int tailSeconds = 7200, Action<SimSampled>? sent = null)
     {
         var sink = await source.Sink;
         var samples = 0;
@@ -385,6 +386,7 @@ internal static class Pumped
             var ahead = signal.At - source.Hand.GetUtcNow();
             if (ahead > TimeSpan.Zero) source.Hand.Advance(ahead);
             sink.TryWrite(signal);
+            if (signal is SimSampled one) sent?.Invoke(one);
         }
         foreach (var signal in flight.Signals())
         {

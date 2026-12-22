@@ -165,7 +165,7 @@ internal static class Program
                 Path.Combine(AppContext.BaseDirectory, "wwwroot"), pin, setup, apps, history, phone, realWorld)
                 { Events = events, Airports = airports, Reset = resetting, Backups = backups, Tablet = tablet, Updates = (updater, () => post(TrayIcon.End)),
                     Report = new(VelopackUpdates.ThisBuild().Number.ToString(3), installer.Installed, lastRun, () => log.Tail()),
-                    Opening = new(services.Opener, log.Write, TimeProvider.System) };
+                    Opening = new(services.Opener, log.Write, TimeProvider.System), Plugins = services.Plugins };
             var web = WebServer.Build(options, parts);
             try { web.StartAsync().GetAwaiter().GetResult(); }
             catch (IOException e)

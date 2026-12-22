@@ -14,12 +14,12 @@ public class BuildOutputTests
         return root!.FullName;
     }
 
-    private static bool PluginBuilt() =>
+    internal static bool PluginBuilt() =>
         typeof(BuildOutputTests).Assembly.GetCustomAttributes<AssemblyMetadataAttribute>()
             .Single(a => a.Key == "VPilotPluginIncluded").Value == "true";
 
     /// <summary>The app's own build output: the newest exe under its bin folder.</summary>
-    private static string AppFolder() => Path.GetDirectoryName(
+    internal static string AppFolder() => Path.GetDirectoryName(
         Directory.EnumerateFiles(Path.Combine(Root(), "src", "WayPoint.App", "bin"), "WayPoint.App.exe", SearchOption.AllDirectories)
             .OrderByDescending(File.GetLastWriteTimeUtc).First())!;
 

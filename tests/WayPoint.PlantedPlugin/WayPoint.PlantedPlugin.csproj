@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Everything a plugin must not do, for the scans of tests/WayPoint.Tests/Plugins to find. Nothing runs it and nothing
+       loads it: the tests read the built file. It is named like a plugin on purpose. -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <AssemblyName>WayPoint.Plugins.Planted</AssemblyName>
+    <RootNamespace>WayPoint.Plugins</RootNamespace>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <IsPackable>false</IsPackable>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <NoWarn>$(NoWarn);CA1416;CA2255</NoWarn>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\WayPoint.Core\WayPoint.Core.csproj" />
+  </ItemGroup>
+</Project>
