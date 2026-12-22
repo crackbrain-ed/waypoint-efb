@@ -283,7 +283,7 @@ public static class WebServer
                 ? Answer(await worker.StartFlightAsync(typed))
                 : Refusal(CommandResult.BadCode)).WithMetadata(new OpensWindow());
         app.MapPost("/api/flights/{id}/done", async (string id, HttpRequest request) =>
-            Answer(await worker.DoneAsync(id, (await Body<FinishBody>(request))?.Without == true)));
+            Told(await worker.DoneAsync(id, (await Body<FinishBody>(request))?.Without == true), parts.Plugins?.Filler<WayPoint.Core.Plugins.Contracts.IFlightTracker>()?.Plugin.Called));
         app.MapPost("/api/flights/{id}/next", async (string id, HttpRequest request) =>
             Answer(await worker.FlyOnAsync(id, (await Body<NextBody>(request))?.Disconnect == true)));
         app.MapPost("/api/flights/{id}/cancel", async (string id) => Answer(await worker.CancelAsync(id)));

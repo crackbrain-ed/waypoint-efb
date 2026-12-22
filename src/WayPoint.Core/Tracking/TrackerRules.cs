@@ -1,18 +1,18 @@
-namespace WayPoint.Core.Pegasus;
+namespace WayPoint.Core.Tracking;
 
-/// <summary>The times of pressing Pegasus's buttons.</summary>
-public static class PegasusRules
+/// <summary>The times of pressing in the tracker's window.</summary>
+public static class TrackerRules
 {
     public static readonly TimeSpan Countdown = TimeSpan.FromSeconds(10);
 
     /// <summary>The most one look adds to a countdown, so a sleeping PC or a stalled loop can't skip it.</summary>
     public static readonly TimeSpan MaxStep = TimeSpan.FromSeconds(2);
 
-    /// <summary>For the window to open once Pegasus runs.</summary>
+    /// <summary>For the window to open once the tracker runs.</summary>
     public static readonly TimeSpan WindowWait = TimeSpan.FromSeconds(30);
     /// <summary>For a refresh to show the booking.</summary>
     public static readonly TimeSpan BookingWait = TimeSpan.FromSeconds(30);
-    /// <summary>For Pegasus's flight view to show after a refresh.</summary>
+    /// <summary>For the open flight to show after a refresh.</summary>
     public static readonly TimeSpan FlightViewWait = TimeSpan.FromSeconds(20);
     /// <summary>For a start to show in the log.</summary>
     public static readonly TimeSpan TrackingWait = TimeSpan.FromSeconds(60);

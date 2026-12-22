@@ -1,7 +1,6 @@
 using System.Globalization;
 using System.Text.Json;
 using WayPoint.Core.Aircraft;
-using WayPoint.Core.Pegasus;
 using WayPoint.Core.Plugins;
 using WayPoint.Core.Plugins.Contracts;
 using WayPoint.Core.Recording;
@@ -34,7 +33,19 @@ public static class AskIds
 
     public static AskId Start(string tool) => Enum.GetValues<AskId>().First(id => Starts(id) == tool);
 
-    public static bool Pegasus(AskId id) => id is AskId.RefreshPegasus or AskId.StartPegasus or AskId.CompletePegasus;
+    /// <summary>The ask a step in the tracker's window answers; null for every other ask and every step on the way.</summary>
+    public static TrackerStep? TrackerAsk(AskId id) => id switch
+    {
+        AskId.RefreshPegasus => TrackerStep.Refresh, AskId.StartPegasus => TrackerStep.Start, AskId.CompletePegasus => TrackerStep.Complete, _ => null,
+    };
+
+    /// <summary>The ask of one of those three steps.</summary>
+    public static AskId Of(TrackerStep step) => Enum.GetValues<AskId>().First(id => TrackerAsk(id) == step);
+
+    public static bool Tracker(AskId id) => TrackerAsk(id) is not null;
+
+    /// <summary>The name an ask has on the page.</summary>
+    public static string Shown(AskId id) => JsonNamingPolicy.CamelCase.ConvertName(id.ToString());
 
     /// <summary>An ask wayPoint no longer raises. Its row in an older file is kept as it is.</summary>
     public const string Retired = "importPlan";
@@ -177,7 +188,7 @@ public sealed partial class PlanFlow
     /// <summary>Whether a program of the flow is in use now: its tick may go during the flight, and then nothing is asked of it.</summary>
     public Func<string, bool> InUse { get; init; } = _ => true;
 
-    private bool WithPegasus => _airline && _tools.Contains(Tools.Pegasus);
+    private bool WithTracker => _airline && _tools.Contains(Tools.Pegasus);
 
     public string FlightId { get; }
     public StartInfo Start => _start;
@@ -371,7 +382,7 @@ public sealed partial class PlanFlow
     public (CommandResult Result, PlanEffects Effects) Done(AskId id, DateTimeOffset now)
     {
         if (!_asks.TryGetValue(id, out var ask)) return (CommandResult.NoAsk, PlanEffects.None);
-        if (ask.Done || !(ask.Kind == "done" || AskIds.Pegasus(id))) return (CommandResult.AskClosed, PlanEffects.None);
+        if (ask.Done || !(ask.Kind == "done" || AskIds.Tracker(id))) return (CommandResult.AskClosed, PlanEffects.None);
         // Tracking begun before wayPoint watched the log is not seen, so a second Done still closes it.
         if (id == AskId.StartPegasus && _readable && !_tracking && !ask.Doubted)
         {
@@ -385,12 +396,12 @@ public sealed partial class PlanFlow
     }
 
     /// <summary>
-    /// What Pegasus's log said since the last look. <paramref name="moved"/> is whether tonight's flight has moved: before that,
+    /// What the tracker's log said since the last look. <paramref name="moved"/> is whether tonight's flight has moved: before that,
     /// lines from the flight before may still be arriving.
     /// </summary>
-    public PlanEffects Pegasus(TrackerRead read, bool moved, DateTimeOffset now)
+    public PlanEffects Tracker(TrackerRead read, bool moved, DateTimeOffset now)
     {
-        if (!WithPegasus) return PlanEffects.None;
+        if (!WithTracker) return PlanEffects.None;
         _readable = read.Readable;
         foreach (var sign in read.Signs)
         {
@@ -421,7 +432,7 @@ public sealed partial class PlanFlow
     /// <summary>Tonight's flight has reached its stand: the report is the one thing left to do in Pegasus.</summary>
     public PlanEffects OnStand(DateTimeOffset now)
     {
-        if (!WithPegasus) return PlanEffects.None;
+        if (!WithTracker) return PlanEffects.None;
         _onStand = true;
         List<PlanEvent> events = [];
         Advance(now, events);
@@ -657,17 +668,17 @@ public sealed partial class PlanFlow
     {
         var booked = StateOf(AskId.MakePlan) == "seen";
         if (booked && IsOpen(AskId.Jumpseat)) Close(events, AskId.Jumpseat, "seen", $"Your flight from {_start.From} is booked.", now);
-        if (!WithPegasus || !booked) return;
+        if (!WithTracker || !booked) return;
         if (!_asks.ContainsKey(AskId.RefreshPegasus)) _asks[AskId.RefreshPegasus] = new() { RaisedAt = now, Kind = "done" };
         // Tracking says the booking shows: closed here, whichever loop read the line.
         if (_trackedLines > 0 && Handling is { On: true } && IsOpen(AskId.RefreshPegasus))
-            Close(events, AskId.RefreshPegasus, "seen", "Your booking shows in Pegasus", now);
+            Close(events, AskId.RefreshPegasus, "seen", $"Your booking shows in {TheTracker}", now);
         if (!_asks.ContainsKey(AskId.StartPegasus) && StateOf(AskId.LoadAtOrigin) is not (null or "open"))
             _asks[AskId.StartPegasus] = new() { RaisedAt = now };
         if (_asks.TryGetValue(AskId.StartPegasus, out var start) && start.Open)
         {
             start.Kind = _readable ? "seen" : "done";
-            if (_tracking) Close(events, AskId.StartPegasus, "seen", "Tracking started in Pegasus", now);
+            if (_tracking) Close(events, AskId.StartPegasus, "seen", $"Tracking started in {TheTracker}", now);
         }
         if (_onStand && StateOf(AskId.StartPegasus) is not (null or "skipped") && !_asks.ContainsKey(AskId.CompletePegasus))
             _asks[AskId.CompletePegasus] = new() { RaisedAt = now };
@@ -675,7 +686,7 @@ public sealed partial class PlanFlow
         {
             complete.Kind = _readable ? "seen" : "done";
             // wayPoint's own Submit waits for its proof, which the line alone is not.
-            if (_sending && Handling is not { HoldsReport: true }) Close(events, AskId.CompletePegasus, "seen", "Pegasus started sending your report", now);
+            if (_sending && Handling is not { HoldsReport: true }) Close(events, AskId.CompletePegasus, "seen", $"{TrackerName} started sending your report", now);
         }
     }
 
@@ -736,19 +747,19 @@ public sealed partial class PlanFlow
             var state = ask.Done ? ask.Close : id == current ? "current" : "waiting";
             var amber = id == AskId.StartPegasus && ask.Open && offBlocks;
             var (title, line) = Words(id, amber);
-            if (Handling is { On: true } handled && AskIds.Pegasus(id)) (title, line) = Handled(handled, id, ask.Open, title, line);
+            if (Handling is { On: true } handled && AskIds.Tracker(id)) (title, line) = Handled(handled, id, ask.Open, title, line);
             if (id == AskId.StartPegasus && ask is { Open: true, Doubted: true } && _readable
                 && !(Handling is { On: true, Start: { } own } && (own.Works || own.LookFirst))) line = $"{NotStarted} Start it there, or tap Done again to close this.";
             if (id == AskId.MakePlan) (title, line) = _airline ? BookingWords(ask.Open, title, line) : MakingWords(ask.Open, title, line);
             if (id == AskId.SubmitFiling) line = FilingLine(ask.Open, line);
             AskView view = new(JsonNamingPolicy.CamelCase.ConvertName(id.ToString()), state, ask.Kind, title, line, ask.RaisedAt, ask.ClosedAt, ask.Fact)
             {
-                CanDone = ask.Kind == "done" || AskIds.Pegasus(id), Amber = amber,
+                CanDone = ask.Kind == "done" || AskIds.Tracker(id), Amber = amber,
                 Window = !ask.Open ? null : id == AskId.MakePlan ? _airline ? BookingWindowState : MakingWindowState
-                    : id == AskId.SubmitFiling ? FilingWindowState : PegasusWorks(id) ? "working" : null,
+                    : id == AskId.SubmitFiling ? FilingWindowState : TrackerWorks(id) ? "working" : null,
                 Open = !ask.Open ? null : id == AskId.MakePlan ? _airline ? BookingOpenWords : MakingOpenWords
                     : id == AskId.SubmitFiling ? FilingOpenWords
-                    : Handling is { On: true } shown && AskIds.Pegasus(id) && shown.Of(id) is { Hidden: true } ? "Open Pegasus" : null,
+                    : Handling is { On: true } shown && AskIds.Tracker(id) && shown.Of(id) is { Hidden: true } ? $"Open {TheTracker}" : null,
                 MayBeBooked = id == AskId.MakePlan && _airline && ask.Open && MayBeBooked,
                 CanRetry = ask.Open && (id == AskId.MakePlan && _airline && MayRetry || id == AskId.SubmitFiling && FilingLimited),
                 MayBeFiled = id == AskId.SubmitFiling && ask.Open && MayBeFiled,
@@ -802,11 +813,11 @@ public sealed partial class PlanFlow
             AskId.MakePlan when _planner.Making is null => ("Generate the plan", $"Make the plan in {_planner.Planner} for this flight, then come back and press I've generated it."),
             AskId.MakePlan => ("Generate the plan", $"{_planner.Planner} is open in your browser with this flight filled in. Press Generate there, then come back and press I've generated it."),
             AskId.SubmitFiling => ("Submit the filing", FileYourself),
-            AskId.RefreshPegasus => ("Refresh Pegasus, your booking is ready", "In Pegasus press refresh, so your booking shows."),
-            AskId.StartPegasus => ("Start the flight in Pegasus", amber
-                ? "wayPoint needs you: start the flight in Pegasus now, or tap Done if it already tracks."
-                : "In Pegasus press Next, then Start Flight."),
-            AskId.CompletePegasus => ("Complete the flight in Pegasus", "In Pegasus press Complete Flight, then Submit. wayPoint never files it for you."),
+            AskId.RefreshPegasus => ($"Refresh {TheTracker}, your booking is ready", $"In {TheTracker} press refresh, so your booking shows."),
+            AskId.StartPegasus => ($"Start the flight in {TheTracker}", amber
+                ? $"wayPoint needs you: start the flight in {TheTracker} now, or tap Done if it already tracks."
+                : $"In {TheTracker} press Next, then Start Flight."),
+            AskId.CompletePegasus => ($"Complete the flight in {TheTracker}", $"In {TheTracker} press Complete Flight, then Submit. wayPoint never files it for you."),
             AskId.Connect => ($"Connect to {_names.Network} in {_names.Client}", $"Paste the callsign and the type in {_names.Client}, then press Connect."),
             AskId.Disconnect => ($"Disconnect from {_names.Network}", $"You are parked and still connected: disconnect in {_names.Client}."),
             AskId.LoadAtOrigin => ($"Load the {_picked?.AircraftIcao ?? "aircraft"} at {origin}",

@@ -42,6 +42,7 @@ public sealed class PluginFlightTests(ITestOutputHelper output)
         flight.Choose<INetworkClient>(id);
         flight.Choose<IAirline>(id);
         flight.Choose<IPlanSource>(id);
+        flight.Choose<IFlightTracker>(id);
         var (samples, network, airline, plans) = (registry.Filling<IReadsSample>().Single(), flight.Of<IFlyingNetwork>()!, flight.Of<IAirline>()!, flight.Of<IPlanSource>()!);
         var (ground, loader) = (registry.Filling<IGroundHandling>().Single(), registry.Filling<ILoadingStatus>().Single());
         var (signIn, planning, filing) = (registry.Filling<ISignInPage>().Single(), registry.Filling<IPlanningPage>().Single(), registry.Filling<IFilingPage>().Single());
@@ -61,7 +62,9 @@ public sealed class PluginFlightTests(ITestOutputHelper output)
         return sample =>
         [
             Loop(samples, p => p.Height(sample)), Loop(ground, p => p.Read(new(id, sample))), Long(loader, (p, ct) => p.ReadAsync(ct)),
-            Long(guard, (p, ct) => p.WaitAsync(false, ct)), Long(tracker, (p, _) => Task.FromResult(p.Hear(["a line"]))),
+            Long(guard, (p, ct) => p.WaitAsync(false, ct)), Long(tracker, (p, _) => Task.FromResult(p.Hear(["a line"]))), Long(tracker, (p, ct) => p.LookAsync(null, ct)),
+            Act<IStartsFlights>((p, ct) => p.StartAsync(new(1, TrackerStep.Start, null), ct)), Act<ICompletesFlights>((p, ct) => p.CompleteAsync(new(2, TrackerStep.Complete, null), ct)),
+            Act<ISubmitsReports>((p, ct) => p.SubmitAsync(new(3, TrackerStep.Submit, null), ct)),
             Long(sky, (p, ct) => p.ReadAsync(["XEXA"], ct)), Long(forecast, (p, ct) => p.ReadAsync(["XEXA"], Support.At(0), ct)), Loop(charts, p => p.Link(new("XEXA", "XEXB", null))),
             Loop(real, p => p.AskTrack("example")), Loop(real, p => p.ReadTrack("{}")), Loop(finds, p => p.AskUsage()), Loop(finds, p => p.ReadUsage("{}")),
             Loop(finds, p => p.AskFlights("XEXA", "XEXB", Support.At(0), Support.At(1), 10)), Loop(finds, p => p.ReadFlights("{}")), Loop(finds, p => p.AskSummary("example")), Loop(finds, p => p.ReadSummary("{}")),

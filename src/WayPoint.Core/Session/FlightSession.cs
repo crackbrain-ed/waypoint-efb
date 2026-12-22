@@ -14,7 +14,7 @@ public enum CommandResult
 {
     Ok, NotInterrupted, QuestionChanged, StoreUnavailable, BadCode, SameAirports, UnknownScenario, FlightOpen, NoFlight, NotCompleted,
     SetupNeeded, NoAsk, AskClosed, ReadRefused, NotPlanFlight, NoFilingLink, NotOnlineFlight,
-    BadRegistration, BadType, BadCallsign, BadDeparture, NotCancellable, NotOpen, ClosingOver, PegasusOver, ClientOver, UnknownSite, SwitchOff,
+    BadRegistration, BadType, BadCallsign, BadDeparture, NotCancellable, NotOpen, ClosingOver, TrackerOver, ClientOver, UnknownSite, SwitchOff,
     BadGoal, GoalsNotYet, CoachingChanged, BadTopic, NotOnline, NoticeOver, ReportOpen, ReportYours, BookingBusy, FilingBusy, Jumpseating, ToolNotFound, ToolNotStarted, ToolHidden, NothingHeld, AwayOver,
     PlanUnread,
 }
@@ -117,7 +117,7 @@ public sealed partial class FlightSession
     private static readonly TimeSpan PickUpRetry = TimeSpan.FromSeconds(5);
 
     public FlightSession(FlightRecorder recorder, StageRules stageRules, SessionRules rules,
-        SimSourceKind kind = SimSourceKind.Real, Func<SetupSettings>? setup = null, Action<string>? log = null, Pegasus.IReportKeeper? reports = null, TimeProvider? clock = null,
+        SimSourceKind kind = SimSourceKind.Real, Func<SetupSettings>? setup = null, Action<string>? log = null, Tracking.IReportKeeper? reports = null, TimeProvider? clock = null,
         Plugins.PluginRegistry? plugins = null)
     {
         _plugins = plugins;
@@ -543,7 +543,7 @@ public sealed partial class FlightSession
 
     /// <summary>
     /// An open flight ended by the pilot, wherever it is: kept as incomplete with what was recorded. Nothing is sent to the
-    /// sim, the client or Pegasus; a countdown or a program still to be started goes with the flight.
+    /// sim, the client or the tracker; a countdown or a program still to be started goes with the flight.
     /// </summary>
     public CommandResult End(string id, DateTimeOffset now)
     {
@@ -1434,7 +1434,7 @@ public sealed partial class FlightSession
             new RecorderView(Recording(state), _recorder.LastSavedAt, (_recorder.Store as ReopeningStore)?.Problem),
             Recent())
         {
-            Setup = SetupBriefOf(), Tools = ToolStates(), Offer = OfferAt(now), Closing = _closing, Pegasus = PegasusView(), Sessions = _sessions, AppNotices = _appNotices, Lists = WayPoint.Core.Booking.AirlinePages.Automatic(Settings) ? _lists : null, AirlineAirport = _airlineAirport,
+            Setup = SetupBriefOf(), Tools = ToolStates(), Offer = OfferAt(now), Closing = _closing, Pegasus = TrackerCountdown(), Sessions = _sessions, AppNotices = _appNotices, Lists = WayPoint.Core.Booking.AirlinePages.Automatic(Settings) ? _lists : null, AirlineAirport = _airlineAirport,
             Jumpseat = WayPoint.Core.Booking.AirlinePages.Automatic(Settings) ? _jumpseat : null,
             Wallpaper = WallpaperNow(), Look = LookNow(), UnsentReport = _unsentReport?.Callsign, UnsentReportFlight = _unsentReport?.FlightId, StillConnected = _stillConnected,
         };

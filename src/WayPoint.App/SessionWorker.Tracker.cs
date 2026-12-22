@@ -1,0 +1,267 @@
+using Microsoft.AspNetCore.Http;
+using WayPoint.Core.Plugins;
+using WayPoint.Core.Plugins.Contracts;
+using WayPoint.Core.Session;
+using WayPoint.Core.Setup;
+using WayPoint.Core.Starting;
+using WayPoint.Core.Tracking;
+using static WayPoint.App.CommandAnswers;
+using static WayPoint.App.WebServer;
+
+namespace WayPoint.App;
+
+/// <summary>What looking and pressing in the tracker's window needs. Without it nothing is ever pressed.</summary>
+/// <param name="Clock">Real time, never the replay's: the countdown is the pilot's.</param>
+public sealed record HandlingParts(ITrackerWindow Window, TimeProvider Clock);
+
+public sealed partial class SessionWorker
+{
+    private Task _handlingLoop = Task.CompletedTask;
+    /// <summary>One turn at a time, so an older look is never judged after a newer one.</summary>
+    private readonly SemaphoreSlim _handlingTurn = new(1, 1);
+    /// <summary>The log gives its lines once: read and applied in one piece, by the poll and by the handling.</summary>
+    private readonly SemaphoreSlim _trackerLog = new(1, 1);
+    /// <summary>The press decided on and not answered yet. Used on the session's channel only.</summary>
+    private Pressing? _pressing;
+
+    /// <summary>One press from its decision on. Taking it back and its going out exclude each other.</summary>
+    /// <param name="expected">The flight the window was matched with.</param>
+    /// <param name="tracker">The program it is made in.</param>
+    private sealed class Pressing(string flightId, TrackerStep step, TrackedFlight? expected, string? tracker, CancellationTokenSource cancel)
+    {
+        public string FlightId => flightId;
+        public TrackerStep Step => step;
+        public TrackedFlight? Expected => expected;
+        public string? Tracker => tracker;
+        /// <summary>Cancelled when it was taken back.</summary>
+        public CancellationTokenSource Cancel => cancel;
+        private const int Out = 1, Back = 2;
+        private int _at;
+        /// <summary>Asked last, right before the press: from true on it can't be taken back.</summary>
+        public bool GoesOut() => Interlocked.CompareExchange(ref _at, Out, 0) == 0;
+        /// <summary>From here on it is not made, unless it went out already.</summary>
+        public void TakeBack() => Interlocked.CompareExchange(ref _at, Back, 0);
+    }
+
+    private readonly long _handlingFrom;
+    /// <summary>How often the pilot has taken the tracker's tick away.</summary>
+    private volatile int _trackerTaken;
+    /// <summary>What was last logged of why nothing is pressed, and for which flight.</summary>
+    private (string? FlightId, string Why)? _trackerWhy;
+    /// <summary>The shape of the look last logged, and for which flight.</summary>
+    private (string? FlightId, string Shape)? _trackerShape;
+
+    /// <summary>Whether somebody could see a countdown and stop it: a connected page that is not locked.</summary>
+    public Func<bool> ScreenSeen { get; set; } = () => false;
+
+    private async Task PollToHandle()
+    {
+        using var timer = new PeriodicTimer(TimeSpan.FromSeconds(1));
+        try
+        {
+            do await PollTrackerAsync(); while (await timer.WaitForNextTickAsync(_stop.Token));
+        }
+        catch (OperationCanceledException) { }
+    }
+
+    /// <summary>One turn: what must be read is read off the channel, decided on it, and the press made off it.</summary>
+    public async Task PollTrackerAsync()
+    {
+        if (_plans is not { Handling: { } parts } plans) return;
+        try
+        {
+            await _handlingTurn.WaitAsync(_stop.Token);
+            try { await HandlingTurn(plans, parts); }
+            finally { _handlingTurn.Release(); }
+        }
+        catch (OperationCanceledException) { }
+        catch (Exception e) { _log?.Invoke($"Handling the tracker failed: {e.GetType().Name}"); }
+    }
+
+    private async Task ReadTrackerAsync(FlightTracking tracking, string watch)
+    {
+        await _trackerLog.WaitAsync(_stop.Token);
+        try
+        {
+            var seen = await tracking.ReadAsync(watch, _stop.Token);
+            await Command((s, now) => { s.TrackerArrived(watch, seen, now); return true; });
+        }
+        finally { _trackerLog.Release(); }
+    }
+
+    private async Task HandlingTurn(WorkerPlans plans, HandlingParts parts)
+    {
+        TimeSpan Elapsed() => parts.Clock.GetElapsedTime(_handlingFrom);
+        var taken = _trackerTaken;
+        var (watch, id, called, roles, flight) = await Command((s, now) =>
+        {
+            var watch = s.TrackerWants(now, Elapsed()) ? s.TrackerWatch() : null;
+            return (watch, s.TrackerId, s.TrackerName, watch is null ? null : s.TrackerOf(watch), s.TrackedFlight());
+        });
+        // No setting, no flight, nothing left to do: no process, log or window call.
+        if (watch is null || id is null) return;
+        var leaving = await Command((_, _) => _busy.Contains(id));
+
+        // The log of another tracker says nothing of this flight.
+        if (plans.Tracking is { } tracking && tracking.Program == id) await ReadTrackerAsync(tracking, watch);
+        var logAtLook = await Command((s, _) => s.TrackerLogNow());
+        var running = leaving ? false
+            : (await Task.Run(() => plans.Watch.Running([id]), _stop.Token)).GetValueOrDefault(id);
+        var look = running == false ? new(WindowReach.NotRunning) : await Look(parts, called, roles, flight);
+
+        var press = await Command((s, now) =>
+        {
+            // Asked to close meanwhile: a program on its way out reads as not running.
+            var gone = leaving || _busy.Contains(id);
+            // The picked plan changed meanwhile: the look was matched against another flight and counts for nothing.
+            var changed = !Equals(s.TrackedFlight(), flight);
+            var given = changed ? null : s.TrackerTurn(now, Elapsed(), ScreenSeen(), gone ? false : running,
+                gone ? new(WindowReach.NotRunning) : look, logAtLook);
+            LogWhy(s);
+            if (given is not { } next) return null;
+            var cancel = CancellationTokenSource.CreateLinkedTokenSource(_stop.Token);
+            _pressing = new(next.FlightId, next.Step, flight, id, cancel);
+            return ((Pressing Way, TrackerLook Seen, CancellationToken Token)?)(_pressing, next.Seen, cancel.Token);
+        });
+        if (press is not var (made, seen, token)) return;
+
+        var name = made.Step.ToString().ToLowerInvariant();
+        _log?.Invoke($"Pressing {name} in {called}.");
+        // Every press has a countdown, so every press needs a screen that could have stopped it. A switch or a tick that went off
+        // counts from its save on: the channel takes the press back only when it comes to it.
+        bool May() => !_stop.IsCancellationRequested && !token.IsCancellationRequested && ScreenSeen()
+            && SwitchedOn(plans, PluginActions.Of(made.Step).Action) && _trackerTaken == taken && made.GoesOut();
+        PressAnswer answer;
+        try
+        {
+            answer = await parts.Window.PressAsync(made.Step, seen, roles, flight, May, token).WaitAsync(_stop.Token);
+        }
+        catch (OperationCanceledException) when (_stop.IsCancellationRequested) { return; }
+        catch (Exception e)
+        {
+            _log?.Invoke($"Pressing in {called} failed: {e.GetType().Name}");
+            answer = new(PressResult.CantTell);
+        }
+        // Whatever of it still runs presses nothing from here on.
+        finally { made.TakeBack(); }
+        _log?.Invoke(answer.Result.ToString());
+        await Command((s, _) =>
+        {
+            s.TrackerAnswered(made.FlightId, made.Step, answer, Elapsed());
+            LogWhy(s);
+            _pressing = null;
+            return true;
+        });
+    }
+
+    /// <summary>The pilot's switches as they are saved now. The report has one of its own beside the first.</summary>
+    private static bool SwitchedOn(WorkerPlans plans, string action) =>
+        plans.Setup.Settings is { HandlesTracker: true } saved && (action != Capability.TrackerSubmit || saved.SubmitReport);
+
+    /// <summary>One line when the reason changes; the words are fixed and hold nothing of the window.</summary>
+    private void LogWhy(FlightSession session)
+    {
+        if (session.TrackerWhy() is not { } why) return;
+        if (_trackerWhy != (session.FlightId, why))
+        {
+            _trackerWhy = (session.FlightId, why);
+            _log?.Invoke($"{session.TrackerName}: {why}");
+        }
+        // The page that held it, in states and counts only; a shape already written is not written again.
+        if (session.TrackerLastLook() is not { Shape: { } shape } look || _trackerShape == (session.FlightId, shape)) return;
+        _trackerShape = (session.FlightId, shape);
+        // The plugin's words are written only when they are of the core's list.
+        if (LookWords.Are(look.Words)) _log?.Invoke($"{LookWords.Line(session.TrackerName)}{look.Words}");
+    }
+
+    private async Task<TrackerLook> Look(HandlingParts parts, string called, FlightRoles? roles, TrackedFlight? flight)
+    {
+        try { return await parts.Window.LookAsync(roles, flight, _stop.Token).WaitAsync(_stop.Token); }
+        catch (OperationCanceledException) when (_stop.IsCancellationRequested) { throw; }
+        catch (Exception e)
+        {
+            _log?.Invoke($"Reading {called}'s window failed: {e.GetType().Name}");
+            return new(WindowReach.CantRead);
+        }
+    }
+
+    /// <summary>Before a command answers and after each work item: a press that is no longer wanted is taken back before it is made.</summary>
+    private void EndPresses()
+    {
+        if (_pressing is not { } press || press.Cancel.IsCancellationRequested) return;
+        // The booking the press was matched against must still be the picked plan's.
+        if (!_session.StillHandling(press.FlightId, press.Step, _source.Clock.GetUtcNow()) || (press.Tracker is { } its && _busy.Contains(its))
+            || !Equals(_session.TrackedFlight(), press.Expected))
+        {
+            press.TakeBack();
+            press.Cancel.Cancel();
+        }
+    }
+
+    /// <summary>
+    /// Brings the tracker's window forward, or starts it. Only for the flight held; a flight that is not held changes nothing.
+    /// </summary>
+    public async Task<(CommandResult Result, Snapshot Snapshot)> OpenTrackerAsync(string id)
+    {
+        var (held, tracker, called) = await Command((s, _) => (s.HoldsFlight(id), s.TrackerId, s.TrackerName));
+        if (!held) return await Command((_, _) => CommandResult.NoFlight);
+        if (_plans?.Front is not { } front || tracker is null) return await Command((_, _) => CommandResult.ToolNotFound);
+        FrontResult result;
+        try { result = await front.BringAsync(tracker, _stop.Token); }
+        catch (OperationCanceledException) when (_stop.IsCancellationRequested) { throw; }
+        catch (Exception e)
+        {
+            _log?.Invoke($"Opening {called} failed: {e.GetType().Name}");
+            result = FrontResult.Failed;
+        }
+        if (result == FrontResult.Hidden) _log?.Invoke($"Opening {called}: it runs with its window hidden, nothing started.");
+        // A cancel committed during the action answers as no flight, not as a success.
+        return await Command((s, _) => !s.HoldsFlight(id) ? CommandResult.NoFlight : result switch
+        {
+            FrontResult.NotFound => CommandResult.ToolNotFound,
+            FrontResult.Failed => CommandResult.ToolNotStarted,
+            // Running with its window in the tray: nothing was started or shown, and the pilot opens it there.
+            FrontResult.Hidden => CommandResult.ToolHidden,
+            _ => CommandResult.Ok,
+        });
+    }
+
+    /// <summary>"Send it": wayPoint goes on with the report where its own rules let it press.</summary>
+    public Task<(CommandResult Result, Snapshot Snapshot)> SendReportAsync(string id) => Command((s, now) => s.SendReport(id, now));
+
+    /// <summary>"It's sent", on Fly.</summary>
+    public Task<(CommandResult Result, Snapshot Snapshot)> ReportSentAsync(string id) => Command((s, _) => s.ReportSent(id));
+
+    /// <summary>"Leave it to me", for the countdown the page showed.</summary>
+    public Task<(CommandResult Result, Snapshot Snapshot)> LeaveTrackerAsync(string id, int round) =>
+        Command((s, _) => s.LeaveTracker(id, round));
+}
+
+/// <summary>Behind the paths the tracker's plugin declares.</summary>
+internal static class TrackerRoutes
+{
+    public static IEnumerable<CoreRoute> Of(WebServer.WebParts parts)
+    {
+        var trackers = (parts.Plugins?.Filling<IFlightTracker>() ?? []).Select(t => t.Plugin).ToList();
+        foreach (var tracker in trackers)
+            foreach (var route in Of(parts, tracker.Id, tracker.Called)) yield return route;
+        // The reminder is wayPoint's own and outlives its tracker: the pilot's word that it was sent is taken without it too.
+        foreach (var id in trackers.Select(t => t.Id).DefaultIfEmpty(""))
+            yield return new(id, "reportSent", RouteMethod.Post, async (string id) => CommandAnswers.Told(await parts.Worker.ReportSentAsync(id), null),
+                Always: new("reportSent", RouteMethod.Post, "/api/flights/{id}/report/sent"));
+    }
+
+    private static IEnumerable<CoreRoute> Of(WebServer.WebParts parts, string plugin, string called)
+    {
+        var worker = parts.Worker;
+        IResult Answer((CommandResult Result, Snapshot Snapshot) done) => Told(done, called);
+        yield return new(plugin, "leave", RouteMethod.Post, async (string id, HttpRequest request) =>
+            (await Body<KeepBody>(request))?.Round is { } round
+                ? Answer(await worker.LeaveTrackerAsync(id, round)) : Refusal(CommandResult.TrackerOver, called));
+        yield return new(plugin, "open", RouteMethod.Post, async (string id) => Answer(await worker.OpenTrackerAsync(id)), OpensWindow: true);
+        yield return new(plugin, "sendReport", RouteMethod.Post, async (string id) => Answer(await worker.SendReportAsync(id)));
+        if (parts.Setup is not { } setup) yield break;
+        yield return new(plugin, "handle", RouteMethod.Post, SetupAnswers.Switch(parts, setup, setup.TrackerAsync));
+        yield return new(plugin, "submit", RouteMethod.Post, SetupAnswers.Switch(parts, setup, setup.TrackerSubmitAsync));
+    }
+}

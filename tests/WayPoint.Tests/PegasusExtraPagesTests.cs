@@ -1,4 +1,6 @@
-using WayPoint.Core.Pegasus;
+using WayPoint.Core.Tracking;
+using WayPoint.Plugins.Pegasus;
+using WayPoint.Core.Plugins.Contracts;
 using static WayPoint.Tests.Looks;
 
 namespace WayPoint.Tests;
@@ -21,31 +23,31 @@ public sealed class PegasusExtraPagesTests
         };
 
     /// <summary>The flight view at its end: Cancel and Complete Flight, the step bar, this flight's line and more icons.</summary>
-    internal static PegasusLook End(BookingMatch line = BookingMatch.Same) =>
-        (Look(complete: ControlState.Enabled, cancels: 1, unnamed: 9, steps: 4, line: line, view: PegasusView.Other) with { MayEnd = true, Buttons = 6 }).Marked();
+    internal static PegasusLook End(FlightMatch line = FlightMatch.Same) =>
+        (Look(complete: ControlState.Enabled, cancels: 1, unnamed: 9, steps: 4, line: line, view: PegasusView.Other) with { MayEnd = true, Buttons = 6 });
 
-    private static PegasusLook M(PegasusLook look) => look.Marked();
+    private static PegasusLook M(PegasusLook look) => look;
 
-    private static readonly PegasusLogFacts Log = new(true, false, 0, 0, 0);
+    private static readonly TrackerLogFacts Log = new(true, false, 0, 0, 0);
 
-    private static PegasusFacts Prepare => new(
+    private static TrackerFacts Prepare => new(
         Submits: true, Booked: true, Running: true, SimRunning: true, SimGone: false, Unmoved: true, OnStand: false,
         AtOrigin: true, AtDestination: false, OnGround: true, StoodStill: true, EnginesOff: true, BrakeSet: true,
         Log, ScreenSeen: true, Look: null, LogAtLook: null)
     { RefreshAsk = true, StartAsk = true, CompleteAsk = false };
 
-    private static PegasusFacts Stand => Prepare with
+    private static TrackerFacts Stand => Prepare with
     {
         Unmoved = false, OnStand = true, AtOrigin = false, AtDestination = true, Log = Log with { Completed = true },
         RefreshAsk = false, StartAsk = false, CompleteAsk = true,
     };
 
-    private sealed class Run(PegasusFacts facts)
+    private sealed class Run(TrackerFacts facts)
     {
-        public PegasusFacts Facts { get; set; } = facts;
-        private readonly HashSet<PegasusStep> _pressed = [];
-        public PegasusHandling Handling { get; } = new(Id, PegasusNames.Shipped, _ => false);
-        public List<(PegasusStep Step, PegasusControl Control)> Presses { get; } = [];
+        public TrackerFacts Facts { get; set; } = facts;
+        private readonly HashSet<TrackerStep> _pressed = [];
+        public TrackerHandling Handling { get; } = new(Id, "Pegasus", PegasusNames.Shipped.Steps(), _ => false);
+        public List<(TrackerStep Step, PegasusControl Control)> Presses { get; } = [];
         private double _now;
 
         public void Turns(PegasusLook look, int count)
@@ -53,8 +55,8 @@ public sealed class PegasusExtraPagesTests
             for (var i = 0; i < count; i++)
             {
                 var at = TimeSpan.FromSeconds(++_now);
-                if (Handling.Step(Facts with { Look = look, LogAtLook = Facts.Log }, at) is not { } press) continue;
-                Presses.Add((press.Step, PegasusHandling.ControlOf(press.Step, press.Seen)));
+                if (Handling.Step(Facts with { Look = look.Told(), LogAtLook = Facts.Log }, at) is not { } press) continue;
+                Presses.Add((press.Step, PegasusShapes.ControlOf(press.Step, look)!.Value));
                 _pressed.Add(press.Step);
                 Handling.Answered(press.Step, new(PressResult.Pressed), at);
             }
@@ -69,8 +71,8 @@ public sealed class PegasusExtraPagesTests
         foreach (var button in PegasusShapes.Forwards) Assert.Equal(button, PegasusShapes.ForwardOf(M(Extra(button))));
         foreach (var twin in new[]
         {
-            Extra() with { UserLine = BookingMatch.Differs }, Extra() with { BookingFields = BookingMatch.Differs },
-            Extra() with { Listed = BookingMatch.Differs }, Extra() with { Buttons = 2 }, Extra() with { Buttons = 2, Cancels = 1 },
+            Extra() with { UserLine = FlightMatch.Differs }, Extra() with { BookingFields = FlightMatch.Differs },
+            Extra() with { Listed = FlightMatch.Differs }, Extra() with { Buttons = 2 }, Extra() with { Buttons = 2, Cancels = 1 },
             Extra() with { OtherButtons = 1 }, Extra() with { TextFields = 1 }, Extra() with { Question = true },
             Extra() with { View = PegasusView.Select }, Extra() with { StepButtons = 1 }, Extra() with { Reach = WindowReach.TrayOnly },
             Extra() with { Controls = new Dictionary<PegasusControl, ControlState> { [PegasusControl.Ok] = ControlState.Disabled } },
@@ -93,15 +95,15 @@ public sealed class PegasusExtraPagesTests
         Assert.Empty(run.Presses);
         Assert.Equal("forward", run.Handling.View?.Step);
         run.Turns(M(Extra()), 1);
-        Assert.Equal([(PegasusStep.Forward, PegasusControl.Ok)], run.Presses);
+        Assert.Equal([(TrackerStep.Forward, PegasusControl.Ok)], run.Presses);
         run.Turns(Empty, 12);
-        Assert.Equal([PegasusStep.Forward, PegasusStep.Refresh], run.Presses.Select(p => p.Step));
+        Assert.Equal([TrackerStep.Forward, TrackerStep.Refresh], run.Presses.Select(p => p.Step));
     }
 
     [Fact]
     public void Its_twins_are_never_pressed()
     {
-        foreach (var twin in new[] { Extra() with { UserLine = BookingMatch.Differs }, Extra() with { Buttons = 2, Cancels = 1 }, Extra() with { Buttons = 2, OtherButtons = 1 } })
+        foreach (var twin in new[] { Extra() with { UserLine = FlightMatch.Differs }, Extra() with { Buttons = 2, Cancels = 1 }, Extra() with { Buttons = 2, OtherButtons = 1 } })
         {
             var run = new Run(Prepare);
             run.Turns(M(twin), 60);
@@ -123,8 +125,8 @@ public sealed class PegasusExtraPagesTests
         var run = new Run(Prepare);
         // Four extra pages, each told from the one before by its icons.
         foreach (var icons in new[] { 4, 5, 6, 7 }) run.Turns(M(Extra(unnamed: icons)), 15);
-        Assert.Equal(PegasusHandling.MaxForwards, run.Presses.Count);
-        Assert.All(run.Presses, p => Assert.Equal(PegasusStep.Forward, p.Step));
+        Assert.Equal(TrackerHandling.MaxForwards, run.Presses.Count);
+        Assert.All(run.Presses, p => Assert.Equal(TrackerStep.Forward, p.Step));
     }
 
     [Fact]
@@ -138,9 +140,8 @@ public sealed class PegasusExtraPagesTests
     [Fact]
     public void Forward_presses_only_the_button_of_the_page_seen()
     {
-        Assert.Equal(PegasusControl.Next, PegasusHandling.ControlOf(PegasusStep.Forward, M(Extra(PegasusControl.Next))));
-        Assert.Throws<ArgumentException>(() => PegasusHandling.ControlOf(PegasusStep.Forward));
-        Assert.Throws<ArgumentException>(() => PegasusHandling.ControlOf(PegasusStep.Forward, Completed));
+        Assert.Equal(PegasusControl.Next, PegasusShapes.ControlOf(TrackerStep.Forward, M(Extra(PegasusControl.Next))));
+        Assert.Null(PegasusShapes.ControlOf(TrackerStep.Forward, Completed));
     }
 
     [Fact]
@@ -151,7 +152,7 @@ public sealed class PegasusExtraPagesTests
         Assert.False(PegasusShapes.CompletePage(End()));
         foreach (var twin in new[]
         {
-            End(BookingMatch.Differs), End(BookingMatch.Unknown), M(End() with { MayEnd = false }), M(End() with { OtherButtons = 1 }),
+            End(FlightMatch.Differs), End(FlightMatch.Unknown), M(End() with { MayEnd = false }), M(End() with { OtherButtons = 1 }),
             M(End() with { Cancels = 0 }), M(End() with { Cancels = 2 }), M(End() with { Question = true }), M(End() with { UnnamedButtons = 13 }),
             M(End() with { NoFlight = true }), M(End() with { TextFields = 1 }),
             M(End() with { Controls = new Dictionary<PegasusControl, ControlState>(End().Controls) { [PegasusControl.Submit] = ControlState.Enabled } }),
@@ -165,7 +166,7 @@ public sealed class PegasusExtraPagesTests
     {
         var run = new Run(Stand);
         run.Turns(End(), 11);
-        Assert.Equal([(PegasusStep.Complete, PegasusControl.CompleteFlight)], run.Presses);
+        Assert.Equal([(TrackerStep.Complete, PegasusControl.CompleteFlight)], run.Presses);
         run.Turns(Summary, 12);
         Assert.Equal([PegasusControl.CompleteFlight, PegasusControl.Submit], run.Presses.Select(p => p.Control));
         Assert.DoesNotContain(run.Presses, p => p.Control is not (PegasusControl.CompleteFlight or PegasusControl.Submit));
@@ -174,7 +175,7 @@ public sealed class PegasusExtraPagesTests
     [Fact]
     public void Another_flights_line_at_the_end_presses_nothing_and_says_so()
     {
-        foreach (var look in new[] { End(BookingMatch.Differs), M(Completed with { UserLine = BookingMatch.Differs }) })
+        foreach (var look in new[] { End(FlightMatch.Differs), M(Completed with { UserLine = FlightMatch.Differs }) })
         {
             var run = new Run(Stand);
             run.Turns(look, 90);
@@ -196,8 +197,8 @@ public sealed class PegasusExtraPagesTests
     {
         var run = new Run(Stand);
         run.Turns(End(), 11);
-        run.Turns(M(Summary with { UserLine = BookingMatch.Differs }), 40);
-        Assert.Equal([PegasusStep.Complete], run.Presses.Select(p => p.Step));
+        run.Turns(M(Summary with { UserLine = FlightMatch.Differs }), 40);
+        Assert.Equal([TrackerStep.Complete], run.Presses.Select(p => p.Step));
     }
 
     [Fact]
@@ -207,12 +208,12 @@ public sealed class PegasusExtraPagesTests
         run.Turns(Empty, 15);
         run.Turns(Pilot(), 15);
         run.Turns(Start(), 15);
-        Assert.Contains(run.Presses, p => p.Step == PegasusStep.Start);
+        Assert.Contains(run.Presses, p => p.Step == TrackerStep.Start);
         var before = run.Presses.Count;
         // Past the start's own wait for tracking, after which it stops: still nothing.
         run.Turns(M(Extra()), 100);
         Assert.Equal(before, run.Presses.Count);
-        Assert.DoesNotContain(run.Presses, p => p.Step == PegasusStep.Forward);
+        Assert.DoesNotContain(run.Presses, p => p.Step == TrackerStep.Forward);
     }
 
     [Fact]

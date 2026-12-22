@@ -2,7 +2,10 @@ using System.Net.Http.Json;
 using System.Reflection;
 using System.Text.Json;
 using WayPoint.App;
-using WayPoint.Core.Pegasus;
+using WayPoint.Core.Plugins;
+using WayPoint.Core.Tracking;
+using WayPoint.Plugins.Pegasus;
+using WayPoint.Core.Plugins.Contracts;
 using WayPoint.Core.Session;
 using WayPoint.Core.Setup;
 using WayPoint.Core.Sim;
@@ -55,26 +58,27 @@ public sealed class TakenBackBeforeAnswerTests
     }
 
     /// <summary>The scripted Pegasus; a press waits at the gate before it is made.</summary>
-    private sealed class HeldPress(IPegasusWindow inner) : IPegasusWindow
+    private sealed class HeldPress(ITrackerWindow inner) : ITrackerWindow
     {
+        public Func<string, bool> Allowed { get => inner.Allowed; set => inner.Allowed = value; }
         public TaskCompletionSource<CancellationToken> Began { get; } = new(TaskCreationOptions.RunContinuationsAsynchronously);
         public TaskCompletionSource Gate { get; } = new(TaskCreationOptions.RunContinuationsAsynchronously);
         public TaskCompletionSource<PressResult> Over { get; } = new(TaskCreationOptions.RunContinuationsAsynchronously);
         /// <summary>The only press that waits; null for the first of all.</summary>
-        public PegasusControl? Only { get; set; }
+        public TrackerStep? Only { get; set; }
         /// <summary>Taking the press back fails.</summary>
         public bool CancelThrows { get; set; }
 
-        public Task<PegasusLook> LookAsync(string? executable, PegasusFlight? flight, CancellationToken ct) => inner.LookAsync(executable, flight, ct);
+        public Task<TrackerLook> LookAsync(FlightRoles? chosen, TrackedFlight? flight, CancellationToken ct) => inner.LookAsync(chosen, flight, ct);
 
         public async Task<PressAnswer> PressAsync(
-            PegasusControl control, PegasusLook seen, string? executable, PegasusFlight? flight, Func<bool> may, CancellationToken ct)
+            TrackerStep step, TrackerLook seen, FlightRoles? chosen, TrackedFlight? flight, Func<bool> goesOut, CancellationToken ct)
         {
-            if (Only is { } only && control != only) return await inner.PressAsync(control, seen, executable, flight, may, ct);
+            if (Only is { } only && step != only) return await inner.PressAsync(step, seen, chosen, flight, goesOut, ct);
             if (CancelThrows) ct.Register(() => throw new InvalidOperationException("the take-back failed"));
             Began.TrySetResult(ct);
             await Gate.Task;
-            var answer = await inner.PressAsync(control, seen, executable, flight, may, ct);
+            var answer = await inner.PressAsync(step, seen, chosen, flight, goesOut, ct);
             Over.TrySetResult(answer.Result);
             return answer;
         }
@@ -85,7 +89,7 @@ public sealed class TakenBackBeforeAnswerTests
     {
         public PumpedSource Source { get; } = VamsysRunTests.AtTheStart();
         public HeldLoop Loop { get; } = new();
-        public PegasusScript Script { get; }
+        public ScriptedTracker Script { get; }
         public HeldPress Window { get; }
         public Host Host { get; private set; } = null!;
         public string Id { get; private set; } = "";
@@ -95,7 +99,7 @@ public sealed class TakenBackBeforeAnswerTests
         private PressOut()
         {
             var path = Path.Combine(Path.GetDirectoryName(ExamplePath)!, "pegasus", "handled.jsonl");
-            Script = new(path, () => Source.Hand.GetUtcNow() - Example().StartUtc, PegasusNames.Shipped, Source.Hand);
+            Script = new(path, () => Source.Hand.GetUtcNow() - Example().StartUtc, Source.Hand);
             Window = new(Script);
         }
 
@@ -103,9 +107,9 @@ public sealed class TakenBackBeforeAnswerTests
         {
             var run = new PressOut();
             run.Window.CancelThrows = cancelThrows;
-            if (submit) run.Window.Only = PegasusControl.Submit;
+            if (submit) run.Window.Only = TrackerStep.Submit;
             run.Host = await Host.Start(run.Source, pegasus: run.Script, tee: run.Loop.Logged, watch: new FixedProgramWatch(),
-                handling: new(run.Window, new FixedProgramDetector(Support.Programs).Executable, PegasusNames.Shipped, run.Source.Hand));
+                handling: new(run.Window, run.Source.Hand));
             await VamsysRunTests.SetUp(run.Host);
             await run.Host.Setup("pegasus", new { on = true });
             if (submit) await run.Host.Setup("pegasus/submit", new { on = true });
@@ -145,7 +149,7 @@ public sealed class TakenBackBeforeAnswerTests
         var plan = typeof(FlightSession).GetField("_plan", Any)!.GetValue(session)!;
         var field = plan.GetType().GetField("_picked", Any)!;
         field.SetValue(plan, (WayPoint.Core.Plans.PlanSummary)field.GetValue(plan)! with { Callsign = "XEXZ" });
-        return session.PegasusFlight()?.Callsign == "XEXZ";
+        return session.TrackedFlight()?.Callsign == "XEXZ";
     }
 
     /// <summary>Risk 1: no press in Pegasus after the answer that took it back. "fails" changes the plan and then throws.</summary>
@@ -162,7 +166,7 @@ public sealed class TakenBackBeforeAnswerTests
         await run.Loop.Answered(run.Host, () => answer = how switch
         {
             "plan" => run.Host.Command((s, _) => ReplacePlan(s)),
-            "leave" => worker.LeavePegasusAsync(run.Id, 1),
+            "leave" => worker.LeaveTrackerAsync(run.Id, 1),
             "cancel" => worker.CancelAsync(run.Id),
             _ => run.Host.Command<bool>((s, _) => ReplacePlan(s) ? throw new InvalidOperationException("after the change") : false),
         });
@@ -210,7 +214,7 @@ public sealed class TakenBackBeforeAnswerTests
     public async Task A_press_still_wanted_is_made()
     {
         await using var run = await PressOut.Start();
-        await run.Loop.Answered(run.Host, () => run.Host.Worker.LeavePegasusAsync(run.Id, 99));
+        await run.Loop.Answered(run.Host, () => run.Host.Worker.LeaveTrackerAsync(run.Id, 99));
         Assert.False(run.Token.IsCancellationRequested);
         Assert.Equal(PressResult.Pressed, await run.GoOn());
         Assert.Single(run.Script.Presses);

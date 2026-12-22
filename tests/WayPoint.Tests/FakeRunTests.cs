@@ -7,7 +7,9 @@ using WayPoint.App;
 using WayPoint.Core.Closing;
 using WayPoint.Core.Aircraft;
 using WayPoint.Core.Network;
-using WayPoint.Core.Pegasus;
+using WayPoint.Core.Tracking;
+using WayPoint.Plugins.Pegasus;
+using WayPoint.Core.Plugins.Contracts;
 using WayPoint.Core.Plugins;
 using WayPoint.Core.Plans;
 using WayPoint.Core.Replay;
@@ -399,10 +401,10 @@ public sealed class WiringTests : IDisposable
                 typeof(ScriptedToolWatch), typeof(RecordingUrlOpener), typeof(JsonSettingsStore), typeof(PluginNetwork), typeof(AskConnector), typeof(FixtureAircraft), typeof(FixtureProgramLog),
                 typeof(ScriptedToolWatch), typeof(ScriptedToolCloser),
                 typeof(WebViewPageHost), typeof(WayPoint.Core.Plans.PlanWindow), typeof(FakePlanPage),
-                typeof(ScriptedToolWatch), typeof(ScriptedToolStarter), typeof(PegasusScript), typeof(WayPoint.Core.Pages.SiteSessions), typeof(WayPoint.Core.Network.FilingWindow), typeof(ScriptedClient),
+                typeof(ScriptedToolWatch), typeof(ScriptedToolStarter), typeof(ScriptedTracker), typeof(WayPoint.Core.Pages.SiteSessions), typeof(WayPoint.Core.Network.FilingWindow), typeof(ScriptedClient),
                 typeof(WindowsHomeNetwork), typeof(WindowsFirewallCheck), typeof(WayPoint.Core.RealWorld.KeyedPluginSource), typeof(WayPoint.Core.RealWorld.FreePluginSource)],
             new object[] { s.Sim, s.Plans, s.Loopback, s.Detector, s.Watch, s.Opener, s.Settings, s.Networks("vatsim")!, s.Connector, s.Installed, s.Tracking!.Log,
-                s.ClosingWatch, s.Closer, s.Pages, s.HandOver, s.FakePage!, s.StartingWatch, s.Starter, s.PegasusWindow, s.Sessions, s.Filing, s.Client, s.Network, s.Firewall, s.KeyedFlights, s.FreeFlights }.Select(x => x.GetType()));
+                s.ClosingWatch, s.Closer, s.Pages, s.HandOver, s.FakePage!, s.StartingWatch, s.Starter, s.TrackerWindow, s.Sessions, s.Filing, s.Client, s.Network, s.Firewall, s.KeyedFlights, s.FreeFlights }.Select(x => x.GetType()));
         Assert.True(s.Booking is BookingWindow && s.Lists is WayPoint.Core.Booking.Lists.AirlineListWindow && s.AirlineEvents is WayPoint.Core.Events.AirlineEventsWindow);
         Assert.NotNull(s.FakeNetwork);
         // One watch for all, so a started program is seen.
@@ -425,10 +427,10 @@ public sealed class WiringTests : IDisposable
             [typeof(SimLinkSource), typeof(PluginPlans), typeof(WayPoint.Core.Plugins.LocalLoopback), typeof(WindowsProgramDetector),
                 typeof(ProcessWatch), typeof(ShellUrlOpener), typeof(JsonSettingsStore), typeof(PluginNetwork), typeof(AskConnector), typeof(CommunityAircraft), typeof(DailyLogFiles),
                 typeof(ProcessWatch), typeof(WindowsToolCloser),
-                typeof(WebViewPageHost), typeof(WayPoint.Core.Plans.PlanWindow), typeof(ProcessWatch), typeof(WindowsToolStarter), typeof(WindowsPegasusWindow), typeof(WayPoint.Core.Pages.SiteSessions), typeof(WayPoint.Core.Network.FilingWindow), typeof(ClientPipe), typeof(CompanionFolder),
+                typeof(WebViewPageHost), typeof(WayPoint.Core.Plans.PlanWindow), typeof(ProcessWatch), typeof(WindowsToolStarter), typeof(PluginTrackerWindow), typeof(WayPoint.Core.Pages.SiteSessions), typeof(WayPoint.Core.Network.FilingWindow), typeof(ClientPipe), typeof(CompanionFolder),
                 typeof(WindowsHomeNetwork), typeof(WindowsFirewallCheck), typeof(WayPoint.Core.RealWorld.KeyedPluginSource), typeof(WayPoint.Core.RealWorld.FreePluginSource)],
             new object[] { s.Sim, s.Plans, s.Loopback, s.Detector, s.Watch, s.Opener, s.Settings, s.Networks("vatsim")!, s.Connector, s.Installed, s.Tracking!.Log,
-                s.ClosingWatch, s.Closer, s.Pages, s.HandOver, s.StartingWatch, s.Starter, s.PegasusWindow, s.Sessions, s.Filing, s.Client, s.PluginFolder!, s.Network, s.Firewall, s.KeyedFlights, s.FreeFlights }.Select(x => x.GetType()));
+                s.ClosingWatch, s.Closer, s.Pages, s.HandOver, s.StartingWatch, s.Starter, s.TrackerWindow, s.Sessions, s.Filing, s.Client, s.PluginFolder!, s.Network, s.Firewall, s.KeyedFlights, s.FreeFlights }.Select(x => x.GetType()));
         Assert.Same(s.Networks("vatsim"), s.History);
         Assert.Null(s.FakeNetwork);
         // One process list for both.
@@ -597,7 +599,7 @@ public sealed class WiringTests : IDisposable
 
     [Fact]
     public void Only_Services_constructs_the_real_clients() => Only(
-        @"new (LocalLoopback|WindowsProgramDetector|ShellUrlOpener|ProcessWatch|SimLinkSource|RealHttp|CommunityAircraft|WindowsToolCloser|WebViewPageHost|WindowsToolStarter|WindowsSimStart|WindowsPegasusWindow|WindowsAppSources|WindowsAppPicker|WindowsAppFront|ClientPipe|CompanionFolder|TabletPackage|WindowsCommunityPicker|WindowsHomeNetwork|WindowsFirewallCheck|WindowsElevatedClose)\b|\bPluginPc\.Local\b", "Services.cs");
+        @"new (LocalLoopback|WindowsProgramDetector|ShellUrlOpener|ProcessWatch|SimLinkSource|RealHttp|CommunityAircraft|WindowsToolCloser|WebViewPageHost|WindowsToolStarter|WindowsSimStart|OwnWindows|WindowsAppSources|WindowsAppPicker|WindowsAppFront|ClientPipe|CompanionFolder|TabletPackage|WindowsCommunityPicker|WindowsHomeNetwork|WindowsFirewallCheck|WindowsElevatedClose)\b|\bPluginPc\.Local\b", "Services.cs");
 
     /// <summary>Behind the files of <see cref="PluginPc.Local"/>, which is the real PC's.</summary>
     [Fact]
@@ -654,10 +656,10 @@ public sealed class WiringTests : IDisposable
         Only(@"PostMessage|WM_CLOSE", "WindowsToolCloser.cs");
         // The windows of a process are listed in one place, shared by the closer and Pegasus.
         Only(@"EnumThreadWindows", "ToolProcess.cs");
-        // Pegasus is read and pressed in one file, which only reads and presses a button.
-        Only(@"System\.Windows\.Automation|AutomationElement|InvokePattern", "WindowsPegasusWindow.cs");
+        // The plugins' windows are read and pressed in one file, which only reads and presses a button.
+        Only(@"System\.Windows\.Automation|AutomationElement|InvokePattern", "OwnWindows.cs");
         Assert.DoesNotMatch(@"RootElement|\.SetValue\(|SetFocus|TransformPattern|WindowPattern|SetForegroundWindow|ShowWindow|SetWindowPos|mouse_event",
-            Sources().Single(s => s.Name == "WindowsPegasusWindow.cs").Text);
+            Sources().Single(s => s.Name == "OwnWindows.cs").Text);
         // The firewall is only read: no rule is added or removed, and no program is run for it.
         Assert.DoesNotMatch(@"\.Rules\.(Add|Remove)|Process\.Start|\.Rules\b.*=|FirewallEnabled\[[^\]]*\]\s*=",
             Sources().Single(f => f.Name == "WindowsFirewallCheck.cs").Text);

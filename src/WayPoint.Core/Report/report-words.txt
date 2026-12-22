@@ -10,7 +10,6 @@ Cancelling
 Community
 Complete
 Connecting
-Continue
 Crashed
 Create
 Delivery
@@ -44,7 +43,6 @@ Notifications
 PIN
 Panels
 Pegasus
-Pegasus's
 Plugins
 Points
 Pressing
@@ -239,6 +237,7 @@ chose
 chosen
 cid
 claims
+class
 cleanly
 cleared
 click
@@ -270,6 +269,7 @@ connected
 connection
 connections
 connects
+continue
 control
 controllers
 coords
@@ -349,6 +349,7 @@ else
 elsewhere
 email
 empty
+enabled
 end
 ended
 endurance
@@ -427,7 +428,6 @@ for
 forecast
 forgotten
 form
-forward
 found
 free
 freezing
@@ -683,6 +683,7 @@ of
 off
 offers
 offline
+offscreen
 offset
 ofp
 often
@@ -920,7 +921,6 @@ sim
 sim's
 simbrief
 since
-single
 sink
 sinking
 site

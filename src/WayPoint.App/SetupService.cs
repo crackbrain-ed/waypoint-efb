@@ -1,6 +1,5 @@
 using System.Security.Cryptography;
 using System.Text;
-using WayPoint.Core.Pegasus;
 using WayPoint.Core.Plans;
 using WayPoint.Core.Setup;
 
@@ -219,10 +218,8 @@ public sealed class SetupService
             id => FlowLines.For(Programs, id, s, Found, apps ?? AppsFacts.None with { Apps = s.Apps ?? [] }, asks, RealWorld?.Invoke().HasKey == true));
     }
 
-    /// <summary>The steps in Pegasus whose control has no proven name, which stay the pilot's.</summary>
-    private static List<string> PegasusAsks() => PegasusNames.Shipped.Controls
-        .Where(c => !PegasusNames.Shipped.Proven(c.Control))
-        .Select(c => System.Text.Json.JsonNamingPolicy.CamelCase.ConvertName(c.Control.ToString())).ToList();
+    /// <summary>The steps in Pegasus whose button is known and not pressed, which stay the pilot's.</summary>
+    private List<string> PegasusAsks() => [.. Programs.Find(Tools.Pegasus)?.ByHand ?? []];
 
     /// <summary>As the Flows switch does it: ticked, not left out, and starting on.</summary>
     internal SetupSettings StartingOn(SetupSettings s, string tool)
@@ -562,9 +559,9 @@ public sealed class SetupService
     }
 
     /// <summary>The second switch keeps its value: it does nothing without the first, and off and on again restores it.</summary>
-    public Task<SetupResult> PegasusAsync(bool on, string? shown) => FromPage(shown, s => s with { HandlePegasus = on });
+    public Task<SetupResult> TrackerAsync(bool on, string? shown) => FromPage(shown, s => s with { HandlePegasus = on });
 
-    public Task<SetupResult> PegasusSubmitAsync(bool on, string? shown) =>
+    public Task<SetupResult> TrackerSubmitAsync(bool on, string? shown) =>
         FromPage(shown, s => s with { SubmitReport = on && s.HandlePegasus });
 
     public Task<SetupResult> StartingAsync(bool on, string? shown) => FromPage(shown, s => s with { StartTools = on });

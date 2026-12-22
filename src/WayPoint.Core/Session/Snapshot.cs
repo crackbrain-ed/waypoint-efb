@@ -78,7 +78,7 @@ public sealed record Snapshot(
 
     /// <summary>wayPoint's countdown before it presses in Pegasus; null while there is none.</summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
-    public Pegasus.PegasusCountdownView? Pegasus { get; init; }
+    public Tracking.TrackerCountdownView? Pegasus { get; init; }
 
     /// <summary>Whether the pilot is signed in to the sites; null while nothing is known.</summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]

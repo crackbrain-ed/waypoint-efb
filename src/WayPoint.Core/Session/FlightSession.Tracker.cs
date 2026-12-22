@@ -1,0 +1,191 @@
+using WayPoint.Core.Plans;
+using WayPoint.Core.Plugins;
+using WayPoint.Core.Plugins.Contracts;
+using WayPoint.Core.Recording;
+using WayPoint.Core.Setup;
+using WayPoint.Core.Sim;
+using WayPoint.Core.Tracking;
+
+namespace WayPoint.Core.Session;
+
+/// <summary>The session's side of "wayPoint handles it": the airline's flight in the tracker's window.</summary>
+public sealed partial class FlightSession
+{
+    /// <summary>
+    /// The sequence of one flight, kept with every outcome until another flight needs one, so nothing that was stopped
+    /// starts again after an interruption, a Resume or the setting going off and on. In memory only.
+    /// </summary>
+    private TrackerHandling? _handling;
+
+    /// <summary>A test's own steps that can be pressed; null for those of the buttons the flight's tracker declares.</summary>
+    internal IReadOnlySet<TrackerStep>? TrackerPresses { get; set; }
+
+    /// <summary>The programs of this wayPoint that follow an airline's flight.</summary>
+    public IReadOnlyList<string> Trackers => _trackers ??= [.. (_plugins?.Filling<IFlightTracker>() ?? []).Select(t => t.Plugin.Id)];
+    private volatile IReadOnlyList<string>? _trackers;
+
+    private (string FlightId, PluginEntry Plugin, FlightRoles Roles)? _tracked;
+
+    /// <summary>
+    /// The tracker of the held flight, the same one to its end; null when it has none, or no longer has it in its flow. A
+    /// flight that came back for its report has the one the reminder is of, and no other answers for it.
+    /// </summary>
+    private PluginEntry? Tracker
+    {
+        get
+        {
+            if (_plugins is null || _flight is not { Start.Scenario: { } scenario } flight || !Tools.Airline(scenario)) return null;
+            var flow = Flow(scenario);
+            if (_tracked?.FlightId != flight.Id)
+            {
+                if (_plugins.Filling<IFlightTracker>().Select(t => t.Plugin).FirstOrDefault(p => flow.Contains(p.Id) && (!ReportOnly || p.Id == _reports?.Tracker))
+                    is not { } chosen) return null;
+                var roles = new FlightRoles(_plugins);
+                roles.Choose<IFlightTracker>(chosen.Id);
+                _tracked = (flight.Id, chosen, roles);
+            }
+            return _tracked is { Plugin: var tracker } && flow.Contains(tracker.Id) ? tracker : null;
+        }
+    }
+
+    /// <summary>The id of the program that follows the held flight; null when none does.</summary>
+    public string? TrackerId => Tracker?.Id;
+
+    /// <summary>Who looks and presses for this flight; null when there is no such flight, or it has no tracker.</summary>
+    public FlightRoles? TrackerOf(string flightId) => _flight?.Id == flightId && Tracker is not null ? _tracked?.Roles : null;
+
+    /// <summary>What sentences and the log call it.</summary>
+    public string TrackerName => Tracker?.Called ?? "your tracker";
+
+    /// <summary>"wayPoint handles it" is on, and the pilot did not take the tracker's tick away in this flight.</summary>
+    private bool HandlesTracker => Settings.HandlesTracker && !Trackers.Any(TakenOff);
+
+    /// <summary>The held flight's sequence, or null while it is not to be used.</summary>
+    private TrackerHandling? Handled()
+    {
+        if (!HandlesTracker || TrackerWatch() is not { } id) return null;
+        if (_handling?.FlightId != id)
+            _handling = new(id, TrackerName, TrackerPresses ?? TrackerSteps.Of(Tracker?.Manifest), step => _flight?.Id == id && Plan?.TrackerPressed(step) == true, afterRestart: ReportOnly);
+        return _handling;
+    }
+
+    private TrackerWords? TrackerSaid(string flightId) => !HandlesTracker ? null
+        : _handling?.FlightId == flightId ? _handling.Words : new(true, false);
+
+    private TrackerFacts Facts(PlanFlow plan, DateTimeOffset now, bool screenSeen, bool? running, TrackerLook? look, TrackerLogFacts? logAtLook)
+    {
+        var state = StateAt(now);
+        // A silent sim says nothing about now; a paused one holds its values, and is told as paused.
+        var sample = state is SimState.Running or SimState.Paused ? _sample : null;
+        var flight = _flight!;
+        var loaded = sample is not null && _presence.IsUsable(sample) && !_presence.MainMenu;
+        bool? At(PlanAirport? airport) => loaded && airport is { Lat: { } lat, Lon: { } lon }
+            && sample is { Latitude: { } y, Longitude: { } x }
+                ? Geo.DistanceNm(y, x, lat, lon) <= PlanFlow.AtOriginNm : null;
+        bool? engines = sample is null ? null
+            : sample.EnginesRunning.Any(e => e == true) ? false
+            : sample.EnginesRunning is [false, false, ..] ? true : null;
+        return new(
+            Settings.SubmitsReport, plan.StateOf(AskId.MakePlan) == "seen", running,
+            state switch { SimState.Running => true, SimState.Paused => false, _ => null },
+            // While the closing part has seen MSFS gone, its countdown is the only one.
+            SimGone: state == SimState.Off || _closing is not null,
+            Unmoved: flight is { Status: FlightStatus.Open, Active: false },
+            OnStand: flight.Status == FlightStatus.Completed && flight.Id != _doneId,
+            At(plan.Picked?.Origin), At(plan.Picked?.Destination), sample is null ? null : FlightPresence.Grounded(sample),
+            sample?.GroundSpeedKt is { } speed ? speed < 1 : null, engines, sample?.ParkingBrakeSet,
+            plan.Log, screenSeen, look, logAtLook)
+        {
+            RefreshAsk = plan.StateOf(AskIds.Of(TrackerStep.Refresh)) == "open",
+            StartAsk = plan.StateOf(AskIds.Of(TrackerStep.Start)) == "open",
+            CompleteAsk = plan.StateOf(AskIds.Of(TrackerStep.Complete)) == "open",
+        };
+    }
+
+    /// <summary>Whether a look at the tracker is due. False means no process, log or window call.</summary>
+    public bool TrackerWants(DateTimeOffset now, TimeSpan at) =>
+        Handled() is { } handling && Plan is { } plan && handling.Wants(Facts(plan, now, false, null, null, null), at);
+
+    /// <summary>wayPoint's own flight, for the window to compare with; null while the tracker is not handled or there is no plan.</summary>
+    public TrackedFlight? TrackedFlight() =>
+        HandlesTracker && Plan?.Picked is { } p ? new(p.Callsign, p.Origin.Icao, p.Destination.Icao) : null;
+
+    /// <summary>The id and log facts a look begins with.</summary>
+    public TrackerLogFacts? TrackerLogNow() => Plan?.Log;
+
+    /// <summary>
+    /// Takes one look, on the facts as they stand now, and gives at most one press. A press is given only once it is in
+    /// the file.
+    /// </summary>
+    public (string FlightId, TrackerStep Step, TrackerLook Seen)? TrackerTurn(
+        DateTimeOffset now, TimeSpan at, bool screenSeen, bool? running, TrackerLook look, TrackerLogFacts? logAtLook)
+    {
+        if (Handled() is not { } handling || Plan is not { } plan) return null;
+        var given = handling.Step(Facts(plan, now, screenSeen, running, look, logAtLook), at);
+        // The log's line closes it too, where the line is applied.
+        if (handling.BookingShows)
+            Apply(plan.CloseHandled(AskIds.Of(TrackerStep.Refresh), $"Your booking shows in {TrackerName}", now), now);
+        if (handling.ReportProven)
+            Apply(plan.CloseHandled(AskIds.Of(TrackerStep.Complete), $"{TrackerName} sent your report", now), now);
+        if (given is not { } press) return null;
+        if (_recorder.Store is ReopeningStore { IsOpen: false } || (_recorder.Failed && !_recorder.Flush(now)))
+        {
+            handling.NotRecorded(press.Step);
+            return null;
+        }
+        Apply(plan.PressTracker(press.Step, now), now);
+        if (_recorder.Failed)
+        {
+            handling.NotRecorded(press.Step);
+            return null;
+        }
+        return (handling.FlightId, press.Step, press.Seen);
+    }
+
+    public void TrackerAnswered(string flightId, TrackerStep step, PressAnswer answer, TimeSpan at)
+    {
+        if (_handling?.FlightId == flightId) _handling.Answered(step, answer, at);
+    }
+
+    public bool HoldsFlight(string id) => id == _flight?.Id;
+
+    public CommandResult LeaveTracker(string id, int round) =>
+        _handling?.FlightId == id && id == _flight?.Id && _handling.Leave(round) ? CommandResult.Ok : CommandResult.TrackerOver;
+
+    /// <summary>
+    /// A press decided on is still wanted: the flight is followed, nobody took the step back and its guards hold now.
+    /// </summary>
+    public bool StillHandling(string id, TrackerStep step, DateTimeOffset now) =>
+        Handled() is { } handling && handling.FlightId == id && Plan is { } plan
+        && handling.StillFits(step, Facts(plan, now, false, null, null, null));
+
+    /// <summary>
+    /// wayPoint's own Submit is proven for the flight held, and nothing of a later flight or report has been read since.
+    /// It outlives Done.
+    /// </summary>
+    public bool TrackerReportProven => Settings.HandlesTracker && _handling is { ProvenLog: { } proven } handling
+        && handling.FlightId == _flight?.Id && Plan?.Log is { } log
+        && log.Tracked == proven.Tracked && log.Sent == proven.Sent;
+
+    private TrackerCountdownView? TrackerCountdown() => Handled()?.View;
+
+    /// <summary>What held or ended a step, for the log: fixed words, nothing of the window.</summary>
+    public string? TrackerWhy() => Handled()?.Why;
+
+    /// <summary>The last look at the tracker's window, for the log's line of it.</summary>
+    public TrackerLook? TrackerLastLook() => Handled()?.LastLook;
+
+    /// <summary>The pilot answered one of the tracker's asks: that ask's steps end.</summary>
+    private void TrackerAskAnswered(string flightId, AskId ask)
+    {
+        if (_handling is not { } handling || handling.FlightId != flightId) return;
+        TrackerStep[] steps = AskIds.TrackerAsk(ask) switch
+        {
+            TrackerStep.Refresh => [TrackerStep.Continue, TrackerStep.Refresh],
+            TrackerStep.Start => [TrackerStep.Next, TrackerStep.Start],
+            TrackerStep.Complete => [TrackerStep.Complete, TrackerStep.Submit],
+            _ => [],
+        };
+        foreach (var step in steps) handling.Stop(step);
+    }
+}

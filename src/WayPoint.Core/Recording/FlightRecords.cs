@@ -8,6 +8,12 @@ namespace WayPoint.Core.Recording;
 public enum FlightStatus { Open, Interrupted, Completed, Incomplete }
 public enum InterruptionCause { SimClosed, FlightReplaced, CoreRestart }
 public enum EventKind { PauseOn, PauseOff, SilentFrom, SilentTo, Interrupted, PickedUp, Resumed, AskSeen, AskDone, AskSkipped, PlanPicked, AirportsChanged, NetworkForgotten, PlanPressed, BookingStep, PegasusPressed }
+/// <summary>Kinds whose saved name says more than the core does.</summary>
+public static class SavedAs
+{
+    public const EventKind TrackerPressed = EventKind.PegasusPressed;
+}
+
 public enum RecorderState { Idle, Recording, Waiting, Failed }
 
 /// <summary>What the session needs to carry on after a restart, beyond the columns.</summary>
