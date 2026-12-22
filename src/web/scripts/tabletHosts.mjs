@@ -146,7 +146,7 @@ try {
   }
   {
     const name = evil('event');
-    await walk("outside: an event's name", events({ at: 'ready', readAt: '2026-01-10T10:02:00Z', events: [{ ...invented, name }] }), asText([name]));
+    await walk("outside: an event's name", events({ at: 'noAnswer', readAt: '2026-01-10T09:02:00Z', events: [{ ...invented, name }] }), asText([name]));
   }
   say(sockets > 0 && drawnHere > 0, `${all} requests in all, ${sockets} live connections, ${drawnHere} pictures the page drew itself`);
 } finally {
