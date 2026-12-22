@@ -96,6 +96,8 @@ public sealed class AirlinePartsTests
         flow.UseOffered(offer.RequestId, Support.At(43));
         Assert.NotNull(flow.Plan);
         Assert.Equal("seen", flow.Asks().Single(a => a.Id == "makePlan").State);
+        // As any plan taken by hand it is known as chosen, so it is not filed without the pilot.
+        Assert.Contains(flow.Rewrite(), e => e.Kind == EventKind.PlanPicked && e.Detail.Contains("\"chosen\":true"));
 
         // A restart in the middle keeps what the pilot chose, and a newer plan does not take its place by itself.
         var again = new PlanFlow(Id, Start, [], Pick, plugins: plugins);
@@ -119,6 +121,9 @@ public sealed class AirlinePartsTests
         var again = new PlanFlow(Id, Start, [], Pick, plugins: With(how));
         again.Restore(flow.Record, flow.Rewrite().Select((e, i) => new EventRow(i, e.At, e.Kind, e.Detail, 0)).ToList());
         Assert.Equal((flow.Plan!.RequestId, "seen", "matches"), (again.Plan!.RequestId, again.Asks().Single(a => a.Id == "makePlan").State, again.Checks().First(c => c.Id == "tonights").State));
+        // Read once more it is still the flight's.
+        again.Read(AirlinePlanTestsPlan("vamsys-900001"), Support.At(50));
+        Assert.Equal("tonights", again.ReadView.Latest!.Verdict);
         // Before a plan was there: the untagged one is still not the booking's.
         var empty = new PlanFlow(Id, Start, [], Pick, plugins: With(how));
         empty.Restore(null, []);

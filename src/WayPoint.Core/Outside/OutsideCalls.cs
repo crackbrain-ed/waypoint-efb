@@ -63,8 +63,8 @@ public sealed class OutsideCalls(string? file, TimeProvider clock, Action<string
     private readonly object _gate = new();
     private Dictionary<string, Count>? _counts;
     private readonly HashSet<string> _notDeclared = [];
-    /// <summary>The latest turn at each site, and the one before it: for <see cref="GiveBack"/>.</summary>
-    private readonly Dictionary<string, (DateTimeOffset Taken, DateTimeOffset Before)> _before = [];
+    /// <summary>When the turn before the latest one was, at each site: for <see cref="GiveBack"/>.</summary>
+    private readonly Dictionary<string, DateTimeOffset> _before = [];
 
     private static DateTimeOffset HourOf(DateTimeOffset now) => new(now.UtcDateTime.Date.AddHours(now.UtcDateTime.Hour), TimeSpan.Zero);
 
@@ -147,7 +147,7 @@ public sealed class OutsideCalls(string? file, TimeProvider clock, Action<string
             else
             {
                 Keep(site, c with { Last = now + turn.Wait, InHour = c.InHour + 1, InDay = c.InDay + 1 });
-                _before[site] = (now + turn.Wait, c.Last);
+                _before[site] = c.Last;
             }
             return turn;
         }
@@ -161,9 +161,9 @@ public sealed class OutsideCalls(string? file, TimeProvider clock, Action<string
     {
         lock (_gate)
         {
-            if (!_before.Remove(site, out var turn)) return;
+            if (!_before.Remove(site, out var before)) return;
             var c = Now(site, clock.GetUtcNow());
-            if (c.Last == turn.Taken) Keep(site, c with { Last = turn.Before, InHour = Math.Max(0, c.InHour - 1), InDay = Math.Max(0, c.InDay - 1) });
+            Keep(site, c with { Last = before, InHour = Math.Max(0, c.InHour - 1), InDay = Math.Max(0, c.InDay - 1) });
         }
     }
 

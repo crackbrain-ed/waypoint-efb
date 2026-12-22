@@ -121,7 +121,7 @@ public sealed class AirlinePressTests
         {
             one.Stop();
             // The guard hands the plugin a token of its own: it follows the window's.
-            for (var i = 0; i < 2000 && !ct.IsCancellationRequested; i++) await Task.Delay(1);
+            for (var i = 0; i < 200 && !ct.IsCancellationRequested; i++) await Task.Delay(1);
             seen = (ct.IsCancellationRequested, (await form.PressAsync(default)).Is(out _));
             return Answer.Of(ActState.Done);
         };
