@@ -57,6 +57,8 @@ No whole flight has been confirmed on the real sites yet. Confirmed there: wayPo
 
 **New in 1.0.11 and not tried for real yet:** the question about an unsent Pegasus report after a restart, with the real Pegasus.
 
+**New in 1.0.12 and not tried for real yet:** the loading numbers with the real GSX; the flap lever, the autopilot, the Mach number and the weather of the route ahead on a real flight.
+
 ## Requirements
 
 - Windows 10 or 11, x64.
