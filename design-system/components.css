@@ -1600,8 +1600,8 @@
     /* The "i" in the words is a full target that reaches below them: the control stands clear of it. */
     .wp-flow-steps--lines > .wp-flow-step:has(.wp-flow-step__note .wp-info-trigger) { row-gap: var(--space-3); }
     .wp-flow-steps--lines .wp-flow-step__text { grid-column: 3 / -1; }
-    /* A state in words leaves its press room on the name's line. */
-    .wp-flow-steps--lines .wp-flow-step__head:has(> .wp-flow-step__state):has(> .wp-flow-step__toggle) { column-gap: var(--space-1); }
+    /* A state that is seen leaves the press room on the name's line; the other lines keep their gap. */
+    .wp-flow-steps--lines .wp-flow-step__head:has(> .wp-flow-step__state:not(.wp-visually-hidden)):has(> .wp-flow-step__toggle) { column-gap: var(--space-2); }
     .wp-flow-steps--lines .wp-flow-step__control { grid-column: 4; grid-row: 2; }
     .wp-flow-steps--lines .wp-flow-step__move { grid-column: 5; grid-row: 2; }
     .wp-flow-steps--lines .wp-flow-step__panel { grid-column: 1 / -1; grid-row: 3; margin-top: 0; }
