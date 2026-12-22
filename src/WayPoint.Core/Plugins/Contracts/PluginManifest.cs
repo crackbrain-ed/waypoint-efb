@@ -74,6 +74,9 @@ public sealed record PluginManifest(string Id, string Name, PluginKind Kind, str
     /// <summary>For <see cref="Capability.File"/> of a flying network: where a plan is filed; null when nowhere.</summary>
     public PluginFiling? Filing { get; init; }
 
+    /// <summary>For an airline whose lists are at the address the pilot gave; null for one that is asked in another way.</summary>
+    public PluginAirline? Airline { get; init; }
+
     /// <summary>The paths of wayPoint's own server that are for this plugin.</summary>
     public ImmutableList<PluginRoute> Routes { get; init; } = [];
 

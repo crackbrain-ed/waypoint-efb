@@ -59,8 +59,9 @@ public static class PcLinks
     public static Uri? Check(string name, string? address, AirlineSite? airline, PluginRegistry? plugins = null)
     {
         if (!Uri.TryCreate(address, UriKind.Absolute, out var uri) || uri is not { Scheme: "https", IsDefaultPort: true, UserInfo: "" }) return null;
-        // The airline's own events are on the site the pilot saved, and nowhere else.
-        if (name == AirlineEvent) return airline?.Covers(uri) == true ? uri : null;
+        // The airline's own events are on the site the pilot saved, or on a host its plugin declares for its links, and nowhere else.
+        if (name == AirlineEvent)
+            return airline?.Covers(uri) == true || plugins?.Filling<IAirline>().Any(a => a.Plugin.Manifest is { } m && PluginLink.Of(m, address!) is not null) == true ? uri : null;
         string[] hosts = name switch
         {
             Ofp => ["www.simbrief.com"],

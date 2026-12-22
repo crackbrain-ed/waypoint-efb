@@ -1,6 +1,8 @@
+using System.Collections.Immutable;
 using System.Text.Json;
 using WayPoint.Core.Booking;
 using WayPoint.Core.Booking.Lists;
+using WayPoint.Core.Plugins.Contracts;
 
 namespace WayPoint.Tests;
 
@@ -13,11 +15,11 @@ public sealed class AirlineSwitchStepsTests
 
     private static readonly AirlineCard Example = AirlineIdentityTests.Two[0], Sample = AirlineIdentityTests.Two[1];
 
-    private static ListLook Look(Uri at, string? pilot = "EXA0000", bool listRead = true, bool open = false, IReadOnlyList<AirlineCard>? cards = null,
+    private static AirlineLook Look(Uri at, string? pilot = "EXA0000", bool listRead = true, bool open = false, IReadOnlyList<AirlineCard>? cards = null,
         bool changed = false, bool signIn = false) =>
         new(true, 7, at.AbsolutePath, signIn, false, listRead, false, false, "m", [], null, null, null, null, [])
         {
-            Pilot = pilot, BookingOpen = open, Airlines = cards, Changed = changed,
+            Pilot = pilot, BookingOpen = open, Airlines = cards?.ToImmutableList(), Page = VamsysPages.PageOf(at), Changed = changed,
         };
 
     /// <summary>A switch to the picked airline, with the time moving a second each look.</summary>
@@ -27,7 +29,7 @@ public sealed class AirlineSwitchStepsTests
         public DateTimeOffset Now = new(2026, 12, 20, 8, 0, 0, TimeSpan.Zero);
         public readonly List<string> Acts = [];
 
-        public SwitchNext Next(ListLook look, Uri at, int document)
+        public SwitchNext Next(AirlineLook look, Uri at, int document)
         {
             Now += TimeSpan.FromSeconds(1);
             var next = Steps.Look(look, at, document, Now);
@@ -36,7 +38,7 @@ public sealed class AirlineSwitchStepsTests
         }
 
         /// <summary>The same look until something other than waiting comes.</summary>
-        public SwitchNext Until(ListLook look, Uri at, int document, int seconds = 30)
+        public SwitchNext Until(AirlineLook look, Uri at, int document, int seconds = 30)
         {
             for (var i = 0; i < seconds; i++)
                 if (Next(look, at, document) is var next and not SwitchNext.Nothing) return next;

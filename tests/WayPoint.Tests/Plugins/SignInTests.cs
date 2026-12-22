@@ -175,7 +175,7 @@ public sealed class SignInTests
     {
         var plugins = typeof(BuiltIn).Assembly;
         var files = plugins.GetManifestResourceNames().Where(f => f.EndsWith(".js", StringComparison.Ordinal)).Order(StringComparer.Ordinal).ToList();
-        Assert.Equal(["WayPoint.Plugins.SimBrief.signIn.js", "WayPoint.Plugins.Vamsys.signIn.js", "WayPoint.Plugins.Vatsim.filing.js", "WayPoint.Plugins.Vatsim.signIn.js"], files);
+        Assert.Equal(["WayPoint.Plugins.SimBrief.signIn.js", "WayPoint.Plugins.Vamsys.events.js", "WayPoint.Plugins.Vamsys.list.js", "WayPoint.Plugins.Vamsys.signIn.js", "WayPoint.Plugins.Vatsim.filing.js", "WayPoint.Plugins.Vatsim.signIn.js"], files);
         // The filing form's own presses: it has a test below.
         foreach (var (site, file) in new[] { SessionSite.SimBrief, SessionSite.Vamsys, SessionSite.Vatsim }.Zip(files.Where(f => f.EndsWith(".signIn.js", StringComparison.Ordinal))))
         {

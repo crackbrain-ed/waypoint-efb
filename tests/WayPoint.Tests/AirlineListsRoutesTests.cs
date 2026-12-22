@@ -57,7 +57,7 @@ public sealed class AirlineListsRoutesTests
     }
 
     private static IReadOnlyList<ScriptedWindow> EventWindows(ScriptedPages pages) =>
-        pages.Windows.Where(w => w.Request.Start.AbsolutePath == EventsPageScript.ListPath).ToList();
+        pages.Windows.Where(w => w.Request.Start.AbsolutePath == VamsysPages.Events).ToList();
 
     /// <summary>A page of the airline's site, for a look at its flights as for one at its events: one flight, and no event.</summary>
     private static object Page(Uri address) => Page(address, false);
@@ -229,7 +229,7 @@ public sealed class AirlineListsRoutesTests
         }
         // The invented pages stand in for the airline's site.
         var start = Assert.Single(pages.Windows).Request.Start;
-        Assert.Equal((true, EventsPageScript.ListPath, ""), (start.IsLoopback, start.AbsolutePath, start.Query));
+        Assert.Equal((true, VamsysPages.Events, ""), (start.IsLoopback, start.AbsolutePath, start.Query));
         Assert.Equal(0, pages.Window.Fronts);
         var view = await host.Http.GetFromJsonAsync<JsonElement>("/api/events");
         Assert.Equal("reading", view.GetProperty("airline").GetProperty("at").GetString());

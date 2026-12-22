@@ -17,6 +17,7 @@ public sealed partial class VamsysPlugin : IPlugin
             new("VamsysJumpseat", "vAMSYS", TimeSpan.FromMinutes(2), 6, 12, "pressed Jumpseat", "press") { Use = SiteUse.Presses },
         ],
         SignIn = new("vamsys", "Sign in to vAMSYS", null, Routes, "signIn") { Hosts = ["vamsys.io"], ByPress = true },
+        Airline = new(Routes, EventsPage, "list", "events") { Choice = Choice, Booking = OpenBooking },
         Settings =
         [
             new("site", SettingKind.Account, "Your airline's site address")

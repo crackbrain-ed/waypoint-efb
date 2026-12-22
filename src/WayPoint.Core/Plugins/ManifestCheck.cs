@@ -227,6 +227,11 @@ public static partial class ManifestCheck
         && (f.Endurance is null || KeyShape().IsMatch(f.Endurance)) && (f.Script is null) == (f.Button is null)
         && (f.Script is null || (IsScript(f.Script) && IsLine(f.Button, LongestLabel)));
 
+    /// <summary>All of it is at the address the pilot gave, in a window whose sign-in the plugin declares too.</summary>
+    private static bool IsAirline(PluginAirline a, PluginManifest manifest) => manifest.SignIn is not null && manifest.Sites.Any(s => s.Use == SiteUse.PilotsPages)
+        && new[] { a.Flights, a.Events }.Concat(new[] { a.Choice, a.Booking }.OfType<string>()).All(p => p is { Length: <= LongestPath } && PathShape().IsMatch(p))
+        && IsScript(a.Script) && IsScript(a.EventsScript);
+
     private static bool IsRoute(PluginRoute? r) => r is { Key: { } key, Path: { Length: <= LongestPath } path } && KeyShape().IsMatch(key) && Enum.IsDefined(r.Method)
         && IsClaim(new(ClaimKind.Route, path)) && (r.OnThePc is null || IsLine(r.OnThePc, LongestLabel));
 
@@ -290,6 +295,7 @@ public static partial class ManifestCheck
         if (SitesTwice(sites)) return "it declares an outside site twice";
         if (manifest.SignIn is { } signIn && !IsSignIn(signIn, manifest)) return "it declares a sign-in that is not valid";
         if (manifest.Filing is { } filing && !IsFiling(filing, manifest)) return "it declares a filing page that is not valid";
+        if (manifest.Airline is { } airline && !IsAirline(airline, manifest)) return "it declares an airline's pages that are not valid";
         if (manifest.Routes is not { Count: <= MostRoutes } routes || !routes.All(IsRoute)) return "it declares a route that is not valid";
         if (Twice(routes.Select(r => r.Key)) || Twice(routes.Select(r => KeyOf(new(ClaimKind.Route, r.Path)).Name))) return "it declares a route twice";
         if (manifest.Keeps is { } keeps && !IsKept(keeps)) return "it declares how long its answers are kept in a way that is not valid";

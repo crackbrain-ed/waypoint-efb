@@ -336,7 +336,7 @@ public sealed class JumpseatRoutesTests
         Assert.True(seen.Count > 20);
         Assert.DoesNotContain(seen, t => t.Contains(Airline.Mark) || t.Contains("OTHER42"));
         // Nor in a text made of what carries it.
-        Assert.DoesNotContain(Airline.Mark, new JumpseatAsk("XEXA", "XEXB", Airline.Mark) + "" + (ListLook.Checking(new("https://airline.example/")) with { Pilot = Airline.Mark }));
+        Assert.DoesNotContain(Airline.Mark, new JumpseatAsk("XEXA", "XEXB", Airline.Mark) + "" + (WayPoint.Core.Plugins.Contracts.AirlineLook.Checking(new("https://airline.example/")) with { Pilot = Airline.Mark }));
     }
 
     [Fact]

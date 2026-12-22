@@ -61,6 +61,23 @@ public sealed class PluginPages(IPageWindowHost? host, Func<PluginRegistry> plug
         return new(Titled(manifest.SignIn?.Title ?? on.Site), Titled(on.Site), place.Start, place.Rules, script, StepsOf(plugin));
     }
 
+    /// <summary>
+    /// The airline in use, at the address the pilot saved. Null for any other address, for one another plugin holds, and without
+    /// its pages' scripts: then nothing is opened. Nothing is asked of the plugin.
+    /// </summary>
+    // The first that is one, until a flight chooses its own (K24).
+    public Booking.Lists.AirlineSource? Airline(Uri on)
+    {
+        if (plugins().Filling<IAirline>().FirstOrDefault(a => a.Plugin.Failed is null) is not { Plugin: { Manifest: { } manifest } plugin } airline) return null;
+        if (manifest.Airline is not { } declared) return new(airline, null, null);
+        Uri? At(string? path) => path is null ? null : Place(plugin, new Uri(on, path))?.Start;
+        if (Place(plugin, new Uri(on, declared.Flights)) is not { } place || At(declared.Events) is not { } events
+            || ScriptOf(plugin, declared.Script) is not { } script || ScriptOf(plugin, declared.EventsScript) is not { } eventsScript) return null;
+        var name = manifest.Sites.First(s => s.Use == SiteUse.PilotsPages).Name;
+        return new(airline, plugins().Filling<IAirlinePages>().FirstOrDefault(p => p.Plugin == plugin),
+            new(name, Titled(manifest.SignIn!.Title), place.Rules, place.Start, events, script, eventsScript, At(declared.Choice), At(declared.Booking)));
+    }
+
     private static string Titled(string words) => words + " · wayPoint";
 
     /// <summary>Where a window of the plugin's starts and all it may show; null for an address that is not its own.</summary>

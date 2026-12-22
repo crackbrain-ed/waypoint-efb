@@ -1,6 +1,8 @@
 using WayPoint.Core.Booking;
 using WayPoint.Core.Booking.Lists;
 
+using WayPoint.Core.Plugins.Contracts;
+
 namespace WayPoint.Tests;
 
 public sealed class AirlineIdentityTests

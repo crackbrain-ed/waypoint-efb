@@ -1,6 +1,8 @@
 using WayPoint.Core.Airports;
 using WayPoint.Core.Pages;
+using WayPoint.Core.Plugins.Contracts;
 using System.Globalization;
+using System.Text.Json;
 using System.Text.RegularExpressions;
 
 namespace WayPoint.Core.Booking.Lists;
@@ -22,7 +24,7 @@ public sealed record FormFigures(string? Passengers, string? Level, string? Alte
 
 public sealed record FleetView(RowKey Flight, ListsAt At, DateTimeOffset? ReadAt, string? From, IReadOnlyList<FleetRow> Aircraft, FormFigures? Figures);
 
-/// <summary>A booking is open in vAMSYS. The flights listed then would be additional ones and leave from an airport of that booking.</summary>
+/// <summary>A booking is open at the airline. The flights listed then would be additional ones and leave from an airport of that booking.</summary>
 /// <param name="From">With <paramref name="To"/> the booking's route, as its own page says it; both or neither.</param>
 /// <param name="ListName">What the list calls the airport its flights leave from. Text of the page.</param>
 /// <param name="ListCode">Its code, only when that name can mean one airport alone.</param>
@@ -60,59 +62,12 @@ public sealed record AirlineListsView(string Version, ListsAt At, DateTimeOffset
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
     public OpenBooking? Open { get; init; }
 
-    /// <summary>With <see cref="ListsAt.Limited"/>: what to say, with the time vAMSYS may be read again.</summary>
+    /// <summary>With <see cref="ListsAt.Limited"/>: what to say, with the time the airline may be read again.</summary>
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
     public string? Limit { get; init; }
     /// <summary>How long that still is.</summary>
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
     public int? LimitSeconds { get; init; }
-}
-
-/// <summary>
-/// One of the pilot's airlines on vAMSYS's choice page. <paramref name="Pilot"/> is the pilot's username there: personal, held in
-/// memory to compare and never in a view, log or file, nor in <see cref="ToString"/>.
-/// </summary>
-public sealed partial record AirlineCard(string Id, string Name, string Prefix, string Pilot)
-{
-    [GeneratedRegex(@"^[A-Za-z0-9-]{1,32}\z", RegexOptions.CultureInvariant)]
-    private static partial Regex IdPattern();
-
-    [GeneratedRegex(@"^[A-Za-z]+[0-9]+\z", RegexOptions.CultureInvariant)]
-    private static partial Regex UsernamePattern();
-
-    public static bool IsId(string id) => IdPattern().IsMatch(id);
-    public static bool IsUsername(string name) => name.Length <= 20 && UsernamePattern().IsMatch(name);
-
-    public override string ToString() => nameof(AirlineCard);
-}
-
-public sealed record RawRow(string To, string? From, string? Flight, string? Operator, string? Types, string? Departs, string? Arrives,
-    string? Duration, string? Days, IReadOnlyList<string> Zones);
-
-/// <summary>What one look for the lists said.</summary>
-public sealed record ListLook(bool Ready, double Origin, string Path, bool SignIn, bool Robot, bool ListRead, bool More, bool PageSizeOffered,
-    string Mark, IReadOnlyList<RawRow> Rows, string? From, string? Passengers, string? Level, string? Alternate, IReadOnlyList<string> Aircraft)
-{
-    /// <summary>The site's security check stands before the page; nothing on it is read.</summary>
-    public static ListLook Checking(Uri address) =>
-        new(true, 0, address.AbsolutePath, false, true, false, false, false, "", [], null, null, null, null, []);
-
-    /// <summary>The pilot's airlines on the choice page, whole; null away from it or when they can't be read.</summary>
-    public IReadOnlyList<AirlineCard>? Airlines { get; init; }
-    /// <summary>Why the choice page's airlines can't be read: one of <see cref="BookingPageScript.AirlineWhys"/>.</summary>
-    public string? AirlinesWhy { get; init; }
-    /// <summary>vAMSYS's "Virtual Airline Changed" page: the airline was switched elsewhere.</summary>
-    public bool Changed { get; init; }
-    /// <summary>The pilot's username at this airline. Personal: for comparing in memory, never logged, stored or shown.</summary>
-    public string? Pilot { get; init; }
-    /// <summary>The menu says that a booking is open; then also the list's name of its airport.</summary>
-    public bool BookingOpen { get; init; }
-    public string? ListName { get; init; }
-    /// <summary>The airports of the booking page; null away from it.</summary>
-    public string? BookedFrom { get; init; }
-    public string? BookedTo { get; init; }
-    /// <summary>Not the username, also where a look ends up in a text.</summary>
-    public override string ToString() => $"{nameof(ListLook)} {Path}";
 }
 
 public abstract record ListNext
@@ -131,7 +86,7 @@ public abstract record ListNext
 /// <summary>Turns the site's words into values. Pure.</summary>
 public static partial class ListText
 {
-    public const int MostFlights = 1000, MostAircraft = 300;
+    public const int MostFlights = 1000;
 
     [GeneratedRegex(@"\b([01]?\d|2[0-3]):[0-5]\d\b")]
     private static partial Regex Clock();
@@ -150,7 +105,7 @@ public static partial class ListText
         return words.Any(w => w[..3] == Weekdays[((int)day + 6) % 7]);
     }
 
-    public static FlightRow Flight(RawRow row, DateTimeOffset today)
+    public static FlightRow Flight(AirlineRow row, DateTimeOffset today)
     {
         var departs = Time(row.Departs);
         var offset = FormTime.Offset(row.Zones);
@@ -165,16 +120,30 @@ public static partial class ListText
             row.Days, flies, at);
     }
 
-    /// <summary>"X-EXMP | Example type": registration and type name, split at the bar. "booked" only when the option says so.</summary>
-    public static FleetRow? Aircraft(string option)
+}
+
+/// <summary>What the scripts of an airline's pages are asked, as values: <see cref="IAirlinePages"/> says what each does.</summary>
+public static class AirlineCommand
+{
+    /// <summary>A look for the flight list, and one for the aircraft of the one flight whose page is open.</summary>
+    public static string List { get; } = JsonSerializer.Serialize(new { @do = "list" });
+    public static string Aircraft { get; } = JsonSerializer.Serialize(new { @do = "aircraftList" });
+
+    /// <summary>The look at the events, and their list's next page.</summary>
+    public static string Events { get; } = JsonSerializer.Serialize(new { @do = "look" });
+    public static string NextEvents { get; } = JsonSerializer.Serialize(new { @do = "next" });
+
+    /// <summary>The page size, the next page or the aircraft list. It does nothing once the document or the path is another one.</summary>
+    public static string Turn(string what, double origin, string path) => JsonSerializer.Serialize(new { @do = what, origin, path });
+
+    /// <summary>The page of one row's flight.</summary>
+    public static string Open(RowKey row, string? from, double origin, string path) => JsonSerializer.Serialize(new
     {
-        var parts = option.Split('|', StringSplitOptions.TrimEntries);
-        var booked = Regex.IsMatch(option, @"\bbooked\b", RegexOptions.IgnoreCase);
-        var registration = parts[0].Split(' ')[0];
-        if (!Regex.IsMatch(registration, @"^[A-Za-z0-9-]{2,10}$")) return null;
-        var type = parts.Length > 1 && !Regex.IsMatch(parts[1], @"\bbooked\b", RegexOptions.IgnoreCase) && parts[1].Length > 0 ? parts[1] : null;
-        return new(registration.ToUpperInvariant(), type, booked);
-    }
+        @do = "dispatch", origin, path, from = from ?? "", to = row.To, row = Of(row),
+    });
+
+    // The script compares clock times, and a list without a zone keeps the site's own words.
+    internal static object Of(RowKey row) => new { callsign = row.Callsign, time = ListText.Time(row.Departs) ?? row.Departs };
 }
 
 /// <summary>
@@ -198,7 +167,7 @@ public sealed class AirlineListSteps(BookingLimits limits, RowKey? flight, strin
     public IReadOnlyList<AirlineCard>? Cards { get; private set; }
     /// <summary>Why the choice page was looked at and its airlines can't be told.</summary>
     public string? CardsWhy { get; private set; }
-    /// <summary>vAMSYS showed that the airline was switched elsewhere during this reading.</summary>
+    /// <summary>The site showed that the airline was switched elsewhere during this reading.</summary>
     public bool ChangedElsewhere { get; private set; }
 
     private string? _same;
@@ -208,13 +177,13 @@ public sealed class AirlineListSteps(BookingLimits limits, RowKey? flight, strin
     private string? _turnedFrom;
     private DateTimeOffset _turnedAt;
 
-    private readonly List<RawRow> _rows = [];
+    private readonly List<AirlineRow> _rows = [];
     private readonly HashSet<string> _seenRows = [];
 
     public ListsAt At { get; private set; } = ListsAt.Reading;
-    public IReadOnlyList<RawRow> Rows => _rows;
+    public IReadOnlyList<AirlineRow> Rows => _rows;
     public bool Cut { get; private set; }
-    public IReadOnlyList<string> Aircraft { get; private set; } = [];
+    public IReadOnlyList<AirlineAircraft> Aircraft { get; private set; } = [];
     public string? From { get; private set; }
     public FormFigures? Figures { get; private set; }
     public bool BookingOpen { get; private set; }
@@ -227,7 +196,7 @@ public sealed class AirlineListSteps(BookingLimits limits, RowKey? flight, strin
     private int? _changedDocument;
     public bool Listed => _bookingSince is not null || _choiceSince is not null;
 
-    public ListNext Look(ListLook? look, Uri? address, int document, DateTimeOffset now)
+    public ListNext Look(AirlineLook? look, Uri? address, int document, DateTimeOffset now)
     {
         // Wherever it stands: the rows read so far may be the other airline's. Never taken for a sign-in or a page wayPoint can't read.
         if (look is { Ready: true, Changed: true, SignIn: false } && address is not null && look.Path == address.AbsolutePath) return Changed(document);
@@ -247,7 +216,7 @@ public sealed class AirlineListSteps(BookingLimits limits, RowKey? flight, strin
         }
         _loadingSince = null;
         var seen = string.Join('\n', document, look.Origin, look.Path, look.Mark, look.ListRead, look.More, look.From,
-            string.Join('|', look.Aircraft));
+            look.Offered, string.Join('|', look.Aircraft));
         if (seen != _same) (_same, _sameSince) = (seen, now);
         var still = now - _sameSince;
 
@@ -264,14 +233,14 @@ public sealed class AirlineListSteps(BookingLimits limits, RowKey? flight, strin
             return Wait;
         }
         _robotSince = null;
-        var kind = BookingAddress.Kind(address);
-        if (kind == BookingPageKind.AirlineChoice)
+        var kind = look.Page;
+        if (kind == AirlinePage.Choice)
         {
             _chose = true;
             At = ListsAt.ChooseAirline;
             return Wait;
         }
-        if (kind == BookingPageKind.Routes)
+        if (kind == AirlinePage.Flights)
         {
             (_signedOut, _chose) = (false, false);
             At = ListsAt.Reading;
@@ -295,11 +264,11 @@ public sealed class AirlineListSteps(BookingLimits limits, RowKey? flight, strin
             {
                 _sized = true;
                 _same = null;
-                return new ListNext.Act(BookingPageScript.Turn("pageSize", look.Origin, look.Path), document);
+                return new ListNext.Act(AirlineCommand.Turn("pageSize", look.Origin, look.Path), document);
             }
             return flight is null ? ReadPage(look, document, now) : FindRow(look, document, now);
         }
-        if (kind == BookingPageKind.Dispatch && flight is not null) return Form(look, document, now, still);
+        if (kind == AirlinePage.Aircraft && flight is not null) return Form(look, document, now, still);
         // Signed in, or the airline chosen, and left somewhere else: the route list is opened once more. Never from a step
         // of the sign-in itself.
         if ((_signedOut || _chose) && (SignInPages.Is(look.Path) || look.SignIn)) return Wait;
@@ -313,13 +282,13 @@ public sealed class AirlineListSteps(BookingLimits limits, RowKey? flight, strin
         return Wait;
     }
 
-    private ListNext Turn(ListLook look, int document, DateTimeOffset now)
+    private ListNext Turn(AirlineLook look, int document, DateTimeOffset now)
     {
         (_turnedFrom, _turnedAt, _same) = (look.Mark, now, null);
-        return new ListNext.Act(BookingPageScript.Turn("next", look.Origin, look.Path), document);
+        return new ListNext.Act(AirlineCommand.Turn("next", look.Origin, look.Path), document);
     }
 
-    private ListNext ReadPage(ListLook look, int document, DateTimeOffset now)
+    private ListNext ReadPage(AirlineLook look, int document, DateTimeOffset now)
     {
         From = look.From;
         (BookingOpen, ListName) = (look.BookingOpen, look.ListName);
@@ -351,14 +320,14 @@ public sealed class AirlineListSteps(BookingLimits limits, RowKey? flight, strin
     }
 
     /// <summary>One look at the choice page asked for: its airlines whole, or why not. Nothing is pressed there.</summary>
-    private ListNext Choice(ListLook? look, Uri? address, int document, DateTimeOffset now, DateTimeOffset asked)
+    private ListNext Choice(AirlineLook? look, Uri? address, int document, DateTimeOffset now, DateTimeOffset asked)
     {
         var late = now - asked >= limits.Trouble;
         if (look is null || !look.Ready || address is null || look.Path != address.AbsolutePath || document == _choiceDocument)
             return late ? Chosen(null, "notShown") : Wait;
-        if (BookingAddress.Kind(address) == BookingPageKind.AirlineChoice)
+        if (look.Page == AirlinePage.Choice)
             return look.Airlines is { } cards ? Chosen(cards, null) : Chosen(null, look.AirlinesWhy ?? "notShown");
-        // Another page than the choice: vAMSYS went on without showing it.
+        // Another page than the choice: the site went on without showing it.
         return look.SignIn || look.Robot ? late ? Chosen(null, "notShown") : Wait : Chosen(null, "notShown");
     }
 
@@ -388,7 +357,7 @@ public sealed class AirlineListSteps(BookingLimits limits, RowKey? flight, strin
         return new ListNext.Reopen();
     }
 
-    private ListNext FindRow(ListLook look, int document, DateTimeOffset now)
+    private ListNext FindRow(AirlineLook look, int document, DateTimeOffset now)
     {
         var found = look.Rows.Count(r => r.To == flight!.To && (r.From is null || from is null || r.From == from)
             && (flight.Callsign is null || r.Flight == flight.Callsign) && // A flight without a time is another row than the same callsign with one.
@@ -401,30 +370,29 @@ public sealed class AirlineListSteps(BookingLimits limits, RowKey? flight, strin
                 return Wait;
             }
             (_dispatched, _turnedAt) = (true, now);
-            return new ListNext.Act(BookingPageScript.Open(flight!, from, look.Origin, look.Path), document);
+            return new ListNext.Act(AirlineCommand.Open(flight!, from, look.Origin, look.Path), document);
         }
         if (found == 0 && look.More) return Turn(look, document, now);
         At = ListsAt.Unreadable;
         return Wait;
     }
 
-    private ListNext Form(ListLook look, int document, DateTimeOffset now, TimeSpan still)
+    private ListNext Form(AirlineLook look, int document, DateTimeOffset now, TimeSpan still)
     {
         At = ListsAt.Reading;
         if (!_opened)
         {
             if (still < limits.Settled) return Wait;
             (_opened, _same) = (true, null);
-            return new ListNext.Act(BookingPageScript.Turn("openAircraft", look.Origin, look.Path), document);
+            return new ListNext.Act(AirlineCommand.Turn("openAircraft", look.Origin, look.Path), document);
         }
         if (still < limits.Settled) return Wait;
-        if (look.Aircraft.Count == 0)
+        if (look.Offered == 0)
         {
             if (still >= limits.Trouble) At = ListsAt.Unreadable;
             return Wait;
         }
-        Cut = look.Aircraft.Count > ListText.MostAircraft;
-        Aircraft = look.Aircraft.Take(ListText.MostAircraft).ToList();
+        (Cut, Aircraft) = (look.Offered > AirlineLimits.MostAircraft, look.Aircraft);
         From = look.From ?? from;
         Figures = look is { Passengers: null, Level: null, Alternate: null } ? null : new(look.Passengers, look.Level, look.Alternate);
         At = ListsAt.Ready;
