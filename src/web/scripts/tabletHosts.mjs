@@ -10,7 +10,7 @@
 // The program is the one `dotnet.exe build` made (bin\x64\Debug); --exe names another.
 import { createServer } from 'node:http';
 import { sleep, startEdge } from './edge.mjs';
-import { airlineWith, both, chosen, chosenInTablet, events, fed, flyAs, invented, listed, startProgram } from './views.mjs';
+import { airlineWith, both, chosen, events, fed, flyAs, invented, listed, startProgram } from './views.mjs';
 
 const args = process.argv.slice(2);
 const opt = (name) => { const i = args.indexOf(`--${name}`); return i >= 0 ? args[i + 1] : undefined; };
@@ -144,7 +144,7 @@ try {
   say(look().some((p) => p.includes(outside)) && hits === 1, 'without the policy the same look finds the request');
   await page.send('Page.setBypassCSP', { enabled: false });
 
-  for (const [name, reach] of chosenInTablet(opt('only')?.split(','))) await walk(name, reach);
+  for (const [name, reach] of chosen(opt('only')?.split(','), true)) await walk(name, reach);
 
   // Links that no recorded place has open: an event's page in the panel and on the pass, and the help of an account.
   await walk('links: an event', events({ at: 'noAnswer', readAt: '2026-01-10T09:02:00Z', events: [{ ...invented, link: 'https://va.example.com/events/1' }] }),

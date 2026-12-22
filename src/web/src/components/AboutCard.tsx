@@ -6,6 +6,7 @@ import { ReportContext } from '../useReport.ts';
 import { formatTime } from '../viewModel.ts';
 import { Icon } from './Icon.tsx';
 import { PcLink } from './OnThePc.tsx';
+import { PcRow } from './PcOnly.tsx';
 import { wordsOf } from './PinFields.tsx';
 import { Reading } from './Reading.tsx';
 import { tooEarly, useWait, type Wait } from '../wait.ts';
@@ -87,7 +88,7 @@ export function AboutCard({ update, flying = false, onDevice = false, press = po
           <p className="wp-about__version">Version <span className="fx-mono">{VERSION}</span> · build {BUILD} · MIT licence</p>
         </div>
       </div>
-      {update && <UpdateRow update={update} flying={flying} onDevice={onDevice} press={press} />}
+      {__TABLET__ ? <PcRow icon="refresh" title="Updates of wayPoint" /> : update && <UpdateRow update={update} flying={flying} onDevice={onDevice} press={press} />}
       <div className="wp-about__update">
         <button type="button" className="wp-button wp-button--sm" onClick={() => open('problem')}>Report a problem</button>
         <button type="button" className="wp-button wp-button--sm" onClick={() => open('idea')}>Suggest an improvement</button>

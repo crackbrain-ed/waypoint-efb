@@ -239,7 +239,10 @@ public class PhoneHostTests
         Assert.False(status.GetProperty("locked").GetBoolean());
         // A cookie that opens nothing is cleared.
         using var bad = await Send(phone, HttpMethod.Get, "/api/lock", cookie: "wp_device=nope");
-        Assert.Contains("max-age=0", bad.Headers.GetValues("Set-Cookie").Single(), StringComparison.OrdinalIgnoreCase);
+        var cleared = bad.Headers.GetValues("Set-Cookie").Single();
+        Assert.Contains("max-age=0", cleared, StringComparison.OrdinalIgnoreCase);
+        Assert.Contains("httponly", cleared, StringComparison.OrdinalIgnoreCase);
+        Assert.Contains("samesite=strict", cleared, StringComparison.OrdinalIgnoreCase);
         // The cookie is not read on the PC's listener.
         using var onPc = await Send(host.Http, HttpMethod.Get, "/api/state", cookie: pair);
         Assert.Equal(HttpStatusCode.Unauthorized, onPc.StatusCode);

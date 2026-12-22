@@ -7,11 +7,11 @@
 //   npm run test:tablet-look -- --pictures <folder>  and a picture of each, today's and the tablet's side by side
 //
 // The program is the one `dotnet.exe build` made (bin\x64\Debug); --exe names another.
-import { mkdirSync, writeFileSync } from 'node:fs';
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { behaviour, kinds, noFlexGap } from '../tablet/kinds.mjs';
 import { sleep, startEdge } from './edge.mjs';
-import { chosenInTablet, startProgram } from './views.mjs';
+import { chosen, startProgram } from './views.mjs';
 
 const args = process.argv.slice(2);
 const opt = (name) => { const i = args.indexOf(`--${name}`); return i >= 0 ? args[i + 1] : undefined; };
@@ -20,11 +20,14 @@ const sizes = (opt('sizes') ?? '1392x814,700x450,1824x1090').split(',').map((s) 
 const pictures = opt('pictures');
 const NAMED = '.wp-nav-rail, .wp-flight-header, .wp-app__main, .wp-app__bar, .wp-app__side, .wp-action-bar, .wp-ask, .wp-card, .wp-list-row, .wp-button, h1, h2, h3, .ol-open, .ol-band, .ol-rest > *, .ol-instr, .fx-pass, .fx-card';
 const FAR = 2;
-// Today's page with the tablet's density and its typeface.
+// Not alike on purpose: here the tablet's version says "On the PC." where today's has the controls. tabletLock.mjs looks at them.
+const PC = /^(lock|first|start-order|flows|settings-(appearance|window|phone|logbook|update|about))(-|$)/;
+// Today's page with the tablet's density, its typeface and what tablet.css changes on purpose for a finger.
+const finger = readFileSync(new URL('../tablet/tablet.css', import.meta.url), 'utf8').split('/* --- For a finger.')[1].replace(/^.*\n/, '');
 const touch = (faces) => `new MutationObserver((_, all) => {
   if (!document.documentElement) return;
   document.documentElement.setAttribute('data-density', 'touch');
-  document.documentElement.appendChild(document.createElement('style')).textContent = ${JSON.stringify(faces)};
+  document.documentElement.appendChild(document.createElement('style')).textContent = ${JSON.stringify(faces + finger)};
   all.disconnect();
 }).observe(document, { childList: true });`;
 const loaded = `document.fonts.ready.then(() => [...document.fonts].filter((f) => f.status === 'loaded').map((f) => \`\${f.family.replaceAll('"', '')} \${f.weight}\`).sort().join(', '))`;
@@ -106,7 +109,7 @@ try {
 
   for (const [width, height] of sizes) {
     await page.size(width, height, false);
-    for (const [name, reach] of chosenInTablet(only).filter(([n]) => n !== 'settings-about')) { // About's links stand in another order there
+    for (const [name, reach] of chosen(only, true).filter(([n]) => !PC.test(n) && n !== 'settings-about')) { // About's links stand in another order there
       const label = `${name} ${width}x${height}`;
       try {
         const as = async (source, address) => { const script = await before(source); try { return await drawn(address, reach); } finally { await no(script); } };

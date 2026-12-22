@@ -17,6 +17,7 @@ import { FlightScreen, type Answer } from './components/FlightScreen.tsx';
 import { StartScreen } from './components/StartScreen.tsx';
 import { Toast } from './components/Toast.tsx';
 import { Wallpaper, WallpaperContext } from './components/Wallpaper.tsx';
+import { titleAt } from './finger.ts';
 import { withoutReads } from './lost.ts';
 import { pageFor } from './page.ts';
 import type { ReportKind } from './report.ts';
@@ -146,6 +147,18 @@ export function AppView({ snapshot: last, lost, answer, start, lists, checkSessi
     alerted.current ??= new Set();
     for (const a of fresh) alerted.current.add(a.key);
   }, [snapshot, lock.locked]);
+
+  // In the tablet nothing rests on a thing to read its title: a press tells it. Before the press opens another place.
+  if (__TABLET__) {
+    useEffect(() => {
+      const press = (e: Event) => {
+        const words = !e.defaultPrevented && titleAt(e.target as Element); // The end of a drag is no press.
+        if (words) showToast({ title: words, body: '' });
+      };
+      document.addEventListener('click', press, true);
+      return () => document.removeEventListener('click', press, true);
+    }, []);
+  }
 
   // Show tips, Reduce movement and panel solidity apply to the whole document; panels are solid without a picture.
   const look = lookOf(snapshot);
@@ -292,8 +305,9 @@ export function AppView({ snapshot: last, lost, answer, start, lists, checkSessi
     return <FlightScreen snapshot={snapshot} lost={lost} answer={answer} cancel={cancel} onDebrief={setOpened} plan={plan}
       onFigures={async (on) => { await postSetup((await setup()).version, 'briefing', { on }); }} />;
   };
+  // The tablet is another screen of this PC. What a phone leaves to the PC, it leaves too.
   return (
-    <LockContext.Provider value={{ pinSet: lock.pinSet, lockNow, pin, phone, here: lock.here ?? 'pc' }}>
+    <LockContext.Provider value={{ pinSet: lock.pinSet, lockNow, pin, phone, here: __TABLET__ ? 'device' : lock.here ?? 'pc' }}>
       <ClosingContext.Provider value={closing}>
         <AppAnswersContext.Provider value={appAnswers}>
           <PlacesContext.Provider value={(to, open) => { if (snapshot) go(to, open); }}>
