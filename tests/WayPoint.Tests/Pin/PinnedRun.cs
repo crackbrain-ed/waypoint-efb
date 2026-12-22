@@ -309,16 +309,22 @@ internal sealed class PinnedRun : IAsyncDisposable
 
     public async ValueTask DisposeAsync()
     {
-        _http?.Dispose();
-        await _updater.DisposeAsync();
-        await _history.DisposeAsync();
-        await _real.DisposeAsync();
-        await _backups.DisposeAsync();
-        await _worker.DisposeAsync();
-        await _phone.DisposeAsync();
-        await _web.DisposeAsync();
-        _store.Dispose();
-        _folder.Dispose();
+        try
+        {
+            _http?.Dispose();
+            await _updater.DisposeAsync();
+            await _history.DisposeAsync();
+            await _real.DisposeAsync();
+            await _backups.DisposeAsync();
+            await _worker.DisposeAsync();
+            await _phone.DisposeAsync();
+            await _web.DisposeAsync();
+        }
+        finally
+        {
+            try { _store.Dispose(); }
+            finally { _folder.Dispose(); }
+        }
         Assert.False(Directory.Exists(_folder.Path), "The run's folder is still there.");
     }
 

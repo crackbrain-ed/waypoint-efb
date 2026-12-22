@@ -69,21 +69,23 @@ public sealed class PinnedFilesTests
 
     /// <summary>
     /// The PC's temp folder, a folder or share with the user's or the PC's name, any path but an invented program's, an e-mail
-    /// address. A name counts as a part of a path alone: it may be a common word.
+    /// address. A name counts as a part of a path alone, and the PC's as a host too: it may be a common word.
     /// </summary>
     private static bool OfThisPc(string text) =>
         text.Contains(Path.GetTempPath().TrimEnd('\\'), StringComparison.OrdinalIgnoreCase) || text.Contains("waypoint-test-", StringComparison.OrdinalIgnoreCase)
         || new[] { Environment.UserName, Environment.MachineName }.Any(own => Regex.IsMatch(text, $@"(?i)[\\/]{Regex.Escape(own)}(?:[\\/]|$)"))
+        || Regex.IsMatch(text, $@"(?i)//(?:[^/\s@]*@)?{Regex.Escape(Environment.MachineName)}(?![\w-])|(?<![\w.-]){Regex.Escape(Environment.MachineName)}:[0-9]{{2,5}}(?![0-9])")
         || Regex.IsMatch(text, @"(?i)(?<![a-z])[a-z]:[\\/](?!Example|/)|[\\/]Users[\\/]|/home/|[\w.]+@[\w-]+\.\w+");
 
     [Fact]
     public void What_is_of_this_PC_is_found_in_a_pin_and_a_common_word_is_not()
     {
         string[] own = [Path.GetTempPath() + "x.json", $@"\\{Environment.MachineName}\share", $@"D:\Example\{Environment.UserName}\x", @"C:\Program Files\x.exe",
-            "it is in C:/Data", "someone@example.com"];
+            "it is in C:/Data", "someone@example.com",
+            $"http://{Environment.MachineName}:5000/", $"http://{Environment.MachineName}.local/x", $"{Environment.MachineName.ToLowerInvariant()}:5000"];
         // Through JSON and back, as a pin is read.
         Assert.All(own, text => Assert.Contains(Strings(JsonNode.Parse(new JsonObject { ["a"] = new JsonArray(text) }.ToJsonString())), OfThisPc));
-        Assert.All([Environment.UserName, $"a {Environment.UserName} b", @"C:\ExampleTools\x.exe", "https://example.com/x"], text => Assert.False(OfThisPc(text), text));
+        Assert.All([Environment.UserName, $"a {Environment.UserName} b", Environment.MachineName, $"a {Environment.MachineName}: b", $"https://example.com/?a={Environment.MachineName}", @"C:\ExampleTools\x.exe", "https://example.com/x"], text => Assert.False(OfThisPc(text), text));
     }
 
     /// <summary>Risk 1.</summary>

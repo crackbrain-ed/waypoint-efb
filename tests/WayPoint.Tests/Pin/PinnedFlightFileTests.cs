@@ -59,7 +59,9 @@ public sealed class PinnedFlightFileTests
         // The parts of the setup as the reset knows them, a folder with a file in it, and what is kept beside them.
         string[] parts = [.. FolderReset.SettingsParts.Select(p => Path.HasExtension(p) ? p : $"{p}/one/marked"), OutsideCalls.FileName, "vatsim-events.json", "aircraft.json",
             ProfileShelf.FileName, SavedAirframesFile.FileName, AirlineAirportFile.FileName, JumpseatPressFile.FileName, "settings.unreadable.json", ReportKeeperFile.FileName,
-            "wallpapers/one.jpg", "wallpapers/one.thumb.jpg", "logs/waypoint.log", FolderReset.Marker];
+            "wallpapers/one.jpg", "wallpapers/one.thumb.jpg", "logs/waypoint.log", "logs/waypoint.log.old",
+            // The example flights' own folder stands in the data folder itself.
+            "replay/settings.json", FolderReset.Marker];
         foreach (var path in parts.Distinct().Select(p => Path.Combine(folder.Path, p)).Where(p => !File.Exists(p)))
         {
             Directory.CreateDirectory(Path.GetDirectoryName(path)!);

@@ -106,12 +106,25 @@ public sealed class PinnedListsTests
         // A hive or folder belongs to the name that follows it at once; one without a name stands alone.
         static IEnumerable<(string? Under, string? Name)> Under(List<string> said)
         {
+            foreach (var view in said.Where(s => s.StartsWith(View))) yield return (null, view);
+            said = said.Where(s => !s.StartsWith(View)).ToList();
             static bool Root(string text) => text.StartsWith("registry: ") || text.StartsWith("folder: ");
             for (var i = 0; i < said.Count; i++)
                 if (!Root(said[i])) yield return (null, said[i]);
                 else if (i + 1 < said.Count && !Root(said[i + 1])) yield return (said[i], said[++i]);
                 else yield return (said[i], null);
         }
+    }
+
+    private const string View = "registry view: ";
+
+    [Fact]
+    public void The_other_half_of_the_registry_reads_as_another_place()
+    {
+        static Microsoft.Win32.RegistryView Wide() => Microsoft.Win32.RegistryView.Registry64;
+        static Microsoft.Win32.RegistryView Narrow() => Microsoft.Win32.RegistryView.Registry32;
+        Assert.Equal([View + "Registry64"], Places(((Func<Microsoft.Win32.RegistryView>)Wide).Method));
+        Assert.Equal([View + "Registry32"], Places(((Func<Microsoft.Win32.RegistryView>)Narrow).Method));
     }
 
     private static readonly Dictionary<short, OpCode> Codes = typeof(OpCodes).GetFields(BindingFlags.Public | BindingFlags.Static)
@@ -129,6 +142,9 @@ public sealed class PinnedListsTests
             if (code == OpCodes.Ldstr) said.Add(method.Module.ResolveString(BitConverter.ToInt32(il, at)));
             var number = code == OpCodes.Ldc_I4 ? BitConverter.ToInt32(il, at) : code == OpCodes.Ldc_I4_S ? (sbyte)il[at] : 0;
             if (number is unchecked((int)0x80000001) or unchecked((int)0x80000002)) said.Add($"registry: {(Microsoft.Win32.RegistryHive)number}");
+            // Which half of the registry is read: an entry of its own.
+            if (number is (int)Microsoft.Win32.RegistryView.Registry64 or (int)Microsoft.Win32.RegistryView.Registry32)
+                said.Add($"{View}{(Microsoft.Win32.RegistryView)number}");
             // The two folders of the pilot's own data; a small number of another kind reads the same and is pinned with them.
             if (number is (int)Environment.SpecialFolder.ApplicationData or (int)Environment.SpecialFolder.LocalApplicationData)
                 said.Add($"folder: {(Environment.SpecialFolder)number}");
