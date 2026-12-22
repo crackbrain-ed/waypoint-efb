@@ -13,7 +13,7 @@ public sealed class FilingMatchTests
 {
     private const string Id = "0123456789abcdef0123";
     private static readonly StartInfo Online = new(Tools.VamsysVatsim, "XEXA", "XEXB", At(0));
-    private static readonly ToolId[] Flow = [ToolId.SimBrief, ToolId.ActiveSky, ToolId.Msfs2024, ToolId.Gsx, ToolId.Any2Gsx];
+    private static readonly string[] Flow = [ProgramId.SimBrief, ProgramId.ActiveSky, ProgramId.Msfs2024, ProgramId.Gsx, ProgramId.Any2Gsx];
     /// <summary>Booked from the airline's list: the row names the flight, the picker the aircraft.</summary>
     private static readonly FlightPick Pick = new("X-EXMP", null, null, At(3600), new RowKey("XEXB", "XAMPLE101", "10:05"));
 

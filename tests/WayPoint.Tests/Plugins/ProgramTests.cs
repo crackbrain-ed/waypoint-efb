@@ -28,7 +28,7 @@ public sealed class ProgramTests : IDisposable
     public void Dispose() => _pc.Dispose();
 
     private static ProgramAccess Of(string id) => Ours.Find(id)!.Manifest!.Program!;
-    private string? FileOf(ToolId tool) => _pc.Detector(Ours).Executable(tool);
+    private string? FileOf(string tool) => _pc.Detector(Ours).Executable(tool);
     private T Service<T>(PluginManifest plugin) where T : class, IHostService => (T)PluginPc.Local(_pc.Finder, _ => true).For(plugin, typeof(T))!;
     private Task<Answer<string>> Read(string path) => Service<IRootedFiles>(Reads).ReadAsync(path, default);
 
@@ -37,7 +37,7 @@ public sealed class ProgramTests : IDisposable
     [Fact]
     public void Each_program_is_found_by_what_its_plugin_declares_and_by_nothing_else()
     {
-        List<(string, bool Found, string?)> Now() => _pc.Detector(Ours).Detect().Select(d => (Tools.Id(d.Id), d.Found, d.Via)).ToList();
+        List<(string, bool Found, string?)> Now() => _pc.Detector(Ours).Detect().Select(d => (d.Id, d.Found, d.Via)).ToList();
         Assert.Equal([("msfs2024", false, null), ("gsx", false, null), ("any2gsx", false, null), ("activeSky", false, null), ("vpilot", false, null), ("pegasus", false, null)], Now());
         _pc.InstallAll();
         Assert.Equal([("msfs2024", true, "Steam"), ("gsx", true, "starts with the sim"), ("any2gsx", true, null), ("activeSky", true, null), ("vpilot", true, null),
@@ -60,44 +60,44 @@ public sealed class ProgramTests : IDisposable
         Assert.NotNull(registry.All[0].Failed);
         _pc.InstallAll();
         // The others have no plugin here.
-        Assert.Equal([ToolId.Msfs2024, ToolId.VPilot], _pc.Detector(registry).Detect().Where(d => d.Found).Select(d => d.Id));
+        Assert.Equal([ProgramId.Msfs2024, ProgramId.VPilot], _pc.Detector(registry).Detect().Where(d => d.Found).Select(d => d.Id));
     }
 
-    /// <summary>Until the closed list of tools goes, its process names and the declared ones are the same.</summary>
+    /// <summary>The list of programs holds what the plugins declared.</summary>
     [Fact]
     public void The_declared_process_is_the_one_the_tool_has()
     {
-        var tools = Tools.Programs.Where(t => t != ToolId.Msfs2024).ToList();
-        Assert.Equal(tools.Select(Tools.ProcessName), tools.Select(t => Of(Tools.Id(t)).Process));
-        Assert.Equal(tools.Select(Tools.Id).Order(), Ours.All.Where(p => p.Manifest!.Program is not null).Select(p => p.Id).Order());
+        var tools = Support.Programs.All.Where(t => t != ProgramId.Msfs2024).ToList();
+        Assert.Equal(tools.Select(Support.Programs.ProcessName), tools.Select(t => Of(t).Process));
+        Assert.Equal(tools.Order(), Ours.All.Where(p => p.Manifest!.Program is not null).Select(p => p.Id).Order());
     }
 
     [Fact]
     public void The_program_file_is_the_icon_or_in_a_declared_folder()
     {
         _pc.InstallAll();
-        string In(ToolId tool, params string[] parts) => Path.Combine([_pc.InstallFolders[tool], .. parts]);
-        Assert.Equal(In(ToolId.Gsx, "couatl64", "couatl64_MSFS2024.exe"), FileOf(ToolId.Gsx));
-        Assert.Equal(In(ToolId.Any2Gsx, "bin", "Any2GSX.exe"), FileOf(ToolId.Any2Gsx));
-        Assert.Equal(In(ToolId.ActiveSky, "AS_FS.exe"), FileOf(ToolId.ActiveSky));
-        Assert.Equal(In(ToolId.VPilot, "vPilot.exe"), FileOf(ToolId.VPilot));
-        Assert.Equal(In(ToolId.Pegasus, "current", "Pegasus.exe"), FileOf(ToolId.Pegasus));
-        Assert.Null(FileOf(ToolId.Msfs2024));
-        Assert.Null(FileOf(ToolId.SimBrief));
+        string In(string tool, params string[] parts) => Path.Combine([_pc.InstallFolders[tool], .. parts]);
+        Assert.Equal(In(ProgramId.Gsx, "couatl64", "couatl64_MSFS2024.exe"), FileOf(ProgramId.Gsx));
+        Assert.Equal(In(ProgramId.Any2Gsx, "bin", "Any2GSX.exe"), FileOf(ProgramId.Any2Gsx));
+        Assert.Equal(In(ProgramId.ActiveSky, "AS_FS.exe"), FileOf(ProgramId.ActiveSky));
+        Assert.Equal(In(ProgramId.VPilot, "vPilot.exe"), FileOf(ProgramId.VPilot));
+        Assert.Equal(In(ProgramId.Pegasus, "current", "Pegasus.exe"), FileOf(ProgramId.Pegasus));
+        Assert.Null(FileOf(ProgramId.Msfs2024));
+        Assert.Null(FileOf(ProgramId.SimBrief));
 
         // An icon that is the program is taken first, quoted and with its number as Windows writes it.
         var elsewhere = _pc.File(_pc.Home, "Elsewhere", "Pegasus.exe");
         _pc.Registry.Set(MadeUpPc.PegasusKey, "DisplayIcon", $"\"{elsewhere}\",0");
-        Assert.Equal(elsewhere, FileOf(ToolId.Pegasus));
+        Assert.Equal(elsewhere, FileOf(ProgramId.Pegasus));
         // The launcher in the install folder itself is never taken.
         _pc.Registry.Set(MadeUpPc.PegasusKey, "DisplayIcon", null);
-        _pc.File(In(ToolId.Pegasus, "Pegasus.exe"));
-        File.Delete(In(ToolId.Pegasus, "current", "Pegasus.exe"));
-        Assert.Null(FileOf(ToolId.Pegasus));
+        _pc.File(In(ProgramId.Pegasus, "Pegasus.exe"));
+        File.Delete(In(ProgramId.Pegasus, "current", "Pegasus.exe"));
+        Assert.Null(FileOf(ProgramId.Pegasus));
         // GSX's record is its maker's installer: that one's icon is never taken for GSX.
-        File.Delete(FileOf(ToolId.Gsx)!);
+        File.Delete(FileOf(ProgramId.Gsx)!);
         _pc.Registry.Set(MadeUpPc.GsxRecord, "DisplayIcon", _pc.File(_pc.Home, "couatl64_MSFS2024.exe"));
-        Assert.Null(FileOf(ToolId.Gsx));
+        Assert.Null(FileOf(ProgramId.Gsx));
     }
 
     /// <summary>As before the move: a list that may not be read is passed over, and nothing of it is thrown.</summary>
@@ -106,10 +106,10 @@ public sealed class ProgramTests : IDisposable
     {
         _pc.InstallAll();
         _pc.Registry.Barred.Add(MadeUpPc.MachineLists[0]);
-        Assert.NotNull(FileOf(ToolId.ActiveSky));
+        Assert.NotNull(FileOf(ProgramId.ActiveSky));
         _pc.Registry.Barred.UnionWith([MadeUpPc.MachineLists[1], MadeUpPc.SteamKey, MadeUpPc.GsxKey, MadeUpPc.VPilotKey, MadeUpPc.PegasusKey]);
-        Assert.Equal([ToolId.Any2Gsx], _pc.Detector(Ours).Detect().Where(d => d.Found).Select(d => d.Id));
-        Assert.Null(FileOf(ToolId.ActiveSky));
+        Assert.Equal([ProgramId.Any2Gsx], _pc.Detector(Ours).Detect().Where(d => d.Found).Select(d => d.Id));
+        Assert.Null(FileOf(ProgramId.ActiveSky));
         Assert.Null(_pc.Finder.ReadFolder(Of("pegasus")));
     }
 
@@ -121,7 +121,7 @@ public sealed class ProgramTests : IDisposable
         Assert.DoesNotContain(typeof(IProgramDetector).GetMethods(), m => m.Name.Contains("Logs"));
         Assert.Null(_pc.Finder.ReadFolder(Of("pegasus")));
         _pc.InstallAll();
-        var beside = Path.Combine(_pc.InstallFolders[ToolId.Pegasus], "Logs");
+        var beside = Path.Combine(_pc.InstallFolders[ProgramId.Pegasus], "Logs");
         Assert.Equal(beside, _pc.Finder.ReadFolder(Of("pegasus")));
         Directory.Delete(beside);
         // Given whether it is there or not, as before.
@@ -148,19 +148,19 @@ public sealed class ProgramTests : IDisposable
         _pc.Registry.Set(MadeUpPc.VPilotKey, "DisplayIcon", recorded + @"\vPilot.exe");
         Assert.Equal(Path.Combine(_pc.Local, "vAMSYS-Pegasus", "Logs"), _pc.Finder.ReadFolder(Of("pegasus")));
         Assert.Null(_pc.Finder.ReadFolder(Of("pegasus") with { Reads = [new(FolderRoot.Install, ["Logs"])] }));
-        Assert.All(new[] { ToolId.Pegasus, ToolId.ActiveSky, ToolId.VPilot }, t => Assert.Null(FileOf(t)));
+        Assert.All(new[] { ProgramId.Pegasus, ProgramId.ActiveSky, ProgramId.VPilot }, t => Assert.Null(FileOf(t)));
     }
 
     [Fact]
     public void Quotes_in_the_install_folder_give_no_folder_to_read_in_and_are_taken_off_for_the_program_file()
     {
         _pc.InstallAll();
-        _pc.Registry.Set(MadeUpPc.PegasusKey, "InstallLocation", $"\"{_pc.InstallFolders[ToolId.Pegasus]}\"");
+        _pc.Registry.Set(MadeUpPc.PegasusKey, "InstallLocation", $"\"{_pc.InstallFolders[ProgramId.Pegasus]}\"");
         Assert.Null(_pc.Finder.ReadFolder(Of("pegasus") with { Reads = [new(FolderRoot.Install, ["Logs"])] }));
-        Assert.EndsWith(@"\current\Pegasus.exe", FileOf(ToolId.Pegasus));
+        Assert.EndsWith(@"\current\Pegasus.exe", FileOf(ProgramId.Pegasus));
         // A value that is no text.
         _pc.Registry.Set(MadeUpPc.PegasusKey, "InstallLocation", 7);
-        Assert.Null(FileOf(ToolId.Pegasus));
+        Assert.Null(FileOf(ProgramId.Pegasus));
     }
 
     // Risk 3 and K6.5: only what was declared is asked, and only read.
@@ -178,7 +178,7 @@ public sealed class ProgramTests : IDisposable
 
         _pc.Registry.Asked.Clear();
         _pc.Detector(Ours).Detect();
-        foreach (var tool in Tools.Programs) FileOf(tool);
+        foreach (var tool in Support.Programs.All) FileOf(tool);
         _pc.Finder.ReadFolder(Of("pegasus"));
         (RegistryRoot, string)[] declared = [(RegistryRoot.User, MadeUpPc.SteamKey), (RegistryRoot.Machine, MadeUpPc.GsxKey), (RegistryRoot.User, MadeUpPc.VPilotKey), (RegistryRoot.User, MadeUpPc.PegasusKey)];
         Assert.All(_pc.Registry.Asked, a => Assert.True(declared.Contains((a.Root, a.Key))
@@ -354,7 +354,7 @@ public sealed class ProgramTests : IDisposable
         var view = JsonSerializer.Serialize(setup.View());
         Assert.Contains("starts with the sim", view);
         var reader = new PegasusLogFile(() => _pc.Finder.ReadFolder(Of("pegasus")), log.Enqueue);
-        var daily = Path.Combine(_pc.InstallFolders[ToolId.Pegasus], "Logs", "pegasus20260110.log");
+        var daily = Path.Combine(_pc.InstallFolders[ProgramId.Pegasus], "Logs", "pegasus20260110.log");
         reader.Read("one");
         using var heldLog = new FileStream(daily, FileMode.Create, FileAccess.Write, FileShare.None);
         reader.Read("one");

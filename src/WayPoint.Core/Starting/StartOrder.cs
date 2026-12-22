@@ -6,20 +6,18 @@ namespace WayPoint.Core.Starting;
 /// <summary>One program of a flight's run: a tool, or an app of the pilot's.</summary>
 /// <param name="AfterSim">It starts once MSFS is ready.</param>
 /// <param name="HasOptions">An app of the pilot's with start options.</param>
-public sealed record StartEntry(string Id, string Name, ToolId? Tool, bool AfterSim, bool HasOptions = false);
+public sealed record StartEntry(string Id, string Name, string? Tool, bool AfterSim, bool HasOptions = false);
 
 /// <summary>
 /// The one order in which a flight's programs start. It is a list of ids with MSFS among them: what stands before MSFS
 /// starts before it, what stands after starts once MSFS is ready. One order serves every flow.
 /// </summary>
-public static class StartOrder
+public sealed class StartOrder(ProgramList programs)
 {
-    public static string Sim { get; } = Tools.Id(ToolId.Msfs2024);
-
-    private static string Sky { get; } = Tools.Id(ToolId.ActiveSky);
+    private const string Sim = ProgramList.Sim;
 
     /// <summary>The apps that belong to a flight: those with wayPoint start with wayPoint itself.</summary>
-    public static bool InFlight(PilotApp app) => app.Moment != AppMoment.WithWayPoint && Tools.Parse(app.Id) is null;
+    public bool InFlight(PilotApp app) => app.Moment != AppMoment.WithWayPoint && !programs.Has(app.Id);
 
     /// <summary>The side of MSFS wayPoint suggests for an app; an app it doesn't know starts before it.</summary>
     public static bool SuggestedAfter(string id) => KnownApps.Shipped.Find(id)?.Moment == AppMoment.SimRuns;
@@ -28,25 +26,25 @@ public static class StartOrder
 
     private static int Place(string id) => KnownApps.Shipped.Apps.ToList().FindIndex(a => a.Id == id);
 
-    private static List<PilotApp> AppsOf(SetupSettings s) => (s.Apps ?? []).Where(InFlight).ToList();
+    private List<PilotApp> AppsOf(SetupSettings s) => (s.Apps ?? []).Where(InFlight).ToList();
 
     /// <summary>
-    /// Active Sky and the apps that need no sim, then MSFS, then the weather programs that need it, vPilot, Pegasus and the
-    /// rest of the apps that need it.
+    /// The programs declared for before the sim and the apps that need no sim, then MSFS, then the weather programs that need it,
+    /// the programs declared for after it and the rest of the apps that need it.
     /// </summary>
-    public static IReadOnlyList<string> Suggested(SetupSettings s)
+    public IReadOnlyList<string> Suggested(SetupSettings s)
     {
         var apps = AppsOf(s).Select(a => a.Id).ToList();
         var after = apps.Where(SuggestedAfter).ToList();
         return
         [
-            Sky, .. apps.Except(after), Sim, .. after.Where(Weather).OrderBy(Place),
-            Tools.Id(ToolId.VPilot), Tools.Id(ToolId.Pegasus), .. after.Where(id => !Weather(id)),
+            .. programs.BeforeSim, .. apps.Except(after), Sim, .. after.Where(Weather).OrderBy(Place),
+            .. programs.AfterSim, .. after.Where(id => !Weather(id)),
         ];
     }
 
     /// <summary>The order as it stands: the pilot's, with what it doesn't name yet at the end of its suggested side.</summary>
-    public static IReadOnlyList<string> Of(SetupSettings s)
+    public IReadOnlyList<string> Of(SetupSettings s)
     {
         var suggested = Suggested(s);
         if (s.StartOrder is not { } own || !own.Contains(Sim)) return suggested;
@@ -61,16 +59,16 @@ public static class StartOrder
         return order;
     }
 
-    public static bool IsSuggested(SetupSettings s) => Of(s).SequenceEqual(Suggested(s));
+    public bool IsSuggested(SetupSettings s) => Of(s).SequenceEqual(Suggested(s));
 
-    public static bool After(SetupSettings s, string id)
+    public bool After(SetupSettings s, string id)
     {
         var order = Of(s).ToList();
         return order.IndexOf(id) > order.IndexOf(Sim);
     }
 
     /// <summary>What a scenario's flow starts, in order: its tools, and the apps that are on.</summary>
-    public static IReadOnlyList<StartEntry> For(SetupSettings s, Func<ToolId, bool> has)
+    public IReadOnlyList<StartEntry> For(SetupSettings s, Func<string, bool> has)
     {
         var order = Of(s).ToList();
         var sim = order.IndexOf(Sim);
@@ -78,9 +76,9 @@ public static class StartOrder
         List<StartEntry> entries = [];
         for (var i = 0; i < order.Count; i++)
         {
-            if (Tools.Parse(order[i]) is { } tool)
+            if (programs.Has(order[i]))
             {
-                if (has(tool)) entries.Add(new(order[i], ToolStarting.Name(tool), tool, i > sim));
+                if (has(order[i])) entries.Add(new(order[i], programs.Name(order[i]), order[i], i > sim));
             }
             else if (apps.TryGetValue(order[i], out var app)) entries.Add(new(app.Id, app.Name, null, i > sim, StartOptions.Of(app) is { Length: > 0 }));
         }
@@ -88,16 +86,11 @@ public static class StartOrder
     }
 
     /// <summary>The programs a scenario's page lists, whether or not they are found or switched on.</summary>
-    public static IReadOnlyList<StartEntry> Shown(SetupSettings s, string scenario) => For(s, t => t switch
-    {
-        ToolId.VPilot => Tools.Online(scenario),
-        ToolId.Pegasus => Tools.Airline(scenario),
-        _ => true,
-    });
+    public IReadOnlyList<StartEntry> Shown(SetupSettings s, string scenario) => For(s, id => Tools.InFlow(scenario, id));
 
     /// <summary>One step up or down among what the page lists; over MSFS it changes sides. MSFS itself stays.</summary>
     /// <returns>Null when there is nothing to move, or nowhere to go.</returns>
-    public static SetupSettings? Move(SetupSettings s, string scenario, string id, bool up)
+    public SetupSettings? Move(SetupSettings s, string scenario, string id, bool up)
     {
         var shown = Shown(s, scenario).Select(e => e.Id).ToList();
         var at = shown.IndexOf(id);
@@ -107,7 +100,7 @@ public static class StartOrder
     }
 
     /// <summary>Puts an app at the end of one side of MSFS; where it is there already, nothing changes.</summary>
-    public static SetupSettings ToSide(SetupSettings s, string id, bool after)
+    public SetupSettings ToSide(SetupSettings s, string id, bool after)
     {
         if (After(s, id) == after) return s;
         var order = Of(s).Where(x => x != id).ToList();
@@ -127,17 +120,17 @@ public static class StartOrder
     /// Settings from before there was an order. An app that still has the moment wayPoint shipped takes its suggested place;
     /// one the pilot changed keeps its side of MSFS. The order is kept only where it differs from the suggested one.
     /// </summary>
-    public static SetupSettings Migrate(SetupSettings s)
+    public SetupSettings Migrate(SetupSettings s)
     {
         var apps = AppsOf(s);
         bool After(PilotApp a) => a.Moment == ShippedBefore(a.Id) ? SuggestedAfter(a.Id) : a.Moment == AppMoment.SimRuns;
         var before = apps.Where(a => !After(a)).OrderBy(a => a.Moment == AppMoment.BeforeSim ? 1 : 0).Select(a => a.Id).ToList();
         var after = apps.Where(After).Select(a => a.Id).ToList();
-        // Weather programs the pilot never moved go first; the rest of that side keeps its order behind vPilot and Pegasus.
+        // Weather programs the pilot never moved go first; the rest of that side keeps its order behind the declared programs.
         List<string> order =
         [
-            Sky, .. before, Sim, .. after.Where(Weather).OrderBy(Place),
-            Tools.Id(ToolId.VPilot), Tools.Id(ToolId.Pegasus), .. after.Where(id => !Weather(id)),
+            .. programs.BeforeSim, .. before, Sim, .. after.Where(Weather).OrderBy(Place),
+            .. programs.AfterSim, .. after.Where(id => !Weather(id)),
         ];
         // From here on an app's moment only says whether it starts with wayPoint; the order says the rest.
         var next = s with { Apps = s.Apps?.Select(a => InFlight(a) ? a with { Moment = AppMoment.OnStart } : a).ToList() };

@@ -12,9 +12,9 @@ public sealed class OwnRules
     private readonly List<string> _folders;
 
     /// <param name="toolPaths">The detector's program paths.</param>
-    public OwnRules(IEnumerable<string?> toolPaths)
+    public OwnRules(ProgramList programs, IEnumerable<string?> toolPaths)
     {
-        _files = Enum.GetValues<ToolId>().Select(Tools.ProcessName).OfType<string>().Append("WayPoint.App")
+        _files = programs.All.Select(programs.ProcessName).Concat(ProgramList.Reserved)
             .Select(n => n + ".exe").ToHashSet(StringComparer.OrdinalIgnoreCase);
         _folders = toolPaths.OfType<string>().Select(Folder).Where(f => f.Length > 3).ToList();
     }

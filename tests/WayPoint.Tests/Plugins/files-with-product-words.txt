@@ -156,7 +156,6 @@ src/WayPoint.Core/Session/FlightValues.cs
 src/WayPoint.Core/Session/RealViews.cs
 src/WayPoint.Core/Session/Snapshot.cs
 src/WayPoint.Core/Setup/FlowLines.cs
-src/WayPoint.Core/Setup/IProgramDetector.cs
 src/WayPoint.Core/Setup/IUrlOpener.cs
 src/WayPoint.Core/Setup/NotificationSettings.cs
 src/WayPoint.Core/Setup/SettingsStore.cs
@@ -164,8 +163,6 @@ src/WayPoint.Core/Setup/SetupSettings.cs
 src/WayPoint.Core/Setup/Tools.cs
 src/WayPoint.Core/Setup/VatsimId.cs
 src/WayPoint.Core/Starting/ScriptedStarting.cs
-src/WayPoint.Core/Starting/StartOrder.cs
-src/WayPoint.Core/Starting/ToolStarting.cs
 src/WayPoint.Core/VPilot/AtcMessages.cs
 src/WayPoint.Core/VPilot/AwayRule.cs
 src/WayPoint.Core/VPilot/AwayWatch.cs

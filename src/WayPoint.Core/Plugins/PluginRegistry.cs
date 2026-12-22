@@ -103,7 +103,7 @@ public sealed class PluginRegistry
             var (plugin, manifest, refused) = Read(make, bounds.Elsewhere);
             // What was refused may not be shown as it came: only an id and a name in order. One without an id of its own gets
             // one by its place in the list, of a shape no plugin's id has.
-            var id = ManifestCheck.IsId(manifest?.Id) && !registry._all.Any(p => p.Id.Equals(manifest!.Id, StringComparison.OrdinalIgnoreCase))
+            var id = ManifestCheck.MayHave(manifest?.Id) && !registry._all.Any(p => p.Id.Equals(manifest!.Id, StringComparison.OrdinalIgnoreCase))
                 ? manifest!.Id : $"refused.{registry._all.Count + 1}";
             if (refused is null && id != manifest!.Id) refused = "another one has its id";
             if (refused is null && ManifestCheck.Holds(manifest!).Any(held.Contains)) refused = "it claims what another one holds";
@@ -178,6 +178,16 @@ public sealed class PluginRegistry
             OfAircraft = m.Kind == PluginKind.Aircraft,
             SetsBrakeAt = m.Profile?.Readings.GetValueOrDefault(AircraftReading.ParkingBrake) is { OnEveryAircraft: true } brake && brake.From == v.Key ? brake.OnWhen : null,
         })).ToList();
+
+    /// <summary>
+    /// The sim and the programs the plugins declared. What was declared is data and was checked: it counts also when the
+    /// plugin's code has failed.
+    /// </summary>
+    public Setup.ProgramList Programs => new(_all.Where(p => p.Manifest?.Program is not null).Select(p =>
+    {
+        var (manifest, program) = (p.Manifest!, p.Manifest!.Program!);
+        return new Setup.KnownProgram(p.Id, program.Called ?? manifest.Name, program.Process) { Via = program.Via, Start = program.Start, Close = program.Close };
+    }));
 
     /// <summary>The profiles of the aircraft in use.</summary>
     public AircraftProfiles Profiles => new(_all.Where(p => p.Failed is null).Select(p => p.Manifest?.Profile).OfType<AircraftProfile>());

@@ -54,7 +54,7 @@ public static class AircraftCheck
     {
         if (p is not { Match: { IcaoTypes: { } types, TitleContains: { } titles, AtcModelEquals: { } models }, FlapNames: { } flaps, Variables: { } variables,
                 Readings: { } readings, NotDriven: { } still, Sources: { } sources }) return NotWritten;
-        if (!ManifestCheck.IsId(p.Id)) return "its id is not valid";
+        if (!ManifestCheck.MayHave(p.Id)) return "its id is not valid";
         if (!ManifestCheck.IsName(p.Name)) return "its name is not valid";
         if (p.Contract != PluginManifest.CurrentContract) return "it was made for another wayPoint";
         if (types.Count > MostTypes || titles.Count > MostEntries || models.Count > MostEntries || flaps.Count > MostEntries || variables.Count > ManifestCheck.MostVariables

@@ -294,7 +294,7 @@ public sealed class LoopbackTests : IDisposable
         session.LoaderArrived(session.Generation, other, At(42));
         Assert.Equal((PlanStatusView.OtherInLoader, false), (Flight().PlanRead!.Status!.State, session.LoaderUnread));
 
-        session.TicksTaken([ToolId.Any2Gsx], At(43));
+        session.TicksTaken([ProgramId.Any2Gsx], At(43));
         Tick(false);
         // The answer to a question from before.
         session.LoaderArrived(session.Generation, other, At(43));
@@ -310,7 +310,7 @@ public sealed class LoopbackTests : IDisposable
     public void Silent_or_not_in_use_it_holds_no_plan()
     {
         var on = true;
-        var flow = new PlanFlow("0123456789abcdef0123", new(Tools.SimBriefOffline, "XEXA", "XEXB", At(0)), [ToolId.SimBrief, ToolId.Any2Gsx], plugins: BuiltIns()) { InUse = _ => on };
+        var flow = new PlanFlow("0123456789abcdef0123", new(Tools.SimBriefOffline, "XEXA", "XEXB", At(0)), [ProgramId.SimBrief, ProgramId.Any2Gsx], plugins: BuiltIns()) { InUse = _ => on };
         flow.Read(Plans.Read("matching.json", flow.StaticId), At(40));
         Assert.True(flow.LoaderUnread);
         var other = Answer.Of(new LoadingStatus("Departure", "5"));

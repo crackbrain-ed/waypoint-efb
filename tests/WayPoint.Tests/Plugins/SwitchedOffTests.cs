@@ -391,9 +391,9 @@ public sealed class SwitchedOffTests
         await Tick(host, without: "activeSky");
         await host.Ok("/api/flights", new { scenario = "justFly", from = "XEXA" });
         await Turn();
-        ToolId[] started = [.. starter.Asked];
+        string[] started = [.. starter.Asked];
         Assert.NotEmpty(started);
-        Assert.DoesNotContain(ToolId.ActiveSky, started);
+        Assert.DoesNotContain(ProgramId.ActiveSky, started);
         await Tick(host);
         await Turn();
         await Tick(host, without: "activeSky");

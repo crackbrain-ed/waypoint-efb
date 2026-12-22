@@ -53,7 +53,7 @@ public sealed class WallpaperTests : IDisposable
 
     private SetupService Service(ISettingsStore? settings = null, WallpaperStore? pictures = null) =>
         new(settings ?? new JsonSettingsStore(_folder.Path, _ => { }), new PlanReader(new NoSimBrief(), _ => { }),
-            new FixedProgramDetector()) { Wallpapers = pictures ?? Pictures() };
+            new FixedProgramDetector(Support.Programs)) { Wallpapers = pictures ?? Pictures() };
 
     private sealed class Failing : ISettingsStore
     {

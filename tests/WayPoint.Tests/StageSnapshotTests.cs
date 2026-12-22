@@ -138,13 +138,13 @@ public sealed class StageSnapshotTests
         }
 
         /// <summary>A restart as the program makes it: what is on this PC is known, and the programs given run.</summary>
-        public Drive Back(params ToolId[] up)
+        public Drive Back(params string[] up)
         {
             Restart();
             _up.Clear();
             _up.UnionWith(up);
-            Session.ToolsFound(Tools.Programs.ToDictionary(t => t, _ => true));
-            Session.ToolsSeen(Tools.Programs.ToDictionary(t => t, t => (bool?)_up.Contains(t)));
+            Session.ToolsFound(Support.Programs.All.ToDictionary(t => t, _ => true));
+            Session.ToolsSeen(Support.Programs.All.ToDictionary(t => t, t => (bool?)_up.Contains(t)));
             return LetGo().Look();
         }
 
@@ -157,7 +157,7 @@ public sealed class StageSnapshotTests
         /// <summary>Start on a SimBrief offline flight, with every tool found, ticked and running.</summary>
         public Drive StartOffline(string callsign = "XMP123")
         {
-            var tools = Tools.Programs.ToDictionary(t => t, _ => true);
+            var tools = Support.Programs.All.ToDictionary(t => t, _ => true);
             Session.ToolsFound(tools);
             Session.ToolsSeen(tools.ToDictionary(t => t.Key, t => (bool?)t.Value));
             Assert.Equal(CommandResult.Ok, Session.Start(Plans.Start(Tools.SimBriefOffline, callsign), _flight.StartUtc));
@@ -235,7 +235,7 @@ public sealed class StageSnapshotTests
         /// <summary>Start on a SimBrief and VATSIM flight, with every tool found, ticked and running.</summary>
         public Drive StartVatsim()
         {
-            var tools = Tools.Programs.ToDictionary(t => t, _ => true);
+            var tools = Support.Programs.All.ToDictionary(t => t, _ => true);
             Session.ToolsFound(tools);
             Session.ToolsSeen(tools.ToDictionary(t => t.Key, t => (bool?)t.Value));
             Assert.Equal(CommandResult.Ok, Session.Start(Plans.Start(Tools.SimBriefVatsim), _flight.StartUtc));
@@ -245,7 +245,7 @@ public sealed class StageSnapshotTests
         /// <summary>Start on a vAMSYS flight with every tool found, ticked and running.</summary>
         public Drive StartAirline(bool online)
         {
-            var tools = Tools.Programs.ToDictionary(t => t, _ => true);
+            var tools = Support.Programs.All.ToDictionary(t => t, _ => true);
             Session.ToolsFound(tools);
             Session.ToolsSeen(tools.ToDictionary(t => t.Key, t => (bool?)t.Value));
             Assert.Equal(CommandResult.Ok, Session.Start(Plans.Start(online ? Tools.VamsysVatsim : Tools.VamsysOffline), _flight.StartUtc));
@@ -259,7 +259,7 @@ public sealed class StageSnapshotTests
             return this;
         }
 
-        private readonly HashSet<ToolId> _up = [];
+        private readonly HashSet<string> _up = [];
         private int _turn;
 
         private TimeSpan _handling;
@@ -292,8 +292,8 @@ public sealed class StageSnapshotTests
         /// <param name="held">Nothing of it starts before <see cref="LetGo"/> finds what it waits for.</param>
         public Drive StartTheTools(StartRequest request, bool held = false)
         {
-            Session.ToolsFound(Tools.Programs.ToDictionary(t => t, _ => true));
-            Session.ToolsSeen(Tools.Programs.ToDictionary(t => t, _ => (bool?)false));
+            Session.ToolsFound(Support.Programs.All.ToDictionary(t => t, _ => true));
+            Session.ToolsSeen(Support.Programs.All.ToDictionary(t => t, _ => (bool?)false));
             Assert.Equal(CommandResult.Ok, Session.Start(request, _flight.StartUtc));
             Session.BeginStarts(_now, TimeSpan.Zero, held);
             return this;
@@ -313,7 +313,7 @@ public sealed class StageSnapshotTests
         }
 
         /// <summary>The programs given are gone.</summary>
-        public Drive Gone(params ToolId[] tools)
+        public Drive Gone(params string[] tools)
         {
             _up.ExceptWith(tools);
             return Look().Look();
@@ -332,16 +332,16 @@ public sealed class StageSnapshotTests
         }
 
         /// <summary>One look of the run, after the programs given have come up.</summary>
-        public Drive Look(params ToolId[] up)
+        public Drive Look(params string[] up)
         {
             _up.UnionWith(up);
             var elapsed = TimeSpan.FromSeconds(++_turn);
             var look = Session.StartLook(elapsed);
-            Session.StartStep(look.ToDictionary(t => t, t => (bool?)_up.Contains(t)), new HashSet<ToolId>(), elapsed, elapsed, _now);
+            Session.StartStep(look.ToDictionary(t => t, t => (bool?)_up.Contains(t)), new HashSet<string>(), elapsed, elapsed, _now);
             return this;
         }
 
-        public Drive Answer(ToolId tool, StartResult result)
+        public Drive Answer(string tool, StartResult result)
         {
             Session.StartAnswered(Session.FlightId!, tool, result, TimeSpan.FromSeconds(_turn), _now);
             return this;
@@ -460,14 +460,14 @@ public sealed class StageSnapshotTests
 
     /// <summary>The booking picked up, MSFS up, vPilot and Pegasus on their way.</summary>
     private static Drive Starting() => new Drive(() => AirlineSetup).StartTheTools(Plans.Start(Tools.VamsysVatsim))
-        .Read("vamsys.json").Look().Look(ToolId.ActiveSky).Linked().Look(ToolId.Msfs2024);
+        .Read("vamsys.json").Look().Look(ProgramId.ActiveSky).Linked().Look(ProgramId.Msfs2024);
 
     /// <summary>A free flight with an app on each side of MSFS, MSFS on its way up.</summary>
     private static Drive WaitsForSim() => new Drive(() => AirlineSetup with
         {
             Apps = [AnApp("volanta", "Volanta"), AnApp("rex-atmos-core", "REX Atmos Core"), AnApp("beyondatc", "BeyondATC")],
-        }).StartTheTools(new("justFly", "XEXA", "XEXB")).Look().Look(ToolId.ActiveSky)
-        .AppAnswer("volanta", WayPoint.Core.Apps.AppStartResult.Started).Look().Look(ToolId.Msfs2024);
+        }).StartTheTools(new("justFly", "XEXA", "XEXB")).Look().Look(ProgramId.ActiveSky)
+        .AppAnswer("volanta", WayPoint.Core.Apps.AppStartResult.Started).Look().Look(ProgramId.Msfs2024);
 
     private static WayPoint.Core.Apps.PilotApp AnApp(string id, string name) =>
         new(id, name, $@"C:\ExampleApps\{id}.exe", "hash", true, WayPoint.Core.Apps.AppMoment.OnStart, false);
@@ -578,29 +578,29 @@ public sealed class StageSnapshotTests
         "pegasus-send" => HandledStand(false).Handle(Looks.Completed, 12).Handle(Looks.Summary),
         "pegasus-cant-tell" => HandledStand().Handle(Looks.Completed, 12).Handle(Looks.Summary, 60),
         "starting-tools" => Starting(),
-        "starting-one-failed" => Starting().Answer(ToolId.VPilot, StartResult.NeedsAdmin),
-        "starting-ask" => Starting().Answer(ToolId.VPilot, StartResult.NeedsAdmin).Look(ToolId.Pegasus),
+        "starting-one-failed" => Starting().Answer(ProgramId.VPilot, StartResult.NeedsAdmin),
+        "starting-ask" => Starting().Answer(ProgramId.VPilot, StartResult.NeedsAdmin).Look(ProgramId.Pegasus),
         "starting-held-booking" => new Drive(() => AirlineSetup).StartTheTools(Plans.Start(Tools.VamsysVatsim), held: true).LetGo(),
         "starting-held-filing" => new Drive(() => AirlineSetup).StartTheTools(Plans.Start(Tools.VamsysVatsim), held: true).Read("vamsys.json").LetGo(),
         "starting-held-skipped" => new Drive(() => AirlineSetup).StartTheTools(Plans.Start(Tools.SimBriefOffline), held: true).Skip(AskId.MakePlan).LetGo(),
         "starting-waits-sim" => WaitsForSim(),
         "starting-sim-not-ready" => WaitsForSim().After(900),
-        "starting-sim-closed" => WaitsForSim().Gone(ToolId.Msfs2024),
+        "starting-sim-closed" => WaitsForSim().Gone(ProgramId.Msfs2024),
         // Closed for an update while the filing was still to be seen.
         "starting-held-after-restart" => new Drive(() => AirlineSetup).StartTheTools(Plans.Start(Tools.VamsysVatsim), held: true).Read("vamsys.json").LetGo().Back(),
         // Closed while MSFS was on its way; the PC was restarted too.
         "starting-stopped-halfway" => new Drive(() => AirlineSetup).StartTheTools(Plans.Start(Tools.VamsysVatsim))
-            .Read("vamsys.json").Look().Look(ToolId.ActiveSky).Back(),
+            .Read("vamsys.json").Look().Look(ProgramId.ActiveSky).Back(),
         // All of it ran, the PC was restarted, and Active Sky is back.
-        "starting-gone" => Starting().Look(ToolId.VPilot).Look(ToolId.Pegasus).Back(ToolId.ActiveSky),
+        "starting-gone" => Starting().Look(ProgramId.VPilot).Look(ProgramId.Pegasus).Back(ProgramId.ActiveSky),
         // MSFS is the pilot's to start, and the others follow it.
         "starting-sim-admin" => new Drive(() => AirlineSetup).StartTheTools(Plans.Start(Tools.VamsysVatsim))
-            .Read("vamsys.json").Look().Look(ToolId.ActiveSky).Answer(ToolId.Msfs2024, StartResult.NeedsAdmin).Look(),
-        "starting-one-refused" => Starting().Answer(ToolId.VPilot, StartResult.Refused).Look(ToolId.Pegasus),
+            .Read("vamsys.json").Look().Look(ProgramId.ActiveSky).Answer(ProgramId.Msfs2024, StartResult.NeedsAdmin).Look(),
+        "starting-one-refused" => Starting().Answer(ProgramId.VPilot, StartResult.Refused).Look(ProgramId.Pegasus),
         // Active Sky never came, and then MSFS closed under what waits for it.
         "starting-failed-sim-closed" => new Drive(() => AirlineSetup with { Apps = [AnApp("rex-atmos-core", "REX Atmos Core")] })
-            .StartTheTools(new("justFly", "XEXA", "XEXB")).Look().Answer(ToolId.ActiveSky, StartResult.Refused)
-            .After(30).Look(ToolId.Msfs2024).Gone(ToolId.Msfs2024),
+            .StartTheTools(new("justFly", "XEXA", "XEXB")).Look().Answer(ProgramId.ActiveSky, StartResult.Refused)
+            .After(30).Look(ProgramId.Msfs2024).Gone(ProgramId.Msfs2024),
         "starting-just-fly" => new Drive(() => AirlineSetup).StartTheTools(new("justFly", "XEXA", "XEXB")).Look(),
         "plan-make" => Offline(),
         "plan-make-values" => Offline().Play(10),

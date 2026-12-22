@@ -47,16 +47,16 @@ public sealed class ToolExecutableTests
     [Fact]
     public void The_closable_tools_are_the_programs_beside_the_sim_and_each_has_a_process_name()
     {
-        Assert.Equal([ToolId.Any2Gsx, ToolId.Gsx, ToolId.ActiveSky, ToolId.VPilot, ToolId.Pegasus], Tools.Closable);
-        Assert.All(Tools.Programs, t => Assert.NotNull(Tools.ProcessName(t)));
-        Assert.Null(Tools.ProcessName(ToolId.SimBrief));
+        Assert.Equal([ProgramId.Any2Gsx, ProgramId.Gsx, ProgramId.ActiveSky, ProgramId.VPilot, ProgramId.Pegasus], Support.Programs.Closable);
+        Assert.All(Support.Programs.All, t => Assert.NotNull(Support.Programs.ProcessName(t)));
+        Assert.Null(Support.Programs.ProcessName(ProgramId.SimBrief));
     }
 
     [Fact]
     public void The_fixed_detector_names_an_invented_program_for_each_closable_tool()
     {
-        var detector = new FixedProgramDetector();
-        foreach (var tool in Tools.Closable)
-            Assert.EndsWith(Tools.ProcessName(tool) + ".exe", detector.Executable(tool));
+        var detector = new FixedProgramDetector(Support.Programs);
+        foreach (var tool in Support.Programs.Closable)
+            Assert.EndsWith(Support.Programs.ProcessName(tool) + ".exe", detector.Executable(tool));
     }
 }

@@ -24,12 +24,12 @@ public sealed class PinnedFlightTests
     public async Task The_example_flight_says_what_it_said(string scenario)
     {
         await using var run = await PinnedRun.Start(PinnedRun.Everything);
-        run.Programs.Stays = ToolId.ActiveSky;
-        foreach (var tool in Tools.Programs) run.Programs.Runs(tool, true);
+        run.Programs.Stays = ProgramId.ActiveSky;
+        foreach (var tool in Support.Programs.All) run.Programs.Runs(tool, true);
         var flown = await Fly(run, scenario, Support.Example());
 
         // The sim goes: the countdown, then who is asked, and who stays.
-        run.Programs.Runs(ToolId.Msfs2024, false);
+        run.Programs.Runs(ProgramId.Msfs2024, false);
         JsonNode? countdown = null;
         await run.Pass(90, async () => countdown ??= (await run.State())["closing"]?.DeepClone());
         var after = (await run.State())["closing"]?.DeepClone();
@@ -71,7 +71,7 @@ public sealed class PinnedFlightTests
     public async Task The_flap_lever_the_autopilot_and_Mach_read_as_they_did(string model, string pin)
     {
         await using var run = await PinnedRun.Start(PinnedRun.Everything);
-        foreach (var tool in Tools.Programs) run.Programs.Runs(tool, true);
+        foreach (var tool in Support.Programs.All) run.Programs.Runs(tool, true);
         var flight = new JsonArray();
         await Fly(run, Tools.JustFly, Support.Example(), model, 900, async second =>
         {

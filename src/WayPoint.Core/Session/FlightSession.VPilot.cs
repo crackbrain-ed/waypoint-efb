@@ -19,9 +19,9 @@ public sealed partial class FlightSession
     public VPilotRecord? VPilotRecordOf => _flight?.State.VPilot;
 
     /// <summary>"Connect vPilot for me" is on, and the pilot did not take vPilot's tick away in this flight: the pipe listens.</summary>
-    public bool ConnectsForMe => Settings.ConnectForMe && !TakenOff(ToolId.VPilot);
+    public bool ConnectsForMe => Settings.ConnectForMe && !TakenOff(Tools.VPilot);
 
-    private bool TakenOff(ToolId tool) => _flight?.State.TakenOff?.Contains(Tools.Id(tool)) == true;
+    private bool TakenOff(string tool) => _flight?.State.TakenOff?.Contains(tool) == true;
 
     /// <summary>The held flight's connect and disconnect, or null while wayPoint is to make neither.</summary>
     private VPilotHandling? Connecting()
@@ -81,13 +81,13 @@ public sealed partial class FlightSession
     public (string FlightId, VPilotCommand Command)? VPilotTurn(DateTimeOffset now, TimeSpan at, bool screenSeen, VPilotState link)
     {
         // The pipe closes a moment after the tick is gone: what it still says is not used.
-        if (TakenOff(ToolId.VPilot)) link = new VPilotState.None();
+        if (TakenOff(Tools.VPilot)) link = new VPilotState.None();
         _link = link;
         // vPilot closed ends the connection too.
         if (_stillConnected is { } still && (link is VPilotState.None || Ended(link, still))) _stillConnected = null;
         if (_connectsYet is { } late && VPilotHandling.Ours(link, late)) (_stillConnected, _connectsYet) = (late, null);
         FollowAtc(link, now);
-        if (TakenOff(ToolId.VPilot) && _away.Send is not null) AwayByHand();
+        if (TakenOff(Tools.VPilot) && _away.Send is not null) AwayByHand();
         if (AwayTurn(link, now) is { } asked) return (_flight!.Id, asked);
         if (Connecting() is not { } handling || Plan is not { } plan || _flight is not { } flight)
         {
@@ -130,21 +130,21 @@ public sealed partial class FlightSession
     /// does, and the steps are the pilot's for the rest of the flight: also after a restart, and with the tick back. Outside a
     /// flight it changes nothing here. Nothing is started or closed.
     /// </summary>
-    public void TicksTaken(IReadOnlyList<ToolId> tools, DateTimeOffset now)
+    public void TicksTaken(IReadOnlyList<string> tools, DateTimeOffset now)
     {
         Plan?.TicksTaken(tools);
         if (_flight is not { Start: not null, Status: not FlightStatus.Incomplete } flight || flight.Id == _doneId) return;
-        var taken = tools.Where(t => t is ToolId.VPilot or ToolId.Pegasus).Select(Tools.Id).Except(flight.State.TakenOff ?? []).ToList();
+        var taken = tools.Where(t => t is Tools.VPilot or Tools.Pegasus).Except(flight.State.TakenOff ?? []).ToList();
         if (taken.Count == 0) return;
         flight.State.TakenOff = [.. flight.State.TakenOff ?? [], .. taken];
         var plan = Plan?.FlightId == flight.Id ? Plan : null;
-        if (tools.Contains(ToolId.VPilot) && _vpilot is { } vpilot && vpilot.FlightId == flight.Id && vpilot.GiveUp() is { } connect)
+        if (tools.Contains(Tools.VPilot) && _vpilot is { } vpilot && vpilot.FlightId == flight.Id && vpilot.GiveUp() is { } connect)
         {
             MarkVPilotUsed(flight, connect, now);
             plan?.RaiseVPilot(connect, now);
         }
         if (plan is not null) plan.VPilot = VPilotSaid(flight.Id);
-        if (tools.Contains(ToolId.Pegasus) && _handling is { } pegasus && pegasus.FlightId == flight.Id) pegasus.GiveUp();
+        if (tools.Contains(Tools.Pegasus) && _handling is { } pegasus && pegasus.FlightId == flight.Id) pegasus.GiveUp();
         // As for the pilot's Stop: a save that fails is no reason to forget it. It stays marked, and is saved when it can be.
         _recorder.Touch();
         _recorder.Flush(now);

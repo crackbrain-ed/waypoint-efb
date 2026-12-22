@@ -52,7 +52,7 @@ public sealed class AppsService(AppsParts parts, SetupService setup, IProgramDet
 
     public IReadOnlyList<PilotApp> Stored => setup.Settings.Apps ?? [];
 
-    internal OwnRules Rules() => new(Tools.Programs.Select(detector.Executable));
+    internal OwnRules Rules() => new(detector.Programs, detector.Programs.All.Select(detector.Executable));
 
     /// <summary>Joins a scan under way.</summary>
     public Task ScanAsync()
@@ -76,11 +76,11 @@ public sealed class AppsService(AppsParts parts, SetupService setup, IProgramDet
         var scan = _scan;
         var stored = Stored;
         var found = setup.Found;
-        var toolPaths = Tools.Programs.ToDictionary(t => t, detector.Executable);
+        var toolPaths = detector.Programs.All.ToDictionary(t => t, detector.Executable);
         // Only what gets a row: each path is one look through the process list.
         var rows = stored.Select(a => a.Path).Concat(scan?.Found.Where(f => f.Known is not null).Select(f => f.Path) ?? []).ToList();
         var running = parts.Watch.Running(rows);
-        var tools = parts.Programs.Running(_known.Apps.Where(a => a.Tool is not null).Select(a => a.Tool!.Value));
+        var tools = parts.Programs.Running(_known.Apps.Where(a => a.Tool is not null).Select(a => a.Tool!));
         var bySim = scan?.SimStarted ?? [];
 
         string State(bool? runs, bool startedBySim) => startedBySim ? "startedBySim" : runs switch
@@ -93,7 +93,7 @@ public sealed class AppsService(AppsParts parts, SetupService setup, IProgramDet
             if (app.Tool is { } tool)
             {
                 if (!found.GetValueOrDefault(tool)) return null;
-                var name = Tools.ProcessName(tool) + ".exe";
+                var name = detector.Programs.ProcessName(tool) + ".exe";
                 var sim = bySim.Any(p => System.IO.Path.GetFileName(p).Equals(name, StringComparison.OrdinalIgnoreCase)
                     || (toolPaths.GetValueOrDefault(tool) is { } own && SameFolderOrBelow(own, p)));
                 return new(app.Id, app.Name, true, false, app.Moment, false, State(tools.GetValueOrDefault(tool), sim));
@@ -107,7 +107,7 @@ public sealed class AppsService(AppsParts parts, SetupService setup, IProgramDet
 
         AppMoment MomentOf(string id, PilotApp? kept) =>
             (kept?.Moment ?? _known.Find(id)?.Moment) == AppMoment.WithWayPoint ? AppMoment.WithWayPoint
-            : (kept is null ? StartOrder.SuggestedAfter(id) : StartOrder.After(setup.Settings, id)) ? AppMoment.SimRuns : AppMoment.BeforeSim;
+            : (kept is null ? StartOrder.SuggestedAfter(id) : detector.Programs.Order.After(setup.Settings, id)) ? AppMoment.SimRuns : AppMoment.BeforeSim;
 
         AppRowView Of(string id, string name, PilotApp? kept, string path) => new(
             id, name, false, kept?.On == true, MomentOf(id, kept), kept?.Close == true,
@@ -206,7 +206,7 @@ public sealed class AppsService(AppsParts parts, SetupService setup, IProgramDet
     /// </summary>
     public async Task<AppResult> ChangeAsync(string id, AppChange change, string? shown)
     {
-        if (Tools.Parse(id) is { } own && Tools.Programs.Contains(own)) return AppResult.OwnRules;
+        if (detector.Programs.Has(id)) return AppResult.OwnRules;
         if (change.Options is not null && _known.Find(id) is not null) return AppResult.NoOptions;
         var options = StartOptions.Parse(change.Options);
         if (options is null) return AppResult.BadOptions;
@@ -241,7 +241,7 @@ public sealed class AppsService(AppsParts parts, SetupService setup, IProgramDet
             var next = s with { Apps = apps };
             // The side of MSFS is the order's to say.
             return change.Moment is { } to and not AppMoment.WithWayPoint && apps.Any(a => a.Id == id)
-                ? StartOrder.ToSide(next, id, to == AppMoment.SimRuns) : next;
+                ? detector.Programs.Order.ToSide(next, id, to == AppMoment.SimRuns) : next;
         }, shown));
     }
 
@@ -251,7 +251,7 @@ public sealed class AppsService(AppsParts parts, SetupService setup, IProgramDet
     /// </summary>
     public async Task<AppResult> ForgetAsync(string id, string? shown)
     {
-        if (Tools.Parse(id) is { } own && Tools.Programs.Contains(own)) return AppResult.OwnRules;
+        if (detector.Programs.Has(id)) return AppResult.OwnRules;
         if (_known.Find(id) is not null || Stored.FirstOrDefault(a => a.Id == id) is not { } app) return AppResult.UnknownApp;
         var result = Told(await setup.ForgetAppAsync(id, shown));
         if (result != AppResult.Ok) return result;
@@ -269,8 +269,8 @@ public sealed class AppsService(AppsParts parts, SetupService setup, IProgramDet
     /// <summary>One step up or down in the start order, as the page of one scenario shows it.</summary>
     public async Task<AppResult> MoveAsync(string scenario, string id, bool up, string? shown)
     {
-        if (StartOrder.Shown(setup.Settings, scenario).All(e => e.Id != id) || id == StartOrder.Sim) return AppResult.UnknownApp;
-        return Told(await setup.AppsAsync(s => StartOrder.Move(s, scenario, id, up) ?? s, shown));
+        if (detector.Programs.Order.Shown(setup.Settings, scenario).All(e => e.Id != id) || id == ProgramList.Sim) return AppResult.UnknownApp;
+        return Told(await setup.AppsAsync(s => detector.Programs.Order.Move(s, scenario, id, up) ?? s, shown));
     }
 
     /// <summary>"Use the suggested order".</summary>
@@ -312,8 +312,8 @@ public sealed class AppsService(AppsParts parts, SetupService setup, IProgramDet
         {
             var apps = (s.Apps ?? []).Select(a => weather.Contains(a.Id) ? a with { On = a.Id == to } : a).ToList();
             if (added is not null && apps.All(a => a.Id != added.Id)) apps.Add(added);
-            var sky = Tools.Id(ToolId.ActiveSky);
-            var next = to == sky ? setup.StartingOn(s, ToolId.ActiveSky)
+            var sky = Tools.ActiveSky;
+            var next = to == sky ? setup.StartingOn(s, sky)
                 : s with { DontStart = [.. (s.DontStart ?? []).Where(k => k != sky), sky] };
             return next with { Apps = apps };
         }, shown));

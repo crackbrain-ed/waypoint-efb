@@ -13,8 +13,8 @@ public sealed class ClosingScript
 
     private readonly Func<TimeSpan> _elapsed;
     private readonly double? _simClosesAt;
-    private readonly Dictionary<ToolId, Line> _tools = [];
-    private readonly HashSet<ToolId> _closed = [];
+    private readonly Dictionary<string, Line> _tools = [];
+    private readonly HashSet<string> _closed = [];
 
     public ClosingScript(string path, Func<TimeSpan> elapsed)
     {
@@ -24,28 +24,28 @@ public sealed class ClosingScript
         {
             var line = JsonSerializer.Deserialize<Line>(text, new JsonSerializerOptions(JsonSerializerDefaults.Web))!;
             if (line is { Msfs: "closed", At: { } at }) _simClosesAt = at;
-            if (line.Tool is { } id && Tools.Parse(id) is { } tool) _tools[tool] = line;
+            if (line.Tool is { } tool) _tools[tool] = line;
         }
     }
 
-    public bool Running(ToolId tool)
+    public bool Running(string tool)
     {
-        if (tool == ToolId.Msfs2024) return !(_elapsed().TotalSeconds >= _simClosesAt);
+        if (tool == ProgramList.Sim) return !(_elapsed().TotalSeconds >= _simClosesAt);
         lock (_closed) return !_closed.Contains(tool);
     }
 
     /// <summary>Whether the tool closes when asked, and after how long.</summary>
-    public (bool Closes, TimeSpan After) Answer(ToolId tool) => _tools.TryGetValue(tool, out var line)
+    public (bool Closes, TimeSpan After) Answer(string tool) => _tools.TryGetValue(tool, out var line)
         ? (line.Closes ?? true, TimeSpan.FromSeconds(line.After ?? 0))
         : (true, TimeSpan.Zero);
 
-    public void Close(ToolId tool)
+    public void Close(string tool)
     {
         lock (_closed) _closed.Add(tool);
     }
 
     /// <summary>Started again.</summary>
-    public void Reopen(ToolId tool)
+    public void Reopen(string tool)
     {
         lock (_closed) _closed.Remove(tool);
     }
@@ -53,13 +53,13 @@ public sealed class ClosingScript
 
 public sealed class ScriptedProgramWatch(ClosingScript script) : IProgramWatch
 {
-    public IReadOnlyDictionary<ToolId, bool?> Running(IEnumerable<ToolId> tools) =>
+    public IReadOnlyDictionary<string, bool?> Running(IEnumerable<string> tools) =>
         tools.Distinct().ToDictionary(t => t, t => (bool?)script.Running(t));
 }
 
 public sealed class ScriptedToolCloser(ClosingScript script) : IToolCloser
 {
-    public async Task<ToolClosed> CloseAsync(ToolId tool, string? executable, CancellationToken ct)
+    public async Task<ToolClosed> CloseAsync(string tool, string? executable, CancellationToken ct)
     {
         if (!script.Running(tool)) return new(CloseResult.NotRunning);
         var (closes, after) = script.Answer(tool);

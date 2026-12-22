@@ -13,6 +13,8 @@ public sealed class StartOrderTests
 
     private static SetupSettings With(params PilotApp[] apps) => SetupSettings.Empty with { Apps = apps };
 
+    private static StartOrder StartOrder => Support.Programs.Order;
+
     private static string Order(SetupSettings s) => string.Join(" ", StartOrder.Of(s));
 
     [Fact]
@@ -28,7 +30,7 @@ public sealed class StartOrderTests
     {
         var s = With(App("volanta"), App("beyondatc", on: false), App("rex-atmos"));
         Assert.Equal(["activeSky False", "volanta False", "msfs2024 False", "rex-atmos True", "pegasus True"],
-            StartOrder.For(s, t => t != ToolId.VPilot).Select(e => $"{e.Id} {e.AfterSim}"));
+            StartOrder.For(s, t => t != ProgramId.VPilot).Select(e => $"{e.Id} {e.AfterSim}"));
     }
 
     [Fact]
@@ -74,13 +76,13 @@ public sealed class StartOrderTests
             Apps = [App("rex-atmos-core", AppMoment.BeforeSim, close: true), App("volanta"), App("beyondatc", AppMoment.SimRuns, on: false),
                 App("discord", AppMoment.WithWayPoint)],
         };
-        var now = old.WithDefaults();
+        var now = old.WithDefaults(Support.Programs);
         Assert.Equal("activeSky volanta msfs2024 rex-atmos-core vpilot pegasus beyondatc", Order(now));
         Assert.Null(now.StartOrder);
         Assert.False(now.MakePlan);
         Assert.Equal(old.Apps!.Select(a => (a.Id, a.On, a.Close, a.Path, a.Sha256)), now.Apps!.Select(a => (a.Id, a.On, a.Close, a.Path, a.Sha256)));
         Assert.Equal(AppMoment.WithWayPoint, now.Apps![3].Moment);
-        Assert.Equal(now, now.WithDefaults());
+        Assert.Equal(now, now.WithDefaults(Support.Programs));
     }
 
     [Fact]
@@ -93,7 +95,7 @@ public sealed class StartOrderTests
                 App("beyondatc", AppMoment.BeforeSim), App("discord", AppMoment.SimRuns)],
         };
         // Today's order: on Dispatch first, then before the sim.
-        Assert.Equal("activeSky rex-atmos x-early beyondatc msfs2024 vpilot pegasus volanta discord", Order(old.WithDefaults()));
+        Assert.Equal("activeSky rex-atmos x-early beyondatc msfs2024 vpilot pegasus volanta discord", Order(old.WithDefaults(Support.Programs)));
     }
 
     [Fact]
@@ -102,7 +104,7 @@ public sealed class StartOrderTests
         using var folder = new TempFolder();
         var s = StartOrder.Move(With(App("volanta"), App("rex-atmos")), Tools.JustFly, "rex-atmos", up: true)!;
         Assert.True(new JsonSettingsStore(folder.Path, _ => { }).Save(s));
-        var read = new JsonSettingsStore(folder.Path, _ => { }).Load()!.WithDefaults();
+        var read = new JsonSettingsStore(folder.Path, _ => { }).Load()!.WithDefaults(Support.Programs);
         Assert.Equal("activeSky volanta rex-atmos msfs2024 vpilot pegasus", Order(read));
     }
 

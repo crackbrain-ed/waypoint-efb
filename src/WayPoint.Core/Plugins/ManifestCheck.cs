@@ -9,7 +9,7 @@ public static partial class ManifestCheck
 {
     public const int LongestName = 40, LongestBenefit = 120, MostClaims = 100, MostSettings = 20, MostChoices = 20, LongestLabel = 60, LongestHelp = 300, LongestValue = 1024,
         MostVariables = 40, LongestVariable = 64, MostPaths = 5, LongestPath = 64, MostFolders = 5, LongestKey = 200,
-        MostSites = 10, MostHosts = 10;
+        MostSites = 10, MostHosts = 10, HighestRank = 1000;
     public static readonly TimeSpan ShortestGap = TimeSpan.FromSeconds(1), LongestGap = TimeSpan.FromDays(1);
 
     /// <summary>The tool icons of the design system's set. A test holds this list to it.</summary>
@@ -69,6 +69,9 @@ public static partial class ManifestCheck
 
     public static bool IsId(string? id) => id is not null && IdShape().IsMatch(id);
 
+    /// <summary>An id in order that is not the core's own.</summary>
+    internal static bool MayHave(string? id) => IsId(id) && !id!.Equals(Setup.ProgramList.Sim, StringComparison.OrdinalIgnoreCase);
+
     public static bool IsName(string? name) => IsLine(name, LongestName);
 
     /// <summary>One line of plain text: nothing that is not seen, or that turns the text round.</summary>
@@ -82,7 +85,8 @@ public static partial class ManifestCheck
     private static bool IsClaim(PluginClaim? claim) => claim is { Name: { } name } && claim.Kind switch
     {
         ClaimKind.Host => HostShape().IsMatch(name) && !Outside.OutsideSites.IsOwnHost(name),
-        ClaimKind.Process => ProcessShape().IsMatch(name) && !name.EndsWith(".exe", StringComparison.OrdinalIgnoreCase),
+        ClaimKind.Process => ProcessShape().IsMatch(name) && !name.EndsWith(".exe", StringComparison.OrdinalIgnoreCase)
+            && !Setup.ProgramList.Reserved.Contains(name, StringComparer.OrdinalIgnoreCase),
         ClaimKind.Variable or ClaimKind.SessionSite or ClaimKind.SecretSlot => KeyShape().IsMatch(name),
         ClaimKind.Route => RouteShape().IsMatch(name),
         _ => false,
@@ -167,6 +171,7 @@ public static partial class ManifestCheck
             && (p.Key is null || (Enum.IsDefined(p.Key.Root) && p.Key.Key is { Length: <= LongestKey } key && RegistryShape().IsMatch(key)))
             && (p.Folder is null || (p.Folder.Root != FolderRoot.Install && IsFolder(p.Folder, recorded)))
             && (p.Record is not { } r || (r.By == RecordBy.UserKey ? r.Text is not null && PartShape().IsMatch(r.Text) : Enum.IsDefined(r.By) && IsLine(r.Text, LongestLabel)))
+            && (p.Called is null || IsName(p.Called)) && (p.Start is null || p.Start.Rank is >= 0 and <= HighestRank) && p.Close is null or (>= 0 and <= HighestRank)
             && (p.Via is null || IsLine(p.Via, LongestLabel)) && (!p.IconIsFile || recorded)
             && p.Files is { Count: <= MostFolders } files && files.All(f => IsFolder(f, recorded))
             && p.Reads is { Count: <= MostFolders } reads && reads.All(f => IsFolder(f, recorded))
@@ -190,7 +195,7 @@ public static partial class ManifestCheck
     public static string? Refuse(PluginManifest? manifest)
     {
         if (manifest is null) return "it has no manifest";
-        if (!IsId(manifest.Id)) return "its id is not valid";
+        if (!MayHave(manifest.Id)) return "its id is not valid";
         if (!IsName(manifest.Name)) return "its name is not valid";
         if (!Enum.IsDefined(manifest.Kind)) return "its kind is not known";
         if (manifest.Version is null || !VersionShape().IsMatch(manifest.Version)) return "its version is not valid";

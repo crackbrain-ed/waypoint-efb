@@ -15,14 +15,14 @@ public sealed partial class PlanFlowTests
     private const string Id = "0123456789abcdef0123";
     private static readonly string Static = SimBriefAddress.StaticId(Id);
     private static readonly StartInfo Typed = new(Tools.SimBriefOffline, "XEXA", "XEXB", At(0));
-    private static readonly ToolId[] All = [ToolId.SimBrief, ToolId.ActiveSky, ToolId.Msfs2024, ToolId.Gsx, ToolId.Any2Gsx];
+    private static readonly string[] All = [ProgramId.SimBrief, ProgramId.ActiveSky, ProgramId.Msfs2024, ProgramId.Gsx, ProgramId.Any2Gsx];
 
-    private static PlanFlow Flow(params ToolId[] tools) => new(Id, Typed, tools.Length == 0 ? All : tools, plugins: BuiltIns());
+    private static PlanFlow Flow(params string[] tools) => new(Id, Typed, tools.Length == 0 ? All : tools, plugins: BuiltIns());
     private static AskView Ask(PlanFlow flow, string id) => flow.Asks().Single(a => a.Id == id);
     private static SimSample AtStand => Ground();
     private static Answer<LoadingStatus> Status(long ofp) => Answer.Of(new LoadingStatus("Preparation", ofp == 0 ? null : $"{ofp}"));
 
-    private static PlanFlow Picked(params ToolId[] tools)
+    private static PlanFlow Picked(params string[] tools)
     {
         var flow = Flow(tools);
         flow.Read(Plans.Read("matching.json", Static), At(40));
@@ -169,8 +169,8 @@ public sealed partial class PlanFlowTests
         var flow = Picked();
         flow.Sample(AtStand.Own("gsx.boarding", 0).Own("gsx.refuel", 0), true, At(50));
         Assert.Equal("cantTell", flow.Loading()!.Boarding.State);
-        Assert.Equal("absent", Picked(ToolId.Any2Gsx).Loading()!.Boarding.State);
-        Assert.Null(Picked(ToolId.SimBrief).Loading());
+        Assert.Equal("absent", Picked(ProgramId.Any2Gsx).Loading()!.Boarding.State);
+        Assert.Null(Picked(ProgramId.SimBrief).Loading());
     }
 
     [Fact]
@@ -212,7 +212,7 @@ public sealed partial class PlanFlowTests
         var late = Picked();
         Assert.Null(Fuel(late, 6, 5200, 50));
         // Without GSX there is no refuel to prove it.
-        var any2Only = Picked(ToolId.Any2Gsx);
+        var any2Only = Picked(ProgramId.Any2Gsx);
         any2Only.Sample(AtStand.Own("gsx.refuel", 5) with { FuelKg = 3000 }, true, At(50));
         any2Only.Sample(AtStand.Own("gsx.refuel", 5) with { FuelKg = 5000 }, true, At(51));
         Assert.Null(any2Only.Loading()!.FuelNowKg);

@@ -10,7 +10,7 @@ public enum AppMoment { WithWayPoint, OnStart, BeforeSim, SimRuns }
 /// <param name="Exe">The program's file name, only where it is known.</param>
 /// <param name="Tool">Set for the five tools: they keep their own rules and are found by the detector.</param>
 public sealed record KnownApp(
-    string Id, string Group, string Name, IReadOnlyList<string> Names, string? Exe, AppMoment Moment, ToolId? Tool);
+    string Id, string Group, string Name, IReadOnlyList<string> Names, string? Exe, AppMoment Moment, string? Tool);
 
 public sealed record KnownGroup(string Id, string Title);
 
@@ -40,6 +40,6 @@ public sealed class KnownApps
         return new(
             file.Groups.Select(g => new KnownGroup(g.Id, g.Title)).ToList(),
             file.Groups.SelectMany(g => g.Apps.Select(a => new KnownApp(
-                a.Id, g.Id, a.Name, a.Names, a.Exe, a.Moment, a.Tool is null ? null : Tools.Parse(a.Tool)))).ToList());
+                a.Id, g.Id, a.Name, a.Names, a.Exe, a.Moment, a.Tool))).ToList());
     }
 }

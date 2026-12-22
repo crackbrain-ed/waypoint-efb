@@ -13,7 +13,7 @@ public sealed partial class PlanFlowTests
     private static readonly StartInfo OnVatsim = new(Tools.SimBriefVatsim, "XEXA", "XEXB", At(0));
     private static readonly Filing Filed = new("XAMPLE1", "XEXA", "XEXB", "XEXC", "25000", "XTWN", "XAAAB", At(100));
 
-    private static PlanFlow Online(string file = "matching.json", params ToolId[] tools)
+    private static PlanFlow Online(string file = "matching.json", params string[] tools)
     {
         var flow = new PlanFlow(Id, OnVatsim, tools.Length == 0 ? All : tools, plugins: BuiltIns());
         flow.Read(Plans.Read(file, Static), At(40));
@@ -137,7 +137,7 @@ public sealed partial class PlanFlowTests
     [Fact]
     public void Without_a_loader_to_follow_connect_comes_with_the_aircraft_at_the_origin()
     {
-        var flow = Online(tools: [ToolId.SimBrief, ToolId.Msfs2024]);
+        var flow = Online(tools: [ProgramId.SimBrief, ProgramId.Msfs2024]);
         flow.Skip(AskId.SubmitFiling, At(41));
         Assert.Null(flow.StateOf(AskId.Connect));
         flow.Sample(AtStand, true, At(43));

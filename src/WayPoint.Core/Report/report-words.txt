@@ -2,7 +2,6 @@ ATC
 ATIS
 Airplanes
 Airspeed
-Any2GSX
 Bearer
 Bringing
 Bypassed
@@ -27,7 +26,6 @@ Fill
 Finds
 Flightradar24
 Forgot
-GSX
 GitHub
 Handling
 I'm

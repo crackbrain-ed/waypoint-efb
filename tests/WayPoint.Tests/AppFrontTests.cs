@@ -14,7 +14,7 @@ public sealed class AppFrontTests
     {
         var starter = new NotingStarter();
         var front = new WindowsAppFront(_ => "Pegasus", starter, _ => present);
-        Assert.Equal(result, await front.BringAsync(ToolId.Pegasus, CancellationToken.None));
+        Assert.Equal(result, await front.BringAsync(ProgramId.Pegasus, CancellationToken.None));
         Assert.Empty(starter.Asked);
     }
 
@@ -23,7 +23,7 @@ public sealed class AppFrontTests
     {
         var starter = new NotingStarter();
         var front = new WindowsAppFront(_ => "Pegasus", starter, _ => FrontPresence.None);
-        Assert.Equal(FrontResult.Started, await front.BringAsync(ToolId.Pegasus, CancellationToken.None));
-        Assert.Equal([ToolId.Pegasus], starter.Asked);
+        Assert.Equal(FrontResult.Started, await front.BringAsync(ProgramId.Pegasus, CancellationToken.None));
+        Assert.Equal([ProgramId.Pegasus], starter.Asked);
     }
 }
