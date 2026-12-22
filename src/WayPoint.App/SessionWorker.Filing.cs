@@ -12,18 +12,26 @@ public sealed partial class SessionWorker
     /// <summary>How often a job was stopped here: what a stopped one still says is dropped.</summary>
     private int _filingStops;
 
-    /// <summary>On the session's channel, after each piece of work: a job that is over ends, and a due one starts.</summary>
+    /// <summary>
+    /// Before a command answers and after each work item: a job that is over ends, so a press it was allowed is not made any more.
+    /// It starts nothing, so it may run more than once.
+    /// </summary>
+    private void EndFiling()
+    {
+        if (_plans is not { Filing: { } window } plans || _filingJob is not { } job
+            || (_session.FilingHeld(job.FlightId) && plans.Setup.Settings.Vatsim == job.Id)) return;
+        _filingJob = null;
+        _filingStops++;
+        try { window.Stop(); }
+        // A window stopped from here tells the flight nothing itself.
+        finally { _session.FilingStopped(job.FlightId); }
+    }
+
+    /// <summary>On the session's channel, once after each piece of work: a job that is over ends, and a due one starts.</summary>
     private void FilingJobs(FlightSession session, DateTimeOffset now)
     {
-        if (_plans is not { Filing: { } window } plans) return;
-        if (_filingJob is { } job && (!session.FilingHeld(job.FlightId) || plans.Setup.Settings.Vatsim != job.Id))
-        {
-            _filingJob = null;
-            _filingStops++;
-            window.Stop();
-            // A window stopped from here tells the flight nothing itself.
-            session.FilingStopped(job.FlightId);
-        }
+        if (_plans is not { Filing: { } window }) return;
+        EndFiling();
         if (session.FlightId is not { } id) return;
         var told = new FilingTold(this, id);
         if (session.FilingDue(told, now) is { } due) File(window, told, due);
@@ -54,7 +62,12 @@ public sealed partial class SessionWorker
             told.Fallback = s.FilingRecordOf?.PressedAt is null && !s.IsAway ? s.OpenFiling(id).Address : job.Address;
             File(window!, told, job);
         }
-        else if (address is not null) _plans?.Opener.Open(address);
+        else if (address is not null)
+        {
+            // The pilot files there: a press of wayPoint's that was allowed just before must not come as a second filing.
+            if (window?.TakeBack() == true) s.FilingTakenBack(id);
+            _plans?.Opener.Open(address);
+        }
         return result;
     });
 

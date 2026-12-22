@@ -19,11 +19,12 @@ namespace WayPoint.Tests;
 /// <summary>K1.2: the closed lists a tool's own code adds to: what is read, asked, opened, answered and kept.</summary>
 public sealed class PinnedListsTests
 {
-    /// <summary>What the six that plugins declare now were called when the pin was made.</summary>
+    /// <summary>What the six that plugins declare now were called when the pin was made, and the two that came since.</summary>
     private static readonly Dictionary<string, string> Before = new()
     {
         ["gsx.refuel"] = "GsxRefuelState", ["gsx.boarding"] = "GsxBoardingState", ["gsx.boarded"] = "GsxBoarded", ["gsx.cargo"] = "GsxCargoPercent",
-        ["any2gsx.port"] = "Any2GsxPort", ["aircraft.parkingBrakeSwitch"] = "ParkingBrakeSwitch",
+        ["any2gsx.port"] = "Any2GsxPort", ["fenix-a320.parkingBrakeSwitch"] = "ParkingBrakeSwitch",
+        ["a220-300.parkingBrakeSwitch"] = "a220-300.parkingBrakeSwitch", ["a220-300.autopilotMaster"] = "a220-300.autopilotMaster",
     };
 
     /// <summary>K3.5: as a set, laid beside the pin in the pin's order. The declared ones are asked for after the stock ones now.</summary>
@@ -228,7 +229,7 @@ public sealed class PinnedListsTests
             FinishedLater = true, SimBriefSkipped = true, Proof = new("XEXA", "XEXB", Support.T0), LastScenario = Tools.JustFly, LastScenarioAt = Support.T0,
             KeepOpen = ["vpilot"], DontStart = ["vpilot"], StartOrder = ["activeSky", "msfs2024"], PhoneAddress = "192.168.0.20",
             Apps = [new("example", "Example Tool", @"C:\ExampleApps\Example Tool\ExampleTool.exe", "AB12", true, AppMoment.BeforeSim, true, "--example")],
-            Wallpaper = new("example"), Notifications = new(),
+            Wallpaper = new("example"), Notifications = new(), SimTablet = true, CommunityFolder = @"C:\ExampleApps\Community", SimTabletPc = "example-pc",
         };
         new JsonSettingsStore(folder.Path, _ => { }).Save(all);
         var written = JsonNode.Parse(File.ReadAllText(Path.Combine(folder.Path, "settings.json")))!;

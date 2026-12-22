@@ -150,7 +150,7 @@ public sealed partial class SessionWorker
         }
     }
 
-    /// <summary>After each work item: a press that is no longer wanted is taken back before it is made.</summary>
+    /// <summary>Before a command answers and after each work item: a press that is no longer wanted is taken back before it is made.</summary>
     private void EndPresses()
     {
         if (_pressing is not { } press || press.Cancel.IsCancellationRequested) return;

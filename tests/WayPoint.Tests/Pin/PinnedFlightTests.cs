@@ -64,18 +64,20 @@ public sealed class PinnedFlightTests
         });
     }
 
-    /// <summary>A type whose flap lever has names: the example flight's own type has none.</summary>
-    [Fact]
-    public async Task The_flap_lever_the_autopilot_and_Mach_read_as_they_did()
+    /// <summary>A type whose flap lever has names: the example flight's own type has none. K11.4: the A220's model text is read as its type.</summary>
+    [Theory]
+    [InlineData("A320", "values-a320")]
+    [InlineData("A220-300", "values-a220")]
+    public async Task The_flap_lever_the_autopilot_and_Mach_read_as_they_did(string model, string pin)
     {
         await using var run = await PinnedRun.Start(PinnedRun.Everything);
         foreach (var tool in Tools.Programs) run.Programs.Runs(tool, true);
         var flight = new JsonArray();
-        await Fly(run, Tools.JustFly, Support.Example(), "A320", 900, async second =>
+        await Fly(run, Tools.JustFly, Support.Example(), model, 900, async second =>
         {
             if (second is 60 or 300 or 700 or 900) flight.Add(new JsonObject { ["second"] = second, ["values"] = (await run.State())["values"]!.DeepClone() });
         });
-        PinnedFile.Check("values-a320", flight);
+        PinnedFile.Check(pin, flight);
     }
 
     private static async Task<string> Begin(PinnedRun run, string scenario)

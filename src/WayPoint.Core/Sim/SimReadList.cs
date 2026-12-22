@@ -6,7 +6,13 @@ namespace WayPoint.Core.Sim;
 /// <param name="Key">"plugin.key"</param>
 public sealed record DeclaredVariable(string Key, PluginVariable Variable)
 {
-    public static string KeyOf(PluginManifest plugin, PluginVariable variable) => $"{plugin.Id}.{variable.Key}";
+    public static string KeyOf(string plugin, string variable) => $"{plugin}.{variable}";
+
+    /// <summary>It goes with the aircraft: a flight load ends its value, and an old value is not read.</summary>
+    public bool OfAircraft { get; init; }
+
+    /// <summary>What it reads when the parking brake is set, where that counts on every aircraft; else null.</summary>
+    public double? SetsBrakeAt { get; init; }
 }
 
 /// <param name="Unit">Null for a text.</param>

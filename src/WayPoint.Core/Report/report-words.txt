@@ -45,7 +45,6 @@ Navigraph
 Networks
 Notifications
 PIN
-Package
 Panels
 Pegasus
 Pegasus's
@@ -149,6 +148,7 @@ arrive
 arrived
 arrives
 as
+aside
 ask
 asked
 asking
@@ -161,6 +161,7 @@ attitude
 attribution
 auto
 autofill
+automatic
 autopilot
 available
 average
@@ -233,6 +234,7 @@ change
 changed
 changes
 characters
+charts
 check
 checked
 checking
@@ -289,7 +291,9 @@ couldn't
 count
 countdown
 counted
+counts
 cover
+creator
 credits
 crosswind
 cruise
@@ -354,6 +358,8 @@ endurance
 engine
 engines
 enroute
+entries
+equally
 equipment
 erase
 error
@@ -382,6 +388,7 @@ fetch
 fetched
 fetching
 few
+field
 fields
 file
 filed
@@ -398,6 +405,7 @@ firewall
 first
 fix
 fixture
+flap
 flaps
 flight
 flight's
@@ -411,10 +419,12 @@ fly
 focus
 fog
 folder
+follow
 followed
 follows
 for
 forecast
+forgotten
 form
 forward
 found
@@ -477,6 +487,7 @@ history
 hold
 holds
 host
+hosts
 hour
 hourly
 hours
@@ -518,6 +529,7 @@ its
 itself
 job
 jpg
+json
 jsonl
 jumpseat
 jumpseating
@@ -545,6 +557,7 @@ later
 latest
 latitude
 lbs
+leads
 leave
 leaves
 led
@@ -583,6 +596,7 @@ long
 longer
 longitude
 look
+looked
 looking
 looks
 lost
@@ -593,7 +607,9 @@ make
 makes
 making
 manifest
+many
 map
+match
 matches
 may
 me
@@ -610,6 +626,7 @@ min
 minute
 minutes
 missing
+model
 models
 moderate
 moment
@@ -655,10 +672,12 @@ null
 number
 object
 observer
+odd
 of
 off
 offers
 offline
+ofp
 often
 ok
 old
@@ -667,6 +686,7 @@ oldest
 on
 once
 one
+ones
 online
 only
 open
@@ -684,6 +704,7 @@ out
 outside
 over
 own
+package
 packages
 page
 page's
@@ -744,6 +765,7 @@ private
 probability
 problem
 process
+profile
 profiles
 program
 program's
@@ -765,6 +787,7 @@ reach
 reached
 read
 reading
+readings
 reads
 ready
 real
@@ -785,6 +808,7 @@ remembered
 reminder
 remove
 removed
+removes
 rename
 renamed
 reopen
@@ -890,6 +914,8 @@ snow
 so
 someone
 something
+somewhere
+soon
 source
 source's
 sources
@@ -946,6 +972,7 @@ temperature
 tempo
 tendency
 text
+texts
 than
 that
 the
@@ -968,6 +995,7 @@ times
 timestamp
 tint
 title
+titles
 tmp
 to
 today
@@ -996,6 +1024,7 @@ truck
 true
 try
 trying
+ttf
 tue
 turbulence
 turn
@@ -1042,9 +1071,11 @@ vPilot
 vPilot's
 valid
 value
+values
 vamsys
 var
 variable
+variables
 varied
 vatsim
 version

@@ -109,11 +109,12 @@ export function Header({ snapshot, toolsOpen, onTools, ticket, more, network }: 
         </div>
         {twin && (
           <p className="wp-flight-header__twin">
-            {/* The press opens Flightradar24's sheet in Flows with the field for a new key. It stands beside the words, never cut
+            {/* The press opens Flightradar24's row in Settings, Plugins, at the field for a new key. It stands beside the words, never cut
                 off with them; an in-page link: a reload would drop the token. */}
             {twin.repair === 'flows' ? <>
               <span className="wp-flight-header__words">{twin.words}</span>
-              <a className="wp-link wp-flight-header__fix" href="#" onClick={(e) => { e.preventDefault(); go('flows', 'fr24Key'); }}>Enter a new key</a>
+              {__TABLET__ ? <span className="wp-flight-header__fix">Enter a new key on the PC.</span>
+                : <a className="wp-link wp-flight-header__fix" href="#" onClick={(e) => { e.preventDefault(); go('settings', { plugin: 'fr24', refused: true }); }}>Enter a new key</a>}
             </> : twin.words}
             {twin.attribution && <small className="wp-flight-header__source">{twin.attribution}</small>}
           </p>

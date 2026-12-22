@@ -1,5 +1,6 @@
 using System.Text;
 using System.Text.RegularExpressions;
+using WayPoint.Core.Sim;
 
 namespace WayPoint.Core.Aircraft;
 
@@ -234,18 +235,8 @@ public sealed class CommunityAircraft(string userCfg, Action<string> log) : IIns
         try
         {
             if (!File.Exists(userCfg)) return InstalledAircraft.Of(ScanState.NotFound);
-            string? path = null;
-            using (var stream = new FileStream(userCfg, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete))
-            using (var reader = new StreamReader(stream))
-                while (reader.ReadLine() is { } line)
-                {
-                    ct.ThrowIfCancellationRequested();
-                    var m = Line.Match(line);
-                    if (m.Success) { path = m.Groups[1].Value; break; }
-                }
-            if (path is null || !Path.IsPathFullyQualified(path) || !Directory.Exists(path))
-                return InstalledAircraft.Of(ScanState.CantTell);
-            return PackageScan.Read(path, ct, log);
+            return SimUserConfig.PackagesPath(userCfg, ct) is { } path
+                ? PackageScan.Read(path, ct, log) : InstalledAircraft.Of(ScanState.CantTell);
         }
         catch (OperationCanceledException) { throw; }
         catch (Exception e)
@@ -254,8 +245,6 @@ public sealed class CommunityAircraft(string userCfg, Action<string> log) : IIns
             return InstalledAircraft.Of(ScanState.CantTell);
         }
     }
-
-    private static readonly Regex Line = new(@"^\s*InstalledPackagesPath\s+""([^""]*)""", RegexOptions.CultureInvariant);
 }
 
 /// <summary>The fake list: the scan on a given root.</summary>

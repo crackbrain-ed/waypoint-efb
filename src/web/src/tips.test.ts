@@ -17,7 +17,7 @@ test('the place lines, hints and tips are the strings of content-guide §28', ()
   for (const [id, place] of Object.entries(places)) assert.equal(place.line, said(`place.${id}`), id);
   for (const [id, words] of Object.entries(hints)) assert.equal(words, said(`hint.fly.${id}`), id);
   const keys: Record<keyof typeof tips, string> = {
-    vatsim: 'tip.flows.vatsim', vpilot: 'tip.flows.vpilot', pegasus: 'tip.flows.pegasus', actions: 'tip.flows.actions', apps: 'tip.flows.apps',
+    vatsim: 'tip.flows.vatsim', simbrief: 'tip.flows.simbrief', vpilot: 'tip.flows.vpilot', pegasus: 'tip.flows.pegasus', actions: 'tip.flows.actions', apps: 'tip.flows.apps',
     countdown: 'tip.countdown', import: 'tip.log.import', tablet: 'tip.set.tablet', pin: 'tip.set.pin',
   };
   for (const [id, key] of Object.entries(keys)) assert.equal(tips[id as keyof typeof tips], said(key), key);

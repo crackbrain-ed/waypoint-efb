@@ -8,7 +8,7 @@ import { chainProgress, type ChainStep } from './flyModel.ts';
 import type { SetupView, Snapshot } from './state.ts';
 import { act, close, createElement, createRoot, document, render, source, type Page } from './testing/dom.ts';
 import { doneTwice } from './testing/oneStatus.ts';
-import { openFlows } from './testing/flows.ts';
+import { openAccount, openFlows, openPlugin, rowOf } from './testing/flows.ts';
 import { load, loadDebrief, loadSetup, type Name } from './testing/snapshots.ts';
 import { ticketView } from './ticket.ts';
 
@@ -143,56 +143,59 @@ const alone = (el: Element, word: string | RegExp, row: Element = el) => {
 };
 const settle = () => act(async () => {});
 const connected = () => ({ ...loadSetup('connections'), vatsim: 'saved' as const, vatsimId: '9000001' });
-async function accountRow(name: string, tool: string, setup = connected(), change: (s: Snapshot) => void = () => {}) {
+async function accountRow(name: string, setup = connected(), change: (s: Snapshot) => void = () => {}) {
   const snapshot = load('start-empty');
   change(snapshot);
   const page = render(snapshot, { setup });
-  await openFlows(page, name === 'Flightradar24 account' ? 'Free flight' : 'vAMSYS');
-  page.click(page.button(name));
-  await settle();
-  const row = page.all('.wp-conn').find((r) => r.textContent!.includes(tool))!;
-  return { page, row, state: row.querySelector('.wp-conn__state')! };
+  await openPlugin(page, name);
+  const row = rowOf(page, name);
+  return { page, row, state: row.querySelector('.wp-flow-step__state')! };
 }
 
-test('N2b.1, X28b: a saved name on the account sheet says "Saved" alone; one that is missing keeps its mark', async () => {
-  const saved = await accountRow('SimBrief account', 'SimBrief');
-  alone(saved.state, 'Saved');
+test('N2b.1, X28b: a plugin that works says "On" alone; one whose account is missing keeps its mark', async () => {
+  const saved = await accountRow('SimBrief');
+  alone(saved.state, 'On');
   saved.page.unmount();
-  const missing = await accountRow('SimBrief account', 'SimBrief', { ...connected(), simbrief: 'none', identifier: null });
-  assert.equal(seen(missing.state), 'Not added yet');
-  assert.deepEqual(marks(missing.state), ['#i-hand']);
+  const missing = await accountRow('SimBrief', { ...connected(), simbrief: 'none', identifier: null });
+  assert.equal(seen(missing.state), 'Not set up');
+  assert.deepEqual(marks(missing.state), ['#i-plug']);
   missing.page.unmount();
 });
 
 test('N2b.1, X28b: the VATSIM row says "Signed in" alone; signed out keeps its mark, and only a read has the reading sign', async () => {
-  const at = (session: 'signedIn' | 'signedOut' | 'checking') => accountRow('VATSIM account', 'VATSIM', { ...connected(), fileForMe: true }, (s) => { s.sessions = { vatsim: session }; });
+  const at = (session: 'signedIn' | 'signedOut' | 'checking') => accountRow('VATSIM', { ...connected(), fileForMe: true }, (s) => { s.sessions = { vatsim: session }; });
+  const line = (row: Element) => [...row.querySelectorAll('.wp-flow-step__panel [role="status"]')].find((e) => /^VATSIM sign-in/.test(e.textContent!))!;
   const on = await at('signedIn');
-  alone(on.state, 'Signed in');
-  assert.equal(on.row.querySelectorAll('.wp-conn__state .wp-reading__ring').length, 0);
+  alone(on.state, 'On');
+  alone(line(on.row), 'VATSIM sign-in: Signed in');
+  assert.equal(on.row.querySelectorAll('.wp-reading__ring').length, 0);
   on.page.unmount();
   const out = await at('signedOut');
-  assert.deepEqual([seen(out.state), marks(out.state)], ['Not signed in', ['#i-hand']]);
+  assert.deepEqual([seen(out.state), marks(out.state)], ['Sign-in needed', ['#i-hand']]);
+  assert.equal(seen(line(out.row)), 'VATSIM sign-in: Not signed in');
   out.page.unmount();
   const reading = await at('checking');
-  assert.equal(reading.row.querySelectorAll('.wp-conn__state .wp-reading__ring').length, 1);
+  assert.equal(line(reading.row).querySelectorAll('.wp-reading__ring').length, 1);
   reading.page.unmount();
 });
 
-test('N2b.1, X28b: the vPilot row says "Found" alone; not found keeps its mark', async () => {
+test('N2b.1, X28b: the vPilot row says "On" alone; not found keeps its mark', async () => {
   const setup = connected();
-  const there = await accountRow('vPilot connect', 'vPilot', { ...setup, detected: [...setup.detected.filter((d) => d.id !== 'vpilot'), { id: 'vpilot', found: true, via: null }] });
-  alone(there.state, 'Found');
+  const with_ = (found: boolean) => ({ ...setup, tools: setup.tools.map((t) => (t.id === 'vpilot' ? { ...t, found, ticked: true } : t)) });
+  const there = await accountRow('vPilot', with_(true));
+  alone(there.state, 'On');
   there.page.unmount();
-  const gone = await accountRow('vPilot connect', 'vPilot', { ...setup, detected: setup.detected.filter((d) => d.id !== 'vpilot') });
-  assert.deepEqual([seen(gone.state), marks(gone.state)], ['Not found', ['#i-info']]);
+  const gone = await accountRow('vPilot', with_(false));
+  assert.deepEqual([seen(gone.state), marks(gone.state)], ['Not found on this PC', ['#i-mismatch']]);
   gone.page.unmount();
 });
 
-test('N2b.1, X28b: a saved Flightradar24 key is "Key saved" on its sheet and its last four in the flow, both alone', async () => {
+test('N2b.1, X28b: a saved Flightradar24 key is "On" on its row and its last four in the flow, both alone', async () => {
   const setup: SetupView = { ...connected(), realWorld: { hasKey: true, last4: 'WXYZ', ceiling: 2000, monthUsed: 60, left: 1940, fr24Last30Days: 60, usageReadAt: null, source: 'adsblol' } };
   setup.flows!.justFly.find((l) => l.id === 'fr24')!.state = 'account';
-  const { page, state } = await accountRow('Flightradar24 account', 'Flightradar24', setup);
-  alone(state, 'Key saved');
+  const { page, state } = await accountRow('Flightradar24', setup);
+  alone(state, 'On');
+  await openFlows(page, 'Free flight');
   alone(page.all('.wp-flow-step__state').at(-1)!, 'Key …WXYZ');
   page.unmount();
 });
@@ -411,12 +414,11 @@ test('N2b.2: no page or sheet of a set-up wayPoint has a word with its mark', as
   const clean = (what: string) => assert.deepEqual(doneTwice(document), [], what);
   await openFlows(page);
   clean('Flows');
-  for (const name of ['SimBrief account', 'VATSIM account', 'vAMSYS account', 'vPilot connect']) {
-    page.click(page.button(name));
-    await settle();
+  page.click(page.button('Change vPilot'));
+  clean('vPilot');
+  for (const name of ['SimBrief', 'VATSIM', 'vAMSYS'] as const) {
+    await openAccount(page, name);
     clean(name);
-    page.key('Escape');
-    await settle();
   }
   for (const place of ['Logbook', 'Settings']) {
     page.click(page.all('.wp-nav-rail__item').find((a) => a.textContent === place)!);

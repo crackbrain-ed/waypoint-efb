@@ -9,7 +9,7 @@ namespace WayPoint.Tests;
 /// <summary>Edge without a window, with a profile of its own, driven as src/web/scripts/edge.mjs does.</summary>
 internal sealed class HeadlessEdge : IAsyncDisposable
 {
-    private readonly TempFolder _profile = new();
+    private readonly TempFolder _profile = new(browser: true);
     private readonly ClientWebSocket _socket = new();
     private Process _edge = null!;
     private int _asked;
@@ -20,8 +20,11 @@ internal sealed class HeadlessEdge : IAsyncDisposable
             @"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe", @"C:\Program Files\Microsoft\Edge\Application\msedge.exe"];
         var exe = places.FirstOrDefault(File.Exists) ?? throw new FileNotFoundException("Microsoft Edge was not found; set WAYPOINT_EDGE to msedge.exe");
         var edge = new HeadlessEdge();
-        edge._edge = Process.Start(new ProcessStartInfo(exe, ["--headless=new", "--remote-debugging-port=0", $"--user-data-dir={edge._profile.Path}",
-            "--no-first-run", "--no-default-browser-check", "--disable-extensions", "about:blank"]) { UseShellExecute = false })!;
+        var start = new ProcessStartInfo(exe, ["--headless=new", "--remote-debugging-port=0", $"--user-data-dir={edge._profile.Path}",
+            "--no-first-run", "--no-default-browser-check", "--disable-extensions", "about:blank"]) { UseShellExecute = false };
+        // Edge leaves folders of its own in %TEMP% (Importer_0_4): they go with the profile.
+        start.Environment["TEMP"] = start.Environment["TMP"] = Directory.CreateDirectory(Path.Combine(edge._profile.Path, "temp")).FullName;
+        edge._edge = Process.Start(start)!;
         try
         {
             var file = Path.Combine(edge._profile.Path, "DevToolsActivePort");
@@ -99,17 +102,12 @@ internal sealed class HeadlessEdge : IAsyncDisposable
         _edge.Kill(entireProcessTree: true);
         await _edge.WaitForExitAsync();
         _edge.Dispose();
-        // The profile may still be held for a moment.
-        for (var i = 0; i < 20; i++, await Task.Delay(250))
-        {
-            try { _profile.Dispose(); return; }
-            catch (Exception e) when (e is IOException or UnauthorizedAccessException) { }
-        }
+        _profile.Dispose();
     }
 }
 
 /// <summary>What a real browser makes of the headers.</summary>
-[Collection(WebView2Tests.Name)]
+[Collection(WebView2Tests.Changes)]
 public sealed class FramingBrowserTests
 {
     private static readonly string Pin = Pins.NewPin();
@@ -120,7 +118,7 @@ public sealed class FramingBrowserTests
     private static string Frame(Uri address) =>
         $"(() => {{ const f = document.createElement('iframe'); f.onload = () => window.loaded = true; f.src = '{address}'; document.body.append(f); }})()";
 
-    [Theory]
+    [RuntimeTheory]
     [InlineData("")]
     [InlineData("tablet/")]
     public async Task A_page_of_another_origin_shows_nothing_of_wayPoint_and_wayPoint_itself_can(string path)
@@ -146,7 +144,7 @@ public sealed class FramingBrowserTests
         await HeadlessEdge.Until(async () => await edge.Framed(address) is { Length: > 0 }, "wayPoint in its own frame");
     }
 
-    [Fact]
+    [RuntimeFact]
     public async Task The_PCs_page_and_the_phones_page_still_open_and_draw()
     {
         await using var host = await Started(Pin);
