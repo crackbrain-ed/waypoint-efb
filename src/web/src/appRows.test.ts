@@ -118,9 +118,12 @@ test('away from the PC a line has no options field, nothing to press on an own a
   const page = await flows(view);
   for (const name of ['Volanta', 'Example Tool', 'REX Atmos Core']) {
     page.click(page.button(`Details ${name}`));
+    assert.ok(page.button(name).disabled, `${name}: its switch is the PC's`);
     assert.deepEqual(controls(page), [], name);
     assert.match(page.text('.wp-flow-step__about'), /Changes are made on the PC/);
   }
+  // A program's switch and ticks work there, as they did.
+  assert.ok(!page.button('Active Sky').disabled);
   assert.equal(page.all('input').length, 0);
   // Even one that came with options shows none here.
   const slipped = structuredClone(view);

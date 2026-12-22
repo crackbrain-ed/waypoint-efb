@@ -229,11 +229,11 @@ export function FlowsPage({ snapshot, lost, draft, change, checkSessions, signIn
                 {lines.map((line, i) => {
                   // One control place: the switch, or else the one press. The state, and a press beside a switch, stand beside the name.
                   const presses = pressesOf(line);
+                  const details = detailsOf(line);
                   const control = line.control?.kind === 'switch' ? (
                     <button type="button" className="wp-switch" role="switch" aria-checked={line.control.on} aria-label={line.name}
-                      disabled={busy || !line.control.enabled} onClick={() => void send(...switchPost(line))}><span className="wp-switch__thumb" /></button>
+                      disabled={busy || !line.control.enabled || details?.edits === false} onClick={() => void send(...switchPost(line))}><span className="wp-switch__thumb" /></button>
                   ) : presses.shift();
-                  const details = detailsOf(line);
                   const isOpen = !!details && opened === line.id;
                   const word = details?.edits ? 'Change' : 'Details';
                   const about = [details?.state, !details?.edits && 'Changes are made on the PC'].filter(Boolean).join(' · ');
