@@ -433,7 +433,7 @@ public sealed partial class SessionWorker : IAsyncDisposable, ISessionCommands
             var said = await program.AskAsync((p, ct) => p.ReadAsync([.. airports], ct), _stop.Token);
             // It may just not have written it yet.
             if (said.CantTell is { } why and not (nameof(FileNotFoundException) or nameof(DirectoryNotFoundException)) && why != _skyUnread)
-                _log?.Invoke($"{program.Plugin.Name}'s weather file was not read: {why}");
+                _log?.Invoke($"{program.Plugin.Name} weather file was not read: {why}");
             _skyUnread = said.CantTell;
             await Command((s, now) => { s.SkyRead(said.Is(out var told) ? WayPoint.Core.Weather.FlownWeather.Of(told, airports, now) : null, now); return true; });
         }

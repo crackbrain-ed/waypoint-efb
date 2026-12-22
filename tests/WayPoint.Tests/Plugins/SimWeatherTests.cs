@@ -213,7 +213,7 @@ public sealed class SimWeatherTests : IDisposable
         var unread = (await host.State()).GetRawText();
         // Once, however often it fails.
         Assert.Single(_log, l => l.Contains("weather file"));
-        Assert.Contains(_log, l => l.EndsWith("Active Sky's weather file was not read: IOException"));
+        Assert.Contains(_log, l => l.EndsWith("Active Sky weather file was not read: IOException"));
         await host.PollSky();
         var read = (await host.State()).GetRawText();
         Assert.Contains("\"source\":\"activeSky\"", read);
