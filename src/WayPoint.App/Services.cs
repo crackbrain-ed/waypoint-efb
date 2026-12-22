@@ -109,10 +109,8 @@ public sealed record Services(
     /// <summary>Puts wayPoint's plugin beside the client; none on the fake source, which writes nothing there.</summary>
     public CompanionFolder? PluginFolder { get; init; }
 
-    /// <summary>The weather Active Sky flies; an invented file on the fake source.</summary>
-    public WayPoint.Core.Weather.IActiveSkyFile? Sky { get; init; }
-    /// <summary>The forecast and the warnings of aviationweather.gov; saved answers on the fake source.</summary>
-    public WayPoint.Core.Weather.IRealWeatherSource? RealWeather { get; init; }
+    /// <summary>wayPoint's packages for the sim's tablet, given what names the folder the pilot chose; held in memory on the fake source.</summary>
+    public required Func<Func<string?>, TabletParts> Tablet { get; init; }
 
     /// <summary>The invented myVATSIM page: on the fake source only.</summary>
     public FakeFilingPage? FakeFiling { get; init; }
@@ -128,10 +126,11 @@ public sealed record Services(
     /// <param name="pages">Stands in for the window host, for a test without a browser.</param>
     /// <param name="listsClock">The airline lists window's clock, for a test that moves it by hand.</param>
     /// <param name="windowsClock">The clock of vAMSYS's windows and the session checks, for a test in which it runs faster.</param>
+    /// <param name="planClock">The clock of SimBrief's window, for a test that moves it by hand.</param>
     /// <param name="pagesFaster">How many times faster the invented vAMSYS pages' own timers run: as many as that clock.</param>
     public static Services Build(AppOptions o, FixtureFlight? fixture, Action<string> log, ISimSource? source = null,
         Action<Action>? post = null, IPageWindowHost? pages = null, TimeProvider? filingClock = null,
-        TimeProvider? listsClock = null, TimeProvider? windowsClock = null, double pagesFaster = 1)
+        TimeProvider? listsClock = null, TimeProvider? windowsClock = null, double pagesFaster = 1, TimeProvider? planClock = null)
     {
         var clock = windowsClock ?? TimeProvider.System;
         var settings = new JsonSettingsStore(o.DataFolder, log);
@@ -220,14 +219,14 @@ public sealed record Services(
                 "disconnected" => (settings.Load()?.ConnectForMe == true, disconnected),
                 _ => (false, null),
             };
-            var window = new PlanWindow(host, TimeProvider.System, PlanPages, log, airframes.Seen);
+            var window = new PlanWindow(host, planClock ?? TimeProvider.System, PlanPages, log, airframes.Seen);
             var lists = new WayPoint.Core.Booking.Lists.AirlineListWindow(host, listsClock ?? clock, BookingPages, log, sim.Clock.GetUtcNow,
                 s => sessions.Seen(SignInSites.Airline, s));
             var booking = new BookingWindow(host, clock, BookingPages, log, sim.Clock.GetUtcNow,
                 s => sessions.Seen(SignInSites.Airline, s));
             var invented = new FixtureLoopback(folder, Elapsed);
-            var inventedPc = PluginPc.Invented(folder, plugin => tools.Running([plugin.Id])[plugin.Id]);
-            plugins = PluginRegistry.Start(WayPoint.Plugins.BuiltIn.All, log, HostParts(invented, inventedPc, PluginOutside.Nothing, standIns));
+            var inventedPc = PluginPc.Invented(folder, plugin => tools.Running([plugin.Id])[plugin.Id], sim.Clock.GetUtcNow);
+            plugins = PluginRegistry.Start(WayPoint.Plugins.BuiltIn.All, log, HostParts(invented, inventedPc, PluginOutside.Saved(folder, PluginRegistry.SitesDeclaredBy(WayPoint.Plugins.BuiltIn.All)), standIns));
             var listed = plugins.Programs;
             return new(sim,
                 new FixtureSimBriefSource(Path.Combine(folder, "simbrief"), () => opener.LastStaticId, airline: () => opener.LastWasAirline,
@@ -248,10 +247,9 @@ public sealed record Services(
                 AirlineEvents = new WayPoint.Core.Events.AirlineEventsWindow(host, clock, BookingPages, log, sim.Clock.GetUtcNow, s => sessions.Seen(SignInSites.Airline, s)),
                 NetworkEvents = new WayPoint.Core.Events.FixtureEventsSource(Path.Combine(folder, "vatsim", "events.json"), sim.Clock.GetUtcNow),
                 Places = WayPoint.Core.Events.AirportPlaces.WithFile(Path.Combine(folder, "vatsim", "places.json")),
-                Sky = new WayPoint.Core.Weather.ActiveSkyFile(Path.Combine(folder, "weather", "active-sky.txt"), sim.Clock.GetUtcNow),
-                RealWeather = new WayPoint.Core.Weather.FixtureRealWeather(Path.Combine(folder, "weather"), sim.Clock.GetUtcNow),
                 Front = new ScriptedAppFront(), History = vatsim, VatsimStarted = vatsim.Started, FakePage = page, Lists = lists, FakeBooking = bookingPages, Filing = filing, FakeFiling = filingPage, Client = vpilot,
                 Apps = new(apps, apps, apps, apps, apps, apps, tools, TimeProvider.System),
+                Tablet = _ => { var held = new HeldTabletPackage(); return new(held, () => false, held); },
             };
         }
         var version = Assembly.GetExecutingAssembly().GetName().Version?.ToString(3) ?? "0";
@@ -283,8 +281,7 @@ public sealed record Services(
             new SimBriefHttpSource(http, version), loopback,
             detector, processes, shell, settings,
             network, new AskConnector(),
-            new CommunityAircraft(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
-                "Packages", WindowsSimStart.StorePackage, "LocalCache", "UserCfg.opt"), log),
+            new CommunityAircraft(WindowsSimStart.UserConfig(SimCopy.Store)!, log),
             new PegasusLogFile(PegasusLogs, log), memory,
             processes, closer,
             new PegasusReportFile(PegasusLogs, log),
@@ -304,13 +301,17 @@ public sealed record Services(
             Apps = new(sources, sources, processes, starter, closer, new WindowsAppPicker(o.Sim, post), processes, TimeProvider.System),
             Client = pipe,
             PluginFolder = CompanionOf(o.Sim, plugins, detector, processes, log),
+            Tablet = chosen =>
+            {
+                bool? Msfs() => processes.Running([ProgramList.Sim]).GetValueOrDefault(ProgramList.Sim);
+                return new(new TabletPackage(o.Sim, Path.Combine(AppContext.BaseDirectory, TabletPackage.SourceFolder), chosen,
+                    () => WindowsSimStart.UserConfig(WindowsProgramDetector.Sim()), Msfs, log), Msfs, new WindowsCommunityPicker(o.Sim, post));
+            },
             Filing = new FilingWindow(gated, TimeProvider.System, () => FilingAddress.Site, log, s => checks.Seen(SignInSites.Network, s)),
             Lists = new(gated, TimeProvider.System, site => site, log, session: s => checks.Seen(SignInSites.Airline, s)),
             Jumpseat = new(gated, TimeProvider.System, site => site, log, s => checks.Seen(SignInSites.Airline, s)),
             AirlineEvents = new(gated, TimeProvider.System, site => site, log, session: s => checks.Seen(SignInSites.Airline, s)),
             NetworkEvents = network,
-            Sky = new WayPoint.Core.Weather.ActiveSkyFile(WayPoint.Core.Weather.ActiveSkyFile.Address, log: log),
-            RealWeather = new WayPoint.Core.Weather.HttpRealWeather(calls.Client(), version),
             Outside = calls,
             Latest = new WayPoint.Core.Updates.LatestFile(WayPoint.Core.Updates.LatestFile.Client(calls), version, log),
             KeepAwake = new WindowsKeepAwake(),

@@ -4,4 +4,5 @@ namespace WayPoint.Tests;
 internal static class SessionSite
 {
     public const string SimBrief = "simbrief", Vamsys = "vamsys", Vatsim = "vatsim";
+    public static readonly string[] All = [SimBrief, Vamsys, Vatsim];
 }

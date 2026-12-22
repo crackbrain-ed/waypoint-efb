@@ -141,6 +141,7 @@ public sealed partial class PlanSessionTests
     [InlineData(true)]
     public void A_dropped_connection_files_the_missing_plan_once_also_after_a_restart(bool restart)
     {
+        OnTheProgramsFile();
         Cruise();
         Drop();
         Second(150);
@@ -228,6 +229,7 @@ public sealed partial class PlanSessionTests
     [Fact]
     public void After_a_restart_no_filing_goes_without_a_press_either()
     {
+        OnTheProgramsFile();
         Cruise();
         Drop();
         RestartNow();
@@ -247,6 +249,7 @@ public sealed partial class PlanSessionTests
     [Fact]
     public void Stay_off_is_quiet_survives_a_restart_and_leaves_the_way_back()
     {
+        OnTheProgramsFile();
         Cruise();
         Drop();
         Assert.Equal(CommandResult.Ok, Press(AwayPress.Stay));
@@ -617,6 +620,7 @@ public sealed partial class PlanSessionTests
     [InlineData(false)]
     public void An_end_while_wayPoint_was_closed_is_asked_about_without_a_time(bool plugin)
     {
+        OnTheProgramsFile();
         Cruise();
         RestartNow();
         if (plugin) Drop();
@@ -633,6 +637,7 @@ public sealed partial class PlanSessionTests
     [Fact]
     public void Still_connected_after_a_restart_the_next_end_has_its_time()
     {
+        OnTheProgramsFile();
         Cruise();
         RestartNow();
         _plugin = Connected;
@@ -697,6 +702,7 @@ public sealed partial class PlanSessionTests
     [InlineData(true)]
     public void Without_a_plan_read_on_the_connection_the_filing_is_compared(bool same)
     {
+        OnTheProgramsFile();
         Cruise();
         Filings(Filed);
         RestartNow();

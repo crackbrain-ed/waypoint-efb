@@ -28,8 +28,12 @@ export function useOwnPictures(versions: Record<string, string> | undefined, fet
       held.current.set(id, entry);
       fetchPicture(id).then((picture) => {
         if (held.current.get(id) !== entry || !picture) return;
-        entry.url = URL.createObjectURL(picture);
-        publish();
+        const show = (url: string) => { entry.url = url; publish(); };
+        if (!__TABLET__) { show(URL.createObjectURL(picture)); return; }
+        // The tablet's policy lets a picture be data:, not blob:.
+        const reader = new FileReader();
+        reader.onload = () => { if (held.current.get(id) === entry) show(String(reader.result)); };
+        reader.readAsDataURL(picture);
       }, () => {});
     }
   }, [JSON.stringify(versions ?? {})]);

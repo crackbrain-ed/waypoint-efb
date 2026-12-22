@@ -337,8 +337,10 @@ internal static class NetworkRoutes
         async Task<IResult> VatsimId(string? typed, string? shown, string? choice)
         {
             if (parts.History is not { } history)
-                return Told(typed is null ? await setup.SkipVatsimAsync(shown) : await setup.VatsimAsync(typed, shown));
+                return await SetupAnswers.Applied(parts, setup, typed is null ? await setup.SkipVatsimAsync(shown) : await setup.VatsimAsync(typed, shown));
             var (result, saved) = await history.ChangeIdAsync(typed, shown, choice);
+            // Also when the history could not be removed: the ID is saved by then.
+            if (saved == SetupResult.Ok) await parts.Worker.SettingAppliedAsync();
             return result == HistoryResult.Ok ? Told(saved) : HistoryRoutes.Refusal(result);
         }
         yield return new(Id, "id", RouteMethod.Post, async (HttpRequest request) =>
@@ -350,7 +352,7 @@ internal static class NetworkRoutes
             return await VatsimId(null, body?.Version, body?.History);
         });
         // The switch turned on is looked into at once; the answer does not wait for it. Not from the service's Changed:
-        // a settings file read late fires that too.
+        // a settings file read late fires that too. Turned off, it is answered once what it takes back has ended.
         yield return new(Id, "fileForMe", RouteMethod.Post, SetupAnswers.Switch(parts, setup, async (on, shown) =>
         {
             var result = await setup.FileForMeAsync(on, shown);

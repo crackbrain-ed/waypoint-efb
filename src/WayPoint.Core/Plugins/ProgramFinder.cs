@@ -51,19 +51,21 @@ public sealed class ProgramFinder(IPcRegistry registry, Func<Environment.Special
             File.Exists);
     }
 
-    /// <summary>The folder of <see cref="ProgramAccess.Reads"/>, which need not be there; null when the program is not.</summary>
+    /// <summary>The folder of <see cref="ProgramAccess.Reads"/>, which need not be there; null when the program is not, unless it is read as it stands.</summary>
     public string? ReadFolder(ProgramAccess program) => ReadPlace(program)?.Folder;
 
+    /// <summary>No link below the root is followed.</summary>
     internal (string Root, string Folder)? ReadPlace(ProgramAccess program)
     {
-        if (program.Reads.Count == 0 || !Found(program)) return null;
-        var install = Entry(program.Record).Folder;
+        if (program.Reads.Count == 0 || !(program.ReadsAsItStands || Found(program))) return null;
+        // A folder of the pilot's data needs no look at what is installed.
+        var install = program.Reads.Any(r => r.Root == FolderRoot.Install) ? Entry(program.Record).Folder : null;
         foreach (var place in program.Reads)
         {
             var root = place.Root != FolderRoot.Install ? Named(place.Root) : OnDrive(install) ? install : null;
             if (root is not { Length: > 0 }) continue;
             var folder = Path.Combine([root, .. place.Parts]);
-            if (place == program.Reads[^1] || Directory.Exists(folder)) return (root, folder);
+            if (place == program.Reads[^1] || Directory.Exists(folder)) return (program.ReadsAsItStands ? folder : root, folder);
         }
         return null;
     }

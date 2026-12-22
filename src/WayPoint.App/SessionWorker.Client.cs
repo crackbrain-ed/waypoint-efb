@@ -182,6 +182,6 @@ internal static class ClientRoutes
                 ? Said(await worker.StopClientAsync(id, round)) : Over());
         yield return new(plugin, "anyway", RouteMethod.Post, async (string id) => Said(await worker.ConnectAnywayAsync(id)));
         yield return new(plugin, "again", RouteMethod.Post, async (string id) => Said(await worker.ConnectAgainAsync(id)));
-        if (parts.Setup is { } setup) yield return new(plugin, "connectForMe", RouteMethod.Post, SetupAnswers.Switch(parts, setup, setup.ConnectForMeAsync));
+        if (parts.Setup is { } setup) yield return new(plugin, "connectForMe", RouteMethod.Post, SetupAnswers.Switch(parts, setup, setup.ConnectForMeAsync, waits: false));
     }
 }

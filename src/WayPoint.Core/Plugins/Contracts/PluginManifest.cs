@@ -55,11 +55,12 @@ public sealed record PluginManifest(string Id, string Name, PluginKind Kind, str
     public ImmutableList<PluginClaim> Claims { get; init; } = [];
     public ImmutableList<PluginSetting> Settings { get; init; } = [];
     public ImmutableList<PluginVariable> Variables { get; init; } = [];
-    /// <summary>For an aircraft: what its variables mean and which aircraft it is for. Its variables are the manifest's.</summary>
-    public AircraftProfile? Profile { get; init; }
 
     /// <summary>For <see cref="Capability.OutsideHttp"/>, and for <see cref="Capability.PageWindow"/> where no call is made: the sites it asks or opens.</summary>
     public ImmutableList<PluginSite> Sites { get; init; } = [];
+
+    /// <summary>Where its links lead: they open in the pilot's own browser, and wayPoint asks nothing there. No other plugin can have one of them.</summary>
+    public ImmutableList<string> LinkHosts { get; init; } = [];
 
     /// <summary>For <see cref="Capability.PageWindow"/>: where the pilot signs in; null when nobody does.</summary>
     public PluginSignIn? SignIn { get; init; }
@@ -78,4 +79,7 @@ public sealed record PluginManifest(string Id, string Name, PluginKind Kind, str
 
     /// <summary>For <see cref="Capability.PluginFile"/>; null puts nothing beside the program.</summary>
     public OwnFile? File { get; init; }
+
+    /// <summary>For an aircraft: what its variables mean and which aircraft it is for. Its variables are the manifest's.</summary>
+    public AircraftProfile? Profile { get; init; }
 }

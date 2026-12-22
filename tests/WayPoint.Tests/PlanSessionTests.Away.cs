@@ -303,6 +303,7 @@ public sealed partial class PlanSessionTests
     [InlineData(false)]
     public void A_connect_that_lands_after_Stay_away_is_told_and_files_nothing(bool restart)
     {
+        OnTheProgramsFile();
         Cruise();
         Leave();
         Second(150);
@@ -589,6 +590,7 @@ public sealed partial class PlanSessionTests
     [Fact]
     public void Filed_by_the_pilot_means_never_by_wayPoint()
     {
+        OnTheProgramsFile();
         Cruise(files: false);
         Leave();
         Second(150);
@@ -675,6 +677,7 @@ public sealed partial class PlanSessionTests
     [Fact]
     public void A_restart_while_away_shows_it_and_repeats_nothing()
     {
+        OnTheProgramsFile();
         Cruise();
         Leave();
         Feeds(null, 1);
@@ -692,6 +695,7 @@ public sealed partial class PlanSessionTests
     [Fact]
     public void A_restart_after_the_connect_and_after_the_filing_repeats_neither()
     {
+        OnTheProgramsFile();
         Cruise();
         Leave();
         Second(150);

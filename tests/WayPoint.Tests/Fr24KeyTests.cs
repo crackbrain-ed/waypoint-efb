@@ -7,9 +7,10 @@ namespace WayPoint.Tests;
 public class Fr24KeyTests : IDisposable
 {
     private const string Secret = "example-fr24-key-good-0001";
-    private readonly string _dir = Directory.CreateTempSubdirectory("wp-fr24key-").FullName;
+    private readonly TempFolder _folder = new();
+    private string _dir => _folder.Path;
 
-    public void Dispose() => Directory.Delete(_dir, true);
+    public void Dispose() => _folder.Dispose();
 
     [Fact]
     public void The_key_shows_only_its_last_four()

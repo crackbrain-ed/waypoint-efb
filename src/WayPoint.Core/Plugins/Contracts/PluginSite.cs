@@ -34,6 +34,9 @@ public sealed record PluginSite(string Key, string Name, TimeSpan Gap, int PerHo
     /// <summary>For <see cref="SiteUse.Calls"/>: only the addresses with this in their path. The rest of the host is another site's.</summary>
     public string? PathPart { get; init; }
 
+    /// <summary>For <see cref="SiteUse.Calls"/>: the longest answer that is taken, in bytes. Null: the shared limit, which it can't be above.</summary>
+    public int? LongestAnswer { get; init; }
+
     /// <summary>It is read again by itself; the others wait for a flight or a press.</summary>
     public bool ReadsAgain { get; init; }
 }

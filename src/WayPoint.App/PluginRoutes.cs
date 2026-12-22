@@ -11,7 +11,8 @@ namespace WayPoint.App;
 /// <summary>What wayPoint does behind a plugin's path, by the key the plugin declares it with.</summary>
 /// <param name="Method">The one it is for: only what is posted is asked for its Origin, so a declaration can't make it another.</param>
 /// <param name="ThisPcOnly">Kept to this PC whatever the plugin declares.</param>
-internal sealed record CoreRoute(string Plugin, string Key, RouteMethod Method, Delegate Run, bool ThisPcOnly = false);
+/// <param name="OpensWindow">It can open a window on the PC: the tablet's page asks first.</param>
+internal sealed record CoreRoute(string Plugin, string Key, RouteMethod Method, Delegate Run, bool ThisPcOnly = false, bool OpensWindow = false);
 
 /// <summary>
 /// The plugins, how each stands and what is set, for the page to draw: no route adds, starts or runs a plugin. And the paths the
@@ -51,7 +52,7 @@ internal static class PluginRoutes
                 OwnAnswer.TooMuch => WebServer.Refused(409, "too-many-variables", "Your profiles together ask for more values than wayPoint reads from the sim. Nothing was switched."),
                 _ => WebServer.Refused(503, "settings-unavailable", "wayPoint can't save your setup. Nothing was changed."),
             };
-        }), "Your own aircraft profiles are changed on the PC.");
+        }).WithMetadata(new OpensWindow()), "Your own aircraft profiles are changed on the PC.");
     }
 
     private static IResult BadRequest() => WebServer.Refused(400, "bad-request", "wayPoint didn't understand that. Nothing was changed.");
@@ -79,6 +80,7 @@ internal static class PluginRoutes
                 taken.Add(steps);
                 var mapped = route.Method == RouteMethod.Get ? app.MapGet(route.Path, core!.Run) : app.MapPost(route.Path, core!.Run);
                 if (core.ThisPcOnly || route.OnThePc is not null) WebServer.PcOnlyRoute(mapped, route.OnThePc ?? "This is changed on the PC.");
+                if (core.OpensWindow) mapped.WithMetadata(new OpensWindow());
                 mapped.AddEndpointFilter(async (context, next) =>
                     plugin.Failed is null ? await next(context) : WebServer.Failure(409, "not-in-use", plugin.Trouble!));
             }

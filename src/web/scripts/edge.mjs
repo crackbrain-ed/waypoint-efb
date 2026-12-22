@@ -1,6 +1,6 @@
 // A headless Edge driven over the DevTools protocol, with nothing but Node: used by the responsive check and the screenshots.
 import { spawn } from 'node:child_process';
-import { existsSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
@@ -25,13 +25,17 @@ function gone(folder) {
   try { rmSync(folder, { recursive: true, force: true, maxRetries: 10, retryDelay: 300 }); } catch (e) { console.log(`left ${folder}: ${e.message}`); }
 }
 
-/** Starts Edge headless with a fresh profile and returns a page to drive. */
-export async function startEdge() {
+/** Starts Edge headless with a fresh profile and returns a page to drive. `cookies` off: it keeps none, and no page's storage. */
+export async function startEdge({ cookies = true, args = [] } = {}) {
   const exe = edgePaths.find((p) => existsSync(p));
   if (!exe) throw new Error('Microsoft Edge was not found; set WAYPOINT_EDGE to msedge.exe');
   const profile = mkdtempSync(join(tmpdir(), 'wp-edge-'));
+  if (!cookies) {
+    mkdirSync(join(profile, 'Default'));
+    writeFileSync(join(profile, 'Default', 'Preferences'), JSON.stringify({ profile: { default_content_setting_values: { cookies: 2 } } }));
+  }
   const child = spawn(exe, ['--headless=new', '--remote-debugging-port=0', `--user-data-dir=${profile}`, '--no-first-run',
-    '--no-default-browser-check', '--disable-extensions', '--hide-scrollbars', '--force-device-scale-factor=1', 'about:blank'],
+    '--no-default-browser-check', '--disable-extensions', '--hide-scrollbars', '--force-device-scale-factor=1', ...args, 'about:blank'],
   { stdio: 'ignore' });
   const portFile = join(profile, 'DevToolsActivePort');
   let port;
@@ -103,7 +107,9 @@ async function connect(url) {
     }
     throw new Error(`timed out: ${label}`);
   };
-  return { send, evaluate, size, go, shot, until, close: () => ws.close() };
+  /** Hands every event of Edge to this function. */
+  const on = (listener) => listeners.add(listener);
+  return { send, on, evaluate, size, go, shot, until, close: () => ws.close() };
 }
 
 export { ended, gone, sleep };

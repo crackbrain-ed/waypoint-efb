@@ -9,7 +9,7 @@ namespace WayPoint.Core.RealWorld;
 /// </summary>
 public sealed class HttpFr24Source(HttpClient http, string version, TimeProvider? clock = null, Action<string>? log = null) : IFr24Source
 {
-    private const string Host = "https://fr24api.flightradar24.com";
+    public const string Host = "https://fr24api.flightradar24.com";
 
     private readonly TimeProvider _clock = clock ?? TimeProvider.System;
 
