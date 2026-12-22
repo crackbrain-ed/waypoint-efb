@@ -45,7 +45,7 @@ public sealed class PluginSettingsTests
             Account with { Shapes = [new(ShapeKind.Text, 1, 1025)] }, Account with { Saved = null }, Account with { Site = "example" },
             // An address on the plugin's own hosts, where it claims none.
             Account with { Shapes = [new(ShapeKind.HostAddress, 1, 300)] },
-            Secret with { Shapes = [] }, SignIn with { Site = null }, SignIn with { Site = "ex ample" }, SignIn with { Saved = "on" },
+            Account with { ShowsEnding = true }, Switch with { ShowsEnding = true }, Info with { ShowsEnding = true }, Secret with { Shapes = [] }, SignIn with { Site = null }, SignIn with { Site = "ex ample" }, SignIn with { Saved = "on" },
             Info with { Words = null }, Info with { Saved = "on" }, Info with { Link = null }, Info with { Link = "https://example.com" },
             Info with { Link = "plugins/Bad One" }, Info with { Link = "flows\n" }, Info with { Site = "example" },
         ];
@@ -190,7 +190,11 @@ public sealed class PluginSettingsTests
         var (registry, _) = Started([new TestPlugin(With(Secret, Account))]);
         string Shown() => JsonSerializer.Serialize(PluginCatalogue.Of(registry, facts, _ => true), Snapshot.Json);
         Assert.DoesNotContain(marker, Shown());
-        Assert.Contains("\"value\":\"set\",\"ending\":\"9999\"", Shown());
+        // The adapter gives an ending; it is shown only where that is declared.
+        Assert.Contains("\"value\":\"set\"", Shown());
+        Assert.DoesNotContain("9999", Shown());
+        var (declared, _) = Started([new TestPlugin(With(Secret with { ShowsEnding = true }, Account))]);
+        Assert.Contains("\"value\":\"set\",\"ending\":\"9999\"", JsonSerializer.Serialize(PluginCatalogue.Of(declared, facts, _ => true), Snapshot.Json));
         Assert.Contains("\"remove\":{\"route\":\"/api/gone\"}", Shown());
         facts.Values["key"] = null;
         Assert.Contains("\"value\":\"not set\"", Shown());
@@ -230,8 +234,13 @@ public sealed class PluginSettingsTests
             "simbrief.identity Account simBrief", "simbrief.signIn SignIn simbrief", "simbrief.browser Switch simBriefInBrowser", "simbrief.makePlan Info makePlan > flows",
             "vatsim.id Account vatsim", "vatsim.signIn SignIn vatsim", "vatsim.fileForMe Info fileForMe > flows", "vatsim.client Info vPilot > plugins/vpilot",
             "fr24.key Secret fr24Key", "fr24.ceiling Number fr24Ceiling",
-            "vpilot.connectForMe Info connectForMe > flows", "pegasus.handle Info handlePegasus > flows", "pegasus.submit Info submitReport > flows",
+            "activeSky.startClose Info see Flows > flows",
+            "vpilot.startClose Info see Flows > flows", "vpilot.connectForMe Info connectForMe > flows", "pegasus.startClose Info see Flows > flows", "pegasus.handle Info handlePegasus > flows", "pegasus.submit Info submitReport > flows",
         ], all.SelectMany(m => m.Settings.Select(s => $"{m.Id}.{s.Key} {s.Kind} {s.Saved ?? s.Site ?? s.Words}{(s.Link is null ? "" : $" > {s.Link}")}")));
+        // Started and closed: what wayPoint can do of each program. GSX and Any2GSX it closes and never starts.
+        Assert.Equal(Tools.Startable.Intersect(Tools.Closable).Select(Tools.Id).Order(), all.Where(m => m.Settings.Any(s => s.Key == "startClose")).Select(m => m.Id).Order());
+        // X25: the ending of one secret alone is shown, the one the page has always shown.
+        Assert.Equal(["fr24.key"], all.SelectMany(m => m.Settings.Where(s => s.ShowsEnding).Select(s => $"{m.Id}.{s.Key}")));
         // The adapter knows every one of them, and nothing beside them.
         Assert.Equal(SavedSettings.Names.Order(), all.SelectMany(m => m.Settings).Select(s => s.Saved).OfType<string>().Order());
         Assert.All(all.SelectMany(m => m.Settings).Select(s => s.Link).OfType<string>().Where(l => l != "flows"),
@@ -249,7 +258,7 @@ public sealed class PluginSettingsTests
         var page = string.Join("\n", Directory.GetFiles(Path.Combine(web, "components"), "*.tsx").Append(Path.Combine(web, "tips.ts"))
             .Append(Path.Combine(PluginScanTests.Root(), "src", "WayPoint.Core", "Setup", "FlowLines.cs")).Select(File.ReadAllText)).Replace("\\'", "'");
         // New: the names of the sign-ins and of the two links, as plan 1.0.13 has them.
-        string[] own = ["SimBrief sign-in", "vAMSYS sign-in", "VATSIM sign-in", "Client", "Tracker"];
+        string[] own = ["SimBrief sign-in", "vAMSYS sign-in", "VATSIM sign-in", "Client", "Tracker", "Started and closed by wayPoint"];
         Assert.All(BuiltIn.All.SelectMany(make => make().Manifest.Settings).SelectMany(s => new[] { s.Label, s.Help }).OfType<string>().Except(own),
             words => Assert.Contains(words, page));
     }

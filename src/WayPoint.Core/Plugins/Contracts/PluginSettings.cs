@@ -56,6 +56,11 @@ public sealed record PluginSetting(string Key, SettingKind Kind, string Label)
     public ImmutableList<SettingChoice> Choices { get; init; } = [];
     /// <summary>A text passes when it is of one of them.</summary>
     public ImmutableList<ValueShape> Shapes { get; init; } = [];
+    /// <summary>
+    /// For a <see cref="SettingKind.Secret"/> alone: the page shows its last four characters. Only for the one key whose
+    /// ending the page showed before there were plugins; every other secret is "set" and nothing more.
+    /// </summary>
+    public bool ShowsEnding { get; init; }
     /// <summary>The key of the site to sign in at. Only one plugin can have it.</summary>
     public string? Site { get; init; }
     /// <summary>What an <see cref="SettingKind.Info"/> says, where it is no saved value.</summary>

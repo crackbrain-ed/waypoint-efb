@@ -444,7 +444,9 @@ A tool that isn't connected says what connecting gives you, in one line under it
 | GSX | Ground services seen from here: boarding, fuel truck, pushback. |
 | Any2GSX | Boarding and fuelling progress, checked against your plan. |
 | Active Sky | Started for you with the sim, so the weather is ready at the gate. |
-| Navigraph Charts | Opened for you when it's time to brief. |
+| Navigraph Charts | Opens tonight's route in Navigraph Charts, in your browser. |
+| adsb.lol | A free source, which only knows the route. |
+| Forecast | The forecast and the warnings, from aviationweather.gov. |
 | Fenix A320 | Your aircraft's state followed through the sim, from parking brake to engines. |
 | MSFS | Position, stage and landing recorded for every flight. |
 
@@ -625,6 +627,8 @@ Source: product-spec 4.1 rows 3 to 15, 5.1, 5.2, 6.1, 6.2, 6.4. Every ask string
 | conn.groups | Connections | Group heads | Nothing to grant · Type an identifier · Sign in | |
 | conn.states | Connections | State word | Found · Open · Saved | Change opens the row's field in place |
 | conn.vamsys.signin | Connections only | Row with a state | See section 26 (conn.vamsys.*). Replaced in round 10: was the one line "Optional. Available when your airline enables it." | Never a count, "missing" or "not connected"; never an error; never on the flight screen, the checks or the tool strip |
+| conn.signin.labels | Connections, a service the pilot signs in to | Label | SimBrief sign-in · vAMSYS sign-in · VATSIM sign-in | 1.0.13. The state beside it is one of the status words |
+| conn.links | Connections, what leads elsewhere | Label, words | Tracker · Pegasus · Client · vPilot · Started and closed by wayPoint · see Flows | 1.0.13. The last only for a program wayPoint both starts and closes: never GSX or Any2GSX |
 
 ## 24. The debrief, Insights and states (round 7)
 

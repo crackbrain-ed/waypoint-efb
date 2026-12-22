@@ -32,7 +32,7 @@ public sealed record SettingRoute(string Route, string? Field = null)
 /// <param name="Save">The route that saves it today.</param>
 public sealed record SavedSetting(object? Value, SettingRoute Save)
 {
-    /// <summary>The last four of a secret, where the page has always shown them.</summary>
+    /// <summary>The last four of a secret. Shown only where the setting is declared with <see cref="Contracts.PluginSetting.ShowsEnding"/>.</summary>
     public string? Ending { get; init; }
     public SettingRoute? Remove { get; init; }
 }

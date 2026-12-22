@@ -9,6 +9,7 @@ public sealed class PegasusPlugin : IPlugin
     {
         Settings =
         [
+            new("startClose", SettingKind.Info, "Started and closed by wayPoint") { Words = "see Flows", Link = "flows" },
             new("handle", SettingKind.Info, "wayPoint handles it")
             {
                 Help = "On: wayPoint starts the flight in Pegasus, completes it on stand and submits the report. Off: you do these in Pegasus.",

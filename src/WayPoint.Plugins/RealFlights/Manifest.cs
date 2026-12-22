@@ -12,7 +12,7 @@ public sealed class Fr24Plugin : IPlugin
             new("key", SettingKind.Secret, "Flightradar24 API token")
             {
                 Help = "Without a key wayPoint uses a free source, adsb.lol, which only knows the route. The token stays on this PC.",
-                Saved = "fr24Key", Shapes = [new(ShapeKind.Token, 16, 1024)],
+                Saved = "fr24Key", Shapes = [new(ShapeKind.Token, 16, 1024)], ShowsEnding = true,
             },
             new("ceiling", SettingKind.Number, "Monthly credit ceiling") { Saved = "fr24Ceiling", Min = 0, Max = 100_000 },
         ],

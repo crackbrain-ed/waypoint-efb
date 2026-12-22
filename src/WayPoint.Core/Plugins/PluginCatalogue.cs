@@ -92,7 +92,7 @@ public sealed record PluginCatalogue(IReadOnlyList<CataloguePlugin> Plugins)
         if (s.Saved is not null && saved is null) return null;
         var save = s.Kind switch { SettingKind.Info => null, SettingKind.SignIn => facts.SignIn(s.Site!), _ => saved!.Save };
         var secret = s.Kind == SettingKind.Secret;
-        return new(s.Key, s.Kind, s.Label, s.Help, secret ? (saved!.Value is null ? NotSet : Set) : saved?.Value, secret && saved!.Ending is { Length: 4 } ending ? ending : null,
+        return new(s.Key, s.Kind, s.Label, s.Help, secret ? (saved!.Value is null ? NotSet : Set) : saved?.Value, secret && s.ShowsEnding && saved!.Ending is { Length: 4 } ending ? ending : null,
             s.Min, s.Max, s.Choices.Count > 0 ? s.Choices : null, s.Site is { } site ? facts.Session(site) : null, s.Words, s.Link,
             Route(save), secret && saved!.Value is not null ? Route(saved.Remove) : null, s.Kind == SettingKind.Info ? null : save is not null && mayUse(save.Route));
         CatalogueRoute? Route(SettingRoute? r) => r is null ? null : new(r.Route.Replace("{site}", s.Site), r.Field, r.With);

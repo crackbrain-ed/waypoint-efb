@@ -171,7 +171,8 @@
       "benefit": "Started for you before MSFS, so the weather is ready.",
       "state": "off",
       "reason": null,
-      "ticked": false
+      "ticked": false,
+      "settings": [{"key":"startClose","kind":"info","label":"Started and closed by wayPoint","words":"see Flows","link":"flows"}]
     },
     {
       "id": "vpilot",
@@ -184,6 +185,7 @@
       "reason": null,
       "ticked": false,
       "settings": [
+        {"key":"startClose","kind":"info","label":"Started and closed by wayPoint","words":"see Flows","link":"flows"},
         {
           "key": "connectForMe",
           "kind": "info",
@@ -205,6 +207,7 @@
       "reason": null,
       "ticked": false,
       "settings": [
+        {"key":"startClose","kind":"info","label":"Started and closed by wayPoint","words":"see Flows","link":"flows"},
         {
           "key": "handle",
           "kind": "info",

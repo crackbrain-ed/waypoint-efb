@@ -85,7 +85,8 @@ public static partial class ManifestCheck
     private static bool IsSetting(PluginSetting? s, PluginManifest manifest)
     {
         if (s is not { Key: { } key, Choices: { } choices, Shapes: { } shapes } || !KeyShape().IsMatch(key) || !IsLine(s.Label, LongestLabel)
-            || (s.Help is not null && !IsLine(s.Help, LongestHelp)) || (s.Saved is not null && !KeyShape().IsMatch(s.Saved))) return false;
+            || (s.Help is not null && !IsLine(s.Help, LongestHelp)) || (s.Saved is not null && !KeyShape().IsMatch(s.Saved))
+            || (s.ShowsEnding && s.Kind != SettingKind.Secret)) return false;
         var (number, choice, text, site, info) = (s.Min is not null || s.Max is not null, choices.Count > 0, shapes.Count > 0, s.Site is not null,
             s.Words is not null || s.Link is not null);
         return s.Kind switch

@@ -120,7 +120,7 @@ public sealed class PluginSettingsHostTests
             .SelectMany(p => (p!["settings"]?.AsArray() ?? []).Select(s => ($"{p["id"]}.{s!["key"]}", s))).ToList();
         var onPc = All((await Send(host.Http, HttpMethod.Get, "/api/plugins", token: pc)).Body);
         var onPhone = All((await Send(phone, HttpMethod.Get, "/api/plugins", token: device)).Body).ToDictionary(s => s.Key, s => s.Setting);
-        Assert.Equal(17, onPc.Count);
+        Assert.Equal(20, onPc.Count);
         var seen = new List<string>();
         foreach (var (key, setting) in onPc)
         {
@@ -283,5 +283,45 @@ public sealed class PluginSettingsHostTests
         var locked = await Send(host.Http, HttpMethod.Get, "/api/plugins");
         Assert.Equal(HttpStatusCode.Unauthorized, locked.Status);
         Assert.Equal(await Send(host.Http, HttpMethod.Get, "/api/setup"), locked);
+    }
+
+    /// <summary>X31, risk 6, from a phone: nothing without the PIN, and with it nothing its own setup view does not say.</summary>
+    [Fact]
+    public async Task A_phone_gets_the_filled_catalogue_with_its_PIN_alone()
+    {
+        var (host, pc, phone, device) = await PhoneHostTests.Open();
+        await using var _ = host;
+        using var __ = phone;
+        async Task Post(string path, object body)
+        {
+            var node = JsonSerializer.SerializeToNode(body)!.AsObject();
+            node["version"] = host.Setup.View().Version;
+            var (status, answer) = await Send(host.Http, HttpMethod.Post, $"/api/setup/{path}", node.ToJsonString(), pc);
+            Assert.True(status == HttpStatusCode.OK, answer);
+        }
+        await Post("simbrief", new { value = "example-pilot", from = "connections" });
+        await Post("vatsim", new { value = "9000001" });
+        await Post("airline", new { value = "https://airline.example/x" });
+        await Post("fr24", new { token = Token });
+        var before = Saved(host);
+
+        foreach (var token in new[] { null, "not-a-token" })
+        {
+            var refused = await Send(phone, HttpMethod.Get, "/api/plugins", token: token);
+            Assert.Equal(HttpStatusCode.Unauthorized, refused.Status);
+            Assert.Equal(await Send(phone, HttpMethod.Get, "/api/setup", token: token), refused);
+            Assert.All(new[] { "example-pilot", "9000001", "airline.example", "WXYZ" }, v => Assert.DoesNotContain(v, refused.Body));
+        }
+
+        var open = await Send(phone, HttpMethod.Get, "/api/plugins", token: device);
+        var setup = (await Send(phone, HttpMethod.Get, "/api/setup", token: device)).Body;
+        Assert.Equal(HttpStatusCode.OK, open.Status);
+        var settings = JsonNode.Parse(open.Body)!["plugins"]!.AsArray().SelectMany(p => p!["settings"]?.AsArray() ?? []).ToList();
+        var values = settings.Where(s => Text(s, "kind") == "account").Select(s => s!["value"]!.ToJsonString())
+            .Concat(settings.Where(s => s!["ending"] is not null).Select(s => s!["ending"]!.ToJsonString())).ToList();
+        Assert.Equal(["\"https://airline.example/x\"", "\"example-pilot\"", "\"9000001\"", "\"WXYZ\""], values);
+        Assert.All(values, v => Assert.Contains(v, setup));
+        Assert.DoesNotContain("MarkerKeyThat", open.Body);
+        Assert.Equal(before, Saved(host));
     }
 }
