@@ -44,7 +44,11 @@ public sealed class A220Tests
     [Fact]
     public void Every_entry_cites_the_file_it_was_read_in()
     {
-        Assert.All(AircraftProfileTests.Entries(A220), e => Assert.True(Sourced(A220.Sources.GetValueOrDefault(e)), e));
+        // The one no reading uses is for the note alone, and says what no file states of it.
+        const string noted = "variables.autopilotMaster";
+        Assert.DoesNotContain(A220.Readings.Values, r => r.From == "autopilotMaster");
+        Assert.EndsWith(" Its unit and range are not stated: both were chosen for the note alone.", A220.Sources[noted]);
+        Assert.All(AircraftProfileTests.Entries(A220).Where(e => e != noted), e => Assert.True(Sourced(A220.Sources.GetValueOrDefault(e)), e));
         Assert.All(new[] { null, "", "Heard of it", "integrations.md, section 31: not confirmed", "The aircraft's file Autopilot.xml: the unit is not stated", @"The aircraft's file aircraft.cfg in C:\Example" }, s => Assert.False(Sourced(s), s));
     }
 
@@ -175,6 +179,31 @@ public sealed class A220Tests
         }
         Assert.Equal(Snapshot(0), Snapshot(1));
         Assert.DoesNotContain("A22X", Snapshot(1));
+    }
+
+    /// <summary>The model text is written only while it matches, and nothing matches that is long or holds a line break.</summary>
+    [Fact]
+    public void No_text_of_the_sim_s_can_forge_or_flood_a_line()
+    {
+        string[] odd =
+        [
+            "A220-300\n2026-01-10T10:00:00Z forged", "BCS3\r\nforged", "ATCCOM.AC_MODEL BCS3\nforged.0.text", "ATCCOM.AC_MODEL BCS3.0.text\nforged",
+            "A220-300" + new string('x', 5000), "ATCCOM.AC_MODEL " + new string('B', 5000) + ".0.text",
+        ];
+        foreach (var model in odd)
+        {
+            var (reader, log) = Reader();
+            reader.Read(On(model, (Pilot, 1)) with { AircraftTitle = "Example\nforged" });
+            Assert.Empty(log);
+        }
+        // Those that match give one short line each, whatever stands around them and in the title.
+        foreach (var model in new[] { "\r\n A220-300\n", "BCS3\n", "ATCCOM.AC_MODEL BCS3.0.text\n" })
+        {
+            var (reader, log) = Reader();
+            reader.Read(On(model) with { AircraftTitle = "Example\nforged" });
+            Assert.Equal($"a220-300: ATC MODEL is \"{model.Trim()}\"", log[1]);
+            Assert.All(log, l => Assert.True(l.Length <= 80 && !l.Any(char.IsControl), l));
+        }
     }
 
     [Fact]

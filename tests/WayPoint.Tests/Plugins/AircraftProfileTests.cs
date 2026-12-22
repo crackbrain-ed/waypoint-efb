@@ -79,7 +79,12 @@ public sealed class AircraftProfileTests
     {
         const string wrong = "it is not written as a profile is";
         string[] texts = ["", "[]", "null", "{}", "not json", Example + "x", Example.Replace("\"contract\": 1,", ""), Example.Replace("\"contract\": 1", "\"contract\": \"1\""),
-            Example.Replace("\"contract\": 1", "\"contract\": 1, \"contract\": 1"), Example.Replace("\"max\": 3 ", ""), "// a remark\n" + Example];
+            Example.Replace("\"contract\": 1", "\"contract\": 1, \"contract\": 1"),
+            // The same twice under the names a profile gives itself, and lists inside lists past the limit, also in a field it does not know.
+            Example.Replace("\"TWIN-100\": \"XTWN\"", "\"TWIN-100\": \"XTWN\", \"TWIN-100\": \"XTWN\""), Example.Replace("\"flapNames\": \"invented\"", "\"flapNames\": \"invented\", \"flapNames\": \"other\""),
+            Example.Replace("\"readings\": {", "\"readings\": { \"parkingBrake\": { \"from\": \"brake\", \"onWhen\": 2 },"),
+            Example.Replace("[\"0\", \"1\", \"2\", \"FULL\"]", new string('[', 20) + new string(']', 20)), Example.Replace("\"contract\": 1", "\"contract\": 1, \"x\": " + new string('[', 20) + new string(']', 20)),
+            Example.Replace("\"max\": 3 ", ""), "// a remark\n" + Example];
         Assert.All(texts, t => Assert.Equal(wrong, AircraftCheck.Read(Encoding.UTF8.GetBytes(t)).Refused));
         Assert.All(new Action<JsonNode>[] { f => f["flapNames"] = null, f => f["match"] = null, f => f["readings"] = null, f => f["sources"] = null }, change => Assert.Equal(wrong, Refused(change)));
     }
@@ -242,7 +247,15 @@ public sealed class AircraftProfileTests
         var reader = new AircraftReader(log.Add) { Profiles = Support.Aircraft };
         reader.Read(On("A320"));
         reader.Read(On("XJET"));
-        Assert.Equal(["Aircraft profiles: a320-family (by type only), fenix-a320 (by type only)."], log);
+        const string line = "Aircraft profiles: a320-family (by type only), fenix-a320 (by type only).";
+        Assert.Equal([line], log);
+        // The next flight on the same aircraft says it again, once.
+        reader.Read(On("A320"));
+        log.Clear();
+        reader.Forget();
+        reader.Read(On("A320"));
+        reader.Read(On("A320"));
+        Assert.Equal([line], log);
     }
 
     /// <summary>All of a profile that is a fact, by the name its source goes under.</summary>

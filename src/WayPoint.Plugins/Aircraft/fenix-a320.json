@@ -9,7 +9,7 @@
   "sources": {
     "icaoTypes": "integrations.md, section 8. By type only: how this aircraft names itself is in no source.",
     "variables.parkingBrakeSwitch": "integrations.md, section 8.",
-    "readings.parkingBrake": "integrations.md, section 8.",
+    "readings.parkingBrake": "Any2GSX's plugin FNX.A320 0.5.7, manifest.json: its parking brake, a number. No file says that 1 is set; wayPoint has read it so since 1.0.4.",
     "notDriven": "integrations.md, section 15: each read 0 for a whole flight."
   }
 }
