@@ -1,0 +1,173 @@
+// The script as it ships, run on a stand-in for the tablet.
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { test } from 'node:test';
+import { script } from '../build.mjs';
+import { tablet } from '../testing/standIn.mjs';
+
+const built = await script();
+const PAGE = 'http://127.0.0.1:9317/tablet/', HERE = 'http://127.0.0.1:9317/tablet/here';
+const LINE = "wayPoint isn't running on this PC. Start it, and this page opens by itself.";
+const HOLD = ['trigger', 'FOCUS_INPUT_FIELD', { title: 'wayPoint', description: '', default_text: '', is_numeric: false, is_efb: true }];
+const RELEASE = ['trigger', 'UNFOCUS_INPUT_FIELD', 'waypoint-field'];
+
+test('the app: its name, its icon and its style file, for every aircraft, asleep when put away', async () => {
+  const t = await tablet(built);
+  assert.equal(t.app.name, 'wayPoint');
+  assert.equal(t.app.internalName, 'WayPointApp');
+  assert.equal(t.app.icon, 'coui://html_ui/efb_ui/efb_apps/WayPointApp/Assets/app-icon.svg');
+  assert.equal(t.css.href, 'coui://html_ui/efb_ui/efb_apps/WayPointApp/WayPointApp.css');
+  assert.equal(t.app.compatibleAircraftModels, undefined);
+  assert.equal(t.app.SuspendMode, 0);
+  assert.equal(t.asked.length, 0, 'nothing is asked before the pilot opens it');
+});
+
+test('until wayPoint answers: the line, and a question every 2 s; the answer opens the one frame', async () => {
+  let runs = false;
+  const t = await tablet(built, { answers: () => runs });
+  await t.open();
+  assert.equal(t.line, LINE);
+  await t.pass(6000);
+  assert.deepEqual(t.asked, [0, 2000, 4000, 6000].map((at) => [HERE, { mode: 'no-cors' }, at]));
+  assert.equal(t.frame, null);
+  runs = true;
+  await t.pass(2000);
+  assert.equal(t.frame.src, PAGE);
+  assert.equal(t.line, '');
+  await t.pass(60000);
+  assert.equal(t.document.querySelectorAll('iframe').length, 1);
+});
+
+for (const [how, silence] of [['refuses', false], ['hangs', undefined]]) {
+  test(`with the frame open a question every 5 s; the third without an answer takes it away (wayPoint ${how})`, async () => {
+    let answer = true;
+    const t = await tablet(built, { answers: () => answer });
+    await t.open();
+    t.asked.length = 0;
+    await t.pass(10000);
+    assert.deepEqual(t.asked.map((a) => a[2]), [5000, 10000]);
+    const { frame } = t;
+    answer = silence;
+    await t.pass(10000);
+    answer = true;
+    await t.pass(5000);
+    answer = silence;
+    await t.pass(10000);
+    assert.equal(t.frame, frame, 'two in a row are not enough');
+    await t.pass(how === 'hangs' ? 10000 : 5000);
+    assert.equal(t.frame, null);
+    assert.equal(t.line, LINE);
+    answer = true;
+    await t.pass(2000);
+    assert.equal(t.frame.src, PAGE);
+    assert.notEqual(t.frame, frame);
+  });
+}
+
+for (const away of ['onPause', 'onClose', 'destroy']) {
+  test(`${away}: the frame goes, the asking stops, and a late answer opens nothing`, async () => {
+    let answer = true;
+    const t = await tablet(built, { answers: () => answer });
+    await t.open();
+    assert.ok(t.frame);
+    t.view[away]();
+    assert.equal(t.frame, null);
+    assert.equal(t.timers, 0);
+    const before = t.asked.length;
+    await t.pass(60000);
+    assert.equal(t.asked.length, before);
+    if (away === 'destroy') return;
+    let late;
+    answer = new Promise((done) => { late = done; });
+    t.view.onResume();
+    t.view[away]();
+    late({});
+    await t.settle();
+    assert.equal(t.frame, null);
+    answer = true;
+    t.view.onResume();
+    await t.settle();
+    assert.equal(t.frame.src, PAGE);
+  });
+}
+
+test('risk 1: only the two words, from the frame\'s own window and address, reach the sim', async () => {
+  const t = await tablet(built);
+  await t.open();
+  const other = t.document.createElement('iframe');
+  t.document.body.append(other);
+  for (const word of ['field', 'nofield']) {
+    for (const source of [t.window, other.contentWindow, null]) t.say(word, { source });
+    for (const origin of ['http://127.0.0.1:9318', 'http://localhost:9317', 'https://127.0.0.1:9317', 'http://127.0.0.1:9317.example.com', 'coui://html_ui', 'null', '']) t.say(word, { origin });
+  }
+  for (const data of ['FIELD', 'field ', 'NoField', 'open', '', null, undefined, true, 1, {}, ['field'], { data: 'field' }, { toString: () => 'field' }, 'FOCUS_INPUT_FIELD']) t.say(data);
+  assert.deepEqual(t.sim, []);
+  t.say('field');
+  assert.deepEqual(t.sim, [HOLD]);
+  for (const origin of ['http://127.0.0.1:9318', 'null']) t.say('nofield', { origin });
+  t.say('nofield', { source: other.contentWindow });
+  assert.deepEqual(t.sim, [HOLD]);
+  t.say('nofield');
+  assert.deepEqual(t.sim, [HOLD, RELEASE]);
+});
+
+test('risk 2: the keyboard is given back once, whichever way the frame goes, and "field" twice holds it once', async () => {
+  for (const [how, go] of Object.entries({
+    pause: (t) => t.view.onPause(),
+    close: (t) => t.view.onClose(),
+    destroy: (t) => t.view.destroy(),
+    lost: (t, stop) => { stop(); return t.pass(20000); },
+    all: (t) => { t.view.onPause(); t.view.onClose(); t.view.destroy(); },
+  })) {
+    let runs = true;
+    const t = await tablet(built, { answers: () => runs });
+    await t.open();
+    const source = t.frame.contentWindow;
+    t.say('field');
+    t.say('field');
+    assert.deepEqual(t.sim, [HOLD], how);
+    await go(t, () => { runs = false; });
+    assert.equal(t.frame, null, how);
+    assert.deepEqual(t.sim, [HOLD, RELEASE], how);
+    t.say('field', { source });
+    t.say('field', { source: null });
+    assert.deepEqual(t.sim, [HOLD, RELEASE], `${how}: a word from a frame that is gone`);
+  }
+});
+
+test('risk 3: over its whole life the app touches nothing of the sim but its registration and the keyboard', async () => {
+  let runs = true;
+  const t = await tablet(built, { answers: () => runs });
+  assert.deepEqual(t.installed, [['trigger', 'EFB_APP_INSTALLED', 'wayPoint', 'WayPointApp', '1.0.3', '']]);
+  await t.open();
+  const sent = [];
+  t.frame.contentWindow.postMessage = (...words) => sent.push(words);
+  t.say('field');
+  t.say('nofield');
+  t.view.onUpdate(16);
+  await t.pass(20000);
+  assert.deepEqual(sent, [], 'nothing is sent into the frame');
+  runs = false;
+  await t.pass(30000);
+  runs = true;
+  await t.pass(5000);
+  t.say('field');
+  t.view.onPause();
+  t.view.onResume();
+  await t.settle();
+  t.view.onPause();
+  t.view.onClose();
+  t.view.destroy();
+  assert.deepEqual(t.sim, [HOLD, RELEASE, HOLD, RELEASE]);
+  // Every global name the script used, in all of that.
+  const plain = ['Coherent', 'Map', 'Object', 'Promise', 'clearInterval', 'document', 'fetch', 'msfssdk', 'setInterval', 'window'];
+  assert.deepEqual([...t.touched].filter((name) => !plain.includes(name)), []);
+  // And in the parts that did not run: every way to the sim that is written in the script.
+  assert.deepEqual([...built.matchAll(/Coherent\b[^(]*\("?(\w+)/g)].map((m) => m[1]), ['EFB_APP_INSTALLED', 'FOCUS_INPUT_FIELD', 'UNFOCUS_INPUT_FIELD']);
+  assert.doesNotMatch(built, /SimVar|RegisterViewListener|ViewListener|DataStore|localStorage|\bengine\b|eval\(|KEY_|SET_/);
+});
+
+test('the sim\'s top strip stays free', () => {
+  const css = readFileSync(new URL('WayPointApp.css', import.meta.url), 'utf8');
+  assert.match(css, /^\.waypoint-app__room \{ position: absolute; left: 0; right: 0; top: 6\.05%; bottom: 0; \}$/m);
+});

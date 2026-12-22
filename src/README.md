@@ -115,6 +115,12 @@ The tablet's version is served at `http://127.0.0.1:9317/tablet/`, to this PC on
 cmd.exe /c "npm run test:tablet-hosts"
 ```
 
+The small app that shows this page in the tablet is in `tablet/`. `tablet/build.mjs` makes its package, with exactly the files `tablet/package-files.json` names, and the build puts it beside the program in `tablet-package`. It never goes into the sim by itself. The tablet's own library is in `tablet/vendor`, unchanged, with checksums; the app takes only the parts it needs. `npm test` runs the built script on a stand-in for the tablet. The package alone:
+
+```
+node tablet/build.mjs <folder> 1.0.0.1
+```
+
 `node_modules` belongs to one system. Run npm through Windows as above: an install from WSL replaces the Windows native packages and breaks the `dotnet` build. To repair it, delete `src/web/node_modules` and build again.
 
 ## Run
