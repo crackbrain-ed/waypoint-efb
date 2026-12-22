@@ -189,6 +189,13 @@ internal sealed class Host : IAsyncDisposable
             .OfType<Microsoft.AspNetCore.Routing.RouteEndpoint>()
             .Where(e => e.Metadata.Any(m => m.GetType().Name == "PcOnly"))
             .Select(e => e.RoutePattern.RawText!).ToList();
+    /// <summary>The routes with the mark that a window opens on the PC.</summary>
+    public IReadOnlyList<string> WindowRoutes() =>
+        _web.Services.GetRequiredService<Microsoft.AspNetCore.Routing.EndpointDataSource>().Endpoints
+            .OfType<Microsoft.AspNetCore.Routing.RouteEndpoint>()
+            .Where(e => e.Metadata.GetMetadata<OpensWindow>() is not null)
+            .SelectMany(e => (e.Metadata.GetMetadata<Microsoft.AspNetCore.Routing.HttpMethodMetadata>()?.HttpMethods ?? ["ANY"]).Select(m => $"{m} {e.RoutePattern.RawText}"))
+            .ToList();
     public System.Collections.Concurrent.ConcurrentQueue<string> Log { get; } = new();
     public string DataFolder => _folder.Path;
 

@@ -1,6 +1,8 @@
 // The tablet's version keeps to wayPoint's own address: Edge walks every place of the page and writes down each request it
 // makes. All go to the program itself, the content policy refuses nothing the page needs, and texts from outside stay text.
-// A planted picture of another address fails the same look. It is Edge, not the tablet's browser.
+// A planted picture of another address fails the same look. Nothing on a place leads out of the frame: no link to another
+// address and no target, and each press that was a link asks first and leaves the frame where it is; the program of this
+// check opens no browser. It is Edge, not the tablet's browser.
 //
 //   npm run test:tablet-hosts                        every place
 //   npm run test:tablet-hosts -- --only stage,fly    these places (the names of scripts/views.mjs)
@@ -47,6 +49,32 @@ async function open() {
   await page.go(tablet);
   await page.until(drawn, 'the page');
 }
+/** What on the page could take the frame away. */
+const waysOut = () => page.evaluate(`[...document.querySelectorAll('a[href], area[href], form, [target]')]
+  .filter((e) => e.hasAttribute('target') || e.localName === 'form' || new URL(e.getAttribute('href'), location.href).origin !== location.origin)
+  .map((e) => 'leads out: ' + e.outerHTML.slice(0, 200))`);
+let pressed = 0, agreed = 0;
+const question = `document.querySelector('#pc-question')`;
+/** Presses everything that is a link in today's page: asked first each time. The first is agreed to, the others are not. */
+async function pressAll() {
+  const problems = [];
+  const names = await page.evaluate(`[...document.querySelectorAll('[data-pc]')].map((e) => e.dataset.pc)`);
+  for (const [i, name] of names.entries()) {
+    const there = await page.evaluate(`(() => { const e = document.querySelectorAll('[data-pc]')[${i}]; e?.click(); return !!e; })()`);
+    if (!there) { problems.push(`${name} is gone after a press`); break; }
+    pressed++;
+    await sleep(100);
+    if (!await page.evaluate(`${question}?.closest('[role="dialog"]').textContent.includes("This opens on your PC's screen. It can cover the sim.")`)) { problems.push(`${name} doesn't ask first`); continue; }
+    const yes = i === 0;
+    await page.evaluate(`[...${question}.closest('[role="dialog"]').querySelectorAll('button')].find((b) => b.textContent === ${JSON.stringify(yes ? 'Open on the PC' : 'Not now')}).click()`);
+    await sleep(yes ? 400 : 50);
+    if (yes && await page.evaluate(`document.querySelector('.wp-toast__title')?.textContent === "Opened on your PC's screen."`)) agreed++;
+    if (await page.evaluate(`!!${question}`)) problems.push(`${name}: the question stays`);
+    const at = await page.evaluate('location.href');
+    if (at !== tablet) problems.push(`${name}: the frame went to ${at.slice(0, 200)}`);
+  }
+  return problems;
+}
 /** One place, looked at. `check` gives problems of its own. */
 async function walk(name, reach, check = async () => []) {
   try {
@@ -54,7 +82,8 @@ async function walk(name, reach, check = async () => []) {
     await sleep(200);
     await reach(page);
     await sleep(300);
-    const problems = [...await check(), ...look()];
+    const problems = [...await check(), ...await waysOut(), ...await pressAll(), ...look()];
+    if (await page.evaluate('location.href') !== tablet) problems.push('the frame is elsewhere');
     say(!problems.length, name, problems);
   } catch (e) { say(false, name, [e.message, ...look()]); }
 }
@@ -97,6 +126,11 @@ try {
     return [window.ran ?? 0, p.firstChild.style.color];
   })()`);
   say(String(inline) === '0,' && look().length === 2, 'an inline script and an inline style are refused');
+  // A link as today's page has it is found.
+  await open();
+  await page.evaluate(`{ const a = document.createElement('a'); a.href = ${JSON.stringify(outside)}; a.target = '_blank'; document.body.append(a); }`);
+  say((await waysOut()).length === 1, 'a planted link to another address is found');
+  look();
   // The same without the policy: the look finds the request by itself.
   await page.send('Page.setBypassCSP', { enabled: true });
   await open();
@@ -148,7 +182,7 @@ try {
     const name = evil('event');
     await walk("outside: an event's name", events({ at: 'noAnswer', readAt: '2026-01-10T09:02:00Z', events: [{ ...invented, name }] }), asText([name]));
   }
-  say(sockets > 0 && drawnHere > 0, `${all} requests in all, ${sockets} live connections, ${drawnHere} pictures the page drew itself`);
+  say(sockets > 0 && drawnHere > 0, `${all} requests in all, ${sockets} live connections, ${drawnHere} pictures the page drew itself, ${pressed} links pressed, ${agreed} opened on the PC`);
 } finally {
   await stop();
   await program.stop();

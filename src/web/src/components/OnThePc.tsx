@@ -16,7 +16,7 @@ export function useOpenPage() {
 /** What is a link in today's page. */
 export function PcLink({ page, className = 'wp-button wp-button--ghost wp-button--sm tablet-link', children }: { page: PcPage; className?: string; children: ReactNode }) {
   const open = useOpenPage();
-  return <button type="button" className={className} onClick={() => void open(page)}>{children}</button>;
+  return <button type="button" className={className} data-pc={page[0]} onClick={() => void open(page)}>{children}</button>;
 }
 
 /** A dialog over everything, an open sheet or dialog too. The rest is inert while it is there, and gets the focus back. */
