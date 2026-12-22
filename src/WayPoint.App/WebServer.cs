@@ -662,6 +662,12 @@ public static class WebServer
             return Told(result);
         }
 
+        // For the settings that can take back a press in Pegasus: answered once it is ended.
+        async Task<IResult> Applied(SetupResult result)
+        {
+            if (result == SetupResult.Ok) await worker.SettingAppliedAsync();
+            return Told(result);
+        }
         IResult Told(SetupResult result) => result switch
         {
             SetupResult.Ok => new SetupAnswer(setup, apps),
@@ -689,7 +695,7 @@ public static class WebServer
                 ? Told(await setup.ScenariosAsync(picked, body.Version)) : Told(SetupResult.UnknownScenario));
         app.MapPost("/api/setup/tools", async (HttpRequest request) =>
             await Body<ToolsBody>(request) is { Ticked: { } ticked } body
-                ? Told(await setup.ToolsAsync(ticked, body.Version)) : Told(SetupResult.UnknownTool));
+                ? await Applied(await setup.ToolsAsync(ticked, body.Version)) : Told(SetupResult.UnknownTool));
         app.MapPost("/api/setup/simbrief", async (HttpRequest request) =>
         {
             var body = await Body<SimBriefBody>(request);
@@ -756,10 +762,10 @@ public static class WebServer
                 ? Told(await setup.ClosingToolAsync(body.Id!, close, body.Version)) : BadRequest());
         app.MapPost("/api/setup/pegasus", async (HttpRequest request) =>
             await Body<PegasusBody>(request) is { On: { } on } body
-                ? Told(await setup.PegasusAsync(on, body.Version)) : BadRequest());
+                ? await Applied(await setup.PegasusAsync(on, body.Version)) : BadRequest());
         app.MapPost("/api/setup/pegasus/submit", async (HttpRequest request) =>
             await Body<PegasusBody>(request) is { On: { } on } body
-                ? Told(await setup.PegasusSubmitAsync(on, body.Version)) : BadRequest());
+                ? await Applied(await setup.PegasusSubmitAsync(on, body.Version)) : BadRequest());
         app.MapPost("/api/setup/starting", async (HttpRequest request) =>
             await Body<StartingBody>(request) is { On: { } on } body
                 ? Told(await setup.StartingAsync(on, body.Version)) : BadRequest());
