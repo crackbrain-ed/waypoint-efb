@@ -44,7 +44,7 @@ public sealed class SignInStepsTests
     {
         var look = new FilingLook(true, false, true, 1, 0, 0, 0, ImmutableDictionary<string, string?>.Empty);
         Assert.Equal(SessionState.SignedOut, FilingSteps.Session(look, Flightplan, Flightplan));
-        Assert.Equal(SessionState.SignedOut, PlanSteps.Session(new PageLook(true, false, 0, 1, new Dictionary<string, string?>(), Robot: true),
+        Assert.Equal(SessionState.SignedOut, PlanPageScript.Session(new PageLook(true, false, 0, 1, new Dictionary<string, string?>(), Robot: true),
             SimBriefAddress.Planning, SimBriefAddress.Planning));
     }
 

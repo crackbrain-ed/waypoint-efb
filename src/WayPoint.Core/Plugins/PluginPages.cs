@@ -78,6 +78,17 @@ public sealed class PluginPages(IPageWindowHost? host, Func<PluginRegistry> plug
             new(name, Titled(manifest.SignIn!.Title), place.Rules, place.Start, events, script, eventsScript, At(declared.Choice), At(declared.Booking)));
     }
 
+    /// <summary>
+    /// The window for the page a plan is made on; null for an address that is not the planner's own, and without its script. Nothing
+    /// is asked of the plugin.
+    /// </summary>
+    public Plans.PlanPlace? Planning(Plans.PlanMaking on, Uri address)
+    {
+        if (plugins().Find(on.Plugin) is not { Manifest: { Planning: { Script: { } name, MadePath: { } made } } manifest } plugin
+            || Place(plugin, address) is not { } place || ScriptOf(plugin, name) is not { } script) return null;
+        return new(Titled(plugin.Name), place.Start, place.Rules, script, made, manifest.SignIn?.Hosts ?? []);
+    }
+
     private static string Titled(string words) => words + " · wayPoint";
 
     /// <summary>Where a window of the plugin's starts and all it may show; null for an address that is not its own.</summary>

@@ -220,6 +220,17 @@ public static partial class ManifestCheck
         && (s.Host is null ? manifest.Sites.Any(x => x.Use == SiteUse.PilotsPages) : manifest.Sites.Any(x => x.Use == SiteUse.Pages && x.Hosts.Contains(s.Host)))
         && s.Hosts is { Count: <= MostHosts } hosts && hosts.All(h => IsClaim(new(ClaimKind.Host, h)));
 
+    /// <summary>On a page of the plugin's own, and each value of the flight in one field at most.</summary>
+    private static bool IsPlanning(PluginPlanning p, PluginManifest manifest) => manifest.Capabilities.Contains(Capability.MakePlan)
+        && p.Host is not null && manifest.Sites.Any(s => s.Use == SiteUse.Pages && s.Hosts.Contains(p.Host))
+        && p.Path is { Length: <= LongestPath } && PathShape().IsMatch(p.Path)
+        && p.Fields is { } fields && fields.All(f => f is { Name: { } name } && KeyShape().IsMatch(name) && Enum.IsDefined(f.Holds))
+        && !Twice(fields.Select(f => f.Name)) && fields.Select(f => f.Holds).ToHashSet() is var held && held.Count == fields.Count
+        && held.Contains(PlanningValue.From) && held.Contains(PlanningValue.To) && held.Contains(PlanningValue.DepartsHour) == held.Contains(PlanningValue.DepartsMinute)
+        && (p.Script is null) == (p.Button is null) && (p.Script is null) == (p.MadePath is null)
+        && (p.Script is null || (manifest.Capabilities.Contains(Capability.PageWindow) && IsScript(p.Script) && IsLine(p.Button, LongestLabel)
+            && p.MadePath is { Length: <= LongestPath } made && PathShape().IsMatch(made) && !p.Path.StartsWith(made, StringComparison.Ordinal)));
+
     /// <summary>On a page of the plugin's own; its link has a value for the plan.</summary>
     private static bool IsFiling(PluginFiling f, PluginManifest manifest) => manifest.Kind == PluginKind.Network && manifest.Capabilities.Contains(Capability.File)
         && f.Host is not null && manifest.Sites.Any(s => s.Use == SiteUse.Pages && s.Hosts.Contains(f.Host))
@@ -294,6 +305,7 @@ public static partial class ManifestCheck
         if (manifest.Sites is not { Count: <= MostSites } sites || !sites.All(s => IsSite(s, manifest))) return "it declares an outside site that is not valid";
         if (SitesTwice(sites)) return "it declares an outside site twice";
         if (manifest.SignIn is { } signIn && !IsSignIn(signIn, manifest)) return "it declares a sign-in that is not valid";
+        if (manifest.Planning is { } planning && !IsPlanning(planning, manifest)) return "it declares a planning page that is not valid";
         if (manifest.Filing is { } filing && !IsFiling(filing, manifest)) return "it declares a filing page that is not valid";
         if (manifest.Airline is { } airline && !IsAirline(airline, manifest)) return "it declares an airline's pages that are not valid";
         if (manifest.Routes is not { Count: <= MostRoutes } routes || !routes.All(IsRoute)) return "it declares a route that is not valid";

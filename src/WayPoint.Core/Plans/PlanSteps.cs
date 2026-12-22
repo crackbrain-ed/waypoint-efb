@@ -1,5 +1,3 @@
-using WayPoint.Core.Pages;
-
 namespace WayPoint.Core.Plans;
 
 public sealed record PlanStepLimits
@@ -24,7 +22,7 @@ public abstract record PlanNext
     public sealed record Finished : PlanNext;
 }
 
-/// <summary>SimBrief's steps in the window. Pure: it has no clock and no IO; each look comes with the time.</summary>
+/// <summary>The planner's steps in the window. Pure: it has no clock and no IO; each look comes with the time.</summary>
 public sealed class PlanSteps
 {
     private static readonly PlanNext Wait = new PlanNext.Nothing();
@@ -32,6 +30,8 @@ public sealed class PlanSteps
     private readonly Uri _start;
     private readonly IReadOnlyList<PlanField> _fields;
     private readonly PlanStepLimits _limits;
+    private readonly string _made;
+    private readonly IReadOnlyList<string> _signInHosts;
     /// <summary>wayPoint presses; without it the pilot does, and may change any field first.</summary>
     private readonly bool _presses;
     private bool _pressed;
@@ -48,8 +48,11 @@ public sealed class PlanSteps
     /// <summary>The trouble said there.</summary>
     private MakingStep? _heldStep;
 
-    public PlanSteps(Uri start, IReadOnlyList<PlanField> fields, bool pressed, PlanStepLimits? limits = null, bool presses = true)
+    /// <param name="made">How the path begins on which the site shows the plan that was made.</param>
+    /// <param name="signInHosts">Where the site's sign-in leads.</param>
+    public PlanSteps(Uri start, IReadOnlyList<PlanField> fields, bool pressed, string made, IReadOnlyList<string> signInHosts, PlanStepLimits? limits = null, bool presses = true)
     {
+        (_made, _signInHosts) = (made, signInHosts);
         (_start, _fields, _pressed, _limits, _presses) = (start, fields, pressed, limits ?? new PlanStepLimits(), presses);
         Step = new(GoingOn);
     }
@@ -88,11 +91,11 @@ public sealed class PlanSteps
 
         var here = SameOrigin(address);
         var planning = here && address.AbsolutePath == _start.AbsolutePath;
-        var briefing = here && address.AbsolutePath.StartsWith(SimBriefAddress.BriefingPath, StringComparison.Ordinal);
+        var briefing = here && address.AbsolutePath.StartsWith(_made, StringComparison.Ordinal);
         if (briefing && _planningSeen) return new PlanNext.Finished();
         _planningSeen |= planning;
 
-        if (look.SignIn || address.Host == SimBriefAddress.SignInHost)
+        if (look.SignIn || _signInHosts.Contains(address.Host))
         {
             _signedOut = true;
             (_same, _lostSince, _pressedAt) = (null, null, null);
@@ -198,15 +201,6 @@ public sealed class PlanSteps
         return Wait;
     }
 
-    /// <summary>What a look says about the pilot's session; null when it says nothing.</summary>
-    public static SessionState? Session(PageLook look, Uri address, Uri start)
-    {
-        if (!look.Ready) return null;
-        if (look.SignIn || look.Robot || address.Host == SimBriefAddress.SignInHost) return SessionState.SignedOut;
-        return Same(address, start) && address.AbsolutePath == start.AbsolutePath && look.Buttons == 1
-            ? SessionState.SignedIn : null;
-    }
-
     /// <summary>What the pilot had to do is done. A refused press says nothing: what was said then stands.</summary>
     private void SayGoingOn()
     {
@@ -224,8 +218,5 @@ public sealed class PlanSteps
         if (Step.At != at) Step = new(at);
     }
 
-    private bool SameOrigin(Uri address) => Same(address, _start);
-
-    private static bool Same(Uri address, Uri start) =>
-        address.Scheme == start.Scheme && address.Host == start.Host && address.Port == start.Port;
+    private bool SameOrigin(Uri address) => address.Scheme == _start.Scheme && address.Host == _start.Host && address.Port == _start.Port;
 }

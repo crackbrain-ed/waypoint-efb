@@ -30,7 +30,7 @@ public sealed partial class VatsimPlugin : IFilingPage, IFilesPlans
         return new(ready, signIn, robot, origin, errors, buttons, usable, fields.ToImmutable());
     }
 
-    public async Task<Answer<ActState>> FileAsync(FilingHandOver plan, IFilingForm form, CancellationToken ct)
+    public async Task<Answer<ActState>> FileAsync(FilingHandOver plan, IOpenForm form, CancellationToken ct)
     {
         var said = await form.PressAsync(ct);
         return said.Is(out var json) && PageJson.Read(json, r => r.Bool("pressed") == true ? "pressed" : null) is not null

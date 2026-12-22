@@ -84,7 +84,7 @@ public sealed class NetworkFiling
     /// <summary>The one press, by the plugin of this network and no other. It is never tried again.</summary>
     /// <param name="allowed">Whether the pilot's switch is on now.</param>
     /// <param name="shown">Every value the form showed, each found to agree with the plan.</param>
-    public Task<Answer<ActState>> FileAsync(Func<bool> allowed, IReadOnlyDictionary<string, string> shown, IFilingForm form, CancellationToken ct)
+    public Task<Answer<ActState>> FileAsync(Func<bool> allowed, IReadOnlyDictionary<string, string> shown, IOpenForm form, CancellationToken ct)
     {
         string? More(string field) => shown.GetValueOrDefault(field);
         var plan = new FilingHandOver(shown["callsign"], shown["type"], shown["departure"], shown["destination"], shown["alternate"], shown["level"],

@@ -258,7 +258,7 @@ public sealed class FilingWindow(IPageWindowHost host, TimeProvider clock, Func<
     private enum Went { Nowhere, TakenBack, ToThePage }
 
     /// <summary>The form for one press. It is taken back, or it goes to the page: both are decided under the window's gate.</summary>
-    private sealed class Form(FilingWindow of, Running running, IPageWindow window, FilingNext.Press press) : IFilingForm
+    private sealed class Form(FilingWindow of, Running running, IPageWindow window, FilingNext.Press press) : IOpenForm
     {
         private readonly long _yes = of.Clock.GetTimestamp();
         private bool _went, _over;

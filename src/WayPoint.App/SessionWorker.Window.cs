@@ -1,5 +1,6 @@
 using WayPoint.Core.Plans;
 using WayPoint.Core.Session;
+using WayPoint.Core.Setup;
 
 namespace WayPoint.App;
 
@@ -8,6 +9,10 @@ public sealed partial class SessionWorker
 {
     /// <summary>The flight whose plan the window is making. Used on the session's channel only.</summary>
     private string? _job;
+    /// <summary>What that window tells its flight, with the values its form was filled in with.</summary>
+    private Told? _told;
+    /// <summary>How often a job was stopped here: what a stopped one still says of its steps is dropped.</summary>
+    private int _planStops;
     /// <summary>A page was seen in one of the windows, and the read it asks for has not answered yet.</summary>
     private FollowUp? _followUp;
 
@@ -19,13 +24,14 @@ public sealed partial class SessionWorker
     }
 
     /// <summary>On the session's channel. False when the window is not to be used for this flight.</summary>
-    private bool MakePlan(FlightSession session, string id)
+    /// <param name="asked">The pilot pressed for the page. Only then does it open once more after wayPoint's press.</param>
+    private bool MakePlan(FlightSession session, string id, bool asked)
     {
-        var told = new Told(this, id);
+        var told = new Told(this, id) { Asked = asked, Pilot = _plans?.Setup.Settings.SimBrief };
         if (session.PlanJobFor(id, told) is not { } job) return false;
-        told.Address = job.Address;
-        _job = id;
-        // An open window keeps what it said: Open SimBrief only brings it to the front.
+        told.Job = job;
+        (_job, _told) = (id, told);
+        // An open window keeps what it said: another press only brings it to the front.
         if (!session.WindowUp(id)) session.Making(id, new(job.Pressed ? MakingAt.Pressed : job.Presses ? MakingAt.Working : MakingAt.Yours));
         // One window per site: the check's or the sign-in's goes, and the step looks itself.
         _plans?.Sessions?.Stop(SignInSites.Plan);
@@ -57,15 +63,38 @@ public sealed partial class SessionWorker
         {
             if (_job is { } job && !_session.WindowWanted(job))
             {
-                _job = null;
+                if (_session.HandOver.TakeBack()) _session.PressGivenBack(job);
                 _session.DropMaking();
-                _session.HandOver.Stop();
+                EndPlan();
             }
             // Generate is the pilot's again: the window stays for them, and a press allowed just before is not made.
             else if (_job is { } mine && _plans?.Setup.Settings.MakePlan == false && _session.HandOver.TakeBack())
+            {
+                _session.PressGivenBack(mine);
                 _session.Making(mine, new(MakingAt.Yours));
+            }
+            // Allowed and not made yet, and the form is not this flight's any more. A yes still to be asked for is judged when it is.
+            else if (_job is { } its && _told is { } told && _session.PlanPressed(its) && !told.Still(_session) && _session.HandOver.TakeBack())
+            {
+                _session.PressGivenBack(its);
+                PlanChanged(_session, its);
+            }
         }
         finally { BookingJobs(); }
+    }
+
+    private void EndPlan()
+    {
+        (_job, _told) = (null, null);
+        _planStops++;
+        _session.HandOver.Stop();
+    }
+
+    /// <summary>The form was filled in for another flight than this one is now: its window goes, and a new one opens on the pilot's press.</summary>
+    private void PlanChanged(FlightSession session, string id)
+    {
+        EndPlan();
+        session.Making(id, new(MakingAt.Changed));
     }
 
     /// <summary>After each work item: jobs no longer wanted end, and the briefing's read is kept wanted.</summary>
@@ -96,15 +125,41 @@ public sealed partial class SessionWorker
     private sealed class Told(SessionWorker worker, string id) : IPlanJobTold
     {
         /// <summary>Set before the job is handed over.</summary>
-        public Uri? Address;
+        public PlanJob? Job;
+        public bool Asked { get; init; }
+        /// <summary>Whom the planner knew the pilot by when the form was filled in.</summary>
+        public PlannerId? Pilot { get; init; }
+        private readonly int _stops = worker._planStops;
 
-        public void Step(MakingStep step) => worker.Post(s => s.Making(id, step));
+        private bool Stopped => _stops != worker._planStops;
+
+        public void Step(MakingStep step) => worker.Post(s =>
+        {
+            if (!Stopped) s.Making(id, step);
+        });
+
+        /// <summary>On the session's channel.</summary>
+        public bool Still(FlightSession session) => Job is { } job && worker._plans?.Setup.Settings.SimBrief == Pilot && session.StillPlans(job);
+
+        public bool SwitchedOn => worker._plans?.Setup.Settings.MakePlan == true;
 
         public async Task<bool> MayPressAsync()
         {
-            try { return await worker.Command((s, now) => s.MayPress(id, now)); }
+            try
+            {
+                return await worker.Command((s, now) =>
+                {
+                    if (Stopped) return false;
+                    if (!s.WindowWanted(id) || Still(s)) return s.MayPress(id, now);
+                    worker.PlanChanged(s, id);
+                    return false;
+                });
+            }
             catch (OperationCanceledException) { return false; }
         }
+
+        // Also of a job that was stopped: its yes was the flight's only one.
+        public void NotPressed() => worker.Post(s => s.PressGivenBack(id));
 
         public void BriefingSeen() => worker.Post(s =>
         {
@@ -113,11 +168,15 @@ public sealed partial class SessionWorker
             if (s.FlightId == id) worker._followUp = new(id, ReadReason.BriefingSeen);
         });
 
-        public void NoWindow() => worker.Post(s =>
+        public void NoWindow() => InBrowser(MakingAt.NoRuntime);
+        public void NoPage() => InBrowser(MakingAt.InBrowser);
+
+        private void InBrowser(MakingAt why) => worker.Post(s =>
         {
-            if (!s.WindowWanted(id) || Address is null) return;
-            worker._plans?.Opener.Open(Address);
-            s.Making(id, new(MakingAt.NoRuntime));
+            if (Stopped || !s.WindowWanted(id) || Job is not { } job) return;
+            // After wayPoint's press a plan may be there: the filled page is not put before the pilot again by itself.
+            if (Asked || !s.PressMade(id)) worker._plans?.Opener.Open(job.Address);
+            s.Making(id, new(why));
         });
 
         public void UseBrowser() => _ = Task.Run(async () =>

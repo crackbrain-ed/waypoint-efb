@@ -32,12 +32,12 @@ public sealed class SimBriefTests
     [Fact]
     public void Prefill_carries_every_known_value_in_order() =>
         Assert.Equal("https://dispatch.simbrief.com/options/custom?orig=XEXA&dest=XEXB&type=XTWN&reg=X-EXMP&airline=XMP&fltnum=123&callsign=XMP123&deph=10&depm=03&static_id=wp-1",
-            SimBriefAddress.Prefill(Full(off: DateTimeOffset.Parse("2026-01-10T10:03:00Z")), "wp-1").AbsoluteUri);
+            SimBriefPlugged.Prefill(Full(off: DateTimeOffset.Parse("2026-01-10T10:03:00Z")), "wp-1").AbsoluteUri);
 
     [Fact]
     public void A_slot_that_cant_be_told_adds_no_parameter()
     {
-        var address = SimBriefAddress.Prefill(FlightValues.Resolve(new(Tools.SimBriefOffline, "XEXA", "XEXB", T0), new(null, null, "", "Example Airways", "12A"), null), "wp-1");
+        var address = SimBriefPlugged.Prefill(FlightValues.Resolve(new(Tools.SimBriefOffline, "XEXA", "XEXB", T0), new(null, null, "", "Example Airways", "12A"), null), "wp-1");
         Assert.Equal("https://dispatch.simbrief.com/options/custom?orig=XEXA&dest=XEXB&static_id=wp-1", address.AbsoluteUri);
         Assert.DoesNotContain("units", address.Query);
     }
@@ -45,16 +45,16 @@ public sealed class SimBriefTests
     [Fact]
     public void Hour_and_minute_come_together_or_not_at_all()
     {
-        Assert.DoesNotContain("dep", SimBriefAddress.Prefill(Full(), "x").Query.Replace("dest", ""));
-        Assert.DoesNotContain("units", SimBriefAddress.Prefill(Full(), "x").Query);
-        var query = SimBriefAddress.Prefill(Full(off: DateTimeOffset.Parse("2026-01-10T07:05:00Z")), "x").Query;
+        Assert.DoesNotContain("dep", SimBriefPlugged.Prefill(Full(), "x").Query.Replace("dest", ""));
+        Assert.DoesNotContain("units", SimBriefPlugged.Prefill(Full(), "x").Query);
+        var query = SimBriefPlugged.Prefill(Full(off: DateTimeOffset.Parse("2026-01-10T07:05:00Z")), "x").Query;
         Assert.Contains("deph=07&depm=05", query);
     }
 
     [Fact]
     public void Values_are_escaped()
     {
-        var address = SimBriefAddress.Prefill(Full(reg: "A B&C+é"), "wp-1");
+        var address = SimBriefPlugged.Prefill(Full(reg: "A B&C+é"), "wp-1");
         Assert.Contains("reg=A%20B%26C%2B%C3%A9", address.AbsoluteUri);
     }
 
@@ -248,10 +248,10 @@ public sealed class SimBriefTests
         static FlightValue V(string v) => FlightValue.Of(v, ValueSource.Pilot);
         var none = FlightValue.None(FlightValues.NotTyped);
         var values = new FlightValues(V("XEXA"), V("XEXB"), V("XTWN"), V("X-EXMP"), none, none, V("XMP 12&A"), none, none);
-        var page = SimBriefAddress.Prefill(values, SimBriefAddress.StaticId("ab-cd-ef"));
+        var page = SimBriefPlugged.Prefill(values, PlanTag.Of("ab-cd-ef"));
         Assert.Equal("https://dispatch.simbrief.com/options/custom?orig=XEXA&dest=XEXB&type=XTWN&reg=X-EXMP&callsign=XMP%2012%26A&static_id=wp_abcdef",
             page.AbsoluteUri);
-        Assert.Matches("^[A-Za-z0-9_]+$", SimBriefAddress.StaticId("0e8a8522-d191-4760-9d0a-123456789abc"));
+        Assert.Matches("^[A-Za-z0-9_]+$", PlanTag.Of("0e8a8522-d191-4760-9d0a-123456789abc"));
     }
 
     [Fact]
