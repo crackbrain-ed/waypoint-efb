@@ -120,7 +120,7 @@ public sealed class FramingBrowserTests
     private static string Frame(Uri address) =>
         $"(() => {{ const f = document.createElement('iframe'); f.onload = () => window.loaded = true; f.src = '{address}'; document.body.append(f); }})()";
 
-    [Theory]
+    [RuntimeTheory]
     [InlineData("")]
     [InlineData("tablet/")]
     public async Task A_page_of_another_origin_shows_nothing_of_wayPoint_and_wayPoint_itself_can(string path)
@@ -146,7 +146,7 @@ public sealed class FramingBrowserTests
         await HeadlessEdge.Until(async () => await edge.Framed(address) is { Length: > 0 }, "wayPoint in its own frame");
     }
 
-    [Fact]
+    [RuntimeFact]
     public async Task The_PCs_page_and_the_phones_page_still_open_and_draw()
     {
         await using var host = await Started(Pin);
