@@ -141,6 +141,28 @@ public sealed class ExampleNetTests
         Assert.All(outside.Asked, a => Assert.StartsWith($"https://{ExampleNet.Host}/", a));
     }
 
+    /// <summary>K19.6, X33: it takes no plan. The switch is on and the plan has VATSIM's link, and still nothing is filed or opened: the pilot is asked.</summary>
+    [Fact]
+    public async Task A_flight_on_a_network_that_takes_no_plan_shows_the_ask_and_files_nothing()
+    {
+        Func<IPlugin>[] all = [() => new ExampleNet("vatsim", new VatsimPlugin().Manifest.Routes), .. WayPoint.Plugins.BuiltIn.All.Where(p => p().Manifest.Id != "vatsim")];
+        var plugins = Both(new Outside(new ManualClock()), null, all);
+        await using var run = await FilingWindowHostTests.Run.Start(plugins: plugins, member: Mine);
+        await run.Planned();
+        await run.Feed();
+        await run.Feed();
+        await run.Quiet();
+        var ask = await run.Ask(a => a.GetProperty("state").GetString() == "current");
+        Assert.Equal("File your plan on Example Net yourself.", ask.GetProperty("line").GetString());
+        Assert.False(ask.TryGetProperty("window", out _), ask.GetRawText());
+        Assert.False(ask.TryGetProperty("canOpen", out var can) && can.GetBoolean(), ask.GetRawText());
+        Assert.Empty(run.Pages.Windows);
+        var pressed = await run.Host.Post($"/api/flights/{run.Id}/filing/open", new { });
+        Assert.Contains("no-filing-link", pressed.Body.GetRawText());
+        Assert.Empty(run.Pages.Windows);
+        Assert.Equal(0, run.Clicks);
+    }
+
     [Fact]
     public async Task The_events_and_the_round_share_one_reading_and_a_kept_one_is_as_old_as_when_it_came_in()
     {
