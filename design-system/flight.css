@@ -164,6 +164,12 @@ button.ol-chip:hover { background: var(--color-surface-raised); }
 .ol-wx__foot { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); margin: var(--space-1) 0 calc(var(--space-1) * -1); }
 .ol-wx__differs { display: inline-flex; align-items: center; gap: var(--space-1); color: var(--color-text-muted); font-size: var(--type-caption-size); line-height: var(--type-caption-leading); }
 .ol-wx__differs .wp-icon { width: var(--icon-size-xs); height: var(--icon-size-xs); }
+/* the part being flown (1.0.12): the sim's readings, the plan's winds, then the warnings on the way */
+.ol-stack { display: flex; flex-direction: column; gap: var(--space-3); min-width: 0; }
+.ol-rows > li:is([data-state="stale"], [data-state="unknown"]) > b { color: var(--color-text-faint); }
+.ol-wx__warned { margin-top: var(--space-1); padding-top: var(--space-2); border-top: var(--border-width) solid var(--color-border-subtle); }
+.ol-wx__warned b { font-weight: var(--weight-semibold); }
+.ol-wx__warned li[data-warn] :is(.wp-icon, b) { color: var(--color-status-mismatch-fg); }
 .ol-wx__none { display: flex; align-items: center; gap: var(--space-2); margin: 0; font-size: var(--type-body-size); line-height: var(--type-body-leading); font-weight: var(--weight-medium); }
 
 /* ---------- tablet: the gates become one row over the open leg ---------- */
