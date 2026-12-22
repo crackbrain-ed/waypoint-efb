@@ -13,7 +13,9 @@ using WayPoint.Core.Closing;
 using WayPoint.Core.Lock;
 using WayPoint.Core.Network;
 using WayPoint.Core.Outside;
-using WayPoint.Core.Pegasus;
+using WayPoint.Core.Tracking;
+using WayPoint.Plugins.Pegasus;
+using WayPoint.Core.Plugins.Contracts;
 using WayPoint.Core.Plans;
 using WayPoint.Core.Plugins;
 using WayPoint.Core.RealWorld;
@@ -102,7 +104,7 @@ internal sealed class PinnedRun : IAsyncDisposable
         // Pegasus is read where it is pressed: the same script.
         var plugins = Support.BuiltIns(services.Loopback, PluginOutside.Through(http, calls.Sites, version), _ => hands?.Pegasus ?? services.Tracking!.Log);
         var session = new FlightSession(new FlightRecorder(_store, Note), new StageRules(), new SessionRules(), _source.Kind, () => setup.Settings, Note,
-            new ReportKeeperFile(DataFolder, Note), Clock, plugins) { Directory = airports, AircraftProfiles = plugins.Profiles };
+            ReportKeeperFile.For(plugins, DataFolder, Note), Clock, plugins) { Directory = airports, AircraftProfiles = plugins.Profiles };
         Programs.Apps = Pc;
         var apps = new AppsService(new(Pc, Pc, Pc, Programs, Programs, Pc, Programs, Clock), setup, services.Detector, Note);
         hands?.TakeOver(Clock, fixture, calls, services.Sessions, Note);
@@ -115,7 +117,7 @@ internal sealed class PinnedRun : IAsyncDisposable
             Events = services.AirlineEvents, Filing = hands?.Filing ?? services.Filing, Client = new(hands?.VPilot ?? services.Client, Clock), Clock = Clock, BookedWait = TimeSpan.Zero,
             Closing = new(Programs, Programs, services.Detector.Executable, plugins.Filling<WayPoint.Core.Plugins.Contracts.IClosingGuard>(), Clock),
             Starting = new(Programs, Programs, Clock),
-            Handling = hands is null ? null : new(hands.Pegasus, services.Detector.Executable, PegasusNames.Shipped, Clock),
+            Handling = hands is null ? null : new(hands.Pegasus, Clock),
             Apps = apps, Front = services.Front,
         });
 
@@ -277,7 +279,7 @@ internal sealed class PinnedRun : IAsyncDisposable
     /// <summary>What wayPoint does itself, one look each: at Pegasus's window and at the filing page. vPilot does what it was asked before the next second.</summary>
     private async Task Hands()
     {
-        using (OnTurn.Open()) await _worker.PollPegasusAsync();
+        using (OnTurn.Open()) await _worker.PollTrackerAsync();
         await _hands!.LookAsync();
         // A command waits in the link; the plugin's answer comes here, not after a second of the PC's own clock.
         foreach (var command in _hands.VPilot.Sent.Skip(_commands).ToList())

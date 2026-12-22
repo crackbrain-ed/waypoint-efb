@@ -11,7 +11,6 @@ Cancelling
 Community
 Complete
 Connecting
-Continue
 Crashed
 Create
 Cruising
@@ -275,6 +274,7 @@ connected
 connection
 connections
 connects
+continue
 control
 controllers
 coords
@@ -355,6 +355,7 @@ else
 elsewhere
 email
 empty
+enabled
 end
 ended
 endurance
@@ -431,7 +432,6 @@ for
 forecast
 forgotten
 form
-forward
 found
 free
 freezing
@@ -923,7 +923,6 @@ sim
 sim's
 simbrief
 since
-single
 sink
 sinking
 site

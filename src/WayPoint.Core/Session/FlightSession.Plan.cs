@@ -42,7 +42,7 @@ public sealed partial class FlightSession
             (p.Booking, p.BooksInWindow) = (BookingStepOf(p.FlightId), Settings.BookForMe && ValuesToBook() is not null);
             (p.BookPressed, p.BookedAlready) = (booking?.PressedAt is not null, booking?.Number is not null);
             p.PressedBefore = booking is { Again: true } or { PressedAt: not null, RetryAt: not null };
-            p.Handling = PegasusSaid(p.FlightId);
+            p.Handling = TrackerSaid(p.FlightId);
             p.Client = ClientSaid(p.FlightId);
             (p.Filing, p.FilingPressed) = (FilingStepOf(p.FlightId, p), FilingPressedNow);
             return p;
@@ -296,7 +296,7 @@ public sealed partial class FlightSession
         if (_flight.Status != FlightStatus.Open && !onStand) return CommandResult.AskClosed;
         var (result, effects) = answer(plan);
         // A first Done that leaves the start ask open ends no step.
-        if (result == CommandResult.Ok && AskIds.Pegasus(ask) && plan.StateOf(ask) != "open") PegasusAskAnswered(id, ask);
+        if (result == CommandResult.Ok && AskIds.Tracker(ask) && plan.StateOf(ask) != "open") TrackerAskAnswered(id, ask);
         Apply(effects, now);
         return result;
     }

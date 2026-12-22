@@ -1,5 +1,5 @@
 using System.Text.Json;
-using WayPoint.Core.Pegasus;
+using WayPoint.Core.Tracking;
 using WayPoint.Core.Plans;
 using WayPoint.Core.Session;
 using WayPoint.Core.Setup;
@@ -67,16 +67,16 @@ public static class ReportFacts
         return facts;
     }
 
-    /// <summary>The last shape of Pegasus's window that the log holds, only as wayPoint wrote it: states and counts.</summary>
+    /// <summary>The last shape of the tracker's window that the log holds, only as wayPoint wrote it: states and counts.</summary>
     private static string? PegasusShape(IReadOnlyList<LogEntry> entries)
     {
         foreach (var entry in entries.Reverse())
             foreach (var line in entry.Lines.Reverse())
             {
-                var at = line.IndexOf(PegasusShapes.LookLine, StringComparison.Ordinal);
+                var at = line.IndexOf(LookWords.Mark, StringComparison.Ordinal);
                 if (at < 0) continue;
-                var shape = line[(at + PegasusShapes.LookLine.Length)..].Trim();
-                return PegasusShapes.IsDescription(shape) ? shape : null;
+                var shape = line[(at + LookWords.Mark.Length)..].Trim();
+                return LookWords.Are(shape) ? shape : null;
             }
         return null;
     }

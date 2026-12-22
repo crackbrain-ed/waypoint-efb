@@ -7,7 +7,6 @@ using WayPoint.Core.Closing;
 using WayPoint.Core.Lock;
 using WayPoint.Core.Network;
 using WayPoint.Core.Pages;
-using WayPoint.Core.Pegasus;
 using WayPoint.Core.Plans;
 using WayPoint.Core.Plugins;
 using WayPoint.Core.Plugins.Contracts;
@@ -28,7 +27,7 @@ public sealed record Services(
     IInstalledAircraft Installed, FlightTracking? Tracking, AircraftMemoryFile Aircraft,
     IProgramWatch ClosingWatch, IToolCloser Closer,
     IPageWindowHost Pages, IPlanHandOver HandOver, IBookingHandOver? Booking, IProgramWatch StartingWatch, IToolStarter Starter,
-    IPegasusWindow PegasusWindow, PegasusNames PegasusNames, SiteSessions Sessions)
+    ITrackerWindow TrackerWindow, SiteSessions Sessions)
 {
     /// <summary>Told of each accepted Start; only the fixture source's script cares.</summary>
     public Action<DateTimeOffset>? NetworkStarted { get; init; }
@@ -39,10 +38,11 @@ public sealed record Services(
 
     /// <summary>The host service of this type for this plugin alone; null for one wayPoint does not have yet.</summary>
     public static Func<PluginManifest, Type, IHostService?> HostParts(ILoopback loopback, PluginPc pc, PluginOutside outside, PluginPages pages,
-        ClientPipe? pipe = null) =>
+        ClientPipe? pipe = null, OwnWindows? windows = null) =>
         (plugin, service) => service == typeof(ILoopbackReader) ? loopback.For(plugin)
             : service == typeof(IOutsideClient) ? outside.For(plugin)
-            : service == typeof(IOwnPages) ? pages.For(plugin) : service == typeof(ICompanionPipe) ? pipe?.For(plugin) : pc.For(plugin, service);
+            : service == typeof(IOwnPages) ? pages.For(plugin) : service == typeof(ICompanionPipe) ? pipe?.For(plugin)
+            : pc.For(plugin, service) ?? windows?.For(plugin, service);
 
     /// <summary>The windows of the plugins. The worker gives them the airline's address of the settings it holds.</summary>
     public required PluginPages OwnPages { get; init; }
@@ -151,9 +151,8 @@ public sealed record Services(
             TimeSpan Elapsed() => sim.Clock.GetUtcNow() - fixture!.StartUtc;
             // The handled flight needs room for two countdowns before MSFS goes.
             var closing = new ClosingScript(Path.Combine(folder, "closing", (o.Pegasus == "handled" ? "handled" : "example") + ".jsonl"), Elapsed);
-            var names = PegasusNames.Shipped;
             var pegasus = Path.Combine(folder, "pegasus", o.Pegasus + ".jsonl");
-            var script = new PegasusScript(pegasus, Elapsed, names);
+            var script = new ScriptedTracker(pegasus, Elapsed);
             IProgramLog trackerLog = o.Pegasus == "example" ? new FixtureProgramLog(pegasus, Elapsed) : script;
             var began = TimeProvider.System.GetTimestamp();
             var starting = new StartingScript(Path.Combine(folder, "starting", o.Starting + ".jsonl"),
@@ -244,7 +243,7 @@ public sealed record Services(
                 new FixtureAircraft(Path.Combine(folder, "packages")),
                 TrackingOf(plugins, inventedPc), memory,
                 tools, new ScriptedToolCloser(closing),
-                host, window, booking, tools, new ScriptedToolStarter(starting, closing, listed), script, names, sessions)
+                host, window, booking, tools, new ScriptedToolStarter(starting, closing, listed), script, sessions)
             {
                 Profiles = new(new FixtureProfileSource(Path.Combine(folder, "simbrief", "airframes.json")), o.DataFolder, TimeProvider.System, log),
                 Airframes = airframes, AirlineAirport = new(o.DataFolder, log), JumpseatPress = new(o.DataFolder, log),
@@ -270,14 +269,18 @@ public sealed record Services(
         // Every page opened by wayPoint takes its turn here; only the gated host is handed to the windows.
         var gated = new OutsidePages(real, calls, TimeProvider.System);
         var pipe = new ClientPipe(() => plugins, log);
+        var presses = new WindowPresses();
+        IProgramDetector? installed = null;
+        var windows = new OwnWindows(o.Sim, presses, id => installed?.Executable(id));
         var own = PagesOf(gated, () => plugins, airframes, log);
         var pc = PluginPc.Local(finder, ProcessWatch.Runs, log);
         plugins = PluginRegistry.Start(WayPoint.Plugins.BuiltIn.All, log, HostParts(loopback, pc,
-            PluginOutside.Through(PluginOutside.ClientOf(calls), calls.Sites, version), own, pipe));
+            PluginOutside.Through(PluginOutside.ClientOf(calls), calls.Sites, version), own, pipe, windows));
         var flights = new RealHttp(PluginOutside.ClientOf(calls), version, log: log);
         var programs = plugins.Programs;
         var processes = new ProcessWatch(programs.ProcessName);
         var detector = new WindowsProgramDetector(plugins, finder, WindowsProgramDetector.Sim);
+        installed = detector;
         var checks = new SiteSessions(gated, TimeProvider.System, own.SignIn, log);
         var networks = PluginNetwork.Of(plugins, TimeProvider.System);
         var member = networks(SignInSites.Network);
@@ -297,7 +300,7 @@ public sealed record Services(
             real, new PlanWindow(gated, TimeProvider.System, () => PlanSite.SimBrief, log, airframes.Seen),
             new BookingWindow(gated, TimeProvider.System, site => site, log, session: s => checks.Seen(SignInSites.Airline, s)),
             processes, starter,
-            new WindowsPegasusWindow(o.Sim, PegasusNames.Shipped, () => programs.ProcessName(Tools.Pegasus)), PegasusNames.Shipped, checks)
+            new PluginTrackerWindow(presses), checks)
         {
             Profiles = new(new HttpProfileSource(calls.Client(), version, log), o.DataFolder, TimeProvider.System, log, calls),
             Airframes = airframes, AirlineAirport = new(o.DataFolder, log), JumpseatPress = new(o.DataFolder, log),

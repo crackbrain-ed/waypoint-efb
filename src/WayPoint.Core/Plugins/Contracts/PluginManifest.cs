@@ -25,6 +25,8 @@ public enum ClaimKind
     OutsideSite,
     /// <summary>The name of a companion's pipe or file. Held by declaring it, in the same way.</summary>
     Companion,
+    /// <summary>The file of a report's reminder. Held by declaring it, in the same way.</summary>
+    ReportFile,
 }
 
 public sealed record PluginClaim(ClaimKind Kind, string Name);
@@ -82,6 +84,15 @@ public sealed record PluginManifest(string Id, string Name, PluginKind Kind, str
 
     /// <summary>For <see cref="Capability.InstallRead"/>: the plugin's own program; null when it has none.</summary>
     public ProgramAccess? Program { get; init; }
+
+    /// <summary>The buttons in the window of <see cref="Program"/>; null when the plugin looks at no window.</summary>
+    public OwnWindow? Window { get; init; }
+
+    /// <summary>
+    /// For a flight tracker: the name of the small file in which the core keeps the reminder of a report not seen as sent. It
+    /// ends in "-report.json".
+    /// </summary>
+    public string? ReportFile { get; init; }
 
     /// <summary>For <see cref="Capability.PipeOwn"/>; null when it has no companion to talk to.</summary>
     public OwnPipe? Pipe { get; init; }

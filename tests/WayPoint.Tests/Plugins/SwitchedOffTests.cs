@@ -1,6 +1,8 @@
 using System.Text.Json;
 using WayPoint.App;
-using WayPoint.Core.Pegasus;
+using WayPoint.Core.Tracking;
+using WayPoint.Plugins.Pegasus;
+using WayPoint.Core.Plugins.Contracts;
 using WayPoint.Core.Recording;
 using WayPoint.Core.Session;
 using WayPoint.Core.Setup;
@@ -353,7 +355,7 @@ public sealed class SwitchedOffTests
         {
             var setup = run.Host.Setup;
             Assert.Equal(SetupResult.Ok, what != "switch" ? await setup.ToolsAsync([.. All.Where(t => t != "pegasus")], setup.View().Version)
-                : await setup.PegasusAsync(false, setup.View().Version));
+                : await setup.TrackerAsync(false, setup.View().Version));
             if (what == "tick and back") Assert.Equal(SetupResult.Ok, await setup.ToolsAsync(All, setup.View().Version));
             run.Window.Gate.SetResult();
             await run.Window.Made.Task.WaitAsync(TimeSpan.FromSeconds(30));

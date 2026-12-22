@@ -249,7 +249,7 @@ internal static class CommandAnswers
         CommandResult.ClosingOver => Failure(409, "closing-over", "That countdown is over. Nothing was changed."),
         CommandResult.ReportOpen => Failure(409, "report-open", "The Pegasus report was not seen as sent. Nothing was changed."),
         CommandResult.ReportYours => Failure(409, "report-yours", "wayPoint can't press it now. Send it in Pegasus."),
-        CommandResult.PegasusOver => Failure(409, "pegasus-over", "That countdown is over. Look in Pegasus."),
+        CommandResult.TrackerOver => Failure(409, "pegasus-over", "That countdown is over. Look in Pegasus."),
         CommandResult.AwayOver => Failure(409, "away-over", "That no longer applies. Look at the flight page."),
         CommandResult.NotOnline => Failure(409, "not-online", "VATSIM doesn't show you online now."),
         CommandResult.NothingHeld => Failure(409, "nothing-held", "No app is waiting for that any more. Nothing was started."),

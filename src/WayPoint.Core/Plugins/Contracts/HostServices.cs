@@ -85,12 +85,6 @@ public interface IOwnProcess : IHostService
     Answer<bool> Running();
 }
 
-/// <summary><c>window.read</c>: the declared controls in the window of the plugin's own program.</summary>
-public interface IOwnWindowReader : IHostService;
-
-/// <summary><c>window.press</c>: a press on a declared control in the window of the plugin's own program.</summary>
-public interface IOwnWindowPresser : IHostService;
-
 /// <summary>
 /// <c>secret</c>: one secret of the plugin's own, which it declares as a setting. There is nothing to call: the text never reaches
 /// the plugin. wayPoint keeps it, and puts it on the questions marked <see cref="OutsideQuestion.WithKey"/>.

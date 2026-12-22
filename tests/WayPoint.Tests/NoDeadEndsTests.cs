@@ -1,5 +1,7 @@
 using System.Text.Json;
-using WayPoint.Core.Pegasus;
+using WayPoint.Core.Tracking;
+using WayPoint.Plugins.Pegasus;
+using WayPoint.Core.Plugins.Contracts;
 using WayPoint.Core.Plans;
 using WayPoint.Core.Recording;
 using WayPoint.Core.Session;
@@ -224,7 +226,7 @@ public sealed class NoDeadEndsTests
         Controls = [.. Enum.GetValues<PegasusControl>().Select(c => new PegasusName(c, c.ToString(), true))],
     };
 
-    private static PegasusFacts Prepare => new(
+    private static TrackerFacts Prepare => new(
         Submits: false, Booked: true, Running: true, SimRunning: true, SimGone: false, Unmoved: true, OnStand: false,
         AtOrigin: true, AtDestination: false, OnGround: true, StoodStill: true, EnginesOff: true, BrakeSet: true,
         new(true, false, 0, 0, 0), ScreenSeen: true, Look: null, LogAtLook: null) { RefreshAsk = true, StartAsk = true };
@@ -236,7 +238,7 @@ public sealed class NoDeadEndsTests
     [InlineData("ready", "wayPoint presses refresh in Pegasus for you. Nothing to press.")]
     public void The_refresh_ask_says_that_wayPoint_presses_and_on_what_it_waits(string what, string said)
     {
-        var handling = new PegasusHandling("f", Names, _ => false);
+        var handling = new TrackerHandling("f", "Pegasus", Names.Steps(), _ => false);
         var facts = what switch
         {
             "simGone" => Prepare with { SimGone = true, SimRunning = null },
@@ -244,8 +246,8 @@ public sealed class NoDeadEndsTests
             "unseen" => Prepare with { ScreenSeen = false },
             _ => Prepare,
         };
-        for (var i = 1; i < 4; i++) handling.Step(facts with { Look = global::WayPoint.Tests.Looks.Empty, LogAtLook = facts.Log }, TimeSpan.FromSeconds(i));
-        Assert.Equal(new PegasusOwnWords(what == "unseen" ? null : "wayPoint refreshes Pegasus", said) { Works = what is "simGone" or "ready" }, handling.Words.Refresh);
+        for (var i = 1; i < 4; i++) handling.Step(facts with { Look = global::WayPoint.Tests.Looks.Empty.Told(), LogAtLook = facts.Log }, TimeSpan.FromSeconds(i));
+        Assert.Equal(new TrackerOwnWords(what == "unseen" ? null : "wayPoint refreshes Pegasus", said) { Works = what is "simGone" or "ready" }, handling.Words.Refresh);
         // A look that only asks whether it is due keeps what the last one saw.
         handling.Wants(facts with { Running = null, ScreenSeen = false }, TimeSpan.FromSeconds(60));
         Assert.Equal(said, handling.Words.Refresh!.Line);
@@ -258,7 +260,7 @@ public sealed class NoDeadEndsTests
     [InlineData("ready", "wayPoint starts the flight in Pegasus once your booking shows there. Nothing to press.")]
     public void The_start_ask_says_on_what_it_waits(string what, string said)
     {
-        var handling = new PegasusHandling("f", Names, _ => false);
+        var handling = new TrackerHandling("f", "Pegasus", Names.Steps(), _ => false);
         var facts = (what switch
         {
             "paused" => Prepare with { SimRunning = false },
@@ -275,24 +277,24 @@ public sealed class NoDeadEndsTests
     [Fact]
     public void A_step_held_for_the_screen_names_the_pause_once_the_screen_is_open()
     {
-        var handling = new PegasusHandling("f", Names, _ => false);
-        handling.Step(Prepare with { Look = global::WayPoint.Tests.Looks.Empty, ScreenSeen = false }, TimeSpan.FromSeconds(1));
+        var handling = new TrackerHandling("f", "Pegasus", Names.Steps(), _ => false);
+        handling.Step(Prepare with { Look = global::WayPoint.Tests.Looks.Empty.Told(), ScreenSeen = false }, TimeSpan.FromSeconds(1));
         Assert.StartsWith("wayPoint needs you: open wayPoint", handling.Words.Refresh!.Line);
-        handling.Step(Prepare with { Look = global::WayPoint.Tests.Looks.Empty, SimGone = true }, TimeSpan.FromSeconds(2));
+        handling.Step(Prepare with { Look = global::WayPoint.Tests.Looks.Empty.Told(), SimGone = true }, TimeSpan.FromSeconds(2));
         Assert.Equal("Waiting for MSFS to run. Then wayPoint presses refresh in Pegasus. Nothing to press.", handling.Words.Refresh!.Line);
     }
 
     [Fact]
     public void Left_to_the_pilot_says_what_to_press_and_moved_or_not_booked_the_pilots_words_stay()
     {
-        var handling = new PegasusHandling("f", Names, _ => false);
-        for (var i = 1; i < 4; i++) handling.Step(Prepare with { Look = global::WayPoint.Tests.Looks.Empty }, TimeSpan.FromSeconds(i));
+        var handling = new TrackerHandling("f", "Pegasus", Names.Steps(), _ => false);
+        for (var i = 1; i < 4; i++) handling.Step(Prepare with { Look = global::WayPoint.Tests.Looks.Empty.Told() }, TimeSpan.FromSeconds(i));
         Assert.True(handling.Leave(handling.View!.Round));
         Assert.Equal("wayPoint needs you: press refresh in Pegasus.", handling.Words.Refresh!.Line);
-        var moved = new PegasusHandling("f", Names, _ => false);
+        var moved = new TrackerHandling("f", "Pegasus", Names.Steps(), _ => false);
         moved.Step(Prepare with { Unmoved = false }, TimeSpan.FromSeconds(1));
         Assert.Equal((null, null), (moved.Words.Refresh, moved.Words.Start));
-        var unbooked = new PegasusHandling("f", Names, _ => false);
+        var unbooked = new TrackerHandling("f", "Pegasus", Names.Steps(), _ => false);
         unbooked.Step(Prepare with { Booked = false }, TimeSpan.FromSeconds(1));
         Assert.Null(unbooked.Words.Refresh);
     }

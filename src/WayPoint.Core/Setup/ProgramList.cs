@@ -23,6 +23,9 @@ public sealed record KnownProgram(string Id, string Name, string Process)
 
     /// <summary>It gives the sim its weather.</summary>
     public bool GivesWeather { get; init; }
+
+    /// <summary>The buttons of its window that wayPoint knows and never presses: they stay the pilot's.</summary>
+    public IReadOnlyList<string> ByHand { get; init; } = [];
 }
 
 /// <summary>

@@ -1,7 +1,9 @@
 using WayPoint.Core.Network;
 using WayPoint.Core.Outside;
 using WayPoint.Core.Pages;
-using WayPoint.Core.Pegasus;
+using WayPoint.Core.Tracking;
+using WayPoint.Plugins.Pegasus;
+using WayPoint.Core.Plugins.Contracts;
 using WayPoint.Core.Plans;
 using WayPoint.Core.Replay;
 using WayPoint.Core.NetworkClient;
@@ -20,7 +22,7 @@ internal sealed class PinnedHands(string script, long? freeBytes = null)
     private FilingWindow _filing = null!;
 
     public long? FreeBytes => freeBytes;
-    public PegasusScript Pegasus { get; private set; } = null!;
+    public ScriptedTracker Pegasus { get; private set; } = null!;
     public IFilingHandOver Filing => _filing;
     public ScriptedPages Pages { get; } = new();
     /// <summary>It takes a command and says nothing by itself: the run answers for it, on the flight's clock.</summary>
@@ -29,7 +31,7 @@ internal sealed class PinnedHands(string script, long? freeBytes = null)
     public void TakeOver(ManualClock clock, FixtureFlight flight, OutsideCalls calls, SiteSessions sessions, Action<string> log)
     {
         Pegasus = new(Path.Combine(AppContext.BaseDirectory, "fixtures", "pegasus", script + ".jsonl"), () => clock.GetUtcNow() - flight.StartUtc,
-            PegasusNames.Shipped, clock);
+            clock);
         _filing = new(new OutsidePages(Pages, calls, clock), new ByHand(clock), () => FilingAddress.Site, log, s => sessions.Seen(SessionSite.Vatsim, s));
     }
 
@@ -49,7 +51,7 @@ internal sealed class PinnedHands(string script, long? freeBytes = null)
     {
         var pages = Pages.Windows;
         List<string> said = [.. VPilot.Sent.Skip(_sent).Select(c => c.Connect ? $"vPilot: connect as {c.Callsign}, type {c.Type}, SELCAL {c.Selcal ?? "none"}" : "vPilot: disconnect"),
-            .. Pegasus.Presses.Skip(_presses).Select(c => $"Pegasus: press {c}"),
+            .. Pegasus.Presses.Skip(_presses).Select(s => $"Pegasus: press {(s == TrackerStep.Complete ? "CompleteFlight" : s == TrackerStep.Forward ? "Ok" : s)}"),
             .. pages.Skip(_pages).Select(w => $"myVATSIM: open {w.Request.Start}")];
         var clicks = pages.Sum(w => w.Clicks);
         said.AddRange(Enumerable.Repeat("myVATSIM: press the filing button", clicks - _clicks));

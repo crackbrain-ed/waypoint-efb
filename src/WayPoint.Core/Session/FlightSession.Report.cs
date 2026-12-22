@@ -1,11 +1,12 @@
-using WayPoint.Core.Pegasus;
 using WayPoint.Core.Plans;
+using WayPoint.Core.Plugins.Contracts;
 using WayPoint.Core.Recording;
+using WayPoint.Core.Tracking;
 
 namespace WayPoint.Core.Session;
 
 /// <summary>
-/// The Pegasus report of a finished flight, until it was seen as sent or the pilot finished without it. It outlives Done
+/// The report of a finished flight, until it was seen as sent or the pilot finished without it. It outlives Done
 /// and a restart in a small file of its own.
 /// </summary>
 public sealed partial class FlightSession
@@ -29,7 +30,7 @@ public sealed partial class FlightSession
     private (string FlightId, string Callsign)? OpenReport()
     {
         if (_flight is not { Status: FlightStatus.Completed } flight || flight.Id == _doneId) return null;
-        var ask = _rowsUnread ? null : Plan?.StateOf(AskId.CompletePegasus);
+        var ask = _rowsUnread ? null : Plan?.StateOf(AskIds.Of(TrackerStep.Complete));
         // Taken up from the file it is open until something says otherwise: its rows may not be readable yet.
         return ask == "open" || (ask is null && ReportOnly)
             ? (flight.Id, Plan?.Picked?.Callsign ?? (ReportOnly ? _takenForReport!.Callsign : "")) : null;

@@ -66,6 +66,10 @@ public sealed record SetupSettings(
     [System.Text.Json.Serialization.JsonIgnore]
     public bool SubmitsReport => HandlePegasus && SubmitReport;
 
+    /// <summary>wayPoint presses in the tracker's window, under the name this setting is saved with.</summary>
+    [System.Text.Json.Serialization.JsonIgnore]
+    public bool HandlesTracker => HandlePegasus;
+
     /// <summary>A first start: everything wayPoint can do is on.</summary>
     public static SetupSettings Empty { get; } =
         new SetupSettings(false, false, [], new Dictionary<string, bool>(), null, false, null, null, null).WithDefaults(ProgramList.SimOnly);

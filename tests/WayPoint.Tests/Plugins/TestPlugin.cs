@@ -13,7 +13,7 @@ public interface IReadsSample : IContract
 }
 
 /// <summary>Every contract and every action there is, for a plugin that does one thing whatever it is asked.</summary>
-public interface IEverything : IPlugin, IReadsSample, IGroundHandling, ILoadingStatus, ISimWeather, IForecast, ICharts, IFlyingNetwork, IAirline, IPlanSource, ISignInPage, IFilesPlans, IBooksFlights, IJumpseats, ISendsPlans, IMakesPlans, IClosingGuard, IFlightTracker, IFindsFlights, IKnowsRoutes,
+public interface IEverything : IPlugin, IReadsSample, IGroundHandling, ILoadingStatus, ISimWeather, IForecast, ICharts, IFlyingNetwork, IAirline, IPlanSource, ISignInPage, IFilesPlans, IBooksFlights, IJumpseats, ISendsPlans, IMakesPlans, IClosingGuard, IFlightTracker, IStartsFlights, ICompletesFlights, ISubmitsReports, IFindsFlights, IKnowsRoutes,
     INetworkClient, IConnects, IDisconnects;
 
 /// <summary>A plugin whose every member but the manifest and the start does <see cref="Do"/>.</summary>

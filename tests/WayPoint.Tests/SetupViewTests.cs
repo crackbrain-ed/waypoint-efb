@@ -102,8 +102,8 @@ public sealed class SetupViewTests
         if (name == "connections-book") await setup.BookForMeAsync(true, setup.View().Version);
         if (name == "connections-pegasus")
         {
-            await setup.PegasusAsync(true, setup.View().Version);
-            await setup.PegasusSubmitAsync(true, setup.View().Version);
+            await setup.TrackerAsync(true, setup.View().Version);
+            await setup.TrackerSubmitAsync(true, setup.View().Version);
         }
         var view = setup.View();
         if (name == "apps") view = view with { Apps = await Apps(setup, clock) };

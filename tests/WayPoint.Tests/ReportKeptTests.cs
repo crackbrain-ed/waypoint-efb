@@ -1,6 +1,7 @@
-using WayPoint.Core.Pegasus;
-using WayPoint.Core.Plugins.Contracts;
 using WayPoint.Core.Tracking;
+using WayPoint.Plugins.Pegasus;
+using WayPoint.Core.Plugins;
+using WayPoint.Core.Plugins.Contracts;
 using WayPoint.Core.Plans;
 using WayPoint.Core.Recording;
 using WayPoint.Core.Session;
@@ -19,6 +20,7 @@ public sealed class ReportKeptTests : IDisposable
     private FlightSession _session;
     private int _now = 5000;
     private int _presses;
+    private PluginRegistry _plugins = Support.BuiltIns();
     private readonly List<string> _log = [];
     private readonly ManualClock _clock = new();
     private readonly SimSample _parked = Example().Signals().OfType<SimSampled>().Last().Sample;
@@ -40,10 +42,11 @@ public sealed class ReportKeptTests : IDisposable
         _folder.Dispose();
     }
 
-    private string Kept => Path.Combine(_folder.Path, ReportKeeperFile.FileName);
+    private ReportKeeperFile Keeper() => ReportKeeperFile.For(Support.BuiltIns(), _folder.Path, _log.Add)!;
+    private string Kept => Path.Combine(_folder.Path, "pegasus-report.json");
 
     private FlightSession Open(IFlightStore store) => new(new FlightRecorder(store), new StageRules(), new SessionRules(), SimSourceKind.Real,
-        () => _setup, null, new ReportKeeperFile(_folder.Path, _log.Add), _clock);
+        () => _setup, null, Keeper(), _clock, _plugins);
 
     private void Restart(TimeSpan later = default)
     {
@@ -89,20 +92,20 @@ public sealed class ReportKeptTests : IDisposable
         _session.Tick(At(_now));
     }
 
-    private void Log(params TrackerSign[] signs) => _session.PegasusArrived(_session.PegasusWatch()!, new TrackerRead(true, signs), At(_now));
+    private void Log(params TrackerSign[] signs) => _session.TrackerArrived(_session.TrackerWatch()!, new TrackerRead(true, signs), At(_now));
 
-    private static PegasusLook End(BookingMatch line = BookingMatch.Same) =>
+    private static PegasusLook End(FlightMatch line = FlightMatch.Same) =>
         Looks.Look(complete: ControlState.Enabled, cancels: 1, steps: 4, line: line) with { MayEnd = true };
 
     /// <summary>Seconds of handling on one page of Pegasus, until a press is given.</summary>
-    private PegasusStep? Turns(PegasusLook look, int seconds = 30)
+    private TrackerStep? Turns(PegasusLook look, int seconds = 30)
     {
         for (var i = 0; i < seconds; i++)
         {
             Second();
             var at = TimeSpan.FromSeconds(_now);
-            if (_session.PegasusTurn(At(_now), at, true, true, look, _session.PegasusLogNow()) is not { } press) continue;
-            _session.PegasusAnswered(press.FlightId, press.Step, new(PressResult.Pressed), at);
+            if (_session.TrackerTurn(At(_now), at, true, true, look.Told(), _session.TrackerLogNow()) is not { } press) continue;
+            _session.TrackerAnswered(press.FlightId, press.Step, new(PressResult.Pressed), at);
             _presses++;
             return press.Step;
         }
@@ -204,19 +207,48 @@ public sealed class ReportKeptTests : IDisposable
 
         Assert.Equal(CommandResult.Ok, _session.SendReport(id, At(_now)));
         Assert.Equal(0, _presses);
-        Assert.Equal(PegasusStep.Complete, Turns(End()));
-        Assert.Equal(PegasusStep.Submit, Turns(Looks.Summary));
+        Assert.Equal(TrackerStep.Complete, Turns(End()));
+        Assert.Equal(TrackerStep.Submit, Turns(Looks.Summary));
         Log(TrackerSign.ReportSending);
         Assert.Null(Turns(Looks.Empty));
         Assert.Null(Snap().Flight!.Report);
         Assert.Equal(CommandResult.Ok, _session.Done(id, At(_now)));
     }
 
+    /// <summary>X33: the flight goes on with the tracker that had its report, and another one answers neither for it nor for its reminder.</summary>
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void After_a_restart_another_tracker_never_has_the_report(bool both)
+    {
+        var id = Fly();
+        Assert.Equal("pegasus", _session.TrackerId);
+        var its = new WayPoint.Plugins.Pegasus.PegasusPlugin().Manifest;
+        IPlugin other = Plugins.Whatever.Make(its with
+        {
+            Id = "othertracker", Name = "Other Tracker", Routes = [], Settings = [], ReportFile = "other-report.json",
+            Program = its.Program! with { Process = "OtherExample", Called = "Other", Record = new(RecordBy.UserKey, "Other-Example") },
+        }, _ => null);
+        _setup = _setup with { Tools = new Dictionary<string, bool>(_setup.Tools) { ["othertracker"] = true } };
+        // The other one first: whoever asks for "a" tracker gets it.
+        _plugins = PluginRegistry.Start([() => other, .. WayPoint.Plugins.BuiltIn.All.Where(make => both || make().Manifest.Id != "pegasus")], _ => { });
+        Assert.Equal("othertracker", _plugins.Filling<IFlightTracker>()[0].Plugin.Id);
+        Restart();
+        SimAgain();
+        Assert.Equal(both ? "pegasus" : null, _session.TrackerId);
+        Assert.Equal(both ? "pegasus" : null, _session.TrackerOf(id)?.Of<IFlightTracker>()?.Plugin.Id);
+        if (both) return;
+        Assert.NotEqual(CommandResult.Ok, _session.SendReport(id, At(_now)));
+        Assert.Null(Turns(End(), 90));
+        Assert.Equal(0, _presses);
+        Assert.True(File.Exists(Kept));
+    }
+
     /// <summary>X9.</summary>
     [Theory]
-    [InlineData(BookingMatch.Differs)]
-    [InlineData(BookingMatch.Unknown)]
-    public void Send_it_after_a_restart_never_presses_on_a_booking_not_matched_to_this_flight(BookingMatch line)
+    [InlineData(FlightMatch.Differs)]
+    [InlineData(FlightMatch.Unknown)]
+    public void Send_it_after_a_restart_never_presses_on_a_booking_not_matched_to_this_flight(FlightMatch line)
     {
         var id = Fly();
         Restart();
@@ -245,8 +277,8 @@ public sealed class ReportKeptTests : IDisposable
     {
         var id = Fly();
         Log(TrackerSign.Completed);
-        Assert.Equal(PegasusStep.Complete, Turns(End()));
-        if (submitted) Assert.Equal(PegasusStep.Submit, Turns(Looks.Summary));
+        Assert.Equal(TrackerStep.Complete, Turns(End()));
+        if (submitted) Assert.Equal(TrackerStep.Submit, Turns(Looks.Summary));
         Restart();
         SimAgain();
         Log(TrackerSign.Completed);
@@ -271,7 +303,7 @@ public sealed class ReportKeptTests : IDisposable
         Assert.Equal(CommandResult.NoFlight, _session.SendReport("other", At(_now)));
         Assert.Equal(CommandResult.Ok, _session.SendReport(id, At(_now)));
         Assert.Equal((round, 0), (Snap().Pegasus!.Round, _presses));
-        Assert.Equal(CommandResult.Ok, _session.LeavePegasus(id, round));
+        Assert.Equal(CommandResult.Ok, _session.LeaveTracker(id, round));
         Assert.False(Snap().Flight!.Report!.CanSend);
         Assert.Equal(CommandResult.ReportYours, _session.SendReport(id, At(_now)));
         Assert.Null(Turns(End()));
@@ -333,7 +365,7 @@ public sealed class ReportKeptTests : IDisposable
         }
         // Its end reached the small file and not the flight file.
         _session.Shutdown(At(1500));
-        new ReportKeeperFile(_folder.Path, _log.Add).Save(new(id!, "WPT101", false));
+        Keeper().Save(new(id!, "WPT101", false));
         _store.Dispose();
         _store = FlightStore.Open(_folder.Db);
         _session = Open(_store);
@@ -389,14 +421,14 @@ public sealed class ReportKeptTests : IDisposable
     public void The_small_file_is_not_trusted(string text, string? callsign)
     {
         File.WriteAllText(Kept, text);
-        Assert.Equal(callsign, new ReportKeeperFile(_folder.Path, _log.Add).Load()?.Callsign);
+        Assert.Equal(callsign, Keeper().Load()?.Callsign);
         Assert.DoesNotContain(_log, l => l.Contains(_folder.Path, StringComparison.OrdinalIgnoreCase));
     }
 
     [Fact]
     public void A_small_file_that_can_not_be_written_is_said_once_and_tried_again()
     {
-        var keeper = new ReportKeeperFile(_folder.Path, _log.Add);
+        var keeper = Keeper();
         Directory.CreateDirectory(Kept + ".tmp");
         Assert.False(keeper.Save(new("example", "WPT101", true)));
         Assert.False(keeper.Save(new("example", "WPT101", true)));

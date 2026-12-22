@@ -2,9 +2,9 @@ using System.Text.Json;
 using System.Text.Json.Nodes;
 using WayPoint.Core.Booking;
 using WayPoint.Core.Network;
-using WayPoint.Core.Pegasus;
-using WayPoint.Core.Plugins.Contracts;
 using WayPoint.Core.Tracking;
+using WayPoint.Plugins.Pegasus;
+using WayPoint.Core.Plugins.Contracts;
 using WayPoint.Core.Pages;
 using WayPoint.Core.Plans;
 using WayPoint.Core.Setup;
@@ -257,7 +257,7 @@ public sealed class StageSnapshotTests
         /// <summary>What Pegasus's log said, as a readable log.</summary>
         public Drive Pegasus(params TrackerSign[] signs)
         {
-            Session.PegasusArrived(Session.FlightId!, new TrackerRead(true, signs), _now);
+            Session.TrackerArrived(Session.FlightId!, new TrackerRead(true, signs), _now);
             return this;
         }
 
@@ -270,12 +270,12 @@ public sealed class StageSnapshotTests
         /// <summary>Pegasus's refresh and start buttons are not known, as before they were seen.</summary>
         public Drive Unproven()
         {
-            Session.PegasusNames = PegasusNames.Shipped with
+            Session.TrackerPresses = (PegasusNames.Shipped with
             {
                 Controls = [.. PegasusNames.Shipped.Controls.Where(c => c.Control is PegasusControl.CompleteFlight or PegasusControl.Submit),
                     new(PegasusControl.Refresh, null, false), new(PegasusControl.Start, null, false),
                     new(PegasusControl.Continue, null, false), new(PegasusControl.Next, null, false)],
-            };
+            }).Steps();
             return this;
         }
 
@@ -284,8 +284,8 @@ public sealed class StageSnapshotTests
             for (var i = 0; i < turns; i++)
             {
                 _handling += TimeSpan.FromSeconds(1);
-                if (Session.PegasusTurn(_now, _handling, true, true, look, Session.PegasusLogNow()) is { } press)
-                    Session.PegasusAnswered(press.FlightId, press.Step, new(PressResult.Pressed), _handling);
+                if (Session.TrackerTurn(_now, _handling, true, true, look.Told(), Session.TrackerLogNow()) is { } press)
+                    Session.TrackerAnswered(press.FlightId, press.Step, new(PressResult.Pressed), _handling);
             }
             return this;
         }
