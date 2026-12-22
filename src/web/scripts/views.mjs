@@ -335,7 +335,7 @@ export const views = [
   ['flows-row-device', then(fed('start-recent.json', 'main h1', flyAs('vamsysVatsim'), { '/api/setup': onDevice(fixture('setup/apps.json')) }), place('Flows'), openLine('Example Tool', 'Details'))],
   ['flows-foot', then(withApps, place('Flows'), async (page) => { await page.until(`!!document.querySelector('.wp-flow-mains')`, 'the main switches'); })],
   ['flows-apps', then(withApps, place('Flows'), sheet('Add an app'))],
-  ['flight-record', then(sheet('More'), sheet('Flight record'))],
+  ['flight-record', then(fed('vatsim-cruise.json', '.ol-more'), sheet('More'), sheet('Flight record'))],
   ...['Flights', 'You', 'Aircraft', 'Airports', 'Evenings'].map((t) => [`logbook-${t.toLowerCase()}`, then(place('Logbook'), tab(t))]),
   ['logbook-insights', then(booked('full'), place('Logbook'), tab('Insights'))],
   ['logbook-insights-one', then(booked('one'), place('Logbook'), tab('Insights'))],
