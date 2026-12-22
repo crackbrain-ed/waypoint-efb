@@ -126,7 +126,8 @@ public sealed class PluginFlightTests(ITestOutputHelper output)
     /// The example flight through the worker, from its first signal to its last sample handled: the recording, the stages and
     /// the state for the page at each sample, on a store of its own. No web server, no page and no plugin.
     /// </summary>
-    private static async Task<(TimeSpan Took, TimeSpan OnTheLoop)> Replay(IReadOnlyList<SimSignal> signals, PluginRegistry registry)
+    /// <returns>For each stretch of 50 samples what it took in all, and what the plugins held the loop for in it.</returns>
+    private static async Task<List<(TimeSpan Took, TimeSpan OnTheLoop)>> Replay(IReadOnlyList<SimSignal> signals, PluginRegistry registry)
     {
         using var rig = new Rig();
         var source = new PumpedSource();
@@ -134,14 +135,21 @@ public sealed class PluginFlightTests(ITestOutputHelper output)
         worker.Start();
         var sink = await source.Sink;
         var parts = registry.Filling<IReadsSample>();
+        List<(TimeSpan, TimeSpan)> stretches = [];
         var (asking, samples, began) = (TimeSpan.Zero, 0, Stopwatch.GetTimestamp());
+        async Task Stretch()
+        {
+            await worker.Command((_, _) => true);
+            stretches.Add((Stopwatch.GetElapsedTime(began), asking));
+            (asking, began) = (TimeSpan.Zero, Stopwatch.GetTimestamp());
+        }
         foreach (var signal in signals)
         {
             var ahead = signal.At - source.Hand.GetUtcNow();
             if (ahead > TimeSpan.Zero) source.Hand.Advance(ahead);
             sink.TryWrite(signal);
             if (signal is not SimSampled { Sample: var sample }) continue;
-            var asked = parts.Count == 0 ? Task.CompletedTask : worker.Command((_, _) =>
+            if (parts.Count > 0) _ = worker.Command((_, _) =>
             {
                 var from = Stopwatch.GetTimestamp();
                 parts.AskEach(p => p.Height(sample));
@@ -149,10 +157,10 @@ public sealed class PluginFlightTests(ITestOutputHelper output)
                 return true;
             });
             // As in Pumped.Fly, the worker's queue is kept short.
-            if (++samples % 50 == 0) await Task.WhenAll(asked, worker.Command((_, _) => true));
+            if (++samples % 50 == 0) await Stretch();
         }
-        await worker.Command((_, _) => true);
-        return (Stopwatch.GetElapsedTime(began), asking);
+        await Stretch();
+        return stretches;
     }
 
     /// <summary>
@@ -161,7 +169,8 @@ public sealed class PluginFlightTests(ITestOutputHelper output)
     /// handed to the spare thread until the answers are there, so the change of threads and every hiccup in it count.
     /// The two totals are not taken as the difference of two replays: that is smaller than how much two equal ones differ, and
     /// the test's own way onto the loop would count too.
-    /// Of each the least disturbed round stands, as a busy PC only ever adds. It gets more rounds before the test fails.
+    /// A busy PC only ever adds, so of each stretch of the flight the least disturbed round stands, in both totals alike; and
+    /// a busy PC gets more rounds before the test fails.
     /// </summary>
     [Fact]
     public async Task Ten_plugins_that_do_nothing_add_less_than_a_twentieth_to_the_replay()
@@ -170,13 +179,17 @@ public sealed class PluginFlightTests(ITestOutputHelper output)
         var (registry, _) = Started(plugins, new() { SimLoop = TimeSpan.FromSeconds(30) });
         var (empty, _) = Started([]);
         var signals = Support.Example().Signals().ToList();
-        var (alone, added, rounds) = (TimeSpan.MaxValue, TimeSpan.MaxValue, 0);
+        static List<TimeSpan> Least(IEnumerable<TimeSpan> now, List<TimeSpan>? before) =>
+            before is null ? now.ToList() : now.Zip(before, (a, b) => a < b ? a : b).ToList();
+        static TimeSpan Sum(IEnumerable<TimeSpan> all) => all.Aggregate(TimeSpan.Zero, (a, b) => a + b);
+        List<TimeSpan>? without = null, with = null;
+        var (alone, added, rounds) = (TimeSpan.Zero, TimeSpan.Zero, 0);
         while (rounds < 2 || (rounds < 8 && added / alone > 0.05))
         {
             rounds++;
-            var without = (await Replay(signals, empty)).Took;
-            var with = (await Replay(signals, registry)).OnTheLoop;
-            (alone, added) = (without < alone ? without : alone, with < added ? with : added);
+            without = Least((await Replay(signals, empty)).Select(s => s.Took), without);
+            with = Least((await Replay(signals, registry)).Select(s => s.OnTheLoop), with);
+            (alone, added) = (Sum(without), Sum(with));
         }
         var said = $"empty registry {alone.TotalMilliseconds:0} ms, ten idle plugins {added.TotalMilliseconds:0} ms more: {added / alone:P1}, {rounds} rounds";
         output.WriteLine(said);
