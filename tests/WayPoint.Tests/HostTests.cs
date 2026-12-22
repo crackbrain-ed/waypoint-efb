@@ -38,7 +38,7 @@ internal sealed class Host : IAsyncDisposable
 
     private Host(ISimSource source, string webRoot, Func<TempFolder, IFlightStore>? store, TempFolder? folder,
         WayPoint.Core.Network.INetworkSource? vatsim, WayPoint.Core.Aircraft.IInstalledAircraft? installed, TimeSpan? scanCap, string? pin,
-        WayPoint.Core.Pegasus.IPegasusLog? pegasus, Action<string>? tee, ClosingParts? closing,
+        WayPoint.Core.Plugins.IProgramLog? pegasus, Action<string>? tee, ClosingParts? closing,
         WayPoint.Core.Pages.IPageWindowHost? pages, Action<Action>? post, string planPage, string bookPage, StartingParts? starting,
         HandlingParts? handling, IProgramWatch? watch, int history, AppsParts? apps,
         WayPoint.Core.Network.INetworkHistorySource? past, string vatsimHistory, WayPoint.Core.Network.HistoryLimits? limits,
@@ -80,7 +80,7 @@ internal sealed class Host : IAsyncDisposable
             {
                 Clock = rounds ?? TimeProvider.System,
                 Networks = vatsim is null ? services.Networks : id => id == Support.OnVatsim.Id ? vatsim : null, Sky = weather, Connector = services.Connector, NetworkStarted = services.NetworkStarted,
-                Installed = installed ?? services.Installed, Aircraft = services.Aircraft, Profiles = profiles is null ? services.Profiles : new(profiles, options.DataFolder, TimeProvider.System, Note, outside), Airframes = services.Airframes, AirlineAirport = services.AirlineAirport, Jumpseat = services.Jumpseat, JumpseatPress = services.JumpseatPress, Outside = outside, Pegasus = pegasus ?? services.Pegasus, ScanCap = scanCap ?? TimeSpan.FromSeconds(10), HandOver = services.HandOver, Filing = services.Filing,
+                Installed = installed ?? services.Installed, Aircraft = services.Aircraft, Profiles = profiles is null ? services.Profiles : new(profiles, options.DataFolder, TimeProvider.System, Note, outside), Airframes = services.Airframes, AirlineAirport = services.AirlineAirport, Jumpseat = services.Jumpseat, JumpseatPress = services.JumpseatPress, Outside = outside, Tracking = pegasus is null ? services.Tracking : plugins.Filler<WayPoint.Core.Plugins.Contracts.IFlightTracker>() is { } tracker ? new(pegasus, tracker) : null, ScanCap = scanCap ?? TimeSpan.FromSeconds(10), HandOver = services.HandOver, Filing = services.Filing,
                 Client = new(client ?? services.Client, vpilotClock ?? TimeProvider.System),
                 Closing = closing, Starting = starting, Handling = handling, Front = services.Front, Booking = services.Booking, Sessions = services.Sessions, OwnPages = services.OwnPages, Lists = services.Lists, Events = services.AirlineEvents, BookedWait = TimeSpan.Zero, Apps = appsService,
             });
@@ -295,7 +295,7 @@ internal sealed class Host : IAsyncDisposable
     public static async Task<Host> Start(
         ISimSource? source = null, string? webRoot = null, Func<TempFolder, IFlightStore>? store = null, TempFolder? folder = null,
         WayPoint.Core.Network.INetworkSource? vatsim = null, WayPoint.Core.Aircraft.IInstalledAircraft? installed = null, TimeSpan? scanCap = null, string? pin = null,
-        WayPoint.Core.Pegasus.IPegasusLog? pegasus = null, Action<string>? tee = null, ClosingParts? closing = null,
+        WayPoint.Core.Plugins.IProgramLog? pegasus = null, Action<string>? tee = null, ClosingParts? closing = null,
         WayPoint.Core.Pages.IPageWindowHost? pages = null, Action<Action>? post = null, string planPage = "ok", string bookPage = "ok",
         StartingParts? starting = null, HandlingParts? handling = null, IProgramWatch? watch = null, int history = 0,
         AppsParts? apps = null, WayPoint.Core.Network.INetworkHistorySource? past = null,

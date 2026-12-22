@@ -59,6 +59,13 @@ public interface IRootedFiles : IHostService
     /// <summary>The whole text of a file of a sensible size. Anything else is "can't tell", and never says where it was looked for.</summary>
     /// <param name="path">Below the folder: plain names with "\" between them. No link below it is followed.</param>
     Task<Answer<FileText>> ReadAsync(string path, CancellationToken ct);
+
+    /// <summary>
+    /// The lines of <see cref="ProgramAccess.DailyLog"/>, one by one from the newest back, until <paramref name="found"/> says that
+    /// it has what it looks for. Whether it did, or "can't tell" when the log could not be read. It goes back a few files and a
+    /// sensible size, and a line without its end is left out. The lines are text from outside and may hold names.
+    /// </summary>
+    Task<Answer<bool>> LinesBackAsync(Func<string, bool> found, CancellationToken ct);
 }
 
 /// <summary>

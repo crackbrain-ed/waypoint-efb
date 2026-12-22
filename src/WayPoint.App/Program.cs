@@ -112,10 +112,10 @@ internal static class Program
                 new WorkerPlans(reader, services.Loopback, services.Watch, services.Opener, setup)
                 {
                     Networks = services.Networks, Sky = services.Plugins.Filler<WayPoint.Core.Plugins.Contracts.ISimWeather>(), RealWeather = services.Plugins.Filler<WayPoint.Core.Plugins.Contracts.IForecast>(), Connector = services.Connector, NetworkStarted = services.NetworkStarted,
-                    Installed = services.Installed, Aircraft = services.Aircraft, Profiles = services.Profiles, Airframes = services.Airframes, AirlineAirport = services.AirlineAirport, Jumpseat = services.Jumpseat, JumpseatPress = services.JumpseatPress, Outside = services.Outside, Pegasus = services.Pegasus, HandOver = services.HandOver,
+                    Installed = services.Installed, Aircraft = services.Aircraft, Profiles = services.Profiles, Airframes = services.Airframes, AirlineAirport = services.AirlineAirport, Jumpseat = services.Jumpseat, JumpseatPress = services.JumpseatPress, Outside = services.Outside, Tracking = services.Tracking, HandOver = services.HandOver,
                     Booking = services.Booking, Sessions = services.Sessions, OwnPages = services.OwnPages, Lists = services.Lists, Events = services.AirlineEvents, Filing = services.Filing,
                     Client = new(services.Client, TimeProvider.System) { Folder = services.PluginFolder, Name = services.Plugins.Pairs.FirstOrDefault()?.Client.Plugin.Name ?? "the client" },
-                    Closing = new(services.ClosingWatch, services.Closer, services.Detector.Executable, services.PegasusReport, TimeProvider.System, services.ClosingRound),
+                    Closing = new(services.ClosingWatch, services.Closer, services.Detector.Executable, services.Plugins.Filling<WayPoint.Core.Plugins.Contracts.IClosingGuard>(), TimeProvider.System, services.ClosingRound),
                     Starting = new(services.StartingWatch, services.Starter, TimeProvider.System),
                     Handling = new(services.PegasusWindow, services.Detector.Executable, services.PegasusNames, TimeProvider.System),
                     Apps = apps, Front = services.Front,

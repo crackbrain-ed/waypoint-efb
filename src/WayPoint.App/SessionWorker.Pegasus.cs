@@ -4,6 +4,7 @@ using WayPoint.Core.Plugins.Contracts;
 using WayPoint.Core.Session;
 using WayPoint.Core.Setup;
 using WayPoint.Core.Starting;
+using WayPoint.Core.Tracking;
 using static WayPoint.App.CommandAnswers;
 using static WayPoint.App.WebServer;
 
@@ -19,7 +20,7 @@ public sealed partial class SessionWorker
     /// <summary>One turn at a time, so an older look is never judged after a newer one.</summary>
     private readonly SemaphoreSlim _handlingTurn = new(1, 1);
     /// <summary>The log gives its lines once: read and applied in one piece, by the poll and by the handling.</summary>
-    private readonly SemaphoreSlim _pegasusLog = new(1, 1);
+    private readonly SemaphoreSlim _trackerLog = new(1, 1);
     /// <summary>The press decided on and not answered yet. Used on the session's channel only.</summary>
     private (string FlightId, PegasusStep Step, PegasusFlight? Expected, CancellationTokenSource Cancel)? _pressing;
     private readonly long _handlingFrom;
@@ -57,15 +58,15 @@ public sealed partial class SessionWorker
         catch (Exception e) { _log?.Invoke($"Handling Pegasus failed: {e.GetType().Name}"); }
     }
 
-    private async Task ReadPegasusLogAsync(IPegasusLog log, string watch)
+    private async Task ReadTrackerAsync(FlightTracking tracking, string watch)
     {
-        await _pegasusLog.WaitAsync(_stop.Token);
+        await _trackerLog.WaitAsync(_stop.Token);
         try
         {
-            var seen = await Task.Run(() => log.Read(watch));
+            var seen = await tracking.ReadAsync(watch, _stop.Token);
             await Command((s, now) => { s.PegasusArrived(watch, seen, now); return true; });
         }
-        finally { _pegasusLog.Release(); }
+        finally { _trackerLog.Release(); }
     }
 
     private async Task HandlingTurn(WorkerPlans plans, HandlingParts parts)
@@ -77,7 +78,7 @@ public sealed partial class SessionWorker
         // No setting, no flight, nothing left to do: no process, log or window call.
         if (watch is null) return;
 
-        if (plans.Pegasus is { } log) await ReadPegasusLogAsync(log, watch);
+        if (plans.Tracking is { } tracking) await ReadTrackerAsync(tracking, watch);
         var logAtLook = await Command((s, _) => s.PegasusLogNow());
         var running = leaving ? false
             : (await Task.Run(() => plans.Watch.Running([Tools.Pegasus]), _stop.Token)).GetValueOrDefault(Tools.Pegasus);

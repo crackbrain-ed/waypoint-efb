@@ -3,7 +3,8 @@ using System.Net.Http.Json;
 using System.Text.Json;
 using WayPoint.App;
 using WayPoint.Core.Closing;
-using WayPoint.Core.Pegasus;
+using WayPoint.Core.Plugins;
+using WayPoint.Core.Plugins.Contracts;
 using WayPoint.Core.Setup;
 using WayPoint.Core.Sim;
 using static WayPoint.Tests.Support;
@@ -43,13 +44,6 @@ internal sealed class CountingWatch : IProgramWatch
     }
 }
 
-internal sealed class SaidReport : IPegasusReport
-{
-    public PegasusVerdict Verdict = PegasusVerdict.NoFlight;
-    public int Reads;
-    public PegasusVerdict Read() { Interlocked.Increment(ref Reads); return Verdict; }
-}
-
 internal sealed class Tooling
 {
     public CountingWatch Watch { get; } = new();
@@ -58,7 +52,9 @@ internal sealed class Tooling
     public ManualClock Clock { get; } = new();
     /// <summary>The closing rounds told before anything was asked.</summary>
     public List<int> Rounds { get; } = [];
-    public ClosingParts Parts => new(Watch, Closer, new FixedProgramDetector(Support.Programs).Executable, Pegasus, Clock, r => { lock (Rounds) Rounds.Add(r); });
+    /// <summary>The plugins that may hold their program back: Pegasus on <see cref="Pegasus"/>, unless a test brings its own.</summary>
+    public IReadOnlyList<Filled<IClosingGuard>>? Guards { get; init; }
+    public ClosingParts Parts => new(Watch, Closer, new FixedProgramDetector(Support.Programs).Executable, Guards ?? PegasusOn.Guards(Pegasus), Clock, r => { lock (Rounds) Rounds.Add(r); });
 }
 
 public sealed class ClosingHostTests
@@ -265,7 +261,7 @@ public sealed class ClosingHostTests
         var script = new ClosingScript(Path.Combine(fixtures, "closing", "example.jsonl"), () => at);
         var clock = new ManualClock();
         var parts = new ClosingParts(new ScriptedProgramWatch(script), new ScriptedToolCloser(script),
-            new FixedProgramDetector(Support.Programs).Executable, new FixturePegasusReport(Path.Combine(fixtures, "pegasus", "example.jsonl"), () => at), clock);
+            new FixedProgramDetector(Support.Programs).Executable, PegasusOn.Guards(new FixtureProgramLog(Path.Combine(fixtures, "pegasus", "example.jsonl"), () => at)), clock);
         await using var host = await Host.Start(new QuietSource(), closing: parts);
         await host.Setup("tools", new { ticked = new[] { "msfs2024", "activeSky", "vpilot", "pegasus" } });
         await host.Setup("closing", new { on = true });

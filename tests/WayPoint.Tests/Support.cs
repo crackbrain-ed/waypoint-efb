@@ -36,8 +36,8 @@ internal static class Support
         new(Programs.All.Where(id => id != ProgramList.Sim).Select(id => Programs.Find(id)! with { Process = process }));
 
     /// <summary>The program's own plugins, started. A busy PC never makes one of them late here.</summary>
-    public static WayPoint.Core.Plugins.PluginRegistry BuiltIns(WayPoint.Core.Plugins.ILoopback? loopback = null, WayPoint.Core.Plugins.PluginOutside? outside = null) =>
-        WayPoint.Core.Plugins.PluginRegistry.Start(WayPoint.Plugins.BuiltIn.All, _ => { }, loopback is null ? null : WayPoint.App.Services.HostParts(loopback, WayPoint.Core.Plugins.PluginPc.Invented(Path.Combine(AppContext.BaseDirectory, "fixtures"), _ => null), outside ?? WayPoint.Core.Plugins.PluginOutside.Nothing, WayPoint.Core.Plugins.PluginPages.Nothing), limits: new() { SimLoop = TimeSpan.FromSeconds(30) });
+    public static WayPoint.Core.Plugins.PluginRegistry BuiltIns(WayPoint.Core.Plugins.ILoopback? loopback = null, WayPoint.Core.Plugins.PluginOutside? outside = null, Func<WayPoint.Core.Plugins.Contracts.PluginManifest, WayPoint.Core.Plugins.IProgramLog?>? logs = null) =>
+        WayPoint.Core.Plugins.PluginRegistry.Start(WayPoint.Plugins.BuiltIn.All, _ => { }, loopback is null ? null : WayPoint.App.Services.HostParts(loopback, WayPoint.Core.Plugins.PluginPc.Invented(Path.Combine(AppContext.BaseDirectory, "fixtures"), _ => null, logs: logs), outside ?? WayPoint.Core.Plugins.PluginOutside.Nothing, WayPoint.Core.Plugins.PluginPages.Nothing), limits: new() { SimLoop = TimeSpan.FromSeconds(30) });
 
     /// <summary>The sample with this value of a plugin's variable, or without one.</summary>
     public static SimSample Own(this SimSample sample, string key, int? value)

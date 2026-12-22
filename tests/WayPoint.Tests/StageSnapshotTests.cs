@@ -3,6 +3,8 @@ using System.Text.Json.Nodes;
 using WayPoint.Core.Booking;
 using WayPoint.Core.Network;
 using WayPoint.Core.Pegasus;
+using WayPoint.Core.Plugins.Contracts;
+using WayPoint.Core.Tracking;
 using WayPoint.Core.Pages;
 using WayPoint.Core.Plans;
 using WayPoint.Core.Setup;
@@ -253,9 +255,9 @@ public sealed class StageSnapshotTests
         }
 
         /// <summary>What Pegasus's log said, as a readable log.</summary>
-        public Drive Pegasus(params PegasusSign[] signs)
+        public Drive Pegasus(params TrackerSign[] signs)
         {
-            Session.PegasusArrived(Session.FlightId!, new PegasusRead(true, signs), _now);
+            Session.PegasusArrived(Session.FlightId!, new TrackerRead(true, signs), _now);
             return this;
         }
 
@@ -456,7 +458,7 @@ public sealed class StageSnapshotTests
 
     /// <summary>The same flight on the stand, with the report still to be completed in Pegasus.</summary>
     private static Drive HandledStand(bool submit = true) => Handled(submit).DoneAsk(AskId.RefreshPegasus).Any2Gsx(0).Play(30)
-        .Pegasus().Pegasus(PegasusSign.TrackingStarted).On(2860).Pegasus(PegasusSign.Completed);
+        .Pegasus().Pegasus(TrackerSign.TrackingStarted).On(2860).Pegasus(TrackerSign.Completed);
 
     /// <summary>The booking picked up, MSFS up, vPilot and Pegasus on their way.</summary>
     private static Drive Starting() => new Drive(() => AirlineSetup).StartTheTools(Plans.Start(Tools.VamsysVatsim))
@@ -568,7 +570,7 @@ public sealed class StageSnapshotTests
         "vamsys-aircraft-differs" => Vamsys(false).ReadChanged(plan => plan["params"]!["static_id"] = "vamsys-900001"),
         "vamsys-pegasus-start" => VamsysLoaded(),
         "vamsys-pegasus-amber" => VamsysLoaded().On(300),
-        "vamsys-complete" => VamsysLoaded().Pegasus(PegasusSign.TrackingStarted).On(2860),
+        "vamsys-complete" => VamsysLoaded().Pegasus(TrackerSign.TrackingStarted).On(2860),
         "vamsys-window-working" => VamsysWindow().Window(BookingAt.Aircraft),
         "vamsys-window-stopped" => VamsysWindow().Window(BookingAt.SignedOut),
         "vamsys-window-booked" => VamsysWindow().BookedInWindow(),

@@ -22,7 +22,8 @@ public sealed record WorkerPlans(PlanReader Reader, Core.Plugins.ILoopback Loopb
     public INetworkConnector? Connector { get; init; }
     public Action<DateTimeOffset>? NetworkStarted { get; init; }
     public IInstalledAircraft? Installed { get; init; }
-    public WayPoint.Core.Pegasus.IPegasusLog? Pegasus { get; init; }
+    /// <summary>Follows the flight in the log of the airline's tracker. Without it nothing is known of that.</summary>
+    public WayPoint.Core.Tracking.FlightTracking? Tracking { get; init; }
     public IPlanHandOver? HandOver { get; init; }
     public WayPoint.Core.Booking.IBookingHandOver? Booking { get; init; }
     /// <summary>Filing in wayPoint's own window. Without it the ask opens the browser, as before.</summary>
@@ -79,10 +80,11 @@ public sealed record ProfilesView(string State, IReadOnlyList<ProfileChoice> Lis
     DateTimeOffset? ReadAt, string? Limit, int? LimitSeconds);
 
 /// <param name="Executable">The only program file of a tool that may be asked, or null.</param>
+/// <param name="Guards">The plugins that may hold their own program back.</param>
 /// <param name="Clock">Real time, never the replay's: the 30 s are the pilot's.</param>
 /// <param name="NewRound">Told the closing round before its tools and apps are asked: Windows' question is asked once per round.</param>
 public sealed record ClosingParts(
-    IProgramWatch Watch, IToolCloser Closer, Func<string, string?> Executable, WayPoint.Core.Pegasus.IPegasusReport Pegasus, TimeProvider Clock,
+    IProgramWatch Watch, IToolCloser Closer, Func<string, string?> Executable, IReadOnlyList<Core.Plugins.Filled<Core.Plugins.Contracts.IClosingGuard>> Guards, TimeProvider Clock,
     Action<int>? NewRound = null);
 
 /// <summary>The only caller of the session: signals, the 1 s tick and commands go through one channel.</summary>
@@ -117,6 +119,8 @@ public sealed partial class SessionWorker : IAsyncDisposable, ISessionCommands
     private readonly SemaphoreSlim _closingTurn = new(1, 1);
     /// <summary>The waits for asked tools; no turn waits for them.</summary>
     private readonly System.Collections.Concurrent.ConcurrentBag<Task> _closes = [];
+    /// <summary>What each guard was asked last. Used in a closing turn only.</summary>
+    private readonly Dictionary<string, Task> _guardsAsked = [];
     private readonly long _closingFrom;
     /// <summary>The program's, not a flight's. Used on the session's channel only.</summary>
     /// <summary>By the network's id: one is not held back by another.</summary>
@@ -247,7 +251,9 @@ public sealed partial class SessionWorker : IAsyncDisposable, ISessionCommands
     private async Task ClosingTurn(SetupService setup, ClosingParts parts)
     {
         TimeSpan Elapsed() => parts.Clock.GetElapsedTime(_closingFrom);
-        var (needs, look, apps) = await Command((s, _) =>
+        // Lines of the tracker that nobody understood may say that another report is open.
+        bool Proven(FlightSession s) => s.PegasusReportProven && _plans?.Tracking?.Behind != true;
+        var (needs, look, apps, proven) = await Command((s, _) =>
         {
             var apps = AppsToClose();
             var needs = _closing.Needs(setup.Settings.CloseTools || apps.Count > 0, Elapsed());
@@ -256,21 +262,24 @@ public sealed partial class SessionWorker : IAsyncDisposable, ISessionCommands
             // The ticked tools, and those still named on the page.
             var tools = needs is ClosingNeeds.Nothing or ClosingNeeds.Msfs ? [] : setup.ToClose
                 .Concat(view?.Tools.Where(t => !t.App).Select(t => t.Id) ?? []).Distinct().ToList();
-            return (needs, tools, apps);
+            return (needs, tools, apps, Proven(s));
         });
         // Off, or not yet time: no process and no log is read.
         if (needs == ClosingNeeds.Nothing) return;
 
         var running = await Task.Run(() => parts.Watch.Running([ProgramList.Sim, .. look]), _stop.Token);
-        var report = needs == ClosingNeeds.MsfsToolsAndPegasus ? await Task.Run(parts.Pegasus.Read, _stop.Token) : (WayPoint.Core.Pegasus.PegasusVerdict?)null;
+        var guards = await AskGuards(parts, needs == ClosingNeeds.MsfsToolsAndGuards ? look : [], proven);
         var alive = apps.Count == 0 ? [] : await Task.Run(
             () => apps.ToDictionary(a => a.Id, a => _plans!.Apps!.Parts.Watch.Alive(a.Run)), _stop.Token);
         var (ask, askApps, round) = await Command((s, _) =>
         {
+            // The proof went while they were asked: what was said with it counts for nothing.
+            if (proven && !Proven(s)) guards = guards.Keys.ToDictionary(g => g, _ => (Core.Plugins.Contracts.ClosingWait?)null);
+            if (_plans?.Tracking is { Missed: true, Program: var tracked } && guards.TryGetValue(tracked, out var told)) guards[tracked] = ClosingRules.WithLinesMissed(told);
             var facts = new ClosingFacts(setup.ToClose, setup.Settings.CloseTools || apps.Count > 0, running.GetValueOrDefault(ProgramList.Sim),
-                s.OffBlocksUnfinished(), running, report)
+                s.OffBlocksUnfinished(), running, guards)
             {
-                SimLinked = s.SimLinked, ReportProven = s.PegasusReportProven,
+                SimLinked = s.SimLinked,
                 AppsToClose = apps.Select(a => a.Id).ToList(), AppsRunning = alive,
             };
             var ask = _closing.Step(facts, Elapsed());
@@ -286,6 +295,32 @@ public sealed partial class SessionWorker : IAsyncDisposable, ISessionCommands
         if (ask.Count > 0 || askApps.Count > 0) parts.NewRound?.Invoke(round);
         foreach (var tool in ask) _closes.Add(Task.Run(() => Close(parts, tool, round)));
         foreach (var (id, run) in askApps) _closes.Add(Task.Run(() => CloseApp(id, run, round)));
+    }
+
+    /// <summary>
+    /// What the plugins say of closing their own programs, for each that may hold its own back. One that takes its time is waited
+    /// for a moment and no longer, and not asked again before it is back: the other programs close when they would.
+    /// </summary>
+    /// <param name="of">The programs asked about.</param>
+    private async Task<Dictionary<string, Core.Plugins.Contracts.ClosingWait?>> AskGuards(ClosingParts parts, IReadOnlyList<string> of, bool proven)
+    {
+        var said = parts.Guards.ToDictionary(g => g.Plugin.Id, _ => (Core.Plugins.Contracts.ClosingWait?)null);
+        var asked = parts.Guards.Where(g => of.Contains(g.Plugin.Id) && _guardsAsked.GetValueOrDefault(g.Plugin.Id) is null or { IsCompleted: true })
+            .Select(g => (g.Plugin.Id, Answer: g.AskAsync((p, ct) => p.WaitAsync(proven, ct), _stop.Token))).ToList();
+        if (asked.Count == 0) return said;
+        foreach (var (id, answer) in asked) _guardsAsked[id] = answer;
+        var all = Task.WhenAll(asked.Select(a => a.Answer));
+        // One that fails after its moment is looked at by nobody else.
+        _ = all.ContinueWith(t => _ = t.Exception, CancellationToken.None, TaskContinuationOptions.OnlyOnFaulted | TaskContinuationOptions.ExecuteSynchronously, TaskScheduler.Default);
+        using (var moment = CancellationTokenSource.CreateLinkedTokenSource(_stop.Token))
+        {
+            await Task.WhenAny(all, Task.Delay(ClosingRules.GuardWait, moment.Token));
+            await moment.CancelAsync();
+        }
+        _stop.Token.ThrowIfCancellationRequested();
+        foreach (var (id, answer) in asked)
+            if (answer.IsCompletedSuccessfully) said[id] = (await answer).Is(out var wait) ? wait : ClosingRules.NoAnswer;
+        return said;
     }
 
     private async Task Close(ClosingParts parts, string tool, int round)
@@ -370,9 +405,9 @@ public sealed partial class SessionWorker : IAsyncDisposable, ISessionCommands
                 var at = plans.Starting is null ? default : StartingElapsed();
                 var running = ticked.Count > 0 ? plans.Watch.Running(ticked) : new Dictionary<string, bool?>();
                 await Command((s, now) => { s.ToolsSeen(running, at, now); return true; });
-                // Before the early return for the loading program: an airline flight follows Pegasus's log whatever else is read.
-                if (plans.Pegasus is { } pegasus && await Command((s, _) => s.PegasusWatch()) is { } watch)
-                    await ReadPegasusLogAsync(pegasus, watch);
+                // Before the early return for the loading program: an airline flight follows its tracker whatever else is read.
+                if (plans.Tracking is { } tracking && await Command((s, _) => s.PegasusWatch()) is { } watch)
+                    await ReadTrackerAsync(tracking, watch);
             }
             var (ask, generation) = await Command((s, _) => (due || s.LoaderUnread ? s.LoaderToAsk() : null, s.Generation));
             if (ask is not { } to) return;

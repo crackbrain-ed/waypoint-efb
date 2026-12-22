@@ -1,5 +1,7 @@
 using System.Text.Json;
 using WayPoint.Core.Pegasus;
+using WayPoint.Core.Plugins;
+using WayPoint.Core.Plugins.Contracts;
 using WayPoint.Core.Recording;
 
 namespace WayPoint.Core.Plans;
@@ -16,19 +18,19 @@ public sealed partial class PlanFlow
 
     public PegasusLogFacts Log => new(_readable, _completed, _trackedLines, _sentLines, _startsFailed);
 
-    private void Count(PegasusSign sign, bool moved)
+    private void Count(TrackerSign sign, bool moved)
     {
         switch (sign)
         {
-            case PegasusSign.TrackingStarted:
+            case TrackerSign.TrackingStarted:
                 _trackedLines++;
                 _completed = false;
                 break;
-            case PegasusSign.OnGround or PegasusSign.Flying: _completed = false; break;
+            case TrackerSign.OnGround or TrackerSign.Flying: _completed = false; break;
             // Before the flight has moved, it is the flight before's.
-            case PegasusSign.Completed when moved: _completed = true; break;
-            case PegasusSign.ReportSending: _sentLines++; break;
-            case PegasusSign.StartFailed: _startsFailed++; break;
+            case TrackerSign.Completed when moved: _completed = true; break;
+            case TrackerSign.ReportSending: _sentLines++; break;
+            case TrackerSign.StartFailed: _startsFailed++; break;
         }
     }
 
@@ -72,11 +74,17 @@ public sealed partial class PlanFlow
         open && words.Of(id) is { } own ? (own.Title ?? title, own.Line)
             : (title, line.Replace(" wayPoint never files it for you.", "", StringComparison.Ordinal));
 
-    private const string NotStarted = "Pegasus hasn't started the flight.";
-    private const string DoubtedLine = NotStarted + " Start it there, or tap Done again to close this.";
+    /// <summary>The flight tracker of this flow; null when it has none.</summary>
+    private readonly PluginEntry? _tracker;
+
+    private string NotStarted => $"{_tracker?.Manifest?.Program?.Called ?? _tracker?.Name ?? "Your tracker"} hasn't started the flight.";
+
+    /// <summary>The tracker's own part of the flight on the page, under its key: what <see cref="TrackerNotStarted"/> says; null when that is nothing.</summary>
+    public Dictionary<string, object>? OfTracker(IReadOnlyList<AskView> asks) =>
+        _tracker is { Id: var id } && TrackerNotStarted(asks) is { } line ? new() { [$"{id}NotStarted"] = line } : null;
 
     /// <summary>Said in place of "every step is done" while the log shows no tracking, with what there is to do; else null.</summary>
-    public string? PegasusNotStarted(IReadOnlyList<AskView> asks)
+    public string? TrackerNotStarted(IReadOnlyList<AskView> asks)
     {
         var start = StateOf(AskId.StartPegasus);
         if (!WithPegasus || Handling is not { On: true } || !_readable || _tracking || start == "seen"

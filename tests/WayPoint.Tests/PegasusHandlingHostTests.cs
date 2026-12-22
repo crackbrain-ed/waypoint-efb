@@ -3,6 +3,8 @@ using System.Text.Json;
 using WayPoint.App;
 using WayPoint.Core.Closing;
 using WayPoint.Core.Pegasus;
+using WayPoint.Core.Plugins;
+using WayPoint.Core.Plugins.Contracts;
 using WayPoint.Core.Recording;
 using WayPoint.Core.Setup;
 using static WayPoint.Tests.PegasusHandlingHostTests;
@@ -93,19 +95,26 @@ internal sealed class NotingWindow(IPegasusWindow inner) : IPegasusWindow
 }
 
 /// <summary>A log whose read can be held, so that something else happens in the middle of a turn.</summary>
-internal sealed class GatedLog(IPegasusLog inner) : IPegasusLog
+internal sealed class GatedLog(IProgramLog inner) : IProgramLog
 {
     public ManualResetEventSlim? Gate { get; set; }
     public ManualResetEventSlim Reading { get; } = new();
+    /// <summary>A line more at the next read.</summary>
+    public string? Adds { get; set; }
 
-    public PegasusRead Read(string watch)
+    public bool? Back(Func<string, bool> found, CancellationToken ct) => inner.Back(found, ct);
+
+    public LogLines Since(string watch)
     {
         if (Gate is { } gate)
         {
             Reading.Set();
             gate.Wait(TimeSpan.FromSeconds(30));
         }
-        return inner.Read(watch);
+        var read = inner.Since(watch);
+        if (Adds is not { } line) return read;
+        Adds = null;
+        return read with { Lines = read.Lines.Add(line) };
     }
 }
 
@@ -138,10 +147,10 @@ internal sealed class HandledRun : IAsyncDisposable
 
     public static async Task<HandledRun> Start(
         string script = "handled", bool on = true, bool submit = true, bool page = true, ClosingParts? closing = null,
-        Func<TempFolder, IFlightStore>? store = null, TempFolder? folder = null)
+        Func<TempFolder, IFlightStore>? store = null, TempFolder? folder = null, PluginRegistry? plugins = null)
     {
         var run = new HandledRun(script);
-        run.Host = await Host.Start(run.Source, folder: folder, pegasus: run.Log, closing: closing, store: store, watch: run.Watch,
+        run.Host = await Host.Start(run.Source, folder: folder, pegasus: run.Log, closing: closing, store: store, watch: run.Watch, plugins: plugins,
             handling: new(run.Window, new FixedProgramDetector(Support.Programs).Executable, PegasusNames.Shipped, run.Source.Hand));
         await VamsysRunTests.SetUp(run.Host);
         if (on) await run.Host.Setup("pegasus", new { on = true });
@@ -220,7 +229,7 @@ internal sealed class HandledRun : IAsyncDisposable
     }
 
     /// <summary>Lines of the log, as the other loop would bring them.</summary>
-    public Task Arrive(params PegasusSign[] signs) => Host.Command((s, now) =>
+    public Task Arrive(params TrackerSign[] signs) => Host.Command((s, now) =>
     {
         s.PegasusArrived(s.PegasusWatch()!, new(true, signs), now);
         return true;
@@ -571,9 +580,9 @@ public sealed class PegasusOnePressHostTests
     }
 
     [Theory]
-    [InlineData(PegasusSign.TrackingStarted)]
-    [InlineData(PegasusSign.ReportSending)]
-    public async Task A_later_line_or_the_setting_off_takes_the_proof_from_closing(PegasusSign later)
+    [InlineData(TrackerSign.TrackingStarted)]
+    [InlineData(TrackerSign.ReportSending)]
+    public async Task A_later_line_or_the_setting_off_takes_the_proof_from_closing(TrackerSign later)
     {
         await using var run = await HandledRun.Start();
         await run.Fly(() => run.Pressed.Count == 2);
@@ -594,7 +603,7 @@ public sealed class PegasusOnePressHostTests
         await using var run = await HandledRun.Start(submit: false);
         await run.Fly(() => run.Pressed.Count == 1);
         await run.Run(15);
-        await run.Arrive(PegasusSign.ReportSending);
+        await run.Arrive(TrackerSign.ReportSending);
         await run.Run(5);
         Assert.False(await run.Host.Command((s, _) => s.PegasusReportProven));
     }
@@ -610,8 +619,8 @@ public sealed class PegasusOnePressHostTests
         await run.Host.Ok("/api/flights", VamsysRunTests.Booking());
         await ReadPlan(run);
         // The same counts as at the proof: only the flight differs.
-        await run.Arrive([.. Enumerable.Repeat(PegasusSign.TrackingStarted, proven.Tracked),
-            .. Enumerable.Repeat(PegasusSign.ReportSending, proven.Sent)]);
+        await run.Arrive([.. Enumerable.Repeat(TrackerSign.TrackingStarted, proven.Tracked),
+            .. Enumerable.Repeat(TrackerSign.ReportSending, proven.Sent)]);
         var log = await run.Host.Command((s, _) => s.PegasusLogNow()!);
         Assert.Equal((proven.Tracked, proven.Sent), (log.Tracked, log.Sent));
         Assert.False(await run.Host.Command((s, _) => s.PegasusReportProven));
@@ -936,7 +945,7 @@ public sealed class PegasusPagesHostTests
         await using var run = await HandledRun.Start("flight-end-other", folder: folder);
         run.Source.Hand.Advance(TimeSpan.FromSeconds(3000));
         await run.Run(5);
-        await run.Arrive(PegasusSign.Completed);
+        await run.Arrive(TrackerSign.Completed);
         await run.Run(20);
         Assert.Equal(BookingMatch.Differs, run.Window.LastLook!.UserLine);
         var report = (await run.Flight()).GetProperty("report");

@@ -99,7 +99,8 @@ internal sealed class PinnedRun : IAsyncDisposable
             },
         };
         var setup = new SetupService(services.Settings, reader, services.Detector, Clock) { Wallpapers = new WallpaperStore(DataFolder, Note) };
-        var plugins = Support.BuiltIns(services.Loopback, PluginOutside.Through(http, calls.Sites, version));
+        // Pegasus is read where it is pressed: the same script.
+        var plugins = Support.BuiltIns(services.Loopback, PluginOutside.Through(http, calls.Sites, version), _ => hands?.Pegasus ?? services.Tracking!.Log);
         var session = new FlightSession(new FlightRecorder(_store, Note), new StageRules(), new SessionRules(), _source.Kind, () => setup.Settings, Note,
             new ReportKeeperFile(DataFolder, Note), Clock, plugins) { Directory = airports, AircraftProfiles = plugins.Profiles };
         Programs.Apps = Pc;
@@ -110,9 +111,9 @@ internal sealed class PinnedRun : IAsyncDisposable
             Networks = PluginNetwork.Of(plugins, Clock), Sky = services.Plugins.Filler<WayPoint.Core.Plugins.Contracts.ISimWeather>(), RealWeather = StandIns.Forecast(http, version), Connector = services.Connector,
             Installed = services.Installed, Aircraft = services.Aircraft, Profiles = services.Profiles, Airframes = services.Airframes,
             AirlineAirport = services.AirlineAirport, Jumpseat = services.Jumpseat, JumpseatPress = services.JumpseatPress, Outside = calls,
-            Pegasus = hands?.Pegasus ?? services.Pegasus, HandOver = services.HandOver, Booking = services.Booking, Sessions = services.Sessions, OwnPages = services.OwnPages, Lists = services.Lists,
+            Tracking = hands is null ? services.Tracking : new(hands.Pegasus, plugins.Filler<WayPoint.Core.Plugins.Contracts.IFlightTracker>()!), HandOver = services.HandOver, Booking = services.Booking, Sessions = services.Sessions, OwnPages = services.OwnPages, Lists = services.Lists,
             Events = services.AirlineEvents, Filing = hands?.Filing ?? services.Filing, Client = new(hands?.VPilot ?? services.Client, Clock), Clock = Clock, BookedWait = TimeSpan.Zero,
-            Closing = new(Programs, Programs, services.Detector.Executable, hands?.Pegasus ?? services.PegasusReport, Clock),
+            Closing = new(Programs, Programs, services.Detector.Executable, plugins.Filling<WayPoint.Core.Plugins.Contracts.IClosingGuard>(), Clock),
             Starting = new(Programs, Programs, Clock),
             Handling = hands is null ? null : new(hands.Pegasus, services.Detector.Executable, PegasusNames.Shipped, Clock),
             Apps = apps, Front = services.Front,

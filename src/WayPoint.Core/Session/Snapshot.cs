@@ -207,9 +207,9 @@ public sealed record FlightView(
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public Starting.StartingView? Starting { get; init; }
     public IReadOnlyList<CheckView> Checks { get; init; } = [];
-    /// <summary>Said where "every step is done" would stand, while Pegasus's log shows no tracking.</summary>
-    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
-    public string? PegasusNotStarted { get; init; }
+    /// <summary>What a plugin has on the page of the flight, each under a key that begins with the plugin's id. The page finds it beside the core's own.</summary>
+    [JsonExtensionData]
+    public Dictionary<string, object>? OfPlugins { get; init; }
     public LoadingView? Loading { get; init; }
     /// <summary>Null for a flight that is not flown on the network.</summary>
     public Network.NetworkView? Network { get; init; }

@@ -1,14 +1,16 @@
+using System.Collections.Immutable;
 using System.Text.Json;
+using WayPoint.Core.Plugins;
 
 namespace WayPoint.Core.Pegasus;
 
 /// <summary>
-/// For a replay: one script stands for Pegasus's log, its report and its window, so a press writes the line that all
-/// three then show. A line with "at" comes at that replay time; a line with "on" comes "after" seconds of
+/// For a replay: one script stands for Pegasus's log and its window, so a press writes the line that both
+/// then show. A line with "at" comes at that replay time; a line with "on" comes "after" seconds of
 /// <paramref name="clock"/> from the press of that control.
 /// </summary>
 public sealed class PegasusScript(string path, Func<TimeSpan> elapsed, PegasusNames names, TimeProvider? clock = null)
-    : IPegasusLog, IPegasusReport, IPegasusWindow
+    : IProgramLog, IPegasusWindow
 {
     public static IReadOnlyList<string> Names { get; } = ["example", "handled", "send-fails", "tray", "question", "other-booking", "no-sim", "no-flight-view", "listed", "beta", "pilot-first"];
 
@@ -50,7 +52,7 @@ public sealed class PegasusScript(string path, Func<TimeSpan> elapsed, PegasusNa
         }
     }
 
-    PegasusRead IPegasusLog.Read(string watch)
+    LogLines IProgramLog.Since(string watch)
     {
         lock (_gate)
         {
@@ -58,34 +60,31 @@ public sealed class PegasusScript(string path, Func<TimeSpan> elapsed, PegasusNa
             {
                 Advance();
                 if (watch != _watch) (_watch, _read) = (watch, _written.Count);
-                var signs = _written.Skip(_read).Select(PegasusLines.Sign).OfType<PegasusSign>().ToList();
+                var lines = _written.Skip(_read).ToImmutableList();
                 _read = _written.Count;
-                return new(true, signs);
+                return new(true, lines);
             }
             catch (Exception e) when (e is IOException or UnauthorizedAccessException or JsonException)
             {
-                return PegasusRead.Unreadable;
+                return LogLines.Unreadable;
             }
         }
     }
 
-    PegasusVerdict IPegasusReport.Read()
+    bool? IProgramLog.Back(Func<string, bool> found, CancellationToken ct)
     {
+        List<string> lines;
         lock (_gate)
         {
-            try
-            {
-                Advance();
-                var walk = new ReportWalk();
-                for (var i = _written.Count - 1; i >= 0; i--)
-                    if (walk.Take(_written[i]) is { } verdict) return verdict;
-                return PegasusVerdict.CantTell;
-            }
+            try { Advance(); }
             catch (Exception e) when (e is IOException or UnauthorizedAccessException or JsonException)
             {
-                return PegasusVerdict.CantTell;
+                return null;
             }
+            lines = _written.ToList();
         }
+        lines.Reverse();
+        return lines.Any(found);
     }
 
     public Task<PegasusLook> LookAsync(string? executable, PegasusFlight? flight, CancellationToken ct)

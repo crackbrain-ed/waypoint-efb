@@ -190,7 +190,7 @@ public sealed class SimWeatherTests : IDisposable
     [Fact]
     public void The_line_with_the_swap_is_the_one_of_the_program_that_gives_the_weather()
     {
-        var other = Whatever.Make(Manifested("exampleSky", PluginKind.App, Capability.InstallRead) with { Program = new("ExampleSky") { Record = new(RecordBy.Name, "Example Sky"), Start = new(false, 10) } }, _ => null);
+        var other = Whatever.Make(Manifested("exampleSky", PluginKind.App, Capability.InstallRead, Capability.ProgramStart) with { Program = new("ExampleSky") { Record = new(RecordBy.Name, "Example Sky"), Start = new(false, 10) } }, _ => null);
         var programs = Registry([() => other]).Programs;
         Assert.Equal("exampleSky", programs.Weather!.Id);
     }

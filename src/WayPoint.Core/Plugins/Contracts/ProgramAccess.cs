@@ -81,6 +81,12 @@ public sealed record ProgramAccess(string Process)
     /// </summary>
     public bool ReadsAsItStands { get; init; }
 
+    /// <summary>
+    /// It writes a log in the folder of <see cref="Reads"/>, a file a day, named with this, the day in eight digits and ".log".
+    /// It is text in UTF-8. The core reads its end; a link in the way is followed, as the pilot may have moved the folder.
+    /// </summary>
+    public string? DailyLog { get; init; }
+
     /// <summary>Its files hold one byte a character; else they are UTF-8.</summary>
     public bool ReadsLatin1 { get; init; }
 }

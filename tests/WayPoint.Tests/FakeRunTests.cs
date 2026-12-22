@@ -8,6 +8,7 @@ using WayPoint.Core.Closing;
 using WayPoint.Core.Aircraft;
 using WayPoint.Core.Network;
 using WayPoint.Core.Pegasus;
+using WayPoint.Core.Plugins;
 using WayPoint.Core.Plans;
 using WayPoint.Core.Replay;
 using WayPoint.Core.Setup;
@@ -395,13 +396,13 @@ public sealed class WiringTests : IDisposable
         var s = Services.Build(options, Example(), _ => { });
         Assert.Equal(
             [typeof(ReplaySimSource), typeof(FixtureSimBriefSource), typeof(WayPoint.Core.Plugins.FixtureLoopback), typeof(FixedProgramDetector),
-                typeof(ScriptedToolWatch), typeof(RecordingUrlOpener), typeof(JsonSettingsStore), typeof(PluginNetwork), typeof(AskConnector), typeof(FixtureAircraft), typeof(FixturePegasusLog),
-                typeof(ScriptedToolWatch), typeof(ScriptedToolCloser), typeof(FixturePegasusReport),
+                typeof(ScriptedToolWatch), typeof(RecordingUrlOpener), typeof(JsonSettingsStore), typeof(PluginNetwork), typeof(AskConnector), typeof(FixtureAircraft), typeof(FixtureProgramLog),
+                typeof(ScriptedToolWatch), typeof(ScriptedToolCloser),
                 typeof(WebViewPageHost), typeof(WayPoint.Core.Plans.PlanWindow), typeof(FakePlanPage),
                 typeof(ScriptedToolWatch), typeof(ScriptedToolStarter), typeof(PegasusScript), typeof(WayPoint.Core.Pages.SiteSessions), typeof(WayPoint.Core.Network.FilingWindow), typeof(ScriptedClient),
                 typeof(WindowsHomeNetwork), typeof(WindowsFirewallCheck), typeof(WayPoint.Core.RealWorld.KeyedPluginSource), typeof(WayPoint.Core.RealWorld.FreePluginSource)],
-            new object[] { s.Sim, s.SimBrief, s.Loopback, s.Detector, s.Watch, s.Opener, s.Settings, s.Networks("vatsim")!, s.Connector, s.Installed, s.Pegasus,
-                s.ClosingWatch, s.Closer, s.PegasusReport, s.Pages, s.HandOver, s.FakePage!, s.StartingWatch, s.Starter, s.PegasusWindow, s.Sessions, s.Filing, s.Client, s.Network, s.Firewall, s.KeyedFlights, s.FreeFlights }.Select(x => x.GetType()));
+            new object[] { s.Sim, s.SimBrief, s.Loopback, s.Detector, s.Watch, s.Opener, s.Settings, s.Networks("vatsim")!, s.Connector, s.Installed, s.Tracking!.Log,
+                s.ClosingWatch, s.Closer, s.Pages, s.HandOver, s.FakePage!, s.StartingWatch, s.Starter, s.PegasusWindow, s.Sessions, s.Filing, s.Client, s.Network, s.Firewall, s.KeyedFlights, s.FreeFlights }.Select(x => x.GetType()));
         Assert.True(s.Booking is BookingWindow && s.Lists is WayPoint.Core.Booking.Lists.AirlineListWindow && s.AirlineEvents is WayPoint.Core.Events.AirlineEventsWindow);
         Assert.NotNull(s.FakeNetwork);
         // One watch for all, so a started program is seen.
@@ -422,12 +423,12 @@ public sealed class WiringTests : IDisposable
         var s = Services.Build(AppOptions.Parse(["--sim", "real", "--data", _folder.Path]), null, _ => { });
         Assert.Equal(
             [typeof(SimLinkSource), typeof(SimBriefHttpSource), typeof(WayPoint.Core.Plugins.LocalLoopback), typeof(WindowsProgramDetector),
-                typeof(ProcessWatch), typeof(ShellUrlOpener), typeof(JsonSettingsStore), typeof(PluginNetwork), typeof(AskConnector), typeof(CommunityAircraft), typeof(PegasusLogFile),
-                typeof(ProcessWatch), typeof(WindowsToolCloser), typeof(PegasusReportFile),
+                typeof(ProcessWatch), typeof(ShellUrlOpener), typeof(JsonSettingsStore), typeof(PluginNetwork), typeof(AskConnector), typeof(CommunityAircraft), typeof(DailyLogFiles),
+                typeof(ProcessWatch), typeof(WindowsToolCloser),
                 typeof(WebViewPageHost), typeof(WayPoint.Core.Plans.PlanWindow), typeof(ProcessWatch), typeof(WindowsToolStarter), typeof(WindowsPegasusWindow), typeof(WayPoint.Core.Pages.SiteSessions), typeof(WayPoint.Core.Network.FilingWindow), typeof(ClientPipe), typeof(CompanionFolder),
                 typeof(WindowsHomeNetwork), typeof(WindowsFirewallCheck), typeof(WayPoint.Core.RealWorld.KeyedPluginSource), typeof(WayPoint.Core.RealWorld.FreePluginSource)],
-            new object[] { s.Sim, s.SimBrief, s.Loopback, s.Detector, s.Watch, s.Opener, s.Settings, s.Networks("vatsim")!, s.Connector, s.Installed, s.Pegasus,
-                s.ClosingWatch, s.Closer, s.PegasusReport, s.Pages, s.HandOver, s.StartingWatch, s.Starter, s.PegasusWindow, s.Sessions, s.Filing, s.Client, s.PluginFolder!, s.Network, s.Firewall, s.KeyedFlights, s.FreeFlights }.Select(x => x.GetType()));
+            new object[] { s.Sim, s.SimBrief, s.Loopback, s.Detector, s.Watch, s.Opener, s.Settings, s.Networks("vatsim")!, s.Connector, s.Installed, s.Tracking!.Log,
+                s.ClosingWatch, s.Closer, s.Pages, s.HandOver, s.StartingWatch, s.Starter, s.PegasusWindow, s.Sessions, s.Filing, s.Client, s.PluginFolder!, s.Network, s.Firewall, s.KeyedFlights, s.FreeFlights }.Select(x => x.GetType()));
         Assert.Same(s.Networks("vatsim"), s.History);
         Assert.Null(s.FakeNetwork);
         // One process list for both.
@@ -596,7 +597,11 @@ public sealed class WiringTests : IDisposable
 
     [Fact]
     public void Only_Services_constructs_the_real_clients() => Only(
-        @"new (SimBriefHttpSource|LocalLoopback|WindowsProgramDetector|ShellUrlOpener|ProcessWatch|SimLinkSource|RealHttp|CommunityAircraft|PegasusLogFile|WindowsToolCloser|PegasusReportFile|WebViewPageHost|WindowsToolStarter|WindowsSimStart|WindowsPegasusWindow|WindowsAppSources|WindowsAppPicker|WindowsAppFront|ClientPipe|CompanionFolder|TabletPackage|WindowsCommunityPicker|WindowsHomeNetwork|WindowsFirewallCheck|WindowsElevatedClose)\b", "Services.cs");
+        @"new (SimBriefHttpSource|LocalLoopback|WindowsProgramDetector|ShellUrlOpener|ProcessWatch|SimLinkSource|RealHttp|CommunityAircraft|WindowsToolCloser|WebViewPageHost|WindowsToolStarter|WindowsSimStart|WindowsPegasusWindow|WindowsAppSources|WindowsAppPicker|WindowsAppFront|ClientPipe|CompanionFolder|TabletPackage|WindowsCommunityPicker|WindowsHomeNetwork|WindowsFirewallCheck|WindowsElevatedClose)\b|\bPluginPc\.Local\b", "Services.cs");
+
+    /// <summary>Behind the files of <see cref="PluginPc.Local"/>, which is the real PC's.</summary>
+    [Fact]
+    public void Only_the_host_reads_a_program_s_log() => Only(@"new DailyLogFiles\b", "PluginPc.cs");
 
     /// <summary>The look for the sim is the other place.</summary>
     [Fact]
@@ -632,11 +637,9 @@ public sealed class WiringTests : IDisposable
         // The airline is only ever the pilot's saved address. vAMSYS's own host is named in one file beside its plugin's declaration, for sign-in.
         Only(@"(?i)vamsys\.(io|com|net|app)", "BookingAddress.cs", "Manifest.cs");
         Only(@"(?i)pegasus\.vamsys");
-        // The Pegasus log is only read.
+        // The log of the airline's tracker is only read.
         Assert.DoesNotMatch(@"File\.(Write|Append|Create|Delete|Move|Copy)|FileMode\.(Create|Append|Truncate|OpenOrCreate)|FileAccess\.(Write|ReadWrite)|Directory\.(Create|Delete|Move)",
-            Sources().Single(s => s.Name == "PegasusLogFile.cs").Text);
-        Assert.DoesNotMatch(@"File\.(Write|Append|Create|Delete|Move|Copy)|FileMode\.(Create|Append|Truncate|OpenOrCreate)|FileAccess\.(Write|ReadWrite)|Directory\.(Create|Delete|Move)",
-            Sources().Single(s => s.Name == "PegasusReport.cs").Text);
+            Sources().Single(s => s.Name == "ProgramLog.cs").Text);
         // Erase everything removes wayPoint's own app id, and nothing else.
         Only(@"DeleteSubKey|DeleteValue|\.Kill\(", "WindowsToasts.cs");
         // The tablet's content policy names wayPoint's own live connection, and nothing else does.

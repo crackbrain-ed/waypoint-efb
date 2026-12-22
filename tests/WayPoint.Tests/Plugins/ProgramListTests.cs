@@ -18,7 +18,7 @@ public sealed class ProgramListTests
     private const string NotValid = "it declares a program that is not valid", IdNotValid = "its id is not valid";
 
     private static PluginManifest With(ProgramAccess program, string id = "example") =>
-        Manifested(id, PluginKind.App, Capability.InstallRead) with { Program = program with { Record = new(RecordBy.UserKey, "Example") } };
+        Manifested(id, PluginKind.App, Capability.InstallRead, Capability.ProgramStart, Capability.ProgramClose) with { Program = program with { Record = new(RecordBy.UserKey, "Example") } };
 
     [Fact]
     public void The_declared_programs_are_those_of_before_in_the_same_order()
