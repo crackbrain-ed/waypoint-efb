@@ -542,6 +542,11 @@ A value in the Now band is a label, the value, at most one more line, and one co
 | weather.own | Weather box, a part wayPoint can't read | Rows | Not measured: {dew point}, {VV///} · the report's own words, up to eight parts, then "and more in the {METAR}" | 1.0.11. Never a guess, never a part left out in silence. Outside text, drawn as text |
 | weather.press | Weather box | Press | METAR · ATIS | 1.0.11. Named after the text it opens. The sim's own values have no text and no press |
 | next.off.none | Open leg, off blocks without a time | Dash and line | No off-block time on the plan | 1.0.12. A plain dash where the countdown stands, hidden from screen readers; no colour. A page that lost the core keeps the plan time without countdown or colour |
+| leg.flaps | Open leg, Taxi out, Climb until up, Descent, Approach, Taxi in | Value | Up · {1+F} · Position {2} of {5} · Position {2} | 1.0.12. The lever, not the flaps. The name from wayPoint's own table of types; a type without a row gets the number, never a guessed name. Without the count of positions the number stands alone. How measured: MSFS · The position of the flap lever, read from the sim. Not the flaps themselves. |
+| leg.flaps.unknown | The same | Unknown | Not known · The aircraft doesn't report it. | 1.0.12. In the climb it stands too: wayPoint can't tell that the lever is up |
+| leg.autopilot | Open leg, Climb, Cruise, Descent, Approach | Value | On · Off | 1.0.12. "Off" only once the aircraft reported it on in this flight. How measured: MSFS · The sim's autopilot switch. Off is said only once it was on in this flight. |
+| leg.autopilot.unknown | The same | Unknown | Not known · This aircraft doesn't report its autopilot. | 1.0.12. Never "Off" here |
+| leg.mach | Speed tape, under the airspeed; Climb, Cruise, Descent | Figure | M .{78} · M {1.02} | 1.0.12. From FL250 up (placeholder). Not read: the airspeed alone, no word for it. The picture's label says "Mach 0.78" |
 
 ## 23. Prepare, who does each step, the asks in time order, and Connections (rounds 6 and 11)
 

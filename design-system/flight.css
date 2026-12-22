@@ -594,3 +594,10 @@ button.ol-chip--step { cursor: pointer; }
   .wp-app > .ol-ask { position: static; grid-area: bar; width: auto; max-height: 45dvh; margin: var(--space-2); }
   .ol-page[data-ask] { padding-bottom: 0; }
 }
+
+/* a fifth and a sixth value (the flap lever, the autopilot; 1.0.12) are a third row of the open leg: at the PC's width,
+   where the legs have a fixed height, they get the room; a sentence of two rows under one of them fits */
+.ol-band:has(.ol-values__grid > :nth-child(5)) { --ol-legs: calc(var(--space-12) * 8.75); }
+@container olpage (max-width: 1119px) {
+  .ol-band:has(.ol-values__grid > :nth-child(5)) { --ol-legs: calc(var(--space-12) * 7.25); }
+}
