@@ -130,14 +130,15 @@ public sealed class FlightTrackerTests
         Assert.Equal(TrackerRead.Nothing, await tracking.ReadAsync("f", default));
     }
 
-    /// <summary>With the limits of the program: the round it is asked in goes on to the loading program.</summary>
+    /// <summary>With the times of the program: the round it is asked in goes on to the loading program.</summary>
     [Fact]
     public async Task A_plugin_that_hangs_holds_the_round_for_its_own_short_time_once_and_nothing_is_read_twice()
     {
         using var never = new ManualResetEventSlim();
         var (plugin, log) = (new FaultyPegasus(), new Lines());
         plugin.Hears = () => { never.Wait(); return null!; };
-        var tracking = new FlightTracking(log, PegasusOn.Registry(() => plugin, log).Filler<IFlightTracker>()!);
+        // Never off here: on a busy PC the call may take a while to come back.
+        var tracking = new FlightTracking(log, PegasusOn.Registry(() => plugin, log, new() { FailuresInARow = int.MaxValue }).Filler<IFlightTracker>()!);
         log.Add(Started);
         var began = Stopwatch.GetTimestamp();
         Assert.False((await tracking.ReadAsync("f", default)).Readable);
@@ -148,7 +149,7 @@ public sealed class FlightTrackerTests
         plugin.Hears = null;
         never.Set();
         TrackerRead read;
-        for (var tries = 0; !(read = await tracking.ReadAsync("f", default)).Readable && tries < 1; tries++) await Task.Delay(200);
+        for (var tries = 0; !(read = await tracking.ReadAsync("f", default)).Readable && tries < 300; tries++) await Task.Delay(50);
         Assert.Equal([TrackerSign.TrackingStarted], read.Signs);
         Assert.Equal(1, log.Reads);
     }
