@@ -4,7 +4,7 @@ namespace WayPoint.Tests;
 
 public class BuildOutputTests
 {
-    private static string Root()
+    internal static string Root()
     {
         var root = new DirectoryInfo(AppContext.BaseDirectory);
         while (root is not null && !File.Exists(Path.Combine(root.FullName, "WayPoint.slnx"))) root = root.Parent;
