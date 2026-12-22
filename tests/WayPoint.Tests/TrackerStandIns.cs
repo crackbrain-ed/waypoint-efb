@@ -15,7 +15,7 @@ internal static class PegasusOn
         Registry(() => new PegasusPlugin(), log, limits, said);
 
     public static PluginRegistry Registry(Func<IPlugin> plugin, IProgramLog log, PluginLimits? limits = null, Action<string>? said = null) =>
-        PluginRegistry.Start([plugin], said ?? (_ => { }), PluginPc.Invented("none", _ => null, logs: _ => log).For, limits);
+        Registries.Start([plugin], said ?? (_ => { }), PluginPc.Invented("none", _ => null, logs: _ => log).For, limits);
 
     public static IReadOnlyList<Filled<IClosingGuard>> Guards(IProgramLog log) => Registry(log).Filling<IClosingGuard>();
 

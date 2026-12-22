@@ -235,7 +235,7 @@ public sealed class RealFlightTests : IDisposable
     [InlineData(false)]
     public async Task The_key_can_be_removed_and_a_free_flight_compared_while_the_other_plugin_is_out(bool refused)
     {
-        var registry = PluginRegistry.Start(BuiltIn.All.Select(make => (Func<IPlugin>)(() => make() is { Manifest.Id: "fr24" } p
+        var registry = Registries.Start(BuiltIn.All.Select(make => (Func<IPlugin>)(() => make() is { Manifest.Id: "fr24" } p
             ? refused ? Whatever.Make(p.Manifest with { Version = "" }, _ => null) : p : make())), _log.Add);
         if (!refused) registry.Find("fr24")!.Fail("an example");
         var slot = RealSources.Slot(_folder.Path, new FakeProtector(), _log.Add);

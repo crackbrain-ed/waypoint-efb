@@ -424,7 +424,7 @@ public sealed class FilingPluginTests
         var registry = Started([new Files("one"), new Files("two")]).Registry;
         var (one, two) = (NetworkFiling.Of(registry, "one")!, NetworkFiling.Of(registry, "two")!);
         var plan = Tests.Plans.Read("matching.json", "wp-1").Plan;
-        Uri? Address(NetworkFiling on, string link) => on.AddressOf(plan with { FilingLink = link });
+        Uri? Address(NetworkFiling on, string link) => on.AddressOf(plan with { FilingLinks = plan.FilingLinks.SetItem(Tools.FiledOn, link) });
 
         Assert.NotNull(Address(one, LinkOf("one.example")));
         Assert.NotNull(Address(two, LinkOf("two.example")));

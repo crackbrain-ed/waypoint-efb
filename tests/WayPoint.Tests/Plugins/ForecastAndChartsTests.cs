@@ -12,7 +12,7 @@ public sealed class ForecastAndChartsTests
 {
     private static readonly PlanSummary Plan = WayPoint.Tests.Plans.Read("matching.json").Plan;
 
-    private static IPlugin Linking(Func<object?> link, params string[] hosts) => Whatever.Make(Manifested("pages", PluginKind.Network) with { LinkHosts = [.. hosts] }, _ => link());
+    private static IPlugin Linking(Func<object?> link, params string[] hosts) => Whatever.Make(Manifested("charts", PluginKind.Network) with { LinkHosts = [.. hosts] }, _ => link());
 
     private static string? Of(IPlugin plugin, out bool settled) => ChartsLink.Of(Plan, Started([plugin]).Registry.Filler<ICharts>(), out settled);
 

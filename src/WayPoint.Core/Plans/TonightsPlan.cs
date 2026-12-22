@@ -35,6 +35,7 @@ public static class TonightsPlan
     public static bool IsAirlinePlan(PlanSummary plan, string tag) => plan.StaticId is { } id && id.Length > tag.Length
         && id.StartsWith(tag, StringComparison.Ordinal) && id.AsSpan(tag.Length).IndexOfAnyExceptInRange('0', '9') < 0;
 
+    /// <param name="start">With the flight's plugins, which say whether it is an airline's.</param>
     /// <param name="accepted">The request id of an older plan the pilot chose with "Use this plan". On a SimBrief flight it
     /// counts even when it was a cancelled flight's: choosing it again says so.</param>
     /// <param name="tag">On an airline flight: what the tag of its plans begins with. Null when they are not known by one, because the pilot
@@ -42,7 +43,7 @@ public static class TonightsPlan
     public static Verdict Judge(PlanSummary plan, StartInfo start, string staticId, IReadOnlyList<CancelledFlight> cancelled,
         string? accepted = null, string? tag = null)
     {
-        var airline = Setup.Tools.Airline(start.Scenario);
+        var airline = start.Plugins is { Booked: true };
         if (airline && tag is not null && !IsAirlinePlan(plan, tag)) return new Verdict.NoAirlineTag();
         var chosen = plan.RequestId == accepted;
         if (!(chosen && !airline) && OfCancelled(plan, airline, cancelled)) return new Verdict.Cancelled();
@@ -60,7 +61,7 @@ public static class TonightsPlan
     /// airports if it has any, under 12 h older than Start, and not one a completed or cancelled flight already used.
     /// </summary>
     public static bool Acceptable(PlanSummary plan, StartInfo start, IReadOnlySet<string> flown, IReadOnlyList<CancelledFlight> cancelled, string? tag = null) =>
-        (!Setup.Tools.Airline(start.Scenario) || tag is null || IsAirlinePlan(plan, tag)) && !OfCancelled(plan, Setup.Tools.Airline(start.Scenario), cancelled)
+        (start.Plugins is not { Booked: true } || tag is null || IsAirlinePlan(plan, tag)) && !OfCancelled(plan, start.Plugins is { Booked: true }, cancelled)
         && (start.From == "" || (plan.Origin.Icao == start.From && plan.Destination.Icao == start.To))
         && start.At - plan.MadeAt < OlderThanStart && !flown.Contains(plan.RequestId);
 }

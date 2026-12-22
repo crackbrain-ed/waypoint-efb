@@ -22,7 +22,7 @@ public sealed partial class FlightSession
             if (flight.Status != FlightStatus.Completed) return (CommandResult.NotCompleted, null);
             var rows = store.LoadTrack(id);
             var record = store.LoadPlan(id);
-            var kept = PlanOf(id, record);
+            var kept = PlanOf(flight, record);
             var plan = kept.Plan;
             var metrics = MetricsOf(flight, rows, kept);
             var draft = ScoreDraft.Current;
@@ -34,7 +34,7 @@ public sealed partial class FlightSession
             var history = onType.Take(draft.LookBackFlights - 1).Select(e => History(e.Id, draft)).ToList();
 
             var gates = FlightScores.Gates(metrics, draft);
-            var (landing, flown) = FlightScores.From(metrics, new(onType.Count, flight.Start?.Scenario, plan is not null, kept.Unread), draft);
+            var (landing, flown) = FlightScores.From(metrics, new(onType.Count, Scenarios.Of(flight.Start), plan is not null, kept.Unread), draft);
             var debrief = FlightDebrief.From(flight, rows);
             var times = DebriefPlanOf(plan);
             var figures = debrief.Figures;
@@ -72,7 +72,7 @@ public sealed partial class FlightSession
         try
         {
             var rows = _recorder.Store.LoadTrack(flight.Id);
-            MetricsOf(flight, rows, PlanOf(flight.Id, _recorder.Store.LoadPlan(flight.Id)));
+            MetricsOf(flight, rows, PlanOf(flight, _recorder.Store.LoadPlan(flight.Id)));
             if (!_recorder.Failed) _recorder.Store.SaveApproach(flight.Id, ApproachRecordOf(flight, rows));
         }
         catch (Exception e)
@@ -88,7 +88,7 @@ public sealed partial class FlightSession
         var held = store.LoadMetrics(flight.Id);
         if (held.Count > 0 && held.All(m => m.Method == FlightMetrics.Method)) return held;
         rows ??= store.LoadTrack(flight.Id);
-        var plan = kept ?? PlanOf(flight.Id, store.LoadPlan(flight.Id));
+        var plan = kept ?? PlanOf(flight, store.LoadPlan(flight.Id));
         var metrics = FlightMetrics.From(flight, rows, store.LoadEvents(flight.Id), plan.Plan, plan.Unread);
         // Not the flight's numbers yet: they are worked out at the look that finds the plan read.
         if (plan.Unread) return metrics;
@@ -121,11 +121,12 @@ public sealed partial class FlightSession
     /// The plan kept with a flight. The one held was read already, so its planner isn't asked. Nothing here waits once the sim's
     /// samples come in.
     /// </summary>
-    private KeptPlan PlanOf(string flight, PlanRecord? record)
+    private KeptPlan PlanOf(StoredFlight flight, PlanRecord? record)
     {
         if (record is null) return KeptPlan.None;
-        if (_plan is not { Picked: { } picked, Record: { } own } held || held.FlightId != flight || own.RawJson != record.RawJson) return _keptPlans.Look(flight, record.RawJson);
-        _keptPlans.Keep(flight, record.RawJson, picked);
+        if (_plan is not { Picked: { } picked, Record: { } own } held || held.FlightId != flight.Id || own.RawJson != record.RawJson)
+            return _keptPlans.Look(flight.Id, record.RawJson, ReaderOf(Scenarios.Of(flight.Start)));
+        _keptPlans.Keep(flight.Id, record.RawJson, picked);
         return KeptPlan.Of(picked);
     }
 

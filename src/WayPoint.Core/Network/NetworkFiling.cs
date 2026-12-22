@@ -60,8 +60,7 @@ public sealed class NetworkFiling
     internal string? Script => _page.Script;
 
     /// <summary>The plan's filing link for this network; null when it has none that leads to its page.</summary>
-    // A plan carries one link until K24, which is for the network Tools.FiledOn.
-    public Uri? AddressOf(PlanSummary? plan) => _facts.FilingLinkKey == Tools.FiledOn ? FilingLink.Of(_page, plan?.FilingLink) : null;
+    public Uri? AddressOf(PlanSummary? plan) => _facts.FilingLinkKey is { } key ? FilingLink.Of(_page, plan?.FilingLinks.GetValueOrDefault(key)) : null;
 
     /// <summary>The flight plan inside an address <see cref="AddressOf"/> gave; null when it can't be read.</summary>
     public FilingText? TextIn(Uri address) => FilingText.Parse(address, _page.Text, _page.Endurance);

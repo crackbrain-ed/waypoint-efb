@@ -468,6 +468,7 @@ public sealed class FlightStore : IFlightStore
             while (row.Read())
             {
                 DateTimeOffset? Time(string c) => row[c] is long ms ? DateTimeOffset.FromUnixTimeMilliseconds(ms) : null;
+                var state = JsonSerializer.Deserialize<SavedState>((string)row["detector_state"])!;
                 flights.Add(new StoredFlight
                 {
                     Id = (string)row["id"],
@@ -481,9 +482,9 @@ public sealed class FlightStore : IFlightStore
                     InterruptedAt = Time("interrupted_at"),
                     InterruptionCause = row["interruption_cause"] is string c ? Enum.Parse<InterruptionCause>(c, true) : null,
                     ResumeRequestedAt = Time("resume_requested_at"),
-                    State = JsonSerializer.Deserialize<SavedState>((string)row["detector_state"])!,
+                    State = state,
                     Start = row["start_pressed_at"] is DBNull ? null : new(
-                        (string)row["scenario"], (string)row["from_icao"], row["to_icao"] as string, Time("start_pressed_at")!.Value),
+                        (string)row["scenario"], (string)row["from_icao"], row["to_icao"] as string, Time("start_pressed_at")!.Value) { Plugins = state.Plugins },
                 });
             }
         }
@@ -1002,7 +1003,7 @@ public sealed class FlightStore : IFlightStore
         ("$id", f.Id), ("$status", Text(f.Status)), ("$source", f.Source), ("$aircraft", f.AircraftTitle),
         ("$started", Ms(f.StartedAt)), ("$ended", Ms(f.EndedAt)), ("$saved", Ms(f.LastSavedAt)), ("$active", f.Active),
         ("$interrupted", Ms(f.InterruptedAt)), ("$cause", Text(f.InterruptionCause)), ("$resume", Ms(f.ResumeRequestedAt)),
-        ("$state", JsonSerializer.Serialize(f.State)),
+        ("$state", JsonSerializer.Serialize(f.State with { Plugins = f.Start?.Plugins })),
         ("$scenario", f.Start?.Scenario), ("$from", f.Start?.From), ("$to", f.Start?.To), ("$pressed", Ms(f.Start?.At)));
 
     private static long? Ms(DateTimeOffset? time) => time?.ToUnixTimeMilliseconds();

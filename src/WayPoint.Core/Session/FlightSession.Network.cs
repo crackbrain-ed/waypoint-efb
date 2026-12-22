@@ -18,7 +18,7 @@ public sealed partial class FlightSession
     private NetworkFlow? Network => _network is { } n && n.FlightId == _flight?.Id ? n : null;
 
     /// <summary>The pilot's id on the network of the flight held.</summary>
-    private MemberId? Member => _flight?.Start is { } start ? Settings.MemberOn(Tools.NetworkOf(start.Scenario)) : null;
+    private MemberId? Member => Its(On.Network).Member;
 
     public INetworkConnector Connector { get; set; } = new AskConnector();
 
@@ -30,7 +30,7 @@ public sealed partial class FlightSession
     /// </summary>
     public NetworkTicket? NetworkRequest() =>
         _flight is { Status: FlightStatus.Open or FlightStatus.Completed } flight && flight.Id != _doneId && !ReportOnly
-        && Network is { } network && Plan is { } plan && Member is { } id && Tools.NetworkOf(plan.Start.Scenario) is { } on
+        && Network is { } network && Plan is { } plan && Member is { } id && On.Network is { } on
         && (flight.Status != FlightStatus.Completed || network.BoundTo(id))
             ? new(flight.Id, _generation, on, id,
                 network.CheckPending || (plan.StateOf(AskId.SubmitFiling) == "open" && (!Moved(flight) || AwaitsProof(flight))))
@@ -99,8 +99,8 @@ public sealed partial class FlightSession
         if (_flight?.Id != id) return (CommandResult.NoFlight, null);
         if (Plan?.StateOf(AskId.SubmitFiling) is not { } state) return (CommandResult.NoAsk, null);
         if (state != "open" || _flight.Status != FlightStatus.Open) return (CommandResult.AskClosed, null);
-        if (Tools.Airline(Plan.Start.Scenario))
-            return Settings.Airline is { } site ? (CommandResult.Ok, site.Uri) : (CommandResult.SetupNeeded, null);
+        if (On.Booked)
+            return AirlineAt is { } site ? (CommandResult.Ok, site.Uri) : (CommandResult.SetupNeeded, null);
         return OnNetwork.Filing?.AddressOf(Plan.Picked) is { } address
             ? (CommandResult.Ok, address) : (CommandResult.NoFilingLink, null);
     }
@@ -176,6 +176,6 @@ public sealed partial class FlightSession
         if (view.State == "online" && Member is { } id && Network!.ConnectionOf(id) && OnNetwork.HasMap) view = view with { CanTrack = true };
         view = view with { Filing = view.Filing with { CanOpen = OnNetwork.Filing?.AddressOf(plan.Picked) is not null, Copy = FilingCopy(flight.Id, plan) } };
         // On an airline flight the filing page is the airline's site, so it opens whenever one is saved.
-        return Tools.Airline(plan.Start.Scenario) ? view with { Filing = view.Filing with { CanOpen = Settings.Airline is not null } } : view;
+        return On.Booked ? view with { Filing = view.Filing with { CanOpen = AirlineAt is not null } } : view;
     }
 }

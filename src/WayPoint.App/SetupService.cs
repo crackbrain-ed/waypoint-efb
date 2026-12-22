@@ -138,6 +138,12 @@ public sealed class SetupService
 
     public SetupSettings Settings => _held.Settings;
 
+    /// <summary>What is saved of this plugin.</summary>
+    public PluginValues Of(string? plugin) => Settings.Of(Programs.Declared(plugin));
+
+    /// <summary>The pilot's plugins while no flight says others.</summary>
+    public FlightPlugins Pilots => Programs.Scenarios.Pilots;
+
     /// <summary>Whether a page's version is the one held now.</summary>
     public bool IsCurrent(string? shown) => shown == _held.Version;
 
@@ -226,7 +232,7 @@ public sealed class SetupService
     {
         var s = Settings;
         var asks = PegasusAsks();
-        return Tools.Scenarios.ToDictionary(id => id,
+        return Programs.Scenarios.Ids.ToDictionary(id => id,
             id => FlowLines.For(Programs, id, s, Found, apps ?? AppsFacts.None with { Apps = s.Apps ?? [] }, asks, RealWorld?.Invoke().HasKey == true));
     }
 
@@ -250,7 +256,7 @@ public sealed class SetupService
     {
         var held = _held;
         var s = held.Settings;
-        var featured = s.LastScenario ?? s.Scenarios.FirstOrDefault() ?? Tools.JustFly;
+        var featured = s.LastScenario ?? s.Scenarios.FirstOrDefault() ?? Programs.Scenarios.Plain ?? "";
         var brief = new WayPoint.Core.Session.SetupBrief(
             s.Stored, s.Scenarios, featured, s.LastScenario is null ? null : s.LastScenarioAt,
             s.SimBrief is not null ? "saved" : s.SimBriefSkipped ? "skipped" : "none",
@@ -369,7 +375,7 @@ public sealed class SetupService
 
     public Task<SetupResult> ScenariosAsync(IReadOnlyList<string> picked, string? shown)
     {
-        if (picked.Any(p => !Tools.Scenarios.Contains(p))) return Task.FromResult(SetupResult.UnknownScenario);
+        if (picked.Any(p => !Programs.Scenarios.Has(p))) return Task.FromResult(SetupResult.UnknownScenario);
         return FromPage(shown, s => s with { Scenarios = picked.Distinct().ToList() });
     }
 

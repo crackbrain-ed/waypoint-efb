@@ -288,7 +288,7 @@ public sealed class OwnProfilesHostTests
     {
         using var data = new TempFolder();
         Put(data, "example.json", Example);
-        var own = new WayPoint.Core.Plugins.OwnProfiles(Path.Combine(data.Path, "replay"), WayPoint.Core.Plugins.PluginRegistry.Start([], _ => { }));
+        var own = new WayPoint.Core.Plugins.OwnProfiles(Path.Combine(data.Path, "replay"), Registries.Start([], _ => { }));
         own.Read();
         var asked = Channel.CreateUnbounded<int>();
         using var go = new SemaphoreSlim(0);

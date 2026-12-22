@@ -1,3 +1,4 @@
+using WayPoint.Core.Plugins.Contracts;
 using Microsoft.AspNetCore.Http;
 using WayPoint.Core.Booking;
 using WayPoint.Core.Booking.Lists;
@@ -32,7 +33,7 @@ public sealed partial class SessionWorker
             if (view is { At: ListsAt.Ready, ReadAt: { } at } && lists.Began != _flightsRead)
             {
                 (_flightsRead, _eventsDue) = (lists.Began, true);
-                if (view.From is { } icao && plans.Setup.Settings.Airline is { } airline) AirportSeen(s, icao, airline.Host, at);
+                if (view.From is { } icao && SiteOf(PilotsAirline) is { } airline) AirportSeen(s, icao, airline.Host, at);
             }
             ReadEvents(s);
         });
@@ -42,13 +43,22 @@ public sealed partial class SessionWorker
 
     public AirlineListsView? ListsView => _plans?.Lists?.View;
 
-    private BookingSite? AirlineToRead() => _plans!.Setup.Settings.Airline is { } airline ? BookingSite.For(airline) : null;
+    /// <summary>The airline whose lists, events and jumpseat the pilot has: also while a flight of another is open.</summary>
+    private string? PilotsAirline => _plans?.Setup.Pilots.Airline;
+
+    /// <summary>Where an airline of the pilot's is.</summary>
+    private WayPoint.Core.Setup.AirlineSite? SiteOf(string? airline) => _plans?.Setup.Of(airline).Site;
+
+    /// <summary>The one gate for reading it: the pilot's switch for the airline.</summary>
+    private bool ReadsAirline => _plans is { } plans && AirlinePages.Automatic(plans.Setup.Of(PilotsAirline));
+
+    private BookingSite? AirlineToRead() => SiteOf(PilotsAirline) is { } airline ? BookingSite.For(airline, PilotsAirline) : null;
 
     /// <summary>Reading is refused with the switch off, while a flight or the vAMSYS window is open, and while wayPoint jumpseats.</summary>
     private ListsResult MayRead(FlightSession session, out BookingSite site)
     {
         site = null!;
-        if (_plans is not { Lists: not null } plans || !AirlinePages.Automatic(plans.Setup.Settings) || AirlineToRead() is not { } airline) return ListsResult.SetupNeeded;
+        if (_plans is not { Lists: not null } || !ReadsAirline || AirlineToRead() is not { } airline) return ListsResult.SetupNeeded;
         site = airline;
         if (!session.CanStart) return ListsResult.FlightOpen;
         if (_plans.Booking?.Busy == true) return ListsResult.WindowOpen;
@@ -58,9 +68,9 @@ public sealed partial class SessionWorker
     /// <summary>A check or a sign-in has its own window there: it goes only for a reading that opens one.</summary>
     private void TakeVamsysWindow()
     {
-        _plans!.Sessions?.Stop(SignInSites.Airline);
+        StopSignIn(PilotsAirline);
         LeaveJumpseat();
-        if (_plans.Events is not { Busy: true } events) return;
+        if (_plans!.Events is not { Busy: true } events) return;
         // Read after this one instead.
         (_eventsDue, _eventsAgain) = (true, events.Stop());
     }
@@ -112,7 +122,7 @@ public sealed partial class SessionWorker
         var host = site.Start.Host;
         // The window frees vAMSYS's one window; what is said of a jumpseat goes only once a press was made.
         lists.Switch(site, id, TakeVamsysWindow, at => _work.Writer.TryWrite((session, _) => Switched(session, host, at)), () => MaySwitchAsync(host),
-            () => _plans is { } plans && AirlinePages.Automatic(plans.Setup.Settings));
+            () => ReadsAirline);
         return result;
     });
 
@@ -152,7 +162,7 @@ public sealed partial class SessionWorker
     {
         if (at is not (AirlineSwitchAt.Done or AirlineSwitchAt.NotConfirmed) || _plans is not { } plans) return;
         LeaveAirline(session);
-        if (plans.Setup.Settings.Airline is { } airline && string.Equals(airline.Host, host, StringComparison.OrdinalIgnoreCase))
+        if (SiteOf(PilotsAirline) is { } airline && string.Equals(airline.Host, host, StringComparison.OrdinalIgnoreCase))
         {
             session.AirlineAirportSeen(null);
             plans.AirlineAirport?.Save(airline, null);
@@ -186,7 +196,7 @@ public sealed partial class SessionWorker
         if (result == ListsResult.Ok && _plans!.Jumpseat?.Left == true) return (ListsResult.WindowOpen, null);
         if (result != ListsResult.Ok) return (result, null);
         if (_plans is not { Events: { } events, Lists: { } lists } plans) return (ListsResult.SetupNeeded, null);
-        if (plans.Sessions?.Busy(SignInSites.Airline) == true) return (ListsResult.WindowOpen, null);
+        if (SignInOpen) return (ListsResult.WindowOpen, null);
         if (again && lists is { Busy: true, Told: ListsAt.Unreadable })
         {
             if (lists.Shown) return (ListsResult.WindowOpen, null);
@@ -209,7 +219,7 @@ public sealed partial class SessionWorker
         var again = _eventsAgain;
         // Now or not at all: nothing is read by itself later.
         (_eventsDue, _eventsAgain) = (false, false);
-        if (MayRead(session, out var site) != ListsResult.Ok || _plans.Sessions?.Busy(SignInSites.Airline) == true || lists.Ended == ListsAt.None) return;
+        if (MayRead(session, out var site) != ListsResult.Ok || SignInOpen || lists.Ended == ListsAt.None) return;
         if (lists.Ended == ListsAt.Ready) events.Read(site, again);
         else events.NotRead(Said(lists.Ended), lists.Held);
     }

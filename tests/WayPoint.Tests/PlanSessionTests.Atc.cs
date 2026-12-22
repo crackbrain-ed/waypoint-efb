@@ -270,7 +270,7 @@ public sealed partial class PlanSessionTests
         Assert.Equal(CommandResult.Ok, _session.Start(OnVatsim, At(0)));
         var ticket = _session.PressedTicket();
         var read = Plans.Read("matching.json", SimBriefAddress.StaticId(ticket.FlightId));
-        if (filed is not null) read = read with { Plan = read.Plan with { FilingLink = read.Plan.FilingLink!.Replace("RMK%2F", $"SEL%2F{filed}+RMK%2F") } };
+        if (filed is not null) read = read with { Plan = read.Plan with { FilingLinks = read.Plan.FilingLinks.SetItem("vatsim", read.Plan.FilingLink!.Replace("RMK%2F", $"SEL%2F{filed}+RMK%2F")) } };
         _session.PlanArrived(ticket, read, At(1));
         _t = 2;
         Go(5, _ => Ground());

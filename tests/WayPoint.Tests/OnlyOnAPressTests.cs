@@ -150,9 +150,9 @@ public sealed class OnlyOnAPressTests
     [Fact]
     public void The_switch_is_the_one_gate()
     {
-        Assert.True(AirlinePages.Automatic(Plans.Off with { BookForMe = true, Airline = AirlineSite.Parse("airline.example") }));
-        Assert.False(AirlinePages.Automatic(Plans.Off with { BookForMe = false, Airline = AirlineSite.Parse("airline.example") }));
-        Assert.False(AirlinePages.Automatic(Plans.Off with { BookForMe = true }));
+        Assert.True(AirlinePages.Automatic(Roles.Airline(Plans.Off with { BookForMe = true, Airline = AirlineSite.Parse("airline.example") })));
+        Assert.False(AirlinePages.Automatic(Roles.Airline(Plans.Off with { BookForMe = false, Airline = AirlineSite.Parse("airline.example") })));
+        Assert.False(AirlinePages.Automatic(Roles.Airline(Plans.Off with { BookForMe = true })));
     }
 
     [Theory]

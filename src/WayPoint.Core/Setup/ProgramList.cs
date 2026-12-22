@@ -28,6 +28,9 @@ public sealed record KnownProgram(string Id, string Name, string Process)
     /// <summary>It gives the sim its weather.</summary>
     public bool GivesWeather { get; init; }
 
+    /// <summary>It handles or loads the aircraft and is never started here: it starts with the sim.</summary>
+    public bool WithSim { get; init; }
+
     /// <summary>The buttons of its window that wayPoint knows and never presses: they stay the pilot's.</summary>
     public IReadOnlyList<string> ByHand { get; init; } = [];
 }
@@ -89,8 +92,17 @@ public sealed class ProgramList
     /// <summary>All the plugins there are, those without a program and those that are not in use among them.</summary>
     public IReadOnlyList<PluginEntry> Plugins { get; init; } = [];
 
+    /// <summary>The ways to fly, and which plugin each has for every role.</summary>
+    public ScenarioTable Scenarios { get; init; } = ScenarioTable.None;
+
     /// <summary>What this plugin declares; null when there is none of this id, or it was refused.</summary>
     public PluginManifest? Declared(string? id) => id is null ? null : Plugins.FirstOrDefault(p => p.Id == id)?.Manifest;
+
+    /// <summary>The key of this plugin's sign-in; null when it has none.</summary>
+    public string? SignInOf(string? id) => Declared(id)?.SignIn?.Site;
+
+    /// <summary>The plugin of this id is one of these, also when it has failed.</summary>
+    public bool Fills<T>(string? id) where T : class, IRole => id is not null && Plugins.FirstOrDefault(p => p.Id == id)?.Plugin is T;
 
     /// <summary>The one that gives the sim its weather: of all weather programs one is used at a time. Null when no plugin has one.</summary>
     public KnownProgram? Weather => _all.FirstOrDefault(p => p.GivesWeather);

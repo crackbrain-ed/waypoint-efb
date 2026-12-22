@@ -53,7 +53,7 @@ public sealed class OutsideSiteTests : IDisposable
         var outside = PluginOutside.Through(new(new OutsideHandler(calls, _clock, server)), calls.Sites, "1.0.0");
         var parts = Services.HostParts(new FixtureLoopback(_folder.Path, () => TimeSpan.Zero), PluginPc.Invented(_folder.Path, _ => null), outside, PluginPages.Nothing);
         var hosts = new Dictionary<string, IPluginHost>();
-        PluginRegistry.Start(all.Select(m => (Func<IPlugin>)(() => new TestPlugin(m, start: h => hosts[m.Id] = h))), _ => { }, parts);
+        Registries.Start(all.Select(m => (Func<IPlugin>)(() => new TestPlugin(m, start: h => hosts[m.Id] = h))), _ => { }, parts);
         return hosts.ToDictionary(h => h.Key, h => h.Value.Get<IOutsideClient>());
     }
 
@@ -204,10 +204,10 @@ public sealed class OutsideSiteTests : IDisposable
     [Fact]
     public void Without_a_planner_its_site_is_plainly_not_declared()
     {
-        Assert.Equal(OutsideSites.NotDeclared, new WayPoint.Core.Plans.PlanReader(WayPoint.Core.Plans.PluginPlans.Of(null)).Site);
+        Assert.Equal(OutsideSites.NotDeclared, new WayPoint.Core.Plans.PlanReader(WayPoint.Core.Plans.PluginPlans.Of(null)).SiteOf(null));
         Assert.Null(OutsideLimits.Sites.Find(OutsideSites.NotDeclared));
         // Nor can a plugin declare it.
-        Assert.NotNull(PluginRegistry.Start(Made(With("one", Site(OutsideSites.NotDeclared, 1, "api.one.example"))), _ => { }).All[0].Failed);
+        Assert.NotNull(Registries.Start(Made(With("one", Site(OutsideSites.NotDeclared, 1, "api.one.example"))), _ => { }).All[0].Failed);
     }
 
     [Theory]
@@ -403,7 +403,7 @@ public sealed class OutsideSiteTests : IDisposable
         foreach (var gap in new[] { TimeSpan.Zero, TimeSpan.FromSeconds(-15), TimeSpan.FromMilliseconds(999), TimeSpan.MaxValue })
         {
             var plugins = Made(With("network", feed with { Gap = gap }));
-            Assert.Equal(wrong, PluginRegistry.Start(plugins, _ => { }).All.Single().Failed);
+            Assert.Equal(wrong, Registries.Start(plugins, _ => { }).All.Single().Failed);
             Assert.All(PluginRegistry.SitesDeclaredBy(plugins).All, s => Assert.Null(s.Plugin));
         }
         var sites = PluginRegistry.SitesDeclaredBy([() => new Changing(With("network", feed), With("network", feed with { Gap = TimeSpan.FromSeconds(1) }))]);
@@ -437,7 +437,7 @@ public sealed class OutsideSiteTests : IDisposable
             (With("twelve", Site("two", 15, "two.example")), null),
         ];
         var plugins = Made([.. all.Select(a => a.Manifest)]);
-        Assert.Equal(all.Select(a => a.Failed), PluginRegistry.Start(plugins, _ => { }).All.Select(p => p.Failed));
+        Assert.Equal(all.Select(a => a.Failed), Registries.Start(plugins, _ => { }).All.Select(p => p.Failed));
         // The limiter has the same ones.
         Assert.Equal(["one: one", "one: pilots", "twelve: two", ": WayPoint", ": WayPointFile"], PluginRegistry.SitesDeclaredBy(plugins).All.Select(s => $"{s.Plugin}: {s.Limit.Key}"));
     }

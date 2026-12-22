@@ -16,7 +16,7 @@ internal static class RealSources
 
     public static RealAnswerRules Rules { get; } = new([BuiltIn.KeyedFlights, BuiltIn.FreeFlights]);
 
-    private static PluginRegistry Plugins() => PluginRegistry.Start([() => new Fr24Plugin(), () => new AdsbLolPlugin()], _ => { });
+    private static PluginRegistry Plugins() => Registries.Start([() => new Fr24Plugin(), () => new AdsbLolPlugin()], _ => { });
 
     public static KeyedPluginSource Keyed(IRealAsk ask, Action<string>? log = null, PluginRegistry? plugins = null) => new(BuiltIn.KeyedFlights, plugins ?? Plugins(), ask, log);
     public static FreePluginSource Free(IRealAsk ask, Action<string>? log = null, PluginRegistry? plugins = null) => new(BuiltIn.FreeFlights, plugins ?? Plugins(), ask, log);

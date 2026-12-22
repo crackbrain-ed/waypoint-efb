@@ -403,7 +403,7 @@ public sealed class WiringTests : IDisposable
                 typeof(WebViewPageHost), typeof(WayPoint.Core.Plans.PlanWindow), typeof(FakePlanPage),
                 typeof(ScriptedToolWatch), typeof(ScriptedToolStarter), typeof(ScriptedTracker), typeof(WayPoint.Core.Pages.SiteSessions), typeof(WayPoint.Core.Network.FilingWindow), typeof(ScriptedClient),
                 typeof(WindowsHomeNetwork), typeof(WindowsFirewallCheck), typeof(WayPoint.Core.RealWorld.KeyedPluginSource), typeof(WayPoint.Core.RealWorld.FreePluginSource)],
-            new object[] { s.Sim, s.Plans, s.Loopback, s.Detector, s.Watch, s.Opener, s.Settings, s.Networks("vatsim")!, s.Connector, s.Installed, s.Tracking!.Log,
+            new object[] { s.Sim, s.Plans, s.Loopback, s.Detector, s.Watch, s.Opener, s.Settings, s.Networks("vatsim")!, s.Connector, s.Installed, s.Tracking[0].Log,
                 s.ClosingWatch, s.Closer, s.Pages, s.HandOver, s.FakePage!, s.StartingWatch, s.Starter, s.TrackerWindow, s.Sessions, s.Filing, s.Client, s.Network, s.Firewall, s.KeyedFlights, s.FreeFlights }.Select(x => x.GetType()));
         Assert.True(s.Booking is BookingWindow && s.Lists is WayPoint.Core.Booking.Lists.AirlineListWindow && s.AirlineEvents is WayPoint.Core.Events.AirlineEventsWindow);
         Assert.NotNull(s.FakeNetwork);
@@ -429,7 +429,7 @@ public sealed class WiringTests : IDisposable
                 typeof(ProcessWatch), typeof(WindowsToolCloser),
                 typeof(WebViewPageHost), typeof(WayPoint.Core.Plans.PlanWindow), typeof(ProcessWatch), typeof(WindowsToolStarter), typeof(PluginTrackerWindow), typeof(WayPoint.Core.Pages.SiteSessions), typeof(WayPoint.Core.Network.FilingWindow), typeof(ClientPipe), typeof(CompanionFolder),
                 typeof(WindowsHomeNetwork), typeof(WindowsFirewallCheck), typeof(WayPoint.Core.RealWorld.KeyedPluginSource), typeof(WayPoint.Core.RealWorld.FreePluginSource)],
-            new object[] { s.Sim, s.Plans, s.Loopback, s.Detector, s.Watch, s.Opener, s.Settings, s.Networks("vatsim")!, s.Connector, s.Installed, s.Tracking!.Log,
+            new object[] { s.Sim, s.Plans, s.Loopback, s.Detector, s.Watch, s.Opener, s.Settings, s.Networks("vatsim")!, s.Connector, s.Installed, s.Tracking[0].Log,
                 s.ClosingWatch, s.Closer, s.Pages, s.HandOver, s.StartingWatch, s.Starter, s.TrackerWindow, s.Sessions, s.Filing, s.Client, s.PluginFolder!, s.Network, s.Firewall, s.KeyedFlights, s.FreeFlights }.Select(x => x.GetType()));
         Assert.Same(s.Networks("vatsim"), s.History);
         Assert.Null(s.FakeNetwork);

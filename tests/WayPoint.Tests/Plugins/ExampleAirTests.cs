@@ -48,10 +48,10 @@ public sealed class ExampleAirTests
         public Air(Func<IReadOnlyCollection<string>>? network = null)
         {
             PluginRegistry registry = null!;
-            var pages = new PluginPages(Windows, () => registry) { PilotsHost = () => "airline.example" };
+            var pages = new PluginPages(Windows, () => registry) { PilotsHost = _ => "airline.example" };
             Func<IPlugin>[] all = [() => new ExampleAir()];
-            registry = Plugins = PluginRegistry.Start(all, Log.Enqueue, Services.HostParts(new FixtureLoopback("none", () => TimeSpan.Zero), PluginPc.Invented("none", _ => null),
-                PluginOutside.Through(new HttpClient(Outside), new(all.Select(p => p().Manifest)), "1.2"), pages));
+            registry = Plugins = Registries.Start(all, Log.Enqueue, Services.HostParts(new FixtureLoopback("none", () => TimeSpan.Zero), PluginPc.Invented("none", _ => null),
+                PluginOutside.Through(new HttpClient(Outside), new(all.Select(p => p().Manifest)), "1.2"), pages), scenarios: Registries.With(airline: "exampleair"));
             Lists = new(Windows, TimeProvider.System, at => pages.Airline(at.Start), Log.Enqueue, () => new(2020, 1, 2, 8, 0, 0, TimeSpan.Zero));
             Events = new(Windows, TimeProvider.System, at => pages.Airline(at.Start), Log.Enqueue, network: network ?? (() => ["Example Net"]));
         }
@@ -196,7 +196,7 @@ public sealed class ExampleAirTests
         foreach (var no in new[] { own, "https://vamsys.io/x", "https://my.vatsim.net/x", "https://fr24api.flightradar24.com/x", "https://sub.va.example.com/x" })
             Assert.Null(PcLinks.Check(PcLinks.AirlineEvent, no, saved, real));
         // Of two airlines the one in use counts.
-        var both = PluginRegistry.Start([() => new WayPoint.Plugins.Vamsys.VamsysPlugin(), () => new ExampleAir()], _ => { });
+        var both = Registries.Start([() => new WayPoint.Plugins.Vamsys.VamsysPlugin(), () => new ExampleAir()], _ => { });
         Assert.Null(PcLinks.Check(PcLinks.AirlineEvent, own, saved, both));
     }
 }

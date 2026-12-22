@@ -303,7 +303,7 @@ public sealed class FlightTrackerTests
     {
         var others = WayPoint.Plugins.BuiltIn.All.Where(make => make() is not PegasusPlugin).ToList();
         var refused = new TestPlugin(new PegasusPlugin().Manifest with { Capabilities = [Capability.InstallRead, Capability.FilesRead] });
-        foreach (var registry in new[] { PluginRegistry.Start(others, _ => { }), PluginRegistry.Start([.. others, () => refused], _ => { }) })
+        foreach (var registry in new[] { Registries.Start(others, _ => { }), Registries.Start([.. others, () => refused], _ => { }) })
         {
             Assert.DoesNotContain(ProgramId.Pegasus, registry.Programs.Closable);
             Assert.False(registry.Programs.Has(ProgramId.Pegasus));
@@ -323,7 +323,7 @@ public sealed class FlightTrackerTests
     {
         var plugin = new FaultyPegasus();
         var log = new SaidReport { Verdict = PegasusVerdict.SendUnproven };
-        var builtIn = PluginRegistry.Start([.. WayPoint.Plugins.BuiltIn.All.Where(make => make() is not PegasusPlugin), () => plugin], _ => { },
+        var builtIn = Registries.Start([.. WayPoint.Plugins.BuiltIn.All.Where(make => make() is not PegasusPlugin), () => plugin], _ => { },
             PluginPc.Invented("none", _ => null, logs: _ => log).For, new() { SimLoop = TimeSpan.FromSeconds(30) });
         var tools = new Tooling { Guards = builtIn.Filling<IClosingGuard>() };
         await using var run = await HandledRun.Start(closing: tools.Parts, plugins: builtIn);

@@ -22,10 +22,16 @@ public sealed class PluginPlans : IPlanReads, IProfileSource
     private readonly Filled<IReadsKeptPlans>? _kept;
     private readonly PlanSourceFacts _facts = new();
 
-    private PluginPlans(PluginRegistry? plugins)
+    private readonly PluginRegistry? _plugins;
+    /// <summary>One for each planner there is, shared by them all.</summary>
+    private readonly System.Collections.Concurrent.ConcurrentDictionary<string, PluginPlans> _all;
+
+    private PluginPlans(PluginRegistry? plugins, string? planner, System.Collections.Concurrent.ConcurrentDictionary<string, PluginPlans>? all = null)
     {
-        // The first there is: there is one, until a flight chooses. The same one reads back what is kept.
-        if (plugins?.Filling<IPlanSource>().FirstOrDefault() is not { } source) return;
+        (_plugins, _all) = (plugins, all ?? new(StringComparer.Ordinal));
+        if (planner is not null) _all.TryAdd(planner, this);
+        // The same one reads back what is kept.
+        if (plugins?.Filler<IPlanSource>(planner) is not { } source) return;
         _kept = plugins.Filling<IReadsKeptPlans>().First(p => p.Plugin == source.Plugin);
         // Without them it can still read what is kept.
         if (plugins.PlannerFactsOf(source.Plugin) is not { } facts) return;
@@ -35,7 +41,14 @@ public sealed class PluginPlans : IPlanReads, IProfileSource
     }
 
     /// <summary>With no planner in use every answer is "can't tell".</summary>
-    public static PluginPlans Of(PluginRegistry? plugins) => new(plugins);
+    public static PluginPlans Of(PluginRegistry? plugins) => Of(plugins, plugins?.Scenarios.Pilots.Planner);
+
+    public static PluginPlans Of(PluginRegistry? plugins, string? planner) => new(plugins, planner);
+
+    /// <summary>The plans of this planner and of no other.</summary>
+    public PluginPlans By(string? planner) => _all.GetOrAdd(planner ?? "", id => new(_plugins, id, _all));
+
+    IPlanReads IPlanReads.By(string? planner) => By(planner);
 
     public string Planner => _source?.Plugin.Name ?? IPlanReads.Unknown;
 
@@ -155,7 +168,9 @@ public sealed class PluginPlans : IPlanReads, IProfileSource
         {
             OriginRunway = Code(plan.DepartureRunway), DestinationRunway = Code(plan.ArrivalRunway), Route = Text(plan.Route, PlanLimits.LongestRoute),
             Airline = Code(plan.Airline), FlightNumber = Code(plan.FlightNumber),
-            FilingLink = plan.FilingLinks is { Count: <= PlanLimits.MostFilingLinks } links ? Text(links.GetValueOrDefault(Tools.FiledOn), PlanLimits.LongestLink) : null,
+            FilingLinks = plan.FilingLinks is { Count: <= PlanLimits.MostFilingLinks } links
+                // Made anew: the plugin's own way to compare keys goes no further.
+                ? links.Where(l => Text(l.Value, PlanLimits.LongestLink) is not null).ToImmutableDictionary(l => l.Key, l => l.Value, StringComparer.Ordinal) : [],
             Ofp = OwnLink(plan.Briefing),
         };
     }

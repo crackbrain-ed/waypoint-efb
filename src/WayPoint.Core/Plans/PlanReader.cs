@@ -46,11 +46,12 @@ public sealed class ReadGate
 /// <summary>The one caller of <see cref="IPlanReads"/>: a read is claimed at the gate, then made.</summary>
 public sealed class PlanReader(IPlanReads source, Action<string>? log = null)
 {
+    private readonly IPlanReads source = source;
     /// <summary>What the pilot calls the planner.</summary>
     public string Planner => source.Planner;
 
-    /// <summary>The site a read is counted at.</summary>
-    public string Site => source.Site ?? OutsideSites.NotDeclared;
+    /// <summary>The site a read of this planner is counted at.</summary>
+    public string SiteOf(string? planner) => source.By(planner).Site ?? OutsideSites.NotDeclared;
 
     private readonly object _gate = new();
 
@@ -117,9 +118,11 @@ public sealed class PlanReader(IPlanReads source, Action<string>? log = null)
     }
 
     /// <summary>Makes a claimed read and releases the claim.</summary>
+    /// <param name="planner">The flight's; null for the pilot's.</param>
     /// <param name="staticId">The flight's id, when its plan is asked for by it first and the latest only if it is not there.</param>
-    public async Task<PlanAnswer> ReadAsync(ReadReason reason, PlannerId id, string owner, CancellationToken ct, string? staticId = null)
+    public async Task<PlanAnswer> ReadAsync(ReadReason reason, PlannerId id, string owner, CancellationToken ct, string? staticId = null, string? planner = null)
     {
+        var source = planner is null ? this.source : this.source.By(planner);
         log?.Invoke($"{source.Planner} read: {reason}, {id.Masked}");
         try
         {

@@ -42,6 +42,9 @@ public interface IPlanReads
     /// <summary>The site a read is counted at; null when no planner is in use.</summary>
     string? Site => null;
 
+    /// <summary>The same of the planner of this id; what it names no planner for answers itself.</summary>
+    IPlanReads By(string? planner) => this;
+
     Task<PlanAnswer> ReadLatestAsync(PlannerId id, CancellationToken ct);
     Task<PlanAnswer> ReadByIdAsync(PlannerId id, string staticId, CancellationToken ct);
 

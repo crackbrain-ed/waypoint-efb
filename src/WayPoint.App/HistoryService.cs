@@ -63,7 +63,7 @@ public sealed class HistoryService(
     /// <summary>The network whose history it is.</summary>
     public string Network => network.Id;
     private Core.Plugins.Contracts.PluginManifest? Declared => setup.Programs.Declared(network.Id);
-    private MemberId? Saved => setup.Settings.MemberOn(network.Id);
+    private MemberId? Saved => setup.Of(network.Id).Member;
 
     public async Task<(HistoryResult, HistoryStateView)> ViewAsync()
     {
@@ -372,7 +372,7 @@ internal static class NetworkRoutes
         yield return new(id, "fileForMe", RouteMethod.Post, SetupAnswers.Switch(parts, setup, async (on, shown) =>
         {
             var result = await setup.SwitchAsync(network, Core.Plugins.Contracts.SettingUse.File, on, shown);
-            if (result == SetupResult.Ok && on) parts.Worker.CheckSessions(SignInSites.Network);
+            if (result == SetupResult.Ok && on) parts.Worker.CheckSessions(id);
             return result;
         })) { Field = "on" };
     }

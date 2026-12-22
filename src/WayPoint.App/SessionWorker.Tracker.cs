@@ -78,6 +78,9 @@ public sealed partial class SessionWorker
         catch (Exception e) { _log?.Invoke($"Handling the tracker failed: {e.GetType().Name}"); }
     }
 
+    /// <summary>The tracker the answers to the flight's asks name.</summary>
+    public string? TrackedBy => _session.TrackedBy;
+
     private async Task ReadTrackerAsync(FlightTracking tracking, string watch)
     {
         await _trackerLog.WaitAsync(_stop.Token);
@@ -103,7 +106,7 @@ public sealed partial class SessionWorker
         var leaving = await Command((_, _) => _busy.Contains(id));
 
         // The log of another tracker says nothing of this flight.
-        if (plans.Tracking is { } tracking && tracking.Program == id) await ReadTrackerAsync(tracking, watch);
+        if (plans.Tracking.FirstOrDefault(t => t.Program == id) is { } tracking) await ReadTrackerAsync(tracking, watch);
         var logAtLook = await Command((s, _) => s.TrackerLogNow());
         var running = leaving ? false
             : (await Task.Run(() => plans.Watch.Running([id]), _stop.Token)).GetValueOrDefault(id);
@@ -130,7 +133,7 @@ public sealed partial class SessionWorker
         // Every press has a countdown, so every press needs a screen that could have stopped it. A switch or a tick that went off
         // counts from its save on: the channel takes the press back only when it comes to it.
         bool May() => !_stop.IsCancellationRequested && !token.IsCancellationRequested && ScreenSeen()
-            && SwitchedOn(plans, PluginActions.Of(made.Step).Action) && _trackerTaken == taken && made.GoesOut();
+            && SwitchedOn(plans, id, PluginActions.Of(made.Step).Action) && _trackerTaken == taken && made.GoesOut();
         PressAnswer answer;
         try
         {
@@ -155,8 +158,8 @@ public sealed partial class SessionWorker
     }
 
     /// <summary>The pilot's switches as they are saved now. The report has one of its own beside the first.</summary>
-    private static bool SwitchedOn(WorkerPlans plans, string action) =>
-        plans.Setup.Settings is { HandlesTracker: true } saved && (action != Capability.TrackerSubmit || saved.SubmitReport);
+    private static bool SwitchedOn(WorkerPlans plans, string? tracker, string action) =>
+        plans.Setup.Of(tracker) is var saved && saved.On(SettingUse.Handle) && (action != Capability.TrackerSubmit || saved.On(SettingUse.Submit));
 
     /// <summary>One line when the reason changes; the words are fixed and hold nothing of the window.</summary>
     private void LogWhy(FlightSession session)

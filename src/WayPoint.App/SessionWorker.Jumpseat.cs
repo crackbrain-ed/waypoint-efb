@@ -1,3 +1,4 @@
+using WayPoint.Core.Plugins.Contracts;
 using WayPoint.Core.Booking;
 using WayPoint.Core.Booking.Lists;
 using WayPoint.Core.Outside;
@@ -67,21 +68,20 @@ public sealed partial class SessionWorker
     /// </summary>
     private void ForgetJumpseat(bool another)
     {
-        var settings = _plans!.Setup.Settings;
-        if (_pressed is not null && (another || !AirlinePages.Automatic(settings)) && _plans.Jumpseat?.StopUnpressed() == true)
+        if (_pressed is not null && (another || !ReadsAirline) && _plans?.Jumpseat?.StopUnpressed() == true)
         {
             DropPress();
             Say(_session, null);
             return;
         }
-        if (_pressed is { } press && settings.Airline is { } airline && !string.Equals(press.Host, airline.Host, StringComparison.OrdinalIgnoreCase))
+        if (_pressed is { } press && SiteOf(PilotsAirline) is { } airline && !string.Equals(press.Host, airline.Host, StringComparison.OrdinalIgnoreCase))
         {
             DropPress();
             Say(_session, null);
         }
-        else if (_pressed is null && (another || !AirlinePages.Automatic(settings)))
+        else if (_pressed is null && (another || !ReadsAirline))
         {
-            _plans.Jumpseat?.Stop();
+            _plans?.Jumpseat?.Stop();
             Say(_session, null);
         }
     }
@@ -106,7 +106,7 @@ public sealed partial class SessionWorker
         else
         {
             StopReading();
-            plans.Sessions?.Stop(SignInSites.Airline);
+            StopSignIn(PilotsAirline);
             (_proven, _refusal, _keepWords) = (false, null, false);
             Say(s, new(JumpseatAt.Working, icao));
             JumpseatAsk ask = new(icao, from, lists.Pilot);
@@ -121,9 +121,9 @@ public sealed partial class SessionWorker
     /// </summary>
     private void EndJumpseat()
     {
-        if (_jumpseatYes is not { } host || _plans is not { Jumpseat: { } window } plans) return;
-        if (Jumpseating && AirlinePages.Automatic(plans.Setup.Settings) && _session.CanStart
-            && string.Equals(plans.Setup.Settings.Airline!.Host, host, StringComparison.OrdinalIgnoreCase)) return;
+        if (_jumpseatYes is not { } host || _plans is not { Jumpseat: { } window }) return;
+        if (Jumpseating && ReadsAirline && _session.CanStart
+            && string.Equals(SiteOf(PilotsAirline)!.Host, host, StringComparison.OrdinalIgnoreCase)) return;
         _jumpseatYes = null;
         if (_pressed is null || !window.StopUnpressed()) return;
         DropPress();
@@ -138,8 +138,8 @@ public sealed partial class SessionWorker
         var icao = ask.Icao;
         var plans = _plans!;
         JumpseatView? no = null;
-        if (AirlinePages.Automatic(plans.Setup.Settings) && session.CanStart && _pressed is null && Jumpseating && session.Site.JumpseatSite is { } moves
-            && string.Equals(plans.Setup.Settings.Airline!.Host, host, StringComparison.OrdinalIgnoreCase))
+        if (ReadsAirline && session.CanStart && _pressed is null && Jumpseating && session.Site.JumpseatSite is { } moves
+            && string.Equals(SiteOf(PilotsAirline)!.Host, host, StringComparison.OrdinalIgnoreCase))
         {
             if (plans.Outside?.Until(moves) is { } held) no = Limited(icao, held);
             else
@@ -200,8 +200,8 @@ public sealed partial class SessionWorker
             _keepWords = false;
             return;
         }
-        if (!string.Equals(_plans!.Setup.Settings.Airline?.Host, press.Host, StringComparison.OrdinalIgnoreCase)) return;
-        if (view.At == ListsAt.Ready && _plans.Lists!.Began != _readBefore) Say(session, Result(session, press, view.From));
+        if (!string.Equals(SiteOf(PilotsAirline)?.Host, press.Host, StringComparison.OrdinalIgnoreCase)) return;
+        if (view.At == ListsAt.Ready && _plans!.Lists!.Began != _readBefore) Say(session, Result(session, press, view.From));
         else if (view.At == ListsAt.Reading) Say(session, _jumpseat is { At: JumpseatAt.NoAnswer } said ? said : new(JumpseatAt.Reading, press.Icao));
         else Say(session, new(view.At switch
         {
@@ -244,7 +244,7 @@ public sealed partial class SessionWorker
             catch (OperationCanceledException) { return false; }
         }
 
-        public bool SwitchedOn => worker._plans is { } plans && AirlinePages.Automatic(plans.Setup.Settings);
+        public bool SwitchedOn => worker.ReadsAirline;
 
         public void Over(JumpseatOver over) => worker._work.Writer.TryWrite((s, _) => worker.JumpseatOver(s, ask, host, over));
     }

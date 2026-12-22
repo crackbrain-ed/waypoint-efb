@@ -99,6 +99,21 @@ public sealed class PluginValues(SetupSettings settings, PluginManifest? plugin)
     /// <summary>Who the pilot is there; null when none is saved, or it asks for none.</summary>
     public string? Account => Asked is { } asked ? Of(asked) as string : null;
 
+    /// <summary>The pilot's id at a planner. One that asks for none is read without.</summary>
+    public PlannerId? Pilot => plugin is null ? null : Asked is null ? PlannerId.None : PlannerId.Parse(Account ?? "");
+
+    /// <summary>The pilot's id on a network.</summary>
+    public MemberId? Member => MemberId.Parse(Account);
+
+    /// <summary>Where the pilot's airline is: the address the pilot saved, or the first host it declares for its links when it asks for no address.</summary>
+    public AirlineSite? Site => Asked is null ? plugin is { LinkHosts: [var host, ..] } ? AirlineSite.Parse(host) : null : AirlineSite.Parse(Account);
+
+    /// <summary>
+    /// wayPoint may read an airline by itself: the switch that lets it book there is on. An airline that has no pages and no such switch
+    /// is asked by calls, as it was made to be.
+    /// </summary>
+    public bool MayRead => plugin?.Settings.Any(s => s.Use == SettingUse.Book) == true ? On(SettingUse.Book) : plugin is { Airline: null };
+
     /// <summary>It asks who the pilot is, and that is not saved.</summary>
     public bool Lacks => Asked is not null && Account is null;
 

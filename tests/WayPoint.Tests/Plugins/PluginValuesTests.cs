@@ -37,7 +37,7 @@ public sealed class PluginValuesTests : IDisposable
         return all.Any(m => m?.Settings.Find(x => x.Saved == saved) is { Use: { } use } && s.Of(m).On(use));
     }
 
-    private static readonly PluginRegistry BuiltIns = PluginRegistry.Start(BuiltIn.All, _ => { });
+    private static readonly PluginRegistry BuiltIns = Registries.Start(BuiltIn.All, _ => { });
 
     [Theory]
     [InlineData(true)]
@@ -148,7 +148,7 @@ public sealed class PluginValuesTests : IDisposable
         {
             var all = BuiltIn.All.Where(make => how != "missing" || make().Manifest.Id != id).Select(make => (Func<IPlugin>)(() => make() is var p && p.Manifest.Id == id
                 ? how == "refused" ? new TestPlugin(p.Manifest with { Contract = PluginManifest.CurrentContract + 1 }) : new TestPlugin(p.Manifest, start: _ => throw new InvalidOperationException()) : p));
-            var without = PluginRegistry.Start(all, _ => { });
+            var without = Registries.Start(all, _ => { });
             Assert.Equal(how == "missing", without.Find(id) is null);
             Assert.False(how == "failed" && without.Find(id)!.Failed is null);
             Put(Of1012(on));
@@ -234,7 +234,7 @@ public sealed class PluginValuesTests : IDisposable
     public void A_manifest_with_a_switch_that_leads_nowhere_is_refused()
     {
         PluginSetting on = new("on", SettingKind.Switch, "On") { Saved = "exampleOn", Use = SettingUse.File }, two = new("two", SettingKind.Switch, "Two") { Saved = "exampleTwo" };
-        string? Refused(params PluginSetting[] settings) => PluginRegistry.Start([() => new TestPlugin(Newer(settings))], _ => { }).All[0].Failed;
+        string? Refused(params PluginSetting[] settings) => Registries.Start([() => new TestPlugin(Newer(settings))], _ => { }).All[0].Failed;
         Assert.Null(Refused(on, two with { Under = "on" }));
         Assert.All(new PluginSetting[][]
         {

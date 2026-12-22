@@ -6,6 +6,9 @@ public enum PlannerIdKind { Username, UserId }
 /// <param name="Kind">Kept as it is saved. The plugin reads the value alone.</param>
 public sealed record PlannerId(PlannerIdKind Kind, string Value)
 {
+    /// <summary>For a planner that does not ask who the pilot is.</summary>
+    public static PlannerId None { get; } = new(PlannerIdKind.Username, "");
+
     public static PlannerId? Parse(string typed)
     {
         var value = (typed ?? "").Trim();
@@ -16,7 +19,7 @@ public sealed record PlannerId(PlannerIdKind Kind, string Value)
     }
 
     /// <summary>What may stand in a log line.</summary>
-    public string Masked => $"{Value[0]}…{Value.Length}";
+    public string Masked => Value.Length == 0 ? "no ID" : $"{Value[0]}…{Value.Length}";
 
     public override string ToString() => Masked;
 }

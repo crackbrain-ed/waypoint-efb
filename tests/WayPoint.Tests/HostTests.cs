@@ -71,7 +71,7 @@ internal sealed class Host : IAsyncDisposable
             { Wallpapers = new WallpaperStore(options.DataFolder, Note) };
         Vatsim = services.FakeNetwork!;
         // Read only for a test that brings the plugins.
-        var weather = plugins?.Filler<WayPoint.Core.Plugins.Contracts.ISimWeather>();
+        Func<string?, WayPoint.Core.Plugins.Filled<WayPoint.Core.Plugins.Contracts.ISimWeather>?>? weather = plugins is null ? null : plugins.Filler<WayPoint.Core.Plugins.Contracts.ISimWeather>;
         var session = new FlightSession(new FlightRecorder(_store), new StageRules(), new SessionRules(), source.Kind, () => setup.Settings, Note,
             WayPoint.Core.Tracking.ReportKeeperFile.For(plugins ??= Support.BuiltIns(services.Loopback), options.DataFolder, Note), source.Clock, plugins) { AircraftProfiles = plugins.Profiles };
         var appsService = apps is null ? null : new AppsService(apps, setup, services.Detector, Note);
@@ -80,7 +80,7 @@ internal sealed class Host : IAsyncDisposable
             {
                 Clock = rounds ?? TimeProvider.System,
                 Networks = vatsim is null ? services.Networks : id => id == Support.OnVatsim.Id ? vatsim : null, Sky = weather, Connector = services.Connector, NetworkStarted = services.NetworkStarted,
-                Installed = installed ?? services.Installed, Aircraft = services.Aircraft, Profiles = profiles is null ? services.Profiles : new(profiles, options.DataFolder, TimeProvider.System, Note, outside, services.Plans.Site), Airframes = services.Airframes, AirlineAirport = services.AirlineAirport, Jumpseat = services.Jumpseat, JumpseatPress = services.JumpseatPress, Outside = outside, Tracking = pegasus is null ? services.Tracking : plugins.Filler<WayPoint.Core.Plugins.Contracts.IFlightTracker>() is { } tracker ? new(pegasus, tracker) : null, ScanCap = scanCap ?? TimeSpan.FromSeconds(10), HandOver = services.HandOver, Filing = services.Filing,
+                Installed = installed ?? services.Installed, Aircraft = services.Aircraft, Profiles = profiles is null ? services.Profiles : new(profiles, options.DataFolder, TimeProvider.System, Note, outside, services.Plans.Site), Airframes = services.Airframes, AirlineAirport = services.AirlineAirport, Jumpseat = services.Jumpseat, JumpseatPress = services.JumpseatPress, Outside = outside, Tracking = pegasus is null ? services.Tracking : plugins.Filler<WayPoint.Core.Plugins.Contracts.IFlightTracker>() is { } tracker ? [new(pegasus, tracker)] : [], ScanCap = scanCap ?? TimeSpan.FromSeconds(10), HandOver = services.HandOver, Filing = services.Filing,
                 Client = new(client ?? services.Client, vpilotClock ?? TimeProvider.System),
                 Closing = closing, Starting = starting, Handling = handling, Front = services.Front, Booking = services.Booking, Sessions = services.Sessions, OwnPages = services.OwnPages, Lists = services.Lists, Events = services.AirlineEvents, BookedWait = TimeSpan.Zero, Apps = appsService,
             });

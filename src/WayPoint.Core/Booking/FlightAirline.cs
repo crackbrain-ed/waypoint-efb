@@ -29,10 +29,10 @@ public sealed record FlightAirline
     /// <summary>The site with the limit of its jumpseat; null when it moves nobody.</summary>
     public string? JumpseatSite { get; private init; }
 
-    // The first that is one, until a flight chooses its own (K24).
-    public static FlightAirline Of(PluginRegistry? plugins)
+    /// <param name="airline">The flight's airline. No other is looked at for it.</param>
+    public static FlightAirline Of(PluginRegistry? plugins, string? airline)
     {
-        if (plugins?.Filling<IAirline>().FirstOrDefault(a => a.Plugin.Failed is null)?.Plugin is not { Manifest: { } manifest, Plugin: { } plugin } entry) return None;
+        if (plugins?.Filler<IAirline>(airline)?.Plugin is not { Failed: null, Manifest: { } manifest, Plugin: { } plugin } entry) return None;
         var facts = plugins.AirlineFactsOf(entry);
         return new()
         {

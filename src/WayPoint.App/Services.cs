@@ -24,7 +24,7 @@ namespace WayPoint.App;
 public sealed record Services(
     ISimSource Sim, IPlanReads Plans, ILoopback Loopback, IProgramDetector Detector, IProgramWatch Watch,
     IUrlOpener Opener, ISettingsStore Settings, Func<string, INetworkSource?> Networks, INetworkConnector Connector,
-    IInstalledAircraft Installed, FlightTracking? Tracking, AircraftMemoryFile Aircraft,
+    IInstalledAircraft Installed, IReadOnlyList<FlightTracking> Tracking, AircraftMemoryFile Aircraft,
     IProgramWatch ClosingWatch, IToolCloser Closer,
     IPageWindowHost Pages, IPlanHandOver HandOver, IBookingHandOver? Booking, IProgramWatch StartingWatch, IToolStarter Starter,
     ITrackerWindow TrackerWindow, SiteSessions Sessions)
@@ -170,7 +170,8 @@ public sealed record Services(
                 SignInSites.Plan => page.Start(), SignInSites.Airline => bookingPages.Start(), SignInSites.Network => filingPage.Start(), _ => null,
             });
             var sessions = new SiteSessions(host, clock, standIns.SignIn, log);
-            var filing = new FilingWindow(host, filingClock ?? TimeProvider.System, job => standIns.Filing(job.On, job.Address), log, s => sessions.Seen(SignInSites.Network, s));
+            var (seen, listsSeen) = SeenBy(() => plugins, () => sessions);
+            var filing = new FilingWindow(host, filingClock ?? TimeProvider.System, job => standIns.Filing(job.On, job.Address), log, seen);
             var vpilot = new ScriptedClient();
             DateTimeOffset? connected = null, disconnected = null, back = null;
             ITimer? drop = null;
@@ -207,16 +208,14 @@ public sealed record Services(
                 _ => (false, null),
             };
             var window = new PlanWindow(host, planClock ?? TimeProvider.System, job => standIns.Planning(job.On, job.Address), log, airframes.Seen);
-            var lists = new WayPoint.Core.Booking.Lists.AirlineListWindow(host, listsClock ?? clock, at => standIns.Airline(at.Start), log, sim.Clock.GetUtcNow,
-                s => sessions.Seen(SignInSites.Airline, s));
-            var booking = new BookingWindow(host, clock, at => standIns.Airline(at.Start), log, sim.Clock.GetUtcNow,
-                s => sessions.Seen(SignInSites.Airline, s));
+            var lists = new WayPoint.Core.Booking.Lists.AirlineListWindow(host, listsClock ?? clock, at => standIns.Airline(at.Start, at.Airline), log, sim.Clock.GetUtcNow, listsSeen);
+            var booking = new BookingWindow(host, clock, at => standIns.Airline(at.Start, at.Airline), log, sim.Clock.GetUtcNow, seen);
             var plans = new FixturePlans(Path.Combine(folder, "simbrief"), () => opener.LastStaticId, airline: () => opener.LastWasAirline,
                 unmade: () => window.Making is { } id && opener.LastMadeStaticId != id, booked: () => opener.Booking,
                 bookedFlight: () => bookingPages.BookedFlight, airlineScript: "script-vamsys.json");
             var invented = new FixtureLoopback(folder, Elapsed);
             var inventedPc = PluginPc.Invented(folder, plugin => tools.Running([plugin.Id])[plugin.Id], sim.Clock.GetUtcNow, _ => trackerLog);
-            plugins = PluginRegistry.Start(WayPoint.Plugins.BuiltIn.All, log, HostParts(invented, inventedPc, PluginOutside.Saved(folder, PluginRegistry.SitesDeclaredBy(WayPoint.Plugins.BuiltIn.All)).With(SignInSites.Network, vatsim).With(SignInSites.Plan, plans), standIns));
+            plugins = PluginRegistry.Start(WayPoint.Plugins.BuiltIn.All, log, HostParts(invented, inventedPc, PluginOutside.Saved(folder, PluginRegistry.SitesDeclaredBy(WayPoint.Plugins.BuiltIn.All)).With(SignInSites.Network, vatsim).With(SignInSites.Plan, plans), standIns), scenarios: WayPoint.Plugins.Scenarios.All);
             var planned = PluginPlans.Of(plugins);
             plans.Plans = planned;
             var invents = PluginNetwork.Of(plugins, sim.Clock);
@@ -235,8 +234,8 @@ public sealed record Services(
                 Plugins = plugins, OwnPages = standIns, Own = new(o.DataFolder, plugins),
                 KeyedFlights = new KeyedPluginSource(WayPoint.Plugins.BuiltIn.KeyedFlights, plugins, savedFlights, log),
                 FreeFlights = new FreePluginSource(WayPoint.Plugins.BuiltIn.FreeFlights, plugins, savedFlights, log),
-                Jumpseat = new(host, clock, at => standIns.Airline(at.Start), log, s => sessions.Seen(SignInSites.Airline, s)),
-                AirlineEvents = new WayPoint.Core.Events.AirlineEventsWindow(host, clock, at => standIns.Airline(at.Start), log, sim.Clock.GetUtcNow, s => sessions.Seen(SignInSites.Airline, s), () => NamesOf(plugins)),
+                Jumpseat = new(host, clock, at => standIns.Airline(at.Start, at.Airline), log, listsSeen),
+                AirlineEvents = new WayPoint.Core.Events.AirlineEventsWindow(host, clock, at => standIns.Airline(at.Start, at.Airline), log, sim.Clock.GetUtcNow, listsSeen, () => NamesOf(plugins)),
                 NetworkEvents = played is null ? new NoNetwork() : played,
                 Places = WayPoint.Core.Events.AirportPlaces.WithFile(Path.Combine(folder, "vatsim", "places.json")),
                 Front = new ScriptedAppFront(), History = played is null ? new NoNetwork() : vatsim.PastOf(played), FakeNetwork = vatsim, NetworkStarted = vatsim.Started, FakePage = page, Lists = lists, FakeBooking = bookingPages, Filing = filing, FakeFiling = filingPage, Client = vpilot,
@@ -259,13 +258,14 @@ public sealed record Services(
         var own = PagesOf(gated, () => plugins, airframes, log);
         var pc = PluginPc.Local(finder, ProcessWatch.Runs, log);
         plugins = PluginRegistry.Start(WayPoint.Plugins.BuiltIn.All, log, HostParts(loopback, pc,
-            PluginOutside.Through(PluginOutside.ClientOf(calls), calls.Sites, version), own, pipe, windows));
+            PluginOutside.Through(PluginOutside.ClientOf(calls), calls.Sites, version), own, pipe, windows), scenarios: WayPoint.Plugins.Scenarios.All);
         var flights = new RealHttp(PluginOutside.ClientOf(calls), version, log: log);
         var programs = plugins.Programs;
         var processes = new ProcessWatch(programs.ProcessName);
         var detector = new WindowsProgramDetector(plugins, finder, WindowsProgramDetector.Sim);
         installed = detector;
         var checks = new SiteSessions(gated, TimeProvider.System, own.SignIn, log);
+        var (told, listsTold) = SeenBy(() => plugins, () => checks);
         var networks = PluginNetwork.Of(plugins, TimeProvider.System);
         var planner = PluginPlans.Of(plugins);
         var member = networks(SignInSites.Network);
@@ -283,7 +283,7 @@ public sealed record Services(
             TrackingOf(plugins, pc), memory,
             processes, closer,
             real, new PlanWindow(gated, TimeProvider.System, job => own.Planning(job.On, job.Address), log, airframes.Seen),
-            new BookingWindow(gated, TimeProvider.System, at => own.Airline(at.Start), log, session: s => checks.Seen(SignInSites.Airline, s)),
+            new BookingWindow(gated, TimeProvider.System, at => own.Airline(at.Start, at.Airline), log, session: told),
             processes, starter,
             new PluginTrackerWindow(presses), checks)
         {
@@ -304,10 +304,10 @@ public sealed record Services(
                 return new(new TabletPackage(o.Sim, Path.Combine(AppContext.BaseDirectory, TabletPackage.SourceFolder), chosen,
                     () => WindowsSimStart.UserConfig(WindowsProgramDetector.Sim()), Msfs, log), Msfs, new WindowsCommunityPicker(o.Sim, post));
             },
-            Filing = new FilingWindow(gated, TimeProvider.System, job => own.Filing(job.On, job.Address), log, s => checks.Seen(SignInSites.Network, s)),
-            Lists = new(gated, TimeProvider.System, at => own.Airline(at.Start), log, session: s => checks.Seen(SignInSites.Airline, s)),
-            Jumpseat = new(gated, TimeProvider.System, at => own.Airline(at.Start), log, s => checks.Seen(SignInSites.Airline, s)),
-            AirlineEvents = new(gated, TimeProvider.System, at => own.Airline(at.Start), log, session: s => checks.Seen(SignInSites.Airline, s), network: () => NamesOf(plugins)),
+            Filing = new FilingWindow(gated, TimeProvider.System, job => own.Filing(job.On, job.Address), log, told),
+            Lists = new(gated, TimeProvider.System, at => own.Airline(at.Start, at.Airline), log, session: listsTold),
+            Jumpseat = new(gated, TimeProvider.System, at => own.Airline(at.Start, at.Airline), log, listsTold),
+            AirlineEvents = new(gated, TimeProvider.System, at => own.Airline(at.Start, at.Airline), log, session: listsTold, network: () => NamesOf(plugins)),
             NetworkEvents = member is null ? new NoNetwork() : member,
             Outside = calls,
             Latest = new WayPoint.Core.Updates.LatestFile(WayPoint.Core.Updates.LatestFile.Client(calls), version, log),
@@ -318,9 +318,19 @@ public sealed record Services(
     /// <summary>What others, such as the airline's list of events, call the pilot's network.</summary>
     private static IReadOnlyCollection<string> NamesOf(PluginRegistry plugins) => plugins.Find(SignInSites.Network) is { } network && plugins.FactsOf(network) is { } facts ? facts.Names : [];
 
-    /// <summary>The flight tracker with the log it declares; null when no plugin is one.</summary>
-    private static FlightTracking? TrackingOf(PluginRegistry plugins, PluginPc pc) =>
-        plugins.Filler<IFlightTracker>() is { Plugin.Manifest: { } manifest } tracker && pc.LogOf(manifest) is { } log ? new(log, tracker) : null;
+    /// <summary>Each flight tracker with the log it declares.</summary>
+    private static IReadOnlyList<FlightTracking> TrackingOf(PluginRegistry plugins, PluginPc pc) =>
+        [.. plugins.Filling<IFlightTracker>().Select(t => pc.LogOf(t.Plugin.Manifest!) is { } log ? new FlightTracking(log, t) : null).OfType<FlightTracking>()];
+
+    /// <summary>A window says how the sign-in stands at its own plugin's site; the lists, the events and the jumpseat are of the pilot's airline.</summary>
+    private static (Action<string?, SessionState> Of, Action<SessionState> Pilots) SeenBy(Func<PluginRegistry> plugins, Func<SiteSessions> sessions)
+    {
+        void Seen(string? plugin, SessionState state)
+        {
+            if (plugins() is var all && all.Find(plugin ?? all.Scenarios.Pilots.Airline ?? "")?.Manifest?.SignIn is { } signIn) sessions().Seen(signIn.Site, state);
+        }
+        return (Seen, state => Seen(null, state));
+    }
 
     /// <summary>For the client in use that declares a file beside its program; null without one.</summary>
     private static CompanionFolder? CompanionOf(SimSourceKind sim, PluginRegistry plugins, IProgramDetector detector, IProgramWatch processes, Action<string> log)

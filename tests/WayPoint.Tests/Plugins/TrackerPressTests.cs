@@ -108,7 +108,7 @@ public sealed class TrackerPressTests
 
         public Rig(TimeSpan? limit = null, PluginLimits? limits = null)
         {
-            Registry = PluginRegistry.Start([() => Plugin], Said.Enqueue, Window.For(new SaidReport()), limits);
+            Registry = Registries.Start([() => Plugin], Said.Enqueue, Window.For(new SaidReport()), limits);
             Roles = new(Registry);
             Assert.Equal(RoleChoice.Chosen, Roles.Choose<IFlightTracker>("pegasus"));
             Core = new(Window.Presses, limit) { Allowed = _ => true };
@@ -418,7 +418,7 @@ public sealed class TrackerPressTests
 
         var done = new List<string>();
         var other = Whatever.Make(Manifested("other", PluginKind.App, [Capability.TrackerSubmit]), m => { lock (done) done.Add(m.Name); return Task.FromResult(Answer.Of(ActState.Done)); });
-        var both = PluginRegistry.Start([() => other, () => rig.Plugin], _ => { }, rig.Window.For(new SaidReport()));
+        var both = Registries.Start([() => other, () => rig.Plugin], _ => { }, rig.Window.For(new SaidReport()));
         var flight = new FlightRoles(both);
         flight.Choose<IFlightTracker>("pegasus");
         Assert.Equal(PressResult.Pressed, (await rig.Press(roles: flight)).Result);
@@ -442,7 +442,7 @@ public sealed class TrackerPressTests
         private TrackerLook _seen = new(WindowReach.CantRead);
         private TrackedFlight? _flight;
 
-        public Through() => Registry = PluginRegistry.Start([.. WayPoint.Plugins.BuiltIn.All.Where(make => make() is not PegasusPlugin), () => Plugin], _ => { }, Window.For(new SaidReport()),
+        public Through() => Registry = Registries.Start([.. WayPoint.Plugins.BuiltIn.All.Where(make => make() is not PegasusPlugin), () => Plugin], _ => { }, Window.For(new SaidReport()),
             new() { SimLoop = TimeSpan.FromSeconds(30) });
 
         public ITrackerWindow Over(ScriptedTracker script)
@@ -533,7 +533,7 @@ public sealed class TrackerPressTests
     public async Task Its_sent_is_taken_while_the_tracker_is_refused()
     {
         var refused = Whatever.Make(new PegasusPlugin().Manifest with { Version = "" }, _ => null);
-        var plugins = PluginRegistry.Start([.. WayPoint.Plugins.BuiltIn.All.Where(make => make() is not PegasusPlugin), () => refused], _ => { }, new CountedWindow().For(new SaidReport()));
+        var plugins = Registries.Start([.. WayPoint.Plugins.BuiltIn.All.Where(make => make() is not PegasusPlugin), () => refused], _ => { }, new CountedWindow().For(new SaidReport()));
         await using var host = await Host.Start(new QuietSource(), plugins: plugins);
         var sent = await host.Post("/api/flights/example/report/sent", new { });
         Assert.Equal("ask-closed", sent.Body.GetProperty("error").GetProperty("code").GetString());
@@ -594,11 +594,11 @@ public sealed class TrackerPressTests
         IReadOnlyList<string> InUse(string file)
         {
             var other = Whatever.Make(pegasus with { Id = "other", Name = "Other", Program = pegasus.Program! with { Process = "OtherExample", Called = "Other", Record = new(RecordBy.UserKey, "Other-Example") }, Routes = [], Settings = [], ReportFile = file }, _ => null);
-            return PluginRegistry.Start([() => new PegasusPlugin(), () => other], _ => { }).All.Where(p => p.Failed is null).Select(p => p.Id).ToList();
+            return Registries.Start([() => new PegasusPlugin(), () => other], _ => { }).All.Where(p => p.Failed is null).Select(p => p.Id).ToList();
         }
         Assert.Equal(["pegasus"], InUse("pegasus-report.json"));
         Assert.Equal(["pegasus", "other"], InUse("other-report.json"));
         using var folder = new TempFolder();
-        Assert.Null(ReportKeeperFile.For(PluginRegistry.Start([], _ => { }), folder.Path, _ => { }));
+        Assert.Null(ReportKeeperFile.For(Registries.Start([], _ => { }), folder.Path, _ => { }));
     }
 }

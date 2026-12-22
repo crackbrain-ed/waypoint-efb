@@ -18,7 +18,7 @@ public sealed class OwnProfilesTests : IDisposable
     internal static readonly string Example = FromReadme();
 
     private readonly TempFolder _data = new();
-    private readonly PluginRegistry _builtIn = PluginRegistry.Start(BuiltIn.All, _ => { });
+    private readonly PluginRegistry _builtIn = Registries.Start(BuiltIn.All, _ => { });
     private readonly OwnProfiles _own;
 
     public OwnProfilesTests()

@@ -1,3 +1,4 @@
+using WayPoint.Core.Plugins.Contracts;
 using WayPoint.Core.Booking;
 using WayPoint.Core.Outside;
 using WayPoint.Core.Plans;
@@ -8,8 +9,8 @@ namespace WayPoint.App;
 /// <summary>Wires the booking window's job and its answers to the session's channel.</summary>
 public sealed partial class SessionWorker
 {
-    /// <summary>The flight being booked in the window and the airline host it was started for.</summary>
-    private (string FlightId, string Host, bool ByHand)? _bookingJob;
+    /// <summary>The flight being booked in the window, and the airline and its host it was started for.</summary>
+    private (string FlightId, string? Airline, string Host, bool ByHand)? _bookingJob;
     /// <summary>What the flight said yes to, until the page has its press or the job is over.</summary>
     private (string FlightId, BookingValues Values)? _bookingYes;
 
@@ -24,7 +25,7 @@ public sealed partial class SessionWorker
         if (job is { ByHand: false, Values.Row: not null }) job = job with { Pilot = plans.Lists?.Pilot };
         told.Site = job.Site;
         _bookingYes = null;
-        _bookingJob = (id, job.Site.Start.Host, job.ByHand);
+        _bookingJob = (id, job.Site.Airline, job.Site.Start.Host, job.ByHand);
         // Stopped at wayPoint's own limit, right before the press: that window does nothing more.
         if (session.BookingStepOf(id) is { At: BookingAt.Limited }) window.Stop();
         // An open window keeps what it said: another press on Open only brings it to the front.
@@ -32,7 +33,7 @@ public sealed partial class SessionWorker
             session.Booking(id, new(job.Pressed ? BookingAt.CantTell : job.ByHand ? BookingAt.Yours : BookingAt.Opening), now);
         // One window per site: a reading of the lists, a check or a sign-in goes, and the step looks itself.
         StopReading();
-        plans.Sessions?.Stop(SignInSites.Airline);
+        StopSignIn(job.Site.Airline);
         window.Book(job);
         return true;
     }
@@ -43,7 +44,7 @@ public sealed partial class SessionWorker
     /// </summary>
     public Task<(CommandResult Result, Snapshot Snapshot)> OpenAirlineAsync() => Command((s, _) =>
     {
-        if (_plans is not { } plans || plans.Setup.Settings.Airline is not { } airline) return CommandResult.SetupNeeded;
+        if (_plans is not { } plans || SiteOf(PilotsAirline) is not { } airline) return CommandResult.SetupNeeded;
         if (!s.CanStart) return CommandResult.FlightOpen;
         if (Jumpseating) return CommandResult.Jumpseating;
         if (plans.Booking is not { } window)
@@ -52,13 +53,13 @@ public sealed partial class SessionWorker
             return CommandResult.Ok;
         }
         StopReading();
-        plans.Sessions?.Stop(SignInSites.Airline);
-        var site = BookingSite.For(airline);
+        StopSignIn(PilotsAirline);
+        var site = BookingSite.For(airline, PilotsAirline);
         _bookingYes = null;
         // With a booking open the window opens on it, not on the list of additional flights.
-        var open = AirlinePages.Automatic(plans.Setup.Settings) && plans.Lists?.View.Open is not null;
+        var open = ReadsAirline && plans.Lists?.View.Open is not null;
         var told = new BookingTold(this, "", airline.Uri) { Site = site };
-        _bookingJob = ("", told.Site.Start.Host, true);
+        _bookingJob = ("", PilotsAirline, told.Site.Start.Host, true);
         window.Book(new("", told.Site, BookingValues.None, false, told) { ByHand = true, OnBooking = open });
         return CommandResult.Ok;
     });
@@ -74,7 +75,7 @@ public sealed partial class SessionWorker
     /// <summary>On the session's channel: kept with its time, for the airline saved now.</summary>
     private void AirportSeen(FlightSession session, string icao, string host, DateTimeOffset now)
     {
-        if (_plans is not { } plans || plans.Setup.Settings.Airline is not { } airline
+        if (_plans is not { } plans || SiteOf(PilotsAirline) is not { } airline
             || !string.Equals(airline.Host, host, StringComparison.OrdinalIgnoreCase)) return;
         AirlineAirport airport = new(icao, now);
         session.AirlineAirportSeen(airport);
@@ -98,8 +99,8 @@ public sealed partial class SessionWorker
     {
         if (_bookingJob is not { } job || _plans is not { Booking: { } window } plans) return;
         if ((job.FlightId == "" ? _session.CanStart : _session.BookingWanted(job.FlightId))
-            && string.Equals(plans.Setup.Settings.Airline?.Host, job.Host, StringComparison.OrdinalIgnoreCase)
-            && (job.ByHand || plans.Setup.Settings.BookForMe))
+            && string.Equals(SiteOf(job.Airline)?.Host, job.Host, StringComparison.OrdinalIgnoreCase)
+            && (job.ByHand || plans.Setup.Of(job.Airline).On(SettingUse.Book)))
         {
             // Allowed and not made yet, and it is not the flight's booking any more. A yes still to be asked for is judged when it is.
             if (_bookingYes is not { } yes || _session.BookingOff(yes.FlightId, yes.Values) is not { } why) return;
@@ -168,9 +169,9 @@ public sealed partial class SessionWorker
             if (s.Booked(id, number, now)) worker.ReadAfterBooking(id);
         });
 
-        public void At(string icao) => worker._work.Writer.TryWrite((s, now) => worker.AirportSeen(s, icao, Site.Start.Host, now));
+        public void At(string icao) => worker._work.Writer.TryWrite((s, now) => { if (Site.Airline == worker.PilotsAirline) worker.AirportSeen(s, icao, Site.Start.Host, now); });
 
-        public bool SwitchedOn => worker._plans?.Setup.Settings.BookForMe == true;
+        public bool SwitchedOn => worker._plans?.Setup.Of(Site.Airline).On(SettingUse.Book) == true;
 
         public void NoWindow() => InBrowser(false);
         public void NoPart() => InBrowser(true);
@@ -184,7 +185,7 @@ public sealed partial class SessionWorker
             }
             // Not for another airline than the one saved now: its site is not opened, so it is not said to be.
             if (!s.BookingWanted(id)
-                || !string.Equals(worker._plans?.Setup.Settings.Airline?.Host, Site.Start.Host, StringComparison.OrdinalIgnoreCase)) return;
+                || !string.Equals(worker.SiteOf(Site.Airline)?.Host, Site.Start.Host, StringComparison.OrdinalIgnoreCase)) return;
             worker._plans?.Opener.Open(fallback);
             s.Booking(id, new(BookingAt.NoRuntime) { NoPart = noPart }, now);
         });

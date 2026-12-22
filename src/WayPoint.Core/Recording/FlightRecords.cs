@@ -51,6 +51,10 @@ public sealed record SavedState
     /// <summary>What is passed on to SimBrief. Null in older files: it then reads as the typed airports alone.</summary>
     public Session.FlightValues? Values { get; set; }
 
+    /// <summary>The flight's plugins by role, as its start has them: written and read with the flight. Null in older files and for a scenario whose id says them.</summary>
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public Setup.FlightPlugins? Plugins { get; set; }
+
     /// <summary>What the pilot chose on Start for the plan. Null in older files and for a flight with no plan.</summary>
     public Aircraft.FlightPick? Pick { get; set; }
 
@@ -124,7 +128,11 @@ public sealed record KeptSegment
 
 /// <summary>What was typed when Start was pressed. Null for a flight that began by itself.</summary>
 /// <param name="At">To the millisecond, as the file keeps it.</param>
-public sealed record StartInfo(string Scenario, string From, string? To, DateTimeOffset At);
+public sealed record StartInfo(string Scenario, string From, string? To, DateTimeOffset At)
+{
+    /// <summary>The flight's plugins by role, where its scenario does not mean the same ones for good. Read them through <see cref="Setup.ScenarioTable.Of(StartInfo)"/>.</summary>
+    public Setup.FlightPlugins? Plugins { get; init; }
+}
 
 /// <summary>An airport at the position a plan gave.</summary>
 public sealed record AirportSeen(string Icao, double Lat, double Lon, DateTimeOffset PlanMadeAt, string? Name = null);

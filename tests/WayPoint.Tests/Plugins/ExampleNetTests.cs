@@ -57,7 +57,7 @@ public sealed class ExampleNetTests
         }
     }
 
-    private static PluginRegistry Both(HttpMessageHandler outside, Action<string>? log = null, params Func<IPlugin>[] plugins) => PluginRegistry.Start(
+    private static PluginRegistry Both(HttpMessageHandler outside, Action<string>? log = null, params Func<IPlugin>[] plugins) => Registries.Start(
         plugins, log ?? (_ => { }), Services.HostParts(new FixtureLoopback("none", () => TimeSpan.Zero), PluginPc.Invented("none", _ => null),
             PluginOutside.Through(new HttpClient(outside), new(plugins.Select(p => p().Manifest)), "1.2"), PluginPages.Nothing));
 

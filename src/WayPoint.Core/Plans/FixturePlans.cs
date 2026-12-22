@@ -27,6 +27,7 @@ public sealed class FixturePlans(string folder, Func<string?> staticId, string s
 
     public string Planner => Plans.Planner;
     public string? Site => Plans.Site;
+    public IPlanReads By(string? planner) => Plans.By(planner) is var its && its == Plans ? this : its;
 
     public int Reads { get { lock (_gate) return _reads + _airlineReads + _idReads; } }
     /// <summary>Every request made, the looks from Fly too.</summary>

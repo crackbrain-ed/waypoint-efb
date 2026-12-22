@@ -18,7 +18,7 @@ internal sealed class KeepingPlanner : IPlugin, IPlanSource
     public Func<SourcePlan, SourcePlan> Gives = plan => plan;
     public int Looked => Volatile.Read(ref _looked);
 
-    public PluginManifest Manifest { get; } = TestPlugin.Manifested("keeps");
+    public PluginManifest Manifest { get; } = TestPlugin.Manifested("simbrief");
     public PlanSourceFacts Facts => _reads.Facts;
     public void Start(IPluginHost host) { }
     public Task<Answer<PlanFound>> LatestAsync(string pilot, CancellationToken ct) => throw new InvalidOperationException();

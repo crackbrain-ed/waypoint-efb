@@ -12,7 +12,8 @@ public sealed partial class FlightSession
     private FlownWeather? _sky;
 
     /// <summary>Whether the sim's weather program runs; null when that can't be told or there is none.</summary>
-    private bool? WeatherRuns => _programs.Weather is { } program ? Known(program.Id) : null;
+    private bool? WeatherRuns => WeatherProgram is { } program ? Known(program.Id) : null;
+    private KnownProgram? WeatherProgram => WeatherId is { } id ? _programs.Find(id) : null;
 
     private static bool HasWeather(StoredFlight flight) => flight.Status is FlightStatus.Open or FlightStatus.Completed;
 
@@ -74,7 +75,7 @@ public sealed partial class FlightSession
     private WeatherView? WeatherOf(StoredFlight flight, DateTimeOffset now)
     {
         if (!HasWeather(flight) || flight.Id == _doneId || Ends(flight) is not var (from, to)) return null;
-        var (program, runs) = (_programs.Weather, WeatherRuns);
+        var (program, runs) = (WeatherProgram, WeatherRuns);
         // The sim tells the weather where the aircraft is: at the departure, while it stands or rolls there.
         var here = LoadedSample(now) is { OnGround: true } sample && AtDeparture(sample) ? sample : null;
         return new(

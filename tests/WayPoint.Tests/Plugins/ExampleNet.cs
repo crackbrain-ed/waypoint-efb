@@ -24,7 +24,12 @@ internal sealed class ExampleNet(string id = "examplenet", ImmutableList<PluginR
             new("ExamplePilot", "Example Net", TimeSpan.FromSeconds(1), 70, 1000, "read Example Net", "read") { Hosts = [Host], PathPart = "plans" },
         ],
         Routes = routes ?? [],
-        Settings = [new("id", SettingKind.Account, "Example Net ID") { Saved = id, Shapes = [new(ShapeKind.Word, 6, 6)] }],
+        Settings =
+        [
+            new("id", SettingKind.Account, "Example Net ID") { Saved = id, Shapes = [new(ShapeKind.Word, 6, 6)] },
+            // With VATSIM's place it has its switch too, though it takes no plan.
+            .. id == "vatsim" ? new PluginSetting[] { new("fileForMe", SettingKind.Info, "File") { Saved = "fileForMe", Use = SettingUse.File, Link = "flows" } } : [],
+        ],
     };
 
     public FlyingNetworkFacts Facts { get; } = new() { Names = ["Example Net"] };

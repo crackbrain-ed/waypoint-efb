@@ -134,7 +134,7 @@ public sealed class AircraftProfileTests
         // One that is not in order is left out, and the others stand.
         var (registry, _) = Started([new AircraftPlugin(File())]);
         Assert.Equal("example-xtwn", Assert.Single(registry.Profiles.All).Id);
-        var broken = PluginRegistry.Start([() => new AircraftPlugin(File(f => f["script"] = "x")), () => new AircraftPlugin(File())], _ => { });
+        var broken = Registries.Start([() => new AircraftPlugin(File(f => f["script"] = "x")), () => new AircraftPlugin(File())], _ => { });
         Assert.Equal(["it failed at the start (FormatException)", null], broken.All.Select(p => p.Failed));
         Assert.Equal("example-xtwn", Assert.Single(broken.Profiles.All).Id);
     }

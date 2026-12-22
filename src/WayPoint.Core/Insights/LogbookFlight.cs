@@ -44,6 +44,8 @@ public sealed record LogbookFlight
     public bool HasPlan { get; init; }
     /// <summary>It has a plan that can't be read now: what is here is without it, and is not kept.</summary>
     public bool PlanUnread { get; init; }
+    /// <summary>The plugins it was flown with.</summary>
+    public Setup.FlightPlugins On { get; init; } = Setup.FlightPlugins.None;
     public IReadOnlyList<Metric> Metrics { get; init; } = [];
     public IReadOnlyList<GateView> Gates { get; init; } = [];
     public EveningFacts Evening { get; init; } = EveningFacts.None;
@@ -51,7 +53,7 @@ public sealed record LogbookFlight
     public double? Metric(string key) => Metrics.FirstOrDefault(m => m.Key == key)?.Value;
 
     public static LogbookFlight From(StoredFlight flight, PlanSummary? plan, TrackEnds ends, IReadOnlyList<Metric> metrics,
-        IReadOnlyList<EventRow> events, NetworkRows network)
+        IReadOnlyList<EventRow> events, NetworkRows network, Setup.FlightPlugins on)
     {
         var (offBlocks, takeOff, landed, onBlocks) = FlightFigures.Times(flight.Stages);
         static string? Code(params string?[] codes) =>
@@ -74,6 +76,7 @@ public sealed record LogbookFlight
             Callsign = flight.State.Values?.Callsign.Value ?? flight.State.Pick?.Callsign ?? plan?.Callsign,
             NetworkCallsign = Network.NetworkFlow.ConnectedAs(network.External),
             Scenario = flight.Start?.Scenario,
+            On = on,
             StartAt = flight.Start?.At,
             OffBlocks = offBlocks, TakeOff = takeOff, Landed = landed, OnBlocks = onBlocks,
             PlannedBlockMinutes = times is { EstOut: { } estOut, EstIn: { } estIn } && estIn > estOut ? (estIn - estOut).TotalMinutes : null,
@@ -136,7 +139,7 @@ public sealed record BookRow(LogbookFlight Flight)
             var onType = 0;
             for (var k = 0; k < i; k++)
                 if (AircraftOf.SameType(completed[k], flight.Type, flight.Title)) onType++;
-            var (landing, score) = FlightScores.From(flight.Metrics, new(onType, flight.Scenario, flight.HasPlan, flight.PlanUnread), draft);
+            var (landing, score) = FlightScores.From(flight.Metrics, new(onType, flight.On, flight.HasPlan, flight.PlanUnread), draft);
             var (to, why) = flight.Arrival(airports);
             rows.Add(new(flight)
             {

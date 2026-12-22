@@ -59,7 +59,7 @@ public interface IBookingHandOver
 /// </summary>
 /// <param name="source">The airline at this address; null when no plugin in use has it there.</param>
 public sealed class BookingWindow(IPageWindowHost host, TimeProvider clock, Func<BookingSite, AirlineSource?> source, Action<string>? log = null,
-    Func<DateTimeOffset>? today = null, Action<SessionState>? session = null) : IBookingHandOver
+    Func<DateTimeOffset>? today = null, Action<string?, SessionState>? session = null) : IBookingHandOver
 {
     public static readonly TimeSpan Every = TimeSpan.FromMilliseconds(500);
 
@@ -233,7 +233,7 @@ public sealed class BookingWindow(IPageWindowHost host, TimeProvider clock, Func
             if (look is not null && answer?.Address is { } at && BookingSteps.Session(look, at, running.Paths) is { } state && state != running.Session)
             {
                 running.Session = state;
-                session?.Invoke(state);
+                session?.Invoke(running.Job.Site.Airline, state);
             }
             if (look is not null && answer?.Address is { } here && BookingHand.Airport(look, here, running.Paths) is { } airport && airport != running.At)
                 running.Job.Told.At(running.At = airport);

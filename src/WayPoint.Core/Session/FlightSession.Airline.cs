@@ -33,8 +33,9 @@ public sealed partial class FlightSession
                     || (flight.State.Booking is null && flight.State.Filing?.PressedAt is null && flight.State.Client is null)) break;
             }
             if (newest is not { Status: FlightStatus.Completed } || flight is null || flight.Source != _source) return null;
-            var held = PlanOf(newest.Id, _recorder.Store.LoadPlan(newest.Id));
+            var held = PlanOf(flight, _recorder.Store.LoadPlan(newest.Id));
             unread = held.Unread;
+            _arrivalReader = ReaderOf(Scenarios.Of(flight.Start));
             if (held.Plan is not { } plan) return null;
             if (flight.State.Detector is not { Latitude: { } lat, Longitude: { } lon }
                 || plan.Destination is not { Lat: { } dLat, Lon: { } dLon }) return null;
@@ -52,7 +53,7 @@ public sealed partial class FlightSession
     /// <summary>Tells the flight that waits in Prepare where the last one ended, once that flight's plan is read.</summary>
     private void LateArrival(DateTimeOffset now)
     {
-        if (_arrivalLateFor is not { } id || _keptPlans.Resting) return;
+        if (_arrivalLateFor is not { } id || _keptPlans.RestingFor(_arrivalReader)) return;
         if (_flight is not { Status: FlightStatus.Open, Active: false, Start: { } start } flight || flight.Id != id || flight.State.Booking is not null)
         {
             _arrivalLateFor = null;

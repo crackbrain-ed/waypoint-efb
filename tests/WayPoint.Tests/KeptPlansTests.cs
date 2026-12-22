@@ -302,17 +302,17 @@ public sealed class KeptPlansTests : IDisposable
         Assert.Equal(3, _planner.Looked);
         // However long it is: nobody looks again.
         _clock.Advance(10 * KeptPlans.Rest);
-        Assert.True(session.KeptPlans.Resting);
+        Assert.True(session.KeptPlans.RestingFor("simbrief"));
         Later(5);
         Assert.Equal(3, _planner.Looked);
         Assert.DoesNotContain(session.Snapshot(At(3100)).Flight!.Asks, a => a.Id == "jumpseat");
     }
 
-    /// <summary>The planner's own way to compare, which throws in the core's hands.</summary>
+    /// <summary>The planner's own way to compare: the same key twice, which throws in the core's hands.</summary>
     private sealed class Throws : IEqualityComparer<string>
     {
-        public bool Equals(string? x, string? y) => x == y;
-        public int GetHashCode(string key) => key == Tools.FiledOn ? throw new InvalidOperationException() : 1;
+        public bool Equals(string? x, string? y) => false;
+        public int GetHashCode(string key) => 1;
     }
 
     [Theory]
@@ -324,10 +324,10 @@ public sealed class KeptPlansTests : IDisposable
         var over = new System.Collections.Concurrent.ConcurrentQueue<int>();
         if (behind) kept.Behind(() => over.Enqueue(1));
         void Done(int times) => Assert.True(!behind || SpinWait.SpinUntil(() => over.Count == times && kept.Reading is null, TimeSpan.FromSeconds(10)));
-        _planner.Gives = p => p with { FilingLinks = System.Collections.Immutable.ImmutableDictionary.Create<string, string>(new Throws()).Add("x", "y") };
+        _planner.Gives = p => p with { FilingLinks = System.Collections.Immutable.ImmutableDictionary.Create<string, string>(new Throws()).Add("x", "y").Add("x", "z") };
         Assert.Equal(KeptPlan.NotNow, kept.Look("a", plan));
         Done(1);
-        Assert.True(kept.Resting);
+        Assert.True(kept.RestingFor("simbrief"));
         _planner.Gives = p => p;
         _clock.Advance(KeptPlans.Rest);
         kept.Look("a", plan);

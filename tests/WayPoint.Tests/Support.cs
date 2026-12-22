@@ -19,6 +19,25 @@ internal static class ProgramId
     public static IReadOnlyList<string> All { get; } = [Msfs2024, Gsx, Any2Gsx, ActiveSky, SimBrief, VPilot, Pegasus];
 }
 
+/// <summary>The plugins of a test, with the ways to fly wayPoint ships unless it has its own.</summary>
+internal static class Registries
+{
+    public static WayPoint.Core.Plugins.PluginRegistry Start(IEnumerable<Func<WayPoint.Core.Plugins.Contracts.IPlugin>> builtIn, Action<string> log,
+        Func<WayPoint.Core.Plugins.Contracts.PluginManifest, Type, WayPoint.Core.Plugins.Contracts.IHostService?>? services = null,
+        WayPoint.Core.Plugins.PluginLimits? limits = null, TimeProvider? clock = null, ScenarioTable? scenarios = null) =>
+        WayPoint.Core.Plugins.PluginRegistry.Start(builtIn, log, services, limits, clock, scenarios ?? WayPoint.Plugins.Scenarios.All);
+
+    /// <summary>The ways to fly wayPoint ships, each with these in the place of the shipped ones it has.</summary>
+    public static ScenarioTable With(string? airline = null, string? planner = null, string? network = null, string? client = null, string? tracker = null)
+    {
+        static string? In(string? shipped, string? instead) => shipped is null ? null : instead ?? shipped;
+        return new([.. WayPoint.Plugins.Scenarios.All.Ids.Select(id => (Id: id, On: WayPoint.Plugins.Scenarios.All.Of(id))).Select(s => new Scenario(s.Id, s.On with
+        {
+            Airline = In(s.On.Airline, airline), Planner = In(s.On.Planner, planner), Network = In(s.On.Network, network), Client = In(s.On.Client, client), Tracker = In(s.On.Tracker, tracker),
+        }))]);
+    }
+}
+
 internal static class Support
 {
     public static readonly DateTimeOffset T0 = new(2026, 1, 10, 10, 0, 0, TimeSpan.Zero);
@@ -26,18 +45,18 @@ internal static class Support
     /// <summary>The variables of the plugins the program is built with, and with them all that is asked of the sim.</summary>
     public static IReadOnlyList<DeclaredVariable> Declared { get; } = WayPoint.Core.Plugins.PluginRegistry.DeclaredBy(WayPoint.Plugins.BuiltIn.All);
     public static SimReadList Reads { get; } = new(Declared);
-    public static WayPoint.Core.Plugins.AircraftProfiles Aircraft { get; } = WayPoint.Core.Plugins.PluginRegistry.Start(WayPoint.Plugins.BuiltIn.All, _ => { }).Profiles;
+    public static WayPoint.Core.Plugins.AircraftProfiles Aircraft { get; } = Registries.Start(WayPoint.Plugins.BuiltIn.All, _ => { }).Profiles;
 
     /// <summary>The sim and the programs of the built-in plugins.</summary>
-    public static ProgramList Programs { get; } = WayPoint.Core.Plugins.PluginRegistry.Start(WayPoint.Plugins.BuiltIn.All, _ => { }).Programs;
+    public static ProgramList Programs { get; } = Registries.Start(WayPoint.Plugins.BuiltIn.All, _ => { }).Programs;
 
     /// <summary>The same programs, each with this process: a stand-in's.</summary>
     public static ProgramList ProgramsRunningAs(string process) =>
-        new(Programs.All.Where(id => id != ProgramList.Sim).Select(id => Programs.Find(id)! with { Process = process }));
+        new(Programs.All.Where(id => id != ProgramList.Sim).Select(id => Programs.Find(id)! with { Process = process })) { Plugins = Programs.Plugins, Scenarios = Programs.Scenarios };
 
     /// <summary>The program's own plugins, started. A busy PC never makes one of them late here.</summary>
     public static WayPoint.Core.Plugins.PluginRegistry BuiltIns(WayPoint.Core.Plugins.ILoopback? loopback = null, WayPoint.Core.Plugins.PluginOutside? outside = null, Func<WayPoint.Core.Plugins.Contracts.PluginManifest, WayPoint.Core.Plugins.IProgramLog?>? logs = null) =>
-        WayPoint.Core.Plugins.PluginRegistry.Start(WayPoint.Plugins.BuiltIn.All, _ => { }, loopback is null ? null : WayPoint.App.Services.HostParts(loopback, WayPoint.Core.Plugins.PluginPc.Invented(Path.Combine(AppContext.BaseDirectory, "fixtures"), _ => null, logs: logs), outside ?? WayPoint.Core.Plugins.PluginOutside.Nothing, WayPoint.Core.Plugins.PluginPages.Nothing), limits: new() { SimLoop = TimeSpan.FromSeconds(30) });
+        Registries.Start(WayPoint.Plugins.BuiltIn.All, _ => { }, loopback is null ? null : WayPoint.App.Services.HostParts(loopback, WayPoint.Core.Plugins.PluginPc.Invented(Path.Combine(AppContext.BaseDirectory, "fixtures"), _ => null, logs: logs), outside ?? WayPoint.Core.Plugins.PluginOutside.Nothing, WayPoint.Core.Plugins.PluginPages.Nothing), limits: new() { SimLoop = TimeSpan.FromSeconds(30) });
 
     /// <summary>The sample with this value of a plugin's variable, or without one.</summary>
     public static SimSample Own(this SimSample sample, string key, int? value)

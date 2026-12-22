@@ -24,8 +24,8 @@ public sealed class PluginPages(IPageWindowHost? host, Func<PluginRegistry> plug
     /// <summary>For a run without windows.</summary>
     public static PluginPages Nothing { get; } = new(null, () => throw new NotSupportedException());
 
-    /// <summary>The host the pilot gave, for the one plugin that opens pages there; null while none is saved.</summary>
-    public Func<string?> PilotsHost { get; set; } = () => null;
+    /// <summary>The host the pilot gave for this plugin, where it opens pages there; null while none is saved.</summary>
+    public Func<string, string?> PilotsHost { get; set; } = _ => null;
 
     public IOwnPages For(PluginManifest plugin) => new Own(this, plugin.Id);
 
@@ -34,7 +34,7 @@ public sealed class PluginPages(IPageWindowHost? host, Func<PluginRegistry> plug
     {
         if (plugins().Filling<ISignInPage>().FirstOrDefault(p => p.Plugin.Manifest!.SignIn?.Site == site) is not { } page) return null;
         var (plugin, signIn) = (page.Plugin, page.Plugin.Manifest!.SignIn!);
-        if ((signIn.Host ?? PilotsHost()) is not { } at || Place(plugin, new Uri($"https://{at}{signIn.Path}")) is not { } place
+        if ((signIn.Host ?? PilotsHost(plugin.Id)) is not { } at || Place(plugin, new Uri($"https://{at}{signIn.Path}")) is not { } place
             || ScriptOf(plugin, signIn.Script) is not { } script) return null;
         var steps = StepsOf(plugin);
         return new(Titled(signIn.Title), place.Start, place.Rules, script, Look, async answer =>
@@ -65,13 +65,13 @@ public sealed class PluginPages(IPageWindowHost? host, Func<PluginRegistry> plug
     }
 
     /// <summary>
-    /// The airline in use, at the address the pilot saved. Null for any other address, for one another plugin holds, and without
+    /// The airline of a flight or of the pilot, at the address the pilot saved. Null for any other address, for one another plugin holds, and without
     /// its pages' scripts: then nothing is opened. Nothing is asked of the plugin.
     /// </summary>
-    // The first that is one, until a flight chooses its own (K24).
-    public Booking.Lists.AirlineSource? Airline(Uri on)
+    /// <param name="id">Its plugin; no other is looked at. Null: the pilot's.</param>
+    public Booking.Lists.AirlineSource? Airline(Uri on, string? id = null)
     {
-        if (plugins().Filling<IAirline>().FirstOrDefault(a => a.Plugin.Failed is null) is not { Plugin: { Manifest: { } manifest } plugin } airline) return null;
+        if (plugins().Filler<IAirline>(id ?? plugins().Scenarios.Pilots.Airline) is not { Plugin: { Failed: null, Manifest: { } manifest } plugin } airline) return null;
         if (manifest.Airline is not { } declared) return new(airline, null, null);
         Uri? At(string? path) => path is null ? null : Place(plugin, new Uri(on, path))?.Start;
         if (Place(plugin, new Uri(on, declared.Flights)) is not { } place || At(declared.Events) is not { } events
@@ -113,7 +113,7 @@ public sealed class PluginPages(IPageWindowHost? host, Func<PluginRegistry> plug
     {
         if (plugin is not { Failed: null, Manifest: { } manifest } || address is not { Scheme: "https", IsDefaultPort: true, UserInfo: "" }) return null;
         var hosts = manifest.Sites.Where(s => s.Use == SiteUse.Pages).SelectMany(s => s.Hosts).ToList();
-        if (manifest.Sites.Any(s => s.Use == SiteUse.PilotsPages) && PilotsHost() is { } pilots && !HeldByAnother(manifest, pilots)) hosts.Add(pilots);
+        if (manifest.Sites.Any(s => s.Use == SiteUse.PilotsPages) && PilotsHost(manifest.Id) is { } pilots && !HeldByAnother(manifest, pilots)) hosts.Add(pilots);
         if (!hosts.Contains(address.Host)) return null;
         // The real host is dropped before the window sees an address.
         if (standIn is not null) return standIn(plugin.Id) is { } origin ? (new(origin, address.PathAndQuery), new([origin])) : null;

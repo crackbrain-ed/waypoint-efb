@@ -13,10 +13,10 @@ internal static class VamsysPages
     public static PluginRegistry Plugins { get; } = Support.BuiltIns();
 
     /// <summary>The airline at this address, as if it were the one the pilot saved.</summary>
-    public static AirlineSource? At(BookingSite site) => new PluginPages(null, () => Plugins) { PilotsHost = () => site.Start.Host }.Airline(site.Start);
+    public static AirlineSource? At(BookingSite site) => new PluginPages(null, () => Plugins) { PilotsHost = _ => site.Start.Host }.Airline(site.Start);
 
     /// <summary>The same with invented pages in the place of the airline's.</summary>
-    public static AirlineSource? On(Uri origin, BookingSite site) => new PluginPages(null, () => Plugins, _ => origin) { PilotsHost = () => site.Start.Host }.Airline(site.Start);
+    public static AirlineSource? On(Uri origin, BookingSite site) => new PluginPages(null, () => Plugins, _ => origin) { PilotsHost = _ => site.Start.Host }.Airline(site.Start);
 
     private static readonly AirlineSource Source = At(BookingSite.For(new("https://airline.example")))!;
     public static AirlinePlace Place => Source.Place!;

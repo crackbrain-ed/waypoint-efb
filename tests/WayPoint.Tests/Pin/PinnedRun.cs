@@ -93,7 +93,7 @@ internal sealed class PinnedRun : IAsyncDisposable
         var http = Outside.Client(calls);
         var airports = AirportDirectory.Shipped();
         // Pegasus is read where it is pressed: the same script.
-        var plugins = Support.BuiltIns(services.Loopback, PluginOutside.Through(http, calls.Sites, version), _ => hands?.Pegasus ?? services.Tracking!.Log);
+        var plugins = Support.BuiltIns(services.Loopback, PluginOutside.Through(http, calls.Sites, version), _ => hands?.Pegasus ?? services.Tracking[0].Log);
         var reader = new PlanReader(PluginPlans.Of(plugins), Note)
         {
             Seen = plan =>
@@ -110,10 +110,10 @@ internal sealed class PinnedRun : IAsyncDisposable
         hands?.TakeOver(Clock, fixture, calls, services.Sessions, Note, plugins);
         _worker = new(session, _source, _hub, Note, _plans = new(reader, new OnTurn(services.Loopback), new OnTurn(Programs), services.Opener, setup)
         {
-            Networks = PluginNetwork.Of(plugins, Clock), Sky = services.Plugins.Filler<WayPoint.Core.Plugins.Contracts.ISimWeather>(), RealWeather = StandIns.Forecast(http, version), Connector = services.Connector,
+            Networks = PluginNetwork.Of(plugins, Clock), Sky = services.Plugins.Filler<WayPoint.Core.Plugins.Contracts.ISimWeather>, RealWeather = _ => StandIns.Forecast(http, version), Connector = services.Connector,
             Installed = services.Installed, Aircraft = services.Aircraft, Profiles = services.Profiles, Airframes = services.Airframes,
             AirlineAirport = services.AirlineAirport, Jumpseat = services.Jumpseat, JumpseatPress = services.JumpseatPress, Outside = calls,
-            Tracking = hands is null ? services.Tracking : new(hands.Pegasus, plugins.Filler<WayPoint.Core.Plugins.Contracts.IFlightTracker>()!), HandOver = services.HandOver, Booking = services.Booking, Sessions = services.Sessions, OwnPages = services.OwnPages, Lists = services.Lists,
+            Tracking = hands is null ? services.Tracking : [new(hands.Pegasus, plugins.Filler<WayPoint.Core.Plugins.Contracts.IFlightTracker>()!)], HandOver = services.HandOver, Booking = services.Booking, Sessions = services.Sessions, OwnPages = services.OwnPages, Lists = services.Lists,
             Events = services.AirlineEvents, Filing = hands?.Filing ?? services.Filing, Client = new(hands?.VPilot ?? services.Client, Clock), Clock = Clock, BookedWait = TimeSpan.Zero,
             Closing = new(Programs, Programs, services.Detector.Executable, plugins.Filling<WayPoint.Core.Plugins.Contracts.IClosingGuard>(), Clock),
             Starting = new(Programs, Programs, Clock),

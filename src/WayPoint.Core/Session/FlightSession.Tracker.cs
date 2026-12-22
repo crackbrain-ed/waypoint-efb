@@ -34,17 +34,15 @@ public sealed partial class FlightSession
     {
         get
         {
-            if (_plugins is null || _flight is not { Start.Scenario: { } scenario } flight || !Tools.Airline(scenario)) return null;
-            var flow = Flow(scenario);
+            if (_plugins is null || _flight is not { Start: { } start } flight || On.Tracker is not { } its || !Flow(start).Contains(its)) return null;
             if (_tracked?.FlightId != flight.Id)
             {
-                if (_plugins.Filling<IFlightTracker>().Select(t => t.Plugin).FirstOrDefault(p => flow.Contains(p.Id) && (!ReportOnly || p.Id == _reports?.Tracker))
-                    is not { } chosen) return null;
+                if (ReportOnly && its != _reports?.Tracker || _plugins.Filler<IFlightTracker>(its)?.Plugin is not { } chosen) return null;
                 var roles = new FlightRoles(_plugins);
                 roles.Choose<IFlightTracker>(chosen.Id);
                 _tracked = (flight.Id, chosen, roles);
             }
-            return _tracked is { Plugin: var tracker } && flow.Contains(tracker.Id) ? tracker : null;
+            return _tracked?.Plugin;
         }
     }
 
@@ -58,7 +56,7 @@ public sealed partial class FlightSession
     public string TrackerName => Tracker?.Called ?? "your tracker";
 
     /// <summary>"wayPoint handles it" is on, and the pilot did not take the tracker's tick away in this flight.</summary>
-    private bool HandlesTracker => Settings.HandlesTracker && !Trackers.Any(TakenOff);
+    private bool HandlesTracker => Its(On.Tracker).On(SettingUse.Handle) && !TakenOff(On.Tracker!);
 
     /// <summary>The held flight's sequence, or null while it is not to be used.</summary>
     private TrackerHandling? Handled()
@@ -86,7 +84,7 @@ public sealed partial class FlightSession
             : sample.EnginesRunning.Any(e => e == true) ? false
             : sample.EnginesRunning is [false, false, ..] ? true : null;
         return new(
-            Settings.SubmitsReport, plan.StateOf(AskId.MakePlan) == "seen", running,
+            Its(On.Tracker).On(SettingUse.Submit), plan.StateOf(AskId.MakePlan) == "seen", running,
             state switch { SimState.Running => true, SimState.Paused => false, _ => null },
             // While the closing part has seen MSFS gone, its countdown is the only one.
             SimGone: state == SimState.Off || _closing is not null,
@@ -163,7 +161,7 @@ public sealed partial class FlightSession
     /// wayPoint's own Submit is proven for the flight held, and nothing of a later flight or report has been read since.
     /// It outlives Done.
     /// </summary>
-    public bool TrackerReportProven => Settings.HandlesTracker && _handling is { ProvenLog: { } proven } handling
+    public bool TrackerReportProven => Its(On.Tracker).On(SettingUse.Handle) && _handling is { ProvenLog: { } proven } handling
         && handling.FlightId == _flight?.Id && Plan?.Log is { } log
         && log.Tracked == proven.Tracked && log.Sent == proven.Sent;
 

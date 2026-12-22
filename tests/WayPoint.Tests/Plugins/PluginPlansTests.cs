@@ -36,7 +36,7 @@ public sealed class PluginPlansTests
 
     private static (PluginPlans Plans, PluginRegistry Registry, ConcurrentQueue<string> Log) Over(Gives plugin, TimeProvider? clock = null)
     {
-        var (registry, log) = Started([plugin], clock: clock);
+        var (registry, log) = Started([plugin], clock: clock, scenarios: Registries.With(planner: "gives"));
         return (PluginPlans.Of(registry), registry, log);
     }
 
@@ -99,7 +99,7 @@ public sealed class PluginPlansTests
     public async Task One_planner_gives_the_plan_reads_it_back_and_says_where_it_may_be_opened()
     {
         const string link = "https://plans.example/a.pdf";
-        var (registry, _) = Started([new Reads(), Says(Plan with { Briefing = link })]);
+        var (registry, _) = Started([new Reads(), Says(Plan with { Briefing = link })], scenarios: Registries.With(planner: "gives"));
         var plans = PluginPlans.Of(registry);
         Assert.Equal(link, (await plans.ReadLatestAsync(Id, default) as PlanAnswer.Got)!.Plan.Ofp);
         await plans.KeptAsync("{}");

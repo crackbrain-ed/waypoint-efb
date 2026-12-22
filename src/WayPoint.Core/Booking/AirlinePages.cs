@@ -10,5 +10,5 @@ namespace WayPoint.Core.Booking;
 /// </summary>
 public static class AirlinePages
 {
-    public static bool Automatic(SetupSettings settings) => settings is { BookForMe: true, Airline: not null };
+    public static bool Automatic(PluginValues airline) => airline is { Site: not null, MayRead: true };
 }

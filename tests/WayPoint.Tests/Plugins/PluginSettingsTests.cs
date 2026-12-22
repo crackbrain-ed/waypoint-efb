@@ -113,7 +113,7 @@ public sealed class PluginSettingsTests
     [Fact]
     public void The_declared_checks_are_today_s()
     {
-        var registry = PluginRegistry.Start(BuiltIn.All, _ => { });
+        var registry = Registries.Start(BuiltIn.All, _ => { });
         string[] texts =
         [
             "", " ", "1", " 900001 ", "1234567890", "12345678901", "example-pilot", "example pilot", "ex\u00e4mple", "a\tb", "a\0b", "x.y", "\u00a0x\u00a0", "a\u2003b",
@@ -206,7 +206,7 @@ public sealed class PluginSettingsTests
     public void The_twelve_are_shown_as_the_page_shows_them_today()
     {
         var log = new List<string>();
-        var registry = PluginRegistry.Start(BuiltIn.All, log.Add);
+        var registry = Registries.Start(BuiltIn.All, log.Add);
         Assert.Empty(log);
         Assert.All(registry.All, p => Assert.Null(p.Trouble));
         Assert.Equal(["vamsys", "simbrief", "vatsim", "fr24", "adsblol", "forecast", "charts", "gsx", "any2gsx", "activeSky", "vpilot", "pegasus", .. Support.Aircraft.All.Select(p => p.Id)], PluginCatalogue.Of(registry).Plugins.Select(p => p.Id));
@@ -227,7 +227,7 @@ public sealed class PluginSettingsTests
     [Fact]
     public void The_twelve_declare_these_settings()
     {
-        var registry = PluginRegistry.Start(BuiltIn.All, _ => { });
+        var registry = Registries.Start(BuiltIn.All, _ => { });
         // The aircraft have none but the words of what is read (AircraftProfileTests).
         var all = registry.All.Select(p => p.Manifest!).Where(m => m.Kind != PluginKind.Aircraft).ToList();
         Assert.Equal(

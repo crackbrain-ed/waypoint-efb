@@ -19,7 +19,7 @@ public sealed record FilingPlace(string Title, string LookTitle, Uri Start, Page
 /// </summary>
 /// <param name="place">Asked when a window opens. It asks nothing of a plugin; null opens none.</param>
 public sealed class FilingWindow(IPageWindowHost host, TimeProvider clock, Func<FilingJob, FilingPlace?> place, Action<string>? log = null,
-    Action<SessionState>? session = null) : IFilingHandOver
+    Action<string, SessionState>? session = null) : IFilingHandOver
 {
     public static readonly TimeSpan Every = TimeSpan.FromMilliseconds(500);
 
@@ -190,7 +190,7 @@ public sealed class FilingWindow(IPageWindowHost host, TimeProvider clock, Func<
                 && state != running.Session)
             {
                 running.Session = state;
-                session?.Invoke(state);
+                session?.Invoke(running.Job.On.Plugin, state);
             }
             var next = steps.Look(look, answer?.Address, answer?.Document ?? 0, seen);
             switch (next)

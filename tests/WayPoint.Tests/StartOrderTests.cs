@@ -110,7 +110,7 @@ public sealed class StartOrderTests
 
     /// <summary>The programs while the plugin of vPilot is missing.</summary>
     private static ProgramList WithoutVPilot { get; } =
-        new(Support.Programs.All.Where(id => id is not (ProgramList.Sim or ProgramId.VPilot)).Select(id => Support.Programs.Find(id)!));
+        new(Support.Programs.All.Where(id => id is not (ProgramList.Sim or ProgramId.VPilot)).Select(id => Support.Programs.Find(id)!)) { Scenarios = Support.Programs.Scenarios };
 
     [Fact]
     public void A_program_whose_plugin_is_missing_keeps_its_place_over_a_move_and_a_save()

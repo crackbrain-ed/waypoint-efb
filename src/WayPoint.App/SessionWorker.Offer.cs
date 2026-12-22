@@ -19,7 +19,7 @@ public sealed partial class SessionWorker
     /// <summary>After each work item: a plan looked up for another pilot is not shown.</summary>
     private void ForgetLook()
     {
-        if (_plans is not { } plans || _lookedFor is not { } id || plans.Setup.Settings.SimBrief == id) return;
+        if (_plans is not { } plans || _lookedFor is not { } id || plans.Setup.Of(plans.Setup.Pilots.Planner).Pilot == id) return;
         _lookedFor = null;
         _session.PlanLooked(null, null);
     }
@@ -32,7 +32,7 @@ public sealed partial class SessionWorker
     public Task<CommandResult> AtWorkAsync() => Command<CommandResult>((s, _) => AtWork(s));
 
     /// <summary>Why SimBrief can't be asked for the flight's plan now. A short gap is waited out.</summary>
-    public OutsideHold? PlanHeld => _plans is { } plans ? plans.Outside?.Until(plans.Reader.Site) : null;
+    public OutsideHold? PlanHeld => _plans is { } plans ? plans.Outside?.Until(plans.Reader.SiteOf(_session.PlannerId)) : null;
 
     /// <returns>Held: why SimBrief can't be asked now and from when it can. Nothing was read, and what was read stays.</returns>
     public async Task<(CommandResult Result, Snapshot Snapshot, OutsideHold? Held)> CheckPlanAsync()
@@ -45,12 +45,12 @@ public sealed partial class SessionWorker
     private CommandResult CheckPlan(FlightSession s, out OutsideHold? held)
     {
         held = null;
-        if (_plans is not { } plans || plans.Setup.Settings.SimBrief is not { } id) return CommandResult.SetupNeeded;
+        if (_plans is not { } plans || plans.Setup.Of(plans.Setup.Pilots.Planner).Pilot is not { } id) return CommandResult.SetupNeeded;
         if (!s.CanStart) return CommandResult.FlightOpen;
         // A press while the last one is being answered is that press.
         if (_look is { IsCompleted: false }) return CommandResult.Ok;
         if (AtWork(s) is var busy and not CommandResult.Ok) return busy;
-        held = plans.Outside?.Until(plans.Reader.Site, pressed: true);
+        held = plans.Outside?.Until(plans.Reader.SiteOf(null), pressed: true);
         if (held is not null) return CommandResult.ReadRefused;
         _lookedFor = id;
         s.PlanLooked(new("checking", null), null);

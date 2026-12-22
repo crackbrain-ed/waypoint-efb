@@ -21,28 +21,24 @@ public sealed partial class FlightSession
     public ClientRecord? ClientRecordOf => _flight?.State.Client;
 
     /// <summary>"Connect for me" is on, and the pilot did not take the client's tick away in this flight: the pipe listens.</summary>
-    public bool ConnectsForMe => Settings.ConnectForMe && !ClientTakenOff;
+    public bool ConnectsForMe => Its(ClientId).On(SettingUse.Connect) && !ClientTakenOff;
 
     private bool TakenOff(string tool) => _flight?.State.TakenOff?.Contains(tool) == true;
 
-    /// <summary>The programs of this wayPoint that connect to a network.</summary>
-    private IReadOnlyList<string> Clients => _clients ??= [.. (_plugins?.Filling<INetworkClient>() ?? []).Select(c => c.Plugin.Id)];
-    private IReadOnlyList<string>? _clients;
-
-    private bool ClientTakenOff => Clients.Any(TakenOff);
+    private bool ClientTakenOff => ClientId is { } client && TakenOff(client);
 
     /// <summary>The held flight's flying network and client.</summary>
     private FlightNetwork OnNetwork
     {
         get
         {
-            if (_flight?.Start?.Scenario is not { } scenario) return FlightNetwork.None;
-            if (_flownOn?.Scenario != scenario) _flownOn = (scenario, FlightNetwork.Of(_plugins, scenario));
+            if (_flight?.Start is null) return FlightNetwork.None;
+            if (_flownOn?.On != On) _flownOn = (On, FlightNetwork.Of(_plugins, On));
             return _flownOn.Value.Network;
         }
     }
 
-    private (string Scenario, FlightNetwork Network)? _flownOn;
+    private (FlightPlugins On, FlightNetwork Network)? _flownOn;
 
     /// <summary>Whom a command decided for this flight goes to; null when there is no such flight, or it has no client.</summary>
     public FlightRoles? RolesOf(string flightId) =>
@@ -52,7 +48,7 @@ public sealed partial class FlightSession
     private ClientHandling? Connecting()
     {
         if (_rowsUnread || ReportOnly || !ConnectsForMe || _flight is not { } flight || Plan is not { } plan || plan.FlightId != flight.Id
-            || !Tools.Online(plan.Start.Scenario) || OnNetwork.Roles is null) return null;
+            || !On.Online || OnNetwork.Roles is null) return null;
         // Off the network, with the pilot asked: no countdown beside that.
         if (flight.Status == FlightStatus.Open && AwayOf(flight) is { Unasked: true }) return null;
         if (_client?.FlightId != flight.Id)

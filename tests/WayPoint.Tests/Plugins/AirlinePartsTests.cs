@@ -18,8 +18,8 @@ public sealed class AirlinePartsTests
     private static readonly StartInfo Start = new(Tools.VamsysOffline, "XEXA", "XEXB", Support.At(0));
     private static readonly Core.Aircraft.FlightPick Pick = new("X-EXMP", "XTWN", null, Support.At(3600));
 
-    private static PluginRegistry Example => PluginRegistry.Start([() => new WayPoint.Plugins.SimBrief.SimBriefPlugin(), () => new ExampleAir()], _ => { },
-        WayPoint.App.Services.HostParts(new Core.Plugins.FixtureLoopback("none", () => TimeSpan.Zero), PluginPc.Invented("none", _ => null), PluginOutside.Nothing, PluginPages.Nothing));
+    private static PluginRegistry Example => Registries.Start([() => new WayPoint.Plugins.SimBrief.SimBriefPlugin(), () => new ExampleAir()], _ => { },
+        WayPoint.App.Services.HostParts(new Core.Plugins.FixtureLoopback("none", () => TimeSpan.Zero), PluginPc.Invented("none", _ => null), PluginOutside.Nothing, PluginPages.Nothing), scenarios: Registries.With(airline: "exampleair"));
 
     [Fact]
     public void Its_flight_asks_to_book_there_and_takes_the_pilot_s_own_plan()
@@ -46,10 +46,10 @@ public sealed class AirlinePartsTests
     {
         var plugins = Example;
         var site = BookingSite.For(AirlineSite.Parse("airline.example")!);
-        var air = FlightAirline.Of(plugins);
+        var air = FlightAirline.Of(plugins, "exampleair");
         Assert.Equal(("Example Air", null, null, null, null), (air.Name, air.Books, air.JumpseatSite, air.PlanOfBooking, air.PlanTag));
         var pages = new ScriptedPages();
-        var own = new PluginPages(pages, () => plugins) { PilotsHost = () => "airline.example" };
+        var own = new PluginPages(pages, () => plugins) { PilotsHost = _ => "airline.example" };
         var told = new Told();
         var booking = new BookingWindow(pages, new ManualClock(), at => own.Airline(at.Start));
         booking.Book(new("f1", site, new("XEXA", "XEXB", "X-EXMP", null, Support.At(3600), "none"), false, told));
@@ -58,14 +58,14 @@ public sealed class AirlinePartsTests
         Assert.Equal((1, JumpseatAt.NoWindow, false, false), (told.NoParts, told.Over!.At, told.Over.Pressed, booking.Busy || jumpseat.Busy));
         Assert.Empty(pages.Windows);
         // And so it is with no airline's plugin at all.
-        Assert.Equal((null, null, "your airline"), (FlightAirline.Of(null).Books, FlightAirline.Of(null).JumpseatSite, FlightAirline.Of(null).Name));
+        Assert.Equal((null, null, "your airline"), (FlightAirline.Of(null, null).Books, FlightAirline.Of(null, null).JumpseatSite, FlightAirline.Of(null, null).Name));
     }
 
     /// <summary>The built-in one has all of them, by what it declares.</summary>
     [Fact]
     public void The_built_in_airline_has_every_part()
     {
-        var air = FlightAirline.Of(Support.BuiltIns());
+        var air = FlightAirline.Of(Support.BuiltIns(), "vamsys");
         Assert.Equal(("vAMSYS", "Create Booking", "VamsysBooking", "VamsysJumpseat", PlanMatch.Tag, "vamsys-", "Offline", "VATSIM"),
             (air.Name, air.Books!.Button, air.Books.Site, air.JumpseatSite, air.PlanOfBooking, air.PlanTag, air.NetworkWord(null), air.NetworkWord("VATSIM")));
     }

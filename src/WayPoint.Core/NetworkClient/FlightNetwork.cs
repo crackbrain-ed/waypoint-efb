@@ -61,13 +61,13 @@ public sealed class FlightNetwork
     /// <summary>The network says that a pilot may leave it in a flight and come back.</summary>
     public bool MayStepAway { get; private init; }
 
-    /// <summary>The network and the client of a scenario. They are looked up; nothing is asked of a plugin.</summary>
-    public static FlightNetwork Of(PluginRegistry? plugins, string scenario)
+    /// <summary>The network and the client of a flight. They are looked up; nothing is asked of a plugin.</summary>
+    public static FlightNetwork Of(PluginRegistry? plugins, FlightPlugins flight)
     {
-        if (plugins is null || Tools.NetworkOf(scenario) is not { } id || plugins.Find(id) is not { } network) return None;
-        var pair = plugins.Pairs.FirstOrDefault(p => p.Network.Plugin == network && p.Client.Plugin.Failed is null)?.Client.Plugin;
+        if (plugins is null || flight.Network is not { } id || plugins.Find(id) is not { } network) return None;
         // Without a pair the pilot is still told which program to look in.
-        var client = pair ?? plugins.Filling<INetworkClient>().Select(c => c.Plugin).FirstOrDefault(c => Tools.InFlow(scenario, c.Id));
+        var client = flight.Client is { } own ? plugins.Find(own) : null;
+        var pair = plugins.Pairs.Any(p => p.Network.Plugin == network && p.Client.Plugin == client && p.Client.Plugin.Failed is null) ? client : null;
         var roles = new FlightRoles(plugins);
         var paired = roles.Choose<IFlyingNetwork>(id) == RoleChoice.Chosen && pair is not null && roles.Choose<INetworkClient>(pair.Id) == RoleChoice.Chosen;
         return new()
@@ -78,9 +78,8 @@ public sealed class FlightNetwork
     }
 
     /// <summary>What the flight's own rows are kept under, also when the network's plugin is not in use.</summary>
-    public static FlownNetwork Flown(PluginRegistry? plugins, string scenario)
+    public static FlownNetwork Flown(PluginRegistry? plugins, string id)
     {
-        var id = Tools.NetworkOf(scenario) ?? throw new ArgumentException("not flown on a network", nameof(scenario));
         var network = plugins?.Find(id);
         return new(id, network?.Name ?? ClientNames.Unknown.Network, NetworkPace.Of(network?.Manifest));
     }

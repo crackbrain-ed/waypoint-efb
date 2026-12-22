@@ -172,7 +172,7 @@ public sealed class PegasusHandlingRestartTests : IDisposable
         _session.Shutdown(At(40));
         _store.Dispose();
         _store = FlightStore.Open(_folder.Db);
-        _plugins = WayPoint.Core.Plugins.PluginRegistry.Start([() => new WayPoint.Plugins.Pegasus.PegasusPlugin()], _ => { });
+        _plugins = Registries.Start([() => new WayPoint.Plugins.Pegasus.PegasusPlugin()], _ => { });
         _session = Open();
         Parked(41);
         Assert.Null(_session.TrackedFlight());

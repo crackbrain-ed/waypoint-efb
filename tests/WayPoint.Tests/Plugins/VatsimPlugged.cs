@@ -15,7 +15,7 @@ internal static class VatsimPlugged
     private static readonly MemberId Id = new(NetFacts.Cid);
 
     public static PluginNetwork Over(PluginOutside outside, TimeProvider? clock = null) => PluginNetwork.Of(
-        PluginRegistry.Start([() => new VatsimPlugin()], _ => { }, Services.HostParts(new FixtureLoopback("none", () => TimeSpan.Zero), PluginPc.Invented("none", _ => null), outside, PluginPages.Nothing)),
+        Registries.Start([() => new VatsimPlugin()], _ => { }, Services.HostParts(new FixtureLoopback("none", () => TimeSpan.Zero), PluginPc.Invented("none", _ => null), outside, PluginPages.Nothing)),
         clock ?? TimeProvider.System)("vatsim")!;
 
     /// <param name="http">As <see cref="PluginOutside.Through"/> takes it.</param>

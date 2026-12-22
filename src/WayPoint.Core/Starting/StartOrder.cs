@@ -101,7 +101,7 @@ public sealed class StartOrder(ProgramList programs)
     }
 
     /// <summary>The programs a scenario's page lists, whether or not they are found or switched on.</summary>
-    public IReadOnlyList<StartEntry> Shown(SetupSettings s, string scenario) => For(s, id => Tools.InFlow(scenario, id));
+    public IReadOnlyList<StartEntry> Shown(SetupSettings s, string scenario) => For(s, programs.Scenarios.Of(scenario).InFlow.Contains);
 
     /// <summary>One step up or down among what the page lists; over MSFS it changes sides. MSFS itself stays.</summary>
     /// <returns>Null when there is nothing to move, or nowhere to go.</returns>

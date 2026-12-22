@@ -12,8 +12,6 @@ src/WayPoint.App/SessionWorker.Filing.cs
 src/WayPoint.App/SessionWorker.Jumpseat.cs
 src/WayPoint.App/SessionWorker.Lists.cs
 src/WayPoint.App/SessionWorker.Offer.cs
-src/WayPoint.App/SessionWorker.Sessions.cs
-src/WayPoint.App/SessionWorker.Window.cs
 src/WayPoint.App/SessionWorker.cs
 src/WayPoint.App/SetupService.cs
 src/WayPoint.App/ToolProcess.cs
@@ -25,7 +23,6 @@ src/WayPoint.Core/Apps/FixedApps.cs
 src/WayPoint.Core/Apps/known-apps.json
 src/WayPoint.Core/Booking/BookingHand.cs
 src/WayPoint.Core/Events/AirlineEvents.cs
-src/WayPoint.Core/Insights/FlightScores.cs
 src/WayPoint.Core/Insights/LogbookFlight.cs
 src/WayPoint.Core/Network/NetworkFlow.cs
 src/WayPoint.Core/Notifications/Toasts.cs
@@ -42,10 +39,8 @@ src/WayPoint.Core/Reset/DataReset.cs
 src/WayPoint.Core/Session/FlightSession.Atc.cs
 src/WayPoint.Core/Session/FlightSession.Away.cs
 src/WayPoint.Core/Session/FlightSession.Debrief.cs
-src/WayPoint.Core/Session/FlightSession.Making.cs
 src/WayPoint.Core/Session/FlightSession.Offer.cs
 src/WayPoint.Core/Session/FlightSession.Plan.cs
-src/WayPoint.Core/Session/FlightSession.Starting.cs
 src/WayPoint.Core/Session/FlightSession.cs
 src/WayPoint.Core/Session/FlightValues.cs
 src/WayPoint.Core/Session/Snapshot.cs

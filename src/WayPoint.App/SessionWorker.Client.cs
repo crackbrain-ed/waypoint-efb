@@ -13,6 +13,8 @@ namespace WayPoint.App;
 /// <param name="Clock">Real time, never the replay's: the countdown is the pilot's.</param>
 public sealed record ClientParts(IClientLink Link, TimeProvider Clock)
 {
+    /// <summary>The client's plugin; null: the pilot's.</summary>
+    public string? Of { get; init; }
     /// <summary>What the log calls the client.</summary>
     public string Name { get; init; } = "the client";
     /// <summary>Installs the plugin; null where nothing may be written beside the client.</summary>
@@ -120,7 +122,7 @@ public sealed partial class SessionWorker
         if (_installedAt is { } at && parts.Clock.GetElapsedTime(at) < InstallPace) return;
         _installedAt = parts.Clock.GetTimestamp();
         var settings = plans.Setup.Settings;
-        var on = settings.ConnectForMe && settings.Stored && settings.Tools.GetValueOrDefault(folder.Tool);
+        var on = plans.Setup.Of(folder.Tool).On(SettingUse.Connect) && settings.Stored && settings.Tools.GetValueOrDefault(folder.Tool);
         plans.Setup.Plugin = await Task.Run(() => folder.Apply(on), _stop.Token);
     }
 
@@ -129,9 +131,10 @@ public sealed partial class SessionWorker
         await InstallPlugin(parts);
         var due = await Command((s, now) =>
         {
-            // The pipe is there only while the switch is on.
-            parts.Link.Listen(s.ConnectsForMe);
-            return s.ClientTurn(now, parts.Clock.GetElapsedTime(_clientFrom), ScreenSeen(), parts.Link.State) is var (flightId, command)
+            // The pipe is there only while the switch is on, and not for a flight with a client of its own.
+            var its = parts.Of is null || parts.Of == s.ClientId;
+            parts.Link.Listen(its && s.ConnectsForMe);
+            return s.ClientTurn(now, parts.Clock.GetElapsedTime(_clientFrom), ScreenSeen(), its ? parts.Link.State : new ClientState.None()) is var (flightId, command)
                 ? new Sending(flightId, command, s.PlanNow) : null;
         });
         if (due is null) return;

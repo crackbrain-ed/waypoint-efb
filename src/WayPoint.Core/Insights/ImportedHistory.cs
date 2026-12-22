@@ -70,7 +70,7 @@ public static class ImportedHistory
         IReadOnlyList<BookRow> rows, IReadOnlySet<string> recordedCodes)
     {
         if (imported.Count == 0) return null;
-        var online = rows.Count(r => (r.Flight.Scenario is { } s && Setup.Tools.Online(s)) || imported.Any(i => Matches(i, r)));
+        var online = rows.Count(r => r.Flight.On.Online || imported.Any(i => Matches(i, r)));
         var routed = counted.Count(c => c.From is not null || c.To is not null);
         return new(Method, imported[0].Source, imported.Max(i => i.ImportedAt), counted.Count, imported.Count - counted.Count,
             routed, counted.Count - routed, counted.Sum(c => c.Minutes), counted.Count == 0 ? null : counted[0].Date,

@@ -1,3 +1,4 @@
+using WayPoint.Core.Plugins.Contracts;
 using WayPoint.Core.Plans;
 using WayPoint.Core.Session;
 using WayPoint.Core.Setup;
@@ -27,14 +28,14 @@ public sealed partial class SessionWorker
     /// <param name="asked">The pilot pressed for the page. Only then does it open once more after wayPoint's press.</param>
     private bool MakePlan(FlightSession session, string id, bool asked)
     {
-        var told = new Told(this, id) { Asked = asked, Pilot = _plans?.Setup.Settings.SimBrief };
+        var told = new Told(this, id) { Asked = asked, Planner = session.PlannerId, Pilot = _plans?.Setup.Of(session.PlannerId).Pilot };
         if (session.PlanJobFor(id, told) is not { } job) return false;
         told.Job = job;
         (_job, _told) = (id, told);
         // An open window keeps what it said: another press only brings it to the front.
         if (!session.WindowUp(id)) session.Making(id, new(job.Pressed ? MakingAt.Pressed : job.Presses ? MakingAt.Working : MakingAt.Yours));
         // One window per site: the check's or the sign-in's goes, and the step looks itself.
-        _plans?.Sessions?.Stop(SignInSites.Plan);
+        StopSignIn(session.PlannerId);
         session.HandOver.Make(job);
         return true;
     }
@@ -46,7 +47,7 @@ public sealed partial class SessionWorker
     public async Task<(CommandResult Result, Snapshot Snapshot)> UseBrowserAsync(string id)
     {
         if (_plans is not { } plans) return await Command((_, _) => CommandResult.NotPlanFlight);
-        if (await plans.Setup.InBrowserAsync(plans.Setup.Programs.Plugins.FirstOrDefault(p => p.Manifest?.Planning is not null)?.Manifest) != SetupResult.Ok) return await Command((_, _) => CommandResult.StoreUnavailable);
+        if (await plans.Setup.InBrowserAsync(plans.Setup.Programs.Declared(_session.PlannerId)) != SetupResult.Ok) return await Command((_, _) => CommandResult.StoreUnavailable);
         return await Command((s, _) =>
         {
             if (!s.PlanInBrowser(id)) return CommandResult.NotPlanFlight;
@@ -68,7 +69,7 @@ public sealed partial class SessionWorker
                 EndPlan();
             }
             // Generate is the pilot's again: the window stays for them, and a press allowed just before is not made.
-            else if (_job is { } mine && _plans?.Setup.Settings.MakePlan == false && _session.HandOver.TakeBack())
+            else if (_job is { } mine && _plans is { } plans && !plans.Setup.Of(_session.PlannerId).On(SettingUse.MakePlan) && _session.HandOver.TakeBack())
             {
                 _session.PressGivenBack(mine);
                 _session.Making(mine, new(MakingAt.Yours));
@@ -137,6 +138,8 @@ public sealed partial class SessionWorker
         public bool Asked { get; init; }
         /// <summary>Whom the planner knew the pilot by when the form was filled in.</summary>
         public PlannerId? Pilot { get; init; }
+        /// <summary>The flight's planner.</summary>
+        public string? Planner { get; init; }
         private readonly int _stops = worker._planStops;
 
         private bool Stopped => _stops != worker._planStops;
@@ -147,9 +150,9 @@ public sealed partial class SessionWorker
         });
 
         /// <summary>On the session's channel.</summary>
-        public bool Still(FlightSession session) => Job is { } job && worker._plans?.Setup.Settings.SimBrief == Pilot && session.StillPlans(job);
+        public bool Still(FlightSession session) => Job is { } job && worker._plans?.Setup.Of(Planner).Pilot == Pilot && session.StillPlans(job);
 
-        public bool SwitchedOn => worker._plans?.Setup.Settings.MakePlan == true;
+        public bool SwitchedOn => worker._plans?.Setup.Of(Planner).On(SettingUse.MakePlan) == true;
 
         public async Task<bool> MayPressAsync()
         {

@@ -151,7 +151,7 @@ public sealed class ProgramListTests
     }
 
     /// <summary>The program's own plugins, with vPilot's as <paramref name="instead"/> makes it.</summary>
-    private static PluginRegistry WithVPilotAs(Func<PluginManifest, IPlugin> instead) => PluginRegistry.Start(
+    private static PluginRegistry WithVPilotAs(Func<PluginManifest, IPlugin> instead) => Registries.Start(
         WayPoint.Plugins.BuiltIn.All.Select(make => (Func<IPlugin>)(() => make() is { Manifest.Id: ProgramId.VPilot } own ? instead(own.Manifest) : make())), _ => { });
 
     [Fact]

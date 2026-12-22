@@ -283,7 +283,7 @@ public static class WebServer
                 ? Answer(await worker.StartFlightAsync(typed))
                 : Refusal(CommandResult.BadCode)).WithMetadata(new OpensWindow());
         app.MapPost("/api/flights/{id}/done", async (string id, HttpRequest request) =>
-            Told(await worker.DoneAsync(id, (await Body<FinishBody>(request))?.Without == true), parts.Plugins?.Filler<WayPoint.Core.Plugins.Contracts.IFlightTracker>()?.Plugin.Called));
+            Told(await worker.DoneAsync(id, (await Body<FinishBody>(request))?.Without == true), parts.Plugins?.Find(worker.TrackedBy ?? "")?.Called));
         app.MapPost("/api/flights/{id}/next", async (string id, HttpRequest request) =>
             Answer(await worker.FlyOnAsync(id, (await Body<NextBody>(request))?.Disconnect == true)));
         app.MapPost("/api/flights/{id}/cancel", async (string id) => Answer(await worker.CancelAsync(id)));
@@ -559,7 +559,7 @@ public static class WebServer
             PcOnlyRoute(app.MapPost("/api/setup/flows/move", async (HttpRequest request) =>
             {
                 if (await Body<MoveBody>(request) is not { Scenario: { } scenario, Id: { } id, Up: { } up } body) return BadRequest();
-                if (!WayPoint.Core.Setup.Tools.Scenarios.Contains(scenario)) return Refusal(CommandResult.UnknownScenario);
+                if (!setup.Programs.Scenarios.Has(scenario)) return Refusal(CommandResult.UnknownScenario);
                 var result = await apps.MoveAsync(scenario, id, up, body.Version);
                 return result == AppResult.Ok ? new SetupAnswer(setup, apps) : AppRefusal(result);
             }));

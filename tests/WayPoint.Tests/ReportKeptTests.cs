@@ -45,7 +45,7 @@ public sealed class ReportKeptTests : IDisposable
 
     /// <summary>Where the reminder's file is looked for; the flight's own plugins when null.</summary>
     private PluginRegistry? _declares;
-    private ReportKeeperFile Keeper() => ReportKeeperFile.For(_declares ?? _plugins, _folder.Path, _log.Add)!;
+    private IReportKeeper Keeper() => ReportKeeperFile.For(_declares ?? _plugins, _folder.Path, _log.Add)!;
     private string Kept => Path.Combine(_folder.Path, "pegasus-report.json");
 
     private FlightSession Open(IFlightStore store) => new(new FlightRecorder(store), new StageRules(), new SessionRules(), SimSourceKind.Real,
@@ -385,7 +385,7 @@ public sealed class ReportKeptTests : IDisposable
         Assert.Equal(2, Directory.GetFiles(_folder.Path, "*-report.json").Length);
     }
 
-    private static PluginRegistry TrackerAnd(params Func<IPlugin>[] others) => PluginRegistry.Start([.. others, () => new WayPoint.Plugins.Pegasus.PegasusPlugin()], _ => { });
+    private static PluginRegistry TrackerAnd(params Func<IPlugin>[] others) => Registries.Start([.. others, () => new WayPoint.Plugins.Pegasus.PegasusPlugin()], _ => { });
 
     private static PluginRegistry Without(string how)
     {
@@ -396,7 +396,7 @@ public sealed class ReportKeptTests : IDisposable
             "refused" => [() => Plugins.Whatever.Make(good with { ReportFile = "settings.json" }, _ => null)],
             _ => [() => new Plugins.PressingPegasus { StartFails = true }],
         };
-        return PluginRegistry.Start([() => new WayPoint.Plugins.SimBrief.SimBriefPlugin(), .. its], _ => { });
+        return Registries.Start([() => new WayPoint.Plugins.SimBrief.SimBriefPlugin(), .. its], _ => { });
     }
 
     /// <summary>X33: the flight goes on with the tracker that had its report, and another one answers neither for it nor for its reminder.</summary>
@@ -414,12 +414,12 @@ public sealed class ReportKeptTests : IDisposable
         }, _ => null);
         // Under the id of a program that is in the flight's flow, for the flow has no other tracker yet.
         var rest = WayPoint.Plugins.BuiltIn.All.Where(make => make().Manifest.Id is not Another).ToList();
-        _plugins = PluginRegistry.Start([.. rest, () => other], _ => { });
+        _plugins = Registries.Start([.. rest, () => other], _ => { });
         _session = Open(_store);
         var id = Fly();
         Assert.Equal("pegasus", _session.TrackerId);
         // Then the other one first: whoever asks for "a" tracker gets it.
-        _plugins = PluginRegistry.Start([() => other, .. rest.Where(make => both || make().Manifest.Id != "pegasus")], _ => { });
+        _plugins = Registries.Start([() => other, .. rest.Where(make => both || make().Manifest.Id != "pegasus")], _ => { });
         Assert.Equal(Another, _plugins.Filling<IFlightTracker>()[0].Plugin.Id);
         // Whose file it is does not hang on the order yet (one tracker has one).
         _declares = SimBriefPlugged.QuietWithTracker;

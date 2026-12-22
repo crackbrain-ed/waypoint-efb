@@ -22,7 +22,7 @@ internal static class Books
         var flight = new LogbookFlight
         {
             Id = "f" + day, At = at, FirstSampleAt = at, Departure = from, Destination = to, Type = type, Registration = registration,
-            Scenario = scenario, StartAt = at, OffBlocks = off, TakeOff = off.AddMinutes(8), Landed = off.AddMinutes(55),
+            Scenario = scenario, On = scenario is null ? WayPoint.Core.Setup.FlightPlugins.None : Roles.Of(scenario), StartAt = at, OffBlocks = off, TakeOff = off.AddMinutes(8), Landed = off.AddMinutes(55),
             OnBlocks = off.AddMinutes(60), Metrics = [Told("landing.rate", rate)],
             Gates = [new(1000, stable, null, []), new(500, stable, null, [])],
         };
