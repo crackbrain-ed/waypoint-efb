@@ -24,7 +24,7 @@ public sealed class PlanReplacedTests : IDisposable
     public PlanReplacedTests()
     {
         _store = FlightStore.Open(_folder.Db);
-        _session = new(new FlightRecorder(_store), new StageRules(), new SessionRules(), SimSourceKind.Real, () => Plans.Setup);
+        _session = new(new FlightRecorder(_store), new StageRules(), new SessionRules(), SimSourceKind.Real, () => Plans.Setup, plugins: BuiltIns());
     }
 
     public void Dispose()
