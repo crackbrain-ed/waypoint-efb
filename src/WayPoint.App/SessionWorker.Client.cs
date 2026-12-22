@@ -43,6 +43,8 @@ public sealed partial class SessionWorker
         private int _at;
         /// <summary>No longer wanted, and it can't be taken back: who said so is answered once it is over.</summary>
         public bool Unwanted { get; set; }
+        /// <summary>Cancelled when it was taken back: what still runs of it is not waited for.</summary>
+        public CancellationTokenSource TakenBack { get; } = new();
         /// <summary>Its answer is in, or none comes.</summary>
         public TaskCompletionSource Over { get; } = new(TaskCreationOptions.RunContinuationsAsynchronously);
         /// <summary>Asked right before it is written: from true on it can't be taken back.</summary>
@@ -61,6 +63,8 @@ public sealed partial class SessionWorker
         if (sending.Command.Connect && sending.TakeBack())
         {
             _sending = null;
+            // What waits for it goes on elsewhere, not here on the channel.
+            _ = sending.TakenBack.CancelAsync();
             _log?.Invoke("The connect was taken back before it was sent.");
             _session.NotSent(sending.FlightId, true, _source.Clock.GetUtcNow());
         }
@@ -149,7 +153,7 @@ public sealed partial class SessionWorker
         })) return;
         var name = command.Connect ? "connect" : "disconnect";
         _log?.Invoke($"Asking {parts.Name} to {name}.");
-        using var limit = CancellationTokenSource.CreateLinkedTokenSource(_stop.Token);
+        using var limit = CancellationTokenSource.CreateLinkedTokenSource(_stop.Token, sending.TakenBack.Token);
         limit.CancelAfter(ClientHandling.AnswerLimit);
         ClientAnswer answer;
         try { answer = await parts.Link.SendAsync(command, flight, sending.GoesOut, limit.Token); }

@@ -236,6 +236,9 @@ public sealed class ClientPipe : IClientLink, IDisposable
         await _writing.WaitAsync(ct);
         try
         {
+            // Before it is said to go out: what ends here has certainly not. A write that has begun and fails may have.
+            ct.ThrowIfCancellationRequested();
+            if (!pipe.IsConnected) throw new IOException("The companion has gone.");
             if (goesOut?.Invoke() == false) return false;
             await pipe.WriteAsync(Encoding.UTF8.GetBytes(line + "\n"), ct);
             return true;

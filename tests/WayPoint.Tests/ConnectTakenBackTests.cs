@@ -85,7 +85,7 @@ public sealed class ConnectTakenBackTests
     }
 
     /// <summary>No page here can change the picked plan, so it is set directly.</summary>
-    private static bool ReplacePlan(FlightSession session)
+    internal static bool ReplacePlan(FlightSession session)
     {
         const BindingFlags Any = BindingFlags.Instance | BindingFlags.NonPublic;
         var plan = typeof(FlightSession).GetField("_plan", Any)!.GetValue(session)!;
@@ -272,6 +272,8 @@ public sealed class ConnectTakenBackTests
             return it;
         }
 
+        public IClientLink Link => _pipe.Link;
+
         public Task Say(string line) => _companion.WriteAsync(Encoding.UTF8.GetBytes(line + "\n")).AsTask();
 
         /// <summary>The next line on the pipe; null when none comes.</summary>
@@ -318,6 +320,8 @@ public sealed class ConnectTakenBackTests
         private readonly OwnClient _own = new();
         public TaskCompletionSource Hangs { get; } = new(TaskCreationOptions.RunContinuationsAsynchronously);
         public TaskCompletionSource Gate { get; } = new(TaskCreationOptions.RunContinuationsAsynchronously);
+        /// <summary>It says that it is working on it, whatever became of its line.</summary>
+        public bool SaysWorking { get; init; }
         /// <summary>Whether its line went out in the end.</summary>
         public TaskCompletionSource<bool> Sent { get; } = new(TaskCreationOptions.RunContinuationsAsynchronously);
         public PluginManifest Manifest => _own.Manifest;
@@ -331,7 +335,7 @@ public sealed class ConnectTakenBackTests
             await Gate.Task;
             var sent = await _own.ConnectAsync(connect, CancellationToken.None);
             Sent.TrySetResult(sent.Known);
-            return sent;
+            return SaysWorking ? Answer.Of(ActState.Working) : sent;
         }
     }
 
@@ -353,6 +357,78 @@ public sealed class ConnectTakenBackTests
         finally { client.Gate.TrySetResult(); }
         Assert.False(await client.Sent.Task.WaitAsync(Limit));
         Assert.True(await pipe.Next(TimeSpan.FromMilliseconds(500)) is null or "");
+    }
+
+    /// <summary>A connect taken back ends at once, so what the pilot asks of vPilot next has its turn: also while the plugin hangs, or says it is working on it.</summary>
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task A_connect_taken_back_frees_the_clients_turn(bool goesOn)
+    {
+        var client = new HangingClient { SaysWorking = true };
+        await using var pipe = await OnThePipe.Start(() => client);
+        try
+        {
+            await pipe.TurnsUntil(client.Hangs.Task);
+            await pipe.Off("cancel");
+            if (goesOn)
+            {
+                client.Gate.TrySetResult();
+                Assert.False(await client.Sent.Task.WaitAsync(Limit));
+            }
+            await pipe.Run.Host.ConnectTurn().WaitAsync(TimeSpan.FromSeconds(2));
+        }
+        finally { client.Gate.TrySetResult(); }
+    }
+
+    private static object? OfThePipe(IClientLink link, string field) => typeof(ClientPipe).GetField(field, BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(link);
+
+    /// <summary>The connect waits behind another line that is being written, and is taken back there.</summary>
+    [Fact]
+    public async Task A_connect_that_waits_for_the_pipes_writer_is_taken_back()
+    {
+        var client = new HangingClient();
+        client.Gate.TrySetResult();
+        await using var pipe = await OnThePipe.Start(() => client);
+        var writer = (SemaphoreSlim)OfThePipe(pipe.Link, "_writing")!;
+        Assert.True(await writer.WaitAsync(Limit));
+        try
+        {
+            await pipe.TurnsUntil(client.Hangs.Task);
+            // Its place is taken by its line, which now waits.
+            await VPilotHostTests.Until(() => Task.FromResult(OfThePipe(pipe.Link, "_commanded") is null));
+            Assert.False(client.Sent.Task.IsCompleted);
+            await pipe.Off("cancel").WaitAsync(TimeSpan.FromSeconds(3));
+        }
+        finally { writer.Release(); }
+        Assert.False(await client.Sent.Task.WaitAsync(Limit));
+        Assert.True(await pipe.Next(TimeSpan.FromMilliseconds(500)) is null or "");
+    }
+
+    /// <summary>The pipe is gone when the line's turn comes: it is not said to go out, so it can still be taken back.</summary>
+    [Fact]
+    public async Task A_line_whose_pipe_has_gone_was_never_on_its_way()
+    {
+        var name = "wayPoint-test-" + Guid.NewGuid().ToString("N");
+        using var pipe = new VPilotPipe(_ => { }, name);
+        pipe.Listen(true);
+        await using var companion = new NamedPipeClientStream(".", name, PipeDirection.InOut, PipeOptions.Asynchronous);
+        await companion.ConnectAsync(5000);
+        await companion.WriteAsync("hello 1\ndisconnected\n"u8.ToArray());
+        await VPilotHostTests.Until(() => Task.FromResult(pipe.State is VPilotState.Disconnected));
+        var writer = (SemaphoreSlim)OfThePipe(pipe.Link, "_writing")!;
+        Assert.True(await writer.WaitAsync(Limit));
+        var asked = false;
+        Task<ClientAnswer> sent;
+        try
+        {
+            sent = pipe.Link.SendAsync(new(true, "XAMPLE1", "XTWN"), pipe.Flight, () => asked = true, default);
+            await VPilotHostTests.Until(() => Task.FromResult(OfThePipe(pipe.Link, "_number") is 1 && OfThePipe(pipe.Link, "_commanded") is null));
+            pipe.Listen(false);
+        }
+        finally { writer.Release(); }
+        Assert.Equal(ClientAnswer.NoAnswer, await sent.WaitAsync(Limit));
+        Assert.False(asked);
     }
 
     /// <summary>K15b.2: it is on the pipe, so the answer comes with vPilot's, and the page says how it stands.</summary>

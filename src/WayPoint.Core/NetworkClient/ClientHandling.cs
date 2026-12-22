@@ -283,7 +283,7 @@ public sealed class ClientHandling(string flightId, bool connectUsed, bool disco
         {
             case End.Sent: return $"wayPoint asked {Client} to connect.";
             case End.Connected: return $"{Client} is connected: waiting for {Network} to show you.";
-            case End.Stopped: return $"Stopped. Connect in {Client} with this callsign and type.";
+            case End.Stopped: return names.StoppedLine;
             case End.AlreadyConnected: return names.AnswerLine(ClientAnswer.AlreadyConnected);
             case End.SimNotReady or End.Failed when f.Link is ClientState.None or ClientState.Old: return names.LinkLine(f.Link);
             case End.SimNotReady or End.Failed when AsksAgain:
