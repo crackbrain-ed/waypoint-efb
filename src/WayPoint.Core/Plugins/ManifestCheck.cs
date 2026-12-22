@@ -8,7 +8,9 @@ namespace WayPoint.Core.Plugins;
 public static partial class ManifestCheck
 {
     public const int LongestName = 40, LongestBenefit = 120, MostClaims = 100, MostSettings = 20, MostChoices = 20, LongestLabel = 60, LongestHelp = 300, LongestValue = 1024,
-        MostVariables = 40, LongestVariable = 64, MostPaths = 5, LongestPath = 64, MostFolders = 5, LongestKey = 200;
+        MostVariables = 40, LongestVariable = 64, MostPaths = 5, LongestPath = 64, MostFolders = 5, LongestKey = 200,
+        MostSites = 10, MostHosts = 10;
+    public static readonly TimeSpan ShortestGap = TimeSpan.FromSeconds(1), LongestGap = TimeSpan.FromDays(1);
 
     /// <summary>The tool icons of the design system's set. A test holds this list to it.</summary>
     public static IReadOnlySet<string> Icons { get; } = new HashSet<string>(StringComparer.Ordinal)
@@ -79,7 +81,7 @@ public static partial class ManifestCheck
     /// <summary>A claim is written in one way only, so the same thing can't be claimed twice under two spellings.</summary>
     private static bool IsClaim(PluginClaim? claim) => claim is { Name: { } name } && claim.Kind switch
     {
-        ClaimKind.Host => HostShape().IsMatch(name),
+        ClaimKind.Host => HostShape().IsMatch(name) && !Outside.OutsideSites.IsOwnHost(name),
         ClaimKind.Process => ProcessShape().IsMatch(name) && !name.EndsWith(".exe", StringComparison.OrdinalIgnoreCase),
         ClaimKind.Variable or ClaimKind.SessionSite or ClaimKind.SecretSlot => KeyShape().IsMatch(name),
         ClaimKind.Route => RouteShape().IsMatch(name),
@@ -97,6 +99,10 @@ public static partial class ManifestCheck
         .Concat(manifest.Variables.Select(v => new PluginClaim(ClaimKind.Variable, Sim.DeclaredVariable.KeyOf(manifest.Id, v.Key))))
         .Concat(manifest.Variables.Where(v => v.FixtureField is not null).Select(v => new PluginClaim(ClaimKind.FixtureField, v.FixtureField!)))
         .Concat(manifest.Program is { } program ? [new PluginClaim(ClaimKind.Process, program.Process)] : [])
+        .Concat(manifest.Sites.SelectMany(s => s.Hosts).Select(h => new PluginClaim(ClaimKind.Host, h)))
+        .Concat(manifest.Sites.Select(s => new PluginClaim(ClaimKind.OutsideSite, s.Key)))
+        // No key has this shape.
+        .Concat(manifest.Sites.Where(s => s.Use == SiteUse.PilotsPages).Select(_ => new PluginClaim(ClaimKind.OutsideSite, "*")))
         .Select(KeyOf).Distinct();
 
     private static bool IsShape(ValueShape? shape, PluginManifest manifest) => shape is not null && Enum.IsDefined(shape.Kind)
@@ -161,6 +167,19 @@ public static partial class ManifestCheck
             && (reads.Count == 0 || manifest.Capabilities.Contains(Capability.FilesRead));
     }
 
+    /// <summary>Every site has a gap, and its limits are such that they can be kept.</summary>
+    private static bool IsSite(PluginSite? s, PluginManifest manifest) => s is { Key: { } key, Hosts: { Count: <= MostHosts } hosts }
+        && KeyShape().IsMatch(key) && !Outside.OutsideSites.IsOwnKey(key) && new[] { s.Name, s.Did, s.Again }.All(IsName)
+        && s.Gap >= ShortestGap && s.Gap <= LongestGap && s.PerHour >= 1 && s.PerDay >= s.PerHour
+        && Enum.IsDefined(s.Use) && (hosts.Count > 0) == (s.Use is SiteUse.Calls or SiteUse.Pages) && hosts.All(h => IsClaim(new(ClaimKind.Host, h)))
+        && (s.PathPart is not { } part || (s.Use == SiteUse.Calls && KeyShape().IsMatch(part)))
+        && (s.Use != SiteUse.PilotsPages || manifest.Settings.Any(x => x.Kind == SettingKind.Account && x.Shapes.Any(h => h.Kind == ShapeKind.Address)))
+        && manifest.Capabilities.Contains(s.Use == SiteUse.Calls ? Capability.OutsideHttp : Capability.PageWindow);
+
+    /// <summary>Two sites of one plugin never stand for the same call or page.</summary>
+    private static bool SitesTwice(IReadOnlyList<PluginSite> sites) => Twice(sites.Select(s => s.Key)) || sites.Count(s => s.Use == SiteUse.PilotsPages) > 1
+        || Twice(sites.SelectMany(s => s.Hosts.Select(h => $"{s.Use} {h} {s.PathPart}")));
+
     /// <summary>An aircraft may bring none; what it brings is whole, and reads what the manifest declares.</summary>
     private static bool IsProfile(PluginManifest manifest) => manifest.Profile is not { } profile
         || (manifest.Kind == PluginKind.Aircraft && AircraftCheck.Refuse(profile) is null && profile.Id == manifest.Id && profile.Variables.SequenceEqual(manifest.Variables));
@@ -193,6 +212,8 @@ public static partial class ManifestCheck
         if (variables.Count > 0 && manifest.Kind != PluginKind.Aircraft && !asked.Contains(Capability.SimRead)) return "it declares a sim variable and does not ask to read the sim";
         if (manifest.Loopback is { } loopback && !IsLoopback(loopback, manifest)) return "it declares something to read on this PC that is not valid";
         if (manifest.Program is { } program && !IsProgram(program, manifest)) return "it declares a program that is not valid";
+        if (manifest.Sites is not { Count: <= MostSites } sites || !sites.All(s => IsSite(s, manifest))) return "it declares an outside site that is not valid";
+        if (SitesTwice(sites)) return "it declares an outside site twice";
         return Twice(settings.Select(s => s.Key)) || Twice(settings.Select(s => s.Saved)) || Twice(settings.Select(s => s.Site)) ? "it declares a setting twice" : null;
     }
 }

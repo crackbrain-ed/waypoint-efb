@@ -157,7 +157,7 @@ internal static class Program
             var installer = new VelopackUpdates(log.Write);
             var updater = new WayPoint.Core.Updates.Updater(installer, services.Latest, VelopackUpdates.ThisBuild(),
                 () => hub.Latest.Flight is not null, TimeProvider.System, log.Write,
-                () => services.Outside?.Until(WayPoint.Core.Outside.OutsideSite.WayPoint));
+                () => services.Outside?.Until(WayPoint.Core.Outside.OutsideSites.Latest));
             hub.Update = updater.View;
             updater.Changed += view => hub.Update = view;
             IResetCopyPlace copyPlace = options.Sim == SimSourceKind.Real && !UnseenWindows.On

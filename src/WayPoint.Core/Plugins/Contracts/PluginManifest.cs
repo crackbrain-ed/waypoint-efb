@@ -5,7 +5,7 @@ namespace WayPoint.Core.Plugins.Contracts;
 /// <summary>What only one plugin may hold: a second claim on the same name is refused.</summary>
 public enum ClaimKind
 {
-    /// <summary>A host as in an address, in lower case.</summary>
+    /// <summary>A host as in an address, in lower case. Also held by declaring a site.</summary>
     Host,
     /// <summary>A program's process name, without ".exe". Also held by declaring the program.</summary>
     Process,
@@ -21,6 +21,8 @@ public enum ClaimKind
     SavedValue,
     /// <summary>A field of a flight written down for a replay. Held by declaring a variable, in the same way.</summary>
     FixtureField,
+    /// <summary>The key of an outside site, and the pages at the address the pilot gave. Held by declaring the site, in the same way.</summary>
+    OutsideSite,
 }
 
 public sealed record PluginClaim(ClaimKind Kind, string Name);
@@ -40,6 +42,9 @@ public sealed record PluginManifest(string Id, string Name, PluginKind Kind, str
     public ImmutableList<PluginClaim> Claims { get; init; } = [];
     public ImmutableList<PluginSetting> Settings { get; init; } = [];
     public ImmutableList<PluginVariable> Variables { get; init; } = [];
+
+    /// <summary>For <see cref="Capability.OutsideHttp"/>, and for <see cref="Capability.PageWindow"/> where no call is made: the sites it asks or opens.</summary>
+    public ImmutableList<PluginSite> Sites { get; init; } = [];
 
     /// <summary>For <see cref="Capability.LoopbackGet"/>; null reads nothing there.</summary>
     public LoopbackAccess? Loopback { get; init; }

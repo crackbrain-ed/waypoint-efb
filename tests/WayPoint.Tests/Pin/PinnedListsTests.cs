@@ -61,12 +61,12 @@ public sealed class PinnedListsTests
         ];
         PinnedFile.Check("outside-limits", new JsonObject
         {
-            ["limits"] = new JsonArray(Enum.GetValues<OutsideSite>().Select(s => (site: s, limit: OutsideLimits.Of(s))).Select(l => (JsonNode)new JsonObject
+            ["limits"] = new JsonArray(OutsideSite.All.Select(s => (site: s, limit: OutsideLimits.Of(s))).Select(l => (JsonNode)new JsonObject
             {
-                ["site"] = l.site.ToString(), ["name"] = l.limit.Name, ["gapSeconds"] = l.limit.Gap.TotalSeconds,
+                ["site"] = l.site, ["name"] = l.limit.Name, ["gapSeconds"] = l.limit.Gap.TotalSeconds,
                 ["perHour"] = l.limit.PerHour, ["perDay"] = l.limit.PerDay,
             }).ToArray()),
-            ["addresses"] = new JsonObject(addresses.Select(a => KeyValuePair.Create(a, (JsonNode?)(OutsideLimits.Of(new Uri(a))?.ToString() ?? "refused")))),
+            ["addresses"] = new JsonObject(addresses.Select(a => KeyValuePair.Create(a, (JsonNode?)(OutsideLimits.Of(new Uri(a)) ?? "refused")))),
         });
     }
 

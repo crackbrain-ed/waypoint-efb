@@ -151,7 +151,7 @@ public sealed class AirlineListStepsTests
     public async Task An_hour_of_presses_leaves_ten_turns_and_a_booking_still_opens_its_pages()
     {
         var clock = new Still();
-        var calls = new OutsideCalls(null, clock, _ => { });
+        var calls = new OutsideCalls(null, clock, _ => { }, OutsideLimits.Sites);
         var pages = new Pages();
         var gated = new OutsidePages(pages, calls, clock);
         var site = BookingSite.For(AirlineSite.Parse("airline.example")!);
@@ -193,7 +193,7 @@ public sealed class AirlineListStepsTests
     public void A_list_never_read_takes_the_kept_turns_and_past_the_last_says_so()
     {
         var clock = new Still();
-        var calls = new OutsideCalls(null, clock, _ => { });
+        var calls = new OutsideCalls(null, clock, _ => { }, OutsideLimits.Sites);
         var site = BookingSite.For(AirlineSite.Parse("airline.example")!);
         for (var i = 0; i < 55; i++)
         {

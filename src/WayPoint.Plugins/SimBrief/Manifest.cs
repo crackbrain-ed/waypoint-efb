@@ -7,6 +7,13 @@ public sealed class SimBriefPlugin : IPlugin
     public PluginManifest Manifest { get; } = new("simbrief", "SimBrief", PluginKind.Network, "1.0.13", PluginManifest.CurrentContract, "route", "olive",
         "The plan and its waypoints, and the prefilled planning page.")
     {
+        Capabilities = [Capability.OutsideHttp, Capability.PageWindow],
+        // It publishes no limit; these are wayPoint's own, modest choice (integrations.md 26).
+        Sites =
+        [
+            new("SimBrief", "SimBrief", TimeSpan.FromSeconds(2), 30, 120, "read SimBrief", "read") { Hosts = ["www.simbrief.com", "dispatch.simbrief.com"] },
+            new("SimBriefPage", "SimBrief", TimeSpan.FromSeconds(2), 20, 80, "opened SimBrief", "open it") { Use = SiteUse.Pages, Hosts = ["www.simbrief.com", "dispatch.simbrief.com"] },
+        ],
         Settings =
         [
             new("identity", SettingKind.Account, "SimBrief Pilot ID or username")

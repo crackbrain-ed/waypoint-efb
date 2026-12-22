@@ -7,6 +7,9 @@ namespace WayPoint.Core.Plans;
 /// <summary>The only addresses of SimBrief.</summary>
 public static class SimBriefAddress
 {
+    /// <summary>The site its plugin declares for what is read.</summary>
+    public const string Site = "SimBrief";
+
     /// <param name="staticId">Asks for the plan generated with this id; without it, for the latest plan.</param>
     public static Uri Fetcher(SimBriefIdentity id, string version, string? staticId = null) => new(
         "https://www.simbrief.com/api/xml.fetcher.php?"

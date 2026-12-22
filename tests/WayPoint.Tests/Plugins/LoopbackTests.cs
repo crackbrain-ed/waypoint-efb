@@ -22,7 +22,7 @@ public sealed class LoopbackTests : IDisposable
     private static readonly PluginManifest Reads = Manifested("any2gsx", PluginKind.App, Capability.SimRead, Capability.LoopbackGet) with
     { Variables = [new("port", "L:EXAMPLE_PORT", "number", 0, 65535)], Loopback = new("port", ["/v1/status"]) };
 
-    private readonly HttpClient _http = LocalLoopback.ClientOf(new OutsideCalls(null, TimeProvider.System, _ => { }));
+    private readonly HttpClient _http = LocalLoopback.ClientOf(new OutsideCalls(null, TimeProvider.System, _ => { }, OutsideLimits.Sites));
 
     public void Dispose() => _http.Dispose();
 
@@ -226,7 +226,7 @@ public sealed class LoopbackTests : IDisposable
         try
         {
             HttpClient.DefaultProxy = new WebProxy($"http://localhost:{proxy.Port}", BypassOnLocal: false);
-            using var http = LocalLoopback.ClientOf(new OutsideCalls(null, TimeProvider.System, _ => { }));
+            using var http = LocalLoopback.ClientOf(new OutsideCalls(null, TimeProvider.System, _ => { }, OutsideLimits.Sites));
             var loopback = new LocalLoopback(http) { OwnPorts = () => [] };
             loopback.Take(Ground().Own("any2gsx.port", server.Port));
             Assert.True((await Get(loopback)).Known);

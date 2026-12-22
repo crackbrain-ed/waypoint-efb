@@ -45,9 +45,9 @@ public sealed class ReadAgainTests
         /// <summary>The services take until then to answer.</summary>
         public Task Slow = Task.CompletedTask;
 
-        public Services() => Calls = new(null, Clock, _ => { });
+        public Services() => Calls = new(null, Clock, _ => { }, OutsideLimits.Sites);
 
-        private async Task<bool> Ask(string what, OutsideSite site)
+        private async Task<bool> Ask(string what, string site)
         {
             if (Calls.Take(site).No) return false;
             lock (Asked) Asked[what]++;

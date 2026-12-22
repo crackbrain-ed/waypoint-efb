@@ -321,7 +321,7 @@ public sealed class EventsTests
 
         public Reading()
         {
-            Calls = new(null, Clock, _ => { });
+            Calls = new(null, Clock, _ => { }, OutsideLimits.Sites);
             Window = new(new OutsidePages(Pages, Calls, Clock), Clock, s => s, session: Sessions.Add);
         }
 
@@ -375,7 +375,7 @@ public sealed class EventsTests
     public void Turns_are_left_over_in_the_day_as_in_the_hour()
     {
         var clock = new ManualClock();
-        var calls = new OutsideCalls(null, clock, _ => { });
+        var calls = new OutsideCalls(null, clock, _ => { }, OutsideLimits.Sites);
         for (var taken = 0; taken < 190; taken++)
         {
             if (taken % 50 == 0) clock.SetWall(Now.AddHours(taken / 50));

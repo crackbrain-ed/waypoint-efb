@@ -118,7 +118,8 @@ public sealed class RegistryTests
     private sealed class Service : ISimReader, ILoopbackReader, IOutsideClient, IOwnPages, IRootedFiles, IInstallReader, IOwnProcess, IOwnWindowReader,
         IOwnWindowPresser, IOwnSecrets, ICompanionFile, ICompanionPipe
     {
-        public Task<Answer<string>> GetAsync(string path, CancellationToken ct) => throw new NotSupportedException();
+        Task<Answer<string>> ILoopbackReader.GetAsync(string path, CancellationToken ct) => throw new NotSupportedException();
+        Task<Answer<string>> IOutsideClient.GetAsync(string address, CancellationToken ct) => throw new NotSupportedException();
         public Task<Answer<string>> ReadAsync(string path, CancellationToken ct) => throw new NotSupportedException();
         public Answer<bool> Found() => throw new NotSupportedException();
         public Answer<bool> Running() => throw new NotSupportedException();

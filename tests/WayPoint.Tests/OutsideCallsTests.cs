@@ -16,7 +16,7 @@ public sealed class OutsideCallsTests : IDisposable
 
     public void Dispose() => _folder.Dispose();
 
-    private OutsideCalls Calls() => new(Path.Combine(_folder.Path, OutsideCalls.FileName), _clock, _ => { });
+    private OutsideCalls Calls() => new(Path.Combine(_folder.Path, OutsideCalls.FileName), _clock, _ => { }, OutsideLimits.Sites);
 
     [Fact]
     public void An_hour_and_a_day_hold_only_so_many_and_a_restart_starts_nothing_afresh()
@@ -62,11 +62,11 @@ public sealed class OutsideCallsTests : IDisposable
         Assert.Equal("wayPoint read SimBrief a moment ago. It can read again at 10:01Z.", calls.Until(OutsideSite.SimBrief, pressed: true)!.Words);
     }
 
-    public static TheoryData<OutsideSite> Sites => [.. Enum.GetValues<OutsideSite>()];
+    public static TheoryData<string> Sites => [.. OutsideSite.All];
 
     [Theory]
     [MemberData(nameof(Sites))]
-    public void Each_service_says_its_three_reasons_apart(OutsideSite site)
+    public void Each_service_says_its_three_reasons_apart(string site)
     {
         var (limit, calls) = (OutsideLimits.Of(site), Calls());
         calls.Take(site);
@@ -173,7 +173,7 @@ public sealed class OutsideCallsTests : IDisposable
         calls.Answered(OutsideSite.VamsysBooking, 429, TimeSpan.FromHours(1));
         var early = new ManualClock();
         early.SetWall(_clock.GetUtcNow().AddDays(-2));
-        Assert.Equal(default, new OutsideCalls(Path.Combine(_folder.Path, OutsideCalls.FileName), early, _ => { }).Take(OutsideSite.VamsysBooking));
+        Assert.Equal(default, new OutsideCalls(Path.Combine(_folder.Path, OutsideCalls.FileName), early, _ => { }, OutsideLimits.Sites).Take(OutsideSite.VamsysBooking));
     }
 
     private sealed class Server(Func<HttpRequestMessage, HttpResponseMessage> answer) : HttpMessageHandler
@@ -248,8 +248,8 @@ public sealed class OutsideCallsTests : IDisposable
     public void A_long_evening_meets_no_limit()
     {
         var calls = Calls();
-        var counts = new Dictionary<OutsideSite, int>();
-        void Take(OutsideSite site, int times = 1)
+        var counts = new Dictionary<string, int>();
+        void Take(string site, int times = 1)
         {
             for (var i = 0; i < times; i++)
             {

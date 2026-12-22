@@ -321,7 +321,7 @@ public sealed class AirlineListsRoutesTests
     [Fact]
     public async Task A_page_that_goes_away_does_not_end_the_reading_of_VATSIMs_events()
     {
-        var calls = new OutsideCalls(null, new ManualClock(), _ => { });
+        var calls = new OutsideCalls(null, new ManualClock(), _ => { }, OutsideLimits.Sites);
         var answer = new TaskCompletionSource();
         var pages = new ScriptedPages();
         var source = new CountedEvents(calls) { Slow = answer.Task };
@@ -342,7 +342,7 @@ public sealed class AirlineListsRoutesTests
     public async Task A_press_reads_VATSIMs_events_until_wayPoints_own_limit_and_then_says_from_when()
     {
         var clock = new ManualClock();
-        var calls = new OutsideCalls(null, clock, _ => { });
+        var calls = new OutsideCalls(null, clock, _ => { }, OutsideLimits.Sites);
         var source = new CountedEvents(calls);
         await using var host = await Host.Start(new PumpedSource(), pages: new ScriptedPages(), events: source, outside: calls);
         // The page asks as often as it likes.
@@ -368,7 +368,7 @@ public sealed class AirlineListsRoutesTests
     {
         var pin = Pins.NewPin();
         var pages = new ScriptedPages();
-        var calls = new OutsideCalls(null, new ManualClock(), _ => { });
+        var calls = new OutsideCalls(null, new ManualClock(), _ => { }, OutsideLimits.Sites);
         var source = new CountedEvents(calls);
         await using var host = await Host.Start(new PumpedSource(), pages: pages, booksForMe: true, pin: pin, events: source, outside: calls);
         host.Http.DefaultRequestHeaders.Add("X-WayPoint-Token", await LockHostTests.Unlock(host, pin));

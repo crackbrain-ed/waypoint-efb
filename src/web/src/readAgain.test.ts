@@ -125,6 +125,18 @@ test('too early: the reason stands in the place of the press until the time, the
   }
 });
 
+test('a service whose name holds markup is written in the sentence as it is', async () => {
+  const words = '<b>Example</b><img src=x onerror=alert(1)> asked wayPoint to wait. It can ask again at 10:15Z.';
+  for (const [name, open, time] of places) {
+    const { page, line } = await open(early(words));
+    page.click(line().querySelector('button')!);
+    await tick();
+    assert.equal(line().textContent, time + words, name);
+    assert.equal(line().querySelector('b, img'), null, name);
+    page.unmount();
+  }
+});
+
 test('the limit a list brings is timed from when it came, and the list stays', async () => {
   const page = await airline({}, { at: 'limited', limit: FLIGHTS, limitSeconds: SOON });
   assert.equal(page.text('.fx-here .wp-read-line'), `vAMSYS:read 10:02Z${FLIGHTS}`);

@@ -78,8 +78,6 @@ src/WayPoint.Core/Network/VatsimPace.cs
 src/WayPoint.Core/Network/VatsimRadar.cs
 src/WayPoint.Core/Network/sectors.LICENSE.txt
 src/WayPoint.Core/Notifications/Toasts.cs
-src/WayPoint.Core/Outside/OutsideCalls.cs
-src/WayPoint.Core/Outside/OutsidePages.cs
 src/WayPoint.Core/Pages/EmbeddedSignIn.cs
 src/WayPoint.Core/Pages/PageTitles.cs
 src/WayPoint.Core/Pages/SessionState.cs

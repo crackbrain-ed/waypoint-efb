@@ -661,14 +661,14 @@ public sealed class WiringTests : IDisposable
         Only(@"taskkill|runas", "WindowsElevatedClose.cs");
         Only(@"/v1/(?!status)");
         Assert.Contains("class Any2GsxPlugin", Assert.Single(Sources(), s => s.Text.Contains("/v1/status")).Text);
-        Only(@"(status|data|api)\.vatsim\.net", "HttpVatsimSource.cs", "OutsideCalls.cs");
-        Only(@"my\.vatsim\.net", "FilingAddress.cs");
+        Only(@"(status|data|api)\.vatsim\.net", "HttpVatsimSource.cs", "Manifest.cs");
+        Only(@"my\.vatsim\.net", "FilingAddress.cs", "Manifest.cs");
         // Flightradar24's official API in one file; no other host of theirs, no scraping. The free source in one file.
-        Only(@"fr24api\.flightradar24\.com", "HttpFr24Source.cs", "OutsideCalls.cs");
+        Only(@"fr24api\.flightradar24\.com", "HttpFr24Source.cs", "Manifest.cs");
         Only(@"(?i)(?<!fr24api\.)flightradar24\.com|data-live\.flightradar24|(?<![\w.])fr24\.com");
-        Only(@"(//|api\.)[\w.]*adsb\.lol", "HttpAdsbLolSource.cs", "OutsideCalls.cs");
-        // That is its name too: a plugin's manifest says it to the pilot, and no address.
-        Only(@"adsb\.lol", "HttpAdsbLolSource.cs", "OutsideCalls.cs", "Manifest.cs");
+        Only(@"(//|api\.)[\w.]*adsb\.lol", "HttpAdsbLolSource.cs", "Manifest.cs");
+        // That is its name too: a plugin's manifest says it to the pilot.
+        Only(@"adsb\.lol", "HttpAdsbLolSource.cs", "Manifest.cs");
         // The pilot's apps: each new call in its one file.
         Only(@"vatsim-radar\.com", "VatsimRadar.cs");
         // No picture of a program or a page is read any more.

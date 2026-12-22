@@ -153,7 +153,12 @@ public sealed class PluginRegistry
     /// The same of a list that is not started: a flight written down is read before anything runs. One that has the id or
     /// claims what an earlier one holds is left out, as at the start.
     /// </summary>
-    public static IReadOnlyList<Sim.DeclaredVariable> DeclaredBy(IEnumerable<Func<IPlugin>> builtIn)
+    public static IReadOnlyList<Sim.DeclaredVariable> DeclaredBy(IEnumerable<Func<IPlugin>> builtIn) => VariablesOf(InOrder(builtIn));
+
+    /// <summary>The sites of such a list, for the limiter: it stands before the plugins start, as what they are handed goes through it.</summary>
+    public static Outside.OutsideSites SitesDeclaredBy(IEnumerable<Func<IPlugin>> builtIn) => new(InOrder(builtIn));
+
+    private static List<PluginManifest> InOrder(IEnumerable<Func<IPlugin>> builtIn)
     {
         var (ids, held) = (new HashSet<string>(StringComparer.OrdinalIgnoreCase), new HashSet<(ClaimKind, string)>());
         List<PluginManifest> used = [];
@@ -164,7 +169,7 @@ public sealed class PluginRegistry
             held.UnionWith(ManifestCheck.Holds(manifest));
             used.Add(manifest);
         }
-        return VariablesOf(used);
+        return used;
     }
 
     private static List<Sim.DeclaredVariable> VariablesOf(IEnumerable<PluginManifest?> manifests) =>

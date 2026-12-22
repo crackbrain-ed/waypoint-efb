@@ -21,7 +21,12 @@ public interface ILoopbackReader : IHostService
 }
 
 /// <summary><c>outside.http</c>: the hosts the plugin declared, https only, through the limiter.</summary>
-public interface IOutsideClient : IHostService;
+public interface IOutsideClient : IHostService
+{
+    /// <summary>The text of the answer. No answer, one that is not a plain 200 of a sensible size, and a turn the limiter does not give are "can't tell".</summary>
+    /// <param name="address">On a host of one of <see cref="PluginManifest.Sites"/>. No redirect is followed.</param>
+    Task<Answer<string>> GetAsync(string address, CancellationToken ct);
+}
 
 /// <summary><c>page.window</c>: a window of wayPoint's own for the declared hosts. It never gives a cookie or the profile folder.</summary>
 public interface IOwnPages : IHostService;
