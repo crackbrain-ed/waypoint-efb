@@ -770,6 +770,20 @@
         "differs": null
       }
     },
+    "sector": {
+      "gate": "topOfClimb",
+      "winds": [
+        {
+          "ident": "TOC",
+          "fromDeg": 270,
+          "kt": 18
+        }
+      ],
+      "more": 0,
+      "warnings": [],
+      "read": "whole",
+      "readAt": "2026-01-10T10:00:00\u002B00:00"
+    },
     "flow": [
       "simbrief",
       "activeSky",

@@ -2,6 +2,7 @@ using WayPoint.Core.Plans;
 using WayPoint.Core.Recording;
 using WayPoint.Core.Setup;
 using WayPoint.Core.Sim;
+using WayPoint.Core.Stages;
 using WayPoint.Core.Weather;
 
 namespace WayPoint.Core.Session;
@@ -42,6 +43,29 @@ public sealed partial class FlightSession
         var kept = before?.Metars.Where(m => !sky.Metars.ContainsKey(m.Key) && sky.Asked?.Contains(m.Key, StringComparer.OrdinalIgnoreCase) == true).ToList();
         // The older report makes the whole reading as old as it is.
         _sky = kept is { Count: > 0 } ? sky with { WrittenAt = before!.WrittenAt, Metars = sky.Metars.Concat(kept).ToDictionary(StringComparer.OrdinalIgnoreCase) } : sky;
+    }
+
+    /// <summary>The warnings that are not over, at the time the plan has the aircraft there; null when the plan can't time them.</summary>
+    private static IReadOnlyList<RouteWarning>? PlannedOn(BriefState state, PlanSummary plan, DateTimeOffset now)
+    {
+        // Made anew only when one has ended: then there is one less.
+        var holding = state.Touching.Where(w => w.To > now).ToList();
+        if (state.Holding is not { } made || made.Count != holding.Count) state.Holding = made = (holding.Count, RouteWarnings.On(plan, holding));
+        return made.Planned;
+    }
+
+    /// <summary>The weather up to the next gate, in climb and cruise. Null where the aircraft can't be placed on the plan route.</summary>
+    private SectorWeatherView? SectorOf(StoredFlight flight, DateTimeOffset now)
+    {
+        if (flight.Status != FlightStatus.Open || _detector?.Stage is not (FlightStage.Climb or FlightStage.Cruise) || Plan?.Picked is not { } plan
+            || PlanRoute.Stretch(plan, _sample?.Latitude, _sample?.Longitude, _detector.Stage == FlightStage.Climb) is not { } stretch) return null;
+        var state = BriefOf(flight);
+        if (state.RequestId != plan.RequestId || state.Read is not { Warnings: not null } told) return new(stretch.Gate, stretch.Winds, stretch.More, [], "none", null);
+        // One that was over before it was read says nothing: the read had none in its place.
+        var here = state.Lying.Where(w => w.Until > told.At && w.ToNm + RouteWarnings.EdgeNm >= stretch.FromNm && w.FromNm - RouteWarnings.EdgeNm <= stretch.ToNm).ToList();
+        var warnings = here.Where(w => w.Until > now).Select(w => new SectorWarningView(w.Kind, w.Near, Math.Max(0, w.FromNm - stretch.FromNm), w.From > now ? w.From : null, w.Until, w.TopFt, w.LevelTold)).ToList();
+        // A warning is given for a few hours and may be given anew: where one stood and is over, "none" would be a guess.
+        return new(stretch.Gate, stretch.Winds, stretch.More, warnings, here.Count > 0 && warnings.Count == 0 ? "over" : told.AllWarnings ? "whole" : "part", told.At);
     }
 
     private WeatherView? WeatherOf(StoredFlight flight, DateTimeOffset now)

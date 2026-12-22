@@ -177,9 +177,12 @@ public sealed class StageSnapshotTests
         public Drive Real()
         {
             if (Session.RealWeatherRequest(_now) is { } due)
-                Session.ApplyRealWeather(due, new FixtureRealWeather(Path.Combine(AppContext.BaseDirectory, "fixtures", "weather"), () => _now).ReadAsync(due.Airports, default).Result, _now);
+                Session.ApplyRealWeather(due, (Weather ?? new FixtureRealWeather(Path.Combine(AppContext.BaseDirectory, "fixtures", "weather"), () => _now)).ReadAsync(due.Airports, default).Result, _now);
             return this;
         }
+
+        /// <summary>In the place of the invented answers.</summary>
+        public IRealWeatherSource? Weather { get; init; }
 
         /// <summary>The answer of the lookup of the real flight, as the finder would give it.</summary>
         public Drive Twin(string source, string outcome, string? why = null, string? number = null, string? type = null, int? dayOfJan = null,
@@ -922,6 +925,110 @@ public sealed class StageSnapshotTests
         Assert.Null(flown.Session.RealWeatherRequest(At(9000)));
         Assert.StartsWith("Thunderstorms at times", Brief(flown)[1]);
     }
+
+    private sealed class Given(RealWeatherRead read) : IRealWeatherSource
+    {
+        public Task<RealWeatherRead> ReadAsync(IReadOnlyList<string> airports, CancellationToken ct) => Task.FromResult(read);
+    }
+
+    private static Drive Cruising(IRealWeatherSource weather) => new Drive(() => Plans.Setup) { Weather = weather }.StartOffline().Read("matching.json").Play(1450);
+
+    private static AreaWarning Rough(DateTimeOffset until, double top = 30000) =>
+        new("turbulence", 20000, top, At(0), until, [(-36, -23.2), (-36, -22.8), (-34, -22.8), (-34, -23.2)]);
+
+    /// <summary>V11, risk 4.</summary>
+    [Fact]
+    public void A_warning_whose_time_is_over_is_not_shown()
+    {
+        using var drive = Cruising(new Given(new(null, [Rough(At(1460)), Rough(At(1500), 31000)], true, At(0))));
+        (int, string, bool, bool) Told(int second)
+        {
+            var flight = drive.Session.Snapshot(At(second)).Flight!;
+            return (flight.Sector!.Warnings.Count, flight.Sector.Read, flight.Sector.Warnings.All(w => w.Until > At(second)), flight.Warning is not null);
+        }
+        Assert.Equal((2, "whole", true, true), Told(1459));
+        Assert.Equal((1, "whole", true, true), Told(1460));
+        Assert.Equal((1, "whole", true, true), Told(1499));
+        // Then nothing that was read holds any more: "none" would be a guess.
+        Assert.Equal((0, "over", true, false), Told(1500));
+    }
+
+    [Fact]
+    public void Those_read_are_over_is_said_of_the_warnings_on_the_stretch()
+    {
+        string Read(DateTimeOffset now, params AreaWarning[] warnings)
+        {
+            using var drive = Cruising(new Given(new(null, warnings, true, At(0))));
+            var sector = drive.Session.Snapshot(now).Flight!.Sector!;
+            return $"{sector.Warnings.Count} {sector.Read}";
+        }
+        // Another one, half a world away, holds on: it says nothing of this stretch.
+        var far = Rough(At(90000)) with { Area = [(40, 100), (40, 110), (50, 110), (50, 100)] };
+        Assert.Equal("1 whole", Read(At(1459), Rough(At(1460)), far));
+        Assert.Equal("0 over", Read(At(1460), Rough(At(1460)), far));
+        // None was on it: that far ones are over takes nothing from "none".
+        Assert.Equal("0 whole", Read(At(1460), far));
+        Assert.Equal("0 whole", Read(At(1460), far with { To = At(1400) }));
+        // One that was over before it was read is not one that ended since.
+        Assert.Equal("0 whole", Read(At(1460), Rough(At(-60)) with { From = At(-7200) }));
+    }
+
+    [Fact]
+    public void A_warning_that_ends_after_midnight_stands_until_then()
+    {
+        var end = new DateTimeOffset(2026, 1, 11, 0, 30, 0, TimeSpan.Zero);
+        using var drive = Cruising(new Given(new(null, [Rough(end)], true, At(0))));
+        int Shown(DateTimeOffset now) => drive.Session.Snapshot(now).Flight!.Sector!.Warnings.Count;
+        Assert.Equal([1, 1, 0], new[] { end.AddMinutes(-40), end.AddMinutes(-1), end }.Select(Shown));
+    }
+
+    [Fact]
+    public void Only_warnings_read_in_whole_let_none_be_said_and_only_those_on_the_stretch_are_told()
+    {
+        string Read(RealWeatherRead read) { using var d = Cruising(new Given(read)); return d.Snapshot.Flight!.Sector!.Read; }
+        Assert.Equal(["none", "whole", "part"], new[] { new RealWeatherRead(null, null, false, At(0)), new(null, [], true, At(0)), new(null, [], false, At(0)) }.Select(Read));
+        // Storms lie on the way down: they belong to the next stretch.
+        var sector = State("plan-cruise").Snapshot.Flight!.Sector!;
+        Assert.Equal(("topOfDescent", "turbulence"), (sector.Gate, Assert.Single(sector.Warnings).Kind));
+        Assert.Equal("topOfClimb", State("plan-climb").Snapshot.Flight!.Sector!.Gate);
+        foreach (var other in new[] { "plan-taxi-out", "plan-descent", "cruise", "interrupted-restart" }) Assert.Null(State(other).Snapshot.Flight!.Sector);
+    }
+
+    private sealed class Counted : HttpMessageHandler
+    {
+        public List<string> Asked { get; } = [];
+        protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken ct)
+        {
+            var what = request.RequestUri!.Segments[^1];
+            Asked.Add(what);
+            var file = Path.Combine(AppContext.BaseDirectory, "fixtures", "weather", what == "taf" ? "taf.json" : "isigmet.json");
+            return Task.FromResult(new HttpResponseMessage(System.Net.HttpStatusCode.OK) { Content = new StringContent(File.ReadAllText(file)) });
+        }
+    }
+
+    /// <summary>V11, risk 2: three reads when the plan comes in and three at the top of descent, as before the sector's weather.</summary>
+    [Fact]
+    public void One_example_flight_asks_the_weather_service_six_times()
+    {
+        var server = new Counted();
+        using var drive = new Drive(() => Plans.Setup) { Weather = new HttpRealWeather(new(server), "1.0.12", new ManualClock()) }.StartOffline().Read("matching.json");
+        HashSet<FlightStage?> told = [];
+        drive.Play(0);
+        for (var second = 10; second <= 2860; second += 10)
+        {
+            var flight = drive.On(second).Real().Snapshot.Flight!;
+            if (flight.Sector is { Winds.Count: > 0 }) told.Add(drive.Snapshot.Stage.Id);
+        }
+        Assert.Equal([FlightStage.Climb, FlightStage.Cruise], told.Order());
+        Assert.Equal(["taf", "isigmet", "airsigmet", "taf", "isigmet", "airsigmet"], server.Asked);
+        // And nothing else in the program asks it: one place holds its address, one reads.
+        var sources = Directory.EnumerateFiles(Path.Combine(Path.GetDirectoryName(Here())!, "..", "..", "src"), "*.cs", SearchOption.AllDirectories)
+            .Where(f => !f.Contains("obj", StringComparison.Ordinal) && !f.Contains("node_modules", StringComparison.Ordinal)).Select(File.ReadAllText).ToList();
+        Assert.Equal(1, sources.Sum(s => s.Split("new WayPoint.Core.Weather.HttpRealWeather(").Length - 1));
+        Assert.Equal(1, sources.Sum(s => s.Split(".RealWeatherRequest(").Length - 1));
+    }
+
+    private static string Here([CallerFilePath] string here = "") => here;
 
     internal static void Matches(string folder, string name, JsonNode node)
     {
