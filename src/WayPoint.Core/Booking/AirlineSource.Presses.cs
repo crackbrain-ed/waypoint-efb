@@ -82,7 +82,7 @@ public sealed partial class AirlineSource
 
     private async Task Act<T>(string action, Func<bool> allowed, Func<T, CancellationToken, Task<Answer<ActState>>> call, CancellationToken ct) where T : class, IAct
     {
-        try { await new PluginActions(a => a == action && allowed()).DoAsync(Roles, call, ct); }
+        try { await new PluginActions(a => a == action && allowed()).DoAsync(Roles, call, ct, onAPage: true); }
         // Given up with its window. Whether the page had the press by then is told by the form.
         catch (OperationCanceledException) { }
     }

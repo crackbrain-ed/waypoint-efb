@@ -27,6 +27,13 @@ public sealed class AirlinePressTests
     };
 
     /// <summary>One of the three on a page of its own, up to its press and past it.</summary>
+    /// <summary>Its waits are over fifty times sooner: a page's time inside the plugin's call is 15 s.</summary>
+    private sealed class QuickClock : TimeProvider
+    {
+        public override ITimer CreateTimer(TimerCallback callback, object? state, TimeSpan dueTime, TimeSpan period) =>
+            base.CreateTimer(callback, state, dueTime > TimeSpan.Zero ? dueTime / 50 : dueTime, period);
+    }
+
     private sealed class One(string which, PressingAirline plugin, TimeSpan? wait = null) : IBookingJobTold, IJumpseatTold
     {
         public readonly PressedPages Pages = new();
@@ -42,6 +49,7 @@ public sealed class AirlinePressTests
         public AirlineSwitchAt? Switched;
         /// <summary>Takes the press back, as the session does.</summary>
         public Func<bool> TakeBack = () => false;
+        public Action Stop = () => { };
 
         void IBookingJobTold.Step(BookingStep step) => Steps.Add(step);
         Task<bool> IBookingJobTold.MayPressAsync(BookingValues read) => Yes();
@@ -61,25 +69,25 @@ public sealed class AirlinePressTests
 
         public async Task<One> Made()
         {
-            AirlineSource? At(BookingSite s) => plugin.At(s, wait);
+            AirlineSource? At(BookingSite s) => plugin.At(s, wait, wait is null ? null : new QuickClock());
             Func<Task> look;
             switch (which)
             {
                 case "book":
                     var booking = new BookingWindow(Pages, Clock, At, Log.Add);
-                    (TakeBack, look) = (booking.TakeBack, booking.LookAsync);
+                    (TakeBack, Stop, look) = (booking.TakeBack, booking.Stop, booking.LookAsync);
                     booking.Book(new("f1", Site, Values, false, this));
                     (Pages.Address, Pages.Looks) = (new(PressedPages.Base + "dispatch/1/2"), Form);
                     break;
                 case "jumpseat":
                     var jumpseat = new JumpseatWindow(Pages, Clock, At, Log.Add);
-                    (TakeBack, look) = (jumpseat.StopUnpressed, jumpseat.LookAsync);
+                    (TakeBack, Stop, look) = (jumpseat.StopUnpressed, jumpseat.Stop, jumpseat.LookAsync);
                     jumpseat.Begin(Site, JumpseatStepsTests.Ask, this);
                     (Pages.Address, Pages.Looks) = (JumpseatStepsTests.Routes, _ => JumpseatStepsTests.Chosen);
                     break;
                 default:
                     var lists = new AirlineListWindow(Pages, Clock, At, Log.Add);
-                    (TakeBack, look) = (lists.TakeBackSwitch, lists.LookAsync);
+                    (TakeBack, Stop, look) = (lists.TakeBackSwitch, lists.Stop, lists.LookAsync);
                     Pages.Looks = Choice;
                     // The airlines are known from a reading before.
                     lists.Read(Site, again: true);
@@ -99,6 +107,28 @@ public sealed class AirlinePressTests
             }
             return this;
         }
+    }
+
+    /// <summary>A window that is stopped while the plugin has the press: from the moment the stop is back the plugin is told, and its form presses nothing.</summary>
+    [Theory]
+    [MemberData(nameof(Three))]
+    public async Task A_stop_counts_at_once_for_the_plugin_and_for_its_press(string which)
+    {
+        (bool Told, bool Pressed)? seen = null;
+        var plugin = new PressingAirline();
+        var one = new One(which, plugin);
+        plugin.Does = async (form, ct) =>
+        {
+            one.Stop();
+            // The guard hands the plugin a token of its own: it follows the window's.
+            for (var i = 0; i < 200 && !ct.IsCancellationRequested; i++) await Task.Delay(1);
+            seen = (ct.IsCancellationRequested, (await form.PressAsync(default)).Is(out _));
+            return Answer.Of(ActState.Done);
+        };
+        await one.Made();
+        for (var i = 0; i < 2000 && seen is null; i++) await Task.Delay(1);
+        Assert.Equal((true, false), seen!.Value);
+        Assert.Empty(one.Pages.Pressed);
     }
 
     public static TheoryData<string> Three => ["book", "jumpseat", "switch"];
@@ -168,8 +198,8 @@ public sealed class AirlinePressTests
         // Asked for once and never again.
         Assert.Equal((1, 1), (one.Yeses, plugin.Asked));
         if (which == "book") Assert.Equal((BookingAt.NotPressed, true), (one.Steps[^1].At, one.Steps[^1].NoPart));
-        if (which == "jumpseat") Assert.Equal((JumpseatAt.UnknownPage, false), (one.Over!.At, one.Over.Pressed));
-        if (which == "switch") Assert.Equal(AirlineSwitchAt.NoAnswer, one.Switched);
+        if (which == "jumpseat") Assert.Equal((JumpseatAt.NotPressed, false), (one.Over!.At, one.Over.Pressed));
+        if (which == "switch") Assert.Equal(AirlineSwitchAt.NotPressed, one.Switched);
         Assert.DoesNotContain(one.Log, l => l.Contains("Invented") || l.Contains("XEX") || l.Contains("EXA0000") || l.Contains("Sample"));
     }
 
@@ -334,7 +364,7 @@ public sealed class AirlinePressTests
         Assert.Single(one.Pages.Pressed);
         if (second == "book") Assert.True(two.Steps[^1].NoPart);
         if (second == "jumpseat") Assert.False(two.Over!.Pressed);
-        if (second == "switch") Assert.Equal(AirlineSwitchAt.NoAnswer, two.Switched);
+        if (second == "switch") Assert.Equal(AirlineSwitchAt.NotPressed, two.Switched);
         // And it is the first that knows of its press.
         if (first == "book") Assert.Equal(BookingAt.Pressed, one.Steps[^1].At);
         Assert.False(one.TakeBack());

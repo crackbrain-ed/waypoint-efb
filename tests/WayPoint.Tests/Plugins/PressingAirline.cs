@@ -14,6 +14,8 @@ internal sealed class PressingAirline : IPlugin, IAirline, IAirlinePages, IBooki
     private readonly VamsysPlugin _own = new();
     private PluginRegistry? _registry;
     public int Asked;
+    /// <summary>What the plugin side of the core logged of it.</summary>
+    public IEnumerable<string> Log = [];
     /// <summary>What it does with the press; null: as the real one.</summary>
     public Func<IOpenForm, CancellationToken, Task<Answer<ActState>>>? Does;
     public BookingHandOver? Booked;
@@ -56,9 +58,9 @@ internal sealed class PressingAirline : IPlugin, IAirline, IAirlinePages, IBooki
 
     /// <summary>The airline as the core has it with this plugin in use.</summary>
     /// <param name="wait">How long a call is waited for.</param>
-    public AirlineSource? At(BookingSite site, TimeSpan? wait = null)
+    public AirlineSource? At(BookingSite site, TimeSpan? wait = null, TimeProvider? clock = null)
     {
-        _registry ??= TestPlugin.Started([this], new() { Elsewhere = wait ?? TimeSpan.FromSeconds(10) }).Registry;
+        if (_registry is null) (_registry, Log) = TestPlugin.Started([this], new() { Elsewhere = wait ?? TimeSpan.FromSeconds(10) }, clock);
         var roles = new FlightRoles(_registry);
         Assert.Equal(RoleChoice.Chosen, roles.Choose<IAirline>(Manifest.Id));
         return new(_registry.Filling<IAirline>().Single(), _registry.Filling<IAirlinePages>().Single(), VamsysPages.At(site)!.Place)

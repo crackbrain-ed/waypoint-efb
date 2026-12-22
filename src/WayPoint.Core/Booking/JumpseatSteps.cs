@@ -18,8 +18,8 @@ public enum JumpseatAt
     Unknown, NoAirport,
     // Nothing was pressed, and the flights are read again: the page is not where the pilot pressed for.
     OtherAirline, OpenedAnew, Elsewhere,
-    // Nothing was pressed.
-    AlreadyThere, NotOffered, Several, BookingOpen, NoButton, UnknownPage, NotLoaded, NotSaved, Limited, NoWindow,
+    // Nothing was pressed. NotPressed: all fitted, and the press never went to the page.
+    NotPressed, AlreadyThere, NotOffered, Several, BookingOpen, NoButton, UnknownPage, NotLoaded, NotSaved, Limited, NoWindow,
 }
 
 /// <summary>What Fly says of the jumpseat.</summary>

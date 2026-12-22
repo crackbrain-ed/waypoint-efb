@@ -106,7 +106,7 @@ public sealed class AirlineSwitchSteps(AirlineCard picked, Uri routes, Uri choic
     public SwitchNext NotMade()
     {
         Pressed = false;
-        return Over(AirlineSwitchAt.NoAnswer);
+        return Over(AirlineSwitchAt.NotPressed);
     }
 
     /// <summary>The "Virtual Airline Changed" page: to the route list, twice at most. Before the press all is checked again.</summary>

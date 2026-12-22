@@ -8,7 +8,7 @@ namespace WayPoint.Core.Booking;
 /// <param name="Current">The site has the pilot at this one: its card carries the header's username.</param>
 public sealed record AirlineChoice(string Id, string Name, string Prefix, bool Current);
 
-public enum AirlineSwitchAt { Working, Done, Already, BookingOpen, BookingUnknown, NotListed, Unreadable, NotConfirmed, SignedOut, ChooseInWindow, NoAnswer }
+public enum AirlineSwitchAt { Working, Done, Already, BookingOpen, BookingUnknown, NotListed, Unreadable, NotConfirmed, SignedOut, ChooseInWindow, NoAnswer, NotPressed }
 
 /// <summary>The last switch the pilot asked for, and the airline it was for.</summary>
 public sealed record AirlineSwitch(AirlineSwitchAt At, string Name);

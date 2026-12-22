@@ -135,9 +135,14 @@ public sealed partial class FlightSession
     /// </summary>
     public void BookingTakenBack(string id, BookingAt why, DateTimeOffset now)
     {
-        if (_flight?.Id != id) return;
-        GiveBackPress(now);
+        BookingNotMade(id, now);
         Booking(id, new(why), now);
+    }
+
+    /// <summary>The same for a flight that no longer wants its booking in the window: only what was written down is given back.</summary>
+    public void BookingNotMade(string id, DateTimeOffset now)
+    {
+        if (_flight?.Id == id) GiveBackPress(now);
     }
 
     /// <summary>

@@ -84,7 +84,7 @@ test('security a: a flight picked then is not booked: why, and the press that op
 });
 
 test('one press reads again in every state, also after a jumpseat, and none is offered', async () => {
-  const states = ['done', 'alreadyThere', 'elsewhere', 'otherAirline', 'openedAnew', 'refused', 'unknown', 'several', 'bookingOpen', 'noButton', 'unknownPage', 'noWindow', 'notDone'] as const;
+  const states = ['done', 'alreadyThere', 'elsewhere', 'otherAirline', 'openedAnew', 'refused', 'unknown', 'several', 'bookingOpen', 'noButton', 'unknownPage', 'notPressed', 'noWindow', 'notDone'] as const;
   for (const at of [undefined, ...states]) {
     for (const open of [true, false]) {
       const page = await fly({}, open ? {} : { open: undefined }, (s) => { if (at) s.jumpseat = { at, icao: 'XEXC', says: 'Said.' }; });

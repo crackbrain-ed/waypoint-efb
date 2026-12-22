@@ -64,12 +64,13 @@ public sealed class PluginActions(Func<string, bool> allowed)
     };
 
     /// <summary>Calls it once. Without an answer the pilot is asked; it is never tried again by itself.</summary>
-    public async Task<Answer<ActState>> DoAsync<T>(FlightRoles? flight, Func<T, CancellationToken, Task<Answer<ActState>>> call, CancellationToken ct)
+    /// <param name="onAPage">It presses on an open page: the time that page takes to answer is not the plugin's, and comes on top as an outside call's does.</param>
+    public async Task<Answer<ActState>> DoAsync<T>(FlightRoles? flight, Func<T, CancellationToken, Task<Answer<ActState>>> call, CancellationToken ct, bool onAPage = false)
         where T : class, IAct
     {
         if (!Known.TryGetValue(typeof(T), out var known) || flight?.Of(known.Role) is not { Plugin: T part } entry
             || !entry.Manifest!.Capabilities.Contains(known.Action)) return Answer.NotGiven<ActState>();
         if (!allowed(known.Action)) return Answer.CantTell<ActState>("wayPoint does not do this for you now.");
-        return await entry.Guard(typeof(T)).AskAsync(stop => call(part, stop), within: null, ct).ConfigureAwait(false);
+        return await entry.Guard(typeof(T)).AskAsync(stop => call(part, stop), within: null, ct, outsideCalls: onAPage ? 1 : 0).ConfigureAwait(false);
     }
 }

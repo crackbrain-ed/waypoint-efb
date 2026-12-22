@@ -162,17 +162,22 @@ public sealed class JumpseatWindow(IPageWindowHost host, TimeProvider clock, Fun
                 running.Window?.Close();
             }
         }
-        Finish(running, new(running.Pressed ? JumpseatAt.NoAnswer : JumpseatAt.Working, running.Pressed));
+        EndsWith(running, pressed => new(pressed ? JumpseatAt.NoAnswer : JumpseatAt.Working, pressed));
     }
 
-    private void WindowEnded(Running running, PageEnd end) => Finish(running, running.Pressed ? new(JumpseatAt.NoAnswer, true)
+    private void WindowEnded(Running running, PageEnd end) => EndsWith(running, pressed => pressed ? new(JumpseatAt.NoAnswer, true)
         : new(end switch { PageEnd.NotAvailable => JumpseatAt.NoWindow, PageEnd.Limited => JumpseatAt.Limited, _ => JumpseatAt.NotLoaded }, false));
 
-    private void Finish(Running running, JumpseatOver over, bool show = false)
+    private void Finish(Running running, JumpseatOver over, bool show = false) => EndsWith(running, _ => over, show);
+
+    /// <param name="how">Given whether the page had the press when the window stopped being the jumpseat's: after that it never gets one.</param>
+    private void EndsWith(Running running, Func<bool, JumpseatOver> how, bool show = false)
     {
+        JumpseatOver over;
         lock (_gate)
         {
             if (_running != running) return;
+            over = how(running.Pressed);
             _running = null;
             _ = running.Stop.CancelAsync();
             if (show)
@@ -281,7 +286,7 @@ public sealed class JumpseatWindow(IPageWindowHost host, TimeProvider clock, Fun
         {
             // The plugin asked for no press, or too late: nothing was pressed, and that is certain.
             log?.Invoke("jumpseat: no press was made");
-            Finish(running, new(JumpseatAt.UnknownPage, false), show: true);
+            Finish(running, new(JumpseatAt.NotPressed, false), show: true);
             return;
         }
         string? said = null;

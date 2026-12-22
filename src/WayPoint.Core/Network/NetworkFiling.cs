@@ -88,6 +88,6 @@ public sealed class NetworkFiling
         string? More(string field) => shown.GetValueOrDefault(field);
         var plan = new FilingHandOver(shown["callsign"], shown["type"], shown["departure"], shown["destination"], shown["alternate"], shown["level"],
             shown["offBlock"], shown["route"], More("equipment"), More("transponder"), More("speed"), More("eet"), More("endurance"), More("pob"), More("remarks"));
-        return new PluginActions(action => action == Capability.File && allowed()).DoAsync<IFilesPlans>(_roles, (p, stop) => p.FileAsync(plan, form, stop), ct);
+        return new PluginActions(action => action == Capability.File && allowed()).DoAsync<IFilesPlans>(_roles, (p, stop) => p.FileAsync(plan, form, stop), ct, onAPage: true);
     }
 }

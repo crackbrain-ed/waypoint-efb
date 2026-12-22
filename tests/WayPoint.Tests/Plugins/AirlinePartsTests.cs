@@ -39,6 +39,110 @@ public sealed class AirlinePartsTests
         Assert.Equal((null, "notAirline"), (tagged.Plan, tagged.ReadView.Latest!.Verdict));
     }
 
+    private sealed class Air(string how) : IPlugin, IAirline
+    {
+        private readonly WayPoint.Plugins.Vamsys.VamsysPlugin _own = new();
+        public PluginManifest Manifest => how == "refused" ? _own.Manifest with { Contract = 99 } : _own.Manifest;
+        public AirlineFacts Facts => how == "facts" ? throw new InvalidOperationException("Invented failure.") : ((IAirline)_own).Facts;
+        public void Start(IPluginHost host) { if (how == "start") throw new InvalidOperationException("Invented failure."); }
+    }
+
+    /// <param name="how">start, refused, facts: what fails; flight: it fails later; works.</param>
+    private static PluginRegistry With(string how)
+    {
+        var registry = TestPlugin.Started([new WayPoint.Plugins.SimBrief.SimBriefPlugin(), new Air(how)]).Registry;
+        if (how == "flight") registry.Find("vamsys")!.Fail("an invented failure");
+        Assert.Equal(how is "start" or "refused" or "flight", registry.All.Any(p => p.Failed is not null));
+        return registry;
+    }
+
+    /// <summary>A failed plugin's word on its plans stays: a plan without the booking's tag is not the booking's, and one with it is.</summary>
+    [Theory]
+    [InlineData("start")]
+    [InlineData("flight")]
+    [InlineData("works")]
+    public void An_airline_whose_plugin_failed_keeps_its_tag_check(string how)
+    {
+        var flow = new PlanFlow(Id, Start, [], Pick, plugins: With(how));
+        flow.ReadAndUse((PlanAnswer.Got)AirlinePlanTestsPlan("wp-anything"), Support.At(40));
+        Assert.Equal((null, "notAirline"), (flow.Plan, flow.ReadView.Latest!.Verdict));
+        Assert.Null(flow.Asks().Single(a => a.Id == "makePlan").Offers);
+        flow.Read(AirlinePlanTestsPlan("vamsys-900001"), Support.At(41));
+        Assert.NotNull(flow.Plan);
+        // It says what it is called, and does nothing.
+        var air = FlightAirline.Of(With(how), "vamsys");
+        Assert.Equal(("vAMSYS", null, null), (air.Name, air.Books, air.JumpseatSite));
+    }
+
+    /// <summary>Nothing is known of the airline: no plan is taken by itself, tagged or not. The page says so, and the pilot may take it by name.</summary>
+    [Theory]
+    [InlineData("refused", "wp-anything")]
+    [InlineData("refused", "vamsys-900001")]
+    [InlineData("facts", "wp-anything")]
+    [InlineData("none", "wp-anything")]
+    public void With_nothing_known_of_the_airline_only_the_pilot_takes_a_plan(string how, string tag)
+    {
+        var plugins = how == "none" ? TestPlugin.Started([new WayPoint.Plugins.SimBrief.SimBriefPlugin()]).Registry : With(how);
+        var flow = new PlanFlow(Id, Start, [], Pick, plugins: plugins);
+        var got = AirlinePlanTestsPlan(tag);
+        flow.Read(got, Support.At(40));
+        Assert.Equal((null, "cantTell"), (flow.Plan, flow.ReadView.Latest!.Verdict));
+        Assert.DoesNotContain("make its plan", flow.Asks().Single(a => a.Id == "makePlan").Line);
+        var ask = flow.Asks().Single(a => a.Id == "makePlan");
+        Assert.Equal((null, "wayPoint can't tell which plan is yours",
+            "wayPoint doesn't know how this airline marks its plans, so it can't tell whether SimBrief's latest plan, XEXA to XEXB, is your booking's. If it is, press Use this plan."), (flow.Plan, ask.Title, ask.Line));
+        var offer = ask.Offers!;
+        Assert.Equal(("XEXA", "XEXB"), (offer.From, offer.To));
+        flow.UseOffered(offer.RequestId, Support.At(43));
+        Assert.NotNull(flow.Plan);
+        Assert.Equal("seen", flow.Asks().Single(a => a.Id == "makePlan").State);
+        // As any plan taken by hand it is known as chosen, so it is not filed without the pilot.
+        Assert.Contains(flow.Rewrite(), e => e.Kind == EventKind.PlanPicked && e.Detail.Contains("\"chosen\":true"));
+
+        // A restart in the middle keeps what the pilot chose, and a newer plan does not take its place by itself.
+        var again = new PlanFlow(Id, Start, [], Pick, plugins: plugins);
+        again.Restore(flow.Record, flow.Rewrite().Select((e, i) => new EventRow(i, e.At, e.Kind, e.Detail, 0)).ToList());
+        Assert.NotNull(again.Plan);
+        again.Read(got, Support.At(50));
+        Assert.Equal(("tonights", "seen"), (again.ReadView.Latest!.Verdict, again.Asks().Single(a => a.Id == "makePlan").State));
+        var newer = (PlanAnswer.Got)got;
+        again.Read(newer with { Plan = newer.Plan with { RequestId = "900000009", MadeAt = Support.At(60) } }, Support.At(70));
+        Assert.Equal((flow.Plan!.RequestId, "cantTell"), (again.Plan!.RequestId, again.ReadView.Latest!.Verdict));
+    }
+
+    /// <summary>The plugin worked when the plan was read, and is gone after the restart: the flight's plan stays its plan.</summary>
+    [Theory]
+    [InlineData("start")]
+    [InlineData("refused")]
+    public void A_restart_that_loses_the_plugin_keeps_the_plan_and_takes_no_other(string how)
+    {
+        var flow = new PlanFlow(Id, Start, [], Pick, plugins: With("works"));
+        flow.Read(AirlinePlanTestsPlan("vamsys-900001"), Support.At(40));
+        var again = new PlanFlow(Id, Start, [], Pick, plugins: With(how));
+        again.Restore(flow.Record, flow.Rewrite().Select((e, i) => new EventRow(i, e.At, e.Kind, e.Detail, 0)).ToList());
+        Assert.Equal((flow.Plan!.RequestId, "seen", "matches"), (again.Plan!.RequestId, again.Asks().Single(a => a.Id == "makePlan").State, again.Checks().First(c => c.Id == "tonights").State));
+        // Read once more it is still the flight's.
+        again.Read(AirlinePlanTestsPlan("vamsys-900001"), Support.At(50));
+        Assert.Equal("tonights", again.ReadView.Latest!.Verdict);
+        // Before a plan was there: the untagged one is still not the booking's.
+        var empty = new PlanFlow(Id, Start, [], Pick, plugins: With(how));
+        empty.Restore(null, []);
+        empty.Read(AirlinePlanTestsPlan("wp-anything"), Support.At(40));
+        Assert.Null(empty.Plan);
+    }
+
+    /// <summary>A flight without an airline asks nothing of one, whatever became of the plugin.</summary>
+    [Fact]
+    public void A_flight_without_an_airline_takes_its_plan_as_ever()
+    {
+        foreach (var how in new[] { "works", "refused", "start" })
+        {
+            var flow = new PlanFlow(Id, Start with { Scenario = Tools.SimBriefOffline }, [], Pick, plugins: With(how));
+            flow.Read(AirlinePlanTestsPlan("wp-anything"), Support.At(40));
+            Assert.Equal((true, "tonights"), (flow.Plan is not null, flow.ReadView.Latest!.Verdict));
+        }
+    }
+
     private static PlanAnswer AirlinePlanTestsPlan(string tag) => WayPoint.Tests.Plans.Read("matching.json", tag);
 
     [Fact]
