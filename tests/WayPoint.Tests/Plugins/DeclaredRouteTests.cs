@@ -114,6 +114,17 @@ public sealed class DeclaredRouteTests
         Assert.Equal((HttpStatusCode.Conflict, "not-in-use", plugins.All[0].Trouble), await Send(http, "POST", "/api/example/open"));
     }
 
+    /// <summary>The press of a sign-in is wayPoint's own path, and answers as the others do.</summary>
+    [Fact]
+    public async Task The_sign_in_of_a_plugin_that_was_refused_answers_that_it_is_not_in_use()
+    {
+        var plugins = WayPoint.Plugins.BuiltIn.All.Select(make => make().Manifest).Select(m => new TestPlugin(m.Id == "vamsys" ? m with { Version = "" } : m));
+        var pages = new ScriptedPages();
+        await using var host = await Host.Start(new QuietSource(), pages: pages, plugins: Started(plugins).Registry);
+        Assert.Equal((HttpStatusCode.NotFound, "not-in-use", "That belongs to a plugin that is not in use."), await Send(host.Http, "POST", "/api/sessions/vamsys/sign-in"));
+        Assert.Empty(pages.Windows);
+    }
+
     [Fact]
     public void A_route_that_is_not_in_order_leaves_the_plugin_out()
     {

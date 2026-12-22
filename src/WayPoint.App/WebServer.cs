@@ -307,7 +307,8 @@ public static class WebServer
         app.MapPost("/api/sessions/check", async () => Answer(await worker.CheckSessionsAsync()));
         // By the key of a declared site: the address is never the caller's.
         app.MapPost("/api/sessions/{site}/sign-in", async (string site) =>
-            parts.Plugins?.All.FirstOrDefault(p => p.Manifest?.SignIn is { ByPress: true } s && s.Site == site) is not { } plugin ? Refusal(CommandResult.UnknownSite)
+            parts.Plugins?.SignedInByPress(site) is not { } plugin
+                ? parts.Plugins is { } some && PluginRoutes.AnyRefused(some) ? PluginRoutes.OfARefusedOne() : Refusal(CommandResult.UnknownSite)
                 : plugin.Failed is not null ? Failure(409, "not-in-use", plugin.Trouble!) : Answer(await worker.SignInAsync(site)));
         if (setup is not null) SetupRoutes(app, setup, apps, parts.Plugins);
         if (history is not null) HistoryRoutes.Map(app, history);
@@ -319,7 +320,7 @@ public static class WebServer
         if (parts.Backups is { } backups) BackupRoutes.Map(app, backups);
         app.Map("/ws", context => Socket(context, hub, pin, where, broadcastInterval, app.Lifetime.ApplicationStopping));
         if (parts.Plugins is not { } plugins) return;
-        PluginRoutes.Map(app, plugins, setup is null ? null : new SavedSettings(setup, () => hub.Latest.Sessions));
+        PluginRoutes.Map(app, plugins, setup is null ? null : new SavedSettings(setup, () => hub.Latest.Sessions, plugins));
         // Last: a path wayPoint has itself is never a plugin's.
         PluginRoutes.MapDeclared(app, plugins, SetupAnswers.Routes(parts), parts.Log);
     }

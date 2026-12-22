@@ -31,7 +31,7 @@ internal static class PluginRoutes
     /// </summary>
     public static void MapDeclared(IEndpointRouteBuilder app, PluginRegistry plugins, IReadOnlyList<CoreRoute> known, Action<string>? log)
     {
-        var taken = app.DataSources.SelectMany(s => s.Endpoints).OfType<RouteEndpoint>().Select(e => StepsOf(e.RoutePattern.RawText!)).ToList();
+        var taken = app.DataSources.SelectMany(s => s.Endpoints).OfType<RouteEndpoint>().Select(e => e.RoutePattern.RawText).OfType<string>().Select(StepsOf).ToList();
         foreach (var plugin in plugins.All.Where(p => p.Manifest is not null))
             foreach (var route in plugin.Manifest!.Routes)
             {
@@ -50,9 +50,13 @@ internal static class PluginRoutes
                     plugin.Failed is null ? await next(context) : WebServer.Failure(409, "not-in-use", plugin.Trouble!));
             }
         // What a plugin that was refused would have declared is not known: a path nobody has may be one of its own.
-        if (plugins.All.Any(p => p.Manifest is null))
-            app.MapFallback("/api/{**path}", () => WebServer.Failure(404, "not-in-use", "That belongs to a plugin that is not in use."));
+        if (AnyRefused(plugins)) app.MapFallback("/api/{**path}", OfARefusedOne);
     }
+
+    /// <summary>What it declared is not known.</summary>
+    public static bool AnyRefused(PluginRegistry plugins) => plugins.All.Any(p => p.Manifest is null);
+
+    public static IResult OfARefusedOne() => WebServer.Failure(404, "not-in-use", "That belongs to a plugin that is not in use.");
 
     private static string[] StepsOf(string path) => path.Trim('/').Split('/');
 

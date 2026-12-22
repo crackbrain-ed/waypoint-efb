@@ -17,6 +17,8 @@ public sealed partial class SessionWorker
     private void WireSessions()
     {
         if (_plans is not { Sessions: { } sessions } plans) return;
+        // From the settings in memory: no window waits for the file, or finds none while it is being saved.
+        if (plans.OwnPages is { } own) own.PilotsHost = () => plans.Setup.Settings.Airline?.Host;
         _sessionHost = plans.Setup.Settings.Airline?.Host;
         _sessionId = plans.Setup.Settings.Vatsim;
         _sessionPilot = plans.Setup.Settings.SimBrief?.Value;

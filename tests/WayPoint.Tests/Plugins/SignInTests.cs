@@ -317,6 +317,54 @@ public sealed class SignInTests
             select (json, (Func<Uri, Uri, SessionState?>)((a, _) => BookingSteps.Session(BookingPageScript.Parse(json)!, a))));
     }
 
+    /// <summary>A page's answer is read up to a limit; a longer one is neither parsed nor handed to a plugin.</summary>
+    [Fact]
+    public async Task An_answer_over_the_limit_says_nothing_and_one_at_it_is_read()
+    {
+        const int most = 64 * 1024;
+        const string look = """{"do":"look"}""";
+        static string Long(string json, int length) => json + new string(' ', length - json.Length);
+        foreach (var site in new[] { SessionSite.SimBrief, SessionSite.Vamsys, SessionSite.Vatsim })
+        {
+            var page = BuiltInPages().SignIn(site)!;
+            Assert.Equal(SessionState.SignedIn, (await page.Judge(new(1, page.Start, Long(Look(site).ToJsonString(), most)))).State);
+            Assert.Null((await page.Judge(new(1, page.Start, Long(Look(site).ToJsonString(), most + 1)))).State);
+        }
+        var one = new Signs(With("one"));
+        var (_, _, windows) = Made(null, one);
+        Assert.True(one.Pages.Open("https://one.example/start", "look").Is(out var window));
+        // {"said":""} is eleven characters.
+        windows.Says = _ => new { said = new string('x', most - 11) };
+        Assert.True((await window.AskAsync(look, default)).Is(out var whole));
+        Assert.Equal(most, whole!.Length);
+        windows.Says = _ => new { said = new string('x', most - 10) };
+        Assert.Equal("the page's answer is too long", (await window.AskAsync(look, default)).CantTell);
+    }
+
+    /// <summary>As many airframes as are read, each as long as the page's script lets it be, written out with every letter escaped.</summary>
+    [Fact]
+    public async Task The_longest_list_of_airframes_is_read_and_what_is_over_is_cut()
+    {
+        var registry = Support.BuiltIns();
+        List<PageOption> listed = [];
+        var page = new PluginPages(null, () => registry, listed: (_, all) => listed = [.. all]).SignIn(SessionSite.SimBrief)!;
+        async Task<int> Read(int count, string value, string text)
+        {
+            var look = Look(SessionSite.SimBrief);
+            look["airframes"] = new JsonArray([.. Enumerable.Range(0, count).Select(_ => (JsonNode)new JsonObject { ["value"] = value, ["text"] = text })]);
+            var json = look.ToJsonString();
+            Assert.Equal(SessionState.SignedIn, (await page.Judge(new(1, page.Start, json))).State);
+            return json.Length;
+        }
+        // A real one: 100 with a number for a value and a name as long as is shown.
+        Assert.True(await Read(100, "1234567_1234567890123", new string('x', 60)) < 16 * 1024);
+        Assert.Equal(100, listed.Count);
+        await Read(100, new string('7', 41), new string('é', 60));
+        Assert.Equal((100, new string('é', 60)), (listed.Count, listed[0].Text));
+        await Read(150, new string('7', 300), "My own twin");
+        Assert.Equal((100, new string('7', 41)), (listed.Count, listed[0].Value));
+    }
+
     // K8.3: the airframes come from the page of the plugin that lists them.
 
     [Fact]
@@ -384,9 +432,12 @@ public sealed class SignInTests
         Assert.Equal("""{"simbrief":"cantTell","vamsys":"signedOut","vatsim":"signedIn"}""", Json());
         sessions.Forget(SessionSite.Vamsys);
         Assert.Equal("""{"simbrief":"cantTell","vatsim":"signedIn"}""", Json());
-        // A key nobody declared opens nothing.
+        // With no page to open, no window comes and it says so.
+        var told = 0;
+        sessions.Changed = () => told++;
         sessions.SignIn("example");
-        Assert.Equal((3, """{"simbrief":"cantTell","vatsim":"signedIn"}"""), (windows.Windows.Count, Json()));
+        Assert.True(told > 0);
+        Assert.Equal((3, """{"example":"cantTell","simbrief":"cantTell","vatsim":"signedIn"}"""), (windows.Windows.Count, Json()));
     }
 
     // K8.1: what a manifest may declare.

@@ -152,7 +152,12 @@ public sealed class SiteSessions(IPageWindowHost host, TimeProvider clock, Func<
 
     private void Open(string site, bool signing)
     {
-        if (page(site) is not { } to) return;
+        if (page(site) is not { } to)
+        {
+            log?.Invoke($"Session of {site}: there is no page to open");
+            Seen(site, SessionState.CantTell);
+            return;
+        }
         Running running;
         lock (_gate)
         {

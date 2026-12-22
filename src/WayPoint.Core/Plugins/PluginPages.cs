@@ -18,11 +18,14 @@ public sealed class PluginPages(IPageWindowHost? host, Func<PluginRegistry> plug
 {
     private const string Look = """{"do":"look"}""";
 
+    /// <summary>The longest answer of a page that is read, in characters. The longest one the sign-in scripts give is far below it.</summary>
+    public const int LongestAnswer = 64 * 1024;
+
     /// <summary>For a run without windows.</summary>
     public static PluginPages Nothing { get; } = new(null, () => throw new NotSupportedException());
 
     /// <summary>The host the pilot gave, for the one plugin that opens pages there; null while none is saved.</summary>
-    public Func<string?> PilotsHost { get; init; } = () => null;
+    public Func<string?> PilotsHost { get; set; } = () => null;
 
     public IOwnPages For(PluginManifest plugin) => new Own(this, plugin.Id);
 
@@ -35,7 +38,7 @@ public sealed class PluginPages(IPageWindowHost? host, Func<PluginRegistry> plug
             || ScriptOf(plugin, signIn.Script) is not { } script) return null;
         return new(Titled(signIn.Title), place.Start, place.Rules, script, Look, async answer =>
         {
-            if (answer.Json is not { } json) return default;
+            if (answer.Json is not { Length: <= LongestAnswer } json) return default;
             var seen = new SeenPage(answer.Address.AbsoluteUri, place.Start.AbsoluteUri, SignInPages.Is(answer.Address), json);
             if (!(await page.AskAsync((p, _) => Task.FromResult(p.Judge(seen)), CancellationToken.None)).Is(out var look)) return default;
             if (look.Airframes is { Count: > 0 } airframes) listed?.Invoke(site, airframes);
@@ -124,6 +127,7 @@ public sealed class PluginPages(IPageWindowHost? host, Func<PluginRegistry> plug
             {
                 null => No("no page yet"),
                 { Check: true } => No("a security check stands before the page"),
+                { Json.Length: > LongestAnswer } => No("the page's answer is too long"),
                 { Json: { } json } => Answer.Of(json),
                 _ => No("the page said nothing"),
             };

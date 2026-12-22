@@ -41,6 +41,9 @@ public sealed record Services(
         (plugin, service) => service == typeof(ILoopbackReader) ? loopback.For(plugin)
             : service == typeof(IOutsideClient) ? outside.For(plugin) : service == typeof(IOwnPages) ? pages.For(plugin) : pc.For(plugin, service);
 
+    /// <summary>The windows of the plugins. The worker gives them the airline's address of the settings it holds.</summary>
+    public required PluginPages OwnPages { get; init; }
+
     /// <summary>The plugins this wayPoint was built with, the same on every source.</summary>
     public required PluginRegistry Plugins { get; init; }
 
@@ -171,7 +174,7 @@ public sealed record Services(
                 return new(new PageRules([origin]), address => new Uri(origin, address.PathAndQuery));
             }
             // Every window of a plugin shows the invented pages that stand for its site.
-            var standIns = OwnPages(host, () => plugins, settings, airframes, log, plugin => plugin switch
+            var standIns = PagesOf(host, () => plugins, airframes, log, plugin => plugin switch
             {
                 SignInSites.Plan => page.Start(), SignInSites.Airline => bookingPages.Start(), SignInSites.Network => filingPage.Start(), _ => null,
             });
@@ -233,7 +236,7 @@ public sealed record Services(
             {
                 Profiles = new(new FixtureProfileSource(Path.Combine(folder, "simbrief", "airframes.json")), o.DataFolder, TimeProvider.System, log),
                 Airframes = airframes, AirlineAirport = new(o.DataFolder, log), JumpseatPress = new(o.DataFolder, log),
-                Plugins = plugins,
+                Plugins = plugins, OwnPages = standIns,
                 Fr24 = new FixtureFr24Source(Path.Combine(folder, "fr24")), AdsbLol = new FixtureAdsbLolSource(Path.Combine(folder, "adsblol")),
                 Jumpseat = new(host, clock, BookingPages, log, s => sessions.Seen(SignInSites.Airline, s)),
                 AirlineEvents = new WayPoint.Core.Events.AirlineEventsWindow(host, clock, BookingPages, log, sim.Clock.GetUtcNow, s => sessions.Seen(SignInSites.Airline, s)),
@@ -255,7 +258,7 @@ public sealed record Services(
         var real = pages ?? new WebViewPageHost(o.DataFolder, post, shell, localOnly: false, log);
         // Every page opened by wayPoint takes its turn here; only the gated host is handed to the windows.
         var gated = new OutsidePages(real, calls, TimeProvider.System);
-        var own = OwnPages(gated, () => plugins, settings, airframes, log);
+        var own = PagesOf(gated, () => plugins, airframes, log);
         plugins = PluginRegistry.Start(WayPoint.Plugins.BuiltIn.All, log, HostParts(loopback, PluginPc.Local(finder, processes.Runs),
             PluginOutside.Through(PluginOutside.ClientOf(calls), calls.Sites, version), own));
         var detector = new WindowsProgramDetector(plugins, finder, WindowsProgramDetector.Sim);
@@ -283,7 +286,7 @@ public sealed record Services(
         {
             Profiles = new(new HttpProfileSource(calls.Client(), version, log), o.DataFolder, TimeProvider.System, log, calls),
             Airframes = airframes, AirlineAirport = new(o.DataFolder, log), JumpseatPress = new(o.DataFolder, log),
-            Plugins = plugins,
+            Plugins = plugins, OwnPages = own,
             Fr24 = new HttpFr24Source(calls.Client(), version, log: log),
             AdsbLol = new HttpAdsbLolSource(calls.Client(), version, log: log),
             History = network,
@@ -308,12 +311,12 @@ public sealed record Services(
     }
 
     /// <summary>The windows of the plugins, among them those the pilot signs in at.</summary>
-    internal static PluginPages OwnPages(IPageWindowHost host, Func<PluginRegistry> plugins, ISettingsStore settings, SavedAirframesFile airframes, Action<string> log,
+    internal static PluginPages PagesOf(IPageWindowHost host, Func<PluginRegistry> plugins, SavedAirframesFile airframes, Action<string> log,
         Func<string, Uri?>? standIn = null) =>
         new(host, plugins, standIn, (site, listed) =>
         {
             if (site == SignInSites.Plan) airframes.Seen([.. listed.Select(a => new RawAirframe(a.Value, a.Text))]);
-        }, log) { PilotsHost = () => settings.Load()?.Airline?.Host };
+        }, log);
 }
 
 /// <summary>The keys under which the plugins declare their sign-ins, for the windows and rules that are not a plugin's yet.</summary>

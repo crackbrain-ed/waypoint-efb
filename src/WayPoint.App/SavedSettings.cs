@@ -14,7 +14,7 @@ namespace WayPoint.App;
 /// closed. What is wayPoint's own (the logbook backup, the added apps, the start order, the wallpapers, the notifications, the
 /// window) is not on it, so no plugin can have it read or named for writing.
 /// </summary>
-internal sealed class SavedSettings(SetupService setup, Func<IReadOnlyDictionary<string, string>?> sessions) : IPluginFacts
+internal sealed class SavedSettings(SetupService setup, Func<IReadOnlyDictionary<string, string>?> sessions, PluginRegistry plugins) : IPluginFacts
 {
     /// <summary>What a plugin's row can save, by the name it is declared with. The routes check their own value against the declaration of it.</summary>
     public const string SimBrief = "simBrief", SimBriefInBrowser = "simBriefInBrowser", Vatsim = "vatsim", Airline = "airline",
@@ -56,7 +56,7 @@ internal sealed class SavedSettings(SetupService setup, Func<IReadOnlyDictionary
     public string? Session(string site) => sessions()?.GetValueOrDefault(site);
 
     /// <summary>SimBrief is signed in to in the window its plan is made in: it has no press of its own today.</summary>
-    public SettingRoute? SignIn(string site) => site is "vamsys" or "vatsim" ? new("/api/sessions/{site}/sign-in") : null;
+    public SettingRoute? SignIn(string site) => plugins.SignedInByPress(site) is not null ? new("/api/sessions/{site}/sign-in") : null;
 }
 
 /// <summary>Which of its lines wayPoint sends to Windows too; one that is left out stays as it is.</summary>

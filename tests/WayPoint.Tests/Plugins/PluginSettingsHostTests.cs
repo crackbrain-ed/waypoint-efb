@@ -240,7 +240,7 @@ public sealed class PluginSettingsHostTests
             .Select(n => n!.GetValue<string>().Split(':')[0].Split('.', '[')[0]).Distinct().ToList();
         Assert.Contains("backUp", file);
         await using var host = await Host.Start(new QuietSource());
-        var facts = new SavedSettings(host.Setup, () => null);
+        var facts = new SavedSettings(host.Setup, () => null, Support.BuiltIns());
         Assert.All(own.Concat(file.Except(SavedSettings.Names)).Append(""), name => Assert.Null(facts.Saved(name)));
         Assert.All(SavedSettings.Names, name => Assert.NotNull(facts.Saved(name)));
 
@@ -251,6 +251,21 @@ public sealed class PluginSettingsHostTests
         })]);
         Assert.Null(registry.All[0].Failed);
         Assert.Null(PluginCatalogue.Of(registry, facts, _ => true).Plugins[0].Settings);
+    }
+
+    /// <summary>The press of a sign-in is there where its plugin declares one, whichever plugin that is.</summary>
+    [Fact]
+    public async Task The_press_of_a_sign_in_comes_from_the_declaration()
+    {
+        await using var host = await Host.Start(new QuietSource());
+        IReadOnlyList<string> Pressed(Func<PluginSignIn, PluginSignIn> change)
+        {
+            var (registry, _) = TestPlugin.Started(BuiltIn.All.Select(make => make().Manifest).Select(m => new TestPlugin(m.SignIn is { } s ? m with { SignIn = change(s) } : m)));
+            var facts = new SavedSettings(host.Setup, () => null, registry);
+            return [.. new[] { "simbrief", "vamsys", "vatsim", "example" }.Where(s => facts.SignIn(s)?.Route == "/api/sessions/{site}/sign-in")];
+        }
+        Assert.Equal(["vamsys", "vatsim"], Pressed(s => s));
+        Assert.Equal(["simbrief", "vatsim"], Pressed(s => s with { ByPress = s.Site != "vamsys" }));
     }
 
     /// <summary>X31, risk 6: locked it says what the setup says locked; open it holds nothing the setup view does not, and it changes nothing.</summary>
