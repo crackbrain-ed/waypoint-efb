@@ -510,6 +510,7 @@ public sealed partial class SessionWorker : IAsyncDisposable, ISessionCommands
                 work(_session, _source.Clock.GetUtcNow());
                 Reads();
                 RealJobs();
+                BackupJobs();
                 ForgetLook();
                 ReleaseHeld(_session, _source.Clock.GetUtcNow());
                 SeeApps();
@@ -535,6 +536,17 @@ public sealed partial class SessionWorker : IAsyncDisposable, ISessionCommands
         if (RealWorld is not { } jobs) return;
         if (_session.TakeWantedTwin(_source.Clock.GetUtcNow()) is { } ticket) jobs.Look(ticket);
         if (_session.TakeWantedFull() is { } id) jobs.Full(id);
+    }
+
+    /// <summary>The copies of the flight file, set before Start. They are made and put in place off this channel.</summary>
+    public IBackupJobs? Backups { get; set; }
+
+    /// <summary>After each work item: a flight that was completed, and whether a copy may be made now.</summary>
+    private void BackupJobs()
+    {
+        if (Backups is not { } jobs) return;
+        if (_session.TakeCompleted() is { } flight) jobs.Completed(flight);
+        jobs.Turn(_session.NothingRecorded, _session.StoreDamaged, _session.StoreStartedBeside);
     }
 
     /// <summary>After each work item: reads of an earlier state are given up, and wanted ones started.</summary>
@@ -695,7 +707,7 @@ public sealed partial class SessionWorker : IAsyncDisposable, ISessionCommands
         catch (Exception e) { _log?.Invoke($"The aircraft file was not updated: {e.GetType().Name}"); }
     }
 
-    public Task<(CommandResult Result, Snapshot Snapshot)> DoneAsync(string id) => Command((s, now) => s.Done(id, now));
+    public Task<(CommandResult Result, Snapshot Snapshot)> DoneAsync(string id, bool without = false) => Command((s, now) => s.Done(id, now, without));
 
     public Task<(CommandResult Result, Snapshot Snapshot)> CancelAsync(string id) => Command((s, now) => s.Cancel(id, now));
 

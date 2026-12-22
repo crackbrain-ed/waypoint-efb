@@ -74,7 +74,7 @@ public sealed class AirlineSwitchSteps(AirlineCard picked, Uri routes, Uri choic
                 var found = cards.Where(c => c.Id == picked.Id).ToList();
                 if (found is not [var card] || card.Name != picked.Name || card.Prefix != picked.Prefix) return Over(AirlineSwitchAt.NotListed);
                 _picked = card.Pilot;
-                if (_before is not null && _before == card.Pilot) return Over(AirlineSwitchAt.Already);
+                if (_before is not null && string.Equals(_before, card.Pilot, StringComparison.OrdinalIgnoreCase)) return Over(AirlineSwitchAt.Already);
                 (Pressed, _stage, _since, _document) = (true, Stage.Pressed, now, document);
                 return new SwitchNext.Act(BookingPageScript.Pick(card, look.Origin, look.Path), document);
             }
@@ -82,7 +82,7 @@ public sealed class AirlineSwitchSteps(AirlineCard picked, Uri routes, Uri choic
             {
                 // The page that came after the press says whose it is in its header.
                 if (valid && document != _document && look!.Path.StartsWith("/phoenix", StringComparison.Ordinal) && look.Pilot is { } header)
-                    return Over(header == _picked ? AirlineSwitchAt.Done : AirlineSwitchAt.NotConfirmed);
+                    return Over(string.Equals(header, _picked, StringComparison.OrdinalIgnoreCase) ? AirlineSwitchAt.Done : AirlineSwitchAt.NotConfirmed);
                 return now - since >= limits.Trouble ? Over(AirlineSwitchAt.NotConfirmed) : Wait;
             }
         }

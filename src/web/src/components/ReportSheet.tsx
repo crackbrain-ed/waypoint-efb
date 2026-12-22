@@ -156,7 +156,7 @@ export function ReportSheet({ kind, last, draft, onKeep, load, snapshot, lost, o
     }
   };
   const pressCopy = async () => {
-    if (await copy()) showToast({ title: 'Copied', body: '', icon: 'ok' });
+    if (await copy()) showToast({ title: 'Copied', body: '' });
     else setAsked((n) => n + 1);
   };
   const opened = () => {

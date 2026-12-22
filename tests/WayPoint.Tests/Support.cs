@@ -306,6 +306,40 @@ internal static class Pumped
     }
 }
 
+/// <summary>
+/// Runs <see cref="Times"/> times as fast as the PC's clock. For the whole ways in the real browser: the product's own waits
+/// (a page is settled after 3 s, a press is given up after 60 s) are nearly all their time. The invented pages' timers run as
+/// much faster, so every wait keeps its length against every other. The tests' own time limits stay on the PC's clock.
+/// </summary>
+internal sealed class QuickClock : TimeProvider
+{
+    public const int Times = 4;
+    private readonly DateTimeOffset _from = System.GetUtcNow();
+    private readonly long _began = System.GetTimestamp();
+
+    /// <summary>
+    /// Waits that long in the product's time, to show that nothing more happens. The browser and its requests are no faster,
+    /// so it is never under 1.5 s of the PC's clock, or under the whole wait where that is shorter.
+    /// </summary>
+    public static Task Passes(double seconds) => Task.Delay(TimeSpan.FromSeconds(Math.Max(seconds / Times, Math.Min(seconds, 1.5))));
+
+    public override DateTimeOffset GetUtcNow() => _from + System.GetElapsedTime(_began) * Times;
+    public override long GetTimestamp() => _began + (System.GetTimestamp() - _began) * Times;
+    public override long TimestampFrequency => System.TimestampFrequency;
+
+    public override ITimer CreateTimer(TimerCallback callback, object? state, TimeSpan dueTime, TimeSpan period) =>
+        new Quick(System.CreateTimer(callback, state, Real(dueTime), Real(period)));
+
+    private static TimeSpan Real(TimeSpan time) => time == Timeout.InfiniteTimeSpan ? time : time / Times;
+
+    private sealed class Quick(ITimer inner) : ITimer
+    {
+        public bool Change(TimeSpan dueTime, TimeSpan period) => inner.Change(Real(dueTime), Real(period));
+        public void Dispose() => inner.Dispose();
+        public ValueTask DisposeAsync() => inner.DisposeAsync();
+    }
+}
+
 /// <summary>Time moves only when told to; timers fire as it passes them, a periodic one once in each move that passes it.</summary>
 internal sealed class ManualClock : TimeProvider
 {

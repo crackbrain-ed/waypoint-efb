@@ -113,14 +113,14 @@ public sealed class NoDeadEndsTests
     {
         var sent = Looks(Ready, 12, VPilotAnswer.SimNotReady);
         Assert.Single(sent);
-        Assert.Equal("vPilot says the sim isn't ready yet. wayPoint asks again in 30 s. Nothing to press.", _vpilot.Words.Connect);
+        Assert.Equal("vPilot says the sim isn't ready yet. wayPoint keeps asking. Nothing to press.", _vpilot.Words.Connect);
         Assert.Equal(("wayPoint connects vPilot", true, false), (_vpilot.Words.ConnectTitle, _vpilot.Words.ConnectWorks, _vpilot.CanAgain));
         Assert.False(_vpilot.Again());
 
         sent.AddRange(Looks(Ready, 600, VPilotAnswer.SimNotReady));
         Assert.Equal(VPilotHandling.MaxAsks, sent.Count);
         Assert.All(sent.Zip(sent.Skip(1)), p => Assert.InRange(p.Second - p.First, 40, 43));
-        Assert.Equal("vPilot says the sim still isn't ready. wayPoint asked 4 times and stops. Connect in vPilot, or press Try again.", _vpilot.Words.Connect);
+        Assert.Equal("vPilot says the sim still isn't ready. wayPoint has stopped asking. Connect in vPilot, or press Try again.", _vpilot.Words.Connect);
         Assert.Equal((null, false, true), (_vpilot.Words.ConnectTitle, _vpilot.Words.ConnectWorks, _vpilot.CanAgain));
 
         Assert.True(_vpilot.Again());

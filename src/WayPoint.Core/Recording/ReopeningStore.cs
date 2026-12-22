@@ -21,6 +21,9 @@ public sealed class ReopeningStore(Func<IFlightStore> open, Action<string>? log 
     /// <summary>Why the file is not open (a <see cref="StoreException"/> code), or null.</summary>
     public string? Problem { get; private set; }
 
+    /// <summary>See <see cref="FlightStore.StartedBeside"/>.</summary>
+    public string? StartedBeside => (_inner as FlightStore)?.StartedBeside;
+
     /// <summary>Opens the file if it is time to. True only when this call opened it.</summary>
     public bool TryOpen(DateTimeOffset now)
     {
@@ -45,6 +48,12 @@ public sealed class ReopeningStore(Func<IFlightStore> open, Action<string>? log 
         if (Problem is not null) log?.Invoke("The flight file is open again.");
         (_inner, Problem) = (store, null);
         return true;
+    }
+
+    /// <summary>Another file stands in its place now: it is tried again at once, also after one that could not be read.</summary>
+    public void Replaced()
+    {
+        if (_inner is null) (Problem, _lastTry) = ("store-unavailable", null);
     }
 
     private IFlightStore Inner => _inner ?? throw new StoreException(Problem ?? "store-unavailable", "The flight file is not open.");

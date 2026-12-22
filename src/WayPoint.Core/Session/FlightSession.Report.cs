@@ -1,0 +1,125 @@
+using WayPoint.Core.Pegasus;
+using WayPoint.Core.Plans;
+using WayPoint.Core.Recording;
+
+namespace WayPoint.Core.Session;
+
+/// <summary>
+/// The Pegasus report of a finished flight, until it was seen as sent or the pilot finished without it. It outlives Done
+/// and a restart in a small file of its own.
+/// </summary>
+public sealed partial class FlightSession
+{
+    private readonly IReportKeeper? _reports;
+    /// <summary>The flight finished without its report seen as sent, until the next Start or "It's sent".</summary>
+    private (string FlightId, string Callsign)? _unsentReport;
+    /// <summary>The finished flight taken up from the file: for its report and for nothing else.</summary>
+    private ReportKept? _takenForReport;
+    private ReportKept? _reportWritten;
+    /// <summary>The flight file was not open yet, so what the small file names was not looked for: it is not written over.</summary>
+    private bool _reportUnread;
+
+    /// <summary>A flight that ended longer ago than this comes back as Fly's reminder only, not with its question.</summary>
+    private static readonly TimeSpan ReportAskedFor = TimeSpan.FromDays(7);
+
+    /// <summary>The flight held was finished before this run. Nothing of it goes on but its report.</summary>
+    private bool ReportOnly => _takenForReport is { } kept && kept.FlightId == _flight?.Id;
+
+    /// <summary>The report of the finished flight on screen while it is not seen as sent; null otherwise.</summary>
+    private (string FlightId, string Callsign)? OpenReport()
+    {
+        if (_flight is not { Status: FlightStatus.Completed } flight || flight.Id == _doneId) return null;
+        var ask = _rowsUnread ? null : Plan?.StateOf(AskId.CompletePegasus);
+        // Taken up from the file it is open until something says otherwise: its rows may not be readable yet.
+        return ask == "open" || (ask is null && ReportOnly)
+            ? (flight.Id, Plan?.Picked?.Callsign ?? (ReportOnly ? _takenForReport!.Callsign : "")) : null;
+    }
+
+    private ReportView? ReportViewOf(DateTimeOffset now)
+    {
+        if (OpenReport() is null) return null;
+        var handling = Handled();
+        return new(MaySendReport(now), _rowsUnread || Plan is not { Log.Readable: true } || (handling?.ReportMayBeSent ?? ReportOnly), ReportOnly);
+    }
+
+    private bool MaySendReport(DateTimeOffset now) =>
+        Handled() is { } handling && Plan is { } plan && handling.MaySend(Facts(plan, now, false, null, null, null));
+
+    /// <summary>"Send it". After a restart nothing is pressed before this; otherwise what is under way goes on.</summary>
+    public CommandResult SendReport(string id, DateTimeOffset now)
+    {
+        if (_flight?.Id != id) return CommandResult.NoFlight;
+        if (OpenReport() is null) return CommandResult.AskClosed;
+        return Handled() is { } handling && Plan is { } plan && handling.Send(Facts(plan, now, false, null, null, null))
+            ? CommandResult.Ok : CommandResult.ReportYours;
+    }
+
+    /// <summary>"It's sent", on Fly's reminder.</summary>
+    public CommandResult ReportSent(string id)
+    {
+        if (_unsentReport?.FlightId != id) return CommandResult.AskClosed;
+        _unsentReport = null;
+        KeepReport();
+        return CommandResult.Ok;
+    }
+
+    /// <summary>The flight is put away: its open report becomes Fly's reminder.</summary>
+    private void LeaveReport()
+    {
+        if (OpenReport() is { } open) _unsentReport = open;
+    }
+
+    /// <summary>The small file says what is still to be remembered. One that can't be written is tried again on the tick.</summary>
+    private void KeepReport()
+    {
+        if (_reports is null || _reportUnread) return;
+        var kept = OpenReport() is { } open ? new ReportKept(open.FlightId, open.Callsign, false)
+            : _unsentReport is { } left ? new ReportKept(left.FlightId, left.Callsign, true) : null;
+        if (kept != _reportWritten && _reports.Save(kept)) _reportWritten = kept;
+    }
+
+    /// <summary>
+    /// After a start: the newest completed flight comes back when its report was left open, for the report only. When
+    /// another flight is held, or it can't be read or ended too long ago, the reminder on Fly is what is left.
+    /// </summary>
+    private void TakeUpReport(DateTimeOffset now)
+    {
+        _reportUnread = _recorder.Store is ReopeningStore { IsOpen: false };
+        if (_reports is null || _reportUnread) return;
+        if (_reports.Load() is not { } kept) return;
+        _reportWritten = kept;
+        // Held after all, as its end never reached the flight file: its own ask speaks of the report.
+        if (kept.FlightId == _flight?.Id) return;
+        // An aircraft that only stands in the sim is no flight yet.
+        if (kept.Left || _flight is not (null or { Status: FlightStatus.Open, Active: false, Start: null }) || Newest(kept.FlightId) is not { } flight
+            || now - (flight.EndedAt ?? flight.LastSavedAt ?? flight.StartedAt) > ReportAskedFor)
+        {
+            _unsentReport ??= (kept.FlightId, kept.Callsign);
+            return;
+        }
+        var saved = flight.LastSavedAt ?? flight.EndedAt ?? flight.StartedAt;
+        if (_flight is not null)
+        {
+            _recorder.Discard();
+            LetGo();
+        }
+        _takenForReport = kept;
+        _recorder.Begin(flight, saved, stored: true);
+        _flight = flight;
+        _detector = Stages.StageDetector.Restore(flight.State.Detector, _stageRules);
+        RebuildFigures();
+        RestorePlan(flight);
+        JudgeOnStand(saved);
+        if (OpenReport() is not null) return;
+        // Answered, or seen as sent, just before the end.
+        _recorder.Release();
+        LetGo();
+        _takenForReport = null;
+    }
+
+    private StoredFlight? Newest(string id)
+    {
+        try { return _recorder.Store.LoadNewest(_source, 1, completedOnly: true) is [{ } newest] && newest.Id == id ? newest : null; }
+        catch (StoreException) { return null; }
+    }
+}

@@ -169,14 +169,14 @@ const notThere = (press) => ({
   title: "The new plan isn't there yet", line: `SimBrief's latest was made 08:12Z, before you pressed Dispatch. Press ${press} again in a moment.`, stalled: true,
   offers: { requestId: '900000004', from: 'XEXB', to: 'XEXC', madeAt: '2026-01-10T08:12:00Z' },
 });
-const reading = [{ title: 'Reading your plan', line: 'wayPoint asks SimBrief once.' }, { state: 'checking' }];
+const reading = [{ title: 'Reading your plan', line: "wayPoint waits for SimBrief's answer. Nothing to press." }, { state: 'checking' }];
 /** The ask with this id in one of wayPoint's window states, with the words the core sends for it. */
 const asking = (id, ask, filing) => (s) => ({ ...s, flight: {
   ...s.flight, network: filing ? { ...s.flight.network, filing: { ...s.flight.network.filing, ...filing } } : s.flight.network,
   asks: s.flight.asks.map((a) => (a.id === id ? { ...a, ...ask } : a)),
 } });
 const takenAsk = { ...fixture('snapshots/vatsim-connect.json').flight.asks.find((a) => a.id === 'connect'),
-  state: 'current', title: 'WPT101 is already online, flown by someone else', line: 'wayPoint looks again every 15 s.', anyway: true };
+  state: 'current', title: 'WPT101 is already online, flown by someone else', line: 'wayPoint keeps looking and connects when the callsign is free. Or press Connect anyway.', anyway: true };
 const filed = { copy: [['callsign', 'XMP12'], ['aircraft type', 'XTWN'], ['departure', 'XEXA'], ['off block', '1030'], ['level', 'F350'], ['route', 'EXMPL UT12 SMPLE UM34 DEMOS'], ['destination', 'XEXB']]
   .map(([name, value]) => ({ name, value })) };
 const airlineSays = { ...directory, '/api/airline/': fixture('airline/ready.json') };
@@ -202,6 +202,13 @@ const airlineWith = (change) => ({ ...directory, '/api/airline/': { ...fixture('
 const simAt = (icao) => (s) => ({
   ...s, sim: { ...s.sim, state: 'running', flightLoaded: true, mainMenu: false }, offer: { ...s.offer, from: { icao, source: 'sim' } },
 });
+/** Its tab has the name of a place in the rail. */
+const settingsLogbook = async (page) => {
+  await page.until(press('Logbook', 'main'), 'the tab Logbook', 10000);
+  await page.until(`!!document.querySelector('[aria-label="Backup"] .wp-switch')`, 'the backup card');
+};
+const damaged = { state: 'damaged', at: '2026-01-09T21:52:00Z', flights: 41 };
+const backups = (notice = null) => ({ on: true, state: 'idle', last: '2026-01-09T21:52:00Z', kept: 10, upgrade: true, notice });
 const both = (...changes) => (s) => changes.reduce((now, change) => change(now), s);
 const without = (what) => (s) => ({ ...s, setup: { ...s.setup, [what]: 'none' } });
 const pressRow = async (page) => {
@@ -240,6 +247,9 @@ const write = (...texts) => async (page) => {
 const atEnd = async (page) => {
   await page.evaluate("(() => { const down = () => { const s = document.querySelector('.wp-sheet'); s.scrollTop = s.scrollHeight; }; down(); addEventListener('resize', () => setTimeout(down, 100)); })()");
 };
+/** The flight on its stand with its Pegasus report open. */
+const standing = (report, until = '.ol-open--parked') => fed('plan-on-stand.json', until, (s) => ({ ...s, flight: { ...s.flight, report } }),
+  { '/api/flights/': fixture('debriefs/example-vatsim.json') });
 /** The logbook with its newest flight's debrief and the last approaches, which the example logbook has no recording for. */
 const booked = (name) => (page) => {
   const view = fixture(`insights/${name}.json`);
@@ -316,6 +326,10 @@ export const views = [
     await sleep(500);
   })],
   ...['Appearance', 'Window', 'Notifications', 'Phone and tablet'].map((t) => [`settings-${t.split(' ')[0].toLowerCase()}`, then(place('Settings'), tab(t))]),
+  // The backups: how they stand, and the offer when the flights file can't be read, in Settings and as the line on Fly.
+  ['settings-logbook', then(fed('start-recent.json', 'main h1', (s) => s, { '/api/backup': backups() }), place('Settings'), settingsLogbook)],
+  ['settings-logbook-damaged', then(fed('start-recent.json', 'main h1', (s) => ({ ...s, backup: damaged }), { '/api/backup': backups(damaged) }), place('Settings'), settingsLogbook)],
+  ['fly-backup-damaged', fed('start-recent.json', '.wp-app__banner', both(flyAs('simbriefVatsim'), (s) => ({ ...s, backup: damaged })), directory)],
   // A newer wayPoint: the line on Fly and About, for a higher version and for a newer build of the same one.
   ...[['version', out], ['build', { ...out, version: '1.0.6', build: 3, newBuild: true, inApp: false }]].flatMap(([name, update]) => [
     [`fly-update-${name}`, fed('start-recent.json', '.wp-app__banner', both(flyAs('simbriefVatsim'), (s) => ({ ...s, update })), directory)],
@@ -329,7 +343,10 @@ export const views = [
     ...s.flight, disconnectsOnNext: true,
     asks: [{ ...fixture('snapshots/vamsys-complete.json').flight.asks[0], id: 'completePegasus', state: 'waiting' }],
   } }), { '/api/flights/': fixture('debriefs/example-vatsim.json') }), tab('Open the debrief'))],
-  ['fly-flown-on', fed('start-recent.json', '#fly-to', (s) => ({ ...flyAs('simbriefVatsim')(s), unsentReport: 'WPT101', stillConnected: 'WPT101' }), directory)],
+  // Done with its report open asks: wayPoint may press it, and after a restart only the pilot can.
+  ['debrief-report-send', then(standing({ canSend: true, mayBeSent: false, afterRestart: false }), tab('Open the debrief'), tab('Done'))],
+  ['debrief-report-restart', then(standing({ canSend: false, mayBeSent: true, afterRestart: true }, 'main h1'))],
+  ['fly-flown-on', fed('start-recent.json', '#fly-to', (s) => ({ ...flyAs('simbriefVatsim')(s), unsentReport: 'WPT101', unsentReportFlight: 'example', stillConnected: 'WPT101' }), directory)],
   ['dispatch-still-connected', fed('starting-held-filing.json', '.ol-step', asking('submitFiling', { window: 'waiting', open: undefined,
     line: 'You are still connected as WPT101. Disconnect in vPilot: wayPoint files after that.' }))],
   // Another pilot is online with the callsign.

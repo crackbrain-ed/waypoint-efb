@@ -10,6 +10,15 @@ public sealed class AirlineIdentityTests
     internal static readonly AirlineCard[] Two = [new("901", "Example Air", "XEXA", "EXA0000"), new("902", "Sample Air", "XEXB", "EXB0001")];
 
     [Fact]
+    public void The_header_in_upper_case_marks_a_card_in_lower_case_current()
+    {
+        AirlineCard[] lower = [new("901", "Example Air", "XEXA", "exa0000"), new("902", "Sample Air", "XEXB", "exb0001")];
+        var id = AirlineIdentity.Judge(lower, null, "EXB0001", []);
+        Assert.Equal(("Sample Air", "select"), (id.Name, id.From));
+        Assert.Equal([false, true], id.List!.Select(c => c.Current));
+    }
+
+    [Fact]
     public void The_current_card_wins_over_the_operator()
     {
         var id = AirlineIdentity.Judge(Two, null, "EXB0001", [Row("Example Air Cargo")]);

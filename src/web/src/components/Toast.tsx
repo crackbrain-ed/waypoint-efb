@@ -1,13 +1,14 @@
 import { Icon } from './Icon.tsx';
 
-export interface ToastText { title: string; body: string; icon: string }
+/** No icon where the title says it all, as "Copied" does. */
+export interface ToastText { title: string; body: string; icon?: string }
 
 export function Toast({ toast, onDismiss }: { toast: ToastText | null; onDismiss: () => void }) {
   if (!toast) return null;
   return (
     <div className="wp-toast-viewport">
       <div className="wp-toast" data-tone="ok" role="status">
-        <span className="wp-toast__icon"><Icon name={toast.icon} size="md" /></span>
+        {toast.icon && <span className="wp-toast__icon"><Icon name={toast.icon} size="md" /></span>}
         <div className="wp-toast__content">
           <p className="wp-toast__title">{toast.title}</p>
           {toast.body && <p className="wp-toast__body">{toast.body}</p>}

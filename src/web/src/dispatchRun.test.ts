@@ -30,7 +30,7 @@ const filled = (page: Page) => page.all('.wp-button--primary').map((b) => b.text
 const say = (page: Page) => page.text('.ol-step__now');
 const ways = (page: Page) => page.all('#ask-ways button').map((b) => b.textContent);
 const apps = (page: Page) => page.all('.ol-tools li').map((r) => `${r.querySelector('span')!.textContent}|${r.querySelector('b')!.textContent}`);
-const marks = (page: Page) => page.all('.ol-tools li').map((r) => r.querySelector('use')!.getAttribute('href')!.slice(3));
+const marks = (page: Page) => page.all('.ol-tools li').map((r) => r.querySelector('use')?.getAttribute('href')!.slice(3));
 
 test('the ticket is the page: no ask bar, no cards, no second line in the header, and one filled button at most', () => {
   for (const name of ['starting-held-booking', 'starting-held-filing', 'starting-held-skipped', 'starting-waits-sim', 'starting-sim-not-ready', 'starting-sim-closed',
@@ -104,10 +104,10 @@ test('where wayPoint does not go on after its limit, filing by hand is the fille
 
 test('the Connect step says who has the callsign, and before the countdown when that can\'t be told', () => {
   const page = render(asking(during('vatsim-connect', 'filing'), 'connect', {
-    state: 'current', title: 'XAMPLE1 is already online, flown by someone else', line: 'wayPoint looks again every 15 s.', anyway: true,
+    state: 'current', title: 'XAMPLE1 is already online, flown by someone else', line: 'wayPoint keeps looking and connects when the callsign is free. Or press Connect anyway.', anyway: true,
   }));
   assert.deepEqual(openRow(page), ['Connect']);
-  assert.deepEqual([page.text('.ol-step__title'), say(page)], ['XAMPLE1 is already online, flown by someone else', 'wayPoint looks again every 15 s.']);
+  assert.deepEqual([page.text('.ol-step__title'), say(page)], ['XAMPLE1 is already online, flown by someone else', 'wayPoint keeps looking and connects when the callsign is free. Or press Connect anyway.']);
   assert.deepEqual(filled(page), ['Connect anyway']);
   page.unmount();
   const counting = render(asking(during('vatsim-connect', 'filing'), 'connect', {
@@ -207,14 +207,14 @@ test('a step that was skipped holds the apps until one press says to start them 
   page.unmount();
 });
 
-test('the apps are inside Start, in order, each with its mark and what it waits for', async () => {
+test('the apps are inside Start, in order, each with its word, and its mark unless it runs', async () => {
   let page = render(load('starting-waits-sim'));
   assert.equal(say(page), 'Waiting for MSFS, then REX Atmos Core.');
   assert.deepEqual(apps(page).slice(0, 5), ['Running|Active Sky', 'Running|Volanta', 'Loading, not ready yet|MSFS 2024', 'Waiting for MSFS|REX Atmos Core', 'Waiting for MSFS|BeyondATC']);
-  assert.deepEqual(marks(page).slice(0, 5), ['ok', 'ok', 'loader', 'hourglass', 'hourglass']);
+  assert.deepEqual(marks(page).slice(0, 5), [undefined, undefined, 'loader', 'hourglass', 'hourglass']);
   page.unmount();
   for (const [name, line, sim] of [
-    ['starting-sim-not-ready', 'Still to start: REX Atmos Core and BeyondATC. MSFS was not ready after 15 minutes.', 'Loading, not ready yet'],
+    ['starting-sim-not-ready', 'Still to start: REX Atmos Core and BeyondATC. MSFS was not ready in time.', 'Loading, not ready yet'],
     ['starting-sim-closed', 'Still to start: MSFS 2024, REX Atmos Core and BeyondATC. MSFS closed.', 'Closed'],
   ] as const) {
     page = render(load(name));
@@ -230,16 +230,16 @@ test('the apps are inside Start, in order, each with its mark and what it waits 
   }
 });
 
-test('every state of an app has one mark on the left and one word on the right', () => {
+test('every state of an app has one word on the right, and one mark on the left unless it runs', () => {
   const s = load('starting-waits-sim');
   const run = s.flight!.starting!;
   const row = (t: Partial<StartingTool>, more: Partial<typeof run> = {}) => rowSays({ ...run, sim: null, live: true,
     tools: [{ id: 'activeSky', state: 'running', why: null }, { id: 'msfs2024', state: 'running', why: null }, { id: 'vpilot', state: 'waiting', why: null, ...t }], ...more }, 2);
   const said = (r: RowSays) => [r.icon, r.words];
-  assert.deepEqual(said(row({ state: 'running' })), ['ok', 'Running']);
-  assert.deepEqual(said(row({ state: 'wasRunning' })), ['ok', 'Already running']);
+  assert.deepEqual(said(row({ state: 'running' })), [null, 'Running']);
+  assert.deepEqual(said(row({ state: 'wasRunning' })), [null, 'Already running']);
   // With start options it may have ended since.
-  assert.deepEqual(said(row({ state: 'running', hasOptions: true })), ['ok', 'Started']);
+  assert.deepEqual(said(row({ state: 'running', hasOptions: true })), [null, 'Started']);
   assert.deepEqual(said(row({ state: 'starting' })), ['loader', 'Starting']);
   assert.deepEqual(said(row({ state: 'withSim' })), ['hourglass', 'Starts with the sim']);
   assert.deepEqual(said(row({ state: 'cantTell' })), ['unknown', 'Not known']);
@@ -257,7 +257,7 @@ test('every state of an app has one mark on the left and one word on the right',
   assert.deepEqual(said(rowSays(first, 0)), ['hourglass', 'Waiting']);
 });
 
-test('GSX and Any2GSX have their mark too', () => {
+test('GSX and Any2GSX have their mark too, and none while they run', () => {
   const s = load('starting-one-failed');
   s.flight!.asks = [];
   const beside = (state: 'withSim' | 'running' | 'notRunning' | 'cantTell') => {
@@ -268,7 +268,7 @@ test('GSX and Any2GSX have their mark too', () => {
     return said;
   };
   assert.deepEqual(beside('withSim'), ['hourglass', 'Starts with the sim|GSX, Any2GSX']);
-  assert.deepEqual(beside('running'), ['ok', 'Running|GSX, Any2GSX']);
+  assert.deepEqual(beside('running'), [undefined, 'Running|GSX, Any2GSX']);
   assert.deepEqual(beside('notRunning'), ['stopped', 'Not running|GSX, Any2GSX']);
   assert.deepEqual(beside('cantTell'), ['unknown', 'Not known|GSX, Any2GSX']);
 });

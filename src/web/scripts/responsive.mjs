@@ -1,6 +1,7 @@
 // The responsive check: every screen and sheet of the page at seven widths, in headless Edge, against the fake core.
 // It fails on a page or a card that scrolls sideways, anything drawn past the window's edge, controls drawn over each
-// other, text that wraps one word per line, and, on a phone, a control lower than 44 px.
+// other, text that wraps one word per line, and, on a phone, a control lower than 44 px. It also fails on a check mark
+// with a word beside it that says the same, as "Done" or "Saved" (1.0.11, N2.4 and N2b.2: one status, said once).
 //
 //   npm run test:responsive                       starts the built program on the example flight and checks everything
 //   npm run test:responsive -- --url http://127.0.0.1:9642   checks a program that already runs (first run done)
@@ -12,6 +13,7 @@ import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { sleep, startEdge } from './edge.mjs';
 import { measure } from './measure.mjs';
+import { doneTwice } from '../src/testing/oneStatus.ts';
 import { chosen, startProgram } from './views.mjs';
 
 const args = process.argv.slice(2);
@@ -66,7 +68,7 @@ try {
         await page.evaluate(`document.querySelector('${inSight[part]}').scrollIntoView({ block: '${part === 'start-order' ? 'start' : 'center'}' })`);
         await page.until(settled, `the page at ${w}`);
       }
-      const problems = [...await page.evaluate(`(${measure})(${phone})`), ...w <= 900 && name.startsWith('fly') ? await page.evaluate(dispatchSeen) : []];
+      const problems = [...await page.evaluate(`(${measure})(${phone})`), ...await page.evaluate(`(${doneTwice})()`), ...w <= 900 && name.startsWith('fly') ? await page.evaluate(dispatchSeen) : []];
       if (shots) writeFileSync(join(shots, `${name}-${w}x${sizes[w] ?? 900}.png`), await page.shot());
       if (problems.length) {
         failed++;

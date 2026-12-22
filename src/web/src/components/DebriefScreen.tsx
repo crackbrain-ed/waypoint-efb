@@ -2,6 +2,7 @@ import { Fragment, useEffect, useRef, useState } from 'react';
 import { debriefText, type DebriefText } from '../debrief.ts';
 import { MUTE_LABELS } from '../insights.ts';
 import { firstFlight, noteText, scorePanel, touchdownSay } from '../score.ts';
+import type { CoreError, PlanPost } from '../answer.ts';
 import type { Brief, Debrief, MuteTopic, Snapshot } from '../state.ts';
 import { PopupsContext, usePopups } from '../usePopups.ts';
 import { usePageBanners } from '../useClosing.ts';
@@ -216,9 +217,9 @@ function Panels({ debrief, text, probe, onProbe, onMute, onCompare, comparing }:
   );
 }
 
-export function DebriefScreen({ id, snapshot, lost, load, done, onClose, flyOn, onNext, book = false, mute, compare }: {
+export function DebriefScreen({ id, snapshot, lost, load, done, plan, onClose, flyOn, onNext, book = false, mute, compare }: {
   id: string; snapshot: Snapshot; lost: boolean; load: (flightId: string) => Promise<Debrief>;
-  done: (flightId: string) => Promise<void>; onClose: () => void;
+  done: (flightId: string, without?: boolean) => Promise<void>; plan: (flightId: string, what: PlanPost) => Promise<void>; onClose: () => void;
   /** "Fly on from here", and what follows once it is answered. */
   flyOn?: (flightId: string, disconnect: boolean) => Promise<void>; onNext?: () => void;
   /** Opened from the Logbook: the rail stays there. */
@@ -289,15 +290,41 @@ export function DebriefScreen({ id, snapshot, lost, load, done, onClose, flyOn, 
   const leaves = next?.disconnectsOnNext ? debrief?.plan?.callsign ?? null : null;
   // The second press of either button would be refused after one that worked.
   const leaving = useRef(false);
-  const finish = async (on: boolean) => {
+  // Done with the report not seen as sent asks first; after a restart the question is there at once. "Send it" puts it
+  // away for as long as wayPoint can send the report.
+  const report = flight?.report;
+  const [asked, setAsked] = useState(false);
+  const [sent, setSent] = useState(false);
+  const sending = !!report?.canSend && sent;
+  const asking = !!report && !sending && (asked || report.afterRestart);
+  const question = useRef<HTMLSpanElement>(null);
+  useEffect(() => { if (asking && asked) question.current?.focus(); }, [asking, asked]);
+  const ask = () => { setSent(false); setAsked(true); };
+  const inPegasus = async (what: PlanPost) => {
+    if (leaving.current) return;
+    leaving.current = true;
+    setRefusal(null);
+    try {
+      await plan(id, what);
+      if (what.type === 'reportSend') setSent(true);
+    } catch (e) {
+      setRefusal((e as Error).message);
+    } finally {
+      leaving.current = false;
+    }
+  };
+  const finish = async (on: boolean, without = false) => {
+    if (!on && report && !without) { ask(); return; }
     if (leaving.current) return;
     leaving.current = true;
     setRefusal(null);
     try {
       if (on) await flyOn!(id, leaves !== null);
-      else if (flight) await done(id);
+      else if (flight) await done(id, without);
     } catch (e) {
-      setRefusal((e as Error).message);
+      // The report came to be asked for just now: the state that follows shows the question.
+      if ((e as CoreError).code === 'report-open') ask();
+      else setRefusal((e as Error).message);
       return;
     } finally {
       leaving.current = false;
@@ -328,19 +355,29 @@ export function DebriefScreen({ id, snapshot, lost, load, done, onClose, flyOn, 
         </header>
         <BarFrame>
           <p className="wp-action-bar__next">
-            {debrief && (
+            {(debrief || asking) && (
               <>
-                <span className="wp-action-bar__icon"><Icon name={unsent ? 'needs-you' : 'ok'} /></span>
-                <span className="wp-action-bar__text">
-                  {unsent ? 'The report was not seen as sent. Send it in Pegasus first.' : 'The flight is saved.'}
-                  {leaves && ` Fly on from here also disconnects ${leaves} from VATSIM.`}
+                {(asking || (unsent && !sending)) && <span className="wp-action-bar__icon"><Icon name="needs-you" /></span>}
+                <span className="wp-action-bar__text" ref={question} tabIndex={-1}>
+                  {asking ? report.mayBeSent ? 'Your report may already be sent. Look in Pegasus before you press anything.'
+                    : `The Pegasus report${debrief?.plan?.callsign ? ` for ${debrief.plan.callsign}` : ''} is not sent yet.`
+                    : sending ? 'wayPoint is sending the report in Pegasus. Press Done once it is sent.'
+                    : unsent ? 'The report was not seen as sent. Send it in Pegasus first.' : 'The flight is saved.'}
+                  {leaves && !asking && ` Fly on from here also disconnects ${leaves} from VATSIM.`}
                 </span>
               </>
             )}
           </p>
           <div className="wp-action-bar__actions">
-            {next && <button type="button" className="wp-button wp-button--ghost wp-button--lg" onClick={() => void finish(true)}>Fly on from here</button>}
-            <button type="button" className="wp-button wp-button--primary wp-button--lg" onClick={() => void finish(false)}>Done</button>
+            {asking && (
+              <>
+                <button type="button" className="wp-button wp-button--ghost wp-button--lg" onClick={() => void finish(false, true)}>Finish without it</button>
+                <button type="button" className="wp-button wp-button--primary wp-button--lg"
+                  onClick={() => void inPegasus({ type: report.canSend ? 'reportSend' : 'pegasusOpen' })}>{report.canSend ? 'Send it' : 'Open Pegasus'}</button>
+              </>
+            )}
+            {!asking && next && <button type="button" className="wp-button wp-button--ghost wp-button--lg" onClick={() => void finish(true)}>Fly on from here</button>}
+            {!asking && <button type="button" className="wp-button wp-button--primary wp-button--lg" onClick={() => void finish(false)}>Done</button>}
           </div>
         </BarFrame>
         <Banner banners={lines} />

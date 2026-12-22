@@ -53,8 +53,8 @@ function ServiceLine({ s, at }: { s: Service; at: number }) {
               : s.state === 'running' && <svg x="112" y={y + 6} width="76" height="6"><rect className="ol-g-fill ol-a-run" width="24" height="6" rx="3" /></svg>}
           </>
         )}
-      {s.state === 'done' && <Sign name="check" x={266} y={y + 1} size={14} />}
-      <T x={s.state === 'done' ? 262 : 280} y={y + 13} strong={busy || s.state === 'done'} end>{s.word}</T>
+      {/* The check is the word: a done service shows no 'Done' beside it. The picture's label still says it. */}
+      {s.state === 'done' ? <Sign name="check" x={266} y={y + 1} size={14} /> : <T x={280} y={y + 13} strong={busy} end>{s.word}</T>}
     </g>
   );
 }

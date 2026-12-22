@@ -6,7 +6,7 @@ import { screenStage, type AlsoRow, type Measure, type ScreenStage, type Text, t
 import { FUEL_UNPROVEN } from './plan.ts';
 import type { AirportNetwork, AirportWeather, LoadItem, RoutePlace, Snapshot, StageId, Value } from './state.ts';
 import {
-  altitudeText, degreesText, durationText, formatAge, formatNumber, formatTime, hasPlan, reasonText, staleFor, verticalSpeedText, waitingForFlight,
+  altitudeText, degreesText, durationText, formatAge, formatNumber, formatTime, hasPlan, reasonText, staleWords, verticalSpeedText, waitingForFlight,
 } from './viewModel.ts';
 import { approachWords, noseWords, roughly, sourceWords, temperatureWords } from './weatherWords.ts';
 
@@ -131,7 +131,7 @@ export function openLeg(s: Snapshot, lost: boolean): OpenLeg {
   const silent = s.sim.state === 'noData' && !waitingForFlight(s);
   const stale = lost || !!interrupted || s.sim.state === 'paused' || silent;
   const since = Date.parse(interrupted?.at ?? s.sim.since);
-  const staleFlag = lost ? 'Stale' : `Stale, ${staleFor((Date.parse(s.now) - since) / 1000)}`;
+  const staleFlag = lost ? 'Stale' : staleWords('Stale', (Date.parse(s.now) - since) / 1000);
   // Running figures stop at the last sample.
   const until = Date.parse((s.sim.state === 'paused' ? s.sim.since : s.sim.lastSampleAt) ?? s.now);
   const old = stale ? { state: 'stale' as const } : {};
@@ -163,16 +163,16 @@ export function openLeg(s: Snapshot, lost: boolean): OpenLeg {
   const high = pressure !== null && pressure >= 18000;
   const nowFt = high ? pressure : num('altitude') ?? pressure;
   const altitude = (more: Partial<Vital> = {}) => live('altitude', 'Altitude', 'altitude', asText(altitudeText(pressure, num('altitude'))), high ? 'pressureAltitude' : 'altitude',
-    high ? 'Pressure altitude, shown as a flight level.' : 'Altitude as the sim reads it, once a second.', more);
+    high ? 'Pressure altitude, shown as a flight level.' : 'Altitude as the sim reads it.', more);
   const vs = num('verticalSpeed');
   const moving = vs === null ? null : verticalSpeedText(vs);
   const isLevel = moving?.word === 'Level';
   const rate = (name: string, line?: string) => live('verticalSpeed', moving && !isLevel ? moving.word : name, 'vertical-speed',
     !moving ? null : isLevel ? [{ text: 'Level' }] : [{ text: moving.text, unit: moving.unit }], 'verticalSpeed',
-    'Vertical speed as the sim reads it, once a second.', { ...(isLevel && { words: true as const }), plan: line });
+    'Vertical speed as the sim reads it.', { ...(isLevel && { words: true as const }), plan: line });
   const gs = num('groundSpeed');
   const groundSpeed = () => live('groundSpeed', 'Ground speed', 'speed', gs === null ? null : [{ text: formatNumber(gs), unit: 'kt' }],
-    'groundSpeed', 'Read from the sim once a second.');
+    'groundSpeed', 'Read from the sim.');
   const [simFrom, simKt] = [num('windFrom'), num('windSpeed')];
   const simWind: Text[] | null = simFrom === null || simKt === null ? null : [{ text: degreesText(simFrom), unit: `${formatNumber(simKt)} kt` }];
   const track = figures?.trackDeg ?? null;
@@ -471,5 +471,5 @@ export function atcBox(s: Snapshot): AtcBox | null {
   for (const o of airport?.online ?? []) add(o.name, departing ? null : 'at arrival', o.frequency);
   const empty = rows.length ? null : airport?.online === null ? unread : atc?.state === 'cantTell' ? `Next ATC: not known. ${atc.why ?? ''}`.trim()
     : airport?.icao ? `Nobody is online at ${airport.icao}.` : 'No ATC seen online ahead.';
-  return { rows: rows.slice(0, 6), empty, foot: read && `VATSIM read ${read}, every 15 s` };
+  return { rows: rows.slice(0, 6), empty, foot: read && `VATSIM read ${read}` };
 }

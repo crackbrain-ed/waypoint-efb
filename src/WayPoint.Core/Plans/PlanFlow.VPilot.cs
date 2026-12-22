@@ -52,7 +52,14 @@ public sealed partial class PlanFlow
     private AskView VPilotAsk(AskId id, AskView view)
     {
         if (id == AskId.Connect && view.ClosedAt is null && Taken is { } callsign && VPilot?.Counting is null)
-            return view with { Title = NetworkFlow.TakenWords(callsign), Line = "wayPoint looks again every 15 s.", Anyway = VPilot?.Held == true };
+        {
+            var held = VPilot?.Held == true;
+            return view with
+            {
+                Title = NetworkFlow.TakenWords(callsign), Anyway = held,
+                Line = held ? "wayPoint keeps looking and connects when the callsign is free. Or press Connect anyway." : "wayPoint keeps looking. Nothing to press.",
+            };
+        }
         if (VPilot is not { } shown || id is not (AskId.Connect or AskId.Disconnect)) return view;
         var connect = id == AskId.Connect;
         if (view.ClosedAt is not null) return view;

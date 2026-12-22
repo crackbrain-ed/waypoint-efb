@@ -3,7 +3,6 @@ ATIS
 Airplanes
 Airspeed
 Any2GSX
-Asking
 Bearer
 Bringing
 Bypassed
@@ -40,9 +39,7 @@ Leaving
 Load
 Lock
 Logged
-Looking
 MSFS
-Making
 Map
 Microsoft
 Minimise
@@ -136,6 +133,7 @@ answering
 answers
 any
 anything
+anyway
 app
 applies
 approach
@@ -153,6 +151,7 @@ arrives
 as
 ask
 asked
+asking
 asks
 at
 atc
@@ -160,6 +159,7 @@ atis
 attached
 attitude
 attribution
+auto
 autofill
 autopilot
 available
@@ -167,11 +167,14 @@ average
 awake
 away
 back
+backup
+backups
 bank
 bar
 base
 basis
 be
+becoming
 before
 being
 belongs
@@ -192,6 +195,7 @@ booking
 bookings
 books
 bool
+bound
 box
 brake
 briefing
@@ -220,6 +224,7 @@ ceiling
 celsius
 centreline
 challenge
+chance
 change
 changed
 changes
@@ -267,6 +272,7 @@ coords
 copied
 copies
 copy
+cor
 core
 correct
 corrected
@@ -281,6 +287,7 @@ crosswind
 cruise
 current
 daily
+damaged
 data
 date
 day
@@ -309,6 +316,7 @@ digits
 disabled
 disconnect
 disconnected
+disk
 dispatch
 distance
 does
@@ -351,6 +359,7 @@ facility
 fact
 failed
 fake
+falling
 false
 fcsts
 feed
@@ -446,6 +455,7 @@ here
 hex
 hidden
 history
+hold
 holds
 host
 hour
@@ -552,6 +562,7 @@ long
 longer
 longitude
 look
+looking
 looks
 lost
 mach
@@ -559,6 +570,7 @@ made
 main
 make
 makes
+making
 matches
 may
 me
@@ -594,6 +606,7 @@ named
 names
 navigraph
 navlog
+ndv
 near
 need
 needs
@@ -745,10 +758,13 @@ rejected
 reload
 remarks
 remembered
+reminder
 remove
 removed
+rename
 renamed
 reopen
+replacing
 replay
 report
 report's
@@ -763,6 +779,7 @@ return
 returned
 right
 rights
+rising
 robot
 route
 routes
@@ -777,6 +794,7 @@ running
 runs
 runway
 runways
+rwy
 same
 samples
 sat
@@ -820,6 +838,8 @@ showed
 shower
 shown
 shows
+side
+sides
 sight
 sign
 signed
@@ -845,32 +865,36 @@ something
 source
 source's
 sources
+space
 speed
 ss
 stable
 stage
 stalled
 stand
+stands
 start
 started
 starting
 starts
 state
+station
 stats
 status
 stay
 stayed
 stays
+steady
 step
 steps
 still
 stop
 stopped
-stops
 stored
 storm
 storms
 streak
+stuck
 submits
 such
 summary
@@ -891,6 +915,8 @@ tap
 taxi
 tell
 temperature
+tempo
+tendency
 text
 than
 that
@@ -967,6 +993,7 @@ unread
 unreadable
 unticked
 until
+untyped
 unused
 up
 update
@@ -1026,8 +1053,8 @@ window
 window's
 windows
 with
-within
 without
+word
 words
 work
 worked

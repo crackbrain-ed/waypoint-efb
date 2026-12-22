@@ -404,8 +404,7 @@
     toast.setAttribute("data-tone", "ok");
     toast.setAttribute("role", "status");
     toast.setAttribute("data-wp-copied", "");
-    toast.innerHTML = '<span class="wp-toast__icon"><svg class="wp-icon" aria-hidden="true"><use href="#i-ok"/></svg></span>' +
-      '<div class="wp-toast__content"><p class="wp-toast__title">Copied</p><p class="wp-toast__body"></p></div>' +
+    toast.innerHTML = '<div class="wp-toast__content"><p class="wp-toast__title">Copied</p><p class="wp-toast__body"></p></div>' +
       '<button type="button" class="wp-button wp-button--icon wp-button--ghost wp-button--sm wp-toast__close" data-closes="" aria-label="Dismiss"><svg class="wp-icon" aria-hidden="true"><use href="#i-x"/></svg></button>';
     toast.querySelector(".wp-toast__body").textContent = text;
     vp.appendChild(toast);

@@ -447,11 +447,11 @@ public sealed class PlanRaceTests : IDisposable
     }
 
     private Wired Wire(ISimSource? sim = null, IPlanHandOver? handOver = null, IUrlOpener? opener = null,
-        WayPoint.Core.Booking.IBookingHandOver? booking = null, TimeSpan bookedWait = default, TimeProvider? clock = null)
+        WayPoint.Core.Booking.IBookingHandOver? booking = null, TimeSpan bookedWait = default, TimeProvider? clock = null, bool simBriefWindow = true)
     {
         var source = new Gated();
         var reader = new PlanReader(source);
-        var held = Plans.Setup with { MakePlan = handOver is not null };
+        var held = Plans.Setup with { MakePlan = handOver is not null, SimBriefInBrowser = !simBriefWindow };
         if (booking is not null) held = held with { Airline = AirlineSite.Parse("airline.example"), BookForMe = true };
         var settings = new Memory { Held = held };
         var setup = new SetupService(settings, reader, new FixedProgramDetector());
@@ -488,11 +488,15 @@ public sealed class PlanRaceTests : IDisposable
     [Fact]
     public async Task A_press_that_meets_a_setup_read_is_read_after_it()
     {
-        await using var w = Wire();
+        // The pilot chose their own browser for SimBrief, so the ask speaks of the read and not of wayPoint's window.
+        await using var w = Wire(simBriefWindow: false);
         var (_, started) = await w.Worker.StartFlightAsync(Offline);
         var saving = w.Setup.SimBriefAsync("example-pilot", w.Setup.View().Version, ReadReason.ConnectionsSave, default);
         var (result, answer) = await w.Worker.PlanReadAsync(started.Flight!.Id, ReadReason.MadeThePlan);
         Assert.Equal((CommandResult.Ok, "checking"), (result, answer.Flight!.PlanRead!.State));
+        // The wait names what it waits for and who acts next (1.0.11, N3.4).
+        var ask = answer.Flight.Asks.Single(x => x.Id == "makePlan");
+        Assert.Equal(("Reading your plan", "wayPoint waits for SimBrief's answer. Nothing to press."), (ask.Title, ask.Line));
         w.Source.Asked[0].Answer.SetResult(new SimBriefRead.NoAnswer("x"));
         await saving;
         await Until(() => w.Source.Count == 2);

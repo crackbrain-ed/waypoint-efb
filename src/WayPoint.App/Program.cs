@@ -101,7 +101,7 @@ internal static class Program
             var setup = new SetupService(services.Settings, reader, services.Detector)
                 { Wallpapers = new WallpaperStore(options.DataFolder, log.Write) };
             var session = new FlightSession(new FlightRecorder(store, log.Write), new StageRules(), new SessionRules(), source.Kind,
-                () => setup.Settings, log.Write) { Directory = airports, PassSelcal = options.PassSelcal };
+                () => setup.Settings, log.Write, new WayPoint.Core.Pegasus.ReportKeeperFile(options.DataFolder, log.Write), source.Clock) { Directory = airports, PassSelcal = options.PassSelcal };
 
             var apps = new AppsService(services.Apps, setup, services.Detector, log.Write);
             var hub = new SnapshotHub { CrashedLastTime = lastRun.Crashed };
@@ -130,6 +130,11 @@ internal static class Program
                 fr24Keys, TimeProvider.System, log.Write);
             setup.RealWorld = realWorld.View;
             worker.RealWorld = realWorld;
+            // Explorer opens on the PC's own data only: an example run or a test names no folder of its own.
+            Action<string> openFolder = options.Sim == SimSourceKind.Real && !UnseenWindows.On
+                ? BackupService.OpenInExplorer : _ => log.Write("Would open the folder of the backups.");
+            var backups = new BackupService(new StoreBackup(options.Database, TimeProvider.System, log: log.Write), worker, hub, setup, openFolder, log.Write);
+            worker.Backups = backups;
             // After the worker: its constructor publishes the first snapshot, which the ask count reads.
             var pin = new PinLock(new FilePinStore(options.DataFolder, new DpapiProtector(), log.Write), TimeProvider.System,
                 () => OpenAsks.Count(hub.Latest), new FileDeviceStore(options.DataFolder, new DpapiProtector(), log.Write),
@@ -156,7 +161,7 @@ internal static class Program
                 () => AppRestart.Restart(args, post, log.Write), log.Write);
             parts = new WebServer.WebParts(worker, hub, TimeSpan.FromMilliseconds(250),
                 Path.Combine(AppContext.BaseDirectory, "wwwroot"), pin, setup, apps, history, phone, realWorld)
-                { Events = events, Airports = airports, Reset = resetting, Updates = (updater, () => post(TrayIcon.End)),
+                { Events = events, Airports = airports, Reset = resetting, Backups = backups, Updates = (updater, () => post(TrayIcon.End)),
                     Report = new(VelopackUpdates.ThisBuild().Number.ToString(3), installer.Installed, lastRun, () => log.Tail()) };
             var web = WebServer.Build(options, parts);
             try { web.StartAsync().GetAwaiter().GetResult(); }
@@ -221,6 +226,7 @@ internal static class Program
             updater.DisposeAsync().AsTask().GetAwaiter().GetResult();
             history.DisposeAsync().AsTask().GetAwaiter().GetResult();
             realWorld.DisposeAsync().AsTask().GetAwaiter().GetResult();
+            backups.DisposeAsync().AsTask().GetAwaiter().GetResult();
             worker.DisposeAsync().AsTask().GetAwaiter().GetResult();
             services.FakePage?.DisposeAsync().AsTask().GetAwaiter().GetResult();
             services.FakeBooking?.DisposeAsync().AsTask().GetAwaiter().GetResult();

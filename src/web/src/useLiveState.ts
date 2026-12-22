@@ -25,7 +25,7 @@ export function useLiveState() {
   const keepOpen = useCallback(async (round: number) => take(await postKeepOpen(round)), [take]);
   const leave = useCallback(async (flightId: string, round: number) => take(await postLeave(flightId, round)), [take]);
   const stopVPilot = useCallback(async (flightId: string, round: number) => take(await postStopVPilot(flightId, round)), [take]);
-  const done = useCallback(async (flightId: string) => take(await postDone(flightId)), [take]);
+  const done = useCallback(async (flightId: string, without?: boolean) => take(await postDone(flightId, without)), [take]);
   const flyOn = useCallback(async (flightId: string, disconnect: boolean) => take(await postNext(flightId, disconnect)), [take]);
   const cancel = useCallback(async (flightId: string) => take(await postCancel(flightId)), [take]);
   const answerApp = useCallback(async (key: string, begin: boolean) => take(await postAppNotice(key, begin)), [take]);

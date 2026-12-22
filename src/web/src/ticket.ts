@@ -159,7 +159,7 @@ export function ticketView(s: Snapshot, queue: AskQueueView, front: string | nul
             ...(callsign ? [tile('callsign', 'Callsign', 'id-card', [{ text: callsign }], fromPlan('The callsign the plan is filed with.'))] : []),
             ...(cruise === null ? [] : [tile('cruiseLevel', 'Level', 'altitude', asText(altitudeText(cruise, cruise)), fromPlan("The plan's first cruise level."))]),
             ...(fixes.length ? [tile('route', 'Route', 'route', [{ text: fixes.length > 1 ? `${fixes[0].ident} … ${fixes.at(-1)!.ident}` : fixes[0].ident }], fromPlan("The first and the last waypoint of the plan's route."), { words: true, plan: `${fixes.length} ${fixes.length === 1 ? 'waypoint' : 'waypoints'}, plan` })] : []),
-            ...(filing?.same || differs.length ? [tile('check', 'Plan check', filing!.same ? 'check' : 'mismatch', [{ text: filing!.same ? 'The same' : 'Differs' }], { source: 'VATSIM data', stale: false, method: 'The filed flight plan against the plan.' }, {
+            ...(filing?.same || differs.length ? [tile('check', 'Plan check', filing!.same ? 'clipboard' : 'mismatch', [{ text: filing!.same ? 'The same' : 'Differs' }], { source: 'VATSIM data', stale: false, method: 'The filed flight plan against the plan.' }, {
               words: true, plan: differs[0] ? `Filed ${differs[0].filed}, plan ${differs[0].planned}` : undefined,
             })] : []),
           ], next: 'Your apps start.',

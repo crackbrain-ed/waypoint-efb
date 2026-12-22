@@ -80,10 +80,10 @@ public sealed class BookingPilotAndPressTests
         var folder = new TempFolder();
         try
         {
-            await using var pages = new FakeBookingPages(Path.Combine(AppContext.BaseDirectory, "fixtures", "vamsys-page"), mode, () => Today, (_, _) => { });
+            await using var pages = new FakeBookingPages(Path.Combine(AppContext.BaseDirectory, "fixtures", "vamsys-page"), mode, () => Today, (_, _) => { }, QuickClock.Times);
             using var real = new WebViewPageHost(folder.Path, ui.Post, new RecordingUrlOpener(), localOnly: true) { MayShow = () => true };
             var host = new Meddling(real);
-            var window = new BookingWindow(host, TimeProvider.System, site =>
+            var window = new BookingWindow(host, new QuickClock(), site =>
             {
                 var origin = pages.Start();
                 return new(new PageRules([origin]), new Uri(origin, site.Start.PathAndQuery));
@@ -143,7 +143,7 @@ public sealed class BookingPilotAndPressTests
             return;
         }
         await Until(() => told.Said(BookingAt.NotPressed), told);
-        await Task.Delay(1500);
+        await QuickClock.Passes(1.5);
         Assert.Equal(0, pages.Created);
         Assert.DoesNotContain("Create Booking", pages.Presses);
     });
@@ -161,7 +161,7 @@ public sealed class BookingPilotAndPressTests
         {
             told.Recording = async () => Assert.NotNull(await host.Meddle(meddle));
             await Until(() => told.Number is not null || told.Said(BookingAt.OtherAirline) || told.Said(BookingAt.NotPressed), told);
-            await Task.Delay(1000);
+            await QuickClock.Passes(1);
             Assert.Equal((books ? 1 : 0, books, !books), (pages.Created, told.Number is not null, told.Said(BookingAt.OtherAirline)));
             Assert.Equal(books, pages.Presses.Contains("Create Booking"));
         }, row: new("XEXB", "XAMPLE101", "10:05"), pilot: pilot, log: log.Enqueue);
