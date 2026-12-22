@@ -5,7 +5,7 @@ import { findHelp, findHosts, findLink } from './findHelp.ts';
 import type { Plugin, PluginCatalogue, PluginSetting, SetupView } from './state.ts';
 import { act, close, document, media, render, window, type Page } from './testing/dom.ts';
 import { accountOf, field, input, lineOf, link, openAccount, openFlows, openPlugin, openPlugins, rowOf, type } from './testing/flows.ts';
-import { catalogue, catalogueFor, pcOnly } from './testing/plugins.ts';
+import { catalogue, catalogueFor, ownProfiles, pcOnly } from './testing/plugins.ts';
 import { load, loadSetup } from './testing/snapshots.ts';
 
 after(close);
@@ -517,6 +517,83 @@ test('X26: on a phone what only the PC may change says so, without a field or a 
     assert.equal(words.all('.wp-flow-step__panel :is(input, button)').length, 0);
     words.unmount();
   }
+});
+
+/** The core behind the two presses on them: what is sent there, answered with `refuse` or the list. */
+function presses(refuse?: string) {
+  const sent: [string, unknown][] = [], before = globalThis.fetch;
+  globalThis.fetch = (async (url: string, init: RequestInit) => {
+    sent.push([url, JSON.parse(init.body as string)]);
+    return new Response(JSON.stringify(refuse ? { error: { code: 'x', message: refuse } } : { plugins: [] }), { status: refuse ? 409 : 200 });
+  }) as typeof fetch;
+  return { sent, restore: () => { globalThis.fetch = before; } };
+}
+
+test('K28: the pilot\'s own profiles are listed with Yours, a switch each and the folder under them', async () => {
+  let reads = 0, list = ownProfiles();
+  const page = render(load('start-empty'), { setup: full(), plugins: async () => { reads++; return { plugins: [plugin({ id: 'known', name: 'Known', group: 'aircraft' }), ...list] }; } });
+  await openPlugins(page);
+  assert.deepEqual(page.all('.wp-conn-group .wp-flow-step').map((r) => [...r.querySelectorAll('.wp-flow-step__name, .wp-badge, .wp-flow-step__state')].map((e) => e.textContent).join(' · ')),
+    ['Known · On', 'Example XTWN · Yours · Off', 'Example XJET · Yours · On', 'broken.json · Yours · Not used']);
+  const broken = rowOf(page, 'broken.json');
+  assert.equal(broken.querySelector('.wp-flow-step__left')!.textContent, "It has a field wayPoint doesn't know.");
+  assert.equal(broken.querySelectorAll('button').length + rowOf(page, 'Known').querySelectorAll('button').length, 0);
+  assert.equal(page.text('.wp-flow-foot'), 'Your own profiles are files in one folder.Open the folderRead again');
+  await openPlugin(page, 'Example XTWN');
+  assert.deepEqual([...rowOf(page, 'Example XTWN').querySelectorAll('.wp-conn__quiet')].map((l) => l.textContent),
+    ['Reads: flap names; parking brake from the aircraft\'s own switch.', 'Once switched on: the flap names count at once, the rest from the next start of the sim.']);
+
+  const core = presses();
+  try {
+    const toggle = page.button('Use Example XTWN');
+    assert.equal(toggle.getAttribute('aria-checked'), 'false');
+    list = list.map((p) => (p.id === 'example-xtwn' ? { ...p, state: 'on' } : p));
+    page.click(toggle);
+    await tick();
+    await tick();
+    assert.equal(page.button('Use Example XTWN').getAttribute('aria-checked'), 'true');
+    page.click(page.button('Use Example XJET'));
+    await tick();
+    await tick();
+    page.click(page.button('Open the folder'));
+    await tick();
+    await tick();
+    assert.deepEqual(core.sent, [
+      ['/api/plugins/example-xtwn/settings', { key: 'use', version: 'A1', value: true }], ['/api/plugins/example-xjet/settings', { key: 'use', version: 'B2', value: false }],
+      ['/api/plugins/aircraft.own/settings', { key: 'open' }],
+    ]);
+    const before = reads;
+    page.click(page.button('Read again'));
+    await tick();
+    assert.deepEqual([reads, core.sent.length], [before + 1, 3]);
+  } finally { core.restore(); }
+  page.unmount();
+});
+
+test('K28: a press that is refused says so under the group until the next one', async () => {
+  const page = render(load('start-empty'), { setup: full(), plugins: only(...ownProfiles()) });
+  await openPlugins(page);
+  const core = presses(`That file has changed. ${TAG}`);
+  try {
+    page.click(page.button('Use Example XTWN'));
+    await tick();
+    await tick();
+  } finally { core.restore(); }
+  assert.equal(page.text('.wp-conn-group [role="alert"]'), `That file has changed. ${TAG}`);
+  assert.equal(page.all('.wp-conn-group img').length, 0);
+  page.click(page.button('Read again'));
+  await tick();
+  assert.equal(page.all('.wp-conn-group [role="alert"]').length, 0);
+  page.unmount();
+});
+
+test('K28, X26: a phone sees the pilot\'s own profiles without a switch and without their folder', async () => {
+  const page = render(load('start-empty'), { setup: full(), plugins: only(...ownProfiles(true)), lock: { locked: false, pinSet: true, waitSeconds: 0, asksWaiting: 0, here: 'device' } });
+  await openPlugins(page);
+  assert.deepEqual(names(page), ['Example XTWN', 'Example XJET', 'broken.json']);
+  assert.equal(page.all('.wp-conn-group [role="switch"]').length, 0);
+  assert.equal(page.text('.wp-flow-foot'), 'Your own profiles are files in one folder.Read again');
+  page.unmount();
 });
 
 test('until its account is there a row holds only the field for it, with Save as the primary', async () => {

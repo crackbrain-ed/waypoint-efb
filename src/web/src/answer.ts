@@ -137,6 +137,9 @@ export const postUnmute = (topic: MuteTopic) => post<Coaching>('/api/insights/mu
 
 export const getSetup = () => request<SetupView>('/api/setup');
 export const getPlugins = () => request<PluginCatalogue>('/api/plugins');
+/** What is set of a plugin that has no route of its own for it. The folder of the pilot's own aircraft profiles stands there like one. */
+export const postPlugin = (route: string, body: Record<string, unknown>) => post<PluginCatalogue>(route, body);
+export const ownFolder = '/api/plugins/aircraft.own/settings';
 
 export type HistoryChoice = 'keep' | 'remove';
 

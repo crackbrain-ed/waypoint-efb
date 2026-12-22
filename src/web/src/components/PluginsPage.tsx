@@ -1,11 +1,12 @@
 // Settings, Plugins: the groups, the rows and what is in them come from the catalogue, in its order. Opening it, a row or a link
 // in it saves nothing: it reads the catalogue, and asks what the notes of a row's own fields ask. No plugin is named here.
-import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
-import type { SetupPost } from '../answer.ts';
+import { useContext, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
+import { ownFolder, postPlugin, type SetupPost } from '../answer.ts';
 import { looksOf, stepOf } from '../pluginNotes.ts';
 import type { Plugin, PluginCatalogue, PluginRoute, SessionSite, SessionState, SetupView } from '../state.ts';
 import { usePlugins } from '../usePlugins.ts';
 import { Icon } from './Icon.tsx';
+import { LockContext } from './LockButton.tsx';
 import type { PluginPage } from './PluginField.tsx';
 import { nameId, panelId, PluginRow } from './PluginRow.tsx';
 import { Reading } from './Reading.tsx';
@@ -37,6 +38,15 @@ export function PluginsPage({ get, sessions, lost, setup, arrival, onArrived, si
 }) {
   const { view, busy } = setup;
   const { plugins, problem, read } = usePlugins(get, JSON.stringify(sessions ?? null), lost);
+  // The pilot's own aircraft profiles: their switches and their folder, on the PC only.
+  const onDevice = useContext(LockContext).here === 'device';
+  const [own, setOwn] = useState<{ busy: boolean; problem?: string }>({ busy: false });
+  const press = async (route: string, body: Record<string, unknown>) => {
+    setOwn({ busy: true });
+    const problem = await postPlugin(route, body).then(() => undefined, (e: Error) => e.message);
+    await read();
+    setOwn({ busy: false, problem });
+  };
   // One row is open at a time. Only the page knows which: opening and shutting post nothing.
   const [open, setOpen] = useState<string | null>(null);
   const [refused, setRefused] = useState<string | null>(null);
@@ -76,7 +86,7 @@ export function PluginsPage({ get, sessions, lost, setup, arrival, onArrived, si
   if (!plugins) return unread || <Reading id="setup" />;
   if (plugins.length === 0) return unread || <p className="wp-conn__quiet">wayPoint has no plugins to show.</p>;
   const page: PluginPage = {
-    view, busy, lost, sessions, signIn, under,
+    view, busy: busy || own.busy, lost, sessions, signIn, under,
     save: async (route: PluginRoute, value, told) => {
       const step = stepOf(route);
       if (!step) return false;
@@ -96,6 +106,10 @@ export function PluginsPage({ get, sessions, lost, setup, arrival, onArrived, si
     },
   };
   const tick = async (plugin: Plugin, on: boolean) => {
+    if (plugin.use) {
+      const { route, field, with: shown } = plugin.use;
+      return press(route, { ...shown, [field!]: on });
+    }
     // The route takes the whole list: every other program goes back as it is.
     await setup.post('tools', { ticked: view.tools.filter((t) => (t.id === plugin.id ? on : t.ticked)).map((t) => t.id) });
     await read();
@@ -126,6 +140,14 @@ export function PluginsPage({ get, sessions, lost, setup, arrival, onArrived, si
                   }} />
               ))}
             </ul>
+            {group === 'aircraft' && !stale && <>
+              <div className="wp-flow-foot">
+                <p>Your own profiles are files in one folder.</p>
+                {!onDevice && <button type="button" className="wp-button wp-button--sm" disabled={own.busy} onClick={() => void press(ownFolder, { key: 'open' })}>Open the folder</button>}
+                <button type="button" className="wp-button wp-button--sm" onClick={() => { setOwn({ busy: false }); void read(); }}>Read again</button>
+              </div>
+              {own.problem && <p className="wp-field__error" role="alert"><Icon name="mismatch" />{own.problem}</p>}
+            </>}
           </section>
         );
       })}

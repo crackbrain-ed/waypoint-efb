@@ -9,6 +9,20 @@ export const catalogue = (): PluginCatalogue => JSON.parse(pinned);
 /** The routes only the PC may use. */
 export const pcOnly = ['/api/setup/fr24', '/api/setup/fr24/remove'];
 
+/** The pilot's own aircraft profiles as the core lists them: one off, one on and one that is not used. */
+export function ownProfiles(onDevice = false): Plugin[] {
+  const one = (id: string, name: string, version: string, state: 'on' | 'off'): Plugin => ({
+    id, name, group: 'aircraft', icon: 'plane', tint: 'slate', benefit: `Types: ${name.split(' ')[1]}`, state, reason: null, yours: true,
+    settings: [
+      { key: 'reads', kind: 'info', label: 'Reads', words: "flap names; parking brake from the aircraft's own switch." },
+      { key: 'counts', kind: 'info', label: 'Once switched on', words: 'the flap names count at once, the rest from the next start of the sim.' },
+    ],
+    ...(onDevice ? {} : { use: { route: `/api/plugins/${id}/settings`, field: 'value', with: { key: 'use', version } } }),
+  });
+  return [one('example-xtwn', 'Example XTWN', 'A1', 'off'), one('example-xjet', 'Example XJET', 'B2', 'on'),
+    { id: 'yours.3', name: 'broken.json', group: 'aircraft', icon: 'plane', tint: 'slate', benefit: null, state: 'notUsed', reason: "It has a field wayPoint doesn't know.", yours: true }];
+}
+
 /** What the core says of this setup and these sessions, by its own rules (WayPoint.Core/Plugins/PluginCatalogue.cs). */
 export function catalogueFor(view: SetupView, sessions?: Snapshot['sessions'], onDevice = false): PluginCatalogue {
   const saved: Record<string, unknown> = {
