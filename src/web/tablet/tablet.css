@@ -64,3 +64,6 @@ body { position: fixed; top: 0; left: 0; width: 100%; }
   .wp-flow-steps--lines > .wp-flow-step { grid-template-columns: calc(var(--space-6) - var(--flow-pad)) auto minmax(0, 1fr) calc(var(--flow-control-w) - var(--flow-pad)); column-gap: var(--space-3); }
   .wp-flow-steps--lines:has(> .wp-flow-step > .wp-flow-step__move) > .wp-flow-step { grid-template-columns: calc(var(--space-6) - var(--flow-pad)) auto minmax(0, 1fr) var(--flow-control-w) auto; }
 }
+
+/* A bar at work slides without end; still, it is the whole bar, half as strong. */
+.ol-a-run { width: 248px; opacity: 0.5; }
