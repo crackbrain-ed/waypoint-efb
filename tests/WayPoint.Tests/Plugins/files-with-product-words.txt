@@ -1,7 +1,6 @@
 # The files of the program that name a product today. A task that moves a product takes its files off; no line is added.
 # Two came with the tablet, from dev: PcLinks.cs, the pages it may open in the PC's browser, by name, with their addresses; OpenRoutes.cs, which looks up what such a name leads to.
 src/WayPoint.App/AppOptions.cs
-src/WayPoint.App/AppsService.cs
 src/WayPoint.App/EventsService.cs
 src/WayPoint.App/FakeBookingPages.cs
 src/WayPoint.App/FakeFilingPage.cs
@@ -58,7 +57,6 @@ src/WayPoint.Core/Events/EventsView.cs
 src/WayPoint.Core/Events/FixtureEventsSource.cs
 src/WayPoint.Core/Events/NetworkEvents.cs
 src/WayPoint.Core/Insights/FlightScores.cs
-src/WayPoint.Core/Insights/FlightWords.cs
 src/WayPoint.Core/Insights/LogbookFlight.cs
 src/WayPoint.Core/Network/AtcAhead.cs
 src/WayPoint.Core/Network/FilingAddress.cs
@@ -92,8 +90,6 @@ src/WayPoint.Core/Pegasus/PegasusShapes.cs
 src/WayPoint.Core/Pegasus/ReportKept.cs
 src/WayPoint.Core/Pegasus/ScriptedPegasus.cs
 src/WayPoint.Core/Plans/Airframes.cs
-src/WayPoint.Core/Plans/ChartsLink.cs
-src/WayPoint.Core/Plans/FlightBrief.cs
 src/WayPoint.Core/Plans/IPlanHandOver.cs
 src/WayPoint.Core/Plans/ISimBriefSource.cs
 src/WayPoint.Core/Plans/OfpLink.cs
@@ -138,7 +134,6 @@ src/WayPoint.Core/Session/FlightSession.Airline.cs
 src/WayPoint.Core/Session/FlightSession.Atc.cs
 src/WayPoint.Core/Session/FlightSession.Away.cs
 src/WayPoint.Core/Session/FlightSession.Booking.cs
-src/WayPoint.Core/Session/FlightSession.Brief.cs
 src/WayPoint.Core/Session/FlightSession.Debrief.cs
 src/WayPoint.Core/Session/FlightSession.Filing.cs
 src/WayPoint.Core/Session/FlightSession.Making.cs
@@ -150,7 +145,6 @@ src/WayPoint.Core/Session/FlightSession.RealWorld.cs
 src/WayPoint.Core/Session/FlightSession.Report.cs
 src/WayPoint.Core/Session/FlightSession.Starting.cs
 src/WayPoint.Core/Session/FlightSession.VPilot.cs
-src/WayPoint.Core/Session/FlightSession.Weather.cs
 src/WayPoint.Core/Session/FlightSession.cs
 src/WayPoint.Core/Session/FlightValues.cs
 src/WayPoint.Core/Session/RealViews.cs
@@ -172,8 +166,3 @@ src/WayPoint.Core/VPilot/OffVatsim.cs
 src/WayPoint.Core/VPilot/ScriptedVPilot.cs
 src/WayPoint.Core/VPilot/VPilotHandling.cs
 src/WayPoint.Core/VPilot/VPilotProtocol.cs
-src/WayPoint.Core/Weather/ActiveSkyFile.cs
-src/WayPoint.Core/Weather/AirportWeather.cs
-src/WayPoint.Core/Weather/Forecast.cs
-src/WayPoint.Core/Weather/RealWeather.cs
-src/WayPoint.Core/Weather/Warnings.cs

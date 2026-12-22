@@ -60,8 +60,9 @@ public sealed class Filled<T> where T : class, IContract
 
     /// <summary>A call that may read the PC or the network.</summary>
     /// <param name="within">What the contract allows, where that is less than the usual limit.</param>
-    public Task<Answer<TValue>> AskAsync<TValue>(Func<T, CancellationToken, Task<Answer<TValue>>> call, CancellationToken ct, TimeSpan? within = null)
-        where TValue : notnull => Plugin.Guard(typeof(T)).AskAsync(stop => call(_part, stop), within, ct);
+    /// <param name="outsideCalls">How many answers from outside it may wait for, one after another: each has the time of one on top.</param>
+    public Task<Answer<TValue>> AskAsync<TValue>(Func<T, CancellationToken, Task<Answer<TValue>>> call, CancellationToken ct, TimeSpan? within = null, int outsideCalls = 0)
+        where TValue : notnull => Plugin.Guard(typeof(T)).AskAsync(stop => call(_part, stop), within, ct, outsideCalls);
 }
 
 public static class FilledParts
@@ -186,7 +187,7 @@ public sealed class PluginRegistry
     public Setup.ProgramList Programs => new(_all.Where(p => p.Manifest?.Program is not null).Select(p =>
     {
         var (manifest, program) = (p.Manifest!, p.Manifest!.Program!);
-        return new Setup.KnownProgram(p.Id, program.Called ?? manifest.Name, program.Process) { Via = program.Via, Start = program.Start, Close = program.Close };
+        return new Setup.KnownProgram(p.Id, program.Called ?? manifest.Name, program.Process) { Via = program.Via, Start = program.Start, Close = program.Close, GivesWeather = p.Plugin is ISimWeather };
     }));
 
     /// <summary>The profiles of the aircraft in use.</summary>
@@ -208,6 +209,9 @@ public sealed class PluginRegistry
 
     /// <summary>The one that fills a role where these programs are in use; null when none of them does.</summary>
     public Filled<T>? Filler<T>(IEnumerable<string> programs) where T : class, IRole => Filling<T>().FirstOrDefault(p => programs.Contains(p.Plugin.Id));
+
+    /// <summary>The first that fills a role no choice of programs decides; null when none does.</summary>
+    public Filled<T>? Filler<T>() where T : class, IRole => Filling<T>().FirstOrDefault();
 
     private sealed class Host(PluginEntry plugin, Func<PluginManifest, Type, IHostService?>? services) : IPluginHost
     {

@@ -16,7 +16,7 @@ public sealed record FlowLine(string Id, string Name, string Does, bool ByWayPoi
 
 /// <summary>What the lines need to know of the pilot's apps and of the weather programs on this PC.</summary>
 /// <param name="Missing">The ids of the pilot's apps whose file is not there.</param>
-/// <param name="OtherWeather">The weather programs found beside Active Sky.</param>
+/// <param name="OtherWeather">The weather programs found beside the one with a plugin.</param>
 public sealed record AppsFacts(IReadOnlyList<PilotApp> Apps, IReadOnlySet<string> Missing, IReadOnlySet<string> OtherWeather)
 {
     public static AppsFacts None { get; } = new([], new HashSet<string>(), new HashSet<string>());
@@ -62,12 +62,15 @@ public static class FlowLines
         foreach (var entry in programs.Order.Shown(s with { Apps = apps.Apps }, scenario))
         {
             var place = entry.AfterSim ? "after" : "before";
+            if (entry.Tool is { } weather && weather == programs.Weather?.Id)
+            {
+                // One weather program at a time: with another one here, the line offers the swap.
+                var swap = apps.OtherWeather.Count > 0 && found.GetValueOrDefault(weather);
+                Program(weather, "wayPoint starts it", place, swap ? new("swap", On(weather)) : null);
+                continue;
+            }
             switch (entry.Tool)
             {
-                case Tools.ActiveSky:
-                    var swap = apps.OtherWeather.Count > 0 && found.GetValueOrDefault(Tools.ActiveSky);
-                    Program(Tools.ActiveSky, "wayPoint starts it", place, swap ? new("swap", On(Tools.ActiveSky)) : null);
-                    break;
                 case ProgramList.Sim:
                     Program(ProgramList.Sim, "wayPoint starts it and waits until it is ready", "sim");
                     foreach (var tool in new[] { Tools.Gsx, Tools.Any2Gsx }.Where(flow.Contains))

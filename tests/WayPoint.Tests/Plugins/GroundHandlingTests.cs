@@ -33,9 +33,9 @@ public sealed class GroundHandlingTests
     private static PlanFlow Flow(IPlugin plugin, params string[] tools) =>
         new(Id, Typed, tools.Length == 0 ? [ProgramId.Msfs2024, ProgramId.Gsx] : tools, plugins: Started([plugin], new() { SimLoop = TimeSpan.FromSeconds(30) }).Registry);
 
-    /// <summary>K4.3: of the sim it reads, and there is nothing else it could ask for. What K6 added finds the program and gives no way to it.</summary>
+    /// <summary>K4.3: of the sim it reads, and there is nothing else it could ask for. Being found and being closed are wayPoint's own work and give no way to the program.</summary>
     [Fact]
-    public void The_plugin_asks_to_read_the_sim_and_to_be_found_and_for_nothing_else() => Assert.Equal([Capability.SimRead, Capability.InstallRead], new GsxPlugin().Manifest.Capabilities);
+    public void The_plugin_asks_to_read_the_sim_and_to_be_found_and_closed_and_for_nothing_else() => Assert.Equal([Capability.SimRead, Capability.InstallRead, Capability.ProgramClose], new GsxPlugin().Manifest.Capabilities);
 
     [Theory]
     [InlineData(1, HandlingState.NotCalled)]

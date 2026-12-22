@@ -108,11 +108,12 @@ internal sealed class PluginGuard(PluginEntry plugin, string contract, PluginLim
 
     /// <summary>A call that reads the PC or the network, or an action. It is never made a second time by itself.</summary>
     /// <param name="within">What the contract allows, where that is less than the usual.</param>
-    public async Task<Answer<T>> AskAsync<T>(Func<CancellationToken, Task<Answer<T>>> call, TimeSpan? within, CancellationToken ct) where T : notnull
+    /// <param name="outsideCalls">How many answers from outside the contract lets it wait for, one after another. Each has its own limit, which comes on top.</param>
+    public async Task<Answer<T>> AskAsync<T>(Func<CancellationToken, Task<Answer<T>>> call, TimeSpan? within, CancellationToken ct, int outsideCalls = 0) where T : notnull
     {
         ct.ThrowIfCancellationRequested();
         if (Closed<T>(out var running) is { } closed) return closed;
-        var limit = within is { } less && less < _limits.Elsewhere ? less : _limits.Elsewhere;
+        var limit = (within is { } less && less < _limits.Elsewhere ? less : _limits.Elsewhere) + outsideCalls * PluginOutside.Limit;
         var began = clock.GetTimestamp();
         // Not linked to ct: what the plugin does on a cancel must not run on the thread that cancels.
         var stop = new CancellationTokenSource();

@@ -110,11 +110,6 @@ public sealed record Services(
     /// <summary>wayPoint's packages for the sim's tablet, given what names the folder the pilot chose; held in memory on the fake source.</summary>
     public required Func<Func<string?>, TabletParts> Tablet { get; init; }
 
-    /// <summary>The weather Active Sky flies; an invented file on the fake source.</summary>
-    public WayPoint.Core.Weather.IActiveSkyFile? Sky { get; init; }
-    /// <summary>The forecast and the warnings of aviationweather.gov; saved answers on the fake source.</summary>
-    public WayPoint.Core.Weather.IRealWeatherSource? RealWeather { get; init; }
-
     /// <summary>The invented myVATSIM page: on the fake source only.</summary>
     public FakeFilingPage? FakeFiling { get; init; }
 
@@ -228,8 +223,8 @@ public sealed record Services(
             var booking = new BookingWindow(host, clock, BookingPages, log, sim.Clock.GetUtcNow,
                 s => sessions.Seen(SignInSites.Airline, s));
             var invented = new FixtureLoopback(folder, Elapsed);
-            var inventedPc = PluginPc.Invented(folder, plugin => tools.Running([plugin.Id])[plugin.Id]);
-            plugins = PluginRegistry.Start(WayPoint.Plugins.BuiltIn.All, log, HostParts(invented, inventedPc, PluginOutside.Nothing, standIns));
+            var inventedPc = PluginPc.Invented(folder, plugin => tools.Running([plugin.Id])[plugin.Id], sim.Clock.GetUtcNow);
+            plugins = PluginRegistry.Start(WayPoint.Plugins.BuiltIn.All, log, HostParts(invented, inventedPc, PluginOutside.Saved(folder, PluginRegistry.SitesDeclaredBy(WayPoint.Plugins.BuiltIn.All)), standIns));
             var listed = plugins.Programs;
             return new(sim,
                 new FixtureSimBriefSource(Path.Combine(folder, "simbrief"), () => opener.LastStaticId, airline: () => opener.LastWasAirline,
@@ -250,8 +245,6 @@ public sealed record Services(
                 AirlineEvents = new WayPoint.Core.Events.AirlineEventsWindow(host, clock, BookingPages, log, sim.Clock.GetUtcNow, s => sessions.Seen(SignInSites.Airline, s)),
                 NetworkEvents = new WayPoint.Core.Events.FixtureEventsSource(Path.Combine(folder, "vatsim", "events.json"), sim.Clock.GetUtcNow),
                 Places = WayPoint.Core.Events.AirportPlaces.WithFile(Path.Combine(folder, "vatsim", "places.json")),
-                Sky = new WayPoint.Core.Weather.ActiveSkyFile(Path.Combine(folder, "weather", "active-sky.txt"), sim.Clock.GetUtcNow),
-                RealWeather = new WayPoint.Core.Weather.FixtureRealWeather(Path.Combine(folder, "weather"), sim.Clock.GetUtcNow),
                 Front = new ScriptedAppFront(), History = vatsim, VatsimStarted = vatsim.Started, FakePage = page, Lists = lists, FakeBooking = bookingPages, Filing = filing, FakeFiling = filingPage, VPilot = vpilot,
                 Apps = new(apps, apps, apps, apps, apps, apps, tools, TimeProvider.System),
                 Tablet = _ => { var held = new HeldTabletPackage(); return new(held, () => false, held); },
@@ -318,8 +311,6 @@ public sealed record Services(
             Jumpseat = new(gated, TimeProvider.System, site => site, log, s => checks.Seen(SignInSites.Airline, s)),
             AirlineEvents = new(gated, TimeProvider.System, site => site, log, session: s => checks.Seen(SignInSites.Airline, s)),
             NetworkEvents = network,
-            Sky = new WayPoint.Core.Weather.ActiveSkyFile(WayPoint.Core.Weather.ActiveSkyFile.Address, log: log),
-            RealWeather = new WayPoint.Core.Weather.HttpRealWeather(calls.Client(), version),
             Outside = calls,
             Latest = new WayPoint.Core.Updates.LatestFile(WayPoint.Core.Updates.LatestFile.Client(calls), version, log),
             KeepAwake = new WindowsKeepAwake(),

@@ -177,7 +177,7 @@ public sealed class StageSnapshotTests
         public Drive Real()
         {
             if (Session.RealWeatherRequest(_now) is { } due)
-                Session.ApplyRealWeather(due, (Weather ?? new FixtureRealWeather(Path.Combine(AppContext.BaseDirectory, "fixtures", "weather"), () => _now)).ReadAsync(due.Airports, default).Result, _now);
+                Session.ApplyRealWeather(due, (Weather ?? new FixtureRealWeather(Path.Combine(AppContext.BaseDirectory, "fixtures"), () => _now)).ReadAsync(due.Airports, default).Result, _now);
             return this;
         }
 
@@ -1037,6 +1037,34 @@ public sealed class StageBriefTests
         foreach (var other in new[] { "plan-taxi-out", "plan-descent", "cruise", "interrupted-restart" }) Assert.Null(Seen(other).Flight!.Sector);
     }
 
+    private sealed class Broken : IRealWeatherSource
+    {
+        public int Asked;
+        public Task<RealWeatherRead> ReadAsync(IReadOnlyList<string> airports, CancellationToken ct)
+        {
+            Asked++;
+            return Task.FromResult(RealWeatherRead.Of(WayPoint.Core.Plugins.Contracts.Answer.Of(new WayPoint.Core.Plugins.Contracts.WeatherToCome([null!], [null!], true)), airports, At(0), At(0)));
+        }
+    }
+
+    /// <summary>An answer with nothing in its lists is one that was not read: three tries, five minutes apart.</summary>
+    [Fact]
+    public void A_broken_answer_is_tried_as_often_as_none()
+    {
+        var weather = new Broken();
+        using var drive = new Drive(() => Plans.Setup) { Weather = weather }.StartOffline().Read("matching.json");
+        drive.Play(0);
+        List<int> tries = [];
+        for (var second = 15; second <= 1450; second += 15)
+        {
+            var before = weather.Asked;
+            drive.On(second).Real();
+            if (weather.Asked > before) tries.Add(second);
+        }
+        Assert.Equal(3, weather.Asked);
+        Assert.All(tries.Zip(tries.Skip(1)), t => Assert.InRange(t.Second - t.First, 300, 315));
+    }
+
     private sealed class Counted : HttpMessageHandler
     {
         public List<string> Asked { get; } = [];
@@ -1044,7 +1072,7 @@ public sealed class StageBriefTests
         {
             var what = request.RequestUri!.Segments[^1];
             Asked.Add(what);
-            var file = Path.Combine(AppContext.BaseDirectory, "fixtures", "weather", what == "taf" ? "taf.json" : "isigmet.json");
+            var file = Path.Combine(AppContext.BaseDirectory, "fixtures", "forecast", what == "taf" ? "taf.json" : "isigmet.json");
             return Task.FromResult(new HttpResponseMessage(System.Net.HttpStatusCode.OK) { Content = new StringContent(File.ReadAllText(file)) });
         }
     }
@@ -1064,11 +1092,11 @@ public sealed class StageBriefTests
         }
         Assert.Equal([FlightStage.Climb, FlightStage.Cruise], told.Order());
         Assert.Equal(["taf", "isigmet", "airsigmet", "taf", "isigmet", "airsigmet"], server.Asked);
-        // And nothing else in the program asks it: one place holds its address, one reads.
+        // And nothing else in the program asks it: the service is one plugin's, and one place reads.
+        Assert.Equal("forecast", OutsideLimits.Sites.Of(new("https://aviationweather.gov/"))!.Plugin);
         var sources = Directory.EnumerateFiles(Path.Combine(Root(), "src"), "*.cs", SearchOption.AllDirectories)
             .Where(f => !f.Contains("obj", StringComparison.Ordinal) && !f.Contains("node_modules", StringComparison.Ordinal)).Select(File.ReadAllText).ToList();
         Assert.NotEmpty(sources);
-        Assert.Equal(1, sources.Sum(s => s.Split("new WayPoint.Core.Weather.HttpRealWeather(").Length - 1));
         Assert.Equal(1, sources.Sum(s => s.Split(".RealWeatherRequest(").Length - 1));
     }
 }

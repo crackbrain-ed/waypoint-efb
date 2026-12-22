@@ -63,7 +63,6 @@ SimBrief
 SimBrief's
 Simulator
 Sky
-Sky's
 Store
 Surveillance
 Takeoff
@@ -578,6 +577,7 @@ limited
 line
 lines
 link
+links
 list
 listed
 listen

@@ -25,7 +25,6 @@ using WayPoint.Core.Stages;
 using WayPoint.Core.Starting;
 using WayPoint.Core.Updates;
 using WayPoint.Core.VPilot;
-using WayPoint.Core.Weather;
 
 namespace WayPoint.Tests;
 
@@ -108,7 +107,7 @@ internal sealed class PinnedRun : IAsyncDisposable
         hands?.TakeOver(Clock, fixture, calls, services.Sessions, Note);
         _worker = new(session, _source, _hub, Note, _plans = new(reader, new OnTurn(services.Loopback), new OnTurn(Programs), services.Opener, setup)
         {
-            Vatsim = vatsim, Sky = services.Sky, RealWeather = new HttpRealWeather(http, version, Clock), Connector = services.Connector,
+            Vatsim = vatsim, Sky = services.Plugins.Filler<WayPoint.Core.Plugins.Contracts.ISimWeather>(), RealWeather = StandIns.Forecast(http, version), Connector = services.Connector,
             Installed = services.Installed, Aircraft = services.Aircraft, Profiles = services.Profiles, Airframes = services.Airframes,
             AirlineAirport = services.AirlineAirport, Jumpseat = services.Jumpseat, JumpseatPress = services.JumpseatPress, Outside = calls,
             Pegasus = hands?.Pegasus ?? services.Pegasus, HandOver = services.HandOver, Booking = services.Booking, Sessions = services.Sessions, OwnPages = services.OwnPages, Lists = services.Lists,
