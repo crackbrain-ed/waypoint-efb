@@ -1,4 +1,5 @@
 using WayPoint.Core.Booking;
+using WayPoint.Core.Plugins.Contracts;
 using WayPoint.Core.Setup;
 using static WayPoint.Tests.Support;
 
@@ -10,7 +11,7 @@ public sealed class BookingRetryTests
     private const string Base = "https://airline.example/phoenix/flight-center/";
     private const string Routes = Base + "routes", Form = Base + "dispatch/1/2", Booked = Base + "booking/900";
     private static readonly BookingSite Site = BookingSite.For(AirlineSite.Parse("airline.example")!);
-    private static readonly BookingValues Values = new("XEXA", "XEXB", "X-EXMP", null, At(3600), false);
+    private static readonly BookingValues Values = new("XEXA", "XEXB", "X-EXMP", null, At(3600), "Offline");
 
     private static BookingLook Blank => new(true, 1, "", false, false, false, [], 0, false, null, null, null, 0, null, null, null, [], null, false, false, 0, []);
     private static BookingLook List => Blank with { ListRead = true, Departures = ["XEXA"], Matches = 1 };
@@ -22,7 +23,7 @@ public sealed class BookingRetryTests
 
     private sealed class Retry
     {
-        private readonly BookingSteps _steps = new(Site, Values, pressed: false, checkFirst: true);
+        private readonly BookingSteps _steps = new(VamsysPages.Paths, Values, pressed: false, checkFirst: true);
         private double _t;
         private string _address = "";
         private int _document;

@@ -72,7 +72,7 @@ public sealed class AirlinePickScriptTests
             var browser = new Browser();
             browser._pages = await LocalPages.Start(_ => browser.Html);
             browser._host = new WebViewPageHost(browser._folder.Path, browser._ui.Post, new RecordingUrlOpener(), localOnly: true);
-            var script = $"function (c) {{ return c.do === 'clicks' ? window.clicks : c.do === 'list' ? ({VamsysPages.Place.Script})(c) : ({BookingPageScript.Source})(c); }}";
+            var script = $"function (c) {{ return c.do === 'clicks' ? window.clicks : c.do === 'list' ? ({VamsysPages.Place.Script})(c) : ({VamsysPages.Switch})(c); }}";
             browser._window = browser._host.Open(new("Test", new Uri(browser._pages.Origin, "/start"), new PageRules([browser._pages.Origin]), script), _ => { });
             return browser;
         }
@@ -120,17 +120,17 @@ public sealed class AirlinePickScriptTests
         // Another document or path, a name or code that changed, an id the page does not have: nothing is pressed.
         foreach (var refused in new[]
         {
-            BookingPageScript.Pick(cards[1], look.Origin + 1, look.Path),
-            BookingPageScript.Pick(cards[1], look.Origin, "/other"),
-            BookingPageScript.Pick(cards[1] with { Name = "Sample Air Two" }, look.Origin, look.Path),
-            BookingPageScript.Pick(cards[1] with { Prefix = "XEXC" }, look.Origin, look.Path),
-            BookingPageScript.Pick(cards[1] with { Id = "903" }, look.Origin, look.Path),
+            AirlineCommand.Pick(cards[1], look.Origin + 1, look.Path),
+            AirlineCommand.Pick(cards[1], look.Origin, "/other"),
+            AirlineCommand.Pick(cards[1] with { Name = "Sample Air Two" }, look.Origin, look.Path),
+            AirlineCommand.Pick(cards[1] with { Prefix = "XEXC" }, look.Origin, look.Path),
+            AirlineCommand.Pick(cards[1] with { Id = "903" }, look.Origin, look.Path),
         })
         {
-            Assert.False(BookingPageScript.Done(await browser.Ask(refused)), refused);
+            Assert.False(PageSaid.Done(await browser.Ask(refused)), refused);
             Assert.Equal("[]", await browser.Clicks());
         }
-        Assert.True(BookingPageScript.Done(await browser.Ask(BookingPageScript.Pick(cards[1], look.Origin, look.Path))));
+        Assert.True(PageSaid.Done(await browser.Ask(AirlineCommand.Pick(cards[1], look.Origin, look.Path))));
         Assert.Equal("""["EXB0001"]""", await browser.Clicks());
     }
 
@@ -143,7 +143,7 @@ public sealed class AirlinePickScriptTests
         var look = await browser.Look();
         var card = look.Airlines![1];
         Assert.Equal(("Sample Air", "XEXB"), (card.Name, card.Prefix));
-        Assert.True(BookingPageScript.Done(await browser.Ask(BookingPageScript.Pick(card, look.Origin, look.Path))));
+        Assert.True(PageSaid.Done(await browser.Ask(AirlineCommand.Pick(card, look.Origin, look.Path))));
         Assert.Equal("""["EXB0001"]""", await browser.Clicks());
     }
 
@@ -178,7 +178,7 @@ public sealed class AirlinePickScriptTests
             Assert.Equal((ids is null ? null : string.Join(",", ids), why), (look.Airlines is null ? null : string.Join(",", look.Airlines.Select(c => c.Id)), look.AirlinesWhy));
             // A page without a list: no pick is pressed on it, whatever is asked.
             if (ids is null)
-                Assert.False(BookingPageScript.Done(await browser.Ask(BookingPageScript.Pick(new("902", "Sample Air", "XEXB", "EXB0001"), look.Origin, look.Path))));
+                Assert.False(PageSaid.Done(await browser.Ask(AirlineCommand.Pick(new("902", "Sample Air", "XEXB", "EXB0001"), look.Origin, look.Path))));
             Assert.Equal("[]", await browser.Clicks());
         }
         // The page that says the airline was changed elsewhere: known, not a sign-in, and its button left alone.
@@ -196,12 +196,12 @@ public sealed class AirlinePickScriptTests
         public void The_pick_command_is_plain_json_whatever_the_id_holds()
         {
             var odd = new AirlineCard("901\");x(\"", "Example </script> Air", "XEXA'", "EXA0000");
-            using var act = JsonDocument.Parse(BookingPageScript.Pick(odd, 3, "/select"));
+            using var act = JsonDocument.Parse(AirlineCommand.Pick(odd, 3, "/select"));
             var r = act.RootElement;
             Assert.Equal(("pick", "901\");x(\"", "Example </script> Air", "XEXA'", 3d, "/select"),
                 (r.GetProperty("do").GetString(), r.GetProperty("id").GetString(), r.GetProperty("name").GetString(), r.GetProperty("prefix").GetString(),
                     r.GetProperty("origin").GetDouble(), r.GetProperty("path").GetString()));
-            Assert.DoesNotContain("EXA0000", BookingPageScript.Pick(odd, 3, "/select"));
+            Assert.DoesNotContain("EXA0000", AirlineCommand.Pick(odd, 3, "/select"));
             Assert.False(AirlineCard.IsId(odd.Id));
         }
     }

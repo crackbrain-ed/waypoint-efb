@@ -338,7 +338,7 @@ public sealed class OutsideCallsTests : IDisposable
         calls.Answered(OutsideSite.VamsysPage, 429, TimeSpan.FromMinutes(5));
         using var window = new OutsidePages(pages, calls, _clock);
         var airline = WayPoint.Core.Setup.AirlineSite.Parse("airline.example")!;
-        new BookingWindow(window, _clock, s => s).Book(new("f", BookingSite.For(airline), BookingValues.None, false, told) { ByHand = true });
+        new BookingWindow(window, _clock, VamsysPages.At).Book(new("f", BookingSite.For(airline), BookingValues.None, false, told) { ByHand = true });
         Assert.Empty(pages.Windows);
         Assert.Equal((BookingAt.Limited, "vAMSYS asked wayPoint to wait. It can ask again at 10:05Z."), (told.Steps.Single().At, told.Steps.Single().Shown));
     }

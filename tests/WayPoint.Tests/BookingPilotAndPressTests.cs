@@ -83,13 +83,9 @@ public sealed class BookingPilotAndPressTests
             await using var pages = new FakeBookingPages(Path.Combine(AppContext.BaseDirectory, "fixtures", "vamsys-page"), mode, () => Today, (_, _) => { }, QuickClock.Times);
             using var real = new WebViewPageHost(folder.Path, ui.Post, new RecordingUrlOpener(), localOnly: true) { MayShow = () => true };
             var host = new Meddling(real);
-            var window = new BookingWindow(host, new QuickClock(), site =>
-            {
-                var origin = pages.Start();
-                return new(new PageRules([origin]), new Uri(origin, site.Start.PathAndQuery));
-            }, log, today: () => Today);
+            var window = new BookingWindow(host, new QuickClock(), site => VamsysPages.On(pages.Start(), site), log, today: () => Today);
             var told = new Told();
-            var values = new BookingValues("XEXA", to, "X-EXMP", null, Today.AddHours(2), false, row);
+            var values = new BookingValues("XEXA", to, "X-EXMP", null, Today.AddHours(2), "Offline", row);
             window.Book(new("f1", BookingSite.For(AirlineSite.Parse("airline.example")!), values, false, told) { Pilot = pilot });
             try { await run(host, told, pages); }
             finally

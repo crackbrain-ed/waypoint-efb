@@ -142,6 +142,10 @@ public static class AirlineCommand
         @do = "dispatch", origin, path, from = from ?? "", to = row.To, row = Of(row),
     });
 
+    /// <summary>The press on one airline's card: only the card with this id, and only while its name and code are these.</summary>
+    public static string Pick(AirlineCard card, double origin, string path) =>
+        JsonSerializer.Serialize(new { @do = "pick", origin, path, id = card.Id, name = card.Name, prefix = card.Prefix });
+
     // The script compares clock times, and a list without a zone keeps the site's own words.
     internal static object Of(RowKey row) => new { callsign = row.Callsign, time = ListText.Time(row.Departs) ?? row.Departs };
 }

@@ -14,7 +14,7 @@ public sealed partial class VamsysPlugin : IAirline, IAirlinePages
     private const string OpenBooking = "/phoenix/flight-center/booking";
 
     /// <summary>All of it is read on the pages the pilot signs in to. A booking's plan is made by the site and carries its tag.</summary>
-    AirlineFacts IAirline.Facts { get; } = new() { PlanOfBooking = PlanMatch.Tag };
+    AirlineFacts IAirline.Facts { get; } = new() { PlanOfBooking = PlanMatch.Tag, PlanTag = "vamsys-" };
 
     [GeneratedRegex(@"^[A-Z][A-Z0-9]{3}\z", RegexOptions.CultureInvariant)]
     private static partial Regex Code();

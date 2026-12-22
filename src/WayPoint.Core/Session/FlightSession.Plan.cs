@@ -40,7 +40,7 @@ public sealed partial class FlightSession
             (p.Making, p.OpensWindow) = (MakingOf(p.FlightId), WindowWanted(p.FlightId));
             (p.GivenBack, p.PressedInThisRun) = (_pressGivenBack == p.FlightId, _pressedInThisRun == p.FlightId);
             var booking = _flight!.State.Booking;
-            (p.Booking, p.BooksInWindow) = (BookingStepOf(p.FlightId), Settings.BookForMe && ValuesToBook() is not null);
+            (p.Booking, p.BooksInWindow) = (BookingStepOf(p.FlightId), Settings.BookForMe && Site.Books is not null && ValuesToBook() is not null);
             (p.BookPressed, p.BookedAlready) = (booking?.PressedAt is not null, booking?.Number is not null);
             p.PressedBefore = booking is { Again: true } or { PressedAt: not null, RetryAt: not null };
             p.Handling = TrackerSaid(p.FlightId);
@@ -192,7 +192,7 @@ public sealed partial class FlightSession
     {
         if (_flight is not { } flight || Plan is not { } plan) return;
         var changed = effects.Events.Count > 0;
-        // A booking made in vAMSYS names its airports with its plan.
+        // A booking made at the airline names its airports with its plan.
         if (flight.Start is { From: "" } && plan.Start.From != "")
         {
             flight.Start = plan.Start;

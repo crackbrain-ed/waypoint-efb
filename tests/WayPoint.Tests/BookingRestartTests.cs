@@ -236,7 +236,9 @@ public sealed class BookingRestartTests : IDisposable
         Assert.Equal(("XEXA", "XEXB", "X-EXMP", "VATSIM"), (job.Values.From, job.Values.To, job.Values.Registration, job.Values.Network));
         Assert.Null(job.Values.Callsign);
         Assert.False(job.Pressed);
-        Assert.Equal("https://airline.example/phoenix/flight-center/routes", job.Site.Start.AbsoluteUri);
+        // The saved host alone: which page of it the window begins on is what the plugin declares.
+        Assert.Equal("https://airline.example/", job.Site.Start.AbsoluteUri);
+        Assert.Equal("https://airline.example/phoenix/flight-center/routes", VamsysPages.At(job.Site)!.Place!.Flights.AbsoluteUri);
         _setup = _setup with { BookForMe = false };
         // Switched off, the pilot books in the same window.
         Assert.Equal((true, BookingValues.None), (Job(id)!.ByHand, Job(id)!.Values));

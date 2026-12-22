@@ -186,7 +186,7 @@ public sealed class AirlineListStepsTests
         lists.Stop();
         clock.Now += TimeSpan.FromSeconds(5);
         Assert.Null(gated.Until(site.Start));
-        gated.Open(new("Booking", site.Start, site.Rules, ""), end => Assert.Fail($"{end}"));
+        gated.Open(new("Booking", site.Start, new([site.Start]), ""), end => Assert.Fail($"{end}"));
         // One turn was the choice page, in the first window: one window fewer than turns.
         Assert.Equal((52, 51), (Turns(), pages.Opened.Count));
     }

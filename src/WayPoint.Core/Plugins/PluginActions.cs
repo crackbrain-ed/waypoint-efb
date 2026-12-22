@@ -47,6 +47,7 @@ public sealed class PluginActions(Func<string, bool> allowed)
     public static IReadOnlyDictionary<Type, (string Action, Type Role)> Known { get; } = new Dictionary<Type, (string, Type)>
     {
         [typeof(IBooksFlights)] = (Capability.Book, typeof(IAirline)), [typeof(IJumpseats)] = (Capability.Jumpseat, typeof(IAirline)),
+        [typeof(ISwitchesAirlines)] = (Capability.SwitchAirline, typeof(IAirline)),
         [typeof(ISendsPlans)] = (Capability.File, typeof(IAirline)), [typeof(IFilesPlans)] = (Capability.File, typeof(IFlyingNetwork)),
         [typeof(IMakesPlans)] = (Capability.MakePlan, typeof(IPlanSource)),
         [typeof(IStartsFlights)] = (Capability.TrackerStart, typeof(IFlightTracker)), [typeof(ICompletesFlights)] = (Capability.TrackerComplete, typeof(IFlightTracker)),

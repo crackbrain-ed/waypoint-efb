@@ -38,6 +38,11 @@ public sealed class AirlineListWindow(IPageWindowHost host, TimeProvider clock, 
         public AirlineSwitchSteps? Switching;
         public BookingSite? Asked;
         public Action<AirlineSwitchAt>? Over;
+        /// <summary>Asks the session for the one press, and the press, from before it is asked.</summary>
+        public Func<Task<bool>>? MayPress;
+        public OnePress? Press;
+        /// <summary>The page has the press, and it has not said itself that it did not make it.</summary>
+        public bool Pressed => Press is { } press ? press.WentToThePage : Switching?.Pressed == true;
         /// <summary>The reading that follows a switch: it keeps what the switch said.</summary>
         public bool AfterSwitch;
     }
@@ -215,7 +220,8 @@ public sealed class AirlineListWindow(IPageWindowHost host, TimeProvider clock, 
     /// page read again, one press on that airline's card and the header after it. Then the flights are read again.
     /// </summary>
     /// <param name="over">Told how it ended, once.</param>
-    public void Switch(BookingSite airline, string id, Action? opening = null, Action<AirlineSwitchAt>? over = null)
+    /// <param name="mayPress">Asked right before the press: a no ends the switch with nothing pressed. Null: nobody stands against it.</param>
+    public void Switch(BookingSite airline, string id, Action? opening = null, Action<AirlineSwitchAt>? over = null, Func<Task<bool>>? mayPress = null)
     {
         var from = source(airline);
         AirlineCard? card;
@@ -224,7 +230,7 @@ public sealed class AirlineListWindow(IPageWindowHost host, TimeProvider clock, 
             if (_running is { Switching: not null }) return;
             card = _cards?.FirstOrDefault(c => c.Id == id);
         }
-        if (card is null || from?.Place is not { Choice: { } choice } to)
+        if (card is null || from?.Place is not { Choice: { } choice, Switches: { } switches } to)
         {
             over?.Invoke(AirlineSwitchAt.NotListed);
             return;
@@ -250,17 +256,17 @@ public sealed class AirlineListWindow(IPageWindowHost host, TimeProvider clock, 
             if (_running is { } old) CutShort(old);
             running = _running = new(new AirlineListSteps(new BookingLimits(), null), from, null, clock.GetUtcNow())
             {
-                Switching = new(card, to.Flights, choice, new BookingLimits()), Asked = airline, Over = over,
+                Switching = new(card, to.Flights, choice, new BookingLimits()), Asked = airline, Over = over, MayPress = mayPress,
             };
             _airline = _airline with { Switch = new(AirlineSwitchAt.Working, card.Name) };
             Bump();
         }
         log?.Invoke("airline switch: working");
         Changed();
-        var window = host.Open(new(to.Title, to.Flights, to.Rules, Picking(to.Script), () =>
+        var window = host.Open(new(switches.Title, to.Flights, to.Rules, switches.Script, () =>
         {
             lock (_gate) running.Shown = false;
-        }) { Plugin = from.Plugin }, end => WindowEnded(running, end));
+        }) { Plugin = from.Plugin, Account = to.Account }, end => WindowEnded(running, end));
         lock (_gate)
         {
             if (_running != running)
@@ -273,9 +279,14 @@ public sealed class AirlineListWindow(IPageWindowHost host, TimeProvider clock, 
         _ = Watch(running);
     }
 
-    /// <summary>The looks of a switch are the plugin's. The one press on the airline's card is still the core's (K23).</summary>
-    private static string Picking(string script) =>
-        $"function (command) {{ return command.do === 'pick' ? ({BookingPageScript.Source})(command) : ({script})(command); }}";
+    /// <summary>
+    /// Takes back the press of a switch that was asked for. True: it is certain never to be made, and the switch ends with nothing
+    /// pressed. False: no press was asked for, or the page has it.
+    /// </summary>
+    public bool TakeBackSwitch()
+    {
+        lock (_gate) return _running?.Press?.TakeBack() == true;
+    }
 
     private void Open(BookingSite airline, RowKey? flight, string? from, Action? opening, bool choose = false)
     {
@@ -342,7 +353,7 @@ public sealed class AirlineListWindow(IPageWindowHost host, TimeProvider clock, 
         var window = host.Open(new(choose ? PageTitles.ChooseAirline : to.Title, choose ? to.Choice! : to.Flights, to.Rules, to.Script, () =>
         {
             lock (_gate) running.Shown = false;
-        }) { Plugin = running.Source.Plugin }, end => WindowEnded(running, end));
+        }) { Plugin = running.Source.Plugin, Account = to.Account }, end => WindowEnded(running, end));
         lock (_gate)
         {
             if (_running != running)
@@ -420,7 +431,7 @@ public sealed class AirlineListWindow(IPageWindowHost host, TimeProvider clock, 
         if (running.Switching is { } switching)
         {
             // Once pressed, nobody can tell which airline is active.
-            var at = switching.Pressed ? AirlineSwitchAt.NotConfirmed : AirlineSwitchAt.NoAnswer;
+            var at = running.Pressed ? AirlineSwitchAt.NotConfirmed : AirlineSwitchAt.NoAnswer;
             _airline = _airline with { Switch = new(at, switching.Name) };
             Bump();
             End(running);
@@ -443,9 +454,9 @@ public sealed class AirlineListWindow(IPageWindowHost host, TimeProvider clock, 
 
     private void WindowEnded(Running running, PageEnd end)
     {
-        if (running.Switching is { } switching)
+        if (running.Switching is not null)
         {
-            SwitchOver(running, switching.Pressed ? AirlineSwitchAt.NotConfirmed : AirlineSwitchAt.NoAnswer);
+            SwitchOver(running, running.Pressed ? AirlineSwitchAt.NotConfirmed : AirlineSwitchAt.NoAnswer);
             if (end == PageEnd.Crashed) running.Window?.Close();
             return;
         }
@@ -580,12 +591,7 @@ public sealed class AirlineListWindow(IPageWindowHost host, TimeProvider clock, 
     private async Task SwitchLook(Running running, IPageWindow window, AirlineSwitchSteps switching, AirlineLook? look, PageAnswer? first, DateTimeOffset now)
     {
         var next = switching.Look(look, first?.Address, first?.Document ?? 0, now);
-        if (next is SwitchNext.Act act)
-        {
-            log?.Invoke("airline switch: pressed");
-            var answer = await window.AskAsync(act.Command, acts: true, act.Document);
-            next = switching.Acted(answer?.Json is { } said ? BookingPageScript.Done(said) : null);
-        }
+        if (next is SwitchNext.Act act) next = await SwitchPress(running, window, switching, act);
         switch (next)
         {
             case SwitchNext.Go go:
@@ -594,6 +600,31 @@ public sealed class AirlineListWindow(IPageWindowHost host, TimeProvider clock, 
             case SwitchNext.Done done:
                 SwitchOver(running, done.At);
                 break;
+        }
+    }
+
+    private async Task<SwitchNext> SwitchPress(Running running, IPageWindow window, AirlineSwitchSteps switching, SwitchNext.Act act)
+    {
+        OnePress form = new(_gate, clock, () => _running == running, () =>
+        {
+            log?.Invoke("airline switch: pressed");
+            return window.AskAsync(act.Command, acts: true, act.Document);
+        });
+        lock (_gate) running.Press = form;
+        if (!form.Yes(running.MayPress is null || await running.MayPress())) return switching.NotMade();
+        await running.Source.SwitchAsync(() => true, act.Name, form, running.Stop.Token);
+        if (form.Over() != Went.ToThePage)
+        {
+            // Taken back, or the plugin asked for no press: nothing was pressed, and that is certain.
+            log?.Invoke("airline switch: no press was made");
+            return switching.NotMade();
+        }
+        var clicked = PageSaid.Done(await form.SaidAsync(running.Stop.Token));
+        lock (_gate)
+        {
+            // From here on the steps say whether it was.
+            running.Press = null;
+            return switching.Acted(clicked);
         }
     }
 

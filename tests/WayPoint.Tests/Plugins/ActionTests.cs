@@ -34,8 +34,9 @@ public sealed class ActionTests
 
     private static readonly (string Action, string Member, Func<PluginActions, FlightRoles?, Task<Answer<ActState>>> Do)[] Each =
     [
-        (Capability.Book, "BookAsync", (a, f) => a.DoAsync<IBooksFlights>(f, (p, ct) => p.BookAsync(new("XEXA", "XEXB", "X-EXMP", null, null, null), ct), default)),
-        (Capability.Jumpseat, "JumpseatAsync", (a, f) => a.DoAsync<IJumpseats>(f, (p, ct) => p.JumpseatAsync("XEXA", ct), default)),
+        (Capability.Book, "BookAsync", (a, f) => a.DoAsync<IBooksFlights>(f, (p, ct) => p.BookAsync(new("XEXA", "XEXB", "X-EXMP", null, null, null), null!, ct), default)),
+        (Capability.Jumpseat, "JumpseatAsync", (a, f) => a.DoAsync<IJumpseats>(f, (p, ct) => p.JumpseatAsync("XEXA", null!, ct), default)),
+        (Capability.SwitchAirline, "SwitchAsync", (a, f) => a.DoAsync<ISwitchesAirlines>(f, (p, ct) => p.SwitchAsync("Sample Air", null!, ct), default)),
         (Capability.File, "SendAsync", (a, f) => a.DoAsync<ISendsPlans>(f, (p, ct) => p.SendAsync(Booking, ct), default)),
         (Capability.File, "FileAsync", (a, f) => a.DoAsync<IFilesPlans>(f, (p, ct) => p.FileAsync(Plan, null!, ct), default)),
         (Capability.MakePlan, "MakeAsync", (a, f) => a.DoAsync<IMakesPlans>(f,
@@ -50,7 +51,7 @@ public sealed class ActionTests
     [Fact]
     public void The_actions_are_the_plan_s_and_none_cancels_changes_or_unpauses()
     {
-        Assert.Equal(["book", "jumpseat", "makePlan", "file", "connect", "disconnect", "trackerStart", "trackerComplete", "trackerSubmit"],
+        Assert.Equal(["book", "jumpseat", "switchAirline", "makePlan", "file", "connect", "disconnect", "trackerStart", "trackerComplete", "trackerSubmit"],
             Capability.Actions.Select(a => a["action.".Length..]));
         // Each action a plugin can be called for has its place, and no contract has a member with such a name.
         var acts = typeof(IAct).Assembly.GetTypes().Where(t => t.IsInterface && t != typeof(IAct) && t.IsAssignableTo(typeof(IAct))).ToList();

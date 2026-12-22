@@ -29,7 +29,6 @@ public static class EmbeddedSignIn
         var host = start.Host.ToLowerInvariant();
         if (host.Contains("simbrief") || host.Contains("navigraph")) return "SimBrief (Navigraph)";
         if (host.Contains("vatsim")) return "VATSIM";
-        if (host.Contains("vamsys")) return "vAMSYS";
         return "airline";
     }
 

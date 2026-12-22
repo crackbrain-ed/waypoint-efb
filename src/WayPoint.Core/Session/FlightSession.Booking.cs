@@ -72,11 +72,14 @@ public sealed partial class FlightSession
     public bool BookingWanted(string id) =>
         BookingAskOpen(id) && !_rowsUnread && Settings.Airline is not null && _flight!.State.Booking?.Number is null;
 
+    /// <summary>The airline in use, by what its plugin declared.</summary>
+    public FlightAirline Site => FlightAirline.Of(_plugins);
+
     /// <summary>The job for the window; null when none is wanted or the flight has no pick.</summary>
     public BookingJob? BookingJobFor(string id, IBookingJobTold told)
     {
         if (!BookingWanted(id) || Settings.Airline is not { } site) return null;
-        // Without a flight picked on Fly there is nothing to fill in: the pilot picks it on vAMSYS's page.
+        // Without a flight picked on Fly there is nothing to fill in: the pilot picks it on the airline's page.
         if (!Settings.BookForMe || ValuesToBook() is not { } values)
             return new(id, BookingSite.For(site), BookingValues.None, false, told) { ByHand = true };
         var record = _flight!.State.Booking;
@@ -86,7 +89,8 @@ public sealed partial class FlightSession
     /// <summary>From the Start and the pick alone: nothing read from the sim or a plan is booked.</summary>
     private BookingValues? ValuesToBook() =>
         _flight is { Start: { To: { } to } start, State.Pick: { } pick }
-            ? new(start.From, to, pick.Registration, pick.Callsign, pick.DepartureTime, Tools.Online(start.Scenario), pick.Row)
+            ? new(start.From, to, pick.Registration, pick.Callsign, pick.DepartureTime,
+                Site.NetworkWord(Tools.Online(start.Scenario) ? NetworkClient.FlightNetwork.Flown(_plugins, start.Scenario).Name : null), pick.Row)
             : null;
 
     /// <summary>
@@ -116,6 +120,24 @@ public sealed partial class FlightSession
     }
 
     /// <summary>
+    /// After <see cref="MayBook"/> said yes: why the press is not to be made any more, while the flight still wants its booking. Null: it stands.
+    /// The values are the Start's and the pick's, so nothing that is read later appears in them or goes missing.
+    /// </summary>
+    public BookingAt? BookingOff(string id, BookingValues read) => !BookingWanted(id) ? null
+        : _flight!.Active ? BookingAt.Moved : read != ValuesToBook() ? BookingAt.NotPressed : null;
+
+    /// <summary>
+    /// The press allowed just before was taken back in time, so it was never made: the flight has it again, after a look for a
+    /// booking. One with an earlier press that may have booked keeps that.
+    /// </summary>
+    public void BookingTakenBack(string id, BookingAt why, DateTimeOffset now)
+    {
+        if (_flight?.Id != id) return;
+        GiveBackPress(now);
+        Booking(id, new(why), now);
+    }
+
+    /// <summary>
     /// The pilot's "Try again": allowed while the booking ask is open, no booking number is known and wayPoint is not at
     /// it. With the press used, one more is allowed, and only after a look that finds no booking.
     /// </summary>
@@ -138,8 +160,13 @@ public sealed partial class FlightSession
     /// </summary>
     private void TakeBackPress(string id, DateTimeOffset now)
     {
-        if (_booking is not { Step.At: BookingAt.NotPressed or BookingAt.OtherAirline } held || held.FlightId != id
-            || _flight!.State.Booking is not { PressedAt: not null, RetryAt: null, Again: false, Number: null } record) return;
+        if (_booking is not { Step.At: BookingAt.NotPressed or BookingAt.OtherAirline } held || held.FlightId != id) return;
+        GiveBackPress(now);
+    }
+
+    private void GiveBackPress(DateTimeOffset now)
+    {
+        if (_flight!.State.Booking is not { PressedAt: not null, RetryAt: null, Again: false, Number: null } record) return;
         _flight.State.Booking = record with { PressedAt = null, RetryAt = now };
         _recorder.Touch();
     }
@@ -164,7 +191,7 @@ public sealed partial class FlightSession
         flight.State.Booking = new(flight.State.Booking?.PressedAt, number, now);
         _recorder.Touch();
         if (_booking is not { Step.At: BookingAt.Booked } said || said.FlightId != id) Booking(id, new(BookingAt.Booked), now);
-        if (Plan is { } plan) Apply(plan.BookedInVamsys(now), now);
+        if (Plan is { } plan) Apply(plan.BookedAtAirline(now), now);
         _recorder.Flush(now);
         return true;
     }

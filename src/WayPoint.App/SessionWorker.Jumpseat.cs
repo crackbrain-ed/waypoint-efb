@@ -14,6 +14,8 @@ public sealed partial class SessionWorker
     /// <summary>Used on the session's channel only, as all of this.</summary>
     private JumpseatView? _jumpseat;
     private JumpseatPress? _pressed;
+    /// <summary>The airline a press was allowed at, until the page has it or the window is gone.</summary>
+    private string? _jumpseatYes;
     /// <summary>The pilot's username where it was pressed. In memory only, and never said: after a restart it is not known.</summary>
     private string? _pressedAs;
     /// <summary>The reading held when it was pressed, by when it began: no reading runs during a jumpseat, so any other began after it.</summary>
@@ -97,10 +99,10 @@ public sealed partial class SessionWorker
         }
         var result = MayRead(s, out var site);
         if (result != ListsResult.Ok) return result;
-        if (_plans is not { Jumpseat: { } window, Lists: { } lists } plans) return ListsResult.SetupNeeded;
+        if (_plans is not { Jumpseat: { } window, Lists: { } lists } plans || s.Site.JumpseatSite is not { } moves) return ListsResult.SetupNeeded;
         if (_pressed is not null) return ListsResult.JumpseatOpen;
         if (lists.View is not { At: ListsAt.Ready, From: { } from } || from == icao) return ListsResult.NoAirport;
-        if ((plans.Outside?.Until(BookingAddress.JumpseatSite) ?? window.Until(site)) is { } limited) Say(s, Limited(icao, limited));
+        if ((plans.Outside?.Until(moves) ?? window.Until(site)) is { } limited) Say(s, Limited(icao, limited));
         else
         {
             StopReading();
@@ -113,6 +115,21 @@ public sealed partial class SessionWorker
         return ListsResult.Ok;
     });
 
+    /// <summary>
+    /// After each work item: a jumpseat that was allowed its press and has not made it is judged once more. Taken back, it was never
+    /// made, and what was written down for it goes.
+    /// </summary>
+    private void EndJumpseat()
+    {
+        if (_jumpseatYes is not { } host || _plans is not { Jumpseat: { } window } plans) return;
+        if (Jumpseating && AirlinePages.Automatic(plans.Setup.Settings) && _session.CanStart
+            && string.Equals(plans.Setup.Settings.Airline!.Host, host, StringComparison.OrdinalIgnoreCase)) return;
+        _jumpseatYes = null;
+        if (_pressed is null || !window.StopUnpressed()) return;
+        DropPress();
+        Say(_session, null);
+    }
+
     private static JumpseatView Limited(string icao, OutsideHold held) => new(JumpseatAt.Limited, icao) { Says = held.Words, Until = held.At };
 
     /// <summary>Right before the click: still this airline, and the press written down.</summary>
@@ -121,17 +138,18 @@ public sealed partial class SessionWorker
         var icao = ask.Icao;
         var plans = _plans!;
         JumpseatView? no = null;
-        if (AirlinePages.Automatic(plans.Setup.Settings) && session.CanStart && _pressed is null && Jumpseating
+        if (AirlinePages.Automatic(plans.Setup.Settings) && session.CanStart && _pressed is null && Jumpseating && session.Site.JumpseatSite is { } moves
             && string.Equals(plans.Setup.Settings.Airline!.Host, host, StringComparison.OrdinalIgnoreCase))
         {
-            if (plans.Outside?.Until(BookingAddress.JumpseatSite) is { } held) no = Limited(icao, held);
+            if (plans.Outside?.Until(moves) is { } held) no = Limited(icao, held);
             else
             {
                 JumpseatPress press = new(host, icao, plans.Clock.GetUtcNow());
                 if (plans.JumpseatPress?.Save(press) == true)
                 {
                     (_pressed, _pressedAs, _readBefore) = (press, ask.Pilot, plans.Lists?.Began);
-                    plans.Outside?.Take(BookingAddress.JumpseatSite);
+                    plans.Outside?.Take(moves);
+                    _jumpseatYes = host;
                     return true;
                 }
                 no = new(JumpseatAt.NotSaved, icao);
@@ -209,7 +227,7 @@ public sealed partial class SessionWorker
         // After a restart nobody knows whose reading it is: only where it has the pilot is said.
         if (restarted) return new(JumpseatAt.Elsewhere, press.Icao) { Says = $"vAMSYS has you at {from}{(from == press.Icao ? "" : $", not {press.Icao}")}." };
         if (from is null || from == press.Icao) return new(JumpseatAt.Done, press.Icao);
-        var until = plans.Outside?.Until(BookingAddress.JumpseatSite)?.At;
+        var until = session.Site.JumpseatSite is { } moves ? plans.Outside?.Until(moves)?.At : null;
         return _refusal is { } says ? new(JumpseatAt.Refused, press.Icao) { Says = says, Until = until } : new(JumpseatAt.NotDone, press.Icao) { Until = until };
     }
 
@@ -225,6 +243,8 @@ public sealed partial class SessionWorker
             try { return await worker.Command((s, _) => worker.MayJumpseat(s, ask, host)); }
             catch (OperationCanceledException) { return false; }
         }
+
+        public bool SwitchedOn => worker._plans is { } plans && AirlinePages.Automatic(plans.Setup.Settings);
 
         public void Over(JumpseatOver over) => worker._work.Writer.TryWrite((s, _) => worker.JumpseatOver(s, ask, host, over));
     }

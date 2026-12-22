@@ -19,10 +19,13 @@ internal static class SimBriefPlugged
         PluginRegistry.Start([() => new SimBriefPlugin()], _ => { }, Services.HostParts(new FixtureLoopback("none", () => TimeSpan.Zero), PluginPc.Invented("none", _ => null), outside, PluginPages.Nothing));
 
     /// <summary>With nothing outside: for a flight that has only its kept plan to read.</summary>
-    public static PluginRegistry Quiet => Registry(PluginOutside.Nothing);
+    public static PluginRegistry Quiet => WithAirline();
 
     /// <summary>The same with the flight tracker beside it.</summary>
-    public static PluginRegistry QuietWithTracker => PluginRegistry.Start([() => new SimBriefPlugin(), () => new WayPoint.Plugins.Pegasus.PegasusPlugin()], _ => { },
+    public static PluginRegistry QuietWithTracker => WithAirline(() => new WayPoint.Plugins.Pegasus.PegasusPlugin());
+
+    // The airline's plugin is there too: what an airline flight says and asks is its.
+    private static PluginRegistry WithAirline(params Func<IPlugin>[] more) => PluginRegistry.Start([() => new SimBriefPlugin(), () => new WayPoint.Plugins.Vamsys.VamsysPlugin(), .. more], _ => { },
         Services.HostParts(new FixtureLoopback("none", () => TimeSpan.Zero), PluginPc.Invented("none", _ => null), PluginOutside.Nothing, PluginPages.Nothing));
 
     public static PluginPlans Over(PluginOutside outside) => PluginPlans.Of(Registry(outside));

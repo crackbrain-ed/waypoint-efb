@@ -3,6 +3,7 @@ using System.Text.RegularExpressions;
 using WayPoint.App;
 using WayPoint.Core.Booking;
 using WayPoint.Core.Pages;
+using WayPoint.Core.Plugins.Contracts;
 using WayPoint.Core.Setup;
 
 namespace WayPoint.Tests;
@@ -13,16 +14,16 @@ public sealed class JumpseatPageScriptTests
     [Fact]
     public void It_has_one_click_a_list_of_what_is_never_clicked_and_reads_no_secret()
     {
-        Assert.Single(Regex.Matches(JumpseatPageScript.Source, @"\.click\(\)"));
-        Assert.Contains("/cancel|rebook|pirep|claim|book|create|delete/i", JumpseatPageScript.Source);
+        Assert.Single(Regex.Matches(VamsysPages.Jumpseat, @"\.click\(\)"));
+        Assert.Contains("/cancel|rebook|pirep|claim|book|create|delete/i", VamsysPages.Jumpseat);
         foreach (var secret in new[] { "document.cookie", "localStorage", "sessionStorage", "password.value", "fetch(", "XMLHttpRequest" })
-            Assert.DoesNotContain(secret, JumpseatPageScript.Source);
+            Assert.DoesNotContain(secret, VamsysPages.Jumpseat);
     }
 
     [Fact]
     public void The_code_goes_in_as_data()
     {
-        using var act = JsonDocument.Parse(JumpseatPageScript.Act("press", JumpseatStepsTests.Ask with { Icao = "XEXA\");x(\"" }, JumpseatStepsTests.Chosen));
+        using var act = JsonDocument.Parse(JumpseatCommand.Act("press", JumpseatStepsTests.Ask with { Icao = "XEXA\");x(\"" }, JumpseatStepsTests.Chosen));
         Assert.Equal("XEXA\");x(\"", act.RootElement.GetProperty("icao").GetString());
         Assert.Equal(("airline.example", "/phoenix/flight-center/routes"), (act.RootElement.GetProperty("host").GetString(), act.RootElement.GetProperty("path").GetString()));
     }
@@ -31,9 +32,9 @@ public sealed class JumpseatPageScriptTests
     public void A_wrong_shape_is_nothing()
     {
         var json = JsonSerializer.Serialize(JumpseatStepsTests.Box, JsonSerializerOptions.Web);
-        Assert.NotNull(JumpseatPageScript.Parse(json));
+        Assert.NotNull(VamsysPages.JumpseatOf(json));
         foreach (var bad in new[] { "null", "[]", "{}", json.Replace("\"known\":true", "\"known\":1"), json.Replace("\"robot\":false,", "") })
-            Assert.Null(JumpseatPageScript.Parse(bad));
+            Assert.Null(VamsysPages.JumpseatOf(bad));
     }
 
     private const string Files = "fixtures/vamsys-page/jumpseat.html";
@@ -111,7 +112,7 @@ public sealed class JumpseatPageScriptTests
             using (var host = new WebViewPageHost(folder.Path, ui.Post, new RecordingUrlOpener(), localOnly: true))
             {
                 // The script itself, and the clicks the page saw.
-                var script = $"function (c) {{ return c.do === 'clicks' ? window.clicks : c.do === 'list' ? ({VamsysPages.Place.Script})(c) : ({JumpseatPageScript.Source})(c); }}";
+                var script = $"function (c) {{ return c.do === 'clicks' ? window.clicks : c.do === 'list' ? ({VamsysPages.Place.Script})(c) : ({VamsysPages.Jumpseat})(c); }}";
                 var window = host.Open(new("Test", new Uri(pages.Origin, "/start"), new PageRules([pages.Origin]), script), _ => { });
                 async Task<string> Ask(string command, string path)
                 {
@@ -128,15 +129,15 @@ public sealed class JumpseatPageScriptTests
                 foreach (var (name, (_, presses)) in Boxes)
                 {
                     window.Go(new Uri(pages.Origin, "/" + name));
-                    var look = JumpseatPageScript.Parse(await Ask(JumpseatPageScript.Look(JumpseatStepsTests.Ask), "/" + name))!;
+                    var look = VamsysPages.JumpseatOf(await Ask(JumpseatCommand.Look(JumpseatStepsTests.Ask), "/" + name))!;
                     var read = VamsysPages.List(await Ask(WayPoint.Core.Booking.Lists.AirlineCommand.List, "/" + name))!.Pilot;
                     Assert.Equal((name, name switch { "another-airline" => "EXB0001", "no-header" or "names-differ" or "no-username" or "one-copy" or "two-headers" => null, _ => "EXA0000" }), (name, read));
                     Assert.Equal((name, read == "EXA0000"), (name, look.Same));
                     Assert.Equal((name, true, name == "two-boxes" ? 2 : 1), (name, look.Ready, look.Buttons));
-                    async Task<string> Act(string what, JumpseatLook seen, string icao = "XEXA") => await Ask(JumpseatPageScript.Act(what, JumpseatStepsTests.Ask with { Icao = icao }, seen), "/" + name);
+                    async Task<string> Act(string what, JumpseatLook seen, string icao = "XEXA") => await Ask(JumpseatCommand.Act(what, JumpseatStepsTests.Ask with { Icao = icao }, seen), "/" + name);
                     async Task Refuses(JumpseatLook seen, string icao = "XEXA")
                     {
-                        Assert.True(JumpseatPageScript.NotClicked(await Act("press", seen, icao)), name);
+                        Assert.False(PageSaid.Done(await Act("press", seen, icao)), name);
                         Assert.Equal("[]", await Ask("""{"do":"clicks"}""", "/" + name));
                     }
                     if (name == "known")
@@ -148,16 +149,16 @@ public sealed class JumpseatPageScriptTests
                         await Refuses(look with { Path = "/other" });
                         await Refuses(look, "XEXD");
                         // The check itself clicks nothing.
-                        Assert.True(BookingPageScript.Done(await Act("check", look)));
+                        Assert.True(PageSaid.Done(await Act("check", look)));
                         Assert.Equal("[]", await Ask("""{"do":"clicks"}""", "/known"));
                     }
                     if (!presses)
                     {
-                        if (name != "never") Assert.False(BookingPageScript.Done(await Act("check", look)), name);
+                        if (name != "never") Assert.False(PageSaid.Done(await Act("check", look)), name);
                         await Refuses(look);
                         continue;
                     }
-                    Assert.True(BookingPageScript.Done(await Act("press", look)), name);
+                    Assert.True(PageSaid.Done(await Act("press", look)), name);
                     Assert.Equal("""["Submit"]""", await Ask("""{"do":"clicks"}""", "/" + name));
                 }
                 ui.Run(() => { host.Dispose(); return 0; });

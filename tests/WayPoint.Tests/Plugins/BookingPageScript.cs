@@ -1,35 +1,15 @@
 using System.Text.Json;
+using WayPoint.Core.Booking;
 using WayPoint.Core.Pages;
 using WayPoint.Core.Plugins.Contracts;
 
-namespace WayPoint.Core.Booking;
+namespace WayPoint.Tests.Plugins;
 
-/// <summary>What one look at a vAMSYS page said. Texts are for comparison and for the ask only, never logged or stored.</summary>
-public sealed record BookingLook(bool Ready, double Origin, string Path, bool SignIn,
-    bool AdditionalBooking, bool ListRead, IReadOnlyList<string> Departures, int Matches, bool More,
-    string? From, string? To, string? Aircraft, int AircraftOptions, string? Callsign,
-    string? Time, string? TimeKind, IReadOnlyList<string> Zones, string? Network, bool NetworkOffered,
-    bool ReadyToDispatch, int Buttons, IReadOnlyList<string> Messages, bool Robot = false, bool PageSizeOffered = false,
-    string PageMark = "")
-{
-    /// <summary>The site's security check stands before the page; nothing on it is read.</summary>
-    public static BookingLook Checking(Uri address) => new(true, 0, address.AbsolutePath, false, false, false, [], 0, false, null, null, null, 0,
-        null, null, null, [], null, false, false, 0, [], Robot: true);
-
-    /// <summary>vAMSYS's "Virtual Airline Changed" page: the airline was switched elsewhere. Nothing is pressed on it.</summary>
-    public bool Changed { get; init; }
-}
-
-/// <summary>
-/// The only script wayPoint runs on vAMSYS. It finds things by role and label, reads the fields named in its label table,
-/// and clicks through one helper that knows a closed list. No cookie, password or other text is read; of a robot check's
-/// answer only whether there is one.
-/// </summary>
-public static class BookingPageScript
+/// <summary>The booking page's script and its strict reader as the core had them in 1.0.12, before they were the plugin's: only for the comparison with those.</summary>
+internal static class BookingPageScript
 {
     private const int Short = 60, Long = 200, Most = 50;
 
-    // The words of the real pages, as seen on 19 December 2026. The one place to change when they change.
     public const string Source = """
         function (command) {
           var LABELS = {
@@ -53,12 +33,15 @@ public static class BookingPageScript
             duration: ['ETE', 'Duration', 'Flight time', 'Block time'],
             days: ['Opr', 'Days', 'Operates'],
             pageSize: ['Per page', 'Show', 'Rows per page', 'Page size'],
-            next: ['Next', 'Next page']
+            next: ['Next', 'Next page'],
+            passengers: ['Passengers'],
+            level: ['Flight level', 'Cruise level', 'Level'],
+            alternate: ['Alternate']
           };
           var HARMLESS = ['No alternate selected'];
           var NEVER = /cancel|rebook|jumpseat|pirep|claim|\b(un)?star\b|\bregister\b/i;
 
-        """ + PageSigns.Robot + PageSigns.SignIn + PageSigns.Pilot + PageSigns.Changed + """
+        """ + PageSigns.Robot + PageSigns.SignIn + AirlinePageScripts.Pilot + AirlinePageScripts.Changed + """
 
           var tidy = function (text) { return String(text || '').replace(/\s+/g, ' ').trim(); };
           var same = function (text, names) {
@@ -190,6 +173,39 @@ public static class BookingPageScript
             };
             return link(LABELS.view, '/phoenix/flight-center/booking') || link(LABELS.open, '/phoenix/flight-center/routes');
           };
+          // "From Example Field": the list's own words for where its flights leave. Two different ones say nothing.
+          var listName = function () {
+            var says = function (el) { var m = tidy(el.textContent).match(/^From (\S.{1,59})$/); return m ? m[1] : null; };
+            var names = all(document, 'h1, h2, h3, h4, h5, h6, p, span, div').filter(function (el) {
+              return el.children.length < 3 && !el.closest('table, nav, label, a, button, dialog, [role=dialog]') && says(el) && seen(el);
+            }).filter(function (el, i, found) { return !found.some(function (f) { return f !== el && el.contains(f); }); })
+              .map(says).filter(function (n, i, a) { return a.indexOf(n) === i; });
+            return names.length === 1 ? names[0] : null;
+          };
+          // The booking page's two airports: the one code beside each label, or neither.
+          var bookedRoute = function () {
+            if (!/^\/phoenix\/flight-center\/booking(\/[A-Za-z0-9-]{1,32})?\/?$/.test(location.pathname)) return null;
+            var leaves = all(document, 'body *').filter(function (el) { return el.children.length === 0 && seen(el); });
+            var side = function (names, others) {
+              var found = [];
+              leaves.filter(function (l) { return same(l.textContent, names); }).forEach(function (label) {
+                var boxes = [label.nextElementSibling, label.parentElement, label.parentElement && label.parentElement.parentElement];
+                for (var i = 0; i < boxes.length; i++) {
+                  var inside = leaves.filter(function (l) { return boxes[i] && boxes[i].contains(l); });
+                  if (inside.some(function (l) { return same(l.textContent, others); })) return;
+                  var codes = inside.filter(function (l) { return !same(l.textContent, names); }).map(function (l) {
+                    var m = tidy(l.textContent).match(/^([A-Z][A-Z0-9]{3})( \/ [A-Z0-9]{3})?$/);
+                    return m ? m[1] : null;
+                  }).filter(function (c) { return c; });
+                  if (codes.length) { found = found.concat(codes); return; }
+                }
+              });
+              found = found.filter(function (c, i, a) { return a.indexOf(c) === i; });
+              return found.length === 1 ? found[0] : null;
+            };
+            var from = side(LABELS.from, LABELS.to), to = side(LABELS.to, LABELS.from);
+            return from && to && from !== to ? [from, to] : null;
+          };
           // The zone of the ETD column stands only at its filter: "ETD From (UTC)".
           var listZones = function () {
             return all(document, 'label, legend').filter(function (l) { return /^ETD /i.test(tidy(l.textContent)); })
@@ -251,6 +267,13 @@ public static class BookingPageScript
             for (var i = 0; i < text.length; i++) hash = (hash * 31 + text.charCodeAt(i)) | 0;
             return list.length + ':' + hash;
           };
+          var fleetOptions = function (el) {
+            if (!el) return [];
+            var options = el.tagName === 'SELECT' ? Array.prototype.slice.call(el.options)
+              : isCombo(el) ? optionsOf(el) : all(document, '[role=option]').filter(seen);
+            return options.map(function (o) { return tidy(o.textContent); }).filter(function (t) { return t; });
+          };
+
           var aircraftOptions = function (el) {
             if (!el) return [];
             var options = el.tagName === 'SELECT' ? Array.prototype.slice.call(el.options)
@@ -389,7 +412,7 @@ public static class BookingPageScript
             return click(option, true);
           };
 
-          if (command.do !== 'look') {
+          if (command.do !== 'look' && command.do !== 'list' && command.do !== 'aircraftList') {
             if (performance.timeOrigin !== command.origin || location.pathname !== command.path) return { done: false };
             // The airline the pilot picked: the one card with that id, only while its name and code are as they were shown.
             if (command.do === 'pick') {
@@ -415,6 +438,13 @@ public static class BookingPageScript
               return { done: !!on && click(on, true) };
             }
             var now = read();
+            if (command.do === 'openAircraft') {
+              var opened = now.fields.aircraft;
+              if (!opened || opened.tagName === 'SELECT') return { done: !!opened };
+              if (isCombo(opened)) return { done: open(opened) };
+              opened.focus();
+              return { done: click(opened, true) };
+            }
             if (command.do === 'search') {
               var box = now.fields.aircraft;
               if (!box) return { done: false };
@@ -461,6 +491,30 @@ public static class BookingPageScript
           }
 
           var list = rows(), r = read();
+          if (command.do === 'list' || command.do === 'aircraftList') {
+            var short = function (t) { return t === null ? null : String(t).slice(0, 60); };
+            // The pilot's airlines, on the choice page only. Nothing is pressed here.
+            var airlines = command.do === 'list' ? airlineCards() : null;
+            if (airlines && airlines.cards) airlines = { cards: airlines.cards.map(function (c) { return { id: c.id, name: c.name, prefix: c.prefix, pilot: c.pilot }; }) };
+            var figure = function (names) { return short(valueOf(field(document, names))); };
+            var size = pageSizeField();
+            var isOpen = command.do === 'list' && bookingOpen(), route = command.do === 'list' ? bookedRoute() : null;
+            var shown = command.do === 'list' ? list.list.slice(0, 200) : [];
+            var fleet = command.do === 'aircraftList' ? fleetOptions(r.fields.aircraft) : [];
+            return {
+              ready: document.readyState !== 'loading', origin: performance.timeOrigin, path: location.pathname,
+              signIn: signIn(), robot: robot(), listRead: list.read,
+              more: nextControl() !== null, pageSize: !!size && size.box.value !== size.value, mark: pageMark(list.list),
+              rows: shown.map(function (x) {
+                return { to: short(x.to), from: short(x.from), flight: short(x.flight), operator: short(x.operator), types: short(x.types),
+                  departs: short(x.departs), arrives: short(x.arrives), duration: short(x.duration), days: short(x.days), zones: x.zones };
+              }),
+              from: short(r.from || listFrom()), passengers: figure(LABELS.passengers), level: figure(LABELS.level),
+              alternate: figure(LABELS.alternate), aircraft: fleet.slice(0, 301).map(function (t) { return t.slice(0, 60); }),
+              airlines: airlines, changed: airlineChanged(), pilot: command.do === 'list' ? pilot() : null,
+              open: isOpen, listName: isOpen ? short(listName()) : null, bookedFrom: route && route[0], bookedTo: route && route[1]
+            };
+          }
           var cut = function (t) { return t === null ? null : t.slice(0, 60); };
           var departures = list.list.filter(function (x) { return x.from !== null; }).map(function (x) { return String(x.from).slice(0, 60); })
             .filter(function (v, i, a) { return a.indexOf(v) === i; }).slice(0, 50);
@@ -479,27 +533,6 @@ public static class BookingPageScript
           };
         }
         """;
-
-    /// <summary>A look that asks for no flight: for whether the pilot is signed in.</summary>
-    public static string LookOnly { get; } = JsonSerializer.Serialize(new { @do = "look", from = "", to = "", reg = "", network = "" });
-
-    public static string Look(BookingValues v) =>
-        JsonSerializer.Serialize(new { @do = "look", from = v.From, to = v.To, reg = v.Registration, network = v.Network, row = Row(v) });
-
-    private static object? Row(BookingValues v) => v.Row is { } row ? Lists.AirlineCommand.Of(row) : null;
-
-    /// <summary>An act: it does nothing once the document or the path is another one.</summary>
-    public static string Act(string what, BookingValues v, BookingLook seen, string? value = null) =>
-        JsonSerializer.Serialize(new { @do = what, origin = seen.Origin, path = seen.Path, from = v.From, to = v.To, reg = v.Registration, value, row = Row(v) });
-
-    /// <summary>The click: only while every compared field is as it was last looked at.</summary>
-    /// <param name="pilot">The pilot's username at the airline the flight was picked from; null: not known, and not compared.</param>
-    public static string Press(BookingValues v, BookingLook seen, string? pilot = null) => JsonSerializer.Serialize(new
-    {
-        @do = "press", origin = seen.Origin, path = seen.Path, from = v.From, to = v.To, reg = v.Registration, pilot,
-        seen = new { from = seen.From, to = seen.To, aircraft = seen.Aircraft, callsign = seen.Callsign, time = seen.Time, network = seen.Network,
-            timeKind = seen.TimeKind, zones = seen.Zones },
-    });
 
     /// <summary>Strict: a wrong shape is null. Texts are cut and cleaned.</summary>
     public static BookingLook? Parse(string json)
@@ -543,42 +576,14 @@ public static class BookingPageScript
             if (!r.TryGetProperty("origin", out var o) || o.ValueKind != JsonValueKind.Number || !o.TryGetDouble(out origin)) return null;
             if (Text("path", 500) is not { } path) return null;
             var look = new BookingLook(Bool("ready"), origin, path, Bool("signIn"), Bool("additionalBooking"), Bool("listRead"),
-                Texts("departures", Short, Most), Count("matches"), Bool("more"), Text("from"), Text("to"), Text("aircraft"),
-                Count("aircraftOptions"), Text("callsign"), Text("time"), Text("timeKind"), Texts("zones", Short, 6), Text("network"),
+                [.. Texts("departures", Short, Most)], Count("matches"), Bool("more"), Text("from"), Text("to"), Text("aircraft"),
+                Count("aircraftOptions"), Text("callsign"), Text("time"), Text("timeKind"), [.. Texts("zones", Short, 6)], Text("network"),
                 Bool("networkOffered"), Bool("readyToDispatch"), Count("buttons"),
-                Texts("messages", Long, 3).Where(m => m.Length > 0 && m != "No alternate selected").ToList(), Bool("robot"),
+                [.. Texts("messages", Long, 3).Where(m => m.Length > 0 && m != "No alternate selected")], Bool("robot"),
                 Bool("pageSizeOffered"), Text("pageMark") ?? "");
             // Optional: an older answer has none.
             return bad ? null : look with { Changed = r.TryGetProperty("changed", out var changed) && changed.ValueKind == JsonValueKind.True };
         }
         catch (Exception e) when (e is JsonException or InvalidOperationException) { return null; }
-    }
-
-    /// <summary>The press on one airline's card: only the card with this id, and only while its name and code are these.</summary>
-    public static string Pick(AirlineCard card, double origin, string path) =>
-        JsonSerializer.Serialize(new { @do = "pick", origin, path, id = card.Id, name = card.Name, prefix = card.Prefix });
-
-    /// <summary>Whether an act was done.</summary>
-    public static bool Done(string json)
-    {
-        try
-        {
-            using var doc = JsonDocument.Parse(json);
-            return doc.RootElement.ValueKind == JsonValueKind.Object && doc.RootElement.TryGetProperty("done", out var d)
-                && d.ValueKind == JsonValueKind.True;
-        }
-        catch (JsonException) { return false; }
-    }
-
-    /// <summary>What a press said of the airline: "same", "other" or "unread"; null when it said nothing.</summary>
-    public static string? Airline(string json)
-    {
-        try
-        {
-            using var doc = JsonDocument.Parse(json);
-            return doc.RootElement.ValueKind == JsonValueKind.Object && doc.RootElement.TryGetProperty("airline", out var a)
-                && a.ValueKind == JsonValueKind.String && a.GetString() is "same" or "other" or "unread" ? a.GetString() : null;
-        }
-        catch (JsonException) { return null; }
     }
 }

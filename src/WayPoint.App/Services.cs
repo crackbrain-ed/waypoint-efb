@@ -163,11 +163,6 @@ public sealed record Services(
             var host = pages ?? new WebViewPageHost(o.DataFolder, post, opener, localOnly: true, log);
             var apps = new FixedApps();
             var bookingPages = new FakeBookingPages(Path.Combine(folder, "vamsys-page"), o.BookPage, sim.Clock.GetUtcNow, opener.BookingMade, pagesFaster);
-            BookingSite BookingPages(BookingSite real)
-            {
-                var origin = bookingPages.Start();
-                return new(new PageRules([origin]), new Uri(origin, real.Start.PathAndQuery));
-            }
             var filingPage = new FakeFilingPage(Path.Combine(folder, "vatsim-page"), o.FilePage, sim.Clock.GetUtcNow);
             // Every window of a plugin shows the invented pages that stand for its site.
             var standIns = PagesOf(host, () => plugins, airframes, log, plugin => plugin switch
@@ -214,7 +209,7 @@ public sealed record Services(
             var window = new PlanWindow(host, planClock ?? TimeProvider.System, job => standIns.Planning(job.On, job.Address), log, airframes.Seen);
             var lists = new WayPoint.Core.Booking.Lists.AirlineListWindow(host, listsClock ?? clock, at => standIns.Airline(at.Start), log, sim.Clock.GetUtcNow,
                 s => sessions.Seen(SignInSites.Airline, s));
-            var booking = new BookingWindow(host, clock, BookingPages, log, sim.Clock.GetUtcNow,
+            var booking = new BookingWindow(host, clock, at => standIns.Airline(at.Start), log, sim.Clock.GetUtcNow,
                 s => sessions.Seen(SignInSites.Airline, s));
             var plans = new FixturePlans(Path.Combine(folder, "simbrief"), () => opener.LastStaticId, airline: () => opener.LastWasAirline,
                 unmade: () => window.Making is { } id && opener.LastMadeStaticId != id, booked: () => opener.Booking,
@@ -240,7 +235,7 @@ public sealed record Services(
                 Plugins = plugins, OwnPages = standIns, Own = new(o.DataFolder, plugins),
                 KeyedFlights = new KeyedPluginSource(WayPoint.Plugins.BuiltIn.KeyedFlights, plugins, savedFlights, log),
                 FreeFlights = new FreePluginSource(WayPoint.Plugins.BuiltIn.FreeFlights, plugins, savedFlights, log),
-                Jumpseat = new(host, clock, BookingPages, log, s => sessions.Seen(SignInSites.Airline, s)),
+                Jumpseat = new(host, clock, at => standIns.Airline(at.Start), log, s => sessions.Seen(SignInSites.Airline, s)),
                 AirlineEvents = new WayPoint.Core.Events.AirlineEventsWindow(host, clock, at => standIns.Airline(at.Start), log, sim.Clock.GetUtcNow, s => sessions.Seen(SignInSites.Airline, s), () => NamesOf(plugins)),
                 NetworkEvents = played is null ? new NoNetwork() : played,
                 Places = WayPoint.Core.Events.AirportPlaces.WithFile(Path.Combine(folder, "vatsim", "places.json")),
@@ -288,7 +283,7 @@ public sealed record Services(
             TrackingOf(plugins, pc), memory,
             processes, closer,
             real, new PlanWindow(gated, TimeProvider.System, job => own.Planning(job.On, job.Address), log, airframes.Seen),
-            new BookingWindow(gated, TimeProvider.System, site => site, log, session: s => checks.Seen(SignInSites.Airline, s)),
+            new BookingWindow(gated, TimeProvider.System, at => own.Airline(at.Start), log, session: s => checks.Seen(SignInSites.Airline, s)),
             processes, starter,
             new PluginTrackerWindow(presses), checks)
         {
@@ -311,7 +306,7 @@ public sealed record Services(
             },
             Filing = new FilingWindow(gated, TimeProvider.System, job => own.Filing(job.On, job.Address), log, s => checks.Seen(SignInSites.Network, s)),
             Lists = new(gated, TimeProvider.System, at => own.Airline(at.Start), log, session: s => checks.Seen(SignInSites.Airline, s)),
-            Jumpseat = new(gated, TimeProvider.System, site => site, log, s => checks.Seen(SignInSites.Airline, s)),
+            Jumpseat = new(gated, TimeProvider.System, at => own.Airline(at.Start), log, s => checks.Seen(SignInSites.Airline, s)),
             AirlineEvents = new(gated, TimeProvider.System, at => own.Airline(at.Start), log, session: s => checks.Seen(SignInSites.Airline, s), network: () => NamesOf(plugins)),
             NetworkEvents = member is null ? new NoNetwork() : member,
             Outside = calls,

@@ -8,7 +8,8 @@ public abstract record SwitchNext
     public sealed record Nothing : SwitchNext;
     public sealed record Go(Uri To) : SwitchNext;
     /// <summary>The one press of the switch.</summary>
-    public sealed record Act(string Command, int Document) : SwitchNext;
+    /// <param name="Name">Of the airline, as the page showed it.</param>
+    public sealed record Act(string Command, int Document, string Name) : SwitchNext;
     public sealed record Done(AirlineSwitchAt At) : SwitchNext;
 }
 
@@ -22,6 +23,9 @@ public abstract record SwitchNext
 public sealed class AirlineSwitchSteps(AirlineCard picked, Uri routes, Uri choice, BookingLimits limits)
 {
     private static readonly SwitchNext Wait = new SwitchNext.Nothing();
+
+    /// <summary>What the paths of the airline's own pages begin with: the choice page is not among them.</summary>
+    private readonly string _home = routes.AbsolutePath[..(routes.AbsolutePath.IndexOf('/', 1) is var end and > 0 ? end : routes.AbsolutePath.Length)];
 
     private enum Stage { Routes, Choice, Pressed }
 
@@ -78,12 +82,12 @@ public sealed class AirlineSwitchSteps(AirlineCard picked, Uri routes, Uri choic
                 _picked = card.Pilot;
                 if (_before is not null && string.Equals(_before, card.Pilot, StringComparison.OrdinalIgnoreCase)) return Over(AirlineSwitchAt.Already);
                 (Pressed, _stage, _since, _document) = (true, Stage.Pressed, now, document);
-                return new SwitchNext.Act(BookingPageScript.Pick(card, look.Origin, look.Path), document);
+                return new SwitchNext.Act(AirlineCommand.Pick(card, look.Origin, look.Path), document, card.Name);
             }
             default:
             {
                 // The page that came after the press says whose it is in its header.
-                if (valid && document != _document && look!.Path.StartsWith("/phoenix", StringComparison.Ordinal) && look.Pilot is { } header)
+                if (valid && document != _document && look!.Path.StartsWith(_home, StringComparison.Ordinal) && look.Pilot is { } header)
                     return Over(string.Equals(header, _picked, StringComparison.OrdinalIgnoreCase) ? AirlineSwitchAt.Done : AirlineSwitchAt.NotConfirmed);
                 return now - since >= limits.Trouble ? Over(AirlineSwitchAt.NotConfirmed) : Wait;
             }
@@ -96,6 +100,13 @@ public sealed class AirlineSwitchSteps(AirlineCard picked, Uri routes, Uri choic
         if (clicked != false) return Wait;
         Pressed = false;
         return Over(AirlineSwitchAt.NotListed);
+    }
+
+    /// <summary>The press never went to the page, so nothing was pressed.</summary>
+    public SwitchNext NotMade()
+    {
+        Pressed = false;
+        return Over(AirlineSwitchAt.NoAnswer);
     }
 
     /// <summary>The "Virtual Airline Changed" page: to the route list, twice at most. Before the press all is checked again.</summary>

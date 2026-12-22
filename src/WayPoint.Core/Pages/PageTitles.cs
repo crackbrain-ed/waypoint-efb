@@ -4,5 +4,4 @@ namespace WayPoint.Core.Pages;
 public static class PageTitles
 {
     public const string ChooseAirline = "Choose your airline · wayPoint";
-    public const string Jumpseat = "Jumpseat in vAMSYS · wayPoint";
 }

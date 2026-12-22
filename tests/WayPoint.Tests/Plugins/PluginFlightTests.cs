@@ -85,7 +85,8 @@ public sealed class PluginFlightTests(ITestOutputHelper output)
             Loop(planning, p => p.Read("{}")),
             Act<IFilesPlans>((p, ct) => p.FileAsync(new("WPT101", "XTWN", "XEXA", "XEXB", "", "F250", "1003", "DCT", null, null, null, null, null, null, null), null!, ct)),
             Loop(filing, p => p.Read("{}")),
-            Act<IBooksFlights>((p, ct) => p.BookAsync(new("XEXA", "XEXB", "X-EXMP", null, null, null), ct)), Act<IJumpseats>((p, ct) => p.JumpseatAsync("XEXA", ct)),
+            Act<IBooksFlights>((p, ct) => p.BookAsync(new("XEXA", "XEXB", "X-EXMP", null, null, null), null!, ct)), Act<IJumpseats>((p, ct) => p.JumpseatAsync("XEXA", null!, ct)), Act<ISwitchesAirlines>((p, ct) => p.SwitchAsync("Sample Air", null!, ct)),
+            Loop(registry.Filling<IBookingPage>().Single(), p => p.Read("{}")), Loop(registry.Filling<IJumpseatPage>().Single(), p => p.Read("{}")),
             Act<ISendsPlans>((p, ct) => p.SendAsync(new("1", "example"), ct)),
             Act<IMakesPlans>((p, ct) => p.MakeAsync(new("XEXA", "XEXB", null, null, null, null, null, null, null, null, "tag"), null!, ct)),
         ];

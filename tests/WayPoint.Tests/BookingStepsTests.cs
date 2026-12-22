@@ -1,5 +1,6 @@
 using WayPoint.Core.Booking;
 using WayPoint.Core.Pages;
+using WayPoint.Core.Plugins.Contracts;
 using WayPoint.Core.Setup;
 using static WayPoint.Tests.Support;
 
@@ -13,7 +14,7 @@ public sealed class BookingStepsTests
     private static readonly BookingSite Site = BookingSite.For(AirlineSite.Parse("airline.example")!);
 
     private static BookingValues Values(bool online = false, string? callsign = null) =>
-        new("XEXA", "XEXB", "X-EXMP", callsign, At(3600), online);
+        new("XEXA", "XEXB", "X-EXMP", callsign, At(3600), online ? "VATSIM" : "Offline");
 
     private static BookingLook Blank => new(true, 1, "", false, false, false, [], 0, false, null, null, null, 0, null, null, null, [], null, false, false, 0, []);
     private static BookingLook List => Blank with { ListRead = true, Departures = ["XEXA"], Matches = 1 };
@@ -25,7 +26,7 @@ public sealed class BookingStepsTests
 
     private sealed class Driver(BookingValues? values = null, bool pressed = false)
     {
-        public BookingSteps Steps { get; } = new(Site, values ?? Values(), pressed);
+        public BookingSteps Steps { get; } = new(VamsysPages.Paths, values ?? Values(), pressed);
         public List<BookingNext> Asked { get; } = [];
         private double _t;
         private string _address = "";
@@ -59,7 +60,7 @@ public sealed class BookingStepsTests
     [Fact]
     public void A_page_of_the_browsers_own_is_no_answer_in_time_and_the_real_page_goes_on()
     {
-        var steps = new BookingSteps(Site, Values(), false);
+        var steps = new BookingSteps(VamsysPages.Paths, Values(), false);
         for (var t = 0.0; t < 59; t += 0.5) steps.Look(Blank with { Path = "/" }, new Uri(Routes), 1, Support.At(t));
         Assert.Equal(BookingAt.Opening, steps.Step.At);
         for (var t = 59.0; t <= 61; t += 0.5) steps.Look(Blank with { Path = "/" }, new Uri(Routes), 1, Support.At(t));
@@ -445,6 +446,6 @@ public sealed class BookingStepsTests
             _ => Blank,
         };
         var uri = new Uri(address);
-        Assert.Equal(session, BookingSteps.Session(look with { Path = page == "moved" ? "/other" : uri.AbsolutePath }, uri));
+        Assert.Equal(session, BookingSteps.Session(look with { Path = page == "moved" ? "/other" : uri.AbsolutePath }, uri, VamsysPages.Paths));
     }
 }

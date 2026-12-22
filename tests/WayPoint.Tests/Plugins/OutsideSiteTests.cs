@@ -77,7 +77,7 @@ public sealed class OutsideSiteTests : IDisposable
         ], said);
         // The names the core still asks by.
         Assert.Equal((OutsideSite.SimBrief, OutsideSite.VatsimEvents, OutsideSite.VamsysBooking, OutsideSite.VamsysJumpseat),
-            (SimBriefPlugged.Over(PluginOutside.Nothing).Site, SignInSites.NetworkEvents, BookingAddress.PressSite, BookingAddress.JumpseatSite));
+            (SimBriefPlugged.Over(PluginOutside.Nothing).Site, SignInSites.NetworkEvents, "VamsysBooking", "VamsysJumpseat"));
         Assert.Equal((RealWorldBudget.FreePerDay, NetworkPace.Round), (OutsideLimits.Of(OutsideSite.AdsbLol).PerDay, OutsideLimits.Of(OutsideSite.VatsimFeed).Gap));
         Assert.Equal(OutsideSite.RealWeather, OutsideLimits.Of(new Uri("https://aviationweather.gov/")));
         Assert.Equal(OutsideSite.VatsimEvents, OutsideLimits.Of(new Uri("https://my.vatsim.net/")));
@@ -130,7 +130,7 @@ public sealed class OutsideSiteTests : IDisposable
         var plugins = BuiltIn.All.Select(make => make().Manifest).Select(m => m.Id is "vamsys" or "simbrief" ? m with { Icon = "none" } : m).ToArray();
         var log = new ConcurrentQueue<string>();
         var calls = new OutsideCalls(null, _clock, log.Enqueue, PluginRegistry.SitesDeclaredBy(Made(plugins)));
-        string[] keys = [OutsideSite.SimBrief, BookingAddress.PressSite, BookingAddress.JumpseatSite];
+        string[] keys = [OutsideSite.SimBrief, "VamsysBooking", "VamsysJumpseat"];
         for (var i = 0; i < 2; i++)
             foreach (var key in keys)
                 Assert.Equal((words, words, OutsideWhy.NotDeclared), (calls.Until(key, pressed: true)!.Words, calls.Take(key).Hold!.Words, calls.Until(key)!.Why));

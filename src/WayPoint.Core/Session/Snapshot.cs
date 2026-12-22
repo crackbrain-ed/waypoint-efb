@@ -137,7 +137,7 @@ public record SetupBrief(
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
     public bool SimBriefInBrowser { get; init; }
 
-    /// <summary>wayPoint books on vAMSYS in its own window. Left out when off.</summary>
+    /// <summary>wayPoint books on the airline's site in its own window. Left out when off.</summary>
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
     public bool BookForMe { get; init; }
 

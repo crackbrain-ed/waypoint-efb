@@ -3,7 +3,7 @@ namespace WayPoint.Core.Pages;
 /// <summary>Whether the pilot is signed in to a site, as far as a look at its page can tell.</summary>
 public enum SessionState { Checking, SignedIn, SignedOut, CantTell }
 
-/// <summary>Signs both page scripts look for.</summary>
+/// <summary>Signs every page script may look for: they are the same on any site.</summary>
 public static class PageSigns
 {
     /// <summary>
@@ -29,44 +29,6 @@ public static class PageSigns
               var box = el.getBoundingClientRect();
               return box.width >= 30 && box.height >= 30 && window.getComputedStyle(el).visibility !== 'hidden';
             });
-          };
-
-        """;
-
-    /// <summary>
-    /// The pilot's username at the airline the page is open for, as a JavaScript function <c>pilot()</c>; null when it can't be read for
-    /// sure. Every airline of the site has the same addresses, so nothing else tells them apart. It stands in the header twice,
-    /// for wide and for narrow windows, one of them always hidden. The pilot's own name beside it is never read. As seen on
-    /// 20 December 2026: the one place to change when the header changes.
-    /// </summary>
-    public const string Pilot = """
-          var pilot = function () {
-            var pairs = Array.prototype.map.call(document.querySelectorAll('header.app-header button.nav-link'), function (b) {
-              return Array.prototype.map.call(b.querySelectorAll('span.text-xs'), function (s) { return String(s.textContent || '').trim().split(/\s+/)[0]; });
-            }).filter(function (words) { return words.length === 2; });
-            var name = pairs.length === 1 && pairs[0][0] === pairs[0][1] ? pairs[0][0] : '';
-            return username(name) ? name : null;
-          };
-          var username = function (name) { return /^[A-Za-z]+[0-9]+$/.test(name) && name.length <= 20; };
-
-        """;
-
-    /// <summary>
-    /// vAMSYS's "Virtual Airline Changed" page, as a JavaScript function <c>airlineChanged()</c>: the airline was switched in
-    /// another window. Known on any address by its title or a heading that holds its words, in any case and with more around
-    /// them ("Virtual Airline Changed | vAMSYS"), or else by the sentence of its body; never a sign-in. As seen on 20 December 2026.
-    /// </summary>
-    public const string Changed = """
-          var airlineChanged = function () {
-            if (signIn()) return false;
-            var plainText = function (text) { return String(text || '').replace(/\s+/g, ' ').trim().toLowerCase(); };
-            var says = function (text) {
-              var t = plainText(text);
-              return t.indexOf('virtual airline changed') >= 0 || t.indexOf('you have changed virtual airlines') >= 0;
-            };
-            if (says(document.title)) return true;
-            if (Array.prototype.some.call(document.querySelectorAll('h1, h2, h3, h4, h5, h6, [role=heading]'), function (h) { return says(h.textContent); })) return true;
-            return !!document.body && plainText(document.body.textContent).indexOf('as a result of changing your virtual airline') >= 0;
           };
 
         """;

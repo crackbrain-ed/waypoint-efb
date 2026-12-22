@@ -13,7 +13,7 @@ public interface IReadsSample : IContract
 }
 
 /// <summary>Every contract and every action there is, for a plugin that does one thing whatever it is asked.</summary>
-public interface IEverything : IPlugin, IReadsSample, IGroundHandling, ILoadingStatus, ISimWeather, IForecast, ICharts, IFlyingNetwork, IAirline, IAirlinePages, IPlanSource, ISignInPage, IPlanningPage, IFilesPlans, IFilingPage, IBooksFlights, IJumpseats, ISendsPlans, IMakesPlans, IClosingGuard, IFlightTracker, IStartsFlights, ICompletesFlights, ISubmitsReports, IFindsFlights, IKnowsRoutes,
+public interface IEverything : IPlugin, IReadsSample, IGroundHandling, ILoadingStatus, ISimWeather, IForecast, ICharts, IFlyingNetwork, IAirline, IAirlinePages, IPlanSource, ISignInPage, IPlanningPage, IFilesPlans, IFilingPage, IBooksFlights, IJumpseats, ISwitchesAirlines, IBookingPage, IJumpseatPage, ISendsPlans, IMakesPlans, IClosingGuard, IFlightTracker, IStartsFlights, ICompletesFlights, ISubmitsReports, IFindsFlights, IKnowsRoutes,
     INetworkClient, IConnects, IDisconnects;
 
 /// <summary>A plugin whose every member but the manifest and the start does <see cref="Do"/>.</summary>
@@ -39,6 +39,7 @@ public class Whatever : DispatchProxy
         "get_Facts" when method.ReturnType == typeof(NetworkClientFacts) && _paired.TryAdd(method.ReturnType, true) => new NetworkClientFacts(_manifest.Id),
         "get_Facts" when method.ReturnType == typeof(FlyingNetworkFacts) && _paired.TryAdd(method.ReturnType, true) => new FlyingNetworkFacts { Clients = [_manifest.Id] },
         "get_Facts" when method.ReturnType == typeof(PlanSourceFacts) && _paired.TryAdd(method.ReturnType, true) => new PlanSourceFacts(),
+        "get_Facts" when method.ReturnType == typeof(AirlineFacts) && _paired.TryAdd(method.ReturnType, true) => new AirlineFacts(),
         _ => _do(method),
     };
 }

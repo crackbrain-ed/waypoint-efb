@@ -1,6 +1,7 @@
 using System.Text.Json;
 using WayPoint.Core.Booking;
 using WayPoint.Core.Pages;
+using WayPoint.Core.Plugins.Contracts;
 using WayPoint.Core.Setup;
 
 namespace WayPoint.Tests;
@@ -25,7 +26,7 @@ public sealed class JumpseatWindowTests : IPageWindowHost, IPageWindow, IJumpsea
 
     public JumpseatWindowTests()
     {
-        _window = new(this, _clock, s => s, _log.Add);
+        _window = new(this, _clock, VamsysPages.At, _log.Add);
         _window.Begin(BookingSite.For(AirlineSite.Parse("airline.example")!), JumpseatStepsTests.Ask, this);
     }
 
@@ -72,15 +73,15 @@ public sealed class JumpseatWindowTests : IPageWindowHost, IPageWindow, IJumpsea
     public void The_choice_page_never_says_signed_out()
     {
         var choice = new Uri("https://airline.example/select");
-        Assert.Null(JumpseatWindow.SessionOf(JumpseatStepsTests.Box with { Path = choice.AbsolutePath, SignIn = true }, choice));
+        Assert.Null(JumpseatWindow.SessionOf(JumpseatStepsTests.Box with { Path = choice.AbsolutePath, SignIn = true }, choice, VamsysPages.Paths));
         Assert.Equal(SessionState.SignedOut,
-            JumpseatWindow.SessionOf(JumpseatStepsTests.Box with { Path = JumpseatStepsTests.Routes.AbsolutePath, SignIn = true }, JumpseatStepsTests.Routes));
+            JumpseatWindow.SessionOf(JumpseatStepsTests.Box with { Path = JumpseatStepsTests.Routes.AbsolutePath, SignIn = true }, JumpseatStepsTests.Routes, VamsysPages.Paths));
     }
 
     [Fact]
     public async Task Checked_then_written_down_then_clicked_once_in_a_hidden_window_of_its_own()
     {
-        Assert.Equal(("Jumpseat in vAMSYS · wayPoint", JumpseatPageScript.Source), (_request.Title, _request.Script));
+        Assert.Equal(("Jumpseat in vAMSYS · wayPoint", VamsysPages.Jumpseat), (_request.Title, _request.Script));
         await Look(5);
         Assert.Equal(["check", "may", "press!"], _did);
         Assert.Null(_over);

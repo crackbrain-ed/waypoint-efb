@@ -15,11 +15,11 @@ public sealed partial class PlanFlow
     /// older plan taken by hand, which the airline's own may still replace.
     /// </summary>
     public bool FilingChecksPass => _picked is not null && _matched is not { Plan: null } && !Newer && _accepted is null
-        && TonightsPlan.Judge(_picked, _start, _staticId, _cancelled, Accepted, _planner.Tags) is Verdict.Tonights
+        && TonightsPlan.Judge(_picked, _start, _staticId, _cancelled, Accepted, _planTag) is Verdict.Tonights
         && !(_airline && AircraftCheck().State == "differs") && BookingDifference is null;
 
     /// <summary>
-    /// For a booked flight: the first way the plan vAMSYS dispatched differs from the booking (callsign, airports, aircraft).
+    /// For a booked flight: the first way the plan the airline dispatched differs from the booking (callsign, airports, aircraft).
     /// What can't be compared does not count. Null otherwise.
     /// </summary>
     public MatchDifference? BookingDifference => _airline && _picked is { } plan && _pick is { } pick

@@ -1,6 +1,7 @@
 using System.Text.Json;
 using WayPoint.Core.Booking;
 using WayPoint.Core.Pages;
+using WayPoint.Core.Plugins.Contracts;
 using WayPoint.Core.Setup;
 
 namespace WayPoint.Tests;
@@ -77,10 +78,10 @@ public sealed class BookingWindowTests
     private readonly List<string> _log = [];
     private readonly BookingWindow _window;
 
-    public BookingWindowTests() => _window = new(_pages, _clock, s => s, _log.Add);
+    public BookingWindowTests() => _window = new(_pages, _clock, VamsysPages.At, _log.Add);
 
     private BookingJob Job(string id = "f1") => new(id, BookingSite.For(AirlineSite.Parse("airline.example")!),
-        new("XEXA", "XEXB", "X-EXMP", null, Support.At(3600), false), false, _told);
+        new("XEXA", "XEXB", "X-EXMP", null, Support.At(3600), "Offline"), false, _told);
 
     private static BookingLook Filled(BookingLook blank) => blank with
     {
@@ -338,7 +339,7 @@ public sealed class BookingWindowTests
         Routes(_pages.Last.Look with { });
         foreach (var departures in new string[][] { [], ["XEXA", "XEXB"], ["Example Bay"], ["12AB"] })
         {
-            _pages.Last.Look = _pages.Last.Look with { Departures = departures };
+            _pages.Last.Look = _pages.Last.Look with { Departures = [.. departures] };
             await Look(1);
         }
         Assert.Empty(_told.Airports);
@@ -351,7 +352,7 @@ public sealed class BookingWindowTests
     public async Task What_a_look_says_about_the_session_is_told_once_per_change_and_before_the_step()
     {
         List<string> said = [];
-        var window = new BookingWindow(_pages, _clock, s => s, session: s => said.Add($"{s} after {_told.Steps.Count}"));
+        var window = new BookingWindow(_pages, _clock, VamsysPages.At, session: s => said.Add($"{s} after {_told.Steps.Count}"));
         window.Book(Job());
         var steps = _told.Steps.Count;
         SignedOut();

@@ -80,7 +80,15 @@ public sealed partial class SessionWorker
                 PlanChanged(_session, its);
             }
         }
-        finally { BookingJobs(); }
+        finally
+        {
+            try { BookingJobs(); }
+            finally
+            {
+                try { EndJumpseat(); }
+                finally { EndSwitch(); }
+            }
+        }
     }
 
     private void EndPlan()

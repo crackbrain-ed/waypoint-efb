@@ -1,4 +1,5 @@
 using System.Text.RegularExpressions;
+using WayPoint.Core.Booking.Lists;
 using WayPoint.Core.Pages;
 
 namespace WayPoint.Core.Booking;
@@ -10,6 +11,8 @@ public sealed record BookingJob(string FlightId, BookingSite Site, BookingValues
 {
     /// <summary>The pilot books: wayPoint only looks at the page they have open.</summary>
     public bool ByHand { get; init; }
+    /// <summary>The window begins on the booking that is open, not on the list of flights.</summary>
+    public bool OnBooking { get; init; }
     /// <summary>
     /// The pilot's username at the airline the flight was picked from; null: not known. Personal: for the page to compare, never logged,
     /// stored or shown.
@@ -26,6 +29,10 @@ public interface IBookingJobTold
     Task<bool> MayPressAsync(BookingValues read);
     void Booked(string number);
     void NoWindow();
+    /// <summary>The airline's plugin has no part to book with now: no window was opened.</summary>
+    void NoPart() => NoWindow();
+    /// <summary>The pilot's switch for the press is on. Asked once more right before it, on any thread.</summary>
+    bool SwitchedOn => true;
     /// <summary>The route list departs from this one airport.</summary>
     void At(string icao);
 }
@@ -36,30 +43,41 @@ public interface IBookingHandOver
     void Book(BookingJob job);
     /// <summary>Nobody waits for the booking any more.</summary>
     void Stop();
+    /// <summary>
+    /// Takes back a press that was asked for. True: it is certain never to be made, and the caller says why. False: there is none, or the page has it.
+    /// </summary>
+    bool TakeBack() => false;
     /// <summary>A job is running.</summary>
     bool Busy => false;
 }
 
 /// <summary>
-/// vAMSYS's own pages in wayPoint's window, one job at a time. The window is hidden while wayPoint works and shown when the
+/// The airline's own pages in wayPoint's window, one job at a time. The window is hidden while wayPoint works and shown when the
 /// pilot asks for it, or from the start when the pilot books. Closing it ends the job. wayPoint books there, or only looks while the pilot books (<see cref="BookingJob.ByHand"/>).
+/// What is read and pressed there is the plugin's of the airline; whether there is anything to press, and that it goes to the page
+/// once at most, is decided here.
 /// </summary>
-public sealed class BookingWindow(IPageWindowHost host, TimeProvider clock, Func<BookingSite, BookingSite> site, Action<string>? log = null,
+/// <param name="source">The airline at this address; null when no plugin in use has it there.</param>
+public sealed class BookingWindow(IPageWindowHost host, TimeProvider clock, Func<BookingSite, AirlineSource?> source, Action<string>? log = null,
     Func<DateTimeOffset>? today = null, Action<SessionState>? session = null) : IBookingHandOver
 {
     public static readonly TimeSpan Every = TimeSpan.FromMilliseconds(500);
 
-    private sealed class Running(BookingJob job, BookingSite to, Func<DateTimeOffset>? today)
+    private sealed class Running(BookingJob job, AirlineSource source, Uri start, Func<DateTimeOffset>? today)
     {
         public BookingJob Job = job;
-        public readonly Uri Start = to.Start;
-        public readonly BookingHand? Hand = job.ByHand ? new() : null;
-        public readonly BookingSteps Steps = new(to, job.Values, job.Pressed, today: today, checkFirst: job.CheckFirst, pilot: job.Pilot);
+        public readonly AirlineSource Source = source;
+        public readonly AirlinePaths Paths = source.Place!.Paths;
+        public readonly Uri Start = start;
+        public readonly BookingHand? Hand = job.ByHand ? new(source.Place!.Paths) : null;
+        public readonly BookingSteps Steps = new(source.Place!.Paths, job.Values, job.Pressed, today: today, checkFirst: job.CheckFirst, pilot: job.Pilot);
         public BookingStep Step => Hand?.Step ?? Steps.Step;
         public readonly CancellationTokenSource Stop = new();
         public readonly SemaphoreSlim One = new(1, 1);
         public IPageWindow? Window;
         public BookingStep? Told;
+        /// <summary>The one press, from before the session is asked for it.</summary>
+        public OnePress? Press;
         public bool Shown = job.ByHand;
         public string? Page;
         public string? At;
@@ -76,12 +94,18 @@ public sealed class BookingWindow(IPageWindowHost host, TimeProvider clock, Func
 
     public void Book(BookingJob job)
     {
-        var to = site(job.Site);
+        if (source(job.Site) is not { Place: { Books: { } books } to } from)
+        {
+            Stop();
+            job.Told.NoPart();
+            return;
+        }
+        var start = job.OnBooking && to.Booking is { } made ? made : to.Flights;
         Running running;
         lock (_gate)
         {
             // By the start address alone: page rules have no equality of their own.
-            if (_running is { } open && open.Job.FlightId == job.FlightId && open.Start == to.Start && open.Job.ByHand == job.ByHand)
+            if (_running is { } open && open.Job.FlightId == job.FlightId && open.Start == start && open.Job.ByHand == job.ByHand)
             {
                 open.Job = job;
                 // While wayPoint works there is nothing to look at.
@@ -95,14 +119,14 @@ public sealed class BookingWindow(IPageWindowHost host, TimeProvider clock, Func
             End(_running);
             _running = null;
         }
-        if (host.Until(to.Start) is { } limited)
+        if (host.Until(start) is { } limited)
         {
             job.Told.Step(new(BookingAt.Limited, Shown: limited.Words));
             return;
         }
-        lock (_gate) running = _running = new(job, to, today);
+        lock (_gate) running = _running = new(job, from, start, today);
         // Outside the gate: it may report the end at once.
-        var window = host.Open(new("vAMSYS · wayPoint", to.Start, to.Rules, BookingPageScript.Source, () => PilotClosed(running)),
+        var window = host.Open(new(books.Title, start, to.Rules, books.Script, () => PilotClosed(running)) { Plugin = from.Plugin, Account = to.Account },
             end => Ended(running, end));
         lock (_gate)
         {
@@ -127,6 +151,11 @@ public sealed class BookingWindow(IPageWindowHost host, TimeProvider clock, Func
         }
     }
 
+    public bool TakeBack()
+    {
+        lock (_gate) return _running?.Press?.TakeBack() == true;
+    }
+
     // Callers hold _gate.
     private static void End(Running? running)
     {
@@ -135,7 +164,7 @@ public sealed class BookingWindow(IPageWindowHost host, TimeProvider clock, Func
         running.Window?.Close();
     }
 
-    /// <summary>The pilot closed the window: the job ends, and vAMSYS opens again only on a press.</summary>
+    /// <summary>The pilot closed the window: the job ends, and the site opens again only on a press.</summary>
     private void PilotClosed(Running running)
     {
         lock (_gate)
@@ -145,7 +174,7 @@ public sealed class BookingWindow(IPageWindowHost host, TimeProvider clock, Func
             _running = null;
             running.Job.Told.Step(new(BookingAt.Closed));
         }
-        log?.Invoke("vAMSYS window: closed by the pilot");
+        Note(running, "closed by the pilot");
     }
 
     private void Ended(Running running, PageEnd end)
@@ -160,12 +189,12 @@ public sealed class BookingWindow(IPageWindowHost host, TimeProvider clock, Func
         }
         if (end == PageEnd.NotAvailable)
         {
-            log?.Invoke("vAMSYS window: not available");
+            Note(running, "not available");
             running.Job.Told.NoWindow();
             return;
         }
         if (end == PageEnd.Crashed) running.Window?.Close();
-        log?.Invoke("vAMSYS window: closed");
+        Note(running, "closed");
     }
 
     private async Task Watch(Running running)
@@ -193,26 +222,29 @@ public sealed class BookingWindow(IPageWindowHost host, TimeProvider clock, Func
         try
         {
             if (!Current(running)) return;
-            var answer = await window.AskAsync(running.Hand is null ? BookingPageScript.Look(running.Job.Values) : BookingPageScript.LookOnly, acts: false);
+            var answer = await window.AskAsync(running.Hand is null ? BookingCommand.Look(running.Job.Values) : BookingCommand.LookOnly, acts: false);
+            // The page was so at this time, however long the plugin takes to read it.
+            var seen = clock.GetUtcNow();
             if (!Current(running)) return;
-            var look = answer?.Json is { } json ? BookingPageScript.Parse(json) : answer is { Check: true } ? BookingLook.Checking(answer.Address) : null;
-            if (answer?.Address is { } address) Page(running, BookingAddress.Shown(address));
+            var look = await running.Source.ReadBookingAsync(answer, running.Stop.Token);
+            if (!Current(running)) return;
+            if (answer?.Address is { } address) Page(running, running.Paths.Shown(address));
             // Told before the step, so the state is never behind what the ask says.
-            if (look is not null && answer?.Address is { } at && BookingSteps.Session(look, at) is { } state && state != running.Session)
+            if (look is not null && answer?.Address is { } at && BookingSteps.Session(look, at, running.Paths) is { } state && state != running.Session)
             {
                 running.Session = state;
                 session?.Invoke(state);
             }
-            if (look is not null && answer?.Address is { } here && BookingHand.Airport(look, here) is { } airport && airport != running.At)
+            if (look is not null && answer?.Address is { } here && BookingHand.Airport(look, here, running.Paths) is { } airport && airport != running.At)
                 running.Job.Told.At(running.At = airport);
             if (running.Hand is { } hand)
             {
                 // Looked at, and nothing else: no act, no press and no other page.
-                if (hand.Look(look, answer?.Address, clock.GetUtcNow()) is { } made) Finish(running, made);
+                if (hand.Look(look, answer?.Address, seen) is { } made) Finish(running, made);
                 else Tell(running);
                 return;
             }
-            var next = running.Steps.Look(look, answer?.Address, answer?.Document ?? 0, clock.GetUtcNow());
+            var next = running.Steps.Look(look, answer?.Address, answer?.Document ?? 0, seen, unread: look is null && answer?.Json is not null);
             // Said before the act, so the ask never lags behind what is done.
             if (next is not (BookingNext.Finished or BookingNext.Press)) Tell(running);
             switch (next)
@@ -220,7 +252,7 @@ public sealed class BookingWindow(IPageWindowHost host, TimeProvider clock, Func
                 case BookingNext.Act act:
                     var done = await window.AskAsync(act.Command, acts: true, act.Document);
                     if (!Current(running)) return;
-                    running.Steps.Acted(done?.Json is { } said ? BookingPageScript.Done(said) : null, clock.GetUtcNow());
+                    running.Steps.Acted(done?.Json is { } said ? PageSaid.Done(said) == true : null, clock.GetUtcNow());
                     break;
                 case BookingNext.Press press:
                     Tell(running);
@@ -236,7 +268,7 @@ public sealed class BookingWindow(IPageWindowHost host, TimeProvider clock, Func
             Tell(running);
         }
         catch (OperationCanceledException) { }
-        catch (Exception e) { log?.Invoke($"vAMSYS window: a look failed ({e.GetType().Name})"); }
+        catch (Exception e) { Note(running, $"a look failed ({e.GetType().Name})"); }
         finally { running.One.Release(); }
     }
 
@@ -249,35 +281,63 @@ public sealed class BookingWindow(IPageWindowHost host, TimeProvider clock, Func
             End(running);
             _running = null;
         }
-        log?.Invoke("vAMSYS window: booked");
+        Note(running, "booked");
         running.Job.Told.Booked(number);
     }
 
     private async Task Press(Running running, IPageWindow window, BookingNext.Press press)
     {
+        // There before the flight is asked, so its yes can be taken back at any moment until the page has the press.
+        OnePress form = new(_gate, clock, () => _running == running, () => window.AskAsync(press.Command, acts: true, press.Document));
+        lock (_gate) running.Press = form;
+        var told = running.Job.Told;
         // The flight records the press before the click, and says no once it no longer wants the booking.
         bool may;
-        try { may = await running.Job.Told.MayPressAsync(press.Values); }
+        try { may = await told.MayPressAsync(press.Values); }
         catch (Exception e) when (e is not OperationCanceledException)
         {
             // Never stays on "checking the form": there is no click without the record.
-            log?.Invoke($"vAMSYS window: the press was not recorded ({e.GetType().Name})");
+            form.Yes(false);
+            Note(running, $"the press was not recorded ({e.GetType().Name})");
             running.Steps.Refused(BookingAt.NotRecorded);
             return;
         }
-        if (!may)
+        if (!form.Yes(may))
         {
-            running.Steps.Refused(BookingAt.NotPressed);
-            // The flight has said why, if there was something to say.
-            running.Told = running.Steps.Step;
+            Refused();
             return;
         }
         if (!Current(running)) return;
-        var answer = await window.AskAsync(press.Command, acts: true, press.Document);
-        var airline = answer?.Json is { } said ? BookingPageScript.Airline(said) : null;
-        if (airline == "unread") log?.Invoke("vAMSYS window: airline not checked");
-        running.Steps.PressMade(answer?.Json is { } json ? BookingPageScript.Done(json) : null, clock.GetUtcNow(), airline == "other");
+        // From here on the press is used, whatever comes of it.
+        await running.Source.BookAsync(() => told.SwitchedOn, press.Values, press.Look, form, running.Stop.Token);
+        switch (form.Over())
+        {
+            case Went.ToThePage:
+                var said = await form.SaidAsync(running.Stop.Token);
+                var airline = PageSaid.Airline(said);
+                if (airline == "unread") Note(running, "airline not checked");
+                running.Steps.PressMade(PageSaid.Done(said), clock.GetUtcNow(), airline == "other");
+                break;
+            case Went.TakenBack:
+                Refused();
+                break;
+            // The plugin asked for no press, or too late: nothing was pressed, and that is certain.
+            default:
+                Note(running, "no press was made");
+                running.Steps.PressMade(false, clock.GetUtcNow(), noPart: true);
+                break;
+        }
+
+        // The flight has said why, if there was something to say.
+        void Refused()
+        {
+            running.Steps.Refused(BookingAt.NotPressed);
+            running.Told = running.Steps.Step;
+        }
     }
+
+    /// <param name="what">Words of the core's alone.</param>
+    private void Note(Running running, string what) => log?.Invoke($"{running.Source.Name} window: {what}");
 
     private bool Current(Running running)
     {
@@ -288,7 +348,7 @@ public sealed class BookingWindow(IPageWindowHost host, TimeProvider clock, Func
     {
         if (running.Page == shown) return;
         running.Page = shown;
-        log?.Invoke($"vAMSYS window: page {shown}");
+        Note(running, $"page {shown}");
     }
 
     /// <summary>A step is told once. The log gets its name only.</summary>
@@ -307,6 +367,6 @@ public sealed class BookingWindow(IPageWindowHost host, TimeProvider clock, Func
             running.Told = step;
             running.Job.Told.Step(step);
         }
-        log?.Invoke($"vAMSYS window: {Regex.Replace(step.At.ToString(), "(?<=.)(?=[A-Z])", " ").ToLowerInvariant()}");
+        Note(running, $"{Regex.Replace(step.At.ToString(), "(?<=.)(?=[A-Z])", " ").ToLowerInvariant()}");
     }
 }

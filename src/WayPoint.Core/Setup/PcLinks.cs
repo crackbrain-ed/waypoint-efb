@@ -1,4 +1,3 @@
-using WayPoint.Core.Booking;
 using WayPoint.Core.Plugins;
 using WayPoint.Core.Plugins.Contracts;
 
@@ -21,6 +20,9 @@ public static class PcLinks
     /// <summary>Where the pilot finds the id of the flying network. Its plugin declares the same host for its pages.</summary>
     private const string NetworkHost = "my.vatsim.net";
 
+    /// <summary>Where the pilot signs in to choose an airline. Its plugin declares the same host for its pages.</summary>
+    private const string AirlineHost = "vamsys.io";
+
     private const string Repo = "https://github.com/crackbrain-ed/waypoint-efb";
 
     /// <summary>The same addresses as today's page has as links.</summary>
@@ -35,7 +37,7 @@ public static class PcLinks
         ["about-cc"] = "https://creativecommons.org/licenses/by-sa/4.0/",
         ["help-vatsim"] = "https://" + NetworkHost,
         ["help-simbrief"] = "https://" + PlannerHost + "/account",
-        ["help-vamsys"] = "https://" + BookingAddress.SignInHost + "/select",
+        ["help-vamsys"] = "https://" + AirlineHost + "/select",
         ["help-vpilot"] = "https://vpilot.rosscarlson.dev",
         // The empty form: what the pilot typed stays in the page, as no text may come with a name.
         ["report-problem"] = Repo + "/issues/new?template=problem.yml",
@@ -44,7 +46,7 @@ public static class PcLinks
 
     private static readonly string[] FixedHosts =
         ["github.com", "crackbrain-ed.github.io", "creativecommons.org", NetworkHost, PlannerHost,
-            BookingAddress.SignInHost, "vpilot.rosscarlson.dev"];
+            AirlineHost, "vpilot.rosscarlson.dev"];
 
     /// <summary>The fixed pages, and one for each plugin with a key of the pilot's: where the key is found, which is the first host it declares for its links.</summary>
     public static IReadOnlyDictionary<string, string> Pages(PluginRegistry? plugins) =>
