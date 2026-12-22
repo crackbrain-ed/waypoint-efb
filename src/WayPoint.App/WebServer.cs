@@ -105,6 +105,7 @@ public static class WebServer
         builder.Logging.ClearProviders();
         builder.WebHost.ConfigureKestrel(listen);
         builder.Services.Configure<HostOptions>(o => o.ShutdownTimeout = TimeSpan.FromSeconds(2));
+        builder.Services.AddSingleton(parts.Worker);
         var app = builder.Build();
         Configure(app, where, parts);
         return app;
@@ -310,7 +311,7 @@ public static class WebServer
         // The body says only whether it was pressed: the airline is the one in the settings.
         app.MapPost("/api/airline/events/read", async (ReadListsBody? body) => await worker.ReadEventsAsync(body?.Again == true) switch
         {
-            (ListsResult.Ok, _) => Results.Json(worker.EventsView, Snapshot.Json, statusCode: 202),
+            (ListsResult.Ok or ListsResult.NotInUse, _) => Results.Json(worker.EventsView, Snapshot.Json, statusCode: 202),
             var (refused, held) => ReadAnswer(refused, held, worker),
         });
         app.MapGet("/api/airline/lists", () => worker.ListsView is { } view ? Results.Json(view, Snapshot.Json) : Results.NoContent());

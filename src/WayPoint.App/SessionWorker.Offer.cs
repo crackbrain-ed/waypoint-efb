@@ -100,7 +100,7 @@ internal static class PlannerRoutes
                 {
                     ({ } view, _, _) => Results.Json(view, Snapshot.Json),
                     (_, _, { } held) => TooEarly(held),
-                    (_, CommandResult.ReadRefused, _) => Failure(409, "profiles-not-read", "SimBrief's profiles could not be read."),
+                    (_, CommandResult.ReadRefused, _) => Failure(409, "profiles-not-read", $"{parts.Plugins?.Find(id)?.Called ?? planner.Name}'s profiles could not be read."),
                     var (_, refused, _) => Refusal(refused),
                 });
         if (parts.Setup is not { } setup) yield break;

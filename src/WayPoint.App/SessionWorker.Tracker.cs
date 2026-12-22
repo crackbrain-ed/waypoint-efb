@@ -81,6 +81,8 @@ public sealed partial class SessionWorker
     /// <summary>The tracker the answers to the flight's asks name.</summary>
     public string? TrackedBy => _session.TrackedBy;
 
+    internal (string Planner, string Network) RoleNames => _session.RoleNames;
+
     private async Task ReadTrackerAsync(FlightTracking tracking, string watch)
     {
         await _trackerLog.WaitAsync(_stop.Token);

@@ -47,6 +47,8 @@ const listWords: Partial<Record<ListsAt, string>> = {
   noAnswer: "Your airline's site didn't answer.",
   noWindow: "wayPoint can't open its window on this PC.",
   signedOut: "You're signed out of vAMSYS.",
+  // The core's sentence of the plugin stands there.
+  notInUse: "Your airline's plugin does not work.",
 };
 
 /** A group of the one list, with its caption and tag. */
@@ -357,18 +359,18 @@ function HereRow({ fly, snapshot }: { fly: Fly; snapshot: Snapshot }) {
 
 /** Left, while the pilot books: they pick the flight in vAMSYS, in wayPoint's window. */
 function AirlineBook({ fly }: { fly: Fly }) {
-  const { openAirline, airport, cantList, at, lists, waits } = fly;
+  const { openAirline, airport, cantList, at, off, lists, waits } = fly;
   return (
     <section className="fx-book" aria-labelledby="fx-book-title">
       <span className="wp-icon-tile"><Icon name="ticket" /></span>
       <div className="fx-book__main">
         <h2 className="fx-book__title" id="fx-book-title">Pick your flight in vAMSYS</h2>
         <p>Press Dispatch: vAMSYS opens in wayPoint's window. Pick your flight and press Create Booking there. wayPoint sees the booking, reads its plan and goes on.</p>
-        {cantList && <p role="status">{at === 'limited' ? waits.flights ?? listWords.none : listWords[at]} So you pick the flight yourself this time.</p>}
+        {cantList && <p role="status">{at === 'limited' ? waits.flights ?? listWords.none : off ?? listWords[at]} So you pick the flight yourself this time.</p>}
         {!airport && <p>Open vAMSYS shows wayPoint which airport you are at.</p>}
       </div>
       <button type="button" className="wp-button" onClick={openAirline}>Open vAMSYS</button>
-      {cantList && at !== 'noWindow' && !waits.flights && <button type="button" className="wp-button" onClick={lists.again}>Read again</button>}
+      {cantList && at !== 'noWindow' && at !== 'notInUse' && !waits.flights && <button type="button" className="wp-button" onClick={lists.again}>Read again</button>}
     </section>
   );
 }
@@ -376,14 +378,14 @@ function AirlineBook({ fly }: { fly: Fly }) {
 /** Left, for an airline's flight: where the airline has the pilot, and the flights from there. */
 function AirlinePick({ fly, snapshot }: { fly: Fly; snapshot: Snapshot }) {
   const {
-    leaves, openBooking, identity, lists, at, typing, eventAirport, setEventAirport, chips, eventFilter, setEventFilter, flights, pickAirline, badgesOf, row,
+    leaves, openBooking, identity, lists, at, off, typing, eventAirport, setEventAirport, chips, eventFilter, setEventFilter, flights, pickAirline, badgesOf, row,
   } = fly;
   const state = at === 'chooseAirline' || at === 'robotCheck'
     ? <QuietRow icon="plug" title={listWords[at]!} line="Answer it in the window; wayPoint goes on by itself." press={{ words: 'Open the window', onPress: lists.show }} />
     : at === 'unreadable'
       ? <QuietRow icon="info" title={listWords[at]!} line="Do what the page asks, or read again." press={{ words: 'Read again', onPress: lists.again }} />
-      : fly.silent || ((at === 'reading' || at === 'none') && fly.unread) || at === 'noAnswer' || at === 'noWindow'
-        ? <QuietRow icon={at === 'reading' ? null : 'info'} title={fly.silent ? SILENT : listWords[at]!} line=""
+      : fly.silent || ((at === 'reading' || at === 'none') && fly.unread) || at === 'noAnswer' || at === 'noWindow' || at === 'notInUse'
+        ? <QuietRow icon={at === 'reading' ? null : 'info'} title={fly.silent ? SILENT : off ?? listWords[at]!} line=""
           press={at === 'reading' ? { words: 'Show the window', onPress: lists.show } : null} />
         : null;
   // vAMSYS's own name of the airport where its code can't be told.
@@ -665,7 +667,7 @@ export function StartScreen({ snapshot, lost, start, signIn, checkSessions, chec
     ? [figures.passengers && `${figures.passengers} pax`, level(figures.level)].filter(Boolean).join(' · ') : 'Load, level, fuel';
   // Asked for and refused: what was said stands there, not the sign.
   const fleetSays = fly.openBooking ? 'Not read while you have an open booking.' : fleetReads ? readingWords('aircraft')
-    : fleetRefused ?? (!row || fleet?.at === 'ready' ? null : fleet?.at === 'reading' ? SILENT : fleet?.at === 'limited' ? fly.waits.flights ?? listWords.none! : listWords[fleet?.at ?? 'none'] ?? null);
+    : fleetRefused ?? (!row || fleet?.at === 'ready' ? null : fleet?.at === 'reading' ? SILENT : fleet?.at === 'limited' ? fly.waits.flights ?? listWords.none! : fleet?.at === 'notInUse' && fly.off ? fly.off : listWords[fleet?.at ?? 'none'] ?? null);
   const head = airline ? (row ? { code: row.callsign ?? 'No callsign listed', line: rowAirline(row, identity) } : fly.listed ? { code: 'Airline flight', line: 'none picked' } : { code: 'vAMSYS flight', line: 'picked in vAMSYS' })
     : kind === 'free' ? { code: 'Free flight', line: 'no plan' }
       : plan ? { code: callsign || 'No callsign', line: "the plan's callsign" }

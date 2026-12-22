@@ -18,7 +18,7 @@ public sealed record FleetRow(string Registration, string? TypeName, bool Booked
 /// <summary>What names one row of the list.</summary>
 public sealed record RowKey(string To, string? Callsign, string? Departs);
 
-public enum ListsAt { None, Reading, Ready, SignedOut, ChooseAirline, RobotCheck, Unreadable, NoAnswer, NoWindow, Limited }
+public enum ListsAt { None, Reading, Ready, SignedOut, ChooseAirline, RobotCheck, Unreadable, NoAnswer, NoWindow, Limited, NotInUse }
 
 public sealed record FormFigures(string? Passengers, string? Level, string? Alternate);
 
@@ -68,6 +68,15 @@ public sealed record AirlineListsView(string Version, ListsAt At, DateTimeOffset
     /// <summary>How long that still is.</summary>
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
     public int? LimitSeconds { get; init; }
+    /// <summary>With <see cref="ListsAt.NotInUse"/>: the airline's plugin does not work, and why.</summary>
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public string? Off { get; init; }
+
+    /// <summary>What was read stays, with its time; nothing of it is read again while the plugin is off.</summary>
+    public AirlineListsView With(string? off) => off is null ? this : this with
+    {
+        At = ListsAt.NotInUse, Limit = null, LimitSeconds = null, Off = off, Fleet = Fleet is { At: not (ListsAt.None or ListsAt.Ready) } fleet ? fleet with { At = ListsAt.NotInUse } : Fleet,
+    };
 }
 
 public abstract record ListNext

@@ -24,6 +24,10 @@ public sealed partial class FlightSession
     /// <summary>What a plugin is called, also one that is not in use.</summary>
     private string NameOf(string? plugin) => _programs.Plugins.FirstOrDefault(p => p.Id == plugin)?.Called ?? plugin ?? "The plan";
 
+    /// <summary>What the answer to a press calls the flight's planner and its network, else the pilot's.</summary>
+    public (string Planner, string Network) RoleNames =>
+        (PlannerId is { } planner ? NameOf(planner) : "your planner", (On.Network ?? Scenarios.Pilots.Network) is { } network ? NameOf(network) : "your network");
+
     /// <summary>It is here and asks who the pilot is, and that is not saved. Of one that is not here nothing is asked.</summary>
     private bool Lacks(string? plugin) => plugin is not null && Its(plugin).Lacks;
 

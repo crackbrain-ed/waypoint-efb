@@ -178,11 +178,11 @@ public sealed partial class SessionWorker
             if (_pressed?.Icao == icao) DropPress();
             Say(session, over.At == JumpseatAt.Working ? null : new(over.At, icao)
             {
-                Says = over.Found is { } found ? $"vAMSYS has you at {found}, not {ask.From}, so wayPoint pressed nothing." : null,
+                Says = over.Found is { } found ? $"{AirlineName} has you at {found}, not {ask.From}, so wayPoint pressed nothing." : null,
             });
             if (over.At is not (JumpseatAt.AlreadyThere or JumpseatAt.Elsewhere or JumpseatAt.OtherAirline or JumpseatAt.OpenedAnew) || MayRead(session, out var there) != ListsResult.Ok) return;
             _keepWords = true;
-            _plans!.Lists!.Read(there, again: true, TakeVamsysWindow, needed: true);
+            _plans!.Lists!.Read(there, again: true, TakeAirlineWindow, needed: true);
             return;
         }
         // Another airline meanwhile: nothing of it is said.
@@ -194,7 +194,7 @@ public sealed partial class SessionWorker
             return;
         }
         Say(session, new(over.At, icao));
-        _plans!.Lists!.Read(site, again: true, TakeVamsysWindow, needed: true);
+        _plans!.Lists!.Read(site, again: true, TakeAirlineWindow, needed: true);
     }
 
     /// <summary>What a reading of the flights says of the jumpseat. Only one made after the press counts.</summary>
@@ -227,14 +227,14 @@ public sealed partial class SessionWorker
         var plans = _plans!;
         // Another airline's list says nothing of it, nor one that does not say whose it is.
         if (_pressedAs is { } pilot && plans.Lists!.Pilot != pilot)
-            return new(JumpseatAt.Unknown, press.Icao) { Says = "vAMSYS is open at another airline, or wayPoint can't tell which." };
+            return new(JumpseatAt.Unknown, press.Icao) { Says = $"{AirlineName} is open at another airline, or wayPoint can't tell which." };
         var restarted = _pressedAs is null;
         if (from is null && !_proven) return new(JumpseatAt.NoAirport, press.Icao);
         DropPress();
         // No airport in the list, but the page itself named it twice after the press.
         if (from is null) AirportSeen(session, press.Icao, press.Host, plans.Clock.GetUtcNow());
         // After a restart nobody knows whose reading it is: only where it has the pilot is said.
-        if (restarted) return new(JumpseatAt.Elsewhere, press.Icao) { Says = $"vAMSYS has you at {from}{(from == press.Icao ? "" : $", not {press.Icao}")}." };
+        if (restarted) return new(JumpseatAt.Elsewhere, press.Icao) { Says = $"{AirlineName} has you at {from}{(from == press.Icao ? "" : $", not {press.Icao}")}." };
         if (from is null || from == press.Icao) return new(JumpseatAt.Done, press.Icao);
         var until = session.Site.JumpseatSite is { } moves ? plans.Outside?.Until(moves)?.At : null;
         return _refusal is { } says ? new(JumpseatAt.Refused, press.Icao) { Says = says, Until = until } : new(JumpseatAt.NotDone, press.Icao) { Until = until };

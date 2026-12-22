@@ -34,6 +34,15 @@ public sealed class PluginEntry
     /// <summary>What went wrong in the plain words of the Plugins section; null while nothing is off.</summary>
     public string? Trouble => _failed is { } why ? $"{Name} is not used: {why}." : _guards.Values.Any(g => g.Count.Off) ? StoppedWords : null;
 
+    /// <summary>The same for what these contracts give alone: a plugin whose other parts stopped still does this one.</summary>
+    public string? TroubleOf(params ReadOnlySpan<Type> contracts)
+    {
+        if (_failed is not null) return Trouble;
+        foreach (var contract in contracts)
+            if (_guards.TryGetValue(contract.Name, out var guard) && guard.Count.Off) return StoppedWords;
+        return null;
+    }
+
     /// <summary>By contract, for those that were asked.</summary>
     public IReadOnlyDictionary<string, GuardCount> Counts => _guards.ToDictionary(g => g.Key, g => g.Value.Count);
 

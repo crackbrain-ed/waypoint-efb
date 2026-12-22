@@ -395,6 +395,49 @@ public sealed class AirlineListsRoutesTests
         Assert.Equal(1, pages.Windows.Count + source.Asked);
     }
 
+    /// <summary>K24: with the airline's plugin off its lists and its events say so, with the sentence of Settings, Plugins, and nothing is opened.</summary>
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task An_airline_whose_plugin_is_off_says_so_and_keeps_what_was_read(bool stopped)
+    {
+        var (host, pages) = await WithAirline();
+        await using var _ = host;
+        pages.Says = Page;
+        await Read(host);
+        await Until(pages, async () => await EventsAre(host) == "ready");
+        var before = await host.Http.GetFromJsonAsync<JsonElement>("/api/airline/lists");
+        Assert.False(before.TryGetProperty("off", out var _));
+        var (windows, plugins) = (pages.Windows.Count, host.Setup.Programs.Plugins);
+        var entry = plugins.Single(p => p.Id == "vamsys");
+        async Task Off<T>() where T : class, WayPoint.Core.Plugins.Contracts.IContract
+        {
+            for (var i = 0; i < 3; i++) await new WayPoint.Core.Plugins.Filled<T>(entry, (T)entry.Plugin!).AskAsync<string>((_, _) => throw new InvalidOperationException("example"), default);
+        }
+        // Another part of it: the lists and the events don't need it.
+        await Off<WayPoint.Core.Plugins.Contracts.IJumpseatPage>();
+        Assert.NotNull(entry.Trouble);
+        Assert.Equal("ready", await EventsAre(host));
+        if (stopped) await Off<WayPoint.Core.Plugins.Contracts.IAirlinePages>();
+        else entry.Fail("example");
+        var words = stopped ? "vAMSYS stopped answering. It is off until wayPoint restarts." : "vAMSYS is not used: example.";
+        Assert.Equal(words, entry.Trouble);
+
+        var (status, lists) = await host.Post("/api/airline/read", new { again = true });
+        Assert.Equal((HttpStatusCode.Accepted, "notInUse", words, 1), (status, lists.GetProperty("at").GetString(), lists.GetProperty("off").GetString(), lists.GetProperty("flights").GetArrayLength()));
+        Assert.Equal(before.GetProperty("readAt").GetString(), lists.GetProperty("readAt").GetString());
+        Assert.Equal((HttpStatusCode.Accepted, "notInUse"), await Press(host));
+        Assert.Equal(words, (await host.Http.GetFromJsonAsync<JsonElement>("/api/events")).GetProperty("airline").GetProperty("off").GetString());
+        var row = lists.GetProperty("flights")[0];
+        var (refused, body) = await host.Post("/api/airline/aircraft", new
+        {
+            to = row.GetProperty("to").GetString(), callsign = row.GetProperty("callsign").GetString(), departs = row.GetProperty("departs").GetString(), version = lists.GetProperty("version").GetString(),
+        });
+        Assert.Equal((HttpStatusCode.Conflict, "not-in-use", words), (refused, body.Code(), body.GetProperty("error").GetProperty("message").GetString()));
+        Assert.Equal((HttpStatusCode.Conflict, "not-in-use", words), await Refused(host, "/api/airline/choose"));
+        Assert.Equal(windows, pages.Windows.Count);
+    }
+
     [Fact]
     public async Task Without_an_airline_nothing_is_read()
     {
