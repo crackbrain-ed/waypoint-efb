@@ -1,37 +1,33 @@
 // The page's styles, written for today's browsers, in the words the tablet's browser of 2017 knows.
 // What a style can't say there goes to the helper in the page (helper.js): it sets an attribute, and the selector asks for that.
 // What can't be converted fails the build with its rule. Its form for the tablet is then written by hand in tablet.css.
+import { readFileSync } from 'node:fs';
 import postcss from 'postcss';
 
-const words = (s) => new Set(s.trim().split(/\s+/));
+// What that browser knows, of what the page uses, is in known.json. Everything else is an error.
+export const known = JSON.parse(readFileSync(new URL('known.json', import.meta.url), 'utf8'));
+export const names = (groups) => new Set(groups.flatMap((g) => g.names.split(' ')));
+const { never, ...lists } = known.styles;
+export const styles = Object.fromEntries(Object.entries(lists).map(([list, groups]) => [list, names(groups)]));
+const NEVER = never.map((n) => [new RegExp(n.property), new RegExp(n.value)]);
 
-// What that browser knows, of what the page uses. Everything else is an error.
-const PROPERTIES = words(`
-  align-content align-items align-self animation animation-delay animation-duration animation-fill-mode animation-name background background-color background-image background-position
-  background-repeat background-size border border-bottom border-bottom-color border-bottom-left-radius border-bottom-right-radius border-bottom-style border-bottom-width border-collapse border-color
-  border-left border-left-color border-left-style border-left-width border-radius border-right border-right-color border-right-style border-right-width border-spacing border-style border-top
-  border-top-color border-top-left-radius border-top-right-radius border-top-style border-top-width border-width bottom box-shadow box-sizing clip color color-scheme content counter-increment
-  counter-reset cursor direction display fill fill-opacity filter flex flex-basis flex-direction flex-flow flex-grow flex-shrink flex-wrap font font-family font-size font-style font-variant-caps
-  font-variant-numeric font-weight grid-area grid-auto-columns grid-auto-flow grid-auto-rows grid-column grid-column-end grid-column-gap grid-column-start grid-row grid-row-end grid-row-gap
-  grid-row-start grid-template grid-template-areas grid-template-columns grid-template-rows height isolation justify-content justify-items justify-self left letter-spacing line-height list-style margin
-  margin-bottom margin-left margin-right margin-top max-height max-width min-height min-width object-fit object-position opacity order outline outline-color outline-offset outline-style
-  outline-width overflow overflow-wrap overflow-x overflow-y padding padding-bottom padding-left padding-right padding-top paint-order pointer-events position resize right src stroke stroke-dasharray
-  stroke-dashoffset stroke-linecap stroke-linejoin stroke-opacity stroke-width table-layout text-align text-anchor text-decoration text-indent text-overflow text-transform top transform
-  transform-box transform-origin transition transition-delay transition-duration transition-property unicode-range vector-effect vertical-align visibility white-space width will-change word-break z-index zoom`);
-// Known there with -webkit- in front. The plain name stays beside it.
-const PREFIXED = words('appearance backdrop-filter clip-path mask mask-image mask-position mask-repeat mask-size text-decoration-color text-decoration-line text-decoration-style text-size-adjust user-select');
-// Not known there, and no layout depends on them: the colour of a slider, where a line breaks best, the distance of an underline.
-const LOST = words('accent-color -moz-text-size-adjust overscroll-behavior text-decoration-thickness text-underline-offset text-wrap');
-const FUNCTIONS = words(`attr blur brightness calc circle cubic-bezier ellipse format grayscale hsl hsla inset linear-gradient local matrix minmax polygon radial-gradient repeat rgb rgba rotate saturate
-  scale scaleX scaleY steps translate translate3d translateX translateY translateZ url var`);
-const UNITS = words('% ch cm deg dpi em fr ms mm pt px rad rem s turn vh vmax vmin vw');
-const PSEUDO = words(`active after before checked disabled empty enabled first-child first-of-type focus focus-within hover last-child last-of-type link not nth-child nth-last-child nth-of-type
-  only-child only-of-type placeholder-shown root target visited`);
-// Not known to it, or not surely: each gets a rule of its own, so that it can't take the others with it.
-const ALONE = words('autofill backdrop file-selector-button marker modal open placeholder popover-open selection');
-// What the reader prefers is not known there: such a rule never applies, so the tablet has no motion, and is dark until a theme is chosen.
-const MEDIA = words('forced-colors height hover max-height max-width min-height min-width orientation pointer prefers-color-scheme prefers-contrast prefers-reduced-motion width');
-const NO_VALUE = [[/^display$/, /\b(contents|flow-root|ruby|math)\b/], [/^(grid|--)/, /\b(subgrid|masonry)\b/], [/./, /\brevert-layer\b/], [/^(align|justify)-/, /\b(safe|unsafe|last)\b/]];
+/** What of a declaration that browser doesn't know. */
+export function unknownIn({ prop, value }) {
+  const found = [];
+  if (!prop.startsWith('--') && !styles.properties.has(prop) && !styles.prefixed.has(prop.replace(/^-webkit-/, ''))) found.push(prop);
+  const bare = value.replace(/"[^"]*"|'[^']*'|url\([^)]*\)/g, '');
+  if (NEVER.some(([of, what]) => of.test(prop) && what.test(bare))) found.push('this value');
+  for (const [, name] of bare.matchAll(/([a-z][\w-]*)\(/gi)) if (!styles.functions.has(name)) found.push(`${name}()`);
+  for (const m of bare.matchAll(/(?<![\w-])rgba?(?=\()/g)) {
+    const from = m.index + m[0].length, args = split(bare.slice(from + 1, closing(bare, from)));
+    if (args.length < 3 && !/^var\(--[\w-]+-rgb\)$/.test(args[0])) found.push('this colour');
+  }
+  for (const [, unit] of bare.replace(/--[\w-]+|#[\da-f]+/gi, '').matchAll(/(?<![\w.-])[\d.]+([a-z%]+)/gi)) if (!styles.units.has(unit)) found.push(`the unit ${unit}`);
+  return found;
+}
+/** The same for the words of an @media. */
+export const unknownMedia = (params) => (/[<>]|\bor\b/.test(params) ? ['this @media']
+  : [...params.matchAll(/\(\s*([\w-]+)/g)].filter(([, name]) => !styles.media.has(name)).map(([, name]) => `@media (${name})`));
 
 // Texts of selectors and values
 
@@ -50,7 +46,7 @@ function closing(s, from) {
   throw new Error(`no end of the bracket in ${s}`);
 }
 /** Cuts at a separator that stands outside of brackets and quotes. */
-function split(s, separator = /,/) {
+export function split(s, separator = /,/) {
   const parts = [''];
   for (let i = 0; i < s.length; i++) {
     const c = s[i], end = OPEN.includes(c) ? closing(s, i) : c === '"' || c === "'" ? s.indexOf(c, i + 1) : i;
@@ -66,7 +62,7 @@ const tight = (selector) => selector.trim().replace(/"[^"]*"|'[^']*'|[^"']+/g, (
   : part.replace(/\s+/g, ' ').replace(/ ?([>+~,]) ?(?=[^=])/g, '$1').replace(/([([]) /g, '$1').replace(/ ([)\]])/g, '$1')));
 
 /** A selector as its compounds, each with what stands before it: '', ' ', '>', '+' or '~'. */
-function compounds(selector) {
+export function compounds(selector) {
   const out = [];
   let by = '', text = '';
   const put = () => { if (text) { out.push([by, text]); by = ' '; text = ''; } };
@@ -82,7 +78,7 @@ function compounds(selector) {
 }
 const joined = (list) => list.map(([by, text]) => by + text).join('');
 /** The parts of a compound: `a`, `.b`, `[c]`, `:not(...)`, `::before`. */
-function simples(compound) {
+export function simples(compound) {
   const out = [];
   for (let i = 0; i < compound.length;) {
     let end = i + 1;
@@ -393,6 +389,8 @@ export function convert(css, own = '') {
       case 'align-items': case 'align-self': case 'align-content': case 'justify-content': return { [d.prop]: flexed(v) };
       case 'overflow': case 'overflow-x': case 'overflow-y': return { [d.prop]: v.replace(/\bclip\b/g, 'hidden') };
       case 'overflow-wrap': return v === 'anywhere' ? { 'overflow-wrap': 'break-word', 'word-break': 'break-word' } : { 'overflow-wrap': v };
+      // Nothing in the tablet moves without end.
+      case 'animation': return { animation: split(v).filter((one) => !/\binfinite\b/.test(one)).join(', ') || 'none' };
       case 'touch-action':
         // The helper asks for these as they are written here.
         if (v === 'none') { if (/:/.test(d.parent.selector)) no(d, 'what a finger moves itself needs a plain selector'); still.push(...split(d.parent.selector)); }
@@ -408,7 +406,7 @@ export function convert(css, own = '') {
       }
       default:
     }
-    if (LOST.has(d.prop)) return {};
+    if (styles.dropped.has(d.prop)) return {};
     if ((m = /^(?:(margin|padding)|inset)-(inline|block)(?:-(start|end))?$/.exec(d.prop))) {
       const [start, end] = SIDES[m[2]].map((s) => (m[1] ? `${m[1]}-${s}` : s));
       return m[3] ? { [m[3] === 'start' ? start : end]: v } : { [start]: a, [end]: b };
@@ -551,8 +549,8 @@ export function convert(css, own = '') {
     const [, name, arg = ''] = /^::?([\w-]+)(?:\((.*)\))?$/s.exec(part) ?? [];
     if (!name) return false;
     if (name === 'not') return strange(rule, arg);
-    if (ALONE.has(name) || /^-(webkit|moz)-/.test(name)) return true;
-    if (!PSEUDO.has(name) || /\bof\b/.test(arg)) no(rule, `${part} has no conversion`);
+    if (styles.alone.has(name) || /^-(webkit|moz)-/.test(name)) return true;
+    if (!styles.pseudo.has(name) || /\bof\b/.test(arg)) no(rule, `${part} has no conversion`);
     return false;
   }).length > 0;
   const settle = (rule, list, ranks, lift) => {
@@ -575,21 +573,12 @@ export function convert(css, own = '') {
   for (const a of all('walkAtRules')) {
     if (a.name === 'media') {
       a.params = range(a.params);
-      if (/[<>]|\bor\b/.test(a.params)) no(a, 'this @media has no conversion');
-      else for (const [, name] of a.params.matchAll(/\(\s*([\w-]+)/g)) if (!MEDIA.has(name)) no(a, `@media (${name}) has no conversion`);
-    } else if (!/^(layer|font-face|charset|(-webkit-)?keyframes)$/.test(a.name)) no(a, `@${a.name} has no conversion`);
+      for (const what of unknownMedia(a.params)) no(a, `${what} has no conversion`);
+    } else if (a.name !== 'layer' && !styles.atRules.has(a.name)) no(a, `@${a.name} has no conversion`);
   }
   for (const d of all('walkDecls')) {
-    if (PREFIXED.has(d.prop) && !d.parent.some((n) => n.prop === `-webkit-${d.prop}`)) d.cloneBefore({ prop: `-webkit-${d.prop}` });
-    if (!d.prop.startsWith('--') && !PROPERTIES.has(d.prop) && !PREFIXED.has(d.prop.replace(/^-webkit-/, ''))) no(d, `${d.prop} has no conversion`);
-    const bare = d.value.replace(/"[^"]*"|'[^']*'|url\([^)]*\)/g, '');
-    if (NO_VALUE.some(([prop, value]) => prop.test(d.prop) && value.test(bare))) no(d, 'this value has no conversion');
-    for (const [, name] of bare.matchAll(/([a-z][\w-]*)\(/gi)) if (!FUNCTIONS.has(name)) no(d, `${name}() has no conversion`);
-    for (const m of bare.matchAll(/(?<![\w-])rgba?(?=\()/g)) {
-      const from = m.index + m[0].length, args = split(bare.slice(from + 1, closing(bare, from)));
-      if (args.length < 3 && !/^var\(--[\w-]+-rgb\)$/.test(args[0])) no(d, 'this colour has no conversion');
-    }
-    for (const [, unit] of bare.replace(/--[\w-]+|#[\da-f]+/gi, '').matchAll(/(?<![\w.-])[\d.]+([a-z%]+)/gi)) if (!UNITS.has(unit)) no(d, `the unit ${unit} has no conversion`);
+    if (styles.prefixed.has(d.prop) && !d.parent.some((n) => n.prop === `-webkit-${d.prop}`)) d.cloneBefore({ prop: `-webkit-${d.prop}` });
+    for (const what of unknownIn(d)) no(d, `${what} has no conversion`);
   }
   if (wrong.length) {
     throw new Error(`The tablet's browser can't show these rules of the page. Write them another way, or write the tablet's form in tablet/tablet.css:\n${[...new Set(wrong)].map((w) => `  - ${w}`).join('\n')}`);
@@ -597,10 +586,10 @@ export function convert(css, own = '') {
 
   for (let layer; (layer = all('walkAtRules').find((a) => a.name === 'layer'));) if (layer.nodes) layer.replaceWith(layer.nodes); else layer.remove();
   root.walk((n) => { n.raws = n.type === 'decl' ? { before: '', between: ':' } : { before: '\n', between: '', after: '', afterName: ' ', semicolon: false }; });
-  const styles = root.toString().trim();
-  const names = [...`${styles}${JSON.stringify(marks)}`.matchAll(/\[([a-z][\w-]*)(?=[\]=~^$*|])/g)].map((m) => m[1]).filter((n) => !/^data-[mc]\d+$/.test(n));
+  const text = root.toString().trim();
+  const asks = [...`${text}${JSON.stringify(marks)}`.matchAll(/\[([a-z][\w-]*)(?=[\]=~^$*|])/g)].map((m) => m[1]).filter((n) => !/^data-[mc]\d+$/.test(n));
   return {
-    css: styles,
+    css: text,
     page: {
       // [attribute, which elements] or [attribute, which elements, [[the whole as a selector, its steps], ...]]
       marks: marks.map(([name, base, conditions]) => (conditions ? [name, base, conditions.map((steps) => [base + joined(steps), steps])] : [name, base])),
@@ -611,7 +600,7 @@ export function convert(css, own = '') {
       // What a finger moves itself.
       still: still.join(','),
       // A change of these can change the styles.
-      attributes: [...new Set([...names, 'class', 'disabled', 'hidden', 'href', 'open'])].sort(),
+      attributes: [...new Set([...asks, 'class', 'disabled', 'hidden', 'href', 'open'])].sort(),
       fields: /:(focus|checked|placeholder-shown)/.test(JSON.stringify(marks)),
     },
   };
