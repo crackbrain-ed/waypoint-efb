@@ -4,6 +4,8 @@ using System.Text.Json;
 using System.Text.RegularExpressions;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Hosting;
+using Microsoft.AspNetCore.Hosting.Server;
+using Microsoft.AspNetCore.Hosting.Server.Features;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Http.Features;
 using Microsoft.Extensions.DependencyInjection;
@@ -73,6 +75,14 @@ public static class WebServer
         });
 
     /// <summary>The second listener, for phones and tablets: one private address, behind the device PIN gate.</summary>
+    /// <summary>The ports really bound now: the page's, and the phone's while it is served. Null until the page's server runs.</summary>
+    public static IReadOnlyCollection<int>? BoundPorts(WebApplication web, PhoneListener phone)
+    {
+        var page = web.Services.GetRequiredService<IServer>().Features.Get<IServerAddressesFeature>()?.Addresses.Select(a => new Uri(a).Port).ToList();
+        if (page is not { Count: > 0 } || page.Contains(0)) return null;
+        return phone.Serving is { } serving ? [.. page, serving.Port] : page;
+    }
+
     public static WebApplication BuildPhone(WebParts parts, IPEndPoint at) => Make(parts, Where.Device, k => k.Listen(at));
 
     private static WebApplication Make(WebParts parts, Where where, Action<Microsoft.AspNetCore.Server.Kestrel.Core.KestrelServerOptions> listen)

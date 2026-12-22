@@ -18,13 +18,15 @@ public interface ILoopback
 /// method. wayPoint itself is never asked. Whatever goes wrong is "can't tell".
 /// </summary>
 /// <param name="http">Of <see cref="ClientOf"/>: it follows no redirect, keeps no cookie and uses no proxy.</param>
-/// <param name="ownPort">The port of wayPoint's own server, for this PC and for the phone.</param>
-public sealed class LocalLoopback(HttpClient http, int ownPort) : ILoopback
+public sealed class LocalLoopback(HttpClient http) : ILoopback
 {
     public const int MostBytes = 256 * 1024;
     public static readonly TimeSpan Limit = TimeSpan.FromSeconds(3);
 
     private volatile SimSample? _sample;
+
+    /// <summary>The ports wayPoint's own servers are really bound to, for this PC and for the phone; null while they are not known. Then nothing is asked.</summary>
+    public Func<IReadOnlyCollection<int>?> OwnPorts { get; set; } = () => null;
 
     public static HttpClient ClientOf(Outside.OutsideCalls calls) => calls.Client(redirects: false, cookies: false, proxy: false);
 
@@ -42,7 +44,8 @@ public sealed class LocalLoopback(HttpClient http, int ownPort) : ILoopback
         static Answer<string> No(string why) => Answer.CantTell<string>(why);
         if (plugin.Loopback is not { } declared || !declared.Paths.Contains(path)) return No("not a declared path");
         if (_sample?.Whole($"{plugin.Id}.{declared.Port}") is not (>= 1 and <= 65535 and var port)) return No("no port");
-        if (port == ownPort) return No("wayPoint's own port");
+        if (OwnPorts() is not { } own) return No("wayPoint's own port is not known");
+        if (own.Contains(port)) return No("wayPoint's own port");
         using var limit = CancellationTokenSource.CreateLinkedTokenSource(ct);
         limit.CancelAfter(Limit);
         try

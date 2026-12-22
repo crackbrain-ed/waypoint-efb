@@ -122,6 +122,7 @@ internal sealed class Host : IAsyncDisposable
     /// <summary>None unless a test gives one.</summary>
     public BackupService? Backups { get; }
     public System.Collections.Concurrent.ConcurrentQueue<string> FoldersOpened { get; } = new();
+    public IReadOnlyCollection<int>? BoundPorts => WebServer.BoundPorts(_web, PhoneListener);
     public Func<bool> ScreenSeen => _worker.ScreenSeen;
     public RealWorldService RealWorld { get; private set; } = null!;
     public MemoryKeys Keys { get; private set; } = null!;

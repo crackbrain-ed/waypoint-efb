@@ -303,9 +303,16 @@ public sealed partial class PlanFlow
         return new(events);
     }
 
+    /// <summary>What the loading program said goes with its tick. With the tick back it is asked anew.</summary>
+    public void TicksTaken(IEnumerable<ToolId> tools)
+    {
+        if (tools.Select(Tools.Id).Contains(_loader?.Plugin.Id)) _loaderSaid = null;
+    }
+
     public PlanEffects LoaderSaid(Answer<LoadingStatus> said, DateTimeOffset now)
     {
-        _loaderSaid = said;
+        // One that came in after its tick was taken away says nothing.
+        _loaderSaid = Loader is null ? null : said;
         List<PlanEvent> events = [];
         Advance(now, events);
         return new(events);

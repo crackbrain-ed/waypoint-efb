@@ -171,6 +171,7 @@ internal static class Program
                 log.Write(e.Message);
                 return Fail(3, $"Port {options.Port} is in use. Start wayPoint with another --port.", log);
             }
+            if (services.Loopback is WayPoint.Core.Plugins.LocalLoopback loopback) loopback.OwnPorts = () => WebServer.BoundPorts(web, phoneListener);
             phone.RestoreAsync().GetAwaiter().GetResult();
             worker.Start();
             realWorld.Start();

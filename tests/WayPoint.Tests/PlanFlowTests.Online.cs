@@ -78,6 +78,40 @@ public sealed partial class PlanFlowTests
         Assert.Equal(("seen", "Connected as XAMPLE1"), (Ask(flow, "connect").State, Ask(flow, "connect").Fact));
     }
 
+    /// <summary>A ground handling that answers, or does not, as the test says.</summary>
+    private sealed class Handler : WayPoint.Core.Plugins.Contracts.IPlugin, WayPoint.Core.Plugins.Contracts.IGroundHandling
+    {
+        public WayPoint.Core.Plugins.Contracts.PluginManifest Manifest { get; } = Plugins.TestPlugin.Manifested("gsx");
+        public bool Answers { get; set; } = true;
+        public WayPoint.Core.Plugins.Contracts.Answer<WayPoint.Core.Plugins.Contracts.HandlingStatus> Read(WayPoint.Core.Plugins.Contracts.OwnValues own) => Answers
+            ? WayPoint.Core.Plugins.Contracts.Answer.Of(new WayPoint.Core.Plugins.Contracts.HandlingStatus(
+                WayPoint.Core.Plugins.Contracts.HandlingState.Running, WayPoint.Core.Plugins.Contracts.HandlingState.Running))
+            : WayPoint.Core.Plugins.Contracts.Answer.CantTell<WayPoint.Core.Plugins.Contracts.HandlingStatus>("Busy.");
+    }
+
+    [Fact]
+    public void Connect_waits_for_two_missing_answers_of_the_ground_handling_in_a_row_and_not_for_a_third()
+    {
+        var handler = new Handler();
+        var plugins = Plugins.TestPlugin.Started([handler, new WayPoint.Plugins.Any2Gsx.Any2GsxPlugin()], new() { SimLoop = TimeSpan.FromSeconds(30) }).Registry;
+        var flow = new PlanFlow(Id, OnVatsim, All, plugins: plugins);
+        flow.Read(Plans.Read("matching.json", Static), At(40));
+        flow.Network(Filed, false, null, At(41));
+        flow.LoaderSaid(Status(900000002), At(42));
+        var second = 43;
+        string? After(bool answers)
+        {
+            handler.Answers = answers;
+            flow.Sample(AtStand, true, At(second++));
+            return flow.StateOf(AskId.Connect);
+        }
+        Assert.Null(After(true));
+        Assert.Equal((null, null), (After(false), After(false)));
+        // An answer in between: the count starts again.
+        Assert.Null(After(true));
+        Assert.Equal((null, null, "open"), (After(false), After(false), After(false)));
+    }
+
     [Fact]
     public void Connect_is_not_asked_of_a_pilot_already_connected()
     {

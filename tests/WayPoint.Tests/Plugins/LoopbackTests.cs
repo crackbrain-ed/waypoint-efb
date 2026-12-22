@@ -6,6 +6,8 @@ using WayPoint.Core.Plans;
 using WayPoint.Core.Plugins;
 using WayPoint.Core.Plugins.Contracts;
 using WayPoint.Core.Recording;
+using WayPoint.Core.Replay;
+using WayPoint.Core.Session;
 using WayPoint.Core.Setup;
 using WayPoint.Core.Sim;
 using WayPoint.Plugins.Any2Gsx;
@@ -62,7 +64,7 @@ public sealed class LoopbackTests : IDisposable
 
     private LocalLoopback On(int? port, int own = 1)
     {
-        var loopback = new LocalLoopback(_http, own);
+        var loopback = new LocalLoopback(_http) { OwnPorts = () => [own] };
         loopback.Take(Ground().Own("any2gsx.port", port));
         return loopback;
     }
@@ -121,6 +123,49 @@ public sealed class LoopbackTests : IDisposable
         using var server = new Server("{}");
         Assert.Equal("wayPoint's own port", (await Get(On(server.Port, own: server.Port))).CantTell);
         Assert.Empty(server.Asked);
+    }
+
+    private sealed class Counted : HttpMessageHandler
+    {
+        public int Asked { get; private set; }
+        protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken ct)
+        {
+            Asked++;
+            return Task.FromResult(new HttpResponseMessage(HttpStatusCode.OK) { Content = new StringContent("{}") });
+        }
+    }
+
+    /// <summary>With --port 0 the port is the one Windows gave. The real page server and the real phone listener.</summary>
+    [Fact]
+    public async Task The_ports_really_bound_are_wayPoint_s_own_and_until_they_are_known_nothing_is_asked()
+    {
+        var asked = new Counted();
+        using var http = new HttpClient(asked);
+        await using var host = await Host.Start(new ReplaySimSource(Example(), 1, TimeSpan.Zero));
+        var loopback = new LocalLoopback(http);
+        async Task<string?> At(int port)
+        {
+            loopback.Take(Ground().Own("any2gsx.port", port));
+            return (await Get(loopback)).CantTell;
+        }
+        Assert.Equal("wayPoint's own port is not known", await At(host.Address.Port));
+        loopback.OwnPorts = () => host.BoundPorts;
+        Assert.Equal("wayPoint's own port", await At(host.Address.Port));
+        Assert.True((await host.PhoneListener.StartAsync(new(IPAddress.Loopback, 0))).Ok);
+        Assert.Equal("wayPoint's own port", await At(host.PhoneListener.Serving!.Port));
+        Assert.Equal("wayPoint's own port", await At(host.Address.Port));
+        Assert.Equal(0, asked.Asked);
+        // Any other is asked as before.
+        Assert.Null(await At(Enumerable.Range(1, 3).First(p => !host.BoundPorts!.Contains(p))));
+        Assert.Equal(1, asked.Asked);
+    }
+
+    [Fact]
+    public async Task Before_the_page_server_runs_its_port_is_not_known()
+    {
+        await using var web = WayPoint.App.WebServer.BuildPhone(new(null!, null!, TimeSpan.Zero, "none", null!), new(IPAddress.Loopback, 0));
+        await using var phone = new WayPoint.App.PhoneListener(_ => throw new InvalidOperationException(), _ => { });
+        Assert.Null(WayPoint.App.WebServer.BoundPorts(web, phone));
     }
 
     [Fact]
@@ -182,7 +227,7 @@ public sealed class LoopbackTests : IDisposable
         {
             HttpClient.DefaultProxy = new WebProxy($"http://localhost:{proxy.Port}", BypassOnLocal: false);
             using var http = LocalLoopback.ClientOf(new OutsideCalls(null, TimeProvider.System, _ => { }));
-            var loopback = new LocalLoopback(http, 1);
+            var loopback = new LocalLoopback(http) { OwnPorts = () => [] };
             loopback.Take(Ground().Own("any2gsx.port", server.Port));
             Assert.True((await Get(loopback)).Known);
         }
@@ -230,6 +275,34 @@ public sealed class LoopbackTests : IDisposable
         var manifest = new Any2GsxPlugin().Manifest;
         Assert.Equal([Capability.SimRead, Capability.LoopbackGet], manifest.Capabilities);
         Assert.Equal(("port", "/v1/status"), (manifest.Loopback!.Port, Assert.Single(manifest.Loopback.Paths)));
+    }
+
+    /// <summary>The tick taken away and set again between two polls: what was said before does not come back.</summary>
+    [Fact]
+    public void With_its_tick_back_it_is_asked_anew()
+    {
+        using var folder = new TempFolder();
+        using var store = FlightStore.Open(folder.Db);
+        var setup = Plans.Setup;
+        void Tick(bool on) => setup = setup with { Tools = new Dictionary<string, bool>(setup.Tools) { ["any2gsx"] = on } };
+        var session = new FlightSession(new FlightRecorder(store), new WayPoint.Core.Stages.StageRules(), new SessionRules(), SimSourceKind.Real, () => setup, plugins: BuiltIns());
+        Assert.Equal(CommandResult.Ok, session.Start(Plans.Start(Tools.SimBriefOffline), At(1)));
+        FlightView Flight() => session.Snapshot(At(5)).Flight!;
+        var id = Flight().Id;
+        session.PlanArrived(new ReadTicket(id, session.Generation, ReadReason.Start, new ReadContext(true), setup.SimBrief!), Plans.Read("matching.json", SimBriefAddress.StaticId(id)), At(41));
+        var other = Answer.Of(new LoadingStatus("Departure", "5"));
+        session.LoaderArrived(session.Generation, other, At(42));
+        Assert.Equal((PlanStatusView.OtherInLoader, false), (Flight().PlanRead!.Status!.State, session.LoaderUnread));
+
+        session.TicksTaken([ToolId.Any2Gsx], At(43));
+        Tick(false);
+        // The answer to a question from before.
+        session.LoaderArrived(session.Generation, other, At(43));
+        Assert.Null(session.LoaderToAsk());
+        Tick(true);
+        Assert.Equal(("current", true), (Flight().PlanRead!.Status!.State, session.LoaderUnread));
+        Assert.Equal(new LoaderView(false, null), Flight().Loading!.Loader);
+        Assert.NotNull(session.LoaderToAsk());
     }
 
     /// <summary>K5.2: what it said does not outlive its answer, nor its use.</summary>

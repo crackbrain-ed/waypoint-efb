@@ -249,7 +249,7 @@ public sealed record Services(
         var closer = new WindowsToolCloser(o.Sim, Tools.ProcessName, ClosingRules.AnswerWait, TimeProvider.System, elevated);
         var starter = new WindowsToolStarter(o.Sim, Tools.ProcessName, detector.Executable, new WindowsSimStart(o.Sim));
         var sources = new WindowsAppSources(o.Sim);
-        var loopback = new LocalLoopback(LocalLoopback.ClientOf(calls), o.Port);
+        var loopback = new LocalLoopback(LocalLoopback.ClientOf(calls));
         var plugins = PluginRegistry.Start(WayPoint.Plugins.BuiltIn.All, log, HostParts(loopback));
         return new(
             new SimLinkSource(new SimConnectLinkFactory(), new(plugins.Variables), TimeProvider.System, new SimLinkTiming(), log),
