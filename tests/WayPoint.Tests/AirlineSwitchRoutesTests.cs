@@ -5,7 +5,7 @@ using System.Text.Json;
 namespace WayPoint.Tests;
 
 /// <summary>The airline switch through the program: its route, and the whole way with the real hidden window on invented pages.</summary>
-[Collection(WebView2Tests.Name)]
+[Collection(WebView2Tests.Pilot)]
 public sealed class AirlineSwitchRoutesTests
 {
     private static readonly string[] Usernames = ["EXA0000", "EXB0001"];

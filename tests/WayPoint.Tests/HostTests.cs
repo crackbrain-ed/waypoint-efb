@@ -785,7 +785,7 @@ public class FlightRouteTests
     }
 }
 
-[Collection(WebView2Tests.Name)]
+[Collection(WebView2Tests.Shown)]
 public class WindowWatchingTests
 {
     [RuntimeFact]
