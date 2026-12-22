@@ -355,8 +355,9 @@ export const views = [
   ['flows-foot', then(withApps, place('Flows'), async (page) => { await page.until(`!!document.querySelector('.wp-flow-mains, .wp-flow-steps--lines ~ .wp-list-row')`, 'the main switches'); })],
   ['flows-every-line', then(fed('start-recent.json', 'main h1', flyAs('vamsysVatsim'), { '/api/setup': everyLine() }), place('Flows'),
     async (page) => { await page.until(`!!document.querySelector('.wp-flow-cap')`, 'the lines'); })],
-  ['flows-fr24-key', then(fed('start-recent.json', 'main h1', flyAs('vamsysVatsim'), { '/api/setup': { ...fixture('setup/apps.json'),
-    realWorld: { hasKey: true, last4: 'WXYZ', ceiling: 2000, monthUsed: 40, left: 1960, fr24Last30Days: 40, usageReadAt: null, source: 'fr24' } } }), place('Flows'), sheet('Flightradar24 account'))],
+  ...[['none', { hasKey: false, last4: null, ceiling: 2000, monthUsed: null, left: null, fr24Last30Days: null, usageReadAt: null, source: 'adsblol' }],
+    ['key', { hasKey: true, last4: 'WXYZ', ceiling: 2000, monthUsed: 40, left: 1960, fr24Last30Days: 40, usageReadAt: null, source: 'fr24' }]].map(([name, realWorld]) =>
+    [`flows-fr24-${name}`, then(fed('start-recent.json', 'main h1', flyAs('vamsysVatsim'), { '/api/setup': { ...fixture('setup/apps.json'), realWorld } }), place('Flows'), sheet('Flightradar24 account'))]),
   ['flows-apps', then(withApps, place('Flows'), sheet('Add an app'))],
   ['flight-record', then(fed('vatsim-cruise.json', '.ol-more'), sheet('More'), sheet('Flight record'))],
   ...['Flights', 'You', 'Aircraft', 'Airports', 'Evenings'].map((t) => [`logbook-${t.toLowerCase()}`, then(place('Logbook'), tab(t))]),

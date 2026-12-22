@@ -32,7 +32,7 @@ const PC = [
   ['the way to a new Flightradar24 key', 'a', /^Enter a new key$/],
   ['add an app', 'button', /^(Add an app|Scan again|Open the file window)$/],
   ['find an app', 'button', /^Locate /],
-  ['swap an app', 'button', /^Swap /],
+  ['swap an app', '.wp-flow-steps button', /^Swap /],
   ['the order of the apps', 'button', /^(Move .+|Use the suggested order)$/],
   ['which apps start', '.wp-flow-steps [role="switch"]', /^(vPilot|Volanta|Active Sky|Microsoft Flight Simulator 2024|Example Tool)$/],
   ['when an app starts and closes', '.wp-flow-step__panel :is(button, [role="checkbox"], input)', /^/],
@@ -130,10 +130,11 @@ try {
     }
     if (told) say(!holding.length, `no answer the tablet's page read holds the Flightradar24 key: ${told} answers, ${unread} that Edge no longer had`, [...new Set(holding)]);
     const today = new Set();
-    for (const [name, reach] of chosen(only).filter(([n]) => HOLDS.test(n))) {
+    const holds = chosen(only).filter(([n]) => HOLDS.test(n));
+    for (const [name, reach] of holds) {
       try { (await walk(program.url, reach)).forEach((w) => today.add(w)); } catch (e) { say(false, `today's ${name}`, [e.message]); }
     }
-    if (!only) say(today.size === PC.length, `the same look finds all ${PC.length} in today's version`, PC.map(([n]) => n).filter((n) => !today.has(n)).map((n) => `not found: ${n}`));
+    if (holds.length === chosen().filter(([n]) => HOLDS.test(n)).length) say(today.size === PC.length, `the same look finds all ${PC.length} in today's version`, PC.map(([n]) => n).filter((n) => !today.has(n)).map((n) => `not found: ${n}`));
     else console.log(`today's version has there: ${[...today].join(', ') || 'none'}`);
     answers.length = 0;
   } finally { await stop(); }
@@ -167,7 +168,7 @@ try {
           body: base64Encoded ? body : Buffer.from(body).toString('base64') });
       })().catch((e) => console.log(`the frame's page: ${e.message}`));
       if (method === 'Network.webSocketFrameError') console.log(`the live connection: ${params.errorMessage}`);
-      if (method === 'Log.entryAdded' && params.entry.level === 'error' && !/401/.test(params.entry.text)) console.log(`Edge: ${params.entry.text.slice(0, 300)}`);
+      if (method === 'Log.entryAdded' && params.entry.level === 'error' && !/40[13]/.test(params.entry.text)) console.log(`Edge: ${params.entry.text.slice(0, 300)}`);
     });
     const { all } = await listen(p);
     await p.send('Log.enable');
