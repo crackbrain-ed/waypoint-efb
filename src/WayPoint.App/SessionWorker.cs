@@ -681,7 +681,7 @@ public sealed partial class SessionWorker : IAsyncDisposable, ISessionCommands
     {
         if (_plans?.Profiles is not { } shelf) return (null, CommandResult.SetupNeeded, null);
         if (await AtWorkAsync() is var busy and not CommandResult.Ok) return (null, busy, null);
-        if (_plans.Outside?.Until(OutsideSite.SimBrief, pressed: true) is { } held) return (null, CommandResult.ReadRefused, held);
+        if (_plans.Outside?.Until(SimBriefAddress.Site, pressed: true) is { } held) return (null, CommandResult.ReadRefused, held);
         var kept = await shelf.ReadAsync(_stop.Token, again: true);
         return kept.Answered ? (await ProfilesAsync(kept, type, registration), CommandResult.Ok, null) : (null, CommandResult.ReadRefused, kept.Held);
     }

@@ -86,7 +86,7 @@ internal sealed class PinnedRun : IAsyncDisposable
         if (settings is not null) services.Settings.Save(settings);
 
         const string version = "0.0.0";
-        var calls = new OutsideCalls(null, Clock, Note);
+        var calls = new OutsideCalls(null, Clock, Note, OutsideLimits.Sites);
         var http = Outside.Client(calls);
         var vatsim = new HttpVatsimSource(http, version, Clock);
         var airports = AirportDirectory.Shipped();

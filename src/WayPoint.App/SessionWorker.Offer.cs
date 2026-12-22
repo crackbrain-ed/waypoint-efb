@@ -27,7 +27,7 @@ public sealed partial class SessionWorker
     public Task<CommandResult> AtWorkAsync() => Command<CommandResult>((s, _) => AtWork(s));
 
     /// <summary>Why SimBrief can't be asked for the flight's plan now. A short gap is waited out.</summary>
-    public OutsideHold? PlanHeld => _plans?.Outside?.Until(OutsideSite.SimBrief);
+    public OutsideHold? PlanHeld => _plans?.Outside?.Until(SimBriefAddress.Site);
 
     /// <returns>Held: why SimBrief can't be asked now and from when it can. Nothing was read, and what was read stays.</returns>
     public async Task<(CommandResult Result, Snapshot Snapshot, OutsideHold? Held)> CheckPlanAsync()
@@ -45,7 +45,7 @@ public sealed partial class SessionWorker
         // A press while the last one is being answered is that press.
         if (_look is { IsCompleted: false }) return CommandResult.Ok;
         if (AtWork(s) is var busy and not CommandResult.Ok) return busy;
-        held = plans.Outside?.Until(OutsideSite.SimBrief, pressed: true);
+        held = plans.Outside?.Until(SimBriefAddress.Site, pressed: true);
         if (held is not null) return CommandResult.ReadRefused;
         _lookedFor = id;
         s.PlanLooked(new("checking", null), null);

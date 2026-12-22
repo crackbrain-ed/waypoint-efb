@@ -247,10 +247,10 @@ public sealed class PluginSettingsTests
         Assert.Equal(SavedSettings.Names.Order(), all.SelectMany(m => m.Settings).Select(s => s.Saved).OfType<string>().Order());
         Assert.All(all.SelectMany(m => m.Settings).Select(s => s.Link).OfType<string>().Where(l => l != "flows"),
             l => Assert.NotNull(registry.Find(l["plugins/".Length..])));
-        // Data only, until their code comes: nothing claimed, no other contract filled, and asked for only what the two read of the sim (K3.4) and what finds each program and its logs (K6.1, K6.2).
+        // Data only, until their code comes: nothing claimed, no other contract filled, and asked for only what the two read of the sim (K3.4) what finds each program and its logs (K6.1, K6.2), and the sites each asks or opens (K7.1).
         Assert.All(all, m => Assert.True(m.Claims.IsEmpty));
-        Assert.Equal(["activeSky: install.read", "any2gsx: install.read", "any2gsx: loopback.get", "any2gsx: sim.read", "gsx: install.read", "gsx: sim.read", "pegasus: files.read",
-            "pegasus: install.read", "vpilot: install.read"], all.SelectMany(m => m.Capabilities.Select(c => $"{m.Id}: {c}")).Order());
+        Assert.Equal(["activeSky: install.read", "adsblol: outside.http", "any2gsx: install.read", "any2gsx: loopback.get", "any2gsx: sim.read", "forecast: outside.http", "fr24: outside.http", "gsx: install.read", "gsx: sim.read", "pegasus: files.read",
+            "pegasus: install.read", "simbrief: outside.http", "simbrief: page.window", "vamsys: page.window", "vatsim: outside.http", "vatsim: page.window", "vpilot: install.read"], all.SelectMany(m => m.Capabilities.Select(c => $"{m.Id}: {c}")).Order());
         Assert.Equal(["gsx", "any2gsx"], registry.Filling<IContract>().Select(p => p.Plugin.Id));
     }
 

@@ -11,6 +11,9 @@ public static class FilingAddress
     /// <summary>VATSIM's own site.</summary>
     public const string Host = "my.vatsim.net";
 
+    /// <summary>The site its plugin declares for the events, which live on the same host.</summary>
+    public const string EventsSite = "VatsimEvents";
+
     /// <summary>Where VATSIM signs the member in. An assumption: not seen on the real site.</summary>
     public const string SignInHost = "auth.vatsim.net";
 

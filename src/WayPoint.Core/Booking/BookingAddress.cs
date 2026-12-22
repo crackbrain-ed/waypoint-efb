@@ -14,6 +14,8 @@ public static partial class BookingAddress
 {
     public const string RoutesPath = "/phoenix/flight-center/routes";
     public const string SignInHost = "vamsys.io";
+    /// <summary>The sites its plugin declares for the two presses, each with a line of its own.</summary>
+    public const string PressSite = "VamsysBooking", JumpseatSite = "VamsysJumpseat";
     private const string DispatchPath = "/phoenix/flight-center/dispatch/";
     private const string BookingPath = "/phoenix/flight-center/booking/";
     private const string ChoicePath = "/select";

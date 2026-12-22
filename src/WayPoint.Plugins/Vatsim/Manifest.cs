@@ -7,6 +7,18 @@ public sealed class VatsimPlugin : IPlugin
     public PluginManifest Manifest { get; } = new("vatsim", "VATSIM", PluginKind.Network, "1.0.13", PluginManifest.CurrentContract, "globe", "teal",
         "Filing check, connect check, ATIS, who is online, your squawk.")
     {
+        Capabilities = [Capability.OutsideHttp, Capability.PageWindow],
+        // VATSIM says its feed is made anew every 15 seconds. The rest is wayPoint's own, modest choice (integrations.md 26).
+        Sites =
+        [
+            new("VatsimStatus", "VATSIM", TimeSpan.FromSeconds(1), 12, 48, "read VATSIM", "read") { Hosts = ["status.vatsim.net"], ReadsAgain = true },
+            new("VatsimFeed", "VATSIM", TimeSpan.FromSeconds(15), 260, 4000, "read VATSIM", "read") { Hosts = ["data.vatsim.net"], ReadsAgain = true },
+            new("VatsimAtis", "VATSIM", TimeSpan.FromSeconds(15), 260, 4000, "read VATSIM", "read") { Hosts = ["data.vatsim.net"], PathPart = "atis", ReadsAgain = true },
+            new("VatsimMember", "VATSIM", TimeSpan.FromSeconds(1), 300, 1500, "read VATSIM", "read") { Hosts = ["api.vatsim.net"] },
+            // The public events live on myVATSIM, the filing page's host.
+            new("VatsimEvents", "VATSIM", TimeSpan.FromSeconds(1), 4, 24, "read VATSIM's events", "read") { Hosts = ["my.vatsim.net"] },
+            new("VatsimPage", "myVATSIM", TimeSpan.FromSeconds(2), 20, 80, "opened myVATSIM", "open it") { Use = SiteUse.Pages, Hosts = ["my.vatsim.net"] },
+        ],
         Settings =
         [
             new("id", SettingKind.Account, "VATSIM ID")

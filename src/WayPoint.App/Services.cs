@@ -37,8 +37,9 @@ public sealed record Services(
     public Action<int>? ClosingRound { get; init; }
 
     /// <summary>The host service of this type for this plugin alone; null for one wayPoint does not have yet.</summary>
-    public static Func<PluginManifest, Type, IHostService?> HostParts(ILoopback loopback, PluginPc pc) =>
-        (plugin, service) => service == typeof(ILoopbackReader) ? loopback.For(plugin) : pc.For(plugin, service);
+    public static Func<PluginManifest, Type, IHostService?> HostParts(ILoopback loopback, PluginPc pc, PluginOutside outside) =>
+        (plugin, service) => service == typeof(ILoopbackReader) ? loopback.For(plugin)
+            : service == typeof(IOutsideClient) ? outside.For(plugin) : pc.For(plugin, service);
 
     /// <summary>The plugins this wayPoint was built with, the same on every source.</summary>
     public required PluginRegistry Plugins { get; init; }
@@ -223,7 +224,7 @@ public sealed record Services(
             {
                 Profiles = new(new FixtureProfileSource(Path.Combine(folder, "simbrief", "airframes.json")), o.DataFolder, TimeProvider.System, log),
                 Airframes = new(o.DataFolder, log), AirlineAirport = new(o.DataFolder, log), JumpseatPress = new(o.DataFolder, log),
-                Plugins = PluginRegistry.Start(WayPoint.Plugins.BuiltIn.All, log, HostParts(invented, inventedPc)),
+                Plugins = PluginRegistry.Start(WayPoint.Plugins.BuiltIn.All, log, HostParts(invented, inventedPc, PluginOutside.Nothing)),
                 Fr24 = new FixtureFr24Source(Path.Combine(folder, "fr24")), AdsbLol = new FixtureAdsbLolSource(Path.Combine(folder, "adsblol")),
                 Jumpseat = new(host, clock, BookingPages, log, s => sessions.Seen(SessionSite.Vamsys, s)),
                 AirlineEvents = new WayPoint.Core.Events.AirlineEventsWindow(host, clock, BookingPages, log, sim.Clock.GetUtcNow, s => sessions.Seen(SessionSite.Vamsys, s)),
@@ -236,12 +237,13 @@ public sealed record Services(
             };
         }
         var version = Assembly.GetExecutingAssembly().GetName().Version?.ToString(3) ?? "0";
-        var calls = new OutsideCalls(Path.Combine(o.DataFolder, OutsideCalls.FileName), TimeProvider.System, log);
+        var calls = new OutsideCalls(Path.Combine(o.DataFolder, OutsideCalls.FileName), TimeProvider.System, log, PluginRegistry.SitesDeclaredBy(WayPoint.Plugins.BuiltIn.All));
         var http = calls.Client(redirects: true);
         var processes = new ProcessWatch();
         var finder = new ProgramFinder(new WindowsRegistry());
         var loopback = new LocalLoopback(LocalLoopback.ClientOf(calls));
-        var plugins = PluginRegistry.Start(WayPoint.Plugins.BuiltIn.All, log, HostParts(loopback, PluginPc.Local(finder, processes.Runs)));
+        var plugins = PluginRegistry.Start(WayPoint.Plugins.BuiltIn.All, log, HostParts(loopback, PluginPc.Local(finder, processes.Runs),
+            PluginOutside.Through(PluginOutside.ClientOf(calls), calls.Sites, version)));
         var detector = new WindowsProgramDetector(plugins, finder, WindowsProgramDetector.Sim);
         string? PegasusLogs() => plugins.Find(Tools.Id(ToolId.Pegasus))?.Manifest?.Program is { } program ? finder.ReadFolder(program) : null;
         var shell = new ShellUrlOpener(log);
