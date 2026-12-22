@@ -55,13 +55,15 @@ public class BuildOutputTests
             Assert.True(made.Contains(Convert.ToHexString(SHA256.HashData(File.ReadAllBytes(file)))), Path.GetFileName(file));
     }
 
-    [Fact]
-    public void The_tablets_app_is_beside_the_exe_whole_and_with_the_programs_version()
+    [Theory]
+    [InlineData("waypoint-efb-tablet")]
+    [InlineData("waypoint-toolbar")]
+    public void The_sims_packages_are_beside_the_exe_whole_and_with_the_programs_version(string name)
     {
-        var folder = Path.Combine(AppFolder(), "tablet-package", "waypoint-efb-tablet");
+        var folder = Path.Combine(AppFolder(), "tablet-package", name);
         using var list = JsonDocument.Parse(File.ReadAllText(Path.Combine(Root(), "tablet", "package-files.json")));
         var listed = list.RootElement.GetProperty("packages").EnumerateArray()
-            .Single(p => p.GetProperty("folder").GetString() == "waypoint-efb-tablet").GetProperty("files").EnumerateArray().Select(f => f.GetString()!);
+            .Single(p => p.GetProperty("folder").GetString() == name).GetProperty("files").EnumerateArray().Select(f => f.GetString()!);
         var files = Directory.EnumerateFiles(folder, "*", SearchOption.AllDirectories).ToList();
         Assert.Equal(listed.Order(StringComparer.Ordinal), files.Select(f => Path.GetRelativePath(folder, f).Replace('\\', '/')).Order(StringComparer.Ordinal));
 
