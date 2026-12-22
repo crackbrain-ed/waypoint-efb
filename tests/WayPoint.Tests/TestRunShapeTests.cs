@@ -27,7 +27,7 @@ public sealed class TestRunShapeTests
             .Any(t => t.GetFields(BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic).Any(f => f.FieldType == held));
 
     /// <summary>
-    /// One lane made the browser tests the longest chain by far (24 of the run's 24.5 minutes), nearly all of it waiting. The
+    /// One lane made the browser tests the longest chain of the run, most of it waiting. The
     /// number is fixed on purpose: a class outside the lanes would be one more browser beside them, and nobody would see it.
     /// </summary>
     [Fact]
@@ -39,7 +39,9 @@ public sealed class TestRunShapeTests
         Assert.All(classes, c => Assert.Contains(Lane(c), WebView2Tests.Lanes));
         Assert.All(WebView2Tests.Lanes, lane => Assert.Contains(classes, c => Lane(c) == lane));
         // Edge started by the test itself is a browser as well.
-        Assert.All(Tests.GetTypes().Where(t => t.Name.EndsWith("Tests") && Holds(t, typeof(HeadlessEdge))), c => Assert.Contains(Lane(c), WebView2Tests.Lanes));
+        var edge = Tests.GetTypes().Where(t => t.GetMethods().Any(m => m.IsDefined(typeof(FactAttribute), true)) && Holds(t, typeof(HeadlessEdge))).ToList();
+        Assert.Contains(typeof(FramingBrowserTests), edge);
+        Assert.All(edge, c => Assert.Contains(Lane(c), WebView2Tests.Lanes));
     }
 
     [Fact]
