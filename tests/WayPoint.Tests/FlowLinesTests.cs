@@ -93,6 +93,28 @@ public sealed class FlowLinesTests
         Assert.DoesNotContain(lines, l => l.Id is "vamsys" or "simbrief" or "vatsim");
     }
 
+    /// <summary>wayPoint makes no plan of a booked flight, whatever the planner's switch says, and doesn't say who makes it for an airline it knows nothing of.</summary>
+    [Fact]
+    public void The_line_of_a_booked_flights_planner_goes_by_what_its_airline_said()
+    {
+        FlowLine Planner(string airline) => FlowLines.For(Registries.Start([() => new Plugins.ExampleAir(), .. WayPoint.Plugins.BuiltIn.All], _ => { }, scenarios: Registries.With(airline)).Programs,
+            Tools.VamsysVatsim, On, All, AppsFacts.None, []).Single(l => l.Id == "simbrief");
+        Assert.True(On.MakePlan);
+        Assert.Equal([("vAMSYS makes the plan, wayPoint reads it", true), ("You make the plan in SimBrief, wayPoint reads it", false), ("wayPoint reads your plan", true)],
+            new[] { "vamsys", "exampleair", "gone" }.Select(Planner).Select(l => (l.Does, l.ByWayPoint)));
+    }
+
+    /// <summary>A program whose plugin failed: what the plugin would do is the pilot's, though its switch stays on in the file.</summary>
+    [Fact]
+    public void A_failed_client_or_tracker_does_nothing_by_itself()
+    {
+        var plugins = Registries.Start(WayPoint.Plugins.BuiltIn.All, _ => { });
+        FlowLine Line(string id) => FlowLines.For(plugins.Programs, Tools.VamsysVatsim, On, All, AppsFacts.None, []).Single(l => l.Id == id);
+        Assert.Equal(("wayPoint starts it and connects it after a countdown", "wayPoint handles it", "wayPoint submits it in Pegasus"), (Line("vpilot").Does, Line("pegasus").Does, Line("report").Does));
+        foreach (var id in new[] { "vpilot", "pegasus" }) plugins.Find(id)!.Fail("example");
+        Assert.Equal(("wayPoint starts it; you press Connect", "You handle it", "You press Submit"), (Line("vpilot").Does, Line("pegasus").Does, Line("report").Does));
+    }
+
     /// <summary>Risk 2, X5: the switch of a line is its own plugin's alone, whatever another one of its role has saved.</summary>
     [Fact]
     public void A_line_has_its_own_plugins_switch()

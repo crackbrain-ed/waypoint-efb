@@ -26,6 +26,58 @@ public sealed class RolesTests
         Assert.Equal([AskId.StartActiveSky, AskId.StartMsfs, AskId.StartVpilot, AskId.StartPegasusApp], Enum.GetValues<AskId>().Where(AskIds.Starts));
     }
 
+    /// <summary>K24.2: the five ids of 1.0.12, as they stand in its flights, mean what they meant: with the plugins the program had then.</summary>
+    [Theory]
+    [InlineData("vamsysVatsim", "vamsys", "simbrief", "vatsim", "vpilot", "pegasus")]
+    [InlineData("vamsysOffline", "vamsys", "simbrief", null, null, "pegasus")]
+    [InlineData("simbriefVatsim", null, "simbrief", "vatsim", "vpilot", null)]
+    [InlineData("simbriefOffline", null, "simbrief", null, null, null)]
+    [InlineData("justFly", null, null, null, null, null)]
+    public void A_flight_of_the_wayPoint_before_has_the_plugins_its_scenario_had(string id, string? airline, string? planner, string? network, string? client, string? tracker)
+    {
+        using var folder = new TempFolder();
+        using var store = FlightStore.Open(folder.Db);
+        store.Save(new(Started(id, null), [], [], []));
+        var start = store.Load("a")!.Start!;
+        Assert.Null(start.Plugins);
+        var on = WayPoint.Plugins.Scenarios.All.Of(start);
+        var planned = planner is not null;
+        Assert.Equal(new FlightPlugins
+        {
+            Airline = airline, Planner = planner, Network = network, Client = client, Tracker = tracker, Weather = "activeSky",
+            Handling = planned ? "gsx" : null, Loading = planned ? "any2gsx" : null, Forecast = planned ? "forecast" : null, Charts = planned ? "charts" : null,
+        }, on);
+        Assert.Equal((network is not null, airline is not null, planned), (on.Online, on.Booked, on.HasPlan));
+        // And such a flight is written as it was: with nothing of its plugins.
+        Assert.Null(WayPoint.Plugins.Scenarios.All.Kept(id));
+    }
+
+    private static StoredFlight Started(string scenario, FlightPlugins? plugins) => new()
+    {
+        Id = "a", Source = "real", StartedAt = At(0), Status = FlightStatus.Open, Start = new(scenario, "XEXA", "XEXB", At(0)) { Plugins = plugins },
+    };
+
+    /// <summary>A flight of any other way to fly has its own plugins to its end: over a save, a restart, and a table that says something else by then.</summary>
+    [Fact]
+    public void A_flight_keeps_its_own_plugins_whatever_its_scenario_means_later()
+    {
+        FlightPlugins own = new() { Airline = "exampleair", Planner = "exampleplanner", Network = "examplenet" };
+        var ways = new ScenarioTable([new("example", own)]);
+        Assert.Equal(own, ways.Kept("example"));
+        using var folder = new TempFolder();
+        using (var store = FlightStore.Open(folder.Db)) store.Save(new(Started("example", ways.Kept("example")), [], [], []));
+        using (var store = FlightStore.Open(folder.Db))
+        {
+            var flight = store.LoadUnfinished()!;
+            Assert.Equal(own, flight.Start!.Plugins);
+            // Saved again by a step that writes its state anew.
+            flight.State = new();
+            store.Save(new(flight, [], [], []));
+            var later = new ScenarioTable([new("example", own with { Network = "vatsim", Client = "vpilot" }, Lasting: true)]);
+            Assert.All(new[] { later, ScenarioTable.None, WayPoint.Plugins.Scenarios.All }, table => Assert.Equal(own, table.Of(store.Load("a")!.Start)));
+        }
+    }
+
     /// <summary>The rows go by what their kind ends with: those of every network are kept, read and taken back alike.</summary>
     [Theory]
     [InlineData("vatsim")]

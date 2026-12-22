@@ -24,6 +24,9 @@ internal sealed class PinnedWeb(TimeProvider clock) : HttpMessageHandler
     /// <summary>For a flight on which wayPoint files and connects itself: whether that step was made. Null for the script's own times.</summary>
     public Func<string, bool>? Reached { get; set; }
 
+    /// <summary>What the services of invented plugins answer; null for an address that is none of theirs.</summary>
+    public Func<HttpRequestMessage, string?>? Guests { get; init; }
+
     /// <summary>Every call in order: the service it is counted under, and the address without what is the pilot's.</summary>
     public IReadOnlyList<string> Asked { get { lock (_asked) return _asked.ToList(); } }
 
@@ -39,7 +42,7 @@ internal sealed class PinnedWeb(TimeProvider clock) : HttpMessageHandler
         var said = $"{OutsideLimits.Of(to)}: {request.Method} {to.Host}{to.PathAndQuery.Replace(Member, "{member}")}";
         if (id is not null) said = said.Replace(id, "{plan}");
         lock (_asked) _asked.Add(said.Replace("example-pilot", "{pilot}"));
-        var body = Answer(to, id);
+        var body = Guests?.Invoke(request) ?? Answer(to, id);
         return Task.FromResult(new HttpResponseMessage(body is null ? HttpStatusCode.BadRequest : HttpStatusCode.OK)
         {
             Content = new StringContent(body ?? "{}", Encoding.UTF8, "application/json"),

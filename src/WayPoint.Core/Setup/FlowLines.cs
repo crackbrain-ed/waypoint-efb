@@ -44,6 +44,8 @@ public static class FlowLines
         PluginEntry? Entry(string id) => programs.Plugins.FirstOrDefault(p => p.Id == id);
         string Name(string? id) => id is null ? "" : Entry(id)?.Name ?? id;
         PluginValues Its(string? id) => s.Of(programs.Declared(id));
+        // The switch of what a program's plugin does itself: with the plugin not in use that is the pilot's, whatever is saved.
+        bool Does(string id, SettingUse use) => Entry(id) is { Failed: null } && Its(id).On(use);
 
         void App(PilotApp a, string does, string? place = null) =>
             lines.Add(new(a.Id, a.Name, does, true, apps.Missing.Contains(a.Id) ? "missing" : "found",
@@ -77,13 +79,13 @@ public static class FlowLines
         if (on.Planner is { } planner)
         {
             var (its, control) = (Its(planner), Switch("account", planner, SettingUse.MakePlan));
-            // The plan comes with the booking, unless the airline said that the pilot makes it.
-            var sent = on.Airline is { } from && !programs.PlannedByPilot.Contains(from);
+            // A booked flight's plan is never made by wayPoint: it comes with the booking, or the airline said that the pilot makes it.
+            bool? sent = on.Airline is { } from && programs.PlansOfBookings.TryGetValue(from, out var comes) ? comes : null;
             var (makes, browser) = (its.On(SettingUse.MakePlan), its.On(SettingUse.InBrowser));
             Service(planner,
-                sent ? $"{Name(on.Airline)} makes the plan, wayPoint reads it" : control is null ? $"You make the plan in {Name(planner)}, wayPoint reads it"
+                sent == true ? $"{Name(on.Airline)} makes the plan, wayPoint reads it" : sent is null && on.Booked ? "wayPoint reads your plan" : sent == false || control is null ? $"You make the plan in {Name(planner)}, wayPoint reads it"
                     : browser ? $"You generate it in {Name(planner)}, in your browser" : makes ? "wayPoint makes the plan" : "You press Generate in wayPoint's window",
-                sent || makes && !browser, control);
+                on.Booked ? sent != false : makes && !browser, control);
         }
         if (on.Network is { } network)
         {
@@ -112,10 +114,10 @@ public static class FlowLines
                         found.GetValueOrDefault(with) ? "found" : "missing", null));
             }
             else if (tool == on.Client)
-                lines.Add(Client(programs, tool, found.GetValueOrDefault(tool), On(tool), Its(tool).On(SettingUse.Connect)) with { Place = place });
+                lines.Add(Client(programs, tool, found.GetValueOrDefault(tool), On(tool), Does(tool, SettingUse.Connect)) with { Place = place });
             else if (tool == on.Tracker)
             {
-                var handles = Its(tool).On(SettingUse.Handle);
+                var handles = Does(tool, SettingUse.Handle);
                 lines.Add(new(entry.Id, entry.Name, !handles ? "You handle it"
                         : byHand.Contains("refresh") || byHand.Contains("start") ? "wayPoint completes the flight; you press Refresh and Start"
                         : "wayPoint handles it",
@@ -123,11 +125,13 @@ public static class FlowLines
             }
             else Program(tool, "wayPoint starts it", place);
         }
+        // A program whose plugin is not here at all is in no list of programs, and still the flight's.
+        foreach (var lost in new[] { on.Weather, on.Handling, on.Loading, on.Client, on.Tracker }.OfType<string>().Where(id => programs.Declared(id) is null)) Service(lost, "", false, null);
         if (on.Tracker is { } tracker)
         {
-            var submits = Its(tracker).On(SettingUse.Submit);
+            var submits = Does(tracker, SettingUse.Submit);
             lines.Add(new("report", "Flight report", submits ? $"wayPoint submits it in {programs.Name(tracker)}" : "You press Submit", submits,
-                found.GetValueOrDefault(tracker) ? "found" : "missing", new("switch", submits, Its(tracker).On(SettingUse.Handle))));
+                found.GetValueOrDefault(tracker) ? "found" : "missing", new("switch", submits, Does(tracker, SettingUse.Handle))));
         }
         if (programs.Scenarios.RealFlights is { } realFlights)
             lines.Add(new(realFlights, Name(realFlights), "Finds the real flight on your route for the debrief; without a key a free source is used", true,

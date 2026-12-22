@@ -58,6 +58,7 @@ internal sealed class PinnedRun : IAsyncDisposable
     private int _commands;
 
     private ManualClock Clock => _source.Hand;
+    public DateTimeOffset Now => Clock.GetUtcNow();
     public PinnedWeb Outside { get; }
     public PinnedTools Programs { get; } = new();
     public FixedApps Pc { get; } = new();
@@ -76,12 +77,12 @@ internal sealed class PinnedRun : IAsyncDisposable
         StartTools = true, CloseTools = true, FileForMe = false, ConnectForMe = false, BackUp = false,
     };
 
-    private PinnedRun(TempFolder folder, FlightStore store, SetupSettings? settings, MemoryKeys keys, PinnedHands? hands)
+    private PinnedRun(TempFolder folder, FlightStore store, SetupSettings? settings, MemoryKeys keys, PinnedHands? hands, Guests? guests)
     {
         (_folder, _store, _hands) = (folder, store, hands);
         var fixture = Support.Example();
         Clock.Advance(fixture.StartUtc - Clock.GetUtcNow());
-        Outside = new(Clock) { Reached = hands is null ? null : hands.Reached };
+        Outside = new(Clock) { Reached = hands is null ? null : hands.Reached, Guests = guests?.Answers };
         void Note(string line) => Log.Enqueue(line);
         var options = new AppOptions { Port = 0, Sim = SimSourceKind.Replay, Fixture = Support.ExamplePath, Data = _folder.Path };
         DataFolder = options.DataFolder;
@@ -89,11 +90,13 @@ internal sealed class PinnedRun : IAsyncDisposable
         if (settings is not null) services.Settings.Save(settings);
 
         const string version = "0.0.0";
-        var calls = new OutsideCalls(null, Clock, Note, OutsideLimits.Sites);
+        var calls = new OutsideCalls(null, Clock, Note, guests is null ? OutsideLimits.Sites : PluginRegistry.SitesDeclaredBy([.. WayPoint.Plugins.BuiltIn.All, .. guests.Plugins]));
         var http = Outside.Client(calls);
         var airports = AirportDirectory.Shipped();
         // Pegasus is read where it is pressed: the same script.
-        var plugins = Support.BuiltIns(services.Loopback, PluginOutside.Through(http, calls.Sites, version), _ => hands?.Pegasus ?? services.Tracking[0].Log);
+        var plugins = Support.BuiltIns(services.Loopback, PluginOutside.Through(http, calls.Sites, version).WithKeys(guests?.Keys ?? (_ => null)), _ => hands?.Pegasus ?? services.Tracking[0].Log, guests, Note);
+        // The pilot's settings are read by what these plugins declare.
+        IProgramDetector detector = guests is null ? services.Detector : new FixedProgramDetector(plugins.Programs);
         var reader = new PlanReader(PluginPlans.Of(plugins), Note)
         {
             Seen = plan =>
@@ -102,11 +105,11 @@ internal sealed class PinnedRun : IAsyncDisposable
                 airports.Learn(plan.Destination.Icao, plan.Destination.Name);
             },
         };
-        var setup = new SetupService(services.Settings, reader, services.Detector, Clock) { Wallpapers = new WallpaperStore(DataFolder, Note) };
+        var setup = new SetupService(services.Settings, reader, detector, Clock) { Wallpapers = new WallpaperStore(DataFolder, Note) };
         var session = new FlightSession(new FlightRecorder(_store, Note), new StageRules(), new SessionRules(), _source.Kind, () => setup.Settings, Note,
             ReportKeeperFile.For(plugins, DataFolder, Note), Clock, plugins) { Directory = airports, AircraftProfiles = plugins.Profiles };
         Programs.Apps = Pc;
-        var apps = new AppsService(new(Pc, Pc, Pc, Programs, Programs, Pc, Programs, Clock), setup, services.Detector, Note);
+        var apps = new AppsService(new(Pc, Pc, Pc, Programs, Programs, Pc, Programs, Clock), setup, detector, Note);
         hands?.TakeOver(Clock, fixture, calls, services.Sessions, Note, plugins);
         _worker = new(session, _source, _hub, Note, _plans = new(reader, new OnTurn(services.Loopback), new OnTurn(Programs), services.Opener, setup)
         {
@@ -115,7 +118,7 @@ internal sealed class PinnedRun : IAsyncDisposable
             AirlineAirport = services.AirlineAirport, Jumpseat = services.Jumpseat, JumpseatPress = services.JumpseatPress, Outside = calls,
             Tracking = hands is null ? services.Tracking : [new(hands.Pegasus, plugins.Filler<WayPoint.Core.Plugins.Contracts.IFlightTracker>()!)], HandOver = services.HandOver, Booking = services.Booking, Sessions = services.Sessions, OwnPages = services.OwnPages, Lists = services.Lists,
             Events = services.AirlineEvents, Filing = hands?.Filing ?? services.Filing, Client = new(hands?.VPilot ?? services.Client, Clock), Clock = Clock, BookedWait = TimeSpan.Zero,
-            Closing = new(Programs, Programs, services.Detector.Executable, plugins.Filling<WayPoint.Core.Plugins.Contracts.IClosingGuard>(), Clock),
+            Closing = new(Programs, Programs, detector.Executable, plugins.Filling<WayPoint.Core.Plugins.Contracts.IClosingGuard>(), Clock),
             Starting = new(Programs, Programs, Clock),
             Handling = hands is null ? null : new(hands.Pegasus, Clock),
             Apps = apps, Front = services.Front,
@@ -145,7 +148,7 @@ internal sealed class PinnedRun : IAsyncDisposable
         });
     }
 
-    public static async Task<PinnedRun> Start(SetupSettings? settings, MemoryKeys? keys = null, PinnedHands? hands = null)
+    public static async Task<PinnedRun> Start(SetupSettings? settings, MemoryKeys? keys = null, PinnedHands? hands = null, Guests? guests = null)
     {
         var folder = new TempFolder();
         FlightStore? store = null;
@@ -153,7 +156,7 @@ internal sealed class PinnedRun : IAsyncDisposable
         try
         {
             store = FlightStore.Open(folder.Db);
-            run = new PinnedRun(folder, store, settings, keys ?? new(null), hands);
+            run = new PinnedRun(folder, store, settings, keys ?? new(null), hands, guests);
             await run._web.StartAsync();
             run.StartWorker();
             run._http = new() { BaseAddress = new(run._web.Services.GetRequiredService<IServer>().Features.Get<IServerAddressesFeature>()!.Addresses.Single()) };

@@ -546,8 +546,8 @@ public sealed class FlightStore : IFlightStore
 
     private void WriteNetwork(string id, NetworkRows rows, SqliteTransaction tx)
     {
-        // A pilot seen again is connected: the disconnect written before no longer holds.
-        // The rows mirror memory: what is no longer held is deleted, not left to come back on a restart.
+        // The rows mirror memory: what is no longer held is deleted, not left to come back on a restart. So goes the
+        // disconnect of a pilot seen again.
         for (var place = 0; place < Network.NetworkFlow.RowEnds.Count; place++)
             if (rows.External.All(r => Network.NetworkFlow.PlaceOf(r.Kind) != place))
                 Run("DELETE FROM external_records WHERE flight_id=$id AND seq=$seq", tx, ("$id", id), ("$seq", place));
@@ -583,7 +583,6 @@ public sealed class FlightStore : IFlightStore
         while (row.Read()) ids.Add((string)row["id"]);
         return ids;
     }
-
 
     public NetworkRows LoadNetwork(string flightId) => Flights(() =>
     {

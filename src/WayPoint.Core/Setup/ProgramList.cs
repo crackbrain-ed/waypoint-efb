@@ -98,8 +98,8 @@ public sealed class ProgramList
     /// <summary>What this plugin declares; null when there is none of this id, or it was refused.</summary>
     public PluginManifest? Declared(string? id) => id is null ? null : Plugins.FirstOrDefault(p => p.Id == id)?.Manifest;
 
-    /// <summary>The airlines that said of themselves that the pilot makes the plan of a booking.</summary>
-    public IReadOnlyCollection<string> PlannedByPilot { get; init; } = [];
+    /// <summary>By airline whether the plan comes with a booking there, as it said of itself; none of one that said nothing.</summary>
+    public IReadOnlyDictionary<string, bool> PlansOfBookings { get; init; } = new Dictionary<string, bool>();
 
     /// <summary>The key of this plugin's sign-in; null when it has none.</summary>
     public string? SignInOf(string? id) => Declared(id)?.SignIn?.Site;
