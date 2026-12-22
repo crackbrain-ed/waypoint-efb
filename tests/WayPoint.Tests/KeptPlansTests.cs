@@ -156,6 +156,32 @@ public sealed class KeptPlansTests : IDisposable
         Assert.Single(_store.LoadEvents(id), e => e.Kind == EventKind.PlanPicked);
     }
 
+    /// <summary>The summary made while the plan could not be read is not the one that stays.</summary>
+    [Fact]
+    public void The_summary_of_a_flight_that_ended_without_its_plan_is_made_again_with_it()
+    {
+        var before = New();
+        var id = Fly(before, 600);
+        before.Shutdown(At(601));
+        _planner.Down = true;
+        var session = Reopen();
+        var last = At(601);
+        foreach (var signal in Example().Signals().Where(s => s.At > At(601)))
+        {
+            session.Handle(signal);
+            if (signal is not SimSampled) continue;
+            session.Tick(last = signal.At);
+            if (_store.Load(id)!.Status == FlightStatus.Interrupted) Assert.Equal(CommandResult.Ok, session.Resume(id, last));
+        }
+        FlightView Shown() => session.Snapshot(last).Flight!;
+        Assert.Equal((id, FlightStatus.Completed), (Shown().Id, _store.Load(id)!.Status));
+        Assert.DoesNotContain("plan", Shown().Brief!.Foot);
+        _planner.Down = false;
+        _clock.Advance(KeptPlans.Rest);
+        session.Tick(last = last.AddSeconds(10));
+        Assert.Contains("plan", Shown().Brief!.Foot);
+    }
+
     [Fact]
     public void Old_flights_are_whole_again_in_the_logbook_without_a_restart()
     {
