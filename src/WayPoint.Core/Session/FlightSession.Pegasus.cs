@@ -1,6 +1,7 @@
 using WayPoint.Core.Pegasus;
 using WayPoint.Core.Plans;
 using WayPoint.Core.Recording;
+using WayPoint.Core.Setup;
 using WayPoint.Core.Sim;
 
 namespace WayPoint.Core.Session;
@@ -16,16 +17,19 @@ public sealed partial class FlightSession
 
     public PegasusNames PegasusNames { get; set; } = PegasusNames.Shipped;
 
+    /// <summary>"wayPoint handles it" is on, and Pegasus is not switched off.</summary>
+    private bool HandlesPegasus => Settings.HandlePegasus && !Settings.SwitchedOff(ToolId.Pegasus);
+
     /// <summary>The held flight's sequence, or null while it is not to be used.</summary>
     private PegasusHandling? Handled()
     {
-        if (!Settings.HandlePegasus || PegasusWatch() is not { } id) return null;
+        if (!HandlesPegasus || PegasusWatch() is not { } id) return null;
         if (_handling?.FlightId != id)
             _handling = new(id, PegasusNames, step => _flight?.Id == id && Plan?.PegasusPressed(step) == true, afterRestart: ReportOnly);
         return _handling;
     }
 
-    private PegasusWords? PegasusSaid(string flightId) => !Settings.HandlePegasus ? null
+    private PegasusWords? PegasusSaid(string flightId) => !HandlesPegasus ? null
         : _handling?.FlightId == flightId ? _handling.Words : new(true, false);
 
     private PegasusFacts Facts(PlanFlow plan, DateTimeOffset now, bool screenSeen, bool? running, PegasusLook? look, PegasusLogFacts? logAtLook)
@@ -64,7 +68,7 @@ public sealed partial class FlightSession
 
     /// <summary>wayPoint's own flight, for the window to compare with; null while Pegasus is not handled or there is no plan.</summary>
     public PegasusFlight? PegasusFlight() =>
-        Settings.HandlePegasus && Plan?.Picked is { } p ? new(p.Callsign, p.Origin.Icao, p.Destination.Icao) : null;
+        HandlesPegasus && Plan?.Picked is { } p ? new(p.Callsign, p.Origin.Icao, p.Destination.Icao) : null;
 
     /// <summary>The id and log facts a look begins with.</summary>
     public PegasusLogFacts? PegasusLogNow() => Plan?.Log;
@@ -119,7 +123,7 @@ public sealed partial class FlightSession
     /// wayPoint's own Submit is proven for the flight held, and nothing of a later flight or report has been read since.
     /// It outlives Done.
     /// </summary>
-    public bool PegasusReportProven => Settings.HandlePegasus && _handling is { ProvenLog: { } proven } handling
+    public bool PegasusReportProven => HandlesPegasus && _handling is { ProvenLog: { } proven } handling
         && handling.FlightId == _flight?.Id && Plan?.Log is { } log
         && log.Tracked == proven.Tracked && log.Sent == proven.Sent;
 

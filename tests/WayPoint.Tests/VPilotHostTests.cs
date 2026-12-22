@@ -14,7 +14,7 @@ namespace WayPoint.Tests;
 /// <summary>Connect and disconnect through the whole program, with the scripted vPilot and a clock of the test's own.</summary>
 public sealed class VPilotHostTests
 {
-    private sealed class Run : IAsyncDisposable
+    internal sealed class Run : IAsyncDisposable
     {
         public required Host Host;
         public required PumpedSource Source;
@@ -308,7 +308,7 @@ public sealed class VPilotHostTests
         Assert.True(await briefing());
     }
 
-    private sealed record VPilotRecordView(WayPoint.Core.Recording.VPilotRecord? Record)
+    internal sealed record VPilotRecordView(WayPoint.Core.Recording.VPilotRecord? Record)
     {
         public bool Connect => Record?.ConnectUsedAt is not null;
     }

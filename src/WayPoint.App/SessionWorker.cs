@@ -143,12 +143,17 @@ public sealed partial class SessionWorker : IAsyncDisposable, ISessionCommands
                 WireMessages(vpilot);
             }
             if (plans.HandOver is not null) session.HandOver = plans.HandOver;
-            plans.Setup.Changed = () => _work.Writer.TryWrite((s, now) =>
+            plans.Setup.Changed = () =>
             {
-                s.ToolsFound(plans.Setup.Found);
-                s.BindNetwork(now);
-                ForgetSessions();
-            });
+                var saved = plans.Setup.Settings;
+                _work.Writer.TryWrite((s, now) =>
+                {
+                    s.ToolsFound(plans.Setup.Found);
+                    s.BindNetwork(now);
+                    s.LeaveSwitchedOff(saved, now);
+                    ForgetSessions();
+                });
+            };
             WireSessions();
             WireLists();
             WireJumpseat();

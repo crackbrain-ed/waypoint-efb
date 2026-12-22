@@ -18,13 +18,13 @@ public sealed partial class FlightSession
     /// <summary>The held flight's stored connect and disconnect.</summary>
     public VPilotRecord? VPilotRecordOf => _flight?.State.VPilot;
 
-    /// <summary>"Connect vPilot for me" is on: the pipe listens.</summary>
-    public bool ConnectsForMe => Settings.ConnectForMe;
+    /// <summary>"Connect vPilot for me" is on, and vPilot is not switched off: the pipe listens.</summary>
+    public bool ConnectsForMe => Settings.ConnectForMe && !Settings.SwitchedOff(ToolId.VPilot);
 
     /// <summary>The held flight's connect and disconnect, or null while wayPoint is to make neither.</summary>
     private VPilotHandling? Connecting()
     {
-        if (_rowsUnread || ReportOnly || !Settings.ConnectForMe || _flight is not { } flight || Plan is not { } plan || plan.FlightId != flight.Id
+        if (_rowsUnread || ReportOnly || !ConnectsForMe || _flight is not { } flight || Plan is not { } plan || plan.FlightId != flight.Id
             || !Tools.Online(plan.Start.Scenario)) return null;
         // Off VATSIM, with the pilot asked: no countdown beside that.
         if (flight.Status == FlightStatus.Open && AwayOf(flight) is { Unasked: true }) return null;
@@ -33,7 +33,7 @@ public sealed partial class FlightSession
         return _vpilot;
     }
 
-    private VPilotShown? VPilotSaid(string flightId) => Settings.ConnectForMe && _vpilot is { } h && h.FlightId == flightId
+    private VPilotShown? VPilotSaid(string flightId) => ConnectsForMe && _vpilot is { } h && h.FlightId == flightId
         ? new(h.Counting, h.Words, h.HoldsDisconnect, h.Held, h.CanAgain) : null;
 
     /// <summary>The plan's callsign while another pilot is online with it, and wayPoint has not asked vPilot yet.</summary>
@@ -59,7 +59,7 @@ public sealed partial class FlightSession
         var agrees = filed is not null && FilingComparison.Judge(picked!, filed).State == "matches"
             && (filed.Callsign is null || filed.Callsign.Equals(picked!.Callsign, StringComparison.OrdinalIgnoreCase));
         return new(
-            Settings.ConnectForMe, link, agrees, picked?.Callsign?.ToUpperInvariant(), picked?.AircraftIcao?.ToUpperInvariant(),
+            ConnectsForMe, link, agrees, picked?.Callsign?.ToUpperInvariant(), picked?.AircraftIcao?.ToUpperInvariant(),
             Network?.OnlineNow(now) == true, StateAt(now) == SimState.Running, atOrigin, loaded && sample!.OnGround == true,
             flight is { Status: FlightStatus.Open } && !flight.State.MovedUnseen
                 && !flight.Stages.Any(s => s.Stage is not (null or Stages.FlightStage.Prepare)),
@@ -83,9 +83,10 @@ public sealed partial class FlightSession
         if (_stillConnected is { } still && (link is VPilotState.None || Ended(link, still))) _stillConnected = null;
         if (_connectsYet is { } late && VPilotHandling.Ours(link, late)) (_stillConnected, _connectsYet) = (late, null);
         FollowAtc(link, now);
-        if (AwayTurn(link, now) is { } asked) return (_flight!.Id, asked);
+        if (AwayTurn(link, now) is { } asked) return Settings.SwitchedOff(ToolId.VPilot) ? null : (_flight!.Id, asked);
         if (Connecting() is not { } handling || Plan is not { } plan || _flight is not { } flight)
         {
+            LeaveSwitchedOff(Settings, now);
             // The switch went off: an ask raised for the countdown, or for what cut it, goes.
             if (_vpilot is { } dropped)
             {
@@ -118,6 +119,23 @@ public sealed partial class FlightSession
         else if (handling.ConnectUsed && !connected && facts.BeforeOffBlocks) plan.RaiseVPilot(true, now);
         else plan.WithdrawVPilot(!handling.ConnectUsed, !handling.DisconnectUsed);
         Apply(handling.Disconnected ? plan.VPilotDisconnected(now) : PlanEffects.None, now);
+    }
+
+    /// <summary>
+    /// A program was switched off: a countdown of its own is over, as after the pilot's Stop, and its step is the pilot's. So
+    /// switching it on again starts nothing by itself. Nothing is started or closed.
+    /// </summary>
+    /// <param name="saved">The settings as they were saved: they may be others by now.</param>
+    public void LeaveSwitchedOff(SetupSettings saved, DateTimeOffset now)
+    {
+        if (_flight is not { } flight || Plan is not { } plan || plan.FlightId != flight.Id) return;
+        if (saved.SwitchedOff(ToolId.VPilot) && _vpilot is { } vpilot && vpilot.FlightId == flight.Id && vpilot.GiveUp() is { } connect)
+        {
+            MarkVPilotUsed(flight, connect, now);
+            plan.VPilot = VPilotSaid(flight.Id);
+            plan.RaiseVPilot(connect, now);
+        }
+        if (saved.SwitchedOff(ToolId.Pegasus) && _handling is { } pegasus && pegasus.FlightId == flight.Id) pegasus.GiveUp();
     }
 
     private bool VPilotUsed(StoredFlight flight, bool connect, DateTimeOffset now)
