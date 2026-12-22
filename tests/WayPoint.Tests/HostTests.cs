@@ -50,7 +50,8 @@ internal sealed class Host : IAsyncDisposable
             tee?.Invoke(line);
         }
         (_folder, _ownsFolder) = (folder ?? new TempFolder(), folder is null);
-        _store = store?.Invoke(_folder) ?? FlightStore.Open(_folder.Db);
+        // A test that brings its folder may start a second program on it: what that one finds was written as the program writes it.
+        _store = store?.Invoke(_folder) ?? (_ownsFolder ? QuickStore.Open(_folder.Db) : FlightStore.Open(_folder.Db));
         HistoryFlights.Seed(_store, Path.Combine(AppContext.BaseDirectory, "fixtures", "example-flight-approach.jsonl"), history, Note);
         // As the program does: the run before is read from the log's end as it was before this start.
         var log = new FileLog(_folder.Path);
@@ -266,6 +267,29 @@ internal sealed class Host : IAsyncDisposable
     /// <summary>The state the pages have. A press is answered just before its state goes out, so that one is waited for.</summary>
     public async Task<JsonElement> State()
     {
+        await Round();
+        return await Http.GetFromJsonAsync<JsonElement>("/api/state");
+    }
+
+    /// <summary>
+    /// The sample of this moment is in. Asked of <see cref="Latest"/>, the snapshot /api/state writes out: a flown flight waits here
+    /// some 3,000 times, and what a test asserts on it still reads as a page does.
+    /// </summary>
+    public async Task SampleIn(DateTimeOffset at)
+    {
+        var began = System.Diagnostics.Stopwatch.StartNew();
+        for (var tries = 1; ; tries++)
+        {
+            await Round();
+            if (Latest.Sim.LastSampleAt >= at) return;
+            Assert.True(began.Elapsed < TimeSpan.FromSeconds(30), $"the sample at {at:o} never arrived");
+            if (tries > 200) await Task.Delay(1);
+        }
+    }
+
+    /// <summary>Everything asked of the worker before this is done, and its state is out.</summary>
+    public async Task Round()
+    {
         try { await _worker.Command((_, _) => true).WaitAsync(TimeSpan.FromSeconds(10)); }
         // The worker is stopped: its last state stands.
         catch (OperationCanceledException) { }
@@ -275,7 +299,6 @@ internal sealed class Host : IAsyncDisposable
             throw new TimeoutException($"The worker did not answer within 10 s; thread pool: {ThreadPool.PendingWorkItemCount} work items waiting, "
                 + $"{ThreadPool.ThreadCount} threads, {ThreadPool.CompletedWorkItemCount} done.", e);
         }
-        return await Http.GetFromJsonAsync<JsonElement>("/api/state");
     }
 
     public async Task<ClientWebSocket> Socket(string? origin = null)

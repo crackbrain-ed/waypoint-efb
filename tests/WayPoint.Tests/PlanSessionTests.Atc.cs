@@ -234,6 +234,7 @@ public sealed partial class PlanSessionTests
     [Fact]
     public void A_restart_in_flight_knows_no_message_and_tells_nothing_old()
     {
+        OnTheProgramsFile();
         Online();
         VPilot(Connected);
         Enroute();

@@ -122,10 +122,14 @@ internal sealed class HandledRun : IAsyncDisposable
     private System.Threading.Channels.Channel<WayPoint.Core.Session.Snapshot>? _page;
     private Task _turn = Task.CompletedTask;
 
+    /// <summary>Read once: the script asks for the start at every look, and a run repeats the last sample every second.</summary>
+    private static readonly DateTimeOffset ExampleStart = Example().StartUtc;
+    private static readonly WayPoint.Core.Sim.SimSampled LastSample = Example().Signals().OfType<WayPoint.Core.Sim.SimSampled>().Last();
+
     private HandledRun(string script)
     {
         var path = Path.Combine(Path.GetDirectoryName(ExamplePath)!, "pegasus", script + ".jsonl");
-        Script = new(path, () => Source.Hand.GetUtcNow() - Example().StartUtc, PegasusNames.Shipped, Source.Hand);
+        Script = new(path, () => Source.Hand.GetUtcNow() - ExampleStart, PegasusNames.Shipped, Source.Hand);
         Window = new(Script);
         Log = new(Script);
     }
@@ -190,8 +194,7 @@ internal sealed class HandledRun : IAsyncDisposable
         {
             Source.Hand.Advance(TimeSpan.FromSeconds(1));
             var sink = await Source.Sink;
-            var sample = Example().Signals().OfType<WayPoint.Core.Sim.SimSampled>().Last();
-            sink.TryWrite(sample with { At = Source.Hand.GetUtcNow() });
+            sink.TryWrite(LastSample with { At = Source.Hand.GetUtcNow() });
             await Host.Command((_, _) => true);
             await Host.PollLocal();
             await Turn();
@@ -202,8 +205,7 @@ internal sealed class HandledRun : IAsyncDisposable
     public async Task Sample(Func<WayPoint.Core.Sim.SimSample, WayPoint.Core.Sim.SimSample> change)
     {
         Source.Hand.Advance(TimeSpan.FromSeconds(1));
-        var last = Example().Signals().OfType<WayPoint.Core.Sim.SimSampled>().Last();
-        (await Source.Sink).TryWrite(last with { At = Source.Hand.GetUtcNow(), Sample = change(last.Sample) });
+        (await Source.Sink).TryWrite(LastSample with { At = Source.Hand.GetUtcNow(), Sample = change(LastSample.Sample) });
         var until = DateTime.UtcNow.AddSeconds(30);
         // The sample has to be in before anything else is asked of the worker.
         while (!((await Host.State()).GetProperty("sim").GetProperty("lastSampleAt") is { ValueKind: JsonValueKind.String } at
@@ -452,7 +454,8 @@ public sealed class PegasusHandlingHostTests
     [InlineData("silent")]
     public async Task Taken_back_between_record_and_press_presses_nothing(string how)
     {
-        await using var run = await HandledRun.Start();
+        // The press is written down before it is made: with the file as the program opens it.
+        await using var run = await HandledRun.Start(store: f => FlightStore.Open(f.Db));
         run.Window.Gate = new();
         var recorded = 0L;
         run.Window.Pressing = () =>
@@ -667,7 +670,7 @@ public sealed class PegasusHandlingHostTests
     {
         SessionRestartTests.Breakable? store = null;
         FlightStore? inner = null;
-        await using var run = await HandledRun.Start(store: f => store = new(inner = FlightStore.Open(f.Db)));
+        await using var run = await HandledRun.Start(store: f => store = new(inner = QuickStore.Open(f.Db)));
         await run.Fly(() => run.StandCountdown);
         store!.SaveFails = true;
         await run.Run(15);

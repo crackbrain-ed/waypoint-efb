@@ -124,11 +124,12 @@ internal sealed class Rig : IDisposable
     private readonly TempFolder _folder;
     private readonly bool _ownsFolder;
 
-    public Rig(TempFolder? folder = null, WayPoint.Core.Setup.SetupSettings? setup = null, WayPoint.Core.Airports.AirportDirectory? directory = null)
+    /// <param name="quick">For a whole flight whose file is not what the test is about: see <see cref="QuickStore"/>.</param>
+    public Rig(TempFolder? folder = null, WayPoint.Core.Setup.SetupSettings? setup = null, WayPoint.Core.Airports.AirportDirectory? directory = null, bool quick = false)
     {
         _ownsFolder = folder is null;
         _folder = folder ?? new TempFolder();
-        Store = FlightStore.Open(_folder.Db);
+        Store = quick ? QuickStore.Open(_folder.Db) : FlightStore.Open(_folder.Db);
         Recorder = new FlightRecorder(Store);
         // The session tests still cover the SimBrief window, which the program itself no longer opens.
         Session = new FlightSession(Recorder, new StageRules(), new SessionRules(), SimSourceKind.Real, setup is null ? null : () => setup) { Directory = directory };
@@ -238,6 +239,27 @@ internal sealed class GatedSource(double speed, FixtureFlight? flight = null) : 
         public override DateTimeOffset GetUtcNow() => source()?.Clock.GetUtcNow() ?? Support.T0;
     }
 
+    /// <summary>The PC's clock, or so many times as fast once told.</summary>
+    private sealed class Pace : TimeProvider
+    {
+        private readonly object _gate = new();
+        private DateTimeOffset _from = System.GetUtcNow();
+        private long _began = System.GetTimestamp();
+        private int _times = 1;
+
+        public void Set(int times)
+        {
+            lock (_gate) (_from, _began, _times) = (GetUtcNow(), System.GetTimestamp(), times);
+        }
+
+        public override DateTimeOffset GetUtcNow() { lock (_gate) return _from + System.GetElapsedTime(_began) * _times; }
+
+        // The replay waits a sample at a time, so a new pace counts from the next sample on.
+        public override ITimer CreateTimer(TimerCallback callback, object? state, TimeSpan dueTime, TimeSpan period) =>
+            System.CreateTimer(callback, state, dueTime == Timeout.InfiniteTimeSpan ? dueTime : dueTime / _times, period);
+    }
+
+    private readonly Pace _pace = new();
     private readonly TaskCompletionSource _released = new(TaskCreationOptions.RunContinuationsAsynchronously);
     private ReplaySimSource? _replay;
     private TimeProvider? _clock;
@@ -245,12 +267,14 @@ internal sealed class GatedSource(double speed, FixtureFlight? flight = null) : 
     public SimSourceKind Kind => SimSourceKind.Replay;
     public TimeProvider Clock => _clock ??= new Held(() => Volatile.Read(ref _replay));
     public void Release() => _released.TrySetResult();
+    /// <summary>Plays the rest so many times as fast as it began: the slow pace is for the part a test looks at closely.</summary>
+    public void Faster(int times) => _pace.Set(times);
 
     public async Task RunAsync(ChannelWriter<SimSignal> sink, CancellationToken ct)
     {
         await _released.Task.WaitAsync(ct);
         // Built now, so its clock starts now.
-        var replay = new ReplaySimSource(flight ?? Support.Example(), speed, TimeSpan.Zero);
+        var replay = new ReplaySimSource(flight ?? Support.Example(), speed, TimeSpan.Zero, _pace);
         Volatile.Write(ref _replay, replay);
         await replay.RunAsync(sink, ct);
     }

@@ -231,6 +231,7 @@ public sealed class VatsimFlightTests
         var seen = new HashSet<string>();
         JsonElement flight = default;
         string? id = null;
+        string? asked = null;
         var seconds = 0;
         foreach (var signal in signals)
         {
@@ -240,10 +241,7 @@ public sealed class VatsimFlightTests
             if (signal is not SimSampled) continue;
             // The sample has to be in before anything else is asked of the worker.
             // Not Calls.Until: its pause between looks would make an hour of flight take minutes.
-            var state = await host.State();
-            for (var tries = 0; !(state.GetProperty("sim").GetProperty("lastSampleAt") is { ValueKind: JsonValueKind.String } at
-                && at.GetDateTimeOffset() >= signal.At); state = await host.State())
-                Assert.True(++tries < 5000, $"the sample at {signal.At:o} never arrived");
+            await host.SampleIn(signal.At);
             seconds++;
 
             if (id is null)
@@ -263,8 +261,13 @@ public sealed class VatsimFlightTests
 
             if (seconds % 5 == 0) await host.PollLocal();
             await host.PollNetwork();
-            state = await host.State();
-            flight = state.GetProperty("flight");
+            await host.Round();
+            // Read as a page reads it whenever something of what is noted here changed.
+            var latest = host.Latest.Flight!;
+            var now = $"{string.Join(' ', latest.Asks!.Select(a => $"{a.Id} {a.State}"))} {latest.Network!.State} {latest.Network.Briefing} {latest.Network.Arrival?.Atis.State} {latest.Stages.Count > 0}";
+            if (now == asked) continue;
+            asked = now;
+            flight = (await host.State()).GetProperty("flight");
             foreach (var ask in flight.GetProperty("asks").EnumerateArray())
                 seen.Add($"{ask.GetProperty("id").GetString()} {ask.GetProperty("state").GetString()}");
             var network = flight.GetProperty("network");

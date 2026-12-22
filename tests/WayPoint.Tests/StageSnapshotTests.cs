@@ -42,7 +42,7 @@ public sealed class StageSnapshotTests
             // The first run is done, so the older states land on their own pages.
             (_noStore, _setup) = (noStore, setup ?? (() => Plans.Off with { Stored = true, StartTools = true }));
             _folder = new TempFolder();
-            _store = FlightStore.Open(_folder.Db);
+            _store = QuickStore.Open(_folder.Db);
             foreach (var flight in held)
             {
                 _store.Save(new FlightBatch(flight, [], flight.Stages, []));
@@ -132,7 +132,7 @@ public sealed class StageSnapshotTests
         {
             Session.Shutdown(_now);
             _store.Dispose();
-            _store = FlightStore.Open(_folder.Db);
+            _store = QuickStore.Open(_folder.Db);
             Session = Open();
             return this;
         }
@@ -847,7 +847,7 @@ public sealed class StageSnapshotTests
         // The example logbook as `--logbook` writes it; "four" is its first four flights.
         using var folder = new TempFolder();
         var fixtures = Path.Combine(AppContext.BaseDirectory, "fixtures");
-        using var store = FlightStore.Open(folder.Db);
+        using var store = QuickStore.Open(folder.Db);
         if (set is not null)
         {
             Directory.CreateDirectory(Path.Combine(folder.Path, "logbook"));
@@ -1022,13 +1022,20 @@ public sealed class StageSnapshotTests
         Assert.Equal([FlightStage.Climb, FlightStage.Cruise], told.Order());
         Assert.Equal(["taf", "isigmet", "airsigmet", "taf", "isigmet", "airsigmet"], server.Asked);
         // And nothing else in the program asks it: one place holds its address, one reads.
-        var sources = Directory.EnumerateFiles(Path.Combine(Path.GetDirectoryName(Here())!, "..", "..", "src"), "*.cs", SearchOption.AllDirectories)
+        var sources = Directory.EnumerateFiles(Path.Combine(Root(), "src"), "*.cs", SearchOption.AllDirectories)
             .Where(f => !f.Contains("obj", StringComparison.Ordinal) && !f.Contains("node_modules", StringComparison.Ordinal)).Select(File.ReadAllText).ToList();
         Assert.Equal(1, sources.Sum(s => s.Split("new WayPoint.Core.Weather.HttpRealWeather(").Length - 1));
         Assert.Equal(1, sources.Sum(s => s.Split(".RealWeatherRequest(").Length - 1));
     }
 
-    private static string Here([CallerFilePath] string here = "") => here;
+    /// <summary>Looked for from the built tests: a Release build writes every source path as /_/.</summary>
+    private static string Root()
+    {
+        var root = AppContext.BaseDirectory;
+        while (!File.Exists(Path.Combine(root, "WayPoint.slnx")) && !File.Exists(Path.Combine(root, "WayPoint.sln")))
+            root = Path.GetDirectoryName(root) ?? throw new InvalidOperationException("no root");
+        return root;
+    }
 
     internal static void Matches(string folder, string name, JsonNode node)
     {

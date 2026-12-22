@@ -278,12 +278,12 @@ public class LockHostTests
     public async Task The_logbook_is_refused_while_locked()
     {
         using var folder = new TempFolder();
-        using (var store = FlightStore.Open(folder.Db))
+        using (var store = QuickStore.Open(folder.Db))
         {
             DebriefSessionTests.Store(store, "a", 1, source: "replay");
             store.SavePlan("a", new("1", null, At(0), At(0), Plans.Text("matching.json")));
         }
-        await using var host = await Host.Start(new QuietSource(), folder: new TempFolder(), store: _ => FlightStore.Open(folder.Db));
+        await using var host = await Host.Start(new QuietSource(), folder: new TempFolder(), store: _ => QuickStore.Open(folder.Db));
         Assert.Equal(PinResult.Ok, (await host.Lock.SetAsync(Pin, null, null)).Result);
         string[] secrets = ["XEXA", "XX-EXA", "insights 1"];
         var token = await Unlock(host);
@@ -300,9 +300,9 @@ public class LockHostTests
     public async Task The_imported_history_is_refused_while_locked()
     {
         using var folder = new TempFolder();
-        using (var store = FlightStore.Open(folder.Db))
+        using (var store = QuickStore.Open(folder.Db))
             store.SaveImported("replay", [new("s1", "XKHIS77", At(0), At(3600), "XKHA", "XKHB")], At(4000));
-        await using var host = await Host.Start(new QuietSource(), folder: new TempFolder(), store: _ => FlightStore.Open(folder.Db));
+        await using var host = await Host.Start(new QuietSource(), folder: new TempFolder(), store: _ => QuickStore.Open(folder.Db));
         await host.Setup("vatsim", new { value = NetFacts.Cid });
         Assert.Equal(PinResult.Ok, (await host.Lock.SetAsync(Pin, null, null)).Result);
         string[] secrets = ["XKHA", "XKHB"];
@@ -322,7 +322,7 @@ public class LockHostTests
     {
         using var folder = new TempFolder();
         // A finished flight with a stop position and nothing to compare it with: its typed To is the suggested From.
-        using (var store = FlightStore.Open(folder.Db))
+        using (var store = QuickStore.Open(folder.Db))
         {
             var at = new DateTimeOffset(2026, 1, 9, 18, 0, 0, TimeSpan.Zero);
             var flown = new StoredFlight
@@ -407,7 +407,7 @@ public class LockHostTests
     /// <summary>A logbook that ends at a third airport, XEXD: tonight's flight starts somewhere else.</summary>
     private static IFlightStore LogbookElsewhere(TempFolder folder)
     {
-        var store = FlightStore.Open(folder.Db);
+        var store = QuickStore.Open(folder.Db);
         var at = Plans.Read("differs.json", "vamsys-900001").Plan.Destination;
         var flight = new StoredFlight
         {
@@ -799,7 +799,7 @@ public class LockHostTests
     [InlineData("approach")]
     public async Task The_lock_runs_on_its_own_clock_in_every_stage(string stage)
     {
-        await using var host = await Host.Start(new ReplaySimSource(Example(), 30, TimeSpan.FromSeconds(stage == "approach" ? 2400 : 0)));
+        await using var host = await Host.Start(new ReplaySimSource(Example(), 120, TimeSpan.FromSeconds(stage == "approach" ? 2400 : 0)));
         var made = await host.Lock.SetAsync(Pin, null, null);
         var token = made.Token!;
         using var socket = await Open(host, token);
@@ -822,7 +822,7 @@ public class LockHostTests
     [Fact]
     public async Task Work_goes_on_while_locked_and_the_asks_are_counted_without_titles()
     {
-        await using var host = await Host.Start(new ReplaySimSource(Example(), 120, TimeSpan.Zero));
+        await using var host = await Host.Start(new ReplaySimSource(Example(), 300, TimeSpan.Zero));
         var made = await host.Lock.SetAsync(Pin, null, null);
         host.Lock.LockAll();
         for (var i = 0; i < 400; i++, await Task.Delay(25))
