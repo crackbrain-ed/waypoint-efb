@@ -137,6 +137,18 @@ export interface Brief { kind: 'flight' | 'arrival' | 'summary'; lines: BriefLin
 /** The warned stretch of the route ahead, in cruise; `fromNm` 0 while the aircraft is in it. */
 export interface WarningAhead { kind: 'storms' | 'turbulence'; near: string | null; fromNm: number; toNm: number; text: string }
 
+/** The weather up to the next gate, in climb and cruise (WayPoint.Core/Session/Snapshot.cs). Absent where the aircraft can't be placed on the plan route. */
+export interface SectorWeather {
+  gate: 'topOfClimb' | 'topOfDescent' | 'landing';
+  /** The plan's winds at the next fixes and at the gate; `TOC` and `TOD` for the tops. */
+  winds: { ident: string; fromDeg: number; kt: number }[];
+  /** Those that are not over. `aheadNm` 0 while the aircraft is in it; `from` null once it holds. */
+  warnings: { kind: 'storms' | 'turbulence'; near: string | null; aheadNm: number; from: string | null; until: string; topFt: number | null; levelTold: boolean }[];
+  /** `whole`: only then "none" may be said. `over`: every warning that was read is over. */
+  read: 'whole' | 'part' | 'over' | 'none';
+  readAt: string | null;
+}
+
 export interface FlightWords { landing: string | null; stable: string | null; times: string | null; airTime: string | null }
 
 /** Why something can't be told: `Insights/Reasons.cs`. */
@@ -898,6 +910,7 @@ export interface Snapshot {
     network?: Network | null;
     /** The weather at both ends, while the flight is open and the airports are known. */
     weather?: { departure: AirportWeather; arrival: AirportWeather | null } | null;
+    sector?: SectorWeather | null;
     brief?: Brief | null;
     warning?: WarningAhead | null;
     /** The real flight of the booked route; absent until one was looked for. */
