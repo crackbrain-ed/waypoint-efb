@@ -250,16 +250,16 @@ public sealed record RoughStretch(string Near, DateTimeOffset From, DateTimeOffs
 /// <param name="Rain">light, moderate, heavy, or null for none.</param>
 public sealed record LastReport(string Source, DateTimeOffset At, string? Rain, bool Storms, double? GustKt);
 
-/// <summary>One raw real-world row. Gone 30 days after it was received.</summary>
+/// <summary>One raw real-world row. Gone when the days its source allows (<see cref="RealAnswerRules"/>) are over.</summary>
 public sealed record RealRow(string Provider, string Kind, string Body, string? Attribution, DateTimeOffset ReceivedAt);
 
 /// <summary>
 /// What the real-world lookup of a flight came to. Only derived values: number, type, day, route and the comparison
-/// words. Times of day, registrations, runways, ids and positions stay in the raw rows and go with them. Flightradar24's
-/// number, type and day are cleared 30 days after <paramref name="LookedAt"/> (<see cref="RealAnswers"/>).
+/// words. Times of day, registrations, runways, ids and positions stay in the raw rows and go with them. Where
+/// number, type and day are the source's answer, they are cleared with them too (<see cref="RealAnswers"/>).
 /// </summary>
 /// <param name="LookedAt">When the answer was received; when it was asked for, if there was none.</param>
-/// <param name="Source">fr24 or adsblol.</param>
+/// <param name="Source">The source's key.</param>
 /// <param name="Outcome">found, route, none or cantTell.</param>
 /// <param name="Why">ceiling, badKey, noCredits, rateLimited, dailyLimit, unreachable, badAnswer, noKey, noCallsign, settingsUnread,
 /// storeUnavailable, or null.</param>

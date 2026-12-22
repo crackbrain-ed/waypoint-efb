@@ -1,6 +1,8 @@
+using System.Collections.Immutable;
 using System.Text.Json;
+using WayPoint.Core.Plugins.Contracts;
 
-namespace WayPoint.Core.RealWorld;
+namespace WayPoint.Plugins.RealFlights;
 
 /// <summary>The free source's answers read into records. Pure: unreadable text gives null.</summary>
 public static class AdsbLolDocument
@@ -29,7 +31,7 @@ public static class AdsbLolDocument
     }
 
     /// <summary>False when the text is not an answer; true with a null aircraft when none was seen.</summary>
-    public static bool TryLive(string json, out AdsbLive? live)
+    public static bool TryLive(string json, out RealLive? live)
     {
         live = null;
         try
@@ -39,7 +41,7 @@ public static class AdsbLolDocument
             foreach (var a in ac.EnumerateArray())
                 if (a.ValueKind == JsonValueKind.Object && Fr24Document.Text(a, "hex") is { } hex)
                 {
-                    live = new AdsbLive(hex.ToLowerInvariant(), Fr24Document.Text(a, "flight")?.Trim(), Fr24Document.Text(a, "t"));
+                    live = new RealLive(hex.ToLowerInvariant(), Fr24Document.Text(a, "flight")?.Trim(), Fr24Document.Text(a, "t"));
                     break;
                 }
             return true;
@@ -48,7 +50,7 @@ public static class AdsbLolDocument
     }
 
     /// <summary>Points are <c>[offsetSeconds, lat, lon, altitude|"ground", groundSpeed, …]</c> from the base <c>timestamp</c>.</summary>
-    public static IReadOnlyList<RealTrackPoint>? Trace(string json)
+    public static ImmutableList<RealTrackPoint>? Trace(string json)
     {
         try
         {
@@ -65,7 +67,7 @@ public static class AdsbLolDocument
                 int? speed = p.GetArrayLength() > 4 && p[4].ValueKind == JsonValueKind.Number ? (int)Math.Round(p[4].GetDouble()) : null;
                 points.Add(new RealTrackPoint(DateTimeOffset.FromUnixTimeMilliseconds((long)((basis + p[0].GetDouble()) * 1000)), p[1].GetDouble(), p[2].GetDouble(), alt, speed));
             }
-            return points;
+            return [.. points];
         }
         catch (JsonException) { return null; }
     }

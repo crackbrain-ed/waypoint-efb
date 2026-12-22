@@ -1,3 +1,6 @@
+using WayPoint.Plugins.RealFlights;
+using WayPoint.Core.Plugins.Contracts;
+using WayPoint.Core.Plugins;
 using System.Net;
 using System.Net.Http.Headers;
 using WayPoint.Core.RealWorld;
@@ -7,7 +10,7 @@ namespace WayPoint.Tests;
 public sealed class RealWorldClientTests
 {
     private const string Token = "tok-abcdefghijklmnop-WXYZ";
-    private static readonly Fr24Key Key = Fr24Key.Parse(Token)!;
+    private static readonly SecretKey Key = SecretKey.Parse(Token)!;
     private static readonly DateTimeOffset Now = new(2026, 12, 18, 12, 0, 0, TimeSpan.Zero);
 
     private sealed class Handler(Func<HttpRequestMessage, CancellationToken, Task<HttpResponseMessage>> answer) : HttpMessageHandler
@@ -31,13 +34,13 @@ public sealed class RealWorldClientTests
 
     // --- parsers
     [Fact]
-    public void Usage_sums_credits() => Assert.Equal(60, Fr24Document.Usage("""{"data":[{"endpoint":"a","credits":20},{"endpoint":"b","credits":40}]}""", Now)!.CreditsLast30Days);
+    public void Usage_sums_credits() => Assert.Equal(60, Fr24Document.Usage("""{"data":[{"endpoint":"a","credits":20},{"endpoint":"b","credits":40}]}""")!.CreditsLast30Days);
 
     [Fact]
     public void Light_reads_both_icao_spellings_and_skips_a_flight_without_an_id()
     {
         var one = Assert.Single(Fr24Document.Summaries(Light)!);
-        Assert.Equal(("abc1", "XEXA", "XEXB"), (one.Fr24Id, one.Origin, one.Destination));
+        Assert.Equal(("abc1", "XEXA", "XEXB"), (one.Id, one.Origin, one.Destination));
         Assert.Equal(new DateTimeOffset(2026, 12, 18, 6, 41, 0, TimeSpan.Zero), one.TakeOff);
         var spelled = Fr24Document.Summaries("""{"data":[{"fr24_id":"x","origin_icao":"AAAA","destination_icao":"BBBB"}]}""")!;
         Assert.Equal("BBBB", Assert.Single(spelled).Destination);
@@ -79,7 +82,7 @@ public sealed class RealWorldClientTests
     public async Task Fr24_sends_bearer_version_and_the_light_query()
     {
         var h = Says(HttpStatusCode.OK, Light);
-        var read = await new HttpFr24Source(new HttpClient(h), "1").LightAsync(Key, "XEXA", "XEXB", Now.AddDays(-1), Now, 10, default);
+        var read = await RealSources.Keyed(new HttpClient(h)).LightAsync(Key, "XEXA", "XEXB", Now.AddDays(-1), Now, 10, default);
         Assert.IsType<RealRead<IReadOnlyList<RealFlightSummary>>.Got>(read);
         var r = Assert.Single(h.Asked).Request;
         Assert.Equal(("Bearer", "v1"), (r.Headers.Authorization!.Scheme, r.Headers.GetValues("Accept-Version").Single()));
@@ -93,7 +96,7 @@ public sealed class RealWorldClientTests
     public async Task Fr24_full_and_track_ask_by_id()
     {
         var h = Says(HttpStatusCode.OK);
-        var s = new HttpFr24Source(new HttpClient(h), "1");
+        var s = RealSources.Keyed(new HttpClient(h));
         await s.FullAsync(Key, "abc1", default);
         await s.TrackAsync(Key, "abc1", default);
         Assert.Equal(["/api/flight-summary/full?flight_ids=abc1", "/api/flight-tracks?flight_id=abc1"], h.Asked.Select(a => a.Request.RequestUri!.PathAndQuery));
@@ -106,35 +109,35 @@ public sealed class RealWorldClientTests
     [InlineData(500, RealReason.BadAnswer)]
     public async Task Fr24_maps_statuses(int status, RealReason why)
     {
-        var read = await new HttpFr24Source(new HttpClient(Says((HttpStatusCode)status)), "1").UsageAsync(Key, default);
-        Assert.Equal(why, Assert.IsType<RealRead<Fr24Usage>.NoAnswer>(read).Why);
+        var read = await RealSources.Keyed(new HttpClient(Says((HttpStatusCode)status))).UsageAsync(Key, default);
+        Assert.Equal(why, Assert.IsType<RealRead<CreditUsage>.NoAnswer>(read).Why);
     }
 
     [Fact]
     public async Task Fr24_429_reads_retry_after_in_seconds_and_as_a_date()
     {
         var seconds = Says((HttpStatusCode)429, "", r => r.Headers.RetryAfter = new RetryConditionHeaderValue(TimeSpan.FromSeconds(42)));
-        var no = (RealRead<Fr24Usage>.NoAnswer)await new HttpFr24Source(new HttpClient(seconds), "1").UsageAsync(Key, default);
+        var no = (RealRead<CreditUsage>.NoAnswer)await RealSources.Keyed(new HttpClient(seconds)).UsageAsync(Key, default);
         Assert.Equal((RealReason.RateLimited, TimeSpan.FromSeconds(42)), (no.Why, no.RetryAfter!.Value));
         var clock = new ManualClock();
         var date = Says((HttpStatusCode)429, "", r => r.Headers.RetryAfter = new RetryConditionHeaderValue(clock.GetUtcNow().AddSeconds(90)));
-        no = (RealRead<Fr24Usage>.NoAnswer)await new HttpFr24Source(new HttpClient(date), "1", clock).UsageAsync(Key, default);
+        no = (RealRead<CreditUsage>.NoAnswer)await RealSources.Keyed(new HttpClient(date), clock).UsageAsync(Key, default);
         Assert.Equal(90, no.RetryAfter!.Value.TotalSeconds);
         var none = Says((HttpStatusCode)429);
-        Assert.Null(((RealRead<Fr24Usage>.NoAnswer)await new HttpFr24Source(new HttpClient(none), "1").UsageAsync(Key, default)).RetryAfter);
+        Assert.Null(((RealRead<CreditUsage>.NoAnswer)await RealSources.Keyed(new HttpClient(none)).UsageAsync(Key, default)).RetryAfter);
     }
 
     [Fact]
     public async Task Fr24_timeout_unreachable_and_oversize()
     {
         var slow = new Handler(async (_, ct) => { await Task.Delay(Timeout.Infinite, ct); return new(); });
-        Assert.Equal(RealReason.Timeout, ((RealRead<Fr24Usage>.NoAnswer)await new HttpFr24Source(new HttpClient(slow), "1") { Timeout = TimeSpan.FromMilliseconds(50) }.UsageAsync(Key, default)).Why);
+        Assert.Equal(RealReason.Timeout, ((RealRead<string>.NoAnswer)await RealSources.Asked(slow, s => s with { LongestWait = TimeSpan.FromMilliseconds(50) }, Key)).Why);
         var down = new Handler((_, _) => throw new HttpRequestException("secret-" + Token));
-        var no = (RealRead<Fr24Usage>.NoAnswer)await new HttpFr24Source(new HttpClient(down), "1").UsageAsync(Key, default);
+        var no = (RealRead<CreditUsage>.NoAnswer)await RealSources.Keyed(new HttpClient(down)).UsageAsync(Key, default);
         Assert.Equal(RealReason.Unreachable, no.Why);
         Assert.DoesNotContain(Token, no.ToString());
-        var big = await new HttpFr24Source(new HttpClient(Says(HttpStatusCode.OK, new string('x', 100))), "1") { MaxBytes = 10 }.UsageAsync(Key, default);
-        Assert.Equal(RealReason.BadAnswer, ((RealRead<Fr24Usage>.NoAnswer)big).Why);
+        var big = await RealSources.Asked(Says(HttpStatusCode.OK, new string('x', 100)), s => s with { LongestAnswer = 10 }, Key);
+        Assert.Equal(RealReason.BadAnswer, ((RealRead<string>.NoAnswer)big).Why);
     }
 
     // --- adsb.lol client
@@ -145,12 +148,12 @@ public sealed class RealWorldClientTests
         {
             Content = new StringContent(r.Method == HttpMethod.Post ? """{"airport_codes":"XEXA-XEXB"}""" : r.RequestUri!.AbsolutePath.Contains("traces") ? """{"timestamp":1,"trace":[]}""" : """{"ac":[]}"""),
         }));
-        var s = new HttpAdsbLolSource(new HttpClient(h), "1");
+        var s = RealSources.Free(new HttpClient(h));
         var route = (RealRead<RealRoute?>.Got)await s.RouteAsync("XXA972", 1.5, 2.5, default);
         Assert.Equal("XEXB", route.Value!.Destination);
         Assert.Contains("\"callsign\":\"XXA972\"", h.Asked[0].Body);
         Assert.Contains("\"lng\":2.5", h.Asked[0].Body);
-        Assert.Null(((RealRead<AdsbLive?>.Got)await s.LiveAsync("XXA972", default)).Value);
+        Assert.Null(((RealRead<RealLive?>.Got)await s.LiveAsync("XXA972", default)).Value);
         Assert.IsType<RealRead<IReadOnlyList<RealTrackPoint>>.Got>(await s.RecentTraceAsync("abc123", default));
         // A generic client name and the program's version: nothing of the pilot.
         Assert.All(h.Asked, a => Assert.Equal(("wayPoint", "1"), (a.Request.Headers.UserAgent.Single().Product!.Name, a.Request.Headers.UserAgent.Single().Product!.Version)));
@@ -162,9 +165,9 @@ public sealed class RealWorldClientTests
     public async Task Adsblol_429_reads_retry_after_and_403_is_a_bad_answer()
     {
         var limited = Says((HttpStatusCode)429, "", r => r.Headers.RetryAfter = new RetryConditionHeaderValue(TimeSpan.FromSeconds(7)));
-        var no = (RealRead<AdsbLive?>.NoAnswer)await new HttpAdsbLolSource(new HttpClient(limited), "1").LiveAsync("X", default);
+        var no = (RealRead<RealLive?>.NoAnswer)await RealSources.Free(new HttpClient(limited)).LiveAsync("X", default);
         Assert.Equal((RealReason.RateLimited, 7.0), (no.Why, no.RetryAfter!.Value.TotalSeconds));
-        no = (RealRead<AdsbLive?>.NoAnswer)await new HttpAdsbLolSource(new HttpClient(Says(HttpStatusCode.Forbidden)), "1").LiveAsync("X", default);
+        no = (RealRead<RealLive?>.NoAnswer)await RealSources.Free(new HttpClient(Says(HttpStatusCode.Forbidden))).LiveAsync("X", default);
         Assert.Equal(RealReason.BadAnswer, no.Why);
     }
 
@@ -175,7 +178,7 @@ public sealed class RealWorldClientTests
         foreach (var status in statuses)
         {
             var h = Says(status, "echo " + Token);
-            var source = new HttpFr24Source(new HttpClient(h), "1");
+            var source = RealSources.Keyed(new HttpClient(h));
             var said = new List<object>
             {
                 await source.UsageAsync(Key, default), await source.LightAsync(Key, "XEXA", "XEXB", Now.AddDays(-1), Now, 10, default),
@@ -192,7 +195,7 @@ public sealed class RealWorldClientTests
     public async Task The_fixture_sources_answer_from_their_folders_and_refuse_an_invalid_key()
     {
         var folder = Path.Combine(AppContext.BaseDirectory, "fixtures");
-        var fr24 = new FixtureFr24Source(Path.Combine(folder, "fr24"));
+        var fr24 = RealSources.Keyed(new SavedAnswers(folder));
         var from = new DateTimeOffset(2026, 1, 10, 0, 0, 0, TimeSpan.Zero);
         var light = (RealRead<IReadOnlyList<RealFlightSummary>>.Got)await fr24.LightAsync(Key, "XEXA", "XEXB", from, from.AddDays(1), 10, default);
         Assert.Equal(["XA101", "XA103"], light.Value.Select(f => f.Flight));
@@ -201,15 +204,15 @@ public sealed class RealWorldClientTests
         var full = (RealRead<RealFlightSummary?>.Got)await fr24.FullAsync(Key, "fx24a001", default);
         Assert.Equal(("16", "34"), (full.Value!.RunwayTakeOff, full.Value.RunwayLanded));
         Assert.Equal(39, ((RealRead<IReadOnlyList<RealTrackPoint>>.Got)await fr24.TrackAsync(Key, "fx24a001", default)).Value.Count);
-        Assert.Equal(23, ((RealRead<Fr24Usage>.Got)await fr24.UsageAsync(Key, default)).Value.CreditsLast30Days);
-        var bad = Fr24Key.Parse("invalid-abcdefghijklmnop")!;
-        Assert.Equal(RealReason.BadKey, ((RealRead<Fr24Usage>.NoAnswer)await fr24.UsageAsync(bad, default)).Why);
+        Assert.Equal(23, ((RealRead<CreditUsage>.Got)await fr24.UsageAsync(Key, default)).Value.CreditsLast30Days);
+        var bad = SecretKey.Parse("invalid-abcdefghijklmnop")!;
+        Assert.Equal(RealReason.BadKey, ((RealRead<CreditUsage>.NoAnswer)await fr24.UsageAsync(bad, default)).Why);
 
-        var adsb = new FixtureAdsbLolSource(Path.Combine(folder, "adsblol"));
+        var adsb = RealSources.Free(new SavedAnswers(folder));
         var route = (RealRead<RealRoute?>.Got)await adsb.RouteAsync("XAMPLE1", null, null, default);
         Assert.Equal(("XEXA", "XEXB"), (route.Value!.Origin, route.Value.Destination));
         Assert.Null(((RealRead<RealRoute?>.Got)await adsb.RouteAsync("NOSUCH", null, null, default)).Value);
-        var live = (RealRead<AdsbLive?>.Got)await adsb.LiveAsync("XAMPLE1", default);
+        var live = (RealRead<RealLive?>.Got)await adsb.LiveAsync("XAMPLE1", default);
         Assert.Equal(("4b1815", "XTWN"), (live.Value!.Hex, live.Value.Type));
         var trace = (RealRead<IReadOnlyList<RealTrackPoint>>.Got)await adsb.RecentTraceAsync("4b1815", default);
         Assert.Equal((39, 0), (trace.Value.Count, trace.Value[0].AltitudeFt));

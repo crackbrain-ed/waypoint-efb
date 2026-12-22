@@ -492,6 +492,7 @@ host
 hour
 hourly
 hours
+how
 hpa
 href
 http

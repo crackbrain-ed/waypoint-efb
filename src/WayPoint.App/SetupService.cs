@@ -41,6 +41,13 @@ public sealed record WallpaperSetup(string? Picture, int Strength, string Tint, 
 public sealed record NotificationSetup(bool NeedsYou, bool Countdown, bool FlightDone, bool Updates = true,
     bool AtcAhead = true, bool AtcOnline = true, bool AtcMessages = true, bool OffVatsim = true, bool Away = true);
 
+/// <summary>The account of the real flight's source as the settings page shows it. The key itself never leaves the PC.</summary>
+/// <param name="Left">The ceiling less what wayPoint's own ledger counts this month; null while that is not read.</param>
+/// <param name="Fr24Last30Days">The source's own count from the last usage read; null reads "can't tell".</param>
+/// <param name="Source">The key of the source that is asked now.</param>
+public sealed record RealAccountView(
+    bool HasKey, string? Last4, int Ceiling, int? MonthUsed, int? Left, int? Fr24Last30Days, DateTimeOffset? UsageReadAt, string Source);
+
 /// <summary>What the first run and Connections are sent: the only answer that carries the identifier.</summary>
 public sealed record SetupView : WayPoint.Core.Session.SetupBrief
 {
@@ -434,8 +441,11 @@ public sealed class SetupService
 
     public Task<SetupResult> ConnectForMeAsync(bool on, string? shown) => FromPage(shown, s => s with { ConnectForMe = on });
 
+    /// <summary>The most credits a month that wayPoint spends on real flights.</summary>
+    public int CreditCeiling => Settings.Fr24Ceiling;
+
     /// <summary>Whole credits from 0 to 100,000; anything else is refused, never clamped.</summary>
-    public Task<SetupResult> Fr24CeilingAsync(int ceiling, string? shown) =>
+    public Task<SetupResult> CreditCeilingAsync(int ceiling, string? shown) =>
         ceiling is < 0 or > SetupSettings.MaxFr24Ceiling ? Task.FromResult(SetupResult.BadCeiling)
             : FromPage(shown, s => s with { Fr24Ceiling = ceiling });
 

@@ -75,8 +75,10 @@ internal static class Program
         // Read before this start writes "Started at": it is the run before this one, for the Start screen to offer a report of.
         var lastRun = LastRun.Parse(log.Tail());
 
+        // From the list wayPoint was built with, whether its plugins start or not: what is stored is cleared in any case.
+        var kept = new RealAnswerRules([WayPoint.Plugins.BuiltIn.KeyedFlights, WayPoint.Plugins.BuiltIn.FreeFlights]);
         // A file that is only locked is tried again while running; live values work either way.
-        using (var store = new ReopeningStore(() => FlightStore.Open(options.Database, log.Write), log.Write))
+        using (var store = new ReopeningStore(() => FlightStore.Open(options.Database, log.Write, rules: kept), log.Write))
         {
             // Before any window handle exists, or it fails.
             Application.SetHighDpiMode(HighDpiMode.PerMonitorV2);
@@ -124,17 +126,17 @@ internal static class Program
                     services.Vatsim, services.Places, worker, services.Sim.Clock.GetUtcNow, TimeProvider.System, log.Write, services.Outside)
                 : null;
             var realStore = new WorkerRealStore(worker, TimeProvider.System);
-            var fr24Keys = new FileFr24KeyStore(options.DataFolder, new DpapiProtector(), log.Write);
-            var realCalls = new RealWorldCalls(services.Fr24, services.AdsbLol, fr24Keys, realStore,
-                () => setup.Loaded ? setup.Settings.Fr24Ceiling : null, TimeProvider.System, log.Write);
+            var realKey = new SecretSlots(options.DataFolder, SavedSettings.SecretFiles, new DpapiProtector(), log.Write).For(WayPoint.Plugins.BuiltIn.KeyedFlights)!;
+            var realCalls = new RealWorldCalls(services.KeyedFlights, services.FreeFlights, realKey, realStore,
+                () => setup.Loaded ? setup.CreditCeiling : null, TimeProvider.System, log.Write);
             var realWorld = new RealWorldService(realCalls, new TwinFinder(realCalls, realStore, TimeProvider.System), realStore, worker, setup,
-                fr24Keys, TimeProvider.System, log.Write);
+                realKey, TimeProvider.System, log.Write);
             setup.RealWorld = realWorld.View;
             worker.RealWorld = realWorld;
             // Explorer opens on the PC's own data only: an example run or a test names no folder of its own.
             Action<string> openFolder = options.Sim == SimSourceKind.Real && !UnseenWindows.On
                 ? BackupService.OpenInExplorer : _ => log.Write("Would open the folder of the backups.");
-            var backups = new BackupService(new StoreBackup(options.Database, TimeProvider.System, log: log.Write), worker, hub, setup, openFolder, log.Write);
+            var backups = new BackupService(new StoreBackup(options.Database, TimeProvider.System, log: log.Write, rules: kept), worker, hub, setup, openFolder, log.Write);
             worker.Backups = backups;
             var ownAircraft = new OwnAircraft(services.Own, services.Plugins, setup, worker, options.Sim == SimSourceKind.Real && !UnseenWindows.On
                 ? BackupService.OpenInExplorer : _ => log.Write("Would open the folder of the aircraft profiles."), log.Write);

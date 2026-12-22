@@ -18,11 +18,14 @@ internal sealed class SavedSettings(SetupService setup, Func<IReadOnlyDictionary
 {
     /// <summary>What a plugin's row can save, by the name it is declared with. The routes check their own value against the declaration of it.</summary>
     public const string SimBrief = "simBrief", SimBriefInBrowser = "simBriefInBrowser", Vatsim = "vatsim", Airline = "airline",
-        Fr24Key = "fr24Key", Fr24Ceiling = "fr24Ceiling";
+        RealFlightKey = "fr24Key", CreditCeiling = "fr24Ceiling";
 
     /// <summary>All the names there are.</summary>
     internal static IReadOnlyList<string> Names { get; } =
-        [SimBrief, SimBriefInBrowser, "makePlan", Vatsim, "fileForMe", Airline, "bookForMe", "connectForMe", "handlePegasus", "submitReport", Fr24Key, Fr24Ceiling];
+        [SimBrief, SimBriefInBrowser, "makePlan", Vatsim, "fileForMe", Airline, "bookForMe", "connectForMe", "handlePegasus", "submitReport", RealFlightKey, CreditCeiling];
+
+    /// <summary>The file of the data folder each secret has, for <see cref="SecretSlots"/>. A name that is not here has none.</summary>
+    internal static IReadOnlyDictionary<string, string> SecretFiles { get; } = new Dictionary<string, string> { [RealFlightKey] = "fr24.dat" };
 
     public SavedSetting? Saved(string name)
     {
@@ -40,8 +43,8 @@ internal sealed class SavedSettings(SetupService setup, Func<IReadOnlyDictionary
             "handlePegasus" => Switch(s.HandlePegasus, "pegasus"),
             "submitReport" => Switch(s.SubmitsReport, "pegasus/submit"),
             // The key itself never comes this way: only that there is one, and its last four.
-            Fr24Key => setup.RealWorld?.Invoke() is { HasKey: true } account ? Key(true) with { Ending = account.Last4 } : Key(null),
-            Fr24Ceiling => new(s.Fr24Ceiling, new("/api/setup/fr24-ceiling", "ceiling")),
+            RealFlightKey => setup.RealWorld?.Invoke() is { HasKey: true } account ? Key(true) with { Ending = account.Last4 } : Key(null),
+            CreditCeiling => new(s.Fr24Ceiling, new("/api/setup/fr24-ceiling", "ceiling")),
             _ => null,
         };
     }

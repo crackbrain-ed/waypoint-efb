@@ -386,9 +386,9 @@ public sealed class WiringTests : IDisposable
                 typeof(ScriptedToolWatch), typeof(ScriptedToolCloser), typeof(FixturePegasusReport),
                 typeof(WebViewPageHost), typeof(WayPoint.Core.Plans.PlanWindow), typeof(FakePlanPage),
                 typeof(ScriptedToolWatch), typeof(ScriptedToolStarter), typeof(PegasusScript), typeof(WayPoint.Core.Pages.SiteSessions), typeof(WayPoint.Core.Network.FilingWindow), typeof(WayPoint.Core.VPilot.ScriptedVPilot),
-                typeof(WindowsHomeNetwork), typeof(WindowsFirewallCheck), typeof(WayPoint.Core.RealWorld.FixtureFr24Source), typeof(WayPoint.Core.RealWorld.FixtureAdsbLolSource)],
+                typeof(WindowsHomeNetwork), typeof(WindowsFirewallCheck), typeof(WayPoint.Core.RealWorld.KeyedPluginSource), typeof(WayPoint.Core.RealWorld.FreePluginSource)],
             new object[] { s.Sim, s.SimBrief, s.Loopback, s.Detector, s.Watch, s.Opener, s.Settings, s.Vatsim, s.Connector, s.Installed, s.Pegasus,
-                s.ClosingWatch, s.Closer, s.PegasusReport, s.Pages, s.HandOver, s.FakePage!, s.StartingWatch, s.Starter, s.PegasusWindow, s.Sessions, s.Filing, s.VPilot, s.Network, s.Firewall, s.Fr24, s.AdsbLol }.Select(x => x.GetType()));
+                s.ClosingWatch, s.Closer, s.PegasusReport, s.Pages, s.HandOver, s.FakePage!, s.StartingWatch, s.Starter, s.PegasusWindow, s.Sessions, s.Filing, s.VPilot, s.Network, s.Firewall, s.KeyedFlights, s.FreeFlights }.Select(x => x.GetType()));
         Assert.True(s.Booking is BookingWindow && s.Lists is WayPoint.Core.Booking.Lists.AirlineListWindow && s.AirlineEvents is WayPoint.Core.Events.AirlineEventsWindow);
         Assert.Same(s.Vatsim, s.History);
         // One watch for all, so a started program is seen.
@@ -409,9 +409,9 @@ public sealed class WiringTests : IDisposable
                 typeof(ProcessWatch), typeof(ShellUrlOpener), typeof(JsonSettingsStore), typeof(HttpVatsimSource), typeof(AskConnector), typeof(CommunityAircraft), typeof(PegasusLogFile),
                 typeof(ProcessWatch), typeof(WindowsToolCloser), typeof(PegasusReportFile),
                 typeof(WebViewPageHost), typeof(WayPoint.Core.Plans.PlanWindow), typeof(ProcessWatch), typeof(WindowsToolStarter), typeof(WindowsPegasusWindow), typeof(WayPoint.Core.Pages.SiteSessions), typeof(WayPoint.Core.Network.FilingWindow), typeof(VPilotPipe), typeof(VPilotPluginFolder),
-                typeof(WindowsHomeNetwork), typeof(WindowsFirewallCheck), typeof(WayPoint.Core.RealWorld.HttpFr24Source), typeof(WayPoint.Core.RealWorld.HttpAdsbLolSource)],
+                typeof(WindowsHomeNetwork), typeof(WindowsFirewallCheck), typeof(WayPoint.Core.RealWorld.KeyedPluginSource), typeof(WayPoint.Core.RealWorld.FreePluginSource)],
             new object[] { s.Sim, s.SimBrief, s.Loopback, s.Detector, s.Watch, s.Opener, s.Settings, s.Vatsim, s.Connector, s.Installed, s.Pegasus,
-                s.ClosingWatch, s.Closer, s.PegasusReport, s.Pages, s.HandOver, s.StartingWatch, s.Starter, s.PegasusWindow, s.Sessions, s.Filing, s.VPilot, s.PluginFolder!, s.Network, s.Firewall, s.Fr24, s.AdsbLol }.Select(x => x.GetType()));
+                s.ClosingWatch, s.Closer, s.PegasusReport, s.Pages, s.HandOver, s.StartingWatch, s.Starter, s.PegasusWindow, s.Sessions, s.Filing, s.VPilot, s.PluginFolder!, s.Network, s.Firewall, s.KeyedFlights, s.FreeFlights }.Select(x => x.GetType()));
         Assert.Same(s.Vatsim, s.History);
         // One process list for both.
         Assert.Same(s.Watch, s.ClosingWatch);
@@ -576,7 +576,7 @@ public sealed class WiringTests : IDisposable
 
     [Fact]
     public void Only_Services_constructs_the_real_clients() => Only(
-        @"new (SimBriefHttpSource|LocalLoopback|WindowsProgramDetector|ShellUrlOpener|ProcessWatch|SimLinkSource|HttpVatsimSource|HttpFr24Source|HttpAdsbLolSource|CommunityAircraft|PegasusLogFile|WindowsToolCloser|PegasusReportFile|WebViewPageHost|WindowsToolStarter|WindowsSimStart|WindowsPegasusWindow|WindowsAppSources|WindowsAppPicker|WindowsAppFront|VPilotPipe|VPilotPluginFolder|WindowsHomeNetwork|WindowsFirewallCheck|WindowsElevatedClose)\b", "Services.cs");
+        @"new (SimBriefHttpSource|LocalLoopback|WindowsProgramDetector|ShellUrlOpener|ProcessWatch|SimLinkSource|HttpVatsimSource|RealHttp|CommunityAircraft|PegasusLogFile|WindowsToolCloser|PegasusReportFile|WebViewPageHost|WindowsToolStarter|WindowsSimStart|WindowsPegasusWindow|WindowsAppSources|WindowsAppPicker|WindowsAppFront|VPilotPipe|VPilotPluginFolder|WindowsHomeNetwork|WindowsFirewallCheck|WindowsElevatedClose)\b", "Services.cs");
 
     /// <summary>The look for the sim is the other place.</summary>
     [Fact]
@@ -643,11 +643,11 @@ public sealed class WiringTests : IDisposable
         Only(@"(status|data|api)\.vatsim\.net", "HttpVatsimSource.cs", "Manifest.cs");
         Only(@"my\.vatsim\.net", "FilingAddress.cs", "Manifest.cs");
         // Flightradar24's official API in one file; no other host of theirs, no scraping. The free source in one file.
-        Only(@"fr24api\.flightradar24\.com", "HttpFr24Source.cs", "Manifest.cs");
+        Only(@"fr24api\.flightradar24\.com", "Fr24Plugin.cs");
         Only(@"(?i)(?<!fr24api\.)flightradar24\.com|data-live\.flightradar24|(?<![\w.])fr24\.com");
-        Only(@"(//|api\.)[\w.]*adsb\.lol", "HttpAdsbLolSource.cs", "Manifest.cs");
-        // That is its name too: a plugin's manifest says it to the pilot.
-        Only(@"adsb\.lol", "HttpAdsbLolSource.cs", "Manifest.cs");
+        Only(@"(//|api\.)[\w.]*adsb\.lol", "AdsbLolPlugin.cs");
+        // That is its name too: the two manifests say it to the pilot.
+        Only(@"adsb\.lol", "AdsbLolPlugin.cs", "Fr24Plugin.cs");
         // The pilot's apps: each new call in its one file.
         Only(@"vatsim-radar\.com", "VatsimRadar.cs");
         // No picture of a program or a page is read any more.

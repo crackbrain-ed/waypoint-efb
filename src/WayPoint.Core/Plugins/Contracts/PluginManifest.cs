@@ -68,6 +68,9 @@ public sealed record PluginManifest(string Id, string Name, PluginKind Kind, str
     /// <summary>The paths of wayPoint's own server that are for this plugin.</summary>
     public ImmutableList<PluginRoute> Routes { get; init; } = [];
 
+    /// <summary>For a source of real flights, which can't be without it: how long its answers are kept.</summary>
+    public AnswersKept? Keeps { get; init; }
+
     /// <summary>For <see cref="Capability.LoopbackGet"/>; null reads nothing there.</summary>
     public LoopbackAccess? Loopback { get; init; }
 

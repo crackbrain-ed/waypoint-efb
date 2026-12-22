@@ -138,7 +138,7 @@ public sealed class RealAnswersTests : IDisposable
     [Fact]
     public void Risk2_the_outcome_the_comparison_and_every_other_field_and_row_are_the_same_afterwards()
     {
-        using var store = FlightStore.Open(_folder.Db);
+        using var store = FlightStore.Open(_folder.Db, rules: RealSources.Rules);
         Add(store, "a", Now.AddDays(-31));
         Add(store, "young", Now.AddDays(-2));
         Add(store, "adsb", Now.AddDays(-300));

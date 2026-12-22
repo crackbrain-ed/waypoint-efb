@@ -50,7 +50,7 @@ public sealed class PluginOutside
             return File.Exists(file) ? Answer.Of(await File.ReadAllTextAsync(file, ct)) : No("status 404");
         }
         using var limit = CancellationTokenSource.CreateLinkedTokenSource(ct);
-        limit.CancelAfter(Limit);
+        limit.CancelAfter(site.Limit.LongestWait ?? Limit);
         try
         {
             using var request = new HttpRequestMessage(HttpMethod.Get, to);

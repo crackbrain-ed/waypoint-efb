@@ -118,7 +118,7 @@ internal sealed class PinnedRun : IAsyncDisposable
         });
 
         var realStore = new WorkerRealStore(_worker, Clock);
-        var realCalls = new RealWorldCalls(services.Fr24, new HttpAdsbLolSource(http, version, Clock, Note), keys, realStore,
+        var realCalls = new RealWorldCalls(services.KeyedFlights, RealSources.Free(new RealHttp(http, version, Clock, Note), Note), keys, realStore,
             () => setup.Settings.Fr24Ceiling, Clock, Note);
         _real = new(realCalls, new TwinFinder(realCalls, realStore, Clock), realStore, _worker, setup, keys, Clock, Note);
         (setup.RealWorld, _worker.RealWorld) = (_real.View, _real);

@@ -1,5 +1,5 @@
-using System.Text.Json;
 using WayPoint.Core.Plans;
+using WayPoint.Core.Plugins.Contracts;
 using WayPoint.Core.RealWorld;
 using WayPoint.Core.Recording;
 
@@ -29,7 +29,7 @@ public sealed partial class FlightSession
         try
         {
             var record = _recorder.Store.LoadTwin(id);
-            var row = record is null ? null : _recorder.Store.LoadReal(id, record.Source == "fr24" ? "light" : "adsblol-route");
+            var row = record is null ? null : AnswerOf(id, record.Source, RealRows.Flight, RealRows.Route);
             _twin = record is null ? null : new(id, record, OffOf(row), row?.Attribution);
             _twinRetryAt = record is { Outcome: "cantTell" } && Passes(record.Why) ? DateTimeOffset.MinValue : null;
             _twinLoadedFor = id;
@@ -37,12 +37,11 @@ public sealed partial class FlightSession
         catch (StoreException) { }
     }
 
-    private static DateTimeOffset? OffOf(RealRow? row)
-    {
-        if (row is not { Kind: "light" }) return null;
-        try { return JsonSerializer.Deserialize<RealFlightSummary>(row.Body)?.TakeOff; }
-        catch (JsonException) { return null; }
-    }
+    /// <summary>A row this source answered: of the kind the one with a key has, or of the free one's.</summary>
+    private RealRow? AnswerOf(string id, string source, string keyed, string free) =>
+        RealRows.Of(_recorder.Store, id, source, RealRows.Free(source, free)) ?? RealRows.Of(_recorder.Store, id, source, keyed);
+
+    private static DateTimeOffset? OffOf(RealRow? row) => row is { Kind: RealRows.Flight } ? RealRows.Read<RealFlightSummary>(row)?.TakeOff : null;
 
     /// <summary>
     /// A lookup, once the booking is made (tonight's plan picked) and none was made for this route and day, here or in an
@@ -92,13 +91,13 @@ public sealed partial class FlightSession
             ? now + TwinRetryAfter : null;
     }
 
-    /// <summary>The flight's id once, when it is on stand with a Flightradar24 twin whose full summary may be due.</summary>
+    /// <summary>The flight's id once, when it is on stand with a found twin whose full summary may be due.</summary>
     public string? TakeWantedFull()
     {
         if (_flight is not { Status: FlightStatus.Completed } flight || _fullNudged == flight.Id) return null;
         EnsureTwin(flight.Id);
         if (_twinLoadedFor != flight.Id) return null;
-        if (_twin is not { Record: { Source: "fr24", Outcome: "found", FullFetched: false } } || _twin.FlightId != flight.Id) return null;
+        if (_twin is not { Record: { Outcome: "found", FullFetched: false } } || _twin.FlightId != flight.Id) return null;
         _fullNudged = flight.Id;
         return flight.Id;
     }
@@ -120,7 +119,7 @@ public sealed partial class FlightSession
     /// <summary>Answers were cleared in the store: the one held here is read again.</summary>
     public void RealCleared()
     {
-        if (_twin is { Record: { Source: "fr24", Outcome: "found" } }) _twinLoadedFor = null;
+        if (_twin is { Record: { Outcome: "found" } }) _twinLoadedFor = null;
     }
 
     /// <summary>The flight file built anew once. Null: not now, a flight is under way. False: it could not be, and is as it was.</summary>
@@ -136,7 +135,7 @@ public sealed partial class FlightSession
         EnsureTwin(flightId);
         if (_twin is not { } t || t.FlightId != flightId) return null;
         var r = t.Record;
-        return new(r.Source, r.Outcome, r.Why, r.Number, r.Type, r.Day, r.PlannedDay, t.OffAt, r.Source == "adsblol" && r.Day is not null, t.Attribution);
+        return new(r.Source, r.Outcome, r.Why, r.Number, r.Type, r.Day, r.PlannedDay, t.OffAt, r.Outcome == "route" && r.Day is not null, t.Attribution);
     }
 
     /// <summary>The flown facts a comparison is made against, from the stored rows.</summary>
@@ -162,26 +161,20 @@ public sealed partial class FlightSession
     {
         var store = _recorder.Store;
         if (store.LoadTwin(id) is not { } twin || (twin.Outcome == "none" && twin.Comparison is null) || twin.Outcome == "cantTell") return null;
-        var fr24 = twin.Source == "fr24";
-        var attribution = fr24 ? null : store.LoadReal(id, "adsblol-route")?.Attribution;
-        RealFlightSummary? full = Read<RealFlightSummary>(store.LoadReal(id, "full"));
-        RealTrackPoint[]? track = Read<RealTrackPoint[]>(store.LoadReal(id, fr24 ? "track" : "adsblol-trace"));
+        // Found is by the source with a key; a route, by the free one.
+        var found = twin.Outcome == "found";
+        var attribution = AnswerOf(id, twin.Source, RealRows.Flight, RealRows.Route)?.Attribution;
+        RealFlightSummary? full = RealRows.Read<RealFlightSummary>(store.LoadReal(id, RealRows.Summary));
+        RealTrackPoint[]? track = RealRows.Read<RealTrackPoint[]>(AnswerOf(id, twin.Source, RealRows.Track, RealRows.Trace));
         RealSummaryView? summary = full is null ? null : new(full.TakeOff, full.Landed, full.RunwayTakeOff, full.RunwayLanded,
             full.DistanceKm is { } km ? km / 1.852 : null,
             full.FlightTimeSeconds is { } s ? s / 60 : full is { TakeOff: { } a, Landed: { } b } ? (b - a).TotalMinutes : null);
         var offer = twin.Comparison is not null ? new CompareOffer("done", 0)
-            : fr24 ? new CompareOffer(twin.Outcome == "found" && store.LoadReal(id, "light") is not null ? "available" : "noTrack", 40)
-            : new CompareOffer(store.LoadReal(id, "adsblol-live") is not null ? "available" : "cantTell", 0);
+            : found ? new CompareOffer(store.LoadReal(id, RealRows.Flight) is not null ? "available" : "noTrack", 40)
+            : new CompareOffer(store.LoadReal(id, RealRows.Free(twin.Source, RealRows.Live)) is not null ? "available" : "cantTell", 0);
         var profile = track is { Length: > 1 }
             ? new RealProfileView(DistanceProfile.Flown(rows), plan is null ? [] : DistanceProfile.Plan(plan), DistanceProfile.Real(track))
             : null;
         return new(twin.Source, twin.Outcome, twin.Number, twin.Type, twin.Day, summary, offer, twin.Comparison?.Lines ?? [], profile, attribution);
-    }
-
-    private static T? Read<T>(RealRow? row) where T : class
-    {
-        if (row is null) return null;
-        try { return JsonSerializer.Deserialize<T>(row.Body); }
-        catch (JsonException) { return null; }
     }
 }

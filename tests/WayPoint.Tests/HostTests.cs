@@ -93,7 +93,7 @@ internal sealed class Host : IAsyncDisposable
         _worker.ScreenSeen = () => (hub.Watched && Lock.AnyUnlocked) || hub.DeviceWatched;
         var realStore = new WorkerRealStore(_worker, TimeProvider.System);
         Keys = new MemoryKeys(null);
-        var calls = new RealWorldCalls(services.Fr24, services.AdsbLol, Keys, realStore, () => setup.Loaded ? setup.Settings.Fr24Ceiling : null, TimeProvider.System, Note);
+        var calls = new RealWorldCalls(services.KeyedFlights, services.FreeFlights, Keys, realStore, () => setup.Loaded ? setup.Settings.Fr24Ceiling : null, TimeProvider.System, Note);
         RealWorld = new RealWorldService(calls, new TwinFinder(calls, realStore, TimeProvider.System), realStore, _worker, setup, Keys, TimeProvider.System, Note);
         _worker.RealWorld = RealWorld;
         setup.RealWorld = RealWorld.View;

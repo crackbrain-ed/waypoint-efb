@@ -1,3 +1,4 @@
+using WayPoint.Core.Plugins;
 using System.Text.Json.Nodes;
 using WayPoint.Core.RealWorld;
 using WayPoint.Core.Setup;
@@ -29,7 +30,7 @@ public sealed class PinnedSetupTests
 
     private static async Task Check(string name, SetupSettings? settings, Func<PinnedRun, Task> before)
     {
-        await using var run = await PinnedRun.Start(settings, new MemoryKeys(name == "setup-on" ? Fr24Key.Parse(Key) : null));
+        await using var run = await PinnedRun.Start(settings, new MemoryKeys(name == "setup-on" ? SecretKey.Parse(Key) : null));
         await before(run);
         PinnedFile.Check(name, Masked(await run.Get("/api/setup")));
     }

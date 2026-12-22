@@ -552,7 +552,7 @@ public sealed class StoreBackupTests : IDisposable
             store.SaveTwin("b", new(At(0), "adsblol", "route", null, "WPT101", "XTWN", null, "XEXA-XEXB", false, true, false, 0, null));
         }
         var main = File.ReadAllBytes(_folder.Db);
-        Assert.Equal(BackupResult.Made, Backup().Make(Go));
+        Assert.Equal(BackupResult.Made, new StoreBackup(_folder.Db, _clock, _ => _free, _log.Add, rules: RealSources.Rules).Make(Go));
         Assert.Equal(main, File.ReadAllBytes(_folder.Db));
         var bytes = System.Text.Encoding.Latin1.GetString(File.ReadAllBytes(Path.Combine(Backups, First)));
         Assert.All(new[] { old, raw, number }, trace => Assert.DoesNotContain(trace, bytes));

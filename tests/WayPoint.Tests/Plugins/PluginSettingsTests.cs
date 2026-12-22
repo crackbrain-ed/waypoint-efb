@@ -125,14 +125,14 @@ public sealed class PluginSettingsTests
         foreach (var (saved, today) in new (string, Func<string, bool>)[]
         {
             (SavedSettings.SimBrief, t => SimBriefIdentity.Parse(t) is not null), (SavedSettings.Vatsim, t => VatsimId.Parse(t) is not null),
-            (SavedSettings.Airline, t => AirlineSite.Parse(t) is not null), (SavedSettings.Fr24Key, t => Fr24Key.Parse(t) is not null),
+            (SavedSettings.Airline, t => AirlineSite.Parse(t) is not null), (SavedSettings.RealFlightKey, t => SecretKey.Parse(t) is not null),
         })
         {
             var (manifest, setting) = registry.Declared(saved)!.Value;
             foreach (var t in texts) Assert.True(today(t) == SettingCheck.Fits(manifest, setting, t), $"{saved}: {JsonSerializer.Serialize(t)}");
             Assert.Contains(texts, t => today(t));
         }
-        var ceiling = registry.Declared(SavedSettings.Fr24Ceiling)!.Value.Setting;
+        var ceiling = registry.Declared(SavedSettings.CreditCeiling)!.Value.Setting;
         Assert.Equal((0, SetupSettings.MaxFr24Ceiling), (ceiling.Min, ceiling.Max));
     }
 
@@ -247,11 +247,11 @@ public sealed class PluginSettingsTests
         Assert.Equal(SavedSettings.Names.Order(), all.SelectMany(m => m.Settings).Select(s => s.Saved).OfType<string>().Order());
         Assert.All(all.SelectMany(m => m.Settings).Select(s => s.Link).OfType<string>().Where(l => l != "flows"),
             l => Assert.NotNull(registry.Find(l["plugins/".Length..])));
-        // Data only, until their code comes: nothing claimed, no other contract filled, and asked for only what the two read of the sim (K3.4) what finds each program and its logs (K6.1, K6.2), the sites each asks or opens (K7.1), who judges their own sign-in page (K8.1), and what Active Sky is read, watched, started and closed with (K12.3). GSX and Any2GSX are closed only.
+        // Data only, until their code comes: nothing claimed, no other contract filled, and asked for only what the two read of the sim (K3.4) what finds each program and its logs (K6.1, K6.2), the sites each asks or opens (K7.1), who judges their own sign-in page (K8.1), and what Active Sky is read, watched, started and closed with (K12.3). GSX and Any2GSX are closed only. Flightradar24 has a secret (K13.3).
         Assert.All(all, m => Assert.True(m.Claims.IsEmpty));
-        Assert.Equal(["activeSky: files.read", "activeSky: install.read", "activeSky: process.watch", "activeSky: program.close", "activeSky: program.start", "adsblol: outside.http", "any2gsx: install.read", "any2gsx: loopback.get", "any2gsx: program.close", "any2gsx: sim.read", "forecast: outside.http", "fr24: outside.http", "gsx: install.read", "gsx: program.close", "gsx: sim.read", "pegasus: files.read",
+        Assert.Equal(["activeSky: files.read", "activeSky: install.read", "activeSky: process.watch", "activeSky: program.close", "activeSky: program.start", "adsblol: outside.http", "any2gsx: install.read", "any2gsx: loopback.get", "any2gsx: program.close", "any2gsx: sim.read", "forecast: outside.http", "fr24: outside.http", "fr24: secret", "gsx: install.read", "gsx: program.close", "gsx: sim.read", "pegasus: files.read",
             "pegasus: install.read", "simbrief: outside.http", "simbrief: page.window", "vamsys: page.window", "vatsim: outside.http", "vatsim: page.window", "vpilot: install.read"], all.SelectMany(m => m.Capabilities.Select(c => $"{m.Id}: {c}")).Order());
-        Assert.Equal(["vamsys", "simbrief", "vatsim", "forecast", "charts", "gsx", "any2gsx", "activeSky"], registry.Filling<IContract>().Select(p => p.Plugin.Id));
+        Assert.Equal(["vamsys", "simbrief", "vatsim", "fr24", "adsblol", "forecast", "charts", "gsx", "any2gsx", "activeSky"], registry.Filling<IContract>().Select(p => p.Plugin.Id));
     }
 
     /// <summary>The labels and the help lines are the page's own sentences. The page draws them from the catalogue, so their home is the content guide.</summary>

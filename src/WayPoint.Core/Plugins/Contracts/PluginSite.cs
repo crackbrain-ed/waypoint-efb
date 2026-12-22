@@ -37,6 +37,9 @@ public sealed record PluginSite(string Key, string Name, TimeSpan Gap, int PerHo
     /// <summary>For <see cref="SiteUse.Calls"/>: the longest answer that is taken, in bytes. Null: the shared limit, which it can't be above.</summary>
     public int? LongestAnswer { get; init; }
 
+    /// <summary>For <see cref="SiteUse.Calls"/>: the longest an answer is waited for. Null: the shared limit, which it can't be above.</summary>
+    public TimeSpan? LongestWait { get; init; }
+
     /// <summary>It is read again by itself; the others wait for a flight or a press.</summary>
     public bool ReadsAgain { get; init; }
 }

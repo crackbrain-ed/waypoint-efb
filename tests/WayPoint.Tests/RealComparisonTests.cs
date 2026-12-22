@@ -1,3 +1,4 @@
+using WayPoint.Core.Plugins.Contracts;
 using System.Text.Json;
 using WayPoint.Core.Plans;
 using WayPoint.Core.Recording;

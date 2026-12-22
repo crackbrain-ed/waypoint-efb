@@ -78,7 +78,7 @@ public sealed class OutsideSiteTests : IDisposable
         // The names the core still asks by.
         Assert.Equal((OutsideSite.SimBrief, OutsideSite.VatsimEvents, OutsideSite.VamsysBooking, OutsideSite.VamsysJumpseat),
             (SimBriefAddress.Site, FilingAddress.EventsSite, BookingAddress.PressSite, BookingAddress.JumpseatSite));
-        Assert.Equal((RealWorldBudget.AdsbLolPerDay, VatsimPace.Round), (OutsideLimits.Of(OutsideSite.AdsbLol).PerDay, OutsideLimits.Of(OutsideSite.VatsimFeed).Gap));
+        Assert.Equal((RealWorldBudget.FreePerDay, VatsimPace.Round), (OutsideLimits.Of(OutsideSite.AdsbLol).PerDay, OutsideLimits.Of(OutsideSite.VatsimFeed).Gap));
         Assert.Equal(OutsideSite.RealWeather, OutsideLimits.Of(new Uri("https://aviationweather.gov/")));
         Assert.Equal(OutsideSite.VatsimEvents, OutsideLimits.Of(new Uri($"https://{FilingAddress.Host}/")));
         // A page is counted apart from the calls to the same host, and one with any other name is the airline's.
@@ -258,7 +258,7 @@ public sealed class OutsideSiteTests : IDisposable
         Assert.Null(await Said("one", most, tells: false));
         // The others keep the shared limit.
         Assert.Null(await Said("two", 50 * most, tells: true));
-        Assert.Equal(["forecast: 4194304"], OutsideLimits.Sites.All.Where(s => s.Limit.LongestAnswer is not null).Select(s => $"{s.Plugin}: {s.Limit.LongestAnswer}"));
+        Assert.Equal(["fr24: 8388608", "adsblol: 8388608", "forecast: 4194304"], OutsideLimits.Sites.All.Where(s => s.Limit.LongestAnswer is not null).Select(s => $"{s.Plugin}: {s.Limit.LongestAnswer}"));
     }
 
     [Theory]
@@ -411,6 +411,7 @@ public sealed class OutsideSiteTests : IDisposable
             .. new[] { "", "https://feed.example", "Feed.example", "feed.example.", "feed.example:443", "user@feed.example", "feed.example/a", "*.example", "127.0.0.1", "[::1]", "localhost", "feed.example\n" }.Select(h => good with { Hosts = [h] }),
             good with { PathPart = "" }, good with { PathPart = "a/b" }, good with { Use = SiteUse.Pages, PathPart = "atis" }, good with { Use = SiteUse.Presses },
             good with { LongestAnswer = 0 }, good with { LongestAnswer = -1 }, good with { LongestAnswer = PluginOutside.MostBytes + 1 }, good with { Use = SiteUse.Pages, LongestAnswer = 1000 },
+            good with { LongestWait = TimeSpan.Zero }, good with { LongestWait = PluginOutside.Limit + TimeSpan.FromSeconds(1) }, good with { Use = SiteUse.Pages, LongestWait = TimeSpan.FromSeconds(1) },
             // The pilot's address, where the pilot is asked for none.
             good with { Use = SiteUse.PilotsPages, Hosts = [] },
         ];
