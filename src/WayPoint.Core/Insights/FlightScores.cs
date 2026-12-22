@@ -3,7 +3,7 @@ using WayPoint.Core.Setup;
 namespace WayPoint.Core.Insights;
 
 /// <param name="EarlierOnType">Completed flights on the type before this one.</param>
-public sealed record ScoreContext(int EarlierOnType, string? Scenario, bool HasPlan);
+public sealed record ScoreContext(int EarlierOnType, string? Scenario, bool HasPlan, bool PlanUnread = false);
 
 /// <param name="State">scored, partsOnly or none.</param>
 /// <param name="Counted">Parts that could be measured, of <paramref name="Of"/>.</param>
@@ -152,7 +152,7 @@ public static class FlightScores
         // Online, the times are ATC's as much as the pilot's; without an airline offline, the pilot picks them.
         if (context.Scenario is { } online && Tools.Online(online)) return LeftOut("onTime", draft.OnTimeWeight, Reasons.Online);
         if (context.Scenario != Tools.VamsysOffline) return LeftOut("onTime", draft.OnTimeWeight, Reasons.NoSchedule);
-        if (!context.HasPlan) return LeftOut("onTime", draft.OnTimeWeight, Reasons.NoPlan);
+        if (!context.HasPlan) return LeftOut("onTime", draft.OnTimeWeight, context.PlanUnread ? Reasons.PlanUnread : Reasons.NoPlan);
         var halves = new (string Id, string Key)[] { ("offBlocks", "flight.offBlocksLate"), ("onBlocks", "flight.onBlocksLate") };
         var told = halves.Where(h => values[h.Key] is not null).ToList();
         return told.Count == 0 ? LeftOut("onTime", draft.OnTimeWeight, values.Why(halves[0].Key))

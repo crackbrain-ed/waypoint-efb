@@ -22,8 +22,9 @@ public sealed partial class FlightSession
             if (flight.Status != FlightStatus.Completed) return (CommandResult.NotCompleted, null);
             var rows = store.LoadTrack(id);
             var record = store.LoadPlan(id);
-            var plan = PlanOf(record);
-            var metrics = MetricsOf(flight, rows, plan);
+            var kept = PlanOf(id, record);
+            var plan = kept.Plan;
+            var metrics = MetricsOf(flight, rows, kept);
             var draft = ScoreDraft.Current;
             var muted = FocusGoals.Muted(store.LoadCoaching(), now);
 
@@ -33,9 +34,9 @@ public sealed partial class FlightSession
             var history = onType.Take(draft.LookBackFlights - 1).Select(e => History(e.Id, draft)).ToList();
 
             var gates = FlightScores.Gates(metrics, draft);
-            var (landing, flown) = FlightScores.From(metrics, new(onType.Count, flight.Start?.Scenario, plan is not null), draft);
+            var (landing, flown) = FlightScores.From(metrics, new(onType.Count, flight.Start?.Scenario, plan is not null, kept.Unread), draft);
             var debrief = FlightDebrief.From(flight, rows);
-            var times = DebriefPlanOf(record);
+            var times = DebriefPlanOf(plan);
             var figures = debrief.Figures;
             var words = FlightWords.From(metrics, gates, (figures.OffBlocksAt - times?.Times.OffBlocks)?.TotalMinutes,
                 (figures.OnBlocksAt - figures.OffBlocksAt)?.TotalMinutes,
@@ -71,7 +72,7 @@ public sealed partial class FlightSession
         try
         {
             var rows = _recorder.Store.LoadTrack(flight.Id);
-            MetricsOf(flight, rows, PlanOf(_recorder.Store.LoadPlan(flight.Id)));
+            MetricsOf(flight, rows, PlanOf(flight.Id, _recorder.Store.LoadPlan(flight.Id)));
             if (!_recorder.Failed) _recorder.Store.SaveApproach(flight.Id, ApproachRecordOf(flight, rows));
         }
         catch (Exception e)
@@ -81,17 +82,16 @@ public sealed partial class FlightSession
     }
 
     /// <summary>The stored metrics if they are of this method, else worked out again and stored.</summary>
-    private IReadOnlyList<Metric> MetricsOf(StoredFlight flight, IReadOnlyList<TrackRow>? rows = null, PlanSummary? plan = null)
+    private IReadOnlyList<Metric> MetricsOf(StoredFlight flight, IReadOnlyList<TrackRow>? rows = null, KeptPlan? kept = null)
     {
         var store = _recorder.Store;
         var held = store.LoadMetrics(flight.Id);
         if (held.Count > 0 && held.All(m => m.Method == FlightMetrics.Method)) return held;
-        if (rows is null)
-        {
-            rows = store.LoadTrack(flight.Id);
-            plan = PlanOf(store.LoadPlan(flight.Id));
-        }
-        var metrics = FlightMetrics.From(flight, rows, store.LoadEvents(flight.Id), plan);
+        rows ??= store.LoadTrack(flight.Id);
+        var plan = kept ?? PlanOf(flight.Id, store.LoadPlan(flight.Id));
+        var metrics = FlightMetrics.From(flight, rows, store.LoadEvents(flight.Id), plan.Plan, plan.Unread);
+        // Not the flight's numbers yet: they are worked out at the look that finds the plan read.
+        if (plan.Unread) return metrics;
         // While saving fails the file may not hold the whole flight yet: nothing worked out from it is kept.
         if (_recorder.Failed) return metrics;
         try { store.SaveMetrics(flight.Id, metrics); }
@@ -117,8 +117,17 @@ public sealed partial class FlightSession
         }
     }
 
-    private static PlanSummary? PlanOf(PlanRecord? record) =>
-        record is not null && PlanDocument.Parse(record.RawJson) is PlanParse.Ok ok ? ok.Plan : null;
+    /// <summary>
+    /// The plan kept with a flight. The one held was read already, so its planner isn't asked. Nothing here waits once the sim's
+    /// samples come in.
+    /// </summary>
+    private KeptPlan PlanOf(string flight, PlanRecord? record)
+    {
+        if (record is null) return KeptPlan.None;
+        if (_plan is not { Picked: { } picked, Record: { } own } held || held.FlightId != flight || own.RawJson != record.RawJson) return _keptPlans.Look(flight, record.RawJson);
+        _keptPlans.Keep(flight, record.RawJson, picked);
+        return KeptPlan.Of(picked);
+    }
 
     private FirstFlightView FirstOf(StoredFlight flight, IReadOnlyList<TrackRow> rows, PlanSummary? plan)
     {

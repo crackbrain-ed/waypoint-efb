@@ -1,3 +1,4 @@
+using WayPoint.Tests.Plugins;
 using System.Text.Json;
 using WayPoint.Core.Pegasus;
 using WayPoint.Core.Plans;
@@ -69,7 +70,7 @@ public sealed class NoDeadEndsTests
         using var folder = new TempFolder();
         using var inner = FlightStore.Open(folder.Db);
         var store = new FailsOnce(inner);
-        var session = new FlightSession(new FlightRecorder(store), new(), new());
+        var session = new FlightSession(new FlightRecorder(store), new(), new(), plugins: SimBriefPlugged.Quiet);
         session.Handle(new SimConnected(At(0), "MSFS 2024"));
         session.Handle(new SimFlightLoaded(At(0), false, true));
         session.Handle(new SimRunning(At(0), true));

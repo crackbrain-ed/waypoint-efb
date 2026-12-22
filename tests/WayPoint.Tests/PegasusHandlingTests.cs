@@ -1,3 +1,4 @@
+using WayPoint.Tests.Plugins;
 using WayPoint.Core.Pegasus;
 using WayPoint.Core.Plugins.Contracts;
 using WayPoint.Core.Tracking;
@@ -1588,7 +1589,7 @@ public sealed class PegasusHandlingFactsTests : IDisposable
     public PegasusHandlingFactsTests()
     {
         _store = QuickStore.Open(_folder.Db);
-        _session = new(new FlightRecorder(_store), new StageRules(), new SessionRules(), SimSourceKind.Real, () => _setup);
+        _session = new(new FlightRecorder(_store), new StageRules(), new SessionRules(), SimSourceKind.Real, () => _setup, plugins: SimBriefPlugged.Quiet);
     }
 
     public void Dispose()

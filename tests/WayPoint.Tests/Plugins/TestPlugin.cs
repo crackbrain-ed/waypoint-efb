@@ -38,6 +38,7 @@ public class Whatever : DispatchProxy
         // Read once at the start: as a network it is flown with itself. Asked again, it does as with the others.
         "get_Facts" when method.ReturnType == typeof(NetworkClientFacts) && _paired.TryAdd(method.ReturnType, true) => new NetworkClientFacts(_manifest.Id),
         "get_Facts" when method.ReturnType == typeof(FlyingNetworkFacts) && _paired.TryAdd(method.ReturnType, true) => new FlyingNetworkFacts { Clients = [_manifest.Id] },
+        "get_Facts" when method.ReturnType == typeof(PlanSourceFacts) && _paired.TryAdd(method.ReturnType, true) => new PlanSourceFacts(),
         _ => _do(method),
     };
 }

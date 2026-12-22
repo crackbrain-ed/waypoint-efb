@@ -29,6 +29,7 @@ export const REASON_WORDS: Record<Reason, string> = {
   goAroundTime: "The go-around's time can't be told.",
   fuelUnproven: "wayPoint can't read fuel yet.",
   unreadable: "wayPoint can't read the recorded track.",
+  planUnread: "wayPoint can't read this flight's plan now.",
 };
 
 export const PART_NAMES: Record<PartId, string> = {

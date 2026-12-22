@@ -42,6 +42,8 @@ public sealed record LogbookFlight
     public DateTimeOffset? OnBlocks { get; init; }
     public double? PlannedBlockMinutes { get; init; }
     public bool HasPlan { get; init; }
+    /// <summary>It has a plan that can't be read now: what is here is without it, and is not kept.</summary>
+    public bool PlanUnread { get; init; }
     public IReadOnlyList<Metric> Metrics { get; init; } = [];
     public IReadOnlyList<GateView> Gates { get; init; } = [];
     public EveningFacts Evening { get; init; } = EveningFacts.None;
@@ -134,7 +136,7 @@ public sealed record BookRow(LogbookFlight Flight)
             var onType = 0;
             for (var k = 0; k < i; k++)
                 if (AircraftOf.SameType(completed[k], flight.Type, flight.Title)) onType++;
-            var (landing, score) = FlightScores.From(flight.Metrics, new(onType, flight.Scenario, flight.HasPlan), draft);
+            var (landing, score) = FlightScores.From(flight.Metrics, new(onType, flight.Scenario, flight.HasPlan, flight.PlanUnread), draft);
             var (to, why) = flight.Arrival(airports);
             rows.Add(new(flight)
             {

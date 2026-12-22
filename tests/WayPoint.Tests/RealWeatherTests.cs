@@ -1,3 +1,4 @@
+using WayPoint.Tests.Plugins;
 using System.Net;
 using System.Text.Json;
 using WayPoint.Core.Outside;
@@ -73,7 +74,7 @@ public sealed class RealWeatherTests
         Assert.Equal([true, true, false, false], new[] { 179d, -179, 0, 170 }.Select(lon => WarningDocument.Holds(area, 0, lon)));
     }
 
-    private static PlanSummary Plan => ((PlanParse.Ok)PlanDocument.Parse(Plans.Read("matching.json", "x").Raw)).Plan;
+    private static PlanSummary Plan => SimBriefPlugged.Plan(Plans.Read("matching.json", "x").Raw);
     private static RealWeatherRead Read(Func<RealWeatherRead, RealWeatherRead>? change = null)
     {
         var read = new RealWeatherRead(StandIns.Forecasts(Fixture("taf.json"), "XEXB", Now), StandIns.Warnings(Fixture("isigmet.json"), Now), true, Now);
@@ -229,7 +230,7 @@ public sealed class RealWeatherTests
     [InlineData("a.pdf\n", null)]
     [InlineData("a.exe", null)]
     [InlineData(null, null)]
-    public void The_plan_s_pdf_stays_in_SimBrief_s_folder(string? file, string? link) => Assert.Equal(link, OfpLink.Of(file));
+    public void The_plan_s_pdf_stays_in_SimBrief_s_folder(string? file, string? link) => Assert.Equal(link, WayPoint.Plugins.SimBrief.OfpLink.Of(file));
 
     private sealed class Server(Func<HttpRequestMessage, HttpResponseMessage> answer) : HttpMessageHandler
     {

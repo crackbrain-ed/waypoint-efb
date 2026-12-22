@@ -1,3 +1,4 @@
+using WayPoint.Tests.Plugins;
 using System.Text.Json.Nodes;
 using WayPoint.App;
 using WayPoint.Core.Network;
@@ -144,12 +145,12 @@ internal sealed class TableRig : IAsyncDisposable
         return id;
     }
 
-    private static SimBriefRead.Got Away(SimBriefRead.Got read)
+    private static PlanAnswer.Got Away(PlanAnswer.Got read)
     {
         var json = JsonNode.Parse(read.Raw)!;
         json["origin"]!["pos_lat"] = "-36.000000";
         var raw = json.ToJsonString();
-        return new(((PlanParse.Ok)PlanDocument.Parse(raw)).Plan, raw);
+        return new(SimBriefPlugged.Plan(raw), raw);
     }
 
     public Task<bool> Feed(NetworkPilot? pilot) => Do((s, now) =>

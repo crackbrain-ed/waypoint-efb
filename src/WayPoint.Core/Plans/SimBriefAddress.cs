@@ -1,22 +1,11 @@
 using System.Globalization;
 using WayPoint.Core.Session;
-using WayPoint.Core.Setup;
 
 namespace WayPoint.Core.Plans;
 
-/// <summary>The only addresses of SimBrief.</summary>
+/// <summary>The addresses of SimBrief's planning page. What is read of SimBrief, its plugin asks for.</summary>
 public static class SimBriefAddress
 {
-    /// <summary>The site its plugin declares for what is read.</summary>
-    public const string Site = "SimBrief";
-
-    /// <param name="staticId">Asks for the plan generated with this id; without it, for the latest plan.</param>
-    public static Uri Fetcher(SimBriefIdentity id, string version, string? staticId = null) => new(
-        "https://www.simbrief.com/api/xml.fetcher.php?"
-        + (id.Kind == SimBriefIdKind.UserId ? "userid=" : "username=") + Uri.EscapeDataString(id.Value)
-        + (staticId is null ? "" : "&static_id=" + Uri.EscapeDataString(staticId))
-        + "&json=v2&client=" + Uri.EscapeDataString($"wayPoint-{version}"));
-
     /// <summary>The planning page and where the plan is shown once it is made.</summary>
     public const string PlanningPath = "/options/custom";
     public const string BriefingPath = "/briefing";

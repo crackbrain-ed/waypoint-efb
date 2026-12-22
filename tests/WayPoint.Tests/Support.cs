@@ -577,11 +577,10 @@ internal static class Plans
         new(scenario, from, to) { Registration = "X-EXMP", AircraftType = "XTWN", Callsign = callsign, DepartureTime = "11:00" };
     public static string Text(string file, string staticId = "wp-test") => File.ReadAllText(Path.Combine(Folder, file)).Replace("{static_id}", staticId);
 
-    public static WayPoint.Core.Plans.SimBriefRead.Got Read(string file, string staticId = "wp-test")
+    public static WayPoint.Core.Plans.PlanAnswer.Got Read(string file, string staticId = "wp-test")
     {
         var raw = Text(file, staticId);
-        var parsed = (WayPoint.Core.Plans.PlanParse.Ok)WayPoint.Core.Plans.PlanDocument.Parse(raw);
-        return new(parsed.Plan, raw);
+        return new(Plugins.SimBriefPlugged.Plan(raw), raw);
     }
 
     /// <summary>Settings of today's shape with every switch off, so a test turns on what it is about.</summary>
@@ -594,7 +593,7 @@ internal static class Plans
     {
         Stored = true, StartTools = true,
         Tools = new Dictionary<string, bool> { ["msfs2024"] = true, ["gsx"] = true, ["any2gsx"] = true, ["activeSky"] = true },
-        SimBrief = WayPoint.Core.Setup.SimBriefIdentity.Parse("example-pilot"),
+        SimBrief = WayPoint.Core.Setup.PlannerId.Parse("example-pilot"),
         FileForMe = false, ConnectForMe = false,
     };
 }
@@ -662,12 +661,14 @@ internal sealed class FailsOnce(IFlightStore inner) : IFlightStore
     public void Dispose() { }
 }
 
-internal sealed class NoSimBrief : ISimBriefSource
+internal sealed class NoSimBrief : IPlanReads
 {
-    public Task<SimBriefRead> ReadByIdAsync(SimBriefIdentity id, string staticId, CancellationToken ct) => ReadLatestAsync(id, ct);
+    public string Planner => "SimBrief";
 
-    public Task<SimBriefRead> ReadLatestAsync(SimBriefIdentity id, CancellationToken ct) =>
-        Task.FromResult<SimBriefRead>(new SimBriefRead.NoAnswer("x"));
+    public Task<PlanAnswer> ReadByIdAsync(PlannerId id, string staticId, CancellationToken ct) => ReadLatestAsync(id, ct);
+
+    public Task<PlanAnswer> ReadLatestAsync(PlannerId id, CancellationToken ct) =>
+        Task.FromResult<PlanAnswer>(new PlanAnswer.NoAnswer("x"));
 }
 
 /// <summary>The invented pilot and filing of the online flights.</summary>

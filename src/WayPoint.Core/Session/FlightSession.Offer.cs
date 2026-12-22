@@ -8,16 +8,16 @@ namespace WayPoint.Core.Session;
 public sealed partial class FlightSession
 {
     private PlanOffer? _latestPlan;
-    private (int Count, string? From, IReadOnlyList<FlownRoute> Routes)? _flown;
+    private (int Version, string? From, IReadOnlyList<FlownRoute> Routes)? _flown;
 
-    private (int Count, IReadOnlyDictionary<string, IReadOnlyList<string>> Airlines)? _flownFor;
+    private (int Version, IReadOnlyDictionary<string, IReadOnlyList<string>> Airlines)? _flownFor;
 
     /// <summary>The airlines each registration was flown for, from the callsigns in the logbook as it is held.</summary>
     private IReadOnlyDictionary<string, IReadOnlyList<string>> FlownFor()
     {
-        if (_flownFor is { } held && held.Count == _book.Count) return held.Airlines;
+        if (_flownFor is { } held && held.Version == _bookVersion) return held.Airlines;
         var airlines = FlownRoutes.Airlines(_book.Values);
-        _flownFor = (_book.Count, airlines);
+        _flownFor = (_bookVersion, airlines);
         return airlines;
     }
 
@@ -33,9 +33,9 @@ public sealed partial class FlightSession
     /// <summary>From the logbook as it is held: worked out again only when it or the suggested From changed.</summary>
     private IReadOnlyList<FlownRoute> FlownOffer(string? from)
     {
-        if (_flown is { } held && held.Count == _book.Count && held.From == from) return held.Routes;
+        if (_flown is { } held && held.Version == _bookVersion && held.From == from) return held.Routes;
         var routes = FlownRoutes.From(_book.Values, from);
-        _flown = (_book.Count, from, routes);
+        _flown = (_bookVersion, from, routes);
         return routes;
     }
 }

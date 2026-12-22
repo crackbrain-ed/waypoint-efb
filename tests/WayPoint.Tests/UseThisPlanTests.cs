@@ -1,3 +1,4 @@
+using WayPoint.Tests.Plugins;
 using WayPoint.Core.Plans;
 using WayPoint.Core.Recording;
 using WayPoint.Core.Session;
@@ -27,9 +28,9 @@ public sealed class UseThisPlanTests : IDisposable
         _folder.Dispose();
     }
 
-    private FlightSession New() => new(new FlightRecorder(_store), new StageRules(), new SessionRules(), SimSourceKind.Real, () => Plans.Setup);
+    private FlightSession New() => new(new FlightRecorder(_store), new StageRules(), new SessionRules(), SimSourceKind.Real, () => Plans.Setup, plugins: SimBriefPlugged.Quiet);
 
-    private static readonly SimBriefRead.Got Made = Plans.Read("matching.json", "another-flight");
+    private static readonly PlanAnswer.Got Made = Plans.Read("matching.json", "another-flight");
 
     /// <summary>A Start some hours after the plan was made.</summary>
     private static DateTimeOffset Later => Made.Plan.MadeAt.AddHours(5);

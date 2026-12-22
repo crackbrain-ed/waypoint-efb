@@ -1,3 +1,4 @@
+using WayPoint.Tests.Plugins;
 using System.Text.Json;
 using WayPoint.Core.Aircraft;
 using WayPoint.Core.Airports;
@@ -562,7 +563,7 @@ public sealed class StartTests : IDisposable
     public void The_logbook_is_read_when_a_flight_finishes_not_at_every_snapshot_and_a_failure_is_tried_after_the_next()
     {
         var counting = new CountingStore(_rig.Store) { Fail = true };
-        var session = new FlightSession(new FlightRecorder(counting), new StageRules(), new SessionRules());
+        var session = new FlightSession(new FlightRecorder(counting), new StageRules(), new SessionRules(), plugins: SimBriefPlugged.Quiet);
         Landed();
         for (var i = 0; i < 5; i++) Assert.Null(session.Snapshot(At(i)).Offer!.From);
         Assert.Equal((1, 2), (counting.Airports, counting.Newest));
@@ -841,7 +842,7 @@ public sealed class StartTests : IDisposable
     public void A_store_that_never_opened_refuses_Start_and_has_no_list()
     {
         var store = new ReopeningStore(() => throw new StoreException("store-unavailable", "locked"));
-        var session = new FlightSession(new FlightRecorder(store), new StageRules(), new SessionRules());
+        var session = new FlightSession(new FlightRecorder(store), new StageRules(), new SessionRules(), plugins: SimBriefPlugged.Quiet);
 
         Assert.Equal(CommandResult.StoreUnavailable, session.Start(Typed(), At(0)));
 
@@ -856,7 +857,7 @@ public sealed class StartTests : IDisposable
         _rig.Store.Save(new(new StoredFlight { Id = "old", Source = "real", Status = FlightStatus.Completed, StartedAt = At(0) }, [], [], []));
         var locked = true;
         var store = new ReopeningStore(() => locked ? throw new StoreException("store-unavailable", "locked") : FlightStore.Open(_rig.DbPath));
-        var session = new FlightSession(new FlightRecorder(store), new StageRules(), new SessionRules());
+        var session = new FlightSession(new FlightRecorder(store), new StageRules(), new SessionRules(), plugins: SimBriefPlugged.Quiet);
         session.Tick(At(0));
         Assert.Null(session.Snapshot(At(0)).Recent);
 
@@ -871,7 +872,7 @@ public sealed class StartTests : IDisposable
     public void A_Start_that_can_not_be_saved_stays_open_and_is_retried()
     {
         var store = new SessionRestartTests.Breakable(_rig.Store) { SaveFails = true };
-        var session = new FlightSession(new FlightRecorder(store), new StageRules(), new SessionRules());
+        var session = new FlightSession(new FlightRecorder(store), new StageRules(), new SessionRules(), plugins: SimBriefPlugged.Quiet);
 
         Assert.Equal(CommandResult.Ok, session.Start(Typed(), At(0)));
         Assert.Equal(RecorderState.Failed, session.Snapshot(At(0)).Recorder.State);
@@ -886,7 +887,7 @@ public sealed class StartTests : IDisposable
     public void Start_is_refused_while_saving_fails()
     {
         var store = new SessionRestartTests.Breakable(_rig.Store);
-        var session = new FlightSession(new FlightRecorder(store), new StageRules(), new SessionRules());
+        var session = new FlightSession(new FlightRecorder(store), new StageRules(), new SessionRules(), plugins: SimBriefPlugged.Quiet);
         session.Handle(new SimConnected(At(0), "Example sim"));
         var t = 0;
         void Run(int seconds, Func<int, SimSample> sample)

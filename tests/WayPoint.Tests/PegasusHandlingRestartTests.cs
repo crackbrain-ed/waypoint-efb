@@ -1,3 +1,4 @@
+using WayPoint.Tests.Plugins;
 using WayPoint.Core.Pegasus;
 using WayPoint.Core.Plans;
 using WayPoint.Core.Recording;
@@ -42,7 +43,7 @@ public sealed class PegasusHandlingRestartTests : IDisposable
         _folder.Dispose();
     }
 
-    private FlightSession Open() => new(new FlightRecorder(_store), new StageRules(), new SessionRules(), SimSourceKind.Real, () => _setup)
+    private FlightSession Open() => new(new FlightRecorder(_store), new StageRules(), new SessionRules(), SimSourceKind.Real, () => _setup, plugins: SimBriefPlugged.Quiet)
     {
         PegasusNames = Proven,
     };
@@ -180,7 +181,7 @@ public sealed class PegasusHandlingRestartTests : IDisposable
     public void A_store_that_cannot_save_gives_no_press()
     {
         var breakable = new SessionRestartTests.Breakable(_store);
-        _session = new(new FlightRecorder(breakable), new StageRules(), new SessionRules(), SimSourceKind.Real, () => _setup)
+        _session = new(new FlightRecorder(breakable), new StageRules(), new SessionRules(), SimSourceKind.Real, () => _setup, plugins: SimBriefPlugged.Quiet)
         {
             PegasusNames = Proven,
         };

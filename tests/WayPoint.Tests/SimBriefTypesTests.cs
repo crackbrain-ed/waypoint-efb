@@ -1,10 +1,11 @@
+using WayPoint.Tests.Plugins;
 using WayPoint.Core.Aircraft;
 
 namespace WayPoint.Tests;
 
 public sealed class SimBriefTypesTests
 {
-    private readonly SimBriefTypes _types = new();
+    private readonly AircraftTypes _types = Plugins.SimBriefPlugged.Types;
 
     [Theory]
     [InlineData("XTW_2X", "A319", "A319")]

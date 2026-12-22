@@ -18,12 +18,12 @@ public sealed class SetupViewTests
         public bool Save(SetupSettings settings) { _held = settings; return true; }
     }
 
-    private sealed class Source : ISimBriefSource
+    private sealed class Source : IPlanReads
     {
-        public Task<SimBriefRead> ReadByIdAsync(SimBriefIdentity id, string staticId, CancellationToken ct) => throw new NotSupportedException();
+        public Task<PlanAnswer> ReadByIdAsync(PlannerId id, string staticId, CancellationToken ct) => throw new NotSupportedException();
 
-        public Task<SimBriefRead> ReadLatestAsync(SimBriefIdentity id, CancellationToken ct) =>
-            Task.FromResult<SimBriefRead>(Plans.Read("matching.json"));
+        public Task<PlanAnswer> ReadLatestAsync(PlannerId id, CancellationToken ct) =>
+            Task.FromResult<PlanAnswer>(Plans.Read("matching.json"));
     }
 
     /// <summary>An invented PC: one app on, one of the pilot's own, one the sim starts itself and one running.</summary>

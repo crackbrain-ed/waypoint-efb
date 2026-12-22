@@ -1,3 +1,4 @@
+using WayPoint.Tests.Plugins;
 using System.Text.Json.Nodes;
 using WayPoint.Core.Insights;
 using WayPoint.Core.Recording;
@@ -13,7 +14,7 @@ public sealed class LogbookBookTests : IDisposable
     private readonly TempFolder _folder = new();
     public void Dispose() => _folder.Dispose();
 
-    private static FlightSession Session(IFlightStore store) => new(new FlightRecorder(store), new StageRules(), new SessionRules());
+    private static FlightSession Session(IFlightStore store) => new(new FlightRecorder(store), new StageRules(), new SessionRules(), plugins: SimBriefPlugged.Quiet);
     private static void Save(IFlightStore store, string id, int daysEarlier, string source = "real",
         FlightStatus status = FlightStatus.Completed) => DebriefSessionTests.Store(store, id, daysEarlier, source, status);
 

@@ -47,7 +47,7 @@ public sealed class OnlyOnAPressTests
             return e;
         }
 
-        public int Requests => ((FixtureSimBriefSource)Host.SimBrief).Requests;
+        public int Requests => ((FixturePlans)Host.SimBrief).Requests;
 
         public async Task Dispatch(string scenario)
         {

@@ -44,7 +44,7 @@ public sealed partial class FlightSession
         public bool KeptRead;
         /// <summary>When keeping it last failed.</summary>
         public DateTimeOffset? NotKept;
-        public (BriefView? View, DateTimeOffset At)? Summary;
+        public (BriefView? View, DateTimeOffset At, bool PlanUnread)? Summary;
     }
 
     private BriefState? _brief;
@@ -158,14 +158,13 @@ public sealed partial class FlightSession
         return planned is null ? null : new(planned, false);
     }
 
-    /// <summary>Made from the same debrief as the debrief page and Insights, once; a failed read is tried again later.</summary>
+    /// <summary>Made from the same debrief as the debrief page and Insights, once; a failed read, and one without the plan that is there, is tried again later.</summary>
     private BriefView? SummaryOf(StoredFlight flight, DateTimeOffset now)
     {
         var state = BriefOf(flight);
-        if (state.Summary is { View: not null } made) return made.View;
-        if (state.Summary is { } tried && now - tried.At < TimeSpan.FromMinutes(1)) return null;
+        if (state.Summary is { } made && (made is { View: not null, PlanUnread: false } || _rowsUnread == made.PlanUnread && now - made.At < TimeSpan.FromMinutes(1))) return made.View;
         var view = Debrief(flight.Id, now).Debrief?.Summary;
-        state.Summary = (view, now);
+        state.Summary = (view, now, _rowsUnread);
         return view;
     }
 }

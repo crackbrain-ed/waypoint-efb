@@ -72,7 +72,7 @@ public sealed record StartOffer(
     /// can't be told after those with one.
     /// </summary>
     public static StartOffer Build(
-        Sim.AircraftText? loaded, InstalledAircraft installed, AircraftMemory memory, ISimBriefTypes types, DateTimeOffset now, LastFlown? lastFlown,
+        Sim.AircraftText? loaded, InstalledAircraft installed, AircraftMemory memory, AircraftTypes types, DateTimeOffset now, LastFlown? lastFlown,
         IReadOnlyDictionary<string, IReadOnlyList<string>>? flownFor = null)
     {
         var list = new List<OfferedAircraft>();
