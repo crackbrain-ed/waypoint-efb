@@ -18,7 +18,7 @@ public sealed class StoreBackupTests : IDisposable
     public void Dispose() => _folder.Dispose();
 
     private string Backups => Path.Combine(_folder.Path, "backups");
-    private StoreBackup Backup(Func<string, IFlightStore>? open = null) => new(_folder.Db, _clock, _ => _free, _log.Add, open);
+    private StoreBackup Backup(Func<string, IFlightStore>? open = null) => new(_folder.Db, _clock, _ => _free, _log.Add, open, rules: RealSources.Rules);
     private static bool Go() => false;
     private string[] Kept() => Directory.Exists(Backups) ? Directory.GetFiles(Backups).Select(f => Path.GetFileName(f)!).Order().ToArray() : [];
 
@@ -540,7 +540,7 @@ public sealed class StoreBackupTests : IDisposable
     {
         const string old = "TRACE-OF-AN-OLD-ANSWER", raw = "TRACE-OF-AN-ANSWER", number = "TRACE-NUMBER";
         var comparison = new WayPoint.Core.RealWorld.RealComparisonRecord([new("airTime", "4 min shorter")], At(9));
-        using (var store = FlightStore.Open(_folder.Db))
+        using (var store = FlightStore.Open(_folder.Db, rules: RealSources.Rules))
         {
             foreach (var id in new[] { "a", "b" }) Add(store, id);
             // One the flight file has dropped already, and one it still holds.
@@ -552,7 +552,7 @@ public sealed class StoreBackupTests : IDisposable
             store.SaveTwin("b", new(At(0), "adsblol", "route", null, "WPT101", "XTWN", null, "XEXA-XEXB", false, true, false, 0, null));
         }
         var main = File.ReadAllBytes(_folder.Db);
-        Assert.Equal(BackupResult.Made, new StoreBackup(_folder.Db, _clock, _ => _free, _log.Add, rules: RealSources.Rules).Make(Go));
+        Assert.Equal(BackupResult.Made, Backup().Make(Go));
         Assert.Equal(main, File.ReadAllBytes(_folder.Db));
         var bytes = System.Text.Encoding.Latin1.GetString(File.ReadAllBytes(Path.Combine(Backups, First)));
         Assert.All(new[] { old, raw, number }, trace => Assert.DoesNotContain(trace, bytes));
@@ -560,7 +560,7 @@ public sealed class StoreBackupTests : IDisposable
 
         File.WriteAllText(_folder.Db, "damaged beyond reading");
         Assert.Equal(RestoreResult.Restored, Backup().Restore(First, out _));
-        using var again = FlightStore.Open(_folder.Db);
+        using var again = FlightStore.Open(_folder.Db, rules: RealSources.Rules);
         Assert.Null(again.LoadReal("a", "light"));
         var twin = again.LoadTwin("a")!;
         Assert.Equal((null, null, null, "XEXA-XEXB", "4 min shorter"), (twin.Number, twin.Type, twin.Day, twin.Route, twin.Comparison!.Lines.Single().Words));
@@ -572,7 +572,7 @@ public sealed class StoreBackupTests : IDisposable
     public void Rows_the_flight_file_dropped_before_leave_no_trace_in_a_backup()
     {
         const string old = "TRACE-OF-AN-OLD-ANSWER";
-        using (var store = FlightStore.Open(_folder.Db))
+        using (var store = FlightStore.Open(_folder.Db, rules: RealSources.Rules))
         {
             Add(store, "a");
             store.SaveReal("a", "fr24", "track", string.Concat(Enumerable.Repeat(old, 2000)), null, At(0).AddDays(-40));
@@ -589,7 +589,7 @@ public sealed class StoreBackupTests : IDisposable
     [Fact]
     public void B5_a_flight_that_begins_while_the_copy_is_rebuilt_gives_it_up()
     {
-        using (var store = FlightStore.Open(_folder.Db))
+        using (var store = FlightStore.Open(_folder.Db, rules: RealSources.Rules))
         {
             Add(store, "a", 100_000);
             store.SaveCall("fr24", "light", 1, At(0));
@@ -605,7 +605,7 @@ public sealed class StoreBackupTests : IDisposable
     [Fact]
     public void B6_a_copy_that_is_rebuilt_needs_its_size_once_more_where_SQLite_builds_it()
     {
-        using (var store = FlightStore.Open(_folder.Db))
+        using (var store = FlightStore.Open(_folder.Db, rules: RealSources.Rules))
         {
             Add(store, "a");
             store.SaveCall("fr24", "light", 1, At(0));

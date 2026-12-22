@@ -18,6 +18,8 @@ public sealed partial class FlightSession
     private (string FlightId, string Route, DateOnly Day)? _twinAsking;
     /// <summary>A lookup that failed for a reason that may pass is asked again once this time has come.</summary>
     private DateTimeOffset? _twinRetryAt;
+    /// <summary>The source's plugin was not in use: not asked again before this. It is not saved, so the next start asks at once.</summary>
+    private DateTimeOffset? _twinNotBefore;
     private string? _fullNudged;
 
     private static bool Passes(string? why) => why is "rateLimited" or "unreachable" or "settingsUnread" or "storeUnavailable";
@@ -57,7 +59,7 @@ public sealed partial class FlightSession
         if (_twinLoadedFor != flight.Id) return null;
         var route = picked.Origin.Icao + "-" + picked.Destination.Icao;
         var day = DateOnly.FromDateTime(off.UtcDateTime);
-        if (_twinAsking == (flight.Id, route, day)) return null;
+        if (_twinAsking == (flight.Id, route, day) || now < _twinNotBefore) return null;
         var retry = false;
         if (_twin is { } held && held.FlightId == flight.Id && held.Record.Route == route && held.Record.PlannedDay == day)
         {
@@ -77,6 +79,13 @@ public sealed partial class FlightSession
     public void TwinArrived(TwinTicket ticket, TwinFound found, DateTimeOffset now)
     {
         _twinAsking = null;
+        if (found.NotInUse)
+        {
+            // What was held stays as it was, its one retry too.
+            _twinNotBefore = now + TwinRetryAfter;
+            if (_twin is { Record: { Outcome: "cantTell" } } held && Passes(held.Record.Why)) _twinRetryAt = _twinNotBefore;
+            return;
+        }
         if (ticket.FlightId != _flight?.Id) return;
         if (ticket.Generation != _generation || _flight.Status != FlightStatus.Open)
         {
@@ -105,6 +114,7 @@ public sealed partial class FlightSession
     /// <summary>A key or a ceiling changed: a lookup that failed for want of one is asked again.</summary>
     public void TwinAgain()
     {
+        _twinNotBefore = null;
         if (_twin is { Record: { Outcome: "cantTell", Why: "ceiling" or "badKey" or "noKey" or "noCredits" or "settingsUnread" } })
             (_twin, _twinRetryAt) = (null, null);
     }

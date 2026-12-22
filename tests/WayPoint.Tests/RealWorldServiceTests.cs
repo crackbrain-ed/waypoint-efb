@@ -168,7 +168,7 @@ public sealed class RealWorldServiceTests : IDisposable
         var service = Service();
         _flaky.Closed = true;
         await service.TickAsync();
-        Assert.Equal("Real-world answers older than 30 days could not be cleared; tried again in an hour.", Assert.Single(_log));
+        Assert.Equal("Real-world answers that are due could not be cleared; tried again in an hour.", Assert.Single(_log));
         Assert.Equal("XA101", _store.LoadTwin(Id)!.Number);
         _flaky.Closed = false;
         await service.TickAsync();

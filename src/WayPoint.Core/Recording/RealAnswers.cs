@@ -48,10 +48,10 @@ internal static class RealAnswers
     /// <summary>A body that is no JSON says neither whose answer it is nor how old. It must go before the others are read.</summary>
     public const string DropBrokenTwins = "DELETE FROM real_twins WHERE NOT json_valid(body)";
 
-    /// <summary>Whose answer a twin is; empty for one that doesn't say.</summary>
-    private const string SourceOf = "coalesce(CAST(json_extract(body, '$.Source') AS TEXT), '')";
+    /// <summary>Whose answer a twin is. NULL for one that doesn't say: it is no source's, and nothing of it is cleared.</summary>
+    private const string SourceOf = "CAST(json_extract(body, '$.Source') AS TEXT)";
 
-    private const string Sources = $"SELECT provider FROM real_world UNION SELECT {SourceOf} FROM real_twins";
+    private const string Sources = $"SELECT provider FROM real_world UNION SELECT {SourceOf} FROM real_twins WHERE {SourceOf} IS NOT NULL";
 
     /// <param name="body">The column or the parameter that holds the twin.</param>
     private static string Without(string body) => $"""
@@ -132,6 +132,6 @@ internal static class RealAnswers
         foreach (var source in SourcesIn(db, null)) Run(db, null, ClearTwins, source, rules.For(source));
     }
 
-    public static void Save(SqliteConnection db, RealAnswerRules rules, string flightId, string source, string body) =>
-        Run(db, null, SaveTwin, source, rules.For(source), ("$f", flightId), ("$b", body));
+    public static void Save(SqliteConnection db, RealAnswerRules rules, string flightId, string? source, string body) =>
+        Run(db, null, SaveTwin, source ?? "", rules.For(source ?? ""), ("$f", flightId), ("$b", body));
 }

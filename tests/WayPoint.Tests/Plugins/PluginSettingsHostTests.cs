@@ -100,6 +100,7 @@ public sealed class PluginSettingsHostTests
         await Post("/api/setup/fr24/usage", new { });
         said.Add(await host.Http.GetStringAsync("/api/setup"));
         said.Add(await host.Http.GetStringAsync("/api/plugins"));
+        said.Add(await host.Http.GetStringAsync("/api/state"));
         var key = await Setting(host, "fr24", "key");
         Assert.Equal(("set", "WXYZ"), (Text(key, "value"), Text(key, "ending")));
         await Post(Text(key["remove"], "route")!, new { });

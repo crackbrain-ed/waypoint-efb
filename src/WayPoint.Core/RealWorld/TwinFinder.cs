@@ -12,8 +12,9 @@ public static class RealWhy
         RealReason.NoCredits => "noCredits",
         RealReason.RateLimited => "rateLimited",
         RealReason.Timeout or RealReason.Unreachable => "unreachable",
-        // Not asked at all, and no word of the source's: like an answer that can't be used, it is not asked again by itself.
-        RealReason.BadAnswer or RealReason.NotInUse => "badAnswer",
+        RealReason.BadAnswer => "badAnswer",
+        // No record keeps it.
+        RealReason.NotInUse => "notInUse",
         RealReason.Ceiling => "ceiling",
         RealReason.DailyLimit => "dailyLimit",
         RealReason.SettingsUnread => "settingsUnread",
@@ -28,7 +29,11 @@ public sealed record TwinAsk(string FlightId, string Origin, string Destination,
 
 /// <param name="OffAt">The real take-off, from the raw row; null when not known.</param>
 /// <param name="Attribution">Shown under the line whenever the free source's data is shown; none for a look-up that failed.</param>
-public sealed record TwinFound(TwinRecord Record, DateTimeOffset? OffAt, string? Attribution);
+public sealed record TwinFound(TwinRecord Record, DateTimeOffset? OffAt, string? Attribution)
+{
+    /// <summary>Nothing was asked, as the source's plugin is not in use. Nothing of it is kept, so the flight is still to be looked up.</summary>
+    public bool NotInUse { get; init; }
+}
 
 /// <summary>Finds the real flight of a booked route: with a key the source that takes it, the free source without one.</summary>
 public sealed class TwinFinder(RealWorldCalls calls, IRealStore store, TimeProvider system)
@@ -42,7 +47,7 @@ public sealed class TwinFinder(RealWorldCalls calls, IRealStore store, TimeProvi
             switch (await calls.LightAsync(ask.Origin, ask.Destination, from, to, ct))
             {
                 case RealRead<IReadOnlyList<RealFlightSummary>>.NoAnswer no:
-                    return await Save(ask, Record(ask, calls.Keyed.Key, "cantTell", RealWhy.Of(no.Why)), null);
+                    return await Failed(ask, calls.Keyed.Key, no.Why);
                 case RealRead<IReadOnlyList<RealFlightSummary>>.Got got when TwinMatch.Closest(got.Value, ask.PlannedOff) is { } twin:
                     var record = Record(ask, calls.Keyed.Key, "found", null) with
                     {
@@ -59,7 +64,7 @@ public sealed class TwinFinder(RealWorldCalls calls, IRealStore store, TimeProvi
         if (string.IsNullOrWhiteSpace(ask.Callsign)) return await Save(ask, Record(ask, calls.Free.Key, "cantTell", "noCallsign"), null);
         var callsign = ask.Callsign.Trim().ToUpperInvariant();
         var routed = await calls.FreeAsync("routeset", (a, c) => a.RouteAsync(callsign, ask.OriginLat, ask.OriginLon, c), ct);
-        if (routed is RealRead<RealRoute?>.NoAnswer no) return await Save(ask, Record(ask, calls.Free.Key, "cantTell", RealWhy.Of(no.Why)), null);
+        if (routed is RealRead<RealRoute?>.NoAnswer no) return await Failed(ask, calls.Free.Key, no.Why);
         var got = (RealRead<RealRoute?>.Got)routed;
         if (got.Value is not { } found || !string.Equals(found.Origin, ask.Origin, StringComparison.OrdinalIgnoreCase) || !string.Equals(found.Destination, ask.Destination, StringComparison.OrdinalIgnoreCase))
             return await Save(ask, Record(ask, calls.Free.Key, "none", null), calls.Free.Credit);
@@ -76,6 +81,12 @@ public sealed class TwinFinder(RealWorldCalls calls, IRealStore store, TimeProvi
             }
         }
         return await Save(ask, record, calls.Free.Credit, rows.ToArray());
+    }
+
+    private async Task<TwinFound> Failed(TwinAsk ask, string source, RealReason why)
+    {
+        var record = Record(ask, source, "cantTell", RealWhy.Of(why));
+        return why == RealReason.NotInUse ? new(record, null, null) { NotInUse = true } : await Save(ask, record, null);
     }
 
     private static string Route(TwinAsk a) => a.Origin + "-" + a.Destination;

@@ -12,12 +12,16 @@ namespace WayPoint.App;
 public enum RealResult
 {
     Ok, BadFormat, BadKey, Unreachable, NotSaved, NotRemoved, NoFlight, NoTwin, NotCompleted, Ceiling, RateLimited, DailyLimit,
-    StoreUnavailable, Busy, SettingsUnread, NoKey, SetupChanged,
+    StoreUnavailable, Busy, SettingsUnread, NoKey, SetupChanged, NotInUse,
 }
 
 /// <param name="WaitSeconds">For RateLimited and DailyLimit: how long until a call may be made.</param>
 /// <param name="Words">For RateLimited: whose limit it is, and from when a call may be made.</param>
-public readonly record struct RealOutcome(RealResult Result, int WaitSeconds = 0, string? Words = null);
+public readonly record struct RealOutcome(RealResult Result, int WaitSeconds = 0, string? Words = null)
+{
+    /// <summary>For NotInUse: the key of the source whose plugin it is.</summary>
+    public string? Source { get; init; }
+}
 
 /// <summary>Where side work runs on the session's own thread: the worker's channel, or a test's direct call.</summary>
 public interface ISessionCommands
@@ -88,12 +92,12 @@ public sealed class RealWorldService(RealWorldCalls calls, TwinFinder finder, IR
         var now = system.GetUtcNow();
         if (await store.Use(s => s.PurgeReal(now)) is not RealRead<int>.Got got)
         {
-            log("Real-world answers older than 30 days could not be cleared; tried again in an hour.");
+            log("Real-world answers that are due could not be cleared; tried again in an hour.");
             return null;
         }
         if (got.Value == 0) return 0;
         await worker.Command((s, _) => { s.RealCleared(); return true; });
-        log($"Real-world answers older than 30 days cleared: {got.Value}.");
+        log($"Real-world answers that were due cleared: {got.Value}.");
         return got.Value;
     }
 
@@ -172,7 +176,8 @@ public sealed class RealWorldService(RealWorldCalls calls, TwinFinder finder, IR
 
     public void Full(string flightId) => Run(() => FullOnceAsync(flightId));
 
-    /// <summary>The source that is asked without a key.</summary>
+    /// <summary>The source that is asked with the key, and the one without.</summary>
+    public RealSource Keyed => calls.Keyed;
     public string FreeKey => calls.Free.Key;
 
     /// <summary>The account as last read; it never waits on the network.</summary>
@@ -278,7 +283,7 @@ public sealed class RealWorldService(RealWorldCalls calls, TwinFinder finder, IR
                     if (RealRows.Read<RealLive>(liveRow)?.Hex is not { } hex) return new(RealResult.NoTwin);
                     answer = await calls.FreeAsync("trace", (a, c) => a.RecentTraceAsync(hex, c), _stop.Token);
                 }
-                if (answer is RealRead<IReadOnlyList<RealTrackPoint>>.NoAnswer no) return Refused(no);
+                if (answer is RealRead<IReadOnlyList<RealTrackPoint>>.NoAnswer no) return Refused(no) with { Source = source.Key };
                 var points = (RealRead<IReadOnlyList<RealTrackPoint>>.Got)answer;
                 track = points.Value;
                 var saved = await store.Use(s =>
@@ -309,6 +314,7 @@ public sealed class RealWorldService(RealWorldCalls calls, TwinFinder finder, IR
         RealReason.RateLimited => new(RealResult.RateLimited, (int)Math.Ceiling((no.RetryAfter ?? TimeSpan.FromSeconds(60)).TotalSeconds), no.Held?.Words),
         RealReason.DailyLimit => new(RealResult.DailyLimit, (int)Math.Ceiling((no.RetryAfter ?? TimeSpan.FromHours(1)).TotalSeconds)),
         RealReason.StoreUnavailable => new(RealResult.StoreUnavailable),
+        RealReason.NotInUse => new(RealResult.NotInUse),
         _ => new(RealResult.Unreachable),
     };
 
@@ -330,9 +336,15 @@ internal static class RealFlightRoutes
 
     public static IEnumerable<CoreRoute> Of(WebServer.WebParts parts)
     {
-        if (parts.Setup is not { } setup || parts.Plugins?.Declared(SavedSettings.RealFlightKey)?.Manifest is not { Id: var source, Name: var name }) yield break;
+        if (parts.Setup is not { } setup) yield break;
         var (apps, plugins) = (parts.Apps, parts.Plugins);
-        IResult Refused(RealOutcome outcome, bool compare) => RealRefusal(outcome, setup.CreditCeiling, compare, (source, name), parts.RealWorld?.FreeKey);
+        // A refused plugin declares nothing: what is the core's of its paths goes by the source's own name.
+        var (source, name) = plugins?.Declared(SavedSettings.RealFlightKey)?.Manifest is { } manifest ? (manifest.Id, manifest.Name)
+            : parts.RealWorld?.Keyed is { } keyed ? (keyed.Key, keyed.Name) : default;
+        if (source is null) yield break;
+        static PluginRoute Own(string key) => WayPoint.Plugins.BuiltIn.KeyedFlights.Routes.Single(r => r.Key == key);
+        IResult Refused(RealOutcome outcome, bool compare) => outcome is { Result: RealResult.NotInUse, Source: { } asked }
+            ? Failure(409, "not-in-use", plugins?.Find(asked)?.Trouble ?? PluginRoutes.NotInUse) : RealRefusal(outcome, setup.CreditCeiling, compare, (source, name), parts.RealWorld?.FreeKey);
         yield return new(source, "ceiling", RouteMethod.Post, async (HttpRequest request) =>
         {
             if (await Body<CeilingBody>(request) is not { Ceiling: { } ceiling } body) return BadRequest();
@@ -352,7 +364,8 @@ internal static class RealFlightRoutes
             if (await Body<VersionBody>(request) is not { } body) return BadRequest();
             var (outcome, _) = await real.RemoveKeyAsync(body.Version);
             return outcome.Result == RealResult.Ok ? new SetupAnswer(setup, apps) : Refused(outcome, false);
-        }, ThisPcOnly: true);
+            // A key that is saved can be taken away whatever has become of the plugin.
+        }, ThisPcOnly: true, Always: Own("removeKey"));
         yield return new(source, "usage", RouteMethod.Post, async () =>
         {
             await real.AccountAsync(true);
@@ -362,7 +375,8 @@ internal static class RealFlightRoutes
         {
             var outcome = await real.CompareAsync(id);
             return outcome.Result == RealResult.Ok ? Results.Json(new { ok = true }) : Refused(outcome, true);
-        });
+            // The flight's own source decides whether it can be asked, and that may be the other one.
+        }, Always: Own("compare"));
     }
 
     private static IResult RealRefusal(RealOutcome outcome, int ceiling, bool compare, (string Id, string Name) source, string? free) => outcome.Result switch
