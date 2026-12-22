@@ -56,8 +56,9 @@ export function createSession(deps: Deps = browserDeps(), host = () => location.
   let setting = 0;
   let held = false;
   let dropped = false;
-  // The tablet's version: how often it was put away, and what ends the watch for that.
+  // The tablet's version: how often it was put away, whether it just came back, with nothing lost, and what ends the watch for that.
   let naps = 0;
+  let woken = false;
   let unrest: () => void;
 
   const stopSocket = () => {
@@ -157,15 +158,17 @@ export function createSession(deps: Deps = browserDeps(), host = () => location.
     };
   };
 
-  // Asks the core where it stands before reconnecting. `woken`: the tablet is back, and nothing was lost.
-  const closed = async (woken?: boolean) => {
+  // Asks the core where it stands before reconnecting.
+  const closed = async () => {
     if (setting > 0) { dropped = true; return; }
+    const back = __TABLET__ && woken;
+    if (__TABLET__) woken = false;
     const generation = credentials.generation;
     try {
       const status = await (__TABLET__ ? standing() : getLock());
       if (stopped || generation !== credentials.generation) return;
       if (status.locked) { set({ lock: status }); signalLock(); return; }
-      if (__TABLET__ && woken) { set({ lock: status }); openSocket(true); return; }
+      if (back) { set({ lock: status }); openSocket(true); return; }
       set({ lost: true, lock: status });
     } catch {
       if (stopped || generation !== credentials.generation) return;
@@ -285,7 +288,7 @@ export function createSession(deps: Deps = browserDeps(), host = () => location.
       if (__TABLET__) {
         unrest = rests({
           sleep: () => { naps++; stopped = true; clearTimeout(); stopPolling(); stopSocket(); },
-          wake: () => { stopped = false; attempts = 0; void closed(true); },
+          wake: () => { stopped = false; attempts = 0; woken = true; void closed(); },
         });
       }
       void begin();
