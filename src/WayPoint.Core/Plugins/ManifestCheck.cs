@@ -145,12 +145,6 @@ public static partial class ManifestCheck
         && double.IsFinite(v.Min) && double.IsFinite(v.Max) && v.Min <= v.Max
         && (v.FixtureField is not { } field || (VariableKeyShape().IsMatch(field) && !Replay.FixtureFlight.Taken.Contains(field)));
 
-    /// <summary>An aircraft may bring none; what it brings is whole, and reads what the manifest declares.</summary>
-    private static bool IsProfile(PluginManifest manifest) => manifest.Profile is not { } profile
-        || (manifest.Kind == PluginKind.Aircraft && AircraftCheck.Refuse(profile) is null && profile.Id == manifest.Id && profile.Variables.SequenceEqual(manifest.Variables));
-
-    internal static bool Twice(IEnumerable<string?> names) => names.OfType<string>().GroupBy(n => n, StringComparer.OrdinalIgnoreCase).Any(g => g.Count() > 1);
-
     private static bool IsLoopback(LoopbackAccess l, PluginManifest manifest) => manifest.Capabilities.Contains(Capability.LoopbackGet)
         && manifest.Variables.Any(v => v.Key == l.Port) && l.Paths is { Count: > 0 and <= MostPaths } paths
         && paths.All(p => p is { Length: <= LongestPath } && PathShape().IsMatch(p));
@@ -190,6 +184,12 @@ public static partial class ManifestCheck
     /// <summary>Two sites of one plugin never stand for the same call or page.</summary>
     private static bool SitesTwice(IReadOnlyList<PluginSite> sites) => Twice(sites.Select(s => s.Key)) || sites.Count(s => s.Use == SiteUse.PilotsPages) > 1
         || Twice(sites.SelectMany(s => s.Hosts.Select(h => $"{s.Use} {h} {s.PathPart}")));
+
+    /// <summary>An aircraft may bring none; what it brings is whole, and reads what the manifest declares.</summary>
+    private static bool IsProfile(PluginManifest manifest) => manifest.Profile is not { } profile
+        || (manifest.Kind == PluginKind.Aircraft && AircraftCheck.Refuse(profile) is null && profile.Id == manifest.Id && profile.Variables.SequenceEqual(manifest.Variables));
+
+    internal static bool Twice(IEnumerable<string?> names) => names.OfType<string>().GroupBy(n => n, StringComparer.OrdinalIgnoreCase).Any(g => g.Count() > 1);
 
     /// <summary>Why the manifest is refused, in words that hold nothing of it; null when it is in order.</summary>
     public static string? Refuse(PluginManifest? manifest)

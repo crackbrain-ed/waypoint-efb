@@ -148,16 +148,14 @@ public sealed class VamsysRunTests
         string? id = null;
         var seconds = 0;
         var doneRefresh = false;
+        string? asked = null;
         foreach (var signal in signals)
         {
             var ahead = signal.At - source.Hand.GetUtcNow();
             if (ahead > TimeSpan.Zero) source.Hand.Advance(ahead);
             sink.TryWrite(signal);
             if (signal is not SimSampled) continue;
-            var state = await host.State();
-            for (var tries = 0; !(state.GetProperty("sim").GetProperty("lastSampleAt") is { ValueKind: JsonValueKind.String } at
-                && at.GetDateTimeOffset() >= signal.At); state = await host.State())
-                Assert.True(++tries < 5000, $"the sample at {signal.At:o} never arrived");
+            await host.SampleIn(signal.At);
             seconds++;
 
             if (id is null)
@@ -176,8 +174,16 @@ public sealed class VamsysRunTests
             if (seconds % 5 == 0) await host.PollLocal();
             await host.PollNetwork();
             if (each is not null) await each();
-            state = await host.State();
-            flight = state.GetProperty("flight");
+            await host.Round();
+            // The asks are read as a page reads them whenever one of them changed, and twice a minute whatever changed.
+            var asks = string.Join(' ', host.Latest.Flight!.Asks!.Select(a => $"{a.Id} {a.State} {a.Window}"));
+            if (asks == asked && seconds % 30 != 0)
+            {
+                if (stop(seen, (signal.At - fixture.StartUtc).TotalSeconds)) break;
+                continue;
+            }
+            asked = asks;
+            flight = (await host.State()).GetProperty("flight");
             foreach (var ask in flight.GetProperty("asks").EnumerateArray())
                 seen.Add($"{ask.GetProperty("id").GetString()} {ask.GetProperty("state").GetString()}");
             // While wayPoint is at it itself the pilot has nothing to press, and it can close between this look and a press.
@@ -189,7 +195,7 @@ public sealed class VamsysRunTests
             }
             if (stop(seen, (signal.At - fixture.StartUtc).TotalSeconds)) break;
         }
-        return new(id!, flight, seen);
+        return new(id!, (await host.State()).GetProperty("flight"), seen);
     }
 
     internal static PumpedSource AtTheStart()

@@ -50,6 +50,7 @@ internal sealed class PinnedRun : IAsyncDisposable
     private readonly Updater _updater;
     private readonly PhoneListener _phone;
     private readonly WorkerPlans _plans;
+    private readonly TabletService _tablet;
     private readonly PinnedHands? _hands;
     private HttpClient? _http;
     private int _commands;
@@ -129,6 +130,7 @@ internal sealed class PinnedRun : IAsyncDisposable
         _worker.ScreenSeen = () => true;
         _phone = new(_ => throw new InvalidOperationException("No phone here."), Note);
         _updater = new(new NoUpdate(), null, new(new(1, 0, 0), 0), () => false, Clock, Note);
+        _tablet = new(services.Tablet(() => setup.CommunityFolder), setup, Note);
         _web = WebServer.Build(options, new WebServer.WebParts(_worker, _hub, TimeSpan.FromSeconds(1), "none", pin, setup, apps, _history,
             new PhoneAccess(_phone, setup, pin, new FakeHomeNetwork(), new FakeFirewall(), () => 0, @"C:\Example\WayPoint.App.exe", Note), _real)
         {
@@ -136,6 +138,7 @@ internal sealed class PinnedRun : IAsyncDisposable
             Airports = airports, Backups = _backups, Updates = (_updater, () => { }), Report = new("0.0.0", true, new([], false), () => ""), Plugins = plugins,
             Own = new(new(DataFolder, plugins), plugins, setup, _worker, _ => { }, Note),
             Reset = new(new FolderReset(DataFolder), new NoPlace(), () => _hub.Latest.Flight is not null, () => { }, Note),
+            Tablet = _tablet, Opening = new(services.Opener, Note, Clock),
         });
     }
 
@@ -320,6 +323,7 @@ internal sealed class PinnedRun : IAsyncDisposable
             await _backups.DisposeAsync();
             await _worker.DisposeAsync();
             await _phone.DisposeAsync();
+            await _tablet.DisposeAsync();
             await _web.DisposeAsync();
         }
         finally

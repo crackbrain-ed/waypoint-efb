@@ -30,6 +30,8 @@ public sealed class PlanWindow(IPageWindowHost host, TimeProvider clock, Func<Pl
         public IPageWindow? Window;
         public MakingStep? Told;
         public bool Shown = !job.Presses;
+        /// <summary>The flight is asked for the press; and the pilot took it back before it was handed to the page.</summary>
+        public bool Asking, TakenBack;
     }
 
     private readonly object _gate = new();
@@ -97,6 +99,16 @@ public sealed class PlanWindow(IPageWindowHost host, TimeProvider clock, Func<Pl
         {
             End(_running);
             _running = null;
+        }
+    }
+
+    public bool TakeBack()
+    {
+        lock (_gate)
+        {
+            if (_running is not { Asking: true } running) return false;
+            running.TakenBack = true;
+            return true;
         }
     }
 
@@ -201,7 +213,15 @@ public sealed class PlanWindow(IPageWindowHost host, TimeProvider clock, Func<Pl
     private async Task Press(Running running, IPageWindow window, PlanNext.Press press)
     {
         // The flight records the press before the click, and says no once it no longer wants the plan.
-        if (!await running.Job.Told.MayPressAsync())
+        lock (_gate) (running.Asking, running.TakenBack) = (true, false);
+        var may = await running.Job.Told.MayPressAsync();
+        lock (_gate)
+        {
+            running.Asking = false;
+            // Under the gate: it is taken back, or it goes to the page.
+            may &= !running.TakenBack;
+        }
+        if (!may)
         {
             running.Steps.Refused(press.Origin);
             // The flight has said why, if there was something to say.

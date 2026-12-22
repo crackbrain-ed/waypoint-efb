@@ -1,5 +1,6 @@
 // Events for Fly: the airline's own events and focus airports from vAMSYS, and VATSIM's events that count now. Pure.
 // An event matters when one of its airports is served by the airline the pilot flies for; what can't be read says nothing.
+import type { PcPage } from './onThePc.ts';
 import { readingWords } from './reading.ts';
 import type { FlightRow, FlownRoute, MadePlan } from './state.ts';
 import { clock } from './startFields.ts';
@@ -126,7 +127,8 @@ export function firstMatching<T>(rows: T[], badges: (row: T) => RowBadge[], filt
   return [...rows.filter((r) => matchesFilter(badges(r), filter)), ...rows.filter((r) => !matchesFilter(badges(r), filter))];
 }
 
-export interface PassLine { kind: 'airline' | 'restriction' | 'vatsim' | 'atc'; words: string; link: string | null }
+/** `page`: what the tablet asks the program to open instead of the link. */
+export interface PassLine { kind: 'airline' | 'restriction' | 'vatsim' | 'atc'; words: string; link: string | null; page?: PcPage }
 
 /**
  * What the pass says of events: the airline's event with its points, restriction and period; a VATSIM event at the
@@ -145,12 +147,14 @@ export function passLines(from: string, to: string, departure: string, view: Eve
       words: [`${kind} · ${e.name}`, e.points !== null ? `+${e.points} points` : null, e.vatsimRequired ? 'VATSIM required' : null, periodWords(e)].filter(Boolean).join(' · '),
       link: e.link,
     });
+    if (__TABLET__) lines[lines.length - 1].page = ['airline-event', e.id];
     if (e.vatsimRequired && !online) lines.push({ kind: 'restriction', words: `Counts for ${e.name} only on VATSIM`, link: null });
   }
   if (online) {
     for (const e of networkFor(view, served, true)) {
       const where = [from, to].find((a) => e.airports.includes(a));
       if (where) lines.push({ kind: 'vatsim', words: `Event at ${where} · ${e.name} · ${periodWords(e)}`, link: e.link });
+      if (__TABLET__ && where) lines[lines.length - 1].page = ['vatsim-event', `${e.id}`];
     }
     lines.push({ kind: 'atc', words: atcWords([from, to].filter((a) => a.length === 4), view.atc), link: null });
   }
