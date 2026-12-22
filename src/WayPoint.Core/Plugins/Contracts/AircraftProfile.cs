@@ -1,4 +1,5 @@
 using System.Collections.Immutable;
+using WayPoint.Core.Sim;
 
 namespace WayPoint.Core.Plugins.Contracts;
 
@@ -17,6 +18,15 @@ public sealed record AircraftProfile(string Id, string Name, int Contract, Aircr
     public bool NoteChanges { get; init; }
     /// <summary>Where each entry was read: by the entry's name, a variable's as "variables.key".</summary>
     public ImmutableDictionary<string, string> Sources { get; init; } = ImmutableDictionary<string, string>.Empty;
+
+    /// <summary>The SHA-256 of the pilot's own file it was read from; null for one built in. No file can say it: the reading of one knows public names only.</summary>
+    internal string? Own { get; init; }
+
+    /// <summary>
+    /// What a sample carries a variable's value by. A pilot's own has the file's hash in it: what the sim still sends for a
+    /// file as it was before is never read as the changed one's.
+    /// </summary>
+    public string KeyOf(string variable) => DeclaredVariable.KeyOf(Own is null ? Id : $"{Id}.{Own}", variable);
 }
 
 /// <summary>Which aircraft a profile is for: one of the types and, where titles are given, a title that holds one of them.</summary>

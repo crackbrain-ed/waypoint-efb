@@ -19,16 +19,18 @@ export const WINDOW_ROUTES = [
   '/api/sessions/{site}/sign-in',
   '/api/apps/browse',
   '/api/backup/folder',
+  '/api/plugins/{id}/settings',
   '/api/tablet/folder',
   '/api/reset',
 ];
 
-/** The presses on those routes that open nothing: a free flight or a plan already made, "It did not go through", a reset without a copy. */
+/** The presses on those routes that open nothing: a free flight or a plan already made, "It did not go through", a reset without a copy, a setting of a plugin. */
 function opensNothing(url: string, body: unknown): boolean {
-  const sent = (body ?? {}) as { scenario?: string; planId?: string; notThrough?: boolean; copy?: boolean };
+  const sent = (body ?? {}) as { scenario?: string; planId?: string; notThrough?: boolean; copy?: boolean; key?: string };
   return url === '/api/flights' ? sent.scenario === 'justFly' || !!sent.planId
     : url === '/api/airline/jumpseat' ? sent.notThrough === true
-      : url === '/api/reset' && sent.copy !== true;
+      : url === '/api/reset' ? sent.copy !== true
+        : url.startsWith('/api/plugins/') && sent.key !== 'open';
 }
 
 export const opensWindow = (url: string, body: unknown) =>

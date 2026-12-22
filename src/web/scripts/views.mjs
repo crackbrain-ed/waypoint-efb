@@ -7,7 +7,7 @@ import { tmpdir } from 'node:os';
 import { dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { someApproaches } from '../src/testing/approaches.ts';
-import { catalogueFor } from '../src/testing/plugins.ts';
+import { catalogueFor, ownProfiles } from '../src/testing/plugins.ts';
 import { ended, gone, sleep } from './edge.mjs';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..', '..');
@@ -429,6 +429,10 @@ export const views = [
   ['settings-plugin-fr24-phone', pluginRow('Flightradar24', { realWorld: key() }, {}, true)],
   ['settings-plugin-vpilot', pluginRow('vPilot')],
   ['settings-plugin-aircraft', pluginRow('Fenix A320')],
+  // The pilot's own aircraft profiles: one off, one on and one not used; and on a phone.
+  ...[['settings-plugin-own', false], ['settings-plugin-own-phone', true]].map(([name, device]) => [name, then(fed('start-recent.json', 'main h1', flyAs('vamsysVatsim'), { '/api/setup': accounts,
+    '/api/plugins': { plugins: [...catalogueFor(accounts, {}, device).plugins, ...ownProfiles(device)] },
+    ...(device && { '/api/lock': { locked: false, pinSet: true, waitSeconds: 0, asksWaiting: 0, here: 'device' } }) }), place('Settings'), settingsPlugins, openRow('Example XTWN'))]),
   // One that failed, with its reason on the row.
   ['settings-plugin-failed', then(fed('start-recent.json', 'main h1', flyAs('vamsysVatsim'), { '/api/setup': accounts, '/api/plugins': { plugins: catalogueFor(accounts).plugins.map((p) => (p.id === 'simbrief'
     ? { ...p, state: 'failed', reason: 'SimBrief stopped answering. It is off until wayPoint restarts.' } : p)) } }), place('Settings'), settingsPlugins, openRow('SimBrief'))],

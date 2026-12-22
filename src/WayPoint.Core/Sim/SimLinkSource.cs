@@ -11,9 +11,13 @@ public sealed record SimLinkTiming
 }
 
 /// <summary>Owns the life of the link to the sim on one background thread.</summary>
-/// <param name="variables">All that is asked of the sim.</param>
-public sealed class SimLinkSource(ISimLinkFactory factory, SimReadList variables, TimeProvider clock, SimLinkTiming timing, Action<string>? log = null) : ISimSource
+/// <param name="reads">All that is asked of the sim, looked up anew for each connection.</param>
+public sealed class SimLinkSource(ISimLinkFactory factory, Func<SimReadList> reads, TimeProvider clock, SimLinkTiming timing, Action<string>? log = null) : ISimSource
 {
+    /// <param name="variables">The same for every connection.</param>
+    public SimLinkSource(ISimLinkFactory factory, SimReadList variables, TimeProvider clock, SimLinkTiming timing, Action<string>? log = null)
+        : this(factory, () => variables, clock, timing, log) { }
+
     private string? _lastFailure;
 
     public SimSourceKind Kind => SimSourceKind.Real;
@@ -40,9 +44,10 @@ public sealed class SimLinkSource(ISimLinkFactory factory, SimReadList variables
             ISimLink? link = null;
             try
             {
+                var variables = reads();
                 link = factory.Open(variables);
                 Report(null);
-                Serve(link, sink, ct);
+                Serve(link, variables, sink, ct);
             }
             catch (SimNotRunningException) { Report("The sim is not running; trying again every 5 s."); }
             catch (SimLinkLostException e) { Report(e.Message); }
@@ -69,7 +74,7 @@ public sealed class SimLinkSource(ISimLinkFactory factory, SimReadList variables
     }
 
     /// <summary>Returns when the sim quits or the caller cancels.</summary>
-    private void Serve(ISimLink link, ChannelWriter<SimSignal> sink, CancellationToken ct)
+    private void Serve(ISimLink link, SimReadList variables, ChannelWriter<SimSignal> sink, CancellationToken ct)
     {
         var assembler = new SampleAssembler(variables.Declared);
         var lastSample = clock.GetUtcNow();

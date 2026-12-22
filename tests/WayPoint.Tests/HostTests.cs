@@ -125,6 +125,7 @@ internal sealed class Host : IAsyncDisposable
             Report = new("1.0.8", true, before, () => log.Tail()),
             Backups = Backups,
             Plugins = plugins ?? services.Plugins,
+            Own = new(services.Own, plugins ?? services.Plugins, setup, _worker, FoldersOpened.Enqueue, Note),
             // As in every example run: held in memory.
             Tablet = new TabletService(services.Tablet(() => setup.CommunityFolder), setup, Note),
             Opening = new(Opener, Note, TimeProvider.System),

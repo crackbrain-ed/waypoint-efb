@@ -58,6 +58,9 @@ public static class WebServer
         /// <summary>The plugins this wayPoint was built with; none in a test that leaves it out.</summary>
         public WayPoint.Core.Plugins.PluginRegistry? Plugins { get; init; }
 
+        /// <summary>The pilot's own aircraft profiles; none in a test that leaves it out.</summary>
+        public OwnAircraft? Own { get; init; }
+
         /// <summary>A link pressed in the tablet opens in the PC's browser; none in a test that leaves it out.</summary>
         public PcOpening? Opening { get; init; }
     }
@@ -401,7 +404,7 @@ public static class WebServer
         if (parts.Updates is { } updates) UpdateRoutes(app, updates.Updater, updates.Exit);
         if (parts.Report is { } report) ReportRoutes.Map(app, report, hub);
         if (parts.Backups is { } backups) BackupRoutes.Map(app, backups);
-        if (parts.Plugins is { } plugins) PluginRoutes.Map(app, plugins, setup is null ? null : new SavedSettings(setup, () => hub.Latest.Sessions));
+        if (parts.Plugins is { } plugins) PluginRoutes.Map(app, plugins, setup is null ? null : new SavedSettings(setup, () => hub.Latest.Sessions), parts.Own);
         if (parts.Tablet is { } tablet) TabletRoutes.Map(app, tablet);
         if (parts.Opening is { } opening) OpenRoutes.Map(app, opening, hub, setup, parts.Events);
         app.Map("/ws", context => Socket(context, hub, pin, where, broadcastInterval, app.Lifetime.ApplicationStopping));

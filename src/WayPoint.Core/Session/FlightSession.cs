@@ -884,7 +884,7 @@ public sealed partial class FlightSession
             // In the sim's menu a position means nothing.
             _standing = sample.OnGround == true && !_presence.MainMenu ? (sample.Latitude!.Value, sample.Longitude!.Value) : null;
         }
-        if (sample.AutopilotMaster == true) _autopilotDriven = true;
+        if (ShownAutopilot(sample) == true) _autopilotDriven = true;
         SyncValues();
         if (_flight is { Status: FlightStatus.Open } && Plan is { } flow)
             Apply(flow.Sample(sample, usable && !_presence.MainMenu, at), at);
@@ -1554,6 +1554,9 @@ public sealed partial class FlightSession
     /// <summary>Without a flight in the sim there is nothing to carry on with yet.</summary>
     private bool NoSimFlight => !_connected || _sample is null || !_presence.IsUsable(_sample);
 
+    /// <summary>For the page alone, so what the pilot's own file reads counts too.</summary>
+    private static bool? ShownAutopilot(SimSample? s) => s?.PilotsFile.AutopilotMaster == true ? true : s?.AutopilotMaster ?? s?.PilotsFile.AutopilotMaster;
+
     private IReadOnlyDictionary<string, ValueView> Values(SimState state)
     {
         ValueView View(object? value)
@@ -1569,7 +1572,7 @@ public sealed partial class FlightSession
         var names = _own.FlapNames(s);
         var flapName = names is not null && flaps < names.Count ? View(names[flaps.Value])
             : flaps is not null && names is null ? Unread("noNames") : View(null);
-        var autopilot = s?.AutopilotMaster switch
+        var autopilot = ShownAutopilot(s) switch
         {
             true => View(true),
             false when _autopilotDriven => View(false),

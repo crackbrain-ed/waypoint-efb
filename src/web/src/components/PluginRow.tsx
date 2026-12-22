@@ -7,6 +7,7 @@ import { ToolTile } from './ToolTile.tsx';
 const states: Record<PluginState, { words: string; icon?: string; mark?: string }> = {
   on: { words: 'On' }, off: { words: 'Off', icon: 'power' }, notFound: { words: 'Not found on this PC', icon: 'mismatch', mark: 'missing' },
   notSetUp: { words: 'Not set up', icon: 'plug' }, signInNeeded: { words: 'Sign-in needed', icon: 'hand', mark: 'needs-you' }, failed: { words: 'Failed', icon: 'failed', mark: 'failed' },
+  notUsed: { words: 'Not used', icon: 'mismatch' },
 };
 
 export const nameId = (plugin: string) => `plugin-name-${plugin}`;
@@ -22,12 +23,13 @@ export function PluginRow({ plugin, stale, open: wanted, toggle, tick, page, ref
   plugin: Plugin;
   /** What the core said of it is from before: only its name and what it is for still stand. */
   stale: boolean; open: boolean; toggle: () => void;
-  /** Switches the use of a program on or off. */
+  /** Switches the use of a program or of the pilot's own profile on or off. */
   tick: (on: boolean) => void; page: PluginPage;
   /** Its service refused the saved key: the field says so until a new one is saved. */
   refused?: boolean; onSaved: () => void;
 }) {
-  const { id, name, ticked } = plugin;
+  const { id, name } = plugin;
+  const ticked = plugin.use ? plugin.state === 'on' : plugin.ticked;
   const state = (stale ? undefined : states[plugin.state]) ?? { words: "Can't tell: not read again" };
   const settings = stale ? [] : shownOf(plugin);
   const open = wanted && settings.length > 0;
@@ -38,6 +40,7 @@ export function PluginRow({ plugin, stale, open: wanted, toggle, tick, page, ref
       <span className="wp-flow-step__text">
         <span className="wp-flow-step__head">
           <span className="wp-flow-step__name" id={nameId(id)} tabIndex={-1}>{name}</span>
+          {plugin.yours && <span className="wp-badge">Yours</span>}
           <span className="wp-flow-step__state">{state.icon && <Icon name={state.icon} />}{state.words}</span>
           {settings.length > 0 && (
             <button type="button" className="wp-button wp-button--ghost wp-button--sm wp-flow-step__toggle" aria-label={`${word} ${name}`}
@@ -49,6 +52,7 @@ export function PluginRow({ plugin, stale, open: wanted, toggle, tick, page, ref
           {plugin.reason && <span className="wp-flow-step__left">{plugin.reason}</span>}
           <span className="wp-flow-step__note">Its values say can't tell; its step asks you.</span>
         </>}
+        {!stale && plugin.state === 'notUsed' && <span className="wp-flow-step__left">{plugin.reason}</span>}
       </span>
       <span className="wp-flow-step__control">
         {/* One that is ticked and gone from the PC can still be switched off. Which programs are used is chosen on the PC. */}

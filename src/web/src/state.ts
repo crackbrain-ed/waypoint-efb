@@ -377,7 +377,7 @@ export interface ProfilesView {
 
 export interface SetupTool { id: string; found: boolean; ticked: boolean }
 
-export type PluginState = 'on' | 'off' | 'notFound' | 'notSetUp' | 'signInNeeded' | 'failed';
+export type PluginState = 'on' | 'off' | 'notFound' | 'notSetUp' | 'signInNeeded' | 'failed' | 'notUsed';
 /** A route a control posts to: `field` names its value in the body, `with` what the body holds besides. */
 export interface PluginRoute { route: string; field?: string; with?: Record<string, string> }
 /** One setting of a plugin, as declared, with what is set (WayPoint.Core/Plugins/PluginCatalogue.cs). What its kind has no use for is left out. */
@@ -403,6 +403,10 @@ export interface Plugin {
   state: PluginState; reason: string | null;
   /** Whether the pilot uses this program; absent where there is no such tick. */
   ticked?: boolean;
+  /** A file of the pilot's own; absent for all that is built in. */
+  yours?: boolean;
+  /** What switches it on and off, where this page may; else absent. */
+  use?: PluginRoute;
   settings?: PluginSetting[];
 }
 /** GET /api/plugins. */

@@ -45,7 +45,7 @@ public sealed class AircraftReader(Action<string>? log)
     {
         if (_last is { } last && last.Model == model && last.Title == title) return last;
         var facts = _profiles.Facts(model, title);
-        var others = _profiles.All.Except(facts.Matched.Select(m => m.Profile)).SelectMany(p => p.Variables.Select(v => DeclaredVariable.KeyOf(p.Id, v.Key))).ToHashSet();
+        var others = _profiles.All.Except(facts.Matched.Select(m => m.Profile)).SelectMany(p => p.Variables.Select(v => p.KeyOf(v.Key))).ToHashSet();
         var says = facts.Matched.IsEmpty ? "" : $"Aircraft profiles: {string.Join(", ", facts.Matched.Select(m => $"{m.Profile.Id} (by type{(m.ByTitle ? " and title" : " only")})"))}."
             + (facts.Tied.IsEmpty ? "" : $" Not used, as two match equally: {string.Join(", ", facts.Tied)}.");
         return _last = new(model, title, facts, others, says);
@@ -58,12 +58,17 @@ public sealed class AircraftReader(Action<string>? log)
         Say(says);
         if (sample.Declared.Keys.Any(others.Contains)) sample = sample with { Declared = sample.Declared.Where(d => !others.Contains(d.Key)).ToDictionary() };
         foreach (var (profile, _) in facts.Matched) if (profile.NoteChanges) Note(profile, sample);
-        // The sim's own 1 counts beside the aircraft's, as on every aircraft.
         var (brake, autopilot) = (One(AircraftReading.ParkingBrake), One(AircraftReading.Autopilot));
+        // No step of wayPoint's may go by a file of the pilot's: what that reads stands apart.
+        if (Pilots(AircraftReading.ParkingBrake) && brake is not null) (sample, brake) = (sample with { PilotsFile = sample.PilotsFile with { ParkingBrakeSet = brake } }, null);
+        if (Pilots(AircraftReading.Autopilot) && autopilot is not null) (sample, autopilot) = (sample with { PilotsFile = sample.PilotsFile with { AutopilotMaster = autopilot } }, null);
+        // The sim's own 1 counts beside the aircraft's, as on every aircraft.
         return brake is null && autopilot is null ? sample : sample with
         {
             ParkingBrakeSet = brake == true ? true : sample.ParkingBrakeSet ?? brake, AutopilotMaster = autopilot == true ? true : sample.AutopilotMaster ?? autopilot,
         };
+
+        bool Pilots(string name) => facts.Readings.TryGetValue(name, out var from) && from.Pilots;
 
         bool? One(string name)
         {
@@ -91,7 +96,7 @@ public sealed class AircraftReader(Action<string>? log)
         // While the profile matches, this is one of the few texts it matches by: a type as the core reads it, or a whole text of the profile's own, short and in one line.
         Changed("ATC MODEL", $"\"{sample.AtcModel?.Trim()}\"");
         foreach (var variable in profile.Variables)
-            if (sample.Declared.TryGetValue(DeclaredVariable.KeyOf(profile.Id, variable.Key), out var value)) Changed(variable.Name, value.ToString(CultureInfo.InvariantCulture));
+            if (sample.Declared.TryGetValue(profile.KeyOf(variable.Key), out var value)) Changed(variable.Name, value.ToString(CultureInfo.InvariantCulture));
         if (sample.FlapsIndex is { } flaps) Changed(SimVariables.Get(SimField.FlapsIndex).Name, flaps.ToString(CultureInfo.InvariantCulture));
 
         void Changed(string name, string value)

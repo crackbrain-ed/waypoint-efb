@@ -23,6 +23,9 @@ public sealed record SimBriefIdentity(SimBriefIdKind Kind, string Value)
 /// <summary>The latest plan seen there when the identifier was saved.</summary>
 public sealed record PlanProof(string From, string To, DateTimeOffset MadeAt);
 
+/// <summary>An aircraft profile of the pilot's that is switched on: the file's name in its folder, and what it held then.</summary>
+public sealed record OwnProfileOn(string File, string Sha256);
+
 public sealed record SetupSettings(
     bool Stored, bool FinishedLater, IReadOnlyList<string> Scenarios, IReadOnlyDictionary<string, bool> Tools,
     SimBriefIdentity? SimBrief, bool SimBriefSkipped, PlanProof? Proof, string? LastScenario, DateTimeOffset? LastScenarioAt,
@@ -39,7 +42,8 @@ public sealed record SetupSettings(
     bool SimBriefInBrowser = false,
     bool KeepAwake = true, bool ChartsButton = true, bool BriefFigures = false,
     bool BackUp = true,
-    bool? SimTablet = null, string? CommunityFolder = null, string? SimTabletPc = null)
+    bool? SimTablet = null, string? CommunityFolder = null, string? SimTabletPc = null,
+    [property: System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)] IReadOnlyList<OwnProfileOn>? OwnProfiles = null)
 {
     // SimTablet: wayPoint in the sim's tablet. Null until the pilot's first press, and again once a Remove is done; false while one waits.
     // CommunityFolder: chosen by the pilot where the sim's own settings name none.

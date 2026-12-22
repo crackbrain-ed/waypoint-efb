@@ -70,7 +70,7 @@ public sealed class FolderReset(string folder) : IDataReset
         ];
         return kind == ResetKind.Settings
             ? new(kind, settings, book, untouched)
-            : new(kind, [.. settings, .. book], [], untouched);
+            : new(kind, [.. settings, .. book, "The aircraft profiles you added"], [], untouched);
     }
 
     public ResetKind? Pending
@@ -115,6 +115,7 @@ public sealed class FolderReset(string folder) : IDataReset
             var path = Path.Combine(folder, name);
             try
             {
+                if (IsProfiles(name) && Directory.Exists(path)) RemoveLinks(new(path));
                 if (Directory.Exists(path)) Directory.Delete(path, recursive: true);
                 else if (File.Exists(path)) File.Delete(path);
                 else continue;
@@ -131,6 +132,28 @@ public sealed class FolderReset(string folder) : IDataReset
         return new(kind, removed, failed);
     }
 
+    /// <summary>
+    /// The folder the pilot puts files into by hand is held to what stands in it: no link of it is followed. Any other folder may
+    /// have been moved to another disk by a link, and a copy without it would lose flights.
+    /// </summary>
+    private static bool IsProfiles(string name) => name.Equals(Plugins.OwnProfiles.FolderName, StringComparison.OrdinalIgnoreCase);
+
+    private static bool IsLink(FileSystemInfo at) => at.Attributes.HasFlag(FileAttributes.ReparsePoint);
+
+    /// <summary>The links in it alone, as links: nothing behind them is touched. One that is a link itself is removed as one by the delete that follows.</summary>
+    private static void RemoveLinks(DirectoryInfo at)
+    {
+        if (IsLink(at)) return;
+        foreach (var entry in at.EnumerateFileSystemInfos().ToList())
+            if (IsLink(entry)) entry.Delete();
+            else if (entry is DirectoryInfo deeper) RemoveLinks(deeper);
+    }
+
+    private IEnumerable<string> ToCopy() => Directory.EnumerateFiles(folder).Concat(new DirectoryInfo(folder).EnumerateDirectories().SelectMany(d =>
+        !IsProfiles(d.Name) ? Directory.EnumerateFiles(d.FullName, "*", SearchOption.AllDirectories)
+        : IsLink(d) ? []
+        : Directory.EnumerateFiles(d.FullName, "*", new EnumerationOptions { RecurseSubdirectories = true, IgnoreInaccessible = false, AttributesToSkip = FileAttributes.ReparsePoint })));
+
     public void SaveCopy(string zipPath)
     {
         var full = Path.GetFullPath(zipPath);
@@ -140,7 +163,7 @@ public sealed class FolderReset(string folder) : IDataReset
         var temp = full + ".part";
         using (var zip = ZipFile.Open(temp, ZipArchiveMode.Create))
         {
-            foreach (var file in Directory.EnumerateFiles(folder, "*", SearchOption.AllDirectories))
+            foreach (var file in ToCopy())
             {
                 var relative = Path.GetRelativePath(folder, file);
                 var top = relative.Split(Path.DirectorySeparatorChar)[0];

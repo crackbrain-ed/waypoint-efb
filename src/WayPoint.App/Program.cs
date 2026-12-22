@@ -136,6 +136,8 @@ internal static class Program
                 ? BackupService.OpenInExplorer : _ => log.Write("Would open the folder of the backups.");
             var backups = new BackupService(new StoreBackup(options.Database, TimeProvider.System, log: log.Write), worker, hub, setup, openFolder, log.Write);
             worker.Backups = backups;
+            var ownAircraft = new OwnAircraft(services.Own, services.Plugins, setup, worker, options.Sim == SimSourceKind.Real && !UnseenWindows.On
+                ? BackupService.OpenInExplorer : _ => log.Write("Would open the folder of the aircraft profiles."), log.Write);
             var tabletParts = services.Tablet(() => setup.CommunityFolder);
             var tablet = new TabletService(tabletParts, setup, log.Write);
             // After the worker: its constructor publishes the first snapshot, which the ask count reads.
@@ -166,7 +168,7 @@ internal static class Program
                 Path.Combine(AppContext.BaseDirectory, "wwwroot"), pin, setup, apps, history, phone, realWorld)
                 { Events = events, Airports = airports, Reset = resetting, Backups = backups, Tablet = tablet, Updates = (updater, () => post(TrayIcon.End)),
                     Report = new(VelopackUpdates.ThisBuild().Number.ToString(3), installer.Installed, lastRun, () => log.Tail()),
-                    Opening = new(services.Opener, log.Write, TimeProvider.System), Plugins = services.Plugins };
+                    Opening = new(services.Opener, log.Write, TimeProvider.System), Plugins = services.Plugins, Own = ownAircraft };
             var web = WebServer.Build(options, parts);
             try { web.StartAsync().GetAwaiter().GetResult(); }
             catch (IOException e)

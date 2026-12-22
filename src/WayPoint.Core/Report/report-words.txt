@@ -160,6 +160,7 @@ attitude
 attribution
 auto
 autofill
+automatic
 autopilot
 available
 average
@@ -289,6 +290,7 @@ couldn't
 count
 countdown
 counted
+counts
 cover
 creator
 credits
@@ -415,6 +417,7 @@ fly
 focus
 fog
 folder
+follow
 followed
 follows
 for
@@ -524,6 +527,7 @@ its
 itself
 job
 jpg
+json
 jsonl
 jumpseat
 jumpseating
@@ -666,6 +670,7 @@ null
 number
 object
 observer
+odd
 of
 off
 offers
@@ -679,6 +684,7 @@ oldest
 on
 once
 one
+ones
 online
 only
 open
@@ -1064,6 +1070,7 @@ vPilot
 vPilot's
 valid
 value
+values
 vamsys
 var
 variable

@@ -60,7 +60,8 @@
       "The phone PIN and the signed-in phones",
       "The sign-ins of wayPoint's own vAMSYS, SimBrief and myVATSIM windows",
       "The logbook and its backups, recorded flights and debriefs",
-      "The stored plan copies, the remembered aircraft and the logs"
+      "The stored plan copies, the remembered aircraft and the logs",
+      "The aircraft profiles you added"
     ],
     "stays": [],
     "untouched": [

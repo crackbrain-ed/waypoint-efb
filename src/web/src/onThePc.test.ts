@@ -71,7 +71,7 @@ async function opens(words: string, within?: ParentNode): Promise<unknown> {
 test('risk 5: every route that opens a window waits for the question, and Not now sends nothing', async () => {
   const page = render(load('start-empty'));
   for (const route of WINDOW_ROUTES) {
-    const url = route.replace(/\{[^}]+\}/g, 'x1'), body = route === '/api/reset' ? { kind: 'settings', word: '', copy: true } : { a: 1 };
+    const url = route.replace(/\{[^}]+\}/g, 'x1'), body = route === '/api/reset' ? { kind: 'settings', word: '', copy: true } : route.startsWith('/api/plugins/') ? { key: 'open' } : { a: 1 };
     sent = [];
     let told: { code?: string; message?: string } | null = null;
     act(() => void post(url, body).catch((e) => { told = e; }));
@@ -92,7 +92,8 @@ test('risk 5: every route that opens a window waits for the question, and Not no
 test('a press that opens nothing is not asked about, nor is any other', async () => {
   const page = render(load('start-empty'));
   for (const [url, body] of [['/api/flights', { scenario: 'justFly' }], ['/api/flights', { scenario: 'simbriefVatsim', planId: '1' }], ['/api/airline/jumpseat', { icao: 'XEXA', notThrough: true }],
-    ['/api/reset', { kind: 'settings', word: '', copy: false }], ['/api/flights/x1/cancel', undefined], ['/api/flights/x1/plan/read', { reason: 'made' }], ['/api/airline/read', { again: true }]] as const) {
+    ['/api/reset', { kind: 'settings', word: '', copy: false }], ['/api/flights/x1/cancel', undefined], ['/api/flights/x1/plan/read', { reason: 'made' }], ['/api/airline/read', { again: true }],
+    ['/api/plugins/x1/settings', { key: 'use', version: 'A1', value: true }]] as const) {
     sent = [];
     act(() => void post(url, body));
     await tick();
