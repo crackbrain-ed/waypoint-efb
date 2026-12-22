@@ -110,7 +110,7 @@ internal sealed class Host : IAsyncDisposable
         parts = new WebServer.WebParts(_worker, hub, TimeSpan.FromMilliseconds(20), webRoot, Lock, setup, appsService, _past, Phone, RealWorld)
         {
             Events = new EventsService(new WayPoint.Core.Events.NetworkEventsCache(events ?? services.NetworkEvents!, TimeProvider.System, null), null, services.Places, _worker,
-                source.Clock.GetUtcNow, TimeProvider.System, Note, outside),
+                source.Clock.GetUtcNow, TimeProvider.System, Note, outside, Support.OnVatsim.Name),
             Report = new("1.0.8", true, before, () => log.Tail()),
             Backups = Backups,
             Plugins = plugins,

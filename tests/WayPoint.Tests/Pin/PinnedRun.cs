@@ -133,7 +133,7 @@ internal sealed class PinnedRun : IAsyncDisposable
         _web = WebServer.Build(options, new WebServer.WebParts(_worker, _hub, TimeSpan.FromSeconds(1), "none", pin, setup, apps, _history,
             new PhoneAccess(_phone, setup, pin, new FakeHomeNetwork(), new FakeFirewall(), () => 0, @"C:\Example\WayPoint.App.exe", Note), _real)
         {
-            Events = new(new(services.NetworkEvents!, Clock, null), vatsim, services.Places, _worker, Clock.GetUtcNow, Clock, Note, calls),
+            Events = new(new(services.NetworkEvents!, Clock, null), vatsim, services.Places, _worker, Clock.GetUtcNow, Clock, Note, calls, Support.OnVatsim.Name),
             Airports = airports, Backups = _backups, Updates = (_updater, () => { }), Report = new("0.0.0", true, new([], false), () => ""), Plugins = plugins,
             Own = new(new(DataFolder, plugins), plugins, setup, _worker, _ => { }, Note),
             Reset = new(new FolderReset(DataFolder), new NoPlace(), () => _hub.Latest.Flight is not null, () => { }, Note),

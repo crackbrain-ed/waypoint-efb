@@ -213,9 +213,9 @@ public sealed class EventsTests
     }
 
     [Fact]
-    public void The_view_holds_only_the_events_that_count_now_and_the_places_it_knows()
+    public async Task The_view_holds_only_the_events_that_count_now_and_the_places_it_knows()
     {
-        var events = Assert.IsType<NetworkRead<NetworkEventsRead>.Got>(Plugins.VatsimPlugged.Over(_ => File.ReadAllText(Fixture("events.json"))).ReadEventsAsync(default).Result).Value.Events;
+        var events = Assert.IsType<NetworkRead<NetworkEventsRead>.Got>(await Plugins.VatsimPlugged.Over(_ => File.ReadAllText(Fixture("events.json"))).ReadEventsAsync(default)).Value.Events;
         var places = AirportPlaces.WithFile(Fixture("places.json"));
         var view = EventsView.Make(Now, new(EventsAt.None, null, []), EventsAt.Ready, new(events, Now), null, places);
         Assert.Equal([9001, 9003, 9002], view.Network.Select(e => e.Id));

@@ -513,7 +513,8 @@ public sealed class WiringTests : IDisposable
         source.Hand.Advance(TimeSpan.FromSeconds(50));
         async Task<NetworkRead<NetworkFeed>> Feed()
         {
-            source.Hand.Advance(TimeSpan.FromSeconds(10));
+            // A younger one is the feed read before it.
+            source.Hand.Advance(TimeSpan.FromSeconds(15));
             return await s.Networks("vatsim")!.ReadFeedAsync(new("9000001"), default);
         }
         async Task<NetworkPilot?> Pilot() => (await Feed() as NetworkRead<NetworkFeed>.Got)?.Value.Pilots.FirstOrDefault(p => p.Cid == "9000001");
