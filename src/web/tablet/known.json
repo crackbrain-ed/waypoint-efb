@@ -147,7 +147,7 @@
       },
       {
         "source": "likely: older than that browser (2017), used by the filler and the helper",
-        "names": "CSS Document Element Function Infinity MediaQueryList MouseEvent RangeError parseFloat"
+        "names": "CSS Document Element FileReader Function Infinity MediaQueryList MouseEvent RangeError parseFloat"
       },
       {
         "source": "likely: wayPoint sets it itself",
