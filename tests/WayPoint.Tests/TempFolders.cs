@@ -14,7 +14,7 @@ namespace WayPoint.Tests;
 /// <summary>A folder of a test's own. Whoever makes one disposes it, after what uses it: one that nobody disposed fails the run.</summary>
 internal sealed class TempFolder : IDisposable
 {
-    private static readonly TimeSpan Limit = TimeSpan.FromSeconds(10);
+    private static readonly TimeSpan Limit = TimeSpan.FromSeconds(10), ScannerLimit = TimeSpan.FromSeconds(2);
     private readonly string[]? _browsers;
 
     /// <param name="browser">
@@ -37,16 +37,35 @@ internal sealed class TempFolder : IDisposable
     public bool Disposed { get; private set; }
 
     /// <summary>Done when the folder is deleted, or when the browser did not let go of it within the limit.</summary>
-    public Task Gone { get; private set; } = Task.CompletedTask;
+    public Task Gone { get; internal set; } = Task.CompletedTask;
 
-    /// <summary>Without a browser this throws when something still has a file of the folder open: the test did not close it.</summary>
+    /// <summary>
+    /// Without a browser this throws when something keeps a file of the folder open: the test did not close it. A virus scanner or
+    /// indexer has a fresh file for a moment only, so what is held is tried again until the limit; the first try waits for nothing.
+    /// </summary>
     public void Dispose()
     {
         var again = Disposed;
         Disposed = true;
-        if (_browsers is null) RunFolder.Delete(Path);
+        if (_browsers is null) DeleteOrThrow();
         else if (!again) Gone = Task.Run(() => DeleteAfter(_browsers));
     }
+
+    private void DeleteOrThrow()
+    {
+        var clock = Stopwatch.StartNew();
+        while (true)
+        {
+            try { RunFolder.Delete(Path); return; }
+            catch (Exception e) when (Held(e) && clock.Elapsed < ScannerLimit) { Thread.Sleep(50); }
+            // Windows finishes a delete when the last one lets go of the file.
+            if (!Directory.Exists(Path)) return;
+        }
+    }
+
+    /// <summary>Access denied, a sharing violation, or a folder not empty as a file in it is deleted but still held.</summary>
+    private static bool Held(Exception e) =>
+        e is UnauthorizedAccessException || (e is IOException && (e.HResult & 0xFFFF) is 32 or 145);
 
     private async Task DeleteAfter(string[] browsers)
     {
@@ -64,18 +83,9 @@ internal sealed class RunFolder
 {
     private const string Prefix = "waypoint-testrun-", HeldName = "held";
 
-    private static readonly Lazy<RunFolder> Own = new(() =>
-    {
-        var run = new RunFolder(System.IO.Path.GetTempPath());
-        // What killed runs left. Beside the tests: nobody waits for it, and what it does not finish a later run does.
-        _ = Task.Run(() => RemoveLeftovers(System.IO.Path.GetTempPath()));
-        return run;
-    });
-
-    /// <summary>This test process's own.</summary>
-    public static RunFolder This => Own.Value;
-    /// <summary>The same, when any test made a folder.</summary>
-    public static RunFolder? Made => Own.IsValueCreated ? Own.Value : null;
+    /// <summary>The run of this test process.</summary>
+    public static readonly CurrentRun Own = new(System.IO.Path.GetTempPath());
+    public static RunFolder This => Own.Folder;
 
     private readonly ConcurrentQueue<TempFolder> _folders = new();
     private readonly FileStream _held;
@@ -89,6 +99,8 @@ internal sealed class RunFolder
     }
 
     public string Path { get; }
+    /// <summary>What went wrong while the folder was removed, other than that something still held it.</summary>
+    public Exception? Fault { get; private set; }
 
     private static string NewPath(string temp) => System.IO.Path.Combine(temp, Prefix + Guid.NewGuid().ToString("N")[..12]);
 
@@ -103,10 +115,16 @@ internal sealed class RunFolder
     public async Task<IReadOnlyList<string>> End()
     {
         var left = _folders.Where(f => !f.Disposed).Select(f => f.MadeAt).ToList();
-        await Task.WhenAll(_folders.Select(f => f.Gone));
+        // What nobody disposed is told whatever becomes of the deletes, and the file is let go, so a later run can remove the rest.
+        try { await Task.WhenAll(_folders.Select(f => f.Gone)); }
+        catch (Exception e) { Fault = e; }
         _held.Dispose();
-        // Windows may hold a file a moment longer. What stays after that, a later run removes.
-        for (var i = 0; i < 20 && Directory.Exists(Path) && !RemoveEnded(Path); i++) await Task.Delay(100);
+        try
+        {
+            // Windows may hold a file a moment longer. What stays after that, a later run removes.
+            for (var i = 0; i < 20 && Directory.Exists(Path) && !RemoveEnded(Path); i++) await Task.Delay(100);
+        }
+        catch (Exception e) { Fault ??= e; }
         return left;
     }
 
@@ -156,8 +174,44 @@ internal sealed class RunFolder
     public static bool Deleted(string path)
     {
         try { Delete(path); return true; }
-        catch (DirectoryNotFoundException) { return true; }
+        catch (Exception e) when (e is DirectoryNotFoundException or FileNotFoundException) { return !Directory.Exists(path); }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException) { return false; }
+    }
+}
+
+/// <summary>
+/// The folder of the run that goes on now, made with its first temp folder. An IDE keeps the test process for the next run: that
+/// one gets a folder of its own, as the one before has let go of its file and may be gone.
+/// </summary>
+internal sealed class CurrentRun(string temp)
+{
+    private readonly Lock _gate = new();
+    private RunFolder? _run;
+
+    public RunFolder Folder
+    {
+        get
+        {
+            lock (_gate)
+            {
+                if (_run is not null) return _run;
+                _run = new RunFolder(temp);
+                // What killed runs left. Beside the tests: nobody waits for it, and what it does not finish a later run does.
+                _ = Task.Run(() => RunFolder.RemoveLeftovers(temp));
+                return _run;
+            }
+        }
+    }
+
+    /// <summary>The run is over: hands out its folder to be ended; null when no test made one.</summary>
+    public RunFolder? Take()
+    {
+        lock (_gate)
+        {
+            var run = _run;
+            _run = null;
+            return run;
+        }
     }
 }
 
@@ -232,20 +286,17 @@ public sealed class RunThatCleansUp(IMessageSink diagnostics) : XunitTestFramewo
         protected override async Task<RunSummary> RunTestCollectionsAsync(IMessageBus bus, CancellationTokenSource cancel)
         {
             var summary = await base.RunTestCollectionsAsync(bus, cancel);
-            if (RunFolder.Made is not { } run) return summary;
-            try
+            if (RunFolder.Own.Take() is not { } run) return summary;
+            var left = await run.End();
+            // Only a missing Dispose fails the run, which is the same every time. A folder that Windows did not let go is just said.
+            if (left.Count > 0 && !cancel.IsCancellationRequested)
             {
-                var left = await run.End();
-                // Only a missing Dispose fails the run, which is the same every time. A folder that Windows did not let go is just said.
-                if (left.Count > 0 && !cancel.IsCancellationRequested)
-                {
-                    Fail(bus, Of(left[0]), Undisposed(left));
-                    summary.Failed++;
-                    summary.Total++;
-                }
-                if (Directory.Exists(run.Path)) DiagnosticMessageSink.OnMessage(new DiagnosticMessage("Still held, for a later run to remove: {0}", run.Path));
+                Fail(bus, Of(left[0]), Undisposed(left));
+                summary.Failed++;
+                summary.Total++;
             }
-            catch (Exception e) { DiagnosticMessageSink.OnMessage(new DiagnosticMessage("The run's folder was not removed: {0}", e)); }
+            if (run.Fault is { } fault) DiagnosticMessageSink.OnMessage(new DiagnosticMessage("Removing the run's folder went wrong: {0}", fault));
+            if (Directory.Exists(run.Path)) DiagnosticMessageSink.OnMessage(new DiagnosticMessage("Still held, for a later run to remove: {0}", run.Path));
             return summary;
         }
 

@@ -55,13 +55,67 @@ public sealed class TempFoldersTests : IDisposable
 
     /// <summary>A store or a log that a test did not close is that test's fault, and stays one.</summary>
     [Fact]
-    public async Task A_folder_with_a_file_still_open_is_refused_at_once()
+    public async Task A_folder_with_a_file_that_stays_open_is_refused()
     {
         var run = new RunFolder(_temp.Path);
         var folder = new TempFolder(run);
         using (File.Create(folder.Db)) Assert.ThrowsAny<IOException>(folder.Dispose);
         folder.Dispose();
         Assert.Empty(await run.End());
+        Assert.Empty(Left);
+    }
+
+    /// <summary>As a virus scanner has a fresh file, also one that lets it be deleted meanwhile.</summary>
+    [Theory]
+    [InlineData(FileShare.None)]
+    [InlineData(FileShare.ReadWrite | FileShare.Delete)]
+    public async Task A_file_that_is_let_go_within_the_limit_is_no_refusal(FileShare share)
+    {
+        var run = new RunFolder(_temp.Path);
+        var folder = new TempFolder(run);
+        var scanned = new FileStream(folder.Db, FileMode.CreateNew, FileAccess.Write, share);
+        // On a thread of its own: a busy thread pool could let go too late.
+        var scanner = new Thread(() => { Thread.Sleep(300); scanned.Dispose(); });
+        scanner.Start();
+        folder.Dispose();
+        Assert.False(Directory.Exists(folder.Path));
+        scanner.Join();
+        Assert.Empty(await run.End());
+        Assert.Empty(Left);
+    }
+
+    [Fact]
+    public async Task What_nobody_disposed_is_named_and_the_folder_goes_also_when_a_delete_went_wrong()
+    {
+        var run = new RunFolder(_temp.Path);
+        _ = new TempFolder(run, null, @"C:\Example\SomeTests.cs", 7);
+        var folder = new TempFolder(run, ["cmd"]);
+        folder.Dispose();
+        await folder.Gone;
+        folder.Gone = Task.FromException(new InvalidOperationException("example"));
+
+        Assert.Equal(["SomeTests.cs:7"], await run.End());
+        Assert.Equal("example", run.Fault?.Message);
+        Assert.Empty(Left);
+    }
+
+    /// <summary>An IDE runs the tests again in the same process.</summary>
+    [Fact]
+    public async Task A_second_run_in_the_same_process_has_a_folder_of_its_own()
+    {
+        var runs = new CurrentRun(_temp.Path);
+        Assert.Null(runs.Take());
+        var first = runs.Folder;
+        Assert.Same(first, runs.Folder);
+        Assert.Same(first, runs.Take());
+        await first.End();
+
+        var second = runs.Folder;
+        Assert.NotEqual(first.Path, second.Path);
+        // Held as the first was: no other run may remove it.
+        RunFolder.RemoveLeftovers(_temp.Path);
+        Assert.Equal([second.Path], Left);
+        await runs.Take()!.End();
         Assert.Empty(Left);
     }
 
