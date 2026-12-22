@@ -25,6 +25,8 @@ const DROP = [
   'apple', 'facebook', 'google', 'steam',
   // Programs the pilot may have added: a report counts them and does not name them.
   'discord', 'little', 'navmap', 'volanta',
+  // The names of the plugins' tints: colours, some of them first names, surnames or an airline.
+  'azure', 'copper', 'cyan', 'indigo', 'olive', 'plum', 'rose', 'sand', 'slate', 'teal',
 ];
 
 /** Stands where a value goes into a sentence: a word it touches is no word. */
