@@ -96,6 +96,28 @@ public sealed class RealWeatherTests
         Assert.Null(FlightBrief.Ahead(found, found[1].ToNm + RouteWarnings.EdgeNm + 1));
     }
 
+    private static readonly (double, double)[] AcrossTheRoute = [(-36, -23.2), (-36, -22.8), (-34, -22.8), (-34, -23.2)];
+
+    [Fact]
+    public void All_that_lie_on_the_route_are_told_whatever_the_plan_s_time_there()
+    {
+        AreaWarning At(double from, double to, double? low = 20000, double? top = 30000) => new("turbulence", low, top, Now.AddHours(from), Now.AddHours(to), AcrossTheRoute);
+        // The plan has the aircraft there at 10:24: the second begins after that, the third has another level, the fourth is given twice.
+        AreaWarning[] read = [At(-2, 4), At(2, 5), At(-2, 4, 40000, 45000), At(-2, 4), At(-2, 3, null, null)];
+        Assert.Single(RouteWarnings.On(Plan, read)!);
+        Assert.Equal(4, RouteWarnings.Touching(Plan, read).Count);
+        var lying = RouteWarnings.Lying(Plan, read);
+        Assert.Equal([(true, Now.AddHours(4)), (true, Now.AddHours(5)), (false, Now.AddHours(3))], lying.Select(w => (w.LevelTold, w.Until)));
+        Assert.All(lying, w => Assert.Equal(("turbulence", "XAAAC"), (w.Kind, w.Near)));
+    }
+
+    [Fact]
+    public void A_level_the_plan_does_not_give_leaves_no_warning_out()
+    {
+        var blind = Plan with { Fixes = [.. Plan.Fixes.Select(f => f with { AltitudeFt = null })] };
+        Assert.Single(RouteWarnings.Lying(blind, [new("turbulence", 20000, 30000, Now, Now.AddHours(4), AcrossTheRoute)]));
+    }
+
     [Fact]
     public void The_flight_brief_is_five_lines_of_values()
     {

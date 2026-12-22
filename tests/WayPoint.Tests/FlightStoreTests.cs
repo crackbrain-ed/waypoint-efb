@@ -917,10 +917,11 @@ public sealed class FlightStoreTests : IDisposable
         store.SaveTwin("a", Twin());
         var day30 = At(0).AddDays(30);
         Assert.Equal(0, store.PurgeReal(day30.AddMilliseconds(-1)));
-        Assert.Equal(1, store.PurgeReal(day30));
+        // The row, and what the twin held.
+        Assert.Equal(2, store.PurgeReal(day30));
         Assert.Null(store.LoadReal("a", "match"));
         Assert.NotNull(store.LoadReal("b", "match"));
-        Assert.NotNull(store.LoadTwin("a"));
+        Assert.Equal(("found", null), (store.LoadTwin("a")!.Outcome, store.LoadTwin("a")!.Number));
     }
 
     [Fact]

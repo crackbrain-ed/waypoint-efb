@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import type { SectorCardView } from '../sectorWeather.ts';
 import type { WeatherCardView, WeatherRow } from '../weatherWords.ts';
 import { formatNumber } from '../viewModel.ts';
 import { Icon } from './Icon.tsx';
@@ -32,6 +33,30 @@ function Sky({ layers }: { layers: WeatherCardView['sky'] }) {
 }
 
 const Rows = ({ rows }: { rows: WeatherRow[] }) => <ul className="ol-wx__rows">{rows.map((r) => <li key={r.key}><Icon name={r.icon} /><span>{r.text}</span></li>)}</ul>;
+
+/** The weather of the part being flown: the sim's at the aircraft, the plan's ahead, and the warnings on the way. */
+export function SectorCard({ card }: { card: SectorCardView }) {
+  return (
+    <section className="ol-box ol-wx">
+      <h2 className="ol-box__title"><Icon name="cloud" />On this sector{card.until && <span className="ol-wx__src">{card.until}</span>}</h2>
+      <ul className="ol-rows ol-rows1" aria-label="On this sector">
+        {card.rows.map((r) => (
+          <li key={r.key} data-state={r.state}>
+            <span className="ol-rows__k"><Icon name={r.icon} />{r.label}</span>
+            <b>{r.value}{r.value && ' '}{r.source && <small>{r.source}</small>}{r.source && r.flag && ' '}{r.flag && <span className="wp-vital__flag">{r.flag}</span>}</b>
+          </li>
+        ))}
+      </ul>
+      {card.more && <p className="ol-read">{card.more}</p>}
+      {card.lines.length > 0 && (
+        <ul className="ol-wx__rows ol-wx__warned">
+          {card.lines.map((l, i) => <li key={i} data-warn={l.strong ? '' : undefined}><Icon name={l.icon} /><span>{l.strong && <b>{l.strong}</b>}{l.text}</span></li>)}
+        </ul>
+      )}
+      {card.foot && <p className="ol-read">{card.foot}</p>}
+    </section>
+  );
+}
 
 /** One airport's weather in words, where it comes from, and the report itself a press away. */
 export function WeatherCard({ card }: { card: WeatherCardView }) {

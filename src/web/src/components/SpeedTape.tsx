@@ -2,8 +2,8 @@
 const STEP = 2;
 const MIDDLE = 86;
 
-/** The indicated airspeed as a tape: the one place it stands on the page. The picture's own label says it in words. */
-export function SpeedTape({ ias }: { ias: number }) {
+/** The indicated airspeed as a tape, the Mach number under it: the one place they stand on the page. The picture's own label says them in words. */
+export function SpeedTape({ ias, mach }: { ias: number; mach: string | null }) {
   const shown = Math.round(ias);
   const first = Math.max(0, Math.ceil((shown - 60) / 10) * 10);
   const marks = Array.from({ length: 13 }, (_, i) => first + i * 10).filter((v) => v <= shown + 60);
@@ -27,6 +27,7 @@ export function SpeedTape({ ias }: { ias: number }) {
       </svg>
       <path className="ol-g-iaswin" d="M6 104H42a6 6 0 0 1 6 6l6 8-6 8a6 6 0 0 1-6 6H6a6 6 0 0 1-6-6v-16a6 6 0 0 1 6-6Z" />
       <text className="ol-g-t ol-g-t--strong ol-g-mono ol-g-number" x="24" y="124" textAnchor="middle">{shown}</text>
+      {mach !== null && <text className="ol-g-t ol-g-t--strong ol-g-mono" x="24" y="222" textAnchor="middle">{mach}</text>}
     </g>
   );
 }

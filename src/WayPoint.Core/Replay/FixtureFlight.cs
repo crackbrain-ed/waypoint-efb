@@ -17,7 +17,7 @@ public sealed class FixtureFlight
         "lat", "lon", "altitudeFt", "pressureAltitudeFt", "heightAboveGroundFt", "indicatedSpeedKt", "groundSpeedKt",
         "verticalSpeedFpm", "headingMagneticDeg", "windFromDeg", "windSpeedKt", "fuelKg", "touchdownVelocityFps", "touchdownPitchDeg", "touchdownBankDeg",
         "temperatureC", "visibilityM", "seaLevelPressureHpa", "gsxRefuel", "gsxBoarding", "gsxBoarded", "any2gsxPort",
-        "peakG", "flapsIndex", "simRate", "localiser", "glideSlope", "mach", "flapPositions",
+        "peakG", "flapsIndex", "simRate", "localiser", "glideSlope", "mach", "flapPositions", "gsxCargo",
     ];
 
     private static readonly string[] Booleans = ["onGround", "parkingBrake", "gearDown", "slew", "hasGlideSlope", "autopilot"];
@@ -178,6 +178,7 @@ public sealed class FixtureFlight
             GsxBoardingState = (int?)(Step("gsxBoarding", t) as double?),
             GsxBoarded = (int?)(Step("gsxBoarded", t) as double?),
             Any2GsxPort = (int?)(Step("any2gsxPort", t) as double?),
+            GsxCargoPercent = (int?)(Step("gsxCargo", t) as double?),
             TouchdownVelocityFps = Step("touchdownVelocityFps", t) as double?,
             TouchdownPitchDeg = Step("touchdownPitchDeg", t) as double?,
             TouchdownBankDeg = Step("touchdownBankDeg", t) as double?,

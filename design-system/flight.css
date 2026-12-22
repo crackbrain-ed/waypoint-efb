@@ -22,6 +22,8 @@
 .ol-box__title { margin: 0 0 var(--space-2); display: flex; align-items: center; gap: var(--space-2); color: var(--color-text-muted); font-size: var(--type-label-size); line-height: var(--type-label-leading); font-weight: var(--weight-medium); }
 .ol-box .wp-also { margin: 0; }
 .ol-box .wp-ahead { border: 0; padding: 0; background: none; }
+/* the old board left them out on a phone; in this box they are all there is */
+.ol-box .wp-ahead__item { display: grid; }
 .ol-rows { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; }
 .ol-rows > li { display: flex; align-items: baseline; justify-content: space-between; gap: var(--space-3); padding: var(--space-2) 0; border-top: var(--border-width) solid var(--color-border-subtle); font-size: var(--type-label-size); line-height: var(--type-label-leading); }
 .ol-rows > li:first-child { border-top: 0; }
@@ -164,6 +166,12 @@ button.ol-chip:hover { background: var(--color-surface-raised); }
 .ol-wx__foot { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); margin: var(--space-1) 0 calc(var(--space-1) * -1); }
 .ol-wx__differs { display: inline-flex; align-items: center; gap: var(--space-1); color: var(--color-text-muted); font-size: var(--type-caption-size); line-height: var(--type-caption-leading); }
 .ol-wx__differs .wp-icon { width: var(--icon-size-xs); height: var(--icon-size-xs); }
+/* the part being flown (1.0.12): the sim's readings, the plan's winds, then the warnings on the way */
+.ol-stack { display: flex; flex-direction: column; gap: var(--space-3); min-width: 0; }
+.ol-rows > li:is([data-state="stale"], [data-state="unknown"]) > b { color: var(--color-text-faint); }
+.ol-wx__warned { margin-top: var(--space-1); padding-top: var(--space-2); border-top: var(--border-width) solid var(--color-border-subtle); }
+.ol-wx__warned b { font-weight: var(--weight-semibold); }
+.ol-wx__warned li[data-warn] :is(.wp-icon, b) { color: var(--color-status-mismatch-fg); }
 .ol-wx__none { display: flex; align-items: center; gap: var(--space-2); margin: 0; font-size: var(--type-body-size); line-height: var(--type-body-leading); font-weight: var(--weight-medium); }
 
 /* ---------- tablet: the gates become one row over the open leg ---------- */
@@ -182,6 +190,11 @@ button.ol-chip:hover { background: var(--color-surface-raised); }
   .ol-chip--next .ol-chip__name { color: var(--color-text); }
   .ol-open { grid-column: 1 / -1; grid-row: 2; height: auto; min-height: calc(var(--ol-legs) - var(--space-12)); padding-bottom: var(--space-2); }
   .ol-open__line { display: none; }
+  /* the minute ticks stay (1.0.12): the line holds them alone, without its dots, in the space above the words (the head's
+     top padding), and they end where the next gate begins */
+  .ol-open__line:has(> .ol-open__ticks) { display: block; top: 0; border-top: 0; }
+  .ol-open__line:has(> .ol-open__ticks)::before, .ol-open__line:has(> .ol-open__ticks) .ol-pip { display: none; }
+  .ol-open__ticks { top: var(--space-0-5); right: calc(var(--ol-next) + var(--space-3)); }
   .ol-values { padding-top: var(--space-2); }
   .ol-next { padding-top: var(--space-4); }
   .ol-next::before { content: none; }
@@ -198,6 +211,7 @@ button.ol-chip:hover { background: var(--color-surface-raised); }
   .ol-legs .ol-chip > :not(.ol-chip__mark) { display: none; }
   .ol-legs .ol-here { flex: 0 0 auto; background: none; padding: calc(var(--ol-line) + var(--space-3)) var(--space-3) var(--space-2); }
   .ol-legs .ol-open { flex: 1 0 100%; order: 9; display: flex; flex-direction: column; height: auto; border: 0; border-top: var(--border-width) solid var(--color-border-subtle); border-radius: 0; box-shadow: none; }
+  .ol-open__ticks { right: var(--space-5); }
   .ol-values { align-self: stretch; padding: var(--space-1) var(--space-1) 0; }
   .ol-instr { align-self: center; padding: 0 0 var(--space-2); }
   .ol-next { display: grid; grid-template-columns: minmax(0, 1fr) auto; justify-items: start; align-items: baseline; gap: 0 var(--space-3); padding: var(--space-3) var(--space-4); border-left: 0; border-top: var(--border-width) solid var(--color-border-subtle); text-align: start; }
@@ -273,7 +287,7 @@ button.ol-chip:hover { background: var(--color-surface-raised); }
 }
 
 /* ---------- motion: calm and few. A gate folds, the next leg opens, the dot glides; each instrument has one small move.
-   Nothing loops fast, nothing blinks, no figure is animated. With reduced motion everything swaps at once. ---------- */
+   Nothing loops fast, nothing blinks, and the only figure that moves is a digit of the loading that changed (1.0.12). With reduced motion everything swaps at once. ---------- */
 .ol-open__line::before, .ol-pip { transition: none; }
 @media (prefers-reduced-motion: no-preference) {
   @keyframes ol-open-in { from { opacity: 0; transform: translateX(var(--space-6)); } }
@@ -482,17 +496,34 @@ button.ol-chip:hover { background: var(--color-surface-raised); }
 /* where the window is too low for both, the page gets room at its foot and the last box scrolls clear of the card */
 @media (max-height: 899px) and (min-width: 1256px) { .ol-page[data-ask] { padding-bottom: calc(var(--space-12) * 4.5); } }
 
-/* ---------- the services at the stand: one line each, its own state in a word and a bar ---------- */
+/* ---------- the services at the stand: one line each, how much of how much or its state in a word, over its bar ---------- */
 .ol-g-tocome { stroke: var(--color-text-faint); stroke-width: var(--border-width-strong); stroke-dasharray: 1 6; stroke-linecap: round; }
 .ol-g-done { fill: var(--color-status-ok-fg); }
 .ol-g-check { color: var(--color-status-ok-fg); fill: none; stroke: currentColor; stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
 .ol-sv[data-state="running"] .ol-g-icon, .ol-sv[data-state="called"] .ol-g-icon { color: var(--color-accent-text); }
 @media (prefers-reduced-motion: no-preference) {
-  .ol-a-run { animation: ol-run calc(var(--motion-breathe) / 2) var(--ease-in-out) infinite alternate; }
-  @keyframes ol-run { from { transform: translateX(8px); } to { transform: translateX(44px); } }
+  .ol-a-run { animation: ol-run var(--motion-breathe) var(--ease-in-out) infinite alternate; }
+  @keyframes ol-run { to { transform: translateX(184px); } }
 }
-@media (prefers-reduced-motion: reduce) { .ol-a-run { width: 76px; opacity: 0.5; } }
-:root[data-motion="reduced"] .ol-a-run { width: 76px; opacity: 0.5; }
+@media (prefers-reduced-motion: reduce) { .ol-a-run { width: 248px; opacity: 0.5; } }
+:root[data-motion="reduced"] .ol-a-run { width: 248px; opacity: 0.5; }
+/* how much of how much: `.ol-count` > `b.ol-flip` + the plan's part with its tag. Short of room, the tag goes first and then
+   the plan's part, under the line's clipped edge; the number itself is never cut */
+.ol-count { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: flex-end; gap: var(--space-2) var(--space-1); color: var(--color-text-muted); font-size: var(--type-caption-size); line-height: var(--type-caption-leading); white-space: nowrap; }
+/* without the tag's border the line starts where the others do */
+.ol-count:not(:has(.wp-vital__flag)) { padding-top: var(--border-width); }
+.ol-flip { flex: none; display: inline-flex; color: var(--color-text); font-family: var(--font-mono); font-weight: var(--weight-semibold); }
+.ol-flip__place { position: relative; display: inline-block; }
+.ol-flip__now { display: inline-block; }
+/* the digit before is there only while it folds away */
+.ol-flip__was { display: none; }
+/* a digit that changed flips once: the old one folds shut, the new one opens. The rest of the number stands. */
+@media (prefers-reduced-motion: no-preference) {
+  :root:not([data-motion="reduced"]) .ol-flip__was { position: absolute; inset: 0; display: inline-block; animation: ol-flip-was var(--motion-flip) var(--ease-in-out) both; }
+  :root:not([data-motion="reduced"]) .ol-flip__now { animation: ol-flip-now var(--motion-flip) var(--ease-in-out) both; }
+  @keyframes ol-flip-was { 50%, to { transform: scaleY(0); } }
+  @keyframes ol-flip-now { from, 50% { transform: scaleY(0); } }
+}
 
 /* ---------- indicated airspeed, as a tape ---------- */
 .ol-g-ias { fill: var(--color-bg-sunken); fill-opacity: 0.55; stroke: var(--color-border-strong); stroke-width: var(--border-width); }
@@ -593,4 +624,10 @@ button.ol-chip--step { cursor: pointer; }
 @media (max-width: 600px) {
   .wp-app > .ol-ask { position: static; grid-area: bar; width: auto; max-height: 45dvh; margin: var(--space-2); }
   .ol-page[data-ask] { padding-bottom: 0; }
+}
+
+/* a fifth and a sixth value (the flap lever, the autopilot; 1.0.12) are a third row of the open leg: at the PC's width the
+   legs, else of one height, get the room and grow where a value needs a second row of words */
+@container olpage (min-width: 1120px) {
+  .ol-band > .ol-legs:has(.ol-values__grid > :nth-child(5)) { height: auto; min-height: calc(var(--space-12) * 9); }
 }

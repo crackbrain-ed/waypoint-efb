@@ -74,6 +74,18 @@ test('the panel presses once, even twice, and reads the debrief again', async ()
   page.unmount();
 });
 
+test('a cleared real flight says so in one line, offers nothing, and keeps the comparison', async () => {
+  const gone = { number: null, type: null, day: null, summary: null };
+  const debrief = { ...loadDebrief('example'), real: real({ ...gone, compare: { state: 'noTrack', credits: 40 } }) };
+  let page = await opened(debrief);
+  assert.equal(page.text('section[aria-labelledby="real-title"]'), "The real flightThe real flight's details are no longer kept.");
+  assert.equal(page.all('section[aria-labelledby="real-title"] button').length, 0);
+  page.unmount();
+  page = await opened({ ...debrief, real: real({ ...gone, compare: { state: 'done', credits: 40 }, lines: [{ topic: 'airTime', words: 'In the air: yours 92 min, the real flight 88 min.' }] }) });
+  assert.match(page.text('section[aria-labelledby="real-title"]'), /no longer kept\.In the air: yours 92 min, the real flight 88 min\.$/);
+  page.unmount();
+});
+
 test('a refusal of the comparison is shown in the banner', async () => {
   const debrief = { ...loadDebrief('example'), real: real() };
   const page = await opened(debrief, async () => { throw new Error('This would pass your monthly ceiling of 2,000 credits.'); });

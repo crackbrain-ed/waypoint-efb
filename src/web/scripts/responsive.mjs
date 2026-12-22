@@ -20,13 +20,15 @@ const args = process.argv.slice(2);
 const opt = (name) => { const i = args.indexOf(`--${name}`); return i >= 0 ? args[i + 1] : undefined; };
 const sizes = { 360: 780, 390: 844, 600: 960, 768: 1024, 1024: 768, 1280: 800, 1920: 1080 };
 const widths = (opt('widths') ?? Object.keys(sizes).join(',')).split(',').map(Number);
+// Widths checked only when named: the smallest phone the flight screen keeps its ticks on, and the last before the band folds.
+Object.assign(sizes, { 375: 812, 1119: 800 });
 const only = opt('only')?.split(',');
 const shots = opt('shots');
 const phone = 600;
 if (shots) mkdirSync(shots, { recursive: true });
 
 // A part further down the page is brought into sight again at every width.
-const inSight = { 'start-order': '.wp-flow-cap', 'fly-profile': '#fly-profile-list', 'fly-typing': '#fly-to', 'fly-airline-typing': '#fly-to', 'fly-aircraft-mismatch': '.fx-fact__note' };
+const inSight = { 'flows-row': '.wp-flow-step[data-open]', 'flows-foot': '.wp-flow-mains', 'start-order': '.wp-flow-cap', 'fly-profile': '#fly-profile-list', 'fly-typing': '#fly-to', 'fly-airline-typing': '#fly-to', 'fly-aircraft-mismatch': '.fx-fact__note' };
 // On Fly, Dispatch is in sight at every width without scrolling.
 const dispatchSeen = `(() => {
   const el = document.querySelector('.fx-dispatch');

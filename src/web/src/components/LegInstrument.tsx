@@ -3,6 +3,7 @@ import type { Ends } from '../flightPage.ts';
 import type { Instrument, OpenLeg, Service } from '../openLeg.ts';
 import { altitudeText, formatNumber } from '../viewModel.ts';
 import { AircraftShape } from './AircraftShape.tsx';
+import { FlipNumber } from './FlipNumber.tsx';
 import { SkylineIn } from './Skyline.tsx';
 import { SpeedTape } from './SpeedTape.tsx';
 
@@ -36,31 +37,50 @@ const level = (ft: number) => {
 /** A name from the plan, short enough for its place. */
 const short = (ident: string) => (ident.length > 8 ? `${ident.slice(0, 7)}…` : ident);
 
-/** One line a service: its own state in a word and a bar. Only what GSX counts fills; one at work without a count moves. */
-function ServiceLine({ s, at }: { s: Service; at: number }) {
-  const y = 112 + 25 * at;
+/** Where a service at work shows itself on the aircraft: the truck under it, the holds, the door. */
+const working: Record<Service['id'], ReactNode> = {
+  fuel: <Sign name="fuel-truck" x={3} y={70} size={22} />,
+  cargo: <Sign name="briefcase" x={44} y={77} size={15} />,
+  boarding: <Sign name="passengers" x={171} y={28} size={18} />,
+};
+
+/** One service: how much of how much, or its state in a word, over its bar. Only a count fills the bar; one at work without a count moves, and its track is empty once the reading is old. */
+function ServiceLine({ s, at, still }: { s: Service; at: number; still: boolean }) {
+  const y = 100 + 37 * at;
   const busy = s.state === 'running' || s.state === 'called';
+  const bar = { x: 32, y: y + 21, height: 6 };
+  // The count gets all the room its name leaves.
+  const left = s.id === 'boarding' ? 104 : 72;
   return (
     <g className="ol-sv" data-state={s.state}>
-      {s.state === 'running' && (s.id === 'fuel' ? <Sign name="fuel-truck" x={3} y={70} size={22} /> : <Sign name="passengers" x={171} y={28} size={18} />)}
-      <Sign name={s.icon} x={8} y={y} size={16} />
-      <T x={32} y={y + 13}>{s.name}</T>
-      {s.state === 'done' ? <rect className="ol-g-done" x="112" y={y + 6} width="76" height="6" rx="3" />
-        : !busy ? <line className="ol-g-tocome" x1="112" y1={y + 9} x2="188" y2={y + 9} /> : (
+      {s.state === 'running' && working[s.id]}
+      <Sign name={s.icon} x={8} y={y + 2} size={16} />
+      <T x={32} y={y + 14}>{s.name}</T>
+      {s.state === 'done' ? <rect className="ol-g-done" {...bar} width="248" rx="3" />
+        : !busy ? <line className="ol-g-tocome" x1="32" y1={y + 24} x2="280" y2={y + 24} /> : (
           <>
-            <rect className="ol-g-tape" x="112" y={y + 6} width="76" height="6" rx="3" />
-            {s.share !== null ? <rect className="ol-g-fill ol-a-grow" x="112" y={y + 6} width={Math.round(s.share * 760) / 10} height="6" rx="3" />
-              : s.state === 'running' && <svg x="112" y={y + 6} width="76" height="6"><rect className="ol-g-fill ol-a-run" width="24" height="6" rx="3" /></svg>}
+            <rect className="ol-g-tape" {...bar} width="248" rx="3" />
+            {s.share !== null ? <rect className="ol-g-fill ol-a-grow" {...bar} width={Math.floor(s.share * 2480) / 10} rx="3" />
+              : s.state === 'running' && !still && <svg {...bar} width="248"><rect className="ol-g-fill ol-a-run" width="64" height="6" rx="3" /></svg>}
           </>
         )}
       {/* The check is the word: a done service shows no 'Done' beside it. The picture's label still says it. */}
-      {s.state === 'done' ? <Sign name="check" x={266} y={y + 1} size={14} /> : <T x={280} y={y + 13} strong={busy} end>{s.word}</T>}
+      {s.state === 'done' ? <Sign name="check" x={266} y={y + 2} size={14} />
+        : !s.count ? <T x={280} y={y + 14} strong={busy} end>{s.word}</T> : (
+          <foreignObject x={left} y={y} width={280 - left} height="20">
+            <div className="ol-count">
+              <FlipNumber text={s.count.now} still={still} />
+              {s.count.plan === null ? s.count.unit && <span>{s.count.unit}</span>
+                : <><span>of {s.count.plan}{s.count.unit && ` ${s.count.unit}`}</span><span className="wp-vital__flag">plan</span></>}
+            </div>
+          </foreignObject>
+        )}
     </g>
   );
 }
 
 /** The departure's city behind the aircraft at the stand, the arrival's once parked; the terminal and its jetway in front. */
-function Stand({ view, type, ends }: { view: Of<'stand'>; type: string | null; ends: Ends }) {
+function Stand({ view, type, ends, still }: { view: Of<'stand'>; type: string | null; ends: Ends; still: boolean }) {
   const g = view.parked ? 142 : 92;
   return (
     <>
@@ -72,7 +92,7 @@ function Stand({ view, type, ends }: { view: Of<'stand'>; type: string | null; e
       <line className="ol-g-post" x1="160" y1={g - 33} x2="160" y2={g} />
       <line className="ol-g-ground" x1="8" y1={g} x2="280" y2={g} />
       {view.aircraft && <g className="ol-a-settle"><AircraftShape type={type} place={view.parked ? 'parked' : 'stand'} x={99} y={g} grounded /></g>}
-      {view.services.map((s, i) => <ServiceLine s={s} at={i} key={s.id} />)}
+      {view.services.map((s, i) => <ServiceLine s={s} at={i} still={still} key={s.id} />)}
     </>
   );
 }
@@ -232,14 +252,14 @@ export function LegInstrument({ instrument, ends, type, letterAt }: {
   /** When the ATIS whose letter it shows was made. */
   letterAt: string | null;
 }) {
-  const { view, label, ias, faint } = instrument;
+  const { view, label, ias, mach, faint } = instrument;
   const height = view.kind === 'stand' && !view.parked ? 212 : 232;
   return (
     <div className="ol-instr" data-faint={faint ? '' : undefined}>
       <svg className="ol-instr__svg" role="img" aria-label={label} width="280" height={height} viewBox={`0 0 280 ${height}`} focusable="false">
-        {view.kind === 'stand' ? <Stand view={view} type={type} ends={ends} /> : view.kind === 'runway' ? <Runway view={view} type={type} letterAt={letterAt} />
+        {view.kind === 'stand' ? <Stand view={view} type={type} ends={ends} still={faint} /> : view.kind === 'runway' ? <Runway view={view} type={type} letterAt={letterAt} />
           : view.kind === 'climb' ? <Climb view={view} type={type} /> : view.kind === 'route' ? <Route view={view} type={type} /> : <Path view={view} type={type} />}
-        {ias !== null && <SpeedTape ias={ias} />}
+        {ias !== null && <SpeedTape ias={ias} mach={mach} />}
       </svg>
     </div>
   );

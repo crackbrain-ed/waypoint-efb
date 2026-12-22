@@ -114,8 +114,13 @@ export function useSetup({ setup, postSetup }: SetupCalls, onAnswer?: (before: S
     }
     setLooking(false);
   };
+  /** The apps as the core has them now, read without asking it to change or look for anything. */
+  const readApps = async () => {
+    const next = await setup();
+    if (held.current) show({ ...held.current, apps: next.apps });
+  };
   const question = asking && <HistoryQuestion answer={asking} />;
-  return { view, problem, busy, post, looking, scan, question, turnedDown };
+  return { view, problem, busy, post, looking, scan, readApps, question, turnedDown };
 }
 
 function Tiles({ ids }: { ids: string[] }) {

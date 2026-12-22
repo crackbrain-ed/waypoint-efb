@@ -63,7 +63,7 @@ public sealed partial class StoreBackup(string store, TimeProvider clock, Func<s
 
     public string Folder => Path.Combine(Path.GetDirectoryName(_store)!, FolderName);
 
-    private static long? FreeSpace(string path)
+    internal static long? FreeSpace(string path)
     {
         try { return new DriveInfo(Path.GetPathRoot(path)!).AvailableFreeSpace; }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException or ArgumentException) { return null; }

@@ -17,7 +17,7 @@ function ms(name: string): number {
 }
 
 const loops = ['--motion-breathe', '--motion-arc-turn', '--motion-shimmer'];
-const oneShots = ['--motion-tick-draw', '--motion-line-fill', '--motion-shake', '--motion-print', '--motion-tear'];
+const oneShots = ['--motion-tick-draw', '--motion-line-fill', '--motion-shake', '--motion-print', '--motion-tear', '--motion-flip'];
 
 test('round 16 keyframes exist and every loop is at least 1200 ms', () => {
   for (const name of ['wp-breathe', 'wp-draw', 'wp-fill-x', 'wp-shake', 'wp-print', 'wp-shimmer']) assert.match(round16, new RegExp(`@keyframes ${name}\\b`));
@@ -48,6 +48,25 @@ test('the ring of the reading sign turns only without less motion, for the syste
   const still = rules.filter(([, , body]) => /animation: none/.test(body));
   assert.ok(still.some((r) => r.index > reduce && !r[1].includes('&')), 'the system setting');
   assert.ok(still.some((r) => r.index > round16.indexOf(':root[data-motion="reduced"]', reduce) && r[1].includes('& .wp-reading__ring')), 'the app switch');
+});
+
+test('V9 risk 2: a digit flips once and only without less motion, for the system setting and the app switch', () => {
+  const flight = read('../../../design-system/flight.css').replace(/\/\*[\s\S]*?\*\//g, '');
+  const moving = [...flight.matchAll(/([^{}]*\.ol-flip__(?:was|now)[^{}]*)\{([^}]*)\}/g)].filter(([, , body]) => /animation|transition/.test(body));
+  assert.equal(moving.length, 2);
+  for (const rule of moving) {
+    assert.match(rule[1], /:root:not\(\[data-motion="reduced"\]\)/, 'the app switch');
+    const before = flight.slice(0, rule.index);
+    const block = before.slice(before.lastIndexOf('@media'));
+    assert.match(block, /^@media \(prefers-reduced-motion: no-preference\) \{/, 'the system setting');
+    assert.ok(block.split('{').length > block.split('}').length, 'inside that block');
+    assert.match(rule[2], /var\(--motion-flip\)/);
+    assert.doesNotMatch(rule[2], /infinite|alternate/);
+  }
+  assert.match(flight, /\.ol-flip__was \{ display: none; \}/, 'with less motion the digit before is not there');
+  // Short of room the count wraps under its clipped edge from the end: the tag, then the plan's part, never a digit.
+  assert.match(flight, /\.ol-count \{[^}]*flex-wrap: wrap/);
+  assert.match(flight, /\.ol-flip \{ flex: none;/);
 });
 
 test('no round 16 animation runs outside a no-preference guard', () => {

@@ -541,6 +541,8 @@
     font-variant-numeric: tabular-nums;
   }
   .wp-tab-panel { padding-top: var(--space-4); }
+  /* Four tabs of a dialog on one line of a phone. */
+  @media (max-width: 600px) { .wp-dialog .wp-tabs { gap: 0; } .wp-dialog .wp-tab { padding-inline: var(--space-1); } }
   /* Side tabs: the same tabs stacked in a column, the current one marked by a bar on its left (Settings). */
   .wp-tabs--side { flex-direction: column; gap: var(--space-1); border-bottom: 0; overflow: visible; }
   .wp-tabs--side .wp-tab { justify-content: flex-start; border-radius: var(--radius-md); padding: 0 var(--space-3); }
@@ -1531,11 +1533,14 @@
      only); a press beside a switch stands there too. Every control sits centred in one control column; a line that is
      not moved keeps the arrows' room.
        ol.wp-flow-steps.wp-flow-steps--lines > li.wp-flow-cap | li.wp-flow-step >
-         __order .wp-icon-tile __text(__head(__name __state .wp-button?) __note) __control(.wp-switch | .wp-button) __move? */
+         __order .wp-icon-tile __text(__head(__name __state .wp-button?) __note __left?) __control(.wp-switch | .wp-button) __move?
+     The line of an app or a program opens in place, one at a time: button.wp-flow-step__toggle ("Change" or "Details")
+     beside the name, and under the words
+         .wp-flow-step__panel(.wp-conn__edit-row .wp-field? .wp-flow-step__about(p .wp-button?))
+     __left says why an app stayed open. The two main switches stand at the foot of the flow: .wp-flow-mains > .wp-list-row x 2. */
   .wp-flows { min-width: 0; }
+  .wp-flow-steps--lines, .wp-flow-mains { --flow-text-w: var(--p-size-640); --flow-control-w: var(--p-size-88); }
   .wp-flow-steps--lines {
-    --flow-text-w: var(--p-size-640);
-    --flow-control-w: var(--p-size-88);
     display: grid;
     grid-template-columns: var(--space-6) auto minmax(0, var(--flow-text-w)) var(--flow-control-w) 1fr;
     column-gap: var(--space-4);
@@ -1543,7 +1548,8 @@
   }
   .wp-flow-steps--lines:has(> .wp-flow-step > .wp-flow-step__move) { grid-template-columns: var(--space-6) auto minmax(0, var(--flow-text-w)) var(--flow-control-w) auto 1fr; }
   .wp-flow-steps--lines > .wp-flow-cap { grid-column: 1 / -1; }
-  .wp-flow-steps--lines > .wp-flow-step { grid-column: 1 / -1; grid-template-columns: subgrid; column-gap: normal; }
+  /* relative: a word only a screen reader hears stays in its line. Outside it made the whole window scroll under the page. */
+  .wp-flow-steps--lines > .wp-flow-step { position: relative; grid-column: 1 / -1; grid-template-columns: subgrid; column-gap: normal; }
   .wp-flow-steps--lines .wp-flow-step__head { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-3); }
   .wp-flow-steps--lines .wp-flow-step__state { display: inline-flex; align-items: center; gap: var(--space-1); white-space: nowrap; }
   .wp-flow-steps--lines .wp-flow-step__state > .wp-icon { flex: none; width: var(--icon-size-xs); height: var(--icon-size-xs); }
@@ -1552,15 +1558,35 @@
      target without making its line taller. */
   .wp-flow-steps--lines .wp-flow-step__head > .wp-button { margin-block: calc(var(--space-3) * -1); padding-inline: var(--space-1); }
   .wp-flow-steps--lines .wp-flow-step__note .wp-info-trigger { margin-block: calc(var(--space-3) * -1); }
+  .wp-flow-steps--lines .wp-flow-step__toggle > .wp-icon { width: var(--icon-size-xs); height: var(--icon-size-xs); transition: transform var(--duration-fast) var(--ease-out); }
+  .wp-flow-steps--lines .wp-flow-step__toggle[aria-expanded="true"] > .wp-icon { transform: rotate(180deg); }
+  .wp-flow-steps--lines .wp-flow-step__left { margin-top: var(--space-0-5); color: var(--color-text); font-size: var(--type-caption-size); line-height: var(--type-caption-leading); }
+  .wp-flow-steps--lines > .wp-flow-step[data-open] { border-color: var(--color-border); }
+  .wp-flow-steps--lines .wp-flow-step__panel { grid-column: 3 / -1; display: flex; flex-direction: column; gap: var(--space-2); max-width: var(--flow-text-w); margin: var(--space-2) 0 0; padding: var(--space-2) 0 0; }
+  .wp-flow-steps--lines .wp-flow-step__panel > .wp-conn__edit-row { gap: var(--space-1) var(--space-4); }
+  .wp-flow-step__about { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2); }
+  .wp-flow-step__about > p { flex: 1 1 var(--width-popover); margin: 0; color: var(--color-text-muted); font-size: var(--type-caption-size); line-height: var(--type-caption-leading); }
+  .wp-flow-mains { margin-top: var(--space-4); padding: var(--space-2) var(--space-3) 0; border-top: var(--border-width) solid var(--color-border-subtle); }
+  /* Its icons, words and switches stand under those of the lines. */
+  .wp-flows .wp-card > .wp-flow-mains > .wp-list-row:has(> .wp-list-row__lead) { grid-template-columns: auto minmax(0, var(--flow-text-w)) var(--flow-control-w); justify-content: start; column-gap: var(--space-4); padding-inline-start: calc(var(--space-6) + var(--space-1)); }
+  .wp-flow-mains > .wp-list-row > span:empty { display: none; }
+  .wp-flow-mains > .wp-list-row > .wp-list-row__lead { width: auto; }
+  .wp-flows .wp-flow-mains > .wp-list-row > .wp-list-row__trail { display: flex; grid-column: 3; justify-content: center; }
   @media (max-width: 600px) {
     /* A phone: the name, its state and words take the width; the control and the arrows the line under them, in the
        same columns. A line with neither keeps one line. */
     .wp-flow-steps--lines { grid-template-columns: var(--space-6) auto minmax(0, 1fr) var(--flow-control-w); column-gap: var(--space-3); }
     .wp-flow-steps--lines:has(> .wp-flow-step > .wp-flow-step__move) { grid-template-columns: var(--space-6) auto minmax(0, 1fr) var(--flow-control-w) auto; }
     .wp-flow-steps--lines > .wp-flow-step { row-gap: var(--space-2); align-items: start; }
+    /* The "i" in the words is a full target that reaches below them: the control stands clear of it. */
+    .wp-flow-steps--lines > .wp-flow-step:has(.wp-flow-step__note .wp-info-trigger) { row-gap: var(--space-3); }
     .wp-flow-steps--lines .wp-flow-step__text { grid-column: 3 / -1; }
     .wp-flow-steps--lines .wp-flow-step__control { grid-column: 4; grid-row: 2; }
     .wp-flow-steps--lines .wp-flow-step__move { grid-column: 5; grid-row: 2; }
+    .wp-flow-steps--lines .wp-flow-step__panel { grid-column: 1 / -1; grid-row: 3; margin-top: 0; }
+    /* The bar stands in a column here: its width for a desk would be its height, half the window with nothing in it. */
+    .wp-app:has(.wp-flows) > .wp-action-bar > .wp-ask { flex: none; }
+    .wp-flows .wp-card > .wp-flow-mains > .wp-list-row:has(> .wp-list-row__lead) { grid-template-columns: auto minmax(0, 1fr) auto; column-gap: var(--space-3); padding-inline-start: 0; }
     .wp-flow-steps--lines > .wp-flow-step:has(> .wp-flow-step__control:empty):not(:has(> .wp-flow-step__move > button)) { row-gap: 0; }
   }
 
@@ -4426,8 +4452,14 @@
   .wp-sheet--wide .wp-conn__edit-row { flex-direction: column; flex-wrap: nowrap; align-items: stretch; gap: var(--space-1); }
   .wp-sheet--wide .wp-conn__edit-row > .wp-input { flex: none; width: 100%; max-width: none; min-width: 0; box-sizing: border-box; }
   .wp-sheet--wide .wp-conn__edit-row > .wp-button { align-self: flex-end; margin-top: var(--space-1); }
+  .wp-sheet--wide .wp-conn > .wp-conn__proof { grid-column: 1 / -1; }
   .wp-sheet--wide .wp-conn__proof { display: block; }
   .wp-sheet--wide .wp-conn__proof > .wp-icon { display: inline-block; vertical-align: text-bottom; margin-inline-end: var(--space-1); }
+  /* A pick list in that line: beside its label, the note on a line of its own under both. */
+  .wp-sheet--wide .wp-conn__proof:has(> .wp-anchor) { display: grid; grid-template-columns: auto auto minmax(0, 1fr); align-items: center; gap: var(--space-1); }
+  .wp-sheet--wide .wp-conn__proof:has(> .wp-anchor) > .wp-icon { margin-inline-end: 0; }
+  .wp-sheet--wide .wp-conn__proof > .wp-anchor { margin-inline-start: var(--space-1); }
+  .wp-sheet--wide .wp-conn__proof > .wp-anchor ~ small { grid-column: 1 / -1; font-size: inherit; }
   @media (max-width: 1100px) {
     .wp-connections__cols { grid-template-columns: minmax(0, 1fr); }
   }

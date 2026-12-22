@@ -34,6 +34,7 @@ public class RecorderTests
         public void SaveReal(string flightId, string provider, string kind, string body, string? attribution, DateTimeOffset receivedAt) { }
         public WayPoint.Core.Recording.RealRow? LoadReal(string flightId, string kind) => null;
         public int PurgeReal(DateTimeOffset now) => 0;
+        public bool RebuildOnce() => true;
         public void SaveTwin(string flightId, WayPoint.Core.Recording.TwinRecord twin) { }
         public WayPoint.Core.Recording.TwinRecord? LoadTwin(string flightId) => null;
         public WayPoint.Core.Recording.ApproachRecord? LoadApproach(string flightId) => null;

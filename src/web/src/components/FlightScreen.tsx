@@ -23,7 +23,7 @@ import { FlightBand } from './FlightBand.tsx';
 import { MoreMenu } from './HeaderMenus.tsx';
 import { BriefBox } from './BriefBox.tsx';
 import { AlsoBox, AtcBox, RouteBox } from './LegBoxes.tsx';
-import { WeatherCard } from './WeatherCard.tsx';
+import { SectorCard, WeatherCard } from './WeatherCard.tsx';
 import { SILENT } from '../lost.ts';
 import { readingWords } from '../reading.ts';
 import { tooEarly, useWait, type Wait } from '../wait.ts';
@@ -384,8 +384,14 @@ export function FlightScreen({ snapshot, lost, answer, cancel, onDebrief, plan, 
                   {runShown(snapshot.flight?.starting) && <StartingRun snapshot={snapshot} disabled={pressing || lost} press={(type) => void post({ type })} />}
                   <Boxes>
                     {screen.stage !== 'resume' && (brief ? <BriefBox brief={brief} /> : page.leg.also.length > 0 && <AlsoBox rows={page.leg.also} />)}
-                    {page.ahead.length > 0 && <RouteBox items={page.ahead} />}
-                    {page.weather && <WeatherCard card={page.weather} />}
+                    {/* One column: the way to the next gate, its weather, and under it the arrival's. */}
+                    {page.sector ? (
+                      <div className="ol-stack">
+                        {page.ahead.length > 0 && <RouteBox items={page.ahead} />}
+                        <SectorCard card={page.sector} />
+                        {page.weather && <WeatherCard card={page.weather} />}
+                      </div>
+                    ) : page.weather && <WeatherCard card={page.weather} />}
                     {atcBox(snapshot) && page.leg.leg !== 'onStand' && <AtcBox atc={atcBox(snapshot)!} />}
                   </Boxes>
                 </>

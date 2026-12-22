@@ -52,11 +52,13 @@ public sealed class RealWorldServiceTests : IDisposable
 
     public void Dispose() { _store.Dispose(); _folder.Dispose(); }
 
+    private readonly List<string> _log = [];
+
     private RealWorldService Service()
     {
         var direct = new Direct(_session, _clock);
         var calls = new RealWorldCalls(_fr24, _adsb, _keys, _flaky, () => _setup.Settings.Fr24Ceiling, _clock, _ => { });
-        return new RealWorldService(calls, new TwinFinder(calls, _flaky, _clock), _flaky, direct, _setup, _keys, _clock, _ => { });
+        return new RealWorldService(calls, new TwinFinder(calls, _flaky, _clock), _flaky, direct, _setup, _keys, _clock, _log.Add);
     }
 
     private static readonly DateOnly Day = new(2026, 1, 10);
@@ -77,19 +79,123 @@ public sealed class RealWorldServiceTests : IDisposable
         new(new DateTimeOffset(2026, 1, 10, 10, 12, 0, TimeSpan.Zero).AddMinutes(minute), lat, -25, alt, 280);
 
     [Fact]
-    public async Task Purge_runs_at_start_and_again_after_a_day_and_not_before()
+    public async Task Purge_runs_at_start_and_again_every_hour()
     {
         _store.SaveReal("old", "fr24", "light", "{}", null, _clock.GetUtcNow().AddDays(-31));
         var service = Service();
         await service.TickAsync();
         Assert.Null(_store.LoadReal("old", "light"));
         _store.SaveReal("old2", "fr24", "light", "{}", null, _clock.GetUtcNow().AddDays(-31));
-        _clock.Advance(TimeSpan.FromHours(23));
-        await service.TickAsync();
-        Assert.NotNull(_store.LoadReal("old2", "light"));
-        _clock.Advance(TimeSpan.FromHours(2));
+        _clock.Advance(TimeSpan.FromHours(1));
         await service.TickAsync();
         Assert.Null(_store.LoadReal("old2", "light"));
+    }
+
+    [Fact]
+    public async Task While_wayPoint_stays_open_the_twin_is_cleared_when_its_30_days_are_over_and_the_debrief_still_opens()
+    {
+        DebriefSessionTests.Store(_store, Id, 1);
+        Twin(Found(full: true) with { LookedAt = _clock.GetUtcNow() });
+        var service = Service();
+        _clock.Advance(TimeSpan.FromDays(29));
+        await service.TickAsync();
+        Assert.Equal("XA101", _store.LoadTwin(Id)!.Number);
+        _clock.Advance(TimeSpan.FromDays(1) + TimeSpan.FromMinutes(1));
+        await service.TickAsync();
+        var real = _session.Debrief(Id, At(3000)).Debrief!.Real!;
+        // Its track can't be asked for any more, so nothing is offered that would be refused.
+        Assert.Equal(("found", null, null, null, "noTrack"), (real.Outcome, real.Number, real.Type, real.Day, real.Compare.State));
+        Assert.DoesNotContain(_log, l => l.Contains("XA101") || l.Contains(Id) || l.Contains("XEXA"));
+    }
+
+    [Fact]
+    public async Task Risk3_a_PC_clock_moved_months_ahead_or_an_hour_back_only_makes_the_real_flights_number_type_day_and_raw_rows_go_early()
+    {
+        var comparison = new RealComparisonRecord([new("airTime", "In the air: yours 92 min, the real flight 88 min.")], T0);
+        void Received(string id)
+        {
+            DebriefSessionTests.Store(_store, id, 1);
+            Twin(Found(full: true) with { LookedAt = _clock.GetUtcNow(), Comparison = comparison }, id);
+        }
+        bool Held(string id) => _store.LoadReal(id, "light") is not null && _store.LoadTwin(id) is { Number: "XA101", Type: "A320", Day: not null };
+        bool Gone(string id) => _store.LoadReal(id, "light") is null && _store.LoadTwin(id) is { Number: null, Type: null, Day: null };
+
+        var service = Service();
+        var right = _clock.GetUtcNow();
+        Received("before");
+        await service.TickAsync();
+        Assert.True(Held("before"));
+
+        // Months ahead: what was received today looks old. What is received meanwhile bears the wrong date.
+        _clock.SetWall(right.AddMonths(5));
+        await service.TickAsync();
+        Assert.True(Gone("before"));
+        Received("ahead");
+        await service.TickAsync();
+        Assert.True(Held("ahead"));
+
+        // Set right again: a date still to come can't be trusted.
+        _clock.SetWall(right);
+        await service.TickAsync();
+        Assert.True(Gone("ahead"));
+
+        // An hour back: only what was received within that hour.
+        Received("earlier");
+        _clock.SetWall(right.AddHours(2));
+        Received("late");
+        await service.TickAsync();
+        Assert.True(Held("earlier") && Held("late"));
+        _clock.SetWall(right.AddHours(1));
+        await service.TickAsync();
+        Assert.True(Held("earlier"));
+        Assert.True(Gone("late"));
+
+        foreach (var id in new[] { "before", "ahead", "earlier", "late" })
+        {
+            Assert.NotEmpty(_store.LoadTrack(id));
+            var real = _session.Debrief(id, At(3000)).Debrief!.Real!;
+            Assert.Equal(("found", "done", comparison.Lines.Single().Words), (real.Outcome, real.Compare.State, real.Lines.Single().Words));
+        }
+        Assert.DoesNotContain(_log, l => l.Contains("fail") || l.Contains("could not"));
+    }
+
+    [Fact]
+    public async Task A_purge_that_fails_is_logged_without_the_flight_and_done_at_the_next_hour()
+    {
+        Twin(Found() with { LookedAt = _clock.GetUtcNow().AddDays(-31) });
+        var service = Service();
+        _flaky.Closed = true;
+        await service.TickAsync();
+        Assert.Equal("Real-world answers older than 30 days could not be cleared; tried again in an hour.", Assert.Single(_log));
+        Assert.Equal("XA101", _store.LoadTwin(Id)!.Number);
+        _flaky.Closed = false;
+        await service.TickAsync();
+        Assert.Null(_store.LoadTwin(Id)!.Number);
+    }
+
+    [Fact]
+    public async Task An_older_file_is_built_anew_at_the_start_but_not_during_a_flight()
+    {
+        void Mark(string sql)
+        {
+            using var db = new Microsoft.Data.Sqlite.SqliteConnection($"Data Source={_folder.Db};Pooling=False");
+            db.Open();
+            using var command = db.CreateCommand();
+            command.CommandText = sql;
+            command.ExecuteNonQuery();
+        }
+        const string dropped = "TRACE-DROPPED";
+        bool There() => System.Text.Encoding.Latin1.GetString(RealAnswersTests.Raw(_folder.Db)).Contains(dropped);
+        Mark($"PRAGMA application_id = 0; CREATE TABLE gone (body TEXT); INSERT INTO gone VALUES (replace(hex(zeroblob(4000)), '00', '{dropped}')); DROP TABLE gone;");
+        Assert.True(There());
+        Assert.Equal(CommandResult.Ok, _session.Start(new("justFly", "XEXA", "XEXB"), At(0)));
+        Assert.False(_session.NothingRecorded);
+        var service = Service();
+        await service.TickAsync();
+        Assert.True(There());
+        Assert.Equal(CommandResult.Ok, _session.Cancel(_session.Snapshot(At(1)).Flight!.Id, At(1)));
+        await service.TickAsync();
+        Assert.False(There());
     }
 
     [Fact]

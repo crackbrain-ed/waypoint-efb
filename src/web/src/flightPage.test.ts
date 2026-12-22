@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs';
 import { after, beforeEach, test } from 'node:test';
 import { act, close, createElement, createRoot, document, media, render, source, window } from './testing/dom.ts';
 import { load, names } from './testing/snapshots.ts';
+import { frame } from './testing/skeleton.ts';
 import type { AskProps } from './askProps.ts';
 import type { Snapshot } from './state.ts';
 
@@ -252,4 +253,67 @@ test("the sim's fuel is never shown, with a plan or without", () => {
     assert.doesNotMatch(page.app.textContent!, /1,234,567/, name);
     page.unmount();
   }
+});
+
+test('V8, risk 2: a type nobody knows gives the position, and an odd type or name is text', () => {
+  for (const type of ['ZZZZ', '__proto__', '', evil]) {
+    const s = booked('plan-approach', type, 'sim');
+    s.values.flaps = { ...s.values.altitude, value: 2, state: 'ok', reason: null };
+    s.values.flapPositions = { ...s.values.flaps, value: 5 };
+    s.values.flapName = { value: null, state: 'unavailable', at: s.values.altitude.at, reason: 'noNames' };
+    const flaps = (page: ReturnType<typeof render>) => page.all('.ol-values .wp-vital').find((v) => v.querySelector('.wp-vital__label')!.textContent === 'Flaps')!;
+    const page = render(s);
+    assert.equal(flaps(page).querySelector('.wp-vital__value')!.textContent, 'Position 2 of 5', type);
+    page.unmount();
+    s.values.flapName = { ...s.values.flaps, value: evil };
+    const odd = render(s);
+    assert.equal(flaps(odd).querySelector('.wp-vital__value')!.textContent, evil);
+    assert.equal(flaps(odd).querySelectorAll('b, script, a').length, 0);
+    odd.unmount();
+  }
+});
+
+test('V8, risk 3: the tape draws the Mach number under the airspeed, and nothing for a broken one', () => {
+  const texts = (mach: unknown) => {
+    const s = load('plan-cruise');
+    s.values.pressureAltitude = { ...s.values.altitude, value: 36000 };
+    s.values.mach = { ...s.values.altitude, value: mach as number };
+    const page = render(s);
+    const found = page.all('.ol-instr svg > g > text').map((t) => t.textContent);
+    const label = page.find('.ol-instr__svg').getAttribute('aria-label')!;
+    page.unmount();
+    assert.ok(found.includes('IAS'));
+    assert.doesNotMatch(found.join(' ') + label, /NaN|undefined|null|Infinity/);
+    return found.filter((t) => t!.startsWith('M '));
+  };
+  assert.deepEqual(texts(0.78), ['M .78']);
+  for (const odd of [null, -0.2, Number.NaN, 9, '0.78']) assert.deepEqual(texts(odd), [], String(odd));
+});
+
+test('V8: the frames say flaps, autopilot and Mach as the page does', () => {
+  const label = (v: Element) => v.querySelector('.wp-vital__label')!.textContent!;
+  const said = (v: Element) => [v.querySelector('.wp-vital__value')!.textContent, v.querySelector('.wp-vital__plan')?.textContent ?? null, v.getAttribute('data-state')];
+  const of = (root: Element, name: string) => [...root.querySelectorAll('.ol-values .wp-vital')].filter((v) => label(v) === name).map(said)[0];
+  const reading = (s: Snapshot, key: string, value: string | number | boolean | null, reason = 'notReported') => { s.values[key] = { value, state: value === null ? 'unavailable' : 'ok', at: s.values.altitude.at, reason: value === null ? reason : null }; };
+  const cases: [string, PlanStage | 'vatsim-climb', Record<string, string | number | boolean | null>][] = [
+    ['17 f10', 'plan-approach', { flaps: 3, flapName: '2', flapPositions: 5, autopilot: true }],
+    ['17 f41', 'plan-approach', { flaps: 3, flapName: null, flapPositions: 5, autopilot: null }],
+    ['17 f42', 'plan-descent', { flaps: null, flapName: null, autopilot: false }],
+    ['17 f8', 'plan-descent', { flaps: 0, flapName: '0', autopilot: true }],
+  ];
+  for (const [id, name, given] of cases) {
+    const s = load(name);
+    for (const [key, value] of Object.entries(given)) reading(s, key, value);
+    const page = render(s);
+    for (const tile of ['Flaps', 'Autopilot']) assert.deepEqual(of(page.app, tile), of(frame(id), tile), `${id} ${tile}`);
+    page.unmount();
+  }
+  // Flown by hand so far: a 0 nobody proved, in the climb.
+  const s = load('plan-climb');
+  reading(s, 'autopilot', null, 'notDriven');
+  const page = render(s);
+  assert.deepEqual(of(page.app, 'Autopilot'), of(frame('17 f45'), 'Autopilot'));
+  page.unmount();
+  assert.ok(frame('17 f7').querySelector('.ol-instr')!.textContent!.includes('M .78'));
+  assert.doesNotMatch(frame('17 f42').querySelector('.ol-instr')!.textContent!, /M \./);
 });

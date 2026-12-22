@@ -78,7 +78,8 @@ public class FlightMetricsTests
     [Fact]
     public void The_older_flight_has_none_of_the_new_values_and_is_still_measured()
     {
-        var m = Flown.From("example-flight.jsonl").Metrics();
+        // It reads the lever but no gear and no G; without the lever its metrics say so too.
+        var m = Flown.From("example-flight.jsonl").With(s => s with { FlapsIndex = null }).Metrics();
         Assert.Equal(150, Math.Round(Value(m, "landing.rate")));
         Assert.Equal("notRecorded", Why(m, "landing.g"));
         Assert.Equal("notRecorded", Why(m, "gate500.flapsOff"));

@@ -13,7 +13,7 @@ export interface Popups {
 export const PopupsContext = createContext<Popups>({ open: null, toggle: () => {}, close: () => {} });
 export const usePopup = () => useContext(PopupsContext);
 
-export type SheetId = 'record' | 'tools' | 'account' | 'apps' | 'swap';
+export type SheetId = 'record' | 'tools' | 'account' | 'swap';
 
 const FOCUSABLE = 'a[href], button:not([disabled]), input:not([disabled]), [tabindex]:not([tabindex="-1"])';
 

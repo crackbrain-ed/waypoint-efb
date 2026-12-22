@@ -24,6 +24,14 @@ test('a part that is missing is named', () => {
   assert.equal(words({ type: null, number: null }), "Real flight today: off 06:41Z · number and type not in the real flight's data");
 });
 
+// Flightradar24's answer is kept for 30 days: a flight it found always had a day.
+test('a flight whose details were cleared says so, and one that only lacks some still names them', () => {
+  const gone: Partial<Twin> = { number: null, type: null, day: null, offAt: null };
+  assert.deepEqual(twinLine({ ...base, ...gone }), { words: "The real flight's details are no longer kept.", attribution: null, whole: true });
+  assert.match(words({ number: null, type: null, offAt: null }), /not in the real flight's data/);
+  assert.match(words({ ...gone, source: 'adsblol' }), /not in the real flight's data/);
+});
+
 test('the free source: seen live, not seen, and no flight on the route', () => {
   const route: Partial<Twin> = { source: 'adsblol', outcome: 'route', number: 'DLH4AB', type: 'XTWN', offAt: null, attribution: 'Data: adsb.lol (ODbL)' };
   assert.equal(words({ ...route, seenLive: true }), "Real flight today: DLH4AB · XTWN · off time not in the real flight's data");

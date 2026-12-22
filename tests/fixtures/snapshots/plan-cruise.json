@@ -1003,7 +1003,9 @@
       "any2Gsx": {
         "answering": true,
         "phase": "Preparation"
-      }
+      },
+      "fuelNowKg": 6494.285714285715,
+      "cargoPercent": 100
     },
     "network": null,
     "weather": {
@@ -1031,6 +1033,40 @@
         "why": "Active Sky\u0027s file is not read yet.",
         "differs": null
       }
+    },
+    "sector": {
+      "gate": "topOfDescent",
+      "winds": [
+        {
+          "ident": "XAAAC",
+          "fromDeg": 270,
+          "kt": 18
+        },
+        {
+          "ident": "XAAAD",
+          "fromDeg": 270,
+          "kt": 18
+        },
+        {
+          "ident": "TOD",
+          "fromDeg": 270,
+          "kt": 18
+        }
+      ],
+      "more": 0,
+      "warnings": [
+        {
+          "kind": "turbulence",
+          "near": "XAAAC",
+          "aheadNm": 1.275615513318769,
+          "from": null,
+          "until": "2026-01-10T14:00:00\u002B00:00",
+          "topFt": 30000,
+          "levelTold": true
+        }
+      ],
+      "read": "whole",
+      "readAt": "2026-01-10T10:00:00\u002B00:00"
     },
     "warning": {
       "kind": "turbulence",
@@ -1133,10 +1169,10 @@
       "reason": null
     },
     "flaps": {
-      "value": null,
-      "state": "unavailable",
+      "value": 0,
+      "state": "ok",
       "at": "2026-01-10T10:24:10\u002B00:00",
-      "reason": "notReported"
+      "reason": null
     },
     "flapPositions": {
       "value": 5,
@@ -1148,7 +1184,7 @@
       "value": null,
       "state": "unavailable",
       "at": "2026-01-10T10:24:10\u002B00:00",
-      "reason": "notReported"
+      "reason": "noNames"
     },
     "autopilot": {
       "value": true,

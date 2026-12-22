@@ -1464,10 +1464,10 @@
       "reason": null
     },
     "gate1000.flapsOff": {
-      "value": null,
+      "value": 0,
       "unit": "steps",
-      "confidence": "cantTell",
-      "reason": "notRecorded"
+      "confidence": "computed",
+      "reason": null
     },
     "gate1000.gear": {
       "value": null,
@@ -1518,10 +1518,10 @@
       "reason": null
     },
     "gate500.flapsOff": {
-      "value": null,
+      "value": 0,
       "unit": "steps",
-      "confidence": "cantTell",
-      "reason": "notRecorded"
+      "confidence": "computed",
+      "reason": null
     },
     "gate500.gear": {
       "value": null,
@@ -1651,7 +1651,6 @@
         "points": 0,
         "reason": null,
         "missing": [
-          "flaps",
           "gear",
           "path"
         ]
@@ -1748,8 +1747,8 @@
         },
         {
           "id": "flaps",
-          "ok": null,
-          "reason": "notRecorded"
+          "ok": true,
+          "reason": null
         },
         {
           "id": "gear",
@@ -1785,8 +1784,8 @@
         },
         {
           "id": "flaps",
-          "ok": null,
-          "reason": "notRecorded"
+          "ok": true,
+          "reason": null
         },
         {
           "id": "gear",
@@ -1879,7 +1878,7 @@
         "heightFt": 3656.9444444444453,
         "speedKt": 202.44444444444446,
         "sinkFpm": 1800,
-        "flaps": null,
+        "flaps": 1,
         "gearDown": null
       },
       {
@@ -1887,7 +1886,7 @@
         "heightFt": 3567.3611111111095,
         "speedKt": 202.11111111111111,
         "sinkFpm": 1800,
-        "flaps": null,
+        "flaps": 1,
         "gearDown": null
       },
       {
@@ -1895,7 +1894,7 @@
         "heightFt": 3477.7777777777774,
         "speedKt": 201.77777777777777,
         "sinkFpm": 1800,
-        "flaps": null,
+        "flaps": 1,
         "gearDown": null
       },
       {
@@ -1903,7 +1902,7 @@
         "heightFt": 3388.1944444444453,
         "speedKt": 201.44444444444446,
         "sinkFpm": 1800,
-        "flaps": null,
+        "flaps": 1,
         "gearDown": null
       },
       {
@@ -1911,7 +1910,7 @@
         "heightFt": 3298.6111111111095,
         "speedKt": 201.11111111111111,
         "sinkFpm": 1800,
-        "flaps": null,
+        "flaps": 1,
         "gearDown": null
       },
       {
@@ -1919,7 +1918,7 @@
         "heightFt": 3209.0277777777774,
         "speedKt": 200.77777777777777,
         "sinkFpm": 1800,
-        "flaps": null,
+        "flaps": 1,
         "gearDown": null
       },
       {
@@ -1927,7 +1926,7 @@
         "heightFt": 3119.4444444444453,
         "speedKt": 200.44444444444446,
         "sinkFpm": 1800,
-        "flaps": null,
+        "flaps": 1,
         "gearDown": null
       },
       {
@@ -1935,7 +1934,7 @@
         "heightFt": 3029.8611111111095,
         "speedKt": 200.11111111111111,
         "sinkFpm": 1800,
-        "flaps": null,
+        "flaps": 1,
         "gearDown": null
       },
       {
@@ -1943,7 +1942,7 @@
         "heightFt": 2966.6666666666665,
         "speedKt": 199.27374301675977,
         "sinkFpm": 998.876404494382,
-        "flaps": null,
+        "flaps": 1,
         "gearDown": null
       },
       {
@@ -1951,7 +1950,7 @@
         "heightFt": 2916.6666666666665,
         "speedKt": 198.18435754189943,
         "sinkFpm": 995.5056179775281,
-        "flaps": null,
+        "flaps": 1,
         "gearDown": null
       },
       {
@@ -1959,7 +1958,7 @@
         "heightFt": 2866.6666666666665,
         "speedKt": 197.0949720670391,
         "sinkFpm": 992.1348314606741,
-        "flaps": null,
+        "flaps": 1,
         "gearDown": null
       },
       {
@@ -1967,7 +1966,7 @@
         "heightFt": 2816.6666666666665,
         "speedKt": 196.00558659217876,
         "sinkFpm": 988.7640449438202,
-        "flaps": null,
+        "flaps": 1,
         "gearDown": null
       },
       {
@@ -1975,7 +1974,7 @@
         "heightFt": 2766.6666666666665,
         "speedKt": 194.91620111731842,
         "sinkFpm": 985.3932584269663,
-        "flaps": null,
+        "flaps": 1,
         "gearDown": null
       },
       {
@@ -1983,7 +1982,7 @@
         "heightFt": 2716.6666666666665,
         "speedKt": 193.8268156424581,
         "sinkFpm": 982.0224719101124,
-        "flaps": null,
+        "flaps": 1,
         "gearDown": null
       },
       {
@@ -1991,7 +1990,7 @@
         "heightFt": 2666.6666666666665,
         "speedKt": 192.73743016759778,
         "sinkFpm": 978.6516853932584,
-        "flaps": null,
+        "flaps": 1,
         "gearDown": null
       },
       {
@@ -1999,7 +1998,7 @@
         "heightFt": 2616.6666666666665,
         "speedKt": 191.64804469273744,
         "sinkFpm": 975.2808988764045,
-        "flaps": null,
+        "flaps": 1,
         "gearDown": null
       },
       {
@@ -2007,7 +2006,7 @@
         "heightFt": 2566.6666666666665,
         "speedKt": 190.5586592178771,
         "sinkFpm": 971.9101123595506,
-        "flaps": null,
+        "flaps": 1,
         "gearDown": null
       },
       {
@@ -2015,7 +2014,7 @@
         "heightFt": 2516.6666666666665,
         "speedKt": 189.46927374301677,
         "sinkFpm": 968.5393258426966,
-        "flaps": null,
+        "flaps": 1,
         "gearDown": null
       },
       {
@@ -2023,7 +2022,7 @@
         "heightFt": 2466.6666666666665,
         "speedKt": 188.37988826815644,
         "sinkFpm": 965.1685393258427,
-        "flaps": null,
+        "flaps": 1,
         "gearDown": null
       },
       {
@@ -2031,7 +2030,7 @@
         "heightFt": 2416.6666666666665,
         "speedKt": 187.2905027932961,
         "sinkFpm": 961.7977528089888,
-        "flaps": null,
+        "flaps": 1,
         "gearDown": null
       },
       {
@@ -2039,7 +2038,7 @@
         "heightFt": 2366.6666666666665,
         "speedKt": 186.20111731843576,
         "sinkFpm": 958.4269662921348,
-        "flaps": null,
+        "flaps": 1,
         "gearDown": null
       },
       {
@@ -2047,7 +2046,7 @@
         "heightFt": 2316.6666666666665,
         "speedKt": 185.11173184357543,
         "sinkFpm": 955.056179775281,
-        "flaps": null,
+        "flaps": 1,
         "gearDown": null
       },
       {
@@ -2055,7 +2054,7 @@
         "heightFt": 2266.6666666666665,
         "speedKt": 184.0223463687151,
         "sinkFpm": 951.685393258427,
-        "flaps": null,
+        "flaps": 1,
         "gearDown": null
       },
       {
@@ -2063,7 +2062,7 @@
         "heightFt": 2216.6666666666665,
         "speedKt": 182.93296089385476,
         "sinkFpm": 948.314606741573,
-        "flaps": null,
+        "flaps": 1,
         "gearDown": null
       },
       {
@@ -2071,7 +2070,7 @@
         "heightFt": 2166.6666666666665,
         "speedKt": 181.84357541899442,
         "sinkFpm": 944.943820224719,
-        "flaps": null,
+        "flaps": 3,
         "gearDown": null
       },
       {
@@ -2079,7 +2078,7 @@
         "heightFt": 2116.6666666666665,
         "speedKt": 180.75418994413408,
         "sinkFpm": 941.5730337078652,
-        "flaps": null,
+        "flaps": 3,
         "gearDown": null
       },
       {
@@ -2087,7 +2086,7 @@
         "heightFt": 2066.6666666666665,
         "speedKt": 179.66480446927375,
         "sinkFpm": 938.2022471910112,
-        "flaps": null,
+        "flaps": 3,
         "gearDown": null
       },
       {
@@ -2095,7 +2094,7 @@
         "heightFt": 2016.6666666666665,
         "speedKt": 178.5754189944134,
         "sinkFpm": 934.8314606741573,
-        "flaps": null,
+        "flaps": 3,
         "gearDown": null
       },
       {
@@ -2103,7 +2102,7 @@
         "heightFt": 1966.666666666667,
         "speedKt": 177.48603351955308,
         "sinkFpm": 931.4606741573034,
-        "flaps": null,
+        "flaps": 3,
         "gearDown": null
       },
       {
@@ -2111,7 +2110,7 @@
         "heightFt": 1916.666666666667,
         "speedKt": 176.39664804469274,
         "sinkFpm": 928.0898876404494,
-        "flaps": null,
+        "flaps": 3,
         "gearDown": null
       },
       {
@@ -2119,7 +2118,7 @@
         "heightFt": 1866.666666666667,
         "speedKt": 175.3072625698324,
         "sinkFpm": 924.7191011235955,
-        "flaps": null,
+        "flaps": 3,
         "gearDown": null
       },
       {
@@ -2127,7 +2126,7 @@
         "heightFt": 1816.666666666667,
         "speedKt": 174.21787709497207,
         "sinkFpm": 921.3483146067416,
-        "flaps": null,
+        "flaps": 3,
         "gearDown": null
       },
       {
@@ -2135,7 +2134,7 @@
         "heightFt": 1766.666666666667,
         "speedKt": 173.12849162011173,
         "sinkFpm": 917.9775280898876,
-        "flaps": null,
+        "flaps": 3,
         "gearDown": null
       },
       {
@@ -2143,7 +2142,7 @@
         "heightFt": 1716.666666666667,
         "speedKt": 172.0391061452514,
         "sinkFpm": 914.6067415730337,
-        "flaps": null,
+        "flaps": 3,
         "gearDown": null
       },
       {
@@ -2151,7 +2150,7 @@
         "heightFt": 1666.666666666667,
         "speedKt": 170.94972067039106,
         "sinkFpm": 911.2359550561798,
-        "flaps": null,
+        "flaps": 3,
         "gearDown": null
       },
       {
@@ -2159,7 +2158,7 @@
         "heightFt": 1616.666666666667,
         "speedKt": 169.86033519553072,
         "sinkFpm": 907.8651685393259,
-        "flaps": null,
+        "flaps": 3,
         "gearDown": null
       },
       {
@@ -2167,7 +2166,7 @@
         "heightFt": 1566.666666666667,
         "speedKt": 168.7709497206704,
         "sinkFpm": 904.4943820224719,
-        "flaps": null,
+        "flaps": 3,
         "gearDown": null
       },
       {
@@ -2175,7 +2174,7 @@
         "heightFt": 1516.6666666666667,
         "speedKt": 167.68156424581005,
         "sinkFpm": 901.1235955056179,
-        "flaps": null,
+        "flaps": 3,
         "gearDown": null
       },
       {
@@ -2183,7 +2182,7 @@
         "heightFt": 1466.6666666666667,
         "speedKt": 166.59217877094972,
         "sinkFpm": 897.7528089887641,
-        "flaps": null,
+        "flaps": 3,
         "gearDown": null
       },
       {
@@ -2191,7 +2190,7 @@
         "heightFt": 1416.6666666666667,
         "speedKt": 165.50279329608938,
         "sinkFpm": 894.3820224719101,
-        "flaps": null,
+        "flaps": 3,
         "gearDown": null
       },
       {
@@ -2199,7 +2198,7 @@
         "heightFt": 1366.6666666666667,
         "speedKt": 164.41340782122904,
         "sinkFpm": 891.0112359550562,
-        "flaps": null,
+        "flaps": 3,
         "gearDown": null
       },
       {
@@ -2207,7 +2206,7 @@
         "heightFt": 1316.6666666666667,
         "speedKt": 163.3240223463687,
         "sinkFpm": 887.6404494382023,
-        "flaps": null,
+        "flaps": 3,
         "gearDown": null
       },
       {
@@ -2215,7 +2214,7 @@
         "heightFt": 1266.6666666666667,
         "speedKt": 162.23463687150837,
         "sinkFpm": 884.2696629213483,
-        "flaps": null,
+        "flaps": 3,
         "gearDown": null
       },
       {
@@ -2223,7 +2222,7 @@
         "heightFt": 1216.6666666666667,
         "speedKt": 161.14525139664804,
         "sinkFpm": 880.8988764044943,
-        "flaps": null,
+        "flaps": 3,
         "gearDown": null
       },
       {
@@ -2231,7 +2230,7 @@
         "heightFt": 1166.6666666666667,
         "speedKt": 160.0558659217877,
         "sinkFpm": 877.5280898876405,
-        "flaps": null,
+        "flaps": 3,
         "gearDown": null
       },
       {
@@ -2239,7 +2238,7 @@
         "heightFt": 1116.6666666666667,
         "speedKt": 158.9664804469274,
         "sinkFpm": 874.1573033707865,
-        "flaps": null,
+        "flaps": 3,
         "gearDown": null
       },
       {
@@ -2247,7 +2246,7 @@
         "heightFt": 1066.6666666666667,
         "speedKt": 157.87709497206703,
         "sinkFpm": 870.7865168539327,
-        "flaps": null,
+        "flaps": 3,
         "gearDown": null
       },
       {
@@ -2255,7 +2254,7 @@
         "heightFt": 1016.6666666666667,
         "speedKt": 156.78770949720672,
         "sinkFpm": 867.4157303370787,
-        "flaps": null,
+        "flaps": 3,
         "gearDown": null
       },
       {
@@ -2263,7 +2262,7 @@
         "heightFt": 1000,
         "speedKt": 156.4245810055866,
         "sinkFpm": 866.2921348314607,
-        "flaps": null,
+        "flaps": 3,
         "gearDown": null
       },
       {
@@ -2271,7 +2270,7 @@
         "heightFt": 966.6666666666667,
         "speedKt": 155.69832402234636,
         "sinkFpm": 864.0449438202247,
-        "flaps": null,
+        "flaps": 3,
         "gearDown": null
       },
       {
@@ -2279,7 +2278,7 @@
         "heightFt": 916.6666666666665,
         "speedKt": 154.60893854748605,
         "sinkFpm": 860.6741573033707,
-        "flaps": null,
+        "flaps": 3,
         "gearDown": null
       },
       {
@@ -2287,7 +2286,7 @@
         "heightFt": 866.6666666666665,
         "speedKt": 153.51955307262568,
         "sinkFpm": 857.3033707865169,
-        "flaps": null,
+        "flaps": 3,
         "gearDown": null
       },
       {
@@ -2295,7 +2294,7 @@
         "heightFt": 816.6666666666665,
         "speedKt": 152.43016759776538,
         "sinkFpm": 853.9325842696629,
-        "flaps": null,
+        "flaps": 3,
         "gearDown": null
       },
       {
@@ -2303,7 +2302,7 @@
         "heightFt": 766.6666666666665,
         "speedKt": 151.340782122905,
         "sinkFpm": 850.561797752809,
-        "flaps": null,
+        "flaps": 3,
         "gearDown": null
       },
       {
@@ -2311,7 +2310,7 @@
         "heightFt": 716.6666666666665,
         "speedKt": 150.2513966480447,
         "sinkFpm": 847.1910112359551,
-        "flaps": null,
+        "flaps": 3,
         "gearDown": null
       },
       {
@@ -2319,7 +2318,7 @@
         "heightFt": 666.6666666666665,
         "speedKt": 149.16201117318437,
         "sinkFpm": 843.8202247191011,
-        "flaps": null,
+        "flaps": 3,
         "gearDown": null
       },
       {
@@ -2327,7 +2326,7 @@
         "heightFt": 616.6666666666665,
         "speedKt": 148.07262569832403,
         "sinkFpm": 840.4494382022472,
-        "flaps": null,
+        "flaps": 3,
         "gearDown": null
       },
       {
@@ -2335,7 +2334,7 @@
         "heightFt": 566.6666666666665,
         "speedKt": 146.9832402234637,
         "sinkFpm": 837.0786516853932,
-        "flaps": null,
+        "flaps": 3,
         "gearDown": null
       },
       {
@@ -2343,7 +2342,7 @@
         "heightFt": 516.6666666666665,
         "speedKt": 145.89385474860336,
         "sinkFpm": 833.7078651685393,
-        "flaps": null,
+        "flaps": 3,
         "gearDown": null
       },
       {
@@ -2351,7 +2350,7 @@
         "heightFt": 500,
         "speedKt": 145.53072625698326,
         "sinkFpm": 832.5842696629213,
-        "flaps": null,
+        "flaps": 3,
         "gearDown": null
       },
       {
@@ -2359,7 +2358,7 @@
         "heightFt": 466.6666666666665,
         "speedKt": 144.80446927374302,
         "sinkFpm": 830.3370786516854,
-        "flaps": null,
+        "flaps": 3,
         "gearDown": null
       },
       {
@@ -2367,7 +2366,7 @@
         "heightFt": 416.6666666666665,
         "speedKt": 143.7150837988827,
         "sinkFpm": 826.9662921348315,
-        "flaps": null,
+        "flaps": 3,
         "gearDown": null
       },
       {
@@ -2375,7 +2374,7 @@
         "heightFt": 366.6666666666665,
         "speedKt": 142.62569832402235,
         "sinkFpm": 823.5955056179776,
-        "flaps": null,
+        "flaps": 3,
         "gearDown": null
       },
       {
@@ -2383,7 +2382,7 @@
         "heightFt": 316.6666666666665,
         "speedKt": 141.53631284916202,
         "sinkFpm": 820.2247191011236,
-        "flaps": null,
+        "flaps": 3,
         "gearDown": null
       },
       {
@@ -2391,7 +2390,7 @@
         "heightFt": 266.6666666666665,
         "speedKt": 140.44692737430168,
         "sinkFpm": 816.8539325842696,
-        "flaps": null,
+        "flaps": 3,
         "gearDown": null
       },
       {
@@ -2399,7 +2398,7 @@
         "heightFt": 216.66666666666652,
         "speedKt": 139.35754189944134,
         "sinkFpm": 813.4831460674158,
-        "flaps": null,
+        "flaps": 3,
         "gearDown": null
       },
       {
@@ -2407,7 +2406,7 @@
         "heightFt": 166.66666666666652,
         "speedKt": 138.268156424581,
         "sinkFpm": 810.1123595505618,
-        "flaps": null,
+        "flaps": 3,
         "gearDown": null
       },
       {
@@ -2415,7 +2414,7 @@
         "heightFt": 116.66666666666652,
         "speedKt": 137.17877094972067,
         "sinkFpm": 806.7415730337078,
-        "flaps": null,
+        "flaps": 3,
         "gearDown": null
       },
       {
@@ -2423,7 +2422,7 @@
         "heightFt": 66.66666666666652,
         "speedKt": 136.08938547486034,
         "sinkFpm": 803.370786516854,
-        "flaps": null,
+        "flaps": 3,
         "gearDown": null
       },
       {
@@ -2431,7 +2430,7 @@
         "heightFt": 16.666666666666515,
         "speedKt": 135,
         "sinkFpm": 800,
-        "flaps": null,
+        "flaps": 3,
         "gearDown": null
       },
       {
@@ -2439,13 +2438,13 @@
         "heightFt": 0,
         "speedKt": 130,
         "sinkFpm": -0,
-        "flaps": null,
+        "flaps": 3,
         "gearDown": null
       }
     ],
     "touchdownRateFpm": 150,
     "reason": null,
-    "flapsReason": "notRecorded",
+    "flapsReason": null,
     "gearReason": "notRecorded"
   }
 }

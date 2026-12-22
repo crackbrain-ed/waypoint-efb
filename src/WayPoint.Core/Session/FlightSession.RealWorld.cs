@@ -117,6 +117,20 @@ public sealed partial class FlightSession
         catch (StoreException) { return new RealRead<T>.NoAnswer(RealReason.StoreUnavailable); }
     }
 
+    /// <summary>Answers were cleared in the store: the one held here is read again.</summary>
+    public void RealCleared()
+    {
+        if (_twin is { Record: { Source: "fr24", Outcome: "found" } }) _twinLoadedFor = null;
+    }
+
+    /// <summary>The flight file built anew once. Null: not now, a flight is under way. False: it could not be, and is as it was.</summary>
+    public bool? RebuildStore()
+    {
+        if (!NothingRecorded) return null;
+        try { return _recorder.Store.RebuildOnce(); }
+        catch (StoreException) { return false; }
+    }
+
     private TwinView? TwinOf(string flightId)
     {
         EnsureTwin(flightId);
@@ -156,7 +170,7 @@ public sealed partial class FlightSession
             full.DistanceKm is { } km ? km / 1.852 : null,
             full.FlightTimeSeconds is { } s ? s / 60 : full is { TakeOff: { } a, Landed: { } b } ? (b - a).TotalMinutes : null);
         var offer = twin.Comparison is not null ? new CompareOffer("done", 0)
-            : fr24 ? new CompareOffer(twin.Outcome == "found" ? "available" : "noTrack", 40)
+            : fr24 ? new CompareOffer(twin.Outcome == "found" && store.LoadReal(id, "light") is not null ? "available" : "noTrack", 40)
             : new CompareOffer(store.LoadReal(id, "adsblol-live") is not null ? "available" : "cantTell", 0);
         var profile = track is { Length: > 1 }
             ? new RealProfileView(DistanceProfile.Flown(rows), plan is null ? [] : DistanceProfile.Plan(plan), DistanceProfile.Real(track))
