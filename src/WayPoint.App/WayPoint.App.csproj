@@ -111,7 +111,7 @@
   <!-- The small app for the MSFS tablet: made by tablet/build.mjs with the page's own bundler, beside the program in tablet-package. -->
   <PropertyGroup>
     <TabletDir>$(MSBuildThisFileDirectory)..\..\tablet\</TabletDir>
-    <TabletMade>$(MSBuildThisFileDirectory)$(IntermediateOutputPath)tablet-package</TabletMade>
+    <TabletMade>$(MSBuildThisFileDirectory)$(BaseIntermediateOutputPath)tablet-package</TabletMade>
   </PropertyGroup>
 
   <ItemGroup>
