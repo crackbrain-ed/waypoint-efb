@@ -101,7 +101,7 @@ internal sealed class PinnedRun : IAsyncDisposable
         };
         var setup = new SetupService(services.Settings, reader, services.Detector, Clock) { Wallpapers = new WallpaperStore(DataFolder, Note) };
         var session = new FlightSession(new FlightRecorder(_store, Note), new StageRules(), new SessionRules(), _source.Kind, () => setup.Settings, Note,
-            new ReportKeeperFile(DataFolder, Note), Clock) { Directory = airports };
+            new ReportKeeperFile(DataFolder, Note), Clock) { Directory = airports, AircraftProfiles = services.Plugins.Profiles };
         Programs.Apps = Pc;
         var apps = new AppsService(new(Pc, Pc, Pc, Programs, Programs, Pc, Programs, Clock), setup, services.Detector, Note);
         hands?.TakeOver(Clock, fixture, calls, services.Sessions, Note);

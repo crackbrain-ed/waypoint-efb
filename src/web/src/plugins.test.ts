@@ -27,7 +27,7 @@ test('the page draws the groups and rows of the catalogue, in its order', async 
   const page = render(load('start-empty'), { setup: full() });
   await openPlugins(page);
   assert.equal(page.text('.wp-settings__sub'), 'Your accounts, the apps wayPoint uses and the aircraft it knows.');
-  assert.deepEqual(page.all('.wp-conn-group__title').map((t) => t.textContent), ['Networks', 'Apps on this PC']);
+  assert.deepEqual(page.all('.wp-conn-group__title').map((t) => t.textContent), ['Networks', 'Apps on this PC', 'Aircraft']);
   assert.deepEqual(names(page), catalogue().plugins.map((p) => p.name));
   page.unmount();
 
@@ -39,6 +39,19 @@ test('the page draws the groups and rows of the catalogue, in its order', async 
   assert.deepEqual(names(turned), ['B', 'A', 'C']);
   assert.deepEqual(turned.all('.wp-conn-group__title').map((t) => t.textContent), ['Aircraft', 'Apps on this PC']);
   turned.unmount();
+});
+
+test('K10.7: an aircraft shows its types and what is read, with nothing to press, and a profile\'s text is text', async () => {
+  const reads = (words: string): PluginSetting => ({ key: 'example-xtwn.reads', kind: 'info', label: 'Reads', words });
+  const page = render(load('start-empty'), {
+    setup: full(), plugins: only(plugin({ id: 'example-xtwn', name: `${TAG} XTWN`, group: 'aircraft', benefit: `Types: XTWN ${TAG}`, settings: [reads(`flap names. ${TAG}`)] })),
+  });
+  await openPlugins(page);
+  await openPlugin(page, `${TAG} XTWN`);
+  const text = rowOf(page, `${TAG} XTWN`).textContent!;
+  assert.ok(text.includes(`Types: XTWN ${TAG}`) && text.includes(`Reads: flap names. ${TAG}`), text);
+  assert.equal(page.all('.wp-conn-group img, .wp-conn-group input, .wp-conn-group a, .wp-conn-group [role="switch"]').length, 0);
+  page.unmount();
 });
 
 test('each state has its word, and a failed one says why and what wayPoint does meanwhile', async () => {
@@ -470,7 +483,7 @@ test('X31: opening the section and every other row posts nothing, and the Flight
       rows += opened(page).length;
     }
   }
-  assert.equal(rows, 7, 'each opened once');
+  assert.equal(rows, 7 + catalogue().plugins.filter((p) => p.group === 'aircraft').length, 'each opened once');
   page.click(link(page, 'Appearance'));
   await tick();
   assert.deepEqual([page.setupPosts, page.signIns, page.planned, page.listed, page.started, page.checks], [[['fr24/usage']], [], [], [], [], 0]);

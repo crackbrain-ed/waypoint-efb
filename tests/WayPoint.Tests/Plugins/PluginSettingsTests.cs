@@ -201,7 +201,7 @@ public sealed class PluginSettingsTests
         Assert.DoesNotContain("remove", Shown());
     }
 
-    /// <summary>K2b.1, K2b.7, K2b.8.</summary>
+    /// <summary>K2b.1, K2b.8, and K10.7: the aircraft come last.</summary>
     [Fact]
     public void The_twelve_are_shown_as_the_page_shows_them_today()
     {
@@ -209,10 +209,9 @@ public sealed class PluginSettingsTests
         var registry = PluginRegistry.Start(BuiltIn.All, log.Add);
         Assert.Empty(log);
         Assert.All(registry.All, p => Assert.Null(p.Trouble));
-        Assert.Equal(["vamsys", "simbrief", "vatsim", "fr24", "adsblol", "forecast", "charts", "gsx", "any2gsx", "activeSky", "vpilot", "pegasus"], PluginCatalogue.Of(registry).Plugins.Select(p => p.Id));
-        var shown = PluginCatalogue.Of(registry).Plugins;
-        // K2b.7: what is read of an aircraft's own is held by a plugin the page is not told of.
-        Assert.Equal(["aircraft"], registry.All.Select(p => p.Id).Except(shown.Select(p => p.Id)));
+        Assert.Equal(["vamsys", "simbrief", "vatsim", "fr24", "adsblol", "forecast", "charts", "gsx", "any2gsx", "activeSky", "vpilot", "pegasus", .. Support.Aircraft.All.Select(p => p.Id)], PluginCatalogue.Of(registry).Plugins.Select(p => p.Id));
+        Assert.All(PluginCatalogue.Of(registry).Plugins.Skip(12), p => Assert.Equal(PluginGroup.Aircraft, p.Group));
+        var shown = PluginCatalogue.Of(registry).Plugins.Take(12).ToList();
         Assert.Equal([.. Enumerable.Repeat(PluginGroup.Networks, 7), .. Enumerable.Repeat(PluginGroup.Apps, 5)], shown.Select(p => p.Group!.Value));
 
         var page = Regex.Matches(File.ReadAllText(Path.Combine(PluginScanTests.Root(), "src", "web", "src", "tools.ts")),
@@ -229,7 +228,8 @@ public sealed class PluginSettingsTests
     public void The_twelve_declare_these_settings()
     {
         var registry = PluginRegistry.Start(BuiltIn.All, _ => { });
-        var all = registry.All.Select(p => p.Manifest!).ToList();
+        // The aircraft have none but the words of what is read (AircraftProfileTests).
+        var all = registry.All.Select(p => p.Manifest!).Where(m => m.Kind != PluginKind.Aircraft).ToList();
         Assert.Equal(
         [
             "vamsys.site Account airline", "vamsys.signIn SignIn vamsys", "vamsys.bookForMe Info bookForMe > flows", "vamsys.tracker Info Pegasus > plugins/pegasus",

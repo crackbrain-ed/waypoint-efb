@@ -27,7 +27,7 @@ const APART = {
   flows: SWAP, 'flows-accounts': SWAP, 'flows-simbrief': SWAP, 'flows-vpilot': SWAP, 'flows-pegasus': SWAP,
   'flows-vpilot-older': SWAP, 'flows-row': SWAP, 'flows-row-left': SWAP, 'flows-row-device': SWAP, 'flows-foot': SWAP, 'flows-every-line': SWAP,
   'settings-plugins': USE, 'settings-plugins-unset': USE, 'settings-plugin-vamsys': USE, 'settings-plugin-vatsim': USE, 'settings-plugin-simbrief': USE, 'settings-plugin-fr24': KEY,
-  'settings-plugin-fr24-none': KEY, 'settings-plugin-fr24-phone': KEY, 'settings-plugin-vpilot': USE, 'settings-plugin-failed': USE,
+  'settings-plugin-fr24-none': KEY, 'settings-plugin-fr24-phone': KEY, 'settings-plugin-vpilot': USE, 'settings-plugin-aircraft': USE, 'settings-plugin-failed': USE,
   'settings-appearance': 'own pictures are added on the PC', 'settings-window': 'the window is the PC\'s',
   'settings-phone': 'phones and the PIN are set on the PC', 'settings-pin-on': 'the PIN is set on the PC',
   'settings-sim-tablet-waits': CARD, 'settings-sim-tablet-added': CARD, 'settings-sim-tablet-nofolder': CARD, 'settings-sim-tablet-failed': CARD,
