@@ -494,3 +494,43 @@ test('only an app the pilot added can be forgotten, and only on the PC; its name
   assert.doesNotMatch(away.text('.wp-flow-step__panel'), /Forget|Take off every flow/);
   away.unmount();
 });
+
+test('Add an app forgets one added before and taken off every flow: asked once, sent once, and told there when refused', async () => {
+  const off = loadSetup('apps');
+  Object.assign(appOf(off, OWN), { on: false });
+  for (const lines of Object.values(off.flows!)) lines.splice(lines.findIndex((l) => l.id === OWN), 1);
+  const without = structuredClone(off);
+  without.apps!.groups = without.apps!.groups.filter((g) => g.id !== 'own');
+  let refuse = true;
+  const page = await flows(off, { postSetup: async () => { if (refuse) throw new CoreError('Your setup has changed since this page showed it.', 409, 'setup-changed'); return without; } });
+  page.click(page.button('Add an app'));
+  await tick();
+  // The found apps that were never added have no such press.
+  assert.ok(inDialog(page, 'Discord') && inDialog(page, 'Little Navmap'));
+  assert.deepEqual(page.all(`${dialog} button`).filter((b) => b.textContent === 'Forget this app').map(spoken), ['Forget this app: Example Tool']);
+  askForget(page);
+  assert.ok(guide.includes(question(page)[0].querySelector('p')!.textContent!.replace('Example Tool', '{Example Tool}')));
+  page.click(answer(page, 'Keep it'));
+  askForget(page);
+  act(() => { answer(page, 'Keep it').dispatchEvent(new window.KeyboardEvent('keydown', { key: 'Escape', bubbles: true })); });
+  assert.equal(question(page).length, 0);
+  assert.equal(page.all(dialog).length, 1);
+  assert.deepEqual(page.setupPosts, []);
+  askForget(page);
+  page.click(answer(page, 'Forget it'));
+  await tick();
+  await tick();
+  assert.match(page.text(`${dialog} [role="alert"]`), /Your setup has changed/);
+  assert.equal(document.activeElement, page.button('Forget this app: Example Tool'));
+  refuse = false;
+  askForget(page);
+  const forget = answer(page, 'Forget it');
+  act(() => { forget.click(); forget.click(); });
+  await tick();
+  await tick();
+  assert.deepEqual(page.setupPosts, [1, 2].map(() => ['apps/app', { id: OWN, forget: true }]), 'the refused one, and one more');
+  assert.equal(page.all(`${dialog} [role="alert"]`).length, 0);
+  assert.equal(inDialog(page, 'Example Tool'), undefined);
+  assert.equal(document.activeElement!.id, 'dialog-title');
+  page.unmount();
+});

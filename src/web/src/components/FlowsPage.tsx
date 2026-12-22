@@ -71,7 +71,7 @@ export function FlowsPage({ snapshot, lost, draft, change, checkSessions, appCho
   checkSessions: () => Promise<void>;
 }) {
   const go = useContext(PlacesContext);
-  const { view, problem, busy, post, looking, scan, readApps } = useSetup(calls);
+  const { view, problem, busy, post, postTelling, looking, scan, readApps } = useSetup(calls);
   const [adding, setAdding] = useState(false);
   const app = useRef<HTMLDivElement>(null);
   const { popups, sheet, openSheet, closeSheet, returnFocus } = usePopups(app, adding, false, { pinned: false, hide: () => {} });
@@ -327,7 +327,10 @@ export function FlowsPage({ snapshot, lost, draft, change, checkSessions, appCho
         )}
         {adding && (
           <AddApp appChoices={appChoices} browseApp={browseApp} onClose={closeAdd}
-            found={{ apps: view?.apps, looking, problem, scan: () => void scan(), readApps }}
+            found={{ apps: view?.apps, looking, problem, scan: () => void scan(), readApps, busy, forget: (id, refused) => {
+              backTo.current = [`forget-press-${id}`, 'dialog-title'];
+              void postTelling(refused, 'apps/app', { id, forget: true });
+            } }}
             onPick={(picked) => { closeAdd(); void post('apps/app', { id: picked.id, on: true }); }} />
         )}
       </div>

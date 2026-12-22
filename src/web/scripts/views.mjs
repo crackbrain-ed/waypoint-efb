@@ -265,6 +265,12 @@ const booked = (name) => (page) => {
 /** Flows with apps of the pilot's, as the core of a PC and of a phone sends them. */
 const withApps = fed('start-recent.json', 'main h1', flyAs('vamsysVatsim'), { '/api/setup': fixture('setup/apps.json') });
 const onDevice = (view) => ({ ...view, apps: { ...view.apps, canChange: false, groups: view.apps.groups.map((g) => ({ ...g, apps: g.apps.map(({ options, ...a }) => a) })) } });
+/** The app the pilot added, taken off every flow. */
+const takenOff = (view) => ({
+  ...view, apps: { ...view.apps, groups: view.apps.groups.map((g) => (g.id === 'own' ? { ...g, apps: g.apps.map((a) => ({ ...a, on: false })) } : g)) },
+  flows: Object.fromEntries(Object.entries(view.flows).map(([id, lines]) => [id, lines.filter((l) => l.group !== 'own')])),
+});
+const ownTakenOff = fed('start-recent.json', 'main h1', flyAs('vamsysVatsim'), { '/api/setup': takenOff(fixture('setup/apps.json')) });
 const openLine = (name, word = 'Change') => async (page) => {
   await page.until(press(`${word} ${name}`), `the line of ${name}`, 10000);
   await page.until(`!!document.querySelector('.wp-flow-step__panel')`, `${name} open`);
@@ -358,6 +364,8 @@ export const views = [
   ['flows-row-device', then(fed('start-recent.json', 'main h1', flyAs('vamsysVatsim'), { '/api/setup': onDevice(fixture('setup/apps.json')) }), place('Flows'), openLine('Example Tool', 'Details'))],
   ['flows-foot', then(withApps, place('Flows'), async (page) => { await page.until(`!!document.querySelector('.wp-flow-mains')`, 'the main switches'); })],
   ['flows-apps', then(withApps, place('Flows'), sheet('Add an app'))],
+  ['flows-apps-own', then(ownTakenOff, place('Flows'), sheet('Add an app'))],
+  ['flows-apps-own-forget', then(ownTakenOff, place('Flows'), sheet('Add an app'), tab('Forget this app'))],
   ['flight-record', then(fed('vatsim-cruise.json', '.ol-more'), sheet('More'), sheet('Flight record'))],
   ...['Flights', 'You', 'Aircraft', 'Airports', 'Evenings'].map((t) => [`logbook-${t.toLowerCase()}`, then(place('Logbook'), tab(t))]),
   ['logbook-insights', then(booked('full'), place('Logbook'), tab('Insights'))],
