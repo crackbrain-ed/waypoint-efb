@@ -1,7 +1,7 @@
 // The whole way into the MSFS tablet, at the desk: the built packages on stand-ins for the tablet and for a panel of the
 // toolbar, each in a headless Edge of its own without the functions of the tablet's browser, and both on one running wayPoint.
-// Both draw and follow the example flight, a field holds the sim's keyboard once and gives it back once, each asks for its
-// own PIN, and wayPoint stopped and started again is seen without a press. It is Edge, not the tablet's browser.
+// Both draw and follow the example flight, a field holds the sim's keyboard once and gives it back once, each asks for the
+// PIN itself, and wayPoint stopped and started again is seen without a press. It is Edge, not the tablet's browser.
 //
 //   npm run test:tablet-whole
 //
@@ -239,7 +239,7 @@ try {
     await sleep(1000);
     const calls = await s.sim();
     if (!i) say(await panel.inside(locked) && !calls.length, 'the PIN on the page\'s own keys opens the tablet alone, and the sim keeps its keyboard', [JSON.stringify(calls)]);
-    else say(!await tablet.inside(locked) && !calls.length, 'the panel opens by a PIN of its own', [JSON.stringify(calls)]);
+    else say(!await tablet.inside(locked) && !calls.length, 'the panel asks for the PIN itself', [JSON.stringify(calls)]);
   }
 
   // --- wayPoint stopped, another program in its place, and wayPoint again.

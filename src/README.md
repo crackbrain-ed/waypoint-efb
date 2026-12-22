@@ -145,7 +145,7 @@ The small app that shows this page in the tablet is in `tablet/app`, the panel t
 node tablet/build.mjs <folder> 1.0.0.1
 ```
 
-The whole way, at the desk: this check builds both packages for the port it runs on and puts them on stand-ins for the tablet and for a panel of the toolbar. Each has an Edge of its own without the script functions the tablet's browser lacks, and both are open at once on one wayPoint. Both follow the example flight, a field holds the sim's keyboard once and gives it back once, closing one changes nothing in the other, each asks for its own PIN, and wayPoint stopped and started again is seen without a press. It also compares the packages beside the program with the ones it tried. The program has no switch for this check: Edge lets the stand-ins' address in on its side (`scripts/frame.mjs`).
+The whole way, at the desk: this check builds both packages for the port it runs on and puts them on stand-ins for the tablet and for a panel of the toolbar. Each has an Edge of its own without the script functions the tablet's browser lacks, and both are open at once on one wayPoint. Both follow the example flight, a field holds the sim's keyboard once and gives it back once, closing one changes nothing in the other, each asks for the PIN itself, and wayPoint stopped and started again is seen without a press. It also compares the packages beside the program with the ones it tried. The program has no switch for this check: Edge lets the stand-ins' address in on its side (`scripts/frame.mjs`).
 
 ```
 cmd.exe /c "npm run test:tablet-whole"
