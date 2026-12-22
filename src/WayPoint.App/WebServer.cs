@@ -92,8 +92,8 @@ public static class WebServer
     private const string FramedByTheSimToo = "frame-ancestors 'self' coui:";
 
     /// <summary>
-    /// The tablet's version is known by its address as it was sent, in plain letters. One in other letter case, with dots
-    /// that lead elsewhere, a backslash or anything encoded is not the tablet's: a file's name may be read more freely than this.
+    /// Whether the address, as it was sent, is plainly one under /tablet. Other letter case, dots that lead elsewhere, a
+    /// backslash or anything encoded is not: Windows could read such a name as a file of today's page.
     /// </summary>
     private static bool ForTheTablet(HttpContext context)
     {
