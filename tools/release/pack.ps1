@@ -38,7 +38,7 @@ New-Item -ItemType Directory -Force $publish | Out-Null
 & dotnet publish $app -c Release -r win-x64 --self-contained -o $publish -nologo -v q
 if ($LASTEXITCODE -ne 0) { throw "dotnet publish failed ($LASTEXITCODE)." }
 
-# The build puts the page and the plugin beside the exe in its own output folder only; publish leaves them out.
+# The build puts the page, the plugin and the tablet's app beside the exe in its own output folder only; publish leaves them out.
 $built = Join-Path $app 'bin\Release\net10.0-windows\win-x64'
 $page = Join-Path $built 'wwwroot'
 if (-not (Test-Path (Join-Path $page 'index.html'))) { throw "The built page is missing: $page" }
@@ -51,6 +51,10 @@ if (Test-Path $plugin) {
 } else {
     Write-Warning 'This build holds no vPilot plugin (vPilot was not found at build time); the release goes without it.'
 }
+$tablet = Join-Path $built 'tablet-package'
+if (-not (Test-Path (Join-Path $tablet 'waypoint-efb-tablet\manifest.json'))) { throw "The app for the MSFS tablet is missing: $tablet" }
+if (Test-Path (Join-Path $publish 'tablet-package')) { Remove-Item -Recurse -Force (Join-Path $publish 'tablet-package') }
+Copy-Item -Recurse $tablet (Join-Path $publish 'tablet-package')
 $fixtures = Join-Path $publish 'tests\fixtures'
 New-Item -ItemType Directory -Force $fixtures | Out-Null
 Copy-Item (Join-Path $root 'tests\fixtures\example-flight.jsonl') $fixtures
