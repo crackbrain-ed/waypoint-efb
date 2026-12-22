@@ -6,7 +6,7 @@ import type { ClosingView, Snapshot, StartingTool } from './state.ts';
 import { act, close, render, source, type Page } from './testing/dom.ts';
 import type { NotDesigned } from './testing/notDesigned.ts';
 import { compare } from './testing/skeleton.ts';
-import { openApps } from './testing/flows.ts';
+import { mains, openFlows } from './testing/flows.ts';
 import { load, loadSetup } from './testing/snapshots.ts';
 
 const { startHeadline } = await source('/src/components/Header.tsx');
@@ -179,14 +179,19 @@ test('a sheet opened during the countdown has its own "Keep them open", once, an
 
 const view = loadSetup('vamsys-connections');
 
-test('the apps sheet has the card, and its switch and ticks post one change each with the version', async () => {
+test('the main switch is at the foot of the flow and each program has its tick on its line; each posts one change with the version', async () => {
   const page = render(load('start-empty'), { setup: view });
-  await openApps(page);
-  const card = '[aria-label="Starting your apps"]';
-  assert.deepEqual(page.all(`${card} .wp-list-row__title`).map((t) => t.textContent),
-    ['Start my apps and MSFS', 'Active Sky', 'MSFS 2024', 'vPilot', 'vAMSYS Pegasus']);
+  await openFlows(page);
+  assert.deepEqual(page.all(`${mains} .wp-list-row__title`).map((t) => t.textContent), ['Start my apps and MSFS', 'Close my apps when MSFS closes']);
+  const ticked = [];
+  for (const press of page.all('.wp-flow-step__toggle')) {
+    page.click(press);
+    ticked.push(...page.all('.wp-flow-step__panel [aria-label^="Start "]').map((t) => t.getAttribute('aria-label')));
+  }
+  assert.deepEqual(ticked, ['Start Active Sky', 'Start MSFS 2024', 'Start vPilot', 'Start Pegasus']);
   page.click(page.button('Start my apps and MSFS'));
   await tick();
+  page.click(page.button('Change vPilot'));
   page.click(page.button('Start vPilot'));
   await tick();
   assert.deepEqual(page.setupPosts, [['starting', { on: false }], ['starting/tool', { id: 'vpilot', start: false }]]);
@@ -194,13 +199,12 @@ test('the apps sheet has the card, and its switch and ticks post one change each
   page.unmount();
 });
 
-test('the card off draws no ticks, and with no program found it says so', async () => {
-  for (const [starting, rowsDrawn, note] of [[{ on: false, tools: view.starting.tools }, 1, 0], [{ on: true, tools: [] }, 1, 1]] as const) {
-    const page = render(load('start-empty'), { setup: { ...view, starting: { ...starting, tools: [...starting.tools] } } });
-    await openApps(page);
-    const card = '[aria-label="Starting your apps"]';
-    assert.equal(page.all(`${card} .wp-list-row`).length, rowsDrawn);
-    assert.equal(page.all(`${card} .wp-inline-note`).length, note);
+test('the main switch off leaves no line a Start tick, and with no program found it says so', async () => {
+  for (const [starting, note] of [[{ on: false, tools: view.starting.tools }, 0], [{ on: true, tools: [] }, 1]] as const) {
+    const page = render(load('start-empty'), { setup: { ...view, closing: { on: false, tools: [] }, starting: { ...starting, tools: [...starting.tools] } } });
+    await openFlows(page);
+    assert.equal(page.all('.wp-flow-step__toggle').length, 0);
+    assert.equal(page.all(`${mains} .wp-inline-note`).length, note);
     page.unmount();
   }
 });

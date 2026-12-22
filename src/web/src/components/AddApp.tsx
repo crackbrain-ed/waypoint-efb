@@ -1,5 +1,7 @@
 import { useContext, useEffect, useRef, useState } from 'react';
 import type { AppChoice } from '../answer.ts';
+import type { AppsView } from '../state.ts';
+import { appStates, SimListNote } from './AppControls.tsx';
 import { LockContext } from './LockButton.tsx';
 import { Dialog } from './Modal.tsx';
 import { Reading } from './Reading.tsx';
@@ -11,16 +13,23 @@ export interface AppCalls {
   browseApp: () => Promise<{ app: AppChoice | null }>;
 }
 
-type From = 'installed' | 'running' | 'browse';
+/** What Flows knows of the apps on this PC. `readApps` reads it again and changes nothing. */
+export interface FoundApps { apps?: AppsView; looking: boolean; problem: string | null; scan: () => void; readApps: () => Promise<void> }
+
+type From = 'found' | 'installed' | 'running' | 'browse';
 const ways: [From, string][] = [['installed', 'Installed'], ['running', 'Running now'], ['browse', 'Browse']];
 
-/** "Add your own". An entry is picked by the id the core gave it: the page never names a file. */
-export function AddApp({ appChoices, browseApp, onPick, onClose }: AppCalls & { onPick: (app: AppChoice) => void; onClose: () => void }) {
+/** "Add an app" on Flows, with what was `found` on this PC and is not on yet; without it the first run's "Add your own".
+    An entry is picked by the id the core gave it: the page never names a file. */
+export function AddApp({ appChoices, browseApp, found, onPick, onClose }: AppCalls & { found?: FoundApps; onPick: (app: AppChoice) => void; onClose: () => void }) {
   const { here } = useContext(LockContext);
-  const [from, setFrom] = useState<From>('installed');
+  const [from, setFrom] = useState<From>(found ? 'found' : 'installed');
   const [list, setList] = useState<AppChoice[] | null>(null);
   const [problem, setProblem] = useState<string | null>(null);
   const [browsing, setBrowsing] = useState(false);
+  // "Scan again" was pressed here: what it was refused with is said here too.
+  const [scanned, setScanned] = useState(false);
+  const away = found?.apps?.canChange === false;
   // An answer for a tab left, or for a closed dialog, is dropped.
   const look = useRef(0);
   useEffect(() => () => { look.current += 1; }, []);
@@ -28,7 +37,13 @@ export function AddApp({ appChoices, browseApp, onPick, onClose }: AppCalls & { 
     const mine = ++look.current;
     setList(null);
     setProblem(null);
-    if (from === 'browse') return;
+    if (from === 'browse' || away) return;
+    if (from === 'found') {
+      // The first look at this PC: reading the installed list makes the core look, and nothing is posted for it.
+      if (!found?.apps || found.apps.scanned) return;
+      appChoices('installed').then(() => found.readApps()).catch((e: Error) => { if (mine === look.current) setProblem(e.message); });
+      return;
+    }
     appChoices(from).then((answer) => { if (mine === look.current) setList(answer.apps); },
       (e: Error) => { if (mine === look.current) setProblem(e.message); });
   }, [from]);
@@ -44,15 +59,45 @@ export function AddApp({ appChoices, browseApp, onPick, onClose }: AppCalls & { 
     }
     setBrowsing(false);
   };
+  if (away) {
+    return (
+      <Dialog title="Add an app">
+        <div className="wp-dialog__body"><p>Changes are made on the PC.</p></div>
+        <div className="wp-dialog__actions"><button type="button" className="wp-button" onClick={onClose}>Close</button></div>
+      </Dialog>
+    );
+  }
+  const off = found?.apps?.groups.flatMap((g) => g.apps.filter((a) => !a.tool && !a.on).map((a) => ({ ...a, group: g.id }))) ?? [];
+  // Set aside while a new look is under way.
+  const wrong = problem ?? (scanned && !found?.looking ? found?.problem ?? null : null);
+  const looking = !!found && (found.looking || (found.apps?.scanned === false && !wrong));
   return (
-    <Dialog title="Add your own">
+    <Dialog title={found ? 'Add an app' : 'Add your own'}>
       <div className="wp-dialog__body">
         <div className="wp-tabs" role="tablist" aria-label="Where to look">
-          {ways.map(([id, words]) => (
+          {(found ? [['found', 'Found'] as [From, string], ...ways] : ways).map(([id, words]) => (
             <button type="button" className="wp-tab" role="tab" aria-selected={from === id} key={id} onClick={() => setFrom(id)}>{words}</button>
           ))}
         </div>
-        {from === 'browse' ? (
+        {from === 'found' ? (
+          <>
+            {looking && <Reading id="apps" />}
+            {found?.apps?.simListReadable === false && <SimListNote />}
+            {off.length > 0 ? (
+              <div>
+                {off.map((app) => (
+                  <button type="button" className="wp-list-row wp-list-row--interactive" key={app.id} onClick={() => onPick({ id: app.id, name: app.name })}>
+                    <span className="wp-list-row__lead"><ToolTile id={app.id} group={app.group} tint="slate" size="sm" /></span>
+                    <span className="wp-list-row__main">
+                      <span className="wp-list-row__title">{app.name}</span>
+                      <span className="wp-list-row__meta">{appStates[app.state]}</span>
+                    </span>
+                  </button>
+                ))}
+              </div>
+            ) : !looking && !wrong && <p>No other app was found. Look under Installed, Running now or Browse.</p>}
+          </>
+        ) : from === 'browse' ? (
           <>
             {here === 'device' ? <p>Choose program files on the PC.</p> : (
               <>
@@ -69,9 +114,12 @@ export function AddApp({ appChoices, browseApp, onPick, onClose }: AppCalls & { 
                 <span className="wp-list-row__main"><span className="wp-list-row__title">{app.name}</span></span>
               </button>
             ))}
-        <Failed error={problem} />
+        <Failed error={wrong} />
       </div>
       <div className="wp-dialog__actions">
+        {found && from === 'found' && (
+          <button type="button" className="wp-button wp-button--ghost" disabled={looking} onClick={() => { setProblem(null); setScanned(true); found.scan(); }}>Scan again</button>
+        )}
         <button type="button" className="wp-button" onClick={onClose}>Cancel</button>
       </div>
     </Dialog>

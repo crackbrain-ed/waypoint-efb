@@ -256,6 +256,14 @@ const booked = (name) => (page) => {
   view.home.latest = { ...fixture('debriefs/scored.json'), id: view.logbook[0].id };
   return fed('start-recent.json', 'main h1', (s) => s, { '/api/insights/approaches': someApproaches(name === 'one' ? 1 : 10, name === 'one' ? 0 : 2), '/api/insights': view })(page);
 };
+/** Flows with apps of the pilot's, as the core of a PC and of a phone sends them. */
+const withApps = fed('start-recent.json', 'main h1', flyAs('vamsysVatsim'), { '/api/setup': fixture('setup/apps.json') });
+const onDevice = (view) => ({ ...view, apps: { ...view.apps, canChange: false, groups: view.apps.groups.map((g) => ({ ...g, apps: g.apps.map(({ options, ...a }) => a) })) } });
+const openLine = (name, word = 'Change') => async (page) => {
+  await page.until(press(`${word} ${name}`), `the line of ${name}`, 10000);
+  await page.until(`!!document.querySelector('.wp-flow-step__panel')`, `${name} open`);
+  await sleep(300);
+};
 export const views = [
   ['flight', async () => {}],
   ['flight-tools', async (page) => {
@@ -312,7 +320,13 @@ export const views = [
     .map((a) => [`flows-${a.split(' ')[0].toLowerCase()}`, then(place('Flows'), sheet(a))]),
   ['flows-vpilot-older', then(fed('start-recent.json', 'main h1', flyAs('vamsysVatsim'), { '/api/setup': { ...fixture('setup/vamsys-connections.json'), vPilot: { on: true, state: 'waits', older: true } } }),
     place('Flows'), sheet('vPilot connect'))],
-  ['flows-apps', then(place('Flows'), sheet('Add an app'))],
+  // With apps of the pilot's: the lines, one open on its controls, the foot, and what "Add an app" found.
+  ['flows-row', then(withApps, place('Flows'), openLine('Example Tool'))],
+  ['flows-row-left', then(fed('start-recent.json', 'main h1', both(flyAs('vamsysVatsim'), (s) => ({ ...s, closing: fixture('snapshots/closing-left-open.json').closing })), { '/api/setup': fixture('setup/apps.json') }),
+    place('Flows'), openLine('Active Sky'))],
+  ['flows-row-device', then(fed('start-recent.json', 'main h1', flyAs('vamsysVatsim'), { '/api/setup': onDevice(fixture('setup/apps.json')) }), place('Flows'), openLine('Example Tool', 'Details'))],
+  ['flows-foot', then(withApps, place('Flows'), async (page) => { await page.until(`!!document.querySelector('.wp-flow-mains')`, 'the main switches'); })],
+  ['flows-apps', then(withApps, place('Flows'), sheet('Add an app'))],
   ['flight-record', then(sheet('More'), sheet('Flight record'))],
   ...['Flights', 'You', 'Aircraft', 'Airports', 'Evenings'].map((t) => [`logbook-${t.toLowerCase()}`, then(place('Logbook'), tab(t))]),
   ['logbook-insights', then(booked('full'), place('Logbook'), tab('Insights'))],
