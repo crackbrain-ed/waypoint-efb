@@ -73,6 +73,7 @@ async function sideBySide(name, today, tablet, [width, height]) {
   await page.size(width, height, false);
 }
 
+const same = (drawing) => drawing.list.map(([what]) => what).join(' ');
 const worst = [];
 let slowest = { pass: 0 }, first = { longest: 0 };
 try {
@@ -90,7 +91,7 @@ try {
         const as = async (source, address) => { const script = await before(source); try { return await drawn(address, reach); } finally { await no(script); } };
         // The example flight goes on: when it moved between the two, both are drawn again.
         let today, there;
-        for (let turn = 0; turn < 4 && (!turn || today.words !== there.words || today.list.length !== there.list.length); turn++) {
+        for (let turn = 0; turn < 4 && (!turn || today.words !== there.words || same(today) !== same(there)); turn++) {
           today = await as(touch, program.url);
           there = await as(noFlexGap, `${program.url}tablet/`);
         }
