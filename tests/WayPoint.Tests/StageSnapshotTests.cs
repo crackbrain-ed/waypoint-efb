@@ -1,4 +1,3 @@
-using System.Runtime.CompilerServices;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using WayPoint.Core.Booking;
@@ -1024,6 +1023,7 @@ public sealed class StageSnapshotTests
         // And nothing else in the program asks it: one place holds its address, one reads.
         var sources = Directory.EnumerateFiles(Path.Combine(Root(), "src"), "*.cs", SearchOption.AllDirectories)
             .Where(f => !f.Contains("obj", StringComparison.Ordinal) && !f.Contains("node_modules", StringComparison.Ordinal)).Select(File.ReadAllText).ToList();
+        Assert.NotEmpty(sources);
         Assert.Equal(1, sources.Sum(s => s.Split("new WayPoint.Core.Weather.HttpRealWeather(").Length - 1));
         Assert.Equal(1, sources.Sum(s => s.Split(".RealWeatherRequest(").Length - 1));
     }
@@ -1052,6 +1052,5 @@ public sealed class StageSnapshotTests
             $"{name}.json differs from what the core sends now:\n{node.ToJsonString()}");
     }
 
-    private static string Source(string folder, [CallerFilePath] string here = "") =>
-        Path.Combine(Path.GetDirectoryName(here)!, "..", "fixtures", folder);
+    private static string Source(string folder) => Path.Combine(Root(), "tests", "fixtures", folder);
 }
