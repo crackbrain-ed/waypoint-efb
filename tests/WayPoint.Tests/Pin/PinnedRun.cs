@@ -24,6 +24,7 @@ using WayPoint.Core.Sim;
 using WayPoint.Core.Stages;
 using WayPoint.Core.Starting;
 using WayPoint.Core.Updates;
+using WayPoint.Core.VPilot;
 using WayPoint.Core.Weather;
 
 namespace WayPoint.Tests;
@@ -37,7 +38,7 @@ internal sealed class PinnedRun : IAsyncDisposable
 {
     public const string Site = "airline.example", Pilot = "example-pilot", Options = "--marker-options";
 
-    private readonly TempFolder _folder = new();
+    private readonly TempFolder _folder;
     private readonly PumpedSource _source = new();
     private readonly SessionWorker _worker;
     private readonly SnapshotHub _hub = new();
@@ -49,12 +50,16 @@ internal sealed class PinnedRun : IAsyncDisposable
     private readonly Updater _updater;
     private readonly PhoneListener _phone;
     private readonly WorkerPlans _plans;
-    private HttpClient _http = null!;
+    private readonly PinnedHands? _hands;
+    private HttpClient? _http;
+    private int _commands;
 
     private ManualClock Clock => _source.Hand;
     public PinnedWeb Outside { get; }
     public PinnedTools Programs { get; } = new();
     public FixedApps Pc { get; } = new();
+    /// <summary>The flight started last.</summary>
+    public string? FlightId { get; set; }
     public string DataFolder { get; }
     /// <summary>What the program wrote in its log, for a test that fails.</summary>
     public System.Collections.Concurrent.ConcurrentQueue<string> Log { get; } = new();
@@ -68,17 +73,17 @@ internal sealed class PinnedRun : IAsyncDisposable
         StartTools = true, CloseTools = true, FileForMe = false, ConnectForMe = false, BackUp = false,
     };
 
-    private PinnedRun(SetupSettings? settings, MemoryKeys keys)
+    private PinnedRun(TempFolder folder, FlightStore store, SetupSettings? settings, MemoryKeys keys, PinnedHands? hands)
     {
+        (_folder, _store, _hands) = (folder, store, hands);
         var fixture = Support.Example();
         Clock.Advance(fixture.StartUtc - Clock.GetUtcNow());
-        Outside = new(Clock);
+        Outside = new(Clock) { Reached = hands is null ? null : hands.Reached };
         void Note(string line) => Log.Enqueue(line);
         var options = new AppOptions { Port = 0, Sim = SimSourceKind.Replay, Fixture = Support.ExamplePath, Data = _folder.Path };
         DataFolder = options.DataFolder;
         var services = Services.Build(options, fixture, Note, _source, pages: new ScriptedPages(), filingClock: Clock, listsClock: Clock, windowsClock: Clock);
         if (settings is not null) services.Settings.Save(settings);
-        _store = FlightStore.Open(_folder.Db);
 
         const string version = "0.0.0";
         var calls = new OutsideCalls(null, Clock, Note);
@@ -98,15 +103,17 @@ internal sealed class PinnedRun : IAsyncDisposable
             new ReportKeeperFile(DataFolder, Note), Clock) { Directory = airports };
         Programs.Apps = Pc;
         var apps = new AppsService(new(Pc, Pc, Pc, Programs, Programs, Pc, Programs, Clock), setup, services.Detector, Note);
+        hands?.TakeOver(Clock, fixture, calls, services.Sessions, Note);
         _worker = new(session, _source, _hub, Note, _plans = new(reader, new OnTurn(services.Any2Gsx), new OnTurn(Programs), services.Opener, setup)
         {
             Vatsim = vatsim, Sky = services.Sky, RealWeather = new HttpRealWeather(http, version, Clock), Connector = services.Connector,
             Installed = services.Installed, Aircraft = services.Aircraft, Profiles = services.Profiles, Airframes = services.Airframes,
             AirlineAirport = services.AirlineAirport, Jumpseat = services.Jumpseat, JumpseatPress = services.JumpseatPress, Outside = calls,
-            Pegasus = services.Pegasus, HandOver = services.HandOver, Booking = services.Booking, Sessions = services.Sessions, Lists = services.Lists,
-            Events = services.AirlineEvents, Filing = services.Filing, VPilot = new(services.VPilot, Clock), Clock = Clock, BookedWait = TimeSpan.Zero,
-            Closing = new(Programs, Programs, services.Detector.Executable, services.PegasusReport, Clock),
+            Pegasus = hands?.Pegasus ?? services.Pegasus, HandOver = services.HandOver, Booking = services.Booking, Sessions = services.Sessions, Lists = services.Lists,
+            Events = services.AirlineEvents, Filing = hands?.Filing ?? services.Filing, VPilot = new(hands?.VPilot ?? services.VPilot, Clock), Clock = Clock, BookedWait = TimeSpan.Zero,
+            Closing = new(Programs, Programs, services.Detector.Executable, hands?.Pegasus ?? services.PegasusReport, Clock),
             Starting = new(Programs, Programs, Clock),
+            Handling = hands is null ? null : new(hands.Pegasus, services.Detector.Executable, PegasusNames.Shipped, Clock),
             Apps = apps, Front = services.Front,
         });
 
@@ -116,7 +123,7 @@ internal sealed class PinnedRun : IAsyncDisposable
         _real = new(realCalls, new TwinFinder(realCalls, realStore, Clock), realStore, _worker, setup, keys, Clock, Note);
         (setup.RealWorld, _worker.RealWorld) = (_real.View, _real);
         _history = new(vatsim, _worker, setup, Clock, Note);
-        _worker.Backups = _backups = new(new StoreBackup(_folder.Db, Clock, _ => null, Note), _worker, _hub, setup, _ => { }, Note);
+        _worker.Backups = _backups = new(new StoreBackup(_folder.Db, Clock, _ => hands?.FreeBytes, Note), _worker, _hub, setup, _ => { }, Note);
         var pin = new PinLock(new InMemoryPinStore(), Clock, () => OpenAsks.Count(_hub.Latest), messages: () => OpenAsks.Messages(_hub.Latest));
         _worker.ScreenSeen = () => true;
         _phone = new(_ => throw new InvalidOperationException("No phone here."), Note);
@@ -130,15 +137,37 @@ internal sealed class PinnedRun : IAsyncDisposable
         });
     }
 
-    public static async Task<PinnedRun> Start(SetupSettings? settings, MemoryKeys? keys = null)
+    public static async Task<PinnedRun> Start(SetupSettings? settings, MemoryKeys? keys = null, PinnedHands? hands = null)
     {
-        var run = new PinnedRun(settings, keys ?? new(null));
-        await run._web.StartAsync();
-        run.StartWorker();
-        run._http = new() { BaseAddress = new(run._web.Services.GetRequiredService<IServer>().Features.Get<IServerAddressesFeature>()!.Addresses.Single()) };
-        // One scan of the installed aircraft, made at the start.
-        await run._worker.Command((_, _) => true);
-        return run;
+        var folder = new TempFolder();
+        FlightStore? store = null;
+        PinnedRun? run = null;
+        try
+        {
+            store = FlightStore.Open(folder.Db);
+            run = new PinnedRun(folder, store, settings, keys ?? new(null), hands);
+            await run._web.StartAsync();
+            run.StartWorker();
+            run._http = new() { BaseAddress = new(run._web.Services.GetRequiredService<IServer>().Features.Get<IServerAddressesFeature>()!.Addresses.Single()) };
+            // One scan of the installed aircraft, made at the start.
+            await run._worker.Command((_, _) => true);
+            return run;
+        }
+        catch (Exception why)
+        {
+            // Nothing is left behind, and what went wrong is said even when tidying goes wrong as well.
+            try
+            {
+                if (run is not null) await run.DisposeAsync();
+                else
+                {
+                    store?.Dispose();
+                    folder.Dispose();
+                }
+            }
+            catch (Exception also) { throw new AggregateException(why, also); }
+            throw;
+        }
     }
 
     /// <summary>
@@ -148,14 +177,14 @@ internal sealed class PinnedRun : IAsyncDisposable
     private void StartWorker()
     {
         string[] looped = [nameof(WorkerPlans.Vatsim), nameof(WorkerPlans.Sky), nameof(WorkerPlans.RealWeather), nameof(WorkerPlans.Closing),
-            nameof(WorkerPlans.Starting), nameof(WorkerPlans.VPilot), nameof(WorkerPlans.Apps)];
+            nameof(WorkerPlans.Starting), nameof(WorkerPlans.VPilot), nameof(WorkerPlans.Apps), nameof(WorkerPlans.Handling)];
         var parts = looped.Select(name => typeof(WorkerPlans).GetProperty(name)!).Select(p => (Property: p, Part: p.GetValue(_plans))).ToList();
         foreach (var (property, _) in parts) property.SetValue(_plans, null);
         _worker.Start();
         foreach (var (property, part) in parts) property.SetValue(_plans, part);
     }
 
-    public async Task<JsonNode> Get(string path) => JsonNode.Parse(await _http.GetStringAsync(path))!;
+    public async Task<JsonNode> Get(string path) => JsonNode.Parse(await _http!.GetStringAsync(path))!;
 
     public async Task<JsonNode> State()
     {
@@ -165,7 +194,7 @@ internal sealed class PinnedRun : IAsyncDisposable
 
     public async Task<JsonNode> Post(string path, object? body = null)
     {
-        using var answer = await _http.PostAsync(path, JsonContent.Create(body ?? new { }));
+        using var answer = await _http!.PostAsync(path, JsonContent.Create(body ?? new { }));
         var text = await answer.Content.ReadAsStringAsync();
         Assert.True(answer.IsSuccessStatusCode, $"{path}: {text}");
         return JsonNode.Parse(text)!;
@@ -235,8 +264,35 @@ internal sealed class PinnedRun : IAsyncDisposable
         await _worker.PollVPilotAsync();
         await _worker.PollClosingAsync();
         await _worker.ClosingAnswered();
+        if (_hands is not null) await Hands();
         await _worker.Command((_, _) => true);
     }
+
+    /// <summary>What wayPoint does itself, one look each: at Pegasus's window and at the filing page. vPilot does what it was asked before the next second.</summary>
+    private async Task Hands()
+    {
+        using (OnTurn.Open()) await _worker.PollPegasusAsync();
+        await _hands!.LookAsync();
+        // A command waits in the link; the plugin's answer comes here, not after a second of the PC's own clock.
+        foreach (var command in _hands.VPilot.Sent.Skip(_commands).ToList())
+        {
+            _commands++;
+            _hands.VPilot.Say(command.Connect ? new VPilotState.Connected(command.Callsign!, command.Type) : new VPilotState.Disconnected());
+        }
+        await _worker.Command((_, _) => true);
+        // A backup runs beside the flight: it is over before the clock goes on.
+        await _backups.Settled;
+        await _worker.Command((_, _) => true);
+        await _backups.Settled;
+    }
+
+    /// <summary>The copies of the logbook, and how many flights each holds.</summary>
+    public JsonNode Backups() => new JsonObject(new StoreBackup(_folder.Db, Clock).List().Select(kept =>
+    {
+        using var copy = FlightStore.Open(Path.Combine(_folder.Path, StoreBackup.FolderName, kept.Name), copyFirst: false);
+        return KeyValuePair.Create(kept.Name, (JsonNode?)PinnedFile.Of(copy.LoadNewest("replay", 9, completedOnly: true)
+            .Select(f => new { flight = f!.Id == FlightId ? "{flight}" : "another", f.Status })));
+    }));
 
     /// <summary>Seconds in which the sim says nothing.</summary>
     public async Task Pass(int seconds, Func<Task>? each = null)
@@ -253,7 +309,7 @@ internal sealed class PinnedRun : IAsyncDisposable
 
     public async ValueTask DisposeAsync()
     {
-        _http.Dispose();
+        _http?.Dispose();
         await _updater.DisposeAsync();
         await _history.DisposeAsync();
         await _real.DisposeAsync();

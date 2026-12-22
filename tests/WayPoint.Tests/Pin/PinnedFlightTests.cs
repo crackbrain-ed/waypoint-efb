@@ -83,6 +83,7 @@ public sealed class PinnedFlightTests
         var body = scenario == Tools.JustFly ? (object)new { scenario, from = "XEXA", to = "XEXB" }
             : new { scenario, from = "XEXA", to = "XEXB", registration = "X-EXMP", aircraftType = "XTWN", callsign = "WPT101", departureTime = "11:00" };
         var id = (await run.Post("/api/flights", body))["flight"]!["id"]!.GetValue<string>();
+        run.FlightId = id;
         if (!Tools.HasPlan(scenario)) return id;
         await run.Until(s => s["flight"]!["planRead"]!["state"]!.GetValue<string>() == "idle", "The first look at SimBrief");
         run.Outside.Made = true;
@@ -93,8 +94,8 @@ public sealed class PinnedFlightTests
     }
 
     /// <summary>Start in the third second and the plan right after it, then the flight second by second.</summary>
-    private static async Task<JsonArray> Fly(PinnedRun run, string scenario, FixtureFlight flight, string? type = null, int until = End,
-        Func<int, Task>? each = null)
+    internal static async Task<JsonArray> Fly(PinnedRun run, string scenario, FixtureFlight flight, string? type = null, int until = End,
+        Func<int, Task>? each = null, bool pilot = true)
     {
         var all = flight.Signals().ToList();
         var last = all.OfType<SimSampled>().Last();
@@ -110,7 +111,7 @@ public sealed class PinnedFlightTests
             await run.Second(second.Key);
             if (each is not null) await each(second.Key);
             // The pilot's own press, once Pegasus waits for it.
-            if (scenario is Tools.VamsysOffline or Tools.VamsysVatsim && second.Key % 5 == 0 && id is not null
+            if (pilot && scenario is Tools.VamsysOffline or Tools.VamsysVatsim && second.Key % 5 == 0 && id is not null
                 && (await run.State())["flight"]!["asks"]!.AsArray().Any(a => a!["id"]!.GetValue<string>() == "refreshPegasus" && a["state"]!.GetValue<string>() == "current"))
                 await run.Post($"/api/flights/{id}/asks/refreshPegasus/done");
             if (Moments.FirstOrDefault(m => m.Second == second.Key) is { Name: { } name } moment)
@@ -141,7 +142,7 @@ public sealed class PinnedFlightTests
     }
 
     /// <summary>What is not as it was at the moment before: every key that changed, with a list whole, and "gone" for one that left.</summary>
-    private static JsonNode? Changed(JsonNode? before, JsonNode? now)
+    internal static JsonNode? Changed(JsonNode? before, JsonNode? now)
     {
         if (before is not JsonObject was || now is not JsonObject @is) return now?.DeepClone();
         var said = new JsonObject();

@@ -1,0 +1,74 @@
+{
+  "told": [
+    {
+      "second": 2835,
+      "changed": {
+        "asks": {
+          "completePegasus": {
+            "id": "completePegasus",
+            "state": "waiting",
+            "kind": "seen",
+            "title": "Complete the flight in Pegasus",
+            "line": "In Pegasus press Complete Flight, then Submit.",
+            "raisedAt": "2026-01-10T10:47:15+00:00",
+            "closedAt": null,
+            "fact": null,
+            "canDone": true,
+            "amber": false
+          },
+          "disconnect": {
+            "id": "disconnect",
+            "state": "current",
+            "kind": "seen",
+            "title": "Disconnecting WPT101",
+            "line": "You are parked with the engines off. Press Stop to stay connected.",
+            "raisedAt": "2026-01-10T10:47:15+00:00",
+            "closedAt": null,
+            "fact": null,
+            "canDone": false,
+            "amber": false,
+            "countdown": {"round":2},
+            "said": true
+          }
+        },
+        "report": {"canSend":true,"mayBeSent":false,"afterRestart":false},
+        "pegasus": {"flightId":"{flight}","step":"complete","round":5},
+        "backup": {"state":"failed","why":"noRoom","flight":"WPT101","at":null,"flights":null,"file":null}
+      }
+    },
+    {
+      "second": 2845,
+      "changed": {
+        "asks": {
+          "completePegasus": {"state":"current","line":"wayPoint waits for Pegasus to finish the flight.","window":"working"},
+          "disconnect": {"state":"waiting","title":"Disconnect from VATSIM","line":"wayPoint asked vPilot to disconnect.","countdown":"gone"}
+        },
+        "pegasus": null
+      }
+    },
+    {
+      "second": 2846,
+      "changed": {
+        "asks": {
+          "completePegasus": {"line":"In Pegasus press Complete Flight, then Submit.","window":"gone"},
+          "disconnect": {"state":"seen","line":"You are parked and still connected: disconnect in vPilot.","closedAt":"2026-01-10T10:47:26+00:00","fact":"Off VATSIM","said":"gone"}
+        },
+        "pegasus": {"flightId":"{flight}","step":"submit","round":6}
+      }
+    },
+    {"second":2856,"changed":{"asks":{"completePegasus":{"line":"wayPoint waits for Pegasus to finish the flight.","window":"working"}},"pegasus":null}},
+    {
+      "second": 2886,
+      "changed": {
+        "asks": {"completePegasus":{"line":"Your report may already be sent. Look in Pegasus before you press anything.","window":"gone"}},
+        "report": {"canSend":false,"mayBeSent":true}
+      }
+    }
+  ],
+  "after": {
+    "onStand": {"unsentReport":null,"unsentReportFlight":null,"backup":{"state":"failed","why":"noRoom","flight":"WPT101","at":null,"flights":null,"file":null}},
+    "done": {"unsentReport":"WPT101","unsentReportFlight":"{flight}","backup":{"state":"failed","why":"noRoom","flight":"WPT101","at":null,"flights":null,"file":null}},
+    "itsSentAndLeaveIt": {"unsentReport":null,"unsentReportFlight":null,"backup":null}
+  },
+  "backups": {}
+}

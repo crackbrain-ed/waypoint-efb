@@ -21,6 +21,9 @@ internal sealed class PinnedWeb(TimeProvider clock) : HttpMessageHandler
     /// <summary>The pilot, or the airline, has made the plan.</summary>
     public bool Made { get; set; }
 
+    /// <summary>For a flight on which wayPoint files and connects itself: whether that step was made. Null for the script's own times.</summary>
+    public Func<string, bool>? Reached { get; set; }
+
     /// <summary>Every call in order: the service it is counted under, and the address without what is the pilot's.</summary>
     public IReadOnlyList<string> Asked { get { lock (_asked) return _asked.ToList(); } }
 
@@ -63,7 +66,8 @@ internal sealed class PinnedWeb(TimeProvider clock) : HttpMessageHandler
     {
         var now = clock.GetUtcNow();
         var line = File.ReadLines(Path.Combine(Fixtures, "vatsim", "script.jsonl")).Where(l => l.Trim().Length > 0)
-            .Select(l => JsonNode.Parse(l)!).Last(l => l["at"]!.GetValue<double>() <= (now - Support.Example().StartUtc).TotalSeconds);
+            .Select(l => JsonNode.Parse(l)!).Last(l => Reached is { } reached && l["step"] is { } step ? reached(step.GetValue<string>())
+                : l["at"]!.GetValue<double>() <= (now - Support.Example().StartUtc).TotalSeconds);
         var body = Read("vatsim", line[what]!.GetValue<string>());
         if (what != "feed") return body;
         var feed = JsonNode.Parse(body)!;
