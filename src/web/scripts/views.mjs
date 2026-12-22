@@ -346,7 +346,7 @@ export const views = [
   ['flows-simbrief', then(plugins({}, {}, false, 'simbriefVatsim'), place('Flows'))],
   ['flows-vpilot', then(plugins(), place('Flows'), openLine('vPilot'))],
   ['flows-pegasus', then(plugins({ pegasus: { ...accounts.pegasus, on: true } }), place('Flows'), openLine('Pegasus'), async (page) => {
-    await page.evaluate("document.querySelector('.wp-flow-step__panel').scrollIntoView({ block: 'center' })");
+    await page.evaluate("document.querySelector('.wp-flow-step__panel').scrollIntoView({ block: 'center', behavior: 'instant' })");
     await sleep(300);
   })],
   ['flows-vpilot-older', then(plugins({ vPilot: { on: true, state: 'waits', older: true } }), place('Flows'), openLine('vPilot'))],
