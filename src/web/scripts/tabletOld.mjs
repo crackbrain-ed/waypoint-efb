@@ -67,7 +67,7 @@ try {
   const tablet = `${program.url}tablet/`;
   const filler = await (await fetch(tablet)).text().then((html) => fetch(new URL(/src="([^"]*filler[^"]*)"/.exec(html)[1], tablet))).then((r) => r.text());
   const asked = [...Object.values(cases).flat(), ...Object.values(inPage).flatMap((c) => Object.keys(c))];
-  const empty = `${program.url}icons/waypoint-192.png`;
+  const empty = 'data:text/html,<!doctype html><body></body>';
   const answers = async () => { const all = []; for (const c of asked) all.push(await page.evaluate(answerOf(c))); return all; };
 
   // The filler against Edge's own functions.

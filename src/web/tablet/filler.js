@@ -125,9 +125,11 @@
       document.addEventListener('mouse' + what, function (e) {
         var made = new window.MouseEvent('pointer' + what, {
           bubbles: true, cancelable: true, view: window, clientX: e.clientX, clientY: e.clientY, screenX: e.screenX, screenY: e.screenY,
-          button: what === 'down' || what === 'up' ? e.button : -1, buttons: e.buttons, relatedTarget: e.relatedTarget,
+          buttons: e.buttons, relatedTarget: e.relatedTarget,
           ctrlKey: e.ctrlKey, shiftKey: e.shiftKey, altKey: e.altKey, metaKey: e.metaKey
         });
+        // MouseEvent makes 0 of -1, so it is put on after.
+        put(made, 'button', what === 'down' || what === 'up' ? e.button : -1);
         put(made, 'pointerId', 1);
         put(made, 'pointerType', 'mouse');
         put(made, 'isPrimary', true);
