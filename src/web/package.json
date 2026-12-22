@@ -14,7 +14,8 @@
     "test:tablet": "node scripts/tabletOld.mjs",
     "test:tablet-look": "node scripts/tabletLook.mjs",
     "test:tablet-hosts": "node scripts/tabletHosts.mjs",
-    "test:tablet-lock": "node scripts/tabletLock.mjs"
+    "test:tablet-lock": "node scripts/tabletLock.mjs",
+    "test:tablet-whole": "node scripts/tabletWhole.mjs"
   },
   "dependencies": {
     "qrcode-generator": "2.0.4",

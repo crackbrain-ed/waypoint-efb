@@ -270,6 +270,7 @@ internal sealed class Host : IAsyncDisposable
     }
     public Task<(CommandResult Result, Snapshot Snapshot)> Cancel(string id) => _worker.CancelAsync(id);
     public Task<T> Command<T>(Func<FlightSession, DateTimeOffset, T> run) => _worker.Command(run);
+    public SessionWorker Worker => _worker;
     /// <summary>Stops the worker alone, as the program does before it ends.</summary>
     public async Task StopWorker() => await _worker.DisposeAsync();
     public FixtureVatsimSource Vatsim { get; private set; } = null!;
