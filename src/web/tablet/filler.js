@@ -40,7 +40,7 @@
   add(Array.prototype, 'flat', function (depth) { return flat(list(this), depth === undefined ? 1 : whole(depth), []); });
   add(Array.prototype, 'flatMap', function (f, self) { return flat(Array.prototype.map.call(this, called(f), self), 1, []); });
   add(Array.prototype, 'at', function (i) { var a = list(this); i = whole(i); return a[i < 0 ? a.length + i : i]; });
-  add(Array.prototype, 'findLast', function (f, self) { var a = list(this); return a[lastIndex(a, f, self)]; });
+  add(Array.prototype, 'findLast', function (f, self) { var a = list(this), i = lastIndex(a, f, self); return i < 0 ? undefined : a[i]; });
   add(Array.prototype, 'findLastIndex', function (f, self) { return lastIndex(list(this), f, self); });
   add(Array.prototype, 'toSorted', function (order) { if (order !== undefined) called(order); return Array.from(list(this)).sort(order); });
   add(Array.prototype, 'toReversed', function () { return Array.from(list(this)).reverse(); });

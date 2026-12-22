@@ -12,6 +12,7 @@ const [filler, script, style] = [/^filler-.+\.js$/, /^index-.+\.js$/, /\.css$/].
   assert.equal(found.length, 1, `one file like ${name} in dist/tablet`);
   return found[0];
 });
+assert.match(html, /<html[^>]* data-tablet data-density="touch"/, 'the tablet mark');
 assert.equal(files.filter((f) => f.endsWith('.js')).length, 2, 'the page is one script beside the filler');
 assert.deepEqual([...html.matchAll(/<(?:script|link)\b[^>]*>/g)].map(([tag]) => tag), [
   `<script src="/tablet/assets/${filler}">`, `<script defer src="/tablet/assets/${script}">`, `<link rel="stylesheet" href="/tablet/assets/${style}">`,
