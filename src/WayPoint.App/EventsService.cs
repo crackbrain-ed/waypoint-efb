@@ -1,5 +1,6 @@
 using WayPoint.Core.Events;
 using WayPoint.Core.Network;
+using WayPoint.Core.NetworkClient;
 using WayPoint.Core.Outside;
 
 namespace WayPoint.App;
@@ -14,7 +15,7 @@ namespace WayPoint.App;
 public sealed class EventsService(NetworkEventsCache network, INetworkSource? feed, AirportPlaces places, SessionWorker worker,
     Func<DateTimeOffset> now, TimeProvider system, Action<string> log, OutsideCalls? outside = null, string name = "The network")
 {
-    internal string NotRead => $"{name}'s events could not be read.";
+    internal string NotRead => $"{ClientNames.First(name)}'s events could not be read.";
 
     public static readonly TimeSpan AtcEvery = TimeSpan.FromMinutes(2);
 

@@ -8,6 +8,7 @@ using WayPoint.Core.NetworkClient;
 using WayPoint.Core.Outside;
 using WayPoint.Core.Plugins;
 using WayPoint.Core.Plugins.Contracts;
+using WayPoint.Core.Session;
 using WayPoint.Core.Setup;
 using WayPoint.Plugins.Vatsim;
 using static WayPoint.Tests.Support;
@@ -33,15 +34,20 @@ public sealed class ExampleNetTests
     /// <summary>Answers from memory, and keeps what was asked of whom.</summary>
     private sealed class Outside(TimeProvider clock) : HttpMessageHandler
     {
+        /// <summary>The feed says when it was made.</summary>
+        public bool Stamped { get; init; } = true;
+        /// <summary>What passes until the answer is there.</summary>
+        public Action Takes { get; init; } = () => { };
         public ConcurrentQueue<string> Asked { get; } = new();
 
         protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken ct)
         {
             var to = request.RequestUri!;
             Asked.Enqueue(to.AbsoluteUri);
+            Takes();
             var body = to.Host switch
             {
-                ExampleNet.Host when to.AbsolutePath == "/online" => Online(clock.GetUtcNow()),
+                ExampleNet.Host when to.AbsolutePath == "/online" => Stamped ? Online(clock.GetUtcNow()) : string.Join('\n', Online(clock.GetUtcNow()).Split('\n').Skip(1)),
                 ExampleNet.Host => $"plan|XAMPLE1|{Route}|{At(40):O}",
                 "status.vatsim.net" => VatsimPlugged.Status,
                 "data.vatsim.net" when to.AbsolutePath.EndsWith("vatsim-data.json") => File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "fixtures", "vatsim", "feed-filed.json")),
@@ -135,6 +141,39 @@ public sealed class ExampleNetTests
         Assert.All(outside.Asked, a => Assert.StartsWith($"https://{ExampleNet.Host}/", a));
     }
 
+    [Fact]
+    public async Task The_events_and_the_round_share_one_reading_and_a_kept_one_is_as_old_as_when_it_came_in()
+    {
+        var clock = new ManualClock();
+        var outside = new Outside(clock) { Stamped = false, Takes = () => clock.Advance(TimeSpan.FromSeconds(4)) };
+        var network = PluginNetwork.Of(Both(outside, null, () => new ExampleNet()), clock)("examplenet")!;
+        static DateTimeOffset At<T>(NetworkRead<T> read) => Assert.IsType<NetworkRead<T>.Got>(read).ReceivedAt;
+        var came = clock.GetUtcNow() + TimeSpan.FromSeconds(4);
+        // The events ask first, without the pilot's id.
+        Assert.Equal(came, At(await network.ReadFeedAsync(null, default)));
+        clock.Advance(TimeSpan.FromSeconds(50));
+        var kept = await network.ReadFeedAsync(Id, default);
+        Assert.Equal((came, "XAMPLE1", null), (At(kept), Got(kept).Pilots[0].Callsign, Got(kept).UpdatedAt));
+        Assert.Single(outside.Asked);
+        // Without a stamp only that time says how old it is.
+        var flow = new NetworkFlow("flight", new("examplenet", "Example Net", network.ReadEvery));
+        flow.Apply(new() { Feed = kept }, Id, null, clock.GetUtcNow());
+        Assert.Equal((true, false), (flow.Fresh(came + flow.FreshFor), flow.Fresh(came + flow.FreshFor + TimeSpan.FromSeconds(1))));
+
+        clock.Advance(TimeSpan.FromSeconds(10));
+        Assert.Equal(clock.GetUtcNow() + TimeSpan.FromSeconds(4), At(await network.ReadFeedAsync(Id, default)));
+        Assert.Equal(2, outside.Asked.Count);
+    }
+
+    [Fact]
+    public async Task A_kept_feed_that_was_not_seen_to_come_in_is_as_old_as_its_question_and_never_from_the_future()
+    {
+        var now = new ManualClock().GetUtcNow();
+        async Task<DateTimeOffset> Received(DateTimeOffset from) => Assert.IsType<NetworkRead<NetworkFeed>.Got>(
+            await Answers(nameof(IFlyingNetwork.LookAsync), Empty with { KeptFrom = from }).ReadFeedAsync(Id, default)).ReceivedAt;
+        Assert.Equal((now.AddSeconds(-9), now), (await Received(now.AddSeconds(-9)), await Received(now.AddSeconds(9))));
+    }
+
     // X11: each network at its own round, and none sooner than 15 seconds.
 
     [Fact]
@@ -185,6 +224,23 @@ public sealed class ExampleNetTests
         Assert.Equal((new MemberId(NetFacts.Cid), null, null), (saved.MemberOn("vatsim"), saved.MemberOn("examplenet"), saved.MemberOn(null)));
     }
 
+    [Fact]
+    public async Task An_id_of_another_networks_form_is_not_told_and_nothing_is_asked()
+    {
+        var clock = new ManualClock();
+        var outside = new Outside(clock);
+        var networks = PluginNetwork.Of(Both(outside, null, () => new VatsimPlugin(), () => new ExampleNet()), clock);
+        foreach (var (network, id) in new[] { (networks("vatsim")!, Id), (networks("examplenet")!, new MemberId(NetFacts.Cid)) })
+        {
+            Assert.Equal(NoAnswerReason.Failed, Why(await network.ReadFeedAsync(id, default)));
+            Assert.Equal(NoAnswerReason.Failed, Why(await network.ReadFilingsAsync(id, default)));
+            Assert.Equal(NoAnswerReason.Failed, Why(await network.ReadHistoryFilingsAsync(id, default)));
+            Assert.Equal(NoAnswerReason.Failed, Why(await network.ReadStatsAsync(id, default)));
+            Assert.Equal(NoAnswerReason.Failed, Why(await network.ReadHistoryAsync(id, 0, 100, default)));
+        }
+        Assert.Empty(outside.Asked);
+    }
+
     // A network's answer is outside data: it is held to its limits, whichever plugin gives it.
 
     public class Says : DispatchProxy
@@ -194,7 +250,10 @@ public sealed class ExampleNetTests
         internal static PluginNetwork Of(Func<string, object?> says, TimeProvider? clock = null)
         {
             var made = Create<IBoth, Says>();
-            ((Says)(object)made)._says = name => name == "get_Manifest" ? TestPlugin.Manifested("said", PluginKind.Network) : says(name);
+            ((Says)(object)made)._says = name => name == "get_Manifest" ? TestPlugin.Manifested("said", PluginKind.Network) with
+            {
+                Settings = [new("id", SettingKind.Account, "ID") { Saved = "said", Shapes = [new(ShapeKind.Word, 6, 6)] }],
+            } : says(name);
             return PluginNetwork.Of(TestPlugin.Started([made], clock: clock).Registry, new ManualClock())("said")!;
         }
 
@@ -254,6 +313,19 @@ public sealed class ExampleNetTests
         var read = Got(await Answers(nameof(IFlyingNetwork.EventsAsync), Many(on, NetworkLimits.MostEvents + 5).Insert(0, on with { StartsAt = null })).ReadEventsAsync(default)).Events;
         Assert.Equal((NetworkLimits.MostEvents - 1, NetworkLimits.LongestEventName, null), (read.Count, read[0].Name.Length, read[0].Link));
         Assert.Equal(["XEXA"], read[0].Airports);
+        // An event with more places than are taken is left out, not shown cut.
+        var most = on with { Airports = Many("XEXA", NetworkLimits.MostPlacesOfAnEvent) };
+        read = Got(await Answers<ImmutableList<ServiceEvent>>(nameof(IFlyingNetwork.EventsAsync), [most, most with { Id = 2, Airports = most.Airports.Add("XEXB") },
+            on with { Id = 3, Routes = Many(new ServiceRoute("XEXA", "XEXB"), NetworkLimits.MostPlacesOfAnEvent + 1) }]).ReadEventsAsync(default)).Events;
+        Assert.Equal((1, NetworkLimits.MostPlacesOfAnEvent), (Assert.Single(read).Id, read[0].Airports.Count));
+        // Of the pilot's past no more than 2 MB, and what is too much of it can't be read.
+        var size = new HistoryLimits().AnswerSize;
+        Assert.IsType<NetworkRead<HistoryPage>.Got>(await Answers(nameof(IFlyingNetwork.HistoryAsync), new NetworkFlights([], 0, null, size)).ReadHistoryAsync(Id, 0, 1, default));
+        foreach (var page in new NetworkFlights[] { new([], 0, null, size + 1), new(Many(new NetworkFlight("1", null, null, null), NetworkLimits.MostFlights + 1), NetworkLimits.MostFlights + 1, null, 1) })
+            Assert.Equal(HistoryStop.Unreadable, (await new HistoryReader(Answers(nameof(IFlyingNetwork.HistoryAsync), page), TimeProvider.System, new() { Pause = TimeSpan.Zero })
+                .ReadAsync(Id, new HashSet<string>(), (_, _) => { }, default)).Stop);
+        Assert.Equal(NoAnswerReason.BadAnswer, Why(await Answers(nameof(IFlyingNetwork.PastFilingsAsync), new PastFilings([], size + 1)).ReadHistoryFilingsAsync(Id, default)));
+        Assert.Equal(NoAnswerReason.BadAnswer, Why(await Answers(nameof(IFlyingNetwork.HoursAsync), new PilotTime(1, size + 1)).ReadStatsAsync(Id, default)));
     }
 
     [Theory]
@@ -293,6 +365,17 @@ public sealed class ExampleNetTests
         var network = Says.Of(name => name == nameof(IFlyingNetwork.LookAsync) ? Task.FromResult(Answer.Of(Empty with { Stations = [tower] })) : throw new InvalidOperationException());
         var feed = Got(await network.ReadFeedAsync(Id, default));
         Assert.Equal((PlacesTold.CantTell, tower), (feed.Places, Assert.Single(feed.Controllers)));
+    }
+
+    [Fact]
+    public void A_sentence_about_a_network_that_is_not_there_begins_with_a_capital()
+    {
+        var gone = FlightNetwork.Flown(null, Tools.SimBriefVatsim);
+        Assert.Equal("Your network's data can't be read.", AtcAheadView.Unread(gone.Name).Why);
+        var flow = new NetworkFlow("flight", gone);
+        flow.Apply(new() { Feed = new NetworkRead<NetworkFeed>.NoAnswer(NoAnswerReason.Unreachable) }, Id, null, At(0));
+        Assert.Contains("Your network can't be reached.", System.Text.Json.JsonSerializer.Serialize(flow.View(Plans.Read("matching.json").Plan, new(Tools.SimBriefVatsim, "XEXA", "XEXB", At(0)), "open", false, false, new(null, null), At(0)), Snapshot.Json).Replace("\\u0027", "'"));
+        Assert.Equal("eXample", ClientNames.First("eXample"));
     }
 
     // K18.3: the outlines travel with their licence.

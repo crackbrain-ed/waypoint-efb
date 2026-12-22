@@ -1,5 +1,6 @@
 using System.Globalization;
 using System.Text.Json;
+using WayPoint.Core.NetworkClient;
 using WayPoint.Core.Plans;
 using WayPoint.Core.Plugins.Contracts;
 using WayPoint.Core.Recording;
@@ -385,10 +386,10 @@ public sealed class NetworkFlow(string flightId, FlownNetwork on)
 
     private string Why() => _why switch
     {
-        NoAnswerReason.Timeout => $"{on.Name} didn't answer in time.",
-        NoAnswerReason.Refused => _held?.Words ?? $"{on.Name} refused the read.",
-        NoAnswerReason.BadAnswer => $"{on.Name} answered with something wayPoint can't read.",
-        NoAnswerReason.Unreachable => $"{on.Name} can't be reached.",
+        NoAnswerReason.Timeout => $"{ClientNames.First(on.Name)} didn't answer in time.",
+        NoAnswerReason.Refused => _held?.Words ?? $"{ClientNames.First(on.Name)} refused the read.",
+        NoAnswerReason.BadAnswer => $"{ClientNames.First(on.Name)} answered with something wayPoint can't read.",
+        NoAnswerReason.Unreachable => $"{ClientNames.First(on.Name)} can't be reached.",
         _ => $"No fresh answer from {on.Name}.",
     };
 

@@ -1,4 +1,5 @@
 using System.Net;
+using WayPoint.Core.Events;
 using WayPoint.Core.Network;
 using WayPoint.Core.Plugins.Contracts;
 using WayPoint.Core.Setup;
@@ -158,9 +159,13 @@ public sealed class VatsimDocumentTests
         Assert.Equal(NoAnswerReason.BadAnswer, Why(await Source((_, _) => Body("", HttpStatusCode.Found)).Source.ReadFilingsAsync(id, default)));
         Assert.Equal(NoAnswerReason.BadAnswer, Why(await Source((_, _) =>
         {
-            var response = new HttpResponseMessage(HttpStatusCode.OK) { Content = new ByteArrayContent(new byte[2 * 1024 * 1024 + 1]) };
+            var response = new HttpResponseMessage(HttpStatusCode.OK) { Content = new ByteArrayContent(new byte[32 * 1024 * 1024 + 1]) };
             return Task.FromResult(response);
         }).Source.ReadFilingsAsync(id, default)));
+        // Only the pilot's past is held to 2 MB.
+        var long3 = "[" + new string(' ', 3 * 1024 * 1024) + "]";
+        Assert.IsType<NetworkRead<FilingList>.Got>(await Source((_, _) => Body(long3)).Source.ReadFilingsAsync(id, default));
+        Assert.Equal(NoAnswerReason.BadAnswer, Why(await Source((_, _) => Body(long3)).Source.ReadHistoryFilingsAsync(id, default)));
         Assert.Equal(NoAnswerReason.Unreachable,
             Why(await Source((_, _) => throw new HttpRequestException("no route to 9000001")).Source.ReadFilingsAsync(id, default)));
 
@@ -170,6 +175,34 @@ public sealed class VatsimDocumentTests
             throw new InvalidOperationException();
         })), sites: VatsimPlugged.Within(TimeSpan.FromMilliseconds(20)));
         Assert.Equal(NoAnswerReason.Timeout, Why(await silent.ReadFilingsAsync(id, default)));
+    }
+
+    /// <summary>Each reader, four times something odd: were it the plugin's fault, it would be off after the third.</summary>
+    [Theory]
+    [InlineData("""{"data":{"v3":["\ud800"]}}""", "")]
+    [InlineData(Status, """{"pilots":[{"cid":"\ud800","callsign":"XAMPLE1"}],"general":{"update_timestamp":7}}""")]
+    [InlineData(Status, """{"pilots":{"a":1e999},"data":[{"id":1,"name":"\ud800"}],"items":[{"id":"\ud800"}],"count":1e999}""")]
+    [InlineData(Status, """[{"id":1e999,"callsign":"\ud800","name":"\ud800","dep":1e999}]""")]
+    [InlineData(Status, """[[1e999],"\ud800",{"id":1,"name":"x","start_time":"9999-99-99","end_time":1e999}]""")]
+    public async Task What_is_odd_in_an_answer_is_no_fault_that_switches_the_network_off(string status, string body)
+    {
+        var id = MemberId.Parse("9000001")!;
+        var odd = true;
+        var source = VatsimPlugged.Over(a => a.Host == "status.vatsim.net" ? odd ? status : Status : odd ? body : a.AbsolutePath.EndsWith("vatsim-data.json") ? Text("feed-none") : "[]");
+        for (var i = 0; i < 4; i++)
+        {
+            NoAnswerReason? Odd<T>(NetworkRead<T> read) => (read as NetworkRead<T>.NoAnswer)?.Why;
+            foreach (var why in new[]
+            {
+                Odd(await source.ReadFeedAsync(id, default)), Odd(await source.ReadFilingsAsync(id, default)), Odd(await source.ReadHistoryFilingsAsync(id, default)),
+                Odd(await source.ReadStatsAsync(id, default)), Odd(await source.ReadHistoryAsync(id, 0, 100, default)), Odd(await source.ReadEventsAsync(default)),
+            }) Assert.True(why is null or NoAnswerReason.BadAnswer, $"{why}");
+        }
+        odd = false;
+        Assert.IsType<NetworkRead<NetworkFeed>.Got>(await source.ReadFeedAsync(id, default));
+        Assert.IsType<NetworkRead<NetworkEventsRead>.Got>(await source.ReadEventsAsync(default));
+        Assert.IsType<NetworkRead<FilingList>.Got>(await source.ReadFilingsAsync(id, default));
+        Assert.Null(VatsimDocument.Stats("""{"pilot":1e999}""") is { Hours: { } hours } && double.IsFinite(hours) ? "a number" : null);
     }
 
     [Fact]

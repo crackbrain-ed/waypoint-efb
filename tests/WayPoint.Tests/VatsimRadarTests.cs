@@ -3,6 +3,7 @@ using WayPoint.Core.Network;
 using WayPoint.Core.Plugins;
 using WayPoint.Core.Session;
 using WayPoint.Core.Setup;
+using WayPoint.Tests.Plugins;
 using static WayPoint.Tests.Support;
 
 namespace WayPoint.Tests;
@@ -36,8 +37,15 @@ public sealed class VatsimRadarTests
         {
             "http://vatsim-radar.com/?pilot=9000001", "https://user@vatsim-radar.com/?pilot=9000001", "https://vatsim-radar.com:444/?pilot=9000001",
             "https://www.vatsim-radar.com/?pilot=9000001", "https://vatsim-radar.com.example/?pilot=9000001", "https://vatsim.net/",
+            "https://vatsim-radar.com/?pilot=9000001&x=1", "https://vatsim-radar.com/?pilot=abc", "https://vatsim-radar.com/other?pilot=9000001", "https://vatsim-radar.com/",
+            "https://vatsim-radar.com/?pilot=", "https://vatsim-radar.com/?pilot=9000001#x", "https://vatsim-radar.com/?pilot=90000011111", "https://vatsim-radar.com/?pilot=AB1234",
         })
             Assert.False(ShellUrlOpener.Allowed(new Uri(other), null, Plugins), other);
+        // An id of another network's makes no link, and a network without a map has none.
+        Assert.Null(MapLink.Of(Plugins.Find("vatsim")!.Manifest, new("AB1234")));
+        var example = new ExampleNet().Manifest;
+        Assert.Null(MapLink.Of(example, new("AB1234")));
+        Assert.Equal("https://map.example/AB1234", MapLink.Of(example with { MapStart = "https://map.example/" }, new("AB1234"))!.OriginalString);
     }
 
     [Fact]

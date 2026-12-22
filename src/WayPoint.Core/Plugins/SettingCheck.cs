@@ -16,6 +16,10 @@ public static class SettingCheck
         _ => false,
     };
 
+    /// <summary>The id has the form this network declares for its own.</summary>
+    public static bool IsMember(PluginManifest? network, MemberId id) =>
+        network?.Settings.Any(s => s is { Kind: SettingKind.Account, Saved: not null } && Fits(network, s, id.Value)) == true;
+
     private static bool IsOf(ValueShape shape, string text, PluginManifest manifest) => text.Length >= shape.From && text.Length <= shape.To && shape.Kind switch
     {
         ShapeKind.Digits => text.All(char.IsAsciiDigit),

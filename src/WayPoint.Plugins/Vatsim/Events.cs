@@ -14,20 +14,13 @@ public static partial class VatsimEvents
 
     private static bool IsIcao(string? text) => text is not null && Icao().IsMatch(text);
 
-    public static ImmutableList<ServiceEvent>? Parse(string json)
+    public static ImmutableList<ServiceEvent>? Parse(string json) => VatsimDocument.Read(json, root =>
     {
-        try
-        {
-            using var doc = JsonDocument.Parse(json);
-            var root = doc.RootElement;
-            var list = root.ValueKind == JsonValueKind.Array ? root
-                : root.ValueKind == JsonValueKind.Object && root.TryGetProperty("data", out var data) && data.ValueKind == JsonValueKind.Array ? data
-                : (JsonElement?)null;
-            if (list is not { } items) return null;
-            return items.EnumerateArray().Select(One).OfType<ServiceEvent>().Take(NetworkLimits.MostEvents).ToImmutableList();
-        }
-        catch (JsonException) { return null; }
-    }
+        var list = root.ValueKind == JsonValueKind.Array ? root
+            : root.ValueKind == JsonValueKind.Object && root.TryGetProperty("data", out var data) && data.ValueKind == JsonValueKind.Array ? data
+            : (JsonElement?)null;
+        return list?.EnumerateArray().Select(One).OfType<ServiceEvent>().Take(NetworkLimits.MostEvents).ToImmutableList();
+    });
 
     private static ServiceEvent? One(JsonElement e)
     {

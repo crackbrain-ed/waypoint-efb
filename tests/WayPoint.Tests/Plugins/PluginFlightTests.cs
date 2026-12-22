@@ -65,7 +65,7 @@ public sealed class PluginFlightTests(ITestOutputHelper output)
             Loop(network, p => Answer.Of(p.Facts)), Long(network, (p, ct) => p.LookAsync("1", Support.At(0), ct)), Long(network, (p, ct) => p.PlacesAsync([], ct)),
             Long(network, (p, ct) => p.FiledAsync("1", ct)), Long(network, (p, ct) => p.PastFilingsAsync("1", ct)), Loop(network, p => p.KindOf("XEXA")),
             Long(network, (p, ct) => p.HoursAsync("1", ct)), Long(network, (p, ct) => p.AtisAsync(ct)), Long(network, (p, ct) => p.HistoryAsync("1", 0, 100, ct)),
-            Long(network, (p, ct) => p.EventsAsync(ct)), Loop(network, p => p.MapLink("WPT101")),
+            Long(network, (p, ct) => p.EventsAsync(ct)),
             Loop(airline, p => Answer.Of(p.Facts)), Long(airline, (p, ct) => p.PlaceAsync(ct)), Long(airline, (p, ct) => p.FlightsAsync("XEXA", ct)),
             Long(airline, (p, ct) => p.AircraftAsync(new(null, "XEXA", "XEXB", [], null), ct)), Long(airline, (p, ct) => p.BookingsAsync(ct)),
             Long(airline, (p, ct) => p.AirlinesAsync(ct)), Long(airline, (p, ct) => p.EventsAsync(ct)),

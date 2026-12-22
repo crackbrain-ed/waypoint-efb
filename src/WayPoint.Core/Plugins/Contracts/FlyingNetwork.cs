@@ -42,7 +42,11 @@ public sealed record NetworkStation(string Name, NetworkStationKind Kind, string
 /// <param name="Prefiled">A plan of the pilot's that is on no connection.</param>
 /// <param name="Others">The callsigns of everybody else who flies. Whose they are is never said.</param>
 public sealed record NetworkLook(DateTimeOffset? MadeAt, OwnConnection? Mine, FiledPlan? Prefiled, ImmutableList<string> Others,
-    ImmutableList<NetworkStation> Stations);
+    ImmutableList<NetworkStation> Stations)
+{
+    /// <summary>For an answer from a reading made before: the time that one was asked at. Null when it was read just now.</summary>
+    public DateTimeOffset? KeptFrom { get; init; }
+}
 
 /// <summary>Where a station is.</summary>
 /// <param name="Station">Its name.</param>
@@ -90,7 +94,7 @@ public interface IFlyingNetwork : IRole
 
     FlyingNetworkFacts Facts { get; }
 
-    /// <summary>Asked again before the feed is made anew, it answers from the one it read.</summary>
+    /// <summary>Asked again before the feed is made anew, it answers from the one it read, and says from when it is.</summary>
     /// <param name="memberId">The flight's network id; null asks who is online and nothing of the pilot.</param>
     Task<Answer<NetworkLook>> LookAsync(string? memberId, DateTimeOffset now, CancellationToken ct) => Answer.NoneAsync<NetworkLook>();
 
@@ -115,9 +119,6 @@ public interface IFlyingNetwork : IRole
     Task<Answer<PilotTime>> HoursAsync(string memberId, CancellationToken ct) => Answer.NoneAsync<PilotTime>();
 
     Task<Answer<ImmutableList<ServiceEvent>>> EventsAsync(CancellationToken ct) => Answer.NoneAsync<ImmutableList<ServiceEvent>>();
-
-    /// <summary>The pilot's own flight on a map, opened only on one of <see cref="PluginManifest.LinkHosts"/>.</summary>
-    Answer<string> MapLink(string memberId) => Answer.NotGiven<string>();
 }
 
 /// <summary><c>action.file</c>, by the flying network.</summary>

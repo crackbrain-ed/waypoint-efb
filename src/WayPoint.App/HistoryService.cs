@@ -2,6 +2,7 @@ using System.Security.Cryptography;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
 using WayPoint.Core.Network;
+using WayPoint.Core.NetworkClient;
 using WayPoint.Core.Outside;
 using WayPoint.Core.Plugins.Contracts;
 using WayPoint.Core.Recording;
@@ -113,7 +114,7 @@ public sealed class HistoryService(
         var sentences = new[]
         {
             why is null ? null : $"This is not all of it: {why}. Bringing in again later adds the rest.",
-            read.FilingsTold ? null : $"{network}'s filings couldn't be read, so no session has a route yet.",
+            read.FilingsTold ? null : $"{ClientNames.First(network)}'s filings couldn't be read, so no session has a route yet.",
         }.OfType<string>().ToList();
         return sentences.Count == 0 ? null : string.Join(' ', sentences);
     }
@@ -121,11 +122,11 @@ public sealed class HistoryService(
     private static string Failed(HistoryStop stop, OutsideHold? held, string network) => stop switch
     {
         HistoryStop.Refused when held is not null => held.Words,
-        HistoryStop.Refused => $"{network} refused the reading. Try again later.",
-        HistoryStop.NoAnswer => $"{network} didn't answer. Try again later.",
+        HistoryStop.Refused => $"{ClientNames.First(network)} refused the reading. Try again later.",
+        HistoryStop.NoAnswer => $"{ClientNames.First(network)} didn't answer. Try again later.",
         HistoryStop.Unreadable => $"wayPoint can't read what {network} sent. Check your {network} ID in Settings, Plugins.",
-        HistoryStop.NotGiven => $"{network} doesn't give your history to read.",
-        HistoryStop.Unreachable => $"{network} couldn't be reached. Check your connection and try again.",
+        HistoryStop.NotGiven => $"{ClientNames.First(network)} doesn't give your history to read.",
+        HistoryStop.Unreachable => $"{ClientNames.First(network)} couldn't be reached. Check your connection and try again.",
         _ => "wayPoint stopped at its limit before it found a session. Try again later.",
     };
 

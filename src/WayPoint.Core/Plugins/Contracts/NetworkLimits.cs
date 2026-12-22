@@ -10,7 +10,9 @@ public static class NetworkLimits
     /// <summary>Of a callsign or a station's name, of a code or a frequency, of a route, and of an ATIS.</summary>
     public const int LongestName = 40, LongestCode = 20, LongestRoute = 8_000, LongestAtis = 16_000;
     /// <summary>Of an event. A longer text is cut.</summary>
-    public const int LongestEventName = 120, LongestEventText = 400, LongestLink = 2_000, MostPlacesOfAnEvent = 200;
+    public const int LongestEventName = 120, LongestEventText = 400, LongestLink = 2_000;
+    /// <summary>Far above any real event. One with more is left out: cut, it would say too little.</summary>
+    public const int MostPlacesOfAnEvent = 5_000;
     public const int MostOutlines = 200, FewestCorners = 3, MostCorners = 100_000;
     public const double MostHours = 1_000_000;
 

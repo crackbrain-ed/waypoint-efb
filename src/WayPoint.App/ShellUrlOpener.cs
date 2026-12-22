@@ -16,13 +16,13 @@ public sealed class ShellUrlOpener(Action<string> log) : IUrlOpener
 {
     public Func<AirlineSite?> Airline { get; set; } = () => null;
 
-    /// <summary>The plugins, whose links lead to the hosts they declared.</summary>
+    /// <summary>The plugins, whose networks declare how the links to their maps begin.</summary>
     public Func<PluginRegistry?> Plugins { get; init; } = () => null;
 
     public static bool Allowed(Uri address, AirlineSite? site = null, PluginRegistry? plugins = null) =>
         address is { Scheme: "https", Host: "dispatch.simbrief.com", IsDefaultPort: true, UserInfo: "" }
         || FilingAddress.Parse(address.AbsoluteUri) is not null
-        || plugins?.Filling<IFlyingNetwork>().Any(n => PluginLink.Of(n.Plugin.Manifest!, address.OriginalString) is not null) == true
+        || plugins?.Filling<IFlyingNetwork>().Any(n => MapLink.Is(n.Plugin.Manifest, address)) == true
         || site?.Covers(address) == true;
 
     public void Open(Uri address)

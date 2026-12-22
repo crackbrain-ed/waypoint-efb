@@ -92,21 +92,23 @@ public static class VatsimDocument
 
     /// <summary>The member's hours; only the pilot's are read.</summary>
     public static PilotTime? Stats(string json) => Read(json, root => root.ValueKind == JsonValueKind.Object
-        ? new PilotTime(Get(root, "pilot") is { ValueKind: JsonValueKind.Number } n ? n.GetDouble() : null, json.Length)
+        ? new PilotTime(Get(root, "pilot") is { ValueKind: JsonValueKind.Number } n && n.TryGetDouble(out var hours) ? hours : null, json.Length)
         : null);
 
     private static FiledPlan FeedPlan(JsonElement plan, string? callsign, string? updated) => new(
         callsign, Text(plan, "departure"), Text(plan, "arrival"), Text(plan, "alternate"), Text(plan, "altitude"),
         Text(plan, "aircraft_short") ?? Text(plan, "aircraft"), Text(plan, "route"), Time(updated));
 
-    private static T? Read<T>(string json, Func<JsonElement, T?> read) where T : class
+    /// <summary>Whatever is odd in the text, it is the text that can't be read: no fault of the plugin's.</summary>
+    internal static T? Read<T>(string json, Func<JsonElement, T?> read) where T : class
     {
         try
         {
             using var doc = JsonDocument.Parse(json);
             return read(doc.RootElement);
         }
-        catch (Exception e) when (e is JsonException or InvalidOperationException or ArgumentException) { return null; }
+        catch (Exception e) when (e is JsonException or InvalidOperationException or ArgumentException or FormatException or OverflowException
+            or KeyNotFoundException or IndexOutOfRangeException) { return null; }
     }
 
     /// <summary>The list bare, or wrapped in an object.</summary>

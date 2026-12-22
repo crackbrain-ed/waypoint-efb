@@ -651,7 +651,7 @@ public sealed class WiringTests : IDisposable
         // That is its name too: a plugin's manifest says it to the pilot.
         Only(@"adsb\.lol", "HttpAdsbLolSource.cs", "Manifest.cs");
         // The pilot's apps: each new call in its one file.
-        Only(@"vatsim-radar\.com", "Reading.cs");
+        Only(@"vatsim-radar\.com", "Manifest.cs");
         // No picture of a program or a page is read any more.
         Only(@"GetFaviconAsync|ExtractAssociatedIcon|ExtractIconEx|SHGetFileInfo|IIconReader|IconService");
         Only(@"OpenFileDialog", "WindowsAppPicker.cs");

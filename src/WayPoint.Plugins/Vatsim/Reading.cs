@@ -1,5 +1,4 @@
 using System.Collections.Immutable;
-using System.Text.Json;
 using WayPoint.Core.Plugins.Contracts;
 
 namespace WayPoint.Plugins.Vatsim;
@@ -12,12 +11,9 @@ public sealed partial class VatsimPlugin
     private const string ApiHost = "api.vatsim.net";
     // The public events live on myVATSIM, the filing page's host.
     private const string EventsHost = "my.vatsim.net";
-    private const string RadarHost = "vatsim-radar.com";
 
     /// <summary>VATSIM makes its feed anew this often.</summary>
     private static readonly TimeSpan FeedGap = TimeSpan.FromSeconds(15);
-    /// <summary>The longest answer to a question about the member that is taken.</summary>
-    private const int MemberBytes = 2 * 1024 * 1024;
     private static readonly TimeSpan Wait = TimeSpan.FromSeconds(10);
 
     private IPluginHost _host = null!;
@@ -32,7 +28,7 @@ public sealed partial class VatsimPlugin
     public async Task<Answer<NetworkLook>> LookAsync(string? memberId, DateTimeOffset now, CancellationToken ct)
     {
         // Made anew every 15 seconds: a younger one is the same.
-        if (_kept is { } kept && now - kept.Asked < FeedGap && now >= kept.Asked) return Answer.Of(Seen(kept.Feed, memberId));
+        if (_kept is { } kept && now - kept.Asked < FeedGap && now >= kept.Asked) return Answer.Of(Seen(kept.Feed, memberId) with { KeptFrom = kept.Asked });
         if (_feed is not { } address)
         {
             var status = await Get($"https://{StatusHost}/status.json", FeedAddress, ct);
@@ -73,26 +69,12 @@ public sealed partial class VatsimPlugin
     /// <summary>The public events feed: no key, no member.</summary>
     public Task<Answer<ImmutableList<ServiceEvent>>> EventsAsync(CancellationToken ct) => Get($"https://{EventsHost}/api/v2/events/latest", VatsimEvents.Parse, ct);
 
-    /// <summary>A pilot's own flight, as the site's "copy link" gives it.</summary>
-    public Answer<string> MapLink(string memberId) => Answer.Of($"https://{RadarHost}/?pilot={memberId}");
-
     private static string Member(string id, string what) => $"https://{ApiHost}/v2/members/{id}/{what}";
 
     /// <summary>The feed's address as status.json gives it, taken only on VATSIM's data host.</summary>
-    private static Uri? FeedAddress(string json)
-    {
-        try
-        {
-            using var doc = JsonDocument.Parse(json);
-            var text = doc.RootElement.GetProperty("data").GetProperty("v3")[0].GetString();
-            return Uri.TryCreate(text, UriKind.Absolute, out var address)
-                && address is { Scheme: "https", Host: DataHost, IsDefaultPort: true, UserInfo: "" } ? address : null;
-        }
-        catch (Exception e) when (e is JsonException or InvalidOperationException or KeyNotFoundException or IndexOutOfRangeException)
-        {
-            return null;
-        }
-    }
+    private static Uri? FeedAddress(string json) => VatsimDocument.Read(json, root =>
+        Uri.TryCreate(root.GetProperty("data").GetProperty("v3")[0].GetString(), UriKind.Absolute, out var address)
+            && address is { Scheme: "https", Host: DataHost, IsDefaultPort: true, UserInfo: "" } ? address : null);
 
     private async Task<Answer<T>> Get<T>(string address, Func<string, T?> parse, CancellationToken ct) where T : class
     {
