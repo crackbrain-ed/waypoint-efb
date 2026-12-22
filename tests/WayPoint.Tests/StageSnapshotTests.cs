@@ -969,6 +969,8 @@ public sealed class StageSnapshotTests
         // None was on it: that far ones are over takes nothing from "none".
         Assert.Equal("0 whole", Read(At(1460), far));
         Assert.Equal("0 whole", Read(At(1460), far with { To = At(1400) }));
+        // One that was over before it was read is not one that ended since.
+        Assert.Equal("0 whole", Read(At(1460), Rough(At(-60)) with { From = At(-7200) }));
     }
 
     [Fact]

@@ -332,7 +332,7 @@ public sealed record ApproachPoint(double DistanceNm, double? HeightFt, double? 
 /// <param name="Winds">The plan's, at the next few waypoints and at the gate; without a value where the plan gives none at the gate.</param>
 /// <param name="More">How many waypoints before the gate are not among them.</param>
 /// <param name="Warnings">Those that are not over.</param>
-/// <param name="Read">whole: only then "none" may be said; part; over: there were warnings on this stretch, and all of them are over; none: not read.</param>
+/// <param name="Read">whole: only then "none" may be said; part; over: there were warnings on this stretch when they were read, and all of them have ended since; none: not read.</param>
 /// <param name="ReadAt">When the warnings were read; null without a read.</param>
 public sealed record SectorWeatherView(string Gate, IReadOnlyList<PlanWind> Winds, int More, IReadOnlyList<SectorWarningView> Warnings, string Read, DateTimeOffset? ReadAt);
 /// <param name="AheadNm">0 while the aircraft is in it.</param>

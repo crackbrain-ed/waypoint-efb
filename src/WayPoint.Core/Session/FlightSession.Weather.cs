@@ -61,7 +61,8 @@ public sealed partial class FlightSession
             || PlanRoute.Stretch(plan, _sample?.Latitude, _sample?.Longitude, _detector.Stage == FlightStage.Climb) is not { } stretch) return null;
         var state = BriefOf(flight);
         if (state.RequestId != plan.RequestId || state.Read is not { Warnings: not null } told) return new(stretch.Gate, stretch.Winds, stretch.More, [], "none", null);
-        var here = state.Lying.Where(w => w.ToNm + RouteWarnings.EdgeNm >= stretch.FromNm && w.FromNm - RouteWarnings.EdgeNm <= stretch.ToNm).ToList();
+        // One that was over before it was read says nothing: the read had none in its place.
+        var here = state.Lying.Where(w => w.Until > told.At && w.ToNm + RouteWarnings.EdgeNm >= stretch.FromNm && w.FromNm - RouteWarnings.EdgeNm <= stretch.ToNm).ToList();
         var warnings = here.Where(w => w.Until > now).Select(w => new SectorWarningView(w.Kind, w.Near, Math.Max(0, w.FromNm - stretch.FromNm), w.From > now ? w.From : null, w.Until, w.TopFt, w.LevelTold)).ToList();
         // A warning is given for a few hours and may be given anew: where one stood and is over, "none" would be a guess.
         return new(stretch.Gate, stretch.Winds, stretch.More, warnings, here.Count > 0 && warnings.Count == 0 ? "over" : told.AllWarnings ? "whole" : "part", told.At);
