@@ -15,7 +15,7 @@ public sealed class RoleMissingTests
 
     private static FlightPlugins Without(string role)
     {
-        var all = WayPoint.Plugins.Scenarios.All.Of(WayPoint.Plugins.Scenarios.VamsysVatsim);
+        var all = Registries.Ways.Of(WayPoint.Plugins.Scenarios.VamsysVatsim);
         return role switch
         {
             "airline" => all with { Airline = Gone }, "planner" => all with { Planner = Gone }, "network" => all with { Network = Gone },
@@ -34,7 +34,7 @@ public sealed class RoleMissingTests
     [CombinatorialRoles("tracker", "refreshPegasus Refresh {0}, your booking is ready", "your tracker", "Starting pegasus", "Pegasus window")]
     public async Task What_a_role_without_its_plugin_would_do_is_the_pilots_and_no_other_steps_in(string role, string how, string asked, string called, string never, string nor)
     {
-        var shipped = WayPoint.Plugins.Scenarios.All;
+        var shipped = Registries.Ways;
         var ways = new ScenarioTable([.. shipped.Ids.Select(id => new Scenario(id, shipped.Of(id), Lasting: true)), new(Way, Without(role))]) { RealFlights = shipped.RealFlights };
         var bad = Manifested(Gone, PluginKind.Network) with { Name = Name };
         Func<IPlugin>[] more = how switch

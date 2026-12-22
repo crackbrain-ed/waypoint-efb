@@ -1,49 +1,20 @@
-using System.Text.Json.Serialization;
+using WayPoint.Core.Plugins.Contracts;
 using WayPoint.Core.Recording;
 
 namespace WayPoint.Core.Setup;
 
-/// <summary>
-/// The plugin of a flight for each role, by its id; null for a role the flight does not have. The id stays when its plugin is
-/// refused, has failed or is gone: the flight then lacks it, and no other steps in.
-/// </summary>
-public sealed record FlightPlugins
+public static class FlightFlow
 {
-    /// <summary>For a flight without a scenario.</summary>
-    public static FlightPlugins None { get; } = new();
+    extension(FlightPlugins on)
+    {
+        /// <summary>What the flow of such a flight has, used or not, in flow order.</summary>
+        public IReadOnlyList<string> InFlow => new[] { on.Planner, on.Weather, ProgramList.Sim, on.Handling, on.Loading, on.Client, on.Tracker }.OfType<string>().ToList();
 
-    public string? Airline { get; init; }
-    public string? Planner { get; init; }
-    public string? Network { get; init; }
-    public string? Client { get; init; }
-    public string? Tracker { get; init; }
-    public string? Handling { get; init; }
-    public string? Loading { get; init; }
-    public string? Weather { get; init; }
-    public string? Forecast { get; init; }
-    public string? Charts { get; init; }
-
-    /// <summary>The flight is made from a plan.</summary>
-    [JsonIgnore] public bool HasPlan => Planner is not null;
-
-    /// <summary>It is flown on a network.</summary>
-    [JsonIgnore] public bool Online => Network is not null;
-
-    /// <summary>It is booked and planned through the pilot's airline.</summary>
-    [JsonIgnore] public bool Booked => Airline is not null;
-
-    /// <summary>What the flow of such a flight has, used or not, in flow order.</summary>
-    [JsonIgnore]
-    public IReadOnlyList<string> InFlow => new[] { Planner, Weather, ProgramList.Sim, Handling, Loading, Client, Tracker }.OfType<string>().ToList();
-
-    /// <summary>A program joins the flow only if it was ticked (only found ones can be), the planner unless it is known not to know who the pilot is.</summary>
-    public IReadOnlyList<string> Flow(SetupSettings setup, ProgramList programs) => InFlow
-        .Where(id => id == Planner ? !setup.Of(programs.Declared(id)).Lacks : setup.Tools.GetValueOrDefault(id)).ToList();
+        /// <summary>A program joins the flow only if it was ticked (only found ones can be), the planner unless it is known not to know who the pilot is.</summary>
+        public IReadOnlyList<string> Flow(SetupSettings setup, ProgramList programs) => on.InFlow
+            .Where(id => id == on.Planner ? !setup.Of(programs.Declared(id)).Lacks : setup.Tools.GetValueOrDefault(id)).ToList();
+    }
 }
-
-/// <summary>A way to fly, by the id the pilot's settings and flights keep, and who does what on it.</summary>
-/// <param name="Lasting">These plugins are what the id means, now and later. The flights of any other keep their plugins themselves.</param>
-public sealed record Scenario(string Id, FlightPlugins Plugins, bool Lasting = false);
 
 /// <summary>The scenarios of this wayPoint, in the order they are shown.</summary>
 public sealed class ScenarioTable(IReadOnlyList<Scenario> all)

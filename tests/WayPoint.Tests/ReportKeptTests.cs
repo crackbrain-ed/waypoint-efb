@@ -396,7 +396,8 @@ public sealed class ReportKeptTests : IDisposable
             "refused" => [() => Plugins.Whatever.Make(good with { ReportFile = "settings.json" }, _ => null)],
             _ => [() => new Plugins.PressingPegasus { StartFails = true }],
         };
-        return Registries.Start([() => new WayPoint.Plugins.SimBrief.SimBriefPlugin(), .. its], _ => { });
+        // The airline too: without it nobody knows how its plans are told, and the pilot is asked for each.
+        return Registries.Start([() => new WayPoint.Plugins.Vamsys.VamsysPlugin(), () => new WayPoint.Plugins.SimBrief.SimBriefPlugin(), .. its], _ => { });
     }
 
     /// <summary>X33: the flight goes on with the tracker that had its report, and another one answers neither for it nor for its reminder.</summary>

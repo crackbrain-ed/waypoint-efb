@@ -125,6 +125,9 @@ public sealed record Services(
     /// <summary>The airline's invented pages: on the fake source only.</summary>
     public FakeBookingPages? FakeBooking { get; init; }
 
+    /// <summary>The ways to fly this wayPoint was built with.</summary>
+    public static ScenarioTable Ways { get; } = new(WayPoint.Plugins.Scenarios.All) { RealFlights = WayPoint.Plugins.BuiltIn.KeyedFlights.Id };
+
     /// <param name="source">Stands in for the replay, for a test that holds it back.</param>
     /// <param name="post">Posts to the UI thread; without one wayPoint's own window is not available.</param>
     /// <param name="pages">Stands in for the window host, for a test without a browser.</param>
@@ -139,7 +142,7 @@ public sealed record Services(
         var clock = windowsClock ?? TimeProvider.System;
         var memory = new AircraftMemoryFile(o.DataFolder, log);
         // Whose accounts, pages and lists the pilot has while no flight says it.
-        var ways = WayPoint.Plugins.Scenarios.All;
+        var ways = Ways;
         var pilots = ways.Pilots;
         var (planner, airline, network) = (pilots.Planner ?? "planner", pilots.Airline ?? "airline", pilots.Network ?? "network");
         var airframes = new SavedAirframesFile(o.DataFolder, planner, log);

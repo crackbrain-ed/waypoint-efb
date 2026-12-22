@@ -1,3 +1,4 @@
+using WayPoint.Core.Plugins.Contracts;
 using WayPoint.Core.Network;
 using WayPoint.Core.Plans;
 using WayPoint.Core.Plugins;
@@ -40,7 +41,7 @@ public sealed class RolesTests
         store.Save(new(Started(id, null), [], [], []));
         var start = store.Load("a")!.Start!;
         Assert.Null(start.Plugins);
-        var on = WayPoint.Plugins.Scenarios.All.Of(start);
+        var on = Registries.Ways.Of(start);
         var planned = planner is not null;
         Assert.Equal(new FlightPlugins
         {
@@ -49,7 +50,7 @@ public sealed class RolesTests
         }, on);
         Assert.Equal((network is not null, airline is not null, planned), (on.Online, on.Booked, on.HasPlan));
         // And such a flight is written as it was: with nothing of its plugins.
-        Assert.Null(WayPoint.Plugins.Scenarios.All.Kept(id));
+        Assert.Null(Registries.Ways.Kept(id));
     }
 
     private static StoredFlight Started(string scenario, FlightPlugins? plugins) => new()
@@ -74,7 +75,7 @@ public sealed class RolesTests
             flight.State = new();
             store.Save(new(flight, [], [], []));
             var later = new ScenarioTable([new("example", own with { Network = "vatsim", Client = "vpilot" }, Lasting: true)]);
-            Assert.All(new[] { later, ScenarioTable.None, WayPoint.Plugins.Scenarios.All }, table => Assert.Equal(own, table.Of(store.Load("a")!.Start)));
+            Assert.All(new[] { later, ScenarioTable.None, Registries.Ways }, table => Assert.Equal(own, table.Of(store.Load("a")!.Start)));
         }
     }
 

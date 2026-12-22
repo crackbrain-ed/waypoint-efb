@@ -104,6 +104,19 @@ public sealed class FlowLinesTests
             new[] { "vamsys", "exampleair", "gone" }.Select(Planner).Select(l => (l.Does, l.ByWayPoint)));
     }
 
+    /// <summary>A program of the flow whose plugin is not here at all is said to be missing, once.</summary>
+    [Theory]
+    [InlineData("activeSky")]
+    [InlineData("gsx")]
+    [InlineData("vpilot")]
+    [InlineData("pegasus")]
+    public void A_program_whose_plugin_is_gone_keeps_its_line(string gone)
+    {
+        var plugins = Registries.Start(WayPoint.Plugins.BuiltIn.All.Where(make => make().Manifest.Id != gone), _ => { });
+        var line = Assert.Single(FlowLines.For(plugins.Programs, Tools.VamsysVatsim, On, All, AppsFacts.None, []), l => l.Id == gone);
+        Assert.Equal(("Its plugin is missing", "missing", false, null), (line.Does, line.State, line.ByWayPoint, line.Control));
+    }
+
     /// <summary>A program whose plugin failed: what the plugin would do is the pilot's, though its switch stays on in the file.</summary>
     [Fact]
     public void A_failed_client_or_tracker_does_nothing_by_itself()

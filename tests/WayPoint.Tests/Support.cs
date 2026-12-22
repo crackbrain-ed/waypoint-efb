@@ -1,3 +1,4 @@
+using WayPoint.Core.Plugins.Contracts;
 using System.Diagnostics;
 using System.Threading.Channels;
 using WayPoint.Core.Network;
@@ -22,19 +23,22 @@ internal static class ProgramId
 /// <summary>The plugins of a test, with the ways to fly wayPoint ships unless it has its own.</summary>
 internal static class Registries
 {
+    /// <summary>The ways to fly wayPoint ships.</summary>
+    public static ScenarioTable Ways { get; } = WayPoint.App.Services.Ways;
+
     public static WayPoint.Core.Plugins.PluginRegistry Start(IEnumerable<Func<WayPoint.Core.Plugins.Contracts.IPlugin>> builtIn, Action<string> log,
         Func<WayPoint.Core.Plugins.Contracts.PluginManifest, Type, WayPoint.Core.Plugins.Contracts.IHostService?>? services = null,
         WayPoint.Core.Plugins.PluginLimits? limits = null, TimeProvider? clock = null, ScenarioTable? scenarios = null) =>
-        WayPoint.Core.Plugins.PluginRegistry.Start(builtIn, log, services, limits, clock, scenarios ?? WayPoint.Plugins.Scenarios.All);
+        WayPoint.Core.Plugins.PluginRegistry.Start(builtIn, log, services, limits, clock, scenarios ?? Registries.Ways);
 
     /// <summary>The ways to fly wayPoint ships, each with these in the place of the shipped ones it has.</summary>
     public static ScenarioTable With(string? airline = null, string? planner = null, string? network = null, string? client = null, string? tracker = null)
     {
         static string? In(string? shipped, string? instead) => shipped is null ? null : instead ?? shipped;
-        return new([.. WayPoint.Plugins.Scenarios.All.Ids.Select(id => (Id: id, On: WayPoint.Plugins.Scenarios.All.Of(id))).Select(s => new Scenario(s.Id, s.On with
+        return new([.. Registries.Ways.Ids.Select(id => (Id: id, On: Registries.Ways.Of(id))).Select(s => new Scenario(s.Id, s.On with
         {
             Airline = In(s.On.Airline, airline), Planner = In(s.On.Planner, planner), Network = In(s.On.Network, network), Client = In(s.On.Client, client), Tracker = In(s.On.Tracker, tracker),
-        }))]) { RealFlights = WayPoint.Plugins.Scenarios.All.RealFlights };
+        }))]) { RealFlights = Registries.Ways.RealFlights };
     }
 }
 

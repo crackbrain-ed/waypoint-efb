@@ -1,4 +1,4 @@
-using WayPoint.Core.Setup;
+using WayPoint.Core.Plugins.Contracts;
 
 namespace WayPoint.Plugins;
 
@@ -13,9 +13,9 @@ public static class Scenarios
 
     private static FlightPlugins OnVatsim(FlightPlugins plugins) => plugins with { Network = "vatsim", Client = "vpilot" };
 
-    public static ScenarioTable All { get; } = new(
+    public static IReadOnlyList<Scenario> All { get; } =
     [
         new(VamsysVatsim, OnVatsim(Booked), Lasting: true), new(VamsysOffline, Booked, Lasting: true),
         new(SimBriefVatsim, OnVatsim(Planned), Lasting: true), new(SimBriefOffline, Planned, Lasting: true), new(JustFly, Fly, Lasting: true),
-    ]) { RealFlights = BuiltIn.KeyedFlights.Id };
+    ];
 }

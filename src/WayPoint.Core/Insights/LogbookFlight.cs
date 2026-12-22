@@ -1,5 +1,6 @@
 using WayPoint.Core.Aircraft;
 using WayPoint.Core.Plans;
+using WayPoint.Core.Plugins.Contracts;
 using WayPoint.Core.Recording;
 using WayPoint.Core.Sim;
 
@@ -45,7 +46,7 @@ public sealed record LogbookFlight
     /// <summary>It has a plan that can't be read now: what is here is without it, and is not kept.</summary>
     public bool PlanUnread { get; init; }
     /// <summary>The plugins it was flown with.</summary>
-    public Setup.FlightPlugins On { get; init; } = Setup.FlightPlugins.None;
+    public FlightPlugins On { get; init; } = FlightPlugins.None;
     public IReadOnlyList<Metric> Metrics { get; init; } = [];
     public IReadOnlyList<GateView> Gates { get; init; } = [];
     public EveningFacts Evening { get; init; } = EveningFacts.None;
@@ -53,7 +54,7 @@ public sealed record LogbookFlight
     public double? Metric(string key) => Metrics.FirstOrDefault(m => m.Key == key)?.Value;
 
     public static LogbookFlight From(StoredFlight flight, PlanSummary? plan, TrackEnds ends, IReadOnlyList<Metric> metrics,
-        IReadOnlyList<EventRow> events, NetworkRows network, Setup.FlightPlugins on)
+        IReadOnlyList<EventRow> events, NetworkRows network, FlightPlugins on)
     {
         var (offBlocks, takeOff, landed, onBlocks) = FlightFigures.Times(flight.Stages);
         static string? Code(params string?[] codes) =>

@@ -1,4 +1,5 @@
 using WayPoint.Core.Network;
+using WayPoint.Core.Plugins.Contracts;
 using WayPoint.Core.RealWorld;
 using WayPoint.Core.Sim;
 using WayPoint.Core.Stages;
@@ -53,7 +54,7 @@ public sealed record SavedState
 
     /// <summary>The flight's plugins by role, as its start has them: written and read with the flight. Null in older files and for a scenario whose id says them.</summary>
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
-    public Setup.FlightPlugins? Plugins { get; set; }
+    public FlightPlugins? Plugins { get; set; }
 
     /// <summary>What the pilot chose on Start for the plan. Null in older files and for a flight with no plan.</summary>
     public Aircraft.FlightPick? Pick { get; set; }
@@ -131,7 +132,7 @@ public sealed record KeptSegment
 public sealed record StartInfo(string Scenario, string From, string? To, DateTimeOffset At)
 {
     /// <summary>The flight's plugins by role, where its scenario does not mean the same ones for good. Read them through <see cref="Setup.ScenarioTable.Of(StartInfo)"/>.</summary>
-    public Setup.FlightPlugins? Plugins { get; init; }
+    public FlightPlugins? Plugins { get; init; }
 }
 
 /// <summary>An airport at the position a plan gave.</summary>

@@ -8,7 +8,7 @@ namespace WayPoint.Tests;
 /// <summary>What a test asks for by a scenario's id, or of the only plugin of its kind.</summary>
 internal static class Roles
 {
-    public static FlightPlugins Of(string scenario) => WayPoint.Plugins.Scenarios.All.Of(scenario);
+    public static FlightPlugins Of(string scenario) => Registries.Ways.Of(scenario);
 
     public static PluginValues Airline(SetupSettings settings) => settings.Of(Support.Programs.Declared("vamsys"));
 

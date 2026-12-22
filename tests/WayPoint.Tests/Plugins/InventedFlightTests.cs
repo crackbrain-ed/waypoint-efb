@@ -1,3 +1,4 @@
+using WayPoint.Core.Plugins.Contracts;
 using WayPoint.Core.Plugins;
 using WayPoint.Core.Setup;
 
@@ -24,7 +25,7 @@ public sealed class InventedFlightTests
             _ => null,
         };
         // After the program's own: the pilot's accounts without a flight stay theirs, and this flight has its own all the same.
-        var shipped = WayPoint.Plugins.Scenarios.All;
+        var shipped = Registries.Ways;
         var ways = new ScenarioTable([.. shipped.Ids.Select(id => new Scenario(id, shipped.Of(id), Lasting: true)),
             new(Way, new() { Airline = "exampleair", Planner = "exampleplanner", Network = "examplenet" })]) { RealFlights = shipped.RealFlights };
         var net = new ExampleNet().Manifest;

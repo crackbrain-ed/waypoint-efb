@@ -2,6 +2,7 @@ using System.Globalization;
 using WayPoint.Core.Aircraft;
 using WayPoint.Core.Plans;
 using WayPoint.Core.Recording;
+using WayPoint.Core.Plugins.Contracts;
 using WayPoint.Core.Setup;
 using WayPoint.Core.Sim;
 

@@ -58,8 +58,8 @@ public static class PluginNames
             : type == typeof(AirlineSite) ? AirlineSite.Parse(text) : null;
         if (kept is null ? value is not null || type.IsValueType : !type.IsInstanceOfType(kept)) return null;
         var next = s with { };
-        place.SetValue(next, kept);
-        Skipped(place)?.SetValue(next, false);
+        Write(next, place, kept);
+        if (Skipped(place) is { } skipped) Write(next, skipped, false);
         return next;
     }
 
@@ -67,9 +67,11 @@ public static class PluginNames
     internal static SetupSettings Skip(SetupSettings s, string name)
     {
         if (With(s, name, null) is not { } next) return s;
-        if (Places.TryGetValue(name, out var place)) Skipped(place)?.SetValue(next, true);
+        if (Places.TryGetValue(name, out var place) && Skipped(place) is { } skipped) Write(next, skipped, true);
         return next;
     }
+
+    private static void Write(SetupSettings settings, PropertyInfo place, object? value) => place.SetMethod!.Invoke(settings, [value]);
 
     private static PropertyInfo? Skipped(PropertyInfo place) => typeof(SetupSettings).GetProperty(place.Name + "Skipped");
 }

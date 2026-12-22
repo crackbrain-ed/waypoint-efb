@@ -9,7 +9,7 @@ internal static class Tools
 
     public const string JustFly = "justFly", SimBriefOffline = "simbriefOffline", SimBriefVatsim = "simbriefVatsim", VamsysVatsim = "vamsysVatsim", VamsysOffline = "vamsysOffline";
 
-    public static IReadOnlyList<string> Scenarios => WayPoint.Plugins.Scenarios.All.Ids;
+    public static IReadOnlyList<string> Scenarios => Registries.Ways.Ids;
 
     public static bool HasPlan(string scenario) => Roles.Of(scenario).HasPlan;
     public static bool Online(string scenario) => Roles.Of(scenario).Online;

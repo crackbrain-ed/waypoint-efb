@@ -126,7 +126,9 @@ public static class FlowLines
             else Program(tool, "wayPoint starts it", place);
         }
         // A program whose plugin is not here at all is in no list of programs, and still the flight's.
-        foreach (var lost in new[] { on.Weather, on.Handling, on.Loading, on.Client, on.Tracker }.OfType<string>().Where(id => programs.Declared(id) is null)) Service(lost, "", false, null);
+        // With a weather app of the pilot's own on, none is missing.
+        var weather = apps.Apps.Any(a => a.On && GroupOf(a.Id) == "weather") ? null : on.Weather;
+        foreach (var lost in new[] { weather, on.Handling, on.Loading, on.Client, on.Tracker }.OfType<string>().Where(id => programs.Declared(id) is null)) Service(lost, "", false, null);
         if (on.Tracker is { } tracker)
         {
             var submits = Does(tracker, SettingUse.Submit);
