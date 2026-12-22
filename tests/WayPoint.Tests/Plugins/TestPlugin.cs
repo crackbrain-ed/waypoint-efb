@@ -13,7 +13,7 @@ public interface IReadsSample : IContract
 }
 
 /// <summary>Every contract and every action there is, for a plugin that does one thing whatever it is asked.</summary>
-public interface IEverything : IPlugin, IReadsSample, IGroundHandling, ILoadingStatus, ISimWeather, IForecast, ICharts, IFlyingNetwork, IAirline, IPlanSource, ISignInPage, IFilesPlans, IBooksFlights, IJumpseats, ISendsPlans, IMakesPlans, IClosingGuard,
+public interface IEverything : IPlugin, IReadsSample, IGroundHandling, ILoadingStatus, ISimWeather, IForecast, ICharts, IFlyingNetwork, IAirline, IPlanSource, ISignInPage, IFilesPlans, IBooksFlights, IJumpseats, ISendsPlans, IMakesPlans, IClosingGuard, IFindsFlights, IKnowsRoutes,
     INetworkClient, IConnects, IDisconnects;
 
 /// <summary>A plugin whose every member but the manifest and the start does <see cref="Do"/>.</summary>
@@ -26,7 +26,7 @@ public class Whatever : DispatchProxy
     public static IEverything Make(PluginManifest manifest, Func<MethodInfo, object?> does)
     {
         var made = Create<IEverything, Whatever>();
-        ((Whatever)(object)made)._manifest = manifest;
+        ((Whatever)(object)made)._manifest = manifest.Keeps is null ? manifest with { Keeps = new(30) } : manifest;
         ((Whatever)(object)made)._do = does;
         return made;
     }

@@ -244,7 +244,8 @@ test('About, the help and the report name fixed pages, and the program knows eac
     page.unmount();
   }
   const known = [...readFileSync(new URL('../../WayPoint.Core/Setup/PcLinks.cs', import.meta.url), 'utf8').matchAll(/^\s+\["([a-z0-9-]+)"\] =/gm)].map((m) => m[1]);
-  assert.deepEqual([...new Set(names)].sort(), known.sort());
+  // And where the pilot finds a key, which its plugin declares: the name is made of the plugin's id.
+  assert.deepEqual([...new Set(names)].sort(), [...known, 'help-fr24'].sort());
 });
 
 test('Dispatch and the sign-in ask too, through the calls the page really makes', async () => {

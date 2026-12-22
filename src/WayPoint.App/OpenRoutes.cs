@@ -1,6 +1,7 @@
 using System.Text.Json.Serialization;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
+using WayPoint.Core.Plugins;
 using WayPoint.Core.Session;
 using WayPoint.Core.Setup;
 
@@ -26,8 +27,9 @@ internal static class OpenRoutes
     [JsonUnmappedMemberHandling(JsonUnmappedMemberHandling.Disallow)]
     private sealed record OpenBody(string? Name, string? Id);
 
-    public static void Map(WebApplication app, PcOpening opening, SnapshotHub hub, SetupService? setup, EventsService? events)
+    public static void Map(WebApplication app, PcOpening opening, SnapshotHub hub, SetupService? setup, EventsService? events, PluginRegistry? plugins)
     {
+        var pages = PcLinks.Pages(plugins);
         var gate = new Lock();
         long? last = null;
         bool Early()
@@ -57,13 +59,13 @@ internal static class OpenRoutes
         {
             var body = await WebServer.Body<OpenBody>(request);
             // A name that is not known is not logged: it could be any text.
-            if (body?.Name is not { } name || !(PcLinks.IsKind(name) ? body.Id is not null : PcLinks.Fixed.ContainsKey(name) && body.Id is null))
+            if (body?.Name is not { } name || !(PcLinks.IsKind(name) ? body.Id is not null : pages.ContainsKey(name) && body.Id is null))
             {
                 opening.Log("Open on the PC: refused, not a page wayPoint knows.");
                 return WebServer.Refused(400, "unknown-page", "wayPoint doesn't know that page. Nothing was opened.");
             }
-            var address = PcLinks.IsKind(name) ? await Held(name, body.Id!) : PcLinks.Fixed[name];
-            if (PcLinks.Check(name, address, setup?.Settings.Airline) is not { } checkedAddress)
+            var address = PcLinks.IsKind(name) ? await Held(name, body.Id!) : pages[name];
+            if (PcLinks.Check(name, address, setup?.Settings.Airline, plugins) is not { } checkedAddress)
             {
                 opening.Log($"Open on the PC: {name}, {(address is null ? "not there" : "refused, not one of its hosts")}.");
                 return address is null ? WebServer.Refused(404, "no-page", "That page is no longer there. Nothing was opened.")

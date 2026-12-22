@@ -84,6 +84,26 @@ public sealed partial class PlanSessionTests
         Assert.Null(_session.TakeWantedTwin(At(700 + 3600)));
     }
 
+    /// <summary>The source's plugin was not in use: nothing is said or kept, and the flight is looked up as if it had not been asked for.</summary>
+    [Fact]
+    public void A_lookup_that_was_not_made_leaves_nothing_and_is_asked_again()
+    {
+        var id = Picked();
+        var none = Failed("notInUse") with { NotInUse = true };
+        _session.TwinArrived(_session.TakeWantedTwin(At(5))!, none, At(6));
+        Assert.Null(Flight().Twin);
+        Assert.Null(_store.LoadTwin(id));
+        Assert.Null(_session.TakeWantedTwin(At(6 + 599)));
+        var again = _session.TakeWantedTwin(At(6 + 601))!;
+        Assert.False(again.Ask.RetryUsed);
+        // One that waits for its one retry still has it afterwards.
+        _session.TwinArrived(again, Failed("unreachable"), At(700));
+        _session.TwinArrived(_session.TakeWantedTwin(At(1301))!, none, At(1302));
+        Assert.Equal("unreachable", Flight().Twin!.Why);
+        Assert.Null(_session.TakeWantedTwin(At(1302 + 599)));
+        Assert.True(_session.TakeWantedTwin(At(1302 + 601))!.Ask.RetryUsed);
+    }
+
     [Fact]
     public void A_key_or_ceiling_change_asks_again_after_a_ceiling_cant_tell()
     {

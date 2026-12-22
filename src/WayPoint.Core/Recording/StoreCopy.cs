@@ -39,8 +39,8 @@ public static class StoreCopy
     /// </summary>
     /// <param name="stop">Looked at between two pieces: true gives the copy up (<see cref="OperationCanceledException"/>).</param>
     /// <param name="patience">How long to wait for a file another connection writes to.</param>
-    /// <param name="withoutRaw">For a copy that is kept: it holds nothing that must be gone after 30 days.</param>
-    public static StoreFacts Make(SqliteConnection from, string to, bool overwrite, int pages = -1, Func<bool>? stop = null, TimeSpan patience = default, bool withoutRaw = false)
+    /// <param name="withoutRaw">For a copy that is kept: it holds nothing that these rules say must go some day. Null: a copy of everything.</param>
+    public static StoreFacts Make(SqliteConnection from, string to, bool overwrite, int pages = -1, Func<bool>? stop = null, TimeSpan patience = default, RealAnswerRules? withoutRaw = null)
     {
         var part = to + Part;
         try
@@ -51,7 +51,7 @@ public static class StoreCopy
             {
                 target.Open();
                 Run(from, target, pages, stop, patience);
-                if (withoutRaw && NeedsRebuild(target)) DropRaw(target, stop);
+                if (withoutRaw is not null && NeedsRebuild(target)) DropRaw(target, withoutRaw, stop);
             }
             var copy = Check(part);
             if (copy.Version != source.Version) throw new BadCopyException("The copy is of another version.");
@@ -94,25 +94,27 @@ public static class StoreCopy
     }
 
     /// <summary>
-    /// The real-world rows and what a twin holds of Flightradar24's answer, whatever their age: the rule of <see cref="RealAnswers"/>.
+    /// The real-world rows and what a twin holds of its source's answer, whatever their age: the rule of <see cref="RealAnswers"/>.
     /// </summary>
-    private static void DropRaw(SqliteConnection copy, Func<bool>? stop)
+    private static void DropRaw(SqliteConnection copy, RealAnswerRules rules, Func<bool>? stop)
     {
         // Asked every so many steps of SQLite's, on this thread: true ends what runs, as sqlite3_interrupt would.
         raw.sqlite3_progress_handler(copy.Handle, 10_000, _ => stop?.Invoke() == true ? 1 : 0, null);
-        using var command = copy.CreateCommand();
+        copy.DefaultTimeout = 0;
+        void Do(string sql)
+        {
+            using var command = copy.CreateCommand();
+            command.CommandText = sql;
+            command.ExecuteNonQuery();
+        }
         // The copy is thrown away if this fails, so it needs no journal, which would hold the rows. VACUUM after it: the
         // rows the flight file itself dropped earlier may still stand in its free space, and came along with the pages.
-        command.CommandText = $"""
-            PRAGMA journal_mode = OFF;
-            PRAGMA secure_delete = ON;
-            DELETE FROM real_world;
-            {RealAnswers.DropBrokenTwins};
-            {RealAnswers.ClearTwins};
-            VACUUM;
-            """;
-        command.CommandTimeout = 0;
-        try { command.ExecuteNonQuery(); }
+        try
+        {
+            Do("PRAGMA journal_mode = OFF; PRAGMA secure_delete = ON;");
+            RealAnswers.ClearAll(copy, rules);
+            Do("VACUUM;");
+        }
         // 9 = interrupted.
         catch (SqliteException e) when (e.SqliteErrorCode == 9) { throw new OperationCanceledException("The copy was given up.", e); }
         finally { raw.sqlite3_progress_handler(copy.Handle, 0, null, null); }

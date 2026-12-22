@@ -1,31 +1,33 @@
+using System.Collections.Immutable;
 using System.Globalization;
 using System.Text.Json;
+using WayPoint.Core.Plugins.Contracts;
 
-namespace WayPoint.Core.RealWorld;
+namespace WayPoint.Plugins.RealFlights;
 
 /// <summary>Flightradar24's answers read into records. Pure: unreadable text gives null, never an exception.</summary>
 public static class Fr24Document
 {
-    public static Fr24Usage? Usage(string json, DateTimeOffset readAt)
+    public static RealUsage? Usage(string json)
     {
         if (Data(json) is not { } data) return null;
         int sum = 0;
         var any = false;
         foreach (var row in data.EnumerateArray())
             if (row.ValueKind == JsonValueKind.Object && Whole(row, "credits") is { } c) { sum += c; any = true; }
-        return new Fr24Usage(any || data.GetArrayLength() == 0 ? sum : null, readAt);
+        return new RealUsage(any || data.GetArrayLength() == 0 ? sum : null);
     }
 
-    public static IReadOnlyList<RealFlightSummary>? Summaries(string json)
+    public static ImmutableList<RealFlightSummary>? Summaries(string json)
     {
         if (Data(json) is not { } data) return null;
         List<RealFlightSummary> flights = [];
         foreach (var row in data.EnumerateArray())
             if (row.ValueKind == JsonValueKind.Object && One(row) is { } flight) flights.Add(flight);
-        return flights;
+        return [.. flights];
     }
 
-    public static IReadOnlyList<RealTrackPoint>? Track(string json)
+    public static ImmutableList<RealTrackPoint>? Track(string json)
     {
         if (Data(json) is not { } data) return null;
         List<RealTrackPoint> points = [];
@@ -36,7 +38,7 @@ public static class Fr24Document
                 foreach (var p in tracks.EnumerateArray()) Add(points, p);
             else Add(points, row);
         }
-        return points;
+        return [.. points];
     }
 
     private static void Add(List<RealTrackPoint> points, JsonElement p)

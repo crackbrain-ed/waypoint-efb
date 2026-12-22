@@ -1,5 +1,5 @@
 using WayPoint.Core.Plans;
-using WayPoint.Core.RealWorld;
+using WayPoint.Core.Plugins.Contracts;
 using WayPoint.Core.Sim;
 
 namespace WayPoint.Core.Recording;

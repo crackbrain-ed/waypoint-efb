@@ -168,7 +168,8 @@ public sealed class PluginRegistry
         {
             var plugin = make();
             var manifest = plugin.Manifest;
-            read = (plugin, manifest, ManifestCheck.Refuse(manifest));
+            // What a source of real flights answers is stored, so it says for how long.
+            read = (plugin, manifest, ManifestCheck.Refuse(manifest) ?? (plugin is IRealFlights && manifest.Keeps is null ? "it does not say how long its answers are kept" : null));
         }, limit);
         return failed is null ? read : (null, null, failed);
     }

@@ -1,11 +1,12 @@
-namespace WayPoint.Core.RealWorld;
+namespace WayPoint.Core.Plugins;
 
 /// <summary>
-/// The pilot's Flightradar24 token. A class, not a record, so no generated printing can show the value.
+/// A secret the pilot typed for one plugin. A class, not a record, so no generated printing can show the value. It never
+/// reaches a plugin.
 /// </summary>
-public sealed class Fr24Key
+public sealed class SecretKey
 {
-    private Fr24Key(string value) => Value = value;
+    private SecretKey(string value) => Value = value;
 
     internal string Value { get; }
 
@@ -13,15 +14,15 @@ public sealed class Fr24Key
 
     public override string ToString() => "…" + Last4;
 
-    public override bool Equals(object? obj) => obj is Fr24Key other && string.Equals(Value, other.Value, StringComparison.Ordinal);
+    public override bool Equals(object? obj) => obj is SecretKey other && string.Equals(Value, other.Value, StringComparison.Ordinal);
 
     public override int GetHashCode() => StringComparer.Ordinal.GetHashCode(Value);
 
     /// <summary>Null for empty, spaced inside, shorter than 16 or longer than 1024.</summary>
-    public static Fr24Key? Parse(string? typed)
+    public static SecretKey? Parse(string? typed)
     {
         var t = typed?.Trim();
         if (t is null || t.Length < 16 || t.Length > 1024 || t.Any(char.IsWhiteSpace)) return null;
-        return new Fr24Key(t);
+        return new SecretKey(t);
     }
 }

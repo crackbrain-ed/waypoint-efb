@@ -52,8 +52,8 @@ public sealed record Services(
     /// <summary>The pilot's own aircraft profiles, from the folder in the data folder.</summary>
     public required OwnProfiles Own { get; init; }
 
-    /// <summary>Flightradar24, official API only: the fixture fake on a fake run, the real client only on a real sim.</summary>
-    public required IFr24Source Fr24 { get; init; }
+    /// <summary>The real flight's source with a key: invented answers on a fake run, the service itself only on a real sim.</summary>
+    public required IKeyedSource KeyedFlights { get; init; }
 
     /// <summary>SimBrief's public airframe list and its copy, and the pilot's own airframes.</summary>
     public required ProfileShelf Profiles { get; init; }
@@ -67,8 +67,8 @@ public sealed record Services(
     /// <summary>Which wayPoint is the latest; nothing is read on the fake source.</summary>
     public WayPoint.Core.Updates.ILatestSource? Latest { get; init; }
 
-    /// <summary>The free ADS-B source; the same rule.</summary>
-    public required IAdsbLolSource AdsbLol { get; init; }
+    /// <summary>The one without a key; the same rule.</summary>
+    public required IFreeSource FreeFlights { get; init; }
 
     /// <summary>What VATSIM publishes about the member's past: the same object as <see cref="Vatsim"/>.</summary>
     public required IVatsimHistorySource History { get; init; }
@@ -228,6 +228,7 @@ public sealed record Services(
             var inventedPc = PluginPc.Invented(folder, plugin => tools.Running([plugin.Id])[plugin.Id], sim.Clock.GetUtcNow);
             plugins = PluginRegistry.Start(WayPoint.Plugins.BuiltIn.All, log, HostParts(invented, inventedPc, PluginOutside.Saved(folder, PluginRegistry.SitesDeclaredBy(WayPoint.Plugins.BuiltIn.All)), standIns));
             var listed = plugins.Programs;
+            var savedFlights = new SavedAnswers(folder);
             return new(sim,
                 new FixtureSimBriefSource(Path.Combine(folder, "simbrief"), () => opener.LastStaticId, airline: () => opener.LastWasAirline,
                     unmade: () => window.Making is { } id && opener.LastMadeStaticId != id, booked: () => opener.Booking,
@@ -242,7 +243,8 @@ public sealed record Services(
                 Profiles = new(new FixtureProfileSource(Path.Combine(folder, "simbrief", "airframes.json")), o.DataFolder, TimeProvider.System, log),
                 Airframes = airframes, AirlineAirport = new(o.DataFolder, log), JumpseatPress = new(o.DataFolder, log),
                 Plugins = plugins, OwnPages = standIns, Own = new(o.DataFolder, plugins),
-                Fr24 = new FixtureFr24Source(Path.Combine(folder, "fr24")), AdsbLol = new FixtureAdsbLolSource(Path.Combine(folder, "adsblol")),
+                KeyedFlights = new KeyedPluginSource(WayPoint.Plugins.BuiltIn.KeyedFlights, plugins, savedFlights, log),
+                FreeFlights = new FreePluginSource(WayPoint.Plugins.BuiltIn.FreeFlights, plugins, savedFlights, log),
                 Jumpseat = new(host, clock, BookingPages, log, s => sessions.Seen(SignInSites.Airline, s)),
                 AirlineEvents = new WayPoint.Core.Events.AirlineEventsWindow(host, clock, BookingPages, log, sim.Clock.GetUtcNow, s => sessions.Seen(SignInSites.Airline, s)),
                 NetworkEvents = new WayPoint.Core.Events.FixtureEventsSource(Path.Combine(folder, "vatsim", "events.json"), sim.Clock.GetUtcNow),
@@ -265,6 +267,7 @@ public sealed record Services(
         var own = PagesOf(gated, () => plugins, airframes, log);
         plugins = PluginRegistry.Start(WayPoint.Plugins.BuiltIn.All, log, HostParts(loopback, PluginPc.Local(finder, ProcessWatch.Runs),
             PluginOutside.Through(PluginOutside.ClientOf(calls), calls.Sites, version), own, pipe));
+        var flights = new RealHttp(PluginOutside.ClientOf(calls), version, log: log);
         var programs = plugins.Programs;
         var processes = new ProcessWatch(programs.ProcessName);
         var detector = new WindowsProgramDetector(plugins, finder, WindowsProgramDetector.Sim);
@@ -293,8 +296,8 @@ public sealed record Services(
             Profiles = new(new HttpProfileSource(calls.Client(), version, log), o.DataFolder, TimeProvider.System, log, calls),
             Airframes = airframes, AirlineAirport = new(o.DataFolder, log), JumpseatPress = new(o.DataFolder, log),
             Plugins = plugins, OwnPages = own, Own = ownProfiles,
-            Fr24 = new HttpFr24Source(calls.Client(), version, log: log),
-            AdsbLol = new HttpAdsbLolSource(calls.Client(), version, log: log),
+            KeyedFlights = new KeyedPluginSource(WayPoint.Plugins.BuiltIn.KeyedFlights, plugins, flights, log),
+            FreeFlights = new FreePluginSource(WayPoint.Plugins.BuiltIn.FreeFlights, plugins, flights, log),
             History = network,
             Front = new WindowsAppFront(programs.ProcessName, starter),
             ClosingRound = elevated.NewRound,

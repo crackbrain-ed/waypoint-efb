@@ -12,7 +12,8 @@ namespace WayPoint.App;
 /// <param name="Method">The one it is for: only what is posted is asked for its Origin, so a declaration can't make it another.</param>
 /// <param name="ThisPcOnly">Kept to this PC whatever the plugin declares.</param>
 /// <param name="OpensWindow">It can open a window on the PC: the tablet's page asks first.</param>
-internal sealed record CoreRoute(string Plugin, string Key, RouteMethod Method, Delegate Run, bool ThisPcOnly = false, bool OpensWindow = false);
+/// <param name="Always">The path as it was built in, for what must work also while the plugin is refused or has failed. Null: only while it is in use.</param>
+internal sealed record CoreRoute(string Plugin, string Key, RouteMethod Method, Delegate Run, bool ThisPcOnly = false, bool OpensWindow = false, PluginRoute? Always = null);
 
 /// <summary>
 /// The plugins, how each stands and what is set, for the page to draw: no route adds, starts or runs a plugin. And the paths the
@@ -66,6 +67,7 @@ internal static class PluginRoutes
     public static void MapDeclared(IEndpointRouteBuilder app, PluginRegistry plugins, IReadOnlyList<CoreRoute> known, Action<string>? log)
     {
         var taken = app.DataSources.SelectMany(s => s.Endpoints).OfType<RouteEndpoint>().Select(e => e.RoutePattern.RawText).OfType<string>().Select(StepsOf).ToList();
+        List<CoreRoute> there = [];
         foreach (var plugin in plugins.All.Where(p => p.Manifest is not null))
             foreach (var route in plugin.Manifest!.Routes)
             {
@@ -78,20 +80,31 @@ internal static class PluginRoutes
                     continue;
                 }
                 taken.Add(steps);
-                var mapped = route.Method == RouteMethod.Get ? app.MapGet(route.Path, core!.Run) : app.MapPost(route.Path, core!.Run);
-                if (core.ThisPcOnly || route.OnThePc is not null) WebServer.PcOnlyRoute(mapped, route.OnThePc ?? "This is changed on the PC.");
-                if (core.OpensWindow) mapped.WithMetadata(new OpensWindow());
-                mapped.AddEndpointFilter(async (context, next) =>
+                there.Add(core!);
+                var mapped = Put(app, route, core!);
+                if (core!.Always is null) mapped.AddEndpointFilter(async (context, next) =>
                     plugin.Failed is null ? await next(context) : WebServer.Failure(409, "not-in-use", plugin.Trouble!));
             }
+        foreach (var core in known.Where(k => k.Always is not null && !there.Contains(k)))
+            if (!taken.Any(t => Meet(t, StepsOf(core.Always!.Path)))) Put(app, core.Always!, core);
         // What a plugin that was refused would have declared is not known: a path nobody has may be one of its own.
         if (AnyRefused(plugins)) app.MapFallback("/api/{**path}", OfARefusedOne);
     }
 
+    private static RouteHandlerBuilder Put(IEndpointRouteBuilder app, PluginRoute route, CoreRoute core)
+    {
+        var mapped = route.Method == RouteMethod.Get ? app.MapGet(route.Path, core.Run) : app.MapPost(route.Path, core.Run);
+        if (core.ThisPcOnly || route.OnThePc is not null) WebServer.PcOnlyRoute(mapped, route.OnThePc ?? "This is changed on the PC.");
+        if (core.OpensWindow) mapped.WithMetadata(new OpensWindow());
+        return mapped;
+    }
+
+    public const string NotInUse = "That belongs to a plugin that is not in use.";
+
     /// <summary>What it declared is not known.</summary>
     public static bool AnyRefused(PluginRegistry plugins) => plugins.All.Any(p => p.Manifest is null);
 
-    public static IResult OfARefusedOne() => WebServer.Failure(404, "not-in-use", "That belongs to a plugin that is not in use.");
+    public static IResult OfARefusedOne() => WebServer.Failure(404, "not-in-use", NotInUse);
 
     private static string[] StepsOf(string path) => path.Trim('/').Split('/');
 

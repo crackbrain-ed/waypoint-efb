@@ -1,10 +1,13 @@
+using WayPoint.Core.Plugins.Contracts;
+using WayPoint.Core.Plugins;
 using WayPoint.Core.Recording;
 using WayPoint.Core.RealWorld;
 
 namespace WayPoint.Tests;
 
-internal sealed class ScriptedFr24 : IFr24Source
+internal sealed class ScriptedFr24 : IKeyedSource
 {
+    public RealSource Of { get; } = new("fr24", "Flightradar24");
     public int Calls, Lights, Tracks;
     public Action? OnCall { get; set; }
     public List<string> Windows { get; } = [];
@@ -16,8 +19,8 @@ internal sealed class ScriptedFr24 : IFr24Source
 
     private RealRead<T> Answer<T>(T v) => Fail is { } f ? new RealRead<T>.NoAnswer(f, Wait, Held) : new RealRead<T>.Got(v, Stamp);
 
-    public Task<RealRead<Fr24Usage>> UsageAsync(Fr24Key key, CancellationToken ct) { Calls++; return Task.FromResult(Answer(new Fr24Usage(60, Stamp))); }
-    public async Task<RealRead<IReadOnlyList<RealFlightSummary>>> LightAsync(Fr24Key key, string o, string d, DateTimeOffset from, DateTimeOffset to, int limit, CancellationToken ct)
+    public Task<RealRead<CreditUsage>> UsageAsync(SecretKey key, CancellationToken ct) { Calls++; return Task.FromResult(Answer(new CreditUsage(60, Stamp))); }
+    public async Task<RealRead<IReadOnlyList<RealFlightSummary>>> LightAsync(SecretKey key, string o, string d, DateTimeOffset from, DateTimeOffset to, int limit, CancellationToken ct)
     {
         Calls++; Lights++; OnCall?.Invoke(); Windows.Add($"{from:yyyy-MM-dd}");
         await Task.Yield();
@@ -26,30 +29,31 @@ internal sealed class ScriptedFr24 : IFr24Source
     public int Fulls;
     public RealFlightSummary? FullAnswer { get; set; }
     public IReadOnlyList<RealTrackPoint> TrackAnswer { get; set; } = [];
-    public async Task<RealRead<RealFlightSummary?>> FullAsync(Fr24Key key, string id, CancellationToken ct) { Calls++; Fulls++; await Task.Yield(); return Answer(FullAnswer); }
+    public async Task<RealRead<RealFlightSummary?>> FullAsync(SecretKey key, string id, CancellationToken ct) { Calls++; Fulls++; await Task.Yield(); return Answer(FullAnswer); }
     public Func<Task>? HoldTrack { get; set; }
-    public async Task<RealRead<IReadOnlyList<RealTrackPoint>>> TrackAsync(Fr24Key key, string id, CancellationToken ct) { Calls++; Tracks++; if (HoldTrack is { } hold) await hold(); await Task.Yield(); return Answer(TrackAnswer); }
+    public async Task<RealRead<IReadOnlyList<RealTrackPoint>>> TrackAsync(SecretKey key, string id, CancellationToken ct) { Calls++; Tracks++; if (HoldTrack is { } hold) await hold(); await Task.Yield(); return Answer(TrackAnswer); }
 }
 
-internal sealed class ScriptedAdsb : IAdsbLolSource
+internal sealed class ScriptedAdsb : IFreeSource
 {
+    public RealSource Of { get; } = new("adsblol", "adsb.lol", RealSources.Credit);
     public int Calls;
     public RealRoute? Route { get; set; }
-    public AdsbLive? Live { get; set; }
+    public RealLive? Live { get; set; }
     public RealReason? Fail { get; set; }
     public TimeSpan? Wait { get; set; }
     private RealRead<T> Answer<T>(T v) => Fail is { } f ? new RealRead<T>.NoAnswer(f, Wait) : new RealRead<T>.Got(v, DateTimeOffset.UnixEpoch);
     public Task<RealRead<RealRoute?>> RouteAsync(string c, double? a, double? b, CancellationToken ct) { Calls++; return Task.FromResult(Answer(Route)); }
-    public Task<RealRead<AdsbLive?>> LiveAsync(string c, CancellationToken ct) { Calls++; return Task.FromResult(Answer(Live)); }
+    public Task<RealRead<RealLive?>> LiveAsync(string c, CancellationToken ct) { Calls++; return Task.FromResult(Answer(Live)); }
     public IReadOnlyList<RealTrackPoint> Trace { get; set; } = [];
     public Task<RealRead<IReadOnlyList<RealTrackPoint>>> RecentTraceAsync(string h, CancellationToken ct) { Calls++; return Task.FromResult(Answer(Trace)); }
 }
 
-internal sealed class MemoryKeys(Fr24Key? key) : IFr24KeyStore
+internal sealed class MemoryKeys(SecretKey? key) : ISecretSlot
 {
-    public Fr24Key? Key { get; set; } = key;
-    public Fr24Key? Load() => Key;
-    public bool Save(Fr24Key k) { Key = k; return true; }
+    public SecretKey? Key { get; set; } = key;
+    public SecretKey? Load() => Key;
+    public bool Save(SecretKey k) { Key = k; return true; }
     public bool Remove() { Key = null; return true; }
 }
 
@@ -83,7 +87,7 @@ public sealed class RealWorldCallsTests : IDisposable
     }
     public void Dispose() { _store.Dispose(); _folder.Dispose(); }
 
-    private RealWorldCalls Calls() => new(_fr24, _adsb, new MemoryKeys(_key ? Fr24Key.Parse("tok-abcdefghijklmnop-WXYZ") : null),
+    private RealWorldCalls Calls() => new(_fr24, _adsb, new MemoryKeys(_key ? SecretKey.Parse("tok-abcdefghijklmnop-WXYZ") : null),
         new DirectRealStore(_store), () => _ceiling, _clock, _ => { });
 
     private Task<RealRead<IReadOnlyList<RealFlightSummary>>> Light(RealWorldCalls c, int daysBack = 0) =>
@@ -172,13 +176,13 @@ public sealed class RealWorldCallsTests : IDisposable
     public async Task The_501st_adsblol_request_of_the_day_is_not_sent_and_each_sent_one_counts()
     {
         var c = Calls();
-        for (var i = 0; i < 500; i++) { await c.AdsbAsync("live", (a, t) => a.LiveAsync("X", t), default); _clock.Advance(TimeSpan.FromSeconds(1)); }
+        for (var i = 0; i < 500; i++) { await c.FreeAsync("live", (a, t) => a.LiveAsync("X", t), default); _clock.Advance(TimeSpan.FromSeconds(1)); }
         Assert.Equal(500, _adsb.Calls);
-        var no = (RealRead<AdsbLive?>.NoAnswer)await c.AdsbAsync("live", (a, t) => a.LiveAsync("X", t), default);
+        var no = (RealRead<RealLive?>.NoAnswer)await c.FreeAsync("live", (a, t) => a.LiveAsync("X", t), default);
         Assert.Equal(RealReason.DailyLimit, no.Why);
         Assert.Equal(500, _adsb.Calls);
         _clock.Advance(TimeSpan.FromDays(1));
-        Assert.IsType<RealRead<AdsbLive?>.Got>(await c.AdsbAsync("live", (a, t) => a.LiveAsync("X", t), default));
+        Assert.IsType<RealRead<RealLive?>.Got>(await c.FreeAsync("live", (a, t) => a.LiveAsync("X", t), default));
     }
 
     [Fact]
@@ -186,9 +190,9 @@ public sealed class RealWorldCallsTests : IDisposable
     {
         var c = Calls();
         _adsb.Fail = RealReason.RateLimited; _adsb.Wait = TimeSpan.FromSeconds(30);
-        await c.AdsbAsync("live", (a, t) => a.LiveAsync("X", t), default);
+        await c.FreeAsync("live", (a, t) => a.LiveAsync("X", t), default);
         _adsb.Fail = null;
-        var no = (RealRead<AdsbLive?>.NoAnswer)await c.AdsbAsync("live", (a, t) => a.LiveAsync("X", t), default);
+        var no = (RealRead<RealLive?>.NoAnswer)await c.FreeAsync("live", (a, t) => a.LiveAsync("X", t), default);
         Assert.Equal(RealReason.RateLimited, no.Why);
         Assert.Equal(1, _adsb.Calls);
     }
@@ -208,7 +212,7 @@ public sealed class RealWorldCallsTests : IDisposable
         var found = await Finder(Calls()).FindAsync(Ask(), default);
         Assert.Equal(("found", "NEAR", "A320", DateOnly.FromDateTime(Planned.UtcDateTime)), (found.Record.Outcome, found.Record.Number, found.Record.Type, found.Record.Day!.Value));
         Assert.Equal(Planned.AddMinutes(10), found.OffAt);
-        Assert.Equal("idNEAR", System.Text.Json.JsonSerializer.Deserialize<RealFlightSummary>(_store.LoadReal("f1", "light")!.Body)!.Fr24Id);
+        Assert.Equal("idNEAR", RealRows.Read<RealFlightSummary>(_store.LoadReal("f1", "light"))!.Id);
         var record = _store.LoadTwin("f1")!;
         Assert.Equal(("XEXA-XEXB", DateOnly.FromDateTime(Planned.UtcDateTime)), (record.Route, record.PlannedDay!.Value));
         var json = System.Text.Json.JsonSerializer.Serialize(record);
@@ -257,10 +261,10 @@ public sealed class RealWorldCallsTests : IDisposable
     {
         _key = false;
         _adsb.Route = new RealRoute("XXA972", "XEXA", "XEXB");
-        _adsb.Live = new AdsbLive("abc123", "XXA972", "A320");
+        _adsb.Live = new RealLive("abc123", "XXA972", "A320");
         var found = await Finder(Calls()).FindAsync(Ask(), default);
-        Assert.Equal(("route", "adsblol", true, "A320", AdsbLol.Attribution), (found.Record.Outcome, found.Record.Source, found.Record.LiveLooked, found.Record.Type, found.Attribution));
-        Assert.Equal(AdsbLol.Attribution, _store.LoadReal("f1", "adsblol-route")!.Attribution);
+        Assert.Equal(("route", "adsblol", true, "A320", RealSources.Credit), (found.Record.Outcome, found.Record.Source, found.Record.LiveLooked, found.Record.Type, found.Attribution));
+        Assert.Equal(RealSources.Credit, _store.LoadReal("f1", "adsblol-route")!.Attribution);
         Assert.Equal(0, _fr24.Calls);
 
         _adsb.Route = new RealRoute("XXA972", "XEXB", "XEXC");
@@ -280,7 +284,7 @@ public sealed class RealWorldCallsTests : IDisposable
     public async Task A_ledger_write_refused_after_an_answered_call_is_kept_and_the_next_paid_call_waits_for_it()
     {
         var flaky = new FlakyStore(new DirectRealStore(_store)) { CloseAfter = 1 };
-        var calls = new RealWorldCalls(_fr24, _adsb, new MemoryKeys(Fr24Key.Parse("tok-abcdefghijklmnop-WXYZ")), flaky, () => _ceiling, _clock, _ => { });
+        var calls = new RealWorldCalls(_fr24, _adsb, new MemoryKeys(SecretKey.Parse("tok-abcdefghijklmnop-WXYZ")), flaky, () => _ceiling, _clock, _ => { });
         _fr24.Light = _ => [Flight()];
         Assert.IsType<RealRead<IReadOnlyList<RealFlightSummary>>.Got>(await Light(calls));
         Assert.Equal(0, _store.CreditsBetween("fr24", DateTimeOffset.UnixEpoch, DateTimeOffset.MaxValue));
@@ -297,7 +301,7 @@ public sealed class RealWorldCallsTests : IDisposable
     {
         _fr24.Light = from => from.Date == Planned.Date ? [Flight() with { TakeOff = Planned }] : [];
         var flaky = new FlakyStore(new DirectRealStore(_store));
-        var calls = new RealWorldCalls(_fr24, _adsb, new MemoryKeys(Fr24Key.Parse("tok-abcdefghijklmnop-WXYZ")), new DirectRealStore(_store), () => _ceiling, _clock, _ => { });
+        var calls = new RealWorldCalls(_fr24, _adsb, new MemoryKeys(SecretKey.Parse("tok-abcdefghijklmnop-WXYZ")), new DirectRealStore(_store), () => _ceiling, _clock, _ => { });
         var found = await new TwinFinder(calls, flaky, _clock).FindAsync(Ask(), default);
         Assert.Equal("found", found.Record.Outcome);
         flaky.Closed = true;

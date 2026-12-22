@@ -1,7 +1,8 @@
 using WayPoint.Core.Booking;
 using WayPoint.Core.Network;
 using WayPoint.Core.Plans;
-using WayPoint.Core.RealWorld;
+using WayPoint.Core.Plugins;
+using WayPoint.Core.Plugins.Contracts;
 
 namespace WayPoint.Core.Setup;
 
@@ -31,7 +32,6 @@ public static class PcLinks
         ["help-vatsim"] = "https://" + FilingAddress.Host,
         ["help-simbrief"] = SimBriefAddress.Account.AbsoluteUri,
         ["help-vamsys"] = "https://" + BookingAddress.SignInHost + "/select",
-        ["help-fr24"] = HttpFr24Source.Host,
         ["help-vpilot"] = "https://vpilot.rosscarlson.dev",
         // The empty form: what the pilot typed stays in the page, as no text may come with a name.
         ["report-problem"] = Repo + "/issues/new?template=problem.yml",
@@ -40,13 +40,21 @@ public static class PcLinks
 
     private static readonly string[] FixedHosts =
         ["github.com", "crackbrain-ed.github.io", "creativecommons.org", FilingAddress.Host, SimBriefAddress.Account.Host,
-            BookingAddress.SignInHost, new Uri(HttpFr24Source.Host).Host, "vpilot.rosscarlson.dev"];
+            BookingAddress.SignInHost, "vpilot.rosscarlson.dev"];
+
+    /// <summary>The fixed pages, and one for each plugin with a key of the pilot's: where the key is found, which is the first host it declares for its links.</summary>
+    public static IReadOnlyDictionary<string, string> Pages(PluginRegistry? plugins) =>
+        Fixed.Concat(Keyed(plugins).Select(k => KeyValuePair.Create(k.Name, "https://" + k.Host))).ToDictionary();
+
+    private static IEnumerable<(string Name, string Host)> Keyed(PluginRegistry? plugins) => (plugins?.All ?? []).Select(p => p.Manifest).OfType<PluginManifest>()
+        .Where(m => m.LinkHosts.Count > 0 && m.Settings.Any(s => s.Kind == SettingKind.Secret)).Select(m => ("help-" + m.Id, m.LinkHosts[0]))
+        .Where(k => !Fixed.ContainsKey(k.Item1));
 
     /// <summary>Whether the name is one of a kind, which needs an id. A fixed name has none.</summary>
     public static bool IsKind(string name) => name is Ofp or Charts or VatsimEvent or AirlineEvent;
 
     /// <summary>The address to open, or null when it may not be opened. An event's address came from outside, so every one is checked.</summary>
-    public static Uri? Check(string name, string? address, AirlineSite? airline)
+    public static Uri? Check(string name, string? address, AirlineSite? airline, PluginRegistry? plugins = null)
     {
         if (!Uri.TryCreate(address, UriKind.Absolute, out var uri) || uri is not { Scheme: "https", IsDefaultPort: true, UserInfo: "" }) return null;
         // The airline's own events are on the site the pilot saved, and nowhere else.
@@ -56,7 +64,7 @@ public static class PcLinks
             Ofp => ["www.simbrief.com"],
             Charts => ["charts.navigraph.com"],
             VatsimEvent => [FilingAddress.Host],
-            _ => Fixed.ContainsKey(name) ? FixedHosts : [],
+            _ => Fixed.ContainsKey(name) ? FixedHosts : [.. Keyed(plugins).Where(k => k.Name == name).Select(k => k.Host)],
         };
         return hosts.Contains(uri.IdnHost, StringComparer.OrdinalIgnoreCase) ? uri : null;
     }

@@ -392,7 +392,7 @@ public static class WebServer
         if (parts.Report is { } report) ReportRoutes.Map(app, report, hub);
         if (parts.Backups is { } backups) BackupRoutes.Map(app, backups);
         if (parts.Tablet is { } tablet) TabletRoutes.Map(app, tablet);
-        if (parts.Opening is { } opening) OpenRoutes.Map(app, opening, hub, setup, parts.Events);
+        if (parts.Opening is { } opening) OpenRoutes.Map(app, opening, hub, setup, parts.Events, parts.Plugins);
         app.Map("/ws", context => Socket(context, hub, pin, where, broadcastInterval, app.Lifetime.ApplicationStopping));
         if (parts.Plugins is not { } plugins) return;
         PluginRoutes.Map(app, plugins, setup is null ? null : new SavedSettings(setup, () => hub.Latest.Sessions, plugins), parts.Own);

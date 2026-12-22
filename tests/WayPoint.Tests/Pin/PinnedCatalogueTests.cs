@@ -1,3 +1,4 @@
+using WayPoint.Core.Plugins;
 using System.Text.Json.Nodes;
 using WayPoint.Core.RealWorld;
 using WayPoint.Core.Setup;
@@ -18,7 +19,7 @@ public sealed class PinnedCatalogueTests
 
     private static async Task Check(string name, SetupSettings? settings)
     {
-        await using var run = await PinnedRun.Start(settings, new MemoryKeys(settings is null ? null : Fr24Key.Parse(PinnedSetupTests.Key)));
+        await using var run = await PinnedRun.Start(settings, new MemoryKeys(settings is null ? null : SecretKey.Parse(PinnedSetupTests.Key)));
         var answer = await run.Get("/api/plugins");
         // The identifiers are "set", as a pin names none.
         foreach (var setting in answer["plugins"]!.AsArray().SelectMany(p => p!["settings"]?.AsArray() ?? []))

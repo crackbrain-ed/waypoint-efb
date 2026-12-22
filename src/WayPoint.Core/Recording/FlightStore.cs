@@ -69,11 +69,11 @@ public interface IFlightStore : IDisposable
     int SaveImported(string origin, IReadOnlyList<HistorySession> sessions, DateTimeOffset at);
     /// <summary>Returns how many went.</summary>
     int RemoveImported(string origin);
-    /// <summary>Replaces the flight's row of the kind; it is purged 30 days after <paramref name="receivedAt"/> at the latest.</summary>
+    /// <summary>Replaces the flight's row of the kind; it is purged once the source's days (<see cref="RealAnswerRules"/>) after <paramref name="receivedAt"/> are over.</summary>
     void SaveReal(string flightId, string provider, string kind, string body, string? attribution, DateTimeOffset receivedAt);
     RealRow? LoadReal(string flightId, string kind);
     /// <summary>
-    /// Deletes the raw rows whose time has come, and clears what the twins hold of Flightradar24's answers of that age, all
+    /// Deletes the raw rows whose time has come, and clears what the twins hold of their source's answers of that age, all
     /// or nothing; returns how many rows and twins. Nothing of them is left in the tables' pages.
     /// </summary>
     int PurgeReal(DateTimeOffset now);
@@ -93,7 +93,7 @@ public interface IFlightStore : IDisposable
     BriefingRecord? LoadBriefing(string flightId);
     /// <summary>Replaces what is kept of the briefing. Does nothing on a file that could not take the step to version 10.</summary>
     void SaveBriefing(string flightId, BriefingRecord briefing);
-    /// <summary>Completed flights with a found fr24 twin looked up since the time, whose full summary is still due.</summary>
+    /// <summary>Completed flights with a found twin looked up since the time, whose full summary is still due.</summary>
     IReadOnlyList<string> TwinsAwaitingFull(DateTimeOffset since);
     void SaveCall(string provider, string call, int credits, DateTimeOffset at);
     int CreditsBetween(string provider, DateTimeOffset from, DateTimeOffset to);
@@ -244,7 +244,9 @@ public sealed class FlightStore : IFlightStore
     /// <summary>The file has the tables of version 10.</summary>
     private bool _keepsViews;
 
-    private FlightStore(SqliteConnection db) => _db = db;
+    private readonly RealAnswerRules _rules;
+
+    private FlightStore(SqliteConnection db, RealAnswerRules rules) => (_db, _rules) = (db, rules);
 
     internal static int VersionOf(SqliteConnection db)
     {
@@ -262,13 +264,14 @@ public sealed class FlightStore : IFlightStore
     /// up to date; without a copy it stays at a version that works, and is tried again at the next start.
     /// </summary>
     /// <param name="copyFirst">False for a file just made from a backup: that backup is the copy.</param>
-    public static FlightStore Open(string path, Action<string>? log = null, bool copyFirst = true)
+    /// <param name="rules">How long the answers about real flights are kept; without them the strictest rule counts for every source.</param>
+    public static FlightStore Open(string path, Action<string>? log = null, bool copyFirst = true, RealAnswerRules? rules = null)
     {
         // Not while a backup takes the file's place: what this finds, undoes and creates must stay true until the file is open.
-        lock (StoreBackup.Swapping) return OpenHeld(path, log, copyFirst);
+        lock (StoreBackup.Swapping) return OpenHeld(path, log, copyFirst, rules ?? RealAnswerRules.None);
     }
 
-    private static FlightStore OpenHeld(string path, Action<string>? log, bool copyFirst)
+    private static FlightStore OpenHeld(string path, Action<string>? log, bool copyFirst, RealAnswerRules rules)
     {
         SqliteConnection? db = null;
         try
@@ -285,7 +288,7 @@ public sealed class FlightStore : IFlightStore
             }
             db = new SqliteConnection(new SqliteConnectionStringBuilder { DataSource = path, Pooling = false, DefaultTimeout = 2 }.ToString());
             db.Open();
-            var store = new FlightStore(db) { StartedBeside = beside };
+            var store = new FlightStore(db, rules) { StartedBeside = beside };
             var version = VersionOf(db);
             if (version > Version) throw new StoreException("store-newer", "The flight file was written by a newer wayPoint.");
             if (version == 0 && Convert.ToInt64(store.Scalar("SELECT count(*) FROM sqlite_master"), CultureInfo.InvariantCulture) != 0)
@@ -336,14 +339,14 @@ public sealed class FlightStore : IFlightStore
     public string? StartedBeside { get; private init; }
 
     /// <summary>
-    /// The copy before a format upgrade. It is never removed, so like a backup it holds none of Flightradar24's answers: an
+    /// The copy before a format upgrade. It is never removed, so like a backup it holds none of the sources' answers: an
     /// older wayPoint opens it without them. False when it can't be made, a full disk say. A locked file throws: it is tried again.
     /// </summary>
     private bool Copied(string copy, Action<string>? log)
     {
         try
         {
-            StoreCopy.Make(_db, copy, overwrite: true, withoutRaw: true);
+            StoreCopy.Make(_db, copy, overwrite: true, withoutRaw: _rules);
             log?.Invoke($"The flight file was copied to {Path.GetFileName(copy)} before it is brought up to date.");
             return true;
         }
@@ -858,7 +861,7 @@ public sealed class FlightStore : IFlightStore
             VALUES ($f,$p,$k,$a,$r,$u,$b)
             ON CONFLICT(flight_id, kind) DO UPDATE SET provider=$p, attribution=$a, received_at=$r, purge_after=$u, body=$b
             """, null, ("$f", flightId), ("$p", provider), ("$k", kind), ("$a", attribution), ("$r", Ms(receivedAt)),
-            ("$u", Ms(receivedAt + RealAnswers.Kept)), ("$b", body)));
+            ("$u", Ms(receivedAt.AddDays(_rules.For(provider).Days))), ("$b", body)));
 
     public RealRow? LoadReal(string flightId, string kind) => Flights(() =>
     {
@@ -875,12 +878,7 @@ public sealed class FlightStore : IFlightStore
         var gone = 0;
         InTransaction(tx =>
         {
-            int Do(string sql)
-            {
-                using var command = Command(sql, tx, ("$due", Ms(now - RealAnswers.Kept)), ("$ahead", Ms(now + RealAnswers.ClockSlack)));
-                return command.ExecuteNonQuery();
-            }
-            gone = Do(RealAnswers.DropBrokenTwins) + Do(RealAnswers.ClearDueTwins) + Do(RealAnswers.DropDueRows);
+            gone = RealAnswers.ClearDue(_db, tx, _rules, now);
             if (gone == 0) return;
             WriteAnew("real_twins", tx);
             WriteAnew("real_world", tx);
@@ -921,7 +919,7 @@ public sealed class FlightStore : IFlightStore
     });
 
     public void SaveTwin(string flightId, TwinRecord twin) => Guard(() =>
-        Run(RealAnswers.SaveTwin, null, ("$f", flightId), ("$b", JsonSerializer.Serialize(twin))));
+        RealAnswers.Save(_db, _rules, flightId, twin.Source, JsonSerializer.Serialize(twin)));
 
     public TwinRecord? LoadTwin(string flightId) => Flights(() =>
         Scalar("SELECT body FROM real_twins WHERE flight_id = $f", ("$f", flightId)) is string body
@@ -953,7 +951,7 @@ public sealed class FlightStore : IFlightStore
         using var command = Command("""
             SELECT t.flight_id, t.body FROM real_twins t JOIN flights f ON f.id = t.flight_id
             WHERE f.status = 'completed' AND json_valid(t.body)
-              AND json_extract(t.body, '$.Source') = 'fr24' AND json_extract(t.body, '$.Outcome') = 'found'
+              AND json_extract(t.body, '$.Outcome') = 'found'
               AND json_extract(t.body, '$.FullFetched') = 0 AND json_extract(t.body, '$.FullTries') < 2
             ORDER BY f.rowid
             """, null);
