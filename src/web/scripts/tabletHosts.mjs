@@ -105,7 +105,7 @@ try {
   say(look().some((p) => p.includes(outside)) && hits === 1, 'without the policy the same look finds the request');
   await page.send('Page.setBypassCSP', { enabled: false });
 
-  for (const [name, reach] of chosen(opt('only')?.split(','))) await walk(name, reach);
+  for (const [name, reach] of chosen(opt('only')?.split(','), true)) await walk(name, reach);
 
   // One of the pilot's own pictures: behind the page and small in Settings.
   await open();
