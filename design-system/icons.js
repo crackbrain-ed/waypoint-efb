@@ -185,6 +185,10 @@
     "off-blocks": '<circle cx="8" cy="14" r="4"/><path d="M2 20h10"/><path d="M14 20l2.5-3.5"/><path d="M15 9h6"/><path d="m18.5 6.5 2.5 2.5-2.5 2.5"/>',
     /* vertical speed: up and down from a level mark */
     "vertical-speed": '<path d="M12 3v18"/><path d="m8 7 4-4 4 4"/><path d="m8 17 4 4 4-4"/><path d="M4 12h4"/><path d="M16 12h4"/>',
+    /* the flap lever: a wing from the side, its flap down */
+    "flaps": '<path d="M2 11c3-4 8-4.5 13-1.5L14 13H4a2 2 0 0 1-2-2Z"/><path d="m17 12 5 6"/>',
+    /* the autopilot: the aircraft from behind, held between four corners */
+    "autopilot": '<circle cx="12" cy="12" r="3"/><path d="M4 12h5"/><path d="M15 12h5"/><path d="M12 9V5"/><path d="M3 7V3h4"/><path d="M17 3h4v4"/><path d="M21 17v4h-4"/><path d="M7 21H3v-4"/>',
     "stand": '<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 17V7h4a3 3 0 0 1 0 6H9"/>',
     "id-card": '<rect x="2" y="5" width="20" height="14" rx="2"/><circle cx="8" cy="12" r="2"/><path d="M5 16.5a3 3 0 0 1 6 0"/><path d="M14 10h5"/><path d="M14 14h3"/>',
     "radio-tower": '<path d="M4.9 16.1C1 12.2 1 5.8 4.9 1.9"/><path d="M7.8 4.7a6.14 6.14 0 0 0-.8 7.5"/><circle cx="12" cy="9" r="2"/><path d="M16.2 4.8c2 2 2.26 5.11.8 7.47"/><path d="M19.1 1.9a9.96 9.96 0 0 1 0 14.1"/><path d="M9.5 18h5"/><path d="m8 22 4-11 4 11"/>',

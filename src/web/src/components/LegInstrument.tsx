@@ -232,14 +232,14 @@ export function LegInstrument({ instrument, ends, type, letterAt }: {
   /** When the ATIS whose letter it shows was made. */
   letterAt: string | null;
 }) {
-  const { view, label, ias, faint } = instrument;
+  const { view, label, ias, mach, faint } = instrument;
   const height = view.kind === 'stand' && !view.parked ? 212 : 232;
   return (
     <div className="ol-instr" data-faint={faint ? '' : undefined}>
       <svg className="ol-instr__svg" role="img" aria-label={label} width="280" height={height} viewBox={`0 0 280 ${height}`} focusable="false">
         {view.kind === 'stand' ? <Stand view={view} type={type} ends={ends} /> : view.kind === 'runway' ? <Runway view={view} type={type} letterAt={letterAt} />
           : view.kind === 'climb' ? <Climb view={view} type={type} /> : view.kind === 'route' ? <Route view={view} type={type} /> : <Path view={view} type={type} />}
-        {ias !== null && <SpeedTape ias={ias} />}
+        {ias !== null && <SpeedTape ias={ias} mach={mach} />}
       </svg>
     </div>
   );

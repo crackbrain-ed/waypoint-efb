@@ -149,9 +149,9 @@ public sealed class CoreValuesTests : IDisposable
         ReplayTo(1300);
         var cruise = _rig.Session.Snapshot(at).Values;
         Assert.Equal((0.74, 5, true), (cruise["mach"].Value, cruise["flapPositions"].Value, cruise["autopilot"].Value));
-        // The example stands for an aircraft whose lever was never recorded (its debrief has no flap values): not read.
-        Assert.Equal((null, "notReported"), (cruise["flaps"].Value, cruise["flaps"].Reason));
-        Assert.Equal((null, "notReported"), (cruise["flapName"].Value, cruise["flapName"].Reason));
+        // The lever is up in the cruise, and the example's type has no row in the table of names.
+        Assert.Equal((0, null), (cruise["flaps"].Value, cruise["flaps"].Reason));
+        Assert.Equal((null, "noNames"), (cruise["flapName"].Value, cruise["flapName"].Reason));
         // Risk 1: the old values are all still there.
         foreach (var key in new[] { "aircraft", "pressureAltitude", "altitude", "heightAboveGround", "indicatedSpeed", "groundSpeed",
                      "verticalSpeed", "heading", "windFrom", "windSpeed", "temperature", "fuel", "enginesRunning" })
