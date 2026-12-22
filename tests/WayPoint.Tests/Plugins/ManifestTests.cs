@@ -214,8 +214,8 @@ public sealed class ManifestTests
         Assert.Empty(given.SelectMany(Changing));
         // Nor can a plugin give a record of its own making in place of one of these.
         Assert.All(given.Where(t => t.IsClass), t => Assert.True(t.IsSealed || IsClosed(t), t.Name));
-        // One of a few kinds, all of them its own: nothing outside can make another from the start.
-        static bool IsClosed(Type t) => t.IsAbstract && t.GetConstructors(System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.NonPublic)
+        // One of a few kinds, each of them its own, sealed and inside it.
+        static bool IsClosed(Type t) => t.IsAbstract && typeof(IPlugin).Assembly.GetTypes().Where(c => c != t && c.IsAssignableTo(t)).All(c => c.IsSealed && c.DeclaringType == t) && t.GetConstructors(System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.NonPublic)
             .All(c => c.IsPrivate || c.GetParameters() is [var copied] && copied.ParameterType == t);
         Assert.Equal(["Loose.List", "Loose.Own", "Loose.Array", "Loose.Map", "Loose.Link", "Loose.Field", "Loose.Kept"], Changing(typeof(Loose)));
     }

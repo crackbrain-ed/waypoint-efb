@@ -14,7 +14,7 @@ internal sealed class VPilotPipe : IDisposable
     {
         PluginRegistry started = null!;
         _pipe = new(() => started, log, name) { Allowed = _ => true };
-        started = PluginRegistry.Start(plugins ?? WayPoint.Plugins.BuiltIn.All, _ => { },
+        started = PluginRegistry.Start(plugins ?? WayPoint.Plugins.BuiltIn.All, log,
             (plugin, service) => service == typeof(ICompanionPipe) ? _pipe.For(plugin) : null, limits);
         Flight = FlightNetwork.Of(started, "simbriefVatsim").Roles;
         Plugins = started;

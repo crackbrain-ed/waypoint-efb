@@ -1,4 +1,3 @@
-using WayPoint.Core.Plugins.Contracts;
 using WayPoint.Core.Session;
 using WayPoint.Tests.Plugins;
 using static WayPoint.Tests.Support;
@@ -8,7 +7,7 @@ namespace WayPoint.Tests;
 /// <summary>What the flight's network says of itself decides whether the pilot may step away, and its client is the only one asked.</summary>
 public sealed partial class PlanSessionTests
 {
-    private void WithNetwork(StepAway? stepAway, params string[] clients)
+    private void WithNetwork(bool stepAway, params string[] clients)
     {
         var made = TestPlugin.Started([new MadeNetwork("vatsim", stepAway, clients), new WayPoint.Plugins.VPilot.VPilotPlugin()]).Registry;
         _session = New(_store, plugins: made);
@@ -17,7 +16,7 @@ public sealed partial class PlanSessionTests
     [Fact]
     public void A_network_that_does_not_allow_leaving_offers_no_step_away_and_nothing_is_sent()
     {
-        WithNetwork(null, "vpilot");
+        WithNetwork(false, "vpilot");
         Cruise();
         Assert.False(Flight(_t).CanStepAway);
         Assert.Equal(CommandResult.AwayOver, Press(AwayPress.Leave));
@@ -31,7 +30,7 @@ public sealed partial class PlanSessionTests
     [InlineData(false)]
     public void Only_a_client_the_network_names_is_connected(bool named)
     {
-        WithNetwork(new(null), named ? ["vpilot"] : []);
+        WithNetwork(true, named ? ["vpilot"] : []);
         var id = Online();
         _setup = _setup with { ConnectForMe = true };
         Assert.Equal(named, _session.RolesOf(id) is not null);

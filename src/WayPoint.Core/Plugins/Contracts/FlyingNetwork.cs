@@ -12,14 +12,11 @@ public sealed record FlyingNetworkFacts
     public DoneBy Filing { get; init; } = DoneBy.None;
     /// <summary>The key under which a plan carries its filing link for this network.</summary>
     public string? FilingLinkKey { get; init; }
-    /// <summary>Null: leaving and rejoining in a flight is not allowed there, or it is not known to be.</summary>
-    public StepAway? StepAway { get; init; }
+    /// <summary>Leaving and rejoining in a flight is allowed there. False also when it is not known to be.</summary>
+    public bool StepAway { get; init; }
     /// <summary>The plugin ids of the client programs it is flown with. The client names the network too, or they are no pair.</summary>
     public ImmutableList<string> Clients { get; init; } = [];
 }
-
-/// <param name="Longest">How long a flight may be away; null when the network sets no limit.</param>
-public sealed record StepAway(TimeSpan? Longest);
 
 /// <summary>One aircraft connected to the network. It never carries whose it is.</summary>
 public sealed record NetworkConnection(string Callsign, double? Lat, double? Lon, double? LevelFt, DateTimeOffset? Since);

@@ -29,8 +29,13 @@ public sealed class ClientPipe : IClientLink, IDisposable
     private readonly Dictionary<int, TaskCompletionSource<ClientAnswer>> _waiting = [];
     private readonly SemaphoreSlim _writing = new(1, 1);
     private readonly SemaphoreSlim _asking = new(1, 1);
-    /// <summary>Where the line of the command under way goes; null when none is, or it went.</summary>
-    private NamedPipeServerStream? _commanded;
+    /// <summary>The command under way that waits for its line; null when none does.</summary>
+    private Commanded? _commanded;
+
+    /// <param name="Begins">The verb and the number its line begins with, and no other command's does.</param>
+    /// <param name="Over">Cancelled when the command is, and when its call is over.</param>
+    private sealed record Commanded(NamedPipeServerStream To, string Begins, CancellationToken Over);
+
     private int _number;
 
     /// <param name="plugins">Asked for at the first listening: the pipe stands before the plugins start.</param>
@@ -107,6 +112,11 @@ public sealed class ClientPipe : IClientLink, IDisposable
                 lock (_gate) _attached = pipe;
                 await pipe.WaitForConnectionAsync(ct);
                 await Serve(pipe, ct);
+                if (IsOff)
+                {
+                    _log?.Invoke($"The {_client!.Plugin.Name} plugin is not used until wayPoint restarts: nothing listens for it.");
+                    return;
+                }
             }
             catch (OperationCanceledException) { }
             catch (Exception e) when (e is IOException or UnauthorizedAccessException or ObjectDisposedException)
@@ -144,7 +154,10 @@ public sealed class ClientPipe : IClientLink, IDisposable
                 }
                 var words = Encoding.UTF8.GetString([.. line]).TrimEnd('\r');
                 line.Clear();
+                var failed = Failures;
                 var answer = await _client!.AskAsync((client, _) => Task.FromResult(client.Hear(words)), ct);
+                // Not the companion's doing. What the plugin did is in the log already.
+                if (Failures != failed || IsOff) return;
                 // The hello comes first and once.
                 if (!answer.Is(out var heard) || greeted == heard is ClientHeard.Hello) { Malformed(); return; }
                 greeted = true;
@@ -168,6 +181,11 @@ public sealed class ClientPipe : IClientLink, IDisposable
             }
         }
     }
+
+    private long Failures => _client!.Plugin.Counts.GetValueOrDefault(nameof(INetworkClient))?.Failures ?? 0;
+
+    /// <summary>The plugin is not asked any more until wayPoint restarts.</summary>
+    private bool IsOff => _client!.Plugin.Failed is not null || _client.Plugin.Counts.GetValueOrDefault(nameof(INetworkClient))?.Off == true;
 
     private void Malformed() => _log?.Invoke($"The {_client!.Plugin.Name} plugin sent a line that can't be read: the link is dropped.");
 
@@ -229,18 +247,22 @@ public sealed class ClientPipe : IClientLink, IDisposable
     /// <summary>One line for each command, while it is under way, and to the companion the command is for.</summary>
     private async Task<Answer<bool>> SendForAsync(string plugin, string line, CancellationToken ct)
     {
-        NamedPipeServerStream? to;
+        Commanded command;
         lock (_gate)
         {
             if (_client?.Plugin.Id != plugin || !IsLine(line)) return Answer.CantTell<bool>("wayPoint does not send this.");
-            (to, _commanded) = (_commanded, null);
+            // A line that comes late is another command's, and leaves this one its place.
+            if (_commanded is not { Over.IsCancellationRequested: false } waits || ct.IsCancellationRequested || !(line + ' ').StartsWith(waits.Begins, StringComparison.Ordinal))
+                return Answer.CantTell<bool>("Nothing like it is to be sent now.");
+            (command, _commanded) = (waits, null);
         }
-        if (to is null) return Answer.CantTell<bool>("Nothing is to be sent now.");
         try
         {
-            await WriteAsync(to, line, ct);
+            using var stop = CancellationTokenSource.CreateLinkedTokenSource(ct, command.Over);
+            await WriteAsync(command.To, line, stop.Token);
             return Answer.Of(true);
         }
+        catch (OperationCanceledException) { return Answer.CantTell<bool>("It was no longer to be sent."); }
         catch (Exception e) when (e is IOException or ObjectDisposedException or InvalidOperationException)
         {
             return Answer.CantTell<bool>("The companion has gone.");
@@ -255,6 +277,7 @@ public sealed class ClientPipe : IClientLink, IDisposable
         {
             // One is asked of the plugin at a time: a line goes out for the command it is for.
             await _asking.WaitAsync(ct);
+            using var over = CancellationTokenSource.CreateLinkedTokenSource(ct);
             try
             {
                 int speaks;
@@ -263,7 +286,8 @@ public sealed class ClientPipe : IClientLink, IDisposable
                     // The pipe is one client's. A flight that chose another has none here.
                     if (_attached is null || _state is ClientState.None or ClientState.Old || flight?.Of<INetworkClient>()?.Plugin != _client!.Plugin)
                         return ClientAnswer.NoAnswer;
-                    (_commanded, n, speaks) = (_attached, ++_number, _speaks);
+                    (n, speaks) = (++_number, _speaks);
+                    _commanded = new(_attached, $"{(command.Connect ? "connect" : "disconnect")} {n} ", over.Token);
                     _waiting[n] = answer;
                 }
                 var actions = new PluginActions(action => Allowed(action));
@@ -276,6 +300,7 @@ public sealed class ClientPipe : IClientLink, IDisposable
             finally
             {
                 lock (_gate) _commanded = null;
+                over.Cancel();
                 _asking.Release();
             }
             return await answer.Task.WaitAsync(ct);

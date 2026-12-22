@@ -399,7 +399,7 @@ public sealed partial class PlanFlow
         if (connected is { } there) (_connected, _callsign) = (there, there ? callsign : null);
         List<PlanEvent> events = [];
         // While wayPoint's own disconnect counts or waits, the plugin's word decides.
-        if (connected == false && IsOpen(AskId.Disconnect) && Client?.HoldsDisconnect != true) Close(events, AskId.Disconnect, "seen", $"Off {_names.Network}", now);
+        if (connected == false && IsOpen(AskId.Disconnect) && Client?.HoldsDisconnect != true) Close(events, AskId.Disconnect, "seen", _names.OffFact, now);
         Advance(now, events);
         return new(events);
     }

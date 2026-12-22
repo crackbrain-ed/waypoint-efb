@@ -125,6 +125,21 @@ public sealed class VPilotPluginFolderTests : IDisposable
         Assert.True(File.Exists(_target));
     }
 
+    [Theory]
+    [InlineData(DriveType.Fixed)]
+    [InlineData(DriveType.Removable)]
+    [InlineData(DriveType.Network)]
+    [InlineData(DriveType.CDRom)]
+    [InlineData(DriveType.NoRootDirectory)]
+    [InlineData(DriveType.Unknown)]
+    public void Only_a_fixed_drive_is_written_to(DriveType kind)
+    {
+        var plugin = new VPilotPluginFolder(SimSourceKind.Real, Program, Declared, _source, () => _vPilot, () => false, _ => "wayPoint",
+            driveType: root => root == _vPilot[..3] ? kind : DriveType.Unknown);
+        Assert.Equal(kind == DriveType.Fixed ? PluginState.NextStart : PluginState.NotFound, plugin.Apply(true));
+        Assert.Equal(kind == DriveType.Fixed, File.Exists(_target));
+    }
+
     [Fact]
     public void A_replay_never_writes_beside_vPilot() => Assert.Throws<InvalidOperationException>(() =>
         new VPilotPluginFolder(SimSourceKind.Replay, Program, Declared, _source, () => _vPilot, () => false));

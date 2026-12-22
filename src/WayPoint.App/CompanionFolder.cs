@@ -35,6 +35,7 @@ public sealed class CompanionFolder
     private readonly Func<bool?> _running;
     private readonly Func<string, string?> _product;
     private readonly Action<string>? _log;
+    private readonly Func<string, DriveType> _driveType;
     /// <summary>Written, and the client has not been seen running since.</summary>
     private bool _fresh;
     private CompanionState? _said;
@@ -44,11 +45,13 @@ public sealed class CompanionFolder
     /// <param name="program">The folder the program was found in.</param>
     /// <param name="source">The built plugin, or null when the build left it out.</param>
     /// <param name="product">A file's product name; a test's files have no version data.</param>
+    /// <param name="driveType">The kind of a drive; a test's stands for one.</param>
     public CompanionFolder(SimSourceKind sim, KnownProgram client, OwnFile file, string? source, Func<string?> program, Func<bool?> running,
-        Func<string, string?>? product = null, Action<string>? log = null)
+        Func<string, string?>? product = null, Action<string>? log = null, Func<string, DriveType>? driveType = null)
     {
         if (sim != SimSourceKind.Real) throw new InvalidOperationException("Only a real run may write beside another program.");
         (_client, _file, _source, _program, _running, _log) = (client, file, source, program, running, log);
+        _driveType = driveType ?? (root => new DriveInfo(root).DriveType);
         _product = product ?? (path => FileVersionInfo.GetVersionInfo(path).ProductName);
     }
 
@@ -68,11 +71,12 @@ public sealed class CompanionFolder
         return state;
     }
 
-    /// <summary>A folder of a drive of this PC, written out in full; another is as good as not found.</summary>
+    /// <summary>A folder of a fixed drive of this PC, written out in full; another is as good as not found.</summary>
     private string? Target() => _program() is { } folder && IsOnADrive(folder) ? Path.Combine(folder, _file.Folder, _file.File) : null;
 
-    private static bool IsOnADrive(string folder) => folder.Length > 3 && char.IsAsciiLetter(folder[0]) && folder[1] == ':' && folder[2] is '\\' or '/'
-        && !folder[3..].Contains(':') && !folder.Split('\\', '/').Contains("..");
+    private bool IsOnADrive(string folder) => folder.Length > 3 && char.IsAsciiLetter(folder[0]) && folder[1] == ':' && folder[2] is '\\' or '/'
+        && !folder[3..].Contains(':') && !folder.Split('\\', '/').Contains("..")
+        && _driveType(folder[..3]) == DriveType.Fixed;
 
     private bool Own(string target) => _product(target) == "wayPoint";
 
@@ -94,7 +98,7 @@ public sealed class CompanionFolder
         File.Copy(_source, temporary, true);
         File.Move(temporary, target, true);
         _fresh = true;
-        _log?.Invoke($"wayPoint's plugin was put into {_client.Name}'s {_file.Folder} folder.");
+        _log?.Invoke($"wayPoint's plugin was put into the {_file.Folder} folder of {_client.Name}.");
         return CompanionState.NextStart;
     }
 
@@ -105,7 +109,7 @@ public sealed class CompanionFolder
         if (_running() != false) return CompanionState.Waits;
         File.Delete(target);
         _fresh = false;
-        _log?.Invoke($"wayPoint's plugin was taken out of {_client.Name}'s {_file.Folder} folder.");
+        _log?.Invoke($"wayPoint's plugin was taken out of the {_file.Folder} folder of {_client.Name}.");
         return CompanionState.Ready;
     }
 }

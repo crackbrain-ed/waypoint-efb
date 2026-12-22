@@ -90,6 +90,10 @@ public interface ICompanionFile : IHostService;
 /// <summary><c>pipe.own</c>: the one declared pipe to the plugin's own companion (<see cref="OwnPipe"/>). What comes over it, the core reads and hands on line by line.</summary>
 public interface ICompanionPipe : IHostService
 {
-    /// <summary>One line of plain characters, while an action is called and to the companion it is for. Anything else is "can't tell".</summary>
+    /// <summary>
+    /// The one line of plain characters of the action under way, to the companion it is for: "connect" or "disconnect", then the
+    /// number the action was given, then what else the companion needs, with a space between them. Anything else, and a line that
+    /// comes after its action had its time, is "can't tell".
+    /// </summary>
     Task<Answer<bool>> SendAsync(string line, CancellationToken ct);
 }

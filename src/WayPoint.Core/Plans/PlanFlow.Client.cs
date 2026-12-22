@@ -48,7 +48,7 @@ public sealed partial class PlanFlow
     {
         if (!IsOpen(AskId.Disconnect)) return PlanEffects.None;
         List<PlanEvent> events = [];
-        Close(events, AskId.Disconnect, "seen", $"Off {_names.Network}", now);
+        Close(events, AskId.Disconnect, "seen", _names.OffFact, now);
         return new(events);
     }
 

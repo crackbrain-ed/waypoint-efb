@@ -19,7 +19,7 @@ public sealed partial class FinePlugin : IPlugin, IFlyingNetwork, IFilesPlans
         Capabilities = [Capability.OutsideHttp, Capability.File], Claims = [new(ClaimKind.Host, "fine.example")],
     };
 
-    public FlyingNetworkFacts Facts { get; } = new() { Names = ["Fine", "FN"], Filing = DoneBy.Page, StepAway = new(TimeSpan.FromHours(1)) };
+    public FlyingNetworkFacts Facts { get; } = new() { Names = ["Fine", "FN"], Filing = DoneBy.Page, StepAway = true };
 
     [GeneratedRegex("^[A-Z]{3}([0-9]+)$")]
     private static partial Regex Shape();

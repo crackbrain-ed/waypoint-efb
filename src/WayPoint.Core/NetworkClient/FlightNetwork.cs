@@ -10,6 +10,9 @@ public sealed record ClientNames(string Client, string Network)
     /// <summary>For a flight without them.</summary>
     public static ClientNames Unknown { get; } = new("your client", "your network");
 
+    /// <summary>What the flight's file keeps of a connection that ended; null when the network can't be named.</summary>
+    public string? OffFact => Network == Unknown.Network ? null : $"Off {Network}";
+
     public string NoEventLine => $"{Client} did not say it connected: look in {Client}.";
 
     /// <summary>Why a connect did not happen, by the client's answer.</summary>
@@ -52,13 +55,15 @@ public sealed class FlightNetwork
     public static FlightNetwork Of(PluginRegistry? plugins, string scenario)
     {
         if (plugins is null || Tools.NetworkOf(scenario) is not { } id || plugins.Find(id) is not { } network) return None;
-        var client = plugins.Filling<INetworkClient>().Select(c => c.Plugin).FirstOrDefault(c => Tools.InFlow(scenario, c.Id));
+        var pair = plugins.Pairs.FirstOrDefault(p => p.Network.Plugin == network && p.Client.Plugin.Failed is null)?.Client.Plugin;
+        // Without a pair the pilot is still told which program to look in.
+        var client = pair ?? plugins.Filling<INetworkClient>().Select(c => c.Plugin).FirstOrDefault(c => Tools.InFlow(scenario, c.Id));
         var roles = new FlightRoles(plugins);
-        var paired = roles.Choose<IFlyingNetwork>(id) == RoleChoice.Chosen && client is not null && roles.Choose<INetworkClient>(client.Id) == RoleChoice.Chosen;
+        var paired = roles.Choose<IFlyingNetwork>(id) == RoleChoice.Chosen && pair is not null && roles.Choose<INetworkClient>(pair.Id) == RoleChoice.Chosen;
         return new()
         {
             Network = roles.Of<IFlyingNetwork>(), Names = new(client?.Name ?? ClientNames.Unknown.Client, network.Name), Roles = paired ? roles : null,
-            MayStepAway = plugins.FactsOf(network)?.StepAway is not null,
+            MayStepAway = plugins.FactsOf(network)?.StepAway == true,
         };
     }
 

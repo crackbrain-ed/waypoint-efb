@@ -580,6 +580,7 @@ list
 listed
 listen
 listener
+listens
 lists
 live
 liveries
