@@ -110,4 +110,26 @@
     <Copy SourceFiles="@(WebDist)" DestinationFiles="@(WebDist->'$(OutDir)wwwroot\%(RecursiveDir)%(Filename)%(Extension)')" />
   </Target>
 
+  <!-- The small app for the MSFS tablet: made by tablet/build.mjs with the page's own bundler, beside the program in tablet-package. -->
+  <PropertyGroup>
+    <TabletDir>$(MSBuildThisFileDirectory)..\..\tablet\</TabletDir>
+    <TabletMade>$(MSBuildThisFileDirectory)$(BaseIntermediateOutputPath)tablet-package</TabletMade>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <TabletSource Include="$(TabletDir)**\*;$(MSBuildThisFileDirectory)..\..\Directory.Build.props;$(WebDir)package-lock.json" />
+  </ItemGroup>
+
+  <Target Name="BuildTabletPackage" DependsOnTargets="NpmCi" BeforeTargets="BeforeBuild" Inputs="@(TabletSource)" Outputs="$(TabletMade)\waypoint-efb-tablet\manifest.json">
+    <Exec Command="&quot;$(NodeDir)\node.exe&quot; &quot;$(TabletDir)build.mjs&quot; &quot;$(TabletMade)&quot; $(FileVersion)" />
+  </Target>
+
+  <Target Name="CopyTabletPackage" AfterTargets="Build">
+    <ItemGroup>
+      <TabletFile Include="$(TabletMade)\**\*" />
+    </ItemGroup>
+    <RemoveDir Directories="$(OutDir)tablet-package" />
+    <Copy SourceFiles="@(TabletFile)" DestinationFiles="@(TabletFile->'$(OutDir)tablet-package\%(RecursiveDir)%(Filename)%(Extension)')" />
+  </Target>
+
 </Project>

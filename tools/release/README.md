@@ -17,7 +17,7 @@
    powershell -ExecutionPolicy Bypass -File tools\release\pack.ps1 [-Notes notes.md]
    ```
 
-   It runs `dotnet publish -c Release -r win-x64 --self-contained`, copies in what publish leaves out (the page in `wwwroot`, the vPilot plugin, `tests\fixtures\example-flight.jsonl`, `LICENSE` and `THIRD-PARTY-NOTICES.md`; it stops when the notices are missing), then `vpk pack` with the pack id `wayPointEFB`, the title "wayPoint EFB", the diamond icon, the main exe `WayPoint.App.exe` and the app id `wayPoint.EFB` on the shortcuts (the id wayPoint's Windows notifications use).
+   It runs `dotnet publish -c Release -r win-x64 --self-contained`, copies in what publish leaves out (the page in `wwwroot`, the vPilot plugin, the app for the MSFS tablet in `tablet-package`, `tests\fixtures\example-flight.jsonl`, `LICENSE` and `THIRD-PARTY-NOTICES.md`; it stops when the notices are missing), then `vpk pack` with the pack id `wayPointEFB`, the title "wayPoint EFB", the diamond icon, the main exe `WayPoint.App.exe` and the app id `wayPoint.EFB` on the shortcuts (the id wayPoint's Windows notifications use).
 
 4. `tools\release\out\` (not in git) then holds:
 
