@@ -1,3 +1,5 @@
+using System.Security.Cryptography;
+using System.Text;
 using WayPoint.Core.Pegasus;
 using WayPoint.Core.Plans;
 using WayPoint.Core.Setup;
@@ -438,6 +440,22 @@ public sealed class SetupService
 
     /// <summary>A copy of the flight file after every completed flight.</summary>
     public Task<SetupResult> BackUpAsync(bool on) => FromCore(s => s with { BackUp = on });
+
+    /// <summary>The pilot's press on the card "In the sim's tablet"; null once a Remove is done.</summary>
+    internal Task<SetupResult> SimTabletAsync(bool? on) => FromCore(s => OfThisPc(s) with { SimTablet = on });
+    /// <summary>From Windows' folder window only, never from a page.</summary>
+    internal Task<SetupResult> CommunityFolderAsync(string folder) => FromCore(s => OfThisPc(s) with { CommunityFolder = folder });
+
+    /// <summary>The pilot's press on this PC. One that came with another PC's settings is none: nothing is written without a press here.</summary>
+    internal bool? SimTablet => OfThisPc(Settings).SimTablet;
+    internal string? CommunityFolder => OfThisPc(Settings).CommunityFolder;
+
+    /// <summary>Tells one PC from another without naming it.</summary>
+    internal static string PcMark(string name) => Convert.ToHexStringLower(SHA256.HashData(Encoding.UTF8.GetBytes("wayPoint " + name.ToUpperInvariant())))[..16];
+    private static readonly string ThisPc = PcMark(Environment.MachineName);
+
+    private static SetupSettings OfThisPc(SetupSettings s) =>
+        s.SimTabletPc == ThisPc ? s : s with { SimTablet = null, CommunityFolder = null, SimTabletPc = ThisPc };
 
     /// <summary>The briefing as lines or as figures, for every device and every later flight.</summary>
     public Task<SetupResult> BriefingAsync(bool figures, string? shown) => FromPage(shown, s => s with { BriefFigures = figures });

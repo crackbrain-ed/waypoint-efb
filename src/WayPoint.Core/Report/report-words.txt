@@ -45,7 +45,6 @@ Navigraph
 Networks
 Notifications
 PIN
-Package
 Panels
 Pegasus
 Pegasus's
@@ -233,6 +232,7 @@ change
 changed
 changes
 characters
+charts
 check
 checked
 checking
@@ -290,6 +290,7 @@ count
 countdown
 counted
 cover
+creator
 credits
 crosswind
 cruise
@@ -481,6 +482,7 @@ history
 hold
 holds
 host
+hosts
 hour
 hourly
 hours
@@ -549,6 +551,7 @@ later
 latest
 latitude
 lbs
+leads
 leave
 leaves
 led
@@ -667,6 +670,7 @@ of
 off
 offers
 offline
+ofp
 often
 ok
 old
@@ -692,6 +696,7 @@ out
 outside
 over
 own
+package
 packages
 page
 page's
@@ -796,6 +801,7 @@ remembered
 reminder
 remove
 removed
+removes
 rename
 renamed
 reopen
@@ -901,6 +907,8 @@ snow
 so
 someone
 something
+somewhere
+soon
 source
 source's
 sources
@@ -1009,6 +1017,7 @@ truck
 true
 try
 trying
+ttf
 tue
 turbulence
 turn

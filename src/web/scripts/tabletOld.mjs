@@ -83,7 +83,7 @@ try {
   await no(oldFirst);
 
   // Every place in today's version and in the tablet's.
-  for (const [name, reach] of chosen(only)) {
+  for (const [name, reach] of chosen(only, true)) {
     try {
       const today = await words(program.url, reach);
       const scripts = [await before(old), await before(listen)];
