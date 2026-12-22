@@ -46,9 +46,12 @@ public sealed class ProcessWatch : IProgramWatch, IAppWatch
         return ToolProcess.MadeAt(handle) is { } made ? made == run.MadeAt : null;
     }
 
-    public IReadOnlyDictionary<ToolId, bool?> Running(IEnumerable<ToolId> tools) => tools.ToDictionary(t => t, t =>
+    public IReadOnlyDictionary<ToolId, bool?> Running(IEnumerable<ToolId> tools) =>
+        tools.ToDictionary(t => t, t => Tools.ProcessName(t) is { } name ? Runs(name) : null);
+
+    /// <summary>Whether a process of this name runs, whoever started it and wherever its file is.</summary>
+    public bool? Runs(string name)
     {
-        if (Tools.ProcessName(t) is not { } name) return (bool?)null;
         try
         {
             var found = Process.GetProcessesByName(name);
@@ -56,5 +59,5 @@ public sealed class ProcessWatch : IProgramWatch, IAppWatch
             return found.Length > 0;
         }
         catch (Exception e) when (e is InvalidOperationException or Win32Exception) { return null; }
-    });
+    }
 }

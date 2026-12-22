@@ -1,0 +1,90 @@
+using System.Text;
+using WayPoint.Core.Plugins.Contracts;
+
+namespace WayPoint.Core.Plugins;
+
+/// <summary>
+/// Where the <c>files.read</c>, <c>install.read</c> and <c>process.watch</c> of each plugin come from. All of it is about the
+/// one program its manifest declares, and nothing is written. Whatever goes wrong is "can't tell", in words without a path.
+/// </summary>
+public sealed class PluginPc
+{
+    public const int MostBytes = 16 * 1024 * 1024;
+
+    private readonly Func<ProgramAccess, bool> _found;
+    private readonly Func<string, bool?> _runs;
+    private readonly Func<PluginManifest, (string Root, string Folder)?> _reads;
+
+    private PluginPc(Func<ProgramAccess, bool> found, Func<string, bool?> runs, Func<PluginManifest, (string, string)?> reads) =>
+        (_found, _runs, _reads) = (found, runs, reads);
+
+    /// <param name="runs">Whether a process of this name runs; null for "can't tell".</param>
+    public static PluginPc Local(ProgramFinder finder, Func<string, bool?> runs) =>
+        new(finder.Found, runs, p => p.Program is { } program ? finder.ReadPlace(program) : null);
+
+    /// <summary>Every program is there, and its files are in the folder with the plugin's id. Nothing is asked of this PC.</summary>
+    public static PluginPc Invented(string folder, Func<string, bool?> runs) =>
+        new(_ => true, runs, p => p.Program is { Reads.Count: > 0 } ? (folder, Path.Combine(folder, p.Id)) : null);
+
+    /// <summary>The service of this type for this plugin alone; null for one that is not from here. Each is an object of its own, so none leads to another.</summary>
+    public IHostService? For(PluginManifest plugin, Type service) =>
+        service == typeof(IInstallReader) ? new Install(this, plugin.Program)
+        : service == typeof(IOwnProcess) ? new Watch(this, plugin.Program)
+        : service == typeof(IRootedFiles) ? new Files(this, plugin) : null;
+
+    private sealed class Install(PluginPc of, ProgramAccess? program) : IInstallReader
+    {
+        public Answer<bool> Found() => program is null ? Answer.CantTell<bool>("no program declared") : Answer.Of(of._found(program));
+    }
+
+    private sealed class Watch(PluginPc of, ProgramAccess? program) : IOwnProcess
+    {
+        public Answer<bool> Running() => program is not null && of._runs(program.Process) is { } runs ? Answer.Of(runs)
+            : Answer.CantTell<bool>(program is null ? "no program declared" : "the processes were not read");
+    }
+
+    private sealed class Files(PluginPc of, PluginManifest plugin) : IRootedFiles
+    {
+        public async Task<Answer<string>> ReadAsync(string path, CancellationToken ct)
+        {
+            static Answer<string> No(string why) => Answer.CantTell<string>(why);
+            if (!ManifestCheck.IsOwnPath(path)) return No("not a path below its folder");
+            if (of._reads(plugin) is not { } place) return No("no folder");
+            try
+            {
+                var file = Path.Combine(place.Folder, path);
+                if (Linked(place.Root, file)) return No("a link");
+                await using var stream = new FileStream(file, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete, 1, useAsync: true);
+                return await TextAsync(stream, MostBytes, ct) is { } text ? Answer.Of(text) : No("too long");
+            }
+            catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+            {
+                return No(e.GetType().Name);
+            }
+        }
+    }
+
+    /// <summary>Whether anything below the root, on the way to the file or the file itself, stands for another place.</summary>
+    private static bool Linked(string root, string file)
+    {
+        var at = root;
+        foreach (var part in Path.GetRelativePath(root, file).Split(Path.DirectorySeparatorChar))
+            if (new FileInfo(at = Path.Combine(at, part)).LinkTarget is not null) return true;
+        return false;
+    }
+
+    /// <summary>All of it as text, or null when it is longer than this.</summary>
+    internal static async Task<string?> TextAsync(Stream from, int most, CancellationToken ct)
+    {
+        using var held = new MemoryStream();
+        var buffer = new byte[16384];
+        for (int read; (read = await from.ReadAsync(buffer, ct)) > 0;)
+        {
+            if (held.Length + read > most) return null;
+            held.Write(buffer, 0, read);
+        }
+        held.Position = 0;
+        using var text = new StreamReader(held, Encoding.UTF8);
+        return text.ReadToEnd();
+    }
+}

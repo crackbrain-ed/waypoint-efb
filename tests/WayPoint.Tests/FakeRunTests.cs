@@ -578,6 +578,10 @@ public sealed class WiringTests : IDisposable
     public void Only_Services_constructs_the_real_clients() => Only(
         @"new (SimBriefHttpSource|LocalLoopback|WindowsProgramDetector|ShellUrlOpener|ProcessWatch|SimLinkSource|HttpVatsimSource|HttpFr24Source|HttpAdsbLolSource|CommunityAircraft|PegasusLogFile|WindowsToolCloser|PegasusReportFile|WebViewPageHost|WindowsToolStarter|WindowsSimStart|WindowsPegasusWindow|WindowsAppSources|WindowsAppPicker|WindowsAppFront|VPilotPipe|VPilotPluginFolder|WindowsHomeNetwork|WindowsFirewallCheck|WindowsElevatedClose)\b", "Services.cs");
 
+    /// <summary>The look for the sim is the other place.</summary>
+    [Fact]
+    public void Only_two_places_open_the_registry_for_programs() => Only(@"new WindowsRegistry\b", "Services.cs", "WindowsProgramDetector.cs");
+
     [Fact]
     public void Only_the_tray_ends_the_program()
     {

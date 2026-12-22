@@ -8,7 +8,7 @@ namespace WayPoint.Core.Plugins;
 public static partial class ManifestCheck
 {
     public const int LongestName = 40, LongestBenefit = 120, MostClaims = 100, MostSettings = 20, MostChoices = 20, LongestLabel = 60, LongestHelp = 300, LongestValue = 1024,
-        MostVariables = 40, LongestVariable = 64, MostPaths = 5, LongestPath = 64;
+        MostVariables = 40, LongestVariable = 64, MostPaths = 5, LongestPath = 64, MostFolders = 5, LongestKey = 200;
 
     /// <summary>The tool icons of the design system's set. A test holds this list to it.</summary>
     public static IReadOnlySet<string> Icons { get; } = new HashSet<string>(StringComparer.Ordinal)
@@ -46,6 +46,13 @@ public static partial class ManifestCheck
     /// <summary>Plain steps and nothing else: no query, no dots, nothing escaped.</summary>
     [GeneratedRegex(@"^(/[A-Za-z0-9_-]+)+\z", RegexOptions.CultureInvariant)]
     private static partial Regex PathShape();
+
+    /// <summary>One name of a file or folder: no "..", no drive, no stream, and none that Windows takes for a device.</summary>
+    [GeneratedRegex(@"^(?!(?i:CON|PRN|AUX|NUL|COM[0-9]|LPT[0-9]) *(\.|\z))[A-Za-z0-9_]([A-Za-z0-9_. -]{0,62}[A-Za-z0-9_-])?\z", RegexOptions.CultureInvariant)]
+    private static partial Regex PartShape();
+
+    [GeneratedRegex(@"^(SOFTWARE|Software)(\\[A-Za-z0-9_][A-Za-z0-9_. -]*)+\z", RegexOptions.CultureInvariant)]
+    private static partial Regex RegistryShape();
 
     private static readonly string[] Units = ["number", "bool"];
 
@@ -89,6 +96,7 @@ public static partial class ManifestCheck
         .Concat(manifest.Settings.Where(s => s.Site is not null).Select(s => new PluginClaim(ClaimKind.SessionSite, s.Site!)))
         .Concat(manifest.Variables.Select(v => new PluginClaim(ClaimKind.Variable, Sim.DeclaredVariable.KeyOf(manifest, v))))
         .Concat(manifest.Variables.Where(v => v.FixtureField is not null).Select(v => new PluginClaim(ClaimKind.FixtureField, v.FixtureField!)))
+        .Concat(manifest.Program is { } program ? [new PluginClaim(ClaimKind.Process, program.Process)] : [])
         .Select(KeyOf).Distinct();
 
     private static bool IsShape(ValueShape? shape, PluginManifest manifest) => shape is not null && Enum.IsDefined(shape.Kind)
@@ -130,6 +138,28 @@ public static partial class ManifestCheck
         && manifest.Variables.Any(v => v.Key == l.Port) && l.Paths is { Count: > 0 and <= MostPaths } paths
         && paths.All(p => p is { Length: <= LongestPath } && PathShape().IsMatch(p));
 
+    /// <summary>A path below a folder a plugin may read in: a few plain names.</summary>
+    internal static bool IsOwnPath(string? path) => path?.Split('\\') is { Length: <= MostFolders } parts && parts.All(PartShape().IsMatch);
+
+    /// <summary>Only the install folder may stand for itself: a whole folder of the pilot's data belongs to no program.</summary>
+    private static bool IsFolder(RootedFolder? f, bool recorded) => f is { Parts: { Count: <= MostFolders } parts } && Enum.IsDefined(f.Root)
+        && (f.Root == FolderRoot.Install ? recorded : parts.Count > 0) && parts.All(p => p is not null && PartShape().IsMatch(p));
+
+    private static bool IsProgram(ProgramAccess p, PluginManifest manifest)
+    {
+        var recorded = p.Record is not null;
+        return manifest.Capabilities.Contains(Capability.InstallRead)
+            && IsClaim(new(ClaimKind.Process, p.Process)) && PartShape().IsMatch(p.Process)
+            && (p.Key is not null || p.Folder is not null || recorded) && (p.Key is null || p.Folder is null)
+            && (p.Key is null || (Enum.IsDefined(p.Key.Root) && p.Key.Key is { Length: <= LongestKey } key && RegistryShape().IsMatch(key)))
+            && (p.Folder is null || (p.Folder.Root != FolderRoot.Install && IsFolder(p.Folder, recorded)))
+            && (p.Record is not { } r || (r.By == RecordBy.UserKey ? r.Text is not null && PartShape().IsMatch(r.Text) : Enum.IsDefined(r.By) && IsLine(r.Text, LongestLabel)))
+            && (p.Via is null || IsLine(p.Via, LongestLabel)) && (!p.IconIsFile || recorded)
+            && p.Files is { Count: <= MostFolders } files && files.All(f => IsFolder(f, recorded))
+            && p.Reads is { Count: <= MostFolders } reads && reads.All(f => IsFolder(f, recorded))
+            && (reads.Count == 0 || manifest.Capabilities.Contains(Capability.FilesRead));
+    }
+
     private static bool Twice(IEnumerable<string?> names) => names.OfType<string>().GroupBy(n => n, StringComparer.OrdinalIgnoreCase).Any(g => g.Count() > 1);
 
     /// <summary>Why the manifest is refused, in words that hold nothing of it; null when it is in order.</summary>
@@ -156,6 +186,7 @@ public static partial class ManifestCheck
         // An aircraft is data and asks for nothing.
         if (variables.Count > 0 && manifest.Kind != PluginKind.Aircraft && !asked.Contains(Capability.SimRead)) return "it declares a sim variable and does not ask to read the sim";
         if (manifest.Loopback is { } loopback && !IsLoopback(loopback, manifest)) return "it declares something to read on this PC that is not valid";
+        if (manifest.Program is { } program && !IsProgram(program, manifest)) return "it declares a program that is not valid";
         return Twice(settings.Select(s => s.Key)) || Twice(settings.Select(s => s.Saved)) || Twice(settings.Select(s => s.Site)) ? "it declares a setting twice" : null;
     }
 }

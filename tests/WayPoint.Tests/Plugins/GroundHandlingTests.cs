@@ -33,9 +33,9 @@ public sealed class GroundHandlingTests
     private static PlanFlow Flow(IPlugin plugin, params ToolId[] tools) =>
         new(Id, Typed, tools.Length == 0 ? [ToolId.Msfs2024, ToolId.Gsx] : tools, plugins: Started([plugin], new() { SimLoop = TimeSpan.FromSeconds(30) }).Registry);
 
-    /// <summary>K4.3: it reads the sim, and there is nothing else it could ask for.</summary>
+    /// <summary>K4.3: of the sim it reads, and there is nothing else it could ask for. What K6 added finds the program and gives no way to it.</summary>
     [Fact]
-    public void The_plugin_asks_for_the_sim_alone() => Assert.Equal([Capability.SimRead], new GsxPlugin().Manifest.Capabilities);
+    public void The_plugin_asks_for_the_sim_alone() => Assert.Equal([Capability.SimRead, Capability.InstallRead], new GsxPlugin().Manifest.Capabilities);
 
     [Theory]
     [InlineData(1, HandlingState.NotCalled)]

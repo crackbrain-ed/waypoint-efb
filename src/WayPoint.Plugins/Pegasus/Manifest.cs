@@ -7,6 +7,15 @@ public sealed class PegasusPlugin : IPlugin
     public PluginManifest Manifest { get; } = new("pegasus", "vAMSYS Pegasus", PluginKind.App, "1.0.13", PluginManifest.CurrentContract, "pulse", "rose",
         "Started for you after MSFS is ready.")
     {
+        Capabilities = [Capability.InstallRead, Capability.FilesRead],
+        Program = new("Pegasus")
+        {
+            Record = new(RecordBy.UserKey, "vAMSYS-Pegasus"), IconIsFile = true,
+            // Never the file of the same name in the install folder itself: that one is only a launcher.
+            Files = [new(FolderRoot.Install, ["current"])],
+            // Its logs: beside the program, else where its maker says they are.
+            Reads = [new(FolderRoot.Install, ["Logs"]), new(FolderRoot.LocalData, ["vAMSYS-Pegasus", "Logs"])],
+        },
         Settings =
         [
             new("startClose", SettingKind.Info, "Started and closed by wayPoint") { Words = "see Flows", Link = "flows" },

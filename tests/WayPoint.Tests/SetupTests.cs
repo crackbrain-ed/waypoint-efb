@@ -247,7 +247,6 @@ public sealed class VatsimSetupTests : IDisposable
     private sealed class Found : IProgramDetector
     {
         public IReadOnlyList<DetectedTool> Detect() => [new(ToolId.Msfs2024, true, null), new(ToolId.VPilot, true, null), new(ToolId.Pegasus, true, null)];
-        public string? PegasusLogs() => null;
         public string? Executable(ToolId tool) => null;
     }
 
@@ -371,7 +370,6 @@ public sealed class ClosingSetupTests : IDisposable
         public bool Pegasus;
         public IReadOnlyList<DetectedTool> Detect() =>
             new FixedProgramDetector().Detect().Select(d => d.Id == ToolId.Pegasus ? d with { Found = Pegasus } : d).ToList();
-        public string? PegasusLogs() => null;
         public string? Executable(ToolId tool) => null;
     }
 

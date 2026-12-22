@@ -26,7 +26,6 @@ src/WayPoint.App/VPilotPipe.cs
 src/WayPoint.App/VPilotPluginFolder.cs
 src/WayPoint.App/WebServer.cs
 src/WayPoint.App/WindowsPegasusWindow.cs
-src/WayPoint.App/WindowsProgramDetector.cs
 src/WayPoint.App/appsettings.json
 src/WayPoint.Core/Aircraft/AircraftMemory.cs
 src/WayPoint.Core/Aircraft/FlightPick.cs
