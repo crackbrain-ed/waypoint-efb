@@ -1,9 +1,11 @@
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { after, mock, test } from 'node:test';
 import { flightBand, offBlockTone } from './flightBand.ts';
 import { flightScreen, screenStage, simAsk } from './flightScreen.ts';
+import { openLeg } from './openLeg.ts';
 import type { Snapshot } from './state.ts';
-import { close, render } from './testing/dom.ts';
+import { act, close, createElement, createRoot, document, render, source, window, type Page } from './testing/dom.ts';
 import { load, names, planNames, vatsimNames } from './testing/snapshots.ts';
 
 after(close);
@@ -122,4 +124,129 @@ test('off blocks without a time is a plain dash with its words and no colour, an
     const band = flightBand(load(name), false);
     if (band.next && band.next.id !== 'off') assert.equal(band.next.tone, null, name);
   }
+});
+
+// The loading in flipping numbers (1.0.12 V9).
+/** The example flight while it loads, with these amounts in place of the recorded ones. */
+function loadingWith(amounts: Record<string, unknown> = {}): Snapshot {
+  const s = load('plan-loading');
+  Object.assign(s.flight!.loading!, { fuelNowKg: 4850, fuelPlanKg: 7400, cargoPercent: 35, boarded: 64, paxPlanned: 162, ...amounts });
+  return s;
+}
+const lines = (page: Page) => page.all('.ol-sv');
+const flips = (page: Page) => page.all('.ol-flip__now').map((e) => `${e.previousElementSibling!.textContent}>${e.textContent}`);
+const label = (page: Page) => page.find('.ol-instr__svg').getAttribute('aria-label')!;
+
+test('V9.1, V9.5, V9.6: fuel, cargo, passengers in this order, how much of how much, and one sentence each', () => {
+  const page = render(loadingWith());
+  assert.deepEqual(lines(page).map((l) => l.querySelector('text')!.textContent), ['Fuel', 'Cargo', 'Passengers']);
+  assert.deepEqual(lines(page).map((l) => [...l.querySelector('.ol-count')!.children].map((e) => e.textContent)),
+    [['4,850', 'of 7,400 kg', 'plan'], ['35', '%'], ['64', 'of 162', 'plan']]);
+  assert.equal(label(page), 'The aircraft at its stand. Fuel: 4,850 of the 7,400 kg on the plan. Cargo: 35 %. Passengers: 64 of the 162 on the plan.');
+  assert.equal(page.find('.ol-instr__svg').getAttribute('role'), 'img', 'the digits themselves are not read out');
+  assert.equal(page.find('.ol-instr__svg').closest('[aria-live], [role="status"]'), null);
+  page.unmount();
+});
+
+test('V9.2: only a digit that changed flips, and a place the number grows by', () => {
+  const page = render(loadingWith());
+  assert.deepEqual(flips(page), [], 'nothing flips as the page opens');
+  page.update(loadingWith({ fuelNowKg: 4860 }));
+  assert.deepEqual(flips(page), ['5>6']);
+  page.update(loadingWith({ fuelNowKg: 4860, boarded: 100 }));
+  assert.deepEqual(flips(page).slice(-3), ['>1', '6>0', '4>0']);
+  page.unmount();
+});
+
+test('V9.3, V9.4: no number is the word and a moving bar; done is the full bar and the check; not known moves nothing', () => {
+  const page = render(loadingWith({ fuelNowKg: null, cargoPercent: null, boarded: null }));
+  assert.deepEqual(lines(page).map((l) => [...l.querySelectorAll('text')].at(-1)!.textContent), ['Refuelling', 'Loading', 'Boarding']);
+  assert.equal(page.all('.ol-a-run').length, 3);
+  assert.equal(page.all('.ol-count').length, 0);
+  const done = { state: 'done', words: 'done in GSX' };
+  page.update(loadingWith({ refuel: done, boarding: done, cargoPercent: null }));
+  assert.deepEqual(lines(page).map((l) => [!!l.querySelector('.ol-g-done'), !!l.querySelector('[href="#i-check"]'), l.textContent]),
+    [[true, true, 'Fuel'], [false, false, 'CargoNot known'], [true, true, 'Passengers']]);
+  assert.equal(page.all('.ol-a-run, .ol-flip').length, 0);
+  page.unmount();
+});
+
+test('V9 risk 1: a text in place of a number is never drawn: the plain bar and its word', () => {
+  const evil = '<img src=x onerror=alert(1)>';
+  for (const bad of [evil, '4850', NaN, Infinity, -5, {}, [64], true]) {
+    const page = render(loadingWith({ fuelNowKg: bad, cargoPercent: bad, boarded: bad }));
+    assert.equal(page.all('.ol-count, .ol-sv img').length, 0, String(bad));
+    assert.equal(page.all('.ol-a-run').length, 3, String(bad));
+    assert.doesNotMatch(page.app.innerHTML, /onerror/);
+    page.unmount();
+  }
+  const plan = render(loadingWith({ fuelPlanKg: evil, paxPlanned: evil }));
+  assert.deepEqual([plan.all('.ol-sv img').length, plan.all('.ol-count')[0].textContent], [0, '4,850kg']);
+  assert.doesNotMatch(label(plan), /img/);
+  plan.unmount();
+  for (const file of ['FlipNumber', 'LegInstrument']) assert.doesNotMatch(readFileSync(new URL(`components/${file}.tsx`, import.meta.url), 'utf8'), /innerHTML/i);
+});
+
+test('V9 risk 2: the number keeps no time of its own, and an unchanged one is left as it is', async () => {
+  const { FlipNumber } = await source('/src/components/FlipNumber.tsx');
+  const host = document.body.appendChild(document.createElement('div'));
+  const root = createRoot(host);
+  const calls: string[] = [];
+  const undo = [globalThis, window].flatMap((on) => (['setTimeout', 'setInterval', 'requestAnimationFrame'] as const).filter((name) => name in on).map((name) => {
+    const real = (on as any)[name];
+    (on as any)[name] = (...args: unknown[]) => { calls.push(name); return real.apply(on, args); };
+    return () => { (on as any)[name] = real; };
+  }));
+  const show = (text: string) => act(() => root.render(createElement(FlipNumber, { text, still: false })));
+  try {
+    show('4,850');
+    show('4,860');
+    const [html, nodes] = [host.innerHTML, [...host.querySelectorAll('*')]];
+    for (let i = 0; i < 5; i++) show('4,860');
+    assert.equal(host.innerHTML, html);
+    assert.ok([...host.querySelectorAll('*')].every((n, i) => n === nodes[i]), 'the same digits: no movement starts again');
+    assert.deepEqual(calls, []);
+  } finally { for (const back of undo) back(); }
+  act(() => root.unmount());
+  host.remove();
+});
+
+test('V9 risk 3: a paused, stopped or lost flight shows its last numbers faint and still, and says so', () => {
+  const old: [string, (s: Snapshot) => void, boolean][] = [
+    ['paused', (s) => { s.sim.state = 'paused'; }, false],
+    ['lost', () => {}, true],
+    ['resumed', (s) => { s.flight!.interruption = load('interrupted-restart').flight!.interruption; s.flight!.interruption!.stageBefore = 'prepare'; }, false],
+  ];
+  for (const [name, make, lost] of old) {
+    const page = render(loadingWith());
+    page.update(loadingWith({ fuelNowKg: 4860 }));
+    assert.equal(flips(page).length, 1);
+    const s = loadingWith({ fuelNowKg: 5990, boarded: 101 });
+    make(s);
+    page.update(s, lost);
+    assert.equal(openLeg(s, lost).instrument!.faint, true, name);
+    assert.ok(page.find('.ol-instr').hasAttribute('data-faint'), name);
+    assert.deepEqual(flips(page), [], name);
+    assert.match(label(page), /The numbers are the last ones read\.$/, name);
+    // Read again and unchanged: what stood still does not flip after the fact.
+    page.update(loadingWith({ fuelNowKg: 5990, boarded: 101 }));
+    assert.deepEqual(flips(page), [], name);
+    page.unmount();
+  }
+});
+
+test('V9 risk 4: the part from the plan carries its tag in the words and in the sentence; a reading never does', () => {
+  const page = render(loadingWith());
+  for (const [i, planned] of [[0, '7,400'], [2, '162']] as const) {
+    const count = lines(page)[i].querySelector('.ol-count')!;
+    const of = [...count.children].find((e) => e.textContent!.includes(planned))!;
+    assert.ok(of.nextElementSibling?.matches('.wp-vital__flag'));
+    assert.equal(of.nextElementSibling!.textContent, 'plan');
+    assert.match(label(page), new RegExp(`of the ${planned}[^.]* on the plan\\.`));
+  }
+  assert.equal(lines(page)[1].querySelector('.wp-vital__flag'), null);
+  // The plan alone is never drawn as an amount.
+  page.update(loadingWith({ fuelNowKg: null, boarded: null }));
+  assert.doesNotMatch(lines(page).map((l) => l.textContent).join() + label(page), /7,400|162/);
+  page.unmount();
 });

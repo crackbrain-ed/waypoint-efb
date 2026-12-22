@@ -11,10 +11,14 @@ import {
 import { approachWords, noseWords, roughly, sourceWords, temperatureWords } from './weatherWords.ts';
 
 export interface Service {
-  id: 'fuel' | 'boarding'; icon: string; name: string;
+  id: 'fuel' | 'cargo' | 'boarding'; icon: string; name: string;
   state: 'notYet' | 'called' | 'running' | 'done' | 'none' | 'cantTell'; word: string;
-  /** 0 to 1, only where GSX counts. */
+  /** How much is loaded, while it runs; `plan` is how much the plan has, never a reading. Null: not told, so the word stands. */
+  count: { now: string; unit: string | null; plan: string | null } | null;
+  /** 0 to 1, only where the count has something to be a part of. */
   share: number | null;
+  /** The one sentence a screen reader gets. */
+  spoken: string;
 }
 export interface RouteMark { ident: string; nm: number; minutes: number | null }
 /** What the picture draws. A wind is where it comes from, clockwise from straight ahead. */
@@ -77,21 +81,34 @@ const loadStates: Record<LoadItem['state'], Service['state'] | null> = {
   absent: null, notYet: 'notYet', unavailable: 'none', called: 'called', running: 'running', done: 'done', cantTell: 'cantTell',
 };
 
-/** What GSX says of each service it is proven to tell, in an order that never changes. Empty without GSX. */
+/** A figure from the snapshot, or null: what is not a number is never drawn. */
+const figure = (n: unknown, least: number, most = Infinity) => (typeof n === 'number' && Number.isFinite(n) && n >= least && n <= most ? n : null);
+
+/** What GSX says of each service it is proven to tell, in an order that never changes: fuel, cargo, passengers. Empty without GSX. */
 export function services(s: Snapshot): Service[] {
   const loading = s.flight?.loading;
   if (!loading) return [];
-  const { boarded, paxPlanned } = loading;
-  const count = boarded !== null && paxPlanned ? { words: `${boarded} of ${paxPlanned}`, share: Math.min(1, boarded / paxPlanned) } : null;
-  const of = (id: Service['id'], icon: string, name: string, item: LoadItem, running: string, share: number | null): Service[] => {
+  const of = (id: Service['id'], icon: string, name: string, item: LoadItem, running: string, now: number | null, plan: number | null, unit: string | null): Service[] => {
     const state = loadStates[item.state];
-    if (state === null) return [];
+    if (!state) return [];
     const word = { notYet: 'Not yet', called: 'Called', running, done: 'Done', none: item.words.startsWith('Bypassed') ? 'Skipped' : 'Not available', cantTell: 'Not known' }[state];
-    return [{ id, icon, name, state, word, share: state === 'running' ? share : state === 'done' ? 1 : null }];
+    const count = state === 'running' && now !== null ? { now: formatNumber(now), unit, plan: plan === null ? null : formatNumber(plan) } : null;
+    const [whole, tail] = [id === 'cargo' ? 100 : plan, unit ? ` ${unit}` : ''];
+    return [{
+      id, icon, name, state, word, count,
+      share: state === 'done' ? 1 : count && whole ? Math.min(1, now! / whole) : null,
+      spoken: `${name}: ${!count ? word : count.plan === null ? `${count.now}${tail}` : `${count.now} of the ${count.plan}${tail} on the plan`}.`,
+    }];
   };
+  const { boarding, refuel } = loading;
+  const fuel = figure(loading.fuelNowKg, 1);
+  const cargo = figure(loading.cargoPercent, 1, 100);
   return [
-    ...of('fuel', 'fuel', 'Fuel', loading.refuel, 'Refuelling', null),
-    ...of('boarding', 'passengers', 'Boarding', loading.boarding, count?.words ?? 'Boarding', count?.share ?? null),
+    // Fuel to the nearest 10 kg: the last digit would flip with every reading and tell nothing.
+    ...of('fuel', 'fuel', 'Fuel', refuel, 'Refuelling', fuel === null ? null : Math.round(fuel / 10) * 10, figure(loading.fuelPlanKg, 1), 'kg'),
+    // GSX loads the cargo with the boarding and has no state for it: done without a percent ever read is not known.
+    ...of('cargo', 'briefcase', 'Cargo', boarding.state === 'done' && cargo === null ? { ...boarding, state: 'cantTell' } : boarding, 'Loading', cargo, null, '%'),
+    ...of('boarding', 'passengers', 'Passengers', boarding, 'Boarding', figure(loading.boarded, 0), figure(loading.paxPlanned, 1), null),
   ];
 }
 
@@ -371,8 +388,8 @@ export function openLeg(s: Snapshot, lost: boolean): OpenLeg {
         ],
         group: plan ? `From your flight plan, read ${formatTime(plan.pickedAt)}` : null,
         instrument: {
-          view: { kind: 'stand', aircraft, services: lines, parked: false }, ias: null, mach: null, faint: lost,
-          label: aircraft ? ['The aircraft at its stand.', ...lines.map((l) => `${l.name}: ${l.word}.`)].join(' ') : 'An empty stand: no aircraft in the sim yet.',
+          view: { kind: 'stand', aircraft, services: lines, parked: false }, ias: null, mach: null, faint: stale,
+          label: aircraft ? ['The aircraft at its stand.', ...lines.map((l) => l.spoken), ...(stale && lines.some((l) => l.count) ? ['The numbers are the last ones read.'] : [])].join(' ') : 'An empty stand: no aircraft in the sim yet.',
         },
       };
     }
