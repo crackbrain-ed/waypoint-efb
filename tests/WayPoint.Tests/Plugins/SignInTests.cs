@@ -175,8 +175,9 @@ public sealed class SignInTests
     {
         var plugins = typeof(BuiltIn).Assembly;
         var files = plugins.GetManifestResourceNames().Where(f => f.EndsWith(".js", StringComparison.Ordinal)).Order(StringComparer.Ordinal).ToList();
-        Assert.Equal(["WayPoint.Plugins.SimBrief.signIn.js", "WayPoint.Plugins.Vamsys.signIn.js", "WayPoint.Plugins.Vatsim.signIn.js"], files);
-        foreach (var (site, file) in new[] { SessionSite.SimBrief, SessionSite.Vamsys, SessionSite.Vatsim }.Zip(files))
+        Assert.Equal(["WayPoint.Plugins.SimBrief.signIn.js", "WayPoint.Plugins.Vamsys.signIn.js", "WayPoint.Plugins.Vatsim.filing.js", "WayPoint.Plugins.Vatsim.signIn.js"], files);
+        // The filing form's own presses: it has a test below.
+        foreach (var (site, file) in new[] { SessionSite.SimBrief, SessionSite.Vamsys, SessionSite.Vatsim }.Zip(files.Where(f => f.EndsWith(".signIn.js", StringComparison.Ordinal))))
         {
             using var text = new StreamReader(plugins.GetManifestResourceStream(file)!);
             var script = text.ReadToEnd();
@@ -302,7 +303,7 @@ public sealed class SignInTests
         ["/pilots/flightplan", "/pilots/flightplan?raw=x", "/pilots", "https://auth.vatsim.net/pilots/flightplan", .. Steps],
         from ready in Both from signIn in Both from robot in Both from buttons in new[] { 0, 1, 2 }
         let json = JsonSerializer.Serialize(new { ready, signIn, robot, buttons, origin = 1.5, errors = 0, usable = 0, fields = new { } })
-        select (json, (Func<Uri, Uri, SessionState?>)((a, start) => FilingSteps.Session(FilingPageScript.Parse(json)!, a, start))));
+        select (json, (Func<Uri, Uri, SessionState?>)((a, start) => FilingSteps.Session(FilingPageScript.Parse(json)!, a, start, VatsimForm.SignInHosts))));
 
     [Fact]
     public Task VAMSYS_s_pages_are_judged_as_before()
@@ -492,19 +493,20 @@ public sealed class SignInLookTests : IDisposable
     {
         var registry = Support.BuiltIns();
         var own = new PluginPages(null, () => registry) { PilotsHost = () => "airline.example" };
-        (string Site, string Folder, string Core, string Command)[] all =
+        (string Script, string Folder, string Core, string Command)[] all =
         [
-            (SessionSite.SimBrief, "simbrief-page", PlanPageScript.Source, PlanPageScript.Look([])),
-            (SessionSite.Vatsim, "vatsim-page", FilingPageScript.Source, FilingPageScript.Look()),
-            (SessionSite.Vamsys, "vamsys-page", BookingPageScript.Source, BookingPageScript.LookOnly),
+            (own.SignIn(SessionSite.SimBrief)!.Script, "simbrief-page", PlanPageScript.Source, PlanPageScript.Look([])),
+            (own.SignIn(SessionSite.Vatsim)!.Script, "vatsim-page", FilingPageScript.Source, FilingPageScript.Look()),
+            (own.Filing(VatsimForm.On, new("https://my.vatsim.net/pilots/flightplan"))!.Script, "vatsim-page", FilingPageScript.Source, FilingPageScript.Look()),
+            (own.SignIn(SessionSite.Vamsys)!.Script, "vamsys-page", BookingPageScript.Source, BookingPageScript.LookOnly),
         ];
         var fixtures = Path.Combine(AppContext.BaseDirectory, "fixtures");
         await using var pages = await LocalPages.Start(path => path.Split('/') is [var folder, var file]
             ? More.GetValueOrDefault(file) ?? File.ReadAllText(Path.Combine(fixtures, folder, file + ".html")) : "<!doctype html>");
         using var host = new WebViewPageHost(_folder.Path, _ui.Post, new RecordingUrlOpener(), localOnly: true);
-        foreach (var (site, folder, core, command) in all)
+        foreach (var (looks, folder, core, command) in all)
         {
-            var script = $"function (command) {{ return {{ own: ({own.SignIn(site)!.Script})({{ do: 'look' }}), core: ({core})(command) }}; }}";
+            var script = $"function (command) {{ return {{ own: ({looks})({{ do: 'look' }}), core: ({core})(command) }}; }}";
             var files = Directory.GetFiles(Path.Combine(fixtures, folder), "*.html").Select(f => Path.GetFileNameWithoutExtension(f)!).Concat(More.Keys).ToList();
             foreach (var file in files)
             {

@@ -9,6 +9,7 @@ public sealed record FlyingNetworkFacts
 {
     /// <summary>The names others know it by, such as an airline's list of events.</summary>
     public ImmutableList<string> Names { get; init; } = [];
+    /// <summary>A link or a page is declared with <see cref="PluginManifest.Filing"/>; without it nothing can be filed there.</summary>
     public DoneBy Filing { get; init; } = DoneBy.None;
     /// <summary>The key under which a plan carries its filing link for this network.</summary>
     public string? FilingLinkKey { get; init; }
@@ -121,8 +122,10 @@ public interface IFlyingNetwork : IRole
     Task<Answer<ImmutableList<ServiceEvent>>> EventsAsync(CancellationToken ct) => Answer.NoneAsync<ImmutableList<ServiceEvent>>();
 }
 
-/// <summary><c>action.file</c>, by the flying network.</summary>
+/// <summary><c>action.file</c>, by a flying network whose <see cref="FlyingNetworkFacts.Filing"/> is <see cref="DoneBy.Page"/>.</summary>
 public interface IFilesPlans : IAct
 {
-    Task<Answer<ActState>> FileAsync(FilingHandOver plan, CancellationToken ct);
+    /// <summary>Presses the button that files, on a form that holds the plan. The core allowed this one press and calls it once.</summary>
+    /// <returns>Done when the page said that it was pressed. Whether it was filed, only the network's feed tells.</returns>
+    Task<Answer<ActState>> FileAsync(FilingHandOver plan, IFilingForm form, CancellationToken ct);
 }

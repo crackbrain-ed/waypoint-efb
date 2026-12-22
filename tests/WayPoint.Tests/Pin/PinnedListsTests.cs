@@ -83,7 +83,7 @@ public sealed class PinnedListsTests
         var plugins = Support.BuiltIns();
         var sessions = new SiteSessions(pages, new ManualClock(), new PluginPages(pages, () => plugins) { PilotsHost = () => airline.Host }.SignIn);
         // Every origin of every page, asked of each page, with an address made to look like it and a plain one.
-        var asked = SimBriefAddress.Origins.Concat(BookingAddress.Origins(airline)).Concat(FilingAddress.Origins).Select(o => o.AbsoluteUri)
+        var asked = SimBriefAddress.Origins.Concat(BookingAddress.Origins(airline)).Concat(new[] { "my", "auth" }.Select(h => new Uri($"https://{h}.vatsim.net"))).Select(o => o.AbsoluteUri)
             .Append("https://example.com/").Append("http://my.vatsim.net/").Append("https://my.vatsim.net.example.com/").ToList();
         PinnedFile.Check("sign-in-pages", new JsonArray(new[] { ("SimBrief", SessionSite.SimBrief), ("Vamsys", SessionSite.Vamsys), ("Vatsim", SessionSite.Vatsim) }.Select(s =>
         {

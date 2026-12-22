@@ -71,6 +71,9 @@ public sealed record PluginManifest(string Id, string Name, PluginKind Kind, str
     /// <summary>For <see cref="Capability.PageWindow"/>: where the pilot signs in; null when nobody does.</summary>
     public PluginSignIn? SignIn { get; init; }
 
+    /// <summary>For <see cref="Capability.File"/> of a flying network: where a plan is filed; null when nowhere.</summary>
+    public PluginFiling? Filing { get; init; }
+
     /// <summary>The paths of wayPoint's own server that are for this plugin.</summary>
     public ImmutableList<PluginRoute> Routes { get; init; } = [];
 

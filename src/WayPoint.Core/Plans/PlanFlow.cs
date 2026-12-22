@@ -150,7 +150,8 @@ public sealed partial class PlanFlow
         _loader = plugins?.Filler<ILoadingStatus>(tools);
         _charts = plugins?.Filler<ICharts>();
         _tracker = plugins?.Filler<IFlightTracker>(tools)?.Plugin;
-        _names = NetworkClient.FlightNetwork.Of(plugins, start.Scenario).Names;
+        var network = NetworkClient.FlightNetwork.Of(plugins, start.Scenario);
+        (_names, _filesOn) = (network.Names, network.Filing);
         _cancelled = cancelled ?? [];
         (FlightId, _start, _tools, _pick) = (flightId, start, tools, pick);
         _staticId = SimBriefAddress.StaticId(flightId);
@@ -419,7 +420,7 @@ public sealed partial class PlanFlow
         return new(events);
     }
 
-    /// <summary>The VATSIM ID changed: what the old one gave is forgotten, and asks it closed are open again when asked to.</summary>
+    /// <summary>The pilot's id on the network changed: what the old one gave is forgotten, and asks it closed are open again when asked to.</summary>
     public PlanEffects ForgetNetwork(bool reopen, DateTimeOffset now)
     {
         List<PlanEvent> events = [];
@@ -484,7 +485,7 @@ public sealed partial class PlanFlow
         if (!_asks.ContainsKey(AskId.SubmitFiling)) _asks[AskId.SubmitFiling] = new() { RaisedAt = now };
         if (IsOpen(AskId.SubmitFiling) && _filed is { } filed && filed.FiledAt > _picked!.MadeAt)
             Close(events, AskId.SubmitFiling, "seen",
-                $"Filed on VATSIM{(filed.Callsign is { } c ? $" as {c}" : "")}, {filed.FiledAt!.Value.UtcDateTime:HH:mm}Z", now);
+                $"Filed on {_names.Network}{(filed.Callsign is { } c ? $" as {c}" : "")}, {filed.FiledAt!.Value.UtcDateTime:HH:mm}Z", now);
         if (!IsOpen(AskId.SubmitFiling) && _connectDue is null && Loaded())
         {
             _connectDue = now;
@@ -770,7 +771,7 @@ public sealed partial class PlanFlow
             AskId.MakePlan when _airline => ($"Book {_start.From} to {_start.To} in vAMSYS",
                 $"Network {(_online ? "VATSIM" : "Offline")}, SimBrief on, set the departure time, then Create Booking."),
             AskId.MakePlan => ("Generate the plan", "SimBrief is open in your browser with this flight filled in. Press Generate there, then come back and press I've generated it."),
-            AskId.SubmitFiling => ("Submit the filing", _airline ? FileAtAirline : FileAtVatsim),
+            AskId.SubmitFiling => ("Submit the filing", FileYourself),
             AskId.RefreshPegasus => ("Refresh Pegasus, your booking is ready", "In Pegasus press refresh, so your booking shows."),
             AskId.StartPegasus => ("Start the flight in Pegasus", amber
                 ? "wayPoint needs you: start the flight in Pegasus now, or tap Done if it already tracks."

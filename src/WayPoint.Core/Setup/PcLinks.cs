@@ -1,5 +1,4 @@
 using WayPoint.Core.Booking;
-using WayPoint.Core.Network;
 using WayPoint.Core.Plans;
 using WayPoint.Core.Plugins;
 using WayPoint.Core.Plugins.Contracts;
@@ -17,6 +16,9 @@ public static class PcLinks
     /// <summary>An event's page, by the event's id.</summary>
     public const string VatsimEvent = "vatsim-event", AirlineEvent = "airline-event";
 
+    /// <summary>Where the pilot finds the id of the flying network. Its plugin declares the same host for its pages.</summary>
+    private const string NetworkHost = "my.vatsim.net";
+
     private const string Repo = "https://github.com/crackbrain-ed/waypoint-efb";
 
     /// <summary>The same addresses as today's page has as links.</summary>
@@ -29,7 +31,7 @@ public static class PcLinks
         ["about-vatspy"] = "https://github.com/vatsimnetwork/vatspy-data-project",
         ["about-tracon"] = "https://github.com/vatsimnetwork/simaware-tracon-project",
         ["about-cc"] = "https://creativecommons.org/licenses/by-sa/4.0/",
-        ["help-vatsim"] = "https://" + FilingAddress.Host,
+        ["help-vatsim"] = "https://" + NetworkHost,
         ["help-simbrief"] = SimBriefAddress.Account.AbsoluteUri,
         ["help-vamsys"] = "https://" + BookingAddress.SignInHost + "/select",
         ["help-vpilot"] = "https://vpilot.rosscarlson.dev",
@@ -39,7 +41,7 @@ public static class PcLinks
     };
 
     private static readonly string[] FixedHosts =
-        ["github.com", "crackbrain-ed.github.io", "creativecommons.org", FilingAddress.Host, SimBriefAddress.Account.Host,
+        ["github.com", "crackbrain-ed.github.io", "creativecommons.org", NetworkHost, SimBriefAddress.Account.Host,
             BookingAddress.SignInHost, "vpilot.rosscarlson.dev"];
 
     /// <summary>The fixed pages, and one for each plugin with a key of the pilot's: where the key is found, which is the first host it declares for its links.</summary>
@@ -63,7 +65,7 @@ public static class PcLinks
         {
             Ofp => ["www.simbrief.com"],
             Charts => ["charts.navigraph.com"],
-            VatsimEvent => [FilingAddress.Host],
+            VatsimEvent => [NetworkHost],
             _ => Fixed.ContainsKey(name) ? FixedHosts : [.. Keyed(plugins).Where(k => k.Name == name).Select(k => k.Host)],
         };
         return hosts.Contains(uri.IdnHost, StringComparer.OrdinalIgnoreCase) ? uri : null;

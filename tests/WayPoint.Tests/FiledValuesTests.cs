@@ -8,7 +8,7 @@ public sealed class FiledValuesTests
     private const string Fpl = "(FPL-XAMPLE1-IS\n-XTWN/M-SDE2FGIRWY/S\n-XEXA1003\n-N0420F250 DCT\n-XEXB0035 XEXC\n-RMK/INVENTED)";
 
     private static FilingText Text(string extra = "") =>
-        FilingText.Parse(new("https://my.vatsim.net/pilots/flightplan?raw=" + Uri.EscapeDataString(Fpl) + extra))!;
+        VatsimForm.Text(new("https://my.vatsim.net/pilots/flightplan?raw=" + Uri.EscapeDataString(Fpl) + extra))!;
 
     [Theory]
     [InlineData("PBN/A1B1 SEL/ABCD RMK/TCAS", "ABCD")]

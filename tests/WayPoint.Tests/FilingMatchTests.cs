@@ -1,3 +1,4 @@
+using System.Collections.Immutable;
 using WayPoint.Core.Aircraft;
 using WayPoint.Core.Booking.Lists;
 using WayPoint.Core.Network;
@@ -5,6 +6,8 @@ using WayPoint.Core.Plans;
 using WayPoint.Core.Recording;
 using WayPoint.Core.Setup;
 using static WayPoint.Tests.Support;
+using WayPoint.Tests.Plugins;
+using WayPoint.Core.Plugins.Contracts;
 
 namespace WayPoint.Tests;
 
@@ -23,7 +26,7 @@ public sealed class FilingMatchTests
 
     private static PlanFlow Read(PlanSummary plan)
     {
-        var flow = new PlanFlow(Id, Online, Flow, Pick, null, null);
+        var flow = new PlanFlow(Id, Online, Flow, Pick, null, null, plugins: BuiltIns());
         flow.Read(new SimBriefRead.Got(plan, "{}"), At(40));
         flow.Skip(AskId.LoadAtOrigin, At(41));
         return flow;
@@ -38,7 +41,7 @@ public sealed class FilingMatchTests
         Assert.Null(flow.BookingDifference);
         Assert.True(flow.FilingChecksPass);
         // The VATSIM form is filled from the plan's own link: nothing comes from the pilot.
-        var text = FilingText.Parse(FilingAddress.Parse(plan.FilingLink)!)!;
+        var text = VatsimForm.Text(VatsimForm.Address(plan.FilingLink)!)!;
         var filed = FiledValues.From(text, plan).Fields;
         Assert.Equal(("XAMPLE1", "XTWN", "XEXA", "XEXB", "XEXC"), (filed["callsign"], filed["type"], filed["departure"], filed["destination"], filed["alternate"]));
         Assert.Equal(("N0420", "F250", "1003", "0035", "120"), (filed["speed"], filed["level"], filed["offBlock"], filed["eet"], filed["pob"]));
@@ -144,14 +147,14 @@ public sealed class FilingMatchTests
         }
 
         // 4. The invented myVATSIM form opened with the plan's link, and the check before the press.
-        var address = FilingAddress.Parse(plan.FilingLink)!;
-        var text = FilingText.Parse(address)!;
+        var address = VatsimForm.Address(plan.FilingLink)!;
+        var text = VatsimForm.Text(address)!;
         await using var vatsim = new WayPoint.App.FakeFilingPage(Path.Combine(AppContext.BaseDirectory, "fixtures", "vatsim-page"), filingMode, () => T0);
         using var page = new HttpClient { BaseAddress = vatsim.Start() };
         var form = FormOf(await page.GetStringAsync("/pilots/flightplan" + address.Query));
         Assert.Equal(("XAMPLE1", presses ? "420" : "100", "0035"), (form["callsign"], form["speed"], form["eet"]));
         var steps = new FilingSteps(address, text, filed: FiledValues.From(text, plan));
-        FilingLook Look() => new(true, false, false, 1, 0, 1, 1, form);
+        FilingLook Look() => new(true, false, false, 1, 0, 1, 1, form.ToImmutableDictionary());
         steps.Look(Look(), address, 1, T0);
         var next = steps.Look(Look(), address, 1, T0.AddSeconds(11));
         if (presses)

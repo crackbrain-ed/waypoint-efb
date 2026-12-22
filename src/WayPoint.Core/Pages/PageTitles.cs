@@ -6,5 +6,4 @@ public static class PageTitles
     public const string SignInVamsys = "Sign in to vAMSYS · wayPoint";
     public const string ChooseAirline = "Choose your airline · wayPoint";
     public const string Jumpseat = "Jumpseat in vAMSYS · wayPoint";
-    public const string SignInVatsim = "Sign in to VATSIM · wayPoint";
 }

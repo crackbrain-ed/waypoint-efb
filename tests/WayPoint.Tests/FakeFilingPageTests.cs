@@ -1,8 +1,11 @@
+using System.Text.Json.Nodes;
 using WayPoint.App;
 using WayPoint.Core.Network;
 using WayPoint.Core.Pages;
-using WayPoint.Core.Plans;
+using WayPoint.Core.Plugins;
+using WayPoint.Core.Plugins.Contracts;
 using WayPoint.Core.Setup;
+using WayPoint.Tests.Plugins;
 
 namespace WayPoint.Tests;
 
@@ -15,13 +18,14 @@ public sealed class FakeFilingPageTests
     private static readonly Uri Link = new("https://my.vatsim.net/pilots/flightplan?raw=" + Uri.EscapeDataString(
         "(FPL-XAMPLE1-IS\n-XTWN/M-S/S\n-XEXA1003\n-N0420F250 XAAAB DCT XAAAC\n-XEXB0035 XEXC\n-0)"));
 
-    private static FilingText Text => FilingText.Parse(Link)!;
+    private static FilingText Text => VatsimForm.Text(Link)!;
 
     private sealed class Told : IFilingJobTold
     {
         public readonly System.Collections.Concurrent.ConcurrentQueue<FilingStep> Steps = new();
         public void Step(FilingStep step) => Steps.Enqueue(step);
         public Task<bool> MayPressAsync() => Task.FromResult(true);
+        public bool SwitchedOn => true;
         public void NoWindow() => Steps.Enqueue(new(FilingAt.NoRuntime));
     }
 
@@ -31,14 +35,13 @@ public sealed class FakeFilingPageTests
         private readonly TempFolder _folder = new(browser: true);
         public FakeFilingPage Page { get; }
         public WebViewPageHost Host { get; }
-        public PlanSite Site { get; }
+        /// <summary>The plugin's own window, its site stood in for by the invented page.</summary>
+        public FilingPlace? Site(Uri address) => new PluginPages(null, () => VatsimForm.Plugins, _ => Page.Start()).Filing(VatsimForm.On, address);
 
         public Real(string mode)
         {
             Page = new FakeFilingPage(Pages, mode, () => DateTimeOffset.UtcNow);
             Host = new WebViewPageHost(_folder.Path, _ui.Post, new RecordingUrlOpener(_ => { }), localOnly: true, _ => { }) { MayShow = () => true };
-            var origin = Page.Start();
-            Site = new(new PageRules([origin]), address => new Uri(origin, address.PathAndQuery));
         }
 
         public async ValueTask DisposeAsync()
@@ -58,8 +61,8 @@ public sealed class FakeFilingPageTests
     {
         var told = new Told();
         var clock = new ManualClock();
-        var window = new FilingWindow(real.Host, clock, () => real.Site);
-        window.File(new("f", "p", Link, Text, false, told));
+        var window = new FilingWindow(real.Host, clock, job => real.Site(job.Address));
+        window.File(new("f", "p", Link, Text, false, told) { On = VatsimForm.On });
         // Until the page has begun to load, the clock stays where it is: the load limit is not for a slow start.
         await real.Page.Served.WaitAsync(TimeSpan.FromSeconds(30));
         var until = DateTime.UtcNow.AddSeconds(60);
@@ -106,7 +109,7 @@ public sealed class FakeFilingPageTests
     public async Task A_value_changed_between_look_and_press_gives_no_click()
     {
         await using var real = new Real("ok");
-        var window = real.Host.Open(new("myVATSIM · wayPoint", real.Site.At(Link), real.Site.Rules, FilingPageScript.Source), _ => { });
+        var window = real.Host.Open(new("myVATSIM · wayPoint", real.Site(Link)!.Start, real.Site(Link)!.Rules, real.Site(Link)!.Script), _ => { });
         FilingLook? look = null;
         PageAnswer? answer = null;
         var until = DateTime.UtcNow.AddSeconds(30);
@@ -126,6 +129,57 @@ public sealed class FakeFilingPageTests
         Assert.Equal("file", await real.Page.NextPress.WaitAsync(TimeSpan.FromSeconds(20)));
         Assert.Equal(["file"], real.Page.Presses);
         window.Close();
+    }
+
+    /// <summary>
+    /// K19, risk 2: on every invented form the plugin's script says and clicks what the core's own did, for a look, a press with
+    /// the values it found, one with another value and one for another document. No click leaves the page: it is counted and undone.
+    /// </summary>
+    [RuntimeFact]
+    public async Task The_plugins_script_does_on_every_form_what_the_cores_did()
+    {
+        var clicked = new List<string>();
+        foreach (var mode in new[] { "ok", "differs-route", "differs-level", "differs-offblock", "differs-speed", "missing", "no-button", "disabled", "twice", "changed", "error", "signed-out" })
+        {
+            await using var real = new Real(mode);
+            var place = real.Site(Link)!;
+            var both = $$"""
+                function (command) {
+                  let clicks = [];
+                  const count = e => { clicks.push(e.target.value || e.target.tagName); e.preventDefault(); e.stopImmediatePropagation(); };
+                  const ask = script => { clicks = []; const said = script(command); return { said: said, clicks: clicks }; };
+                  document.addEventListener('click', count, true);
+                  try { return { own: ask({{place.Script}}), core: ask({{FilingPageScript.Source}}) }; }
+                  finally { document.removeEventListener('click', count, true); }
+                }
+                """;
+            var window = real.Host.Open(new("Test", place.Start, place.Rules, both), _ => { });
+            async Task<JsonNode> Ask(string command)
+            {
+                var until = DateTime.UtcNow.AddSeconds(30);
+                while (true)
+                {
+                    if (await window.AskAsync(command, acts: false) is { Json: { } json } && JsonNode.Parse(json) is { } said && said["own"]!["said"]!["ready"]?.GetValue<bool>() != false)
+                    {
+                        Assert.True(JsonNode.DeepEquals(said["own"], said["core"]), $"{mode}: {json}");
+                        return said["own"]!;
+                    }
+                    Assert.True(DateTime.UtcNow < until, $"{mode} answers");
+                    await Task.Delay(50);
+                }
+            }
+            var look = (await Ask(FilingPageScript.Look()))["said"]!;
+            var origin = (double)look["origin"]!;
+            var values = look["fields"]!.AsObject().Where(f => f.Value is not null).ToDictionary(f => f.Key, f => (string)f.Value!);
+            if ((await Ask(FilingPageScript.Press(values, origin)))["clicks"]!.AsArray() is { Count: > 0 } clicks) clicked.Add($"{mode}: {string.Join(',', clicks.Select(c => (string?)c))}");
+            Assert.Empty((await Ask(FilingPageScript.Press(values, origin + 1)))["clicks"]!.AsArray());
+            Assert.Empty((await Ask(FilingPageScript.Press(new Dictionary<string, string>(values) { ["route"] = "XAAAZ" }, origin)))["clicks"]!.AsArray());
+            window.Close();
+        }
+        // The core's checks before the press are not the script's: it presses a form that holds what it is told to.
+        Assert.Contains("ok: file", clicked);
+        Assert.All(clicked, c => Assert.EndsWith(": file", c));
+        Assert.DoesNotContain(clicked, c => c.StartsWith("no-button") || c.StartsWith("twice") || c.StartsWith("disabled") || c.StartsWith("signed-out") || c.StartsWith("error"));
     }
 
     /// <summary>The tests without the real browser: they run beside all others.</summary>

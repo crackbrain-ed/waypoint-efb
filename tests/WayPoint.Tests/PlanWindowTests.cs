@@ -87,7 +87,7 @@ internal sealed class ScriptedWindow : IPageWindow
             lock (_gate)
             {
                 (Address, _document) = (address, _document + 1);
-                var text = WayPoint.Core.Network.FilingText.Parse(new Uri("https://my.vatsim.net/pilots/flightplan" + address.Query));
+                var text = VatsimForm.Text(new Uri("https://my.vatsim.net/pilots/flightplan" + address.Query));
                 Fields = new()
                 {
                     ["callsign"] = text?.Callsign ?? "", ["type"] = text?.Type ?? "", ["departure"] = text?.Departure ?? "",

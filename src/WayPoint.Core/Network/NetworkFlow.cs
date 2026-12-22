@@ -401,7 +401,7 @@ public sealed class NetworkFlow(string flightId, FlownNetwork on)
         var filed = FiledFor(plan);
         var verdict = plan is null || filed is null ? null : FilingComparison.Judge(plan, filed);
         var filing = new FilingView(
-            filingAsk == "skipped" ? "skipped" : filed is null ? "none" : "seen", FilingAddress.Parse(plan?.FilingLink) is not null,
+            filingAsk == "skipped" ? "skipped" : filed is null ? "none" : "seen", false,
             CheckPending, filed?.FiledAt, filed is null ? null : _seenAt, filed?.Callsign, verdict?.Differences ?? [],
             verdict is not null && verdict.CantTell.Count == 0 && verdict.Differences.All(d => d.Field == "level"));
         var destination = plan?.Destination.Icao ?? start.To;

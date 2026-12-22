@@ -86,6 +86,8 @@ public sealed partial class SessionWorker
             if (!Stopped) s.FilingStepped(id, step);
         });
 
+        public bool SwitchedOn => worker._plans?.Setup.Settings.FileForMe == true;
+
         public async Task<bool> MayPressAsync()
         {
             try

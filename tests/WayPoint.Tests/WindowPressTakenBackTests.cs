@@ -60,6 +60,7 @@ public sealed class WindowPressTakenBackTests
     {
         public void Step(FilingStep step) => inner.Step(step);
         public Task<bool> MayPressAsync() => yes.Hold(inner.MayPressAsync());
+        public bool SwitchedOn => inner.SwitchedOn;
         public void NoWindow() => inner.NoWindow();
     }
 

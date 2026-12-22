@@ -21,6 +21,9 @@ public sealed class RecordingUrlOpener(Action<string>? log = null) : IUrlOpener
 
     public Func<AirlineSite?> Airline { get; set; } = () => null;
 
+    /// <summary>The plugins, whose networks declare their filing pages.</summary>
+    public Func<Plugins.PluginRegistry?> Plugins { get; init; } = () => null;
+
     /// <summary>True after an airline address, false after a SimBrief planning page.</summary>
     public bool LastWasAirline { get; private set; }
 
@@ -58,7 +61,7 @@ public sealed class RecordingUrlOpener(Action<string>? log = null) : IUrlOpener
         if (Regex.Match(address.Query, @"[?&]static_id=([^&]+)") is { Success: true } m) LastStaticId = Uri.UnescapeDataString(m.Groups[1].Value);
         // The filing address carries the flight in its query: only the page is named.
         var shown = LastWasAirline ? address.AbsoluteUri
-            : Network.FilingAddress.Parse(address.AbsoluteUri) is not null ? address.GetLeftPart(UriPartial.Path)
+            : Network.FilingLink.Is(Plugins(), address) ? address.GetLeftPart(UriPartial.Path)
             : Regex.Replace(address.ToString(), @"(username|userid|static_id|pilot)=[^&]*", "$1=…");
         log?.Invoke($"Would open {shown}");
     }

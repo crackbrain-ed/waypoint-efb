@@ -26,11 +26,13 @@ internal sealed class PinnedHands(string script, long? freeBytes = null)
     /// <summary>It takes a command and says nothing by itself: the run answers for it, on the flight's clock.</summary>
     public ScriptedVPilot VPilot { get; } = new() { Silent = true };
 
-    public void TakeOver(ManualClock clock, FixtureFlight flight, OutsideCalls calls, SiteSessions sessions, Action<string> log)
+    public void TakeOver(ManualClock clock, FixtureFlight flight, OutsideCalls calls, SiteSessions sessions, Action<string> log, Core.Plugins.PluginRegistry plugins)
     {
         Pegasus = new(Path.Combine(AppContext.BaseDirectory, "fixtures", "pegasus", script + ".jsonl"), () => clock.GetUtcNow() - flight.StartUtc,
             PegasusNames.Shipped, clock);
-        _filing = new(new OutsidePages(Pages, calls, clock), new ByHand(clock), () => FilingAddress.Site, log, s => sessions.Seen(SessionSite.Vatsim, s));
+        var windows = new OutsidePages(Pages, calls, clock);
+        var pages = new Core.Plugins.PluginPages(windows, () => plugins);
+        _filing = new(windows, new ByHand(clock), job => pages.Filing(job.On, job.Address), log, s => sessions.Seen(SessionSite.Vatsim, s));
     }
 
     public Task LookAsync() => _filing.LookAsync();

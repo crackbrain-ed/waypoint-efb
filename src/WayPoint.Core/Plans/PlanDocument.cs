@@ -37,7 +37,7 @@ public sealed record PlanSummary(
     /// <summary>The airline's ICAO code and the flight number, as the plan states them.</summary>
     public string? Airline { get; init; }
     public string? FlightNumber { get; init; }
-    /// <summary>SimBrief's prefilled VATSIM filing address: untrusted, see <see cref="Network.FilingAddress"/>.</summary>
+    /// <summary>SimBrief's prefilled address for filing it: untrusted, see <see cref="Network.FilingLink"/>.</summary>
     public string? FilingLink { get; init; }
     /// <summary>The plan as SimBrief's own PDF; null unless it is one of SimBrief's addresses, see <see cref="OfpLink"/>.</summary>
     public string? Ofp { get; init; }
@@ -110,7 +110,7 @@ public static partial class PlanDocument
                 Route = Text(Get(root, "general"), "route"),
                 Airline = Text(Get(root, "general"), "icao_airline"),
                 FlightNumber = Text(Get(root, "general"), "flight_number"),
-                FilingLink = Text(Get(Get(root, "prefile"), "vatsim"), "link"),
+                FilingLink = Text(Get(Get(root, "prefile"), Setup.Tools.FiledOn), "link"),
                 Ofp = OfpLink.Of(Text(Get(Get(root, "files"), "pdf"), "link")),
             });
         }
