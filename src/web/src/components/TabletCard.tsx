@@ -14,7 +14,7 @@ const waits = (view: TabletView, does: string) => (view.unsure
 
 function words(view: TabletView): string {
   switch (view.state) {
-    case 'off': return 'Show wayPoint in the tablet inside MSFS 2024. wayPoint adds one small app to your Community folder.';
+    case 'off': return 'Show wayPoint in the tablet inside MSFS 2024. wayPoint adds one small app to your Community folder. An icon in the sim\'s toolbar comes with it.';
     case 'adds': case 'updates': case 'removes': return waits(view, view.state);
     case 'added': return 'Added. MSFS shows it after its next start.';
     case 'notFound': return "wayPoint can't find your Community folder.";

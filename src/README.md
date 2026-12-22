@@ -135,7 +135,7 @@ The lock check looks on every place for what belongs to the PC, and finds none o
 cmd.exe /c "npm run test:tablet-lock"
 ```
 
-The small app that shows this page in the tablet is in `tablet/`. `tablet/build.mjs` makes its package, with exactly the files `tablet/package-files.json` names, and the build puts it beside the program in `tablet-package`. It never goes into the sim by itself. The tablet's own library is in `tablet/vendor`, unchanged, with checksums; the app takes only the parts it needs. `npm test` runs the built script on a stand-in for the tablet. The package alone:
+The small app that shows this page in the tablet is in `tablet/app`, the panel that shows it from the sim's toolbar in `tablet/panel`, and what both share in `tablet/shared`. `tablet/build.mjs` makes a package of each, with exactly the files `tablet/package-files.json` names, and the build puts them beside the program in `tablet-package`. They go into the sim only by the card **In the sim's tablet**, below. `tablet/panel/waypoint-toolbar.spb` was made once with the sim's SDK; the build stops when it is another file, and `tablet/panel/README.md` says how to make it again. The tablet's own library is in `tablet/vendor`, unchanged, with checksums; the app takes only the parts it needs. `npm test` runs both built scripts on stand-ins for the tablet and the panel. The packages alone:
 
 ```
 node tablet/build.mjs <folder> 1.0.0.1
@@ -260,7 +260,7 @@ The rail holds **Fly**, **Flows**, **Logbook** and **Settings**, all open with a
   **Charts** opens the plan's route in Navigraph Charts, in the browser of the PC or the phone: origin, route and destination, or the two airports when the plan has no route text. It is on the ticket beside **Stop** and, after Dispatch, in the flight's header, until the flight is done. It needs your own Navigraph account, and each press makes a new flight in your Navigraph list, so wayPoint never opens it itself and can't tell whether the route loaded. **Settings**, **Appearance** hides it (`chartsButton`).
 - **Flows.** One flight's steps in the order they happen, each saying whether wayPoint does it, with its switch, its **Account** sheet (SimBrief, vAMSYS, VATSIM) or **Swap** (weather programs, when a second one is found). **Change** on the line of an app or a program opens its own controls there: **Start it**, **When**, **Close after the flight**, and for one you added **Start options** and **Take off every flow**. **Add an app** only adds one. **Start my apps and MSFS** and **Close my apps when MSFS closes** stand at the foot.
 - **Logbook.** The Logbook and Insights, above.
-- **Settings.** Three tabs: **Look** (wallpaper), **Window** (keep on top, keep the PC awake), **Phone and tablet**.
+- **Settings.** Three tabs: **Look** (wallpaper), **Window** (keep on top, keep the PC awake), **Phone and tablet**, with the card that puts wayPoint into MSFS's own tablet.
 
 Start my tools and MSFS, Close my tools when MSFS closes, wayPoint handles Pegasus and Submit the report for me are on from the start. A settings file written by an older wayPoint gets them switched on once; what you switch off after that stays off. **Book for me** of an older settings file is read as off, and there is no switch for it.
 
@@ -760,6 +760,8 @@ One switch, **Open wayPoint on my phone or tablet** (Settings › Phone and tabl
 - **A refused turn-on** (no PIN, an address the PC no longer has, a port in use) changes nothing and says why, with the fix where there is one.
 - **iPhone and iPad.** An app added to the Home Screen keeps its own cookies: the PIN is entered once more there. Copy is hidden where the browser doesn't give a page the clipboard (plain http on a phone); the address stays selectable. HTTPS is not offered.
 - **A phone with the page open counts as a seen screen**, so vPilot's and Pegasus' countdowns run and can be stopped from it; it is never the PC's window.
+
+**In the sim's tablet**, a card on the same page of Settings and on the PC's window only, adds wayPoint to the tablet and the toolbar of MSFS 2024. **Add to the tablet** puts the folders `waypoint-efb-tablet` and `waypoint-toolbar` into the sim's Community folder; **Remove** takes both out. Nothing is written there before the first press. The press is kept in the settings (`simTablet`): while MSFS runs, or can't be told to be closed, it waits, and a newer package goes in the same way without a question (`TabletService.cs`, `TabletPackage.cs`). When the sim's own settings name no Community folder, **Choose the folder** asks for it in Windows' window; the choice is kept (`communityFolder`), and no path is ever taken from a request. After a failure wayPoint waits for **Try again** or its next start. On the fake flight the card works and nothing is written. The program can't take the folders out when it is uninstalled: use **Remove** first.
 
 The QR code is drawn by the page with the MIT-licensed `qrcode-generator`. The home-screen icons are made by `node src/web/scripts/icons.mjs`.
 

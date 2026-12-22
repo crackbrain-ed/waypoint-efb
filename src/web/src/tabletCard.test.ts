@@ -35,7 +35,7 @@ const UNINSTALL = 'Remove it here before you uninstall wayPoint.';
 
 test('each state has its words and its ways on', async () => {
   const cases: [TabletView, string, string[]][] = [
-    [view('off'), 'Show wayPoint in the tablet inside MSFS 2024. wayPoint adds one small app to your Community folder.', ['Add to the tablet']],
+    [view('off'), 'Show wayPoint in the tablet inside MSFS 2024. wayPoint adds one small app to your Community folder. An icon in the sim\'s toolbar comes with it.', ['Add to the tablet']],
     [view('adds', { wanted: true }), 'MSFS is running. wayPoint adds the app when MSFS is closed.', ['Cancel']],
     [view('adds', { wanted: true, unsure: true }), "wayPoint can't tell whether MSFS is running. It adds the app when MSFS is closed.", ['Cancel']],
     [view('updates', { wanted: true }), 'MSFS is running. wayPoint updates the app when MSFS is closed.', ['Remove']],
