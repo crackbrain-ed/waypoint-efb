@@ -273,7 +273,7 @@ button.ol-chip:hover { background: var(--color-surface-raised); }
 }
 
 /* ---------- motion: calm and few. A gate folds, the next leg opens, the dot glides; each instrument has one small move.
-   Nothing loops fast, nothing blinks, no figure is animated. With reduced motion everything swaps at once. ---------- */
+   Nothing loops fast, nothing blinks, and the only figure that moves is a digit of the loading that changed (1.0.12). With reduced motion everything swaps at once. ---------- */
 .ol-open__line::before, .ol-pip { transition: none; }
 @media (prefers-reduced-motion: no-preference) {
   @keyframes ol-open-in { from { opacity: 0; transform: translateX(var(--space-6)); } }
@@ -482,17 +482,33 @@ button.ol-chip:hover { background: var(--color-surface-raised); }
 /* where the window is too low for both, the page gets room at its foot and the last box scrolls clear of the card */
 @media (max-height: 899px) and (min-width: 1256px) { .ol-page[data-ask] { padding-bottom: calc(var(--space-12) * 4.5); } }
 
-/* ---------- the services at the stand: one line each, its own state in a word and a bar ---------- */
+/* ---------- the services at the stand: one line each, how much of how much or its state in a word, over its bar ---------- */
 .ol-g-tocome { stroke: var(--color-text-faint); stroke-width: var(--border-width-strong); stroke-dasharray: 1 6; stroke-linecap: round; }
 .ol-g-done { fill: var(--color-status-ok-fg); }
 .ol-g-check { color: var(--color-status-ok-fg); fill: none; stroke: currentColor; stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
 .ol-sv[data-state="running"] .ol-g-icon, .ol-sv[data-state="called"] .ol-g-icon { color: var(--color-accent-text); }
 @media (prefers-reduced-motion: no-preference) {
-  .ol-a-run { animation: ol-run calc(var(--motion-breathe) / 2) var(--ease-in-out) infinite alternate; }
-  @keyframes ol-run { from { transform: translateX(8px); } to { transform: translateX(44px); } }
+  .ol-a-run { animation: ol-run var(--motion-breathe) var(--ease-in-out) infinite alternate; }
+  @keyframes ol-run { to { transform: translateX(184px); } }
 }
-@media (prefers-reduced-motion: reduce) { .ol-a-run { width: 76px; opacity: 0.5; } }
-:root[data-motion="reduced"] .ol-a-run { width: 76px; opacity: 0.5; }
+@media (prefers-reduced-motion: reduce) { .ol-a-run { width: 248px; opacity: 0.5; } }
+:root[data-motion="reduced"] .ol-a-run { width: 248px; opacity: 0.5; }
+/* an old reading stands still */
+.ol-instr[data-faint] .ol-a-run { width: 248px; opacity: 0.5; animation: none; }
+/* how much of how much: `.ol-count` > `b.ol-flip` + the plan's part with its tag */
+.ol-count { display: flex; align-items: baseline; justify-content: flex-end; gap: var(--space-1); color: var(--color-text-muted); font-size: var(--type-caption-size); line-height: var(--type-caption-leading); white-space: nowrap; }
+.ol-flip { display: inline-flex; color: var(--color-text); font-family: var(--font-mono); font-weight: var(--weight-semibold); }
+.ol-flip__place { position: relative; display: inline-block; }
+.ol-flip__now { display: inline-block; }
+/* the digit before is there only while it folds away */
+.ol-flip__was { display: none; }
+/* a digit that changed flips once: the old one folds shut, the new one opens. The rest of the number stands. */
+@media (prefers-reduced-motion: no-preference) {
+  :root:not([data-motion="reduced"]) .ol-flip__was { position: absolute; inset: 0; display: inline-block; animation: ol-flip-was var(--motion-flip) var(--ease-in-out) both; }
+  :root:not([data-motion="reduced"]) .ol-flip__now { animation: ol-flip-now var(--motion-flip) var(--ease-in-out) both; }
+  @keyframes ol-flip-was { 50%, to { transform: scaleY(0); } }
+  @keyframes ol-flip-now { from, 50% { transform: scaleY(0); } }
+}
 
 /* ---------- indicated airspeed, as a tape ---------- */
 .ol-g-ias { fill: var(--color-bg-sunken); fill-opacity: 0.55; stroke: var(--color-border-strong); stroke-width: var(--border-width); }
