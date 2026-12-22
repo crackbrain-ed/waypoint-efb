@@ -141,7 +141,7 @@ public sealed partial class OwnProfiles(string dataFolder, PluginRegistry builtI
 
     private static bool IsLink(FileSystemInfo at) => at.Attributes.HasFlag(FileAttributes.ReparsePoint);
 
-    /// <summary>A name by its letters and digits, however they are written: "Example  A320" reads as "Example A320" does.</summary>
+    /// <summary>A name by its letters and digits, however they are written: "Example  Twin" reads as "Example Twin" does.</summary>
     private static string Plain(string name) => string.Concat(name.Normalize(NormalizationForm.FormKC).Where(char.IsLetterOrDigit)).ToUpperInvariant();
 
     /// <summary>A plain name: no two dots, and none of the names Windows keeps for its devices.</summary>
