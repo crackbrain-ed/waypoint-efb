@@ -16,6 +16,7 @@ import { FlightScreen, type Answer } from './components/FlightScreen.tsx';
 import { StartScreen } from './components/StartScreen.tsx';
 import { Toast } from './components/Toast.tsx';
 import { Wallpaper, WallpaperContext } from './components/Wallpaper.tsx';
+import { titleAt } from './finger.ts';
 import { withoutReads } from './lost.ts';
 import { pageFor } from './page.ts';
 import type { ReportKind } from './report.ts';
@@ -145,6 +146,18 @@ export function AppView({ snapshot: last, lost, answer, start, lists, checkSessi
     alerted.current ??= new Set();
     for (const a of fresh) alerted.current.add(a.key);
   }, [snapshot, lock.locked]);
+
+  // In the tablet nothing rests on a thing to read its title: a press tells it.
+  if (__TABLET__) {
+    useEffect(() => {
+      const press = (e: Event) => {
+        const words = titleAt(e.target as Element);
+        if (words) showToast({ title: words, body: '' });
+      };
+      document.addEventListener('click', press);
+      return () => document.removeEventListener('click', press);
+    }, []);
+  }
 
   // Show tips, Reduce movement and panel solidity apply to the whole document; panels are solid without a picture.
   const look = lookOf(snapshot);

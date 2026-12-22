@@ -4,6 +4,7 @@ import {
   CoreError, credentials, getLock, getPhone, postPhone, postSignOutDevices, postInput, postLockAfter, postLockNow, postPin, postRemovePin, postUnlock, getPin,
   type LockState, type PinSettings,
 } from './answer.ts';
+import { rests } from './putAway.ts';
 import type { Snapshot } from './state.ts';
 
 const delays = [1000, 2000, 5000];
@@ -55,6 +56,9 @@ export function createSession(deps: Deps = browserDeps(), host = () => location.
   let setting = 0;
   let held = false;
   let dropped = false;
+  // The tablet's version: how often it was put away, and what ends the watch for that.
+  let naps = 0;
+  let unrest: () => void;
 
   const stopSocket = () => {
     connection++;
@@ -68,6 +72,12 @@ export function createSession(deps: Deps = browserDeps(), host = () => location.
     if (poll !== undefined) deps.clearTimeout(poll);
     poll = undefined;
   };
+
+  /** Where the core stands, for the tablet. Asked before it was put away, it is never answered: the page has asked anew. */
+  const standing = () => new Promise<LockState>((ok, no) => {
+    const nap = naps;
+    getLock().then((status) => { if (nap === naps) ok(status); }, (e: unknown) => { if (nap === naps) no(e); });
+  });
 
   /** Raises the generation and drops everything of the flight; the token is kept only when told to. */
   const cover = (keepToken: boolean) => {
@@ -116,6 +126,7 @@ export function createSession(deps: Deps = browserDeps(), host = () => location.
   };
 
   const openSocket = (keepSnapshot = false) => {
+    if (__TABLET__ && stopped) return;
     stopSocket();
     const mine = connection;
     const generation = credentials.generation;
@@ -146,14 +157,15 @@ export function createSession(deps: Deps = browserDeps(), host = () => location.
     };
   };
 
-  // Asks the core where it stands before reconnecting.
-  const closed = async () => {
+  // Asks the core where it stands before reconnecting. `woken`: the tablet is back, and nothing was lost.
+  const closed = async (woken?: boolean) => {
     if (setting > 0) { dropped = true; return; }
     const generation = credentials.generation;
     try {
-      const status = await getLock();
+      const status = await (__TABLET__ ? standing() : getLock());
       if (stopped || generation !== credentials.generation) return;
       if (status.locked) { set({ lock: status }); signalLock(); return; }
+      if (__TABLET__ && woken) { set({ lock: status }); openSocket(true); return; }
       set({ lost: true, lock: status });
     } catch {
       if (stopped || generation !== credentials.generation) return;
@@ -167,7 +179,7 @@ export function createSession(deps: Deps = browserDeps(), host = () => location.
 
   const begin = async () => {
     try {
-      const status = await getLock();
+      const status = await (__TABLET__ ? standing() : getLock());
       if (stopped) return;
       set({ lock: status });
       if (status.locked) startPolling();
@@ -270,9 +282,16 @@ export function createSession(deps: Deps = browserDeps(), host = () => location.
       credentials.token = null;
       credentials.generation++;
       credentials.onLocked = signalLock;
+      if (__TABLET__) {
+        unrest = rests({
+          sleep: () => { naps++; stopped = true; clearTimeout(); stopPolling(); stopSocket(); },
+          wake: () => { stopped = false; attempts = 0; void closed(true); },
+        });
+      }
       void begin();
     },
     stop() {
+      if (__TABLET__) unrest();
       stopped = true;
       clearTimeout();
       stopPolling();
