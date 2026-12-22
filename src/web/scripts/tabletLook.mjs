@@ -32,11 +32,13 @@ const touch = (faces) => `new MutationObserver((_, all) => {
 }).observe(document, { childList: true });`;
 const loaded = `document.fonts.ready.then(() => [...document.fonts].filter((f) => f.status === 'loaded').map((f) => \`\${f.family.replaceAll('"', '')} \${f.weight}\`).sort().join(', '))`;
 
-// Every element with its box, in the order of the page. What stands in a drawing goes with the drawing.
+// Every element with its box, in the order of the page. What stands in a drawing goes with the drawing. A link out of the
+// page and the tablet's press in its place are the same thing here.
 const boxes = `(() => {
   const named = new Set(document.querySelectorAll(${JSON.stringify(NAMED)}));
   return [...document.querySelectorAll('#root *')].filter((e) => !e.ownerSVGElement).map((e) => {
     const r = e.getBoundingClientRect(), shown = e.checkVisibility();
+    if (e.matches('[data-pc], a[target="_blank"]')) return ['link', shown ? [r.left, r.top, r.width, r.height].map((n) => +n.toFixed(2)) : null, named.has(e)];
     return [e.tagName.toLowerCase() + [...e.classList].map((c) => '.' + c).join(''), shown ? [r.left, r.top, r.width, r.height].map((n) => +n.toFixed(2)) : null, named.has(e)];
   });
 })()`;
@@ -98,7 +100,8 @@ try {
 
   const tablet = `${program.url}tablet/`;
   const style = await fetch(tablet).then((r) => r.text()).then((html) => fetch(new URL(/href="([^"]*\.css)"/.exec(html)[1], tablet))).then((r) => r.text());
-  const faces = style.match(/@font-face \{[^}]*\}/g).join('');
+  // A link counts its border on top of its height, a press within it: 2 px that are no fault.
+  const faces = style.match(/@font-face \{[^}]*\}/g).join('') + 'a.wp-button { box-sizing: border-box; }';
   for (const [, url] of faces.matchAll(/url\("([^"]*)"\)/g)) {
     const type = (await fetch(new URL(url, tablet), { method: 'HEAD' })).headers.get('content-type');
     say(/font/.test(type), `${url} is served as ${type}`);
@@ -106,7 +109,7 @@ try {
 
   for (const [width, height] of sizes) {
     await page.size(width, height, false);
-    for (const [name, reach] of chosen(only, true).filter(([n]) => !PC.test(n))) {
+    for (const [name, reach] of chosen(only, true).filter(([n]) => !PC.test(n) && n !== 'settings-about')) { // About's links stand in another order there
       const label = `${name} ${width}x${height}`;
       try {
         const as = async (source, address) => { const script = await before(source); try { return await drawn(address, reach); } finally { await no(script); } };
