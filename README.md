@@ -55,6 +55,8 @@ No whole flight has been confirmed on the real sites yet. Confirmed there: wayPo
 
 **New in 1.0.10 and not tried for real yet:** closing an app that runs as administrator, such as Active Sky, with the one Windows prompt; the Pegasus fixes on a real flight; and switching the vAMSYS airline with several real airlines.
 
+**New in 1.0.11 and not tried for real yet:** the question about an unsent Pegasus report after a restart, with the real Pegasus.
+
 ## Requirements
 
 - Windows 10 or 11, x64.
